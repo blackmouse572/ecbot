@@ -1,5 +1,12 @@
 import { Injectable, mixin, Type } from '@nestjs/common';
-import { PipeTransform } from '@nestjs/common/interfaces';
+
+/**
+ * The pipe takes no `ArgumentMetadata`: a query flag says everything the
+ * filter needs. Named so tests can call `transform` with the flag alone.
+ */
+export interface IPaginationFilterNotNullPipe {
+    transform(value: string | undefined): Record<string, unknown> | undefined;
+}
 
 /**
  * `?flag=true` narrows a nullable column to the rows where it is set, e.g.
@@ -8,9 +15,9 @@ import { PipeTransform } from '@nestjs/common/interfaces';
  */
 export function PaginationFilterNotNullPipe(
     field: string
-): Type<PipeTransform> {
+): Type<IPaginationFilterNotNullPipe> {
     @Injectable()
-    class MixinPaginationFilterNotNullPipe implements PipeTransform {
+    class MixinPaginationFilterNotNullPipe implements IPaginationFilterNotNullPipe {
         transform(
             value: string | undefined
         ): Record<string, unknown> | undefined {
