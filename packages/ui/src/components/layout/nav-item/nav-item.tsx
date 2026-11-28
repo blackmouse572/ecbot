@@ -2,7 +2,7 @@ import { Text, clx } from "@medusajs/ui";
 import { Collapsible as RadixCollapsible } from "radix-ui";
 import React, { type ReactNode, useCallback, useMemo, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { NavHintTrigger } from "./nav-hint-popover";
+import { NavBadgeSlot, NavHintTrigger } from "./nav-hint-popover";
 import { type NavAbility, useNavAccess } from "./nav-access-context";
 
 type ItemType = "core" | "extension" | "setting";
@@ -135,9 +135,7 @@ export const NavItem = ({
             <Text size="small" weight="plus" leading="compact">
               {label}
             </Text>
-            {badge && (
-              <span className="ml-auto flex items-center">{badge}</span>
-            )}
+            {badge && <NavBadgeSlot>{badge}</NavBadgeSlot>}
           </NavLink>
         </NavHintTrigger>
         {items && items.length > 0 && (
@@ -220,9 +218,7 @@ export const NavItem = ({
                                 </Text>
                               </span>
                               {item.badge && (
-                                <span className="ml-auto flex items-center">
-                                  {item.badge}
-                                </span>
+                                <NavBadgeSlot>{item.badge}</NavBadgeSlot>
                               )}
                             </NavLink>
                           </NavHintTrigger>
