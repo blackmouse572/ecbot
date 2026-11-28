@@ -14,6 +14,7 @@ import { PaginationFilterInBooleanPipe } from 'src/common/pagination/pipes/pagin
 import { PaginationFilterInEnumPipe } from 'src/common/pagination/pipes/pagination.filter-in-enum.pipe';
 import { PaginationFilterNinEnumPipe } from 'src/common/pagination/pipes/pagination.filter-nin-enum.pipe';
 import { PaginationFilterNotEqualPipe } from 'src/common/pagination/pipes/pagination.filter-not-equal.pipe';
+import { PaginationFilterNotNullPipe } from 'src/common/pagination/pipes/pagination.filter-not-null.pipe';
 import { PaginationFilterStringContainPipe } from 'src/common/pagination/pipes/pagination.filter-string-contain.pipe';
 import { PaginationOrderPipe } from 'src/common/pagination/pipes/pagination.order.pipe';
 import { PaginationPagingPipe } from 'src/common/pagination/pipes/pagination.paging.pipe';
@@ -80,6 +81,17 @@ export function PaginationQueryFilterNotEqual(
     return Query(
         options?.queryField ?? field,
         PaginationFilterNotEqualPipe(field, options)
+    );
+}
+
+/** Narrows a nullable column to the rows where it is set. */
+export function PaginationQueryFilterNotNull(
+    field: string,
+    options?: IPaginationFilterOptions
+): ParameterDecorator {
+    return Query(
+        options?.queryField ?? field,
+        PaginationFilterNotNullPipe(field)
     );
 }
 

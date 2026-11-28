@@ -1461,6 +1461,11 @@
   },
   "followups": {
     "title": "Nhắc hẹn",
+    "waiting": {
+      "title": "Đang chờ nhân viên",
+      "count_other": "{{count}} khách đang chờ phản hồi",
+      "showMore": "Xem thêm"
+    },
     "list": {
       "noRecordsMessage": "Khi agent hẹn liên hệ lại với khách hàng, nhắc hẹn sẽ hiện ở đây để bạn không bỏ sót.",
       "columns": {

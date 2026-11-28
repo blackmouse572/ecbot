@@ -1425,6 +1425,12 @@
   },
   "followups": {
     "title": "Followups",
+    "waiting": {
+      "title": "Waiting for staff",
+      "count_one": "{{count}} customer is waiting for a reply",
+      "count_other": "{{count}} customers are waiting for a reply",
+      "showMore": "Show more"
+    },
     "list": {
       "noRecordsMessage": "When an agent promises to get back to a customer, the followup shows up here so nothing slips.",
       "columns": {

@@ -71,6 +71,10 @@ export const conversationQueryKeys = {
       "paused-count",
       ...(workspace ? [workspace] : []),
     ] as const,
+  /** Handed-off conversations still waiting for a person. Sits under "list"
+   *  so the list invalidations that follow a resolve also refresh it. */
+  waitingForStaff: (workspace?: string) =>
+    [CONVERSATION_QUERY_KEY, "list", "waiting-for-staff", workspace] as const,
 };
 
 const MESSAGES_PER_PAGE = 50;
@@ -664,6 +668,64 @@ export const usePausedConversationsCount = () => {
   });
 
   return ((data as A)?._metadata?.pagination?.total as number | undefined) ?? 0;
+};
+
+const WAITING_FOR_STAFF_PAGE_SIZE = 20;
+
+type WaitingPage = {
+  conversations: ConversationGetResponseDto[];
+  total: number;
+};
+
+/**
+ * Conversations a handoff took out of the bot's hands and nobody has resolved
+ * yet, across the workspace. The Followups page lists them next to scheduled
+ * reminders so someone working from that page sees the customer.
+ */
+export const useWaitingForStaffConversations = () => {
+  const { workspace } = useWorkspace();
+  const slug = workspace?.slug;
+
+  const query = useInfiniteQuery<WaitingPage, Error>({
+    queryKey: conversationQueryKeys.waitingForStaff(slug),
+    enabled: !!slug,
+    initialPageParam: 1,
+    refetchInterval: (q) =>
+      q.state.status === "error" ? false : LIST_REFETCH_MS,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
+    queryFn: async ({ pageParam }) => {
+      const res = await conversationWorkspaceControllerListV1({
+        path: { workspace: slug! },
+        query: {
+          page: pageParam as number,
+          perPage: WAITING_FOR_STAFF_PAGE_SIZE,
+          // Custom filters supported by the backend but absent from the
+          // OpenAPI types: `needsStaff` is an unresolved handoff.
+          needsStaff: "true",
+        } as A,
+      });
+      const body = res.data as A;
+      return {
+        conversations: (body?.data ?? []) as ConversationGetResponseDto[],
+        total: (body?._metadata?.pagination?.total ?? 0) as number,
+      };
+    },
+    getNextPageParam: (lastPage, pages) => {
+      const loaded = pages.reduce(
+        (count, page) => count + page.conversations.length,
+        0,
+      );
+      return loaded < lastPage.total ? pages.length + 1 : undefined;
+    },
+  });
+
+  return {
+    ...query,
+    conversations:
+      query.data?.pages.flatMap((page) => page.conversations) ?? [],
+    count: query.data?.pages[0]?.total ?? 0,
+  };
 };
 
 function cryptoRandomId(): string {
