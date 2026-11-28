@@ -153,3 +153,14 @@ export function decodeActionPayload(payload: string): {
     }
     return { id: payload };
 }
+
+/** A card that is only text and buttons: Meta sends it as a button template. */
+export function isTextCard(card: Card): boolean {
+    return (
+        !!card.body &&
+        !!card.buttons?.length &&
+        !card.title &&
+        !card.subtitle &&
+        !card.imageUrl
+    );
+}

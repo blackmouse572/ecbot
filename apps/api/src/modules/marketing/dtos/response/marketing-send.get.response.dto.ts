@@ -12,6 +12,7 @@ import {
     ENUM_MARKETING_SKIP_REASON,
 } from '../../enums/marketing-send.enum';
 import { MarketingAudienceConditionResponseDto } from './marketing-audience-condition.response.dto';
+import { MarketingButtonResponseDto } from './marketing-button.response.dto';
 import { MarketingFollowUpResponseDto } from './marketing-follow-up.response.dto';
 import { MarketingStepResponseDto } from './marketing-step.response.dto';
 
@@ -77,6 +78,14 @@ export class MarketingSendListResponseDto {
     @Expose()
     @ApiProperty({ nullable: true, type: String })
     imageUrl: string | null;
+
+    @Expose()
+    @ApiProperty({
+        type: [MarketingButtonResponseDto],
+        description: 'Under Tin 1',
+    })
+    @Type(() => MarketingButtonResponseDto)
+    buttons: MarketingButtonResponseDto[];
 
     @Expose()
     @ApiProperty({ type: [MarketingFollowUpResponseDto] })

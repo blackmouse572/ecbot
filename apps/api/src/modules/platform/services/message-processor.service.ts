@@ -19,6 +19,8 @@ import { MessageRepository } from '@app/modules/conversation/repository/reposito
 import { HandoffIntentService } from './handoff-intent.service';
 import { shouldHandOff } from '../utils/handoff-decision.util';
 import { CustomerMarketingService } from '@app/modules/customer/services/customer-marketing.service';
+import { MARKETING_FOLLOW_ACTION_ID } from '@app/modules/marketing/constants/marketing-send.constant';
+import { MarketingSendService } from '@app/modules/marketing/services/marketing-send.service';
 import { TrackedLinkAttributionService } from '@app/modules/customer/services/tracked-link-attribution.service';
 import { ReplyGenerationService } from './reply-generation.service';
 import { ConversationService } from '@app/modules/conversation/services/conversation.service';
@@ -250,8 +252,13 @@ export class MessageProcessorService implements OnModuleInit {
         }
 
         // For action events (postback/quick_reply), use the action value as the
-        // effective message text so persistence + debounce work unchanged.
-        const effectiveText = event.action?.value ?? event.text ?? '';
+        // effective message text so persistence + debounce work unchanged. A
+        // marketing follow button's value only says which button it was: the
+        // customer's message is its label.
+        const followTap = event.action?.id === MARKETING_FOLLOW_ACTION_ID;
+        const effectiveText = followTap
+            ? (event.text ?? '')
+            : (event.action?.value ?? event.text ?? '');
 
         // Dispatch to a registered handler first; if handled, stop here. A
         // replayed button press is history: its handler already ran, or the
@@ -377,6 +384,29 @@ export class MessageProcessorService implements OnModuleInit {
                     account,
                     event.senderId,
                     conversation.id
+                );
+            return;
+        }
+
+        // A "Gửi tin tiếp" button under an offer: the bot sends the message
+        // the shop wrote for it, in place of an agent reply.
+        const followReply =
+            followTap && event.action?.value
+                ? await this.marketingFollowReply(
+                      event.action.value,
+                      workspaceId,
+                      conversation.id
+                  )
+                : null;
+        if (followReply) {
+            await this.moduleRef
+                .get(ReplyGenerationService)
+                .sendFollowReply(
+                    chatbot,
+                    account,
+                    event.senderId,
+                    conversation.id,
+                    followReply
                 );
             return;
         }
@@ -523,6 +553,25 @@ export class MessageProcessorService implements OnModuleInit {
                 `Marketing state update failed for ${input.conversationId}: ${(err as Error)?.message}`
             );
             return false;
+        }
+    }
+
+    /** The message a follow button sends. Never throws: on a failure the
+     *  agent answers the tap instead. */
+    private async marketingFollowReply(
+        value: string,
+        workspaceId: string,
+        conversationId: string
+    ): Promise<string | null> {
+        try {
+            return await this.moduleRef
+                .get(MarketingSendService, { strict: false })
+                .followReply(value, workspaceId);
+        } catch (err: unknown) {
+            this.logger.warn(
+                `Marketing follow button failed for ${conversationId}: ${(err as Error)?.message}`
+            );
+            return null;
         }
     }
 

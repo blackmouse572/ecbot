@@ -53,6 +53,13 @@ export const MARKETING_ORDER_WINDOW_DAYS = 7;
 /** The quick reply that opts out; its value is the shop's stop keyword. */
 export const MARKETING_STOP_ACTION_ID = 'marketing.stop';
 
+/** A "Gửi tin tiếp" button; its value is `sendId:messageIndex:buttonIndex`. */
+export const MARKETING_FOLLOW_ACTION_ID = 'marketing.follow';
+
+/** Meta shows at most 3 buttons on a message, each 20 characters. */
+export const MARKETING_BUTTONS_MAX = 3;
+export const MARKETING_BUTTON_LABEL_MAX = 20;
+
 /** The stop quick reply's label, by chatbot language. */
 export const MARKETING_STOP_LABEL: Record<string, string> = {
     vi: 'Không nhận nữa',

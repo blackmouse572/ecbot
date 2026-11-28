@@ -5,7 +5,10 @@ import { ConversationEntity } from '@app/modules/conversation/repository/entitie
 import { ConversationRepository } from '@app/modules/conversation/repository/repositories/conversation.repository';
 import { MessageRepository } from '@app/modules/conversation/repository/repositories/message.repository';
 import { ENUM_SEND_FAILURE } from '@app/modules/platform/constants/channel-health.constant';
-import { OutboundMessage } from '@app/modules/platform/interfaces/message-model';
+import {
+    Button,
+    OutboundMessage,
+} from '@app/modules/platform/interfaces/message-model';
 import { PlatformAdapterRegistry } from '@app/modules/platform/services/platform-adapter.registry';
 import { classifySendError } from '@app/modules/platform/utils/send-failure.util';
 import { ENUM_FEATURE_FLAG } from '@app/modules/feature-flag/enums/feature-flag.enum';
@@ -31,6 +34,7 @@ import {
     MARKETING_SEND_PER_ACCOUNT_PER_MINUTE,
     MARKETING_SEND_QUEUE,
     MARKETING_SEND_TASK_PREFIX,
+    MARKETING_FOLLOW_ACTION_ID,
     MARKETING_STOP_ACTION_ID,
     MARKETING_STOP_HINT,
     MARKETING_STOP_LABEL,
@@ -39,7 +43,10 @@ import {
 import { MarketingSendUpdateRequestDto } from '../dtos/request/marketing-send.update.request.dto';
 import { IMarketingFollowUp } from '../interfaces/marketing-step.interface';
 import { MarketingJourneyRepository } from '../repository/repositories/marketing-journey.repository';
-import { marketingStepsError } from '../utils/marketing-step.util';
+import {
+    marketingMessage,
+    marketingStepsError,
+} from '../utils/marketing-step.util';
 import {
     MarketingSendGetResponseDto,
     MarketingSendListResponseDto,
@@ -108,6 +115,7 @@ export class MarketingSendService {
         createdBy?: string,
         now: Date = new Date()
     ): Promise<MarketingSendEntity> {
+        const buttons = input.buttons ?? [];
         const followUps = input.followUps ?? [];
         const stepsError =
             input.steps &&
@@ -116,6 +124,17 @@ export class MarketingSendService {
             throw new BadRequestException({
                 statusCode: 400,
                 message: stepsError,
+            });
+        }
+        // Each button opens a link or sends a message, never both.
+        if (
+            [buttons, ...followUps.map(f => f.buttons ?? [])]
+                .flat()
+                .some(b => !b.url === !b.reply)
+        ) {
+            throw new BadRequestException({
+                statusCode: 400,
+                message: 'marketingSend.error.buttonsInvalid',
             });
         }
         const audience = this.audienceService.toAudience(input.audience);
@@ -139,6 +158,7 @@ export class MarketingSendService {
             audience,
             text: input.text,
             imageUrl: input.imageUrl ?? null,
+            buttons,
             followUps,
             steps: input.steps ?? null,
             stopOnOrder: input.stopOnOrder ?? true,
@@ -540,6 +560,7 @@ export class MarketingSendService {
             active: send.active,
             text: send.text,
             imageUrl: send.imageUrl ?? null,
+            buttons: send.buttons ?? [],
             followUps: send.followUps ?? [],
             steps: send.steps ?? null,
             stopOnOrder: send.stopOnOrder,
@@ -701,13 +722,41 @@ export class MarketingSendService {
             MARKETING_STOP_HINT[language] ??
             MARKETING_STOP_HINT[DEFAULT_LANGUAGE]
         )(keyword);
+        // Buttons go on a card where the channel shows them. Elsewhere a
+        // link becomes a line under the offer and a follow button is left out.
+        const buttons = content.buttons ?? [];
+        const cardButtons: Button[] = adapter.capabilities.buttons
+            ? buttons.map((b, i) =>
+                  b.url
+                      ? { kind: 'link', label: b.label, url: b.url }
+                      : {
+                            kind: 'postback',
+                            id: MARKETING_FOLLOW_ACTION_ID,
+                            label: b.label,
+                            value: `${row.send.id}:${row.messageIndex ?? 0}:${i}`,
+                        }
+              )
+            : [];
+        const body = cardButtons.length
+            ? offer
+            : [
+                  offer,
+                  ...buttons
+                      .filter(b => b.url)
+                      .map(b => `${b.label}: ${b.url}`),
+              ].join('\n');
         const text =
             tap && account.type !== ENUM_ACCOUNT_TYPE.ZALO_PAGE
-                ? offer
-                : `${offer}\n\n${hint}`;
+                ? body
+                : `${body}\n\n${hint}`;
         messages.push({
             outbound: {
-                content: { kind: 'text', text },
+                content: cardButtons.length
+                    ? {
+                          kind: 'card',
+                          card: { body: text, buttons: cardButtons },
+                      }
+                    : { kind: 'text', text },
                 fallbackText: text,
                 ...(tap && {
                     quickReplies: [
@@ -759,10 +808,29 @@ export class MarketingSendService {
     /** The message a row sends: Tin 1, or a follow-up the steps picked. */
     private content(row: MarketingMessageEntity): IMarketingFollowUp {
         const index = row.messageIndex ?? 0;
-        if (index === 0) {
-            return { text: row.send.text, imageUrl: row.send.imageUrl };
-        }
-        return row.send.followUps[index - 1];
+        return marketingMessage(row.send, index) ?? { text: '' };
+    }
+
+    /**
+     * What a "Gửi tin tiếp" button sends back, from the postback value
+     * `sendId:messageIndex:buttonIndex`. Null for a link button, or for a
+     * send that was deleted or no longer has that button.
+     */
+    async followReply(
+        value: string,
+        workspaceId: string
+    ): Promise<string | null> {
+        const [sendId, message, button] = value.split(':');
+        if (!sendId || button === undefined) return null;
+        const send = await this.sendRepository.findOne(
+            { id: sendId, workspace: workspaceId },
+            { populate: [] }
+        );
+        if (!send) return null;
+        return (
+            marketingMessage(send, Number(message))?.buttons?.[Number(button)]
+                ?.reply ?? null
+        );
     }
 
     private async finish(

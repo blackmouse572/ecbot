@@ -7670,12 +7670,25 @@ export type MarketingOverviewResponseDto = {
     health: MarketingOverviewHealthDto;
 };
 
+export type MarketingButtonResponseDto = {
+    label: string;
+    /**
+     * Mở link
+     */
+    url?: string;
+    /**
+     * Gửi tin tiếp: what the bot sends
+     */
+    reply?: string;
+};
+
 export type MarketingFollowUpResponseDto = {
     /**
      * May hold {name} and {product}
      */
     text: string;
     imageUrl: string | null;
+    buttons?: Array<MarketingButtonResponseDto>;
 };
 
 export type MarketingStepResponseDto = {
@@ -7755,6 +7768,10 @@ export type MarketingSendGetResponseDto = {
      */
     text: string;
     imageUrl: string | null;
+    /**
+     * Under Tin 1
+     */
+    buttons: Array<MarketingButtonResponseDto>;
     followUps: Array<MarketingFollowUpResponseDto>;
     /**
      * Null: Tin 1 once, no steps
@@ -7774,12 +7791,25 @@ export type MarketingSendGetResponseDto = {
     notSent: Array<MarketingSendNotSentDto>;
 };
 
+export type MarketingButtonRequestDto = {
+    label: string;
+    /**
+     * Mở link. Give this or reply.
+     */
+    url?: string;
+    /**
+     * Gửi tin tiếp: what the bot sends when tapped.
+     */
+    reply?: string;
+};
+
 export type MarketingFollowUpRequestDto = {
     text: string;
     /**
      * Left out, each customer gets their product group's photo if it has one.
      */
     imageUrl?: string;
+    buttons?: Array<MarketingButtonRequestDto>;
 };
 
 export type MarketingStepRequestDto = {
@@ -7821,6 +7851,10 @@ export type MarketingSendCreateRequestDto = {
      * A picture sent before the text. Left out, each customer gets their product group's photo if it has one.
      */
     imageUrl?: string;
+    /**
+     * Under Tin 1. Each button gives url or reply, not both.
+     */
+    buttons?: Array<MarketingButtonRequestDto>;
     /**
      * Tạo tuỳ chỉnh: Tin 2 and on, for the steps to send.
      */
@@ -7885,6 +7919,10 @@ export type MarketingSendListResponseDto = {
      */
     text: string;
     imageUrl: string | null;
+    /**
+     * Under Tin 1
+     */
+    buttons: Array<MarketingButtonResponseDto>;
     followUps: Array<MarketingFollowUpResponseDto>;
     /**
      * Null: Tin 1 once, no steps

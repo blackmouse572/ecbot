@@ -14,8 +14,19 @@ export type IMarketingStep =
  */
 export type IMarketingStepPath = number[];
 
+/**
+ * A button under a message: opens `url`, or sends back `reply`, a message
+ * the shop wrote ("Gửi tin tiếp"). Exactly one of the two.
+ */
+export interface IMarketingButton {
+    label: string;
+    url?: string;
+    reply?: string;
+}
+
 /** Tin 2 and on: what a SEND step past Tin 1 sends. */
 export interface IMarketingFollowUp {
     text: string;
     imageUrl?: string | null;
+    buttons?: IMarketingButton[];
 }

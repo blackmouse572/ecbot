@@ -107,6 +107,7 @@ export class MarketingSendWorkspaceController {
             mode,
             text,
             imageUrl,
+            buttons,
             followUps,
             steps,
             stopOnOrder,
@@ -120,6 +121,7 @@ export class MarketingSendWorkspaceController {
                 mode,
                 text,
                 imageUrl,
+                buttons,
                 followUps,
                 // Checked step by step in the service (marketingStepsError).
                 steps: steps as IMarketingStep[] | undefined,
