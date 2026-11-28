@@ -7,7 +7,7 @@ import { Migration } from '@mikro-orm/migrations';
 export class Migration20261128163549_marketing_journeys extends Migration {
     override async up(): Promise<void> {
         this.addSql(
-            `create table "marketing_journeys" ("id" uuid not null default gen_random_uuid(), "deleted" boolean not null default false, "created_at" timestamptz not null default CURRENT_TIMESTAMP, "created_by_id" uuid null, "updated_at" timestamptz null, "updated_by_id" uuid null, "deleted_at" timestamptz null, "deleted_by_id" uuid null, "workspace_id" uuid not null, "send_id" uuid not null, "customer_id" uuid not null, "status" text check ("status" in ('RUNNING', 'DONE', 'STOPPED')) not null default 'RUNNING', "stop_reason" text check ("stop_reason" in ('OPTED_OUT', 'ORDERED', 'REPLIED', 'TURNED_OFF')) null, "path" jsonb not null, "due_at" timestamptz null, "started_at" timestamptz not null, constraint "marketing_journeys_pkey" primary key ("id"));`
+            `create table "marketing_journeys" ("id" uuid not null default gen_random_uuid(), "deleted" boolean not null default false, "created_at" timestamptz not null default CURRENT_TIMESTAMP, "created_by_id" uuid null, "updated_at" timestamptz null, "updated_by_id" uuid null, "deleted_at" timestamptz null, "deleted_by_id" uuid null, "workspace_id" uuid not null, "send_id" uuid not null, "customer_id" uuid not null, "status" text check ("status" in ('RUNNING', 'DONE', 'STOPPED')) not null default 'RUNNING', "stop_reason" text check ("stop_reason" in ('OPTED_OUT', 'ORDERED', 'REPLIED', 'TURNED_OFF', 'NOT_SENT')) null, "path" jsonb not null, "due_at" timestamptz null, "started_at" timestamptz not null, "replied_at" timestamptz null, constraint "marketing_journeys_pkey" primary key ("id"));`
         );
         this.addSql(
             `create index "marketing_journeys_deleted_at_index" on "marketing_journeys" ("deleted_at");`
@@ -51,6 +51,9 @@ export class Migration20261128163549_marketing_journeys extends Migration {
         this.addSql(
             `alter table "marketing_messages" add constraint "marketing_messages_journey_id_foreign" foreign key ("journey_id") references "marketing_journeys" ("id") on update cascade on delete cascade;`
         );
+        this.addSql(
+            `create index "marketing_messages_journey_id_index" on "marketing_messages" ("journey_id");`
+        );
 
         this.addSql(
             `drop index "marketing_messages_customer_id_send_day_unique";`
@@ -72,6 +75,7 @@ export class Migration20261128163549_marketing_journeys extends Migration {
             `create unique index "marketing_messages_customer_id_send_day_unique" on "marketing_messages" ("customer_id", "send_day") where "status" in ('QUEUED', 'SENT');`
         );
 
+        this.addSql(`drop index "marketing_messages_journey_id_index";`);
         this.addSql(
             `alter table "marketing_messages" drop constraint "marketing_messages_journey_id_foreign";`
         );

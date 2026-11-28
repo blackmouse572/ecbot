@@ -13,6 +13,7 @@ import {
     MARKETING_REPLY_WINDOW_HOURS,
     MARKETING_SEND_EMPTY_STATS,
 } from '../../constants/marketing-send.constant';
+import { ENUM_MARKETING_JOURNEY_STATUS } from '../../enums/marketing-journey.enum';
 import {
     ENUM_MARKETING_REPLY_STATUS as R,
     ENUM_MARKETING_MESSAGE_STATUS as S,
@@ -256,6 +257,24 @@ export class MarketingMessageRepository extends DatabaseRepository<MarketingMess
      * so two sends never claim the same reply.
      */
     async markReplied(customerId: string, at: Date): Promise<void> {
+        // Each of the customer's running steps that already sent them a
+        // message counts it as their reply (IF_REPLIED, stopOnReply).
+        await this.em.getConnection().execute(
+            `
+            UPDATE marketing_journeys j SET replied_at = ?, updated_at = now()
+            WHERE j.customer_id = ?::uuid
+                AND j.status = '${ENUM_MARKETING_JOURNEY_STATUS.RUNNING}'
+                AND j.replied_at IS NULL
+                AND EXISTS (
+                    SELECT 1 FROM marketing_messages m
+                    WHERE m.journey_id = j.id
+                        AND m.status = '${S.SENT}'
+                        AND m.sent_at <= ?
+                        AND m.deleted_at IS NULL
+                )
+            `,
+            [at, customerId, at]
+        );
         await this.em.getConnection().execute(
             `
             UPDATE marketing_messages SET replied_at = ?, updated_at = now()
@@ -293,10 +312,10 @@ export class MarketingMessageRepository extends DatabaseRepository<MarketingMess
             `${RESULTS_SQL}
             SELECT m.send_id,
                 count(*) FILTER (WHERE m.status = '${S.QUEUED}') AS queued,
-                count(*) FILTER (WHERE m.status = '${S.SENT}') AS sent,
+                count(DISTINCT m.customer_id) FILTER (WHERE m.status = '${S.SENT}') AS sent,
                 count(*) FILTER (WHERE m.status = '${S.FAILED}') AS failed,
                 count(*) FILTER (WHERE m.status = '${S.SKIPPED}') AS skipped,
-                count(*) FILTER (WHERE m.replied_at IS NOT NULL) AS replied,
+                count(DISTINCT m.customer_id) FILTER (WHERE m.replied_at IS NOT NULL) AS replied,
                 max(m.sent_at) FILTER (WHERE m.status = '${S.SENT}') AS last_sent_at,
                 (SELECT count(DISTINCT o.customer_id) FROM o WHERE o.send_id = m.send_id) AS ordered,
                 (SELECT coalesce(sum(o.total), 0) FROM o WHERE o.send_id = m.send_id) AS revenue,
@@ -346,8 +365,8 @@ export class MarketingMessageRepository extends DatabaseRepository<MarketingMess
         }[] = await this.em.getConnection().execute(
             `${RESULTS_SQL}
             SELECT m.channel,
-                count(*) AS sent,
-                count(*) FILTER (WHERE m.replied_at IS NOT NULL) AS replied,
+                count(DISTINCT m.customer_id) AS sent,
+                count(DISTINCT m.customer_id) FILTER (WHERE m.replied_at IS NOT NULL) AS replied,
                 (SELECT count(DISTINCT o.customer_id) FROM o WHERE o.channel = m.channel) AS ordered,
                 (SELECT count(*) FROM stopped st WHERE st.channel = m.channel) AS opted_out
             FROM m

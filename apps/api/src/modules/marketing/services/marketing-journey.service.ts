@@ -1,3 +1,4 @@
+import { ConversationEntity } from '@app/modules/conversation/repository/entities/conversation.entity';
 import { ConversationRepository } from '@app/modules/conversation/repository/repositories/conversation.repository';
 import { ConversationService } from '@app/modules/conversation/services/conversation.service';
 import { ENUM_CUSTOMER_TAG_EVENT_ACTOR } from '@app/modules/customer/enums/customer-tag.enum';
@@ -110,11 +111,33 @@ export class MarketingJourneyService {
             }
         }
         for (const due of sends.values()) {
-            await this.sendService.dispatch(
+            await this.dispatch(due, now);
+        }
+    }
+
+    /**
+     * Sends one message to the customers due it. A customer it could not
+     * go to (no free channel, today's offer taken) leaves the steps, so no
+     * later message follows one they never got.
+     */
+    private async dispatch(due: IDueSend, now: Date): Promise<void> {
+        try {
+            const queued = await this.sendService.dispatch(
                 due.send,
                 due.recipients,
                 due.message,
                 now
+            );
+            for (const { customerId, journeyId } of due.recipients) {
+                if (!queued.has(customerId)) {
+                    await this.journeyRepository.end(journeyId, STOP.NOT_SENT);
+                }
+            }
+        } catch (error: unknown) {
+            // Those customers already moved past this message: they miss it,
+            // and the undelivered check ends their steps on the next step.
+            this.logger.warn(
+                `marketing journey send ${due.send.id}:${due.message} failed: ${error instanceof Error ? error.message : String(error)}`
             );
         }
     }
@@ -220,6 +243,10 @@ export class MarketingJourneyService {
         if (await this.marketingMessageRepository.isStopped(customer.id)) {
             return STOP.OPTED_OUT;
         }
+        // A message these steps sent was skipped or failed on its way out.
+        if (await this.journeyRepository.undelivered(journey.id)) {
+            return STOP.NOT_SENT;
+        }
         if (
             send.stopOnOrder &&
             (await this.journeyRepository.orderedSince(
@@ -272,16 +299,19 @@ export class MarketingJourneyService {
         ).sort((a, b) => b.lastInboundAt.getTime() - a.lastInboundAt.getTime());
         const conversation =
             last &&
-            (await this.conversationRepository.findOneById(
-                last.conversationId
+            (await this.conversationRepository.findOneById<ConversationEntity>(
+                last.conversationId,
+                { populate: ['chatbot'] }
             ));
         if (!conversation) return;
+        // The notification and email speak the shop's language.
         await this.moduleRef
             .get(ConversationService, { strict: false })
             .triggerHandoff(
                 conversation,
                 workspaceId,
-                MARKETING_HANDOFF_REASON
+                MARKETING_HANDOFF_REASON,
+                conversation.chatbot?.primaryLanguage
             );
     }
 }

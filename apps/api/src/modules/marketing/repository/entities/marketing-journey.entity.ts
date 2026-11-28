@@ -57,4 +57,8 @@ export class MarketingJourneyEntity extends DatabaseEntityBase {
     /** Orders from here on stop the steps ("Khách đặt đơn"). */
     @Property({ type: 'timestamptz' })
     startedAt: Date;
+
+    /** The customer wrote after one of these steps' messages went out. */
+    @Property({ type: 'timestamptz', nullable: true })
+    repliedAt?: Date | null;
 }

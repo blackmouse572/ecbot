@@ -88,12 +88,17 @@ export class MarketingSendEntity extends DatabaseEntityBase {
     excluded: Partial<Record<ENUM_MARKETING_AUDIENCE_EXCLUSION, number>> = {};
 
     /** Sort keys only (lazy): the list reads the numbers from statsBySend. */
-    @Formula(a => `(SELECT count(*) ${sentOffers(a.alias)})`, { lazy: true })
+    @Formula(
+        a => `(SELECT count(DISTINCT mm.customer_id) ${sentOffers(a.alias)})`,
+        {
+            lazy: true,
+        }
+    )
     sent?: number;
 
     @Formula(
         a =>
-            `(SELECT count(*) FILTER (WHERE mm.replied_at IS NOT NULL)::float / greatest(count(*), 1) ${sentOffers(a.alias)})`,
+            `(SELECT count(DISTINCT mm.customer_id) FILTER (WHERE mm.replied_at IS NOT NULL)::float / greatest(count(DISTINCT mm.customer_id), 1) ${sentOffers(a.alias)})`,
         { lazy: true }
     )
     replyRate?: number;

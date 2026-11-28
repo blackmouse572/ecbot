@@ -1,5 +1,4 @@
 import { ENUM_ACTIVITY_ACTION } from '@app/modules/activity/enums/activity.enum';
-import { IMarketingStep } from '../interfaces/marketing-step.interface';
 import { ActivityService } from '@app/modules/activity/services/activity.service';
 import { ApiKeyProtected } from '@app/modules/api-key/decorators/api-key.decorator';
 import {
@@ -71,6 +70,7 @@ import {
 import { MarketingSendDraftResponseDto } from '../dtos/response/marketing-send.draft.response.dto';
 import { ENUM_MARKETING_TODO } from '../enums/marketing-overview.enum';
 import { ENUM_MARKETING_SEND_MODE } from '../enums/marketing-send.enum';
+import { IMarketingStep } from '../interfaces/marketing-step.interface';
 import { MarketingSendEntity } from '../repository/entities/marketing-send.entity';
 import { MarketingDraftService } from '../services/marketing-draft.service';
 import { MarketingSendService } from '../services/marketing-send.service';

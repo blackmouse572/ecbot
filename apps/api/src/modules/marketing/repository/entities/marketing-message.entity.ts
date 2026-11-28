@@ -27,6 +27,7 @@ export const MarketingMessageTableName = 'marketing_messages';
 @Index({ properties: ['workspace'] })
 @Index({ properties: ['customer', 'sentAt'] })
 @Index({ properties: ['send'] })
+@Index({ properties: ['journey'] })
 // One offer a day: a second QUEUED or SENT Tin 1 for the same customer and
 // day is refused, whichever send it comes from. A send's later messages
 // (Tin 2 on) follow the steps the customer is already in.

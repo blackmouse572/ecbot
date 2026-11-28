@@ -106,23 +106,41 @@ export class MarketingJourneyRepository extends DatabaseRepository<MarketingJour
         );
     }
 
-    /** The customer answered a message these steps sent. */
+    /**
+     * The customer wrote after one of these steps' messages went out
+     * (`MarketingMessageRepository.markReplied` sets it).
+     */
     async replied(journeyId: string): Promise<boolean> {
         const [row]: { replied: boolean }[] = await this.em
             .getConnection()
             .execute(
                 `
                 SELECT EXISTS (
-                    SELECT 1 FROM marketing_messages
-                    WHERE journey_id = ?::uuid
-                        AND status = '${S.SENT}'
-                        AND replied_at IS NOT NULL
-                        AND deleted_at IS NULL
+                    SELECT 1 FROM marketing_journeys
+                    WHERE id = ?::uuid AND replied_at IS NOT NULL
                 ) AS replied
                 `,
                 [journeyId]
             );
         return !!row?.replied;
+    }
+
+    /** A message these steps sent was skipped or failed on its way out. */
+    async undelivered(journeyId: string): Promise<boolean> {
+        const [row]: { undelivered: boolean }[] = await this.em
+            .getConnection()
+            .execute(
+                `
+                SELECT EXISTS (
+                    SELECT 1 FROM marketing_messages
+                    WHERE journey_id = ?::uuid
+                        AND status IN ('${S.SKIPPED}', '${S.FAILED}')
+                        AND deleted_at IS NULL
+                ) AS undelivered
+                `,
+                [journeyId]
+            );
+        return !!row?.undelivered;
     }
 
     /** The customer placed an order (not cancelled) since `since`. */

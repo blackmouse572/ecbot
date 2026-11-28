@@ -423,6 +423,50 @@ describe('MarketingSendService', () => {
             });
         });
 
+        it('tells the steps which customers it queued', async () => {
+            settings.rules.mockResolvedValue({
+                maxPer30Days: 3,
+                restAfter: 3,
+                restDays: 30,
+                sendFrom: '09:00',
+                sendTo: '10:01',
+            });
+            const ids = Array.from({ length: 31 }, (_, i) => `c${i}`);
+            conversations.lastInboundByCustomerChannel.mockResolvedValue(
+                ids.map(id => ({
+                    customerId: id,
+                    channel: A.FACEBOOK_PAGE,
+                    conversationId: `conv-${id}`,
+                    accountId: 'page-1',
+                    lastInboundAt: ago(1),
+                }))
+            );
+            // c0 was already offered today: plan() leaves it out.
+            ledger.plan.mockImplementation(async (_w, _s, rows) =>
+                rows
+                    .filter((r: any) => r.customerId !== 'c0')
+                    .map((r: any) => ({
+                        id: `m-${r.customerId}`,
+                        customerId: r.customerId,
+                        sendDay: r.sendDay,
+                    }))
+            );
+
+            const queued = await service.dispatch(
+                { id: 'send1', workspace: { id: 'ws1' } } as any,
+                ids.map(customerId => ({
+                    customerId,
+                    journeyId: `j-${customerId}`,
+                })),
+                1,
+                now
+            );
+
+            expect([...queued].sort()).toEqual(
+                ids.filter(id => id !== 'c0').sort()
+            );
+        });
+
         it('fails a row whose task could not be created, freeing the day', async () => {
             tasks.enqueue.mockRejectedValue(new Error('queue down'));
 

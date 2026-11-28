@@ -237,14 +237,14 @@ export class MarketingSendService {
     /**
      * Plans one of the send's messages (0 = Tin 1) for these customers and
      * queues a task per customer it can reach for free. Who is skipped, and
-     * why, is kept with the send.
+     * why, is kept with the send. Returns the customers it queued.
      */
     async dispatch(
         send: MarketingSendEntity,
         recipients: { customerId: string; journeyId?: string }[],
         messageIndex: number,
         now: Date
-    ): Promise<void> {
+    ): Promise<Set<string>> {
         const workspaceId = send.workspace.id;
         const customerIds = recipients.map(r => r.customerId);
         const journeyOf = new Map(
@@ -320,6 +320,7 @@ export class MarketingSendService {
             );
             return {
                 id: row.id,
+                customerId: row.customerId,
                 at: new Date(sendAt.getTime() + minutes * 60_000),
             };
         });
@@ -339,6 +340,7 @@ export class MarketingSendService {
                     .map(row => this.enqueue(row.id, row.at))
             );
         }
+        return new Set(inHours.map(r => r.customerId));
     }
 
     /** Cloud Tasks: sends one queued offer, unless it should no longer go. */

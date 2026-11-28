@@ -31,4 +31,6 @@ export enum ENUM_MARKETING_JOURNEY_STOP {
     REPLIED = 'REPLIED',
     /** The shop turned the AUTO send off. */
     TURNED_OFF = 'TURNED_OFF',
+    /** One of its messages did not reach the customer, so none follow. */
+    NOT_SENT = 'NOT_SENT',
 }

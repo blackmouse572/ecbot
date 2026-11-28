@@ -12,6 +12,7 @@ describe('MarketingJourneyService', () => {
         moveTo: jest.fn(),
         end: jest.fn(),
         replied: jest.fn(),
+        undelivered: jest.fn(),
         orderedSince: jest.fn(),
     };
     const ledger = { isStopped: jest.fn() };
@@ -81,6 +82,11 @@ describe('MarketingJourneyService', () => {
         ledger.isStopped.mockResolvedValue(false);
         journeys.orderedSince.mockResolvedValue(false);
         journeys.replied.mockResolvedValue(false);
+        journeys.undelivered.mockResolvedValue(false);
+        sends.dispatch.mockImplementation(
+            async (_send, recipients: { customerId: string }[]) =>
+                new Set(recipients.map(r => r.customerId))
+        );
         settings.rules.mockResolvedValue({
             sendFrom: '09:00',
             sendTo: '20:00',
@@ -173,6 +179,7 @@ describe('MarketingJourneyService', () => {
         ]);
         conversations.findOneById.mockImplementation(async (id: string) => ({
             id,
+            chatbot: { primaryLanguage: 'en' },
         }));
 
         await service.runDue(now);
@@ -180,10 +187,14 @@ describe('MarketingJourneyService', () => {
         expect(tags.apply).toHaveBeenCalledWith('lan', 'tag-call', 'ws1', {
             actor: 'BOT',
         });
+        expect(conversations.findOneById).toHaveBeenCalledWith('zalo', {
+            populate: ['chatbot'],
+        });
         expect(conversationService.triggerHandoff).toHaveBeenCalledWith(
-            { id: 'zalo' },
+            expect.objectContaining({ id: 'zalo' }),
             'ws1',
-            'marketing_step'
+            'marketing_step',
+            'en'
         );
         expect(journeys.end).toHaveBeenCalledWith('j-3.1.1');
     });
@@ -275,6 +286,50 @@ describe('MarketingJourneyService', () => {
             send,
             [{ customerId: 'minh', journeyId: 'j-minh' }],
             0,
+            now
+        );
+    });
+
+    it('ends the steps for a customer whose message did not go out', async () => {
+        journeys.claimDue.mockResolvedValue([
+            journey([1]),
+            journey([1], { id: 'j-minh', customer: { id: 'minh' } }),
+        ]);
+        sends.dispatch.mockResolvedValue(new Set(['minh']));
+
+        await service.runDue(now);
+
+        expect(journeys.end).toHaveBeenCalledWith('j-1', 'NOT_SENT');
+        expect(journeys.end).not.toHaveBeenCalledWith('j-minh', 'NOT_SENT');
+    });
+
+    it('ends the steps once a message they sent was skipped or failed', async () => {
+        journeys.claimDue.mockResolvedValue([journey([2])]);
+        journeys.undelivered.mockResolvedValue(true);
+
+        await service.runDue(now);
+
+        expect(journeys.undelivered).toHaveBeenCalledWith('j-2');
+        expect(journeys.end).toHaveBeenCalledWith('j-2', 'NOT_SENT');
+        expect(journeys.moveTo).not.toHaveBeenCalled();
+    });
+
+    it('still sends the other messages when one send fails', async () => {
+        journeys.claimDue.mockResolvedValue([
+            journey([1]),
+            journey([3, 1, 0], { id: 'j-minh', customer: { id: 'minh' } }),
+        ]);
+        sends.dispatch
+            .mockRejectedValueOnce(new Error('settings down'))
+            .mockResolvedValueOnce(new Set(['minh']));
+
+        await service.runDue(now);
+
+        expect(sends.dispatch).toHaveBeenCalledTimes(2);
+        expect(sends.dispatch).toHaveBeenLastCalledWith(
+            send,
+            [{ customerId: 'minh', journeyId: 'j-minh' }],
+            1,
             now
         );
     });
