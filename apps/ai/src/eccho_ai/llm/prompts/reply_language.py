@@ -58,6 +58,86 @@ _VIETNAMESE_WORDS = frozenset(
         "ib",
     }
 )
+# A Vietnamese syllable written without accents: onset + vowel cluster + coda
+# ("quan", "chi", "dau"). Vietnamese writes one syllable per word, so a message
+# made of these can be Vietnamese typed without accents, which the word list
+# above cannot tell from English on its own ("Dia chi quan o dau?").
+_VN_ONSETS = frozenset(
+    {
+        "",
+        "b",
+        "c",
+        "ch",
+        "d",
+        "g",
+        "gh",
+        "gi",
+        "h",
+        "k",
+        "kh",
+        "l",
+        "m",
+        "n",
+        "ng",
+        "ngh",
+        "nh",
+        "p",
+        "ph",
+        "qu",
+        "r",
+        "s",
+        "t",
+        "th",
+        "tr",
+        "v",
+        "x",
+    }
+)
+_VN_VOWELS = frozenset(
+    {
+        "a",
+        "e",
+        "i",
+        "o",
+        "u",
+        "y",
+        "ai",
+        "ao",
+        "au",
+        "ay",
+        "eo",
+        "eu",
+        "ia",
+        "ie",
+        "iu",
+        "oa",
+        "oe",
+        "oi",
+        "oo",
+        "ua",
+        "ue",
+        "ui",
+        "uo",
+        "uy",
+        "ye",
+        "ieu",
+        "oai",
+        "oao",
+        "oay",
+        "oeo",
+        "uoi",
+        "uou",
+        "uu",
+        "uya",
+        "uye",
+        "uyu",
+        "yeu",
+    }
+)
+_VN_CODAS = frozenset({"", "c", "ch", "m", "n", "ng", "nh", "p", "t"})
+# f, j, w and z are not in the Vietnamese alphabet.
+_NOT_VIETNAMESE = re.compile(r"[fjwz]")
+_VOWEL_RUN = re.compile(r"[aeiouy]+")
 # Letters outside the Latin script (Chinese, Japanese, Thai, Cyrillic, ...).
 _NON_LATIN_LETTERS = re.compile(r"[^\W\d_A-Za-z\u00C0-\u024F\u1E00-\u1EFF]")
 # apps/api appends English notes for the customer's photos after their text.
@@ -66,6 +146,28 @@ _IMAGE_NOTE = re.compile(
     re.MULTILINE,
 )
 _MIN_WORDS = 3
+
+
+def _is_vietnamese_syllable(word: str) -> bool:
+    if _NOT_VIETNAMESE.search(word):
+        return False
+    for onset in _VN_ONSETS:
+        if not word.startswith(onset):
+            continue
+        rest = word[len(onset) :]
+        core = re.match(r"[aeiouy]+", rest)
+        if core is None or core.group() not in _VN_VOWELS:
+            continue
+        if rest[core.end() :] in _VN_CODAS:
+            return True
+    return False
+
+
+def _clearly_not_vietnamese(words: list[str]) -> bool:
+    """At least one word cannot be a Vietnamese syllable. A Vietnamese message
+    typed without accents is made only of them ("Dia chi quan o dau?"), so it
+    stays out of the note: nothing there says the customer left Vietnamese."""
+    return any(not _is_vietnamese_syllable(word) for word in words)
 
 
 def reply_language_note(message: str) -> str:
@@ -81,5 +183,7 @@ def reply_language_note(message: str) -> str:
     )
     words = re.findall(r"[a-z]+", plain)
     if len(words) < _MIN_WORDS or _VIETNAMESE_WORDS.intersection(words):
+        return ""
+    if not _clearly_not_vietnamese(words):
         return ""
     return REPLY_LANGUAGE_NOTE
