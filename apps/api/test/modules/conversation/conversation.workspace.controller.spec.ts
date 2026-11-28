@@ -246,6 +246,45 @@ describe('ConversationWorkspaceController', () => {
             );
         });
 
+        it('should filter to conversations still waiting for staff when needsStaff is set', async () => {
+            // The not-null pipe turns '?needsStaff=true' into this filter
+            const waiting = { handoffAt: { $ne: null } };
+
+            mockConversationService.findByWorkspace.mockResolvedValue([]);
+            mockConversationService.countByWorkspace.mockResolvedValue(0);
+
+            await controller.list(
+                workspace,
+                operatorId,
+                basePagination,
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                undefined,
+                undefined,
+                undefined,
+                waiting
+            );
+
+            expect(
+                mockConversationService.findByWorkspace
+            ).toHaveBeenCalledWith(
+                workspaceId,
+                expect.objectContaining(waiting),
+                expect.anything()
+            );
+            // The count must narrow too, or the page shows a total it cannot list.
+            expect(
+                mockConversationService.countByWorkspace
+            ).toHaveBeenCalledWith(
+                workspaceId,
+                expect.objectContaining(waiting)
+            );
+        });
+
         it('should pass account type filter to service when provided', async () => {
             // The pipe transforms '?accountType=FACEBOOK_PAGE' into this object
             const accountTypeFilter = {

@@ -51,6 +51,7 @@ import {
     PaginationQueryFilterEqual,
     PaginationQueryFilterInBoolean,
     PaginationQueryFilterInEnum,
+    PaginationQueryFilterNotNull,
 } from 'src/common/pagination/decorators/pagination.decorator';
 import { PaginationListDto } from 'src/common/pagination/dtos/pagination.list.dto';
 import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from 'src/common/pagination/enums/pagination.enum';
@@ -164,7 +165,12 @@ export class ConversationWorkspaceController {
         stage?: Record<string, any>,
         @PaginationQueryFilterEqual('tag', { raw: true })
         tag?: Record<string, any>,
-        @AuthJwtPayload('type') userType?: ENUM_POLICY_ROLE_TYPE
+        @AuthJwtPayload('type') userType?: ENUM_POLICY_ROLE_TYPE,
+        // Unresolved handoffs only: resolving or reopening clears `handoffAt`.
+        // A filter fragment like the ones above, so it stays out of the OpenAPI
+        // contract the app casts (see the custom filters in useConversations).
+        @PaginationQueryFilterNotNull('handoffAt', { queryField: 'needsStaff' })
+        needsStaff?: Record<string, any>
     ): Promise<IResponsePaging<ConversationGetResponseDto>> {
         const { stages, tagIds } = conversationCustomerFilterFromQuery(
             stage,
@@ -204,6 +210,7 @@ export class ConversationWorkspaceController {
             ...chatbot,
             ...botEnabled,
             ...customer,
+            ...needsStaff,
             // $and keeps this apart from the `customer` filter's contactPoint key.
             ...(customerConditions.length && {
                 $and: [
