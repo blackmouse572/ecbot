@@ -14,6 +14,10 @@ import {
     ENUM_MARKETING_SEND_MODE,
 } from '../../enums/marketing-send.enum';
 import { IMarketingAudience } from '../../interfaces/marketing-audience.interface';
+import {
+    IMarketingFollowUp,
+    IMarketingStep,
+} from '../../interfaces/marketing-step.interface';
 
 export const MarketingSendTableName = 'marketing_sends';
 
@@ -51,6 +55,25 @@ export class MarketingSendEntity extends DatabaseEntityBase {
 
     @Property({ type: 'text', nullable: true })
     imageUrl?: string | null;
+
+    /** Tin 2 and on, which the steps can send (#506). */
+    @Property({ type: 'jsonb', default: '[]' })
+    followUps: IMarketingFollowUp[] = [];
+
+    /**
+     * Tạo tuỳ chỉnh (#506): what each reached customer goes through. Null
+     * sends Tin 1 to everyone once, as Gửi theo giai đoạn does.
+     */
+    @Property({ type: 'jsonb', nullable: true })
+    steps?: IMarketingStep[] | null;
+
+    /** The steps stop for a customer who orders ("Khách đặt đơn"). */
+    @Property({ type: 'boolean', default: true })
+    stopOnOrder: boolean = true;
+
+    /** The steps stop for a customer who answers a message they sent. */
+    @Property({ type: 'boolean', default: true })
+    stopOnReply: boolean = true;
 
     /** AUTO only: false once the shop turns it off ("Tắt tự gửi"). */
     @Property({ type: 'boolean', default: true })

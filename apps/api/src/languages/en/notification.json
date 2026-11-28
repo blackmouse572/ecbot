@@ -90,6 +90,7 @@
             "keyword_trigger": "The customer asked to talk to a staff member",
             "fallback_threshold": "The assistant could not answer several messages in a row",
             "tag_trigger": "The customer was tagged as needing a staff member",
+            "marketing_step": "A marketing send handed this customer to staff",
             "other": "The assistant flagged a message it should not answer"
         }
     },

@@ -37,6 +37,9 @@ import {
     MARKETING_TEXT_PRODUCT,
 } from '../constants/marketing-send.constant';
 import { MarketingSendUpdateRequestDto } from '../dtos/request/marketing-send.update.request.dto';
+import { IMarketingFollowUp } from '../interfaces/marketing-step.interface';
+import { MarketingJourneyRepository } from '../repository/repositories/marketing-journey.repository';
+import { marketingStepsError } from '../utils/marketing-step.util';
 import {
     MarketingSendGetResponseDto,
     MarketingSendListResponseDto,
@@ -83,6 +86,7 @@ export class MarketingSendService {
     constructor(
         private readonly sendRepository: MarketingSendRepository,
         private readonly marketingMessageRepository: MarketingMessageRepository,
+        private readonly journeyRepository: MarketingJourneyRepository,
         private readonly audienceService: MarketingAudienceService,
         private readonly settingsService: MarketingSettingsService,
         private readonly conversationRepository: ConversationRepository,
@@ -104,6 +108,16 @@ export class MarketingSendService {
         createdBy?: string,
         now: Date = new Date()
     ): Promise<MarketingSendEntity> {
+        const followUps = input.followUps ?? [];
+        const stepsError =
+            input.steps &&
+            marketingStepsError(input.steps, followUps.length + 1);
+        if (stepsError) {
+            throw new BadRequestException({
+                statusCode: 400,
+                message: stepsError,
+            });
+        }
         const audience = this.audienceService.toAudience(input.audience);
         const preview = await this.audienceService.preview(
             workspaceId,
@@ -125,6 +139,10 @@ export class MarketingSendService {
             audience,
             text: input.text,
             imageUrl: input.imageUrl ?? null,
+            followUps,
+            steps: input.steps ?? null,
+            stopOnOrder: input.stopOnOrder ?? true,
+            stopOnReply: input.stopOnReply ?? true,
             excluded: Object.fromEntries(
                 preview.excluded.reasons
                     .filter(r => r.count > 0)
@@ -187,9 +205,9 @@ export class MarketingSendService {
     }
 
     /**
-     * Plans one run and queues a task per customer it can reach for free.
-     * Who is skipped, and why, is kept with the send. An AUTO run leaves
-     * out who this send already reached.
+     * One run: the customers it reaches get Tin 1 now, or with steps (#506)
+     * start them, the scheduler taking each through. An AUTO run leaves out
+     * who this send already reached.
      */
     private async run(send: MarketingSendEntity, now: Date): Promise<void> {
         const workspaceId = send.workspace.id;
@@ -198,6 +216,39 @@ export class MarketingSendService {
             send.audience,
             now,
             send.mode === ENUM_MARKETING_SEND_MODE.AUTO ? send.id : undefined
+        );
+        if (send.steps) {
+            await this.journeyRepository.start(
+                workspaceId,
+                send.id,
+                customerIds,
+                now
+            );
+            return;
+        }
+        await this.dispatch(
+            send,
+            customerIds.map(customerId => ({ customerId })),
+            0,
+            now
+        );
+    }
+
+    /**
+     * Plans one of the send's messages (0 = Tin 1) for these customers and
+     * queues a task per customer it can reach for free. Who is skipped, and
+     * why, is kept with the send.
+     */
+    async dispatch(
+        send: MarketingSendEntity,
+        recipients: { customerId: string; journeyId?: string }[],
+        messageIndex: number,
+        now: Date
+    ): Promise<void> {
+        const workspaceId = send.workspace.id;
+        const customerIds = recipients.map(r => r.customerId);
+        const journeyOf = new Map(
+            recipients.map(r => [r.customerId, r.journeyId ?? null])
         );
         const rules = await this.settingsService.rules(workspaceId);
         const sendAt = marketingSendAt(
@@ -215,22 +266,26 @@ export class MarketingSendService {
                 channel => this.windowHours(channel),
                 sendAt
             );
+            const of = {
+                customerId,
+                sendDay,
+                journeyId: journeyOf.get(customerId),
+                messageIndex,
+            };
             return 'skip' in route
                 ? {
-                      customerId,
+                      ...of,
                       channel: route.channel ?? null,
                       conversationId: null,
                       status: S.SKIPPED as const,
                       skipReason: route.skip,
-                      sendDay,
                   }
                 : {
-                      customerId,
+                      ...of,
                       channel: route.channel,
                       conversationId: route.conversationId,
                       status: S.QUEUED as const,
                       skipReason: null,
-                      sendDay,
                   };
         });
         // A crash between this write and the last task leaves those rows
@@ -483,6 +538,10 @@ export class MarketingSendService {
             active: send.active,
             text: send.text,
             imageUrl: send.imageUrl ?? null,
+            followUps: send.followUps ?? [],
+            steps: send.steps ?? null,
+            stopOnOrder: send.stopOnOrder,
+            stopOnReply: send.stopOnReply,
             ...send.audience,
             createdAt: send.createdAt,
         };
@@ -603,21 +662,22 @@ export class MarketingSendService {
             imageUrl?: string;
         }[] = [];
 
+        const content = this.content(row);
         // The product the customer asked about, or bought for a bought
-        // stage, names {product}; its photo goes when the send has none.
+        // stage, names {product}; its photo goes when the message has none.
         const product =
-            row.send.text.includes(MARKETING_TEXT_PRODUCT) || !row.send.imageUrl
+            content.text.includes(MARKETING_TEXT_PRODUCT) || !content.imageUrl
                 ? await this.marketingMessageRepository.productFor(
                       row.customer.id,
                       this.aboutPurchase(row.send.audience)
                   )
                 : null;
         const offer = marketingText(
-            row.send.text,
+            content.text,
             { name: row.customer.name, product: product?.name },
             language
         );
-        const imageUrl = row.send.imageUrl ?? product?.imageUrl;
+        const imageUrl = content.imageUrl ?? product?.imageUrl;
         if (imageUrl) {
             messages.push({
                 outbound: {
@@ -692,6 +752,15 @@ export class MarketingSendService {
                 throw error;
             }
         }
+    }
+
+    /** The message a row sends: Tin 1, or a follow-up the steps picked. */
+    private content(row: MarketingMessageEntity): IMarketingFollowUp {
+        const index = row.messageIndex ?? 0;
+        if (index === 0) {
+            return { text: row.send.text, imageUrl: row.send.imageUrl };
+        }
+        return row.send.followUps[index - 1];
     }
 
     private async finish(

@@ -1,4 +1,5 @@
 import { ENUM_ACTIVITY_ACTION } from '@app/modules/activity/enums/activity.enum';
+import { IMarketingStep } from '../interfaces/marketing-step.interface';
 import { ActivityService } from '@app/modules/activity/services/activity.service';
 import { ApiKeyProtected } from '@app/modules/api-key/decorators/api-key.decorator';
 import {
@@ -101,10 +102,31 @@ export class MarketingSendWorkspaceController {
         @AuthJwtPayload('user', UserParsePipe) user: UserEntity,
         @Body() body: MarketingSendCreateRequestDto
     ): Promise<IResponse<MarketingSendGetResponseDto>> {
-        const { name, mode, text, imageUrl, ...audience } = body;
+        const {
+            name,
+            mode,
+            text,
+            imageUrl,
+            followUps,
+            steps,
+            stopOnOrder,
+            stopOnReply,
+            ...audience
+        } = body;
         const send = await this.sendService.create(
             workspace.id,
-            { name, mode, text, imageUrl, audience },
+            {
+                name,
+                mode,
+                text,
+                imageUrl,
+                followUps,
+                // Checked step by step in the service (marketingStepsError).
+                steps: steps as IMarketingStep[] | undefined,
+                stopOnOrder,
+                stopOnReply,
+                audience,
+            },
             user.id
         );
         await this.log(user, workspace, ENUM_ACTIVITY_ACTION.CREATE, send);

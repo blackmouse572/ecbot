@@ -7670,6 +7670,32 @@ export type MarketingOverviewResponseDto = {
     health: MarketingOverviewHealthDto;
 };
 
+export type MarketingFollowUpResponseDto = {
+    /**
+     * May hold {name} and {product}
+     */
+    text: string;
+    imageUrl: string | null;
+};
+
+export type MarketingStepResponseDto = {
+    type: 'WAIT' | 'SEND' | 'IF_REPLIED' | 'TAG' | 'HANDOVER';
+    /**
+     * WAIT
+     */
+    hours?: number;
+    /**
+     * SEND: 0 = Tin 1
+     */
+    message?: number;
+    /**
+     * TAG
+     */
+    tagId?: string;
+    yes?: Array<MarketingStepResponseDto>;
+    no?: Array<MarketingStepResponseDto>;
+};
+
 export type MarketingSendStatsDto = {
     /**
      * Waiting to go out
@@ -7729,6 +7755,13 @@ export type MarketingSendGetResponseDto = {
      */
     text: string;
     imageUrl: string | null;
+    followUps: Array<MarketingFollowUpResponseDto>;
+    /**
+     * Null: Tin 1 once, no steps
+     */
+    steps: Array<MarketingStepResponseDto> | null;
+    stopOnOrder: boolean;
+    stopOnReply: boolean;
     preset?: 'NEW' | 'INTERESTED' | 'ASKED_PRICE' | 'CROSS_SELL' | 'REPURCHASE' | 'WIN_BACK';
     match?: 'ALL' | 'ANY';
     conditions?: Array<MarketingAudienceConditionResponseDto>;
@@ -7739,6 +7772,26 @@ export type MarketingSendGetResponseDto = {
      * Không gửi được
      */
     notSent: Array<MarketingSendNotSentDto>;
+};
+
+export type MarketingFollowUpRequestDto = {
+    text: string;
+    /**
+     * Left out, each customer gets their product group's photo if it has one.
+     */
+    imageUrl?: string;
+};
+
+export type MarketingStepRequestDto = {
+    type: 'WAIT' | 'SEND' | 'IF_REPLIED' | 'TAG' | 'HANDOVER';
+    hours?: number;
+    message?: number;
+    /**
+     * A customer tag of the workspace
+     */
+    tagId?: string;
+    yes?: Array<MarketingStepRequestDto>;
+    no?: Array<MarketingStepRequestDto>;
 };
 
 export type MarketingSendCreateRequestDto = {
@@ -7768,6 +7821,22 @@ export type MarketingSendCreateRequestDto = {
      * A picture sent before the text. Left out, each customer gets their product group's photo if it has one.
      */
     imageUrl?: string;
+    /**
+     * Tạo tuỳ chỉnh: Tin 2 and on, for the steps to send.
+     */
+    followUps?: Array<MarketingFollowUpRequestDto>;
+    /**
+     * Tạo tuỳ chỉnh: what each reached customer goes through, at most 20 steps with at least one SEND. Left out, everyone gets Tin 1 once.
+     */
+    steps?: Array<MarketingStepRequestDto>;
+    /**
+     * Steps stop for a customer who orders.
+     */
+    stopOnOrder?: boolean;
+    /**
+     * Steps stop for a customer who answers one of their messages.
+     */
+    stopOnReply?: boolean;
 };
 
 export type MarketingSendDraftResponseDto = {
@@ -7816,6 +7885,13 @@ export type MarketingSendListResponseDto = {
      */
     text: string;
     imageUrl: string | null;
+    followUps: Array<MarketingFollowUpResponseDto>;
+    /**
+     * Null: Tin 1 once, no steps
+     */
+    steps: Array<MarketingStepResponseDto> | null;
+    stopOnOrder: boolean;
+    stopOnReply: boolean;
     preset?: 'NEW' | 'INTERESTED' | 'ASKED_PRICE' | 'CROSS_SELL' | 'REPURCHASE' | 'WIN_BACK';
     match?: 'ALL' | 'ANY';
     conditions?: Array<MarketingAudienceConditionResponseDto>;

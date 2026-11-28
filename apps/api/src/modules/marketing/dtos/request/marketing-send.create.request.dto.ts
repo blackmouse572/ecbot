@@ -1,18 +1,26 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
+    ArrayMaxSize,
+    IsArray,
+    IsBoolean,
     IsEnum,
     IsNotEmpty,
     IsOptional,
     IsString,
     IsUrl,
     MaxLength,
+    ValidateNested,
 } from 'class-validator';
+import { MARKETING_FOLLOW_UPS_MAX } from '../../constants/marketing-journey.constant';
 import {
     MARKETING_SEND_MAX_NAME_LENGTH,
     MARKETING_SEND_MAX_TEXT_LENGTH,
 } from '../../constants/marketing-send.constant';
 import { ENUM_MARKETING_SEND_MODE } from '../../enums/marketing-send.enum';
 import { MarketingAudiencePreviewRequestDto } from './marketing-audience-preview.request.dto';
+import { MarketingFollowUpRequestDto } from './marketing-follow-up.request.dto';
+import { MarketingStepRequestDto } from './marketing-step.request.dto';
 
 /** A send: who to (a preset or conditions), how often, and the offer. */
 export class MarketingSendCreateRequestDto extends MarketingAudiencePreviewRequestDto {
@@ -48,4 +56,43 @@ export class MarketingSendCreateRequestDto extends MarketingAudiencePreviewReque
     @IsOptional()
     @IsUrl({ protocols: ['https'], require_protocol: true })
     imageUrl?: string;
+
+    @ApiPropertyOptional({
+        type: [MarketingFollowUpRequestDto],
+        description: 'Tạo tuỳ chỉnh: Tin 2 and on, for the steps to send.',
+    })
+    @IsOptional()
+    @IsArray()
+    @ArrayMaxSize(MARKETING_FOLLOW_UPS_MAX)
+    @ValidateNested({ each: true })
+    @Type(() => MarketingFollowUpRequestDto)
+    followUps?: MarketingFollowUpRequestDto[];
+
+    @ApiPropertyOptional({
+        type: [MarketingStepRequestDto],
+        description:
+            'Tạo tuỳ chỉnh: what each reached customer goes through, at most 20 steps with at least one SEND. Left out, everyone gets Tin 1 once.',
+    })
+    @IsOptional()
+    @IsArray()
+    @ValidateNested({ each: true })
+    @Type(() => MarketingStepRequestDto)
+    steps?: MarketingStepRequestDto[];
+
+    @ApiPropertyOptional({
+        default: true,
+        description: 'Steps stop for a customer who orders.',
+    })
+    @IsOptional()
+    @IsBoolean()
+    stopOnOrder?: boolean;
+
+    @ApiPropertyOptional({
+        default: true,
+        description:
+            'Steps stop for a customer who answers one of their messages.',
+    })
+    @IsOptional()
+    @IsBoolean()
+    stopOnReply?: boolean;
 }

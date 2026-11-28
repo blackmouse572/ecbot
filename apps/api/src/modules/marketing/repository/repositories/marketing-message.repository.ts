@@ -77,6 +77,10 @@ export interface IMarketingMessagePlan {
     status: S.QUEUED | S.SKIPPED;
     skipReason: ENUM_MARKETING_SKIP_REASON | null;
     sendDay: string;
+    /** The steps that send it; left out for a send without steps. */
+    journeyId?: string | null;
+    /** 0 is Tin 1; left out it is Tin 1. */
+    messageIndex?: number;
 }
 
 @Injectable()
@@ -86,10 +90,10 @@ export class MarketingMessageRepository extends DatabaseRepository<MarketingMess
     }
 
     /**
-     * Writes a send's rows in one statement. A QUEUED row for a customer who
-     * already has an offer that day is dropped by the unique index, so two
-     * sends started together still give one offer a day. Returns the QUEUED
-     * rows that went in.
+     * Writes a send's rows in one statement. A QUEUED Tin 1 for a customer
+     * who already has an offer that day is dropped by the unique index, so
+     * two sends started together still give one offer a day. Returns the
+     * QUEUED rows that went in.
      */
     async plan(
         workspaceId: string,
@@ -107,23 +111,25 @@ export class MarketingMessageRepository extends DatabaseRepository<MarketingMess
             WITH r AS (
                 SELECT * FROM jsonb_to_recordset(?::jsonb) AS r(
                     customer_id uuid, channel text, conversation_id uuid,
-                    status text, skip_reason text, send_day date
+                    status text, skip_reason text, send_day date,
+                    journey_id uuid, message_index smallint
                 )
             ), ins AS (
                 INSERT INTO marketing_messages
-                    (workspace_id, send_id, customer_id, channel, conversation_id, status, skip_reason, send_day)
-                SELECT ?::uuid, ?::uuid, r.customer_id, r.channel, r.conversation_id, r.status, r.skip_reason, r.send_day
+                    (workspace_id, send_id, customer_id, channel, conversation_id, status, skip_reason, send_day, journey_id, message_index)
+                SELECT ?::uuid, ?::uuid, r.customer_id, r.channel, r.conversation_id, r.status, r.skip_reason, r.send_day, r.journey_id, r.message_index
                 FROM r
-                ON CONFLICT (customer_id, send_day) WHERE status IN ('${S.QUEUED}', '${S.SENT}')
+                ON CONFLICT (customer_id, send_day) WHERE status IN ('${S.QUEUED}', '${S.SENT}') AND message_index = 0
                 DO NOTHING
                 RETURNING id, customer_id, send_day, status
             ), offered_today AS (
                 -- Another send took this customer's one offer of the day at
                 -- the same moment: recorded as skipped, never retried.
                 INSERT INTO marketing_messages
-                    (workspace_id, send_id, customer_id, channel, conversation_id, status, skip_reason, send_day)
+                    (workspace_id, send_id, customer_id, channel, conversation_id, status, skip_reason, send_day, journey_id, message_index)
                 SELECT ?::uuid, ?::uuid, r.customer_id, r.channel, r.conversation_id,
-                    '${S.SKIPPED}', '${ENUM_MARKETING_SKIP_REASON.OFFERED_TODAY}', r.send_day
+                    '${S.SKIPPED}', '${ENUM_MARKETING_SKIP_REASON.OFFERED_TODAY}', r.send_day,
+                    r.journey_id, r.message_index
                 FROM r
                 WHERE r.status = '${S.QUEUED}'
                     AND NOT EXISTS (
@@ -143,6 +149,8 @@ export class MarketingMessageRepository extends DatabaseRepository<MarketingMess
                         status: r.status,
                         skip_reason: r.skipReason,
                         send_day: r.sendDay,
+                        journey_id: r.journeyId ?? null,
+                        message_index: r.messageIndex ?? 0,
                     }))
                 ),
                 workspaceId,
