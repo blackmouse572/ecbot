@@ -1,12 +1,16 @@
-import { Badge } from "@medusajs/ui";
+import { useTranslation } from "react-i18next";
 import { useNavCounts } from "@/hooks/api/nav-counts";
+import { NavCountBadge } from "./nav-count-badge";
 
 export const PendingSuggestionsBadge = () => {
-  const { pendingSuggestions } = useNavCounts();
-  if (!pendingSuggestions) return null;
+  const { t } = useTranslation();
+  const { pendingSuggestions: count } = useNavCounts();
+
   return (
-    <Badge size="2xsmall" color="blue">
-      {pendingSuggestions}
-    </Badge>
+    <NavCountBadge
+      count={count}
+      color="blue"
+      tooltip={t("app.nav.badges.suggestions")}
+    />
   );
 };

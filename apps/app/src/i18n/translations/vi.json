@@ -150,6 +150,12 @@
       "marketing": {
         "title": "Tiếp thị",
         "new": "Mới"
+      },
+      "badges": {
+        "accounts": "Kênh bị chặn hoặc gửi tin không thành công",
+        "suggestions": "Cặp khách trùng chờ bạn xem",
+        "conversations": "Hội thoại đang tắt bot, chờ nhân viên trả lời",
+        "tools": "Công cụ mất kết nối, cần kết nối lại"
       }
     },
     "search": {

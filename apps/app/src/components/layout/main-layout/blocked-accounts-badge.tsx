@@ -1,12 +1,16 @@
-import { Badge } from "@medusajs/ui";
+import { useTranslation } from "react-i18next";
 import { useNavCounts } from "@/hooks/api/nav-counts";
+import { NavCountBadge } from "./nav-count-badge";
 
 export const BlockedAccountsBadge = () => {
-  const { accountsNeedingAttention } = useNavCounts();
-  if (!accountsNeedingAttention) return null;
+  const { t } = useTranslation();
+  const { accountsNeedingAttention: count } = useNavCounts();
+
   return (
-    <Badge size="2xsmall" color="red">
-      {accountsNeedingAttention}
-    </Badge>
+    <NavCountBadge
+      count={count}
+      color="red"
+      tooltip={t("app.nav.badges.accounts")}
+    />
   );
 };

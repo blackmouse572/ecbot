@@ -57,6 +57,29 @@ describe("NavItem", () => {
     vi.useRealTimers();
   });
 
+  it("keeps the hint shut while the pointer rests on the link's badge", () => {
+    vi.useFakeTimers();
+    render(
+      <MemoryRouter initialEntries={["/dashboard"]}>
+        <NavHintPopover />
+        <NavItem
+          label="Conversations"
+          to="/conversations"
+          hint={<p>Reply to customers</p>}
+          badge={<span>3</span>}
+        />
+      </MemoryRouter>,
+    );
+
+    hover(screen.getByRole("link", { name: /Conversations/ }));
+    fireEvent.pointerEnter(screen.getByText("3"), { pointerType: "mouse" });
+    act(() => vi.advanceTimersByTime(900));
+    expect(screen.queryByText("Reply to customers")).not.toBeInTheDocument();
+
+    fireEvent.pointerLeave(screen.getByText("3"), { pointerType: "mouse" });
+    vi.useRealTimers();
+  });
+
   it("keeps the link a plain link and swaps the hint when moving to another link", () => {
     vi.useFakeTimers();
     render(

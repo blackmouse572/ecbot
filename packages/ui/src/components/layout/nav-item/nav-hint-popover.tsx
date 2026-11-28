@@ -12,6 +12,9 @@ const hintPopover = Popover.createHandle<ReactNode>();
 const HINT_OPEN_DELAY_MS = 800;
 const HINT_CLOSE_DELAY_MS = 100;
 
+/** Set while the pointer is on a link's badge: the badge's own tooltip wins. */
+let pointerOnBadge = false;
+
 /** Wraps a sidebar link so resting on it shows `hint` in the shared popover. */
 export const NavHintTrigger: FC<PropsWithChildren<{ hint?: ReactNode }>> = ({
   hint,
@@ -56,9 +59,31 @@ export const NavHintTrigger: FC<PropsWithChildren<{ hint?: ReactNode }>> = ({
   );
 };
 
+/** Holds a link's badge. While the pointer rests on it the hint stays shut, so
+ * the badge's tooltip never sits under the hint card. */
+export const NavBadgeSlot: FC<PropsWithChildren> = ({ children }) => (
+  <span
+    className="ml-auto flex items-center"
+    onPointerEnter={() => {
+      pointerOnBadge = true;
+      hintPopover.close();
+    }}
+    onPointerLeave={() => {
+      pointerOnBadge = false;
+    }}
+  >
+    {children}
+  </span>
+);
+
 /** Render once in the sidebar. Shows the hint of the link under the pointer. */
 export const NavHintPopover: FC = () => (
-  <Popover.Root handle={hintPopover}>
+  <Popover.Root
+    handle={hintPopover}
+    onOpenChange={(open, eventDetails) => {
+      if (open && pointerOnBadge) eventDetails.cancel();
+    }}
+  >
     {({ payload }) => (
       <Popover.Portal>
         <Popover.Positioner
