@@ -150,6 +150,12 @@
       "marketing": {
         "title": "Marketing",
         "new": "New"
+      },
+      "badges": {
+        "accounts": "Channels blocked or failing to send",
+        "suggestions": "Duplicate customer pairs waiting for review",
+        "conversations": "Conversations with the bot off, waiting for your team",
+        "tools": "Tools that lost their connection and need reconnecting"
       }
     },
     "search": {

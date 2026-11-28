@@ -1,12 +1,16 @@
-import { Badge } from "@medusajs/ui";
+import { useTranslation } from "react-i18next";
 import { useNavCounts } from "@/hooks/api/nav-counts";
+import { NavCountBadge } from "./nav-count-badge";
 
 export const ToolsAttentionBadge = () => {
-  const { toolsNeedingAttention } = useNavCounts();
-  if (!toolsNeedingAttention) return null;
+  const { t } = useTranslation();
+  const { toolsNeedingAttention: count } = useNavCounts();
+
   return (
-    <Badge size="2xsmall" color="orange">
-      {toolsNeedingAttention}
-    </Badge>
+    <NavCountBadge
+      count={count}
+      color="orange"
+      tooltip={t("app.nav.badges.tools")}
+    />
   );
 };
