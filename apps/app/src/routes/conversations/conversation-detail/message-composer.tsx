@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { toast } from "@medusajs/ui";
 import type { ConversationGetResponseDto } from "@repo/client";
@@ -16,6 +16,7 @@ import { AIChatInputAttachments } from "@/components/ai-chat/ai-chat-input-attac
 import { ChatAttachButtons } from "@/components/ai-chat/chat-attach-buttons";
 import { CHAT_ATTACH_MAX_IMAGES } from "@/components/ai-chat/constants";
 import { POLICY_URL } from "./reaction-window";
+import { ReplyBar, type ReplyTarget } from "./reply-bar";
 
 interface Props {
   isSending: boolean;
@@ -25,6 +26,9 @@ interface Props {
   windowClosed?: boolean;
   /** What the customer's channel takes from the inbox; text only when absent. */
   uploads?: ConversationGetResponseDto["uploads"];
+  /** The message the next reply quotes, picked by swipe or Reply. */
+  replyTo?: ReplyTarget;
+  onCancelReply?: () => void;
 }
 
 export const MessageComposer = ({
@@ -32,6 +36,8 @@ export const MessageComposer = ({
   onSubmit,
   windowClosed = false,
   uploads,
+  replyTo,
+  onCancelReply,
 }: Props) => {
   const { t } = useTranslation();
   const imageAccept = uploads?.image?.types.join(",");
@@ -41,6 +47,13 @@ export const MessageComposer = ({
   // upload and send the same files again.
   const [uploading, setUploading] = useState(false);
   const uploadingRef = useRef(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  // Picking a message to answer puts the cursor in the box.
+  const replyId = replyTo?.message.id;
+  useEffect(() => {
+    if (replyId) textareaRef.current?.focus();
+  }, [replyId]);
 
   return (
     <div className="relative">
@@ -92,12 +105,19 @@ export const MessageComposer = ({
               )
             }
           >
+            {replyTo && onCancelReply && (
+              <ReplyBar target={replyTo} onCancel={onCancelReply} />
+            )}
             {canAttach && <AIChatInputAttachments />}
             <PromptInputBody>
               <PromptInputTextarea
+                ref={textareaRef}
                 placeholder={t("conversations.composer.placeholder")}
                 maxLength={4097}
                 disabled={windowClosed}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape" && replyTo) onCancelReply?.();
+                }}
               />
             </PromptInputBody>
             <PromptInputFooter>

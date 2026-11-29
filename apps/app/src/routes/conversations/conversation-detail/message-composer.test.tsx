@@ -192,3 +192,66 @@ describe("MessageComposer", () => {
     });
   });
 });
+
+describe("MessageComposer reply bar", () => {
+  const quoted = {
+    id: "msg-q",
+    direction: "INBOUND" as const,
+    authorType: "USER" as const,
+    authorId: "u",
+    text: "Có ship về Đà Nẵng không shop?",
+    dateSent: "2026-01-01T00:00:00Z",
+    createdAt: "2026-01-01T00:00:00Z",
+  };
+
+  it("shows who and what the reply answers", () => {
+    render(
+      <MessageComposer
+        isSending={false}
+        onSubmit={vi.fn()}
+        replyTo={{ message: quoted as A, name: "Võ Thanh Tâm" }}
+        onCancelReply={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByText("conversations.reply.replyingTo"),
+    ).toBeInTheDocument();
+    expect(screen.getByText(quoted.text)).toBeInTheDocument();
+  });
+
+  it("drops the reply with the X or Esc", () => {
+    const onCancelReply = vi.fn();
+    render(
+      <MessageComposer
+        isSending={false}
+        onSubmit={vi.fn()}
+        replyTo={{ message: quoted as A, name: "Võ Thanh Tâm" }}
+        onCancelReply={onCancelReply}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "conversations.reply.cancel" }),
+    );
+    fireEvent.keyDown(screen.getByRole("textbox"), { key: "Escape" });
+    expect(onCancelReply).toHaveBeenCalledTimes(2);
+  });
+
+  it("names a photo when the quoted message has no text", () => {
+    render(
+      <MessageComposer
+        isSending={false}
+        onSubmit={vi.fn()}
+        replyTo={{
+          message: {
+            ...quoted,
+            text: "",
+            attachments: [{ type: "image", url: "https://x/a.jpg" }],
+          } as A,
+          name: "Võ Thanh Tâm",
+        }}
+        onCancelReply={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("conversations.image")).toBeInTheDocument();
+  });
+});

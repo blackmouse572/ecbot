@@ -2684,6 +2684,14 @@
       "yours": "Trả lời tin nhắn của bạn",
       "theirs": "Trả lời tin nhắn trước của khách",
       "unknown": "Trả lời một tin nhắn trước đó"
+    },
+    "reply": {
+      "action": "Trả lời",
+      "replyingTo": "Đang trả lời {{name}}",
+      "cancel": "Bỏ trả lời",
+      "menu": "Thao tác với tin nhắn",
+      "copied": "Đã sao chép",
+      "you": "tin của bạn"
     }
   },
   "customers": {
