@@ -13,6 +13,7 @@ const create = vi.hoisted(() => vi.fn());
 const save = vi.hoisted(() => vi.fn());
 const previewed = vi.hoisted(() => vi.fn());
 const handleSuccess = vi.hoisted(() => vi.fn());
+const matched = vi.hoisted(() => ({ count: 186 }));
 
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "lumi" }),
@@ -32,7 +33,7 @@ vi.mock("@/hooks/api/marketing-sends", () => ({
 
     return {
       preview: {
-        count: 186,
+        count: matched.count,
         excluded: { total: 22, reasons: [] },
         channels: [
           { platform: "FACEBOOK_PAGE", count: 112 },
@@ -128,6 +129,7 @@ describe("MarketingSendCustom", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    matched.count = 186;
     draft.mockResolvedValue({ text: "Chào {name}, bạn còn quan tâm không?" });
     create.mockResolvedValue({ id: "s9" });
     save.mockResolvedValue({ id: "a1" });
@@ -149,6 +151,17 @@ describe("MarketingSendCustom", () => {
       "186 khách",
     );
     expect(screen.getByText("Đã bỏ 22 khách không nên nhận tin.")).toBeTruthy();
+  });
+
+  it("shows an empty state until a row has a value, and when nobody matches", async () => {
+    renderIt();
+
+    expect(screen.getByText("Chưa đếm khách")).toBeTruthy();
+
+    matched.count = 0;
+    click("Hỏi giá chưa mua");
+
+    expect(await screen.findByText("Không có khách nào khớp")).toBeTruthy();
   });
 
   it("sends only on the channels left ticked", async () => {

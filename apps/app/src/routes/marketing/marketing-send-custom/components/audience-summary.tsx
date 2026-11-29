@@ -1,3 +1,4 @@
+import { Users } from "@medusajs/icons";
 import { useStackedModal } from "@/components/modals/stacked-modal-provider";
 import { channelOf } from "@/components/platform-icon/channel-catalog";
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
@@ -13,7 +14,7 @@ import {
   Switch,
   Text,
 } from "@medusajs/ui";
-import { Form } from "@repo/ui/common-components";
+import { Form, NoRecords, NoResults } from "@repo/ui/common-components";
 import { useMemo, type FC } from "react";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -101,33 +102,45 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
   return (
     <div className="flex flex-col gap-y-4">
       <div className="bg-ui-bg-subtle shadow-borders-base flex flex-col gap-y-4 rounded-lg p-4">
-        <div>
-          <Text size="small" className="text-ui-fg-subtle">
-            {t("marketing.custom.audience.willSend")}
-          </Text>
-          {!enabled ? (
-            <Text size="small" className="text-ui-fg-muted">
-              {t("marketing.custom.audience.incomplete")}
+        {!enabled ? (
+          <NoRecords
+            size="small"
+            icon={<Users />}
+            title={t("marketing.custom.audience.emptyTitle")}
+            message={t("marketing.custom.audience.incomplete")}
+            className="py-4"
+          />
+        ) : preview?.count === 0 ? (
+          <NoResults
+            title={t("marketing.custom.audience.noMatchTitle")}
+            message={t("marketing.custom.audience.noMatch")}
+            className="py-4"
+          />
+        ) : (
+          <div>
+            <Text size="small" className="text-ui-fg-subtle">
+              {t("marketing.custom.audience.willSend")}
             </Text>
-          ) : isLoading ? (
-            <Skeleton className="h-7 w-24" />
-          ) : isError || !preview ? (
-            <Text size="small" className="text-ui-fg-error">
-              {t("marketing.send.audience.error")}
-            </Text>
-          ) : (
-            <Text
-              size="xlarge"
-              weight="plus"
-              className="tabular-nums"
-              data-testid="custom-audience-count"
-            >
-              {t("marketing.custom.audience.count", {
-                value: f.number(preview.count),
-              })}
-            </Text>
-          )}
-        </div>
+            {isLoading ? (
+              <Skeleton className="h-7 w-24" />
+            ) : isError || !preview ? (
+              <Text size="small" className="text-ui-fg-error">
+                {t("marketing.send.audience.error")}
+              </Text>
+            ) : (
+              <Text
+                size="xlarge"
+                weight="plus"
+                className="tabular-nums"
+                data-testid="custom-audience-count"
+              >
+                {t("marketing.custom.audience.count", {
+                  value: f.number(preview.count),
+                })}
+              </Text>
+            )}
+          </div>
+        )}
         {rows.length > 0 && (
           <div className="flex flex-col gap-y-2">
             <Text size="small" weight="plus">

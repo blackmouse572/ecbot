@@ -4276,7 +4276,10 @@
         "viewCustomers": "See customers",
         "save": "Save as audience",
         "fieldLabel": "Condition",
-        "operatorLabel": "Comparison"
+        "operatorLabel": "Comparison",
+        "emptyTitle": "No customers counted yet",
+        "noMatchTitle": "No customers match",
+        "noMatch": "Try removing a condition or ticking more channels."
       },
       "delivery": {
         "ONCE": {

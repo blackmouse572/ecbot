@@ -4300,7 +4300,10 @@
         "viewCustomers": "Xem danh sách khách",
         "save": "Lưu thành tệp khách",
         "fieldLabel": "Điều kiện",
-        "operatorLabel": "So sánh"
+        "operatorLabel": "So sánh",
+        "emptyTitle": "Chưa đếm khách",
+        "noMatchTitle": "Không có khách nào khớp",
+        "noMatch": "Thử bỏ bớt điều kiện hoặc chọn thêm kênh."
       },
       "delivery": {
         "ONCE": {
