@@ -1,16 +1,17 @@
 import { readdirSync, statSync } from 'fs';
 import { join } from 'path';
 
-// Every in-process cron must fire only at minute :00 or :30. Production
+// Every in-process cron must fire only at minute :00. Production
 // Postgres (Neon Free) suspends after 5 idle minutes, and these crons run
 // inside the api, which uptime checks keep awake. A cron that queries the
 // database more often, or at odd minutes, wakes the database again before it
-// can suspend and burns the monthly compute allowance (November 2026).
+// can suspend and burns the monthly compute allowance (November 2026). A
+// :30 cron alone doubles the wakes, so crons run at most once an hour.
 //
 // This applies to every in-process cron, not only the ones that touch the
 // database. Crons live in `*.scheduler.ts` files, the convention this walk
 // relies on, and it follows symlinks so a linked `src/ee` overlay is covered.
-const ALLOWED_MINUTES = new Set([0, 30]);
+const ALLOWED_MINUTES = new Set([0]);
 const SRC = join(__dirname, '../../../src');
 
 function schedulerFiles(dir: string): string[] {
@@ -105,7 +106,7 @@ describe('in-process cron cadence', () => {
         expect(crons.length).toBeGreaterThan(0);
     });
 
-    it.each(crons)('%s (%s) fires only at :00 or :30', (_name, cronTime) => {
+    it.each(crons)('%s (%s) fires only at :00', (_name, cronTime) => {
         const offMinutes = cronMinutes(cronTime).filter(
             minute => !ALLOWED_MINUTES.has(minute)
         );
