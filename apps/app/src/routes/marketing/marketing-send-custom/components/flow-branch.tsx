@@ -1,17 +1,18 @@
-import { XMark } from "@medusajs/icons";
-import { Badge, IconButton, Text } from "@medusajs/ui";
+import { Badge, Text } from "@medusajs/ui";
+import { Reorder } from "motion/react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import type { FlowEditProps, MarketingStepType } from "../../types";
-import type { StepFormData } from "../steps";
+import { moveStep, type StepFormData } from "../steps";
 import { FlowAddMenu } from "./flow-add-menu";
-import { FlowStepFields } from "./flow-step-fields";
-import { FlowWindowWarning } from "./flow-window-warning";
+import { FlowBranchStep } from "./flow-branch-step";
 
 type FlowBranchProps = FlowEditProps & {
   side: "yes" | "no";
   steps: StepFormData[];
   onAdd: (type: MarketingStepType) => void;
+  /** The branch's steps in their new order. */
+  onReorder: (steps: StepFormData[]) => void;
 };
 
 /** Có or Chưa under "Nếu khách đã trả lời": its own short list of steps. */
@@ -19,6 +20,7 @@ export const FlowBranch: FC<FlowBranchProps> = ({
   side,
   steps,
   onAdd,
+  onReorder,
   ...edit
 }) => {
   const { t } = useTranslation();
@@ -37,29 +39,23 @@ export const FlowBranch: FC<FlowBranchProps> = ({
           {t("marketing.custom.flow.empty")}
         </Text>
       )}
-      {steps.map((step) => (
-        <div key={step.key} className="flex flex-col gap-y-2">
-          <div className="flex min-w-0 items-start justify-between gap-x-2">
-            <FlowStepFields
-              step={step}
-              messages={edit.messages}
-              tags={edit.tags}
-              onChange={(patch) => edit.onChange(step.key, patch)}
-            />
-            <IconButton
-              type="button"
-              size="2xsmall"
-              variant="transparent"
-              className="shrink-0"
-              aria-label={t("marketing.custom.flow.remove")}
-              onClick={() => edit.onRemove(step.key)}
-            >
-              <XMark />
-            </IconButton>
-          </div>
-          <FlowWindowWarning hours={edit.hours.get(step.key)} />
-        </div>
-      ))}
+      <Reorder.Group
+        as="div"
+        axis="y"
+        values={steps}
+        onReorder={onReorder}
+        className="flex flex-col gap-y-3 empty:hidden"
+      >
+        {steps.map((step) => (
+          <FlowBranchStep
+            key={step.key}
+            step={step}
+            side={side}
+            onMove={(by) => onReorder(moveStep(steps, step.key, by))}
+            {...edit}
+          />
+        ))}
+      </Reorder.Group>
       <FlowAddMenu inBranch disabled={edit.full} onAdd={onAdd} />
     </div>
   );

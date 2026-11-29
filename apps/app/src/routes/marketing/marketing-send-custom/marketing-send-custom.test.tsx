@@ -373,6 +373,50 @@ describe("MarketingSendCustom", () => {
     expect(create).not.toHaveBeenCalled();
   });
 
+  it("reorders the steps inside a branch with the arrow keys", async () => {
+    renderIt();
+    await toDelivery();
+    click("Tiếp tục");
+    fireEvent.change(await screen.findByLabelText("Tên"), {
+      target: { value: "Nhắc khách hỏi giá" },
+    });
+
+    const addTo = async (menu: number, name: string) => {
+      fireEvent.pointerDown(
+        screen.getAllByRole("button", { name: "Thêm bước" })[menu],
+        { button: 0, ctrlKey: false },
+      );
+      fireEvent.click(await screen.findByRole("menuitem", { name }));
+    };
+
+    await addTo(0, "Nếu khách đã trả lời");
+    // Có, Chưa, then the main list.
+    await addTo(1, "Chờ");
+    await addTo(1, "Chuyển cho nhân viên");
+
+    const handles = screen.getAllByRole("button", {
+      name: "Kéo hoặc dùng phím mũi tên để đổi thứ tự trong nhánh Chưa",
+    });
+
+    fireEvent.keyDown(handles[handles.length - 1], { key: "ArrowUp" });
+    click("Bật tự gửi");
+
+    await waitFor(() =>
+      expect(create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          steps: [
+            { type: "SEND", message: 0 },
+            {
+              type: "IF_REPLIED",
+              yes: [],
+              no: [{ type: "HANDOVER" }, { type: "WAIT", hours: 24 }],
+            },
+          ],
+        }),
+      ),
+    );
+  });
+
   it("warns when a later Tin lands past the 24 hour window", async () => {
     renderIt();
     await toDelivery();

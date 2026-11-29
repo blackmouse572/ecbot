@@ -4273,6 +4273,7 @@
         "add": "Add step",
         "remove": "Remove step",
         "move": "Drag or use the arrow keys to reorder",
+        "moveIn": "Drag or use the arrow keys to reorder within {{side}}",
         "pickTag": "Pick a label",
         "windowMeta": "The next message goes at least {{hours}} hours after the customer's last message. Messenger and Instagram customers (24 hours) won't get it; Zalo customers (48 hours) will.",
         "windowAll": "The next message goes at least {{hours}} hours after the customer's last message. Messenger, Instagram (24 hours) and Zalo (48 hours) customers won't get it.",
