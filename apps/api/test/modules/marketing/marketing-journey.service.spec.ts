@@ -1,5 +1,8 @@
 import { ENUM_MARKETING_STEP_TYPE as T } from 'src/modules/marketing/enums/marketing-journey.enum';
-import { ENUM_MARKETING_SEND_MODE as M } from 'src/modules/marketing/enums/marketing-send.enum';
+import {
+    ENUM_MARKETING_SEND_MODE as M,
+    ENUM_MARKETING_SKIP_REASON as R,
+} from 'src/modules/marketing/enums/marketing-send.enum';
 import { MarketingJourneyService } from 'src/modules/marketing/services/marketing-journey.service';
 
 const HOUR = 3_600_000;
@@ -15,7 +18,7 @@ describe('MarketingJourneyService', () => {
         undelivered: jest.fn(),
         orderedSince: jest.fn(),
     };
-    const ledger = { isStopped: jest.fn() };
+    const ledger = { blockReason: jest.fn() };
     const sends = { dispatch: jest.fn() };
     const settings = { rules: jest.fn() };
     const conversations = {
@@ -79,7 +82,7 @@ describe('MarketingJourneyService', () => {
     beforeEach(() => {
         jest.resetAllMocks();
         flags.isEnabled.mockResolvedValue(true);
-        ledger.isStopped.mockResolvedValue(false);
+        ledger.blockReason.mockResolvedValue(null);
         journeys.orderedSince.mockResolvedValue(false);
         journeys.replied.mockResolvedValue(false);
         journeys.undelivered.mockResolvedValue(false);
@@ -212,7 +215,7 @@ describe('MarketingJourneyService', () => {
     it.each([
         [
             'sent the stop word',
-            () => ledger.isStopped.mockResolvedValue(true),
+            () => ledger.blockReason.mockResolvedValue(R.OPTED_OUT),
             'OPTED_OUT',
         ],
         [
@@ -230,6 +233,21 @@ describe('MarketingJourneyService', () => {
         expect(journeys.end).toHaveBeenCalledWith('j-2', reason);
         expect(journeys.moveTo).not.toHaveBeenCalled();
     });
+
+    // #658 Q6: a pause or Khó chịu blocks the message at delivery; it does
+    // not end the steps, which only the stop keyword does.
+    it.each([R.PAUSED, R.HOSTILE])(
+        'keeps the steps for a customer now blocked as %s',
+        async reason => {
+            ledger.blockReason.mockResolvedValue(reason);
+            journeys.claimDue.mockResolvedValue([journey([1])]);
+            conversations.lastInboundByCustomerChannel.mockResolvedValue([]);
+
+            await service.runDue(now);
+
+            expect(journeys.end).not.toHaveBeenCalledWith('j-1', 'OPTED_OUT');
+        }
+    );
 
     it('keeps going after an order or a reply when the send says so', async () => {
         journeys.orderedSince.mockResolvedValue(true);
@@ -272,9 +290,9 @@ describe('MarketingJourneyService', () => {
     });
 
     it('keeps running the others when one customer fails', async () => {
-        ledger.isStopped
+        ledger.blockReason
             .mockRejectedValueOnce(new Error('db'))
-            .mockResolvedValue(false);
+            .mockResolvedValue(null);
         journeys.claimDue.mockResolvedValue([
             journey([1]),
             journey([1], { id: 'j-minh', customer: { id: 'minh' } }),
