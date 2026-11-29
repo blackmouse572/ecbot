@@ -301,6 +301,25 @@ describe("MarketingSendCustom", () => {
       ctrlKey: false,
     });
 
+  it("opens and marks the Tin that still needs text", async () => {
+    renderIt();
+    await toDelivery();
+
+    click("Thêm tin");
+    fireEvent.click(screen.getByRole("tab", { name: "Tin 1" }));
+    click("Tiếp tục");
+
+    const tin2 = await screen.findByRole("tab", { name: "Tin 2" });
+
+    await waitFor(() =>
+      expect(tin2.getAttribute("aria-selected")).toBe("true"),
+    );
+    expect(tin2.getAttribute("aria-invalid")).toBe("true");
+    expect(
+      screen.getByRole("tab", { name: "Tin 1" }).getAttribute("aria-invalid"),
+    ).toBe("false");
+  });
+
   it("sends buttons, and Tin 2 a day later to whoever has not replied", async () => {
     renderIt();
     await toDelivery();

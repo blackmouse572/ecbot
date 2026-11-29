@@ -1,3 +1,4 @@
+import { channelOf } from "@/components/platform-icon/channel-catalog";
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
 import { InlineTip, Tabs, Text } from "@medusajs/ui";
 import { useState, type FC } from "react";
@@ -7,12 +8,6 @@ import type { MarketingButtonFormData } from "../../schemas";
 const CHANNELS = ["FACEBOOK_PAGE", "INSTAGRAM_PAGE", "ZALO_PAGE"] as const;
 
 type PreviewChannel = (typeof CHANNELS)[number];
-
-const LABEL: Record<PreviewChannel, string> = {
-  FACEBOOK_PAGE: "Messenger",
-  INSTAGRAM_PAGE: "Instagram",
-  ZALO_PAGE: "Zalo OA",
-};
 
 type MessagePreviewProps = {
   text: string;
@@ -49,7 +44,7 @@ export const MessagePreview: FC<MessagePreviewProps> = ({ text, buttons }) => {
           {CHANNELS.map((value) => (
             <Tabs.Trigger key={value} value={value} className="gap-x-1.5">
               <PlatformIcon type={value} />
-              {LABEL[value]}
+              {channelOf(value).label}
             </Tabs.Trigger>
           ))}
         </Tabs.List>

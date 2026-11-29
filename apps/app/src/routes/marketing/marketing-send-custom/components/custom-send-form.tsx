@@ -112,7 +112,18 @@ export const CustomSendForm = () => {
   };
 
   const next = async () => {
-    if (!(await form.trigger(STEP_FIELDS[step]))) return;
+    if (!(await form.trigger(STEP_FIELDS[step]))) {
+      // Open the first Tin that is not ready, since only it shows why.
+      if (step === "MESSAGE") {
+        const first = form
+          .getValues("messages")
+          .findIndex((_, i) => form.getFieldState(`messages.${i}`).invalid);
+
+        if (first >= 0) setActive(first);
+      }
+
+      return;
+    }
     const to = STEPS[at + 1];
     setStep(to);
 

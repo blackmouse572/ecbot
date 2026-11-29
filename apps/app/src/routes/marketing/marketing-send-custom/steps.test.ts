@@ -88,6 +88,17 @@ describe("messages and steps", () => {
 
     expect(withMessageRemoved(withMessageAdded(start, 1), 1)).toEqual(start);
   });
+
+  it("takes the Chờ of a middle Tin with it", () => {
+    const start = [step({ type: "SEND", message: 0 })];
+    const three = withMessageAdded(withMessageAdded(start, 1), 2);
+
+    expect(toStepDtos(withMessageRemoved(three, 1))).toEqual([
+      { type: "SEND", message: 0 },
+      { type: "WAIT", hours: 24 },
+      { type: "IF_REPLIED", yes: [], no: [{ type: "SEND", message: 1 }] },
+    ]);
+  });
 });
 
 describe("waitHours", () => {

@@ -91,15 +91,23 @@ export const withMessageAdded = (
 
 /**
  * Drops the sends of a removed Tin; later Tin move down one. A branch left
- * with nothing in it, and a Chờ left at the end, go too.
+ * with nothing in it goes with the Chờ before it, and so does a Chờ left at
+ * the end.
  */
 export const withMessageRemoved = (
   steps: StepFormData[],
   message: number,
 ): StepFormData[] => {
-  const kept = withoutSends(steps, message).filter(
-    (s) => !(s.type === "IF_REPLIED" && !s.yes?.length && !s.no?.length),
-  );
+  const kept: StepFormData[] = [];
+
+  for (const s of withoutSends(steps, message)) {
+    if (s.type === "IF_REPLIED" && !s.yes?.length && !s.no?.length) {
+      if (kept.at(-1)?.type === "WAIT") kept.pop();
+      continue;
+    }
+
+    kept.push(s);
+  }
 
   let end = kept.length;
 

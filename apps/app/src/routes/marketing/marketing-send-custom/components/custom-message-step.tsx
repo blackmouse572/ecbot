@@ -3,7 +3,7 @@ import { Plus, XMark } from "@medusajs/icons";
 import { Button, clx, Heading, IconButton, Input } from "@medusajs/ui";
 import { Form } from "@repo/ui/common-components";
 import type { FC } from "react";
-import { useWatch, type UseFormReturn } from "react-hook-form";
+import { useFormState, useWatch, type UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { SendMessageEditor } from "../../marketing-send-create/components/send-message-editor";
 import { SendRewriteActions } from "../../marketing-send-create/components/send-rewrite-actions";
@@ -44,6 +44,9 @@ export const CustomMessageStep: FC<CustomMessageStepProps> = ({
 
   const message = messages[active] ?? messages[0];
 
+  // Only the open Tin shows its error, so the tabs mark the others.
+  const { errors } = useFormState({ control: form.control, name: "messages" });
+
   // A new Tin goes a day later to whoever has not replied.
   const add = () => {
     const index = messages.length;
@@ -82,12 +85,14 @@ export const CustomMessageStep: FC<CustomMessageStepProps> = ({
               type="button"
               role="tab"
               aria-selected={index === active}
+              aria-invalid={!!errors.messages?.[index]}
               onClick={() => onActiveChange(index)}
               className={clx(
                 "txt-compact-small-plus rounded-full px-3 py-1.5 outline-none transition-fg focus-visible:shadow-borders-focus",
                 index === active
                   ? "bg-ui-bg-base shadow-borders-base text-ui-fg-base"
                   : "text-ui-fg-subtle hover:bg-ui-bg-base-hover",
+                "aria-[invalid=true]:text-ui-fg-error",
               )}
             >
               {t("marketing.custom.message.tab", { n: index + 1 })}
