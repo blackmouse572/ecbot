@@ -69,6 +69,7 @@ export class InstagramPlatformAdapter extends PlatformAdapter {
         typing: true,
         freeMessageWindowHours: 24,
         markRead: true,
+        replyTo: true,
         // Instagram DMs take JPEG and PNG photos but no documents.
         uploads: uploadLimits(['image/jpeg', 'image/png'], false),
     };
@@ -271,6 +272,9 @@ export class InstagramPlatformAdapter extends PlatformAdapter {
         const result = await this.httpPost<MessengerSendApiResponse>(account, {
             recipient: { id: senderId },
             message: this.renderMessage(msg),
+            ...(msg.replyToExternalId && {
+                reply_to: { mid: msg.replyToExternalId },
+            }),
         });
         return { externalId: result.message_id };
     }

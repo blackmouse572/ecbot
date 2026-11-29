@@ -118,6 +118,7 @@ const mockMappedConversation: ConversationGetResponseDto = {
     fallbackCount: 0,
     createdAt: new Date(),
     canReact: false,
+    canReplyTo: false,
 };
 
 describe('ConversationWorkspaceController', () => {
@@ -1117,7 +1118,7 @@ describe('ConversationWorkspaceController', () => {
     });
 
     describe('sendMessage', () => {
-        const dto = { text: 'Hi! How can I help?' };
+        const dto = { text: 'Hi! How can I help?', replyToMessageId: 'msg-q' };
         const sentMessage = {
             id: 'msg-1',
             text: dto.text,
@@ -1152,7 +1153,8 @@ describe('ConversationWorkspaceController', () => {
                 workspaceId,
                 operatorId,
                 dto.text,
-                undefined
+                undefined,
+                'msg-q'
             );
             expect(
                 mockConversationService.findOneByIdInWorkspace

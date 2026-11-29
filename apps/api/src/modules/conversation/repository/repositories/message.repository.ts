@@ -34,6 +34,8 @@ export interface IMessageOutboundData {
     authorId: string;
     text?: string;
     attachments?: IMessageAttachment[];
+    /** The message an operator reply quotes. */
+    replyTo?: IMessageReplyTo;
     dateSent: Date;
 }
 

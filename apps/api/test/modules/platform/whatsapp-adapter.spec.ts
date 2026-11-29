@@ -383,3 +383,25 @@ describe('WhatsAppPlatformAdapter.doReact', () => {
         expect(post.mock.calls[1][1].reaction.emoji).toBe('');
     });
 });
+
+describe('WhatsAppPlatformAdapter reply-to', () => {
+    it('quotes the message with context.message_id', async () => {
+        const post = jest
+            .fn()
+            .mockResolvedValue({ data: { messages: [{ id: 'wamid.out' }] } });
+        const a = makeAdapter({ axiosRef: { post } });
+        await a.sendMessage(ACCOUNT, '8490', {
+            content: { kind: 'text', text: 'hello' },
+            fallbackText: 'hello',
+            replyToExternalId: 'wamid.quoted',
+        });
+        expect(post.mock.calls[0][1]).toEqual({
+            messaging_product: 'whatsapp',
+            recipient_type: 'individual',
+            to: '8490',
+            context: { message_id: 'wamid.quoted' },
+            type: 'text',
+            text: { body: 'hello' },
+        });
+    });
+});

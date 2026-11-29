@@ -154,3 +154,23 @@ describe('PlatformAdapter.truncateGraphemes', () => {
         expect(graphemes).toEqual([family, family, family]);
     });
 });
+
+describe('PlatformAdapter reply-to', () => {
+    const quoting = (): OutboundMessage => ({
+        ...text('Dạ có ạ'),
+        replyToExternalId: 'm_1',
+    });
+
+    it('keeps the quoted message when the channel can quote', async () => {
+        const a = new TestAdapter({ replyTo: true });
+        await a.sendMessage({} as any, 's', quoting());
+        expect(a.sent[0].replyToExternalId).toBe('m_1');
+    });
+
+    it('sends a plain message when the channel cannot quote', async () => {
+        const a = new TestAdapter({});
+        await a.sendMessage({} as any, 's', quoting());
+        expect(a.sent[0].replyToExternalId).toBeUndefined();
+        expect(a.sent[0].content).toEqual({ kind: 'text', text: 'Dạ có ạ' });
+    });
+});

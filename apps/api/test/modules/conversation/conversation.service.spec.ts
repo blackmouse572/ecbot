@@ -1171,6 +1171,30 @@ describe('ConversationService', () => {
             expect(result.senderName).toBe('Lan');
             expect(result.customerId).toBe('cus-1');
         });
+
+        it('says whether the channel can quote a message in a reply', () => {
+            const adapter = (replyTo?: boolean) => ({
+                capabilities: { reactions: { outbound: false }, replyTo },
+            });
+            const map = (replyTo?: boolean) => {
+                mockModuleRef.get.mockReturnValue({
+                    get: () => adapter(replyTo),
+                });
+                return service.mapGet({
+                    id: 'conv-1',
+                    senderId: 's',
+                    status: ENUM_CONVERSATION_STATUS.OPEN,
+                    fallbackCount: 0,
+                    account: {
+                        type: 'FACEBOOK_PAGE',
+                        isInitialized: () => true,
+                    },
+                } as any);
+            };
+            expect(map(true).canReplyTo).toBe(true);
+            expect(map(undefined).canReplyTo).toBe(false);
+            mockModuleRef.get.mockReset();
+        });
     });
 
     describe('mapList', () => {

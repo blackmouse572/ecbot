@@ -295,3 +295,59 @@ describe('TelegramPlatformAdapter.doReact', () => {
         );
     });
 });
+
+describe('TelegramPlatformAdapter reply-to', () => {
+    const build = () => {
+        const post = jest.fn().mockResolvedValue({
+            data: { ok: true, result: { message_id: 99 } },
+        });
+        const adapter = new TelegramPlatformAdapter(
+            {
+                get: (k: string) =>
+                    k === 'telegram.apiUrl'
+                        ? 'https://api.telegram.org'
+                        : undefined,
+            } as any,
+            { axiosRef: { get: jest.fn(), post } } as any,
+            { decryptToken: () => 'TOKEN' } as any
+        );
+        return { adapter, post };
+    };
+
+    it('quotes the message with reply_parameters, still sending if it is gone', async () => {
+        const { adapter, post } = build();
+        await adapter.sendMessage({ accessToken: 'e' } as any, '123', {
+            content: { kind: 'text', text: 'hi' },
+            fallbackText: 'hi',
+            replyToExternalId: '42',
+        });
+        expect(post).toHaveBeenCalledWith(
+            expect.stringContaining('/sendMessage'),
+            {
+                chat_id: '123',
+                text: 'hi',
+                reply_parameters: {
+                    message_id: 42,
+                    allow_sending_without_reply: true,
+                },
+            }
+        );
+    });
+
+    it('quotes a photo the same way', async () => {
+        const { adapter, post } = build();
+        await adapter.sendMessage({ accessToken: 'e' } as any, '123', {
+            content: {
+                kind: 'media',
+                url: 'https://x/a.jpg',
+                mediaType: 'image',
+            },
+            fallbackText: '',
+            replyToExternalId: '42',
+        });
+        expect(post.mock.calls[0][1].reply_parameters).toEqual({
+            message_id: 42,
+            allow_sending_without_reply: true,
+        });
+    });
+});

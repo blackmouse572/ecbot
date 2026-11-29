@@ -649,3 +649,21 @@ describe('MessengerPlatformAdapter.doReact', () => {
         });
     });
 });
+
+describe('MessengerPlatformAdapter reply-to', () => {
+    it('quotes the message with a top-level reply_to', async () => {
+        const post = jest.fn().mockResolvedValue({ data: { message_id: 'x' } });
+        const a = makeAdapter({ axiosRef: { post } });
+        await a.sendMessage({ accessToken: 'e' } as any, 'S', {
+            content: { kind: 'text', text: 'hi' },
+            fallbackText: 'hi',
+            replyToExternalId: 'm_quoted',
+        });
+        expect(post.mock.calls[0][1]).toEqual({
+            recipient: { id: 'S' },
+            message: { text: 'hi' },
+            messaging_type: 'RESPONSE',
+            reply_to: { mid: 'm_quoted' },
+        });
+    });
+});

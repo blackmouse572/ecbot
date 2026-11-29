@@ -584,7 +584,8 @@ export class ConversationWorkspaceController {
                 workspace.id,
                 user.id,
                 dto.text,
-                dto.attachments
+                dto.attachments,
+                dto.replyToMessageId
             );
 
         const conversation =

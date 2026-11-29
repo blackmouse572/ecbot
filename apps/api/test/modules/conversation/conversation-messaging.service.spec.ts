@@ -6,6 +6,7 @@ import {
 import { ENUM_ACCOUNT_TYPE } from '../../../src/modules/account/enums/account.enum';
 import {
     ENUM_MESSAGE_AUTHOR,
+    ENUM_MESSAGE_DIRECTION,
     ENUM_MESSAGE_STATUS,
 } from '../../../src/modules/conversation/enums/message.enum';
 import { ConversationEntity } from '../../../src/modules/conversation/repository/entities/conversation.entity';
@@ -267,6 +268,81 @@ describe('ConversationMessagingService', () => {
                     fallbackText: 'See attached',
                 }
             );
+        });
+    });
+
+    describe('sendOperatorReply with a quoted message', () => {
+        const quoted = {
+            id: 'msg-q',
+            externalId: 'm_quoted',
+            text: 'Có ship về Đà Nẵng không shop?',
+            direction: ENUM_MESSAGE_DIRECTION.INBOUND,
+        };
+
+        beforeEach(() => {
+            mockConversationRepository.findOneByIdInWorkspace.mockResolvedValue(
+                conversation
+            );
+            mockMessageRepository.insertPendingOutbound.mockResolvedValue({
+                id: 'msg-1',
+                status: ENUM_MESSAGE_STATUS.PENDING,
+            });
+            mockAdapter.sendMessage.mockResolvedValue({ externalId: 'mid.r' });
+        });
+
+        it('sends the reply quoting the message and stores the quote', async () => {
+            mockMessageRepository.findOne.mockResolvedValue(quoted);
+
+            await service.sendOperatorReply(
+                'conv-1',
+                workspaceId,
+                'operator-user-id',
+                'Dạ có ạ',
+                [],
+                'msg-q'
+            );
+
+            expect(mockMessageRepository.findOne).toHaveBeenCalledWith({
+                id: 'msg-q',
+                conversation: 'conv-1',
+            });
+            expect(mockAdapter.sendMessage).toHaveBeenCalledWith(
+                facebookAccount,
+                'user-psid-456',
+                {
+                    content: { kind: 'text', text: 'Dạ có ạ' },
+                    fallbackText: 'Dạ có ạ',
+                    replyToExternalId: 'm_quoted',
+                }
+            );
+            expect(
+                mockMessageRepository.insertPendingOutbound.mock.calls[0][2]
+                    .replyTo
+            ).toEqual({
+                kind: 'message',
+                externalId: 'm_quoted',
+                messageId: 'msg-q',
+                text: 'Có ship về Đà Nẵng không shop?',
+                fromCustomer: true,
+            });
+        });
+
+        it('refuses a quoted message that is not in this conversation', async () => {
+            mockMessageRepository.findOne.mockResolvedValue(null);
+
+            await expect(
+                service.sendOperatorReply(
+                    'conv-1',
+                    workspaceId,
+                    'operator-user-id',
+                    'Dạ có ạ',
+                    [],
+                    'msg-other'
+                )
+            ).rejects.toBeInstanceOf(NotFoundException);
+            expect(
+                mockMessageRepository.insertPendingOutbound
+            ).not.toHaveBeenCalled();
         });
     });
 
