@@ -50,6 +50,7 @@ export const useCustomerTableColumns = () => {
             <MarketingStageBadge
               stage={marketing.stage}
               dormant={marketing.dormant}
+              className="self-center"
             />
           ) : null;
         },
