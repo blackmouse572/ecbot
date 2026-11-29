@@ -45,6 +45,7 @@ import {
     SENDER_PROFILE_EMPTY_RETRY_MS,
     SENDER_PROFILE_STALE_MS,
 } from '../constants/sender-profile.constant';
+import { ANONYMOUS_CHANNELS } from '../../customer/constants/customer.constant';
 import { ConversationEntity } from '@app/modules/conversation/repository/entities/conversation.entity';
 import { opensChatOnly } from '../utils/referral.util';
 
@@ -286,7 +287,8 @@ export class MessageProcessorService implements OnModuleInit {
             event,
             conversation,
             contactPoint?.id,
-            customerId
+            customerId,
+            true
         );
 
         const inbound = event.externalMessageId
@@ -620,17 +622,24 @@ export class MessageProcessorService implements OnModuleInit {
         event: PlatformWebhookEvent,
         conversation: ConversationEntity,
         contactPointId: string,
-        customerId: string
+        customerId: string,
+        fromCustomer = false
     ): Promise<void> {
-        const fetchedAt = conversation.senderProfileFetchedAt;
-        if (
-            fetchedAt &&
-            Date.now() - fetchedAt.getTime() <= SENDER_PROFILE_STALE_MS
-        ) {
-            return;
-        }
-
         try {
+            const fetchedAt = conversation.senderProfileFetchedAt;
+            if (
+                fetchedAt &&
+                Date.now() - fetchedAt.getTime() <= SENDER_PROFILE_STALE_MS &&
+                !(await this.isFirstWordFromNamelessCustomer(
+                    account,
+                    event,
+                    conversation,
+                    fromCustomer
+                ))
+            ) {
+                return;
+            }
+
             const profile = await adapter.fetchSenderProfile(
                 account,
                 event.senderId
@@ -699,6 +708,35 @@ export class MessageProcessorService implements OnModuleInit {
                 `fetchSenderProfile failed for account=${account.type} sender=${event.senderId}: ${(e as Error).message}`
             );
         }
+    }
+
+    /**
+     * A page-first conversation is looked up on the page's own message,
+     * before Instagram shares the profile, and that empty lookup starts the
+     * retry window. The customer's first live message skips the window once,
+     * so a lookup that can never succeed still costs one extra call per
+     * conversation, not one per message. Imported history keeps the window
+     * (a burst must not fan out into Graph calls), and anonymous channels
+     * never get a name.
+     */
+    private async isFirstWordFromNamelessCustomer(
+        account: AccountEntity,
+        event: PlatformWebhookEvent,
+        conversation: ConversationEntity,
+        fromCustomer: boolean
+    ): Promise<boolean> {
+        if (
+            !fromCustomer ||
+            event.replayed ||
+            conversation.senderName ||
+            ANONYMOUS_CHANNELS.has(account.type)
+        ) {
+            return false;
+        }
+        // Runs before this message is saved, so any inbound row is older.
+        return !(await this.messageRepository.findLatestInbound(
+            conversation.id
+        ));
     }
 
     /**

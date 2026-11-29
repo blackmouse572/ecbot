@@ -256,7 +256,11 @@ export class InstagramPlatformAdapter extends PlatformAdapter {
                 avatar: data.profile_pic,
                 raw: data,
             };
-        } catch {
+        } catch (error) {
+            // Meta refuses the lookup until the user has messaged the shop.
+            this.logger.warn(
+                `Instagram profile lookup failed for ${senderId}: ${(error as Error)?.message ?? error}`
+            );
             return { id: senderId };
         }
     }
