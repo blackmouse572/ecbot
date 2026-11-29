@@ -231,34 +231,13 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
             })}
           </Text>
         )}
-        {picking && (
-          <div className="flex flex-wrap items-center gap-x-2">
-            <Text size="small" className="text-ui-fg-subtle">
-              {only
-                ? t("marketing.send.audience.onlyTicked", {
-                    count: only.length,
-                  })
-                : t("marketing.send.audience.unticked", {
-                    count: excluded.length,
-                  })}
-            </Text>
-            <Button
-              type="button"
-              size="small"
-              variant="transparent"
-              onClick={() => setPick({ excluded: [], only: null })}
-            >
-              {t("marketing.send.audience.tickAll")}
-            </Button>
-          </div>
-        )}
         {pickError && (
           <Text size="small" className="text-ui-fg-error">
             {pickError}
           </Text>
         )}
         {preview && (preview.count > 0 || picking) && (
-          <div>
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
               size="small"
@@ -267,6 +246,16 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
             >
               {t("marketing.custom.audience.viewCustomers")}
             </Button>
+            {picking && (
+              <Button
+                type="button"
+                size="small"
+                variant="transparent"
+                onClick={() => setPick({ excluded: [], only: null })}
+              >
+                {t("marketing.send.audience.tickAll")}
+              </Button>
+            )}
           </div>
         )}
       </div>
