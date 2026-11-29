@@ -124,6 +124,7 @@ export const CustomSendForm = () => {
 
       return;
     }
+
     const to = STEPS[at + 1];
     setStep(to);
 

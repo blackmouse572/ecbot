@@ -94,6 +94,7 @@ export const FlowStepCard: FC<FlowStepCardProps> = ({
                 side={side}
                 steps={step[side] ?? []}
                 onAdd={(type) => onAdd(type, { key: step.key, side })}
+                onReorder={(next) => edit.onChange(step.key, { [side]: next })}
                 {...edit}
               />
             ))}
