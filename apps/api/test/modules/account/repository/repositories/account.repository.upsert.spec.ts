@@ -15,13 +15,15 @@ describe('AccountRepository.upsert', () => {
         repo = new AccountRepository(em as unknown as EntityManager);
     });
 
-    // Regression test: unlinking an account with conversation history now
-    // soft-deletes it (deletedAt set) instead of removing the row. Relinking
-    // the same externalId must reactivate that row, not leave it "deleted".
-    it('clears deletedAt when reactivating an existing account matched by externalId', async () => {
+    // Regression test: unlinking an account with conversation history
+    // soft-deletes it (deleted + deletedAt) instead of removing the row.
+    // Relinking the same externalId must reactivate that row, not leave it
+    // half deleted.
+    it('clears deleted and deletedAt when reactivating an existing account matched by externalId', async () => {
         const existing = {
             id: 'account-1',
             externalId: 'ext-1',
+            deleted: true,
             deletedAt: new Date('2026-01-01'),
         } as AccountEntity;
         jest.spyOn(repo as any, 'findOne').mockResolvedValue(existing);
@@ -32,6 +34,7 @@ describe('AccountRepository.upsert', () => {
         } as Partial<AccountEntity>);
 
         expect(result.deletedAt).toBeNull();
+        expect(result.deleted).toBe(false);
     });
 
     it('creates a new account when no existing row matches externalId', async () => {

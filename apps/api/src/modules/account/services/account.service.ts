@@ -506,11 +506,13 @@ export class AccountService implements IAccountService {
     }
 
     /**
-     * Deleting a workspace only soft-deletes its channels, and each row keeps
-     * its unique `externalId`. When another workspace connects the same
-     * channel, the leftover (and its already deleted history) is purged so
-     * the link can go through. A leftover in this workspace is kept: the
-     * upsert revives it.
+     * The unique `externalId` cannot be held by two rows. A soft-deleted
+     * leftover of another workspace is cleared before the link: one from a
+     * deleted workspace is purged with its history, one from a workspace that
+     * is still live is kept — that workspace's conversations stay readable —
+     * with the externalId released so this workspace can link the channel
+     * (#CH-C14). A leftover of this same workspace is left alone: the upsert
+     * revives it.
      */
     private async releaseDeletedElsewhere(
         externalId: string,
@@ -519,11 +521,20 @@ export class AccountService implements IAccountService {
         const stale = await this.accountRepository.findOne({
             externalId,
             deletedAt: { $ne: null },
-            workspace: { deletedAt: { $ne: null } },
+            workspace: { id: { $ne: workspaceId } },
         });
-        if (stale && stale.workspace?.id !== workspaceId) {
+        if (!stale) return;
+
+        if (stale.workspace?.deletedAt) {
             await this.purgeAccount(stale.id);
+            return;
         }
+
+        // The row stays as history; only its unique key is freed.
+        await this.accountRepository.updateRaw(
+            { id: stale.id },
+            { externalId: `deleted-${stale.id}` }
+        );
     }
 
     /** A page carries its own token and hangs off the account that owns it. */

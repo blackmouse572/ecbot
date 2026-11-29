@@ -373,16 +373,18 @@ describe('AccountService - syncAccount', () => {
 
     // Deleting a workspace only soft-deletes its channels, and the row keeps
     // the unique externalId. Connecting it elsewhere purges that leftover.
-    it('purges a channel left soft-deleted in another workspace before linking it here', async () => {
+    it('purges a channel left soft-deleted in a deleted workspace before linking it here', async () => {
         mockAccountRepository.findOne.mockImplementation(async where =>
             where.externalId === 'ext-123' &&
             where.deletedAt?.$ne === null &&
-            // Only a channel whose workspace was deleted is purged.
-            where.workspace?.deletedAt?.$ne === null
+            where.workspace?.id?.$ne === 'ws-1'
                 ? {
                       id: 'stale-account',
                       externalId: 'ext-123',
-                      workspace: { id: 'ws-deleted' },
+                      workspace: {
+                          id: 'ws-deleted',
+                          deletedAt: new Date('2026-01-01'),
+                      },
                   }
                 : null
         );
@@ -408,15 +410,19 @@ describe('AccountService - syncAccount', () => {
         );
     });
 
-    // A soft-deleted row in this same workspace is revived by the upsert, as
-    // before, so its history comes back with it.
-    it('keeps a soft-deleted channel of this same workspace for the upsert to revive', async () => {
+    // #662 review: unlinking in A keeps A's history, so the row is still
+    // there when B links the same channel. A live workspace's row is kept and
+    // only its unique externalId is freed, or B could never link it.
+    it('frees the externalId of a leftover in another live workspace and keeps its history', async () => {
         mockAccountRepository.findOne.mockImplementation(async where =>
-            where.deletedAt?.$ne === null
+            where.externalId === 'ext-123' &&
+            where.deletedAt?.$ne === null &&
+            where.workspace?.id?.$ne === 'ws-1'
                 ? {
-                      id: 'own-account',
+                      id: 'unlinked-account',
                       externalId: 'ext-123',
-                      workspace: { id: 'ws-1' },
+                      deleted: true,
+                      workspace: { id: 'ws-a', deletedAt: null },
                   }
                 : null
         );
@@ -428,7 +434,40 @@ describe('AccountService - syncAccount', () => {
             'user-1'
         );
 
+        expect(mockAccountRepository.updateRaw).toHaveBeenCalledWith(
+            { id: 'unlinked-account' },
+            { externalId: 'deleted-unlinked-account' }
+        );
+        // The unlinked workspace keeps its conversations.
+        expect(mockTem.nativeDelete).not.toHaveBeenCalledWith(
+            ConversationEntity,
+            expect.anything()
+        );
+        expect(mockAccountRepository.upsert).toHaveBeenCalledWith(
+            expect.objectContaining({ externalId: 'ext-123' }),
+            expect.anything()
+        );
+    });
+
+    // A soft-deleted row in this same workspace is revived by the upsert, as
+    // before, so its history comes back with it.
+    it('leaves a soft-deleted channel of this same workspace for the upsert to revive', async () => {
+        await service.syncAccount(
+            'auth-code',
+            ENUM_ACCOUNT_TYPE.ZALO_ACCOUNT,
+            'ws-1',
+            'user-1'
+        );
+
+        // The leftover lookup never looks inside this workspace, so the
+        // upsert below matches the row by externalId and revives it.
+        expect(mockAccountRepository.findOne).toHaveBeenCalledWith({
+            externalId: 'ext-123',
+            deletedAt: { $ne: null },
+            workspace: { id: { $ne: 'ws-1' } },
+        });
         expect(mockTem.nativeDelete).not.toHaveBeenCalled();
+        expect(mockAccountRepository.updateRaw).not.toHaveBeenCalled();
     });
 
     it('excludes accessToken from the returned account', async () => {

@@ -151,10 +151,11 @@ export class AccountRepository extends DatabaseRepository<AccountEntity> {
 
         // Relinking an externalId revives a soft-deleted row of the same
         // workspace: the same externalId coming back means the channel is
-        // live again. AccountService purges one left in another workspace
+        // live again. AccountService releases one left in another workspace
         // before it gets here.
         Object.assign(existing, data);
         existing.deletedAt = null;
+        existing.deleted = false;
         this.stamp(existing, 'updatedBy', actionBy);
         this.stamp(existing, 'updatedAt', new Date());
         await this.em.persistAndFlush(existing);
