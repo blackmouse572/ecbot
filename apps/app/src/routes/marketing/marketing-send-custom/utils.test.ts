@@ -2,11 +2,11 @@ import { describe, expect, it } from "vitest";
 import type { AudienceConditionFormData } from "../schemas";
 import {
   audienceOf,
-  channelsOf,
+  pagesOf,
   messagesOf,
-  withChannels,
+  withPages,
   withPick,
-  withoutChannels,
+  withoutCardRows,
 } from "./utils";
 
 const stage: AudienceConditionFormData = {
@@ -69,30 +69,35 @@ describe("audienceOf", () => {
   });
 });
 
-describe("channel ticks", () => {
-  const all = ["FACEBOOK_PAGE", "ZALO_PAGE", "TELEGRAM_BOT"];
+describe("page ticks", () => {
+  const all = ["p-fb", "p-zalo", "p-tg"];
 
-  it("reads every channel as ticked when no Kênh row is set", () => {
-    expect(channelsOf([stage], all)).toEqual(all);
+  const page = {
+    field: "PAGE" as const,
+    operator: "IN" as const,
+    values: ["p-fb"],
+  };
+
+  it("reads every page as ticked when no trang row is set", () => {
+    expect(pagesOf([stage], all)).toEqual(all);
   });
 
-  it("keeps a Kênh row of the ticked channels while some are off", () => {
-    const next = withChannels([stage], ["FACEBOOK_PAGE", "ZALO_PAGE"], all);
+  it("keeps a trang row of the ticked pages while some are off", () => {
+    const next = withPages([stage], ["p-fb", "p-zalo"], all);
 
     expect(next).toEqual([
       stage,
-      {
-        field: "CHANNEL",
-        operator: "IN",
-        values: ["FACEBOOK_PAGE", "ZALO_PAGE"],
-      },
+      { field: "PAGE", operator: "IN", values: ["p-fb", "p-zalo"] },
     ]);
-    expect(channelsOf(next, all)).toEqual(["FACEBOOK_PAGE", "ZALO_PAGE"]);
+    expect(pagesOf(next, all)).toEqual(["p-fb", "p-zalo"]);
   });
 
-  it("drops the Kênh row once every channel is ticked again", () => {
-    expect(withChannels([stage, channel], all, all)).toEqual([stage]);
-    expect(withoutChannels([channel, stage])).toEqual([stage]);
+  it("drops the trang row once every page is ticked again", () => {
+    expect(withPages([stage, page], all, all)).toEqual([stage]);
+  });
+
+  it("leaves out the rows the card ticks in, a Kênh row too", () => {
+    expect(withoutCardRows([channel, page, stage])).toEqual([stage]);
   });
 
   it("adds unticked customers only when there are some", () => {

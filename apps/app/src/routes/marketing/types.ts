@@ -1,3 +1,4 @@
+import type { AccountGetDetailResponseDto } from "@repo/client";
 import type { CustomerTagGetResponseDto } from "@/hooks/api/customer-tags";
 import type { StepFormData } from "./marketing-send-custom/steps";
 import type { MarketingOverviewStageDto } from "@/hooks/api/marketing-overview";
@@ -31,6 +32,8 @@ export type FlowEditProps = {
   tags: CustomerTagGetResponseDto[];
   /** Hours since the start at each Chờ with a send after it. */
   hours: Map<string, number>;
+  /** The channels the audience is on, for the free window warning. */
+  platforms: AccountGetDetailResponseDto["type"][];
   /** No more steps fit. */
   full: boolean;
   onChange: (key: string, patch: Partial<StepFormData>) => void;

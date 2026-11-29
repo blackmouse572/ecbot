@@ -3,6 +3,7 @@ import type {
   MarketingSendCreateRequestDto,
 } from "@/hooks/api/marketing-sends";
 import {
+  AUDIENCE_CARD_FIELDS,
   AUDIENCE_LIST_OPERATORS,
   AUDIENCE_NUMBER_OPERATORS,
   AUDIENCE_OPERATORS,
@@ -48,28 +49,29 @@ export const audienceOf = (
   conditions: conditions.flatMap((c) => (isFilled(c) ? [toCondition(c)] : [])),
 });
 
-const isChannel = (c: AudienceConditionFormData) => c.field === "CHANNEL";
+const isPage = (c: AudienceConditionFormData) => c.field === "PAGE";
 
-export const withoutChannels = (conditions: AudienceConditionFormData[]) =>
-  conditions.filter((c) => !isChannel(c));
+/** The rows the shop wrote, without the ones the channel card ticks in. */
+export const withoutCardRows = (conditions: AudienceConditionFormData[]) =>
+  conditions.filter((c) => !AUDIENCE_CARD_FIELDS.includes(c.field));
 
-/** The ticked channels: the Kênh row's, or every one when there is none. */
-export const channelsOf = (
+/** The ticked pages: the trang row's, or every one when there is none. */
+export const pagesOf = (
   conditions: AudienceConditionFormData[],
   all: string[],
-) => conditions.find(isChannel)?.values ?? all;
+) => conditions.find(isPage)?.values ?? all;
 
-/** Rows with the ticks as one Kênh row, or none while all are ticked. */
-export const withChannels = (
+/** Rows with the ticks as one trang row, or none while all are ticked. */
+export const withPages = (
   conditions: AudienceConditionFormData[],
   ticked: string[],
   all: string[],
 ): AudienceConditionFormData[] => {
-  const rest = withoutChannels(conditions);
+  const rest = conditions.filter((c) => !isPage(c));
 
-  if (all.every((platform) => ticked.includes(platform))) return rest;
+  if (all.every((page) => ticked.includes(page))) return rest;
 
-  return [...rest, { field: "CHANNEL", operator: "IN", values: ticked }];
+  return [...rest, { field: "PAGE", operator: "IN", values: ticked }];
 };
 
 /**

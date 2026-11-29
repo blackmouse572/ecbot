@@ -1,11 +1,16 @@
 import { useCustomerTagList } from "@/hooks/api/customer-tags";
+import { useMarketingAudiencePreview } from "@/hooks/api/marketing-sends";
+import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { PlaySolid } from "@medusajs/icons";
 import { Text } from "@medusajs/ui";
 import { Reorder } from "motion/react";
 import { useMemo, type FC } from "react";
 import { useFormState, useWatch, type UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { MARKETING_STEPS_MAX } from "../../constants";
+import {
+  MARKETING_STEPS_MAX,
+  MARKETING_WINDOW_PLATFORMS,
+} from "../../constants";
 import type { MarketingCustomSendFormData } from "../../schemas";
 import type { MarketingStepType } from "../../types";
 import {
@@ -19,6 +24,7 @@ import {
   type StepFormData,
   type StepPlace,
 } from "../steps";
+import { audienceOf, withPick } from "../utils";
 import { FlowAddMenu } from "./flow-add-menu";
 import { FlowStepCard } from "./flow-step-card";
 
@@ -34,10 +40,32 @@ export const FlowSteps: FC<{
     name: "steps",
   });
 
-  const [steps, messages] = useWatch({
+  const [steps, messages, match, conditions, excluded, only] = useWatch({
     control: form.control,
-    name: ["steps", "messages"],
+    name: [
+      "steps",
+      "messages",
+      "match",
+      "conditions",
+      "excludedCustomerIds",
+      "onlyCustomerIds",
+    ],
   });
+
+  // The same count as Gửi cho ai, so it comes from the cache.
+  const { workspaceSlug } = useWorkspaceParams();
+  const audience = audienceOf(match, conditions);
+
+  const { preview } = useMarketingAudiencePreview(
+    workspaceSlug,
+    withPick(audience, { excluded, only }),
+    { enabled: audience.conditions.length > 0 },
+  );
+
+  // Until it loads, warn for every channel with a window.
+  const platforms = preview
+    ? preview.pages.map((page) => page.platform)
+    : MARKETING_WINDOW_PLATFORMS;
 
   const hours = useMemo(() => waitHours(steps), [steps]);
   const texts = messages.map((m) => m.text);
@@ -55,6 +83,7 @@ export const FlowSteps: FC<{
     messages: texts,
     tags,
     hours,
+    platforms,
     full: stepCount(steps) >= MARKETING_STEPS_MAX,
     onChange: (key: string, patch: Partial<StepFormData>) =>
       set(updateStep(steps, key, patch)),

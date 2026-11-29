@@ -8,10 +8,14 @@ import {
   type UseFormReturn,
 } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { AUDIENCE_MATCHES, AUDIENCE_MAX_ROWS } from "../../constants";
+import {
+  AUDIENCE_CARD_FIELDS,
+  AUDIENCE_MATCHES,
+  AUDIENCE_MAX_ROWS,
+} from "../../constants";
 import type { MarketingCustomSendFormData } from "../../schemas";
 import type { AudienceMatch } from "../../types";
-import { withoutChannels } from "../utils";
+import { withoutCardRows } from "../utils";
 import { AudienceConditionRow } from "./audience-condition-row";
 
 type AudienceConditionsProps = {
@@ -37,7 +41,7 @@ export const AudienceConditions: FC<AudienceConditionsProps> = ({ form }) => {
     name: "conditions",
   });
 
-  // Ticked channels only narrow when every row must match.
+  // Ticked pages only narrow when every row must match.
   const setMatch = (value: string) => {
     // SAFETY: the match select lists AUDIENCE_MATCHES only.
     const next = value as AudienceMatch;
@@ -47,7 +51,7 @@ export const AudienceConditions: FC<AudienceConditionsProps> = ({ form }) => {
     if (next === "ANY") {
       form.setValue(
         "conditions",
-        withoutChannels(form.getValues("conditions")),
+        withoutCardRows(form.getValues("conditions")),
         { shouldDirty: true },
       );
     }
@@ -79,7 +83,7 @@ export const AudienceConditions: FC<AudienceConditionsProps> = ({ form }) => {
         </Text>
       </div>
       {fields.map((row, index) =>
-        row.field === "CHANNEL" ? null : (
+        AUDIENCE_CARD_FIELDS.includes(row.field) ? null : (
           <AudienceConditionRow
             key={row.id}
             form={form}
@@ -99,8 +103,8 @@ export const AudienceConditions: FC<AudienceConditionsProps> = ({ form }) => {
           size="small"
           variant="transparent"
           disabled={
-            fields.filter((row) => row.field !== "CHANNEL").length >=
-            AUDIENCE_MAX_ROWS
+            fields.filter((row) => !AUDIENCE_CARD_FIELDS.includes(row.field))
+              .length >= AUDIENCE_MAX_ROWS
           }
           onClick={() => append({ field: "STAGE", operator: "IN", values: [] })}
         >

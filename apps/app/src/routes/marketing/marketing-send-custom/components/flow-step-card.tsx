@@ -92,7 +92,10 @@ export const FlowStepCard: FC<FlowStepCardProps> = ({
           </div>
         )}
         <div className="empty:hidden sm:pl-14">
-          <FlowWindowWarning hours={edit.hours.get(step.key)} />
+          <FlowWindowWarning
+            hours={edit.hours.get(step.key)}
+            platforms={edit.platforms}
+          />
         </div>
       </div>
     </Reorder.Item>

@@ -1,3 +1,4 @@
+import type { AccountGetDetailResponseDto } from "@repo/client";
 import type { MarketingOverviewTodoDto } from "@/hooks/api/marketing-overview";
 import type {
   AudienceCondition,
@@ -135,7 +136,11 @@ export const AUDIENCE_OPERATORS: Record<AudienceField, AudienceOperator[]> = {
   TOTAL_SPEND: ["AT_LEAST", "AT_MOST"],
   LABEL: ["IN", "NOT_IN"],
   CHANNEL: ["IN", "NOT_IN"],
+  PAGE: ["IN", "NOT_IN"],
 };
+
+/** Rows the channel card writes from its ticks; the shop never sees them. */
+export const AUDIENCE_CARD_FIELDS: AudienceField[] = ["CHANNEL", "PAGE"];
 
 /** Operators that read `values`; the day, count and amount ones `number`. */
 export const AUDIENCE_LIST_OPERATORS: AudienceOperator[] = ["IN", "NOT_IN"];
@@ -215,7 +220,19 @@ export const MARKETING_WAIT_MAX_HOURS = 720;
 export const MARKETING_WAIT_DEFAULT_HOURS = 24;
 
 /** Hours after the customer's last message each channel still takes a send. */
-export const MARKETING_FREE_WINDOW_HOURS = { META: 24, ZALO: 48 } as const;
+export const MARKETING_FREE_WINDOW_HOURS: Partial<
+  Record<AccountGetDetailResponseDto["type"], number>
+> = {
+  FACEBOOK_PAGE: 24,
+  INSTAGRAM_PAGE: 24,
+  WHATSAPP_BUSINESS: 24,
+  ZALO_PAGE: 48,
+};
+
+// SAFETY: the keys of MARKETING_FREE_WINDOW_HOURS are account types.
+export const MARKETING_WINDOW_PLATFORMS = Object.keys(
+  MARKETING_FREE_WINDOW_HOURS,
+) as AccountGetDetailResponseDto["type"][];
 
 /** "Thêm bước", in the order the menu lists them. */
 export const MARKETING_STEP_TYPES = [

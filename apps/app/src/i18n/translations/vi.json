@@ -4305,8 +4305,8 @@
         "move": "Kéo hoặc dùng phím mũi tên để đổi thứ tự",
         "moveIn": "Kéo hoặc dùng phím mũi tên để đổi thứ tự trong nhánh {{side}}",
         "pickTag": "Chọn nhãn",
-        "windowMeta": "Tin sau gửi ít nhất {{hours}} giờ sau lần khách nhắn cuối. Khách trên Messenger và Instagram (24 giờ) sẽ không nhận được, khách Zalo (48 giờ) vẫn nhận.",
-        "windowAll": "Tin sau gửi ít nhất {{hours}} giờ sau lần khách nhắn cuối. Khách trên Messenger, Instagram (24 giờ) và Zalo (48 giờ) sẽ không nhận được.",
+        "window": "Tin sau gửi ít nhất {{hours}} giờ sau lần khách nhắn cuối. Khách trên {{channels}} sẽ không nhận được.",
+        "windowChannel": "{{channel}} ({{hours}} giờ)",
         "errors": {
           "noSend": "Thêm ít nhất một bước Gửi tin",
           "tag": "Chọn nhãn cho bước Gắn nhãn",
