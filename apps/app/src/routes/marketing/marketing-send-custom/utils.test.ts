@@ -1,0 +1,93 @@
+import { describe, expect, it } from "vitest";
+import type { AudienceConditionFormData } from "../schemas";
+import {
+  audienceOf,
+  channelsOf,
+  withChannels,
+  withExcluded,
+  withoutChannels,
+} from "./utils";
+
+const stage: AudienceConditionFormData = {
+  field: "STAGE",
+  operator: "IN",
+  values: ["ASKED_PRICE"],
+};
+
+const days: AudienceConditionFormData = {
+  field: "LAST_MESSAGE",
+  operator: "WITHIN_DAYS",
+  values: [],
+  number: 14,
+};
+
+const ordered: AudienceConditionFormData = {
+  field: "ORDERED_AFTER_PRICE",
+  operator: "NO",
+  values: [],
+};
+
+const channel: AudienceConditionFormData = {
+  field: "CHANNEL",
+  operator: "IN",
+  values: ["FACEBOOK_PAGE"],
+};
+
+describe("audienceOf", () => {
+  it("sends each row with only what its operator reads", () => {
+    expect(audienceOf("ALL", [stage, days, ordered])).toEqual({
+      match: "ALL",
+      conditions: [
+        { field: "STAGE", operator: "IN", values: ["ASKED_PRICE"] },
+        { field: "LAST_MESSAGE", operator: "WITHIN_DAYS", number: 14 },
+        { field: "ORDERED_AFTER_PRICE", operator: "NO" },
+      ],
+    });
+  });
+
+  it("leaves out rows the shop has not filled in yet", () => {
+    const blank = { ...stage, values: [] };
+    const noDays = { ...days, number: undefined };
+
+    expect(audienceOf("ANY", [blank, noDays, ordered]).conditions).toEqual([
+      { field: "ORDERED_AFTER_PRICE", operator: "NO" },
+    ]);
+  });
+});
+
+describe("channel ticks", () => {
+  const all = ["FACEBOOK_PAGE", "ZALO_PAGE", "TELEGRAM_BOT"];
+
+  it("reads every channel as ticked when no Kênh row is set", () => {
+    expect(channelsOf([stage], all)).toEqual(all);
+  });
+
+  it("keeps a Kênh row of the ticked channels while some are off", () => {
+    const next = withChannels([stage], ["FACEBOOK_PAGE", "ZALO_PAGE"], all);
+
+    expect(next).toEqual([
+      stage,
+      {
+        field: "CHANNEL",
+        operator: "IN",
+        values: ["FACEBOOK_PAGE", "ZALO_PAGE"],
+      },
+    ]);
+    expect(channelsOf(next, all)).toEqual(["FACEBOOK_PAGE", "ZALO_PAGE"]);
+  });
+
+  it("drops the Kênh row once every channel is ticked again", () => {
+    expect(withChannels([stage, channel], all, all)).toEqual([stage]);
+    expect(withoutChannels([channel, stage])).toEqual([stage]);
+  });
+
+  it("adds unticked customers only when there are some", () => {
+    const audience = { match: "ALL" as const, conditions: [] };
+
+    expect(withExcluded(audience, [])).toBe(audience);
+    expect(withExcluded(audience, ["c1"])).toEqual({
+      ...audience,
+      excludedCustomerIds: ["c1"],
+    });
+  });
+});

@@ -137,7 +137,7 @@ export const SendAudience: FC<SendAudienceProps> = ({ form, preset }) => {
             </Text>
           )}
           <SendCustomersDrawer
-            preset={preset}
+            audience={{ preset }}
             platform={platform}
             channels={preview.channels}
             excluded={excluded}

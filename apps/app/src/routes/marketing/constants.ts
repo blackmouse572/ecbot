@@ -1,5 +1,12 @@
 import type { MarketingOverviewTodoDto } from "@/hooks/api/marketing-overview";
-import type { JourneyStage, StageKey } from "./types";
+import type {
+  AudienceCondition,
+  AudienceField,
+  AudienceMatch,
+  AudienceOperator,
+  JourneyStage,
+  StageKey,
+} from "./types";
 
 /** The journey stages, in order. */
 export const JOURNEY_STAGES: JourneyStage[] = [
@@ -75,6 +82,7 @@ export const MARKETING_SEND_HOURS = Array.from(
 
 /** Đã gửi: rows per page, and the query its tabs, search and pages use. */
 export const MARKETING_SENDS_PAGE_SIZE = 20;
+
 export const MARKETING_SENDS_QUERY_PARAMS = [
   "page",
   "search",
@@ -83,6 +91,7 @@ export const MARKETING_SENDS_QUERY_PARAMS = [
   "preset",
   "active",
 ];
+
 export const MARKETING_SEND_REPLIES_PAGE_SIZE = 5;
 
 export const MARKETING_SEND_STATUS_COLOR = {
@@ -99,3 +108,98 @@ export const MARKETING_SEND_REPLY_STATUS_COLOR = {
   WAITING: "orange",
   BOT: "blue",
 } as const;
+
+/**
+ * Tạo tuỳ chỉnh: the fields a condition row picks from. Kênh is not one:
+ * the shop ticks channels beside the count instead.
+ */
+export const AUDIENCE_FIELDS: AudienceField[] = [
+  "STAGE",
+  "PRODUCT_GROUP_ASKED",
+  "PRODUCT_GROUP_BOUGHT",
+  "LAST_MESSAGE",
+  "ORDERED_AFTER_PRICE",
+  "ORDER_COUNT",
+  "TOTAL_SPEND",
+  "LABEL",
+];
+
+/** The operators each field takes, as the API checks them. */
+export const AUDIENCE_OPERATORS: Record<AudienceField, AudienceOperator[]> = {
+  STAGE: ["IN", "NOT_IN"],
+  PRODUCT_GROUP_ASKED: ["IN"],
+  PRODUCT_GROUP_BOUGHT: ["IN"],
+  LAST_MESSAGE: ["WITHIN_DAYS", "OLDER_THAN_DAYS"],
+  ORDERED_AFTER_PRICE: ["NO", "YES"],
+  ORDER_COUNT: ["AT_LEAST", "AT_MOST"],
+  TOTAL_SPEND: ["AT_LEAST", "AT_MOST"],
+  LABEL: ["IN", "NOT_IN"],
+  CHANNEL: ["IN", "NOT_IN"],
+};
+
+/** Operators that read `values`; the day, count and amount ones `number`. */
+export const AUDIENCE_LIST_OPERATORS: AudienceOperator[] = ["IN", "NOT_IN"];
+
+export const AUDIENCE_NUMBER_OPERATORS: AudienceOperator[] = [
+  "WITHIN_DAYS",
+  "OLDER_THAN_DAYS",
+  "AT_LEAST",
+  "AT_MOST",
+];
+
+export const AUDIENCE_MATCHES: AudienceMatch[] = ["ALL", "ANY"];
+
+/** The API counts at most 20 conditions, the Kênh row from the ticks included. */
+export const AUDIENCE_MAX_CONDITIONS = 20;
+
+/** Rows a shop can add, leaving room for the Kênh row. */
+export const AUDIENCE_MAX_ROWS = AUDIENCE_MAX_CONDITIONS - 1;
+export const AUDIENCE_MAX_DAYS = 3650;
+export const SAVED_AUDIENCES_PAGE_SIZE = 20;
+
+export type AudienceTemplate = {
+  key: "ASKED_NOT_BOUGHT" | "BOUGHT_ONCE" | "ALL_BUYERS" | "QUIET";
+  /** Rows as the form holds them: every row carries its values list. */
+  conditions: (AudienceCondition & { values: string[] })[];
+};
+
+/** "Bắt đầu nhanh từ mẫu": each fills the condition rows, all matching. */
+export const AUDIENCE_TEMPLATES: AudienceTemplate[] = [
+  {
+    key: "ASKED_NOT_BOUGHT",
+    conditions: [
+      { field: "STAGE", operator: "IN", values: ["ASKED_PRICE"] },
+      { field: "ORDERED_AFTER_PRICE", operator: "NO", values: [] },
+    ],
+  },
+  {
+    key: "BOUGHT_ONCE",
+    conditions: [
+      { field: "ORDER_COUNT", operator: "AT_MOST", values: [], number: 1 },
+      { field: "ORDER_COUNT", operator: "AT_LEAST", values: [], number: 1 },
+      {
+        field: "LAST_MESSAGE",
+        operator: "OLDER_THAN_DAYS",
+        values: [],
+        number: 30,
+      },
+    ],
+  },
+  {
+    key: "ALL_BUYERS",
+    conditions: [
+      { field: "ORDER_COUNT", operator: "AT_LEAST", values: [], number: 1 },
+    ],
+  },
+  {
+    key: "QUIET",
+    conditions: [
+      {
+        field: "LAST_MESSAGE",
+        operator: "OLDER_THAN_DAYS",
+        values: [],
+        number: 60,
+      },
+    ],
+  },
+];

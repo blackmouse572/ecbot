@@ -62,10 +62,11 @@ export const marketingAudiencePreviewQueryOptions = (
 export const useMarketingAudiencePreview = (
   workspace: string,
   audience: MarketingAudiencePreviewRequestDto,
+  { enabled = true }: { enabled?: boolean } = {},
 ) => {
   const { data, ...rest } = useQuery({
     ...marketingAudiencePreviewQueryOptions(workspace, audience),
-    enabled: !!workspace,
+    enabled: !!workspace && enabled,
     // Unticking a customer recounts without blanking the numbers.
     placeholderData: keepPreviousData,
   });

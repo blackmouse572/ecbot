@@ -455,6 +455,11 @@ function getRouteMaps(): RouteObject[] {
                       lazy: () => import("./marketing/marketing-send-create"),
                     },
                     {
+                      path: "custom",
+                      ErrorBoundary: ErrorBoundary,
+                      lazy: () => import("./marketing/marketing-send-custom"),
+                    },
+                    {
                       path: "settings",
                       ErrorBoundary: ErrorBoundary,
                       lazy: () => import("./marketing/marketing-settings"),

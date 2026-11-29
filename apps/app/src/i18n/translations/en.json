@@ -4210,6 +4210,104 @@
           "label": "Turn auto-send back on"
         }
       }
+    },
+    "custom": {
+      "open": "Custom send",
+      "title": "Custom send",
+      "steps": {
+        "audience": "Who to send to",
+        "message": "Message",
+        "delivery": "How to send"
+      },
+      "audience": {
+        "templates": "Start from a template",
+        "template": {
+          "ASKED_NOT_BOUGHT": "Asked price, didn't buy",
+          "BOUGHT_ONCE": "Bought once, didn't return",
+          "ALL_BUYERS": "Everyone who bought",
+          "QUIET": "Quiet for a while"
+        },
+        "saved": "Saved audiences",
+        "savedEmpty": "No saved audiences yet",
+        "matchBefore": "Customers match",
+        "matchAfter": "conditions",
+        "match": {
+          "ALL": "All",
+          "ANY": "Any"
+        },
+        "add": "Add condition",
+        "remove": "Remove condition",
+        "field": {
+          "STAGE": "Stage",
+          "PRODUCT_GROUP_ASKED": "Product group asked",
+          "PRODUCT_GROUP_BOUGHT": "Product group bought",
+          "LAST_MESSAGE": "Last message",
+          "ORDERED_AFTER_PRICE": "Ordered",
+          "ORDER_COUNT": "Orders",
+          "TOTAL_SPEND": "Total spent",
+          "LABEL": "Label",
+          "CHANNEL": "Channel"
+        },
+        "operator": {
+          "IN": "is one of",
+          "NOT_IN": "is not",
+          "WITHIN_DAYS": "within",
+          "OLDER_THAN_DAYS": "more than",
+          "YES": "yes",
+          "NO": "never",
+          "AT_LEAST": "at least",
+          "AT_MOST": "at most"
+        },
+        "unit": {
+          "WITHIN_DAYS": "days",
+          "OLDER_THAN_DAYS": "days ago",
+          "ORDER_COUNT": "orders",
+          "TOTAL_SPEND": "đ",
+          "afterPrice": "after asking the price"
+        },
+        "pick": "Pick",
+        "alwaysLabel": "Always left out",
+        "always": "Customers who stopped messages, are resting, or already got the most offers for 30 days. This can't be turned off.",
+        "willSend": "Will send to",
+        "count": "{{value}} customers",
+        "incomplete": "Pick a value for each condition to count customers.",
+        "channels": "Send on which channels",
+        "excluded": "Left out {{value}} customers who shouldn't get messages.",
+        "viewCustomers": "See customers",
+        "save": "Save as audience",
+        "fieldLabel": "Condition",
+        "operatorLabel": "Comparison",
+        "emptyTitle": "No customers counted yet",
+        "noMatchTitle": "No customers match",
+        "noMatch": "Try removing a condition or ticking more channels.",
+        "openChannel": "See customers on {{channel}}"
+      },
+      "delivery": {
+        "ONCE": {
+          "label": "Send once",
+          "hint": "Send to the {{value}} customers who match now, then stop."
+        },
+        "AUTO": {
+          "label": "Keep sending to new matches",
+          "hint": "Send to customers who match now, then to each new customer who matches. Turn it off any time."
+        },
+        "name": "Name",
+        "namePlaceholder": "Remind serum price askers",
+        "hours": "Sends between {{from}} and {{to}}, within the shared limits.",
+        "settings": "Send settings"
+      },
+      "submit": {
+        "AUTO": "Turn on",
+        "ONCE": "Send now"
+      },
+      "errors": {
+        "values": "Pick at least one",
+        "number": "Enter a number",
+        "days": "At most {{max}} days",
+        "conditions": "Add at least one condition",
+        "maxConditions": "At most {{max}} conditions",
+        "saveAudience": "Created, but the audience wasn't saved."
+      }
     }
   }
 }
