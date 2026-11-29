@@ -95,6 +95,12 @@ export class AccountEntity extends DatabaseEntityBase {
     @IsOptional()
     lastSendError?: string | null;
 
+    // When `lastSendError` was recorded, so the operator sees how fresh the
+    // error they are being shown is.
+    @Property({ type: 'timestamptz', nullable: true })
+    @IsOptional()
+    lastSendErrorAt?: Date | null;
+
     // Parent account, for rows derived from a link (e.g. a Facebook page).
     @ManyToOne(() => AccountEntity, { nullable: true, lazy: true })
     @IsOptional()

@@ -61,9 +61,16 @@ export class ChannelAlertService {
             CHANNEL_LAST_ERROR_MAX_LENGTH
         );
         const since = account.sendFailingSince ?? new Date();
-        await this.accountRepository.markSendFailing(account.id, since, detail);
+        const at = new Date();
+        await this.accountRepository.markSendFailing(
+            account.id,
+            since,
+            detail,
+            at
+        );
         account.sendFailingSince = since;
         account.lastSendError = detail;
+        account.lastSendErrorAt = at;
 
         const fresh = await this.rateLimit.claim(
             this.alertKey(account, kind),
@@ -95,6 +102,7 @@ export class ChannelAlertService {
         await this.accountRepository.clearSendFailing(account.id);
         account.sendFailingSince = null;
         account.lastSendError = null;
+        account.lastSendErrorAt = null;
         await Promise.all([
             this.rateLimit.reset(
                 this.alertKey(account, ENUM_CHANNEL_ALERT.AUTH_FAILED)

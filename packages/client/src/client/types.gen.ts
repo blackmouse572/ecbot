@@ -2460,6 +2460,10 @@ export type AccountListResponseDto = {
      */
     lastSendError?: string | null;
     /**
+     * When the last failing send happened
+     */
+    lastSendErrorAt?: string | null;
+    /**
      * Which platform this channel belongs to
      */
     type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
@@ -2546,6 +2550,10 @@ export type AccountGetDetailResponseDto = {
      * The platform error from the last failing send
      */
     lastSendError?: string | null;
+    /**
+     * When the last failing send happened
+     */
+    lastSendErrorAt?: string | null;
     /**
      * Which platform this channel belongs to
      */
@@ -4336,6 +4344,10 @@ export type AccountLinkResponseDto = {
      */
     lastSendError?: string | null;
     /**
+     * When the last failing send happened
+     */
+    lastSendErrorAt?: string | null;
+    /**
      * Which platform this channel belongs to
      */
     type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
@@ -5744,6 +5756,10 @@ export type AccountGetResponseDto = {
      * The platform error from the last failing send
      */
     lastSendError?: string | null;
+    /**
+     * When the last failing send happened
+     */
+    lastSendErrorAt?: string | null;
     /**
      * Which platform this channel belongs to
      */

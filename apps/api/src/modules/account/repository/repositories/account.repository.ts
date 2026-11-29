@@ -55,22 +55,30 @@ export class AccountRepository extends DatabaseRepository<AccountEntity> {
         });
     }
 
-    /** Record a failing channel; the start time is kept if already failing. */
+    /**
+     * Record a failing channel: the start time is kept if it is already
+     * failing, while `lastSendErrorAt` always moves to the error just seen.
+     */
     async markSendFailing(
         id: string,
         since: Date,
-        lastSendError: string
+        lastSendError: string,
+        lastSendErrorAt: Date
     ): Promise<void> {
         await this.updateRaw(
             { id },
-            { sendFailingSince: since, lastSendError }
+            { sendFailingSince: since, lastSendError, lastSendErrorAt }
         );
     }
 
     async clearSendFailing(id: string): Promise<void> {
         await this.updateRaw(
             { id },
-            { sendFailingSince: null, lastSendError: null }
+            {
+                sendFailingSince: null,
+                lastSendError: null,
+                lastSendErrorAt: null,
+            }
         );
     }
 

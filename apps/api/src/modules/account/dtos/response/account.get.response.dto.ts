@@ -96,6 +96,16 @@ export class AccountGetResponseDto extends DatabaseDto {
     lastSendError?: string | null;
 
     @ApiProperty({
+        description: 'When the last failing send happened',
+        required: false,
+        nullable: true,
+        type: Date,
+    })
+    @IsOptional()
+    @Expose()
+    lastSendErrorAt?: Date | null;
+
+    @ApiProperty({
         description: 'Which platform this channel belongs to',
         example: ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT,
         enum: ENUM_ACCOUNT_TYPE,

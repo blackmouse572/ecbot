@@ -96,7 +96,8 @@ describe('ChannelAlertService', () => {
         expect(s.accountRepository.markSendFailing).toHaveBeenCalledWith(
             'acc-1',
             expect.any(Date),
-            'HTTP 500'
+            'HTTP 500',
+            expect.any(Date)
         );
         expect(acc.sendFailingSince).toBeInstanceOf(Date);
         const bellTo = s.notificationService.create.mock.calls.map(
@@ -166,7 +167,8 @@ describe('ChannelAlertService', () => {
         expect(s.accountRepository.markSendFailing).toHaveBeenCalledWith(
             'acc-1',
             since,
-            'x'
+            'x',
+            expect.any(Date)
         );
     });
 
