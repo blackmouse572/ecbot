@@ -1,9 +1,16 @@
-import type { MarketingAudiencePreviewRequestDto } from "@/hooks/api/marketing-sends";
+import type {
+  MarketingAudiencePreviewRequestDto,
+  MarketingSendCreateRequestDto,
+} from "@/hooks/api/marketing-sends";
 import {
   AUDIENCE_LIST_OPERATORS,
   AUDIENCE_NUMBER_OPERATORS,
 } from "../constants";
-import type { AudienceConditionFormData } from "../schemas";
+import type {
+  AudienceConditionFormData,
+  MarketingButtonFormData,
+  MarketingCustomSendFormData,
+} from "../schemas";
 import type { AudienceCondition, AudienceMatch } from "../types";
 
 const isList = (c: AudienceConditionFormData) =>
@@ -71,3 +78,33 @@ export const withExcluded = <T extends object>(
   excluded: string[],
 ) =>
   excluded.length ? { ...audience, excludedCustomerIds: excluded } : audience;
+
+type SendMessages = Pick<
+  MarketingSendCreateRequestDto,
+  "text" | "buttons" | "followUps"
+>;
+
+const buttonsOf = (buttons: MarketingButtonFormData[]) =>
+  buttons.map(({ label, kind, value }) =>
+    kind === "URL" ? { label, url: value } : { label, reply: value },
+  );
+
+/** Tin 1 as the send's text, the others as follow-ups, each with its buttons. */
+export const messagesOf = ([
+  first,
+  ...rest
+]: MarketingCustomSendFormData["messages"]): SendMessages => {
+  const body: SendMessages = { text: first.text };
+
+  if (first.buttons.length) body.buttons = buttonsOf(first.buttons);
+
+  if (rest.length) {
+    body.followUps = rest.map((m) =>
+      m.buttons.length
+        ? { text: m.text, buttons: buttonsOf(m.buttons) }
+        : { text: m.text },
+    );
+  }
+
+  return body;
+};

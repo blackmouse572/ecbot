@@ -273,6 +273,8 @@ describe("MarketingSendCustom", () => {
       name: "Nhắc khách hỏi giá",
       mode: "AUTO",
       text: "Chào {name}, bạn còn quan tâm không?",
+      stopOnOrder: true,
+      stopOnReply: true,
       excludedCustomerIds: [],
     });
     expect(save).toHaveBeenCalledWith({
@@ -281,5 +283,111 @@ describe("MarketingSendCustom", () => {
       name: "Nhắc khách hỏi giá",
     });
     expect(handleSuccess).toHaveBeenCalledWith("/lumi/marketing/sends/s9");
+  });
+
+  const toDelivery = async () => {
+    click("Hỏi giá chưa mua");
+    click("Tiếp tục");
+    await waitFor(() =>
+      expect(screen.getByTestId("send-editor").textContent).toContain(
+        "Tên khách",
+      ),
+    );
+  };
+
+  const openMenu = (name: string) =>
+    fireEvent.pointerDown(screen.getByRole("button", { name }), {
+      button: 0,
+      ctrlKey: false,
+    });
+
+  it("opens and marks the Tin that still needs text", async () => {
+    renderIt();
+    await toDelivery();
+
+    click("Thêm tin");
+    fireEvent.click(screen.getByRole("tab", { name: "Tin 1" }));
+    click("Tiếp tục");
+
+    const tin2 = await screen.findByRole("tab", { name: "Tin 2" });
+
+    await waitFor(() =>
+      expect(tin2.getAttribute("aria-selected")).toBe("true"),
+    );
+    expect(tin2.getAttribute("aria-invalid")).toBe("true");
+    expect(
+      screen.getByRole("tab", { name: "Tin 1" }).getAttribute("aria-invalid"),
+    ).toBe("false");
+  });
+
+  it("sends buttons, and Tin 2 a day later to whoever has not replied", async () => {
+    renderIt();
+    await toDelivery();
+
+    click("Thêm nút");
+    fireEvent.change(screen.getByLabelText("Chữ trên nút"), {
+      target: { value: "Nhận mã" },
+    });
+    fireEvent.change(screen.getByLabelText("Bot gửi gì khi khách bấm"), {
+      target: { value: "Mã của bạn là LUMI10" },
+    });
+
+    // Tin 2 has no text yet, so Tin nhắn waits for it.
+    click("Thêm tin");
+    click("Tiếp tục");
+    expect(await screen.findByText("Tin 2")).toBeTruthy();
+    expect(screen.queryByLabelText("Tên")).toBeNull();
+
+    click("Bỏ Tin 2");
+    click("Tiếp tục");
+    fireEvent.change(await screen.findByLabelText("Tên"), {
+      target: { value: "Nhắc khách hỏi giá" },
+    });
+    click("Bật tự gửi");
+
+    await waitFor(() =>
+      expect(create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          buttons: [{ label: "Nhận mã", reply: "Mã của bạn là LUMI10" }],
+        }),
+      ),
+    );
+    // Tin 1 alone, once, needs no steps.
+    expect(create.mock.calls[0][0]).not.toHaveProperty("steps");
+    expect(create.mock.calls[0][0]).not.toHaveProperty("followUps");
+  });
+
+  it("asks for a label on Gắn nhãn before creating", async () => {
+    renderIt();
+    await toDelivery();
+    click("Tiếp tục");
+    fireEvent.change(await screen.findByLabelText("Tên"), {
+      target: { value: "Nhắc khách hỏi giá" },
+    });
+
+    openMenu("Thêm bước");
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Gắn nhãn" }));
+    click("Bật tự gửi");
+
+    expect(await screen.findByText("Chọn nhãn cho bước Gắn nhãn")).toBeTruthy();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("warns when a later Tin lands past the 24 hour window", async () => {
+    renderIt();
+    await toDelivery();
+    click("Tiếp tục");
+    await screen.findByLabelText("Tên");
+
+    openMenu("Thêm bước");
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Chờ" }));
+    fireEvent.change(screen.getByRole("spinbutton", { name: "Chờ" }), {
+      target: { value: "30" },
+    });
+    openMenu("Thêm bước");
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Gửi tin" }));
+
+    expect(await screen.findByRole("note")).toBeTruthy();
+    expect(screen.getByRole("note").textContent).toContain("30 giờ");
   });
 });
