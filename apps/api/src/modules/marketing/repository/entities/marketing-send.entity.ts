@@ -15,6 +15,7 @@ import {
 } from '../../enums/marketing-send.enum';
 import { IMarketingAudience } from '../../interfaces/marketing-audience.interface';
 import {
+    IMarketingButton,
     IMarketingFollowUp,
     IMarketingStep,
 } from '../../interfaces/marketing-step.interface';
@@ -55,6 +56,10 @@ export class MarketingSendEntity extends DatabaseEntityBase {
 
     @Property({ type: 'text', nullable: true })
     imageUrl?: string | null;
+
+    /** Under Tin 1: link or "Gửi tin tiếp" buttons (#506). */
+    @Property({ type: 'jsonb', default: '[]' })
+    buttons: IMarketingButton[] = [];
 
     /** Tin 2 and on, which the steps can send (#506). */
     @Property({ type: 'jsonb', default: '[]' })

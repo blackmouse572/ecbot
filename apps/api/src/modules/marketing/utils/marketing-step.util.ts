@@ -4,6 +4,8 @@ import {
 } from '../constants/marketing-journey.constant';
 import { ENUM_MARKETING_STEP_TYPE as T } from '../enums/marketing-journey.enum';
 import {
+    IMarketingButton,
+    IMarketingFollowUp,
     IMarketingStep,
     IMarketingStepPath,
 } from '../interfaces/marketing-step.interface';
@@ -104,4 +106,24 @@ export function marketingStepsError(
         return 'marketingSend.error.stepsNoSend';
     }
     return null;
+}
+
+/** Message `index` of a send: 0 is Tin 1, then its follow-ups. */
+export function marketingMessage(
+    send: {
+        text: string;
+        imageUrl?: string | null;
+        buttons?: IMarketingButton[];
+        followUps?: IMarketingFollowUp[];
+    },
+    index: number
+): IMarketingFollowUp | undefined {
+    if (index === 0) {
+        return {
+            text: send.text,
+            imageUrl: send.imageUrl,
+            buttons: send.buttons,
+        };
+    }
+    return send.followUps?.[index - 1];
 }

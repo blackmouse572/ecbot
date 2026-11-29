@@ -14,9 +14,11 @@ import {
 } from 'class-validator';
 import { MARKETING_FOLLOW_UPS_MAX } from '../../constants/marketing-journey.constant';
 import {
+    MARKETING_BUTTONS_MAX,
     MARKETING_SEND_MAX_NAME_LENGTH,
     MARKETING_SEND_MAX_TEXT_LENGTH,
 } from '../../constants/marketing-send.constant';
+import { MarketingButtonRequestDto } from './marketing-button.request.dto';
 import { ENUM_MARKETING_SEND_MODE } from '../../enums/marketing-send.enum';
 import { MarketingAudiencePreviewRequestDto } from './marketing-audience-preview.request.dto';
 import { MarketingFollowUpRequestDto } from './marketing-follow-up.request.dto';
@@ -56,6 +58,17 @@ export class MarketingSendCreateRequestDto extends MarketingAudiencePreviewReque
     @IsOptional()
     @IsUrl({ protocols: ['https'], require_protocol: true })
     imageUrl?: string;
+
+    @ApiPropertyOptional({
+        type: [MarketingButtonRequestDto],
+        description: 'Under Tin 1. Each button gives url or reply, not both.',
+    })
+    @IsOptional()
+    @IsArray()
+    @ArrayMaxSize(MARKETING_BUTTONS_MAX)
+    @ValidateNested({ each: true })
+    @Type(() => MarketingButtonRequestDto)
+    buttons?: MarketingButtonRequestDto[];
 
     @ApiPropertyOptional({
         type: [MarketingFollowUpRequestDto],

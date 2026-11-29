@@ -1,5 +1,6 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { Expose } from 'class-transformer';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Expose, Type } from 'class-transformer';
+import { MarketingButtonResponseDto } from './marketing-button.response.dto';
 
 export class MarketingFollowUpResponseDto {
     @Expose()
@@ -9,4 +10,9 @@ export class MarketingFollowUpResponseDto {
     @Expose()
     @ApiProperty({ nullable: true, type: String })
     imageUrl: string | null;
+
+    @Expose()
+    @ApiPropertyOptional({ type: [MarketingButtonResponseDto] })
+    @Type(() => MarketingButtonResponseDto)
+    buttons?: MarketingButtonResponseDto[];
 }

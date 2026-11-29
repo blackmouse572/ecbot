@@ -602,6 +602,39 @@ describe('InstagramPlatformAdapter.sendMessage', () => {
         expect([...el.buttons[0].title].length).toBeLessThanOrEqual(20);
     });
 
+    it('renders a text-only card as a button template, cut to 640', async () => {
+        const { post, adapter } = makeSending();
+        await adapter.sendMessage(account, CUSTOMER, {
+            content: {
+                kind: 'card',
+                card: {
+                    body: 'Ưu đãi '.repeat(120),
+                    buttons: [
+                        { kind: 'link', label: 'Xem', url: 'https://shop/a' },
+                        {
+                            kind: 'postback',
+                            id: 'f',
+                            label: 'Nhận mã',
+                            value: 'v',
+                        },
+                    ],
+                },
+            },
+            fallbackText: 'Ưu đãi',
+        });
+        const tpl = post.mock.calls[0][1].message.attachment.payload;
+        expect(tpl.template_type).toBe('button');
+        expect([...tpl.text].length).toBeLessThanOrEqual(640);
+        expect(tpl.buttons).toEqual([
+            { type: 'web_url', title: 'Xem', url: 'https://shop/a' },
+            {
+                type: 'postback',
+                title: 'Nhận mã',
+                payload: JSON.stringify({ id: 'f', value: 'v' }),
+            },
+        ]);
+    });
+
     it('surfaces the Graph error instead of a bare AxiosError', async () => {
         const err: any = new Error('Request failed with status code 400');
         err.isAxiosError = true;

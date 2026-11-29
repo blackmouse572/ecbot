@@ -1,6 +1,10 @@
 import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
 import { MarketingAudiencePreviewRequestDto } from '../dtos/request/marketing-audience-preview.request.dto';
-import { IMarketingFollowUp, IMarketingStep } from './marketing-step.interface';
+import {
+    IMarketingButton,
+    IMarketingFollowUp,
+    IMarketingStep,
+} from './marketing-step.interface';
 import {
     ENUM_MARKETING_REPLY_STATUS,
     ENUM_MARKETING_SEND_MODE,
@@ -56,7 +60,8 @@ export interface IMarketingSendInput {
     audience: MarketingAudiencePreviewRequestDto;
     text: string;
     imageUrl?: string | null;
-    /** Tạo tuỳ chỉnh (#506): Tin 2 and on, and the steps. */
+    /** Tạo tuỳ chỉnh (#506): Tin 1's buttons, Tin 2 and on, and the steps. */
+    buttons?: IMarketingButton[];
     followUps?: IMarketingFollowUp[];
     steps?: IMarketingStep[] | null;
     stopOnOrder?: boolean;

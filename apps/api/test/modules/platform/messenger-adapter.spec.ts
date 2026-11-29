@@ -535,6 +535,40 @@ describe('MessengerPlatformAdapter.doSend rendering', () => {
         ]);
     });
 
+    it('renders a text-only card as a button template, cut to 640', async () => {
+        const post = jest.fn().mockResolvedValue({ data: { message_id: 'x' } });
+        const a = makeAdapter({ axiosRef: { post } });
+        await a.sendMessage({ accessToken: 'e' } as any, 'S', {
+            content: {
+                kind: 'card',
+                card: {
+                    body: 'Ưu đãi '.repeat(120),
+                    buttons: [
+                        { kind: 'link', label: 'Xem', url: 'https://shop/a' },
+                        {
+                            kind: 'postback',
+                            id: 'f',
+                            label: 'Nhận mã',
+                            value: 'v',
+                        },
+                    ],
+                },
+            },
+            fallbackText: 'Ưu đãi',
+        });
+        const tpl = post.mock.calls[0][1].message.attachment.payload;
+        expect(tpl.template_type).toBe('button');
+        expect([...tpl.text].length).toBeLessThanOrEqual(640);
+        expect(tpl.buttons).toEqual([
+            { type: 'web_url', title: 'Xem', url: 'https://shop/a' },
+            {
+                type: 'postback',
+                title: 'Nhận mã',
+                payload: JSON.stringify({ id: 'f', value: 'v' }),
+            },
+        ]);
+    });
+
     it('card with no buttons omits buttons key', async () => {
         const post = jest.fn().mockResolvedValue({ data: { message_id: 'x' } });
         const a = makeAdapter({ axiosRef: { post } });
