@@ -1,9 +1,9 @@
 import { MarketingStageBadge } from "@/components/customer-marketing";
 import { StackedDrawer } from "@/components/modals/stacked-drawer";
 import { channelOf } from "@/components/platform-icon/channel-catalog";
-import type { MarketingOverviewTodoDto } from "@/hooks/api/marketing-overview";
 import {
   useMarketingAudienceCustomers,
+  type MarketingAudienceCustomersRequestDto,
   type MarketingAudiencePreviewResponseDto,
 } from "@/hooks/api/marketing-sends";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
@@ -31,7 +31,11 @@ type Platform =
   MarketingAudiencePreviewResponseDto["channels"][number]["platform"];
 
 type SendCustomersDrawerProps = {
-  preset: MarketingOverviewTodoDto["key"];
+  /** A preset, or conditions: who the send reaches before any unticking. */
+  audience: Pick<
+    MarketingAudienceCustomersRequestDto,
+    "preset" | "match" | "conditions"
+  >;
   /** The channel chip that opened the drawer. */
   platform?: Platform;
   channels: MarketingAudiencePreviewResponseDto["channels"];
@@ -56,7 +60,7 @@ export const SendCustomersDrawer: FC<SendCustomersDrawerProps> = (props) => (
 );
 
 const SendCustomersTable: FC<SendCustomersDrawerProps> = ({
-  preset,
+  audience,
   platform,
   channels,
   excluded,
@@ -84,7 +88,11 @@ const SendCustomersTable: FC<SendCustomersDrawerProps> = ({
   const { customers, count, isLoading, isError } =
     useMarketingAudienceCustomers(
       workspaceSlug,
-      { preset, platform: channel, search: search.trim() || undefined },
+      {
+        ...audience,
+        platform: channel,
+        search: search.trim() || undefined,
+      },
       {
         page: pagination.pageIndex + 1,
         perPage: MARKETING_SEND_CUSTOMERS_PAGE_SIZE,

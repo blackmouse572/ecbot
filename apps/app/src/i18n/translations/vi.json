@@ -4234,6 +4234,99 @@
           "label": "Bật lại tự gửi"
         }
       }
+    },
+    "custom": {
+      "open": "Tạo tuỳ chỉnh",
+      "title": "Tạo tuỳ chỉnh",
+      "steps": {
+        "audience": "Gửi cho ai",
+        "message": "Tin nhắn",
+        "delivery": "Cách gửi"
+      },
+      "audience": {
+        "templates": "Bắt đầu nhanh từ mẫu",
+        "template": {
+          "ASKED_NOT_BOUGHT": "Hỏi giá chưa mua",
+          "BOUGHT_ONCE": "Đã mua 1 lần, chưa quay lại",
+          "ALL_BUYERS": "Tất cả khách đã mua",
+          "QUIET": "Lâu không nhắn"
+        },
+        "saved": "Tệp đã lưu",
+        "savedEmpty": "Chưa có tệp khách nào",
+        "matchBefore": "Khách khớp",
+        "matchAfter": "điều kiện",
+        "match": {
+          "ALL": "Tất cả",
+          "ANY": "Bất kỳ"
+        },
+        "add": "Thêm điều kiện",
+        "remove": "Bỏ điều kiện",
+        "field": {
+          "STAGE": "Giai đoạn",
+          "PRODUCT_GROUP_ASKED": "Nhóm hàng đã hỏi",
+          "PRODUCT_GROUP_BOUGHT": "Nhóm hàng đã mua",
+          "LAST_MESSAGE": "Lần nhắn cuối",
+          "ORDERED_AFTER_PRICE": "Đã đặt đơn",
+          "ORDER_COUNT": "Số đơn",
+          "TOTAL_SPEND": "Tổng tiền đã mua",
+          "LABEL": "Nhãn",
+          "CHANNEL": "Kênh"
+        },
+        "operator": {
+          "IN": "là một trong",
+          "NOT_IN": "không phải",
+          "WITHIN_DAYS": "trong vòng",
+          "OLDER_THAN_DAYS": "đã quá",
+          "YES": "đã có",
+          "NO": "chưa từng",
+          "AT_LEAST": "ít nhất",
+          "AT_MOST": "nhiều nhất"
+        },
+        "unit": {
+          "WITHIN_DAYS": "ngày qua",
+          "OLDER_THAN_DAYS": "ngày",
+          "ORDER_COUNT": "đơn",
+          "TOTAL_SPEND": "đ",
+          "afterPrice": "sau lần hỏi giá"
+        },
+        "pick": "Chọn",
+        "alwaysLabel": "Luôn bỏ khách không nên nhận tin",
+        "always": "Khách đã dừng nhận tin, đang tạm nghỉ, hoặc đã nhận đủ tin ưu đãi trong 30 ngày. Điều kiện này không tắt được.",
+        "willSend": "Sẽ gửi cho",
+        "count": "{{value}} khách",
+        "incomplete": "Chọn giá trị cho điều kiện để đếm khách.",
+        "channels": "Gửi qua kênh nào",
+        "excluded": "Đã bỏ {{value}} khách không nên nhận tin.",
+        "viewCustomers": "Xem danh sách khách",
+        "save": "Lưu thành tệp khách",
+        "fieldLabel": "Điều kiện",
+        "operatorLabel": "So sánh"
+      },
+      "delivery": {
+        "ONCE": {
+          "label": "Chỉ gửi 1 lần",
+          "hint": "Gửi cho {{value}} khách đang khớp, rồi dừng."
+        },
+        "AUTO": {
+          "label": "Tự gửi khi có khách mới khớp",
+          "hint": "Gửi cho khách đang khớp, rồi mỗi khách mới khớp điều kiện cũng nhận tin. Bạn tắt được bất cứ lúc nào."
+        },
+        "name": "Tên",
+        "namePlaceholder": "Nhắc khách hỏi giá Serum",
+        "hours": "Gửi trong giờ {{from}} đến {{to}} và theo giới hạn chung.",
+        "settings": "Cài đặt gửi tin"
+      },
+      "submit": {
+        "AUTO": "Bật tự gửi",
+        "ONCE": "Gửi ngay"
+      },
+      "errors": {
+        "values": "Chọn ít nhất một giá trị",
+        "number": "Nhập số",
+        "days": "Tối đa {{max}} ngày",
+        "conditions": "Thêm ít nhất một điều kiện",
+        "saveAudience": "Đã tạo, nhưng chưa lưu được tệp khách."
+      }
     }
   }
 }
