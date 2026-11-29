@@ -35,10 +35,10 @@ function makeEm() {
     } as any;
 }
 
-function makeService(em: any, suggestionRepo: any) {
+function makeService(em: any, suggestionRepo: any, deps: any = {}) {
     const customerRepo = {} as any;
     const contactPointRepo = {} as any;
-    const tagAssignmentRepo = {} as any;
+    const tagAssignmentRepo = deps.tagAssignmentRepo ?? ({} as any);
     const notificationService = { create: jest.fn().mockResolvedValue({}) };
     const workspaceMemberRepo = {
         findActiveByWorkspace: jest.fn().mockResolvedValue([]),
@@ -55,6 +55,8 @@ function makeService(em: any, suggestionRepo: any) {
             ],
         }),
         revertMergedReactions: jest.fn().mockResolvedValue(undefined),
+        summarize: jest.fn().mockResolvedValue(new Map()),
+        ...deps.customerMarketing,
     };
     const service = new CustomerMergeSuggestionService(
         em,
@@ -65,7 +67,9 @@ function makeService(em: any, suggestionRepo: any) {
         notificationService as any,
         workspaceMemberRepo as any,
         { setMessage: jest.fn((key: string) => key) } as any,
-        customerMarketing as any
+        customerMarketing as any,
+        deps.conversationRepo,
+        deps.orderRepo
     );
     return {
         service,
@@ -500,6 +504,62 @@ describe('CustomerMergeSuggestionService', () => {
             expect((survivor as any).phone).toBe('A-phone');
             expect((survivor as any).email).toBe('B-email');
         });
+
+        it('keeps both notes when notes is BOTH, the survivor first, and snapshots the survivor fields', async () => {
+            const { em, tem } = makeTransactionalEm();
+            const suggestion = sugg();
+            const survivor = {
+                id: 'cust-B',
+                name: 'B-name',
+                notes: 'Hay hỏi size',
+            };
+            const loser = {
+                id: 'cust-A',
+                name: 'A-name',
+                notes: 'Giao giờ hành chính',
+            };
+            tem.findOne
+                .mockResolvedValueOnce(suggestion)
+                .mockResolvedValueOnce(survivor)
+                .mockResolvedValueOnce(loser);
+            tem.find.mockResolvedValue([]);
+            const { service } = makeService(em, {});
+
+            await service.confirmMerge('sugg-1', 'ws-1', {
+                survivorId: 'cust-B',
+                fieldResolutions: { name: 'A', notes: 'BOTH' },
+            });
+
+            expect((survivor as any).notes).toBe(
+                'Hay hỏi size\n\nGiao giờ hành chính'
+            );
+            expect((survivor as any).name).toBe('A-name');
+            expect((suggestion as any).unmergeSnapshot.survivorFields).toEqual(
+                expect.objectContaining({
+                    name: 'B-name',
+                    notes: 'Hay hỏi size',
+                })
+            );
+        });
+
+        it('BOTH with one empty note keeps the other one alone', async () => {
+            const { em, tem } = makeTransactionalEm();
+            const survivor = { id: 'cust-A', notes: null };
+            const loser = { id: 'cust-B', notes: 'Khách sỉ' };
+            tem.findOne
+                .mockResolvedValueOnce(sugg())
+                .mockResolvedValueOnce(survivor)
+                .mockResolvedValueOnce(loser);
+            tem.find.mockResolvedValue([]);
+            const { service } = makeService(em, {});
+
+            await service.confirmMerge('sugg-1', 'ws-1', {
+                survivorId: 'cust-A',
+                fieldResolutions: { notes: 'BOTH' },
+            });
+
+            expect((survivor as any).notes).toBe('Khách sỉ');
+        });
     });
 
     describe('unmerge', () => {
@@ -598,6 +658,37 @@ describe('CustomerMergeSuggestionService', () => {
             expect((suggestion as any).resolvedAt).toBeInstanceOf(Date);
         });
 
+        it('restores the survivor fields the merge overwrote', async () => {
+            const { em, tem } = makeTransactionalEm();
+            const suggestion = {
+                id: 'sugg-1',
+                status: ENUM_CUSTOMER_MERGE_SUGGESTION_STATUS.MERGED,
+                mergedSurvivorId: 'cust-A',
+                mergedLoserId: 'cust-B',
+                unmergeSnapshot: {
+                    loserFields: { name: 'B-name' },
+                    survivorFields: { name: 'A-name', notes: 'A-note' },
+                },
+            };
+            const loser = { id: 'cust-B' };
+            const survivor = {
+                id: 'cust-A',
+                name: 'B-name',
+                notes: 'A-note\n\nB-note',
+            };
+            tem.findOne
+                .mockResolvedValueOnce(suggestion)
+                .mockResolvedValueOnce(loser)
+                .mockResolvedValueOnce(survivor);
+            const { service } = makeService(em, {});
+
+            await service.unmerge('cust-A', 'ws-1');
+
+            expect(survivor.name).toBe('A-name');
+            expect(survivor.notes).toBe('A-note');
+            expect(tem.persist).toHaveBeenCalledWith(survivor);
+        });
+
         it('throws NotFoundException when there is no merged suggestion involving this customer', async () => {
             const { em, tem } = makeTransactionalEm();
             tem.findOne.mockResolvedValueOnce(null);
@@ -606,6 +697,155 @@ describe('CustomerMergeSuggestionService', () => {
             await expect(
                 service.unmerge('cust-X', 'ws-1')
             ).rejects.toBeInstanceOf(NotFoundException);
+        });
+    });
+    describe('listByWorkspace', () => {
+        it('narrows to the pairs of one customer when customerId is given', async () => {
+            const em = makeEm();
+            em.find.mockResolvedValue([]);
+            em.count.mockResolvedValue(0);
+            const { service } = makeService(em, {});
+
+            await service.listByWorkspace('ws-1', { customerId: 'cust-A' });
+
+            const where = em.find.mock.calls[0][1] as Where;
+            expect(where.$or).toEqual([
+                { customerA: 'cust-A' },
+                { customerB: 'cust-A' },
+            ]);
+            expect(em.count.mock.calls[0][1]).toBe(where);
+        });
+    });
+
+    describe('mapList', () => {
+        const at = (iso: string) => new Date(iso);
+        const pair = (a: any, b: any) =>
+            ({
+                id: 'sugg-1',
+                status: ENUM_CUSTOMER_MERGE_SUGGESTION_STATUS.PENDING,
+                matchField: 'phone',
+                matchValue: '0912055731',
+                customerA: a,
+                customerB: b,
+                createdAt: at('2026-11-29T00:00:00Z'),
+            }) as any;
+
+        function deps() {
+            return {
+                conversationRepo: {
+                    summarizeByCustomerIds: jest.fn().mockResolvedValue([
+                        {
+                            customerId: 'cust-A',
+                            conversationCount: 1,
+                            channels: ['ZALO_OA'],
+                            lastMessageAt: at('2026-11-29T07:30:00Z'),
+                        },
+                        {
+                            customerId: 'cust-B',
+                            conversationCount: 3,
+                            channels: ['FACEBOOK_PAGE'],
+                            lastMessageAt: null,
+                        },
+                    ]),
+                },
+                orderRepo: {
+                    summarizeByCustomerIds: jest.fn().mockResolvedValue(
+                        new Map([
+                            [
+                                'cust-B',
+                                {
+                                    confirmedOrders: 2,
+                                    totalSpent: 780000,
+                                    lastOrderedAt: null,
+                                },
+                            ],
+                        ])
+                    ),
+                },
+                tagAssignmentRepo: {
+                    findTagIdsByCustomerIds: jest
+                        .fn()
+                        .mockResolvedValue(new Map([['cust-A', ['tag-1']]])),
+                },
+                customerMarketing: {
+                    summarize: jest
+                        .fn()
+                        .mockResolvedValue(
+                            new Map([['cust-A', { permission: 'STOPPED' }]])
+                        ),
+                },
+            };
+        }
+
+        it('adds conversations, channels, orders, tags and marketing to each side', async () => {
+            const d = deps();
+            const { service } = makeService(makeEm(), {}, d);
+
+            const [dto] = await service.mapList(
+                [
+                    pair(
+                        {
+                            id: 'cust-A',
+                            name: 'Hà',
+                            createdAt: at('2026-11-01T00:00:00Z'),
+                        },
+                        {
+                            id: 'cust-B',
+                            name: 'Thu Hà',
+                            createdAt: at('2026-11-20T00:00:00Z'),
+                        }
+                    ),
+                ],
+                'ws-1'
+            );
+
+            expect(
+                d.conversationRepo.summarizeByCustomerIds
+            ).toHaveBeenCalledWith(['cust-A', 'cust-B'], 'ws-1');
+            expect(dto.customerA).toEqual(
+                expect.objectContaining({
+                    name: 'Hà',
+                    conversationCount: 1,
+                    channels: ['ZALO_OA'],
+                    lastMessageAt: at('2026-11-29T07:30:00Z'),
+                    orderCount: 0,
+                    orderTotal: 0,
+                    tagIds: ['tag-1'],
+                    marketing: expect.objectContaining({
+                        permission: 'STOPPED',
+                    }),
+                })
+            );
+            expect(dto.customerB).toEqual(
+                expect.objectContaining({
+                    conversationCount: 3,
+                    orderCount: 2,
+                    orderTotal: 780000,
+                    tagIds: [],
+                })
+            );
+            // B has more conversations, so B is the profile to keep.
+            expect(dto.suggestedSurvivorId).toBe('cust-B');
+        });
+
+        it('keeps the older profile when the history is the same size', async () => {
+            const d = deps();
+            d.conversationRepo.summarizeByCustomerIds.mockResolvedValue([]);
+            d.orderRepo.summarizeByCustomerIds.mockResolvedValue(new Map());
+            const { service } = makeService(makeEm(), {}, d);
+
+            const [dto] = await service.mapList(
+                [
+                    pair(
+                        { id: 'cust-A', createdAt: at('2026-11-20T00:00:00Z') },
+                        { id: 'cust-B', createdAt: at('2026-11-01T00:00:00Z') }
+                    ),
+                ],
+                'ws-1'
+            );
+
+            expect(dto.suggestedSurvivorId).toBe('cust-B');
+            expect(dto.customerA.conversationCount).toBe(0);
         });
     });
 });

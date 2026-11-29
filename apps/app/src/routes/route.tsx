@@ -628,6 +628,25 @@ function getRouteMaps(): RouteObject[] {
                   lazy: () => import("./customers/customer-list"),
                 },
                 {
+                  // Under Khách hàng so the breadcrumb reads
+                  // "Khách hàng / Hồ sơ trùng"; ROUTES.CustomerSuggestions
+                  // stays the full path for links.
+                  path: "suggestions",
+                  handle: {
+                    breadcrumb: () => t("customers.suggestions.title"),
+                  },
+                  ErrorBoundary: ErrorBoundary,
+                  lazy: () => import("./customers/suggestions"),
+                  children: [
+                    {
+                      path: ":suggestionId",
+                      ErrorBoundary: ErrorBoundary,
+                      lazy: () =>
+                        import("./customers/suggestions/merge-review"),
+                    },
+                  ],
+                },
+                {
                   path: ":customerId",
                   ErrorBoundary: ErrorBoundary,
                   lazy: async function () {
@@ -644,15 +663,6 @@ function getRouteMaps(): RouteObject[] {
                   },
                 },
               ],
-            },
-            {
-              path: ROUTES.CustomerSuggestions,
-              handle: {
-                private: true,
-                breadcrumb: () => t("customers.suggestions.title"),
-              },
-              ErrorBoundary: ErrorBoundary,
-              lazy: () => import("./customers/suggestions"),
             },
             {
               path: ROUTES.CustomerTags,

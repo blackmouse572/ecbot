@@ -2696,61 +2696,92 @@
   },
   "customers": {
     "suggestions": {
-      "title": "Gợi ý khách hàng",
-      "description": "Phát hiện trùng lặp theo số điện thoại hoặc email.",
-      "loading": "Đang tải…",
-      "empty": "Khi hai hồ sơ khách hàng có vẻ là cùng một người, hệ thống sẽ đề xuất gộp ở đây.",
-      "filter": {
-        "status": "Trạng thái"
-      },
+      "title": "Hồ sơ trùng",
+      "description": "Hai hồ sơ có cùng số điện thoại hoặc email.",
+      "loadFailed": "Không tải được hồ sơ trùng.",
       "status": {
         "PENDING": "Chờ xử lý",
-        "DISMISSED": "Đã bỏ qua",
-        "MERGED": "Đã gộp"
+        "MERGED": "Đã gộp",
+        "DISMISSED": "Đã bỏ qua"
       },
       "table": {
-        "customerA": "Khách hàng A",
-        "customerB": "Khách hàng B",
-        "matchField": "Trường khớp",
-        "matchValue": "Giá trị",
+        "pair": "Hai hồ sơ",
+        "match": "Trùng theo",
         "createdAt": "Phát hiện"
       },
-      "actions": {
-        "review": "Xem xét",
-        "confirmMerge": "Xác nhận gộp",
-        "dismiss": "Bỏ qua",
-        "cancel": "Huỷ"
+      "match": {
+        "phone": "Số điện thoại",
+        "email": "Email"
       },
-      "dialog": {
-        "title": "Gộp khách hàng",
-        "description": "Trùng theo {{field}} = {{value}}",
-        "survivor": {
-          "label": "Chọn khách hàng giữ lại"
+      "meta": {
+        "orderCount_other": "{{count}} đơn",
+        "noOrders": "Chưa có đơn",
+        "lastMessage": "Nhắn {{when}}"
+      },
+      "fields": {
+        "name": "Tên",
+        "phone": "Số điện thoại",
+        "email": "Email",
+        "language": "Ngôn ngữ",
+        "notes": "Ghi chú",
+        "profileSummary": "Tóm tắt từ AI"
+      },
+      "actions": {
+        "review": "Xem và gộp",
+        "dismiss": "Bỏ qua",
+        "dismissSuggestion": "Bỏ qua gợi ý",
+        "mergeInto": "Gộp vào {{name}}",
+        "undo": "Hoàn tác"
+      },
+      "review": {
+        "title": "Gộp 2 hồ sơ khách",
+        "match": {
+          "phone": "Cùng số điện thoại {{value}}.",
+          "email": "Cùng email {{value}}."
         },
-        "side": {
-          "A": "Khách hàng A",
-          "B": "Khách hàng B"
+        "resolved": {
+          "MERGED": "Cặp này đã được gộp.",
+          "DISMISSED": "Cặp này đã được bỏ qua."
         },
-        "fields": {
-          "title": "Xử lý trường mâu thuẫn",
-          "name": "Tên",
-          "phone": "Số điện thoại",
-          "email": "Email",
-          "language": "Ngôn ngữ",
-          "notes": "Ghi chú",
-          "profileSummary": "Tóm tắt hồ sơ"
+        "choose": "Chọn thông tin giữ lại",
+        "differingCount_other": "{{count}} mục khác nhau",
+        "noneDiffering": "Không có mục nào khác nhau",
+        "after": "Sau khi gộp, {{name}} có",
+        "facts": {
+          "conversations_other": "{{count}} hội thoại, {{channels}} kênh",
+          "orders_other": "{{count}} đơn, {{total}}",
+          "tags_other": "{{count}} nhãn",
+          "noTags": "Chưa có nhãn",
+          "optedOut": "Không nhận ưu đãi",
+          "optedOutFrom": "Hồ sơ {{name}} đã từ chối nhận ưu đãi"
+        },
+        "undoHint": "Tách lại được trong bảng khách, mục ⋯ › Tách gộp."
+      },
+      "empty": {
+        "PENDING": {
+          "title": "Không có hồ sơ trùng đang chờ",
+          "message": "Cặp vừa gộp hoặc bỏ qua nằm ở tab Đã gộp và Đã bỏ qua.",
+          "action": "Xem đã gộp"
+        },
+        "MERGED": {
+          "title": "Chưa gộp cặp nào"
+        },
+        "DISMISSED": {
+          "title": "Chưa bỏ qua cặp nào"
         }
       },
+      "notice": {
+        "title_other": "Có thể trùng với {{count}} hồ sơ"
+      },
       "toast": {
-        "merged": "Đã gộp khách hàng.",
+        "merged": "Đã gộp vào {{name}}",
         "mergeFailed": "Không thể gộp khách hàng.",
         "dismissed": "Đã bỏ qua gợi ý.",
         "dismissFailed": "Không thể bỏ qua gợi ý."
       },
       "nav": {
-        "label": "Gợi ý"
-      },
-      "emptyTitle": "Không có đề xuất cần xem"
+        "label": "Hồ sơ trùng"
+      }
     },
     "title": "Khách hàng",
     "list": {

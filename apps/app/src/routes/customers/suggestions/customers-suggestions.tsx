@@ -1,186 +1,159 @@
-import { IconUsersGroup } from "@tabler/icons-react";
 import { _DataTable } from "@/components/table/data-table";
 import {
   useCustomerMergeSuggestionList,
+  useDismissMerge,
   type CustomerMergeSuggestionGetResponseDto,
   type CustomerMergeSuggestionStatus,
 } from "@/hooks/api/customer-merge-suggestions";
 import { useDataTable } from "@/hooks/use-data-table";
-import { Button, Container, Heading, Select, Text } from "@medusajs/ui";
-import { createColumnHelper } from "@tanstack/react-table";
-import { useMemo, useState } from "react";
+import { Container, Heading, Tabs, Text, toast } from "@medusajs/ui";
+import { IconUsersGroup } from "@tabler/icons-react";
+import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { MergeSuggestionDialog } from "./merge-suggestion-dialog";
+import { Outlet, useSearchParams } from "react-router-dom";
+import { SUGGESTION_PAGE_SIZE, SUGGESTION_STATUSES } from "./constants";
+import { useSuggestionColumns } from "./hooks/use-suggestion-columns";
 
-const STATUSES: CustomerMergeSuggestionStatus[] = [
-  "PENDING",
-  "DISMISSED",
-  "MERGED",
-];
+const STATUS_PARAM = "status";
 
-const PAGE_SIZE = 50;
+const isStatus = (
+  value: string | null,
+): value is CustomerMergeSuggestionStatus =>
+  SUGGESTION_STATUSES.includes(value as CustomerMergeSuggestionStatus);
 
+/** Hồ sơ trùng: pairs of profiles that share a phone or an email. */
 export const CustomersSuggestions = () => {
   const { t } = useTranslation();
-  const [status, setStatus] =
-    useState<CustomerMergeSuggestionStatus>("PENDING");
-  const [reviewing, setReviewing] =
-    useState<CustomerMergeSuggestionGetResponseDto | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const param = searchParams.get(STATUS_PARAM);
+  const status: CustomerMergeSuggestionStatus = isStatus(param)
+    ? param
+    : "PENDING";
+  const page = Number(searchParams.get("page")) || 1;
 
-  const { suggestions, totalData, isLoading } = useCustomerMergeSuggestionList({
-    status,
-    page: 1,
-    perPage: PAGE_SIZE,
-  });
+  const setStatus = (next: CustomerMergeSuggestionStatus) =>
+    setSearchParams(
+      (prev) => {
+        const params = new URLSearchParams(prev);
+        params.set(STATUS_PARAM, next);
+        params.delete("page");
 
-  const columns = useColumns({ onReview: setReviewing });
+        return params;
+      },
+      { replace: true },
+    );
+
+  const { suggestions, totalData, isPending, isError } =
+    useCustomerMergeSuggestionList({
+      status,
+      page,
+      perPage: SUGGESTION_PAGE_SIZE,
+    });
+  const counts = useStatusCounts();
+
+  const dismiss = useDismissMerge();
+  const handleDismiss = useCallback(
+    async (suggestion: CustomerMergeSuggestionGetResponseDto) => {
+      try {
+        await dismiss.mutateAsync(suggestion.id);
+        toast.success(t("customers.suggestions.toast.dismissed"));
+      } catch {
+        toast.error(t("customers.suggestions.toast.dismissFailed"));
+      }
+    },
+    [dismiss, t],
+  );
+  const columns = useSuggestionColumns({ onDismiss: handleDismiss });
 
   const { table } = useDataTable({
     data: suggestions,
     columns,
     count: totalData,
-    pageSize: PAGE_SIZE,
+    pageSize: SUGGESTION_PAGE_SIZE,
     getRowId: (row) => row.id,
   });
+
+  if (isError) {
+    throw new Error(t("customers.suggestions.loadFailed"));
+  }
 
   return (
     <div className="flex flex-col gap-y-3">
       <Container className="divide-y p-0">
-        <div className="flex items-center justify-between px-6 py-4">
+        <div className="flex flex-wrap items-start justify-between gap-4 px-6 py-4">
           <div>
             <Heading level="h2">{t("customers.suggestions.title")}</Heading>
-            <Text className="text-ui-fg-subtle">
+            <Text size="small" className="text-ui-fg-subtle">
               {t("customers.suggestions.description")}
             </Text>
           </div>
-          <Select
-            size="small"
+          <Tabs
             value={status}
-            onValueChange={(value) =>
-              setStatus(value as CustomerMergeSuggestionStatus)
-            }
+            onValueChange={(value) => isStatus(value) && setStatus(value)}
           >
-            <Select.Trigger className="w-auto min-w-[140px]">
-              <Select.Value
-                placeholder={t("customers.suggestions.filter.status")}
-              />
-            </Select.Trigger>
-            <Select.Content>
-              {STATUSES.map((opt) => (
-                <Select.Item key={opt} value={opt}>
-                  {t(`customers.suggestions.status.${opt}`)}
-                </Select.Item>
+            <Tabs.List>
+              {SUGGESTION_STATUSES.map((option) => (
+                <Tabs.Trigger key={option} value={option}>
+                  {t(`customers.suggestions.status.${option}`)}
+                  {counts[option] ? (
+                    <span className="text-ui-fg-muted ml-1.5 tabular-nums">
+                      {counts[option]}
+                    </span>
+                  ) : null}
+                </Tabs.Trigger>
               ))}
-            </Select.Content>
-          </Select>
+            </Tabs.List>
+          </Tabs>
         </div>
         <_DataTable
           table={table}
           columns={columns}
           count={totalData}
-          pageSize={PAGE_SIZE}
-          isLoading={isLoading}
+          pageSize={SUGGESTION_PAGE_SIZE}
+          pagination
+          // isPending, not isLoading: it also covers the first paint before
+          // the workspace is known, so the table frame shows at once.
+          isLoading={isPending}
           noRecords={{
-            title: t("customers.suggestions.emptyTitle"),
-            message: t("customers.suggestions.empty"),
+            title: t(`customers.suggestions.empty.${status}.title`),
+            message:
+              status === "PENDING"
+                ? t("customers.suggestions.empty.PENDING.message")
+                : undefined,
             icon: <IconUsersGroup />,
+            action:
+              status === "PENDING" && counts.MERGED
+                ? {
+                    label: t("customers.suggestions.empty.PENDING.action"),
+                    onClick: () => setStatus("MERGED"),
+                  }
+                : undefined,
           }}
         />
       </Container>
-
-      <MergeSuggestionDialog
-        suggestion={reviewing}
-        onClose={() => setReviewing(null)}
-      />
+      <Outlet />
     </div>
   );
 };
 
-const columnHelper =
-  createColumnHelper<CustomerMergeSuggestionGetResponseDto>();
+/** One small query per tab, for the counts beside the tab names. */
+const useStatusCounts = () => {
+  const pending = useCustomerMergeSuggestionList({
+    status: "PENDING",
+    perPage: 1,
+  });
+  const merged = useCustomerMergeSuggestionList({
+    status: "MERGED",
+    perPage: 1,
+  });
+  const dismissed = useCustomerMergeSuggestionList({
+    status: "DISMISSED",
+    perPage: 1,
+  });
 
-const useColumns = ({
-  onReview,
-}: {
-  onReview: (s: CustomerMergeSuggestionGetResponseDto) => void;
-}) => {
-  const { t, i18n } = useTranslation();
-
-  return useMemo(
-    () => [
-      columnHelper.display({
-        id: "customerA",
-        header: () => t("customers.suggestions.table.customerA"),
-        cell: ({ row }) => (
-          <CustomerCell
-            name={row.original.customerA?.name}
-            id={row.original.customerA?.id}
-          />
-        ),
-      }),
-      columnHelper.display({
-        id: "customerB",
-        header: () => t("customers.suggestions.table.customerB"),
-        cell: ({ row }) => (
-          <CustomerCell
-            name={row.original.customerB?.name}
-            id={row.original.customerB?.id}
-          />
-        ),
-      }),
-      columnHelper.display({
-        id: "matchField",
-        header: () => t("customers.suggestions.table.matchField"),
-        cell: ({ row }) => row.original.matchField,
-      }),
-      columnHelper.display({
-        id: "matchValue",
-        header: () => t("customers.suggestions.table.matchValue"),
-        cell: ({ row }) => (
-          <span className="block max-w-xs truncate">
-            {row.original.matchValue}
-          </span>
-        ),
-      }),
-      columnHelper.display({
-        id: "createdAt",
-        header: () => t("customers.suggestions.table.createdAt"),
-        cell: ({ row }) =>
-          new Date(row.original.createdAt).toLocaleString(i18n.language),
-      }),
-      columnHelper.display({
-        id: "actions",
-        cell: ({ row }) => (
-          <div className="flex items-center justify-end">
-            <Button
-              type="button"
-              variant="secondary"
-              size="small"
-              onClick={() => onReview(row.original)}
-              disabled={row.original.status !== "PENDING"}
-            >
-              {t("customers.suggestions.actions.review")}
-            </Button>
-          </div>
-        ),
-      }),
-    ],
-    [onReview, t, i18n.language],
-  );
+  return {
+    PENDING: pending.totalData,
+    MERGED: merged.totalData,
+    DISMISSED: dismissed.totalData,
+  } satisfies Record<CustomerMergeSuggestionStatus, number>;
 };
-
-function CustomerCell({ name, id }: { name?: string | null; id?: string }) {
-  const { t } = useTranslation();
-  return (
-    <div className="flex flex-col">
-      <Text size="small" weight="plus" leading="compact">
-        {name?.trim() || (id ? `#${id.slice(0, 8)}` : t("general.notSet"))}
-      </Text>
-      {id && (
-        <Text size="xsmall" className="text-ui-fg-muted truncate">
-          {id}
-        </Text>
-      )}
-    </div>
-  );
-}

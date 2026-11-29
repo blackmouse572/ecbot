@@ -10,6 +10,8 @@ const mockSuggestionService = {
     listByWorkspace: jest.fn(),
     findPendingCustomerIdsByWorkspace: jest.fn(),
     findOne: jest.fn(),
+    mapList: jest.fn(async (rows: any[]) => rows.map(r => ({ id: r.id }))),
+    mapGet: jest.fn(async (row: any) => ({ id: row.id })),
     confirmMerge: jest.fn(),
     dismiss: jest.fn(),
 };
@@ -58,7 +60,8 @@ describe('CustomerMergeSuggestionWorkspaceController', () => {
                 workspace,
                 ENUM_CUSTOMER_MERGE_SUGGESTION_STATUS.PENDING,
                 2,
-                10
+                10,
+                'cust-A'
             );
 
             expect(mockSuggestionService.listByWorkspace).toHaveBeenCalledWith(
@@ -67,9 +70,14 @@ describe('CustomerMergeSuggestionWorkspaceController', () => {
                     status: ENUM_CUSTOMER_MERGE_SUGGESTION_STATUS.PENDING,
                     page: 2,
                     perPage: 10,
+                    customerId: 'cust-A',
                 }
             );
-            expect(result.data.data).toHaveLength(1);
+            expect(mockSuggestionService.mapList).toHaveBeenCalledWith(
+                [baseSuggestion],
+                'ws-1'
+            );
+            expect(result.data.data).toEqual([{ id: 'sugg-1' }]);
             expect(result.data.page).toBe(2);
             expect(result.data.perPage).toBe(10);
             expect(result.data.totalData).toBe(1);
@@ -152,11 +160,12 @@ describe('CustomerMergeSuggestionWorkspaceController', () => {
     });
 
     describe('POST /customer-merge-suggestions/:id/dismiss', () => {
-        it('delegates to dismiss with the suggestion id', async () => {
-            mockSuggestionService.dismiss.mockResolvedValue({
+        it('delegates to dismiss and returns the enriched pair', async () => {
+            const dismissed = {
                 ...baseSuggestion,
                 status: ENUM_CUSTOMER_MERGE_SUGGESTION_STATUS.DISMISSED,
-            });
+            };
+            mockSuggestionService.dismiss.mockResolvedValue(dismissed);
 
             const result = await controller.dismiss(workspace, 'sugg-1', user);
 
@@ -164,7 +173,11 @@ describe('CustomerMergeSuggestionWorkspaceController', () => {
                 'sugg-1',
                 'ws-1'
             );
-            expect(result.data).toBeDefined();
+            expect(mockSuggestionService.mapGet).toHaveBeenCalledWith(
+                dismissed,
+                'ws-1'
+            );
+            expect(result.data).toEqual({ id: dismissed.id });
         });
     });
 
@@ -178,7 +191,11 @@ describe('CustomerMergeSuggestionWorkspaceController', () => {
                 'sugg-1',
                 'ws-1'
             );
-            expect(result.data).toBeDefined();
+            expect(mockSuggestionService.mapGet).toHaveBeenCalledWith(
+                baseSuggestion,
+                'ws-1'
+            );
+            expect(result.data).toEqual({ id: 'sugg-1' });
         });
     });
 });

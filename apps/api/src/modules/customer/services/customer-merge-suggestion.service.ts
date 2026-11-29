@@ -1,4 +1,6 @@
+import { ConversationRepository } from '@app/modules/conversation/repository/repositories/conversation.repository';
 import { OrderEntity } from '@app/modules/order/repository/entities/order.entity';
+import { OrderRepository } from '@app/modules/order/repository/repositories/order.repository';
 import { ProductGroupRepository } from '@app/modules/order/repository/repositories/product-group.repository';
 import { MessageService } from '@app/common/message/services/message.service';
 import { EntityManager } from '@mikro-orm/postgresql';
@@ -15,6 +17,8 @@ import {
 import { NotificationService } from '@app/modules/notification/services/notification.service';
 import { WorkspaceMemberRepository } from '@app/modules/workspace/repository/repositories/workspace-member.repository';
 import { WorkspaceEntity } from 'src/modules/workspace/repository/entities/workspace.entity';
+import { plainToInstance } from 'class-transformer';
+import { CustomerMergeSuggestionGetResponseDto } from '../dtos/response/customer-merge-suggestion.get.response.dto';
 import { ENUM_CUSTOMER_MERGE_SUGGESTION_STATUS } from '../enums/customer.enum';
 import { ContactPointEntity } from '../repository/entities/contact-point.entity';
 import { ICustomerMarketingMergeUndo } from '../interfaces/customer-marketing.interface';
@@ -41,11 +45,18 @@ export type FieldResolutionSide = 'A' | 'B';
 
 export interface IConfirmMergeInput {
     survivorId: string;
-    fieldResolutions?: Partial<Record<CustomerFieldKey, FieldResolutionSide>>;
+    fieldResolutions?: Partial<
+        Record<Exclude<CustomerFieldKey, 'notes'>, FieldResolutionSide>
+    > & {
+        /** BOTH keeps the two notes, the survivor's first. */
+        notes?: FieldResolutionSide | 'BOTH';
+    };
 }
 
 export interface IListByWorkspaceParams {
     status?: ENUM_CUSTOMER_MERGE_SUGGESTION_STATUS;
+    /** Only the pairs this customer is in. */
+    customerId?: string;
     page?: number;
     perPage?: number;
 }
@@ -72,7 +83,9 @@ export class CustomerMergeSuggestionService {
         private readonly notificationService: NotificationService,
         private readonly workspaceMemberRepository: WorkspaceMemberRepository,
         private readonly messageService: MessageService,
-        private readonly customerMarketingService: CustomerMarketingService
+        private readonly customerMarketingService: CustomerMarketingService,
+        private readonly conversationRepository: ConversationRepository,
+        private readonly orderRepository: OrderRepository
     ) {}
 
     /**
@@ -219,12 +232,24 @@ export class CustomerMergeSuggestionService {
                 });
             }
 
-            // 1) Apply field resolutions onto survivor
+            // 1) Apply field resolutions onto survivor. Its own values are
+            // kept so unmerge can put them back.
+            const survivorFieldsSnapshot: Record<string, unknown> = {};
+            for (const key of COPYABLE_FIELDS) {
+                survivorFieldsSnapshot[key] = (survivor as any)[key] ?? null;
+            }
             const survivorPatch: Partial<CustomerEntity> = {};
             if (fieldResolutions) {
                 for (const key of COPYABLE_FIELDS) {
                     const side = fieldResolutions[key];
                     if (!side) continue;
+                    if (side === 'BOTH') {
+                        (survivorPatch as any)[key] =
+                            [(survivor as any)[key], (loser as any)[key]]
+                                .filter(v => v?.trim())
+                                .join('\n\n') || null;
+                        continue;
+                    }
                     const sourceValue =
                         side === 'A' && survivorId === aId
                             ? (survivor as any)[key]
@@ -358,6 +383,7 @@ export class CustomerMergeSuggestionService {
                     marketingMerge?.createdReactions.map(r => r.id) ?? [],
                 replacedReactions: marketingMerge?.replacedReactions ?? [],
                 loserFields: loserFieldsSnapshot,
+                survivorFields: survivorFieldsSnapshot,
             };
             tem.persist(suggestion);
 
@@ -405,6 +431,7 @@ export class CustomerMergeSuggestionService {
                 loserTagAssignmentIds?: string[];
                 survivorTagAssignmentIds?: string[];
                 loserFields?: Record<string, unknown>;
+                survivorFields?: Record<string, unknown>;
             } & ICustomerMarketingMergeUndo;
 
             const loser = await tem.findOne(CustomerEntity, {
@@ -432,6 +459,23 @@ export class CustomerMergeSuggestionService {
                 }
             }
             tem.persist(loser);
+
+            // 1b) Put back the survivor's own values the field picks replaced.
+            // Merges made before this snapshot existed have no survivorFields.
+            if (snapshot.survivorFields) {
+                const survivor = await tem.findOne(CustomerEntity, {
+                    id: survivorId,
+                } as any);
+                if (survivor) {
+                    for (const key of COPYABLE_FIELDS) {
+                        if (key in snapshot.survivorFields) {
+                            (survivor as any)[key] =
+                                (snapshot.survivorFields as any)[key] ?? null;
+                        }
+                    }
+                    tem.persist(survivor);
+                }
+            }
 
             // 2) Reparent ContactPoints back using snapshot
             if (
@@ -526,6 +570,12 @@ export class CustomerMergeSuggestionService {
             status,
             deletedAt: null,
         };
+        if (params.customerId) {
+            where.$or = [
+                { customerA: params.customerId },
+                { customerB: params.customerId },
+            ];
+        }
 
         const [data, totalData] = await Promise.all([
             this.em.find(CustomerMergeSuggestionEntity, where as any, {
@@ -538,6 +588,72 @@ export class CustomerMergeSuggestionService {
         ]);
 
         return { data, page, perPage, totalData };
+    }
+
+    /**
+     * Response DTOs with each side's history (conversations, channels,
+     * orders, tags, marketing labels) and the profile to keep, in a few
+     * queries for the whole page.
+     */
+    async mapList(
+        suggestions: CustomerMergeSuggestionEntity[],
+        workspaceId: string
+    ): Promise<CustomerMergeSuggestionGetResponseDto[]> {
+        const ids = [
+            ...new Set(
+                suggestions.flatMap(s => [s.customerA.id, s.customerB.id])
+            ),
+        ];
+        if (ids.length === 0) return [];
+
+        const [conversations, orders, tags, marketing] = await Promise.all([
+            this.conversationRepository.summarizeByCustomerIds(
+                ids,
+                workspaceId
+            ),
+            this.orderRepository.summarizeByCustomerIds(ids, workspaceId),
+            this.tagAssignmentRepository.findTagIdsByCustomerIds(ids),
+            this.customerMarketingService.summarize(ids),
+        ]);
+        const byCustomer = new Map(conversations.map(c => [c.customerId, c]));
+
+        const side = (customer: CustomerEntity) => {
+            const conversation = byCustomer.get(customer.id);
+            const order = orders.get(customer.id);
+            return {
+                ...customer,
+                conversationCount: conversation?.conversationCount ?? 0,
+                channels: conversation?.channels ?? [],
+                lastMessageAt: conversation?.lastMessageAt ?? null,
+                orderCount: order?.confirmedOrders ?? 0,
+                orderTotal: order?.totalSpent ?? 0,
+                tagIds: tags.get(customer.id) ?? [],
+                marketing: marketing.get(customer.id),
+            };
+        };
+
+        return suggestions.map(suggestion => {
+            const a = side(suggestion.customerA);
+            const b = side(suggestion.customerB);
+            return plainToInstance(
+                CustomerMergeSuggestionGetResponseDto,
+                {
+                    ...suggestion,
+                    customerA: a,
+                    customerB: b,
+                    suggestedSurvivorId: this.pickSurvivor(a, b).id,
+                },
+                { excludeExtraneousValues: true }
+            );
+        });
+    }
+
+    async mapGet(
+        suggestion: CustomerMergeSuggestionEntity,
+        workspaceId: string
+    ): Promise<CustomerMergeSuggestionGetResponseDto> {
+        const [dto] = await this.mapList([suggestion], workspaceId);
+        return dto;
     }
 
     async findOne(
@@ -553,6 +669,23 @@ export class CustomerMergeSuggestionService {
         return this.suggestionRepository.findPendingCustomerIdsByWorkspace(
             workspaceId
         );
+    }
+
+    /** More conversations wins, then more orders, then the older profile. */
+    private pickSurvivor<
+        T extends {
+            conversationCount: number;
+            orderCount: number;
+            createdAt: Date;
+        },
+    >(a: T, b: T): T {
+        if (a.conversationCount !== b.conversationCount) {
+            return a.conversationCount > b.conversationCount ? a : b;
+        }
+        if (a.orderCount !== b.orderCount) {
+            return a.orderCount > b.orderCount ? a : b;
+        }
+        return new Date(b.createdAt) < new Date(a.createdAt) ? b : a;
     }
 
     private async loadSuggestion(

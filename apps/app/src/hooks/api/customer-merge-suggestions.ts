@@ -6,6 +6,7 @@ import {
   customerMergeSuggestionWorkspaceControllerListV1,
   customerMergeSuggestionWorkspaceControllerPendingCustomerIdsV1,
   customerWorkspaceControllerUnmergeV1,
+  type CustomerMarketingSummaryResponseDto,
 } from "@repo/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { customerQueryKeys, type CustomerGetResponseDto } from "./customers";
@@ -25,6 +26,14 @@ export type CustomerMergeSuggestionCustomerSummaryDto = {
   notes?: string | null;
   profileSummary?: string | null;
   createdAt: string;
+  conversationCount?: number;
+  channels?: string[];
+  lastMessageAt?: string | null;
+  /** Confirmed orders. */
+  orderCount?: number;
+  orderTotal?: number;
+  tagIds?: string[];
+  marketing?: CustomerMarketingSummaryResponseDto;
 };
 
 export type CustomerMergeSuggestionGetResponseDto = {
@@ -34,6 +43,8 @@ export type CustomerMergeSuggestionGetResponseDto = {
   matchValue: string;
   customerA: CustomerMergeSuggestionCustomerSummaryDto;
   customerB: CustomerMergeSuggestionCustomerSummaryDto;
+  /** More conversations, then more orders, then the older profile. */
+  suggestedSurvivorId?: string;
   resolvedAt?: string | null;
   mergedSurvivorId?: string | null;
   mergedLoserId?: string | null;
@@ -43,20 +54,28 @@ export type CustomerMergeSuggestionGetResponseDto = {
 
 export type CustomerMergeFieldResolutionSide = "A" | "B";
 
+export type CustomerMergeFieldKey =
+  "name" | "phone" | "email" | "language" | "notes" | "profileSummary";
+
 export type CustomerMergeSuggestionConfirmRequestDto = {
   survivorId: string;
   fieldResolutions?: Partial<
     Record<
-      "name" | "phone" | "email" | "language" | "notes" | "profileSummary",
+      Exclude<CustomerMergeFieldKey, "notes">,
       CustomerMergeFieldResolutionSide
     >
-  >;
+  > & {
+    /** BOTH keeps the two notes, the survivor's first. */
+    notes?: CustomerMergeFieldResolutionSide | "BOTH";
+  };
 };
 
 export type CustomerMergeSuggestionListQuery = {
   status?: CustomerMergeSuggestionStatus;
   page?: number;
   perPage?: number;
+  /** Only the pairs this customer is in. */
+  customerId?: string;
 };
 
 export const customerMergeSuggestionQueryKeys = {
@@ -70,13 +89,14 @@ export const customerMergeSuggestionQueryKeys = {
 
 export const useCustomerMergeSuggestionList = (
   query: CustomerMergeSuggestionListQuery = {},
+  options: { enabled?: boolean } = {},
 ) => {
   const { workspace } = useWorkspace();
   const slug = workspace?.slug;
 
   const { data, ...rest } = useQuery({
     queryKey: customerMergeSuggestionQueryKeys.list(query),
-    enabled: !!slug,
+    enabled: !!slug && options.enabled !== false,
     queryFn: () =>
       customerMergeSuggestionWorkspaceControllerListV1({
         path: { workspace: slug! },
@@ -84,6 +104,7 @@ export const useCustomerMergeSuggestionList = (
           status: query.status,
           page: query.page,
           perPage: query.perPage,
+          customerId: query.customerId,
         },
       }).then(
         (res) =>
@@ -162,31 +183,30 @@ export const useConfirmMerge = (id: string | undefined | null) => {
   });
 };
 
-export const useDismissMerge = (id: string | undefined | null) => {
+/** Dismiss any pair: the id goes to `mutate`, so a list can share one hook. */
+export const useDismissMerge = () => {
   const { workspace } = useWorkspace();
   const slug = workspace?.slug;
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: () =>
+    mutationFn: (id: string) =>
       customerMergeSuggestionWorkspaceControllerDismissV1({
-        path: { workspace: slug!, id: id! },
+        path: { workspace: slug!, id },
       }).then(
         (res) =>
           res.data?.data as unknown as CustomerMergeSuggestionGetResponseDto,
       ),
-    onSuccess: () => {
+    onSuccess: (_data, id) => {
       queryClient.invalidateQueries({
         queryKey: customerMergeSuggestionQueryKeys.lists(),
       });
       queryClient.invalidateQueries({
         queryKey: customerMergeSuggestionQueryKeys.pendingCustomerIds(),
       });
-      if (id) {
-        queryClient.invalidateQueries({
-          queryKey: customerMergeSuggestionQueryKeys.detail(id),
-        });
-      }
+      queryClient.invalidateQueries({
+        queryKey: customerMergeSuggestionQueryKeys.detail(id),
+      });
     },
   });
 };

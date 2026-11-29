@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
 import { ENUM_CUSTOMER_MERGE_SUGGESTION_STATUS } from '../../enums/customer.enum';
+import { CustomerMarketingSummaryResponseDto } from './customer-marketing-summary.response.dto';
 
 export class CustomerMergeSuggestionCustomerSummaryDto {
     @Expose()
@@ -34,6 +35,45 @@ export class CustomerMergeSuggestionCustomerSummaryDto {
     @Expose()
     @ApiProperty()
     createdAt: Date;
+
+    @Expose()
+    @ApiProperty({ required: false })
+    conversationCount?: number;
+
+    @Expose()
+    @ApiProperty({
+        required: false,
+        type: [String],
+        description: 'Distinct channel (account) types the customer talked on.',
+    })
+    channels?: string[];
+
+    @Expose()
+    @ApiProperty({ type: Date, required: false, nullable: true })
+    lastMessageAt?: Date | null;
+
+    @Expose()
+    @ApiProperty({ required: false, description: 'Confirmed orders.' })
+    orderCount?: number;
+
+    @Expose()
+    @ApiProperty({
+        required: false,
+        description: 'Sum of confirmed order totals.',
+    })
+    orderTotal?: number;
+
+    @Expose()
+    @ApiProperty({ required: false, type: [String] })
+    tagIds?: string[];
+
+    @Expose()
+    @Type(() => CustomerMarketingSummaryResponseDto)
+    @ApiProperty({
+        required: false,
+        type: CustomerMarketingSummaryResponseDto,
+    })
+    marketing?: CustomerMarketingSummaryResponseDto;
 }
 
 export class CustomerMergeSuggestionGetResponseDto {
@@ -66,6 +106,14 @@ export class CustomerMergeSuggestionGetResponseDto {
     @Expose()
     @ApiProperty({ required: false, nullable: true })
     resolvedAt?: Date;
+
+    @Expose()
+    @ApiProperty({
+        required: false,
+        description:
+            'The profile to keep: more conversations, then more orders, then the older one.',
+    })
+    suggestedSurvivorId?: string;
 
     @Expose()
     @ApiProperty({ required: false, nullable: true })

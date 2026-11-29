@@ -102,6 +102,9 @@ vi.mock("@/hooks/api/customer-merge-suggestions", () => ({
   useUnmergeCustomer: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
+// The pending-pair notice has its own test.
+vi.mock("./components/merge-notice", () => ({ MergeNotice: () => null }));
+
 // react-i18next — return the key as the translated string so we can assert on labels.
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),

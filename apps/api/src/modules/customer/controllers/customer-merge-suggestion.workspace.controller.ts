@@ -28,11 +28,11 @@ import {
     Param,
     ParseEnumPipe,
     ParseIntPipe,
+    ParseUUIDPipe,
     Post,
     Query,
 } from '@nestjs/common';
 import { ApiQuery, ApiTags } from '@nestjs/swagger';
-import { plainToInstance } from 'class-transformer';
 import { Response } from 'src/common/response/decorators/response.decorator';
 import { CustomerMergeSuggestionConfirmRequestDto } from '../dtos/request/customer-merge-suggestion.confirm.request.dto';
 import { CustomerMergeSuggestionGetResponseDto } from '../dtos/response/customer-merge-suggestion.get.response.dto';
@@ -65,6 +65,12 @@ export class CustomerMergeSuggestionWorkspaceController {
     })
     @ApiQuery({ name: 'page', required: false, type: Number })
     @ApiQuery({ name: 'perPage', required: false, type: Number })
+    @ApiQuery({
+        name: 'customerId',
+        required: false,
+        type: String,
+        description: 'Only the pairs this customer is in.',
+    })
     @Get('/')
     async list(
         @WorkspacePayload() workspace: WorkspaceEntity,
@@ -80,7 +86,9 @@ export class CustomerMergeSuggestionWorkspaceController {
         )
         status?: string,
         @Query('page', new DefaultValuePipe(1), ParseIntPipe) page = 1,
-        @Query('perPage', new DefaultValuePipe(20), ParseIntPipe) perPage = 20
+        @Query('perPage', new DefaultValuePipe(20), ParseIntPipe) perPage = 20,
+        @Query('customerId', new ParseUUIDPipe({ optional: true }))
+        customerId?: string
     ): Promise<
         IResponse<{
             data: CustomerMergeSuggestionGetResponseDto[];
@@ -95,14 +103,14 @@ export class CustomerMergeSuggestionWorkspaceController {
                 status: status as ENUM_CUSTOMER_MERGE_SUGGESTION_STATUS,
                 page,
                 perPage,
+                customerId,
             }
         );
         return {
             data: {
-                data: result.data.map(s =>
-                    plainToInstance(CustomerMergeSuggestionGetResponseDto, s, {
-                        excludeExtraneousValues: true,
-                    })
+                data: await this.suggestionService.mapList(
+                    result.data,
+                    workspace.id
                 ),
                 page: result.page,
                 perPage: result.perPage,
@@ -148,11 +156,7 @@ export class CustomerMergeSuggestionWorkspaceController {
             workspace.id
         );
         return {
-            data: plainToInstance(
-                CustomerMergeSuggestionGetResponseDto,
-                suggestion,
-                { excludeExtraneousValues: true }
-            ),
+            data: await this.suggestionService.mapGet(suggestion, workspace.id),
         };
     }
 
@@ -224,11 +228,7 @@ export class CustomerMergeSuggestionWorkspaceController {
         });
 
         return {
-            data: plainToInstance(
-                CustomerMergeSuggestionGetResponseDto,
-                suggestion,
-                { excludeExtraneousValues: true }
-            ),
+            data: await this.suggestionService.mapGet(suggestion, workspace.id),
         };
     }
 }

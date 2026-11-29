@@ -30,10 +30,14 @@ export class CustomerMergeSuggestionFieldResolutionsDto {
     @IsIn(['A', 'B'])
     language?: 'A' | 'B';
 
-    @ApiProperty({ required: false, enum: ['A', 'B'] })
+    @ApiProperty({
+        required: false,
+        enum: ['A', 'B', 'BOTH'],
+        description: "BOTH keeps the two notes, the survivor's first.",
+    })
     @IsOptional()
-    @IsIn(['A', 'B'])
-    notes?: 'A' | 'B';
+    @IsIn(['A', 'B', 'BOTH'])
+    notes?: 'A' | 'B' | 'BOTH';
 
     @ApiProperty({ required: false, enum: ['A', 'B'] })
     @IsOptional()
