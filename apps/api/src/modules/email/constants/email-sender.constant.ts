@@ -1,17 +1,30 @@
 import { EmailSubject } from '../enum/email-subject.enum';
 
 /**
- * Emails that get someone into an account: sent from EMAIL_FROM (onboarding).
- * Every other email is about an account that already exists and is sent from
- * EMAIL_FROM_NOTIFICATION.
+ * Which sender each email goes out from. `onboarding` (EMAIL_FROM) is for
+ * emails that get someone into an account; `notification`
+ * (EMAIL_FROM_NOTIFICATION) is for emails about an account that already
+ * exists. A Record so a new EmailSubject fails to compile until it is placed.
  */
-export const ONBOARDING_EMAIL_SUBJECTS: ReadonlySet<EmailSubject> = new Set([
-    EmailSubject.Welcome,
-    EmailSubject.CreateAccount,
-    EmailSubject.TempPassword,
-    EmailSubject.ResetPassword,
-    EmailSubject.EmailVerification,
-    EmailSubject.EmailVerified,
-    EmailSubject.MobileNumberVerified,
-    EmailSubject.InviteToWorkSpace,
-]);
+export const EMAIL_SENDER_BY_SUBJECT: Record<
+    EmailSubject,
+    'onboarding' | 'notification'
+> = {
+    [EmailSubject.Welcome]: 'onboarding',
+    [EmailSubject.CreateAccount]: 'onboarding',
+    [EmailSubject.TempPassword]: 'onboarding',
+    [EmailSubject.ResetPassword]: 'onboarding',
+    [EmailSubject.EmailVerification]: 'onboarding',
+    [EmailSubject.EmailVerified]: 'onboarding',
+    [EmailSubject.MobileNumberVerified]: 'onboarding',
+    [EmailSubject.InviteToWorkSpace]: 'onboarding',
+    [EmailSubject.ChangePassword]: 'notification',
+    [EmailSubject.AccountBlocked]: 'notification',
+    [EmailSubject.AccountBanned]: 'notification',
+    [EmailSubject.LowTokenBalance]: 'notification',
+    [EmailSubject.Handoff]: 'notification',
+    [EmailSubject.MemberJoined]: 'notification',
+    [EmailSubject.MfaChanged]: 'notification',
+    [EmailSubject.PaymentFailed]: 'notification',
+    [EmailSubject.PlanRenewalReminder]: 'notification',
+};

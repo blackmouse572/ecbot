@@ -208,6 +208,12 @@ export const MANUAL_VALUES = [
         key: "EMAIL_FROM",
         example: "Ecbot <noreply@yourdomain.com>",
       },
+      // Optional: sender for alerts and billing, falls back to EMAIL_FROM.
+      {
+        file: "api",
+        key: "EMAIL_FROM_NOTIFICATION",
+        example: "Ecbot <alerts@yourdomain.com>",
+      },
       // Optional: shown as the support address in emails, left out if empty.
       { file: "api", key: "EMAIL_SUPPORT", example: "support@yourdomain.com" },
     ],

@@ -481,7 +481,10 @@ describe('ResendProvider sender address', () => {
         new HelperDateService(config)
     );
     const user = { name: 'Linh', email: 'linh@b.com' };
-    const from = () => sendEmail.mock.calls[0][0].from;
+    const from = () => {
+        expect(sendEmail).toHaveBeenCalledTimes(1);
+        return sendEmail.mock.calls[0][0].from;
+    };
 
     beforeEach(() => {
         sendEmail.mockReset();
