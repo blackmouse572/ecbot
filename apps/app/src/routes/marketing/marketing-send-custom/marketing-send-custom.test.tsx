@@ -3,7 +3,7 @@ import i18n from "@/i18n";
 import { Form } from "@repo/ui/common-components";
 import { TooltipProvider } from "@medusajs/ui";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { MemoryRouter } from "react-router-dom";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -56,7 +56,19 @@ vi.mock("@/hooks/api/marketing-sends", () => ({
       isError: false,
     };
   },
-  useDraftMarketingSend: () => ({ mutateAsync: draft, isPending: false }),
+  useDraftMarketingSend: () => {
+    // Pending while the draft runs, like the real mutation.
+    const [isPending, setPending] = useState(false);
+
+    return {
+      isPending,
+      mutateAsync: (body: unknown) => {
+        setPending(true);
+
+        return Promise.resolve(draft(body)).finally(() => setPending(false));
+      },
+    };
+  },
   useCreateMarketingSend: () => ({ mutateAsync: create, isPending: false }),
 }));
 
@@ -300,6 +312,19 @@ describe("MarketingSendCustom", () => {
       button: 0,
       ctrlKey: false,
     });
+
+  it("holds Tiếp tục while Ecbot writes Tin 1", async () => {
+    draft.mockReturnValue(new Promise(() => {}));
+    renderIt();
+
+    click("Hỏi giá chưa mua");
+    click("Tiếp tục");
+
+    await waitFor(() => expect(draft).toHaveBeenCalled());
+    expect(
+      screen.getByRole("button", { name: "Tiếp tục" }).hasAttribute("disabled"),
+    ).toBe(true);
+  });
 
   it("opens and marks the Tin that still needs text", async () => {
     renderIt();

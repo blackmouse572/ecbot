@@ -5,11 +5,13 @@ import type {
 import {
   AUDIENCE_LIST_OPERATORS,
   AUDIENCE_NUMBER_OPERATORS,
+  AUDIENCE_OPERATORS,
 } from "../constants";
-import type {
-  AudienceConditionFormData,
-  MarketingButtonFormData,
-  MarketingCustomSendFormData,
+import {
+  audienceConditionSchema,
+  type AudienceConditionFormData,
+  type MarketingButtonFormData,
+  type MarketingCustomSendFormData,
 } from "../schemas";
 import type { AudienceCondition, AudienceMatch } from "../types";
 
@@ -19,9 +21,10 @@ const isList = (c: AudienceConditionFormData) =>
 const isNumber = (c: AudienceConditionFormData) =>
   AUDIENCE_NUMBER_OPERATORS.includes(c.operator);
 
-/** A row the API can count: its values or number are filled in. */
+/** A row the API can count: an operator its field takes, and a valid value. */
 const isFilled = (c: AudienceConditionFormData) =>
-  isList(c) ? c.values.length > 0 : isNumber(c) ? c.number !== undefined : true;
+  AUDIENCE_OPERATORS[c.field].includes(c.operator) &&
+  audienceConditionSchema.safeParse(c).success;
 
 /** Each row with only what its operator reads. */
 const toCondition = (c: AudienceConditionFormData): AudienceCondition => {

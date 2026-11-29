@@ -3964,22 +3964,28 @@
         "excluded": "{{value}} customers left out.",
         "none": "No customers to message at this stage yet.",
         "NEW": {
-          "title": "{{value}} customers wrote for the first time this week"
+          "title_one": "{{value}} customer wrote for the first time this week",
+          "title_other": "{{value}} customers wrote for the first time this week"
         },
         "INTERESTED": {
-          "title": "{{value}} customers looked at products but did not ask the price"
+          "title_one": "{{value}} customer looked at products but did not ask the price",
+          "title_other": "{{value}} customers looked at products but did not ask the price"
         },
         "ASKED_PRICE": {
-          "title": "{{value}} customers asked the price in the last 7 days and did not buy"
+          "title_one": "{{value}} customer asked the price in the last 7 days and did not buy",
+          "title_other": "{{value}} customers asked the price in the last 7 days and did not buy"
         },
         "CROSS_SELL": {
-          "title": "{{value}} customers bought for the first time 15 to 30 days ago"
+          "title_one": "{{value}} customer bought for the first time 15 to 30 days ago",
+          "title_other": "{{value}} customers bought for the first time 15 to 30 days ago"
         },
         "REPURCHASE": {
-          "title": "{{value}} customers are about to run out"
+          "title_one": "{{value}} customer is about to run out",
+          "title_other": "{{value}} customers are about to run out"
         },
         "WIN_BACK": {
-          "title": "{{value}} customers bought but have not come back in 31 to 90 days"
+          "title_one": "{{value}} customer bought but has not come back in 31 to 90 days",
+          "title_other": "{{value}} customers bought but have not come back in 31 to 90 days"
         }
       },
       "funnel": {

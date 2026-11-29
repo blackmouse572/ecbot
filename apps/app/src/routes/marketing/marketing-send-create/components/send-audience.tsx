@@ -79,6 +79,7 @@ export const SendAudience: FC<SendAudienceProps> = ({ form, preset }) => {
         <>
           <Text size="base" weight="plus" data-testid="send-audience-count">
             {t(`marketing.overview.todos.${preset}.title`, {
+              count: preview.count,
               value: f.number(preview.count),
             })}
           </Text>

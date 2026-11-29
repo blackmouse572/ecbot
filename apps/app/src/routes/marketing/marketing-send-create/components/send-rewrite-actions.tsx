@@ -30,7 +30,9 @@ export const SendRewriteActions: FC<SendRewriteActionsProps> = ({
     <>
       {/* Viết lại only asks how: each tone rewrites in it. */}
       <DropdownMenu>
-        <DropdownMenu.Trigger asChild>
+        {/* The trigger's own disabled: Chrome still sends pointerdown to a
+            disabled button, which is what opens the menu. */}
+        <DropdownMenu.Trigger asChild disabled={disabled}>
           <Button
             size="small"
             variant="transparent"

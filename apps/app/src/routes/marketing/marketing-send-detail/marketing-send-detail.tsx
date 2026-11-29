@@ -55,8 +55,8 @@ export const MarketingSendDetail = () => {
   }
 
   const status = sendStatus(send);
-  // A ONCE send that has gone out has nothing left to change.
-  const editable = send.mode === "AUTO" || send.stats.queued > 0;
+  // Only an AUTO send's next runs take a new text: a ONCE send does not resend.
+  const editable = send.mode === "AUTO";
 
   const toggle = async () => {
     if (send.active) {

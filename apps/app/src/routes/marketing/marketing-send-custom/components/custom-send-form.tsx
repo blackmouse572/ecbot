@@ -283,6 +283,8 @@ export const CustomSendForm = () => {
                   key="next"
                   size="small"
                   type="button"
+                  // Not while Ecbot writes: the empty Tin would read as missing.
+                  disabled={draft.isPending}
                   onClick={() => void next()}
                 >
                   {t("actions.continued")}

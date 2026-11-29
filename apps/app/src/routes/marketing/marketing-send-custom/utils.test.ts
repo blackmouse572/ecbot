@@ -54,6 +54,18 @@ describe("audienceOf", () => {
       { field: "ORDERED_AFTER_PRICE", operator: "NO" },
     ]);
   });
+
+  it("leaves out rows the API would refuse", () => {
+    const noOperator = { ...stage, operator: "" as "IN" };
+    const wrongOperator = { ...stage, operator: "AT_LEAST" as const };
+    const tooOld = { ...days, number: 4000 };
+    const negative = { ...days, number: -1 };
+
+    expect(
+      audienceOf("ALL", [noOperator, wrongOperator, tooOld, negative])
+        .conditions,
+    ).toEqual([]);
+  });
 });
 
 describe("channel ticks", () => {

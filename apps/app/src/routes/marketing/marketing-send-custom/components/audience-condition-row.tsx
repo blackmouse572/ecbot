@@ -79,7 +79,11 @@ export const AudienceConditionRow: FC<AudienceConditionRowProps> = ({
         control={form.control}
         name={`${name}.operator`}
         render={({ field: { onChange, ref, ...rest } }) => (
-          <Select {...rest} onValueChange={onChange}>
+          <Select
+            {...rest}
+            // Radix sends "" while the list swaps to a new field's operators.
+            onValueChange={(value) => value && onChange(value)}
+          >
             <Select.Trigger
               ref={ref}
               aria-label={t("marketing.custom.audience.operatorLabel")}

@@ -3984,22 +3984,28 @@
         "excluded": "Đã bỏ {{value}} khách không nên nhắn.",
         "none": "Chưa có khách nào cần nhắn ở giai đoạn này.",
         "NEW": {
-          "title": "{{value}} khách nhắn tin lần đầu tuần này"
+          "title_one": "{{value}} khách nhắn tin lần đầu tuần này",
+          "title_other": "{{value}} khách nhắn tin lần đầu tuần này"
         },
         "INTERESTED": {
-          "title": "{{value}} khách xem sản phẩm nhưng chưa hỏi giá"
+          "title_one": "{{value}} khách xem sản phẩm nhưng chưa hỏi giá",
+          "title_other": "{{value}} khách xem sản phẩm nhưng chưa hỏi giá"
         },
         "ASKED_PRICE": {
-          "title": "{{value}} khách hỏi giá 7 ngày qua nhưng chưa mua"
+          "title_one": "{{value}} khách hỏi giá 7 ngày qua nhưng chưa mua",
+          "title_other": "{{value}} khách hỏi giá 7 ngày qua nhưng chưa mua"
         },
         "CROSS_SELL": {
-          "title": "{{value}} khách mua lần đầu được 15 đến 30 ngày"
+          "title_one": "{{value}} khách mua lần đầu được 15 đến 30 ngày",
+          "title_other": "{{value}} khách mua lần đầu được 15 đến 30 ngày"
         },
         "REPURCHASE": {
-          "title": "{{value}} khách sắp dùng hết hàng đã mua"
+          "title_one": "{{value}} khách sắp dùng hết hàng đã mua",
+          "title_other": "{{value}} khách sắp dùng hết hàng đã mua"
         },
         "WIN_BACK": {
-          "title": "{{value}} khách đã mua nhưng 31 đến 90 ngày chưa quay lại"
+          "title_one": "{{value}} khách đã mua nhưng 31 đến 90 ngày chưa quay lại",
+          "title_other": "{{value}} khách đã mua nhưng 31 đến 90 ngày chưa quay lại"
         }
       },
       "funnel": {

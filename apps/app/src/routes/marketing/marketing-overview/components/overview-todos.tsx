@@ -80,6 +80,7 @@ export const OverviewTodos: FC<OverviewTodosProps> = ({
                   {todo.count > 0 ? (
                     <Text size="base" weight="plus" leading="compact">
                       {t(`marketing.overview.todos.${todo.key}.title`, {
+                        count: todo.count,
                         value: f.number(todo.count),
                       })}
                     </Text>

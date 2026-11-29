@@ -180,11 +180,12 @@ describe("MarketingSendDetail", () => {
     expect(screen.queryByText("Sửa tin nhắn")).toBeNull();
   });
 
-  it("lets the shop fix a one-off send's text while some still wait", () => {
+  it("does not offer to edit a one-off send still going out", () => {
     state.send = send({ mode: "ONCE", stats: { ...send().stats, queued: 5 } });
     renderIt();
 
-    expect(screen.getByText("Sửa tin nhắn")).toBeTruthy();
+    // Those who got it keep the old text: an edit would split the send.
+    expect(screen.queryByText("Sửa tin nhắn")).toBeNull();
     expect(screen.getByText("5 tin đang chờ gửi")).toBeTruthy();
   });
 });
