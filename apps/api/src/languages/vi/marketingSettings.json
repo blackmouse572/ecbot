@@ -2,7 +2,7 @@
     "get": "Đã tải cài đặt gửi tin.",
     "update": "Đã lưu cài đặt gửi tin.",
     "error": {
-        "sendHours": "Giờ bắt đầu gửi phải sớm hơn giờ kết thúc.",
+        "sendHours": "Giờ bắt đầu gửi phải sớm hơn giờ kết thúc, và khung giờ phải có ít nhất một giờ tròn (ví dụ 09:00).",
         "stopKeywords": "Cần ít nhất một từ khoá dừng."
     }
 }

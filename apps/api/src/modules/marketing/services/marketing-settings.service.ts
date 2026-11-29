@@ -38,8 +38,9 @@ export class MarketingSettingsService {
         const current = this.effective(saved);
         const sendFrom = dto.sendFrom ?? current.sendFrom;
         const sendTo = dto.sendTo ?? current.sendTo;
-        // "HH:mm" sorts as text the way it sorts as time.
-        if (sendFrom >= sendTo) {
+        // "HH:mm" sorts as text the way it sorts as time. Sends go out on the
+        // hourly cron, so the hours must hold a whole hour (#506).
+        if (sendFrom >= sendTo || firstWholeHour(sendFrom) >= sendTo) {
             throw new BadRequestException({
                 statusCode: 400,
                 message: 'marketingSettings.error.sendHours',
@@ -184,4 +185,13 @@ export class MarketingSettingsService {
             { excludeExtraneousValues: true }
         );
     }
+}
+
+/** The first "HH:00" at or after an "HH:mm" time; "24:00" past 23:00. */
+function firstWholeHour(time: string): string {
+    const [hours, minutes] = time.split(':');
+
+    if (minutes === '00') return time;
+
+    return `${String(Number(hours) + 1).padStart(2, '0')}:00`;
 }
