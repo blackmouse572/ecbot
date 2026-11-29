@@ -1,24 +1,42 @@
-import { Button, Text } from "@medusajs/ui";
-import { NoRecords } from "@repo/ui/common-components";
+import { BellAlert } from "@medusajs/icons";
+import { Button, Text, clx, toast, usePrompt } from "@medusajs/ui";
+import { ListSkeleton, NoRecords } from "@repo/ui/common-components";
 import { IconCalendarTime } from "@tabler/icons-react";
+import { type FC, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   useCancelFollowup,
   useConversationFollowups,
   type FollowupListResponseDto,
 } from "@/hooks/api/followups";
-import { ListSkeleton } from "@repo/ui/common-components";
+import { ToneIcon } from "@/routes/customers/customer-detail/components/tone-icon";
+import { formatCountdown, formatDayTime } from "@/utils/formatters";
+
+/** A reminder the operator asked to see, and when they asked. */
+export interface FollowupHighlight {
+  followupId: string;
+  at: number;
+}
 
 interface Props {
   conversationId: string;
   onViewMessage?: (messageId: string) => void;
+  highlight?: FollowupHighlight;
 }
 
-export function FollowupsSection({ conversationId, onViewMessage }: Props) {
+// How long the ring stays on the reminder the operator asked to see.
+const HIGHLIGHT_MS = 1500;
+// A request older than this is stale: reopening the panel later stays calm.
+const HIGHLIGHT_FRESH_MS = 5000;
+
+export function FollowupsSection({
+  conversationId,
+  onViewMessage,
+  highlight,
+}: Props) {
   const { t } = useTranslation();
   const { followups, isPending, isError } =
     useConversationFollowups(conversationId);
-  const cancel = useCancelFollowup();
 
   if (isPending)
     return <ListSkeleton label={t("general.loading")} rowCount={2} />;
@@ -49,59 +67,116 @@ export function FollowupsSection({ conversationId, onViewMessage }: Props) {
           key={followup.followupId}
           followup={followup}
           onViewMessage={onViewMessage}
-          onCancel={() => cancel.mutate(followup.followupId)}
-          isCancelling={cancel.isPending}
+          highlightedAt={
+            highlight?.followupId === followup.followupId
+              ? highlight.at
+              : undefined
+          }
         />
       ))}
     </ul>
   );
 }
 
-function FollowupItem({
-  followup,
-  onViewMessage,
-  onCancel,
-  isCancelling,
-}: {
+const FollowupItem: FC<{
   followup: FollowupListResponseDto;
   onViewMessage?: (messageId: string) => void;
-  onCancel: () => void;
-  isCancelling: boolean;
-}) {
-  const { t } = useTranslation();
+  highlightedAt?: number;
+}> = ({ followup, onViewMessage, highlightedAt }) => {
+  const { t, i18n } = useTranslation();
+  const cancel = useCancelFollowup();
+  const confirm = usePrompt();
+  const ref = useRef<HTMLLIElement>(null);
+  const [highlighted, setHighlighted] = useState(false);
+  const { triggerMessageId } = followup;
+  const soon = followup.firesInMinutes < 60;
+  const countdown = formatCountdown(followup.scheduledAt, i18n.language);
+
+  useEffect(() => {
+    if (!highlightedAt || Date.now() - highlightedAt > HIGHLIGHT_FRESH_MS)
+      return;
+
+    ref.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    setHighlighted(true);
+
+    const timer = window.setTimeout(() => setHighlighted(false), HIGHLIGHT_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [highlightedAt]);
+
+  const handleCancel = async () => {
+    const confirmed = await confirm({
+      title: t("followups.list.cancel.confirm.title"),
+      description: t("conversations.customer.panel.followups.cancelConfirm", {
+        when: formatDayTime(followup.scheduledAt, i18n.language),
+      }),
+      variant: "danger",
+      confirmText: t("followups.list.cancel.confirm.confirmButton"),
+      cancelText: t("actions.cancel"),
+    });
+
+    if (!confirmed) return;
+
+    try {
+      await cancel.mutateAsync(followup.followupId);
+      toast.success(t("followups.list.cancel.success"));
+    } catch {
+      toast.error(t("followups.list.cancel.error"));
+    }
+  };
 
   return (
-    <li className="border-ui-border-base bg-ui-bg-base flex flex-col gap-y-1.5 rounded border px-2 py-1.5">
-      <Text size="small" weight="plus">
-        {followup.reason}
+    <li
+      ref={ref}
+      data-highlighted={highlighted || undefined}
+      className="border-ui-border-base bg-ui-bg-base data-[highlighted]:ring-ui-tag-orange-border flex flex-col gap-y-2 rounded-lg border px-3 py-2.5 ring-0 ring-transparent transition-shadow duration-300 ease-out data-[highlighted]:ring-2 data-[highlighted]:duration-200"
+    >
+      <div className="flex items-center gap-x-2.5">
+        <ToneIcon tone="orange">
+          <BellAlert />
+        </ToneIcon>
+        <Text size="small" weight="plus" className="min-w-0 flex-1 truncate">
+          {formatDayTime(followup.scheduledAt, i18n.language)}
+        </Text>
+        {countdown && (
+          <Text
+            size="xsmall"
+            className={clx(
+              "shrink-0",
+              soon ? "text-ui-tag-orange-text" : "text-ui-fg-subtle",
+            )}
+          >
+            {countdown}
+          </Text>
+        )}
+      </div>
+      <Text
+        size="small"
+        className="text-ui-fg-subtle border-ui-border-strong line-clamp-3 border-l-2 pl-2.5"
+      >
+        {followup.prompt}
       </Text>
-      <Text size="xsmall" className="text-ui-fg-subtle">
-        {t("followups.list.firesInMinutes", { count: followup.firesInMinutes })}
-      </Text>
-      <div className="flex gap-x-2">
+      <div className="flex items-center justify-between gap-x-2">
         <Button
           type="button"
-          variant="transparent"
+          variant="secondary"
           size="small"
-          disabled={!followup.triggerMessageId}
-          onClick={() =>
-            followup.triggerMessageId &&
-            onViewMessage?.(followup.triggerMessageId)
-          }
+          disabled={!triggerMessageId}
+          onClick={() => triggerMessageId && onViewMessage?.(triggerMessageId)}
         >
-          {"→ "}
           {t("conversations.customer.panel.followups.viewMessage")}
         </Button>
         <Button
           type="button"
           variant="transparent"
           size="small"
-          disabled={isCancelling}
-          onClick={onCancel}
+          className="text-ui-fg-error"
+          disabled={cancel.isPending}
+          onClick={handleCancel}
         >
           {t("conversations.customer.panel.followups.cancel")}
         </Button>
       </div>
     </li>
   );
-}
+};

@@ -3858,6 +3858,10 @@ export type FollowupAdminListResponseDto = {
      * Reason the follow-up was scheduled
      */
     reason: string;
+    /**
+     * Instruction the bot follows when the follow-up fires
+     */
+    prompt: string;
     status: 'SCHEDULED' | 'COMPLETED' | 'SKIPPED' | 'FAILED' | 'CANCELLED';
     /**
      * When the follow-up is due to fire
@@ -3876,10 +3880,6 @@ export type FollowupAdminListResponseDto = {
      */
     firesInMinutes: number;
     workspace: ActivityAdminWorkspaceResponseDto;
-    /**
-     * Instruction the bot follows when the follow-up fires
-     */
-    prompt: string;
     /**
      * Cloud Tasks delivery attempts so far
      */
@@ -8048,6 +8048,10 @@ export type FollowupListResponseDto = {
      * Reason the follow-up was scheduled
      */
     reason: string;
+    /**
+     * Instruction the bot follows when the follow-up fires
+     */
+    prompt: string;
     status: 'SCHEDULED' | 'COMPLETED' | 'SKIPPED' | 'FAILED' | 'CANCELLED';
     /**
      * When the follow-up is due to fire

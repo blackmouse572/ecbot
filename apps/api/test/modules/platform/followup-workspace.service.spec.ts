@@ -70,6 +70,7 @@ describe('FollowupService.findAllByWorkspace', () => {
                 senderName: 'Alice',
                 triggerMessageId: 'm1',
                 reason: 'payment_check',
+                prompt: 'check payment',
                 status: ENUM_FOLLOWUP_STATUS.SCHEDULED,
                 scheduledAt: new Date(now + 20 * 60_000),
                 firedAt: null,

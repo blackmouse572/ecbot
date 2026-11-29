@@ -24,6 +24,7 @@ import {
   ResizablePanelGroup,
 } from "@repo/ui/components";
 import { CustomerSidePanel } from "../customer-side-panel";
+import type { FollowupHighlight } from "../customer-side-panel/components/followups-section";
 import { ConversationDetailSkeleton } from "./conversation-detail-skeleton";
 import { senderLabel } from "../sender-label";
 import { ConversationHeader } from "./conversation-header";
@@ -110,6 +111,15 @@ export function ConversationDetail() {
       el.classList.remove("bg-ui-tag-orange-bg", "rounded-md");
     }, 1500);
   }, []);
+
+  // A message's bell: open the customer panel and ring that reminder.
+  const [followupHighlight, setFollowupHighlight] =
+    useState<FollowupHighlight>();
+  useEffect(() => setFollowupHighlight(undefined), [id]);
+  const showFollowup = (followupId: string) => {
+    setFollowupHighlight({ followupId, at: Date.now() });
+    if (!sidebarOpen) toggleSidebar();
+  };
 
   // Small screens: "view message" in the details screen closes it first, so
   // the scroll waits until the thread is mounted again.
@@ -266,6 +276,7 @@ export function ConversationDetail() {
         onReply={
           conversation.canReplyTo ? (m) => setReplyToId(m.id) : undefined
         }
+        onShowFollowup={showFollowup}
       />
       <MessageComposer
         isSending={send.isPending}
@@ -289,6 +300,7 @@ export function ConversationDetail() {
       isOpen={sidebarOpen}
       onToggle={toggleSidebar}
       onViewMessage={scrollToMessage}
+      focusFollowup={followupHighlight}
       onCustomerErased={leaveErasedConversation}
     />
   );
@@ -302,6 +314,7 @@ export function ConversationDetail() {
             customerId={customerId}
             conversationId={id}
             onBack={toggleSidebar}
+            focusFollowup={followupHighlight}
             onCustomerErased={leaveErasedConversation}
             onViewMessage={(messageId) => {
               pendingScrollRef.current = messageId;

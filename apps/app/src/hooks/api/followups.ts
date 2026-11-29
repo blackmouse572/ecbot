@@ -46,18 +46,23 @@ export const useFollowups = (query?: FollowupListQuery) => {
   };
 };
 
+/** Reminders still to send in the conversation, soonest first. */
 export const useConversationFollowups = (conversationId: string) => {
   const { workspace } = useWorkspace();
   const { data, ...rest } = useQuery({
     queryKey: followupQueryKeys.byConversation(conversationId),
     queryFn: () =>
       followupWorkspaceControllerListV1({
-        query: { conversationId, perPage: 100 },
+        query: { conversationId, status: "SCHEDULED", perPage: 100 },
         path: { workspace: workspace!.slug },
       }).then((r) => r.data),
+    select: (page) =>
+      [...(page?.data ?? [])].sort((a, b) =>
+        a.scheduledAt.localeCompare(b.scheduledAt),
+      ),
     enabled: !!workspace?.slug && !!conversationId,
   });
-  return { ...rest, followups: data?.data ?? [] };
+  return { ...rest, followups: data ?? [] };
 };
 
 /** Reminders still to send, across every conversation of the customer. */
