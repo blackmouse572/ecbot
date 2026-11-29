@@ -28,6 +28,8 @@ describe('MessageProcessorService — threads customer_id + contact_point_id int
     const messageRepository = {
         // The saved inbound row; its id travels with the burst.
         upsertByExternalId: jest.fn().mockResolvedValue({ id: 'm-in' }),
+        // The customer has written before, so a fresh stamp is respected.
+        findLatestInbound: jest.fn().mockResolvedValue({ id: 'm-older' }),
         insertPendingOutbound: jest.fn(),
         markOutboundSent: jest.fn(),
         markOutboundFailed: jest.fn(),

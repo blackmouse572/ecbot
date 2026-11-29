@@ -24,6 +24,7 @@ describe('MessageProcessorService — sender name from the webhook', () => {
     };
     const messageRepository = {
         upsertByExternalId: jest.fn(),
+        findLatestInbound: jest.fn(),
         insertPendingOutbound: jest.fn(),
         markOutboundSent: jest.fn(),
         markOutboundFailed: jest.fn(),
@@ -89,6 +90,7 @@ describe('MessageProcessorService — sender name from the webhook', () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
+        messageRepository.findLatestInbound.mockResolvedValue(null);
         const mockModuleRef = { get: jest.fn(() => conversationService) };
         processor = new MessageProcessorService(
             accountService as any,
@@ -168,22 +170,27 @@ describe('MessageProcessorService — sender name from the webhook', () => {
     // window. The customer's first message must not wait it out.
     describe('a conversation still missing its name', () => {
         const justTried = new Date(Date.now() - 60 * 1000);
+        const namelessConversation = {
+            id: 'conv-existing',
+            status: ENUM_CONVERSATION_STATUS.OPEN,
+            botEnabled: true,
+            senderId: 'sender-fb-1',
+            senderName: null,
+            senderProfileFetchedAt: justTried,
+            fallbackCount: 0,
+        };
 
-        it('looks the customer up on their message, inside the retry window', async () => {
-            conversationService.findOrCreate.mockResolvedValue({
-                id: 'conv-existing',
-                status: ENUM_CONVERSATION_STATUS.OPEN,
-                botEnabled: true,
-                senderId: 'sender-fb-1',
-                senderName: null,
-                senderProfileFetchedAt: justTried,
-                fallbackCount: 0,
-            });
+        beforeEach(() => {
+            conversationService.findOrCreate.mockResolvedValue(
+                namelessConversation
+            );
             adapterMessaging.fetchSenderProfile.mockResolvedValue({
                 id: 'sender-fb-1',
                 name: 'Bảo Mỹ',
             });
+        });
 
+        it('looks the customer up on their first message, inside the retry window', async () => {
             await processor.process(baseEvent);
 
             expect(adapterMessaging.fetchSenderProfile).toHaveBeenCalled();
@@ -195,15 +202,38 @@ describe('MessageProcessorService — sender name from the webhook', () => {
             );
         });
 
+        // A lookup that can never succeed costs one extra call per
+        // conversation, not one per message.
+        it('keeps the window once the customer has written before', async () => {
+            messageRepository.findLatestInbound.mockResolvedValue({
+                id: 'm-older',
+            });
+
+            await processor.process(baseEvent);
+
+            expect(adapterMessaging.fetchSenderProfile).not.toHaveBeenCalled();
+        });
+
+        it('keeps the window for imported history', async () => {
+            await processor.process({ ...baseEvent, replayed: true });
+
+            expect(adapterMessaging.fetchSenderProfile).not.toHaveBeenCalled();
+        });
+
+        it("keeps the window for the page's own messages", async () => {
+            await processor.process({
+                ...baseEvent,
+                kind: 'echo',
+                text: 'Hi, how can we help?',
+            });
+
+            expect(adapterMessaging.fetchSenderProfile).not.toHaveBeenCalled();
+        });
+
         it('keeps the window once the customer has a name', async () => {
             conversationService.findOrCreate.mockResolvedValue({
-                id: 'conv-existing',
-                status: ENUM_CONVERSATION_STATUS.OPEN,
-                botEnabled: true,
-                senderId: 'sender-fb-1',
+                ...namelessConversation,
                 senderName: 'Alice',
-                senderProfileFetchedAt: justTried,
-                fallbackCount: 0,
             });
 
             await processor.process(baseEvent);
@@ -215,15 +245,6 @@ describe('MessageProcessorService — sender name from the webhook', () => {
             accountService.findOne.mockResolvedValue({
                 ...accountFixture,
                 type: ENUM_ACCOUNT_TYPE.WEBSITE_WIDGET,
-            });
-            conversationService.findOrCreate.mockResolvedValue({
-                id: 'conv-existing',
-                status: ENUM_CONVERSATION_STATUS.OPEN,
-                botEnabled: true,
-                senderId: 'sender-fb-1',
-                senderName: null,
-                senderProfileFetchedAt: justTried,
-                fallbackCount: 0,
             });
 
             await processor.process(baseEvent);
