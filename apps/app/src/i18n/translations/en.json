@@ -4219,6 +4219,33 @@
         "message": "Message",
         "delivery": "How to send"
       },
+      "flow": {
+        "title": "Steps",
+        "start": "Starts when a customer matches the step 1 conditions",
+        "type": {
+          "WAIT": "Wait",
+          "SEND": "Send",
+          "IF_REPLIED": "If the customer replied",
+          "TAG": "Add label",
+          "HANDOVER": "Hand over to staff"
+        },
+        "hours": "hours",
+        "yes": "Yes",
+        "no": "Not yet",
+        "empty": "Stop here",
+        "add": "Add step",
+        "remove": "Remove step",
+        "move": "Drag or use the arrow keys to reorder",
+        "pickTag": "Pick a label",
+        "windowMeta": "The next message goes at least {{hours}} hours after the customer's last message. Messenger and Instagram customers (24 hours) won't get it; Zalo customers (48 hours) will.",
+        "windowAll": "The next message goes at least {{hours}} hours after the customer's last message. Messenger, Instagram (24 hours) and Zalo (48 hours) customers won't get it.",
+        "errors": {
+          "noSend": "Add at least one Send step",
+          "tag": "Pick a label for each Add label step",
+          "hours": "Each Wait is 1 to 720 hours",
+          "max": "At most {{max}} steps"
+        }
+      },
       "audience": {
         "templates": "Start from a template",
         "template": {
@@ -4285,11 +4312,11 @@
       "delivery": {
         "ONCE": {
           "label": "Send once",
-          "hint": "Send to the {{value}} customers who match now, then stop."
+          "hint": "Run the steps for the {{value}} customers who match now, then stop."
         },
         "AUTO": {
           "label": "Keep sending to new matches",
-          "hint": "Send to customers who match now, then to each new customer who matches. Turn it off any time."
+          "hint": "Each new customer who matches goes through the steps below. Turn it off any time."
         },
         "name": "Name",
         "namePlaceholder": "Remind serum price askers",
@@ -4306,7 +4333,37 @@
         "days": "At most {{max}} days",
         "conditions": "Add at least one condition",
         "maxConditions": "At most {{max}} conditions",
-        "saveAudience": "Created, but the audience wasn't saved."
+        "saveAudience": "Created, but the audience wasn't saved.",
+        "buttonLabel": "Enter the button text",
+        "buttonValue": "Fill this in",
+        "buttonUrl": "Enter a link starting with https://"
+      },
+      "message": {
+        "tab": "Message {{n}}",
+        "add": "Add message",
+        "remove": "Remove message {{n}}",
+        "buttons": "Buttons",
+        "buttonLabel": "Button text",
+        "buttonKind": {
+          "REPLY": "Send a reply",
+          "URL": "Open link"
+        },
+        "buttonKindLabel": "When tapped",
+        "buttonLink": "Link",
+        "buttonReply": "What the bot sends when tapped",
+        "addButton": "Add button",
+        "removeButton": "Remove button",
+        "preview": "Preview",
+        "previewName": "Ngọc Anh",
+        "previewProduct": "Vitamin C serum",
+        "zaloLabel": "Zalo OA",
+        "zalo": "Buttons don't show. Link buttons become links under the message; reply buttons can't be sent."
+      },
+      "stop": {
+        "title": "Stop the steps when",
+        "order": "The customer orders",
+        "reply": "The customer replies, and the bot or staff takes it from there",
+        "optOut": "The customer sends \"stop\" (always on)"
       }
     }
   }

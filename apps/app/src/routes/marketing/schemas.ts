@@ -8,13 +8,18 @@ import {
   AUDIENCE_MAX_DAYS,
   AUDIENCE_NUMBER_OPERATORS,
   AUDIENCE_OPERATORS,
+  MARKETING_BUTTON_LABEL_MAX,
+  MARKETING_BUTTONS_MAX,
   MARKETING_DRAFT_TONES,
+  MARKETING_FOLLOW_UPS_MAX,
   MARKETING_SEND_EXCLUDED_MAX,
   MARKETING_SEND_MODES,
   MARKETING_SEND_NAME_MAX,
   MARKETING_SEND_TEXT_MAX,
   MARKETING_SETTINGS_LIMITS,
+  MARKETING_STEPS_MAX,
 } from "./constants";
+import { stepsError, type StepFormData } from "./marketing-send-custom/steps";
 import type { AudienceField, AudienceOperator } from "./types";
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -95,6 +100,41 @@ export type AudienceConditionFormData = zod.infer<
   typeof audienceConditionSchema
 >;
 
+const HTTP_URL = /^https?:\/\/\S+\.\S+$/;
+
+/** A button under a message: Gửi tin tiếp (a reply) or Mở link. */
+export const marketingButtonSchema = zod
+  .object({
+    label: zod
+      .string()
+      .trim()
+      .min(1, t("marketing.custom.errors.buttonLabel"))
+      .max(MARKETING_BUTTON_LABEL_MAX),
+    kind: zod.enum(["REPLY", "URL"]),
+    value: zod
+      .string()
+      .trim()
+      .min(1, t("marketing.custom.errors.buttonValue"))
+      .max(MARKETING_SEND_TEXT_MAX),
+  })
+  .superRefine((button, ctx) => {
+    if (button.kind === "URL" && !HTTP_URL.test(button.value)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["value"],
+        message: t("marketing.custom.errors.buttonUrl"),
+      });
+    }
+  });
+
+export type MarketingButtonFormData = zod.infer<typeof marketingButtonSchema>;
+
+/** Tin 1, Tin 2 and on: the text and its buttons. */
+const marketingMessageSchema = zod.object({
+  text: marketingSendFormSchema.shape.text,
+  buttons: zod.array(marketingButtonSchema).max(MARKETING_BUTTONS_MAX),
+});
+
 /** Tạo tuỳ chỉnh: Gửi cho ai, Tin nhắn, Cách gửi. */
 export const marketingCustomSendSchema = zod.object({
   match: zod.enum(AUDIENCE_MATCHES),
@@ -122,9 +162,26 @@ export const marketingCustomSendSchema = zod.object({
   excludedCustomerIds: marketingSendFormSchema.shape.excludedCustomerIds,
   saveAudience: zod.boolean(),
   offer: marketingSendFormSchema.shape.offer,
-  text: marketingSendFormSchema.shape.text,
+  messages: zod
+    .array(marketingMessageSchema)
+    .min(1)
+    .max(MARKETING_FOLLOW_UPS_MAX + 1),
   tone: marketingSendFormSchema.shape.tone,
   mode: marketingSendFormSchema.shape.mode,
+  steps: zod.array(zod.custom<StepFormData>()).superRefine((steps, ctx) => {
+    const error = stepsError(steps);
+
+    if (error) {
+      ctx.addIssue({
+        code: "custom",
+        message: t(`marketing.custom.flow.errors.${error}`, {
+          max: MARKETING_STEPS_MAX,
+        }),
+      });
+    }
+  }),
+  stopOnOrder: zod.boolean(),
+  stopOnReply: zod.boolean(),
   name: marketingSendEditSchema.shape.name,
 });
 

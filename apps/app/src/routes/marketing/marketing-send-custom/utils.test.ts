@@ -3,6 +3,7 @@ import type { AudienceConditionFormData } from "../schemas";
 import {
   audienceOf,
   channelsOf,
+  messagesOf,
   withChannels,
   withExcluded,
   withoutChannels,
@@ -88,6 +89,31 @@ describe("channel ticks", () => {
     expect(withExcluded(audience, ["c1"])).toEqual({
       ...audience,
       excludedCustomerIds: ["c1"],
+    });
+  });
+
+  it("sends Tin 1 as the text and the rest as follow-ups, buttons by kind", () => {
+    expect(
+      messagesOf([
+        {
+          text: "Tin 1",
+          buttons: [
+            { label: "Nhận mã", kind: "REPLY", value: "Mã LUMI10" },
+            { label: "Xem", kind: "URL", value: "https://lumi.vn" },
+          ],
+        },
+        { text: "Tin 2", buttons: [] },
+      ]),
+    ).toEqual({
+      text: "Tin 1",
+      buttons: [
+        { label: "Nhận mã", reply: "Mã LUMI10" },
+        { label: "Xem", url: "https://lumi.vn" },
+      ],
+      followUps: [{ text: "Tin 2" }],
+    });
+    expect(messagesOf([{ text: "Chỉ một tin", buttons: [] }])).toEqual({
+      text: "Chỉ một tin",
     });
   });
 });

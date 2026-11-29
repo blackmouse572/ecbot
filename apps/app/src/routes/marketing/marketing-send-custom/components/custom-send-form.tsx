@@ -4,6 +4,7 @@ import { useCreateMarketingSavedAudience } from "@/hooks/api/marketing-audiences
 import {
   useCreateMarketingSend,
   useDraftMarketingSend,
+  type MarketingSendCreateRequestDto,
   type MarketingSendDraftRequestDto,
 } from "@/hooks/api/marketing-sends";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
@@ -18,7 +19,8 @@ import {
   marketingCustomSendSchema,
   type MarketingCustomSendFormData,
 } from "../../schemas";
-import { audienceOf } from "../utils";
+import { isPlainSend, newStep, toStepDtos } from "../steps";
+import { audienceOf, messagesOf } from "../utils";
 import { CustomAudienceStep } from "./custom-audience-step";
 import { CustomDeliveryStep } from "./custom-delivery-step";
 import { CustomMessageStep } from "./custom-message-step";
@@ -32,8 +34,8 @@ type Step = (typeof STEPS)[number];
 /** What each step checks before the next one opens. */
 const STEP_FIELDS: Record<Step, FieldPath<MarketingCustomSendFormData>[]> = {
   AUDIENCE: ["conditions", "excludedCustomerIds"],
-  MESSAGE: ["offer", "text"],
-  DELIVERY: ["mode", "name"],
+  MESSAGE: ["offer", "messages"],
+  DELIVERY: ["mode", "steps", "stopOnOrder", "stopOnReply", "name"],
 };
 
 const STEP_LABEL: Record<Step, string> = {
@@ -54,6 +56,8 @@ export const CustomSendForm = () => {
   const save = useCreateMarketingSavedAudience(workspaceSlug);
   const draft = useDraftMarketingSend(workspaceSlug);
   const [step, setStep] = useState<Step>("AUDIENCE");
+  // The Tin open on Tin nhắn, 0 for Tin 1.
+  const [active, setActive] = useState(0);
   const at = STEPS.indexOf(step);
 
   const form = useForm<MarketingCustomSendFormData>({
@@ -64,17 +68,23 @@ export const CustomSendForm = () => {
       excludedCustomerIds: [],
       saveAudience: false,
       offer: "",
-      text: "",
+      messages: [{ text: "", buttons: [] }],
       tone: "FRIENDLY",
       mode: "AUTO",
+      steps: [newStep("SEND")],
+      stopOnOrder: true,
+      stopOnReply: true,
       name: "",
     },
   });
 
-  /** Ask the AI for a text; with a rewrite, it works on the current one. */
-  const write = async (rewrite?: Rewrite) => {
-    const { match, conditions, offer, text, tone } = form.getValues();
-    const previous = text.trim();
+  /**
+   * Ask the AI for the open Tin's text; with a rewrite, it works on the
+   * current one.
+   */
+  const write = async (rewrite?: Rewrite, index = active) => {
+    const { match, conditions, offer, messages, tone } = form.getValues();
+    const previous = messages[index]?.text.trim() ?? "";
 
     const body: MarketingSendDraftRequestDto = {
       ...audienceOf(match, conditions),
@@ -90,7 +100,7 @@ export const CustomSendForm = () => {
 
     try {
       const result = await draft.mutateAsync(body);
-      form.setValue("text", result.text, {
+      form.setValue(`messages.${index}.text`, result.text, {
         shouldDirty: true,
         shouldValidate: true,
       });
@@ -107,20 +117,31 @@ export const CustomSendForm = () => {
     setStep(to);
 
     // Ecbot drafts the first text as Tin nhắn opens.
-    if (to === "MESSAGE" && !form.getValues("text").trim()) void write();
+    if (to === "MESSAGE" && !form.getValues("messages.0.text").trim()) {
+      void write(undefined, 0);
+    }
   };
 
   const submit = form.handleSubmit(async (data) => {
     const audience = audienceOf(data.match, data.conditions);
 
     try {
-      const send = await create.mutateAsync({
+      const body: MarketingSendCreateRequestDto = {
         ...audience,
         name: data.name,
         mode: data.mode,
-        text: data.text,
+        ...messagesOf(data.messages),
+        stopOnOrder: data.stopOnOrder,
+        stopOnReply: data.stopOnReply,
         excludedCustomerIds: data.excludedCustomerIds,
-      });
+      };
+
+      // Tin 1 alone, once, is what a send does with no steps.
+      if (!isPlainSend(data.steps) || data.messages.length > 1) {
+        body.steps = toStepDtos(data.steps);
+      }
+
+      const send = await create.mutateAsync(body);
 
       if (data.saveAudience) {
         await save
@@ -200,6 +221,8 @@ export const CustomSendForm = () => {
             >
               <CustomMessageStep
                 form={form}
+                active={active}
+                onActiveChange={setActive}
                 drafting={draft.isPending}
                 onWrite={write}
               />
@@ -233,6 +256,9 @@ export const CustomSendForm = () => {
               )}
               {isLast ? (
                 <Button
+                  // Its own key: reusing Tiếp tục's button would let the
+                  // click that opens this step also submit the form.
+                  key="submit"
                   size="small"
                   type="submit"
                   isLoading={create.isPending || save.isPending}
@@ -241,7 +267,12 @@ export const CustomSendForm = () => {
                   {t(`marketing.custom.submit.${mode}`)}
                 </Button>
               ) : (
-                <Button size="small" type="button" onClick={() => void next()}>
+                <Button
+                  key="next"
+                  size="small"
+                  type="button"
+                  onClick={() => void next()}
+                >
                   {t("actions.continued")}
                 </Button>
               )}

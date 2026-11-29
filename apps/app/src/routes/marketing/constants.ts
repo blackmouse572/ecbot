@@ -203,3 +203,25 @@ export const AUDIENCE_TEMPLATES: AudienceTemplate[] = [
     ],
   },
 ];
+
+/** Tạo tuỳ chỉnh: Tin 2 and on, buttons under a message, and steps. */
+export const MARKETING_FOLLOW_UPS_MAX = 4;
+export const MARKETING_BUTTONS_MAX = 3;
+export const MARKETING_BUTTON_LABEL_MAX = 20;
+export const MARKETING_STEPS_MAX = 20;
+export const MARKETING_WAIT_MAX_HOURS = 720;
+
+/** A new Chờ, and the one put before each added Tin. */
+export const MARKETING_WAIT_DEFAULT_HOURS = 24;
+
+/** Hours after the customer's last message each channel still takes a send. */
+export const MARKETING_FREE_WINDOW_HOURS = { META: 24, ZALO: 48 } as const;
+
+/** "Thêm bước", in the order the menu lists them. */
+export const MARKETING_STEP_TYPES = [
+  "WAIT",
+  "SEND",
+  "IF_REPLIED",
+  "TAG",
+  "HANDOVER",
+] as const;

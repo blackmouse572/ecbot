@@ -1,7 +1,14 @@
 import { useMarketingAudiencePreview } from "@/hooks/api/marketing-sends";
 import { useMarketingSettings } from "@/hooks/api/marketing-settings";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
-import { Heading, Input, RadioGroup, Text } from "@medusajs/ui";
+import {
+  Checkbox,
+  Heading,
+  Input,
+  Label,
+  RadioGroup,
+  Text,
+} from "@medusajs/ui";
 import { Form } from "@repo/ui/common-components";
 import type { FC } from "react";
 import { useWatch, type UseFormReturn } from "react-hook-form";
@@ -10,12 +17,16 @@ import { MARKETING_SEND_MODES } from "../../constants";
 import { useAnalyticsFormat } from "@/routes/dashboard/components/analytics/use-analytics-format";
 import type { MarketingCustomSendFormData } from "../../schemas";
 import { audienceOf, withExcluded } from "../utils";
+import { FlowSteps } from "./flow-steps";
 
 type CustomDeliveryStepProps = {
   form: UseFormReturn<MarketingCustomSendFormData>;
 };
 
-/** Bước 3, Cách gửi: once or for every new match, and the send's name. */
+/**
+ * Bước 3, Cách gửi: once or for every new match, the steps each customer
+ * goes through, when they stop, and the send's name.
+ */
 export const CustomDeliveryStep: FC<CustomDeliveryStepProps> = ({ form }) => {
   const { t } = useTranslation();
   const f = useAnalyticsFormat();
@@ -62,6 +73,48 @@ export const CustomDeliveryStep: FC<CustomDeliveryStepProps> = ({ form }) => {
           </Form.Item>
         )}
       />
+      <FlowSteps form={form} />
+      <div className="flex flex-col gap-y-3">
+        <Text size="small" weight="plus">
+          {t("marketing.custom.stop.title")}
+        </Text>
+        {(["stopOnOrder", "stopOnReply"] as const).map((name) => (
+          <Form.Field
+            key={name}
+            control={form.control}
+            name={name}
+            render={({ field: { value, onChange, ...field } }) => (
+              <Form.Item>
+                <div className="flex items-center gap-x-2">
+                  <Form.Control>
+                    <Checkbox
+                      {...field}
+                      checked={value}
+                      onCheckedChange={(on) => onChange(on === true)}
+                    />
+                  </Form.Control>
+                  <Form.Label>
+                    {t(
+                      `marketing.custom.stop.${name === "stopOnOrder" ? "order" : "reply"}`,
+                    )}
+                  </Form.Label>
+                </div>
+              </Form.Item>
+            )}
+          />
+        ))}
+        {/* Opting out always stops every send; the box only says so. */}
+        <div className="flex items-center gap-x-2">
+          <Checkbox id="stop-opt-out" checked disabled />
+          <Label
+            htmlFor="stop-opt-out"
+            size="small"
+            className="text-ui-fg-muted"
+          >
+            {t("marketing.custom.stop.optOut")}
+          </Label>
+        </div>
+      </div>
       <Form.Field
         control={form.control}
         name="name"

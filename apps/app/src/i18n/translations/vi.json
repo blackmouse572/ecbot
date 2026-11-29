@@ -4243,6 +4243,33 @@
         "message": "Tin nhắn",
         "delivery": "Cách gửi"
       },
+      "flow": {
+        "title": "Các bước",
+        "start": "Bắt đầu khi khách khớp điều kiện ở bước 1",
+        "type": {
+          "WAIT": "Chờ",
+          "SEND": "Gửi tin",
+          "IF_REPLIED": "Nếu khách đã trả lời",
+          "TAG": "Gắn nhãn",
+          "HANDOVER": "Chuyển cho nhân viên"
+        },
+        "hours": "giờ",
+        "yes": "Có",
+        "no": "Chưa",
+        "empty": "Dừng ở đây",
+        "add": "Thêm bước",
+        "remove": "Bỏ bước",
+        "move": "Kéo hoặc dùng phím mũi tên để đổi thứ tự",
+        "pickTag": "Chọn nhãn",
+        "windowMeta": "Tin sau gửi ít nhất {{hours}} giờ sau lần khách nhắn cuối. Khách trên Messenger và Instagram (24 giờ) sẽ không nhận được, khách Zalo (48 giờ) vẫn nhận.",
+        "windowAll": "Tin sau gửi ít nhất {{hours}} giờ sau lần khách nhắn cuối. Khách trên Messenger, Instagram (24 giờ) và Zalo (48 giờ) sẽ không nhận được.",
+        "errors": {
+          "noSend": "Thêm ít nhất một bước Gửi tin",
+          "tag": "Chọn nhãn cho bước Gắn nhãn",
+          "hours": "Mỗi bước Chờ từ 1 đến 720 giờ",
+          "max": "Tối đa {{max}} bước"
+        }
+      },
       "audience": {
         "templates": "Bắt đầu nhanh từ mẫu",
         "template": {
@@ -4309,11 +4336,11 @@
       "delivery": {
         "ONCE": {
           "label": "Chỉ gửi 1 lần",
-          "hint": "Gửi cho {{value}} khách đang khớp, rồi dừng."
+          "hint": "Chạy các bước cho {{value}} khách đang khớp, rồi dừng."
         },
         "AUTO": {
           "label": "Tự gửi khi có khách mới khớp",
-          "hint": "Gửi cho khách đang khớp, rồi mỗi khách mới khớp điều kiện cũng nhận tin. Bạn tắt được bất cứ lúc nào."
+          "hint": "Mỗi khách mới khớp điều kiện sẽ đi qua các bước bên dưới. Bạn tắt được bất cứ lúc nào."
         },
         "name": "Tên",
         "namePlaceholder": "Nhắc khách hỏi giá Serum",
@@ -4330,7 +4357,37 @@
         "days": "Tối đa {{max}} ngày",
         "conditions": "Thêm ít nhất một điều kiện",
         "maxConditions": "Tối đa {{max}} điều kiện",
-        "saveAudience": "Đã tạo, nhưng chưa lưu được tệp khách."
+        "saveAudience": "Đã tạo, nhưng chưa lưu được tệp khách.",
+        "buttonLabel": "Nhập chữ trên nút",
+        "buttonValue": "Nhập nội dung",
+        "buttonUrl": "Nhập link bắt đầu bằng https://"
+      },
+      "message": {
+        "tab": "Tin {{n}}",
+        "add": "Thêm tin",
+        "remove": "Bỏ Tin {{n}}",
+        "buttons": "Nút trong tin",
+        "buttonLabel": "Chữ trên nút",
+        "buttonKind": {
+          "REPLY": "Gửi tin tiếp",
+          "URL": "Mở link"
+        },
+        "buttonKindLabel": "Khi khách bấm",
+        "buttonLink": "Link",
+        "buttonReply": "Bot gửi gì khi khách bấm",
+        "addButton": "Thêm nút",
+        "removeButton": "Bỏ nút",
+        "preview": "Xem trước",
+        "previewName": "Ngọc Anh",
+        "previewProduct": "Serum vitamin C",
+        "zaloLabel": "Zalo OA",
+        "zalo": "Không hiện nút. Nút mở link thành đường link dưới tin, nút gửi tin tiếp không gửi được."
+      },
+      "stop": {
+        "title": "Dừng các bước khi",
+        "order": "Khách đặt đơn",
+        "reply": "Khách trả lời tin, bot hoặc nhân viên nói tiếp",
+        "optOut": "Khách nhắn \"dừng\" (luôn bật)"
       }
     }
   }
