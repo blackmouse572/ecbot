@@ -45,6 +45,7 @@ import {
     SENDER_PROFILE_EMPTY_RETRY_MS,
     SENDER_PROFILE_STALE_MS,
 } from '../constants/sender-profile.constant';
+import { ANONYMOUS_CHANNELS } from '../../customer/constants/customer.constant';
 import { ConversationEntity } from '@app/modules/conversation/repository/entities/conversation.entity';
 import { opensChatOnly } from '../utils/referral.util';
 
@@ -286,7 +287,8 @@ export class MessageProcessorService implements OnModuleInit {
             event,
             conversation,
             contactPoint?.id,
-            customerId
+            customerId,
+            true
         );
 
         const inbound = event.externalMessageId
@@ -620,10 +622,22 @@ export class MessageProcessorService implements OnModuleInit {
         event: PlatformWebhookEvent,
         conversation: ConversationEntity,
         contactPointId: string,
-        customerId: string
+        customerId: string,
+        fromCustomer = false
     ): Promise<void> {
+        // A page-first conversation is looked up on the page's own message,
+        // before Instagram shares the profile, and that empty lookup starts
+        // the retry window. The customer's own live message skips it until a
+        // name is found. Imported history keeps it, so a burst can't fan out
+        // into Graph calls, and anonymous channels never get a name.
+        const stillNameless =
+            fromCustomer &&
+            !event.replayed &&
+            !conversation.senderName &&
+            !ANONYMOUS_CHANNELS.has(account.type);
         const fetchedAt = conversation.senderProfileFetchedAt;
         if (
+            !stillNameless &&
             fetchedAt &&
             Date.now() - fetchedAt.getTime() <= SENDER_PROFILE_STALE_MS
         ) {

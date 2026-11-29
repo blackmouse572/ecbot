@@ -444,7 +444,7 @@ describe('ConversationMessagingService', () => {
             expect(
                 mockConversationRepository.findOneByIdInWorkspace
             ).toHaveBeenCalledWith('conv-1', workspaceId, {
-                populate: ['chatbot'],
+                populate: ['chatbot', 'account'],
             });
             expect(
                 mockMessageRepository.findByConversation
@@ -484,7 +484,7 @@ describe('ConversationMessagingService', () => {
             expect(
                 mockConversationRepository.findOneByIdInWorkspace
             ).toHaveBeenCalledWith('conv-1', 'workspace-other', {
-                populate: ['chatbot'],
+                populate: ['chatbot', 'account'],
             });
             expect(
                 mockMessageRepository.findByConversation

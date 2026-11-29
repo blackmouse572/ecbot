@@ -163,4 +163,72 @@ describe('MessageProcessorService — sender name from the webhook', () => {
             expect.objectContaining({ senderName: 'Alice' })
         );
     });
+    // A page-first conversation is looked up on the page's own message,
+    // before Instagram allows it, and that empty lookup starts the retry
+    // window. The customer's first message must not wait it out.
+    describe('a conversation still missing its name', () => {
+        const justTried = new Date(Date.now() - 60 * 1000);
+
+        it('looks the customer up on their message, inside the retry window', async () => {
+            conversationService.findOrCreate.mockResolvedValue({
+                id: 'conv-existing',
+                status: ENUM_CONVERSATION_STATUS.OPEN,
+                botEnabled: true,
+                senderId: 'sender-fb-1',
+                senderName: null,
+                senderProfileFetchedAt: justTried,
+                fallbackCount: 0,
+            });
+            adapterMessaging.fetchSenderProfile.mockResolvedValue({
+                id: 'sender-fb-1',
+                name: 'Bảo Mỹ',
+            });
+
+            await processor.process(baseEvent);
+
+            expect(adapterMessaging.fetchSenderProfile).toHaveBeenCalled();
+            expect(
+                conversationService.updateSenderProfile
+            ).toHaveBeenCalledWith(
+                'conv-existing',
+                expect.objectContaining({ senderName: 'Bảo Mỹ' })
+            );
+        });
+
+        it('keeps the window once the customer has a name', async () => {
+            conversationService.findOrCreate.mockResolvedValue({
+                id: 'conv-existing',
+                status: ENUM_CONVERSATION_STATUS.OPEN,
+                botEnabled: true,
+                senderId: 'sender-fb-1',
+                senderName: 'Alice',
+                senderProfileFetchedAt: justTried,
+                fallbackCount: 0,
+            });
+
+            await processor.process(baseEvent);
+
+            expect(adapterMessaging.fetchSenderProfile).not.toHaveBeenCalled();
+        });
+
+        it('keeps the window on anonymous channels, which never get a name', async () => {
+            accountService.findOne.mockResolvedValue({
+                ...accountFixture,
+                type: ENUM_ACCOUNT_TYPE.WEBSITE_WIDGET,
+            });
+            conversationService.findOrCreate.mockResolvedValue({
+                id: 'conv-existing',
+                status: ENUM_CONVERSATION_STATUS.OPEN,
+                botEnabled: true,
+                senderId: 'sender-fb-1',
+                senderName: null,
+                senderProfileFetchedAt: justTried,
+                fallbackCount: 0,
+            });
+
+            await processor.process(baseEvent);
+
+            expect(adapterMessaging.fetchSenderProfile).not.toHaveBeenCalled();
+        });
+    });
 });

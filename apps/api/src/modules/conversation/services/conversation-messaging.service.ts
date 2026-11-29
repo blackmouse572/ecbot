@@ -312,7 +312,8 @@ export class ConversationMessagingService {
             await this.conversationRepository.findOneByIdInWorkspace(
                 conversationId,
                 workspaceId,
-                { populate: ['chatbot'] }
+                // account: page messages sent outside eccho are named after it
+                { populate: ['chatbot', 'account'] }
             );
         if (!conversation) {
             throw new NotFoundException({
