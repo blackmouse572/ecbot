@@ -10,10 +10,8 @@ import { CustomerActions } from "./components/customer-actions";
 import { CustomerEditDrawer } from "./components/customer-edit-drawer";
 import { DetailRow } from "./components/detail-row";
 import { FoldedSection } from "./components/folded-section";
-import {
-  FollowupsSection,
-  type FollowupHighlight,
-} from "./components/followups-section";
+import type { FollowupHighlight } from "../types";
+import { FollowupsSection } from "./components/followups-section";
 import { MarketingSection } from "./components/marketing-section";
 import { NoCustomerSection } from "./components/no-customer-section";
 import { OrdersSection } from "./components/orders-section";
@@ -84,19 +82,35 @@ export function CustomerSidePanel({
   const pendingFollowups = conversationId ? followups.length : 0;
 
   // Pending reminders, or one the operator asked to see, open the section
-  // for this visit only: the remembered choice stays as the operator left it.
+  // for this visit only. It is added on top of the remembered sections and
+  // never stored, so the remembered choice stays as the operator left it.
   const showFollowups = pendingFollowups > 0 || !!focusFollowup;
+  const [autoOpenFollowups, setAutoOpenFollowups] = useState(false);
   useEffect(() => {
-    if (!showFollowups) return;
-    setOpenSections((open) =>
-      open.includes("followups") ? open : [...open, "followups"],
-    );
+    setAutoOpenFollowups(showFollowups);
   }, [showFollowups, conversationId, focusFollowup]);
 
+  const followupsAutoOpened =
+    autoOpenFollowups && !openSections.includes("followups");
+  const accordionValue = followupsAutoOpened
+    ? [...openSections, "followups"]
+    : openSections;
+
   const handleOpenSections = (value: string[]) => {
-    setOpenSections(value);
+    let remembered = value;
+    if (followupsAutoOpened) {
+      if (value.includes("followups")) {
+        // Another section changed: the auto-opened one is not the operator's.
+        remembered = value.filter((section) => section !== "followups");
+      } else {
+        // The operator folded it: respect that for the rest of the visit.
+        setAutoOpenFollowups(false);
+      }
+    }
+
+    setOpenSections(remembered);
     try {
-      localStorage.setItem(OPEN_SECTIONS_KEY, JSON.stringify(value));
+      localStorage.setItem(OPEN_SECTIONS_KEY, JSON.stringify(remembered));
     } catch {
       /* ignore persistence failures */
     }
@@ -263,7 +277,7 @@ export function CustomerSidePanel({
         // Looked at now and then, so folded until opened.
         <Accordion
           type="multiple"
-          value={openSections}
+          value={accordionValue}
           onValueChange={handleOpenSections}
           className="border-ui-border-base border-t"
         >

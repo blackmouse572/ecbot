@@ -10,13 +10,8 @@ import {
   type FollowupListResponseDto,
 } from "@/hooks/api/followups";
 import { ToneIcon } from "@/routes/customers/customer-detail/components/tone-icon";
+import type { FollowupHighlight } from "@/routes/conversations/types";
 import { formatCountdown, formatDayTime } from "@/utils/formatters";
-
-/** A reminder the operator asked to see, and when they asked. */
-export interface FollowupHighlight {
-  followupId: string;
-  at: number;
-}
 
 interface Props {
   conversationId: string;

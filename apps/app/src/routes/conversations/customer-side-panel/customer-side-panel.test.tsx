@@ -339,6 +339,37 @@ describe("CustomerSidePanel", () => {
     ).toBeInTheDocument();
   });
 
+  it("keeps a reminder's auto-open out of the remembered sections", async () => {
+    useCustomerMock.mockReturnValue({
+      customer: customerFixture,
+      isLoading: false,
+    } as unknown as UseCustomerReturn);
+    useContactPointsMock.mockReturnValue({
+      contactPoints: [],
+    } as unknown as UseContactPointsReturn);
+    useConversationFollowupsMock.mockReturnValue({
+      followups: [{ followupId: "f-1" }],
+    } as unknown as UseConversationFollowupsReturn);
+
+    const user = userEvent.setup();
+    render(<CustomerSidePanel customerId="cust-1" conversationId="conv-1" />, {
+      wrapper: Providers,
+    });
+    await user.click(
+      screen.getByRole("button", {
+        name: "conversations.customer.panel.conversations.title",
+      }),
+    );
+
+    expect(
+      JSON.parse(
+        localStorage.getItem("conversations.customerPanel.openSections") ??
+          "[]",
+      ),
+    ).toEqual(["conversations"]);
+    expect(screen.getByText("followups-section")).toBeInTheDocument();
+  });
+
   it("opens reminders when the operator asks to see one", () => {
     useCustomerMock.mockReturnValue({
       customer: customerFixture,

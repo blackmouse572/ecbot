@@ -24,7 +24,7 @@ import {
   ResizablePanelGroup,
 } from "@repo/ui/components";
 import { CustomerSidePanel } from "../customer-side-panel";
-import type { FollowupHighlight } from "../customer-side-panel/components/followups-section";
+import type { FollowupHighlight } from "../types";
 import { ConversationDetailSkeleton } from "./conversation-detail-skeleton";
 import { senderLabel } from "../sender-label";
 import { ConversationHeader } from "./conversation-header";
