@@ -15,6 +15,7 @@ import { Button, ProgressTabs, toast, type ProgressStatus } from "@medusajs/ui";
 import { useState } from "react";
 import { useForm, type FieldPath } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { MARKETING_SEND_NAME_MAX } from "../../constants";
 import {
   marketingCustomSendSchema,
   type MarketingCustomSendFormData,
@@ -127,6 +128,14 @@ export const CustomSendForm = () => {
 
     const to = STEPS[at + 1];
     setStep(to);
+
+    // The offer names the send until the shop types a name.
+    if (to === "DELIVERY" && !form.getValues("name").trim()) {
+      form.setValue(
+        "name",
+        form.getValues("offer").trim().slice(0, MARKETING_SEND_NAME_MAX),
+      );
+    }
 
     // Ecbot drafts the first text as Tin nhắn opens.
     if (to === "MESSAGE" && !form.getValues("messages.0.text").trim()) {

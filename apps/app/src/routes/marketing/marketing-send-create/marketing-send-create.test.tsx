@@ -206,6 +206,19 @@ describe("MarketingSendCreate", () => {
     });
   });
 
+  it("names the send after the offer, when there is one", async () => {
+    renderAt("ASKED_PRICE");
+    await drafted();
+
+    fireEvent.change(screen.getByRole("textbox", { name: /Ưu đãi/ }), {
+      target: { value: "  Giảm 10% tuần này " },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Gửi và bật tự gửi" }));
+
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    expect(create.mock.calls[0][0].name).toBe("Giảm 10% tuần này");
+  });
+
   it("adds the product chip to the text it sends", async () => {
     renderAt("ASKED_PRICE");
     await drafted();

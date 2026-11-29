@@ -313,6 +313,29 @@ describe("MarketingSendCustom", () => {
       ctrlKey: false,
     });
 
+  it("names the send after the offer", async () => {
+    renderIt();
+    click("Hỏi giá chưa mua");
+    click("Tiếp tục");
+    fireEvent.change(await screen.findByRole("textbox", { name: /Ưu đãi/ }), {
+      target: { value: "Giảm 10% tuần này" },
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId("send-editor").textContent).toContain(
+        "Tên khách",
+      ),
+    );
+    click("Tiếp tục");
+
+    expect(
+      (
+        (await screen.findByRole("textbox", {
+          name: "Tên",
+        })) as HTMLInputElement
+      ).value,
+    ).toBe("Giảm 10% tuần này");
+  });
+
   it("holds Tiếp tục while Ecbot writes Tin 1", async () => {
     draft.mockReturnValue(new Promise(() => {}));
     renderIt();
