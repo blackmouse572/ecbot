@@ -42,7 +42,7 @@ export const WORKSPACE_DEFAULT_MEMBER_ROLES: RoleCreateRequestDto[] = [
     {
         name: 'Manager',
         description:
-            'Runs the workspace day to day. Everything except channels, roles, invitations and billing.',
+            'Runs the workspace day to day: invites members, and manages customers, conversations, agents, marketing and usage. Everything except channels, roles and billing.',
         permissions: manage(...ALLOWED_ADMIN_WORKSPACE_POLICY_SUBJECT),
         type: ENUM_POLICY_ROLE_TYPE.WORKSPACE_MEMBER,
     },

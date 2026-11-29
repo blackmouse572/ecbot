@@ -121,6 +121,26 @@ describe("webhook receipt", () => {
     expect(sent).toMatchObject({ platform: "messenger" });
   });
 
+  it("answers 503 when neither apps/api nor the queue took the message", async () => {
+    stubFetch(() => new Response("boom", { status: 500 }));
+    const env = mkEnv({
+      INBOUND_QUEUE: {
+        send: async () => {
+          throw new Error("queue unavailable");
+        },
+      },
+    });
+
+    const res = await app.request(
+      "/webhooks/messenger",
+      { method: "POST", body: '{"object":"page"}', headers: {} },
+      env,
+    );
+
+    // A 200 here would tell the platform the event is safe and lose it.
+    expect(res.status).toBe(503);
+  });
+
   it("telegram route forwards platform+botId+rawBody+headers and ACKs 200", async () => {
     const posted = stubFetch(() => new Response("ok", { status: 201 }));
 

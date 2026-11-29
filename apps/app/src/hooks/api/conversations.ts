@@ -56,6 +56,8 @@ export type ConversationListQuery = {
   orderDirection?: "ASC" | "DESC";
   /** Cache key only, never sent: keeps each workspace's rows apart. */
   workspace?: string;
+  /** Cache key only: keeps the paged inbox apart from the single-page list. */
+  infinite?: boolean;
 };
 
 export const conversationQueryKeys = {
@@ -86,6 +88,35 @@ const PAUSED_COUNT_REFETCH_MS = 30_000;
 const toCsv = (values?: string[]) =>
   values && values.length > 0 ? values.join(",") : undefined;
 
+/** One page of the inbox with the filters the API supports but OpenAPI omits. */
+const fetchConversationList = (
+  slug: string,
+  query: ConversationListQuery,
+  page?: number,
+) =>
+  conversationWorkspaceControllerListV1({
+    path: { workspace: slug },
+    query: {
+      search: query.search,
+      page,
+      perPage: query.perPage,
+      orderBy: query.orderBy,
+      orderDirection: query.orderDirection,
+      ...(toCsv(query.status) && { status: toCsv(query.status) }),
+      ...(toCsv(query.accountType) && {
+        accountType: toCsv(query.accountType),
+      }),
+      ...(query.account && { account: query.account }),
+      ...(query.chatbot && { chatbot: query.chatbot }),
+      ...(query.customer && { customer: query.customer }),
+      ...(query.tag && { tag: query.tag }),
+      ...(query.stage && { stage: query.stage }),
+      ...(query.botEnabled !== undefined && {
+        botEnabled: String(query.botEnabled),
+      }),
+    } as A,
+  }).then((res) => res.data as A);
+
 export const useConversations = (query: ConversationListQuery = {}) => {
   const { workspace } = useWorkspace();
   const slug = workspace?.slug;
@@ -97,30 +128,7 @@ export const useConversations = (query: ConversationListQuery = {}) => {
       q.state.status === "error" ? false : LIST_REFETCH_MS,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
-    queryFn: () =>
-      conversationWorkspaceControllerListV1({
-        path: { workspace: slug! },
-        query: {
-          search: query.search,
-          page: query.page,
-          perPage: query.perPage,
-          orderBy: query.orderBy,
-          orderDirection: query.orderDirection,
-          // Custom filters supported by the backend but absent from the OpenAPI types
-          ...(toCsv(query.status) && { status: toCsv(query.status) }),
-          ...(toCsv(query.accountType) && {
-            accountType: toCsv(query.accountType),
-          }),
-          ...(query.account && { account: query.account }),
-          ...(query.chatbot && { chatbot: query.chatbot }),
-          ...(query.customer && { customer: query.customer }),
-          ...(query.tag && { tag: query.tag }),
-          ...(query.stage && { stage: query.stage }),
-          ...(query.botEnabled !== undefined && {
-            botEnabled: String(query.botEnabled),
-          }),
-        } as A,
-      }).then((res) => res.data as A),
+    queryFn: () => fetchConversationList(slug!, query, query.page),
   });
 
   const body = data as A;
@@ -130,6 +138,63 @@ export const useConversations = (query: ConversationListQuery = {}) => {
     error,
     conversations: (body?.data as ConversationGetResponseDto[]) ?? [],
     count: (body?._metadata?.pagination?.total as number | undefined) ?? 0,
+  };
+};
+
+/** One page of the inbox, newest first. */
+type ConversationPage = {
+  conversations: ConversationGetResponseDto[];
+  total: number;
+};
+
+const CONVERSATIONS_PER_PAGE = 50;
+
+/**
+ * The inbox list, one page at a time: every conversation stays reachable, not
+ * just the newest page (#CONV-C14). Same filters and key prefix as
+ * `useConversations`, so a list invalidation refreshes both.
+ */
+export const useInfiniteConversations = (query: ConversationListQuery = {}) => {
+  const { workspace } = useWorkspace();
+  const slug = workspace?.slug;
+
+  const result = useInfiniteQuery<ConversationPage, Error>({
+    queryKey: conversationQueryKeys.list({
+      workspace: slug,
+      ...query,
+      infinite: true,
+    }),
+    enabled: !!slug,
+    initialPageParam: 1,
+    refetchInterval: (q) =>
+      q.state.status === "error" ? false : LIST_REFETCH_MS,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
+    queryFn: async ({ pageParam }) => {
+      const body = await fetchConversationList(
+        slug!,
+        { ...query, perPage: CONVERSATIONS_PER_PAGE },
+        pageParam as number,
+      );
+      return {
+        conversations: (body?.data ?? []) as ConversationGetResponseDto[],
+        total: (body?._metadata?.pagination?.total ?? 0) as number,
+      };
+    },
+    getNextPageParam: (lastPage, pages) => {
+      const loaded = pages.reduce(
+        (count, page) => count + page.conversations.length,
+        0,
+      );
+      return loaded < lastPage.total ? pages.length + 1 : undefined;
+    },
+  });
+
+  return {
+    ...result,
+    conversations:
+      result.data?.pages.flatMap((page) => page.conversations) ?? [],
+    count: result.data?.pages[0]?.total ?? 0,
   };
 };
 

@@ -394,7 +394,13 @@ export class MarketingSendService {
         if (dto.text !== undefined) send.text = dto.text;
         if (dto.imageUrl !== undefined) send.imageUrl = dto.imageUrl;
         if (dto.active !== undefined) send.active = dto.active;
-        return this.sendRepository.save(send);
+        const saved = await this.sendRepository.save(send);
+        // "Tắt tự gửi" also stops today's offers still waiting in the queue,
+        // so their tasks find nothing to send (#MKT-C23).
+        if (dto.active === false) {
+            await this.marketingMessageRepository.skipQueuedOnSend(id);
+        }
+        return saved;
     }
 
     async mapList(
@@ -562,14 +568,16 @@ export class MarketingSendService {
         }
     }
 
-    /** Checked again at send time: the customer may have opted out or gone quiet. */
+    /** Checked again at send time: the customer may have opted out, paused or gone quiet. */
     private async skipReason(
         row: MarketingMessageEntity,
         now: Date
     ): Promise<ENUM_MARKETING_SKIP_REASON | null> {
-        if (await this.marketingMessageRepository.isStopped(row.customer.id)) {
-            return ENUM_MARKETING_SKIP_REASON.OPTED_OUT;
-        }
+        const blocked = await this.marketingMessageRepository.blockReason(
+            row.customer.id,
+            now
+        );
+        if (blocked) return blocked;
         if (!row.conversation || !row.channel) {
             return ENUM_MARKETING_SKIP_REASON.NO_CHANNEL;
         }

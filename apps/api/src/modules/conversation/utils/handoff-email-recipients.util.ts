@@ -1,8 +1,8 @@
 import { ENUM_USER_STATUS } from '@app/modules/user/enums/user.enum';
 import {
-    ENUM_POLICY_ROLE_TYPE,
-    ENUM_POLICY_SUBJECT,
-} from '@app/modules/policy/enums/policy.enum';
+    canSeeConversations,
+    IConversationReaderMember,
+} from './conversation-readers.util';
 
 interface IRecipientUser {
     id: string;
@@ -13,23 +13,8 @@ interface IRecipientUser {
     handoffEmails?: boolean;
 }
 
-interface IRecipientMember {
+interface IRecipientMember extends IConversationReaderMember {
     user: IRecipientUser;
-    role?: {
-        isActive?: boolean;
-        type?: ENUM_POLICY_ROLE_TYPE;
-        permissions?: { subject: ENUM_POLICY_SUBJECT }[];
-    } | null;
-}
-
-/** Whether a member's role lets them see conversations at all. */
-function canSeeConversations(member: IRecipientMember): boolean {
-    const role = member.role;
-    if (!role || role.isActive === false) return false;
-    if (role.type === ENUM_POLICY_ROLE_TYPE.WORKSPACE_OWNER) return true;
-    return (role.permissions ?? []).some(
-        p => p.subject === ENUM_POLICY_SUBJECT.CONVERSATION
-    );
 }
 
 /**

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import { createElement, type PropsWithChildren } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 const {
   reactToMessage,
@@ -45,6 +45,7 @@ import {
   conversationQueryKeys,
   useConversationMessages,
   useConversations,
+  useInfiniteConversations,
   useMarkConversationRead,
   useReactToMessage,
 } from "./conversations";
@@ -112,6 +113,54 @@ describe("useConversationMessages", () => {
     expect(result.current.messages[49].id).toBe("old49");
     expect(result.current.messages[50].id).toBe("new0");
     expect(result.current.messages.at(-1)!.id).toBe("new49");
+  });
+});
+
+describe("useInfiniteConversations", () => {
+  // The client mock is shared and never cleared between tests here, so this
+  // test leaves no calls behind for the ones that count them.
+  afterEach(() => listConversations.mockReset());
+
+  it("loads the next page so every conversation is reachable", async () => {
+    listConversations.mockImplementation(async ({ query }: A) => ({
+      data: {
+        data: [
+          {
+            id: query.page === 1 ? "newest" : "older",
+          },
+        ],
+        _metadata: { pagination: { total: 2 } },
+      },
+    }));
+
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const wrapper = ({ children }: PropsWithChildren) =>
+      createElement(QueryClientProvider, { client }, children);
+
+    const { result } = renderHook(() => useInfiniteConversations({}), {
+      wrapper,
+    });
+
+    await waitFor(() =>
+      expect(result.current.conversations).toEqual([{ id: "newest" }]),
+    );
+    expect(result.current.hasNextPage).toBe(true);
+
+    result.current.fetchNextPage();
+
+    await waitFor(() =>
+      expect(result.current.conversations).toEqual([
+        { id: "newest" },
+        { id: "older" },
+      ]),
+    );
+    expect(listConversations).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        query: expect.objectContaining({ page: 2, perPage: 50 }),
+      }),
+    );
   });
 });
 

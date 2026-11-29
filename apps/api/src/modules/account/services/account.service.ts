@@ -623,12 +623,33 @@ export class AccountService implements IAccountService {
         // Sub-accounts (pages under a parent account) are a separate entity
         // with their own lifecycle — unlinking this account must not touch
         // them or their conversations; only this account's own data.
-        await this.purgeAccount(accountId);
+        await this.softDeleteAccount(accountId);
 
         return [
             accountId,
             ...(await this.deleteEmptyFacebookLogin(account, workspaceId)),
         ];
+    }
+
+    /**
+     * Unlinking keeps the channel's history: its conversations, messages and
+     * follow-ups stay, so the inbox still shows what customers asked (#CH-C14).
+     * The account row is soft-deleted and its credentials cleared; connecting
+     * the same channel again revives the row through `AccountRepository.upsert`.
+     */
+    private async softDeleteAccount(accountId: string): Promise<void> {
+        await this.accountRepository.updateRaw(
+            { id: accountId },
+            {
+                deleted: true,
+                deletedAt: new Date(),
+                status: ENUM_ACCOUNT_STATUS.INACTIVE,
+                accessToken: '',
+                refreshToken: null,
+                tokenExpiresAt: null,
+                config: null,
+            }
+        );
     }
 
     /**

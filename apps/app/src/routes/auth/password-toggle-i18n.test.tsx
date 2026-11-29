@@ -31,7 +31,6 @@ describe("auth form password toggles", () => {
         messages={{
           emailPlaceholder: "Email",
           namePlaceholder: "Name",
-          referralCodePlaceholder: "Referral code",
           countryPlaceholder: "Country",
           passwordPlaceholder: "Password",
           confirmPassword: {

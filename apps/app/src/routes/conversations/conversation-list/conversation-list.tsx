@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { FeatureArt } from "@/components/guide";
 import { useParams, useSearchParams } from "react-router-dom";
 import {
-  useConversations,
+  useInfiniteConversations,
   type ConversationGetResponseDto,
   type ConversationStatus,
 } from "@/hooks/api/conversations";
@@ -87,8 +87,6 @@ export const ConversationList = () => {
   const query = useMemo(
     () => ({
       search: search || undefined,
-      perPage: 50,
-      page: 1,
       orderBy: "lastMessageAt",
       orderDirection: "DESC" as const,
       status: statusFilter ? [statusFilter] : undefined,
@@ -107,8 +105,16 @@ export const ConversationList = () => {
     ],
   );
 
-  const { conversations, refetch, isRefetching, isLoading, isError } =
-    useConversations(query);
+  const {
+    conversations,
+    refetch,
+    isRefetching,
+    isLoading,
+    isError,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteConversations(query);
   const { chatbots } = useChatbots({ perPage: 100 } as never);
   const { accounts } = useAccounts({ perPage: 100 } as never);
   const { customerIds: pendingMergeCustomerIds } = usePendingMergeCustomerIds();
@@ -212,8 +218,17 @@ export const ConversationList = () => {
         ref={scrollRef}
         className="flex-1 overflow-y-auto"
         onScroll={(e) => {
+          const el = e.currentTarget;
           if (restoredRef.current) {
-            savedScroll = { key: basePath, top: e.currentTarget.scrollTop };
+            savedScroll = { key: basePath, top: el.scrollTop };
+          }
+          // Near the end: the next page keeps the whole inbox reachable.
+          if (
+            hasNextPage &&
+            !isFetchingNextPage &&
+            el.scrollHeight - el.scrollTop - el.clientHeight < 240
+          ) {
+            void fetchNextPage();
           }
         }}
       >

@@ -16,6 +16,7 @@ import {
 } from '../constants/marketing-overview.constant';
 import { MARKETING_REPLY_WINDOW_HOURS } from '../constants/marketing-send.constant';
 import { ENUM_MARKETING_TODO } from '../enums/marketing-overview.enum';
+import { ENUM_MARKETING_AUDIENCE_EXCLUSION as X } from '../enums/marketing-audience.enum';
 import { ENUM_MARKETING_MESSAGE_STATUS } from '../enums/marketing-send.enum';
 
 /*
@@ -55,12 +56,6 @@ export const DORMANT = `(l.last_inbound_at IS NOT NULL OR l.last_order_at IS NOT
 
 export const PAUSED = `l.permission = '${P.PAUSED}'
     AND (l.permission_until IS NULL OR l.permission_until > w.now)`;
-
-/**
- * Customers who must not get offers: opted out, paused, or Khó chịu. A
- * customer with no state row has NULL here, so it is coalesced to false.
- */
-export const BLOCKED = `COALESCE(l.permission = '${P.STOPPED}' OR (${PAUSED}) OR l.hostile, false)`;
 
 /** Days since a timestamp, as a fraction. */
 const ageDays = (column: string): string =>
@@ -172,3 +167,19 @@ export const RESTING = `COALESCE((
     ) r
     WHERE r.k <= w.rest_after
 ), false)`;
+
+/**
+ * Why a matching customer is left out of a send, or NULL when it reaches them.
+ * One expression for the audience preview and the "Việc nên làm" counts, so a
+ * row's number is the reach its send shows (#MKT-C06). `deferred` names the
+ * product groups a preset row is about, when it has any.
+ */
+export const sendExclusionReason = (deferred?: string): string => `CASE
+        WHEN l.permission = '${P.STOPPED}' THEN '${X.STOPPED}'
+        WHEN l.hostile THEN '${X.HOSTILE}'
+        WHEN ${PAUSED} THEN '${X.PAUSED}'
+        ${deferred ? `WHEN ${deferred} THEN '${X.DEFERRED}'` : ''}
+        WHEN ${OFFERED_TODAY} THEN '${X.OFFERED_TODAY}'
+        WHEN ${CAPPED} THEN '${X.CAPPED}'
+        WHEN ${RESTING} THEN '${X.RESTING}'
+    END`;

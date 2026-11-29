@@ -32,6 +32,13 @@ describe("isReactionWindowClosed", () => {
     expect(isReactionWindowClosed("FACEBOOK_PAGE", messages, now)).toBe(false);
   });
 
+  it("closes the window for WhatsApp once the last inbound message is older than 24h", () => {
+    const open = [inbound(new Date(now - 23 * HOUR).toISOString())];
+    const closed = [inbound(new Date(now - 25 * HOUR).toISOString())];
+    expect(isReactionWindowClosed("WHATSAPP_BUSINESS", open, now)).toBe(false);
+    expect(isReactionWindowClosed("WHATSAPP_BUSINESS", closed, now)).toBe(true);
+  });
+
   it("never closes the window for non-Meta platforms", () => {
     const messages = [inbound(new Date(now - 100 * HOUR).toISOString())];
     expect(isReactionWindowClosed("TELEGRAM_BOT", messages, now)).toBe(false);

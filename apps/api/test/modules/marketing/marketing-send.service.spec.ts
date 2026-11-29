@@ -27,11 +27,12 @@ describe('MarketingSendService', () => {
         plan: jest.fn(),
         stats: jest.fn(),
         findQueued: jest.fn(),
-        isStopped: jest.fn(),
+        blockReason: jest.fn(),
         finish: jest.fn(),
         claim: jest.fn(),
         markReplied: jest.fn(),
         skipQueuedOnAccount: jest.fn(),
+        skipQueuedOnSend: jest.fn(),
         productFor: jest.fn(),
     };
     const audience = {
@@ -497,7 +498,7 @@ describe('MarketingSendService', () => {
     });
 
     describe('update', () => {
-        it('turns an AUTO send off', async () => {
+        it('turns an AUTO send off and skips the offers still waiting', async () => {
             sendRepository.findOne.mockResolvedValue({
                 id: 'send1',
                 mode: M.AUTO,
@@ -510,6 +511,19 @@ describe('MarketingSendService', () => {
 
             expect(send.active).toBe(false);
             expect(sendRepository.save).toHaveBeenCalled();
+            expect(ledger.skipQueuedOnSend).toHaveBeenCalledWith('send1');
+        });
+
+        it('leaves the queued offers alone when the send stays on', async () => {
+            sendRepository.findOne.mockResolvedValue({
+                id: 'send1',
+                mode: M.AUTO,
+                active: false,
+            });
+
+            await service.update('send1', 'ws1', { active: true });
+
+            expect(ledger.skipQueuedOnSend).not.toHaveBeenCalled();
         });
 
         it('refuses to turn a send-once on or off', async () => {
@@ -725,7 +739,7 @@ describe('MarketingSendService', () => {
 
         it('skips a customer who opted out after the send was planned', async () => {
             ledger.findQueued.mockResolvedValue(row());
-            ledger.isStopped.mockResolvedValue(true);
+            ledger.blockReason.mockResolvedValue(R.OPTED_OUT);
 
             await service.deliver('m1', now);
 
@@ -736,6 +750,23 @@ describe('MarketingSendService', () => {
                 skipReason: R.OPTED_OUT,
             });
         });
+
+        it.each([R.PAUSED, R.HOSTILE])(
+            'skips a customer whose %s state changed before the send went out',
+            async reason => {
+                ledger.findQueued.mockResolvedValue(row());
+                ledger.blockReason.mockResolvedValue(reason);
+
+                await service.deliver('m1', now);
+
+                expect(messenger.sendMessage).not.toHaveBeenCalled();
+                expect(ledger.finish).toHaveBeenCalledWith('m1', {
+                    status: S.SKIPPED,
+                    sentAt: null,
+                    skipReason: reason,
+                });
+            }
+        );
 
         it('skips when the free window closed before the send went out', async () => {
             ledger.findQueued.mockResolvedValue(row());

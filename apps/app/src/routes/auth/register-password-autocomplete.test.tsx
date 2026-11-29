@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 const MESSAGES = {
   emailPlaceholder: "Email",
   namePlaceholder: "Name",
-  referralCodePlaceholder: "Referral code",
   countryPlaceholder: "Country",
   passwordPlaceholder: "Password",
   confirmPassword: {
@@ -16,7 +15,7 @@ const MESSAGES = {
 };
 
 // "current-password" made browsers treat sign-up as a login form and autofill
-// a saved account into it, so a saved email could land in the referral code field.
+// a saved account into it, so a saved email could land in the next text field.
 describe("RegisterForm password autocomplete", () => {
   it("marks both password fields as a new password", () => {
     render(

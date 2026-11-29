@@ -20,12 +20,6 @@ export const ANALYTICS_CACHE_TTL_MS = 10 * 60 * 1000;
 
 export const ANALYTICS_UNHAPPY_LIMIT = 5;
 
-/** An order is a customer tagged with either default order tag. */
-export const ANALYTICS_ORDER_KEYS = [
-    ENUM_CUSTOMER_TAG_SYSTEM_KEY.ORDER_PLACED,
-    ENUM_CUSTOMER_TAG_SYSTEM_KEY.NEW_ORDER,
-];
-
 /** Negative includes angry; complaint stays its own band. */
 export const ANALYTICS_NEGATIVE_KEYS = [
     ENUM_CUSTOMER_TAG_SYSTEM_KEY.NEGATIVE,

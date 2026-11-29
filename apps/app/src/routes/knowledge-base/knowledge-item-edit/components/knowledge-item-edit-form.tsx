@@ -66,7 +66,11 @@ export function KnowledgeItemEditForm({
   );
 
   const isMedia = item.type === "MEDIA";
+  const isText = item.type === "TEXT";
   const isUrl = item.type === "URL";
+  // MEDIA explains its content in a description; a TEXT item's content is the
+  // text itself, both indexed, so both are edited here (#KB-C11).
+  const hasEditableContent = isMedia || isText;
   const { mutateAsync: processItem } = useProcessKnowledgeItem();
 
   const onClose = useCallback(() => {
@@ -81,15 +85,16 @@ export function KnowledgeItemEditForm({
       const pagesChanged =
         isUrl && maxPages !== Number(item.metadata?.maxPages ?? 1);
       await updateMutation.mutateAsync({
-        ...(isMedia ? { ...rest, content } : rest),
+        ...(hasEditableContent ? { ...rest, content } : rest),
         ...(pagesChanged && { metadata: { ...item.metadata, maxPages } }),
       });
-      // A media item is searched by its title and description, and a
-      // website item reads a new number of pages: index it again.
+      // A media item is searched by its title and description, and a website
+      // item reads a new number of pages: index it again.
       if (
         pagesChanged ||
         (isMedia &&
-          (content !== (item.content ?? "") || data.title !== item.title))
+          (content !== (item.content ?? "") || data.title !== item.title)) ||
+        (isText && content !== (item.content ?? ""))
       ) {
         await processItem({ knowledgeBaseId, id: item.id });
       }
@@ -124,20 +129,28 @@ export function KnowledgeItemEditForm({
               )}
             />
 
-            {isMedia && (
+            {hasEditableContent && (
               <Form.Field
                 control={form.control}
                 name="content"
                 render={({ field }) => (
                   <Form.Item>
-                    <Form.Label optional>
-                      {t("knowledge_item.media.description")}
+                    <Form.Label optional={isMedia}>
+                      {t(
+                        isText
+                          ? "knowledge_item.content"
+                          : "knowledge_item.media.description",
+                      )}
                     </Form.Label>
                     <Form.Control>
                       <Textarea {...field} rows={5} />
                     </Form.Control>
                     <Form.Hint>
-                      {t("knowledge_item.media.description_hint")}
+                      {t(
+                        isText
+                          ? "knowledge_item.content_hint"
+                          : "knowledge_item.media.description_hint",
+                      )}
                     </Form.Hint>
                   </Form.Item>
                 )}

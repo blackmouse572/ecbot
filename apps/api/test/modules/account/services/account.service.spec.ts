@@ -6,8 +6,6 @@ import {
     ENUM_ACCOUNT_STATUS,
 } from '../../../../src/modules/account/enums/account.enum';
 import { ConversationEntity } from '../../../../src/modules/conversation/repository/entities/conversation.entity';
-import { MessageEntity } from '../../../../src/modules/conversation/repository/entities/message.entity';
-import { FollowupEntity } from '../../../../src/modules/platform/repository/entities/followup.entity';
 
 const mockOAuthResult = {
     accessToken: 'raw-access-token',
@@ -55,6 +53,7 @@ const mockAccountRepository = {
     getTotal: jest.fn(),
     findOne: jest.fn(),
     updateManyRaw: jest.fn().mockResolvedValue(0),
+    updateRaw: jest.fn().mockResolvedValue(1),
 };
 
 const mockFacebookWebhookService = {
@@ -571,53 +570,16 @@ describe('AccountService - deleteSyncAccount', () => {
         await expect(
             service.deleteSyncAccount('account-uuid-1', 'ws-1')
         ).resolves.toBe(true);
-        expect(mockTem.nativeDelete).toHaveBeenCalledWith(AccountEntity, {
-            id: 'account-uuid-1',
-        });
-    });
-
-    // Regression test: the whole cascade (messages, followups, conversations,
-    // account) must commit or roll back together — a partial failure must
-    // not leave e.g. messages deleted but the account still referencing them.
-    it('runs the whole delete cascade inside a single transaction', async () => {
-        mockAccountRepository.findOne.mockResolvedValue({
-            id: 'account-uuid-1',
-            type: ENUM_ACCOUNT_TYPE.INSTAGRAM_ACCOUNT,
-        });
-        mockTem.find.mockResolvedValue([{ id: 'conv-1' }]);
-
-        await service.deleteSyncAccount('account-uuid-1', 'ws-1');
-
-        expect(mockEm.transactional).toHaveBeenCalledTimes(1);
-        // every delete must run on the transactional `tem`, never the outer `em`
-        expect(mockEm.nativeDelete).not.toHaveBeenCalled();
-    });
-
-    it('hard-deletes the account when no conversations reference it, without touching messages/followups', async () => {
-        mockAccountRepository.findOne.mockResolvedValue({
-            id: 'account-uuid-1',
-            type: ENUM_ACCOUNT_TYPE.INSTAGRAM_ACCOUNT,
-        });
-        mockTem.find.mockResolvedValue([]);
-
-        await service.deleteSyncAccount('account-uuid-1', 'ws-1');
-
-        expect(mockTem.nativeDelete).not.toHaveBeenCalledWith(
-            MessageEntity,
-            expect.anything()
+        expect(mockAccountRepository.updateRaw).toHaveBeenCalledWith(
+            { id: 'account-uuid-1' },
+            expect.objectContaining({ deleted: true })
         );
-        expect(mockTem.nativeDelete).toHaveBeenCalledWith(AccountEntity, {
-            id: 'account-uuid-1',
-        });
     });
 
-    // Regression test for the production 500: conversations/messages/followups
-    // keep a non-nullable, non-cascading FK to accounts/conversations, so
-    // hard-deleting an account with conversation history used to violate
-    // "conversations_account_id_foreign". Per product decision, unlinking an
-    // account now hard-deletes its conversations + messages + followups too,
-    // then hard-deletes the account — no history is kept after unlink.
-    it('hard-deletes conversations, messages and followups before the account when conversations reference it', async () => {
+    // #658 Q1 (CH-C14): unlinking keeps the channel's history. The account
+    // row is soft-deleted, so its conversations, messages and follow-ups stay
+    // and the inbox still shows what customers asked.
+    it('soft-deletes the account and keeps its conversations, messages and follow-ups', async () => {
         mockAccountRepository.findOne.mockResolvedValue({
             id: 'account-uuid-1',
             type: ENUM_ACCOUNT_TYPE.INSTAGRAM_ACCOUNT,
@@ -626,24 +588,44 @@ describe('AccountService - deleteSyncAccount', () => {
 
         await service.deleteSyncAccount('account-uuid-1', 'ws-1');
 
-        expect(mockTem.nativeDelete).toHaveBeenCalledWith(MessageEntity, {
-            conversation: { $in: ['conv-1', 'conv-2'] },
-        });
-        expect(mockTem.nativeDelete).toHaveBeenCalledWith(FollowupEntity, {
-            conversation: { $in: ['conv-1', 'conv-2'] },
-        });
-        expect(mockTem.nativeDelete).toHaveBeenCalledWith(ConversationEntity, {
-            id: { $in: ['conv-1', 'conv-2'] },
-        });
-        expect(mockTem.nativeDelete).toHaveBeenCalledWith(AccountEntity, {
+        expect(mockAccountRepository.updateRaw).toHaveBeenCalledWith(
+            { id: 'account-uuid-1' },
+            expect.objectContaining({
+                deleted: true,
+                deletedAt: expect.any(Date),
+                status: ENUM_ACCOUNT_STATUS.INACTIVE,
+            })
+        );
+        expect(mockEm.nativeDelete).not.toHaveBeenCalled();
+        expect(mockTem.nativeDelete).not.toHaveBeenCalled();
+    });
+
+    // The token of a channel nobody can send on again is a secret with no
+    // owner: unlinking clears it, and the upsert re-encrypts a fresh one on
+    // reconnect.
+    it('clears the channel credentials and config on unlink', async () => {
+        mockAccountRepository.findOne.mockResolvedValue({
             id: 'account-uuid-1',
+            type: ENUM_ACCOUNT_TYPE.INSTAGRAM_ACCOUNT,
         });
+
+        await service.deleteSyncAccount('account-uuid-1', 'ws-1');
+
+        expect(mockAccountRepository.updateRaw).toHaveBeenCalledWith(
+            { id: 'account-uuid-1' },
+            expect.objectContaining({
+                accessToken: '',
+                refreshToken: null,
+                tokenExpiresAt: null,
+                config: null,
+            })
+        );
     });
 
     // Regression test: sub-accounts (pages under a parent account) are a
     // separate entity with their own lifecycle — unlinking the parent must
     // not touch them, their conversations, or call the bulk sub-account delete.
-    it('scopes the conversation lookup to only this account, never sub-accounts', async () => {
+    it('never touches sub-accounts or their rows', async () => {
         mockAccountRepository.findOne.mockResolvedValue({
             id: 'account-uuid-1',
             type: ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT,
@@ -651,11 +633,8 @@ describe('AccountService - deleteSyncAccount', () => {
 
         await service.deleteSyncAccount('account-uuid-1', 'ws-1');
 
-        expect(mockTem.find).toHaveBeenCalledWith(ConversationEntity, {
-            account: 'account-uuid-1',
-        });
-        expect(mockEm.find).not.toHaveBeenCalled();
         expect(mockAccountRepository.deleteMany).not.toHaveBeenCalled();
+        expect(mockAccountRepository.updateRaw).toHaveBeenCalledTimes(1);
     });
 
     it('looks the account up scoped to the given workspace with deletedAt null', async () => {
@@ -676,7 +655,7 @@ describe('AccountService - deleteSyncAccount', () => {
     // The app hides personal Facebook logins (#406), so people only unlink
     // Pages. Once the last Page goes, the hidden login goes with it, or it
     // keeps the Facebook account tied to this workspace.
-    it('also deletes the hidden Facebook login when its last Page is unlinked', async () => {
+    it('also unlinks the hidden Facebook login when its last Page is unlinked', async () => {
         mockAccountRepository.findOne.mockImplementation(async where =>
             where.id === 'page-1'
                 ? {
@@ -702,12 +681,14 @@ describe('AccountService - deleteSyncAccount', () => {
             account: 'fb-login-1',
             deletedAt: null,
         });
-        expect(mockTem.nativeDelete).toHaveBeenCalledWith(AccountEntity, {
-            id: 'page-1',
-        });
-        expect(mockTem.nativeDelete).toHaveBeenCalledWith(AccountEntity, {
-            id: 'fb-login-1',
-        });
+        expect(mockAccountRepository.updateRaw).toHaveBeenCalledWith(
+            { id: 'page-1' },
+            expect.objectContaining({ deleted: true })
+        );
+        expect(mockAccountRepository.updateRaw).toHaveBeenCalledWith(
+            { id: 'fb-login-1' },
+            expect.objectContaining({ deleted: true })
+        );
     });
 
     it('keeps the Facebook login while it still has other Pages', async () => {
@@ -720,14 +701,15 @@ describe('AccountService - deleteSyncAccount', () => {
 
         await service.deleteSyncAccount('page-1', 'ws-1');
 
-        expect(mockTem.nativeDelete).not.toHaveBeenCalledWith(AccountEntity, {
-            id: 'fb-login-1',
-        });
+        expect(mockAccountRepository.updateRaw).not.toHaveBeenCalledWith(
+            { id: 'fb-login-1' },
+            expect.anything()
+        );
     });
 
-    // S-9: a hard-delete request for an id that belongs to another workspace
-    // must be indistinguishable from an unknown id — no cleanup, no transaction.
-    it('returns false for an id belonging to another workspace, without running unlink cleanup or the transaction', async () => {
+    // S-9: a delete request for an id that belongs to another workspace
+    // must be indistinguishable from an unknown id — no cleanup, no write.
+    it('returns false for an id belonging to another workspace, without running unlink cleanup or any write', async () => {
         mockAccountRepository.findOne.mockResolvedValue(null);
 
         const result = await service.deleteSyncAccount(
@@ -737,7 +719,8 @@ describe('AccountService - deleteSyncAccount', () => {
 
         expect(result).toBe(false);
         expect(mockOAuthFactory.getService).not.toHaveBeenCalled();
-        expect(mockEm.transactional).not.toHaveBeenCalled();
+        expect(mockAccountRepository.updateRaw).not.toHaveBeenCalled();
+        expect(mockEm.nativeDelete).not.toHaveBeenCalled();
     });
 });
 
@@ -789,14 +772,16 @@ describe('AccountService - deleteFacebookUserData', () => {
             workspace: 'ws-1',
             deletedAt: null,
         });
-        expect(mockTem.nativeDelete).toHaveBeenCalledWith(AccountEntity, {
-            id: 'account-uuid-1',
-        });
+        expect(mockAccountRepository.updateRaw).toHaveBeenCalledWith(
+            { id: 'account-uuid-1' },
+            expect.objectContaining({ deleted: true })
+        );
+        expect(mockTem.nativeDelete).not.toHaveBeenCalled();
     });
 
     // The parent FK is `on delete set null`, so the pages have to be found
     // before the login row goes.
-    it('clears the token of every page linked through that login and marks it inactive, before the login is deleted', async () => {
+    it('clears the token of every page linked through that login and marks it inactive, before the login is unlinked', async () => {
         mockAccountRepository.find.mockResolvedValue([
             {
                 id: 'account-uuid-1',
@@ -820,7 +805,9 @@ describe('AccountService - deleteFacebookUserData', () => {
         );
         expect(
             mockAccountRepository.updateManyRaw.mock.invocationCallOrder[0]
-        ).toBeLessThan(mockTem.nativeDelete.mock.invocationCallOrder[0]);
+        ).toBeLessThan(
+            mockAccountRepository.updateRaw.mock.invocationCallOrder[0]
+        );
     });
 
     it('returns nothing when we hold nothing for that person', async () => {

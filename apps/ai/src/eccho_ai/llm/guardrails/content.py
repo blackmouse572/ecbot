@@ -37,11 +37,10 @@ _SECRET_PATTERNS = [
     re.compile(r"eyJ[a-zA-Z0-9_\-]+\.eyJ[a-zA-Z0-9_\-]+\.[a-zA-Z0-9_\-]+"),
     # Generic bearer token shape
     re.compile(r"Bearer\s+[a-zA-Z0-9\-_\.]{40,}", re.I),
-    # PII patterns
+    # PII patterns. Card numbers only: a bare 13-15 digit number is also an
+    # order code or a phone number, so it is not a card on its own (#AGT-C17).
     re.compile(r'\b\d{4}[- ]?\d{4}[- ]?\d{4}[- ]?\d{4}\b'),  # credit card (16-digit)
-    re.compile(r'\b\d{13,15}\b'),  # Amex/Discover/other card formats
     re.compile(r'\b\d{3}-\d{2}-\d{4}\b'),  # US SSN shape
-    re.compile(r'\b\d{9}\b'),  # SSN without dashes (9 consecutive digits)
     # Additional secrets
     re.compile(r'ghp_[a-zA-Z0-9]{36}'),  # GitHub PAT
     re.compile(r'AIza[0-9A-Za-z\-_]{35}'),  # Google API key

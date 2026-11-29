@@ -5,7 +5,6 @@ import { describe, expect, it } from "vitest";
 const MESSAGES = {
   emailPlaceholder: "Email",
   namePlaceholder: "Name",
-  referralCodePlaceholder: "Referral code",
   countryPlaceholder: "Country",
   passwordPlaceholder: "Password",
   confirmPassword: {

@@ -257,7 +257,6 @@
           "name": "Full Name",
           "email": "Email",
           "password": "Password",
-          "referral-code": "Referral Code (optional)",
           "confirm-password": "Confirm Password",
           "country": "Country",
           "acceptTerms": "I agree to the <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>"
@@ -3967,8 +3966,9 @@
       "CAPPED": "reached the 30-day limit",
       "RESTING": "resting after no replies",
       "NO_CHANNEL": "no channel to message them on",
-      "WINDOW_CLOSED": "more than 24 hours since their last message",
+      "WINDOW_CLOSED": "outside the free reply window",
       "OPTED_OUT": "opted out",
+      "SEND_OFF": "the send was turned off",
       "ACCOUNT_BLOCKED": "blocked the page",
       "SEND_HOURS_ENDED": "sending hours ended for the day"
     },

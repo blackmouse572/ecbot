@@ -19,18 +19,15 @@ import {
     IMarketingSql,
 } from '../../interfaces/marketing-audience.interface';
 import {
-    CAPPED,
-    OFFERED_TODAY,
     K,
     LIVE,
     P,
-    PAUSED,
-    RESTING,
     S,
     TODO_CONDITIONS,
     TODO_DEFERRED,
     deferredOn,
     num,
+    sendExclusionReason,
 } from '../marketing.sql';
 
 // Condition values are always bound through `?`; only enum values and
@@ -209,15 +206,7 @@ const picked = (audience: IMarketingAudience): IMarketingSql => {
     const sql = `${LIVE},
     picked AS (
         SELECT l.id, ${LAST_MESSAGE} AS last_message,
-               CASE
-                   WHEN l.permission = '${P.STOPPED}' THEN '${X.STOPPED}'
-                   WHEN l.hostile THEN '${X.HOSTILE}'
-                   WHEN ${PAUSED} THEN '${X.PAUSED}'
-                   ${deferred ? `WHEN ${deferred.sql} THEN '${X.DEFERRED}'` : ''}
-                   WHEN ${OFFERED_TODAY} THEN '${X.OFFERED_TODAY}'
-                   WHEN ${CAPPED} THEN '${X.CAPPED}'
-                   WHEN ${RESTING} THEN '${X.RESTING}'
-               END AS reason
+               ${sendExclusionReason(deferred?.sql)} AS reason
         FROM live l
         CROSS JOIN w
         WHERE ${match.sql}

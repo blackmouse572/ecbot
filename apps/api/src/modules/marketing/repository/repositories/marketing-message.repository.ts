@@ -61,7 +61,7 @@ const RESULTS_SQL = `
         ) latest ON true
         WHERE o.customer_id IN (SELECT customer_id FROM m WHERE m.status = '${S.SENT}')
             AND latest.send_id IN (SELECT send_id FROM m)
-            AND o.status <> '${ENUM_ORDER_STATUS.CANCELLED}'
+            AND o.status = '${ENUM_ORDER_STATUS.CONFIRMED}'
             AND o.deleted_at IS NULL
     ), stopped AS (
         SELECT DISTINCT m.send_id, m.channel, m.customer_id
@@ -180,11 +180,30 @@ export class MarketingMessageRepository extends DatabaseRepository<MarketingMess
         );
     }
 
-    async isStopped(customerId: string): Promise<boolean> {
+    /**
+     * Why this customer must not get an offer right now, or null: opted out,
+     * paused and still paused, or "Khó chịu" — the same three the audience
+     * leaves out (#MKT-C26).
+     */
+    async blockReason(
+        customerId: string,
+        now: Date
+    ): Promise<ENUM_MARKETING_SKIP_REASON | null> {
         const state = await this.em.findOne(CustomerMarketingStateEntity, {
             customer: customerId,
         });
-        return state?.permission === ENUM_CUSTOMER_MARKETING_PERMISSION.STOPPED;
+        if (!state) return null;
+        if (state.permission === ENUM_CUSTOMER_MARKETING_PERMISSION.STOPPED) {
+            return ENUM_MARKETING_SKIP_REASON.OPTED_OUT;
+        }
+        if (state.hostile) return ENUM_MARKETING_SKIP_REASON.HOSTILE;
+        if (
+            state.permission === ENUM_CUSTOMER_MARKETING_PERMISSION.PAUSED &&
+            (!state.permissionUntil || state.permissionUntil > now)
+        ) {
+            return ENUM_MARKETING_SKIP_REASON.PAUSED;
+        }
+        return null;
     }
 
     /**
@@ -227,6 +246,22 @@ export class MarketingMessageRepository extends DatabaseRepository<MarketingMess
                 accountId,
                 S.QUEUED,
             ]
+        );
+    }
+
+    /**
+     * The shop turned a send off: its offers still waiting are skipped, so
+     * their tasks send nothing. Rows another run has already claimed (sent_at
+     * set while QUEUED) are left to finish.
+     */
+    async skipQueuedOnSend(sendId: string): Promise<void> {
+        await this.em.nativeUpdate(
+            MarketingMessageEntity,
+            { send: sendId, status: S.QUEUED, sentAt: null },
+            {
+                status: S.SKIPPED,
+                skipReason: ENUM_MARKETING_SKIP_REASON.SEND_OFF,
+            }
         );
     }
 
@@ -410,7 +445,7 @@ export class MarketingMessageRepository extends DatabaseRepository<MarketingMess
                     WHERE o.customer_id = m.customer_id
                         AND o.ordered_at >= m.sent_at
                         AND o.ordered_at < m.sent_at + make_interval(days => ?)
-                        AND o.status <> '${ENUM_ORDER_STATUS.CANCELLED}'
+                        AND o.status = '${ENUM_ORDER_STATUS.CONFIRMED}'
                         AND o.deleted_at IS NULL
                         -- Credited to the latest offer before the order only.
                         AND NOT EXISTS (

@@ -5,6 +5,8 @@ export const CONVERSATION_DEFAULT_AVAILABLE_SEARCH = [
     'account.name',
     'account.slug',
     'senderId',
+    // Customers are known by name in the inbox, so a name finds the thread.
+    'contactPoint.customer.name',
 ];
 
 /**

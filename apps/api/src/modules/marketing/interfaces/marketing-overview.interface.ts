@@ -1,6 +1,7 @@
 import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
 import { ENUM_CUSTOMER_JOURNEY_STAGE } from '@app/modules/customer/enums/customer-marketing.enum';
 import { ENUM_MARKETING_TODO } from '../enums/marketing-overview.enum';
+import { IMarketingSendRules } from './marketing-send.interface';
 
 /** The instants every Tổng quan number is measured against. */
 export interface IMarketingOverviewWindow {
@@ -8,6 +9,10 @@ export interface IMarketingOverviewWindow {
     now: Date;
     /** Length of the chosen range, in days. */
     days: number;
+    /** The shop's calendar day of `now`, "yyyy-MM-dd". */
+    today: string;
+    /** The workspace's send rules, so a row counts what its send reaches. */
+    rules: IMarketingSendRules;
 }
 
 export interface IMarketingOverviewStageRow {

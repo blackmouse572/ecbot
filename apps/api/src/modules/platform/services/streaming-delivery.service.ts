@@ -70,7 +70,6 @@ const OUTPUT_SECRET_PATTERNS: RegExp[] = [
     /eyJ[a-zA-Z0-9_-]+\.eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+/, // JWT
     /Bearer\s+[a-zA-Z0-9\-_.]{40,}/i, // bearer token
     /\b\d{4}[- ]?\d{4}[- ]?\d{4}[- ]?\d{4}\b/, // 16-digit card
-    /\b\d{13,15}\b/, // Amex/other card lengths
     /\b\d{3}-\d{2}-\d{4}\b/, // US SSN
     /ghp_[a-zA-Z0-9]{36}/, // GitHub PAT
     /AIza[0-9A-Za-z\-_]{35}/, // Google API key

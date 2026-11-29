@@ -2,10 +2,11 @@
 
 A front server to handle thousands of message inbound webhooks sequentially
 to make sure the api service do not flood. It is a **dumb receipt**: no
-signature verification or payload parsing happens here — it just durably
-queues the raw request and ACKs, so a platform never sees a retry-worthy
-failure. Verification and parsing run downstream in `apps/api`'s queue
-consumer instead (see References).
+signature verification or payload parsing happens here — it forwards the raw
+request to `apps/api` (falling back to the queue) and ACKs only once one of
+the two holds the message, so a platform gets a 200 only after the event is
+safe and retries with a 503 when neither worked. Verification and parsing run
+downstream in `apps/api` (see References).
 
 ## Routes
 

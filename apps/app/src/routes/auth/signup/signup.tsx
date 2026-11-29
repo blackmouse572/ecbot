@@ -111,7 +111,6 @@ function SignUpPage() {
         messages={{
           emailPlaceholder: t("fields.email"),
           namePlaceholder: t("fields.name"),
-          referralCodePlaceholder: t("fields.referral-code"),
           countryPlaceholder: t("fields.country"),
           passwordPlaceholder: t("fields.password"),
           confirmPassword: {
