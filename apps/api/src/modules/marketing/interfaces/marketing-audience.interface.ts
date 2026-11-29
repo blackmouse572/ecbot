@@ -28,9 +28,11 @@ export type IMarketingAudience = (
       }
 ) & { excludedCustomerIds?: string[]; onlyCustomerIds?: string[] };
 
-/** Narrows a reached-customers page: one channel, a name. */
+/** Narrows a reached-customers page: one channel or page, a name. */
 export interface IMarketingAudienceCustomerFilter {
     platform?: ENUM_ACCOUNT_TYPE;
+    /** A page (account) the customer wrote to. */
+    accountId?: string;
     search?: string;
 }
 
@@ -56,4 +58,10 @@ export interface IMarketingAudiencePreviewRow {
         count: number;
     }[];
     channels: { platform: ENUM_ACCOUNT_TYPE; count: number }[];
+    pages: {
+        accountId: string;
+        name: string;
+        platform: ENUM_ACCOUNT_TYPE;
+        count: number;
+    }[];
 }

@@ -494,7 +494,11 @@ describe('MarketingSendService', () => {
             );
 
             const queued = await service.dispatch(
-                { id: 'send1', workspace: { id: 'ws1' } } as any,
+                {
+                    id: 'send1',
+                    workspace: { id: 'ws1' },
+                    audience: { preset: 'ASKED_PRICE' },
+                } as any,
                 ids.map(customerId => ({
                     customerId,
                     journeyId: `j-${customerId}`,

@@ -48,6 +48,7 @@ describe('MarketingJourneyService', () => {
     const send = {
         id: 'send1',
         workspace: { id: 'ws1' },
+        audience: { preset: 'ASKED_PRICE' },
         mode: M.AUTO,
         active: true,
         stopOnOrder: true,

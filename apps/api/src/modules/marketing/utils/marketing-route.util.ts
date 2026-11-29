@@ -1,7 +1,30 @@
 import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
 import { customerMarketingFreeWindows } from '@app/modules/customer/utils/customer-marketing-free-window.util';
+import {
+    ENUM_MARKETING_AUDIENCE_FIELD,
+    ENUM_MARKETING_AUDIENCE_OPERATOR,
+} from '../enums/marketing-audience.enum';
 import { ENUM_MARKETING_SKIP_REASON } from '../enums/marketing-send.enum';
+import { IMarketingAudience } from '../interfaces/marketing-audience.interface';
 import { IMarketingRoute } from '../interfaces/marketing-send.interface';
+
+/**
+ * The pages an audience keeps to (a "PAGE IN" condition), so its offers go
+ * out from them only; undefined when it names none.
+ */
+export function marketingPages(
+    audience: IMarketingAudience
+): string[] | undefined {
+    if (!('conditions' in audience)) return undefined;
+
+    const pages = audience.conditions.find(
+        c =>
+            c.field === ENUM_MARKETING_AUDIENCE_FIELD.PAGE &&
+            c.operator === ENUM_MARKETING_AUDIENCE_OPERATOR.IN
+    );
+
+    return pages?.values?.length ? pages.values : undefined;
+}
 
 /**
  * The free route to one customer at `sendAt`: the most recently used channel

@@ -15,6 +15,8 @@ export enum ENUM_MARKETING_AUDIENCE_FIELD {
     TOTAL_SPEND = 'TOTAL_SPEND',
     LABEL = 'LABEL',
     CHANNEL = 'CHANNEL',
+    /** Wrote to one of these pages or accounts (account ids). */
+    PAGE = 'PAGE',
 }
 
 export enum ENUM_MARKETING_AUDIENCE_OPERATOR {

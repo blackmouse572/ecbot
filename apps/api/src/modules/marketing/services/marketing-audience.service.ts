@@ -37,6 +37,7 @@ const VALID_VALUE: Partial<Record<F, (value: string) => boolean>> = {
     [F.PRODUCT_GROUP_ASKED]: value => isUUID(value),
     [F.PRODUCT_GROUP_BOUGHT]: value => isUUID(value),
     [F.LABEL]: value => isUUID(value),
+    [F.PAGE]: value => isUUID(value),
 };
 
 const invalid = (): BadRequestException =>
@@ -60,7 +61,8 @@ export class MarketingAudienceService {
         now: Date = new Date()
     ): Promise<MarketingAudiencePreviewResponseDto> {
         const audience = this.toAudience(dto);
-        const { reasons, channels } = await this.repository.preview(
+
+        const { reasons, channels, pages } = await this.repository.preview(
             await this.window(workspaceId, now),
             audience
         );
@@ -78,6 +80,7 @@ export class MarketingAudienceService {
                     reasons: excluded,
                 },
                 channels,
+                pages,
             },
             { excludeExtraneousValues: true }
         );

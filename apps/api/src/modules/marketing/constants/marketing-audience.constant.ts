@@ -20,6 +20,7 @@ export const MARKETING_AUDIENCE_OPERATORS: Record<F, O[]> = {
     [F.TOTAL_SPEND]: [O.AT_LEAST, O.AT_MOST],
     [F.LABEL]: [O.IN, O.NOT_IN],
     [F.CHANNEL]: [O.IN, O.NOT_IN],
+    [F.PAGE]: [O.IN, O.NOT_IN],
 };
 
 /** Operators that read `values`; the day and amount ones read `number`. */

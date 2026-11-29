@@ -16,7 +16,9 @@ import { CustomerEntity } from '@app/modules/customer/repository/entities/custom
 import { CustomerMarketingService } from '@app/modules/customer/services/customer-marketing.service';
 import {
     ENUM_MARKETING_AUDIENCE_EXCLUSION as X,
+    ENUM_MARKETING_AUDIENCE_FIELD,
     ENUM_MARKETING_AUDIENCE_MATCH,
+    ENUM_MARKETING_AUDIENCE_OPERATOR,
 } from '@app/modules/marketing/enums/marketing-audience.enum';
 import {
     ENUM_MARKETING_MESSAGE_STATUS as M,
@@ -65,7 +67,16 @@ describe('E2E — marketing sends', () => {
         lastInboundHoursAgo?: number,
         onSecondPage?: boolean
     ) => void;
+
     let firstPageId: string;
+    let secondPageId: string;
+
+    let addConversation: (
+        name: string,
+        hoursAgo: number,
+        onSecondPage: boolean
+    ) => string;
+
     let flush: () => Promise<void>;
     const hour = 3_600_000;
     const ago = (h: number) => new Date(Date.now() - h * hour);
@@ -144,7 +155,10 @@ describe('E2E — marketing sends', () => {
             slug: `lumi-outlet-${suffix}`,
             accessToken: 'token',
         });
+
         firstPageId = account.id;
+        secondPageId = secondPage.id;
+
         const chatbot = em.create(ChatbotEntity, {
             workspace,
             name: 'Lumi',
@@ -191,9 +205,41 @@ describe('E2E — marketing sends', () => {
                 conversationOf[name] = conversation.id;
                 senderOf[name] = conversation.senderId;
             }
+
             ids[name] = c.id;
         };
+
         addCustomer = customer;
+        // Another page of the same channel: its own sender id and contact point.
+        addConversation = (name, hoursAgo, onSecondPage) => {
+            const senderId = `${name}-${onSecondPage ? 'p2' : 'p1'}-${suffix}`;
+
+            const contactPoint = em.create(ContactPointEntity, {
+                workspace,
+                customer: em.getReference(CustomerEntity, ids[name]),
+                platform: A.FACEBOOK_PAGE,
+                externalSenderId: senderId,
+            });
+
+            const conversation = em.create(ConversationEntity, {
+                chatbot,
+                account: onSecondPage ? secondPage : account,
+                contactPoint,
+                senderId,
+            } as Partial<ConversationEntity> as ConversationEntity);
+
+            em.create(MessageEntity, {
+                conversation,
+                direction: ENUM_MESSAGE_DIRECTION.INBOUND,
+                authorType: ENUM_MESSAGE_AUTHOR.USER,
+                authorId: senderId,
+                text: 'shop ơi',
+                dateSent: ago(hoursAgo),
+            } as Partial<MessageEntity> as MessageEntity);
+
+            return conversation.id;
+        };
+
         flush = () => em.flush();
         customer('Lan', 2);
         customer('Tú', 1);
@@ -808,6 +854,97 @@ describe('E2E — marketing sends', () => {
             }),
         ]);
         expect(send.audience.onlyCustomerIds).toEqual([ids['Ngân']]);
+    });
+
+    it('reaches only the customers of a chosen page, and sends from that page', async () => {
+        // Long wrote only to Lumi Outlet. Yến wrote to Lumi Fashion, then
+        // later to Lumi Outlet.
+        addCustomer('Long', 1, true);
+        addCustomer('Yến', 5);
+        await flush();
+        const outletOfYen = addConversation('Yến', 1, true);
+        await flush();
+
+        const onPage = (values: string[]) => ({
+            match: ENUM_MARKETING_AUDIENCE_MATCH.ALL,
+            conditions: [
+                {
+                    field: ENUM_MARKETING_AUDIENCE_FIELD.PAGE,
+                    operator: ENUM_MARKETING_AUDIENCE_OPERATOR.IN,
+                    values,
+                },
+            ],
+        });
+
+        const preview = (audience: object) =>
+            http(ctx.app)
+                .post(
+                    `${wsBase(ctx.base)}/${workspaceId}/marketing/audiences/preview`
+                )
+                .set(...auth())
+                .send(audience);
+
+        // The preview counts reached customers per page, with its name.
+        const all = await preview({
+            match: ENUM_MARKETING_AUDIENCE_MATCH.ALL,
+            conditions: [
+                { field: 'CHANNEL', operator: 'IN', values: [A.FACEBOOK_PAGE] },
+            ],
+        });
+
+        expect(all.status).toBe(200);
+
+        const pages = all.body.data.pages as {
+            accountId: string;
+            name: string;
+            platform: A;
+            count: number;
+        }[];
+
+        expect(pages.find(p => p.accountId === secondPageId)).toMatchObject({
+            name: 'Lumi Outlet',
+            platform: A.FACEBOOK_PAGE,
+            count: 2,
+        });
+        expect(
+            pages.find(p => p.accountId === firstPageId)?.count
+        ).toBeGreaterThanOrEqual(1);
+
+        // The customer list narrows to one page.
+        const outlet = await http(ctx.app)
+            .post(
+                `${wsBase(ctx.base)}/${workspaceId}/marketing/audiences/customers`
+            )
+            .set(...auth())
+            .send({
+                ...onPage([firstPageId, secondPageId]),
+                accountId: secondPageId,
+            });
+
+        expect(outlet.status).toBe(200);
+        expect(
+            outlet.body.data.map((c: { name: string }) => c.name).sort()
+        ).toEqual(['Long', 'Yến']);
+
+        // A page of another workspace matches nobody.
+        const foreign = await preview(
+            onPage(['00000000-0000-4000-8000-000000000000'])
+        );
+
+        expect(foreign.body.data.count).toBe(0);
+
+        await inRequest(() =>
+            sends().create(workspaceId, {
+                ...offer,
+                name: 'Chỉ Lumi Fashion',
+                audience: onPage([firstPageId]),
+            })
+        );
+        expect(await ledger('Long')).toEqual([]);
+        const [yen] = await ledger('Yến');
+        // Not the Lumi Outlet chat she wrote in last.
+        expect(yen.conversation?.id).toBe(conversationOf['Yến']);
+        expect(yen.conversation?.id).not.toBe(outletOfYen);
     });
 
     it('filters Đã gửi by stage and on/off, and sorts by results', async () => {
