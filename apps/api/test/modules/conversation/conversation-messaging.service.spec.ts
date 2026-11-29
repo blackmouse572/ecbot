@@ -21,6 +21,7 @@ import { ENUM_CONVERSATION_ACTIVITY_KIND } from '../../../src/modules/conversati
 
 const mockS3 = {
     signGetUrl: jest.fn(async (key: string) => `https://s3/${key}?sig`),
+    checkItem: jest.fn(),
 };
 
 describe('ConversationMessagingService', () => {
@@ -45,7 +46,10 @@ describe('ConversationMessagingService', () => {
         type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
         sendMessage: jest.fn(),
         addReaction: jest.fn(),
-        capabilities: { reactions: { inbound: true, outbound: true } },
+        capabilities: {
+            reactions: { inbound: true, outbound: true },
+            replyTo: true,
+        },
     };
 
     const mockPlatformRegistry = {
@@ -93,6 +97,7 @@ describe('ConversationMessagingService', () => {
 
         mockPlatformRegistry.get.mockReturnValue(mockAdapter);
         mockAdapter.capabilities.reactions.outbound = true;
+        mockAdapter.capabilities.replyTo = true;
     });
 
     describe('sendOperatorReply', () => {
@@ -325,6 +330,51 @@ describe('ConversationMessagingService', () => {
                 text: 'Có ship về Đà Nẵng không shop?',
                 fromCustomer: true,
             });
+        });
+
+        it('puts the quote on the first photo only, not on the text after it', async () => {
+            mockMessageRepository.findOne.mockResolvedValue(quoted);
+            mockS3.checkItem.mockResolvedValue({ size: 1200 });
+
+            await service.sendOperatorReply(
+                'conv-1',
+                workspaceId,
+                'operator-user-id',
+                'Dạ có ạ',
+                [{ key: 'conversations/conv-1/photo.jpg' }],
+                'msg-q'
+            );
+
+            const sent = mockAdapter.sendMessage.mock.calls.map(
+                ([, , msg]) => msg
+            );
+            expect(sent).toHaveLength(2);
+            expect(sent[0].content.kind).toBe('media');
+            expect(sent[0].replyToExternalId).toBe('m_quoted');
+            expect(sent[1].content.kind).toBe('text');
+            expect(sent[1].replyToExternalId).toBeUndefined();
+        });
+
+        it('sends and stores a plain reply on a channel that cannot quote', async () => {
+            mockAdapter.capabilities.replyTo = false;
+            mockMessageRepository.findOne.mockResolvedValue(quoted);
+
+            await service.sendOperatorReply(
+                'conv-1',
+                workspaceId,
+                'operator-user-id',
+                'Dạ có ạ',
+                [],
+                'msg-q'
+            );
+
+            expect(
+                mockMessageRepository.insertPendingOutbound.mock.calls[0][2]
+                    .replyTo
+            ).toBeUndefined();
+            expect(
+                mockAdapter.sendMessage.mock.calls[0][2].replyToExternalId
+            ).toBeUndefined();
         });
 
         it('refuses a quoted message that is not in this conversation', async () => {

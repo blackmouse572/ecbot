@@ -155,9 +155,6 @@ export class ConversationMessagingService {
             conversationId,
             workspaceId
         );
-        const replyTo = replyToMessageId
-            ? await this.quotedMessage(conversationId, replyToMessageId)
-            : undefined;
 
         // Only files stored for this conversation, and either one file or up
         // to 10 photos, as the reply box allows.
@@ -178,6 +175,12 @@ export class ConversationMessagingService {
 
         const account = conversation.account as AccountEntity;
         const clientNonce = uuidV4();
+        // Store a quote only where the channel shows one; elsewhere the reply
+        // goes out, and is kept, as a plain message.
+        const replyTo =
+            replyToMessageId && this.canQuote(account)
+                ? await this.quotedMessage(conversationId, replyToMessageId)
+                : undefined;
 
         const message = await this.messageRepository.insertPendingOutbound(
             conversationId,
@@ -230,6 +233,15 @@ export class ConversationMessagingService {
         }
 
         return message;
+    }
+
+    private canQuote(account: AccountEntity): boolean {
+        try {
+            return !!this.platformRegistry.get(account.type).capabilities
+                .replyTo;
+        } catch {
+            return false;
+        }
     }
 
     /** The message an operator reply quotes; it must be in this
