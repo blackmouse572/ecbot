@@ -462,3 +462,42 @@ describe('ResendProvider.sendWelcome', () => {
         );
     });
 });
+
+// Account and sign-in emails come from the onboarding address; alerts about
+// an account that already exists come from the notification address.
+describe('ResendProvider sender address', () => {
+    const sendEmail = jest.fn();
+    const values: Record<string, any> = {
+        'email.fromEmail': 'Ecbot <onboarding@ecbot.dev>',
+        'email.notificationFromEmail': 'Ecbot <notification@ecbot.dev>',
+        'home.name': 'Ecbot',
+        'home.url': 'https://app.ecbot.dev',
+        'app.timezone': 'Asia/Ho_Chi_Minh',
+    };
+    const config = { get: (key: string) => values[key] } as any;
+    const provider = new ResendProvider(
+        { sendEmail } as any,
+        config,
+        new HelperDateService(config)
+    );
+    const user = { name: 'Linh', email: 'linh@b.com' };
+    const from = () => sendEmail.mock.calls[0][0].from;
+
+    beforeEach(() => {
+        sendEmail.mockReset();
+        sendEmail.mockResolvedValue({ error: null });
+    });
+
+    it('sends the welcome email from the onboarding address', async () => {
+        await provider.sendWelcome(user);
+        expect(from()).toBe('Ecbot <onboarding@ecbot.dev>');
+    });
+
+    it.each([
+        ['password changed', () => provider.sendChangePassword(user)],
+        ['account suspended', () => provider.sendAccountBanned(user)],
+    ])('sends the %s email from the notification address', async (_, send) => {
+        await send();
+        expect(from()).toBe('Ecbot <notification@ecbot.dev>');
+    });
+});
