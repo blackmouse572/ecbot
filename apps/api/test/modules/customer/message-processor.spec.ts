@@ -25,6 +25,8 @@ describe('MessageProcessorService — Customer + ContactPoint wiring (#172)', ()
     };
     const messageRepository = {
         upsertByExternalId: jest.fn(),
+        // The sender has written before, so a fresh stamp is respected.
+        findLatestInbound: jest.fn().mockResolvedValue({ id: 'm-older' }),
         insertPendingOutbound: jest.fn(),
         markOutboundSent: jest.fn(),
         markOutboundFailed: jest.fn(),

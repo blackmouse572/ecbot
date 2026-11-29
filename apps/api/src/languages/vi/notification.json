@@ -90,6 +90,7 @@
             "keyword_trigger": "Khách hàng muốn nói chuyện với nhân viên",
             "fallback_threshold": "Trợ lý không trả lời được nhiều tin nhắn liên tiếp",
             "tag_trigger": "Khách hàng được gắn thẻ cần nhân viên hỗ trợ",
+            "marketing_step": "Một lần gửi tiếp thị chuyển khách này cho nhân viên",
             "other": "Trợ lý gặp một tin nhắn không nên tự trả lời"
         }
     },

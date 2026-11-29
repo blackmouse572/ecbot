@@ -71,6 +71,7 @@ export class WhatsAppPlatformAdapter extends PlatformAdapter {
         typing: false,
         freeMessageWindowHours: 24,
         markRead: false,
+        replyTo: true,
         // WhatsApp takes JPEG and PNG images up to 5 MB and documents up to 100 MB.
         uploads: uploadLimits(['image/jpeg', 'image/png'], true),
     };
@@ -341,7 +342,12 @@ export class WhatsAppPlatformAdapter extends PlatformAdapter {
         const res = await this.post<WhatsAppSendResponse>(
             account,
             senderId,
-            this.renderMessage(msg),
+            {
+                ...(msg.replyToExternalId && {
+                    context: { message_id: msg.replyToExternalId },
+                }),
+                ...this.renderMessage(msg),
+            },
             'WhatsApp sendMessage'
         );
         return { externalId: res.messages[0].id };

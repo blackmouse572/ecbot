@@ -6,6 +6,7 @@ import {
     IsDefined,
     IsOptional,
     IsString,
+    IsUUID,
     MaxLength,
     ValidateNested,
 } from 'class-validator';
@@ -36,4 +37,14 @@ export class ConversationWorkspaceSendMessageRequestDto {
     @ValidateNested({ each: true })
     @Type(() => ChatAttachmentRequestDto)
     attachments?: ChatAttachmentRequestDto[];
+
+    @ApiProperty({
+        required: false,
+        description:
+            "The conversation message this reply quotes. Only on channels where the conversation's `canReplyTo` is true; elsewhere the reply goes without the quote.",
+        example: '0b5f2c1e-8a7d-4f3b-9c2e-1d4a6b8e9f01',
+    })
+    @IsOptional()
+    @IsUUID()
+    replyToMessageId?: string;
 }

@@ -1,12 +1,14 @@
 import "@/styles/chat-bubble.css";
 import {
   ArrowPath,
+  ArrowUturnLeft,
   BellAlert,
   ExclamationCircle,
   FaceSmile,
   Sparkle2Solid,
 } from "@medusajs/icons";
-import { IconButton, Text, Tooltip, clx } from "@medusajs/ui";
+import { IconButton, Text, Tooltip, clx, toast } from "@medusajs/ui";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Marker,
@@ -24,10 +26,14 @@ import type {
   ReactToMessageAction,
 } from "@/hooks/api/conversations";
 import type { ChatToolCall, MessageAttachment } from "@/types/chat-message";
+import { useLongPress } from "@/hooks/use-long-press";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { MessageActionsSheet } from "./message-actions-sheet";
 import { MessageAttachments } from "./message-attachments";
 import { MessageNoReply } from "./message-no-reply";
 import { MessageQuote } from "./message-quote";
 import { POLICY_URL } from "./reaction-window";
+import { SwipeToReply } from "./swipe-to-reply";
 
 // Telegram's allowed-reaction set is a superset supported across the
 // Messenger/Telegram/Zalo adapters we outbound-react through today.
@@ -62,6 +68,8 @@ interface Props {
     emoji: string,
     action: ReactToMessageAction,
   ) => void;
+  /** Quote this message in the reply box. Absent where the channel can't. */
+  onReply?: (message: MessageGetResponseDto) => void;
 }
 
 const authorKey = (type: MessageAuthorType) => {
@@ -112,8 +120,14 @@ export const MessageBubble = ({
   canReact,
   reactionWindowClosed,
   onReact,
+  onReply,
 }: Props) => {
   const { t, i18n } = useTranslation();
+  const isTouch = useMediaQuery("(pointer: coarse)");
+  const [pressed, setPressed] = useState<DOMRect | null>(null);
+  const longPress = useLongPress((el) =>
+    setPressed(el.getBoundingClientRect()),
+  );
   const isInbound = message.direction === "INBOUND";
   const isFailed = message.status === "FAILED";
   const isPending = message.status === "PENDING";
@@ -206,6 +220,71 @@ export const MessageBubble = ({
     />
   );
 
+  // Only a message the platform has can be quoted there.
+  const reply =
+    onReply && message.externalId && !isPending
+      ? () => onReply(message)
+      : undefined;
+  const reactable = !!canReact && !reactionWindowClosed && !!onReact;
+  const copy = message.text
+    ? () =>
+        navigator.clipboard
+          ?.writeText(message.text ?? "")
+          .then(() => toast.success(t("conversations.reply.copied")))
+          .catch(() => undefined)
+    : undefined;
+  const hasActions = !!reply || reactable || !!copy;
+
+  const replyTrigger = reply && (
+    <Tooltip content={t("conversations.reply.action")}>
+      <IconButton
+        size="2xsmall"
+        variant="transparent"
+        onClick={reply}
+        aria-label={t("conversations.reply.action")}
+        className="opacity-0 transition-opacity group-focus-within/message:opacity-100 group-hover/message:opacity-100"
+      >
+        <ArrowUturnLeft />
+      </IconButton>
+    </Tooltip>
+  );
+
+  const bubble = message.text ? (
+    <MessageContent
+      className={clx(
+        "chat-bubble whitespace-pre-wrap",
+        bubbleTone(message),
+        isPending && "opacity-70",
+        isFailed && "chat-bubble--failed opacity-80",
+      )}
+    >
+      {message.text}
+    </MessageContent>
+  ) : (
+    <MessageAttachments
+      attachments={attachments}
+      align={isInbound ? "start" : "end"}
+      storyReply={storyReply}
+    />
+  );
+
+  const row = (
+    <div
+      className={clx(
+        // Positioned so the bubble paints over the quote it tucks into.
+        "relative flex w-full items-center gap-1",
+        isInbound ? "justify-start" : "justify-end",
+      )}
+      {...(hasActions && longPress)}
+    >
+      {!isInbound && replyTrigger}
+      {!isInbound && reactTrigger}
+      {bubble}
+      {isInbound && reactTrigger}
+      {isInbound && replyTrigger}
+    </div>
+  );
+
   return (
     <Message from={role} id={id}>
       {showTrace && (
@@ -250,36 +329,28 @@ export const MessageBubble = ({
           storyReply={storyReply}
         />
       )}
-      {/* The picker sits on the bubble's inner side so it never gets pushed
-          against the viewport edge. */}
-      <div
-        className={clx(
-          // Positioned so the bubble paints over the quote it tucks into.
-          "relative flex w-full items-center gap-1",
-          isInbound ? "justify-start" : "justify-end",
-        )}
-      >
-        {!isInbound && reactTrigger}
-        {message.text ? (
-          <MessageContent
-            className={clx(
-              "chat-bubble whitespace-pre-wrap",
-              bubbleTone(message),
-              isPending && "opacity-70",
-              isFailed && "chat-bubble--failed opacity-80",
-            )}
-          >
-            {message.text}
-          </MessageContent>
-        ) : (
-          <MessageAttachments
-            attachments={attachments}
-            align={isInbound ? "start" : "end"}
-            storyReply={storyReply}
-          />
-        )}
-        {isInbound && reactTrigger}
-      </div>
+      {/* The picker and Reply sit on the bubble's inner side so they never
+          get pushed against the viewport edge. */}
+      {reply && isTouch ? (
+        <SwipeToReply align={isInbound ? "start" : "end"} onReply={reply}>
+          {row}
+        </SwipeToReply>
+      ) : (
+        row
+      )}
+      {pressed && (
+        <MessageActionsSheet
+          anchor={pressed}
+          align={isInbound ? "start" : "end"}
+          quickReactions={reactable ? QUICK_REACTIONS : undefined}
+          onReact={handleReact}
+          onReply={reply}
+          onCopy={copy}
+          onClose={() => setPressed(null)}
+        >
+          {bubble}
+        </MessageActionsSheet>
+      )}
       {message.text && (
         <MessageAttachments
           attachments={others}

@@ -70,6 +70,7 @@ import {
 import { MarketingSendDraftResponseDto } from '../dtos/response/marketing-send.draft.response.dto';
 import { ENUM_MARKETING_TODO } from '../enums/marketing-overview.enum';
 import { ENUM_MARKETING_SEND_MODE } from '../enums/marketing-send.enum';
+import { IMarketingStep } from '../interfaces/marketing-step.interface';
 import { MarketingSendEntity } from '../repository/entities/marketing-send.entity';
 import { MarketingDraftService } from '../services/marketing-draft.service';
 import { MarketingSendService } from '../services/marketing-send.service';
@@ -101,10 +102,33 @@ export class MarketingSendWorkspaceController {
         @AuthJwtPayload('user', UserParsePipe) user: UserEntity,
         @Body() body: MarketingSendCreateRequestDto
     ): Promise<IResponse<MarketingSendGetResponseDto>> {
-        const { name, mode, text, imageUrl, ...audience } = body;
+        const {
+            name,
+            mode,
+            text,
+            imageUrl,
+            buttons,
+            followUps,
+            steps,
+            stopOnOrder,
+            stopOnReply,
+            ...audience
+        } = body;
         const send = await this.sendService.create(
             workspace.id,
-            { name, mode, text, imageUrl, audience },
+            {
+                name,
+                mode,
+                text,
+                imageUrl,
+                buttons,
+                followUps,
+                // Checked step by step in the service (marketingStepsError).
+                steps: steps as IMarketingStep[] | undefined,
+                stopOnOrder,
+                stopOnReply,
+                audience,
+            },
             user.id
         );
         await this.log(user, workspace, ENUM_ACTIVITY_ACTION.CREATE, send);

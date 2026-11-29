@@ -542,6 +542,23 @@ export class ReplyGenerationService {
         );
     }
 
+    /** What a marketing "Gửi tin tiếp" button sends, as the shop wrote it. */
+    async sendFollowReply(
+        chatbot: any,
+        account: any,
+        senderId: string,
+        conversationId: string,
+        text: string
+    ): Promise<boolean> {
+        return this.sendBotText(
+            chatbot,
+            account,
+            senderId,
+            conversationId,
+            text
+        );
+    }
+
     private async sendBotText(
         chatbot: any,
         account: any,

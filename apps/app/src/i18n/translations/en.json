@@ -2651,6 +2651,14 @@
       "yours": "Replying to your message",
       "theirs": "Replying to their own message",
       "unknown": "Replying to an earlier message"
+    },
+    "reply": {
+      "action": "Reply",
+      "replyingTo": "Replying to {{name}}",
+      "cancel": "Cancel reply",
+      "menu": "Message actions",
+      "copied": "Copied",
+      "you": "your message"
     }
   },
   "customers": {

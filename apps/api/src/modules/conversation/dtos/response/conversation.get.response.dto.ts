@@ -128,6 +128,14 @@ export class ConversationGetResponseDto {
     canReact: boolean = false;
 
     @Expose()
+    @ApiProperty({
+        description:
+            "Whether an operator reply can quote one of the conversation's messages on this channel.",
+        default: false,
+    })
+    canReplyTo: boolean = false;
+
+    @Expose()
     @Type(() => ConversationUploadsResponseDto)
     @ApiProperty({
         type: () => ConversationUploadsResponseDto,

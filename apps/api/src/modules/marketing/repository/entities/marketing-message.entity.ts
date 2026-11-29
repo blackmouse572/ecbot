@@ -14,6 +14,7 @@ import {
     ENUM_MARKETING_MESSAGE_STATUS,
     ENUM_MARKETING_SKIP_REASON,
 } from '../../enums/marketing-send.enum';
+import { MarketingJourneyEntity } from './marketing-journey.entity';
 import { MarketingSendEntity } from './marketing-send.entity';
 
 export const MarketingMessageTableName = 'marketing_messages';
@@ -26,11 +27,13 @@ export const MarketingMessageTableName = 'marketing_messages';
 @Index({ properties: ['workspace'] })
 @Index({ properties: ['customer', 'sentAt'] })
 @Index({ properties: ['send'] })
-// One offer a day: a second QUEUED or SENT row for the same customer and day
-// is refused, whichever send it comes from.
+@Index({ properties: ['journey'] })
+// One offer a day: a second QUEUED or SENT Tin 1 for the same customer and
+// day is refused, whichever send it comes from. A send's later messages
+// (Tin 2 on) follow the steps the customer is already in.
 @Index({
     name: 'marketing_messages_customer_id_send_day_unique',
-    expression: `create unique index "marketing_messages_customer_id_send_day_unique" on "marketing_messages" ("customer_id", "send_day") where "status" in ('QUEUED', 'SENT')`,
+    expression: `create unique index "marketing_messages_customer_id_send_day_unique" on "marketing_messages" ("customer_id", "send_day") where "status" in ('QUEUED', 'SENT') and "message_index" = 0`,
 })
 export class MarketingMessageEntity extends DatabaseEntityBase {
     @ManyToOne(() => WorkspaceEntity)
@@ -49,6 +52,17 @@ export class MarketingMessageEntity extends DatabaseEntityBase {
     // Erasing a customer erases their offers with them.
     @ManyToOne(() => CustomerEntity, { deleteRule: 'cascade' })
     customer: CustomerEntity;
+
+    /** The steps that sent it, for a Tạo tuỳ chỉnh send. */
+    @ManyToOne(() => MarketingJourneyEntity, {
+        nullable: true,
+        deleteRule: 'cascade',
+    })
+    journey?: MarketingJourneyEntity | null;
+
+    /** Which of the send's messages: 0 is Tin 1, 1 is Tin 2. */
+    @Property({ type: 'smallint', default: 0 })
+    messageIndex: number = 0;
 
     @Enum({ items: () => ENUM_ACCOUNT_TYPE, nullable: true })
     channel?: ENUM_ACCOUNT_TYPE | null;

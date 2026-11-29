@@ -11,9 +11,11 @@ import {
 import { ConfigService } from '@nestjs/config';
 import {
     AdapterCapabilities,
+    Button,
     OutboundMessage,
     decodeActionPayload,
     encodeActionPayload,
+    isTextCard,
 } from '../../interfaces/message-model';
 import {
     PlatformConversation,
@@ -45,6 +47,7 @@ import {
 const GRAPH_API_BASE = 'https://graph.facebook.com';
 const DEFAULT_API_VERSION = 'v21.0';
 const MESSAGE_LIMIT = 2000;
+const BUTTON_TEMPLATE_TEXT_LIMIT = 640;
 
 // Webhook `object` per Meta product, for the ones that reach this adapter by
 // mistake. Messenger is `page`; these carry their own callback URL.
@@ -68,6 +71,7 @@ export class MessengerPlatformAdapter extends PlatformAdapter {
         typing: true,
         freeMessageWindowHours: 24,
         markRead: true,
+        replyTo: true,
         // Messenger shows JPEG, PNG and GIF photos and takes any file up to 25 MB.
         uploads: uploadLimits(['image/jpeg', 'image/png', 'image/gif'], true),
     };
@@ -484,6 +488,9 @@ export class MessengerPlatformAdapter extends PlatformAdapter {
                 recipient: { id: senderId },
                 message,
                 messaging_type: 'RESPONSE',
+                ...(msg.replyToExternalId && {
+                    reply_to: { mid: msg.replyToExternalId },
+                }),
             },
             { access_token: this.token(account) }
         );
@@ -524,6 +531,22 @@ export class MessengerPlatformAdapter extends PlatformAdapter {
                     payload: { url: c.url, is_reusable: false },
                 },
             };
+        } else if (isTextCard(c.card)) {
+            // Text with buttons → button template, which keeps 640 characters
+            // where a generic template keeps 80.
+            message = {
+                attachment: {
+                    type: 'template',
+                    payload: {
+                        template_type: 'button',
+                        text: this.truncateGraphemes(
+                            c.card.body ?? '',
+                            BUTTON_TEMPLATE_TEXT_LIMIT
+                        ),
+                        buttons: c.card.buttons!.map(b => this.renderButton(b)),
+                    },
+                },
+            };
         } else {
             // card → generic template
             const card = c.card;
@@ -533,19 +556,7 @@ export class MessengerPlatformAdapter extends PlatformAdapter {
                 image_url: card.imageUrl,
             };
             if (card.buttons?.length) {
-                el.buttons = card.buttons.map(b =>
-                    b.kind === 'link'
-                        ? {
-                              type: 'web_url',
-                              title: b.label,
-                              url: b.url,
-                          }
-                        : {
-                              type: 'postback',
-                              title: b.label,
-                              payload: encodeActionPayload(b.id, b.value),
-                          }
-                );
+                el.buttons = card.buttons.map(b => this.renderButton(b));
             }
             message = {
                 attachment: {
@@ -567,6 +578,16 @@ export class MessengerPlatformAdapter extends PlatformAdapter {
         }
 
         return message;
+    }
+
+    private renderButton(b: Button): Record<string, unknown> {
+        return b.kind === 'link'
+            ? { type: 'web_url', title: b.label, url: b.url }
+            : {
+                  type: 'postback',
+                  title: b.label,
+                  payload: encodeActionPayload(b.id, b.value),
+              };
     }
 
     private truncate(t: string): string {

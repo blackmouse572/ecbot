@@ -5,7 +5,10 @@ import { ConversationEntity } from '@app/modules/conversation/repository/entitie
 import { ConversationRepository } from '@app/modules/conversation/repository/repositories/conversation.repository';
 import { MessageRepository } from '@app/modules/conversation/repository/repositories/message.repository';
 import { ENUM_SEND_FAILURE } from '@app/modules/platform/constants/channel-health.constant';
-import { OutboundMessage } from '@app/modules/platform/interfaces/message-model';
+import {
+    Button,
+    OutboundMessage,
+} from '@app/modules/platform/interfaces/message-model';
 import { PlatformAdapterRegistry } from '@app/modules/platform/services/platform-adapter.registry';
 import { classifySendError } from '@app/modules/platform/utils/send-failure.util';
 import { ENUM_FEATURE_FLAG } from '@app/modules/feature-flag/enums/feature-flag.enum';
@@ -31,12 +34,20 @@ import {
     MARKETING_SEND_PER_ACCOUNT_PER_MINUTE,
     MARKETING_SEND_QUEUE,
     MARKETING_SEND_TASK_PREFIX,
+    MARKETING_FOLLOW_ACTION_ID,
     MARKETING_STOP_ACTION_ID,
     MARKETING_STOP_HINT,
     MARKETING_STOP_LABEL,
+    MARKETING_TEXT_NAME,
     MARKETING_TEXT_PRODUCT,
 } from '../constants/marketing-send.constant';
 import { MarketingSendUpdateRequestDto } from '../dtos/request/marketing-send.update.request.dto';
+import { IMarketingFollowUp } from '../interfaces/marketing-step.interface';
+import { MarketingJourneyRepository } from '../repository/repositories/marketing-journey.repository';
+import {
+    marketingMessage,
+    marketingStepsError,
+} from '../utils/marketing-step.util';
 import {
     MarketingSendGetResponseDto,
     MarketingSendListResponseDto,
@@ -83,6 +94,7 @@ export class MarketingSendService {
     constructor(
         private readonly sendRepository: MarketingSendRepository,
         private readonly marketingMessageRepository: MarketingMessageRepository,
+        private readonly journeyRepository: MarketingJourneyRepository,
         private readonly audienceService: MarketingAudienceService,
         private readonly settingsService: MarketingSettingsService,
         private readonly conversationRepository: ConversationRepository,
@@ -104,6 +116,28 @@ export class MarketingSendService {
         createdBy?: string,
         now: Date = new Date()
     ): Promise<MarketingSendEntity> {
+        const buttons = input.buttons ?? [];
+        const followUps = input.followUps ?? [];
+        const stepsError =
+            input.steps &&
+            marketingStepsError(input.steps, followUps.length + 1);
+        if (stepsError) {
+            throw new BadRequestException({
+                statusCode: 400,
+                message: stepsError,
+            });
+        }
+        // Each button opens a link or sends a message, never both.
+        if (
+            [buttons, ...followUps.map(f => f.buttons ?? [])]
+                .flat()
+                .some(b => !!b.url === !!b.reply)
+        ) {
+            throw new BadRequestException({
+                statusCode: 400,
+                message: 'marketingSend.error.buttonsInvalid',
+            });
+        }
         const audience = this.audienceService.toAudience(input.audience);
         const preview = await this.audienceService.preview(
             workspaceId,
@@ -125,6 +159,11 @@ export class MarketingSendService {
             audience,
             text: input.text,
             imageUrl: input.imageUrl ?? null,
+            buttons,
+            followUps,
+            steps: input.steps ?? null,
+            stopOnOrder: input.stopOnOrder ?? true,
+            stopOnReply: input.stopOnReply ?? true,
             excluded: Object.fromEntries(
                 preview.excluded.reasons
                     .filter(r => r.count > 0)
@@ -187,9 +226,9 @@ export class MarketingSendService {
     }
 
     /**
-     * Plans one run and queues a task per customer it can reach for free.
-     * Who is skipped, and why, is kept with the send. An AUTO run leaves
-     * out who this send already reached.
+     * One run: the customers it reaches get Tin 1 now, or with steps (#506)
+     * start them, the scheduler taking each through. An AUTO run leaves out
+     * who this send already reached.
      */
     private async run(send: MarketingSendEntity, now: Date): Promise<void> {
         const workspaceId = send.workspace.id;
@@ -198,6 +237,39 @@ export class MarketingSendService {
             send.audience,
             now,
             send.mode === ENUM_MARKETING_SEND_MODE.AUTO ? send.id : undefined
+        );
+        if (send.steps) {
+            await this.journeyRepository.start(
+                workspaceId,
+                send.id,
+                customerIds,
+                now
+            );
+            return;
+        }
+        await this.dispatch(
+            send,
+            customerIds.map(customerId => ({ customerId })),
+            0,
+            now
+        );
+    }
+
+    /**
+     * Plans one of the send's messages (0 = Tin 1) for these customers and
+     * queues a task per customer it can reach for free. Who is skipped, and
+     * why, is kept with the send. Returns the customers it queued.
+     */
+    async dispatch(
+        send: MarketingSendEntity,
+        recipients: { customerId: string; journeyId?: string }[],
+        messageIndex: number,
+        now: Date
+    ): Promise<Set<string>> {
+        const workspaceId = send.workspace.id;
+        const customerIds = recipients.map(r => r.customerId);
+        const journeyOf = new Map(
+            recipients.map(r => [r.customerId, r.journeyId ?? null])
         );
         const rules = await this.settingsService.rules(workspaceId);
         const sendAt = marketingSendAt(
@@ -215,22 +287,26 @@ export class MarketingSendService {
                 channel => this.windowHours(channel),
                 sendAt
             );
+            const of = {
+                customerId,
+                sendDay,
+                journeyId: journeyOf.get(customerId),
+                messageIndex,
+            };
             return 'skip' in route
                 ? {
-                      customerId,
+                      ...of,
                       channel: route.channel ?? null,
                       conversationId: null,
                       status: S.SKIPPED as const,
                       skipReason: route.skip,
-                      sendDay,
                   }
                 : {
-                      customerId,
+                      ...of,
                       channel: route.channel,
                       conversationId: route.conversationId,
                       status: S.QUEUED as const,
                       skipReason: null,
-                      sendDay,
                   };
         });
         // A crash between this write and the last task leaves those rows
@@ -265,6 +341,7 @@ export class MarketingSendService {
             );
             return {
                 id: row.id,
+                customerId: row.customerId,
                 at: new Date(sendAt.getTime() + minutes * 60_000),
             };
         });
@@ -284,6 +361,7 @@ export class MarketingSendService {
                     .map(row => this.enqueue(row.id, row.at))
             );
         }
+        return new Set(inHours.map(r => r.customerId));
     }
 
     /** Cloud Tasks: sends one queued offer, unless it should no longer go. */
@@ -489,6 +567,11 @@ export class MarketingSendService {
             active: send.active,
             text: send.text,
             imageUrl: send.imageUrl ?? null,
+            buttons: send.buttons ?? [],
+            followUps: send.followUps ?? [],
+            steps: send.steps ?? null,
+            stopOnOrder: send.stopOnOrder,
+            stopOnReply: send.stopOnReply,
             ...send.audience,
             createdAt: send.createdAt,
         };
@@ -611,21 +694,22 @@ export class MarketingSendService {
             imageUrl?: string;
         }[] = [];
 
+        const content = this.content(row);
         // The product the customer asked about, or bought for a bought
-        // stage, names {product}; its photo goes when the send has none.
+        // stage, names {product}; its photo goes when the message has none.
         const product =
-            row.send.text.includes(MARKETING_TEXT_PRODUCT) || !row.send.imageUrl
+            content.text.includes(MARKETING_TEXT_PRODUCT) || !content.imageUrl
                 ? await this.marketingMessageRepository.productFor(
                       row.customer.id,
                       this.aboutPurchase(row.send.audience)
                   )
                 : null;
         const offer = marketingText(
-            row.send.text,
+            content.text,
             { name: row.customer.name, product: product?.name },
             language
         );
-        const imageUrl = row.send.imageUrl ?? product?.imageUrl;
+        const imageUrl = content.imageUrl ?? product?.imageUrl;
         if (imageUrl) {
             messages.push({
                 outbound: {
@@ -647,13 +731,41 @@ export class MarketingSendService {
             MARKETING_STOP_HINT[language] ??
             MARKETING_STOP_HINT[DEFAULT_LANGUAGE]
         )(keyword);
+        // Buttons go on a card where the channel shows them. Elsewhere a
+        // link becomes a line under the offer and a follow button is left out.
+        const buttons = content.buttons ?? [];
+        const cardButtons: Button[] = adapter.capabilities.buttons
+            ? buttons.map((b, i) =>
+                  b.url
+                      ? { kind: 'link', label: b.label, url: b.url }
+                      : {
+                            kind: 'postback',
+                            id: MARKETING_FOLLOW_ACTION_ID,
+                            label: b.label,
+                            value: `${row.send.id}:${row.messageIndex ?? 0}:${i}`,
+                        }
+              )
+            : [];
+        const body = cardButtons.length
+            ? offer
+            : [
+                  offer,
+                  ...buttons
+                      .filter(b => b.url)
+                      .map(b => `${b.label}: ${b.url}`),
+              ].join('\n');
         const text =
             tap && account.type !== ENUM_ACCOUNT_TYPE.ZALO_PAGE
-                ? offer
-                : `${offer}\n\n${hint}`;
+                ? body
+                : `${body}\n\n${hint}`;
         messages.push({
             outbound: {
-                content: { kind: 'text', text },
+                content: cardButtons.length
+                    ? {
+                          kind: 'card',
+                          card: { body: text, buttons: cardButtons },
+                      }
+                    : { kind: 'text', text },
                 fallbackText: text,
                 ...(tap && {
                     quickReplies: [
@@ -700,6 +812,49 @@ export class MarketingSendService {
                 throw error;
             }
         }
+    }
+
+    /** The message a row sends: Tin 1, or a follow-up the steps picked. */
+    private content(row: MarketingMessageEntity): IMarketingFollowUp {
+        const index = row.messageIndex ?? 0;
+        return marketingMessage(row.send, index) ?? { text: '' };
+    }
+
+    /**
+     * What a "Gửi tin tiếp" button sends back, from the postback value
+     * `sendId:messageIndex:buttonIndex`. Null for a link button, or for a
+     * send that was deleted or no longer has that button.
+     */
+    async followReply(
+        value: string,
+        workspaceId: string,
+        customerId: string | undefined,
+        language: string
+    ): Promise<string | null> {
+        const [sendId, message, button] = value.split(':');
+        if (!sendId || button === undefined) return null;
+        const send = await this.sendRepository.findOne(
+            { id: sendId, workspace: workspaceId },
+            { populate: [] }
+        );
+        const reply =
+            send &&
+            marketingMessage(send, Number(message))?.buttons?.[Number(button)]
+                ?.reply;
+        if (!reply) return null;
+        // {name} and {product} are filled in as in the offer itself.
+        const name =
+            customerId && reply.includes(MARKETING_TEXT_NAME)
+                ? await this.marketingMessageRepository.customerName(customerId)
+                : null;
+        const product =
+            customerId && reply.includes(MARKETING_TEXT_PRODUCT)
+                ? await this.marketingMessageRepository.productFor(
+                      customerId,
+                      this.aboutPurchase(send.audience)
+                  )
+                : null;
+        return marketingText(reply, { name, product: product?.name }, language);
     }
 
     private async finish(

@@ -24,6 +24,7 @@ describe('MessageProcessorService — sender name from the webhook', () => {
     };
     const messageRepository = {
         upsertByExternalId: jest.fn(),
+        findLatestInbound: jest.fn(),
         insertPendingOutbound: jest.fn(),
         markOutboundSent: jest.fn(),
         markOutboundFailed: jest.fn(),
@@ -89,6 +90,7 @@ describe('MessageProcessorService — sender name from the webhook', () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
+        messageRepository.findLatestInbound.mockResolvedValue(null);
         const mockModuleRef = { get: jest.fn(() => conversationService) };
         processor = new MessageProcessorService(
             accountService as any,
@@ -162,5 +164,92 @@ describe('MessageProcessorService — sender name from the webhook', () => {
             'conv-existing',
             expect.objectContaining({ senderName: 'Alice' })
         );
+    });
+    // A page-first conversation is looked up on the page's own message,
+    // before Instagram allows it, and that empty lookup starts the retry
+    // window. The customer's first message must not wait it out.
+    describe('a conversation still missing its name', () => {
+        const justTried = new Date(Date.now() - 60 * 1000);
+        const namelessConversation = {
+            id: 'conv-existing',
+            status: ENUM_CONVERSATION_STATUS.OPEN,
+            botEnabled: true,
+            senderId: 'sender-fb-1',
+            senderName: null,
+            senderProfileFetchedAt: justTried,
+            fallbackCount: 0,
+        };
+
+        beforeEach(() => {
+            conversationService.findOrCreate.mockResolvedValue(
+                namelessConversation
+            );
+            adapterMessaging.fetchSenderProfile.mockResolvedValue({
+                id: 'sender-fb-1',
+                name: 'Bảo Mỹ',
+            });
+        });
+
+        it('looks the customer up on their first message, inside the retry window', async () => {
+            await processor.process(baseEvent);
+
+            expect(adapterMessaging.fetchSenderProfile).toHaveBeenCalled();
+            expect(
+                conversationService.updateSenderProfile
+            ).toHaveBeenCalledWith(
+                'conv-existing',
+                expect.objectContaining({ senderName: 'Bảo Mỹ' })
+            );
+        });
+
+        // A lookup that can never succeed costs one extra call per
+        // conversation, not one per message.
+        it('keeps the window once the customer has written before', async () => {
+            messageRepository.findLatestInbound.mockResolvedValue({
+                id: 'm-older',
+            });
+
+            await processor.process(baseEvent);
+
+            expect(adapterMessaging.fetchSenderProfile).not.toHaveBeenCalled();
+        });
+
+        it('keeps the window for imported history', async () => {
+            await processor.process({ ...baseEvent, replayed: true });
+
+            expect(adapterMessaging.fetchSenderProfile).not.toHaveBeenCalled();
+        });
+
+        it("keeps the window for the page's own messages", async () => {
+            await processor.process({
+                ...baseEvent,
+                kind: 'echo',
+                text: 'Hi, how can we help?',
+            });
+
+            expect(adapterMessaging.fetchSenderProfile).not.toHaveBeenCalled();
+        });
+
+        it('keeps the window once the customer has a name', async () => {
+            conversationService.findOrCreate.mockResolvedValue({
+                ...namelessConversation,
+                senderName: 'Alice',
+            });
+
+            await processor.process(baseEvent);
+
+            expect(adapterMessaging.fetchSenderProfile).not.toHaveBeenCalled();
+        });
+
+        it('keeps the window on anonymous channels, which never get a name', async () => {
+            accountService.findOne.mockResolvedValue({
+                ...accountFixture,
+                type: ENUM_ACCOUNT_TYPE.WEBSITE_WIDGET,
+            });
+
+            await processor.process(baseEvent);
+
+            expect(adapterMessaging.fetchSenderProfile).not.toHaveBeenCalled();
+        });
     });
 });

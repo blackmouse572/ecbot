@@ -19,6 +19,8 @@ import { MessageRepository } from '@app/modules/conversation/repository/reposito
 import { HandoffIntentService } from './handoff-intent.service';
 import { shouldHandOff } from '../utils/handoff-decision.util';
 import { CustomerMarketingService } from '@app/modules/customer/services/customer-marketing.service';
+import { MARKETING_FOLLOW_ACTION_ID } from '@app/modules/marketing/constants/marketing-send.constant';
+import { MarketingSendService } from '@app/modules/marketing/services/marketing-send.service';
 import { TrackedLinkAttributionService } from '@app/modules/customer/services/tracked-link-attribution.service';
 import { ReplyGenerationService } from './reply-generation.service';
 import { ConversationService } from '@app/modules/conversation/services/conversation.service';
@@ -45,6 +47,7 @@ import {
     SENDER_PROFILE_EMPTY_RETRY_MS,
     SENDER_PROFILE_STALE_MS,
 } from '../constants/sender-profile.constant';
+import { ANONYMOUS_CHANNELS } from '../../customer/constants/customer.constant';
 import { ConversationEntity } from '@app/modules/conversation/repository/entities/conversation.entity';
 import { opensChatOnly } from '../utils/referral.util';
 
@@ -250,8 +253,13 @@ export class MessageProcessorService implements OnModuleInit {
         }
 
         // For action events (postback/quick_reply), use the action value as the
-        // effective message text so persistence + debounce work unchanged.
-        const effectiveText = event.action?.value ?? event.text ?? '';
+        // effective message text so persistence + debounce work unchanged. A
+        // marketing follow button's value only says which button it was: the
+        // customer's message is its label.
+        const followTap = event.action?.id === MARKETING_FOLLOW_ACTION_ID;
+        const effectiveText = followTap
+            ? (event.text ?? '')
+            : (event.action?.value ?? event.text ?? '');
 
         // Dispatch to a registered handler first; if handled, stop here. A
         // replayed button press is history: its handler already ran, or the
@@ -286,7 +294,8 @@ export class MessageProcessorService implements OnModuleInit {
             event,
             conversation,
             contactPoint?.id,
-            customerId
+            customerId,
+            true
         );
 
         const inbound = event.externalMessageId
@@ -377,6 +386,31 @@ export class MessageProcessorService implements OnModuleInit {
                     account,
                     event.senderId,
                     conversation.id
+                );
+            return;
+        }
+
+        // A "Gửi tin tiếp" button under an offer: the bot sends the message
+        // the shop wrote for it, in place of an agent reply.
+        const followReply =
+            followTap && event.action?.value
+                ? await this.marketingFollowReply(
+                      event.action.value,
+                      workspaceId,
+                      customerId,
+                      chatbot.primaryLanguage ?? 'vi',
+                      conversation.id
+                  )
+                : null;
+        if (followReply) {
+            await this.moduleRef
+                .get(ReplyGenerationService)
+                .sendFollowReply(
+                    chatbot,
+                    account,
+                    event.senderId,
+                    conversation.id,
+                    followReply
                 );
             return;
         }
@@ -526,6 +560,27 @@ export class MessageProcessorService implements OnModuleInit {
         }
     }
 
+    /** The message a follow button sends. Never throws: on a failure the
+     *  agent answers the tap instead. */
+    private async marketingFollowReply(
+        value: string,
+        workspaceId: string,
+        customerId: string | undefined,
+        language: string,
+        conversationId: string
+    ): Promise<string | null> {
+        try {
+            return await this.moduleRef
+                .get(MarketingSendService, { strict: false })
+                .followReply(value, workspaceId, customerId, language);
+        } catch (err: unknown) {
+            this.logger.warn(
+                `Marketing follow button failed for ${conversationId}: ${(err as Error)?.message}`
+            );
+            return null;
+        }
+    }
+
     /** #503: the tracked link code the customer arrived with becomes their
      *  source. Returns the greeting to send for a new visit. Never throws: a
      *  failure here must not cost the customer a reply. */
@@ -620,17 +675,24 @@ export class MessageProcessorService implements OnModuleInit {
         event: PlatformWebhookEvent,
         conversation: ConversationEntity,
         contactPointId: string,
-        customerId: string
+        customerId: string,
+        fromCustomer = false
     ): Promise<void> {
-        const fetchedAt = conversation.senderProfileFetchedAt;
-        if (
-            fetchedAt &&
-            Date.now() - fetchedAt.getTime() <= SENDER_PROFILE_STALE_MS
-        ) {
-            return;
-        }
-
         try {
+            const fetchedAt = conversation.senderProfileFetchedAt;
+            if (
+                fetchedAt &&
+                Date.now() - fetchedAt.getTime() <= SENDER_PROFILE_STALE_MS &&
+                !(await this.isFirstWordFromNamelessCustomer(
+                    account,
+                    event,
+                    conversation,
+                    fromCustomer
+                ))
+            ) {
+                return;
+            }
+
             const profile = await adapter.fetchSenderProfile(
                 account,
                 event.senderId
@@ -699,6 +761,35 @@ export class MessageProcessorService implements OnModuleInit {
                 `fetchSenderProfile failed for account=${account.type} sender=${event.senderId}: ${(e as Error).message}`
             );
         }
+    }
+
+    /**
+     * A page-first conversation is looked up on the page's own message,
+     * before Instagram shares the profile, and that empty lookup starts the
+     * retry window. The customer's first live message skips the window once,
+     * so a lookup that can never succeed still costs one extra call per
+     * conversation, not one per message. Imported history keeps the window
+     * (a burst must not fan out into Graph calls), and anonymous channels
+     * never get a name.
+     */
+    private async isFirstWordFromNamelessCustomer(
+        account: AccountEntity,
+        event: PlatformWebhookEvent,
+        conversation: ConversationEntity,
+        fromCustomer: boolean
+    ): Promise<boolean> {
+        if (
+            !fromCustomer ||
+            event.replayed ||
+            conversation.senderName ||
+            ANONYMOUS_CHANNELS.has(account.type)
+        ) {
+            return false;
+        }
+        // Runs before this message is saved, so any inbound row is older.
+        return !(await this.messageRepository.findLatestInbound(
+            conversation.id
+        ));
     }
 
     /**

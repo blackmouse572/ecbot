@@ -109,6 +109,18 @@ export class ConversationService implements IConversationService {
         }
     }
 
+    /** Whether an operator reply can quote a message on this channel. */
+    private resolveCanReplyTo(conversation: ConversationEntity): boolean {
+        const account = conversation.account as AccountEntity | undefined;
+        if (!account || !wrap(account).isInitialized()) return false;
+        try {
+            return !!this.platformRegistry.get(account.type).capabilities
+                .replyTo;
+        } catch {
+            return false;
+        }
+    }
+
     /** What the inbox may attach for this conversation's channel; none when
      *  the account or its adapter cannot be resolved. */
     private resolveUploads(
@@ -556,6 +568,7 @@ export class ConversationService implements IConversationService {
         const customer = this.loadedCustomer(conversation);
         if (customer) dto.customerId = customer.id;
         dto.canReact = this.resolveCanReact(conversation);
+        dto.canReplyTo = this.resolveCanReplyTo(conversation);
         dto.uploads = this.resolveUploads(conversation);
         return dto;
     }

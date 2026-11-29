@@ -5845,6 +5845,10 @@ export type ConversationGetResponseDto = {
      */
     canReact: boolean;
     /**
+     * Whether an operator reply can quote one of the conversation's messages on this channel.
+     */
+    canReplyTo: boolean;
+    /**
      * What the inbox reply box may attach for this customer's channel, per kind. Absent when the channel takes text only from the inbox.
      */
     uploads?: ConversationUploadsResponseDto;
@@ -6023,6 +6027,10 @@ export type ConversationWorkspaceSendMessageRequestDto = {
      * Photos or a file stored with the attachments endpoint: either one file or up to 10 photos. Each goes out as its own message before the text.
      */
     attachments?: Array<ChatAttachmentRequestDto>;
+    /**
+     * The conversation message this reply quotes. Only on channels where the conversation's `canReplyTo` is true; elsewhere the reply goes without the quote.
+     */
+    replyToMessageId?: string;
 };
 
 export type ConversationReactToMessageRequestDto = {
@@ -7670,6 +7678,45 @@ export type MarketingOverviewResponseDto = {
     health: MarketingOverviewHealthDto;
 };
 
+export type MarketingButtonResponseDto = {
+    label: string;
+    /**
+     * Mở link
+     */
+    url?: string;
+    /**
+     * Gửi tin tiếp: what the bot sends
+     */
+    reply?: string;
+};
+
+export type MarketingFollowUpResponseDto = {
+    /**
+     * May hold {name} and {product}
+     */
+    text: string;
+    imageUrl: string | null;
+    buttons?: Array<MarketingButtonResponseDto>;
+};
+
+export type MarketingStepResponseDto = {
+    type: 'WAIT' | 'SEND' | 'IF_REPLIED' | 'TAG' | 'HANDOVER';
+    /**
+     * WAIT
+     */
+    hours?: number;
+    /**
+     * SEND: 0 = Tin 1
+     */
+    message?: number;
+    /**
+     * TAG
+     */
+    tagId?: string;
+    yes?: Array<MarketingStepResponseDto>;
+    no?: Array<MarketingStepResponseDto>;
+};
+
 export type MarketingSendStatsDto = {
     /**
      * Waiting to go out
@@ -7729,6 +7776,17 @@ export type MarketingSendGetResponseDto = {
      */
     text: string;
     imageUrl: string | null;
+    /**
+     * Under Tin 1
+     */
+    buttons: Array<MarketingButtonResponseDto>;
+    followUps: Array<MarketingFollowUpResponseDto>;
+    /**
+     * Null: Tin 1 once, no steps
+     */
+    steps: Array<MarketingStepResponseDto> | null;
+    stopOnOrder: boolean;
+    stopOnReply: boolean;
     preset?: 'NEW' | 'INTERESTED' | 'ASKED_PRICE' | 'CROSS_SELL' | 'REPURCHASE' | 'WIN_BACK';
     match?: 'ALL' | 'ANY';
     conditions?: Array<MarketingAudienceConditionResponseDto>;
@@ -7739,6 +7797,39 @@ export type MarketingSendGetResponseDto = {
      * Không gửi được
      */
     notSent: Array<MarketingSendNotSentDto>;
+};
+
+export type MarketingButtonRequestDto = {
+    label: string;
+    /**
+     * Mở link. Give this or reply.
+     */
+    url?: string;
+    /**
+     * Gửi tin tiếp: what the bot sends when tapped.
+     */
+    reply?: string;
+};
+
+export type MarketingFollowUpRequestDto = {
+    text: string;
+    /**
+     * Left out, each customer gets their product group's photo if it has one.
+     */
+    imageUrl?: string;
+    buttons?: Array<MarketingButtonRequestDto>;
+};
+
+export type MarketingStepRequestDto = {
+    type: 'WAIT' | 'SEND' | 'IF_REPLIED' | 'TAG' | 'HANDOVER';
+    hours?: number;
+    message?: number;
+    /**
+     * A customer tag of the workspace
+     */
+    tagId?: string;
+    yes?: Array<MarketingStepRequestDto>;
+    no?: Array<MarketingStepRequestDto>;
 };
 
 export type MarketingSendCreateRequestDto = {
@@ -7768,6 +7859,26 @@ export type MarketingSendCreateRequestDto = {
      * A picture sent before the text. Left out, each customer gets their product group's photo if it has one.
      */
     imageUrl?: string;
+    /**
+     * Under Tin 1. Each button gives url or reply, not both.
+     */
+    buttons?: Array<MarketingButtonRequestDto>;
+    /**
+     * Tạo tuỳ chỉnh: Tin 2 and on, for the steps to send.
+     */
+    followUps?: Array<MarketingFollowUpRequestDto>;
+    /**
+     * Tạo tuỳ chỉnh: what each reached customer goes through, at most 20 steps with at least one SEND. Left out, everyone gets Tin 1 once.
+     */
+    steps?: Array<MarketingStepRequestDto>;
+    /**
+     * Steps stop for a customer who orders.
+     */
+    stopOnOrder?: boolean;
+    /**
+     * Steps stop for a customer who answers one of their messages.
+     */
+    stopOnReply?: boolean;
 };
 
 export type MarketingSendDraftResponseDto = {
@@ -7816,6 +7927,17 @@ export type MarketingSendListResponseDto = {
      */
     text: string;
     imageUrl: string | null;
+    /**
+     * Under Tin 1
+     */
+    buttons: Array<MarketingButtonResponseDto>;
+    followUps: Array<MarketingFollowUpResponseDto>;
+    /**
+     * Null: Tin 1 once, no steps
+     */
+    steps: Array<MarketingStepResponseDto> | null;
+    stopOnOrder: boolean;
+    stopOnReply: boolean;
     preset?: 'NEW' | 'INTERESTED' | 'ASKED_PRICE' | 'CROSS_SELL' | 'REPURCHASE' | 'WIN_BACK';
     match?: 'ALL' | 'ANY';
     conditions?: Array<MarketingAudienceConditionResponseDto>;

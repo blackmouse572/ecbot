@@ -10,7 +10,10 @@
     "error": {
         "notFound": "This send was not found.",
         "notAuto": "Only a send that runs each day can be turned on or off.",
-        "draftFailed": "The draft could not be written right now. Please try again."
+        "draftFailed": "The draft could not be written right now. Please try again.",
+        "stepsInvalid": "These steps cannot run. Check each wait (1 to 720 hours), each message, and that no branch holds another branch.",
+        "stepsNoSend": "Add at least one Send message step.",
+        "buttonsInvalid": "Each button needs either a link to open or a message to send, not both."
     },
     "draft": "Draft written."
 }

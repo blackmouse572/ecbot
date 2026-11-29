@@ -11,9 +11,11 @@ import {
 import { ConfigService } from '@nestjs/config';
 import {
     AdapterCapabilities,
+    Button,
     OutboundMessage,
     decodeActionPayload,
     encodeActionPayload,
+    isTextCard,
 } from '../../interfaces/message-model';
 import {
     PlatformAttachment,
@@ -47,6 +49,7 @@ const API_VERSION = 'v23.0';
 const MESSAGE_BYTE_LIMIT = 1000;
 const BUTTON_TITLE_LIMIT = 20;
 const CARD_TEXT_LIMIT = 80;
+const BUTTON_TEMPLATE_TEXT_LIMIT = 640;
 
 /**
  * Instagram DMs through the Instagram API with Instagram Login: the account
@@ -69,6 +72,7 @@ export class InstagramPlatformAdapter extends PlatformAdapter {
         typing: true,
         freeMessageWindowHours: 24,
         markRead: true,
+        replyTo: true,
         // Instagram DMs take JPEG and PNG photos but no documents.
         uploads: uploadLimits(['image/jpeg', 'image/png'], false),
     };
@@ -256,7 +260,11 @@ export class InstagramPlatformAdapter extends PlatformAdapter {
                 avatar: data.profile_pic,
                 raw: data,
             };
-        } catch {
+        } catch (error) {
+            // Meta refuses the lookup until the user has messaged the shop.
+            this.logger.warn(
+                `Instagram profile lookup failed for ${senderId}: ${(error as Error)?.message ?? error}`
+            );
             return { id: senderId };
         }
     }
@@ -271,6 +279,9 @@ export class InstagramPlatformAdapter extends PlatformAdapter {
         const result = await this.httpPost<MessengerSendApiResponse>(account, {
             recipient: { id: senderId },
             message: this.renderMessage(msg),
+            ...(msg.replyToExternalId && {
+                reply_to: { mid: msg.replyToExternalId },
+            }),
         });
         return { externalId: result.message_id };
     }
@@ -329,6 +340,22 @@ export class InstagramPlatformAdapter extends PlatformAdapter {
             message = {
                 attachment: { type: c.mediaType, payload: { url: c.url } },
             };
+        } else if (isTextCard(c.card)) {
+            // Text with buttons → button template, which keeps 640 characters
+            // where a generic template keeps 80.
+            message = {
+                attachment: {
+                    type: 'template',
+                    payload: {
+                        template_type: 'button',
+                        text: this.truncateGraphemes(
+                            c.card.body ?? '',
+                            BUTTON_TEMPLATE_TEXT_LIMIT
+                        ),
+                        buttons: c.card.buttons!.map(b => this.renderButton(b)),
+                    },
+                },
+            };
         } else {
             const card = c.card;
             const element: Record<string, unknown> = {
@@ -340,19 +367,7 @@ export class InstagramPlatformAdapter extends PlatformAdapter {
                 image_url: card.imageUrl,
             };
             if (card.buttons?.length) {
-                element.buttons = card.buttons.map(b =>
-                    b.kind === 'link'
-                        ? {
-                              type: 'web_url',
-                              title: this.buttonTitle(b.label),
-                              url: b.url,
-                          }
-                        : {
-                              type: 'postback',
-                              title: this.buttonTitle(b.label),
-                              payload: encodeActionPayload(b.id, b.value),
-                          }
-                );
+                element.buttons = card.buttons.map(b => this.renderButton(b));
             }
             message = {
                 attachment: {
@@ -370,6 +385,16 @@ export class InstagramPlatformAdapter extends PlatformAdapter {
             }));
         }
         return message;
+    }
+
+    private renderButton(b: Button): Record<string, unknown> {
+        return b.kind === 'link'
+            ? { type: 'web_url', title: this.buttonTitle(b.label), url: b.url }
+            : {
+                  type: 'postback',
+                  title: this.buttonTitle(b.label),
+                  payload: encodeActionPayload(b.id, b.value),
+              };
     }
 
     private buttonTitle(label: string): string {

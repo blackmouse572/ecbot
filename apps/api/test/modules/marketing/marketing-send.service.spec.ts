@@ -23,6 +23,7 @@ describe('MarketingSendService', () => {
         findOne: jest.fn(),
         save: jest.fn(async (x: unknown) => x),
     };
+    const journeys = { start: jest.fn() };
     const ledger = {
         plan: jest.fn(),
         stats: jest.fn(),
@@ -34,6 +35,7 @@ describe('MarketingSendService', () => {
         skipQueuedOnAccount: jest.fn(),
         skipQueuedOnSend: jest.fn(),
         productFor: jest.fn(),
+        customerName: jest.fn(),
     };
     const audience = {
         toAudience: jest.fn(a => a),
@@ -53,6 +55,7 @@ describe('MarketingSendService', () => {
     const config = { get: () => 'Asia/Ho_Chi_Minh' };
     const messenger = {
         capabilities: {
+            buttons: true,
             quickReplies: true,
             freeMessageWindowHours: 24,
         },
@@ -60,6 +63,7 @@ describe('MarketingSendService', () => {
     };
     const zalo = {
         capabilities: {
+            buttons: false,
             quickReplies: false,
             freeMessageWindowHours: 48,
         },
@@ -76,6 +80,7 @@ describe('MarketingSendService', () => {
     const service = new MarketingSendService(
         sendRepository as any,
         ledger as any,
+        journeys as any,
         audience as any,
         settings as any,
         conversations as any,
@@ -156,6 +161,86 @@ describe('MarketingSendService', () => {
             ]);
         });
 
+        it('starts each reached customer on the steps instead of sending Tin 1', async () => {
+            const steps = [
+                { type: 'WAIT', hours: 2 },
+                { type: 'SEND', message: 0 },
+            ] as any;
+            await service.create(
+                'ws1',
+                { ...input, steps, stopOnReply: false },
+                'user1',
+                now
+            );
+
+            expect(sendRepository.create).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    steps,
+                    followUps: [],
+                    stopOnOrder: true,
+                    stopOnReply: false,
+                })
+            );
+            expect(journeys.start).toHaveBeenCalledWith(
+                'ws1',
+                'send1',
+                ['lan', 'minh', 'hoa'],
+                now
+            );
+            expect(ledger.plan).not.toHaveBeenCalled();
+        });
+
+        it('refuses steps that send a message the send does not have', async () => {
+            await expect(
+                service.create(
+                    'ws1',
+                    { ...input, steps: [{ type: 'SEND', message: 1 }] as any },
+                    'user1',
+                    now
+                )
+            ).rejects.toMatchObject({
+                response: { message: 'marketingSend.error.stepsInvalid' },
+            });
+            expect(sendRepository.create).not.toHaveBeenCalled();
+        });
+
+        it('refuses a button that neither opens a link nor sends a message', async () => {
+            await expect(
+                service.create(
+                    'ws1',
+                    { ...input, buttons: [{ label: 'Nhận mã' }] },
+                    'user1',
+                    now
+                )
+            ).rejects.toMatchObject({
+                response: { message: 'marketingSend.error.buttonsInvalid' },
+            });
+            expect(sendRepository.create).not.toHaveBeenCalled();
+        });
+
+        it('refuses a button that both opens a link and sends a message', async () => {
+            await expect(
+                service.create(
+                    'ws1',
+                    {
+                        ...input,
+                        buttons: [
+                            {
+                                label: 'Nhận mã',
+                                url: 'https://shop.vn',
+                                reply: 'Mã của bạn: SALE10',
+                            },
+                        ],
+                    },
+                    'user1',
+                    now
+                )
+            ).rejects.toMatchObject({
+                response: { message: 'marketingSend.error.buttonsInvalid' },
+            });
+            expect(sendRepository.create).not.toHaveBeenCalled();
+        });
+
         it('queues customers on a free channel and keeps why the rest were skipped', async () => {
             const result = await service.create('ws1', input, 'user1', now);
 
@@ -167,6 +252,11 @@ describe('MarketingSendService', () => {
                 audience: input.audience,
                 text: input.text,
                 imageUrl: null,
+                buttons: [],
+                followUps: [],
+                steps: null,
+                stopOnOrder: true,
+                stopOnReply: true,
                 // Who matched but was left out, for "Không gửi được".
                 excluded: { CAPPED: 2 },
                 createdBy: { id: 'user1' },
@@ -179,6 +269,8 @@ describe('MarketingSendService', () => {
                     status: S.QUEUED,
                     skipReason: null,
                     sendDay: '2026-11-22',
+                    journeyId: null,
+                    messageIndex: 0,
                 },
                 {
                     customerId: 'minh',
@@ -187,6 +279,8 @@ describe('MarketingSendService', () => {
                     status: S.SKIPPED,
                     skipReason: R.WINDOW_CLOSED,
                     sendDay: '2026-11-22',
+                    journeyId: null,
+                    messageIndex: 0,
                 },
                 {
                     customerId: 'hoa',
@@ -195,6 +289,8 @@ describe('MarketingSendService', () => {
                     status: S.SKIPPED,
                     skipReason: R.NO_CHANNEL,
                     sendDay: '2026-11-22',
+                    journeyId: null,
+                    messageIndex: 0,
                 },
             ]);
             expect(tasks.enqueue).toHaveBeenCalledWith(
@@ -367,6 +463,50 @@ describe('MarketingSendService', () => {
                 status: S.SKIPPED,
                 skipReason: R.SEND_HOURS_ENDED,
             });
+        });
+
+        it('tells the steps which customers it queued', async () => {
+            settings.rules.mockResolvedValue({
+                maxPer30Days: 3,
+                restAfter: 3,
+                restDays: 30,
+                sendFrom: '09:00',
+                sendTo: '10:01',
+            });
+            const ids = Array.from({ length: 31 }, (_, i) => `c${i}`);
+            conversations.lastInboundByCustomerChannel.mockResolvedValue(
+                ids.map(id => ({
+                    customerId: id,
+                    channel: A.FACEBOOK_PAGE,
+                    conversationId: `conv-${id}`,
+                    accountId: 'page-1',
+                    lastInboundAt: ago(1),
+                }))
+            );
+            // c0 was already offered today: plan() leaves it out.
+            ledger.plan.mockImplementation(async (_w, _s, rows) =>
+                rows
+                    .filter((r: any) => r.customerId !== 'c0')
+                    .map((r: any) => ({
+                        id: `m-${r.customerId}`,
+                        customerId: r.customerId,
+                        sendDay: r.sendDay,
+                    }))
+            );
+
+            const queued = await service.dispatch(
+                { id: 'send1', workspace: { id: 'ws1' } } as any,
+                ids.map(customerId => ({
+                    customerId,
+                    journeyId: `j-${customerId}`,
+                })),
+                1,
+                now
+            );
+
+            expect([...queued].sort()).toEqual(
+                ids.filter(id => id !== 'c0').sort()
+            );
         });
 
         it('fails a row whose task could not be created, freeing the day', async () => {
@@ -670,6 +810,95 @@ describe('MarketingSendService', () => {
             ]);
         });
 
+        const withButtons = (channel = A.FACEBOOK_PAGE) => {
+            const base = row(channel);
+            return {
+                ...base,
+                send: {
+                    ...base.send,
+                    buttons: [
+                        { label: 'Xem mẫu', url: 'https://shop.vn/moi' },
+                        { label: 'Nhận mã', reply: 'Mã của bạn: SALE10' },
+                    ],
+                },
+            };
+        };
+
+        it('sends the buttons on a card: a link opens, a follow button sends back its place', async () => {
+            ledger.findQueued.mockResolvedValue(withButtons());
+            inbound();
+
+            await service.deliver('m1', now);
+
+            const [, , outbound] = messenger.sendMessage.mock.calls[0];
+            expect(outbound.content).toEqual({
+                kind: 'card',
+                card: {
+                    body: 'Mẫu mới về',
+                    buttons: [
+                        {
+                            kind: 'link',
+                            label: 'Xem mẫu',
+                            url: 'https://shop.vn/moi',
+                        },
+                        {
+                            kind: 'postback',
+                            id: 'marketing.follow',
+                            label: 'Nhận mã',
+                            value: 'send1:0:1',
+                        },
+                    ],
+                },
+            });
+            expect(outbound.quickReplies).toEqual([
+                expect.objectContaining({ id: 'marketing.stop' }),
+            ]);
+        });
+
+        it('turns links into lines and drops follow buttons where the channel has no buttons', async () => {
+            ledger.findQueued.mockResolvedValue(withButtons(A.ZALO_PAGE));
+            inbound(A.ZALO_PAGE, 30);
+
+            await service.deliver('m1', now);
+
+            const [, , outbound] = zalo.sendMessage.mock.calls[0];
+            expect(outbound.content).toEqual({
+                kind: 'text',
+                text: 'Mẫu mới về\nXem mẫu: https://shop.vn/moi\n\nNhắn "dừng" nếu bạn không muốn nhận tin ưu đãi nữa.',
+            });
+        });
+
+        it('sends the follow-up the steps picked, with its own picture', async () => {
+            const base = row();
+            ledger.findQueued.mockResolvedValue({
+                ...base,
+                messageIndex: 1,
+                send: {
+                    ...base.send,
+                    followUps: [
+                        {
+                            text: 'Ưu đãi của {name} còn 2 ngày',
+                            imageUrl: 'https://cdn/sale.jpg',
+                        },
+                    ],
+                },
+            });
+            inbound();
+
+            await service.deliver('m1', now);
+
+            expect(
+                messenger.sendMessage.mock.calls.map(c => c[2].content)
+            ).toEqual([
+                {
+                    kind: 'media',
+                    url: 'https://cdn/sale.jpg',
+                    mediaType: 'image',
+                },
+                { kind: 'text', text: 'Ưu đãi của Lan còn 2 ngày' },
+            ]);
+        });
+
         it("fills in the customer's name and product, with the product's photo", async () => {
             const base = row();
             ledger.findQueued.mockResolvedValue({
@@ -832,6 +1061,81 @@ describe('MarketingSendService', () => {
             await service.deliver('m1', now);
 
             expect(ledger.skipQueuedOnAccount).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('followReply', () => {
+        const send = {
+            id: 'send1',
+            audience: { preset: 'NEW' },
+            buttons: [{ label: 'Nhận mã', reply: 'Mã của bạn: SALE10' }],
+            followUps: [
+                {
+                    text: 'Còn 2 ngày',
+                    buttons: [
+                        { label: 'Xem', url: 'https://shop.vn' },
+                        { label: 'Giữ chỗ', reply: 'Shop giữ cho bạn rồi nha' },
+                    ],
+                },
+            ],
+        };
+
+        it('gives the message the shop wrote for the button, on Tin 1 or a follow-up', async () => {
+            sendRepository.findOne.mockResolvedValue(send);
+
+            await expect(
+                service.followReply('send1:0:0', 'ws1', 'lan', 'vi')
+            ).resolves.toBe('Mã của bạn: SALE10');
+            await expect(
+                service.followReply('send1:1:1', 'ws1', 'lan', 'vi')
+            ).resolves.toBe('Shop giữ cho bạn rồi nha');
+            expect(sendRepository.findOne).toHaveBeenCalledWith(
+                { id: 'send1', workspace: 'ws1' },
+                { populate: [] }
+            );
+        });
+
+        it("fills in the customer's name and product, as the offer does", async () => {
+            sendRepository.findOne.mockResolvedValue({
+                ...send,
+                buttons: [
+                    {
+                        label: 'Nhận mã',
+                        reply: 'Chào {name}, mã giảm {product} của bạn: SALE10',
+                    },
+                ],
+            });
+            ledger.customerName.mockResolvedValue('Lan');
+            ledger.productFor.mockResolvedValue({
+                name: 'Serum vitamin C',
+                imageUrl: null,
+            });
+
+            await expect(
+                service.followReply('send1:0:0', 'ws1', 'lan', 'vi')
+            ).resolves.toBe(
+                'Chào Lan, mã giảm Serum vitamin C của bạn: SALE10'
+            );
+            expect(ledger.customerName).toHaveBeenCalledWith('lan');
+            expect(ledger.productFor).toHaveBeenCalledWith('lan', false);
+        });
+
+        it('gives nothing for a link button, a deleted send or a bad value', async () => {
+            sendRepository.findOne.mockResolvedValue(send);
+            await expect(
+                service.followReply('send1:1:0', 'ws1', 'lan', 'vi')
+            ).resolves.toBeNull();
+            await expect(
+                service.followReply('send1:3:0', 'ws1', 'lan', 'vi')
+            ).resolves.toBeNull();
+            await expect(
+                service.followReply('nonsense', 'ws1', 'lan', 'vi')
+            ).resolves.toBeNull();
+
+            sendRepository.findOne.mockResolvedValue(null);
+            await expect(
+                service.followReply('send1:0:0', 'ws1', 'lan', 'vi')
+            ).resolves.toBeNull();
         });
     });
 });

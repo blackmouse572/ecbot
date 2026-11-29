@@ -1,5 +1,5 @@
 import { toast } from "@medusajs/ui";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -29,6 +29,7 @@ import { senderLabel } from "../sender-label";
 import { ConversationHeader } from "./conversation-header";
 import { MessageComposer } from "./message-composer";
 import { MessageList } from "./message-list";
+import type { ReplyTarget } from "./reply-bar";
 import {
   REACTION_WINDOW_MS,
   isMetaPlatform,
@@ -65,6 +66,9 @@ export function ConversationDetail() {
   } = useConversationMessages(id);
 
   const send = useSendOperatorReply(id);
+  // The message the next reply quotes; another conversation starts clean.
+  const [replyToId, setReplyToId] = useState<string>();
+  useEffect(() => setReplyToId(undefined), [id]);
   const uploadAttachments = useUploadReplyAttachments(id);
   const markRead = useMarkConversationRead(id);
   const react = useReactToMessage(id, currentOperatorId);
@@ -152,6 +156,17 @@ export function ConversationDetail() {
     );
   }
 
+  const replyMessage = replyToId
+    ? messages.find((m) => m.id === replyToId)
+    : undefined;
+  const replyTarget: ReplyTarget | undefined = replyMessage && {
+    message: replyMessage,
+    name:
+      replyMessage.direction === "INBOUND"
+        ? senderLabel(conversation as A, t)
+        : t("conversations.reply.you"),
+  };
+
   const onSend = async (text: string, files: FileUIPart[] = []) => {
     // Uploaded first: a refused file keeps the message and its files in
     // the reply box, so the operator can change them and send again.
@@ -168,8 +183,10 @@ export function ConversationDetail() {
       }
     }
 
+    const replyTo = replyTarget?.message;
+    setReplyToId(undefined);
     send.mutate(
-      { text, attachments, previews: files },
+      { text, attachments, previews: files, replyTo },
       {
         onSuccess: () => playSound("send"),
         onError: () => {
@@ -246,12 +263,17 @@ export function ConversationDetail() {
         canReact={conversation.canReact}
         reactionWindowClosed={reactionWindowClosed}
         onReact={onReact}
+        onReply={
+          conversation.canReplyTo ? (m) => setReplyToId(m.id) : undefined
+        }
       />
       <MessageComposer
         isSending={send.isPending}
         onSubmit={onSend}
         windowClosed={replyWindowClosed}
         uploads={conversation.uploads}
+        replyTo={replyTarget}
+        onCancelReply={() => setReplyToId(undefined)}
       />
     </>
   );

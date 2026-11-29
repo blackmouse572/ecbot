@@ -1,8 +1,8 @@
 import { TooltipProvider } from "@medusajs/ui";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // The @repo/ui components (Popover-driven EmojiPicker etc.) omit `import
 // React` and rely on the app's Vite React plugin (automatic JSX runtime),
@@ -548,5 +548,110 @@ describe("MessageBubble customer name", () => {
     );
     expect(screen.getByText("Khách website #2559")).toBeInTheDocument();
     expect(screen.queryByText("2559b020-b33f")).not.toBeInTheDocument();
+  });
+});
+
+describe("MessageBubble reply", () => {
+  const sent = { ...baseMessage, externalId: "m_1" };
+  const renderBubble = (
+    props: Partial<React.ComponentProps<typeof MessageBubble>>,
+  ) =>
+    render(
+      <TooltipProvider>
+        <MessageBubble message={sent as A} {...props} />
+      </TooltipProvider>,
+    );
+
+  it("offers Reply next to the emoji button and picks the message", () => {
+    const onReply = vi.fn();
+    renderBubble({ onReply });
+    fireEvent.click(
+      screen.getByRole("button", { name: "conversations.reply.action" }),
+    );
+    expect(onReply).toHaveBeenCalledWith(sent);
+  });
+
+  it("offers no Reply for a message the platform never got", () => {
+    render(
+      <TooltipProvider>
+        <MessageBubble message={baseMessage as A} onReply={vi.fn()} />
+      </TooltipProvider>,
+    );
+    expect(
+      screen.queryByRole("button", { name: "conversations.reply.action" }),
+    ).not.toBeInTheDocument();
+  });
+
+  describe("long-press on a phone", () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    const longPress = () => {
+      fireEvent.pointerDown(screen.getByText("hello"), {
+        pointerType: "touch",
+        clientX: 10,
+        clientY: 10,
+      });
+      act(() => {
+        vi.advanceTimersByTime(600);
+      });
+    };
+
+    it("opens the emoji bar and a menu with Reply", () => {
+      const onReply = vi.fn();
+      const onReact = vi.fn();
+      renderBubble({ onReply, onReact, canReact: true });
+      longPress();
+
+      const menu = screen.getByRole("dialog");
+      fireEvent.click(
+        within(menu).getAllByRole("button", {
+          name: "conversations.reactions.quickReact",
+        })[0],
+      );
+      expect(onReact).toHaveBeenCalledWith("msg-1", "👍", "react");
+
+      longPress();
+      fireEvent.click(
+        within(screen.getByRole("dialog")).getByRole("button", {
+          name: "conversations.reply.action",
+        }),
+      );
+      expect(onReply).toHaveBeenCalledWith(sent);
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("leaves the emoji bar out where reactions can't be sent", () => {
+      renderBubble({
+        onReply: vi.fn(),
+        canReact: true,
+        reactionWindowClosed: true,
+      });
+      longPress();
+      expect(
+        within(screen.getByRole("dialog")).queryByRole("button", {
+          name: "conversations.reactions.quickReact",
+        }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("does not open when the finger moves, so scrolling still works", () => {
+      renderBubble({ onReply: vi.fn() });
+      const bubble = screen.getByText("hello");
+      fireEvent.pointerDown(bubble, {
+        pointerType: "touch",
+        clientX: 10,
+        clientY: 10,
+      });
+      fireEvent.pointerMove(bubble, {
+        pointerType: "touch",
+        clientX: 10,
+        clientY: 40,
+      });
+      act(() => {
+        vi.advanceTimersByTime(600);
+      });
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
   });
 });
