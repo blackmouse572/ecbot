@@ -34678,12 +34678,12 @@ export type CustomerMergeSuggestionWorkspaceControllerListV1Data = {
     path?: never;
     query?: {
         status?: 'PENDING' | 'DISMISSED' | 'MERGED';
-        perPage?: number;
-        page?: number;
         /**
          * Only the pairs this customer is in.
          */
         customerId?: string;
+        perPage?: number;
+        page?: number;
     };
     url: '/api/v1/workspace/{workspace}/customer-merge-suggestions';
 };
