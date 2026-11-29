@@ -254,7 +254,7 @@ const SendCustomersTable: FC<SendCustomersDrawerProps> = ({
               />
             </DataTable.Toolbar>
             {/* Like Gmail: who gets it, and one button that flips it for everyone. */}
-            <div className="bg-ui-bg-subtle shadow-borders-base mx-4 mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg px-3 py-2">
+            <div className="bg-ui-bg-subtle shadow-borders-base mx-4 my-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg px-3 py-2">
               <Text size="small">
                 {pick.only
                   ? t("marketing.send.customers.bannerOnly", {
