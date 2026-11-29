@@ -2664,61 +2664,97 @@
   },
   "customers": {
     "suggestions": {
-      "title": "Customer suggestions",
-      "description": "Possible duplicate customers detected by matching phone or email.",
-      "loading": "Loading…",
-      "empty": "When two customer profiles look like the same person, we suggest merging them here.",
-      "filter": {
-        "status": "Status"
-      },
+      "title": "Duplicates",
+      "description": "Two profiles that share a phone number or email.",
+      "loadFailed": "Could not load duplicates.",
       "status": {
         "PENDING": "Pending",
-        "DISMISSED": "Dismissed",
-        "MERGED": "Merged"
+        "MERGED": "Merged",
+        "DISMISSED": "Dismissed"
       },
       "table": {
-        "customerA": "Customer A",
-        "customerB": "Customer B",
-        "matchField": "Match",
-        "matchValue": "Value",
+        "pair": "Profiles",
+        "match": "Matched on",
         "createdAt": "Detected"
       },
-      "actions": {
-        "review": "Review",
-        "confirmMerge": "Confirm merge",
-        "dismiss": "Dismiss",
-        "cancel": "Cancel"
+      "match": {
+        "phone": "Phone",
+        "email": "Email"
       },
-      "dialog": {
-        "title": "Merge customers",
-        "description": "Matched by {{field}} = {{value}}",
-        "survivor": {
-          "label": "Pick the customer to keep"
+      "meta": {
+        "orderCount_one": "{{count}} order",
+        "orderCount_other": "{{count}} orders",
+        "noOrders": "No orders yet",
+        "lastMessage": "Messaged {{when}}"
+      },
+      "fields": {
+        "name": "Name",
+        "phone": "Phone",
+        "email": "Email",
+        "language": "Language",
+        "notes": "Notes"
+      },
+      "actions": {
+        "review": "Review and merge",
+        "dismiss": "Dismiss",
+        "dismissSuggestion": "Dismiss suggestion",
+        "mergeInto": "Merge into {{name}}",
+        "undo": "Undo"
+      },
+      "review": {
+        "title": "Merge 2 customer profiles",
+        "match": {
+          "phone": "Same phone number {{value}}.",
+          "email": "Same email {{value}}."
         },
-        "side": {
-          "A": "Customer A",
-          "B": "Customer B"
+        "resolved": {
+          "MERGED": "This pair was merged.",
+          "DISMISSED": "This pair was dismissed."
         },
-        "fields": {
-          "title": "Resolve conflicting fields",
-          "name": "Name",
-          "phone": "Phone",
-          "email": "Email",
-          "language": "Language",
-          "notes": "Notes",
-          "profileSummary": "Profile summary"
+        "choose": "Pick what to keep",
+        "differingCount_one": "{{count}} difference",
+        "differingCount_other": "{{count}} differences",
+        "noneDiffering": "Nothing differs",
+        "after": "After the merge, {{name}} has",
+        "facts": {
+          "conversations_one": "{{count}} conversation, {{channels}} channel(s)",
+          "conversations_other": "{{count}} conversations, {{channels}} channel(s)",
+          "orders_one": "{{count}} order, {{total}}",
+          "orders_other": "{{count}} orders, {{total}}",
+          "tags_one": "{{count}} tag",
+          "tags_other": "{{count}} tags",
+          "noTags": "No tags",
+          "optedOut": "No offers",
+          "optedOutFrom": "{{name}} declined offers"
+        },
+        "undoHint": "You can split them again from the customer panel, ⋯ › Unmerge."
+      },
+      "empty": {
+        "PENDING": {
+          "title": "No pending duplicates",
+          "message": "Pairs you merged or dismissed are in the Merged and Dismissed tabs.",
+          "action": "See merged"
+        },
+        "MERGED": {
+          "title": "No merged pairs yet"
+        },
+        "DISMISSED": {
+          "title": "No dismissed pairs yet"
         }
       },
+      "notice": {
+        "title_one": "May be a duplicate of {{count}} profile",
+        "title_other": "May be a duplicate of {{count}} profiles"
+      },
       "toast": {
-        "merged": "Customers merged.",
+        "merged": "Merged into {{name}}",
         "mergeFailed": "Failed to merge customers.",
         "dismissed": "Suggestion dismissed.",
         "dismissFailed": "Failed to dismiss suggestion."
       },
       "nav": {
-        "label": "Suggestion"
-      },
-      "emptyTitle": "No suggestions to review"
+        "label": "Duplicates"
+      }
     },
     "title": "Customers",
     "list": {

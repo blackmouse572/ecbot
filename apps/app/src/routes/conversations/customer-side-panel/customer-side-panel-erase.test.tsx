@@ -109,6 +109,9 @@ vi.mock("@/hooks/api/customer-merge-suggestions", () => ({
   })),
 }));
 
+// The pending-pair notice has its own test.
+vi.mock("./components/merge-notice", () => ({ MergeNotice: () => null }));
+
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));

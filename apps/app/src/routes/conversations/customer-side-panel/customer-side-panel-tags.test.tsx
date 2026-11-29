@@ -86,6 +86,9 @@ vi.mock("@/hooks/api/customer-merge-suggestions", () => ({
   useUnmergeCustomer: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
+// The pending-pair notice has its own test.
+vi.mock("./components/merge-notice", () => ({ MergeNotice: () => null }));
+
 // jsdom has no scrollIntoView; cmdk calls it on the highlighted row.
 Element.prototype.scrollIntoView = vi.fn();
 

@@ -11,6 +11,7 @@ import { DetailRow } from "./components/detail-row";
 import { FoldedSection } from "./components/folded-section";
 import { FollowupsSection } from "./components/followups-section";
 import { MarketingSection } from "./components/marketing-section";
+import { MergeNotice } from "./components/merge-notice";
 import { NoCustomerSection } from "./components/no-customer-section";
 import { OrdersSection } from "./components/orders-section";
 import { SavedFieldsSection } from "./components/saved-fields-section";
@@ -163,6 +164,7 @@ export function CustomerSidePanel({
       ) : (
         <>
           <div className="flex flex-col gap-y-2.5 px-4 py-4">
+            <MergeNotice customerId={customerId} />
             <div className="flex items-center justify-between gap-x-2">
               <Heading level="h3">
                 {t("conversations.customer.panel.details")}
