@@ -3,6 +3,7 @@ import {
   type MarketingSavedAudienceGetResponseDto,
 } from "@/hooks/api/marketing-audiences";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
+import { FolderOpen } from "@medusajs/icons";
 import { Button, DropdownMenu, Text } from "@medusajs/ui";
 import { useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
@@ -55,6 +56,7 @@ export const AudienceTemplates: FC<AudienceTemplatesProps> = ({ onApply }) => {
         <DropdownMenu open={open} onOpenChange={setOpen}>
           <DropdownMenu.Trigger asChild>
             <Button type="button" size="small" variant="secondary">
+              <FolderOpen />
               {t("marketing.custom.audience.saved")}
             </Button>
           </DropdownMenu.Trigger>

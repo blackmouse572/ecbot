@@ -4303,7 +4303,8 @@
         "operatorLabel": "So sánh",
         "emptyTitle": "Chưa đếm khách",
         "noMatchTitle": "Không có khách nào khớp",
-        "noMatch": "Thử bỏ bớt điều kiện hoặc chọn thêm kênh."
+        "noMatch": "Thử bỏ bớt điều kiện hoặc chọn thêm kênh.",
+        "openChannel": "Xem khách trên {{channel}}"
       },
       "delivery": {
         "ONCE": {

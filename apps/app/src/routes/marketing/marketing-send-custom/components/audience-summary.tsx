@@ -1,21 +1,16 @@
-import { Users } from "@medusajs/icons";
+import { ChevronRightMini, Users } from "@medusajs/icons";
 import { useStackedModal } from "@/components/modals/stacked-modal-provider";
 import { channelOf } from "@/components/platform-icon/channel-catalog";
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
-import { useMarketingAudiencePreview } from "@/hooks/api/marketing-sends";
+import {
+  useMarketingAudiencePreview,
+  type MarketingAudiencePreviewResponseDto,
+} from "@/hooks/api/marketing-sends";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { useAnalyticsFormat } from "@/routes/dashboard/components/analytics/use-analytics-format";
-import {
-  Button,
-  Checkbox,
-  clx,
-  Label,
-  Skeleton,
-  Switch,
-  Text,
-} from "@medusajs/ui";
+import { Button, Checkbox, clx, Skeleton, Switch, Text } from "@medusajs/ui";
 import { Form, NoRecords, NoResults } from "@repo/ui/common-components";
-import { useMemo, type FC } from "react";
+import { useMemo, useState, type FC } from "react";
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useDebounceValue } from "usehooks-ts";
@@ -30,6 +25,9 @@ import {
   withChannels,
   withoutChannels,
 } from "../utils";
+
+type Platform =
+  MarketingAudiencePreviewResponseDto["channels"][number]["platform"];
 
 /** Typing a number recounts once the shop pauses. */
 const RECOUNT_DELAY_MS = 300;
@@ -47,6 +45,7 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
   const f = useAnalyticsFormat();
   const { workspaceSlug } = useWorkspaceParams();
   const { setIsOpen } = useStackedModal();
+  const [platform, setPlatform] = useState<Platform>();
 
   const [match, conditions, excluded] = useWatch({
     control: form.control,
@@ -88,6 +87,11 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
   // SAFETY: platforms are account types, kept as plain strings in the rows.
   const all = rows.map((row) => row.platform as string);
   const ticked = channelsOf(conditions, all);
+
+  const open = (value?: Platform) => {
+    setPlatform(value);
+    setIsOpen(SEND_CUSTOMERS_DRAWER, true);
+  };
 
   const tick = (platform: string, on: boolean) => {
     const next = on
@@ -146,42 +150,57 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
             <Text size="small" weight="plus">
               {t("marketing.custom.audience.channels")}
             </Text>
-            {rows.map((row) => {
-              const on = ticked.includes(row.platform);
-              const id = `custom-channel-${row.platform}`;
+            <div className="bg-ui-bg-base shadow-borders-base divide-ui-border-base flex flex-col divide-y overflow-hidden rounded-lg">
+              {rows.map((row) => {
+                const on = ticked.includes(row.platform);
+                const label = channelOf(row.platform).label;
 
-              return (
-                <div
-                  key={row.platform}
-                  className="bg-ui-bg-component shadow-borders-base flex items-center gap-x-3 rounded-md px-3 py-2"
-                >
-                  {match === "ALL" && (
-                    <Checkbox
-                      id={id}
-                      checked={on}
-                      // One channel always stays ticked.
-                      disabled={on && ticked.length === 1}
-                      onCheckedChange={(value) =>
-                        tick(row.platform, value === true)
-                      }
-                    />
-                  )}
-                  <PlatformIcon type={row.platform} />
-                  <Label htmlFor={id} size="small" className="flex-1">
-                    {channelOf(row.platform).label}
-                  </Label>
-                  <Text
-                    size="small"
-                    className={clx(
-                      "tabular-nums",
-                      !on && "text-ui-fg-muted line-through",
-                    )}
+                return (
+                  <div
+                    key={row.platform}
+                    className="flex items-center gap-x-3 ps-3"
                   >
-                    {f.number(row.count)}
-                  </Text>
-                </div>
-              );
-            })}
+                    {match === "ALL" && (
+                      <Checkbox
+                        aria-label={label}
+                        checked={on}
+                        // One channel always stays ticked.
+                        disabled={on && ticked.length === 1}
+                        onCheckedChange={(value) =>
+                          tick(row.platform, value === true)
+                        }
+                      />
+                    )}
+                    {/* Like Gửi nhanh: a channel opens its customers to untick. */}
+                    <button
+                      type="button"
+                      disabled={!on}
+                      aria-label={t("marketing.custom.audience.openChannel", {
+                        channel: label,
+                      })}
+                      onClick={() => open(row.platform)}
+                      className="hover:bg-ui-bg-base-hover focus-visible:bg-ui-bg-base-hover txt-compact-small flex flex-1 items-center gap-x-3 py-2.5 pe-3 text-start outline-none transition-fg disabled:cursor-default disabled:hover:bg-transparent"
+                    >
+                      <PlatformIcon type={row.platform} />
+                      <span className="flex-1">{label}</span>
+                      <span
+                        className={clx(
+                          "tabular-nums",
+                          on
+                            ? "text-ui-fg-base"
+                            : "text-ui-fg-muted line-through",
+                        )}
+                      >
+                        {f.number(row.count)}
+                      </span>
+                      <ChevronRightMini
+                        className={clx("text-ui-fg-muted", !on && "invisible")}
+                      />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
         {preview && preview.excluded.total > 0 && (
@@ -216,7 +235,7 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
               type="button"
               size="small"
               variant="secondary"
-              onClick={() => setIsOpen(SEND_CUSTOMERS_DRAWER, true)}
+              onClick={() => open(undefined)}
             >
               {t("marketing.custom.audience.viewCustomers")}
             </Button>
@@ -239,6 +258,7 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
       />
       <SendCustomersDrawer
         audience={audience}
+        platform={platform}
         channels={rows}
         excluded={excluded}
         onExcludedChange={(ids) =>

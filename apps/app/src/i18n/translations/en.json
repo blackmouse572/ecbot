@@ -4279,7 +4279,8 @@
         "operatorLabel": "Comparison",
         "emptyTitle": "No customers counted yet",
         "noMatchTitle": "No customers match",
-        "noMatch": "Try removing a condition or ticking more channels."
+        "noMatch": "Try removing a condition or ticking more channels.",
+        "openChannel": "See customers on {{channel}}"
       },
       "delivery": {
         "ONCE": {

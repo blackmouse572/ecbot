@@ -14,6 +14,7 @@ const save = vi.hoisted(() => vi.fn());
 const previewed = vi.hoisted(() => vi.fn());
 const handleSuccess = vi.hoisted(() => vi.fn());
 const matched = vi.hoisted(() => ({ count: 186 }));
+const listed = vi.hoisted(() => vi.fn());
 
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "lumi" }),
@@ -45,12 +46,16 @@ vi.mock("@/hooks/api/marketing-sends", () => ({
       isError: false,
     };
   },
-  useMarketingAudienceCustomers: () => ({
-    customers: [],
-    count: 0,
-    isLoading: false,
-    isError: false,
-  }),
+  useMarketingAudienceCustomers: (_ws: string, body: unknown) => {
+    listed(body);
+
+    return {
+      customers: [],
+      count: 0,
+      isLoading: false,
+      isError: false,
+    };
+  },
   useDraftMarketingSend: () => ({ mutateAsync: draft, isPending: false }),
   useCreateMarketingSend: () => ({ mutateAsync: create, isPending: false }),
 }));
@@ -187,12 +192,32 @@ describe("MarketingSendCustom", () => {
     );
   });
 
+  it("opens a channel's customers to untick, like Gửi nhanh", async () => {
+    renderIt();
+    click("Hỏi giá chưa mua");
+    await screen.findByTestId("custom-audience-count");
+
+    click("Xem khách trên Zalo");
+
+    expect(await screen.findByText("Khách sẽ nhận tin")).toBeTruthy();
+    expect(listed).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        match: "ALL",
+        conditions: ASKED_NOT_BOUGHT,
+        platform: "ZALO_PAGE",
+      }),
+    );
+  });
+
   it("stays on Gửi cho ai until each row has a value", async () => {
     renderIt();
 
     click("Tiếp tục");
 
     expect(await screen.findByText("Chọn ít nhất một giá trị")).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Chọn" }).getAttribute("aria-invalid"),
+    ).toBe("true");
     expect(draft).not.toHaveBeenCalled();
   });
 

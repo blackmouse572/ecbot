@@ -102,11 +102,12 @@ export const AudienceConditionRow: FC<AudienceConditionRowProps> = ({
           <Form.Field
             control={form.control}
             name={`${name}.values`}
-            render={({ field: { ref, value, onChange } }) => (
+            render={({ field: { ref, value, onChange }, fieldState }) => (
               <Form.Item>
                 <Form.Control>
                   <ConditionValues
                     ref={ref}
+                    invalid={!!fieldState.error}
                     field={field}
                     value={value}
                     onChange={onChange}
@@ -172,6 +173,7 @@ export const AudienceConditionRow: FC<AudienceConditionRowProps> = ({
 
 type ConditionValuesProps = {
   ref?: Ref<HTMLButtonElement>;
+  invalid?: boolean;
   field: AudienceField;
   value: string[];
   onChange: (value: string[]) => void;
@@ -183,6 +185,7 @@ type ConditionValuesProps = {
  */
 const ConditionValues: FC<ConditionValuesProps> = ({
   ref,
+  invalid,
   field,
   value,
   onChange,
@@ -224,7 +227,8 @@ const ConditionValues: FC<ConditionValuesProps> = ({
         <button
           ref={ref}
           type="button"
-          className="bg-ui-bg-field shadow-buttons-neutral hover:bg-ui-bg-field-hover focus-visible:shadow-borders-interactive-with-active txt-compact-small flex min-h-8 w-full items-center justify-between gap-x-2 rounded-md px-2 py-1 outline-none transition-fg"
+          aria-invalid={invalid}
+          className="bg-ui-bg-field shadow-buttons-neutral hover:bg-ui-bg-field-hover focus-visible:shadow-borders-interactive-with-active aria-[invalid=true]:!shadow-borders-error txt-compact-small flex min-h-8 w-full items-center justify-between gap-x-2 rounded-md px-2 py-1 outline-none transition-fg"
         >
           {picked.length ? (
             <span className="flex min-w-0 flex-wrap gap-1">
