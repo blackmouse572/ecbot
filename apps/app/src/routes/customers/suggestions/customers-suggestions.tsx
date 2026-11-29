@@ -29,6 +29,7 @@ export const CustomersSuggestions = () => {
   const status: CustomerMergeSuggestionStatus = isStatus(param)
     ? param
     : "PENDING";
+  const page = Number(searchParams.get("page")) || 1;
 
   const setStatus = (next: CustomerMergeSuggestionStatus) =>
     setSearchParams(
@@ -45,7 +46,7 @@ export const CustomersSuggestions = () => {
   const { suggestions, totalData, isPending, isError } =
     useCustomerMergeSuggestionList({
       status,
-      page: 1,
+      page,
       perPage: SUGGESTION_PAGE_SIZE,
     });
   const counts = useStatusCounts();

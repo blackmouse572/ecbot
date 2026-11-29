@@ -65,6 +65,15 @@ describe("differingFields", () => {
       ),
     ).toEqual([]);
   });
+
+  it("asks about two different AI summaries", () => {
+    const p = pair();
+    expect(
+      differingFields(
+        pair({ customerA: { ...p.customerA, profileSummary: "Khách lẻ" } }),
+      ),
+    ).toEqual(["name", "profileSummary"]);
+  });
 });
 
 describe("survivorSideOf", () => {
@@ -84,6 +93,13 @@ describe("notesOf", () => {
     expect(
       notesOf(pair({ customerB: { ...p.customerB, notes: "Da nhạy cảm" } })),
     ).toHaveLength(1);
+  });
+
+  it("lists the survivor's note first when the survivor is B", () => {
+    expect(notesOf(pair({ suggestedSurvivorId: "cust-B" }))).toEqual([
+      { side: "B", value: "Lấy sỉ" },
+      { side: "A", value: "Da nhạy cảm" },
+    ]);
   });
 });
 

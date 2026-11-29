@@ -160,11 +160,12 @@ describe('CustomerMergeSuggestionWorkspaceController', () => {
     });
 
     describe('POST /customer-merge-suggestions/:id/dismiss', () => {
-        it('delegates to dismiss with the suggestion id', async () => {
-            mockSuggestionService.dismiss.mockResolvedValue({
+        it('delegates to dismiss and returns the enriched pair', async () => {
+            const dismissed = {
                 ...baseSuggestion,
                 status: ENUM_CUSTOMER_MERGE_SUGGESTION_STATUS.DISMISSED,
-            });
+            };
+            mockSuggestionService.dismiss.mockResolvedValue(dismissed);
 
             const result = await controller.dismiss(workspace, 'sugg-1', user);
 
@@ -172,7 +173,11 @@ describe('CustomerMergeSuggestionWorkspaceController', () => {
                 'sugg-1',
                 'ws-1'
             );
-            expect(result.data).toBeDefined();
+            expect(mockSuggestionService.mapGet).toHaveBeenCalledWith(
+                dismissed,
+                'ws-1'
+            );
+            expect(result.data).toEqual({ id: dismissed.id });
         });
     });
 

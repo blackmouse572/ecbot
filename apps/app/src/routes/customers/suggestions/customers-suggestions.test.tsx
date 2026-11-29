@@ -112,6 +112,16 @@ afterEach(() => {
 });
 
 describe("CustomersSuggestions page", () => {
+  it("asks the API for the page in the URL", () => {
+    mockLists([suggestion()]);
+
+    render(<CustomersSuggestions />, "/?status=MERGED&page=2");
+
+    expect(useListMock).toHaveBeenCalledWith(
+      expect.objectContaining({ status: "MERGED", page: 2, perPage: 50 }),
+    );
+  });
+
   it("shows each pair with names, channel and history, and no ids or raw field names", () => {
     mockLists([suggestion()]);
 

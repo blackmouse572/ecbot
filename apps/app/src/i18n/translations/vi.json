@@ -2723,7 +2723,8 @@
         "phone": "Số điện thoại",
         "email": "Email",
         "language": "Ngôn ngữ",
-        "notes": "Ghi chú"
+        "notes": "Ghi chú",
+        "profileSummary": "Tóm tắt từ AI"
       },
       "actions": {
         "review": "Xem và gộp",

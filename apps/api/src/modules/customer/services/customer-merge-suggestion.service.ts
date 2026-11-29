@@ -611,7 +611,7 @@ export class CustomerMergeSuggestionService {
                 ids,
                 workspaceId
             ),
-            this.orderRepository.summarizeByCustomerIds(workspaceId, ids),
+            this.orderRepository.summarizeByCustomerIds(ids, workspaceId),
             this.tagAssignmentRepository.findTagIdsByCustomerIds(ids),
             this.customerMarketingService.summarize(ids),
         ]);

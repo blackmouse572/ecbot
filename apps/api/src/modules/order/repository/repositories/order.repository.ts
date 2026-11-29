@@ -69,8 +69,8 @@ export class OrderRepository extends DatabaseRepository<OrderEntity> {
 
     /** `summaryOfCustomer` for many customers in one query; no orders, no entry. */
     async summarizeByCustomerIds(
-        workspaceId: string,
-        customerIds: string[]
+        customerIds: string[],
+        workspaceId: string
     ): Promise<Map<string, IOrderCustomerSummary>> {
         if (customerIds.length === 0) return new Map();
         const rows: {

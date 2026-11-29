@@ -7,7 +7,7 @@ import { CHOICE_FIELDS } from "./constants";
 import type { ChoiceField, MergeSide } from "./types";
 
 type Summary = CustomerMergeSuggestionCustomerSummaryDto;
-type ValueField = ChoiceField | "notes" | "profileSummary";
+type ValueField = ChoiceField | "notes";
 
 const valueOf = (customer: Summary, field: ValueField) =>
   customer[field]?.trim() || null;
@@ -48,14 +48,16 @@ export const sideWithValue = (
   return a ? "A" : b ? "B" : null;
 };
 
-/** Notes keep both sides when they differ. */
+/** Notes keep both sides when they differ, the survivor's first (as saved). */
 export const notesOf = (suggestion: CustomerMergeSuggestionGetResponseDto) => {
-  const a = valueOf(suggestion.customerA, "notes");
-  const b = valueOf(suggestion.customerB, "notes");
+  const first = survivorSideOf(suggestion);
+  const second: MergeSide = first === "A" ? "B" : "A";
+  const a = valueOf(customerOfSide(suggestion, first), "notes");
+  const b = valueOf(customerOfSide(suggestion, second), "notes");
 
   return [
-    ...(a ? [{ side: "A" as const, value: a }] : []),
-    ...(b && b !== a ? [{ side: "B" as const, value: b }] : []),
+    ...(a ? [{ side: first, value: a }] : []),
+    ...(b && b !== a ? [{ side: second, value: b }] : []),
   ];
 };
 
@@ -68,10 +70,8 @@ export const buildConfirmRequest = (
   const fieldResolutions: CustomerMergeSuggestionConfirmRequestDto["fieldResolutions"] =
     {};
 
-  for (const field of [...CHOICE_FIELDS, "profileSummary"] as const) {
-    const side =
-      (field !== "profileSummary" && picks[field]) ||
-      sideWithValue(suggestion, field, survivorSide);
+  for (const field of CHOICE_FIELDS) {
+    const side = picks[field] || sideWithValue(suggestion, field, survivorSide);
 
     if (side) fieldResolutions[field] = side;
   }

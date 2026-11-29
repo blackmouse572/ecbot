@@ -29,7 +29,7 @@ import { FieldChoice } from "./components/field-choice";
 import { MergeFacts } from "./components/merge-facts";
 import { ProfileCard } from "./components/profile-card";
 
-const SHOWN_FIELDS = ["phone", "email", "language"] as const;
+const SHOWN_FIELDS = ["phone", "email", "language", "profileSummary"] as const;
 
 /**
  * Xem và gộp. Opened from the customer panel it carries location state `from`

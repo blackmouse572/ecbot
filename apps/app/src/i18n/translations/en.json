@@ -2692,7 +2692,8 @@
         "phone": "Phone",
         "email": "Email",
         "language": "Language",
-        "notes": "Notes"
+        "notes": "Notes",
+        "profileSummary": "AI summary"
       },
       "actions": {
         "review": "Review and merge",

@@ -33,7 +33,6 @@ import {
     Query,
 } from '@nestjs/common';
 import { ApiQuery, ApiTags } from '@nestjs/swagger';
-import { plainToInstance } from 'class-transformer';
 import { Response } from 'src/common/response/decorators/response.decorator';
 import { CustomerMergeSuggestionConfirmRequestDto } from '../dtos/request/customer-merge-suggestion.confirm.request.dto';
 import { CustomerMergeSuggestionGetResponseDto } from '../dtos/response/customer-merge-suggestion.get.response.dto';
@@ -229,11 +228,7 @@ export class CustomerMergeSuggestionWorkspaceController {
         });
 
         return {
-            data: plainToInstance(
-                CustomerMergeSuggestionGetResponseDto,
-                suggestion,
-                { excludeExtraneousValues: true }
-            ),
+            data: await this.suggestionService.mapGet(suggestion, workspace.id),
         };
     }
 }
