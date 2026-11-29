@@ -5,4 +5,6 @@ export const NOTIFICATION_HANDOFF_REASONS = [
     'keyword_trigger',
     'fallback_threshold',
     'tag_trigger',
+    // Tạo tuỳ chỉnh's Chuyển cho nhân viên step (#506).
+    'marketing_step',
 ] as const;

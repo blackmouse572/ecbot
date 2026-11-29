@@ -10,7 +10,9 @@
     "error": {
         "notFound": "Không tìm thấy lần gửi này.",
         "notAuto": "Chỉ lần gửi tự gửi mỗi ngày mới bật hoặc tắt được.",
-        "draftFailed": "Chưa soạn được tin lúc này, bạn thử lại nhé."
+        "draftFailed": "Chưa soạn được tin lúc này, bạn thử lại nhé.",
+        "stepsInvalid": "Các bước này chưa chạy được. Bạn kiểm tra thời gian chờ (1 đến 720 giờ), tin được gửi, và không đặt nhánh trong nhánh nhé.",
+        "stepsNoSend": "Thêm ít nhất một bước Gửi tin nhé."
     },
     "draft": "Đã soạn tin."
 }

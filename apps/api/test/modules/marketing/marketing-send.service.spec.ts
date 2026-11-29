@@ -23,6 +23,7 @@ describe('MarketingSendService', () => {
         findOne: jest.fn(),
         save: jest.fn(async (x: unknown) => x),
     };
+    const journeys = { start: jest.fn() };
     const ledger = {
         plan: jest.fn(),
         stats: jest.fn(),
@@ -75,6 +76,7 @@ describe('MarketingSendService', () => {
     const service = new MarketingSendService(
         sendRepository as any,
         ledger as any,
+        journeys as any,
         audience as any,
         settings as any,
         conversations as any,
@@ -155,6 +157,49 @@ describe('MarketingSendService', () => {
             ]);
         });
 
+        it('starts each reached customer on the steps instead of sending Tin 1', async () => {
+            const steps = [
+                { type: 'WAIT', hours: 2 },
+                { type: 'SEND', message: 0 },
+            ] as any;
+            await service.create(
+                'ws1',
+                { ...input, steps, stopOnReply: false },
+                'user1',
+                now
+            );
+
+            expect(sendRepository.create).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    steps,
+                    followUps: [],
+                    stopOnOrder: true,
+                    stopOnReply: false,
+                })
+            );
+            expect(journeys.start).toHaveBeenCalledWith(
+                'ws1',
+                'send1',
+                ['lan', 'minh', 'hoa'],
+                now
+            );
+            expect(ledger.plan).not.toHaveBeenCalled();
+        });
+
+        it('refuses steps that send a message the send does not have', async () => {
+            await expect(
+                service.create(
+                    'ws1',
+                    { ...input, steps: [{ type: 'SEND', message: 1 }] as any },
+                    'user1',
+                    now
+                )
+            ).rejects.toMatchObject({
+                response: { message: 'marketingSend.error.stepsInvalid' },
+            });
+            expect(sendRepository.create).not.toHaveBeenCalled();
+        });
+
         it('queues customers on a free channel and keeps why the rest were skipped', async () => {
             const result = await service.create('ws1', input, 'user1', now);
 
@@ -166,6 +211,10 @@ describe('MarketingSendService', () => {
                 audience: input.audience,
                 text: input.text,
                 imageUrl: null,
+                followUps: [],
+                steps: null,
+                stopOnOrder: true,
+                stopOnReply: true,
                 // Who matched but was left out, for "Không gửi được".
                 excluded: { CAPPED: 2 },
                 createdBy: { id: 'user1' },
@@ -178,6 +227,8 @@ describe('MarketingSendService', () => {
                     status: S.QUEUED,
                     skipReason: null,
                     sendDay: '2026-11-22',
+                    journeyId: null,
+                    messageIndex: 0,
                 },
                 {
                     customerId: 'minh',
@@ -186,6 +237,8 @@ describe('MarketingSendService', () => {
                     status: S.SKIPPED,
                     skipReason: R.WINDOW_CLOSED,
                     sendDay: '2026-11-22',
+                    journeyId: null,
+                    messageIndex: 0,
                 },
                 {
                     customerId: 'hoa',
@@ -194,6 +247,8 @@ describe('MarketingSendService', () => {
                     status: S.SKIPPED,
                     skipReason: R.NO_CHANNEL,
                     sendDay: '2026-11-22',
+                    journeyId: null,
+                    messageIndex: 0,
                 },
             ]);
             expect(tasks.enqueue).toHaveBeenCalledWith(
@@ -366,6 +421,50 @@ describe('MarketingSendService', () => {
                 status: S.SKIPPED,
                 skipReason: R.SEND_HOURS_ENDED,
             });
+        });
+
+        it('tells the steps which customers it queued', async () => {
+            settings.rules.mockResolvedValue({
+                maxPer30Days: 3,
+                restAfter: 3,
+                restDays: 30,
+                sendFrom: '09:00',
+                sendTo: '10:01',
+            });
+            const ids = Array.from({ length: 31 }, (_, i) => `c${i}`);
+            conversations.lastInboundByCustomerChannel.mockResolvedValue(
+                ids.map(id => ({
+                    customerId: id,
+                    channel: A.FACEBOOK_PAGE,
+                    conversationId: `conv-${id}`,
+                    accountId: 'page-1',
+                    lastInboundAt: ago(1),
+                }))
+            );
+            // c0 was already offered today: plan() leaves it out.
+            ledger.plan.mockImplementation(async (_w, _s, rows) =>
+                rows
+                    .filter((r: any) => r.customerId !== 'c0')
+                    .map((r: any) => ({
+                        id: `m-${r.customerId}`,
+                        customerId: r.customerId,
+                        sendDay: r.sendDay,
+                    }))
+            );
+
+            const queued = await service.dispatch(
+                { id: 'send1', workspace: { id: 'ws1' } } as any,
+                ids.map(customerId => ({
+                    customerId,
+                    journeyId: `j-${customerId}`,
+                })),
+                1,
+                now
+            );
+
+            expect([...queued].sort()).toEqual(
+                ids.filter(id => id !== 'c0').sort()
+            );
         });
 
         it('fails a row whose task could not be created, freeing the day', async () => {
@@ -653,6 +752,37 @@ describe('MarketingSendService', () => {
             );
             expect(outbound.quickReplies).toEqual([
                 expect.objectContaining({ id: 'marketing.stop' }),
+            ]);
+        });
+
+        it('sends the follow-up the steps picked, with its own picture', async () => {
+            const base = row();
+            ledger.findQueued.mockResolvedValue({
+                ...base,
+                messageIndex: 1,
+                send: {
+                    ...base.send,
+                    followUps: [
+                        {
+                            text: 'Ưu đãi của {name} còn 2 ngày',
+                            imageUrl: 'https://cdn/sale.jpg',
+                        },
+                    ],
+                },
+            });
+            inbound();
+
+            await service.deliver('m1', now);
+
+            expect(
+                messenger.sendMessage.mock.calls.map(c => c[2].content)
+            ).toEqual([
+                {
+                    kind: 'media',
+                    url: 'https://cdn/sale.jpg',
+                    mediaType: 'image',
+                },
+                { kind: 'text', text: 'Ưu đãi của Lan còn 2 ngày' },
             ]);
         });
 

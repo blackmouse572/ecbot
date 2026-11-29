@@ -12,6 +12,8 @@ import {
     ENUM_MARKETING_SKIP_REASON,
 } from '../../enums/marketing-send.enum';
 import { MarketingAudienceConditionResponseDto } from './marketing-audience-condition.response.dto';
+import { MarketingFollowUpResponseDto } from './marketing-follow-up.response.dto';
+import { MarketingStepResponseDto } from './marketing-step.response.dto';
 
 export class MarketingSendStatsDto {
     @Expose()
@@ -75,6 +77,28 @@ export class MarketingSendListResponseDto {
     @Expose()
     @ApiProperty({ nullable: true, type: String })
     imageUrl: string | null;
+
+    @Expose()
+    @ApiProperty({ type: [MarketingFollowUpResponseDto] })
+    @Type(() => MarketingFollowUpResponseDto)
+    followUps: MarketingFollowUpResponseDto[];
+
+    @Expose()
+    @ApiProperty({
+        type: [MarketingStepResponseDto],
+        nullable: true,
+        description: 'Null: Tin 1 once, no steps',
+    })
+    @Type(() => MarketingStepResponseDto)
+    steps: MarketingStepResponseDto[] | null;
+
+    @Expose()
+    @ApiProperty()
+    stopOnOrder: boolean;
+
+    @Expose()
+    @ApiProperty()
+    stopOnReply: boolean;
 
     @Expose()
     @ApiPropertyOptional({ enum: ENUM_MARKETING_TODO })

@@ -13,6 +13,7 @@ import {
     MARKETING_REPLY_WINDOW_HOURS,
     MARKETING_SEND_EMPTY_STATS,
 } from '../../constants/marketing-send.constant';
+import { ENUM_MARKETING_JOURNEY_STATUS } from '../../enums/marketing-journey.enum';
 import {
     ENUM_MARKETING_REPLY_STATUS as R,
     ENUM_MARKETING_MESSAGE_STATUS as S,
@@ -77,6 +78,10 @@ export interface IMarketingMessagePlan {
     status: S.QUEUED | S.SKIPPED;
     skipReason: ENUM_MARKETING_SKIP_REASON | null;
     sendDay: string;
+    /** The steps that send it; left out for a send without steps. */
+    journeyId?: string | null;
+    /** 0 is Tin 1; left out it is Tin 1. */
+    messageIndex?: number;
 }
 
 @Injectable()
@@ -86,10 +91,10 @@ export class MarketingMessageRepository extends DatabaseRepository<MarketingMess
     }
 
     /**
-     * Writes a send's rows in one statement. A QUEUED row for a customer who
-     * already has an offer that day is dropped by the unique index, so two
-     * sends started together still give one offer a day. Returns the QUEUED
-     * rows that went in.
+     * Writes a send's rows in one statement. A QUEUED Tin 1 for a customer
+     * who already has an offer that day is dropped by the unique index, so
+     * two sends started together still give one offer a day. Returns the
+     * QUEUED rows that went in.
      */
     async plan(
         workspaceId: string,
@@ -107,23 +112,25 @@ export class MarketingMessageRepository extends DatabaseRepository<MarketingMess
             WITH r AS (
                 SELECT * FROM jsonb_to_recordset(?::jsonb) AS r(
                     customer_id uuid, channel text, conversation_id uuid,
-                    status text, skip_reason text, send_day date
+                    status text, skip_reason text, send_day date,
+                    journey_id uuid, message_index smallint
                 )
             ), ins AS (
                 INSERT INTO marketing_messages
-                    (workspace_id, send_id, customer_id, channel, conversation_id, status, skip_reason, send_day)
-                SELECT ?::uuid, ?::uuid, r.customer_id, r.channel, r.conversation_id, r.status, r.skip_reason, r.send_day
+                    (workspace_id, send_id, customer_id, channel, conversation_id, status, skip_reason, send_day, journey_id, message_index)
+                SELECT ?::uuid, ?::uuid, r.customer_id, r.channel, r.conversation_id, r.status, r.skip_reason, r.send_day, r.journey_id, r.message_index
                 FROM r
-                ON CONFLICT (customer_id, send_day) WHERE status IN ('${S.QUEUED}', '${S.SENT}')
+                ON CONFLICT (customer_id, send_day) WHERE status IN ('${S.QUEUED}', '${S.SENT}') AND message_index = 0
                 DO NOTHING
                 RETURNING id, customer_id, send_day, status
             ), offered_today AS (
                 -- Another send took this customer's one offer of the day at
                 -- the same moment: recorded as skipped, never retried.
                 INSERT INTO marketing_messages
-                    (workspace_id, send_id, customer_id, channel, conversation_id, status, skip_reason, send_day)
+                    (workspace_id, send_id, customer_id, channel, conversation_id, status, skip_reason, send_day, journey_id, message_index)
                 SELECT ?::uuid, ?::uuid, r.customer_id, r.channel, r.conversation_id,
-                    '${S.SKIPPED}', '${ENUM_MARKETING_SKIP_REASON.OFFERED_TODAY}', r.send_day
+                    '${S.SKIPPED}', '${ENUM_MARKETING_SKIP_REASON.OFFERED_TODAY}', r.send_day,
+                    r.journey_id, r.message_index
                 FROM r
                 WHERE r.status = '${S.QUEUED}'
                     AND NOT EXISTS (
@@ -143,6 +150,8 @@ export class MarketingMessageRepository extends DatabaseRepository<MarketingMess
                         status: r.status,
                         skip_reason: r.skipReason,
                         send_day: r.sendDay,
+                        journey_id: r.journeyId ?? null,
+                        message_index: r.messageIndex ?? 0,
                     }))
                 ),
                 workspaceId,
@@ -248,6 +257,24 @@ export class MarketingMessageRepository extends DatabaseRepository<MarketingMess
      * so two sends never claim the same reply.
      */
     async markReplied(customerId: string, at: Date): Promise<void> {
+        // Each of the customer's running steps that already sent them a
+        // message counts it as their reply (IF_REPLIED, stopOnReply).
+        await this.em.getConnection().execute(
+            `
+            UPDATE marketing_journeys j SET replied_at = ?, updated_at = now()
+            WHERE j.customer_id = ?::uuid
+                AND j.status = '${ENUM_MARKETING_JOURNEY_STATUS.RUNNING}'
+                AND j.replied_at IS NULL
+                AND EXISTS (
+                    SELECT 1 FROM marketing_messages m
+                    WHERE m.journey_id = j.id
+                        AND m.status = '${S.SENT}'
+                        AND m.sent_at <= ?
+                        AND m.deleted_at IS NULL
+                )
+            `,
+            [at, customerId, at]
+        );
         await this.em.getConnection().execute(
             `
             UPDATE marketing_messages SET replied_at = ?, updated_at = now()
@@ -285,10 +312,10 @@ export class MarketingMessageRepository extends DatabaseRepository<MarketingMess
             `${RESULTS_SQL}
             SELECT m.send_id,
                 count(*) FILTER (WHERE m.status = '${S.QUEUED}') AS queued,
-                count(*) FILTER (WHERE m.status = '${S.SENT}') AS sent,
+                count(DISTINCT m.customer_id) FILTER (WHERE m.status = '${S.SENT}') AS sent,
                 count(*) FILTER (WHERE m.status = '${S.FAILED}') AS failed,
                 count(*) FILTER (WHERE m.status = '${S.SKIPPED}') AS skipped,
-                count(*) FILTER (WHERE m.replied_at IS NOT NULL) AS replied,
+                count(DISTINCT m.customer_id) FILTER (WHERE m.replied_at IS NOT NULL) AS replied,
                 max(m.sent_at) FILTER (WHERE m.status = '${S.SENT}') AS last_sent_at,
                 (SELECT count(DISTINCT o.customer_id) FROM o WHERE o.send_id = m.send_id) AS ordered,
                 (SELECT coalesce(sum(o.total), 0) FROM o WHERE o.send_id = m.send_id) AS revenue,
@@ -338,8 +365,8 @@ export class MarketingMessageRepository extends DatabaseRepository<MarketingMess
         }[] = await this.em.getConnection().execute(
             `${RESULTS_SQL}
             SELECT m.channel,
-                count(*) AS sent,
-                count(*) FILTER (WHERE m.replied_at IS NOT NULL) AS replied,
+                count(DISTINCT m.customer_id) AS sent,
+                count(DISTINCT m.customer_id) FILTER (WHERE m.replied_at IS NOT NULL) AS replied,
                 (SELECT count(DISTINCT o.customer_id) FROM o WHERE o.channel = m.channel) AS ordered,
                 (SELECT count(*) FROM stopped st WHERE st.channel = m.channel) AS opted_out
             FROM m
