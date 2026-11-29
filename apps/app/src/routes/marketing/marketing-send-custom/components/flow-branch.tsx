@@ -50,6 +50,7 @@ export const FlowBranch: FC<FlowBranchProps> = ({
           <FlowBranchStep
             key={step.key}
             step={step}
+            side={side}
             onMove={(by) => onReorder(moveStep(steps, step.key, by))}
             {...edit}
           />

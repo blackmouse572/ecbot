@@ -4291,6 +4291,7 @@
         "add": "Thêm bước",
         "remove": "Bỏ bước",
         "move": "Kéo hoặc dùng phím mũi tên để đổi thứ tự",
+        "moveIn": "Kéo hoặc dùng phím mũi tên để đổi thứ tự trong nhánh {{side}}",
         "pickTag": "Chọn nhãn",
         "windowMeta": "Tin sau gửi ít nhất {{hours}} giờ sau lần khách nhắn cuối. Khách trên Messenger và Instagram (24 giờ) sẽ không nhận được, khách Zalo (48 giờ) vẫn nhận.",
         "windowAll": "Tin sau gửi ít nhất {{hours}} giờ sau lần khách nhắn cuối. Khách trên Messenger, Instagram (24 giờ) và Zalo (48 giờ) sẽ không nhận được.",

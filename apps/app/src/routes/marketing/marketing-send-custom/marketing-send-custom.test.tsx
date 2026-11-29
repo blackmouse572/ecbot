@@ -395,8 +395,9 @@ describe("MarketingSendCustom", () => {
     await addTo(1, "Chuyển cho nhân viên");
 
     const handles = screen.getAllByRole("button", {
-      name: "Kéo hoặc dùng phím mũi tên để đổi thứ tự",
+      name: "Kéo hoặc dùng phím mũi tên để đổi thứ tự trong nhánh Chưa",
     });
+
     fireEvent.keyDown(handles[handles.length - 1], { key: "ArrowUp" });
     click("Bật tự gửi");
 
