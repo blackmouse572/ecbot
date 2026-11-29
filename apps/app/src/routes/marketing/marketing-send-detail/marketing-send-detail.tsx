@@ -55,8 +55,10 @@ export const MarketingSendDetail = () => {
   }
 
   const status = sendStatus(send);
-  // Only an AUTO send's next runs take a new text: a ONCE send does not resend.
-  const editable = send.mode === "AUTO";
+  // An AUTO send's next runs take a new text; a ONCE send's only until the
+  // first goes out, or customers would get two texts (the API agrees).
+  const editable =
+    send.mode === "AUTO" || (send.stats.queued > 0 && send.stats.sent === 0);
 
   const toggle = async () => {
     if (send.active) {

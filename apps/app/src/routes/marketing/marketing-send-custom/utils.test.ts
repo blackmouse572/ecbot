@@ -60,9 +60,10 @@ describe("audienceOf", () => {
     const wrongOperator = { ...stage, operator: "AT_LEAST" as const };
     const tooOld = { ...days, number: 4000 };
     const negative = { ...days, number: -1 };
+    const today = { ...days, number: 0 };
 
     expect(
-      audienceOf("ALL", [noOperator, wrongOperator, tooOld, negative])
+      audienceOf("ALL", [noOperator, wrongOperator, tooOld, negative, today])
         .conditions,
     ).toEqual([]);
   });

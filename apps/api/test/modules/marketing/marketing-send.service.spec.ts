@@ -664,6 +664,26 @@ describe('MarketingSendService', () => {
             ).rejects.toMatchObject({ status: 400 });
         });
 
+        it('changes a send-once text only before any of it has gone out', async () => {
+            sendRepository.findOne.mockResolvedValue({
+                id: 'send1',
+                mode: M.ONCE,
+                text: 'Chào {name}',
+            });
+            ledger.stats.mockResolvedValueOnce({ sent: 0, queued: 3 });
+
+            const send = await service.update('send1', 'ws1', {
+                text: 'Chào {name}, giảm 10%',
+            });
+            expect(send.text).toBe('Chào {name}, giảm 10%');
+
+            // Those who got it keep the old text: a change would split it.
+            ledger.stats.mockResolvedValueOnce({ sent: 2, queued: 3 });
+            await expect(
+                service.update('send1', 'ws1', { text: 'Giảm 20%' })
+            ).rejects.toMatchObject({ status: 400 });
+        });
+
         it("is a 404 for another workspace's send", async () => {
             sendRepository.findOne.mockResolvedValue(null);
 

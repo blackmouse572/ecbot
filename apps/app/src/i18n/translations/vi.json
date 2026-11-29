@@ -4394,7 +4394,7 @@
       "errors": {
         "values": "Chọn ít nhất một giá trị",
         "number": "Nhập số",
-        "days": "Tối đa {{max}} ngày",
+        "days": "Từ 1 đến {{max}} ngày",
         "conditions": "Thêm ít nhất một điều kiện",
         "maxConditions": "Tối đa {{max}} điều kiện",
         "saveAudience": "Đã tạo, nhưng chưa lưu được tệp khách.",

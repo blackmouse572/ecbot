@@ -87,7 +87,11 @@ export const audienceConditionSchema = zod
       });
     }
 
-    if (field === "LAST_MESSAGE" && (number ?? 0) > AUDIENCE_MAX_DAYS) {
+    if (
+      field === "LAST_MESSAGE" &&
+      number !== undefined &&
+      (number < 1 || number > AUDIENCE_MAX_DAYS)
+    ) {
       ctx.addIssue({
         code: "custom",
         path: ["number"],

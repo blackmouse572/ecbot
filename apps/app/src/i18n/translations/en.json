@@ -4376,7 +4376,7 @@
       "errors": {
         "values": "Pick at least one",
         "number": "Enter a number",
-        "days": "At most {{max}} days",
+        "days": "1 to {{max}} days",
         "conditions": "Add at least one condition",
         "maxConditions": "At most {{max}} conditions",
         "saveAudience": "Created, but the audience wasn't saved.",

@@ -451,7 +451,9 @@ export class MarketingSendService {
 
     /**
      * Renames the send, changes its text or picture (offers still waiting
-     * go out with the new ones), or turns an AUTO send off or on.
+     * go out with the new ones), or turns an AUTO send off or on. A ONCE
+     * send's text or picture only changes before any of it went out, so
+     * one send never reaches customers with two texts.
      */
     async update(
         id: string,
@@ -466,6 +468,16 @@ export class MarketingSendService {
             throw new BadRequestException({
                 statusCode: 400,
                 message: 'marketingSend.error.notAuto',
+            });
+        }
+        if (
+            (dto.text !== undefined || dto.imageUrl !== undefined) &&
+            send.mode === ENUM_MARKETING_SEND_MODE.ONCE &&
+            (await this.marketingMessageRepository.stats(send.id)).sent > 0
+        ) {
+            throw new BadRequestException({
+                statusCode: 400,
+                message: 'marketingSend.error.alreadySent',
             });
         }
         if (dto.name !== undefined) send.name = dto.name;
