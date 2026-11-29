@@ -160,6 +160,7 @@ export const SendAudience: FC<SendAudienceProps> = ({ form, preset }) => {
             audience={{ preset }}
             platform={platform}
             channels={channels}
+            total={everyone.preview?.count ?? 0}
             pick={pick}
             onPickChange={setPick}
           />

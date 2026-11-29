@@ -7,6 +7,7 @@ import {
   type MarketingAudiencePreviewResponseDto,
 } from "@/hooks/api/marketing-sends";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
+import { useAnalyticsFormat } from "@/routes/dashboard/components/analytics/use-analytics-format";
 import { ConversationsCell } from "@/routes/customers/customer-list/components/customer-list-table/components/conversations-cell";
 import {
   Button,
@@ -40,6 +41,8 @@ type SendCustomersDrawerProps = {
   /** The channel chip that opened the drawer. */
   platform?: Platform;
   channels: MarketingAudiencePreviewResponseDto["channels"];
+  /** Everyone the send reaches before any ticking, for the banner. */
+  total: number;
   pick: CustomerPick;
   onPickChange: (pick: CustomerPick) => void;
 };
@@ -65,10 +68,12 @@ const SendCustomersTable: FC<SendCustomersDrawerProps> = ({
   audience,
   platform,
   channels,
+  total,
   pick,
   onPickChange,
 }) => {
   const { t } = useTranslation();
+  const f = useAnalyticsFormat();
   const { workspaceSlug } = useWorkspaceParams();
   // Unticking can empty a channel out of the preview; keep it filterable.
   const [options] = useState(channels);
@@ -248,6 +253,43 @@ const SendCustomersTable: FC<SendCustomersDrawerProps> = ({
                 placeholder={t("marketing.send.customers.search")}
               />
             </DataTable.Toolbar>
+            {/* Like Gmail: who gets it, and one button that flips it for everyone. */}
+            <div className="bg-ui-bg-subtle shadow-borders-base mx-4 mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg px-3 py-2">
+              <Text size="small">
+                {pick.only
+                  ? t("marketing.send.customers.bannerOnly", {
+                      count: pick.only.length,
+                    })
+                  : pick.excluded.length > 0
+                    ? t("marketing.send.customers.bannerExcept", {
+                        count: pick.excluded.length,
+                        value: f.number(total),
+                      })
+                    : t("marketing.send.customers.bannerAll", {
+                        value: f.number(total),
+                      })}
+              </Text>
+              <Button
+                size="small"
+                variant="transparent"
+                className="text-ui-fg-interactive -mx-2"
+                onClick={() =>
+                  onPickChange(
+                    pick.only || pick.excluded.length > 0
+                      ? { excluded: [], only: null }
+                      : { excluded: [], only: [] },
+                  )
+                }
+              >
+                {pick.only
+                  ? t("marketing.send.customers.tickAll", {
+                      value: f.number(total),
+                    })
+                  : pick.excluded.length > 0
+                    ? t("marketing.send.audience.tickAll")
+                    : t("marketing.send.customers.untickAll")}
+              </Button>
+            </div>
             <DataTable.Table
               emptyState={{
                 empty: { heading: t("marketing.send.customers.empty") },
@@ -267,42 +309,9 @@ const SendCustomersTable: FC<SendCustomersDrawerProps> = ({
         )}
       </StackedDrawer.Body>
       <StackedDrawer.Footer>
-        {/* On a phone the count takes its own line above the buttons. */}
-        <div className="flex w-full flex-wrap items-center justify-between gap-2">
-          <Text size="small" className="text-ui-fg-subtle w-full sm:w-auto">
-            {pick.only
-              ? t("marketing.send.customers.ticked", {
-                  count: pick.only.length,
-                })
-              : pick.excluded.length > 0
-                ? t("marketing.send.customers.unticked", {
-                    count: pick.excluded.length,
-                  })
-                : t("marketing.send.customers.allTicked")}
-          </Text>
-          <div className="ms-auto flex items-center gap-x-2 whitespace-nowrap">
-            {/* Both work on everyone the send reaches, whatever the filter. */}
-            <Button
-              size="small"
-              variant="transparent"
-              disabled={!pick.only && pick.excluded.length === 0}
-              onClick={() => onPickChange({ excluded: [], only: null })}
-            >
-              {t("marketing.send.customers.tickAll")}
-            </Button>
-            <Button
-              size="small"
-              variant="transparent"
-              disabled={pick.only?.length === 0}
-              onClick={() => onPickChange({ excluded: [], only: [] })}
-            >
-              {t("marketing.send.customers.untickAll")}
-            </Button>
-            <StackedDrawer.Close asChild>
-              <Button size="small">{t("actions.done")}</Button>
-            </StackedDrawer.Close>
-          </div>
-        </div>
+        <StackedDrawer.Close asChild>
+          <Button size="small">{t("actions.done")}</Button>
+        </StackedDrawer.Close>
       </StackedDrawer.Footer>
     </>
   );

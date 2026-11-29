@@ -98,6 +98,11 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
     enabled,
   });
 
+  // Everyone the rows reach before any ticking: the drawer's banner.
+  const everyone = useMarketingAudiencePreview(workspaceSlug, audience, {
+    enabled,
+  });
+
   const { preview, isLoading, isError } = useMarketingAudiencePreview(
     workspaceSlug,
     withPick(audience, pick),
@@ -277,6 +282,7 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
         audience={audience}
         platform={platform}
         channels={rows}
+        total={everyone.preview?.count ?? 0}
         pick={pick}
         onPickChange={setPick}
       />
