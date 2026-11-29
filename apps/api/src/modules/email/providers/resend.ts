@@ -38,6 +38,7 @@ import { planRenewalReminderEmailCopy } from '../email-template-components/plan-
 import { EmailAccountBlockedDto } from '../dtos/email.account-blocked.dto';
 import { EmailInvitationToWorkspaceDto } from '../dtos/email.invite-to-workspace.dto';
 import { EmailLowTokenBalanceDto } from '../dtos/email.low-token-balance.dto';
+import { EMAIL_SENDER_BY_SUBJECT } from '../constants/email-sender.constant';
 import { EmailSubject } from '../enum/email-subject.enum';
 import { IEmailService } from '../interfaces/email.service.interface';
 
@@ -46,6 +47,7 @@ export class ResendProvider implements IEmailService {
     private readonly logger = new Logger(ResendProvider.name);
 
     private readonly fromEmail: string;
+    private readonly notificationFromEmail: string;
     private readonly supportEmail: string;
     private readonly homeName: string;
     private readonly homeUrl: string;
@@ -56,6 +58,9 @@ export class ResendProvider implements IEmailService {
         private readonly helperDateService: HelperDateService
     ) {
         this.fromEmail = this.configService.get<string>('email.fromEmail');
+        this.notificationFromEmail = this.configService.get<string>(
+            'email.notificationFromEmail'
+        );
         this.supportEmail =
             this.configService.get<string>('email.supportEmail');
         this.homeName = this.configService.get<string>('home.name');
@@ -100,7 +105,10 @@ export class ResendProvider implements IEmailService {
         try {
             const html = await renderTemplate(subject, templateData);
             const res = await this.resendEmailService.sendEmail({
-                from: this.fromEmail,
+                from:
+                    EMAIL_SENDER_BY_SUBJECT[subject] === 'onboarding'
+                        ? this.fromEmail
+                        : this.notificationFromEmail,
                 to,
                 subject: subjectLine,
                 html,

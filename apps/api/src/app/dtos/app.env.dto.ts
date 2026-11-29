@@ -359,6 +359,10 @@ export class AppEnvDto {
     @IsString()
     EMAIL_FROM?: string;
 
+    @IsOptional()
+    @IsString()
+    EMAIL_FROM_NOTIFICATION?: string;
+
     // Empty means "no support line in emails", as in .env.example.
     @ValidateIf((env: AppEnvDto) => !!env.EMAIL_SUPPORT)
     @IsEmail()

@@ -59,13 +59,13 @@ and leaves it alone. It may point at a remote API on purpose.
 for them, with secret input hidden. With `--yes`, `--check`, or no terminal, it
 lists them and never invents them.
 
-| Group                     | Values                                   | Needed for                                                              |
-| ------------------------- | ---------------------------------------- | ----------------------------------------------------------------------- |
-| LLM access (**required**) | `OPENROUTER_API_KEY` (`apps/ai/.env`)    | Any chatbot reply. Get it at <https://openrouter.ai/keys>.              |
-| Email                     | `RESEND_API_KEY`, `EMAIL_FROM`           | Sending invitations and password resets. Without it, emails are logged. |
-| Facebook / Instagram      | `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET` | Connecting pages and accounts.                                          |
-| Web crawling              | `FIRECRAWL_API_KEY`                      | Importing websites into a knowledge base.                               |
-| Composio                  | `COMPOSIO_API_KEY`                       | The Composio built-in tools.                                            |
+| Group                     | Values                                                    | Needed for                                                              |
+| ------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------- |
+| LLM access (**required**) | `OPENROUTER_API_KEY` (`apps/ai/.env`)                     | Any chatbot reply. Get it at <https://openrouter.ai/keys>.              |
+| Email                     | `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NOTIFICATION` | Sending invitations and password resets. Without it, emails are logged. |
+| Facebook / Instagram      | `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`                  | Connecting pages and accounts.                                          |
+| Web crawling              | `FIRECRAWL_API_KEY`                                       | Importing websites into a knowledge base.                               |
+| Composio                  | `COMPOSIO_API_KEY`                                        | The Composio built-in tools.                                            |
 
 Options: `--check` (write nothing; exits 1 while a required value or the keys
 are missing), `--yes` (no prompts), `--origin <url>` and `--client-env <path>`

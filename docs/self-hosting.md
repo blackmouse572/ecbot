@@ -29,11 +29,12 @@ SITE_URL=https://chat.example.com
 
 and, in `apps/api/.env`:
 
-| Variable         | Value                                                                           |
-| ---------------- | ------------------------------------------------------------------------------- |
-| `APP_ENV`        | `production`. Turns off Swagger and the demo seed.                              |
-| `RESEND_API_KEY` | Your Resend key.                                                                |
-| `EMAIL_FROM`     | A sender on a domain you verified in Resend, such as `Ecbot <bot@example.com>`. |
+| Variable                  | Value                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| `APP_ENV`                 | `production`. Turns off Swagger and the demo seed.                              |
+| `RESEND_API_KEY`          | Your Resend key.                                                                |
+| `EMAIL_FROM`              | A sender on a domain you verified in Resend, such as `Ecbot <bot@example.com>`. |
+| `EMAIL_FROM_NOTIFICATION` | Optional sender for alerts and billing. Empty: `EMAIL_FROM`.                    |
 
 Start everything:
 
