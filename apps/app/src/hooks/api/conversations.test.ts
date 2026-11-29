@@ -331,4 +331,47 @@ describe("useMarkConversationRead", () => {
       expect(result.current.list.conversations).toEqual([{ id: "conv-1" }]),
     );
   });
+
+  // The inbox is an infinite query, so its cache is `{ pages }` rather than
+  // `{ data }`: the badge has to clear there too, not only after the refetch.
+  it("clears the unread badge in the paged inbox cache", async () => {
+    markRead.mockResolvedValue({});
+
+    const client = new QueryClient({
+      defaultOptions: {
+        queries: { retry: false },
+        mutations: { retry: false },
+      },
+    });
+    const listKey = conversationQueryKeys.list({
+      workspace: "w",
+      infinite: true,
+    });
+    client.setQueryData(listKey, {
+      pages: [
+        {
+          conversations: [
+            { id: "conv-1", unreadCount: 3 },
+            { id: "conv-2", unreadCount: 1 },
+          ],
+          total: 2,
+        },
+      ],
+      pageParams: [1],
+    });
+    const localWrapper = ({ children }: PropsWithChildren) =>
+      createElement(QueryClientProvider, { client }, children);
+
+    const { result } = renderHook(() => useMarkConversationRead("conv-1"), {
+      wrapper: localWrapper,
+    });
+    result.current.mutate();
+
+    await waitFor(() => {
+      const cached = client.getQueryData<A>(listKey);
+      expect(cached.pages[0].conversations[0].unreadCount).toBe(0);
+    });
+    const cached = client.getQueryData<A>(listKey);
+    expect(cached.pages[0].conversations[1].unreadCount).toBe(1);
+  });
 });

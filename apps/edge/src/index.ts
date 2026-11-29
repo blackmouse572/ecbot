@@ -53,9 +53,11 @@ interface InboundMessage {
 }
 
 // How long the direct hand-off may take before we give up and fall back to the
-// queue. Long enough to cover an apps/api cold start's first bytes, short
-// enough that a wedged server does not sit on the message.
-const DIRECT_POST_TIMEOUT_MS = 10_000;
+// queue. The ACK waits on it now, so this bounds how long a platform can be
+// left hanging before the queue takes over: a warm apps/api answers in tens of
+// milliseconds, and a cold one falls back to the queue (p50 3.3s) instead of
+// holding the webhook. Both paths still land the message before the 200.
+const DIRECT_POST_TIMEOUT_MS = 3_000;
 
 /**
  * Hand the message to apps/api, queue as the fallback.

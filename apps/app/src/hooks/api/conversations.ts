@@ -166,8 +166,15 @@ export const useInfiniteConversations = (query: ConversationListQuery = {}) => {
     }),
     enabled: !!slug,
     initialPageParam: 1,
+    // React Query refetches every loaded page on an interval, so polling while
+    // the operator has scrolled five pages deep would cost five list queries a
+    // tick. The poll runs only while the newest page is all that is loaded;
+    // deeper lists refresh on window focus and on the mutations that
+    // invalidate `lists()`.
     refetchInterval: (q) =>
-      q.state.status === "error" ? false : LIST_REFETCH_MS,
+      q.state.status === "error" || (q.state.data?.pages.length ?? 0) > 1
+        ? false
+        : LIST_REFETCH_MS,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
     queryFn: async ({ pageParam }) => {
@@ -682,23 +689,33 @@ export const useMarkConversationRead = (id: string | undefined) => {
         path: { workspace: slug!, id: id! },
       }),
     onMutate: async () => {
-      // Optimistically clear the unread badge in the list cache
+      // Optimistically clear the unread badge in the list cache. The inbox is
+      // an infinite query now, so a cache value is either `{ data }` (the
+      // single-page list) or `{ pages: [{ conversations }] }`.
       await queryClient.cancelQueries({
         queryKey: conversationQueryKeys.lists(),
       });
       const prevData = queryClient.getQueriesData<A>({
         queryKey: conversationQueryKeys.lists(),
       });
+      const read = (conv: A) =>
+        conv.id === id ? { ...conv, unreadCount: 0 } : conv;
       queryClient.setQueriesData<A>(
         { queryKey: conversationQueryKeys.lists() },
         (curr: A) => {
-          if (!curr?.data) return curr;
-          return {
-            ...curr,
-            data: curr.data.map((conv: A) =>
-              conv.id === id ? { ...conv, unreadCount: 0 } : conv,
-            ),
-          };
+          if (Array.isArray(curr?.data)) {
+            return { ...curr, data: curr.data.map(read) };
+          }
+          if (Array.isArray(curr?.pages)) {
+            return {
+              ...curr,
+              pages: curr.pages.map((page: A) => ({
+                ...page,
+                conversations: (page.conversations ?? []).map(read),
+              })),
+            };
+          }
+          return curr;
         },
       );
       return { prevData };
