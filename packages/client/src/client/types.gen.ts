@@ -5845,6 +5845,10 @@ export type ConversationGetResponseDto = {
      */
     canReact: boolean;
     /**
+     * Whether an operator reply can quote one of the conversation's messages on this channel.
+     */
+    canReplyTo: boolean;
+    /**
      * What the inbox reply box may attach for this customer's channel, per kind. Absent when the channel takes text only from the inbox.
      */
     uploads?: ConversationUploadsResponseDto;
@@ -6023,6 +6027,10 @@ export type ConversationWorkspaceSendMessageRequestDto = {
      * Photos or a file stored with the attachments endpoint: either one file or up to 10 photos. Each goes out as its own message before the text.
      */
     attachments?: Array<ChatAttachmentRequestDto>;
+    /**
+     * The conversation message this reply quotes. Only on channels where the conversation's `canReplyTo` is true; elsewhere the reply goes without the quote.
+     */
+    replyToMessageId?: string;
 };
 
 export type ConversationReactToMessageRequestDto = {

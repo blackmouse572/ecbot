@@ -68,6 +68,7 @@ export class MessengerPlatformAdapter extends PlatformAdapter {
         typing: true,
         freeMessageWindowHours: 24,
         markRead: true,
+        replyTo: true,
         // Messenger shows JPEG, PNG and GIF photos and takes any file up to 25 MB.
         uploads: uploadLimits(['image/jpeg', 'image/png', 'image/gif'], true),
     };
@@ -484,6 +485,9 @@ export class MessengerPlatformAdapter extends PlatformAdapter {
                 recipient: { id: senderId },
                 message,
                 messaging_type: 'RESPONSE',
+                ...(msg.replyToExternalId && {
+                    reply_to: { mid: msg.replyToExternalId },
+                }),
             },
             { access_token: this.token(account) }
         );

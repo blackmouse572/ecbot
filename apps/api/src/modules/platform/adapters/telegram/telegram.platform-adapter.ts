@@ -138,6 +138,7 @@ export class TelegramPlatformAdapter extends PlatformAdapter {
         // Telegram shows a chat action for 5 seconds at most (#181).
         typingRefreshMs: 4000,
         markRead: false,
+        replyTo: true,
         // Telegram fetches photos by link up to 5 MB and other files up to 20 MB.
         uploads: uploadLimits(['image/jpeg', 'image/png', 'image/webp'], true),
     };
@@ -427,6 +428,13 @@ export class TelegramPlatformAdapter extends PlatformAdapter {
         msg: OutboundMessage
     ): Promise<{ externalId: string }> {
         const c = msg.content;
+        // Still sends when the quoted message was deleted.
+        const reply = msg.replyToExternalId && {
+            reply_parameters: {
+                message_id: Number(msg.replyToExternalId),
+                allow_sending_without_reply: true,
+            },
+        };
 
         let result: TelegramSendMessageResponse;
 
@@ -447,6 +455,7 @@ export class TelegramPlatformAdapter extends PlatformAdapter {
                 chat_id: senderId,
                 [fileField]: c.url,
                 caption: c.caption,
+                ...reply,
             });
             this.assertOk(res.data);
             result = res.data.result!;
@@ -454,7 +463,11 @@ export class TelegramPlatformAdapter extends PlatformAdapter {
             const text = c.kind === 'text' ? c.text : msg.fallbackText;
             const res = await this.httpService.axiosRef.post<
                 TelegramResponse<TelegramSendMessageResponse>
-            >(this.botUrl(account, 'sendMessage'), { chat_id: senderId, text });
+            >(this.botUrl(account, 'sendMessage'), {
+                chat_id: senderId,
+                text,
+                ...reply,
+            });
             this.assertOk(res.data);
             result = res.data.result!;
         }

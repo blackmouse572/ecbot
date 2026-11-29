@@ -225,7 +225,12 @@ export abstract class PlatformAdapter {
             quickReplies = undefined;
         }
 
-        return { ...msg, content, quickReplies };
+        // a quote the channel can't show is dropped; the message still goes
+        const replyToExternalId = this.capabilities.replyTo
+            ? msg.replyToExternalId
+            : undefined;
+
+        return { ...msg, content, quickReplies, replyToExternalId };
     }
 
     private fitsMediaLimits(content: MediaContent): boolean {

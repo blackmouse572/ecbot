@@ -1,5 +1,8 @@
 import { AccountEntity } from '@app/modules/account/repository/entities/account.entity';
-import { text as toText } from '@app/modules/platform/interfaces/message-model';
+import {
+    OutboundMessage,
+    text as toText,
+} from '@app/modules/platform/interfaces/message-model';
 import { PlatformAdapterRegistry } from '@app/modules/platform/services/platform-adapter.registry';
 import { ToolInvocationEntity } from '@app/modules/tool/repository/entities/tool-invocation.entity';
 import { ToolInvocationRepository } from '@app/modules/tool/repository/repositories/tool-invocation.repository';
@@ -19,9 +22,11 @@ import {
 } from '../constants/message-media.constant';
 import {
     IChatUpload,
+    IMessageReplyTo,
     IStoredChatUpload,
 } from '../interfaces/message-media.interface';
 import {
+    quoteText,
     uploadType,
     withinChatUploadLimits,
 } from '../utils/message-attachment';
@@ -143,7 +148,8 @@ export class ConversationMessagingService {
         workspaceId: string,
         operatorId: string,
         text: string,
-        uploads: { key: string; name?: string }[] = []
+        uploads: { key: string; name?: string }[] = [],
+        replyToMessageId?: string
     ): Promise<MessageEntity> {
         const conversation = await this.findWithAccount(
             conversationId,
@@ -169,6 +175,12 @@ export class ConversationMessagingService {
 
         const account = conversation.account as AccountEntity;
         const clientNonce = uuidV4();
+        // Store a quote only where the channel shows one; elsewhere the reply
+        // goes out, and is kept, as a plain message.
+        const replyTo =
+            replyToMessageId && this.canQuote(account)
+                ? await this.quotedMessage(conversationId, replyToMessageId)
+                : undefined;
 
         const message = await this.messageRepository.insertPendingOutbound(
             conversationId,
@@ -178,6 +190,7 @@ export class ConversationMessagingService {
                 authorId: operatorId,
                 text,
                 ...(attachments.length && { attachments }),
+                ...(replyTo && { replyTo }),
                 dateSent: new Date(),
             }
         );
@@ -185,22 +198,22 @@ export class ConversationMessagingService {
         try {
             const adapter = this.platformRegistry.get(account.type);
             // Each photo or file goes out as its own platform message, then
-            // the text; the row keeps the last platform id.
+            // the text; the row keeps the last platform id. The first one
+            // carries the quote, so the customer sees it on top.
             let externalId = '';
+            let quote = replyTo?.externalId;
+            const send = async (msg: OutboundMessage) => {
+                ({ externalId } = await adapter.sendMessage(
+                    account,
+                    conversation.senderId,
+                    quote ? { ...msg, replyToExternalId: quote } : msg
+                ));
+                quote = undefined;
+            };
             for (const attachment of attachments) {
-                ({ externalId } = await adapter.sendMessage(
-                    account,
-                    conversation.senderId,
-                    await this.messageMedia.toOutbound(attachment)
-                ));
+                await send(await this.messageMedia.toOutbound(attachment));
             }
-            if (text.trim()) {
-                ({ externalId } = await adapter.sendMessage(
-                    account,
-                    conversation.senderId,
-                    toText(text)
-                ));
-            }
+            if (text.trim()) await send(toText(text));
             await this.messageRepository.markOutboundSent(
                 clientNonce,
                 externalId
@@ -220,6 +233,40 @@ export class ConversationMessagingService {
         }
 
         return message;
+    }
+
+    private canQuote(account: AccountEntity): boolean {
+        try {
+            return !!this.platformRegistry.get(account.type).capabilities
+                .replyTo;
+        } catch {
+            return false;
+        }
+    }
+
+    /** The message an operator reply quotes; it must be in this
+     *  conversation and known to the platform. */
+    private async quotedMessage(
+        conversationId: string,
+        messageId: string
+    ): Promise<IMessageReplyTo> {
+        const quoted = await this.messageRepository.findOne({
+            id: messageId,
+            conversation: conversationId,
+        } as any);
+        if (!quoted?.externalId) {
+            throw new NotFoundException({
+                message: 'conversation.error.messageNotFound',
+                statusCode: 404,
+            });
+        }
+        return {
+            kind: 'message',
+            externalId: quoted.externalId,
+            messageId: quoted.id,
+            text: quoteText(quoted.text),
+            fromCustomer: quoted.direction === ENUM_MESSAGE_DIRECTION.INBOUND,
+        };
     }
 
     async reactToMessage(params: {

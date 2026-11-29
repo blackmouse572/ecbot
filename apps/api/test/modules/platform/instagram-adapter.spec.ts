@@ -668,3 +668,22 @@ describe('InstagramPlatformAdapter sender actions', () => {
         });
     });
 });
+
+describe('InstagramPlatformAdapter reply-to', () => {
+    it('quotes the message with a top-level reply_to', async () => {
+        const post = jest
+            .fn()
+            .mockResolvedValue({ data: { message_id: 'out-1' } });
+        const adapter = makeAdapter({ axiosRef: { post, get: jest.fn() } });
+        await adapter.sendMessage(account, CUSTOMER, {
+            content: { kind: 'text', text: 'Chào bạn' },
+            fallbackText: 'Chào bạn',
+            replyToExternalId: 'aWdf_quoted',
+        });
+        expect(post.mock.calls[0][1]).toEqual({
+            recipient: { id: CUSTOMER },
+            message: { text: 'Chào bạn' },
+            reply_to: { mid: 'aWdf_quoted' },
+        });
+    });
+});

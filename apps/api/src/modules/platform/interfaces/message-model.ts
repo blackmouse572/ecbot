@@ -34,6 +34,8 @@ export interface OutboundMessage {
     content: TextContent | CardContent | MediaContent;
     quickReplies?: QuickReply[];
     fallbackText: string;
+    /** The platform id of the message this one quotes, on channels that can. */
+    replyToExternalId?: string;
 }
 
 export interface AdapterCapabilities {
@@ -51,6 +53,8 @@ export interface AdapterCapabilities {
      */
     typingRefreshMs?: number;
     markRead: boolean;
+    /** Can quote a given earlier message when sending (`replyToExternalId`). */
+    replyTo?: boolean;
     /**
      * The largest size and the types the channel takes, per media kind.
      * When set, degrade() sends anything else (a kind left out, or a size or
