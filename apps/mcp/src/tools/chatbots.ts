@@ -82,6 +82,13 @@ const chatbotFields = {
     .array(z.string())
     .optional()
     .describe("Words that make it hand the conversation to the team."),
+  followupRules: z
+    .string()
+    .max(2000)
+    .optional()
+    .describe(
+      "Free-text rules for when it follows up with the customer on its own. Left out, they are compiled from the profile; sent, they are saved as they are and kept when the profile later changes.",
+    ),
   accounts: z
     .array(z.string())
     .optional()
@@ -217,7 +224,8 @@ function registerCreateTools(server: McpServer, api: ApiOptions) {
       return create({
         ...fields,
         agentProfile: built.profile,
-        followupRules: compileFollowupRules(built.profile),
+        followupRules:
+          fields.followupRules ?? compileFollowupRules(built.profile),
       });
     },
   );
@@ -279,11 +287,9 @@ function registerUpdateTools(server: McpServer, api: ApiOptions) {
       return update({
         ...fields,
         agentProfile: built.profile,
-        followupRules: nextFollowupRules(
-          current.followupRules,
-          stored,
-          built.profile,
-        ),
+        followupRules:
+          fields.followupRules ??
+          nextFollowupRules(current.followupRules, stored, built.profile),
       });
     },
   );

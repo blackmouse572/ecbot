@@ -196,6 +196,55 @@ describe("chatbot profile", () => {
     });
   });
 
+  it("sends follow-up rules the caller sets instead of the compiled ones", async () => {
+    const client = await connect({ "x-api-key": KEY });
+
+    await client.callTool({
+      name: "create_chatbot",
+      arguments: { ...BOT, followupRules: "Only VIPs." },
+    });
+
+    expect(sent("chatbotClientControllerCreateV1").followupRules).toBe(
+      "Only VIPs.",
+    );
+  });
+
+  it("sets follow-up rules alone, without reading the chatbot", async () => {
+    const client = await connect({ "x-api-key": KEY });
+
+    await client.callTool({
+      name: "update_chatbot",
+      arguments: { chatbotId: "bot-1", followupRules: "Only VIPs." },
+    });
+
+    expect(sent("chatbotClientControllerUpdateV1")).toEqual({
+      followupRules: "Only VIPs.",
+    });
+    expect(api.chatbotClientControllerFindOneV1).not.toHaveBeenCalled();
+  });
+
+  it("keeps follow-up rules the caller sets while the profile changes", async () => {
+    const stored = { ...createProfile("restaurant", "vi"), agentName: "Mộc" };
+    vi.mocked(api.chatbotClientControllerFindOneV1).mockResolvedValue({
+      data: { data: { ...BOT, agentProfile: stored, followupRules: "" } },
+    } as never);
+    const client = await connect({ "x-api-key": KEY });
+
+    await client.callTool({
+      name: "update_chatbot",
+      arguments: {
+        chatbotId: "bot-1",
+        profile: { emoji: false },
+        followupRules: "Only VIPs.",
+      },
+    });
+
+    expect(sent("chatbotClientControllerUpdateV1")).toEqual({
+      agentProfile: { ...stored, emoji: false },
+      followupRules: "Only VIPs.",
+    });
+  });
+
   it("still creates a chatbot of a type without a preset, with no profile", async () => {
     const client = await connect({ "x-api-key": KEY });
 
