@@ -82,6 +82,11 @@ export function cachedTimezoneOptions(): TimezoneOption[] | null {
   return cached;
 }
 
+/** Forget the built list, so a test can open a picker cold. */
+export function clearTimezoneOptionsCache(): void {
+  cached = null;
+}
+
 /** The list for this session: built on the first open, shared by every picker. */
 export function getTimezoneOptions(): TimezoneOption[] {
   cached ??= buildTimezoneOptions();
