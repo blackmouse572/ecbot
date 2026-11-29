@@ -1,6 +1,7 @@
 import { useContactPointsByCustomer } from "@/hooks/api/contact-points";
 import { useCustomer } from "@/hooks/api/customers";
 import { useFeatureFlags } from "@/hooks/api/feature-flags";
+import { useConversationFollowups } from "@/hooks/api/followups";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
 import { ContactPointsList } from "./components/contact-points-list";
@@ -9,6 +10,7 @@ import { CustomerActions } from "./components/customer-actions";
 import { CustomerEditDrawer } from "./components/customer-edit-drawer";
 import { DetailRow } from "./components/detail-row";
 import { FoldedSection } from "./components/folded-section";
+import type { FollowupHighlight } from "../types";
 import { FollowupsSection } from "./components/followups-section";
 import { MarketingSection } from "./components/marketing-section";
 import { MergeNotice } from "./components/merge-notice";
@@ -25,9 +27,9 @@ import {
   ChevronDoubleRight,
   PencilSquare,
 } from "@medusajs/icons";
-import { Heading, IconButton, Tooltip } from "@medusajs/ui";
+import { Badge, Heading, IconButton, Tooltip } from "@medusajs/ui";
 import { Skeleton } from "@repo/ui/common-components";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -50,6 +52,8 @@ interface Props {
   isOpen?: boolean;
   onToggle?: () => void;
   onViewMessage?: (messageId: string) => void;
+  // The reminder the operator picked from a message's bell.
+  focusFollowup?: FollowupHighlight;
   // Small screens: the panel is a full screen stacked over the thread, so it
   // shows a back button instead of the collapse control.
   onBack?: () => void;
@@ -64,6 +68,7 @@ export function CustomerSidePanel({
   isOpen = true,
   onToggle,
   onViewMessage,
+  focusFollowup,
   onBack,
   onCustomerErased,
 }: Props) {
@@ -74,11 +79,39 @@ export function CustomerSidePanel({
   const { contactPoints } = useContactPointsByCustomer(customerId);
   const [editing, setEditing] = useState(false);
   const [openSections, setOpenSections] = useState(readOpenSections);
+  const { followups } = useConversationFollowups(conversationId ?? "");
+  const pendingFollowups = conversationId ? followups.length : 0;
+
+  // Pending reminders, or one the operator asked to see, open the section
+  // for this visit only. It is added on top of the remembered sections and
+  // never stored, so the remembered choice stays as the operator left it.
+  const showFollowups = pendingFollowups > 0 || !!focusFollowup;
+  const [autoOpenFollowups, setAutoOpenFollowups] = useState(false);
+  useEffect(() => {
+    setAutoOpenFollowups(showFollowups);
+  }, [showFollowups, conversationId, focusFollowup]);
+
+  const followupsAutoOpened =
+    autoOpenFollowups && !openSections.includes("followups");
+  const accordionValue = followupsAutoOpened
+    ? [...openSections, "followups"]
+    : openSections;
 
   const handleOpenSections = (value: string[]) => {
-    setOpenSections(value);
+    let remembered = value;
+    if (followupsAutoOpened) {
+      if (value.includes("followups")) {
+        // Another section changed: the auto-opened one is not the operator's.
+        remembered = value.filter((section) => section !== "followups");
+      } else {
+        // The operator folded it: respect that for the rest of the visit.
+        setAutoOpenFollowups(false);
+      }
+    }
+
+    setOpenSections(remembered);
     try {
-      localStorage.setItem(OPEN_SECTIONS_KEY, JSON.stringify(value));
+      localStorage.setItem(OPEN_SECTIONS_KEY, JSON.stringify(remembered));
     } catch {
       /* ignore persistence failures */
     }
@@ -246,17 +279,27 @@ export function CustomerSidePanel({
         // Looked at now and then, so folded until opened.
         <Accordion
           type="multiple"
-          value={openSections}
+          value={accordionValue}
           onValueChange={handleOpenSections}
           className="border-ui-border-base border-t"
         >
           <FoldedSection
             value="followups"
-            title={t("conversations.customer.panel.followups.title")}
+            title={
+              <span className="flex items-center gap-x-2">
+                {t("conversations.customer.panel.followups.title")}{" "}
+                {pendingFollowups > 0 && (
+                  <Badge size="2xsmall" color="orange" rounded="full">
+                    {pendingFollowups}
+                  </Badge>
+                )}
+              </span>
+            }
           >
             <FollowupsSection
               conversationId={conversationId}
               onViewMessage={onViewMessage}
+              highlight={focusFollowup}
             />
           </FoldedSection>
           {customerId && (

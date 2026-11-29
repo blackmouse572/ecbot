@@ -1478,7 +1478,7 @@
         "chatbot": "Agent",
         "customer": "Khách hàng",
         "reason": "Lý do",
-        "firesIn": "Kích hoạt sau",
+        "firesIn": "Thời gian",
         "status": "Trạng thái"
       },
       "filters": {
@@ -1498,7 +1498,6 @@
         "success": "Đã hủy nhắc hẹn thành công",
         "error": "Không thể hủy nhắc hẹn"
       },
-      "firesInMinutes": "{{count}} phút",
       "firedAgo": "{{time}} trước",
       "status": {
         "scheduled": "Đã lên lịch",
@@ -2524,10 +2523,11 @@
         "followups": {
           "title": "Nhắc hẹn",
           "empty": "Không có nhắc hẹn đang chờ",
-          "badge": "Tin nhắn này đã kích hoạt một nhắc hẹn",
           "viewMessage": "Xem tin nhắn",
-          "cancel": "Hủy",
-          "emptyHint": "Khi agent hẹn liên hệ lại với khách hàng này, nhắc hẹn sẽ hiện ở đây."
+          "cancel": "Hủy nhắc hẹn",
+          "emptyHint": "Khi agent hẹn liên hệ lại với khách hàng này, nhắc hẹn sẽ hiện ở đây.",
+          "bell": "Nhắc hẹn: {{when}}",
+          "cancelConfirm": "Bot sẽ không nhắn lại khách lúc {{when}}."
         },
         "tags": {
           "title": "Nhãn",

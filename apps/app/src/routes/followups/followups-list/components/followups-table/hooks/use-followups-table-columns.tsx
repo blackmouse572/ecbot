@@ -1,7 +1,8 @@
 import { useDate } from "@/hooks/use-date";
 import type { FollowupListResponseDto } from "@/hooks/api/followups";
 import { ChatbotNameCell } from "@/routes/chatbot/chatbot-list/components/chatbot-list-table/chatbot-name-cell";
-import { Text } from "@medusajs/ui";
+import { formatCountdown, formatDayTime } from "@/utils/formatters";
+import { Text, clx } from "@medusajs/ui";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,7 +11,7 @@ import { FollowupStatusBadge } from "../followup-status-badge";
 const columnHelper = createColumnHelper<FollowupListResponseDto>();
 
 export const useFollowupsTableColumns = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { getRelativeDateOrFullDate } = useDate();
 
   return useMemo(
@@ -67,12 +68,33 @@ export const useFollowupsTableColumns = () => {
       columnHelper.display({
         id: "firesIn",
         header: () => t("followups.list.columns.firesIn"),
-        // Pending followups count down; everything else reports when it ran.
+        // Pending follow-ups give their clock time and count down; everything
+        // else reports when it ran.
         cell: ({ row }) => {
-          if (row.original.status === "SCHEDULED") {
-            return t("followups.list.firesInMinutes", {
-              count: row.original.firesInMinutes,
-            });
+          const { status, scheduledAt, firesInMinutes } = row.original;
+
+          if (status === "SCHEDULED") {
+            const countdown = formatCountdown(scheduledAt, i18n.language);
+
+            return (
+              <div className="flex flex-col">
+                <Text size="small">
+                  {formatDayTime(scheduledAt, i18n.language)}
+                </Text>
+                {countdown && (
+                  <Text
+                    size="xsmall"
+                    className={clx(
+                      firesInMinutes < 60
+                        ? "text-ui-tag-orange-text"
+                        : "text-ui-fg-subtle",
+                    )}
+                  >
+                    {countdown}
+                  </Text>
+                )}
+              </div>
+            );
           }
 
           return row.original.firedAt ? (
@@ -89,6 +111,6 @@ export const useFollowupsTableColumns = () => {
         },
       }),
     ],
-    [t, getRelativeDateOrFullDate],
+    [t, i18n.language, getRelativeDateOrFullDate],
   );
 };

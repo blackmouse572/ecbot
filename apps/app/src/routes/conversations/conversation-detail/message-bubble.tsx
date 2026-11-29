@@ -2,7 +2,6 @@ import "@/styles/chat-bubble.css";
 import {
   ArrowPath,
   ArrowUturnLeft,
-  BellAlert,
   ExclamationCircle,
   FaceSmile,
   Sparkle2Solid,
@@ -28,6 +27,7 @@ import type {
 import type { ChatToolCall, MessageAttachment } from "@/types/chat-message";
 import { useLongPress } from "@/hooks/use-long-press";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { FollowupBell } from "./followup-bell";
 import { MessageActionsSheet } from "./message-actions-sheet";
 import { MessageAttachments } from "./message-attachments";
 import { MessageNoReply } from "./message-no-reply";
@@ -55,7 +55,9 @@ interface Props {
   /** The customer's name as the inbox shows it, for their own messages. */
   senderName?: string;
   onRetry?: (text: string, clientNonce: string) => void;
-  hasFollowup?: boolean;
+  /** When a reminder this message set up goes out. */
+  followupAt?: string;
+  onShowFollowup?: () => void;
   canReact?: boolean;
   /**
    * Platform supports reactions (`canReact`) but Meta's 24h messaging window has
@@ -116,7 +118,8 @@ export const MessageBubble = ({
   currentOperatorId,
   senderName,
   onRetry,
-  hasFollowup,
+  followupAt,
+  onShowFollowup,
   canReact,
   reactionWindowClosed,
   onReact,
@@ -310,10 +313,8 @@ export const MessageBubble = ({
           {displayName}
         </Text>
         <Text size="xsmall">{formatTime(message.dateSent, i18n.language)}</Text>
-        {hasFollowup && (
-          <Tooltip content={t("conversations.customer.panel.followups.badge")}>
-            <BellAlert className="text-ui-fg-interactive" />
-          </Tooltip>
+        {followupAt && onShowFollowup && (
+          <FollowupBell scheduledAt={followupAt} onClick={onShowFollowup} />
         )}
       </div>
       {message.replyTo?.kind === "message" && (

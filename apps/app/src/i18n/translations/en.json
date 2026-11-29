@@ -1430,7 +1430,7 @@
     }
   },
   "followups": {
-    "title": "Followups",
+    "title": "Follow-ups",
     "waiting": {
       "title": "Waiting for staff",
       "count_one": "{{count}} customer is waiting for a reply",
@@ -1438,12 +1438,12 @@
       "showMore": "Show more"
     },
     "list": {
-      "noRecordsMessage": "When an agent promises to get back to a customer, the followup shows up here so nothing slips.",
+      "noRecordsMessage": "When an agent promises to get back to a customer, the follow-up shows up here so nothing slips.",
       "columns": {
         "chatbot": "Agent",
         "customer": "Customer",
         "reason": "Reason",
-        "firesIn": "Fires in",
+        "firesIn": "When",
         "status": "Status"
       },
       "filters": {
@@ -1456,14 +1456,13 @@
       "cancel": {
         "action": "Cancel",
         "confirm": {
-          "title": "Cancel Followup",
-          "description": "Are you sure you want to cancel this followup? This action cannot be undone.",
-          "confirmButton": "Cancel Followup"
+          "title": "Cancel follow-up",
+          "description": "Are you sure you want to cancel this follow-up? This action cannot be undone.",
+          "confirmButton": "Cancel follow-up"
         },
-        "success": "Followup cancelled successfully",
-        "error": "Failed to cancel followup"
+        "success": "Follow-up cancelled",
+        "error": "Couldn't cancel the follow-up"
       },
-      "firesInMinutes": "{{count}}m",
       "firedAgo": "{{time}} ago",
       "status": {
         "scheduled": "Scheduled",
@@ -1478,7 +1477,7 @@
         "conversation_resolved": "Conversation was resolved",
         "chatbot_missing": "Agent was disconnected"
       },
-      "noRecordsTitle": "No followups yet"
+      "noRecordsTitle": "No follow-ups yet"
     }
   },
   "comments": {
@@ -2487,12 +2486,13 @@
           "emptyHint": "When the customer messages you on a channel, the conversation shows up here."
         },
         "followups": {
-          "title": "Followups",
-          "empty": "No pending followups",
-          "badge": "This message triggered a followup",
+          "title": "Follow-ups",
+          "empty": "No pending follow-ups",
           "viewMessage": "View message",
-          "cancel": "Cancel",
-          "emptyHint": "When the agent promises to get back to this customer, the followup shows up here."
+          "cancel": "Cancel follow-up",
+          "emptyHint": "When the agent promises to get back to this customer, the follow-up shows up here.",
+          "bell": "Follow-up: {{when}}",
+          "cancelConfirm": "The bot won't message the customer at {{when}}."
         },
         "tags": {
           "title": "Tags",
