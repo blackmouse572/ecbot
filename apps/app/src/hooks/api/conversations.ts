@@ -267,6 +267,8 @@ export const useSendOperatorReply = (id: string | undefined) => {
       attachments?: ChatAttachmentResponseDto[];
       /** Their data URL parts, shown in the message until the server's. */
       previews?: FileUIPart[];
+      /** The message this reply quotes. */
+      replyTo?: MessageGetResponseDto;
     },
     { clientNonce: string; prev?: InfiniteData<MessagePage> }
   >({
@@ -281,6 +283,7 @@ export const useSendOperatorReply = (id: string | undefined) => {
               name,
             })),
           }),
+          ...(variables.replyTo && { replyToMessageId: variables.replyTo.id }),
         },
       });
       return (res.data as A)?.data as MessageGetResponseDto;
@@ -304,6 +307,14 @@ export const useSendOperatorReply = (id: string | undefined) => {
             url: p.url,
             name: p.filename,
           })),
+        }),
+        ...(variables.replyTo && {
+          replyTo: {
+            kind: "message" as const,
+            messageId: variables.replyTo.id,
+            text: variables.replyTo.text ?? undefined,
+            fromCustomer: variables.replyTo.direction === "INBOUND",
+          },
         }),
         status: "PENDING",
         dateSent: now,

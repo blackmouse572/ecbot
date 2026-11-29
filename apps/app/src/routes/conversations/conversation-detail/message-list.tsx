@@ -37,6 +37,7 @@ interface Props {
     emoji: string,
     action: ReactToMessageAction,
   ) => void;
+  onReply?: (message: MessageGetResponseDto) => void;
 }
 
 export const MessageList = ({
@@ -52,6 +53,7 @@ export const MessageList = ({
   canReact,
   reactionWindowClosed,
   onReact,
+  onReply,
 }: Props) => {
   const { t } = useTranslation();
   const { followups } = useConversationFollowups(conversationId ?? "");
@@ -116,6 +118,7 @@ export const MessageList = ({
                       canReact={canReact}
                       reactionWindowClosed={reactionWindowClosed}
                       onReact={onReact}
+                      onReply={onReply}
                     />
                   )}
                 </MessageScrollerItem>
