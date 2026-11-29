@@ -1,6 +1,7 @@
 import { CheckMini, TrianglesMini } from "@medusajs/icons";
 import { clx } from "@medusajs/ui";
 import { useVirtualizer } from "@tanstack/react-virtual";
+import { ListSkeleton } from "@repo/ui/common-components";
 import { Command } from "cmdk";
 import { Popover as RadixPopover } from "radix-ui";
 import {
@@ -13,6 +14,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  cachedTimezoneOptions,
   canonicalZone,
   filterTimezoneOptions,
   getTimezoneOptions,
@@ -48,11 +50,14 @@ export function TimezoneSelect({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [options, setOptions] = useState<TimezoneOption[]>([]);
+  const [options, setOptions] = useState<TimezoneOption[] | null>(
+    cachedTimezoneOptions,
+  );
+
   const listRef = useRef<HTMLDivElement>(null);
 
   const filtered = useMemo(
-    () => filterTimezoneOptions(options, search),
+    () => filterTimezoneOptions(options ?? [], search),
     [options, search],
   );
 
@@ -64,10 +69,26 @@ export function TimezoneSelect({
   });
 
   const handleOpenChange = (next: boolean) => {
-    if (next && !options.length) setOptions(getTimezoneOptions());
     if (!next) setSearch("");
     setOpen(next);
   };
+
+  // Labelling ~420 zones takes a moment the first time: open at once with a
+  // skeleton, and build the list after that frame has painted.
+  useEffect(() => {
+    if (!open || options) return;
+
+    let timer: number | undefined;
+
+    const frame = requestAnimationFrame(() => {
+      timer = window.setTimeout(() => setOptions(getTimezoneOptions()));
+    });
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [open, options]);
 
   // A zone stored under an old ICU id still matches its row.
   const selected = value ? canonicalZone(value) : null;
@@ -132,7 +153,13 @@ export function TimezoneSelect({
                   </Command.Item>
                 </div>
               )}
-              {filtered.length === 0 ? (
+              {!options ? (
+                <ListSkeleton
+                  label={t("general.loading")}
+                  rowCount={5}
+                  className="p-1"
+                />
+              ) : filtered.length === 0 ? (
                 <div className="txt-compact-small text-ui-fg-muted p-2 text-center">
                   {t("general.noResultsTitle")}
                 </div>

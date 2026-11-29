@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { TimezoneSelect } from "./timezone-select";
@@ -28,6 +28,17 @@ vi.mock("react-i18next", () => ({
 Element.prototype.scrollIntoView = vi.fn();
 
 describe("TimezoneSelect", () => {
+  // First, while the session has not built the zone list yet.
+  it("shows a skeleton while the zone list is being built", async () => {
+    render(<TimezoneSelect value={null} onChange={vi.fn()} />);
+    await userEvent.click(screen.getByRole("button"));
+    expect(screen.getByRole("status")).toHaveTextContent("general.loading");
+    await waitFor(() =>
+      expect(screen.queryByRole("status")).not.toBeInTheDocument(),
+    );
+    expect(screen.getAllByRole("option").length).toBeGreaterThan(1);
+  });
+
   it("shows the default state when no timezone is set", () => {
     render(<TimezoneSelect value={null} onChange={vi.fn()} />);
     expect(screen.getByRole("button")).toHaveTextContent(
@@ -39,7 +50,7 @@ describe("TimezoneSelect", () => {
     render(<TimezoneSelect value={null} onChange={vi.fn()} />);
     await userEvent.click(screen.getByRole("button"));
     // 10 windowed zones + the default row, out of ~420 zones.
-    expect(screen.getAllByRole("option")).toHaveLength(11);
+    await waitFor(() => expect(screen.getAllByRole("option")).toHaveLength(11));
   });
 
   it("selects a zone found by search", async () => {

@@ -77,6 +77,11 @@ export function buildTimezoneOptions(now = new Date()): TimezoneOption[] {
 
 let cached: TimezoneOption[] | null = null;
 
+/** The list if this session already built it, else null. */
+export function cachedTimezoneOptions(): TimezoneOption[] | null {
+  return cached;
+}
+
 /** The list for this session: built on the first open, shared by every picker. */
 export function getTimezoneOptions(): TimezoneOption[] {
   cached ??= buildTimezoneOptions();
