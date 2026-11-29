@@ -412,6 +412,25 @@ describe('E2E — marketing audiences', () => {
         expect(named.body.data.map((c: any) => c.id)).toEqual([ids.khanh]);
     });
 
+    it('gives the ids of everyone it reaches, to tick or untick them all', async () => {
+        const res = await http(ctx.app)
+            .post(`${url()}/marketing/audiences/customer-ids`)
+            .set(...auth(ownerToken))
+            .send({
+                ...all({
+                    field: 'CHANNEL',
+                    operator: 'IN',
+                    values: [A.FACEBOOK_PAGE, A.ZALO_PAGE],
+                }),
+                platform: A.ZALO_PAGE,
+            });
+        expect(res.status).toBe(200);
+        expect([...res.body.data.ids].sort()).toEqual(
+            [ids.minh, ids.khanh].sort()
+        );
+        expect(res.body.data.total).toBe(2);
+    });
+
     it('leaves out the customers the shop unticked', async () => {
         const res = await preview({
             ...all({

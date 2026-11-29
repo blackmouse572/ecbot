@@ -2,11 +2,13 @@ import { MarketingStageBadge } from "@/components/customer-marketing";
 import { StackedDrawer } from "@/components/modals/stacked-drawer";
 import { channelOf } from "@/components/platform-icon/channel-catalog";
 import {
+  useMarketingAudienceCustomerIds,
   useMarketingAudienceCustomers,
   type MarketingAudienceCustomersRequestDto,
   type MarketingAudiencePreviewResponseDto,
 } from "@/hooks/api/marketing-sends";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
+import { readApiError } from "@/libs/api-error";
 import { ConversationsCell } from "@/routes/customers/customer-list/components/customer-list-table/components/conversations-cell";
 import {
   Button,
@@ -15,6 +17,7 @@ import {
   createDataTableFilterHelper,
   DataTable,
   Text,
+  toast,
   useDataTable,
   type DataTableFilteringState,
   type DataTablePaginationState,
@@ -23,7 +26,10 @@ import {
 import type { CustomerGetResponseDto } from "@repo/client";
 import { useMemo, useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
-import { MARKETING_SEND_CUSTOMERS_PAGE_SIZE } from "../../constants";
+import {
+  MARKETING_SEND_CUSTOMERS_PAGE_SIZE,
+  MARKETING_SEND_EXCLUDED_MAX,
+} from "../../constants";
 
 export const SEND_CUSTOMERS_DRAWER = "send-customers";
 
@@ -85,19 +91,20 @@ const SendCustomersTable: FC<SendCustomersDrawerProps> = ({
   // SAFETY: the channel filter's options are the preview's platforms.
   const channel = filtering.channels as Platform | undefined;
 
+  // Who the list shows, on every page: what Chọn tất cả works on.
+  const shown = {
+    ...audience,
+    platform: channel,
+    search: search.trim() || undefined,
+  };
+
+  const everyone = useMarketingAudienceCustomerIds(workspaceSlug);
+
   const { customers, count, isLoading, isError } =
-    useMarketingAudienceCustomers(
-      workspaceSlug,
-      {
-        ...audience,
-        platform: channel,
-        search: search.trim() || undefined,
-      },
-      {
-        page: pagination.pageIndex + 1,
-        perPage: MARKETING_SEND_CUSTOMERS_PAGE_SIZE,
-      },
-    );
+    useMarketingAudienceCustomers(workspaceSlug, shown, {
+      page: pagination.pageIndex + 1,
+      perPage: MARKETING_SEND_CUSTOMERS_PAGE_SIZE,
+    });
 
   const unticked = useMemo(() => new Set(excluded), [excluded]);
 
@@ -106,6 +113,24 @@ const SendCustomersTable: FC<SendCustomersDrawerProps> = ({
       Object.fromEntries(customers.map((c) => [c.id, !unticked.has(c.id)])),
     [customers, unticked],
   );
+
+  const tickAll = async (ticked: boolean) => {
+    try {
+      const { ids } = await everyone.mutateAsync(shown);
+      const next = new Set(unticked);
+
+      for (const id of ids) {
+        if (ticked) next.delete(id);
+        else next.add(id);
+      }
+
+      onExcludedChange([...next]);
+    } catch (error) {
+      toast.error(
+        readApiError(error).message ?? t("marketing.send.audience.error"),
+      );
+    }
+  };
 
   const columns = useMemo(
     () => [
@@ -259,17 +284,41 @@ const SendCustomersTable: FC<SendCustomersDrawerProps> = ({
         )}
       </StackedDrawer.Body>
       <StackedDrawer.Footer>
-        <div className="flex w-full items-center justify-between gap-x-2">
-          <Text size="small" className="text-ui-fg-subtle">
+        {/* On a phone the count takes its own line above the buttons. */}
+        <div className="flex w-full flex-wrap items-center justify-between gap-2">
+          <Text size="small" className="text-ui-fg-subtle w-full sm:w-auto">
             {excluded.length > 0
               ? t("marketing.send.customers.unticked", {
                   count: excluded.length,
                 })
               : t("marketing.send.customers.allTicked")}
           </Text>
-          <StackedDrawer.Close asChild>
-            <Button size="small">{t("actions.done")}</Button>
-          </StackedDrawer.Close>
+          <div className="ms-auto flex items-center gap-x-2 whitespace-nowrap">
+            <Button
+              size="small"
+              variant="transparent"
+              disabled={everyone.isPending || excluded.length === 0}
+              onClick={() => void tickAll(true)}
+            >
+              {t("marketing.send.customers.tickAll")}
+            </Button>
+            <Button
+              size="small"
+              variant="transparent"
+              // A send leaves out at most this many, so past it all can't go.
+              disabled={
+                everyone.isPending ||
+                count === 0 ||
+                count > MARKETING_SEND_EXCLUDED_MAX
+              }
+              onClick={() => void tickAll(false)}
+            >
+              {t("marketing.send.customers.untickAll")}
+            </Button>
+            <StackedDrawer.Close asChild>
+              <Button size="small">{t("actions.done")}</Button>
+            </StackedDrawer.Close>
+          </div>
         </div>
       </StackedDrawer.Footer>
     </>

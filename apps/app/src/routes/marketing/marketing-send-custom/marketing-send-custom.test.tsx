@@ -56,6 +56,10 @@ vi.mock("@/hooks/api/marketing-sends", () => ({
       isError: false,
     };
   },
+  useMarketingAudienceCustomerIds: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
   useDraftMarketingSend: () => {
     // Pending while the draft runs, like the real mutation.
     const [isPending, setPending] = useState(false);

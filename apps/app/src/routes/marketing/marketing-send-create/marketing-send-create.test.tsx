@@ -11,6 +11,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 const draft = vi.hoisted(() => vi.fn());
 const create = vi.hoisted(() => vi.fn());
 const customersQuery = vi.hoisted(() => vi.fn());
+const customerIds = vi.hoisted(() => vi.fn());
 
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "lumi" }),
@@ -46,6 +47,10 @@ vi.mock("@/hooks/api/marketing-sends", () => ({
       isError: false,
     };
   },
+  useMarketingAudienceCustomerIds: () => ({
+    mutateAsync: customerIds,
+    isPending: false,
+  }),
   useDraftMarketingSend: () => ({ mutateAsync: draft, isPending: false }),
   useCreateMarketingSend: () => ({ mutateAsync: create, isPending: false }),
 }));
@@ -256,6 +261,28 @@ describe("MarketingSendCreate", () => {
         expect.objectContaining({ excludedCustomerIds: ["c1"] }),
       ),
     );
+  });
+
+  it("unticks and ticks a channel's customers all at once", async () => {
+    customerIds.mockResolvedValue({ ids: ["c1", "c2", "c3"], total: 3 });
+    renderAt("ASKED_PRICE");
+    await drafted();
+
+    fireEvent.click(screen.getByRole("button", { name: /Facebook/ }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Bỏ chọn tất cả" }),
+    );
+
+    expect(await screen.findByText("Đã bỏ chọn 3 khách")).toBeTruthy();
+    // Everyone on the channel, not only this page, and never the ticks.
+    expect(customerIds).toHaveBeenCalledWith({
+      preset: "ASKED_PRICE",
+      platform: "FACEBOOK_PAGE",
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Chọn tất cả" }));
+
+    expect(await screen.findByText("Đang chọn tất cả khách")).toBeTruthy();
   });
 
   it("lets the shop write the text when the AI cannot", async () => {

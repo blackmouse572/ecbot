@@ -7569,6 +7569,17 @@ export type MarketingAudienceCustomersRequestDto = {
     search?: string;
 };
 
+export type MarketingAudienceCustomerIdsResponseDto = {
+    /**
+     * Reached customer ids, latest message first, at most as many as a send can leave out
+     */
+    ids: Array<string>;
+    /**
+     * Every reached customer
+     */
+    total: number;
+};
+
 export type MarketingOverviewStageDto = {
     stage: 'NEW' | 'INTERESTED' | 'ASKED_PRICE' | 'BOUGHT_ONCE' | 'BOUGHT_REPEAT';
     /**
@@ -37430,6 +37441,85 @@ export type MarketingAudienceWorkspaceControllerCustomersV1Responses = {
 };
 
 export type MarketingAudienceWorkspaceControllerCustomersV1Response = MarketingAudienceWorkspaceControllerCustomersV1Responses[keyof MarketingAudienceWorkspaceControllerCustomersV1Responses];
+
+export type MarketingAudienceWorkspaceControllerCustomerIdsV1Data = {
+    body: MarketingAudienceCustomersRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/marketing/audiences/customer-ids';
+};
+
+export type MarketingAudienceWorkspaceControllerCustomerIdsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingAudienceWorkspaceControllerCustomerIdsV1Error = MarketingAudienceWorkspaceControllerCustomerIdsV1Errors[keyof MarketingAudienceWorkspaceControllerCustomerIdsV1Errors];
+
+export type MarketingAudienceWorkspaceControllerCustomerIdsV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingAudienceCustomerIdsResponseDto;
+    };
+};
+
+export type MarketingAudienceWorkspaceControllerCustomerIdsV1Response = MarketingAudienceWorkspaceControllerCustomerIdsV1Responses[keyof MarketingAudienceWorkspaceControllerCustomerIdsV1Responses];
 
 export type MarketingOverviewWorkspaceControllerGetV1Data = {
     body?: never;

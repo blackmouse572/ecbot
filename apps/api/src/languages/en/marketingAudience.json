@@ -1,7 +1,8 @@
 {
     "workspace": {
         "preview": "Audience counted.",
-        "customers": "Audience customers loaded."
+        "customers": "Audience customers loaded.",
+        "customerIds": "Audience customer ids loaded."
     },
     "error": {
         "invalidCondition": "A condition does not fit its field. Check the operator and its values.",

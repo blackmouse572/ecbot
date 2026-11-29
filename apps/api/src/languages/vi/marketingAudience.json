@@ -1,7 +1,8 @@
 {
     "workspace": {
         "preview": "Đã đếm tệp khách.",
-        "customers": "Đã tải danh sách khách trong tệp."
+        "customers": "Đã tải danh sách khách trong tệp.",
+        "customerIds": "Đã tải mã khách trong tệp."
     },
     "error": {
         "invalidCondition": "Có điều kiện chưa hợp lệ. Kiểm tra lại phép so sánh và giá trị.",

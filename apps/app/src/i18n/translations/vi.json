@@ -4138,6 +4138,8 @@
         "empty": "Không có khách nào khớp",
         "unticked_other": "Đã bỏ chọn {{count}} khách",
         "allTicked": "Đang chọn tất cả khách",
+        "tickAll": "Chọn tất cả",
+        "untickAll": "Bỏ chọn tất cả",
         "tooMany": "Chỉ bỏ chọn được tối đa {{max}} khách."
       }
     },
