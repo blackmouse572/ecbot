@@ -56,7 +56,8 @@ export function FollowupsSection({
   }
 
   return (
-    <ul className="flex flex-col gap-y-2">
+    // Room for the highlight shadow, which the folding section would clip.
+    <ul className="-mx-1 -mb-1 flex flex-col gap-y-2 p-1">
       {followups.map((followup) => (
         <FollowupItem
           key={followup.followupId}
@@ -124,7 +125,7 @@ const FollowupItem: FC<{
     <li
       ref={ref}
       data-highlighted={highlighted || undefined}
-      className="border-ui-border-base bg-ui-bg-base data-[highlighted]:ring-ui-tag-orange-border flex flex-col gap-y-2 rounded-lg border px-3 py-2.5 ring-0 ring-transparent transition-shadow duration-300 ease-out data-[highlighted]:ring-2 data-[highlighted]:duration-200"
+      className="border-ui-border-base bg-ui-bg-base data-[highlighted]:shadow-borders-interactive-with-active flex flex-col gap-y-2 rounded-lg border px-3 py-2.5 transition-[box-shadow,border-color] duration-300 ease-out data-[highlighted]:border-transparent data-[highlighted]:duration-200"
     >
       <div className="flex items-center gap-x-2.5">
         <ToneIcon tone="orange">
@@ -145,13 +146,14 @@ const FollowupItem: FC<{
           </Text>
         )}
       </div>
+      {/* Lined up under the time, past the icon (24px) and its gap. */}
       <Text
         size="small"
-        className="text-ui-fg-subtle border-ui-border-strong line-clamp-3 border-l-2 pl-2.5"
+        className="text-ui-fg-subtle border-ui-border-strong ml-8.5 line-clamp-3 border-l-2 pl-2.5"
       >
         {followup.prompt}
       </Text>
-      <div className="flex items-center justify-between gap-x-2">
+      <div className="ml-8.5 flex items-center justify-between gap-x-2">
         <Button
           type="button"
           variant="secondary"
@@ -165,7 +167,8 @@ const FollowupItem: FC<{
           type="button"
           variant="transparent"
           size="small"
-          className="text-ui-fg-error"
+          // Text ends where the countdown above ends.
+          className="text-ui-fg-error -mr-2"
           disabled={cancel.isPending}
           onClick={handleCancel}
         >
