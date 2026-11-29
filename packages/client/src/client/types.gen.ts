@@ -6952,7 +6952,10 @@ export type CustomerMergeSuggestionFieldResolutionsDto = {
     phone?: 'A' | 'B';
     email?: 'A' | 'B';
     language?: 'A' | 'B';
-    notes?: 'A' | 'B';
+    /**
+     * BOTH keeps the two notes, the survivor's first.
+     */
+    notes?: 'A' | 'B' | 'BOTH';
     profileSummary?: 'A' | 'B';
 };
 
@@ -34677,6 +34680,10 @@ export type CustomerMergeSuggestionWorkspaceControllerListV1Data = {
         status?: 'PENDING' | 'DISMISSED' | 'MERGED';
         perPage?: number;
         page?: number;
+        /**
+         * Only the pairs this customer is in.
+         */
+        customerId?: string;
     };
     url: '/api/v1/workspace/{workspace}/customer-merge-suggestions';
 };

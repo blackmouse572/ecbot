@@ -149,12 +149,14 @@ export class ConversationRepository extends DatabaseRepository<ConversationEntit
             customer_id: string;
             conversation_count: string;
             channels: string[];
+            last_message_at: Date | null;
         }[] = await this.em.getConnection().execute(
             `
             SELECT
                 cp.customer_id,
                 COUNT(*) AS conversation_count,
-                ARRAY_AGG(DISTINCT a.type ORDER BY a.type) AS channels
+                ARRAY_AGG(DISTINCT a.type ORDER BY a.type) AS channels,
+                MAX(conv.last_message_at) AS last_message_at
             FROM conversations conv
             JOIN contact_points cp ON cp.id = conv.contact_point_id
             JOIN accounts a ON a.id = conv.account_id
@@ -171,6 +173,7 @@ export class ConversationRepository extends DatabaseRepository<ConversationEntit
             customerId: row.customer_id,
             conversationCount: Number(row.conversation_count),
             channels: row.channels,
+            lastMessageAt: row.last_message_at,
         }));
     }
 

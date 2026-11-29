@@ -66,4 +66,40 @@ export class OrderRepository extends DatabaseRepository<OrderEntity> {
             lastOrderedAt: row?.last ?? null,
         };
     }
+
+    /** `summaryOfCustomer` for many customers in one query; no orders, no entry. */
+    async summarizeByCustomerIds(
+        workspaceId: string,
+        customerIds: string[]
+    ): Promise<Map<string, IOrderCustomerSummary>> {
+        if (customerIds.length === 0) return new Map();
+        const rows: {
+            customer_id: string;
+            orders: number;
+            spent: string | null;
+            last: Date | null;
+        }[] = await this.em.execute(
+            `select customer_id,
+                    count(*)::int as orders,
+                    sum(total)::text as spent,
+                    max(ordered_at) as last
+               from orders
+              where workspace_id = ?
+                and customer_id in (?)
+                and status = ?
+                and deleted = false
+              group by customer_id`,
+            [workspaceId, customerIds, ENUM_ORDER_STATUS.CONFIRMED]
+        );
+        return new Map(
+            rows.map(row => [
+                row.customer_id,
+                {
+                    confirmedOrders: row.orders,
+                    totalSpent: Number(row.spent ?? 0),
+                    lastOrderedAt: row.last,
+                },
+            ])
+        );
+    }
 }
