@@ -15,6 +15,7 @@ import { CustomerEntity } from '@app/modules/customer/repository/entities/custom
 import { MarketingEventEntity } from '@app/modules/customer/repository/entities/marketing-event.entity';
 import { ProductGroupEntity } from '@app/modules/order/repository/entities/product-group.entity';
 import { WorkspaceEntity } from '@app/modules/workspace/repository/entities/workspace.entity';
+import { conversations } from './utils/conversation.helper';
 import { http } from './utils/http';
 import { bootstrapE2E, E2EContext } from './utils/app.setup';
 import { login, SEED_USERS } from './utils/auth.helper';
@@ -76,10 +77,13 @@ describe('E2E — marketing audiences', () => {
             workspace,
             name: `Khách quen ${suffix}`,
         } as CustomerTagEntity);
+        const talk = conversations(em, workspace, suffix);
         const customer = (
             name: string,
             platforms: A[],
-            state?: Partial<CustomerMarketingStateEntity>
+            state?: Partial<CustomerMarketingStateEntity>,
+            // Their page was unlinked, and its conversations went with it.
+            unlinked = false
         ) => {
             const c = em.create(CustomerEntity, {
                 workspace,
@@ -87,12 +91,13 @@ describe('E2E — marketing audiences', () => {
                 createdAt: ago(60),
             } as Partial<CustomerEntity> as CustomerEntity);
             for (const platform of platforms) {
-                em.create(ContactPointEntity, {
+                const contactPoint = em.create(ContactPointEntity, {
                     workspace,
                     customer: c,
                     platform,
                     externalSenderId: `${name}-${platform}-${suffix}`,
                 });
+                if (!unlinked) talk(contactPoint);
             }
             if (state) {
                 em.create(CustomerMarketingStateEntity, {
@@ -166,6 +171,14 @@ describe('E2E — marketing audiences', () => {
             hostile: true,
             lastInboundAt: ago(3),
         });
+        // Asked the serum price, but Ecbot can no longer message them.
+        const quang = customer(
+            'Quang',
+            [A.FACEBOOK_PAGE],
+            { stage: S.ASKED_PRICE, lastInboundAt: ago(1) },
+            true
+        );
+        askedPrice(quang, 1);
         await em.flush();
         serumId = serum.id;
         vipTagId = vip.id;
@@ -178,6 +191,7 @@ describe('E2E — marketing audiences', () => {
             tuan: tuan.id,
             hung: hung.id,
             vy: vy.id,
+            quang: quang.id,
         });
 
         // Orders go through the API, so the stage and last order follow.
@@ -410,6 +424,25 @@ describe('E2E — marketing audiences', () => {
         const named = await list({ platform: A.FACEBOOK_PAGE, search: 'KHA' });
         expect(named.body._metadata.pagination.total).toBe(1);
         expect(named.body.data.map((c: any) => c.id)).toEqual([ids.khanh]);
+    });
+
+    it('counts only customers Ecbot can still message', async () => {
+        const asked = all({
+            field: 'STAGE',
+            operator: 'IN',
+            values: [S.ASKED_PRICE],
+        });
+        const res = await preview(asked);
+        // Lan only: Tuan bought since, and Quang's page was unlinked.
+        expect(res.body.data.count).toBe(1);
+        expect(res.body.data.channels).toEqual([
+            { platform: A.FACEBOOK_PAGE, count: 1 },
+        ]);
+        const list = await http(ctx.app)
+            .post(`${url()}/marketing/audiences/customers`)
+            .set(...auth(ownerToken))
+            .send({ ...asked, platform: A.FACEBOOK_PAGE });
+        expect(list.body.data.map((c: any) => c.id)).toEqual([ids.lan]);
     });
 
     it('gives the ids of everyone it reaches, to tick or untick them all', async () => {

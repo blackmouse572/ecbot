@@ -25,6 +25,7 @@ import {
     LIVE,
     P,
     PAUSED,
+    REACHABLE_CP,
     RESTING,
     S,
     TODO_CONDITIONS,
@@ -153,7 +154,7 @@ const conditionSql = (c: IMarketingAudienceCondition): IMarketingSql => {
                     `EXISTS (
                         SELECT 1 FROM contact_points cp
                         WHERE cp.customer_id = l.id
-                            AND cp.deleted_at IS NULL
+                            AND ${REACHABLE_CP}
                             AND cp.platform IN (?)
                     )`
                 ),
@@ -243,7 +244,7 @@ const narrowed = (filter: IMarketingAudienceCustomerFilter): IMarketingSql => {
             sql: `EXISTS (
                 SELECT 1 FROM contact_points cp
                 WHERE cp.customer_id = picked.id
-                    AND cp.deleted_at IS NULL
+                    AND ${REACHABLE_CP}
                     AND cp.platform = ?
             )`,
             params: [filter.platform],
@@ -297,9 +298,8 @@ export class MarketingAudienceRepository extends DatabaseRepository<CustomerEnti
                 `WITH ${WINDOW}, ${p.sql}
                 SELECT cp.platform, COUNT(DISTINCT p.id) AS n
                 FROM picked p
-                JOIN contact_points cp
-                    ON cp.customer_id = p.id AND cp.deleted_at IS NULL
-                WHERE p.reason IS NULL
+                JOIN contact_points cp ON cp.customer_id = p.id
+                WHERE p.reason IS NULL AND ${REACHABLE_CP}
                 GROUP BY cp.platform
                 ORDER BY n DESC, cp.platform`,
                 [...window, ...p.params]

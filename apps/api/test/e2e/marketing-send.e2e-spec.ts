@@ -245,10 +245,8 @@ describe('E2E — marketing sends', () => {
             R.WINDOW_CLOSED,
             R.WINDOW_CLOSED,
         ]);
-        expect((await ledger('Hoa')).map(r => r.skipReason)).toEqual([
-            R.NO_CHANNEL,
-            R.NO_CHANNEL,
-        ]);
+        // No conversation left to message Hoa on: no send counts her.
+        expect(await ledger('Hoa')).toEqual([]);
         expect(enqueue).toHaveBeenCalledTimes(2);
     });
 
@@ -417,11 +415,11 @@ describe('E2E — marketing sends', () => {
             },
         ]);
         expect(detail.body.data.notSent).toEqual(
-            expect.arrayContaining([
-                { reason: R.WINDOW_CLOSED, count: 1 },
-                { reason: R.NO_CHANNEL, count: 1 },
-            ])
+            expect.arrayContaining([{ reason: R.WINDOW_CLOSED, count: 1 }])
         );
+        expect(
+            detail.body.data.notSent.map((r: { reason: string }) => r.reason)
+        ).not.toContain(R.NO_CHANNEL);
 
         const replies = await http(ctx.app)
             .get(url(`/${lan.send.id}/replies`))

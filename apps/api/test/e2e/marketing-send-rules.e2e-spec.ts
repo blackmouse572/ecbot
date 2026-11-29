@@ -9,6 +9,7 @@ import { MarketingMessageEntity } from '@app/modules/marketing/repository/entiti
 import { MarketingSendEntity } from '@app/modules/marketing/repository/entities/marketing-send.entity';
 import { ENUM_MARKETING_AUDIENCE_MATCH } from '@app/modules/marketing/enums/marketing-audience.enum';
 import { WorkspaceEntity } from '@app/modules/workspace/repository/entities/workspace.entity';
+import { conversations } from './utils/conversation.helper';
 import { http } from './utils/http';
 import { bootstrapE2E, E2EContext } from './utils/app.setup';
 import { login, SEED_USERS } from './utils/auth.helper';
@@ -74,18 +75,21 @@ describe('E2E — marketing send rules', () => {
         const em = ctx.app.get(EntityManager).fork();
         const workspace = em.getReference(WorkspaceEntity, workspaceId);
         const suffix = Date.now().toString(36);
+        const talk = conversations(em, workspace, suffix);
         const customer = (name: string, lastInboundDaysAgo: number) => {
             const c = em.create(CustomerEntity, {
                 workspace,
                 name,
                 createdAt: ago(90),
             } as Partial<CustomerEntity> as CustomerEntity);
-            em.create(ContactPointEntity, {
-                workspace,
-                customer: c,
-                platform: A.FACEBOOK_PAGE,
-                externalSenderId: `${name}-${suffix}`,
-            });
+            talk(
+                em.create(ContactPointEntity, {
+                    workspace,
+                    customer: c,
+                    platform: A.FACEBOOK_PAGE,
+                    externalSenderId: `${name}-${suffix}`,
+                })
+            );
             em.create(CustomerMarketingStateEntity, {
                 workspace,
                 customer: c,
@@ -95,7 +99,10 @@ describe('E2E — marketing send rules', () => {
         };
         const send = em.create(MarketingSendEntity, {
             workspace,
-            audience: { match: ENUM_MARKETING_AUDIENCE_MATCH.ALL, conditions: [] },
+            audience: {
+                match: ENUM_MARKETING_AUDIENCE_MATCH.ALL,
+                conditions: [],
+            },
             text: 'Ưu đãi',
         } as Partial<MarketingSendEntity> as MarketingSendEntity);
         const offer = (c: CustomerEntity, daysAgo: number, status = M.SENT) => {
