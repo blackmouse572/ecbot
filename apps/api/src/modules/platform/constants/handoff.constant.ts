@@ -4,6 +4,9 @@
 export const HANDOFF_DEFAULT_REPLY: Record<string, string> = {
     vi: 'Mình đã chuyển tin nhắn của bạn cho nhân viên. Nhân viên sẽ trả lời bạn sớm nhất có thể.',
     en: "I've passed your message to our staff. They will reply as soon as they can.",
+    ms: 'Saya telah menghantar mesej anda kepada staf kami. Mereka akan membalas secepat mungkin.',
+    id: 'Pesan Anda sudah saya teruskan ke staf kami. Mereka akan membalas secepatnya.',
+    km: 'ខ្ញុំបានបញ្ជូនសាររបស់អ្នកទៅបុគ្គលិករបស់យើងហើយ។ ពួកគេនឹងឆ្លើយតបឆាប់ៗតាមដែលអាចធ្វើបាន។',
 };
 
 export const HANDOFF_DEFAULT_REPLY_LANGUAGE = 'en';
