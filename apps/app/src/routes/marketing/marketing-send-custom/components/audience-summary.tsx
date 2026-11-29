@@ -24,6 +24,7 @@ import {
   channelsOf,
   withChannels,
   withoutChannels,
+  withExcluded,
 } from "../utils";
 
 type Platform =
@@ -79,7 +80,7 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
 
   const { preview, isLoading, isError } = useMarketingAudiencePreview(
     workspaceSlug,
-    { ...audience, excludedCustomerIds: excluded },
+    withExcluded(audience, excluded),
     { enabled },
   );
 

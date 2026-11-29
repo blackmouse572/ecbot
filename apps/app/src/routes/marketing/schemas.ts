@@ -4,7 +4,7 @@ import {
   AUDIENCE_FIELDS,
   AUDIENCE_LIST_OPERATORS,
   AUDIENCE_MATCHES,
-  AUDIENCE_MAX_CONDITIONS,
+  AUDIENCE_MAX_ROWS,
   AUDIENCE_MAX_DAYS,
   AUDIENCE_NUMBER_OPERATORS,
   AUDIENCE_OPERATORS,
@@ -98,10 +98,27 @@ export type AudienceConditionFormData = zod.infer<
 /** Tạo tuỳ chỉnh: Gửi cho ai, Tin nhắn, Cách gửi. */
 export const marketingCustomSendSchema = zod.object({
   match: zod.enum(AUDIENCE_MATCHES),
-  conditions: zod
-    .array(audienceConditionSchema)
-    .min(1, t("marketing.custom.errors.conditions"))
-    .max(AUDIENCE_MAX_CONDITIONS),
+  // The Kênh row is added by the channel ticks, not by the shop, so only
+  // the rows the shop sees count toward the floor and the cap.
+  conditions: zod.array(audienceConditionSchema).superRefine((rows, ctx) => {
+    const shown = rows.filter((row) => row.field !== "CHANNEL").length;
+
+    if (shown === 0) {
+      ctx.addIssue({
+        code: "custom",
+        message: t("marketing.custom.errors.conditions"),
+      });
+    }
+
+    if (shown > AUDIENCE_MAX_ROWS) {
+      ctx.addIssue({
+        code: "custom",
+        message: t("marketing.custom.errors.maxConditions", {
+          max: AUDIENCE_MAX_ROWS,
+        }),
+      });
+    }
+  }),
   excludedCustomerIds: marketingSendFormSchema.shape.excludedCustomerIds,
   saveAudience: zod.boolean(),
   offer: marketingSendFormSchema.shape.offer,

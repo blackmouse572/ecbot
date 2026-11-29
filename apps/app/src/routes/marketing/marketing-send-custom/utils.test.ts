@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { AudienceConditionFormData } from "../schemas";
-import { audienceOf, channelsOf, withChannels, withoutChannels } from "./utils";
+import {
+  audienceOf,
+  channelsOf,
+  withChannels,
+  withExcluded,
+  withoutChannels,
+} from "./utils";
 
 const stage: AudienceConditionFormData = {
   field: "STAGE",
@@ -73,5 +79,15 @@ describe("channel ticks", () => {
   it("drops the Kênh row once every channel is ticked again", () => {
     expect(withChannels([stage, channel], all, all)).toEqual([stage]);
     expect(withoutChannels([channel, stage])).toEqual([stage]);
+  });
+
+  it("adds unticked customers only when there are some", () => {
+    const audience = { match: "ALL" as const, conditions: [] };
+
+    expect(withExcluded(audience, [])).toBe(audience);
+    expect(withExcluded(audience, ["c1"])).toEqual({
+      ...audience,
+      excludedCustomerIds: ["c1"],
+    });
   });
 });

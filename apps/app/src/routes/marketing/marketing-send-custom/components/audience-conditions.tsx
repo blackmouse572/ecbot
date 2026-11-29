@@ -8,7 +8,7 @@ import {
   type UseFormReturn,
 } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { AUDIENCE_MATCHES, AUDIENCE_MAX_CONDITIONS } from "../../constants";
+import { AUDIENCE_MATCHES, AUDIENCE_MAX_ROWS } from "../../constants";
 import type { MarketingCustomSendFormData } from "../../schemas";
 import type { AudienceMatch } from "../../types";
 import { withoutChannels } from "../utils";
@@ -98,7 +98,10 @@ export const AudienceConditions: FC<AudienceConditionsProps> = ({ form }) => {
           type="button"
           size="small"
           variant="transparent"
-          disabled={fields.length >= AUDIENCE_MAX_CONDITIONS}
+          disabled={
+            fields.filter((row) => row.field !== "CHANNEL").length >=
+            AUDIENCE_MAX_ROWS
+          }
           onClick={() => append({ field: "STAGE", operator: "IN", values: [] })}
         >
           <Plus />

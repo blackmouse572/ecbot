@@ -148,7 +148,12 @@ export const AUDIENCE_NUMBER_OPERATORS: AudienceOperator[] = [
 ];
 
 export const AUDIENCE_MATCHES: AudienceMatch[] = ["ALL", "ANY"];
+
+/** The API counts at most 20 conditions, the Kênh row from the ticks included. */
 export const AUDIENCE_MAX_CONDITIONS = 20;
+
+/** Rows a shop can add, leaving room for the Kênh row. */
+export const AUDIENCE_MAX_ROWS = AUDIENCE_MAX_CONDITIONS - 1;
 export const AUDIENCE_MAX_DAYS = 3650;
 export const SAVED_AUDIENCES_PAGE_SIZE = 20;
 

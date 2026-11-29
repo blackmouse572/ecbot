@@ -149,7 +149,6 @@ describe("MarketingSendCustom", () => {
       expect(previewed).toHaveBeenCalledWith({
         match: "ALL",
         conditions: ASKED_NOT_BOUGHT,
-        excludedCustomerIds: [],
       }),
     );
     expect(screen.getByTestId("custom-audience-count").textContent).toBe(
@@ -187,7 +186,6 @@ describe("MarketingSendCustom", () => {
             values: ["FACEBOOK_PAGE", "ZALO_PAGE"],
           },
         ],
-        excludedCustomerIds: [],
       }),
     );
   });
@@ -218,6 +216,24 @@ describe("MarketingSendCustom", () => {
     expect(
       screen.getByRole("button", { name: "Chọn" }).getAttribute("aria-invalid"),
     ).toBe("true");
+    expect(draft).not.toHaveBeenCalled();
+  });
+
+  it("does not count a channel filter alone as a condition", async () => {
+    renderIt();
+    click("Hỏi giá chưa mua");
+    await screen.findByTestId("custom-audience-count");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Telegram" }));
+
+    for (const remove of screen.getAllByRole("button", {
+      name: "Bỏ điều kiện",
+    })) {
+      fireEvent.click(remove);
+    }
+
+    click("Tiếp tục");
+
+    expect(await screen.findByText("Thêm ít nhất một điều kiện")).toBeTruthy();
     expect(draft).not.toHaveBeenCalled();
   });
 

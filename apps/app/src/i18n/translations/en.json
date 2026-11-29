@@ -4305,6 +4305,7 @@
         "number": "Enter a number",
         "days": "At most {{max}} days",
         "conditions": "Add at least one condition",
+        "maxConditions": "At most {{max}} conditions",
         "saveAudience": "Created, but the audience wasn't saved."
       }
     }

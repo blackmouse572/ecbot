@@ -9,7 +9,7 @@ import { useTranslation } from "react-i18next";
 import { MARKETING_SEND_MODES } from "../../constants";
 import { useAnalyticsFormat } from "@/routes/dashboard/components/analytics/use-analytics-format";
 import type { MarketingCustomSendFormData } from "../../schemas";
-import { audienceOf } from "../utils";
+import { audienceOf, withExcluded } from "../utils";
 
 type CustomDeliveryStepProps = {
   form: UseFormReturn<MarketingCustomSendFormData>;
@@ -28,10 +28,10 @@ export const CustomDeliveryStep: FC<CustomDeliveryStepProps> = ({ form }) => {
   });
 
   // Bước 1 counted the same audience, so this reads its cached count.
-  const { preview } = useMarketingAudiencePreview(workspaceSlug, {
-    ...audienceOf(match, conditions),
-    excludedCustomerIds: excluded,
-  });
+  const { preview } = useMarketingAudiencePreview(
+    workspaceSlug,
+    withExcluded(audienceOf(match, conditions), excluded),
+  );
 
   return (
     <div className="flex w-full max-w-[720px] flex-col gap-y-8">

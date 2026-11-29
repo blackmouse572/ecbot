@@ -4329,6 +4329,7 @@
         "number": "Nhập số",
         "days": "Tối đa {{max}} ngày",
         "conditions": "Thêm ít nhất một điều kiện",
+        "maxConditions": "Tối đa {{max}} điều kiện",
         "saveAudience": "Đã tạo, nhưng chưa lưu được tệp khách."
       }
     }

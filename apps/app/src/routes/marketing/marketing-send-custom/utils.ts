@@ -61,3 +61,13 @@ export const withChannels = (
 
   return [...rest, { field: "CHANNEL", operator: "IN", values: ticked }];
 };
+
+/**
+ * Unticked customers, only when there are some: the same audience then
+ * shares one cached count instead of being counted twice.
+ */
+export const withExcluded = <T extends object>(
+  audience: T,
+  excluded: string[],
+) =>
+  excluded.length ? { ...audience, excludedCustomerIds: excluded } : audience;
