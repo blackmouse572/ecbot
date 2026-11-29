@@ -481,6 +481,16 @@ export class MarketingMessageRepository extends DatabaseRepository<MarketingMess
      * last asked about, or the one in their last order; `bought` puts the
      * order first.
      */
+    /** The customer's name, for {name} in a message sent outside a planned row. */
+    async customerName(customerId: string): Promise<string | null> {
+        const [row]: { name: string | null }[] = await this.em
+            .getConnection()
+            .execute(`SELECT name FROM customers WHERE id = ?::uuid`, [
+                customerId,
+            ]);
+        return row?.name ?? null;
+    }
+
     async productFor(
         customerId: string,
         bought: boolean

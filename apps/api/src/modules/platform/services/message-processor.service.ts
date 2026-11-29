@@ -395,6 +395,8 @@ export class MessageProcessorService implements OnModuleInit {
                 ? await this.marketingFollowReply(
                       event.action.value,
                       workspaceId,
+                      customerId,
+                      chatbot.primaryLanguage ?? 'vi',
                       conversation.id
                   )
                 : null;
@@ -561,12 +563,14 @@ export class MessageProcessorService implements OnModuleInit {
     private async marketingFollowReply(
         value: string,
         workspaceId: string,
+        customerId: string | undefined,
+        language: string,
         conversationId: string
     ): Promise<string | null> {
         try {
             return await this.moduleRef
                 .get(MarketingSendService, { strict: false })
-                .followReply(value, workspaceId);
+                .followReply(value, workspaceId, customerId, language);
         } catch (err: unknown) {
             this.logger.warn(
                 `Marketing follow button failed for ${conversationId}: ${(err as Error)?.message}`

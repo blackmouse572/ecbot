@@ -167,7 +167,9 @@ describe('MessageProcessorService marketing follow button', () => {
         );
         expect(marketingSend.followReply).toHaveBeenCalledWith(
             'send-1:0:1',
-            'workspace-1'
+            'workspace-1',
+            'cust-1',
+            'vi'
         );
         expect(replyGeneration.sendFollowReply).toHaveBeenCalledWith(
             accountFixture.chatbot,

@@ -38,6 +38,7 @@ import {
     MARKETING_STOP_ACTION_ID,
     MARKETING_STOP_HINT,
     MARKETING_STOP_LABEL,
+    MARKETING_TEXT_NAME,
     MARKETING_TEXT_PRODUCT,
 } from '../constants/marketing-send.constant';
 import { MarketingSendUpdateRequestDto } from '../dtos/request/marketing-send.update.request.dto';
@@ -130,7 +131,7 @@ export class MarketingSendService {
         if (
             [buttons, ...followUps.map(f => f.buttons ?? [])]
                 .flat()
-                .some(b => !b.url === !b.reply)
+                .some(b => !!b.url === !!b.reply)
         ) {
             throw new BadRequestException({
                 statusCode: 400,
@@ -818,7 +819,9 @@ export class MarketingSendService {
      */
     async followReply(
         value: string,
-        workspaceId: string
+        workspaceId: string,
+        customerId: string | undefined,
+        language: string
     ): Promise<string | null> {
         const [sendId, message, button] = value.split(':');
         if (!sendId || button === undefined) return null;
@@ -826,11 +829,24 @@ export class MarketingSendService {
             { id: sendId, workspace: workspaceId },
             { populate: [] }
         );
-        if (!send) return null;
-        return (
+        const reply =
+            send &&
             marketingMessage(send, Number(message))?.buttons?.[Number(button)]
-                ?.reply ?? null
-        );
+                ?.reply;
+        if (!reply) return null;
+        // {name} and {product} are filled in as in the offer itself.
+        const name =
+            customerId && reply.includes(MARKETING_TEXT_NAME)
+                ? await this.marketingMessageRepository.customerName(customerId)
+                : null;
+        const product =
+            customerId && reply.includes(MARKETING_TEXT_PRODUCT)
+                ? await this.marketingMessageRepository.productFor(
+                      customerId,
+                      this.aboutPurchase(send.audience)
+                  )
+                : null;
+        return marketingText(reply, { name, product: product?.name }, language);
     }
 
     private async finish(
