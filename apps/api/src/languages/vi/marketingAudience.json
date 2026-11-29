@@ -1,12 +1,12 @@
 {
     "workspace": {
         "preview": "Đã đếm tệp khách.",
-        "customers": "Đã tải danh sách khách trong tệp.",
-        "customerIds": "Đã tải mã khách trong tệp."
+        "customers": "Đã tải danh sách khách trong tệp."
     },
     "error": {
         "invalidCondition": "Có điều kiện chưa hợp lệ. Kiểm tra lại phép so sánh và giá trị.",
         "presetOrConditions": "Hãy chọn một tệp có sẵn hoặc thêm ít nhất một điều kiện.",
+        "onlyOrExcluded": "Chỉ gửi danh sách khách bỏ chọn hoặc khách được chọn, không gửi cả hai.",
         "notFound": "Không tìm thấy tệp khách.",
         "duplicate": "Đã có tệp khách trùng tên."
     },

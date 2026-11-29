@@ -1,7 +1,6 @@
 import { queryKeysFactory } from "@/libs/query-factory";
 import type { BatchResult } from "@/hooks/use-batch-result-toast";
 import {
-  marketingAudienceWorkspaceControllerCustomerIdsV1,
   marketingAudienceWorkspaceControllerCustomersV1,
   marketingAudienceWorkspaceControllerPreviewV1,
   marketingSendWorkspaceControllerCreateV1,
@@ -11,7 +10,6 @@ import {
   marketingSendWorkspaceControllerRepliesV1,
   marketingSendWorkspaceControllerUpdateV1,
   type CustomerGetResponseDto,
-  type MarketingAudienceCustomerIdsResponseDto,
   type MarketingAudienceCustomersRequestDto,
   type MarketingAudiencePreviewRequestDto,
   type MarketingAudiencePreviewResponseDto,
@@ -101,19 +99,6 @@ export const useMarketingAudienceCustomers = (
     count: data?._metadata?.pagination?.total ?? 0,
   };
 };
-
-/** Everyone an audience reaches, as ids: to tick or untick them all. */
-export const useMarketingAudienceCustomerIds = (workspace: string) =>
-  useMutation({
-    // SAFETY: the client throws on errors, and a 200 always carries data.
-    mutationFn: (body: MarketingAudienceCustomersRequestDto) =>
-      marketingAudienceWorkspaceControllerCustomerIdsV1({
-        path: { workspace },
-        body,
-      }).then(
-        (res) => res.data.data as MarketingAudienceCustomerIdsResponseDto,
-      ),
-  });
 
 /** The AI writes, or rewrites, a send's text. */
 export const useDraftMarketingSend = (workspace: string) =>

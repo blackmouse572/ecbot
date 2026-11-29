@@ -13,7 +13,7 @@ import {
   type MarketingButtonFormData,
   type MarketingCustomSendFormData,
 } from "../schemas";
-import type { AudienceCondition, AudienceMatch } from "../types";
+import type { AudienceCondition, AudienceMatch, CustomerPick } from "../types";
 
 const isList = (c: AudienceConditionFormData) =>
   AUDIENCE_LIST_OPERATORS.includes(c.operator);
@@ -73,14 +73,18 @@ export const withChannels = (
 };
 
 /**
- * Unticked customers, only when there are some: the same audience then
- * shares one cached count instead of being counted twice.
+ * Who the shop ticked, only when they changed anything: the same audience
+ * then shares one cached count instead of being counted twice.
  */
-export const withExcluded = <T extends object>(
+export const withPick = <T extends object>(
   audience: T,
-  excluded: string[],
+  { excluded, only }: CustomerPick,
 ) =>
-  excluded.length ? { ...audience, excludedCustomerIds: excluded } : audience;
+  only
+    ? { ...audience, onlyCustomerIds: only }
+    : excluded.length
+      ? { ...audience, excludedCustomerIds: excluded }
+      : audience;
 
 type SendMessages = Pick<
   MarketingSendCreateRequestDto,

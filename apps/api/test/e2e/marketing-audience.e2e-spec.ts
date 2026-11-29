@@ -445,23 +445,29 @@ describe('E2E — marketing audiences', () => {
         expect(list.body.data.map((c: any) => c.id)).toEqual([ids.lan]);
     });
 
-    it('gives the ids of everyone it reaches, to tick or untick them all', async () => {
-        const res = await http(ctx.app)
-            .post(`${url()}/marketing/audiences/customer-ids`)
-            .set(...auth(ownerToken))
-            .send({
-                ...all({
-                    field: 'CHANNEL',
-                    operator: 'IN',
-                    values: [A.FACEBOOK_PAGE, A.ZALO_PAGE],
-                }),
-                platform: A.ZALO_PAGE,
-            });
+    it('counts only the customers ticked again after unticking everyone', async () => {
+        const facebook = all({
+            field: 'CHANNEL',
+            operator: 'IN',
+            values: [A.FACEBOOK_PAGE],
+        });
+        const res = await preview({ ...facebook, onlyCustomerIds: [ids.lan] });
         expect(res.status).toBe(200);
-        expect([...res.body.data.ids].sort()).toEqual(
-            [ids.minh, ids.khanh].sort()
-        );
-        expect(res.body.data.total).toBe(2);
+        expect(res.body.data.count).toBe(1);
+        // Ticking a customer the audience does not reach adds nobody.
+        const stranger = await preview({
+            ...facebook,
+            onlyCustomerIds: [ids.minh],
+        });
+        expect(stranger.body.data.count).toBe(0);
+        const nobody = await preview({ ...facebook, onlyCustomerIds: [] });
+        expect(nobody.body.data.count).toBe(0);
+        const both = await preview({
+            ...facebook,
+            onlyCustomerIds: [ids.lan],
+            excludedCustomerIds: [ids.tuan],
+        });
+        expect(both.status).toBe(400);
     });
 
     it('leaves out the customers the shop unticked', async () => {

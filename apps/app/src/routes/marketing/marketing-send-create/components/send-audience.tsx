@@ -13,6 +13,8 @@ import { useState, type FC } from "react";
 import { useFormState, useWatch, type UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { MarketingSendFormData } from "../../schemas";
+import type { CustomerPick } from "../../types";
+import { withPick } from "../../marketing-send-custom/utils";
 import {
   SEND_CUSTOMERS_DRAWER,
   SendCustomersDrawer,
@@ -38,27 +40,40 @@ export const SendAudience: FC<SendAudienceProps> = ({ form, preset }) => {
   const { setIsOpen } = useStackedModal();
   const [platform, setPlatform] = useState<Platform>();
 
-  const excluded = useWatch({
+  const [excluded, only] = useWatch({
     control: form.control,
-    name: "excludedCustomerIds",
+    name: ["excludedCustomerIds", "onlyCustomerIds"],
   });
+
+  const pick: CustomerPick = { excluded, only };
 
   const { errors } = useFormState({
     control: form.control,
-    name: "excludedCustomerIds",
+    name: ["excludedCustomerIds", "onlyCustomerIds"],
   });
-  const tooMany = errors.excludedCustomerIds?.message;
 
-  const setExcluded = (ids: string[]) =>
-    form.setValue("excludedCustomerIds", ids, {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
+  const pickError =
+    errors.excludedCustomerIds?.message ?? errors.onlyCustomerIds?.message;
+
+  const setPick = (next: CustomerPick) => {
+    const options = { shouldDirty: true, shouldValidate: true };
+
+    form.setValue("excludedCustomerIds", next.excluded, options);
+    form.setValue("onlyCustomerIds", next.only, options);
+  };
+
+  // The chips stay put however many the shop unticks.
+  const everyone = useMarketingAudiencePreview(workspaceSlug, { preset });
 
   const { preview, isLoading, isError } = useMarketingAudiencePreview(
     workspaceSlug,
-    { preset, excludedCustomerIds: excluded },
+    withPick({ preset }, pick),
   );
+
+  const reached = (platform: Platform) =>
+    preview?.channels.find((c) => c.platform === platform)?.count ?? 0;
+
+  const channels = everyone.preview?.channels ?? [];
 
   const left = preview?.excluded.reasons.filter((r) => r.count > 0) ?? [];
 
@@ -83,9 +98,9 @@ export const SendAudience: FC<SendAudienceProps> = ({ form, preset }) => {
               value: f.number(preview.count),
             })}
           </Text>
-          {preview.channels.length > 0 && (
+          {channels.length > 0 && (
             <div className="flex flex-wrap gap-2">
-              {preview.channels.map((channel) => (
+              {channels.map((channel) => (
                 <button
                   type="button"
                   key={channel.platform}
@@ -95,33 +110,37 @@ export const SendAudience: FC<SendAudienceProps> = ({ form, preset }) => {
                   <PlatformIcon type={channel.platform} />
                   {channelOf(channel.platform).label}
                   <span className="text-ui-fg-subtle tabular-nums">
-                    {f.number(channel.count)}
+                    {f.number(reached(channel.platform))}
                   </span>
                 </button>
               ))}
             </div>
           )}
-          {excluded.length > 0 && (
+          {(only || excluded.length > 0) && (
             <div className="flex flex-wrap items-center gap-x-2">
               <Text size="small" className="text-ui-fg-subtle">
-                {t("marketing.send.audience.unticked", {
-                  count: excluded.length,
-                })}
+                {only
+                  ? t("marketing.send.audience.onlyTicked", {
+                      count: only.length,
+                    })
+                  : t("marketing.send.audience.unticked", {
+                      count: excluded.length,
+                    })}
               </Text>
               <Button
                 type="button"
                 size="small"
                 variant="transparent"
-                onClick={() => setExcluded([])}
+                onClick={() => setPick({ excluded: [], only: null })}
               >
                 {t("marketing.send.audience.tickAll")}
               </Button>
             </div>
           )}
-          {/* No field holds the list, so its cap error shows here. */}
-          {tooMany && (
+          {/* No field holds the lists, so their errors show here. */}
+          {pickError && (
             <Text size="small" className="text-ui-fg-error">
-              {tooMany}
+              {pickError}
             </Text>
           )}
           {left.length > 0 && (
@@ -140,9 +159,9 @@ export const SendAudience: FC<SendAudienceProps> = ({ form, preset }) => {
           <SendCustomersDrawer
             audience={{ preset }}
             platform={platform}
-            channels={preview.channels}
-            excluded={excluded}
-            onExcludedChange={setExcluded}
+            channels={channels}
+            pick={pick}
+            onPickChange={setPick}
           />
         </>
       )}

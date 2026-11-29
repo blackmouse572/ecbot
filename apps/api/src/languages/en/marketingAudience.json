@@ -1,12 +1,12 @@
 {
     "workspace": {
         "preview": "Audience counted.",
-        "customers": "Audience customers loaded.",
-        "customerIds": "Audience customer ids loaded."
+        "customers": "Audience customers loaded."
     },
     "error": {
         "invalidCondition": "A condition does not fit its field. Check the operator and its values.",
         "presetOrConditions": "Send either a preset or at least one condition.",
+        "onlyOrExcluded": "Send either the unticked customers or the ticked ones, not both.",
         "notFound": "Audience not found.",
         "duplicate": "An audience with this name already exists."
     },

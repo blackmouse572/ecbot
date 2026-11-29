@@ -56,10 +56,6 @@ vi.mock("@/hooks/api/marketing-sends", () => ({
       isError: false,
     };
   },
-  useMarketingAudienceCustomerIds: () => ({
-    mutateAsync: vi.fn(),
-    isPending: false,
-  }),
   useDraftMarketingSend: () => {
     // Pending while the draft runs, like the real mutation.
     const [isPending, setPending] = useState(false);
@@ -291,7 +287,6 @@ describe("MarketingSendCustom", () => {
       text: "Chào {name}, bạn còn quan tâm không?",
       stopOnOrder: true,
       stopOnReply: true,
-      excludedCustomerIds: [],
     });
     expect(save).toHaveBeenCalledWith({
       match: "ALL",

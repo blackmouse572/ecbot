@@ -36,3 +36,12 @@ export type FlowEditProps = {
   onChange: (key: string, patch: Partial<StepFormData>) => void;
   onRemove: (key: string) => void;
 };
+
+/**
+ * Who the shop ticked in Khách sẽ nhận tin: everyone less `excluded`, or,
+ * after Bỏ chọn tất cả, only the customers in `only`.
+ */
+export type CustomerPick = {
+  excluded: string[];
+  only: string[] | null;
+};

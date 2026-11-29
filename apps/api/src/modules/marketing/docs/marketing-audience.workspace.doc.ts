@@ -11,7 +11,6 @@ import { WorkspaceDocParamsId } from '@app/modules/workspace/constants/workspace
 import { applyDecorators } from '@nestjs/common';
 import { MarketingAudienceCustomersRequestDto } from '../dtos/request/marketing-audience-customers.request.dto';
 import { MarketingAudiencePreviewRequestDto } from '../dtos/request/marketing-audience-preview.request.dto';
-import { MarketingAudienceCustomerIdsResponseDto } from '../dtos/response/marketing-audience-customer-ids.response.dto';
 import { MarketingAudiencePreviewResponseDto } from '../dtos/response/marketing-audience-preview.response.dto';
 
 export function MarketingAudienceWorkspacePreviewDoc(): MethodDecorator {
@@ -48,25 +47,6 @@ export function MarketingAudienceWorkspaceCustomersDoc(): MethodDecorator {
         DocResponsePaging<CustomerGetResponseDto>(
             'marketingAudience.workspace.customers',
             { dto: CustomerGetResponseDto }
-        )
-    );
-}
-
-export function MarketingAudienceWorkspaceCustomerIdsDoc(): MethodDecorator {
-    return applyDecorators(
-        Doc({
-            summary:
-                'List the ids of the customers a preset or conditions reach, to tick or untick them all',
-        }),
-        DocRequest({
-            params: [...WorkspaceDocParamsId],
-            dto: MarketingAudienceCustomersRequestDto,
-            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
-        }),
-        DocAuth({ xApiKey: true, jwtAccessToken: true }),
-        DocResponse<MarketingAudienceCustomerIdsResponseDto>(
-            'marketingAudience.workspace.customerIds',
-            { dto: MarketingAudienceCustomerIdsResponseDto }
         )
     );
 }

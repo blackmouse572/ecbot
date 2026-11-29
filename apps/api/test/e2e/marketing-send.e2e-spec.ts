@@ -787,6 +787,29 @@ describe('E2E — marketing sends', () => {
         expect(send.audience.excludedCustomerIds).toEqual([ids['Hà']]);
     });
 
+    it('sends only to the customers ticked again after unticking everyone', async () => {
+        addCustomer('Ngân', 1);
+        addCustomer('Uyên', 1);
+        await flush();
+
+        const send = await inRequest(() =>
+            sends().create(workspaceId, {
+                ...offer,
+                name: 'Chỉ Ngân',
+                mode: S.AUTO,
+                audience: { ...offer.audience, onlyCustomerIds: [ids['Ngân']] },
+            })
+        );
+
+        expect(await ledger('Uyên')).toEqual([]);
+        expect(await ledger('Ngân')).toEqual([
+            expect.objectContaining({
+                send: expect.objectContaining({ id: send.id }),
+            }),
+        ]);
+        expect(send.audience.onlyCustomerIds).toEqual([ids['Ngân']]);
+    });
+
     it('filters Đã gửi by stage and on/off, and sorts by results', async () => {
         const em = ctx.app.get(EntityManager).fork();
         const workspace = em.getReference(WorkspaceEntity, workspaceId);

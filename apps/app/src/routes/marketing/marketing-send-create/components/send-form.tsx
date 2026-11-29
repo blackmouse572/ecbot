@@ -15,6 +15,7 @@ import { useEffect, useRef, type FC } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { MARKETING_SEND_MODES, MARKETING_SEND_NAME_MAX } from "../../constants";
+import { withPick } from "../../marketing-send-custom/utils";
 import {
   marketingSendFormSchema,
   type MarketingSendFormData,
@@ -42,6 +43,7 @@ export const SendForm: FC<{ preset: Preset }> = ({ preset }) => {
       tone: "FRIENDLY",
       mode: "AUTO",
       excludedCustomerIds: [],
+      onlyCustomerIds: null,
     },
   });
 
@@ -96,7 +98,10 @@ export const SendForm: FC<{ preset: Preset }> = ({ preset }) => {
         ).slice(0, MARKETING_SEND_NAME_MAX),
         mode: data.mode,
         text: data.text,
-        excludedCustomerIds: data.excludedCustomerIds,
+        ...withPick(
+          {},
+          { excluded: data.excludedCustomerIds, only: data.onlyCustomerIds },
+        ),
       });
       toast.success(
         t(

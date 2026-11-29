@@ -4058,6 +4058,8 @@
         "excluded": "Ecbot left out {{value}} customers: {{reasons}}.",
         "unticked_one": "You unticked {{count}} customer, they won't get this message.",
         "unticked_other": "You unticked {{count}} customers, they won't get this message.",
+        "onlyTicked_one": "You ticked only {{count}} customer, only they get this message.",
+        "onlyTicked_other": "You ticked only {{count}} customers, only they get this message.",
         "tickAll": "Tick all again"
       },
       "message": {
@@ -4122,6 +4124,10 @@
         "allTicked": "All customers ticked",
         "tickAll": "Tick all",
         "untickAll": "Untick all",
+        "ticked_one": "{{count}} customer ticked",
+        "ticked_other": "{{count}} customers ticked",
+        "noneTicked": "Tick at least one customer to send to.",
+        "tooManyTicked": "You can tick up to {{max}} customers one by one. Tick all, then untick the ones to leave out.",
         "tooMany": "You can untick up to {{max}} customers."
       }
     },

@@ -11,7 +11,7 @@ import { useAnalyticsFormat } from "@/routes/dashboard/components/analytics/use-
 import { Button, Checkbox, clx, Skeleton, Switch, Text } from "@medusajs/ui";
 import { Form, NoRecords, NoResults } from "@repo/ui/common-components";
 import { useMemo, useState, type FC } from "react";
-import { useWatch, type UseFormReturn } from "react-hook-form";
+import { useFormState, useWatch, type UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useDebounceValue } from "usehooks-ts";
 import {
@@ -19,12 +19,13 @@ import {
   SendCustomersDrawer,
 } from "../../marketing-send-create/components/send-customers-drawer";
 import type { MarketingCustomSendFormData } from "../../schemas";
+import type { CustomerPick } from "../../types";
 import {
   audienceOf,
   channelsOf,
   withChannels,
   withoutChannels,
-  withExcluded,
+  withPick,
 } from "../utils";
 
 type Platform =
@@ -48,10 +49,29 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
   const { setIsOpen } = useStackedModal();
   const [platform, setPlatform] = useState<Platform>();
 
-  const [match, conditions, excluded] = useWatch({
+  const [match, conditions, excluded, only] = useWatch({
     control: form.control,
-    name: ["match", "conditions", "excludedCustomerIds"],
+    name: ["match", "conditions", "excludedCustomerIds", "onlyCustomerIds"],
   });
+
+  const pick: CustomerPick = { excluded, only };
+  // Who the shop ticked or unticked, as opposed to who matches.
+  const picking = only !== null || excluded.length > 0;
+
+  const { errors } = useFormState({
+    control: form.control,
+    name: ["excludedCustomerIds", "onlyCustomerIds"],
+  });
+
+  const pickError =
+    errors.excludedCustomerIds?.message ?? errors.onlyCustomerIds?.message;
+
+  const setPick = (next: CustomerPick) => {
+    const options = { shouldDirty: true, shouldValidate: true };
+
+    form.setValue("excludedCustomerIds", next.excluded, options);
+    form.setValue("onlyCustomerIds", next.only, options);
+  };
 
   const [key] = useDebounceValue(
     JSON.stringify([match, conditions]),
@@ -80,7 +100,7 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
 
   const { preview, isLoading, isError } = useMarketingAudiencePreview(
     workspaceSlug,
-    withExcluded(audience, excluded),
+    withPick(audience, pick),
     { enabled },
   );
 
@@ -115,7 +135,7 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
             message={t("marketing.custom.audience.incomplete")}
             className="py-4"
           />
-        ) : preview?.count === 0 ? (
+        ) : preview?.count === 0 && !picking ? (
           <NoResults
             title={t("marketing.custom.audience.noMatchTitle")}
             message={t("marketing.custom.audience.noMatch")}
@@ -211,26 +231,33 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
             })}
           </Text>
         )}
-        {excluded.length > 0 && (
+        {picking && (
           <div className="flex flex-wrap items-center gap-x-2">
             <Text size="small" className="text-ui-fg-subtle">
-              {t("marketing.send.audience.unticked", {
-                count: excluded.length,
-              })}
+              {only
+                ? t("marketing.send.audience.onlyTicked", {
+                    count: only.length,
+                  })
+                : t("marketing.send.audience.unticked", {
+                    count: excluded.length,
+                  })}
             </Text>
             <Button
               type="button"
               size="small"
               variant="transparent"
-              onClick={() =>
-                form.setValue("excludedCustomerIds", [], { shouldDirty: true })
-              }
+              onClick={() => setPick({ excluded: [], only: null })}
             >
               {t("marketing.send.audience.tickAll")}
             </Button>
           </div>
         )}
-        {preview && preview.count > 0 && (
+        {pickError && (
+          <Text size="small" className="text-ui-fg-error">
+            {pickError}
+          </Text>
+        )}
+        {preview && (preview.count > 0 || picking) && (
           <div>
             <Button
               type="button"
@@ -261,13 +288,8 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
         audience={audience}
         platform={platform}
         channels={rows}
-        excluded={excluded}
-        onExcludedChange={(ids) =>
-          form.setValue("excludedCustomerIds", ids, {
-            shouldDirty: true,
-            shouldValidate: true,
-          })
-        }
+        pick={pick}
+        onPickChange={setPick}
       />
     </div>
   );

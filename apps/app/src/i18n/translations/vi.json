@@ -4077,6 +4077,7 @@
         "error": "Chưa đếm được khách. Bạn thử mở lại sau.",
         "excluded": "Ecbot đã bỏ {{value}} khách: {{reasons}}.",
         "unticked_other": "Bạn đã bỏ chọn {{count}} khách, họ sẽ không nhận tin này.",
+        "onlyTicked_other": "Bạn chỉ chọn {{count}} khách, chỉ họ nhận tin này.",
         "tickAll": "Chọn lại tất cả"
       },
       "message": {
@@ -4140,6 +4141,9 @@
         "allTicked": "Đang chọn tất cả khách",
         "tickAll": "Chọn tất cả",
         "untickAll": "Bỏ chọn tất cả",
+        "ticked_other": "Đã chọn {{count}} khách",
+        "noneTicked": "Chọn ít nhất một khách để gửi.",
+        "tooManyTicked": "Chỉ chọn riêng được tối đa {{max}} khách. Bạn chọn tất cả rồi bỏ chọn những khách không gửi nhé.",
         "tooMany": "Chỉ bỏ chọn được tối đa {{max}} khách."
       }
     },

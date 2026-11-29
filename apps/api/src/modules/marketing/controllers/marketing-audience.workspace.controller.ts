@@ -49,11 +49,9 @@ import {
 import {
     MARKETING_AUDIENCE_AVAILABLE_ORDER_BY,
     MARKETING_AUDIENCE_AVAILABLE_SEARCH,
-    MARKETING_AUDIENCE_MAX_EXCLUDED,
 } from '../constants/marketing-audience.constant';
 import { MARKETING_AUDIENCE_PARAM } from '../constants/marketing-audience.doc.constant';
 import {
-    MarketingAudienceWorkspaceCustomerIdsDoc,
     MarketingAudienceWorkspaceCustomersDoc,
     MarketingAudienceWorkspacePreviewDoc,
 } from '../docs/marketing-audience.workspace.doc';
@@ -67,7 +65,6 @@ import { MarketingAudienceCustomersRequestDto } from '../dtos/request/marketing-
 import { MarketingAudiencePreviewRequestDto } from '../dtos/request/marketing-audience-preview.request.dto';
 import { MarketingSavedAudienceCreateRequestDto } from '../dtos/request/marketing-saved-audience.create.request.dto';
 import { MarketingSavedAudienceUpdateRequestDto } from '../dtos/request/marketing-saved-audience.update.request.dto';
-import { MarketingAudienceCustomerIdsResponseDto } from '../dtos/response/marketing-audience-customer-ids.response.dto';
 import { MarketingAudiencePreviewResponseDto } from '../dtos/response/marketing-audience-preview.response.dto';
 import { MarketingSavedAudienceGetResponseDto } from '../dtos/response/marketing-saved-audience.get.response.dto';
 import { MarketingSavedAudienceEntity } from '../repository/entities/marketing-saved-audience.entity';
@@ -247,34 +244,6 @@ export class MarketingAudienceWorkspaceController {
             },
             data: this.customerService.mapList(customers, summaries, marketing),
         };
-    }
-
-    @MarketingAudienceWorkspaceCustomerIdsDoc()
-    @Response('marketingAudience.workspace.customerIds')
-    @WorkspacePolicyAbilityProtected({
-        subject: ENUM_POLICY_SUBJECT.MARKETING,
-        action: [ENUM_POLICY_ACTION.READ],
-    })
-    @UserProtected()
-    @AuthJwtAccessProtected()
-    @ApiKeyProtected()
-    @HttpCode(HttpStatus.OK)
-    @Post('/customer-ids')
-    async customerIds(
-        @WorkspacePayload() workspace: WorkspaceEntity,
-        @Body() body: MarketingAudienceCustomersRequestDto
-    ): Promise<IResponse<MarketingAudienceCustomerIdsResponseDto>> {
-        const { platform, search, ...audience } = body;
-        // No more than a send can leave out: past that, unticking all fails.
-        const { ids, total } = await this.audienceService.reached(
-            workspace.id,
-            audience,
-            MARKETING_AUDIENCE_MAX_EXCLUDED,
-            0,
-            { filter: { platform, search } }
-        );
-
-        return { data: { ids, total } };
     }
 
     private log(

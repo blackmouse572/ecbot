@@ -21,7 +21,7 @@ import {
   type MarketingCustomSendFormData,
 } from "../../schemas";
 import { isPlainSend, newStep, toStepDtos } from "../steps";
-import { audienceOf, messagesOf } from "../utils";
+import { audienceOf, messagesOf, withPick } from "../utils";
 import { CustomAudienceStep } from "./custom-audience-step";
 import { CustomDeliveryStep } from "./custom-delivery-step";
 import { CustomMessageStep } from "./custom-message-step";
@@ -34,7 +34,7 @@ type Step = (typeof STEPS)[number];
 
 /** What each step checks before the next one opens. */
 const STEP_FIELDS: Record<Step, FieldPath<MarketingCustomSendFormData>[]> = {
-  AUDIENCE: ["conditions", "excludedCustomerIds"],
+  AUDIENCE: ["conditions", "excludedCustomerIds", "onlyCustomerIds"],
   MESSAGE: ["offer", "messages"],
   DELIVERY: ["mode", "steps", "stopOnOrder", "stopOnReply", "name"],
 };
@@ -67,6 +67,7 @@ export const CustomSendForm = () => {
       match: "ALL",
       conditions: [{ field: "STAGE", operator: "IN", values: [] }],
       excludedCustomerIds: [],
+      onlyCustomerIds: null,
       saveAudience: false,
       offer: "",
       messages: [{ text: "", buttons: [] }],
@@ -154,7 +155,10 @@ export const CustomSendForm = () => {
         ...messagesOf(data.messages),
         stopOnOrder: data.stopOnOrder,
         stopOnReply: data.stopOnReply,
-        excludedCustomerIds: data.excludedCustomerIds,
+        ...withPick(
+          {},
+          { excluded: data.excludedCustomerIds, only: data.onlyCustomerIds },
+        ),
       };
 
       // Tin 1 alone, once, is what a send does with no steps.

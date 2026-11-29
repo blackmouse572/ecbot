@@ -201,12 +201,14 @@ const audienceSql = (
 /**
  * The matching customers with the reason each one is left out (NULL when
  * the audience reaches them), as the `picked` CTE. Customers the shop
- * unticked are not picked at all. Placeholders run in text order: the
- * window, the deferral groups, the conditions, then the unticked ids.
+ * unticked are not picked at all; with `onlyCustomerIds`, only those are.
+ * Placeholders run in text order: the window, the deferral groups, the
+ * conditions, the unticked ids, then the only ids.
  */
 const picked = (audience: IMarketingAudience): IMarketingSql => {
     const { match, deferred } = audienceSql(audience);
     const unticked = audience.excludedCustomerIds ?? [];
+    const only = audience.onlyCustomerIds;
     const sql = `${LIVE},
     picked AS (
         SELECT l.id, ${LAST_MESSAGE} AS last_message,
@@ -223,6 +225,7 @@ const picked = (audience: IMarketingAudience): IMarketingSql => {
         CROSS JOIN w
         WHERE ${match.sql}
             ${unticked.length ? 'AND l.id NOT IN (?)' : ''}
+            ${only ? (only.length ? 'AND l.id IN (?)' : 'AND false') : ''}
     )`;
     return {
         sql,
@@ -230,6 +233,7 @@ const picked = (audience: IMarketingAudience): IMarketingSql => {
             ...(deferred?.params ?? []),
             ...match.params,
             ...(unticked.length ? [unticked] : []),
+            ...(only?.length ? [only] : []),
         ],
     };
 };
