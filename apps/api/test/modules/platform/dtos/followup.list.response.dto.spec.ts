@@ -1,3 +1,4 @@
+import { plainToInstance } from 'class-transformer';
 import {
     FollowupChatbotResponseDto,
     FollowupListResponseDto,
@@ -18,5 +19,24 @@ describe('FollowupListResponseDto docs', () => {
                 property
             )
         ).toMatchObject({ type: String, nullable: true });
+    });
+});
+
+// The inbox shows what the bot will say when the follow-up fires.
+describe('FollowupListResponseDto prompt', () => {
+    it('exposes the instruction the bot wrote for itself', () => {
+        const dto = plainToInstance(
+            FollowupListResponseDto,
+            {
+                id: 'f-1',
+                reason: 'set_menu_reminder',
+                prompt: 'Ask whether they picked a set menu',
+                status: 'SCHEDULED',
+                scheduledAt: new Date(),
+            },
+            { excludeExtraneousValues: true }
+        );
+
+        expect(dto.prompt).toBe('Ask whether they picked a set menu');
     });
 });

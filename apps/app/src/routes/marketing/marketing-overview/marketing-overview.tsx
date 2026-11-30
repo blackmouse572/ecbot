@@ -4,7 +4,7 @@ import {
   type AnalyticsRange,
 } from "@/hooks/api/workspace-analytics";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
-import { CogSixTooth } from "@medusajs/icons";
+import { CogSixTooth, Plus } from "@medusajs/icons";
 import { Button, Container, Heading, Select } from "@medusajs/ui";
 import { Can } from "@repo/auth";
 import { SingleColumnPage } from "@repo/ui/layout";
@@ -67,6 +67,14 @@ export const MarketingOverview = () => {
               <Link to="settings">
                 <CogSixTooth />
                 {t("marketing.settings.title")}
+              </Link>
+            </Button>
+          </Can>
+          <Can I="create" a="MARKETING">
+            <Button size="small" asChild>
+              <Link to="custom">
+                <Plus />
+                {t("marketing.custom.open")}
               </Link>
             </Button>
           </Can>

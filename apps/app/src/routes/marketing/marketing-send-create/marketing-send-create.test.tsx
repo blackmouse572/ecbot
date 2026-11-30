@@ -202,8 +202,20 @@ describe("MarketingSendCreate", () => {
       name: "Nhắc khách hỏi giá chưa mua",
       mode: "AUTO",
       text: "Chào {name}, {product} bạn hỏi vẫn còn hàng nha.",
-      excludedCustomerIds: [],
     });
+  });
+
+  it("names the send after the offer, when there is one", async () => {
+    renderAt("ASKED_PRICE");
+    await drafted();
+
+    fireEvent.change(screen.getByRole("textbox", { name: /Ưu đãi/ }), {
+      target: { value: "  Giảm 10% tuần này " },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Gửi và bật tự gửi" }));
+
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    expect(create.mock.calls[0][0].name).toBe("Giảm 10% tuần này");
   });
 
   it("adds the product chip to the text it sends", async () => {
@@ -233,7 +245,7 @@ describe("MarketingSendCreate", () => {
     const [, lan] = screen.getAllByRole("checkbox");
     expect(lan.getAttribute("aria-checked")).toBe("true");
     fireEvent.click(lan);
-    expect(await screen.findByText("Đã bỏ chọn 1 khách")).toBeTruthy();
+    expect(await screen.findByText("Gửi 48 khách, trừ 1 khách")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Xong" }));
     fireEvent.click(screen.getByRole("button", { name: "Gửi và bật tự gửi" }));
@@ -243,6 +255,50 @@ describe("MarketingSendCreate", () => {
         expect.objectContaining({ excludedCustomerIds: ["c1"] }),
       ),
     );
+  });
+
+  it("after unticking everyone, sends only to who the shop ticks again", async () => {
+    renderAt("ASKED_PRICE");
+    await drafted();
+
+    fireEvent.click(screen.getByRole("button", { name: /Facebook/ }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Bỏ chọn tất cả" }),
+    );
+
+    expect(await screen.findByText("Gửi 0 khách")).toBeTruthy();
+    // Schema messages are read when the schema loads, before the test picks vi.
+    expect(
+      await screen.findByText(
+        /Tick at least one customer|Chọn ít nhất một khách/,
+      ),
+    ).toBeTruthy();
+    const [, lan, minh] = screen.getAllByRole("checkbox");
+    expect(lan.getAttribute("aria-checked")).toBe("false");
+    fireEvent.click(minh);
+    expect(await screen.findByText("Gửi 1 khách")).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Xong" }));
+    fireEvent.click(screen.getByRole("button", { name: "Gửi và bật tự gửi" }));
+
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    expect(create.mock.calls[0][0]).toMatchObject({ onlyCustomerIds: ["c2"] });
+    expect(create.mock.calls[0][0]).not.toHaveProperty("excludedCustomerIds");
+  });
+
+  it("ticks everyone again after unticking all", async () => {
+    renderAt("ASKED_PRICE");
+    await drafted();
+
+    fireEvent.click(screen.getByRole("button", { name: /Facebook/ }));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Bỏ chọn tất cả" }),
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Gửi toàn bộ" }));
+
+    expect(await screen.findByText("Gửi toàn bộ 48 khách")).toBeTruthy();
+    const [, lan] = screen.getAllByRole("checkbox");
+    expect(lan.getAttribute("aria-checked")).toBe("true");
   });
 
   it("lets the shop write the text when the AI cannot", async () => {

@@ -35,3 +35,44 @@ export const formatRelativeTime = (
   }
   return rtf.format(0, "second");
 };
+
+/** "in 29 minutes" while under a day away; past that the clock time says it. */
+export const formatCountdown = (
+  dateString: string,
+  locale: string,
+  now = Date.now(),
+) =>
+  new Date(dateString).getTime() - now < 86_400_000
+    ? formatRelativeTime(dateString, locale, now)
+    : undefined;
+
+const startOfDay = (time: number) => new Date(time).setHours(0, 0, 0, 0);
+
+/** "Hôm nay, 19:06" / "Thứ Tư, 2/12, 09:00": a clock time and its day. */
+export const formatDayTime = (
+  dateString: string,
+  locale: string,
+  now = Date.now(),
+) => {
+  const date = new Date(dateString);
+  const days = Math.round(
+    (startOfDay(date.getTime()) - startOfDay(now)) / 86_400_000,
+  );
+  const day =
+    days === 0 || days === 1
+      ? new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(
+          days,
+          "day",
+        )
+      : new Intl.DateTimeFormat(locale, {
+          weekday: "long",
+          day: "numeric",
+          month: "numeric",
+        }).format(date);
+  const time = new Intl.DateTimeFormat(locale, {
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(date);
+
+  return `${day.charAt(0).toUpperCase()}${day.slice(1)}, ${time}`;
+};

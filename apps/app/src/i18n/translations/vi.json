@@ -1477,7 +1477,7 @@
         "chatbot": "Agent",
         "customer": "Khách hàng",
         "reason": "Lý do",
-        "firesIn": "Kích hoạt sau",
+        "firesIn": "Thời gian",
         "status": "Trạng thái"
       },
       "filters": {
@@ -1497,7 +1497,6 @@
         "success": "Đã hủy nhắc hẹn thành công",
         "error": "Không thể hủy nhắc hẹn"
       },
-      "firesInMinutes": "{{count}} phút",
       "firedAgo": "{{time}} trước",
       "status": {
         "scheduled": "Đã lên lịch",
@@ -2523,10 +2522,11 @@
         "followups": {
           "title": "Nhắc hẹn",
           "empty": "Không có nhắc hẹn đang chờ",
-          "badge": "Tin nhắn này đã kích hoạt một nhắc hẹn",
           "viewMessage": "Xem tin nhắn",
-          "cancel": "Hủy",
-          "emptyHint": "Khi agent hẹn liên hệ lại với khách hàng này, nhắc hẹn sẽ hiện ở đây."
+          "cancel": "Hủy nhắc hẹn",
+          "emptyHint": "Khi agent hẹn liên hệ lại với khách hàng này, nhắc hẹn sẽ hiện ở đây.",
+          "bell": "Nhắc hẹn: {{when}}",
+          "cancelConfirm": "Bot sẽ không nhắn lại khách lúc {{when}}."
         },
         "tags": {
           "title": "Nhãn",
@@ -2695,61 +2695,92 @@
   },
   "customers": {
     "suggestions": {
-      "title": "Gợi ý khách hàng",
-      "description": "Phát hiện trùng lặp theo số điện thoại hoặc email.",
-      "loading": "Đang tải…",
-      "empty": "Khi hai hồ sơ khách hàng có vẻ là cùng một người, hệ thống sẽ đề xuất gộp ở đây.",
-      "filter": {
-        "status": "Trạng thái"
-      },
+      "title": "Hồ sơ trùng",
+      "description": "Hai hồ sơ có cùng số điện thoại hoặc email.",
+      "loadFailed": "Không tải được hồ sơ trùng.",
       "status": {
         "PENDING": "Chờ xử lý",
-        "DISMISSED": "Đã bỏ qua",
-        "MERGED": "Đã gộp"
+        "MERGED": "Đã gộp",
+        "DISMISSED": "Đã bỏ qua"
       },
       "table": {
-        "customerA": "Khách hàng A",
-        "customerB": "Khách hàng B",
-        "matchField": "Trường khớp",
-        "matchValue": "Giá trị",
+        "pair": "Hai hồ sơ",
+        "match": "Trùng theo",
         "createdAt": "Phát hiện"
       },
-      "actions": {
-        "review": "Xem xét",
-        "confirmMerge": "Xác nhận gộp",
-        "dismiss": "Bỏ qua",
-        "cancel": "Huỷ"
+      "match": {
+        "phone": "Số điện thoại",
+        "email": "Email"
       },
-      "dialog": {
-        "title": "Gộp khách hàng",
-        "description": "Trùng theo {{field}} = {{value}}",
-        "survivor": {
-          "label": "Chọn khách hàng giữ lại"
+      "meta": {
+        "orderCount_other": "{{count}} đơn",
+        "noOrders": "Chưa có đơn",
+        "lastMessage": "Nhắn {{when}}"
+      },
+      "fields": {
+        "name": "Tên",
+        "phone": "Số điện thoại",
+        "email": "Email",
+        "language": "Ngôn ngữ",
+        "notes": "Ghi chú",
+        "profileSummary": "Tóm tắt từ AI"
+      },
+      "actions": {
+        "review": "Xem và gộp",
+        "dismiss": "Bỏ qua",
+        "dismissSuggestion": "Bỏ qua gợi ý",
+        "mergeInto": "Gộp vào {{name}}",
+        "undo": "Hoàn tác"
+      },
+      "review": {
+        "title": "Gộp 2 hồ sơ khách",
+        "match": {
+          "phone": "Cùng số điện thoại {{value}}.",
+          "email": "Cùng email {{value}}."
         },
-        "side": {
-          "A": "Khách hàng A",
-          "B": "Khách hàng B"
+        "resolved": {
+          "MERGED": "Cặp này đã được gộp.",
+          "DISMISSED": "Cặp này đã được bỏ qua."
         },
-        "fields": {
-          "title": "Xử lý trường mâu thuẫn",
-          "name": "Tên",
-          "phone": "Số điện thoại",
-          "email": "Email",
-          "language": "Ngôn ngữ",
-          "notes": "Ghi chú",
-          "profileSummary": "Tóm tắt hồ sơ"
+        "choose": "Chọn thông tin giữ lại",
+        "differingCount_other": "{{count}} mục khác nhau",
+        "noneDiffering": "Không có mục nào khác nhau",
+        "after": "Sau khi gộp, {{name}} có",
+        "facts": {
+          "conversations_other": "{{count}} hội thoại, {{channels}} kênh",
+          "orders_other": "{{count}} đơn, {{total}}",
+          "tags_other": "{{count}} nhãn",
+          "noTags": "Chưa có nhãn",
+          "optedOut": "Không nhận ưu đãi",
+          "optedOutFrom": "Hồ sơ {{name}} đã từ chối nhận ưu đãi"
+        },
+        "undoHint": "Tách lại được trong bảng khách, mục ⋯ › Tách gộp."
+      },
+      "empty": {
+        "PENDING": {
+          "title": "Không có hồ sơ trùng đang chờ",
+          "message": "Cặp vừa gộp hoặc bỏ qua nằm ở tab Đã gộp và Đã bỏ qua.",
+          "action": "Xem đã gộp"
+        },
+        "MERGED": {
+          "title": "Chưa gộp cặp nào"
+        },
+        "DISMISSED": {
+          "title": "Chưa bỏ qua cặp nào"
         }
       },
+      "notice": {
+        "title_other": "Có thể trùng với {{count}} hồ sơ"
+      },
       "toast": {
-        "merged": "Đã gộp khách hàng.",
+        "merged": "Đã gộp vào {{name}}",
         "mergeFailed": "Không thể gộp khách hàng.",
         "dismissed": "Đã bỏ qua gợi ý.",
         "dismissFailed": "Không thể bỏ qua gợi ý."
       },
       "nav": {
-        "label": "Gợi ý"
-      },
-      "emptyTitle": "Không có đề xuất cần xem"
+        "label": "Hồ sơ trùng"
+      }
     },
     "title": "Khách hàng",
     "list": {
@@ -3952,22 +3983,28 @@
         "excluded": "Đã bỏ {{value}} khách không nên nhắn.",
         "none": "Chưa có khách nào cần nhắn ở giai đoạn này.",
         "NEW": {
-          "title": "{{value}} khách nhắn tin lần đầu tuần này"
+          "title_one": "{{value}} khách nhắn tin lần đầu tuần này",
+          "title_other": "{{value}} khách nhắn tin lần đầu tuần này"
         },
         "INTERESTED": {
-          "title": "{{value}} khách xem sản phẩm nhưng chưa hỏi giá"
+          "title_one": "{{value}} khách xem sản phẩm nhưng chưa hỏi giá",
+          "title_other": "{{value}} khách xem sản phẩm nhưng chưa hỏi giá"
         },
         "ASKED_PRICE": {
-          "title": "{{value}} khách hỏi giá 7 ngày qua nhưng chưa mua"
+          "title_one": "{{value}} khách hỏi giá 7 ngày qua nhưng chưa mua",
+          "title_other": "{{value}} khách hỏi giá 7 ngày qua nhưng chưa mua"
         },
         "CROSS_SELL": {
-          "title": "{{value}} khách mua lần đầu được 15 đến 30 ngày"
+          "title_one": "{{value}} khách mua lần đầu được 15 đến 30 ngày",
+          "title_other": "{{value}} khách mua lần đầu được 15 đến 30 ngày"
         },
         "REPURCHASE": {
-          "title": "{{value}} khách sắp dùng hết hàng đã mua"
+          "title_one": "{{value}} khách sắp dùng hết hàng đã mua",
+          "title_other": "{{value}} khách sắp dùng hết hàng đã mua"
         },
         "WIN_BACK": {
-          "title": "{{value}} khách đã mua nhưng 31 đến 90 ngày chưa quay lại"
+          "title_one": "{{value}} khách đã mua nhưng 31 đến 90 ngày chưa quay lại",
+          "title_other": "{{value}} khách đã mua nhưng 31 đến 90 ngày chưa quay lại"
         }
       },
       "funnel": {
@@ -4040,6 +4077,7 @@
         "error": "Chưa đếm được khách. Bạn thử mở lại sau.",
         "excluded": "Ecbot đã bỏ {{value}} khách: {{reasons}}.",
         "unticked_other": "Bạn đã bỏ chọn {{count}} khách, họ sẽ không nhận tin này.",
+        "onlyTicked_other": "Bạn chỉ chọn {{count}} khách, chỉ họ nhận tin này.",
         "tickAll": "Chọn lại tất cả"
       },
       "message": {
@@ -4099,8 +4137,13 @@
         "channel": "Kênh",
         "search": "Tìm theo tên khách",
         "empty": "Không có khách nào khớp",
-        "unticked_other": "Đã bỏ chọn {{count}} khách",
-        "allTicked": "Đang chọn tất cả khách",
+        "bannerAll": "Gửi toàn bộ {{value}} khách",
+        "bannerExcept_other": "Gửi {{value}} khách, trừ {{count}} khách",
+        "bannerOnly_other": "Gửi {{count}} khách",
+        "sendAll": "Gửi toàn bộ",
+        "untickAll": "Bỏ chọn tất cả",
+        "noneTicked": "Chọn ít nhất một khách để gửi.",
+        "tooManyTicked": "Chỉ chọn riêng được tối đa {{max}} khách. Bạn chọn tất cả rồi bỏ chọn những khách không gửi nhé.",
         "tooMany": "Chỉ bỏ chọn được tối đa {{max}} khách."
       }
     },
@@ -4233,6 +4276,162 @@
         "turnOn": {
           "label": "Bật lại tự gửi"
         }
+      }
+    },
+    "custom": {
+      "open": "Tạo tuỳ chỉnh",
+      "title": "Tạo tuỳ chỉnh",
+      "steps": {
+        "audience": "Gửi cho ai",
+        "message": "Tin nhắn",
+        "delivery": "Cách gửi"
+      },
+      "flow": {
+        "title": "Các bước",
+        "start": "Bắt đầu khi khách khớp điều kiện ở bước 1",
+        "type": {
+          "WAIT": "Chờ",
+          "SEND": "Gửi tin",
+          "IF_REPLIED": "Nếu khách đã trả lời",
+          "TAG": "Gắn nhãn",
+          "HANDOVER": "Chuyển cho nhân viên"
+        },
+        "hours": "giờ",
+        "yes": "Có",
+        "no": "Chưa",
+        "empty": "Dừng ở đây",
+        "add": "Thêm bước",
+        "remove": "Bỏ bước",
+        "move": "Kéo hoặc dùng phím mũi tên để đổi thứ tự",
+        "moveIn": "Kéo hoặc dùng phím mũi tên để đổi thứ tự trong nhánh {{side}}",
+        "pickTag": "Chọn nhãn",
+        "window": "Tin sau gửi ít nhất {{hours}} giờ sau lần khách nhắn cuối. Khách trên {{channels}} sẽ không nhận được.",
+        "windowChannel": "{{channel}} ({{hours}} giờ)",
+        "errors": {
+          "noSend": "Thêm ít nhất một bước Gửi tin",
+          "tag": "Chọn nhãn cho bước Gắn nhãn",
+          "hours": "Mỗi bước Chờ từ 1 đến 720 giờ",
+          "max": "Tối đa {{max}} bước"
+        }
+      },
+      "audience": {
+        "templates": "Bắt đầu nhanh từ mẫu",
+        "template": {
+          "ASKED_NOT_BOUGHT": "Hỏi giá chưa mua",
+          "BOUGHT_ONCE": "Đã mua 1 lần, chưa quay lại",
+          "ALL_BUYERS": "Tất cả khách đã mua",
+          "QUIET": "Lâu không nhắn"
+        },
+        "saved": "Tệp đã lưu",
+        "savedEmpty": "Chưa có tệp khách nào",
+        "matchBefore": "Khách khớp",
+        "matchAfter": "điều kiện",
+        "match": {
+          "ALL": "Tất cả",
+          "ANY": "Bất kỳ"
+        },
+        "add": "Thêm điều kiện",
+        "remove": "Bỏ điều kiện",
+        "field": {
+          "STAGE": "Giai đoạn",
+          "PRODUCT_GROUP_ASKED": "Nhóm hàng đã hỏi",
+          "PRODUCT_GROUP_BOUGHT": "Nhóm hàng đã mua",
+          "LAST_MESSAGE": "Lần nhắn cuối",
+          "ORDERED_AFTER_PRICE": "Đã đặt đơn",
+          "ORDER_COUNT": "Số đơn",
+          "TOTAL_SPEND": "Tổng tiền đã mua",
+          "LABEL": "Nhãn",
+          "CHANNEL": "Kênh"
+        },
+        "operator": {
+          "IN": "là một trong",
+          "NOT_IN": "không phải",
+          "WITHIN_DAYS": "trong vòng",
+          "OLDER_THAN_DAYS": "đã quá",
+          "YES": "đã có",
+          "NO": "chưa từng",
+          "AT_LEAST": "ít nhất",
+          "AT_MOST": "nhiều nhất"
+        },
+        "unit": {
+          "WITHIN_DAYS": "ngày qua",
+          "OLDER_THAN_DAYS": "ngày",
+          "ORDER_COUNT": "đơn",
+          "TOTAL_SPEND": "đ",
+          "afterPrice": "sau lần hỏi giá"
+        },
+        "pick": "Chọn",
+        "alwaysLabel": "Luôn bỏ khách không nên nhận tin",
+        "always": "Khách đã dừng nhận tin, đang tạm nghỉ, hoặc đã nhận đủ tin ưu đãi trong 30 ngày. Điều kiện này không tắt được.",
+        "willSend": "Sẽ gửi cho",
+        "count": "{{value}} khách",
+        "incomplete": "Chọn giá trị cho điều kiện để đếm khách.",
+        "channels": "Gửi qua kênh nào",
+        "excluded": "Đã bỏ {{value}} khách không nên nhận tin.",
+        "viewCustomers": "Xem danh sách khách",
+        "save": "Lưu thành tệp khách",
+        "fieldLabel": "Điều kiện",
+        "operatorLabel": "So sánh",
+        "emptyTitle": "Chưa đếm khách",
+        "noMatchTitle": "Không có khách nào khớp",
+        "noMatch": "Thử bỏ bớt điều kiện hoặc chọn thêm kênh.",
+        "openChannel": "Xem khách trên {{channel}}"
+      },
+      "delivery": {
+        "ONCE": {
+          "label": "Chỉ gửi 1 lần",
+          "hint": "Chạy các bước cho {{value}} khách đang khớp, rồi dừng."
+        },
+        "AUTO": {
+          "label": "Tự gửi khi có khách mới khớp",
+          "hint": "Mỗi khách mới khớp điều kiện sẽ đi qua các bước bên dưới. Bạn tắt được bất cứ lúc nào."
+        },
+        "name": "Tên",
+        "namePlaceholder": "Nhắc khách hỏi giá Serum",
+        "hours": "Gửi trong giờ {{from}} đến {{to}} và theo giới hạn chung.",
+        "settings": "Cài đặt gửi tin"
+      },
+      "submit": {
+        "AUTO": "Bật tự gửi",
+        "ONCE": "Gửi ngay"
+      },
+      "errors": {
+        "values": "Chọn ít nhất một giá trị",
+        "number": "Nhập số",
+        "days": "Từ 1 đến {{max}} ngày",
+        "conditions": "Thêm ít nhất một điều kiện",
+        "maxConditions": "Tối đa {{max}} điều kiện",
+        "saveAudience": "Đã tạo, nhưng chưa lưu được tệp khách.",
+        "buttonLabel": "Nhập chữ trên nút",
+        "buttonValue": "Nhập nội dung",
+        "buttonUrl": "Nhập link bắt đầu bằng https://"
+      },
+      "message": {
+        "tab": "Tin {{n}}",
+        "add": "Thêm tin",
+        "remove": "Bỏ Tin {{n}}",
+        "buttons": "Nút trong tin",
+        "buttonLabel": "Chữ trên nút",
+        "buttonKind": {
+          "REPLY": "Gửi tin tiếp",
+          "URL": "Mở link"
+        },
+        "buttonKindLabel": "Khi khách bấm",
+        "buttonLink": "Link",
+        "buttonReply": "Bot gửi gì khi khách bấm",
+        "addButton": "Thêm nút",
+        "removeButton": "Bỏ nút",
+        "preview": "Xem trước",
+        "previewName": "Ngọc Anh",
+        "previewProduct": "Serum vitamin C",
+        "zaloLabel": "Zalo OA",
+        "zalo": "Không hiện nút. Nút mở link thành đường link dưới tin, nút gửi tin tiếp không gửi được."
+      },
+      "stop": {
+        "title": "Dừng các bước khi",
+        "order": "Khách đặt đơn",
+        "reply": "Khách trả lời tin, bot hoặc nhân viên nói tiếp",
+        "optOut": "Khách nhắn \"dừng\" (luôn bật)"
       }
     }
   }

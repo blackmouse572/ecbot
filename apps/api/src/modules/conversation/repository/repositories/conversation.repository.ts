@@ -149,12 +149,14 @@ export class ConversationRepository extends DatabaseRepository<ConversationEntit
             customer_id: string;
             conversation_count: string;
             channels: string[];
+            last_message_at: Date | null;
         }[] = await this.em.getConnection().execute(
             `
             SELECT
                 cp.customer_id,
                 COUNT(*) AS conversation_count,
-                ARRAY_AGG(DISTINCT a.type ORDER BY a.type) AS channels
+                ARRAY_AGG(DISTINCT a.type ORDER BY a.type) AS channels,
+                MAX(conv.last_message_at) AS last_message_at
             FROM conversations conv
             JOIN contact_points cp ON cp.id = conv.contact_point_id
             JOIN accounts a ON a.id = conv.account_id
@@ -171,6 +173,7 @@ export class ConversationRepository extends DatabaseRepository<ConversationEntit
             customerId: row.customer_id,
             conversationCount: Number(row.conversation_count),
             channels: row.channels,
+            lastMessageAt: row.last_message_at,
         }));
     }
 
@@ -209,10 +212,12 @@ export class ConversationRepository extends DatabaseRepository<ConversationEntit
     /**
      * lastInboundByChannel for many customers at once, with the conversation
      * each last wrote in on that channel: where a marketing offer goes.
+     * `accountIds` keeps to those pages; leave it out for any page.
      */
     async lastInboundByCustomerChannel(
         customerIds: string[],
-        workspaceId: string
+        workspaceId: string,
+        accountIds?: string[]
     ): Promise<
         {
             customerId: string;
@@ -243,10 +248,17 @@ export class ConversationRepository extends DatabaseRepository<ConversationEntit
                 AND cb.workspace_id = ?::uuid
                 AND m.direction = ?
                 AND conv.deleted_at IS NULL
+                ${accountIds ? 'AND conv.account_id IN (?)' : ''}
             ORDER BY cp.customer_id, a.type, m.date_sent DESC
             `,
-            [customerIds, workspaceId, ENUM_MESSAGE_DIRECTION.INBOUND]
+            [
+                customerIds,
+                workspaceId,
+                ENUM_MESSAGE_DIRECTION.INBOUND,
+                ...(accountIds ? [accountIds] : []),
+            ]
         );
+
         return rows.map(row => ({
             customerId: row.customer_id,
             channel: row.channel,

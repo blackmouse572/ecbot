@@ -59,6 +59,10 @@ vi.mock("@/hooks/api/feature-flags", () => ({
 
 vi.mock("./components/orders-section", () => ({ OrdersSection: () => null }));
 
+vi.mock("@/hooks/api/followups", () => ({
+  useConversationFollowups: () => ({ followups: [] }),
+}));
+
 vi.mock("@/hooks/api/customers", () => ({
   useCustomer: vi.fn(),
   useUpdateCustomer: vi.fn(() => ({
@@ -108,6 +112,9 @@ vi.mock("@/hooks/api/customer-merge-suggestions", () => ({
     isPending: false,
   })),
 }));
+
+// The pending-pair notice has its own test.
+vi.mock("./components/merge-notice", () => ({ MergeNotice: () => null }));
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),

@@ -2736,11 +2736,11 @@ export type ChatbotAdminResponseDto = {
     /**
      * Primary language for the chatbot
      */
-    primaryLanguage: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'ko' | 'lv' | 'lt' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
+    primaryLanguage: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'km' | 'ko' | 'lv' | 'lt' | 'ms' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
     /**
      * Language to switch to when user does not use primary language
      */
-    deferedLanguage?: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'ko' | 'lv' | 'lt' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
+    deferedLanguage?: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'km' | 'ko' | 'lv' | 'lt' | 'ms' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
     /**
      * Welcome message sent to users when they start a chat
      */
@@ -2865,11 +2865,11 @@ export type ChatbotUpdateRequestDto = {
     /**
      * Primary language for the chatbot
      */
-    primaryLanguage?: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'ko' | 'lv' | 'lt' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
+    primaryLanguage?: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'km' | 'ko' | 'lv' | 'lt' | 'ms' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
     /**
      * Language to switch to when user does not use primary language
      */
-    deferedLanguage?: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'ko' | 'lv' | 'lt' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
+    deferedLanguage?: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'km' | 'ko' | 'lv' | 'lt' | 'ms' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
     /**
      * Welcome message sent to users when they start a chat
      */
@@ -3858,6 +3858,10 @@ export type FollowupAdminListResponseDto = {
      * Reason the follow-up was scheduled
      */
     reason: string;
+    /**
+     * Instruction the bot follows when the follow-up fires
+     */
+    prompt: string;
     status: 'SCHEDULED' | 'COMPLETED' | 'SKIPPED' | 'FAILED' | 'CANCELLED';
     /**
      * When the follow-up is due to fire
@@ -3876,10 +3880,6 @@ export type FollowupAdminListResponseDto = {
      */
     firesInMinutes: number;
     workspace: ActivityAdminWorkspaceResponseDto;
-    /**
-     * Instruction the bot follows when the follow-up fires
-     */
-    prompt: string;
     /**
      * Cloud Tasks delivery attempts so far
      */
@@ -4479,11 +4479,11 @@ export type ChatbotListResponseDto = {
     /**
      * Primary language for the chatbot
      */
-    primaryLanguage: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'ko' | 'lv' | 'lt' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
+    primaryLanguage: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'km' | 'ko' | 'lv' | 'lt' | 'ms' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
     /**
      * Language to switch to when user does not use primary language
      */
-    deferedLanguage?: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'ko' | 'lv' | 'lt' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
+    deferedLanguage?: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'km' | 'ko' | 'lv' | 'lt' | 'ms' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
     /**
      * Welcome message sent to users when they start a chat
      */
@@ -4640,11 +4640,11 @@ export type ChatbotGetDetailResponseDto = {
     /**
      * Primary language for the chatbot
      */
-    primaryLanguage: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'ko' | 'lv' | 'lt' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
+    primaryLanguage: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'km' | 'ko' | 'lv' | 'lt' | 'ms' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
     /**
      * Language to switch to when user does not use primary language
      */
-    deferedLanguage?: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'ko' | 'lv' | 'lt' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
+    deferedLanguage?: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'km' | 'ko' | 'lv' | 'lt' | 'ms' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
     /**
      * Welcome message sent to users when they start a chat
      */
@@ -4791,11 +4791,11 @@ export type ChatbotCreateResponseDto = {
     /**
      * Primary language for the chatbot
      */
-    primaryLanguage: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'ko' | 'lv' | 'lt' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
+    primaryLanguage: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'km' | 'ko' | 'lv' | 'lt' | 'ms' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
     /**
      * Language to switch to when user does not use primary language
      */
-    deferedLanguage?: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'ko' | 'lv' | 'lt' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
+    deferedLanguage?: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'km' | 'ko' | 'lv' | 'lt' | 'ms' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
     /**
      * Welcome message sent to users when they start a chat
      */
@@ -4920,11 +4920,11 @@ export type ChatbotCreateRequestDto = {
     /**
      * Primary language for the chatbot
      */
-    primaryLanguage: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'ko' | 'lv' | 'lt' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
+    primaryLanguage: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'km' | 'ko' | 'lv' | 'lt' | 'ms' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
     /**
      * Language to switch to when user does not use primary language
      */
-    deferedLanguage?: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'ko' | 'lv' | 'lt' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
+    deferedLanguage?: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'km' | 'ko' | 'lv' | 'lt' | 'ms' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
     /**
      * Welcome message sent to users when they start a chat
      */
@@ -6952,7 +6952,10 @@ export type CustomerMergeSuggestionFieldResolutionsDto = {
     phone?: 'A' | 'B';
     email?: 'A' | 'B';
     language?: 'A' | 'B';
-    notes?: 'A' | 'B';
+    /**
+     * BOTH keeps the two notes, the survivor's first.
+     */
+    notes?: 'A' | 'B' | 'BOTH';
     profileSummary?: 'A' | 'B';
 };
 
@@ -7439,7 +7442,7 @@ export type AnalyticsCustomersResponseDto = {
 };
 
 export type MarketingAudienceConditionResponseDto = {
-    field: 'STAGE' | 'PRODUCT_GROUP_ASKED' | 'PRODUCT_GROUP_BOUGHT' | 'LAST_MESSAGE' | 'ORDERED_AFTER_PRICE' | 'ORDER_COUNT' | 'TOTAL_SPEND' | 'LABEL' | 'CHANNEL';
+    field: 'STAGE' | 'PRODUCT_GROUP_ASKED' | 'PRODUCT_GROUP_BOUGHT' | 'LAST_MESSAGE' | 'ORDERED_AFTER_PRICE' | 'ORDER_COUNT' | 'TOTAL_SPEND' | 'LABEL' | 'CHANNEL' | 'PAGE';
     operator: 'IN' | 'NOT_IN' | 'WITHIN_DAYS' | 'OLDER_THAN_DAYS' | 'YES' | 'NO' | 'AT_LEAST' | 'AT_MOST';
     values?: Array<string>;
     number?: number;
@@ -7456,9 +7459,9 @@ export type MarketingSavedAudienceGetResponseDto = {
 };
 
 export type MarketingAudienceConditionRequestDto = {
-    field: 'STAGE' | 'PRODUCT_GROUP_ASKED' | 'PRODUCT_GROUP_BOUGHT' | 'LAST_MESSAGE' | 'ORDERED_AFTER_PRICE' | 'ORDER_COUNT' | 'TOTAL_SPEND' | 'LABEL' | 'CHANNEL';
+    field: 'STAGE' | 'PRODUCT_GROUP_ASKED' | 'PRODUCT_GROUP_BOUGHT' | 'LAST_MESSAGE' | 'ORDERED_AFTER_PRICE' | 'ORDER_COUNT' | 'TOTAL_SPEND' | 'LABEL' | 'CHANNEL' | 'PAGE';
     /**
-     * STAGE, LABEL, CHANNEL: IN / NOT_IN. PRODUCT_GROUP_ASKED, PRODUCT_GROUP_BOUGHT: IN. LAST_MESSAGE: WITHIN_DAYS / OLDER_THAN_DAYS. ORDERED_AFTER_PRICE: YES / NO. ORDER_COUNT, TOTAL_SPEND: AT_LEAST / AT_MOST.
+     * STAGE, LABEL, CHANNEL, PAGE: IN / NOT_IN. PRODUCT_GROUP_ASKED, PRODUCT_GROUP_BOUGHT: IN. LAST_MESSAGE: WITHIN_DAYS / OLDER_THAN_DAYS. ORDERED_AFTER_PRICE: YES / NO. ORDER_COUNT, TOTAL_SPEND: AT_LEAST / AT_MOST.
      */
     operator: 'IN' | 'NOT_IN' | 'WITHIN_DAYS' | 'OLDER_THAN_DAYS' | 'YES' | 'NO' | 'AT_LEAST' | 'AT_MOST';
     /**
@@ -7518,6 +7521,16 @@ export type MarketingAudienceChannelDto = {
     count: number;
 };
 
+export type MarketingAudiencePageDto = {
+    /**
+     * The page or account id
+     */
+    accountId: string;
+    name: string;
+    platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    count: number;
+};
+
 export type MarketingAudiencePreviewResponseDto = {
     /**
      * Customers the audience reaches
@@ -7528,6 +7541,10 @@ export type MarketingAudiencePreviewResponseDto = {
      * Reached customers per channel they have a contact point on; one customer can count on several
      */
     channels: Array<MarketingAudienceChannelDto>;
+    /**
+     * Reached customers per page they wrote to; one customer can count on several
+     */
+    pages: Array<MarketingAudiencePageDto>;
 };
 
 export type MarketingAudiencePreviewRequestDto = {
@@ -7544,6 +7561,10 @@ export type MarketingAudiencePreviewRequestDto = {
      * Customers the shop unticked; they get nothing from this send
      */
     excludedCustomerIds?: Array<string>;
+    /**
+     * After unticking everyone, the customers the shop ticked again; only they get this send. Not with excludedCustomerIds
+     */
+    onlyCustomerIds?: Array<string>;
 };
 
 export type MarketingAudienceCustomersRequestDto = {
@@ -7560,6 +7581,10 @@ export type MarketingAudienceCustomersRequestDto = {
      * Only customers reachable on this channel
      */
     platform?: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    /**
+     * Only customers who wrote to this page (account id)
+     */
+    accountId?: string;
     /**
      * Part of the customer name
      */
@@ -7846,6 +7871,10 @@ export type MarketingSendCreateRequestDto = {
      * Customers the shop unticked; they get nothing from this send
      */
     excludedCustomerIds?: Array<string>;
+    /**
+     * After unticking everyone, the customers the shop ticked again; only they get this send. Not with excludedCustomerIds
+     */
+    onlyCustomerIds?: Array<string>;
     name: string;
     /**
      * ONCE: Chỉ gửi 1 lần. AUTO: Tự gửi mỗi ngày to customers who newly match.
@@ -8048,6 +8077,10 @@ export type FollowupListResponseDto = {
      * Reason the follow-up was scheduled
      */
     reason: string;
+    /**
+     * Instruction the bot follows when the follow-up fires
+     */
+    prompt: string;
     status: 'SCHEDULED' | 'COMPLETED' | 'SKIPPED' | 'FAILED' | 'CANCELLED';
     /**
      * When the follow-up is due to fire
@@ -34675,6 +34708,10 @@ export type CustomerMergeSuggestionWorkspaceControllerListV1Data = {
     path?: never;
     query?: {
         status?: 'PENDING' | 'DISMISSED' | 'MERGED';
+        /**
+         * Only the pairs this customer is in.
+         */
+        customerId?: string;
         perPage?: number;
         page?: number;
     };

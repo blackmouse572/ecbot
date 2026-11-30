@@ -38,6 +38,8 @@ interface Props {
     action: ReactToMessageAction,
   ) => void;
   onReply?: (message: MessageGetResponseDto) => void;
+  /** Show a reminder in the customer panel. */
+  onShowFollowup?: (followupId: string) => void;
 }
 
 export const MessageList = ({
@@ -54,16 +56,24 @@ export const MessageList = ({
   reactionWindowClosed,
   onReact,
   onReply,
+  onShowFollowup,
 }: Props) => {
   const { t } = useTranslation();
   const { followups } = useConversationFollowups(conversationId ?? "");
-  const triggerIds = useMemo(
-    () =>
-      new Set(
-        followups.map((f) => f.triggerMessageId).filter(Boolean) as string[],
-      ),
-    [followups],
-  );
+  // The soonest reminder each message set up (the list comes soonest first).
+  const followupByMessage = useMemo(() => {
+    const byMessage = new Map<string, (typeof followups)[number]>();
+
+    for (const followup of followups) {
+      const messageId = followup.triggerMessageId;
+
+      if (messageId && !byMessage.has(messageId)) {
+        byMessage.set(messageId, followup);
+      }
+    }
+
+    return byMessage;
+  }, [followups]);
 
   // Load older messages when the reader scrolls near the top. The scroller
   // preserves position across the prepend so the view doesn't jump.
@@ -114,7 +124,12 @@ export const MessageList = ({
                       currentOperatorId={currentOperatorId}
                       senderName={senderName}
                       onRetry={onRetry}
-                      hasFollowup={triggerIds.has(m.id)}
+                      followupAt={followupByMessage.get(m.id)?.scheduledAt}
+                      onShowFollowup={() => {
+                        const followup = followupByMessage.get(m.id);
+
+                        if (followup) onShowFollowup?.(followup.followupId);
+                      }}
                       canReact={canReact}
                       reactionWindowClosed={reactionWindowClosed}
                       onReact={onReact}

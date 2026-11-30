@@ -1,3 +1,4 @@
+import { TooltipProvider } from "@medusajs/ui";
 import { render as rtlRender, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
@@ -6,18 +7,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // useDataTable reads useSearchParams internally, so every render must sit
 // under a Router.
-const render = (ui: ReactElement) =>
-  rtlRender(<MemoryRouter>{ui}</MemoryRouter>);
-
-// jsdom doesn't ship ResizeObserver, which Radix Drawer (used by Medusa UI's
-// Drawer) instantiates on mount. The merge-suggestion dialog opens a Drawer.
-class ResizeObserverMock {
-  observe() {}
-  unobserve() {}
-  disconnect() {}
-}
-(globalThis as A).ResizeObserver =
-  (globalThis as A).ResizeObserver ?? ResizeObserverMock;
+const render = (ui: ReactElement, path = "/") =>
+  rtlRender(
+    <MemoryRouter initialEntries={[path]}>
+      <TooltipProvider>{ui}</TooltipProvider>
+    </MemoryRouter>,
+  );
 
 // jsdom doesn't implement Element.scroll; the DataTable's pagination effect
 // calls it on the scroll container after every page change.
@@ -25,15 +20,10 @@ if (!HTMLElement.prototype.scroll) {
   HTMLElement.prototype.scroll = () => {};
 }
 
-const confirmMutateAsync = vi.fn();
 const dismissMutateAsync = vi.fn();
 
 vi.mock("@/hooks/api/customer-merge-suggestions", () => ({
   useCustomerMergeSuggestionList: vi.fn(),
-  useConfirmMerge: vi.fn(() => ({
-    mutateAsync: confirmMutateAsync,
-    isPending: false,
-  })),
   useDismissMerge: vi.fn(() => ({
     mutateAsync: dismissMutateAsync,
     isPending: false,
@@ -41,7 +31,11 @@ vi.mock("@/hooks/api/customer-merge-suggestions", () => ({
 }));
 
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }),
+  useTranslation: () => ({
+    t: (key: string, opts?: { count?: number }) =>
+      opts?.count !== undefined ? `${key}:${opts.count}` : key,
+    i18n: { language: "vi" },
+  }),
 }));
 
 vi.mock("@medusajs/ui", async () => {
@@ -61,42 +55,55 @@ import { CustomersSuggestions } from "./customers-suggestions";
 
 const useListMock = vi.mocked(useCustomerMergeSuggestionList);
 
-const baseSuggestion = (
+const suggestion = (
   overrides: Partial<CustomerMergeSuggestionGetResponseDto> = {},
 ): CustomerMergeSuggestionGetResponseDto => ({
   id: "sugg-1",
   status: "PENDING",
   matchField: "phone",
-  matchValue: "0901234567",
+  matchValue: "0912055731",
   customerA: {
     id: "cust-A",
-    name: "Alice",
-    phone: "0901234567",
-    email: null,
-    language: null,
-    notes: null,
-    profileSummary: null,
-    createdAt: "2026-06-15T00:00:00Z",
+    name: "Nguyễn Thu Hà",
+    createdAt: "2026-11-01T00:00:00Z",
+    conversationCount: 3,
+    channels: ["FACEBOOK_PAGE"],
+    orderCount: 2,
   },
   customerB: {
     id: "cust-B",
-    name: "Bob",
-    phone: "0901234567",
-    email: null,
-    language: null,
-    notes: null,
-    profileSummary: null,
-    createdAt: "2026-06-15T00:00:00Z",
+    name: "Thu Hà",
+    createdAt: "2026-11-20T00:00:00Z",
+    conversationCount: 1,
+    channels: ["ZALO_PAGE"],
   },
-  createdAt: "2026-06-15T00:00:00Z",
+  createdAt: "2026-11-29T00:00:00Z",
   ...overrides,
 });
 
+/** The page's own list, then one count query per tab. */
+const mockLists = (
+  rows: CustomerMergeSuggestionGetResponseDto[],
+  counts = { PENDING: rows.length, MERGED: 0, DISMISSED: 0 },
+  page: Partial<{ isPending: boolean }> = {},
+) =>
+  useListMock.mockImplementation(
+    (query) =>
+      (query?.perPage === 1
+        ? {
+            suggestions: [],
+            totalData: counts[query.status!],
+            isPending: false,
+          }
+        : {
+            suggestions: rows,
+            totalData: rows.length,
+            isPending: false,
+            ...page,
+          }) as A,
+  );
+
 beforeEach(() => {
-  confirmMutateAsync.mockReset().mockResolvedValue({
-    survivorId: "cust-A",
-    loserId: "cust-B",
-  });
   dismissMutateAsync.mockReset().mockResolvedValue(undefined);
 });
 
@@ -105,115 +112,119 @@ afterEach(() => {
 });
 
 describe("CustomersSuggestions page", () => {
-  it("renders the empty-state copy when no suggestions are returned", () => {
-    useListMock.mockReturnValue({
-      suggestions: [],
-      isLoading: false,
-    } as A);
+  it("asks the API for the page in the URL", () => {
+    mockLists([suggestion()]);
+
+    render(<CustomersSuggestions />, "/?status=MERGED&page=2");
+
+    expect(useListMock).toHaveBeenCalledWith(
+      expect.objectContaining({ status: "MERGED", page: 2, perPage: 50 }),
+    );
+  });
+
+  it("shows each pair with names, channel and history, and no ids or raw field names", () => {
+    mockLists([suggestion()]);
 
     render(<CustomersSuggestions />);
 
-    expect(screen.getByText("customers.suggestions.empty")).toBeInTheDocument();
+    expect(screen.getByText("Nguyễn Thu Hà")).toBeInTheDocument();
+    expect(screen.getByText("Thu Hà")).toBeInTheDocument();
     expect(
-      screen.getByText("customers.suggestions.emptyTitle"),
+      screen.getByText(
+        "Facebook · customers.list.conversationCount:3 · customers.suggestions.meta.orderCount:2",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText("0912055731")).toBeInTheDocument();
+    expect(
+      screen.getByLabelText("customers.suggestions.match.phone"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/cust-A/)).not.toBeInTheDocument();
+    expect(screen.queryByText("phone")).not.toBeInTheDocument();
+  });
+
+  it("asks for pending pairs by default and shows a count on each tab", () => {
+    mockLists([suggestion()], { PENDING: 1, MERGED: 12, DISMISSED: 2 });
+
+    render(<CustomersSuggestions />);
+
+    const page = useListMock.mock.calls.find(([q]) => q?.perPage === 50)?.[0];
+    expect(page?.status).toBe("PENDING");
+    expect(
+      screen.getByRole("tab", {
+        name: /customers.suggestions.status.MERGED\s*12/,
+      }),
     ).toBeInTheDocument();
   });
 
-  it("renders one table row per PENDING suggestion with both customer names + match field + value", () => {
-    useListMock.mockReturnValue({
-      suggestions: [
-        baseSuggestion(),
-        baseSuggestion({
-          id: "sugg-2",
-          customerA: {
-            ...baseSuggestion().customerA,
-            id: "cust-C",
-            name: "Carol",
-          },
-          customerB: {
-            ...baseSuggestion().customerB,
-            id: "cust-D",
-            name: "Dave",
-          },
-          matchField: "email",
-          matchValue: "shared@example.com",
-        }),
-      ],
-      totalData: 2,
-      isLoading: false,
-    } as A);
+  it("reads the tab from the address", () => {
+    mockLists([]);
 
-    render(<CustomersSuggestions />);
+    render(<CustomersSuggestions />, "/?status=MERGED");
 
-    expect(screen.getByText("Alice")).toBeInTheDocument();
-    expect(screen.getByText("Bob")).toBeInTheDocument();
-    expect(screen.getByText("Carol")).toBeInTheDocument();
-    expect(screen.getByText("Dave")).toBeInTheDocument();
-    // The match field is shown verbatim per the component.
-    expect(screen.getByText("phone")).toBeInTheDocument();
-    expect(screen.getByText("email")).toBeInTheDocument();
-    // The match value is also visible (truncated cell still has the value).
-    expect(screen.getByText("0901234567")).toBeInTheDocument();
-    expect(screen.getByText("shared@example.com")).toBeInTheDocument();
+    const page = useListMock.mock.calls.find(([q]) => q?.perPage === 50)?.[0];
+    expect(page?.status).toBe("MERGED");
+    expect(
+      screen.getByText("customers.suggestions.empty.MERGED.title"),
+    ).toBeInTheDocument();
   });
 
-  it("issues useCustomerMergeSuggestionList with status=PENDING by default and renders the Select trigger showing that status", () => {
-    useListMock.mockReturnValue({
-      suggestions: [],
-      isLoading: false,
-    } as A);
-
-    render(<CustomersSuggestions />);
-
-    // The hook is called with the page-level filter args — status drives the
-    // backend query. Initial state must be PENDING per the page contract.
-    const firstArgs = useListMock.mock.calls[0][0];
-    expect(firstArgs?.status).toBe("PENDING");
-    expect(firstArgs?.perPage).toBe(50);
-
-    // The Select trigger renders the current status' translation key so an
-    // operator can see what they're filtering by — radix Select dropdown is
-    // controlled state; the trigger label MUST reflect the state.
-    const trigger = screen.getByRole("combobox");
-    expect(trigger.textContent).toContain(
-      "customers.suggestions.status.PENDING",
-    );
-  });
-
-  it("clicking Review on a row opens the merge-suggestion drawer (renders the dialog's title)", async () => {
-    useListMock.mockReturnValue({
-      suggestions: [baseSuggestion()],
-      totalData: 1,
-      isLoading: false,
-    } as A);
-
+  it("with no pending pair left, points to the merged tab", async () => {
+    mockLists([], { PENDING: 0, MERGED: 3, DISMISSED: 0 });
     const user = userEvent.setup();
+
     render(<CustomersSuggestions />);
 
-    const reviewBtn = screen.getByRole("button", {
-      name: "customers.suggestions.actions.review",
-    });
-    await user.click(reviewBtn);
-
-    // The merge dialog's title comes from a translation key in the drawer.
-    const dialogTitle = await screen.findAllByText(
-      "customers.suggestions.dialog.title",
+    expect(
+      screen.getByText("customers.suggestions.empty.PENDING.title"),
+    ).toBeInTheDocument();
+    await user.click(
+      screen.getByRole("button", {
+        name: "customers.suggestions.empty.PENDING.action",
+      }),
     );
-    expect(dialogTitle.length).toBeGreaterThan(0);
+
+    const calls = useListMock.mock.calls.filter(([q]) => q?.perPage === 50);
+    expect(calls.at(-1)?.[0]?.status).toBe("MERGED");
   });
 
-  it("Review button is disabled for non-PENDING suggestions (DISMISSED/MERGED rows)", () => {
-    useListMock.mockReturnValue({
-      suggestions: [baseSuggestion({ id: "sugg-d", status: "DISMISSED" })],
-      totalData: 1,
-      isLoading: false,
-    } as A);
+  it("shows the table frame while the first page loads", () => {
+    mockLists([], undefined, { isPending: true });
 
     render(<CustomersSuggestions />);
 
-    const reviewBtn = screen.getByRole("button", {
-      name: "customers.suggestions.actions.review",
-    });
-    expect(reviewBtn).toBeDisabled();
+    expect(
+      screen.queryByText("customers.suggestions.empty.PENDING.title"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("dismisses a pair from its row and links Xem và gộp to the review", async () => {
+    mockLists([suggestion()]);
+    const user = userEvent.setup();
+
+    render(<CustomersSuggestions />);
+
+    expect(
+      screen.getByRole("link", {
+        name: "customers.suggestions.actions.review",
+      }),
+    ).toHaveAttribute("href", "/sugg-1");
+    await user.click(
+      screen.getByRole("button", {
+        name: "customers.suggestions.actions.dismiss",
+      }),
+    );
+    expect(dismissMutateAsync).toHaveBeenCalledWith("sugg-1");
+  });
+
+  it("offers no actions on a resolved pair", () => {
+    mockLists([suggestion({ status: "MERGED" })]);
+
+    render(<CustomersSuggestions />, "/?status=MERGED");
+
+    expect(
+      screen.queryByRole("link", {
+        name: "customers.suggestions.actions.review",
+      }),
+    ).not.toBeInTheDocument();
   });
 });

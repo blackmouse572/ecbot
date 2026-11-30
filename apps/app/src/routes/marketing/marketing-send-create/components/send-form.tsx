@@ -14,7 +14,8 @@ import { Form } from "@repo/ui/common-components";
 import { useEffect, useRef, type FC } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { MARKETING_SEND_MODES } from "../../constants";
+import { MARKETING_SEND_MODES, MARKETING_SEND_NAME_MAX } from "../../constants";
+import { withPick } from "../../marketing-send-custom/utils";
 import {
   marketingSendFormSchema,
   type MarketingSendFormData,
@@ -42,6 +43,7 @@ export const SendForm: FC<{ preset: Preset }> = ({ preset }) => {
       tone: "FRIENDLY",
       mode: "AUTO",
       excludedCustomerIds: [],
+      onlyCustomerIds: null,
     },
   });
 
@@ -90,10 +92,16 @@ export const SendForm: FC<{ preset: Preset }> = ({ preset }) => {
     try {
       await create.mutateAsync({
         preset,
-        name: t(`marketing.send.preset.${preset}.title`),
+        // The offer tells this send apart in Đã gửi; without one, the stage.
+        name: (
+          data.offer.trim() || t(`marketing.send.preset.${preset}.title`)
+        ).slice(0, MARKETING_SEND_NAME_MAX),
         mode: data.mode,
         text: data.text,
-        excludedCustomerIds: data.excludedCustomerIds,
+        ...withPick(
+          {},
+          { excluded: data.excludedCustomerIds, only: data.onlyCustomerIds },
+        ),
       });
       toast.success(
         t(

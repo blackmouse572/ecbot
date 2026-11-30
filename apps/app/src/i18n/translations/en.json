@@ -1429,7 +1429,7 @@
     }
   },
   "followups": {
-    "title": "Followups",
+    "title": "Follow-ups",
     "waiting": {
       "title": "Waiting for staff",
       "count_one": "{{count}} customer is waiting for a reply",
@@ -1437,12 +1437,12 @@
       "showMore": "Show more"
     },
     "list": {
-      "noRecordsMessage": "When an agent promises to get back to a customer, the followup shows up here so nothing slips.",
+      "noRecordsMessage": "When an agent promises to get back to a customer, the follow-up shows up here so nothing slips.",
       "columns": {
         "chatbot": "Agent",
         "customer": "Customer",
         "reason": "Reason",
-        "firesIn": "Fires in",
+        "firesIn": "When",
         "status": "Status"
       },
       "filters": {
@@ -1455,14 +1455,13 @@
       "cancel": {
         "action": "Cancel",
         "confirm": {
-          "title": "Cancel Followup",
-          "description": "Are you sure you want to cancel this followup? This action cannot be undone.",
-          "confirmButton": "Cancel Followup"
+          "title": "Cancel follow-up",
+          "description": "Are you sure you want to cancel this follow-up? This action cannot be undone.",
+          "confirmButton": "Cancel follow-up"
         },
-        "success": "Followup cancelled successfully",
-        "error": "Failed to cancel followup"
+        "success": "Follow-up cancelled",
+        "error": "Couldn't cancel the follow-up"
       },
-      "firesInMinutes": "{{count}}m",
       "firedAgo": "{{time}} ago",
       "status": {
         "scheduled": "Scheduled",
@@ -1477,7 +1476,7 @@
         "conversation_resolved": "Conversation was resolved",
         "chatbot_missing": "Agent was disconnected"
       },
-      "noRecordsTitle": "No followups yet"
+      "noRecordsTitle": "No follow-ups yet"
     }
   },
   "comments": {
@@ -2486,12 +2485,13 @@
           "emptyHint": "When the customer messages you on a channel, the conversation shows up here."
         },
         "followups": {
-          "title": "Followups",
-          "empty": "No pending followups",
-          "badge": "This message triggered a followup",
+          "title": "Follow-ups",
+          "empty": "No pending follow-ups",
           "viewMessage": "View message",
-          "cancel": "Cancel",
-          "emptyHint": "When the agent promises to get back to this customer, the followup shows up here."
+          "cancel": "Cancel follow-up",
+          "emptyHint": "When the agent promises to get back to this customer, the follow-up shows up here.",
+          "bell": "Follow-up: {{when}}",
+          "cancelConfirm": "The bot won't message the customer at {{when}}."
         },
         "tags": {
           "title": "Tags",
@@ -2663,61 +2663,98 @@
   },
   "customers": {
     "suggestions": {
-      "title": "Customer suggestions",
-      "description": "Possible duplicate customers detected by matching phone or email.",
-      "loading": "Loading…",
-      "empty": "When two customer profiles look like the same person, we suggest merging them here.",
-      "filter": {
-        "status": "Status"
-      },
+      "title": "Duplicates",
+      "description": "Two profiles that share a phone number or email.",
+      "loadFailed": "Could not load duplicates.",
       "status": {
         "PENDING": "Pending",
-        "DISMISSED": "Dismissed",
-        "MERGED": "Merged"
+        "MERGED": "Merged",
+        "DISMISSED": "Dismissed"
       },
       "table": {
-        "customerA": "Customer A",
-        "customerB": "Customer B",
-        "matchField": "Match",
-        "matchValue": "Value",
+        "pair": "Profiles",
+        "match": "Matched on",
         "createdAt": "Detected"
       },
-      "actions": {
-        "review": "Review",
-        "confirmMerge": "Confirm merge",
-        "dismiss": "Dismiss",
-        "cancel": "Cancel"
+      "match": {
+        "phone": "Phone",
+        "email": "Email"
       },
-      "dialog": {
-        "title": "Merge customers",
-        "description": "Matched by {{field}} = {{value}}",
-        "survivor": {
-          "label": "Pick the customer to keep"
+      "meta": {
+        "orderCount_one": "{{count}} order",
+        "orderCount_other": "{{count}} orders",
+        "noOrders": "No orders yet",
+        "lastMessage": "Messaged {{when}}"
+      },
+      "fields": {
+        "name": "Name",
+        "phone": "Phone",
+        "email": "Email",
+        "language": "Language",
+        "notes": "Notes",
+        "profileSummary": "AI summary"
+      },
+      "actions": {
+        "review": "Review and merge",
+        "dismiss": "Dismiss",
+        "dismissSuggestion": "Dismiss suggestion",
+        "mergeInto": "Merge into {{name}}",
+        "undo": "Undo"
+      },
+      "review": {
+        "title": "Merge 2 customer profiles",
+        "match": {
+          "phone": "Same phone number {{value}}.",
+          "email": "Same email {{value}}."
         },
-        "side": {
-          "A": "Customer A",
-          "B": "Customer B"
+        "resolved": {
+          "MERGED": "This pair was merged.",
+          "DISMISSED": "This pair was dismissed."
         },
-        "fields": {
-          "title": "Resolve conflicting fields",
-          "name": "Name",
-          "phone": "Phone",
-          "email": "Email",
-          "language": "Language",
-          "notes": "Notes",
-          "profileSummary": "Profile summary"
+        "choose": "Pick what to keep",
+        "differingCount_one": "{{count}} difference",
+        "differingCount_other": "{{count}} differences",
+        "noneDiffering": "Nothing differs",
+        "after": "After the merge, {{name}} has",
+        "facts": {
+          "conversations_one": "{{count}} conversation, {{channels}} channel(s)",
+          "conversations_other": "{{count}} conversations, {{channels}} channel(s)",
+          "orders_one": "{{count}} order, {{total}}",
+          "orders_other": "{{count}} orders, {{total}}",
+          "tags_one": "{{count}} tag",
+          "tags_other": "{{count}} tags",
+          "noTags": "No tags",
+          "optedOut": "No offers",
+          "optedOutFrom": "{{name}} declined offers"
+        },
+        "undoHint": "You can split them again from the customer panel, ⋯ › Unmerge."
+      },
+      "empty": {
+        "PENDING": {
+          "title": "No pending duplicates",
+          "message": "Pairs you merged or dismissed are in the Merged and Dismissed tabs.",
+          "action": "See merged"
+        },
+        "MERGED": {
+          "title": "No merged pairs yet"
+        },
+        "DISMISSED": {
+          "title": "No dismissed pairs yet"
         }
       },
+      "notice": {
+        "title_one": "May be a duplicate of {{count}} profile",
+        "title_other": "May be a duplicate of {{count}} profiles"
+      },
       "toast": {
-        "merged": "Customers merged.",
+        "merged": "Merged into {{name}}",
         "mergeFailed": "Failed to merge customers.",
         "dismissed": "Suggestion dismissed.",
         "dismissFailed": "Failed to dismiss suggestion."
       },
       "nav": {
-        "label": "Suggestion"
-      },
-      "emptyTitle": "No suggestions to review"
+        "label": "Duplicates"
+      }
     },
     "title": "Customers",
     "list": {
@@ -3926,22 +3963,28 @@
         "excluded": "{{value}} customers left out.",
         "none": "No customers to message at this stage yet.",
         "NEW": {
-          "title": "{{value}} customers wrote for the first time this week"
+          "title_one": "{{value}} customer wrote for the first time this week",
+          "title_other": "{{value}} customers wrote for the first time this week"
         },
         "INTERESTED": {
-          "title": "{{value}} customers looked at products but did not ask the price"
+          "title_one": "{{value}} customer looked at products but did not ask the price",
+          "title_other": "{{value}} customers looked at products but did not ask the price"
         },
         "ASKED_PRICE": {
-          "title": "{{value}} customers asked the price in the last 7 days and did not buy"
+          "title_one": "{{value}} customer asked the price in the last 7 days and did not buy",
+          "title_other": "{{value}} customers asked the price in the last 7 days and did not buy"
         },
         "CROSS_SELL": {
-          "title": "{{value}} customers bought for the first time 15 to 30 days ago"
+          "title_one": "{{value}} customer bought for the first time 15 to 30 days ago",
+          "title_other": "{{value}} customers bought for the first time 15 to 30 days ago"
         },
         "REPURCHASE": {
-          "title": "{{value}} customers are about to run out"
+          "title_one": "{{value}} customer is about to run out",
+          "title_other": "{{value}} customers are about to run out"
         },
         "WIN_BACK": {
-          "title": "{{value}} customers bought but have not come back in 31 to 90 days"
+          "title_one": "{{value}} customer bought but has not come back in 31 to 90 days",
+          "title_other": "{{value}} customers bought but have not come back in 31 to 90 days"
         }
       },
       "funnel": {
@@ -4015,6 +4058,8 @@
         "excluded": "Ecbot left out {{value}} customers: {{reasons}}.",
         "unticked_one": "You unticked {{count}} customer, they won't get this message.",
         "unticked_other": "You unticked {{count}} customers, they won't get this message.",
+        "onlyTicked_one": "You ticked only {{count}} customer, only they get this message.",
+        "onlyTicked_other": "You ticked only {{count}} customers, only they get this message.",
         "tickAll": "Tick all again"
       },
       "message": {
@@ -4074,9 +4119,15 @@
         "channel": "Channel",
         "search": "Search by customer name",
         "empty": "No customers match",
-        "unticked_one": "{{count}} customer unticked",
-        "unticked_other": "{{count}} customers unticked",
-        "allTicked": "All customers ticked",
+        "bannerAll": "Sending to all {{value}} customers",
+        "bannerExcept_one": "Sending to {{value}} customers, except {{count}}",
+        "bannerExcept_other": "Sending to {{value}} customers, except {{count}}",
+        "bannerOnly_one": "Sending to {{count}} customer",
+        "bannerOnly_other": "Sending to {{count}} customers",
+        "sendAll": "Send to all",
+        "untickAll": "Untick all",
+        "noneTicked": "Tick at least one customer to send to.",
+        "tooManyTicked": "You can tick up to {{max}} customers one by one. Tick all, then untick the ones to leave out.",
         "tooMany": "You can untick up to {{max}} customers."
       }
     },
@@ -4209,6 +4260,162 @@
         "turnOn": {
           "label": "Turn auto-send back on"
         }
+      }
+    },
+    "custom": {
+      "open": "Custom send",
+      "title": "Custom send",
+      "steps": {
+        "audience": "Who to send to",
+        "message": "Message",
+        "delivery": "How to send"
+      },
+      "flow": {
+        "title": "Steps",
+        "start": "Starts when a customer matches the step 1 conditions",
+        "type": {
+          "WAIT": "Wait",
+          "SEND": "Send",
+          "IF_REPLIED": "If the customer replied",
+          "TAG": "Add label",
+          "HANDOVER": "Hand over to staff"
+        },
+        "hours": "hours",
+        "yes": "Yes",
+        "no": "Not yet",
+        "empty": "Stop here",
+        "add": "Add step",
+        "remove": "Remove step",
+        "move": "Drag or use the arrow keys to reorder",
+        "moveIn": "Drag or use the arrow keys to reorder within {{side}}",
+        "pickTag": "Pick a label",
+        "window": "The next message goes at least {{hours}} hours after the customer's last message. Customers on {{channels}} won't get it.",
+        "windowChannel": "{{channel}} ({{hours}} hours)",
+        "errors": {
+          "noSend": "Add at least one Send step",
+          "tag": "Pick a label for each Add label step",
+          "hours": "Each Wait is 1 to 720 hours",
+          "max": "At most {{max}} steps"
+        }
+      },
+      "audience": {
+        "templates": "Start from a template",
+        "template": {
+          "ASKED_NOT_BOUGHT": "Asked price, didn't buy",
+          "BOUGHT_ONCE": "Bought once, didn't return",
+          "ALL_BUYERS": "Everyone who bought",
+          "QUIET": "Quiet for a while"
+        },
+        "saved": "Saved audiences",
+        "savedEmpty": "No saved audiences yet",
+        "matchBefore": "Customers match",
+        "matchAfter": "conditions",
+        "match": {
+          "ALL": "All",
+          "ANY": "Any"
+        },
+        "add": "Add condition",
+        "remove": "Remove condition",
+        "field": {
+          "STAGE": "Stage",
+          "PRODUCT_GROUP_ASKED": "Product group asked",
+          "PRODUCT_GROUP_BOUGHT": "Product group bought",
+          "LAST_MESSAGE": "Last message",
+          "ORDERED_AFTER_PRICE": "Ordered",
+          "ORDER_COUNT": "Orders",
+          "TOTAL_SPEND": "Total spent",
+          "LABEL": "Label",
+          "CHANNEL": "Channel"
+        },
+        "operator": {
+          "IN": "is one of",
+          "NOT_IN": "is not",
+          "WITHIN_DAYS": "within",
+          "OLDER_THAN_DAYS": "more than",
+          "YES": "yes",
+          "NO": "never",
+          "AT_LEAST": "at least",
+          "AT_MOST": "at most"
+        },
+        "unit": {
+          "WITHIN_DAYS": "days",
+          "OLDER_THAN_DAYS": "days ago",
+          "ORDER_COUNT": "orders",
+          "TOTAL_SPEND": "đ",
+          "afterPrice": "after asking the price"
+        },
+        "pick": "Pick",
+        "alwaysLabel": "Always left out",
+        "always": "Customers who stopped messages, are resting, or already got the most offers for 30 days. This can't be turned off.",
+        "willSend": "Will send to",
+        "count": "{{value}} customers",
+        "incomplete": "Pick a value for each condition to count customers.",
+        "channels": "Send on which channels",
+        "excluded": "Left out {{value}} customers who shouldn't get messages.",
+        "viewCustomers": "See customers",
+        "save": "Save as audience",
+        "fieldLabel": "Condition",
+        "operatorLabel": "Comparison",
+        "emptyTitle": "No customers counted yet",
+        "noMatchTitle": "No customers match",
+        "noMatch": "Try removing a condition or ticking more channels.",
+        "openChannel": "See customers on {{channel}}"
+      },
+      "delivery": {
+        "ONCE": {
+          "label": "Send once",
+          "hint": "Run the steps for the {{value}} customers who match now, then stop."
+        },
+        "AUTO": {
+          "label": "Keep sending to new matches",
+          "hint": "Each new customer who matches goes through the steps below. Turn it off any time."
+        },
+        "name": "Name",
+        "namePlaceholder": "Remind serum price askers",
+        "hours": "Sends between {{from}} and {{to}}, within the shared limits.",
+        "settings": "Send settings"
+      },
+      "submit": {
+        "AUTO": "Turn on",
+        "ONCE": "Send now"
+      },
+      "errors": {
+        "values": "Pick at least one",
+        "number": "Enter a number",
+        "days": "1 to {{max}} days",
+        "conditions": "Add at least one condition",
+        "maxConditions": "At most {{max}} conditions",
+        "saveAudience": "Created, but the audience wasn't saved.",
+        "buttonLabel": "Enter the button text",
+        "buttonValue": "Fill this in",
+        "buttonUrl": "Enter a link starting with https://"
+      },
+      "message": {
+        "tab": "Message {{n}}",
+        "add": "Add message",
+        "remove": "Remove message {{n}}",
+        "buttons": "Buttons",
+        "buttonLabel": "Button text",
+        "buttonKind": {
+          "REPLY": "Send a reply",
+          "URL": "Open link"
+        },
+        "buttonKindLabel": "When tapped",
+        "buttonLink": "Link",
+        "buttonReply": "What the bot sends when tapped",
+        "addButton": "Add button",
+        "removeButton": "Remove button",
+        "preview": "Preview",
+        "previewName": "Ngọc Anh",
+        "previewProduct": "Vitamin C serum",
+        "zaloLabel": "Zalo OA",
+        "zalo": "Buttons don't show. Link buttons become links under the message; reply buttons can't be sent."
+      },
+      "stop": {
+        "title": "Stop the steps when",
+        "order": "The customer orders",
+        "reply": "The customer replies, and the bot or staff takes it from there",
+        "optOut": "The customer sends \"stop\" (always on)"
       }
     }
   }

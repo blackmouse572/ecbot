@@ -39,6 +39,9 @@ export const CUSTOMER_MARKETING_OPT_OUT_KEYWORDS = ['dừng', 'dung', 'stop'];
 export const CUSTOMER_MARKETING_OPT_OUT_REPLY: Record<string, string> = {
     vi: 'Dạ, shop đã dừng gửi tin ưu đãi cho bạn. Bạn vẫn nhắn hỏi shop bất cứ lúc nào nhé.',
     en: 'Got it, we have stopped sending you offers. You can still message us any time.',
+    ms: 'Baik, kami telah berhenti menghantar tawaran kepada anda. Anda masih boleh menghubungi kami bila-bila masa.',
+    id: 'Baik, kami sudah berhenti mengirim penawaran untuk Anda. Anda tetap bisa mengirim pesan kepada kami kapan saja.',
+    km: 'យើងបានឈប់ផ្ញើការផ្តល់ជូនពិសេសទៅអ្នកហើយ។ អ្នកនៅតែអាចផ្ញើសារមកយើងបានគ្រប់ពេល។',
 };
 export const CUSTOMER_MARKETING_OPT_OUT_REPLY_LANGUAGE = 'vi';
 

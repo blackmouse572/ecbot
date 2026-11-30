@@ -70,6 +70,12 @@ export class FollowupListResponseDto {
     @Expose()
     reason: string;
 
+    @ApiProperty({
+        description: 'Instruction the bot follows when the follow-up fires',
+    })
+    @Expose()
+    prompt: string;
+
     @ApiProperty({ enum: ENUM_FOLLOWUP_STATUS })
     @Expose()
     status: ENUM_FOLLOWUP_STATUS;

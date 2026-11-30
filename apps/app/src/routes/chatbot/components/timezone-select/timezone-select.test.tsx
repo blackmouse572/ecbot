@@ -1,6 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  clearTimezoneOptionsCache,
+  getTimezoneOptions,
+} from "./build-timezone-options";
 import { TimezoneSelect } from "./timezone-select";
 
 // jsdom has no layout, so the real virtualizer measures zero rows. Render the
@@ -28,6 +32,32 @@ vi.mock("react-i18next", () => ({
 Element.prototype.scrollIntoView = vi.fn();
 
 describe("TimezoneSelect", () => {
+  // Most tests open a picker after the session already built the list.
+  beforeEach(() => {
+    getTimezoneOptions();
+  });
+
+  it("shows a skeleton until the zone list is built", async () => {
+    clearTimezoneOptionsCache();
+    // Hold the frame, so the list cannot build before the skeleton is seen.
+    const frames: FrameRequestCallback[] = [];
+    const raf = vi
+      .spyOn(window, "requestAnimationFrame")
+      .mockImplementation((callback) => frames.push(callback));
+
+    render(<TimezoneSelect value={null} onChange={vi.fn()} />);
+    await userEvent.click(screen.getByRole("button"));
+    expect(screen.getByRole("status")).toHaveTextContent("general.loading");
+
+    raf.mockRestore();
+    act(() => frames.forEach((frame) => frame(0)));
+
+    expect(
+      await screen.findByRole("option", { name: /Asia\/Bangkok/ }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
   it("shows the default state when no timezone is set", () => {
     render(<TimezoneSelect value={null} onChange={vi.fn()} />);
     expect(screen.getByRole("button")).toHaveTextContent(

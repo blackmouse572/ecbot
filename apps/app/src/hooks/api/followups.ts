@@ -46,6 +46,20 @@ export const useFollowups = (query?: FollowupListQuery) => {
   };
 };
 
+// Same as the API's PENDING_FOLLOWUP_STATUSES: Cloud Tasks retries a FAILED
+// delivery, so it can still go out and can still be cancelled.
+const PENDING_STATUSES: FollowupListResponseDto["status"][] = [
+  "SCHEDULED",
+  "FAILED",
+];
+
+/** Follow-ups that can still go out, soonest first. */
+export const pendingFollowups = (rows: FollowupListResponseDto[]) =>
+  rows
+    .filter((f) => PENDING_STATUSES.includes(f.status))
+    .sort((a, b) => a.scheduledAt.localeCompare(b.scheduledAt));
+
+/** Reminders still to send in the conversation, soonest first. */
 export const useConversationFollowups = (conversationId: string) => {
   const { workspace } = useWorkspace();
   const { data, ...rest } = useQuery({
@@ -55,9 +69,10 @@ export const useConversationFollowups = (conversationId: string) => {
         query: { conversationId, perPage: 100 },
         path: { workspace: workspace!.slug },
       }).then((r) => r.data),
+    select: (page) => pendingFollowups(page?.data ?? []),
     enabled: !!workspace?.slug && !!conversationId,
   });
-  return { ...rest, followups: data?.data ?? [] };
+  return { ...rest, followups: data ?? [] };
 };
 
 /** Reminders still to send, across every conversation of the customer. */

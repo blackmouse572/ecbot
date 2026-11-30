@@ -90,6 +90,19 @@ describe('MarketingSettingsService', () => {
         ).rejects.toBeInstanceOf(BadRequestException);
     });
 
+    it('refuses send hours with no whole hour in them, which the hourly scheduler would never reach', async () => {
+        const { service } = makeService({ sendFrom: '09:00', sendTo: '20:00' });
+        await expect(
+            service.update('ws1', { sendFrom: '09:30', sendTo: '10:00' })
+        ).rejects.toBeInstanceOf(BadRequestException);
+        await expect(
+            service.update('ws1', { sendFrom: '09:15', sendTo: '09:45' })
+        ).rejects.toBeInstanceOf(BadRequestException);
+        await expect(
+            service.update('ws1', { sendFrom: '09:30', sendTo: '10:01' })
+        ).resolves.toBeDefined();
+    });
+
     it('stores stop keywords as compared, once each, and null brings back the built-in ones', async () => {
         const { service } = makeService();
         await expect(

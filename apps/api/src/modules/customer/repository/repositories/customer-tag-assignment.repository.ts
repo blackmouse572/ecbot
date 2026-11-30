@@ -45,6 +45,26 @@ export class CustomerTagAssignmentRepository extends DatabaseRepository<Customer
         return { id: { $in: customerIds } };
     }
 
+    /** Live tag ids per customer, in one query for a page of customers. */
+    async findTagIdsByCustomerIds(
+        customerIds: string[]
+    ): Promise<Map<string, string[]>> {
+        if (customerIds.length === 0) return new Map();
+        const rows: { customer_id: string; tag_ids: string[] }[] = await this.em
+            .getConnection()
+            .execute(
+                `
+                SELECT a.customer_id, ARRAY_AGG(a.tag_id) AS tag_ids
+                FROM customer_tag_assignments a
+                WHERE a.customer_id IN (?)
+                    AND a.deleted_at IS NULL
+                GROUP BY a.customer_id
+                `,
+                [customerIds]
+            );
+        return new Map(rows.map(row => [row.customer_id, row.tag_ids]));
+    }
+
     async findByTag(tagId: string): Promise<CustomerTagAssignmentEntity[]> {
         return this.find({
             tag: tagId,

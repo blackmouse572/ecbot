@@ -69,6 +69,9 @@ vi.mock("./components/conversations-section", () => ({
 vi.mock("./components/timezone-section", () => ({
   TimezoneSection: () => "timezone-section",
 }));
+vi.mock("@/hooks/api/followups", () => ({
+  useConversationFollowups: vi.fn(() => ({ followups: [] })),
+}));
 vi.mock("./components/followups-section", () => ({
   FollowupsSection: () => "followups-section",
 }));
@@ -102,6 +105,9 @@ vi.mock("@/hooks/api/customer-merge-suggestions", () => ({
   useUnmergeCustomer: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
+// The pending-pair notice has its own test.
+vi.mock("./components/merge-notice", () => ({ MergeNotice: () => null }));
+
 // react-i18next — return the key as the translated string so we can assert on labels.
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -127,11 +133,16 @@ vi.mock("@/components/platform-icon/platform-icon", () => ({
 
 import { useContactPointsByCustomer } from "@/hooks/api/contact-points";
 import { useCustomer, useUpdateCustomer } from "@/hooks/api/customers";
+import { useConversationFollowups } from "@/hooks/api/followups";
 import { CustomerSidePanel } from "./customer-side-panel";
 
 const useCustomerMock = vi.mocked(useCustomer);
 const useUpdateCustomerMock = vi.mocked(useUpdateCustomer);
 const useContactPointsMock = vi.mocked(useContactPointsByCustomer);
+const useConversationFollowupsMock = vi.mocked(useConversationFollowups);
+type UseConversationFollowupsReturn = ReturnType<
+  typeof useConversationFollowups
+>;
 
 // The hooks return TanStack-Query state shapes; the panel only reads a few
 // known fields. Aliasing the real return types lets us stub the subset we
@@ -156,6 +167,9 @@ const customerFixture = {
 beforeEach(() => {
   // Folded sections remember what was opened; start every test folded.
   localStorage.clear();
+  useConversationFollowupsMock.mockReturnValue({
+    followups: [],
+  } as unknown as UseConversationFollowupsReturn);
   mutateAsync.mockReset();
   mutateAsync.mockResolvedValue(customerFixture);
   useUpdateCustomerMock.mockReturnValue({
@@ -300,6 +314,86 @@ describe("CustomerSidePanel", () => {
       screen.getByRole("button", {
         name: "conversations.customer.panel.followups.title",
       }),
+    );
+    expect(screen.getByText("followups-section")).toBeInTheDocument();
+  });
+
+  it("opens reminders by itself and counts them while some are pending", () => {
+    useCustomerMock.mockReturnValue({
+      customer: customerFixture,
+      isLoading: false,
+    } as unknown as UseCustomerReturn);
+    useContactPointsMock.mockReturnValue({
+      contactPoints: [],
+    } as unknown as UseContactPointsReturn);
+    useConversationFollowupsMock.mockReturnValue({
+      followups: [{ followupId: "f-1" }, { followupId: "f-2" }],
+    } as unknown as UseConversationFollowupsReturn);
+
+    render(<CustomerSidePanel customerId="cust-1" conversationId="conv-1" />, {
+      wrapper: Providers,
+    });
+
+    expect(screen.getByText("followups-section")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", {
+        name: "conversations.customer.panel.followups.title 2",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps a reminder's auto-open out of the remembered sections", async () => {
+    useCustomerMock.mockReturnValue({
+      customer: customerFixture,
+      isLoading: false,
+    } as unknown as UseCustomerReturn);
+    useContactPointsMock.mockReturnValue({
+      contactPoints: [],
+    } as unknown as UseContactPointsReturn);
+    useConversationFollowupsMock.mockReturnValue({
+      followups: [{ followupId: "f-1" }],
+    } as unknown as UseConversationFollowupsReturn);
+
+    const user = userEvent.setup();
+    render(<CustomerSidePanel customerId="cust-1" conversationId="conv-1" />, {
+      wrapper: Providers,
+    });
+    await user.click(
+      screen.getByRole("button", {
+        name: "conversations.customer.panel.conversations.title",
+      }),
+    );
+
+    expect(
+      JSON.parse(
+        localStorage.getItem("conversations.customerPanel.openSections") ??
+          "[]",
+      ),
+    ).toEqual(["conversations"]);
+    expect(screen.getByText("followups-section")).toBeInTheDocument();
+  });
+
+  it("opens reminders when the operator asks to see one", () => {
+    useCustomerMock.mockReturnValue({
+      customer: customerFixture,
+      isLoading: false,
+    } as unknown as UseCustomerReturn);
+    useContactPointsMock.mockReturnValue({
+      contactPoints: [],
+    } as unknown as UseContactPointsReturn);
+
+    const { rerender } = render(
+      <CustomerSidePanel customerId="cust-1" conversationId="conv-1" />,
+      { wrapper: Providers },
+    );
+    expect(screen.queryByText("followups-section")).not.toBeInTheDocument();
+
+    rerender(
+      <CustomerSidePanel
+        customerId="cust-1"
+        conversationId="conv-1"
+        focusFollowup={{ followupId: "f-1", at: 1 }}
+      />,
     );
     expect(screen.getByText("followups-section")).toBeInTheDocument();
   });

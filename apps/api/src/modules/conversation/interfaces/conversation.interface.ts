@@ -5,6 +5,7 @@ export interface IConversationCustomerSummary {
     conversationCount: number;
     /** Distinct account types (ENUM_ACCOUNT_TYPE values) the customer talked on. */
     channels: string[];
+    lastMessageAt: Date | null;
 }
 
 /** The conversations list filters on the conversation's customer. */

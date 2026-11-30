@@ -1,12 +1,13 @@
 import { MarketingStageBadge } from "@/components/customer-marketing";
 import { StackedDrawer } from "@/components/modals/stacked-drawer";
 import { channelOf } from "@/components/platform-icon/channel-catalog";
-import type { MarketingOverviewTodoDto } from "@/hooks/api/marketing-overview";
 import {
   useMarketingAudienceCustomers,
+  type MarketingAudienceCustomersRequestDto,
   type MarketingAudiencePreviewResponseDto,
 } from "@/hooks/api/marketing-sends";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
+import { useAnalyticsFormat } from "@/routes/dashboard/components/analytics/use-analytics-format";
 import { ConversationsCell } from "@/routes/customers/customer-list/components/customer-list-table/components/conversations-cell";
 import {
   Button,
@@ -24,6 +25,7 @@ import type { CustomerGetResponseDto } from "@repo/client";
 import { useMemo, useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
 import { MARKETING_SEND_CUSTOMERS_PAGE_SIZE } from "../../constants";
+import type { CustomerPick } from "../../types";
 
 export const SEND_CUSTOMERS_DRAWER = "send-customers";
 
@@ -31,12 +33,20 @@ type Platform =
   MarketingAudiencePreviewResponseDto["channels"][number]["platform"];
 
 type SendCustomersDrawerProps = {
-  preset: MarketingOverviewTodoDto["key"];
+  /** A preset, or conditions: who the send reaches before any unticking. */
+  audience: Pick<
+    MarketingAudienceCustomersRequestDto,
+    "preset" | "match" | "conditions"
+  >;
   /** The channel chip that opened the drawer. */
   platform?: Platform;
+  /** The page that opened the drawer: only its customers. */
+  accountId?: string;
   channels: MarketingAudiencePreviewResponseDto["channels"];
-  excluded: string[];
-  onExcludedChange: (ids: string[]) => void;
+  /** Everyone the send reaches before any ticking, for the banner. */
+  total: number;
+  pick: CustomerPick;
+  onPickChange: (pick: CustomerPick) => void;
 };
 
 const columnHelper = createDataTableColumnHelper<CustomerGetResponseDto>();
@@ -44,7 +54,8 @@ const filterHelper = createDataTableFilterHelper<CustomerGetResponseDto>();
 
 /**
  * Who a send reaches, channel by channel. Every customer starts ticked;
- * unticking one leaves them out of this send, and of its daily runs.
+ * unticking one leaves them out of this send, and of its daily runs. After
+ * Bỏ chọn tất cả, only the customers ticked again get it.
  */
 export const SendCustomersDrawer: FC<SendCustomersDrawerProps> = (props) => (
   <StackedDrawer id={SEND_CUSTOMERS_DRAWER}>
@@ -56,13 +67,16 @@ export const SendCustomersDrawer: FC<SendCustomersDrawerProps> = (props) => (
 );
 
 const SendCustomersTable: FC<SendCustomersDrawerProps> = ({
-  preset,
+  audience,
   platform,
+  accountId,
   channels,
-  excluded,
-  onExcludedChange,
+  total,
+  pick,
+  onPickChange,
 }) => {
   const { t } = useTranslation();
+  const f = useAnalyticsFormat();
   const { workspaceSlug } = useWorkspaceParams();
   // Unticking can empty a channel out of the preview; keep it filterable.
   const [options] = useState(channels);
@@ -84,19 +98,30 @@ const SendCustomersTable: FC<SendCustomersDrawerProps> = ({
   const { customers, count, isLoading, isError } =
     useMarketingAudienceCustomers(
       workspaceSlug,
-      { preset, platform: channel, search: search.trim() || undefined },
+      {
+        ...audience,
+        platform: channel,
+        accountId,
+        search: search.trim() || undefined,
+      },
       {
         page: pagination.pageIndex + 1,
         perPage: MARKETING_SEND_CUSTOMERS_PAGE_SIZE,
       },
     );
 
-  const unticked = useMemo(() => new Set(excluded), [excluded]);
+  // Unticked ones while everyone is in; after Bỏ chọn tất cả, ticked ones.
+  const marked = useMemo(() => new Set(pick.only ?? pick.excluded), [pick]);
 
   const rowSelection = useMemo(
     (): DataTableRowSelectionState =>
-      Object.fromEntries(customers.map((c) => [c.id, !unticked.has(c.id)])),
-    [customers, unticked],
+      Object.fromEntries(
+        customers.map((c) => [
+          c.id,
+          pick.only ? marked.has(c.id) : !marked.has(c.id),
+        ]),
+      ),
+    [customers, marked, pick.only],
   );
 
   const columns = useMemo(
@@ -192,16 +217,20 @@ const SendCustomersTable: FC<SendCustomersDrawerProps> = ({
     pagination: { state: pagination, onPaginationChange: setPagination },
     rowSelection: {
       state: rowSelection,
-      // Only this page's rows change; who was unticked on others stays.
+      // Only this page's rows change; who was marked on others stays.
       onRowSelectionChange: (state) => {
-        const next = new Set(unticked);
+        const next = new Set(marked);
 
         for (const { id } of customers) {
-          if (state[id]) next.delete(id);
-          else next.add(id);
+          if (Boolean(state[id]) === Boolean(pick.only)) next.add(id);
+          else next.delete(id);
         }
 
-        onExcludedChange([...next]);
+        onPickChange(
+          pick.only
+            ? { excluded: [], only: [...next] }
+            : { excluded: [...next], only: null },
+        );
       },
     },
   });
@@ -232,6 +261,39 @@ const SendCustomersTable: FC<SendCustomersDrawerProps> = ({
                 placeholder={t("marketing.send.customers.search")}
               />
             </DataTable.Toolbar>
+            {/* Like Gmail: who gets it, and one button that flips it for everyone. */}
+            <div className="bg-ui-bg-subtle shadow-borders-base mx-4 my-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg px-3 py-2">
+              <Text size="small">
+                {pick.only
+                  ? t("marketing.send.customers.bannerOnly", {
+                      count: pick.only.length,
+                    })
+                  : pick.excluded.length > 0
+                    ? t("marketing.send.customers.bannerExcept", {
+                        count: pick.excluded.length,
+                        value: f.number(total),
+                      })
+                    : t("marketing.send.customers.bannerAll", {
+                        value: f.number(total),
+                      })}
+              </Text>
+              <Button
+                size="small"
+                variant="transparent"
+                className="text-ui-fg-interactive -mx-2"
+                onClick={() =>
+                  onPickChange(
+                    pick.only || pick.excluded.length > 0
+                      ? { excluded: [], only: null }
+                      : { excluded: [], only: [] },
+                  )
+                }
+              >
+                {pick.only || pick.excluded.length > 0
+                  ? t("marketing.send.customers.sendAll")
+                  : t("marketing.send.customers.untickAll")}
+              </Button>
+            </div>
             <DataTable.Table
               emptyState={{
                 empty: { heading: t("marketing.send.customers.empty") },
@@ -251,18 +313,9 @@ const SendCustomersTable: FC<SendCustomersDrawerProps> = ({
         )}
       </StackedDrawer.Body>
       <StackedDrawer.Footer>
-        <div className="flex w-full items-center justify-between gap-x-2">
-          <Text size="small" className="text-ui-fg-subtle">
-            {excluded.length > 0
-              ? t("marketing.send.customers.unticked", {
-                  count: excluded.length,
-                })
-              : t("marketing.send.customers.allTicked")}
-          </Text>
-          <StackedDrawer.Close asChild>
-            <Button size="small">{t("actions.done")}</Button>
-          </StackedDrawer.Close>
-        </div>
+        <StackedDrawer.Close asChild>
+          <Button size="small">{t("actions.done")}</Button>
+        </StackedDrawer.Close>
       </StackedDrawer.Footer>
     </>
   );

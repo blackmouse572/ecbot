@@ -2,7 +2,7 @@
     "get": "Send settings loaded.",
     "update": "Send settings saved.",
     "error": {
-        "sendHours": "The send window must start before it ends.",
+        "sendHours": "The send window must start before it ends and include a whole hour, such as 09:00.",
         "stopKeywords": "Add at least one stop keyword."
     }
 }
