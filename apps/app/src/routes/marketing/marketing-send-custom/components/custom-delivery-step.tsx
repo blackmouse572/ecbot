@@ -16,7 +16,7 @@ import { useTranslation } from "react-i18next";
 import { MARKETING_SEND_MODES } from "../../constants";
 import { useAnalyticsFormat } from "@/routes/dashboard/components/analytics/use-analytics-format";
 import type { MarketingCustomSendFormData } from "../../schemas";
-import { audienceOf, withExcluded } from "../utils";
+import { audienceOf, withPick } from "../utils";
 import { FlowSteps } from "./flow-steps";
 
 type CustomDeliveryStepProps = {
@@ -33,15 +33,15 @@ export const CustomDeliveryStep: FC<CustomDeliveryStepProps> = ({ form }) => {
   const { workspaceSlug } = useWorkspaceParams();
   const { settings } = useMarketingSettings(workspaceSlug);
 
-  const [match, conditions, excluded] = useWatch({
+  const [match, conditions, excluded, only] = useWatch({
     control: form.control,
-    name: ["match", "conditions", "excludedCustomerIds"],
+    name: ["match", "conditions", "excludedCustomerIds", "onlyCustomerIds"],
   });
 
   // Bước 1 counted the same audience, so this reads its cached count.
   const { preview } = useMarketingAudiencePreview(
     workspaceSlug,
-    withExcluded(audienceOf(match, conditions), excluded),
+    withPick(audienceOf(match, conditions), { excluded, only }),
   );
 
   return (

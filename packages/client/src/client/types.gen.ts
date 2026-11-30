@@ -7547,6 +7547,10 @@ export type MarketingAudiencePreviewRequestDto = {
      * Customers the shop unticked; they get nothing from this send
      */
     excludedCustomerIds?: Array<string>;
+    /**
+     * After unticking everyone, the customers the shop ticked again; only they get this send. Not with excludedCustomerIds
+     */
+    onlyCustomerIds?: Array<string>;
 };
 
 export type MarketingAudienceCustomersRequestDto = {
@@ -7849,6 +7853,10 @@ export type MarketingSendCreateRequestDto = {
      * Customers the shop unticked; they get nothing from this send
      */
     excludedCustomerIds?: Array<string>;
+    /**
+     * After unticking everyone, the customers the shop ticked again; only they get this send. Not with excludedCustomerIds
+     */
+    onlyCustomerIds?: Array<string>;
     name: string;
     /**
      * ONCE: Chỉ gửi 1 lần. AUTO: Tự gửi mỗi ngày to customers who newly match.

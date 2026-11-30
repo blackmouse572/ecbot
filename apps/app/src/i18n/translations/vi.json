@@ -3984,22 +3984,28 @@
         "excluded": "Đã bỏ {{value}} khách không nên nhắn.",
         "none": "Chưa có khách nào cần nhắn ở giai đoạn này.",
         "NEW": {
-          "title": "{{value}} khách nhắn tin lần đầu tuần này"
+          "title_one": "{{value}} khách nhắn tin lần đầu tuần này",
+          "title_other": "{{value}} khách nhắn tin lần đầu tuần này"
         },
         "INTERESTED": {
-          "title": "{{value}} khách xem sản phẩm nhưng chưa hỏi giá"
+          "title_one": "{{value}} khách xem sản phẩm nhưng chưa hỏi giá",
+          "title_other": "{{value}} khách xem sản phẩm nhưng chưa hỏi giá"
         },
         "ASKED_PRICE": {
-          "title": "{{value}} khách hỏi giá 7 ngày qua nhưng chưa mua"
+          "title_one": "{{value}} khách hỏi giá 7 ngày qua nhưng chưa mua",
+          "title_other": "{{value}} khách hỏi giá 7 ngày qua nhưng chưa mua"
         },
         "CROSS_SELL": {
-          "title": "{{value}} khách mua lần đầu được 15 đến 30 ngày"
+          "title_one": "{{value}} khách mua lần đầu được 15 đến 30 ngày",
+          "title_other": "{{value}} khách mua lần đầu được 15 đến 30 ngày"
         },
         "REPURCHASE": {
-          "title": "{{value}} khách sắp dùng hết hàng đã mua"
+          "title_one": "{{value}} khách sắp dùng hết hàng đã mua",
+          "title_other": "{{value}} khách sắp dùng hết hàng đã mua"
         },
         "WIN_BACK": {
-          "title": "{{value}} khách đã mua nhưng 31 đến 90 ngày chưa quay lại"
+          "title_one": "{{value}} khách đã mua nhưng 31 đến 90 ngày chưa quay lại",
+          "title_other": "{{value}} khách đã mua nhưng 31 đến 90 ngày chưa quay lại"
         }
       },
       "funnel": {
@@ -4071,6 +4077,7 @@
         "error": "Chưa đếm được khách. Bạn thử mở lại sau.",
         "excluded": "Ecbot đã bỏ {{value}} khách: {{reasons}}.",
         "unticked_other": "Bạn đã bỏ chọn {{count}} khách, họ sẽ không nhận tin này.",
+        "onlyTicked_other": "Bạn chỉ chọn {{count}} khách, chỉ họ nhận tin này.",
         "tickAll": "Chọn lại tất cả"
       },
       "message": {
@@ -4130,8 +4137,13 @@
         "channel": "Kênh",
         "search": "Tìm theo tên khách",
         "empty": "Không có khách nào khớp",
-        "unticked_other": "Đã bỏ chọn {{count}} khách",
-        "allTicked": "Đang chọn tất cả khách",
+        "bannerAll": "Gửi toàn bộ {{value}} khách",
+        "bannerExcept_other": "Gửi {{value}} khách, trừ {{count}} khách",
+        "bannerOnly_other": "Gửi {{count}} khách",
+        "sendAll": "Gửi toàn bộ",
+        "untickAll": "Bỏ chọn tất cả",
+        "noneTicked": "Chọn ít nhất một khách để gửi.",
+        "tooManyTicked": "Chỉ chọn riêng được tối đa {{max}} khách. Bạn chọn tất cả rồi bỏ chọn những khách không gửi nhé.",
         "tooMany": "Chỉ bỏ chọn được tối đa {{max}} khách."
       }
     },
@@ -4386,7 +4398,7 @@
       "errors": {
         "values": "Chọn ít nhất một giá trị",
         "number": "Nhập số",
-        "days": "Tối đa {{max}} ngày",
+        "days": "Từ 1 đến {{max}} ngày",
         "conditions": "Thêm ít nhất một điều kiện",
         "maxConditions": "Tối đa {{max}} điều kiện",
         "saveAudience": "Đã tạo, nhưng chưa lưu được tệp khách.",

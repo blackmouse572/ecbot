@@ -11,6 +11,7 @@ import { CustomerMarketingStateEntity } from '@app/modules/customer/repository/e
 import { CustomerEntity } from '@app/modules/customer/repository/entities/customer.entity';
 import { MarketingEventEntity } from '@app/modules/customer/repository/entities/marketing-event.entity';
 import { WorkspaceEntity } from '@app/modules/workspace/repository/entities/workspace.entity';
+import { conversations } from './utils/conversation.helper';
 import { http } from './utils/http';
 import { bootstrapE2E, E2EContext } from './utils/app.setup';
 import { login, SEED_USERS } from './utils/auth.helper';
@@ -49,6 +50,7 @@ describe('E2E — marketing overview', () => {
         const em = ctx.app.get(EntityManager).fork();
         const workspace = em.getReference(WorkspaceEntity, workspaceId);
         const suffix = Date.now().toString(36);
+        const talk = conversations(em, workspace, suffix);
         const customer = (
             name: string,
             createdDaysAgo: number,
@@ -60,12 +62,14 @@ describe('E2E — marketing overview', () => {
                 name,
                 createdAt: ago(createdDaysAgo),
             } as Partial<CustomerEntity> as CustomerEntity);
-            em.create(ContactPointEntity, {
-                workspace,
-                customer: c,
-                platform,
-                externalSenderId: `${name}-${suffix}`,
-            });
+            talk(
+                em.create(ContactPointEntity, {
+                    workspace,
+                    customer: c,
+                    platform,
+                    externalSenderId: `${name}-${suffix}`,
+                })
+            );
             if (state) {
                 em.create(CustomerMarketingStateEntity, {
                     workspace,

@@ -128,10 +128,20 @@ export class MarketingAudienceService {
 
     /**
      * A preset, or conditions that each fit their field (anything else is a
-     * 400), less the customers the shop unticked.
+     * 400), less the customers the shop unticked, or only the ones it ticked
+     * again after unticking everyone (both at once is a 400).
      */
     toAudience(dto: MarketingAudiencePreviewRequestDto): IMarketingAudience {
+        if (dto.onlyCustomerIds && dto.excludedCustomerIds?.length) {
+            throw new BadRequestException({
+                statusCode: 400,
+                message: 'marketingAudience.error.onlyOrExcluded',
+            });
+        }
         const audience = this.pick(dto);
+        if (dto.onlyCustomerIds) {
+            audience.onlyCustomerIds = dto.onlyCustomerIds;
+        }
         if (dto.excludedCustomerIds?.length) {
             audience.excludedCustomerIds = dto.excludedCustomerIds;
         }

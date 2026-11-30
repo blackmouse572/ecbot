@@ -17,7 +17,8 @@ export interface IMarketingAudienceCondition {
 
 /**
  * A "Việc nên làm" preset, or conditions joined by Tất cả / Bất kỳ, less
- * the customers the shop unticked in the send drawer.
+ * the customers the shop unticked in the send drawer, or only the ones it
+ * ticked again after unticking everyone.
  */
 export type IMarketingAudience = (
     | { preset: ENUM_MARKETING_TODO }
@@ -25,7 +26,7 @@ export type IMarketingAudience = (
           match: ENUM_MARKETING_AUDIENCE_MATCH;
           conditions: IMarketingAudienceCondition[];
       }
-) & { excludedCustomerIds?: string[] };
+) & { excludedCustomerIds?: string[]; onlyCustomerIds?: string[] };
 
 /** Narrows a reached-customers page: one channel, a name. */
 export interface IMarketingAudienceCustomerFilter {

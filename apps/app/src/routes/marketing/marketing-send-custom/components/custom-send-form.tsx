@@ -15,12 +15,13 @@ import { Button, ProgressTabs, toast, type ProgressStatus } from "@medusajs/ui";
 import { useState } from "react";
 import { useForm, type FieldPath } from "react-hook-form";
 import { useTranslation } from "react-i18next";
+import { MARKETING_SEND_NAME_MAX } from "../../constants";
 import {
   marketingCustomSendSchema,
   type MarketingCustomSendFormData,
 } from "../../schemas";
 import { isPlainSend, newStep, toStepDtos } from "../steps";
-import { audienceOf, messagesOf } from "../utils";
+import { audienceOf, messagesOf, withPick } from "../utils";
 import { CustomAudienceStep } from "./custom-audience-step";
 import { CustomDeliveryStep } from "./custom-delivery-step";
 import { CustomMessageStep } from "./custom-message-step";
@@ -33,7 +34,7 @@ type Step = (typeof STEPS)[number];
 
 /** What each step checks before the next one opens. */
 const STEP_FIELDS: Record<Step, FieldPath<MarketingCustomSendFormData>[]> = {
-  AUDIENCE: ["conditions", "excludedCustomerIds"],
+  AUDIENCE: ["conditions", "excludedCustomerIds", "onlyCustomerIds"],
   MESSAGE: ["offer", "messages"],
   DELIVERY: ["mode", "steps", "stopOnOrder", "stopOnReply", "name"],
 };
@@ -66,6 +67,7 @@ export const CustomSendForm = () => {
       match: "ALL",
       conditions: [{ field: "STAGE", operator: "IN", values: [] }],
       excludedCustomerIds: [],
+      onlyCustomerIds: null,
       saveAudience: false,
       offer: "",
       messages: [{ text: "", buttons: [] }],
@@ -128,6 +130,14 @@ export const CustomSendForm = () => {
     const to = STEPS[at + 1];
     setStep(to);
 
+    // The offer names the send until the shop types a name.
+    if (to === "DELIVERY" && !form.getValues("name").trim()) {
+      form.setValue(
+        "name",
+        form.getValues("offer").trim().slice(0, MARKETING_SEND_NAME_MAX),
+      );
+    }
+
     // Ecbot drafts the first text as Tin nhắn opens.
     if (to === "MESSAGE" && !form.getValues("messages.0.text").trim()) {
       void write(undefined, 0);
@@ -145,7 +155,10 @@ export const CustomSendForm = () => {
         ...messagesOf(data.messages),
         stopOnOrder: data.stopOnOrder,
         stopOnReply: data.stopOnReply,
-        excludedCustomerIds: data.excludedCustomerIds,
+        ...withPick(
+          {},
+          { excluded: data.excludedCustomerIds, only: data.onlyCustomerIds },
+        ),
       };
 
       // Tin 1 alone, once, is what a send does with no steps.
@@ -283,6 +296,8 @@ export const CustomSendForm = () => {
                   key="next"
                   size="small"
                   type="button"
+                  // Not while Ecbot writes: the empty Tin would read as missing.
+                  disabled={draft.isPending}
                   onClick={() => void next()}
                 >
                   {t("actions.continued")}

@@ -39,6 +39,17 @@ export const marketingSendFormSchema = zod.object({
       max: MARKETING_SEND_EXCLUDED_MAX,
     }),
   ),
+  // After Bỏ chọn tất cả, who the shop ticked again; null while all are in.
+  onlyCustomerIds: zod
+    .array(zod.string())
+    .min(1, t("marketing.send.customers.noneTicked"))
+    .max(
+      MARKETING_SEND_EXCLUDED_MAX,
+      t("marketing.send.customers.tooManyTicked", {
+        max: MARKETING_SEND_EXCLUDED_MAX,
+      }),
+    )
+    .nullable(),
 });
 
 export type MarketingSendFormData = zod.infer<typeof marketingSendFormSchema>;
@@ -87,7 +98,11 @@ export const audienceConditionSchema = zod
       });
     }
 
-    if (field === "LAST_MESSAGE" && (number ?? 0) > AUDIENCE_MAX_DAYS) {
+    if (
+      field === "LAST_MESSAGE" &&
+      number !== undefined &&
+      (number < 1 || number > AUDIENCE_MAX_DAYS)
+    ) {
       ctx.addIssue({
         code: "custom",
         path: ["number"],
@@ -160,6 +175,7 @@ export const marketingCustomSendSchema = zod.object({
     }
   }),
   excludedCustomerIds: marketingSendFormSchema.shape.excludedCustomerIds,
+  onlyCustomerIds: marketingSendFormSchema.shape.onlyCustomerIds,
   saveAudience: zod.boolean(),
   offer: marketingSendFormSchema.shape.offer,
   messages: zod

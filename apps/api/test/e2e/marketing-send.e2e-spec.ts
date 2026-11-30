@@ -245,10 +245,8 @@ describe('E2E — marketing sends', () => {
             R.WINDOW_CLOSED,
             R.WINDOW_CLOSED,
         ]);
-        expect((await ledger('Hoa')).map(r => r.skipReason)).toEqual([
-            R.NO_CHANNEL,
-            R.NO_CHANNEL,
-        ]);
+        // No conversation left to message Hoa on: no send counts her.
+        expect(await ledger('Hoa')).toEqual([]);
         expect(enqueue).toHaveBeenCalledTimes(2);
     });
 
@@ -417,11 +415,11 @@ describe('E2E — marketing sends', () => {
             },
         ]);
         expect(detail.body.data.notSent).toEqual(
-            expect.arrayContaining([
-                { reason: R.WINDOW_CLOSED, count: 1 },
-                { reason: R.NO_CHANNEL, count: 1 },
-            ])
+            expect.arrayContaining([{ reason: R.WINDOW_CLOSED, count: 1 }])
         );
+        expect(
+            detail.body.data.notSent.map((r: { reason: string }) => r.reason)
+        ).not.toContain(R.NO_CHANNEL);
 
         const replies = await http(ctx.app)
             .get(url(`/${lan.send.id}/replies`))
@@ -787,6 +785,29 @@ describe('E2E — marketing sends', () => {
         ]);
         // Each daily AUTO run reads the send's audience, so it leaves her out too.
         expect(send.audience.excludedCustomerIds).toEqual([ids['Hà']]);
+    });
+
+    it('sends only to the customers ticked again after unticking everyone', async () => {
+        addCustomer('Ngân', 1);
+        addCustomer('Uyên', 1);
+        await flush();
+
+        const send = await inRequest(() =>
+            sends().create(workspaceId, {
+                ...offer,
+                name: 'Chỉ Ngân',
+                mode: S.AUTO,
+                audience: { ...offer.audience, onlyCustomerIds: [ids['Ngân']] },
+            })
+        );
+
+        expect(await ledger('Uyên')).toEqual([]);
+        expect(await ledger('Ngân')).toEqual([
+            expect.objectContaining({
+                send: expect.objectContaining({ id: send.id }),
+            }),
+        ]);
+        expect(send.audience.onlyCustomerIds).toEqual([ids['Ngân']]);
     });
 
     it('filters Đã gửi by stage and on/off, and sorts by results', async () => {

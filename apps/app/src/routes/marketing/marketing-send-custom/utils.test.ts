@@ -5,7 +5,7 @@ import {
   channelsOf,
   messagesOf,
   withChannels,
-  withExcluded,
+  withPick,
   withoutChannels,
 } from "./utils";
 
@@ -54,6 +54,19 @@ describe("audienceOf", () => {
       { field: "ORDERED_AFTER_PRICE", operator: "NO" },
     ]);
   });
+
+  it("leaves out rows the API would refuse", () => {
+    const noOperator = { ...stage, operator: "" as "IN" };
+    const wrongOperator = { ...stage, operator: "AT_LEAST" as const };
+    const tooOld = { ...days, number: 4000 };
+    const negative = { ...days, number: -1 };
+    const today = { ...days, number: 0 };
+
+    expect(
+      audienceOf("ALL", [noOperator, wrongOperator, tooOld, negative, today])
+        .conditions,
+    ).toEqual([]);
+  });
 });
 
 describe("channel ticks", () => {
@@ -85,10 +98,23 @@ describe("channel ticks", () => {
   it("adds unticked customers only when there are some", () => {
     const audience = { match: "ALL" as const, conditions: [] };
 
-    expect(withExcluded(audience, [])).toBe(audience);
-    expect(withExcluded(audience, ["c1"])).toEqual({
+    expect(withPick(audience, { excluded: [], only: null })).toBe(audience);
+    expect(withPick(audience, { excluded: ["c1"], only: null })).toEqual({
       ...audience,
       excludedCustomerIds: ["c1"],
+    });
+  });
+
+  it("after unticking everyone, sends only who was ticked again", () => {
+    const audience = { match: "ALL" as const, conditions: [] };
+
+    expect(withPick(audience, { excluded: [], only: [] })).toEqual({
+      ...audience,
+      onlyCustomerIds: [],
+    });
+    expect(withPick(audience, { excluded: [], only: ["c2"] })).toEqual({
+      ...audience,
+      onlyCustomerIds: ["c2"],
     });
   });
 

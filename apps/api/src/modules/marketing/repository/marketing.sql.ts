@@ -35,7 +35,20 @@ export const ago = (days: number): string =>
 export const WEEK_START = ago(MARKETING_OVERVIEW_WEEK_DAYS);
 export const BOUGHT = `('${S.BOUGHT_ONCE}', '${S.BOUGHT_REPEAT}')`;
 
-/** Live customers with their state; no state row reads as Mới biết. */
+/**
+ * A contact point Ecbot can still message: it has a conversation left.
+ * Unlinking a page deletes its conversations, so its customers drop out.
+ */
+export const REACHABLE_CP = `cp.deleted_at IS NULL
+    AND EXISTS (
+        SELECT 1 FROM conversations conv
+        WHERE conv.contact_point_id = cp.id AND conv.deleted_at IS NULL
+    )`;
+
+/**
+ * Live customers Ecbot can still message, with their state; no state row
+ * reads as Mới biết.
+ */
 export const LIVE = `live AS (
     SELECT c.id, c.created_at, COALESCE(s.stage, '${S.NEW}') AS stage,
            s.permission, s.permission_until, s.hostile,
@@ -47,6 +60,10 @@ export const LIVE = `live AS (
     WHERE c.workspace_id = w.ws
         AND c.deleted_at IS NULL
         AND c.merged_into_customer_id IS NULL
+        AND EXISTS (
+            SELECT 1 FROM contact_points cp
+            WHERE cp.customer_id = c.id AND ${REACHABLE_CP}
+        )
 )`;
 
 export const DORMANT = `(l.last_inbound_at IS NOT NULL OR l.last_order_at IS NOT NULL)

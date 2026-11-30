@@ -5,13 +5,15 @@ import type {
 import {
   AUDIENCE_LIST_OPERATORS,
   AUDIENCE_NUMBER_OPERATORS,
+  AUDIENCE_OPERATORS,
 } from "../constants";
-import type {
-  AudienceConditionFormData,
-  MarketingButtonFormData,
-  MarketingCustomSendFormData,
+import {
+  audienceConditionSchema,
+  type AudienceConditionFormData,
+  type MarketingButtonFormData,
+  type MarketingCustomSendFormData,
 } from "../schemas";
-import type { AudienceCondition, AudienceMatch } from "../types";
+import type { AudienceCondition, AudienceMatch, CustomerPick } from "../types";
 
 const isList = (c: AudienceConditionFormData) =>
   AUDIENCE_LIST_OPERATORS.includes(c.operator);
@@ -19,9 +21,10 @@ const isList = (c: AudienceConditionFormData) =>
 const isNumber = (c: AudienceConditionFormData) =>
   AUDIENCE_NUMBER_OPERATORS.includes(c.operator);
 
-/** A row the API can count: its values or number are filled in. */
+/** A row the API can count: an operator its field takes, and a valid value. */
 const isFilled = (c: AudienceConditionFormData) =>
-  isList(c) ? c.values.length > 0 : isNumber(c) ? c.number !== undefined : true;
+  AUDIENCE_OPERATORS[c.field].includes(c.operator) &&
+  audienceConditionSchema.safeParse(c).success;
 
 /** Each row with only what its operator reads. */
 const toCondition = (c: AudienceConditionFormData): AudienceCondition => {
@@ -70,14 +73,18 @@ export const withChannels = (
 };
 
 /**
- * Unticked customers, only when there are some: the same audience then
- * shares one cached count instead of being counted twice.
+ * Who the shop ticked, only when they changed anything: the same audience
+ * then shares one cached count instead of being counted twice.
  */
-export const withExcluded = <T extends object>(
+export const withPick = <T extends object>(
   audience: T,
-  excluded: string[],
+  { excluded, only }: CustomerPick,
 ) =>
-  excluded.length ? { ...audience, excludedCustomerIds: excluded } : audience;
+  only
+    ? { ...audience, onlyCustomerIds: only }
+    : excluded.length
+      ? { ...audience, excludedCustomerIds: excluded }
+      : audience;
 
 type SendMessages = Pick<
   MarketingSendCreateRequestDto,
