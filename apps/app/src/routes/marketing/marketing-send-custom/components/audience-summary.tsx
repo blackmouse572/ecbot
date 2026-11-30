@@ -22,14 +22,13 @@ import type { MarketingCustomSendFormData } from "../../schemas";
 import type { CustomerPick } from "../../types";
 import {
   audienceOf,
-  channelsOf,
-  withChannels,
-  withoutChannels,
+  pagesOf,
+  withoutCardRows,
+  withPages,
   withPick,
 } from "../utils";
 
-type Platform =
-  MarketingAudiencePreviewResponseDto["channels"][number]["platform"];
+type Page = MarketingAudiencePreviewResponseDto["pages"][number];
 
 /** Typing a number recounts once the shop pauses. */
 const RECOUNT_DELAY_MS = 300;
@@ -39,15 +38,15 @@ type AudienceSummaryProps = {
 };
 
 /**
- * "Sẽ gửi cho": who the rows reach now, the channels to send on, and who
- * Ecbot leaves out. Unticking a channel keeps a Kênh row of the rest.
+ * "Sẽ gửi cho": who the rows reach now, the pages to send from, and who
+ * Ecbot leaves out. Unticking a page keeps a trang row of the rest.
  */
 export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
   const { t } = useTranslation();
   const f = useAnalyticsFormat();
   const { workspaceSlug } = useWorkspaceParams();
   const { setIsOpen } = useStackedModal();
-  const [platform, setPlatform] = useState<Platform>();
+  const [page, setPage] = useState<Page>();
 
   const [match, conditions, excluded, only] = useWatch({
     control: form.control,
@@ -86,15 +85,15 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
     ];
 
     return {
-      base: audienceOf(m, withoutChannels(rows)),
+      base: audienceOf(m, withoutCardRows(rows)),
       audience: audienceOf(m, rows),
     };
   }, [key]);
 
   const enabled = base.conditions.length > 0;
 
-  // The channel list comes from the rows alone, so an unticked one stays.
-  const channels = useMarketingAudiencePreview(workspaceSlug, base, {
+  // The page list comes from the rows alone, so an unticked one stays.
+  const pages = useMarketingAudiencePreview(workspaceSlug, base, {
     enabled,
   });
 
@@ -109,22 +108,21 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
     { enabled },
   );
 
-  const rows = channels.preview?.channels ?? [];
-  // SAFETY: platforms are account types, kept as plain strings in the rows.
-  const all = rows.map((row) => row.platform as string);
-  const ticked = channelsOf(conditions, all);
+  const rows = pages.preview?.pages ?? [];
+  const all = rows.map((row) => row.accountId);
+  const ticked = pagesOf(conditions, all);
 
-  const open = (value?: Platform) => {
-    setPlatform(value);
+  const open = (value?: Page) => {
+    setPage(value);
     setIsOpen(SEND_CUSTOMERS_DRAWER, true);
   };
 
-  const tick = (platform: string, on: boolean) => {
+  const tick = (accountId: string, on: boolean) => {
     const next = on
-      ? [...ticked, platform]
-      : ticked.filter((p) => p !== platform);
+      ? [...ticked, accountId]
+      : ticked.filter((p) => p !== accountId);
 
-    form.setValue("conditions", withChannels(conditions, next, all), {
+    form.setValue("conditions", withPages(conditions, next, all), {
       shouldDirty: true,
     });
   };
@@ -178,12 +176,12 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
             </Text>
             <div className="bg-ui-bg-base shadow-borders-base divide-ui-border-base flex flex-col divide-y overflow-hidden rounded-lg">
               {rows.map((row) => {
-                const on = ticked.includes(row.platform);
-                const label = channelOf(row.platform).label;
+                const on = ticked.includes(row.accountId);
+                const label = `${channelOf(row.platform).label}: ${row.name}`;
 
                 return (
                   <div
-                    key={row.platform}
+                    key={row.accountId}
                     className="flex items-center gap-x-3 ps-3"
                   >
                     {match === "ALL" && (
@@ -193,22 +191,24 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
                         // One channel always stays ticked.
                         disabled={on && ticked.length === 1}
                         onCheckedChange={(value) =>
-                          tick(row.platform, value === true)
+                          tick(row.accountId, value === true)
                         }
                       />
                     )}
-                    {/* Like Gửi nhanh: a channel opens its customers to untick. */}
+                    {/* Like Gửi nhanh: a page opens its customers to untick. */}
                     <button
                       type="button"
                       disabled={!on}
                       aria-label={t("marketing.custom.audience.openChannel", {
                         channel: label,
                       })}
-                      onClick={() => open(row.platform)}
+                      onClick={() => open(row)}
                       className="hover:bg-ui-bg-base-hover focus-visible:bg-ui-bg-base-hover txt-compact-small flex flex-1 items-center gap-x-3 py-2.5 pe-3 text-start outline-none transition-fg disabled:cursor-default disabled:hover:bg-transparent"
                     >
                       <PlatformIcon type={row.platform} />
-                      <span className="flex-1">{label}</span>
+                      <span className="min-w-0 flex-1 truncate">
+                        {row.name}
+                      </span>
                       <span
                         className={clx(
                           "tabular-nums",
@@ -280,8 +280,8 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
       />
       <SendCustomersDrawer
         audience={audience}
-        platform={platform}
-        channels={rows}
+        accountId={page?.accountId}
+        channels={pages.preview?.channels ?? []}
         total={everyone.preview?.count ?? 0}
         pick={pick}
         onPickChange={setPick}

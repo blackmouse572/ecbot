@@ -1,6 +1,7 @@
 import { t } from "i18next";
 import { z as zod } from "zod/v4";
 import {
+  AUDIENCE_CARD_FIELDS,
   AUDIENCE_FIELDS,
   AUDIENCE_LIST_OPERATORS,
   AUDIENCE_MATCHES,
@@ -70,11 +71,14 @@ const OPERATORS = [
   ...new Set(Object.values(AUDIENCE_OPERATORS).flat()),
 ] as AudienceOperator[];
 
-/** One "Khách khớp" row. Kênh rows come from the channel ticks. */
+/** One "Khách khớp" row. Kênh and trang rows come from the card's ticks. */
 export const audienceConditionSchema = zod
   .object({
-    // SAFETY: AUDIENCE_FIELDS plus CHANNEL is every field the API takes.
-    field: zod.enum([...AUDIENCE_FIELDS, "CHANNEL"] as AudienceField[]),
+    // SAFETY: AUDIENCE_FIELDS plus the card's fields is every field the API takes.
+    field: zod.enum([
+      ...AUDIENCE_FIELDS,
+      ...AUDIENCE_CARD_FIELDS,
+    ] as AudienceField[]),
     operator: zod.enum(OPERATORS),
     values: zod.array(zod.string()),
     number: zod.number().int().min(0).max(1_000_000_000_000).optional(),
@@ -153,10 +157,12 @@ const marketingMessageSchema = zod.object({
 /** Tạo tuỳ chỉnh: Gửi cho ai, Tin nhắn, Cách gửi. */
 export const marketingCustomSendSchema = zod.object({
   match: zod.enum(AUDIENCE_MATCHES),
-  // The Kênh row is added by the channel ticks, not by the shop, so only
-  // the rows the shop sees count toward the floor and the cap.
+  // The card's rows come from its ticks, not from the shop, so only the
+  // rows the shop sees count toward the floor and the cap.
   conditions: zod.array(audienceConditionSchema).superRefine((rows, ctx) => {
-    const shown = rows.filter((row) => row.field !== "CHANNEL").length;
+    const shown = rows.filter(
+      (row) => !AUDIENCE_CARD_FIELDS.includes(row.field),
+    ).length;
 
     if (shown === 0) {
       ctx.addIssue({

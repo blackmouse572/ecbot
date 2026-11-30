@@ -75,9 +75,19 @@ const notIf = (operator: O, sql: string): string =>
 
 const compare = (operator: O): string => (operator === O.AT_MOST ? '<=' : '>=');
 
+/** The customer has a conversation on one of these pages (accounts). */
+const wroteTo = (customer: string, accounts: string) => `EXISTS (
+    SELECT 1 FROM conversations conv
+    JOIN contact_points cp ON cp.id = conv.contact_point_id
+    WHERE cp.customer_id = ${customer}
+        AND conv.deleted_at IS NULL
+        AND conv.account_id IN ${accounts}
+)`;
+
 /** One condition as a boolean SQL expression over `l` and `w`. */
 const conditionSql = (c: IMarketingAudienceCondition): IMarketingSql => {
     const values = c.values ?? [];
+
     switch (c.field) {
         case F.STAGE:
             return {
@@ -160,6 +170,12 @@ const conditionSql = (c: IMarketingAudienceCondition): IMarketingSql => {
                 ),
                 params: [values],
             };
+        // A page of another workspace has none of this one's conversations.
+        case F.PAGE:
+            return {
+                sql: notIf(c.operator, wroteTo('l.id', '(?)')),
+                params: [values],
+            };
     }
 };
 
@@ -240,9 +256,17 @@ const picked = (audience: IMarketingAudience): IMarketingSql => {
 
 const LIKE_SPECIAL = /[\\%_]/g;
 
-/** Narrows `picked` to one channel and a name, for the customer list. */
+/** Narrows `picked` to one channel or page and a name, for the customer list. */
 const narrowed = (filter: IMarketingAudienceCustomerFilter): IMarketingSql => {
     const parts: IMarketingSql[] = [];
+
+    if (filter.accountId) {
+        parts.push({
+            sql: wroteTo('picked.id', '(?::uuid)'),
+            params: [filter.accountId],
+        });
+    }
+
     if (filter.platform) {
         parts.push({
             sql: `EXISTS (
@@ -285,14 +309,15 @@ export class MarketingAudienceRepository extends DatabaseRepository<CustomerEnti
         return this.em.getConnection().execute(sql, params);
     }
 
-    /** Matching customers by exclusion reason, and reached ones by channel. */
+    /** Matching customers by exclusion reason, and reached ones by channel and page. */
     async preview(
         w: IMarketingAudienceWindow,
         audience: IMarketingAudience
     ): Promise<IMarketingAudiencePreviewRow> {
         const window = windowParams(w);
         const p = picked(audience);
-        const [reasons, channels] = await Promise.all([
+
+        const [reasons, channels, pages] = await Promise.all([
             this.run(
                 `WITH ${WINDOW}, ${p.sql}
                 SELECT reason, COUNT(*) AS n FROM picked GROUP BY reason`,
@@ -308,7 +333,24 @@ export class MarketingAudienceRepository extends DatabaseRepository<CustomerEnti
                 ORDER BY n DESC, cp.platform`,
                 [...window, ...p.params]
             ),
+            this.run(
+                `WITH ${WINDOW}, ${p.sql}
+                SELECT a.id, a.name, a.type, COUNT(DISTINCT p.id) AS n
+                FROM picked p
+                JOIN contact_points cp
+                    ON cp.customer_id = p.id AND cp.deleted_at IS NULL
+                JOIN conversations conv
+                    ON conv.contact_point_id = cp.id
+                    AND conv.deleted_at IS NULL
+                JOIN accounts a
+                    ON a.id = conv.account_id AND a.deleted_at IS NULL
+                WHERE p.reason IS NULL
+                GROUP BY a.id, a.name, a.type
+                ORDER BY n DESC, a.name`,
+                [...window, ...p.params]
+            ),
         ]);
+
         return {
             reasons: reasons.map(row => ({
                 reason: (row.reason as X | null) ?? null,
@@ -316,6 +358,12 @@ export class MarketingAudienceRepository extends DatabaseRepository<CustomerEnti
             })),
             channels: channels.map(row => ({
                 platform: row.platform as ENUM_ACCOUNT_TYPE,
+                count: num(row.n),
+            })),
+            pages: pages.map(row => ({
+                accountId: row.id as string,
+                name: row.name as string,
+                platform: row.type as ENUM_ACCOUNT_TYPE,
                 count: num(row.n),
             })),
         };

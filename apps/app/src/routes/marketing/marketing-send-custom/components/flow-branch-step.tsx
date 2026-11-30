@@ -60,7 +60,10 @@ export const FlowBranchStep: FC<FlowBranchStepProps> = ({
           <XMark />
         </IconButton>
       </div>
-      <FlowWindowWarning hours={edit.hours.get(step.key)} />
+      <FlowWindowWarning
+        hours={edit.hours.get(step.key)}
+        platforms={edit.platforms}
+      />
     </Reorder.Item>
   );
 };

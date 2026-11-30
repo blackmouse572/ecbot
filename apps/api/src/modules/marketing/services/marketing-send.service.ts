@@ -71,7 +71,7 @@ import {
 import { MarketingMessageEntity } from '../repository/entities/marketing-message.entity';
 import { MarketingMessageRepository } from '../repository/repositories/marketing-message.repository';
 import { MarketingSendRepository } from '../repository/repositories/marketing-send.repository';
-import { marketingRoute } from '../utils/marketing-route.util';
+import { marketingPages, marketingRoute } from '../utils/marketing-route.util';
 import {
     marketingSendAt,
     marketingSendEnd,
@@ -278,8 +278,15 @@ export class MarketingSendService {
             rules.sendFrom,
             rules.sendTo
         );
+
         const sendDay = this.helperDateService.formatToIsoDate(sendAt);
-        const inbound = await this.lastInbound(customerIds, workspaceId);
+
+        const inbound = await this.lastInbound(
+            customerIds,
+            workspaceId,
+            marketingPages(send.audience)
+        );
+
         const rows = customerIds.map(customerId => {
             const route = marketingRoute(
                 customerId,
@@ -594,15 +601,19 @@ export class MarketingSendService {
     /** Each customer's last message per channel, read in pages. */
     private async lastInbound(
         customerIds: string[],
-        workspaceId: string
+        workspaceId: string,
+        accountIds?: string[]
     ): Promise<Map<string, IMarketingLastInbound[]>> {
         const byCustomer = new Map<string, IMarketingLastInbound[]>();
+
         for (let i = 0; i < customerIds.length; i += MARKETING_SEND_PAGE_SIZE) {
             const rows =
                 await this.conversationRepository.lastInboundByCustomerChannel(
                     customerIds.slice(i, i + MARKETING_SEND_PAGE_SIZE),
-                    workspaceId
+                    workspaceId,
+                    accountIds
                 );
+
             for (const row of rows) {
                 byCustomer.set(row.customerId, [
                     ...(byCustomer.get(row.customerId) ?? []),
@@ -671,8 +682,10 @@ export class MarketingSendService {
         const inbound =
             await this.conversationRepository.lastInboundByCustomerChannel(
                 [row.customer.id],
-                row.workspace.id
+                row.workspace.id,
+                marketingPages(row.send.audience)
             );
+
         const route = marketingRoute(
             row.customer.id,
             inbound.filter(r => r.channel === row.channel),

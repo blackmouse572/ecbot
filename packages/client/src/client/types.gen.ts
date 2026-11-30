@@ -7442,7 +7442,7 @@ export type AnalyticsCustomersResponseDto = {
 };
 
 export type MarketingAudienceConditionResponseDto = {
-    field: 'STAGE' | 'PRODUCT_GROUP_ASKED' | 'PRODUCT_GROUP_BOUGHT' | 'LAST_MESSAGE' | 'ORDERED_AFTER_PRICE' | 'ORDER_COUNT' | 'TOTAL_SPEND' | 'LABEL' | 'CHANNEL';
+    field: 'STAGE' | 'PRODUCT_GROUP_ASKED' | 'PRODUCT_GROUP_BOUGHT' | 'LAST_MESSAGE' | 'ORDERED_AFTER_PRICE' | 'ORDER_COUNT' | 'TOTAL_SPEND' | 'LABEL' | 'CHANNEL' | 'PAGE';
     operator: 'IN' | 'NOT_IN' | 'WITHIN_DAYS' | 'OLDER_THAN_DAYS' | 'YES' | 'NO' | 'AT_LEAST' | 'AT_MOST';
     values?: Array<string>;
     number?: number;
@@ -7459,9 +7459,9 @@ export type MarketingSavedAudienceGetResponseDto = {
 };
 
 export type MarketingAudienceConditionRequestDto = {
-    field: 'STAGE' | 'PRODUCT_GROUP_ASKED' | 'PRODUCT_GROUP_BOUGHT' | 'LAST_MESSAGE' | 'ORDERED_AFTER_PRICE' | 'ORDER_COUNT' | 'TOTAL_SPEND' | 'LABEL' | 'CHANNEL';
+    field: 'STAGE' | 'PRODUCT_GROUP_ASKED' | 'PRODUCT_GROUP_BOUGHT' | 'LAST_MESSAGE' | 'ORDERED_AFTER_PRICE' | 'ORDER_COUNT' | 'TOTAL_SPEND' | 'LABEL' | 'CHANNEL' | 'PAGE';
     /**
-     * STAGE, LABEL, CHANNEL: IN / NOT_IN. PRODUCT_GROUP_ASKED, PRODUCT_GROUP_BOUGHT: IN. LAST_MESSAGE: WITHIN_DAYS / OLDER_THAN_DAYS. ORDERED_AFTER_PRICE: YES / NO. ORDER_COUNT, TOTAL_SPEND: AT_LEAST / AT_MOST.
+     * STAGE, LABEL, CHANNEL, PAGE: IN / NOT_IN. PRODUCT_GROUP_ASKED, PRODUCT_GROUP_BOUGHT: IN. LAST_MESSAGE: WITHIN_DAYS / OLDER_THAN_DAYS. ORDERED_AFTER_PRICE: YES / NO. ORDER_COUNT, TOTAL_SPEND: AT_LEAST / AT_MOST.
      */
     operator: 'IN' | 'NOT_IN' | 'WITHIN_DAYS' | 'OLDER_THAN_DAYS' | 'YES' | 'NO' | 'AT_LEAST' | 'AT_MOST';
     /**
@@ -7521,6 +7521,16 @@ export type MarketingAudienceChannelDto = {
     count: number;
 };
 
+export type MarketingAudiencePageDto = {
+    /**
+     * The page or account id
+     */
+    accountId: string;
+    name: string;
+    platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    count: number;
+};
+
 export type MarketingAudiencePreviewResponseDto = {
     /**
      * Customers the audience reaches
@@ -7531,6 +7541,10 @@ export type MarketingAudiencePreviewResponseDto = {
      * Reached customers per channel they have a contact point on; one customer can count on several
      */
     channels: Array<MarketingAudienceChannelDto>;
+    /**
+     * Reached customers per page they wrote to; one customer can count on several
+     */
+    pages: Array<MarketingAudiencePageDto>;
 };
 
 export type MarketingAudiencePreviewRequestDto = {
@@ -7567,6 +7581,10 @@ export type MarketingAudienceCustomersRequestDto = {
      * Only customers reachable on this channel
      */
     platform?: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    /**
+     * Only customers who wrote to this page (account id)
+     */
+    accountId?: string;
     /**
      * Part of the customer name
      */

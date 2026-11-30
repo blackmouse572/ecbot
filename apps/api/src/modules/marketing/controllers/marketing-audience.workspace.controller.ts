@@ -218,14 +218,16 @@ export class MarketingAudienceWorkspaceController {
         @PaginationQuery() { _limit, _offset }: PaginationListDto,
         @Body() body: MarketingAudienceCustomersRequestDto
     ): Promise<IResponsePaging<CustomerGetResponseDto>> {
-        const { platform, search, ...audience } = body;
+        const { platform, accountId, search, ...audience } = body;
+
         const { ids, total } = await this.audienceService.reached(
             workspace.id,
             audience,
             _limit,
             _offset,
-            { filter: { platform, search } }
+            { filter: { platform, accountId, search } }
         );
+
         const [found, summaries, marketing] = await Promise.all([
             this.customerService.findByWorkspace(workspace.id, {
                 id: { $in: ids },

@@ -38,6 +38,24 @@ export class MarketingAudienceChannelDto {
     count: number;
 }
 
+export class MarketingAudiencePageDto {
+    @Expose()
+    @ApiProperty({ description: 'The page or account id' })
+    accountId: string;
+
+    @Expose()
+    @ApiProperty({ example: 'Lumi Skincare' })
+    name: string;
+
+    @Expose()
+    @ApiProperty({ enum: ENUM_ACCOUNT_TYPE })
+    platform: ENUM_ACCOUNT_TYPE;
+
+    @Expose()
+    @ApiProperty({ example: 40 })
+    count: number;
+}
+
 export class MarketingAudiencePreviewResponseDto {
     @Expose()
     @ApiProperty({ example: 48, description: 'Customers the audience reaches' })
@@ -56,4 +74,13 @@ export class MarketingAudiencePreviewResponseDto {
             'Reached customers per channel they have a contact point on; one customer can count on several',
     })
     channels: MarketingAudienceChannelDto[];
+
+    @Expose()
+    @Type(() => MarketingAudiencePageDto)
+    @ApiProperty({
+        type: [MarketingAudiencePageDto],
+        description:
+            'Reached customers per page they wrote to; one customer can count on several',
+    })
+    pages: MarketingAudiencePageDto[];
 }

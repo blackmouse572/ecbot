@@ -24,6 +24,7 @@ import { MarketingSendEntity } from '../repository/entities/marketing-send.entit
 import { MarketingJourneyRepository } from '../repository/repositories/marketing-journey.repository';
 import { MarketingMessageRepository } from '../repository/repositories/marketing-message.repository';
 import { marketingSendAt } from '../utils/marketing-send-time.util';
+import { marketingPages } from '../utils/marketing-route.util';
 import {
     marketingBranchPath,
     marketingNextPath,
@@ -225,7 +226,11 @@ export class MarketingJourneyService {
                     path = marketingNextPath(steps, path);
                     continue;
                 case T.HANDOVER:
-                    await this.handOver(send.workspace.id, customer.id);
+                    await this.handOver(
+                        send.workspace.id,
+                        customer.id,
+                        marketingPages(send.audience)
+                    );
                     path = marketingNextPath(steps, path);
                     continue;
             }
@@ -286,17 +291,23 @@ export class MarketingJourneyService {
         }
     }
 
-    /** Hands the conversation the customer wrote in last to staff. */
+    /**
+     * Hands the conversation the customer wrote in last to staff, on the
+     * send's pages when it keeps to some.
+     */
     private async handOver(
         workspaceId: string,
-        customerId: string
+        customerId: string,
+        accountIds?: string[]
     ): Promise<void> {
         const [last] = (
             await this.conversationRepository.lastInboundByCustomerChannel(
                 [customerId],
-                workspaceId
+                workspaceId,
+                accountIds
             )
         ).sort((a, b) => b.lastInboundAt.getTime() - a.lastInboundAt.getTime());
+
         const conversation =
             last &&
             (await this.conversationRepository.findOneById<ConversationEntity>(

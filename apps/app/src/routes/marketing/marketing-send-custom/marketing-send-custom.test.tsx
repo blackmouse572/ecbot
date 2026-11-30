@@ -41,6 +41,26 @@ vi.mock("@/hooks/api/marketing-sends", () => ({
           { platform: "ZALO_PAGE", count: 26 },
           { platform: "TELEGRAM_BOT", count: 14 },
         ],
+        pages: [
+          {
+            accountId: "p-fb",
+            name: "Lumi Skincare",
+            platform: "FACEBOOK_PAGE",
+            count: 80,
+          },
+          {
+            accountId: "p-outlet",
+            name: "Lumi Outlet",
+            platform: "FACEBOOK_PAGE",
+            count: 32,
+          },
+          {
+            accountId: "p-zalo",
+            name: "Lumi Zalo",
+            platform: "ZALO_PAGE",
+            count: 26,
+          },
+        ],
       },
       isLoading: false,
       isError: false,
@@ -180,12 +200,14 @@ describe("MarketingSendCustom", () => {
     expect(await screen.findByText("Không có khách nào khớp")).toBeTruthy();
   });
 
-  it("sends only on the channels left ticked", async () => {
+  it("sends only from the pages left ticked", async () => {
     renderIt();
     click("Hỏi giá chưa mua");
     await screen.findByTestId("custom-audience-count");
 
-    fireEvent.click(screen.getByRole("checkbox", { name: "Telegram" }));
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "Facebook: Lumi Outlet" }),
+    );
 
     await waitFor(() =>
       expect(previewed).toHaveBeenCalledWith({
@@ -193,28 +215,28 @@ describe("MarketingSendCustom", () => {
         conditions: [
           ...ASKED_NOT_BOUGHT,
           {
-            field: "CHANNEL",
+            field: "PAGE",
             operator: "IN",
-            values: ["FACEBOOK_PAGE", "ZALO_PAGE"],
+            values: ["p-fb", "p-zalo"],
           },
         ],
       }),
     );
   });
 
-  it("opens a channel's customers to untick, like Gửi nhanh", async () => {
+  it("opens a page's customers to untick, like Gửi nhanh", async () => {
     renderIt();
     click("Hỏi giá chưa mua");
     await screen.findByTestId("custom-audience-count");
 
-    click("Xem khách trên Zalo");
+    click("Xem khách trên Facebook: Lumi Outlet");
 
     expect(await screen.findByText("Khách sẽ nhận tin")).toBeTruthy();
     expect(listed).toHaveBeenLastCalledWith(
       expect.objectContaining({
         match: "ALL",
         conditions: ASKED_NOT_BOUGHT,
-        platform: "ZALO_PAGE",
+        accountId: "p-outlet",
       }),
     );
   });
@@ -231,11 +253,13 @@ describe("MarketingSendCustom", () => {
     expect(draft).not.toHaveBeenCalled();
   });
 
-  it("does not count a channel filter alone as a condition", async () => {
+  it("does not count a page filter alone as a condition", async () => {
     renderIt();
     click("Hỏi giá chưa mua");
     await screen.findByTestId("custom-audience-count");
-    fireEvent.click(screen.getByRole("checkbox", { name: "Telegram" }));
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "Facebook: Lumi Outlet" }),
+    );
 
     for (const remove of screen.getAllByRole("button", {
       name: "Bỏ điều kiện",
@@ -478,7 +502,10 @@ describe("MarketingSendCustom", () => {
     openMenu("Thêm bước");
     fireEvent.click(await screen.findByRole("menuitem", { name: "Gửi tin" }));
 
+    // Only the channels this audience is on: Facebook, not Zalo (48 giờ).
     expect(await screen.findByRole("note")).toBeTruthy();
     expect(screen.getByRole("note").textContent).toContain("30 giờ");
+    expect(screen.getByRole("note").textContent).toContain("Facebook");
+    expect(screen.getByRole("note").textContent).not.toContain("Zalo");
   });
 });

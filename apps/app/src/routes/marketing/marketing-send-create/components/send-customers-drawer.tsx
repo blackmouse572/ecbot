@@ -40,6 +40,8 @@ type SendCustomersDrawerProps = {
   >;
   /** The channel chip that opened the drawer. */
   platform?: Platform;
+  /** The page that opened the drawer: only its customers. */
+  accountId?: string;
   channels: MarketingAudiencePreviewResponseDto["channels"];
   /** Everyone the send reaches before any ticking, for the banner. */
   total: number;
@@ -67,6 +69,7 @@ export const SendCustomersDrawer: FC<SendCustomersDrawerProps> = (props) => (
 const SendCustomersTable: FC<SendCustomersDrawerProps> = ({
   audience,
   platform,
+  accountId,
   channels,
   total,
   pick,
@@ -95,7 +98,12 @@ const SendCustomersTable: FC<SendCustomersDrawerProps> = ({
   const { customers, count, isLoading, isError } =
     useMarketingAudienceCustomers(
       workspaceSlug,
-      { ...audience, platform: channel, search: search.trim() || undefined },
+      {
+        ...audience,
+        platform: channel,
+        accountId,
+        search: search.trim() || undefined,
+      },
       {
         page: pagination.pageIndex + 1,
         perPage: MARKETING_SEND_CUSTOMERS_PAGE_SIZE,
