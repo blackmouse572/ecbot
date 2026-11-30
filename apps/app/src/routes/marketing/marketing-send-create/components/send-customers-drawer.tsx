@@ -281,13 +281,9 @@ const SendCustomersTable: FC<SendCustomersDrawerProps> = ({
                   )
                 }
               >
-                {pick.only
-                  ? t("marketing.send.customers.tickAll", {
-                      value: f.number(total),
-                    })
-                  : pick.excluded.length > 0
-                    ? t("marketing.send.audience.tickAll")
-                    : t("marketing.send.customers.untickAll")}
+                {pick.only || pick.excluded.length > 0
+                  ? t("marketing.send.customers.sendAll")
+                  : t("marketing.send.customers.untickAll")}
               </Button>
             </div>
             <DataTable.Table
