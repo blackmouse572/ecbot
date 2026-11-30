@@ -61,13 +61,16 @@ export const pagesOf = (
   all: string[],
 ) => conditions.find(isPage)?.values ?? all;
 
-/** Rows with the ticks as one trang row, or none while all are ticked. */
+/**
+ * Rows with the ticks as one trang row, or none while all are ticked. Any
+ * other card row goes too: an old saved Kênh row would filter unseen.
+ */
 export const withPages = (
   conditions: AudienceConditionFormData[],
   ticked: string[],
   all: string[],
 ): AudienceConditionFormData[] => {
-  const rest = conditions.filter((c) => !isPage(c));
+  const rest = withoutCardRows(conditions);
 
   if (all.every((page) => ticked.includes(page))) return rest;
 

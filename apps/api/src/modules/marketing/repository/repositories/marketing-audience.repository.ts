@@ -75,7 +75,6 @@ const notIf = (operator: O, sql: string): string =>
 
 const compare = (operator: O): string => (operator === O.AT_MOST ? '<=' : '>=');
 
-/** One condition as a boolean SQL expression over `l` and `w`. */
 /** The customer has a conversation on one of these pages (accounts). */
 const wroteTo = (customer: string, accounts: string) => `EXISTS (
     SELECT 1 FROM conversations conv
@@ -85,6 +84,7 @@ const wroteTo = (customer: string, accounts: string) => `EXISTS (
         AND conv.account_id IN ${accounts}
 )`;
 
+/** One condition as a boolean SQL expression over `l` and `w`. */
 const conditionSql = (c: IMarketingAudienceCondition): IMarketingSql => {
     const values = c.values ?? [];
 

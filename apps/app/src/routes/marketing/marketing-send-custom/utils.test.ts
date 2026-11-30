@@ -96,6 +96,10 @@ describe("page ticks", () => {
     expect(withPages([stage, page], all, all)).toEqual([stage]);
   });
 
+  it("drops a Kênh row a saved audience still carries", () => {
+    expect(withPages([channel, stage], all, all)).toEqual([stage]);
+  });
+
   it("leaves out the rows the card ticks in, a Kênh row too", () => {
     expect(withoutCardRows([channel, page, stage])).toEqual([stage]);
   });

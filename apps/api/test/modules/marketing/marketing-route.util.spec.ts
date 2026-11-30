@@ -200,4 +200,14 @@ describe('marketingPages', () => {
             marketingPages({ preset: Object.values(ENUM_MARKETING_TODO)[0] })
         ).toBeUndefined();
     });
+
+    it('sends from any page when the audience matches any row', () => {
+        // A customer can match through another row without writing on p1.
+        expect(
+            marketingPages({
+                match: ENUM_MARKETING_AUDIENCE_MATCH.ANY,
+                conditions: [{ field: F.PAGE, operator: O.IN, values: ['p1'] }],
+            })
+        ).toBeUndefined();
+    });
 });

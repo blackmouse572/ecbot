@@ -212,8 +212,8 @@ export class ConversationRepository extends DatabaseRepository<ConversationEntit
     /**
      * lastInboundByChannel for many customers at once, with the conversation
      * each last wrote in on that channel: where a marketing offer goes.
+     * `accountIds` keeps to those pages; leave it out for any page.
      */
-    /** `accountIds` keeps to those pages; leave it out for any page. */
     async lastInboundByCustomerChannel(
         customerIds: string[],
         workspaceId: string,
