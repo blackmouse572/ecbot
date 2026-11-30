@@ -58,4 +58,21 @@ describe("AccountAlertSection", () => {
       "/acme/accounts/create?platform=FACEBOOK_ACCOUNT",
     );
   });
+
+  it("reports a failing website widget without offering a reconnect", () => {
+    renderSection({
+      id: "acc-1",
+      type: "WEBSITE_WIDGET",
+      status: "ACTIVE",
+      sendFailingSince: "2026-11-29T11:46:00.000Z",
+    });
+
+    const description = screen.getByText(
+      /^Replies on this channel keep failing to send/,
+    );
+
+    expect(description).toHaveTextContent(/clears by itself/i);
+    expect(description).not.toHaveTextContent(/page password|reconnect/i);
+    expect(screen.queryByRole("link")).toBeNull();
+  });
 });

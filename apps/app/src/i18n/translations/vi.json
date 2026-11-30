@@ -842,6 +842,9 @@
           "title": "Đang gửi lỗi",
           "description": "Tin trả lời trên kênh này liên tục gửi thất bại, khách đang không nhận được câu trả lời. Nếu kênh vừa đổi mật khẩu hoặc bị gỡ quyền, hãy kết nối lại. Trạng thái tự hết khi một tin gửi thành công.",
           "action": "Kết nối lại",
+          "websiteWidget": {
+            "description": "Tin trả lời trên kênh này liên tục gửi thất bại, khách đang không nhận được câu trả lời. Trạng thái tự hết khi một tin gửi thành công."
+          },
           "api": {
             "description": "Ecbot không gửi được câu trả lời tới callback URL (lỗi gần nhất: HTTP {{code}} lúc {{time}}). Khách chưa nhận được trả lời. Kiểm tra URL và server của bạn. Cảnh báo tự tắt khi có một câu trả lời gửi thành công.",
             "descriptionWithoutError": "Ecbot không gửi được câu trả lời tới callback URL. Khách chưa nhận được trả lời. Kiểm tra URL và server của bạn. Cảnh báo tự tắt khi có một câu trả lời gửi thành công.",

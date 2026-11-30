@@ -819,6 +819,9 @@
           "title": "Replies are failing",
           "description": "Replies on this channel keep failing to send, so customers are not getting answers. If the page password or permissions changed, reconnect the channel. This clears by itself once a reply goes through.",
           "action": "Reconnect",
+          "websiteWidget": {
+            "description": "Replies on this channel keep failing to send, so customers are not getting answers. This clears by itself once a reply goes through."
+          },
           "api": {
             "description": "Ecbot could not deliver a reply to the callback URL (last error: HTTP {{code}} at {{time}}). Your customer has not received the answer. Check the URL and your server. This clears by itself once a reply goes through.",
             "descriptionWithoutError": "Ecbot could not deliver a reply to the callback URL. Your customer has not received the answer. Check the URL and your server. This clears by itself once a reply goes through.",

@@ -43,8 +43,8 @@ export const AccountAlertSection = ({ item }: AccountAlertSectionProps) => {
 
 /**
  * What the operator can do about a failing channel depends on who owns the
- * delivery: an OAuth channel is reconnected, while an API channel's replies go
- * to the operator's own callback URL, which only they can fix.
+ * delivery: an OAuth channel is reconnected, an API channel's replies go to the
+ * operator's own callback URL, and a widget has no connection to renew at all.
  */
 const FailingAlert = ({ item }: AccountAlertSectionProps) => {
   const { t } = useTranslation();
@@ -53,6 +53,20 @@ const FailingAlert = ({ item }: AccountAlertSectionProps) => {
 
   const icon = <ExclamationCircle className="text-ui-tag-orange-icon" />;
   const title = t("accounts.details.statuses.failing.title");
+
+  // Connecting a widget again provisions a second widget, it does not recover
+  // this one, so the card only reports.
+  if (item.type === "WEBSITE_WIDGET") {
+    return (
+      <StatusAlertCard
+        icon={icon}
+        title={title}
+        description={t(
+          "accounts.details.statuses.failing.websiteWidget.description",
+        )}
+      />
+    );
+  }
 
   if (item.type !== "API_CHANNEL") {
     return (
