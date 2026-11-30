@@ -20,6 +20,7 @@ vi.mock("@/hooks/api/conversations", () => ({
       fetchNextPage: vi.fn(),
       hasNextPage: false,
       isFetchingNextPage: false,
+      collapseToNewestPage: vi.fn(),
     };
   },
 }));

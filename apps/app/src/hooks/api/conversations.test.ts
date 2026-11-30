@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type PropsWithChildren } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -161,6 +161,40 @@ describe("useInfiniteConversations", () => {
         query: expect.objectContaining({ page: 2, perPage: 50 }),
       }),
     );
+  });
+
+  // Back at the head the older pages are out of view; dropping them lets the
+  // 20 s poll run again (it refetches every loaded page, so it stays off while
+  // more than one is cached).
+  it("drops the older pages when the list returns to the head", async () => {
+    listConversations.mockImplementation(async ({ query }: A) => ({
+      data: {
+        data: [{ id: query.page === 1 ? "newest" : "older" }],
+        _metadata: { pagination: { total: 2 } },
+      },
+    }));
+
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const wrapper = ({ children }: PropsWithChildren) =>
+      createElement(QueryClientProvider, { client }, children);
+
+    const { result } = renderHook(() => useInfiniteConversations({}), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.conversations).toHaveLength(1));
+    result.current.fetchNextPage();
+    await waitFor(() => expect(result.current.conversations).toHaveLength(2));
+
+    act(() => result.current.collapseToNewestPage());
+
+    await waitFor(() =>
+      expect(result.current.conversations).toEqual([{ id: "newest" }]),
+    );
+    // The head is not empty, so the operator can scroll down again.
+    expect(result.current.hasNextPage).toBe(true);
   });
 });
 

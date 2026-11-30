@@ -27,6 +27,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import type { FileUIPart } from "ai";
+import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { toFile } from "@/components/ai-chat/file-part";
 import { useWorkspace } from "./workspace";
@@ -148,6 +149,8 @@ type ConversationPage = {
 };
 
 const CONVERSATIONS_PER_PAGE = 50;
+/** Within this many pixels of the top the inbox counts as "at the head". */
+export const CONVERSATION_LIST_HEAD_SLACK_PX = 24;
 
 /**
  * The inbox list, one page at a time: every conversation stays reachable, not
@@ -157,20 +160,22 @@ const CONVERSATIONS_PER_PAGE = 50;
 export const useInfiniteConversations = (query: ConversationListQuery = {}) => {
   const { workspace } = useWorkspace();
   const slug = workspace?.slug;
+  const queryClient = useQueryClient();
+  const queryKey = useMemo(
+    () =>
+      conversationQueryKeys.list({ workspace: slug, ...query, infinite: true }),
+    [slug, query],
+  );
 
   const result = useInfiniteQuery<ConversationPage, Error>({
-    queryKey: conversationQueryKeys.list({
-      workspace: slug,
-      ...query,
-      infinite: true,
-    }),
+    queryKey,
     enabled: !!slug,
     initialPageParam: 1,
     // React Query refetches every loaded page on an interval, so polling while
     // the operator has scrolled five pages deep would cost five list queries a
-    // tick. The poll runs only while the newest page is all that is loaded;
-    // deeper lists refresh on window focus and on the mutations that
-    // invalidate `lists()`.
+    // tick. The poll runs while the newest page is all that is loaded; deeper
+    // lists refresh on window focus, on the mutations that invalidate
+    // `lists()`, and on `collapseToNewestPage` once the list is back at the top.
     refetchInterval: (q) =>
       q.state.status === "error" || (q.state.data?.pages.length ?? 0) > 1
         ? false
@@ -185,7 +190,7 @@ export const useInfiniteConversations = (query: ConversationListQuery = {}) => {
       );
       return {
         conversations: (body?.data ?? []) as ConversationGetResponseDto[],
-        total: (body?._metadata?.pagination?.total ?? 0) as number,
+        total: (body?._metadata?.pagination?.total as number) ?? 0,
       };
     },
     getNextPageParam: (lastPage, pages) => {
@@ -197,11 +202,31 @@ export const useInfiniteConversations = (query: ConversationListQuery = {}) => {
     },
   });
 
+  /**
+   * Drops the pages loaded below the newest one. Called when the list is
+   * scrolled back to the top: those rows are out of view, and with them gone
+   * the 20 s poll (which refetches every loaded page) runs again on the head
+   * instead of staying off for the rest of the session.
+   */
+  const collapseToNewestPage = useCallback(() => {
+    queryClient.setQueryData<InfiniteData<ConversationPage, number>>(
+      queryKey,
+      (old) =>
+        old && old.pages.length > 1
+          ? {
+              pages: old.pages.slice(0, 1),
+              pageParams: old.pageParams.slice(0, 1),
+            }
+          : old,
+    );
+  }, [queryClient, queryKey]);
+
   return {
     ...result,
     conversations:
       result.data?.pages.flatMap((page) => page.conversations) ?? [],
     count: result.data?.pages[0]?.total ?? 0,
+    collapseToNewestPage,
   };
 };
 
