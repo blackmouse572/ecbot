@@ -687,7 +687,8 @@
         "platform": "Select Platform",
         "connect": "Connect",
         "success": "Connected",
-        "agent": "Agent"
+        "agent": "Agent",
+        "import": "Import"
       },
       "platform": {
         "title": "Choose a platform",
@@ -776,6 +777,31 @@
         },
         "threads": {
           "notice": "Threads has no private messages. Your agent answers replies to your posts and posts that mention you, and every answer is a public reply anyone can see. Answers are text only, up to 500 characters."
+        }
+      },
+      "import": {
+        "title": "Import old messages?",
+        "description": "Bring your Page's past conversations into Ecbot, so you see every customer from day one.",
+        "failed": "Could not start the import. You can start it later from the channel page.",
+        "fresh": {
+          "label": "Start fresh",
+          "description": "Empty inbox. Only messages from now on come in."
+        },
+        "history": {
+          "label": "Import old messages",
+          "description": "Bring in the Page's recent conversations. The import runs in the background once the channel has an agent in the next step."
+        },
+        "daysLabel": "Import messages from",
+        "days_one": "The last {{count}} day",
+        "days_other": "The last {{count}} days",
+        "info": {
+          "pages_one": "1 Page: {{names}}",
+          "pages_other": "{{count}} Pages: {{names}}",
+          "pagesMeta": "Each conversation brings in its most recent messages.",
+          "noReply": "The agent does not reply to old messages",
+          "noReplyMeta": "When a customer writes again, the agent replies as usual and already knows the earlier conversation.",
+          "plan": "Customers in old messages count toward your plan limit",
+          "planMeta": "If your plan runs out of room, Ecbot stops the import and keeps the newest customers."
         }
       },
       "linkAgent": {
@@ -931,6 +957,34 @@
       "template": {
         "title": "Unsure about the list?",
         "description": "Download the template below to ensure you are following the correct format."
+      }
+    },
+    "historyImport": {
+      "column": "Import",
+      "title": "Old messages",
+      "empty": "Bring this Page's past conversations into Ecbot.",
+      "start": "Import",
+      "started": "Import started. It runs once the channel has an agent.",
+      "startFailed": "Could not start the import. Try again in a moment.",
+      "progress": "{{done}} / {{total}} conversations",
+      "newCustomers_one": "{{value}} new customer",
+      "newCustomers_other": "{{value}} new customers",
+      "range_one": "Last {{count}} day (since {{since}})",
+      "range_other": "Last {{count}} days (since {{since}})",
+      "statuses": {
+        "WAITING_AGENT": "Waiting for agent",
+        "RUNNING": "Importing",
+        "PAUSED": "Paused",
+        "FULL": "Stopped, plan full",
+        "DONE": "Imported",
+        "FAILED": "Failed"
+      },
+      "fields": {
+        "progress": "Progress",
+        "range": "Time range",
+        "newCustomers": "New customers",
+        "messages": "Messages imported",
+        "startedAt": "Started"
       }
     }
   },
