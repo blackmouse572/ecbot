@@ -41,6 +41,6 @@ A chatbot only answers from knowledge items linked to it, not from every item in
 
 1. `create_knowledge_item` in a knowledge base. TEXT and URL take `content`. FILE (a document read for its text) and MEDIA (a JPG, PNG or WEBP image the agent sends to customers) take a file in one of two ways:
    - The file is online: pass its public link as `fileUrl`.
-   - The file is local: call `get_knowledge_upload_url` with its name and size in bytes, `PUT` the bytes to `uploadUrl` (for example `curl -T menu.pdf "<uploadUrl>"`), then pass the returned `fileKey`.
+   - The file is local: call `get_knowledge_upload_url` with its name and size in bytes, `PUT` the bytes to `uploadUrl` (for example `curl -T banner.png "<uploadUrl>"`), then pass the returned `fileKey`.
 2. `process_knowledge_item`, then wait for `get_knowledge_item` to show COMPLETED.
 3. `link_knowledge_to_chatbot` with the item ids, or with `knowledgeBaseId` to link a whole knowledge base. `list_chatbot_knowledge` shows what an agent has.

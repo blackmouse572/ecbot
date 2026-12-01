@@ -2369,7 +2369,7 @@
       "formats": "Ảnh JPG, PNG, WEBP tối đa 5MB, tối đa 50 tệp mỗi lần",
       "required": "Hãy thêm ít nhất một tệp",
       "too_many": "Mỗi lần thêm tối đa {{count}} tệp",
-      "invalid": "Chỉ nhận ảnh JPG, PNG, WEBP tối đa 5MB. Tệp PDF hãy thêm dưới dạng Tệp.",
+      "invalid": "Chỉ nhận ảnh JPG, PNG, WEBP tối đa 5MB. Tệp PDF có thể thêm dưới dạng Tệp để agent đọc, nhưng không được gửi cho khách.",
       "create_success_one": "Đã thêm {{count}} media",
       "create_success_other": "Đã thêm {{count}} media",
       "create_partial": "Đã thêm {{added}}/{{count}} tệp. {{failed}} tệp chưa tải lên được, hãy thử lại.",

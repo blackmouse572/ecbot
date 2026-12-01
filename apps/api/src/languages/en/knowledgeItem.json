@@ -18,7 +18,7 @@
         "fileRequired": "Attach a file to create a file item.",
         "storageLimitExceeded": "This would go over your plan's knowledge storage. Delete some knowledge or upgrade your plan to add more.",
         "fileTypeInvalid": "This file type cannot be read. Upload a PDF, DOCX, TXT, Markdown or HTML file.",
-        "mediaTypeInvalid": "Media takes JPG, PNG or WEBP images. Add a PDF as a File item instead.",
+        "mediaTypeInvalid": "Media takes JPG, PNG or WEBP images. A PDF can be added as a File item for the agent to read, but it is not sent to customers.",
         "fileTooLarge": "This file is too large. Images and documents can be up to 5MB.",
         "fileSource": "A file or media item needs exactly one of fileKey or fileUrl. Other item types take neither.",
         "uploadKeyInvalid": "This fileKey does not belong to this knowledge base. Ask for a new upload URL.",

@@ -223,5 +223,22 @@ describe('KnowledgeItemUploadService', () => {
                 response: { message: 'knowledgeItem.error.fileDownloadFailed' },
             });
         });
+
+        it('says a file over the upload limit is too large, not unreachable', async () => {
+            const body = new ReadableStream({
+                start(controller) {
+                    controller.error(
+                        new EgressBlockedError('response exceeded limit')
+                    );
+                },
+            });
+            egress.fetch.mockResolvedValue(new Response(body));
+
+            await expect(
+                service.download('https://shop.vn/menu.pdf')
+            ).rejects.toMatchObject({
+                response: { message: 'knowledgeItem.error.fileTooLarge' },
+            });
+        });
     });
 });

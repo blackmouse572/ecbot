@@ -2333,7 +2333,7 @@
       "formats": "JPG, PNG, WEBP up to 5MB, up to 50 files at a time",
       "required": "Add at least one file",
       "too_many": "Add up to {{count}} files at a time",
-      "invalid": "Use JPG, PNG, WEBP images up to 5MB. Add PDFs as a File item.",
+      "invalid": "Use JPG, PNG, WEBP images up to 5MB. A PDF can be added as a File item for the agent to read, but it is not sent to customers.",
       "create_success_one": "{{count}} media item added",
       "create_success_other": "{{count}} media items added",
       "create_partial": "{{added}} of {{count}} files added. {{failed}} could not be uploaded, try them again.",

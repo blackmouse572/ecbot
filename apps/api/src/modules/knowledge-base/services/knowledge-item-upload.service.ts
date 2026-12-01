@@ -10,7 +10,10 @@ import { ENUM_APP_STATUS_CODE_ERROR } from 'src/app/enums/app.status-code.enum';
 import { FileContentPipe } from 'src/common/file/pipes/file.content.pipe';
 import { IFile } from 'src/common/file/interfaces/file.interface';
 import { ENUM_REQUEST_STATUS_CODE_ERROR } from 'src/common/request/enums/request.status-code.enum';
-import { HelperEgressService } from 'src/common/helper/services/helper.egress.service';
+import {
+    EgressBlockedError,
+    HelperEgressService,
+} from 'src/common/helper/services/helper.egress.service';
 import { ENUM_AWS_S3_ACCESSIBILITY } from '../../aws/enums/aws.enum';
 import { AwsS3Entity } from '../../aws/repository/entities/aws.s3.entity';
 import { AwsS3Service } from '../../aws/services/aws.s3.service';
@@ -193,12 +196,22 @@ export class KnowledgeItemUploadService {
                 {},
                 { maxBytes: KNOWLEDGE_UPLOAD_MAX_BYTES }
             );
-            buffer = Buffer.from(await res.arrayBuffer());
         } catch (error: unknown) {
             this.logger.warn(`Download of ${url} failed: ${String(error)}`);
             throw refuse('fileDownloadFailed');
         }
         if (!res.ok) throw refuse('fileDownloadFailed');
+        try {
+            buffer = Buffer.from(await res.arrayBuffer());
+        } catch (error: unknown) {
+            this.logger.warn(`Download of ${url} failed: ${String(error)}`);
+            // The egress cap stops the body past the upload limit.
+            throw refuse(
+                error instanceof EgressBlockedError
+                    ? 'fileTooLarge'
+                    : 'fileDownloadFailed'
+            );
+        }
 
         const path = new URL(url).pathname;
         const fileName = decodeURIComponent(path.split('/').pop() || 'file');
