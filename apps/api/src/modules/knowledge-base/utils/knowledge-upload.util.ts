@@ -1,12 +1,10 @@
 import { UnprocessableEntityException } from '@nestjs/common';
-import { ENUM_FILE_MIME_DOCUMENT } from '@app/common/file/enums/file.enum';
 import { ENUM_REQUEST_STATUS_CODE_ERROR } from '@app/common/request/enums/request.status-code.enum';
 import {
     KNOWLEDGE_FILE_MAX_BYTES,
     KNOWLEDGE_FILE_MIMES,
     KNOWLEDGE_MEDIA_IMAGE_MAX_BYTES,
     KNOWLEDGE_MEDIA_IMAGE_MIMES,
-    KNOWLEDGE_MEDIA_PDF_MAX_BYTES,
 } from '../constants/knowledge-upload.constant';
 import { ENUM_KNOWLEDGE_BASE_ITEM_TYPE } from '../enums/knowledge-base-item-type.enum';
 
@@ -18,7 +16,8 @@ const refuse = (message: string) =>
 
 /**
  * The file a knowledge item is created with fits its type: FILE takes
- * documents read for their text, MEDIA takes images and PDFs the agent sends.
+ * documents read for their text (PDFs included), MEDIA takes images the agent
+ * sends.
  * Checked before anything is saved, rather than failing later at ingest.
  */
 export function assertKnowledgeUpload(
@@ -31,17 +30,11 @@ export function assertKnowledgeUpload(
     if (!file) throw refuse('fileRequired');
 
     const mime = file.mimetype.toLowerCase();
-    let maxBytes: number;
-    if (isFile) {
-        if (!KNOWLEDGE_FILE_MIMES.some(m => m === mime))
-            throw refuse('fileTypeInvalid');
-        maxBytes = KNOWLEDGE_FILE_MAX_BYTES;
-    } else if (mime === ENUM_FILE_MIME_DOCUMENT.PDF) {
-        maxBytes = KNOWLEDGE_MEDIA_PDF_MAX_BYTES;
-    } else if (KNOWLEDGE_MEDIA_IMAGE_MIMES.some(m => m === mime)) {
-        maxBytes = KNOWLEDGE_MEDIA_IMAGE_MAX_BYTES;
-    } else {
-        throw refuse('mediaTypeInvalid');
-    }
+    const mimes = isFile ? KNOWLEDGE_FILE_MIMES : KNOWLEDGE_MEDIA_IMAGE_MIMES;
+    if (!mimes.some(m => m === mime))
+        throw refuse(isFile ? 'fileTypeInvalid' : 'mediaTypeInvalid');
+    const maxBytes = isFile
+        ? KNOWLEDGE_FILE_MAX_BYTES
+        : KNOWLEDGE_MEDIA_IMAGE_MAX_BYTES;
     if (file.size > maxBytes) throw refuse('fileTooLarge');
 }

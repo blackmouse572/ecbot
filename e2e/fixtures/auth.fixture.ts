@@ -1,5 +1,5 @@
 // e2e/fixtures/auth.fixture.ts
-import { APIRequestContext, expect, Page } from "@playwright/test";
+import { APIRequestContext, Page } from "@playwright/test";
 import { API_URL, API_KEY } from "../config";
 
 const TEST_KEY = process.env.E2E_TEST_KEY ?? "";
@@ -71,17 +71,6 @@ export async function signUpUser(
   return user;
 }
 
-/**
- * No-op unless the app was built with VITE_TURNSTILE_SITE_KEY. When it was, the
- * widget must issue its token before submit or the API rejects the request.
- */
-export async function waitForTurnstile(page: Page): Promise<void> {
-  const token = page.locator('input[name="cf-turnstile-response"]');
-  if (await token.count()) {
-    await expect(token).not.toHaveValue("", { timeout: 10_000 });
-  }
-}
-
 export async function loginUser(
   page: Page,
   email: string,
@@ -90,7 +79,6 @@ export async function loginUser(
   await page.goto("/login");
   await page.locator('input[autocomplete="email"]').fill(email);
   await page.locator('input[type="password"]').fill(password);
-  await waitForTurnstile(page);
   await page.getByRole("button", { name: /sign in/i }).click();
   await page.waitForURL(/dashboard|\/$/);
 }

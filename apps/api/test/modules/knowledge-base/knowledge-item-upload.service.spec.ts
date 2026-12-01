@@ -48,7 +48,7 @@ describe('KnowledgeItemUploadService', () => {
             const result = await service.createUploadUrl(
                 'ws-1',
                 'kb-1',
-                ENUM_KNOWLEDGE_BASE_ITEM_TYPE.MEDIA,
+                ENUM_KNOWLEDGE_BASE_ITEM_TYPE.FILE,
                 'Bảng giá 2026.pdf',
                 1000
             );
@@ -85,12 +85,25 @@ describe('KnowledgeItemUploadService', () => {
             const result = await service.createUploadUrl(
                 'ws-1',
                 'kb-1',
-                ENUM_KNOWLEDGE_BASE_ITEM_TYPE.MEDIA,
+                ENUM_KNOWLEDGE_BASE_ITEM_TYPE.FILE,
                 name,
                 1000
             );
 
             expect(result.fileKey).toMatch(/-menu-moc-da-nang\.pdf$/);
+        });
+
+        it('refuses a PDF as MEDIA before presigning', async () => {
+            await expect(
+                service.createUploadUrl(
+                    'ws-1',
+                    'kb-1',
+                    ENUM_KNOWLEDGE_BASE_ITEM_TYPE.MEDIA,
+                    'menu.pdf',
+                    1000
+                )
+            ).rejects.toThrow(UnprocessableEntityException);
+            expect(s3.presignPutItem).not.toHaveBeenCalled();
         });
 
         it('refuses a file type the item cannot take before presigning', async () => {
@@ -208,6 +221,23 @@ describe('KnowledgeItemUploadService', () => {
                 service.download('https://shop.vn/menu.pdf')
             ).rejects.toMatchObject({
                 response: { message: 'knowledgeItem.error.fileDownloadFailed' },
+            });
+        });
+
+        it('says a file over the upload limit is too large, not unreachable', async () => {
+            const body = new ReadableStream({
+                start(controller) {
+                    controller.error(
+                        new EgressBlockedError('response exceeded limit')
+                    );
+                },
+            });
+            egress.fetch.mockResolvedValue(new Response(body));
+
+            await expect(
+                service.download('https://shop.vn/menu.pdf')
+            ).rejects.toMatchObject({
+                response: { message: 'knowledgeItem.error.fileTooLarge' },
             });
         });
     });

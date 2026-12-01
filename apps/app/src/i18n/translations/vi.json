@@ -217,11 +217,6 @@
           "ok": "Đã hiểu"
         },
         "errors": {
-          "turnstileRequired": "Vui lòng hoàn tất xác minh.",
-          "turnstileFailed": "Xác minh thất bại. Vui lòng thử lại.",
-          "turnstileVerifying": "Đang xác minh, vui lòng đợi...",
-          "turnstileUnavailable": "Không tải được bước kiểm tra bảo mật. Hãy tắt trình chặn quảng cáo hoặc chặn script, hoặc thử lại.",
-          "turnstileRetry": "Thử lại",
           "invalidCredentials": "Email hoặc mật khẩu không hợp lệ.",
           "accountLocked": "Tài khoản của bạn đã bị khóa do nhiều lần đăng nhập không thành công.",
           "banned": {
@@ -2377,7 +2372,7 @@
       "text": "Văn bản",
       "text_desc": "Viết nội dung văn bản tùy chỉnh",
       "media": "Media",
-      "media_desc": "Ảnh, menu PDF agent gửi cho khách"
+      "media_desc": "Ảnh agent gửi cho khách"
     },
     "status": "Trạng thái",
     "created_at": "Tạo vào",
@@ -2414,12 +2409,12 @@
     "link_after_create_error_other": "Đã tạo mục, nhưng không liên kết được {{count}} agent. Hãy liên kết trong phần Nền tảng kiến thức của từng agent.",
     "media": {
       "files": "Tệp",
-      "files_hint": "Ảnh sản phẩm, banner, menu PDF. Mỗi tệp thành một mục riêng, lấy tên theo tên tệp, nên hãy đặt tên tệp rõ ràng.",
+      "files_hint": "Ảnh sản phẩm, banner, menu. Mỗi tệp thành một mục riêng, lấy tên theo tên tệp, nên hãy đặt tên tệp rõ ràng.",
       "pick": "Chọn hoặc kéo thả tệp",
-      "formats": "Ảnh JPG, PNG, WEBP tối đa 5MB, PDF tối đa 20MB, tối đa 50 tệp mỗi lần",
+      "formats": "Ảnh JPG, PNG, WEBP tối đa 5MB, tối đa 50 tệp mỗi lần",
       "required": "Hãy thêm ít nhất một tệp",
       "too_many": "Mỗi lần thêm tối đa {{count}} tệp",
-      "invalid": "Chỉ nhận ảnh JPG, PNG, WEBP tối đa 5MB, hoặc PDF tối đa 20MB",
+      "invalid": "Chỉ nhận ảnh JPG, PNG, WEBP tối đa 5MB. Tệp PDF có thể thêm dưới dạng Tệp để agent đọc, nhưng không được gửi cho khách.",
       "create_success_one": "Đã thêm {{count}} media",
       "create_success_other": "Đã thêm {{count}} media",
       "create_partial": "Đã thêm {{added}}/{{count}} tệp. {{failed}} tệp chưa tải lên được, hãy thử lại.",
@@ -2427,7 +2422,7 @@
       "description_pending": "Agent sẽ tự mô tả tệp này sau khi xử lý xong.",
       "open_pdf": "Mở PDF",
       "description_hint": "Agent tìm tệp này theo tên và mô tả này. Để trống nếu muốn agent tự mô tả lại.",
-      "cost_hint": "Xử lý bằng AI vision: khoảng 2.000 token mỗi ảnh, 500 token mỗi trang ảnh trong PDF.",
+      "cost_hint": "Xử lý bằng AI vision: khoảng 2.000 token mỗi ảnh.",
       "upload_summary": "Đã tải lên {{done}}/{{count}} tệp",
       "upload_summary_failed": "Đã tải lên {{done}}/{{count}} tệp, {{failed}} lỗi",
       "uploaded": "Đã tải lên",

@@ -701,7 +701,9 @@ export type AuthLoginRequestDto = {
      */
     password: string;
     /**
-     * Cloudflare Turnstile token, verified server-side
+     * Ignored. Login no longer checks Turnstile.
+     *
+     * @deprecated
      */
     turnstileToken?: string;
     /**

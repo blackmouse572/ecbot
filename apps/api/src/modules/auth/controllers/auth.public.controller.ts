@@ -144,18 +144,12 @@ export class AuthPublicController {
     @Post('/login/credential')
     async loginWithCredential(
         @Body()
-        { email, password, turnstileToken, rememberMe }: AuthLoginRequestDto,
+        { email, password, rememberMe }: AuthLoginRequestDto,
         @Req() request: IRequestApp,
         @Res({ passthrough: true }) res: ExpressResponse
     ): Promise<
         IResponse<AuthLoginResponseDto | AuthLoginMfaChallengeResponseDto>
     > {
-        // Before any user lookup, so bots get no enumeration signal.
-        await this.turnstileService.verify(
-            turnstileToken,
-            ENUM_TURNSTILE_ACTION.LOGIN
-        );
-
         const user: UserEntity = await this.userService.findOneByEmail(email);
         if (!user) {
             // Same error as a wrong password below, plus a real password

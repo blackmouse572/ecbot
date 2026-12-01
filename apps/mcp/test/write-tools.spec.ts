@@ -207,13 +207,13 @@ const cases: [
     {
       knowledgeBaseId: "kb-1",
       type: "MEDIA",
-      fileName: "menu.pdf",
+      fileName: "banner.png",
       size: 1024,
     },
     "knowledgeItemClientControllerUploadUrlV1",
     {
       path: { knowledgeBaseId: "kb-1" },
-      body: { type: "MEDIA", fileName: "menu.pdf", size: 1024 },
+      body: { type: "MEDIA", fileName: "banner.png", size: 1024 },
     },
     { data: { uploadUrl: "https://s3/put", fileKey: "knowledge-uploads/k" } },
     { uploadUrl: "https://s3/put", fileKey: "knowledge-uploads/k" },
