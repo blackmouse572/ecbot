@@ -88,3 +88,14 @@ export interface IOrderImportResult {
     newGroups: string[];
     invalidRows: { row: number; reason: OrderImportInvalidReason }[];
 }
+
+/** A booking or order a tool placed in chat, as the classifier read it. */
+export interface IOrderToolPurchase {
+    conversationId: string;
+    /** The tool's booking or order code; empty when it gave none. */
+    code: string;
+    /** What was booked or ordered, in the conversation's language. */
+    summary: string;
+    /** When the tool call ran. */
+    orderedAt: Date;
+}

@@ -1,0 +1,159 @@
+import { CustomerMarketingSignalService } from '../../../src/modules/customer/services/customer-marketing-signal.service';
+import { OrderService } from '../../../src/modules/order/services/order.service';
+import { ToolInvocationEntity } from '../../../src/modules/tool/repository/entities/tool-invocation.entity';
+import { ENUM_TOOL_INVOCATION_STATUS } from '../../../src/modules/tool/enums/tool-invocation-status.enum';
+
+// The classifier reads the tool calls that succeeded in a conversation and
+// reports the ones that placed a booking or an order; each becomes a
+// purchase on the customer (Mua 1 lần).
+describe('CustomerMarketingSignalService purchases', () => {
+    const em = { find: jest.fn() };
+    const orderService = { recordToolPurchase: jest.fn() };
+    const moduleRef = {
+        get: jest.fn((token: unknown) =>
+            token === OrderService ? orderService : undefined
+        ),
+    };
+    const service = new CustomerMarketingSignalService(
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        em as any,
+        moduleRef as any
+    );
+
+    beforeEach(() => jest.clearAllMocks());
+
+    describe('listToolCalls', () => {
+        it('returns the newest successful calls oldest first, with MCP text unwrapped', async () => {
+            const newer = new Date('2026-12-01T12:04:30Z');
+            const older = new Date('2026-12-01T12:03:08Z');
+            em.find.mockResolvedValue([
+                {
+                    id: 'inv-2',
+                    createdAt: newer,
+                    actionName: 'check_availability',
+                    inputArgs: { date: '2026-12-02' },
+                    outputResult: { slots: [] },
+                },
+                {
+                    id: 'inv-1',
+                    createdAt: older,
+                    actionName: 'create_reservation',
+                    inputArgs: { partySize: 10 },
+                    outputResult: [{ text: '{"code":"MOC-WNF5"}' }],
+                },
+            ]);
+
+            const calls = await service.listToolCalls('conv-1');
+
+            expect(em.find).toHaveBeenCalledWith(
+                ToolInvocationEntity,
+                {
+                    conversationId: 'conv-1',
+                    status: ENUM_TOOL_INVOCATION_STATUS.SUCCESS,
+                },
+                { orderBy: { createdAt: 'desc' }, limit: 20 }
+            );
+            expect(calls).toEqual([
+                {
+                    id: 'inv-1',
+                    createdAt: older,
+                    name: 'create_reservation',
+                    input: '{"partySize":10}',
+                    output: '{"code":"MOC-WNF5"}',
+                },
+                {
+                    id: 'inv-2',
+                    createdAt: newer,
+                    name: 'check_availability',
+                    input: '{"date":"2026-12-02"}',
+                    output: '{"slots":[]}',
+                },
+            ]);
+        });
+
+        it('cuts long input and output short', async () => {
+            em.find.mockResolvedValue([
+                {
+                    id: 'inv-1',
+                    createdAt: new Date(),
+                    actionName: 'x',
+                    inputArgs: { a: 'i'.repeat(2000) },
+                    outputResult: 'o'.repeat(5000),
+                },
+            ]);
+
+            const [call] = await service.listToolCalls('conv-1');
+
+            expect(call.input.length).toBe(500);
+            expect(call.output.length).toBe(1000);
+        });
+    });
+
+    describe('applyPurchases', () => {
+        const ranAt = new Date('2026-12-01T12:03:08Z');
+        const toolCalls = [
+            {
+                id: 'inv-1',
+                createdAt: ranAt,
+                name: 'create_reservation',
+                input: '',
+                output: '',
+            },
+        ];
+
+        it('records each purchase as of its tool call', async () => {
+            const applied = await service.applyPurchases(
+                'cust-1',
+                'conv-1',
+                toolCalls,
+                [{ tool_call_index: 0, code: 'MOC-WNF5', summary: 'Đặt bàn' }]
+            );
+
+            expect(applied).toBe(1);
+            expect(orderService.recordToolPurchase).toHaveBeenCalledWith(
+                'cust-1',
+                {
+                    conversationId: 'conv-1',
+                    code: 'MOC-WNF5',
+                    summary: 'Đặt bàn',
+                    orderedAt: ranAt,
+                }
+            );
+        });
+
+        it('skips a purchase that points at no tool call', async () => {
+            const applied = await service.applyPurchases(
+                'cust-1',
+                'conv-1',
+                toolCalls,
+                [{ tool_call_index: 3 }]
+            );
+
+            expect(applied).toBe(0);
+            expect(orderService.recordToolPurchase).not.toHaveBeenCalled();
+        });
+
+        it('logs a failed purchase and keeps going', async () => {
+            orderService.recordToolPurchase.mockRejectedValueOnce(
+                new Error('boom')
+            );
+
+            const applied = await service.applyPurchases(
+                'cust-1',
+                'conv-1',
+                toolCalls,
+                [{ tool_call_index: 0 }, { tool_call_index: 0 }]
+            );
+
+            expect(applied).toBe(1);
+            expect(orderService.recordToolPurchase).toHaveBeenLastCalledWith(
+                'cust-1',
+                expect.objectContaining({ code: '', summary: '' })
+            );
+        });
+    });
+});

@@ -10,6 +10,7 @@ import {
     Logger,
     NotFoundException,
 } from '@nestjs/common';
+import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from 'src/common/pagination/enums/pagination.enum';
 import { plainToInstance } from 'class-transformer';
 import { randomInt } from 'node:crypto';
 import {
@@ -22,7 +23,12 @@ import { OrderGetResponseDto } from '../dtos/response/order.get.response.dto';
 import { OrderSummaryResponseDto } from '../dtos/response/order.summary.response.dto';
 import { ENUM_ORDER_SOURCE, ENUM_ORDER_STATUS } from '../enums/order.enum';
 import {
+    ENUM_CUSTOMER_JOURNEY_STAGE,
+    ENUM_MARKETING_EVENT_ACTOR,
+} from '@app/modules/customer/enums/customer-marketing.enum';
+import {
     IOrderChatDraft,
+    IOrderToolPurchase,
     IOrderCreate,
     IOrderCreateOptions,
     IOrderItemInput,
@@ -141,6 +147,84 @@ export class OrderService {
         return input.status === ENUM_ORDER_STATUS.CONFIRMED
             ? this.markConfirmed(order, options.refreshCycles ?? true)
             : order;
+    }
+
+    /**
+     * The classifier read a tool call that placed a booking or an order (the
+     * shop's own system accepted it), so it counts as a purchase without
+     * staff confirming it. One order per conversation: a draft the bot noted
+     * there is confirmed, and an order already confirmed or cancelled there
+     * is left alone. Without the orders feature the shop cannot see orders,
+     * so only the stage moves.
+     */
+    async recordToolPurchase(
+        customerId: string,
+        purchase: IOrderToolPurchase
+    ): Promise<void> {
+        const customer = await this.customerRepository.findOne({
+            id: customerId,
+            deletedAt: null,
+        } as any);
+        if (!customer) return;
+        const workspaceId = customer.workspace.id;
+        const enabled = await this.featureFlagService.isEnabled(
+            ENUM_FEATURE_FLAG.ORDERS,
+            workspaceId
+        );
+        if (!enabled) {
+            await this.customerMarketingService.setStage(
+                customerId,
+                workspaceId,
+                ENUM_CUSTOMER_JOURNEY_STAGE.BOUGHT_ONCE,
+                {
+                    actor: ENUM_MARKETING_EVENT_ACTOR.CLASSIFIER,
+                    reason: purchase.summary || purchase.code,
+                    conversationId: purchase.conversationId,
+                }
+            );
+            return;
+        }
+
+        const existing = await this.orderRepository.findOne(
+            {
+                workspace: workspaceId,
+                conversationId: purchase.conversationId,
+                deletedAt: null,
+            },
+            { order: { createdAt: ENUM_PAGINATION_ORDER_DIRECTION_TYPE.DESC } }
+        );
+        if (existing) {
+            if (existing.status === ENUM_ORDER_STATUS.PENDING) {
+                await this.markConfirmed(existing);
+            }
+            return;
+        }
+
+        const codeTaken =
+            !purchase.code ||
+            (await this.orderRepository.exists({
+                workspace: workspaceId,
+                code: purchase.code,
+            }));
+        const groups = await this.productGroupService.findAll(workspaceId, {});
+        const name = purchase.summary || purchase.code;
+        await this.create(workspaceId, {
+            customerId,
+            code: codeTaken ? undefined : purchase.code,
+            items: [
+                {
+                    name,
+                    quantity: 1,
+                    productGroupId:
+                        this.productGroupService.matchItemName(name, groups)
+                            ?.id ?? null,
+                },
+            ],
+            orderedAt: purchase.orderedAt,
+            conversationId: purchase.conversationId,
+            status: ENUM_ORDER_STATUS.CONFIRMED,
+            source: ENUM_ORDER_SOURCE.CHAT,
+        });
     }
 
     /**

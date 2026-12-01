@@ -44,6 +44,8 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
     const marketingSignalService = {
         listProductGroups: jest.fn(),
         apply: jest.fn(),
+        listToolCalls: jest.fn(),
+        applyPurchases: jest.fn(),
     };
     const httpService = { post: jest.fn() };
     const configService = {
@@ -96,6 +98,8 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         customerTagAssignmentService.listByCustomer.mockResolvedValue([]);
         marketingSignalService.listProductGroups.mockResolvedValue([]);
         marketingSignalService.apply.mockResolvedValue(0);
+        marketingSignalService.listToolCalls.mockResolvedValue([]);
+        marketingSignalService.applyPurchases.mockResolvedValue(0);
         httpService.post.mockReturnValue(
             classifierResponse({
                 tags_to_add: [],
@@ -181,6 +185,58 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
 
         expect(marketingSignalService.apply).toHaveBeenCalledWith(
             expect.anything(),
+            []
+        );
+    });
+
+    // A booking or order tool call that succeeded moves the customer to
+    // Mua 1 lần: the classifier reads the tool calls, the API records it.
+    it('sends the tool calls that succeeded and records the purchases read from them', async () => {
+        const ranAt = new Date('2026-06-15T11:56:00Z');
+        const toolCalls = [
+            {
+                id: 'inv-1',
+                createdAt: ranAt,
+                name: 'create_reservation',
+                input: '{"partySize":10}',
+                output: '{"code":"MOC-WNF5"}',
+            },
+        ];
+        marketingSignalService.listToolCalls.mockResolvedValue(toolCalls);
+        const purchases = [
+            { tool_call_index: 0, code: 'MOC-WNF5', summary: 'Đặt bàn' },
+        ];
+        httpService.post.mockReturnValue(classifierResponse({ purchases }));
+
+        await service.handle(dto() as any, 0);
+
+        expect(marketingSignalService.listToolCalls).toHaveBeenCalledWith(
+            'conv-1'
+        );
+        const [, body] = httpService.post.mock.calls[0];
+        expect(body.tool_calls).toEqual([
+            {
+                name: 'create_reservation',
+                input: '{"partySize":10}',
+                output: '{"code":"MOC-WNF5"}',
+                ts: ranAt.toISOString(),
+            },
+        ]);
+        expect(marketingSignalService.applyPurchases).toHaveBeenCalledWith(
+            'cust-1',
+            'conv-1',
+            toolCalls,
+            purchases
+        );
+    });
+
+    it('records no purchases when an older AI service returns none', async () => {
+        await service.handle(dto() as any, 0);
+
+        expect(marketingSignalService.applyPurchases).toHaveBeenCalledWith(
+            'cust-1',
+            'conv-1',
+            [],
             []
         );
     });

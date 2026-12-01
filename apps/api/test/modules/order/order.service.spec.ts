@@ -38,6 +38,7 @@ describe('OrderService', () => {
     const customerMarketingService = {
         onOrderConfirmed: jest.fn(),
         onOrderCancelled: jest.fn(),
+        setStage: jest.fn(),
     };
     const featureFlagService = {
         isEnabled: jest.fn(async (): Promise<boolean> => true),
@@ -282,6 +283,125 @@ describe('OrderService', () => {
                 items: [{ name: 'Serum', quantity: 2 }],
             });
             expect(existing.total).toBe(500000);
+        });
+    });
+
+    // The classifier read a tool call that placed a booking or an order: the
+    // customer moves to Mua 1 lần without staff confirming anything.
+    describe('recordToolPurchase', () => {
+        const purchase = {
+            conversationId: 'conv-1',
+            code: 'MOC-WNF5',
+            summary: 'Đặt bàn 10 người 19:00 02/12',
+            orderedAt: new Date('2026-12-01T12:03:08Z'),
+        };
+
+        it('creates one CONFIRMED chat order with the tool code', async () => {
+            orderRepository.findOne.mockResolvedValue(null);
+
+            await service.recordToolPurchase('c1', purchase);
+
+            expect(orderRepository.findOne).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    workspace: workspaceId,
+                    conversationId: 'conv-1',
+                    deletedAt: null,
+                }),
+                expect.anything()
+            );
+            const data = orderRepository.create.mock.calls[0][0];
+            expect(data).toEqual(
+                expect.objectContaining({
+                    code: 'MOC-WNF5',
+                    source: ENUM_ORDER_SOURCE.CHAT,
+                    conversationId: 'conv-1',
+                    orderedAt: purchase.orderedAt,
+                })
+            );
+            expect(data.items).toEqual([
+                expect.objectContaining({
+                    name: 'Đặt bàn 10 người 19:00 02/12',
+                    quantity: 1,
+                }),
+            ]);
+            expect(
+                customerMarketingService.onOrderConfirmed
+            ).toHaveBeenCalled();
+        });
+
+        it('generates a code when the tool code is taken or missing', async () => {
+            orderRepository.findOne.mockResolvedValue(null);
+            orderRepository.exists.mockResolvedValueOnce(true);
+
+            await service.recordToolPurchase('c1', purchase);
+            await service.recordToolPurchase('c1', { ...purchase, code: '' });
+
+            const codes = orderRepository.create.mock.calls.map(
+                ([data]) => data.code
+            );
+            expect(codes[0]).toMatch(/^DH-\d{6}-[A-Z0-9]{4}$/);
+            expect(codes[1]).toMatch(/^DH-\d{6}-[A-Z0-9]{4}$/);
+        });
+
+        it('confirms the draft record_order left in the same conversation', async () => {
+            const draft = order({ conversationId: 'conv-1' });
+            orderRepository.findOne.mockResolvedValue(draft);
+
+            await service.recordToolPurchase('c1', purchase);
+
+            expect(orderRepository.create).not.toHaveBeenCalled();
+            expect(draft.status).toBe(ENUM_ORDER_STATUS.CONFIRMED);
+            expect(
+                customerMarketingService.onOrderConfirmed
+            ).toHaveBeenCalledWith(draft);
+        });
+
+        // A double booking, or the classifier reading the conversation
+        // again, counts once; an order staff cancelled stays cancelled.
+        it.each([ENUM_ORDER_STATUS.CONFIRMED, ENUM_ORDER_STATUS.CANCELLED])(
+            'leaves a conversation that already has a %s order alone',
+            async status => {
+                orderRepository.findOne.mockResolvedValue(
+                    order({ conversationId: 'conv-1', status })
+                );
+
+                await service.recordToolPurchase('c1', purchase);
+
+                expect(orderRepository.create).not.toHaveBeenCalled();
+                expect(orderRepository.save).not.toHaveBeenCalled();
+                expect(
+                    customerMarketingService.onOrderConfirmed
+                ).not.toHaveBeenCalled();
+            }
+        );
+
+        // Without the orders feature the shop cannot see orders, so only the
+        // stage moves.
+        it('only moves the stage while the orders flag is off', async () => {
+            featureFlagService.isEnabled.mockResolvedValueOnce(false);
+
+            await service.recordToolPurchase('c1', purchase);
+
+            expect(orderRepository.create).not.toHaveBeenCalled();
+            expect(customerMarketingService.setStage).toHaveBeenCalledWith(
+                'c1',
+                workspaceId,
+                'BOUGHT_ONCE',
+                {
+                    actor: 'CLASSIFIER',
+                    reason: 'Đặt bàn 10 người 19:00 02/12',
+                    conversationId: 'conv-1',
+                }
+            );
+        });
+
+        it('ignores an unknown customer', async () => {
+            customerRepository.findOne.mockResolvedValue(null);
+
+            await service.recordToolPurchase('c9', purchase);
+
+            expect(orderRepository.create).not.toHaveBeenCalled();
+            expect(customerMarketingService.setStage).not.toHaveBeenCalled();
         });
     });
 

@@ -24,6 +24,7 @@ import { CustomerMarketingSignalService } from './customer-marketing-signal.serv
 import {
     ICustomerMarketingSignal,
     ICustomerMarketingSignalProductGroup,
+    ICustomerPurchaseSignal,
 } from '../interfaces/customer-marketing-signal.interface';
 import { getInternalAuthHeader } from '@app/common/utils/gcp-id-token.util';
 import { getInternalTokenHeader } from '@app/common/utils/ai-internal-headers.util';
@@ -40,6 +41,13 @@ interface IClassifierMessagePayload {
     ts: string;
 }
 
+interface IClassifierToolCallPayload {
+    name: string;
+    input: string;
+    output: string;
+    ts: string;
+}
+
 interface IClassifierTagDef {
     name: string;
     emoji: string | null;
@@ -51,6 +59,7 @@ interface IClassifierResponse {
     tags_to_remove?: string[];
     profile_summary?: string;
     marketing_signals?: ICustomerMarketingSignal[];
+    purchases?: ICustomerPurchaseSignal[];
     usage?: unknown;
     model?: string;
 }
@@ -210,6 +219,8 @@ export class CustomerTagClassifierTaskService {
 
         const productGroups =
             await this.marketingSignalService.listProductGroups(workspaceId);
+        const toolCalls =
+            await this.marketingSignalService.listToolCalls(conversationId);
 
         if (availableTags.length === 0) {
             this.logger.debug(
@@ -230,6 +241,12 @@ export class CustomerTagClassifierTaskService {
             // summary carries what came before them.
             conversation_summary: conversation.memorySummary ?? '',
             product_groups: productGroups,
+            tool_calls: toolCalls.map(call => ({
+                name: call.name,
+                input: call.input,
+                output: call.output,
+                ts: call.createdAt.toISOString(),
+            })),
         });
         await this.recordUsage(workspaceId, chatbot.id, conversationId, result);
 
@@ -314,11 +331,18 @@ export class CustomerTagClassifierTaskService {
             },
             result.marketing_signals ?? []
         );
+        // A booking or order a tool placed: Mua 1 lần.
+        const purchases = await this.marketingSignalService.applyPurchases(
+            customerId,
+            conversationId,
+            toolCalls,
+            result.purchases ?? []
+        );
 
         this.logger.log(
             `classify done conv=${conversationId} customer=${customerId} ` +
                 `+${(result.tags_to_add ?? []).length}/-${(result.tags_to_remove ?? []).length} ` +
-                `summary=${summary ? 'yes' : 'no'} signals=${signals}`
+                `summary=${summary ? 'yes' : 'no'} signals=${signals} purchases=${purchases}`
         );
     }
 
@@ -434,6 +458,7 @@ export class CustomerTagClassifierTaskService {
         current_summary: string;
         conversation_summary: string;
         product_groups: ICustomerMarketingSignalProductGroup[];
+        tool_calls?: IClassifierToolCallPayload[];
     }): Promise<IClassifierResponse> {
         const resp = await firstValueFrom(
             this.httpService.post(
