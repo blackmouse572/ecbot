@@ -23,11 +23,16 @@ describe('MarketingOverviewService', () => {
         optOuts: jest.fn(),
     };
     const settings = { rules: jest.fn() };
-    const helperDate = { formatToIsoDate: () => '2026-11-20' };
+    // The shop's day, as HelperDateService gives it in the app timezone (UTC).
+    const helperDate = {
+        formatToIsoDate: (date: Date) => date.toISOString().slice(0, 10),
+    };
+    const config = { get: () => 'UTC' };
     const service = new MarketingOverviewService(
         repository as any,
         settings as any,
-        helperDate as any
+        helperDate as any,
+        config as any
     );
 
     beforeEach(() => {
@@ -87,6 +92,15 @@ describe('MarketingOverviewService', () => {
                 rules: expect.objectContaining({ maxPer30Days: 3 }),
             });
         }
+    });
+
+    it('counts the send rules on the day a send would go out, as the preview does', async () => {
+        const late = new Date('2026-11-20T22:00:00.000Z');
+        await service.get('ws1', 7, late);
+
+        expect(repository.now).toHaveBeenCalledWith(
+            expect.objectContaining({ now: late, today: '2026-11-21' })
+        );
     });
 
     it('compares against the start of the chosen range', async () => {

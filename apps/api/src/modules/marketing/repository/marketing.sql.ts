@@ -146,7 +146,7 @@ export const num = (value: unknown): number => Number(value ?? 0);
 /*
  * Send rules (#505). They read the workspace's settings from `w`: `w.cap`
  * (offers per 30 days), `w.rest_after`, `w.rest_days`, and `w.today`, the
- * shop's calendar day.
+ * shop's calendar day a send made now goes out on (tomorrow after hours).
  */
 const M = ENUM_MARKETING_MESSAGE_STATUS;
 const OFFERS = `FROM marketing_messages m

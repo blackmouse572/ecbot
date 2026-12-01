@@ -40,7 +40,10 @@ export interface IMarketingAudienceCustomerFilter {
 export interface IMarketingAudienceWindow {
     workspaceId: string;
     now: Date;
-    /** The shop's calendar day of `now`, "yyyy-MM-dd". */
+    /**
+     * The shop's calendar day a send made at `now` goes out on (tomorrow
+     * after sending hours), "yyyy-MM-dd".
+     */
     today: string;
     rules: IMarketingSendRules;
 }

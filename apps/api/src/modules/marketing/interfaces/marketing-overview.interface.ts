@@ -9,7 +9,10 @@ export interface IMarketingOverviewWindow {
     now: Date;
     /** Length of the chosen range, in days. */
     days: number;
-    /** The shop's calendar day of `now`, "yyyy-MM-dd". */
+    /**
+     * The shop's calendar day a send made at `now` goes out on (tomorrow
+     * after sending hours), "yyyy-MM-dd".
+     */
     today: string;
     /** The workspace's send rules, so a row counts what its send reaches. */
     rules: IMarketingSendRules;
