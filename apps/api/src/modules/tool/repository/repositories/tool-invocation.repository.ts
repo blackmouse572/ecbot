@@ -50,6 +50,23 @@ export class ToolInvocationRepository extends EntityRepository<ToolInvocationEnt
         return counts;
     }
 
+    /** The newest successful calls in a conversation since a moment, oldest first. */
+    async findSucceededInConversationSince(
+        conversationId: string,
+        since: Date,
+        limit: number
+    ): Promise<ToolInvocationEntity[]> {
+        const newest = await this.find(
+            {
+                conversationId,
+                status: ENUM_TOOL_INVOCATION_STATUS.SUCCESS,
+                createdAt: { $gt: since },
+            },
+            { orderBy: { createdAt: 'desc' }, limit, populate: ['tool'] }
+        );
+        return newest.reverse();
+    }
+
     async findLastInvokedAt(toolId: string): Promise<Date | null> {
         const last = await this.findOne(
             { tool: { id: toolId } },

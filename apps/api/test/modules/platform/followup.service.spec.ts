@@ -56,7 +56,8 @@ function buildService(
             {} as any, // streaming
             moduleRef as any,
             {} as any, // turnContext
-            timezoneService
+            timezoneService,
+            {} as any // toolInvocationRepository
         ),
         cloudTasksClient,
         followupRepository,
@@ -124,7 +125,7 @@ describe('FollowupService', () => {
 
     it('schedule() rejects with a 400 once the conversation already has 5 pending follow-ups', async () => {
         const rows = Array.from({ length: 5 }, (_, i) =>
-            followupRow({ id: `f-${i}` })
+            followupRow({ id: `f-${i}`, reason: `reason_${i}` })
         );
         const { service, cloudTasksClient, followupRepository } =
             buildService(rows);
@@ -141,7 +142,7 @@ describe('FollowupService', () => {
 
     it('schedule() still allows scheduling with 4 pending follow-ups (below the cap)', async () => {
         const rows = Array.from({ length: 4 }, (_, i) =>
-            followupRow({ id: `f-${i}` })
+            followupRow({ id: `f-${i}`, reason: `reason_${i}` })
         );
         const { service, cloudTasksClient } = buildService(rows);
 
@@ -154,11 +155,12 @@ describe('FollowupService', () => {
     it('schedule() counts FAILED follow-ups (still pending retry) toward the cap', async () => {
         const rows = [
             ...Array.from({ length: 4 }, (_, i) =>
-                followupRow({ id: `f-${i}` })
+                followupRow({ id: `f-${i}`, reason: `reason_${i}` })
             ),
             followupRow({
                 id: 'f-failed',
                 status: ENUM_FOLLOWUP_STATUS.FAILED,
+                reason: 'reason_failed',
             }),
         ];
         const { service, cloudTasksClient } = buildService(rows);
@@ -167,6 +169,76 @@ describe('FollowupService', () => {
             service.schedule(jobData, { delayMinutes: 30 })
         ).rejects.toBeInstanceOf(BadRequestException);
         expect(cloudTasksClient.enqueue).not.toHaveBeenCalled();
+    });
+
+    it('schedule() replaces a pending follow-up with the same reason instead of stacking it', async () => {
+        const rows = [
+            followupRow({ id: 'f-old', reason: 'Payment_Check ' }),
+            followupRow({ id: 'f-other', reason: 'delivery_check' }),
+            followupRow({
+                id: 'f-elsewhere',
+                conversation: { id: 'other-conv', senderName: 'Bob' },
+            }),
+        ];
+        const { service, cloudTasksClient, followupRepository } =
+            buildService(rows);
+
+        const id = await service.schedule(jobData, { delayMinutes: 30 });
+
+        const statusOf = (rowId: string) =>
+            followupRepository.rows.find(r => r.id === rowId)?.status;
+        expect(statusOf('f-old')).toBe(ENUM_FOLLOWUP_STATUS.CANCELLED);
+        expect(cloudTasksClient.deleteTask).toHaveBeenCalledWith(
+            'followup',
+            'followup-f-old'
+        );
+        expect(statusOf('f-other')).toBe(ENUM_FOLLOWUP_STATUS.SCHEDULED);
+        expect(statusOf('f-elsewhere')).toBe(ENUM_FOLLOWUP_STATUS.SCHEDULED);
+        expect(statusOf(id)).toBe(ENUM_FOLLOWUP_STATUS.SCHEDULED);
+    });
+
+    it('schedule() keeps the old same-reason follow-up when the new enqueue fails', async () => {
+        const rows = [followupRow({ id: 'f-old' })];
+        const { service, cloudTasksClient, followupRepository } =
+            buildService(rows);
+        cloudTasksClient.enqueue.mockRejectedValue(new Error('down'));
+
+        await expect(
+            service.schedule(jobData, { delayMinutes: 30 })
+        ).rejects.toThrow('down');
+        expect(followupRepository.rows).toEqual([
+            expect.objectContaining({
+                id: 'f-old',
+                status: ENUM_FOLLOWUP_STATUS.SCHEDULED,
+            }),
+        ]);
+        expect(cloudTasksClient.deleteTask).not.toHaveBeenCalled();
+    });
+
+    it('schedule() still reports the new follow-up when cancelling the old one fails', async () => {
+        const rows = [followupRow({ id: 'f-old' })];
+        const { service, cloudTasksClient, followupRepository } =
+            buildService(rows);
+        cloudTasksClient.deleteTask.mockRejectedValue(
+            Object.assign(new Error('unavailable'), { code: 14 })
+        );
+
+        const id = await service.schedule(jobData, { delayMinutes: 30 });
+
+        expect(followupRepository.rows.map(r => r.id)).toContain(id);
+    });
+
+    it('schedule() replaces before counting, so a same-reason follow-up fits under the cap', async () => {
+        const rows = Array.from({ length: 5 }, (_, i) =>
+            followupRow({ id: `f-${i}`, reason: `reason_${i}` })
+        );
+        rows[0].reason = jobData.reason;
+        const { service, cloudTasksClient } = buildService(rows);
+
+        await expect(
+            service.schedule(jobData, { delayMinutes: 30 })
+        ).resolves.toEqual(expect.any(String));
+        expect(cloudTasksClient.enqueue).toHaveBeenCalled();
     });
 
     it("schedule() ignores another conversation's pending follow-ups when counting the cap", async () => {
@@ -307,7 +379,8 @@ describe('FollowupService', () => {
             } as any,
             {} as any,
             turnContext as any,
-            {} as any // timezoneService
+            {} as any, // timezoneService
+            {} as any // toolInvocationRepository
         );
         jest.spyOn(service as any, 'recordOutcome').mockResolvedValue(
             undefined
@@ -329,6 +402,107 @@ describe('FollowupService', () => {
             expect.objectContaining({ attachments: image })
         );
     });
+    describe('the follow-up turn', () => {
+        const scheduledRow = followupRow({
+            id: 'f-1',
+            reason: 'booking_intent',
+            prompt: 'Ask Ngoc to confirm the table for 10',
+            createdAt: new Date('2026-12-01T11:58:00Z'),
+        });
+
+        function buildFiringService(invocations: any[]) {
+            const account = {
+                id: 'acc-1',
+                type: 'telegram',
+                chatbot: { id: 'cb-1', workspace: { id: 'ws-1' } },
+            };
+            const streamChat = jest.fn().mockResolvedValue({});
+            const toolInvocationRepository = {
+                findSucceededInConversationSince: jest
+                    .fn()
+                    .mockResolvedValue(invocations),
+            };
+            const service = new FollowupService(
+                {} as any,
+                makeFollowupRepository([]) as any,
+                { findOne: jest.fn().mockResolvedValue(account) } as any,
+                { streamChat } as any,
+                {} as any,
+                { get: jest.fn().mockReturnValue({}) } as any,
+                { build: jest.fn().mockResolvedValue([]) } as any,
+                { deliver: jest.fn().mockResolvedValue({}) } as any,
+                {} as any,
+                {
+                    build: jest.fn().mockResolvedValue({ history: [] }),
+                } as any,
+                {} as any, // timezoneService
+                toolInvocationRepository as any
+            );
+            jest.spyOn(service as any, 'recordOutcome').mockResolvedValue(
+                undefined
+            );
+            return { service, streamChat, toolInvocationRepository };
+        }
+
+        it('shows the bot what tools did since the follow-up was scheduled', async () => {
+            const { service, streamChat, toolInvocationRepository } =
+                buildFiringService([
+                    {
+                        actionName: 'create_reservation',
+                        tool: { slug: 'moc-booking' },
+                        outputResult: [
+                            { text: '{"code":"MOC-WNF5","time":"19:00"}' },
+                        ],
+                        createdAt: new Date('2026-12-01T12:03:08Z'),
+                    },
+                ]);
+
+            await (service as any).generateAndDeliver(scheduledRow, jobData);
+
+            expect(
+                toolInvocationRepository.findSucceededInConversationSince
+            ).toHaveBeenCalledWith(
+                'conv-1',
+                // A day back from scheduling: the booking can come earlier in
+                // that turn, or before an earlier follow-up this one replaced.
+                new Date('2026-11-30T11:58:00Z'),
+                8
+            );
+            const message: string = streamChat.mock.calls[0][0].message;
+            expect(message).toContain(jobData.prompt);
+            expect(message).toContain('create_reservation');
+            expect(message).toContain('MOC-WNF5');
+            expect(message).toContain('end_without_reply');
+        });
+
+        it('still asks the bot to check the need is open when no tool ran', async () => {
+            const { service, streamChat } = buildFiringService([]);
+
+            await (service as any).generateAndDeliver(scheduledRow, jobData);
+
+            const message: string = streamChat.mock.calls[0][0].message;
+            expect(message).toContain(jobData.prompt);
+            expect(message).toContain('end_without_reply');
+            expect(message).not.toContain('Tools that ran');
+        });
+
+        it('keeps a long tool result short', async () => {
+            const { service, streamChat } = buildFiringService([
+                {
+                    actionName: 'search',
+                    tool: { slug: 'kb' },
+                    outputResult: { text: 'x'.repeat(5_000) },
+                    createdAt: new Date('2026-12-01T12:03:08Z'),
+                },
+            ]);
+
+            await (service as any).generateAndDeliver(scheduledRow, jobData);
+
+            const message: string = streamChat.mock.calls[0][0].message;
+            expect(message.length).toBeLessThan(1_500);
+        });
+    });
+
     describe('schedule() at a wall-clock time', () => {
         // 2026-10-13 23:50 in Asia/Ho_Chi_Minh (UTC+7).
         const askedAt = Date.parse('2026-10-13T16:50:00Z');
@@ -442,7 +616,7 @@ describe('FollowupService', () => {
 
         it('applies the pending cap to wall-clock follow-ups too', async () => {
             const rows = Array.from({ length: 5 }, (_, i) =>
-                followupRow({ id: `f-${i}` })
+                followupRow({ id: `f-${i}`, reason: `reason_${i}` })
             );
             const { service, cloudTasksClient } = buildService(rows);
 

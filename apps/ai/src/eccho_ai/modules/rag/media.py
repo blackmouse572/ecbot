@@ -16,6 +16,7 @@ from langchain_core.messages import HumanMessage
 from pydantic import BaseModel
 
 from eccho_ai.core.app_logger import get_logger
+from eccho_ai.core.sentry import report_model_failure
 from eccho_ai.core.variables import AppVars
 from eccho_ai.llm.providers.chat_model import build_chat_model
 from eccho_ai.llm.retrievers.embeddings import (
@@ -93,6 +94,7 @@ async def describe_media_image(
         reply = await model.ainvoke([message])
     except Exception as exc:  # noqa: BLE001 (any provider error: index by title alone)
         logger.warning("media_describe_failed", error=str(exc))
+        report_model_failure(exc, AppVars.VISION_MODEL)
         return None, None
     return str(reply.content or "").strip() or None, _vision_usage(reply)
 
@@ -126,6 +128,7 @@ async def _read_page_batch(images: list[bytes]) -> tuple[str | None, TokenUsage 
         reply = await model.ainvoke([HumanMessage(content=content)])
     except Exception as exc:  # noqa: BLE001 (any provider error: skip these pages)
         logger.warning("media_pdf_read_failed", error=str(exc))
+        report_model_failure(exc, AppVars.VISION_MODEL)
         return None, None
     return str(reply.content or "").strip() or None, _vision_usage(reply)
 

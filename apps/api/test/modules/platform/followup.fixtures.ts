@@ -163,6 +163,7 @@ export function followupRow(overrides: FollowupRow = {}): FollowupRow {
         triggerMessageId: null,
         status: ENUM_FOLLOWUP_STATUS.SCHEDULED,
         scheduledAt: new Date(),
+        createdAt: new Date(),
         firedAt: null,
         cancelledAt: null,
         outcomeReason: null,

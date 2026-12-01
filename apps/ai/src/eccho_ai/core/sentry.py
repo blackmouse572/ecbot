@@ -1,4 +1,5 @@
 import logging
+import time
 
 import sentry_sdk
 from sentry_sdk.integrations.logging import LoggingIntegration
@@ -7,6 +8,11 @@ from sentry_sdk.utils import BadDsn, Dsn
 from eccho_ai.core.variables import AppVars
 
 logger = logging.getLogger(__name__)
+
+# A dead or overloaded model fails on every call: one event per model in this
+# window says so without flooding Sentry or using up the error quota.
+MODEL_FAILURE_REPORT_INTERVAL_SECONDS = 600.0
+_LAST_REPORTED: dict[str, float] = {}
 
 
 def init_sentry(**options) -> bool:
@@ -43,3 +49,17 @@ def init_sentry(**options) -> bool:
     # One Sentry project serves api and ai; filter by this tag.
     sentry_sdk.set_tag("service", "ai")
     return True
+
+
+def report_model_failure(exc: BaseException, model: str) -> None:
+    """Report a model call whose failure is swallowed (the classifier,
+    guardrail, extraction, vision), at most once per model per interval."""
+    now = time.monotonic()
+    last = _LAST_REPORTED.get(model)
+    if last is not None and now - last < MODEL_FAILURE_REPORT_INTERVAL_SECONDS:
+        return
+    _LAST_REPORTED[model] = now
+    with sentry_sdk.new_scope() as scope:
+        scope.set_tag("model", model)
+        scope.fingerprint = ["model-failure", model]
+        sentry_sdk.capture_exception(exc)

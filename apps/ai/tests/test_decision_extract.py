@@ -7,6 +7,7 @@ answers.
 from __future__ import annotations
 
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 
@@ -105,7 +106,10 @@ async def test_extract_missing_field_does_not_void_the_others(async_client, patc
 
 async def test_extract_failure_returns_no_answers(async_client, patch_extract):
     patch_extract(_FakeStructured(raises=RuntimeError("provider down")))
-    resp = await async_client.post("/api/decision/extract", json=BODY)
+    with patch("sentry_sdk.capture_exception") as captured:
+        resp = await async_client.post("/api/decision/extract", json=BODY)
+
+    captured.assert_called_once()
 
     assert resp.status_code == 200
     assert resp.json()["data"]["answers"] == {}

@@ -8,6 +8,7 @@ import { MessageRepository } from '@app/modules/conversation/repository/reposito
 import { ConversationEntity } from '@app/modules/conversation/repository/entities/conversation.entity';
 import { ConversationService } from '@app/modules/conversation/services/conversation.service';
 import { ManifestBuilderService } from '@app/modules/tool/services/manifest-builder.service';
+import { ToolInvocationRepository } from '@app/modules/tool/repository/repositories/tool-invocation.repository';
 import { CloudTasksQueueClient } from '@app/worker/cloud-tasks-queue.client';
 import { IMessageAttachment } from '@app/modules/conversation/interfaces/message-media.interface';
 import {
@@ -31,6 +32,8 @@ import {
     FOLLOWUP_MIN_LEAD_MINUTES,
     FOLLOWUP_QUEUE,
     FOLLOWUP_TASK_PREFIX,
+    FOLLOWUP_TOOL_LOOKBACK_MS,
+    FOLLOWUP_TOOL_RESULTS_LIMIT,
     MAX_PENDING_FOLLOWUPS_PER_CONVERSATION,
     OUTCOME_REASON_MAX_LENGTH,
     PENDING_FOLLOWUP_STATUSES,
@@ -49,6 +52,7 @@ import { FollowupRepository } from '../repository/repositories/followup.reposito
 import { PlatformAdapterRegistry } from './platform-adapter.registry';
 import { StreamingDelivery } from './streaming-delivery.service';
 import { TurnContextService } from './turn-context.service';
+import { followupTurnMessage } from '../utils/followup-turn-message.util';
 import {
     AI_USAGE_METER,
     AiUsageMeter,
@@ -71,6 +75,7 @@ export class FollowupService {
         private readonly moduleRef: ModuleRef,
         private readonly turnContext: TurnContextService,
         private readonly timezoneService: ChatbotTimezoneService,
+        private readonly toolInvocationRepository: ToolInvocationRepository,
         @Optional()
         @Inject(AI_USAGE_METER)
         private readonly meter?: AiUsageMeter
@@ -90,12 +95,20 @@ export class FollowupService {
         // a handful of rows under a race. Acceptable here — the cap is a spam
         // backstop, not a hard invariant — but a transactional count+insert
         // would close it if that changes.
-        const pendingCount = await this.followupRepository.getTotal({
+        const pending = await this.followupRepository.find({
             conversation: data.conversationId,
             status: { $in: PENDING_FOLLOWUP_STATUSES },
             deletedAt: null,
         });
-        if (pendingCount >= MAX_PENDING_FOLLOWUPS_PER_CONVERSATION) {
+        // A new follow-up for the same reason replaces the pending one: the
+        // agent re-schedules on every turn of a topic and rarely cancels.
+        const replaced = pending.filter(f =>
+            this.sameReason(f.reason, data.reason)
+        );
+        if (
+            pending.length - replaced.length >=
+            MAX_PENDING_FOLLOWUPS_PER_CONVERSATION
+        ) {
             throw new BadRequestException(
                 'followup.schedule.error.tooManyPending'
             );
@@ -126,7 +139,24 @@ export class FollowupService {
             throw error;
         }
 
+        // Only once the new timer exists, so a failed enqueue keeps the old.
+        // The new follow-up exists either way; a failed cleanup must not
+        // tell the agent that scheduling failed.
+        for (const old of replaced) {
+            try {
+                await this.applyCancellation(old);
+            } catch (error: unknown) {
+                this.logger.warn(
+                    `followup=${old.id} not replaced by ${followup.id}: ${error instanceof Error ? error.message : String(error)}`
+                );
+            }
+        }
+
         return followup.id;
+    }
+
+    private sameReason(a: string, b: string): boolean {
+        return a.trim().toLowerCase() === b.trim().toLowerCase();
     }
 
     /**
@@ -398,6 +428,17 @@ export class FollowupService {
             });
         }
 
+        // A row-less legacy task has no scheduling time to look back from.
+        const invocations = followup
+            ? await this.toolInvocationRepository.findSucceededInConversationSince(
+                  conversationId,
+                  new Date(
+                      followup.createdAt.getTime() - FOLLOWUP_TOOL_LOOKBACK_MS
+                  ),
+                  FOLLOWUP_TOOL_RESULTS_LIMIT
+              )
+            : [];
+
         const ac = new AbortController();
         let anyPersisted = false;
         try {
@@ -407,7 +448,7 @@ export class FollowupService {
                     workspace_id: chatbot.workspace.id,
                     user_id: userId,
                     provider_id: providerId,
-                    message: prompt,
+                    message: followupTurnMessage(prompt, invocations),
                     chat_session_id: conversationId,
                     conversation_id: conversationId,
                     customer_id: customerId,

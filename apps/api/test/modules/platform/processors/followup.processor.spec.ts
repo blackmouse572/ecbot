@@ -32,6 +32,9 @@ function makeService(overrides: any = {}) {
             memoryStub(overrides.messageRepository)
         ),
         {} as any, // timezoneService
+        overrides.toolInvocationRepository ?? {
+            findSucceededInConversationSince: jest.fn().mockResolvedValue([]),
+        },
         // `meter: null` builds the service without one — the public build.
         overrides.meter === null
             ? undefined
@@ -228,7 +231,7 @@ describe('FollowupService.fire', () => {
         await service.fire({ ...baseData, followupId: 'f-1' });
 
         const params = streamChat.mock.calls[0][0];
-        expect(params.message).toBe('check payment');
+        expect(params.message).toMatch(/^check payment\n/);
         expect(params.conversation_id).toBe('conv-1');
         expect(params.history).toEqual([
             { role: 'user', content: 'hi there' },

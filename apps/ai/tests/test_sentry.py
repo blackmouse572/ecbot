@@ -9,7 +9,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sentry_sdk.transport import Transport
 
-from eccho_ai.core.sentry import init_sentry
+from eccho_ai.core import sentry as sentry_module
+from eccho_ai.core.sentry import init_sentry, report_model_failure
 from eccho_ai.core.variables import AppVars
 from eccho_ai.middlewares.app_middleware import RequestLogicMiddleware
 from eccho_ai.modules.chat.stream_pipeline import events_to_ui_parts
@@ -111,3 +112,19 @@ async def test_reports_a_failed_chat_stream(sentry_events):
     exc = sentry_events[0]["exception"]["values"][-1]
     assert exc["type"] == "RuntimeError"
     assert exc["value"] == "model provider down"
+
+
+def test_a_failing_model_is_reported_once_per_interval(sentry_events, monkeypatch):
+    # A dead model fails on every call: one event says so without flooding
+    # Sentry or burning the error quota.
+    now = [1000.0]
+    monkeypatch.setattr(sentry_module.time, "monotonic", lambda: now[0])
+    for _ in range(5):
+        report_model_failure(RuntimeError("gone"), "z-ai/glm-5.3-flash")
+    report_model_failure(RuntimeError("gone"), "other/model")
+    assert len(sentry_events) == 2
+    assert sentry_events[0]["tags"]["model"] == "z-ai/glm-5.3-flash"
+
+    now[0] += sentry_module.MODEL_FAILURE_REPORT_INTERVAL_SECONDS + 1
+    report_model_failure(RuntimeError("still gone"), "z-ai/glm-5.3-flash")
+    assert len(sentry_events) == 3
