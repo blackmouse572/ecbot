@@ -46,7 +46,7 @@ export enum ENUM_MARKETING_AUDIENCE_EXCLUSION {
     PAUSED = 'PAUSED',
     /** "Tạm hoãn" on a product group the audience is about. */
     DEFERRED = 'DEFERRED',
-    /** "Đã nhận ưu đãi khác hôm nay": another send reached them today. */
+    /** "Đã có ưu đãi khác trong ngày": another send reached them today. */
     OFFERED_TODAY = 'OFFERED_TODAY',
     /** Already had the most offers allowed in 30 days. */
     CAPPED = 'CAPPED',
