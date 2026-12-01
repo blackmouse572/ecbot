@@ -68,7 +68,10 @@ export const FlowStepFields: FC<FlowStepFieldsProps> = ({
             value={String(step.message ?? 0)}
             onValueChange={(value) => onChange({ message: Number(value) })}
           >
-            <Select.Trigger className="w-24" aria-label={label}>
+            <Select.Trigger
+              className="w-auto min-w-24 whitespace-nowrap"
+              aria-label={label}
+            >
               <Select.Value />
             </Select.Trigger>
             <Select.Content>

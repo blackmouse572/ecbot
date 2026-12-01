@@ -1,13 +1,15 @@
 import { channelOf } from "@/components/platform-icon/channel-catalog";
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
-import { InlineTip, Tabs, Text } from "@medusajs/ui";
+import { clx, InlineTip, Tabs, Text } from "@medusajs/ui";
 import { useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  MARKETING_PREVIEW_CHANNELS,
+  MARKETING_PREVIEW_CHAT,
+} from "../../constants";
 import type { MarketingButtonFormData } from "../../schemas";
 
-const CHANNELS = ["FACEBOOK_PAGE", "INSTAGRAM_PAGE", "ZALO_PAGE"] as const;
-
-type PreviewChannel = (typeof CHANNELS)[number];
+type PreviewChannel = (typeof MARKETING_PREVIEW_CHANNELS)[number];
 
 type MessagePreviewProps = {
   text: string;
@@ -15,8 +17,9 @@ type MessagePreviewProps = {
 };
 
 /**
- * "Xem trước": the message as one customer gets it on each channel.
- * Messenger and Instagram show the buttons; Zalo gets link lines.
+ * "Xem trước": the message as one customer gets it on each channel, drawn
+ * the way that channel's chat draws it. Messenger and Instagram show the
+ * buttons; Zalo gets link lines.
  */
 export const MessagePreview: FC<MessagePreviewProps> = ({ text, buttons }) => {
   const { t } = useTranslation();
@@ -29,6 +32,7 @@ export const MessagePreview: FC<MessagePreviewProps> = ({ text, buttons }) => {
   const named = buttons.filter((b) => b.label.trim());
   const isZalo = channel === "ZALO_PAGE";
   const links = named.filter((b) => b.kind === "URL" && b.value.trim());
+  const chat = MARKETING_PREVIEW_CHAT[channel];
 
   return (
     <div className="flex flex-col gap-y-3">
@@ -37,11 +41,11 @@ export const MessagePreview: FC<MessagePreviewProps> = ({ text, buttons }) => {
       </Text>
       <Tabs
         value={channel}
-        // SAFETY: the triggers are CHANNELS.
+        // SAFETY: the triggers are MARKETING_PREVIEW_CHANNELS.
         onValueChange={(value) => setChannel(value as PreviewChannel)}
       >
         <Tabs.List>
-          {CHANNELS.map((value) => (
+          {MARKETING_PREVIEW_CHANNELS.map((value) => (
             <Tabs.Trigger key={value} value={value} className="gap-x-1.5">
               <PlatformIcon type={value} />
               {channelOf(value).label}
@@ -49,28 +53,46 @@ export const MessagePreview: FC<MessagePreviewProps> = ({ text, buttons }) => {
           ))}
         </Tabs.List>
       </Tabs>
-      <div className="bg-ui-bg-subtle shadow-borders-base flex flex-col gap-y-2 rounded-lg p-4">
-        <div className="bg-ui-fg-interactive text-ui-fg-on-color txt-small max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-3">
-          {filled.trim() || " "}
-          {isZalo &&
-            links.map((b, i) => (
-              <span key={i} className="block">
-                {`${b.label}: ${b.value}`}
-              </span>
-            ))}
-        </div>
-        {!isZalo && named.length > 0 && (
-          <div className="bg-ui-bg-base shadow-borders-base flex max-w-[85%] flex-col gap-y-1.5 rounded-xl p-2">
-            {named.map((b, i) => (
-              <span
-                key={i}
-                className="shadow-borders-base txt-compact-small-plus rounded-md py-1.5 text-center"
-              >
-                {b.label}
-              </span>
-            ))}
+      <div
+        data-testid="message-preview"
+        data-channel={channel}
+        className={clx("shadow-borders-base rounded-xl px-3 py-4", chat.chat)}
+      >
+        <div className="flex items-end gap-x-2">
+          {/* The message comes from the shop's page on this channel. */}
+          <PlatformIcon type={channel} size={24} className="shrink-0" />
+          <div className="flex max-w-[240px] flex-col gap-y-1">
+            <div
+              className={clx(
+                "txt-small whitespace-pre-wrap px-3 py-2",
+                chat.bubble,
+              )}
+            >
+              {filled.trim() || " "}
+              {isZalo &&
+                links.map((b, i) => (
+                  <span key={i} className="mt-2 block">
+                    {`${b.label}: ${b.value}`}
+                  </span>
+                ))}
+            </div>
+            {!isZalo && named.length > 0 && (
+              <div className={chat.buttons}>
+                {named.map((b, i) => (
+                  <span
+                    key={i}
+                    className={clx(
+                      "txt-compact-small-plus block px-3 py-2 text-center",
+                      chat.button,
+                    )}
+                  >
+                    {b.label}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
-        )}
+        </div>
       </div>
       {isZalo && named.length > 0 && (
         <InlineTip label={t("marketing.custom.message.zaloLabel")}>

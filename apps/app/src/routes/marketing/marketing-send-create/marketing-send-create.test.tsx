@@ -17,7 +17,7 @@ vi.mock("@/hooks/use-workspace-params", () => ({
 }));
 
 vi.mock("@/hooks/api/marketing-sends", () => ({
-  useMarketingAudiencePreview: () => ({
+  useMarketingAudiencePreview: (_ws: string, body: object) => ({
     preview: {
       count: 48,
       excluded: {
@@ -28,7 +28,13 @@ vi.mock("@/hooks/api/marketing-sends", () => ({
           { reason: "CAPPED", count: 0 },
         ],
       },
-      channels: [{ platform: "FACEBOOK_PAGE", count: 30 }],
+      // Unticking a customer leaves 29 of the 30 on Facebook.
+      channels: [
+        {
+          platform: "FACEBOOK_PAGE",
+          count: "excludedCustomerIds" in body ? 29 : 30,
+        },
+      ],
     },
     isLoading: false,
     isError: false,
@@ -248,6 +254,8 @@ describe("MarketingSendCreate", () => {
     expect(await screen.findByText("Gửi 48 khách, trừ 1 khách")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Xong" }));
+    // The chip shows how many of the channel's customers stay ticked.
+    expect(await screen.findByText("29/30")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Gửi và bật tự gửi" }));
 
     await waitFor(() =>

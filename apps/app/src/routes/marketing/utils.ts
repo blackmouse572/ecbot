@@ -49,3 +49,16 @@ export const sendStatus = (send: {
 /** Share of `part` in `whole`, 0 when nothing was sent. */
 export const rate = (part: number, whole: number) =>
   whole > 0 ? part / whole : 0;
+
+/**
+ * A row's count once the shop unticked some customers: "1/3" when only
+ * some of them stay ticked, else the count alone.
+ */
+export const pickedOf = (
+  picked: number | undefined,
+  total: number,
+  format: (value: number) => string,
+) =>
+  picked === undefined || picked === total
+    ? format(total)
+    : `${format(picked)}/${format(total)}`;

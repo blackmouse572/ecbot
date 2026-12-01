@@ -20,6 +20,7 @@ import {
 } from "../../marketing-send-create/components/send-customers-drawer";
 import type { MarketingCustomSendFormData } from "../../schemas";
 import type { CustomerPick } from "../../types";
+import { pickedOf } from "../../utils";
 import {
   audienceOf,
   pagesOf,
@@ -217,7 +218,18 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
                             : "text-ui-fg-muted line-through",
                         )}
                       >
-                        {f.number(row.count)}
+                        {on
+                          ? pickedOf(
+                              // Still loading: the total, not 0 ticked.
+                              picking && preview
+                                ? (preview.pages.find(
+                                    (p) => p.accountId === row.accountId,
+                                  )?.count ?? 0)
+                                : undefined,
+                              row.count,
+                              f.number,
+                            )
+                          : f.number(row.count)}
                       </span>
                       <ChevronRightMini
                         className={clx("text-ui-fg-muted", !on && "invisible")}
