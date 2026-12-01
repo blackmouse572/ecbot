@@ -121,7 +121,17 @@ export class HistoryImportService {
             } as Partial<AccountHistoryImportEntity>);
         }
 
-        await this.schedule(historyImport.id, 0);
+        try {
+            await this.schedule(historyImport.id, 0);
+        } catch (err) {
+            // Never leave an import "waiting" with no task behind it.
+            await this.finish(
+                historyImport,
+                ENUM_ACCOUNT_HISTORY_IMPORT_STATUS.FAILED,
+                'could not queue the first step'
+            );
+            throw err;
+        }
         return historyImport;
     }
 
@@ -272,8 +282,15 @@ export class HistoryImportService {
         await this.repository.flush();
 
         const waited = Date.now() - job.createdAt.getTime();
-        // Past the limit the import stays waiting; choosing it again restarts it.
-        if (waited >= HISTORY_IMPORT_WAIT_GIVE_UP_MS) return;
+        // Past the limit it ends, so choosing it again restarts it.
+        if (waited >= HISTORY_IMPORT_WAIT_GIVE_UP_MS) {
+            await this.finish(
+                job,
+                ENUM_ACCOUNT_HISTORY_IMPORT_STATUS.FAILED,
+                'no agent was linked to the channel'
+            );
+            return;
+        }
         await this.schedule(
             job.id,
             waited < HISTORY_IMPORT_WAIT_FAST_FOR_MS

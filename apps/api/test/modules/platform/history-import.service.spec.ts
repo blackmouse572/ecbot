@@ -166,6 +166,17 @@ describe('HistoryImportService', () => {
             );
         });
 
+        it('marks the import failed when its first step cannot be queued', async () => {
+            const created = makeJob({ status: STATUS.WAITING_AGENT });
+            repository.create.mockResolvedValue(created);
+            cloudTasks.enqueue.mockRejectedValueOnce(new Error('queue down'));
+
+            await expect(
+                service.start(makeAccount() as any, 90)
+            ).rejects.toThrow('queue down');
+            expect(created.status).toBe(STATUS.FAILED);
+        });
+
         it('restarts a finished import from scratch', async () => {
             const old = makeJob({
                 status: STATUS.DONE,
@@ -204,7 +215,7 @@ describe('HistoryImportService', () => {
             expect(delay).toBeLessThanOrEqual(60 * 1000);
         });
 
-        it('stops polling for an agent after three days', async () => {
+        it('gives up after three days without an agent, so it can be started again', async () => {
             job = makeJob({
                 status: STATUS.WAITING_AGENT,
                 account: makeAccount(false),
@@ -214,6 +225,12 @@ describe('HistoryImportService', () => {
             await service.runChunk('imp-1');
 
             expect(cloudTasks.enqueue).not.toHaveBeenCalled();
+            expect(job.status).toBe(STATUS.FAILED);
+
+            repository.findByAccount.mockResolvedValue(job);
+            await expect(
+                service.start(makeAccount() as any, 90)
+            ).resolves.toMatchObject({ status: STATUS.WAITING_AGENT });
         });
 
         it('replays every message as history and counts what it added', async () => {
