@@ -12,18 +12,18 @@ This document covers seeding only. For MikroORM schema migrations (`db:migrate:*
 - [Overview](#overview)
 - [Table of Contents](#table-of-contents)
 - [Modules](#modules)
-  - [Migration Module](#migration-module)
-  - [Seed Modules](#seed-modules)
+    - [Migration Module](#migration-module)
+    - [Seed Modules](#seed-modules)
 - [Running Seeds](#running-seeds)
 - [Data Seed](#data-seed)
-  - [API Key Seed](#api-key-seed)
-  - [Country Seed](#country-seed)
-  - [Role Seed](#role-seed)
-  - [User Seed](#user-seed)
+    - [API Key Seed](#api-key-seed)
+    - [Country Seed](#country-seed)
+    - [Role Seed](#role-seed)
+    - [User Seed](#user-seed)
 - [Template Seed](#template-seed)
-- [Skill Seed](#skill-seed)
+- [Data scripts in Admin](#data-scripts-in-admin)
 - [Creating Custom Seeds](#creating-custom-seeds)
-  - [Testing Seeds](#testing-seeds)
+    - [Testing Seeds](#testing-seeds)
 
 # Modules
 
@@ -65,7 +65,9 @@ async function bootstrap() {
     // This entrypoint only runs seed commands (`nestjs-command seed:*`);
     // schema migrations go through the mikro-orm CLI and are unaffected.
     if (process.env.NODE_ENV === 'production') {
-        console.error('Refusing to run seeds with NODE_ENV=production. Seeds insert demo data.');
+        console.error(
+            'Refusing to run seeds with NODE_ENV=production. Seeds insert demo data.'
+        );
         process.exit(1);
     }
 
@@ -128,27 +130,27 @@ Countries are seeded before users (users reference a country), and roles are see
 
 Seeds the database with API keys for different access levels. Key and secret are **generated at seed time and logged once** — they are not hardcoded and cannot be read back afterwards. Some keys can instead be **pinned** from an existing environment variable, so the value stays reproducible without introducing seed-only config:
 
-| Name                              | Type    | Value                                                                          |
-| ---------------------------------- | ------- | ------------------------------------------------------------------------------ |
-| Api Key Default Migration          | DEFAULT | generated                                                                       |
-| Api Key System Migration           | SYSTEM  | generated                                                                       |
-| AI Service System Key Migration    | SYSTEM  | pinned from `AI_SERVICE_API_KEY` + `AI_SERVICE_API_SECRET`, if both are set     |
-| Cloud Tasks System Key Migration   | SYSTEM  | pinned from `CLOUD_TASKS_SYSTEM_API_KEY` (`key:secret` form), if set            |
-| Web Public Key Migration           | PUBLIC  | generated — shipped in the browser bundle, only reaches `@ApiKeyPublicProtected()` routes |
+| Name                             | Type    | Value                                                                                     |
+| -------------------------------- | ------- | ----------------------------------------------------------------------------------------- |
+| Api Key Default Migration        | DEFAULT | generated                                                                                 |
+| Api Key System Migration         | SYSTEM  | generated                                                                                 |
+| AI Service System Key Migration  | SYSTEM  | pinned from `AI_SERVICE_API_KEY` + `AI_SERVICE_API_SECRET`, if both are set               |
+| Cloud Tasks System Key Migration | SYSTEM  | pinned from `CLOUD_TASKS_SYSTEM_API_KEY` (`key:secret` form), if set                      |
+| Web Public Key Migration         | PUBLIC  | generated — shipped in the browser bundle, only reaches `@ApiKeyPublicProtected()` routes |
 
 For a pinned key, if the environment variable is unset the seed falls back to generating a random pair instead. Re-running the seed is safe: an existing key with the same `name` is left untouched and skipped.
 
 Generated values:
 
 - Api Key Default Migration
-  - Key: `<generated at seed time>`
-  - Secret: `<generated at seed time>`
+    - Key: `<generated at seed time>`
+    - Secret: `<generated at seed time>`
 - Api Key System Migration
-  - Key: `<generated at seed time>`
-  - Secret: `<generated at seed time>`
+    - Key: `<generated at seed time>`
+    - Secret: `<generated at seed time>`
 - Web Public Key Migration
-  - Key: `<generated at seed time>`
-  - Secret: `<generated at seed time>`
+    - Key: `<generated at seed time>`
+    - Secret: `<generated at seed time>`
 
 Commands:
 
@@ -214,13 +216,13 @@ pnpm user:create --email you@example.com          # generates a password and pri
 pnpm user:create --email ops@example.com --role admin --name "Ops" --country SG
 ```
 
-| Option       | Default                          | Notes                                                                         |
-| ------------ | -------------------------------- | ----------------------------------------------------------------------------- |
-| `--email`    | required                         | Lowercased; refused if an account already exists                              |
-| `--password` | generated                        | Needs 8+ characters with an uppercase letter, a lowercase letter and a digit  |
-| `--role`     | `superadmin`                     | Any role name from `seed:role`                                                |
-| `--name`     | the part of the email before `@` |                                                                               |
-| `--country`  | `VN`                             | ISO alpha-2 code                                                              |
+| Option       | Default                          | Notes                                                                        |
+| ------------ | -------------------------------- | ---------------------------------------------------------------------------- |
+| `--email`    | required                         | Lowercased; refused if an account already exists                             |
+| `--password` | generated                        | Needs 8+ characters with an uppercase letter, a lowercase letter and a digit |
+| `--role`     | `superadmin`                     | Any role name from `seed:role`                                               |
+| `--name`     | the part of the email before `@` |                                                                              |
+| `--country`  | `VN`                             | ISO alpha-2 code                                                             |
 
 The account goes through the same creation path as public sign-up, then is marked email-verified, with a password-history entry and an audit row that holds only the user id. It runs against the database in `DATABASE_URL` and needs the role and country seeds. A password typed on the command line lands in your shell history, so prefer the generated one for production and change it after signing in.
 
@@ -242,17 +244,23 @@ pnpm --filter api migrate:template
 pnpm --filter api rollback:template
 ```
 
-# Skill Seed
+# Data scripts in Admin
 
-**File**: `src/migration/seeds/migration.skill.seed.ts`
+One-off data scripts that must run on a live database (deploys run no CLI) live in `src/modules/maintenance/scripts/`, not here. A super admin runs them from Admin > Scripts, which calls:
 
-Seeds the built-in, workspace-agnostic skill templates (`BUILTIN_SKILLS`) used by the chatbot skill library. It is not part of the default `migrate:seed` chain — run it on its own:
+- `GET /v1/admin/maintenance/scripts`: each script, whether it can do a dry run, and its last run.
+- `POST /v1/admin/maintenance/scripts/:script/run` with `{ "dryRun": true }` or `{}`.
 
-```bash
-pnpm --filter api seed:skill
-```
+| Script                        | What it does                                                                             | Dry run |
+| ----------------------------- | ---------------------------------------------------------------------------------------- | ------- |
+| `account-webhook-resubscribe` | Subscribes connected Facebook Pages and Instagram accounts to the current webhook fields | no      |
+| `account-token-reencrypt`     | Re-encrypts account platform tokens into the `v1:` envelope                              | yes     |
+| `rag-private-bucket`          | Moves RAG files from the public bucket to the private bucket                             | yes     |
+| `builtin-skill`               | Adds missing built-in skill templates (`BUILTIN_SKILLS`)                                 | no      |
 
-A separate `smoke:skill` command (`migration.skill.smoke.ts`) exercises the skill clone/attach/admin-CRUD flows end-to-end against a real database and S3 bucket; it's a manual diagnostic, not a data seed.
+A run happens inside the request (Cloud Run allows 600s), one at a time per script (Redis lock), and is logged as an activity (subject `UTILITIES`, action `manage`). Every script must be safe to run again, so a run cut off by the timeout finishes on the next press. To add one, implement `IMaintenanceScript`, add the key to `ENUM_MAINTENANCE_SCRIPT`, list the class in `SCRIPTS` in `maintenance.module.ts`, and add its title in the admin app.
+
+`smoke:skill` (`migration.skill.smoke.ts`) exercises the skill clone/attach/admin-CRUD flows end-to-end against a real database and S3 bucket; it's a manual diagnostic, not a data seed.
 
 # Creating Custom Seeds
 

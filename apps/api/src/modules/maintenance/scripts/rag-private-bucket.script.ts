@@ -4,13 +4,14 @@ import { AwsS3Service } from '@app/modules/aws/services/aws.s3.service';
 import { RAGEntity } from '@app/modules/rag/repository/entities/rag.entity';
 import { RAGRepository } from '@app/modules/rag/repository/repositories/rag.repository';
 import { EntityManager } from '@mikro-orm/postgresql';
-import { Injectable } from '@nestjs/common';
-import { Command, Option } from 'nestjs-command';
+import { Injectable, Logger } from '@nestjs/common';
+import { ENUM_MAINTENANCE_SCRIPT } from '../enums/maintenance.enum';
+import { IMaintenanceScript } from '../interfaces/maintenance.interface';
 
-export interface IRagPrivateBucketCounts {
+type IRagPrivateBucketCounts = {
     moved: number;
     failed: number;
-}
+};
 
 const PUBLIC = { access: ENUM_AWS_S3_ACCESSIBILITY.PUBLIC };
 const PRIVATE = { access: ENUM_AWS_S3_ACCESSIBILITY.PRIVATE };
@@ -23,14 +24,20 @@ const PRIVATE = { access: ENUM_AWS_S3_ACCESSIBILITY.PRIVATE };
  * that stopped after the public delete finishes from the private copy.
  */
 @Injectable()
-export class MigrationRagPrivateBucketSeed {
+export class MaintenanceRagPrivateBucketScript implements IMaintenanceScript {
+    readonly key = ENUM_MAINTENANCE_SCRIPT.RAG_PRIVATE_BUCKET;
+    readonly supportsDryRun = true;
+    private readonly logger = new Logger(
+        MaintenanceRagPrivateBucketScript.name
+    );
+
     constructor(
         private readonly em: EntityManager,
         private readonly ragRepository: RAGRepository,
         private readonly awsS3Service: AwsS3Service
     ) {}
 
-    async moveToPrivate(dryRun: boolean): Promise<IRagPrivateBucketCounts> {
+    async run(dryRun: boolean): Promise<IRagPrivateBucketCounts> {
         const counts: IRagPrivateBucketCounts = { moved: 0, failed: 0 };
         // Global EM is disallowed (allowGlobalContext=false).
         const em = this.em.fork();
@@ -55,8 +62,8 @@ export class MigrationRagPrivateBucketSeed {
             const stored = await this.copyToPrivate(rag);
             if (!stored) {
                 counts.failed++;
-                process.stderr.write(
-                    `rag ${rag.id}: ${rag.attachment.key} found in neither bucket, row left as is\n`
+                this.logger.warn(
+                    `rag ${rag.id}: ${rag.attachment.key} found in neither bucket, row left as is`
                 );
                 continue;
             }
@@ -86,25 +93,5 @@ export class MigrationRagPrivateBucketSeed {
         );
         await this.awsS3Service.deleteItem(key, PUBLIC);
         return stored;
-    }
-
-    @Command({
-        command: 'rag:move-to-private',
-        describe: 'move RAG files from the public bucket to the private bucket',
-    })
-    async move(
-        @Option({
-            name: 'dry-run',
-            type: 'boolean',
-            default: false,
-            describe: 'report the count without copying or writing',
-        })
-        dryRun: boolean
-    ): Promise<void> {
-        const counts = await this.moveToPrivate(dryRun);
-        // stdout, not the Nest logger: `cli.ts` limits it to error/fatal.
-        process.stdout.write(
-            `${dryRun ? '[dry-run] would move' : 'moved'}: ${counts.moved}, failed: ${counts.failed}\n`
-        );
     }
 }

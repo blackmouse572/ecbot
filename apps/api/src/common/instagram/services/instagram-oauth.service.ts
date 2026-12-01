@@ -169,7 +169,7 @@ export class InstagramOAuthService implements IOAuthPlatformService {
         return response.data;
     }
 
-    /** Also run again for connected accounts by account:resubscribe-webhooks. */
+    /** Also run again for connected accounts by the account-webhook-resubscribe script (Admin > Scripts). */
     async subscribeWebhooks(accessToken: string): Promise<void> {
         try {
             await this.httpService.axiosRef.post(

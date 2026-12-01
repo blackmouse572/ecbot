@@ -1,35 +1,40 @@
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import { compileSkill } from '@repo/agent-blueprint';
-import { Command } from 'nestjs-command';
 import { ENUM_AWS_S3_ACCESSIBILITY } from 'src/modules/aws/enums/aws.enum';
 import { AwsS3Service } from 'src/modules/aws/services/aws.s3.service';
 import { BUILTIN_SKILLS } from 'src/modules/skill/constants/builtin-skills.constant';
 import { ENUM_SKILL_FORMAT } from 'src/modules/skill/enums/skill-format.enum';
 import { ENUM_SKILL_STATUS } from 'src/modules/skill/enums/skill-status.enum';
 import { SkillEntity } from 'src/modules/skill/repository/entities/skill.entity';
+import { ENUM_MAINTENANCE_SCRIPT } from '../enums/maintenance.enum';
+import { IMaintenanceScript } from '../interfaces/maintenance.interface';
 
 const S3_PRIVATE = { access: ENUM_AWS_S3_ACCESSIBILITY.PRIVATE };
 
+/** Adds the built-in skill templates a workspace starts a skill from. Only missing slugs are created. */
 @Injectable()
-export class MigrationSkillSeed {
+export class MaintenanceBuiltinSkillScript implements IMaintenanceScript {
+    readonly key = ENUM_MAINTENANCE_SCRIPT.BUILTIN_SKILL;
+    readonly supportsDryRun = false;
+
     constructor(
         private readonly em: EntityManager,
         private readonly awsS3Service: AwsS3Service
     ) {}
 
-    @Command({
-        command: 'seed:skill',
-        describe: 'seed builtin skill templates',
-    })
-    async seeds(): Promise<void> {
+    async run(): Promise<{ created: number; skipped: number }> {
+        const counts = { created: 0, skipped: 0 };
         const em = this.em.fork();
         for (const template of BUILTIN_SKILLS) {
             const existing = await em.findOne(SkillEntity, {
                 slug: template.slug,
                 workspace: null,
             });
-            if (existing) continue;
+            if (existing) {
+                counts.skipped++;
+                continue;
+            }
 
             const key = `skills/builtin/${template.slug}.md`;
             const body = compileSkill({
@@ -65,11 +70,10 @@ export class MigrationSkillSeed {
                 },
             } as any);
             em.persist(skill);
+            counts.created++;
         }
         await em.flush();
-    }
 
-    async remove(): Promise<void> {
-        await this.em.nativeDelete(SkillEntity, { workspace: null });
+        return counts;
     }
 }

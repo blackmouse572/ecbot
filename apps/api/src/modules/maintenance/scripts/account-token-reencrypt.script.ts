@@ -7,18 +7,22 @@ import { AccountRepository } from '@app/modules/account/repository/repositories/
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { Command, Option } from 'nestjs-command';
+import { ENUM_MAINTENANCE_SCRIPT } from '../enums/maintenance.enum';
+import { IMaintenanceScript } from '../interfaces/maintenance.interface';
 
-export interface IAccountTokenReencryptCounts {
+type IAccountTokenReencryptCounts = {
     legacy: number;
     plaintext: number;
     alreadyEnveloped: number;
-}
+};
 
 const TOKEN_FIELDS = ['accessToken', 'refreshToken'] as const;
 
 @Injectable()
-export class MigrationAccountTokenReencryptSeed {
+export class MaintenanceAccountTokenReencryptScript implements IMaintenanceScript {
+    readonly key = ENUM_MAINTENANCE_SCRIPT.ACCOUNT_TOKEN_REENCRYPT;
+    readonly supportsDryRun = true;
+
     constructor(
         private readonly em: EntityManager,
         private readonly accountRepository: AccountRepository,
@@ -60,9 +64,7 @@ export class MigrationAccountTokenReencryptSeed {
               };
     }
 
-    async reencryptTokens(
-        dryRun: boolean
-    ): Promise<IAccountTokenReencryptCounts> {
+    async run(dryRun: boolean): Promise<IAccountTokenReencryptCounts> {
         const counts: IAccountTokenReencryptCounts = {
             legacy: 0,
             plaintext: 0,
@@ -118,32 +120,5 @@ export class MigrationAccountTokenReencryptSeed {
         }
 
         return counts;
-    }
-
-    @Command({
-        command: 'account:reencrypt-tokens',
-        describe: 're-encrypt account platform tokens into the v1 envelope',
-    })
-    async reencrypt(
-        @Option({
-            name: 'dry-run',
-            type: 'boolean',
-            default: false,
-            describe: 'report the counts without writing',
-        })
-        dryRun: boolean
-    ): Promise<void> {
-        const counts = await this.reencryptTokens(dryRun);
-
-        // Written to stdout, not the Nest logger: `cli.ts` restricts the
-        // application logger to error/fatal, and the counts are this
-        // command's whole output.
-        process.stdout.write(
-            `${dryRun ? '[dry-run] ' : ''}legacy re-encrypted: ${
-                counts.legacy
-            }, plaintext encrypted: ${
-                counts.plaintext
-            }, already enveloped token values: ${counts.alreadyEnveloped}\n`
-        );
     }
 }

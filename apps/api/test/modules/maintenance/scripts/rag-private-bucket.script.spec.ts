@@ -1,15 +1,15 @@
 import { ENUM_AWS_S3_ACCESSIBILITY } from 'src/modules/aws/enums/aws.enum';
-import { MigrationRagPrivateBucketSeed } from 'src/migration/seeds/migration.rag-private-bucket.seed';
+import { MaintenanceRagPrivateBucketScript } from 'src/modules/maintenance/scripts/rag-private-bucket.script';
 
 const PUBLIC = { access: ENUM_AWS_S3_ACCESSIBILITY.PUBLIC };
 const PRIVATE = { access: ENUM_AWS_S3_ACCESSIBILITY.PRIVATE };
 
 // RAG files uploaded before the private bucket sit at guessable public URLs.
-describe('MigrationRagPrivateBucketSeed', () => {
+describe('MaintenanceRagPrivateBucketScript', () => {
     let rows: any[];
     let ragRepository: { find: jest.Mock; save: jest.Mock };
     let s3: Record<string, jest.Mock>;
-    let seed: MigrationRagPrivateBucketSeed;
+    let seed: MaintenanceRagPrivateBucketScript;
     const forked = { id: 'forked-em' };
 
     beforeEach(() => {
@@ -44,7 +44,7 @@ describe('MigrationRagPrivateBucketSeed', () => {
             deleteItem: jest.fn().mockResolvedValue(undefined),
             checkItem: jest.fn(),
         };
-        seed = new MigrationRagPrivateBucketSeed(
+        seed = new MaintenanceRagPrivateBucketScript(
             { fork: () => forked } as any,
             ragRepository as any,
             s3 as any
@@ -52,7 +52,7 @@ describe('MigrationRagPrivateBucketSeed', () => {
     });
 
     it('only picks rows still stored in the public bucket', async () => {
-        await seed.moveToPrivate(false);
+        await seed.run(false);
 
         expect(ragRepository.find).toHaveBeenCalledWith(
             { attachment: { bucket: 'pub' } },
@@ -61,7 +61,7 @@ describe('MigrationRagPrivateBucketSeed', () => {
     });
 
     it('copies to the private bucket, deletes the public object, then updates the row', async () => {
-        const counts = await seed.moveToPrivate(false);
+        const counts = await seed.run(false);
 
         expect(s3.getItemBuffer).toHaveBeenCalledWith(
             'rag/w1/c1/a.pdf',
@@ -91,12 +91,12 @@ describe('MigrationRagPrivateBucketSeed', () => {
     it('refuses to run when both buckets are the same one', async () => {
         s3.getConfig.mockReturnValue({ bucket: 'one' });
 
-        await expect(seed.moveToPrivate(false)).rejects.toThrow();
+        await expect(seed.run(false)).rejects.toThrow();
         expect(s3.deleteItem).not.toHaveBeenCalled();
     });
 
     it('writes nothing under --dry-run', async () => {
-        const counts = await seed.moveToPrivate(true);
+        const counts = await seed.run(true);
 
         expect(s3.putItem).not.toHaveBeenCalled();
         expect(s3.deleteItem).not.toHaveBeenCalled();
@@ -112,7 +112,7 @@ describe('MigrationRagPrivateBucketSeed', () => {
             completedUrl: 'https://priv/rag/w1/c1/a.pdf',
         });
 
-        const counts = await seed.moveToPrivate(false);
+        const counts = await seed.run(false);
 
         expect(s3.checkItem).toHaveBeenCalledWith('rag/w1/c1/a.pdf', PRIVATE);
         expect(s3.putItem).not.toHaveBeenCalled();
@@ -124,7 +124,7 @@ describe('MigrationRagPrivateBucketSeed', () => {
         s3.getItemBuffer.mockRejectedValue(new Error('NoSuchKey'));
         s3.checkItem.mockRejectedValue(new Error('NotFound'));
 
-        const counts = await seed.moveToPrivate(false);
+        const counts = await seed.run(false);
 
         expect(ragRepository.save).not.toHaveBeenCalled();
         expect(counts).toEqual({ moved: 0, failed: 1 });
