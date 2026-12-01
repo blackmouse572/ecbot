@@ -19,7 +19,7 @@ export enum ENUM_MARKETING_SKIP_REASON {
     /** Paced past the shop's closing hour that day, so it was not sent. */
     SEND_HOURS_ENDED = 'SEND_HOURS_ENDED',
     /**
-     * "Đã nhận ưu đãi khác hôm nay": another send planned an offer for them
+     * "Đã có ưu đãi khác trong ngày": another send planned an offer for them
      * the same day at the same moment. Not retried (one offer a day).
      */
     OFFERED_TODAY = 'OFFERED_TODAY',
