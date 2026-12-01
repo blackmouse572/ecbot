@@ -23,10 +23,7 @@ jest.mock('@app/common/utils/gcp-id-token.util', () => ({
 describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () => {
     let service: CustomerTagClassifierTaskService;
 
-    const conversationRepository = {
-        findOneById: jest.fn(),
-        updateRaw: jest.fn(),
-    };
+    const conversationRepository = { findOneById: jest.fn() };
     const messageRepository = {
         findByConversation: jest.fn(),
         findByConversationSince: jest.fn(),
@@ -340,34 +337,6 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         expect(customerTagAssignmentService.remove).not.toHaveBeenCalled();
         expect(customerRepository.updateEntity).not.toHaveBeenCalled();
         expect(marketingSignalService.apply).not.toHaveBeenCalled();
-    });
-
-    // The sweep queues conversations the classifier has not read since the
-    // customer's latest message; a run that reached the model marks it read.
-    it('marks the customer message it read once the model answered', async () => {
-        httpService.post.mockReturnValue(
-            classifierResponse({
-                usage: {
-                    input_tokens: 300,
-                    output_tokens: 40,
-                    total_tokens: 340,
-                },
-            })
-        );
-
-        await service.handle(dto() as any, 0);
-
-        expect(conversationRepository.updateRaw).toHaveBeenCalledWith(
-            { id: 'conv-1' },
-            { classifiedAt: lastMessageAt }
-        );
-    });
-
-    it('leaves the conversation for the sweep when the model never ran', async () => {
-        // No usage: the model call failed in apps/ai.
-        await service.handle(dto() as any, 0);
-
-        expect(conversationRepository.updateRaw).not.toHaveBeenCalled();
     });
 
     // The bot answers seconds after the customer, which moves lastMessageAt.

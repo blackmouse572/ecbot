@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import { ENUM_CONVERSATION_STATUS } from '../../../src/modules/conversation/enums/conversation.enum';
 import {
     CUSTOMER_TAG_CLASSIFIER_DEBOUNCE_MS,
@@ -16,6 +17,7 @@ describe('CustomerTagClassifierService (#170 — debounced scheduling)', () => {
     };
     const conversationRepository = {
         findOneById: jest.fn(),
+        findIdsWithCustomerMessageSince: jest.fn(),
     };
     // The key follows the customer's latest message; here it is the
     // conversation's lastMessageAt unless a test says otherwise.
@@ -54,6 +56,45 @@ describe('CustomerTagClassifierService (#170 — debounced scheduling)', () => {
         expect(queue.enqueue.mock.calls[0][2].snapshotKey).toBe(
             `${inboundAt.toISOString()}:${ENUM_CONVERSATION_STATUS.OPEN}`
         );
+    });
+
+    // An admin reruns the classifier after an outage or a fix, without a
+    // command: every conversation a customer wrote in since the date.
+    describe('rerunSince', () => {
+        it('queues each conversation now and returns how many', async () => {
+            const since = new Date(Date.now() - 7 * 86_400_000);
+            conversationRepository.findIdsWithCustomerMessageSince.mockResolvedValue(
+                ['conv-1', 'conv-2']
+            );
+            conversationRepository.findOneById.mockImplementation(
+                async (id: string) => ({
+                    id,
+                    lastMessageAt: new Date('2026-06-15T12:00:00Z'),
+                    status: ENUM_CONVERSATION_STATUS.OPEN,
+                })
+            );
+
+            const queued = await service.rerunSince(since);
+
+            expect(
+                conversationRepository.findIdsWithCustomerMessageSince
+            ).toHaveBeenCalledWith(since);
+            expect(queued).toBe(2);
+            expect(
+                queue.enqueue.mock.calls.map(
+                    ([, , payload]) => payload.conversationId
+                )
+            ).toEqual(['conv-1', 'conv-2']);
+        });
+
+        it('rejects a date older than 90 days', async () => {
+            await expect(
+                service.rerunSince(new Date(Date.now() - 91 * 86_400_000))
+            ).rejects.toBeInstanceOf(BadRequestException);
+            expect(
+                conversationRepository.findIdsWithCustomerMessageSince
+            ).not.toHaveBeenCalled();
+        });
     });
 
     describe('scheduleAfterMessage', () => {

@@ -3,6 +3,7 @@ import { AccountAdminController } from '@app/modules/account/controllers/account
 import { AwsModule } from '@app/modules/aws/aws.module';
 import { CustomerAdminController } from '@app/modules/customer/controllers/customer.admin.controller';
 import { CustomerTagAdminController } from '@app/modules/customer/controllers/customer-tag.admin.controller';
+import { CustomerTagClassifierAdminController } from '@app/modules/customer/controllers/customer-tag-classifier.admin.controller';
 import { CustomerModule } from '@app/modules/customer/customer.module';
 import { ChatbotSkillAdminController } from '@app/modules/skill/controllers/chatbot-skill.admin.controller';
 import { FollowupAdminController } from '@app/modules/platform/controllers/followup.admin.controller';
@@ -68,6 +69,7 @@ import { CloudTasksQueueModule } from 'src/worker/cloud-tasks-queue.module';
         WorkspaceAdminController,
         CustomerAdminController,
         CustomerTagAdminController,
+        CustomerTagClassifierAdminController,
         FollowupAdminController,
         ChatbotSkillAdminController,
         KnowledgeItemAdminController,

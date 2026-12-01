@@ -1,5 +1,11 @@
 {
     "task": {
         "processed": "Customer tag classifier task processed successfully."
+    },
+    "admin": {
+        "rerun": "Customer classifier queued for the conversations."
+    },
+    "error": {
+        "rerunTooOld": "Choose a date within the last 90 days."
     }
 }

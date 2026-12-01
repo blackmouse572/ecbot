@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { CloudTasksQueueClient } from '@app/worker/cloud-tasks-queue.client';
 import { ConversationRepository } from '@app/modules/conversation/repository/repositories/conversation.repository';
@@ -6,6 +6,7 @@ import { MessageRepository } from '@app/modules/conversation/repository/reposito
 import {
     CUSTOMER_TAG_CLASSIFIER_DEBOUNCE_MS,
     CUSTOMER_TAG_CLASSIFIER_QUEUE,
+    CUSTOMER_TAG_CLASSIFIER_RERUN_MAX_DAYS,
     ENUM_CUSTOMER_TAG_CLASSIFIER_PROCESS,
 } from '../constants/customer-tag-classifier.constant';
 
@@ -149,6 +150,39 @@ export class CustomerTagClassifierService {
         this.logger.debug(
             `Scheduled classify (immediate) conv=${conversationId} key=${snapshotKey}`
         );
+    }
+
+    /**
+     * An admin runs the classifier again on every conversation a customer
+     * wrote in since `since`, after an outage or a fix. Returns how many were
+     * queued.
+     */
+    async rerunSince(since: Date): Promise<number> {
+        const oldest =
+            Date.now() - CUSTOMER_TAG_CLASSIFIER_RERUN_MAX_DAYS * 86_400_000;
+        if (since.getTime() < oldest) {
+            throw new BadRequestException({
+                statusCode: 400,
+                message: 'customerTagClassifier.error.rerunTooOld',
+            });
+        }
+        const ids =
+            await this.conversationRepository.findIdsWithCustomerMessageSince(
+                since
+            );
+        let queued = 0;
+        for (const id of ids) {
+            try {
+                await this.scheduleNow(id);
+                queued++;
+            } catch (error: unknown) {
+                this.logger.warn(
+                    `rerun: queue failed conv=${id}: ${(error as Error).message}`
+                );
+            }
+        }
+        this.logger.log(`rerun since ${since.toISOString()}: queued ${queued}`);
+        return queued;
     }
 
     /** Exposed for the processor's idempotency check. */

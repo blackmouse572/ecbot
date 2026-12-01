@@ -3870,6 +3870,20 @@ export type CustomerTagAdminListResponseDto = {
     updatedAt?: string;
 };
 
+export type CustomerTagClassifierRerunResponseDto = {
+    /**
+     * Conversations queued for the classifier
+     */
+    queued: number;
+};
+
+export type CustomerTagClassifierRerunRequestDto = {
+    /**
+     * Rerun on every conversation a customer wrote in since this date; at most 90 days back.
+     */
+    since: string;
+};
+
 export type FollowupChatbotResponseDto = {
     /**
      * Chatbot ID
@@ -21054,6 +21068,90 @@ export type CustomerTagAdminControllerListV1Responses = {
 };
 
 export type CustomerTagAdminControllerListV1Response = CustomerTagAdminControllerListV1Responses[keyof CustomerTagAdminControllerListV1Responses];
+
+export type CustomerTagClassifierAdminControllerRerunV1Data = {
+    body: CustomerTagClassifierRerunRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/customer/classifier/rerun';
+};
+
+export type CustomerTagClassifierAdminControllerRerunV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type CustomerTagClassifierAdminControllerRerunV1Error = CustomerTagClassifierAdminControllerRerunV1Errors[keyof CustomerTagClassifierAdminControllerRerunV1Errors];
+
+export type CustomerTagClassifierAdminControllerRerunV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: CustomerTagClassifierRerunResponseDto;
+    };
+};
+
+export type CustomerTagClassifierAdminControllerRerunV1Response = CustomerTagClassifierAdminControllerRerunV1Responses[keyof CustomerTagClassifierAdminControllerRerunV1Responses];
 
 export type FollowupAdminControllerListV1Data = {
     body?: never;

@@ -71,10 +71,6 @@ export class ConversationEntity extends DatabaseEntityBase {
     @Property({ type: 'uuid', nullable: true })
     memorySummaryUntilId?: string;
 
-    /** The customer message the classifier last read, for the sweep. */
-    @Property({ type: 'timestamptz', nullable: true })
-    classifiedAt?: Date;
-
     // IANA zone for times the customer states (#292). Null follows the
     // agent's timezone; see ChatbotTimezoneService.
     @Property({ type: 'varchar', length: 64, nullable: true })

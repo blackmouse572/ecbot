@@ -253,15 +253,6 @@ export class CustomerTagClassifierTaskService {
             })),
         });
         await this.recordUsage(workspaceId, chatbot.id, conversationId, result);
-        // The model answered: the sweep leaves this conversation until the
-        // customer writes again. A failed call leaves it for the next sweep.
-        if ((parseWireTokenUsage(result.usage)?.totalTokens ?? 0) > 0) {
-            await this.conversationRepository.updateRaw(
-                { id: conversationId },
-                { classifiedAt: latestInbound?.dateSent ?? null }
-            );
-        }
-
         const availableNames = new Set(
             availableTags.map(t => normalizeTagName(t.name))
         );
