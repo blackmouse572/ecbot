@@ -6,6 +6,7 @@ import { CUSTOMER_LIST_PAGE_SIZE } from "../../../../constants";
 const CUSTOMER_TABLE_PARAMS = [
   "page",
   "search",
+  "tag",
   "stage",
   "permission",
   "dormant",
@@ -26,6 +27,7 @@ export const useCustomerTableQuery = (pageSize = CUSTOMER_LIST_PAGE_SIZE) => {
       perPage: pageSize,
       page: raw.page ? Number(raw.page) : 1,
       search: raw.search || undefined,
+      tag: raw.tag || undefined,
       stage: raw.stage || undefined,
       permission: raw.permission || undefined,
       dormant: raw.dormant ? raw.dormant === "true" : undefined,

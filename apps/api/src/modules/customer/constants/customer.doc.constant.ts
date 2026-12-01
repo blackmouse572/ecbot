@@ -105,3 +105,13 @@ export const CustomerDocQueryMarketingFilters = [
             'A source id: customers whose first source is that source or one of its codes.',
     },
 ];
+
+export const CustomerDocQueryTag = [
+    {
+        name: 'tag',
+        required: false,
+        type: 'string',
+        description:
+            "Customer tag ids, with ',' delimiter: customers who have any of them.",
+    },
+];

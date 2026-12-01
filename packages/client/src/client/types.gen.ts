@@ -6634,6 +6634,10 @@ export type CustomerGetResponseDto = {
      */
     channels?: Array<string>;
     /**
+     * Ids of the customer's tags. Present on list responses only.
+     */
+    tagIds?: Array<string>;
+    /**
      * Stage, offers permission, Khó chịu and Ngủ đông. Present on list responses only.
      */
     marketing?: CustomerMarketingSummaryResponseDto;
@@ -33117,6 +33121,10 @@ export type CustomerWorkspaceControllerListV1Data = {
          * A source id: customers whose first source is that source or one of its codes.
          */
         source?: string;
+        /**
+         * Customer tag ids, with ',' delimiter: customers who have any of them.
+         */
+        tag?: string;
         /**
          * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
          */

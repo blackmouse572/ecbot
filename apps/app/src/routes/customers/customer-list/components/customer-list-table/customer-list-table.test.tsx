@@ -66,6 +66,7 @@ const customers = [
     phone: "0909 123 456",
     email: "lan@example.com",
     createdAt: "2026-09-20T08:00:00Z",
+    tagIds: ["tag-vip", "tag-call", "tag-bulk", "tag-gone"],
     marketing: {
       stage: "ASKED_PRICE",
       permission: "PENDING",
@@ -87,6 +88,7 @@ const customers = [
     phone: null,
     email: null,
     createdAt: "2026-09-21T08:00:00Z",
+    tagIds: [],
     marketing: {
       stage: "BOUGHT_ONCE",
       permission: "STOPPED",
@@ -128,6 +130,16 @@ vi.mock("@/hooks/api/tracked-links", () => ({
   }),
   useTrackedLink: (_workspace: string, id: string) => ({
     link: id === fair.id ? fair : undefined,
+  }),
+}));
+
+vi.mock("@/hooks/api/customer-tags", () => ({
+  useCustomerTagList: () => ({
+    tags: [
+      { id: "tag-vip", name: "VIP", emoji: "⭐" },
+      { id: "tag-call", name: "Call back" },
+      { id: "tag-bulk", name: "Wholesale" },
+    ],
   }),
 }));
 
@@ -248,6 +260,32 @@ describe("CustomerListTable", () => {
 
     await waitFor(() => expect(state.sourceSearches).toEqual([undefined]));
     expect(screen.getByText("Hội chợ")).toBeInTheDocument();
+  });
+
+  it("shows each customer's first two tags and counts the rest", () => {
+    renderTable();
+
+    expect(screen.getByText("Tags")).toBeInTheDocument();
+    expect(screen.getByText("⭐ VIP")).toBeInTheDocument();
+    expect(screen.getByText("Call back")).toBeInTheDocument();
+    // A tag missing from the workspace list (deleted) is not counted.
+    expect(screen.getByText("+1")).toBeInTheDocument();
+    expect(screen.queryByText("Wholesale")).not.toBeInTheDocument();
+  });
+
+  it("filters by tags from the URL", () => {
+    renderTable("/acme/customers?tag=tag-vip,tag-call");
+
+    expect(state.lastQuery).toMatchObject({ tag: "tag-vip,tag-call" });
+  });
+
+  it("offers the workspace tags in the Tags filter", async () => {
+    renderTable("/acme/customers?tag=tag-bulk");
+
+    await userEvent.click(await screen.findByText("Wholesale"));
+    const picker = await screen.findByRole("dialog", { hidden: true });
+    expect(within(picker).getByText("⭐ VIP")).toBeInTheDocument();
+    expect(within(picker).getByText("Call back")).toBeInTheDocument();
   });
 
   it("says so when there are no customers yet", () => {
