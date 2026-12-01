@@ -96,7 +96,7 @@ describe('InboundInboxService.accept (Cloud Tasks intake seam)', () => {
             baseEvent
         );
 
-        expect(result).toBe('accepted');
+        expect(result).toBe('duplicate');
         expect(cloudTasks.enqueue).toHaveBeenCalledTimes(1);
     });
 

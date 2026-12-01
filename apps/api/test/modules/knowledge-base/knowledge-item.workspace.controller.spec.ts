@@ -96,8 +96,8 @@ describe('KnowledgeItemWorkspaceController.create', () => {
     });
 });
 
-// MEDIA items are images or PDFs the agent sends to customers, so they are
-// stored where the channels can fetch them, and only those types are taken.
+// MEDIA items are images the agent sends to customers, so they are stored
+// where the channels can fetch them, and only image types are taken.
 describe('KnowledgeItemWorkspaceController.create (MEDIA)', () => {
     const user = { id: 'user-1' } as any;
     const workspace = { id: 'workspace-1' } as any;
@@ -176,14 +176,6 @@ describe('KnowledgeItemWorkspaceController.create (MEDIA)', () => {
         });
     });
 
-    it('takes a PDF menu up to 20MB', async () => {
-        await create(
-            ENUM_KNOWLEDGE_BASE_ITEM_TYPE.MEDIA,
-            file('application/pdf', 19 * MB)
-        );
-        expect(awsS3Service.putItem).toHaveBeenCalled();
-    });
-
     it('keeps the page limit and notes the owner set on a URL item', async () => {
         await controller.create(
             user,
@@ -215,6 +207,12 @@ describe('KnowledgeItemWorkspaceController.create (MEDIA)', () => {
 
     it.each([
         ['a MEDIA item with no file', 'MEDIA', undefined, 'fileRequired'],
+        [
+            'a PDF as MEDIA (it goes in as a FILE)',
+            'MEDIA',
+            file('application/pdf'),
+            'mediaTypeInvalid',
+        ],
         [
             'a document as MEDIA',
             'MEDIA',

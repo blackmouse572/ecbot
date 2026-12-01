@@ -20,6 +20,8 @@ import { PLATFORM_SLUG_TO_TYPE } from '../constants/platform-slug.constant';
 import { PlatformAdapter } from '../adapters/platform-adapter.base';
 import { InboundInboxService } from '../services/inbound-inbox.service';
 import { PlatformAdapterRegistry } from '../services/platform-adapter.registry';
+import { ENUM_INBOUND_DROP } from '../constants/inbound-drop.constant';
+import { InboundDropReporterService } from '../services/inbound-drop-reporter.service';
 
 /**
  * Unified entry point for incoming platform webhooks. Each request is dispatched
@@ -38,7 +40,8 @@ export class PlatformWebhookPublicController {
 
     constructor(
         private readonly registry: PlatformAdapterRegistry,
-        private readonly inbox: InboundInboxService
+        private readonly inbox: InboundInboxService,
+        private readonly drops: InboundDropReporterService
     ) {}
 
     @Get(':platform')
@@ -99,9 +102,10 @@ export class PlatformWebhookPublicController {
                 req.headers as Record<string, string>
             )
         ) {
-            this.logger.warn(
-                `Webhook signature rejected for platform=${platformSlug}`
-            );
+            await this.drops.report({
+                reason: ENUM_INBOUND_DROP.SIGNATURE_REJECTED,
+                platform: adapter.type,
+            });
             res.status(403).send('Invalid signature');
             return;
         }
@@ -110,14 +114,21 @@ export class PlatformWebhookPublicController {
 
         // Durably enqueue every event BEFORE acking. If the enqueue fails we
         // return 5xx so the platform retries — the message is never lost.
+        let current: (typeof events)[number] | undefined;
         try {
             for (const event of events) {
+                current = event;
                 await this.inbox.accept(adapter.type, event);
             }
         } catch (err) {
-            this.logger.error(
-                `Inbound enqueue failed: platform=${adapter.type}: ${(err as Error).message}`
-            );
+            await this.drops.report({
+                reason: ENUM_INBOUND_DROP.ENQUEUE_FAILED,
+                level: 'error',
+                platform: adapter.type,
+                accountKey: current?.accountKey,
+                externalMessageId: current?.externalMessageId,
+                detail: (err as Error).message,
+            });
             res.status(500).send('Enqueue failed');
             return;
         }
@@ -152,9 +163,11 @@ export class PlatformWebhookPublicController {
                 req.headers as Record<string, string>
             )
         ) {
-            this.logger.warn(
-                `Telegram webhook signature rejected for botId=${botId}`
-            );
+            await this.drops.report({
+                reason: ENUM_INBOUND_DROP.SIGNATURE_REJECTED,
+                platform: ENUM_ACCOUNT_TYPE.TELEGRAM_BOT,
+                accountKey: botId,
+            });
             res.status(403).send('Invalid signature');
             return;
         }
@@ -163,14 +176,21 @@ export class PlatformWebhookPublicController {
             .parse(rawBody)
             .map(event => ({ ...event, accountKey: botId }));
 
+        let current: (typeof events)[number] | undefined;
         try {
             for (const event of events) {
+                current = event;
                 await this.inbox.accept(ENUM_ACCOUNT_TYPE.TELEGRAM_BOT, event);
             }
         } catch (err) {
-            this.logger.error(
-                `Telegram inbound enqueue failed botId=${botId}: ${(err as Error).message}`
-            );
+            await this.drops.report({
+                reason: ENUM_INBOUND_DROP.ENQUEUE_FAILED,
+                level: 'error',
+                platform: ENUM_ACCOUNT_TYPE.TELEGRAM_BOT,
+                accountKey: botId,
+                externalMessageId: current?.externalMessageId,
+                detail: (err as Error).message,
+            });
             res.status(500).send('Enqueue failed');
             return;
         }

@@ -44,7 +44,9 @@ export class WidgetSessionService {
     }
 
     async isVerified(sessionKey: string): Promise<boolean> {
-        return (await this.cache.get<boolean>(`${sessionKey}:verified`)) === true;
+        return (
+            (await this.cache.get<boolean>(`${sessionKey}:verified`)) === true
+        );
     }
 
     async markVerified(sessionKey: string): Promise<void> {

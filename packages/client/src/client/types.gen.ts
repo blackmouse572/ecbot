@@ -701,7 +701,9 @@ export type AuthLoginRequestDto = {
      */
     password: string;
     /**
-     * Cloudflare Turnstile token, verified server-side
+     * Ignored. Login no longer checks Turnstile.
+     *
+     * @deprecated
      */
     turnstileToken?: string;
     /**
@@ -1530,10 +1532,11 @@ export type FollowupTaskDto = {
 };
 
 export type InboundEventTaskDto = {
-    jobName: 'ingest';
-    event: {
+    jobName: 'ingest' | 'history-import';
+    event?: {
         [key: string]: unknown;
     };
+    historyImportId?: string;
 };
 
 export type ConversationMemoryTaskDto = {
@@ -2397,6 +2400,36 @@ export type AccountChatbotSummary = {
     type: 'beauty' | 'fashion' | 'restaurant' | 'ecommerce' | 'healthcare' | 'finance' | 'education' | 'travel' | 'spa' | 'fitness' | 'automotive' | 'real_estate' | 'entertainment' | 'cosmetics' | 'hotel' | 'home_services' | 'studio_events' | 'health_foods' | 'personal_scheduling' | 'personal_email' | 'personal_tasks' | 'personal_research' | 'personal_crm' | 'other';
 };
 
+export type AccountHistoryImportResponseDto = {
+    status: 'WAITING_AGENT' | 'RUNNING' | 'PAUSED' | 'FULL' | 'DONE' | 'FAILED';
+    /**
+     * How far back the import reaches, in days
+     */
+    days: number;
+    /**
+     * Start of the import window
+     */
+    since: string;
+    /**
+     * Conversations in the window; null until listed
+     */
+    total: number | null;
+    /**
+     * Conversations imported so far
+     */
+    done: number;
+    /**
+     * Messages imported so far
+     */
+    messages: number;
+    /**
+     * Customers the import added
+     */
+    newCustomers: number;
+    startedAt: string | null;
+    finishedAt: string | null;
+};
+
 export type AddedBy = {
     /**
      * ID of the user who added the account
@@ -2483,6 +2516,10 @@ export type AccountListResponseDto = {
      * The chatbot answering on this channel; null when none is linked (a soft-deleted chatbot counts as none)
      */
     chatbot: AccountChatbotSummary | null;
+    /**
+     * Import of old messages chosen when the channel was connected; null when there is none
+     */
+    historyImport: AccountHistoryImportResponseDto | null;
     /**
      * The user who added the account
      */
@@ -2578,6 +2615,10 @@ export type AccountGetDetailResponseDto = {
      * The business's own privacy policy, linked from the widget. WEBSITE_WIDGET only.
      */
     privacyPolicyUrl?: string;
+    /**
+     * Import of old messages chosen when the channel was connected; null when there is none
+     */
+    historyImport?: AccountHistoryImportResponseDto | null;
 };
 
 export type AccountCreateRequestDto = {
@@ -4371,6 +4412,10 @@ export type AccountLinkResponseDto = {
      * The business's own privacy policy, linked from the widget. WEBSITE_WIDGET only.
      */
     privacyPolicyUrl?: string;
+    /**
+     * Import of old messages chosen when the channel was connected; null when there is none
+     */
+    historyImport?: AccountHistoryImportResponseDto | null;
     /**
      * Facebook pages associated with the account
      */
@@ -8114,6 +8159,13 @@ export type FollowupListResponseDto = {
      * Minutes remaining until the follow-up fires; 0 once it is no longer scheduled
      */
     firesInMinutes: number;
+};
+
+export type HistoryImportStartRequestDto = {
+    /**
+     * How far back to import, in days
+     */
+    days: 30 | 90 | 180;
 };
 
 export type ClientCredentialGetResponseDto = {
@@ -38385,6 +38437,83 @@ export type FollowupWorkspaceControllerCancelV1Responses = {
 };
 
 export type FollowupWorkspaceControllerCancelV1Response = FollowupWorkspaceControllerCancelV1Responses[keyof FollowupWorkspaceControllerCancelV1Responses];
+
+export type HistoryImportWorkspaceControllerStartV1Data = {
+    body: HistoryImportStartRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        accountId: string;
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/account/{accountId}/history-import';
+};
+
+export type HistoryImportWorkspaceControllerStartV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type HistoryImportWorkspaceControllerStartV1Error = HistoryImportWorkspaceControllerStartV1Errors[keyof HistoryImportWorkspaceControllerStartV1Errors];
+
+export type HistoryImportWorkspaceControllerStartV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AccountHistoryImportResponseDto;
+    };
+};
+
+export type HistoryImportWorkspaceControllerStartV1Response = HistoryImportWorkspaceControllerStartV1Responses[keyof HistoryImportWorkspaceControllerStartV1Responses];
 
 export type ClientCredentialWorkspaceControllerListV1Data = {
     body?: never;

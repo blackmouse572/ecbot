@@ -18,7 +18,9 @@
         "invalidAllowedOrigin": "One of the allowed sites is not a valid URL. Use the full address, e.g. https://shop.example.com.",
         "apiChannelCallbackUrlMissing": "This API channel has no callback URL configured, so replies cannot be delivered.",
         "notAWebsiteWidget": "This account is not a website widget, so it has no allowed-origins list to update.",
-        "workspaceMismatch": "This account already belongs to a different workspace."
+        "workspaceMismatch": "This account already belongs to a different workspace.",
+        "historyImportUnsupported": "This channel cannot import old messages.",
+        "historyImportInProgress": "Old messages are already being imported for this channel."
     },
     "provisionApiChannel": "API channel created. Copy the signing secret now — it won't be shown again.",
     "rotateApiChannelSecret": "A new signing secret has been issued. The previous one no longer works.",
@@ -26,5 +28,6 @@
     "updateCallbackUrl": "Callback URL updated.",
     "updateAllowedOrigins": "Allowed origins updated.",
     "connectTelegram": "Telegram bot connected.",
-    "connectLink": "Connect link ready. Open it to sign in on the platform."
+    "connectLink": "Connect link ready. Open it to sign in on the platform.",
+    "startHistoryImport": "Importing old messages. It runs in the background."
 }

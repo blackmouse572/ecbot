@@ -250,7 +250,7 @@ describe("KnowledgeItemCreateForm", () => {
     ).toBeInTheDocument();
   });
 
-  // Media: many images and PDFs at once, each becoming its own item named
+  // Media: many images at once, each becoming its own item named
   // after its file, linked and processed like any other item.
   describe("media", () => {
     const pick = (container: HTMLElement, files: File[]) =>
@@ -276,10 +276,7 @@ describe("KnowledgeItemCreateForm", () => {
       );
       expect(container.querySelector('input[name="title"]')).toBeNull();
 
-      pick(container, [
-        image("banner-1.png"),
-        new File(["%PDF"], "menu do uong.pdf", { type: "application/pdf" }),
-      ]);
+      pick(container, [image("banner-1.png"), image("menu do uong.png")]);
       fireEvent.submit(container.querySelector("form")!);
 
       await waitFor(() => expect(api.processed).toHaveLength(2));
@@ -298,14 +295,14 @@ describe("KnowledgeItemCreateForm", () => {
         </NuqsTestingAdapter>,
       );
       pick(container, [
-        new File(["%PDF"], "menu.pdf", { type: "application/pdf" }),
+        new File(["%PNG"], "banner.png", { type: "image/png" }),
       ]);
 
-      expect(screen.getByText("menu.pdf")).toBeInTheDocument();
+      expect(screen.getByText("banner.png")).toBeInTheDocument();
       expect(screen.getByText("4 bytes")).toBeInTheDocument();
       expect(screen.getByText("1 file, 4 bytes")).toBeInTheDocument();
       expect(
-        container.querySelector('[data-slot="file-type"][data-type="pdf"]'),
+        container.querySelector('[data-slot="file-type"][data-type="png"]'),
       ).not.toBeNull();
     });
 
@@ -315,17 +312,25 @@ describe("KnowledgeItemCreateForm", () => {
           <KnowledgeItemCreateForm workspaceSlug="ws" knowledgeBaseId="kb-1" />
         </NuqsTestingAdapter>,
       );
-      expect(screen.getByText(/vision AI.*2,000 tokens/)).toBeInTheDocument();
+      expect(
+        screen.getByText(/vision AI.*2,000 tokens per image\.$/),
+      ).toBeInTheDocument();
     });
 
-    it("refuses a file that is not an image or a PDF", async () => {
+    it.each([
+      ["a PDF", new File(["%PDF"], "menu.pdf", { type: "application/pdf" })],
+      ["a text file", new File(["x"], "notes.txt", { type: "text/plain" })],
+    ])("refuses %s, taking images only", async (_, file) => {
       const { container } = render(
         <NuqsTestingAdapter searchParams="?t=MEDIA">
           <KnowledgeItemCreateForm workspaceSlug="ws" knowledgeBaseId="kb-1" />
         </NuqsTestingAdapter>,
       );
+      expect(
+        container.querySelector('input[type="file"]')!.getAttribute("accept"),
+      ).not.toContain("pdf");
 
-      pick(container, [new File(["x"], "notes.txt", { type: "text/plain" })]);
+      pick(container, [file]);
       fireEvent.submit(container.querySelector("form")!);
 
       await waitFor(() =>

@@ -50,6 +50,12 @@ import {
 import { ANONYMOUS_CHANNELS } from '../../customer/constants/customer.constant';
 import { ConversationEntity } from '@app/modules/conversation/repository/entities/conversation.entity';
 import { opensChatOnly } from '../utils/referral.util';
+import {
+    ENUM_INBOUND_DROP,
+    ENUM_INBOUND_SKIP,
+} from '../constants/inbound-drop.constant';
+import { logInboundSkip } from '../utils/inbound-skip.util';
+import { InboundDropReporterService } from './inbound-drop-reporter.service';
 
 @Injectable()
 export class MessageProcessorService implements OnModuleInit {
@@ -125,13 +131,19 @@ export class MessageProcessorService implements OnModuleInit {
             { populate: ['chatbot', 'chatbot.workspace'] } as any
         );
         if (!account) {
-            this.logger.warn(`No account for externalId=${event.accountKey}`);
+            await this.reportNoAccount(
+                event.accountKey,
+                event.externalMessageId
+            );
             return;
         }
         if (!account.chatbot) {
-            this.logger.debug(
-                `Account ${account.id} has no chatbot — skipping`
-            );
+            logInboundSkip(this.logger, {
+                reason: ENUM_INBOUND_SKIP.NO_AGENT,
+                platform: account.type,
+                accountId: account.id,
+                externalMessageId: event.externalMessageId,
+            });
             return;
         }
 
@@ -219,6 +231,7 @@ export class MessageProcessorService implements OnModuleInit {
             accountId: account.id,
             senderId: event.senderId,
             contactPointId: contactPoint?.id,
+            lastMessageAt: replayedAt(event),
         });
 
         // A reopened chat (m.me / ig.me link on an existing thread) has no
@@ -327,7 +340,8 @@ export class MessageProcessorService implements OnModuleInit {
         await this.conversationService.touchLastMessage(
             chatbot.id,
             account.id,
-            event.senderId
+            event.senderId,
+            replayedAt(event)
         );
 
         // Replayed history is imported, not answered (ADR-0009): nothing below
@@ -362,17 +376,26 @@ export class MessageProcessorService implements OnModuleInit {
         // A turned-off agent (a builder draft not activated yet, or one the
         // owner deactivated) or one in a suspended workspace keeps its inbox,
         // like a conversation with the bot disabled, but does not answer.
+        const skipped = {
+            platform: account.type,
+            accountId: account.id,
+            workspaceId,
+            conversationId: conversation.id,
+            externalMessageId: event.externalMessageId,
+        };
         if (isAgentSilenced(chatbot, chatbot.workspace)) {
-            this.logger.debug(
-                `Chatbot ${chatbot.id} is ${chatbot.status} (workspace ${chatbot.workspace?.status}), skipping bot reply`
-            );
+            logInboundSkip(this.logger, {
+                reason: ENUM_INBOUND_SKIP.AGENT_SILENCED,
+                ...skipped,
+            });
             return;
         }
 
         if (!conversation.botEnabled) {
-            this.logger.debug(
-                `Conversation ${conversation.id} bot disabled — skipping bot reply`
-            );
+            logInboundSkip(this.logger, {
+                reason: ENUM_INBOUND_SKIP.BOT_DISABLED,
+                ...skipped,
+            });
             return;
         }
 
@@ -864,6 +887,24 @@ export class MessageProcessorService implements OnModuleInit {
     }
 
     /**
+     * A message for a page or bot with no linked account. The task carries no
+     * platform, so the drop is filed under `unknown`, tagged with the page id.
+     */
+    private async reportNoAccount(
+        accountKey: string,
+        externalMessageId?: string
+    ): Promise<void> {
+        await this.moduleRef
+            .get(InboundDropReporterService, { strict: false })
+            .report({
+                reason: ENUM_INBOUND_DROP.NO_ACCOUNT,
+                platform: 'unknown',
+                accountKey,
+                externalMessageId,
+            });
+    }
+
+    /**
      * Persist what the page said. Echoes carry an operator's reply typed in
      * the platform's own inbox, or history replayed by adapter.reconcile();
      * either way it belongs in the thread as an outbound message. Stored, and
@@ -906,6 +947,7 @@ export class MessageProcessorService implements OnModuleInit {
             accountId: account.id,
             senderId: event.senderId,
             contactPointId: contactPoint?.id,
+            lastMessageAt: replayedAt(event),
         });
 
         // A page-first import creates the conversation here, so this path
@@ -931,6 +973,17 @@ export class MessageProcessorService implements OnModuleInit {
                 dateSent: event.timestamp,
             }
         );
+
+        // Imported history replays oldest first, so a thread that ends with a
+        // page reply is dated by that reply.
+        if (event.replayed) {
+            await this.conversationService.touchLastMessage(
+                account.chatbot.id,
+                account.id,
+                event.senderId,
+                replayedAt(event)
+            );
+        }
     }
 
     /**
@@ -951,7 +1004,7 @@ export class MessageProcessorService implements OnModuleInit {
             { populate: ['chatbot', 'chatbot.workspace'] } as any
         );
         if (!account) {
-            this.logger.warn(`No account for externalId=${accountKey}`);
+            await this.reportNoAccount(accountKey);
             return;
         }
         if (!account.chatbot) {
@@ -996,4 +1049,15 @@ export class MessageProcessorService implements OnModuleInit {
             );
         }
     }
+}
+
+/**
+ * When replayed history was said: it dates the thread, so an import doesn't
+ * float old chats to the top of the inbox. Undefined for a live event (now).
+ * The event crossed a JSON hop, so `timestamp` may be a string.
+ */
+function replayedAt(event: PlatformWebhookEvent): Date | undefined {
+    if (!event.replayed || !event.timestamp) return undefined;
+    const at = new Date(event.timestamp);
+    return Number.isNaN(at.getTime()) ? undefined : at;
 }

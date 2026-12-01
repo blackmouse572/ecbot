@@ -431,46 +431,21 @@ describe('AuthPublicController.loginWithCredential', () => {
         });
     });
 
-    it('verifies the Turnstile token before looking the user up', async () => {
-        findOneByEmail.mockResolvedValue({
-            id: 'user-3',
-            status: 'ACTIVE',
-            passwordAttempt: 0,
-        });
+    it('logs in without a Turnstile check, ignoring a stale token from older clients', async () => {
+        findOneByEmail.mockResolvedValue(activeUser);
 
-        await controller
-            .loginWithCredential(
-                {
-                    email: 'ok@x.com',
-                    password: 'pass',
-                    turnstileToken: 'tok-123',
-                } as any,
-                {} as any,
-                {} as any
-            )
-            .catch(() => undefined);
-
-        expect(verifyLoginTurnstile).toHaveBeenCalledWith(
-            'tok-123',
-            ENUM_TURNSTILE_ACTION.LOGIN
+        await controller.loginWithCredential(
+            {
+                email: 'ok@x.com',
+                password: 'pass',
+                turnstileToken: 'stale',
+            } as any,
+            {} as any,
+            {} as any
         );
-        expect(verifyLoginTurnstile.mock.invocationCallOrder[0]).toBeLessThan(
-            findOneByEmail.mock.invocationCallOrder[0]
-        );
-    });
 
-    it('rejects login without looking the user up when Turnstile fails', async () => {
-        verifyLoginTurnstile.mockRejectedValue(new ForbiddenException());
-
-        await expect(
-            controller.loginWithCredential(
-                { email: 'bot@x.com', password: 'pass' } as any,
-                {} as any,
-                {} as any
-            )
-        ).rejects.toThrow(ForbiddenException);
-
-        expect(findOneByEmail).not.toHaveBeenCalled();
+        expect(verifyLoginTurnstile).not.toHaveBeenCalled();
+        expect(createToken).toHaveBeenCalled();
     });
 
     it('passes rememberMe=true through to createToken and the refresh cookie', async () => {

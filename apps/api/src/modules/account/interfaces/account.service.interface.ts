@@ -1,3 +1,4 @@
+import { AccountHistoryImportEntity } from '../repository/entities/account-history-import.entity';
 import { AccountCreateRequestDto } from '@app/modules/account/dtos/request/account.create.request.dto';
 import { ENUM_ACCOUNT_TYPE } from '../enums/account.enum';
 import { AccountUpdateStatusRequestDto } from '@app/modules/account/dtos/request/account.update-status.request.dto';
@@ -63,7 +64,8 @@ export interface IAccountService {
         options?: IDatabaseDeleteManyOptions
     ): Promise<boolean>;
     mapList(
-        accounts: IAccountDoc[] | IAccountEntity[]
+        accounts: IAccountDoc[] | IAccountEntity[],
+        historyImports?: Map<string, AccountHistoryImportEntity>
     ): AccountListResponseDto[];
     syncAccount(
         code: string,

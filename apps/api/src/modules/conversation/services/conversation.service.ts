@@ -139,6 +139,7 @@ export class ConversationService implements IConversationService {
         params: IConversationFindOrCreate
     ): Promise<ConversationEntity> {
         const { chatbotId, accountId, senderId, contactPointId } = params;
+        const lastMessageAt = params.lastMessageAt ?? new Date();
 
         let conversation =
             await this.conversationRepository.findByChatbotAccountSender(
@@ -155,7 +156,7 @@ export class ConversationService implements IConversationService {
                 status: ENUM_CONVERSATION_STATUS.OPEN,
                 botEnabled: true,
                 fallbackCount: 0,
-                lastMessageAt: new Date(),
+                lastMessageAt,
                 ...(contactPointId
                     ? { contactPoint: { id: contactPointId } as any }
                     : {}),
@@ -526,7 +527,8 @@ export class ConversationService implements IConversationService {
     async touchLastMessage(
         chatbotId: string,
         accountId: string,
-        senderId: string
+        senderId: string,
+        at?: Date
     ): Promise<void> {
         const conversation =
             await this.conversationRepository.findByChatbotAccountSender(
@@ -534,13 +536,25 @@ export class ConversationService implements IConversationService {
                 accountId,
                 senderId
             );
+        if (!conversation) return;
 
-        if (conversation) {
+        // A live message is the newest by definition. An imported one carries
+        // its own time and only moves the thread forward, so importing old
+        // history never lifts a thread above today's chats.
+        if (!at) {
             await this.conversationRepository.updateEntity(
                 { id: conversation.id },
                 { lastMessageAt: new Date() }
             );
+            return;
         }
+        await this.conversationRepository.updateEntity(
+            {
+                id: conversation.id,
+                $or: [{ lastMessageAt: null }, { lastMessageAt: { $lt: at } }],
+            },
+            { lastMessageAt: at }
+        );
     }
 
     async updateSenderProfile(

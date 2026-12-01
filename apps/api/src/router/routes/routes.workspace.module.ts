@@ -30,6 +30,7 @@ import { NavCountWorkspaceController } from '@app/modules/nav-count/controllers/
 import { FeatureFlagWorkspaceController } from '@app/modules/feature-flag/controllers/feature-flag.workspace.controller';
 import { NavCountModule } from '@app/modules/nav-count/nav-count.module';
 import { FollowupWorkspaceController } from '@app/modules/platform/controllers/followup.workspace.controller';
+import { HistoryImportWorkspaceController } from '@app/modules/platform/controllers/history-import.workspace.controller';
 import { PlatformModule } from '@app/modules/platform/platform.module';
 import { RAGWorkspaceController } from '@app/modules/rag/controllers/rag.workspace.controller';
 import { RAGModule } from '@app/modules/rag/rag.module';
@@ -110,6 +111,7 @@ import { CustomerProductReactionWorkspaceController } from '@app/modules/custome
         MarketingSendWorkspaceController,
         MarketingSettingsWorkspaceController,
         FollowupWorkspaceController,
+        HistoryImportWorkspaceController,
         ClientCredentialWorkspaceController,
     ],
     providers: [],

@@ -38,6 +38,7 @@ import { FollowupService } from './services/followup.service';
 import { PlatformRepositoryModule } from './repository/platform.repository.module';
 import { ApiChannelCallbackService } from './services/api-channel-callback.service';
 import { ChannelRateLimitService } from './services/channel-rate-limit.service';
+import { InboundDropReporterService } from './services/inbound-drop-reporter.service';
 import { WidgetChatService } from './services/widget-chat.service';
 import { WidgetSessionService } from './services/widget-session.service';
 import { TurnstileModule } from '@app/common/turnstile/turnstile.module';
@@ -48,6 +49,7 @@ import { WorkspaceRepositoryModule } from '@app/modules/workspace/repository/wor
 import { ChannelAlertService } from './services/channel-alert.service';
 import { ChannelDeliveryService } from './services/channel-delivery.service';
 import { HandoffIntentService } from './services/handoff-intent.service';
+import { HistoryImportService } from './services/history-import.service';
 
 const ADAPTERS = [
     MessengerPlatformAdapter,
@@ -92,6 +94,7 @@ const ADAPTERS = [
         InboundInboxService,
         ApiChannelCallbackService,
         ChannelRateLimitService,
+        InboundDropReporterService,
         ChannelAlertService,
         ChannelDeliveryService,
         WidgetSessionService,
@@ -110,11 +113,13 @@ const ADAPTERS = [
         MessageProcessorService,
         ActionRouter,
         FollowupService,
+        HistoryImportService,
     ],
     exports: [
         PlatformAdapterRegistry,
         InboundInboxService,
         ChannelRateLimitService,
+        InboundDropReporterService,
         WidgetSessionService,
         WidgetChatService,
         MessageProcessorService,
@@ -123,6 +128,7 @@ const ADAPTERS = [
         ReplyGenerationService,
         ReplyMissedAlertService,
         ConversationMemoryTaskService,
+        HistoryImportService,
     ],
 })
 export class PlatformModule {}

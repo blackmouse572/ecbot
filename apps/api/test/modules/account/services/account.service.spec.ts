@@ -88,7 +88,11 @@ function buildService() {
         mockFacebookWebhookService as any,
         {} as any,
         mockOAuthFactory as any,
-        mockEncryption as any
+        mockEncryption as any,
+        {
+            findByAccounts: jest.fn(async () => []),
+            findByAccount: jest.fn(async () => null),
+        } as any
     );
 }
 

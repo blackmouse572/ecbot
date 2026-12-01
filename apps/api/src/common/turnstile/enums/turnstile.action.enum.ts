@@ -7,7 +7,6 @@
  * `apps/web/app/[locale]/_components/waitlist-form.tsx`.
  */
 export enum ENUM_TURNSTILE_ACTION {
-    LOGIN = 'login',
     SIGN_UP = 'sign-up',
     WAITLIST = 'waitlist',
     CHATBOT_PREVIEW = 'chatbot-preview',
