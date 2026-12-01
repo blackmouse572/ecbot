@@ -18,26 +18,22 @@ WORKDIR /app
 ARG TORCH_VERSION=2.14.0
 ARG SKIP_CUDA="cuda-bindings cuda-pathfinder cuda-toolkit nvidia-cublas nvidia-cuda-cupti nvidia-cuda-nvrtc nvidia-cuda-runtime nvidia-cudnn-cu13 nvidia-cufft nvidia-cufile nvidia-curand nvidia-cusolver nvidia-cusparse nvidia-cusparselt-cu13 nvidia-nccl-cu13 nvidia-nvjitlink nvidia-nvshmem-cu13 nvidia-nvtx torch triton"
 
-# 1) Install deps only (cached layer) — project source not needed yet.
-COPY pyproject.toml uv.lock README.md ./
+# Install deps only. The project itself is not installed into the venv: the
+# runtime puts src/ on PYTHONPATH instead, so the venv depends only on
+# pyproject.toml and uv.lock and a code change never rebuilds or re-pushes it.
+COPY pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-install-project \
         $(printf -- '--no-install-package %s ' $SKIP_CUDA) \
     && uv pip install --python /app/.venv/bin/python --no-deps --index-url https://download.pytorch.org/whl/cpu \
         "torch==${TORCH_VERSION}"
 
-# 2) Copy source and install the eccho_ai package (fast; deps already cached).
-# --inexact keeps the CPU torch installed above.
-COPY . /app
-RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-dev --inexact \
-        $(printf -- '--no-install-package %s ' $SKIP_CUDA)
-
 # Stage 2: runtime — slim image with just the venv + source
 FROM python:3.12-slim AS runtime
 
 ENV VIRTUAL_ENV=/app/.venv \
     PATH="/app/.venv/bin:$PATH" \
+    PYTHONPATH=/app/src \
     PYTHONDONTWRITEBYTECODE=1 \
     HF_HOME=/app/storage/hf
 
