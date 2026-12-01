@@ -39,7 +39,7 @@ The `get_*_analytics` tools return the dashboard tabs for the last `7d`, `30d` o
 
 A chatbot only answers from knowledge items linked to it, not from every item in a knowledge base.
 
-1. `create_knowledge_item` in a knowledge base. TEXT and URL take `content`. FILE (a document read for its text) and MEDIA (an image or PDF the agent sends to customers) take a file in one of two ways:
+1. `create_knowledge_item` in a knowledge base. TEXT and URL take `content`. FILE (a document read for its text) and MEDIA (a JPG, PNG or WEBP image the agent sends to customers) take a file in one of two ways:
    - The file is online: pass its public link as `fileUrl`.
    - The file is local: call `get_knowledge_upload_url` with its name and size in bytes, `PUT` the bytes to `uploadUrl` (for example `curl -T menu.pdf "<uploadUrl>"`), then pass the returned `fileKey`.
 2. `process_knowledge_item`, then wait for `get_knowledge_item` to show COMPLETED.

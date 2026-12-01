@@ -12,18 +12,28 @@ faq:
 
 Trang **Usage** cho biết agent đã dùng bao nhiêu AI trong kỳ hiện tại của gói và dùng vào đâu. Mỗi câu trả lời agent viết đều tốn token AI, và gói của bạn có một mức quota được làm mới mỗi kỳ. Hãy xem trang này để biết agent hoặc kênh nào dùng nhiều nhất, và đặt cảnh báo để được báo trước khi hết quota.
 
-<Screenshot name="usage" alt="Trang token usage với gói, quota đã dùng, usage theo ngày và các bảng phân tích">
-  <Mark id="range">Chọn khoảng thời gian: 7, 30, 90 ngày qua hoặc toàn bộ.</Mark>
-  <Mark id="plan">Gói của bạn, trạng thái, ngày làm mới và phần quota đã dùng.</Mark>
+<Screenshot
+  name="usage"
+  alt="Trang token usage với gói, quota đã dùng, usage theo ngày và các bảng phân tích"
+>
+  <Mark id="range">
+    Chọn khoảng thời gian: 7, 30, 90 ngày qua hoặc toàn bộ.
+  </Mark>
+  <Mark id="plan">
+    Gói của bạn, trạng thái, ngày làm mới và phần quota đã dùng.
+  </Mark>
   <Mark id="breakdown">Usage theo ngày, theo agent và theo kênh.</Mark>
-  <Mark id="alerts">**Cấu hình cảnh báo** gửi cho bạn thông báo khi quota còn lại xuống dưới mức bạn chọn.</Mark>
+  <Mark id="alerts">
+    **Cấu hình cảnh báo** gửi cho bạn thông báo khi quota còn lại xuống dưới mức
+    bạn chọn.
+  </Mark>
 </Screenshot>
 
 Bấm **Xuất CSV** để tải số liệu của khoảng thời gian đang chọn.
 
 ## Xử lý cơ sở kiến thức
 
-Một số mục trong cơ sở kiến thức được xử lý bằng AI trước khi agent dùng được, và phần xử lý đó cũng tính vào quota như câu trả lời. Mục Media (ảnh hoặc PDF agent gửi cho khách) được AI vision đọc: khoảng 2.000 token mỗi ảnh và khoảng 500 token mỗi trang ảnh trong PDF. Xem trang [Cơ sở kiến thức](/docs/agents/knowledge-base).
+Một số mục trong cơ sở kiến thức được xử lý bằng AI trước khi agent dùng được, và phần xử lý đó cũng tính vào quota như câu trả lời. Mục Media (ảnh agent gửi cho khách) được AI vision đọc: khoảng 2.000 token mỗi ảnh. Xem trang [Cơ sở kiến thức](/docs/agents/knowledge-base).
 
 ## Khi hết quota
 

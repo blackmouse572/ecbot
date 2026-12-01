@@ -9,7 +9,7 @@ import {
 import type { FC } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { KB_MEDIA_IMAGE_MIMES, KB_MEDIA_PDF_MIME } from "../../../constants";
+import { KB_MEDIA_IMAGE_MIMES } from "../../../constants";
 import type { KnowledgeItemCreateFormValues, MediaUpload } from "../schema";
 
 interface MediaFormProps {
@@ -57,7 +57,7 @@ export const MediaForm: FC<MediaFormProps> = ({
                 multiple
                 hasError={!!fieldState.error}
                 onUploaded={(picked) => field.onChange([...files, ...picked])}
-                formats={[...KB_MEDIA_IMAGE_MIMES, KB_MEDIA_PDF_MIME]}
+                formats={KB_MEDIA_IMAGE_MIMES}
               />
             </Form.Control>
             {files.length > 0 && (

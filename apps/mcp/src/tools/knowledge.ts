@@ -151,7 +151,7 @@ function registerCreateTools(server: McpServer, api: ApiOptions) {
         type: z
           .enum(["FILE", "MEDIA"])
           .describe(
-            "FILE for a document read for its text (PDF, DOCX, TXT, Markdown, HTML; up to 5MB). MEDIA for an image or PDF the chatbot sends to customers (JPG, PNG, WEBP up to 5MB; PDF up to 20MB).",
+            "FILE for a document read for its text (PDF, DOCX, TXT, Markdown, HTML; up to 5MB). MEDIA for an image the chatbot sends to customers (JPG, PNG, WEBP up to 5MB).",
           ),
         fileName: z
           .string()
@@ -184,7 +184,7 @@ function registerCreateTools(server: McpServer, api: ApiOptions) {
         type: z
           .enum(["TEXT", "URL", "FILE", "MEDIA"])
           .describe(
-            "TEXT for written content, URL for a web page to read, FILE for a document read for its text, MEDIA for an image or PDF the chatbot sends to customers.",
+            "TEXT for written content, URL for a web page to read, FILE for a document read for its text, MEDIA for an image the chatbot sends to customers.",
           ),
         title: z.string().min(1),
         content: z
@@ -192,7 +192,7 @@ function registerCreateTools(server: McpServer, api: ApiOptions) {
           .min(1)
           .optional()
           .describe(
-            "TEXT: the text itself. URL: the page URL. MEDIA: optional, what the image or PDF shows (left empty, it is described automatically). FILE: leave empty.",
+            "TEXT: the text itself. URL: the page URL. MEDIA: optional, what the image shows (left empty, it is described automatically). FILE: leave empty.",
           ),
         fileKey: z
           .string()

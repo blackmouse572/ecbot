@@ -3,7 +3,7 @@ title: Knowledge base
 description: Add files, web pages and notes to the knowledge base so your agent answers from your own prices, policies and product details.
 faq:
   - q: Which file types can I upload?
-    a: File items take PDF, Word (DOCX), plain text, HTML and Markdown, up to 5 MB. Media items take JPG, PNG and WEBP images up to 5 MB and PDFs up to 20 MB, up to 50 files at a time. For a web page, add its public URL. For short facts, add a text note.
+    a: File items take PDF, Word (DOCX), plain text, HTML and Markdown, up to 5 MB. Media items take JPG, PNG and WEBP images up to 5 MB, up to 50 files at a time. For a web page, add its public URL. For short facts, add a text note.
   - q: Why does my item still say Draft?
     a: An item is only used after it is processed. Open the item's menu and choose Process, then wait until the status shows Completed.
   - q: Do customers see my file names?
@@ -16,43 +16,66 @@ The knowledge base is where you put the documents your agent answers from: price
 
 Open **Knowledge Base** under **Agents** in the sidebar.
 
-<Screenshot name="knowledge-base" alt="The knowledge base list with processed and draft items">
+<Screenshot
+  name="knowledge-base"
+  alt="The knowledge base list with processed and draft items"
+>
   <Mark id="create">**Create** adds a new item.</Mark>
-  <Mark id="status">**Status** shows whether an item is ready. Only **Completed** items are used.</Mark>
-  <Mark id="draft">A **Draft** item is not used yet. Open its menu (**...**) and choose **Process**.</Mark>
+  <Mark id="status">
+    **Status** shows whether an item is ready. Only **Completed** items are
+    used.
+  </Mark>
+  <Mark id="draft">
+    A **Draft** item is not used yet. Open its menu (**...**) and choose
+    **Process**.
+  </Mark>
 </Screenshot>
 
 Choose what kind of item to add:
 
-<Screenshot name="knowledge-base-create" alt="The create item form with the Media type selected">
-  <Mark id="type">Pick the item type: **File**, **URL**, **Text** or **Media**. **Media** is selected here.</Mark>
-  <Mark id="formats">**Media** takes JPG, PNG and WEBP images up to 5 MB and PDFs up to 20 MB, up to 50 files at a time.</Mark>
+<Screenshot
+  name="knowledge-base-create"
+  alt="The create item form with the Media type selected"
+>
+  <Mark id="type">
+    Pick the item type: **File**, **URL**, **Text** or **Media**. **Media** is
+    selected here.
+  </Mark>
+  <Mark id="formats">
+    **Media** takes JPG, PNG and WEBP images up to 5 MB, up to 50 files at a
+    time.
+  </Mark>
 </Screenshot>
 
-| Type | Use it for | Limits |
-| --- | --- | --- |
-| **File** | Documents your agent answers from and never sends: price lists, policies, product sheets. | PDF, DOCX, TXT, HTML or MD, up to 5 MB. |
-| **URL** | A public web page your agent reads, and the pages it links to on the same site. | Up to 50 pages per item. The page must open without signing in. |
-| **Text** | A short note you type. | Text only. |
-| **Media** | Images and PDFs your agent sends to customers: product photos, banners, a PDF menu. | JPG, PNG or WEBP up to 5 MB, PDF up to 20 MB, up to 50 files at a time. |
+| Type      | Use it for                                                                                | Limits                                                          |
+| --------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| **File**  | Documents your agent answers from and never sends: price lists, policies, product sheets. | PDF, DOCX, TXT, HTML or MD, up to 5 MB.                         |
+| **URL**   | A public web page your agent reads, and the pages it links to on the same site.           | Up to 50 pages per item. The page must open without signing in. |
+| **Text**  | A short note you type.                                                                    | Text only.                                                      |
+| **Media** | Images your agent sends to customers: product photos, banners, a menu photo.              | JPG, PNG or WEBP up to 5 MB, up to 50 files at a time.          |
 
-Media items are made for sending: each uploaded file becomes its own item, named after the file, and your agent sends it as its own message when a customer asks to see it (an image as a photo, a PDF as a file). Processing a Media item uses vision AI: about 2,000 tokens per image, and about 500 per picture page in a PDF (pages that are mostly text are read without vision). That counts toward your plan's AI quota, see [Usage](/docs/agents/usage).
+Media items are made for sending: each uploaded file becomes its own item, named after the file, and your agent sends it as its own message when a customer asks to see it, as a photo. Processing a Media item uses vision AI: about 2,000 tokens per image. That counts toward your plan's AI quota, see [Usage](/docs/agents/usage).
 
 A URL must be publicly reachable; pages behind a login or on your own computer cannot be read. Use **Folders** and **Tags** to keep a large knowledge base in order.
 
-| Status | Meaning |
-| --- | --- |
-| **Draft** | Saved but not processed. The agent does not use it yet. |
-| **Ready** / **Processing** | Queued or being split and indexed. |
-| **Completed** | Processed and ready for linked agents. |
-| **Failed** | Could not be read. Check the file or URL, then process it again. |
+| Status                     | Meaning                                                          |
+| -------------------------- | ---------------------------------------------------------------- |
+| **Draft**                  | Saved but not processed. The agent does not use it yet.          |
+| **Ready** / **Processing** | Queued or being split and indexed.                               |
+| **Completed**              | Processed and ready for linked agents.                           |
+| **Failed**                 | Could not be read. Check the file or URL, then process it again. |
 
 ## Link items to an agent
 
 Open the agent's page. In the **Capabilities** section, the **Knowledge Base** tab is open: choose **Add**, tick the items this agent should use, and confirm. An agent only answers from the items linked to it.
 
-<Screenshot name="agent-knowledge-add" alt="The Add Knowledge Item drawer on the agent's page, with one item ticked">
-  <Mark id="items">Tick the items to link. Search by title, or filter by type, status or tag.</Mark>
+<Screenshot
+  name="agent-knowledge-add"
+  alt="The Add Knowledge Item drawer on the agent's page, with one item ticked"
+>
+  <Mark id="items">
+    Tick the items to link. Search by title, or filter by type, status or tag.
+  </Mark>
   <Mark id="save">**Add** links the ticked items to this agent.</Mark>
 </Screenshot>
 
