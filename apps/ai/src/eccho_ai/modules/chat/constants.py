@@ -51,6 +51,12 @@ GENERIC_STREAM_ERROR = "Something went wrong while generating a response. Please
 # Tool-call rounds per turn when the request does not set max_tool_iterations.
 DEFAULT_MAX_TOOL_ITERATIONS = 10
 
+# Supersteps allowed per tool round in the safety-net recursion_limit. A round
+# uses one per graph node (model, tools, plus one per middleware hook node:
+# 3 today); the rest is headroom for nodes added later. The real round cap is
+# counted by ChatbotConfigMiddleware.
+SUPERSTEPS_PER_ROUND_HEADROOM = 10
+
 # Wraps the user's message with retrieved knowledge. Formatted with `context`,
 # `message` and `fallback` (one of the two below).
 RAG_MESSAGE_TEMPLATE = (

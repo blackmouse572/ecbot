@@ -318,7 +318,7 @@ async def test_get_agent_input_includes_history(_req_with_history):
 
 
 # ---------------------------------------------------------------------------
-# Task 16 — recursion_limit bounds the agent loop
+# Task 16: recursion_limit is a loose safety net for the agent loop
 # ---------------------------------------------------------------------------
 
 
@@ -331,20 +331,21 @@ def _request_state(request_id: str = "req-1"):
 def test_get_agent_config_defaults_recursion_limit_when_iterations_unset():
     req = ChatRequest(chatbot_id="bot-1", message="hi")
     config = get_agent_config(req, _request_state())
-    # default iterations = 10 -> 10 * 2 + 1 = 21
-    assert config["recursion_limit"] == 21
+    # default iterations = 10 -> (10 + 1) * 10: a loose safety net, the round
+    # cap itself is counted by ChatbotConfigMiddleware (test_tool_round_cap.py)
+    assert config["recursion_limit"] == 110
 
 
 def test_get_agent_config_scales_recursion_limit_with_max_tool_iterations():
     req = ChatRequest(chatbot_id="bot-1", message="hi", max_tool_iterations=3)
     config = get_agent_config(req, _request_state())
-    assert config["recursion_limit"] == 7
+    assert config["recursion_limit"] == 40
 
 
 def test_get_agent_config_sets_recursion_limit_even_without_conversation_id():
     req = ChatRequest(chatbot_id="bot-1", message="hi", max_tool_iterations=5)
     config = get_agent_config(req, _request_state())
-    assert config["recursion_limit"] == 11
+    assert config["recursion_limit"] == 60
     assert "configurable" not in config
 
 
@@ -353,7 +354,7 @@ def test_get_agent_config_keeps_thread_id_when_conversation_id_present():
         chatbot_id="bot-1", message="hi", conversation_id="conv-1", max_tool_iterations=2
     )
     config = get_agent_config(req, _request_state("req-2"))
-    assert config["recursion_limit"] == 5
+    assert config["recursion_limit"] == 30
     assert config["configurable"] == {"thread_id": "conv-1"}
     assert config["run_id"] == "req-2"
 
