@@ -376,6 +376,7 @@ describe('FollowupService — agent turned off', () => {
                 {} as any,
                 {} as any,
                 { build: jest.fn().mockResolvedValue({ history: [] }) } as any,
+                {} as any,
                 {} as any
             );
             const recordOutcome = jest

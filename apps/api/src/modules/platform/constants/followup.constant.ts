@@ -19,6 +19,10 @@ export const FOLLOWUP_MAX_AHEAD_MINUTES = 43_200;
 /** A wall-clock follow-up must be at least this far ahead to be accepted. */
 export const FOLLOWUP_MIN_LEAD_MINUTES = 1;
 
+/** Tool results the follow-up turn sees: the newest, each cut short. */
+export const FOLLOWUP_TOOL_RESULTS_LIMIT = 8;
+export const FOLLOWUP_TOOL_RESULT_MAX_CHARS = 300;
+
 export enum ENUM_FOLLOWUP_PROCESS {
     FIRE = 'fire',
 }
