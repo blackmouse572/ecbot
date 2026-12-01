@@ -185,9 +185,10 @@ async def run_sample(case: Case, compiled: Compiled, model: str, template: str) 
         agent_timezone=TIMEZONE,
         orders_enabled=case.orders,
         now=NOW,
+        max_tool_rounds=DEFAULT_MAX_TOOL_ITERATIONS,
     )
     config = {
-        "recursion_limit": DEFAULT_MAX_TOOL_ITERATIONS * 2 + 1,
+        "recursion_limit": services.recursion_limit_for(DEFAULT_MAX_TOOL_ITERATIONS),
         "configurable": {"thread_id": thread_id},
     }
     try:

@@ -55,6 +55,13 @@ class AgentRequestContext(BaseModel):
     # re-issues one call cannot burn every tool round until the recursion limit
     # (#643). Lives on the per-request context, so each turn starts empty.
     tool_calls_made: SkipValidation[set[str]] = Field(default_factory=set, repr=False)
+    # The turn's tool-round budget (apps/api's max_tool_iterations) and the
+    # model calls made so far. ChatbotConfigMiddleware counts the calls and
+    # turns tools off for the one after the last round, so the turn always
+    # ends in text. Counted here, not in LangGraph supersteps: every
+    # middleware node costs a superstep and silently shrank the budget.
+    max_tool_rounds: int | None = Field(default=None)
+    model_calls: int = Field(default=0)
 
 
 class ToolExecutionRequest(TypedDict):

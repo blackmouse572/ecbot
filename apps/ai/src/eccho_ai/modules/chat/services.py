@@ -40,6 +40,7 @@ from eccho_ai.modules.chat.constants import (
     NO_KNOWLEDGE_MESSAGE_TEMPLATE,
     RAG_MESSAGE_TEMPLATE,
     SEARCH_FIRST_FALLBACK,
+    SUPERSTEPS_PER_ROUND_HEADROOM,
 )
 from eccho_ai.modules.chat.customer_context import build_customer_context_block
 from eccho_ai.modules.chat.models.agent_models import AgentRequestContext
@@ -56,6 +57,7 @@ __all__ = [
     "get_agent_context",
     "get_agent_input",
     "get_rag_retrieval",
+    "recursion_limit_for",
 ]
 
 logger = get_logger(__name__)
@@ -218,21 +220,29 @@ def get_agent_context(
         customer_timezone=chat_request.customer_timezone,
         provider_sort=chat_request.provider_sort or AppVars.OPENROUTER_PROVIDER_SORT or None,
         orders_enabled=chat_request.orders_enabled,
+        max_tool_rounds=chat_request.max_tool_iterations or DEFAULT_MAX_TOOL_ITERATIONS,
     )
+
+
+def recursion_limit_for(tool_rounds: int) -> int:
+    """The safety-net LangGraph recursion_limit for a turn of `tool_rounds`
+    (see get_agent_config). Shared with the eval harness, which builds its own
+    run config."""
+    return (tool_rounds + 1) * SUPERSTEPS_PER_ROUND_HEADROOM
 
 
 def get_agent_config(chat_request: ChatRequest, request: Request) -> RunnableConfig:
     """Build the per-request LangGraph run config.
 
-    `recursion_limit` bounds the agent loop regardless of `conversation_id`: the
-    compiled graph is `model -> tools -> model -> ... -> model -> END`, so each
-    tool-call round costs 2 supersteps (one "model" node run, one "tools" node
-    run) and the final answer costs 1 more "model" run with no tool call. For
-    `iterations` tool rounds that is `iterations * 2 + 1` supersteps — set as
-    the LangGraph `recursion_limit`, which counts supersteps, not tool calls.
+    The tool-round cap is ChatbotConfigMiddleware's job (it turns tools off for
+    the call after the last round), so `recursion_limit` is only a safety net
+    against a runaway graph. It is deliberately loose: each round costs one
+    superstep per graph node (model, tools, and every middleware hook such as
+    SteeringMiddleware's before_model), so a tight superstep formula silently
+    shrinks the round budget whenever a middleware node is added.
     """
     iterations = chat_request.max_tool_iterations or DEFAULT_MAX_TOOL_ITERATIONS
-    config: RunnableConfig = {"recursion_limit": iterations * 2 + 1}
+    config: RunnableConfig = {"recursion_limit": recursion_limit_for(iterations)}
     if chat_request.conversation_id:
         config["run_id"] = request.state.request_id
         config["configurable"] = {"thread_id": chat_request.conversation_id}

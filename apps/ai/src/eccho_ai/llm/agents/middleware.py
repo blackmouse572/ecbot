@@ -20,7 +20,7 @@ from typing import Any
 
 import openai
 from langchain.agents.middleware import AgentMiddleware, AgentState
-from langchain_core.messages import ToolMessage
+from langchain_core.messages import HumanMessage, ToolMessage
 
 from eccho_ai.core.app_logger import get_logger
 from eccho_ai.llm.prompts.current_time import (
@@ -31,7 +31,7 @@ from eccho_ai.llm.prompts.current_time import (
 from eccho_ai.llm.prompts.loader import render_system_prompt
 from eccho_ai.llm.prompts.opening_hours import render_opening_hours
 from eccho_ai.llm.providers.chat_model import build_chat_model
-from eccho_ai.llm.tools.constants import REPEATED_TOOL_CALL
+from eccho_ai.llm.tools.constants import REPEATED_TOOL_CALL, TOOL_ROUNDS_USED_UP
 from eccho_ai.modules.chat.models.agent_models import AgentRequestContext
 
 logger = get_logger(__name__)
@@ -80,6 +80,38 @@ def _block_repeated_call(context: Any, tool_call: Any) -> ToolMessage | None:
         return None
     logger.info("repeated_tool_call_blocked", tool=tool_call.get("name"))
     return _repeated_tool_message(tool_call)
+
+
+def _past_round_cap(context: Any) -> bool:
+    """Count this model call; True when the turn's tool rounds are used up.
+
+    With N rounds allowed, calls 1..N may call tools and call N+1 must answer.
+    Counted on the per-request context rather than derived from LangGraph
+    supersteps, so middleware nodes cannot shrink the budget.
+    """
+    cap = getattr(context, "max_tool_rounds", None)
+    if not isinstance(cap, int):
+        return False
+    context.model_calls += 1
+    return context.model_calls > cap
+
+
+def _without_tool_calls(response: Any) -> Any:
+    """Drop tool calls a provider made despite tool_choice "none": the text is
+    kept and, with no tool call left, the graph ends the turn."""
+    for message in getattr(response, "result", None) or []:
+        if getattr(message, "tool_calls", None):
+            logger.warning("tool_call_past_round_cap_dropped", count=len(message.tool_calls))
+            message.tool_calls = []
+            message.content = _text_only(message.content)
+    return response
+
+
+def _text_only(content: Any) -> Any:
+    """Anthropic-style content lists carry tool_use blocks next to the text."""
+    if isinstance(content, list):
+        return [b for b in content if not (isinstance(b, dict) and b.get("type") == "tool_use")]
+    return content
 
 
 def _with_sticky_session(model, conversation_id: str | None):
@@ -157,12 +189,25 @@ class ChatbotConfigMiddleware(AgentMiddleware[AgentState[Any], AgentRequestConte
                 system_prompt=render_system_prompt(chatbot, orders_enabled=orders_enabled),
                 messages=with_current_time(request.messages, _turn_context(context)),
             )
+            final = _past_round_cap(context)
+            if final:
+                # Tools stay declared (providers reject tool results in the
+                # history without them) but cannot be called. The note goes
+                # last, where the model heeds it (a system-prompt note left
+                # Claude Haiku answering empty in 4 of 5 stress runs), and
+                # keeps the cached prefix intact. It is not saved to the turn.
+                logger.info("tool_round_cap_reached", rounds=context.max_tool_rounds)
+                request = request.override(
+                    tool_choice="none",
+                    messages=[*request.messages, HumanMessage(content=TOOL_ROUNDS_USED_UP)],
+                )
             try:
-                return await handler(request)
+                response = await handler(request)
             except openai.NotFoundError:
                 # No provider of this model passes the filters: reply anyway.
                 logger.warning("provider_filters_unmet", model=chatbot.model_text_name)
-                return await handler(request.override(model=sticky))
+                response = await handler(request.override(model=sticky))
+            return _without_tool_calls(response) if final else response
         return await handler(request)
 
     async def awrap_tool_call(self, request, handler):

@@ -46,6 +46,17 @@ REPEATED_TOOL_CALL = (
     "happens next; otherwise answer them now."
 )
 
+# Added as the last message of the model call after a turn's last tool round
+# (ChatbotConfigMiddleware): tools are off, so the model must answer.
+TOOL_ROUNDS_USED_UP = (
+    "<turn_limit>You have used every tool call allowed for this turn and "
+    "cannot call tools now. Reply to the customer now with what you already "
+    "know from the conversation and the tool results above, in your usual "
+    "voice. If something you were doing is not finished, say the shop will "
+    "follow up. Never mention tools, steps or limits to the customer."
+    "</turn_limit>"
+)
+
 # Not "proceed without it": the agent then improvised the skill's procedure and
 # promised to get back to the customer later. Formatted with `slug`.
 SKILL_LOAD_FAILED = (
