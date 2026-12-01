@@ -122,9 +122,6 @@ class _AppVars(BaseSettings):
     # Auxiliary OpenRouter chat models (guardrail model-tier + customer classifier/summary).
     # google/gemini-2.5-flash left OpenRouter on 2026-12-01; GLM 5.3 Flash has many providers.
     GUARDRAIL_MODEL: str = "z-ai/glm-5.3-flash"
-    # DeepSeek's newest Flash: about 3x faster than GLM 5.3 Flash here with
-    # the same results, and cheaper on these long prompts. The "latest" alias
-    # follows DeepSeek's releases, so a retired version cannot break it.
     CLASSIFIER_MODEL: str = "~deepseek/deepseek-flash-latest"
     CUSTOMER_CLASSIFIER_TEMPERATURE: float = 0.1
     # OpenRouter model that answers agent-builder decisions (System One-shaped).
