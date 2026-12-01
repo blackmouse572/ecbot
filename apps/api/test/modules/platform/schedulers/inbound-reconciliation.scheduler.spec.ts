@@ -7,6 +7,12 @@ import { PlatformWebhookEvent } from '@app/modules/platform/interfaces/platform-
 import { InboundInboxService } from '@app/modules/platform/services/inbound-inbox.service';
 import { PlatformAdapterRegistry } from '@app/modules/platform/services/platform-adapter.registry';
 import { InboundReconciliationScheduler } from '@app/modules/platform/schedulers/inbound-reconciliation.scheduler';
+import { ENUM_INBOUND_DROP } from '@app/modules/platform/constants/inbound-drop.constant';
+import { reportInboundDrop } from '@app/modules/platform/utils/inbound-drop.util';
+
+jest.mock('@app/modules/platform/utils/inbound-drop.util', () => ({
+    reportInboundDrop: jest.fn(),
+}));
 
 const makeAccount = (type = ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE): AccountEntity =>
     ({ id: 'acct-1', type }) as AccountEntity;
@@ -77,16 +83,14 @@ describe('InboundReconciliationScheduler', () => {
         accountRepository.findAllActive.mockResolvedValue([makeAccount()]);
         registry.has.mockReturnValue(true);
         registry.get.mockReturnValue({
-            reconcile: jest
-                .fn()
-                .mockResolvedValue([
-                    makeEvent(),
-                    {
-                        ...makeEvent(),
-                        kind: 'echo',
-                        externalMessageId: 'msg-2',
-                    },
-                ]),
+            reconcile: jest.fn().mockResolvedValue([
+                makeEvent(),
+                {
+                    ...makeEvent(),
+                    kind: 'echo',
+                    externalMessageId: 'msg-2',
+                },
+            ]),
         } as any);
         inbox.accept.mockResolvedValue('accepted');
 
@@ -165,5 +169,77 @@ describe('InboundReconciliationScheduler', () => {
 
         await expect(scheduler.handleReconcile()).resolves.not.toThrow();
         expect(inbox.accept).toHaveBeenCalledTimes(2);
+    });
+
+    describe('webhook missed', () => {
+        const hour = 60 * 60 * 1000;
+        const linkedAt = new Date(Date.now() - 48 * hour);
+        const oldMessage = (
+            id: string,
+            kind: PlatformWebhookEvent['kind'] = 'message'
+        ): PlatformWebhookEvent => ({
+            ...makeEvent(),
+            kind,
+            externalMessageId: id,
+            timestamp: new Date(Date.now() - hour),
+        });
+
+        function sweep(events: PlatformWebhookEvent[]) {
+            accountRepository.findAllActive.mockResolvedValue([
+                {
+                    ...makeAccount(),
+                    createdAt: linkedAt,
+                    workspace: { id: 'ws-1' },
+                } as unknown as AccountEntity,
+            ]);
+            registry.has.mockReturnValue(true);
+            registry.get.mockReturnValue({
+                reconcile: jest.fn().mockResolvedValue(events),
+            } as any);
+            return scheduler.handleReconcile();
+        }
+
+        beforeEach(() => jest.mocked(reportInboundDrop).mockClear());
+
+        it('reports customer messages the webhook never delivered, once per page', async () => {
+            inbox.accept.mockResolvedValue('accepted');
+
+            await sweep([oldMessage('m_1'), oldMessage('m_2')]);
+
+            expect(reportInboundDrop).toHaveBeenCalledTimes(1);
+            expect(reportInboundDrop).toHaveBeenCalledWith(
+                expect.anything(),
+                expect.objectContaining({
+                    reason: ENUM_INBOUND_DROP.WEBHOOK_MISSED,
+                    platform: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
+                    accountId: 'acct-1',
+                    workspaceId: 'ws-1',
+                    detail: '2 messages',
+                })
+            );
+        });
+
+        it('does not report messages the webhook already delivered', async () => {
+            inbox.accept.mockResolvedValue('duplicate');
+
+            await sweep([oldMessage('m_1')]);
+
+            expect(reportInboundDrop).not.toHaveBeenCalled();
+        });
+
+        it('ignores page-sent messages, ones still on their way, and ones from before the page was linked', async () => {
+            inbox.accept.mockResolvedValue('accepted');
+
+            await sweep([
+                oldMessage('m_echo', 'echo'),
+                { ...oldMessage('m_new'), timestamp: new Date() },
+                {
+                    ...oldMessage('m_before'),
+                    timestamp: new Date(linkedAt.getTime() - hour),
+                },
+            ]);
+
+            expect(reportInboundDrop).not.toHaveBeenCalled();
+        });
     });
 });

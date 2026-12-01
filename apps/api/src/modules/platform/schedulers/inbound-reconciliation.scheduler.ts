@@ -1,10 +1,17 @@
 import { ContextualCron } from '@app/common/database/decorators/contextual-cron.decorator';
+import { AccountEntity } from '@app/modules/account/repository/entities/account.entity';
 import { AccountRepository } from '@app/modules/account/repository/repositories/account.repository';
 import { MikroORM } from '@mikro-orm/core';
 import { Injectable, Logger } from '@nestjs/common';
 import { CronExpression } from '@nestjs/schedule';
 import { RECONCILE_LOOKBACK_SECONDS } from '../constants/inbound-reconciliation.constant';
 import { InboundInboxService } from '../services/inbound-inbox.service';
+import {
+    ENUM_INBOUND_DROP,
+    WEBHOOK_MISSED_MIN_AGE_MS,
+} from '../constants/inbound-drop.constant';
+import { PlatformWebhookEvent } from '../interfaces/platform-adapter.interface';
+import { reportInboundDrop } from '../utils/inbound-drop.util';
 import { PlatformAdapterRegistry } from '../services/platform-adapter.registry';
 
 @Injectable()
@@ -39,18 +46,34 @@ export class InboundReconciliationScheduler {
                 this.logger.debug(
                     `account=${account.id} type=${account.type} events=${events.length}`
                 );
+                let missed = 0;
                 for (const event of events) {
                     try {
                         // Replayed history is imported, never answered (ADR-0009).
-                        await this.inbox.accept(account.type, {
+                        const result = await this.inbox.accept(account.type, {
                             ...event,
                             replayed: true,
                         });
+                        if (
+                            result === 'accepted' &&
+                            this.webhookShouldHaveDelivered(event, account)
+                        ) {
+                            missed++;
+                        }
                     } catch (err) {
                         this.logger.error(
                             `accept failed mid=${event.externalMessageId}: ${(err as Error).message}`
                         );
                     }
+                }
+                if (missed > 0) {
+                    reportInboundDrop(this.logger, {
+                        reason: ENUM_INBOUND_DROP.WEBHOOK_MISSED,
+                        platform: account.type,
+                        accountId: account.id,
+                        workspaceId: account.workspace?.id,
+                        detail: `${missed} messages`,
+                    });
                 }
             } catch (err) {
                 this.logger.warn(
@@ -58,5 +81,23 @@ export class InboundReconciliationScheduler {
                 );
             }
         }
+    }
+
+    /**
+     * A customer message reconciliation had to import although the webhook
+     * should have brought it: sent after the page was linked, and old enough
+     * that it is not simply still on its way. Page-sent messages don't count,
+     * since echo webhooks may not be subscribed.
+     */
+    private webhookShouldHaveDelivered(
+        event: PlatformWebhookEvent,
+        account: AccountEntity
+    ): boolean {
+        if (event.kind !== 'message') return false;
+        const sentAt = event.timestamp.getTime();
+        return (
+            sentAt <= Date.now() - WEBHOOK_MISSED_MIN_AGE_MS &&
+            (!account.createdAt || sentAt >= account.createdAt.getTime())
+        );
     }
 }
