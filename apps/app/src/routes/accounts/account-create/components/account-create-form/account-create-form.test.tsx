@@ -70,6 +70,18 @@ vi.mock("./link-agent-step", () => ({
   ),
 }));
 
+// The import step starts imports; these tests only check the dialog reaches it.
+vi.mock("./import-step", () => ({
+  ImportStep: ({ accounts, onDone }: A) => (
+    <div data-testid="import-step">
+      {accounts.map((a: A) => a.id).join(",")}
+      <button type="button" onClick={onDone}>
+        import-done
+      </button>
+    </div>
+  ),
+}));
+
 // t interpolates the {{error}} slot so the toast message carries the real error.
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -292,6 +304,17 @@ describe("AccountCreateForm — WhatsApp manual credential", () => {
   });
 });
 
+describe("AccountCreateForm — import step", () => {
+  it("has no import step for a platform that cannot import", async () => {
+    render(<AccountCreateForm />);
+    await userEvent.click(screen.getByText("Telegram"));
+
+    expect(
+      screen.queryByRole("tab", { name: /accounts.create.steps.import/ }),
+    ).not.toBeInTheDocument();
+  });
+});
+
 describe("AccountCreateForm — connect to an agent", () => {
   const connectFacebook = async (data: A) => {
     linkMutateAsync.mockResolvedValue({ data: { data } });
@@ -304,7 +327,7 @@ describe("AccountCreateForm — connect to an agent", () => {
     );
   };
 
-  it("moves on to the agent step with the new pages", async () => {
+  it("offers to import the new Pages' old messages before the agent step", async () => {
     routeModal.handleSuccess.mockReset();
     await connectFacebook({
       id: "u-1",
@@ -315,6 +338,14 @@ describe("AccountCreateForm — connect to an agent", () => {
         { id: "p-2", type: "FACEBOOK_PAGE", name: "Gió" },
       ],
     });
+
+    expect(
+      screen.getByRole("tab", { name: /accounts.create.steps.import/ }),
+    ).toBeInTheDocument();
+    expect(await screen.findByTestId("import-step")).toHaveTextContent(
+      "p-1,p-2",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "import-done" }));
 
     expect(await screen.findByTestId("link-agent-step")).toHaveTextContent(
       "p-1,p-2",

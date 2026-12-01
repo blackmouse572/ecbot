@@ -58,6 +58,8 @@ export type Channel = {
   connectAs: AccountType;
   /** Shown on the connect-channel page but not connectable yet. */
   comingSoon?: boolean;
+  /** Its channels can import their old messages when connected. */
+  importsHistory?: boolean;
 };
 
 /** Every chat channel, in the order the app lists them. A new channel is added
@@ -70,6 +72,7 @@ export const CHANNELS: Channel[] = [
     icon: PLATFORM_ICON_SRC.facebookMessenger,
     color: "#2563eb",
     connectAs: "FACEBOOK_ACCOUNT",
+    importsHistory: true,
   },
   {
     key: "instagram",
