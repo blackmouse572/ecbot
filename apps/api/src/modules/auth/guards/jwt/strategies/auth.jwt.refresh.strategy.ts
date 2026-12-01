@@ -16,11 +16,11 @@ export class AuthJwtRefreshStrategy extends PassportStrategy(
         super({
             jwtFromRequest: ExtractJwt.fromExtractors([_cookieExtractor()]),
             ignoreExpiration: false,
-            jsonWebTokenOptions: {
-                ignoreNotBefore: false,
-                audience: configService.get<string>('auth.jwt.audience'),
-                issuer: configService.get<string>('auth.jwt.issuer'),
-            },
+            // passport-jwt only checks the audience and issuer given at the
+            // top level; inside jsonWebTokenOptions they were overwritten.
+            audience: configService.get<string>('auth.jwt.audience'),
+            issuer: configService.get<string>('auth.jwt.issuer'),
+            jsonWebTokenOptions: { ignoreNotBefore: false },
             secretOrKeyProvider: passportJwtSecret({
                 cache: true,
                 rateLimit: true,

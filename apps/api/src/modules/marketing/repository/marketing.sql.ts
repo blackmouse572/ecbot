@@ -37,12 +37,15 @@ export const WEEK_START = ago(MARKETING_OVERVIEW_WEEK_DAYS);
 export const BOUGHT = `('${S.BOUGHT_ONCE}', '${S.BOUGHT_REPEAT}')`;
 
 /**
- * A contact point Ecbot can still message: it has a conversation left.
- * Unlinking a page deletes its conversations, so its customers drop out.
+ * A contact point Ecbot can still message: it has a conversation on a page
+ * that is still linked. Unlinking keeps a page's conversations as history,
+ * so those alone do not count.
  */
 export const REACHABLE_CP = `cp.deleted_at IS NULL
     AND EXISTS (
         SELECT 1 FROM conversations conv
+        JOIN accounts acc
+            ON acc.id = conv.account_id AND acc.deleted_at IS NULL
         WHERE conv.contact_point_id = cp.id AND conv.deleted_at IS NULL
     )`;
 

@@ -22,11 +22,11 @@ export class AuthJwtAccessStrategy extends PassportStrategy(
                 configService.get<string>('auth.jwt.prefix')
             ),
             ignoreExpiration: false,
-            jsonWebTokenOptions: {
-                ignoreNotBefore: true,
-                audience: configService.get<string>('auth.jwt.audience'),
-                issuer: configService.get<string>('auth.jwt.issuer'),
-            },
+            // passport-jwt only checks the audience and issuer given at the
+            // top level; inside jsonWebTokenOptions they were overwritten.
+            audience: configService.get<string>('auth.jwt.audience'),
+            issuer: configService.get<string>('auth.jwt.issuer'),
+            jsonWebTokenOptions: { ignoreNotBefore: true },
             secretOrKeyProvider: passportJwtSecret({
                 cache: true,
                 rateLimit: true,
