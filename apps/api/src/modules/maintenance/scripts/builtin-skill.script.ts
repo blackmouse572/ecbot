@@ -1,16 +1,16 @@
-import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import { compileSkill } from '@repo/agent-blueprint';
-import { ENUM_AWS_S3_ACCESSIBILITY } from 'src/modules/aws/enums/aws.enum';
 import { AwsS3Service } from 'src/modules/aws/services/aws.s3.service';
 import { BUILTIN_SKILLS } from 'src/modules/skill/constants/builtin-skills.constant';
 import { ENUM_SKILL_FORMAT } from 'src/modules/skill/enums/skill-format.enum';
 import { ENUM_SKILL_STATUS } from 'src/modules/skill/enums/skill-status.enum';
-import { SkillEntity } from 'src/modules/skill/repository/entities/skill.entity';
+import { SkillRepository } from 'src/modules/skill/repository/repositories/skill.repository';
+import { MAINTENANCE_S3_PRIVATE } from '../constants/maintenance.constant';
 import { ENUM_MAINTENANCE_SCRIPT } from '../enums/maintenance.enum';
-import { IMaintenanceScript } from '../interfaces/maintenance.interface';
-
-const S3_PRIVATE = { access: ENUM_AWS_S3_ACCESSIBILITY.PRIVATE };
+import {
+    IMaintenanceBuiltinSkillCounts,
+    IMaintenanceScript,
+} from '../interfaces/maintenance.interface';
 
 /** Adds the built-in skill templates a workspace starts a skill from. Only missing slugs are created. */
 @Injectable()
@@ -19,15 +19,15 @@ export class MaintenanceBuiltinSkillScript implements IMaintenanceScript {
     readonly supportsDryRun = false;
 
     constructor(
-        private readonly em: EntityManager,
+        private readonly skillRepository: SkillRepository,
         private readonly awsS3Service: AwsS3Service
     ) {}
 
-    async run(): Promise<{ created: number; skipped: number }> {
+    async run(): Promise<IMaintenanceBuiltinSkillCounts> {
         const counts = { created: 0, skipped: 0 };
-        const em = this.em.fork();
+
         for (const template of BUILTIN_SKILLS) {
-            const existing = await em.findOne(SkillEntity, {
+            const existing = await this.skillRepository.findOne({
                 slug: template.slug,
                 workspace: null,
             });
@@ -36,7 +36,6 @@ export class MaintenanceBuiltinSkillScript implements IMaintenanceScript {
                 continue;
             }
 
-            const key = `skills/builtin/${template.slug}.md`;
             const body = compileSkill({
                 name: template.name,
                 guardrails: template.guardrails,
@@ -46,11 +45,15 @@ export class MaintenanceBuiltinSkillScript implements IMaintenanceScript {
             });
             const buffer = Buffer.from(body, 'utf-8');
             const uploaded = await this.awsS3Service.putItem(
-                { key, file: buffer, size: buffer.length },
-                S3_PRIVATE
+                {
+                    key: `skills/builtin/${template.slug}.md`,
+                    file: buffer,
+                    size: buffer.length,
+                },
+                MAINTENANCE_S3_PRIVATE
             );
 
-            const skill = em.create(SkillEntity, {
+            await this.skillRepository.create({
                 workspace: null,
                 name: template.name,
                 slug: template.slug,
@@ -68,11 +71,9 @@ export class MaintenanceBuiltinSkillScript implements IMaintenanceScript {
                     extension: uploaded.extension,
                     size: uploaded.size,
                 },
-            } as any);
-            em.persist(skill);
+            });
             counts.created++;
         }
-        await em.flush();
 
         return counts;
     }

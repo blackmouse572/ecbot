@@ -5,7 +5,7 @@ import {
     ConflictException,
     Inject,
     Injectable,
-    NotFoundException,
+    Logger,
 } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from 'src/common/pagination/enums/pagination.enum';
@@ -36,7 +36,9 @@ import {
  */
 @Injectable()
 export class MaintenanceService {
-    // Only used when Redis was unreachable at boot (single instance).
+    private readonly logger = new Logger(MaintenanceService.name);
+    // Used when Redis is unreachable (at boot or at lock time); covers this
+    // instance only.
     private readonly inMemoryLocks = new Set<string>();
 
     constructor(
@@ -84,13 +86,8 @@ export class MaintenanceService {
         dryRun: boolean,
         user: UserEntity
     ): Promise<MaintenanceRunResponseDto> {
-        const script = this.scripts.find(s => s.key === key);
-        if (!script) {
-            throw new NotFoundException({
-                statusCode: ENUM_MAINTENANCE_STATUS_CODE_ERROR.NOT_FOUND,
-                message: 'maintenance.error.notFound',
-            });
-        }
+        // SAFETY: the controller's ParseEnumPipe only lets known keys through.
+        const script = this.scripts.find(s => s.key === key)!;
         if (dryRun && !script.supportsDryRun) {
             throw new BadRequestException({
                 statusCode:
@@ -122,7 +119,14 @@ export class MaintenanceService {
             });
             throw err;
         } finally {
-            await this.unlock(key);
+            // A failed unlock must not replace the run's own result; the lock
+            // then expires with its TTL.
+            await this.unlock(key).catch((err: unknown) =>
+                this.logger.error(
+                    `maintenance lock for ${key} not freed`,
+                    err instanceof Error ? err.message : String(err)
+                )
+            );
         }
     }
 
@@ -155,27 +159,35 @@ export class MaintenanceService {
         key: ENUM_MAINTENANCE_SCRIPT,
         userId: string
     ): Promise<boolean> {
-        if (!this.redisAvailable) {
-            if (this.inMemoryLocks.has(key)) return false;
-            this.inMemoryLocks.add(key);
-            return true;
+        if (this.redisAvailable) {
+            try {
+                const result = await this.redis.client.set(
+                    `${MAINTENANCE_LOCK_KEY_PREFIX}:${key}`,
+                    userId,
+                    'EX',
+                    MAINTENANCE_LOCK_TTL_SECONDS,
+                    'NX'
+                );
+                return result === 'OK';
+            } catch (err: unknown) {
+                // Redis went down after boot: this instance's lock still
+                // stops a double click, which is the common case.
+                this.logger.warn(
+                    `maintenance lock on Redis failed, using in-memory: ${
+                        err instanceof Error ? err.message : String(err)
+                    }`
+                );
+            }
         }
 
-        const result = await this.redis.client.set(
-            `${MAINTENANCE_LOCK_KEY_PREFIX}:${key}`,
-            userId,
-            'EX',
-            MAINTENANCE_LOCK_TTL_SECONDS,
-            'NX'
-        );
-        return result === 'OK';
+        if (this.inMemoryLocks.has(key)) return false;
+        this.inMemoryLocks.add(key);
+        return true;
     }
 
     private async unlock(key: ENUM_MAINTENANCE_SCRIPT): Promise<void> {
-        if (!this.redisAvailable) {
-            this.inMemoryLocks.delete(key);
-            return;
-        }
+        // Held here only when Redis was unavailable or failed at lock time.
+        if (this.inMemoryLocks.delete(key) || !this.redisAvailable) return;
 
         await this.redis.client.del(`${MAINTENANCE_LOCK_KEY_PREFIX}:${key}`);
     }

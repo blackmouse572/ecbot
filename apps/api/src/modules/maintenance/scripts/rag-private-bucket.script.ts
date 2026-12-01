@@ -1,20 +1,18 @@
 import { AwsS3Dto } from '@app/modules/aws/dtos/aws.s3.dto';
-import { ENUM_AWS_S3_ACCESSIBILITY } from '@app/modules/aws/enums/aws.enum';
 import { AwsS3Service } from '@app/modules/aws/services/aws.s3.service';
 import { RAGEntity } from '@app/modules/rag/repository/entities/rag.entity';
 import { RAGRepository } from '@app/modules/rag/repository/repositories/rag.repository';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable, Logger } from '@nestjs/common';
 import { ENUM_MAINTENANCE_SCRIPT } from '../enums/maintenance.enum';
-import { IMaintenanceScript } from '../interfaces/maintenance.interface';
-
-type IRagPrivateBucketCounts = {
-    moved: number;
-    failed: number;
-};
-
-const PUBLIC = { access: ENUM_AWS_S3_ACCESSIBILITY.PUBLIC };
-const PRIVATE = { access: ENUM_AWS_S3_ACCESSIBILITY.PRIVATE };
+import {
+    MAINTENANCE_S3_PRIVATE as PRIVATE,
+    MAINTENANCE_S3_PUBLIC as PUBLIC,
+} from '../constants/maintenance.constant';
+import {
+    IMaintenanceRagPrivateBucketCounts,
+    IMaintenanceScript,
+} from '../interfaces/maintenance.interface';
 
 /**
  * One-off: RAG files uploaded before they moved to the private bucket still
@@ -37,8 +35,11 @@ export class MaintenanceRagPrivateBucketScript implements IMaintenanceScript {
         private readonly awsS3Service: AwsS3Service
     ) {}
 
-    async run(dryRun: boolean): Promise<IRagPrivateBucketCounts> {
-        const counts: IRagPrivateBucketCounts = { moved: 0, failed: 0 };
+    async run(dryRun: boolean): Promise<IMaintenanceRagPrivateBucketCounts> {
+        const counts: IMaintenanceRagPrivateBucketCounts = {
+            moved: 0,
+            failed: 0,
+        };
         // Global EM is disallowed (allowGlobalContext=false).
         const em = this.em.fork();
         const publicBucket = this.awsS3Service.getConfig(PUBLIC).bucket;

@@ -15,7 +15,10 @@ import { AccountRepository } from '@app/modules/account/repository/repositories/
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable, Logger } from '@nestjs/common';
 import { ENUM_MAINTENANCE_SCRIPT } from '../enums/maintenance.enum';
-import { IMaintenanceScript } from '../interfaces/maintenance.interface';
+import {
+    IMaintenanceAccountWebhookResubscribeCounts,
+    IMaintenanceScript,
+} from '../interfaces/maintenance.interface';
 
 /**
  * A Page or Instagram account keeps the webhook fields it was subscribed with
@@ -38,7 +41,7 @@ export class MaintenanceAccountWebhookResubscribeScript implements IMaintenanceS
         private readonly instagramOAuthService: InstagramOAuthService
     ) {}
 
-    async run(): Promise<{ subscribed: number; failed: number }> {
+    async run(): Promise<IMaintenanceAccountWebhookResubscribeCounts> {
         const counts = { subscribed: 0, failed: 0 };
         const accounts = await this.accountRepository.find<AccountEntity>(
             {

@@ -50,7 +50,6 @@ The Migration Module (`src/migration/migration.module.ts`) is the entry point fo
         MigrationUserSeed,
         MigrationRoleSeed,
         MigrationTemplateSeed,
-        MigrationSkillSeed,
         MigrationSkillSmoke,
     ],
     exports: [],

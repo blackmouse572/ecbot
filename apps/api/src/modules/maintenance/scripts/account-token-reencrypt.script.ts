@@ -8,15 +8,11 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ENUM_MAINTENANCE_SCRIPT } from '../enums/maintenance.enum';
-import { IMaintenanceScript } from '../interfaces/maintenance.interface';
-
-type IAccountTokenReencryptCounts = {
-    legacy: number;
-    plaintext: number;
-    alreadyEnveloped: number;
-};
-
-const TOKEN_FIELDS = ['accessToken', 'refreshToken'] as const;
+import { MAINTENANCE_ACCOUNT_TOKEN_FIELDS as TOKEN_FIELDS } from '../constants/maintenance.constant';
+import {
+    IMaintenanceAccountTokenReencryptCounts,
+    IMaintenanceScript,
+} from '../interfaces/maintenance.interface';
 
 @Injectable()
 export class MaintenanceAccountTokenReencryptScript implements IMaintenanceScript {
@@ -64,8 +60,10 @@ export class MaintenanceAccountTokenReencryptScript implements IMaintenanceScrip
               };
     }
 
-    async run(dryRun: boolean): Promise<IAccountTokenReencryptCounts> {
-        const counts: IAccountTokenReencryptCounts = {
+    async run(
+        dryRun: boolean
+    ): Promise<IMaintenanceAccountTokenReencryptCounts> {
+        const counts: IMaintenanceAccountTokenReencryptCounts = {
             legacy: 0,
             plaintext: 0,
             alreadyEnveloped: 0,

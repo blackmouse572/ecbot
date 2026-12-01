@@ -4,6 +4,7 @@ import { AccountRepositoryModule } from 'src/modules/account/repository/account.
 import { ActivityModule } from 'src/modules/activity/activity.module';
 import { AwsModule } from 'src/modules/aws/aws.module';
 import { RAGRepositoryModule } from 'src/modules/rag/repository/rag.repository.module';
+import { SkillRepositoryModule } from 'src/modules/skill/repository/skill.repository.module';
 import { MAINTENANCE_SCRIPTS } from './constants/maintenance.constant';
 import { IMaintenanceScript } from './interfaces/maintenance.interface';
 import { MaintenanceAccountTokenReencryptScript } from './scripts/account-token-reencrypt.script';
@@ -26,6 +27,7 @@ const SCRIPTS = [
         AwsModule,
         OAuthModule,
         RAGRepositoryModule,
+        SkillRepositoryModule,
     ],
     providers: [
         ...SCRIPTS,

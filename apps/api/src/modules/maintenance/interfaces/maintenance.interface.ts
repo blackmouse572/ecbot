@@ -20,3 +20,24 @@ export interface IMaintenanceRunMetadata {
     counts?: IMaintenanceScriptCounts;
     error?: string;
 }
+
+export interface IMaintenanceAccountWebhookResubscribeCounts extends IMaintenanceScriptCounts {
+    subscribed: number;
+    failed: number;
+}
+
+export interface IMaintenanceAccountTokenReencryptCounts extends IMaintenanceScriptCounts {
+    legacy: number;
+    plaintext: number;
+    alreadyEnveloped: number;
+}
+
+export interface IMaintenanceRagPrivateBucketCounts extends IMaintenanceScriptCounts {
+    moved: number;
+    failed: number;
+}
+
+export interface IMaintenanceBuiltinSkillCounts extends IMaintenanceScriptCounts {
+    created: number;
+    skipped: number;
+}

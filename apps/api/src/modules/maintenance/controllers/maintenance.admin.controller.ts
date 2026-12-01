@@ -14,6 +14,7 @@ import {
     ENUM_POLICY_ROLE_TYPE,
     ENUM_POLICY_SUBJECT,
 } from '@app/modules/policy/enums/policy.enum';
+import { RequestTimeout } from '@app/common/request/decorators/request.decorator';
 import { UserProtected } from '@app/modules/user/decorators/user.decorator';
 import { UserParsePipe } from '@app/modules/user/pipes/user.parse.pipe';
 import { UserEntity } from '@app/modules/user/repository/entities/user.entity';
@@ -28,6 +29,7 @@ import {
     Post,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { MAINTENANCE_RUN_TIMEOUT } from '../constants/maintenance.constant';
 import {
     MaintenanceAdminListDoc,
     MaintenanceAdminRunDoc,
@@ -75,6 +77,9 @@ export class MaintenanceAdminController {
     @UserProtected()
     @AuthJwtAccessProtected()
     @ApiKeyProtected()
+    // Scripts walk every workspace: the global 30s cap would answer 408
+    // while the run carries on and holds the lock.
+    @RequestTimeout(MAINTENANCE_RUN_TIMEOUT)
     @HttpCode(HttpStatus.OK)
     @Post('/:script/run')
     async run(

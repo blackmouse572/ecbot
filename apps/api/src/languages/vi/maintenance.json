@@ -4,7 +4,6 @@
         "run": "Script đã chạy xong."
     },
     "error": {
-        "notFound": "Script này không tồn tại.",
         "dryRunNotSupported": "Script này không chạy thử được.",
         "running": "Script này đang chạy. Chờ chạy xong rồi thử lại."
     }

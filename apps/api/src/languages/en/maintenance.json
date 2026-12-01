@@ -4,7 +4,6 @@
         "run": "Script finished."
     },
     "error": {
-        "notFound": "This script does not exist.",
         "dryRunNotSupported": "This script cannot do a dry run.",
         "running": "This script is already running. Wait for it to finish, then try again."
     }

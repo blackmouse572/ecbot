@@ -1,8 +1,4 @@
-import {
-    BadRequestException,
-    ConflictException,
-    NotFoundException,
-} from '@nestjs/common';
+import { BadRequestException, ConflictException } from '@nestjs/common';
 import { ENUM_ACTIVITY_ACTION } from 'src/modules/activity/enums/activity.enum';
 import { ENUM_MAINTENANCE_SCRIPT } from 'src/modules/maintenance/enums/maintenance.enum';
 import { MaintenanceService } from 'src/modules/maintenance/services/maintenance.service';
@@ -74,12 +70,6 @@ describe('MaintenanceService', () => {
             });
         });
 
-        it('rejects an unknown script', async () => {
-            await expect(
-                build().run('nope' as any, false, admin)
-            ).rejects.toBeInstanceOf(NotFoundException);
-        });
-
         it('rejects a dry run on a script that cannot do one', async () => {
             await expect(
                 build().run(
@@ -145,6 +135,44 @@ describe('MaintenanceService', () => {
                 })
             );
             expect(redisClient.del).toHaveBeenCalled();
+        });
+
+        it('keeps the script error when freeing the lock fails', async () => {
+            webhook.run.mockRejectedValue(new Error('Graph API down'));
+            redisClient.del.mockRejectedValue(new Error('Redis gone'));
+
+            await expect(
+                build().run(
+                    ENUM_MAINTENANCE_SCRIPT.ACCOUNT_WEBHOOK_RESUBSCRIBE,
+                    false,
+                    admin
+                )
+            ).rejects.toThrow('Graph API down');
+        });
+
+        it('still returns a finished run when freeing the lock fails', async () => {
+            redisClient.del.mockRejectedValue(new Error('Redis gone'));
+
+            await expect(
+                build().run(
+                    ENUM_MAINTENANCE_SCRIPT.ACCOUNT_WEBHOOK_RESUBSCRIBE,
+                    false,
+                    admin
+                )
+            ).resolves.toMatchObject({ counts: { subscribed: 3, failed: 0 } });
+        });
+
+        it('falls back to the in-memory lock when Redis errors', async () => {
+            redisClient.set.mockRejectedValue(new Error('Redis gone'));
+
+            await expect(
+                build().run(
+                    ENUM_MAINTENANCE_SCRIPT.ACCOUNT_WEBHOOK_RESUBSCRIBE,
+                    false,
+                    admin
+                )
+            ).resolves.toMatchObject({ counts: { subscribed: 3, failed: 0 } });
+            expect(webhook.run).toHaveBeenCalled();
         });
 
         it('locks in memory when Redis is unavailable', async () => {
