@@ -38,6 +38,14 @@ HANDOFF_FAILED = (
 # An identical call (same tool, same arguments) was already made this turn and
 # is not run again (#643: the agent re-applied the same tag every round until
 # GraphRecursionError, 51K tokens a turn). Formatted with `name`.
+REPEATED_TOOL_CALL = (
+    "You already called {name} with these exact arguments in this turn, and "
+    "that result is in the conversation above; it was not run again. Do not "
+    "call it again: use the result you have. If it changed something (a tag "
+    "was applied, a handoff fired, data was saved), tell the customer what "
+    "happens next; otherwise answer them now."
+)
+
 # Added as the last message of the model call after a turn's last tool round
 # (ChatbotConfigMiddleware): tools are off, so the model must answer.
 TOOL_ROUNDS_USED_UP = (
@@ -47,14 +55,6 @@ TOOL_ROUNDS_USED_UP = (
     "voice. If something you were doing is not finished, say the shop will "
     "follow up. Never mention tools, steps or limits to the customer."
     "</turn_limit>"
-)
-
-REPEATED_TOOL_CALL = (
-    "You already called {name} with these exact arguments in this turn, and "
-    "that result is in the conversation above; it was not run again. Do not "
-    "call it again: use the result you have. If it changed something (a tag "
-    "was applied, a handoff fired, data was saved), tell the customer what "
-    "happens next; otherwise answer them now."
 )
 
 # Not "proceed without it": the agent then improvised the skill's procedure and

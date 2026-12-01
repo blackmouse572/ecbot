@@ -57,6 +57,7 @@ __all__ = [
     "get_agent_context",
     "get_agent_input",
     "get_rag_retrieval",
+    "recursion_limit_for",
 ]
 
 logger = get_logger(__name__)
@@ -223,6 +224,13 @@ def get_agent_context(
     )
 
 
+def recursion_limit_for(tool_rounds: int) -> int:
+    """The safety-net LangGraph recursion_limit for a turn of `tool_rounds`
+    (see get_agent_config). Shared with the eval harness, which builds its own
+    run config."""
+    return (tool_rounds + 1) * SUPERSTEPS_PER_ROUND_HEADROOM
+
+
 def get_agent_config(chat_request: ChatRequest, request: Request) -> RunnableConfig:
     """Build the per-request LangGraph run config.
 
@@ -234,7 +242,7 @@ def get_agent_config(chat_request: ChatRequest, request: Request) -> RunnableCon
     shrinks the round budget whenever a middleware node is added.
     """
     iterations = chat_request.max_tool_iterations or DEFAULT_MAX_TOOL_ITERATIONS
-    config: RunnableConfig = {"recursion_limit": (iterations + 1) * SUPERSTEPS_PER_ROUND_HEADROOM}
+    config: RunnableConfig = {"recursion_limit": recursion_limit_for(iterations)}
     if chat_request.conversation_id:
         config["run_id"] = request.state.request_id
         config["configurable"] = {"thread_id": chat_request.conversation_id}
