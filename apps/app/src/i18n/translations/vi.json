@@ -257,7 +257,6 @@
           "name": "Tên",
           "email": "Email",
           "password": "Mật khẩu",
-          "referral-code": "Mã giới thiệu (tùy chọn)",
           "confirm-password": "Xác nhận mật khẩu",
           "country": "Quốc gia",
           "acceptTerms": "Tôi đồng ý với <terms>Điều khoản dịch vụ</terms> và <privacy>Chính sách quyền riêng tư</privacy>"
@@ -4047,8 +4046,9 @@
       "CAPPED": "đã nhận đủ tin trong 30 ngày",
       "RESTING": "đang tạm nghỉ vì không trả lời",
       "NO_CHANNEL": "không có kênh nhắn được",
-      "WINDOW_CLOSED": "quá 24 giờ từ tin cuối của khách",
+      "WINDOW_CLOSED": "ngoài thời gian trả lời miễn phí",
       "OPTED_OUT": "đã dừng nhận tin",
+      "SEND_OFF": "đã tắt tự gửi",
       "ACCOUNT_BLOCKED": "đã chặn trang",
       "SEND_HOURS_ENDED": "hết giờ gửi trong ngày"
     },

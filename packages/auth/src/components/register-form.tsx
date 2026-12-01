@@ -43,7 +43,6 @@ interface IRegisterFormProps extends Omit<
   messages: {
     emailPlaceholder: string;
     namePlaceholder: string;
-    referralCodePlaceholder: string;
     countryPlaceholder: string;
     passwordPlaceholder: string;
     confirmPassword: {
@@ -70,7 +69,6 @@ interface IRegisterFormProps extends Omit<
 const RegisterSchema = z.object({
   email: z.email(),
   name: z.string(),
-  referralCode: z.string().optional(),
   country: z.string(),
   password: z.string().min(8),
   confirmPassword: z.string().min(8),
@@ -134,7 +132,6 @@ const RegisterForm: React.FC<IRegisterFormProps> = (
       email,
       name,
       password,
-      referralCode,
       confirmPassword,
       country,
       acceptTerms,
@@ -165,7 +162,6 @@ const RegisterForm: React.FC<IRegisterFormProps> = (
           email,
           name,
           password,
-          referralCode,
           country,
           acceptTerms,
           turnstileToken,
@@ -272,26 +268,6 @@ const RegisterForm: React.FC<IRegisterFormProps> = (
             }}
           />
         )}
-        <Form.Field
-          control={form.control}
-          name="referralCode"
-          render={({ field, fieldState }) => {
-            return (
-              <Form.Item>
-                <Form.Control>
-                  <Input
-                    type="text"
-                    autoComplete="off"
-                    errorMessage={fieldState.error?.message}
-                    {...field}
-                    className="bg-ui-bg-field-component"
-                    placeholder={messages.referralCodePlaceholder}
-                  />
-                </Form.Control>
-              </Form.Item>
-            );
-          }}
-        />
         <Form.Field
           control={form.control}
           name="password"

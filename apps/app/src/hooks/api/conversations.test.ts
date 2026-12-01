@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type PropsWithChildren } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 const {
   reactToMessage,
@@ -45,6 +45,7 @@ import {
   conversationQueryKeys,
   useConversationMessages,
   useConversations,
+  useInfiniteConversations,
   useMarkConversationRead,
   useReactToMessage,
 } from "./conversations";
@@ -112,6 +113,88 @@ describe("useConversationMessages", () => {
     expect(result.current.messages[49].id).toBe("old49");
     expect(result.current.messages[50].id).toBe("new0");
     expect(result.current.messages.at(-1)!.id).toBe("new49");
+  });
+});
+
+describe("useInfiniteConversations", () => {
+  // The client mock is shared and never cleared between tests here, so this
+  // test leaves no calls behind for the ones that count them.
+  afterEach(() => listConversations.mockReset());
+
+  it("loads the next page so every conversation is reachable", async () => {
+    listConversations.mockImplementation(async ({ query }: A) => ({
+      data: {
+        data: [
+          {
+            id: query.page === 1 ? "newest" : "older",
+          },
+        ],
+        _metadata: { pagination: { total: 2 } },
+      },
+    }));
+
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const wrapper = ({ children }: PropsWithChildren) =>
+      createElement(QueryClientProvider, { client }, children);
+
+    const { result } = renderHook(() => useInfiniteConversations({}), {
+      wrapper,
+    });
+
+    await waitFor(() =>
+      expect(result.current.conversations).toEqual([{ id: "newest" }]),
+    );
+    expect(result.current.hasNextPage).toBe(true);
+
+    result.current.fetchNextPage();
+
+    await waitFor(() =>
+      expect(result.current.conversations).toEqual([
+        { id: "newest" },
+        { id: "older" },
+      ]),
+    );
+    expect(listConversations).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        query: expect.objectContaining({ page: 2, perPage: 50 }),
+      }),
+    );
+  });
+
+  // Back at the head the older pages are out of view; dropping them lets the
+  // 20 s poll run again (it refetches every loaded page, so it stays off while
+  // more than one is cached).
+  it("drops the older pages when the list returns to the head", async () => {
+    listConversations.mockImplementation(async ({ query }: A) => ({
+      data: {
+        data: [{ id: query.page === 1 ? "newest" : "older" }],
+        _metadata: { pagination: { total: 2 } },
+      },
+    }));
+
+    const client = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+    const wrapper = ({ children }: PropsWithChildren) =>
+      createElement(QueryClientProvider, { client }, children);
+
+    const { result } = renderHook(() => useInfiniteConversations({}), {
+      wrapper,
+    });
+
+    await waitFor(() => expect(result.current.conversations).toHaveLength(1));
+    result.current.fetchNextPage();
+    await waitFor(() => expect(result.current.conversations).toHaveLength(2));
+
+    act(() => result.current.collapseToNewestPage());
+
+    await waitFor(() =>
+      expect(result.current.conversations).toEqual([{ id: "newest" }]),
+    );
+    // The head is not empty, so the operator can scroll down again.
+    expect(result.current.hasNextPage).toBe(true);
   });
 });
 
@@ -281,5 +364,48 @@ describe("useMarkConversationRead", () => {
     await waitFor(() =>
       expect(result.current.list.conversations).toEqual([{ id: "conv-1" }]),
     );
+  });
+
+  // The inbox is an infinite query, so its cache is `{ pages }` rather than
+  // `{ data }`: the badge has to clear there too, not only after the refetch.
+  it("clears the unread badge in the paged inbox cache", async () => {
+    markRead.mockResolvedValue({});
+
+    const client = new QueryClient({
+      defaultOptions: {
+        queries: { retry: false },
+        mutations: { retry: false },
+      },
+    });
+    const listKey = conversationQueryKeys.list({
+      workspace: "w",
+      infinite: true,
+    });
+    client.setQueryData(listKey, {
+      pages: [
+        {
+          conversations: [
+            { id: "conv-1", unreadCount: 3 },
+            { id: "conv-2", unreadCount: 1 },
+          ],
+          total: 2,
+        },
+      ],
+      pageParams: [1],
+    });
+    const localWrapper = ({ children }: PropsWithChildren) =>
+      createElement(QueryClientProvider, { client }, children);
+
+    const { result } = renderHook(() => useMarkConversationRead("conv-1"), {
+      wrapper: localWrapper,
+    });
+    result.current.mutate();
+
+    await waitFor(() => {
+      const cached = client.getQueryData<A>(listKey);
+      expect(cached.pages[0].conversations[0].unreadCount).toBe(0);
+    });
+    const cached = client.getQueryData<A>(listKey);
+    expect(cached.pages[0].conversations[1].unreadCount).toBe(1);
   });
 });

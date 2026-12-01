@@ -40,6 +40,7 @@ import { ChatbotRepository } from '../repository/repositories/chatbot.repository
 import { WorkspaceEntity } from 'src/modules/workspace/repository/entities/workspace.entity';
 import { ChatbotToolEntity } from 'src/modules/tool/repository/entities/chatbot-tool.entity';
 import { ChatbotKnowledgeItemEntity } from 'src/modules/knowledge-base/repository/entities/chatbot-knowledge-item.entity';
+import { ChatbotSkillEntity } from 'src/modules/skill/repository/entities/chatbot-skill.entity';
 import { ChatbotCacheService } from 'src/modules/ai-cache/services/chatbot-cache.service';
 import { RAGEntity } from 'src/modules/rag/repository/entities/rag.entity';
 import { ENUM_RAG_STATUS } from 'src/modules/rag/enums/rag.status.enum';
@@ -693,6 +694,21 @@ export class ChatbotService implements IChatbotService {
                     enabledActions: ct.enabledActions,
                 });
             }
+        }
+
+        // Skills are the agent's know-how, so a clone answers like its source
+        // does; the attach rows are per (chatbot, skill) and safe to copy (#AGT-C20).
+        const sourceSkills = await em.find(ChatbotSkillEntity, {
+            chatbot: source.id,
+            deleted: false,
+        });
+
+        for (const cs of sourceSkills) {
+            em.create(ChatbotSkillEntity, {
+                chatbot: cloned.id,
+                skill: cs.skill,
+                enabled: cs.enabled,
+            });
         }
 
         if (dto.cloneKnowledgeItems !== false) {

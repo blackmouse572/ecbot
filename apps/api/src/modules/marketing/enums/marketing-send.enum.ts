@@ -14,6 +14,12 @@ export enum ENUM_MARKETING_SKIP_REASON {
     WINDOW_CLOSED = 'WINDOW_CLOSED',
     /** The customer opted out between planning and sending. */
     OPTED_OUT = 'OPTED_OUT',
+    /** Paused between planning and sending ("Tạm hoãn"), still in force. */
+    PAUSED = 'PAUSED',
+    /** Flagged "Khó chịu" between planning and sending. */
+    HOSTILE = 'HOSTILE',
+    /** The shop turned the AUTO send off ("Tắt tự gửi") while it was queued. */
+    SEND_OFF = 'SEND_OFF',
     /** The platform blocked the page from sending, so the rest of the send stopped. */
     ACCOUNT_BLOCKED = 'ACCOUNT_BLOCKED',
     /** Paced past the shop's closing hour that day, so it was not sent. */

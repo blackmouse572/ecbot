@@ -34,7 +34,6 @@ vi.mock("@marsidev/react-turnstile", () => ({
 const MESSAGES = {
   emailPlaceholder: "Email",
   namePlaceholder: "Name",
-  referralCodePlaceholder: "Referral code",
   countryPlaceholder: "Country",
   passwordPlaceholder: "Password",
   confirmPassword: {

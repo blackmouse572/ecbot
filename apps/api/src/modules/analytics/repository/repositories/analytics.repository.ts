@@ -3,11 +3,11 @@ import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
 import { ENUM_ACTIVITY_ACTION } from '@app/modules/activity/enums/activity.enum';
 import { ENUM_CUSTOMER_TAG_SYSTEM_KEY } from '@app/modules/customer/enums/customer-tag.enum';
 import { CustomerEntity } from '@app/modules/customer/repository/entities/customer.entity';
+import { ENUM_ORDER_STATUS } from '@app/modules/order/enums/order.enum';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import {
     ANALYTICS_NEGATIVE_KEYS,
-    ANALYTICS_ORDER_KEYS,
     ANALYTICS_UNHAPPY_KEYS,
 } from '../../constants/analytics.constant';
 import {
@@ -29,7 +29,6 @@ import {
 // The system keys are enum values, so they are safe to inline as literals.
 const list = (keys: ENUM_CUSTOMER_TAG_SYSTEM_KEY[]): string =>
     keys.map(key => `'${key}'`).join(', ');
-const ORDER = list(ANALYTICS_ORDER_KEYS);
 const NEGATIVE = list(ANALYTICS_NEGATIVE_KEYS);
 const UNHAPPY = list(ANALYTICS_UNHAPPY_KEYS);
 const POSITIVE = `'${ENUM_CUSTOMER_TAG_SYSTEM_KEY.POSITIVE}'`;
@@ -150,7 +149,8 @@ export class AnalyticsRepository extends DatabaseRepository<CustomerEntity> {
 
     /**
      * New customers per first channel and how far they got. Each step counts
-     * the customers who reached it or a later one, so the funnel narrows.
+     * the customers who reached it or a later one, so the funnel narrows. An
+     * order is a CONFIRMED row in `orders`, not the order tag (#ANL-C09).
      */
     async conversionByChannel(
         w: IAnalyticsWindow
@@ -164,15 +164,24 @@ export class AnalyticsRepository extends DatabaseRepository<CustomerEntity> {
                 JOIN ${FIRST_CONTACT}
                 WHERE ${LIVE_CUSTOMER} AND ${inWindow('c.created_at')}
             ),
-            ev AS (
-                SELECT e.customer_id,
-                       bool_or(t.system_key IN (${ORDER})) AS ordered,
-                       bool_or(t.system_key = ${HOT_LEAD}) AS hot
+            ord AS (
+                SELECT o.customer_id, COUNT(*) AS n
+                FROM orders o
+                CROSS JOIN w
+                WHERE o.workspace_id = w.ws
+                    AND o.status = '${ENUM_ORDER_STATUS.CONFIRMED}'
+                    AND o.deleted_at IS NULL
+                    AND ${inWindow('o.ordered_at')}
+                    AND o.customer_id IN (SELECT id FROM nc)
+                GROUP BY o.customer_id
+            ),
+            hot AS (
+                SELECT e.customer_id
                 FROM customer_tag_events e
                 JOIN customer_tags t ON t.id = e.tag_id
                 CROSS JOIN w
                 WHERE ${APPLIED_EVENT}
-                    AND t.system_key IN (${ORDER}, ${HOT_LEAD})
+                    AND t.system_key = ${HOT_LEAD}
                     AND e.customer_id IN (SELECT id FROM nc)
                 GROUP BY e.customer_id
             ),
@@ -189,12 +198,18 @@ export class AnalyticsRepository extends DatabaseRepository<CustomerEntity> {
             SELECT nc.platform,
                    COUNT(*) AS new_customers,
                    COUNT(*) FILTER (
-                       WHERE COALESCE(msg.n, 0) >= 2 OR ev.hot OR ev.ordered
+                       WHERE COALESCE(msg.n, 0) >= 2
+                           OR hot.customer_id IS NOT NULL
+                           OR ord.customer_id IS NOT NULL
                    ) AS engaged,
-                   COUNT(*) FILTER (WHERE ev.hot OR ev.ordered) AS hot_leads,
-                   COUNT(*) FILTER (WHERE ev.ordered) AS orders
+                   COUNT(*) FILTER (
+                       WHERE hot.customer_id IS NOT NULL
+                           OR ord.customer_id IS NOT NULL
+                   ) AS hot_leads,
+                   COUNT(*) FILTER (WHERE ord.customer_id IS NOT NULL) AS orders
             FROM nc
-            LEFT JOIN ev ON ev.customer_id = nc.id
+            LEFT JOIN ord ON ord.customer_id = nc.id
+            LEFT JOIN hot ON hot.customer_id = nc.id
             LEFT JOIN msg ON msg.customer_id = nc.id
             GROUP BY nc.platform
             ORDER BY orders DESC, new_customers DESC`,
@@ -223,13 +238,13 @@ export class AnalyticsRepository extends DatabaseRepository<CustomerEntity> {
                 WHERE ${LIVE_CUSTOMER} AND ${inWindow('c.created_at')}
                 GROUP BY 1
                 UNION ALL
-                SELECT ${day('e.created_at')}, 0, COUNT(DISTINCT e.customer_id)
-                FROM customer_tag_events e
-                JOIN customer_tags t ON t.id = e.tag_id
+                SELECT ${day('o.ordered_at')}, 0, COUNT(DISTINCT o.customer_id)
+                FROM orders o
                 CROSS JOIN w
-                WHERE ${APPLIED_EVENT}
-                    AND t.system_key IN (${ORDER})
-                    AND ${inWindow('e.created_at')}
+                WHERE o.workspace_id = w.ws
+                    AND o.status = '${ENUM_ORDER_STATUS.CONFIRMED}'
+                    AND o.deleted_at IS NULL
+                    AND ${inWindow('o.ordered_at')}
                 GROUP BY 1
             ) x
             GROUP BY day`,
@@ -252,12 +267,12 @@ export class AnalyticsRepository extends DatabaseRepository<CustomerEntity> {
             FROM customers c
             CROSS JOIN w
             JOIN LATERAL (
-                SELECT MIN(e.created_at) AS first_order
-                FROM customer_tag_events e
-                JOIN customer_tags t ON t.id = e.tag_id
-                WHERE e.customer_id = c.id
-                    AND e.action = 'APPLIED'
-                    AND t.system_key IN (${ORDER})
+                SELECT MIN(o.ordered_at) AS first_order
+                FROM orders o
+                WHERE o.customer_id = c.id
+                    AND o.workspace_id = w.ws
+                    AND o.status = '${ENUM_ORDER_STATUS.CONFIRMED}'
+                    AND o.deleted_at IS NULL
             ) fo ON fo.first_order IS NOT NULL
             WHERE ${LIVE_CUSTOMER} AND ${inWindow('c.created_at')}`,
             windowParams(w)

@@ -14,7 +14,6 @@ import {
     IMarketingOverviewWindow,
 } from '../../interfaces/marketing-overview.interface';
 import {
-    BLOCKED,
     DORMANT,
     K,
     LIVE,
@@ -25,13 +24,19 @@ import {
     TODO_DEFERRED,
     TODO_KEYS,
     num,
+    sendExclusionReason,
 } from '../marketing.sql';
 
-const WINDOW = `w AS (SELECT ?::uuid AS ws, ?::timestamptz AS now, ?::int AS days)`;
+const WINDOW = `w AS (SELECT ?::uuid AS ws, ?::timestamptz AS now, ?::int AS days,
+    ?::date AS today, ?::int AS cap, ?::int AS rest_after, ?::int AS rest_days)`;
 const windowParams = (w: IMarketingOverviewWindow): unknown[] => [
     w.workspaceId,
     w.now.toISOString(),
     w.days,
+    w.today,
+    w.rules.maxPer30Days,
+    w.rules.restAfter,
+    w.rules.restDays,
 ];
 /** Start of the chosen range ("so với 7 / 30 / 90 ngày trước"). */
 const PERIOD_START = `w.now - make_interval(days => w.days)`;
@@ -157,30 +162,38 @@ export class MarketingOverviewRepository extends DatabaseRepository<CustomerEnti
 
     /** Totals, Lâu không nhắn, paused, and the "Việc nên làm" rows. */
     async now(w: IMarketingOverviewWindow): Promise<IMarketingOverviewNowRow> {
+        // Each row counts the customers the send would reach. The send-off
+        // reasons (opted out, paused, upset, already offered today, capped,
+        // resting) come from the same expression the audience preview uses, so
+        // a row's number is exactly the reach its send shows (#MKT-C06).
         const flags = TODO_KEYS.flatMap(key => [
             `COALESCE(${TODO_CONDITIONS[key]}, false) AS ${col(key)}`,
             ...(TODO_DEFERRED[key]
                 ? [`COALESCE(${TODO_DEFERRED[key]}, false) AS ${col(key)}_d`]
                 : []),
         ]).join(',\n');
-        // A row leaves out who must not get offers, and who deferred the
-        // product group it is about.
-        const blockedFor = (key: ENUM_MARKETING_TODO): string =>
-            TODO_DEFERRED[key] ? `(blocked OR ${col(key)}_d)` : 'blocked';
         const reached = (key: ENUM_MARKETING_TODO): string =>
-            `(${col(key)} AND NOT ${blockedFor(key)})`;
+            `(${col(key)} AND off_reason IS NULL${
+                TODO_DEFERRED[key] ? ` AND NOT ${col(key)}_d` : ''
+            })`;
+        const leftOut = (key: ENUM_MARKETING_TODO): string =>
+            `(${col(key)} AND ${
+                TODO_DEFERRED[key]
+                    ? `(off_reason IS NOT NULL OR ${col(key)}_d)`
+                    : 'off_reason IS NOT NULL'
+            })`;
         const counts = TODO_KEYS.map(
             key => `COUNT(*) FILTER (WHERE ${reached(key)}) AS ${col(key)}_n,
-                COUNT(*) FILTER (WHERE ${col(key)} AND ${blockedFor(key)}) AS ${col(key)}_x`
+                COUNT(*) FILTER (WHERE ${leftOut(key)}) AS ${col(key)}_x`
         ).join(',\n');
         const any = TODO_KEYS.map(col).join(' OR ');
         const anyReached = TODO_KEYS.map(reached).join(' OR ');
         const [row] = await this.run(
             `WITH ${WINDOW}, ${LIVE},
             flagged AS (
-                SELECT ${BLOCKED} AS blocked,
-                       COALESCE(${DORMANT}, false) AS dormant,
+                SELECT COALESCE(${DORMANT}, false) AS dormant,
                        COALESCE(${PAUSED}, false) AS paused,
+                       (${sendExclusionReason()}) AS off_reason,
                        ${flags}
                 FROM live l
                 CROSS JOIN w

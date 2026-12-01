@@ -27,7 +27,9 @@ export const ChatbotGeneralSection = ({
   const { getFullDate } = useDate();
   const toggle = useToggleChatbotActivate();
   const playSound = useUISound();
-  const turningOn = item.status === "inactive";
+  // Only an active agent runs; an archived one is not running either, so the
+  // switch reads OFF for it instead of ON (#AGT-C15).
+  const isOn = item.status === "active";
 
   return (
     <Container className="divide-y p-0">
@@ -59,12 +61,12 @@ export const ChatbotGeneralSection = ({
         <div className="flex shrink-0 items-center gap-x-2">
           <Switch
             aria-label={t("fields.status")}
-            checked={!turningOn}
+            checked={isOn}
             disabled={toggle.isPending}
             onCheckedChange={() =>
               toggle.mutate(
-                { id: item.id, active: turningOn },
-                { onSuccess: () => turningOn && playSound("toggle-on") },
+                { id: item.id, active: !isOn },
+                { onSuccess: () => !isOn && playSound("toggle-on") },
               )
             }
           />

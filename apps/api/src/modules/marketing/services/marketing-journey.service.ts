@@ -17,7 +17,10 @@ import {
     ENUM_MARKETING_JOURNEY_STOP as STOP,
     ENUM_MARKETING_STEP_TYPE as T,
 } from '../enums/marketing-journey.enum';
-import { ENUM_MARKETING_SEND_MODE } from '../enums/marketing-send.enum';
+import {
+    ENUM_MARKETING_SEND_MODE,
+    ENUM_MARKETING_SKIP_REASON,
+} from '../enums/marketing-send.enum';
 import { IMarketingStep } from '../interfaces/marketing-step.interface';
 import { MarketingJourneyEntity } from '../repository/entities/marketing-journey.entity';
 import { MarketingSendEntity } from '../repository/entities/marketing-send.entity';
@@ -165,7 +168,7 @@ export class MarketingJourneyService {
                 await this.journeyRepository.end(journey.id);
                 return null;
             }
-            const stop = await this.stopReason(journey, step);
+            const stop = await this.stopReason(journey, step, now);
             if (stop) {
                 await this.journeyRepository.end(journey.id, stop);
                 return null;
@@ -242,10 +245,17 @@ export class MarketingJourneyService {
     /** Why the customer leaves the steps before `step`, if they do. */
     private async stopReason(
         journey: MarketingJourneyEntity,
-        step: IMarketingStep
+        step: IMarketingStep,
+        now: Date
     ): Promise<STOP | null> {
         const { send, customer } = journey;
-        if (await this.marketingMessageRepository.isStopped(customer.id)) {
+        // A pause or a Khó chịu flag stops the message at delivery; the steps
+        // themselves end only on the stop keyword.
+        const blocked = await this.marketingMessageRepository.blockReason(
+            customer.id,
+            now
+        );
+        if (blocked === ENUM_MARKETING_SKIP_REASON.OPTED_OUT) {
             return STOP.OPTED_OUT;
         }
         // A message these steps sent was skipped or failed on its way out.

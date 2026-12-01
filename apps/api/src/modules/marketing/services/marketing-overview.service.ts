@@ -1,4 +1,5 @@
 import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
+import { HelperDateService } from '@app/common/helper/services/helper.date.service';
 import { CUSTOMER_JOURNEY_STAGE_ORDER } from '@app/modules/customer/constants/customer-marketing.constant';
 import { Injectable } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
@@ -9,19 +10,32 @@ import {
 import { ENUM_MARKETING_TODO } from '../enums/marketing-overview.enum';
 import { IMarketingOverviewFunnelRow } from '../interfaces/marketing-overview.interface';
 import { MarketingOverviewRepository } from '../repository/repositories/marketing-overview.repository';
+import { MarketingSettingsService } from './marketing-settings.service';
 
 const DAY_MS = 86_400_000;
 
 @Injectable()
 export class MarketingOverviewService {
-    constructor(private readonly repository: MarketingOverviewRepository) {}
+    constructor(
+        private readonly repository: MarketingOverviewRepository,
+        private readonly settingsService: MarketingSettingsService,
+        private readonly helperDateService: HelperDateService
+    ) {}
 
     async get(
         workspaceId: string,
         days: number,
         now: Date = new Date()
     ): Promise<MarketingOverviewResponseDto> {
-        const w = { workspaceId, now, days };
+        // A row's count must equal the reach its send shows, so the same send
+        // rules and shop day the audience preview uses go into the window.
+        const w = {
+            workspaceId,
+            now,
+            days,
+            today: this.helperDateService.formatToIsoDate(now),
+            rules: await this.settingsService.rules(workspaceId),
+        };
         const [stageRows, moves, funnelRows, counts, optOuts] =
             await Promise.all([
                 this.repository.stageCounts(w),

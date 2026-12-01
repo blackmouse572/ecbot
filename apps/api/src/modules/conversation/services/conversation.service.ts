@@ -30,6 +30,7 @@ import {
 import { ConversationGetResponseDto } from '../dtos/response/conversation.get.response.dto';
 import { ConversationEntity } from '../repository/entities/conversation.entity';
 import { ConversationRepository } from '../repository/repositories/conversation.repository';
+import { canSeeConversations } from '../utils/conversation-readers.util';
 import { ConversationReadRepository } from '../repository/repositories/conversation-read.repository';
 import { MessageRepository } from '../repository/repositories/message.repository';
 import { STAFF_HANDLED_NOTE } from '../constants/message.constant';
@@ -752,17 +753,22 @@ export class ConversationService implements IConversationService {
         );
     }
 
-    /** Sends one notification to every active member; never throws. */
+    /**
+     * Sends one notification to every active member who can read
+     * conversations; never throws. A member whose role cannot open the
+     * conversation would only get an alert they cannot act on (#CONV-C17).
+     */
     private async notifyMembers(
         workspaceId: string,
         conversationId: string,
         notify: (member: WorkspaceMemberEntity) => Promise<unknown>
     ): Promise<void> {
         try {
-            const members =
+            const members = (
                 await this.workspaceMemberRepository.findActiveByWorkspace(
                     workspaceId
-                );
+                )
+            ).filter(canSeeConversations);
 
             if (!members || members.length === 0) {
                 this.logger.warn(

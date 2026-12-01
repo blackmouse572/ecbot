@@ -19,6 +19,7 @@ import {
 import { NotFoundException } from '@nestjs/common';
 import { CloneChatbotRequestDto } from '../../../../src/modules/chatbot/dtos/request/chatbot.clone.request.dto';
 import { ChatbotToolEntity } from '../../../../src/modules/tool/repository/entities/chatbot-tool.entity';
+import { ChatbotSkillEntity } from '../../../../src/modules/skill/repository/entities/chatbot-skill.entity';
 import { ChatbotKnowledgeItemEntity } from '../../../../src/modules/knowledge-base/repository/entities/chatbot-knowledge-item.entity';
 import { RAGEntity } from '../../../../src/modules/rag/repository/entities/rag.entity';
 import { ENUM_RAG_STATUS } from '../../../../src/modules/rag/enums/rag.status.enum';
@@ -167,7 +168,10 @@ describe('ChatbotService.clone()', () => {
 
     it('carries the agent builder profile and extra instructions to the clone', async () => {
         const source = makeSource();
-        const agentProfile = { businessType: 'beauty', businessName: 'Lotus' } as any;
+        const agentProfile = {
+            businessType: 'beauty',
+            businessName: 'Lotus',
+        } as any;
         source.agentProfile = agentProfile;
         source.extraInstructions = 'Closed Mondays';
         chatbotRepository.findOne.mockResolvedValue(source);
@@ -332,7 +336,44 @@ describe('ChatbotService.clone()', () => {
         expect(em.flush).toHaveBeenCalled();
     });
 
-    it('creates chatbot only when all flags are false', async () => {
+    // #658 Q19 (AGT-C20): skills are the agent's know-how, so a clone gets
+    // them like it gets the prompt and guardrails.
+    it('clones the skill links', async () => {
+        const source = makeSource();
+        chatbotRepository.findOne.mockResolvedValue(source);
+        chatbotRepository.getEntityManager.mockReturnValue(em);
+
+        const sourceSkills = [
+            Object.assign(new ChatbotSkillEntity(), {
+                chatbot: { id: sourceId },
+                skill: { id: 'skill-1' },
+                enabled: false,
+            }),
+        ];
+        em.find.mockImplementation((entity: unknown) => {
+            if (entity === ChatbotSkillEntity)
+                return Promise.resolve(sourceSkills);
+            return Promise.resolve([]);
+        });
+
+        const cloned = new ChatbotEntity();
+        cloned.id = 'cloned-1';
+        em.create.mockReturnValueOnce(cloned);
+
+        await service.clone(sourceId, workspaceId, {});
+
+        expect(em.find).toHaveBeenCalledWith(ChatbotSkillEntity, {
+            chatbot: sourceId,
+            deleted: false,
+        });
+        expect(em.create).toHaveBeenCalledWith(ChatbotSkillEntity, {
+            chatbot: 'cloned-1',
+            skill: { id: 'skill-1' },
+            enabled: false,
+        });
+    });
+
+    it('copies the skills even when tools, knowledge and RAG are left out', async () => {
         const source = makeSource();
         chatbotRepository.findOne.mockResolvedValue(source);
         chatbotRepository.getEntityManager.mockReturnValue(em);
@@ -341,13 +382,17 @@ describe('ChatbotService.clone()', () => {
         cloned.id = 'cloned-1';
         em.create.mockReturnValue(cloned);
 
-        const result = await service.clone(sourceId, workspaceId, {
+        await service.clone(sourceId, workspaceId, {
             cloneTools: false,
             cloneKnowledgeItems: false,
             cloneRags: false,
         });
 
-        expect(em.find).not.toHaveBeenCalled();
+        expect(em.find).toHaveBeenCalledTimes(1);
+        expect(em.find).toHaveBeenCalledWith(ChatbotSkillEntity, {
+            chatbot: sourceId,
+            deleted: false,
+        });
         expect(em.create).toHaveBeenCalledWith(
             ChatbotEntity,
             expect.any(Object)

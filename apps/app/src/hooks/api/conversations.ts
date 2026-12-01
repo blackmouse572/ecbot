@@ -27,6 +27,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import type { FileUIPart } from "ai";
+import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { toFile } from "@/components/ai-chat/file-part";
 import { useWorkspace } from "./workspace";
@@ -56,6 +57,8 @@ export type ConversationListQuery = {
   orderDirection?: "ASC" | "DESC";
   /** Cache key only, never sent: keeps each workspace's rows apart. */
   workspace?: string;
+  /** Cache key only: keeps the paged inbox apart from the single-page list. */
+  infinite?: boolean;
 };
 
 export const conversationQueryKeys = {
@@ -86,6 +89,35 @@ const PAUSED_COUNT_REFETCH_MS = 30_000;
 const toCsv = (values?: string[]) =>
   values && values.length > 0 ? values.join(",") : undefined;
 
+/** One page of the inbox with the filters the API supports but OpenAPI omits. */
+const fetchConversationList = (
+  slug: string,
+  query: ConversationListQuery,
+  page?: number,
+) =>
+  conversationWorkspaceControllerListV1({
+    path: { workspace: slug },
+    query: {
+      search: query.search,
+      page,
+      perPage: query.perPage,
+      orderBy: query.orderBy,
+      orderDirection: query.orderDirection,
+      ...(toCsv(query.status) && { status: toCsv(query.status) }),
+      ...(toCsv(query.accountType) && {
+        accountType: toCsv(query.accountType),
+      }),
+      ...(query.account && { account: query.account }),
+      ...(query.chatbot && { chatbot: query.chatbot }),
+      ...(query.customer && { customer: query.customer }),
+      ...(query.tag && { tag: query.tag }),
+      ...(query.stage && { stage: query.stage }),
+      ...(query.botEnabled !== undefined && {
+        botEnabled: String(query.botEnabled),
+      }),
+    } as A,
+  }).then((res) => res.data as A);
+
 export const useConversations = (query: ConversationListQuery = {}) => {
   const { workspace } = useWorkspace();
   const slug = workspace?.slug;
@@ -97,30 +129,7 @@ export const useConversations = (query: ConversationListQuery = {}) => {
       q.state.status === "error" ? false : LIST_REFETCH_MS,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
-    queryFn: () =>
-      conversationWorkspaceControllerListV1({
-        path: { workspace: slug! },
-        query: {
-          search: query.search,
-          page: query.page,
-          perPage: query.perPage,
-          orderBy: query.orderBy,
-          orderDirection: query.orderDirection,
-          // Custom filters supported by the backend but absent from the OpenAPI types
-          ...(toCsv(query.status) && { status: toCsv(query.status) }),
-          ...(toCsv(query.accountType) && {
-            accountType: toCsv(query.accountType),
-          }),
-          ...(query.account && { account: query.account }),
-          ...(query.chatbot && { chatbot: query.chatbot }),
-          ...(query.customer && { customer: query.customer }),
-          ...(query.tag && { tag: query.tag }),
-          ...(query.stage && { stage: query.stage }),
-          ...(query.botEnabled !== undefined && {
-            botEnabled: String(query.botEnabled),
-          }),
-        } as A,
-      }).then((res) => res.data as A),
+    queryFn: () => fetchConversationList(slug!, query, query.page),
   });
 
   const body = data as A;
@@ -130,6 +139,94 @@ export const useConversations = (query: ConversationListQuery = {}) => {
     error,
     conversations: (body?.data as ConversationGetResponseDto[]) ?? [],
     count: (body?._metadata?.pagination?.total as number | undefined) ?? 0,
+  };
+};
+
+/** One page of the inbox, newest first. */
+type ConversationPage = {
+  conversations: ConversationGetResponseDto[];
+  total: number;
+};
+
+const CONVERSATIONS_PER_PAGE = 50;
+/** Within this many pixels of the top the inbox counts as "at the head". */
+export const CONVERSATION_LIST_HEAD_SLACK_PX = 24;
+
+/**
+ * The inbox list, one page at a time: every conversation stays reachable, not
+ * just the newest page (#CONV-C14). Same filters and key prefix as
+ * `useConversations`, so a list invalidation refreshes both.
+ */
+export const useInfiniteConversations = (query: ConversationListQuery = {}) => {
+  const { workspace } = useWorkspace();
+  const slug = workspace?.slug;
+  const queryClient = useQueryClient();
+  const queryKey = useMemo(
+    () =>
+      conversationQueryKeys.list({ workspace: slug, ...query, infinite: true }),
+    [slug, query],
+  );
+
+  const result = useInfiniteQuery<ConversationPage, Error>({
+    queryKey,
+    enabled: !!slug,
+    initialPageParam: 1,
+    // React Query refetches every loaded page on an interval, so polling while
+    // the operator has scrolled five pages deep would cost five list queries a
+    // tick. The poll runs while the newest page is all that is loaded; deeper
+    // lists refresh on window focus, on the mutations that invalidate
+    // `lists()`, and on `collapseToNewestPage` once the list is back at the top.
+    refetchInterval: (q) =>
+      q.state.status === "error" || (q.state.data?.pages.length ?? 0) > 1
+        ? false
+        : LIST_REFETCH_MS,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
+    queryFn: async ({ pageParam }) => {
+      const body = await fetchConversationList(
+        slug!,
+        { ...query, perPage: CONVERSATIONS_PER_PAGE },
+        pageParam as number,
+      );
+      return {
+        conversations: (body?.data ?? []) as ConversationGetResponseDto[],
+        total: (body?._metadata?.pagination?.total as number) ?? 0,
+      };
+    },
+    getNextPageParam: (lastPage, pages) => {
+      const loaded = pages.reduce(
+        (count, page) => count + page.conversations.length,
+        0,
+      );
+      return loaded < lastPage.total ? pages.length + 1 : undefined;
+    },
+  });
+
+  /**
+   * Drops the pages loaded below the newest one. Called when the list is
+   * scrolled back to the top: those rows are out of view, and with them gone
+   * the 20 s poll (which refetches every loaded page) runs again on the head
+   * instead of staying off for the rest of the session.
+   */
+  const collapseToNewestPage = useCallback(() => {
+    queryClient.setQueryData<InfiniteData<ConversationPage, number>>(
+      queryKey,
+      (old) =>
+        old && old.pages.length > 1
+          ? {
+              pages: old.pages.slice(0, 1),
+              pageParams: old.pageParams.slice(0, 1),
+            }
+          : old,
+    );
+  }, [queryClient, queryKey]);
+
+  return {
+    ...result,
+    conversations:
+      result.data?.pages.flatMap((page) => page.conversations) ?? [],
+    count: result.data?.pages[0]?.total ?? 0,
+    collapseToNewestPage,
   };
 };
 
@@ -617,23 +714,33 @@ export const useMarkConversationRead = (id: string | undefined) => {
         path: { workspace: slug!, id: id! },
       }),
     onMutate: async () => {
-      // Optimistically clear the unread badge in the list cache
+      // Optimistically clear the unread badge in the list cache. The inbox is
+      // an infinite query now, so a cache value is either `{ data }` (the
+      // single-page list) or `{ pages: [{ conversations }] }`.
       await queryClient.cancelQueries({
         queryKey: conversationQueryKeys.lists(),
       });
       const prevData = queryClient.getQueriesData<A>({
         queryKey: conversationQueryKeys.lists(),
       });
+      const read = (conv: A) =>
+        conv.id === id ? { ...conv, unreadCount: 0 } : conv;
       queryClient.setQueriesData<A>(
         { queryKey: conversationQueryKeys.lists() },
         (curr: A) => {
-          if (!curr?.data) return curr;
-          return {
-            ...curr,
-            data: curr.data.map((conv: A) =>
-              conv.id === id ? { ...conv, unreadCount: 0 } : conv,
-            ),
-          };
+          if (Array.isArray(curr?.data)) {
+            return { ...curr, data: curr.data.map(read) };
+          }
+          if (Array.isArray(curr?.pages)) {
+            return {
+              ...curr,
+              pages: curr.pages.map((page: A) => ({
+                ...page,
+                conversations: (page.conversations ?? []).map(read),
+              })),
+            };
+          }
+          return curr;
         },
       );
       return { prevData };

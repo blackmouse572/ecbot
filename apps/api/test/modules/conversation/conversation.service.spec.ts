@@ -530,7 +530,16 @@ describe('ConversationService', () => {
                 handoffReason: 'fallback_threshold',
             });
             mockWorkspaceMemberRepository.findActiveByWorkspace.mockResolvedValue(
-                [{ user: { id: 'user-1' }, workspace: { slug: 'acme' } }]
+                [
+                    {
+                        user: { id: 'user-1' },
+                        workspace: { slug: 'acme' },
+                        role: {
+                            isActive: true,
+                            permissions: [{ subject: 'CONVERSATION' }],
+                        },
+                    },
+                ]
             );
             mockNotificationService.createHandoff.mockResolvedValue({});
 
@@ -1032,13 +1041,25 @@ describe('ConversationService', () => {
 
     // #288: tell the team about a tagged customer without a handoff.
     describe('notifyTeam', () => {
-        it('notifies every member and emails the team, leaving the bot on', async () => {
+        it('notifies every member who can read conversations and emails the team, leaving the bot on', async () => {
             const send = jest.fn().mockResolvedValue(undefined);
             mockModuleRef.get.mockReturnValue({ send });
+            const role = {
+                isActive: true,
+                permissions: [{ subject: 'CONVERSATION' }],
+            };
             mockWorkspaceMemberRepository.findActiveByWorkspace.mockResolvedValue(
                 [
-                    { user: { id: 'user-1' }, workspace: { slug: 'acme' } },
-                    { user: { id: 'user-2' }, workspace: { slug: 'acme' } },
+                    {
+                        user: { id: 'user-1' },
+                        workspace: { slug: 'acme' },
+                        role,
+                    },
+                    {
+                        user: { id: 'user-2' },
+                        workspace: { slug: 'acme' },
+                        role,
+                    },
                 ]
             );
             mockNotificationService.createTagNotice.mockResolvedValue({});
@@ -1077,10 +1098,23 @@ describe('ConversationService', () => {
     });
 
     describe('notifyOperators', () => {
-        it('should create notifications for all active workspace members', async () => {
+        const reader = {
+            isActive: true,
+            permissions: [{ subject: 'CONVERSATION' }],
+        };
+
+        it('should create notifications for all active workspace members who can read conversations', async () => {
             const members = [
-                { user: { id: 'user-1' }, workspace: { slug: 'acme' } },
-                { user: { id: 'user-2' }, workspace: { slug: 'acme' } },
+                {
+                    user: { id: 'user-1' },
+                    workspace: { slug: 'acme' },
+                    role: reader,
+                },
+                {
+                    user: { id: 'user-2' },
+                    workspace: { slug: 'acme' },
+                    role: reader,
+                },
             ];
 
             mockWorkspaceMemberRepository.findActiveByWorkspace.mockResolvedValue(
@@ -1108,6 +1142,51 @@ describe('ConversationService', () => {
                     workspaceSlug: 'acme',
                     reason: 'keyword_trigger',
                 }
+            );
+        });
+
+        // #658 Q14 (CONV-C17): an alert is only useful to someone who can
+        // open the conversation it points at.
+        it('skips members whose role cannot read conversations', async () => {
+            mockWorkspaceMemberRepository.findActiveByWorkspace.mockResolvedValue(
+                [
+                    {
+                        user: { id: 'user-1' },
+                        workspace: { slug: 'acme' },
+                        role: {
+                            isActive: true,
+                            permissions: [{ subject: 'MARKETING' }],
+                        },
+                    },
+                    {
+                        user: { id: 'user-2' },
+                        workspace: { slug: 'acme' },
+                        role: {
+                            isActive: false,
+                            permissions: [{ subject: 'CONVERSATION' }],
+                        },
+                    },
+                    {
+                        user: { id: 'user-3' },
+                        workspace: { slug: 'acme' },
+                        role: reader,
+                    },
+                ]
+            );
+            mockNotificationService.createHandoff.mockResolvedValue({});
+
+            await service.notifyOperators(
+                'conv-1',
+                'workspace-1',
+                'keyword_trigger'
+            );
+
+            expect(mockNotificationService.createHandoff).toHaveBeenCalledTimes(
+                1
+            );
+            expect(mockNotificationService.createHandoff).toHaveBeenCalledWith(
+                'user-3',
+                expect.anything()
             );
         });
 

@@ -5,6 +5,14 @@ import { MarketingOverviewService } from 'src/modules/marketing/services/marketi
 
 const todo = (count: number, excluded = 0) => ({ count, excluded });
 
+const SEND_RULES = {
+    maxPer30Days: 3,
+    restAfter: 3,
+    restDays: 30,
+    sendFrom: '09:00',
+    sendTo: '20:00',
+};
+
 describe('MarketingOverviewService', () => {
     const now = new Date('2026-11-20T00:00:00.000Z');
     const repository = {
@@ -14,10 +22,17 @@ describe('MarketingOverviewService', () => {
         now: jest.fn(),
         optOuts: jest.fn(),
     };
-    const service = new MarketingOverviewService(repository as any);
+    const settings = { rules: jest.fn() };
+    const helperDate = { formatToIsoDate: () => '2026-11-20' };
+    const service = new MarketingOverviewService(
+        repository as any,
+        settings as any,
+        helperDate as any
+    );
 
     beforeEach(() => {
         jest.resetAllMocks();
+        settings.rules.mockResolvedValue(SEND_RULES);
         repository.stageCounts.mockResolvedValue([
             { stage: S.ASKED_PRICE, current: 4, previous: 6 },
             { stage: S.NEW, current: 10, previous: 8 },
@@ -60,7 +75,7 @@ describe('MarketingOverviewService', () => {
         repository.optOuts.mockResolvedValue({ current: 2, previous: 1 });
     });
 
-    it('measures everything against the same workspace and instant', async () => {
+    it('measures everything against the same workspace, instant and send rules', async () => {
         await service.get('ws1', 7, now);
 
         for (const query of Object.values(repository)) {
@@ -68,6 +83,8 @@ describe('MarketingOverviewService', () => {
                 workspaceId: 'ws1',
                 now,
                 days: 7,
+                today: '2026-11-20',
+                rules: expect.objectContaining({ maxPer30Days: 3 }),
             });
         }
     });

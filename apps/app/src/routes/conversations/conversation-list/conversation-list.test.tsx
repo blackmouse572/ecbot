@@ -6,17 +6,21 @@ import { ConversationList } from "./conversation-list";
 const state = vi.hoisted(() => ({
   marketing: false,
   canReadCustomers: true,
-  useConversations: vi.fn(),
+  useInfiniteConversations: vi.fn(),
 }));
 vi.mock("@/hooks/api/conversations", () => ({
-  useConversations: (query: unknown) => {
-    state.useConversations(query);
+  useInfiniteConversations: (query: unknown) => {
+    state.useInfiniteConversations(query);
     return {
       conversations: [],
       refetch: vi.fn(),
       isRefetching: false,
       isLoading: false,
       isError: false,
+      fetchNextPage: vi.fn(),
+      hasNextPage: false,
+      isFetchingNextPage: false,
+      collapseToNewestPage: vi.fn(),
     };
   },
 }));
@@ -62,13 +66,13 @@ const renderAt = (url: string) =>
     </MemoryRouter>,
   );
 
-const lastQuery = () => state.useConversations.mock.calls.at(-1)?.[0];
+const lastQuery = () => state.useInfiniteConversations.mock.calls.at(-1)?.[0];
 
 describe("ConversationList filters", () => {
   beforeEach(() => {
     state.marketing = false;
     state.canReadCustomers = true;
-    state.useConversations.mockClear();
+    state.useInfiniteConversations.mockClear();
   });
 
   it("sends the picked tags", () => {

@@ -53,9 +53,11 @@ interface InboundMessage {
 }
 
 // How long the direct hand-off may take before we give up and fall back to the
-// queue. Long enough to cover an apps/api cold start's first bytes, short
-// enough that a wedged server does not sit on the message.
-const DIRECT_POST_TIMEOUT_MS = 10_000;
+// queue. The ACK waits on it now, so this bounds how long a platform can be
+// left hanging before the queue takes over: a warm apps/api answers in tens of
+// milliseconds, and a cold one falls back to the queue (p50 3.3s) instead of
+// holding the webhook. Both paths still land the message before the 200.
+const DIRECT_POST_TIMEOUT_MS = 3_000;
 
 /**
  * Hand the message to apps/api, queue as the fallback.
@@ -67,10 +69,9 @@ const DIRECT_POST_TIMEOUT_MS = 10_000;
  *
  * Durability is unchanged in substance: anything the direct post fails to
  * deliver — non-2xx, network error, timeout — still lands on the queue, whose
- * consumer retries exactly as before. ADR-0007 describes the ACK as following
- * a successful enqueue; here it precedes the hand-off instead, but the work
- * continues in waitUntil and the fallback covers every failure, so no message
- * is dropped on a path that used to hold it.
+ * consumer retries exactly as before. The webhook is acknowledged only once
+ * one of the two holds the message (#CH-C15): a 200 with neither would lose
+ * it, because the platform then never retries.
  */
 async function deliver(msg: InboundMessage, queue: Queue): Promise<void> {
   try {
@@ -88,20 +89,8 @@ async function deliver(msg: InboundMessage, queue: Queue): Promise<void> {
       `[direct] ${msg.platform} threw (${(err as Error).message}), falling back to queue`,
     );
   }
+  // A failed send throws: the caller answers non-2xx so the platform retries.
   await queue.send(msg);
-}
-
-/**
- * Run work after the response is returned when the runtime offers it. Hono's
- * `executionCtx` getter throws when there is no ExecutionContext (unit tests
- * calling app.request without one), so fall back to awaiting inline.
- */
-async function afterResponse(c: Context, work: Promise<void>): Promise<void> {
-  try {
-    c.executionCtx.waitUntil(work);
-  } catch {
-    await work;
-  }
 }
 
 // Dumb receipt: forward rawBody + headers to apps/api. NO verify/parse here —
@@ -123,9 +112,18 @@ async function receipt(c: Context, platform: string, botId?: string) {
       headers: headersToRecord(c.req.raw.headers),
       receivedAt: Date.now(),
     };
-    // ACK the platform now; the hand-off runs past the response so a cold or
-    // slow apps/api cannot push Meta into its own retry.
-    await afterResponse(c, deliver(msg, c.env.INBOUND_QUEUE));
+    // Acknowledge only after the message is safe: either apps/api took it or
+    // the queue holds it. When neither worked, a 5xx makes the platform retry
+    // instead of dropping the event.
+    try {
+      await deliver(msg, c.env.INBOUND_QUEUE);
+    } catch (err) {
+      span.setAttribute("eccho.delivery_failed", true);
+      console.error(
+        `Delivery of ${platform} event failed (${(err as Error).message}); asking the platform to retry`,
+      );
+      return c.text("DELIVERY_FAILED", 503);
+    }
     return c.text("EVENT_RECEIVED", 200);
   });
 }

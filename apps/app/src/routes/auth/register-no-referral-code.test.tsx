@@ -1,12 +1,10 @@
 import { RegisterForm } from "@repo/auth/components";
 import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 const MESSAGES = {
   emailPlaceholder: "Email",
   namePlaceholder: "Name",
-  referralCodePlaceholder: "Referral code",
   countryPlaceholder: "Country",
   passwordPlaceholder: "Password",
   confirmPassword: {
@@ -16,8 +14,10 @@ const MESSAGES = {
   acceptTerms: { label: "I agree", required: "Please agree" },
 };
 
+// Referrals are not live yet (#AUTH-C14): sign-up shows no referral code
+// field, and the form never sends one.
 describe("RegisterForm referral code", () => {
-  it("takes the code as typed, letters and leading zeros included", async () => {
+  it("renders no referral code field", () => {
     render(
       <RegisterForm
         id="f"
@@ -27,11 +27,8 @@ describe("RegisterForm referral code", () => {
         onSubmit={async () => {}}
       />,
     );
-    const input = screen.getByPlaceholderText("Referral code");
 
-    await userEvent.type(input, "0aB12");
-
-    expect(input).toHaveAttribute("type", "text");
-    expect(input).toHaveValue("0aB12");
+    expect(screen.queryByPlaceholderText("Referral code")).toBeNull();
+    expect(screen.queryByPlaceholderText(/referral/i)).toBeNull();
   });
 });

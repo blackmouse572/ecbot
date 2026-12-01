@@ -1,14 +1,15 @@
-// Meta's Messenger & Instagram Messaging APIs only allow a business to send a
-// message — a reaction included — within the 24-hour "standard messaging
+// Meta's Messenger, Instagram and WhatsApp Cloud APIs only allow a business to
+// send a message — a reaction included — within the 24-hour "standard messaging
 // window" opened by the customer's last inbound message. Outside it, the
 // reaction POST is rejected by policy (issue #248), so we disable the
 // affordance client-side. Other platforms (Telegram, Zalo) have no such window.
-const META_ACCOUNT_TYPES = new Set([
-  "FACEBOOK_PAGE",
-  "FACEBOOK_ACCOUNT",
-  "INSTAGRAM_PAGE",
-  "INSTAGRAM_ACCOUNT",
-]);
+const META_ACCOUNT_TYPES: Record<string, true> = {
+  FACEBOOK_PAGE: true,
+  FACEBOOK_ACCOUNT: true,
+  INSTAGRAM_PAGE: true,
+  INSTAGRAM_ACCOUNT: true,
+  WHATSAPP_BUSINESS: true,
+};
 
 export const REACTION_WINDOW_MS = 24 * 60 * 60 * 1000;
 
@@ -16,7 +17,7 @@ export const POLICY_URL =
   "https://developers.facebook.com/documentation/business-messaging/messenger-platform/policy";
 
 export const isMetaPlatform = (accountType?: string | null): boolean =>
-  !!accountType && META_ACCOUNT_TYPES.has(accountType);
+  !!accountType && META_ACCOUNT_TYPES[accountType] === true;
 
 type WindowMessage = { direction: "INBOUND" | "OUTBOUND"; dateSent: string };
 
