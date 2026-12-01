@@ -14,9 +14,10 @@ from unittest.mock import MagicMock
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 from langchain_core.tools import StructuredTool
-from pydantic import Field
+from pydantic import Field, SecretStr
 
 import eccho_ai.llm.agents.middleware as mw
+from eccho_ai.core.variables import AppVars
 from eccho_ai.llm.agents import steering
 from eccho_ai.llm.agents.agent import get_shared_agent
 from eccho_ai.modules.chat.models.agent_models import AgentRequestContext
@@ -93,8 +94,12 @@ def _turn(monkeypatch, script: list, inbound=list):
         tools=[tool],
         max_tool_rounds=MAX_ROUNDS,
     )
+    # The compiled graph's placeholder model is never called (the middleware
+    # swaps it), but building it needs a key; CI has none.
+    monkeypatch.setattr(AppVars, "OPENROUTER_API_KEY", SecretStr("test-key"))
     get_shared_agent.cache_clear()
     agent = get_shared_agent()
+    get_shared_agent.cache_clear()  # later tests compile their own
     return agent, ctx, config, executed, model
 
 
