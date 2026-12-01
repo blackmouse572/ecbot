@@ -15,11 +15,14 @@ import {
   accountControllerRotateApiChannelSecretV1,
   accountControllerUpdateAllowedOriginsV1,
   accountControllerUpdateCallbackUrlV1,
+  historyImportWorkspaceControllerStartV1,
   type AccountControllerFindUnlinkedAccountsV1Data,
   type AccountControllerFindUnlinkedAccountsV1Responses,
   type AccountControllerListV1Data,
   type AccountControllerListV1Response,
   type AccountGetDetailResponseDto,
+  type AccountHistoryImportResponseDto,
+  type HistoryImportStartRequestDto,
   type AccountLinkRequestDto,
   type AccountProvisionApiChannelRequestDto,
   type AccountProvisionApiChannelResponseDto,
@@ -184,6 +187,30 @@ export const useLinkAccount = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: accountQueryKeys.lists(),
+      });
+    },
+  });
+};
+
+export type { AccountHistoryImportResponseDto };
+
+/** Start importing a channel's old messages from the last `days` days. */
+export const useStartHistoryImport = () => {
+  const { workspace } = useWorkspace();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      accountId,
+      days,
+    }: HistoryImportStartRequestDto & { accountId: string }) =>
+      historyImportWorkspaceControllerStartV1({
+        body: { days },
+        path: { workspace: workspace?.id || "", accountId },
+      }),
+    onSuccess: (_, { accountId }) => {
+      queryClient.invalidateQueries({ queryKey: accountQueryKeys.lists() });
+      queryClient.invalidateQueries({
+        queryKey: accountQueryKeys.detail(accountId),
       });
     },
   });

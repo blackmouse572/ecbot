@@ -1,3 +1,7 @@
+import {
+  canImportHistory,
+  platformImportsHistory,
+} from "@/components/account-history-import";
 import { IssuedPanel } from "@/components/account-connect/issued-panel";
 import { CHANNELS } from "@/components/platform-icon/channel-catalog";
 import { LegalText } from "@/components/common";
@@ -39,6 +43,7 @@ import { useTranslation } from "react-i18next";
 import { ProvisionStep } from "./provision-step";
 import { isProvisionedPlatform } from "./provisioned-platforms";
 import { AccountTypeCell } from "@/routes/accounts/accounts-list/components/account-list-table/account-type-cell";
+import { ImportStep } from "./import-step";
 import { LinkAgentStep } from "./link-agent-step";
 import { SkippedPageCard } from "./skipped-page-card";
 import { StepTrigger } from "./step-trigger";
@@ -51,6 +56,7 @@ const TAB = {
   PLATFORM: "PLATFORM",
   CONNECT: "CONNECT",
   SUCCESS: "SUCCESS",
+  IMPORT: "IMPORT",
   AGENT: "AGENT",
 } as const;
 
@@ -61,6 +67,7 @@ const initialTabState: TabState = {
   PLATFORM: "in-progress",
   CONNECT: "not-started",
   SUCCESS: "not-started",
+  IMPORT: "not-started",
   AGENT: "not-started",
 };
 
@@ -191,9 +198,20 @@ export const AccountCreateForm = ({
     }
   };
 
+  // The Import step shows for platforms that can import old messages, and
+  // runs only for the new channels that can.
+  const showImportStep = platformImportsHistory(selectedPlatform);
+  const importAccounts = agentAccounts.filter((account) =>
+    canImportHistory(account.type),
+  );
+
   // With nothing an agent can answer on, connecting is the last step.
-  const handleConnectedDone = () =>
-    agentAccounts.length > 0 ? goToTab("AGENT", "SUCCESS") : handleSuccess?.();
+  const handleConnectedDone = () => {
+    if (importAccounts.length > 0) return goToTab("IMPORT", "SUCCESS");
+    return agentAccounts.length > 0
+      ? goToTab("AGENT", "SUCCESS")
+      : handleSuccess?.();
+  };
 
   return (
     <RouteFocusModal.Form form={form}>
@@ -214,6 +232,11 @@ export const AccountCreateForm = ({
                 <StepTrigger value={TAB.SUCCESS} status={tabState.SUCCESS}>
                   {t("accounts.create.steps.success")}
                 </StepTrigger>
+                {showImportStep && (
+                  <StepTrigger value={TAB.IMPORT} status={tabState.IMPORT}>
+                    {t("accounts.create.steps.import")}
+                  </StepTrigger>
+                )}
                 <StepTrigger value={TAB.AGENT} status={tabState.AGENT}>
                   {t("accounts.create.steps.agent")}
                 </StepTrigger>
@@ -267,6 +290,18 @@ export const AccountCreateForm = ({
                 linkedData && (
                   <SuccessStep data={linkedData} onDone={handleConnectedDone} />
                 )
+              )}
+            </ProgressTabs.Content>
+
+            <ProgressTabs.Content
+              value={TAB.IMPORT}
+              className="w-full flex justify-center"
+            >
+              {importAccounts.length > 0 && (
+                <ImportStep
+                  accounts={importAccounts}
+                  onDone={() => goToTab("AGENT", "IMPORT")}
+                />
               )}
             </ProgressTabs.Content>
 

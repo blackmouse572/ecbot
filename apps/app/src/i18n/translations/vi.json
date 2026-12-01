@@ -715,7 +715,8 @@
         "platform": "Chọn nền tảng",
         "connect": "Kết nối",
         "success": "Đã kết nối",
-        "agent": "Agent"
+        "agent": "Agent",
+        "import": "Nhập tin nhắn"
       },
       "platform": {
         "title": "Chọn nền tảng",
@@ -804,6 +805,29 @@
         },
         "threads": {
           "notice": "Threads không có tin nhắn riêng. Agent trả lời bình luận dưới bài viết của bạn và các bài viết nhắc đến bạn, và mọi câu trả lời là bình luận công khai mà ai cũng thấy. Câu trả lời chỉ gồm chữ, tối đa 500 ký tự."
+        }
+      },
+      "import": {
+        "title": "Nhập tin nhắn cũ?",
+        "description": "Đưa các cuộc trò chuyện cũ trên trang vào Ecbot, để bạn thấy đủ khách ngay từ hôm nay.",
+        "failed": "Chưa bắt đầu nhập được. Bạn có thể nhập lại ở trang chi tiết kênh.",
+        "fresh": {
+          "label": "Bắt đầu mới",
+          "description": "Hộp thư trống, chỉ nhận tin nhắn từ bây giờ."
+        },
+        "history": {
+          "label": "Nhập tin nhắn cũ",
+          "description": "Lấy các cuộc trò chuyện gần đây trên trang. Việc nhập chạy nền ngay khi kênh có agent ở bước sau."
+        },
+        "daysLabel": "Lấy tin trong",
+        "days_other": "{{count}} ngày gần nhất",
+        "info": {
+          "pages_other": "{{count}} trang: {{names}}",
+          "pagesMeta": "Mỗi cuộc trò chuyện lấy các tin gần nhất.",
+          "noReply": "Agent không trả lời tin cũ",
+          "noReplyMeta": "Khách nhắn lại thì agent trả lời như bình thường, và đã biết cuộc trò chuyện trước.",
+          "plan": "Khách trong tin cũ tính vào giới hạn của gói",
+          "planMeta": "Nếu gói hết chỗ, Ecbot dừng nhập và giữ những khách mới nhất."
         }
       },
       "linkAgent": {
@@ -959,6 +983,31 @@
       "template": {
         "title": "Chưa chắc về danh sách?",
         "description": "Tải mẫu bên dưới để đảm bảo bạn dùng đúng định dạng."
+      }
+    },
+    "historyImport": {
+      "column": "Nhập tin",
+      "title": "Nhập tin nhắn cũ",
+      "empty": "Đưa các cuộc trò chuyện cũ của trang này vào Ecbot.",
+      "start": "Nhập",
+      "started": "Đã bắt đầu nhập. Việc nhập chạy khi kênh có agent.",
+      "progress": "{{done}} / {{total}} cuộc trò chuyện",
+      "newCustomers_other": "{{value}} khách mới",
+      "range_other": "{{count}} ngày gần nhất (từ {{since}})",
+      "statuses": {
+        "WAITING_AGENT": "Chờ agent",
+        "RUNNING": "Đang nhập",
+        "PAUSED": "Tạm dừng",
+        "FULL": "Dừng vì gói hết chỗ",
+        "DONE": "Đã nhập",
+        "FAILED": "Lỗi"
+      },
+      "fields": {
+        "progress": "Tiến độ",
+        "range": "Khoảng thời gian",
+        "newCustomers": "Khách mới",
+        "messages": "Tin đã nhập",
+        "startedAt": "Bắt đầu"
       }
     }
   },
