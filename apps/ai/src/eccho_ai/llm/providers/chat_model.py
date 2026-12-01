@@ -15,6 +15,16 @@ from eccho_ai.core.variables import AppVars
 if TYPE_CHECKING:
     from langchain_openai import ChatOpenAI
 
+# Every call only goes to providers that support every parameter we send
+# (tools, structured output, reasoning), run the model at 6 bits or more
+# (fp4/int4 copies lose quality; "unknown" keeps Google, Together and
+# Fireworks), and do not keep prompts, which hold customer messages and images.
+PROVIDER_FILTERS = {
+    "require_parameters": True,
+    "quantizations": ["fp6", "fp8", "fp16", "bf16", "fp32", "unknown"],
+    "data_collection": "deny",
+}
+
 
 @lru_cache(maxsize=32)
 def build_chat_model(
@@ -56,7 +66,9 @@ def build_chat_model(
     # top-level `cache_control`; Gemini 2.5+ and the rest cache implicitly.
     # The "~" prefix is OpenRouter's auto-router form of a model id.
     is_anthropic = model_text_name.lstrip("~").startswith("anthropic/")
-    extra_body = {"cache_control": {"type": "ephemeral"}} if is_anthropic else None
+    extra_body: dict = {"provider": dict(PROVIDER_FILTERS)}
+    if is_anthropic:
+        extra_body["cache_control"] = {"type": "ephemeral"}
 
     maxsize = AppVars.GUARDRAIL_CACHE_MAXSIZE
     response_cache = InMemoryCache(maxsize=maxsize) if cache and maxsize > 0 else None

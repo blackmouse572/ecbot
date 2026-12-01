@@ -30,7 +30,7 @@ from eccho_ai.llm.prompts.current_time import (
 )
 from eccho_ai.llm.prompts.loader import render_system_prompt
 from eccho_ai.llm.prompts.opening_hours import render_opening_hours
-from eccho_ai.llm.providers.chat_model import build_chat_model
+from eccho_ai.llm.providers.chat_model import PROVIDER_FILTERS, build_chat_model
 from eccho_ai.llm.tools.constants import REPEATED_TOOL_CALL, TOOL_ROUNDS_USED_UP
 from eccho_ai.modules.chat.models.agent_models import AgentRequestContext
 
@@ -132,25 +132,14 @@ def _with_sticky_session(model, conversation_id: str | None):
     )
 
 
-# Every reply only goes to providers that support every parameter we send
-# (tools, reasoning), run the model at 6 bits or more (fp4/int4 copies lose
-# quality; "unknown" keeps Google, Together and Fireworks), and do not keep
-# prompts, which hold customer messages.
-_PROVIDER_FILTERS = {
-    "require_parameters": True,
-    "quantizations": ["fp6", "fp8", "fp16", "bf16", "fp32", "unknown"],
-    "data_collection": "deny",
-}
-
-
 def _with_provider_routing(model, sort: str | None):
-    """Filter OpenRouter's providers for this model by _PROVIDER_FILTERS and,
+    """Filter OpenRouter's providers for this model by PROVIDER_FILTERS and,
     when `sort` is set, rank the rest by it ("throughput" is the fastest; perf
     review 2026-11-13). Merged into `extra_body` and copied, like the sticky
     session."""
     if "extra_body" not in type(model).model_fields:
         return model  # not an OpenRouter client (test doubles)
-    provider = {"sort": sort, **_PROVIDER_FILTERS} if sort else dict(_PROVIDER_FILTERS)
+    provider = {"sort": sort, **PROVIDER_FILTERS} if sort else dict(PROVIDER_FILTERS)
     return model.model_copy(
         update={"extra_body": {**(model.extra_body or {}), "provider": provider}}
     )

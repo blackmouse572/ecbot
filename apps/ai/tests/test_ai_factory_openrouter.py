@@ -3,7 +3,7 @@ from langchain_openai import ChatOpenAI
 from pydantic import SecretStr
 
 import eccho_ai.core.variables as cv
-from eccho_ai.llm.providers.chat_model import build_chat_model
+from eccho_ai.llm.providers.chat_model import PROVIDER_FILTERS, build_chat_model
 
 
 def test_returns_chatopenai_pointed_at_openrouter(monkeypatch):
@@ -34,20 +34,31 @@ def test_anthropic_model_enables_cache_control(monkeypatch):
     # `cache_control` body param. Gemini 2.5+ caches implicitly.
     monkeypatch.setattr(cv.AppVars, "OPENROUTER_API_KEY", SecretStr("sk-test"))
     llm = build_chat_model("anthropic/claude-sonnet-4.5", temperature=0.1)
-    assert llm.extra_body == {"cache_control": {"type": "ephemeral"}}
+    assert llm.extra_body == {"cache_control": {"type": "ephemeral"}, "provider": PROVIDER_FILTERS}
 
 
 def test_anthropic_auto_router_prefix_enables_cache_control(monkeypatch):
     # OpenRouter's auto-router ids carry a leading "~".
     monkeypatch.setattr(cv.AppVars, "OPENROUTER_API_KEY", SecretStr("sk-test"))
     llm = build_chat_model("~anthropic/claude-sonnet-latest", temperature=0.2)
-    assert llm.extra_body == {"cache_control": {"type": "ephemeral"}}
+    assert llm.extra_body["cache_control"] == {"type": "ephemeral"}
 
 
 def test_non_anthropic_model_has_no_cache_control(monkeypatch):
     monkeypatch.setattr(cv.AppVars, "OPENROUTER_API_KEY", SecretStr("sk-test"))
     llm = build_chat_model("google/gemini-2.5-flash", temperature=0.3)
-    assert llm.extra_body is None
+    assert "cache_control" not in llm.extra_body
+
+
+def test_every_model_gets_the_provider_filters(monkeypatch):
+    # The aux models (classifier, guardrail, extract, vision) send structured
+    # output and customer text or images, like the reply model: only providers
+    # that honour every parameter and keep no prompts.
+    monkeypatch.setattr(cv.AppVars, "OPENROUTER_API_KEY", SecretStr("sk-test"))
+    llm = build_chat_model("z-ai/glm-5.3-flash", temperature=0.0)
+    assert llm.extra_body == {"provider": PROVIDER_FILTERS}
+    assert PROVIDER_FILTERS["require_parameters"] is True
+    assert PROVIDER_FILTERS["data_collection"] == "deny"
 
 
 def test_cache_flag_attaches_bounded_response_cache(monkeypatch):

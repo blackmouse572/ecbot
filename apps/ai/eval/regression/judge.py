@@ -22,7 +22,7 @@ from eccho_ai.llm.providers.chat_model import build_chat_model  # noqa: E402
 from eval.regression.cases import Case  # noqa: E402
 from eval.regression.checks import Turn  # noqa: E402
 
-DEFAULT_JUDGE = "google/gemini-2.5-flash"
+DEFAULT_JUDGE = "z-ai/glm-5.3-flash"
 _JSON = re.compile(r"\{.*\}", re.DOTALL)
 
 

@@ -149,3 +149,12 @@ def pg_store_factory():
         return PgVectorStore(embedding_dimension=AppVars.RAG_EMBEDDING_DIMENSION)
 
     return factory
+
+
+@pytest.fixture(autouse=True)
+def _fresh_model_failure_reports():
+    """Each test sees a model's first failure reported (core/sentry.py)."""
+    from eccho_ai.core import sentry
+
+    sentry._LAST_REPORTED.clear()
+    yield

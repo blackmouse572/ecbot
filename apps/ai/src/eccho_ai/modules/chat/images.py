@@ -20,6 +20,7 @@ import httpx
 from langchain_core.messages import HumanMessage
 
 from eccho_ai.core.app_logger import get_logger
+from eccho_ai.core.sentry import report_model_failure
 from eccho_ai.core.variables import AppVars
 from eccho_ai.llm.guardrails.content import run_input_guardrail
 from eccho_ai.llm.providers.chat_model import build_chat_model
@@ -169,6 +170,7 @@ async def describe_images(
         reply = await model.ainvoke([HumanMessage(content=content)])
     except Exception as exc:
         logger.warning("image_describe_failed", error=str(exc))
+        report_model_failure(exc, AppVars.VISION_MODEL)
         return [None] * len(images), {}
 
     parsed = _parse(reply.content, len(fetched))

@@ -120,8 +120,9 @@ class _AppVars(BaseSettings):
         return f"{self.API_BASE_URL}/api/v1/system/internal/tool/execute"
 
     # Auxiliary OpenRouter chat models (guardrail model-tier + customer classifier/summary).
-    GUARDRAIL_MODEL: str = "google/gemini-2.5-flash"
-    CLASSIFIER_MODEL: str = "google/gemini-2.5-flash"
+    # google/gemini-2.5-flash left OpenRouter on 2026-12-01; GLM 5.3 Flash has many providers.
+    GUARDRAIL_MODEL: str = "z-ai/glm-5.3-flash"
+    CLASSIFIER_MODEL: str = "z-ai/glm-5.3-flash"
     CUSTOMER_CLASSIFIER_TEMPERATURE: float = 0.1
     # OpenRouter model that answers agent-builder decisions (System One-shaped).
     # It must be a decisions model (Jev, Gemini Decision, Liquid, ...): all of
@@ -129,11 +130,11 @@ class _AppVars(BaseSettings):
     DECISION_MODEL: str = "~typesafe/jev-latest"
     # Chat model that copies stated details out of a description
     # (/decision/extract): decisions models cannot write text.
-    EXTRACT_MODEL: str = "google/gemini-2.5-flash"
+    EXTRACT_MODEL: str = "z-ai/glm-5.3-flash"
     # OpenRouter model that drafts short shop messages (/decision/write, #506).
     WRITE_MODEL: str = "~deepseek/deepseek-v4-flash-latest"
     # Describes inbound customer images (must accept image input).
-    VISION_MODEL: str = "google/gemini-2.5-flash"
+    VISION_MODEL: str = "z-ai/glm-5.3-flash"
     # Images one burst can have described (a Telegram album or Messenger
     # multi-select holds up to 10).
     VISION_MAX_IMAGES: int = 10

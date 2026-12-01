@@ -91,6 +91,18 @@ async def test_a_failed_or_unreadable_vision_reply_describes_nothing():
     assert usage == REPORTED  # the call was still made
 
 
+async def test_a_vision_call_that_raises_is_reported_to_sentry():
+    broken = MagicMock()
+    broken.ainvoke = AsyncMock(side_effect=RuntimeError("model gone"))
+    with patch.object(images, "fetch_image_data_url", AsyncMock(side_effect=_fetch_all)), \
+         patch.object(images, "build_chat_model", return_value=broken), \
+         patch("sentry_sdk.capture_exception") as captured:
+        described, usage = await images.describe_images(_images("https://s3/a.jpg"), BOT)
+    assert described == [None]
+    assert usage == {}
+    captured.assert_called_once()
+
+
 async def test_images_past_the_burst_limit_are_not_described():
     model = _vision_model({1: "A.", 2: "B."})
     with patch.object(images.AppVars, "VISION_MAX_IMAGES", 2), \

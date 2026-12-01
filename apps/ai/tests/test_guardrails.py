@@ -168,8 +168,11 @@ async def test_model_check_returns_none_on_exception():
         mock_llm.return_value.with_structured_output.return_value.ainvoke = AsyncMock(
             side_effect=RuntimeError("API down")
         )
-        result = await model_check("some text", "input")
+        with patch("sentry_sdk.capture_exception") as captured:
+            result = await model_check("some text", "input")
     assert result is None  # fail-open
+    # Failing open means no screening at all, so it must be seen.
+    captured.assert_called_once()
 
 async def test_custom_check_returns_none_on_exception():
     from eccho_ai.llm.guardrails.content import custom_check
