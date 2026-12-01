@@ -58,7 +58,11 @@ type DataTableActionMenuProps = {
   groups: DataTableActionMenuGroupProps[];
 };
 
-interface DataTableProps<TData> {
+/** A table row, as @medusajs/ui's DataTable requires (TanStack's RowData). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type DataTableRowData = Record<string, any> | Array<any>;
+
+interface DataTableProps<TData extends DataTableRowData> {
   data?: TData[];
   // `any` replaces the apps' ambient `type A = any`, which is not available
   // inside this package (same rationale as DataTableRootProps["columns"]).
@@ -102,7 +106,7 @@ interface DataTableProps<TData> {
   filterBarContent?: React.ReactNode;
 }
 
-export const DataTable = <TData,>({
+export const DataTable = <TData extends DataTableRowData>({
   data = [],
   columns,
   filters,

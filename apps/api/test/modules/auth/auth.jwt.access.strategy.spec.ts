@@ -34,6 +34,23 @@ describe('AuthJwtAccessStrategy', () => {
         touchLastActive.mockReset().mockResolvedValue(undefined);
     });
 
+    it('verifies the token audience and issuer', () => {
+        const strategy = new AuthJwtAccessStrategy(
+            configService,
+            sessionService
+        );
+
+        // SAFETY: passport-jwt keeps the options it hands jsonwebtoken here.
+        const verify = (strategy as unknown as { _verifOpts: object })
+            ._verifOpts;
+
+        expect(verify).toMatchObject({
+            audience: 'audience',
+            issuer: 'issuer',
+            ignoreNotBefore: true,
+        });
+    });
+
     it('rejects with the access-token unauthorized 401 when the login session was revoked', async () => {
         isLoginSessionActive.mockResolvedValue(false);
 
