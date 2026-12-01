@@ -2,6 +2,7 @@ import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
 import { HelperDateService } from '@app/common/helper/services/helper.date.service';
 import { CUSTOMER_JOURNEY_STAGE_ORDER } from '@app/modules/customer/constants/customer-marketing.constant';
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { plainToInstance } from 'class-transformer';
 import {
     MarketingOverviewFunnelDto,
@@ -10,6 +11,7 @@ import {
 import { ENUM_MARKETING_TODO } from '../enums/marketing-overview.enum';
 import { IMarketingOverviewFunnelRow } from '../interfaces/marketing-overview.interface';
 import { MarketingOverviewRepository } from '../repository/repositories/marketing-overview.repository';
+import { marketingSendAt } from '../utils/marketing-send-time.util';
 import { MarketingSettingsService } from './marketing-settings.service';
 
 const DAY_MS = 86_400_000;
@@ -19,7 +21,8 @@ export class MarketingOverviewService {
     constructor(
         private readonly repository: MarketingOverviewRepository,
         private readonly settingsService: MarketingSettingsService,
-        private readonly helperDateService: HelperDateService
+        private readonly helperDateService: HelperDateService,
+        private readonly configService: ConfigService
     ) {}
 
     async get(
@@ -28,13 +31,20 @@ export class MarketingOverviewService {
         now: Date = new Date()
     ): Promise<MarketingOverviewResponseDto> {
         // A row's count must equal the reach its send shows, so the same send
-        // rules and shop day the audience preview uses go into the window.
+        // rules and send day the audience preview uses go into the window.
+        const rules = await this.settingsService.rules(workspaceId);
+        const sendAt = marketingSendAt(
+            now,
+            this.configService.get<string>('app.timezone'),
+            rules.sendFrom,
+            rules.sendTo
+        );
         const w = {
             workspaceId,
             now,
             days,
-            today: this.helperDateService.formatToIsoDate(now),
-            rules: await this.settingsService.rules(workspaceId),
+            today: this.helperDateService.formatToIsoDate(sendAt),
+            rules,
         };
         const [stageRows, moves, funnelRows, counts, optOuts] =
             await Promise.all([

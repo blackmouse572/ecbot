@@ -1,5 +1,8 @@
 import { EntityManager } from '@mikro-orm/postgresql';
 import { HelperDateService } from '@app/common/helper/services/helper.date.service';
+import { ConfigService } from '@nestjs/config';
+import { MARKETING_SETTINGS_DEFAULT } from '@app/modules/marketing/constants/marketing-send.constant';
+import { marketingSendAt } from '@app/modules/marketing/utils/marketing-send-time.util';
 import { ENUM_ACCOUNT_TYPE as A } from '@app/modules/account/enums/account.enum';
 import { ContactPointEntity } from '@app/modules/customer/repository/entities/contact-point.entity';
 import { CustomerMarketingStateEntity } from '@app/modules/customer/repository/entities/customer-marketing-state.entity';
@@ -113,8 +116,23 @@ describe('E2E — marketing send rules', () => {
                 customer: c,
                 channel: A.FACEBOOK_PAGE,
                 status,
-                // The shop's day, as the API counts it.
-                sendDay: ctx.app.get(HelperDateService).formatToIsoDate(at),
+                // The shop's day, as the API counts it. Today's offer is held
+                // for the day a send made now goes out on (tomorrow after the
+                // default close), so the suite passes at any hour.
+                sendDay: ctx.app
+                    .get(HelperDateService)
+                    .formatToIsoDate(
+                        daysAgo === 0
+                            ? marketingSendAt(
+                                  at,
+                                  ctx.app
+                                      .get(ConfigService)
+                                      .get<string>('app.timezone'),
+                                  MARKETING_SETTINGS_DEFAULT.sendFrom,
+                                  MARKETING_SETTINGS_DEFAULT.sendTo
+                              )
+                            : at
+                    ),
                 sentAt: status === M.SENT ? at : null,
             } as MarketingMessageEntity);
         };

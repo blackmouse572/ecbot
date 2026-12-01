@@ -23,12 +23,16 @@ describe('MarketingAudienceService', () => {
         sendTo: '20:00',
     };
     const settings = { rules: jest.fn() };
-    // The shop's day, as HelperDateService gives it in the app timezone.
-    const helperDate = { formatToIsoDate: () => '2026-11-20' };
+    // The shop's day, as HelperDateService gives it in the app timezone (UTC).
+    const helperDate = {
+        formatToIsoDate: (date: Date) => date.toISOString().slice(0, 10),
+    };
+    const config = { get: () => 'UTC' };
     const service = new MarketingAudienceService(
         repository as any,
         settings as any,
-        helperDate as any
+        helperDate as any,
+        config as any
     );
     const window = { workspaceId: 'ws1', now, today: '2026-11-20', rules };
 
@@ -73,6 +77,16 @@ describe('MarketingAudienceService', () => {
                 { platform: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE, count: 40 },
             ],
         });
+    });
+
+    it('checks the day the send would go out, the next morning after hours', async () => {
+        const late = new Date('2026-11-20T22:00:00.000Z');
+        await service.preview('ws1', { preset: T.NEW }, late);
+
+        expect(repository.preview).toHaveBeenCalledWith(
+            { ...window, now: late, today: '2026-11-21' },
+            { preset: T.NEW }
+        );
     });
 
     it('matches all conditions unless told otherwise', async () => {
