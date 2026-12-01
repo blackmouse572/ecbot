@@ -2283,7 +2283,7 @@
       "text": "Text",
       "text_desc": "Write custom text content",
       "media": "Media",
-      "media_desc": "Images and PDFs your agent sends to customers"
+      "media_desc": "Images your agent sends to customers"
     },
     "status": "Status",
     "created_at": "Created At",
@@ -2323,12 +2323,12 @@
     "link_after_create_error_other": "Item created, but {{count}} agents could not be linked. Link them from each agent's Knowledge Base section.",
     "media": {
       "files": "Files",
-      "files_hint": "Product photos, banners, PDF menus. Each file becomes its own item, named after the file, so give files clear names.",
+      "files_hint": "Product photos, banners, menus. Each file becomes its own item, named after the file, so give files clear names.",
       "pick": "Choose or drop files",
-      "formats": "JPG, PNG, WEBP up to 5MB, PDF up to 20MB, up to 50 files at a time",
+      "formats": "JPG, PNG, WEBP up to 5MB, up to 50 files at a time",
       "required": "Add at least one file",
       "too_many": "Add up to {{count}} files at a time",
-      "invalid": "Use JPG, PNG, WEBP images up to 5MB, or PDFs up to 20MB",
+      "invalid": "Use JPG, PNG, WEBP images up to 5MB. A PDF can be added as a File item for the agent to read, but it is not sent to customers.",
       "create_success_one": "{{count}} media item added",
       "create_success_other": "{{count}} media items added",
       "create_partial": "{{added}} of {{count}} files added. {{failed}} could not be uploaded, try them again.",
@@ -2336,7 +2336,7 @@
       "description_pending": "Your agent will describe this file once it is processed.",
       "open_pdf": "Open PDF",
       "description_hint": "Your agent finds this file by its title and this description. Leave it empty to let the agent describe it again.",
-      "cost_hint": "Processed by vision AI: about 2,000 tokens per image, 500 per picture page in a PDF.",
+      "cost_hint": "Processed by vision AI: about 2,000 tokens per image.",
       "upload_summary": "{{done}} of {{count}} uploaded",
       "upload_summary_failed": "{{done}} of {{count}} uploaded, {{failed}} failed",
       "uploaded": "Uploaded",

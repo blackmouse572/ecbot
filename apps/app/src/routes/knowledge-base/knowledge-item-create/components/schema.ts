@@ -4,8 +4,6 @@ import {
   KB_MEDIA_IMAGE_MAX_BYTES,
   KB_MEDIA_IMAGE_MIMES,
   KB_MEDIA_MAX_FILES,
-  KB_MEDIA_PDF_MAX_BYTES,
-  KB_MEDIA_PDF_MIME,
   KB_URL_MAX_PAGES,
 } from "../../constants";
 
@@ -59,10 +57,8 @@ type UrlSchema = z.infer<ReturnType<typeof createUrlSchema>>;
 const createTextSchema = () => baseSchema;
 
 const isMediaFile = (file: File) =>
-  file.type === KB_MEDIA_PDF_MIME
-    ? file.size <= KB_MEDIA_PDF_MAX_BYTES
-    : KB_MEDIA_IMAGE_MIMES.includes(file.type) &&
-      file.size <= KB_MEDIA_IMAGE_MAX_BYTES;
+  KB_MEDIA_IMAGE_MIMES.includes(file.type) &&
+  file.size <= KB_MEDIA_IMAGE_MAX_BYTES;
 
 // Each picked file becomes its own item named after it, so there is no title.
 const createMediaSchema = () =>

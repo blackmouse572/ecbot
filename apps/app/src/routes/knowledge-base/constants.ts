@@ -130,11 +130,9 @@ export const KB_INGEST_ERROR_KEYS: Record<string, string> = {
     "knowledge_item.ingestErrors.storageFull",
 };
 
-/** What a MEDIA item takes: images sent as photos, PDFs sent as files. */
+/** What a MEDIA item takes: images the agent sends as photos. */
 export const KB_MEDIA_IMAGE_MIMES = ["image/jpeg", "image/png", "image/webp"];
-export const KB_MEDIA_PDF_MIME = "application/pdf";
 export const KB_MEDIA_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
-export const KB_MEDIA_PDF_MAX_BYTES = 20 * 1024 * 1024;
 /** Files picked in one go; each becomes its own item. */
 export const KB_MEDIA_MAX_FILES = 50;
 
