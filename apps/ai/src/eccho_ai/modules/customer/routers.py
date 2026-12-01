@@ -9,11 +9,11 @@ filtered out on the apps/api side and never appear in `available_tags`.
 import logging
 import unicodedata
 
-import sentry_sdk
 from fastapi import APIRouter, Depends
 from langchain_core.callbacks import get_usage_metadata_callback
 
 from eccho_ai.core.security import require_internal_token
+from eccho_ai.core.sentry import report_model_failure
 from eccho_ai.core.variables import AppVars
 from eccho_ai.models.app_models import AppResponse
 from eccho_ai.modules.customer.models import (
@@ -157,7 +157,7 @@ async def classify(req: ClassifyRequest) -> AppResponse[ClassifyResult]:
                 req.customer_id,
                 exc,
             )
-            sentry_sdk.capture_exception(exc)
+            report_model_failure(exc, AppVars.CLASSIFIER_MODEL)
             result = ClassifyResponse()
     # Reported even when the answer is lost: the tokens were spent.
     usage = sum_usage(usage_cb.usage_metadata)

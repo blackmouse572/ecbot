@@ -12,9 +12,9 @@ from fastapi import APIRouter, Depends
 from httpx import HTTPStatusError
 from langchain_core.callbacks import get_usage_metadata_callback
 from pydantic import BaseModel, Field, create_model
-import sentry_sdk
 
 from eccho_ai.core.security import require_internal_token
+from eccho_ai.core.sentry import report_model_failure
 from eccho_ai.core.variables import AppVars
 from eccho_ai.llm.providers.chat_model import build_chat_model
 from eccho_ai.llm.usage import sum_usage
@@ -139,7 +139,7 @@ async def extract(req: ExtractRequest) -> AppResponse[ExtractResponse]:
                     answers[field_id] = value
         except Exception as exc:  # noqa: BLE001 - the caller can prefill by hand
             logger.warning("decision.extract failed err=%s", exc)
-            sentry_sdk.capture_exception(exc)
+            report_model_failure(exc, AppVars.EXTRACT_MODEL)
             answers = {}
             failed = True
 

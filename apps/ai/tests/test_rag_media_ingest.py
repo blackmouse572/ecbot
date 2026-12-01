@@ -266,4 +266,5 @@ async def test_vision_failures_while_ingesting_media_are_reported_to_sentry(monk
     with patch("sentry_sdk.capture_exception") as captured:
         assert await media.describe_media_image(b"img", "image/png", "Banner") == (None, None)
         assert await media._read_page_batch([b"page"]) == (None, None)
-    assert captured.call_count == 2
+    # Both calls fail on the same model: one report, not one per call.
+    assert captured.call_count == 1
