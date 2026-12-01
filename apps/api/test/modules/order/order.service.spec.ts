@@ -357,23 +357,57 @@ describe('OrderService', () => {
         });
 
         // A double booking, or the classifier reading the conversation
-        // again, counts once; an order staff cancelled stays cancelled.
-        it.each([ENUM_ORDER_STATUS.CONFIRMED, ENUM_ORDER_STATUS.CANCELLED])(
-            'leaves a conversation that already has a %s order alone',
-            async status => {
-                orderRepository.findOne.mockResolvedValue(
-                    order({ conversationId: 'conv-1', status })
-                );
+        // again, counts once.
+        it('leaves a conversation that already has a CONFIRMED order alone', async () => {
+            orderRepository.findOne.mockResolvedValue(
+                order({
+                    conversationId: 'conv-1',
+                    status: ENUM_ORDER_STATUS.CONFIRMED,
+                })
+            );
 
-                await service.recordToolPurchase('c1', purchase);
+            await service.recordToolPurchase('c1', purchase);
 
-                expect(orderRepository.create).not.toHaveBeenCalled();
-                expect(orderRepository.save).not.toHaveBeenCalled();
-                expect(
-                    customerMarketingService.onOrderConfirmed
-                ).not.toHaveBeenCalled();
-            }
-        );
+            expect(orderRepository.create).not.toHaveBeenCalled();
+            expect(orderRepository.save).not.toHaveBeenCalled();
+        });
+
+        // Staff cancelled the first booking: reading it again must not bring
+        // it back, but a new booking with its own code counts.
+        it('after a cancelled order, creates one only for a new code', async () => {
+            orderRepository.findOne.mockResolvedValue(
+                order({
+                    conversationId: 'conv-1',
+                    status: ENUM_ORDER_STATUS.CANCELLED,
+                })
+            );
+            orderRepository.exists.mockResolvedValueOnce(true);
+
+            await service.recordToolPurchase('c1', purchase);
+            await service.recordToolPurchase('c1', { ...purchase, code: '' });
+            expect(orderRepository.create).not.toHaveBeenCalled();
+
+            await service.recordToolPurchase('c1', {
+                ...purchase,
+                code: 'MOC-NEW1',
+            });
+            expect(orderRepository.create.mock.calls[0][0].code).toBe(
+                'MOC-NEW1'
+            );
+        });
+
+        it('records nothing without a summary or a code', async () => {
+            orderRepository.findOne.mockResolvedValue(null);
+
+            await service.recordToolPurchase('c1', {
+                ...purchase,
+                code: '',
+                summary: ' ',
+            });
+
+            expect(orderRepository.create).not.toHaveBeenCalled();
+            expect(customerMarketingService.setStage).not.toHaveBeenCalled();
+        });
 
         // Without the orders feature the shop cannot see orders, so only the
         // stage moves.

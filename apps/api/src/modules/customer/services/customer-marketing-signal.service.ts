@@ -1,8 +1,6 @@
 import { ProductGroupRepository } from '@app/modules/order/repository/repositories/product-group.repository';
 import { OrderService } from '@app/modules/order/services/order.service';
-import { ToolInvocationEntity } from '@app/modules/tool/repository/entities/tool-invocation.entity';
-import { ENUM_TOOL_INVOCATION_STATUS } from '@app/modules/tool/enums/tool-invocation-status.enum';
-import { EntityManager } from '@mikro-orm/postgresql';
+import { ToolInvocationRepository } from '@app/modules/tool/repository/repositories/tool-invocation.repository';
 import { Injectable, Logger } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import {
@@ -60,7 +58,7 @@ export class CustomerMarketingSignalService {
         private readonly eventRepository: MarketingEventRepository,
         private readonly productGroupRepository: ProductGroupRepository,
         private readonly reactionRepository: CustomerProductReactionRepository,
-        private readonly em: EntityManager,
+        private readonly toolInvocationRepository: ToolInvocationRepository,
         // OrderModule imports this module, so OrderService is looked up lazily.
         private readonly moduleRef: ModuleRef
     ) {}
@@ -69,14 +67,11 @@ export class CustomerMarketingSignalService {
     async listToolCalls(
         conversationId: string
     ): Promise<ICustomerClassifierToolCall[]> {
-        const rows = await this.em.find(
-            ToolInvocationEntity,
-            {
+        const rows =
+            await this.toolInvocationRepository.findSuccessfulByConversation(
                 conversationId,
-                status: ENUM_TOOL_INVOCATION_STATUS.SUCCESS,
-            },
-            { orderBy: { createdAt: 'desc' }, limit: TOOL_CALLS_MAX }
-        );
+                TOOL_CALLS_MAX
+            );
         return rows.reverse().map(row => ({
             id: row.id,
             createdAt: row.createdAt,
@@ -114,7 +109,7 @@ export class CustomerMarketingSignalService {
                 await orderService.recordToolPurchase(customerId, {
                     conversationId,
                     code: purchase.code ?? '',
-                    summary: purchase.summary ?? '',
+                    summary: purchase.summary || call.name,
                     orderedAt: call.createdAt,
                 });
                 applied++;

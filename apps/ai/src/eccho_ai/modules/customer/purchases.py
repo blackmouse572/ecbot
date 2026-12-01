@@ -28,18 +28,24 @@ Bookings and orders:
 
 
 def check_purchases(req: ClassifyRequest, purchases: list[Purchase]) -> list[Purchase]:
-    """Keeps purchases that point at a tool call, once each."""
+    """Keeps purchases that point at a tool call, once each. A code must be in
+    that call's output: it becomes the shop's order code."""
     kept: list[Purchase] = []
     seen: set[int] = set()
     for purchase in purchases:
         index = purchase.tool_call_index
         if not 0 <= index < len(req.tool_calls) or index in seen:
             continue
+        code = purchase.code.strip()
+        if code and code.casefold() not in req.tool_calls[index].output.casefold():
+            continue
+        if len(code) > MAX_CODE_LEN:
+            code = ""
         seen.add(index)
         kept.append(
             Purchase(
                 tool_call_index=index,
-                code=purchase.code.strip()[:MAX_CODE_LEN],
+                code=code,
                 summary=purchase.summary.strip()[:MAX_SUMMARY_LEN],
             )
         )

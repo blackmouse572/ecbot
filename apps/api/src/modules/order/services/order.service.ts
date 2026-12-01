@@ -153,14 +153,17 @@ export class OrderService {
      * The classifier read a tool call that placed a booking or an order (the
      * shop's own system accepted it), so it counts as a purchase without
      * staff confirming it. One order per conversation: a draft the bot noted
-     * there is confirmed, and an order already confirmed or cancelled there
-     * is left alone. Without the orders feature the shop cannot see orders,
-     * so only the stage moves.
+     * there is confirmed, and a confirmed one is left alone. After staff
+     * cancelled one, only a booking with a new code counts, so reading the
+     * cancelled booking again never brings it back. Without the orders
+     * feature the shop cannot see orders, so only the stage moves.
      */
     async recordToolPurchase(
         customerId: string,
         purchase: IOrderToolPurchase
     ): Promise<void> {
+        const name = (purchase.summary || purchase.code).trim();
+        if (!name) return;
         const customer = await this.customerRepository.findOne({
             id: customerId,
             deletedAt: null,
@@ -178,7 +181,7 @@ export class OrderService {
                 ENUM_CUSTOMER_JOURNEY_STAGE.BOUGHT_ONCE,
                 {
                     actor: ENUM_MARKETING_EVENT_ACTOR.CLASSIFIER,
-                    reason: purchase.summary || purchase.code,
+                    reason: name,
                     conversationId: purchase.conversationId,
                 }
             );
@@ -193,10 +196,9 @@ export class OrderService {
             },
             { order: { createdAt: ENUM_PAGINATION_ORDER_DIRECTION_TYPE.DESC } }
         );
-        if (existing) {
-            if (existing.status === ENUM_ORDER_STATUS.PENDING) {
-                await this.markConfirmed(existing);
-            }
+        if (existing?.status === ENUM_ORDER_STATUS.CONFIRMED) return;
+        if (existing?.status === ENUM_ORDER_STATUS.PENDING) {
+            await this.markConfirmed(existing);
             return;
         }
 
@@ -206,8 +208,8 @@ export class OrderService {
                 workspace: workspaceId,
                 code: purchase.code,
             }));
+        if (existing && codeTaken) return;
         const groups = await this.productGroupService.findAll(workspaceId, {});
-        const name = purchase.summary || purchase.code;
         await this.create(workspaceId, {
             customerId,
             code: codeTaken ? undefined : purchase.code,

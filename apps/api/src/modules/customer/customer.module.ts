@@ -1,3 +1,4 @@
+import { ToolInvocationRepository } from '@app/modules/tool/repository/repositories/tool-invocation.repository';
 import { AccountRepositoryModule } from '@app/modules/account/repository/account.repository.module';
 import { ActivityModule } from '@app/modules/activity/activity.module';
 import { AwsModule } from '@app/modules/aws/aws.module';
@@ -58,6 +59,8 @@ import { TrackedLinkService } from './services/tracked-link.service';
         CustomerMarketingBackfillService,
         TrackedLinkService,
         TrackedLinkAttributionService,
+        // Read by the classifier; ToolModule itself is not imported here.
+        ToolInvocationRepository,
     ],
     exports: [
         CustomerErasureService,

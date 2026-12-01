@@ -113,6 +113,20 @@ async def test_a_purchase_must_point_at_a_tool_call(async_client, answer):
     assert await _purchases(async_client) == []
 
 
+async def test_a_code_the_tool_never_returned_drops_the_purchase(async_client, answer):
+    # The code becomes the order code, so it must be in that call's output:
+    # MOC-ZZZZ is invented, and "moc-wnf5" matches ignoring case.
+    answer(
+        Purchase(tool_call_index=1, code="MOC-ZZZZ", summary="a"),
+        Purchase(tool_call_index=0, code="MOC-WNF5", summary="b"),
+    )
+    assert await _purchases(async_client) == []
+
+    answer(Purchase(tool_call_index=1, code=" moc-wnf5 ", summary="c"))
+    [purchase] = await _purchases(async_client)
+    assert purchase["code"] == "moc-wnf5"
+
+
 async def test_no_tool_calls_means_no_purchases(async_client, answer):
     answer(Purchase(tool_call_index=0, code="MOC-WNF5", summary="x"))
 
@@ -128,11 +142,10 @@ async def test_the_same_tool_call_comes_back_once(async_client, answer):
     assert len(await _purchases(async_client)) == 1
 
 
-async def test_code_and_summary_are_trimmed_and_capped(async_client, answer):
-    answer(Purchase(tool_call_index=1, code="  " + "C" * 100 + " ", summary="s" * 300))
+async def test_summary_is_trimmed_and_capped(async_client, answer):
+    answer(Purchase(tool_call_index=1, code="", summary="  " + "s" * 300))
 
     [purchase] = await _purchases(async_client)
-    assert purchase["code"] == "C" * 64
     assert purchase["summary"] == "s" * 120
 
 

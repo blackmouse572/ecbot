@@ -19,6 +19,17 @@ export class ToolInvocationRepository extends EntityRepository<ToolInvocationEnt
         );
     }
 
+    /** The newest calls that succeeded in a conversation, newest first. */
+    async findSuccessfulByConversation(
+        conversationId: string,
+        limit: number
+    ): Promise<ToolInvocationEntity[]> {
+        return this.find(
+            { conversationId, status: ENUM_TOOL_INVOCATION_STATUS.SUCCESS },
+            { orderBy: { createdAt: 'desc' }, limit }
+        );
+    }
+
     /** Invocation counts for one tool since a date, keyed by status. */
     async countByStatus(
         toolId: string,
