@@ -4014,7 +4014,7 @@
       "HOSTILE": "upset",
       "PAUSED": "paused",
       "DEFERRED": "put off for later",
-      "OFFERED_TODAY": "already has another offer that day",
+      "OFFERED_TODAY": "already had another offer that day",
       "CAPPED": "reached the 30-day limit",
       "RESTING": "resting after no replies",
       "NO_CHANNEL": "no channel to message them on",
