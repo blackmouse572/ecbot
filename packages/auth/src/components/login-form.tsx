@@ -4,16 +4,10 @@ import { Suspense, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod/v4";
 import { HoneypotField, useHoneypot } from "./honeypot";
-import {
-  type ITurnstileConfig,
-  TurnstileField,
-  useTurnstile,
-} from "./turnstile";
 import { ZodFormWrapper } from "./zod-form-wrapper";
 interface ILoginForm {
   email: string;
   password: string;
-  turnstileToken?: string;
 }
 
 interface ILoginFormProps extends Omit<
@@ -21,12 +15,10 @@ interface ILoginFormProps extends Omit<
   "onSubmit"
 > {
   onSubmit: (data: ILoginForm) => Promise<void>;
-  /** Omit to render no widget — the form behaves exactly as before. */
-  turnstile?: ITurnstileConfig;
   /**
-   * Fires whenever the form's own submit lifecycle starts/ends — covers the
-   * turnstile wait too, not just the network call. Wire this to the page's
-   * external submit button so a too-fast double-click can't fire twice.
+   * Fires whenever the form's own submit lifecycle starts/ends. Wire this to
+   * the page's external submit button so a too-fast double-click can't fire
+   * twice.
    */
   onSubmittingChange?: (isSubmitting: boolean) => void;
   messages: {
@@ -43,13 +35,7 @@ const LoginSchema = z.object({
 type TLoginSchema = z.infer<typeof LoginSchema>;
 
 const LoginForm: React.FC<ILoginFormProps> = (props: ILoginFormProps) => {
-  const {
-    onSubmit,
-    messages,
-    turnstile: turnstileConfig,
-    onSubmittingChange,
-    ...formProps
-  } = props;
+  const { onSubmit, messages, onSubmittingChange, ...formProps } = props;
 
   const form = useForm<TLoginSchema>({
     resolver: zodResolver(LoginSchema),
@@ -61,11 +47,9 @@ const LoginForm: React.FC<ILoginFormProps> = (props: ILoginFormProps) => {
   });
 
   const honeypot = useHoneypot();
-  const turnstile = useTurnstile(turnstileConfig, "login");
 
-  // Spans the whole submit lifecycle (honeypot check + turnstile wait +
-  // onSubmit), not just the network call — that's the window a fast
-  // double-click needs blocked.
+  // Spans the whole submit lifecycle (honeypot check + onSubmit), not just
+  // the network call: that's the window a fast double-click needs blocked.
   useEffect(() => {
     onSubmittingChange?.(form.formState.isSubmitting);
   }, [form.formState.isSubmitting, onSubmittingChange]);
@@ -73,20 +57,13 @@ const LoginForm: React.FC<ILoginFormProps> = (props: ILoginFormProps) => {
   const handleSubmit = form.handleSubmit(async ({ email, password }) => {
     if (honeypot.isTrapped()) return;
 
-    // Waits out a submit that races the invisible widget's own solve
-    // instead of failing a too-fast click outright.
-    const turnstileToken = await turnstile.waitForToken();
-    if (turnstileConfig && !turnstileToken) return;
-
     try {
-      await onSubmit({ email, password, turnstileToken });
+      await onSubmit({ email, password });
     } catch {
       // react-hook-form's handleSubmit has no try/finally around onValid —
       // an unhandled rejection here would skip its isSubmitting=false
       // update and leave the submit button stuck loading forever. The
       // caller's own onError (toast/prompt) already surfaces the failure.
-    } finally {
-      turnstile.reset();
     }
   });
 
@@ -136,7 +113,6 @@ const LoginForm: React.FC<ILoginFormProps> = (props: ILoginFormProps) => {
             );
           }}
         />
-        <TurnstileField turnstile={turnstile} />
       </form>
     </Form>
   );

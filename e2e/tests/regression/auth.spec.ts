@@ -1,6 +1,6 @@
 // e2e/tests/regression/auth.spec.ts
 import { test, expect } from "../../fixtures/index";
-import { signUpUser, waitForTurnstile } from "../../fixtures/auth.fixture";
+import { signUpUser } from "../../fixtures/auth.fixture";
 import { API_URL, API_KEY } from "../../config";
 
 test.describe("Auth flows", () => {
@@ -11,7 +11,6 @@ test.describe("Auth flows", () => {
     await page.goto("/login");
     await page.locator('input[autocomplete="email"]').fill(user.email);
     await page.locator('input[type="password"]').fill(user.password);
-    await waitForTurnstile(page);
     await page.getByRole("button", { name: /sign in/i }).click();
 
     // New users land on /onboard before /dashboard — accept both
@@ -25,7 +24,6 @@ test.describe("Auth flows", () => {
     await page.goto("/login");
     await page.locator('input[autocomplete="email"]').fill(user.email);
     await page.locator('input[type="password"]').fill("WrongPass999!");
-    await waitForTurnstile(page);
     await page.getByRole("button", { name: /sign in/i }).click();
 
     await expect(
@@ -44,7 +42,6 @@ test.describe("Auth flows", () => {
     await page.goto("/login");
     await page.locator('input[autocomplete="email"]').fill(user.email);
     await page.locator('input[type="password"]').fill(user.password);
-    await waitForTurnstile(page);
     await page.getByRole("button", { name: /sign in/i }).click();
 
     // Stay on /login = login was rejected
@@ -112,7 +109,6 @@ test.describe("Auth flows", () => {
     await page.goto("/login");
     await page.locator('input[autocomplete="email"]').fill(user.email);
     await page.locator('input[type="password"]').fill(newPassword);
-    await waitForTurnstile(page);
     await page.getByRole("button", { name: /sign in/i }).click();
     await expect(page).toHaveURL(/dashboard|onboard/);
   });

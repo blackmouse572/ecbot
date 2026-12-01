@@ -26,9 +26,12 @@ export class AuthLoginRequestDto {
     @IsNotEmpty()
     password: string;
 
+    // Login has no Turnstile check. The field stays so clients that still
+    // send a token (older app tabs, admin) are not rejected as unknown keys.
     @ApiProperty({
         required: false,
-        description: 'Cloudflare Turnstile token, verified server-side',
+        deprecated: true,
+        description: 'Ignored. Login no longer checks Turnstile.',
     })
     @IsOptional()
     @IsString()

@@ -121,11 +121,11 @@ describe('TurnstileService', () => {
         it('passes when the returned action matches the expected one', async () => {
             mockSiteverify({
                 success: true,
-                action: ENUM_TURNSTILE_ACTION.LOGIN,
+                action: ENUM_TURNSTILE_ACTION.SIGN_UP,
             });
 
             await expect(
-                service.verify('good', ENUM_TURNSTILE_ACTION.LOGIN)
+                service.verify('good', ENUM_TURNSTILE_ACTION.SIGN_UP)
             ).resolves.toBeUndefined();
         });
 
@@ -138,7 +138,7 @@ describe('TurnstileService', () => {
             });
 
             await expect(
-                service.verify('good', ENUM_TURNSTILE_ACTION.LOGIN)
+                service.verify('good', ENUM_TURNSTILE_ACTION.SIGN_UP)
             ).rejects.toThrow(ForbiddenException);
         });
 
@@ -165,7 +165,7 @@ describe('TurnstileService', () => {
             });
 
             await expect(
-                service.verify('dummy', ENUM_TURNSTILE_ACTION.LOGIN)
+                service.verify('dummy', ENUM_TURNSTILE_ACTION.SIGN_UP)
             ).resolves.toBeUndefined();
         });
 
@@ -177,7 +177,7 @@ describe('TurnstileService', () => {
             });
 
             await expect(
-                service.verify('dummy', ENUM_TURNSTILE_ACTION.LOGIN)
+                service.verify('dummy', ENUM_TURNSTILE_ACTION.SIGN_UP)
             ).rejects.toThrow(ForbiddenException);
         });
 
@@ -187,7 +187,7 @@ describe('TurnstileService', () => {
             mockSiteverify({ success: true });
 
             await expect(
-                service.verify('good', ENUM_TURNSTILE_ACTION.LOGIN)
+                service.verify('good', ENUM_TURNSTILE_ACTION.SIGN_UP)
             ).rejects.toThrow(ForbiddenException);
         });
     });
