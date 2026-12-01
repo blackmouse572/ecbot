@@ -82,7 +82,7 @@ describe('E2E — marketing audiences', () => {
             name: string,
             platforms: A[],
             state?: Partial<CustomerMarketingStateEntity>,
-            // Their page was unlinked, and its conversations went with it.
+            // Their page was unlinked: its conversations stay as history.
             unlinked = false
         ) => {
             const c = em.create(CustomerEntity, {
@@ -97,7 +97,7 @@ describe('E2E — marketing audiences', () => {
                     platform,
                     externalSenderId: `${name}-${platform}-${suffix}`,
                 });
-                if (!unlinked) talk(contactPoint);
+                talk(contactPoint, unlinked);
             }
             if (state) {
                 em.create(CustomerMarketingStateEntity, {

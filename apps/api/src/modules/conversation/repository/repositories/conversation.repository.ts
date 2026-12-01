@@ -248,6 +248,9 @@ export class ConversationRepository extends DatabaseRepository<ConversationEntit
                 AND cb.workspace_id = ?::uuid
                 AND m.direction = ?
                 AND conv.deleted_at IS NULL
+                -- An unlinked page keeps its chats as history, but nothing
+                -- can be sent through it.
+                AND a.deleted_at IS NULL
                 ${accountIds ? 'AND conv.account_id IN (?)' : ''}
             ORDER BY cp.customer_id, a.type, m.date_sent DESC
             `,
