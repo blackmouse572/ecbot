@@ -23,10 +23,14 @@ jest.mock('@app/common/utils/gcp-id-token.util', () => ({
 describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () => {
     let service: CustomerTagClassifierTaskService;
 
-    const conversationRepository = { findOneById: jest.fn() };
+    const conversationRepository = {
+        findOneById: jest.fn(),
+        updateRaw: jest.fn(),
+    };
     const messageRepository = {
         findByConversation: jest.fn(),
         findByConversationSince: jest.fn(),
+        findLatestInbound: jest.fn(),
     };
     const customerRepository = { updateEntity: jest.fn() };
     const customerTagService = { findAllByWorkspace: jest.fn() };
@@ -94,6 +98,9 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
                 dateSent: new Date('2026-06-15T11:55:00Z'),
             },
         ]);
+        messageRepository.findLatestInbound.mockResolvedValue({
+            dateSent: lastMessageAt,
+        });
         customerTagService.findAllByWorkspace.mockResolvedValue([]);
         customerTagAssignmentService.listByCustomer.mockResolvedValue([]);
         marketingSignalService.listProductGroups.mockResolvedValue([]);
@@ -321,12 +328,10 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
 
     it('skips all classifier side effects when the live snapshot is stale', async () => {
         // This live check is the final guard for the intentionally non-atomic
-        // list/delete/enqueue scheduling sequence.
-        conversationRepository.findOneById.mockResolvedValue(
-            liveConversation({
-                lastMessageAt: new Date('2026-06-15T12:30:00Z'),
-            })
-        );
+        // list/delete/enqueue scheduling sequence: the customer wrote again.
+        messageRepository.findLatestInbound.mockResolvedValue({
+            dateSent: new Date('2026-06-15T12:30:00Z'),
+        });
 
         await service.handle(dto() as any, 0);
 
@@ -335,6 +340,51 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         expect(customerTagAssignmentService.remove).not.toHaveBeenCalled();
         expect(customerRepository.updateEntity).not.toHaveBeenCalled();
         expect(marketingSignalService.apply).not.toHaveBeenCalled();
+    });
+
+    // The sweep queues conversations the classifier has not read since the
+    // customer's latest message; a run that reached the model marks it read.
+    it('marks the customer message it read once the model answered', async () => {
+        httpService.post.mockReturnValue(
+            classifierResponse({
+                usage: {
+                    input_tokens: 300,
+                    output_tokens: 40,
+                    total_tokens: 340,
+                },
+            })
+        );
+
+        await service.handle(dto() as any, 0);
+
+        expect(conversationRepository.updateRaw).toHaveBeenCalledWith(
+            { id: 'conv-1' },
+            { classifiedAt: lastMessageAt }
+        );
+    });
+
+    it('leaves the conversation for the sweep when the model never ran', async () => {
+        // No usage: the model call failed in apps/ai.
+        await service.handle(dto() as any, 0);
+
+        expect(conversationRepository.updateRaw).not.toHaveBeenCalled();
+    });
+
+    // The bot answers seconds after the customer, which moves lastMessageAt.
+    // Only a new customer message makes the queued run stale.
+    it('still runs after a bot or staff reply moved lastMessageAt', async () => {
+        conversationRepository.findOneById.mockResolvedValue(
+            liveConversation({
+                lastMessageAt: new Date('2026-06-15T12:00:09Z'),
+            })
+        );
+
+        await service.handle(dto() as any, 0);
+
+        expect(messageRepository.findLatestInbound).toHaveBeenCalledWith(
+            'conv-1'
+        );
+        expect(httpService.post).toHaveBeenCalled();
     });
 
     it('filters handoff tags before calling the classifier and never assigns them', async () => {

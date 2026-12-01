@@ -41,3 +41,12 @@ export const CUSTOMER_TAG_CLASSIFIER_MESSAGE_WINDOW = 50;
  * is a single LLM call with structured output, so 30s is generous.
  */
 export const CUSTOMER_TAG_CLASSIFIER_HTTP_TIMEOUT_MS = 30 * 1000;
+
+/**
+ * The sweep queues conversations the classifier has not read since the
+ * customer's latest message (a skipped or failed run), this far back.
+ */
+export const CUSTOMER_TAG_CLASSIFIER_SWEEP_LOOKBACK_DAYS = 14;
+
+/** Conversations the sweep queues per run; the next run takes the rest. */
+export const CUSTOMER_TAG_CLASSIFIER_SWEEP_LIMIT = 100;

@@ -136,6 +136,42 @@ export class ConversationRepository extends DatabaseRepository<ConversationEntit
     }
 
     /**
+     * Conversations with a customer whose latest customer message (from
+     * `since`, before `readyBefore`) the classifier has not read yet. Oldest
+     * first, so a backlog clears in order.
+     */
+    async findUnclassifiedIds(
+        readyBefore: Date,
+        since: Date,
+        limit: number
+    ): Promise<string[]> {
+        const rows: { id: string }[] = await this.em.getConnection().execute(
+            `
+            SELECT conv.id
+            FROM conversations conv
+            JOIN contact_points cp
+                ON cp.id = conv.contact_point_id AND cp.customer_id IS NOT NULL
+            JOIN LATERAL (
+                SELECT MAX(m.date_sent) AS at
+                FROM messages m
+                WHERE m.conversation_id = conv.id
+                    AND m.direction = 'INBOUND'
+                    AND m.deleted_at IS NULL
+            ) li ON true
+            WHERE conv.deleted_at IS NULL
+                AND conv.last_message_at >= ?
+                AND li.at >= ?
+                AND li.at < ?
+                AND (conv.classified_at IS NULL OR conv.classified_at < li.at)
+            ORDER BY li.at
+            LIMIT ?
+            `,
+            [since, since, readyBefore, limit]
+        );
+        return rows.map(row => row.id);
+    }
+
+    /**
      * Per customer: how many conversations they have and on which channels.
      * Joined via chatbots so only the given workspace is counted.
      */

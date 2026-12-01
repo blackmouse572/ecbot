@@ -17,6 +17,14 @@ describe('CustomerTagClassifierService (#170 — debounced scheduling)', () => {
     const conversationRepository = {
         findOneById: jest.fn(),
     };
+    // The key follows the customer's latest message; here it is the
+    // conversation's lastMessageAt unless a test says otherwise.
+    const messageRepository = {
+        findLatestInbound: jest.fn(async (id: string) => {
+            const conv = await conversationRepository.findOneById(id);
+            return conv ? { dateSent: conv.lastMessageAt } : null;
+        }),
+    };
 
     beforeEach(() => {
         jest.clearAllMocks();
@@ -25,7 +33,26 @@ describe('CustomerTagClassifierService (#170 — debounced scheduling)', () => {
         queue.enqueue.mockResolvedValue(undefined);
         service = new CustomerTagClassifierService(
             queue as any,
-            conversationRepository as any
+            conversationRepository as any,
+            messageRepository as any
+        );
+    });
+
+    it("keys on the customer's latest message, not a later bot reply", async () => {
+        const inboundAt = new Date('2026-06-15T12:00:00Z');
+        conversationRepository.findOneById.mockResolvedValue({
+            id: 'conv-1',
+            lastMessageAt: new Date('2026-06-15T12:00:09Z'),
+            status: ENUM_CONVERSATION_STATUS.OPEN,
+        });
+        messageRepository.findLatestInbound.mockResolvedValueOnce({
+            dateSent: inboundAt,
+        });
+
+        await service.scheduleAfterMessage('conv-1', inboundAt);
+
+        expect(queue.enqueue.mock.calls[0][2].snapshotKey).toBe(
+            `${inboundAt.toISOString()}:${ENUM_CONVERSATION_STATUS.OPEN}`
         );
     });
 
