@@ -172,6 +172,54 @@ describe('ConversationService', () => {
         });
     });
 
+    describe('imported history dates the thread', () => {
+        it('creates the conversation at the first imported message time', async () => {
+            const at = new Date('2026-09-10T03:00:00Z');
+            mockConversationRepository.findByChatbotAccountSender.mockResolvedValue(
+                null
+            );
+            mockConversationRepository.create.mockResolvedValue({ id: 'c' });
+
+            await service.findOrCreate({
+                chatbotId: 'chatbot-1',
+                accountId: 'account-1',
+                senderId: 'sender-1',
+                lastMessageAt: at,
+            });
+
+            expect(mockConversationRepository.create).toHaveBeenCalledWith(
+                expect.objectContaining({ lastMessageAt: at })
+            );
+        });
+
+        it('only moves the thread forward to an imported message time', async () => {
+            const at = new Date('2026-09-10T03:00:00Z');
+            mockConversationRepository.findByChatbotAccountSender.mockResolvedValue(
+                { id: 'conv-1' }
+            );
+
+            await service.touchLastMessage(
+                'chatbot-1',
+                'account-1',
+                'sender-1',
+                at
+            );
+
+            expect(
+                mockConversationRepository.updateEntity
+            ).toHaveBeenCalledWith(
+                {
+                    id: 'conv-1',
+                    $or: [
+                        { lastMessageAt: null },
+                        { lastMessageAt: { $lt: at } },
+                    ],
+                },
+                { lastMessageAt: at }
+            );
+        });
+    });
+
     describe('setTimezone', () => {
         it('writes the timezone, null included', async () => {
             mockConversationRepository.updateEntity.mockResolvedValue({

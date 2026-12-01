@@ -18,7 +18,9 @@
         "invalidAllowedOrigin": "Một trong các website được phép không phải URL hợp lệ. Hãy nhập đầy đủ, vd: https://shop.example.com.",
         "apiChannelCallbackUrlMissing": "API channel này chưa cấu hình callback URL nên không gửi được câu trả lời.",
         "notAWebsiteWidget": "Tài khoản này không phải website widget nên không có danh sách website được phép để cập nhật.",
-        "workspaceMismatch": "Tài khoản này đã thuộc về một không gian làm việc khác."
+        "workspaceMismatch": "Tài khoản này đã thuộc về một không gian làm việc khác.",
+        "historyImportUnsupported": "Kênh này không nhập được tin nhắn cũ.",
+        "historyImportInProgress": "Kênh này đang nhập tin nhắn cũ."
     },
     "provisionApiChannel": "Đã tạo API channel. Hãy sao chép signing secret ngay — nó sẽ không hiển thị lại.",
     "rotateApiChannelSecret": "Đã cấp signing secret mới. Secret cũ không còn dùng được.",
@@ -26,5 +28,6 @@
     "updateCallbackUrl": "Đã cập nhật callback URL.",
     "updateAllowedOrigins": "Đã cập nhật danh sách website được phép.",
     "connectTelegram": "Đã kết nối bot Telegram.",
-    "connectLink": "Đã tạo đường dẫn kết nối. Mở đường dẫn để đăng nhập vào nền tảng."
+    "connectLink": "Đã tạo đường dẫn kết nối. Mở đường dẫn để đăng nhập vào nền tảng.",
+    "startHistoryImport": "Đang nhập tin nhắn cũ. Việc nhập chạy nền."
 }

@@ -10,6 +10,7 @@ import {
     ENUM_INBOUND_EVENT_PROCESS,
     INBOUND_EVENT_QUEUE,
 } from '../constants/inbound-event.constant';
+import { HistoryImportService } from '../services/history-import.service';
 import { MessageProcessorService } from '../services/message-processor.service';
 
 /**
@@ -21,7 +22,10 @@ import { MessageProcessorService } from '../services/message-processor.service';
 @ApiTags('modules.tasks.inboundEvent')
 @Controller({ version: '1', path: '/tasks' })
 export class InboundEventTaskController {
-    constructor(private readonly messageProcessor: MessageProcessorService) {}
+    constructor(
+        private readonly messageProcessor: MessageProcessorService,
+        private readonly historyImport: HistoryImportService
+    ) {}
 
     @InboundEventTaskHandleDoc()
     @Response('inboundEvent.task.processed')
@@ -31,7 +35,10 @@ export class InboundEventTaskController {
     async handle(@Body() dto: InboundEventTaskDto): Promise<IResponse> {
         switch (dto.jobName) {
             case ENUM_INBOUND_EVENT_PROCESS.INGEST:
-                await this.messageProcessor.process(dto.event);
+                await this.messageProcessor.process(dto.event!);
+                break;
+            case ENUM_INBOUND_EVENT_PROCESS.HISTORY_IMPORT:
+                await this.historyImport.runChunk(dto.historyImportId!);
                 break;
         }
 

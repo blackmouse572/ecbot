@@ -49,6 +49,7 @@ import { WorkspaceRepositoryModule } from '@app/modules/workspace/repository/wor
 import { ChannelAlertService } from './services/channel-alert.service';
 import { ChannelDeliveryService } from './services/channel-delivery.service';
 import { HandoffIntentService } from './services/handoff-intent.service';
+import { HistoryImportService } from './services/history-import.service';
 
 const ADAPTERS = [
     MessengerPlatformAdapter,
@@ -112,6 +113,7 @@ const ADAPTERS = [
         MessageProcessorService,
         ActionRouter,
         FollowupService,
+        HistoryImportService,
     ],
     exports: [
         PlatformAdapterRegistry,
@@ -126,6 +128,7 @@ const ADAPTERS = [
         ReplyGenerationService,
         ReplyMissedAlertService,
         ConversationMemoryTaskService,
+        HistoryImportService,
     ],
 })
 export class PlatformModule {}

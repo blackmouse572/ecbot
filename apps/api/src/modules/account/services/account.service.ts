@@ -37,6 +37,9 @@ import { UserMetaResponseDto } from 'src/modules/user/dtos/response/user.meta.re
 import { isUUID } from 'class-validator';
 import slugify from 'slugify';
 import { AccountCreateRequestDto } from '../dtos/request/account.create.request.dto';
+import { AccountHistoryImportResponseDto } from '../dtos/response/account.history-import.response.dto';
+import { AccountHistoryImportEntity } from '../repository/entities/account-history-import.entity';
+import { AccountHistoryImportRepository } from '../repository/repositories/account-history-import.repository';
 import { AccountUpdateStatusRequestDto } from '../dtos/request/account.update-status.request.dto';
 import { AccountUpdateRequestDto } from '../dtos/request/account.update.request.dto';
 import { AccountGetDetailResponseDto } from '../dtos/response/account.detail.response.dto';
@@ -77,7 +80,8 @@ export class AccountService implements IAccountService {
         private readonly facebookWebhookService: FacebookWebhookService,
         private readonly chatbotService: ChatbotService,
         private readonly oauthPlatformFactory: OAuthPlatformFactory,
-        private readonly helperEncryption: HelperEncryptionService
+        private readonly helperEncryption: HelperEncryptionService,
+        private readonly historyImportRepository: AccountHistoryImportRepository
     ) {}
 
     private encryptToken(token: string): string {
@@ -303,7 +307,51 @@ export class AccountService implements IAccountService {
         });
     }
 
-    mapList(accounts: AccountEntity[]): AccountListResponseDto[] {
+    /** Each listed channel's import of old messages, keyed by account id. */
+    async findHistoryImports(
+        accountIds: string[]
+    ): Promise<Map<string, AccountHistoryImportEntity>> {
+        const imports =
+            await this.historyImportRepository.findByAccounts(accountIds);
+        return new Map(
+            imports.map(i => [
+                typeof i.account === 'object' ? i.account.id : i.account,
+                i,
+            ])
+        );
+    }
+
+    findHistoryImport(
+        accountId: string
+    ): Promise<AccountHistoryImportEntity | null> {
+        return this.historyImportRepository.findByAccount(accountId);
+    }
+
+    mapHistoryImport(
+        historyImport: AccountHistoryImportEntity | null | undefined
+    ): AccountHistoryImportResponseDto | null {
+        if (!historyImport) return null;
+        return plainToInstance(
+            AccountHistoryImportResponseDto,
+            {
+                status: historyImport.status,
+                days: historyImport.days,
+                since: historyImport.since,
+                total: historyImport.total ?? null,
+                done: historyImport.done,
+                messages: historyImport.messages,
+                newCustomers: historyImport.newCustomers,
+                startedAt: historyImport.startedAt ?? null,
+                finishedAt: historyImport.finishedAt ?? null,
+            },
+            { excludeExtraneousValues: true }
+        );
+    }
+
+    mapList(
+        accounts: AccountEntity[],
+        historyImports: Map<string, AccountHistoryImportEntity> = new Map()
+    ): AccountListResponseDto[] {
         // A populated user carries every column (password hash, salt, MFA
         // secret); only the fields UserMetaResponseDto exposes travel.
         const auditUser = (user: unknown) =>
@@ -353,14 +401,22 @@ export class AccountService implements IAccountService {
                               type: chatbot.type,
                           }
                         : null,
+                historyImport: this.mapHistoryImport(historyImports.get(a.id)),
             } as unknown as AccountListResponseDto;
         });
     }
 
-    mapDetail(account: AccountEntity): AccountGetDetailResponseDto {
-        return plainToInstance(AccountGetDetailResponseDto, account, {
+    mapDetail(
+        account: AccountEntity,
+        historyImport?: AccountHistoryImportEntity | null
+    ): AccountGetDetailResponseDto {
+        const dto = plainToInstance(AccountGetDetailResponseDto, account, {
             excludeExtraneousValues: true,
         });
+        dto.historyImport = historyImport
+            ? this.mapHistoryImport(historyImport)
+            : null;
+        return dto;
     }
 
     /**

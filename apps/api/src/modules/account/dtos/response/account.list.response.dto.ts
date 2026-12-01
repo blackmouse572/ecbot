@@ -1,6 +1,7 @@
 import { AccountGetResponseDto } from '@app/modules/account/dtos/response/account.get.response.dto';
 import { ENUM_CHATBOT_TYPE } from '@app/modules/chatbot/enums/chatbot.enum';
 import { ApiProperty, OmitType } from '@nestjs/swagger';
+import { AccountHistoryImportResponseDto } from './account.history-import.response.dto';
 class AddedBy {
     @ApiProperty({
         description: 'ID of the user who added the account',
@@ -71,6 +72,14 @@ export class AccountListResponseDto extends OmitType(AccountGetResponseDto, [
         nullable: true,
     })
     chatbot: AccountChatbotSummary | null;
+
+    @ApiProperty({
+        description:
+            'Import of old messages chosen when the channel was connected; null when there is none',
+        type: AccountHistoryImportResponseDto,
+        nullable: true,
+    })
+    historyImport: AccountHistoryImportResponseDto | null;
 
     @ApiProperty({
         description: 'The user who added the account',

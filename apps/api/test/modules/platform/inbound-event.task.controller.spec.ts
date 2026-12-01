@@ -34,12 +34,16 @@ const body = {
 
 describe('InboundEventTaskController', () => {
     const processor = { process: jest.fn() };
+    const historyImport = { runChunk: jest.fn() };
     let controller: InboundEventTaskController;
 
     beforeEach(() => {
         jest.clearAllMocks();
         processor.process.mockResolvedValue(undefined);
-        controller = new InboundEventTaskController(processor as any);
+        controller = new InboundEventTaskController(
+            processor as any,
+            historyImport as any
+        );
     });
 
     it('runs the Turn pipeline for an INGEST task', async () => {
@@ -130,5 +134,38 @@ describe('InboundEventTaskController', () => {
             );
             expect(errors.length).toBeGreaterThan(0);
         }
+    });
+
+    it('advances an old-message import by one chunk', async () => {
+        const importBody = {
+            jobName: ENUM_INBOUND_EVENT_PROCESS.HISTORY_IMPORT,
+            historyImportId: '6f0b3c1e-2d4a-4b8e-9c1f-0a2b3c4d5e6f',
+        };
+        const dto = plainToInstance(InboundEventTaskDto, importBody);
+        const errors = await validate(dto, {
+            whitelist: REQUEST_VALIDATION_PIPE_OPTIONS.whitelist,
+            forbidNonWhitelisted:
+                REQUEST_VALIDATION_PIPE_OPTIONS.forbidNonWhitelisted,
+            forbidUnknownValues:
+                REQUEST_VALIDATION_PIPE_OPTIONS.forbidUnknownValues,
+        });
+        expect(errors).toEqual([]);
+
+        await controller.handle(dto);
+
+        expect(historyImport.runChunk).toHaveBeenCalledWith(
+            importBody.historyImportId
+        );
+        expect(processor.process).not.toHaveBeenCalled();
+    });
+
+    it('rejects an import task without an import id', async () => {
+        const errors = await validate(
+            plainToInstance(InboundEventTaskDto, {
+                jobName: ENUM_INBOUND_EVENT_PROCESS.HISTORY_IMPORT,
+            }),
+            { forbidUnknownValues: true }
+        );
+        expect(errors.length).toBeGreaterThan(0);
     });
 });
