@@ -28,12 +28,14 @@ export class MarketingJourneyRepository extends DatabaseRepository<MarketingJour
         now: Date
     ): Promise<void> {
         if (!customerIds.length) return;
+        // The driver spreads an array into one value per id, so wrap them
+        // in ARRAY[...]: `?::uuid[]` alone breaks for any number of ids.
         await this.em.getConnection().execute(
             `
             INSERT INTO marketing_journeys
                 (id, workspace_id, send_id, customer_id, status, path, due_at, started_at, created_at, updated_at, deleted)
             SELECT gen_random_uuid(), ?::uuid, ?::uuid, c.id, '${J.RUNNING}', '[0]'::jsonb, ?, ?, now(), now(), false
-            FROM unnest(?::uuid[]) AS c(id)
+            FROM unnest(ARRAY[?]::uuid[]) AS c(id)
             ON CONFLICT (send_id, customer_id) DO NOTHING
             `,
             [workspaceId, sendId, now, now, customerIds]

@@ -26,6 +26,7 @@ import {
     ENUM_MARKETING_SEND_MODE as S,
     ENUM_MARKETING_SKIP_REASON as R,
 } from '@app/modules/marketing/enums/marketing-send.enum';
+import { MarketingJourneyEntity } from '@app/modules/marketing/repository/entities/marketing-journey.entity';
 import { MarketingSendEntity } from '@app/modules/marketing/repository/entities/marketing-send.entity';
 import {
     ENUM_MARKETING_EVENT_ACTOR,
@@ -37,6 +38,7 @@ import { http } from './utils/http';
 import { wsBase } from './utils/workspace.helper';
 import { MarketingMessageEntity } from '@app/modules/marketing/repository/entities/marketing-message.entity';
 import { MarketingSettingsEntity } from '@app/modules/marketing/repository/entities/marketing-settings.entity';
+import { MarketingJourneyService } from '@app/modules/marketing/services/marketing-journey.service';
 import { MarketingSendService } from '@app/modules/marketing/services/marketing-send.service';
 import { MarketingMessageRepository } from '@app/modules/marketing/repository/repositories/marketing-message.repository';
 import {
@@ -831,6 +833,56 @@ describe('E2E — marketing sends', () => {
         ]);
         // Each daily AUTO run reads the send's audience, so it leaves her out too.
         expect(send.audience.excludedCustomerIds).toEqual([ids['Hà']]);
+    });
+
+    it('starts each reached customer on a send with steps (#506)', async () => {
+        addCustomer('Khuê', 1);
+        addCustomer('Thư', 1);
+        await flush();
+
+        const send = await inRequest(() =>
+            sends().create(workspaceId, {
+                ...offer,
+                name: 'Có kịch bản',
+                audience: {
+                    ...offer.audience,
+                    onlyCustomerIds: [ids['Khuê'], ids['Thư']],
+                },
+                followUps: [{ text: 'Tin 2' }],
+                steps: [
+                    { type: 'SEND', message: 0 },
+                    { type: 'WAIT', hours: 1 },
+                    {
+                        type: 'IF_REPLIED',
+                        yes: [],
+                        no: [{ type: 'SEND', message: 1 }],
+                    },
+                    { type: 'HANDOVER' },
+                ] as any,
+            })
+        );
+
+        const journeys = await ctx.app
+            .get(EntityManager)
+            .fork()
+            .find(MarketingJourneyEntity, { send: send.id });
+        expect(journeys.map(j => j.customer.id).sort()).toEqual(
+            [ids['Khuê'], ids['Thư']].sort()
+        );
+
+        // The scheduler takes them through: Tin 1 goes out first.
+        await inRequest(() =>
+            ctx.app.get(MarketingJourneyService).runDue(new Date())
+        );
+        for (const name of ['Khuê', 'Thư']) {
+            expect(await ledger(name)).toEqual([
+                expect.objectContaining({
+                    send: expect.objectContaining({ id: send.id }),
+                    messageIndex: 0,
+                    status: M.QUEUED,
+                }),
+            ]);
+        }
     });
 
     it('sends only to the customers ticked again after unticking everyone', async () => {
