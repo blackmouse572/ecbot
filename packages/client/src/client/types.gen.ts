@@ -6692,6 +6692,10 @@ export type CustomerWorkspaceGetResponseDto = {
      */
     channels?: Array<string>;
     /**
+     * Ids of the customer's tags. Present on list responses only.
+     */
+    tagIds?: Array<string>;
+    /**
      * Stage, offers permission, Khó chịu and Ngủ đông. Present on list responses only.
      */
     marketing?: CustomerMarketingSummaryResponseDto;
