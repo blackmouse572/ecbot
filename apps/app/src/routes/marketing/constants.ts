@@ -242,3 +242,40 @@ export const MARKETING_STEP_TYPES = [
   "TAG",
   "HANDOVER",
 ] as const;
+
+/** Xem trước: the channels a message is previewed on. */
+export const MARKETING_PREVIEW_CHANNELS = [
+  "FACEBOOK_PAGE",
+  "INSTAGRAM_PAGE",
+  "ZALO_PAGE",
+] as const;
+
+/**
+ * Xem trước: how each channel's chat draws a message from the page, so the
+ * preview changes with the channel even when the message has no buttons.
+ * The colours are the channels' own, not ours.
+ */
+export const MARKETING_PREVIEW_CHAT: Record<
+  (typeof MARKETING_PREVIEW_CHANNELS)[number],
+  { chat: string; bubble: string; buttons: string; button: string }
+> = {
+  FACEBOOK_PAGE: {
+    chat: "bg-ui-bg-base",
+    bubble: "rounded-[18px] bg-[#f0f0f0] text-[#050505]",
+    buttons:
+      "divide-y divide-[#e4e6eb] overflow-hidden rounded-[14px] border border-[#e4e6eb] bg-white",
+    button: "text-[#0866ff]",
+  },
+  INSTAGRAM_PAGE: {
+    chat: "bg-ui-bg-base",
+    bubble: "rounded-[22px] bg-[#efefef] text-black",
+    buttons: "flex flex-col gap-y-1",
+    button: "rounded-xl border border-[#dbdbdb] bg-white text-black",
+  },
+  ZALO_PAGE: {
+    chat: "bg-[#e2e9f1]",
+    bubble: "rounded-[10px] bg-white text-[#081c36] shadow-sm",
+    buttons: "",
+    button: "",
+  },
+};
