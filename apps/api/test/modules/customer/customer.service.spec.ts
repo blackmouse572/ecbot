@@ -92,6 +92,18 @@ describe('CustomerService', () => {
                 channels: [],
             });
         });
+
+        it('adds the tag ids, and none for a customer without tags', () => {
+            const rows = service.mapList(
+                [{ id: 'cust-1' }, { id: 'cust-2' }] as any,
+                undefined,
+                undefined,
+                new Map([['cust-1', ['tag-vip', 'tag-call']]])
+            );
+
+            expect(rows[0].tagIds).toEqual(['tag-vip', 'tag-call']);
+            expect(rows[1].tagIds).toEqual([]);
+        });
     });
 
     describe('resolveContactPoint', () => {

@@ -8,7 +8,10 @@ import {
 import { ENUM_DOC_REQUEST_BODY_TYPE } from '@app/common/doc/enums/doc.enum';
 import { WorkspaceDocParamsId } from '@app/modules/workspace/constants/workspace.doc.constant';
 import { applyDecorators } from '@nestjs/common';
-import { CustomerDocQueryMarketingFilters } from '../constants/customer.doc.constant';
+import {
+    CustomerDocQueryMarketingFilters,
+    CustomerDocQueryTag,
+} from '../constants/customer.doc.constant';
 import { CustomerUpdateRequestDto } from '../dtos/request/customer.update.request.dto';
 import { ContactPointGetResponseDto } from '../dtos/response/contact-point.get.response.dto';
 import { CustomerEraseResponseDto } from '../dtos/response/customer.erase.response.dto';
@@ -20,7 +23,10 @@ export function CustomerWorkspaceListDoc(): MethodDecorator {
         Doc({ summary: 'List the customers of a workspace' }),
         DocRequest({
             params: [...WorkspaceDocParamsId],
-            queries: CustomerDocQueryMarketingFilters,
+            queries: [
+                ...CustomerDocQueryMarketingFilters,
+                ...CustomerDocQueryTag,
+            ],
         }),
         DocAuth({ xApiKey: true, jwtAccessToken: true }),
         DocResponsePaging<CustomerGetResponseDto>('customer.workspace.list', {

@@ -50,6 +50,15 @@ export class CustomerGetResponseDto extends DatabaseDto {
     channels?: string[];
 
     @Expose()
+    @ApiProperty({
+        required: false,
+        type: [String],
+        description:
+            "Ids of the customer's tags. Present on list responses only.",
+    })
+    tagIds?: string[];
+
+    @Expose()
     @Type(() => CustomerMarketingSummaryResponseDto)
     @ApiProperty({
         required: false,

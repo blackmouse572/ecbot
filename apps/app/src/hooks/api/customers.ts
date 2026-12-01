@@ -27,6 +27,8 @@ export type CustomerGetResponseDto = {
   metadata?: Record<string, string> | null;
   // Marketing labels, on list rows only.
   marketing?: CustomerMarketingSummaryResponseDto;
+  // Tag ids, on list rows only.
+  tagIds?: string[];
   createdAt: string;
   updatedAt?: string;
 };
@@ -44,6 +46,8 @@ export type CustomerListQuery = {
   page?: number;
   perPage?: number;
   search?: string;
+  // Comma-separated tag ids: customers with any of them.
+  tag?: string;
   // Comma-separated label values.
   stage?: string;
   permission?: string;

@@ -55,6 +55,11 @@ const mockMarketingService = {
     summarize: jest.fn(async () => new Map()),
 };
 
+const mockTagAssignmentService = {
+    customerListFilter: jest.fn(),
+    tagIdsByCustomer: jest.fn(async () => new Map()),
+};
+
 const mockPaginationService = {
     totalPage: jest.fn((total: number, limit: number) =>
         Math.ceil(total / limit)
@@ -68,11 +73,14 @@ function buildController(): CustomerWorkspaceController {
         mockActivityService as any,
         mockPaginationService as any,
         mockErasureService as any,
-        mockMarketingService as any
+        mockMarketingService as any,
+        mockTagAssignmentService as any
     );
 }
 
 const SOURCE_ID = '0193a5d2-7c1e-7b3a-9f1e-2b8c4d6e8f10';
+const TAG_VIP = '0193a5d2-7c1e-7b3a-9f1e-2b8c4d6e8f11';
+const TAG_CALL = '0193a5d2-7c1e-7b3a-9f1e-2b8c4d6e8f12';
 
 describe('CustomerWorkspaceController', () => {
     let controller: CustomerWorkspaceController;
@@ -177,6 +185,7 @@ describe('CustomerWorkspaceController', () => {
             expect(mockCustomerService.mapList).toHaveBeenCalledWith(
                 [customerEntity],
                 summaries,
+                expect.any(Map),
                 expect.any(Map)
             );
         });
@@ -231,8 +240,116 @@ describe('CustomerWorkspaceController', () => {
             expect(mockCustomerService.mapList).toHaveBeenCalledWith(
                 [customerEntity],
                 expect.any(Map),
-                marketing
+                marketing,
+                expect.any(Map)
             );
+        });
+
+        it("returns each listed customer's tag ids", async () => {
+            const tagIds = new Map([['cust-1', [TAG_VIP]]]);
+            mockTagAssignmentService.tagIdsByCustomer.mockResolvedValue(
+                tagIds as any
+            );
+            mockCustomerService.findByWorkspace.mockResolvedValue([
+                customerEntity,
+            ]);
+            mockCustomerService.countByWorkspace.mockResolvedValue(1);
+            mockCustomerService.summarizeConversations.mockResolvedValue(
+                new Map()
+            );
+            mockCustomerService.mapList.mockReturnValue([mappedDto]);
+
+            await controller.list(
+                { id: 'ws-1' } as any,
+                { _search: {}, _limit: 20, _offset: 0, _order: {} } as any
+            );
+
+            expect(
+                mockTagAssignmentService.tagIdsByCustomer
+            ).toHaveBeenCalledWith(['cust-1']);
+            expect(mockCustomerService.mapList).toHaveBeenCalledWith(
+                [customerEntity],
+                expect.any(Map),
+                expect.any(Map),
+                tagIds
+            );
+        });
+
+        it('filters by any of the tags, next to the marketing labels', async () => {
+            const labelFind = { $and: [{ label: true }] };
+            const tagFind = { id: { $in: ['subquery'] } };
+            mockMarketingService.customerListFilter.mockReturnValue(labelFind);
+            mockTagAssignmentService.customerListFilter.mockReturnValue(
+                tagFind
+            );
+            mockCustomerService.findByWorkspace.mockResolvedValue([]);
+            mockCustomerService.countByWorkspace.mockResolvedValue(0);
+            mockCustomerService.summarizeConversations.mockResolvedValue(
+                new Map()
+            );
+            mockCustomerService.mapList.mockReturnValue([]);
+            const search = { $or: [{ name: { $ilike: '%ali%' } }] };
+
+            await controller.list(
+                { id: 'ws-1' } as any,
+                { _search: search, _limit: 20, _offset: 0, _order: {} } as any,
+                { stage: { $in: ['NEW'] } },
+                undefined,
+                undefined,
+                undefined,
+                { tag: `${TAG_VIP}, ${TAG_CALL}` }
+            );
+
+            expect(
+                mockTagAssignmentService.customerListFilter
+            ).toHaveBeenCalledWith([TAG_VIP, TAG_CALL]);
+            const find = { ...search, $and: [labelFind, tagFind] };
+            expect(mockCustomerService.findByWorkspace).toHaveBeenCalledWith(
+                'ws-1',
+                find,
+                expect.anything()
+            );
+            expect(mockCustomerService.countByWorkspace).toHaveBeenCalledWith(
+                'ws-1',
+                find
+            );
+        });
+
+        it('does not filter on tags when none are asked', async () => {
+            mockCustomerService.findByWorkspace.mockResolvedValue([]);
+            mockCustomerService.countByWorkspace.mockResolvedValue(0);
+            mockCustomerService.summarizeConversations.mockResolvedValue(
+                new Map()
+            );
+            mockCustomerService.mapList.mockReturnValue([]);
+
+            await controller.list(
+                { id: 'ws-1' } as any,
+                { _search: {}, _limit: 20, _offset: 0, _order: {} } as any
+            );
+
+            expect(
+                mockTagAssignmentService.customerListFilter
+            ).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            ['a tag that is not an id', 'not-a-uuid'],
+            ['a blank tag in the list', `${TAG_VIP},,${TAG_CALL}`],
+            ['a repeated tag param', [TAG_VIP, TAG_CALL]],
+        ])('rejects %s', async (_case, value) => {
+            await expect(
+                controller.list(
+                    { id: 'ws-1' } as any,
+                    { _search: {}, _limit: 20, _offset: 0, _order: {} } as any,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    { tag: value }
+                )
+            ).rejects.toBeInstanceOf(BadRequestException);
+            expect(mockCustomerService.findByWorkspace).not.toHaveBeenCalled();
         });
 
         it('does not filter on Lâu không nhắn when both values or none are asked', async () => {

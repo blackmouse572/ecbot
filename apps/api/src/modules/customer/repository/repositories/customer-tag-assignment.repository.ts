@@ -45,7 +45,7 @@ export class CustomerTagAssignmentRepository extends DatabaseRepository<Customer
         return { id: { $in: customerIds } };
     }
 
-    /** Live tag ids per customer, in one query for a page of customers. */
+    /** Live tag ids per customer, oldest assignment first, in one query for a page of customers. */
     async findTagIdsByCustomerIds(
         customerIds: string[]
     ): Promise<Map<string, string[]>> {
@@ -54,7 +54,7 @@ export class CustomerTagAssignmentRepository extends DatabaseRepository<Customer
             .getConnection()
             .execute(
                 `
-                SELECT a.customer_id, ARRAY_AGG(a.tag_id) AS tag_ids
+                SELECT a.customer_id, ARRAY_AGG(a.tag_id ORDER BY a.created_at, a.tag_id) AS tag_ids
                 FROM customer_tag_assignments a
                 WHERE a.customer_id IN (?)
                     AND a.deleted_at IS NULL
