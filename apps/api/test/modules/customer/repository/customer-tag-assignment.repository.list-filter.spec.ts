@@ -24,3 +24,25 @@ describe('CustomerTagAssignmentRepository customerListFilter', () => {
         });
     });
 });
+
+// The customers list shows the first tags of each row, so their order must hold.
+describe('CustomerTagAssignmentRepository findTagIdsByCustomerIds', () => {
+    it('lists each customer tag ids oldest assignment first', async () => {
+        const execute = jest
+            .fn()
+            .mockResolvedValue([
+                { customer_id: 'cust-1', tag_ids: ['tag-1', 'tag-2'] },
+            ]);
+        const em = {
+            getConnection: () => ({ execute }),
+        } as unknown as EntityManager;
+        const repo = new CustomerTagAssignmentRepository(em);
+
+        const result = await repo.findTagIdsByCustomerIds(['cust-1']);
+
+        expect(result.get('cust-1')).toEqual(['tag-1', 'tag-2']);
+        expect(execute.mock.calls[0][0]).toMatch(
+            /ARRAY_AGG\(a\.tag_id ORDER BY a\.created_at, a\.tag_id\)/
+        );
+    });
+});

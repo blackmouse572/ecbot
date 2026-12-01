@@ -335,7 +335,7 @@ describe('CustomerWorkspaceController', () => {
 
         it.each([
             ['a tag that is not an id', 'not-a-uuid'],
-            ['an empty tag list', ''],
+            ['a blank tag in the list', `${TAG_VIP},,${TAG_CALL}`],
             ['a repeated tag param', [TAG_VIP, TAG_CALL]],
         ])('rejects %s', async (_case, value) => {
             await expect(
