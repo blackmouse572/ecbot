@@ -1,7 +1,7 @@
 // e2e/tests/regression/session.spec.ts
 import { APIRequestContext } from "@playwright/test";
 import { test, expect } from "../../fixtures/index";
-import { signUpUser, waitForTurnstile } from "../../fixtures/auth.fixture";
+import { signUpUser } from "../../fixtures/auth.fixture";
 import { API_URL, API_KEY } from "../../config";
 
 // The access-token check remembers a session Redis said is active, in each API
@@ -115,7 +115,6 @@ test.describe("Login sessions", () => {
     await page.goto("/login");
     await page.locator('input[autocomplete="email"]').fill(user.email);
     await page.locator('input[type="password"]').fill(user.password);
-    await waitForTurnstile(page);
     const login = page.waitForResponse((res) =>
       res.url().includes("/api/v1/public/auth/login/credential"),
     );

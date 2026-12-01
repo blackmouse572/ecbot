@@ -27,8 +27,6 @@ const DevQuickLogin = import.meta.env.DEV
 
 const I18N_PREFIX = "app.auth.login";
 
-const TURNSTILE_SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
-
 function LoginPage() {
   const { t, i18n } = useTranslation(undefined, {
     keyPrefix: I18N_PREFIX,
@@ -44,8 +42,8 @@ function LoginPage() {
   const { mutateAsync, isPending } = useSignInWithEmailPass();
   const [_, setAuth] = useAuth();
   const prompt = usePrompt();
-  // Covers the turnstile wait too — isPending alone only turns on once the
-  // network call starts, leaving a gap where a fast double-click still fires.
+  // isPending alone only turns on once the network call starts, leaving a
+  // gap where a fast double-click still fires.
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isBusy = isPending || isSubmitting;
   // Set when the password was right but the account has MFA on.
@@ -62,12 +60,11 @@ function LoginPage() {
   const onSubmit: React.ComponentProps<typeof LoginForm>["onSubmit"] = async (
     data,
   ) => {
-    const { email, password, turnstileToken } = data;
+    const { email, password } = data;
     await mutateAsync(
       {
         email,
         password,
-        turnstileToken,
         rememberMe: remember,
       },
       {
@@ -141,20 +138,6 @@ function LoginPage() {
           id={LOGIN_FORM_ID}
           onSubmit={onSubmit}
           onSubmittingChange={setIsSubmitting}
-          turnstile={
-            TURNSTILE_SITE_KEY
-              ? {
-                  siteKey: TURNSTILE_SITE_KEY,
-                  messages: {
-                    required: t("errors.turnstileRequired"),
-                    failed: t("errors.turnstileFailed"),
-                    verifying: t("errors.turnstileVerifying"),
-                    unavailable: t("errors.turnstileUnavailable"),
-                    retry: t("errors.turnstileRetry"),
-                  },
-                }
-              : undefined
-          }
           messages={{
             emailPlaceholder: t("fields.email"),
             passwordPlaceholder: t("fields.password"),

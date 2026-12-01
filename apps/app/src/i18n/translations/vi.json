@@ -217,11 +217,6 @@
           "ok": "Đã hiểu"
         },
         "errors": {
-          "turnstileRequired": "Vui lòng hoàn tất xác minh.",
-          "turnstileFailed": "Xác minh thất bại. Vui lòng thử lại.",
-          "turnstileVerifying": "Đang xác minh, vui lòng đợi...",
-          "turnstileUnavailable": "Không tải được bước kiểm tra bảo mật. Hãy tắt trình chặn quảng cáo hoặc chặn script, hoặc thử lại.",
-          "turnstileRetry": "Thử lại",
           "invalidCredentials": "Email hoặc mật khẩu không hợp lệ.",
           "accountLocked": "Tài khoản của bạn đã bị khóa do nhiều lần đăng nhập không thành công.",
           "banned": {

@@ -35,7 +35,7 @@ interface ITurnstileConfig {
  * Per-form action, echoed back by siteverify so the API can reject a token
  * solved on a different form. MUST match ENUM_TURNSTILE_ACTION in apps/api.
  */
-type TTurnstileAction = "login" | "sign-up" | "chatbot-preview";
+type TTurnstileAction = "sign-up" | "chatbot-preview";
 
 /** Grace window for a submit that races the invisible widget's own solve. */
 const TOKEN_WAIT_TIMEOUT_MS = 3000;

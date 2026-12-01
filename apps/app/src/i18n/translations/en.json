@@ -217,11 +217,6 @@
           "ok": "OK"
         },
         "errors": {
-          "turnstileRequired": "Please complete the verification.",
-          "turnstileFailed": "Verification failed. Please try again.",
-          "turnstileVerifying": "Verifying, please wait...",
-          "turnstileUnavailable": "Security check could not load. Turn off ad or script blockers, or try again.",
-          "turnstileRetry": "Try again",
           "invalidCredentials": "Invalid email or password.",
           "accountLocked": "Account is locked. Contact support.",
           "banned": {
