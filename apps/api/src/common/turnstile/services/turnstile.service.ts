@@ -74,7 +74,7 @@ export class TurnstileService {
             return;
         }
 
-        // A token solved on the cheap waitlist form must not unlock login.
+        // A token solved on the cheap waitlist form must not unlock sign-up.
         if (action && body.action !== action) {
             throw this.rejected(
                 `action mismatch: expected ${action}, got ${body.action ?? 'none'}`

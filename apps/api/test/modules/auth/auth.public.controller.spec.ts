@@ -431,11 +431,15 @@ describe('AuthPublicController.loginWithCredential', () => {
         });
     });
 
-    it('logs in without a Turnstile check', async () => {
+    it('logs in without a Turnstile check, ignoring a stale token from older clients', async () => {
         findOneByEmail.mockResolvedValue(activeUser);
 
         await controller.loginWithCredential(
-            { email: 'ok@x.com', password: 'pass' } as any,
+            {
+                email: 'ok@x.com',
+                password: 'pass',
+                turnstileToken: 'stale',
+            } as any,
             {} as any,
             {} as any
         );
