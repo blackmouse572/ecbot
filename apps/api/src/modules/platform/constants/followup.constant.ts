@@ -23,6 +23,13 @@ export const FOLLOWUP_MIN_LEAD_MINUTES = 1;
 export const FOLLOWUP_TOOL_RESULTS_LIMIT = 8;
 export const FOLLOWUP_TOOL_RESULT_MAX_CHARS = 300;
 
+/**
+ * How far before scheduling the follow-up turn looks for tool results: the
+ * booking can come earlier in the same turn, or before an earlier follow-up
+ * this one replaced.
+ */
+export const FOLLOWUP_TOOL_LOOKBACK_MS = 24 * 60 * 60_000;
+
 export enum ENUM_FOLLOWUP_PROCESS {
     FIRE = 'fire',
 }

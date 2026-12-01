@@ -197,6 +197,37 @@ describe('FollowupService', () => {
         expect(statusOf(id)).toBe(ENUM_FOLLOWUP_STATUS.SCHEDULED);
     });
 
+    it('schedule() keeps the old same-reason follow-up when the new enqueue fails', async () => {
+        const rows = [followupRow({ id: 'f-old' })];
+        const { service, cloudTasksClient, followupRepository } =
+            buildService(rows);
+        cloudTasksClient.enqueue.mockRejectedValue(new Error('down'));
+
+        await expect(
+            service.schedule(jobData, { delayMinutes: 30 })
+        ).rejects.toThrow('down');
+        expect(followupRepository.rows).toEqual([
+            expect.objectContaining({
+                id: 'f-old',
+                status: ENUM_FOLLOWUP_STATUS.SCHEDULED,
+            }),
+        ]);
+        expect(cloudTasksClient.deleteTask).not.toHaveBeenCalled();
+    });
+
+    it('schedule() still reports the new follow-up when cancelling the old one fails', async () => {
+        const rows = [followupRow({ id: 'f-old' })];
+        const { service, cloudTasksClient, followupRepository } =
+            buildService(rows);
+        cloudTasksClient.deleteTask.mockRejectedValue(
+            Object.assign(new Error('unavailable'), { code: 14 })
+        );
+
+        const id = await service.schedule(jobData, { delayMinutes: 30 });
+
+        expect(followupRepository.rows.map(r => r.id)).toContain(id);
+    });
+
     it('schedule() replaces before counting, so a same-reason follow-up fits under the cap', async () => {
         const rows = Array.from({ length: 5 }, (_, i) =>
             followupRow({ id: `f-${i}`, reason: `reason_${i}` })
@@ -430,7 +461,13 @@ describe('FollowupService', () => {
 
             expect(
                 toolInvocationRepository.findSucceededInConversationSince
-            ).toHaveBeenCalledWith('conv-1', scheduledRow.createdAt, 8);
+            ).toHaveBeenCalledWith(
+                'conv-1',
+                // A day back from scheduling: the booking can come earlier in
+                // that turn, or before an earlier follow-up this one replaced.
+                new Date('2026-11-30T11:58:00Z'),
+                8
+            );
             const message: string = streamChat.mock.calls[0][0].message;
             expect(message).toContain(jobData.prompt);
             expect(message).toContain('create_reservation');

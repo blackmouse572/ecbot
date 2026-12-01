@@ -32,6 +32,7 @@ import {
     FOLLOWUP_MIN_LEAD_MINUTES,
     FOLLOWUP_QUEUE,
     FOLLOWUP_TASK_PREFIX,
+    FOLLOWUP_TOOL_LOOKBACK_MS,
     FOLLOWUP_TOOL_RESULTS_LIMIT,
     MAX_PENDING_FOLLOWUPS_PER_CONVERSATION,
     OUTCOME_REASON_MAX_LENGTH,
@@ -139,7 +140,17 @@ export class FollowupService {
         }
 
         // Only once the new timer exists, so a failed enqueue keeps the old.
-        for (const old of replaced) await this.applyCancellation(old);
+        // The new follow-up exists either way; a failed cleanup must not
+        // tell the agent that scheduling failed.
+        for (const old of replaced) {
+            try {
+                await this.applyCancellation(old);
+            } catch (error: unknown) {
+                this.logger.warn(
+                    `followup=${old.id} not replaced by ${followup.id}: ${error instanceof Error ? error.message : String(error)}`
+                );
+            }
+        }
 
         return followup.id;
     }
@@ -421,7 +432,9 @@ export class FollowupService {
         const invocations = followup
             ? await this.toolInvocationRepository.findSucceededInConversationSince(
                   conversationId,
-                  followup.createdAt,
+                  new Date(
+                      followup.createdAt.getTime() - FOLLOWUP_TOOL_LOOKBACK_MS
+                  ),
                   FOLLOWUP_TOOL_RESULTS_LIMIT
               )
             : [];

@@ -20,7 +20,7 @@ function resultText(output: unknown): string {
 /**
  * What the agent gets when a follow-up fires: the prompt it wrote, plus a
  * check that the need is still open. History is chat text only, so the
- * tool calls made since scheduling (a booking, a payment) are listed here,
+ * tool calls made around scheduling (a booking, a payment) are listed here,
  * or the agent would ask the customer for something already done.
  */
 export function followupTurnMessage(
@@ -29,19 +29,22 @@ export function followupTurnMessage(
 ): string {
     const tools = invocations.map(
         i =>
-            `- ${i.actionName ?? i.tool?.slug ?? 'tool'}: ${resultText(i.outputResult)}`
+            `- ${i.createdAt.toISOString()} ${i.actionName ?? i.tool?.slug ?? 'tool'}: ${resultText(i.outputResult)}`
     );
     const check = [
         '[Follow-up check] You scheduled this follow-up earlier.',
         `Before writing, read the conversation${tools.length ? ' and the tool results below' : ''}.`,
-        'If what it is for has already happened (for example the booking is made or the payment is confirmed), call end_without_reply and send nothing.',
+        'If what it is for has already happened (for example it asks the customer to book and the booking is made, or to pay and the payment is confirmed), call end_without_reply and send nothing.',
+        'A reminder about a booking that is made still goes out.',
     ].join(' ');
 
     return [
         prompt,
         check,
         ...(tools.length
-            ? [`Tools that ran since you scheduled it:\n${tools.join('\n')}`]
+            ? [
+                  `Tools that ran around and after when you scheduled it (UTC):\n${tools.join('\n')}`,
+              ]
             : []),
     ].join('\n\n');
 }
