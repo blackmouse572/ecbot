@@ -27,6 +27,7 @@ describe('MarketingSavedAudienceService', () => {
     const audiences = new MarketingAudienceService(
         {} as any,
         {} as any,
+        {} as any,
         {} as any
     );
     const service = new MarketingSavedAudienceService(

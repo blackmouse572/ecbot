@@ -2,6 +2,7 @@ import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
 import { ENUM_CUSTOMER_JOURNEY_STAGE } from '@app/modules/customer/enums/customer-marketing.enum';
 import { HelperDateService } from '@app/common/helper/services/helper.date.service';
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { plainToInstance } from 'class-transformer';
 import { isUUID } from 'class-validator';
 import {
@@ -25,6 +26,7 @@ import {
     IMarketingAudienceWindow,
 } from '../interfaces/marketing-audience.interface';
 import { MarketingAudienceRepository } from '../repository/repositories/marketing-audience.repository';
+import { marketingSendAt } from '../utils/marketing-send-time.util';
 import { MarketingSettingsService } from './marketing-settings.service';
 
 const STAGES = Object.values(ENUM_CUSTOMER_JOURNEY_STAGE) as string[];
@@ -52,7 +54,8 @@ export class MarketingAudienceService {
     constructor(
         private readonly repository: MarketingAudienceRepository,
         private readonly settingsService: MarketingSettingsService,
-        private readonly helperDateService: HelperDateService
+        private readonly helperDateService: HelperDateService,
+        private readonly configService: ConfigService
     ) {}
 
     async preview(
@@ -116,16 +119,27 @@ export class MarketingAudienceService {
         );
     }
 
-    /** The send rules count days in the shop's time, the app timezone. */
+    /**
+     * The send rules count days in the shop's time, the app timezone. The day
+     * is the one a send made now would go out on: after sending hours that is
+     * tomorrow, so the count matches who the send then reaches.
+     */
     private async window(
         workspaceId: string,
         now: Date
     ): Promise<IMarketingAudienceWindow> {
+        const rules = await this.settingsService.rules(workspaceId);
+        const sendAt = marketingSendAt(
+            now,
+            this.configService.get<string>('app.timezone'),
+            rules.sendFrom,
+            rules.sendTo
+        );
         return {
             workspaceId,
             now,
-            today: this.helperDateService.formatToIsoDate(now),
-            rules: await this.settingsService.rules(workspaceId),
+            today: this.helperDateService.formatToIsoDate(sendAt),
+            rules,
         };
     }
 
