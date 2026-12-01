@@ -21,7 +21,7 @@ import { PlatformAdapter } from '../adapters/platform-adapter.base';
 import { InboundInboxService } from '../services/inbound-inbox.service';
 import { PlatformAdapterRegistry } from '../services/platform-adapter.registry';
 import { ENUM_INBOUND_DROP } from '../constants/inbound-drop.constant';
-import { reportInboundDrop } from '../utils/inbound-drop.util';
+import { InboundDropReporterService } from '../services/inbound-drop-reporter.service';
 
 /**
  * Unified entry point for incoming platform webhooks. Each request is dispatched
@@ -40,7 +40,8 @@ export class PlatformWebhookPublicController {
 
     constructor(
         private readonly registry: PlatformAdapterRegistry,
-        private readonly inbox: InboundInboxService
+        private readonly inbox: InboundInboxService,
+        private readonly drops: InboundDropReporterService
     ) {}
 
     @Get(':platform')
@@ -101,7 +102,7 @@ export class PlatformWebhookPublicController {
                 req.headers as Record<string, string>
             )
         ) {
-            reportInboundDrop(this.logger, {
+            await this.drops.report({
                 reason: ENUM_INBOUND_DROP.SIGNATURE_REJECTED,
                 platform: adapter.type,
             });
@@ -120,7 +121,7 @@ export class PlatformWebhookPublicController {
                 await this.inbox.accept(adapter.type, event);
             }
         } catch (err) {
-            reportInboundDrop(this.logger, {
+            await this.drops.report({
                 reason: ENUM_INBOUND_DROP.ENQUEUE_FAILED,
                 level: 'error',
                 platform: adapter.type,
@@ -162,7 +163,7 @@ export class PlatformWebhookPublicController {
                 req.headers as Record<string, string>
             )
         ) {
-            reportInboundDrop(this.logger, {
+            await this.drops.report({
                 reason: ENUM_INBOUND_DROP.SIGNATURE_REJECTED,
                 platform: ENUM_ACCOUNT_TYPE.TELEGRAM_BOT,
                 accountKey: botId,
@@ -182,7 +183,7 @@ export class PlatformWebhookPublicController {
                 await this.inbox.accept(ENUM_ACCOUNT_TYPE.TELEGRAM_BOT, event);
             }
         } catch (err) {
-            reportInboundDrop(this.logger, {
+            await this.drops.report({
                 reason: ENUM_INBOUND_DROP.ENQUEUE_FAILED,
                 level: 'error',
                 platform: ENUM_ACCOUNT_TYPE.TELEGRAM_BOT,

@@ -54,7 +54,8 @@ import {
     ENUM_INBOUND_DROP,
     ENUM_INBOUND_SKIP,
 } from '../constants/inbound-drop.constant';
-import { logInboundSkip, reportInboundDrop } from '../utils/inbound-drop.util';
+import { logInboundSkip } from '../utils/inbound-skip.util';
+import { InboundDropReporterService } from './inbound-drop-reporter.service';
 
 @Injectable()
 export class MessageProcessorService implements OnModuleInit {
@@ -130,13 +131,10 @@ export class MessageProcessorService implements OnModuleInit {
             { populate: ['chatbot', 'chatbot.workspace'] } as any
         );
         if (!account) {
-            reportInboundDrop(this.logger, {
-                reason: ENUM_INBOUND_DROP.NO_ACCOUNT,
-                // The task carries no platform and no account matched.
-                platform: 'unknown',
-                accountKey: event.accountKey,
-                externalMessageId: event.externalMessageId,
-            });
+            await this.reportNoAccount(
+                event.accountKey,
+                event.externalMessageId
+            );
             return;
         }
         if (!account.chatbot) {
@@ -887,6 +885,24 @@ export class MessageProcessorService implements OnModuleInit {
     }
 
     /**
+     * A message for a page or bot with no linked account. The task carries no
+     * platform, so the drop is filed under `unknown`, tagged with the page id.
+     */
+    private async reportNoAccount(
+        accountKey: string,
+        externalMessageId?: string
+    ): Promise<void> {
+        await this.moduleRef
+            .get(InboundDropReporterService, { strict: false })
+            .report({
+                reason: ENUM_INBOUND_DROP.NO_ACCOUNT,
+                platform: 'unknown',
+                accountKey,
+                externalMessageId,
+            });
+    }
+
+    /**
      * Persist what the page said. Echoes carry an operator's reply typed in
      * the platform's own inbox, or history replayed by adapter.reconcile();
      * either way it belongs in the thread as an outbound message. Stored, and
@@ -974,7 +990,7 @@ export class MessageProcessorService implements OnModuleInit {
             { populate: ['chatbot', 'chatbot.workspace'] } as any
         );
         if (!account) {
-            this.logger.warn(`No account for externalId=${accountKey}`);
+            await this.reportNoAccount(accountKey);
             return;
         }
         if (!account.chatbot) {

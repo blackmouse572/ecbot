@@ -1,11 +1,6 @@
 import { ENUM_ACCOUNT_TYPE } from '../../../src/modules/account/enums/account.enum';
 import { PlatformWebhookPublicController } from '../../../src/modules/platform/controllers/platform-webhook.public.controller';
 import { ENUM_INBOUND_DROP } from '../../../src/modules/platform/constants/inbound-drop.constant';
-import { reportInboundDrop } from '../../../src/modules/platform/utils/inbound-drop.util';
-
-jest.mock('../../../src/modules/platform/utils/inbound-drop.util', () => ({
-    reportInboundDrop: jest.fn(),
-}));
 
 function mockRes() {
     return {
@@ -41,6 +36,7 @@ describe('PlatformWebhookPublicController.verify', () => {
         };
         const controller = new PlatformWebhookPublicController(
             registry as any,
+            {} as any,
             {} as any
         );
         const res = mockRes();
@@ -69,9 +65,12 @@ describe('PlatformWebhookPublicController.receive, drops', () => {
         };
         return new PlatformWebhookPublicController(
             registry as any,
-            inbox as any
+            inbox as any,
+            drops as any
         );
     }
+
+    const drops = { report: jest.fn() };
 
     beforeEach(() => jest.clearAllMocks());
 
@@ -85,8 +84,7 @@ describe('PlatformWebhookPublicController.receive, drops', () => {
         await controller.receive('messenger', postReq(), res as any);
 
         expect(res.status).toHaveBeenCalledWith(403);
-        expect(reportInboundDrop).toHaveBeenCalledWith(
-            expect.anything(),
+        expect(drops.report).toHaveBeenCalledWith(
             expect.objectContaining({
                 reason: ENUM_INBOUND_DROP.SIGNATURE_REJECTED,
                 platform: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
@@ -109,8 +107,7 @@ describe('PlatformWebhookPublicController.receive, drops', () => {
         await controller.receive('messenger', postReq(), res as any);
 
         expect(res.status).toHaveBeenCalledWith(500);
-        expect(reportInboundDrop).toHaveBeenCalledWith(
-            expect.anything(),
+        expect(drops.report).toHaveBeenCalledWith(
             expect.objectContaining({
                 reason: ENUM_INBOUND_DROP.ENQUEUE_FAILED,
                 level: 'error',

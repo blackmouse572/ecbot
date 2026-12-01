@@ -6,12 +6,12 @@ import { Injectable, Logger } from '@nestjs/common';
 import { CronExpression } from '@nestjs/schedule';
 import { RECONCILE_LOOKBACK_SECONDS } from '../constants/inbound-reconciliation.constant';
 import { InboundInboxService } from '../services/inbound-inbox.service';
+import { InboundDropReporterService } from '../services/inbound-drop-reporter.service';
 import {
     ENUM_INBOUND_DROP,
     WEBHOOK_MISSED_MIN_AGE_MS,
 } from '../constants/inbound-drop.constant';
 import { PlatformWebhookEvent } from '../interfaces/platform-adapter.interface';
-import { reportInboundDrop } from '../utils/inbound-drop.util';
 import { PlatformAdapterRegistry } from '../services/platform-adapter.registry';
 
 @Injectable()
@@ -22,6 +22,7 @@ export class InboundReconciliationScheduler {
         private readonly accountRepository: AccountRepository,
         private readonly registry: PlatformAdapterRegistry,
         private readonly inbox: InboundInboxService,
+        private readonly drops: InboundDropReporterService,
         private readonly orm: MikroORM
     ) {}
 
@@ -61,13 +62,18 @@ export class InboundReconciliationScheduler {
                             missed++;
                         }
                     } catch (err) {
-                        this.logger.error(
-                            `accept failed mid=${event.externalMessageId}: ${(err as Error).message}`
-                        );
+                        await this.drops.report({
+                            reason: ENUM_INBOUND_DROP.ENQUEUE_FAILED,
+                            level: 'error',
+                            platform: account.type,
+                            accountId: account.id,
+                            externalMessageId: event.externalMessageId,
+                            detail: (err as Error).message,
+                        });
                     }
                 }
                 if (missed > 0) {
-                    reportInboundDrop(this.logger, {
+                    await this.drops.report({
                         reason: ENUM_INBOUND_DROP.WEBHOOK_MISSED,
                         platform: account.type,
                         accountId: account.id,
@@ -85,9 +91,13 @@ export class InboundReconciliationScheduler {
 
     /**
      * A customer message reconciliation had to import although the webhook
-     * should have brought it: sent after the page was linked, and old enough
-     * that it is not simply still on its way. Page-sent messages don't count,
-     * since echo webhooks may not be subscribed.
+     * should have brought it: sent after the account row was created, and old
+     * enough that it is not simply still on its way. Page-sent messages don't
+     * count, since echo webhooks may not be subscribed.
+     *
+     * Caveat: relinking a page revives its row and keeps the first
+     * `createdAt`, so messages sent while it was unlinked can be reported
+     * once, on the first sweep after the relink.
      */
     private webhookShouldHaveDelivered(
         event: PlatformWebhookEvent,

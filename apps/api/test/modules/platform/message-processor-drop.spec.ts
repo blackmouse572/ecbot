@@ -5,18 +5,17 @@ import {
     ENUM_INBOUND_DROP,
     ENUM_INBOUND_SKIP,
 } from '../../../src/modules/platform/constants/inbound-drop.constant';
-import {
-    logInboundSkip,
-    reportInboundDrop,
-} from '../../../src/modules/platform/utils/inbound-drop.util';
+import { logInboundSkip } from '../../../src/modules/platform/utils/inbound-skip.util';
+import { InboundDropReporterService } from '../../../src/modules/platform/services/inbound-drop-reporter.service';
 
 jest.mock('../../../src/common/utils/fetch-as-base64.util', () => ({
     fetchAsBase64: jest.fn(async (url: string) => `base64:${url}`),
 }));
-jest.mock('../../../src/modules/platform/utils/inbound-drop.util', () => ({
-    reportInboundDrop: jest.fn(),
+jest.mock('../../../src/modules/platform/utils/inbound-skip.util', () => ({
     logInboundSkip: jest.fn(),
 }));
+
+const drops = { report: jest.fn() };
 
 describe('MessageProcessorService, drops and skips', () => {
     let processor: MessageProcessorService;
@@ -93,7 +92,13 @@ describe('MessageProcessorService, drops and skips', () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
-        const mockModuleRef = { get: jest.fn(() => conversationService) };
+        const mockModuleRef = {
+            get: jest.fn((token: unknown) =>
+                token === InboundDropReporterService
+                    ? drops
+                    : conversationService
+            ),
+        };
         processor = new MessageProcessorService(
             accountService as any,
             messageRepository as any,
@@ -129,12 +134,29 @@ describe('MessageProcessorService, drops and skips', () => {
 
         await processor.process(baseEvent);
 
-        expect(reportInboundDrop).toHaveBeenCalledWith(
-            expect.anything(),
+        expect(drops.report).toHaveBeenCalledWith(
+            expect.objectContaining({
+                reason: ENUM_INBOUND_DROP.NO_ACCOUNT,
+                platform: 'unknown',
+                accountKey: 'page-external-1',
+                externalMessageId: 'msg-1',
+            })
+        );
+    });
+
+    it('reports a reaction for a page with no linked account', async () => {
+        accountService.findOne.mockResolvedValue(null);
+
+        await processor.process({
+            ...baseEvent,
+            kind: 'reaction',
+            reaction: { emoji: '❤', messageId: 'm_0', action: 'react' },
+        });
+
+        expect(drops.report).toHaveBeenCalledWith(
             expect.objectContaining({
                 reason: ENUM_INBOUND_DROP.NO_ACCOUNT,
                 accountKey: 'page-external-1',
-                externalMessageId: 'msg-1',
             })
         );
     });
@@ -156,7 +178,7 @@ describe('MessageProcessorService, drops and skips', () => {
                 externalMessageId: 'msg-1',
             })
         );
-        expect(reportInboundDrop).not.toHaveBeenCalled();
+        expect(drops.report).not.toHaveBeenCalled();
     });
 
     it('logs a skip when the bot is off for the conversation', async () => {

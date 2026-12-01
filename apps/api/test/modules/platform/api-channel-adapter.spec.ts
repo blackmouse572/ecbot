@@ -280,8 +280,7 @@ describe('ApiChannelPlatformAdapter.doSend', () => {
             const errorSpy = jest
                 .spyOn(Logger.prototype, 'error')
                 .mockImplementation(() => undefined);
-            const { adapter, callbackService, accountService } =
-                makeAdapter();
+            const { adapter, callbackService, accountService } = makeAdapter();
             const account = makeAccount();
             accountService.findOne.mockResolvedValue(account);
             (callbackService.deliver as jest.Mock).mockRejectedValue(
@@ -298,16 +297,13 @@ describe('ApiChannelPlatformAdapter.doSend', () => {
 
             await jest.advanceTimersByTimeAsync(35_000);
             expect(callbackService.markFailed).toHaveBeenCalledTimes(1);
-            expect(callbackService.markFailed).toHaveBeenCalledWith(
-                externalId
-            );
+            expect(callbackService.markFailed).toHaveBeenCalledWith(externalId);
 
             errorSpy.mockRestore();
         });
 
         it('does not mark the message failed when a retry succeeds', async () => {
-            const { adapter, callbackService, accountService } =
-                makeAdapter();
+            const { adapter, callbackService, accountService } = makeAdapter();
             const account = makeAccount();
             accountService.findOne.mockResolvedValue(account);
             (callbackService.deliver as jest.Mock)

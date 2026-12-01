@@ -14,6 +14,7 @@ import { PlatformWebhookPublicController } from '../../../src/modules/platform/c
 import { PocSystemController } from '../../../src/modules/platform/controllers/poc.system.controller';
 import { PLATFORM_ADAPTER } from '../../../src/modules/platform/interfaces/platform-adapter.interface';
 import { InboundInboxService } from '../../../src/modules/platform/services/inbound-inbox.service';
+import { InboundDropReporterService } from '../../../src/modules/platform/services/inbound-drop-reporter.service';
 import { MessageProcessorService } from '../../../src/modules/platform/services/message-processor.service';
 import { PlatformAdapterRegistry } from '../../../src/modules/platform/services/platform-adapter.registry';
 import { ReplyGenerationService } from '../../../src/modules/platform/services/reply-generation.service';
@@ -63,6 +64,10 @@ describe('POST/GET /v1/webhooks/instagram', () => {
             providers: [
                 PlatformAdapterRegistry,
                 { provide: InboundInboxService, useValue: inbox },
+                {
+                    provide: InboundDropReporterService,
+                    useValue: { report: jest.fn() },
+                },
                 {
                     provide: PLATFORM_ADAPTER,
                     useFactory: () => [

@@ -31,14 +31,14 @@ export enum ENUM_INBOUND_SKIP {
 }
 
 /**
- * The same drop for the same page goes to Sentry at most this often per api
- * instance. Every drop is still logged; this only keeps a misconfigured page
- * from spending the Sentry quota.
+ * The same drop for the same page goes to Sentry at most once per window,
+ * across every api instance (a Redis claim). Every drop is still logged;
+ * this only keeps a misconfigured page from spending the Sentry quota.
  */
-export const INBOUND_DROP_REPORT_INTERVAL_MS = 60 * 60 * 1000;
+export const INBOUND_DROP_REPORT_WINDOW_SECONDS = 60 * 60;
 
-/** Bounds the throttle map; past this it starts over. */
-export const INBOUND_DROP_THROTTLE_MAX_KEYS = 1000;
+/** Claim key prefix for that window. */
+export const INBOUND_DROP_CLAIM_PREFIX = 'inbound-drop';
 
 /**
  * A reconciled message must be at least this old to count as missed by the
