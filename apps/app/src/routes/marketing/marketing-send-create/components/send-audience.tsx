@@ -8,12 +8,13 @@ import {
 } from "@/hooks/api/marketing-sends";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { useAnalyticsFormat } from "@/routes/dashboard/components/analytics/use-analytics-format";
-import { Button, Skeleton, Text } from "@medusajs/ui";
+import { Skeleton, Text } from "@medusajs/ui";
 import { useState, type FC } from "react";
 import { useFormState, useWatch, type UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { MarketingSendFormData } from "../../schemas";
 import type { CustomerPick } from "../../types";
+import { pickedOf } from "../../utils";
 import { withPick } from "../../marketing-send-custom/utils";
 import {
   SEND_CUSTOMERS_DRAWER,
@@ -110,32 +111,36 @@ export const SendAudience: FC<SendAudienceProps> = ({ form, preset }) => {
                   <PlatformIcon type={channel.platform} />
                   {channelOf(channel.platform).label}
                   <span className="text-ui-fg-subtle tabular-nums">
-                    {f.number(reached(channel.platform))}
+                    {pickedOf(
+                      only || excluded.length > 0
+                        ? reached(channel.platform)
+                        : undefined,
+                      channel.count,
+                      f.number,
+                    )}
                   </span>
                 </button>
               ))}
             </div>
           )}
           {(only || excluded.length > 0) && (
-            <div className="flex flex-wrap items-center gap-x-2">
-              <Text size="small" className="text-ui-fg-subtle">
-                {only
-                  ? t("marketing.send.audience.onlyTicked", {
-                      count: only.length,
-                    })
-                  : t("marketing.send.audience.unticked", {
-                      count: excluded.length,
-                    })}
-              </Text>
-              <Button
+            <Text size="small" className="text-ui-fg-subtle">
+              {only
+                ? t("marketing.send.audience.onlyTicked", {
+                    count: only.length,
+                  })
+                : t("marketing.send.audience.unticked", {
+                    count: excluded.length,
+                  })}{" "}
+              {/* An inline link in the sentence, not a button on its own row. */}
+              <button
                 type="button"
-                size="small"
-                variant="transparent"
                 onClick={() => setPick({ excluded: [], only: null })}
+                className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover txt-compact-small-plus rounded-sm underline-offset-2 outline-none hover:underline focus-visible:shadow-borders-focus"
               >
                 {t("marketing.send.audience.tickAll")}
-              </Button>
-            </div>
+              </button>
+            </Text>
           )}
           {/* No field holds the lists, so their errors show here. */}
           {pickError && (
