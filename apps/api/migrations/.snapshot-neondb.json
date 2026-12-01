@@ -24,7 +24,7 @@
         },
         "deleted": {
           "name": "deleted",
-          "type": "boolean",
+          "type": "bool",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -40,7 +40,7 @@
         },
         "created_at": {
           "name": "created_at",
-          "type": "timestamptz",
+          "type": "timestamptz(6)",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -72,7 +72,7 @@
         },
         "updated_at": {
           "name": "updated_at",
-          "type": "timestamptz",
+          "type": "timestamptz(6)",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -104,7 +104,7 @@
         },
         "deleted_at": {
           "name": "deleted_at",
-          "type": "timestamptz",
+          "type": "timestamptz(6)",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -141,7 +141,7 @@
           "autoincrement": false,
           "primary": false,
           "nullable": false,
-          "unique": false,
+          "unique": true,
           "length": null,
           "precision": null,
           "scale": null,
@@ -175,15 +175,15 @@
         },
         "days": {
           "name": "days",
-          "type": "int",
+          "type": "int4",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
           "nullable": false,
           "unique": false,
           "length": null,
-          "precision": null,
-          "scale": null,
+          "precision": 32,
+          "scale": 0,
           "default": null,
           "comment": null,
           "enumItems": [],
@@ -191,7 +191,7 @@
         },
         "since": {
           "name": "since",
-          "type": "timestamptz",
+          "type": "timestamptz(6)",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -223,15 +223,15 @@
         },
         "total": {
           "name": "total",
-          "type": "int",
+          "type": "int4",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
           "nullable": true,
           "unique": false,
           "length": null,
-          "precision": null,
-          "scale": null,
+          "precision": 32,
+          "scale": 0,
           "default": null,
           "comment": null,
           "enumItems": [],
@@ -239,15 +239,15 @@
         },
         "done": {
           "name": "done",
-          "type": "int",
+          "type": "int4",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
           "nullable": false,
           "unique": false,
           "length": null,
-          "precision": null,
-          "scale": null,
+          "precision": 32,
+          "scale": 0,
           "default": "0",
           "comment": null,
           "enumItems": [],
@@ -255,15 +255,15 @@
         },
         "messages": {
           "name": "messages",
-          "type": "int",
+          "type": "int4",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
           "nullable": false,
           "unique": false,
           "length": null,
-          "precision": null,
-          "scale": null,
+          "precision": 32,
+          "scale": 0,
           "default": "0",
           "comment": null,
           "enumItems": [],
@@ -271,15 +271,15 @@
         },
         "new_customers": {
           "name": "new_customers",
-          "type": "int",
+          "type": "int4",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
           "nullable": false,
           "unique": false,
           "length": null,
-          "precision": null,
-          "scale": null,
+          "precision": 32,
+          "scale": 0,
           "default": "0",
           "comment": null,
           "enumItems": [],
@@ -287,15 +287,15 @@
         },
         "failures": {
           "name": "failures",
-          "type": "int",
+          "type": "int4",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
           "nullable": false,
           "unique": false,
           "length": null,
-          "precision": null,
-          "scale": null,
+          "precision": 32,
+          "scale": 0,
           "default": "0",
           "comment": null,
           "enumItems": [],
@@ -303,7 +303,7 @@
         },
         "started_at": {
           "name": "started_at",
-          "type": "timestamptz",
+          "type": "timestamptz(6)",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -319,7 +319,7 @@
         },
         "finished_at": {
           "name": "finished_at",
-          "type": "timestamptz",
+          "type": "timestamptz(6)",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
@@ -358,98 +358,99 @@
             "account_id"
           ],
           "composite": false,
-          "keyName": "account_history_imports_account_id_unique",
           "constraint": true,
-          "primary": false,
-          "unique": true
+          "keyName": "account_history_imports_account_id_unique",
+          "unique": true,
+          "primary": false
         },
         {
-          "keyName": "account_history_imports_deleted_at_index",
-          "columnNames": [
-            "deleted_at"
-          ],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
-          "keyName": "account_history_imports_created_at_index",
           "columnNames": [
             "created_at"
           ],
           "composite": false,
           "constraint": false,
-          "primary": false,
-          "unique": false
+          "keyName": "account_history_imports_created_at_index",
+          "unique": false,
+          "primary": false
         },
         {
-          "keyName": "account_history_imports_pkey",
+          "columnNames": [
+            "deleted_at"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "account_history_imports_deleted_at_index",
+          "unique": false,
+          "primary": false
+        },
+        {
           "columnNames": [
             "id"
           ],
           "composite": false,
-          "constraint": true,
-          "primary": true,
-          "unique": true
+          "constraint": false,
+          "keyName": "account_history_imports_pkey",
+          "unique": true,
+          "primary": true
         }
       ],
       "checks": [],
       "foreignKeys": {
-        "account_history_imports_created_by_id_foreign": {
-          "constraintName": "account_history_imports_created_by_id_foreign",
-          "columnNames": [
-            "created_by_id"
-          ],
-          "localTableName": "public.account_history_imports",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "public.users",
-          "deleteRule": "set null",
-          "updateRule": "cascade"
-        },
-        "account_history_imports_updated_by_id_foreign": {
-          "constraintName": "account_history_imports_updated_by_id_foreign",
-          "columnNames": [
-            "updated_by_id"
-          ],
-          "localTableName": "public.account_history_imports",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "public.users",
-          "deleteRule": "set null",
-          "updateRule": "cascade"
-        },
-        "account_history_imports_deleted_by_id_foreign": {
-          "constraintName": "account_history_imports_deleted_by_id_foreign",
-          "columnNames": [
-            "deleted_by_id"
-          ],
-          "localTableName": "public.account_history_imports",
-          "referencedColumnNames": [
-            "id"
-          ],
-          "referencedTableName": "public.users",
-          "deleteRule": "set null",
-          "updateRule": "cascade"
-        },
         "account_history_imports_account_id_foreign": {
-          "constraintName": "account_history_imports_account_id_foreign",
           "columnNames": [
             "account_id"
           ],
+          "constraintName": "account_history_imports_account_id_foreign",
           "localTableName": "public.account_history_imports",
+          "referencedTableName": "public.accounts",
           "referencedColumnNames": [
             "id"
           ],
-          "referencedTableName": "public.accounts",
-          "deleteRule": "cascade",
-          "updateRule": "cascade"
+          "updateRule": "cascade",
+          "deleteRule": "cascade"
+        },
+        "account_history_imports_created_by_id_foreign": {
+          "columnNames": [
+            "created_by_id"
+          ],
+          "constraintName": "account_history_imports_created_by_id_foreign",
+          "localTableName": "public.account_history_imports",
+          "referencedTableName": "public.users",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "set null"
+        },
+        "account_history_imports_deleted_by_id_foreign": {
+          "columnNames": [
+            "deleted_by_id"
+          ],
+          "constraintName": "account_history_imports_deleted_by_id_foreign",
+          "localTableName": "public.account_history_imports",
+          "referencedTableName": "public.users",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "set null"
+        },
+        "account_history_imports_updated_by_id_foreign": {
+          "columnNames": [
+            "updated_by_id"
+          ],
+          "constraintName": "account_history_imports_updated_by_id_foreign",
+          "localTableName": "public.account_history_imports",
+          "referencedTableName": "public.users",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "set null"
         }
       },
-      "nativeEnums": {}
+      "nativeEnums": {},
+      "comment": null
     },
     {
       "columns": {
