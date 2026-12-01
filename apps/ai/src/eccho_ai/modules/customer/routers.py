@@ -9,6 +9,7 @@ filtered out on the apps/api side and never appear in `available_tags`.
 import logging
 import unicodedata
 
+import sentry_sdk
 from fastapi import APIRouter, Depends
 from langchain_core.callbacks import get_usage_metadata_callback
 
@@ -68,7 +69,8 @@ Your tasks:
    `current_tags`.
 4. Write a ONE-PARAGRAPH profile summary (~70 tokens) describing who this
    customer is: their interests, tone, intent, anything an operator would want
-   at a glance. Plain prose. No bullet points. No tags.
+   at a glance. Plain prose in the language of the conversation. No bullet
+   points. No tags.
 5. If staff replied in this conversation ([operator] lines), end the summary
    with one sentence, starting with "Staff", on how staff talk to this
    customer: the words they use for the customer and for themselves (e.g.
@@ -155,6 +157,7 @@ async def classify(req: ClassifyRequest) -> AppResponse[ClassifyResult]:
                 req.customer_id,
                 exc,
             )
+            sentry_sdk.capture_exception(exc)
             result = ClassifyResponse()
     # Reported even when the answer is lost: the tokens were spent.
     usage = sum_usage(usage_cb.usage_metadata)

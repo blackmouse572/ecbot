@@ -4,7 +4,7 @@ so they never take a place in the chunk retrieval."""
 from __future__ import annotations
 
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -257,3 +257,13 @@ def test_vision_usage_keeps_cache_counts_across_page_batches():
     assert total == TokenUsage(
         input_tokens=200, output_tokens=20, total_tokens=220, cache_read_tokens=100
     )
+
+
+async def test_vision_failures_while_ingesting_media_are_reported_to_sentry(monkeypatch):
+    broken = MagicMock()
+    broken.ainvoke = AsyncMock(side_effect=RuntimeError("model gone"))
+    monkeypatch.setattr(media, "build_chat_model", lambda *_a, **_kw: broken)
+    with patch("sentry_sdk.capture_exception") as captured:
+        assert await media.describe_media_image(b"img", "image/png", "Banner") == (None, None)
+        assert await media._read_page_batch([b"page"]) == (None, None)
+    assert captured.call_count == 2

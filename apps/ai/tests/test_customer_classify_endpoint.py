@@ -10,6 +10,8 @@ never reach a real provider.
 
 from __future__ import annotations
 
+from unittest.mock import patch
+
 import unicodedata
 
 from typing import Any
@@ -172,7 +174,11 @@ async def test_endpoint_keeps_tags_returned_in_another_unicode_form(
 async def test_llm_raises_yields_empty_payload(async_client, patch_llm):
     patch_llm(_FakeStructured(raises=RuntimeError("provider on fire")))
 
-    resp = await async_client.post("/api/customer/classify", json=VALID_BODY)
+    with patch("sentry_sdk.capture_exception") as captured:
+        resp = await async_client.post("/api/customer/classify", json=VALID_BODY)
+
+    # A retired model must show up in Sentry, not only in a log line.
+    captured.assert_called_once()
 
     # Endpoint must not crash the queue worker — gracefully degrade.
     assert resp.status_code == 200

@@ -31,7 +31,7 @@ from eval.regression.cases import Case, load_cases, select  # noqa: E402
 from eval.regression.checks import JUDGE, Turn, run_rule, validate  # noqa: E402
 from eval.regression.report import OK, Sample, build_rows, render  # noqa: E402
 
-DEFAULT_MODELS = ["deepseek/deepseek-v4.1-flash", "google/gemini-2.5-flash"]
+DEFAULT_MODELS = ["deepseek/deepseek-v4.1-flash", "z-ai/glm-5.3-flash"]
 
 
 def _args(argv: list[str]) -> argparse.Namespace:

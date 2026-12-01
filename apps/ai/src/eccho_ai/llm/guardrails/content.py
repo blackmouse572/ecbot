@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Literal
 
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel
+import sentry_sdk
 
 from eccho_ai.core.app_logger import get_logger
 from eccho_ai.core.variables import AppVars
@@ -106,6 +107,7 @@ async def model_check(text: str, direction: str) -> str | None:
             return f"guardrail_{direction}_model"
     except Exception as exc:
         logger.warning("guardrail_model_check_error", direction=direction, error=str(exc))
+        sentry_sdk.capture_exception(exc)
     return None
 
 

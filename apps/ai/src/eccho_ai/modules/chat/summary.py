@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import sentry_sdk
 from langchain_core.callbacks import get_usage_metadata_callback
 
 from eccho_ai.core.app_logger import get_logger
@@ -80,6 +81,7 @@ async def summarize(
             text = reply.content if isinstance(reply.content, str) else ""
         except Exception as exc:  # noqa: BLE001 — apps/api retries the task
             logger.warning("conversation_summary_failed", error=str(exc))
+            sentry_sdk.capture_exception(exc)
             text = ""
     text = text.strip()
     usage = sum_usage(usage_cb.usage_metadata)

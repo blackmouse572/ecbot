@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 from typing import Any
+from unittest.mock import patch
 
 import pytest
 from langchain_core.messages import AIMessage
@@ -70,10 +71,12 @@ async def test_a_failed_call_returns_no_summary(async_client, monkeypatch):
         summary_module, "build_chat_model", lambda **_kw: _FakeLLM(RuntimeError("down"))
     )
 
-    resp = await async_client.post("/api/chat/summarize", json=BODY)
+    with patch("sentry_sdk.capture_exception") as captured:
+        resp = await async_client.post("/api/chat/summarize", json=BODY)
 
     assert resp.status_code == 200
     assert resp.json()["data"]["summary"] == ""
+    captured.assert_called_once()
 
 
 async def test_a_summary_the_guardrail_blocks_is_dropped(async_client, monkeypatch):

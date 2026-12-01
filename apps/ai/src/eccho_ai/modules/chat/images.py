@@ -18,6 +18,7 @@ from typing import Any
 
 import httpx
 from langchain_core.messages import HumanMessage
+import sentry_sdk
 
 from eccho_ai.core.app_logger import get_logger
 from eccho_ai.core.variables import AppVars
@@ -169,6 +170,7 @@ async def describe_images(
         reply = await model.ainvoke([HumanMessage(content=content)])
     except Exception as exc:
         logger.warning("image_describe_failed", error=str(exc))
+        sentry_sdk.capture_exception(exc)
         return [None] * len(images), {}
 
     parsed = _parse(reply.content, len(fetched))
