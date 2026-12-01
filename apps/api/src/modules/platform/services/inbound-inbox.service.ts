@@ -50,7 +50,9 @@ export class InboundInboxService {
     /**
      * Durably enqueue one inbound event. Returns 'ignored' for events with no
      * externalMessageId (read receipts, delivery, typing): they carry no dedup
-     * key and the Turn pipeline ignores them anyway.
+     * key and the Turn pipeline ignores them anyway, and 'duplicate' for one
+     * already enqueued (a redelivery, or reconciliation finding a message the
+     * webhook did deliver).
      *
      * Throws if the enqueue fails so the controller can return 5xx and let the
      * platform retry.
@@ -58,7 +60,7 @@ export class InboundInboxService {
     async accept(
         platform: ENUM_ACCOUNT_TYPE,
         event: PlatformWebhookEvent
-    ): Promise<'accepted' | 'ignored'> {
+    ): Promise<'accepted' | 'duplicate' | 'ignored'> {
         const mid = event.externalMessageId;
         if (!mid) return 'ignored';
 
@@ -68,7 +70,7 @@ export class InboundInboxService {
             this.logger.debug(
                 `Inbound already enqueued: platform=${platform} mid=${mid}`
             );
-            return 'accepted';
+            return 'duplicate';
         }
 
         if (!this.cloudTasksClient.isConfigured()) {

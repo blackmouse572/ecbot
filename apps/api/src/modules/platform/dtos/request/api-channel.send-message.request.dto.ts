@@ -51,7 +51,8 @@ export class ApiChannelSendMessageRequestDto {
     messageId?: string;
 
     @ApiPropertyOptional({
-        description: 'When the end user sent the message (ISO). Defaults to now.',
+        description:
+            'When the end user sent the message (ISO). Defaults to now.',
         example: '2026-09-04T10:00:00.000Z',
     })
     @IsOptional()

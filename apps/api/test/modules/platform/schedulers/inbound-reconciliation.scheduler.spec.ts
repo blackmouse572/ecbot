@@ -7,6 +7,10 @@ import { PlatformWebhookEvent } from '@app/modules/platform/interfaces/platform-
 import { InboundInboxService } from '@app/modules/platform/services/inbound-inbox.service';
 import { PlatformAdapterRegistry } from '@app/modules/platform/services/platform-adapter.registry';
 import { InboundReconciliationScheduler } from '@app/modules/platform/schedulers/inbound-reconciliation.scheduler';
+import { ENUM_INBOUND_DROP } from '@app/modules/platform/constants/inbound-drop.constant';
+import { InboundDropReporterService } from '@app/modules/platform/services/inbound-drop-reporter.service';
+
+const drops = { report: jest.fn() };
 
 const makeAccount = (type = ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE): AccountEntity =>
     ({ id: 'acct-1', type }) as AccountEntity;
@@ -47,6 +51,7 @@ describe('InboundReconciliationScheduler', () => {
                 { provide: AccountRepository, useValue: accountRepository },
                 { provide: PlatformAdapterRegistry, useValue: registry },
                 { provide: InboundInboxService, useValue: inbox },
+                { provide: InboundDropReporterService, useValue: drops },
                 { provide: MikroORM, useValue: mockOrm },
             ],
         }).compile();
@@ -77,16 +82,14 @@ describe('InboundReconciliationScheduler', () => {
         accountRepository.findAllActive.mockResolvedValue([makeAccount()]);
         registry.has.mockReturnValue(true);
         registry.get.mockReturnValue({
-            reconcile: jest
-                .fn()
-                .mockResolvedValue([
-                    makeEvent(),
-                    {
-                        ...makeEvent(),
-                        kind: 'echo',
-                        externalMessageId: 'msg-2',
-                    },
-                ]),
+            reconcile: jest.fn().mockResolvedValue([
+                makeEvent(),
+                {
+                    ...makeEvent(),
+                    kind: 'echo',
+                    externalMessageId: 'msg-2',
+                },
+            ]),
         } as any);
         inbox.accept.mockResolvedValue('accepted');
 
@@ -165,5 +168,92 @@ describe('InboundReconciliationScheduler', () => {
 
         await expect(scheduler.handleReconcile()).resolves.not.toThrow();
         expect(inbox.accept).toHaveBeenCalledTimes(2);
+    });
+
+    describe('webhook missed', () => {
+        const hour = 60 * 60 * 1000;
+        const linkedAt = new Date(Date.now() - 48 * hour);
+        const oldMessage = (
+            id: string,
+            kind: PlatformWebhookEvent['kind'] = 'message'
+        ): PlatformWebhookEvent => ({
+            ...makeEvent(),
+            kind,
+            externalMessageId: id,
+            timestamp: new Date(Date.now() - hour),
+        });
+
+        function sweep(events: PlatformWebhookEvent[]) {
+            accountRepository.findAllActive.mockResolvedValue([
+                {
+                    ...makeAccount(),
+                    createdAt: linkedAt,
+                    workspace: { id: 'ws-1' },
+                } as unknown as AccountEntity,
+            ]);
+            registry.has.mockReturnValue(true);
+            registry.get.mockReturnValue({
+                reconcile: jest.fn().mockResolvedValue(events),
+            } as any);
+            return scheduler.handleReconcile();
+        }
+
+        beforeEach(() => drops.report.mockClear());
+
+        it('reports customer messages the webhook never delivered, once per page', async () => {
+            inbox.accept.mockResolvedValue('accepted');
+
+            await sweep([oldMessage('m_1'), oldMessage('m_2')]);
+
+            expect(drops.report).toHaveBeenCalledTimes(1);
+            expect(drops.report).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    reason: ENUM_INBOUND_DROP.WEBHOOK_MISSED,
+                    platform: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
+                    accountId: 'acct-1',
+                    workspaceId: 'ws-1',
+                    detail: '2 messages',
+                })
+            );
+        });
+
+        it('reports a reconciled message that fails to enqueue', async () => {
+            inbox.accept.mockRejectedValue(new Error('Cloud Tasks down'));
+
+            await sweep([oldMessage('m_1')]);
+
+            expect(drops.report).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    reason: ENUM_INBOUND_DROP.ENQUEUE_FAILED,
+                    level: 'error',
+                    accountId: 'acct-1',
+                    externalMessageId: 'm_1',
+                    detail: 'Cloud Tasks down',
+                })
+            );
+        });
+
+        it('does not report messages the webhook already delivered', async () => {
+            inbox.accept.mockResolvedValue('duplicate');
+
+            await sweep([oldMessage('m_1')]);
+
+            expect(drops.report).not.toHaveBeenCalled();
+        });
+
+        it('ignores page-sent messages, ones still on their way, and ones from before the page was linked', async () => {
+            inbox.accept.mockResolvedValue('accepted');
+
+            await sweep([
+                oldMessage('m_echo', 'echo'),
+                { ...oldMessage('m_new'), timestamp: new Date() },
+                {
+                    ...oldMessage('m_before'),
+                    timestamp: new Date(linkedAt.getTime() - hour),
+                },
+            ]);
+
+            expect(drops.report).not.toHaveBeenCalled();
+        });
     });
 });

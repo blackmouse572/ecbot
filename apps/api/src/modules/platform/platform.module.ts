@@ -38,6 +38,7 @@ import { FollowupService } from './services/followup.service';
 import { PlatformRepositoryModule } from './repository/platform.repository.module';
 import { ApiChannelCallbackService } from './services/api-channel-callback.service';
 import { ChannelRateLimitService } from './services/channel-rate-limit.service';
+import { InboundDropReporterService } from './services/inbound-drop-reporter.service';
 import { WidgetChatService } from './services/widget-chat.service';
 import { WidgetSessionService } from './services/widget-session.service';
 import { TurnstileModule } from '@app/common/turnstile/turnstile.module';
@@ -92,6 +93,7 @@ const ADAPTERS = [
         InboundInboxService,
         ApiChannelCallbackService,
         ChannelRateLimitService,
+        InboundDropReporterService,
         ChannelAlertService,
         ChannelDeliveryService,
         WidgetSessionService,
@@ -115,6 +117,7 @@ const ADAPTERS = [
         PlatformAdapterRegistry,
         InboundInboxService,
         ChannelRateLimitService,
+        InboundDropReporterService,
         WidgetSessionService,
         WidgetChatService,
         MessageProcessorService,

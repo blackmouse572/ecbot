@@ -123,8 +123,8 @@ describe('WidgetSessionService.isOriginAllowed', () => {
 
     it('rejects everything when the allowlist is empty', () => {
         const { service } = makeService();
-        expect(
-            service.isOriginAllowed([], 'https://shop.example.com')
-        ).toBe(false);
+        expect(service.isOriginAllowed([], 'https://shop.example.com')).toBe(
+            false
+        );
     });
 });
