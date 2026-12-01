@@ -36,6 +36,7 @@ import {
     metaReferral,
     metaReplyTo,
 } from '../meta/meta-message.util';
+import { HISTORY_IMPORT_MAX_CONVERSATION_PAGES } from '../../constants/history-import.constant';
 import { PlatformAdapter } from '../platform-adapter.base';
 import {
     MessengerMessagingEvent,
@@ -47,6 +48,8 @@ import {
 const GRAPH_API_BASE = 'https://graph.facebook.com';
 const DEFAULT_API_VERSION = 'v21.0';
 const MESSAGE_LIMIT = 2000;
+/** Conversation-list pages (25 each) one reconcile sweep reads per Page. */
+const RECONCILE_MAX_CONVERSATION_PAGES = 40;
 const BUTTON_TEMPLATE_TEXT_LIMIT = 640;
 
 // Webhook `object` per Meta product, for the ones that reach this adapter by
@@ -346,11 +349,123 @@ export class MessengerPlatformAdapter extends PlatformAdapter {
         account: AccountEntity,
         lookback: Date
     ): Promise<PlatformWebhookEvent[]> {
-        const sinceUnix = Math.floor(lookback.getTime() / 1000);
+        const ids = await this.listConversationIds(
+            account,
+            lookback,
+            RECONCILE_MAX_CONVERSATION_PAGES,
+            'reconcile'
+        );
+        const events: PlatformWebhookEvent[] = [];
+        for (const convoId of ids) {
+            try {
+                events.push(
+                    ...(await this.fetchHistoryEvents(
+                        account,
+                        convoId,
+                        lookback
+                    ))
+                );
+            } catch (err) {
+                this.logger.warn(
+                    `reconcile: skip conversation ${convoId}: ${(err as Error).message}`
+                );
+            }
+        }
+        return events;
+    }
+
+    listHistoryConversations(
+        account: AccountEntity,
+        since: Date
+    ): Promise<string[]> {
+        return this.listConversationIds(
+            account,
+            since,
+            HISTORY_IMPORT_MAX_CONVERSATION_PAGES,
+            'history import'
+        );
+    }
+
+    /**
+     * One conversation's messages since `since`, oldest first, as replayable
+     * events. Throws on a Graph error so the caller decides: reconcile skips
+     * the conversation, the history import pauses on a rate limit.
+     */
+    async fetchHistoryEvents(
+        account: AccountEntity,
+        conversationId: string,
+        since: Date
+    ): Promise<PlatformWebhookEvent[]> {
+        const sinceUnix = Math.floor(since.getTime() / 1000);
+        const convoData = await this.httpGet<{
+            participants?: { data?: { id: string; name?: string }[] };
+            messages?: {
+                data: {
+                    id: string;
+                    created_time: string;
+                    from: { id: string };
+                    to?: { data?: { id: string }[] };
+                    message: string;
+                }[];
+            };
+        }>(this.graphUrl(conversationId), {
+            access_token: this.token(account),
+            // `to` identifies the customer on page-authored messages,
+            // where `from` is the page itself. `participants` names
+            // the customer for imports the profile API can't resolve.
+            fields: `participants,messages.since(${sinceUnix}).limit(1000){id,message,created_time,from,to}`,
+        });
+        const rawMsgs = convoData.messages?.data ?? [];
+        const participantNames = new Map(
+            (convoData.participants?.data ?? []).map(p => [p.id, p.name])
+        );
+        if (rawMsgs.length >= 1000) {
+            this.logger.warn(
+                `message list may be truncated at 1000 for conversation ${conversationId}, some messages may be missed`
+            );
+        }
+        const events: PlatformWebhookEvent[] = [];
+        for (const m of rawMsgs) {
+            // A message the page sent is the other half of the thread —
+            // an operator's reply, or one of ours. Emit it as an echo so
+            // it is stored as outbound rather than replayed as a customer
+            // turn, which would have the bot answering itself.
+            const fromPage = m.from.id === account.externalId;
+            const customerId = fromPage
+                ? m.to?.data?.find(t => t.id !== account.externalId)?.id
+                : m.from.id;
+            // No identifiable counterpart (a thread with the page alone,
+            // or `to` missing) leaves nothing to key a conversation on.
+            if (!customerId) continue;
+
+            events.push({
+                kind: fromPage ? 'echo' : 'message',
+                accountKey: account.externalId,
+                senderId: customerId,
+                senderName: participantNames.get(customerId),
+                recipientId: account.externalId,
+                externalMessageId: m.id,
+                text: m.message,
+                timestamp: new Date(m.created_time),
+                raw: m,
+            });
+        }
+        // Graph lists newest first; replay in the order it was said.
+        return events.sort(
+            (a, b) => a.timestamp.getTime() - b.timestamp.getTime()
+        );
+    }
+
+    private async listConversationIds(
+        account: AccountEntity,
+        since: Date,
+        maxPages: number,
+        context: string
+    ): Promise<string[]> {
+        const sinceUnix = Math.floor(since.getTime() / 1000);
         const conversationIds: string[] = [];
         let after: string | undefined;
         let pagesFetched = 0;
-        const MAX_CONVERSATION_PAGES = 40;
 
         do {
             const params: Record<string, string> = {
@@ -370,89 +485,14 @@ export class MessengerPlatformAdapter extends PlatformAdapter {
             conversationIds.push(...(page.data ?? []).map(c => c.id));
             after = page.paging?.next ? page.paging.cursors?.after : undefined;
             pagesFetched++;
-        } while (after && pagesFetched < MAX_CONVERSATION_PAGES);
+        } while (after && pagesFetched < maxPages);
 
         if (after) {
             this.logger.warn(
-                `reconcile: conversation list capped at ${MAX_CONVERSATION_PAGES} pages for account ${account.id}`
+                `${context}: conversation list capped at ${maxPages} pages for account ${account.id}`
             );
         }
-
-        const events: PlatformWebhookEvent[] = [];
-        for (const convoId of conversationIds) {
-            let convoData: {
-                participants?: { data?: { id: string; name?: string }[] };
-                messages?: {
-                    data: {
-                        id: string;
-                        created_time: string;
-                        from: { id: string };
-                        to?: { data?: { id: string }[] };
-                        message: string;
-                    }[];
-                };
-            };
-            try {
-                convoData = await this.httpGet<{
-                    participants?: { data?: { id: string; name?: string }[] };
-                    messages: {
-                        data: {
-                            id: string;
-                            created_time: string;
-                            from: { id: string };
-                            to?: { data?: { id: string }[] };
-                            message: string;
-                        }[];
-                    };
-                }>(this.graphUrl(convoId), {
-                    access_token: this.token(account),
-                    // `to` identifies the customer on page-authored messages,
-                    // where `from` is the page itself. `participants` names
-                    // the customer for imports the profile API can't resolve.
-                    fields: `participants,messages.since(${sinceUnix}).limit(1000){id,message,created_time,from,to}`,
-                });
-            } catch (err) {
-                this.logger.warn(
-                    `reconcile: skip conversation ${convoId}: ${(err as Error).message}`
-                );
-                continue;
-            }
-            const rawMsgs = convoData.messages?.data ?? [];
-            const participantNames = new Map(
-                (convoData.participants?.data ?? []).map(p => [p.id, p.name])
-            );
-            if (rawMsgs.length >= 1000) {
-                this.logger.warn(
-                    `reconcile: message list may be truncated at 1000 for conversation ${convoId} — some messages may be missed`
-                );
-            }
-            for (const m of rawMsgs) {
-                // A message the page sent is the other half of the thread —
-                // an operator's reply, or one of ours. Emit it as an echo so
-                // it is stored as outbound rather than replayed as a customer
-                // turn, which would have the bot answering itself.
-                const fromPage = m.from.id === account.externalId;
-                const customerId = fromPage
-                    ? m.to?.data?.find(t => t.id !== account.externalId)?.id
-                    : m.from.id;
-                // No identifiable counterpart (a thread with the page alone,
-                // or `to` missing) leaves nothing to key a conversation on.
-                if (!customerId) continue;
-
-                events.push({
-                    kind: fromPage ? 'echo' : 'message',
-                    accountKey: account.externalId,
-                    senderId: customerId,
-                    senderName: participantNames.get(customerId),
-                    recipientId: account.externalId,
-                    externalMessageId: m.id,
-                    text: m.message,
-                    timestamp: new Date(m.created_time),
-                    raw: m,
-                });
-            }
-        }
-        return events;
+        return conversationIds;
     }
 
     // ----- outbound hooks -----

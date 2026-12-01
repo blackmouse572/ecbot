@@ -8,4 +8,6 @@ export const INBOUND_EVENT_QUEUE = 'inbound-event';
 
 export enum ENUM_INBOUND_EVENT_PROCESS {
     INGEST = 'ingest',
+    /** One chunk of a channel's old-message import (AccountHistoryImport). */
+    HISTORY_IMPORT = 'history-import',
 }

@@ -140,7 +140,10 @@ export class AccountController {
             total,
             _limit
         );
-        const mapped = this.accountService.mapList(accounts);
+        const historyImports = await this.accountService.findHistoryImports(
+            accounts.map(a => a.id)
+        );
+        const mapped = this.accountService.mapList(accounts, historyImports);
         return {
             _pagination: { total, totalPage },
             data: mapped,
@@ -218,7 +221,10 @@ export class AccountController {
             });
         }
 
-        const responseData = this.accountService.mapDetail(account);
+        const responseData = this.accountService.mapDetail(
+            account,
+            await this.accountService.findHistoryImport(account.id)
+        );
         return {
             data: responseData,
         };

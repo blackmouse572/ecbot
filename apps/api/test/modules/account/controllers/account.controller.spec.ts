@@ -21,6 +21,8 @@ const accountService = stub(
     'findOne',
     'mapList',
     'mapDetail',
+    'findHistoryImports',
+    'findHistoryImport',
     'syncAccount',
     'deleteSyncAccount',
     'unlinkAccount',
@@ -234,9 +236,40 @@ describe('AccountController (workspace-scoped)', () => {
                 })
             );
         });
+        it("hands each row's old-message import to the mapper", async () => {
+            const accounts = [{ id: 'acc-1' }, { id: 'acc-2' }];
+            const imports = new Map([['acc-1', { status: 'RUNNING' }]]);
+            accountService.findAll.mockResolvedValue(accounts);
+            accountService.findHistoryImports.mockResolvedValue(imports);
+
+            await controller.list(workspace, pagination, {});
+
+            expect(accountService.findHistoryImports).toHaveBeenCalledWith([
+                'acc-1',
+                'acc-2',
+            ]);
+            expect(accountService.mapList).toHaveBeenCalledWith(
+                accounts,
+                imports
+            );
+        });
     });
 
     describe('getDetail', () => {
+        it("includes the channel's old-message import", async () => {
+            const account = { id: 'account-1' };
+            const historyImport = { status: 'DONE' };
+            accountService.findOneByIdOrSlug.mockResolvedValue(account);
+            accountService.findHistoryImport.mockResolvedValue(historyImport);
+
+            await controller.getDetail(workspace, 'account-1');
+
+            expect(accountService.mapDetail).toHaveBeenCalledWith(
+                account,
+                historyImport
+            );
+        });
+
         // S-9: a workspace user must not be able to read another workspace's
         // account by id — the lookup must be scoped to the caller's workspace.
         it('looks the account up scoped to the current workspace', async () => {

@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Expose, Transform } from 'class-transformer';
+import { Expose, Transform, Type } from 'class-transformer';
 import { ENUM_ACCOUNT_TYPE } from '../../enums/account.enum';
 import {
     ApiChannelConfig,
@@ -7,6 +7,7 @@ import {
 } from '../../interfaces/account-config.interface';
 import { AccountEntity } from '../../repository/entities/account.entity';
 import { AccountGetResponseDto } from './account.get.response.dto';
+import { AccountHistoryImportResponseDto } from './account.history-import.response.dto';
 
 /**
  * `config` is a union discriminated by `type`. Read it only for the channel
@@ -64,4 +65,14 @@ export class AccountGetDetailResponseDto extends AccountGetResponseDto {
                 ?.privacyPolicyUrl
     )
     privacyPolicyUrl?: string;
+
+    @ApiPropertyOptional({
+        description:
+            'Import of old messages chosen when the channel was connected; null when there is none',
+        type: AccountHistoryImportResponseDto,
+        nullable: true,
+    })
+    @Expose()
+    @Type(() => AccountHistoryImportResponseDto)
+    historyImport?: AccountHistoryImportResponseDto | null;
 }

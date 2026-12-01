@@ -11,6 +11,8 @@ export interface IConversationFindOrCreate {
     accountId: string;
     senderId: string;
     contactPointId?: string;
+    /** When the first message was said; imported history passes its own time. Default now. */
+    lastMessageAt?: Date;
 }
 
 export interface IConversationService {
@@ -55,7 +57,8 @@ export interface IConversationService {
     touchLastMessage(
         chatbotId: string,
         accountId: string,
-        senderId: string
+        senderId: string,
+        at?: Date
     ): Promise<void>;
     resetFallbackCount(conversationId: string): Promise<void>;
     mapGet(conversation: ConversationEntity): ConversationGetResponseDto;

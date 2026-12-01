@@ -127,6 +127,39 @@ describe('MessageProcessorService — replayed history', () => {
     });
 
     describe('a replayed customer message', () => {
+        it('dates the thread by when the message was said, not now', async () => {
+            // After the Cloud Tasks JSON hop the timestamp is a string.
+            await processor.process({
+                ...replayed,
+                timestamp: '2026-10-12T08:00:00.000Z' as unknown as Date,
+            });
+
+            const at = new Date('2026-10-12T08:00:00Z');
+            expect(conversationService.findOrCreate).toHaveBeenCalledWith(
+                expect.objectContaining({ lastMessageAt: at })
+            );
+            expect(conversationService.touchLastMessage).toHaveBeenCalledWith(
+                'chatbot-1',
+                'account-1',
+                'customer-1',
+                at
+            );
+        });
+
+        it('leaves a live message dated now', async () => {
+            await processor.process(live);
+
+            expect(conversationService.findOrCreate).toHaveBeenCalledWith(
+                expect.objectContaining({ lastMessageAt: undefined })
+            );
+            expect(conversationService.touchLastMessage).toHaveBeenCalledWith(
+                'chatbot-1',
+                'account-1',
+                'customer-1',
+                undefined
+            );
+        });
+
         it('does not schedule reply generation', async () => {
             await processor.process(replayed);
 

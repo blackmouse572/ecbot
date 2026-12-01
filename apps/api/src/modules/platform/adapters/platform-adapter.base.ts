@@ -61,6 +61,23 @@ export abstract class PlatformAdapter {
     ): Promise<PlatformWebhookEvent[]>;
 
     /**
+     * Import of old messages, chosen when a channel is connected. A channel
+     * can import only when it implements both hooks: list the conversations
+     * active since `since`, then read one of them as replayable events,
+     * oldest first. Throw on a provider error; the import decides whether
+     * to pause, skip or stop.
+     */
+    listHistoryConversations?(
+        account: AccountEntity,
+        since: Date
+    ): Promise<string[]>;
+    fetchHistoryEvents?(
+        account: AccountEntity,
+        conversationId: string,
+        since: Date
+    ): Promise<PlatformWebhookEvent[]>;
+
+    /**
      * Download an inbound attachment's bytes. Default: GET its public URL
      * (Messenger, Zalo CDNs). Platforms that hand out ids or need
      * credentials override this. Null when there is nothing to download.

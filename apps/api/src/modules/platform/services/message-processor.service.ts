@@ -219,6 +219,7 @@ export class MessageProcessorService implements OnModuleInit {
             accountId: account.id,
             senderId: event.senderId,
             contactPointId: contactPoint?.id,
+            lastMessageAt: replayedAt(event),
         });
 
         // A reopened chat (m.me / ig.me link on an existing thread) has no
@@ -327,7 +328,8 @@ export class MessageProcessorService implements OnModuleInit {
         await this.conversationService.touchLastMessage(
             chatbot.id,
             account.id,
-            event.senderId
+            event.senderId,
+            replayedAt(event)
         );
 
         // Replayed history is imported, not answered (ADR-0009): nothing below
@@ -906,6 +908,7 @@ export class MessageProcessorService implements OnModuleInit {
             accountId: account.id,
             senderId: event.senderId,
             contactPointId: contactPoint?.id,
+            lastMessageAt: replayedAt(event),
         });
 
         // A page-first import creates the conversation here, so this path
@@ -996,4 +999,15 @@ export class MessageProcessorService implements OnModuleInit {
             );
         }
     }
+}
+
+/**
+ * When replayed history was said: it dates the thread, so an import doesn't
+ * float old chats to the top of the inbox. Undefined for a live event (now).
+ * The event crossed a JSON hop, so `timestamp` may be a string.
+ */
+function replayedAt(event: PlatformWebhookEvent): Date | undefined {
+    if (!event.replayed || !event.timestamp) return undefined;
+    const at = new Date(event.timestamp);
+    return Number.isNaN(at.getTime()) ? undefined : at;
 }
