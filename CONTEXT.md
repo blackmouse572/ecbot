@@ -69,7 +69,7 @@ _Avoid_: sender record, identity, profile (too generic).
 Informal usage for the human authoring a customer-side message — i.e., the **Customer** behind a **ContactPoint**. Acceptable in prose ("sender message", "sender profile") but **Customer** is the entity. Used in this glossary lowercase, never as a noun for the entity.
 
 **Customer Tag**:
-A workspace-level label attached to a **Customer** (`Hot lead`, `VIP`, `Angry`, etc.). Catalog is defined per workspace with name, optional emoji, agent-facing description, and a `triggersHandoff` flag. Applying a `triggersHandoff=true` tag fires an **Escalation** (same path as fallback threshold and handoff keyword) so real-time signals like "Angry" flow through the existing handoff rails. Analytical tags (`Hot lead`, `Returning customer`, etc.) are written by a background classifier at end-of-conversation, not mid-turn.
+A workspace-level label attached to a **Customer** (`Hot lead`, `VIP`, `Angry`, etc.). Catalog is defined per workspace with name, optional emoji, agent-facing description, and a `triggersHandoff` flag. Applying a `triggersHandoff=true` tag fires an **Escalation** (same path as fallback threshold and handoff keyword) so real-time signals like "Angry" flow through the existing handoff rails. Analytical tags (`Hot lead`, `VIP`, etc.) are written by a background classifier at end-of-conversation, not mid-turn.
 _Avoid_: label, status (already taken), category.
 
 **Customer Merge Suggestion**:
