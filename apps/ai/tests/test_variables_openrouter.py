@@ -5,7 +5,7 @@ def test_openrouter_defaults():
     v = _AppVars()
     assert v.OPENROUTER_BASE_URL == "https://openrouter.ai/api/v1"
     # google/gemini-2.5-flash left OpenRouter on 2026-12-01.
-    assert v.GUARDRAIL_MODEL == "z-ai/glm-5.3-flash"
+    assert v.GUARDRAIL_MODEL == "~deepseek/deepseek-flash-latest"
     assert v.CLASSIFIER_MODEL == "~deepseek/deepseek-flash-latest"
     assert v.EXTRACT_MODEL == "z-ai/glm-5.3-flash"
     assert v.VISION_MODEL == "z-ai/glm-5.3-flash"
