@@ -4,6 +4,7 @@
  */
 export enum ENUM_CUSTOMER_TAG_SYSTEM_KEY {
     HOT_LEAD = 'hot_lead',
+    // No longer seeded (#697); kept for the rows that already carry them.
     NEW_LEAD = 'new_lead',
     RETURNING_CUSTOMER = 'returning_customer',
     VIP = 'vip',
