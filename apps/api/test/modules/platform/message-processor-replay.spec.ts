@@ -126,6 +126,24 @@ describe('MessageProcessorService — replayed history', () => {
         });
     });
 
+    describe('a replayed page reply', () => {
+        it('moves the thread date forward to the reply', async () => {
+            await processor.process({
+                ...replayed,
+                kind: 'echo',
+                text: 'Hi, how can we help?',
+                timestamp: '2026-10-12T09:00:00.000Z' as unknown as Date,
+            });
+
+            expect(conversationService.touchLastMessage).toHaveBeenCalledWith(
+                'chatbot-1',
+                'account-1',
+                'customer-1',
+                new Date('2026-10-12T09:00:00Z')
+            );
+        });
+    });
+
     describe('a replayed customer message', () => {
         it('dates the thread by when the message was said, not now', async () => {
             // After the Cloud Tasks JSON hop the timestamp is a string.

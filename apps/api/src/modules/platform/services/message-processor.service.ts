@@ -934,6 +934,17 @@ export class MessageProcessorService implements OnModuleInit {
                 dateSent: event.timestamp,
             }
         );
+
+        // Imported history replays oldest first, so a thread that ends with a
+        // page reply is dated by that reply.
+        if (event.replayed) {
+            await this.conversationService.touchLastMessage(
+                account.chatbot.id,
+                account.id,
+                event.senderId,
+                replayedAt(event)
+            );
+        }
     }
 
     /**
