@@ -21,7 +21,7 @@ ARG SKIP_CUDA="cuda-bindings cuda-pathfinder cuda-toolkit nvidia-cublas nvidia-c
 # Install deps only. The project itself is not installed into the venv: the
 # runtime puts src/ on PYTHONPATH instead, so the venv depends only on
 # pyproject.toml and uv.lock and a code change never rebuilds or re-pushes it.
-COPY pyproject.toml uv.lock README.md ./
+COPY pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --frozen --no-dev --no-install-project \
         $(printf -- '--no-install-package %s ' $SKIP_CUDA) \
