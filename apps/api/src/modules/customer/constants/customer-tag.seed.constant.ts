@@ -19,20 +19,6 @@ const CUSTOMER_TAG_DEFAULTS_EN: ICustomerTagSeed[] = [
         triggersHandoff: false,
     },
     {
-        systemKey: ENUM_CUSTOMER_TAG_SYSTEM_KEY.NEW_LEAD,
-        name: 'New lead',
-        emoji: '✨',
-        description: 'First-time customer, no history yet.',
-        triggersHandoff: false,
-    },
-    {
-        systemKey: ENUM_CUSTOMER_TAG_SYSTEM_KEY.RETURNING_CUSTOMER,
-        name: 'Returning customer',
-        emoji: '🔁',
-        description: 'Customer has interacted before.',
-        triggersHandoff: false,
-    },
-    {
         systemKey: ENUM_CUSTOMER_TAG_SYSTEM_KEY.VIP,
         name: 'VIP',
         emoji: '⭐',
@@ -108,20 +94,6 @@ const CUSTOMER_TAG_DEFAULTS_VI: ICustomerTagSeed[] = [
         triggersHandoff: false,
     },
     {
-        systemKey: ENUM_CUSTOMER_TAG_SYSTEM_KEY.NEW_LEAD,
-        name: 'Khách mới',
-        emoji: '✨',
-        description: 'Khách liên hệ lần đầu, chưa có lịch sử.',
-        triggersHandoff: false,
-    },
-    {
-        systemKey: ENUM_CUSTOMER_TAG_SYSTEM_KEY.RETURNING_CUSTOMER,
-        name: 'Khách quay lại',
-        emoji: '🔁',
-        description: 'Khách đã từng trò chuyện trước đây.',
-        triggersHandoff: false,
-    },
-    {
         systemKey: ENUM_CUSTOMER_TAG_SYSTEM_KEY.VIP,
         name: 'VIP',
         emoji: '⭐',
@@ -191,6 +163,8 @@ const CUSTOMER_TAG_DEFAULTS_VI: ICustomerTagSeed[] = [
 /**
  * The tag catalog a new workspace starts with, in the language its owner
  * created it in. The tags are workspace data the owner can rename later.
+ * New and returning customers are told apart by the journey stage, not by a
+ * tag, so the catalog has no tags for them.
  */
 export const CUSTOMER_TAG_DEFAULTS: Record<
     ENUM_MESSAGE_LANGUAGE,

@@ -1,5 +1,6 @@
 import { CUSTOMER_TAG_DEFAULTS } from '../../../src/modules/customer/constants/customer-tag.seed.constant';
 import { ENUM_MESSAGE_LANGUAGE } from '../../../src/common/message/enums/message.enum';
+import { ENUM_CUSTOMER_TAG_SYSTEM_KEY } from '../../../src/modules/customer/enums/customer-tag.enum';
 import {
     ENUM_POLICY_ACTION,
     ENUM_POLICY_SUBJECT,
@@ -7,7 +8,7 @@ import {
 import { WORKSPACE_DEFAULT_MEMBER_ROLES } from '../../../src/modules/workspace/constants/workspace.constant';
 import { WorkspaceOwnerService } from '../../../src/modules/workspace/services/workspace.owner.service';
 
-// What this spec asserts: the workspace creation hook seeds the 12 default
+// What this spec asserts: the workspace creation hook seeds the 10 default
 // customer tags atomically *inside* the same MikroORM session that the rest
 // of the workspace setup runs in. This is the contract operators rely on —
 // a workspace cannot exist without its baseline tag catalog, and a failure
@@ -111,11 +112,23 @@ describe('Workspace creation — customer-tag seeding (contract)', () => {
         );
     });
 
-    it('seeds exactly 12 default customer tags on workspace creation', async () => {
+    it('seeds exactly 10 default customer tags on workspace creation', async () => {
         await service.create(owner, dto);
 
-        expect(customerTagService.create).toHaveBeenCalledTimes(12);
-        expect(CUSTOMER_TAG_DEFAULTS.en).toHaveLength(12);
+        expect(customerTagService.create).toHaveBeenCalledTimes(10);
+        expect(CUSTOMER_TAG_DEFAULTS.en).toHaveLength(10);
+    });
+
+    // The journey stage already tells new from returning customers, by
+    // rule. Nothing applied these two tags, so shops saw them stay empty.
+    it('does not seed tags that duplicate the journey stage', () => {
+        for (const catalog of Object.values(CUSTOMER_TAG_DEFAULTS)) {
+            const keys = catalog.map(tag => tag.systemKey);
+            expect(keys).not.toContain(ENUM_CUSTOMER_TAG_SYSTEM_KEY.NEW_LEAD);
+            expect(keys).not.toContain(
+                ENUM_CUSTOMER_TAG_SYSTEM_KEY.RETURNING_CUSTOMER
+            );
+        }
     });
 
     it('creates the built-in workspace roles in the same session', async () => {
@@ -206,7 +219,7 @@ describe('Workspace creation — customer-tag seeding (contract)', () => {
         expect(notifyOnly).toEqual(['Order placed']);
     });
 
-    it('Complaint, Angry, New order, Needs staff and New booking are seeded with triggersHandoff=true; the other 7 are false', async () => {
+    it('Complaint, Angry, New order, Needs staff and New booking are seeded with triggersHandoff=true; the other 5 are false', async () => {
         await service.create(owner, dto);
 
         const handoffTrue: string[] = [];
@@ -229,7 +242,7 @@ describe('Workspace creation — customer-tag seeding (contract)', () => {
             'New booking',
             'New order',
         ]);
-        expect(handoffFalse).toHaveLength(7);
+        expect(handoffFalse).toHaveLength(5);
         expect(handoffFalse).not.toContain('Complaint');
         expect(handoffFalse).not.toContain('Angry');
     });
