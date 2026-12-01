@@ -947,6 +947,76 @@ describe('E2E — marketing sends', () => {
         expect(yen.conversation?.id).not.toBe(outletOfYen);
     });
 
+    it('never reaches a customer through a page the shop unlinked', async () => {
+        // Unlinking keeps a page's conversations as history, so Diệp's newer
+        // chat on it must not win over the Lumi Fashion one, and Quyên, who
+        // only wrote there, cannot be reached at all.
+        addCustomer('Diệp', 5);
+        addCustomer('Quyên');
+        await flush();
+        const em = ctx.app.get(EntityManager).fork();
+        const workspace = em.getReference(WorkspaceEntity, workspaceId);
+        const suffix = `${Date.now().toString(36)}-gone`;
+        const unlinked = em.create(AccountEntity, {
+            workspace,
+            type: A.FACEBOOK_PAGE,
+            externalId: `page-${suffix}`,
+            name: 'Lumi Cũ',
+            slug: `lumi-${suffix}`,
+            accessToken: '',
+            deleted: true,
+            deletedAt: new Date(),
+        });
+        const chatbot = await em.findOneOrFail(ChatbotEntity, { workspace });
+        for (const name of ['Diệp', 'Quyên']) {
+            const senderId = `${name}-${suffix}`;
+            const contactPoint = em.create(ContactPointEntity, {
+                workspace,
+                customer: em.getReference(CustomerEntity, ids[name]),
+                platform: A.FACEBOOK_PAGE,
+                externalSenderId: senderId,
+            });
+            const conversation = em.create(ConversationEntity, {
+                chatbot,
+                account: unlinked,
+                contactPoint,
+                senderId,
+            } as Partial<ConversationEntity> as ConversationEntity);
+            em.create(MessageEntity, {
+                conversation,
+                direction: ENUM_MESSAGE_DIRECTION.INBOUND,
+                authorType: ENUM_MESSAGE_AUTHOR.USER,
+                authorId: senderId,
+                text: 'shop ơi',
+                dateSent: ago(1),
+            } as Partial<MessageEntity> as MessageEntity);
+        }
+        await em.flush();
+
+        const audience = {
+            ...offer.audience,
+            onlyCustomerIds: [ids['Diệp'], ids['Quyên']],
+        };
+        const preview = await http(ctx.app)
+            .post(
+                `${wsBase(ctx.base)}/${workspaceId}/marketing/audiences/preview`
+            )
+            .set(...auth())
+            .send(audience);
+        expect(preview.body.data.count).toBe(1);
+
+        await inRequest(() =>
+            sends().create(workspaceId, {
+                ...offer,
+                name: 'Không qua trang đã gỡ',
+                audience,
+            })
+        );
+        const [diep] = await ledger('Diệp');
+        expect(diep.conversation?.id).toBe(conversationOf['Diệp']);
+        expect(await ledger('Quyên')).toEqual([]);
+    });
+
     it('filters Đã gửi by stage and on/off, and sorts by results', async () => {
         const em = ctx.app.get(EntityManager).fork();
         const workspace = em.getReference(WorkspaceEntity, workspaceId);
