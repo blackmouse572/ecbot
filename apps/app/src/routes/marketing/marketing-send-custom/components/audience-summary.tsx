@@ -220,8 +220,9 @@ export const AudienceSummary: FC<AudienceSummaryProps> = ({ form }) => {
                       >
                         {on
                           ? pickedOf(
-                              picking
-                                ? (preview?.pages.find(
+                              // Still loading: the total, not 0 ticked.
+                              picking && preview
+                                ? (preview.pages.find(
                                     (p) => p.accountId === row.accountId,
                                   )?.count ?? 0)
                                 : undefined,

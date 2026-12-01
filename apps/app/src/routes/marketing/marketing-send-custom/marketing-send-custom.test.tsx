@@ -15,6 +15,8 @@ const previewed = vi.hoisted(() => vi.fn());
 const handleSuccess = vi.hoisted(() => vi.fn());
 const matched = vi.hoisted(() => ({ count: 186 }));
 const listed = vi.hoisted(() => vi.fn());
+// The pick-adjusted preview has not come back yet.
+const pickPending = vi.hoisted(() => ({ on: false }));
 
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "lumi" }),
@@ -33,6 +35,10 @@ vi.mock("@/hooks/api/marketing-sends", () => ({
     previewed(body);
     // Unticking a customer of Lumi Outlet leaves 31 of its 32.
     const picking = JSON.stringify(body).includes("CustomerIds");
+
+    if (picking && pickPending.on) {
+      return { preview: undefined, isLoading: true, isError: false };
+    }
 
     return {
       preview: {
@@ -170,6 +176,7 @@ describe("MarketingSendCustom", () => {
   });
 
   beforeEach(() => {
+    pickPending.on = false;
     vi.clearAllMocks();
     matched.count = 186;
     draft.mockResolvedValue({ text: "Chào {name}, bạn còn quan tâm không?" });
@@ -258,6 +265,22 @@ describe("MarketingSendCustom", () => {
     click("Xong");
 
     expect(await screen.findByText("31/32")).toBeTruthy();
+  });
+
+  it("keeps a page's total while its ticked count is still loading", async () => {
+    pickPending.on = true;
+    renderIt();
+    click("Hỏi giá chưa mua");
+    await screen.findByTestId("custom-audience-count");
+
+    click("Xem khách trên Facebook: Lumi Outlet");
+    await screen.findByText("Khách sẽ nhận tin");
+    const [, lan] = screen.getAllByRole("checkbox");
+    fireEvent.click(lan);
+    click("Xong");
+
+    expect(await screen.findByText("32")).toBeTruthy();
+    expect(screen.queryByText("0/32")).toBeNull();
   });
 
   it("stays on Gửi cho ai until each row has a value", async () => {

@@ -27,7 +27,6 @@ describe("MessagePreview", () => {
     expect(preview.dataset.channel).toBe("FACEBOOK_PAGE");
     expect(screen.getByText("Nhận mã")).toBeTruthy();
 
-    // Without buttons the channels still look different: the chat changes.
     pick("Instagram");
     expect(preview.dataset.channel).toBe("INSTAGRAM_PAGE");
     expect(screen.getByText("Nhận mã")).toBeTruthy();
@@ -36,5 +35,23 @@ describe("MessagePreview", () => {
     expect(preview.dataset.channel).toBe("ZALO_PAGE");
     expect(screen.queryByText("Nhận mã")).toBeNull();
     expect(screen.getByText("Xem sản phẩm: lumi.vn/serum-c")).toBeTruthy();
+  });
+
+  it("draws each channel differently even without buttons", () => {
+    render(<MessagePreview text="Chào {name}" buttons={[]} />);
+
+    const look = () => ({
+      chat: screen.getByTestId("message-preview").className,
+      bubble: screen.getByText("Chào Ngọc Anh").className,
+    });
+    const facebook = look();
+    pick("Instagram");
+    const instagram = look();
+    pick("Zalo");
+    const zalo = look();
+
+    expect(instagram.bubble).not.toBe(facebook.bubble);
+    expect(zalo.bubble).not.toBe(facebook.bubble);
+    expect(zalo.chat).not.toBe(facebook.chat);
   });
 });

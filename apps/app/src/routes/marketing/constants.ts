@@ -253,21 +253,22 @@ export const MARKETING_PREVIEW_CHANNELS = [
 /**
  * Xem trước: how each channel's chat draws a message from the page, so the
  * preview changes with the channel even when the message has no buttons.
- * The colours are the channels' own, not ours.
+ * The colours are the channels' own light chat, not ours, so they stay
+ * the same in dark mode.
  */
 export const MARKETING_PREVIEW_CHAT: Record<
   (typeof MARKETING_PREVIEW_CHANNELS)[number],
   { chat: string; bubble: string; buttons: string; button: string }
 > = {
   FACEBOOK_PAGE: {
-    chat: "bg-ui-bg-base",
+    chat: "bg-white",
     bubble: "rounded-[18px] bg-[#f0f0f0] text-[#050505]",
     buttons:
       "divide-y divide-[#e4e6eb] overflow-hidden rounded-[14px] border border-[#e4e6eb] bg-white",
     button: "text-[#0866ff]",
   },
   INSTAGRAM_PAGE: {
-    chat: "bg-ui-bg-base",
+    chat: "bg-white",
     bubble: "rounded-[22px] bg-[#efefef] text-black",
     buttons: "flex flex-col gap-y-1",
     button: "rounded-xl border border-[#dbdbdb] bg-white text-black",
