@@ -991,6 +991,7 @@
       "empty": "Đưa các cuộc trò chuyện cũ của trang này vào Ecbot.",
       "start": "Nhập",
       "started": "Đã bắt đầu nhập. Việc nhập chạy khi kênh có agent.",
+      "startFailed": "Chưa bắt đầu nhập được. Bạn thử lại sau ít phút nhé.",
       "progress": "{{done}} / {{total}} cuộc trò chuyện",
       "newCustomers_other": "{{value}} khách mới",
       "range_other": "{{count}} ngày gần nhất (từ {{since}})",

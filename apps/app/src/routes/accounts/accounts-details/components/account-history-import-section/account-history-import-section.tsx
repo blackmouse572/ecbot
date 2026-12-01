@@ -120,7 +120,7 @@ const StartImport: FC<{ accountId: string }> = ({ accountId }) => {
       { accountId, days },
       {
         onSuccess: () => toast.success(t("accounts.historyImport.started")),
-        onError: () => toast.error(t("accounts.create.import.failed")),
+        onError: () => toast.error(t("accounts.historyImport.startFailed")),
       },
     );
 

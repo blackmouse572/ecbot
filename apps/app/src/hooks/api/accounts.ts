@@ -21,7 +21,6 @@ import {
   type AccountControllerListV1Data,
   type AccountControllerListV1Response,
   type AccountGetDetailResponseDto,
-  type AccountHistoryImportResponseDto,
   type HistoryImportStartRequestDto,
   type AccountLinkRequestDto,
   type AccountProvisionApiChannelRequestDto,
@@ -191,8 +190,6 @@ export const useLinkAccount = () => {
     },
   });
 };
-
-export type { AccountHistoryImportResponseDto };
 
 /** Start importing a channel's old messages from the last `days` days. */
 export const useStartHistoryImport = () => {

@@ -47,13 +47,18 @@ export const ImportStep: FC<Props> = ({ accounts, onDone }) => {
   const [days, setDays] = useState<HistoryImportDays>(
     DEFAULT_HISTORY_IMPORT_DAYS,
   );
-  const { mutateAsync, isPending } = useStartHistoryImport();
+  const { mutateAsync } = useStartHistoryImport();
+  // One mutation's isPending tracks only its latest call, not the whole batch.
+  const [submitting, setSubmitting] = useState(false);
 
   const handleContinue = async () => {
+    if (submitting) return;
     if (choice === "import") {
+      setSubmitting(true);
       const results = await Promise.allSettled(
         accounts.map((account) => mutateAsync({ accountId: account.id, days })),
       );
+      setSubmitting(false);
       if (results.some((result) => result.status === "rejected")) {
         toast.error(t("accounts.create.import.failed"));
       }
@@ -73,7 +78,7 @@ export const ImportStep: FC<Props> = ({ accounts, onDone }) => {
         <Button
           type="button"
           className="shrink-0"
-          isLoading={isPending}
+          isLoading={submitting}
           onClick={handleContinue}
         >
           {t("actions.continued")}

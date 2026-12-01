@@ -970,6 +970,7 @@
       "empty": "Bring this Page's past conversations into Ecbot.",
       "start": "Import",
       "started": "Import started. It runs once the channel has an agent.",
+      "startFailed": "Could not start the import. Try again in a moment.",
       "progress": "{{done}} / {{total}} conversations",
       "newCustomers_one": "{{value}} new customer",
       "newCustomers_other": "{{value}} new customers",

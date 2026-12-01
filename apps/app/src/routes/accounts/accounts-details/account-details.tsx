@@ -1,3 +1,4 @@
+import { historyImportPollMs } from "@/components/account-history-import";
 import { useAccount } from "@/hooks/api";
 import { TwoColumnPageSkeleton } from "@repo/ui/common-components";
 import { SingleColumnPage, TwoColumnPage } from "@repo/ui/layout";
@@ -9,7 +10,6 @@ import { AccountHistoryImportSection } from "./components/account-history-import
 import { AccountGeneralSection } from "./components/account-general-section/account-general-section";
 import { AccountSummarySection } from "./components/account-summary-section/account-summary-section";
 import { AccountWebsiteWidgetSection } from "./components/account-website-widget-section/account-website-widget-section";
-import { ACTIVE_IMPORT, IMPORT_POLL_MS } from "./constants";
 import type { accountDetailsLoader } from "./loader";
 
 export function AccountDetails() {
@@ -22,11 +22,7 @@ export function AccountDetails() {
     initialData: initialData,
     // Follow a running import; stop once it settles.
     refetchInterval: (query) =>
-      ACTIVE_IMPORT.has(
-        (query.state.data as A)?.data?.historyImport?.status ?? "",
-      )
-        ? IMPORT_POLL_MS
-        : false,
+      historyImportPollMs([(query.state.data as A)?.data?.historyImport]),
   });
 
   if (isLoading || !account) {

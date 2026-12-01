@@ -1,4 +1,8 @@
-import type { AccountGetDetailResponseDto } from "@repo/client";
+import { CHANNELS } from "@/components/platform-icon/channel-catalog";
+import type {
+  AccountGetDetailResponseDto,
+  AccountHistoryImportResponseDto,
+} from "@repo/client";
 
 /** How far back an import can reach, in days; the API accepts only these. */
 export const HISTORY_IMPORT_DAYS = [30, 90, 180] as const;
@@ -14,8 +18,34 @@ const IMPORTABLE_TYPES: ReadonlySet<AccountGetDetailResponseDto["type"]> =
 export const canImportHistory = (type: AccountGetDetailResponseDto["type"]) =>
   IMPORTABLE_TYPES.has(type);
 
-/** Connect-dialog platforms whose channels can import old messages. */
-const IMPORTING_PLATFORMS: ReadonlySet<string> = new Set(["FACEBOOK_ACCOUNT"]);
-
+/** Whether the connect dialog shows its Import step for this platform. */
 export const platformImportsHistory = (platform?: string | null) =>
-  !!platform && IMPORTING_PLATFORMS.has(platform);
+  CHANNELS.some((c) => c.connectAs === platform && c.importsHistory);
+
+/**
+ * How often a page showing an import refetches it, per status. Waiting for an
+ * agent can last days, so it polls slowly; settled imports do not poll.
+ */
+export const HISTORY_IMPORT_POLL_MS: Record<
+  AccountHistoryImportResponseDto["status"],
+  number | false
+> = {
+  RUNNING: 10_000,
+  PAUSED: 60_000,
+  WAITING_AGENT: 60_000,
+  FULL: false,
+  DONE: false,
+  FAILED: false,
+};
+
+/** The fastest poll any of these imports needs, or false when all settled. */
+export const historyImportPollMs = (
+  imports: (AccountHistoryImportResponseDto | null | undefined)[],
+): number | false => {
+  const intervals = imports.flatMap((item) => {
+    const ms = item ? HISTORY_IMPORT_POLL_MS[item.status] : false;
+    return ms === false ? [] : [ms];
+  });
+
+  return intervals.length ? Math.min(...intervals) : false;
+};

@@ -1,3 +1,4 @@
+import { historyImportPollMs } from "@/components/account-history-import";
 import { IconPlugConnected } from "@tabler/icons-react";
 import { Button, Container, Heading, usePrompt } from "@medusajs/ui";
 import { useMemo, useState } from "react";
@@ -44,6 +45,14 @@ export const AccountListTable = () => {
     },
     {
       initialData,
+      // Keep the Nhập tin column current while any import is moving.
+      refetchInterval: (query) =>
+        historyImportPollMs(
+          // The list response types its rows loosely; they are list DTOs.
+          ((query.state.data?.data ?? []) as AccountListResponseDto[]).map(
+            (account) => account.historyImport,
+          ),
+        ),
     },
   );
   // Personal profiles are hidden, not deleted. The server total stays as is,
