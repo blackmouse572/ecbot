@@ -11,6 +11,8 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 const draft = vi.hoisted(() => vi.fn());
 const create = vi.hoisted(() => vi.fn());
 const customersQuery = vi.hoisted(() => vi.fn());
+// The send Nhân bản copies, when the URL names one.
+const copied = vi.hoisted(() => ({ send: undefined as unknown }));
 
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "lumi" }),
@@ -54,6 +56,11 @@ vi.mock("@/hooks/api/marketing-sends", () => ({
   },
   useDraftMarketingSend: () => ({ mutateAsync: draft, isPending: false }),
   useCreateMarketingSend: () => ({ mutateAsync: create, isPending: false }),
+  useMarketingSend: (_ws: string, id: string) => ({
+    send: id ? copied.send : undefined,
+    isLoading: false,
+    isError: false,
+  }),
 }));
 
 vi.mock("@/components/modals", () => {
@@ -125,6 +132,7 @@ describe("MarketingSendCreate", () => {
   });
 
   beforeEach(() => {
+    copied.send = undefined;
     draft.mockReset();
     create.mockReset();
     draft.mockResolvedValue({
@@ -336,5 +344,26 @@ describe("MarketingSendCreate", () => {
 
     expect(screen.getAllByText("Không có việc này").length).toBeGreaterThan(0);
     expect(draft).not.toHaveBeenCalled();
+  });
+  it("fills in the send being copied, without drafting again", async () => {
+    copied.send = {
+      id: "s1",
+      name: "Giảm 10% tuần này",
+      mode: "ONCE",
+      text: "Chào {name}, shop giảm 10% tuần này.",
+      preset: "ASKED_PRICE",
+    };
+    renderAt("ASKED_PRICE?from=s1");
+
+    fireEvent.click(screen.getByRole("button", { name: "Gửi ngay" }));
+
+    await waitFor(() => expect(create).toHaveBeenCalled());
+    expect(draft).not.toHaveBeenCalled();
+    expect(create).toHaveBeenCalledWith({
+      preset: "ASKED_PRICE",
+      name: "Giảm 10% tuần này (bản sao)",
+      mode: "ONCE",
+      text: "Chào {name}, shop giảm 10% tuần này.",
+    });
   });
 });

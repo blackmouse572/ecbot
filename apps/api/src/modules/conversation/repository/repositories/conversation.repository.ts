@@ -135,6 +135,30 @@ export class ConversationRepository extends DatabaseRepository<ConversationEntit
         };
     }
 
+    /** Conversations with a customer who wrote in them since `since`. */
+    async findIdsWithCustomerMessageSince(since: Date): Promise<string[]> {
+        const rows: { id: string }[] = await this.em.getConnection().execute(
+            `
+            SELECT conv.id
+            FROM conversations conv
+            JOIN contact_points cp
+                ON cp.id = conv.contact_point_id AND cp.customer_id IS NOT NULL
+            WHERE conv.deleted_at IS NULL
+                AND conv.last_message_at >= ?
+                AND EXISTS (
+                    SELECT 1 FROM messages m
+                    WHERE m.conversation_id = conv.id
+                        AND m.direction = 'INBOUND'
+                        AND m.deleted_at IS NULL
+                        AND m.date_sent >= ?
+                )
+            ORDER BY conv.last_message_at
+            `,
+            [since, since]
+        );
+        return rows.map(row => row.id);
+    }
+
     /**
      * Per customer: how many conversations they have and on which channels.
      * Joined via chatbots so only the given workspace is counted.

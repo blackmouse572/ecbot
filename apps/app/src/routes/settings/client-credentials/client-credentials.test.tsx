@@ -3,7 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@medusajs/ui";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Actions the signed-in member holds on CLIENT_CREDENTIAL. "manage" stands
@@ -61,8 +61,10 @@ const renderPage = () =>
   render(
     <QueryClientProvider client={new QueryClient()}>
       <TooltipProvider>
-        <MemoryRouter>
-          <ClientCredentials />
+        <MemoryRouter initialEntries={["/kunmart/settings/api-keys"]}>
+          <Routes>
+            <Route path="/:workspaceSlug/*" element={<ClientCredentials />} />
+          </Routes>
         </MemoryRouter>
       </TooltipProvider>
     </QueryClientProvider>,
@@ -105,7 +107,9 @@ describe("API keys page", () => {
       "Status",
       "Created",
     ]);
-    expect(screen.getByText("Ada")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Ada/ }).getAttribute("href")).toBe(
+      "/kunmart/settings/members/u1",
+    );
   });
 
   it("tells members without permission who can create keys", () => {

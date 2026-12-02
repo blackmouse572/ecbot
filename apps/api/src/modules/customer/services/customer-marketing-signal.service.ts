@@ -1,5 +1,8 @@
 import { ProductGroupRepository } from '@app/modules/order/repository/repositories/product-group.repository';
+import { OrderService } from '@app/modules/order/services/order.service';
+import { ToolInvocationRepository } from '@app/modules/tool/repository/repositories/tool-invocation.repository';
 import { Injectable, Logger } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 import {
     CUSTOMER_MARKETING_DEFER_DAYS,
     CUSTOMER_MARKETING_HOSTILE_MAX_AGE_DAYS,
@@ -11,7 +14,9 @@ import {
 } from '../enums/customer-marketing.enum';
 import { ICustomerMarketingChangeContext } from '../interfaces/customer-marketing.interface';
 import {
+    ICustomerClassifierToolCall,
     ICustomerMarketingSignal,
+    ICustomerPurchaseSignal,
     ICustomerMarketingSignalProductGroup,
     ICustomerMarketingSignalTarget,
 } from '../interfaces/customer-marketing-signal.interface';
@@ -21,6 +26,12 @@ import { CustomerMarketingService } from './customer-marketing.service';
 import { CustomerProductMarketingService } from './customer-product-marketing.service';
 
 const DAY_MS = 86_400_000;
+
+// The classifier reads the newest successful tool calls, cut short: enough
+// to see a booking code and its status.
+const TOOL_CALLS_MAX = 20;
+const TOOL_CALL_INPUT_MAX_LEN = 500;
+const TOOL_CALL_OUTPUT_MAX_LEN = 1000;
 
 // Written in this order: an intent is kept once per message and product
 // group, so a price question must land before interest in the same group.
@@ -46,8 +57,83 @@ export class CustomerMarketingSignalService {
         private readonly marketingService: CustomerMarketingService,
         private readonly eventRepository: MarketingEventRepository,
         private readonly productGroupRepository: ProductGroupRepository,
-        private readonly reactionRepository: CustomerProductReactionRepository
+        private readonly reactionRepository: CustomerProductReactionRepository,
+        private readonly toolInvocationRepository: ToolInvocationRepository,
+        // OrderModule imports this module, so OrderService is looked up lazily.
+        private readonly moduleRef: ModuleRef
     ) {}
+
+    /** The newest tool calls that succeeded in a conversation, oldest first. */
+    async listToolCalls(
+        conversationId: string
+    ): Promise<ICustomerClassifierToolCall[]> {
+        const rows =
+            await this.toolInvocationRepository.findSuccessfulByConversation(
+                conversationId,
+                TOOL_CALLS_MAX
+            );
+        return rows.reverse().map(row => ({
+            id: row.id,
+            createdAt: row.createdAt,
+            name: row.actionName ?? '',
+            input: JSON.stringify(row.inputArgs ?? {}).slice(
+                0,
+                TOOL_CALL_INPUT_MAX_LEN
+            ),
+            output: this.toolOutputText(row.outputResult).slice(
+                0,
+                TOOL_CALL_OUTPUT_MAX_LEN
+            ),
+        }));
+    }
+
+    /**
+     * Records each booking or order the classifier read from a tool call as a
+     * purchase (Mua 1 lần). Returns how many were recorded; a failed one is
+     * skipped.
+     */
+    async applyPurchases(
+        customerId: string,
+        conversationId: string,
+        toolCalls: ICustomerClassifierToolCall[],
+        purchases: ICustomerPurchaseSignal[]
+    ): Promise<number> {
+        const orderService = this.moduleRef.get(OrderService, {
+            strict: false,
+        });
+        let applied = 0;
+        for (const purchase of purchases) {
+            const call = toolCalls[purchase.tool_call_index];
+            if (!call) continue;
+            try {
+                await orderService.recordToolPurchase(customerId, {
+                    conversationId,
+                    code: purchase.code ?? '',
+                    summary: purchase.summary || call.name,
+                    orderedAt: call.createdAt,
+                });
+                applied++;
+            } catch (error: unknown) {
+                this.logger.warn(
+                    `purchase from tool call ${call.id} failed customer=${customerId}: ` +
+                        `${(error as Error).message}`
+                );
+            }
+        }
+        return applied;
+    }
+
+    // MCP tools return [{ text }]: the text is what the tool said.
+    private toolOutputText(output: unknown): string {
+        if (typeof output === 'string') return output;
+        if (
+            Array.isArray(output) &&
+            output.every(part => typeof part?.text === 'string')
+        ) {
+            return output.map(part => part.text).join('\n');
+        }
+        return JSON.stringify(output ?? null);
+    }
 
     async listProductGroups(
         workspaceId: string

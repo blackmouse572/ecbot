@@ -1631,6 +1631,12 @@
     "list": {
       "noRecordsTitle": "No members yet",
       "noRecordsMessage": "Invite your teammates to manage conversations and agents together."
+    },
+    "detail": {
+      "changeRole": "Change role",
+      "viewRole": "View role",
+      "info": "Details",
+      "role": "Role"
     }
   },
   "roles": {
@@ -4298,6 +4304,11 @@
         "errors": {
           "name": "Enter a name"
         }
+      },
+      "duplicate": {
+        "action": "Duplicate",
+        "name": "{{name}} (copy)",
+        "one": "Pick 1 send to duplicate"
       },
       "turnOff": {
         "action": "Turn off auto-send",

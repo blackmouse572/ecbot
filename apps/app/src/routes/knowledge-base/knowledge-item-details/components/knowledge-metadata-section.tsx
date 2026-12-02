@@ -69,7 +69,7 @@ export const KnowledgeMetadataSection = ({
         )}
         {item.updatedBy && (
           <SectionRow
-            title={t("fields.createdBy")}
+            title={t("fields.updatedBy")}
             value={<UserLink {...item.updatedBy} />}
           />
         )}

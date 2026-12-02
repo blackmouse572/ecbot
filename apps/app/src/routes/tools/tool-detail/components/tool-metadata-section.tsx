@@ -3,7 +3,7 @@ import { Section, SectionRow } from "@repo/ui/common-components";
 import type { ToolResponseDto } from "@repo/client";
 import { useDate } from "@/hooks/use-date";
 import { useTranslation } from "react-i18next";
-import { By } from "@/components/common";
+import { UserLink } from "@/components/common";
 
 type ToolMetadataSectionProps = {
   item: ToolResponseDto;
@@ -32,7 +32,7 @@ export const ToolMetadataSection = ({
         {item.createdBy && (
           <SectionRow
             title={t("fields.createdBy")}
-            value={<By id={item.createdBy.id} />}
+            value={<UserLink {...item.createdBy} />}
           />
         )}
         {item.updatedAt && (
@@ -44,7 +44,7 @@ export const ToolMetadataSection = ({
         {item.updatedBy && (
           <SectionRow
             title={t("fields.updatedBy")}
-            value={<By id={item.updatedBy.id} />}
+            value={<UserLink {...item.updatedBy} />}
           />
         )}
       </Section>

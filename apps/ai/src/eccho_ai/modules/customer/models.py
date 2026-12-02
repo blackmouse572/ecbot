@@ -1,10 +1,9 @@
 """Pydantic schemas for the analytical Customer-tag classifier (#170)."""
 from typing import Literal
 
-from pydantic import BaseModel, Field, ValidationError, field_validator
+from pydantic import BaseModel, Field, ValidationError, ValidationInfo, field_validator
 
 from eccho_ai.llm.usage import TokenUsage
-
 
 # ----- Request -----
 
@@ -29,6 +28,15 @@ class ClassifierTagDef(BaseModel):
 class ClassifierProductGroup(BaseModel):
     id: str
     name: str
+
+
+class ClassifierToolCall(BaseModel):
+    """A tool call that succeeded in the conversation, as apps/api sends it."""
+
+    name: str = Field(..., description="The tool action's name, e.g. create_reservation.")
+    input: str = Field(default="", description="The arguments as JSON, cut short.")
+    output: str = Field(default="", description="What the tool returned, cut short.")
+    ts: str = Field(..., description="ISO-8601 timestamp.")
 
 
 class ClassifyRequest(BaseModel):
@@ -65,6 +73,10 @@ class ClassifyRequest(BaseModel):
         default_factory=list,
         description="The shop's product groups, for the marketing signals.",
     )
+    tool_calls: list[ClassifierToolCall] = Field(
+        default_factory=list,
+        description="Oldest-first tool calls that succeeded in this conversation.",
+    )
 
 
 # ----- Response -----
@@ -99,6 +111,20 @@ class MarketingSignal(BaseModel):
     )
 
 
+class Purchase(BaseModel):
+    """A tool call that placed a booking or an order for the customer."""
+
+    tool_call_index: int = Field(..., description="The #number of the tool call.")
+    code: str = Field(
+        default="",
+        description="The booking or order code exactly as the tool returned it, or empty.",
+    )
+    summary: str = Field(
+        default="",
+        description="What was booked or ordered, in the conversation's language, short.",
+    )
+
+
 class ClassifyResponse(BaseModel):
     """Schema bound to LangChain's `with_structured_output` for the LLM."""
 
@@ -118,18 +144,23 @@ class ClassifyResponse(BaseModel):
         default_factory=list,
         description="What the customer said that moves their marketing labels.",
     )
+    purchases: list[Purchase] = Field(
+        default_factory=list,
+        description="Tool calls that placed a booking or an order for the customer.",
+    )
 
-    @field_validator("marketing_signals", mode="before")
+    @field_validator("marketing_signals", "purchases", mode="before")
     @classmethod
-    def _drop_malformed_signals(cls, items: object) -> object:
+    def _drop_malformed_items(cls, items: object, info: ValidationInfo) -> object:
         # One item the model fills wrong costs only itself, not the tags and
         # summary of the whole answer.
         if not isinstance(items, list):
             return items
+        model = MarketingSignal if info.field_name == "marketing_signals" else Purchase
         kept = []
         for item in items:
             try:
-                kept.append(MarketingSignal.model_validate(item))
+                kept.append(model.model_validate(item))
             except ValidationError:
                 continue
         return kept

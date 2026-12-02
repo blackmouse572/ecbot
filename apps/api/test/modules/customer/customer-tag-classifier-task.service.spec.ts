@@ -27,6 +27,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
     const messageRepository = {
         findByConversation: jest.fn(),
         findByConversationSince: jest.fn(),
+        findLatestInbound: jest.fn(),
     };
     const customerRepository = { updateEntity: jest.fn() };
     const customerTagService = { findAllByWorkspace: jest.fn() };
@@ -44,6 +45,8 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
     const marketingSignalService = {
         listProductGroups: jest.fn(),
         apply: jest.fn(),
+        listToolCalls: jest.fn(),
+        applyPurchases: jest.fn(),
     };
     const httpService = { post: jest.fn() };
     const configService = {
@@ -92,10 +95,15 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
                 dateSent: new Date('2026-06-15T11:55:00Z'),
             },
         ]);
+        messageRepository.findLatestInbound.mockResolvedValue({
+            dateSent: lastMessageAt,
+        });
         customerTagService.findAllByWorkspace.mockResolvedValue([]);
         customerTagAssignmentService.listByCustomer.mockResolvedValue([]);
         marketingSignalService.listProductGroups.mockResolvedValue([]);
         marketingSignalService.apply.mockResolvedValue(0);
+        marketingSignalService.listToolCalls.mockResolvedValue([]);
+        marketingSignalService.applyPurchases.mockResolvedValue(0);
         httpService.post.mockReturnValue(
             classifierResponse({
                 tags_to_add: [],
@@ -185,6 +193,58 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         );
     });
 
+    // A booking or order tool call that succeeded moves the customer to
+    // Mua 1 lần: the classifier reads the tool calls, the API records it.
+    it('sends the tool calls that succeeded and records the purchases read from them', async () => {
+        const ranAt = new Date('2026-06-15T11:56:00Z');
+        const toolCalls = [
+            {
+                id: 'inv-1',
+                createdAt: ranAt,
+                name: 'create_reservation',
+                input: '{"partySize":10}',
+                output: '{"code":"MOC-WNF5"}',
+            },
+        ];
+        marketingSignalService.listToolCalls.mockResolvedValue(toolCalls);
+        const purchases = [
+            { tool_call_index: 0, code: 'MOC-WNF5', summary: 'Đặt bàn' },
+        ];
+        httpService.post.mockReturnValue(classifierResponse({ purchases }));
+
+        await service.handle(dto() as any, 0);
+
+        expect(marketingSignalService.listToolCalls).toHaveBeenCalledWith(
+            'conv-1'
+        );
+        const [, body] = httpService.post.mock.calls[0];
+        expect(body.tool_calls).toEqual([
+            {
+                name: 'create_reservation',
+                input: '{"partySize":10}',
+                output: '{"code":"MOC-WNF5"}',
+                ts: ranAt.toISOString(),
+            },
+        ]);
+        expect(marketingSignalService.applyPurchases).toHaveBeenCalledWith(
+            'cust-1',
+            'conv-1',
+            toolCalls,
+            purchases
+        );
+    });
+
+    it('records no purchases when an older AI service returns none', async () => {
+        await service.handle(dto() as any, 0);
+
+        expect(marketingSignalService.applyPurchases).toHaveBeenCalledWith(
+            'cust-1',
+            'conv-1',
+            [],
+            []
+        );
+    });
+
     // #500: the 90-day backfill reads marketing labels only.
     describe('classifyMarketing', () => {
         const since = new Date('2026-03-17T00:00:00Z');
@@ -265,12 +325,10 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
 
     it('skips all classifier side effects when the live snapshot is stale', async () => {
         // This live check is the final guard for the intentionally non-atomic
-        // list/delete/enqueue scheduling sequence.
-        conversationRepository.findOneById.mockResolvedValue(
-            liveConversation({
-                lastMessageAt: new Date('2026-06-15T12:30:00Z'),
-            })
-        );
+        // list/delete/enqueue scheduling sequence: the customer wrote again.
+        messageRepository.findLatestInbound.mockResolvedValue({
+            dateSent: new Date('2026-06-15T12:30:00Z'),
+        });
 
         await service.handle(dto() as any, 0);
 
@@ -279,6 +337,23 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         expect(customerTagAssignmentService.remove).not.toHaveBeenCalled();
         expect(customerRepository.updateEntity).not.toHaveBeenCalled();
         expect(marketingSignalService.apply).not.toHaveBeenCalled();
+    });
+
+    // The bot answers seconds after the customer, which moves lastMessageAt.
+    // Only a new customer message makes the queued run stale.
+    it('still runs after a bot or staff reply moved lastMessageAt', async () => {
+        conversationRepository.findOneById.mockResolvedValue(
+            liveConversation({
+                lastMessageAt: new Date('2026-06-15T12:00:09Z'),
+            })
+        );
+
+        await service.handle(dto() as any, 0);
+
+        expect(messageRepository.findLatestInbound).toHaveBeenCalledWith(
+            'conv-1'
+        );
+        expect(httpService.post).toHaveBeenCalled();
     });
 
     it('filters handoff tags before calling the classifier and never assigns them', async () => {

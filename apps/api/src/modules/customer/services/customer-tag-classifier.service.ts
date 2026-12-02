@@ -1,10 +1,12 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import { CloudTasksQueueClient } from '@app/worker/cloud-tasks-queue.client';
 import { ConversationRepository } from '@app/modules/conversation/repository/repositories/conversation.repository';
+import { MessageRepository } from '@app/modules/conversation/repository/repositories/message.repository';
 import {
     CUSTOMER_TAG_CLASSIFIER_DEBOUNCE_MS,
     CUSTOMER_TAG_CLASSIFIER_QUEUE,
+    CUSTOMER_TAG_CLASSIFIER_RERUN_MAX_DAYS,
     ENUM_CUSTOMER_TAG_CLASSIFIER_PROCESS,
 } from '../constants/customer-tag-classifier.constant';
 
@@ -18,9 +20,11 @@ import {
  *  - `scheduleOnResolved`: fires immediately when a conversation is resolved,
  *    again replacing any pending debounced job.
  *
- * `snapshotKey` is computed from `lastMessageAt + status`. The processor will
- * re-check this against the live conversation before classifying, so an
- * out-of-band update between schedule + run is treated as "stale" and skipped.
+ * `snapshotKey` is computed from the customer's latest message + status. The
+ * processor re-checks it against the live conversation before classifying, so
+ * a newer customer message between schedule and run makes it "stale" and it
+ * is skipped. Bot and staff replies do not: they come seconds after the
+ * customer's message and would skip every run.
  */
 @Injectable()
 export class CustomerTagClassifierService {
@@ -28,7 +32,8 @@ export class CustomerTagClassifierService {
 
     constructor(
         private readonly cloudTasksClient: CloudTasksQueueClient,
-        private readonly conversationRepository: ConversationRepository
+        private readonly conversationRepository: ConversationRepository,
+        private readonly messageRepository: MessageRepository
     ) {}
 
     /**
@@ -51,7 +56,9 @@ export class CustomerTagClassifierService {
         const conv =
             await this.conversationRepository.findOneById(conversationId);
         if (!conv) return null;
-        return this.buildSnapshotKey(conv.lastMessageAt, conv.status);
+        const latestInbound =
+            await this.messageRepository.findLatestInbound(conversationId);
+        return this.buildSnapshotKey(latestInbound?.dateSent, conv.status);
     }
 
     private async clearExisting(conversationId: string): Promise<void> {
@@ -118,10 +125,15 @@ export class CustomerTagClassifierService {
     }
 
     async scheduleOnResolved(conversationId: string): Promise<void> {
+        await this.scheduleNow(conversationId);
+    }
+
+    /** Runs the classifier now: a resolve, or the sweep catching up. */
+    async scheduleNow(conversationId: string): Promise<void> {
         const snapshotKey = await this.resolveSnapshotKey(conversationId);
         if (!snapshotKey) {
             this.logger.debug(
-                `scheduleOnResolved: conversation ${conversationId} not found`
+                `scheduleNow: conversation ${conversationId} not found`
             );
             return;
         }
@@ -136,8 +148,41 @@ export class CustomerTagClassifierService {
             }
         );
         this.logger.debug(
-            `Scheduled classify (immediate / resolved) conv=${conversationId} key=${snapshotKey}`
+            `Scheduled classify (immediate) conv=${conversationId} key=${snapshotKey}`
         );
+    }
+
+    /**
+     * An admin runs the classifier again on every conversation a customer
+     * wrote in since `since`, after an outage or a fix. Returns how many were
+     * queued.
+     */
+    async rerunSince(since: Date): Promise<number> {
+        const oldest =
+            Date.now() - CUSTOMER_TAG_CLASSIFIER_RERUN_MAX_DAYS * 86_400_000;
+        if (since.getTime() < oldest) {
+            throw new BadRequestException({
+                statusCode: 400,
+                message: 'customerTagClassifier.error.rerunTooOld',
+            });
+        }
+        const ids =
+            await this.conversationRepository.findIdsWithCustomerMessageSince(
+                since
+            );
+        let queued = 0;
+        for (const id of ids) {
+            try {
+                await this.scheduleNow(id);
+                queued++;
+            } catch (error: unknown) {
+                this.logger.warn(
+                    `rerun: queue failed conv=${id}: ${(error as Error).message}`
+                );
+            }
+        }
+        this.logger.log(`rerun since ${since.toISOString()}: queued ${queued}`);
+        return queued;
     }
 
     /** Exposed for the processor's idempotency check. */

@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { MarketingOverviewFunnelDto } from "@/hooks/api/marketing-overview";
-import { JOURNEY_STAGES } from "./constants";
-import { customersAtStage, funnelSeries, rate, sendStatus } from "./utils";
+import { JOURNEY_STAGES, MARKETING_SEND_NAME_MAX } from "./constants";
+import {
+  copyNameOf,
+  customersAtStage,
+  funnelSeries,
+  rate,
+  sendStatus,
+} from "./utils";
 
 const row = (
   platform: MarketingOverviewFunnelDto["platform"],
@@ -60,5 +66,20 @@ describe("rate", () => {
   it("is the part over the whole, and 0 with nothing sent", () => {
     expect(rate(1, 4)).toBe(0.25);
     expect(rate(3, 0)).toBe(0);
+  });
+});
+
+describe("copyNameOf", () => {
+  const format = (name: string) => `${name} (bản sao)`;
+
+  it("adds the copy's part to the name", () => {
+    expect(copyNameOf("Giảm 10%", format)).toBe("Giảm 10% (bản sao)");
+  });
+
+  it("cuts a long name so the copy's part stays within the cap", () => {
+    const name = copyNameOf("x".repeat(MARKETING_SEND_NAME_MAX), format);
+
+    expect(name.length).toBe(MARKETING_SEND_NAME_MAX);
+    expect(name.endsWith(" (bản sao)")).toBe(true);
   });
 });
