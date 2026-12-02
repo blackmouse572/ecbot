@@ -1,15 +1,15 @@
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
-
-vi.mock("@/hooks/api", () => ({ useUser: () => ({ user: undefined }) }));
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { describe, expect, it } from "vitest";
 
 import { UserLink } from "./user-link";
 
 const renderLink = (props: Parameters<typeof UserLink>[0]) =>
   render(
-    <MemoryRouter>
-      <UserLink {...props} />
+    <MemoryRouter initialEntries={["/kunmart/tools/t1"]}>
+      <Routes>
+        <Route path="/:workspaceSlug/*" element={<UserLink {...props} />} />
+      </Routes>
     </MemoryRouter>,
   );
 
@@ -25,5 +25,14 @@ describe("UserLink", () => {
     renderLink({ id: "u1", name: "", email: "lan@shop.vn" });
 
     expect(screen.getByText("lan@shop.vn")).toBeInTheDocument();
+  });
+
+  it("opens the user's member page in this workspace", () => {
+    renderLink({ id: "u1", name: "Lan Nguyen", email: "lan@shop.vn" });
+
+    expect(screen.getByRole("link")).toHaveAttribute(
+      "href",
+      "/kunmart/settings/members/u1",
+    );
   });
 });

@@ -1683,6 +1683,12 @@
     "list": {
       "noRecordsTitle": "Chưa có thành viên nào",
       "noRecordsMessage": "Mời đồng nghiệp để cùng quản lý hội thoại và agent."
+    },
+    "detail": {
+      "changeRole": "Đổi vai trò",
+      "viewRole": "Xem vai trò",
+      "info": "Thông tin",
+      "role": "Vai trò"
     }
   },
   "roles": {
