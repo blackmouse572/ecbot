@@ -142,6 +142,7 @@ Any z-indexed region inside the app shell gets `isolate` (its own stacking conte
 
 - `@medusajs/icons` first: 15px glyphs on a 20px box, `currentColor`. Colour them with `text-ui-fg-*`.
 - `@tabler/icons-react` only for glyphs Medusa lacks, at `size={16}` and `stroke={1.5}` so they match. Don't mix the two sets inside one control group.
+- Play / run: don't use Medusa's `PlayMiniSolid` or `PlaySolid`. Their glyph fills almost the whole 15px box and reads too heavy beside a button label. Use Tabler's `IconPlayerPlayFilled` at `size={14}`, and take the rest of that control's icons (e.g. a split button's `IconChevronDown`) from Tabler too.
 - Channels use their real logos from `apps/app/public/icons/` (Messenger, Instagram, WhatsApp, Threads, Zalo, TikTok, Shopee, Telegram, API channel, website widget). Never recolour or redraw them; pair each with its name the first time it appears on a screen.
 
 ## 7. Motion
