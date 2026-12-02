@@ -8,6 +8,7 @@ import {
     Logger,
 } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
+import { IDatabaseFindAllOptions } from '@app/common/database/interfaces/database.interface';
 import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from 'src/common/pagination/enums/pagination.enum';
 import { ENUM_ACTIVITY_ACTION } from 'src/modules/activity/enums/activity.enum';
 import { ActivityEntity } from 'src/modules/activity/repository/entities/activity.entity';
@@ -26,6 +27,7 @@ import { ENUM_MAINTENANCE_SCRIPT } from '../enums/maintenance.enum';
 import { ENUM_MAINTENANCE_STATUS_CODE_ERROR } from '../enums/maintenance.status-code.enum';
 import {
     IMaintenanceRunMetadata,
+    IMaintenanceRunPage,
     IMaintenanceScript,
 } from '../interfaces/maintenance.interface';
 
@@ -79,6 +81,23 @@ export class MaintenanceService {
                 { excludeExtraneousValues: true }
             );
         });
+    }
+
+    async listRuns(
+        key: ENUM_MAINTENANCE_SCRIPT,
+        options: IDatabaseFindAllOptions
+    ): Promise<IMaintenanceRunPage> {
+        const find = {
+            action: ENUM_ACTIVITY_ACTION.MANAGE,
+            subject: ENUM_POLICY_SUBJECT.UTILITIES,
+            metadata: { script: key },
+        };
+        const [activities, total] = await Promise.all([
+            this.activityService.findAll(find, options),
+            this.activityService.getTotal(find),
+        ]);
+
+        return { runs: activities.map(a => this.mapRun(a)), total };
     }
 
     async run(

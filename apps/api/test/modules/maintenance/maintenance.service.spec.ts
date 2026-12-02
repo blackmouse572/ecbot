@@ -8,7 +8,11 @@ describe('MaintenanceService', () => {
     const admin = { id: 'u1', name: 'Jaden' } as any;
     let webhook: { key: string; supportsDryRun: boolean; run: jest.Mock };
     let tokens: { key: string; supportsDryRun: boolean; run: jest.Mock };
-    let activityService: { createByUser: jest.Mock; findAll: jest.Mock };
+    let activityService: {
+        createByUser: jest.Mock;
+        findAll: jest.Mock;
+        getTotal: jest.Mock;
+    };
     let redisClient: { set: jest.Mock; del: jest.Mock };
 
     const build = (redisAvailable = true) =>
@@ -37,6 +41,7 @@ describe('MaintenanceService', () => {
                 by: admin,
             })),
             findAll: jest.fn().mockResolvedValue([]),
+            getTotal: jest.fn().mockResolvedValue(0),
         };
         redisClient = {
             set: jest.fn().mockResolvedValue('OK'),
@@ -246,6 +251,62 @@ describe('MaintenanceService', () => {
                 },
                 expect.objectContaining({ order: { createdAt: 'DESC' } })
             );
+        });
+    });
+
+    describe('listRuns', () => {
+        it("pages through one script's runs, newest first, with the total", async () => {
+            activityService.findAll.mockResolvedValue([
+                {
+                    createdAt: new Date('2026-12-02T03:41:00.000Z'),
+                    by: admin,
+                    metadata: {
+                        script: ENUM_MAINTENANCE_SCRIPT.ACCOUNT_TOKEN_REENCRYPT,
+                        dryRun: false,
+                        counts: { legacy: 3 },
+                    },
+                },
+                {
+                    createdAt: new Date('2026-12-02T03:30:00.000Z'),
+                    by: admin,
+                    metadata: {
+                        script: ENUM_MAINTENANCE_SCRIPT.ACCOUNT_TOKEN_REENCRYPT,
+                        dryRun: false,
+                        error: 'OAUTH_TOKEN_ENCRYPT_KEY is not set.',
+                    },
+                },
+            ]);
+            activityService.getTotal.mockResolvedValue(12);
+            const options = {
+                paging: { limit: 2, offset: 0 },
+                order: { createdAt: 'DESC' },
+            } as any;
+
+            const page = await build().listRuns(
+                ENUM_MAINTENANCE_SCRIPT.ACCOUNT_TOKEN_REENCRYPT,
+                options
+            );
+
+            const find = {
+                action: ENUM_ACTIVITY_ACTION.MANAGE,
+                subject: ENUM_POLICY_SUBJECT.UTILITIES,
+                metadata: {
+                    script: ENUM_MAINTENANCE_SCRIPT.ACCOUNT_TOKEN_REENCRYPT,
+                },
+            };
+            expect(activityService.findAll).toHaveBeenCalledWith(find, options);
+            expect(activityService.getTotal).toHaveBeenCalledWith(find);
+            expect(page.total).toBe(12);
+            expect(page.runs).toEqual([
+                expect.objectContaining({
+                    counts: { legacy: 3 },
+                    ranAt: new Date('2026-12-02T03:41:00.000Z'),
+                    ranBy: expect.objectContaining({ name: 'Jaden' }),
+                }),
+                expect.objectContaining({
+                    error: 'OAUTH_TOKEN_ENCRYPT_KEY is not set.',
+                }),
+            ]);
         });
     });
 });

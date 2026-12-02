@@ -21826,6 +21826,106 @@ export type MaintenanceAdminControllerListV1Responses = {
 
 export type MaintenanceAdminControllerListV1Response = MaintenanceAdminControllerListV1Responses[keyof MaintenanceAdminControllerListV1Responses];
 
+export type MaintenanceAdminControllerRunsV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        script: 'account-webhook-resubscribe' | 'account-token-reencrypt' | 'rag-private-bucket' | 'builtin-skill';
+    };
+    query?: {
+        /**
+         * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
+         */
+        search?: string;
+        /**
+         * Data per page, max 100
+         */
+        perPage?: number;
+        /**
+         * page number, max 20
+         */
+        page?: number;
+        /**
+         * Order by base on _metadata.pagination.availableOrderBy
+         */
+        orderBy?: string;
+        /**
+         * Order direction base on _metadata.pagination.availableOrderDirection
+         */
+        orderDirection?: 'ASC' | 'DESC';
+    };
+    url: '/api/v1/admin/maintenance/scripts/{script}/runs';
+};
+
+export type MaintenanceAdminControllerRunsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MaintenanceAdminControllerRunsV1Error = MaintenanceAdminControllerRunsV1Errors[keyof MaintenanceAdminControllerRunsV1Errors];
+
+export type MaintenanceAdminControllerRunsV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponsePagingDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: Array<MaintenanceRunResponseDto>;
+    };
+};
+
+export type MaintenanceAdminControllerRunsV1Response = MaintenanceAdminControllerRunsV1Responses[keyof MaintenanceAdminControllerRunsV1Responses];
+
 export type MaintenanceAdminControllerRunV1Data = {
     body: MaintenanceRunRequestDto;
     headers?: {
