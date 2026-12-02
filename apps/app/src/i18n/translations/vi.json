@@ -4311,6 +4311,11 @@
           "name": "Nhập tên"
         }
       },
+      "duplicate": {
+        "action": "Nhân bản",
+        "name": "{{name}} (bản sao)",
+        "one": "Chọn 1 lượt để nhân bản"
+      },
       "turnOff": {
         "action": "Tắt tự gửi",
         "title": "Tắt tự gửi \"{{name}}\"?",

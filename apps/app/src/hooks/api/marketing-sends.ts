@@ -33,12 +33,14 @@ export type {
   MarketingAudienceCustomersRequestDto,
   MarketingAudiencePreviewRequestDto,
   MarketingAudiencePreviewResponseDto,
+  MarketingButtonResponseDto,
   MarketingSendCreateRequestDto,
   MarketingSendDraftRequestDto,
   MarketingSendGetResponseDto,
   MarketingSendListResponseDto,
   MarketingSendReplyResponseDto,
   MarketingSendUpdateRequestDto,
+  MarketingStepResponseDto,
 } from "@repo/client";
 
 export const marketingAudienceKeys = queryKeysFactory("marketing-audience");

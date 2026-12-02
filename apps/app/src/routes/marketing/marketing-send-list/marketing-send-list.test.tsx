@@ -3,22 +3,57 @@ import i18n from "@/i18n";
 import { TooltipProvider } from "@medusajs/ui";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { HelmetProvider } from "react-helmet-async";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 // jsdom has no Element.scroll; _DataTable calls it to reset scroll on page change.
 Element.prototype.scroll = vi.fn();
 
-const state = vi.hoisted(() => ({ params: [] as unknown[] }));
+const state = vi.hoisted(() => ({
+  params: [] as unknown[],
+  batch: vi.fn(),
+}));
 
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "lumi" }),
 }));
 
 vi.mock("@/hooks/api/marketing-sends", () => ({
-  useBatchSetMarketingSendsActive: () => ({ mutateAsync: vi.fn() }),
-  useMarketingSends: (_workspace: string, params: unknown) => {
+  useBatchSetMarketingSendsActive: () => ({ mutateAsync: state.batch }),
+  useMarketingSends: (_workspace: string, params: { page: number }) => {
     state.params.push(params);
+    // Page 2 holds one more auto-send, already off.
+    if (params.page === 2) {
+      return {
+        sends: [
+          {
+            id: "s3",
+            name: "Nhắc khách mua lại",
+            mode: "AUTO",
+            active: false,
+            text: "",
+            imageUrl: null,
+            preset: "REPURCHASE",
+            createdAt: "2026-11-03T09:00:00.000Z",
+            stats: {
+              queued: 0,
+              sent: 0,
+              failed: 0,
+              skipped: 0,
+              replied: 0,
+              ordered: 0,
+              revenue: 0,
+              optedOut: 0,
+              lastSentAt: null,
+            },
+          },
+        ],
+        count: 21,
+        isLoading: false,
+        isError: false,
+      };
+    }
+
     return {
       sends: [
         {
@@ -64,7 +99,7 @@ vi.mock("@/hooks/api/marketing-sends", () => ({
           },
         },
       ],
-      count: 2,
+      count: 21,
       isLoading: false,
       isError: false,
     };
@@ -78,7 +113,16 @@ const renderIt = (path = "/lumi/marketing/sends") =>
     <HelmetProvider>
       <TooltipProvider>
         <MemoryRouter initialEntries={[path]}>
-          <MarketingSendList />
+          <Routes>
+            <Route
+              path="/:workspaceSlug/marketing/sends"
+              element={<MarketingSendList />}
+            />
+            <Route
+              path="/:workspaceSlug/marketing/custom"
+              element={<p>Tạo tuỳ chỉnh</p>}
+            />
+          </Routes>
         </MemoryRouter>
       </TooltipProvider>
     </HelmetProvider>,
@@ -91,6 +135,7 @@ describe("MarketingSendList", () => {
 
   beforeEach(() => {
     state.params = [];
+    state.batch.mockReset().mockResolvedValue({ succeeded: [], failed: [] });
   });
 
   it("lists each send with its status and reply rate", () => {
@@ -111,13 +156,48 @@ describe("MarketingSendList", () => {
     );
   });
 
-  it("lets only auto-sends be ticked for Tắt / Bật lại tự gửi", () => {
+  it("duplicates the one ticked send, a one-off send too", async () => {
     renderIt();
 
-    const boxes = screen.getAllByRole("checkbox");
-    // The header box, then one per row in order.
-    expect(boxes[1].hasAttribute("disabled")).toBe(false);
-    expect(boxes[2].hasAttribute("disabled")).toBe(true);
+    // The header box, then one per row in order: s2 is a one-off send.
+    fireEvent.click(screen.getAllByRole("checkbox")[2]);
+
+    // Tắt / Bật lại are only for auto-sends.
+    expect(screen.queryByRole("button", { name: /tự gửi/ })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: /^Nhân bản/ }));
+
+    expect(await screen.findByText("Tạo tuỳ chỉnh")).toBeTruthy();
+  });
+
+  it("turns back on only the auto-sends ticked across pages", async () => {
+    renderIt();
+
+    // s2, a one-off send, on page 1; then s3, an auto-send, on page 2.
+    fireEvent.click(screen.getAllByRole("checkbox")[2]);
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp" }));
+    await screen.findByText("Nhắc khách mua lại");
+    fireEvent.click(screen.getAllByRole("checkbox")[1]);
+    fireEvent.click(
+      await screen.findByRole("button", { name: /Bật lại tự gửi/ }),
+    );
+
+    await waitFor(() =>
+      expect(state.batch).toHaveBeenCalledWith({ ids: ["s3"], active: true }),
+    );
+  });
+
+  it("duplicates only one send at a time", async () => {
+    renderIt();
+
+    fireEvent.click(screen.getAllByRole("checkbox")[1]);
+    fireEvent.click(screen.getAllByRole("checkbox")[2]);
+
+    const duplicate = await screen.findByRole("button", { name: /^Nhân bản/ });
+    expect(duplicate.getAttribute("aria-disabled")).toBe("true");
+    expect(duplicate.getAttribute("title")).toBe("Chọn 1 lượt để nhân bản");
+
+    fireEvent.click(duplicate);
+    expect(screen.queryByText("Tạo tuỳ chỉnh")).toBeNull();
   });
 
   it("offers only the action that fits the ticked sends", async () => {

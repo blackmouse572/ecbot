@@ -21,6 +21,9 @@ type BulkCommand = {
   label: string;
   shortcut: string;
   action: (selection: Record<string, boolean>) => Promise<void>;
+  /** Shown but not usable, with `title` saying why. */
+  disabled?: boolean;
+  title?: string;
 };
 
 export interface DataTableRootProps<TData> {
@@ -338,7 +341,20 @@ export const DataTableRoot = <TData,>({
                   <CommandBar.Command
                     label={command.label}
                     shortcut={command.shortcut}
-                    action={() => handleAction(command.action)}
+                    // CommandBar only turns the shortcut off for `disabled`,
+                    // so the button stays focusable and shows its title.
+                    action={() =>
+                      command.disabled
+                        ? undefined
+                        : handleAction(command.action)
+                    }
+                    disabled={command.disabled}
+                    aria-disabled={command.disabled}
+                    title={command.title}
+                    className={clx(
+                      command.disabled &&
+                        "text-ui-contrast-fg-secondary hover:bg-ui-contrast-bg-base cursor-not-allowed",
+                    )}
                   />
                   {index < commands.length - 1 && <CommandBar.Seperator />}
                 </Fragment>

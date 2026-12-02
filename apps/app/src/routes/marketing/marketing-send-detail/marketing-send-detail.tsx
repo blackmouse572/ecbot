@@ -17,6 +17,7 @@ import {
 import { TwoColumnPageSkeleton } from "@repo/ui/common-components";
 import { TwoColumnPage } from "@repo/ui/layout";
 import {
+  IconCopy,
   IconPencil,
   IconPlayerPause,
   IconPlayerPlay,
@@ -25,7 +26,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { StageTag } from "../components/stage-tag";
 import { MARKETING_SEND_STATUS_COLOR, TODO_STAGE } from "../constants";
-import { sendStatus } from "../utils";
+import { copySendPath, sendStatus } from "../utils";
 import { SendChannelsSection } from "./components/send-channels-section";
 import { SendMessageSection } from "./components/send-message-section";
 import { SendNotSentSection } from "./components/send-not-sent-section";
@@ -108,6 +109,12 @@ export const MarketingSendDetail = () => {
           </Text>
         </div>
         <div className="flex items-center gap-x-2">
+          <Button size="small" variant="secondary" asChild>
+            <Link to={copySendPath(workspaceSlug, send.id)}>
+              <IconCopy size={15} stroke={1.5} />
+              {t("marketing.sends.duplicate.action")}
+            </Link>
+          </Button>
           {editable && (
             <Button size="small" variant="secondary" asChild>
               <Link to="edit">

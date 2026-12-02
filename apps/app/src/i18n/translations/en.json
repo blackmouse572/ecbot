@@ -4299,6 +4299,11 @@
           "name": "Enter a name"
         }
       },
+      "duplicate": {
+        "action": "Duplicate",
+        "name": "{{name}} (copy)",
+        "one": "Pick 1 send to duplicate"
+      },
       "turnOff": {
         "action": "Turn off auto-send",
         "title": "Turn off auto-send \"{{name}}\"?",

@@ -5,7 +5,10 @@ import {
 } from "@/components/platform-icon/channel-catalog";
 import type { MarketingOverviewFunnelDto } from "@/hooks/api/marketing-overview";
 import { ROUTES } from "@/routes/constants";
-import { MARKETING_SEND_STATUS_COLOR } from "./constants";
+import {
+  MARKETING_SEND_NAME_MAX,
+  MARKETING_SEND_STATUS_COLOR,
+} from "./constants";
 import type { JourneyStage, StageKey } from "./types";
 
 /** The Customers list filtered to one stage, or to Lâu không nhắn. */
@@ -13,6 +16,20 @@ export const customersAtStage = (workspaceSlug: string, stage: StageKey) =>
   `/${workspaceSlug}/${ROUTES.Customers}?${
     stage === "DORMANT" ? "dormant=true" : `stage=${stage}`
   }`;
+
+/** Nhân bản: a new send filled in from `sendId`. */
+export const copySendPath = (workspaceSlug: string, sendId: string) =>
+  `/${workspaceSlug}/${ROUTES.Marketing}/custom?from=${sendId}`;
+
+/**
+ * The copy's name within the cap, cutting the original's name so the
+ * "(bản sao)" part stays.
+ */
+export const copyNameOf = (name: string, format: (name: string) => string) => {
+  const over = format(name).length - MARKETING_SEND_NAME_MAX;
+
+  return format(over > 0 ? name.slice(0, -over) : name);
+};
 
 /**
  * One funnel band per channel, in the catalog's order. A page and an account
