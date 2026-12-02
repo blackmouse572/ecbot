@@ -1,7 +1,8 @@
 {
     "admin": {
         "list": "Scripts retrieved successfully.",
-        "run": "Script finished."
+        "run": "Script finished.",
+        "runs": "Script runs retrieved successfully."
     },
     "error": {
         "dryRunNotSupported": "This script cannot do a dry run.",

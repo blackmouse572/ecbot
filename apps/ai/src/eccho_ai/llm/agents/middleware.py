@@ -145,6 +145,17 @@ def _with_provider_routing(model, sort: str | None):
     )
 
 
+def _without_provider_routing(model):
+    """The same client with no `provider` block, for the reply that must go
+    out when no provider passes PROVIDER_FILTERS. `build_chat_model` sets the
+    filters itself, so the retry has to take them off, not just skip adding
+    them."""
+    if "extra_body" not in type(model).model_fields:
+        return model  # not an OpenRouter client (test doubles)
+    body = {k: v for k, v in (model.extra_body or {}).items() if k != "provider"}
+    return model.model_copy(update={"extra_body": body or None})
+
+
 def _turn_context(context: AgentRequestContext) -> str:
     """The clock, then the open/closed status when the agent has weekly hours
     (#289). Hours are the business's, so they use the agent zone; only the
@@ -195,7 +206,7 @@ class ChatbotConfigMiddleware(AgentMiddleware[AgentState[Any], AgentRequestConte
             except openai.NotFoundError:
                 # No provider of this model passes the filters: reply anyway.
                 logger.warning("provider_filters_unmet", model=chatbot.model_text_name)
-                response = await handler(request.override(model=sticky))
+                response = await handler(request.override(model=_without_provider_routing(sticky)))
             return _without_tool_calls(response) if final else response
         return await handler(request)
 

@@ -1,5 +1,15 @@
-import { Response } from '@app/common/response/decorators/response.decorator';
-import { IResponse } from '@app/common/response/interfaces/response.interface';
+import { PaginationQuery } from '@app/common/pagination/decorators/pagination.decorator';
+import { PaginationListDto } from '@app/common/pagination/dtos/pagination.list.dto';
+import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from '@app/common/pagination/enums/pagination.enum';
+import { PaginationService } from '@app/common/pagination/services/pagination.service';
+import {
+    Response,
+    ResponsePaging,
+} from '@app/common/response/decorators/response.decorator';
+import {
+    IResponse,
+    IResponsePaging,
+} from '@app/common/response/interfaces/response.interface';
 import { ApiKeyProtected } from '@app/modules/api-key/decorators/api-key.decorator';
 import {
     AuthJwtAccessProtected,
@@ -33,6 +43,7 @@ import { MAINTENANCE_RUN_TIMEOUT } from '../constants/maintenance.constant';
 import {
     MaintenanceAdminListDoc,
     MaintenanceAdminRunDoc,
+    MaintenanceAdminRunsDoc,
 } from '../docs/maintenance.admin.doc';
 import { MaintenanceRunRequestDto } from '../dtos/request/maintenance.run.request.dto';
 import { MaintenanceRunResponseDto } from '../dtos/response/maintenance.run.response.dto';
@@ -50,7 +61,10 @@ import { MaintenanceService } from '../services/maintenance.service';
     path: '/maintenance/scripts',
 })
 export class MaintenanceAdminController {
-    constructor(private readonly maintenanceService: MaintenanceService) {}
+    constructor(
+        private readonly maintenanceService: MaintenanceService,
+        private readonly paginationService: PaginationService
+    ) {}
 
     @MaintenanceAdminListDoc()
     @Response('maintenance.admin.list')
@@ -65,6 +79,42 @@ export class MaintenanceAdminController {
     @Get('/')
     async list(): Promise<IResponse<MaintenanceScriptListResponseDto[]>> {
         return { data: await this.maintenanceService.list() };
+    }
+
+    @MaintenanceAdminRunsDoc()
+    @ResponsePaging('maintenance.admin.runs')
+    @PolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.UTILITIES,
+        action: [ENUM_POLICY_ACTION.READ],
+    })
+    @PolicyRoleProtected(ENUM_POLICY_ROLE_TYPE.SUPER_ADMIN)
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Get('/:script/runs')
+    async runs(
+        // `string` for the same reason as in run() below.
+        @Param('script', new ParseEnumPipe(ENUM_MAINTENANCE_SCRIPT))
+        script: string,
+        @PaginationQuery({
+            defaultOrderBy: 'createdAt',
+            defaultOrderDirection: ENUM_PAGINATION_ORDER_DIRECTION_TYPE.DESC,
+        })
+        { _limit, _offset, _order }: PaginationListDto
+    ): Promise<IResponsePaging<MaintenanceRunResponseDto>> {
+        const { runs, total } = await this.maintenanceService.listRuns(
+            // SAFETY: ParseEnumPipe above only lets enum values through.
+            script as ENUM_MAINTENANCE_SCRIPT,
+            { paging: { limit: _limit, offset: _offset }, order: _order }
+        );
+
+        return {
+            _pagination: {
+                total,
+                totalPage: this.paginationService.totalPage(total, _limit),
+            },
+            data: runs,
+        };
     }
 
     @MaintenanceAdminRunDoc()

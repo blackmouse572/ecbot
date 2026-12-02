@@ -1,7 +1,8 @@
 {
     "admin": {
         "list": "Lấy danh sách script thành công.",
-        "run": "Script đã chạy xong."
+        "run": "Script đã chạy xong.",
+        "runs": "Lấy lịch sử chạy script thành công."
     },
     "error": {
         "dryRunNotSupported": "Script này không chạy thử được.",

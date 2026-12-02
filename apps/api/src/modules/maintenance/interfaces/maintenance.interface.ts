@@ -1,3 +1,4 @@
+import { MaintenanceRunResponseDto } from '../dtos/response/maintenance.run.response.dto';
 import { ENUM_MAINTENANCE_SCRIPT } from '../enums/maintenance.enum';
 
 /** What each script reports, e.g. `{ subscribed: 3, failed: 0 }`. */
@@ -19,6 +20,12 @@ export interface IMaintenanceRunMetadata {
     dryRun: boolean;
     counts?: IMaintenanceScriptCounts;
     error?: string;
+}
+
+/** One page of a script's runs, newest first, and how many it has in all. */
+export interface IMaintenanceRunPage {
+    runs: MaintenanceRunResponseDto[];
+    total: number;
 }
 
 export interface IMaintenanceAccountWebhookResubscribeCounts extends IMaintenanceScriptCounts {

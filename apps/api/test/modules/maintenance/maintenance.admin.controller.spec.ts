@@ -11,7 +11,7 @@ jest.unmock('@app/modules/user/decorators/user.decorator');
 
 describe('MaintenanceAdminController', () => {
     // These scripts touch every workspace.
-    it.each(['list', 'run'] as const)(
+    it.each(['list', 'run', 'runs'] as const)(
         '%s is gated to exactly [SUPER_ADMIN]',
         method => {
             expect(
@@ -42,7 +42,7 @@ describe('MaintenanceAdminController', () => {
         const service = { run: jest.fn().mockResolvedValue({}) };
         const user = { id: 'u1' } as any;
 
-        await new MaintenanceAdminController(service as any).run(
+        await new MaintenanceAdminController(service as any, {} as any).run(
             user,
             ENUM_MAINTENANCE_SCRIPT.BUILTIN_SKILL,
             {}
@@ -53,5 +53,32 @@ describe('MaintenanceAdminController', () => {
             false,
             user
         );
+    });
+
+    it("returns one script's runs with the page count", async () => {
+        const runs = [{ dryRun: true }];
+        const service = {
+            listRuns: jest.fn().mockResolvedValue({ runs, total: 45 }),
+        };
+        const pagination = { totalPage: jest.fn().mockReturnValue(3) };
+
+        const res = await new MaintenanceAdminController(
+            service as any,
+            pagination as any
+        ).runs(ENUM_MAINTENANCE_SCRIPT.RAG_PRIVATE_BUCKET, {
+            _limit: 20,
+            _offset: 0,
+            _order: { createdAt: 'DESC' },
+        } as any);
+
+        expect(service.listRuns).toHaveBeenCalledWith(
+            ENUM_MAINTENANCE_SCRIPT.RAG_PRIVATE_BUCKET,
+            { paging: { limit: 20, offset: 0 }, order: { createdAt: 'DESC' } }
+        );
+        expect(pagination.totalPage).toHaveBeenCalledWith(45, 20);
+        expect(res).toEqual({
+            _pagination: { total: 45, totalPage: 3 },
+            data: runs,
+        });
     });
 });
