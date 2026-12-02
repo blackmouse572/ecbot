@@ -150,6 +150,8 @@ def _without_provider_routing(model):
     out when no provider passes PROVIDER_FILTERS. `build_chat_model` sets the
     filters itself, so the retry has to take them off, not just skip adding
     them."""
+    if "extra_body" not in type(model).model_fields:
+        return model  # not an OpenRouter client (test doubles)
     body = {k: v for k, v in (model.extra_body or {}).items() if k != "provider"}
     return model.model_copy(update={"extra_body": body or None})
 
