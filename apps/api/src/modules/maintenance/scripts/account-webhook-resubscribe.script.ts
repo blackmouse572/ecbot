@@ -14,12 +14,11 @@ import { AccountEntity } from '@app/modules/account/repository/entities/account.
 import { AccountRepository } from '@app/modules/account/repository/repositories/account.repository';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable, Logger } from '@nestjs/common';
-import { Command } from 'nestjs-command';
-
-export interface IAccountWebhookResubscribeCounts {
-    subscribed: number;
-    failed: number;
-}
+import { ENUM_MAINTENANCE_SCRIPT } from '../enums/maintenance.enum';
+import {
+    IMaintenanceAccountWebhookResubscribeCounts,
+    IMaintenanceScript,
+} from '../interfaces/maintenance.interface';
 
 /**
  * A Page or Instagram account keeps the webhook fields it was subscribed with
@@ -27,9 +26,11 @@ export interface IAccountWebhookResubscribeCounts {
  * tracked links) so accounts connected earlier get it too. Safe to repeat.
  */
 @Injectable()
-export class MigrationAccountWebhookResubscribeSeed {
+export class MaintenanceAccountWebhookResubscribeScript implements IMaintenanceScript {
+    readonly key = ENUM_MAINTENANCE_SCRIPT.ACCOUNT_WEBHOOK_RESUBSCRIBE;
+    readonly supportsDryRun = false;
     private readonly logger = new Logger(
-        MigrationAccountWebhookResubscribeSeed.name
+        MaintenanceAccountWebhookResubscribeScript.name
     );
 
     constructor(
@@ -40,7 +41,7 @@ export class MigrationAccountWebhookResubscribeSeed {
         private readonly instagramOAuthService: InstagramOAuthService
     ) {}
 
-    async resubscribe(): Promise<IAccountWebhookResubscribeCounts> {
+    async run(): Promise<IMaintenanceAccountWebhookResubscribeCounts> {
         const counts = { subscribed: 0, failed: 0 };
         const accounts = await this.accountRepository.find<AccountEntity>(
             {
@@ -102,20 +103,6 @@ export class MigrationAccountWebhookResubscribeSeed {
         return this.facebookWebhookService.subscribePageWebhook(
             [page],
             FACEBOOK_SUBSCRIPTION_FIELD[ENUM_FACEBOOK_OBJECT_TO_SUBCRIBE.PAGE]
-        );
-    }
-
-    @Command({
-        command: 'account:resubscribe-webhooks',
-        describe:
-            'subscribe connected Facebook Pages and Instagram accounts to the current webhook fields',
-    })
-    async run(): Promise<void> {
-        const { subscribed, failed } = await this.resubscribe();
-
-        // stdout, not the Nest logger: cli.ts keeps the logger to errors only.
-        process.stdout.write(
-            `webhooks resubscribed: ${subscribed}, failed: ${failed}\n`
         );
     }
 }

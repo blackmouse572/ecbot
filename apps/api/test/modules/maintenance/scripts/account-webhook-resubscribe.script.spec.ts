@@ -1,9 +1,9 @@
 import { ENUM_ACCOUNT_TYPE } from 'src/modules/account/enums/account.enum';
-import { MigrationAccountWebhookResubscribeSeed } from 'src/migration/seeds/migration.account-webhook-resubscribe.seed';
+import { MaintenanceAccountWebhookResubscribeScript } from 'src/modules/maintenance/scripts/account-webhook-resubscribe.script';
 
 // #503: Pages and Instagram accounts connected before referral fields were
 // added keep their old subscription until they are subscribed again.
-describe('MigrationAccountWebhookResubscribeSeed', () => {
+describe('MaintenanceAccountWebhookResubscribeScript', () => {
     const accounts = [
         {
             externalId: 'PAGE-1',
@@ -30,7 +30,7 @@ describe('MigrationAccountWebhookResubscribeSeed', () => {
     const em = { fork: jest.fn(() => ({})) };
 
     const seed = () =>
-        new MigrationAccountWebhookResubscribeSeed(
+        new MaintenanceAccountWebhookResubscribeScript(
             em as any,
             accountRepository as any,
             helperEncryption as any,
@@ -41,7 +41,7 @@ describe('MigrationAccountWebhookResubscribeSeed', () => {
     beforeEach(() => jest.clearAllMocks());
 
     it('subscribes each Page with messaging_referrals and each Instagram account again', async () => {
-        const counts = await seed().resubscribe();
+        const counts = await seed().run();
 
         expect(
             facebookWebhookService.subscribePageWebhook
@@ -56,7 +56,7 @@ describe('MigrationAccountWebhookResubscribeSeed', () => {
     });
 
     it('refreshes the app-level page subscription once, so Messenger sends the new field', async () => {
-        await seed().resubscribe();
+        await seed().run();
 
         expect(facebookWebhookService.registerWebhook).toHaveBeenCalledTimes(1);
         expect(facebookWebhookService.registerWebhook).toHaveBeenCalledWith({
@@ -74,7 +74,7 @@ describe('MigrationAccountWebhookResubscribeSeed', () => {
             .spyOn(instance['logger'], 'error')
             .mockImplementation(() => undefined);
 
-        const counts = await instance.resubscribe();
+        const counts = await instance.run();
 
         expect(error).toHaveBeenCalledWith(
             expect.stringContaining('PAGE-1'),
@@ -88,7 +88,7 @@ describe('MigrationAccountWebhookResubscribeSeed', () => {
             false
         );
 
-        const counts = await seed().resubscribe();
+        const counts = await seed().run();
 
         expect(instagramOAuthService.subscribeWebhooks).toHaveBeenCalled();
         expect(counts).toEqual({ subscribed: 1, failed: 1 });

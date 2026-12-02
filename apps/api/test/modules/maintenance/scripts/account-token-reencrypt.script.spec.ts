@@ -2,13 +2,13 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { ConfigService } from '@nestjs/config';
 import { AccountRepository } from 'src/modules/account/repository/repositories/account.repository';
 import { HelperEncryptionService } from 'src/common/helper/services/helper.encryption.service';
-import { MigrationAccountTokenReencryptSeed } from 'src/migration/seeds/migration.account-token-reencrypt.seed';
+import { MaintenanceAccountTokenReencryptScript } from 'src/modules/maintenance/scripts/account-token-reencrypt.script';
 
 const LEGACY_CIPHER = 'U2FsdGVkX1+legacy';
 const PLAINTEXT_TOKEN = 'EAAB-raw-platform-token';
 const ENVELOPED_TOKEN = 'v1:v1:iv:tag:cipher';
 
-describe('MigrationAccountTokenReencryptSeed', () => {
+describe('MaintenanceAccountTokenReencryptScript', () => {
     let rows: Array<{ id: string; accessToken: string; refreshToken?: string }>;
     let accountRepository: { find: jest.Mock; save: jest.Mock };
     let helperEncryption: {
@@ -17,7 +17,7 @@ describe('MigrationAccountTokenReencryptSeed', () => {
     };
     let em: { fork: jest.Mock };
     let configService: { get: jest.Mock };
-    let seed: MigrationAccountTokenReencryptSeed;
+    let seed: MaintenanceAccountTokenReencryptScript;
 
     beforeEach(() => {
         rows = [
@@ -57,7 +57,7 @@ describe('MigrationAccountTokenReencryptSeed', () => {
             ),
         };
 
-        seed = new MigrationAccountTokenReencryptSeed(
+        seed = new MaintenanceAccountTokenReencryptScript(
             em as unknown as EntityManager,
             accountRepository as unknown as AccountRepository,
             helperEncryption as unknown as HelperEncryptionService,
@@ -66,7 +66,7 @@ describe('MigrationAccountTokenReencryptSeed', () => {
     });
 
     it('counts one legacy, one plaintext and one already-enveloped row', async () => {
-        const counts = await seed.reencryptTokens(false);
+        const counts = await seed.run(false);
 
         expect(counts).toEqual({
             legacy: 1,
@@ -79,7 +79,7 @@ describe('MigrationAccountTokenReencryptSeed', () => {
     // (DatabaseOptionService.allowGlobalContext=false) — every read and write
     // must go through a fork.
     it('runs every read and write on a forked entity manager', async () => {
-        await seed.reencryptTokens(false);
+        await seed.run(false);
 
         expect(em.fork).toHaveBeenCalled();
         expect(accountRepository.find).toHaveBeenCalledWith(undefined, {
@@ -91,7 +91,7 @@ describe('MigrationAccountTokenReencryptSeed', () => {
     });
 
     it('re-encrypts the decrypted value for a legacy row', async () => {
-        await seed.reencryptTokens(false);
+        await seed.run(false);
 
         expect(helperEncryption.envelopeEncrypt).toHaveBeenCalledWith(
             'legacy-plain-token'
@@ -100,7 +100,7 @@ describe('MigrationAccountTokenReencryptSeed', () => {
     });
 
     it('encrypts the stored value as-is for a plaintext row', async () => {
-        await seed.reencryptTokens(false);
+        await seed.run(false);
 
         expect(helperEncryption.envelopeEncrypt).toHaveBeenCalledWith(
             PLAINTEXT_TOKEN
@@ -109,7 +109,7 @@ describe('MigrationAccountTokenReencryptSeed', () => {
     });
 
     it('leaves an already-enveloped row untouched and does not save it', async () => {
-        await seed.reencryptTokens(false);
+        await seed.run(false);
 
         expect(rows[2].accessToken).toBe(ENVELOPED_TOKEN);
         expect(accountRepository.save).toHaveBeenCalledTimes(2);
@@ -125,7 +125,7 @@ describe('MigrationAccountTokenReencryptSeed', () => {
             refreshToken: PLAINTEXT_TOKEN,
         });
 
-        const counts = await seed.reencryptTokens(false);
+        const counts = await seed.run(false);
 
         expect(counts).toEqual({
             legacy: 1,
@@ -136,7 +136,7 @@ describe('MigrationAccountTokenReencryptSeed', () => {
     });
 
     it('writes nothing under --dry-run but still reports the counts', async () => {
-        const counts = await seed.reencryptTokens(true);
+        const counts = await seed.run(true);
 
         expect(counts).toEqual({
             legacy: 1,
@@ -154,7 +154,7 @@ describe('MigrationAccountTokenReencryptSeed', () => {
     it('rejects when the encrypt key or IV is missing, without touching the repository', async () => {
         configService.get.mockReturnValue(undefined);
 
-        await expect(seed.reencryptTokens(false)).rejects.toThrow(
+        await expect(seed.run(false)).rejects.toThrow(
             'OAUTH_TOKEN_ENCRYPT_KEY and OAUTH_TOKEN_ENCRYPT_IV must be set'
         );
         expect(accountRepository.find).not.toHaveBeenCalled();

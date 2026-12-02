@@ -1,0 +1,10 @@
+{
+    "admin": {
+        "list": "Lấy danh sách script thành công.",
+        "run": "Script đã chạy xong."
+    },
+    "error": {
+        "dryRunNotSupported": "Script này không chạy thử được.",
+        "running": "Script này đang chạy. Chờ chạy xong rồi thử lại."
+    }
+}

@@ -375,4 +375,4 @@ async exportData(): Promise<IResponseFileExcel> {
 
 ## RAG files and the private bucket
 
-RAG uploads go to the private bucket under `rag/<workspaceId>/<chatbotId>/`, and `create-with-file` rejects any other key. Files uploaded before that change still sit in the public bucket. Move them once per environment with `pnpm --filter api migrate:rag-private --dry-run` (prints the count), then without `--dry-run`. It copies each file to the private bucket, deletes the public object and updates the row. Running it again is safe.
+RAG uploads go to the private bucket under `rag/<workspaceId>/<chatbotId>/`, and `create-with-file` rejects any other key. Files uploaded before that change still sit in the public bucket. Move them once per environment from Admin > Scripts (`rag-private-bucket`): a dry run first (reports the count), then a real run. It copies each file to the private bucket, deletes the public object and updates the row. Running it again is safe.
