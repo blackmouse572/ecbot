@@ -195,13 +195,17 @@ async def test_a_model_no_provider_passes_still_replies_unfiltered(monkeypatch):
     served only by fp4 or data-keeping hosts): reply anyway, without them."""
     import httpx
     import openai
-    from langchain_openai import ChatOpenAI
+    from pydantic import SecretStr
 
-    base = ChatOpenAI(model="some/niche-model", api_key="sk-test")
-    monkeypatch.setattr(mw, "build_chat_model", lambda **kw: base)
+    import eccho_ai.core.variables as cv
+
+    # The real builder, which already puts the filters on the client: a stub
+    # without them hid that the retry kept them (eccho-ee #278 review).
+    monkeypatch.setattr(cv.AppVars, "OPENROUTER_API_KEY", SecretStr("sk-test"))
     monkeypatch.setattr(mw, "render_system_prompt", lambda chatbot, **kw: "sys")
+    chatbot = MagicMock(model_text_name="some/niche-model", model_temperature=0.5, max_tokens=None)
     request = _CapturingRequest(
-        AgentRequestContext(chatbot=MagicMock(), chatbot_id="x", conversation_id="conv-1")
+        AgentRequestContext(chatbot=chatbot, chatbot_id="x", conversation_id="conv-1")
     )
     seen = []
 
