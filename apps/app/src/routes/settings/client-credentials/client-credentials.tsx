@@ -11,6 +11,8 @@ import {
 } from "@/hooks/api/client-credentials";
 import { useDataTable } from "@/hooks/use-data-table";
 import { NoPermissionState } from "@/components/common/no-permission-state";
+import { UserLink } from "@/components/common/user-link/user-link";
+import { PlaceholderCell } from "@/components/table/table-cells/common/placeholder-cell";
 import { readListAccess } from "@/libs/permission-error";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowPath, InformationCircleSolid, Trash } from "@medusajs/icons";
@@ -194,11 +196,12 @@ const useColumns = ({
       columnHelper.display({
         id: "createdBy",
         header: () => t("settings.clientCredentials.fields.createdBy"),
-        cell: ({ row }) => (
-          <span className="text-ui-fg-subtle">
-            {row.original.createdBy?.name || row.original.createdBy?.email}
-          </span>
-        ),
+        cell: ({ row }) =>
+          row.original.createdBy ? (
+            <UserLink {...row.original.createdBy} />
+          ) : (
+            <PlaceholderCell />
+          ),
       }),
       columnHelper.display({
         id: "status",

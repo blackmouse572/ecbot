@@ -1,4 +1,4 @@
-import { By } from "@/components/common";
+import { UserLink } from "@/components/common";
 import { useDate } from "@/hooks/use-date";
 import { clx, Container, Divider, Heading } from "@medusajs/ui";
 import type { SkillGetResponseDto } from "@repo/client";
@@ -33,7 +33,7 @@ export const SkillMetaSection = ({
         {item.createdBy && (
           <SectionRow
             title={t("fields.createdBy")}
-            value={<By id={item.createdBy.id} />}
+            value={<UserLink {...item.createdBy} />}
           />
         )}
         {item.updatedAt && (
@@ -45,7 +45,7 @@ export const SkillMetaSection = ({
         {item.updatedBy && (
           <SectionRow
             title={t("fields.updatedBy")}
-            value={<By id={item.updatedBy.id} />}
+            value={<UserLink {...item.updatedBy} />}
           />
         )}
       </Section>
