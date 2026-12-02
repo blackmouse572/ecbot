@@ -27,6 +27,7 @@ import {
   marketingCustomSendSchema,
   type MarketingCustomSendFormData,
 } from "../../schemas";
+import { copyNameOf } from "../../utils";
 import { copyOf } from "../copy";
 import { isPlainSend, newStep, toStepDtos } from "../steps";
 import { audienceOf, messagesOf, withPick } from "../utils";
@@ -91,7 +92,12 @@ export const CustomSendForm: FC<CustomSendFormProps> = ({ copy }) => {
       stopOnReply: true,
       name: "",
       ...(copy &&
-        copyOf(copy, t("marketing.sends.duplicate.name", { name: copy.name }))),
+        copyOf(
+          copy,
+          copyNameOf(copy.name, (name) =>
+            t("marketing.sends.duplicate.name", { name }),
+          ),
+        )),
     },
   });
 

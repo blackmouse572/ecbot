@@ -5,7 +5,13 @@ import { TooltipProvider } from "@medusajs/ui";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState, type ReactNode } from "react";
 import type { UseFormReturn } from "react-hook-form";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import {
+  MemoryRouter,
+  Route,
+  Routes,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const draft = vi.hoisted(() => vi.fn());
@@ -157,6 +163,14 @@ vi.mock("@/components/modals", () => {
 import { StackedModalProvider } from "@/components/modals/stacked-modal-provider";
 import { MarketingSendCustom } from "./marketing-send-custom";
 
+/** Where Gửi nhanh opened: its stage, and the send it copies. */
+const QuickSendAt = () => {
+  const { preset } = useParams();
+  const [params] = useSearchParams();
+
+  return <p data-testid="quick-send">{`${preset} ${params.get("from")}`}</p>;
+};
+
 const renderIt = (path = "/lumi/marketing/custom") =>
   render(
     <TooltipProvider>
@@ -172,7 +186,7 @@ const renderIt = (path = "/lumi/marketing/custom") =>
           />
           <Route
             path="/:workspaceSlug/marketing/send/:preset"
-            element={<p>Gửi nhanh</p>}
+            element={<QuickSendAt />}
           />
         </Routes>
       </MemoryRouter>
@@ -629,7 +643,9 @@ describe("MarketingSendCustom", () => {
       copied.send = { ...COPIED, preset: "ASKED_PRICE" };
       renderIt("/lumi/marketing/custom?from=s1");
 
-      expect(await screen.findByText("Gửi nhanh")).toBeTruthy();
+      expect((await screen.findByTestId("quick-send")).textContent).toBe(
+        "ASKED_PRICE s1",
+      );
     });
   });
 });

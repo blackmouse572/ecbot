@@ -86,10 +86,4 @@ describe("copyOf", () => {
     expect(toStepDtos(copy.steps)).toEqual([{ type: "SEND", message: 0 }]);
     expect(copy.messages).toEqual([{ text: "Chào {name}", buttons: [] }]);
   });
-
-  it("caps the name at what the form takes", () => {
-    const copy = copyOf(send(), "x".repeat(300));
-
-    expect(copy.name.length).toBeLessThan(300);
-  });
 });

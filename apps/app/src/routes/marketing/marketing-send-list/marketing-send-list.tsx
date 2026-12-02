@@ -16,7 +16,7 @@ import {
   createColumnHelper,
   type RowSelectionState,
 } from "@tanstack/react-table";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Outlet, useNavigate, useSearchParams } from "react-router-dom";
@@ -82,22 +82,23 @@ export const MarketingSendList = () => {
     enableRowSelection: true,
     rowSelection: { state: rowSelection, updater: setRowSelection },
   });
+  // Ticks outlive the page and tab they were made on, so every row seen
+  // stays known: a cache filled while rendering, the same rows each time.
+  const seen = useRef(new Map<string, MarketingSendListResponseDto>());
+  sends.forEach((send) => seen.current.set(send.id, send));
+  const ticked = Object.keys(rowSelection).flatMap((id) => {
+    const send = seen.current.get(id);
+
+    return rowSelection[id] && send ? [send] : [];
+  });
   // Only an auto-send can be turned off or back on: offer Tắt only when a
   // ticked one is on, Bật lại only when one is off.
-  const ticked = sends.filter((send) => rowSelection[send.id]);
   const auto = ticked.filter((send) => send.mode === "AUTO");
-  // Ticks can come from other pages, so only this page's one-off sends are
-  // known to leave out of Tắt / Bật lại.
-  const oneOff = useMemo(
-    () =>
-      new Set(sends.filter((s) => s.mode === "ONCE").map((send) => send.id)),
-    [sends],
-  );
   const commands = useCommands(workspaceSlug, setRowSelection, {
     turnOff: auto.some((send) => send.active),
     turnOn: auto.some((send) => !send.active),
-    duplicate: Object.values(rowSelection).filter(Boolean).length === 1,
-    oneOff,
+    duplicate: ticked.length === 1,
+    seen: seen.current,
   });
 
   if (isError) {
@@ -181,7 +182,7 @@ const useCommands = (
     turnOff: boolean;
     turnOn: boolean;
     duplicate: boolean;
-    oneOff: Set<string>;
+    seen: Map<string, MarketingSendListResponseDto>;
   },
 ) => {
   const { t } = useTranslation();
@@ -192,7 +193,9 @@ const useCommands = (
 
   return useMemo(() => {
     const autoIds = (selection: Record<string, boolean>) =>
-      Object.keys(selection).filter((id) => !offer.oneOff.has(id));
+      Object.keys(selection).filter(
+        (id) => offer.seen.get(id)?.mode === "AUTO",
+      );
 
     const setActive = async (ids: string[], active: boolean) => {
       notifyBatchResult(await mutateAsync({ ids, active }));
@@ -248,7 +251,7 @@ const useCommands = (
     offer.turnOff,
     offer.turnOn,
     offer.duplicate,
-    offer.oneOff,
+    offer.seen,
   ]);
 };
 

@@ -17,6 +17,7 @@ import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { MARKETING_SEND_MODES, MARKETING_SEND_NAME_MAX } from "../../constants";
 import { withPick } from "../../marketing-send-custom/utils";
+import { copyNameOf } from "../../utils";
 import {
   marketingSendFormSchema,
   type MarketingSendFormData,
@@ -104,7 +105,9 @@ export const SendForm: FC<SendFormProps> = ({ preset, copy }) => {
         name: (
           data.offer.trim() ||
           (copy
-            ? t("marketing.sends.duplicate.name", { name: copy.name })
+            ? copyNameOf(copy.name, (name) =>
+                t("marketing.sends.duplicate.name", { name }),
+              )
             : t(`marketing.send.preset.${preset}.title`))
         ).slice(0, MARKETING_SEND_NAME_MAX),
         mode: data.mode,

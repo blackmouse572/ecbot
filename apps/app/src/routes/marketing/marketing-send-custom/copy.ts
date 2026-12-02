@@ -3,7 +3,6 @@ import type {
   MarketingSendGetResponseDto,
   MarketingStepResponseDto,
 } from "@/hooks/api/marketing-sends";
-import { MARKETING_SEND_NAME_MAX } from "../constants";
 import type {
   MarketingButtonFormData,
   MarketingCustomSendFormData,
@@ -71,5 +70,5 @@ export const copyOf = (
       ),
   stopOnOrder: send.stopOnOrder,
   stopOnReply: send.stopOnReply,
-  name: name.slice(0, MARKETING_SEND_NAME_MAX),
+  name,
 });
