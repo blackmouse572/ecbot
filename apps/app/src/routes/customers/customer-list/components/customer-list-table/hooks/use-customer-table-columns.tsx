@@ -3,6 +3,10 @@ import {
   MarketingStageBadge,
 } from "@/components/customer-marketing";
 import type { CustomerGetResponseDto } from "@/hooks/api";
+import {
+  useCustomerTagList,
+  type CustomerTagGetResponseDto,
+} from "@/hooks/api/customer-tags";
 import { useFeatureFlags } from "@/hooks/api/feature-flags";
 import { CreatedAtCell } from "@/components/table/table-cells/common/created-at-cell";
 import { TextCell } from "@/components/table/table-cells/common/text-cell";
@@ -12,12 +16,19 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ConversationsCell } from "../components/conversations-cell";
 import { FirstSourceCell } from "../components/first-source-cell";
+import { TagsCell } from "../components/tags-cell";
 
 const columnHelper = createColumnHelper<CustomerGetResponseDto>();
 
 export const useCustomerTableColumns = () => {
   const { t } = useTranslation();
   const { flags } = useFeatureFlags();
+  const { tags } = useCustomerTagList();
+
+  const tagsById = useMemo(
+    () => new Map(tags.map((tag) => [tag.id, tag])),
+    [tags],
+  );
 
   return useMemo(
     () => [
@@ -39,6 +50,18 @@ export const useCustomerTableColumns = () => {
       columnHelper.accessor("email", {
         header: () => t("fields.email"),
         cell: ({ getValue }) => <TextCell text={getValue() ?? undefined} />,
+      }),
+      columnHelper.display({
+        id: "tags",
+        header: () => t("customers.list.tags"),
+        // A deleted tag is missing from the workspace list: skip it.
+        cell: ({ row }) => (
+          <TagsCell
+            tags={(row.original.tagIds ?? [])
+              .map((id) => tagsById.get(id))
+              .filter((tag): tag is CustomerTagGetResponseDto => !!tag)}
+          />
+        ),
       }),
       columnHelper.display({
         id: "stage",
@@ -99,6 +122,6 @@ export const useCustomerTableColumns = () => {
         cell: ({ getValue }) => <CreatedAtCell date={getValue()} />,
       }),
     ],
-    [t, flags.customerSources],
+    [t, flags.customerSources, tagsById],
   );
 };

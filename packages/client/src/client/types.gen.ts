@@ -4062,6 +4062,41 @@ export type KnowledgeItemAdminGetResponseDto = {
     chatbots: Array<KnowledgeItemAdminChatbotResponseDto>;
 };
 
+export type MaintenanceRanByResponseDto = {
+    id: string;
+    name: string;
+};
+
+export type MaintenanceRunResponseDto = {
+    script: 'account-webhook-resubscribe' | 'account-token-reencrypt' | 'rag-private-bucket' | 'builtin-skill';
+    dryRun: boolean;
+    /**
+     * What the script reports, e.g. { subscribed: 3, failed: 0 }. Absent when the run failed.
+     */
+    counts?: {
+        [key: string]: number;
+    };
+    /**
+     * Why the run failed. Absent when it succeeded.
+     */
+    error?: string;
+    ranAt: string;
+    ranBy?: MaintenanceRanByResponseDto;
+};
+
+export type MaintenanceScriptListResponseDto = {
+    key: 'account-webhook-resubscribe' | 'account-token-reencrypt' | 'rag-private-bucket' | 'builtin-skill';
+    supportsDryRun: boolean;
+    lastRun?: MaintenanceRunResponseDto;
+};
+
+export type MaintenanceRunRequestDto = {
+    /**
+     * Report what the script would change without writing.
+     */
+    dryRun?: boolean;
+};
+
 export type UserUpdateProfileRequestDto = {
     name: string;
     country: string;
@@ -6648,6 +6683,10 @@ export type CustomerGetResponseDto = {
      */
     channels?: Array<string>;
     /**
+     * Ids of the customer's tags. Present on list responses only.
+     */
+    tagIds?: Array<string>;
+    /**
      * Stage, offers permission, Khó chịu and Ngủ đông. Present on list responses only.
      */
     marketing?: CustomerMarketingSummaryResponseDto;
@@ -6701,6 +6740,10 @@ export type CustomerWorkspaceGetResponseDto = {
      * Distinct channel (account) types the customer talked on. Present on list responses only.
      */
     channels?: Array<string>;
+    /**
+     * Ids of the customer's tags. Present on list responses only.
+     */
+    tagIds?: Array<string>;
     /**
      * Stage, offers permission, Khó chịu and Ngủ đông. Present on list responses only.
      */
@@ -21804,6 +21847,169 @@ export type KnowledgeItemAdminControllerReprocessV1Responses = {
 
 export type KnowledgeItemAdminControllerReprocessV1Response = KnowledgeItemAdminControllerReprocessV1Responses[keyof KnowledgeItemAdminControllerReprocessV1Responses];
 
+export type MaintenanceAdminControllerListV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/maintenance/scripts';
+};
+
+export type MaintenanceAdminControllerListV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MaintenanceAdminControllerListV1Error = MaintenanceAdminControllerListV1Errors[keyof MaintenanceAdminControllerListV1Errors];
+
+export type MaintenanceAdminControllerListV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: Array<MaintenanceScriptListResponseDto>;
+    };
+};
+
+export type MaintenanceAdminControllerListV1Response = MaintenanceAdminControllerListV1Responses[keyof MaintenanceAdminControllerListV1Responses];
+
+export type MaintenanceAdminControllerRunV1Data = {
+    body: MaintenanceRunRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        script: 'account-webhook-resubscribe' | 'account-token-reencrypt' | 'rag-private-bucket' | 'builtin-skill';
+    };
+    query?: never;
+    url: '/api/v1/admin/maintenance/scripts/{script}/run';
+};
+
+export type MaintenanceAdminControllerRunV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MaintenanceAdminControllerRunV1Error = MaintenanceAdminControllerRunV1Errors[keyof MaintenanceAdminControllerRunV1Errors];
+
+export type MaintenanceAdminControllerRunV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MaintenanceRunResponseDto;
+    };
+};
+
+export type MaintenanceAdminControllerRunV1Response = MaintenanceAdminControllerRunV1Responses[keyof MaintenanceAdminControllerRunV1Responses];
+
 export type UserSharedControllerProfileV1Data = {
     body?: never;
     headers?: {
@@ -33215,6 +33421,10 @@ export type CustomerWorkspaceControllerListV1Data = {
          * A source id: customers whose first source is that source or one of its codes.
          */
         source?: string;
+        /**
+         * Customer tag ids, with ',' delimiter: customers who have any of them.
+         */
+        tag?: string;
         /**
          * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
          */

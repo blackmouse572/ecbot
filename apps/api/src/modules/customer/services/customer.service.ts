@@ -530,7 +530,8 @@ export class CustomerService implements ICustomerService {
     mapList(
         customers: CustomerEntity[],
         summaries?: Map<string, ICustomerConversationSummary>,
-        marketing?: Map<string, CustomerMarketingSummaryResponseDto>
+        marketing?: Map<string, CustomerMarketingSummaryResponseDto>,
+        tagIds?: Map<string, string[]>
     ): CustomerGetResponseDto[] {
         return customers.map(c => {
             const dto = this.mapGet(c);
@@ -540,6 +541,7 @@ export class CustomerService implements ICustomerService {
                 dto.channels = summary?.channels ?? [];
             }
             if (marketing) dto.marketing = marketing.get(c.id);
+            if (tagIds) dto.tagIds = tagIds.get(c.id) ?? [];
             return dto;
         });
     }

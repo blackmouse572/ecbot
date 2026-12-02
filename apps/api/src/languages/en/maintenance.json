@@ -1,0 +1,10 @@
+{
+    "admin": {
+        "list": "Scripts retrieved successfully.",
+        "run": "Script finished."
+    },
+    "error": {
+        "dryRunNotSupported": "This script cannot do a dry run.",
+        "running": "This script is already running. Wait for it to finish, then try again."
+    }
+}

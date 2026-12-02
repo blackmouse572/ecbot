@@ -47,6 +47,13 @@ export class CustomerTagAssignmentService {
         return this.customerTagAssignmentRepository.customerListFilter(tagIds);
     }
 
+    /** Live tag ids per customer, for a page of customers. */
+    tagIdsByCustomer(customerIds: string[]): Promise<Map<string, string[]>> {
+        return this.customerTagAssignmentRepository.findTagIdsByCustomerIds(
+            customerIds
+        );
+    }
+
     async apply(
         customerId: string,
         tagId: string,

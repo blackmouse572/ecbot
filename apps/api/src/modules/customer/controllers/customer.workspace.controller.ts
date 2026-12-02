@@ -69,6 +69,8 @@ import {
 } from '../enums/customer-marketing.enum';
 import { CustomerMarketingService } from '../services/customer-marketing.service';
 import { CustomerService } from '../services/customer.service';
+import { CustomerTagAssignmentService } from '../services/customer-tag-assignment.service';
+import { customerTagIdsFromQuery } from '../utils/customer-tag-list-filter.util';
 import { customerMarketingListFilterFromQuery } from '../utils/customer-marketing-list-filter.util';
 
 @ApiTags('modules.workspace.customer')
@@ -83,7 +85,8 @@ export class CustomerWorkspaceController {
         private readonly activityService: ActivityService,
         private readonly paginationService: PaginationService,
         private readonly erasureService: CustomerErasureService,
-        private readonly marketingService: CustomerMarketingService
+        private readonly marketingService: CustomerMarketingService,
+        private readonly tagAssignmentService: CustomerTagAssignmentService
     ) {}
 
     @CustomerWorkspaceListDoc()
@@ -122,18 +125,30 @@ export class CustomerWorkspaceController {
         @PaginationQueryFilterInBoolean('dormant', [true, false])
         dormant?: Record<string, any>,
         @PaginationQueryFilterEqual('source', { raw: true })
-        source?: Record<string, any>
+        source?: Record<string, any>,
+        @PaginationQueryFilterEqual('tag', { raw: true })
+        tag?: Record<string, any>
     ): Promise<IResponsePaging<CustomerGetResponseDto>> {
+        const labelFind = this.marketingService.customerListFilter(
+            customerMarketingListFilterFromQuery(
+                stage,
+                permission,
+                dormant,
+                source
+            )
+        );
+        const tagIds = customerTagIdsFromQuery(tag);
         const find: Record<string, any> = {
             ..._search,
-            ...this.marketingService.customerListFilter(
-                customerMarketingListFilterFromQuery(
-                    stage,
-                    permission,
-                    dormant,
-                    source
-                )
-            ),
+            // $and keeps the tag filter apart from the labels' own keys.
+            ...(tagIds
+                ? {
+                      $and: [
+                          labelFind,
+                          this.tagAssignmentService.customerListFilter(tagIds),
+                      ],
+                  }
+                : labelFind),
         };
 
         const [customers, total] = await Promise.all([
@@ -150,9 +165,10 @@ export class CustomerWorkspaceController {
         ]);
 
         const ids = customers.map(c => c.id);
-        const [summaries, marketing] = await Promise.all([
+        const [summaries, marketing, tagIdsByCustomer] = await Promise.all([
             this.customerService.summarizeConversations(ids, workspace.id),
             this.marketingService.summarize(ids),
+            this.tagAssignmentService.tagIdsByCustomer(ids),
         ]);
 
         return {
@@ -160,7 +176,12 @@ export class CustomerWorkspaceController {
                 total,
                 totalPage: this.paginationService.totalPage(total, _limit),
             },
-            data: this.customerService.mapList(customers, summaries, marketing),
+            data: this.customerService.mapList(
+                customers,
+                summaries,
+                marketing,
+                tagIdsByCustomer
+            ),
         };
     }
 

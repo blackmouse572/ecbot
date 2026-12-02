@@ -5,14 +5,10 @@ import { Module } from '@nestjs/common';
 import { CommandModule } from 'nestjs-command';
 import { loadEnterpriseSeedModules } from 'src/app/enterprise.loader';
 import { CommonModule } from 'src/common/common.module';
-import { MigrationAccountTokenReencryptSeed } from 'src/migration/seeds/migration.account-token-reencrypt.seed';
-import { MigrationAccountWebhookResubscribeSeed } from 'src/migration/seeds/migration.account-webhook-resubscribe.seed';
 import { OAuthModule } from '@app/common/oauth/oauth.module';
 import { MigrationApiKeySeed } from 'src/migration/seeds/migration.api-key.seed';
 import { MigrationCountrySeed } from 'src/migration/seeds/migration.country.seed';
-import { MigrationRagPrivateBucketSeed } from 'src/migration/seeds/migration.rag-private-bucket.seed';
 import { MigrationRoleSeed } from 'src/migration/seeds/migration.role.seed';
-import { MigrationSkillSeed } from 'src/migration/seeds/migration.skill.seed';
 import { MigrationSkillSmoke } from 'src/migration/seeds/migration.skill.smoke';
 import { MigrationTemplateSeed } from 'src/migration/seeds/migration.template.seed';
 import { AccountRepositoryModule } from 'src/modules/account/repository/account.repository.module';
@@ -59,16 +55,12 @@ import { MigrationUserCreateSeed } from './seeds/migration.user-create.seed';
         ...loadEnterpriseSeedModules(),
     ],
     providers: [
-        MigrationAccountTokenReencryptSeed,
-        MigrationAccountWebhookResubscribeSeed,
         MigrationApiKeySeed,
         MigrationCountrySeed,
-        MigrationRagPrivateBucketSeed,
         MigrationUserSeed,
         MigrationUserCreateSeed,
         MigrationRoleSeed,
         MigrationTemplateSeed,
-        MigrationSkillSeed,
         MigrationSkillSmoke,
     ],
     exports: [],

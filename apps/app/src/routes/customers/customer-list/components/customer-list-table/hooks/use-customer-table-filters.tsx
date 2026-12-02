@@ -3,6 +3,7 @@ import {
   CUSTOMER_STAGES,
 } from "@/components/customer-marketing";
 import type { Filter } from "@/components/table/data-table";
+import { useCustomerTagList } from "@/hooks/api/customer-tags";
 import { useFeatureFlags } from "@/hooks/api/feature-flags";
 import {
   trackedLinkListQueryOptions,
@@ -18,12 +19,13 @@ import { useDebounceCallback } from "usehooks-ts";
 
 const SOURCE_SEARCH_DELAY_MS = 300;
 
-/** Giai đoạn, Nhận ưu đãi, Lâu không nhắn and Nguồn facets above the customer table. */
+/** Nhãn, Giai đoạn, Nhận ưu đãi, Lâu không nhắn and Nguồn facets above the customer table. */
 export const useCustomerTableFilters = (): Filter[] => {
   const { t } = useTranslation();
   const { workspaceSlug } = useWorkspaceParams();
   const [searchParams] = useSearchParams();
   const { flags } = useFeatureFlags();
+  const { tags } = useCustomerTagList();
   const [sourceSearch, setSourceSearch] = useState("");
   const onSourceSearch = useDebounceCallback(
     setSourceSearch,
@@ -56,6 +58,17 @@ export const useCustomerTableFilters = (): Filter[] => {
 
   return useMemo<Filter[]>(
     () => [
+      {
+        key: "tag",
+        label: t("customers.list.tags"),
+        type: "select",
+        multiple: true,
+        searchable: true,
+        options: tags.map((tag) => ({
+          value: tag.id,
+          label: tag.emoji ? `${tag.emoji} ${tag.name}` : tag.name,
+        })),
+      },
       {
         key: "stage",
         label: t("customers.list.stage"),
@@ -101,6 +114,6 @@ export const useCustomerTableFilters = (): Filter[] => {
           ]
         : []),
     ],
-    [t, sources, onSourceSearch, flags.customerSources],
+    [t, tags, sources, onSourceSearch, flags.customerSources],
   );
 };

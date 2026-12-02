@@ -27,6 +27,7 @@ describe('CustomerTagAssignmentService', () => {
         findOne: jest.fn(),
         findOneByCustomerAndTag: jest.fn(),
         softDelete: jest.fn(),
+        findTagIdsByCustomerIds: jest.fn(),
     };
 
     const mockCustomerTagEventRepository = {
@@ -314,6 +315,22 @@ describe('CustomerTagAssignmentService', () => {
             await expect(
                 service.apply('cust-1', 'tag-1', undefined, byBot)
             ).resolves.toEqual({ id: 'assn-1' });
+        });
+    });
+
+    describe('tagIdsByCustomer', () => {
+        it("returns each customer's live tag ids in one lookup", async () => {
+            const tagIds = new Map([['cust-1', ['tag-1']]]);
+            mockCustomerTagAssignmentRepository.findTagIdsByCustomerIds.mockResolvedValue(
+                tagIds
+            );
+
+            await expect(
+                service.tagIdsByCustomer(['cust-1', 'cust-2'])
+            ).resolves.toBe(tagIds);
+            expect(
+                mockCustomerTagAssignmentRepository.findTagIdsByCustomerIds
+            ).toHaveBeenCalledWith(['cust-1', 'cust-2']);
         });
     });
 
