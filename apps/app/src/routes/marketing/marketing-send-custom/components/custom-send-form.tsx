@@ -6,13 +6,20 @@ import {
   useDraftMarketingSend,
   type MarketingSendCreateRequestDto,
   type MarketingSendDraftRequestDto,
+  type MarketingSendGetResponseDto,
 } from "@/hooks/api/marketing-sends";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { readApiError } from "@/libs/api-error";
 import { ROUTES } from "@/routes/constants";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, ProgressTabs, toast, type ProgressStatus } from "@medusajs/ui";
-import { useState } from "react";
+import {
+  Button,
+  InlineTip,
+  ProgressTabs,
+  toast,
+  type ProgressStatus,
+} from "@medusajs/ui";
+import { useState, type FC } from "react";
 import { useForm, type FieldPath } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { MARKETING_SEND_NAME_MAX } from "../../constants";
@@ -20,6 +27,7 @@ import {
   marketingCustomSendSchema,
   type MarketingCustomSendFormData,
 } from "../../schemas";
+import { copyOf } from "../copy";
 import { isPlainSend, newStep, toStepDtos } from "../steps";
 import { audienceOf, messagesOf, withPick } from "../utils";
 import { CustomAudienceStep } from "./custom-audience-step";
@@ -45,11 +53,16 @@ const STEP_LABEL: Record<Step, string> = {
   DELIVERY: "marketing.custom.steps.delivery",
 };
 
+type CustomSendFormProps = {
+  /** Nhân bản: the send whose audience, messages and steps fill the form. */
+  copy?: MarketingSendGetResponseDto;
+};
+
 /**
  * Tạo tuỳ chỉnh: the shop picks who to send to by conditions, Ecbot drafts
  * the message, and the shop sends once or for every new match.
  */
-export const CustomSendForm = () => {
+export const CustomSendForm: FC<CustomSendFormProps> = ({ copy }) => {
   const { t, i18n } = useTranslation();
   const { workspaceSlug } = useWorkspaceParams();
   const { handleSuccess } = useRouteModal();
@@ -77,6 +90,8 @@ export const CustomSendForm = () => {
       stopOnOrder: true,
       stopOnReply: true,
       name: "",
+      ...(copy &&
+        copyOf(copy, t("marketing.sends.duplicate.name", { name: copy.name }))),
     },
   });
 
@@ -234,6 +249,14 @@ export const CustomSendForm = () => {
           </RouteFocusModal.Header>
 
           <RouteFocusModal.Body className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 py-10">
+            {copy && step === "AUDIENCE" && (
+              <InlineTip
+                label={t("marketing.sends.duplicate.tipLabel")}
+                className="mb-8 w-full max-w-[1040px]"
+              >
+                {t("marketing.sends.duplicate.tip", { name: copy.name })}
+              </InlineTip>
+            )}
             <ProgressTabs.Content
               value="AUDIENCE"
               className="flex w-full justify-center"

@@ -208,4 +208,12 @@ describe("MarketingSendDetail", () => {
     // Those who got it keep the old text: an edit would split the send.
     expect(screen.queryByText("Sửa tin nhắn")).toBeNull();
   });
+  it("copies any send, even one that has gone out", () => {
+    state.send = send({ mode: "ONCE" });
+    renderIt();
+
+    expect(
+      screen.getByRole("link", { name: "Nhân bản" }).getAttribute("href"),
+    ).toBe("/lumi/marketing/custom?from=send-1");
+  });
 });

@@ -19,7 +19,7 @@ import {
 import { useMemo, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { Outlet, useSearchParams } from "react-router-dom";
+import { Outlet, useNavigate, useSearchParams } from "react-router-dom";
 import { useStageLabel } from "../components/stage-label";
 import { StageTag } from "../components/stage-tag";
 import {
@@ -29,7 +29,7 @@ import {
   MARKETING_SENDS_QUERY_PARAMS,
   TODO_STAGE,
 } from "../constants";
-import { rate, sendStatus } from "../utils";
+import { copySendPath, rate, sendStatus } from "../utils";
 
 const columnHelper = createColumnHelper<MarketingSendListResponseDto>();
 
@@ -79,15 +79,25 @@ export const MarketingSendList = () => {
     enablePagination: true,
     pageSize: MARKETING_SENDS_PAGE_SIZE,
     getRowId: (row) => row.id,
-    // Only an auto-send can be turned off or back on.
-    enableRowSelection: (row) => row.original.mode === "AUTO",
+    enableRowSelection: true,
     rowSelection: { state: rowSelection, updater: setRowSelection },
   });
-  // Offer Tắt only when a ticked send is on, Bật lại only when one is off.
+  // Only an auto-send can be turned off or back on: offer Tắt only when a
+  // ticked one is on, Bật lại only when one is off.
   const ticked = sends.filter((send) => rowSelection[send.id]);
+  const auto = ticked.filter((send) => send.mode === "AUTO");
+  // Ticks can come from other pages, so only this page's one-off sends are
+  // known to leave out of Tắt / Bật lại.
+  const oneOff = useMemo(
+    () =>
+      new Set(sends.filter((s) => s.mode === "ONCE").map((send) => send.id)),
+    [sends],
+  );
   const commands = useCommands(workspaceSlug, setRowSelection, {
-    turnOff: ticked.some((send) => send.active),
-    turnOn: ticked.some((send) => !send.active),
+    turnOff: auto.some((send) => send.active),
+    turnOn: auto.some((send) => !send.active),
+    duplicate: Object.values(rowSelection).filter(Boolean).length === 1,
+    oneOff,
   });
 
   if (isError) {
@@ -163,18 +173,27 @@ export const MarketingSendList = () => {
   );
 };
 
-// Bulk actions shown in the command bar once auto-sends are ticked.
+// Bulk actions shown in the command bar once sends are ticked.
 const useCommands = (
   workspace: string,
   setRowSelection: (selection: RowSelectionState) => void,
-  offer: { turnOff: boolean; turnOn: boolean },
+  offer: {
+    turnOff: boolean;
+    turnOn: boolean;
+    duplicate: boolean;
+    oneOff: Set<string>;
+  },
 ) => {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const prompt = usePrompt();
   const notifyBatchResult = useBatchResultToast();
   const { mutateAsync } = useBatchSetMarketingSendsActive(workspace);
 
   return useMemo(() => {
+    const autoIds = (selection: Record<string, boolean>) =>
+      Object.keys(selection).filter((id) => !offer.oneOff.has(id));
+
     const setActive = async (ids: string[], active: boolean) => {
       notifyBatchResult(await mutateAsync({ ids, active }));
       setRowSelection({});
@@ -184,7 +203,7 @@ const useCommands = (
       label: t("marketing.sends.batch.turnOff.label"),
       shortcut: "s",
       action: async (selection: Record<string, boolean>) => {
-        const ids = Object.keys(selection);
+        const ids = autoIds(selection);
         const confirmed = await prompt({
           title: t("marketing.sends.batch.turnOff.title", {
             count: ids.length,
@@ -201,21 +220,35 @@ const useCommands = (
       label: t("marketing.sends.batch.turnOn.label"),
       shortcut: "a",
       action: (selection: Record<string, boolean>) =>
-        setActive(Object.keys(selection), true),
+        setActive(autoIds(selection), true),
+    };
+    const duplicate = {
+      label: t("marketing.sends.duplicate.action"),
+      shortcut: "d",
+      disabled: !offer.duplicate,
+      title: offer.duplicate ? undefined : t("marketing.sends.duplicate.one"),
+      action: async (selection: Record<string, boolean>) => {
+        navigate(copySendPath(workspace, Object.keys(selection)[0]));
+      },
     };
 
     return [
+      duplicate,
       ...(offer.turnOff ? [turnOff] : []),
       ...(offer.turnOn ? [turnOn] : []),
     ];
   }, [
     t,
+    navigate,
+    workspace,
     prompt,
     notifyBatchResult,
     mutateAsync,
     setRowSelection,
     offer.turnOff,
     offer.turnOn,
+    offer.duplicate,
+    offer.oneOff,
   ]);
 };
 

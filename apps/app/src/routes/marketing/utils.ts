@@ -14,6 +14,10 @@ export const customersAtStage = (workspaceSlug: string, stage: StageKey) =>
     stage === "DORMANT" ? "dormant=true" : `stage=${stage}`
   }`;
 
+/** Nhân bản: a new send filled in from `sendId`. */
+export const copySendPath = (workspaceSlug: string, sendId: string) =>
+  `/${workspaceSlug}/${ROUTES.Marketing}/custom?from=${sendId}`;
+
 /**
  * One funnel band per channel, in the catalog's order. A page and an account
  * of the same platform share a band, so their counts add up per stage.

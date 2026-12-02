@@ -5,6 +5,7 @@ import {
   useCreateMarketingSend,
   useDraftMarketingSend,
   type MarketingSendDraftRequestDto,
+  type MarketingSendGetResponseDto,
 } from "@/hooks/api/marketing-sends";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { readApiError } from "@/libs/api-error";
@@ -28,7 +29,13 @@ type Preset = MarketingOverviewTodoDto["key"];
 
 type Rewrite = NonNullable<MarketingSendDraftRequestDto["rewrite"]>;
 
-export const SendForm: FC<{ preset: Preset }> = ({ preset }) => {
+type SendFormProps = {
+  preset: Preset;
+  /** Nhân bản: the send whose text and mode fill the form. */
+  copy?: MarketingSendGetResponseDto;
+};
+
+export const SendForm: FC<SendFormProps> = ({ preset, copy }) => {
   const { t, i18n } = useTranslation();
   const { workspaceSlug } = useWorkspaceParams();
   const { handleSuccess } = useRouteModal();
@@ -39,9 +46,9 @@ export const SendForm: FC<{ preset: Preset }> = ({ preset }) => {
     resolver: zodResolver(marketingSendFormSchema),
     defaultValues: {
       offer: "",
-      text: "",
+      text: copy?.text ?? "",
       tone: "FRIENDLY",
-      mode: "AUTO",
+      mode: copy?.mode ?? "AUTO",
       excludedCustomerIds: [],
       onlyCustomerIds: null,
     },
@@ -77,8 +84,8 @@ export const SendForm: FC<{ preset: Preset }> = ({ preset }) => {
     }
   };
 
-  // Ecbot drafts the first text as the drawer opens.
-  const drafted = useRef(false);
+  // Ecbot drafts the first text as the drawer opens, unless it is a copy.
+  const drafted = useRef(!!copy);
   useEffect(() => {
     if (drafted.current) return;
     drafted.current = true;
@@ -92,9 +99,13 @@ export const SendForm: FC<{ preset: Preset }> = ({ preset }) => {
     try {
       await create.mutateAsync({
         preset,
-        // The offer tells this send apart in Đã gửi; without one, the stage.
+        // The offer tells this send apart in Đã gửi; without one, the copy's
+        // name or the stage.
         name: (
-          data.offer.trim() || t(`marketing.send.preset.${preset}.title`)
+          data.offer.trim() ||
+          (copy
+            ? t("marketing.sends.duplicate.name", { name: copy.name })
+            : t(`marketing.send.preset.${preset}.title`))
         ).slice(0, MARKETING_SEND_NAME_MAX),
         mode: data.mode,
         text: data.text,
@@ -125,6 +136,11 @@ export const SendForm: FC<{ preset: Preset }> = ({ preset }) => {
         className="flex flex-1 flex-col overflow-hidden"
       >
         <RouteDrawer.Body className="flex flex-1 flex-col gap-y-8 overflow-y-auto">
+          {copy && (
+            <InlineTip label={t("marketing.sends.duplicate.tipLabel")}>
+              {t("marketing.sends.duplicate.tipPreset", { name: copy.name })}
+            </InlineTip>
+          )}
           <SendAudience form={form} preset={preset} />
           <SendMessage form={form} drafting={draft.isPending} onWrite={write} />
           <SendStep step={3} title={t("marketing.send.mode.title")}>

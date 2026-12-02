@@ -3,7 +3,7 @@ import i18n from "@/i18n";
 import { TooltipProvider } from "@medusajs/ui";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { HelmetProvider } from "react-helmet-async";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 // jsdom has no Element.scroll; _DataTable calls it to reset scroll on page change.
@@ -78,7 +78,16 @@ const renderIt = (path = "/lumi/marketing/sends") =>
     <HelmetProvider>
       <TooltipProvider>
         <MemoryRouter initialEntries={[path]}>
-          <MarketingSendList />
+          <Routes>
+            <Route
+              path="/:workspaceSlug/marketing/sends"
+              element={<MarketingSendList />}
+            />
+            <Route
+              path="/:workspaceSlug/marketing/custom"
+              element={<p>Tạo tuỳ chỉnh</p>}
+            />
+          </Routes>
         </MemoryRouter>
       </TooltipProvider>
     </HelmetProvider>,
@@ -111,13 +120,31 @@ describe("MarketingSendList", () => {
     );
   });
 
-  it("lets only auto-sends be ticked for Tắt / Bật lại tự gửi", () => {
+  it("duplicates the one ticked send, a one-off send too", async () => {
     renderIt();
 
-    const boxes = screen.getAllByRole("checkbox");
-    // The header box, then one per row in order.
-    expect(boxes[1].hasAttribute("disabled")).toBe(false);
-    expect(boxes[2].hasAttribute("disabled")).toBe(true);
+    // The header box, then one per row in order: s2 is a one-off send.
+    fireEvent.click(screen.getAllByRole("checkbox")[2]);
+
+    // Tắt / Bật lại are only for auto-sends.
+    expect(screen.queryByRole("button", { name: /tự gửi/ })).toBeNull();
+    fireEvent.click(await screen.findByRole("button", { name: /^Nhân bản/ }));
+
+    expect(await screen.findByText("Tạo tuỳ chỉnh")).toBeTruthy();
+  });
+
+  it("duplicates only one send at a time", async () => {
+    renderIt();
+
+    fireEvent.click(screen.getAllByRole("checkbox")[1]);
+    fireEvent.click(screen.getAllByRole("checkbox")[2]);
+
+    const duplicate = await screen.findByRole("button", { name: /^Nhân bản/ });
+    expect(duplicate.getAttribute("aria-disabled")).toBe("true");
+    expect(duplicate.getAttribute("title")).toBe("Chọn 1 lượt để nhân bản");
+
+    fireEvent.click(duplicate);
+    expect(screen.queryByText("Tạo tuỳ chỉnh")).toBeNull();
   });
 
   it("offers only the action that fits the ticked sends", async () => {

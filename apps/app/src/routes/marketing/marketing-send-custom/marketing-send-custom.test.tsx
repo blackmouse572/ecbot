@@ -5,7 +5,7 @@ import { TooltipProvider } from "@medusajs/ui";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState, type ReactNode } from "react";
 import type { UseFormReturn } from "react-hook-form";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const draft = vi.hoisted(() => vi.fn());
@@ -17,6 +17,8 @@ const matched = vi.hoisted(() => ({ count: 186 }));
 const listed = vi.hoisted(() => vi.fn());
 // The pick-adjusted preview has not come back yet.
 const pickPending = vi.hoisted(() => ({ on: false }));
+// The send Nhân bản copies, when the URL names one.
+const copied = vi.hoisted(() => ({ send: undefined as unknown }));
 
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "lumi" }),
@@ -101,6 +103,11 @@ vi.mock("@/hooks/api/marketing-sends", () => ({
     };
   },
   useCreateMarketingSend: () => ({ mutateAsync: create, isPending: false }),
+  useMarketingSend: (_ws: string, id: string) => ({
+    send: id ? copied.send : undefined,
+    isLoading: false,
+    isError: false,
+  }),
 }));
 
 vi.mock("@/hooks/api/marketing-audiences", () => ({
@@ -150,13 +157,24 @@ vi.mock("@/components/modals", () => {
 import { StackedModalProvider } from "@/components/modals/stacked-modal-provider";
 import { MarketingSendCustom } from "./marketing-send-custom";
 
-const renderIt = () =>
+const renderIt = (path = "/lumi/marketing/custom") =>
   render(
     <TooltipProvider>
-      <MemoryRouter>
-        <StackedModalProvider onOpenChange={() => {}}>
-          <MarketingSendCustom />
-        </StackedModalProvider>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route
+            path="/:workspaceSlug/marketing/custom"
+            element={
+              <StackedModalProvider onOpenChange={() => {}}>
+                <MarketingSendCustom />
+              </StackedModalProvider>
+            }
+          />
+          <Route
+            path="/:workspaceSlug/marketing/send/:preset"
+            element={<p>Gửi nhanh</p>}
+          />
+        </Routes>
       </MemoryRouter>
     </TooltipProvider>,
   );
@@ -177,6 +195,7 @@ describe("MarketingSendCustom", () => {
 
   beforeEach(() => {
     pickPending.on = false;
+    copied.send = undefined;
     vi.clearAllMocks();
     matched.count = 186;
     draft.mockResolvedValue({ text: "Chào {name}, bạn còn quan tâm không?" });
@@ -549,5 +568,68 @@ describe("MarketingSendCustom", () => {
     expect(screen.getByRole("note").textContent).toContain("30 giờ");
     expect(screen.getByRole("note").textContent).toContain("Facebook");
     expect(screen.getByRole("note").textContent).not.toContain("Zalo");
+  });
+  describe("Nhân bản", () => {
+    const COPIED = {
+      id: "s1",
+      name: "Nhắc khách hỏi giá",
+      mode: "ONCE",
+      text: "Chào {name}, bạn còn quan tâm không?",
+      imageUrl: null,
+      buttons: [{ label: "Nhận mã", reply: "Mã của bạn là LUMI10" }],
+      followUps: [],
+      steps: null,
+      stopOnOrder: true,
+      stopOnReply: false,
+      match: "ALL",
+      conditions: ASKED_NOT_BOUGHT,
+    };
+
+    it("fills in the send being copied, without drafting again", async () => {
+      copied.send = COPIED;
+      renderIt("/lumi/marketing/custom?from=s1");
+
+      expect(screen.getByText(/Bản sao của "Nhắc khách hỏi giá"/)).toBeTruthy();
+      await waitFor(() =>
+        expect(previewed).toHaveBeenCalledWith({
+          match: "ALL",
+          conditions: ASKED_NOT_BOUGHT,
+        }),
+      );
+
+      click("Tiếp tục");
+      await waitFor(() =>
+        expect(screen.getByTestId("send-editor").textContent).toContain(
+          "Tên khách",
+        ),
+      );
+      expect(draft).not.toHaveBeenCalled();
+
+      click("Tiếp tục");
+      expect(
+        ((await screen.findByLabelText("Tên")) as HTMLInputElement).value,
+      ).toBe("Nhắc khách hỏi giá (bản sao)");
+      click("Gửi ngay");
+
+      await waitFor(() =>
+        expect(create).toHaveBeenCalledWith({
+          match: "ALL",
+          conditions: ASKED_NOT_BOUGHT,
+          name: "Nhắc khách hỏi giá (bản sao)",
+          mode: "ONCE",
+          text: "Chào {name}, bạn còn quan tâm không?",
+          buttons: [{ label: "Nhận mã", reply: "Mã của bạn là LUMI10" }],
+          stopOnOrder: true,
+          stopOnReply: false,
+        }),
+      );
+    });
+
+    it("copies a Gửi nhanh send in Gửi nhanh", async () => {
+      copied.send = { ...COPIED, preset: "ASKED_PRICE" };
+      renderIt("/lumi/marketing/custom?from=s1");
+
+      expect(await screen.findByText("Gửi nhanh")).toBeTruthy();
+    });
   });
 });
