@@ -4302,9 +4302,6 @@
       "duplicate": {
         "action": "Duplicate",
         "name": "{{name}} (copy)",
-        "tipLabel": "Copy",
-        "tip": "Copy of \"{{name}}\". Audience, messages, buttons and steps are filled in. Ecbot counts customers again by today's conditions.",
-        "tipPreset": "Copy of \"{{name}}\". The message is filled in. Ecbot picks customers again by today's stage.",
         "one": "Pick 1 send to duplicate"
       },
       "turnOff": {

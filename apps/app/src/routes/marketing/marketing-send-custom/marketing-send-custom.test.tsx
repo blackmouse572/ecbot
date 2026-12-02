@@ -603,7 +603,6 @@ describe("MarketingSendCustom", () => {
       copied.send = COPIED;
       renderIt("/lumi/marketing/custom?from=s1");
 
-      expect(screen.getByText(/Bản sao của "Nhắc khách hỏi giá"/)).toBeTruthy();
       await waitFor(() =>
         expect(previewed).toHaveBeenCalledWith({
           match: "ALL",

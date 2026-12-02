@@ -355,7 +355,6 @@ describe("MarketingSendCreate", () => {
     };
     renderAt("ASKED_PRICE?from=s1");
 
-    expect(screen.getByText(/Bản sao của "Giảm 10% tuần này"/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Gửi ngay" }));
 
     await waitFor(() => expect(create).toHaveBeenCalled());

@@ -139,11 +139,6 @@ export const SendForm: FC<SendFormProps> = ({ preset, copy }) => {
         className="flex flex-1 flex-col overflow-hidden"
       >
         <RouteDrawer.Body className="flex flex-1 flex-col gap-y-8 overflow-y-auto">
-          {copy && (
-            <InlineTip label={t("marketing.sends.duplicate.tipLabel")}>
-              {t("marketing.sends.duplicate.tipPreset", { name: copy.name })}
-            </InlineTip>
-          )}
           <SendAudience form={form} preset={preset} />
           <SendMessage form={form} drafting={draft.isPending} onWrite={write} />
           <SendStep step={3} title={t("marketing.send.mode.title")}>

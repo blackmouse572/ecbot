@@ -12,13 +12,7 @@ import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { readApiError } from "@/libs/api-error";
 import { ROUTES } from "@/routes/constants";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  Button,
-  InlineTip,
-  ProgressTabs,
-  toast,
-  type ProgressStatus,
-} from "@medusajs/ui";
+import { Button, ProgressTabs, toast, type ProgressStatus } from "@medusajs/ui";
 import { useState, type FC } from "react";
 import { useForm, type FieldPath } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -255,14 +249,6 @@ export const CustomSendForm: FC<CustomSendFormProps> = ({ copy }) => {
           </RouteFocusModal.Header>
 
           <RouteFocusModal.Body className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto px-6 py-10">
-            {copy && step === "AUDIENCE" && (
-              <InlineTip
-                label={t("marketing.sends.duplicate.tipLabel")}
-                className="mb-8 w-full max-w-[1040px]"
-              >
-                {t("marketing.sends.duplicate.tip", { name: copy.name })}
-              </InlineTip>
-            )}
             <ProgressTabs.Content
               value="AUDIENCE"
               className="flex w-full justify-center"

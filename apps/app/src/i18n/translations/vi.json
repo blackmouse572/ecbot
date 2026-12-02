@@ -4314,9 +4314,6 @@
       "duplicate": {
         "action": "Nhân bản",
         "name": "{{name}} (bản sao)",
-        "tipLabel": "Bản sao",
-        "tip": "Bản sao của \"{{name}}\". Tệp khách, tin nhắn, nút và các bước đã điền sẵn. Ecbot đếm lại khách theo điều kiện hôm nay.",
-        "tipPreset": "Bản sao của \"{{name}}\". Tin nhắn đã điền sẵn. Ecbot chọn lại khách theo giai đoạn hôm nay.",
         "one": "Chọn 1 lượt để nhân bản"
       },
       "turnOff": {
