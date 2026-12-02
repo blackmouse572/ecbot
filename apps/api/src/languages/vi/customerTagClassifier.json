@@ -1,5 +1,11 @@
 {
     "task": {
         "processed": "Xử lý tác vụ phân loại thẻ khách hàng thành công."
+    },
+    "admin": {
+        "rerun": "Đã xếp hàng phân loại khách hàng cho các cuộc hội thoại."
+    },
+    "error": {
+        "rerunTooOld": "Chọn một ngày trong vòng 90 ngày gần đây."
     }
 }

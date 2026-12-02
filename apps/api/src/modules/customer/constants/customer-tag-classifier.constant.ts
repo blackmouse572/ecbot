@@ -41,3 +41,6 @@ export const CUSTOMER_TAG_CLASSIFIER_MESSAGE_WINDOW = 50;
  * is a single LLM call with structured output, so 30s is generous.
  */
 export const CUSTOMER_TAG_CLASSIFIER_HTTP_TIMEOUT_MS = 30 * 1000;
+
+/** The oldest an admin rerun of the classifier may reach back. */
+export const CUSTOMER_TAG_CLASSIFIER_RERUN_MAX_DAYS = 90;

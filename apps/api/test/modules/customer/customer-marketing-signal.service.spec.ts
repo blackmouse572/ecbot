@@ -46,7 +46,9 @@ describe('CustomerMarketingSignalService (#500)', () => {
             marketing as any,
             eventRepository as any,
             productGroupRepository as any,
-            reactionRepository as any
+            reactionRepository as any,
+            {} as any,
+            {} as any
         );
     });
 

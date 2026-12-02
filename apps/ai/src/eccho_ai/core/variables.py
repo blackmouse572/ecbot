@@ -120,9 +120,8 @@ class _AppVars(BaseSettings):
         return f"{self.API_BASE_URL}/api/v1/system/internal/tool/execute"
 
     # Auxiliary OpenRouter chat models (guardrail model-tier + customer classifier/summary).
-    # google/gemini-2.5-flash left OpenRouter on 2026-12-01; GLM 5.3 Flash has many providers.
-    GUARDRAIL_MODEL: str = "z-ai/glm-5.3-flash"
-    CLASSIFIER_MODEL: str = "z-ai/glm-5.3-flash"
+    GUARDRAIL_MODEL: str = "~deepseek/deepseek-flash-latest"
+    CLASSIFIER_MODEL: str = "~deepseek/deepseek-flash-latest"
     CUSTOMER_CLASSIFIER_TEMPERATURE: float = 0.1
     # OpenRouter model that answers agent-builder decisions (System One-shaped).
     # It must be a decisions model (Jev, Gemini Decision, Liquid, ...): all of

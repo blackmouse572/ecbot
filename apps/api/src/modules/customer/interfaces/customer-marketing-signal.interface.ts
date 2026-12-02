@@ -28,3 +28,27 @@ export interface ICustomerMarketingSignalProductGroup {
     id: string;
     name: string;
 }
+
+/**
+ * A tool call the classifier read as a booking or an order the shop's system
+ * accepted, as apps/ai returns it: already checked against the tool calls.
+ */
+export interface ICustomerPurchaseSignal {
+    /** Position in the tool calls sent to the classifier. */
+    tool_call_index: number;
+    /** The tool's booking or order code; empty when it gave none. */
+    code?: string;
+    summary?: string;
+}
+
+/** A tool call that succeeded in the conversation, as the classifier sees it. */
+export interface ICustomerClassifierToolCall {
+    id: string;
+    createdAt: Date;
+    /** The action's name, e.g. create_reservation. */
+    name: string;
+    /** The arguments as JSON, cut short. */
+    input: string;
+    /** What the tool returned, cut short. */
+    output: string;
+}
