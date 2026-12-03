@@ -55,6 +55,7 @@ vi.mock("@/hooks/api/marketing-posts", () => ({
   }),
   useRetryMarketingPost: () => ({ mutateAsync: state.retry, isPending: false }),
   useDeleteMarketingPost: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useUpdateMarketingPost: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useMarketingPosts: (_workspace: string, params: { status?: string }) => {
     state.params.push(params);
     return {
@@ -156,6 +157,13 @@ describe("MarketingPostList", () => {
   it("each tab lists its own statuses", () => {
     renderIt("/lumi/marketing/posts?tab=SCHEDULED");
     expect(state.params.at(-1)?.status).toBe("SCHEDULED,PUBLISHING");
+
+    // Gợi ý lists suggestions as cards instead of the table.
+    renderIt("/lumi/marketing/posts?tab=SUGGESTED");
+    expect(state.params.at(-1)?.status).toBe("SUGGESTED");
+    expect(
+      screen.getAllByRole("button", { name: "Bỏ qua" }).length,
+    ).toBeGreaterThan(0);
 
     // A key from Object's prototype is no tab: the list falls back to Tất cả.
     renderIt("/lumi/marketing/posts?tab=toString");

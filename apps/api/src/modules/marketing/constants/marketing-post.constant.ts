@@ -104,3 +104,9 @@ export const MARKETING_SHOPPING_DAYS: {
     { month: 12, day: 12, name: 'sale 12/12' },
     { month: 12, day: 24, name: 'Giáng sinh' },
 ];
+
+/** A post's picture: JPEG only, the one format Instagram takes. The app
+ *  turns every photo into a JPEG before it uploads. */
+export const MARKETING_POST_IMAGE_MIME = 'image/jpeg';
+/** Instagram's limit, the lowest of the four channels. */
+export const MARKETING_POST_IMAGE_MAX_BYTES = 8 * 1024 * 1024;

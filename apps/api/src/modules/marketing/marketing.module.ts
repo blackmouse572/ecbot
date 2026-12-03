@@ -7,6 +7,8 @@ import { HttpModule } from '@nestjs/axios';
 import { AccountRepositoryModule } from '@app/modules/account/repository/account.repository.module';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { Module } from '@nestjs/common';
+import { AwsModule } from '@app/modules/aws/aws.module';
+import { MarketingPostImageService } from './services/marketing-post-image.service';
 import { MARKETING_POST_PUBLISHERS } from './constants/marketing-post.constant';
 import { IMarketingPostPublisher } from './interfaces/marketing-post.interface';
 import { MarketingPostFacebookPublisher } from './publishers/marketing-post-facebook.publisher';
@@ -62,6 +64,7 @@ import { MarketingJourneyService } from './services/marketing-journey.service';
         AgentBuilderModule,
         AccountRepositoryModule,
         AccountModule,
+        AwsModule,
         HttpModule.register({ timeout: 1000 * 30 }),
     ],
     providers: [
@@ -88,6 +91,7 @@ import { MarketingJourneyService } from './services/marketing-journey.service';
         MarketingPostService,
         MarketingPostPublishService,
         MarketingPostVariantService,
+        MarketingPostImageService,
         MarketingPostFacebookPublisher,
         MarketingPostInstagramPublisher,
         MarketingPostThreadsPublisher,
@@ -115,6 +119,7 @@ import { MarketingJourneyService } from './services/marketing-journey.service';
         MarketingPostPublishService,
         MarketingPostSuggestService,
         MarketingPostVariantService,
+        MarketingPostImageService,
     ],
 })
 export class MarketingModule {}

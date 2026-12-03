@@ -24,10 +24,12 @@
         "suggestNoTextAccount": "Choose a Facebook Page, Threads or Telegram account for suggestions. Instagram needs a picture, so it cannot be the only one.",
         "notQueued": "The post could not be scheduled right now, so it was kept as a draft. Please try again.",
         "variantsInvalid": "Each channel version needs text within that channel's limit.",
-        "variantsFailed": "The versions could not be written right now. Please try again."
+        "variantsFailed": "The versions could not be written right now. Please try again.",
+        "imageNotSupported": "Only a JPEG photo up to 8 MB can be added to a post."
     },
     "suggestSettings": {
         "get": "Suggestion settings retrieved.",
         "update": "Suggestion settings saved."
-    }
+    },
+    "image": "Picture uploaded."
 }

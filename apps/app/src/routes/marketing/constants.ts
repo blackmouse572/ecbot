@@ -287,10 +287,11 @@ export const MARKETING_POSTS_PAGE_SIZE = 20;
 export const MARKETING_POSTS_QUERY_PARAMS = ["page", "search", "tab"];
 
 /**
- * Bài đăng tabs and the post statuses each one lists. Gợi ý has its own tab
- * (step 5); Tất cả is every post that is not a suggestion.
+ * Bài đăng tabs and the post statuses each one lists. Gợi ý shows cards, not
+ * the table; Tất cả is every post that is not a suggestion.
  */
 export const MARKETING_POST_TABS = {
+  SUGGESTED: ["SUGGESTED"],
   all: ["DRAFT", "SCHEDULED", "PUBLISHING", "PUBLISHED", "FAILED"],
   SCHEDULED: ["SCHEDULED", "PUBLISHING"],
   PUBLISHED: ["PUBLISHED"],
@@ -314,3 +315,40 @@ export const MARKETING_POST_ENABLE_PLATFORM = {
   FACEBOOK_PAGE: "FACEBOOK_ACCOUNT",
   INSTAGRAM_PAGE: "INSTAGRAM_ACCOUNT",
 } as const;
+
+/** The account types a post can go to, and the version each one uses. */
+export const MARKETING_POST_PLATFORM = {
+  FACEBOOK_PAGE: "FACEBOOK",
+  INSTAGRAM_PAGE: "INSTAGRAM",
+  THREADS_ACCOUNT: "THREADS",
+  TELEGRAM_BOT: "TELEGRAM",
+} as const;
+
+export type MarketingPostAccountType = keyof typeof MARKETING_POST_PLATFORM;
+
+/** What each channel takes, as the API checks it. */
+export const MARKETING_POST_LIMIT = {
+  FACEBOOK: { maxText: 5000, needsImage: false },
+  INSTAGRAM: { maxText: 2200, needsImage: true },
+  THREADS: { maxText: 500, needsImage: false },
+  TELEGRAM: { maxText: 4096, needsImage: false },
+} as const;
+
+export const MARKETING_POST_MAX_TEXT = 5000;
+export const MARKETING_POST_MAX_IMAGES = 10;
+export const MARKETING_POST_MAX_ACCOUNTS = 30;
+/** Instagram's limit, the lowest of the four. */
+export const MARKETING_POST_IMAGE_MAX_BYTES = 8 * 1024 * 1024;
+/** Photos are made JPEG at most this wide before upload. */
+export const MARKETING_POST_IMAGE_MAX_WIDTH = 1440;
+
+/** Ngày đăng: 1 Monday (T2) to 7 Sunday (CN). */
+export const MARKETING_POST_WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
+export const MARKETING_POST_SUGGEST_MAX_PER_WEEK = 7;
+export const MARKETING_POST_SUGGEST_AVOID_MAX = 500;
+export const MARKETING_POST_SUGGEST_SOURCES = [
+  "KNOWLEDGE",
+  "OFFERS",
+  "QUESTIONS",
+  "HOLIDAYS",
+] as const;

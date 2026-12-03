@@ -8232,6 +8232,20 @@ export type MarketingPostSaveRequestDto = {
     draft?: boolean;
 };
 
+export type MarketingPostImageResponseDto = {
+    /**
+     * The public link to send back in `imageUrls`
+     */
+    url: string;
+};
+
+export type MarketingPostImageRequestDto = {
+    /**
+     * A JPEG, up to 8 MB
+     */
+    file: Blob | File;
+};
+
 export type MarketingPostVariantsResponseDto = {
     /**
      * One version per channel the AI wrote; a failed channel is left out.
@@ -39047,6 +39061,85 @@ export type MarketingPostWorkspaceControllerCreateV1Responses = {
 };
 
 export type MarketingPostWorkspaceControllerCreateV1Response = MarketingPostWorkspaceControllerCreateV1Responses[keyof MarketingPostWorkspaceControllerCreateV1Responses];
+
+export type MarketingPostWorkspaceControllerImageV1Data = {
+    body: MarketingPostImageRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/marketing/posts/images';
+};
+
+export type MarketingPostWorkspaceControllerImageV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostWorkspaceControllerImageV1Error = MarketingPostWorkspaceControllerImageV1Errors[keyof MarketingPostWorkspaceControllerImageV1Errors];
+
+export type MarketingPostWorkspaceControllerImageV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingPostImageResponseDto;
+    };
+};
+
+export type MarketingPostWorkspaceControllerImageV1Response = MarketingPostWorkspaceControllerImageV1Responses[keyof MarketingPostWorkspaceControllerImageV1Responses];
 
 export type MarketingPostWorkspaceControllerVariantsV1Data = {
     body: MarketingPostVariantsRequestDto;
