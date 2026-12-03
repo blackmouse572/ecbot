@@ -26,9 +26,6 @@ export class Migration20261203063240_marketing_posts extends Migration {
             `create index "marketing_post_targets_created_at_index" on "marketing_post_targets" ("created_at");`
         );
         this.addSql(
-            `create index "marketing_post_targets_post_id_index" on "marketing_post_targets" ("post_id");`
-        );
-        this.addSql(
             `alter table "marketing_post_targets" add constraint "marketing_post_targets_post_id_account_id_unique" unique ("post_id", "account_id");`
         );
 

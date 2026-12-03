@@ -2,7 +2,6 @@ import { AccountEntity } from '@app/modules/account/repository/entities/account.
 import {
     Entity,
     Enum,
-    Index,
     ManyToOne,
     Property,
     Rel,
@@ -16,7 +15,7 @@ export const MarketingPostTargetTableName = 'marketing_post_targets';
 
 /** One account a post goes to, and what came of it there. */
 @Entity({ tableName: MarketingPostTargetTableName })
-@Index({ properties: ['post'] })
+// The unique (post, account) index also serves lookups by post.
 @Unique({ properties: ['post', 'account'] })
 export class MarketingPostTargetEntity extends DatabaseEntityBase {
     @ManyToOne('MarketingPostEntity', { deleteRule: 'cascade' })

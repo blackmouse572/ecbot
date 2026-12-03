@@ -26852,16 +26852,6 @@
           "unique": false
         },
         {
-          "keyName": "marketing_post_targets_post_id_index",
-          "columnNames": [
-            "post_id"
-          ],
-          "composite": false,
-          "constraint": false,
-          "primary": false,
-          "unique": false
-        },
-        {
           "keyName": "marketing_post_targets_post_id_account_id_unique",
           "columnNames": [
             "post_id",
