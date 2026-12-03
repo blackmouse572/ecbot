@@ -146,6 +146,25 @@ describe("MarketingPostCreate", () => {
     );
   });
 
+  it("keeps a channel's version its own even when cleared and typed again", async () => {
+    renderIt();
+
+    type("x".repeat(600));
+    pick("lumi.threads");
+    fireEvent.click(screen.getByRole("button", { name: "Sửa bản này" }));
+    const box = screen.getByLabelText("Bản cho Threads");
+    fireEvent.change(box, { target: { value: "" } });
+    expect((box as HTMLTextAreaElement).value).toBe("");
+    fireEvent.change(box, { target: { value: "Bản ngắn" } });
+    fireEvent.click(screen.getByRole("button", { name: "Đăng 1 bài" }));
+
+    await waitFor(() =>
+      expect(state.create).toHaveBeenCalledWith(
+        expect.objectContaining({ variants: { THREADS: "Bản ngắn" } }),
+      ),
+    );
+  });
+
   it("lets AI write each channel's version, and sends the one that fits Threads", async () => {
     state.variants.mockResolvedValue({
       FACEBOOK: "Bản Facebook",

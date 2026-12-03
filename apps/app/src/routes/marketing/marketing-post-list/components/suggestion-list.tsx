@@ -39,7 +39,7 @@ export const SuggestionList: FC<Props> = ({ posts, isLoading }) => {
       <Text size="small" className="text-ui-fg-subtle">
         {t("marketing.suggestions.hint")}
       </Text>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
         {posts.map((post) => (
           <SuggestionCard key={post.id} post={post} />
         ))}

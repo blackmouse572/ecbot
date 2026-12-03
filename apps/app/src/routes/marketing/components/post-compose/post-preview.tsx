@@ -71,6 +71,8 @@ export const PostPreview: FC<PostPreviewProps> = ({
 
   const platform = picked && platforms.includes(picked) ? picked : platforms[0];
   const own = variants[platform];
+  // An emptied version stays the channel's own while it is being edited;
+  // saved empty, the channel posts the shared text.
   const shown = own || text;
   const limit = MARKETING_POST_LIMIT[platform];
   const mine = problems.filter((problem) => problem.platform === platform);
@@ -171,7 +173,7 @@ export const PostPreview: FC<PostPreviewProps> = ({
               aria-label={t("marketing.compose.preview.editLabel", {
                 channel: LABEL[platform],
               })}
-              value={shown}
+              value={own ?? text}
               onChange={(event) => onVariant(platform, event.target.value)}
             />
             <div className="flex flex-wrap items-center gap-1">
@@ -181,7 +183,7 @@ export const PostPreview: FC<PostPreviewProps> = ({
                 onRewrite={(how, nextTone) => void rewrite(how, nextTone)}
               />
               <div className="flex-1" />
-              {own && (
+              {own !== undefined && (
                 <Button
                   size="small"
                   variant="transparent"
