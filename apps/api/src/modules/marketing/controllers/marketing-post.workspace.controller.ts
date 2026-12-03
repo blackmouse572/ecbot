@@ -29,7 +29,12 @@ import {
     Param,
     Post,
     Put,
+    UnprocessableEntityException,
+    UploadedFile,
+    UseInterceptors,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import * as multer from 'multer';
 import { ApiTags } from '@nestjs/swagger';
 import {
     PaginationQuery,
@@ -56,6 +61,7 @@ import {
     MarketingPostCreateDoc,
     MarketingPostDeleteDoc,
     MarketingPostGetDoc,
+    MarketingPostImageDoc,
     MarketingPostListDoc,
     MarketingPostRetryDoc,
     MarketingPostSuggestSettingsGetDoc,
@@ -76,6 +82,9 @@ import { ENUM_MARKETING_POST_STATUS } from '../enums/marketing-post.enum';
 import { IMarketingPostSave } from '../interfaces/marketing-post.interface';
 import { MarketingPostEntity } from '../repository/entities/marketing-post.entity';
 import { MarketingPostSuggestService } from '../services/marketing-post-suggest.service';
+import { MarketingPostImageResponseDto } from '../dtos/response/marketing-post.image.response.dto';
+import { MarketingPostImageService } from '../services/marketing-post-image.service';
+import { MARKETING_POST_IMAGE_MAX_BYTES } from '../constants/marketing-post.constant';
 import { MarketingPostVariantService } from '../services/marketing-post-variant.service';
 import { MarketingPostService } from '../services/marketing-post.service';
 
@@ -89,7 +98,8 @@ export class MarketingPostWorkspaceController {
         private readonly variantService: MarketingPostVariantService,
         private readonly paginationService: PaginationService,
         private readonly activityService: ActivityService,
-        private readonly suggestService: MarketingPostSuggestService
+        private readonly suggestService: MarketingPostSuggestService,
+        private readonly imageService: MarketingPostImageService
     ) {}
 
     @MarketingPostCreateDoc()
@@ -114,6 +124,39 @@ export class MarketingPostWorkspaceController {
         );
         await this.log(user, workspace, ENUM_ACTIVITY_ACTION.CREATE, post);
         return { data: await this.postService.mapGet(post) };
+    }
+
+    @MarketingPostImageDoc()
+    @Response('marketingPost.image')
+    @WorkspacePolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.MARKETING,
+        action: [ENUM_POLICY_ACTION.CREATE],
+    })
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @HttpCode(HttpStatus.OK)
+    @Post('/images')
+    @UseInterceptors(
+        FileInterceptor('file', {
+            storage: multer.memoryStorage(),
+            // One byte over, so the service names a too-big file, not multer.
+            limits: { fileSize: MARKETING_POST_IMAGE_MAX_BYTES + 1, files: 1 },
+        })
+    )
+    async image(
+        @WorkspacePayload() workspace: WorkspaceEntity,
+        @UploadedFile() file?: Express.Multer.File
+    ): Promise<IResponse<MarketingPostImageResponseDto>> {
+        if (!file) {
+            throw new UnprocessableEntityException({
+                statusCode: 422,
+                message: 'marketingPost.error.imageNotSupported',
+            });
+        }
+        return {
+            data: { url: await this.imageService.save(workspace.id, file) },
+        };
     }
 
     @MarketingPostVariantsDoc()

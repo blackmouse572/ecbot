@@ -23,3 +23,8 @@ export const splitTargets = (post: MarketingPostGetResponseDto) => ({
 /** When the post went out, or is set to go out. */
 export const postTime = (post: MarketingPostGetResponseDto) =>
   post.publishedAt ?? post.scheduledAt ?? null;
+
+/** Sửa: before it goes out, and not once some accounts already have it. */
+export const isEditable = (post: MarketingPostGetResponseDto) =>
+  ["SUGGESTED", "DRAFT", "SCHEDULED"].includes(post.status) &&
+  !post.targets.some((target) => target.status === "PUBLISHED");

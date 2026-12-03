@@ -21,6 +21,8 @@ import {
     MarketingPostGetResponseDto,
 } from '../dtos/response/marketing-post.get.response.dto';
 import { MarketingPostVariantsResponseDto } from '../dtos/response/marketing-post.variants.response.dto';
+import { MarketingPostImageRequestDto } from '../dtos/request/marketing-post.image.request.dto';
+import { MarketingPostImageResponseDto } from '../dtos/response/marketing-post.image.response.dto';
 
 const auth = () => DocAuth({ xApiKey: true, jwtAccessToken: true });
 const withId = [...WorkspaceDocParamsId, ...MarketingPostDocParamsId];
@@ -40,6 +42,25 @@ export function MarketingPostCreateDoc(): MethodDecorator {
         DocResponse<MarketingPostGetResponseDto>('marketingPost.create', {
             dto: MarketingPostGetResponseDto,
             httpStatus: HttpStatus.CREATED,
+        })
+    );
+}
+
+export function MarketingPostImageDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'upload a picture for a post',
+            description:
+                'Stores one JPEG (up to 8 MB) where every channel can fetch it and returns its link; send it back in `imageUrls`. Anything else is refused (422).',
+        }),
+        DocRequest({
+            params: WorkspaceDocParamsId,
+            dto: MarketingPostImageRequestDto,
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.FORM_DATA,
+        }),
+        auth(),
+        DocResponse<MarketingPostImageResponseDto>('marketingPost.image', {
+            dto: MarketingPostImageResponseDto,
         })
     );
 }

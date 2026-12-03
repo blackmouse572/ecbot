@@ -13,6 +13,11 @@ import {
   MARKETING_BUTTONS_MAX,
   MARKETING_DRAFT_TONES,
   MARKETING_FOLLOW_UPS_MAX,
+  MARKETING_POST_MAX_ACCOUNTS,
+  MARKETING_POST_MAX_TEXT,
+  MARKETING_POST_SUGGEST_AVOID_MAX,
+  MARKETING_POST_SUGGEST_MAX_PER_WEEK,
+  MARKETING_POST_SUGGEST_SOURCES,
   MARKETING_SEND_EXCLUDED_MAX,
   MARKETING_SEND_MODES,
   MARKETING_SEND_NAME_MAX,
@@ -239,4 +244,52 @@ export const marketingSettingsFormSchema = zod
 
 export type MarketingSettingsFormData = zod.infer<
   typeof marketingSettingsFormSchema
+>;
+
+/** Soạn bài. The per-channel checks (Instagram needs a photo, Threads 500
+ *  characters) are shown in the preview, from the chosen accounts. */
+export const marketingPostFormSchema = zod.object({
+  text: zod
+    .string()
+    .trim()
+    .min(1, t("marketing.compose.errors.text"))
+    .max(MARKETING_POST_MAX_TEXT),
+  imageUrls: zod.array(zod.string()),
+  variants: zod.record(zod.string(), zod.string()),
+  accountIds: zod.array(zod.string()).max(MARKETING_POST_MAX_ACCOUNTS),
+  when: zod.enum(["now", "later"]),
+  /** datetime-local, the shop's own clock. */
+  publishAt: zod.string(),
+});
+
+export type MarketingPostFormData = zod.infer<typeof marketingPostFormSchema>;
+
+/** Cài đặt gợi ý. More posts than ticked days would only write fewer. */
+export const marketingPostSuggestSchema = zod
+  .object({
+    enabled: zod.boolean(),
+    perWeek: zod
+      .number(t("marketing.suggestSettings.errors.perWeek"))
+      .int()
+      .min(1, t("marketing.suggestSettings.errors.perWeek"))
+      .max(MARKETING_POST_SUGGEST_MAX_PER_WEEK),
+    time: zod.string().regex(TIME),
+    days: zod
+      .array(zod.number().int().min(1).max(7))
+      .min(1, t("marketing.suggestSettings.errors.days")),
+    accountIds: zod.array(zod.string()).max(MARKETING_POST_MAX_ACCOUNTS),
+    sources: zod.array(zod.enum(MARKETING_POST_SUGGEST_SOURCES)),
+    avoid: zod.string().trim().max(MARKETING_POST_SUGGEST_AVOID_MAX),
+  })
+  .refine((data) => data.perWeek <= data.days.length, {
+    path: ["perWeek"],
+    message: t("marketing.suggestSettings.errors.perWeekDays"),
+  })
+  .refine((data) => !data.enabled || data.accountIds.length > 0, {
+    path: ["accountIds"],
+    message: t("marketing.suggestSettings.errors.accounts"),
+  });
+
+export type MarketingPostSuggestFormData = zod.infer<
+  typeof marketingPostSuggestSchema
 >;

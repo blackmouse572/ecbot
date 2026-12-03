@@ -8,14 +8,15 @@ import {
 } from "@/hooks/api/marketing-posts";
 import { useDataTable } from "@/hooks/use-data-table";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
-import { Container, Heading, Tabs } from "@medusajs/ui";
+import { CogSixTooth } from "@medusajs/icons";
+import { Button, Container, Heading, Tabs } from "@medusajs/ui";
 import { useQueryParams } from "@repo/ui/hooks";
 import { IconSparkles } from "@tabler/icons-react";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { Outlet, useSearchParams } from "react-router-dom";
+import { Link, Outlet, useSearchParams } from "react-router-dom";
 import {
   MARKETING_POST_TABS,
   MARKETING_POSTS_PAGE_SIZE,
@@ -26,7 +27,8 @@ import { PostActions } from "./components/post-actions";
 import { PostChannelsCell } from "./components/post-channels-cell";
 import { PostStatusCell } from "./components/post-status-cell";
 import { PostTitleCell } from "./components/post-title-cell";
-import { postTime } from "./utils";
+import { SuggestionList } from "./components/suggestion-list";
+import { isEditable, postTime } from "./utils";
 
 const columnHelper = createColumnHelper<MarketingPostGetResponseDto>();
 
@@ -89,7 +91,20 @@ export const MarketingPostList = () => {
       </Helmet>
       <Container className="divide-y p-0">
         <div className="flex flex-col gap-y-4 px-6 py-4">
-          <Heading level="h1">{t("marketing.posts.title")}</Heading>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Heading level="h1">{t("marketing.posts.title")}</Heading>
+            <div className="flex items-center gap-x-2">
+              <Button size="small" variant="secondary" asChild>
+                <Link to="suggest-settings">
+                  <CogSixTooth />
+                  {t("marketing.suggestSettings.title")}
+                </Link>
+              </Button>
+              <Button size="small" asChild>
+                <Link to="new">{t("marketing.compose.title")}</Link>
+              </Button>
+            </div>
+          </div>
           <Tabs value={tab} onValueChange={selectTab}>
             <Tabs.List>
               {(Object.keys(MARKETING_POST_TABS) as MarketingPostTab[]).map(
@@ -105,20 +120,27 @@ export const MarketingPostList = () => {
             </Tabs.List>
           </Tabs>
         </div>
-        <_DataTable
-          table={table}
-          columns={columns}
-          count={count}
-          pageSize={MARKETING_POSTS_PAGE_SIZE}
-          search
-          pagination
-          isLoading={isLoading}
-          queryObject={raw}
-          noRecords={{
-            title: t("marketing.posts.noRecordsTitle"),
-            message: t("marketing.posts.noRecordsMessage"),
-          }}
-        />
+        {tab === "SUGGESTED" ? (
+          <SuggestionList posts={posts} isLoading={isLoading} />
+        ) : (
+          <_DataTable
+            table={table}
+            columns={columns}
+            count={count}
+            pageSize={MARKETING_POSTS_PAGE_SIZE}
+            search
+            pagination
+            isLoading={isLoading}
+            queryObject={raw}
+            navigateTo={(row) =>
+              isEditable(row.original) ? `${row.original.id}/edit` : ""
+            }
+            noRecords={{
+              title: t("marketing.posts.noRecordsTitle"),
+              message: t("marketing.posts.noRecordsMessage"),
+            }}
+          />
+        )}
       </Container>
       <Outlet />
     </div>

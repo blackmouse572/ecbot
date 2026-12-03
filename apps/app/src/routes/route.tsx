@@ -473,6 +473,31 @@ function getRouteMaps(): RouteObject[] {
                   },
                   ErrorBoundary: ErrorBoundary,
                   lazy: () => import("./marketing/marketing-post-list"),
+                  children: [
+                    {
+                      path: "new",
+                      ErrorBoundary: ErrorBoundary,
+                      lazy: () => import("./marketing/marketing-post-compose"),
+                    },
+                    {
+                      path: ":postId/edit",
+                      ErrorBoundary: ErrorBoundary,
+                      lazy: async () => ({
+                        Component: (
+                          await import("./marketing/marketing-post-compose/marketing-post-edit")
+                        ).MarketingPostEdit,
+                      }),
+                    },
+                    {
+                      path: "suggest-settings",
+                      ErrorBoundary: ErrorBoundary,
+                      lazy: async () => ({
+                        Component: (
+                          await import("./marketing/marketing-post-suggest-settings/marketing-post-suggest-settings")
+                        ).MarketingPostSuggestSettings,
+                      }),
+                    },
+                  ],
                 },
                 {
                   path: "sends",

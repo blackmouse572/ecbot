@@ -4,19 +4,23 @@ import {
   type MarketingPostGetResponseDto,
 } from "@/hooks/api/marketing-posts";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
-import { ArrowPath, Trash } from "@medusajs/icons";
+import { ArrowPath, PencilSquare, Trash } from "@medusajs/icons";
 import { toast, usePrompt } from "@medusajs/ui";
 import { ActionMenu } from "@repo/ui/common-components";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
+import { isEditable } from "../utils";
 
 type Props = { post: MarketingPostGetResponseDto };
 
-/** Row menu: Thử lại for a failed post, Xoá unless it is going out now. */
+/** Row menu: Sửa before it goes out, Thử lại for a failed post, Xoá
+ *  unless it is going out now. */
 export const PostActions: FC<Props> = ({ post }) => {
   const { t } = useTranslation();
   const { workspaceSlug } = useWorkspaceParams();
   const prompt = usePrompt();
+  const navigate = useNavigate();
   const retry = useRetryMarketingPost(workspaceSlug);
   const remove = useDeleteMarketingPost(workspaceSlug);
   const sent = post.status === "PUBLISHED" || post.status === "FAILED";
@@ -53,6 +57,15 @@ export const PostActions: FC<Props> = ({ post }) => {
   };
 
   const actions = [
+    ...(isEditable(post)
+      ? [
+          {
+            icon: <PencilSquare />,
+            label: t("marketing.suggestions.edit"),
+            onClick: () => navigate(`${post.id}/edit`),
+          },
+        ]
+      : []),
     ...(post.status === "FAILED"
       ? [
           {

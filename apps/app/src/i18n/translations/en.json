@@ -4232,6 +4232,7 @@
       "navTitle": "Posts",
       "title": "Posts",
       "tabs": {
+        "SUGGESTED": "Suggested",
         "all": "All",
         "SCHEDULED": "Scheduled",
         "PUBLISHED": "Published",
@@ -4550,6 +4551,117 @@
         "order": "The customer orders",
         "reply": "The customer replies, and the bot or staff takes it from there",
         "optOut": "The customer sends \"stop\" (always on)"
+      }
+    },
+    "compose": {
+      "title": "Write a post",
+      "editTitle": "Edit post",
+      "description": "Write it once and Ecbot posts it to the Pages and accounts you pick. Each channel can have its own version.",
+      "text": "Post",
+      "textPlaceholder": "Tet gift box, 3 items, 15% off when you pre-order...",
+      "textHint": "Channels post plain text, without bold or italics.",
+      "images": {
+        "label": "Photos",
+        "add": "Add photos",
+        "remove": "Remove photo {{index}}",
+        "skipped": "A post takes up to {{max}} photos, so Ecbot left out the rest.",
+        "failed": "Couldn't upload {{name}}. Try another photo."
+      },
+      "accounts": "Post to",
+      "accountsHint_one": "{{count}} of {{total}} accounts picked. Zalo OA and TikTok are coming soon.",
+      "accountsHint_other": "{{count}} of {{total}} accounts picked. Zalo OA and TikTok are coming soon.",
+      "noAccounts": "No Facebook Page, Instagram, Threads or Telegram yet. Connect one in Channels first.",
+      "when": {
+        "label": "When",
+        "now": "Post now",
+        "later": "Schedule",
+        "at": "Date and time"
+      },
+      "preview": {
+        "title": "Preview",
+        "empty": "Pick accounts to see how the post looks on each channel.",
+        "own": "Own version for {{channel}}",
+        "shared": "Uses the shared post",
+        "edit": "Edit this version",
+        "editLabel": "Version for {{channel}}",
+        "useShared": "Use the shared post",
+        "done": "Done",
+        "noText": "Your post shows here."
+      },
+      "problems": {
+        "image": "{{channel}} needs at least one photo.",
+        "long": "{{channel}} takes up to {{max}} characters. Shorten this version or let AI write a shorter one."
+      },
+      "ai": {
+        "writeAll": "AI writes each channel's version",
+        "done": "Each channel's version is written. Check them in Preview.",
+        "failed": "Couldn't write it right now. Try again."
+      },
+      "errors": {
+        "text": "Write the post first.",
+        "accounts": "Pick at least one account to post to.",
+        "publishAt": "Pick a date and time.",
+        "problems": "A channel can't take this post yet. Check Preview."
+      },
+      "saveDraft": "Save draft",
+      "schedule_zero": "Schedule",
+      "schedule_one": "Schedule {{count}} post",
+      "schedule_other": "Schedule {{count}} posts",
+      "publish_zero": "Post now",
+      "publish_one": "Post now",
+      "publish_other": "Post {{count}} posts",
+      "saved": {
+        "draft": "Draft saved.",
+        "scheduled": "Post scheduled.",
+        "now": "Posting now.",
+        "failed": "Couldn't save the post. Try again."
+      }
+    },
+    "suggestions": {
+      "approve": "Approve and schedule",
+      "edit": "Edit",
+      "skip": "Skip",
+      "approved": "Suggested post scheduled.",
+      "skipped": "Suggestion skipped.",
+      "failed": "Couldn't do that right now. Try again.",
+      "at": "{{day}} at {{time}}",
+      "emptyTitle": "No suggestions yet",
+      "emptyMessage": "Turn on suggestions and the bot writes posts for you every Monday morning. Nothing goes out until you approve it.",
+      "hint": "The bot wrote these for the coming week. A post goes out only when you approve it."
+    },
+    "suggestSettings": {
+      "title": "Suggestion settings",
+      "enabled": "Bot suggests posts every week",
+      "enabledHint": "New suggestions arrive Monday morning. Nothing goes out until you approve it.",
+      "perWeek": "Posts a week",
+      "time": "Time",
+      "days": "Days",
+      "weekdays": {
+        "1": "Mon",
+        "2": "Tue",
+        "3": "Wed",
+        "4": "Thu",
+        "5": "Fri",
+        "6": "Sat",
+        "7": "Sun"
+      },
+      "accountsHint": "Instagram needs a photo, so suggested posts skip Instagram until you add one.",
+      "sources": "Ideas from",
+      "source": {
+        "KNOWLEDGE": "Products and photos in your knowledge",
+        "OFFERS": "Offers running in Marketing",
+        "QUESTIONS": "What customers asked most this week",
+        "HOLIDAYS": "Holidays and sale days (12/12, Tet, 8/3)"
+      },
+      "avoid": "The bot must not mention",
+      "avoidPlaceholder": "For example: wholesale prices, competitor names",
+      "saved": "Suggestion settings saved.",
+      "error": "Couldn't save. Try again.",
+      "errors": {
+        "perWeek": "Enter 1 to 7 posts.",
+        "perWeekDays": "Posts a week can't be more than the days you picked.",
+        "days": "Pick at least one day.",
+        "accounts": "Pick at least one account to get suggestions for."
       }
     }
   }

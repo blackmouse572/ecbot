@@ -4244,6 +4244,7 @@
       "navTitle": "Bài đăng",
       "title": "Bài đăng",
       "tabs": {
+        "SUGGESTED": "Gợi ý",
         "all": "Tất cả",
         "SCHEDULED": "Lên lịch",
         "PUBLISHED": "Đã đăng",
@@ -4559,6 +4560,114 @@
         "order": "Khách đặt đơn",
         "reply": "Khách trả lời tin, bot hoặc nhân viên nói tiếp",
         "optOut": "Khách nhắn \"dừng\" (luôn bật)"
+      }
+    },
+    "compose": {
+      "title": "Soạn bài",
+      "editTitle": "Sửa bài",
+      "description": "Viết một lần, Ecbot đăng lên các Trang và tài khoản bạn chọn. Mỗi kênh có thể có bản riêng.",
+      "text": "Nội dung",
+      "textPlaceholder": "Hộp quà Tết 3 món, đặt trước giảm 15%...",
+      "textHint": "Các kênh đăng chữ thường, không có chữ đậm hay nghiêng.",
+      "images": {
+        "label": "Ảnh",
+        "add": "Thêm ảnh",
+        "remove": "Bỏ ảnh {{index}}",
+        "skipped": "Mỗi bài có tối đa {{max}} ảnh, Ecbot bỏ qua phần còn lại.",
+        "failed": "Chưa tải được {{name}}, bạn thử ảnh khác nhé."
+      },
+      "accounts": "Đăng lên",
+      "accountsHint_other": "Đã chọn {{count}} trong {{total}} tài khoản. Zalo OA và TikTok sắp có.",
+      "noAccounts": "Chưa có Trang Facebook, Instagram, Threads hay Telegram nào. Kết nối trong Kênh trước nhé.",
+      "when": {
+        "label": "Thời gian đăng",
+        "now": "Đăng ngay",
+        "later": "Lên lịch",
+        "at": "Ngày giờ đăng"
+      },
+      "preview": {
+        "title": "Xem trước",
+        "empty": "Chọn tài khoản để xem bài hiện ra trên từng kênh.",
+        "own": "Bản riêng cho {{channel}}",
+        "shared": "Dùng nội dung chung",
+        "edit": "Sửa bản này",
+        "editLabel": "Bản cho {{channel}}",
+        "useShared": "Dùng nội dung chung",
+        "done": "Xong",
+        "noText": "Nội dung bài hiện ở đây."
+      },
+      "problems": {
+        "image": "{{channel}} cần ít nhất một ảnh.",
+        "long": "{{channel}} nhận tối đa {{max}} ký tự. Bạn rút gọn bản này hoặc để AI viết bản ngắn hơn."
+      },
+      "ai": {
+        "writeAll": "AI viết bản cho từng kênh",
+        "done": "Đã viết bản cho từng kênh, bạn xem ở phần Xem trước.",
+        "failed": "Chưa viết được lúc này, bạn thử lại nhé."
+      },
+      "errors": {
+        "text": "Bạn viết nội dung bài nhé.",
+        "accounts": "Chọn ít nhất một tài khoản để đăng.",
+        "publishAt": "Chọn ngày giờ đăng.",
+        "problems": "Có kênh chưa đăng được bài này, bạn xem phần Xem trước."
+      },
+      "saveDraft": "Lưu nháp",
+      "schedule_zero": "Lên lịch",
+      "schedule_other": "Lên lịch {{count}} bài",
+      "publish_zero": "Đăng ngay",
+      "publish_other": "Đăng {{count}} bài",
+      "saved": {
+        "draft": "Đã lưu nháp.",
+        "scheduled": "Đã lên lịch bài.",
+        "now": "Đang đăng bài.",
+        "failed": "Chưa lưu được bài, bạn thử lại nhé."
+      }
+    },
+    "suggestions": {
+      "approve": "Duyệt và lên lịch",
+      "edit": "Sửa",
+      "skip": "Bỏ qua",
+      "approved": "Đã lên lịch bài gợi ý.",
+      "skipped": "Đã bỏ qua gợi ý.",
+      "failed": "Chưa làm được lúc này, bạn thử lại nhé.",
+      "at": "{{day}} lúc {{time}}",
+      "emptyTitle": "Chưa có gợi ý nào",
+      "emptyMessage": "Bật gợi ý để bot viết sẵn bài mỗi sáng thứ 2. Không bài nào được đăng khi bạn chưa duyệt.",
+      "hint": "Bot viết sẵn các bài này cho tuần tới. Bài chỉ được đăng khi bạn bấm Duyệt."
+    },
+    "suggestSettings": {
+      "title": "Cài đặt gợi ý",
+      "enabled": "Bot tự gợi ý bài mỗi tuần",
+      "enabledHint": "Gợi ý mới có vào sáng thứ 2. Không bài nào được đăng khi bạn chưa duyệt.",
+      "perWeek": "Số bài mỗi tuần",
+      "time": "Giờ đăng",
+      "days": "Ngày đăng",
+      "weekdays": {
+        "1": "T2",
+        "2": "T3",
+        "3": "T4",
+        "4": "T5",
+        "5": "T6",
+        "6": "T7",
+        "7": "CN"
+      },
+      "accountsHint": "Instagram cần ảnh, nên bài gợi ý chưa đăng lên Instagram cho tới khi bạn thêm ảnh.",
+      "sources": "Lấy ý từ",
+      "source": {
+        "KNOWLEDGE": "Sản phẩm và ảnh trong kho kiến thức",
+        "OFFERS": "Ưu đãi đang chạy trong Tiếp thị",
+        "QUESTIONS": "Câu khách hỏi nhiều trong tuần",
+        "HOLIDAYS": "Ngày lễ và ngày sale (12/12, Tết, 8/3)"
+      },
+      "avoid": "Bot không được nhắc đến",
+      "avoidPlaceholder": "Ví dụ: giá sỉ, tên đối thủ",
+      "saved": "Đã lưu cài đặt gợi ý.",
+      "error": "Chưa lưu được, bạn thử lại nhé.",
+      "errors": {
+        "perWeek": "Nhập số bài từ 1 đến 7.",
+        "perWeekDays": "Số bài không được nhiều hơn số ngày đăng.",
+        "days": "Chọn ít nhất một ngày đăng.",
+        "accounts": "Chọn ít nhất một tài khoản để nhận gợi ý."
       }
     }
   }
