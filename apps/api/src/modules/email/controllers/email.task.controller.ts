@@ -116,7 +116,7 @@ export class EmailTaskController {
         const data = dto.data as EmailWelcomeDto | undefined;
         if (
             data?.userId &&
-            (await this.accountService.hasChannelByWorkspaceOwner(data.userId))
+            (await this.accountService.hasChannelInUserWorkspaces(data.userId))
         ) {
             return;
         }

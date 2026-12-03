@@ -11,10 +11,10 @@ describe('EmailTaskController.handle', () => {
     const sendVerification = jest.fn();
     const sendPaymentFailed = jest.fn();
     const sendPlanRenewalReminder = jest.fn();
-    const hasChannelByWorkspaceOwner = jest.fn();
+    const hasChannelInUserWorkspaces = jest.fn();
 
     beforeEach(async () => {
-        hasChannelByWorkspaceOwner.mockReset().mockResolvedValue(false);
+        hasChannelInUserWorkspaces.mockReset().mockResolvedValue(false);
         sendWelcome.mockReset();
         sendVerification.mockReset();
         sendPaymentFailed.mockReset();
@@ -33,7 +33,7 @@ describe('EmailTaskController.handle', () => {
                 },
                 {
                     provide: AccountService,
-                    useValue: { hasChannelByWorkspaceOwner },
+                    useValue: { hasChannelInUserWorkspaces },
                 },
                 // ApiKeyCloudTasksProtected's guard reads the Cloud Tasks key.
                 { provide: ConfigService, useValue: { get: () => undefined } },
@@ -61,12 +61,12 @@ describe('EmailTaskController.handle', () => {
             send: { email: 'a@b.com', name: 'A' },
             data: { userId: 'user-1', language: 'vi' },
         });
-        expect(hasChannelByWorkspaceOwner).toHaveBeenCalledWith('user-1');
+        expect(hasChannelInUserWorkspaces).toHaveBeenCalledWith('user-1');
         expect(sendWelcome).toHaveBeenCalled();
     });
 
     it('skips the WELCOME nudge when the user already connected a channel', async () => {
-        hasChannelByWorkspaceOwner.mockResolvedValue(true);
+        hasChannelInUserWorkspaces.mockResolvedValue(true);
         const res = await controller.handle({
             jobName: ENUM_SEND_EMAIL_PROCESS.WELCOME,
             send: { email: 'a@b.com', name: 'A' },
