@@ -107,6 +107,12 @@ export const MARKETING_SHOPPING_DAYS: {
 
 /** A post's picture: JPEG only, the one format Instagram takes. The app
  *  turns every photo into a JPEG before it uploads. */
+/** Soạn bài photos a shop can upload in 24 hours. */
+export const MARKETING_POST_IMAGE_DAILY_MAX = 100;
+/** An uploaded photo no post uses is removed after this long. */
+export const MARKETING_POST_IMAGE_KEEP_MS = 7 * 24 * 60 * 60 * 1000;
+/** Photos removed per sweep run. */
+export const MARKETING_POST_IMAGE_SWEEP_BATCH = 500;
 export const MARKETING_POST_IMAGE_MIME = 'image/jpeg';
 /** Instagram's limit, the lowest of the four channels. */
 export const MARKETING_POST_IMAGE_MAX_BYTES = 8 * 1024 * 1024;

@@ -25,7 +25,8 @@
         "notQueued": "The post could not be scheduled right now, so it was kept as a draft. Please try again.",
         "variantsInvalid": "Each channel version needs text within that channel's limit.",
         "variantsFailed": "The versions could not be written right now. Please try again.",
-        "imageNotSupported": "Only a JPEG photo up to 8 MB can be added to a post."
+        "imageNotSupported": "Only a JPEG photo up to 8 MB can be added to a post.",
+        "imageLimit": "You can add up to {max} photos a day. Try again tomorrow."
     },
     "suggestSettings": {
         "get": "Suggestion settings retrieved.",

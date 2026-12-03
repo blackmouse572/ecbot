@@ -16,6 +16,9 @@ import { MarketingPostInstagramPublisher } from './publishers/marketing-post-ins
 import { MarketingPostTelegramPublisher } from './publishers/marketing-post-telegram.publisher';
 import { MarketingPostThreadsPublisher } from './publishers/marketing-post-threads.publisher';
 import { MarketingPostEntity } from './repository/entities/marketing-post.entity';
+import { MarketingPostImageEntity } from './repository/entities/marketing-post-image.entity';
+import { MarketingPostImageRepository } from './repository/repositories/marketing-post-image.repository';
+import { MarketingPostImageScheduler } from './schedulers/marketing-post-image.scheduler';
 import { MarketingPostTargetEntity } from './repository/entities/marketing-post-target.entity';
 import { MarketingPostRepository } from './repository/repositories/marketing-post.repository';
 import { MarketingPostTargetRepository } from './repository/repositories/marketing-post-target.repository';
@@ -57,6 +60,7 @@ import { MarketingJourneyService } from './services/marketing-journey.service';
             MarketingSendEntity,
             MarketingJourneyEntity,
             MarketingPostEntity,
+            MarketingPostImageEntity,
             MarketingPostTargetEntity,
         ]),
         ConversationRepositoryModule,
@@ -87,6 +91,8 @@ import { MarketingJourneyService } from './services/marketing-journey.service';
         MarketingJourneyService,
         MarketingJourneyScheduler,
         MarketingPostRepository,
+        MarketingPostImageRepository,
+        MarketingPostImageScheduler,
         MarketingPostTargetRepository,
         MarketingPostService,
         MarketingPostPublishService,

@@ -2,6 +2,7 @@ import { useUploadMarketingPostImage } from "@/hooks/api/marketing-posts";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { Plus, Spinner, XMarkMini } from "@medusajs/icons";
 import { IconButton, toast } from "@medusajs/ui";
+import { readApiError } from "@/libs/api-error";
 import { useRef, useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -42,11 +43,18 @@ export const PostImages: FC<PostImagesProps> = ({ value, onChange }) => {
         const jpeg = await toJpeg(file);
         if (jpeg.size > MARKETING_POST_IMAGE_MAX_BYTES) throw new Error("big");
         urls.push(await upload.mutateAsync(jpeg));
-      } catch {
+      } catch (error) {
+        // The API's reason (the daily cap) holds for the rest too, so stop.
+        const reason = readApiError(error).message;
+        if (reason) {
+          toast.error(reason);
+          break;
+        }
         toast.error(t("marketing.compose.images.failed", { name: file.name }));
       }
       setPending((count) => count - 1);
     }
+    setPending(0);
     if (urls.length) onChange([...value, ...urls]);
   };
 
