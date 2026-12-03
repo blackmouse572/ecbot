@@ -15,6 +15,7 @@ import { CustomerTagClassifierTaskController } from 'src/modules/customer/contro
 import { CustomerMarketingBackfillTaskController } from 'src/modules/customer/controllers/customer-marketing-backfill.task.controller';
 import { CustomerModule } from 'src/modules/customer/customer.module';
 import { MarketingSendTaskController } from 'src/modules/marketing/controllers/marketing-send.task.controller';
+import { MarketingPostTaskController } from 'src/modules/marketing/controllers/marketing-post.task.controller';
 import { MarketingModule } from 'src/modules/marketing/marketing.module';
 import { AccountModule } from 'src/modules/account/account.module';
 
@@ -39,6 +40,7 @@ import { AccountModule } from 'src/modules/account/account.module';
         CustomerTagClassifierTaskController,
         CustomerMarketingBackfillTaskController,
         MarketingSendTaskController,
+        MarketingPostTaskController,
     ],
     providers: [],
     exports: [],

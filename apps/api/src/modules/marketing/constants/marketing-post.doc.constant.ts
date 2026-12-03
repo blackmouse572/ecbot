@@ -1,0 +1,22 @@
+export const MARKETING_POST_PARAM = 'post';
+
+export const MarketingPostDocParamsId = [
+    {
+        name: MARKETING_POST_PARAM,
+        description: 'The ID of the post',
+        required: true,
+        type: 'string',
+    },
+];
+
+export const MarketingPostDocQueryList = [
+    {
+        name: 'status',
+        allowEmptyValue: true,
+        required: false,
+        type: 'string',
+        example: 'SCHEDULED',
+        description:
+            "DRAFT (Bản nháp), SCHEDULED (Lên lịch), PUBLISHING, PUBLISHED (Đã đăng) and/or FAILED (Lỗi), with ',' delimiter",
+    },
+];
