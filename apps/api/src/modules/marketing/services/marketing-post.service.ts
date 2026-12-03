@@ -196,7 +196,10 @@ export class MarketingPostService {
     ): Promise<MarketingPostEntity[]> {
         return this.postRepository.find(
             { ...find, workspace: workspaceId },
-            { ...options, populate: ['targets', 'targets.account'] }
+            {
+                ...options,
+                populate: ['targets', 'targets.account', 'createdBy'],
+            }
         );
     }
 

@@ -280,3 +280,37 @@ export const MARKETING_PREVIEW_CHAT: Record<
     button: "",
   },
 };
+
+/** Bài đăng: rows per page, and the query its tabs, search and pages use. */
+export const MARKETING_POSTS_PAGE_SIZE = 20;
+
+export const MARKETING_POSTS_QUERY_PARAMS = ["page", "search", "tab"];
+
+/**
+ * Bài đăng tabs and the post statuses each one lists. Gợi ý has its own tab
+ * (step 5); Tất cả is every post that is not a suggestion.
+ */
+export const MARKETING_POST_TABS = {
+  all: ["DRAFT", "SCHEDULED", "PUBLISHING", "PUBLISHED", "FAILED"],
+  SCHEDULED: ["SCHEDULED", "PUBLISHING"],
+  PUBLISHED: ["PUBLISHED"],
+  DRAFT: ["DRAFT"],
+  FAILED: ["FAILED"],
+} as const;
+
+export type MarketingPostTab = keyof typeof MARKETING_POST_TABS;
+
+export const MARKETING_POST_STATUS_COLOR = {
+  SUGGESTED: "purple",
+  DRAFT: "grey",
+  SCHEDULED: "blue",
+  PUBLISHING: "blue",
+  PUBLISHED: "green",
+  FAILED: "red",
+} as const;
+
+/** Accounts whose Bật đăng bài reopens their sign-in with the publish scope. */
+export const MARKETING_POST_ENABLE_PLATFORM = {
+  FACEBOOK_PAGE: "FACEBOOK_ACCOUNT",
+  INSTAGRAM_PAGE: "INSTAGRAM_ACCOUNT",
+} as const;

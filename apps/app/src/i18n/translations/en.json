@@ -4228,6 +4228,69 @@
         "hours": "The end time must be after the start time"
       }
     },
+    "posts": {
+      "navTitle": "Posts",
+      "title": "Posts",
+      "tabs": {
+        "all": "All",
+        "SCHEDULED": "Scheduled",
+        "PUBLISHED": "Published",
+        "DRAFT": "Drafts",
+        "FAILED": "Failed"
+      },
+      "columns": {
+        "post": "Post",
+        "channels": "Posts to",
+        "time": "Post time"
+      },
+      "status": {
+        "SUGGESTED": "Suggested",
+        "DRAFT": "Draft",
+        "SCHEDULED": "Scheduled",
+        "PUBLISHING": "Posting",
+        "PUBLISHED": "Published",
+        "FAILED": "Failed",
+        "partial": "Failed on {{failed}} of {{total}} accounts"
+      },
+      "results": "Results by account",
+      "publishedOf": "Published on {{published}} of {{total}} accounts",
+      "noAccounts": "No account chosen yet",
+      "notChosen": "Not chosen",
+      "accounts_one": "{{count}} account",
+      "accounts_other": "{{count}} accounts",
+      "versions_one": "{{count}} AI version, {{accounts}} accounts",
+      "versions_other": "{{count}} AI versions, {{accounts}} accounts",
+      "bot": "Bot suggestion",
+      "viewPost": "View post",
+      "reconnect": "Connect again",
+      "error": {
+        "NEEDS_PERMISSION": "This account has not allowed posting yet, so {{channel}} refused the post.",
+        "NOT_CONNECTED": "The sign-in for this account ended. Connect it again in Channels.",
+        "CHANNEL_NOT_SET": "Choose which Telegram channel this bot posts in.",
+        "FAILED": "{{channel}} did not take the post."
+      },
+      "enable": {
+        "action": "Turn on posting",
+        "done": "Posting is on for {{name}}. Press Retry to post there.",
+        "failed": "Posting could not be turned on. Please try again."
+      },
+      "retry": {
+        "action": "Retry",
+        "done": "Posting again to the accounts that missed it.",
+        "failed": "The post could not be sent again. Please try again.",
+        "hint_one": "{{count}} account did not get it",
+        "hint_other": "{{count}} accounts did not get it"
+      },
+      "delete": {
+        "title": "Delete this post?",
+        "description": "The post will not go out.",
+        "sentDescription": "It is removed from this list only. Where it was published, it stays on the channel.",
+        "done": "Post deleted",
+        "failed": "The post could not be deleted. Please try again."
+      },
+      "noRecordsTitle": "No posts yet",
+      "noRecordsMessage": "Posts you write or approve show up here, with each account's result."
+    },
     "sends": {
       "navTitle": "Sent",
       "title": "Sent",
