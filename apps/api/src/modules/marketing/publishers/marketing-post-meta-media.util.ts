@@ -4,7 +4,8 @@ export const MEDIA_READY_INTERVAL_MS = 3000;
 
 /**
  * Instagram and Threads build a picture container asynchronously; publishing
- * it before it is FINISHED fails. Polls its status a bounded number of times.
+ * it before it is FINISHED fails. Polls its status a bounded number of times;
+ * a status it cannot read counts as not ready yet.
  */
 export async function waitForMediaReady(
     status: () => Promise<string | undefined>,
@@ -12,7 +13,7 @@ export async function waitForMediaReady(
 ): Promise<void> {
     for (let i = 0; i < MEDIA_READY_POLLS; i++) {
         const s = await status();
-        if (!s || s === 'FINISHED' || s === 'PUBLISHED') return;
+        if (s === 'FINISHED' || s === 'PUBLISHED') return;
         if (s === 'ERROR' || s === 'EXPIRED') {
             throw new Error(`the picture could not be processed (${s})`);
         }

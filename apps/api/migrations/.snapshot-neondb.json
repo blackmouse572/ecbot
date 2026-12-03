@@ -14484,19 +14484,24 @@
         },
         "error_code": {
           "name": "error_code",
-          "type": "varchar(32)",
+          "type": "text",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
           "nullable": true,
           "unique": false,
-          "length": 32,
+          "length": null,
           "precision": null,
           "scale": null,
           "default": null,
           "comment": null,
-          "enumItems": [],
-          "mappedType": "string"
+          "enumItems": [
+            "NEEDS_PERMISSION",
+            "NOT_CONNECTED",
+            "CHANNEL_NOT_SET",
+            "FAILED"
+          ],
+          "mappedType": "enum"
         }
       },
       "name": "marketing_post_targets",

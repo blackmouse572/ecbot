@@ -47,7 +47,7 @@ export class MarketingPostTargetEntity extends DatabaseEntityBase {
     error?: string | null;
 
     /** What kind of failure, so the app offers Bật đăng bài, Kênh or Thử lại. */
-    @Property({ type: 'varchar', length: 32, nullable: true })
+    @Enum({ items: () => ENUM_MARKETING_POST_ERROR, nullable: true })
     errorCode?: ENUM_MARKETING_POST_ERROR | null;
 
     @Property({ type: 'timestamptz', nullable: true })

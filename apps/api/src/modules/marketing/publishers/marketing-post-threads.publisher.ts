@@ -20,8 +20,6 @@ const GRAPH_URL = 'https://graph.threads.net/v1.0';
 @Injectable()
 export class MarketingPostThreadsPublisher implements IMarketingPostPublisher {
     readonly platform = ENUM_MARKETING_POST_PLATFORM.THREADS;
-    sleep = sleepMs;
-
     constructor(
         private readonly httpService: HttpService,
         private readonly accountService: AccountService
@@ -100,6 +98,10 @@ export class MarketingPostThreadsPublisher implements IMarketingPostPublisher {
             params
         );
         return id;
+    }
+
+    private sleep(ms: number): Promise<void> {
+        return sleepMs(ms);
     }
 
     private token(account: AccountEntity): string {

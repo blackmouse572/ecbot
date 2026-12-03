@@ -21,8 +21,6 @@ const GRAPH_URL = 'https://graph.instagram.com/v23.0';
 @Injectable()
 export class MarketingPostInstagramPublisher implements IMarketingPostPublisher {
     readonly platform = ENUM_MARKETING_POST_PLATFORM.INSTAGRAM;
-    sleep = sleepMs;
-
     constructor(
         private readonly httpService: HttpService,
         private readonly accountService: AccountService
@@ -93,6 +91,10 @@ export class MarketingPostInstagramPublisher implements IMarketingPostPublisher 
             params
         );
         return id;
+    }
+
+    private sleep(ms: number): Promise<void> {
+        return sleepMs(ms);
     }
 
     private token(account: AccountEntity): string {

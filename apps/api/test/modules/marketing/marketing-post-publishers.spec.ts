@@ -4,6 +4,11 @@ import { ENUM_MARKETING_POST_ERROR as E } from 'src/modules/marketing/enums/mark
 import { MarketingPostFacebookPublisher } from 'src/modules/marketing/publishers/marketing-post-facebook.publisher';
 import { MarketingPostInstagramPublisher } from 'src/modules/marketing/publishers/marketing-post-instagram.publisher';
 import { MarketingPostTelegramPublisher } from 'src/modules/marketing/publishers/marketing-post-telegram.publisher';
+import {
+    MEDIA_READY_INTERVAL_MS,
+    MEDIA_READY_POLLS,
+    waitForMediaReady,
+} from 'src/modules/marketing/publishers/marketing-post-meta-media.util';
 import { MarketingPostThreadsPublisher } from 'src/modules/marketing/publishers/marketing-post-threads.publisher';
 
 const accountService = { decryptToken: (t: string) => `plain-${t}` };
@@ -24,6 +29,10 @@ function http(
         },
     };
 }
+
+/** The publishers wait between status polls; tests skip the wait. */
+const noSleep = (pub: object) =>
+    jest.spyOn(pub as any, 'sleep').mockResolvedValue(undefined);
 
 const form = (body: URLSearchParams) => Object.fromEntries(body.entries());
 
@@ -160,7 +169,7 @@ describe('MarketingPostInstagramPublisher', () => {
             h as any,
             accountService as any
         );
-        pub.sleep = jest.fn(async () => undefined);
+        const sleep = noSleep(pub);
         const out = await pub.publish(ig, {
             text: 'Tết',
             imageUrls: ['https://x/1.jpg', 'https://x/2.jpg'],
@@ -174,10 +183,41 @@ describe('MarketingPostInstagramPublisher', () => {
             caption: 'Tết',
         });
         expect(bodies[3]).toMatchObject({ creation_id: 'c3' });
-        expect(pub.sleep).toHaveBeenCalledTimes(1);
+        expect(sleep).toHaveBeenCalledTimes(1);
+        expect(sleep).toHaveBeenCalledWith(MEDIA_READY_INTERVAL_MS);
         expect(out).toEqual({
             remoteId: 'M1',
             permalink: 'https://instagram.com/p/x',
+        });
+    });
+});
+
+describe('MarketingPostInstagramPublisher, one picture', () => {
+    it('sends the caption on the picture container itself', async () => {
+        const h = http(
+            url =>
+                url.endsWith('/media_publish') ? { id: 'M2' } : { id: 'c1' },
+            (url, opts) =>
+                opts.params.fields === 'status_code'
+                    ? { status_code: 'FINISHED' }
+                    : { permalink: 'https://instagram.com/p/y' }
+        );
+        const pub = new MarketingPostInstagramPublisher(
+            h as any,
+            accountService as any
+        );
+        noSleep(pub);
+        await pub.publish(ig, { text: 'Sale', imageUrls: ['https://x/1.jpg'] });
+
+        const [url, body] = h.axiosRef.post.mock.calls[0];
+        expect(url).toMatch(/\/IG1\/media$/);
+        expect(form(body)).toEqual({
+            image_url: 'https://x/1.jpg',
+            caption: 'Sale',
+            access_token: 'plain-tok',
+        });
+        expect(form(h.axiosRef.post.mock.calls[1][1])).toMatchObject({
+            creation_id: 'c1',
         });
     });
 });
@@ -199,7 +239,7 @@ describe('MarketingPostThreadsPublisher', () => {
             h as any,
             accountService as any
         );
-        pub.sleep = jest.fn(async () => undefined);
+        const sleep = noSleep(pub);
         const out = await pub.publish(threads, { text: 'Hi', imageUrls: [] });
 
         expect(form(h.axiosRef.post.mock.calls[0][1])).toMatchObject({
@@ -209,8 +249,111 @@ describe('MarketingPostThreadsPublisher', () => {
         expect(h.axiosRef.post.mock.calls[1][0]).toMatch(
             /\/TH1\/threads_publish$/
         );
-        expect(pub.sleep).not.toHaveBeenCalled();
+        expect(sleep).not.toHaveBeenCalled();
         expect(out.remoteId).toBe('T9');
+    });
+});
+
+describe('MarketingPostThreadsPublisher, pictures', () => {
+    function threadsHttp() {
+        let n = 0;
+        let polls = 0;
+        return http(
+            url =>
+                url.endsWith('/threads_publish')
+                    ? { id: 'T1' }
+                    : { id: `c${++n}` },
+            (url, opts) =>
+                opts.params.fields === 'status'
+                    ? { status: ++polls < 2 ? 'IN_PROGRESS' : 'FINISHED' }
+                    : { permalink: 'https://threads.net/@lumi/post/y' }
+        );
+    }
+
+    it('one picture is an IMAGE container with the text, published once ready', async () => {
+        const h = threadsHttp();
+        const pub = new MarketingPostThreadsPublisher(
+            h as any,
+            accountService as any
+        );
+        const sleep = noSleep(pub);
+        await pub.publish(threads, {
+            text: 'Hi',
+            imageUrls: ['https://x/1.jpg'],
+        });
+
+        const bodies = h.axiosRef.post.mock.calls.map(c => form(c[1]));
+        expect(bodies[0]).toMatchObject({
+            media_type: 'IMAGE',
+            image_url: 'https://x/1.jpg',
+            text: 'Hi',
+        });
+        expect(bodies[1]).toMatchObject({ creation_id: 'c1' });
+        expect(sleep).toHaveBeenCalledTimes(1);
+    });
+
+    it('several pictures are a CAROUSEL of IMAGE items, text on the carousel', async () => {
+        const h = threadsHttp();
+        const pub = new MarketingPostThreadsPublisher(
+            h as any,
+            accountService as any
+        );
+        noSleep(pub);
+        await pub.publish(threads, {
+            text: 'Hi',
+            imageUrls: ['https://x/1.jpg', 'https://x/2.jpg'],
+        });
+
+        const bodies = h.axiosRef.post.mock.calls.map(c => form(c[1]));
+        expect(bodies[0]).toMatchObject({
+            media_type: 'IMAGE',
+            is_carousel_item: 'true',
+        });
+        expect(bodies[0]).not.toHaveProperty('text');
+        expect(bodies[2]).toMatchObject({
+            media_type: 'CAROUSEL',
+            children: 'c1,c2',
+            text: 'Hi',
+        });
+        expect(bodies[3]).toMatchObject({ creation_id: 'c3' });
+    });
+});
+
+describe('waitForMediaReady', () => {
+    const sleep = () => jest.fn(async () => undefined);
+
+    it('returns once the container is FINISHED', async () => {
+        const s = sleep();
+        const status = jest
+            .fn()
+            .mockResolvedValueOnce('IN_PROGRESS')
+            .mockResolvedValueOnce('FINISHED');
+        await waitForMediaReady(status, s);
+        expect(s).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps polling while the status cannot be read', async () => {
+        const s = sleep();
+        const status = jest
+            .fn()
+            .mockResolvedValueOnce(undefined)
+            .mockResolvedValueOnce('FINISHED');
+        await waitForMediaReady(status, s);
+        expect(status).toHaveBeenCalledTimes(2);
+    });
+
+    it.each(['ERROR', 'EXPIRED'])('stops on %s', async state => {
+        await expect(
+            waitForMediaReady(async () => state, sleep())
+        ).rejects.toThrow(`could not be processed (${state})`);
+    });
+
+    it('gives up after the last poll', async () => {
+        const s = sleep();
+        await expect(
+            waitForMediaReady(async () => undefined, s)
+        ).rejects.toThrow('took too long');
+        expect(s).toHaveBeenCalledTimes(MEDIA_READY_POLLS);
     });
 });
 
@@ -262,5 +405,45 @@ describe('MarketingPostTelegramPublisher', () => {
             remoteId: '41',
             permalink: 'https://t.me/lumishop/41',
         });
+    });
+
+    it('one picture goes with its caption, an album carries it on the first item', async () => {
+        const one = http(() => ({ result: { message_id: 7 } }));
+        const out = await new MarketingPostTelegramPublisher(
+            one as any,
+            accountService as any,
+            config as any
+        ).publish(bot({ postChatId: '-100' }) as any, {
+            text: 'Sale',
+            imageUrls: ['https://x/1.jpg'],
+        });
+        expect(one.axiosRef.post).toHaveBeenCalledTimes(1);
+        expect(one.axiosRef.post.mock.calls[0][0]).toMatch(/\/sendPhoto$/);
+        expect(one.axiosRef.post.mock.calls[0][1]).toEqual({
+            chat_id: '-100',
+            photo: 'https://x/1.jpg',
+            caption: 'Sale',
+        });
+        expect(out).toEqual({ remoteId: '7', permalink: null });
+
+        const album = http(() => ({
+            result: [{ message_id: 8 }, { message_id: 9 }],
+        }));
+        await new MarketingPostTelegramPublisher(
+            album as any,
+            accountService as any,
+            config as any
+        ).publish(bot({ postChatId: '-100' }) as any, {
+            text: 'Sale',
+            imageUrls: ['https://x/1.jpg', 'https://x/2.jpg'],
+        });
+        expect(album.axiosRef.post).toHaveBeenCalledTimes(1);
+        const { media } = album.axiosRef.post.mock.calls[0][1];
+        expect(media[0]).toEqual({
+            type: 'photo',
+            media: 'https://x/1.jpg',
+            caption: 'Sale',
+        });
+        expect(media[1]).not.toHaveProperty('caption');
     });
 });
