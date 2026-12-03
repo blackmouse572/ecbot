@@ -8290,9 +8290,7 @@ export type MarketingPostSuggestSettingsRequestDto = {
     /**
      * Bot không được nhắc đến
      */
-    avoid?: {
-        [key: string]: unknown;
-    } | null;
+    avoid?: string | null;
 };
 
 export type MarketingPostCountsResponseDto = {

@@ -65,6 +65,8 @@ export interface IMarketingPostSuggestSettings {
     sources: ENUM_MARKETING_POST_SUGGEST_SOURCE[];
     /** "Bot không được nhắc đến". */
     avoid: string | null;
+    /** Monday (ISO date) of the last week suggestions were written for. */
+    lastWeek?: string;
 }
 
 /** One post the model suggested, with why. */

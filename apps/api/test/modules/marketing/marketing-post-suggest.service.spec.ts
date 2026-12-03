@@ -30,7 +30,7 @@ function setup(postSuggest: object | null = on) {
         getEntityManager: () => ({
             getReference: (_: unknown, id: string) => ({ id }),
         }),
-        findPostSuggestOn: jest.fn(async () => ['ws']),
+        findPostSuggestDue: jest.fn(async () => ['ws']),
     };
     const postRepository = {
         deleteSuggestions: jest.fn(),
@@ -100,7 +100,10 @@ describe('MarketingPostSuggestService.suggest', () => {
         expect(instructions).toContain('đúng 3 bài');
         expect(instructions).toContain('giá shop khác');
         expect(state).toContain('Kem chống nắng');
+        expect(instructions).toContain('không quá 4096 ký tự');
         expect(t.meter.record).toHaveBeenCalled();
+        // The week is marked, so the hourly catch-up leaves it alone.
+        expect(t.saved.postSuggest.lastWeek).toBe('2026-12-07');
 
         expect(t.postRepository.deleteSuggestions).toHaveBeenCalledWith('ws');
         const calls = t.postService.createSuggestion.mock.calls;
@@ -113,6 +116,28 @@ describe('MarketingPostSuggestService.suggest', () => {
         expect(calls[1][1].scheduledAt).toEqual(local('2026-12-10T20:00:00'));
         // Instagram needs a picture; a suggestion has none yet.
         expect(calls[0][2].map((a: any) => a.id)).toEqual(['fb', 'tg']);
+    });
+
+    it('keeps every suggestion within the shortest limit of the chosen channels', async () => {
+        const t = setup();
+        t.accountRepository.find.mockResolvedValueOnce([
+            { id: 'fb', type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE },
+            { id: 'th', type: ENUM_ACCOUNT_TYPE.THREADS_ACCOUNT },
+        ] as any);
+        t.ai.write.mockResolvedValueOnce({
+            text: JSON.stringify([{ reason: 'r', text: 'chữ '.repeat(300) }]),
+            usage: undefined,
+            model: 'm',
+        } as any);
+
+        await t.service.suggest('ws', MONDAY_7AM);
+
+        expect((t.ai.write.mock.calls[0] as any)[0]).toContain(
+            'không quá 500 ký tự'
+        );
+        const text = t.postService.createSuggestion.mock.calls[0][1].text;
+        expect(text.length).toBeLessThanOrEqual(500);
+        expect(text.endsWith('chữ')).toBe(true);
     });
 
     it('does nothing when Gợi ý is off', async () => {
@@ -149,9 +174,13 @@ describe('MarketingPostSuggestService.suggest', () => {
 });
 
 describe('MarketingPostSuggestService.enqueueWeekly', () => {
-    it("on Monday's suggestion hour, queues one task per workspace, named by the week", async () => {
+    it("from Monday's suggestion hour, queues one task per workspace still due, named by the week", async () => {
         const t = setup();
         await t.service.enqueueWeekly(local('2026-12-07T07:20:00'));
+
+        expect(t.settingsRepository.findPostSuggestDue).toHaveBeenCalledWith(
+            '2026-12-07'
+        );
 
         expect(t.cloudTasks.enqueue).toHaveBeenCalledWith(
             'marketing-post',
@@ -161,11 +190,21 @@ describe('MarketingPostSuggestService.enqueueWeekly', () => {
         );
     });
 
-    it('does nothing at any other hour', async () => {
+    it('catches up a missed Monday later in the week', async () => {
         const t = setup();
-        await t.service.enqueueWeekly(local('2026-12-07T08:00:00'));
-        await t.service.enqueueWeekly(local('2026-12-08T07:00:00'));
-        expect(t.settingsRepository.findPostSuggestOn).not.toHaveBeenCalled();
+        await t.service.enqueueWeekly(local('2026-12-08T10:00:00'));
+        expect(t.cloudTasks.enqueue).toHaveBeenCalledWith(
+            'marketing-post',
+            ENUM_MARKETING_POST_PROCESS.SUGGEST,
+            { workspaceId: 'ws' },
+            { taskName: 'marketing-post-suggest-ws-2026-12-07' }
+        );
+    });
+
+    it('waits until the suggestion hour on Monday', async () => {
+        const t = setup();
+        await t.service.enqueueWeekly(local('2026-12-07T06:59:00'));
+        expect(t.settingsRepository.findPostSuggestDue).not.toHaveBeenCalled();
         expect(t.cloudTasks.enqueue).not.toHaveBeenCalled();
     });
 });
@@ -196,6 +235,36 @@ describe('MarketingPostSuggestService.updateSettings', () => {
                 ),
             }
         );
+    });
+
+    it('keeps the saved settings when the first run cannot be queued', async () => {
+        const t = setup({ ...on, enabled: false });
+        t.accountRepository.find.mockResolvedValueOnce([
+            { id: 'fb', type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE },
+        ] as any);
+        t.cloudTasks.enqueue.mockRejectedValueOnce(new Error('UNAVAILABLE'));
+
+        const out = await t.service.updateSettings('ws', body);
+
+        expect(out.enabled).toBe(true);
+        expect(t.saved.postSuggest.enabled).toBe(true);
+    });
+
+    it('refuses to turn on with no account a text post can go to', async () => {
+        const t = setup({ ...on, enabled: false });
+        t.accountRepository.find.mockResolvedValueOnce([
+            { id: 'ig', type: ENUM_ACCOUNT_TYPE.INSTAGRAM_PAGE },
+        ] as any);
+
+        await expect(
+            t.service.updateSettings('ws', { ...body, accountIds: ['ig'] })
+        ).rejects.toMatchObject({
+            response: { message: 'marketingPost.error.suggestNoTextAccount' },
+        });
+        await expect(
+            t.service.updateSettings('ws', { ...body, accountIds: [] })
+        ).rejects.toThrow();
+        expect(t.settingsRepository.save).not.toHaveBeenCalled();
     });
 
     it('does not write again when it was already on', async () => {

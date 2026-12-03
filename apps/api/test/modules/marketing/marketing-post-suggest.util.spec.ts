@@ -75,6 +75,16 @@ describe('parseSuggestions', () => {
 
     it('returns nothing for an answer that is not a list', () => {
         expect(parseSuggestions('Sorry, I cannot help', 3)).toEqual([]);
+        expect(parseSuggestions('[1, null, {"text": 2}]', 3)).toEqual([]);
+    });
+
+    it('cuts a text over the limit at a word', () => {
+        const [s] = parseSuggestions(
+            JSON.stringify([{ reason: 'r', text: 'một hai ba bốn năm' }]),
+            1,
+            12
+        );
+        expect(s.text).toBe('một hai ba');
     });
 });
 

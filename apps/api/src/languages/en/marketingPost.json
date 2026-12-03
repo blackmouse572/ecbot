@@ -21,6 +21,7 @@
         "imageRequired": "Instagram needs at least one picture.",
         "textTooLong": "The post is too long for one of the channels. Shorten it or write a version for that channel.",
         "timeInPast": "Pick a time in the future.",
+        "suggestNoTextAccount": "Choose a Facebook Page, Threads or Telegram account for suggestions. Instagram needs a picture, so it cannot be the only one.",
         "notQueued": "The post could not be scheduled right now, so it was kept as a draft. Please try again.",
         "variantsInvalid": "Each channel version needs text within that channel's limit.",
         "variantsFailed": "The versions could not be written right now. Please try again."

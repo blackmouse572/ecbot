@@ -90,7 +90,13 @@ export class MarketingPostSuggestService {
         workspaceId: string,
         dto: MarketingPostSuggestSettingsRequestDto
     ): Promise<MarketingPostSuggestSettingsResponseDto> {
-        await this.checkAccounts(workspaceId, dto.accountIds);
+        const accounts = await this.checkAccounts(workspaceId, dto.accountIds);
+        if (dto.enabled && !accounts.some(a => this.takesText(a))) {
+            throw new BadRequestException({
+                statusCode: 400,
+                message: 'marketingPost.error.suggestNoTextAccount',
+            });
+        }
 
         const saved = await this.settingsRepository.findOne({
             workspace: { id: workspaceId },
@@ -104,6 +110,7 @@ export class MarketingPostSuggestService {
             accountIds: [...new Set(dto.accountIds)],
             sources: [...new Set(dto.sources)],
             avoid: dto.avoid?.trim() || null,
+            lastWeek: saved?.postSuggest?.lastWeek,
         };
 
         if (saved) {
@@ -118,27 +125,36 @@ export class MarketingPostSuggestService {
             });
         }
 
+        // The settings are saved either way; a queue hiccup only delays the
+        // first suggestions to the next hourly run, which finds them missing.
         if (next.enabled && !wasOn) {
-            await this.enqueue(workspaceId, `now-${Date.now()}`);
+            await this.enqueue(workspaceId, `now-${Date.now()}`).catch(
+                (err: unknown) =>
+                    this.logger.warn(
+                        `post suggestions for ${workspaceId} not queued: ${err}`
+                    )
+            );
         }
         return this.map(next);
     }
 
     /**
-     * Hourly cron: on Monday's suggestion hour, one task per workspace that
-     * has Gợi ý on. The task name holds the week, so a second run (another
-     * instance, a retry) adds nothing.
+     * Hourly cron: from Monday's suggestion hour on, one task per workspace
+     * that has Gợi ý on and no suggestions for this week yet. A missed hour
+     * (deploy, restart) is caught up by the next one. The task name holds the
+     * week, so a task still waiting in the queue is not added twice.
      */
     async enqueueWeekly(now: Date = new Date()): Promise<void> {
         const local = DateTime.fromJSDate(now, { zone: this.timeZone() });
         if (
-            local.weekday !== MARKETING_POST_SUGGEST_WEEKDAY ||
-            local.hour !== MARKETING_POST_SUGGEST_HOUR
+            local.weekday === MARKETING_POST_SUGGEST_WEEKDAY &&
+            local.hour < MARKETING_POST_SUGGEST_HOUR
         ) {
             return;
         }
-        const workspaceIds = await this.settingsRepository.findPostSuggestOn();
         const week = local.startOf('week').toISODate();
+        const workspaceIds =
+            await this.settingsRepository.findPostSuggestDue(week);
         for (const workspaceId of workspaceIds) {
             await this.enqueue(workspaceId, week).catch((err: unknown) =>
                 this.logger.warn(
@@ -160,6 +176,16 @@ export class MarketingPostSuggestService {
         const settings = saved?.postSuggest;
         if (!settings?.enabled) return 0;
 
+        // Marked first: whatever this run writes, the hourly cron leaves the
+        // week alone, and a failed run is retried by its own task.
+        const week = DateTime.fromJSDate(now, { zone: this.timeZone() })
+            .startOf('week')
+            .toISODate();
+        if (settings.lastWeek !== week) {
+            saved.postSuggest = { ...settings, lastWeek: week };
+            await this.settingsRepository.save(saved);
+        }
+
         const slots = suggestSlots(settings, now, this.timeZone());
         const accounts = await this.textOnlyAccounts(workspaceId, settings);
         if (!slots.length || !accounts.length) return 0;
@@ -175,11 +201,22 @@ export class MarketingPostSuggestService {
             settings.sources,
             now
         );
+        // The shortest limit among the chosen channels (Threads: 500), so a
+        // suggestion can be approved as written.
+        const maxText = Math.min(
+            ...accounts.map(
+                a =>
+                    MARKETING_POST_PLATFORM_LIMIT[
+                        MARKETING_POST_ACCOUNT_PLATFORM[a.type]
+                    ].maxText
+            )
+        );
         const { instructions, state } = suggestPrompt(
             ctx,
             slots.length,
             settings.sources,
-            settings.avoid
+            settings.avoid,
+            maxText
         );
         if (!state) return 0;
 
@@ -198,7 +235,11 @@ export class MarketingPostSuggestService {
                     )
                 );
         }
-        const suggestions = parseSuggestions(written.text, slots.length);
+        const suggestions = parseSuggestions(
+            written.text,
+            slots.length,
+            maxText
+        );
         if (!suggestions.length) {
             this.logger.warn(`no post suggestions parsed for ${workspaceId}`);
             return 0;
@@ -271,19 +312,22 @@ export class MarketingPostSuggestService {
             workspace: { id: workspaceId },
             status: ENUM_ACCOUNT_STATUS.ACTIVE,
         });
-        return accounts.filter(account => {
-            const platform = MARKETING_POST_ACCOUNT_PLATFORM[account.type];
-            return (
-                platform && !MARKETING_POST_PLATFORM_LIMIT[platform].needsImage
-            );
-        });
+        return accounts.filter(account => this.takesText(account));
+    }
+
+    /** A post with no picture can go to this account. */
+    private takesText(account: AccountEntity): boolean {
+        const platform = MARKETING_POST_ACCOUNT_PLATFORM[account.type];
+        return (
+            !!platform && !MARKETING_POST_PLATFORM_LIMIT[platform].needsImage
+        );
     }
 
     private async checkAccounts(
         workspaceId: string,
         accountIds: string[]
-    ): Promise<void> {
-        if (!accountIds.length) return;
+    ): Promise<AccountEntity[]> {
+        if (!accountIds.length) return [];
         const accounts = await this.accountRepository.find<AccountEntity>({
             id: { $in: accountIds },
             workspace: { id: workspaceId },
@@ -300,6 +344,7 @@ export class MarketingPostSuggestService {
                 message: 'marketingPost.error.accountUnsupported',
             });
         }
+        return accounts;
     }
 
     private async enqueue(workspaceId: string, key: string): Promise<void> {

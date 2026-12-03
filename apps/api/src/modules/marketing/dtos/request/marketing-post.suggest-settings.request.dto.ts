@@ -67,6 +67,7 @@ export class MarketingPostSuggestSettingsRequestDto {
     sources: ENUM_MARKETING_POST_SUGGEST_SOURCE[];
 
     @ApiPropertyOptional({
+        type: String,
         nullable: true,
         example: 'Giá của shop khác, cam kết trị khỏi mụn',
         description: 'Bot không được nhắc đến',

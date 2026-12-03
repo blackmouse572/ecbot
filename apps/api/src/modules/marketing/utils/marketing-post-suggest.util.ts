@@ -60,36 +60,50 @@ export function upcomingShoppingDays(now: Date, timeZone: string): string[] {
 
 /**
  * Reads the model's answer: a JSON list of `{reason, text}`, maybe in a code
- * fence. Drops empty entries and em dashes, and keeps at most `count`.
+ * fence. Drops empty entries and em dashes, keeps at most `count`, and cuts a
+ * text over `maxText` at a word, so every chosen channel can take it.
  */
 export function parseSuggestions(
     answer: string,
-    count: number
+    count: number,
+    maxText: number = MARKETING_POST_MAX_TEXT_LENGTH
 ): IMarketingPostSuggestion[] {
     const start = answer.indexOf('[');
     const end = answer.lastIndexOf(']');
     if (start < 0 || end <= start) return [];
 
-    let list: unknown;
+    let parsed: unknown;
     try {
-        list = JSON.parse(answer.slice(start, end + 1));
+        parsed = JSON.parse(answer.slice(start, end + 1));
     } catch {
         return [];
     }
-    if (!Array.isArray(list)) return [];
+    if (!Array.isArray(parsed)) return [];
+    const list: unknown[] = parsed;
 
-    const clean = (value: unknown, max: number) =>
-        (typeof value === 'string' ? value : '')
+    const field = (item: unknown, key: string): unknown =>
+        item && typeof item === 'object'
+            ? (item as Record<string, unknown>)[key]
+            : undefined;
+    const clean = (value: unknown, max: number) => {
+        const text = (typeof value === 'string' ? value : '')
             .replace(/\s*[—–]\s*/g, ', ')
-            .trim()
-            .slice(0, max);
+            .trim();
+        if (text.length <= max) return text;
+        const cut = text.slice(0, max);
+        const space = cut.lastIndexOf(' ');
+        return (space > max / 2 ? cut.slice(0, space) : cut).trim();
+    };
 
     return list
-        .map(item => ({
-            reason: clean(item?.reason, MARKETING_POST_SUGGEST_REASON_MAX),
-            text: clean(item?.text, MARKETING_POST_MAX_TEXT_LENGTH),
-        }))
-        .filter(s => s.text)
+        .flatMap(item => {
+            const text = clean(field(item, 'text'), maxText);
+            const reason = clean(
+                field(item, 'reason'),
+                MARKETING_POST_SUGGEST_REASON_MAX
+            );
+            return text ? [{ reason, text }] : [];
+        })
         .slice(0, count);
 }
 
@@ -101,12 +115,14 @@ export function suggestPrompt(
     ctx: IMarketingPostSuggestContext,
     count: number,
     sources: SRC[],
-    avoid: string | null
+    avoid: string | null,
+    maxText: number = MARKETING_POST_MAX_TEXT_LENGTH
 ): { instructions: string; state: string } {
     const instructions = [
         `Bạn viết bài đăng mạng xã hội cho shop "${ctx.shopName}".`,
         `Viết đúng ${count} bài khác nhau, mỗi bài dựa trên một ý trong tư liệu bên dưới.`,
         'Mỗi bài 2 đến 4 câu tiếng Việt tự nhiên, thân thiện, có lời mời nhắn tin hoặc ghé shop. Không dùng dấu gạch ngang dài, không hashtag dồn cục.',
+        `Mỗi bài không quá ${maxText} ký tự.`,
         'Chỉ nói điều có trong tư liệu: không bịa giá, ưu đãi hay công dụng.',
         avoid ? `Không được nhắc đến: ${avoid}.` : '',
         'Trả về một mảng JSON, không gì khác: [{"reason": "vì sao nên đăng bài này, một câu ngắn cho chủ shop", "text": "nội dung bài"}].',
