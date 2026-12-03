@@ -30,8 +30,9 @@ import { postTime } from "./utils";
 
 const columnHelper = createColumnHelper<MarketingPostGetResponseDto>();
 
+// Own keys only, so ?tab=toString cannot pick a prototype function.
 const isTab = (tab?: string): tab is MarketingPostTab =>
-  !!tab && tab in MARKETING_POST_TABS;
+  !!tab && Object.hasOwn(MARKETING_POST_TABS, tab);
 
 /** Bài đăng: every post, where it went and how each account took it. */
 export const MarketingPostList = () => {

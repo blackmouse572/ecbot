@@ -156,6 +156,12 @@ describe("MarketingPostList", () => {
   it("each tab lists its own statuses", () => {
     renderIt("/lumi/marketing/posts?tab=SCHEDULED");
     expect(state.params.at(-1)?.status).toBe("SCHEDULED,PUBLISHING");
+
+    // A key from Object's prototype is no tab: the list falls back to Tất cả.
+    renderIt("/lumi/marketing/posts?tab=toString");
+    expect(state.params.at(-1)?.status).toBe(
+      "DRAFT,SCHEDULED,PUBLISHING,PUBLISHED,FAILED",
+    );
   });
 
   it("opens each account's result: Bật đăng bài where posting is off, Xem bài where it went out, and Thử lại", async () => {

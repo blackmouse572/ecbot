@@ -309,3 +309,35 @@ describe('MarketingPostService.createSuggestion', () => {
         expect(tasks.enqueue).not.toHaveBeenCalled();
     });
 });
+
+describe('MarketingPostService.mapList', () => {
+    it('shows who made the post without any of their private fields', () => {
+        const { service } = makeService();
+        const [dto] = service.mapList([
+            {
+                id: 'p1',
+                text: 'Bài 1',
+                imageUrls: [],
+                variants: {},
+                status: S.DRAFT,
+                createdBy: {
+                    id: 'u1',
+                    name: 'Ngọc Lan',
+                    username: 'ngoclan',
+                    email: 'lan@lumi.vn',
+                    password: 'hash',
+                    salt: 'salt',
+                },
+                targets: { getItems: () => [] },
+            },
+        ] as any);
+
+        expect({ ...dto.createdBy }).toEqual({
+            id: 'u1',
+            name: 'Ngọc Lan',
+            username: 'ngoclan',
+            email: 'lan@lumi.vn',
+        });
+        expect(dto.createdById).toBe('u1');
+    });
+});

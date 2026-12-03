@@ -284,7 +284,7 @@ export const MARKETING_PREVIEW_CHAT: Record<
 /** Bài đăng: rows per page, and the query its tabs, search and pages use. */
 export const MARKETING_POSTS_PAGE_SIZE = 20;
 
-export const MARKETING_POSTS_QUERY_PARAMS = ["page", "search", "tab", "order"];
+export const MARKETING_POSTS_QUERY_PARAMS = ["page", "search", "tab"];
 
 /**
  * Bài đăng tabs and the post statuses each one lists. Gợi ý has its own tab

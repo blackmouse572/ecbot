@@ -64,8 +64,6 @@ export const PostStatusCell: FC<Props> = ({ post }) => {
       <RadixPopover.Trigger
         className="rounded-md outline-none focus-visible:shadow-borders-focus"
         aria-label={t("marketing.posts.results")}
-        // The row opens the post; the badge opens only its results.
-        onClick={(event) => event.stopPropagation()}
       >
         {badge}
       </RadixPopover.Trigger>
@@ -74,7 +72,6 @@ export const PostStatusCell: FC<Props> = ({ post }) => {
           align="start"
           sideOffset={6}
           collisionPadding={8}
-          onClick={(event) => event.stopPropagation()}
           className="bg-ui-bg-base text-ui-fg-base shadow-elevation-flyout z-50 flex w-80 flex-col overflow-hidden rounded-lg py-1 outline-none"
         >
           <span className="txt-compact-xsmall text-ui-fg-subtle px-3 pt-2 pb-1">
