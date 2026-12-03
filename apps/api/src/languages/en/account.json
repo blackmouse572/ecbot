@@ -20,13 +20,15 @@
         "notAWebsiteWidget": "This account is not a website widget, so it has no allowed-origins list to update.",
         "workspaceMismatch": "This account already belongs to a different workspace.",
         "historyImportUnsupported": "This channel cannot import old messages.",
-        "historyImportInProgress": "Old messages are already being imported for this channel."
+        "historyImportInProgress": "Old messages are already being imported for this channel.",
+        "telegramChannelNotAvailable": "The bot cannot post in this channel. Make it an admin of the channel with the right to post messages."
     },
     "provisionApiChannel": "API channel created. Copy the signing secret now — it won't be shown again.",
     "rotateApiChannelSecret": "A new signing secret has been issued. The previous one no longer works.",
     "provisionWebsiteWidget": "Website widget created. Paste the embed snippet on your site to go live.",
     "updateCallbackUrl": "Callback URL updated.",
     "updateAllowedOrigins": "Allowed origins updated.",
+    "chooseTelegramPostChat": "The bot will post in this channel.",
     "connectTelegram": "Telegram bot connected.",
     "connectLink": "Connect link ready. Open it to sign in on the platform.",
     "startHistoryImport": "Importing old messages. It runs in the background."

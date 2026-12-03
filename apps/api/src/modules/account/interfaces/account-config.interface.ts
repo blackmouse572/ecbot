@@ -32,12 +32,25 @@ export interface WebsiteWidgetConfig {
     privacyPolicyUrl?: string;
 }
 
+/** A channel the bot was made an admin of, as Telegram last reported it. */
+export interface TelegramPostChat {
+    id: string;
+    title?: string;
+    username?: string;
+    /** Admin with the right to post messages. */
+    canPost: boolean;
+    /** When Telegram reported it (ISO), so an older report never wins. */
+    seenAt: string;
+}
+
 /** The Telegram channel a bot posts Bài đăng in, where it is an admin. */
 export interface TelegramBotConfig {
-    postChatId: string;
+    postChatId?: string;
     postChatTitle?: string;
     /** A public channel's @username, for "Xem bài" links. */
     postChatUsername?: string;
+    /** Every channel the bot was made an admin of, to choose from. */
+    postChats?: TelegramPostChat[];
 }
 
 export type AccountConfig =
@@ -59,7 +72,9 @@ export function isWebsiteWidgetAccount(
 
 export function isTelegramPostAccount(
     account: AccountEntity
-): account is AccountEntity & { config: TelegramBotConfig } {
+): account is AccountEntity & {
+    config: TelegramBotConfig & { postChatId: string };
+} {
     return (
         account.type === ENUM_ACCOUNT_TYPE.TELEGRAM_BOT &&
         !!(account.config as TelegramBotConfig | undefined)?.postChatId

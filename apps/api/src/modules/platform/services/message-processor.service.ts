@@ -1,3 +1,4 @@
+import { AccountTelegramChannelService } from '@app/modules/account/services/account-telegram-channel.service';
 import { isMarketingOptOutMessage } from '@app/modules/customer/utils/customer-marketing-opt-out.util';
 import { AccountEntity } from '@app/modules/account/repository/entities/account.entity';
 import {
@@ -66,6 +67,8 @@ export class MessageProcessorService implements OnModuleInit {
     // forwardRef cycle (see #211). Kept as a plain field (not a getter) so it
     // stays a normal, overridable instance property for unit tests.
     private conversationService: ConversationService;
+    // Same: AccountModule's Telegram channel list, resolved in onModuleInit.
+    private telegramChannels: AccountTelegramChannelService;
 
     constructor(
         private readonly accountService: AccountService,
@@ -87,9 +90,22 @@ export class MessageProcessorService implements OnModuleInit {
         this.conversationService = this.moduleRef.get(ConversationService, {
             strict: false,
         });
+        this.telegramChannels = this.moduleRef.get(
+            AccountTelegramChannelService,
+            { strict: false }
+        );
     }
 
     async process(event: PlatformWebhookEvent): Promise<void> {
+        if (event.kind === 'channel_admin' && event.channel) {
+            await this.telegramChannels.record(
+                event.accountKey,
+                event.channel,
+                new Date(event.timestamp)
+            );
+            return;
+        }
+
         if (event.kind === 'reaction' && event.reaction) {
             await this.processReaction(
                 event.accountKey,

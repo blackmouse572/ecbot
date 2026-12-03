@@ -34,6 +34,7 @@ const provisionService = stub(
     'provisionWebsiteWidget'
 );
 const activityService = stub('createByUser');
+const telegramChannelService = stub('choose');
 const paginationService = stub('totalPage');
 
 // The controller holds no state, so one instance serves every case.
@@ -41,7 +42,8 @@ const controller = new AccountController(
     accountService as any,
     provisionService as any,
     activityService as any,
-    paginationService as any
+    paginationService as any,
+    telegramChannelService as any
 );
 
 const WORKSPACE_ID = 'workspace-id-1';
@@ -295,6 +297,59 @@ describe('AccountController (workspace-scoped)', () => {
             await expect(
                 controller.getDetail(workspace, 'account-1')
             ).rejects.toThrow(ConflictException);
+        });
+    });
+
+    describe('chooseTelegramPostChat', () => {
+        const user = { id: 'user-1' } as UserEntity;
+
+        it('sets the channel on a bot of this workspace and returns its detail', async () => {
+            const bot = { id: 'bot-1', type: ENUM_ACCOUNT_TYPE.TELEGRAM_BOT };
+            accountService.findOne.mockResolvedValue(bot);
+            telegramChannelService.choose.mockResolvedValue(bot);
+            accountService.mapDetail.mockReturnValue({ id: 'bot-1' });
+
+            const { data } = await controller.chooseTelegramPostChat(
+                workspace,
+                'bot-1',
+                { chatId: '-1001' },
+                user
+            );
+
+            expect(accountService.findOne).toHaveBeenCalledWith({
+                id: 'bot-1',
+                workspace: WORKSPACE_ID,
+                type: ENUM_ACCOUNT_TYPE.TELEGRAM_BOT,
+            });
+            expect(telegramChannelService.choose).toHaveBeenCalledWith(
+                bot,
+                '-1001',
+                'user-1'
+            );
+            expect(data).toEqual({ id: 'bot-1' });
+            expect(activityService.createByUser).toHaveBeenCalledWith(user, {
+                action: 'update',
+                subject: 'ACCOUNT',
+                metadata: {
+                    accountId: 'bot-1',
+                    updated: 'telegramPostChat',
+                    chatId: '-1001',
+                },
+            });
+        });
+
+        it('refuses an account that is not a Telegram bot of this workspace', async () => {
+            accountService.findOne.mockResolvedValue(null);
+
+            await expect(
+                controller.chooseTelegramPostChat(
+                    workspace,
+                    'other',
+                    { chatId: '-1001' },
+                    user
+                )
+            ).rejects.toThrow('account.error.notFound');
+            expect(telegramChannelService.choose).not.toHaveBeenCalled();
         });
     });
 });

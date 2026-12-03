@@ -2534,6 +2534,15 @@ export type AccountListResponseDto = {
     addedBy: AddedBy;
 };
 
+export type AccountTelegramPostChatResponseDto = {
+    id: string;
+    title?: string;
+    /**
+     * A public channel's @username
+     */
+    username?: string;
+};
+
 export type AccountGetDetailResponseDto = {
     /**
      * Alias id of api key
@@ -2623,6 +2632,14 @@ export type AccountGetDetailResponseDto = {
      * The business's own privacy policy, linked from the widget. WEBSITE_WIDGET only.
      */
     privacyPolicyUrl?: string;
+    /**
+     * The channel the bot posts Bài đăng in. TELEGRAM_BOT only; empty until the bot is an admin of a channel.
+     */
+    telegramPostChatId?: string;
+    /**
+     * Channels the bot can post in, to choose from. TELEGRAM_BOT only: the shop adds the bot as an admin of a channel and it appears here.
+     */
+    telegramPostChats?: Array<AccountTelegramPostChatResponseDto>;
     /**
      * Import of old messages chosen when the channel was connected; null when there is none
      */
@@ -4370,6 +4387,13 @@ export type AccountUpdateAllowedOriginsRequestDto = {
     privacyPolicyUrl?: string | null;
 };
 
+export type AccountChooseTelegramPostChatRequestDto = {
+    /**
+     * One of telegramPostChats: a channel the bot is an admin of, with the right to post
+     */
+    chatId: string;
+};
+
 export type AccountLinkSkippedPageResponseDto = {
     /**
      * Platform id of the Page
@@ -4469,6 +4493,14 @@ export type AccountLinkResponseDto = {
      * The business's own privacy policy, linked from the widget. WEBSITE_WIDGET only.
      */
     privacyPolicyUrl?: string;
+    /**
+     * The channel the bot posts Bài đăng in. TELEGRAM_BOT only; empty until the bot is an admin of a channel.
+     */
+    telegramPostChatId?: string;
+    /**
+     * Channels the bot can post in, to choose from. TELEGRAM_BOT only: the shop adds the bot as an admin of a channel and it appears here.
+     */
+    telegramPostChats?: Array<AccountTelegramPostChatResponseDto>;
     /**
      * Import of old messages chosen when the channel was connected; null when there is none
      */
@@ -24512,6 +24544,90 @@ export type AccountControllerUpdateAllowedOriginsV1Responses = {
 };
 
 export type AccountControllerUpdateAllowedOriginsV1Response = AccountControllerUpdateAllowedOriginsV1Responses[keyof AccountControllerUpdateAllowedOriginsV1Responses];
+
+export type AccountControllerChooseTelegramPostChatV1Data = {
+    body: AccountChooseTelegramPostChatRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        accountId: string;
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/shared/{workspace}/account/{accountId}/telegram/post-chat';
+};
+
+export type AccountControllerChooseTelegramPostChatV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AccountControllerChooseTelegramPostChatV1Error = AccountControllerChooseTelegramPostChatV1Errors[keyof AccountControllerChooseTelegramPostChatV1Errors];
+
+export type AccountControllerChooseTelegramPostChatV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AccountGetDetailResponseDto;
+    };
+};
+
+export type AccountControllerChooseTelegramPostChatV1Response = AccountControllerChooseTelegramPostChatV1Responses[keyof AccountControllerChooseTelegramPostChatV1Responses];
 
 export type AccountControllerLinkV1Data = {
     body: AccountLinkRequestDto;

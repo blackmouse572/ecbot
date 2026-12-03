@@ -148,15 +148,20 @@ export class TelegramOAuthService implements IOAuthPlatformService {
         }
     }
 
-    private async registerWebhook(
+    /**
+     * Points the bot's updates at us. Best-effort, so linking never fails on
+     * it; returns whether Telegram took it. Also run again from Admin > Scripts
+     * when the list of update types grows.
+     */
+    async registerWebhook(
         botToken: string,
-        botId: number
-    ): Promise<void> {
+        botId: number | string
+    ): Promise<boolean> {
         if (!this.webhookBaseUrl) {
             this.logger.warn(
                 `TELEGRAM: neither TELEGRAM_WEBHOOK_URL nor API_BACKEND_URL is set, skipping setWebhook for bot ${botId}`
             );
-            return;
+            return false;
         }
 
         // Include botId in path so the controller can inject it as accountKey,
@@ -173,6 +178,8 @@ export class TelegramOAuthService implements IOAuthPlatformService {
                 'edited_message',
                 'callback_query',
                 'message_reaction',
+                // The bot made an admin of a channel: where it posts Bài đăng.
+                'my_chat_member',
             ],
         };
         if (this.webhookSecretToken) {
@@ -197,10 +204,12 @@ export class TelegramOAuthService implements IOAuthPlatformService {
                 this.logger.warn(
                     `TELEGRAM: setWebhook failed for bot ${botId}: ${res.data.description}`
                 );
+                return false;
             } else {
                 this.logger.log(
                     `TELEGRAM: webhook registered for bot ${botId} → ${webhookUrl}`
                 );
+                return true;
             }
         } catch (err) {
             const description =
@@ -208,6 +217,7 @@ export class TelegramOAuthService implements IOAuthPlatformService {
             this.logger.warn(
                 `TELEGRAM: setWebhook error for bot ${botId}: ${description}`
             );
+            return false;
         }
     }
 }

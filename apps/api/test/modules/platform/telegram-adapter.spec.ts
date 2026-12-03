@@ -233,6 +233,74 @@ describe('TelegramPlatformAdapter.parse', () => {
         expect(a.parse('42')).toEqual([]);
     });
 
+    const membership = (chat: object, member: object) =>
+        JSON.stringify({
+            update_id: 77,
+            my_chat_member: {
+                chat,
+                from: { id: 5, first_name: 'Owner' },
+                date: 1_700_000_100,
+                old_chat_member: { status: 'left' },
+                new_chat_member: { user: { id: 9, is_bot: true }, ...member },
+            },
+        });
+
+    it('reports a channel where the bot was made an admin that can post', () => {
+        const [event] = a.parse(
+            membership(
+                {
+                    id: -1001,
+                    type: 'channel',
+                    title: 'Lumi Deals',
+                    username: 'lumideals',
+                },
+                { status: 'administrator', can_post_messages: true }
+            )
+        );
+        expect(event).toMatchObject({
+            kind: 'channel_admin',
+            externalMessageId: 'my_chat_member:77',
+            timestamp: new Date(1_700_000_100 * 1000),
+            channel: {
+                id: '-1001',
+                title: 'Lumi Deals',
+                username: 'lumideals',
+                canPost: true,
+            },
+        });
+    });
+
+    it.each([
+        [{ status: 'administrator', can_post_messages: false }],
+        [{ status: 'left' }],
+        [{ status: 'kicked' }],
+    ])(
+        'a channel the bot can no longer post in reports canPost false (%o)',
+        member => {
+            const [event] = a.parse(
+                membership(
+                    { id: -1001, type: 'channel', title: 'Lumi' },
+                    member
+                )
+            );
+            expect(event.channel).toMatchObject({
+                id: '-1001',
+                canPost: false,
+            });
+        }
+    );
+
+    it('ignores the bot being added to a group or a private chat', () => {
+        expect(
+            a.parse(
+                membership(
+                    { id: -5, type: 'supergroup', title: 'Team' },
+                    { status: 'administrator', can_post_messages: true }
+                )
+            )
+        ).toEqual([]);
+    });
+
     it('returns [] for unknown update types (e.g. channel_post)', () => {
         const body = JSON.stringify({ update_id: 4, channel_post: {} });
         expect(a.parse(body)).toEqual([]);

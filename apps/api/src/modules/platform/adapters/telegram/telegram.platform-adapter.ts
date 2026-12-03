@@ -109,8 +109,18 @@ interface TelegramMessageReactionUpdated {
     new_reaction: TelegramReactionType[];
 }
 
+interface TelegramChatMemberUpdated {
+    chat: TelegramChat & { title?: string };
+    date: number;
+    new_chat_member: {
+        status: string; // creator | administrator | member | restricted | left | kicked
+        can_post_messages?: boolean;
+    };
+}
+
 interface TelegramUpdate {
     update_id: number;
+    my_chat_member?: TelegramChatMemberUpdated;
     message?: TelegramMessage;
     edited_message?: TelegramMessage;
     callback_query?: TelegramCallbackQuery;
@@ -243,7 +253,43 @@ export class TelegramPlatformAdapter extends PlatformAdapter {
             return [this.normalizeMessageReaction(update.message_reaction)];
         }
 
+        if (update.my_chat_member?.chat.type === 'channel') {
+            return [
+                this.normalizeChannelAdmin(
+                    update.update_id,
+                    update.my_chat_member
+                ),
+            ];
+        }
+
         return [];
+    }
+
+    /** The bot was made an admin of a channel, lost a right, or was removed. */
+    private normalizeChannelAdmin(
+        updateId: number,
+        { chat, date, new_chat_member: member }: TelegramChatMemberUpdated
+    ): PlatformWebhookEvent {
+        const canPost =
+            member.status === 'creator' ||
+            (member.status === 'administrator' &&
+                member.can_post_messages === true);
+        return {
+            kind: 'channel_admin',
+            // The webhook route sets the bot id from its URL.
+            accountKey: '',
+            senderId: String(chat.id),
+            recipientId: String(chat.id),
+            externalMessageId: `my_chat_member:${updateId}`,
+            timestamp: new Date(date * 1000),
+            raw: { chat, new_chat_member: member },
+            channel: {
+                id: String(chat.id),
+                title: chat.title,
+                username: chat.username,
+                canPost,
+            },
+        };
     }
 
     private normalizeMessage(

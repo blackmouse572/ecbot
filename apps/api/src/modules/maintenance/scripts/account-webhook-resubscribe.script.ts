@@ -6,6 +6,7 @@ import { FacebookPageResponseDto } from '@app/common/facebook/dtos/facebook-page
 import { FacebookWebhookService } from '@app/common/facebook/services/facebook-webhook.service';
 import { HelperEncryptionService } from '@app/common/helper/services/helper.encryption.service';
 import { InstagramOAuthService } from '@app/common/instagram/services/instagram-oauth.service';
+import { TelegramOAuthService } from '@app/common/telegram/services/telegram-oauth.service';
 import {
     ENUM_ACCOUNT_STATUS,
     ENUM_ACCOUNT_TYPE,
@@ -21,9 +22,11 @@ import {
 } from '../interfaces/maintenance.interface';
 
 /**
- * A Page or Instagram account keeps the webhook fields it was subscribed with
- * when it was connected. Run this after adding a field (messaging_referrals for
- * tracked links) so accounts connected earlier get it too. Safe to repeat.
+ * A Page, Instagram account or Telegram bot keeps the webhook fields it was
+ * subscribed with when it was connected. Run this after adding a field
+ * (messaging_referrals for tracked links, my_chat_member for the channel a
+ * Telegram bot posts in) so accounts connected earlier get it too. Safe to
+ * repeat.
  */
 @Injectable()
 export class MaintenanceAccountWebhookResubscribeScript implements IMaintenanceScript {
@@ -38,7 +41,8 @@ export class MaintenanceAccountWebhookResubscribeScript implements IMaintenanceS
         private readonly accountRepository: AccountRepository,
         private readonly helperEncryption: HelperEncryptionService,
         private readonly facebookWebhookService: FacebookWebhookService,
-        private readonly instagramOAuthService: InstagramOAuthService
+        private readonly instagramOAuthService: InstagramOAuthService,
+        private readonly telegramOAuthService: TelegramOAuthService
     ) {}
 
     async run(): Promise<IMaintenanceAccountWebhookResubscribeCounts> {
@@ -49,6 +53,7 @@ export class MaintenanceAccountWebhookResubscribeScript implements IMaintenanceS
                     $in: [
                         ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
                         ENUM_ACCOUNT_TYPE.INSTAGRAM_PAGE,
+                        ENUM_ACCOUNT_TYPE.TELEGRAM_BOT,
                     ],
                 },
                 status: ENUM_ACCOUNT_STATUS.ACTIVE,
@@ -87,6 +92,13 @@ export class MaintenanceAccountWebhookResubscribeScript implements IMaintenanceS
         const token = this.helperEncryption.envelopeDecrypt(
             account.accessToken
         );
+
+        if (account.type === ENUM_ACCOUNT_TYPE.TELEGRAM_BOT) {
+            return this.telegramOAuthService.registerWebhook(
+                token,
+                account.externalId
+            );
+        }
 
         if (account.type === ENUM_ACCOUNT_TYPE.INSTAGRAM_PAGE) {
             await this.instagramOAuthService.subscribeWebhooks(token);

@@ -1,3 +1,4 @@
+import { AccountChooseTelegramPostChatRequestDto } from '../dtos/request/account.choose-telegram-post-chat.request.dto';
 import { AccountLinkResponseDto } from '../dtos/response/account.link.response.dto';
 import { BatchIdsRequestDto } from '@app/common/batch/dtos/batch.request.dto';
 import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
@@ -178,6 +179,26 @@ export function AccountUpdateAllowedOriginsDoc(): MethodDecorator {
         DocGuard({ policy: true }),
         DocResponse('account.updateAllowedOrigins', {
             dto: AccountUpdateAllowedOriginsResponseDto,
+        })
+    );
+}
+
+export function AccountChooseTelegramPostChatDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'choose the Telegram channel a bot posts in',
+            description:
+                'Pick one of telegramPostChats. The bot posts Bài đăng there.',
+        }),
+        DocRequest({
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+            dto: AccountChooseTelegramPostChatRequestDto,
+            params: AccountDocParamsId,
+        }),
+        DocAuth(AccountDocAuth),
+        DocGuard({ policy: true }),
+        DocResponse('account.chooseTelegramPostChat', {
+            dto: AccountGetDetailResponseDto,
         })
     );
 }

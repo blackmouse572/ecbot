@@ -44,6 +44,8 @@ export type PlatformWebhookEventKind =
     // Zalo OA: the customer followed or unfollowed the OA (no message).
     | 'follow'
     | 'unfollow'
+    // Telegram: the bot's rights in a channel changed (where it posts Bài đăng).
+    | 'channel_admin'
     | 'unknown';
 
 export interface PlatformAttachment {
@@ -123,6 +125,16 @@ export interface PlatformWebhookEvent {
         messageId: string;
         action: 'react' | 'unreact';
     };
+    /** On a 'channel_admin' event: the channel and whether the bot can post in it. */
+    channel?: PlatformChannelChange;
+}
+
+export interface PlatformChannelChange {
+    id: string;
+    title?: string;
+    /** A public channel's @username. */
+    username?: string;
+    canPost: boolean;
 }
 
 export interface PlatformOAuthCapability {
