@@ -104,6 +104,7 @@ export class VerificationEmailController {
 
         // One email a minute per user, so Resend can't be spammed: the
         // sign-up email counts (its code row is that new), then Redis.
+        const cooldownKey = `verification-resend:email:${user.id}`;
         const sentRecently =
             !!existing?.createdAt &&
             Date.now() - existing.createdAt.getTime() <
@@ -111,7 +112,7 @@ export class VerificationEmailController {
         if (
             sentRecently ||
             !(await this.cooldown.start(
-                `verification-resend:email:${user.id}`,
+                cooldownKey,
                 VERIFICATION_EMAIL_RESEND_COOLDOWN_SECONDS
             ))
         ) {
@@ -138,9 +139,13 @@ export class VerificationEmailController {
                 (this.verificationService.hasAttemptsLeft(existing) &&
                     existing.expiredDate.getTime() - Date.now() >=
                         VERIFICATION_EMAIL_RESEND_MIN_REMAINING_MS));
+        // A failed send gives the minute back, so the user can retry now.
         const verification = keepExisting
             ? existing
-            : await this.reissueEmail(user);
+            : await this.reissueEmail(user).catch(async (err: unknown) => {
+                  await this.cooldown.release(cooldownKey);
+                  throw err;
+              });
 
         await this.cloudTasksClient
             .enqueue(
@@ -159,7 +164,8 @@ export class VerificationEmailController {
                     taskName: `${ENUM_SEND_EMAIL_PROCESS.VERIFICATION}-${user.id}-${randomUUID()}`,
                 }
             )
-            .catch(err => {
+            .catch(async err => {
+                await this.cooldown.release(cooldownKey);
                 this.logger.warn(
                     `Email queue failed after resend-verification-email for user [${user.id}] job [${ENUM_SEND_EMAIL_PROCESS.VERIFICATION}] (non-fatal): ${(err as Error)?.message}`
                 );

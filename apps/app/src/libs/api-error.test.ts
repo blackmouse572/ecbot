@@ -22,6 +22,7 @@ describe("readApiError", () => {
 
     expect(readApiError(error)).toEqual({
       status: 422,
+      code: 5030,
       message: "Validation error",
       fields: {
         email: "Email contains invalid characters",

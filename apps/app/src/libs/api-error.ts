@@ -26,6 +26,7 @@ export function readApiError(error: unknown): ApiErrorDetails {
 
   return {
     status: response?.status,
+    code: typeof body?.statusCode === "number" ? body.statusCode : undefined,
     message: typeof body?.message === "string" ? body.message : undefined,
     fields,
   };

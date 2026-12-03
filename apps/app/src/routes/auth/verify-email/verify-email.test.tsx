@@ -36,9 +36,11 @@ const apiError = (statusCode: number, message: string) =>
     response: { status: 400, data: { statusCode, message } },
   });
 
-const renderPage = (search = "?email=a@b.com&userId=u1") =>
+const renderPage = (search = "?email=a@b.com&userId=u1", state?: unknown) =>
   render(
-    <MemoryRouter initialEntries={[`/verify-email${search}`]}>
+    <MemoryRouter
+      initialEntries={[{ pathname: "/verify-email", search, state }]}
+    >
       <Routes>
         <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/" element={<p>home page</p>} />
@@ -183,9 +185,19 @@ describe("VerifyEmailPage", () => {
 
     const wait = (seconds: number) =>
       act(() => vi.advanceTimersByTime(seconds * 1000));
+    const afterSignUp = () =>
+      renderPage("?email=a@b.com&userId=u1", { codeJustSent: true });
+    const failResend = (status: number, statusCode: number, message: string) =>
+      resendEmailOtp.mockImplementation(async (_: unknown, opts) =>
+        opts.onError(
+          Object.assign(new Error(String(status)), {
+            response: { status, data: { statusCode, message } },
+          }),
+        ),
+      );
 
     it("waits 60s after the sign-up email before Resend works", () => {
-      renderPage();
+      afterSignUp();
 
       expect(
         screen.getByRole("button", { name: "Resend in 60s" }),
@@ -198,12 +210,17 @@ describe("VerifyEmailPage", () => {
       expect(screen.getByRole("button", { name: "Resend" })).toBeEnabled();
     });
 
+    it("lets Resend work right away when no email was just sent (from login)", () => {
+      renderPage();
+
+      expect(screen.getByRole("button", { name: "Resend" })).toBeEnabled();
+    });
+
     it("starts the 60s again after each resend", async () => {
       resendEmailOtp.mockImplementation(async (_: unknown, opts) =>
         opts.onSuccess(),
       );
       renderPage();
-      wait(60);
 
       fireEvent.click(screen.getByRole("button", { name: "Resend" }));
 
@@ -214,16 +231,9 @@ describe("VerifyEmailPage", () => {
       ).toBeDisabled();
     });
 
-    it("waits again when the API says a code was just sent", async () => {
-      resendEmailOtp.mockImplementation(async (_: unknown, opts) =>
-        opts.onError(
-          Object.assign(new Error("429"), {
-            response: { status: 429, data: { statusCode: 5069 } },
-          }),
-        ),
-      );
+    it("waits again, with the API's reason, when a code was just sent", async () => {
+      failResend(429, 5069, "A code was just sent.");
       renderPage();
-      wait(60);
 
       fireEvent.click(screen.getByRole("button", { name: "Resend" }));
 
@@ -231,6 +241,32 @@ describe("VerifyEmailPage", () => {
       expect(
         screen.getByRole("button", { name: "Resend in 60s" }),
       ).toBeDisabled();
+      expect(toast.error).toHaveBeenCalledWith("A code was just sent.");
+    });
+
+    it("shows the hourly cap's reason without a 60s countdown it would outlast", async () => {
+      failResend(429, 5068, "Too many new codes in the last hour.");
+      renderPage();
+
+      fireEvent.click(screen.getByRole("button", { name: "Resend" }));
+
+      await act(async () => {});
+      expect(toast.error).toHaveBeenCalledWith(
+        "Too many new codes in the last hour.",
+      );
+      expect(screen.getByRole("button", { name: "Resend" })).toBeEnabled();
+    });
+
+    it("says to wait instead of the throttler's raw message", async () => {
+      failResend(429, 429, "Too Many Request");
+      renderPage();
+
+      fireEvent.click(screen.getByRole("button", { name: "Resend" }));
+
+      await act(async () => {});
+      expect(toast.error).toHaveBeenCalledWith(
+        "Too many tries. Wait a minute, then try again.",
+      );
     });
   });
 });

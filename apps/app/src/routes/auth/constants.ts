@@ -9,6 +9,9 @@ export const VIETNAM_ALPHA2_CODE = "VN";
 // refuses a second email to the same person within the same 60 seconds.
 export const RESEND_COOLDOWN_SECONDS = 60;
 
+// The API's "a code was just sent, wait a minute" refusal on Resend.
+export const RESEND_TOO_SOON_STATUS_CODE = 5069;
+
 // Digits in an authenticator (TOTP) code on the login MFA step.
 export const LOGIN_MFA_CODE_LENGTH = 6;
 

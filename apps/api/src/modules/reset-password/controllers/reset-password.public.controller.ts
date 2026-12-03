@@ -92,9 +92,10 @@ export class ResetPasswordPublicController {
         }
         // One reset email a minute per user, so the address can't be
         // flooded; the page counts down the same 60 seconds on Resend.
+        const cooldownKey = `reset-password:${user.id}`;
         if (
             !(await this.cooldown.start(
-                `reset-password:${user.id}`,
+                cooldownKey,
                 RESET_PASSWORD_REQUEST_COOLDOWN_SECONDS
             ))
         ) {
@@ -136,6 +137,8 @@ export class ResetPasswordPublicController {
             return ack;
         } catch (err: unknown) {
             await session.rollback();
+            // Nothing was sent: let the user ask again straight away.
+            await this.cooldown.release(cooldownKey);
 
             throw new InternalServerErrorException({
                 statusCode: ENUM_APP_STATUS_CODE_ERROR.UNKNOWN,

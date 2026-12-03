@@ -3,13 +3,17 @@ import { RedisConnectionProvider } from '@app/common/redis/redis-connection.prov
 
 describe('RedisCooldownService', () => {
     const set = jest.fn();
+    const del = jest.fn();
     const build = (available = true) =>
         new RedisCooldownService(
-            { client: { set } } as unknown as RedisConnectionProvider,
+            { client: { set, del } } as unknown as RedisConnectionProvider,
             available
         );
 
-    beforeEach(() => set.mockReset());
+    beforeEach(() => {
+        set.mockReset();
+        del.mockReset();
+    });
 
     it('starts a cooldown with SET NX EX, shared across pods', async () => {
         set.mockResolvedValue('OK');
@@ -29,5 +33,21 @@ describe('RedisCooldownService', () => {
 
         await expect(build().start('k', 60)).resolves.toBe(true);
         await expect(build(false).start('k', 60)).resolves.toBe(true);
+    });
+
+    it('releases a cooldown so a send that failed does not cost the wait', async () => {
+        del.mockResolvedValue(1);
+
+        await build().release('k');
+
+        expect(del).toHaveBeenCalledWith('cooldown:k');
+    });
+
+    it('never throws on release when Redis is down', async () => {
+        del.mockRejectedValue(new Error('down'));
+
+        await expect(build().release('k')).resolves.toBeUndefined();
+        await build(false).release('k');
+        expect(del).toHaveBeenCalledTimes(1);
     });
 });

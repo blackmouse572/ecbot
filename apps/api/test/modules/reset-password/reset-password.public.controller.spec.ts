@@ -37,6 +37,7 @@ describe('ResetPasswordPublicController — email dispatch', () => {
     const session = { begin, commit, rollback };
     const fork = jest.fn(() => session);
     const startCooldown = jest.fn();
+    const releaseCooldown = jest.fn();
 
     beforeEach(async () => {
         enqueue.mockReset();
@@ -58,6 +59,7 @@ describe('ResetPasswordPublicController — email dispatch', () => {
         rollback.mockReset();
         fork.mockClear();
         startCooldown.mockReset().mockResolvedValue(true);
+        releaseCooldown.mockReset().mockResolvedValue(undefined);
 
         const module: TestingModule = await Test.createTestingModule({
             controllers: [ResetPasswordPublicController],
@@ -91,7 +93,10 @@ describe('ResetPasswordPublicController — email dispatch', () => {
                 },
                 {
                     provide: RedisCooldownService,
-                    useValue: { start: startCooldown },
+                    useValue: {
+                        start: startCooldown,
+                        release: releaseCooldown,
+                    },
                 },
             ],
         }).compile();
@@ -261,6 +266,21 @@ describe('ResetPasswordPublicController — email dispatch', () => {
         expect(startCooldown).toHaveBeenCalledWith('reset-password:user-1', 60);
         expect(enqueue).not.toHaveBeenCalled();
         expect(requestEmailByUser).not.toHaveBeenCalled();
+    });
+
+    it('request: gives the minute back when the reset could not be saved', async () => {
+        findOneActiveByEmail.mockResolvedValue({
+            id: 'user-1',
+            email: 'a@b.com',
+            name: 'A',
+        });
+        checkActiveLatestEmailByUser.mockResolvedValue(null);
+        requestEmailByUser.mockRejectedValue(new Error('db down'));
+
+        await expect(
+            controller.request({ email: 'a@b.com' } as any)
+        ).rejects.toMatchObject({ status: 500 });
+        expect(releaseCooldown).toHaveBeenCalledWith('reset-password:user-1');
     });
 
     it('request: known-email success also returns the same empty ack (no token/url leak)', async () => {

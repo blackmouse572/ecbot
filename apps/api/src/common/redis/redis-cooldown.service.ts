@@ -33,4 +33,15 @@ export class RedisCooldownService {
             return true;
         }
     }
+
+    /** Ends a cooldown early, for an action that started one but failed. */
+    async release(key: string): Promise<void> {
+        if (!this.redisAvailable) return;
+
+        try {
+            await this.redis.client.del(`${KEY_PREFIX}:${key}`);
+        } catch {
+            // Fail open like start(): the cooldown just runs out on its own.
+        }
+    }
 }

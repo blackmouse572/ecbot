@@ -45,6 +45,7 @@ describe('VerificationEmailController — email dispatch', () => {
     const checkPasswordExpired = jest.fn();
     const createByUser = jest.fn();
     const startCooldown = jest.fn();
+    const releaseCooldown = jest.fn();
 
     beforeEach(async () => {
         enqueue.mockReset();
@@ -67,6 +68,7 @@ describe('VerificationEmailController — email dispatch', () => {
         rollback.mockReset();
         fork.mockClear();
         startCooldown.mockReset().mockResolvedValue(true);
+        releaseCooldown.mockReset().mockResolvedValue(undefined);
         for (const m of [
             join,
             createSession,
@@ -121,7 +123,10 @@ describe('VerificationEmailController — email dispatch', () => {
                 AuthLoginSessionService,
                 {
                     provide: RedisCooldownService,
-                    useValue: { start: startCooldown },
+                    useValue: {
+                        start: startCooldown,
+                        release: releaseCooldown,
+                    },
                 },
             ],
         }).compile();
@@ -870,6 +875,53 @@ describe('VerificationEmailController — email dispatch', () => {
             ).rejects.toMatchObject({ status: 429 });
             expect(enqueue).not.toHaveBeenCalled();
             expect(startCooldown).not.toHaveBeenCalled();
+        });
+
+        it('gives the minute back when no email could be queued', async () => {
+            findOneActiveLatestEmailByUser.mockResolvedValue(
+                activeCode(2 * 60 * 1000)
+            );
+            findOneById.mockResolvedValue(user);
+            enqueue.mockRejectedValue(new Error('queue down'));
+
+            await controller.resendVerificationEmail({
+                email: 'a@b.com',
+                id: 'user-1',
+            } as any);
+
+            expect(releaseCooldown).toHaveBeenCalledWith(
+                'verification-resend:email:user-1'
+            );
+        });
+
+        it('gives the minute back when the hourly cap refuses a new code', async () => {
+            findOneActiveLatestEmailByUser.mockResolvedValue(null);
+            findOneById.mockResolvedValue(user);
+            countEmailIssuedSince.mockResolvedValue(5);
+
+            await expect(
+                controller.resendVerificationEmail({
+                    email: 'a@b.com',
+                    id: 'user-1',
+                } as any)
+            ).rejects.toMatchObject({ status: 429 });
+            expect(releaseCooldown).toHaveBeenCalledWith(
+                'verification-resend:email:user-1'
+            );
+        });
+
+        it('keeps the cooldown after a successful send', async () => {
+            findOneActiveLatestEmailByUser.mockResolvedValue(
+                activeCode(2 * 60 * 1000)
+            );
+            findOneById.mockResolvedValue(user);
+
+            await controller.resendVerificationEmail({
+                email: 'a@b.com',
+                id: 'user-1',
+            } as any);
+
+            expect(releaseCooldown).not.toHaveBeenCalled();
         });
     });
 });
