@@ -4,10 +4,12 @@ import {
     ENUM_ACCOUNT_TYPE,
 } from 'src/modules/account/enums/account.enum';
 import {
+    ENUM_MARKETING_POST_ERROR as E,
     ENUM_MARKETING_POST_PLATFORM as P,
     ENUM_MARKETING_POST_STATUS as S,
     ENUM_MARKETING_POST_TARGET_STATUS as T,
 } from 'src/modules/marketing/enums/marketing-post.enum';
+import { MarketingPostPublishError } from 'src/modules/marketing/utils/marketing-post-publish-error.util';
 import { MarketingPostPublishService } from 'src/modules/marketing/services/marketing-post-publish.service';
 
 const NOW = new Date('2026-12-09T13:00:00Z');
@@ -109,6 +111,7 @@ describe('MarketingPostPublishService.publish', () => {
         expect(th).toMatchObject({
             status: T.FAILED,
             error: 'Threads: token expired',
+            errorCode: E.FAILED,
         });
         expect(post.status).toBe(S.FAILED);
     });
@@ -125,8 +128,11 @@ describe('MarketingPostPublishService.publish', () => {
         const { service, facebook } = makeService(makePost([tg, off]));
         await service.publish('p1');
 
-        expect(tg.status).toBe(T.FAILED);
-        expect(off.status).toBe(T.FAILED);
+        expect(tg).toMatchObject({ status: T.FAILED, errorCode: E.FAILED });
+        expect(off).toMatchObject({
+            status: T.FAILED,
+            errorCode: E.NOT_CONNECTED,
+        });
         expect(facebook.publish).not.toHaveBeenCalled();
     });
 
@@ -170,5 +176,21 @@ describe('MarketingPostPublishService.publish', () => {
             error: 'Posting stopped. Try again.',
         });
         expect(post.status).toBe(S.FAILED);
+    });
+
+    it('keeps the kind of failure a publisher reports, so the app offers Bật đăng bài', async () => {
+        const fb = target(account('a-fb', ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE));
+        const { service, facebook } = makeService(makePost([fb]));
+        facebook.publish.mockRejectedValueOnce(
+            new MarketingPostPublishError(
+                E.NEEDS_PERMISSION,
+                'Facebook: (#200) pages_manage_posts is required'
+            )
+        );
+        await service.publish('p1');
+        expect(fb).toMatchObject({
+            status: T.FAILED,
+            errorCode: E.NEEDS_PERMISSION,
+        });
     });
 });

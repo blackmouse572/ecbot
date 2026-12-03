@@ -10,6 +10,7 @@ import {
     MARKETING_POST_PUBLISHERS,
 } from '../constants/marketing-post.constant';
 import {
+    ENUM_MARKETING_POST_ERROR as E,
     ENUM_MARKETING_POST_STATUS as S,
     ENUM_MARKETING_POST_TARGET_STATUS as T,
 } from '../enums/marketing-post.enum';
@@ -17,6 +18,7 @@ import { IMarketingPostPublisher } from '../interfaces/marketing-post.interface'
 import { MarketingPostEntity } from '../repository/entities/marketing-post.entity';
 import { MarketingPostTargetEntity } from '../repository/entities/marketing-post-target.entity';
 import { MarketingPostRepository } from '../repository/repositories/marketing-post.repository';
+import { MarketingPostPublishError } from '../utils/marketing-post-publish-error.util';
 
 const ERROR_MAX_LENGTH = 500;
 
@@ -67,7 +69,7 @@ export class MarketingPostPublishService {
             );
             for (const target of post.targets.getItems()) {
                 if (target.status === T.PENDING) {
-                    this.fail(target, 'Posting stopped. Try again.');
+                    this.fail(target, 'Posting stopped. Try again.', E.FAILED);
                 }
             }
         }
@@ -90,13 +92,15 @@ export class MarketingPostPublishService {
         if (!platform || !publisher) {
             return this.fail(
                 target,
-                'Posting to this channel is not available yet.'
+                'Posting to this channel is not available yet.',
+                E.FAILED
             );
         }
         if (account.status !== ENUM_ACCOUNT_STATUS.ACTIVE) {
             return this.fail(
                 target,
-                'This account is not connected. Connect it again in Kênh.'
+                'This account is not connected. Connect it again in Kênh.',
+                E.NOT_CONNECTED
             );
         }
         try {
@@ -110,20 +114,30 @@ export class MarketingPostPublishService {
                 permalink: published.permalink ?? null,
                 publishedAt: now,
                 error: null,
+                errorCode: null,
             });
         } catch (err: unknown) {
             const message = err instanceof Error ? err.message : String(err);
             this.logger.warn(
                 `marketing post ${post.id} to account ${account.id} failed: ${message}`
             );
-            this.fail(target, message);
+            this.fail(
+                target,
+                message,
+                err instanceof MarketingPostPublishError ? err.code : E.FAILED
+            );
         }
     }
 
-    private fail(target: MarketingPostTargetEntity, error: string): void {
+    private fail(
+        target: MarketingPostTargetEntity,
+        error: string,
+        errorCode: E
+    ): void {
         Object.assign(target, {
             status: T.FAILED,
             error: error.slice(0, ERROR_MAX_LENGTH),
+            errorCode,
         });
     }
 }

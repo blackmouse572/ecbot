@@ -137,7 +137,7 @@ export class MarketingPostService {
         }
         await this.targetRepository.updateRaw(
             { post: { id: post.id }, status: T.FAILED },
-            { status: T.PENDING, error: null }
+            { status: T.PENDING, error: null, errorCode: null }
         );
         const now = new Date();
         Object.assign(post, { status: S.SCHEDULED, scheduledAt: now });

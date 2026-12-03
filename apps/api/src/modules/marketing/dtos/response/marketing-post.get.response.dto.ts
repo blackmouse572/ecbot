@@ -2,6 +2,7 @@ import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
 import {
+    ENUM_MARKETING_POST_ERROR,
     ENUM_MARKETING_POST_PLATFORM,
     ENUM_MARKETING_POST_SOURCE,
     ENUM_MARKETING_POST_STATUS,
@@ -45,6 +46,15 @@ export class MarketingPostTargetResponseDto {
         description: "Why the channel refused the post, in the channel's words",
     })
     error: string | null;
+
+    @Expose()
+    @ApiPropertyOptional({
+        nullable: true,
+        enum: ENUM_MARKETING_POST_ERROR,
+        description:
+            'NEEDS_PERMISSION: offer Bật đăng bài. NOT_CONNECTED: connect again in Kênh. CHANNEL_NOT_SET: choose the Telegram channel. FAILED: Thử lại.',
+    })
+    errorCode: ENUM_MARKETING_POST_ERROR | null;
 
     @Expose()
     @ApiPropertyOptional({ nullable: true, type: Date })

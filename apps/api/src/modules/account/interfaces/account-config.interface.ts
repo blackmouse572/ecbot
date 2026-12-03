@@ -4,7 +4,8 @@ import { ENUM_ACCOUNT_TYPE } from '../enums/account.enum';
 /**
  * Per-account channel settings, stored in the `accounts.config` jsonb column.
  *
- * Only the two eccho-issued channels use it — every OAuth platform keeps its
+ * The two eccho-issued channels keep their settings here, and a Telegram bot
+ * keeps the channel it posts marketing posts in; OAuth platforms keep their
  * state in `accessToken`/`externalId`. The shape is discriminated by
  * `account.type`, narrowed through the guards below; nothing reads `config`
  * polymorphically, so there is no schema registry. Validation happens where
@@ -31,7 +32,16 @@ export interface WebsiteWidgetConfig {
     privacyPolicyUrl?: string;
 }
 
-export type AccountConfig = ApiChannelConfig | WebsiteWidgetConfig;
+/** The Telegram channel a bot posts Bài đăng in, where it is an admin. */
+export interface TelegramBotConfig {
+    postChatId: string;
+    postChatTitle?: string;
+    /** A public channel's @username, for "Xem bài" links. */
+    postChatUsername?: string;
+}
+
+export type AccountConfig =
+    ApiChannelConfig | WebsiteWidgetConfig | TelegramBotConfig;
 
 export function isApiChannelAccount(
     account: AccountEntity
@@ -44,5 +54,14 @@ export function isWebsiteWidgetAccount(
 ): account is AccountEntity & { config: WebsiteWidgetConfig } {
     return (
         account.type === ENUM_ACCOUNT_TYPE.WEBSITE_WIDGET && !!account.config
+    );
+}
+
+export function isTelegramPostAccount(
+    account: AccountEntity
+): account is AccountEntity & { config: TelegramBotConfig } {
+    return (
+        account.type === ENUM_ACCOUNT_TYPE.TELEGRAM_BOT &&
+        !!(account.config as TelegramBotConfig | undefined)?.postChatId
     );
 }

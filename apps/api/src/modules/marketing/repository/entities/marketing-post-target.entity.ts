@@ -8,7 +8,10 @@ import {
     Unique,
 } from '@mikro-orm/postgresql';
 import { DatabaseEntityBase } from 'src/common/database/bases/database.entity';
-import { ENUM_MARKETING_POST_TARGET_STATUS } from '../../enums/marketing-post.enum';
+import {
+    ENUM_MARKETING_POST_ERROR,
+    ENUM_MARKETING_POST_TARGET_STATUS,
+} from '../../enums/marketing-post.enum';
 import type { MarketingPostEntity } from './marketing-post.entity';
 
 export const MarketingPostTargetTableName = 'marketing_post_targets';
@@ -42,6 +45,10 @@ export class MarketingPostTargetEntity extends DatabaseEntityBase {
     /** Why the channel refused it, shown beside Thử lại. */
     @Property({ type: 'varchar', length: 500, nullable: true })
     error?: string | null;
+
+    /** What kind of failure, so the app offers Bật đăng bài, Kênh or Thử lại. */
+    @Property({ type: 'varchar', length: 32, nullable: true })
+    errorCode?: ENUM_MARKETING_POST_ERROR | null;
 
     @Property({ type: 'timestamptz', nullable: true })
     publishedAt?: Date | null;

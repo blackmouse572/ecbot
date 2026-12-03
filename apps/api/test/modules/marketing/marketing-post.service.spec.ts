@@ -257,7 +257,7 @@ describe('MarketingPostService.update / remove / retry', () => {
 
         expect(targets.updateRaw).toHaveBeenCalledWith(
             { post: { id: 'p1' }, status: T.FAILED },
-            { status: T.PENDING, error: null }
+            { status: T.PENDING, error: null, errorCode: null }
         );
         expect(post).toMatchObject({ status: S.SCHEDULED, scheduledAt: NOW });
         expect(tasks.enqueue).toHaveBeenCalled();
