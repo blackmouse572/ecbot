@@ -109,6 +109,14 @@ export class AccountRepository extends DatabaseRepository<AccountEntity> {
         });
     }
 
+    /** Live channels across every workspace the user owns. */
+    async countByWorkspaceOwner(userId: string): Promise<number> {
+        return this.getTotal({
+            workspace: { owner: userId, deletedAt: null },
+            deletedAt: null,
+        });
+    }
+
     async findAllActive(): Promise<AccountEntity[]> {
         return this.find({
             status: ENUM_ACCOUNT_STATUS.ACTIVE,

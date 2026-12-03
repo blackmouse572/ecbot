@@ -1,3 +1,4 @@
+import { AUTH_WELCOME_EMAIL_DELAY_MS } from 'src/modules/auth/constants/auth.welcome-email.constant';
 import { RequestEmailPipe } from '@app/common/request/pipes/request.email.pipe';
 import { ENUM_ACTIVITY_ACTION } from '@app/modules/activity/enums/activity.enum';
 import { AuthSignUpResponseDto } from '@app/modules/auth/dtos/response/auth.signup.response.dto';
@@ -640,11 +641,17 @@ export class AuthPublicController {
                         ENUM_SEND_EMAIL_PROCESS.WELCOME,
                         {
                             send: { email, name },
-                            // Only with a language: the task DTO rejects an empty data object.
-                            ...(language && { data: { language } }),
+                            data: {
+                                userId: user.id,
+                                ...(language && { language }),
+                            },
                         },
                         {
                             taskName: `${ENUM_SEND_EMAIL_PROCESS.WELCOME}-${user.id}-${verification.id}`,
+                            // A nudge to connect a channel: give the shop a day to do it first.
+                            scheduleTime: new Date(
+                                Date.now() + AUTH_WELCOME_EMAIL_DELAY_MS
+                            ),
                         }
                     ),
                     this.cloudTasksClient.enqueue(

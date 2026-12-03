@@ -7,11 +7,16 @@ import { EmailTaskHandleDoc } from 'src/modules/email/docs/email.task.doc';
 import { EmailTaskDto } from 'src/modules/email/dtos/email.task.dto';
 import { ENUM_SEND_EMAIL_PROCESS } from 'src/modules/email/enums/email.enum';
 import { EmailService } from 'src/modules/email/services/email.service';
+import { AccountService } from 'src/modules/account/services/account.service';
+import { EmailWelcomeDto } from 'src/modules/email/dtos/email.welcome.dto';
 
 @ApiTags('modules.tasks.email')
 @Controller({ version: '1', path: '/tasks' })
 export class EmailTaskController {
-    constructor(private readonly emailService: EmailService) {}
+    constructor(
+        private readonly emailService: EmailService,
+        private readonly accountService: AccountService
+    ) {}
 
     @EmailTaskHandleDoc()
     @Response('email.task.processed')
@@ -20,7 +25,7 @@ export class EmailTaskController {
     async handle(@Body() dto: EmailTaskDto): Promise<IResponse> {
         switch (dto.jobName) {
             case ENUM_SEND_EMAIL_PROCESS.WELCOME:
-                await this.emailService.sendWelcome(dto.send, dto.data as any);
+                await this.sendWelcomeUnlessConnected(dto);
                 break;
             case ENUM_SEND_EMAIL_PROCESS.CHANGE_PASSWORD:
                 await this.emailService.sendChangePassword(dto.send);
@@ -103,5 +108,18 @@ export class EmailTaskController {
         }
 
         return {};
+    }
+
+    // The welcome email nudges a shop to connect a channel, so it is pointless
+    // once the shop has done it.
+    private async sendWelcomeUnlessConnected(dto: EmailTaskDto): Promise<void> {
+        const data = dto.data as EmailWelcomeDto | undefined;
+        if (
+            data?.userId &&
+            (await this.accountService.hasChannelByWorkspaceOwner(data.userId))
+        ) {
+            return;
+        }
+        await this.emailService.sendWelcome(dto.send, data);
     }
 }
