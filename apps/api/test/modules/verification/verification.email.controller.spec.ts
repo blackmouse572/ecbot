@@ -11,6 +11,7 @@ import { AuthLoginSessionService } from '@app/modules/auth/services/auth-login-s
 import { SessionService } from '@app/modules/session/services/session.service';
 import { ActivityService } from '@app/modules/activity/services/activity.service';
 import { ENUM_USER_STATUS } from '@app/modules/user/enums/user.enum';
+import { RedisCooldownService } from '@app/common/redis/redis-cooldown.service';
 
 describe('VerificationEmailController — email dispatch', () => {
     const req = {} as any;
@@ -43,6 +44,7 @@ describe('VerificationEmailController — email dispatch', () => {
     const setRefreshTokenCookie = jest.fn();
     const checkPasswordExpired = jest.fn();
     const createByUser = jest.fn();
+    const startCooldown = jest.fn();
 
     beforeEach(async () => {
         enqueue.mockReset();
@@ -64,6 +66,7 @@ describe('VerificationEmailController — email dispatch', () => {
         commit.mockReset();
         rollback.mockReset();
         fork.mockClear();
+        startCooldown.mockReset().mockResolvedValue(true);
         for (const m of [
             join,
             createSession,
@@ -116,6 +119,10 @@ describe('VerificationEmailController — email dispatch', () => {
                 },
                 { provide: ActivityService, useValue: { createByUser } },
                 AuthLoginSessionService,
+                {
+                    provide: RedisCooldownService,
+                    useValue: { start: startCooldown },
+                },
             ],
         }).compile();
 
@@ -792,5 +799,77 @@ describe('VerificationEmailController — email dispatch', () => {
 
         expect(createEmailByUser).toHaveBeenCalled();
         expect(enqueue.mock.calls[0][2].data.otp).toBe('222222');
+    });
+
+    describe('resendVerificationEmail: 60s cooldown', () => {
+        const user = {
+            id: 'user-1',
+            email: 'a@b.com',
+            name: 'A',
+            verification: { email: false },
+        };
+        const activeCode = (sentMsAgo: number) => ({
+            otp: '111111',
+            createdAt: new Date(Date.now() - sentMsAgo),
+            expiredDate: new Date(Date.now() + 10 * 60 * 1000),
+        });
+
+        it('starts a 60s cooldown per user, shared across pods', async () => {
+            findOneActiveLatestEmailByUser.mockResolvedValue(
+                activeCode(2 * 60 * 1000)
+            );
+            findOneById.mockResolvedValue(user);
+
+            await controller.resendVerificationEmail({
+                email: 'a@b.com',
+                id: 'user-1',
+            } as any);
+
+            expect(startCooldown).toHaveBeenCalledWith(
+                'verification-resend:email:user-1',
+                60
+            );
+            expect(enqueue).toHaveBeenCalledTimes(1);
+        });
+
+        it('refuses another send while the cooldown runs', async () => {
+            findOneActiveLatestEmailByUser.mockResolvedValue(
+                activeCode(2 * 60 * 1000)
+            );
+            findOneById.mockResolvedValue(user);
+            startCooldown.mockResolvedValue(false);
+
+            await expect(
+                controller.resendVerificationEmail({
+                    email: 'a@b.com',
+                    id: 'user-1',
+                } as any)
+            ).rejects.toMatchObject({
+                status: 429,
+                response: {
+                    statusCode:
+                        ENUM_VERIFICATION_STATUS_CODE_ERROR.RESEND_TOO_SOON,
+                    message: 'verification.error.resendTooSoon',
+                },
+            });
+            expect(enqueue).not.toHaveBeenCalled();
+            expect(createEmailByUser).not.toHaveBeenCalled();
+        });
+
+        it('refuses a resend within 60s of the sign-up email', async () => {
+            findOneActiveLatestEmailByUser.mockResolvedValue(
+                activeCode(10 * 1000)
+            );
+            findOneById.mockResolvedValue(user);
+
+            await expect(
+                controller.resendVerificationEmail({
+                    email: 'a@b.com',
+                    id: 'user-1',
+                } as any)
+            ).rejects.toMatchObject({ status: 429 });
+            expect(enqueue).not.toHaveBeenCalled();
+            expect(startCooldown).not.toHaveBeenCalled();
+        });
     });
 });

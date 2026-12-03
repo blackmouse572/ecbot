@@ -1,6 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { RedisConnectionProvider } from './redis-connection.provider';
+import { RedisCooldownService } from './redis-cooldown.service';
 import {
     REDIS_AVAILABLE,
     probeRedisAvailability,
@@ -21,7 +22,8 @@ import {
             useFactory: probeRedisAvailability,
         },
         RedisConnectionProvider,
+        RedisCooldownService,
     ],
-    exports: [REDIS_AVAILABLE, RedisConnectionProvider],
+    exports: [REDIS_AVAILABLE, RedisConnectionProvider, RedisCooldownService],
 })
 export class RedisAvailabilityModule {}

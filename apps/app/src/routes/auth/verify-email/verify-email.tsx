@@ -6,11 +6,15 @@ import {
   withRedirect,
 } from "@/modules/auth/login-redirect";
 import { ROUTES } from "@/routes/constants";
-import { TOO_MANY_REQUESTS_STATUS } from "../constants";
+import { useCountdown } from "@/hooks/use-countdown";
+import {
+  RESEND_COOLDOWN_SECONDS,
+  TOO_MANY_REQUESTS_STATUS,
+} from "../constants";
 import { Button, toast } from "@medusajs/ui";
 import { VerifyEmailForm } from "@repo/auth/components";
 import { LinkButton } from "@repo/ui/common-components";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -33,6 +37,10 @@ const VerifyEmailPage = () => {
     email,
     userId,
   );
+  // Sign-up just sent a code, and the API refuses another within a minute.
+  const countdown = useCountdown();
+  const { start: startCountdown } = countdown;
+  useEffect(() => startCountdown(RESEND_COOLDOWN_SECONDS), [startCountdown]);
   const verifyEmailFormRef =
     useRef<React.ComponentRef<typeof VerifyEmailForm>>(null);
 
@@ -75,6 +83,9 @@ const VerifyEmailPage = () => {
     await resendEmailOtp(undefined, {
       onError: (error) => {
         const { status, message } = readApiError(error);
+        if (status === TOO_MANY_REQUESTS_STATUS) {
+          countdown.start(RESEND_COOLDOWN_SECONDS);
+        }
         toast.error(
           status === TOO_MANY_REQUESTS_STATUS
             ? t("errors.tooManyAttempts")
@@ -82,6 +93,7 @@ const VerifyEmailPage = () => {
         );
       },
       onSuccess: () => {
+        countdown.start(RESEND_COOLDOWN_SECONDS);
         toast.success(t("success.resendOtp"));
       },
     });
@@ -113,11 +125,18 @@ const VerifyEmailPage = () => {
       </Button>
       <div className="text-xs text-ui-fg-muted">
         <Trans
-          i18nKey={`${I18N_PREFIX}.actions.resendOtp`}
+          i18nKey={`${I18N_PREFIX}.actions.${countdown.secondsLeft > 0 ? "resendOtpIn" : "resendOtp"}`}
+          values={{ seconds: countdown.secondsLeft }}
           components={[
             <LinkButton
-              className="cursor-pointer"
-              disabled={isLoading || isResending || !email || !userId}
+              className="cursor-pointer tabular-nums disabled:cursor-default disabled:text-ui-fg-disabled"
+              disabled={
+                countdown.secondsLeft > 0 ||
+                isLoading ||
+                isResending ||
+                !email ||
+                !userId
+              }
               onClick={resendOTP}
             />,
           ]}

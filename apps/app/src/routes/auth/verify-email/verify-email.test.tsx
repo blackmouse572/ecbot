@@ -1,11 +1,18 @@
 import "@/i18n";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const verifyEmail = vi.hoisted(() => vi.fn());
 const toast = vi.hoisted(() => ({ error: vi.fn(), success: vi.fn() }));
 const setAuth = vi.hoisted(() => vi.fn());
+const resendEmailOtp = vi.hoisted(() => vi.fn());
 
 vi.mock("@/modules/auth", () => ({
   useAuth: () => [null, setAuth],
@@ -13,10 +20,7 @@ vi.mock("@/modules/auth", () => ({
 
 vi.mock("@/hooks/api", () => ({
   useVerifyEmailOtp: () => ({ verifyEmail, isLoading: false }),
-  useResendEmailOtp: () => ({
-    resendEmailOtp: async () => {},
-    isLoading: false,
-  }),
+  useResendEmailOtp: () => ({ resendEmailOtp, isLoading: false }),
 }));
 
 vi.mock("@medusajs/ui", async () => {
@@ -54,6 +58,7 @@ describe("VerifyEmailPage", () => {
     verifyEmail.mockReset();
     toast.error.mockReset();
     setAuth.mockReset();
+    resendEmailOtp.mockReset();
   });
 
   it("signs the user in and goes home once the code is verified (#143)", async () => {
@@ -170,5 +175,62 @@ describe("VerifyEmailPage", () => {
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith("Invalid verification code."),
     );
+  });
+
+  describe("Resend countdown", () => {
+    beforeEach(() => vi.useFakeTimers());
+    afterEach(() => vi.useRealTimers());
+
+    const wait = (seconds: number) =>
+      act(() => vi.advanceTimersByTime(seconds * 1000));
+
+    it("waits 60s after the sign-up email before Resend works", () => {
+      renderPage();
+
+      expect(
+        screen.getByRole("button", { name: "Resend in 60s" }),
+      ).toBeDisabled();
+      wait(15);
+      expect(
+        screen.getByRole("button", { name: "Resend in 45s" }),
+      ).toBeDisabled();
+      wait(45);
+      expect(screen.getByRole("button", { name: "Resend" })).toBeEnabled();
+    });
+
+    it("starts the 60s again after each resend", async () => {
+      resendEmailOtp.mockImplementation(async (_: unknown, opts) =>
+        opts.onSuccess(),
+      );
+      renderPage();
+      wait(60);
+
+      fireEvent.click(screen.getByRole("button", { name: "Resend" }));
+
+      await act(async () => {});
+      expect(resendEmailOtp).toHaveBeenCalledTimes(1);
+      expect(
+        screen.getByRole("button", { name: "Resend in 60s" }),
+      ).toBeDisabled();
+    });
+
+    it("waits again when the API says a code was just sent", async () => {
+      resendEmailOtp.mockImplementation(async (_: unknown, opts) =>
+        opts.onError(
+          Object.assign(new Error("429"), {
+            response: { status: 429, data: { statusCode: 5069 } },
+          }),
+        ),
+      );
+      renderPage();
+      wait(60);
+
+      fireEvent.click(screen.getByRole("button", { name: "Resend" }));
+
+      await act(async () => {});
+      expect(
+        screen.getByRole("button", { name: "Resend in 60s" }),
+      ).toBeDisabled();
+    });
   });
 });
