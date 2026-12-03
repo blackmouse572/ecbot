@@ -118,7 +118,8 @@ describe('AuthPublicController.signUp', () => {
         verifyTurnstile.mockResolvedValue(undefined);
     });
 
-    it('enqueues WELCOME via CloudTasksQueueClient after sign-up commits', async () => {
+    it('schedules the WELCOME nudge 24 hours after sign-up, not right away', async () => {
+        const before = Date.now();
         await controller.signUp({
             email: 'new@user.com',
             name: 'New User',
@@ -129,10 +130,22 @@ describe('AuthPublicController.signUp', () => {
         expect(enqueue).toHaveBeenCalledWith(
             'email',
             ENUM_SEND_EMAIL_PROCESS.WELCOME,
-            // No language: no data, since the task DTO rejects an empty object.
-            { send: { email: 'new@user.com', name: 'New User' } },
-            { taskName: 'WELCOME-user-1-verification-1' }
+            // The user id lets the task skip shops that connected a channel by then.
+            {
+                send: { email: 'new@user.com', name: 'New User' },
+                data: { userId: 'user-1' },
+            },
+            {
+                taskName: 'WELCOME-user-1-verification-1',
+                scheduleTime: expect.any(Date),
+            }
         );
+        const welcome = enqueue.mock.calls.find(
+            c => c[1] === ENUM_SEND_EMAIL_PROCESS.WELCOME
+        );
+        const delayMs = welcome[3].scheduleTime.getTime() - before;
+        expect(delayMs).toBeGreaterThanOrEqual(24 * 60 * 60 * 1000);
+        expect(delayMs).toBeLessThan(24 * 60 * 60 * 1000 + 60 * 1000);
     });
 
     it('enqueues VERIFICATION via CloudTasksQueueClient after sign-up commits', async () => {
@@ -194,7 +207,9 @@ describe('AuthPublicController.signUp', () => {
         expect(enqueue).toHaveBeenCalledWith(
             'email',
             ENUM_SEND_EMAIL_PROCESS.WELCOME,
-            expect.objectContaining({ data: { language: 'vi' } }),
+            expect.objectContaining({
+                data: { userId: 'user-1', language: 'vi' },
+            }),
             expect.anything()
         );
     });

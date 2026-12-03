@@ -3,6 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { EmailTaskController } from '../../../src/modules/email/controllers/email.task.controller';
 import { EmailService } from '../../../src/modules/email/services/email.service';
 import { ENUM_SEND_EMAIL_PROCESS } from '../../../src/modules/email/enums/email.enum';
+import { AccountService } from '../../../src/modules/account/services/account.service';
 
 describe('EmailTaskController.handle', () => {
     let controller: EmailTaskController;
@@ -10,8 +11,10 @@ describe('EmailTaskController.handle', () => {
     const sendVerification = jest.fn();
     const sendPaymentFailed = jest.fn();
     const sendPlanRenewalReminder = jest.fn();
+    const hasChannelInUserWorkspaces = jest.fn();
 
     beforeEach(async () => {
+        hasChannelInUserWorkspaces.mockReset().mockResolvedValue(false);
         sendWelcome.mockReset();
         sendVerification.mockReset();
         sendPaymentFailed.mockReset();
@@ -27,6 +30,10 @@ describe('EmailTaskController.handle', () => {
                         sendPaymentFailed,
                         sendPlanRenewalReminder,
                     },
+                },
+                {
+                    provide: AccountService,
+                    useValue: { hasChannelInUserWorkspaces },
                 },
                 // ApiKeyCloudTasksProtected's guard reads the Cloud Tasks key.
                 { provide: ConfigService, useValue: { get: () => undefined } },
@@ -45,6 +52,27 @@ describe('EmailTaskController.handle', () => {
             { email: 'a@b.com', name: 'A' },
             { language: 'vi' }
         );
+        expect(res).toEqual({});
+    });
+
+    it('sends the WELCOME nudge when the user has connected no channel yet', async () => {
+        await controller.handle({
+            jobName: ENUM_SEND_EMAIL_PROCESS.WELCOME,
+            send: { email: 'a@b.com', name: 'A' },
+            data: { userId: 'user-1', language: 'vi' },
+        });
+        expect(hasChannelInUserWorkspaces).toHaveBeenCalledWith('user-1');
+        expect(sendWelcome).toHaveBeenCalled();
+    });
+
+    it('skips the WELCOME nudge when the user already connected a channel', async () => {
+        hasChannelInUserWorkspaces.mockResolvedValue(true);
+        const res = await controller.handle({
+            jobName: ENUM_SEND_EMAIL_PROCESS.WELCOME,
+            send: { email: 'a@b.com', name: 'A' },
+            data: { userId: 'user-1', language: 'vi' },
+        });
+        expect(sendWelcome).not.toHaveBeenCalled();
         expect(res).toEqual({});
     });
 

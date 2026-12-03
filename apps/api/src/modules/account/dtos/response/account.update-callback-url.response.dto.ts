@@ -9,7 +9,8 @@ export class AccountUpdateCallbackUrlResponseDto {
     id: string;
 
     @ApiProperty({
-        description: 'Identifies this channel in the `accountKey` field of an inbound message',
+        description:
+            'Identifies this channel in the `accountKey` field of an inbound message',
         example: '2c3f0b6e-3a1d-4a2c-9f9d-2a1e5c7b41aa',
         required: true,
     })

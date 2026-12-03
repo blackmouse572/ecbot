@@ -16,6 +16,7 @@ import { CustomerMarketingBackfillTaskController } from 'src/modules/customer/co
 import { CustomerModule } from 'src/modules/customer/customer.module';
 import { MarketingSendTaskController } from 'src/modules/marketing/controllers/marketing-send.task.controller';
 import { MarketingModule } from 'src/modules/marketing/marketing.module';
+import { AccountModule } from 'src/modules/account/account.module';
 
 /**
  * Cloud Tasks callback consumers, one controller per queue
@@ -49,6 +50,7 @@ import { MarketingModule } from 'src/modules/marketing/marketing.module';
         KnowledgeBaseServicesModule,
         CustomerModule,
         MarketingModule,
+        AccountModule,
     ],
 })
 export class RoutesTasksModule {}

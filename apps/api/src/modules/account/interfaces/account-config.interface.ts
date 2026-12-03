@@ -36,9 +36,7 @@ export type AccountConfig = ApiChannelConfig | WebsiteWidgetConfig;
 export function isApiChannelAccount(
     account: AccountEntity
 ): account is AccountEntity & { config: ApiChannelConfig } {
-    return (
-        account.type === ENUM_ACCOUNT_TYPE.API_CHANNEL && !!account.config
-    );
+    return account.type === ENUM_ACCOUNT_TYPE.API_CHANNEL && !!account.config;
 }
 
 export function isWebsiteWidgetAccount(

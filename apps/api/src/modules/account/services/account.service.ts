@@ -84,6 +84,10 @@ export class AccountService implements IAccountService {
         private readonly historyImportRepository: AccountHistoryImportRepository
     ) {}
 
+    async hasChannelInUserWorkspaces(userId: string): Promise<boolean> {
+        return (await this.accountRepository.countByWorkspaceUser(userId)) > 0;
+    }
+
     private encryptToken(token: string): string {
         if (!token) return token;
         return this.helperEncryption.envelopeEncrypt(token);

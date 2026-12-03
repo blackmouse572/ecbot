@@ -7,6 +7,7 @@ import {
 } from '../../enums/account.enum';
 import { ENUM_ACCOUNT_STATUS_CODE_ERROR } from '../../enums/account.status-code.enum';
 import { AccountEntity } from '../entities/account.entity';
+import { WorkspaceMemberEntity } from '@app/modules/workspace/repository/entities/workspace-member.entity';
 import { IDatabaseCreateOptions } from '../../../../common/database/interfaces/database.interface';
 
 const WORKSPACE_LIST_POPULATE = ['workspace', 'addedBy'];
@@ -105,6 +106,29 @@ export class AccountRepository extends DatabaseRepository<AccountEntity> {
         return this.find({
             $or: windows,
             status: { $ne: ENUM_ACCOUNT_STATUS.BLOCKED },
+            deletedAt: null,
+        });
+    }
+
+    /**
+     * Connected channels across every workspace the user owns or is an active
+     * member of. INACTIVE rows (revoked or disconnected, token cleared) do not count.
+     */
+    async countByWorkspaceUser(userId: string): Promise<number> {
+        const memberships = await this.em.find(
+            WorkspaceMemberEntity,
+            { user: userId, isActive: true, deletedAt: null },
+            { fields: ['workspace'] }
+        );
+        return this.getTotal({
+            workspace: {
+                $or: [
+                    { owner: userId },
+                    { id: { $in: memberships.map(m => m.workspace.id) } },
+                ],
+                deletedAt: null,
+            },
+            status: { $ne: ENUM_ACCOUNT_STATUS.INACTIVE },
             deletedAt: null,
         });
     }

@@ -5,10 +5,7 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 import slugify from 'slugify';
-import {
-    ENUM_ACCOUNT_STATUS,
-    ENUM_ACCOUNT_TYPE,
-} from '../enums/account.enum';
+import { ENUM_ACCOUNT_STATUS, ENUM_ACCOUNT_TYPE } from '../enums/account.enum';
 import {
     ApiChannelConfig,
     WebsiteWidgetConfig,
@@ -149,8 +146,7 @@ export class AccountProvisionService {
     ): Promise<AccountEntity> {
         if (account.type !== ENUM_ACCOUNT_TYPE.WEBSITE_WIDGET) {
             throw new BadRequestException({
-                statusCode:
-                    ENUM_ACCOUNT_STATUS_CODE_ERROR.NOT_A_WEBSITE_WIDGET,
+                statusCode: ENUM_ACCOUNT_STATUS_CODE_ERROR.NOT_A_WEBSITE_WIDGET,
                 message: 'account.error.notAWebsiteWidget',
             });
         }
@@ -212,9 +208,8 @@ export class AccountProvisionService {
                 // other channel. These channels have none; the column is filled
                 // with an unused random value rather than being given a second
                 // meaning here.
-                accessToken: this.helperEncryption.envelopeEncrypt(
-                    randomUUID()
-                ),
+                accessToken:
+                    this.helperEncryption.envelopeEncrypt(randomUUID()),
             },
             { actionBy }
         );
