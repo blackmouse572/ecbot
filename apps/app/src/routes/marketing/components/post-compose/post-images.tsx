@@ -44,10 +44,11 @@ export const PostImages: FC<PostImagesProps> = ({ value, onChange }) => {
         if (jpeg.size > MARKETING_POST_IMAGE_MAX_BYTES) throw new Error("big");
         urls.push(await upload.mutateAsync(jpeg));
       } catch (error) {
-        // The API's reason (the daily cap) holds for the rest too, so stop.
-        const reason = readApiError(error).message;
-        if (reason) {
-          toast.error(reason);
+        // A 422 is the daily cap (the app already checks type and size),
+        // which holds for the rest too, so say why once and stop.
+        const { status, message } = readApiError(error);
+        if (status === 422 && message) {
+          toast.error(message);
           break;
         }
         toast.error(t("marketing.compose.images.failed", { name: file.name }));

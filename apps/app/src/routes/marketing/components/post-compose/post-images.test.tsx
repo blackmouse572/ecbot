@@ -42,4 +42,26 @@ describe("PostImages", () => {
     expect(error).toHaveBeenCalledTimes(1);
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  it("keeps going photo by photo when the server fails for another reason", async () => {
+    const error = vi.spyOn(toast, "error").mockClear();
+    upload.mockReset();
+    upload
+      .mockRejectedValueOnce({
+        response: { status: 500, data: { message: "Internal error" } },
+      })
+      .mockResolvedValueOnce("https://cdn.test/b.jpg");
+    const onChange = vi.fn();
+    render(<PostImages value={[]} onChange={onChange} />);
+
+    fireEvent.change(screen.getAllByTestId("post-image-input").at(-1)!, {
+      target: { files: [photo("a.jpg"), photo("b.jpg")] },
+    });
+
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith(["https://cdn.test/b.jpg"]),
+    );
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error.mock.calls[0][0]).toContain("a.jpg");
+  });
 });

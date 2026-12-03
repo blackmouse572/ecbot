@@ -139,6 +139,13 @@ export class AwsS3Service implements OnModuleInit, IAwsS3Service {
             : ENUM_AWS_S3_ACCESSIBILITY.PUBLIC;
     }
 
+    /** The link putItem will hand back for this key (cdnUrl, else completedUrl). */
+    getItemUrl(key: string, options?: IAwsS3Options): string {
+        const config = this.getConfig(options);
+        const { pathWithFilename } = this.getFileInfo(key);
+        return `${config.cdnUrl || config.baseUrl}${pathWithFilename}`;
+    }
+
     getFileInfo(key: string): IAwsS3FileInfo {
         const pathWithFilename: string = `/${key}`;
         const filename: string = key.substring(

@@ -10,7 +10,6 @@ export const MarketingPostImageTableName = 'marketing_post_images';
  */
 @Entity({ tableName: MarketingPostImageTableName })
 @Index({ properties: ['workspace', 'createdAt'] })
-@Index({ properties: ['createdAt'] })
 export class MarketingPostImageEntity extends DatabaseEntityBase {
     @ManyToOne(() => WorkspaceEntity)
     workspace: WorkspaceEntity;

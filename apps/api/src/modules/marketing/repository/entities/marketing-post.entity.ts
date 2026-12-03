@@ -24,6 +24,12 @@ export const MarketingPostTableName = 'marketing_posts';
  */
 @Entity({ tableName: MarketingPostTableName })
 @Index({ properties: ['workspace', 'status'] })
+// The photo sweep asks which posts hold a photo's link.
+@Index({
+    name: 'marketing_posts_image_urls_index',
+    expression:
+        'create index "marketing_posts_image_urls_index" on "marketing_posts" using gin ("image_urls" jsonb_path_ops)',
+})
 export class MarketingPostEntity extends DatabaseEntityBase {
     @ManyToOne(() => WorkspaceEntity)
     workspace: WorkspaceEntity;

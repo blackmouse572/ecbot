@@ -21,6 +21,7 @@ function makeService({
             cdnUrl: `https://cdn.example.com/${file.key}`,
         })),
         deleteItems: jest.fn(async () => undefined),
+        getItemUrl: jest.fn((key: string) => `https://cdn.example.com/${key}`),
     };
     const images = {
         countSince: jest.fn(
@@ -53,6 +54,10 @@ describe('MarketingPostImageService.save', () => {
         });
         expect(url).toBe(`https://cdn.example.com/${key}`);
         expect(images.record).toHaveBeenCalledWith('ws1', key, url);
+        // Noted first, so an upload whose note failed never sits unswept.
+        expect(images.record.mock.invocationCallOrder[0]).toBeLessThan(
+            s3.putItem.mock.invocationCallOrder[0]
+        );
     });
 
     it('refuses anything but a JPEG (all Instagram takes) or a file over 8 MB', async () => {

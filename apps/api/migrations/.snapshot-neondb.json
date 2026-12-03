@@ -15212,6 +15212,16 @@
         },
         {
           "columnNames": [
+            "image_urls"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "marketing_posts_image_urls_index",
+          "unique": false,
+          "primary": false
+        },
+        {
+          "columnNames": [
             "id"
           ],
           "composite": false,

@@ -51,14 +51,17 @@ export class MarketingPostImageService {
             });
         }
         const key = `workspace/${workspaceId}/marketing-post/${randomUUID()}.jpg`;
-        const saved = await this.s3.putItem({
+        // Noted before the upload, so a photo the bucket holds always has a
+        // row the sweep can reach; a row whose upload failed only costs the
+        // sweep a no-op delete.
+        const url = this.s3.getItemUrl(key);
+        await this.images.record(workspaceId, key, url);
+        await this.s3.putItem({
             key,
             file: file.buffer,
             size: file.size,
             mime: file.mimetype,
         });
-        const url = saved.cdnUrl ?? saved.completedUrl;
-        await this.images.record(workspaceId, key, url);
         return url;
     }
 
