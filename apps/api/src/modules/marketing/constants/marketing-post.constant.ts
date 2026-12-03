@@ -4,6 +4,8 @@ import { ENUM_MARKETING_POST_PLATFORM } from '../enums/marketing-post.enum';
 export const MARKETING_POST_QUEUE = 'marketing-post';
 export const MARKETING_POST_TASK_PREFIX = 'marketing-post-';
 /** A publish run silent this long is taken to have died. */
+/** How early a publish task may arrive and still take its post. */
+export const MARKETING_POST_EARLY_TOLERANCE_MS = 5000;
 export const MARKETING_POST_STALE_CLAIM_MS = 10 * 60 * 1000;
 
 export const MARKETING_POST_MAX_TEXT_LENGTH = 5000;
