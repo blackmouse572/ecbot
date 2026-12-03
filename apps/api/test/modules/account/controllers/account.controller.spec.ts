@@ -327,6 +327,15 @@ describe('AccountController (workspace-scoped)', () => {
                 'user-1'
             );
             expect(data).toEqual({ id: 'bot-1' });
+            expect(activityService.createByUser).toHaveBeenCalledWith(user, {
+                action: 'update',
+                subject: 'ACCOUNT',
+                metadata: {
+                    accountId: 'bot-1',
+                    updated: 'telegramPostChat',
+                    chatId: '-1001',
+                },
+            });
         });
 
         it('refuses an account that is not a Telegram bot of this workspace', async () => {

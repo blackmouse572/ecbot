@@ -1,5 +1,5 @@
 import { DatabaseRepository } from '@app/common/database/bases/database.repository';
-import { EntityManager } from '@mikro-orm/postgresql';
+import { EntityManager, FilterQuery, LockMode } from '@mikro-orm/postgresql';
 import { ConflictException, Injectable } from '@nestjs/common';
 import {
     ENUM_ACCOUNT_STATUS,
@@ -16,6 +16,30 @@ const WORKSPACE_LIST_POPULATE = ['workspace', 'addedBy'];
 export class AccountRepository extends DatabaseRepository<AccountEntity> {
     constructor(em: EntityManager) {
         super(em, AccountEntity);
+    }
+
+    /**
+     * Changes one account with its row locked for the change, so two writers
+     * of `config` (channel updates arriving together, or one and a person's
+     * choice) never overwrite each other. Null when there is no such account.
+     */
+    async updateLocked(
+        find: FilterQuery<AccountEntity>,
+        update: (account: AccountEntity) => void,
+        actionBy?: string
+    ): Promise<AccountEntity | null> {
+        return this.em.fork().transactional(async em => {
+            const account = await em.findOne(AccountEntity, find, {
+                lockMode: LockMode.PESSIMISTIC_WRITE,
+            });
+            if (!account) return null;
+
+            update(account);
+            if (actionBy) account.updatedBy = actionBy;
+            await em.flush();
+
+            return account;
+        });
     }
 
     async findByName(name: string): Promise<AccountEntity | null> {

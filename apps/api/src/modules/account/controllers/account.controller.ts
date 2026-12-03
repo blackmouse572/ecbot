@@ -476,9 +476,23 @@ export class AccountController {
             ENUM_ACCOUNT_TYPE.TELEGRAM_BOT
         );
 
-        await this.telegramChannelService.choose(account, body.chatId, user.id);
+        const updated = await this.telegramChannelService.choose(
+            account,
+            body.chatId,
+            user.id
+        );
 
-        return { data: this.accountService.mapDetail(account) };
+        await this.activityService.createByUser(user, {
+            action: ENUM_ACTIVITY_ACTION.UPDATE,
+            subject: ENUM_POLICY_SUBJECT.ACCOUNT,
+            metadata: {
+                accountId: account.id,
+                updated: 'telegramPostChat',
+                chatId: body.chatId,
+            },
+        });
+
+        return { data: this.accountService.mapDetail(updated) };
     }
 
     @AccountLinkDoc()

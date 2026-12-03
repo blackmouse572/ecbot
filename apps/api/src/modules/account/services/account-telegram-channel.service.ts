@@ -28,39 +28,37 @@ export class AccountTelegramChannelService {
         change: PlatformChannelChange,
         at: Date
     ): Promise<void> {
-        const account = await this.accountRepository.findOne<AccountEntity>({
-            externalId: botExternalId,
-            type: ENUM_ACCOUNT_TYPE.TELEGRAM_BOT,
-        });
-        if (!account) return;
+        await this.accountRepository.updateLocked(
+            { externalId: botExternalId, type: ENUM_ACCOUNT_TYPE.TELEGRAM_BOT },
+            account => {
+                const config: TelegramBotConfig = {
+                    ...(account.config as TelegramBotConfig | null),
+                };
+                const chats = [...(config.postChats ?? [])];
+                const index = chats.findIndex(c => c.id === change.id);
+                if (index >= 0 && new Date(chats[index].seenAt) > at) return;
 
-        const config: TelegramBotConfig = {
-            ...(account.config as TelegramBotConfig | null),
-        };
-        const chats = [...(config.postChats ?? [])];
-        const index = chats.findIndex(c => c.id === change.id);
-        if (index >= 0 && new Date(chats[index].seenAt) > at) return;
+                const chat: TelegramPostChat = {
+                    id: change.id,
+                    title: change.title,
+                    username: change.username,
+                    canPost: change.canPost,
+                    seenAt: at.toISOString(),
+                };
+                if (index >= 0) chats[index] = chat;
+                else chats.push(chat);
+                config.postChats = chats;
 
-        const chat: TelegramPostChat = {
-            id: change.id,
-            title: change.title,
-            username: change.username,
-            canPost: change.canPost,
-            seenAt: at.toISOString(),
-        };
-        if (index >= 0) chats[index] = chat;
-        else chats.push(chat);
-        config.postChats = chats;
+                if (config.postChatId === change.id || !config.postChatId) {
+                    const next = change.canPost
+                        ? chat
+                        : chats.find(c => c.canPost && c.id !== change.id);
+                    setPostChat(config, next);
+                }
 
-        if (config.postChatId === change.id || !config.postChatId) {
-            const next = change.canPost
-                ? chat
-                : chats.find(c => c.canPost && c.id !== change.id);
-            setPostChat(config, next);
-        }
-
-        account.config = config;
-        await this.accountRepository.save(account);
+                account.config = config;
+            }
+        );
     }
 
     /** The shop picks one of the channels the bot can post in. */
@@ -69,22 +67,29 @@ export class AccountTelegramChannelService {
         chatId: string,
         actionBy: string
     ): Promise<AccountEntity> {
-        const config = (account.config ?? {}) as TelegramBotConfig;
-        const chat = config.postChats?.find(c => c.id === chatId && c.canPost);
-        if (!chat) {
-            throw new BadRequestException({
-                statusCode:
-                    ENUM_ACCOUNT_STATUS_CODE_ERROR.TELEGRAM_CHANNEL_NOT_AVAILABLE,
-                message: 'account.error.telegramChannelNotAvailable',
-            });
-        }
+        const updated = await this.accountRepository.updateLocked(
+            { id: account.id },
+            locked => {
+                const config = (locked.config ?? {}) as TelegramBotConfig;
+                const chat = config.postChats?.find(
+                    c => c.id === chatId && c.canPost
+                );
+                if (!chat) {
+                    throw new BadRequestException({
+                        statusCode:
+                            ENUM_ACCOUNT_STATUS_CODE_ERROR.TELEGRAM_CHANNEL_NOT_AVAILABLE,
+                        message: 'account.error.telegramChannelNotAvailable',
+                    });
+                }
 
-        const next: TelegramBotConfig = { ...config };
-        setPostChat(next, chat);
-        account.config = next;
-        await this.accountRepository.save(account, { actionBy });
+                const next: TelegramBotConfig = { ...config };
+                setPostChat(next, chat);
+                locked.config = next;
+            },
+            actionBy
+        );
 
-        return account;
+        return updated ?? account;
     }
 }
 

@@ -12,8 +12,15 @@ function setup(config: object | null = null) {
         config,
     };
     const accountRepository = {
-        findOne: jest.fn(async () => bot),
-        save: jest.fn(async (a: unknown) => a),
+        // Runs the change on the row as the locked update would.
+        updateLocked: jest.fn(
+            async (_find: unknown, update: (a: any) => void) => {
+                if (accountRepository.missing) return null;
+                update(bot);
+                return bot;
+            }
+        ),
+        missing: false,
     };
     const service = new AccountTelegramChannelService(accountRepository as any);
     return { bot, accountRepository, service };
@@ -27,10 +34,10 @@ describe('AccountTelegramChannelService.record', () => {
 
         await service.record('777', { ...lumi, canPost: true }, at(1));
 
-        expect(accountRepository.findOne).toHaveBeenCalledWith({
-            externalId: '777',
-            type: ENUM_ACCOUNT_TYPE.TELEGRAM_BOT,
-        });
+        expect(accountRepository.updateLocked).toHaveBeenCalledWith(
+            { externalId: '777', type: ENUM_ACCOUNT_TYPE.TELEGRAM_BOT },
+            expect.any(Function)
+        );
         expect(bot.config).toEqual({
             postChatId: '-1001',
             postChatTitle: 'Lumi Deals',
@@ -39,7 +46,6 @@ describe('AccountTelegramChannelService.record', () => {
                 { ...lumi, canPost: true, seenAt: at(1).toISOString() },
             ],
         });
-        expect(accountRepository.save).toHaveBeenCalledWith(bot);
     });
 
     it('keeps the chosen channel when the bot joins another one', async () => {
@@ -97,11 +103,11 @@ describe('AccountTelegramChannelService.record', () => {
 
     it('does nothing for a bot that is not connected', async () => {
         const { accountRepository, service } = setup();
-        accountRepository.findOne.mockResolvedValueOnce(null);
+        accountRepository.missing = true;
 
-        await service.record('999', { ...lumi, canPost: true }, at(1));
-
-        expect(accountRepository.save).not.toHaveBeenCalled();
+        await expect(
+            service.record('999', { ...lumi, canPost: true }, at(1))
+        ).resolves.toBeUndefined();
     });
 });
 
@@ -120,20 +126,23 @@ describe('AccountTelegramChannelService.choose', () => {
             ],
         });
 
-        await service.choose(bot, '-1002', 'u1');
+        const out = await service.choose(bot, '-1002', 'u1');
 
         expect(bot.config).toMatchObject({
             postChatId: '-1002',
             postChatTitle: 'Lumi VIP',
             postChatUsername: undefined,
         });
-        expect(accountRepository.save).toHaveBeenCalledWith(bot, {
-            actionBy: 'u1',
-        });
+        expect(accountRepository.updateLocked).toHaveBeenCalledWith(
+            { id: 'a1' },
+            expect.any(Function),
+            'u1'
+        );
+        expect(out).toBe(bot);
     });
 
     it('refuses a channel the bot cannot post in', async () => {
-        const { bot, accountRepository, service } = setup({
+        const { bot, service } = setup({
             postChats: [
                 { ...lumi, canPost: false, seenAt: at(1).toISOString() },
             ],
@@ -145,6 +154,6 @@ describe('AccountTelegramChannelService.choose', () => {
         await expect(service.choose(bot, '-9', 'u1')).rejects.toThrow(
             BadRequestException
         );
-        expect(accountRepository.save).not.toHaveBeenCalled();
+        expect(bot.config.postChatId).toBeUndefined();
     });
 });
