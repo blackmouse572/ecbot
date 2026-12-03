@@ -24,6 +24,10 @@ import { ConfigModule } from '@nestjs/config';
         ThreadsOAuthService,
         OAuthPlatformFactory,
     ],
-    exports: [OAuthPlatformFactory, InstagramOAuthService],
+    exports: [
+        OAuthPlatformFactory,
+        InstagramOAuthService,
+        TelegramOAuthService,
+    ],
 })
 export class OAuthModule {}

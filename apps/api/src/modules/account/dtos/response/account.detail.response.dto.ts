@@ -3,11 +3,13 @@ import { Expose, Transform, Type } from 'class-transformer';
 import { ENUM_ACCOUNT_TYPE } from '../../enums/account.enum';
 import {
     ApiChannelConfig,
+    TelegramBotConfig,
     WebsiteWidgetConfig,
 } from '../../interfaces/account-config.interface';
 import { AccountEntity } from '../../repository/entities/account.entity';
 import { AccountGetResponseDto } from './account.get.response.dto';
 import { AccountHistoryImportResponseDto } from './account.history-import.response.dto';
+import { AccountTelegramPostChatResponseDto } from './account.telegram-post-chat.response.dto';
 
 /**
  * `config` is a union discriminated by `type`. Read it only for the channel
@@ -65,6 +67,36 @@ export class AccountGetDetailResponseDto extends AccountGetResponseDto {
                 ?.privacyPolicyUrl
     )
     privacyPolicyUrl?: string;
+
+    @ApiPropertyOptional({
+        description:
+            'The channel the bot posts Bài đăng in. TELEGRAM_BOT only; empty until the bot is an admin of a channel.',
+        example: '-1001234567890',
+    })
+    @Expose()
+    @Transform(
+        ({ obj }: { obj: AccountEntity }) =>
+            configOf<TelegramBotConfig>(obj, ENUM_ACCOUNT_TYPE.TELEGRAM_BOT)
+                ?.postChatId
+    )
+    telegramPostChatId?: string;
+
+    @ApiPropertyOptional({
+        description:
+            'Channels the bot can post in, to choose from. TELEGRAM_BOT only: the shop adds the bot as an admin of a channel and it appears here.',
+        type: [AccountTelegramPostChatResponseDto],
+    })
+    @Expose()
+    @Transform(({ obj }: { obj: AccountEntity }) => {
+        if (obj.type !== ENUM_ACCOUNT_TYPE.TELEGRAM_BOT) return undefined;
+        const chats =
+            configOf<TelegramBotConfig>(obj, ENUM_ACCOUNT_TYPE.TELEGRAM_BOT)
+                ?.postChats ?? [];
+        return chats
+            .filter(c => c.canPost)
+            .map(({ id, title, username }) => ({ id, title, username }));
+    })
+    telegramPostChats?: AccountTelegramPostChatResponseDto[];
 
     @ApiPropertyOptional({
         description:

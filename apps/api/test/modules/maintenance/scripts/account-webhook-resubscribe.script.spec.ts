@@ -15,6 +15,11 @@ describe('MaintenanceAccountWebhookResubscribeScript', () => {
             type: ENUM_ACCOUNT_TYPE.INSTAGRAM_PAGE,
             accessToken: 'enc-ig',
         },
+        {
+            externalId: '777',
+            type: ENUM_ACCOUNT_TYPE.TELEGRAM_BOT,
+            accessToken: 'enc-tg',
+        },
     ];
     const accountRepository = { find: jest.fn(async () => accounts) };
     const helperEncryption = {
@@ -27,6 +32,9 @@ describe('MaintenanceAccountWebhookResubscribeScript', () => {
     const instagramOAuthService = {
         subscribeWebhooks: jest.fn(async () => undefined),
     };
+    const telegramOAuthService = {
+        registerWebhook: jest.fn(async () => true),
+    };
     const em = { fork: jest.fn(() => ({})) };
 
     const seed = () =>
@@ -35,7 +43,8 @@ describe('MaintenanceAccountWebhookResubscribeScript', () => {
             accountRepository as any,
             helperEncryption as any,
             facebookWebhookService as any,
-            instagramOAuthService as any
+            instagramOAuthService as any,
+            telegramOAuthService as any
         );
 
     beforeEach(() => jest.clearAllMocks());
@@ -52,7 +61,16 @@ describe('MaintenanceAccountWebhookResubscribeScript', () => {
         expect(instagramOAuthService.subscribeWebhooks).toHaveBeenCalledWith(
             'plain-enc-ig'
         );
-        expect(counts).toEqual({ subscribed: 2, failed: 0 });
+        expect(counts).toEqual({ subscribed: 3, failed: 0 });
+    });
+
+    it('registers each Telegram bot webhook again, so it hears which channels it can post in', async () => {
+        await seed().run();
+
+        expect(telegramOAuthService.registerWebhook).toHaveBeenCalledWith(
+            'plain-enc-tg',
+            '777'
+        );
     });
 
     it('refreshes the app-level page subscription once, so Messenger sends the new field', async () => {
@@ -80,7 +98,7 @@ describe('MaintenanceAccountWebhookResubscribeScript', () => {
             expect.stringContaining('PAGE-1'),
             'not an envelope'
         );
-        expect(counts).toEqual({ subscribed: 1, failed: 1 });
+        expect(counts).toEqual({ subscribed: 2, failed: 1 });
     });
 
     it('counts a failure and carries on with the rest', async () => {
@@ -91,6 +109,6 @@ describe('MaintenanceAccountWebhookResubscribeScript', () => {
         const counts = await seed().run();
 
         expect(instagramOAuthService.subscribeWebhooks).toHaveBeenCalled();
-        expect(counts).toEqual({ subscribed: 1, failed: 1 });
+        expect(counts).toEqual({ subscribed: 2, failed: 1 });
     });
 });

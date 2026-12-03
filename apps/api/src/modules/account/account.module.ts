@@ -1,3 +1,4 @@
+import { AccountTelegramChannelService } from './services/account-telegram-channel.service';
 import { OAuthModule } from '@app/common/oauth/oauth.module';
 import { AccountRepositoryModule } from '@app/modules/account/repository/account.repository.module';
 import { AccountService } from '@app/modules/account/services/account.service';
@@ -20,10 +21,15 @@ import { AccountProvisionService } from './services/account-provision.service';
         NotificationModule,
         CloudTasksQueueModule,
     ],
-    exports: [AccountService, AccountProvisionService],
+    exports: [
+        AccountService,
+        AccountProvisionService,
+        AccountTelegramChannelService,
+    ],
     providers: [
         AccountService,
         AccountProvisionService,
+        AccountTelegramChannelService,
         AccountTokenRefreshScheduler,
     ],
     controllers: [],

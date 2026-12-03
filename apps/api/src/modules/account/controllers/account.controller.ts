@@ -1,3 +1,5 @@
+import { AccountChooseTelegramPostChatRequestDto } from '../dtos/request/account.choose-telegram-post-chat.request.dto';
+import { AccountTelegramChannelService } from '../services/account-telegram-channel.service';
 import { DATABASE_AUDIT_POPULATE } from 'src/common/database/constants/database.constant';
 import { BatchIdsRequestDto } from '@app/common/batch/dtos/batch.request.dto';
 import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
@@ -56,6 +58,7 @@ import {
     AccountProvisionWebsiteWidgetDoc,
     AccountRotateApiChannelSecretDoc,
     AccountUpdateAllowedOriginsDoc,
+    AccountChooseTelegramPostChatDoc,
     AccountUpdateCallbackUrlDoc,
     DeleteSyncAccountDoc,
 } from '../docs/account.doc';
@@ -93,7 +96,8 @@ export class AccountController {
         private readonly accountService: AccountService,
         private readonly accountProvisionService: AccountProvisionService,
         private readonly activityService: ActivityService,
-        private readonly paginationService: PaginationService
+        private readonly paginationService: PaginationService,
+        private readonly telegramChannelService: AccountTelegramChannelService
     ) {}
 
     @AccountListDoc()
@@ -448,6 +452,33 @@ export class AccountController {
                 privacyPolicyUrl: config.privacyPolicyUrl,
             },
         };
+    }
+
+    @AccountChooseTelegramPostChatDoc()
+    @Response('account.chooseTelegramPostChat')
+    @WorkspaceScopedProtected({
+        action: [ENUM_POLICY_ACTION.UPDATE],
+        subject: ENUM_POLICY_SUBJECT.ACCOUNT,
+    })
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Post('/:accountId/telegram/post-chat')
+    async chooseTelegramPostChat(
+        @WorkspacePayload() workspace: WorkspaceEntity,
+        @Param('accountId') accountId: string,
+        @Body() body: AccountChooseTelegramPostChatRequestDto,
+        @AuthJwtPayload('user', UserParsePipe) user: UserEntity
+    ): Promise<IResponse<AccountGetDetailResponseDto>> {
+        const account = await this.findOwnedAccount(
+            accountId,
+            workspace.id,
+            ENUM_ACCOUNT_TYPE.TELEGRAM_BOT
+        );
+
+        await this.telegramChannelService.choose(account, body.chatId, user.id);
+
+        return { data: this.accountService.mapDetail(account) };
     }
 
     @AccountLinkDoc()
