@@ -1,4 +1,6 @@
 import { CloudTasksQueueClient } from '@app/worker/cloud-tasks-queue.client';
+import { RedisCooldownService } from '@app/common/redis/redis-cooldown.service';
+import { RESET_PASSWORD_REQUEST_COOLDOWN_SECONDS } from '@app/modules/reset-password/constants/reset-password.constant';
 import { EntityManager } from '@mikro-orm/postgresql';
 import {
     BadRequestException,
@@ -64,7 +66,8 @@ export class ResetPasswordPublicController {
         private readonly passwordHistoryService: PasswordHistoryService,
         private readonly authService: AuthService,
         private readonly resetPasswordService: ResetPasswordService,
-        private readonly sessionService: SessionService
+        private readonly sessionService: SessionService,
+        private readonly cooldown: RedisCooldownService
     ) {}
 
     @ResetPasswordPublicRequestDoc()
@@ -85,6 +88,17 @@ export class ResetPasswordPublicController {
         const user: UserEntity =
             await this.userService.findOneActiveByEmail(email);
         if (!user) {
+            return ack;
+        }
+        // One reset email a minute per user, so the address can't be
+        // flooded; the page counts down the same 60 seconds on Resend.
+        const cooldownKey = `reset-password:${user.id}`;
+        if (
+            !(await this.cooldown.start(
+                cooldownKey,
+                RESET_PASSWORD_REQUEST_COOLDOWN_SECONDS
+            ))
+        ) {
             return ack;
         }
 
@@ -123,6 +137,8 @@ export class ResetPasswordPublicController {
             return ack;
         } catch (err: unknown) {
             await session.rollback();
+            // Nothing was sent: let the user ask again straight away.
+            await this.cooldown.release(cooldownKey);
 
             throw new InternalServerErrorException({
                 statusCode: ENUM_APP_STATUS_CODE_ERROR.UNKNOWN,

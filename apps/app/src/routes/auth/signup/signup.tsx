@@ -71,14 +71,17 @@ function SignUpPage() {
       return;
     }
     toast.success(t("success.message"));
-    navigate({
-      pathname: `/${ROUTES.VerifyEmail}`,
-      search: `?${new URLSearchParams({
-        email,
-        userId,
-        ...(redirect ? { redirect } : {}),
-      })}`,
-    });
+    navigate(
+      {
+        pathname: `/${ROUTES.VerifyEmail}`,
+        search: `?${new URLSearchParams({
+          email,
+          userId,
+          ...(redirect ? { redirect } : {}),
+        })}`,
+      },
+      { state: { codeJustSent: true } },
+    );
   };
 
   if (isError) {

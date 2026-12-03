@@ -4,6 +4,7 @@ import { ENUM_USER_STATUS_CODE_ERROR } from '@app/modules/user/enums/user.status
 import {
     VERIFICATION_EMAIL_REISSUE_MAX_PER_HOUR,
     VERIFICATION_EMAIL_REISSUE_WINDOW_MS,
+    VERIFICATION_EMAIL_RESEND_COOLDOWN_SECONDS,
     VERIFICATION_EMAIL_RESEND_MIN_REMAINING_MS,
 } from '@app/modules/verification/constants/verification.email.constant';
 import {
@@ -48,6 +49,7 @@ import { VerificationService } from 'src/modules/verification/services/verificat
 import { UserEntity } from 'src/modules/user/repository/entities/user.entity';
 import { VerificationEntity } from 'src/modules/verification/repository/entity/verification.entity';
 import { CloudTasksQueueClient } from '@app/worker/cloud-tasks-queue.client';
+import { RedisCooldownService } from '@app/common/redis/redis-cooldown.service';
 
 @ApiTags('modules.public.verification')
 @Controller({
@@ -63,7 +65,8 @@ export class VerificationEmailController {
         private readonly userService: UserService,
         private readonly em: EntityManager,
         private readonly authService: AuthService,
-        private readonly authLoginSessionService: AuthLoginSessionService
+        private readonly authLoginSessionService: AuthLoginSessionService,
+        private readonly cooldown: RedisCooldownService
     ) {}
 
     @VerificationEmailResendEmailDoc()
@@ -99,6 +102,30 @@ export class VerificationEmailController {
             });
         }
 
+        // One email a minute per user, so Resend can't be spammed: the
+        // sign-up email counts (its code row is that new), then Redis.
+        const cooldownKey = `verification-resend:email:${user.id}`;
+        const sentRecently =
+            !!existing?.createdAt &&
+            Date.now() - existing.createdAt.getTime() <
+                VERIFICATION_EMAIL_RESEND_COOLDOWN_SECONDS * 1000;
+        if (
+            sentRecently ||
+            !(await this.cooldown.start(
+                cooldownKey,
+                VERIFICATION_EMAIL_RESEND_COOLDOWN_SECONDS
+            ))
+        ) {
+            throw new HttpException(
+                {
+                    statusCode:
+                        ENUM_VERIFICATION_STATUS_CODE_ERROR.RESEND_TOO_SOON,
+                    message: 'verification.error.resendTooSoon',
+                },
+                HttpStatus.TOO_MANY_REQUESTS
+            );
+        }
+
         // Re-send the active code while it has time left, so a code from an
         // earlier email keeps working. Otherwise issue a fresh one: a code
         // about to expire could arrive already expired, and an expired or
@@ -112,9 +139,13 @@ export class VerificationEmailController {
                 (this.verificationService.hasAttemptsLeft(existing) &&
                     existing.expiredDate.getTime() - Date.now() >=
                         VERIFICATION_EMAIL_RESEND_MIN_REMAINING_MS));
+        // A failed send gives the minute back, so the user can retry now.
         const verification = keepExisting
             ? existing
-            : await this.reissueEmail(user);
+            : await this.reissueEmail(user).catch(async (err: unknown) => {
+                  await this.cooldown.release(cooldownKey);
+                  throw err;
+              });
 
         await this.cloudTasksClient
             .enqueue(
@@ -133,7 +164,8 @@ export class VerificationEmailController {
                     taskName: `${ENUM_SEND_EMAIL_PROCESS.VERIFICATION}-${user.id}-${randomUUID()}`,
                 }
             )
-            .catch(err => {
+            .catch(async err => {
+                await this.cooldown.release(cooldownKey);
                 this.logger.warn(
                     `Email queue failed after resend-verification-email for user [${user.id}] job [${ENUM_SEND_EMAIL_PROCESS.VERIFICATION}] (non-fatal): ${(err as Error)?.message}`
                 );

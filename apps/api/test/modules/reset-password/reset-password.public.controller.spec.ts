@@ -9,6 +9,7 @@ import { ResetPasswordService } from '@app/modules/reset-password/services/reset
 import { SessionService } from '@app/modules/session/services/session.service';
 import { CloudTasksQueueClient } from '@app/worker/cloud-tasks-queue.client';
 import { ENUM_SEND_EMAIL_PROCESS } from '@app/modules/email/enums/email.enum';
+import { RedisCooldownService } from '@app/common/redis/redis-cooldown.service';
 import { ENUM_RESET_PASSWORD_STATUS_CODE_ERROR } from '@app/modules/reset-password/enums/reset-password.status-code.enum';
 
 describe('ResetPasswordPublicController — email dispatch', () => {
@@ -35,6 +36,8 @@ describe('ResetPasswordPublicController — email dispatch', () => {
     // compare by reference instead of reconstructing the mock's shape.
     const session = { begin, commit, rollback };
     const fork = jest.fn(() => session);
+    const startCooldown = jest.fn();
+    const releaseCooldown = jest.fn();
 
     beforeEach(async () => {
         enqueue.mockReset();
@@ -55,6 +58,8 @@ describe('ResetPasswordPublicController — email dispatch', () => {
         commit.mockReset();
         rollback.mockReset();
         fork.mockClear();
+        startCooldown.mockReset().mockResolvedValue(true);
+        releaseCooldown.mockReset().mockResolvedValue(undefined);
 
         const module: TestingModule = await Test.createTestingModule({
             controllers: [ResetPasswordPublicController],
@@ -85,6 +90,13 @@ describe('ResetPasswordPublicController — email dispatch', () => {
                 {
                     provide: SessionService,
                     useValue: { updateManyRevokeByUser },
+                },
+                {
+                    provide: RedisCooldownService,
+                    useValue: {
+                        start: startCooldown,
+                        release: releaseCooldown,
+                    },
                 },
             ],
         }).compile();
@@ -238,6 +250,37 @@ describe('ResetPasswordPublicController — email dispatch', () => {
         );
         expect(requestEmailByUser).not.toHaveBeenCalled();
         expect(fork).not.toHaveBeenCalled();
+    });
+
+    it('request: sends nothing within 60s of the last reset email, with the same empty ack', async () => {
+        findOneActiveByEmail.mockResolvedValue({
+            id: 'user-1',
+            email: 'a@b.com',
+            name: 'A',
+        });
+        startCooldown.mockResolvedValue(false);
+
+        await expect(
+            controller.request({ email: 'a@b.com' } as any)
+        ).resolves.toEqual({ data: undefined });
+        expect(startCooldown).toHaveBeenCalledWith('reset-password:user-1', 60);
+        expect(enqueue).not.toHaveBeenCalled();
+        expect(requestEmailByUser).not.toHaveBeenCalled();
+    });
+
+    it('request: gives the minute back when the reset could not be saved', async () => {
+        findOneActiveByEmail.mockResolvedValue({
+            id: 'user-1',
+            email: 'a@b.com',
+            name: 'A',
+        });
+        checkActiveLatestEmailByUser.mockResolvedValue(null);
+        requestEmailByUser.mockRejectedValue(new Error('db down'));
+
+        await expect(
+            controller.request({ email: 'a@b.com' } as any)
+        ).rejects.toMatchObject({ status: 500 });
+        expect(releaseCooldown).toHaveBeenCalledWith('reset-password:user-1');
     });
 
     it('request: known-email success also returns the same empty ack (no token/url leak)', async () => {

@@ -6,13 +6,18 @@ import {
   withRedirect,
 } from "@/modules/auth/login-redirect";
 import { ROUTES } from "@/routes/constants";
-import { TOO_MANY_REQUESTS_STATUS } from "../constants";
+import { useCountdown } from "@/hooks/use-countdown";
+import {
+  RESEND_COOLDOWN_SECONDS,
+  RESEND_TOO_SOON_STATUS_CODE,
+  TOO_MANY_REQUESTS_STATUS,
+} from "../constants";
 import { Button, toast } from "@medusajs/ui";
 import { VerifyEmailForm } from "@repo/auth/components";
 import { LinkButton } from "@repo/ui/common-components";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 const I18N_PREFIX = "app.auth.verifyEmail";
 
@@ -33,6 +38,16 @@ const VerifyEmailPage = () => {
     email,
     userId,
   );
+  // Sign-up just sent a code, and the API refuses another within a minute.
+  // From login no email went out, so Resend works right away.
+  const codeJustSent = Boolean(
+    (useLocation().state as { codeJustSent?: boolean } | null)?.codeJustSent,
+  );
+  const countdown = useCountdown();
+  const { start: startCountdown } = countdown;
+  useEffect(() => {
+    if (codeJustSent) startCountdown(RESEND_COOLDOWN_SECONDS);
+  }, [codeJustSent, startCountdown]);
   const verifyEmailFormRef =
     useRef<React.ComponentRef<typeof VerifyEmailForm>>(null);
 
@@ -74,14 +89,20 @@ const VerifyEmailPage = () => {
     if (!email || !userId) return;
     await resendEmailOtp(undefined, {
       onError: (error) => {
-        const { status, message } = readApiError(error);
+        const { code, message } = readApiError(error);
+        if (code === RESEND_TOO_SOON_STATUS_CODE) {
+          countdown.start(RESEND_COOLDOWN_SECONDS);
+        }
+        // The IP throttler's 429 carries a raw English message; the API's
+        // own refusals (too soon, hourly cap) carry a localized reason.
         toast.error(
-          status === TOO_MANY_REQUESTS_STATUS
+          code === TOO_MANY_REQUESTS_STATUS
             ? t("errors.tooManyAttempts")
             : (message ?? t("errors.resendOtpFailed")),
         );
       },
       onSuccess: () => {
+        countdown.start(RESEND_COOLDOWN_SECONDS);
         toast.success(t("success.resendOtp"));
       },
     });
@@ -113,11 +134,18 @@ const VerifyEmailPage = () => {
       </Button>
       <div className="text-xs text-ui-fg-muted">
         <Trans
-          i18nKey={`${I18N_PREFIX}.actions.resendOtp`}
+          i18nKey={`${I18N_PREFIX}.actions.${countdown.secondsLeft > 0 ? "resendOtpIn" : "resendOtp"}`}
+          values={{ seconds: countdown.secondsLeft }}
           components={[
             <LinkButton
-              className="cursor-pointer"
-              disabled={isLoading || isResending || !email || !userId}
+              className="cursor-pointer tabular-nums disabled:cursor-default disabled:text-ui-fg-disabled"
+              disabled={
+                countdown.secondsLeft > 0 ||
+                isLoading ||
+                isResending ||
+                !email ||
+                !userId
+              }
               onClick={resendOTP}
             />,
           ]}

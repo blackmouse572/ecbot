@@ -330,7 +330,8 @@
         },
         "actions": {
           "verifyButton": "Verify",
-          "resendOtp": "Didn't receive it? <0>Resend</0>"
+          "resendOtp": "Didn't receive it? <0>Resend</0>",
+          "resendOtpIn": "Didn't receive it? <0>Resend in {{seconds}}s</0>"
         },
         "errors": {
           "invalidOtp": "Invalid verification code.",

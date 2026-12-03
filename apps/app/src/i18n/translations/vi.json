@@ -330,7 +330,8 @@
         },
         "actions": {
           "verifyButton": "Xác minh",
-          "resendOtp": "Chưa nhận được mã? <0>Gửi lại<0>"
+          "resendOtp": "Chưa nhận được mã? <0>Gửi lại</0>",
+          "resendOtpIn": "Chưa nhận được mã? <0>Gửi lại sau {{seconds}} giây</0>"
         },
         "errors": {
           "invalidOtp": "Mã xác minh không hợp lệ. Vui lòng thử lại.",
