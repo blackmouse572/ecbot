@@ -33,3 +33,15 @@ export enum ENUM_MARKETING_POST_SOURCE {
 export enum ENUM_MARKETING_POST_PROCESS {
     PUBLISH = 'marketing-post.publish',
 }
+
+/** Why an account did not get the post, so the app can offer the right fix. */
+export enum ENUM_MARKETING_POST_ERROR {
+    /** Bật đăng bài: the account has not allowed posting yet. */
+    NEEDS_PERMISSION = 'NEEDS_PERMISSION',
+    /** The login expired or was removed: connect it again in Kênh. */
+    NOT_CONNECTED = 'NOT_CONNECTED',
+    /** Telegram: no channel chosen for the bot to post in. */
+    CHANNEL_NOT_SET = 'CHANNEL_NOT_SET',
+    /** The channel refused it (bad picture, too long, rate limit...): Thử lại. */
+    FAILED = 'FAILED',
+}

@@ -8139,6 +8139,10 @@ export type MarketingPostTargetResponseDto = {
      * Why the channel refused the post, in the channel's words
      */
     error?: string | null;
+    /**
+     * NEEDS_PERMISSION: offer Bật đăng bài. NOT_CONNECTED: connect again in Kênh. CHANNEL_NOT_SET: choose the Telegram channel. FAILED: Thử lại.
+     */
+    errorCode?: 'NEEDS_PERMISSION' | 'NOT_CONNECTED' | 'CHANNEL_NOT_SET' | 'FAILED';
     publishedAt?: string | null;
 };
 

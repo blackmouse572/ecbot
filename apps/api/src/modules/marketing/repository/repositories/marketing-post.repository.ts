@@ -1,7 +1,10 @@
 import { DatabaseRepository } from '@app/common/database/bases/database.repository';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
-import { MARKETING_POST_STALE_CLAIM_MS } from '../../constants/marketing-post.constant';
+import {
+    MARKETING_POST_EARLY_TOLERANCE_MS,
+    MARKETING_POST_STALE_CLAIM_MS,
+} from '../../constants/marketing-post.constant';
 import { ENUM_MARKETING_POST_STATUS as S } from '../../enums/marketing-post.enum';
 import { MarketingPostEntity } from '../entities/marketing-post.entity';
 
@@ -21,7 +24,18 @@ export class MarketingPostRepository extends DatabaseRepository<MarketingPostEnt
             {
                 id,
                 $or: [
-                    { status: S.SCHEDULED, scheduledAt: { $lte: now } },
+                    {
+                        status: S.SCHEDULED,
+                        // A task can arrive a moment before its time (clock
+                        // skew, second-rounded schedules); turned away, it
+                        // would be spent and the post never go out.
+                        scheduledAt: {
+                            $lte: new Date(
+                                now.getTime() +
+                                    MARKETING_POST_EARLY_TOLERANCE_MS
+                            ),
+                        },
+                    },
                     // A run that died mid-way (timeout, crash) is taken over by
                     // the task's retry; targets already published are skipped.
                     {

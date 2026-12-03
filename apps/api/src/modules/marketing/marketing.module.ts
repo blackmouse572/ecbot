@@ -2,10 +2,17 @@ import { AgentBuilderModule } from '@app/modules/agent-builder/agent-builder.mod
 import { CustomerEntity } from '@app/modules/customer/repository/entities/customer.entity';
 import { ConversationRepositoryModule } from '@app/modules/conversation/repository/conversation.repository.module';
 import { CloudTasksQueueModule } from '@app/worker/cloud-tasks-queue.module';
+import { AccountModule } from '@app/modules/account/account.module';
+import { HttpModule } from '@nestjs/axios';
 import { AccountRepositoryModule } from '@app/modules/account/repository/account.repository.module';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { Module } from '@nestjs/common';
 import { MARKETING_POST_PUBLISHERS } from './constants/marketing-post.constant';
+import { IMarketingPostPublisher } from './interfaces/marketing-post.interface';
+import { MarketingPostFacebookPublisher } from './publishers/marketing-post-facebook.publisher';
+import { MarketingPostInstagramPublisher } from './publishers/marketing-post-instagram.publisher';
+import { MarketingPostTelegramPublisher } from './publishers/marketing-post-telegram.publisher';
+import { MarketingPostThreadsPublisher } from './publishers/marketing-post-threads.publisher';
 import { MarketingPostEntity } from './repository/entities/marketing-post.entity';
 import { MarketingPostTargetEntity } from './repository/entities/marketing-post-target.entity';
 import { MarketingPostRepository } from './repository/repositories/marketing-post.repository';
@@ -52,6 +59,8 @@ import { MarketingJourneyService } from './services/marketing-journey.service';
         CloudTasksQueueModule,
         AgentBuilderModule,
         AccountRepositoryModule,
+        AccountModule,
+        HttpModule.register({ timeout: 1000 * 30 }),
     ],
     providers: [
         MarketingOverviewRepository,
@@ -75,8 +84,21 @@ import { MarketingJourneyService } from './services/marketing-journey.service';
         MarketingPostService,
         MarketingPostPublishService,
         MarketingPostVariantService,
-        // Filled channel by channel as each publisher ships (step 2).
-        { provide: MARKETING_POST_PUBLISHERS, useValue: [] },
+        MarketingPostFacebookPublisher,
+        MarketingPostInstagramPublisher,
+        MarketingPostThreadsPublisher,
+        MarketingPostTelegramPublisher,
+        {
+            provide: MARKETING_POST_PUBLISHERS,
+            useFactory: (...publishers: IMarketingPostPublisher[]) =>
+                publishers,
+            inject: [
+                MarketingPostFacebookPublisher,
+                MarketingPostInstagramPublisher,
+                MarketingPostThreadsPublisher,
+                MarketingPostTelegramPublisher,
+            ],
+        },
     ],
     exports: [
         MarketingOverviewService,
