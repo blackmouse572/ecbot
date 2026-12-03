@@ -109,10 +109,14 @@ export class AccountRepository extends DatabaseRepository<AccountEntity> {
         });
     }
 
-    /** Live channels across every workspace the user owns. */
+    /**
+     * Connected channels across every workspace the user owns. INACTIVE rows
+     * (revoked or disconnected, token cleared) do not count.
+     */
     async countByWorkspaceOwner(userId: string): Promise<number> {
         return this.getTotal({
             workspace: { owner: userId, deletedAt: null },
+            status: { $ne: ENUM_ACCOUNT_STATUS.INACTIVE },
             deletedAt: null,
         });
     }
