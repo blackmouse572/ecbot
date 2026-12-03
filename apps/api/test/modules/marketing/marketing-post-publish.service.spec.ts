@@ -1,3 +1,4 @@
+import { ServiceUnavailableException } from '@nestjs/common';
 import {
     ENUM_ACCOUNT_STATUS,
     ENUM_ACCOUNT_TYPE,
@@ -139,9 +140,35 @@ describe('MarketingPostPublishService.publish', () => {
         expect(facebook.publish).not.toHaveBeenCalled();
     });
 
-    it('does nothing when the post is not due or another task has it', async () => {
-        const { service, posts } = makeService(makePost([]), false);
+    it('does nothing when the post is not due', async () => {
+        const post = { ...makePost([]), status: S.SCHEDULED };
+        const { service, posts } = makeService(post, false);
         await service.publish('p1');
-        expect(posts.findOne).not.toHaveBeenCalled();
+        expect(posts.save).not.toHaveBeenCalled();
+    });
+
+    it('asks Cloud Tasks to retry while another run is publishing it', async () => {
+        const { service, posts } = makeService(makePost([]), false);
+        await expect(service.publish('p1')).rejects.toBeInstanceOf(
+            ServiceUnavailableException
+        );
+        expect(posts.save).not.toHaveBeenCalled();
+    });
+
+    it('a run that breaks mid-way hands the post to Thử lại instead of leaving it stuck', async () => {
+        const fb = target(account('a-fb', ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE));
+        const fb2 = target(account('a-fb2', ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE));
+        const post = makePost([fb, fb2]);
+        const { service, posts, facebook } = makeService(post);
+        posts.save.mockRejectedValueOnce(new Error('db blip'));
+        await service.publish('p1');
+
+        expect(facebook.publish).toHaveBeenCalledTimes(1);
+        expect(fb.status).toBe(T.PUBLISHED);
+        expect(fb2).toMatchObject({
+            status: T.FAILED,
+            error: 'Posting stopped. Try again.',
+        });
+        expect(post.status).toBe(S.FAILED);
     });
 });

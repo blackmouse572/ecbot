@@ -1,6 +1,7 @@
 import { DatabaseRepository } from '@app/common/database/bases/database.repository';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
+import { MARKETING_POST_STALE_CLAIM_MS } from '../../constants/marketing-post.constant';
 import { ENUM_MARKETING_POST_STATUS as S } from '../../enums/marketing-post.enum';
 import { MarketingPostEntity } from '../entities/marketing-post.entity';
 
@@ -12,13 +13,28 @@ export class MarketingPostRepository extends DatabaseRepository<MarketingPostEnt
 
     /**
      * Moves a due post to PUBLISHING; false when it is not due (cancelled,
-     * moved later) or another task already took it.
+     * moved later) or another task is publishing it now.
      */
     async claimPublish(id: string, now: Date): Promise<boolean> {
         const changed = await this.em.nativeUpdate(
             MarketingPostEntity,
-            { id, status: S.SCHEDULED, scheduledAt: { $lte: now } },
-            { status: S.PUBLISHING }
+            {
+                id,
+                $or: [
+                    { status: S.SCHEDULED, scheduledAt: { $lte: now } },
+                    // A run that died mid-way (timeout, crash) is taken over by
+                    // the task's retry; targets already published are skipped.
+                    {
+                        status: S.PUBLISHING,
+                        updatedAt: {
+                            $lt: new Date(
+                                now.getTime() - MARKETING_POST_STALE_CLAIM_MS
+                            ),
+                        },
+                    },
+                ],
+            },
+            { status: S.PUBLISHING, updatedAt: now }
         );
         return changed > 0;
     }

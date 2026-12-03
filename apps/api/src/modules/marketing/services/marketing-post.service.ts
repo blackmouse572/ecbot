@@ -1,5 +1,7 @@
 import { AccountRepository } from '@app/modules/account/repository/repositories/account.repository';
 import { AccountEntity } from '@app/modules/account/repository/entities/account.entity';
+import { UserEntity } from '@app/modules/user/repository/entities/user.entity';
+import { WorkspaceEntity } from '@app/modules/workspace/repository/entities/workspace.entity';
 import { CloudTasksQueueClient } from '@app/worker/cloud-tasks-queue.client';
 import {
     BadRequestException,
@@ -10,6 +12,7 @@ import {
     ServiceUnavailableException,
 } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
+import { randomUUID } from 'crypto';
 import { IDatabaseFindAllOptions } from 'src/common/database/interfaces/database.interface';
 import {
     MARKETING_POST_ACCOUNT_PLATFORM,
@@ -50,19 +53,17 @@ export class MarketingPostService {
     ): Promise<MarketingPostEntity> {
         const accounts = await this.accounts(workspaceId, dto);
         const { status, scheduledAt } = this.when(dto);
+        const em = this.postRepository.getEntityManager();
         const post = await this.postRepository.create({
-            workspace: { id: workspaceId },
+            workspace: em.getReference(WorkspaceEntity, workspaceId),
             text: dto.text,
             imageUrls: dto.imageUrls,
             variants: dto.variants,
             status,
             scheduledAt,
-            createdBy: { id: createdBy },
-            targets: accounts.map(account => ({
-                account,
-                status: T.PENDING,
-            })),
-        } as unknown as Partial<MarketingPostEntity>);
+            createdBy: em.getReference(UserEntity, createdBy),
+        });
+        await this.createTargets(post, accounts);
         if (scheduledAt) await this.enqueue(post, scheduledAt);
         return post;
     }
@@ -81,27 +82,32 @@ export class MarketingPostService {
                 message: 'marketingPost.error.notEditable',
             });
         }
+        // After a partial Thử lại some accounts already have the post: an edit
+        // would post it there twice and lose their links.
+        const published = await this.targetRepository.getTotal({
+            post: { id },
+            status: T.PUBLISHED,
+        });
+        if (published) {
+            throw new ConflictException({
+                statusCode: 409,
+                message: 'marketingPost.error.notEditable',
+            });
+        }
         const accounts = await this.accounts(workspaceId, dto);
         const { status, scheduledAt } = this.when(dto);
-        await this.cancelTask(post);
 
         await this.targetRepository.deleteMany({ post: { id } });
-        if (accounts.length) {
-            await this.targetRepository.createMany(
-                accounts.map(account => ({
-                    post: { id },
-                    account,
-                    status: T.PENDING,
-                })) as never[]
-            );
-        }
+        await this.createTargets(post, accounts);
         Object.assign(post, {
             text: dto.text,
             imageUrls: dto.imageUrls,
             variants: dto.variants,
             status,
             scheduledAt,
-            updatedBy: { id: updatedBy },
+            updatedBy: this.postRepository
+                .getEntityManager()
+                .getReference(UserEntity, updatedBy),
         });
         await this.postRepository.save(post);
         if (scheduledAt) await this.enqueue(post, scheduledAt);
@@ -117,7 +123,6 @@ export class MarketingPostService {
                 message: 'marketingPost.error.publishing',
             });
         }
-        await this.cancelTask(post);
         await this.postRepository.delete({ id: post.id });
     }
 
@@ -288,19 +293,34 @@ export class MarketingPostService {
         return { status: S.SCHEDULED, scheduledAt: dto.publishAt ?? now };
     }
 
-    /** Named after the time, so moving a post never clashes with its old task. */
-    private taskName(postId: string, at: Date): string {
-        return `${MARKETING_POST_TASK_PREFIX}${postId}-${at.getTime()}`;
+    private async createTargets(
+        post: MarketingPostEntity,
+        accounts: AccountEntity[]
+    ): Promise<void> {
+        if (!accounts.length) return;
+        await this.targetRepository.createMany(
+            accounts.map(account => ({ post, account, status: T.PENDING }))
+        );
     }
 
-    /** No task would ever post it, so it goes back to the drafts. */
+    /**
+     * Each task gets a fresh name (Cloud Tasks keeps a used name for up to a
+     * day, so re-using one would silently drop the new task) and old tasks are
+     * not cancelled. A task
+     * for an old time, a draft or a deleted post finds nothing due when it
+     * runs (claimPublish). If queueing fails, nothing would ever post it, so
+     * the post goes back to the drafts.
+     */
     private async enqueue(post: MarketingPostEntity, at: Date): Promise<void> {
         try {
             await this.cloudTasksClient.enqueue(
                 MARKETING_POST_QUEUE,
                 ENUM_MARKETING_POST_PROCESS.PUBLISH,
                 { postId: post.id },
-                { taskName: this.taskName(post.id, at), scheduleTime: at }
+                {
+                    taskName: `${MARKETING_POST_TASK_PREFIX}${post.id}-${randomUUID()}`,
+                    scheduleTime: at,
+                }
             );
         } catch (err: unknown) {
             this.logger.warn(`marketing post ${post.id} not queued: ${err}`);
@@ -311,20 +331,5 @@ export class MarketingPostService {
                 message: 'marketingPost.error.notQueued',
             });
         }
-    }
-
-    /** The task finds nothing due anyway, so a failed delete is only logged. */
-    private async cancelTask(post: MarketingPostEntity): Promise<void> {
-        if (post.status !== S.SCHEDULED || !post.scheduledAt) return;
-        await this.cloudTasksClient
-            .deleteTask(
-                MARKETING_POST_QUEUE,
-                this.taskName(post.id, post.scheduledAt)
-            )
-            .catch((err: unknown) =>
-                this.logger.warn(
-                    `marketing post ${post.id} task not deleted: ${err}`
-                )
-            );
     }
 }

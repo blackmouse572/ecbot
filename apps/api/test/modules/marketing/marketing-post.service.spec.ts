@@ -29,11 +29,15 @@ function makeService(accounts: unknown[] = [page, insta], post?: any) {
         save: jest.fn(async (p: any) => p),
         delete: jest.fn(async () => undefined),
         findOne: jest.fn(async () => post ?? null),
+        getEntityManager: () => ({
+            getReference: (_entity: unknown, id: string) => ({ id }),
+        }),
     };
     const targets = {
         deleteMany: jest.fn(async () => undefined),
         createMany: jest.fn(async () => undefined),
         updateRaw: jest.fn(async () => 1),
+        getTotal: jest.fn(async () => 0),
     };
     const accountRepo = { find: jest.fn(async () => accounts) };
     const tasks = {
@@ -63,7 +67,7 @@ afterEach(() => jest.useRealTimers());
 
 describe('MarketingPostService.create', () => {
     it('schedules the post with one target per account and queues it for its time', async () => {
-        const { service, posts, tasks, accountRepo } = makeService();
+        const { service, posts, targets, tasks, accountRepo } = makeService();
         const post = await service.create(
             'ws1',
             save({ publishAt: LATER }),
@@ -80,18 +84,22 @@ describe('MarketingPostService.create', () => {
                 status: S.SCHEDULED,
                 scheduledAt: LATER,
                 createdBy: { id: 'u1' },
-                targets: [
-                    { account: page, status: T.PENDING },
-                    { account: insta, status: T.PENDING },
-                ],
             })
         );
+        expect(targets.createMany).toHaveBeenCalledWith([
+            { post, account: page, status: T.PENDING },
+            { post, account: insta, status: T.PENDING },
+        ]);
         expect(tasks.enqueue).toHaveBeenCalledWith(
             MARKETING_POST_QUEUE,
             ENUM_MARKETING_POST_PROCESS.PUBLISH,
             { postId: post.id },
             {
-                taskName: `${MARKETING_POST_TASK_PREFIX}${post.id}-${LATER.getTime()}`,
+                taskName: expect.stringMatching(
+                    new RegExp(
+                        `^${MARKETING_POST_TASK_PREFIX}p1-[0-9a-f-]{36}$`
+                    )
+                ),
                 scheduleTime: LATER,
             }
         );
@@ -198,16 +206,16 @@ describe('MarketingPostService.update / remove / retry', () => {
         targets: { removeAll: jest.fn(), add: jest.fn() },
     });
 
-    it('moves a scheduled post: the old task is dropped and a new one queued', async () => {
+    it('moves a scheduled post with a fresh task; the old one finds nothing due', async () => {
         const post = scheduled();
         const { service, tasks } = makeService([page, insta], post);
         const moved = new Date('2026-12-10T13:00:00Z');
         await service.update('p1', 'ws1', save({ publishAt: moved }), 'u1');
+        await service.update('p1', 'ws1', save({ publishAt: moved }), 'u1');
 
-        expect(tasks.deleteTask).toHaveBeenCalledWith(
-            MARKETING_POST_QUEUE,
-            `${MARKETING_POST_TASK_PREFIX}p1-${LATER.getTime()}`
-        );
+        expect(tasks.deleteTask).not.toHaveBeenCalled();
+        const names = tasks.enqueue.mock.calls.map((c: any[]) => c[3].taskName);
+        expect(new Set(names).size).toBe(2);
         expect(tasks.enqueue).toHaveBeenCalledWith(
             MARKETING_POST_QUEUE,
             ENUM_MARKETING_POST_PROCESS.PUBLISH,
@@ -227,10 +235,18 @@ describe('MarketingPostService.update / remove / retry', () => {
         ).rejects.toBeInstanceOf(ConflictException);
     });
 
-    it('removing a scheduled post cancels its task', async () => {
-        const { service, posts, tasks } = makeService([], scheduled());
+    it('does not edit a post some accounts already have, after a partial Thử lại', async () => {
+        const { service, targets } = makeService([page], scheduled());
+        targets.getTotal.mockResolvedValueOnce(1);
+        await expect(
+            service.update('p1', 'ws1', save(), 'u1')
+        ).rejects.toBeInstanceOf(ConflictException);
+        expect(targets.deleteMany).not.toHaveBeenCalled();
+    });
+
+    it('removes a scheduled post', async () => {
+        const { service, posts } = makeService([], scheduled());
         await service.remove('p1', 'ws1');
-        expect(tasks.deleteTask).toHaveBeenCalled();
         expect(posts.delete).toHaveBeenCalledWith({ id: 'p1' });
     });
 

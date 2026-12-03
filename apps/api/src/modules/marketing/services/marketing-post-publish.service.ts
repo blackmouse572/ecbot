@@ -1,5 +1,10 @@
 import { ENUM_ACCOUNT_STATUS } from '@app/modules/account/enums/account.enum';
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import {
+    Inject,
+    Injectable,
+    Logger,
+    ServiceUnavailableException,
+} from '@nestjs/common';
 import {
     MARKETING_POST_ACCOUNT_PLATFORM,
     MARKETING_POST_PUBLISHERS,
@@ -28,16 +33,43 @@ export class MarketingPostPublishService {
 
     async publish(postId: string): Promise<void> {
         const now = new Date();
-        if (!(await this.postRepository.claimPublish(postId, now))) return;
+        if (!(await this.postRepository.claimPublish(postId, now))) {
+            const current = await this.postRepository.findOne({ id: postId });
+            // Another run holds it: fail this delivery so Cloud Tasks retries
+            // and can take over once that run's claim goes stale.
+            if (current?.status === S.PUBLISHING) {
+                throw new ServiceUnavailableException({
+                    statusCode: 503,
+                    message: 'marketingPost.error.publishing',
+                });
+            }
+            return;
+        }
         const post = await this.postRepository.findOne(
             { id: postId },
             { populate: ['targets', 'targets.account'] }
         );
         if (!post) return;
 
-        for (const target of post.targets.getItems()) {
-            if (target.status !== T.PENDING) continue;
-            await this.publishTarget(post, target, now);
+        try {
+            for (const target of post.targets.getItems()) {
+                if (target.status !== T.PENDING) continue;
+                await this.publishTarget(post, target, now);
+                // Saved per account, so a run cut short never posts twice.
+                await this.postRepository.save(post);
+            }
+        } catch (err: unknown) {
+            // Left PUBLISHING, the post could not be edited, deleted or
+            // retried: hand it to Thử lại instead. If even this save fails,
+            // the task's retry takes over the stale claim.
+            this.logger.error(
+                `marketing post ${post.id} publish stopped: ${err}`
+            );
+            for (const target of post.targets.getItems()) {
+                if (target.status === T.PENDING) {
+                    this.fail(target, 'Posting stopped. Try again.');
+                }
+            }
         }
         const failed = post.targets.getItems().some(t => t.status === T.FAILED);
         Object.assign(post, {
