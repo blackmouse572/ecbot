@@ -67,4 +67,68 @@ export class MarketingPostRepository extends DatabaseRepository<MarketingPostEnt
             );
         return Object.fromEntries(rows.map(r => [r.status, Number(r.count)]));
     }
+
+    /** Gợi ý: last week's leftovers go when the new ones come. */
+    async deleteSuggestions(workspaceId: string): Promise<void> {
+        await this.em
+            .getConnection()
+            .execute(
+                `DELETE FROM marketing_posts WHERE workspace_id = ? AND status = ?`,
+                [workspaceId, S.SUGGESTED]
+            );
+    }
+
+    /** Gợi ý, Kho kiến thức: the newest notes and products, cut short. */
+    async suggestKnowledge(
+        workspaceId: string,
+        limit: number,
+        snippet: number
+    ): Promise<{ title: string; content: string }[]> {
+        return this.em.getConnection().execute(
+            `SELECT i.title, left(coalesce(i.content, ''), ?) AS content
+             FROM knowledge_base_items i
+             JOIN knowledge_bases b ON b.id = i.knowledge_base_id
+             WHERE b.workspace_id = ? AND b.deleted_at IS NULL
+                AND i.deleted_at IS NULL AND i.type <> 'MEDIA'
+             ORDER BY i.created_at DESC
+             LIMIT ?`,
+            [snippet, workspaceId, limit]
+        );
+    }
+
+    /** Gợi ý, Tiếp thị: offers the shop sent in the last 30 days. */
+    async suggestOffers(
+        workspaceId: string,
+        since: Date,
+        limit: number,
+        snippet: number
+    ): Promise<{ name: string; text: string }[]> {
+        return this.em.getConnection().execute(
+            `SELECT name, left(text, ?) AS text FROM marketing_sends
+             WHERE workspace_id = ? AND deleted_at IS NULL AND created_at >= ?
+             ORDER BY created_at DESC
+             LIMIT ?`,
+            [snippet, workspaceId, since.toISOString(), limit]
+        );
+    }
+
+    /** Gợi ý, câu khách hỏi: what customers wrote this week, newest first. */
+    async suggestQuestions(
+        workspaceId: string,
+        since: Date,
+        limit: number
+    ): Promise<string[]> {
+        const rows: { text: string }[] = await this.em.getConnection().execute(
+            `SELECT m.text FROM messages m
+             JOIN conversations c ON c.id = m.conversation_id
+             JOIN accounts a ON a.id = c.account_id
+             WHERE a.workspace_id = ? AND m.direction = 'INBOUND'
+                AND m.deleted_at IS NULL AND m.created_at >= ?
+                AND length(m.text) BETWEEN 8 AND 300
+             ORDER BY m.created_at DESC
+             LIMIT ?`,
+            [workspaceId, since.toISOString(), limit]
+        );
+        return rows.map(r => r.text);
+    }
 }

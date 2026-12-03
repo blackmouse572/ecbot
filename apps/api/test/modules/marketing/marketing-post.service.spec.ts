@@ -225,6 +225,20 @@ describe('MarketingPostService.update / remove / retry', () => {
         expect(post.scheduledAt).toEqual(moved);
     });
 
+    it('approving a suggestion schedules it and queues it for its time', async () => {
+        const post = { ...scheduled(), status: S.SUGGESTED };
+        const { service, tasks } = makeService([page, insta], post);
+        await service.update('p1', 'ws1', save({ publishAt: LATER }), 'u1');
+
+        expect(post.status).toBe(S.SCHEDULED);
+        expect(tasks.enqueue).toHaveBeenCalledWith(
+            MARKETING_POST_QUEUE,
+            ENUM_MARKETING_POST_PROCESS.PUBLISH,
+            { postId: 'p1' },
+            expect.objectContaining({ scheduleTime: LATER })
+        );
+    });
+
     it('does not edit a post that went out', async () => {
         const { service } = makeService([page], {
             ...scheduled(),
@@ -268,5 +282,30 @@ describe('MarketingPostService.update / remove / retry', () => {
         await expect(service.retry('p1', 'ws1')).rejects.toBeInstanceOf(
             ConflictException
         );
+    });
+});
+
+describe('MarketingPostService.createSuggestion', () => {
+    it('keeps a suggestion with its reason and time, without queueing it', async () => {
+        const { service, posts, targets, tasks } = makeService();
+        const post = await service.createSuggestion(
+            'ws1',
+            { text: 'Bài 1', reason: 'Sản phẩm mới', scheduledAt: LATER },
+            [page] as any
+        );
+
+        expect(posts.create).toHaveBeenCalledWith(
+            expect.objectContaining({
+                workspace: { id: 'ws1' },
+                text: 'Bài 1',
+                reason: 'Sản phẩm mới',
+                status: S.SUGGESTED,
+                scheduledAt: LATER,
+            })
+        );
+        expect(targets.createMany).toHaveBeenCalledWith([
+            { post, account: page, status: T.PENDING },
+        ]);
+        expect(tasks.enqueue).not.toHaveBeenCalled();
     });
 });

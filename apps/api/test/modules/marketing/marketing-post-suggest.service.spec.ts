@@ -1,0 +1,226 @@
+import { ENUM_ACCOUNT_TYPE } from 'src/modules/account/enums/account.enum';
+import {
+    ENUM_MARKETING_POST_PROCESS,
+    ENUM_MARKETING_POST_SUGGEST_SOURCE as SRC,
+} from 'src/modules/marketing/enums/marketing-post.enum';
+import { MarketingPostSuggestService } from 'src/modules/marketing/services/marketing-post-suggest.service';
+
+const TZ = 'Asia/Ho_Chi_Minh';
+const local = (iso: string) => new Date(`${iso}+07:00`);
+const MONDAY_7AM = local('2026-12-07T07:00:00');
+
+const on = {
+    enabled: true,
+    perWeek: 3,
+    time: '20:00',
+    days: [2, 4, 6],
+    accountIds: ['fb', 'ig', 'tg'],
+    sources: [SRC.KNOWLEDGE, SRC.QUESTIONS],
+    avoid: 'giá shop khác',
+};
+
+function setup(postSuggest: object | null = on) {
+    const saved: any = postSuggest
+        ? { postSuggest, workspace: { id: 'ws', name: 'Lumi' } }
+        : null;
+    const settingsRepository = {
+        findOne: jest.fn(async () => saved),
+        save: jest.fn(async (s: unknown) => s),
+        create: jest.fn(async (s: unknown) => s),
+        getEntityManager: () => ({
+            getReference: (_: unknown, id: string) => ({ id }),
+        }),
+        findPostSuggestOn: jest.fn(async () => ['ws']),
+    };
+    const postRepository = {
+        deleteSuggestions: jest.fn(),
+        suggestKnowledge: jest.fn(async () => [
+            { title: 'Kem chống nắng', content: 'SPF50' },
+        ]),
+        suggestOffers: jest.fn(async () => []),
+        suggestQuestions: jest.fn(async () => ['Da dầu dùng được không?']),
+    };
+    const postService = { createSuggestion: jest.fn() };
+    const accounts = [
+        { id: 'fb', type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE },
+        { id: 'ig', type: ENUM_ACCOUNT_TYPE.INSTAGRAM_PAGE },
+        { id: 'tg', type: ENUM_ACCOUNT_TYPE.TELEGRAM_BOT },
+    ];
+    const accountRepository = { find: jest.fn(async () => accounts) };
+    const ai = {
+        write: jest.fn(async () => ({
+            text: JSON.stringify([
+                { reason: '12 khách hỏi kem chống nắng', text: 'Bài 1' },
+                { reason: 'Sản phẩm mới', text: 'Bài 2' },
+            ]),
+            usage: { input: 1, output: 1 },
+            model: 'm',
+        })),
+    };
+    const cloudTasks = { enqueue: jest.fn() };
+    const config = { get: () => TZ };
+    const meter = {
+        check: jest.fn(async () => ({ allowed: true })),
+        record: jest.fn(async () => undefined),
+    };
+    const service = new MarketingPostSuggestService(
+        settingsRepository as any,
+        postRepository as any,
+        postService as any,
+        accountRepository as any,
+        ai as any,
+        cloudTasks as any,
+        config as any,
+        meter as any
+    );
+    return {
+        saved,
+        settingsRepository,
+        postRepository,
+        postService,
+        accountRepository,
+        ai,
+        cloudTasks,
+        meter,
+        service,
+    };
+}
+
+describe('MarketingPostSuggestService.suggest', () => {
+    it("writes the week's posts from the ticked sources, on the chosen days, to accounts a text post can go to", async () => {
+        const t = setup();
+
+        const made = await t.service.suggest('ws', MONDAY_7AM);
+
+        expect(made).toBe(2);
+        expect(t.postRepository.suggestKnowledge).toHaveBeenCalled();
+        expect(t.postRepository.suggestQuestions).toHaveBeenCalled();
+        expect(t.postRepository.suggestOffers).not.toHaveBeenCalled();
+        const [instructions, state] = t.ai.write.mock.calls[0] as any;
+        expect(instructions).toContain('đúng 3 bài');
+        expect(instructions).toContain('giá shop khác');
+        expect(state).toContain('Kem chống nắng');
+        expect(t.meter.record).toHaveBeenCalled();
+
+        expect(t.postRepository.deleteSuggestions).toHaveBeenCalledWith('ws');
+        const calls = t.postService.createSuggestion.mock.calls;
+        expect(calls).toHaveLength(2);
+        expect(calls[0][1]).toEqual({
+            reason: '12 khách hỏi kem chống nắng',
+            text: 'Bài 1',
+            scheduledAt: local('2026-12-08T20:00:00'),
+        });
+        expect(calls[1][1].scheduledAt).toEqual(local('2026-12-10T20:00:00'));
+        // Instagram needs a picture; a suggestion has none yet.
+        expect(calls[0][2].map((a: any) => a.id)).toEqual(['fb', 'tg']);
+    });
+
+    it('does nothing when Gợi ý is off', async () => {
+        const t = setup({ ...on, enabled: false });
+        expect(await t.service.suggest('ws', MONDAY_7AM)).toBe(0);
+        expect(t.ai.write).not.toHaveBeenCalled();
+    });
+
+    it('does nothing when the week has no slot left', async () => {
+        const t = setup();
+        expect(
+            await t.service.suggest('ws', local('2026-12-12T21:00:00'))
+        ).toBe(0);
+        expect(t.ai.write).not.toHaveBeenCalled();
+    });
+
+    it('does nothing when the shop is out of AI budget', async () => {
+        const t = setup();
+        t.meter.check.mockResolvedValueOnce({ allowed: false } as any);
+        expect(await t.service.suggest('ws', MONDAY_7AM)).toBe(0);
+        expect(t.ai.write).not.toHaveBeenCalled();
+    });
+
+    it("keeps last week's suggestions when the model answers nothing usable", async () => {
+        const t = setup();
+        t.ai.write.mockResolvedValueOnce({
+            text: 'xin lỗi',
+            usage: undefined,
+            model: 'm',
+        } as any);
+        expect(await t.service.suggest('ws', MONDAY_7AM)).toBe(0);
+        expect(t.postRepository.deleteSuggestions).not.toHaveBeenCalled();
+    });
+});
+
+describe('MarketingPostSuggestService.enqueueWeekly', () => {
+    it("on Monday's suggestion hour, queues one task per workspace, named by the week", async () => {
+        const t = setup();
+        await t.service.enqueueWeekly(local('2026-12-07T07:20:00'));
+
+        expect(t.cloudTasks.enqueue).toHaveBeenCalledWith(
+            'marketing-post',
+            ENUM_MARKETING_POST_PROCESS.SUGGEST,
+            { workspaceId: 'ws' },
+            { taskName: 'marketing-post-suggest-ws-2026-12-07' }
+        );
+    });
+
+    it('does nothing at any other hour', async () => {
+        const t = setup();
+        await t.service.enqueueWeekly(local('2026-12-07T08:00:00'));
+        await t.service.enqueueWeekly(local('2026-12-08T07:00:00'));
+        expect(t.settingsRepository.findPostSuggestOn).not.toHaveBeenCalled();
+        expect(t.cloudTasks.enqueue).not.toHaveBeenCalled();
+    });
+});
+
+describe('MarketingPostSuggestService.updateSettings', () => {
+    const body = { ...on, enabled: true, accountIds: ['fb'] };
+
+    it('saves the form and writes suggestions now when it is turned on', async () => {
+        const t = setup({ ...on, enabled: false });
+        t.accountRepository.find.mockResolvedValueOnce([
+            { id: 'fb', type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE },
+        ] as any);
+
+        const out = await t.service.updateSettings('ws', body);
+
+        expect(t.saved.postSuggest).toMatchObject({
+            enabled: true,
+            accountIds: ['fb'],
+        });
+        expect(out.enabled).toBe(true);
+        expect(t.cloudTasks.enqueue).toHaveBeenCalledWith(
+            'marketing-post',
+            ENUM_MARKETING_POST_PROCESS.SUGGEST,
+            { workspaceId: 'ws' },
+            {
+                taskName: expect.stringMatching(
+                    /^marketing-post-suggest-ws-now-/
+                ),
+            }
+        );
+    });
+
+    it('does not write again when it was already on', async () => {
+        const t = setup();
+        t.accountRepository.find.mockResolvedValueOnce([
+            { id: 'fb', type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE },
+        ] as any);
+        await t.service.updateSettings('ws', body);
+        expect(t.cloudTasks.enqueue).not.toHaveBeenCalled();
+    });
+
+    it("refuses an account that is not this workspace's", async () => {
+        const t = setup();
+        t.accountRepository.find.mockResolvedValueOnce([] as any);
+        await expect(t.service.updateSettings('ws', body)).rejects.toThrow();
+        expect(t.settingsRepository.save).not.toHaveBeenCalled();
+    });
+
+    it('returns the defaults before the shop saves anything', async () => {
+        const t = setup(null);
+        const out = await t.service.getSettings('ws');
+        expect(out).toMatchObject({
+            enabled: false,
+            perWeek: 3,
+            time: '20:00',
+        });
+    });
+});

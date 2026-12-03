@@ -1577,11 +1577,15 @@ export type MarketingSendTaskDto = {
 };
 
 export type MarketingPostTaskDto = {
-    jobName: 'marketing-post.publish';
+    jobName: 'marketing-post.publish' | 'marketing-post.suggest';
     /**
-     * The marketing_posts row
+     * PUBLISH: the marketing_posts row
      */
-    postId: string;
+    postId?: string;
+    /**
+     * SUGGEST: the workspace
+     */
+    workspaceId?: string;
 };
 
 export type UserUpdateClaimUsernameRequestDto = {
@@ -8188,8 +8192,12 @@ export type MarketingPostGetResponseDto = {
     variants: {
         [key: string]: string;
     };
-    status: 'DRAFT' | 'SCHEDULED' | 'PUBLISHING' | 'PUBLISHED' | 'FAILED';
+    status: 'SUGGESTED' | 'DRAFT' | 'SCHEDULED' | 'PUBLISHING' | 'PUBLISHED' | 'FAILED';
     source: 'MANUAL' | 'SUGGESTION';
+    /**
+     * Gợi ý: why the bot suggested it
+     */
+    reason?: string | null;
     scheduledAt?: string | null;
     publishedAt?: string | null;
     createdById?: string | null;
@@ -8241,7 +8249,54 @@ export type MarketingPostVariantsRequestDto = {
     language?: 'vi' | 'en';
 };
 
+export type MarketingPostSuggestSettingsResponseDto = {
+    enabled: boolean;
+    perWeek: number;
+    time: string;
+    /**
+     * 1 Monday to 7 Sunday
+     */
+    days: Array<number>;
+    accountIds: Array<string>;
+    sources: Array<'KNOWLEDGE' | 'OFFERS' | 'QUESTIONS' | 'HOLIDAYS'>;
+    avoid?: string | null;
+};
+
+export type MarketingPostSuggestSettingsRequestDto = {
+    /**
+     * Bot tự gợi ý bài mỗi tuần
+     */
+    enabled: boolean;
+    /**
+     * Số bài mỗi tuần
+     */
+    perWeek: number;
+    /**
+     * Giờ đăng, shop time
+     */
+    time: string;
+    /**
+     * Ngày đăng: 1 Monday (T2) to 7 Sunday (CN)
+     */
+    days: Array<number>;
+    /**
+     * Đăng lên: the accounts
+     */
+    accountIds: Array<string>;
+    /**
+     * Lấy ý từ
+     */
+    sources: Array<'KNOWLEDGE' | 'OFFERS' | 'QUESTIONS' | 'HOLIDAYS'>;
+    /**
+     * Bot không được nhắc đến
+     */
+    avoid?: {
+        [key: string]: unknown;
+    } | null;
+};
+
 export type MarketingPostCountsResponseDto = {
+    SUGGESTED: number;
     DRAFT: number;
     SCHEDULED: number;
     PUBLISHING: number;
@@ -39069,6 +39124,157 @@ export type MarketingPostWorkspaceControllerVariantsV1Responses = {
 };
 
 export type MarketingPostWorkspaceControllerVariantsV1Response = MarketingPostWorkspaceControllerVariantsV1Responses[keyof MarketingPostWorkspaceControllerVariantsV1Responses];
+
+export type MarketingPostWorkspaceControllerGetSuggestSettingsV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/marketing/posts/suggest-settings';
+};
+
+export type MarketingPostWorkspaceControllerGetSuggestSettingsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostWorkspaceControllerGetSuggestSettingsV1Error = MarketingPostWorkspaceControllerGetSuggestSettingsV1Errors[keyof MarketingPostWorkspaceControllerGetSuggestSettingsV1Errors];
+
+export type MarketingPostWorkspaceControllerGetSuggestSettingsV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingPostSuggestSettingsResponseDto;
+    };
+};
+
+export type MarketingPostWorkspaceControllerGetSuggestSettingsV1Response = MarketingPostWorkspaceControllerGetSuggestSettingsV1Responses[keyof MarketingPostWorkspaceControllerGetSuggestSettingsV1Responses];
+
+export type MarketingPostWorkspaceControllerUpdateSuggestSettingsV1Data = {
+    body: MarketingPostSuggestSettingsRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/marketing/posts/suggest-settings';
+};
+
+export type MarketingPostWorkspaceControllerUpdateSuggestSettingsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostWorkspaceControllerUpdateSuggestSettingsV1Error = MarketingPostWorkspaceControllerUpdateSuggestSettingsV1Errors[keyof MarketingPostWorkspaceControllerUpdateSuggestSettingsV1Errors];
+
+export type MarketingPostWorkspaceControllerUpdateSuggestSettingsV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingPostSuggestSettingsResponseDto;
+    };
+};
+
+export type MarketingPostWorkspaceControllerUpdateSuggestSettingsV1Response = MarketingPostWorkspaceControllerUpdateSuggestSettingsV1Responses[keyof MarketingPostWorkspaceControllerUpdateSuggestSettingsV1Responses];
 
 export type MarketingPostWorkspaceControllerCountsV1Data = {
     body?: never;

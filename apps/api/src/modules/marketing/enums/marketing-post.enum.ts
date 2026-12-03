@@ -1,5 +1,7 @@
 /** Where a post stands as a whole (Bài đăng tabs). */
 export enum ENUM_MARKETING_POST_STATUS {
+    /** Gợi ý: the bot wrote it; nothing is posted until the shop approves. */
+    SUGGESTED = 'SUGGESTED',
     DRAFT = 'DRAFT',
     SCHEDULED = 'SCHEDULED',
     PUBLISHING = 'PUBLISHING',
@@ -32,6 +34,8 @@ export enum ENUM_MARKETING_POST_SOURCE {
 
 export enum ENUM_MARKETING_POST_PROCESS {
     PUBLISH = 'marketing-post.publish',
+    /** Write a workspace's Gợi ý for the week. */
+    SUGGEST = 'marketing-post.suggest',
 }
 
 /** Why an account did not get the post, so the app can offer the right fix. */
@@ -44,4 +48,16 @@ export enum ENUM_MARKETING_POST_ERROR {
     CHANNEL_NOT_SET = 'CHANNEL_NOT_SET',
     /** The channel refused it (bad picture, too long, rate limit...): Thử lại. */
     FAILED = 'FAILED',
+}
+
+/** Cài đặt gợi ý, "Lấy ý từ": what the bot reads to suggest posts. */
+export enum ENUM_MARKETING_POST_SUGGEST_SOURCE {
+    /** Products and notes in Kho kiến thức. */
+    KNOWLEDGE = 'KNOWLEDGE',
+    /** Offers running in Tiếp thị. */
+    OFFERS = 'OFFERS',
+    /** What customers asked most this week. */
+    QUESTIONS = 'QUESTIONS',
+    /** Holidays and sale days (12/12, Tết, 8/3). */
+    HOLIDAYS = 'HOLIDAYS',
 }

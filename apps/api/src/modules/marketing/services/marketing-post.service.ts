@@ -27,6 +27,7 @@ import {
 import {
     ENUM_MARKETING_POST_PROCESS,
     ENUM_MARKETING_POST_STATUS as S,
+    ENUM_MARKETING_POST_SOURCE,
     ENUM_MARKETING_POST_TARGET_STATUS as T,
 } from '../enums/marketing-post.enum';
 import { IMarketingPostSave } from '../interfaces/marketing-post.interface';
@@ -68,7 +69,32 @@ export class MarketingPostService {
         return post;
     }
 
-    /** Only before it goes out: a draft, or a post still waiting for its time. */
+    /**
+     * Gợi ý: the bot's post, waiting for the shop. Nothing is queued: it goes
+     * out only once the shop approves it (an edit to SCHEDULED).
+     */
+    async createSuggestion(
+        workspaceId: string,
+        suggestion: { text: string; reason: string; scheduledAt: Date },
+        accounts: AccountEntity[]
+    ): Promise<MarketingPostEntity> {
+        const em = this.postRepository.getEntityManager();
+        const post = await this.postRepository.create({
+            workspace: em.getReference(WorkspaceEntity, workspaceId),
+            text: suggestion.text,
+            reason: suggestion.reason || null,
+            status: S.SUGGESTED,
+            source: ENUM_MARKETING_POST_SOURCE.SUGGESTION,
+            scheduledAt: suggestion.scheduledAt,
+        });
+        await this.createTargets(post, accounts);
+        return post;
+    }
+
+    /**
+     * Only before it goes out: a suggestion, a draft, or a post still waiting
+     * for its time. Approving a suggestion is this edit, to SCHEDULED.
+     */
     async update(
         id: string,
         workspaceId: string,
@@ -76,7 +102,7 @@ export class MarketingPostService {
         updatedBy: string
     ): Promise<MarketingPostEntity> {
         const post = await this.findOneOrFail(id, workspaceId);
-        if (post.status !== S.DRAFT && post.status !== S.SCHEDULED) {
+        if (![S.SUGGESTED, S.DRAFT, S.SCHEDULED].includes(post.status)) {
             throw new ConflictException({
                 statusCode: 409,
                 message: 'marketingPost.error.notEditable',

@@ -24,5 +24,9 @@
         "notQueued": "The post could not be scheduled right now, so it was kept as a draft. Please try again.",
         "variantsInvalid": "Each channel version needs text within that channel's limit.",
         "variantsFailed": "The versions could not be written right now. Please try again."
+    },
+    "suggestSettings": {
+        "get": "Suggestion settings retrieved.",
+        "update": "Suggestion settings saved."
     }
 }

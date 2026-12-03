@@ -1,3 +1,4 @@
+import { IMarketingPostSuggestSettings } from '../../interfaces/marketing-post.interface';
 import { Entity, ManyToOne, Property, Unique } from '@mikro-orm/postgresql';
 import { DatabaseEntityBase } from 'src/common/database/bases/database.entity';
 import { WorkspaceEntity } from 'src/modules/workspace/repository/entities/workspace.entity';
@@ -45,4 +46,8 @@ export class MarketingSettingsEntity extends DatabaseEntityBase {
     /** Off: a customer who opts out gets no confirmation at all. */
     @Property({ type: 'boolean', default: true })
     stopReplyEnabled: boolean = true;
+
+    /** Cài đặt gợi ý for Bài đăng; null until the shop saves it. */
+    @Property({ type: 'jsonb', nullable: true })
+    postSuggest?: IMarketingPostSuggestSettings | null;
 }

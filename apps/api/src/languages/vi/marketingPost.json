@@ -24,5 +24,9 @@
         "notQueued": "Chưa lên lịch được nên bài đã được lưu nháp. Bạn thử lại nhé.",
         "variantsInvalid": "Mỗi bản theo kênh cần có nội dung và không vượt giới hạn của kênh đó.",
         "variantsFailed": "Chưa viết được các bản lúc này, bạn thử lại nhé."
+    },
+    "suggestSettings": {
+        "get": "Đã lấy cài đặt gợi ý.",
+        "update": "Đã lưu cài đặt gợi ý."
     }
 }

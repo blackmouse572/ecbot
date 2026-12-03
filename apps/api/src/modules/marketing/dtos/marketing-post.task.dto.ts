@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsDefined, IsEnum, IsUUID } from 'class-validator';
+import { ApiPropertyOptional, ApiProperty } from '@nestjs/swagger';
+import { IsDefined, IsEnum, IsUUID, ValidateIf } from 'class-validator';
 import { ENUM_MARKETING_POST_PROCESS } from '../enums/marketing-post.enum';
 
 export class MarketingPostTaskDto {
@@ -8,8 +8,19 @@ export class MarketingPostTaskDto {
     @IsEnum(ENUM_MARKETING_POST_PROCESS)
     jobName: ENUM_MARKETING_POST_PROCESS;
 
-    @ApiProperty({ required: true, description: 'The marketing_posts row' })
-    @IsDefined()
+    @ApiPropertyOptional({ description: 'PUBLISH: the marketing_posts row' })
+    @ValidateIf(
+        (dto: MarketingPostTaskDto) =>
+            dto.jobName === ENUM_MARKETING_POST_PROCESS.PUBLISH
+    )
     @IsUUID()
-    postId: string;
+    postId?: string;
+
+    @ApiPropertyOptional({ description: 'SUGGEST: the workspace' })
+    @ValidateIf(
+        (dto: MarketingPostTaskDto) =>
+            dto.jobName === ENUM_MARKETING_POST_PROCESS.SUGGEST
+    )
+    @IsUUID()
+    workspaceId?: string;
 }

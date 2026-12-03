@@ -1,3 +1,5 @@
+import { MarketingPostSuggestSettingsRequestDto } from '../dtos/request/marketing-post.suggest-settings.request.dto';
+import { MarketingPostSuggestSettingsResponseDto } from '../dtos/response/marketing-post.suggest-settings.response.dto';
 import {
     Doc,
     DocAuth,
@@ -129,5 +131,37 @@ export function MarketingPostRetryDoc(): MethodDecorator {
         DocResponse<MarketingPostGetResponseDto>('marketingPost.retry', {
             dto: MarketingPostGetResponseDto,
         })
+    );
+}
+
+export function MarketingPostSuggestSettingsGetDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({ summary: 'Cài đặt gợi ý: the weekly suggested posts settings' }),
+        DocRequest({ params: WorkspaceDocParamsId }),
+        auth(),
+        DocResponse<MarketingPostSuggestSettingsResponseDto>(
+            'marketingPost.suggestSettings.get',
+            { dto: MarketingPostSuggestSettingsResponseDto }
+        )
+    );
+}
+
+export function MarketingPostSuggestSettingsUpdateDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'Save Cài đặt gợi ý',
+            description:
+                "Turning it on writes this week's suggestions right away; after that, every Monday morning. Suggestions are posts with status SUGGESTED: approve one by saving it with a time (PUT /:id), skip one with DELETE /:id.",
+        }),
+        DocRequest({
+            params: WorkspaceDocParamsId,
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+            dto: MarketingPostSuggestSettingsRequestDto,
+        }),
+        auth(),
+        DocResponse<MarketingPostSuggestSettingsResponseDto>(
+            'marketingPost.suggestSettings.update',
+            { dto: MarketingPostSuggestSettingsResponseDto }
+        )
     );
 }

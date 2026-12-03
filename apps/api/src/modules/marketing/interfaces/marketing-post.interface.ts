@@ -4,7 +4,10 @@ import {
     ENUM_MARKETING_DRAFT_TONE,
 } from '../enums/marketing-draft.enum';
 import { AccountEntity } from '@app/modules/account/repository/entities/account.entity';
-import { ENUM_MARKETING_POST_PLATFORM } from '../enums/marketing-post.enum';
+import {
+    ENUM_MARKETING_POST_PLATFORM,
+    ENUM_MARKETING_POST_SUGGEST_SOURCE,
+} from '../enums/marketing-post.enum';
 
 export type IMarketingPostVariants = Partial<
     Record<ENUM_MARKETING_POST_PLATFORM, string>
@@ -47,4 +50,34 @@ export interface IMarketingPostVariantInput {
     rewrite?: ENUM_MARKETING_DRAFT_REWRITE;
     tone?: ENUM_MARKETING_DRAFT_TONE;
     language?: MarketingDraftLanguage;
+}
+
+/** Cài đặt gợi ý, kept per workspace in `marketing_settings.post_suggest`. */
+export interface IMarketingPostSuggestSettings {
+    enabled: boolean;
+    perWeek: number;
+    /** "HH:mm", shop time. */
+    time: string;
+    /** 1 Monday to 7 Sunday. */
+    days: number[];
+    /** "Đăng lên": the accounts suggestions go to. */
+    accountIds: string[];
+    sources: ENUM_MARKETING_POST_SUGGEST_SOURCE[];
+    /** "Bot không được nhắc đến". */
+    avoid: string | null;
+}
+
+/** One post the model suggested, with why. */
+export interface IMarketingPostSuggestion {
+    reason: string;
+    text: string;
+}
+
+/** What the bot read to write this week's Gợi ý. */
+export interface IMarketingPostSuggestContext {
+    shopName: string;
+    knowledge: { title: string; content: string }[];
+    offers: { name: string; text: string }[];
+    questions: string[];
+    shoppingDays: string[];
 }
