@@ -8,6 +8,7 @@ import { AnalyticsWorkspaceController } from '@app/modules/analytics/controllers
 import { MarketingAudienceWorkspaceController } from '@app/modules/marketing/controllers/marketing-audience.workspace.controller';
 import { MarketingOverviewWorkspaceController } from '@app/modules/marketing/controllers/marketing-overview.workspace.controller';
 import { MarketingSendWorkspaceController } from '@app/modules/marketing/controllers/marketing-send.workspace.controller';
+import { MarketingPostWorkspaceController } from '@app/modules/marketing/controllers/marketing-post.workspace.controller';
 import { MarketingSettingsWorkspaceController } from '@app/modules/marketing/controllers/marketing-settings.workspace.controller';
 import { MarketingModule } from '@app/modules/marketing/marketing.module';
 import { ChatbotModule } from '@app/modules/chatbot/chatbot.module';
@@ -109,6 +110,7 @@ import { CustomerProductReactionWorkspaceController } from '@app/modules/custome
         MarketingAudienceWorkspaceController,
         MarketingOverviewWorkspaceController,
         MarketingSendWorkspaceController,
+        MarketingPostWorkspaceController,
         MarketingSettingsWorkspaceController,
         FollowupWorkspaceController,
         HistoryImportWorkspaceController,

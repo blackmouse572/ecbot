@@ -2,8 +2,17 @@ import { AgentBuilderModule } from '@app/modules/agent-builder/agent-builder.mod
 import { CustomerEntity } from '@app/modules/customer/repository/entities/customer.entity';
 import { ConversationRepositoryModule } from '@app/modules/conversation/repository/conversation.repository.module';
 import { CloudTasksQueueModule } from '@app/worker/cloud-tasks-queue.module';
+import { AccountRepositoryModule } from '@app/modules/account/repository/account.repository.module';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { Module } from '@nestjs/common';
+import { MARKETING_POST_PUBLISHERS } from './constants/marketing-post.constant';
+import { MarketingPostEntity } from './repository/entities/marketing-post.entity';
+import { MarketingPostTargetEntity } from './repository/entities/marketing-post-target.entity';
+import { MarketingPostRepository } from './repository/repositories/marketing-post.repository';
+import { MarketingPostTargetRepository } from './repository/repositories/marketing-post-target.repository';
+import { MarketingPostService } from './services/marketing-post.service';
+import { MarketingPostPublishService } from './services/marketing-post-publish.service';
+import { MarketingPostVariantService } from './services/marketing-post-variant.service';
 import { MarketingJourneyEntity } from './repository/entities/marketing-journey.entity';
 import { MarketingMessageEntity } from './repository/entities/marketing-message.entity';
 import { MarketingSendEntity } from './repository/entities/marketing-send.entity';
@@ -36,10 +45,13 @@ import { MarketingJourneyService } from './services/marketing-journey.service';
             MarketingMessageEntity,
             MarketingSendEntity,
             MarketingJourneyEntity,
+            MarketingPostEntity,
+            MarketingPostTargetEntity,
         ]),
         ConversationRepositoryModule,
         CloudTasksQueueModule,
         AgentBuilderModule,
+        AccountRepositoryModule,
     ],
     providers: [
         MarketingOverviewRepository,
@@ -58,6 +70,13 @@ import { MarketingJourneyService } from './services/marketing-journey.service';
         MarketingJourneyRepository,
         MarketingJourneyService,
         MarketingJourneyScheduler,
+        MarketingPostRepository,
+        MarketingPostTargetRepository,
+        MarketingPostService,
+        MarketingPostPublishService,
+        MarketingPostVariantService,
+        // Filled channel by channel as each publisher ships (step 2).
+        { provide: MARKETING_POST_PUBLISHERS, useValue: [] },
     ],
     exports: [
         MarketingOverviewService,
@@ -66,6 +85,9 @@ import { MarketingJourneyService } from './services/marketing-journey.service';
         MarketingSettingsService,
         MarketingSendService,
         MarketingDraftService,
+        MarketingPostService,
+        MarketingPostPublishService,
+        MarketingPostVariantService,
     ],
 })
 export class MarketingModule {}

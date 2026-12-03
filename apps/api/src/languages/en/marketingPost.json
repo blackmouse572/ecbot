@@ -1,0 +1,28 @@
+{
+    "task": {
+        "processed": "Marketing post processed."
+    },
+    "create": "Post saved.",
+    "list": "Posts loaded.",
+    "get": "Post loaded.",
+    "update": "Post updated.",
+    "delete": "Post deleted.",
+    "retry": "Posting again.",
+    "counts": "Post counts loaded.",
+    "variants": "Versions written.",
+    "error": {
+        "notFound": "This post was not found.",
+        "notEditable": "Only a draft or a scheduled post can be edited.",
+        "publishing": "This post is being published right now. Try again in a moment.",
+        "notFailed": "Only a post that failed can be posted again.",
+        "noAccounts": "Choose at least one Page or account to post to.",
+        "accountNotFound": "One of the chosen accounts was not found in this workspace.",
+        "accountUnsupported": "Posts can go to Facebook, Instagram, Threads and Telegram only.",
+        "imageRequired": "Instagram needs at least one picture.",
+        "textTooLong": "The post is too long for one of the channels. Shorten it or write a version for that channel.",
+        "timeInPast": "Pick a time in the future.",
+        "notQueued": "The post could not be scheduled right now, so it was kept as a draft. Please try again.",
+        "variantsInvalid": "Each channel version needs text within that channel's limit.",
+        "variantsFailed": "The versions could not be written right now. Please try again."
+    }
+}

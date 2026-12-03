@@ -1,0 +1,133 @@
+import {
+    Doc,
+    DocAuth,
+    DocRequest,
+    DocResponse,
+    DocResponsePaging,
+} from '@app/common/doc/decorators/doc.decorator';
+import { ENUM_DOC_REQUEST_BODY_TYPE } from '@app/common/doc/enums/doc.enum';
+import { WorkspaceDocParamsId } from '@app/modules/workspace/constants/workspace.doc.constant';
+import { applyDecorators, HttpStatus } from '@nestjs/common';
+import {
+    MarketingPostDocParamsId,
+    MarketingPostDocQueryList,
+} from '../constants/marketing-post.doc.constant';
+import { MarketingPostSaveRequestDto } from '../dtos/request/marketing-post.save.request.dto';
+import { MarketingPostVariantsRequestDto } from '../dtos/request/marketing-post.variants.request.dto';
+import {
+    MarketingPostCountsResponseDto,
+    MarketingPostGetResponseDto,
+} from '../dtos/response/marketing-post.get.response.dto';
+import { MarketingPostVariantsResponseDto } from '../dtos/response/marketing-post.variants.response.dto';
+
+const auth = () => DocAuth({ xApiKey: true, jwtAccessToken: true });
+const withId = [...WorkspaceDocParamsId, ...MarketingPostDocParamsId];
+
+export function MarketingPostCreateDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary:
+                'Post to channels now, at a set time, or keep it as a draft',
+        }),
+        DocRequest({
+            params: WorkspaceDocParamsId,
+            dto: MarketingPostSaveRequestDto,
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+        }),
+        auth(),
+        DocResponse<MarketingPostGetResponseDto>('marketingPost.create', {
+            dto: MarketingPostGetResponseDto,
+            httpStatus: HttpStatus.CREATED,
+        })
+    );
+}
+
+export function MarketingPostVariantsDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({ summary: 'AI writes the post once per channel' }),
+        DocRequest({
+            params: WorkspaceDocParamsId,
+            dto: MarketingPostVariantsRequestDto,
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+        }),
+        auth(),
+        DocResponse<MarketingPostVariantsResponseDto>(
+            'marketingPost.variants',
+            { dto: MarketingPostVariantsResponseDto }
+        )
+    );
+}
+
+export function MarketingPostListDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({ summary: 'Bài đăng: every post, with where it went' }),
+        DocRequest({
+            params: WorkspaceDocParamsId,
+            queries: MarketingPostDocQueryList,
+        }),
+        auth(),
+        DocResponsePaging<MarketingPostGetResponseDto>('marketingPost.list', {
+            dto: MarketingPostGetResponseDto,
+        })
+    );
+}
+
+export function MarketingPostCountsDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({ summary: 'How many posts are in each status, for the tabs' }),
+        DocRequest({ params: WorkspaceDocParamsId }),
+        auth(),
+        DocResponse<MarketingPostCountsResponseDto>('marketingPost.counts', {
+            dto: MarketingPostCountsResponseDto,
+        })
+    );
+}
+
+export function MarketingPostGetDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({ summary: 'One post, with its result on each channel' }),
+        DocRequest({ params: withId }),
+        auth(),
+        DocResponse<MarketingPostGetResponseDto>('marketingPost.get', {
+            dto: MarketingPostGetResponseDto,
+        })
+    );
+}
+
+export function MarketingPostUpdateDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({ summary: 'Edit a draft or a scheduled post' }),
+        DocRequest({
+            params: withId,
+            dto: MarketingPostSaveRequestDto,
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+        }),
+        auth(),
+        DocResponse<MarketingPostGetResponseDto>('marketingPost.update', {
+            dto: MarketingPostGetResponseDto,
+        })
+    );
+}
+
+export function MarketingPostDeleteDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary:
+                'Delete a post here; one already published stays on its channels',
+        }),
+        DocRequest({ params: withId }),
+        auth(),
+        DocResponse('marketingPost.delete')
+    );
+}
+
+export function MarketingPostRetryDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({ summary: 'Thử lại: post again to the channels that failed' }),
+        DocRequest({ params: withId }),
+        auth(),
+        DocResponse<MarketingPostGetResponseDto>('marketingPost.retry', {
+            dto: MarketingPostGetResponseDto,
+        })
+    );
+}

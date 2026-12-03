@@ -1,0 +1,28 @@
+{
+    "task": {
+        "processed": "Đã xử lý bài đăng."
+    },
+    "create": "Đã lưu bài.",
+    "list": "Đã tải các bài đăng.",
+    "get": "Đã tải bài đăng.",
+    "update": "Đã cập nhật bài.",
+    "delete": "Đã xoá bài.",
+    "retry": "Đang đăng lại.",
+    "counts": "Đã tải số bài.",
+    "variants": "Đã viết các bản.",
+    "error": {
+        "notFound": "Không tìm thấy bài này.",
+        "notEditable": "Chỉ sửa được bài nháp hoặc bài đã lên lịch.",
+        "publishing": "Bài đang được đăng, bạn thử lại sau ít phút nhé.",
+        "notFailed": "Chỉ đăng lại được bài bị lỗi.",
+        "noAccounts": "Chọn ít nhất một Trang hoặc tài khoản để đăng nhé.",
+        "accountNotFound": "Không tìm thấy một tài khoản đã chọn trong không gian làm việc này.",
+        "accountUnsupported": "Hiện chỉ đăng được lên Facebook, Instagram, Threads và Telegram.",
+        "imageRequired": "Instagram cần ít nhất một ảnh.",
+        "textTooLong": "Bài quá dài cho một kênh. Bạn rút gọn hoặc viết bản riêng cho kênh đó nhé.",
+        "timeInPast": "Chọn một thời điểm trong tương lai nhé.",
+        "notQueued": "Chưa lên lịch được nên bài đã được lưu nháp. Bạn thử lại nhé.",
+        "variantsInvalid": "Mỗi bản theo kênh cần có nội dung và không vượt giới hạn của kênh đó.",
+        "variantsFailed": "Chưa viết được các bản lúc này, bạn thử lại nhé."
+    }
+}

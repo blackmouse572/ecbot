@@ -1,0 +1,256 @@
+import {
+    BadRequestException,
+    ConflictException,
+    NotFoundException,
+    ServiceUnavailableException,
+} from '@nestjs/common';
+import { ENUM_ACCOUNT_TYPE } from 'src/modules/account/enums/account.enum';
+import {
+    MARKETING_POST_QUEUE,
+    MARKETING_POST_TASK_PREFIX,
+} from 'src/modules/marketing/constants/marketing-post.constant';
+import {
+    ENUM_MARKETING_POST_PROCESS,
+    ENUM_MARKETING_POST_STATUS as S,
+    ENUM_MARKETING_POST_TARGET_STATUS as T,
+} from 'src/modules/marketing/enums/marketing-post.enum';
+import { MarketingPostService } from 'src/modules/marketing/services/marketing-post.service';
+
+const NOW = new Date('2026-12-03T06:00:00Z');
+const LATER = new Date('2026-12-09T13:00:00Z');
+
+const page = { id: 'a-fb', type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE };
+const insta = { id: 'a-ig', type: ENUM_ACCOUNT_TYPE.INSTAGRAM_PAGE };
+const zalo = { id: 'a-zalo', type: ENUM_ACCOUNT_TYPE.ZALO_PAGE };
+
+function makeService(accounts: unknown[] = [page, insta], post?: any) {
+    const posts = {
+        create: jest.fn(async (data: any) => ({ id: 'p1', ...data })),
+        save: jest.fn(async (p: any) => p),
+        delete: jest.fn(async () => undefined),
+        findOne: jest.fn(async () => post ?? null),
+    };
+    const targets = {
+        deleteMany: jest.fn(async () => undefined),
+        createMany: jest.fn(async () => undefined),
+        updateRaw: jest.fn(async () => 1),
+    };
+    const accountRepo = { find: jest.fn(async () => accounts) };
+    const tasks = {
+        enqueue: jest.fn(async () => undefined),
+        deleteTask: jest.fn(async () => undefined),
+    };
+    const service = new MarketingPostService(
+        posts as any,
+        targets as any,
+        accountRepo as any,
+        tasks as any
+    );
+    jest.useFakeTimers().setSystemTime(NOW);
+    return { service, posts, targets, accountRepo, tasks };
+}
+
+const save = (over: Record<string, unknown> = {}) => ({
+    text: 'Hộp quà Tết 3 món, giảm 15%',
+    imageUrls: ['https://cdn.example.com/a.jpg'],
+    variants: {},
+    accountIds: ['a-fb', 'a-ig'],
+    draft: false,
+    ...over,
+});
+
+afterEach(() => jest.useRealTimers());
+
+describe('MarketingPostService.create', () => {
+    it('schedules the post with one target per account and queues it for its time', async () => {
+        const { service, posts, tasks, accountRepo } = makeService();
+        const post = await service.create(
+            'ws1',
+            save({ publishAt: LATER }),
+            'u1'
+        );
+
+        expect(accountRepo.find).toHaveBeenCalledWith({
+            id: { $in: ['a-fb', 'a-ig'] },
+            workspace: { id: 'ws1' },
+        });
+        expect(posts.create).toHaveBeenCalledWith(
+            expect.objectContaining({
+                workspace: { id: 'ws1' },
+                status: S.SCHEDULED,
+                scheduledAt: LATER,
+                createdBy: { id: 'u1' },
+                targets: [
+                    { account: page, status: T.PENDING },
+                    { account: insta, status: T.PENDING },
+                ],
+            })
+        );
+        expect(tasks.enqueue).toHaveBeenCalledWith(
+            MARKETING_POST_QUEUE,
+            ENUM_MARKETING_POST_PROCESS.PUBLISH,
+            { postId: post.id },
+            {
+                taskName: `${MARKETING_POST_TASK_PREFIX}${post.id}-${LATER.getTime()}`,
+                scheduleTime: LATER,
+            }
+        );
+    });
+
+    it('posts now when no time is given', async () => {
+        const { service, posts, tasks } = makeService();
+        await service.create('ws1', save(), 'u1');
+        expect(posts.create.mock.calls[0][0].scheduledAt).toEqual(NOW);
+        expect(tasks.enqueue).toHaveBeenCalled();
+    });
+
+    it('keeps a draft without queueing it', async () => {
+        const { service, posts, tasks } = makeService();
+        await service.create('ws1', save({ draft: true }), 'u1');
+        expect(posts.create.mock.calls[0][0]).toMatchObject({
+            status: S.DRAFT,
+            scheduledAt: null,
+        });
+        expect(tasks.enqueue).not.toHaveBeenCalled();
+    });
+
+    it('refuses an account from another workspace or a channel it cannot post to', async () => {
+        const missing = makeService([page]);
+        await expect(
+            missing.service.create('ws1', save(), 'u1')
+        ).rejects.toBeInstanceOf(NotFoundException);
+
+        const unsupported = makeService([page, zalo]);
+        await expect(
+            unsupported.service.create(
+                'ws1',
+                save({ accountIds: ['a-fb', 'a-zalo'] }),
+                'u1'
+            )
+        ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('needs a picture for Instagram and a past time is refused', async () => {
+        const { service } = makeService();
+        await expect(
+            service.create('ws1', save({ imageUrls: [] }), 'u1')
+        ).rejects.toBeInstanceOf(BadRequestException);
+        await expect(
+            service.create(
+                'ws1',
+                save({ publishAt: new Date('2026-12-01T00:00:00Z') }),
+                'u1'
+            )
+        ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('text over a channel limit needs that channel its own version', async () => {
+        const threads = { id: 'a-th', type: ENUM_ACCOUNT_TYPE.THREADS_ACCOUNT };
+        const long = 'x'.repeat(600);
+        const { service } = makeService([threads]);
+        await expect(
+            service.create(
+                'ws1',
+                save({ text: long, accountIds: ['a-th'] }),
+                'u1'
+            )
+        ).rejects.toBeInstanceOf(BadRequestException);
+        await expect(
+            service.create(
+                'ws1',
+                save({
+                    text: long,
+                    accountIds: ['a-th'],
+                    variants: { THREADS: 'Ngắn gọn cho Threads' },
+                }),
+                'u1'
+            )
+        ).resolves.toBeDefined();
+    });
+
+    it('a post that cannot be queued is kept as a draft and the shop is told', async () => {
+        const { service, posts, tasks } = makeService();
+        tasks.enqueue.mockRejectedValueOnce(new Error('queue down'));
+        await expect(
+            service.create('ws1', save(), 'u1')
+        ).rejects.toBeInstanceOf(ServiceUnavailableException);
+        expect(posts.save).toHaveBeenCalledWith(
+            expect.objectContaining({ status: S.DRAFT, scheduledAt: null })
+        );
+    });
+
+    it('a draft may have no accounts yet, a post to publish may not', async () => {
+        const { service } = makeService([]);
+        await expect(
+            service.create('ws1', save({ accountIds: [], draft: true }), 'u1')
+        ).resolves.toBeDefined();
+        await expect(
+            service.create('ws1', save({ accountIds: [] }), 'u1')
+        ).rejects.toBeInstanceOf(BadRequestException);
+    });
+});
+
+describe('MarketingPostService.update / remove / retry', () => {
+    const scheduled = () => ({
+        id: 'p1',
+        status: S.SCHEDULED,
+        scheduledAt: LATER,
+        targets: { removeAll: jest.fn(), add: jest.fn() },
+    });
+
+    it('moves a scheduled post: the old task is dropped and a new one queued', async () => {
+        const post = scheduled();
+        const { service, tasks } = makeService([page, insta], post);
+        const moved = new Date('2026-12-10T13:00:00Z');
+        await service.update('p1', 'ws1', save({ publishAt: moved }), 'u1');
+
+        expect(tasks.deleteTask).toHaveBeenCalledWith(
+            MARKETING_POST_QUEUE,
+            `${MARKETING_POST_TASK_PREFIX}p1-${LATER.getTime()}`
+        );
+        expect(tasks.enqueue).toHaveBeenCalledWith(
+            MARKETING_POST_QUEUE,
+            ENUM_MARKETING_POST_PROCESS.PUBLISH,
+            { postId: 'p1' },
+            expect.objectContaining({ scheduleTime: moved })
+        );
+        expect(post.scheduledAt).toEqual(moved);
+    });
+
+    it('does not edit a post that went out', async () => {
+        const { service } = makeService([page], {
+            ...scheduled(),
+            status: S.PUBLISHED,
+        });
+        await expect(
+            service.update('p1', 'ws1', save(), 'u1')
+        ).rejects.toBeInstanceOf(ConflictException);
+    });
+
+    it('removing a scheduled post cancels its task', async () => {
+        const { service, posts, tasks } = makeService([], scheduled());
+        await service.remove('p1', 'ws1');
+        expect(tasks.deleteTask).toHaveBeenCalled();
+        expect(posts.delete).toHaveBeenCalledWith({ id: 'p1' });
+    });
+
+    it('Thử lại sends only the failed accounts again, now', async () => {
+        const post = { ...scheduled(), status: S.FAILED };
+        const { service, targets, tasks } = makeService([], post);
+        await service.retry('p1', 'ws1');
+
+        expect(targets.updateRaw).toHaveBeenCalledWith(
+            { post: { id: 'p1' }, status: T.FAILED },
+            { status: T.PENDING, error: null }
+        );
+        expect(post).toMatchObject({ status: S.SCHEDULED, scheduledAt: NOW });
+        expect(tasks.enqueue).toHaveBeenCalled();
+    });
+
+    it('only a failed post can be retried', async () => {
+        const { service } = makeService([], scheduled());
+        await expect(service.retry('p1', 'ws1')).rejects.toBeInstanceOf(
+            ConflictException
+        );
+    });
+});

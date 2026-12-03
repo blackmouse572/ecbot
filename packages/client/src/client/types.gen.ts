@@ -1576,6 +1576,14 @@ export type MarketingSendTaskDto = {
     messageId: string;
 };
 
+export type MarketingPostTaskDto = {
+    jobName: 'marketing-post.publish';
+    /**
+     * The marketing_posts row
+     */
+    postId: string;
+};
+
 export type UserUpdateClaimUsernameRequestDto = {
     [key: string]: unknown;
 };
@@ -8117,6 +8125,94 @@ export type MarketingSendReplyResponseDto = {
     status: 'ORDERED' | 'STOPPED' | 'WAITING' | 'BOT';
 };
 
+export type MarketingPostTargetResponseDto = {
+    accountId: string;
+    accountName: string;
+    accountType: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    accountAvatar?: string | null;
+    status: 'PENDING' | 'PUBLISHED' | 'FAILED';
+    /**
+     * Xem bài
+     */
+    permalink?: string | null;
+    /**
+     * Why the channel refused the post, in the channel's words
+     */
+    error?: string | null;
+    publishedAt?: string | null;
+};
+
+export type MarketingPostGetResponseDto = {
+    id: string;
+    text: string;
+    imageUrls: Array<string>;
+    /**
+     * The version per channel; a channel left out gets text
+     */
+    variants: {
+        [key: string]: string;
+    };
+    status: 'DRAFT' | 'SCHEDULED' | 'PUBLISHING' | 'PUBLISHED' | 'FAILED';
+    source: 'MANUAL' | 'SUGGESTION';
+    scheduledAt?: string | null;
+    publishedAt?: string | null;
+    createdById?: string | null;
+    createdAt: string;
+    targets: Array<MarketingPostTargetResponseDto>;
+};
+
+export type MarketingPostSaveRequestDto = {
+    text: string;
+    imageUrls?: Array<string>;
+    /**
+     * The version per channel (FACEBOOK, INSTAGRAM, THREADS, TELEGRAM). A channel left out gets text.
+     */
+    variants?: {
+        [key: string]: string;
+    };
+    /**
+     * The Pages and accounts to post to
+     */
+    accountIds: Array<string>;
+    /**
+     * Lên lịch. Left out: Đăng ngay.
+     */
+    publishAt?: string | null;
+    /**
+     * Lưu nháp: keep it without posting
+     */
+    draft?: boolean;
+};
+
+export type MarketingPostVariantsResponseDto = {
+    /**
+     * One version per channel the AI wrote; a failed channel is left out.
+     */
+    variants: {
+        [key: string]: unknown;
+    };
+};
+
+export type MarketingPostVariantsRequestDto = {
+    text: string;
+    platforms: Array<'FACEBOOK' | 'INSTAGRAM' | 'THREADS' | 'TELEGRAM'>;
+    /**
+     * Sửa bản này: the channel's current version, which `rewrite` works on. Needed with `rewrite`.
+     */
+    previous?: string;
+    rewrite?: 'DIFFERENT' | 'LONGER' | 'SHORTER';
+    tone?: 'FRIENDLY' | 'POLITE' | 'PLAYFUL';
+    language?: 'vi' | 'en';
+};
+
+export type MarketingPostCountsResponseDto = {
+    DRAFT: number;
+    SCHEDULED: number;
+    PUBLISHING: number;
+    PUBLISHED: number;
+    FAILED: number;
+};
+
 export type MarketingSettingsGetResponseDto = {
     maxPer30Days: number;
     /**
@@ -13563,6 +13659,76 @@ export type MarketingSendTaskControllerHandleV1Responses = {
 };
 
 export type MarketingSendTaskControllerHandleV1Response = MarketingSendTaskControllerHandleV1Responses[keyof MarketingSendTaskControllerHandleV1Responses];
+
+export type MarketingPostTaskControllerHandleV1Data = {
+    body: MarketingPostTaskDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/system/tasks/marketing-post';
+};
+
+export type MarketingPostTaskControllerHandleV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostTaskControllerHandleV1Error = MarketingPostTaskControllerHandleV1Errors[keyof MarketingPostTaskControllerHandleV1Errors];
+
+export type MarketingPostTaskControllerHandleV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostTaskControllerHandleV1Response = MarketingPostTaskControllerHandleV1Responses[keyof MarketingPostTaskControllerHandleV1Responses];
 
 export type UserUserControllerDeleteV1Data = {
     body?: never;
@@ -38528,6 +38694,643 @@ export type MarketingSendWorkspaceControllerRepliesV1Responses = {
 };
 
 export type MarketingSendWorkspaceControllerRepliesV1Response = MarketingSendWorkspaceControllerRepliesV1Responses[keyof MarketingSendWorkspaceControllerRepliesV1Responses];
+
+export type MarketingPostWorkspaceControllerListV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: {
+        /**
+         * DRAFT (Bản nháp), SCHEDULED (Lên lịch), PUBLISHING, PUBLISHED (Đã đăng) and/or FAILED (Lỗi), with ',' delimiter
+         */
+        status?: string;
+        /**
+         * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
+         */
+        search?: string;
+        /**
+         * Data per page, max 100
+         */
+        perPage?: number;
+        /**
+         * page number, max 20
+         */
+        page?: number;
+        /**
+         * Order by base on _metadata.pagination.availableOrderBy
+         */
+        orderBy?: string;
+        /**
+         * Order direction base on _metadata.pagination.availableOrderDirection
+         */
+        orderDirection?: 'ASC' | 'DESC';
+    };
+    url: '/api/v1/workspace/{workspace}/marketing/posts';
+};
+
+export type MarketingPostWorkspaceControllerListV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostWorkspaceControllerListV1Error = MarketingPostWorkspaceControllerListV1Errors[keyof MarketingPostWorkspaceControllerListV1Errors];
+
+export type MarketingPostWorkspaceControllerListV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponsePagingDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: Array<MarketingPostGetResponseDto>;
+    };
+};
+
+export type MarketingPostWorkspaceControllerListV1Response = MarketingPostWorkspaceControllerListV1Responses[keyof MarketingPostWorkspaceControllerListV1Responses];
+
+export type MarketingPostWorkspaceControllerCreateV1Data = {
+    body: MarketingPostSaveRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/marketing/posts';
+};
+
+export type MarketingPostWorkspaceControllerCreateV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostWorkspaceControllerCreateV1Error = MarketingPostWorkspaceControllerCreateV1Errors[keyof MarketingPostWorkspaceControllerCreateV1Errors];
+
+export type MarketingPostWorkspaceControllerCreateV1Responses = {
+    /**
+     * 201
+     */
+    201: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingPostGetResponseDto;
+    };
+};
+
+export type MarketingPostWorkspaceControllerCreateV1Response = MarketingPostWorkspaceControllerCreateV1Responses[keyof MarketingPostWorkspaceControllerCreateV1Responses];
+
+export type MarketingPostWorkspaceControllerVariantsV1Data = {
+    body: MarketingPostVariantsRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/marketing/posts/variants';
+};
+
+export type MarketingPostWorkspaceControllerVariantsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostWorkspaceControllerVariantsV1Error = MarketingPostWorkspaceControllerVariantsV1Errors[keyof MarketingPostWorkspaceControllerVariantsV1Errors];
+
+export type MarketingPostWorkspaceControllerVariantsV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingPostVariantsResponseDto;
+    };
+};
+
+export type MarketingPostWorkspaceControllerVariantsV1Response = MarketingPostWorkspaceControllerVariantsV1Responses[keyof MarketingPostWorkspaceControllerVariantsV1Responses];
+
+export type MarketingPostWorkspaceControllerCountsV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/marketing/posts/counts';
+};
+
+export type MarketingPostWorkspaceControllerCountsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostWorkspaceControllerCountsV1Error = MarketingPostWorkspaceControllerCountsV1Errors[keyof MarketingPostWorkspaceControllerCountsV1Errors];
+
+export type MarketingPostWorkspaceControllerCountsV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingPostCountsResponseDto;
+    };
+};
+
+export type MarketingPostWorkspaceControllerCountsV1Response = MarketingPostWorkspaceControllerCountsV1Responses[keyof MarketingPostWorkspaceControllerCountsV1Responses];
+
+export type MarketingPostWorkspaceControllerRemoveV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID of the post
+         */
+        post: string;
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/marketing/posts/{post}';
+};
+
+export type MarketingPostWorkspaceControllerRemoveV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostWorkspaceControllerRemoveV1Error = MarketingPostWorkspaceControllerRemoveV1Errors[keyof MarketingPostWorkspaceControllerRemoveV1Errors];
+
+export type MarketingPostWorkspaceControllerRemoveV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostWorkspaceControllerRemoveV1Response = MarketingPostWorkspaceControllerRemoveV1Responses[keyof MarketingPostWorkspaceControllerRemoveV1Responses];
+
+export type MarketingPostWorkspaceControllerGetV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID of the post
+         */
+        post: string;
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/marketing/posts/{post}';
+};
+
+export type MarketingPostWorkspaceControllerGetV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostWorkspaceControllerGetV1Error = MarketingPostWorkspaceControllerGetV1Errors[keyof MarketingPostWorkspaceControllerGetV1Errors];
+
+export type MarketingPostWorkspaceControllerGetV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingPostGetResponseDto;
+    };
+};
+
+export type MarketingPostWorkspaceControllerGetV1Response = MarketingPostWorkspaceControllerGetV1Responses[keyof MarketingPostWorkspaceControllerGetV1Responses];
+
+export type MarketingPostWorkspaceControllerUpdateV1Data = {
+    body: MarketingPostSaveRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID of the post
+         */
+        post: string;
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/marketing/posts/{post}';
+};
+
+export type MarketingPostWorkspaceControllerUpdateV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostWorkspaceControllerUpdateV1Error = MarketingPostWorkspaceControllerUpdateV1Errors[keyof MarketingPostWorkspaceControllerUpdateV1Errors];
+
+export type MarketingPostWorkspaceControllerUpdateV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingPostGetResponseDto;
+    };
+};
+
+export type MarketingPostWorkspaceControllerUpdateV1Response = MarketingPostWorkspaceControllerUpdateV1Responses[keyof MarketingPostWorkspaceControllerUpdateV1Responses];
+
+export type MarketingPostWorkspaceControllerRetryV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID of the post
+         */
+        post: string;
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/marketing/posts/{post}/retry';
+};
+
+export type MarketingPostWorkspaceControllerRetryV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostWorkspaceControllerRetryV1Error = MarketingPostWorkspaceControllerRetryV1Errors[keyof MarketingPostWorkspaceControllerRetryV1Errors];
+
+export type MarketingPostWorkspaceControllerRetryV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingPostGetResponseDto;
+    };
+};
+
+export type MarketingPostWorkspaceControllerRetryV1Response = MarketingPostWorkspaceControllerRetryV1Responses[keyof MarketingPostWorkspaceControllerRetryV1Responses];
 
 export type MarketingSettingsWorkspaceControllerGetV1Data = {
     body?: never;
