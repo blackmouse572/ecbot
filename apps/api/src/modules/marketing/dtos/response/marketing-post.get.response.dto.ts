@@ -1,3 +1,4 @@
+import { UserMetaResponseDto } from '@app/modules/user/dtos/response/user.meta.response.dto';
 import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
@@ -110,6 +111,14 @@ export class MarketingPostGetResponseDto {
     @Expose()
     @ApiPropertyOptional({ nullable: true, type: String })
     createdById: string | null;
+
+    @Expose()
+    @ApiPropertyOptional({
+        type: UserMetaResponseDto,
+        description: 'Người tạo; none for a bot suggestion',
+    })
+    @Type(() => UserMetaResponseDto)
+    createdBy?: UserMetaResponseDto;
 
     @Expose()
     @ApiProperty()

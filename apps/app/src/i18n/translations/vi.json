@@ -4240,6 +4240,66 @@
         "hours": "Giờ kết thúc phải sau giờ bắt đầu"
       }
     },
+    "posts": {
+      "navTitle": "Bài đăng",
+      "title": "Bài đăng",
+      "tabs": {
+        "all": "Tất cả",
+        "SCHEDULED": "Lên lịch",
+        "PUBLISHED": "Đã đăng",
+        "DRAFT": "Bản nháp",
+        "FAILED": "Lỗi"
+      },
+      "columns": {
+        "post": "Bài",
+        "channels": "Đăng lên",
+        "time": "Thời gian đăng"
+      },
+      "status": {
+        "SUGGESTED": "Gợi ý",
+        "DRAFT": "Bản nháp",
+        "SCHEDULED": "Lên lịch",
+        "PUBLISHING": "Đang đăng",
+        "PUBLISHED": "Đã đăng",
+        "FAILED": "Lỗi",
+        "partial": "Lỗi {{failed}} trong {{total}} tài khoản"
+      },
+      "results": "Kết quả từng tài khoản",
+      "publishedOf": "Đã đăng {{published}} trong {{total}} tài khoản",
+      "noAccounts": "Chưa chọn tài khoản",
+      "notChosen": "Chưa chọn",
+      "accounts_other": "{{count}} tài khoản",
+      "versions_other": "{{count}} bản AI viết, {{accounts}} tài khoản",
+      "bot": "Bot gợi ý",
+      "viewPost": "Xem bài",
+      "reconnect": "Kết nối lại",
+      "error": {
+        "NEEDS_PERMISSION": "Tài khoản này chưa bật đăng bài, nên {{channel}} từ chối bài.",
+        "NOT_CONNECTED": "Phiên đăng nhập của tài khoản này đã hết. Hãy kết nối lại trong Kênh.",
+        "CHANNEL_NOT_SET": "Hãy chọn kênh Telegram để bot đăng bài.",
+        "FAILED": "{{channel}} không nhận bài."
+      },
+      "enable": {
+        "action": "Bật đăng bài",
+        "done": "Đã bật đăng bài cho {{name}}. Bấm Thử lại để đăng.",
+        "failed": "Chưa bật được đăng bài. Vui lòng thử lại."
+      },
+      "retry": {
+        "action": "Thử lại",
+        "done": "Đang đăng lại cho các tài khoản bị lỗi.",
+        "failed": "Chưa đăng lại được. Vui lòng thử lại.",
+        "hint_other": "{{count}} tài khoản chưa nhận bài"
+      },
+      "delete": {
+        "title": "Xoá bài này?",
+        "description": "Bài sẽ không được đăng.",
+        "sentDescription": "Bài chỉ bị xoá khỏi danh sách này. Ở kênh đã đăng, bài vẫn còn.",
+        "done": "Đã xoá bài",
+        "failed": "Chưa xoá được bài. Vui lòng thử lại."
+      },
+      "noRecordsTitle": "Chưa có bài đăng",
+      "noRecordsMessage": "Bài bạn viết hoặc duyệt sẽ hiện ở đây, kèm kết quả từng tài khoản."
+    },
     "sends": {
       "navTitle": "Đã gửi",
       "title": "Đã gửi",

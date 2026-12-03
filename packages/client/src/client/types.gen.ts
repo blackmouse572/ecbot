@@ -8201,6 +8201,10 @@ export type MarketingPostGetResponseDto = {
     scheduledAt?: string | null;
     publishedAt?: string | null;
     createdById?: string | null;
+    /**
+     * Người tạo; none for a bot suggestion
+     */
+    createdBy?: UserMetaResponseDto;
     createdAt: string;
     targets: Array<MarketingPostTargetResponseDto>;
 };

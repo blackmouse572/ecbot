@@ -25,7 +25,7 @@ describe("flagged nav items", () => {
     flags.marketing = true;
   });
 
-  it("lists Đơn hàng, Tổng quan, Đã gửi and Nguồn khách while their flags are on", () => {
+  it("lists Đơn hàng, Tổng quan, Bài đăng, Đã gửi and Nguồn khách while their flags are on", () => {
     expect(paths(renderHook(useCoreRoutes).result.current)).toContain(
       "/lumi/orders",
     );
@@ -34,7 +34,12 @@ describe("flagged nav items", () => {
         renderHook(useMarketingRoutes, { wrapper: MemoryRouter }).result
           .current,
       ),
-    ).toEqual(["/lumi/marketing", "/lumi/marketing/sends", "/lumi/sources"]);
+    ).toEqual([
+      "/lumi/marketing",
+      "/lumi/marketing/posts",
+      "/lumi/marketing/sends",
+      "/lumi/sources",
+    ]);
   });
 
   it("drops each one while its flag is off", () => {

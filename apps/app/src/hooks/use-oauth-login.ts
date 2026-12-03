@@ -12,6 +12,10 @@ type UseOAuthLoginProps = {
   /** The popup closed on its own, without ever sending a message. Not
    * treated as an error, the person may have just changed their mind. */
   onClosed?: () => void;
+  /** Bật đăng bài: also ask to publish posts. Only Facebook and Instagram
+   * need it; asked here, never in the normal connect, so a shop that only
+   * chats is never shown a scope Meta has not approved for it. */
+  publish?: boolean;
 };
 
 const POPUP_POLL_MS = 500;
@@ -21,7 +25,7 @@ type PlatformConfig = {
   windowTitle: string;
 };
 
-function getFacebookConfig(state: string): PlatformConfig {
+function getFacebookConfig(state: string, publish = false): PlatformConfig {
   const appId = import.meta.env.VITE_FACEBOOK_APP_ID;
   const redirectUri = import.meta.env.VITE_FACEBOOK_REDIRECT_URI;
   // Only what the product uses: Meta App Review rejects the rest. List the
@@ -33,9 +37,12 @@ function getFacebookConfig(state: string): PlatformConfig {
     "pages_manage_metadata",
     "pages_messaging",
     "business_management",
+    ...(publish ? ["pages_manage_posts"] : []),
   ].join(",");
+  // rerequest shows the prompt again to someone who once said no to it.
+  const rerequest = publish ? "&auth_type=rerequest" : "";
   return {
-    url: `https://www.facebook.com/dialog/oauth?client_id=${appId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${permissions}&state=${state}`,
+    url: `https://www.facebook.com/dialog/oauth?client_id=${appId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${permissions}&state=${state}${rerequest}`,
     windowTitle: "Facebook Login",
   };
 }
@@ -66,11 +73,16 @@ function getWhatsAppConfig(): PlatformConfig {
   };
 }
 
-function getInstagramConfig(state: string): PlatformConfig {
+function getInstagramConfig(state: string, publish = false): PlatformConfig {
   const appId = import.meta.env.VITE_INSTAGRAM_APP_ID;
   const redirectUri = import.meta.env.VITE_INSTAGRAM_REDIRECT_URI;
+  const scope = [
+    "instagram_business_basic",
+    "instagram_business_manage_messages",
+    ...(publish ? ["instagram_business_content_publish"] : []),
+  ].join(",");
   return {
-    url: `https://www.instagram.com/oauth/authorize?client_id=${appId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=instagram_business_basic,instagram_business_manage_messages&response_type=code&state=${state}`,
+    url: `https://www.instagram.com/oauth/authorize?client_id=${appId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${scope}&response_type=code&state=${state}`,
     windowTitle: "Instagram Login",
   };
 }
@@ -127,7 +139,10 @@ function getShopeeConfig(): PlatformConfig {
   };
 }
 
-const PLATFORM_CONFIGS: Record<string, (state: string) => PlatformConfig> = {
+const PLATFORM_CONFIGS: Record<
+  string,
+  (state: string, publish?: boolean) => PlatformConfig
+> = {
   FACEBOOK_ACCOUNT: getFacebookConfig,
   INSTAGRAM_ACCOUNT: getInstagramConfig,
   ZALO_ACCOUNT: getZaloConfig,
@@ -173,7 +188,7 @@ const connectFailed = (platform: string, reason: ClientConnectFailureReason) =>
 
 export function useOAuthLogin(
   platform: string,
-  { onSuccess, onError, onClosed }: UseOAuthLoginProps,
+  { onSuccess, onError, onClosed, publish = false }: UseOAuthLoginProps,
 ) {
   const { t } = useTranslation();
 
@@ -212,7 +227,7 @@ export function useOAuthLogin(
       sessionStorage.setItem(oauthStateKey(platform), state);
     }
 
-    const { url, windowTitle } = configFn(state);
+    const { url, windowTitle } = configFn(state, publish);
     const width = 600;
     const height = 700;
     const left = window.innerWidth / 2 - width / 2 + window.screenX;
@@ -237,7 +252,7 @@ export function useOAuthLogin(
       stopPolling();
       if (!settledRef.current) handlers.current.onClosed?.();
     }, POPUP_POLL_MS);
-  }, [platform, stopPolling]);
+  }, [platform, publish, stopPolling]);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {

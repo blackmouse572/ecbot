@@ -42,7 +42,9 @@ describe("useOAuthLogin", () => {
     sessionStorage.clear();
     stubRandomValues();
     // A live popup: a null return now means "popup blocked".
-    vi.spyOn(window, "open").mockImplementation(() => ({ closed: false }) as Window);
+    vi.spyOn(window, "open").mockImplementation(
+      () => ({ closed: false }) as Window,
+    );
   });
 
   afterEach(() => {
@@ -107,6 +109,29 @@ describe("useOAuthLogin", () => {
       "instagram_business_basic",
       "instagram_business_manage_messages",
     ]);
+  });
+
+  // Bật đăng bài: the publish scope is asked only from that button.
+  it("asks to publish posts only for Bật đăng bài, again even after a no", () => {
+    const { result } = renderHook(() =>
+      useOAuthLogin("FACEBOOK_ACCOUNT", { publish: true }),
+    );
+    result.current.handleLinkClick();
+    const openMock = window.open as ReturnType<typeof vi.fn>;
+    const fb = new URL(openMock.mock.calls.at(-1)?.[0] as string);
+    expect(fb.searchParams.get("scope")?.split(",")).toContain(
+      "pages_manage_posts",
+    );
+    expect(fb.searchParams.get("auth_type")).toBe("rerequest");
+
+    const ig = renderHook(() =>
+      useOAuthLogin("INSTAGRAM_ACCOUNT", { publish: true }),
+    );
+    ig.result.current.handleLinkClick();
+    const igUrl = new URL(openMock.mock.calls.at(-1)?.[0] as string);
+    expect(igUrl.searchParams.get("scope")?.split(",")).toContain(
+      "instagram_business_content_publish",
+    );
   });
 
   it("generates a different state on each click", () => {
@@ -295,7 +320,9 @@ describe("useOAuthLogin — Threads", () => {
 
     const openMock = window.open as ReturnType<typeof vi.fn>;
     const url = new URL(openMock.mock.calls[0][0]);
-    expect(url.origin + url.pathname).toBe("https://threads.com/oauth/authorize");
+    expect(url.origin + url.pathname).toBe(
+      "https://threads.com/oauth/authorize",
+    );
     expect(Object.fromEntries(url.searchParams)).toMatchObject({
       client_id: "TAPP",
       redirect_uri: "https://app.test/auth/threads/callback",
@@ -315,7 +342,10 @@ function fakePopup(closed = false) {
 
 function postMessage(type: string, payload?: unknown) {
   window.dispatchEvent(
-    new MessageEvent("message", { origin: window.location.origin, data: { type, payload } }),
+    new MessageEvent("message", {
+      origin: window.location.origin,
+      data: { type, payload },
+    }),
   );
 }
 
@@ -333,7 +363,9 @@ describe("useOAuthLogin popup lifecycle", () => {
     vi.spyOn(window, "open").mockReturnValue(null);
     const onError = vi.fn();
     const onClosed = vi.fn();
-    const { result } = renderHook(() => useOAuthLogin("FACEBOOK_ACCOUNT", { onError, onClosed }));
+    const { result } = renderHook(() =>
+      useOAuthLogin("FACEBOOK_ACCOUNT", { onError, onClosed }),
+    );
 
     result.current.handleLinkClick();
 
@@ -346,7 +378,9 @@ describe("useOAuthLogin popup lifecycle", () => {
     vi.spyOn(window, "open").mockReturnValue(popup);
     const onError = vi.fn();
     const onClosed = vi.fn();
-    const { result } = renderHook(() => useOAuthLogin("FACEBOOK_ACCOUNT", { onError, onClosed }));
+    const { result } = renderHook(() =>
+      useOAuthLogin("FACEBOOK_ACCOUNT", { onError, onClosed }),
+    );
 
     result.current.handleLinkClick();
     expect(onClosed).not.toHaveBeenCalled();
@@ -363,7 +397,9 @@ describe("useOAuthLogin popup lifecycle", () => {
     vi.spyOn(window, "open").mockReturnValue(popup);
     const onSuccess = vi.fn();
     const onClosed = vi.fn();
-    const { result } = renderHook(() => useOAuthLogin("FACEBOOK_ACCOUNT", { onSuccess, onClosed }));
+    const { result } = renderHook(() =>
+      useOAuthLogin("FACEBOOK_ACCOUNT", { onSuccess, onClosed }),
+    );
 
     result.current.handleLinkClick();
     const state = stateFromOpenedUrl(window.open as ReturnType<typeof vi.fn>);
@@ -379,7 +415,9 @@ describe("useOAuthLogin popup lifecycle", () => {
   it("still reports onError for an oauth-error message", () => {
     vi.spyOn(window, "open").mockReturnValue(fakePopup(false));
     const onError = vi.fn();
-    const { result } = renderHook(() => useOAuthLogin("FACEBOOK_ACCOUNT", { onError }));
+    const { result } = renderHook(() =>
+      useOAuthLogin("FACEBOOK_ACCOUNT", { onError }),
+    );
 
     result.current.handleLinkClick();
     postMessage("oauth-error", { error: "denied" });
