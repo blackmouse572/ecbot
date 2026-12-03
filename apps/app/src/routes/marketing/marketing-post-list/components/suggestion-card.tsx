@@ -27,6 +27,8 @@ export const SuggestionCard: FC<Props> = ({ post }) => {
   const update = useUpdateMarketingPost(workspaceSlug);
   const remove = useDeleteMarketingPost(workspaceSlug);
   const at = post.scheduledAt ? new Date(post.scheduledAt) : null;
+  // A slot already past can't be scheduled: only Sửa (pick a new time) is left.
+  const canApprove = !!at && at.getTime() > Date.now() + 60_000;
 
   const approve = async () => {
     const accounts = post.targets.map((target) => ({
@@ -119,14 +121,16 @@ export const SuggestionCard: FC<Props> = ({ post }) => {
         <Button size="small" variant="secondary" asChild>
           <Link to={`${post.id}/edit`}>{t("marketing.suggestions.edit")}</Link>
         </Button>
-        <Button
-          size="small"
-          type="button"
-          isLoading={update.isPending}
-          onClick={() => void approve()}
-        >
-          {t("marketing.suggestions.approve")}
-        </Button>
+        {canApprove && (
+          <Button
+            size="small"
+            type="button"
+            isLoading={update.isPending}
+            onClick={() => void approve()}
+          >
+            {t("marketing.suggestions.approve")}
+          </Button>
+        )}
       </div>
     </article>
   );

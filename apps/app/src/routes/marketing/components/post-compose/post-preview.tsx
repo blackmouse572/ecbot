@@ -238,5 +238,3 @@ export const PostPreview: FC<PostPreviewProps> = ({
     </div>
   );
 };
-
-export { LABEL as POST_PLATFORM_LABEL };

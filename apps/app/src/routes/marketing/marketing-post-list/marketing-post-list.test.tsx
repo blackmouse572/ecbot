@@ -158,11 +158,11 @@ describe("MarketingPostList", () => {
     renderIt("/lumi/marketing/posts?tab=SCHEDULED");
     expect(state.params.at(-1)?.status).toBe("SCHEDULED,PUBLISHING");
 
-    // Gợi ý lists suggestions as cards, with Duyệt, instead of the table.
+    // Gợi ý lists suggestions as cards instead of the table.
     renderIt("/lumi/marketing/posts?tab=SUGGESTED");
     expect(state.params.at(-1)?.status).toBe("SUGGESTED");
     expect(
-      screen.getAllByRole("button", { name: "Duyệt và lên lịch" }).length,
+      screen.getAllByRole("button", { name: "Bỏ qua" }).length,
     ).toBeGreaterThan(0);
 
     // A key from Object's prototype is no tab: the list falls back to Tất cả.

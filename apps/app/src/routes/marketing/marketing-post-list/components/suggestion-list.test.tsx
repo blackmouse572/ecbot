@@ -92,6 +92,19 @@ describe("SuggestionList", () => {
     );
   });
 
+  it("offers only Sửa once the suggested time has passed", () => {
+    renderIt([
+      {
+        ...(suggestion as object),
+        scheduledAt: "2020-01-01T00:00:00.000Z",
+      } as never,
+    ]);
+    expect(
+      screen.queryByRole("button", { name: "Duyệt và lên lịch" }),
+    ).toBeNull();
+    expect(screen.getByRole("link", { name: "Sửa" })).toBeTruthy();
+  });
+
   it("Bỏ qua drops the suggestion", async () => {
     renderIt();
     fireEvent.click(screen.getByRole("button", { name: "Bỏ qua" }));

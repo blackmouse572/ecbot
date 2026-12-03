@@ -29,8 +29,12 @@ describe('MarketingPostImageService.save', () => {
 
         const key = s3.putItem.mock.calls[0][0].key;
         expect(key).toMatch(/^workspace\/ws1\/marketing-post\/[\w-]+\.jpg$/);
-        // Public bucket: Facebook, Instagram and Telegram fetch it by URL.
-        expect(s3.putItem.mock.calls[0]).toHaveLength(1);
+        expect(s3.putItem).toHaveBeenCalledWith({
+            key,
+            file: Buffer.from('x'),
+            size: 1024,
+            mime: 'image/jpeg',
+        });
         expect(url).toBe(`https://cdn.example.com/${key}`);
     });
 
