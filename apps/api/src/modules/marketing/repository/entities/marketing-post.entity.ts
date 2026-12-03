@@ -51,6 +51,10 @@ export class MarketingPostEntity extends DatabaseEntityBase {
     })
     source: ENUM_MARKETING_POST_SOURCE = ENUM_MARKETING_POST_SOURCE.MANUAL;
 
+    /** Gợi ý: why the bot suggested it, shown above the card. */
+    @Property({ type: 'varchar', length: 200, nullable: true })
+    reason?: string | null;
+
     /** When it goes out; null for a draft. */
     @Property({ type: 'timestamptz', nullable: true })
     scheduledAt?: Date | null;

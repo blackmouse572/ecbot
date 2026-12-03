@@ -39,6 +39,8 @@ import { MarketingDraftService } from './services/marketing-draft.service';
 import { MarketingSendService } from './services/marketing-send.service';
 import { MarketingSettingsService } from './services/marketing-settings.service';
 import { MarketingAutoSendScheduler } from './schedulers/marketing-auto-send.scheduler';
+import { MarketingPostSuggestScheduler } from './schedulers/marketing-post-suggest.scheduler';
+import { MarketingPostSuggestService } from './services/marketing-post-suggest.service';
 import { MarketingJourneyScheduler } from './schedulers/marketing-journey.scheduler';
 import { MarketingJourneyService } from './services/marketing-journey.service';
 
@@ -76,6 +78,8 @@ import { MarketingJourneyService } from './services/marketing-journey.service';
         MarketingSendService,
         MarketingDraftService,
         MarketingAutoSendScheduler,
+        MarketingPostSuggestScheduler,
+        MarketingPostSuggestService,
         MarketingJourneyRepository,
         MarketingJourneyService,
         MarketingJourneyScheduler,
@@ -109,6 +113,7 @@ import { MarketingJourneyService } from './services/marketing-journey.service';
         MarketingDraftService,
         MarketingPostService,
         MarketingPostPublishService,
+        MarketingPostSuggestService,
         MarketingPostVariantService,
     ],
 })

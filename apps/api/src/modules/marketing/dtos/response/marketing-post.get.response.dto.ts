@@ -92,6 +92,14 @@ export class MarketingPostGetResponseDto {
     source: ENUM_MARKETING_POST_SOURCE;
 
     @Expose()
+    @ApiPropertyOptional({
+        nullable: true,
+        type: String,
+        description: 'Gợi ý: why the bot suggested it',
+    })
+    reason: string | null;
+
+    @Expose()
     @ApiPropertyOptional({ nullable: true, type: Date })
     scheduledAt: Date | null;
 
@@ -115,6 +123,10 @@ export class MarketingPostGetResponseDto {
 
 /** How many posts sit in each Bài đăng tab. */
 export class MarketingPostCountsResponseDto {
+    @Expose()
+    @ApiProperty()
+    SUGGESTED: number;
+
     @Expose()
     @ApiProperty()
     DRAFT: number;

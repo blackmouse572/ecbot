@@ -58,11 +58,15 @@ import {
     MarketingPostGetDoc,
     MarketingPostListDoc,
     MarketingPostRetryDoc,
+    MarketingPostSuggestSettingsGetDoc,
+    MarketingPostSuggestSettingsUpdateDoc,
     MarketingPostUpdateDoc,
     MarketingPostVariantsDoc,
 } from '../docs/marketing-post.workspace.doc';
 import { MarketingPostSaveRequestDto } from '../dtos/request/marketing-post.save.request.dto';
+import { MarketingPostSuggestSettingsRequestDto } from '../dtos/request/marketing-post.suggest-settings.request.dto';
 import { MarketingPostVariantsRequestDto } from '../dtos/request/marketing-post.variants.request.dto';
+import { MarketingPostSuggestSettingsResponseDto } from '../dtos/response/marketing-post.suggest-settings.response.dto';
 import {
     MarketingPostCountsResponseDto,
     MarketingPostGetResponseDto,
@@ -71,6 +75,7 @@ import { MarketingPostVariantsResponseDto } from '../dtos/response/marketing-pos
 import { ENUM_MARKETING_POST_STATUS } from '../enums/marketing-post.enum';
 import { IMarketingPostSave } from '../interfaces/marketing-post.interface';
 import { MarketingPostEntity } from '../repository/entities/marketing-post.entity';
+import { MarketingPostSuggestService } from '../services/marketing-post-suggest.service';
 import { MarketingPostVariantService } from '../services/marketing-post-variant.service';
 import { MarketingPostService } from '../services/marketing-post.service';
 
@@ -83,7 +88,8 @@ export class MarketingPostWorkspaceController {
         private readonly postService: MarketingPostService,
         private readonly variantService: MarketingPostVariantService,
         private readonly paginationService: PaginationService,
-        private readonly activityService: ActivityService
+        private readonly activityService: ActivityService,
+        private readonly suggestService: MarketingPostSuggestService
     ) {}
 
     @MarketingPostCreateDoc()
@@ -132,6 +138,49 @@ export class MarketingPostWorkspaceController {
                 body
             ),
         };
+    }
+
+    @MarketingPostSuggestSettingsGetDoc()
+    @Response('marketingPost.suggestSettings.get')
+    @WorkspacePolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.MARKETING,
+        action: [ENUM_POLICY_ACTION.READ],
+    })
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Get('/suggest-settings')
+    async getSuggestSettings(
+        @WorkspacePayload() workspace: WorkspaceEntity
+    ): Promise<IResponse<MarketingPostSuggestSettingsResponseDto>> {
+        return { data: await this.suggestService.getSettings(workspace.id) };
+    }
+
+    @MarketingPostSuggestSettingsUpdateDoc()
+    @Response('marketingPost.suggestSettings.update')
+    @WorkspacePolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.MARKETING,
+        action: [ENUM_POLICY_ACTION.UPDATE],
+    })
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Put('/suggest-settings')
+    async updateSuggestSettings(
+        @WorkspacePayload() workspace: WorkspaceEntity,
+        @AuthJwtPayload('user', UserParsePipe) user: UserEntity,
+        @Body() body: MarketingPostSuggestSettingsRequestDto
+    ): Promise<IResponse<MarketingPostSuggestSettingsResponseDto>> {
+        const data = await this.suggestService.updateSettings(
+            workspace.id,
+            body
+        );
+        await this.activityService.createByUserWithWorkspace(user, workspace, {
+            action: ENUM_ACTIVITY_ACTION.UPDATE,
+            subject: ENUM_POLICY_SUBJECT.MARKETING,
+            metadata: { kind: 'postSuggestSettings', enabled: data.enabled },
+        });
+        return { data };
     }
 
     @MarketingPostListDoc()

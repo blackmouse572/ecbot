@@ -14828,6 +14828,7 @@
           "default": "'DRAFT'",
           "comment": null,
           "enumItems": [
+            "SUGGESTED",
             "DRAFT",
             "SCHEDULED",
             "PUBLISHING",
@@ -14886,6 +14887,22 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "datetime"
+        },
+        "reason": {
+          "name": "reason",
+          "type": "varchar(200)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 200,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
         }
       },
       "name": "marketing_posts",
@@ -15724,6 +15741,22 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "boolean"
+        },
+        "post_suggest": {
+          "name": "post_suggest",
+          "type": "jsonb",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "json"
         }
       },
       "name": "marketing_settings",

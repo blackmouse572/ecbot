@@ -1,5 +1,9 @@
 import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
-import { ENUM_MARKETING_POST_PLATFORM } from '../enums/marketing-post.enum';
+import {
+    ENUM_MARKETING_POST_PLATFORM,
+    ENUM_MARKETING_POST_SUGGEST_SOURCE,
+} from '../enums/marketing-post.enum';
+import { IMarketingPostSuggestSettings } from '../interfaces/marketing-post.interface';
 
 export const MARKETING_POST_QUEUE = 'marketing-post';
 export const MARKETING_POST_TASK_PREFIX = 'marketing-post-';
@@ -51,3 +55,52 @@ export const MARKETING_POST_PLATFORM_LIMIT: Record<
 
 /** Publishers that post for one channel; empty until they are wired in. */
 export const MARKETING_POST_PUBLISHERS = 'MARKETING_POST_PUBLISHERS';
+
+/** Gợi ý: a suggestion slot must be at least this far ahead to be approved. */
+export const MARKETING_POST_SUGGEST_LEAD_MS = 60 * 60 * 1000;
+/** Shopping days this close are worth a post. */
+export const MARKETING_POST_SUGGEST_LOOKAHEAD_DAYS = 14;
+export const MARKETING_POST_SUGGEST_REASON_MAX = 200;
+export const MARKETING_POST_SUGGEST_MAX_PER_WEEK = 7;
+export const MARKETING_POST_SUGGEST_AVOID_MAX = 500;
+/** What the prompt reads, so a big shop does not blow the context. */
+export const MARKETING_POST_SUGGEST_KNOWLEDGE_ITEMS = 20;
+export const MARKETING_POST_SUGGEST_OFFERS = 5;
+export const MARKETING_POST_SUGGEST_QUESTIONS = 60;
+export const MARKETING_POST_SUGGEST_SNIPPET = 300;
+/** Mondays (luxon weekday 1) at 07:00 shop time: the week's Gợi ý. */
+export const MARKETING_POST_SUGGEST_WEEKDAY = 1;
+export const MARKETING_POST_SUGGEST_HOUR = 7;
+
+export const MARKETING_POST_SUGGEST_DEFAULT: IMarketingPostSuggestSettings = {
+    enabled: false,
+    perWeek: 3,
+    time: '20:00',
+    days: [2, 4, 6],
+    accountIds: [],
+    sources: Object.values(ENUM_MARKETING_POST_SUGGEST_SOURCE),
+    avoid: null,
+};
+
+/** Shopping days in Việt Nam. A `year` pins a lunar date to that year. */
+export const MARKETING_SHOPPING_DAYS: {
+    month: number;
+    day: number;
+    year?: number;
+    name: string;
+}[] = [
+    { month: 1, day: 1, name: 'Tết Dương lịch' },
+    { month: 2, day: 6, year: 2027, name: 'Tết Nguyên đán' },
+    { month: 1, day: 26, year: 2028, name: 'Tết Nguyên đán' },
+    { month: 2, day: 14, name: 'Valentine' },
+    { month: 3, day: 8, name: 'Quốc tế Phụ nữ' },
+    { month: 4, day: 30, name: 'nghỉ lễ 30/4 và 1/5' },
+    { month: 6, day: 1, name: 'Quốc tế Thiếu nhi' },
+    { month: 9, day: 9, name: 'sale 9/9' },
+    { month: 10, day: 10, name: 'sale 10/10' },
+    { month: 10, day: 20, name: 'Phụ nữ Việt Nam' },
+    { month: 11, day: 11, name: 'sale 11/11' },
+    { month: 11, day: 20, name: 'Nhà giáo Việt Nam' },
+    { month: 12, day: 12, name: 'sale 12/12' },
+    { month: 12, day: 24, name: 'Giáng sinh' },
+];

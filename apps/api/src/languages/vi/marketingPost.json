@@ -21,8 +21,13 @@
         "imageRequired": "Instagram cần ít nhất một ảnh.",
         "textTooLong": "Bài quá dài cho một kênh. Bạn rút gọn hoặc viết bản riêng cho kênh đó nhé.",
         "timeInPast": "Chọn một thời điểm trong tương lai nhé.",
+        "suggestNoTextAccount": "Chọn ít nhất một Trang Facebook, Threads hoặc Telegram để nhận gợi ý. Instagram cần có ảnh nên không thể là kênh duy nhất.",
         "notQueued": "Chưa lên lịch được nên bài đã được lưu nháp. Bạn thử lại nhé.",
         "variantsInvalid": "Mỗi bản theo kênh cần có nội dung và không vượt giới hạn của kênh đó.",
         "variantsFailed": "Chưa viết được các bản lúc này, bạn thử lại nhé."
+    },
+    "suggestSettings": {
+        "get": "Đã lấy cài đặt gợi ý.",
+        "update": "Đã lưu cài đặt gợi ý."
     }
 }
