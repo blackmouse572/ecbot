@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { enterpriseUserMenuItems } from "./enterprise.user-menu-items";
+import { enterpriseHelpMenuItems } from "./enterprise.help-menu-items";
 
 // Deliberately does NOT assert an empty array: in the enterprise tree the
 // overlay is materialised and the glob matches.
-describe("enterpriseUserMenuItems", () => {
+describe("enterpriseHelpMenuItems", () => {
   it("returns components whether or not the overlay is materialised", () => {
-    const items = enterpriseUserMenuItems();
+    const items = enterpriseHelpMenuItems();
     expect(Array.isArray(items)).toBe(true);
     for (const item of items) {
       expect(["function", "object"]).toContain(typeof item);
@@ -13,6 +13,6 @@ describe("enterpriseUserMenuItems", () => {
   });
 
   it("returns the same array reference on every call", () => {
-    expect(enterpriseUserMenuItems()).toBe(enterpriseUserMenuItems());
+    expect(enterpriseHelpMenuItems()).toBe(enterpriseHelpMenuItems());
   });
 });
