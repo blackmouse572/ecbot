@@ -1,6 +1,7 @@
+import { NoteTextarea } from "@/components/common/note-textarea";
 import { RouteFocusModal } from "@/components/modals";
 import { KeyboundForm } from "@/components/utils/keybound-form";
-import { Button, Input, Textarea } from "@medusajs/ui";
+import { Button, Input } from "@medusajs/ui";
 import { Form } from "@repo/ui/common-components";
 import type { UseFormReturn } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -80,7 +81,7 @@ export function RoleForm({
                     {t("fields.description", "Description")}
                   </Form.Label>
                   <Form.Control>
-                    <Textarea
+                    <NoteTextarea
                       {...field}
                       placeholder={t(
                         "roles.create.descriptionPlaceholder",

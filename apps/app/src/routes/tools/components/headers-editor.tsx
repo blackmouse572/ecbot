@@ -1,3 +1,4 @@
+import { NoteTextarea } from "@/components/common/note-textarea";
 import { Trash } from "@medusajs/icons";
 import {
   Button,
@@ -7,7 +8,6 @@ import {
   Label,
   Switch,
   Text,
-  Textarea,
 } from "@medusajs/ui";
 import { useEffect, useMemo, useRef, useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
@@ -252,7 +252,7 @@ export const HeadersEditor: FC<HeadersEditorProps> = ({
         </div>
       ) : (
         <div className="flex flex-col gap-y-1">
-          <Textarea
+          <NoteTextarea
             rows={6}
             className="font-mono text-xs"
             value={jsonText}

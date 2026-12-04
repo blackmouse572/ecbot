@@ -3,9 +3,9 @@ import Placeholder from "@tiptap/extension-placeholder";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useEffect, type FC, type ReactNode } from "react";
-import { toPostDoc, toPostText } from "./utils";
+import { toPlainDoc, toPlainText } from "./utils";
 
-type PostTextEditorProps = {
+type PlainTextEditorProps = {
   value: string;
   onChange: (value: string) => void;
   onBlur: () => void;
@@ -14,13 +14,18 @@ type PostTextEditorProps = {
   invalid?: boolean;
   /** Sits in the editor's bottom bar, such as the AI button. */
   actions?: ReactNode;
+  /** Taller box for long text such as a post. */
+  className?: string;
+  disabled?: boolean;
 };
 
 /**
- * The post text, in the same box as the send message. Channels post plain
- * text, so there is no formatting and no {name} chips: a post goes to everyone.
+ * Text a customer reads (a post, a greeting, a reply), typed in an editor
+ * rather than a bare textarea. Channels show plain text, so there is no
+ * formatting: lines only. Text the agent reads as instructions uses
+ * TipTapEditor instead.
  */
-export const PostTextEditor: FC<PostTextEditorProps> = ({
+export const PlainTextEditor: FC<PlainTextEditorProps> = ({
   value,
   onChange,
   onBlur,
@@ -28,6 +33,8 @@ export const PostTextEditor: FC<PostTextEditorProps> = ({
   placeholder,
   invalid,
   actions,
+  className,
+  disabled,
 }) => {
   const editor = useEditor({
     extensions: [
@@ -49,30 +56,37 @@ export const PostTextEditor: FC<PostTextEditorProps> = ({
       }),
       Placeholder.configure({ placeholder }),
     ],
-    content: toPostDoc(value),
-    onUpdate: ({ editor }) => onChange(toPostText(editor.getJSON())),
+    content: toPlainDoc(value),
+    editable: !disabled,
+    onUpdate: ({ editor }) => onChange(toPlainText(editor.getJSON())),
     onBlur,
     editorProps: {
       attributes: {
         "aria-label": label,
         "aria-multiline": "true",
         role: "textbox",
-        class: "txt-small min-h-48 whitespace-pre-wrap px-3 py-2 outline-none",
+        class: "txt-small whitespace-pre-wrap px-3 py-2 outline-none",
       },
     },
   });
 
   // A saved post or a reset replaces the text; the shop's own typing is already in.
   useEffect(() => {
-    if (!editor || toPostText(editor.getJSON()) === value) return;
-    editor.commands.setContent(toPostDoc(value), { emitUpdate: false });
+    if (!editor || toPlainText(editor.getJSON()) === value) return;
+    editor.commands.setContent(toPlainDoc(value), { emitUpdate: false });
   }, [editor, value]);
+
+  useEffect(() => {
+    editor?.setEditable(!disabled);
+  }, [editor, disabled]);
 
   return (
     <div
       className={clx(
-        "bg-ui-bg-field shadow-borders-base focus-within:shadow-borders-interactive-with-active flex flex-col rounded-md transition-shadow",
+        "[&_.ProseMirror]:min-h-24 bg-ui-bg-field shadow-borders-base focus-within:shadow-borders-interactive-with-active flex flex-col rounded-md transition-shadow",
         invalid && "shadow-borders-error",
+        disabled && "bg-ui-bg-disabled",
+        className,
       )}
     >
       <EditorContent editor={editor} />

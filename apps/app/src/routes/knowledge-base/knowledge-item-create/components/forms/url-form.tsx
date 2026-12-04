@@ -1,10 +1,11 @@
+import { NoteTextarea } from "@/components/common/note-textarea";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { Form } from "@repo/ui/common-components";
 import type { UseFormReturn } from "react-hook-form";
 import type { KnowledgeItemCreateFormValues } from "../schema";
 import { KB_URL_MAX_PAGES } from "../../../constants";
-import { Textarea, Input } from "@medusajs/ui";
+import { Input } from "@medusajs/ui";
 
 interface UrlFormProps {
   form: UseFormReturn<KnowledgeItemCreateFormValues>;
@@ -75,7 +76,7 @@ export const UrlForm: FC<UrlFormProps> = ({ form }) => {
           <Form.Item>
             <Form.Label optional>{t("knowledge_item.description")}</Form.Label>
             <Form.Control>
-              <Textarea
+              <NoteTextarea
                 {...field}
                 value={field.value as string}
                 placeholder={t("knowledge_item.description_placeholder")}

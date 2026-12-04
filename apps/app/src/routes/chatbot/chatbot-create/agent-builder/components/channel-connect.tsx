@@ -1,8 +1,12 @@
+import { NoteTextarea } from "@/components/common/note-textarea";
 import {
   TELEGRAM_TOKEN_PATTERN,
   TelegramTokenField,
 } from "@/components/channel-connect/telegram-token-field";
-import { isHttpUrl, splitOrigins } from "@/components/channel-connect/website-origins";
+import {
+  isHttpUrl,
+  splitOrigins,
+} from "@/components/channel-connect/website-origins";
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
 import {
   useLinkAccount,
@@ -16,17 +20,36 @@ import { useUISound } from "@/modules/sound";
 import type { Issued } from "@/components/account-connect/issued";
 import { IssuedPanel } from "@/components/account-connect/issued-panel";
 import { XMarkMini } from "@medusajs/icons";
-import { Button, IconButton, Input, Label, Text, Textarea, clx } from "@medusajs/ui";
+import { Button, IconButton, Input, Label, Text, clx } from "@medusajs/ui";
 import type { ChannelId } from "@repo/agent-blueprint";
-import type { AccountGetDetailResponseDto, AccountListResponseDto, ChatbotLinkAccountResponseDto } from "@repo/client";
+import type {
+  AccountGetDetailResponseDto,
+  AccountListResponseDto,
+  ChatbotLinkAccountResponseDto,
+} from "@repo/client";
 import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LinkedAccountRef } from "../builder-state";
-import { CHANNEL_CONNECT, channelOfAccountType, isConnectableAccountType, type OAuthPlatform } from "../channel-accounts";
+import {
+  CHANNEL_CONNECT,
+  channelOfAccountType,
+  isConnectableAccountType,
+  type OAuthPlatform,
+} from "../channel-accounts";
 import { channelIcon } from "./channel-icon";
 
-const GRID_CHANNELS: ChannelId[] = ["messenger", "zalo", "telegram", "website", "instagram", "tiktok", "shopee"];
-const COMING_SOON_CHANNELS = GRID_CHANNELS.filter((c) => CHANNEL_CONNECT[c].kind === "comingSoon");
+const GRID_CHANNELS: ChannelId[] = [
+  "messenger",
+  "zalo",
+  "telegram",
+  "website",
+  "instagram",
+  "tiktok",
+  "shopee",
+];
+const COMING_SOON_CHANNELS = GRID_CHANNELS.filter(
+  (c) => CHANNEL_CONNECT[c].kind === "comingSoon",
+);
 
 // A linked account's platform-typed response, as `useLinkAccount` actually
 // resolves it (see hooks/api/accounts.ts: `res.data.data`). Facebook returns
@@ -34,7 +57,9 @@ const COMING_SOON_CHANNELS = GRID_CHANNELS.filter((c) => CHANNEL_CONNECT[c].kind
 // type only carries `message`/`statusCode`, so this mirrors the accounts
 // create form's own cast rather than inventing a stricter type the client
 // doesn't generate.
-type LinkedAccount = AccountGetDetailResponseDto & { pages?: AccountGetDetailResponseDto[] };
+type LinkedAccount = AccountGetDetailResponseDto & {
+  pages?: AccountGetDetailResponseDto[];
+};
 
 type Props = {
   chatbotId: string;
@@ -47,7 +72,13 @@ type Props = {
 };
 
 export function ChannelConnect({
-  chatbotId, agentName, channels, linkedAccounts, onAccountsLinked, onAccountsUnlinked, onAnswer,
+  chatbotId,
+  agentName,
+  channels,
+  linkedAccounts,
+  onAccountsLinked,
+  onAccountsUnlinked,
+  onAnswer,
 }: Props) {
   const { t } = useTranslation();
   const { accounts: unlinkedAccounts } = useUnlinkAccounts();
@@ -66,7 +97,9 @@ export function ChannelConnect({
   // Accounts the server refused to link because they already belong to
   // another chatbot (fix round 2, item 1: enforced server-side now, not
   // pre-checked against a client-side list that only ever saw one page).
-  const [inUseAccounts, setInUseAccounts] = useState<{ id: string; name: string }[]>([]);
+  const [inUseAccounts, setInUseAccounts] = useState<
+    { id: string; name: string }[]
+  >([]);
   const [expanded, setExpanded] = useState<ChannelId | null>(null);
   const [telegramToken, setTelegramToken] = useState("");
   const [telegramError, setTelegramError] = useState<string | undefined>();
@@ -75,7 +108,12 @@ export function ChannelConnect({
   const [widgetError, setWidgetError] = useState<string | undefined>();
   const [issued, setIssued] = useState<Issued | null>(null);
   const [comingSoon, setComingSoon] = useState<Set<ChannelId>>(
-    () => new Set(channels.filter((c) => COMING_SOON_CHANNELS.includes(c as ChannelId)) as ChannelId[]),
+    () =>
+      new Set(
+        channels.filter((c) =>
+          COMING_SOON_CHANNELS.includes(c as ChannelId),
+        ) as ChannelId[],
+      ),
   );
   const widgetNameId = useId();
   const widgetOriginsId = useId();
@@ -113,7 +151,10 @@ export function ChannelConnect({
    * and nothing was reported skipped either, that's an unexpected response
    * shape, surfaced the same as any other connect failure.
    */
-  const applyLinkResult = (candidates: LinkedAccountRef[], result: ChatbotLinkAccountResponseDto | undefined) => {
+  const applyLinkResult = (
+    candidates: LinkedAccountRef[],
+    result: ChatbotLinkAccountResponseDto | undefined,
+  ) => {
     const linkedIds = new Set(result?.linked ?? []);
     const skipped = result?.skipped ?? [];
     const linked = candidates.filter((c) => linkedIds.has(c.id));
@@ -132,13 +173,25 @@ export function ChannelConnect({
 
   const linkCandidates = async (candidates: LinkedAccountRef[]) => {
     if (!candidates.length) return;
-    const res = await linkChatbotAccount.mutateAsync({ accounts: candidates.map((c) => c.id) });
-    applyLinkResult(candidates, (res.data as A)?.data as ChatbotLinkAccountResponseDto | undefined);
+    const res = await linkChatbotAccount.mutateAsync({
+      accounts: candidates.map((c) => c.id),
+    });
+    applyLinkResult(
+      candidates,
+      (res.data as A)?.data as ChatbotLinkAccountResponseDto | undefined,
+    );
   };
 
-  const linkOAuthAccount = (channel: ChannelId, platform: string, code: string) =>
+  const linkOAuthAccount = (
+    channel: ChannelId,
+    platform: string,
+    code: string,
+  ) =>
     runAccountChange(channel, async () => {
-      const res = await linkAccount.mutateAsync({ code, platform: platform as A });
+      const res = await linkAccount.mutateAsync({
+        code,
+        platform: platform as A,
+      });
       const linked = (res.data as A)?.data as LinkedAccount | null | undefined;
       if (!linked) {
         setError(true);
@@ -173,9 +226,18 @@ export function ChannelConnect({
   // Keyed by every OAuth platform, so a channel switched to oauth without a
   // popup here fails to compile instead of locking the builder.
   const openOAuth: Record<OAuthPlatform, () => void> = {
-    FACEBOOK_ACCOUNT: useOAuthLogin("FACEBOOK_ACCOUNT", oauthHandlers("messenger", "FACEBOOK_ACCOUNT")).handleLinkClick,
-    ZALO_ACCOUNT: useOAuthLogin("ZALO_ACCOUNT", oauthHandlers("zalo", "ZALO_ACCOUNT")).handleLinkClick,
-    INSTAGRAM_ACCOUNT: useOAuthLogin("INSTAGRAM_ACCOUNT", oauthHandlers("instagram", "INSTAGRAM_ACCOUNT")).handleLinkClick,
+    FACEBOOK_ACCOUNT: useOAuthLogin(
+      "FACEBOOK_ACCOUNT",
+      oauthHandlers("messenger", "FACEBOOK_ACCOUNT"),
+    ).handleLinkClick,
+    ZALO_ACCOUNT: useOAuthLogin(
+      "ZALO_ACCOUNT",
+      oauthHandlers("zalo", "ZALO_ACCOUNT"),
+    ).handleLinkClick,
+    INSTAGRAM_ACCOUNT: useOAuthLogin(
+      "INSTAGRAM_ACCOUNT",
+      oauthHandlers("instagram", "INSTAGRAM_ACCOUNT"),
+    ).handleLinkClick,
   };
 
   const handleCardClick = (channel: ChannelId) => {
@@ -208,13 +270,18 @@ export function ChannelConnect({
     }
     setTelegramError(undefined);
     return runAccountChange("telegram", async () => {
-      const res = await linkAccount.mutateAsync({ code: token, platform: "TELEGRAM_BOT" });
+      const res = await linkAccount.mutateAsync({
+        code: token,
+        platform: "TELEGRAM_BOT",
+      });
       const linked = (res.data as A)?.data as LinkedAccount | null | undefined;
       if (!linked) {
         setError(true);
         return;
       }
-      await linkCandidates([{ id: linked.id, type: linked.type, name: linked.name }]);
+      await linkCandidates([
+        { id: linked.id, type: linked.type, name: linked.name },
+      ]);
       setTelegramToken("");
       setExpanded(null);
     });
@@ -229,20 +296,31 @@ export function ChannelConnect({
   const handleWidgetProvision = () => {
     const origins = splitOrigins(widgetOrigins);
     if (!widgetName.trim() || !origins.length || !origins.every(isHttpUrl)) {
-      setWidgetError(t("accounts.create.provision.websiteWidget.originsInvalid"));
+      setWidgetError(
+        t("accounts.create.provision.websiteWidget.originsInvalid"),
+      );
       return;
     }
     setWidgetError(undefined);
     return runAccountChange("website", async () => {
-      const res = await provisionWidget.mutateAsync({ name: widgetName.trim(), allowedOrigins: origins });
+      const res = await provisionWidget.mutateAsync({
+        name: widgetName.trim(),
+        allowedOrigins: origins,
+      });
       // The key is shown only once, so keep it even if linking fails below.
       setIssued({ kind: "WEBSITE_WIDGET", widgetKey: res.widgetKey });
-      await linkCandidates([{ id: res.id, type: "WEBSITE_WIDGET", name: widgetName.trim() }]);
+      await linkCandidates([
+        { id: res.id, type: "WEBSITE_WIDGET", name: widgetName.trim() },
+      ]);
     });
   };
 
   const handleUseExisting = (account: AccountListResponseDto) =>
-    runAccountChange(account.id, () => linkCandidates([{ id: account.id, type: account.type, name: account.name }]));
+    runAccountChange(account.id, () =>
+      linkCandidates([
+        { id: account.id, type: account.type, name: account.name },
+      ]),
+    );
 
   const handleUnlink = (accountId: string) =>
     runAccountChange(accountId, async () => {
@@ -266,13 +344,18 @@ export function ChannelConnect({
       <div className="grid grid-cols-2 gap-2">
         {GRID_CHANNELS.map((channel) => {
           const connect = CHANNEL_CONNECT[channel];
-          const selected = connect.kind === "comingSoon" && comingSoon.has(channel);
-          const connected = linkedAccounts.some((a) => channelOfAccountType(a.type) === channel);
+          const selected =
+            connect.kind === "comingSoon" && comingSoon.has(channel);
+          const connected = linkedAccounts.some(
+            (a) => channelOfAccountType(a.type) === channel,
+          );
           return (
             <button
               key={channel}
               type="button"
-              aria-pressed={connect.kind === "comingSoon" ? selected : undefined}
+              aria-pressed={
+                connect.kind === "comingSoon" ? selected : undefined
+              }
               onClick={() => handleCardClick(channel)}
               disabled={accountsLocked}
               className={clx(
@@ -293,7 +376,10 @@ export function ChannelConnect({
                 </Text>
               ) : (
                 connected && (
-                  <Text size="xsmall" className="text-ui-fg-interactive shrink-0">
+                  <Text
+                    size="xsmall"
+                    className="text-ui-fg-interactive shrink-0"
+                  >
                     {t("agentBuilder.ui.connected")}
                   </Text>
                 )
@@ -344,7 +430,12 @@ export function ChannelConnect({
             disabled={accountsLocked}
             label={t("agentBuilder.ui.telegramTokenLabel")}
           />
-          <Button size="small" isLoading={busy === "telegram"} disabled={accountsLocked && busy !== "telegram"} onClick={handleTelegramConnect}>
+          <Button
+            size="small"
+            isLoading={busy === "telegram"}
+            disabled={accountsLocked && busy !== "telegram"}
+            onClick={handleTelegramConnect}
+          >
             {t("accounts.create.connect.telegram.cta")}
           </Button>
         </div>
@@ -358,7 +449,9 @@ export function ChannelConnect({
             </Label>
             <Input
               id={widgetNameId}
-              placeholder={t("accounts.create.provision.websiteWidget.namePlaceholder")}
+              placeholder={t(
+                "accounts.create.provision.websiteWidget.namePlaceholder",
+              )}
               value={widgetName}
               onChange={(e) => setWidgetName(e.target.value)}
               disabled={accountsLocked}
@@ -368,7 +461,7 @@ export function ChannelConnect({
             <Label htmlFor={widgetOriginsId} size="xsmall" weight="plus">
               {t("agentBuilder.ui.widgetOriginsLabel")}
             </Label>
-            <Textarea
+            <NoteTextarea
               id={widgetOriginsId}
               value={widgetOrigins}
               onChange={(e) => setWidgetOrigins(e.target.value)}
@@ -382,7 +475,12 @@ export function ChannelConnect({
               </Text>
             )}
           </div>
-          <Button size="small" isLoading={busy === "website"} disabled={accountsLocked && busy !== "website"} onClick={handleWidgetProvision}>
+          <Button
+            size="small"
+            isLoading={busy === "website"}
+            disabled={accountsLocked && busy !== "website"}
+            onClick={handleWidgetProvision}
+          >
             {t("accounts.create.provision.cta")}
           </Button>
         </div>
@@ -420,7 +518,9 @@ export function ChannelConnect({
                 isLoading={busy === account.id}
                 disabled={accountsLocked && busy !== account.id}
                 onClick={() => handleUnlink(account.id)}
-                aria-label={t("agentBuilder.ui.unlinkChannel", { name: account.name })}
+                aria-label={t("agentBuilder.ui.unlinkChannel", {
+                  name: account.name,
+                })}
               >
                 <XMarkMini />
               </IconButton>
@@ -429,7 +529,10 @@ export function ChannelConnect({
           {Array.from(comingSoon).map((channel) => {
             const label = t(`agentBuilder.channels.${channel}`);
             return (
-              <div key={channel} className="flex items-center gap-1.5 rounded-full border border-ui-border-base bg-ui-bg-base py-1 pl-2 pr-1">
+              <div
+                key={channel}
+                className="flex items-center gap-1.5 rounded-full border border-ui-border-base bg-ui-bg-base py-1 pl-2 pr-1"
+              >
                 <Text size="xsmall">{label}</Text>
                 <IconButton
                   type="button"
@@ -437,7 +540,9 @@ export function ChannelConnect({
                   size="small"
                   disabled={accountsLocked}
                   onClick={() => handleCardClick(channel)}
-                  aria-label={t("agentBuilder.ui.removeChannel", { name: label })}
+                  aria-label={t("agentBuilder.ui.removeChannel", {
+                    name: label,
+                  })}
                 >
                   <XMarkMini />
                 </IconButton>
@@ -460,7 +565,12 @@ export function ChannelConnect({
       )}
 
       <div className="flex gap-2">
-        <Button size="small" variant="secondary" disabled={accountsLocked} onClick={commit}>
+        <Button
+          size="small"
+          variant="secondary"
+          disabled={accountsLocked}
+          onClick={commit}
+        >
           {t("agentBuilder.ui.connectLater")}
         </Button>
         <Button size="small" disabled={accountsLocked} onClick={commit}>

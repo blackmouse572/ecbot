@@ -1,3 +1,4 @@
+import { PlainTextEditor } from "@/components/common/plain-text-editor";
 import { RouteDrawer, useRouteModal } from "@/components/modals";
 import { KeyboundForm } from "@/components/utils/keybound-form";
 import {
@@ -8,7 +9,7 @@ import {
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { readApiError } from "@/libs/api-error";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Heading, Input, Textarea, toast } from "@medusajs/ui";
+import { Button, Heading, Input, toast } from "@medusajs/ui";
 import { Form, FormSkeleton } from "@repo/ui/common-components";
 import type { FC } from "react";
 import { useForm } from "react-hook-form";
@@ -140,7 +141,12 @@ const SourceEditForm: FC<{ link: TrackedLinkDetailResponseDto }> = ({
                   {t("customerSources.form.greeting")}
                 </Form.Label>
                 <Form.Control>
-                  <Textarea {...field} rows={3} />
+                  <PlainTextEditor
+                    value={field.value ?? ""}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                    label={t("customerSources.form.greeting")}
+                  />
                 </Form.Control>
                 <Form.Hint>{t("customerSources.form.greetingHint")}</Form.Hint>
                 <Form.ErrorMessage />

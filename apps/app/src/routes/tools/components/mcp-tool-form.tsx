@@ -1,4 +1,5 @@
-import { Button, Input, Select, Textarea } from "@medusajs/ui";
+import { NoteTextarea } from "@/components/common/note-textarea";
+import { Button, Input, Select } from "@medusajs/ui";
 import { Form } from "@repo/ui/common-components";
 import type { FC, ReactNode } from "react";
 import { useForm } from "react-hook-form";
@@ -108,7 +109,7 @@ export const McpToolForm: FC<McpToolFormProps> = ({
             <Form.Item>
               <Form.Label>{t("tools.form.description")}</Form.Label>
               <Form.Control>
-                <Textarea
+                <NoteTextarea
                   {...field}
                   rows={3}
                   placeholder={t("tools.form.descriptionPlaceholder")}

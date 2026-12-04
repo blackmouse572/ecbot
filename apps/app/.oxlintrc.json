@@ -10,6 +10,18 @@
       }
     ],
     "no-unexpected-multiline": "error",
-    "typescript/no-empty-object-type": "warn"
+    "typescript/no-empty-object-type": "warn",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "@medusajs/ui",
+            "importNames": ["Textarea"],
+            "message": "Text a customer reads uses PlainTextEditor, text the agent reads uses TipTapEditor, and short team-only text uses NoteTextarea (DESIGN.md, \"Text fields\")."
+          }
+        ]
+      }
+    ]
   }
 }

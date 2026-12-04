@@ -1,3 +1,4 @@
+import { NoteTextarea } from "@/components/common/note-textarea";
 import type { ProductGroupGetResponseDto } from "@/hooks/api/product-groups";
 import {
   DatePicker,
@@ -5,7 +6,6 @@ import {
   Input,
   RadioGroup,
   Text,
-  Textarea,
   clx,
 } from "@medusajs/ui";
 import { I18nProvider } from "@/providers/i18n/i18n-provider";
@@ -145,7 +145,7 @@ export const OrderFormFields: FC<{
           <Form.Item>
             <Form.Label optional>{t("orders.form.note")}</Form.Label>
             <Form.Control>
-              <Textarea
+              <NoteTextarea
                 {...field}
                 rows={3}
                 placeholder={t("orders.form.notePlaceholder")}
