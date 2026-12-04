@@ -1,3 +1,4 @@
+import type { JSONContent } from "@tiptap/react";
 import type {
   MarketingPostGetResponseDto,
   MarketingPostPlatform,
@@ -79,6 +80,33 @@ const pad = (value: number) => String(value).padStart(2, "0");
 /** A datetime-local value on the shop's own clock. */
 export const toLocalInput = (date: Date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+
+/** A day picked on the date picker, keeping the time (9 AM when none yet). */
+export const withPostDay = (value: string, day: Date) =>
+  `${toLocalInput(day).slice(0, 10)}T${value.slice(11, 16) || "09:00"}`;
+
+/** "HH:mm" picked on the time field, keeping the day. */
+export const withPostTime = (value: string, time: string) =>
+  `${value.slice(0, 10)}T${time}`;
+
+/** Post text as editor lines: one paragraph per line, braces left as typed. */
+export const toPostDoc = (text: string): JSONContent => ({
+  type: "doc",
+  content: text.split("\n").map((line) => ({
+    type: "paragraph",
+    content: line ? [{ type: "text", text: line }] : [],
+  })),
+});
+
+/** Editor lines back to the post text. */
+export const toPostText = (doc: JSONContent): string =>
+  (doc.content ?? [])
+    .map((paragraph) =>
+      (paragraph.content ?? [])
+        .map((node) => (node.type === "hardBreak" ? "\n" : (node.text ?? "")))
+        .join(""),
+    )
+    .join("\n");
 
 export const fromPost = (
   post: MarketingPostGetResponseDto,

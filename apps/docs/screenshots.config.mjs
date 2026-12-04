@@ -1234,4 +1234,24 @@ export const shots = [
       },
     ],
   },
+  {
+    name: "marketing-post-channel",
+    path: "/:ws/accounts",
+    setup: async (page) => {
+      await page
+        .getByRole("row")
+        .filter({ hasText: /Telegram/ })
+        .first()
+        .click();
+      await scrollToStart(page, /^(Posting channel|Kênh đăng bài)$/);
+    },
+    marks: [
+      { id: "channels", target: "role=radiogroup", pad: 6 },
+      {
+        id: "add",
+        target: "text=/^(Don't see your channel|Không thấy kênh)/",
+        pad: 4,
+      },
+    ],
+  },
 ];

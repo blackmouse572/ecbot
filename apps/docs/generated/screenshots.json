@@ -979,6 +979,46 @@
       }
     }
   },
+  "marketing-post-channel": {
+    "en": {
+      "src": "/_docs/screenshots/en/marketing-post-channel.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "channels": {
+          "x": 17.36,
+          "y": 64.64,
+          "w": 48.89,
+          "h": 8.62
+        },
+        "add": {
+          "x": 17.5,
+          "y": 73.04,
+          "w": 48.61,
+          "h": 5.51
+        }
+      }
+    },
+    "vi": {
+      "src": "/_docs/screenshots/vi/marketing-post-channel.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "channels": {
+          "x": 17.36,
+          "y": 64.64,
+          "w": 48.89,
+          "h": 8.62
+        },
+        "add": {
+          "x": 17.5,
+          "y": 73.04,
+          "w": 48.61,
+          "h": 5.51
+        }
+      }
+    }
+  },
   "marketing-send": {
     "en": {
       "src": "/_docs/screenshots/en/marketing-send.png",

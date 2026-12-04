@@ -5,6 +5,10 @@ import {
   postProblems,
   toLocalInput,
   toPostBody,
+  toPostDoc,
+  toPostText,
+  withPostDay,
+  withPostTime,
 } from "./utils";
 
 const accounts = [
@@ -120,5 +124,33 @@ describe("fromPost", () => {
         scheduledAt: null,
       } as never).when,
     ).toBe("now");
+  });
+});
+
+describe("post text in the editor", () => {
+  it("keeps every line, the empty ones and any {braces} as typed", () => {
+    const text = "Hộp quà {Tết}\n\nGiảm 15%";
+    expect(toPostText(toPostDoc(text))).toBe(text);
+    expect(toPostDoc("a\n\nb").content).toEqual([
+      { type: "paragraph", content: [{ type: "text", text: "a" }] },
+      { type: "paragraph", content: [] },
+      { type: "paragraph", content: [{ type: "text", text: "b" }] },
+    ]);
+  });
+});
+
+describe("post time picker", () => {
+  it("sets the day and keeps the time already picked", () => {
+    expect(withPostDay("2030-12-09T20:30", new Date(2030, 11, 24))).toBe(
+      "2030-12-24T20:30",
+    );
+  });
+
+  it("starts a new day at 9 AM", () => {
+    expect(withPostDay("", new Date(2030, 11, 24))).toBe("2030-12-24T09:00");
+  });
+
+  it("sets the time and keeps the day", () => {
+    expect(withPostTime("2030-12-09T20:30", "07:15")).toBe("2030-12-09T07:15");
   });
 });

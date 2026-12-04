@@ -964,6 +964,21 @@
         "drawerTitle": "Chọn agent",
         "noneAvailable": "Chưa có agent nào",
         "loadFailed": "Không tải được danh sách agent. Hãy thử lại."
+      },
+      "telegramPost": {
+        "title": "Kênh đăng bài",
+        "description": "Bài đăng gửi tới Telegram sẽ lên kênh này.",
+        "empty": "Bot chưa đăng được vào kênh nào.",
+        "private": "Kênh riêng tư, bài không có link công khai",
+        "addMore": "Không thấy kênh của bạn? Thêm {{bot}} làm quản trị viên của kênh, có quyền Đăng tin. Kênh sẽ hiện ở đây sau vài giây.",
+        "steps": {
+          "open": "Mở kênh Telegram của bạn, chọn <b>Quản trị viên</b>.",
+          "add": "Thêm <b>{{bot}}</b> và bật quyền <b>Đăng tin</b>.",
+          "wait": "Kênh sẽ hiện ở đây sau vài giây. Trang này tự cập nhật."
+        },
+        "readd": "Bot đã là quản trị viên từ trước khi bạn kết nối? Hãy gỡ bot khỏi quản trị viên rồi thêm lại, để Telegram báo cho Ecbot biết kênh này.",
+        "saved": "Đã đổi kênh.",
+        "failed": "Chưa đổi được kênh. Vui lòng thử lại."
       }
     },
     "imports": {
@@ -4316,7 +4331,8 @@
         "failed": "Chưa xoá được bài. Vui lòng thử lại."
       },
       "noRecordsTitle": "Chưa có bài đăng",
-      "noRecordsMessage": "Bài bạn viết hoặc duyệt sẽ hiện ở đây, kèm kết quả từng tài khoản."
+      "noRecordsMessage": "Bài bạn viết hoặc duyệt sẽ hiện ở đây, kèm kết quả từng tài khoản.",
+      "chooseChannel": "Chọn kênh"
     },
     "sends": {
       "navTitle": "Đã gửi",
@@ -4594,13 +4610,13 @@
         "failed": "Chưa tải được {{name}}, bạn thử ảnh khác nhé."
       },
       "accounts": "Đăng lên",
-      "accountsHint_other": "Đã chọn {{count}} trong {{total}} tài khoản. Zalo OA và TikTok sắp có.",
       "noAccounts": "Chưa có Trang Facebook, Instagram, Threads hay Telegram nào. Kết nối trong Kênh trước nhé.",
       "when": {
         "label": "Thời gian đăng",
         "now": "Đăng ngay",
         "later": "Lên lịch",
-        "at": "Ngày giờ đăng"
+        "at": "Ngày giờ đăng",
+        "time": "Giờ"
       },
       "preview": {
         "title": "Xem trước",
