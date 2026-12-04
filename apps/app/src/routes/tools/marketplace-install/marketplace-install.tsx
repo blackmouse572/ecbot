@@ -75,7 +75,11 @@ export const MarketplaceInstall = () => {
           toast.error(t("tools.marketplace.installErrorToast"));
           return;
         }
-        if (agentId) await enableToolOnChatbot({ toolId, body: {} });
+        if (agentId) {
+          await enableToolOnChatbot({ toolId, body: {} }).catch(() =>
+            toast.error(t("tools.create.attachError")),
+          );
+        }
         toast.success(t("tools.marketplace.installSuccessToast"));
         navigate(`/${workspaceSlug}/tools/${toolId}`);
         return;

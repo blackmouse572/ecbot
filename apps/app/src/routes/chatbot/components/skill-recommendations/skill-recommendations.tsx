@@ -53,24 +53,27 @@ export const SkillRecommendations: FC<Props> = ({
       return next;
     });
 
+  // Each template is tried on its own, so one failure does not stop the
+  // rest. With none added the step stays open to try again.
   const add = async () => {
     setAdding(true);
     let added = 0;
-    try {
-      for (const template of ticked) {
+    for (const template of ticked) {
+      try {
         const res = await cloneSkill(template.id);
         const skillId = (res?.data as A)?.data?.id as string | undefined;
         if (!skillId) continue;
         await attachSkillToChatbot({ skillId });
         added++;
+      } catch {
+        // Counted below as not added.
       }
-      toast.success(t("skillRecommendations.added", { count: added }));
-    } catch {
-      toast.error(t("skillRecommendations.addFailed"));
-    } finally {
-      setAdding(false);
-      onDone(added);
     }
+    setAdding(false);
+    if (added < ticked.length) toast.error(t("skillRecommendations.addFailed"));
+    if (added === 0) return;
+    toast.success(t("skillRecommendations.added", { count: added }));
+    onDone(added);
   };
 
   return (

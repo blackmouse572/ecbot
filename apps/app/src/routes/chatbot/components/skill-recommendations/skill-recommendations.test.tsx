@@ -42,7 +42,9 @@ vi.mock("@/hooks/api/skills", () => ({
   useCloneSkill: () => ({ cloneSkill }),
   useAttachSkillToChatbot: () => ({ attachSkillToChatbot }),
 }));
+let installed: { source: Record<string, string> }[] = [];
 vi.mock("@/hooks/api/tools", () => ({
+  useListTools: () => ({ tools: installed, isLoading: false }),
   useGetToolkitDetail: (_w: string, slug: string) => ({
     toolkit: { name: "Google Calendar", meta: { logo: "" } },
     isLoading: false,
@@ -76,6 +78,7 @@ const renderList = (onDone = vi.fn()) => {
 describe("SkillRecommendations", () => {
   beforeEach(() => {
     attached = [];
+    installed = [];
     cloneSkill.mockClear();
     attachSkillToChatbot.mockClear();
   });
@@ -126,5 +129,35 @@ describe("SkillRecommendations", () => {
     await userEvent.click(screen.getByRole("button", { name: "actions.skip" }));
     expect(onDone).toHaveBeenCalledWith(0);
     expect(cloneSkill).not.toHaveBeenCalled();
+  });
+
+  it("keeps going past a skill that fails and stays open when none was added", async () => {
+    cloneSkill.mockRejectedValueOnce(new Error("down"));
+    const onDone = renderList();
+    await userEvent.click(
+      screen.getByRole("button", { name: "skillRecommendations.add:3" }),
+    );
+    await waitFor(() => expect(onDone).toHaveBeenCalledWith(2));
+    expect(cloneSkill).toHaveBeenCalledTimes(3);
+
+    cloneSkill.mockRejectedValue(new Error("down"));
+    const stuck = vi.fn();
+    renderList(stuck);
+    await userEvent.click(
+      screen.getAllByRole("button", { name: "skillRecommendations.add:3" })[1]!,
+    );
+    await waitFor(() => expect(cloneSkill).toHaveBeenCalledTimes(6));
+    expect(stuck).not.toHaveBeenCalled();
+    cloneSkill.mockImplementation(async (id: string) => ({
+      data: { data: { id: `w-${id}` } },
+    }));
+  });
+
+  it("leaves out a tool the workspace already connected", () => {
+    installed = [{ source: { kind: "COMPOSIO", toolkit: "googlecalendar" } }];
+    renderList();
+    expect(
+      screen.queryByRole("link", { name: "skillRecommendations.connect" }),
+    ).not.toBeInTheDocument();
   });
 });

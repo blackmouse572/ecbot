@@ -1,6 +1,7 @@
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { SkillRecommendations } from "@/routes/chatbot/components/skill-recommendations/skill-recommendations";
 import { useSkillRecommendations } from "@/routes/chatbot/components/skill-recommendations/use-skill-recommendations";
+import { Skeleton } from "@medusajs/ui";
 import { Message, MessageContent } from "@repo/ui/common-components";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -31,14 +32,17 @@ export function RecommendationsTurn({
   }, [nothing, state.recommended, dispatch]);
 
   if (!state.profile || state.recommended === -1) return null;
-  if (state.recommended === null && (isLoading || nothing)) return null;
+  if (state.recommended === null && nothing) return null;
 
   return (
     <div className="flex flex-col gap-4">
       <Message from="assistant">
         <MessageContent className="flex w-full max-w-[520px] flex-col items-start gap-3">
           {t("skillRecommendations.intro")}
-          {state.recommended === null && (
+          {state.recommended === null && isLoading && (
+            <Skeleton className="h-24 w-full rounded-lg" />
+          )}
+          {state.recommended === null && !isLoading && (
             <SkillRecommendations
               workspace={workspaceSlug}
               chatbotId={chatbotId}
