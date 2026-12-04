@@ -9,7 +9,7 @@ describe("buildSuggestQuestions", () => {
     const q = buildSuggestQuestions();
     const businessType = q.business_type as { type: string; criteria: object };
     expect(businessType.type).toBe("choice");
-    expect(Object.keys(businessType.criteria)).toHaveLength(21);
+    expect(Object.keys(businessType.criteria)).toHaveLength(22);
     const goalTakeOrders = q["goal__take_orders"] as { type: string };
     expect(goalTakeOrders.type).toBe("noul");
     const ruleNoMedicalAdvice = q["rule__no_medical_advice"] as { type: string };

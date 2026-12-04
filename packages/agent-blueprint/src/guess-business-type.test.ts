@@ -13,6 +13,9 @@ describe("guessBusinessType", () => {
     ["Trung tâm tiếng Anh cho trẻ em", "education"],
     ["Homestay ở Hội An, khách hỏi giá phòng", "hotel"],
     ["Phòng gym và lớp yoga", "fitness"],
+    ["Bên mình nhận sét ads + lo page, content, edit media bài qc", "agency"],
+    ["Agency chạy quảng cáo Facebook cho shop", "agency"],
+    ["A marketing agency that runs ads for small shops", "agency"],
   ])("%s", (text, type) => {
     expect(guessBusinessType(text)).toBe(type);
   });

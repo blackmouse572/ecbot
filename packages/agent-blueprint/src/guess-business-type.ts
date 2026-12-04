@@ -13,6 +13,7 @@ const KEYWORDS: [BusinessTypeId, RegExp][] = [
   ["fitness", /\bgym\b|\byoga\b|fitness|thể hình|pilates/iu],
   ["real_estate", /bất động sản|real estate|căn hộ dự án/iu],
   ["travel", /du lịch|\btours?\b|travel agency|lữ hành/iu],
+  ["agency", /chạy (?:ads|quảng cáo)|s[ée]t (?:up )?ads|setup ads|\bagency\b|\bmarketing\b|thiết kế (?:logo|web|website|bộ nhận diện)|dịch vụ kế toán/iu],
   ["automotive", /ô tô|xe máy|garage|gara|showroom xe|car dealer/iu],
 ];
 

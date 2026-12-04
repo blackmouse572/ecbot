@@ -14,6 +14,7 @@ export const BUSINESS_TYPES = [
   { id: "finance", promptLabel: "insurance and finance advisory", mode: "detailed", personal: false },
   { id: "home_services", promptLabel: "home services and interior business", mode: "simple", personal: false },
   { id: "studio_events", promptLabel: "photo studio and events business", mode: "simple", personal: false },
+  { id: "agency", promptLabel: "service agency (marketing, ads, design, consulting or similar)", mode: "simple", personal: false },
   { id: "health_foods", promptLabel: "health foods and supplements shop", mode: "simple", personal: false },
   { id: "personal_scheduling", promptLabel: "scheduling assistant", mode: "simple", personal: true },
   { id: "personal_email", promptLabel: "email assistant", mode: "simple", personal: true },

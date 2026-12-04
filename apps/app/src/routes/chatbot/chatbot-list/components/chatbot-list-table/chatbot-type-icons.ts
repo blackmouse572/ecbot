@@ -9,6 +9,7 @@ import {
   IconMail,
   IconSearch,
   IconSparkles,
+  IconSpeakerphone,
   IconBarbell,
   IconBook,
   IconBuildingSkyscraper,
@@ -51,6 +52,7 @@ export const CHATBOT_TYPE_ICON_COMPONENTS = {
   IconMail,
   IconSearch,
   IconSparkles,
+  IconSpeakerphone,
 };
 
 export type ChatbotTypeIconName = keyof typeof CHATBOT_TYPE_ICON_COMPONENTS;
