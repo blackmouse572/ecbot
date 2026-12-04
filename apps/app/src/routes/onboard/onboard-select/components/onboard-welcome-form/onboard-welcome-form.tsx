@@ -2,6 +2,7 @@ import { useTrackOnce } from "@/analytics/use-track-once";
 import { useLogout } from "@/hooks/api";
 import { useCreateWorkspace } from "@/hooks/api/workspace";
 import { readApiError } from "@/libs/api-error";
+import { ENTER_LIFT_180 } from "@/libs/motion";
 import { ROUTES } from "@/routes/constants";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { businessTypeIcon } from "@/routes/chatbot/chatbot-create/agent-builder/components/business-type-icon";
@@ -34,13 +35,10 @@ type Props = {
 const slugOf = (res: unknown) =>
   (res as { data?: { data?: { slug?: string } } })?.data?.data?.slug;
 
-// First-run entrance: the three visual blocks settle in 180ms ease-out, 60ms
-// apart. `starting:` runs it without JS; reduced motion keeps the fade and
-// drops the 6px lift. Matches the builder's question entrance.
+// The onboarding blocks add a reduced-motion delay reset on top of the shared
+// entrance so the 60ms stagger disappears under reduced motion.
 const BLOCK_ENTRANCE = clx(
-  "transition-[opacity,transform] duration-[180ms] ease-out",
-  "starting:opacity-0 starting:translate-y-1.5",
-  "motion-reduce:starting:translate-y-0",
+  ENTER_LIFT_180,
   "motion-reduce:[transition-delay:0ms]",
 );
 

@@ -1,0 +1,10 @@
+/**
+ * First-run entrance shared by the onboarding welcome blocks and the agent
+ * builder's current question: fade + 6px lift over 180ms ease-out. `starting:`
+ * runs it without JS; reduced motion keeps the fade and drops the lift.
+ *
+ * Tailwind v4 compiles `translate-*` to the standalone `translate` property,
+ * so the transition must list `translate`, not `transform`.
+ */
+export const ENTER_LIFT_180 =
+  "transition-[opacity,translate] duration-[180ms] ease-out starting:opacity-0 starting:translate-y-1.5 motion-reduce:starting:translate-y-0";
