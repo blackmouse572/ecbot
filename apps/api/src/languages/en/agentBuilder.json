@@ -4,5 +4,8 @@
     },
     "warm": {
         "success": "The AI service is awake"
+    },
+    "suggestTools": {
+        "success": "Tool suggestions are ready"
     }
 }

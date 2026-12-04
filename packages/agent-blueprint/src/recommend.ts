@@ -71,7 +71,7 @@ export function recommendSkills(profile: AgentProfile): string[] {
 }
 
 /** Marketplace tools worth connecting for a new agent's jobs. */
-export function recommendTools(profile: AgentProfile): string[] {
+export function recommendTools(profile: Pick<AgentProfile, "goals">): string[] {
   return roundRobin(
     profile.goals.map((g) => TOOLS[g] ?? []),
     MAX_TOOLS,

@@ -4,5 +4,8 @@
     },
     "warm": {
         "success": "Dịch vụ AI đã sẵn sàng"
+    },
+    "suggestTools": {
+        "success": "Đã có gợi ý công cụ"
     }
 }
