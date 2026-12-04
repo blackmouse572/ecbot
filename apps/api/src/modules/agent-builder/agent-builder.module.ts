@@ -12,7 +12,7 @@ import { AiDecisionService } from './services/ai-decision.service';
         AgentBuilderService,
         AgentBuilderToolsService,
     ],
-    exports: [AgentBuilderService, AiDecisionService],
+    exports: [AgentBuilderService, AgentBuilderToolsService, AiDecisionService],
     controllers: [], // per project convention, controllers register in routes.{access}.module.ts
 })
 export class AgentBuilderModule {}
