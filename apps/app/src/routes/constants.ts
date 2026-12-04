@@ -42,6 +42,7 @@ export const ROUTES = {
   // Generic OAuth popup callback — :platform is cosmetic (facebook, zalo, …);
   // the callback page reads code/error from the query and postMessages back.
   AccountCallback: "auth/:platform/callback",
+  McpConnect: "mcp/connect",
   Onboard: "onboard",
   OnboardJoin: "join",
   OnboardCreate: "create",

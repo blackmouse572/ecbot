@@ -4744,5 +4744,22 @@
     "usesAnswer": "I use: {{list}}",
     "usesAnswerNone": "I don't use any software yet",
     "findMore": "Find other tools"
+  },
+  "mcpConnect": {
+    "title": "{{client}} wants to connect to Ecbot",
+    "unknownClient": "An AI assistant",
+    "description": "The assistant will work in the workspaces you choose, with exactly your permissions in each.",
+    "workspaces": "Workspace",
+    "selected": "{{count}} selected",
+    "noWorkspace": "You can't create API keys in any workspace yet, so an assistant can't be connected.",
+    "canDo": "The assistant will be able to",
+    "canDoRole": "See and change what your role allows in each chosen workspace, nothing more.",
+    "canDoAsk": "Ask you before messaging customers or publishing posts.",
+    "switchAccount": "Switch account",
+    "allow": "Allow",
+    "warning": "Only allow this if you just added Ecbot to your assistant yourself.",
+    "warningHost": "Only allow this if you just added Ecbot to your assistant yourself. Access will be sent to {{host}}.",
+    "invalidLink": "This link is incomplete. Connect again from your assistant.",
+    "error": "Couldn't connect. Please try again."
   }
 }
