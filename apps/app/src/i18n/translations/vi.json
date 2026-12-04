@@ -4695,6 +4695,12 @@
       "hubspot": "Lưu khách quan tâm vào CRM",
       "gmail": "Đọc và soạn email",
       "notion": "Ghi việc cần làm và ghi chú"
-    }
+    },
+    "usesAsk": "Shop đang quản lý đơn, kho hoặc lịch hẹn bằng gì? Mình sẽ tìm công cụ phù hợp để agent dùng được luôn.",
+    "usesNone": "Chưa dùng gì",
+    "usesOther": "Hoặc gõ tên phần mềm, ví dụ: Sapo, sổ tay...",
+    "usesAnswer": "Tôi đang dùng: {{list}}",
+    "usesAnswerNone": "Tôi chưa dùng phần mềm nào",
+    "findMore": "Tìm công cụ khác"
   }
 }

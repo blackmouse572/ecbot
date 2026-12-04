@@ -1,3 +1,4 @@
+import { useSuggestTools } from "@/hooks/api/agent-builder";
 import { useChatbotSkills, useListSkills } from "@/hooks/api/skills";
 import { useListTools } from "@/hooks/api/tools";
 import {
@@ -17,9 +18,17 @@ const toolkitOf = (source: unknown) => {
   return typeof slug === "string" ? slug : undefined;
 };
 
+/** What the builder learned about the shop, for the AI to pick its tools. */
+export type ShopAnswers = {
+  /** What the owner manages orders, stock or appointments with ("" = nothing). */
+  uses: string;
+  description?: string | null;
+};
+
 /**
  * The skill templates and marketplace tools suggested for an agent, from
- * its jobs. A template this workspace's catalog lacks is left out, and so is
+ * its jobs. With `shop`, the AI picks the tools from what the shop uses;
+ * without it they come from a fixed map by job. A template this workspace's catalog lacks is left out, and so is
  * one the agent already has, and a tool the workspace already installed.
  *
  * A copy keeps no link to its template, so "already has" compares names in
@@ -30,6 +39,7 @@ export function useSkillRecommendations(
   workspace: string,
   chatbotId: string,
   profile: AgentProfile | null,
+  shop?: ShopAnswers,
 ) {
   const templates = useListSkills(workspace, TEMPLATES, {
     enabled: !!profile,
@@ -39,6 +49,16 @@ export function useSkillRecommendations(
   });
 
   const installed = useListTools(workspace, TOOLS, { enabled: !!profile });
+  const picked = useSuggestTools(
+    workspace,
+    {
+      businessType: profile?.businessType ?? "",
+      goals: profile?.goals ?? [],
+      uses: shop?.uses ?? "",
+      ...(shop?.description ? { description: shop.description } : {}),
+    },
+    { enabled: !!profile && !!shop },
+  );
 
   const have = new Set(
     attached.chatbotSkills.map((s) => s.name.trim().toLowerCase()),
@@ -54,14 +74,21 @@ export function useSkillRecommendations(
   const connected = new Set(
     (installed.tools ?? []).map((tool) => toolkitOf(tool.source)),
   );
-  const tools = profile
-    ? recommendTools(profile).filter((slug) => !connected.has(slug))
-    : [];
+  const suggested = !profile
+    ? []
+    : shop
+      ? picked.tools
+      : recommendTools(profile).map((slug) => ({ slug, reason: "" }));
+  const tools = suggested.filter((tool) => !connected.has(tool.slug));
 
   return {
     skills,
     tools,
-    isLoading: templates.isLoading || attached.isLoading || installed.isLoading,
+    isLoading:
+      templates.isLoading ||
+      attached.isLoading ||
+      installed.isLoading ||
+      (!!shop && picked.isLoading),
     isError: templates.isError || attached.isError,
   };
 }

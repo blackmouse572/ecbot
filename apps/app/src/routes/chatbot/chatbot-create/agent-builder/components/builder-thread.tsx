@@ -21,6 +21,7 @@ import {
   asksActivation,
   awaitsActivation,
   awaitsRecommendations,
+  awaitsUses,
   currentStep,
   isComplete,
   questionGroups,
@@ -30,6 +31,7 @@ import {
 import type { AgentBuilderController } from "../use-agent-builder";
 import { ActivationAsk } from "./activation-ask";
 import { RecommendationsTurn } from "./recommendations-turn";
+import { UsesTurn } from "./uses-turn";
 import { AnswerMessage } from "./answer-message";
 import { ChannelsAnswer } from "./channels-answer";
 import { Hero } from "./hero";
@@ -294,7 +296,10 @@ export function BuilderThread(builder: AgentBuilderController) {
                           QUESTION_ENTRANCE,
                         )}
                       >
-                        <RecommendationsTurn {...builder} />
+                        <UsesTurn {...builder} />
+                        {!awaitsUses(state) && (
+                          <RecommendationsTurn {...builder} />
+                        )}
                         {!awaitsRecommendations(state) && (
                           <ActivationAsk {...builder} />
                         )}

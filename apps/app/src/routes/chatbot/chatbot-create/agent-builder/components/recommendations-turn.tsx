@@ -8,8 +8,8 @@ import { useTranslation } from "react-i18next";
 import type { AgentBuilderController } from "../use-agent-builder";
 
 /**
- * Asked right before the ask to activate: the skills and tools suggested for
- * the jobs the owner picked. Passes on by itself when there is nothing to
+ * Asked right before the ask to activate: the skills suggested for the jobs
+ * the owner picked, and the tools the AI picked from what the shop uses. Passes on by itself when there is nothing to
  * suggest. The answer stays in the thread.
  */
 export function RecommendationsTurn({
@@ -19,10 +19,12 @@ export function RecommendationsTurn({
   const { t } = useTranslation();
   const { workspaceSlug } = useWorkspaceParams();
   const chatbotId = state.chatbotId ?? "";
+  const shop = { uses: state.uses ?? "", description: state.describeText };
   const { skills, tools, isLoading, isError } = useSkillRecommendations(
     workspaceSlug,
     chatbotId,
     state.profile,
+    shop,
   );
   const nothing = !isLoading && (isError || (!skills.length && !tools.length));
 
@@ -48,6 +50,7 @@ export function RecommendationsTurn({
               chatbotId={chatbotId}
               profile={state.profile}
               skippable
+              shop={shop}
               onDone={(added) => dispatch({ type: "recommended", added })}
             />
           )}

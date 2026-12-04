@@ -207,6 +207,12 @@ async function answerUntilChannels() {
   await screen.findByRole("button", { name: "agentBuilder.ui.connectLater" });
 }
 
+// Before the suggestions, the builder asks what the shop already uses.
+async function skipUses() {
+  await screen.findByText("skillRecommendations.usesAsk");
+  await userEvent.click(screen.getByRole("button", { name: "actions.skip" }));
+}
+
 // The draft is created once agentName (step 3) is answered: businessName,
 // then agentName, both text questions that answerCurrent fills with "Lotus".
 async function answerToAgentName() {
@@ -338,6 +344,7 @@ describe("AgentBuilder", () => {
       await userEvent.click(
         screen.getByRole("button", { name: "agentBuilder.ui.connectLater" }),
       );
+      await skipUses();
 
       expect(
         await screen.findByText("agentBuilder.ui.activateAsk"),
@@ -376,6 +383,7 @@ describe("AgentBuilder", () => {
       await userEvent.click(
         screen.getByRole("button", { name: "agentBuilder.ui.connectLater" }),
       );
+      await skipUses();
 
       expect(
         await screen.findByText("skillRecommendations.intro"),
@@ -420,6 +428,7 @@ describe("AgentBuilder", () => {
       await userEvent.click(
         screen.getByRole("button", { name: "agentBuilder.ui.connectLater" }),
       );
+      await skipUses();
 
       await userEvent.click(
         await screen.findByRole("button", {

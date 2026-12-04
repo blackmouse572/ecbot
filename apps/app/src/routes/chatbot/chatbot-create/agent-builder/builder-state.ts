@@ -37,6 +37,9 @@ export type BuilderState = {
   // How many suggested skills the owner added before the ask to activate
   // (0 = skipped, -1 = nothing to suggest), or null while not answered.
   recommended: number | null;
+  // What the owner said the shop manages orders, stock or appointments
+  // with ("" = nothing), or null while not answered. Picks the tools.
+  uses: string | null;
   // The accounts currently linked to this draft, tracked locally (not just
   // ids) so both the channels answer and the answered summary can be
   // derived synchronously right after a link/unlink, without waiting on a
@@ -71,6 +74,7 @@ export type BuilderAction =
   | { type: "finished" }
   | { type: "activateLater" }
   | { type: "recommended"; added: number }
+  | { type: "uses"; uses: string }
   | { type: "accountsLinked"; accounts: LinkedAccountRef[] }
   | { type: "accountsUnlinked"; ids: string[] };
 
@@ -88,6 +92,7 @@ export const initialBuilderState: BuilderState = {
   finished: false,
   activateLater: false,
   recommended: null,
+  uses: null,
   linkedAccounts: [],
 };
 
@@ -164,6 +169,12 @@ export function asksActivation(state: BuilderState): boolean {
  * are not answered yet. */
 export function awaitsRecommendations(state: BuilderState): boolean {
   return asksActivation(state) && state.recommended === null && !state.finished;
+}
+
+/** What the shop already uses is asked, before the suggestions, and not
+ * answered yet. */
+export function awaitsUses(state: BuilderState): boolean {
+  return asksActivation(state) && state.uses === null && !state.finished;
 }
 
 /** The ask is shown and not answered yet: the next question waits. */
@@ -302,6 +313,8 @@ export function builderReducer(
       return { ...state, activateLater: true };
     case "recommended":
       return { ...state, recommended: action.added };
+    case "uses":
+      return { ...state, uses: action.uses };
     case "accountsLinked": {
       const existingIds = new Set(state.linkedAccounts.map((a) => a.id));
       const additions = action.accounts.filter((a) => !existingIds.has(a.id));

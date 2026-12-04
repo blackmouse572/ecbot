@@ -4,6 +4,7 @@ import {
   activationAnchor,
   asksActivation,
   awaitsRecommendations,
+  awaitsUses,
   builderReducer,
   currentStep,
   initialBuilderState,
@@ -460,5 +461,32 @@ describe("recommendations", () => {
     expect(awaitsRecommendations({ ...ready(), source: "hydrate" })).toBe(
       false,
     );
+  });
+});
+
+// What the shop already uses is asked first, so the tools follow it.
+describe("software the shop uses", () => {
+  const ready = (): BuilderState => ({
+    ...answerAllUntil(started(), (s) => currentStep(s) === null),
+    chatbotId: "c1",
+  });
+
+  it("is asked before the suggestions and keeps the answer", () => {
+    expect(awaitsUses(ready())).toBe(true);
+    const answered = builderReducer(ready(), {
+      type: "uses",
+      uses: "KiotViet",
+    });
+    expect(awaitsUses(answered)).toBe(false);
+    expect(answered.uses).toBe("KiotViet");
+  });
+
+  it("asks again after a restart", () => {
+    const answered = builderReducer(ready(), { type: "uses", uses: "" });
+    expect(builderReducer(answered, { type: "restart" }).uses).toBeNull();
+  });
+
+  it("is never asked of a reopened agent", () => {
+    expect(awaitsUses({ ...ready(), source: "hydrate" })).toBe(false);
   });
 });

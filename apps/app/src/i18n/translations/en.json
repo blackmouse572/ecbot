@@ -4689,6 +4689,12 @@
       "hubspot": "Save leads to your CRM",
       "gmail": "Read and draft email",
       "notion": "Keep tasks and notes"
-    }
+    },
+    "usesAsk": "What does the shop use to manage orders, stock or appointments? I will find tools your agent can use right away.",
+    "usesNone": "Nothing yet",
+    "usesOther": "Or type the name of your software, for example Sapo or a notebook",
+    "usesAnswer": "I use: {{list}}",
+    "usesAnswerNone": "I don't use any software yet",
+    "findMore": "Find other tools"
   }
 }

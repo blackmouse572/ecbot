@@ -6,7 +6,13 @@ import { Button, Text } from "@medusajs/ui";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
-type Props = { workspace: string; chatbotId: string; slug: string };
+type Props = {
+  workspace: string;
+  chatbotId: string;
+  slug: string;
+  /** Why it fits this shop; the toolkit's own line when empty. */
+  reason?: string;
+};
 
 /**
  * One suggested marketplace tool. Connecting opens its install page in a new
@@ -17,6 +23,7 @@ export const RecommendedToolRow: FC<Props> = ({
   workspace,
   chatbotId,
   slug,
+  reason,
 }) => {
   const { t } = useTranslation();
   const { toolkit, isLoading, isError } = useGetToolkitDetail(workspace, slug);
@@ -35,7 +42,8 @@ export const RecommendedToolRow: FC<Props> = ({
           {toolkit.name}
         </Text>
         <Text size="xsmall" leading="compact" className="text-ui-fg-subtle">
-          {t(`skillRecommendations.tools.${slug}`, { defaultValue: "" })}
+          {reason ||
+            t(`skillRecommendations.tools.${slug}`, { defaultValue: "" })}
         </Text>
       </div>
       <Button size="small" variant="secondary" asChild>

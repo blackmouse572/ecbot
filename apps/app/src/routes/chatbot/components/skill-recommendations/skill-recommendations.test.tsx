@@ -52,6 +52,20 @@ vi.mock("@/hooks/api/tools", () => ({
   }),
 }));
 
+const suggestTools = vi.fn();
+vi.mock("@/hooks/api/agent-builder", () => ({
+  useSuggestTools: (...args: unknown[]) => {
+    suggestTools(...args);
+    const enabled = (args[2] as { enabled?: boolean } | undefined)?.enabled;
+    return {
+      tools: enabled
+        ? [{ slug: "googlecalendar", reason: "Xếp lịch hẹn vào lịch của shop" }]
+        : [],
+      isLoading: false,
+    };
+  },
+}));
+
 import { SkillRecommendations } from "./skill-recommendations";
 
 // A beauty salon books appointments.
@@ -60,7 +74,10 @@ const profile = {
   goals: ["book_appointments" as const],
 };
 
-const renderList = (onDone = vi.fn()) => {
+const renderList = (
+  onDone = vi.fn(),
+  shop?: { uses: string; description?: string },
+) => {
   render(
     <MemoryRouter>
       <SkillRecommendations
@@ -69,6 +86,7 @@ const renderList = (onDone = vi.fn()) => {
         profile={profile}
         onDone={onDone}
         skippable
+        shop={shop}
       />
     </MemoryRouter>,
   );
@@ -159,5 +177,23 @@ describe("SkillRecommendations", () => {
     expect(
       screen.queryByRole("link", { name: "skillRecommendations.connect" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("shows the tools the AI picked from what the shop uses, with why", () => {
+    renderList(vi.fn(), { uses: "Google Calendar" });
+    expect(suggestTools).toHaveBeenCalledWith(
+      "ws",
+      expect.objectContaining({
+        businessType: "beauty",
+        uses: "Google Calendar",
+      }),
+      { enabled: true },
+    );
+    expect(
+      screen.getByText("Xếp lịch hẹn vào lịch của shop"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "skillRecommendations.findMore" }),
+    ).toHaveAttribute("href", "/ws/tools/marketplace?agent=bot-1");
   });
 });
