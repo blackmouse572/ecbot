@@ -18,6 +18,42 @@ export class ConversationRepository extends DatabaseRepository<ConversationEntit
         super(em, ConversationEntity);
     }
 
+    /**
+     * Deletes a channel's conversations and every row that hangs off them,
+     * children first (messages and follow-ups keep a non-cascading FK).
+     * Orders stay, without their link. Each statement selects by account_id,
+     * so it binds one parameter however big the channel is, and also catches
+     * a conversation created while the delete runs. Pass the transaction's
+     * EntityManager. Returns the deleted conversation ids.
+     */
+    async deleteByAccount(
+        accountId: string,
+        tem: EntityManager
+    ): Promise<string[]> {
+        const ofAccount = `SELECT id FROM "conversations" WHERE "account_id" = ?`;
+        await tem.execute(
+            `UPDATE "orders" SET "conversation_id" = NULL WHERE "conversation_id" IN (${ofAccount})`,
+            [accountId]
+        );
+        for (const table of [
+            'tool_invocations',
+            'conversation_activities',
+            'followups',
+            'conversation_reads',
+            'messages',
+        ]) {
+            await tem.execute(
+                `DELETE FROM "${table}" WHERE "conversation_id" IN (${ofAccount})`,
+                [accountId]
+            );
+        }
+        const rows: { id: string }[] = await tem.execute(
+            `DELETE FROM "conversations" WHERE "account_id" = ? RETURNING "id"`,
+            [accountId]
+        );
+        return rows.map(r => r.id);
+    }
+
     async findByChatbotAccountSender(
         chatbotId: string,
         accountId: string,
@@ -272,8 +308,8 @@ export class ConversationRepository extends DatabaseRepository<ConversationEntit
                 AND cb.workspace_id = ?::uuid
                 AND m.direction = ?
                 AND conv.deleted_at IS NULL
-                -- Chats left on a page unlinked before deleting a channel
-                -- removed them: nothing can be sent through it.
+                -- Chats on a page unlinked before 2026-12-04 can still
+                -- exist; nothing can be sent through it.
                 AND a.deleted_at IS NULL
                 ${accountIds ? 'AND conv.account_id IN (?)' : ''}
             ORDER BY cp.customer_id, a.type, m.date_sent DESC

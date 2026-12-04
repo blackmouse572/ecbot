@@ -1,5 +1,6 @@
 import { AccountTelegramChannelService } from './services/account-telegram-channel.service';
 import { AwsModule } from '@app/modules/aws/aws.module';
+import { ConversationRepositoryModule } from '@app/modules/conversation/repository/conversation.repository.module';
 import { OAuthModule } from '@app/common/oauth/oauth.module';
 import { AccountRepositoryModule } from '@app/modules/account/repository/account.repository.module';
 import { AccountService } from '@app/modules/account/services/account.service';
@@ -16,6 +17,7 @@ import { AccountProvisionService } from './services/account-provision.service';
     imports: [
         AccountRepositoryModule,
         AwsModule,
+        ConversationRepositoryModule,
         OAuthModule,
         ChatbotModule,
         ConfigModule,
