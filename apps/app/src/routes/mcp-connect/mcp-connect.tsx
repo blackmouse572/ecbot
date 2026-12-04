@@ -59,7 +59,8 @@ export const McpConnect: FC = () => {
     try {
       const code = await allow.mutateAsync({
         handle,
-        clientName: client,
+        // The API takes at most 80 characters.
+        clientName: client.slice(0, 80),
         workspaceIds: ticked,
       });
       leave(mcpCompleteUrl({ handle, code }));

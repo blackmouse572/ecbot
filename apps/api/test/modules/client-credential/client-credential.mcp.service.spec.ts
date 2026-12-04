@@ -3,6 +3,7 @@ import { ClientCredentialMcpService } from '../../../src/modules/client-credenti
 import { ENUM_POLICY_ROLE_TYPE } from '../../../src/modules/policy/enums/policy.enum';
 import { PolicyAbilityFactory } from '../../../src/modules/policy/factories/policy.factory';
 import { WORKSPACE_DEFAULT_MEMBER_ROLES } from '../../../src/modules/workspace/constants/workspace.constant';
+import { ENUM_WORKSPACE_STATUS } from '../../../src/modules/workspace/enums/workspace.enum';
 
 // Signing an assistant in to the MCP server: the consent page gets a one-time
 // code, and only the MCP worker's redeem creates "<client> (MCP)" keys.
@@ -16,11 +17,17 @@ const role = (name: string) => ({
 });
 
 function build() {
-    const store = new Map<string, unknown>();
-    const cacheManager = {
-        set: jest.fn(async (k: string, v: unknown) => void store.set(k, v)),
-        get: jest.fn(async (k: string) => store.get(k)),
-        del: jest.fn(async (k: string) => void store.delete(k)),
+    // Redis: GETDEL is atomic, so of two redeems only one gets the code.
+    const store = new Map<string, string>();
+    const redis = {
+        client: {
+            set: jest.fn(async (k: string, v: string) => void store.set(k, v)),
+            getdel: jest.fn(async (k: string) => {
+                const v = store.get(k) ?? null;
+                store.delete(k);
+                return v;
+            }),
+        },
     };
     const workspaces: Record<string, any> = {
         shop: {
@@ -36,10 +43,28 @@ function build() {
             owner: { id: 'u2' },
         },
         lab: { id: 'lab', name: 'Lab', slug: 'lab', owner: { id: 'u3' } },
+        paused: {
+            id: 'paused',
+            name: 'Paused',
+            slug: 'paused',
+            owner: { id: 'u1' },
+            status: ENUM_WORKSPACE_STATUS.SUSPENDED,
+        },
+        gone: {
+            id: 'gone',
+            name: 'Gone',
+            slug: 'gone',
+            owner: { id: 'u1' },
+            deleted: true,
+        },
     };
     const roles: Record<string, string> = { spa: 'Manager', lab: 'Sales' };
     const workspaceOwnerService = {
-        getListByOwner: jest.fn(async () => [workspaces.shop]),
+        getListByOwner: jest.fn(async () => [
+            workspaces.shop,
+            workspaces.paused,
+            workspaces.gone,
+        ]),
         findOneByIdOrSlug: jest.fn(
             async (id: string) => workspaces[id] ?? null
         ),
@@ -61,14 +86,15 @@ function build() {
         }),
     };
     const service = new ClientCredentialMcpService(
-        cacheManager as any,
+        redis as any,
+        true,
         clientCredentialService as any,
         workspaceOwnerService as any,
         workspaceMemberService as any,
         roleService as any,
         new PolicyAbilityFactory()
     );
-    return { service, clientCredentialService, roles };
+    return { service, clientCredentialService, roles, workspaces };
 }
 
 describe('ClientCredentialMcpService', () => {
@@ -177,5 +203,44 @@ describe('ClientCredentialMcpService', () => {
 
         const connection = await service.redeem(code, 'h');
         expect(connection?.workspaces.map(w => w.id)).toEqual(['shop']);
+    });
+
+    it('never lists or connects a suspended or deleted workspace', async () => {
+        const { service, clientCredentialService, workspaces } = build();
+        const ids = (await service.listWorkspaces('u1')).map(w => w.id);
+        expect(ids).not.toContain('paused');
+        expect(ids).not.toContain('gone');
+        await expect(
+            service.issueCode('u1', {
+                handle: 'h',
+                clientName: 'Codex',
+                workspaceIds: ['paused'],
+            })
+        ).rejects.toBeInstanceOf(ForbiddenException);
+
+        const code = await service.issueCode('u1', {
+            handle: 'h',
+            clientName: 'Codex',
+            workspaceIds: ['shop'],
+        });
+        workspaces.shop.status = ENUM_WORKSPACE_STATUS.SUSPENDED;
+        await expect(service.redeem(code, 'h')).resolves.toBeNull();
+        expect(clientCredentialService.create).not.toHaveBeenCalled();
+    });
+
+    it('creates keys once when the same code is redeemed twice at the same time', async () => {
+        const { service, clientCredentialService } = build();
+        const code = await service.issueCode('u1', {
+            handle: 'h',
+            clientName: 'Codex',
+            workspaceIds: ['shop'],
+        });
+
+        const results = await Promise.all([
+            service.redeem(code, 'h'),
+            service.redeem(code, 'h'),
+        ]);
+        expect(results.filter(Boolean)).toHaveLength(1);
+        expect(clientCredentialService.create).toHaveBeenCalledTimes(1);
     });
 });

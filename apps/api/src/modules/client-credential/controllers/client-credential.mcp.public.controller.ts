@@ -29,7 +29,10 @@ export class ClientCredentialMcpPublicController {
 
     @ClientCredentialMcpRedeemDoc()
     @Response('clientCredential.mcpRedeem')
-    @Throttle({ default: { ttl: 60000, limit: 10 } })
+    // Only the MCP worker calls this, so the IP limit is shared by every
+    // sign-in going through one worker egress: keep it well above real
+    // traffic. The code itself is unguessable (256 bits).
+    @Throttle({ default: { ttl: 60000, limit: 120 } })
     @HttpCode(HttpStatus.OK)
     @Post('/redeem')
     async redeem(

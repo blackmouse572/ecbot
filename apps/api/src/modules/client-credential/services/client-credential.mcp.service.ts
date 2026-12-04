@@ -1,7 +1,7 @@
-import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
-import { Cache } from 'cache-manager';
 import { createHash, randomBytes } from 'crypto';
+import { REDIS_AVAILABLE } from 'src/common/redis/redis-availability.provider';
+import { RedisConnectionProvider } from 'src/common/redis/redis-connection.provider';
 import {
     ENUM_POLICY_ACTION,
     ENUM_POLICY_SUBJECT,
@@ -51,11 +51,17 @@ export interface IMcpConnection {
 
 @Injectable()
 export class ClientCredentialMcpService {
-    // One redeem per code in this instance, as ImpersonationService does.
-    private readonly claiming = new Set<string>();
+    // Codes live in Redis and are spent with GETDEL, so of concurrent redeems
+    // across instances only one gets the code. Without Redis (local dev, one
+    // instance) they live in memory.
+    private readonly memoryCodes = new Map<
+        string,
+        { value: string; expiresAt: number }
+    >();
 
     constructor(
-        @Inject(CACHE_MANAGER) private readonly cacheManager: Cache,
+        private readonly redis: RedisConnectionProvider,
+        @Inject(REDIS_AVAILABLE) private readonly redisAvailable: boolean,
         private readonly clientCredentialService: ClientCredentialService,
         private readonly workspaceOwnerService: WorkspaceOwnerService,
         private readonly workspaceMemberService: WorkspaceMemberService,
@@ -112,11 +118,7 @@ export class ClientCredentialMcpService {
             clientName,
             workspaceIds: unique,
         };
-        await this.cacheManager.set(
-            this.key(code),
-            value,
-            MCP_CONNECT_CODE_TTL_MS
-        );
+        await this.store(this.key(code), JSON.stringify(value));
         return code;
     }
 
@@ -185,18 +187,37 @@ export class ClientCredentialMcpService {
         };
     }
 
+    private async store(key: string, value: string): Promise<void> {
+        if (this.redisAvailable) {
+            await this.redis.client.set(
+                key,
+                value,
+                'PX',
+                MCP_CONNECT_CODE_TTL_MS
+            );
+            return;
+        }
+        const now = Date.now();
+        for (const [k, entry] of this.memoryCodes) {
+            if (entry.expiresAt <= now) this.memoryCodes.delete(k);
+        }
+        this.memoryCodes.set(key, {
+            value,
+            expiresAt: now + MCP_CONNECT_CODE_TTL_MS,
+        });
+    }
+
     private async consume(code: string): Promise<IMcpConnectCode | null> {
         const key = this.key(code);
-        if (this.claiming.has(key)) return null;
-        this.claiming.add(key);
-        try {
-            const value = await this.cacheManager.get<IMcpConnectCode>(key);
-            if (!value) return null;
-            await this.cacheManager.del(key);
-            return value;
-        } finally {
-            this.claiming.delete(key);
+        let value: string | null;
+        if (this.redisAvailable) {
+            value = await this.redis.client.getdel(key);
+        } else {
+            const entry = this.memoryCodes.get(key);
+            this.memoryCodes.delete(key);
+            value = entry && entry.expiresAt > Date.now() ? entry.value : null;
         }
+        return value ? (JSON.parse(value) as IMcpConnectCode) : null;
     }
 
     private hash(value: string): string {
