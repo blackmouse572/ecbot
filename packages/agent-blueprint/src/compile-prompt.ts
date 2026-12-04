@@ -125,7 +125,7 @@ export function compilePrompt(stored: AgentProfile, options: CompileOptions = {}
     "Understand what the customer needs. Ask at most one question at a time.",
     // "Nhận vơ" (2026-12-04): a customer who said they sell cosmetics was told
     // the business sells cosmetics and runs a spa.
-    `What the customer tells you about their own business, products or industry is theirs, not ${business}'s. Never present it as something ${business} sells, offers or does, and word it so it cannot read that way ("for your spa", not "our spa"). Explain how ${business}'s own products or services apply to it.`,
+    `What the customer tells you about their own business, products or industry is theirs, not ${business}'s. Never present it as something ${business} sells, offers or does, and word it so it cannot read that way ("for your spa" or "cho spa của anh/chị", not "our spa" or "spa bên em"). Explain how ${business}'s own products or services apply to it.`,
     collect.length ? `Before confirming anything, collect: ${unambiguousList(collect)}.` : "",
     // Scoped to write actions: an open "wait for a yes before you confirm"
     // made agents ask for a yes before every product search.
@@ -154,7 +154,7 @@ export function compilePrompt(stored: AgentProfile, options: CompileOptions = {}
     addressStyle(profile) ? `- ${addressStyle(profile)}` : "",
     `- ${profile.followUpQuestions ? "End with a short question that helps the conversation move forward." : "Do not add follow-up questions unless you need information."}`,
     // The budget question came back in every reply, even after "lặp lại nhiều".
-    "- Never ask a question again that the customer already answered or skipped. If they say you repeat yourself, answer what they asked and end without a question.",
+    "- Never ask again for something the customer already answered. If they skipped a detail you need, ask for it once more at most, then continue without it. If they say you repeat yourself, answer what they asked and end without a question.",
     type.personal ? "" : `- Outside opening hours: ${afterHours}`,
   ]);
 

@@ -17,8 +17,13 @@ const KEYWORDS: [BusinessTypeId, RegExp][] = [
   ["automotive", /ô tô|xe máy|garage|gara|showroom xe|car dealer/iu],
 ];
 
-/** The one business type the text clearly names, or null when none or several do. */
+/**
+ * The one business type the text clearly names, or null when none or several
+ * do. Any shop can run ads, so agency only counts when no other type matches.
+ */
 export function guessBusinessType(text: string): BusinessTypeId | null {
   const hits = KEYWORDS.filter(([, re]) => re.test(text)).map(([id]) => id);
+  const concrete = hits.filter((id) => id !== "agency");
+  if (concrete.length) return concrete.length === 1 ? concrete[0]! : null;
   return hits.length === 1 ? hits[0]! : null;
 }

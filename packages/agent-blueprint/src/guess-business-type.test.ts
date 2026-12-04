@@ -20,6 +20,16 @@ describe("guessBusinessType", () => {
     expect(guessBusinessType(text)).toBe(type);
   });
 
+  // Running ads is ordinary for any shop: agency loses a tie, it never blocks one.
+  it.each([
+    ["Shop mỹ phẩm có chạy quảng cáo Facebook", "cosmetics"],
+    ["Khoá học marketing online", "education"],
+    ["Trung tâm tiếng Anh, có lớp marketing", "education"],
+    ["Nhà hàng có chạy quảng cáo", "restaurant"],
+  ])("lets a concrete type win over agency: %s", (text, type) => {
+    expect(guessBusinessType(text)).toBe(type);
+  });
+
   it("does not guess from a vague description", () => {
     expect(guessBusinessType("Mình muốn một trợ lý trả lời khách")).toBeNull();
   });
