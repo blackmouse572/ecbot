@@ -6,7 +6,15 @@ import { ROUTES } from "@/routes/constants";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { businessTypeIcon } from "@/routes/chatbot/chatbot-create/agent-builder/components/business-type-icon";
 import { EllipsisHorizontal } from "@medusajs/icons";
-import { Button, Heading, Input, RadioGroup, Text, toast } from "@medusajs/ui";
+import {
+  Button,
+  Heading,
+  Input,
+  RadioGroup,
+  Text,
+  clx,
+  toast,
+} from "@medusajs/ui";
 import { TEMPLATE_TYPES } from "@repo/agent-blueprint";
 import { Form, LogoBox } from "@repo/ui/common-components";
 import type { FC } from "react";
@@ -25,6 +33,16 @@ type Props = {
 
 const slugOf = (res: unknown) =>
   (res as { data?: { data?: { slug?: string } } })?.data?.data?.slug;
+
+// First-run entrance: the three visual blocks settle in 180ms ease-out, 60ms
+// apart. `starting:` runs it without JS; reduced motion keeps the fade and
+// drops the 6px lift. Matches the builder's question entrance.
+const BLOCK_ENTRANCE = clx(
+  "transition-[opacity,transform] duration-[180ms] ease-out",
+  "starting:opacity-0 starting:translate-y-1.5",
+  "motion-reduce:starting:translate-y-0",
+  "motion-reduce:[transition-delay:0ms]",
+);
 
 /**
  * The first screen after signup: the business name and type. The workspace is
@@ -88,7 +106,13 @@ export const OnboardWelcomeForm: FC<Props> = ({ onStart }) => {
         onSubmit={handleSubmit}
         className="mx-auto flex w-full max-w-[640px] flex-col items-center gap-8 px-4 py-8"
       >
-        <div className="flex flex-col items-center gap-4 text-center">
+        <div
+          className={clx(
+            BLOCK_ENTRANCE,
+            "[transition-delay:0ms]",
+            "flex flex-col items-center gap-4 text-center",
+          )}
+        >
           <LogoBox />
           <div>
             <Heading className="font-bold">
@@ -99,7 +123,13 @@ export const OnboardWelcomeForm: FC<Props> = ({ onStart }) => {
             </Text>
           </div>
         </div>
-        <div className="flex w-full flex-col gap-6">
+        <div
+          className={clx(
+            BLOCK_ENTRANCE,
+            "[transition-delay:60ms]",
+            "flex w-full flex-col gap-6",
+          )}
+        >
           <Form.Field
             name="name"
             control={form.control}
@@ -150,7 +180,13 @@ export const OnboardWelcomeForm: FC<Props> = ({ onStart }) => {
             )}
           />
         </div>
-        <div className="flex w-full max-w-[300px] flex-col items-center gap-3">
+        <div
+          className={clx(
+            BLOCK_ENTRANCE,
+            "[transition-delay:120ms]",
+            "flex w-full max-w-[300px] flex-col items-center gap-3",
+          )}
+        >
           <Button
             type="submit"
             className="w-full"
