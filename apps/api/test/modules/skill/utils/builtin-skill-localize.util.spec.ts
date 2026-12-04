@@ -29,6 +29,26 @@ describe('localizeBuiltinSkill', () => {
         );
     });
 
+    it('translates only the title and description of an older seeded version', () => {
+        const refund = BUILTIN_SKILLS.find(t => t.slug === 'refund-policy')!;
+        const vi = localizeBuiltinSkill(
+            {
+                slug: refund.slug,
+                name: refund.name,
+                description: refund.description,
+                guardrails: [],
+                steps: null,
+                workspace: null,
+            },
+            'vi'
+        );
+        expect(vi).toEqual({
+            name: 'Chính sách hoàn tiền',
+            description:
+                'Dùng khi khách hỏi về hoàn tiền, đổi trả, hoặc muốn hủy đơn hàng.',
+        });
+    });
+
     it('leaves English, workspace skills and edited templates as stored', () => {
         expect(localizeBuiltinSkill(seeded, 'en')).toBeUndefined();
         expect(

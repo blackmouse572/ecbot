@@ -205,12 +205,14 @@ export class SkillWorkspaceController {
     async clone(
         @WorkspacePayload() workspace: WorkspaceEntity,
         @AuthJwtPayload('user', UserParsePipe) user: UserEntity,
-        @Param('skillId') skillId: string
+        @Param('skillId') skillId: string,
+        @Req() request: IRequestApp
     ): Promise<IResponse<DatabaseIdResponseDto>> {
         const skill = await this.skillService.cloneFromTemplate(
             workspace.id,
             skillId,
-            user
+            user,
+            request.__language
         );
         await this.activityService.createByUserWithWorkspace(user, workspace, {
             action: ENUM_ACTIVITY_ACTION.CREATE,
