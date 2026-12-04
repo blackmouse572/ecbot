@@ -11,6 +11,7 @@ import {
   clientCredentialClientControllerMeV1,
   clientCredentialMcpPublicControllerRedeemV1,
 } from "@repo/client";
+import { ActiveWorkspace } from "../src/active-workspace";
 import worker from "../src/index";
 
 // Signing an assistant in with OAuth, end to end against the worker's real
@@ -47,11 +48,39 @@ function memoryKv() {
   };
 }
 
+// One ActiveWorkspace object per grant, as the Durable Object namespace
+// gives (strongly consistent, unlike KV).
+function memoryDurableObjects() {
+  const objects = new Map<string, ActiveWorkspace>();
+  const saved = new Map<string, unknown>();
+  return {
+    saved,
+    idFromName: (name: string) => name,
+    get(name: string) {
+      if (!objects.has(name)) {
+        const storage = {
+          get: async (key: string) => saved.get(`${name}/${key}`),
+          put: async (key: string, value: unknown) =>
+            void saved.set(`${name}/${key}`, value),
+          setAlarm: async () => {},
+          deleteAll: async () => saved.clear(),
+        };
+        objects.set(
+          name,
+          new ActiveWorkspace({ storage } as never, {} as never),
+        );
+      }
+      return objects.get(name)!;
+    },
+  };
+}
+
 let kv: ReturnType<typeof memoryKv>;
+let active: ReturnType<typeof memoryDurableObjects>;
 const call = async (input: string, init?: RequestInit) =>
   worker.fetch(
     new Request(new URL(input, "https://mcp.test"), init),
-    { OAUTH_KV: kv } as never,
+    { OAUTH_KV: kv, ACTIVE_WORKSPACE: active } as never,
     { waitUntil() {}, passThroughOnException() {} } as never,
   );
 
@@ -150,6 +179,7 @@ async function connect(token: string) {
 
 beforeEach(() => {
   kv = memoryKv();
+  active = memoryDurableObjects();
   vi.resetAllMocks();
 });
 
@@ -274,6 +304,23 @@ describe("OAuth sign-in", () => {
     });
     await client.callTool({ name: "list_chatbots", arguments: {} });
     expect(findAll.mock.calls.at(-1)?.[0]?.auth).toBe("spa-key:s2");
+    expect([...kv.store.keys()].some((k) => k.startsWith("mcp-active:"))).toBe(
+      false,
+    );
+  });
+
+  it("refuses to switch to a workspace the sign-in did not include", async () => {
+    const { body } = await signIn();
+    me.mockResolvedValue({ data: { data: { permissions: [] } } } as never);
+    const client = await connect(body.access_token);
+
+    const result = await client.callTool({
+      name: "switch_workspace",
+      arguments: { workspaceId: "someone-elses-shop" },
+    });
+
+    expect(result.isError).toBe(true);
+    expect(active.saved.size).toBe(0);
   });
 
   it("still takes an API key on /mcp, as a header or a bearer token", async () => {

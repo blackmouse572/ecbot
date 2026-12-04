@@ -10,6 +10,8 @@ import { authorize, completeAuthorization, type OAuthBindings } from "./oauth";
 import { createEcbotServer } from "./server";
 import type { GrantProps, WorkspaceSession } from "./session";
 
+export { ActiveWorkspace } from "./active-workspace";
+
 // The key is passed through as authInfo, unverified: apps/api checks it on
 // every call, so a wrong key surfaces as a tool error from the API.
 const mcp = createMcpHandler(({ authInfo }) =>
@@ -71,10 +73,8 @@ app.get("/authorize", authorize);
 app.get("/authorize/complete", completeAuthorization);
 
 // /mcp with a token from OAuth sign-in. The grant holds a key per connected
-// workspace; which one tools use is kept per grant, so switch_workspace
-// lasts across requests and reconnects.
-const ACTIVE_TTL_SECONDS = 60 * 60 * 24 * 60;
-
+// workspace; which one tools use is kept per grant in an ActiveWorkspace
+// Durable Object, so switch_workspace lasts across requests and reconnects.
 export const oauthMcpHandler = {
   async fetch(
     request: Request,
@@ -82,18 +82,20 @@ export const oauthMcpHandler = {
     ctx: ExecutionContext & { props: GrantProps; auth: { token: string } },
   ): Promise<Response> {
     const { workspaces } = ctx.props;
+    // The provider's token is "userId:grantId:secret"; ctx.auth has no
+    // grantId of its own.
     const grantId = ctx.auth.token.split(":")[1];
-    const activeKey = `mcp-active:${grantId}`;
-    const savedId = await bindings.OAUTH_KV.get(activeKey);
+    const store = bindings.ACTIVE_WORKSPACE.get(
+      bindings.ACTIVE_WORKSPACE.idFromName(grantId),
+    );
+    // Nothing saved yet means the first workspace ticked on the consent page.
+    const savedId = await store.read();
     const active = workspaces.find((w) => w.id === savedId) ?? workspaces[0];
 
     return serveMcp(request, active.apiKey, {
       workspaces,
       activeId: active.id,
-      switchTo: (workspaceId) =>
-        bindings.OAUTH_KV.put(activeKey, workspaceId, {
-          expirationTtl: ACTIVE_TTL_SECONDS,
-        }),
+      switchTo: (workspaceId) => store.write(workspaceId),
     });
   },
 };

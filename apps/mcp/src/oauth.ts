@@ -1,3 +1,4 @@
+import type { ActiveWorkspace } from "./active-workspace";
 import {
   AuthorizationError,
   CimdFetchError,
@@ -19,6 +20,7 @@ import type { GrantProps } from "./session";
 
 export interface OAuthBindings {
   OAUTH_KV: KVNamespace;
+  ACTIVE_WORKSPACE: DurableObjectNamespace<ActiveWorkspace>;
   OAUTH_PROVIDER: OAuthHelpers;
 }
 

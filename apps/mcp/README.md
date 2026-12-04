@@ -134,7 +134,9 @@ tokens last 30 days and slide with use). Grants live encrypted in the
    the grant's encrypted props and never reach the browser.
 
 A token's requests use the active workspace's credential; `list_workspaces`
-and `switch_workspace` (OAuth only) show and change it, kept per grant in KV.
+and `switch_workspace` (OAuth only) show and change it, kept per grant in an
+`ActiveWorkspace` Durable Object (`src/active-workspace.ts`; KV reads can lag a
+switch by up to a minute).
 `tools/list` shows the tools any of the grant's workspaces allows. Deleting a
 "(MCP)" key in the app disconnects that workspace.
 
@@ -146,13 +148,15 @@ the app and shown once at creation) as either:
 - `x-api-key: key:secret`
 - `Authorization: Bearer key:secret`, for clients that only send bearer tokens
 
-A request with neither gets `401` with a `WWW-Authenticate` challenge that
-points OAuth clients at sign-in. Requests from a browser `Origin` get `403`
+A request with neither gets `401`: with OAuth sign-in on, a `WWW-Authenticate`
+challenge that points OAuth clients at sign-in; with API keys only, a JSON
+message asking for a key. Requests from a browser `Origin` get `403`
 (DNS rebinding protection); MCP clients send no `Origin`.
 
 A key can do at most what the member who created it can do in the workspace
-right now, reads and writes alike. On `tools/list` the server asks the API once (`GET /client/v1/me`)
-what the key may do and lists only those tools: everything for the owner's
+right now, reads and writes alike. On `tools/list` the server asks the API
+(`GET /client/v1/me`, once per key: one for an API key, one per connected
+workspace for an OAuth sign-in, listing the union) what the key may do and lists only those tools: everything for the owner's
 key, none once the member leaves the workspace. Other requests skip that
 lookup, because the API checks every call anyway: a tool the member lost
 access to after the list was fetched returns a permission error. If the API
@@ -174,9 +178,10 @@ hosted config is copied in at build time). It needs `"main": "src/index.ts"`,
 `"compatibility_flags": ["nodejs_compat"]`, a `compatibility_date` of
 2025-04-01 or later (so vars reach `process.env`), `SERVER_URL` under `vars`,
 and the route for the server's domain. OAuth also needs `PUBLIC_URL` and
-`APP_URL` under `vars`, a KV namespace bound as `OAUTH_KV`, and the
-`global_fetch_strictly_public` compatibility flag (for Client ID Metadata
-Documents).
+`APP_URL` under `vars`, a KV namespace bound as `OAUTH_KV`, a Durable Object
+binding `ACTIVE_WORKSPACE` for class `ActiveWorkspace` (with a
+`new_sqlite_classes` migration), and the `global_fetch_strictly_public`
+compatibility flag (for Client ID Metadata Documents).
 
 ## Connect
 
