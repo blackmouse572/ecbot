@@ -10,7 +10,6 @@ import {
   CHAT_EASE_IN_OUT,
   CHAT_EASE_OUT,
   CHAT_SHIFT_DURATION,
-  TAG_TOOL_NAMES,
   TOOL_STEP_ICONS,
   TRACE_ICON,
 } from "./constants";
@@ -51,16 +50,17 @@ export const ToolTraceStep: FC<Props> = ({ call, elapsedMs }) => {
 
   // A built-in tool goes by what it does ("Schedule a follow-up"), which
   // reads on its own: no "Called" in front, only "Failed" when it failed.
+  // A workspace tool keeps its own name even when it shares a built-in's.
   const builtIn =
-    BUILT_IN_TOOL_NAMES.has(call.toolName) && !(kind === "handoff" && !running);
-  const tagName =
-    TAG_TOOL_NAMES.has(call.toolName) && typeof call.args.name === "string"
-      ? call.args.name
-      : undefined;
+    BUILT_IN_TOOL_NAMES.has(call.toolName) &&
+    kind !== "http" &&
+    kind !== "mcp" &&
+    !(kind === "handoff" && !running);
+  // The tag tools name their tag ("Add tag VIP").
   const builtInName = builtIn
-    ? [t(`chatbot.chat.trace.builtin.${call.toolName}`), tagName]
-        .filter(Boolean)
-        .join(" ")
+    ? t(`chatbot.chat.trace.builtin.${call.toolName}`, {
+        name: typeof call.args.name === "string" ? call.args.name : "",
+      }).trim()
     : "";
 
   const verb = builtIn
@@ -136,9 +136,13 @@ export const ToolTraceStep: FC<Props> = ({ call, elapsedMs }) => {
         </span>
         <span className="flex min-w-0 items-baseline gap-1">
           {verb && (
+            // A verb with no name after it is a whole sentence ("Handed over
+            // to staff (test only...)"): it wraps instead of running under
+            // the kind tag.
             <TextSwap
               text={verb}
-              className={clx("shrink-0", failed && "text-ui-fg-error")}
+              wrap={!name}
+              className={clx(name && "shrink-0", failed && "text-ui-fg-error")}
             />
           )}{" "}
           {name && (

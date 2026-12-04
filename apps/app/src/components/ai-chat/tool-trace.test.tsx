@@ -124,6 +124,35 @@ describe("ToolTrace", () => {
     expect(screen.queryByText(/apply_customer_tag/)).not.toBeInTheDocument();
   });
 
+  it("keeps a workspace tool's own name when it shares a built-in's", () => {
+    render(
+      <ToolTrace
+        running={false}
+        toolCalls={[
+          call({ kind: "mcp", toolName: "search_knowledge", label: "Docs" }),
+        ]}
+      />,
+    );
+    expect(row(/^Called search_knowledge/)).toBeInTheDocument();
+  });
+
+  it("reads a finished handoff as the handover alone", () => {
+    render(
+      <ToolTrace
+        running={false}
+        toolCalls={[
+          call({
+            kind: "handoff",
+            toolName: "apply_customer_tag",
+            args: { name: "VIP" },
+          }),
+        ]}
+      />,
+    );
+    expect(row(/^Handed over to staff handoff/)).toBeInTheDocument();
+    expect(screen.queryByText(/Add tag/)).not.toBeInTheDocument();
+  });
+
   it("keeps the built-in name while it runs", () => {
     render(
       <ToolTrace

@@ -24,6 +24,8 @@ export const BUILT_IN_TOOL_KINDS: Record<string, ToolKind> = {
   list_customer_fields: "customer",
   set_customer_field: "customer",
   update_customer_profile: "customer",
+  set_marketing_permission: "customer",
+  record_order: "customer",
   apply_customer_tag: "tag",
   remove_customer_tag: "tag",
   schedule_followup: "followup",
@@ -39,15 +41,7 @@ export const BUILT_IN_TOOL_KINDS: Record<string, ToolKind> = {
 // load_skill, which shows the skill instead.
 export const BUILT_IN_TOOL_NAMES = new Set([
   ...Object.keys(BUILT_IN_TOOL_KINDS).filter((name) => name !== "load_skill"),
-  "set_marketing_permission",
-  "record_order",
   "end_without_reply",
-]);
-
-// Built-in tools that act on one tag, named after the action ("Add tag VIP").
-export const TAG_TOOL_NAMES = new Set([
-  "apply_customer_tag",
-  "remove_customer_tag",
 ]);
 
 // Motion for the chat (tool trace, text swaps, bubbles). Curves mirror the
