@@ -6,7 +6,7 @@ const sentry = vi.hoisted(() => {
     open: vi.fn(),
     removeFromDom: vi.fn(),
   };
-  const feedback = { createForm: vi.fn(async () => form) };
+  const feedback = { createForm: vi.fn(async (_options: unknown) => form) };
   return {
     form,
     feedback,
@@ -21,6 +21,7 @@ const sentry = vi.hoisted(() => {
 vi.mock("@sentry/react", () => sentry);
 
 import {
+  bugReportAvailable,
   canReport,
   identifyForErrorTracking,
   openBugReport,
@@ -32,17 +33,21 @@ const DSN = "https://key@o1.ingest.sentry.io/2";
 
 describe("canReport", () => {
   it("reports from the dashboard once a DSN is set", () => {
-    expect(canReport(DSN, "/w/kunmart/conversations")).toBe(true);
+    expect(canReport(DSN, "/w/kunmart/conversations", false)).toBe(true);
   });
 
   it("stays off without a DSN", () => {
-    expect(canReport(undefined, "/w/kunmart")).toBe(false);
-    expect(canReport("", "/w/kunmart")).toBe(false);
+    expect(canReport(undefined, "/w/kunmart", false)).toBe(false);
+    expect(canReport("", "/w/kunmart", false)).toBe(false);
+  });
+
+  it("never reports while staff impersonate a member", () => {
+    expect(canReport(DSN, "/w/kunmart", true)).toBe(false);
   });
 
   it("never reports from the website widget or a shared preview", () => {
-    expect(canReport(DSN, "/widget/abc")).toBe(false);
-    expect(canReport(DSN, "/preview/abc")).toBe(false);
+    expect(canReport(DSN, "/widget/abc", false)).toBe(false);
+    expect(canReport(DSN, "/preview/abc", false)).toBe(false);
   });
 });
 
@@ -50,7 +55,7 @@ describe("error tracking", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("does nothing, and loads nothing, when it cannot report", async () => {
-    startErrorTracking(undefined, "/w/kunmart");
+    startErrorTracking(undefined, "/w/kunmart", false);
 
     await openBugReport({ formTitle: "Báo lỗi" });
     await identifyForErrorTracking({ id: "u1", email: "a@b.vn" });
@@ -61,7 +66,7 @@ describe("error tracking", () => {
   });
 
   it("starts Sentry with the feedback form kept off screen until asked", async () => {
-    startErrorTracking(DSN, "/w/kunmart");
+    startErrorTracking(DSN, "/w/kunmart", false);
     await identifyForErrorTracking(undefined);
 
     expect(sentry.init).toHaveBeenCalledWith(
@@ -77,7 +82,7 @@ describe("error tracking", () => {
   });
 
   it("opens a bug report form with the given labels", async () => {
-    startErrorTracking(DSN, "/w/kunmart");
+    startErrorTracking(DSN, "/w/kunmart", false);
 
     await openBugReport({ formTitle: "Báo lỗi" });
 
@@ -88,8 +93,32 @@ describe("error tracking", () => {
     expect(sentry.form.open).toHaveBeenCalled();
   });
 
+  it("removes the form once a report is sent or the form is closed", async () => {
+    startErrorTracking(DSN, "/w/kunmart", false);
+
+    await openBugReport({ formTitle: "Báo lỗi" });
+    const options = sentry.feedback.createForm.mock.calls[0][0] as {
+      onFormSubmitted: () => void;
+      onFormClose: () => void;
+    };
+    options.onFormSubmitted();
+    options.onFormClose();
+
+    expect(sentry.form.removeFromDom).toHaveBeenCalledTimes(2);
+  });
+
+  it("turns itself off when Sentry fails to start", async () => {
+    sentry.init.mockImplementationOnce(() => {
+      throw new Error("blocked");
+    });
+    startErrorTracking(DSN, "/w/kunmart", false);
+
+    await expect(identifyForErrorTracking(undefined)).resolves.toBeUndefined();
+    expect(bugReportAvailable()).toBe(false);
+  });
+
   it("tags reports with the signed-in user and workspace", async () => {
-    startErrorTracking(DSN, "/w/kunmart");
+    startErrorTracking(DSN, "/w/kunmart", false);
 
     await identifyForErrorTracking({ id: "u1", email: "a@b.vn", name: "Lan" });
     await tagWorkspaceForErrorTracking("kunmart");
@@ -103,7 +132,7 @@ describe("error tracking", () => {
   });
 
   it("clears the user on sign out", async () => {
-    startErrorTracking(DSN, "/w/kunmart");
+    startErrorTracking(DSN, "/w/kunmart", false);
 
     await identifyForErrorTracking(undefined);
 

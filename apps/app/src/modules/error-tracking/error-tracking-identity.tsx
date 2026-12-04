@@ -14,6 +14,9 @@ export const ErrorTrackingIdentity: FC = () => {
 
   useEffect(() => {
     void identifyForErrorTracking(id ? { id, email, name } : undefined);
+    // Sign-out unmounts this (ProtectedRoute redirects), so clear the user
+    // here or errors on /login would still carry the last account.
+    return () => void identifyForErrorTracking(undefined);
   }, [id, email, name]);
 
   return null;

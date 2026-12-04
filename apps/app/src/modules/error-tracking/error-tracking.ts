@@ -1,3 +1,9 @@
+import {
+  IMPERSONATION_STORAGE_KEY,
+  isImpersonationActive,
+  type ImpersonationSession,
+} from "@/modules/impersonation/state";
+
 type SentryModule = typeof import("@sentry/react");
 
 /** Text shown in the bug report form, translated by the caller. */
@@ -21,12 +27,36 @@ export type ErrorTrackingUser = { id: string; email?: string; name?: string };
 
 /**
  * The website widget runs on a shop's own site for its shoppers, and a shared
- * preview is anonymous: neither reports to our Sentry.
+ * preview is anonymous: neither reports to our Sentry. Nor does impersonation,
+ * which is staff acting as a member (as in analytics).
  */
-const NEVER_REPORT = [/^\/widget(\/|$)/, /^\/preview(\/|$)/];
+const NEVER_REPORT = [
+  /^\/widget(\/|$)/,
+  /^\/preview(\/|$)/,
+  /^\/impersonate(\/|$)/,
+];
 
-export function canReport(dsn: string | undefined, pathname: string): boolean {
-  return Boolean(dsn) && !NEVER_REPORT.some((re) => re.test(pathname));
+function impersonating(): boolean {
+  try {
+    const raw = sessionStorage.getItem(IMPERSONATION_STORAGE_KEY);
+    return isImpersonationActive(
+      raw ? (JSON.parse(raw) as ImpersonationSession) : null,
+    );
+  } catch {
+    return false;
+  }
+}
+
+export function canReport(
+  dsn: string | undefined,
+  pathname: string,
+  isImpersonating: boolean,
+): boolean {
+  return (
+    Boolean(dsn) &&
+    !isImpersonating &&
+    !NEVER_REPORT.some((re) => re.test(pathname))
+  );
 }
 
 /**
@@ -39,7 +69,6 @@ const THEME = {
   foreground: "var(--fg-base)",
   accentBackground: "var(--button-inverted)",
   accentForeground: "var(--contrast-fg-primary)",
-  border: "1px solid var(--border-base)",
 };
 
 let sentry: Promise<SentryModule | null> = Promise.resolve(null);
@@ -52,26 +81,34 @@ let enabled = false;
 export function startErrorTracking(
   dsn: string | undefined = import.meta.env.VITE_SENTRY_DSN,
   pathname: string = window.location.pathname,
+  isImpersonating: boolean = impersonating(),
 ): void {
-  enabled = canReport(dsn, pathname);
+  enabled = canReport(dsn, pathname, isImpersonating);
   sentry = enabled
-    ? import("@sentry/react").then((Sentry) => {
-        Sentry.init({
-          dsn,
-          environment: import.meta.env.VITE_SENTRY_ENVIRONMENT,
-          integrations: [
-            Sentry.feedbackIntegration({
-              autoInject: false,
-              showName: false,
-              showEmail: false,
-              showBranding: false,
-              themeLight: THEME,
-              themeDark: THEME,
-            }),
-          ],
-        });
-        return Sentry;
-      })
+    ? import("@sentry/react")
+        .then((Sentry) => {
+          Sentry.init({
+            dsn,
+            environment: import.meta.env.VITE_SENTRY_ENVIRONMENT,
+            integrations: [
+              Sentry.feedbackIntegration({
+                autoInject: false,
+                showName: false,
+                showEmail: false,
+                showBranding: false,
+                themeLight: THEME,
+                themeDark: THEME,
+              }),
+            ],
+          });
+          return Sentry;
+        })
+        // A blocked chunk or a failed init turns error tracking off quietly:
+        // the menu item hides and every call becomes a no-op.
+        .catch((): null => {
+          enabled = false;
+          return null;
+        })
     : Promise.resolve(null);
 }
 
@@ -83,10 +120,14 @@ export function bugReportAvailable(): boolean {
 export async function openBugReport(labels: BugReportLabels): Promise<void> {
   const feedback = (await sentry)?.getFeedback();
   if (!feedback) return;
+  // Sentry fires one or the other. Removing the form also releases the scroll
+  // lock it puts on the page.
   const form = await feedback.createForm({
     ...labels,
+    onFormSubmitted: () => form.removeFromDom(),
     onFormClose: () => form.removeFromDom(),
   });
+
   form.appendToDom();
   form.open();
 }
