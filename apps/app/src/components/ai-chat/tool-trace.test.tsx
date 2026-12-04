@@ -114,6 +114,12 @@ describe("ToolTrace", () => {
             kind: "tool",
             toolName: "end_without_reply",
           }),
+          call({
+            invocationId: "e",
+            kind: "knowledge",
+            toolName: "search_knowledge",
+            args: { query: "shipping fee" },
+          }),
         ]}
       />,
     );
@@ -121,6 +127,7 @@ describe("ToolTrace", () => {
     expect(row(/^Schedule a follow-up/)).toBeInTheDocument();
     expect(row(/^Failed Note an order/)).toBeInTheDocument();
     expect(row(/^Skipped replying/)).toBeInTheDocument();
+    expect(row(/^Search the knowledge base/)).toBeInTheDocument();
     expect(screen.queryByText(/apply_customer_tag/)).not.toBeInTheDocument();
   });
 
