@@ -30,6 +30,7 @@ import {
     BadRequestException,
     ConflictException,
     Injectable,
+    Logger,
     NotFoundException,
 } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
@@ -49,9 +50,16 @@ import {
     IAccountEntityWithPages,
     IAccountSkippedPage,
 } from '../interfaces/account.interface';
+import { ENUM_AWS_S3_ACCESSIBILITY } from '@app/modules/aws/enums/aws.enum';
+import { AwsS3Service } from '@app/modules/aws/services/aws.s3.service';
+import { MESSAGE_MEDIA_KEY_PREFIX } from '@app/modules/conversation/constants/message-media.constant';
+import { ConversationActivityEntity } from '@app/modules/conversation/repository/entities/conversation-activity.entity';
+import { ConversationReadEntity } from '@app/modules/conversation/repository/entities/conversation-read.entity';
 import { ConversationEntity } from '@app/modules/conversation/repository/entities/conversation.entity';
 import { MessageEntity } from '@app/modules/conversation/repository/entities/message.entity';
+import { OrderEntity } from '@app/modules/order/repository/entities/order.entity';
 import { FollowupEntity } from '@app/modules/platform/repository/entities/followup.entity';
+import { ToolInvocationEntity } from '@app/modules/tool/repository/entities/tool-invocation.entity';
 import { AccountEntity } from '../repository/entities/account.entity';
 import { AccountRepository } from '../repository/repositories/account.repository';
 
@@ -73,6 +81,8 @@ const PAGE_SUBSCRIPTION_FIELDS =
 
 @Injectable()
 export class AccountService implements IAccountService {
+    private readonly logger = new Logger(AccountService.name);
+
     constructor(
         private readonly em: EntityManager,
         private readonly accountRepository: AccountRepository,
@@ -81,7 +91,8 @@ export class AccountService implements IAccountService {
         private readonly chatbotService: ChatbotService,
         private readonly oauthPlatformFactory: OAuthPlatformFactory,
         private readonly helperEncryption: HelperEncryptionService,
-        private readonly historyImportRepository: AccountHistoryImportRepository
+        private readonly historyImportRepository: AccountHistoryImportRepository,
+        private readonly s3: AwsS3Service
     ) {}
 
     async hasChannelInUserWorkspaces(userId: string): Promise<boolean> {
@@ -569,9 +580,8 @@ export class AccountService implements IAccountService {
      * The unique `externalId` cannot be held by two rows. A soft-deleted
      * leftover of another workspace is cleared before the link: one from a
      * deleted workspace is purged with its history, one from a workspace that
-     * is still live is kept — that workspace's conversations stay readable —
-     * with the externalId released so this workspace can link the channel
-     * (#CH-C14). A leftover of this same workspace is left alone: the upsert
+     * is still live is kept with the externalId released so this workspace
+     * can link the channel. A leftover of this same workspace is left alone: the upsert
      * revives it.
      */
     private async releaseDeletedElsewhere(
@@ -694,6 +704,10 @@ export class AccountService implements IAccountService {
         // Sub-accounts (pages under a parent account) are a separate entity
         // with their own lifecycle — unlinking this account must not touch
         // them or their conversations; only this account's own data.
+        const conversationIds = await this.em.transactional(tem =>
+            this.deleteConversations(tem, accountId)
+        );
+        this.deleteConversationMedia(conversationIds);
         await this.softDeleteAccount(accountId);
 
         return [
@@ -703,10 +717,12 @@ export class AccountService implements IAccountService {
     }
 
     /**
-     * Unlinking keeps the channel's history: its conversations, messages and
-     * follow-ups stay, so the inbox still shows what customers asked (#CH-C14).
-     * The account row is soft-deleted and its credentials cleared; connecting
-     * the same channel again revives the row through `AccountRepository.upsert`.
+     * Deleting a channel deletes its conversations with their messages,
+     * follow-ups and logs. Customers stay (they can write on other channels),
+     * and so do orders, without their link to the deleted conversation. The
+     * account row is soft-deleted and its credentials cleared; connecting the
+     * same channel again revives the row through `AccountRepository.upsert`,
+     * with an empty inbox.
      */
     private async softDeleteAccount(accountId: string): Promise<void> {
         await this.accountRepository.updateRaw(
@@ -745,32 +761,70 @@ export class AccountService implements IAccountService {
         return pagesLeft === 0 ? this.unlinkAccount(loginId, workspaceId) : [];
     }
 
-    /** Hard-deletes an account with its conversations, messages and follow-ups. */
-    private purgeAccount(accountId: string): Promise<void> {
-        return this.em.transactional(async tem => {
-            const conversations = await tem.find(ConversationEntity, {
-                account: accountId,
-            });
-            const conversationIds = conversations.map(c => c.id);
-
-            if (conversationIds.length > 0) {
-                // messages/followups keep a non-nullable, non-cascading FK
-                // to conversations — remove them first so the conversation
-                // rows (and, in turn, the account) can be hard-deleted
-                // cleanly, all in the same transaction.
-                await tem.nativeDelete(MessageEntity, {
-                    conversation: { $in: conversationIds },
-                });
-                await tem.nativeDelete(FollowupEntity, {
-                    conversation: { $in: conversationIds },
-                });
-                await tem.nativeDelete(ConversationEntity, {
-                    id: { $in: conversationIds },
-                });
-            }
-
+    /** Hard-deletes an account with its conversations and their history. */
+    private async purgeAccount(accountId: string): Promise<void> {
+        const conversationIds = await this.em.transactional(async tem => {
+            const ids = await this.deleteConversations(tem, accountId);
             await tem.nativeDelete(AccountEntity, { id: accountId });
+            return ids;
         });
+        this.deleteConversationMedia(conversationIds);
+    }
+
+    /**
+     * Deletes the account's conversations and every row that hangs off them,
+     * children first: messages and follow-ups keep a non-cascading FK.
+     * Returns the deleted conversation ids.
+     */
+    private async deleteConversations(
+        tem: EntityManager,
+        accountId: string
+    ): Promise<string[]> {
+        const conversations = await tem.find(
+            ConversationEntity,
+            { account: accountId },
+            { fields: ['id'] }
+        );
+        const ids = conversations.map(c => c.id);
+        if (ids.length === 0) return ids;
+
+        const convs = { $in: ids };
+        await tem.nativeUpdate(
+            OrderEntity,
+            { conversationId: convs },
+            { conversationId: null }
+        );
+        await tem.nativeDelete(ToolInvocationEntity, { conversationId: convs });
+        await tem.nativeDelete(ConversationActivityEntity, {
+            conversationId: convs,
+        });
+        await tem.nativeDelete(FollowupEntity, { conversation: convs });
+        await tem.nativeDelete(ConversationReadEntity, { conversation: convs });
+        await tem.nativeDelete(MessageEntity, { conversation: convs });
+        await tem.nativeDelete(ConversationEntity, { id: convs });
+        return ids;
+    }
+
+    /**
+     * Each conversation keeps its photos and files in its own folder. Runs
+     * after the rows are gone and is not awaited: a big channel has many
+     * folders, and a file left behind is unreachable without its message.
+     */
+    private deleteConversationMedia(conversationIds: string[]): void {
+        void (async () => {
+            for (const id of conversationIds) {
+                try {
+                    await this.s3.deleteDir(
+                        `${MESSAGE_MEDIA_KEY_PREFIX}/${id}/`,
+                        { access: ENUM_AWS_S3_ACCESSIBILITY.PRIVATE }
+                    );
+                } catch (err: unknown) {
+                    this.logger.warn(
+                        `channel delete: media of conversation ${id} not deleted: ${(err as Error).message}`
+                    );
+                }
+            }
+        })();
     }
 
     /**

@@ -6,6 +6,12 @@ import {
     ENUM_ACCOUNT_STATUS,
 } from '../../../../src/modules/account/enums/account.enum';
 import { ConversationEntity } from '../../../../src/modules/conversation/repository/entities/conversation.entity';
+import { ConversationActivityEntity } from '../../../../src/modules/conversation/repository/entities/conversation-activity.entity';
+import { ConversationReadEntity } from '../../../../src/modules/conversation/repository/entities/conversation-read.entity';
+import { MessageEntity } from '../../../../src/modules/conversation/repository/entities/message.entity';
+import { FollowupEntity } from '../../../../src/modules/platform/repository/entities/followup.entity';
+import { ToolInvocationEntity } from '../../../../src/modules/tool/repository/entities/tool-invocation.entity';
+import { OrderEntity } from '../../../../src/modules/order/repository/entities/order.entity';
 
 const mockOAuthResult = {
     accessToken: 'raw-access-token',
@@ -68,6 +74,11 @@ const mockFacebookPageService = {
 const mockTem = {
     find: jest.fn().mockResolvedValue([]),
     nativeDelete: jest.fn().mockResolvedValue(0),
+    nativeUpdate: jest.fn().mockResolvedValue(0),
+};
+
+const mockS3 = {
+    deleteDir: jest.fn().mockResolvedValue(undefined),
 };
 
 const mockEm = {
@@ -92,7 +103,8 @@ function buildService() {
         {
             findByAccounts: jest.fn(async () => []),
             findByAccount: jest.fn(async () => null),
-        } as any
+        } as any,
+        mockS3 as any
     );
 }
 
@@ -404,6 +416,10 @@ describe('AccountService - syncAccount', () => {
         expect(mockTem.nativeDelete).toHaveBeenCalledWith(ConversationEntity, {
             id: { $in: ['old-conv'] },
         });
+        expect(mockTem.nativeDelete).toHaveBeenCalledWith(
+            ConversationActivityEntity,
+            { conversationId: { $in: ['old-conv'] } }
+        );
         expect(mockTem.nativeDelete).toHaveBeenCalledWith(AccountEntity, {
             id: 'stale-account',
         });
@@ -414,10 +430,10 @@ describe('AccountService - syncAccount', () => {
         );
     });
 
-    // #662 review: unlinking in A keeps A's history, so the row is still
+    // #662 review: unlinking in A soft-deletes A's row, so it is still
     // there when B links the same channel. A live workspace's row is kept and
     // only its unique externalId is freed, or B could never link it.
-    it('frees the externalId of a leftover in another live workspace and keeps its history', async () => {
+    it('frees the externalId of a leftover in another live workspace and keeps its row', async () => {
         mockAccountRepository.findOne.mockImplementation(async where =>
             where.externalId === 'ext-123' &&
             where.deletedAt?.$ne === null &&
@@ -442,7 +458,7 @@ describe('AccountService - syncAccount', () => {
             { id: 'unlinked-account' },
             { externalId: 'deleted-unlinked-account' }
         );
-        // The unlinked workspace keeps its conversations.
+        // A live workspace's leftover is never purged here.
         expect(mockTem.nativeDelete).not.toHaveBeenCalledWith(
             ConversationEntity,
             expect.anything()
@@ -570,6 +586,8 @@ describe('AccountService - deleteSyncAccount', () => {
         mockEm.transactional.mockImplementation(cb => cb(mockTem));
         mockTem.find.mockResolvedValue([]);
         mockTem.nativeDelete.mockResolvedValue(0);
+        mockTem.nativeUpdate.mockResolvedValue(0);
+        mockS3.deleteDir.mockResolvedValue(undefined);
         mockAccountRepository.deleteMany.mockResolvedValue(undefined);
         mockAccountRepository.delete.mockResolvedValue(undefined);
         mockAccountRepository.save.mockResolvedValue(undefined);
@@ -619,10 +637,10 @@ describe('AccountService - deleteSyncAccount', () => {
         );
     });
 
-    // #658 Q1 (CH-C14): unlinking keeps the channel's history. The account
-    // row is soft-deleted, so its conversations, messages and follow-ups stay
-    // and the inbox still shows what customers asked.
-    it('soft-deletes the account and keeps its conversations, messages and follow-ups', async () => {
+    // Jaden (2026-12-04) reversed #658 Q1 (CH-C14): deleting a channel
+    // deletes its conversations with everything hanging off them. Customers
+    // and orders stay; the account row is still soft-deleted.
+    it('deletes the channel conversations and their history, keeps orders, and soft-deletes the account', async () => {
         mockAccountRepository.findOne.mockResolvedValue({
             id: 'account-uuid-1',
             type: ENUM_ACCOUNT_TYPE.INSTAGRAM_ACCOUNT,
@@ -631,6 +649,47 @@ describe('AccountService - deleteSyncAccount', () => {
 
         await service.deleteSyncAccount('account-uuid-1', 'ws-1');
 
+        expect(mockTem.find).toHaveBeenCalledWith(
+            ConversationEntity,
+            { account: 'account-uuid-1' },
+            { fields: ['id'] }
+        );
+        const convs = { $in: ['conv-1', 'conv-2'] };
+        expect(mockTem.nativeDelete).toHaveBeenCalledWith(
+            ToolInvocationEntity,
+            { conversationId: convs }
+        );
+        expect(mockTem.nativeDelete).toHaveBeenCalledWith(
+            ConversationActivityEntity,
+            { conversationId: convs }
+        );
+        expect(mockTem.nativeDelete).toHaveBeenCalledWith(FollowupEntity, {
+            conversation: convs,
+        });
+        expect(mockTem.nativeDelete).toHaveBeenCalledWith(
+            ConversationReadEntity,
+            { conversation: convs }
+        );
+        expect(mockTem.nativeDelete).toHaveBeenCalledWith(MessageEntity, {
+            conversation: convs,
+        });
+        expect(mockTem.nativeDelete).toHaveBeenCalledWith(ConversationEntity, {
+            id: convs,
+        });
+        // Orders are business records: only their "Xem hội thoại" link goes.
+        expect(mockTem.nativeUpdate).toHaveBeenCalledWith(
+            OrderEntity,
+            { conversationId: convs },
+            { conversationId: null }
+        );
+        expect(mockTem.nativeDelete).not.toHaveBeenCalledWith(
+            OrderEntity,
+            expect.anything()
+        );
+        expect(mockTem.nativeDelete).not.toHaveBeenCalledWith(
+            AccountEntity,
+            expect.anything()
+        );
         expect(mockAccountRepository.updateRaw).toHaveBeenCalledWith(
             { id: 'account-uuid-1' },
             expect.objectContaining({
@@ -639,8 +698,53 @@ describe('AccountService - deleteSyncAccount', () => {
                 status: ENUM_ACCOUNT_STATUS.INACTIVE,
             })
         );
-        expect(mockEm.nativeDelete).not.toHaveBeenCalled();
+    });
+
+    it('deletes the stored photos and files of each deleted conversation', async () => {
+        mockAccountRepository.findOne.mockResolvedValue({
+            id: 'account-uuid-1',
+            type: ENUM_ACCOUNT_TYPE.INSTAGRAM_ACCOUNT,
+        });
+        mockTem.find.mockResolvedValue([{ id: 'conv-1' }, { id: 'conv-2' }]);
+
+        await service.deleteSyncAccount('account-uuid-1', 'ws-1');
+        await new Promise(resolve => setImmediate(resolve));
+
+        expect(mockS3.deleteDir).toHaveBeenCalledWith(
+            'conversations/conv-1/',
+            expect.objectContaining({ access: expect.anything() })
+        );
+        expect(mockS3.deleteDir).toHaveBeenCalledWith(
+            'conversations/conv-2/',
+            expect.anything()
+        );
+    });
+
+    it('still unlinks when deleting stored media fails', async () => {
+        mockAccountRepository.findOne.mockResolvedValue({
+            id: 'account-uuid-1',
+            type: ENUM_ACCOUNT_TYPE.INSTAGRAM_ACCOUNT,
+        });
+        mockTem.find.mockResolvedValue([{ id: 'conv-1' }]);
+        mockS3.deleteDir.mockRejectedValue(new Error('s3 down'));
+
+        await expect(
+            service.deleteSyncAccount('account-uuid-1', 'ws-1')
+        ).resolves.toBe(true);
+        await new Promise(resolve => setImmediate(resolve));
+    });
+
+    it('writes nothing to conversations when the channel has none', async () => {
+        mockAccountRepository.findOne.mockResolvedValue({
+            id: 'account-uuid-1',
+            type: ENUM_ACCOUNT_TYPE.INSTAGRAM_ACCOUNT,
+        });
+
+        await service.deleteSyncAccount('account-uuid-1', 'ws-1');
+
         expect(mockTem.nativeDelete).not.toHaveBeenCalled();
+        expect(mockTem.nativeUpdate).not.toHaveBeenCalled();
+        expect(mockS3.deleteDir).not.toHaveBeenCalled();
     });
 
     // The token of a channel nobody can send on again is a secret with no

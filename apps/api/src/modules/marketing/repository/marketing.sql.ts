@@ -38,8 +38,8 @@ export const BOUGHT = `('${S.BOUGHT_ONCE}', '${S.BOUGHT_REPEAT}')`;
 
 /**
  * A contact point Ecbot can still message: it has a conversation on a page
- * that is still linked. Unlinking keeps a page's conversations as history,
- * so those alone do not count.
+ * that is still linked. Conversations left on an unlinked page (channels
+ * deleted before deleting one removed its conversations) do not count.
  */
 export const REACHABLE_CP = `cp.deleted_at IS NULL
     AND EXISTS (
