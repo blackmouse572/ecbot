@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { type FC, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  BUILT_IN_TOOL_NAMES,
   CHAT_ACCORDION_DURATION,
   CHAT_EASE_IN_OUT,
   CHAT_EASE_OUT,
@@ -47,25 +48,45 @@ export const ToolTraceStep: FC<Props> = ({ call, elapsedMs }) => {
   const kind = call.kind ?? "tool";
   const Icon = TOOL_STEP_ICONS[kind] ?? TOOL_STEP_ICONS.tool;
 
-  const verb = running
-    ? kind === "skill"
-      ? t("chatbot.chat.trace.loadingSkill")
-      : t("chatbot.chat.trace.calling")
-    : failed
+  // A built-in tool goes by what it does ("Schedule a follow-up"), which
+  // reads on its own: no "Called" in front, only "Failed" when it failed.
+  // A workspace tool keeps its own name even when it shares a built-in's.
+  const builtIn =
+    BUILT_IN_TOOL_NAMES.has(call.toolName) &&
+    kind !== "http" &&
+    kind !== "mcp" &&
+    !(kind === "handoff" && !running);
+  // The tag tools name their tag ("Add tag VIP").
+  const builtInName = builtIn
+    ? t(`chatbot.chat.trace.builtin.${call.toolName}`, {
+        name: typeof call.args.name === "string" ? call.args.name : "",
+      }).trim()
+    : "";
+
+  const verb = builtIn
+    ? failed
       ? t("chatbot.chat.trace.failedStep")
-      : kind === "skill"
-        ? t("chatbot.chat.trace.loadedSkillStep")
-        : kind === "handoff"
-          ? isTestOnly(call.result)
-            ? t("chatbot.chat.trace.handedOverTestStep")
-            : t("chatbot.chat.trace.handedOverStep")
-          : t("chatbot.chat.trace.called");
+      : ""
+    : running
+      ? kind === "skill"
+        ? t("chatbot.chat.trace.loadingSkill")
+        : t("chatbot.chat.trace.calling")
+      : failed
+        ? t("chatbot.chat.trace.failedStep")
+        : kind === "skill"
+          ? t("chatbot.chat.trace.loadedSkillStep")
+          : kind === "handoff"
+            ? isTestOnly(call.result)
+              ? t("chatbot.chat.trace.handedOverTestStep")
+              : t("chatbot.chat.trace.handedOverStep")
+            : t("chatbot.chat.trace.called");
   const slug = typeof call.args.slug === "string" ? call.args.slug : undefined;
   // A handoff reads as a sentence on its own ("Handed over to staff").
   // HTTP tools go by their display name (the slug is internal), the same
   // name history has; an MCP call shows the action, tagged with its tool.
-  const name =
-    kind === "skill" && slug
+  const name = builtIn
+    ? builtInName
+    : kind === "skill" && slug
       ? slug
       : kind === "handoff" && !running
         ? ""
@@ -114,10 +135,16 @@ export const ToolTraceStep: FC<Props> = ({ call, elapsedMs }) => {
           )}
         </span>
         <span className="flex min-w-0 items-baseline gap-1">
-          <TextSwap
-            text={verb}
-            className={clx("shrink-0", failed && "text-ui-fg-error")}
-          />{" "}
+          {verb && (
+            // A verb with no name after it is a whole sentence ("Handed over
+            // to staff (test only...)"): it wraps instead of running under
+            // the kind tag.
+            <TextSwap
+              text={verb}
+              wrap={!name}
+              className={clx(name && "shrink-0", failed && "text-ui-fg-error")}
+            />
+          )}{" "}
           {name && (
             <motion.code
               layout={reduce ? false : "position"}

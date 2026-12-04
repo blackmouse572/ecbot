@@ -1327,6 +1327,23 @@
           "image": "image",
           "knowledge": "knowledge",
           "tool": "tool"
+        },
+        "builtin": {
+          "get_customer_field": "Read customer info",
+          "list_customer_fields": "List saved customer info",
+          "set_customer_field": "Save customer info",
+          "update_customer_profile": "Update customer profile",
+          "apply_customer_tag": "Add tag {{name}}",
+          "remove_customer_tag": "Remove tag {{name}}",
+          "set_marketing_permission": "Update marketing consent",
+          "schedule_followup": "Schedule a follow-up",
+          "list_pending_followups": "Check scheduled follow-ups",
+          "cancel_followup": "Cancel a follow-up",
+          "record_order": "Note an order",
+          "send_image": "Send an image",
+          "send_media": "Send a photo or file",
+          "end_without_reply": "Skipped replying",
+          "search_knowledge": "Search the knowledge base"
         }
       },
       "sources": {
