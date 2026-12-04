@@ -657,7 +657,7 @@
       "unlink": {
         "label": "Unlink",
         "title": "Unlink account(s)",
-        "description": "Are you sure you want to unlink {{count}} account(s)? Their conversations will be removed."
+        "description": "Unlinking {{count}} channel(s) also deletes all of their conversations and messages. Customer profiles are kept. This cannot be undone."
       }
     },
     "title": "Accounts",
@@ -673,6 +673,7 @@
       "confirm": {
         "title": "Unlink Account",
         "description": "Are you sure you want to unlink this account? This action cannot be undone.",
+        "deleteChannelDescription": "Unlinking this channel also deletes all of its conversations and messages. Customer profiles are kept. This cannot be undone.",
         "confirmButton": "Unlink"
       },
       "success": "Account unlinked successfully",

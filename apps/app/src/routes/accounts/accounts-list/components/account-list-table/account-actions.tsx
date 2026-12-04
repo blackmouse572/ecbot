@@ -22,7 +22,7 @@ export const AccountActions = ({
   const handleUnlink = async (id: string) => {
     const confirmed = await prompt({
       title: t("accounts.unlink.confirm.title"),
-      description: t("accounts.unlink.confirm.description"),
+      description: t("accounts.unlink.confirm.deleteChannelDescription"),
       variant: "danger",
       confirmText: t("accounts.unlink.confirm.confirmButton"),
       cancelText: t("actions.cancel"),

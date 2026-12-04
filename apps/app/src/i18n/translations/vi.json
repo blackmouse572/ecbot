@@ -679,7 +679,7 @@
       "unlink": {
         "label": "Hủy liên kết",
         "title": "Hủy liên kết tài khoản",
-        "description": "Bạn có chắc muốn hủy liên kết {{count}} tài khoản? Các cuộc hội thoại của chúng sẽ bị xóa."
+        "description": "Hủy liên kết {{count}} kênh sẽ xóa luôn toàn bộ hội thoại và tin nhắn của các kênh này. Thông tin khách hàng vẫn được giữ lại. Hành động này không thể hoàn tác."
       }
     },
     "title": "Tài khoản",
@@ -696,6 +696,7 @@
       "confirm": {
         "title": "Hủy liên kết tài khoản",
         "description": "Bạn có chắc muốn hủy liên kết tài khoản này? Hành động này không thể hoàn tác.",
+        "deleteChannelDescription": "Hủy liên kết kênh này sẽ xóa luôn toàn bộ hội thoại và tin nhắn của kênh. Thông tin khách hàng vẫn được giữ lại. Hành động này không thể hoàn tác.",
         "confirmButton": "Hủy liên kết"
       },
       "success": "Đã hủy liên kết tài khoản thành công! 👋",
