@@ -7,6 +7,9 @@ const authToken = { current: null as string | null };
 vi.mock("@/analytics/analytics-identity", () => ({
   AnalyticsIdentity: () => null,
 }));
+vi.mock("@/modules/error-tracking", () => ({
+  ErrorTrackingIdentity: () => null,
+}));
 vi.mock("@/components/layout/impersonation-banner", () => ({
   ImpersonationBanner: () => <p>impersonation-banner</p>,
 }));

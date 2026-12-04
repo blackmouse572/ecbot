@@ -9,6 +9,7 @@ import { Avatar, DropdownMenu, Text, clx } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
 
 import { useLogout, useMe, useWorkspace } from "@/hooks/api";
+import { enterpriseUserMenuItems } from "@/routes/enterprise.user-menu-items";
 import { enterpriseUserSection } from "@/routes/enterprise.user-section";
 import { docsHomeUrl } from "@/libs/docs-url";
 import { Skeleton } from "@repo/ui/common-components";
@@ -16,6 +17,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "../../../providers/theme-provider";
+import { ReportBugItem } from "./report-bug-item";
 
 export const UserMenu = () => {
   const { t, i18n } = useTranslation();
@@ -55,6 +57,10 @@ export const UserMenu = () => {
               {t("app.menus.user.documentation")}
             </a>
           </DropdownMenu.Item>
+          <ReportBugItem />
+          {enterpriseUserMenuItems().map((Item, index) => (
+            <Item key={index} />
+          ))}
           <DropdownMenu.Separator />
           <ThemeToggle />
           <DropdownMenu.Separator />
