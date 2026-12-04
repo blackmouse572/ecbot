@@ -124,17 +124,19 @@ interface MainSidebarProps {
 const MainSidebar = ({ workspaces, currentWorkspace }: MainSidebarProps) => {
   const edges = useScrollEdges(currentWorkspace.id);
   return (
-    // Rounded here, not by the mobile drawer: see MobileSidebarContainer.
-    <aside className="flex flex-1 flex-col max-lg:rounded-b-lg">
+    <aside className="flex flex-1 flex-col">
       <ScrollArea
-        className="flex-1"
+        // Rounded on the scroller, not the drawer, so the viewport clips it:
+        // see MobileSidebarContainer.
+        className="flex-1 max-lg:rounded-b-lg"
         viewportRef={edges.ref}
         onViewportScroll={edges.onScroll}
-        // Let the content fill the viewport so the pinned header and footer
-        // keep their place when the nav is shorter than the screen.
+        // The content fills the viewport when the nav is short, but may grow
+        // past it: `h-full` here would pin the sticky header and footer to a
+        // viewport-tall containing block and unpin them while scrolling.
         viewportClassName="[&>div]:!h-full"
       >
-        <div className="flex h-full flex-col">
+        <div className="flex min-h-full flex-col">
           <div className="bg-ui-bg-subtle sticky top-0 z-10">
             <WorkspaceSwitcher
               workspace={currentWorkspace}

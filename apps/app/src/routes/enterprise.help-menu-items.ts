@@ -8,6 +8,18 @@ const modules = import.meta.glob<{ default: ComponentType }>(
   { eager: true },
 );
 
+// An enterprise build that materialised no help item means the overlay was
+// not linked or still ships the old user-menu-item path: fail the boot rather
+// than silently dropping the menu entry.
+if (
+  import.meta.env.VITE_ECCHO_EDITION === "enterprise" &&
+  Object.keys(modules).length === 0
+) {
+  throw new Error(
+    "VITE_ECCHO_EDITION=enterprise but apps/app/src/ee/**/help-menu-item.tsx matched nothing — the overlay was not materialised",
+  );
+}
+
 // Built once at module load; callers must not mutate the returned array.
 const items: ComponentType[] = Object.keys(modules)
   .sort()
