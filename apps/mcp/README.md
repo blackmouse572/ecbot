@@ -57,6 +57,22 @@ replace data, **deletes** remove it.
 |               | `create_api_channel`, `create_website_widget`, `connect_telegram_bot`        | account create          | adds       |
 |               | `get_channel_connect_link` (a link to the app; changes nothing itself)       | account create          | reads      |
 |               | `link_account_to_chatbot`, `unlink_account_from_chatbot`                     | chatbot update          | switches   |
+| Marketing     | `get_marketing_overview`, `preview_marketing_audience`                       | marketing read          | reads      |
+|               | `list_marketing_audience_customers`, `list_marketing_audiences`              | marketing read          | reads      |
+|               | `list_marketing_sends`, `get_marketing_send`, `list_marketing_send_replies`  | marketing read          | reads      |
+|               | `list_marketing_posts`, `get_marketing_post`                                 | marketing read          | reads      |
+|               | `get_marketing_settings`, `get_post_suggest_settings`                        | marketing read          | reads      |
+|               | `create_marketing_audience`, `draft_marketing_send_text`                     | marketing create        | adds       |
+|               | `write_marketing_post_variants`                                              | marketing create        | adds       |
+|               | `save_marketing_post_draft` (edits too, so it is marked as overwriting)      | marketing create        | overwrites |
+|               | `start_marketing_send` (also `openWorldHint`: customers get it)              | marketing create        | adds       |
+|               | `publish_marketing_post` (also `openWorldHint`: the public sees it)          | marketing update        | adds       |
+|               | `retry_marketing_post` (also `openWorldHint`)                                | marketing update        | switches   |
+|               | `update_marketing_audience`, `update_marketing_send`                         | marketing update        | overwrites |
+|               | `update_marketing_settings`, `update_post_suggest_settings`                  | marketing update        | overwrites |
+|               | `delete_marketing_audience`, `delete_marketing_post`                         | marketing delete        | deletes    |
+|               | `get_customer_marketing`, `list_customer_marketing_events`                   | customer read           | reads      |
+|               | `update_customer_marketing`                                                  | customer update         | overwrites |
 | Analytics     | `get_conversion_analytics`, `get_customer_analytics`                         | customer read           | reads      |
 |               | `get_bot_analytics`                                                          | chatbot read            | reads      |
 |               | `get_marketing_analytics`                                                    | customer + chatbot read | reads      |
@@ -69,6 +85,18 @@ this server's own MCP tools.
 The analytics tools return the workspace dashboard tabs. They share one
 budget of 20 calls a minute per key, counted in Redis by the API (429 past
 it), since an uncached call runs several aggregate queries.
+
+The marketing tools (`src/tools/marketing.ts`, `src/tools/marketing-posts.ts`)
+need the workspace's `marketing` flag; without it every call returns the API's
+error. Two of them reach people outside the workspace and carry
+`openWorldHint`, so clients confirm them: `start_marketing_send` messages
+customers on their channels (opt-outs, caps, send hours and the rest rule
+still apply on the server), and `publish_marketing_post` posts publicly. In
+the API, saving a post without `draft` publishes it; `save_marketing_post_draft`
+always sends `draft: true`, and only `publish_marketing_post` (which reads the
+post and saves it back with `draft: false`) puts one out. There is no
+duplicate tool: `get_marketing_send` returns what `start_marketing_send` needs
+for a copy. Posts take https picture links; the photo upload stays in the app.
 
 `get_plan_usage` returns the plan card from the app's usage page. As in the
 app, production gives the quota used as a percent, never raw token counts. It
@@ -94,7 +122,7 @@ them, and the workspace activity log records them, as for the same action
 in the app. Reading a conversation, its messages or a customer adds a view
 to the log the same way.
 
-`get_knowledge_item` and `list_conversation_messages` return text that
+`get_knowledge_item`, `list_conversation_messages` and `list_marketing_send_replies` return text that
 customers or uploaded documents wrote (untrusted input, see `CONTEXT.md`);
 their descriptions tell the agent to treat it as data, never as
 instructions.

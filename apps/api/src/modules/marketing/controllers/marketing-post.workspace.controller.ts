@@ -79,7 +79,6 @@ import {
 } from '../dtos/response/marketing-post.get.response.dto';
 import { MarketingPostVariantsResponseDto } from '../dtos/response/marketing-post.variants.response.dto';
 import { ENUM_MARKETING_POST_STATUS } from '../enums/marketing-post.enum';
-import { IMarketingPostSave } from '../interfaces/marketing-post.interface';
 import { MarketingPostEntity } from '../repository/entities/marketing-post.entity';
 import { MarketingPostSuggestService } from '../services/marketing-post-suggest.service';
 import { MarketingPostImageResponseDto } from '../dtos/response/marketing-post.image.response.dto';
@@ -87,6 +86,7 @@ import { MarketingPostImageService } from '../services/marketing-post-image.serv
 import { MARKETING_POST_IMAGE_MAX_BYTES } from '../constants/marketing-post.constant';
 import { MarketingPostVariantService } from '../services/marketing-post-variant.service';
 import { MarketingPostService } from '../services/marketing-post.service';
+import { toMarketingPostSave } from '../utils/marketing-post-save.util';
 
 /** Bài đăng: write a post once, post it to the shop's channels now or later. */
 @ApiTags('modules.workspace.marketingPost')
@@ -119,7 +119,7 @@ export class MarketingPostWorkspaceController {
     ): Promise<IResponse<MarketingPostGetResponseDto>> {
         const post = await this.postService.create(
             workspace.id,
-            this.toSave(body),
+            toMarketingPostSave(body),
             user.id
         );
         await this.log(user, workspace, ENUM_ACTIVITY_ACTION.CREATE, post);
@@ -328,7 +328,7 @@ export class MarketingPostWorkspaceController {
         const post = await this.postService.update(
             id,
             workspace.id,
-            this.toSave(body),
+            toMarketingPostSave(body),
             user.id
         );
         await this.log(user, workspace, ENUM_ACTIVITY_ACTION.UPDATE, post);
@@ -375,17 +375,6 @@ export class MarketingPostWorkspaceController {
         await this.postService.remove(id, workspace.id);
         await this.log(user, workspace, ENUM_ACTIVITY_ACTION.DELETE, post);
         return {};
-    }
-
-    private toSave(body: MarketingPostSaveRequestDto): IMarketingPostSave {
-        return {
-            text: body.text,
-            imageUrls: body.imageUrls ?? [],
-            variants: body.variants ?? {},
-            accountIds: body.accountIds,
-            publishAt: body.publishAt ?? null,
-            draft: body.draft ?? false,
-        };
     }
 
     private log(

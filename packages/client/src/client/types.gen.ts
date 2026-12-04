@@ -38902,7 +38902,7 @@ export type MarketingPostWorkspaceControllerListV1Data = {
     };
     query?: {
         /**
-         * DRAFT (Bản nháp), SCHEDULED (Lên lịch), PUBLISHING, PUBLISHED (Đã đăng) and/or FAILED (Lỗi), with ',' delimiter
+         * SUGGESTED (Gợi ý), DRAFT (Bản nháp), SCHEDULED (Lên lịch), PUBLISHING, PUBLISHED (Đã đăng) and/or FAILED (Lỗi), with ',' delimiter
          */
         status?: string;
         /**
@@ -43748,6 +43748,238 @@ export type CustomerTagAssignmentClientControllerApplyV1Responses = {
 
 export type CustomerTagAssignmentClientControllerApplyV1Response = CustomerTagAssignmentClientControllerApplyV1Responses[keyof CustomerTagAssignmentClientControllerApplyV1Responses];
 
+export type MarketingOverviewClientControllerGetV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Range the stage comparison, moves and opt-outs cover; Việc nên làm stays weekly
+         */
+        range?: '7d' | '30d' | '90d';
+    };
+    url: '/api/v1/client/marketing/overview';
+};
+
+export type MarketingOverviewClientControllerGetV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingOverviewClientControllerGetV1Error = MarketingOverviewClientControllerGetV1Errors[keyof MarketingOverviewClientControllerGetV1Errors];
+
+export type MarketingOverviewClientControllerGetV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingOverviewResponseDto;
+    };
+};
+
+export type MarketingOverviewClientControllerGetV1Response = MarketingOverviewClientControllerGetV1Responses[keyof MarketingOverviewClientControllerGetV1Responses];
+
+export type MarketingAudienceClientControllerPreviewV1Data = {
+    body: MarketingAudiencePreviewRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/client/marketing/audiences/preview';
+};
+
+export type MarketingAudienceClientControllerPreviewV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingAudienceClientControllerPreviewV1Error = MarketingAudienceClientControllerPreviewV1Errors[keyof MarketingAudienceClientControllerPreviewV1Errors];
+
+export type MarketingAudienceClientControllerPreviewV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingAudiencePreviewResponseDto;
+    };
+};
+
+export type MarketingAudienceClientControllerPreviewV1Response = MarketingAudienceClientControllerPreviewV1Responses[keyof MarketingAudienceClientControllerPreviewV1Responses];
+
+export type MarketingAudienceClientControllerCustomersV1Data = {
+    body: MarketingAudienceCustomersRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: {
+        /**
+         * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
+         */
+        search?: string;
+        /**
+         * Data per page, max 100
+         */
+        perPage?: number;
+        /**
+         * page number, max 20
+         */
+        page?: number;
+        /**
+         * Order by base on _metadata.pagination.availableOrderBy
+         */
+        orderBy?: string;
+        /**
+         * Order direction base on _metadata.pagination.availableOrderDirection
+         */
+        orderDirection?: 'ASC' | 'DESC';
+    };
+    url: '/api/v1/client/marketing/audiences/customers';
+};
+
+export type MarketingAudienceClientControllerCustomersV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingAudienceClientControllerCustomersV1Error = MarketingAudienceClientControllerCustomersV1Errors[keyof MarketingAudienceClientControllerCustomersV1Errors];
+
+export type MarketingAudienceClientControllerCustomersV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponsePagingDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: Array<CustomerGetResponseDto>;
+    };
+};
+
+export type MarketingAudienceClientControllerCustomersV1Response = MarketingAudienceClientControllerCustomersV1Responses[keyof MarketingAudienceClientControllerCustomersV1Responses];
+
 export type MarketingSavedAudienceClientControllerListV1Data = {
     body?: never;
     headers?: {
@@ -44047,6 +44279,1128 @@ export type MarketingSavedAudienceClientControllerUpdateV1Responses = {
 };
 
 export type MarketingSavedAudienceClientControllerUpdateV1Response = MarketingSavedAudienceClientControllerUpdateV1Responses[keyof MarketingSavedAudienceClientControllerUpdateV1Responses];
+
+export type MarketingSendClientControllerListV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: {
+        /**
+         * ONCE (Gửi 1 lần) and/or AUTO (Đang tự gửi), with ',' delimiter
+         */
+        mode?: string;
+        /**
+         * The stage a send was made for, with ',' delimiter
+         */
+        preset?: string;
+        /**
+         * true (on) and/or false (Đã tắt tự gửi), with ',' delimiter. A one-off send is always true, so pair it with mode=AUTO for Đang tự gửi
+         */
+        active?: string;
+        /**
+         * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
+         */
+        search?: string;
+        /**
+         * Data per page, max 100
+         */
+        perPage?: number;
+        /**
+         * page number, max 20
+         */
+        page?: number;
+        /**
+         * Order by base on _metadata.pagination.availableOrderBy
+         */
+        orderBy?: string;
+        /**
+         * Order direction base on _metadata.pagination.availableOrderDirection
+         */
+        orderDirection?: 'ASC' | 'DESC';
+    };
+    url: '/api/v1/client/marketing/sends';
+};
+
+export type MarketingSendClientControllerListV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingSendClientControllerListV1Error = MarketingSendClientControllerListV1Errors[keyof MarketingSendClientControllerListV1Errors];
+
+export type MarketingSendClientControllerListV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponsePagingDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: Array<MarketingSendListResponseDto>;
+    };
+};
+
+export type MarketingSendClientControllerListV1Response = MarketingSendClientControllerListV1Responses[keyof MarketingSendClientControllerListV1Responses];
+
+export type MarketingSendClientControllerCreateV1Data = {
+    body: MarketingSendCreateRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/client/marketing/sends';
+};
+
+export type MarketingSendClientControllerCreateV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingSendClientControllerCreateV1Error = MarketingSendClientControllerCreateV1Errors[keyof MarketingSendClientControllerCreateV1Errors];
+
+export type MarketingSendClientControllerCreateV1Responses = {
+    /**
+     * 201
+     */
+    201: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingSendGetResponseDto;
+    };
+};
+
+export type MarketingSendClientControllerCreateV1Response = MarketingSendClientControllerCreateV1Responses[keyof MarketingSendClientControllerCreateV1Responses];
+
+export type MarketingSendClientControllerDraftV1Data = {
+    body: MarketingSendDraftRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/client/marketing/sends/draft';
+};
+
+export type MarketingSendClientControllerDraftV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingSendClientControllerDraftV1Error = MarketingSendClientControllerDraftV1Errors[keyof MarketingSendClientControllerDraftV1Errors];
+
+export type MarketingSendClientControllerDraftV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingSendDraftResponseDto;
+    };
+};
+
+export type MarketingSendClientControllerDraftV1Response = MarketingSendClientControllerDraftV1Responses[keyof MarketingSendClientControllerDraftV1Responses];
+
+export type MarketingSendClientControllerGetV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID of the send
+         */
+        send: string;
+    };
+    query?: never;
+    url: '/api/v1/client/marketing/sends/{send}';
+};
+
+export type MarketingSendClientControllerGetV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingSendClientControllerGetV1Error = MarketingSendClientControllerGetV1Errors[keyof MarketingSendClientControllerGetV1Errors];
+
+export type MarketingSendClientControllerGetV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingSendGetResponseDto;
+    };
+};
+
+export type MarketingSendClientControllerGetV1Response = MarketingSendClientControllerGetV1Responses[keyof MarketingSendClientControllerGetV1Responses];
+
+export type MarketingSendClientControllerUpdateV1Data = {
+    body: MarketingSendUpdateRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID of the send
+         */
+        send: string;
+    };
+    query?: never;
+    url: '/api/v1/client/marketing/sends/{send}';
+};
+
+export type MarketingSendClientControllerUpdateV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingSendClientControllerUpdateV1Error = MarketingSendClientControllerUpdateV1Errors[keyof MarketingSendClientControllerUpdateV1Errors];
+
+export type MarketingSendClientControllerUpdateV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingSendGetResponseDto;
+    };
+};
+
+export type MarketingSendClientControllerUpdateV1Response = MarketingSendClientControllerUpdateV1Responses[keyof MarketingSendClientControllerUpdateV1Responses];
+
+export type MarketingSendClientControllerRepliesV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID of the send
+         */
+        send: string;
+    };
+    query?: {
+        /**
+         * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
+         */
+        search?: string;
+        /**
+         * Data per page, max 100
+         */
+        perPage?: number;
+        /**
+         * page number, max 20
+         */
+        page?: number;
+        /**
+         * Order by base on _metadata.pagination.availableOrderBy
+         */
+        orderBy?: string;
+        /**
+         * Order direction base on _metadata.pagination.availableOrderDirection
+         */
+        orderDirection?: 'ASC' | 'DESC';
+    };
+    url: '/api/v1/client/marketing/sends/{send}/replies';
+};
+
+export type MarketingSendClientControllerRepliesV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingSendClientControllerRepliesV1Error = MarketingSendClientControllerRepliesV1Errors[keyof MarketingSendClientControllerRepliesV1Errors];
+
+export type MarketingSendClientControllerRepliesV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponsePagingDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: Array<MarketingSendReplyResponseDto>;
+    };
+};
+
+export type MarketingSendClientControllerRepliesV1Response = MarketingSendClientControllerRepliesV1Responses[keyof MarketingSendClientControllerRepliesV1Responses];
+
+export type MarketingPostClientControllerListV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: {
+        /**
+         * SUGGESTED (Gợi ý), DRAFT (Bản nháp), SCHEDULED (Lên lịch), PUBLISHING, PUBLISHED (Đã đăng) and/or FAILED (Lỗi), with ',' delimiter
+         */
+        status?: string;
+        /**
+         * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
+         */
+        search?: string;
+        /**
+         * Data per page, max 100
+         */
+        perPage?: number;
+        /**
+         * page number, max 20
+         */
+        page?: number;
+        /**
+         * Order by base on _metadata.pagination.availableOrderBy
+         */
+        orderBy?: string;
+        /**
+         * Order direction base on _metadata.pagination.availableOrderDirection
+         */
+        orderDirection?: 'ASC' | 'DESC';
+    };
+    url: '/api/v1/client/marketing/posts';
+};
+
+export type MarketingPostClientControllerListV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostClientControllerListV1Error = MarketingPostClientControllerListV1Errors[keyof MarketingPostClientControllerListV1Errors];
+
+export type MarketingPostClientControllerListV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponsePagingDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: Array<MarketingPostGetResponseDto>;
+    };
+};
+
+export type MarketingPostClientControllerListV1Response = MarketingPostClientControllerListV1Responses[keyof MarketingPostClientControllerListV1Responses];
+
+export type MarketingPostClientControllerCreateV1Data = {
+    body: MarketingPostSaveRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/client/marketing/posts';
+};
+
+export type MarketingPostClientControllerCreateV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostClientControllerCreateV1Error = MarketingPostClientControllerCreateV1Errors[keyof MarketingPostClientControllerCreateV1Errors];
+
+export type MarketingPostClientControllerCreateV1Responses = {
+    /**
+     * 201
+     */
+    201: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingPostGetResponseDto;
+    };
+};
+
+export type MarketingPostClientControllerCreateV1Response = MarketingPostClientControllerCreateV1Responses[keyof MarketingPostClientControllerCreateV1Responses];
+
+export type MarketingPostClientControllerVariantsV1Data = {
+    body: MarketingPostVariantsRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/client/marketing/posts/variants';
+};
+
+export type MarketingPostClientControllerVariantsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostClientControllerVariantsV1Error = MarketingPostClientControllerVariantsV1Errors[keyof MarketingPostClientControllerVariantsV1Errors];
+
+export type MarketingPostClientControllerVariantsV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingPostVariantsResponseDto;
+    };
+};
+
+export type MarketingPostClientControllerVariantsV1Response = MarketingPostClientControllerVariantsV1Responses[keyof MarketingPostClientControllerVariantsV1Responses];
+
+export type MarketingPostClientControllerGetSuggestSettingsV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/client/marketing/posts/suggest-settings';
+};
+
+export type MarketingPostClientControllerGetSuggestSettingsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostClientControllerGetSuggestSettingsV1Error = MarketingPostClientControllerGetSuggestSettingsV1Errors[keyof MarketingPostClientControllerGetSuggestSettingsV1Errors];
+
+export type MarketingPostClientControllerGetSuggestSettingsV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingPostSuggestSettingsResponseDto;
+    };
+};
+
+export type MarketingPostClientControllerGetSuggestSettingsV1Response = MarketingPostClientControllerGetSuggestSettingsV1Responses[keyof MarketingPostClientControllerGetSuggestSettingsV1Responses];
+
+export type MarketingPostClientControllerUpdateSuggestSettingsV1Data = {
+    body: MarketingPostSuggestSettingsRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/client/marketing/posts/suggest-settings';
+};
+
+export type MarketingPostClientControllerUpdateSuggestSettingsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostClientControllerUpdateSuggestSettingsV1Error = MarketingPostClientControllerUpdateSuggestSettingsV1Errors[keyof MarketingPostClientControllerUpdateSuggestSettingsV1Errors];
+
+export type MarketingPostClientControllerUpdateSuggestSettingsV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingPostSuggestSettingsResponseDto;
+    };
+};
+
+export type MarketingPostClientControllerUpdateSuggestSettingsV1Response = MarketingPostClientControllerUpdateSuggestSettingsV1Responses[keyof MarketingPostClientControllerUpdateSuggestSettingsV1Responses];
+
+export type MarketingPostClientControllerRemoveV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID of the post
+         */
+        post: string;
+    };
+    query?: never;
+    url: '/api/v1/client/marketing/posts/{post}';
+};
+
+export type MarketingPostClientControllerRemoveV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostClientControllerRemoveV1Error = MarketingPostClientControllerRemoveV1Errors[keyof MarketingPostClientControllerRemoveV1Errors];
+
+export type MarketingPostClientControllerRemoveV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostClientControllerRemoveV1Response = MarketingPostClientControllerRemoveV1Responses[keyof MarketingPostClientControllerRemoveV1Responses];
+
+export type MarketingPostClientControllerGetV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID of the post
+         */
+        post: string;
+    };
+    query?: never;
+    url: '/api/v1/client/marketing/posts/{post}';
+};
+
+export type MarketingPostClientControllerGetV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostClientControllerGetV1Error = MarketingPostClientControllerGetV1Errors[keyof MarketingPostClientControllerGetV1Errors];
+
+export type MarketingPostClientControllerGetV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingPostGetResponseDto;
+    };
+};
+
+export type MarketingPostClientControllerGetV1Response = MarketingPostClientControllerGetV1Responses[keyof MarketingPostClientControllerGetV1Responses];
+
+export type MarketingPostClientControllerUpdateV1Data = {
+    body: MarketingPostSaveRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID of the post
+         */
+        post: string;
+    };
+    query?: never;
+    url: '/api/v1/client/marketing/posts/{post}';
+};
+
+export type MarketingPostClientControllerUpdateV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostClientControllerUpdateV1Error = MarketingPostClientControllerUpdateV1Errors[keyof MarketingPostClientControllerUpdateV1Errors];
+
+export type MarketingPostClientControllerUpdateV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingPostGetResponseDto;
+    };
+};
+
+export type MarketingPostClientControllerUpdateV1Response = MarketingPostClientControllerUpdateV1Responses[keyof MarketingPostClientControllerUpdateV1Responses];
+
+export type MarketingPostClientControllerRetryV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID of the post
+         */
+        post: string;
+    };
+    query?: never;
+    url: '/api/v1/client/marketing/posts/{post}/retry';
+};
+
+export type MarketingPostClientControllerRetryV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostClientControllerRetryV1Error = MarketingPostClientControllerRetryV1Errors[keyof MarketingPostClientControllerRetryV1Errors];
+
+export type MarketingPostClientControllerRetryV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingPostGetResponseDto;
+    };
+};
+
+export type MarketingPostClientControllerRetryV1Response = MarketingPostClientControllerRetryV1Responses[keyof MarketingPostClientControllerRetryV1Responses];
 
 export type MarketingSettingsClientControllerGetV1Data = {
     body?: never;

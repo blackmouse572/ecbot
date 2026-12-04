@@ -17,6 +17,6 @@ export const MarketingPostDocQueryList = [
         type: 'string',
         example: 'SCHEDULED',
         description:
-            "DRAFT (Bản nháp), SCHEDULED (Lên lịch), PUBLISHING, PUBLISHED (Đã đăng) and/or FAILED (Lỗi), with ',' delimiter",
+            "SUGGESTED (Gợi ý), DRAFT (Bản nháp), SCHEDULED (Lên lịch), PUBLISHING, PUBLISHED (Đã đăng) and/or FAILED (Lỗi), with ',' delimiter",
     },
 ];

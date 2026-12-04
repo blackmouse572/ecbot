@@ -101,16 +101,17 @@ Các trợ lý cấu hình bằng tệp JSON, như tệp `mcp.json` của Cursor
 
 ## Trợ lý làm được gì
 
-| Phần            | Xem                                                                                                                   | Thay đổi                                                                                                                                                         |
-| --------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Agent           | Liệt kê agent, xem một agent, liệt kê các mô hình AI, chat thử với agent                                              | Tạo, sửa, kích hoạt hoặc tắt, xóa                                                                                                                                |
-| Hội thoại       | Liệt kê cuộc trò chuyện, xem một cuộc và các tin nhắn                                                                 | Trả lời, bật hoặc tắt agent trong một cuộc, chuyển sang **Đang mở** hoặc **Đã đóng**                                                                             |
-| Cơ sở kiến thức | Liệt kê cơ sở kiến thức và các mục, xem một mục                                                                       | Tạo cơ sở kiến thức, thêm mục văn bản hoặc trang web, sửa, xử lý hoặc xóa một mục                                                                                |
-| Khách hàng      | Liệt kê khách hàng và thẻ, xem một khách và thẻ của họ                                                                | Sửa thông tin khách, tạo, sửa hoặc xóa thẻ, gắn hoặc gỡ thẻ cho khách                                                                                            |
-| Công cụ         | Liệt kê công cụ của workspace và của một agent                                                                        | Tạo công cụ HTTP hoặc MCP, sửa hoặc xóa, bật hoặc tắt cho một agent                                                                                              |
-| Kỹ năng         | Liệt kê kỹ năng của bạn và các mẫu, xem một kỹ năng                                                                   | Tạo kỹ năng, sao chép mẫu, sửa hoặc xóa, gắn vào agent hoặc gỡ ra                                                                                                |
-| Kênh            | Liệt kê các kênh đã kết nối và agent trên từng kênh, xem một kênh                                                     | Tạo kênh API hoặc khung chat website, kết nối bot Telegram, lấy liên kết kết nối Facebook, Instagram, Zalo, WhatsApp hoặc Threads, gắn agent vào kênh hoặc gỡ ra |
-| Số liệu         | Số liệu trên trang tổng quan trong 7, 30 hoặc 90 ngày qua: chuyển đổi, cảm xúc khách hàng, hiệu quả agent, khách hàng |                                                                                                                                                                  |
+| Phần            | Xem                                                                                                                                        | Thay đổi                                                                                                                                                         |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Agent           | Liệt kê agent, xem một agent, liệt kê các mô hình AI, chat thử với agent                                                                   | Tạo, sửa, kích hoạt hoặc tắt, xóa                                                                                                                                |
+| Hội thoại       | Liệt kê cuộc trò chuyện, xem một cuộc và các tin nhắn                                                                                      | Trả lời, bật hoặc tắt agent trong một cuộc, chuyển sang **Đang mở** hoặc **Đã đóng**                                                                             |
+| Cơ sở kiến thức | Liệt kê cơ sở kiến thức và các mục, xem một mục                                                                                            | Tạo cơ sở kiến thức, thêm mục văn bản hoặc trang web, sửa, xử lý hoặc xóa một mục                                                                                |
+| Khách hàng      | Liệt kê khách hàng và thẻ, xem một khách, thẻ và lịch sử tiếp thị của họ                                                                   | Sửa thông tin khách, tạo, sửa hoặc xóa thẻ, gắn hoặc gỡ thẻ cho khách, đổi giai đoạn, dừng hoặc tạm hoãn gửi ưu đãi                                              |
+| Công cụ         | Liệt kê công cụ của workspace và của một agent                                                                                             | Tạo công cụ HTTP hoặc MCP, sửa hoặc xóa, bật hoặc tắt cho một agent                                                                                              |
+| Kỹ năng         | Liệt kê kỹ năng của bạn và các mẫu, xem một kỹ năng                                                                                        | Tạo kỹ năng, sao chép mẫu, sửa hoặc xóa, gắn vào agent hoặc gỡ ra                                                                                                |
+| Kênh            | Liệt kê các kênh đã kết nối và agent trên từng kênh, xem một kênh                                                                          | Tạo kênh API hoặc khung chat website, kết nối bot Telegram, lấy liên kết kết nối Facebook, Instagram, Zalo, WhatsApp hoặc Threads, gắn agent vào kênh hoặc gỡ ra |
+| Số liệu         | Số liệu trên trang tổng quan trong 7, 30 hoặc 90 ngày qua: chuyển đổi, cảm xúc khách hàng, hiệu quả agent, khách hàng                      |                                                                                                                                                                  |
+| Tiếp thị        | Tổng quan, nhóm khách sẽ nhận tin, các lần gửi và kết quả, khách trả lời, bài đăng và kết quả trên từng kênh, cài đặt gửi tin và gợi ý bài | Nhờ AI viết tin hoặc bản cho từng kênh, lưu nhóm khách, bắt đầu gửi, tắt tự gửi, lưu bài nháp, đăng ngay hoặc lên lịch, thử lại, đổi cài đặt                     |
 
 Tải tệp lên, cài ứng dụng từ kho công cụ và xóa vĩnh viễn dữ liệu của khách chỉ làm được trong ứng dụng.
 
@@ -123,6 +124,14 @@ Facebook, Instagram, Zalo, WhatsApp và Threads cần bạn đăng nhập trên 
 ## Hỏi về số liệu
 
 Bạn có thể hỏi trợ lý những câu như "Tuần này so với tuần trước thế nào?" hay "Agent nào chuyển cho nhân viên nhiều nhất?". Trợ lý đọc đúng số liệu trên trang tổng quan, và chỉ những tab mà vai trò của bạn được xem. Mỗi key được hỏi số liệu 20 lần mỗi phút, nên trợ lý sẽ dùng lại kết quả đã lấy.
+
+## Làm tiếp thị cùng trợ lý
+
+Trợ lý làm được trong mục **Tiếp thị** như bạn làm trong ứng dụng. Hỏi "tuần này ai hỏi giá mà chưa mua?", trợ lý sẽ đếm nhóm khách đó, cho biết ai bị bỏ ra và vì sao, rồi viết tin ưu đãi cho họ. Nhờ trợ lý soạn bài đăng tuần này, trợ lý viết một bản cho từng kênh và lưu thành bản nháp.
+
+Có hai việc đến tay người ngoài cửa hàng, nên trợ lý sẽ hỏi bạn trước mỗi lần: **bắt đầu gửi tin** sẽ nhắn đến khách thật, và **đăng bài** sẽ đưa bài lên Trang, Instagram, Threads hoặc kênh Telegram của bạn. Tin đã gửi thì không thu hồi được. Từ khóa dừng nhận tin, giờ gửi, giới hạn số tin và thời gian nghỉ vẫn áp dụng khi trợ lý gửi.
+
+Bài đăng dùng liên kết đến ảnh đã có trên mạng. Muốn dùng ảnh trong máy, hãy thêm trong ứng dụng.
 
 ## Chat thử với agent
 

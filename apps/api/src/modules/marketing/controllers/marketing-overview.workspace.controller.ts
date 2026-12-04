@@ -17,7 +17,7 @@ import { WorkspaceEntity } from '@app/modules/workspace/repository/entities/work
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Response } from 'src/common/response/decorators/response.decorator';
-import { MarketingOverviewWorkspaceGetDoc } from '../docs/marketing-overview.workspace.doc';
+import { MarketingOverviewGetDoc } from '../docs/marketing-overview.workspace.doc';
 import { MarketingOverviewRequestDto } from '../dtos/request/marketing-overview.request.dto';
 import { MarketingOverviewResponseDto } from '../dtos/response/marketing-overview.response.dto';
 import { MarketingOverviewService } from '../services/marketing-overview.service';
@@ -28,7 +28,7 @@ import { MarketingOverviewService } from '../services/marketing-overview.service
 export class MarketingOverviewWorkspaceController {
     constructor(private readonly overviewService: MarketingOverviewService) {}
 
-    @MarketingOverviewWorkspaceGetDoc()
+    @MarketingOverviewGetDoc()
     @Response('marketingOverview.workspace.get')
     @WorkspacePolicyAbilityProtected({
         subject: ENUM_POLICY_SUBJECT.MARKETING,
