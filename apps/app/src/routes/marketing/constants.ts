@@ -352,3 +352,11 @@ export const MARKETING_POST_SUGGEST_SOURCES = [
   "QUESTIONS",
   "HOLIDAYS",
 ] as const;
+
+/** Channel names as the channels write them. */
+export const MARKETING_POST_PLATFORM_LABEL = {
+  FACEBOOK: "Facebook",
+  INSTAGRAM: "Instagram",
+  THREADS: "Threads",
+  TELEGRAM: "Telegram",
+} as const;

@@ -4584,14 +4584,13 @@
         "failed": "Couldn't upload {{name}}. Try another photo."
       },
       "accounts": "Post to",
-      "accountsHint_one": "{{count}} of {{total}} accounts picked. Zalo OA and TikTok are coming soon.",
-      "accountsHint_other": "{{count}} of {{total}} accounts picked. Zalo OA and TikTok are coming soon.",
       "noAccounts": "No Facebook Page, Instagram, Threads or Telegram yet. Connect one in Channels first.",
       "when": {
         "label": "When",
         "now": "Post now",
         "later": "Schedule",
-        "at": "Date and time"
+        "at": "Date and time",
+        "time": "Time"
       },
       "preview": {
         "title": "Preview",

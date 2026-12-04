@@ -52,6 +52,47 @@ vi.mock("@/hooks/api/marketing-posts", () => ({
   useUploadMarketingPostImage: () => ({ mutateAsync: vi.fn() }),
 }));
 
+// The editor and the date picker are tested on their own; here they stand in
+// as plain fields so the form can be filled.
+vi.mock("../components/post-compose/post-text-editor", () => ({
+  PostTextEditor: ({
+    value,
+    onChange,
+    label,
+    actions,
+  }: {
+    value: string;
+    onChange: (value: string) => void;
+    label: string;
+    actions?: ReactNode;
+  }) => (
+    <>
+      <textarea
+        aria-label={label}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      {actions}
+    </>
+  ),
+}));
+
+vi.mock("@medusajs/ui", async (original) => ({
+  ...(await original<typeof import("@medusajs/ui")>()),
+  DatePicker: ({
+    onChange,
+    "aria-label": label,
+  }: {
+    onChange: (day: Date) => void;
+    "aria-label"?: string;
+  }) => (
+    <input
+      aria-label={label}
+      onChange={(event) => onChange(new Date(`${event.target.value}T00:00`))}
+    />
+  ),
+}));
+
 vi.mock("@/components/modals", () => {
   const Pass = ({ children }: { children?: ReactNode }) => <>{children}</>;
   return {
@@ -129,7 +170,16 @@ describe("MarketingPostCreate", () => {
 
     type("Hộp quà Tết");
     pick("lumi.hn");
-    expect(screen.getByText("Instagram cần ít nhất một ảnh.")).toBeTruthy();
+    expect(
+      screen
+        .getByRole("button", { name: /lumi.hn/ })
+        .getAttribute("aria-invalid"),
+    ).toBe("true");
+    // Under Ảnh and in the preview.
+    expect(screen.getAllByText("Instagram cần ít nhất một ảnh.")).toHaveLength(
+      2,
+    );
+    expect(screen.queryByText(/Đã chọn 1 trong/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Đăng 1 bài" }));
     await waitFor(() =>
       expect(toastError).toHaveBeenCalledWith(
@@ -187,7 +237,10 @@ describe("MarketingPostCreate", () => {
 
     fireEvent.click(screen.getByRole("radio", { name: "Lên lịch" }));
     fireEvent.change(screen.getByLabelText("Ngày giờ đăng"), {
-      target: { value: "2030-12-09T20:00" },
+      target: { value: "2030-12-09" },
+    });
+    fireEvent.change(screen.getByLabelText("Giờ"), {
+      target: { value: "20:00" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Lên lịch 2 bài" }));
 

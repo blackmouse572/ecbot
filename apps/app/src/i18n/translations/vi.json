@@ -4593,13 +4593,13 @@
         "failed": "Chưa tải được {{name}}, bạn thử ảnh khác nhé."
       },
       "accounts": "Đăng lên",
-      "accountsHint_other": "Đã chọn {{count}} trong {{total}} tài khoản. Zalo OA và TikTok sắp có.",
       "noAccounts": "Chưa có Trang Facebook, Instagram, Threads hay Telegram nào. Kết nối trong Kênh trước nhé.",
       "when": {
         "label": "Thời gian đăng",
         "now": "Đăng ngay",
         "later": "Lên lịch",
-        "at": "Ngày giờ đăng"
+        "at": "Ngày giờ đăng",
+        "time": "Giờ"
       },
       "preview": {
         "title": "Xem trước",
