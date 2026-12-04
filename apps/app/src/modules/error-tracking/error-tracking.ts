@@ -89,9 +89,10 @@ export function startErrorTracking(
         .then((Sentry) => {
           Sentry.init({
             dsn,
-            // The app worker forwards to Sentry (worker/sentry-tunnel.ts):
+            // Built apps send through the app worker (worker/sentry-tunnel.ts):
             // tracking protection and ad blockers drop *.ingest.sentry.io.
-            tunnel: "/api/diagnostics",
+            // `pnpm dev` serves no worker, so dev keeps the direct DSN.
+            tunnel: import.meta.env.PROD ? "/api/diagnostics" : undefined,
             environment: import.meta.env.VITE_SENTRY_ENVIRONMENT,
             integrations: [
               Sentry.feedbackIntegration({

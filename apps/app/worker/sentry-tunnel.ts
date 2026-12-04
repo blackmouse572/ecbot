@@ -2,7 +2,10 @@
 export const SENTRY_TUNNEL_PATH = "/api/diagnostics";
 
 /** Bug reports carry an optional screenshot; anything bigger is not ours. */
-const MAX_BYTES = 20 * 1024 * 1024;
+export const MAX_BYTES = 20 * 1024 * 1024;
+
+/** Sentry's answers the SDK reads to back off; same-origin lets it see them. */
+const PASSED_HEADERS = ["X-Sentry-Rate-Limits", "Retry-After"];
 
 type Send = (url: string, init: RequestInit) => Promise<Response>;
 
@@ -10,17 +13,20 @@ type Send = (url: string, init: RequestInit) => Promise<Response>;
  * Passes a Sentry envelope on to Sentry. Browsers' tracking protection and ad
  * blockers drop requests to `*.ingest.sentry.io`, so the SDK posts here instead.
  *
- * Only envelopes for our own project (`dsn`, from the build env) are forwarded,
- * so this is not an open proxy. Without a DSN the route does not exist.
+ * Only envelopes for our own project (`dsn`, from the worker env) are forwarded,
+ * so this is not an open proxy. Without a DSN the route does not exist. The
+ * body is read with a running cap, so an oversized post never fills the isolate.
  */
 export async function forwardToSentry(
-  body: Uint8Array,
+  request: Request,
   dsn: string | undefined,
   send: Send = fetch,
 ): Promise<Response> {
   const ours = parseDsn(dsn);
   if (!ours) return new Response(null, { status: 404 });
-  if (body.byteLength > MAX_BYTES) return new Response(null, { status: 413 });
+
+  const body = await readCapped(request);
+  if (!body) return new Response(null, { status: 413 });
 
   const newline = body.indexOf(0x0a);
   const theirs = parseDsn(
@@ -42,7 +48,43 @@ export async function forwardToSentry(
       body,
     },
   );
-  return new Response(upstream.body, { status: upstream.status });
+  const headers = new Headers();
+  for (const name of PASSED_HEADERS) {
+    const value = upstream.headers.get(name);
+    if (value) headers.set(name, value);
+  }
+
+  return new Response(upstream.body, { status: upstream.status, headers });
+}
+
+/** The body, or null once it passes MAX_BYTES (declared or actually sent). */
+async function readCapped(request: Request): Promise<Uint8Array | null> {
+  if (Number(request.headers.get("content-length")) > MAX_BYTES) return null;
+  if (!request.body) return new Uint8Array();
+
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  const reader = request.body.getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+
+    chunks.push(value);
+  }
+
+  const body = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  return body;
 }
 
 function readHeaderDsn(line: Uint8Array): string | undefined {

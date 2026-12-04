@@ -6,11 +6,8 @@ const app = new Hono<{ Bindings: Env }>();
 app.get("/api/", (c) => c.json({ name: "Cloudflare" }));
 
 // Error reports and "Report a bug" go through our own origin; see sentry-tunnel.ts.
-app.post(SENTRY_TUNNEL_PATH, async (c) =>
-  forwardToSentry(
-    new Uint8Array(await c.req.arrayBuffer()),
-    c.env.VITE_SENTRY_DSN,
-  ),
+app.post(SENTRY_TUNNEL_PATH, (c) =>
+  forwardToSentry(c.req.raw, c.env.VITE_SENTRY_DSN),
 );
 
 /**
