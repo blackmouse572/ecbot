@@ -633,6 +633,32 @@ export type WorkspaceMemberListResponseDto = {
     joinedAt: string;
 };
 
+export type ClientCredentialMcpRedeemWorkspaceResponseDto = {
+    id: string;
+    name: string;
+    slug: string;
+    /**
+     * The new "<client> (MCP)" client credential, as key:secret. Shown only here.
+     */
+    apiKey: string;
+};
+
+export type ClientCredentialMcpRedeemResponseDto = {
+    userId: string;
+    workspaces: Array<ClientCredentialMcpRedeemWorkspaceResponseDto>;
+};
+
+export type ClientCredentialMcpRedeemRequestDto = {
+    /**
+     * The one-time code the consent page received
+     */
+    code: string;
+    /**
+     * The consent handle the code was issued for
+     */
+    handle: string;
+};
+
 export type HelloResponseDto = {
     date: string;
     format: string;
@@ -1586,6 +1612,46 @@ export type MarketingPostTaskDto = {
      * SUGGEST: the workspace
      */
     workspaceId?: string;
+};
+
+export type ClientCredentialMcpWorkspaceResponseDto = {
+    id: string;
+    name: string;
+    slug: string;
+    /**
+     * Whether the user owns it
+     */
+    isOwner: boolean;
+    /**
+     * A member's role there, as the role list names it
+     */
+    role: string | null;
+    /**
+     * Whether the member may create API keys there, which connecting an assistant does
+     */
+    canConnect: boolean;
+};
+
+export type ClientCredentialMcpConnectResponseDto = {
+    /**
+     * One-time code (2 minutes) the MCP server redeems to finish signing the assistant in
+     */
+    code: string;
+};
+
+export type ClientCredentialMcpConnectRequestDto = {
+    /**
+     * The consent handle the MCP server put in the /mcp/connect link
+     */
+    handle: string;
+    /**
+     * The assistant asking to connect, as the MCP server named it. Used to name the API keys "<client> (MCP)".
+     */
+    clientName: string;
+    /**
+     * The workspaces the assistant may work in
+     */
+    workspaceIds: Array<string>;
 };
 
 export type UserUpdateClaimUsernameRequestDto = {
@@ -10189,6 +10255,58 @@ export type WorkspaceMemberControllerGetMemberRolesV1Responses = {
     200: unknown;
 };
 
+export type ClientCredentialMcpPublicControllerRedeemV1Data = {
+    body: ClientCredentialMcpRedeemRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/public/mcp/redeem';
+};
+
+export type ClientCredentialMcpPublicControllerRedeemV1Errors = {
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type ClientCredentialMcpPublicControllerRedeemV1Error = ClientCredentialMcpPublicControllerRedeemV1Errors[keyof ClientCredentialMcpPublicControllerRedeemV1Errors];
+
+export type ClientCredentialMcpPublicControllerRedeemV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: ClientCredentialMcpRedeemResponseDto;
+    };
+};
+
+export type ClientCredentialMcpPublicControllerRedeemV1Response = ClientCredentialMcpPublicControllerRedeemV1Responses[keyof ClientCredentialMcpPublicControllerRedeemV1Responses];
+
 export type HelloPublicControllerHelloData = {
     body?: never;
     headers?: {
@@ -13873,6 +13991,147 @@ export type MarketingPostTaskControllerHandleV1Responses = {
 };
 
 export type MarketingPostTaskControllerHandleV1Response = MarketingPostTaskControllerHandleV1Responses[keyof MarketingPostTaskControllerHandleV1Responses];
+
+export type ClientCredentialMcpUserControllerWorkspacesV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/mcp/workspaces';
+};
+
+export type ClientCredentialMcpUserControllerWorkspacesV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type ClientCredentialMcpUserControllerWorkspacesV1Error = ClientCredentialMcpUserControllerWorkspacesV1Errors[keyof ClientCredentialMcpUserControllerWorkspacesV1Errors];
+
+export type ClientCredentialMcpUserControllerWorkspacesV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: ClientCredentialMcpWorkspaceResponseDto;
+    };
+};
+
+export type ClientCredentialMcpUserControllerWorkspacesV1Response = ClientCredentialMcpUserControllerWorkspacesV1Responses[keyof ClientCredentialMcpUserControllerWorkspacesV1Responses];
+
+export type ClientCredentialMcpUserControllerConnectV1Data = {
+    body: ClientCredentialMcpConnectRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/mcp/connect';
+};
+
+export type ClientCredentialMcpUserControllerConnectV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type ClientCredentialMcpUserControllerConnectV1Error = ClientCredentialMcpUserControllerConnectV1Errors[keyof ClientCredentialMcpUserControllerConnectV1Errors];
+
+export type ClientCredentialMcpUserControllerConnectV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: ClientCredentialMcpConnectResponseDto;
+    };
+};
+
+export type ClientCredentialMcpUserControllerConnectV1Response = ClientCredentialMcpUserControllerConnectV1Responses[keyof ClientCredentialMcpUserControllerConnectV1Responses];
 
 export type UserUserControllerDeleteV1Data = {
     body?: never;
