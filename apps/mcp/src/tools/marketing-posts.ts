@@ -32,9 +32,10 @@ import {
 const PLATFORMS = ["FACEBOOK", "INSTAGRAM", "THREADS", "TELEGRAM"] as const;
 
 const postFields = {
-  text: z.string().min(1).describe("The post, plain text."),
+  text: z.string().min(1).max(5000).describe("The post, plain text."),
   imageUrls: z
-    .array(z.string().url())
+    .array(z.string().regex(/^https:\/\//, "An https link."))
+    .max(10)
     .optional()
     .describe(
       "https links to pictures already online. Instagram needs at least one, in JPEG.",
@@ -48,6 +49,7 @@ const postFields = {
   accountIds: z
     .array(z.string())
     .min(1)
+    .max(30)
     .describe(
       "The channel accounts to post to (list_accounts): Facebook Pages, Instagram, Threads, Telegram bots.",
     ),
@@ -60,6 +62,10 @@ export function registerMarketingPostTools(
 ) {
   if (allows("MARKETING", "read")) registerReadTools(server, api);
   if (allows("MARKETING", "create")) registerCreateTools(server, api);
+  // Saving a new draft needs create, editing one needs update: list it for
+  // either, and the API refuses the path the key can't take.
+  if (allows("MARKETING", "create") || allows("MARKETING", "update"))
+    registerDraftTool(server, api);
   if (allows("MARKETING", "update")) registerUpdateTools(server, api);
   if (allows("MARKETING", "delete")) registerDeleteTools(server, api);
 }
@@ -155,7 +161,9 @@ function registerCreateTools(server: McpServer, api: ApiOptions) {
         (d) => d.data,
       ),
   );
+}
 
+function registerDraftTool(server: McpServer, api: ApiOptions) {
   server.registerTool(
     "save_marketing_post_draft",
     {

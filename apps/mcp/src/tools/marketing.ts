@@ -110,46 +110,65 @@ const leaveOut = {
 };
 
 const button = z.object({
-  label: z.string().min(1),
+  label: z.string().min(1).max(20),
   url: z
     .string()
-    .url()
+    .regex(/^https?:\/\//, "An http or https link.")
     .optional()
-    .describe("Opens a link. Give this or reply."),
+    .describe("Opens an http or https link. Give this or reply."),
   reply: z
     .string()
     .optional()
     .describe("What the bot sends when the customer taps it."),
 });
+const buttons = z.array(button).max(3);
 
-interface Step {
-  type: "WAIT" | "SEND" | "IF_REPLIED" | "TAG" | "HANDOVER";
-  hours?: number;
-  message?: number;
-  tagId?: string;
-  yes?: Step[];
-  no?: Step[];
-}
+const httpsUrl = z.string().regex(/^https:\/\//, "An https link.");
 
-const step: z.ZodType<Step> = z.object({
-  type: z.enum(["WAIT", "SEND", "IF_REPLIED", "TAG", "HANDOVER"]),
-  hours: z.number().int().optional().describe("WAIT: hours to wait."),
+// The API's step rules (marketingStepsError): branches are one level deep,
+// and the 20-step cap counts the steps inside them too.
+const STEPS_MAX = 20;
+
+const stepFields = {
+  hours: z.number().int().min(1).max(720).optional().describe("WAIT: hours."),
   message: z
     .number()
     .int()
+    .min(0)
+    .max(4)
     .optional()
-    .describe("SEND: 1 is text, 2 is followUps[0], and so on."),
+    .describe("SEND: 0 is text (Tin 1), 1 is followUps[0], and so on."),
   tagId: z.string().optional().describe("TAG: a customer tag id."),
-  get yes() {
-    return z.array(step).optional().describe("IF_REPLIED: steps if they did.");
-  },
-  get no() {
-    return z
-      .array(step)
-      .optional()
-      .describe("IF_REPLIED: steps if they did not.");
-  },
+};
+
+const branchStep = z.object({
+  type: z.enum(["WAIT", "SEND", "TAG", "HANDOVER"]),
+  ...stepFields,
 });
+
+const step = z.object({
+  type: z.enum(["WAIT", "SEND", "IF_REPLIED", "TAG", "HANDOVER"]),
+  ...stepFields,
+  yes: z
+    .array(branchStep)
+    .optional()
+    .describe("IF_REPLIED: steps if they replied. No IF_REPLIED inside."),
+  no: z
+    .array(branchStep)
+    .optional()
+    .describe("IF_REPLIED: steps if they did not. No IF_REPLIED inside."),
+});
+
+const steps = z
+  .array(step)
+  .refine(
+    (all) =>
+      all.reduce(
+        (n, s) => n + 1 + (s.yes?.length ?? 0) + (s.no?.length ?? 0),
+        0,
+      ) <= STEPS_MAX,
+    `At most ${STEPS_MAX} steps, counting the ones inside IF_REPLIED.`,
+  );
 
 const writing = {
   rewrite: z.enum(["DIFFERENT", "LONGER", "SHORTER"]).optional(),
@@ -161,14 +180,21 @@ const settingsFields = {
   maxPer30Days: z
     .number()
     .int()
+    .max(10)
     .optional()
     .describe("Offers per customer in any 30 days."),
   restAfter: z
     .number()
     .int()
+    .max(10)
     .optional()
     .describe("Unanswered offers in a row before the customer rests."),
-  restDays: z.number().int().optional().describe("Days a customer rests."),
+  restDays: z
+    .number()
+    .int()
+    .max(365)
+    .optional()
+    .describe("Days a customer rests."),
   sendFrom: z
     .string()
     .optional()
@@ -178,7 +204,8 @@ const settingsFields = {
     .optional()
     .describe('Latest send time, shop time, "HH:mm"; after sendFrom.'),
   stopKeywords: z
-    .array(z.string().min(1))
+    .array(z.string().min(1).max(30))
+    .max(10)
     .nullable()
     .optional()
     .describe(
@@ -186,6 +213,7 @@ const settingsFields = {
     ),
   stopReply: z
     .string()
+    .max(500)
     .nullable()
     .optional()
     .describe("Sent when a customer opts out. Null: the built-in text."),
@@ -422,35 +450,32 @@ function registerCreateTools(server: McpServer, api: ApiOptions) {
       description:
         "Send an offer to real customers on their channels. ONCE goes out today within the shop's send hours; AUTO also sends every day to customers who newly match, until turned off with update_marketing_send. Opt-outs, caps and the rest rule still apply. Confirm the audience (preview_marketing_audience) and the text with the user before calling: it cannot be unsent. {name} and {product} in a text are filled in per customer.",
       inputSchema: z.object({
-        name: z.string().min(1).max(255),
+        name: z.string().min(1).max(120),
         mode: z.enum(["ONCE", "AUTO"]),
         ...audience,
         ...leaveOut,
-        text: z.string().min(1).describe("Tin 1, the first message."),
-        imageUrl: z
-          .string()
-          .url()
+        text: z.string().min(1).max(1000).describe("Tin 1, the first message."),
+        imageUrl: httpsUrl
           .optional()
           .describe(
             "An https picture sent before the text. Left out, each customer gets their product group's photo if it has one.",
           ),
-        buttons: z.array(button).optional().describe("Under Tin 1."),
+        buttons: buttons.optional().describe("Under Tin 1."),
         followUps: z
           .array(
             z.object({
-              text: z.string().min(1),
-              imageUrl: z.string().url().optional(),
-              buttons: z.array(button).optional(),
+              text: z.string().min(1).max(1000),
+              imageUrl: httpsUrl.optional(),
+              buttons: buttons.optional(),
             }),
           )
+          .max(4)
           .optional()
           .describe("Tin 2 and on, sent by SEND steps."),
-        steps: z
-          .array(step)
-          .max(20)
+        steps: steps
           .optional()
           .describe(
-            "What each customer goes through, with at least one SEND. Left out, everyone gets Tin 1 once.",
+            "What each customer goes through, with at least one SEND: at most 20 steps counting those inside IF_REPLIED, whose branches can't hold another IF_REPLIED. Left out, everyone gets Tin 1 once.",
           ),
         stopOnOrder: z.boolean().optional(),
         stopOnReply: z.boolean().optional(),
@@ -499,11 +524,9 @@ function registerUpdateTools(server: McpServer, api: ApiOptions) {
         "Rename a send, change the text or picture of offers still waiting to go out, or turn an AUTO send off (active false) or back on (active true, which resumes daily sending).",
       inputSchema: z.object({
         sendId: z.string(),
-        name: z.string().min(1).max(255).optional(),
-        text: z.string().min(1).optional(),
-        imageUrl: z
-          .string()
-          .url()
+        name: z.string().min(1).max(120).optional(),
+        text: z.string().min(1).max(1000).optional(),
+        imageUrl: httpsUrl
           .nullable()
           .optional()
           .describe("Null drops the picture."),

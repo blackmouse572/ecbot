@@ -500,3 +500,104 @@ describe("marketing tools", () => {
     ).toEqual([]);
   });
 });
+
+describe("start_marketing_send steps", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  const send = {
+    name: "Nhắc khách",
+    mode: "ONCE",
+    preset: "ASKED_PRICE",
+    text: "Chào {name}",
+    followUps: [{ text: "Tin 2" }],
+  };
+
+  it("numbers messages from 0, as the API does", async () => {
+    vi.mocked(api.clientCredentialClientControllerMeV1).mockResolvedValue(
+      {} as never,
+    );
+    const client = await connect({ "x-api-key": KEY });
+
+    const { tools } = await client.listTools();
+    const schema = JSON.stringify(
+      tools.find((t) => t.name === "start_marketing_send")?.inputSchema,
+    );
+
+    expect(schema).toContain("SEND: 0 is text (Tin 1), 1 is followUps[0]");
+  });
+
+  it.each([
+    [
+      "an IF_REPLIED inside a branch",
+      [
+        {
+          type: "IF_REPLIED",
+          yes: [{ type: "IF_REPLIED" }],
+          no: [{ type: "SEND", message: 1 }],
+        },
+      ],
+    ],
+    [
+      "more than 20 steps counting branches",
+      Array.from({ length: 10 }, () => ({
+        type: "IF_REPLIED",
+        yes: [{ type: "SEND", message: 0 }],
+        no: [{ type: "HANDOVER" }],
+      })),
+    ],
+  ])("refuses %s before calling the API", async (_label, steps) => {
+    const client = await connect({ "x-api-key": KEY });
+
+    const output = await client.callTool({
+      name: "start_marketing_send",
+      arguments: { ...send, steps },
+    });
+
+    expect(output.isError).toBe(true);
+    expect(api.marketingSendClientControllerCreateV1).not.toHaveBeenCalled();
+  });
+
+  it("passes a valid journey through", async () => {
+    vi.mocked(api.marketingSendClientControllerCreateV1).mockResolvedValue({
+      data: { data: { id: "s1" } },
+    } as never);
+    const steps = [
+      { type: "SEND", message: 0 },
+      { type: "WAIT", hours: 24 },
+      {
+        type: "IF_REPLIED",
+        yes: [{ type: "HANDOVER" }],
+        no: [{ type: "SEND", message: 1 }],
+      },
+    ];
+    const client = await connect({ "x-api-key": KEY });
+
+    const output = await client.callTool({
+      name: "start_marketing_send",
+      arguments: { ...send, steps },
+    });
+
+    expect(output.isError).toBeFalsy();
+    expect(api.marketingSendClientControllerCreateV1).toHaveBeenCalledWith(
+      expect.objectContaining({ body: { ...send, steps } }),
+    );
+  });
+});
+
+describe("save_marketing_post_draft", () => {
+  it("is listed to a key that may only edit posts", async () => {
+    vi.mocked(api.clientCredentialClientControllerMeV1).mockResolvedValue({
+      data: {
+        data: { permissions: [{ subject: "MARKETING", action: ["update"] }] },
+      },
+    } as never);
+    const client = await connect({ "x-api-key": KEY });
+
+    const names = (await client.listTools()).tools.map((t) => t.name);
+
+    expect(names).toContain("save_marketing_post_draft");
+    expect(names).toContain("publish_marketing_post");
+  });
+});

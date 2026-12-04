@@ -88,10 +88,12 @@ it), since an uncached call runs several aggregate queries.
 
 The marketing tools (`src/tools/marketing.ts`, `src/tools/marketing-posts.ts`)
 need the workspace's `marketing` flag; without it every call returns the API's
-error. Two of them reach people outside the workspace and carry
+error. Three of them reach people outside the workspace and carry
 `openWorldHint`, so clients confirm them: `start_marketing_send` messages
 customers on their channels (opt-outs, caps, send hours and the rest rule
-still apply on the server), and `publish_marketing_post` posts publicly. In
+still apply on the server), and `publish_marketing_post` and
+`retry_marketing_post` post publicly. `save_marketing_post_draft` is listed to
+a key with marketing create or update, since it both creates and edits. In
 the API, saving a post without `draft` publishes it; `save_marketing_post_draft`
 always sends `draft: true`, and only `publish_marketing_post` (which reads the
 post and saves it back with `draft: false`) puts one out. There is no
