@@ -73,9 +73,8 @@ const WORKSPACES = [
   { id: "spa", name: "Lumi Spa", slug: "lumi-spa", apiKey: "spa-key:s2" },
 ];
 
-// Registers a client, signs in through the consent hand-off and returns an
-// access token.
-async function signIn() {
+// Registers a client and opens the consent hand-off in a browser (cookie).
+async function begin() {
   const registered = await call("/oauth/register", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -103,7 +102,12 @@ async function signIn() {
   const consentPage = new URL(authorize.headers.get("Location")!);
   const cookie = authorize.headers.get("Set-Cookie")!.split(";")[0];
   const handle = consentPage.searchParams.get("handle")!;
+  return { client_id, verifier, consentPage, cookie, handle };
+}
 
+// Signs in through the consent hand-off and returns an access token.
+async function signIn() {
+  const { client_id, verifier, consentPage, cookie, handle } = await begin();
   redeem.mockResolvedValue({
     data: { data: { userId: "user-1", workspaces: WORKSPACES } },
   } as never);
@@ -173,6 +177,22 @@ describe("OAuth sign-in", () => {
     expect(back.searchParams.get("state")).toBe("st");
     expect(body.access_token.split(":")).toHaveLength(3);
     expect(body.refresh_token).toBeTruthy();
+  });
+
+  it("asks to try again, not to reconnect, when Ecbot can't redeem right now", async () => {
+    const { cookie, handle } = await begin();
+    redeem.mockResolvedValue({
+      data: undefined,
+      response: new Response(null, { status: 429 }),
+    } as never);
+
+    const res = await call(
+      `/authorize/complete?handle=${encodeURIComponent(handle)}&code=one-time`,
+      { headers: { Cookie: cookie } },
+    );
+
+    expect(res.status).toBe(400);
+    expect(await res.text()).toContain("Try again in a minute");
   });
 
   it("refuses to finish in a browser that did not start the sign-in", async () => {

@@ -59,13 +59,22 @@ export async function completeAuthorization(
 
     // Checks the handle belongs to this browser before any key is made.
     const approved = await oauth.approveConsent(c.req.raw, handle);
-    const { data } = await clientCredentialMcpPublicControllerRedeemV1({
+    const result = await clientCredentialMcpPublicControllerRedeemV1({
       baseURL: env.SERVER_URL,
       adapter: "fetch",
       fetchOptions: { cache: "no-store" },
       body: { code: c.req.query("code") ?? "", handle },
     });
-    const connection = data?.data;
+    const connection = result.data?.data;
+    const status =
+      "response" in result ? result.response?.status : result.status;
+    // 401 means the code itself was refused; anything else (a rate limit, an
+    // outage) is worth a retry rather than a fresh connect.
+    if (!connection && status !== 401) {
+      return page(
+        "Ecbot couldn't finish the sign-in. Try again in a minute from your assistant.",
+      );
+    }
     if (!connection || connection.workspaces.length === 0) {
       return page(
         "This sign-in expired or was already used. Connect again from your assistant.",
