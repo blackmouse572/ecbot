@@ -1,4 +1,5 @@
 import { AnalyticsIdentity } from "@/analytics/analytics-identity";
+import { ErrorTrackingIdentity } from "@/modules/error-tracking";
 import { TermsAcceptancePrompt } from "@/components/auth/terms-acceptance-prompt/terms-acceptance-prompt";
 import { ImpersonationBanner } from "@/components/layout/impersonation-banner";
 import { useWorkspaceList } from "@/hooks/api/workspace";
@@ -83,6 +84,7 @@ export const ProtectedRoute = () => {
           <ImpersonationBanner />
           <TermsAcceptancePrompt />
           <AnalyticsIdentity />
+          <ErrorTrackingIdentity />
         </NavAccessProvider>
       </AbilityProvider>
     </SidebarProvider>

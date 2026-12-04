@@ -19,6 +19,10 @@ interface ImportMetaEnv {
   readonly VITE_ZALO_APP_ID: string;
   readonly VITE_ZALO_REDIRECT_URI: string;
   readonly VITE_ECCHO_EDITION?: string;
+  /** Sentry DSN for the dashboard. Unset: no error tracking, no Report a bug. */
+  readonly VITE_SENTRY_DSN?: string;
+  /** Sentry environment name, e.g. production or staging. */
+  readonly VITE_SENTRY_ENVIRONMENT?: string;
 }
 
 interface ImportMeta {

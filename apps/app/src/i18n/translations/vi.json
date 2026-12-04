@@ -171,6 +171,21 @@
           "dark": "Tối",
           "light": "Sáng",
           "system": "Hệ thống"
+        },
+        "reportBug": {
+          "title": "Báo lỗi",
+          "message": "Lỗi gì xảy ra?",
+          "placeholder": "Bạn đã làm gì, và bạn mong điều gì xảy ra?",
+          "required": "(bắt buộc)",
+          "addScreenshot": "Thêm ảnh chụp màn hình",
+          "removeScreenshot": "Xóa ảnh chụp",
+          "highlight": "Đánh dấu",
+          "hide": "Che",
+          "removeHighlight": "Bỏ",
+          "confirm": "Xong",
+          "submit": "Gửi báo lỗi",
+          "cancel": "Hủy",
+          "success": "Cảm ơn bạn, chúng tôi đã nhận được báo lỗi."
         }
       },
       "notifications": {

@@ -171,6 +171,21 @@
           "dark": "Dark",
           "light": "Light",
           "system": "System"
+        },
+        "reportBug": {
+          "title": "Report a bug",
+          "message": "What went wrong?",
+          "placeholder": "What did you do, and what did you expect to happen?",
+          "required": "(required)",
+          "addScreenshot": "Add a screenshot",
+          "removeScreenshot": "Remove screenshot",
+          "highlight": "Highlight",
+          "hide": "Hide",
+          "removeHighlight": "Remove",
+          "confirm": "Done",
+          "submit": "Send report",
+          "cancel": "Cancel",
+          "success": "Thanks, we got your report."
         }
       },
       "notifications": {
