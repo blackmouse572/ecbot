@@ -1,3 +1,4 @@
+import { BUILTIN_SKILLS } from 'src/modules/skill/constants/builtin-skills.constant';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Test, TestingModule } from '@nestjs/testing';
 import { BadRequestException, NotFoundException } from '@nestjs/common';
@@ -288,6 +289,48 @@ describe('SkillService', () => {
                 expect.objectContaining({
                     name: template.name,
                     slug: 'refund-policy',
+                })
+            );
+        });
+
+        it('clones an unedited template in the reader language', async () => {
+            const def = BUILTIN_SKILLS.find(
+                t => t.slug === 'talk-to-a-person'
+            )!;
+            const template: any = {
+                ...def,
+                id: randomUUID(),
+                workspace: null,
+                status: 'ACTIVE',
+                format: 'STEPS',
+                s3: { key: 'skills/builtin/talk-to-a-person.md' },
+            };
+            mockSkillRepository.findOneTemplate.mockResolvedValue(template);
+            mockAwsS3Service.getItemBuffer.mockResolvedValue(
+                Buffer.from('english body')
+            );
+            mockSkillRepository.findOneBySlugInWorkspace.mockResolvedValue(
+                null
+            );
+            mockAwsS3Service.putItem.mockResolvedValue({ bucket: 'b' });
+            mockSkillRepository.create.mockResolvedValue({ id: randomUUID() });
+
+            await service.cloneFromTemplate(
+                workspaceId,
+                template.id,
+                user,
+                'vi'
+            );
+
+            const body =
+                mockAwsS3Service.putItem.mock.calls[0][0].file.toString(
+                    'utf-8'
+                );
+            expect(body).toContain('# Gặp nhân viên');
+            expect(mockSkillRepository.create).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    name: 'Gặp nhân viên',
+                    guardrails: ['Không bao giờ giả vờ là người thật.'],
                 })
             );
         });

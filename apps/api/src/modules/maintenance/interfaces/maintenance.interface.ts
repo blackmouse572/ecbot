@@ -46,5 +46,6 @@ export interface IMaintenanceRagPrivateBucketCounts extends IMaintenanceScriptCo
 
 export interface IMaintenanceBuiltinSkillCounts extends IMaintenanceScriptCounts {
     created: number;
+    updated: number;
     skipped: number;
 }

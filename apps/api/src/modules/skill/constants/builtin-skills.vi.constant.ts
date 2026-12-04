@@ -211,6 +211,105 @@ export const BUILTIN_SKILLS_VI: Record<string, BuiltinSkillTranslation> = {
                 'Sẽ có nhân viên xem xét lại trường hợp của khách.',
         },
     },
+    upsell: {
+        name: 'Gợi ý lựa chọn tốt hơn',
+        description:
+            'Dùng khi khách đã chọn sản phẩm hoặc dịch vụ, và cửa hàng có lựa chọn tốt hơn hoặc lớn hơn.',
+        guardrails: [
+            'Chỉ gợi ý một lần. Nếu khách không muốn, tiếp tục với lựa chọn ban đầu của khách.',
+            'Chỉ gợi ý những lựa chọn bạn biết chắc cửa hàng đang bán, kèm giá thật.',
+        ],
+        text: {
+            upgrade:
+                'Một lựa chọn tốt hơn hoặc lớn hơn, chênh lệch giá, và khách được thêm gì.',
+            'takes-yes': 'Khách muốn lấy lựa chọn tốt hơn.',
+            confirm: 'Lựa chọn mới và tổng tiền.',
+            keep: 'Lựa chọn ban đầu của khách cũng rất ổn, và cách đặt mua.',
+        },
+    },
+    'cross-sell': {
+        name: 'Gợi ý mua kèm',
+        description:
+            'Dùng khi khách đã chọn xong món muốn mua, và cửa hàng có món khác rất hợp để dùng kèm.',
+        guardrails: [
+            'Gợi ý tối đa một hoặc hai món, và chỉ những món thật sự hợp với món khách mua.',
+            'Nếu khách không muốn, không gợi ý thêm.',
+        ],
+        text: {
+            pair: 'Một hoặc hai món hợp với món khách mua, mỗi món kèm giá và lý do nên dùng kèm.',
+            'adds-yes': 'Khách lấy thêm một món.',
+            total: 'Danh sách đầy đủ các món và tổng tiền mới.',
+            'carry-on': 'Cách hoàn tất đơn với những món khách đã chọn.',
+        },
+    },
+    'combo-deal': {
+        name: 'Combo và ưu đãi mua nhiều',
+        description:
+            'Dùng khi khách mua nhiều món, hoặc hỏi mua nhiều có được giá tốt hơn không.',
+        guardrails: [
+            'Chỉ đưa ra combo, quà tặng hoặc mức miễn phí ship có thật.',
+        ],
+        text: {
+            items: 'Khách muốn mua những món nào và số lượng bao nhiêu, nếu chưa rõ.',
+            deal: 'Combo phù hợp, hoặc mua thêm bao nhiêu thì được miễn phí ship hay quà tặng, kèm số tiền khách tiết kiệm được.',
+            'how-order': 'Cách đặt mua combo.',
+        },
+    },
+    'price-objection': {
+        name: 'Khách chê đắt',
+        description:
+            'Dùng khi khách nói giá cao quá, hoặc chỗ khác bán rẻ hơn.',
+        guardrails: [
+            'Không bao giờ tự đặt ra mức giảm giá hay tự hạ giá.',
+            'Không bao giờ nói xấu cửa hàng khác.',
+        ],
+        text: {
+            compare:
+                'Khách đang so với sản phẩm nào, hoặc khách dự tính ngân sách bao nhiêu.',
+            value: 'Điều gì làm sản phẩm xứng với giá, như chất lượng, bảo hành, quà tặng hoặc chăm sóc sau bán.',
+            'budget-yes': 'Giá vẫn cao hơn ngân sách của khách.',
+            cheaper:
+                'Một lựa chọn rẻ hơn, hoặc chương trình khuyến mãi đang chạy, nếu có.',
+            'how-order': 'Cách đặt mua.',
+        },
+    },
+    'close-order': {
+        name: 'Chốt đơn',
+        description:
+            'Dùng khi khách đã sẵn sàng mua và bạn cần lấy thông tin đặt hàng.',
+        guardrails: [
+            'Không bao giờ xác nhận còn hàng hay ngày giao khi chưa kiểm tra.',
+        ],
+        text: {
+            items: 'Các món khách mua, kèm size, màu và số lượng.',
+            contact: 'Tên, số điện thoại và địa chỉ nhận hàng của khách.',
+            payment:
+                'Khách muốn thanh toán thế nào, như thanh toán khi nhận hàng (COD) hoặc chuyển khoản.',
+            summary:
+                'Tóm tắt đơn hàng để khách xác nhận: các món, tổng tiền kèm phí ship, địa chỉ và cách thanh toán.',
+            'confirmed-yes': 'Khách xác nhận đơn hàng.',
+            next: 'Cửa hàng sẽ xác nhận đơn, và khoảng khi nào gửi hàng.',
+            change: 'Khách muốn sửa thông tin nào.',
+        },
+    },
+    'unclosed-order-followup': {
+        name: 'Nhắc khách chưa chốt đơn',
+        description:
+            'Dùng khi khách đã hỏi sản phẩm hoặc hỏi giá nhưng chưa đặt mua.',
+        guardrails: [
+            'Chỉ nhắc một lần. Không bao giờ hối thúc khách hay tự đặt ra hạn chót.',
+        ],
+        text: {
+            holding:
+                'Khách còn băn khoăn điều gì, như giá, size, phí ship, hay muốn suy nghĩ thêm.',
+            answer: 'Giải đáp ngắn gọn điều khách băn khoăn.',
+            'later-yes': 'Khách muốn để sau rồi quyết định.',
+            followup: 'Hỏi lại khách về sản phẩm sau một hai ngày.',
+            'later-tell':
+                'Khách có thể nhắn bất cứ lúc nào, và bạn sẽ hỏi thăm lại khách sau.',
+            'how-order': 'Cách đặt mua.',
+        },
+    },
     'talk-to-a-person': {
         name: 'Gặp nhân viên',
         description:
