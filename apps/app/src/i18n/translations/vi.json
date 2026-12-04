@@ -1258,6 +1258,23 @@
           "image": "hình ảnh",
           "knowledge": "kiến thức",
           "tool": "công cụ"
+        },
+        "builtin": {
+          "get_customer_field": "Xem thông tin khách",
+          "list_customer_fields": "Xem các thông tin đã lưu của khách",
+          "set_customer_field": "Lưu thông tin khách",
+          "update_customer_profile": "Cập nhật hồ sơ khách",
+          "apply_customer_tag": "Gắn tag",
+          "remove_customer_tag": "Gỡ tag",
+          "set_marketing_permission": "Cập nhật đồng ý nhận tin",
+          "schedule_followup": "Hẹn nhắn lại",
+          "list_pending_followups": "Xem lịch nhắn lại",
+          "cancel_followup": "Hủy lịch nhắn lại",
+          "record_order": "Ghi nhận đơn hàng",
+          "send_image": "Gửi ảnh",
+          "send_media": "Gửi ảnh, tệp",
+          "end_without_reply": "Không trả lời tin này",
+          "search_knowledge": "Tìm trong cơ sở kiến thức"
         }
       },
       "sources": {

@@ -34,6 +34,22 @@ export const BUILT_IN_TOOL_KINDS: Record<string, ToolKind> = {
   search_knowledge: "knowledge",
 };
 
+// Built-in tools the trace names by what they do (chatbot.chat.trace.builtin.*)
+// instead of their code name. Mirrors SYSTEM_TOOL_NAMES in apps/ai, minus
+// load_skill, which shows the skill instead.
+export const BUILT_IN_TOOL_NAMES = new Set([
+  ...Object.keys(BUILT_IN_TOOL_KINDS).filter((name) => name !== "load_skill"),
+  "set_marketing_permission",
+  "record_order",
+  "end_without_reply",
+]);
+
+// Built-in tools that act on one tag, named after the action ("Add tag VIP").
+export const TAG_TOOL_NAMES = new Set([
+  "apply_customer_tag",
+  "remove_customer_tag",
+]);
+
 // Motion for the chat (tool trace, text swaps, bubbles). Curves mirror the
 // `--ease-out` / `--ease-in-out` tokens in src/index.css. Durations run a
 // little slower than the generic UI defaults: this is a calm, read-along view.

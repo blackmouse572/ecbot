@@ -85,6 +85,62 @@ describe("ToolTrace", () => {
     expect(screen.getByText("3 sources")).toBeInTheDocument();
   });
 
+  it("names built-in tools by what they do, not their code name", () => {
+    render(
+      <ToolTrace
+        running={false}
+        toolCalls={[
+          call({
+            invocationId: "a",
+            kind: "tag",
+            toolName: "apply_customer_tag",
+            args: { name: "VIP" },
+          }),
+          call({
+            invocationId: "b",
+            kind: "followup",
+            toolName: "schedule_followup",
+            args: { delay_minutes: 30 },
+          }),
+          call({
+            invocationId: "c",
+            kind: "customer",
+            toolName: "record_order",
+            status: "error",
+            error: "x",
+          }),
+          call({
+            invocationId: "d",
+            kind: "tool",
+            toolName: "end_without_reply",
+          }),
+        ]}
+      />,
+    );
+    expect(row(/^Add tag VIP/)).toBeInTheDocument();
+    expect(row(/^Schedule a follow-up/)).toBeInTheDocument();
+    expect(row(/^Failed Note an order/)).toBeInTheDocument();
+    expect(row(/^Skipped replying/)).toBeInTheDocument();
+    expect(screen.queryByText(/apply_customer_tag/)).not.toBeInTheDocument();
+  });
+
+  it("keeps the built-in name while it runs", () => {
+    render(
+      <ToolTrace
+        running
+        toolCalls={[
+          call({
+            kind: "followup",
+            toolName: "schedule_followup",
+            status: "running",
+            durationMs: undefined,
+          }),
+        ]}
+      />,
+    );
+    expect(row(/^Schedule a follow-up/)).toBeInTheDocument();
+  });
+
   it("says a test chat handover was only a test", () => {
     render(
       <ToolTrace
