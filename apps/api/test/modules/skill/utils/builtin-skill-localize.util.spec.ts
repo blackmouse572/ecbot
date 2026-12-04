@@ -49,6 +49,15 @@ describe('localizeBuiltinSkill', () => {
         });
     });
 
+    it('leaves a template an admin edited in its stored language', () => {
+        expect(
+            localizeBuiltinSkill(
+                { ...seeded, guardrails: [], updatedBy: { id: 'admin' } },
+                'vi'
+            )
+        ).toBeUndefined();
+    });
+
     it('leaves English, workspace skills and edited templates as stored', () => {
         expect(localizeBuiltinSkill(seeded, 'en')).toBeUndefined();
         expect(

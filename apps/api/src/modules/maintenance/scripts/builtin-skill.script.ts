@@ -19,7 +19,8 @@ import {
 
 /**
  * Adds the built-in skill templates a workspace starts a skill from, and brings
- * templates nobody edited up to their current definition. Edited ones are left alone.
+ * templates nobody edited up to their current definition. Edited or deleted ones
+ * are left alone.
  */
 @Injectable()
 export class MaintenanceBuiltinSkillScript implements IMaintenanceScript {
@@ -41,7 +42,9 @@ export class MaintenanceBuiltinSkillScript implements IMaintenanceScript {
             });
             if (
                 existing &&
-                (existing.updatedBy || this.isCurrent(existing, template))
+                (existing.deleted ||
+                    existing.updatedBy ||
+                    this.isCurrent(existing, template))
             ) {
                 counts.skipped++;
                 continue;

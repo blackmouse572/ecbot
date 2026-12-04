@@ -102,4 +102,19 @@ describe('MaintenanceBuiltinSkillScript', () => {
         expect(counts.skipped).toBe(1);
         expect(skillRepository.save).not.toHaveBeenCalled();
     });
+
+    it('leaves a template an admin deleted as it is', async () => {
+        skillRepository.findOne.mockResolvedValueOnce({
+            slug: BUILTIN_SKILLS[0].slug,
+            name: BUILTIN_SKILLS[0].name,
+            format: 'CONTENT',
+            updatedBy: null,
+            deleted: true,
+        });
+
+        const counts = await build().run();
+
+        expect(counts.skipped).toBe(1);
+        expect(skillRepository.save).not.toHaveBeenCalled();
+    });
 });

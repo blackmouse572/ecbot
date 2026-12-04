@@ -18,6 +18,7 @@ interface ILocalizableSkill {
     guardrails?: string[] | null;
     steps?: SkillStep[] | null;
     workspace?: unknown;
+    updatedBy?: unknown;
 }
 
 const translateSteps = (
@@ -43,7 +44,8 @@ const translateSteps = (
 
 // A builtin template in the reader's language. Only what is still as seeded
 // is translated: an admin's edits have no translation to match. A template
-// seeded from an older version keeps its body but gets the translated title.
+// nobody edited but seeded from an older version keeps its body and gets the
+// translated title.
 export const localizeBuiltinSkill = (
     skill: ILocalizableSkill,
     language?: string
@@ -60,7 +62,7 @@ export const localizeBuiltinSkill = (
         { guardrails: skill.guardrails, steps: skill.steps },
         { guardrails: def.guardrails, steps: def.steps }
     );
-    if (!bodyAsSeeded) return title;
+    if (!bodyAsSeeded) return skill.updatedBy ? undefined : title;
     const steps = translateSteps(def.steps, tr.text);
     return {
         ...title,
