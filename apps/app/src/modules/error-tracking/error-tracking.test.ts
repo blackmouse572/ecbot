@@ -69,8 +69,9 @@ describe("error tracking", () => {
     startErrorTracking(DSN, "/w/kunmart", false);
     await identifyForErrorTracking(undefined);
 
+    // Same-origin tunnel: tracking protection blocks *.ingest.sentry.io.
     expect(sentry.init).toHaveBeenCalledWith(
-      expect.objectContaining({ dsn: DSN }),
+      expect.objectContaining({ dsn: DSN, tunnel: "/api/diagnostics" }),
     );
     expect(sentry.feedbackIntegration).toHaveBeenCalledWith(
       expect.objectContaining({
