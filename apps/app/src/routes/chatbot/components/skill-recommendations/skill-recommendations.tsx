@@ -1,0 +1,153 @@
+import { useAttachSkillToChatbot, useCloneSkill } from "@/hooks/api/skills";
+import { Button, Checkbox, Label, Text, toast } from "@medusajs/ui";
+import type { AgentProfile } from "@repo/agent-blueprint";
+import { useState, type FC } from "react";
+import { useTranslation } from "react-i18next";
+import { RecommendedToolRow } from "./recommended-tool-row";
+import { useSkillRecommendations } from "./use-skill-recommendations";
+
+type Props = {
+  workspace: string;
+  chatbotId: string;
+  profile: AgentProfile;
+  /** Called with how many skills were added; 0 when skipped. */
+  onDone: (added: number) => void;
+  /** Shows a skip button next to add. */
+  skippable?: boolean;
+};
+
+const LIST =
+  "bg-ui-bg-base shadow-borders-base divide-ui-border-base flex flex-col divide-y overflow-hidden rounded-lg";
+
+/**
+ * Skill templates suggested for an agent's jobs, ticked by default, and the
+ * tools worth connecting. Adding copies each ticked template into the
+ * workspace and turns it on for the agent.
+ */
+export const SkillRecommendations: FC<Props> = ({
+  workspace,
+  chatbotId,
+  profile,
+  onDone,
+  skippable,
+}) => {
+  const { t } = useTranslation();
+  const { skills, tools } = useSkillRecommendations(
+    workspace,
+    chatbotId,
+    profile,
+  );
+  const { cloneSkill } = useCloneSkill(workspace);
+  const { attachSkillToChatbot } = useAttachSkillToChatbot(
+    workspace,
+    chatbotId,
+  );
+  const [unticked, setUnticked] = useState<Set<string>>(new Set());
+  const [adding, setAdding] = useState(false);
+
+  const ticked = skills.filter((s) => !unticked.has(s.id));
+  const toggle = (id: string) =>
+    setUnticked((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+
+  const add = async () => {
+    setAdding(true);
+    let added = 0;
+    try {
+      for (const template of ticked) {
+        const res = await cloneSkill(template.id);
+        const skillId = (res?.data as A)?.data?.id as string | undefined;
+        if (!skillId) continue;
+        await attachSkillToChatbot({ skillId });
+        added++;
+      }
+      toast.success(t("skillRecommendations.added", { count: added }));
+    } catch {
+      toast.error(t("skillRecommendations.addFailed"));
+    } finally {
+      setAdding(false);
+      onDone(added);
+    }
+  };
+
+  return (
+    <div className="flex w-full flex-col gap-3">
+      {skills.length > 0 && (
+        <div className="flex flex-col gap-1.5">
+          <Text size="xsmall" weight="plus" className="text-ui-fg-subtle">
+            {t("skillRecommendations.skills")}
+          </Text>
+          <ul className={LIST}>
+            {skills.map((skill) => (
+              <li key={skill.id}>
+                <Label className="flex cursor-pointer items-start gap-x-3 px-3 py-2.5">
+                  <Checkbox
+                    className="mt-0.5"
+                    checked={!unticked.has(skill.id)}
+                    onCheckedChange={() => toggle(skill.id)}
+                  />
+                  <span className="flex min-w-0 flex-col">
+                    <Text size="small" weight="plus" leading="compact">
+                      {skill.name}
+                    </Text>
+                    {skill.description && (
+                      <Text
+                        size="xsmall"
+                        leading="compact"
+                        className="text-ui-fg-subtle line-clamp-1"
+                      >
+                        {skill.description}
+                      </Text>
+                    )}
+                  </span>
+                </Label>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {tools.length > 0 && (
+        <div className="flex flex-col gap-1.5">
+          <Text size="xsmall" weight="plus" className="text-ui-fg-subtle">
+            {t("skillRecommendations.tools.title")}
+          </Text>
+          <ul className={LIST}>
+            {tools.map((slug) => (
+              <RecommendedToolRow
+                key={slug}
+                workspace={workspace}
+                chatbotId={chatbotId}
+                slug={slug}
+              />
+            ))}
+          </ul>
+        </div>
+      )}
+      <div className="flex gap-2">
+        {skills.length > 0 && (
+          <Button
+            size="small"
+            onClick={add}
+            isLoading={adding}
+            disabled={ticked.length === 0}
+          >
+            {t("skillRecommendations.add", { count: ticked.length })}
+          </Button>
+        )}
+        {skippable && (
+          <Button
+            size="small"
+            variant="secondary"
+            disabled={adding}
+            onClick={() => onDone(0)}
+          >
+            {skills.length > 0 ? t("actions.skip") : t("actions.next")}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+};

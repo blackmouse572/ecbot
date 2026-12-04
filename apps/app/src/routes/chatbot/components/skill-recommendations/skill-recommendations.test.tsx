@@ -1,0 +1,130 @@
+import { createProfile } from "@repo/agent-blueprint";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string, o?: { count?: number }) =>
+      o?.count !== undefined ? `${key}:${o.count}` : key,
+  }),
+}));
+
+const template = (slug: string, name: string) => ({
+  id: `t-${slug}`,
+  slug,
+  name,
+  description: `${name} when`,
+});
+const cloneSkill = vi.fn(async (id: string) => ({
+  data: { data: { id: `w-${id}` } },
+}));
+const attachSkillToChatbot = vi.fn(async () => ({}));
+let attached: { name: string }[] = [];
+
+vi.mock("@/hooks/api/skills", () => ({
+  useListSkills: () => ({
+    skills: [
+      template("book-appointment", "Book an appointment"),
+      template("reschedule-cancel-booking", "Reschedule or cancel a booking"),
+      template("talk-to-a-person", "Talk to a person"),
+      template("refund-policy", "Refund policy"),
+    ],
+    isLoading: false,
+    isError: false,
+  }),
+  useChatbotSkills: () => ({
+    chatbotSkills: attached,
+    isLoading: false,
+    isError: false,
+  }),
+  useCloneSkill: () => ({ cloneSkill }),
+  useAttachSkillToChatbot: () => ({ attachSkillToChatbot }),
+}));
+vi.mock("@/hooks/api/tools", () => ({
+  useGetToolkitDetail: (_w: string, slug: string) => ({
+    toolkit: { name: "Google Calendar", meta: { logo: "" } },
+    isLoading: false,
+    isError: slug !== "googlecalendar",
+  }),
+}));
+
+import { SkillRecommendations } from "./skill-recommendations";
+
+// A beauty salon books appointments.
+const profile = {
+  ...createProfile("beauty", "vi"),
+  goals: ["book_appointments" as const],
+};
+
+const renderList = (onDone = vi.fn()) => {
+  render(
+    <MemoryRouter>
+      <SkillRecommendations
+        workspace="ws"
+        chatbotId="bot-1"
+        profile={profile}
+        onDone={onDone}
+        skippable
+      />
+    </MemoryRouter>,
+  );
+  return onDone;
+};
+
+describe("SkillRecommendations", () => {
+  beforeEach(() => {
+    attached = [];
+    cloneSkill.mockClear();
+    attachSkillToChatbot.mockClear();
+  });
+
+  it("ticks the suggested skills for the agent's jobs", () => {
+    renderList();
+    expect(
+      screen.getAllByRole("checkbox").map((c) => c.getAttribute("data-state")),
+    ).toEqual(["checked", "checked", "checked"]);
+    expect(screen.getByText("Book an appointment")).toBeInTheDocument();
+    expect(screen.queryByText("Refund policy")).not.toBeInTheDocument();
+  });
+
+  it("copies and turns on only the ticked skills", async () => {
+    const onDone = renderList();
+    await userEvent.click(screen.getAllByRole("checkbox")[1]!);
+    await userEvent.click(
+      screen.getByRole("button", { name: "skillRecommendations.add:2" }),
+    );
+    await waitFor(() => expect(onDone).toHaveBeenCalledWith(2));
+    expect(cloneSkill.mock.calls.map((c) => c[0])).toEqual([
+      "t-book-appointment",
+      "t-talk-to-a-person",
+    ]);
+    expect(attachSkillToChatbot).toHaveBeenCalledWith({
+      skillId: "w-t-book-appointment",
+    });
+  });
+
+  it("leaves out a skill the agent already has", () => {
+    attached = [{ name: "Talk to a person" }];
+    renderList();
+    expect(screen.queryByText("Talk to a person")).not.toBeInTheDocument();
+  });
+
+  it("links a catalog tool to its install page for this agent", () => {
+    renderList();
+    expect(
+      screen.getByRole("link", { name: "skillRecommendations.connect" }),
+    ).toHaveAttribute(
+      "href",
+      "/ws/tools/marketplace/googlecalendar?agent=bot-1",
+    );
+  });
+
+  it("skips without adding", async () => {
+    const onDone = renderList();
+    await userEvent.click(screen.getByRole("button", { name: "actions.skip" }));
+    expect(onDone).toHaveBeenCalledWith(0);
+    expect(cloneSkill).not.toHaveBeenCalled();
+  });
+});

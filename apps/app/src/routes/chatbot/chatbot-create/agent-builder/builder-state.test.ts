@@ -1,23 +1,45 @@
 import { createProfile } from "@repo/agent-blueprint";
 import { describe, expect, it } from "vitest";
 import {
-  activationAnchor, asksActivation, builderReducer, currentStep, initialBuilderState, isComplete, isDraftReady, steps, type BuilderState,
+  activationAnchor,
+  asksActivation,
+  awaitsRecommendations,
+  builderReducer,
+  currentStep,
+  initialBuilderState,
+  isComplete,
+  isDraftReady,
+  steps,
+  type BuilderState,
 } from "./builder-state";
 
 // Generic reducer-flow tests use "describe" so businessType starts
 // unanswered; the template-specific skip behavior (section B) gets its own
 // helper below.
 const started = (): BuilderState =>
-  builderReducer(initialBuilderState, { type: "start", profile: createProfile("beauty", "vi"), suggestion: null, source: "describe" });
+  builderReducer(initialBuilderState, {
+    type: "start",
+    profile: createProfile("beauty", "vi"),
+    suggestion: null,
+    source: "describe",
+  });
 
 // Reopening an agent shows every question, so the questions a new agent is
 // not asked are reached through a reopened (hydrate) thread.
 const reopened = (): BuilderState => ({ ...started(), source: "hydrate" });
 
 const startedFromTemplate = (): BuilderState =>
-  builderReducer(initialBuilderState, { type: "start", profile: createProfile("beauty", "vi"), suggestion: null, source: "template" });
+  builderReducer(initialBuilderState, {
+    type: "start",
+    profile: createProfile("beauty", "vi"),
+    suggestion: null,
+    source: "template",
+  });
 
-function answerAllUntil(state: BuilderState, stop: (s: BuilderState) => boolean): BuilderState {
+function answerAllUntil(
+  state: BuilderState,
+  stop: (s: BuilderState) => boolean,
+): BuilderState {
   let s = state;
   for (let guard = 0; guard < 100 && !stop(s); guard++) {
     const step = currentStep(s)!;
@@ -49,7 +71,10 @@ describe("builderReducer", () => {
   });
 
   it("never overwrites a business name already provided", () => {
-    const profile = { ...createProfile("beauty", "en"), businessName: "Lotus Spa" };
+    const profile = {
+      ...createProfile("beauty", "en"),
+      businessName: "Lotus Spa",
+    };
     const s = builderReducer(initialBuilderState, {
       type: "start",
       profile,
@@ -62,58 +87,115 @@ describe("builderReducer", () => {
 
   // Skipping must not drop the preset's safety rules, contact fields or
   // handoff triggers; it only drops what auto-fill added on top of them.
-  it.each(["rules", "collect", "handoffWhen"] as const)("resets %s to the preset when skipped", (id) => {
-    const s0 = answerAllUntil(reopened(), (x) => currentStep(x)?.question.id === id);
-    const preset = createProfile("beauty", "vi")[id];
-    expect(preset.length).toBeGreaterThan(0);
-    const filled = { ...s0, profile: { ...s0.profile!, [id]: [] } };
-    const s1 = builderReducer(filled, { type: "skip", question: currentStep(filled)!.question });
-    expect(s1.profile![id]).toEqual(preset);
-    expect(s1.answered).toContain(id);
-  });
+  it.each(["rules", "collect", "handoffWhen"] as const)(
+    "resets %s to the preset when skipped",
+    (id) => {
+      const s0 = answerAllUntil(
+        reopened(),
+        (x) => currentStep(x)?.question.id === id,
+      );
+      const preset = createProfile("beauty", "vi")[id];
+      expect(preset.length).toBeGreaterThan(0);
+      const filled = { ...s0, profile: { ...s0.profile!, [id]: [] } };
+      const s1 = builderReducer(filled, {
+        type: "skip",
+        question: currentStep(filled)!.question,
+      });
+      expect(s1.profile![id]).toEqual(preset);
+      expect(s1.answered).toContain(id);
+    },
+  );
 
   it("drops rules auto-fill added when the rules question is skipped", () => {
-    const s0 = answerAllUntil(reopened(), (x) => currentStep(x)?.question.id === "rules");
-    const filled = { ...s0, profile: { ...s0.profile!, rules: [...s0.profile!.rules, "no_competitors" as const] } };
-    const s1 = builderReducer(filled, { type: "skip", question: currentStep(filled)!.question });
+    const s0 = answerAllUntil(
+      reopened(),
+      (x) => currentStep(x)?.question.id === "rules",
+    );
+    const filled = {
+      ...s0,
+      profile: {
+        ...s0.profile!,
+        rules: [...s0.profile!.rules, "no_competitors" as const],
+      },
+    };
+    const s1 = builderReducer(filled, {
+      type: "skip",
+      question: currentStep(filled)!.question,
+    });
     expect(s1.profile!.rules).toEqual(createProfile("beauty", "vi").rules);
     expect(s1.profile!.rules).toContain("no_medical_advice");
   });
 
   it("clears other optional choices when skipped", () => {
-    const s0 = answerAllUntil(reopened(), (x) => currentStep(x)?.question.id === "personality");
-    const s1 = builderReducer(s0, { type: "skip", question: currentStep(s0)!.question });
+    const s0 = answerAllUntil(
+      reopened(),
+      (x) => currentStep(x)?.question.id === "personality",
+    );
+    const s1 = builderReducer(s0, {
+      type: "skip",
+      question: currentStep(s0)!.question,
+    });
     expect(s1.profile!.personality).toEqual([]);
   });
 
   it("clears an auto-filled text answer when it is skipped", () => {
-    const s0 = answerAllUntil(started(), (x) => currentStep(x)?.question.id === "difference");
-    const filled = { ...s0, profile: { ...s0.profile!, difference: "Auto-filled" } };
-    const s1 = builderReducer(filled, { type: "skip", question: currentStep(filled)!.question });
+    const s0 = answerAllUntil(
+      started(),
+      (x) => currentStep(x)?.question.id === "difference",
+    );
+    const filled = {
+      ...s0,
+      profile: { ...s0.profile!, difference: "Auto-filled" },
+    };
+    const s1 = builderReducer(filled, {
+      type: "skip",
+      question: currentStep(filled)!.question,
+    });
     expect(s1.profile!.difference).toBe("");
   });
 
   it("records an answer and moves to the next question", () => {
     const s0 = started();
-    const s1 = builderReducer(s0, { type: "answer", question: currentStep(s0)!.question, value: "beauty" });
+    const s1 = builderReducer(s0, {
+      type: "answer",
+      question: currentStep(s0)!.question,
+      value: "beauty",
+    });
     expect(s1.answered).toEqual(["businessType"]);
     expect(currentStep(s1)?.question.id).toBe("businessName");
   });
 
   it("re-opens an answered question for editing, then resumes", () => {
-    const s1 = builderReducer(started(), { type: "skip", question: currentStep(started())!.question });
-    const editing = builderReducer(s1, { type: "edit", questionId: "businessType" });
+    const s1 = builderReducer(started(), {
+      type: "skip",
+      question: currentStep(started())!.question,
+    });
+    const editing = builderReducer(s1, {
+      type: "edit",
+      questionId: "businessType",
+    });
     expect(currentStep(editing)?.question.id).toBe("businessType");
-    const back = builderReducer(editing, { type: "answer", question: currentStep(editing)!.question, value: "beauty" });
+    const back = builderReducer(editing, {
+      type: "answer",
+      question: currentStep(editing)!.question,
+      value: "beauty",
+    });
     expect(back.editing).toBeNull();
     expect(currentStep(back)?.question.id).toBe("businessName");
   });
 
   it("resets later answers when the business type changes", () => {
-    const s = answerAllUntil(started(), (x) => x.answered.includes("difference"));
-    const edited = builderReducer(builderReducer(s, { type: "edit", questionId: "businessType" }), {
-      type: "answer", question: steps(s.profile!)[0].question, value: "restaurant",
-    });
+    const s = answerAllUntil(started(), (x) =>
+      x.answered.includes("difference"),
+    );
+    const edited = builderReducer(
+      builderReducer(s, { type: "edit", questionId: "businessType" }),
+      {
+        type: "answer",
+        question: steps(s.profile!)[0].question,
+        value: "restaurant",
+      },
+    );
     expect(edited.profile!.goals).toContain("reservations");
     expect(edited.answered).toEqual(["businessType"]);
   });
@@ -121,13 +203,25 @@ describe("builderReducer", () => {
   it("is draft-ready only once agentName is answered (owner decision: step 3, not businessType)", () => {
     let s = started();
     expect(isDraftReady(s)).toBe(false);
-    s = builderReducer(s, { type: "answer", question: currentStep(s)!.question, value: "beauty" }); // businessType
+    s = builderReducer(s, {
+      type: "answer",
+      question: currentStep(s)!.question,
+      value: "beauty",
+    }); // businessType
     expect(isDraftReady(s)).toBe(false);
     expect(currentStep(s)?.question.id).toBe("businessName");
-    s = builderReducer(s, { type: "answer", question: currentStep(s)!.question, value: "Lotus" }); // businessName
+    s = builderReducer(s, {
+      type: "answer",
+      question: currentStep(s)!.question,
+      value: "Lotus",
+    }); // businessName
     expect(isDraftReady(s)).toBe(false);
     expect(currentStep(s)?.question.id).toBe("agentName");
-    s = builderReducer(s, { type: "answer", question: currentStep(s)!.question, value: "Linh" }); // agentName
+    s = builderReducer(s, {
+      type: "answer",
+      question: currentStep(s)!.question,
+      value: "Linh",
+    }); // agentName
     expect(isDraftReady(s)).toBe(true);
   });
 
@@ -135,9 +229,17 @@ describe("builderReducer", () => {
     let s = startedFromTemplate();
     expect(isDraftReady(s)).toBe(false);
     expect(currentStep(s)?.question.id).toBe("businessName");
-    s = builderReducer(s, { type: "answer", question: currentStep(s)!.question, value: "Lotus" });
+    s = builderReducer(s, {
+      type: "answer",
+      question: currentStep(s)!.question,
+      value: "Lotus",
+    });
     expect(isDraftReady(s)).toBe(false);
-    s = builderReducer(s, { type: "answer", question: currentStep(s)!.question, value: "Linh" });
+    s = builderReducer(s, {
+      type: "answer",
+      question: currentStep(s)!.question,
+      value: "Linh",
+    });
     expect(isDraftReady(s)).toBe(true);
   });
 
@@ -146,11 +248,18 @@ describe("builderReducer", () => {
   });
 
   it("hydrates an existing builder chatbot as fully answered", () => {
-    const s = builderReducer(initialBuilderState, { type: "hydrate", profile: createProfile("hotel", "en"), chatbotId: "c1", finished: true });
+    const s = builderReducer(initialBuilderState, {
+      type: "hydrate",
+      profile: createProfile("hotel", "en"),
+      chatbotId: "c1",
+      finished: true,
+    });
     expect(isComplete(s)).toBe(true);
     expect(s.chatbotId).toBe("c1");
     // Every question, including the ones a new agent is not asked.
-    expect(s.answered).toEqual(expect.arrayContaining(["greeting", "rules", "replyLength"]));
+    expect(s.answered).toEqual(
+      expect.arrayContaining(["greeting", "rules", "replyLength"]),
+    );
   });
 
   // Agent v2: a new agent is asked the business, every fact and its
@@ -163,8 +272,16 @@ describe("builderReducer", () => {
       return isComplete(x);
     });
     expect(asked).toEqual([
-      "businessType", "businessName", "agentName", "goals", "difference",
-      "facts.services_prices", "openingHours", "facts.address", "facts.deposit_policy", "facts.payment_methods",
+      "businessType",
+      "businessName",
+      "agentName",
+      "goals",
+      "difference",
+      "facts.services_prices",
+      "openingHours",
+      "facts.address",
+      "facts.deposit_policy",
+      "facts.payment_methods",
       "channels",
     ]);
   });
@@ -176,9 +293,15 @@ describe("builderReducer", () => {
   });
 
   it("keeps chatbotId when starting a new template after a restart", () => {
-    const restarted = builderReducer({ ...started(), chatbotId: "c1" }, { type: "restart" });
+    const restarted = builderReducer(
+      { ...started(), chatbotId: "c1" },
+      { type: "restart" },
+    );
     const s = builderReducer(restarted, {
-      type: "start", profile: createProfile("restaurant", "vi"), suggestion: null, source: "template",
+      type: "start",
+      profile: createProfile("restaurant", "vi"),
+      suggestion: null,
+      source: "template",
     });
     expect(s.chatbotId).toBe("c1");
     expect(s.answered).toEqual(["businessType"]);
@@ -189,29 +312,46 @@ describe("builderReducer", () => {
 
   it("seeds linkedAccounts from the hydrate action", () => {
     const s = builderReducer(initialBuilderState, {
-      type: "hydrate", profile: createProfile("hotel", "en"), chatbotId: "c1", finished: true, accounts: [a1, a2],
+      type: "hydrate",
+      profile: createProfile("hotel", "en"),
+      chatbotId: "c1",
+      finished: true,
+      accounts: [a1, a2],
     });
     expect(s.linkedAccounts).toEqual([a1, a2]);
   });
 
   it("adds newly linked accounts without duplicates", () => {
     const s = { ...started(), linkedAccounts: [a1] };
-    const linked = builderReducer(s, { type: "accountsLinked", accounts: [a1, a2] });
+    const linked = builderReducer(s, {
+      type: "accountsLinked",
+      accounts: [a1, a2],
+    });
     expect(linked.linkedAccounts).toEqual([a1, a2]);
   });
 
   it("removes unlinked accounts by id", () => {
     const s = { ...started(), linkedAccounts: [a1, a2] };
-    const unlinked = builderReducer(s, { type: "accountsUnlinked", ids: ["a1"] });
+    const unlinked = builderReducer(s, {
+      type: "accountsUnlinked",
+      ids: ["a1"],
+    });
     expect(unlinked.linkedAccounts).toEqual([a2]);
   });
 
   it("keeps linkedAccounts across a restart, and across starting again", () => {
-    const withAccounts = { ...started(), chatbotId: "c1", linkedAccounts: [a1] };
+    const withAccounts = {
+      ...started(),
+      chatbotId: "c1",
+      linkedAccounts: [a1],
+    };
     const restarted = builderReducer(withAccounts, { type: "restart" });
     expect(restarted.linkedAccounts).toEqual([a1]);
     const s = builderReducer(restarted, {
-      type: "start", profile: createProfile("restaurant", "vi"), suggestion: null, source: "template",
+      type: "start",
+      profile: createProfile("restaurant", "vi"),
+      suggestion: null,
+      source: "template",
     });
     expect(s.linkedAccounts).toEqual([a1]);
   });
@@ -238,7 +378,10 @@ describe("prefill from free text", () => {
       suggestion: null,
       source: "template",
     });
-    const atDifference = answerAllUntil(start, (x) => currentStep(x)?.question.id === "difference");
+    const atDifference = answerAllUntil(
+      start,
+      (x) => currentStep(x)?.question.id === "difference",
+    );
     const s = builderReducer(atDifference, {
       type: "answer",
       question: currentStep(atDifference)!.question,
@@ -252,11 +395,15 @@ describe("prefill from free text", () => {
 // The agent goes live after the last question a new agent is asked.
 describe("activationAnchor", () => {
   it("is the channels question", () => {
-    expect(activationAnchor(createProfile("restaurant", "vi"))).toBe("channels");
+    expect(activationAnchor(createProfile("restaurant", "vi"))).toBe(
+      "channels",
+    );
   });
 
   it("is the last fact for a personal assistant, which has no channels question", () => {
-    expect(activationAnchor(createProfile("personal_scheduling", "en"))).toBe("facts.priorities");
+    expect(activationAnchor(createProfile("personal_scheduling", "en"))).toBe(
+      "facts.priorities",
+    );
   });
 });
 
@@ -264,17 +411,54 @@ describe("asksActivation", () => {
   // The description can answer the last questions before the owner reaches them.
   it("waits for every question, not only the last one", () => {
     const s = builderReducer(initialBuilderState, {
-      type: "start", profile: createProfile("restaurant", "vi"), suggestion: null, source: "describe",
+      type: "start",
+      profile: createProfile("restaurant", "vi"),
+      suggestion: null,
+      source: "describe",
       answered: ["businessType", "businessName", "openingHours", "channels"],
     });
-    const drafted = builderReducer(s, { type: "draftCreated", chatbotId: "bot-1" });
+    const drafted = builderReducer(s, {
+      type: "draftCreated",
+      chatbotId: "bot-1",
+    });
     expect(asksActivation(drafted)).toBe(false);
     const done = answerAllUntil(drafted, isComplete);
     expect(asksActivation(done)).toBe(true);
   });
 
   it("is never asked when reopening an agent", () => {
-    const s = builderReducer(initialBuilderState, { type: "hydrate", profile: createProfile("hotel", "en"), chatbotId: "c1", finished: false });
+    const s = builderReducer(initialBuilderState, {
+      type: "hydrate",
+      profile: createProfile("hotel", "en"),
+      chatbotId: "c1",
+      finished: false,
+    });
     expect(asksActivation(s)).toBe(false);
+  });
+});
+
+// The skill and tool suggestions come right before the ask to activate.
+describe("recommendations", () => {
+  const ready = (): BuilderState => ({
+    ...answerAllUntil(started(), (s) => currentStep(s) === null),
+    chatbotId: "c1",
+  });
+
+  it("holds the ask to activate until the suggestions are answered", () => {
+    expect(awaitsRecommendations(ready())).toBe(true);
+    const added = builderReducer(ready(), { type: "recommended", added: 3 });
+    expect(awaitsRecommendations(added)).toBe(false);
+    expect(added.recommended).toBe(3);
+  });
+
+  it("asks again after a restart", () => {
+    const added = builderReducer(ready(), { type: "recommended", added: 0 });
+    expect(builderReducer(added, { type: "restart" }).recommended).toBeNull();
+  });
+
+  it("is never asked of a reopened agent", () => {
+    expect(awaitsRecommendations({ ...ready(), source: "hydrate" })).toBe(
+      false,
+    );
   });
 });

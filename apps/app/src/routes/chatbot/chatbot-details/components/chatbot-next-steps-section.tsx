@@ -1,15 +1,26 @@
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
-import { BookOpen, ChatBubbleLeftRight, Channels } from "@medusajs/icons";
-import { Container, Heading, Text } from "@medusajs/ui";
+import { SkillRecommendations } from "@/routes/chatbot/components/skill-recommendations/skill-recommendations";
+import { useSkillRecommendations } from "@/routes/chatbot/components/skill-recommendations/use-skill-recommendations";
+import {
+  BookOpen,
+  ChatBubbleLeftRight,
+  Channels,
+  Sparkles,
+} from "@medusajs/icons";
+import { Container, Drawer, Heading, Text } from "@medusajs/ui";
+import { migrateProfile, type AgentProfile } from "@repo/agent-blueprint";
 import type { ChatbotGetDetailResponseDto } from "@repo/client";
-import type { FC, ReactNode } from "react";
+import { useState, type FC, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { CHATBOT_EDIT_SECTIONS } from "../../constants";
 
 type Props = {
-  item: Pick<ChatbotGetDetailResponseDto, "accounts" | "welcomeMessage">;
+  item: Pick<
+    ChatbotGetDetailResponseDto,
+    "id" | "accounts" | "welcomeMessage" | "agentProfile"
+  >;
   /** Knowledge items linked to the agent; undefined while loading. */
   knowledgeCount?: number;
   onOpenKnowledge: () => void;
@@ -29,6 +40,12 @@ export const ChatbotNextStepsSection: FC<Props> = ({
 }) => {
   const { t } = useTranslation();
   const { workspaceSlug } = useWorkspaceParams();
+  const [suggesting, setSuggesting] = useState(false);
+  // Only an agent made in the builder has jobs to suggest skills for.
+  const profile = item.agentProfile
+    ? migrateProfile(item.agentProfile as unknown as AgentProfile)
+    : null;
+  const { skills } = useSkillRecommendations(workspaceSlug, item.id, profile);
 
   const content = (key: string, icon: ReactNode) => (
     <>
@@ -69,6 +86,16 @@ export const ChatbotNextStepsSection: FC<Props> = ({
         {content("knowledge", <BookOpen />)}
       </button>
     ),
+    skills.length > 0 && (
+      <button
+        key="skills"
+        type="button"
+        onClick={() => setSuggesting(true)}
+        className={ROW}
+      >
+        {content("skills", <Sparkles />)}
+      </button>
+    ),
     !item.welcomeMessage?.trim() && (
       <Link
         key="welcome"
@@ -95,6 +122,25 @@ export const ChatbotNextStepsSection: FC<Props> = ({
           <li key={i}>{step}</li>
         ))}
       </ol>
+      {profile && (
+        <Drawer open={suggesting} onOpenChange={setSuggesting}>
+          <Drawer.Content>
+            <Drawer.Header>
+              <Drawer.Title>
+                {t("chatbot.details.nextSteps.steps.skills.title")}
+              </Drawer.Title>
+            </Drawer.Header>
+            <Drawer.Body className="overflow-y-auto">
+              <SkillRecommendations
+                workspace={workspaceSlug}
+                chatbotId={item.id}
+                profile={profile}
+                onDone={() => setSuggesting(false)}
+              />
+            </Drawer.Body>
+          </Drawer.Content>
+        </Drawer>
+      )}
     </Container>
   );
 };

@@ -11,7 +11,11 @@ import { AgentBuilder } from "./agent-builder";
 const mockMatchMedia = (matches: boolean) => {
   vi.stubGlobal(
     "matchMedia",
-    vi.fn(() => ({ matches, addEventListener: vi.fn(), removeEventListener: vi.fn() })),
+    vi.fn(() => ({
+      matches,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })),
   );
 };
 
@@ -85,9 +89,18 @@ vi.mock("@/hooks/api", () => ({
   // actual connect behavior with its own, more specific mocks.
   useUnlinkAccounts: (...args: unknown[]) => unlinkAccounts(...args),
   useLinkAccount: () => ({ mutateAsync: linkAccount, isPending: false }),
-  useLinkChatbotAccount: () => ({ mutateAsync: linkChatbotAccount, isPending: false }),
-  useUnlinkChatbotAccount: () => ({ mutateAsync: unlinkChatbotAccount, isPending: false }),
-  useProvisionWebsiteWidget: () => ({ mutateAsync: provisionWebsiteWidget, isPending: false }),
+  useLinkChatbotAccount: () => ({
+    mutateAsync: linkChatbotAccount,
+    isPending: false,
+  }),
+  useUnlinkChatbotAccount: () => ({
+    mutateAsync: unlinkChatbotAccount,
+    isPending: false,
+  }),
+  useProvisionWebsiteWidget: () => ({
+    mutateAsync: provisionWebsiteWidget,
+    isPending: false,
+  }),
 }));
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "ws" }),
@@ -96,10 +109,14 @@ vi.mock("@/hooks/use-oauth-login", () => ({
   useOAuthLogin: () => ({ handleLinkClick: oAuthLoginClick }),
 }));
 vi.mock("@medusajs/ui", async () => {
-  const actual = await vi.importActual<typeof import("@medusajs/ui")>("@medusajs/ui");
+  const actual =
+    await vi.importActual<typeof import("@medusajs/ui")>("@medusajs/ui");
   return {
     ...actual,
-    toast: { ...actual.toast, error: (...args: unknown[]) => toastError(...args) },
+    toast: {
+      ...actual.toast,
+      error: (...args: unknown[]) => toastError(...args),
+    },
     usePrompt: () => prompt,
   };
 });
@@ -107,6 +124,30 @@ vi.mock("@/hooks/api/agent-builder", () => ({
   useAgentBuilderSuggest: () => ({ mutateAsync: suggest, isPending: false }),
   useAgentBuilderWarm: () => ({ mutate: warm }),
 }));
+// Nothing is suggested unless a test says so, so the ask to activate comes
+// straight after the channel step.
+const suggestions = vi.hoisted(() => ({ skills: [] as { id: string }[] }));
+vi.mock(
+  "@/routes/chatbot/components/skill-recommendations/use-skill-recommendations",
+  () => ({
+    useSkillRecommendations: () => ({
+      skills: suggestions.skills,
+      tools: [],
+      isLoading: false,
+      isError: false,
+    }),
+  }),
+);
+vi.mock(
+  "@/routes/chatbot/components/skill-recommendations/skill-recommendations",
+  () => ({
+    SkillRecommendations: ({ onDone }: { onDone: (n: number) => void }) => (
+      <button type="button" onClick={() => onDone(2)}>
+        add suggested
+      </button>
+    ),
+  }),
+);
 vi.mock("./components/test-panel", () => ({
   TestPanel: ({ chatbotId }: { chatbotId: string | null }) => {
     useEffect(() => {
@@ -119,29 +160,48 @@ vi.mock("@/components/modals", () => ({
   RouteFocusModal: {
     Header: ({ children }: never) => <div>{children}</div>,
     Body: ({ children }: never) => <div>{children}</div>,
-    Title: ({ children }: never) => <div data-testid="modal-title">{children}</div>,
+    Title: ({ children }: never) => (
+      <div data-testid="modal-title">{children}</div>
+    ),
   },
   useRouteModal: () => ({ setCloseOnEscape }),
 }));
 
 const renderBuilder = (path = "/ws/chatbot/create") =>
-  render(<MemoryRouter initialEntries={[path]}><AgentBuilder /></MemoryRouter>);
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <AgentBuilder />
+    </MemoryRouter>,
+  );
 
 // Answers the open question with whatever makes it valid, then clicks Next.
 // The ask to activate after the channel step is answered with "later".
 async function answerCurrent() {
-  const later = screen.queryByRole("button", { name: "agentBuilder.ui.activateLater" });
+  const later = screen.queryByRole("button", {
+    name: "agentBuilder.ui.activateLater",
+  });
   if (later) return userEvent.click(later);
-  const text = screen.queryByRole("textbox", { name: /agentBuilder\.(questions|facts)/ });
-  if (text && !(text as HTMLInputElement).value) await userEvent.type(text, "Lotus");
+  const text = screen.queryByRole("textbox", {
+    name: /agentBuilder\.(questions|facts)/,
+  });
+  if (text && !(text as HTMLInputElement).value)
+    await userEvent.type(text, "Lotus");
   await userEvent.click(screen.getByRole("button", { name: "actions.next" }));
 }
 
-const pickBeautyTemplate = () => userEvent.click(screen.getByRole("button", { name: "agentBuilder.types.beauty" }));
+const pickBeautyTemplate = () =>
+  userEvent.click(
+    screen.getByRole("button", { name: "agentBuilder.types.beauty" }),
+  );
 
 // Agent v2: the channels question comes last, after every fact.
 async function answerUntilChannels() {
-  for (let i = 0; i < 20 && !screen.queryByRole("button", { name: "agentBuilder.ui.connectLater" }); i++) {
+  for (
+    let i = 0;
+    i < 20 &&
+    !screen.queryByRole("button", { name: "agentBuilder.ui.connectLater" });
+    i++
+  ) {
     await answerCurrent();
   }
   await screen.findByRole("button", { name: "agentBuilder.ui.connectLater" });
@@ -161,7 +221,9 @@ describe("AgentBuilder", () => {
     suggest.mockReset();
     warm.mockReset();
     chatbot.mockReset().mockReturnValue({ chatbot: undefined });
-    prefillAccount.mockReset().mockReturnValue({ account: undefined, isError: false });
+    prefillAccount
+      .mockReset()
+      .mockReturnValue({ account: undefined, isError: false });
     activate.mockReset().mockResolvedValue({});
     toastError.mockReset();
     testPanelMounts.mockReset();
@@ -179,17 +241,29 @@ describe("AgentBuilder", () => {
   describe("the hero (step 0)", () => {
     it("shows the title, subtitle, a large input and template cards", () => {
       renderBuilder();
-      expect(screen.getByRole("heading", { name: "agentBuilder.ui.heroTitle" })).toBeInTheDocument();
-      expect(screen.getByText("agentBuilder.ui.heroSubtitle")).toBeInTheDocument();
-      const input = screen.getByPlaceholderText("agentBuilder.ui.startPlaceholder");
+      expect(
+        screen.getByRole("heading", { name: "agentBuilder.ui.heroTitle" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("agentBuilder.ui.heroSubtitle"),
+      ).toBeInTheDocument();
+      const input = screen.getByPlaceholderText(
+        "agentBuilder.ui.startPlaceholder",
+      );
       expect(input).toHaveAttribute("rows", "4");
-      expect(screen.getByRole("button", { name: "agentBuilder.types.beauty" })).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "agentBuilder.types.beauty" }),
+      ).toBeInTheDocument();
     });
 
     it("titles the dialog for screen readers and labels the send button in the UI language", () => {
       renderBuilder();
-      expect(screen.getByTestId("modal-title")).toHaveTextContent("agentBuilder.ui.title");
-      expect(screen.getByRole("button", { name: "actions.send" })).toBeInTheDocument();
+      expect(screen.getByTestId("modal-title")).toHaveTextContent(
+        "agentBuilder.ui.title",
+      );
+      expect(
+        screen.getByRole("button", { name: "actions.send" }),
+      ).toBeInTheDocument();
     });
 
     it("starts that template when a card is clicked", async () => {
@@ -197,29 +271,58 @@ describe("AgentBuilder", () => {
       await pickBeautyTemplate();
       // The template already chose the business type (section B), so it asks
       // for the business name next instead of asking the type again.
-      expect(screen.getByRole("textbox", { name: "agentBuilder.questions.businessName.title" })).toBeInTheDocument();
-      expect(screen.getByText("agentBuilder.groups.identity")).toBeInTheDocument();
+      expect(
+        screen.getByRole("textbox", {
+          name: "agentBuilder.questions.businessName.title",
+        }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("agentBuilder.groups.identity"),
+      ).toBeInTheDocument();
     });
   });
 
   describe("arriving from the welcome screen", () => {
     it("starts the chosen template with the business name filled in", async () => {
-      renderBuilder("/ws/chatbot/create?template=beauty&businessName=Lotus%20Spa");
-      expect(await screen.findByRole("textbox", { name: "agentBuilder.questions.businessName.title" })).toHaveValue("Lotus Spa");
-      expect(screen.getByText("agentBuilder.ui.templateAnswer")).toBeInTheDocument();
+      renderBuilder(
+        "/ws/chatbot/create?template=beauty&businessName=Lotus%20Spa",
+      );
+      expect(
+        await screen.findByRole("textbox", {
+          name: "agentBuilder.questions.businessName.title",
+        }),
+      ).toHaveValue("Lotus Spa");
+      expect(
+        screen.getByText("agentBuilder.ui.templateAnswer"),
+      ).toBeInTheDocument();
     });
 
     it("keeps the shop name when the owner picked Other and describes the business", async () => {
-      suggest.mockResolvedValue({ businessType: { value: "beauty", confidence: 0.95 }, personality: null, formality: null, goals: {}, rules: {} });
+      suggest.mockResolvedValue({
+        businessType: { value: "beauty", confidence: 0.95 },
+        personality: null,
+        formality: null,
+        goals: {},
+        rules: {},
+      });
       renderBuilder("/ws/chatbot/create?businessName=Lotus%20Spa");
-      await userEvent.type(screen.getByPlaceholderText("agentBuilder.ui.startPlaceholder"), "Nail spa in Da Nang{enter}");
+      await userEvent.type(
+        screen.getByPlaceholderText("agentBuilder.ui.startPlaceholder"),
+        "Nail spa in Da Nang{enter}",
+      );
       // The type was suggested with confidence, so it is answered, not asked.
-      expect(await screen.findByRole("textbox", { name: "agentBuilder.questions.businessName.title" })).toHaveValue("Lotus Spa");
+      expect(
+        await screen.findByRole("textbox", {
+          name: "agentBuilder.questions.businessName.title",
+        }),
+      ).toHaveValue("Lotus Spa");
     });
 
     it("shows the hero when the template is not one the builder knows", () => {
       renderBuilder("/ws/chatbot/create?template=nope&businessName=Lotus");
-      expect(screen.getByRole("heading", { name: "agentBuilder.ui.heroTitle" })).toBeInTheDocument();
+      expect(
+        screen.getByRole("heading", { name: "agentBuilder.ui.heroTitle" }),
+      ).toBeInTheDocument();
     });
   });
 
@@ -229,30 +332,84 @@ describe("AgentBuilder", () => {
       renderBuilder();
       await pickBeautyTemplate();
       await answerUntilChannels();
-      expect(screen.queryByRole("button", { name: "agentBuilder.ui.activateNow" })).not.toBeInTheDocument();
-      await userEvent.click(screen.getByRole("button", { name: "agentBuilder.ui.connectLater" }));
+      expect(
+        screen.queryByRole("button", { name: "agentBuilder.ui.activateNow" }),
+      ).not.toBeInTheDocument();
+      await userEvent.click(
+        screen.getByRole("button", { name: "agentBuilder.ui.connectLater" }),
+      );
 
-      expect(await screen.findByText("agentBuilder.ui.activateAsk")).toBeInTheDocument();
-      expect(screen.getByText("agentBuilder.ui.defaultsIntro")).toBeInTheDocument();
+      expect(
+        await screen.findByText("agentBuilder.ui.activateAsk"),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("agentBuilder.ui.defaultsIntro"),
+      ).toBeInTheDocument();
       // Nothing else is asked.
-      expect(screen.queryByRole("button", { name: "actions.next" })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "actions.next" }),
+      ).not.toBeInTheDocument();
 
-      await userEvent.click(screen.getByRole("button", { name: "agentBuilder.ui.activateNow" }));
+      await userEvent.click(
+        screen.getByRole("button", { name: "agentBuilder.ui.activateNow" }),
+      );
 
       expect(activate).toHaveBeenCalledWith({ id: "bot-1", active: true });
       await screen.findByText("agentBuilder.ui.finished");
       // No channel was connected, so the live agent offers one.
-      expect(screen.getByRole("link", { name: "actions.connectChannel" })).toHaveAttribute("href", "/ws/accounts/create");
-      expect(screen.queryByRole("button", { name: "agentBuilder.ui.activateNow" })).not.toBeInTheDocument();
-      expect(screen.queryByRole("button", { name: "actions.next" })).not.toBeInTheDocument();
+      expect(
+        screen.getByRole("link", { name: "actions.connectChannel" }),
+      ).toHaveAttribute("href", "/ws/accounts/create");
+      expect(
+        screen.queryByRole("button", { name: "agentBuilder.ui.activateNow" }),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "actions.next" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("suggests skills before asking to activate", async () => {
+      suggestions.skills = [{ id: "t1" }];
+      renderBuilder();
+      await pickBeautyTemplate();
+      await answerUntilChannels();
+      await userEvent.click(
+        screen.getByRole("button", { name: "agentBuilder.ui.connectLater" }),
+      );
+
+      expect(
+        await screen.findByText("skillRecommendations.intro"),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText("agentBuilder.ui.activateAsk"),
+      ).not.toBeInTheDocument();
+      await userEvent.click(
+        screen.getByRole("button", { name: "add suggested" }),
+      );
+
+      expect(
+        await screen.findByText("agentBuilder.ui.activateAsk"),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("skillRecommendations.answerAdded"),
+      ).toBeInTheDocument();
+      suggestions.skills = [];
     });
 
     it("never asks how the agent talks", async () => {
       renderBuilder();
       await pickBeautyTemplate();
       await answerUntilChannels();
-      for (const id of ["greeting", "personality", "rules", "replyLength", "addressStyle"]) {
-        expect(screen.queryByText(`agentBuilder.questions.${id}.ask`)).not.toBeInTheDocument();
+      for (const id of [
+        "greeting",
+        "personality",
+        "rules",
+        "replyLength",
+        "addressStyle",
+      ]) {
+        expect(
+          screen.queryByText(`agentBuilder.questions.${id}.ask`),
+        ).not.toBeInTheDocument();
       }
     });
 
@@ -260,20 +417,40 @@ describe("AgentBuilder", () => {
       renderBuilder();
       await pickBeautyTemplate();
       await answerUntilChannels();
-      await userEvent.click(screen.getByRole("button", { name: "agentBuilder.ui.connectLater" }));
+      await userEvent.click(
+        screen.getByRole("button", { name: "agentBuilder.ui.connectLater" }),
+      );
 
-      await userEvent.click(await screen.findByRole("button", { name: "agentBuilder.ui.activateLater" }));
+      await userEvent.click(
+        await screen.findByRole("button", {
+          name: "agentBuilder.ui.activateLater",
+        }),
+      );
 
       expect(activate).not.toHaveBeenCalled();
-      expect(screen.getByText("agentBuilder.ui.activateLater")).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "agentBuilder.ui.finish" })).toBeInTheDocument();
+      expect(
+        screen.getByText("agentBuilder.ui.activateLater"),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "agentBuilder.ui.finish" }),
+      ).toBeInTheDocument();
     });
   });
 
   it("asks a likely business type with the suggestion badge", async () => {
-    suggest.mockResolvedValue({ businessType: { value: "beauty", confidence: 0.7 }, personality: null, formality: null, goals: {}, rules: {}, texts: {} });
+    suggest.mockResolvedValue({
+      businessType: { value: "beauty", confidence: 0.7 },
+      personality: null,
+      formality: null,
+      goals: {},
+      rules: {},
+      texts: {},
+    });
     renderBuilder();
-    await userEvent.type(screen.getByPlaceholderText("agentBuilder.ui.startPlaceholder"), "Nail spa in Da Nang{enter}");
+    await userEvent.type(
+      screen.getByPlaceholderText("agentBuilder.ui.startPlaceholder"),
+      "Nail spa in Da Nang{enter}",
+    );
     await screen.findByText("agentBuilder.ui.check");
     expect(screen.getByText("agentBuilder.ui.suggested")).toBeInTheDocument();
   });
@@ -287,24 +464,50 @@ describe("AgentBuilder", () => {
   describe("starting from a description", () => {
     it("does not ask again what a sure suggestion read from it", async () => {
       suggest.mockResolvedValue({
-        businessType: { value: "restaurant", confidence: 0.98 }, personality: null, formality: null, goals: {}, rules: {},
+        businessType: { value: "restaurant", confidence: 0.98 },
+        personality: null,
+        formality: null,
+        goals: {},
+        rules: {},
         texts: { business_name: "Mây", opening_hours: "7h đến 22h" },
       });
       renderBuilder();
-      await userEvent.type(screen.getByPlaceholderText("agentBuilder.ui.startPlaceholder"), "Quán cà phê Mây, mở cửa 7h đến 22h{enter}");
-      expect(await screen.findByRole("textbox", { name: "agentBuilder.questions.agentName.title" })).toBeInTheDocument();
+      await userEvent.type(
+        screen.getByPlaceholderText("agentBuilder.ui.startPlaceholder"),
+        "Quán cà phê Mây, mở cửa 7h đến 22h{enter}",
+      );
+      expect(
+        await screen.findByRole("textbox", {
+          name: "agentBuilder.questions.agentName.title",
+        }),
+      ).toBeInTheDocument();
       expect(screen.getByText("agentBuilder.ui.suggested")).toBeInTheDocument();
-      expect(screen.getByText(/agentBuilder.questions.businessName.lead/)).toHaveTextContent("Mây");
-      expect(screen.queryByRole("group", { name: "agentBuilder.questions.businessType.title" })).not.toBeInTheDocument();
+      expect(
+        screen.getByText(/agentBuilder.questions.businessName.lead/),
+      ).toHaveTextContent("Mây");
+      expect(
+        screen.queryByRole("group", {
+          name: "agentBuilder.questions.businessType.title",
+        }),
+      ).not.toBeInTheDocument();
       // Answers further down wait for their turn instead of piling up below the open question.
-      expect(screen.queryByText("agentBuilder.facts.opening_hours.title")).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("agentBuilder.facts.opening_hours.title"),
+      ).not.toBeInTheDocument();
     });
 
     it("still picks the business type from plain words when the suggestion fails", async () => {
       suggest.mockRejectedValue(new Error("timeout"));
       renderBuilder();
-      await userEvent.type(screen.getByPlaceholderText("agentBuilder.ui.startPlaceholder"), "Quán cà phê ở Đà Nẵng{enter}");
-      expect(await screen.findByRole("textbox", { name: "agentBuilder.questions.businessName.title" })).toBeInTheDocument();
+      await userEvent.type(
+        screen.getByPlaceholderText("agentBuilder.ui.startPlaceholder"),
+        "Quán cà phê ở Đà Nẵng{enter}",
+      );
+      expect(
+        await screen.findByRole("textbox", {
+          name: "agentBuilder.questions.businessName.title",
+        }),
+      ).toBeInTheDocument();
       expect(screen.getByText("agentBuilder.ui.suggested")).toBeInTheDocument();
     });
   });
@@ -312,16 +515,28 @@ describe("AgentBuilder", () => {
   it("keeps going with plain questions when the suggestion fails", async () => {
     suggest.mockRejectedValue(new Error("down"));
     renderBuilder();
-    await userEvent.type(screen.getByPlaceholderText("agentBuilder.ui.startPlaceholder"), "something{enter}");
+    await userEvent.type(
+      screen.getByPlaceholderText("agentBuilder.ui.startPlaceholder"),
+      "something{enter}",
+    );
     await screen.findByText("agentBuilder.ui.suggestFailed");
-    expect(screen.getByRole("group", { name: "agentBuilder.questions.businessType.title" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("group", {
+        name: "agentBuilder.questions.businessType.title",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("shows a business-type icon on each businessType choice", async () => {
     suggest.mockRejectedValue(new Error("down"));
     renderBuilder();
-    await userEvent.type(screen.getByPlaceholderText("agentBuilder.ui.startPlaceholder"), "something{enter}");
-    await screen.findByRole("group", { name: "agentBuilder.questions.businessType.title" });
+    await userEvent.type(
+      screen.getByPlaceholderText("agentBuilder.ui.startPlaceholder"),
+      "something{enter}",
+    );
+    await screen.findByRole("group", {
+      name: "agentBuilder.questions.businessType.title",
+    });
     const radios = screen.getAllByRole("radio");
     expect(radios.length).toBeGreaterThan(0);
     for (const radio of radios) {
@@ -334,8 +549,18 @@ describe("AgentBuilder", () => {
     await pickBeautyTemplate();
     await answerUntilChannels();
     await screen.findByText("agentBuilder.channels.messenger");
-    for (const channel of ["messenger", "zalo", "telegram", "website", "instagram", "tiktok", "shopee"]) {
-      const card = screen.getByText(`agentBuilder.channels.${channel}`).closest("button");
+    for (const channel of [
+      "messenger",
+      "zalo",
+      "telegram",
+      "website",
+      "instagram",
+      "tiktok",
+      "shopee",
+    ]) {
+      const card = screen
+        .getByText(`agentBuilder.channels.${channel}`)
+        .closest("button");
       expect(card?.querySelector("img")).toBeInTheDocument();
     }
   });
@@ -344,8 +569,12 @@ describe("AgentBuilder", () => {
     it("shows the friendly ask on the left and the lead-in on the right for the current question", async () => {
       renderBuilder();
       await pickBeautyTemplate();
-      expect(screen.getByText("agentBuilder.questions.businessName.ask")).toBeInTheDocument();
-      expect(screen.getByText("agentBuilder.questions.businessName.lead")).toBeInTheDocument();
+      expect(
+        screen.getByText("agentBuilder.questions.businessName.ask"),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("agentBuilder.questions.businessName.lead"),
+      ).toBeInTheDocument();
     });
 
     it("shows an answered step as the ask, then the lead-in and answer given", async () => {
@@ -356,20 +585,31 @@ describe("AgentBuilder", () => {
       const answered = screen.getByText(/Lotus/);
       expect(asked).toBeInTheDocument();
       expect(answered).toBeInTheDocument();
-      expect(answered.textContent).toBe("agentBuilder.questions.businessName.lead Lotus");
+      expect(answered.textContent).toBe(
+        "agentBuilder.questions.businessName.lead Lotus",
+      );
       // The assistant "asked" bubble comes before the user "answered" bubble.
-      expect(asked.compareDocumentPosition(answered) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(
+        asked.compareDocumentPosition(answered) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
     });
   });
 
   it("shows step 0 as a pair using the hero subtitle, and its answer bubble goes back to the hero", async () => {
     renderBuilder();
     await pickBeautyTemplate();
-    expect(screen.getByText("agentBuilder.ui.heroSubtitle")).toBeInTheDocument();
-    expect(screen.getByText("agentBuilder.ui.templateAnswer")).toBeInTheDocument();
+    expect(
+      screen.getByText("agentBuilder.ui.heroSubtitle"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("agentBuilder.ui.templateAnswer"),
+    ).toBeInTheDocument();
 
     await userEvent.click(screen.getByText("agentBuilder.ui.templateAnswer"));
-    expect(screen.getByRole("heading", { name: "agentBuilder.ui.heroTitle" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "agentBuilder.ui.heroTitle" }),
+    ).toBeInTheDocument();
   });
 
   it("updates the same draft instead of creating a second one after going back to the hero", async () => {
@@ -379,7 +619,9 @@ describe("AgentBuilder", () => {
     await waitFor(() => expect(create).toHaveBeenCalledOnce());
 
     await userEvent.click(screen.getByText("agentBuilder.ui.templateAnswer"));
-    await userEvent.click(screen.getByRole("button", { name: "agentBuilder.types.restaurant" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "agentBuilder.types.restaurant" }),
+    );
     await waitFor(() => expect(update).toHaveBeenCalled(), { timeout: 2000 });
 
     expect(create).toHaveBeenCalledOnce();
@@ -393,13 +635,25 @@ describe("AgentBuilder", () => {
     expect(create).not.toHaveBeenCalled();
     await answerCurrent(); // agentName
     await waitFor(() => expect(create).toHaveBeenCalledOnce());
-    expect(create.mock.calls[0][0]).toMatchObject({ status: "inactive", type: "beauty" });
-    await waitFor(() => expect(screen.getByTestId("test-panel")).toHaveTextContent("bot-1"));
+    expect(create.mock.calls[0][0]).toMatchObject({
+      status: "inactive",
+      type: "beauty",
+    });
+    await waitFor(() =>
+      expect(screen.getByTestId("test-panel")).toHaveTextContent("bot-1"),
+    );
     // Moved to right after the agent-name answer (batch 3, step 3).
-    expect(screen.getByText("agentBuilder.ui.draftCreated")).toBeInTheDocument();
-    const agentNameAnswer = screen.getByText(/agentBuilder.questions.agentName.lead/);
+    expect(
+      screen.getByText("agentBuilder.ui.draftCreated"),
+    ).toBeInTheDocument();
+    const agentNameAnswer = screen.getByText(
+      /agentBuilder.questions.agentName.lead/,
+    );
     const draftCreated = screen.getByText("agentBuilder.ui.draftCreated");
-    expect(agentNameAnswer.compareDocumentPosition(draftCreated) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      agentNameAnswer.compareDocumentPosition(draftCreated) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it("lets the user edit an earlier answer", async () => {
@@ -407,7 +661,11 @@ describe("AgentBuilder", () => {
     await pickBeautyTemplate();
     await answerCurrent();
     await userEvent.click(screen.getByText(/Lotus/));
-    expect(screen.getByRole("textbox", { name: "agentBuilder.questions.businessName.title" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("textbox", {
+        name: "agentBuilder.questions.businessName.title",
+      }),
+    ).toBeInTheDocument();
   });
 
   it("keeps a local answer through a hydrate refetch (e.g. after an autosave)", async () => {
@@ -431,7 +689,9 @@ describe("AgentBuilder", () => {
 
     // Edit the (already-hydrated) businessName answer locally.
     await userEvent.click(screen.getByText(/Lotus/));
-    const input = screen.getByRole("textbox", { name: "agentBuilder.questions.businessName.title" });
+    const input = screen.getByRole("textbox", {
+      name: "agentBuilder.questions.businessName.title",
+    });
     await userEvent.clear(input);
     await userEvent.type(input, "Lotus Spa");
     await userEvent.click(screen.getByRole("button", { name: "actions.next" }));
@@ -464,7 +724,9 @@ describe("AgentBuilder", () => {
     // Both businessName and agentName read "Lotus" at this point, so match
     // the businessName answer specifically.
     await userEvent.click(screen.getByText(/businessName\.lead Lotus/));
-    const input = screen.getByRole("textbox", { name: "agentBuilder.questions.businessName.title" });
+    const input = screen.getByRole("textbox", {
+      name: "agentBuilder.questions.businessName.title",
+    });
     await userEvent.type(input, " Spa");
     await userEvent.click(screen.getByRole("button", { name: "actions.next" }));
     await waitFor(() => expect(create).toHaveBeenCalledTimes(2));
@@ -488,10 +750,14 @@ describe("AgentBuilder", () => {
     );
     const renameTo = async (name: string) => {
       await userEvent.click(screen.getByText(/Lotus/));
-      const input = screen.getByRole("textbox", { name: "agentBuilder.questions.businessName.title" });
+      const input = screen.getByRole("textbox", {
+        name: "agentBuilder.questions.businessName.title",
+      });
       await userEvent.clear(input);
       await userEvent.type(input, name);
-      await userEvent.click(screen.getByRole("button", { name: "actions.next" }));
+      await userEvent.click(
+        screen.getByRole("button", { name: "actions.next" }),
+      );
     };
     const settle = () => new Promise((r) => setTimeout(r, 900));
 
@@ -510,8 +776,13 @@ describe("AgentBuilder", () => {
 
     it("waits for the save in flight, so an older answer never lands after a newer one", async () => {
       let finishFirst!: () => void;
-      update.mockReset()
-        .mockReturnValueOnce(new Promise<void>((resolve) => { finishFirst = resolve; }))
+      update
+        .mockReset()
+        .mockReturnValueOnce(
+          new Promise<void>((resolve) => {
+            finishFirst = resolve;
+          }),
+        )
         .mockResolvedValue(undefined);
       chatbot.mockReturnValue({ chatbot: bot() });
       render(tree());
@@ -520,16 +791,22 @@ describe("AgentBuilder", () => {
       await waitFor(() => expect(update).toHaveBeenCalledOnce());
 
       await userEvent.click(screen.getByText(/Lotus Spa$/));
-      const input = screen.getByRole("textbox", { name: "agentBuilder.questions.businessName.title" });
+      const input = screen.getByRole("textbox", {
+        name: "agentBuilder.questions.businessName.title",
+      });
       await userEvent.clear(input);
       await userEvent.type(input, "Lotus Nails");
-      await userEvent.click(screen.getByRole("button", { name: "actions.next" }));
+      await userEvent.click(
+        screen.getByRole("button", { name: "actions.next" }),
+      );
       await settle();
       expect(update).toHaveBeenCalledOnce();
 
       await act(async () => finishFirst());
       await waitFor(() => expect(update).toHaveBeenCalledTimes(2));
-      expect(update.mock.calls[1][0].body.agentProfile.businessName).toBe("Lotus Nails");
+      expect(update.mock.calls[1][0].body.agentProfile.businessName).toBe(
+        "Lotus Nails",
+      );
     });
 
     // Changing the type resets the answers that depend on it, and autosave
@@ -537,8 +814,12 @@ describe("AgentBuilder", () => {
     describe("changing the business type", () => {
       const changeTypeToFashion = async () => {
         await userEvent.click(screen.getByText(/businessType\.lead/));
-        await userEvent.click(screen.getByRole("radio", { name: /agentBuilder\.types\.fashion/ }));
-        await userEvent.click(screen.getByRole("button", { name: "actions.next" }));
+        await userEvent.click(
+          screen.getByRole("radio", { name: /agentBuilder\.types\.fashion/ }),
+        );
+        await userEvent.click(
+          screen.getByRole("button", { name: "actions.next" }),
+        );
       };
 
       it("asks first on a live bot, and keeps the old type when cancelled", async () => {
@@ -549,7 +830,9 @@ describe("AgentBuilder", () => {
         await changeTypeToFashion();
 
         await waitFor(() => expect(prompt).toHaveBeenCalledOnce());
-        expect(prompt.mock.calls[0][0]).toMatchObject({ title: "agentBuilder.ui.changeTypeTitle" });
+        expect(prompt.mock.calls[0][0]).toMatchObject({
+          title: "agentBuilder.ui.changeTypeTitle",
+        });
         await settle();
         expect(update).not.toHaveBeenCalled();
       });
@@ -562,7 +845,9 @@ describe("AgentBuilder", () => {
         await changeTypeToFashion();
 
         await waitFor(() => expect(update).toHaveBeenCalled());
-        expect(update.mock.calls.at(-1)?.[0].body.agentProfile.businessType).toBe("fashion");
+        expect(
+          update.mock.calls.at(-1)?.[0].body.agentProfile.businessType,
+        ).toBe("fashion");
       });
 
       it("does not ask on a draft that is not live yet", async () => {
@@ -580,7 +865,9 @@ describe("AgentBuilder", () => {
     it("sends no update when a refetch only changes read-only fields", async () => {
       chatbot.mockReturnValue({ chatbot: bot() });
       const { rerender } = render(tree());
-      chatbot.mockReturnValue({ chatbot: bot({ updatedAt: "2026-09-24T01:00:00.000Z" }) });
+      chatbot.mockReturnValue({
+        chatbot: bot({ updatedAt: "2026-09-24T01:00:00.000Z" }),
+      });
       rerender(tree());
       await settle();
       expect(update).not.toHaveBeenCalled();
@@ -591,7 +878,9 @@ describe("AgentBuilder", () => {
     // (built from the hydrated chatbot) no longer carries `accounts` at all.
     it("never reintroduces a hydrated chatbot's existing linked accounts into an autosave body", async () => {
       chatbot.mockReturnValue({
-        chatbot: bot({ accounts: [{ id: "a1", type: "FACEBOOK_ACCOUNT", name: "Existing" }] }),
+        chatbot: bot({
+          accounts: [{ id: "a1", type: "FACEBOOK_ACCOUNT", name: "Existing" }],
+        }),
       });
       render(tree());
       await renameTo("Lotus Spa");
@@ -603,10 +892,16 @@ describe("AgentBuilder", () => {
       activate.mockRejectedValue(new Error("down"));
       chatbot.mockReturnValue({ chatbot: bot() });
       render(tree());
-      await userEvent.click(screen.getByRole("button", { name: "agentBuilder.ui.finish" }));
-      await waitFor(() => expect(toastError).toHaveBeenCalledWith("chatbot.edit.error"));
+      await userEvent.click(
+        screen.getByRole("button", { name: "agentBuilder.ui.finish" }),
+      );
+      await waitFor(() =>
+        expect(toastError).toHaveBeenCalledWith("chatbot.edit.error"),
+      );
       expect(screen.queryByText("agentBuilder.ui.finished")).toBeNull();
-      expect(screen.getByRole("button", { name: "agentBuilder.ui.finish" })).toBeDefined();
+      expect(
+        screen.getByRole("button", { name: "agentBuilder.ui.finish" }),
+      ).toBeDefined();
     });
 
     it("flushes the pending autosave on unmount", async () => {
@@ -615,7 +910,12 @@ describe("AgentBuilder", () => {
       await renameTo("Lotus Spa");
       unmount();
       expect(update).toHaveBeenCalledOnce();
-      expect(update.mock.calls[0][0]).toMatchObject({ id: "bot-9", body: { agentProfile: expect.objectContaining({ businessName: "Lotus Spa" }) } });
+      expect(update.mock.calls[0][0]).toMatchObject({
+        id: "bot-9",
+        body: {
+          agentProfile: expect.objectContaining({ businessName: "Lotus Spa" }),
+        },
+      });
     });
 
     // Fix round 3: account membership never travels through the autosave
@@ -625,19 +925,36 @@ describe("AgentBuilder", () => {
     // (or even the correct) linked set.
     it("sends accounts: [] in the next autosave even after a channel is linked through the channels turn", async () => {
       chatbot.mockReturnValue({
-        chatbot: bot({ accounts: [{ id: "a1", type: "FACEBOOK_ACCOUNT", name: "Existing" }] }),
+        chatbot: bot({
+          accounts: [{ id: "a1", type: "FACEBOOK_ACCOUNT", name: "Existing" }],
+        }),
       });
-      linkAccount.mockResolvedValue({ data: { data: { id: "a2", type: "TELEGRAM_BOT", name: "New Bot" } } });
-      linkChatbotAccount.mockResolvedValue({ data: { data: { linked: ["a2"], skipped: [] } } });
+      linkAccount.mockResolvedValue({
+        data: { data: { id: "a2", type: "TELEGRAM_BOT", name: "New Bot" } },
+      });
+      linkChatbotAccount.mockResolvedValue({
+        data: { data: { linked: ["a2"], skipped: [] } },
+      });
       render(tree());
 
       // Reopen the (already-hydrated) channels turn and link a Telegram bot.
-      await userEvent.click(screen.getByText(/agentBuilder\.questions\.channels\.lead/));
+      await userEvent.click(
+        screen.getByText(/agentBuilder\.questions\.channels\.lead/),
+      );
       await userEvent.click(screen.getByText("agentBuilder.channels.telegram"));
       const token = `123456:${"A".repeat(40)}`;
-      await userEvent.type(screen.getByLabelText("agentBuilder.ui.telegramTokenLabel"), token);
-      await userEvent.click(screen.getByRole("button", { name: "accounts.create.connect.telegram.cta" }));
-      await waitFor(() => expect(linkChatbotAccount).toHaveBeenCalledWith({ accounts: ["a2"] }));
+      await userEvent.type(
+        screen.getByLabelText("agentBuilder.ui.telegramTokenLabel"),
+        token,
+      );
+      await userEvent.click(
+        screen.getByRole("button", {
+          name: "accounts.create.connect.telegram.cta",
+        }),
+      );
+      await waitFor(() =>
+        expect(linkChatbotAccount).toHaveBeenCalledWith({ accounts: ["a2"] }),
+      );
 
       // An unrelated answer edit triggers the next autosave.
       await renameTo("Lotus Spa");
@@ -653,9 +970,13 @@ describe("AgentBuilder", () => {
     // all), and the flushed body's accounts is always [].
     it("flushes a debounced answer with accounts: [] if the builder unmounts while a link is still in flight", async () => {
       chatbot.mockReturnValue({
-        chatbot: bot({ accounts: [{ id: "a1", type: "FACEBOOK_ACCOUNT", name: "Existing" }] }),
+        chatbot: bot({
+          accounts: [{ id: "a1", type: "FACEBOOK_ACCOUNT", name: "Existing" }],
+        }),
       });
-      linkAccount.mockResolvedValue({ data: { data: { id: "a2", type: "TELEGRAM_BOT", name: "New Bot" } } });
+      linkAccount.mockResolvedValue({
+        data: { data: { id: "a2", type: "TELEGRAM_BOT", name: "New Bot" } },
+      });
       // Never resolves: the link is still in flight when the builder unmounts.
       linkChatbotAccount.mockReturnValue(new Promise(() => {}));
       const { unmount } = render(tree());
@@ -664,11 +985,20 @@ describe("AgentBuilder", () => {
       await renameTo("Lotus Spa");
 
       // Before that debounce fires, start a link (still pending at unmount).
-      await userEvent.click(screen.getByText(/agentBuilder\.questions\.channels\.lead/));
+      await userEvent.click(
+        screen.getByText(/agentBuilder\.questions\.channels\.lead/),
+      );
       await userEvent.click(screen.getByText("agentBuilder.channels.telegram"));
       const token = `123456:${"A".repeat(40)}`;
-      await userEvent.type(screen.getByLabelText("agentBuilder.ui.telegramTokenLabel"), token);
-      await userEvent.click(screen.getByRole("button", { name: "accounts.create.connect.telegram.cta" }));
+      await userEvent.type(
+        screen.getByLabelText("agentBuilder.ui.telegramTokenLabel"),
+        token,
+      );
+      await userEvent.click(
+        screen.getByRole("button", {
+          name: "accounts.create.connect.telegram.cta",
+        }),
+      );
       await waitFor(() => expect(linkChatbotAccount).toHaveBeenCalled());
 
       unmount();
@@ -677,7 +1007,9 @@ describe("AgentBuilder", () => {
       const lastCall = update.mock.calls.at(-1)?.[0];
       expect(lastCall).toMatchObject({
         id: "bot-9",
-        body: { agentProfile: expect.objectContaining({ businessName: "Lotus Spa" }) },
+        body: {
+          agentProfile: expect.objectContaining({ businessName: "Lotus Spa" }),
+        },
       });
       expect(lastCall.body.accounts).toEqual([]);
     });
@@ -685,7 +1017,13 @@ describe("AgentBuilder", () => {
 
   it("starts fresh when the chatbot has no builder profile, so the draft never takes its accounts", async () => {
     chatbot.mockReturnValue({
-      chatbot: { id: "legacy-1", name: "Legacy bot", status: "active", accounts: [{ id: "acc-1" }], welcomeMessage: "Hi" },
+      chatbot: {
+        id: "legacy-1",
+        name: "Legacy bot",
+        status: "active",
+        accounts: [{ id: "acc-1" }],
+        welcomeMessage: "Hi",
+      },
     });
     render(
       <MemoryRouter initialEntries={["/ws/chatbot/create?chatbotId=legacy-1"]}>
@@ -708,39 +1046,62 @@ describe("AgentBuilder", () => {
 
     beforeEach(() => {
       prefillAccount.mockReturnValue({
-        account: { id: "acc-1", type: "FACEBOOK_PAGE", name: "Axios English Center" },
+        account: {
+          id: "acc-1",
+          type: "FACEBOOK_PAGE",
+          name: "Axios English Center",
+        },
         isError: false,
       });
     });
 
     it("prefills the business name and connects the channel to the draft", async () => {
-      linkChatbotAccount.mockResolvedValue({ data: { data: { linked: ["acc-1"], skipped: [] } } });
+      linkChatbotAccount.mockResolvedValue({
+        data: { data: { linked: ["acc-1"], skipped: [] } },
+      });
       renderFromChannel();
 
       await pickBeautyTemplate();
       expect(
-        screen.getByRole("textbox", { name: "agentBuilder.questions.businessName.title" }),
+        screen.getByRole("textbox", {
+          name: "agentBuilder.questions.businessName.title",
+        }),
       ).toHaveValue("Axios English Center");
 
       await answerCurrent(); // businessName (keeps the prefilled value)
       await answerCurrent(); // agentName, creates the draft
-      await waitFor(() => expect(linkChatbotAccount).toHaveBeenCalledWith({ accounts: ["acc-1"] }));
+      await waitFor(() =>
+        expect(linkChatbotAccount).toHaveBeenCalledWith({
+          accounts: ["acc-1"],
+        }),
+      );
       await answerUntilChannels();
       await screen.findByText("agentBuilder.ui.connected");
-      expect(screen.getByRole("button", { name: "agentBuilder.ui.unlinkChannel" })).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "agentBuilder.ui.unlinkChannel" }),
+      ).toBeInTheDocument();
     });
 
     it("tells the owner when the channel already belongs to another agent", async () => {
       linkChatbotAccount.mockResolvedValue({
-        data: { data: { linked: [], skipped: [{ id: "acc-1", name: "Axios English Center" }] } },
+        data: {
+          data: {
+            linked: [],
+            skipped: [{ id: "acc-1", name: "Axios English Center" }],
+          },
+        },
       });
       renderFromChannel();
       await pickBeautyTemplate();
       await answerCurrent();
       await answerCurrent();
 
-      await waitFor(() => expect(toastError).toHaveBeenCalledWith("agentBuilder.ui.channelInUse"));
-      expect(screen.queryByText("agentBuilder.ui.connected")).not.toBeInTheDocument();
+      await waitFor(() =>
+        expect(toastError).toHaveBeenCalledWith("agentBuilder.ui.channelInUse"),
+      );
+      expect(
+        screen.queryByText("agentBuilder.ui.connected"),
+      ).not.toBeInTheDocument();
     });
 
     it("keeps going when the connect request fails", async () => {
@@ -750,7 +1111,11 @@ describe("AgentBuilder", () => {
       await answerCurrent();
       await answerCurrent();
 
-      await waitFor(() => expect(toastError).toHaveBeenCalledWith("agentBuilder.ui.connectFailed"));
+      await waitFor(() =>
+        expect(toastError).toHaveBeenCalledWith(
+          "agentBuilder.ui.connectFailed",
+        ),
+      );
     });
 
     it("starts without prefill when the channel cannot be loaded", async () => {
@@ -758,11 +1123,15 @@ describe("AgentBuilder", () => {
       renderFromChannel();
 
       await waitFor(() =>
-        expect(toastError).toHaveBeenCalledWith("agentBuilder.ui.channelLoadFailed"),
+        expect(toastError).toHaveBeenCalledWith(
+          "agentBuilder.ui.channelLoadFailed",
+        ),
       );
       await pickBeautyTemplate();
       expect(
-        screen.getByRole("textbox", { name: "agentBuilder.questions.businessName.title" }),
+        screen.getByRole("textbox", {
+          name: "agentBuilder.questions.businessName.title",
+        }),
       ).toHaveValue("");
       await answerCurrent();
       await answerCurrent();
@@ -771,13 +1140,19 @@ describe("AgentBuilder", () => {
 
     it("ignores a channel type the builder never connects", async () => {
       prefillAccount.mockReturnValue({
-        account: { id: "acc-1", type: "FACEBOOK_ACCOUNT", name: "Owner Account" },
+        account: {
+          id: "acc-1",
+          type: "FACEBOOK_ACCOUNT",
+          name: "Owner Account",
+        },
         isError: false,
       });
       renderFromChannel();
       await pickBeautyTemplate();
       expect(
-        screen.getByRole("textbox", { name: "agentBuilder.questions.businessName.title" }),
+        screen.getByRole("textbox", {
+          name: "agentBuilder.questions.businessName.title",
+        }),
       ).toHaveValue("");
       await answerCurrent();
       await answerCurrent();
@@ -787,12 +1162,16 @@ describe("AgentBuilder", () => {
   });
 
   describe("the test panel", () => {
-    const desktopPanel = () => screen.getByTestId("test-panel").closest('[aria-hidden], [inert]') ?? screen.getByTestId("test-panel").parentElement!.parentElement!;
+    const desktopPanel = () =>
+      screen.getByTestId("test-panel").closest("[aria-hidden], [inert]") ??
+      screen.getByTestId("test-panel").parentElement!.parentElement!;
 
     it("shows neither the panel nor the Try agent button before the draft exists", () => {
       mockMatchMedia(true);
       renderBuilder();
-      expect(screen.queryByRole("button", { name: "agentBuilder.ui.tryAgent" })).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "agentBuilder.ui.tryAgent" }),
+      ).not.toBeInTheDocument();
       expect(screen.queryByTestId("test-panel")).not.toBeInTheDocument();
     });
 
@@ -807,13 +1186,23 @@ describe("AgentBuilder", () => {
       renderBuilder();
       await pickBeautyTemplate();
       await answerToAgentName();
-      await waitFor(() => expect(screen.getByRole("button", { name: "agentBuilder.ui.tryAgent" })).toBeInTheDocument());
-      await waitFor(() => expect(desktopPanel()).not.toHaveAttribute("aria-hidden"));
+      await waitFor(() =>
+        expect(
+          screen.getByRole("button", { name: "agentBuilder.ui.tryAgent" }),
+        ).toBeInTheDocument(),
+      );
+      await waitFor(() =>
+        expect(desktopPanel()).not.toHaveAttribute("aria-hidden"),
+      );
 
-      await userEvent.click(screen.getByRole("button", { name: "agentBuilder.ui.tryAgent" }));
+      await userEvent.click(
+        screen.getByRole("button", { name: "agentBuilder.ui.tryAgent" }),
+      );
       expect(desktopPanel()).toHaveAttribute("aria-hidden", "true");
 
-      await userEvent.click(screen.getByRole("button", { name: "agentBuilder.ui.tryAgent" }));
+      await userEvent.click(
+        screen.getByRole("button", { name: "agentBuilder.ui.tryAgent" }),
+      );
       expect(desktopPanel()).not.toHaveAttribute("aria-hidden");
     });
 
@@ -823,17 +1212,25 @@ describe("AgentBuilder", () => {
       await pickBeautyTemplate();
       await answerToAgentName();
       await waitFor(() => expect(create).toHaveBeenCalledOnce());
-      await waitFor(() => expect(desktopPanel()).not.toHaveAttribute("aria-hidden"));
+      await waitFor(() =>
+        expect(desktopPanel()).not.toHaveAttribute("aria-hidden"),
+      );
 
       // Closing it by hand is respected: it does not reopen itself again.
-      await userEvent.click(screen.getByRole("button", { name: "agentBuilder.ui.tryAgent" }));
+      await userEvent.click(
+        screen.getByRole("button", { name: "agentBuilder.ui.tryAgent" }),
+      );
       expect(desktopPanel()).toHaveAttribute("aria-hidden", "true");
 
       // ...even once a later answer triggers another save.
       await userEvent.click(screen.getByText(/businessName\.lead Lotus/));
-      const input = screen.getByRole("textbox", { name: "agentBuilder.questions.businessName.title" });
+      const input = screen.getByRole("textbox", {
+        name: "agentBuilder.questions.businessName.title",
+      });
       await userEvent.type(input, " Spa");
-      await userEvent.click(screen.getByRole("button", { name: "actions.next" }));
+      await userEvent.click(
+        screen.getByRole("button", { name: "actions.next" }),
+      );
       await waitFor(() => expect(update).toHaveBeenCalled());
       expect(desktopPanel()).toHaveAttribute("aria-hidden", "true");
     });
@@ -843,18 +1240,24 @@ describe("AgentBuilder", () => {
       renderBuilder();
       await pickBeautyTemplate();
       await answerToAgentName();
-      await waitFor(() => expect(screen.getByTestId("test-panel")).toBeInTheDocument());
+      await waitFor(() =>
+        expect(screen.getByTestId("test-panel")).toBeInTheDocument(),
+      );
 
       const sheet = screen.getByTestId("test-panel").closest("aside")!;
       expect(sheet).toHaveAttribute("aria-hidden", "true");
 
       // Both the header toggle and the floating "Try agent" button share the
       // same label on mobile; the floating one is the last in the DOM.
-      const tryAgentButtons = screen.getAllByRole("button", { name: "agentBuilder.ui.tryAgent" });
+      const tryAgentButtons = screen.getAllByRole("button", {
+        name: "agentBuilder.ui.tryAgent",
+      });
       await userEvent.click(tryAgentButtons[tryAgentButtons.length - 1]!);
       expect(sheet).not.toHaveAttribute("aria-hidden");
 
-      await userEvent.click(screen.getByRole("button", { name: "actions.close" }));
+      await userEvent.click(
+        screen.getByRole("button", { name: "actions.close" }),
+      );
       expect(sheet).toHaveAttribute("aria-hidden", "true");
     });
 
@@ -863,16 +1266,22 @@ describe("AgentBuilder", () => {
       renderBuilder();
       await pickBeautyTemplate();
       await answerToAgentName();
-      await waitFor(() => expect(screen.getByTestId("test-panel")).toBeInTheDocument());
+      await waitFor(() =>
+        expect(screen.getByTestId("test-panel")).toBeInTheDocument(),
+      );
       expect(testPanelMounts).toHaveBeenCalledOnce();
 
       // Cross from desktop to mobile, and back.
       act(() => viewport.flip());
-      await waitFor(() => expect(screen.getByTestId("test-panel")).toBeInTheDocument());
+      await waitFor(() =>
+        expect(screen.getByTestId("test-panel")).toBeInTheDocument(),
+      );
       expect(testPanelMounts).toHaveBeenCalledOnce();
 
       act(() => viewport.flip());
-      await waitFor(() => expect(screen.getByTestId("test-panel")).toBeInTheDocument());
+      await waitFor(() =>
+        expect(screen.getByTestId("test-panel")).toBeInTheDocument(),
+      );
       expect(testPanelMounts).toHaveBeenCalledOnce();
     });
     it("keeps the desktop panel visible with reduced motion (the opacity crossfade is mobile-only)", async () => {
@@ -880,8 +1289,12 @@ describe("AgentBuilder", () => {
       renderBuilder();
       await pickBeautyTemplate();
       await answerToAgentName();
-      await waitFor(() => expect(desktopPanel()).not.toHaveAttribute("aria-hidden"));
-      expect(screen.getByTestId("test-panel").closest("aside")).toHaveClass("md:motion-reduce:opacity-100");
+      await waitFor(() =>
+        expect(desktopPanel()).not.toHaveAttribute("aria-hidden"),
+      );
+      expect(screen.getByTestId("test-panel").closest("aside")).toHaveClass(
+        "md:motion-reduce:opacity-100",
+      );
     });
 
     it("reflects the panel state in aria-expanded on the header toggle (desktop)", async () => {
@@ -889,8 +1302,12 @@ describe("AgentBuilder", () => {
       renderBuilder();
       await pickBeautyTemplate();
       await answerToAgentName();
-      const toggle = await screen.findByRole("button", { name: "agentBuilder.ui.tryAgent" });
-      await waitFor(() => expect(toggle).toHaveAttribute("aria-expanded", "true"));
+      const toggle = await screen.findByRole("button", {
+        name: "agentBuilder.ui.tryAgent",
+      });
+      await waitFor(() =>
+        expect(toggle).toHaveAttribute("aria-expanded", "true"),
+      );
       await userEvent.click(toggle);
       expect(toggle).toHaveAttribute("aria-expanded", "false");
     });
@@ -900,10 +1317,14 @@ describe("AgentBuilder", () => {
       renderBuilder();
       await pickBeautyTemplate();
       await answerToAgentName();
-      await waitFor(() => expect(screen.getByTestId("test-panel")).toBeInTheDocument());
+      await waitFor(() =>
+        expect(screen.getByTestId("test-panel")).toBeInTheDocument(),
+      );
 
       const sheet = screen.getByTestId("test-panel").closest("aside")!;
-      const [headerToggle, floating] = screen.getAllByRole("button", { name: "agentBuilder.ui.tryAgent" });
+      const [headerToggle, floating] = screen.getAllByRole("button", {
+        name: "agentBuilder.ui.tryAgent",
+      });
       expect(headerToggle).toHaveAttribute("aria-expanded", "false");
       expect(floating).toHaveAttribute("aria-expanded", "false");
 
@@ -928,11 +1349,17 @@ describe("AgentBuilder", () => {
       renderBuilder();
       await pickBeautyTemplate();
       await answerToAgentName();
-      await waitFor(() => expect(screen.getByTestId("test-panel")).toBeInTheDocument());
+      await waitFor(() =>
+        expect(screen.getByTestId("test-panel")).toBeInTheDocument(),
+      );
 
-      const floating = screen.getAllByRole("button", { name: "agentBuilder.ui.tryAgent" }).at(-1)!;
+      const floating = screen
+        .getAllByRole("button", { name: "agentBuilder.ui.tryAgent" })
+        .at(-1)!;
       await userEvent.click(floating);
-      await userEvent.click(screen.getByRole("button", { name: "actions.close" }));
+      await userEvent.click(
+        screen.getByRole("button", { name: "actions.close" }),
+      );
       expect(document.activeElement).toBe(floating);
     });
   });
@@ -940,15 +1367,32 @@ describe("AgentBuilder", () => {
   it("makes the step-0 bubble read-only once the agent is activated", async () => {
     renderBuilder();
     await pickBeautyTemplate();
-    for (let i = 0; i < 60 && !screen.queryByRole("button", { name: "agentBuilder.ui.finish" }); i++) {
+    for (
+      let i = 0;
+      i < 60 &&
+      !screen.queryByRole("button", { name: "agentBuilder.ui.finish" });
+      i++
+    ) {
       await answerCurrent();
     }
-    expect(screen.getByRole("button", { name: "agentBuilder.ui.templateAnswer" })).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByRole("button", { name: "agentBuilder.ui.finish" })).toBeEnabled());
-    await userEvent.click(screen.getByRole("button", { name: "agentBuilder.ui.finish" }));
+    expect(
+      screen.getByRole("button", { name: "agentBuilder.ui.templateAnswer" }),
+    ).toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.getByRole("button", { name: "agentBuilder.ui.finish" }),
+      ).toBeEnabled(),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "agentBuilder.ui.finish" }),
+    );
     await screen.findByText("agentBuilder.ui.finished");
 
-    expect(screen.getByText("agentBuilder.ui.templateAnswer")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "agentBuilder.ui.templateAnswer" })).not.toBeInTheDocument();
+    expect(
+      screen.getByText("agentBuilder.ui.templateAnswer"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "agentBuilder.ui.templateAnswer" }),
+    ).not.toBeInTheDocument();
   }, 20000);
 });

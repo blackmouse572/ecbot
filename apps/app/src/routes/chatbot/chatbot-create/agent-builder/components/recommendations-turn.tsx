@@ -1,0 +1,65 @@
+import { useWorkspaceParams } from "@/hooks/use-workspace-params";
+import { SkillRecommendations } from "@/routes/chatbot/components/skill-recommendations/skill-recommendations";
+import { useSkillRecommendations } from "@/routes/chatbot/components/skill-recommendations/use-skill-recommendations";
+import { Message, MessageContent } from "@repo/ui/common-components";
+import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
+import type { AgentBuilderController } from "../use-agent-builder";
+
+/**
+ * Asked right before the ask to activate: the skills and tools suggested for
+ * the jobs the owner picked. Passes on by itself when there is nothing to
+ * suggest. The answer stays in the thread.
+ */
+export function RecommendationsTurn({
+  state,
+  dispatch,
+}: AgentBuilderController) {
+  const { t } = useTranslation();
+  const { workspaceSlug } = useWorkspaceParams();
+  const chatbotId = state.chatbotId ?? "";
+  const { skills, tools, isLoading, isError } = useSkillRecommendations(
+    workspaceSlug,
+    chatbotId,
+    state.profile,
+  );
+  const nothing = !isLoading && (isError || (!skills.length && !tools.length));
+
+  useEffect(() => {
+    if (nothing && state.recommended === null)
+      dispatch({ type: "recommended", added: -1 });
+  }, [nothing, state.recommended, dispatch]);
+
+  if (!state.profile || state.recommended === -1) return null;
+  if (state.recommended === null && (isLoading || nothing)) return null;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Message from="assistant">
+        <MessageContent className="flex w-full max-w-[520px] flex-col items-start gap-3">
+          {t("skillRecommendations.intro")}
+          {state.recommended === null && (
+            <SkillRecommendations
+              workspace={workspaceSlug}
+              chatbotId={chatbotId}
+              profile={state.profile}
+              skippable
+              onDone={(added) => dispatch({ type: "recommended", added })}
+            />
+          )}
+        </MessageContent>
+      </Message>
+      {state.recommended !== null && (
+        <Message from="user">
+          <MessageContent>
+            {state.recommended > 0
+              ? t("skillRecommendations.answerAdded", {
+                  count: state.recommended,
+                })
+              : t("skillRecommendations.answerSkipped")}
+          </MessageContent>
+        </Message>
+      )}
+    </div>
+  );
+}

@@ -1,5 +1,11 @@
-import { useGetToolkitDetail, useStartInstall } from "@/hooks/api/tools";
+import {
+  useEnableToolOnChatbot,
+  useGetToolkitDetail,
+  useStartInstall,
+} from "@/hooks/api/tools";
+import { useOriginAgent } from "@/hooks/use-origin-agent";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
+import { rememberInstallAgent } from "@/utils/origin-agent";
 import {
   Badge,
   Button,
@@ -23,6 +29,12 @@ export const MarketplaceInstall = () => {
   const { slug } = useParams<{ slug: string }>();
 
   const { startInstall, isPending } = useStartInstall(workspaceSlug);
+  // Opened from an agent (a builder suggestion): the tool is turned on there.
+  const { agentId } = useOriginAgent();
+  const { enableToolOnChatbot } = useEnableToolOnChatbot(
+    workspaceSlug,
+    agentId ?? "",
+  );
   const { toolkit, isLoading } = useGetToolkitDetail(
     workspaceSlug,
     slug ?? "",
@@ -63,12 +75,14 @@ export const MarketplaceInstall = () => {
           toast.error(t("tools.marketplace.installErrorToast"));
           return;
         }
+        if (agentId) await enableToolOnChatbot({ toolId, body: {} });
         toast.success(t("tools.marketplace.installSuccessToast"));
         navigate(`/${workspaceSlug}/tools/${toolId}`);
         return;
       }
 
       // OAuth redirect — sessionId is already embedded in callbackUrl by backend
+      rememberInstallAgent(agentId);
       toast.info(t("tools.marketplace.installingToast"));
       window.location.href = redirectUrl;
     } catch (error) {

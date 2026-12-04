@@ -8,6 +8,26 @@ vi.mock("react-i18next", () => ({
   initReactI18next: { type: "3rdParty", init: () => {} },
 }));
 
+const suggestions = vi.hoisted(() => ({ skills: [] as { id: string }[] }));
+vi.mock(
+  "@/routes/chatbot/components/skill-recommendations/use-skill-recommendations",
+  () => ({
+    useSkillRecommendations: () => ({
+      skills: suggestions.skills,
+      tools: [],
+      isLoading: false,
+      isError: false,
+    }),
+  }),
+);
+vi.mock(
+  "@/routes/chatbot/components/skill-recommendations/skill-recommendations",
+  () => ({
+    SkillRecommendations: () => <div>suggested list</div>,
+  }),
+);
+
+import { createProfile } from "@repo/agent-blueprint";
 import { ChatbotNextStepsSection } from "./chatbot-next-steps-section";
 
 const bot = (fields: Partial<ChatbotGetDetailResponseDto>) =>
@@ -93,5 +113,26 @@ describe("ChatbotNextStepsSection", () => {
     );
 
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it("offers the suggested skills the agent does not have yet", () => {
+    suggestions.skills = [{ id: "t1" }];
+    renderSection(
+      bot({
+        accounts: [{ id: "a" }] as never,
+        welcomeMessage: "Hi",
+        agentProfile: createProfile("beauty", "vi") as never,
+      }),
+      3,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: /chatbot.details.nextSteps.steps.skills.title/,
+      }),
+    );
+
+    expect(screen.getByText("suggested list")).toBeInTheDocument();
+    suggestions.skills = [];
   });
 });

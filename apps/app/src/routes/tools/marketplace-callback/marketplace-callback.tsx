@@ -1,5 +1,6 @@
-import { useCompleteInstall } from "@/hooks/api/tools";
+import { useCompleteInstall, useEnableToolOnChatbot } from "@/hooks/api/tools";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
+import { installAgent, rememberInstallAgent } from "@/utils/origin-agent";
 import { Button, Container, Heading, Text, toast } from "@medusajs/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
@@ -22,6 +23,12 @@ export const MarketplaceCallback = () => {
   const [searchParams] = useSearchParams();
 
   const { completeInstall } = useCompleteInstall(workspaceSlug);
+  // The agent the install was started from, if any: the new tool goes on it.
+  const [agentId] = useState(installAgent);
+  const { enableToolOnChatbot } = useEnableToolOnChatbot(
+    workspaceSlug,
+    agentId ?? "",
+  );
 
   const [state, setState] = useState<CallbackState>({ kind: "idle" });
   const hasRunRef = useRef(false);
@@ -50,6 +57,12 @@ export const MarketplaceCallback = () => {
       });
       const created = (res?.data as A)?.data as
         { id?: string; status?: string } | undefined;
+      rememberInstallAgent(undefined);
+      if (agentId && created?.id) {
+        await enableToolOnChatbot({ toolId: created.id, body: {} }).catch(() =>
+          toast.error(t("tools.create.attachError")),
+        );
+      }
       const returnTo = sessionStorage.getItem(PENDING_RETURN_TO_KEY);
       sessionStorage.removeItem(PENDING_RETURN_TO_KEY);
       toast.success(t("tools.marketplace.installSuccessToast"));
@@ -77,6 +90,8 @@ export const MarketplaceCallback = () => {
     }
   }, [
     completeInstall,
+    enableToolOnChatbot,
+    agentId,
     code,
     connectedAccountId,
     querySessionId,
