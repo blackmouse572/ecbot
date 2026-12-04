@@ -1,10 +1,12 @@
+import { TipTapEditor } from "@/components/common/tiptap-editor";
+import { NoteTextarea } from "@/components/common/note-textarea";
 import {
   useProcessKnowledgeItem,
   useUpdateKnowledgeItem,
 } from "@/hooks/api/knowledge-base";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Input, Textarea, toast } from "@medusajs/ui";
+import { Button, Input, toast } from "@medusajs/ui";
 import type { KnowledgeItemResponseDto } from "@repo/client";
 import { ChipGroup, Form } from "@repo/ui/common-components";
 import { useCallback } from "react";
@@ -143,7 +145,15 @@ export function KnowledgeItemEditForm({
                       )}
                     </Form.Label>
                     <Form.Control>
-                      <Textarea {...field} rows={5} />
+                      {isText ? (
+                        <TipTapEditor
+                          value={field.value ?? ""}
+                          onChange={field.onChange}
+                          className="w-full"
+                        />
+                      ) : (
+                        <NoteTextarea {...field} rows={5} />
+                      )}
                     </Form.Control>
                     <Form.Hint>
                       {t(

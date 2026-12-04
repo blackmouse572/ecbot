@@ -1,9 +1,10 @@
+import { NoteTextarea } from "@/components/common/note-textarea";
 import { RouteDrawer } from "@/components/modals";
 import { readApiError } from "@/libs/api-error";
 import { useGetTool, useUpdateTool } from "@/hooks/api/tools";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Heading, Input, Textarea, Text, toast } from "@medusajs/ui";
+import { Button, Heading, Input, Text, toast } from "@medusajs/ui";
 import { Form, FormSkeleton } from "@repo/ui/common-components";
 import { Helmet } from "react-helmet-async";
 import { useMemo, useState } from "react";
@@ -239,7 +240,7 @@ function McpToolEditForm({
               <Form.Item>
                 <Form.Label>{t("tools.form.description")}</Form.Label>
                 <Form.Control>
-                  <Textarea {...field} rows={4} />
+                  <NoteTextarea {...field} rows={4} />
                 </Form.Control>
                 <Form.ErrorMessage />
               </Form.Item>

@@ -1,3 +1,4 @@
+import { NoteTextarea } from "@/components/common/note-textarea";
 import {
   CUSTOMER_PERMISSIONS,
   CUSTOMER_STAGES,
@@ -16,7 +17,6 @@ import {
   RadioGroup,
   Select,
   Switch,
-  Textarea,
   toast,
 } from "@medusajs/ui";
 import { Form } from "@repo/ui/common-components";
@@ -242,7 +242,7 @@ export const MarketingEditDrawer: FC<Props> = ({
                   <Form.Item>
                     <Form.Label>{t(`${KEY}.reason`)}</Form.Label>
                     <Form.Control>
-                      <Textarea
+                      <NoteTextarea
                         {...field}
                         rows={3}
                         placeholder={t(`${KEY}.reasonPlaceholder`)}

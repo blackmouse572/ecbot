@@ -1,5 +1,6 @@
+import { NoteTextarea } from "@/components/common/note-textarea";
 import { CheckCircleSolid, Spinner } from "@medusajs/icons";
-import { Button, Label, Prompt, Switch, Text, Textarea } from "@medusajs/ui";
+import { Button, Label, Prompt, Switch, Text } from "@medusajs/ui";
 import { type ReactElement, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ConversationGetResponseDto } from "@/hooks/api/conversations";
@@ -119,7 +120,7 @@ export const BotPauseSwitch = ({ conversation }: Props) => {
             <Label htmlFor="pauseReason" className="mb-2" size="small">
               {t("conversations.actions.pauseReasonLabel")}
             </Label>
-            <Textarea
+            <NoteTextarea
               id="pauseReason"
               rows={3}
               value={pauseReason}

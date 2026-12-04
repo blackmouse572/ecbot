@@ -1,3 +1,4 @@
+import { PlainTextEditor } from "@/components/common/plain-text-editor";
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
 import {
   useMarketingPostVariants,
@@ -6,7 +7,7 @@ import {
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { readApiError } from "@/libs/api-error";
 import { PencilSquare } from "@medusajs/icons";
-import { Button, clx, Tabs, Text, Textarea, toast } from "@medusajs/ui";
+import { Button, clx, Tabs, Text, toast } from "@medusajs/ui";
 import { useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -165,13 +166,14 @@ export const PostPreview: FC<PostPreviewProps> = ({
         )}
         {editing ? (
           <div className="flex flex-col gap-y-2">
-            <Textarea
-              rows={8}
-              aria-label={t("marketing.compose.preview.editLabel", {
+            <PlainTextEditor
+              label={t("marketing.compose.preview.editLabel", {
                 channel: MARKETING_POST_PLATFORM_LABEL[platform],
               })}
               value={own ?? text}
-              onChange={(event) => onVariant(platform, event.target.value)}
+              onChange={(value) => onVariant(platform, value)}
+              onBlur={() => {}}
+              className="[&_.ProseMirror]:min-h-40"
             />
             <div className="flex flex-wrap items-center gap-1">
               <SendRewriteActions

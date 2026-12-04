@@ -1,3 +1,4 @@
+import { NoteTextarea } from "@/components/common/note-textarea";
 import { IconTag } from "@tabler/icons-react";
 import { _DataTable } from "@/components/table/data-table";
 import { useDataTable } from "@/hooks/use-data-table";
@@ -20,7 +21,6 @@ import {
   StatusBadge,
   Switch,
   Text,
-  Textarea,
   toast,
   usePrompt,
 } from "@medusajs/ui";
@@ -372,7 +372,7 @@ function CustomerTagDrawer({
                       {t("settings.customerTags.fields.description")}
                     </Form.Label>
                     <Form.Control>
-                      <Textarea
+                      <NoteTextarea
                         {...field}
                         value={field.value ?? ""}
                         rows={3}

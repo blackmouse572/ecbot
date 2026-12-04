@@ -19,6 +19,22 @@ const toast = vi.hoisted(() => ({
   info: vi.fn(),
 }));
 
+vi.mock("@/components/common/tiptap-editor", () => ({
+  TipTapEditor: ({
+    value,
+    onChange,
+  }: {
+    value: string;
+    onChange: (value: string) => void;
+  }) => (
+    <textarea
+      data-testid="tiptap-editor"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  ),
+}));
+
 vi.mock("@medusajs/ui", async () => {
   const actual =
     await vi.importActual<typeof import("@medusajs/ui")>("@medusajs/ui");
@@ -95,9 +111,12 @@ describe("KnowledgeItemCreateForm", () => {
     fireEvent.change(container.querySelector('input[name="title"]')!, {
       target: { value: "Return policy" },
     });
-    fireEvent.change(container.querySelector('textarea[name="content"]')!, {
-      target: { value: "Returns are accepted within 7 days." },
-    });
+    fireEvent.change(
+      container.querySelector('[data-testid="tiptap-editor"]')!,
+      {
+        target: { value: "Returns are accepted within 7 days." },
+      },
+    );
     fireEvent.submit(container.querySelector("form")!);
 
     await waitFor(() =>
@@ -115,9 +134,12 @@ describe("KnowledgeItemCreateForm", () => {
     fireEvent.change(container.querySelector('input[name="title"]')!, {
       target: { value: "Return policy" },
     });
-    fireEvent.change(container.querySelector('textarea[name="content"]')!, {
-      target: { value: "Returns are accepted within 7 days." },
-    });
+    fireEvent.change(
+      container.querySelector('[data-testid="tiptap-editor"]')!,
+      {
+        target: { value: "Returns are accepted within 7 days." },
+      },
+    );
     fireEvent.submit(container.querySelector("form")!);
 
     await waitFor(() => expect(api.created).toHaveLength(1));
@@ -133,9 +155,12 @@ describe("KnowledgeItemCreateForm", () => {
     fireEvent.change(container.querySelector('input[name="title"]')!, {
       target: { value: "Return policy" },
     });
-    fireEvent.change(container.querySelector('textarea[name="content"]')!, {
-      target: { value: "Returns are accepted within 7 days." },
-    });
+    fireEvent.change(
+      container.querySelector('[data-testid="tiptap-editor"]')!,
+      {
+        target: { value: "Returns are accepted within 7 days." },
+      },
+    );
   };
 
   const renderTextForm = (agentId?: string) =>

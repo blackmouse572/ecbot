@@ -29,6 +29,25 @@ const api = vi.hoisted(() => ({
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
+vi.mock("@/components/common/plain-text-editor", () => ({
+  PlainTextEditor: ({
+    value,
+    onChange,
+    label,
+  }: {
+    value: string;
+    onChange: (value: string) => void;
+    label: string;
+  }) => (
+    <textarea
+      aria-label={label}
+      data-testid="plain-editor"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  ),
+}));
+
 vi.mock("@medusajs/ui", async () => {
   const actual =
     await vi.importActual<typeof import("@medusajs/ui")>("@medusajs/ui");
@@ -144,7 +163,7 @@ describe("SourceCreate", () => {
       target: { value: "Tờ rơi Tết" },
     });
     fireEvent.click(screen.getByRole("radio", { name: /Lumi Skincare/ }));
-    fireEvent.change(container.querySelector('textarea[name="greeting"]')!, {
+    fireEvent.change(container.querySelector('[data-testid="plain-editor"]')!, {
       target: { value: "Chào bạn" },
     });
 

@@ -6,6 +6,22 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CHATBOT_FORM_DEFAULTS } from "../../constants";
 import { ChatbotSettingsFields } from "./chatbot-settings-fields";
 
+vi.mock("@/components/common/tiptap-editor", () => ({
+  TipTapEditor: ({
+    value,
+    onChange,
+  }: {
+    value: string;
+    onChange: (value: string) => void;
+  }) => (
+    <textarea
+      data-testid="tiptap-editor"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  ),
+}));
+
 vi.mock("@/hooks/api/chatbot", () => ({
   useChatbotModels: vi.fn(),
 }));

@@ -63,6 +63,10 @@ Zod schema in `routes/<feature>/schemas.ts` + `zodResolver` + the `@repo/ui` `Fo
 - Read [references/ui.md](references/ui.md) and [rules/composition.md](rules/composition.md).
 </important>
 
+<important if="you are adding a multi-line text field">
+Pick by who reads it (DESIGN.md, "Text fields"): a customer reads it → `PlainTextEditor`; the agent reads it as instructions or knowledge → `TipTapEditor`; only the team reads it (notes, descriptions, JSON) → `NoteTextarea`. Lint blocks `Textarea` from `@medusajs/ui`. In tests, mock the editor module with a `<textarea>` to type into it.
+</important>
+
 <important if="you are adding user-facing text">
 Render every string with `t()` from `react-i18next`, keys in `src/i18n/translations/{region}.json`. Follow `.claude/rules/i18n.md`.
 </important>

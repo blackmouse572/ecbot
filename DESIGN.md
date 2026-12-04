@@ -246,6 +246,16 @@ One exception: an edit opened from a side panel that sits beside live work, such
 - Build with `Form` from `@repo/ui/common-components` (react-hook-form + zod). Error messages come from the schema and say how to fix the problem.
 - Fields stack with `gap-y-4`. Two short fields may share a row (`grid-cols-2 gap-x-3`) and collapse to one column on mobile.
 
+### Text fields
+
+A field's reader decides its component. The app lint (`no-restricted-imports` in `apps/app/.oxlintrc.json`) blocks `Textarea` from `@medusajs/ui`, so every multi-line field is one of these three:
+
+| Who reads the text                      | Component                                                                               | Examples                                                                                                             |
+| --------------------------------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| A customer, on a channel                | `PlainTextEditor` (`@/components/common/plain-text-editor`): plain lines, no formatting | Posts and each channel's version, greetings, the stop reply, send messages (`SendMessageEditor` adds `{name}` chips) |
+| The agent, as instructions or knowledge | `TipTapEditor` (`@/components/common/tiptap-editor`): Markdown                          | Skill and agent instructions, follow-up rules, guardrail instruction, knowledge text                                 |
+| Only the team                           | `NoteTextarea` (`@/components/common/note-textarea`)                                    | Notes, reasons, descriptions, JSON, tool arguments, allowed origins                                                  |
+
 ### Feedback and loading
 
 - Mutations report through `toast`. Persistent problems use an `Alert`. Loading uses `Skeleton`.
@@ -283,6 +293,7 @@ One exception: an edit opened from a side panel that sits beside live work, such
 - [ ] State shown with a word or icon, not colour alone.
 - [ ] Create flows use `RouteFocusModal`, edit flows use `RouteDrawer`, destructive actions use `usePrompt`.
 - [ ] Usage bars use `Meter`.
+- [ ] Text a customer or the agent reads is typed in an editor, not a textarea (§9 Text fields).
 - [ ] No em dash in any user-facing string or prompt template.
 - [ ] Every subtitle and hint carries a fact, a limit or a consequence; none restates its label.
 - [ ] Screenshots attached to the PR.

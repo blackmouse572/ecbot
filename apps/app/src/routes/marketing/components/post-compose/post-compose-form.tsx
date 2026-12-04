@@ -1,4 +1,5 @@
 import { RouteFocusModal, useRouteModal } from "@/components/modals";
+import { PlainTextEditor } from "@/components/common/plain-text-editor";
 import { KeyboundForm } from "@/components/utils/keybound-form";
 import { useAccounts } from "@/hooks/api/accounts";
 import {
@@ -37,7 +38,6 @@ import {
 import { PostAccountPicker } from "./post-account-picker";
 import { PostImages } from "./post-images";
 import { PostPreview } from "./post-preview";
-import { PostTextEditor } from "./post-text-editor";
 import {
   fromPost,
   isPostAccount,
@@ -209,11 +209,12 @@ export const PostComposeForm: FC<PostComposeFormProps> = ({ post }) => {
                 render={({ field }) => (
                   <Form.Item>
                     <Form.Label>{t("marketing.compose.text")}</Form.Label>
-                    <PostTextEditor
+                    <PlainTextEditor
                       value={field.value}
                       onChange={field.onChange}
                       onBlur={field.onBlur}
                       label={t("marketing.compose.text")}
+                      className="[&_.ProseMirror]:min-h-48"
                       placeholder={t("marketing.compose.textPlaceholder")}
                       actions={
                         <Button

@@ -5,8 +5,6 @@ import {
   postProblems,
   toLocalInput,
   toPostBody,
-  toPostDoc,
-  toPostText,
   withPostDay,
   withPostTime,
 } from "./utils";
@@ -124,18 +122,6 @@ describe("fromPost", () => {
         scheduledAt: null,
       } as never).when,
     ).toBe("now");
-  });
-});
-
-describe("post text in the editor", () => {
-  it("keeps every line, the empty ones and any {braces} as typed", () => {
-    const text = "Hộp quà {Tết}\n\nGiảm 15%";
-    expect(toPostText(toPostDoc(text))).toBe(text);
-    expect(toPostDoc("a\n\nb").content).toEqual([
-      { type: "paragraph", content: [{ type: "text", text: "a" }] },
-      { type: "paragraph", content: [] },
-      { type: "paragraph", content: [{ type: "text", text: "b" }] },
-    ]);
   });
 });
 

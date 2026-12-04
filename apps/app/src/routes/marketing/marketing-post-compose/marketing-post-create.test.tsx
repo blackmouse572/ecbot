@@ -54,8 +54,8 @@ vi.mock("@/hooks/api/marketing-posts", () => ({
 
 // The editor and the date picker are tested on their own; here they stand in
 // as plain fields so the form can be filled.
-vi.mock("../components/post-compose/post-text-editor", () => ({
-  PostTextEditor: ({
+vi.mock("@/components/common/plain-text-editor", () => ({
+  PlainTextEditor: ({
     value,
     onChange,
     label,

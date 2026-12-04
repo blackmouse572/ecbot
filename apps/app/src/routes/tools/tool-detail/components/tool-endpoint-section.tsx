@@ -1,4 +1,5 @@
-import { Badge, Button, Container, Heading, Textarea } from "@medusajs/ui";
+import { NoteTextarea } from "@/components/common/note-textarea";
+import { Badge, Button, Container, Heading } from "@medusajs/ui";
 import { Section, SectionRow } from "@repo/ui/common-components";
 import type { ToolResponseDto } from "@repo/client";
 import { useState } from "react";
@@ -114,7 +115,7 @@ export const ToolEndpointSection = ({ item }: ToolEndpointSectionProps) => {
             <label className="txt-compact-small font-medium text-ui-fg-subtle">
               {t("tools.test.argsLabel")}
             </label>
-            <Textarea
+            <NoteTextarea
               value={argsText}
               onChange={(e) => handleArgsChange(e.target.value)}
               rows={4}

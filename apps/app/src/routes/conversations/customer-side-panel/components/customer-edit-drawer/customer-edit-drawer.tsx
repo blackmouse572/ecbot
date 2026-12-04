@@ -1,10 +1,11 @@
+import { NoteTextarea } from "@/components/common/note-textarea";
 import {
   useUpdateCustomer,
   type CustomerGetResponseDto,
   type CustomerUpdateRequestDto,
 } from "@/hooks/api/customers";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Drawer, Input, Textarea, toast } from "@medusajs/ui";
+import { Button, Drawer, Input, toast } from "@medusajs/ui";
 import { Form } from "@repo/ui/common-components";
 import { useEffect, type FC } from "react";
 import { useForm } from "react-hook-form";
@@ -130,7 +131,11 @@ export const CustomerEditDrawer: FC<Props> = ({
                   <Form.Item>
                     <Form.Label>{t(`${KEY}.fields.notes`)}</Form.Label>
                     <Form.Control>
-                      <Textarea {...field} value={field.value ?? ""} rows={5} />
+                      <NoteTextarea
+                        {...field}
+                        value={field.value ?? ""}
+                        rows={5}
+                      />
                     </Form.Control>
                     <Form.ErrorMessage />
                   </Form.Item>

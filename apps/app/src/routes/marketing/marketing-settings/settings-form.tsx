@@ -1,3 +1,4 @@
+import { PlainTextEditor } from "@/components/common/plain-text-editor";
 import { RouteDrawer, useRouteModal } from "@/components/modals";
 import { KeyboundForm } from "@/components/utils/keybound-form";
 import {
@@ -7,7 +8,7 @@ import {
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { readApiError } from "@/libs/api-error";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Input, Select, Text, Textarea, toast } from "@medusajs/ui";
+import { Button, Input, Select, Text, toast } from "@medusajs/ui";
 import { Form, SwitchBox, TagInput } from "@repo/ui/common-components";
 import type { FC } from "react";
 import { useForm } from "react-hook-form";
@@ -215,10 +216,11 @@ export const SettingsForm: FC<SettingsFormProps> = ({ settings }) => {
                 render={({ field }) => (
                   <Form.Item>
                     <Form.Control>
-                      <Textarea
-                        {...field}
-                        rows={3}
-                        aria-label={t("marketing.settings.stopReplyText")}
+                      <PlainTextEditor
+                        value={field.value ?? ""}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        label={t("marketing.settings.stopReplyText")}
                         placeholder={t(
                           "marketing.settings.stopReplyPlaceholder",
                         )}
