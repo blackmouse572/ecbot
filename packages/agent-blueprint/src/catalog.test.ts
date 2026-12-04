@@ -8,8 +8,8 @@ import { PRESETS } from "./presets";
 const ids = (list: readonly { id: string }[]) => list.map((x) => x.id);
 
 describe("catalog", () => {
-  it("has 16 SMB and 5 personal types", () => {
-    expect(BUSINESS_TYPES.filter((t) => !t.personal)).toHaveLength(16);
+  it("has 17 SMB and 5 personal types", () => {
+    expect(BUSINESS_TYPES.filter((t) => !t.personal)).toHaveLength(17);
     expect(BUSINESS_TYPES.filter((t) => t.personal)).toHaveLength(5);
   });
 

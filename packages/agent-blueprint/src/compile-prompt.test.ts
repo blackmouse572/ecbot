@@ -283,4 +283,25 @@ describe("compilePrompt", () => {
     expect(compilePrompt(sample("ecommerce"))).toContain("an online shop");
     expect(compilePrompt(sample("finance"))).toContain("an insurance and finance advisory");
   });
+
+  // "Nhận vơ" (2026-12-04): a customer said they sell cosmetics and the agent
+  // answered as if the business sold cosmetics and ran a spa.
+  it("keeps the customer's own business apart from the business it speaks for", () => {
+    const out = compilePrompt(sample("agency", "en"));
+    expect(out).toContain("What the customer tells you about their own business, products or industry is theirs, not Lotus's.");
+    expect(out).toContain('"for your spa" or "cho spa của anh/chị", not "our spa" or "spa bên em"');
+    expect(compilePrompt(sample("personal_crm", "en"))).not.toContain("their own business");
+  });
+
+  it("never asks a question again that the customer skipped or said was repeated", () => {
+    for (const type of ["agency", "ecommerce", "personal_tasks"] as const) {
+      expect(compilePrompt(sample(type, "vi"))).toContain("Never ask again for something the customer already answered. If they skipped a detail you need, ask for it once more at most, then continue without it.");
+    }
+  });
+
+  it("presents an agency as a service business, not a shop that ships orders", () => {
+    const out = compilePrompt(sample("agency", "en"));
+    expect(out).toContain("- Business: Lotus, a service agency (marketing, ads, design, consulting or similar).");
+    expect(out).not.toMatch(/shipping|delivery address|Take orders/i);
+  });
 });

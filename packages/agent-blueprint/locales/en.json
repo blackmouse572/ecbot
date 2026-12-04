@@ -262,6 +262,10 @@
       "businessName": "Nắng Studio",
       "difference": "Natural-light studio, edited photos in 3 days, outfits included"
     },
+    "agency": {
+      "businessName": "Bright Media",
+      "difference": "We run your ads, page and content for 10% of ad spend, with a daily spend report"
+    },
     "health_foods": {
       "businessName": "Xanh Organic",
       "difference": "Certified organic products, clear origins, advice from a nutritionist"
@@ -298,6 +302,7 @@
     "finance": "Insurance & finance",
     "home_services": "Home services & interior",
     "studio_events": "Photo studio & events",
+    "agency": "Agency & business services",
     "health_foods": "Health foods & supplements",
     "personal_scheduling": "Scheduling assistant",
     "personal_email": "Email assistant",

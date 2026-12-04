@@ -13,7 +13,20 @@ describe("guessBusinessType", () => {
     ["Trung tâm tiếng Anh cho trẻ em", "education"],
     ["Homestay ở Hội An, khách hỏi giá phòng", "hotel"],
     ["Phòng gym và lớp yoga", "fitness"],
+    ["Bên mình nhận sét ads + lo page, content, edit media bài qc", "agency"],
+    ["Agency chạy quảng cáo Facebook cho shop", "agency"],
+    ["A marketing agency that runs ads for small shops", "agency"],
   ])("%s", (text, type) => {
+    expect(guessBusinessType(text)).toBe(type);
+  });
+
+  // Running ads is ordinary for any shop: agency loses a tie, it never blocks one.
+  it.each([
+    ["Shop mỹ phẩm có chạy quảng cáo Facebook", "cosmetics"],
+    ["Khoá học marketing online", "education"],
+    ["Trung tâm tiếng Anh, có lớp marketing", "education"],
+    ["Nhà hàng có chạy quảng cáo", "restaurant"],
+  ])("lets a concrete type win over agency: %s", (text, type) => {
     expect(guessBusinessType(text)).toBe(type);
   });
 

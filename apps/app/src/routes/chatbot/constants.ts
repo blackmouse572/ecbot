@@ -188,6 +188,11 @@ export const CHATBOT_TYPE_CONFIG: Record<
     color: "purple",
     icon: "IconCamera",
   },
+  agency: {
+    label: i18n.t("agentBuilder.types.agency"),
+    color: "blue",
+    icon: "IconSpeakerphone",
+  },
   health_foods: {
     label: i18n.t("agentBuilder.types.health_foods"),
     color: "green",
