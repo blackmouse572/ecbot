@@ -20,6 +20,8 @@ import {
   activationAnchor,
   asksActivation,
   awaitsActivation,
+  awaitsRecommendations,
+  awaitsUses,
   currentStep,
   isComplete,
   questionGroups,
@@ -28,6 +30,8 @@ import {
 } from "../builder-state";
 import type { AgentBuilderController } from "../use-agent-builder";
 import { ActivationAsk } from "./activation-ask";
+import { RecommendationsTurn } from "./recommendations-turn";
+import { UsesTurn } from "./uses-turn";
 import { AnswerMessage } from "./answer-message";
 import { ChannelsAnswer } from "./channels-answer";
 import { Hero } from "./hero";
@@ -292,7 +296,13 @@ export function BuilderThread(builder: AgentBuilderController) {
                           QUESTION_ENTRANCE,
                         )}
                       >
-                        <ActivationAsk {...builder} />
+                        <UsesTurn {...builder} />
+                        {!awaitsUses(state) && (
+                          <RecommendationsTurn {...builder} />
+                        )}
+                        {!awaitsRecommendations(state) && (
+                          <ActivationAsk {...builder} />
+                        )}
                         {state.finished &&
                           !state.activateLater &&
                           finishedMessage}

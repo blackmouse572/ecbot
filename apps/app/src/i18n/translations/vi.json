@@ -1517,6 +1517,10 @@
             "title": "Thêm kiến thức",
             "description": "Giá, chính sách và thông tin sản phẩm để agent đọc trước khi trả lời."
           },
+          "skills": {
+            "title": "Thêm kỹ năng gợi ý",
+            "description": "Kỹ năng soạn sẵn cho những việc agent này làm."
+          },
           "welcome": {
             "title": "Đặt lời chào",
             "description": "Tin nhắn đầu tiên khách mới nhận được."
@@ -4719,5 +4723,33 @@
         "accounts": "Chọn ít nhất một tài khoản để nhận gợi ý."
       }
     }
+  },
+  "skillRecommendations": {
+    "intro": "Mình gợi ý thêm các kỹ năng này để agent biết cách xử lý từng tình huống. Bỏ chọn cái bạn không cần nhé.",
+    "skills": "Kỹ năng",
+    "connect": "Kết nối",
+    "add_one": "Thêm {{count}} kỹ năng",
+    "add_other": "Thêm {{count}} kỹ năng",
+    "added_one": "Đã thêm {{count}} kỹ năng",
+    "added_other": "Đã thêm {{count}} kỹ năng",
+    "addFailed": "Chưa thêm được một số kỹ năng. Bạn thử lại ở tab Kỹ năng của agent nhé.",
+    "answerAdded_one": "Đã thêm {{count}} kỹ năng",
+    "answerAdded_other": "Đã thêm {{count}} kỹ năng",
+    "answerSkipped": "Bỏ qua",
+    "tools": {
+      "title": "Công cụ, không bắt buộc",
+      "kiotviet": "Xem tồn kho và tạo đơn thật",
+      "googlesheets": "Ghi mỗi đơn hoặc khách quan tâm vào bảng tính",
+      "googlecalendar": "Xem giờ trống và ghi lịch hẹn vào lịch",
+      "hubspot": "Lưu khách quan tâm vào CRM",
+      "gmail": "Đọc và soạn email",
+      "notion": "Ghi việc cần làm và ghi chú"
+    },
+    "usesAsk": "Shop đang quản lý đơn, kho hoặc lịch hẹn bằng gì? Mình sẽ tìm công cụ phù hợp để agent dùng được luôn.",
+    "usesNone": "Chưa dùng gì",
+    "usesOther": "Hoặc gõ tên phần mềm, ví dụ: Sapo, sổ tay...",
+    "usesAnswer": "Tôi đang dùng: {{list}}",
+    "usesAnswerNone": "Tôi chưa dùng phần mềm nào",
+    "findMore": "Tìm công cụ khác"
   }
 }

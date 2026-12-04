@@ -1284,6 +1284,10 @@
             "title": "Add knowledge",
             "description": "Prices, policies and product details the agent reads before it answers."
           },
+          "skills": {
+            "title": "Add suggested skills",
+            "description": "Ready-made skills for the jobs this agent does."
+          },
           "welcome": {
             "title": "Set a welcome message",
             "description": "The first message a new customer gets."
@@ -4712,5 +4716,33 @@
         "accounts": "Pick at least one account to get suggestions for."
       }
     }
+  },
+  "skillRecommendations": {
+    "intro": "I suggest these skills so your agent knows how to handle each case. Untick any you don't need.",
+    "skills": "Skills",
+    "connect": "Connect",
+    "add_one": "Add {{count}} skill",
+    "add_other": "Add {{count}} skills",
+    "added_one": "Added {{count}} skill",
+    "added_other": "Added {{count}} skills",
+    "addFailed": "Some skills could not be added. Try again from the agent's Skills tab.",
+    "answerAdded_one": "Added {{count}} skill",
+    "answerAdded_other": "Added {{count}} skills",
+    "answerSkipped": "Skipped",
+    "tools": {
+      "title": "Tools, optional",
+      "kiotviet": "Check stock and create real orders",
+      "googlesheets": "Log each new order or lead in a sheet",
+      "googlecalendar": "See free times and add bookings to a calendar",
+      "hubspot": "Save leads to your CRM",
+      "gmail": "Read and draft email",
+      "notion": "Keep tasks and notes"
+    },
+    "usesAsk": "What does the shop use to manage orders, stock or appointments? I will find tools your agent can use right away.",
+    "usesNone": "Nothing yet",
+    "usesOther": "Or type the name of your software, for example Sapo or a notebook",
+    "usesAnswer": "I use: {{list}}",
+    "usesAnswerNone": "I don't use any software yet",
+    "findMore": "Find other tools"
   }
 }

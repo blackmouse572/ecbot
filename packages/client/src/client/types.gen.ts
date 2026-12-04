@@ -5300,6 +5300,43 @@ export type AgentBuilderSuggestRequestDto = {
     description: string;
 };
 
+export type AgentBuilderToolPickDto = {
+    /**
+     * Marketplace toolkit slug
+     */
+    slug: string;
+    /**
+     * What the agent would do with it, in the owner's language; empty when none was written
+     */
+    reason: string;
+};
+
+export type AgentBuilderSuggestToolsResponseDto = {
+    /**
+     * At most four, the most useful first
+     */
+    tools: Array<AgentBuilderToolPickDto>;
+};
+
+export type AgentBuilderSuggestToolsRequestDto = {
+    /**
+     * Business type id from @repo/agent-blueprint
+     */
+    businessType: string;
+    /**
+     * Goal ids the agent was given
+     */
+    goals: Array<string>;
+    /**
+     * What the owner said they manage orders, stock or appointments with; empty when nothing
+     */
+    uses: string;
+    /**
+     * The owner's description of the business, when they wrote one
+     */
+    description?: string;
+};
+
 export type InvitationListResponseDto = {
     /**
      * Invitation ID
@@ -27216,6 +27253,92 @@ export type AgentBuilderWorkspaceControllerSuggestV1Responses = {
 };
 
 export type AgentBuilderWorkspaceControllerSuggestV1Response = AgentBuilderWorkspaceControllerSuggestV1Responses[keyof AgentBuilderWorkspaceControllerSuggestV1Responses];
+
+export type AgentBuilderWorkspaceControllerSuggestToolsV1Data = {
+    body: AgentBuilderSuggestToolsRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/agent-builder/suggest-tools';
+};
+
+export type AgentBuilderWorkspaceControllerSuggestToolsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AgentBuilderWorkspaceControllerSuggestToolsV1Error = AgentBuilderWorkspaceControllerSuggestToolsV1Errors[keyof AgentBuilderWorkspaceControllerSuggestToolsV1Errors];
+
+export type AgentBuilderWorkspaceControllerSuggestToolsV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AgentBuilderSuggestToolsResponseDto;
+    };
+};
+
+export type AgentBuilderWorkspaceControllerSuggestToolsV1Response = AgentBuilderWorkspaceControllerSuggestToolsV1Responses[keyof AgentBuilderWorkspaceControllerSuggestToolsV1Responses];
 
 export type AgentBuilderWorkspaceControllerWarmV1Data = {
     body?: never;

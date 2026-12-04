@@ -1,12 +1,23 @@
 import {
-  buildQuestionGroups, createProfile, newAgentQuestionGroups, prefillFromText, readAnswer, writeAnswer,
-  type AgentProfile, type AgentSuggestion, type Question, type QuestionGroup,
+  buildQuestionGroups,
+  createProfile,
+  newAgentQuestionGroups,
+  prefillFromText,
+  readAnswer,
+  writeAnswer,
+  type AgentProfile,
+  type AgentSuggestion,
+  type Question,
+  type QuestionGroup,
 } from "@repo/agent-blueprint";
 import type { AccountGetDetailResponseDto } from "@repo/client";
 
 /** Just enough of a linked account to derive the channels answer and the
  * answered summary without a query round trip. */
-export type LinkedAccountRef = Pick<AccountGetDetailResponseDto, "id" | "type" | "name">;
+export type LinkedAccountRef = Pick<
+  AccountGetDetailResponseDto,
+  "id" | "type" | "name"
+>;
 
 export type BuilderState = {
   profile: AgentProfile | null;
@@ -23,6 +34,12 @@ export type BuilderState = {
   finished: boolean;
   // The owner chose "later" when asked to activate after the channel step.
   activateLater: boolean;
+  // How many suggested skills the owner added before the ask to activate
+  // (0 = skipped, -1 = nothing to suggest), or null while not answered.
+  recommended: number | null;
+  // What the owner said the shop manages orders, stock or appointments
+  // with ("" = nothing), or null while not answered. Picks the tools.
+  uses: string | null;
   // The accounts currently linked to this draft, tracked locally (not just
   // ids) so both the channels answer and the answered summary can be
   // derived synchronously right after a link/unlink, without waiting on a
@@ -42,7 +59,13 @@ export type BuilderAction =
       description?: string;
       prefillBusinessName?: string;
     }
-  | { type: "hydrate"; profile: AgentProfile; chatbotId: string; finished: boolean; accounts?: LinkedAccountRef[] }
+  | {
+      type: "hydrate";
+      profile: AgentProfile;
+      chatbotId: string;
+      finished: boolean;
+      accounts?: LinkedAccountRef[];
+    }
   | { type: "answer"; question: Question; value: unknown }
   | { type: "skip"; question: Question }
   | { type: "edit"; questionId: string }
@@ -50,39 +73,70 @@ export type BuilderAction =
   | { type: "draftCreated"; chatbotId: string }
   | { type: "finished" }
   | { type: "activateLater" }
+  | { type: "recommended"; added: number }
+  | { type: "uses"; uses: string }
   | { type: "accountsLinked"; accounts: LinkedAccountRef[] }
   | { type: "accountsUnlinked"; ids: string[] };
 
 export type Step = { group: QuestionGroup; question: Question };
 
 export const initialBuilderState: BuilderState = {
-  profile: null, suggestion: null, understood: false, source: null, describeText: null, answered: [], editing: null, chatbotId: null, finished: false, activateLater: false,
+  profile: null,
+  suggestion: null,
+  understood: false,
+  source: null,
+  describeText: null,
+  answered: [],
+  editing: null,
+  chatbotId: null,
+  finished: false,
+  activateLater: false,
+  recommended: null,
+  uses: null,
   linkedAccounts: [],
 };
 
 /** A new agent is asked the short set (agent v2); reopening one shows every question. */
-export function questionGroups(profile: AgentProfile, everyQuestion = false): QuestionGroup[] {
-  return everyQuestion ? buildQuestionGroups(profile) : newAgentQuestionGroups(profile);
+export function questionGroups(
+  profile: AgentProfile,
+  everyQuestion = false,
+): QuestionGroup[] {
+  return everyQuestion
+    ? buildQuestionGroups(profile)
+    : newAgentQuestionGroups(profile);
 }
 
-export const showsEveryQuestion = (state: BuilderState) => state.source === "hydrate";
+export const showsEveryQuestion = (state: BuilderState) =>
+  state.source === "hydrate";
 
 export function steps(profile: AgentProfile, everyQuestion = false): Step[] {
-  return questionGroups(profile, everyQuestion).flatMap((group) => group.questions.map((question) => ({ group, question })));
+  return questionGroups(profile, everyQuestion).flatMap((group) =>
+    group.questions.map((question) => ({ group, question })),
+  );
 }
 
 // #151: most answers are a tap or a short phrase, and several can be skipped.
 const SECONDS_PER_QUESTION = 15;
 
 /** Rough minutes left from this question to the end, never below one. */
-export function minutesLeft({ current, total }: { current: number; total: number }): number {
-  return Math.max(1, Math.ceil(((total - current + 1) * SECONDS_PER_QUESTION) / 60));
+export function minutesLeft({
+  current,
+  total,
+}: {
+  current: number;
+  total: number;
+}): number {
+  return Math.max(
+    1,
+    Math.ceil(((total - current + 1) * SECONDS_PER_QUESTION) / 60),
+  );
 }
 
 export function currentStep(state: BuilderState): Step | null {
   if (!state.profile) return null;
   const all = steps(state.profile, showsEveryQuestion(state));
-  if (state.editing) return all.find((s) => s.question.id === state.editing) ?? null;
+  if (state.editing)
+    return all.find((s) => s.question.id === state.editing) ?? null;
   return all.find((s) => !state.answered.includes(s.question.id)) ?? null;
 }
 
@@ -102,12 +156,25 @@ export function activationAnchor(profile: AgentProfile): string {
 /** Whether the ask to activate shows in the thread. Not for a reopened
  * agent, which already went through the builder once. */
 export function asksActivation(state: BuilderState): boolean {
-  if (!state.profile || !state.chatbotId || state.source === "hydrate") return false;
+  if (!state.profile || !state.chatbotId || state.source === "hydrate")
+    return false;
   // Every question answered, since a description can answer the last one first (#256).
   return (
     steps(state.profile).every((s) => state.answered.includes(s.question.id)) &&
     state.editing !== activationAnchor(state.profile)
   );
+}
+
+/** The skill and tool suggestions show, before the ask to activate, and
+ * are not answered yet. */
+export function awaitsRecommendations(state: BuilderState): boolean {
+  return asksActivation(state) && state.recommended === null && !state.finished;
+}
+
+/** What the shop already uses is asked, before the suggestions, and not
+ * answered yet. */
+export function awaitsUses(state: BuilderState): boolean {
+  return asksActivation(state) && state.uses === null && !state.finished;
 }
 
 /** The ask is shown and not answered yet: the next question waits. */
@@ -119,11 +186,19 @@ export function isComplete(state: BuilderState): boolean {
   return !!state.profile && currentStep({ ...state, editing: null }) === null;
 }
 
-const KEEP_PRESET_ON_SKIP = new Set<string>(["rules", "collect", "handoffWhen"]);
+const KEEP_PRESET_ON_SKIP = new Set<string>([
+  "rules",
+  "collect",
+  "handoffWhen",
+]);
 
-const addOnce = (list: string[], id: string) => (list.includes(id) ? list : [...list, id]);
+const addOnce = (list: string[], id: string) =>
+  list.includes(id) ? list : [...list, id];
 
-export function builderReducer(state: BuilderState, action: BuilderAction): BuilderState {
+export function builderReducer(
+  state: BuilderState,
+  action: BuilderAction,
+): BuilderState {
   switch (action.type) {
     case "start": {
       // Answers already given in the description (the business name, a
@@ -150,9 +225,13 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
         suggestion: action.suggestion,
         understood: action.understood ?? false,
         source: action.source,
-        describeText: action.source === "describe" ? (action.description ?? null) : null,
+        describeText:
+          action.source === "describe" ? (action.description ?? null) : null,
         // The template already chose the business type.
-        answered: action.source === "template" ? ["businessType"] : (action.answered ?? []),
+        answered:
+          action.source === "template"
+            ? ["businessType"]
+            : (action.answered ?? []),
       };
     }
     case "hydrate":
@@ -167,8 +246,14 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
       };
     case "answer": {
       if (!state.profile) return state;
-      const typeChanged = action.question.id === "businessType" && action.value !== state.profile.businessType;
-      const written = writeAnswer(state.profile, action.question.path, action.value);
+      const typeChanged =
+        action.question.id === "businessType" &&
+        action.value !== state.profile.businessType;
+      const written = writeAnswer(
+        state.profile,
+        action.question.path,
+        action.value,
+      );
       // "What makes you different" often states a policy asked later (#156).
       const profile =
         action.question.id === "difference" && typeof action.value === "string"
@@ -176,7 +261,9 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
           : written;
       // A new business type brings new presets and questions, so only the
       // type itself stays answered.
-      const answered = typeChanged ? ["businessType"] : addOnce(state.answered, action.question.id);
+      const answered = typeChanged
+        ? ["businessType"]
+        : addOnce(state.answered, action.question.id);
       return { ...state, profile, answered, editing: null };
     }
     case "skip": {
@@ -185,12 +272,27 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
       // rules, contact fields and handoff triggers fall back to the preset,
       // other choices and text are cleared, and a yes/no keeps its default.
       const { kind, path, required } = action.question;
-      const preset = createProfile(state.profile.businessType, state.profile.primaryLanguage);
+      const preset = createProfile(
+        state.profile.businessType,
+        state.profile.primaryLanguage,
+      );
       const skipped = KEEP_PRESET_ON_SKIP.has(path.field)
         ? readAnswer(preset, path)
-        : kind === "multi" ? [] : kind === "text" ? "" : undefined;
-      const profile = required || skipped === undefined ? state.profile : writeAnswer(state.profile, path, skipped);
-      return { ...state, profile, answered: addOnce(state.answered, action.question.id), editing: null };
+        : kind === "multi"
+          ? []
+          : kind === "text"
+            ? ""
+            : undefined;
+      const profile =
+        required || skipped === undefined
+          ? state.profile
+          : writeAnswer(state.profile, path, skipped);
+      return {
+        ...state,
+        profile,
+        answered: addOnce(state.answered, action.question.id),
+        editing: null,
+      };
     }
     case "edit":
       return { ...state, editing: action.questionId };
@@ -198,19 +300,35 @@ export function builderReducer(state: BuilderState, action: BuilderAction): Buil
       // Back to step 0. Keeps chatbotId (and its linked accounts) so
       // choosing again updates the existing draft instead of creating a
       // second one.
-      return { ...initialBuilderState, chatbotId: state.chatbotId, linkedAccounts: state.linkedAccounts };
+      return {
+        ...initialBuilderState,
+        chatbotId: state.chatbotId,
+        linkedAccounts: state.linkedAccounts,
+      };
     case "draftCreated":
       return { ...state, chatbotId: action.chatbotId };
     case "finished":
       return { ...state, finished: true };
     case "activateLater":
       return { ...state, activateLater: true };
+    case "recommended":
+      return { ...state, recommended: action.added };
+    case "uses":
+      return { ...state, uses: action.uses };
     case "accountsLinked": {
       const existingIds = new Set(state.linkedAccounts.map((a) => a.id));
       const additions = action.accounts.filter((a) => !existingIds.has(a.id));
-      return { ...state, linkedAccounts: [...state.linkedAccounts, ...additions] };
+      return {
+        ...state,
+        linkedAccounts: [...state.linkedAccounts, ...additions],
+      };
     }
     case "accountsUnlinked":
-      return { ...state, linkedAccounts: state.linkedAccounts.filter((a) => !action.ids.includes(a.id)) };
+      return {
+        ...state,
+        linkedAccounts: state.linkedAccounts.filter(
+          (a) => !action.ids.includes(a.id),
+        ),
+      };
   }
 }
