@@ -28,7 +28,7 @@ export const Onboard = () => {
   return (
     <OnboardLayout>
       {/* Invited? Accept first, above the form that creates a workspace. */}
-      <div className="mx-auto w-full max-w-[640px] px-4 pt-8 empty:hidden">
+      <div className="mx-auto w-full max-w-[640px]">
         <OnboardInvitations />
       </div>
       <OnboardWelcomeForm onStart={() => setStarted(true)} />

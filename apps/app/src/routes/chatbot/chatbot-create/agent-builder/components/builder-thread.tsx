@@ -1,4 +1,5 @@
 import { useTrackOnce } from "@/analytics/use-track-once";
+import { ENTER_LIFT_180 } from "@/libs/motion";
 import type { Question } from "@repo/agent-blueprint";
 import { Button, clx, usePrompt } from "@medusajs/ui";
 import {
@@ -20,8 +21,6 @@ import {
   activationAnchor,
   asksActivation,
   awaitsActivation,
-  awaitsRecommendations,
-  awaitsUses,
   currentStep,
   isComplete,
   questionGroups,
@@ -30,20 +29,10 @@ import {
 } from "../builder-state";
 import type { AgentBuilderController } from "../use-agent-builder";
 import { ActivationAsk } from "./activation-ask";
-import { RecommendationsTurn } from "./recommendations-turn";
-import { UsesTurn } from "./uses-turn";
 import { AnswerMessage } from "./answer-message";
 import { ChannelsAnswer } from "./channels-answer";
 import { Hero } from "./hero";
 import { QuestionTurn } from "./question-turn";
-
-// Section F.1: the current question's entrance. No exit animation, and
-// input is never blocked by it.
-const QUESTION_ENTRANCE = clx(
-  "transition-[opacity,transform] duration-[180ms] ease-out",
-  "starting:opacity-0 starting:translate-y-1.5",
-  "motion-reduce:starting:translate-y-0",
-);
 
 export function BuilderThread(builder: AgentBuilderController) {
   const { t } = useTranslation();
@@ -210,10 +199,7 @@ export function BuilderThread(builder: AgentBuilderController) {
                       <MessageScrollerItem
                         messageId={question.id}
                         scrollAnchor
-                        className={clx(
-                          "flex flex-col gap-4",
-                          QUESTION_ENTRANCE,
-                        )}
+                        className={clx("flex flex-col gap-4", ENTER_LIFT_180)}
                       >
                         <QuestionTurn
                           key={`${question.id}:${state.editing ?? ""}`}
@@ -291,18 +277,9 @@ export function BuilderThread(builder: AgentBuilderController) {
                       <MessageScrollerItem
                         messageId="activation"
                         scrollAnchor={waiting}
-                        className={clx(
-                          "flex flex-col gap-4",
-                          QUESTION_ENTRANCE,
-                        )}
+                        className={clx("flex flex-col gap-4", ENTER_LIFT_180)}
                       >
-                        <UsesTurn {...builder} />
-                        {!awaitsUses(state) && (
-                          <RecommendationsTurn {...builder} />
-                        )}
-                        {!awaitsRecommendations(state) && (
-                          <ActivationAsk {...builder} />
-                        )}
+                        <ActivationAsk {...builder} />
                         {state.finished &&
                           !state.activateLater &&
                           finishedMessage}
