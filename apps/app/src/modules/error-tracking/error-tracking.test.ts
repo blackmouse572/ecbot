@@ -139,3 +139,28 @@ describe("error tracking", () => {
     expect(sentry.setUser).toHaveBeenCalledWith(null);
   });
 });
+
+describe("Sentry tunnel", () => {
+  async function initOptions(prod: boolean) {
+    vi.resetModules();
+    vi.clearAllMocks();
+    vi.stubEnv("PROD", prod);
+    const fresh = await import("./error-tracking");
+    fresh.startErrorTracking(DSN, "/w/kunmart", false);
+    await fresh.identifyForErrorTracking(undefined);
+    vi.unstubAllEnvs();
+    return sentry.init.mock.calls[0][0];
+  }
+
+  // Tracking protection and ad blockers drop *.ingest.sentry.io.
+  it("sends built apps through the app's own origin", async () => {
+    expect(await initOptions(true)).toMatchObject({
+      tunnel: "/api/diagnostics",
+    });
+  });
+
+  // `pnpm dev` serves no worker, so the tunnel would 404 there.
+  it("keeps the direct DSN in dev", async () => {
+    expect((await initOptions(false)).tunnel).toBeUndefined();
+  });
+});
