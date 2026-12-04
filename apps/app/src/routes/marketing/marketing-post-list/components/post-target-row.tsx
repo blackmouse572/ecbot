@@ -53,13 +53,24 @@ export const PostTargetRow: FC<Props> = ({ target }) => {
                 ? ` (${target.error})`
                 : ""}
             </span>
-            {(enablePlatform || target.errorCode === "NOT_CONNECTED") && (
+            {(enablePlatform ||
+              target.errorCode === "NOT_CONNECTED" ||
+              target.errorCode === "CHANNEL_NOT_SET") && (
               <div className="flex flex-wrap items-center gap-2">
                 {enablePlatform && (
                   <EnablePostingButton
                     target={target}
                     platform={enablePlatform}
                   />
+                )}
+                {target.errorCode === "CHANNEL_NOT_SET" && (
+                  <Button size="small" variant="secondary" asChild>
+                    <Link
+                      to={`/${workspaceSlug}/${ROUTES.Accounts}/${target.accountId}`}
+                    >
+                      {t("marketing.posts.chooseChannel")}
+                    </Link>
+                  </Button>
                 )}
                 {target.errorCode === "NOT_CONNECTED" && (
                   <Button size="small" variant="secondary" asChild>

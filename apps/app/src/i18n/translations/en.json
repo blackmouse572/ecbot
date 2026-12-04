@@ -943,6 +943,21 @@
         "drawerTitle": "Choose an agent",
         "noneAvailable": "No agents available",
         "loadFailed": "Could not load agents. Try again."
+      },
+      "telegramPost": {
+        "title": "Posting channel",
+        "description": "Posts sent to Telegram go to this channel.",
+        "empty": "The bot can't post in any channel yet.",
+        "private": "Private channel, posts have no public link",
+        "addMore": "Don't see your channel? Make {{bot}} an admin of it with permission to post messages. It shows up here within a few seconds.",
+        "steps": {
+          "open": "Open your Telegram channel and go to <b>Administrators</b>.",
+          "add": "Add <b>{{bot}}</b> and turn on <b>Post messages</b>.",
+          "wait": "The channel shows up here within a few seconds. This page updates by itself."
+        },
+        "readd": "Was the bot already an admin before you connected it? Remove it as an admin and add it again, so Telegram tells Ecbot about the channel.",
+        "saved": "Posts will go to this channel.",
+        "failed": "Couldn't change the channel. Please try again."
       }
     },
     "imports": {
@@ -4290,7 +4305,8 @@
         "failed": "The post could not be deleted. Please try again."
       },
       "noRecordsTitle": "No posts yet",
-      "noRecordsMessage": "Posts you write or approve show up here, with each account's result."
+      "noRecordsMessage": "Posts you write or approve show up here, with each account's result.",
+      "chooseChannel": "Choose a channel"
     },
     "sends": {
       "navTitle": "Sent",
