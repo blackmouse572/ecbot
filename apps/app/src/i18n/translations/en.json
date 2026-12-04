@@ -956,7 +956,7 @@
           "wait": "The channel shows up here within a few seconds. This page updates by itself."
         },
         "readd": "Was the bot already an admin before you connected it? Remove it as an admin and add it again, so Telegram tells Ecbot about the channel.",
-        "saved": "Posts will go to this channel.",
+        "saved": "Channel changed.",
         "failed": "Couldn't change the channel. Please try again."
       }
     },

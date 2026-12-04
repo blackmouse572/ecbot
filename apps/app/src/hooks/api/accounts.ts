@@ -311,7 +311,7 @@ export const useChooseTelegramPostChat = (accountId: string) => {
       accountControllerChooseTelegramPostChatV1({
         body: { chatId },
         path: { workspace: workspace?.id || "", accountId },
-      }),
+      }).then((res) => (res.data as A)?.data as AccountGetDetailResponseDto),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: accountQueryKeys.detail(accountId),

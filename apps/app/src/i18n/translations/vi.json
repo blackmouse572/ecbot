@@ -977,7 +977,7 @@
           "wait": "Kênh sẽ hiện ở đây sau vài giây. Trang này tự cập nhật."
         },
         "readd": "Bot đã là quản trị viên từ trước khi bạn kết nối? Hãy gỡ bot khỏi quản trị viên rồi thêm lại, để Telegram báo cho Ecbot biết kênh này.",
-        "saved": "Bài đăng sẽ lên kênh này.",
+        "saved": "Đã đổi kênh.",
         "failed": "Chưa đổi được kênh. Vui lòng thử lại."
       }
     },

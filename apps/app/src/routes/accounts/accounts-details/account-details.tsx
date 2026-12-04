@@ -1,4 +1,3 @@
-import { historyImportPollMs } from "@/components/account-history-import";
 import { useAccount } from "@/hooks/api";
 import { TwoColumnPageSkeleton } from "@repo/ui/common-components";
 import { SingleColumnPage, TwoColumnPage } from "@repo/ui/layout";
@@ -12,7 +11,7 @@ import { AccountSummarySection } from "./components/account-summary-section/acco
 import { AccountTelegramChannelSection } from "./components/account-telegram-channel-section/account-telegram-channel-section";
 import { AccountWebsiteWidgetSection } from "./components/account-website-widget-section/account-website-widget-section";
 import type { accountDetailsLoader } from "./loader";
-import { TELEGRAM_CHANNEL_POLL_MS } from "../constants";
+import { accountPollMs } from "./account-poll-ms";
 
 export function AccountDetails() {
   const initialData = useLoaderData() as Awaited<
@@ -22,18 +21,7 @@ export function AccountDetails() {
   const { id } = useParams();
   const { account, isLoading, isError, error } = useAccount(id!, {
     initialData: initialData,
-    // Follow a running import; stop once it settles. A Telegram bot with no
-    // channel yet is waiting for the shop to make it an admin of one.
-    refetchInterval: (query) => {
-      const data = (query.state.data as A)?.data;
-      const waitingForChannel =
-        data?.type === "TELEGRAM_BOT" && !data.telegramPostChats?.length;
-      const importMs = historyImportPollMs([data?.historyImport]);
-      if (!waitingForChannel) return importMs;
-      return importMs === false
-        ? TELEGRAM_CHANNEL_POLL_MS
-        : Math.min(importMs, TELEGRAM_CHANNEL_POLL_MS);
-    },
+    refetchInterval: (query) => accountPollMs((query.state.data as A)?.data),
   });
 
   if (isLoading || !account) {
