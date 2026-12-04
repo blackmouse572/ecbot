@@ -24,10 +24,16 @@ const READ_TOOLS = [
   "get_conversion_analytics",
   "get_customer",
   "get_customer_analytics",
+  "get_customer_marketing",
   "get_customer_tags",
   "get_knowledge_item",
   "get_marketing_analytics",
+  "get_marketing_overview",
+  "get_marketing_post",
+  "get_marketing_send",
+  "get_marketing_settings",
   "get_plan_usage",
+  "get_post_suggest_settings",
   "get_skill",
   "get_workspace_tool",
   "list_accounts",
@@ -38,12 +44,19 @@ const READ_TOOLS = [
   "list_chatbots",
   "list_conversation_messages",
   "list_conversations",
+  "list_customer_marketing_events",
   "list_customer_tags",
   "list_customers",
   "list_knowledge_bases",
   "list_knowledge_items",
+  "list_marketing_audience_customers",
+  "list_marketing_audiences",
+  "list_marketing_posts",
+  "list_marketing_send_replies",
+  "list_marketing_sends",
   "list_skills",
   "list_workspace_tools",
+  "preview_marketing_audience",
   "test_chatbot",
 ];
 
@@ -129,6 +142,7 @@ describe("/mcp", () => {
       { subject: "TOOL", action: ["read"] },
       { subject: "SKILL", action: ["read"] },
       { subject: "TOKEN_USAGE", action: ["read"] },
+      { subject: "MARKETING", action: ["read"] },
     ]);
     const client = await connect({ "x-api-key": KEY });
 
@@ -151,7 +165,9 @@ describe("/mcp", () => {
       "get_conversion_analytics",
       "get_customer",
       "get_customer_analytics",
+      "get_customer_marketing",
       "get_customer_tags",
+      "list_customer_marketing_events",
       "list_customer_tags",
       "list_customers",
     ]);
@@ -199,6 +215,7 @@ describe("/mcp", () => {
       "TOOL",
       "SKILL",
       "TOKEN_USAGE",
+      "MARKETING",
     ];
     const actions = ["manage", "read", "create", "update", "delete"];
     permits(subjects.map((subject) => ({ subject, action: actions })));

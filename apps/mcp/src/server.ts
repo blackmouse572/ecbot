@@ -7,6 +7,8 @@ import { registerChatbotTools } from "./tools/chatbots";
 import { registerConversationTools } from "./tools/conversations";
 import { registerCustomerTools } from "./tools/customers";
 import { registerKnowledgeTools } from "./tools/knowledge";
+import { registerMarketingTools } from "./tools/marketing";
+import { registerMarketingPostTools } from "./tools/marketing-posts";
 import { registerPlanTools } from "./tools/plan";
 import { registerSkillTools } from "./tools/skills";
 import { registerWorkspaceToolTools } from "./tools/workspace-tools";
@@ -50,6 +52,8 @@ export async function createEcbotServer(
   registerWorkspaceToolTools(server, api, allows);
   registerSkillTools(server, api, allows);
   registerAccountTools(server, api, allows);
+  registerMarketingTools(server, api, allows);
+  registerMarketingPostTools(server, api, allows);
   registerAnalyticsTools(server, api, allows);
   registerPlanTools(server, api, allows);
 
