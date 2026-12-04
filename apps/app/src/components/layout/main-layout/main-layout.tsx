@@ -13,6 +13,7 @@ import { Badge, Divider, DropdownMenu, Text, clx } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
 
 import { LogoBoxSpinner } from "@repo/ui/common-components";
+import { ScrollArea } from "@repo/ui/components";
 import { Navigate, useLocation } from "react-router-dom";
 import {
   NavHintPopover,
@@ -30,7 +31,7 @@ import {
 import { useCoreRoutes } from "./use-core-routes";
 import { useMarketingRoutes } from "./use-marketing-routes";
 import { useSetAtom } from "jotai";
-import { NotificationMenu } from "../notification-menu/notification-menu";
+import { TopbarActions } from "../topbar-actions/topbar-actions";
 
 import { useAnalyticsGroup } from "@/analytics/use-analytics-group";
 import { useLogout } from "@/hooks/api";
@@ -104,7 +105,7 @@ export const MainLayout = () => {
           title: t("app.nav.accessibility.title"),
           description: t("app.nav.accessibility.description"),
         }}
-        topbarActions={<NotificationMenu />}
+        topbarActions={<TopbarActions />}
       >
         <MainSidebar workspaces={workspaces} currentWorkspace={workspace} />
       </Shell>
@@ -123,37 +124,44 @@ interface MainSidebarProps {
 const MainSidebar = ({ workspaces, currentWorkspace }: MainSidebarProps) => {
   const edges = useScrollEdges(currentWorkspace.id);
   return (
-    <aside
-      ref={edges.ref}
-      onScroll={edges.onScroll}
-      // Rounded here, not by the mobile drawer: see MobileSidebarContainer.
-      className="flex flex-1 flex-col justify-between overflow-y-auto max-lg:rounded-b-lg"
-    >
-      <div className="flex flex-1 flex-col">
-        <div className="bg-ui-bg-subtle sticky top-0 z-10">
-          <WorkspaceSwitcher
-            workspace={currentWorkspace}
-            workspaces={workspaces}
-          />
-          <div className="px-3">
-            <Divider variant="dashed" />
+    <aside className="flex flex-1 flex-col">
+      <ScrollArea
+        // Rounded on the scroller, not the drawer, so the viewport clips it:
+        // see MobileSidebarContainer.
+        className="flex-1 max-lg:rounded-b-lg"
+        viewportRef={edges.ref}
+        onViewportScroll={edges.onScroll}
+        // The content fills the viewport when the nav is short, but may grow
+        // past it: `h-full` here would pin the sticky header and footer to a
+        // viewport-tall containing block and unpin them while scrolling.
+        viewportClassName="[&>div]:!h-full"
+      >
+        <div className="flex min-h-full flex-col">
+          <div className="bg-ui-bg-subtle sticky top-0 z-10">
+            <WorkspaceSwitcher
+              workspace={currentWorkspace}
+              workspaces={workspaces}
+            />
+            <div className="px-3">
+              <Divider variant="dashed" />
+            </div>
+            <ScrollEdgeBlur side="top" visible={edges.top} />
           </div>
-          <ScrollEdgeBlur side="top" visible={edges.top} />
-        </div>
-        <div className="flex flex-1 flex-col justify-between">
-          <div className="flex flex-1 flex-col">
-            <CoreRouteSection />
+          <div className="flex flex-1 flex-col justify-between">
+            <div className="flex flex-1 flex-col">
+              <CoreRouteSection />
+            </div>
+            <UtilitySection />
           </div>
-          <UtilitySection />
+          {/* Pinned with the user menu so the checklist stays in view while
+              the nav scrolls on short screens. */}
+          <div className="bg-ui-bg-subtle sticky bottom-0 z-10">
+            <ScrollEdgeBlur side="bottom" visible={edges.bottom} />
+            <GettingStartedNav />
+            <UserSection />
+          </div>
         </div>
-        {/* Pinned with the user menu so the checklist stays in view while
-            the nav scrolls on short screens. */}
-        <div className="bg-ui-bg-subtle sticky bottom-0 z-10">
-          <ScrollEdgeBlur side="bottom" visible={edges.bottom} />
-          <GettingStartedNav />
-          <UserSection />
-        </div>
-      </div>
+      </ScrollArea>
     </aside>
   );
 };

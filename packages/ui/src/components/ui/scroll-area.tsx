@@ -7,12 +7,20 @@ export function ScrollArea({
   scrollFade = false,
   scrollbarGutter = false,
   viewportClassName,
+  viewportRef,
+  onViewportScroll,
   ...props
 }: ScrollAreaPrimitive.ScrollAreaProps & {
   scrollFade?: boolean;
   scrollbarGutter?: boolean;
   /** Extra classes for the viewport, e.g. `[&>div]:!h-full` to let content fill the height. */
   viewportClassName?: string;
+  /**
+   * The viewport is the element that scrolls, not the root. Callers that
+   * measure scroll edges or read scroll position need this ref.
+   */
+  viewportRef?: React.Ref<HTMLDivElement>;
+  onViewportScroll?: React.UIEventHandler<HTMLDivElement>;
 }): React.ReactElement {
   return (
     <ScrollAreaPrimitive.Root
@@ -20,6 +28,8 @@ export function ScrollArea({
       {...props}
     >
       <ScrollAreaPrimitive.Viewport
+        ref={viewportRef}
+        onScroll={onViewportScroll}
         className={clx(
           // Radix wraps the viewport's children in its own shrink-to-fit div
           // (`min-width:100%;display:table`); force it back to a normal
