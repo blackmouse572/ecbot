@@ -262,6 +262,10 @@
       "businessName": "Nắng Studio",
       "difference": "Studio ánh sáng tự nhiên, trả ảnh chỉnh sửa trong 3 ngày, có sẵn trang phục"
     },
+    "agency": {
+      "businessName": "Sao Việt Media",
+      "difference": "Lo trọn chạy ads, page và content, phí 10% ngân sách, báo cáo chi tiêu mỗi ngày"
+    },
     "health_foods": {
       "businessName": "Xanh Organic",
       "difference": "Sản phẩm hữu cơ có chứng nhận, rõ nguồn gốc, có chuyên gia dinh dưỡng tư vấn"
@@ -298,6 +302,7 @@
     "finance": "Bảo hiểm & tài chính",
     "home_services": "Dịch vụ tại nhà & nội thất",
     "studio_events": "Studio ảnh & sự kiện",
+    "agency": "Agency & dịch vụ doanh nghiệp",
     "health_foods": "Thực phẩm chức năng",
     "personal_scheduling": "Trợ lý lịch hẹn",
     "personal_email": "Trợ lý email",

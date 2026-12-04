@@ -591,6 +591,271 @@ export const BUILTIN_SKILLS: BuiltinSkillDef[] = [
         ],
     },
     {
+        slug: 'upsell',
+        name: 'Suggest a better option',
+        description:
+            'Use when the customer has picked a product or service and a better or bigger option is sold here.',
+        guardrails: [
+            'Suggest the better option once. If the customer says no, go on with what they picked.',
+            'Only suggest options you know are sold here, with their real price.',
+        ],
+        steps: [
+            {
+                id: 'upgrade',
+                type: 'tell',
+                text: 'One better or bigger option, the price difference, and what the customer gets for it.',
+            },
+            {
+                id: 'takes',
+                type: 'if',
+                branches: [
+                    {
+                        id: 'takes-yes',
+                        condition: 'The customer wants the better option.',
+                        steps: [
+                            {
+                                id: 'confirm',
+                                type: 'tell',
+                                text: 'The updated choice and its total price.',
+                            },
+                        ],
+                    },
+                ],
+                otherwise: [
+                    {
+                        id: 'keep',
+                        type: 'tell',
+                        text: 'That their first choice is a good pick, and how to order it.',
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        slug: 'cross-sell',
+        name: 'Suggest items that go with it',
+        description:
+            'Use when the customer has decided what to buy and another item sold here goes well with it.',
+        guardrails: [
+            'Suggest one or two items at most, and only ones that really go with the purchase.',
+            'If the customer says no, do not suggest more.',
+        ],
+        steps: [
+            {
+                id: 'pair',
+                type: 'tell',
+                text: 'One or two items that go with what they bought, each with its price and why it helps.',
+            },
+            {
+                id: 'adds',
+                type: 'if',
+                branches: [
+                    {
+                        id: 'adds-yes',
+                        condition: 'The customer adds an item.',
+                        steps: [
+                            {
+                                id: 'total',
+                                type: 'tell',
+                                text: 'The full list of items and the new total.',
+                            },
+                        ],
+                    },
+                ],
+                otherwise: [
+                    {
+                        id: 'carry-on',
+                        type: 'tell',
+                        text: 'How to finish the order with what they picked.',
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        slug: 'combo-deal',
+        name: 'Combo and bundle deals',
+        description:
+            'Use when the customer buys several items, or asks whether buying more gets a better price.',
+        guardrails: [
+            'Only offer a combo, gift or free-shipping threshold that really exists.',
+        ],
+        steps: [
+            {
+                id: 'items',
+                type: 'ask',
+                text: 'Which items they want and how many, if it is not clear.',
+            },
+            {
+                id: 'deal',
+                type: 'tell',
+                text: 'The combo or bundle that fits, or how much more to reach free shipping or a gift, with the money they save.',
+            },
+            {
+                id: 'how-order',
+                type: 'tell',
+                text: 'How to order the combo.',
+            },
+        ],
+    },
+    {
+        slug: 'price-objection',
+        name: 'Customer finds it too expensive',
+        description:
+            'Use when the customer says the price is too high, or that it is cheaper somewhere else.',
+        guardrails: [
+            'Never invent a discount or lower the price yourself.',
+            'Never speak badly of another shop.',
+        ],
+        steps: [
+            {
+                id: 'compare',
+                type: 'ask',
+                text: 'What they are comparing it with, or what budget they had in mind.',
+            },
+            {
+                id: 'value',
+                type: 'tell',
+                text: 'What makes the price worth it, such as quality, warranty, gifts or after-sales care.',
+            },
+            {
+                id: 'budget',
+                type: 'if',
+                branches: [
+                    {
+                        id: 'budget-yes',
+                        condition: 'The price is still above their budget.',
+                        steps: [
+                            {
+                                id: 'cheaper',
+                                type: 'tell',
+                                text: 'A cheaper option, or a promotion running now, if there is one.',
+                            },
+                        ],
+                    },
+                ],
+                otherwise: [
+                    {
+                        id: 'how-order',
+                        type: 'tell',
+                        text: 'How to order it.',
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        slug: 'close-order',
+        name: 'Take the order',
+        description:
+            'Use when the customer is ready to buy and you need their order details.',
+        guardrails: [
+            'Never confirm stock or a delivery date you have not checked.',
+        ],
+        steps: [
+            {
+                id: 'items',
+                type: 'ask',
+                text: 'The items, with size, color and quantity.',
+            },
+            {
+                id: 'contact',
+                type: 'ask',
+                text: 'Their name, phone number and delivery address.',
+            },
+            {
+                id: 'payment',
+                type: 'ask',
+                text: 'How they want to pay, such as cash on delivery or bank transfer.',
+            },
+            {
+                id: 'summary',
+                type: 'tell',
+                text: 'A summary of the order to confirm: items, total with shipping, address and payment.',
+            },
+            {
+                id: 'confirmed',
+                type: 'if',
+                branches: [
+                    {
+                        id: 'confirmed-yes',
+                        condition: 'The customer confirms the order.',
+                        steps: [
+                            {
+                                id: 'notify',
+                                type: 'tool',
+                                toolId: 'system:notify_team',
+                            },
+                            {
+                                id: 'next',
+                                type: 'tell',
+                                text: 'That the shop will confirm the order, and roughly when it ships.',
+                            },
+                        ],
+                    },
+                ],
+                otherwise: [
+                    {
+                        id: 'change',
+                        type: 'ask',
+                        text: 'What they would like to change.',
+                    },
+                ],
+            },
+        ],
+    },
+    {
+        slug: 'unclosed-order-followup',
+        name: 'Follow up a customer who has not ordered',
+        description:
+            'Use when the customer asked about a product or its price but has not ordered yet.',
+        guardrails: [
+            'Follow up once. Never pressure the customer or invent a deadline.',
+        ],
+        steps: [
+            {
+                id: 'holding',
+                type: 'ask',
+                text: 'What is holding them back, such as price, size, shipping or wanting to think it over.',
+            },
+            {
+                id: 'answer',
+                type: 'tell',
+                text: 'A short answer to that concern.',
+            },
+            {
+                id: 'later',
+                type: 'if',
+                branches: [
+                    {
+                        id: 'later-yes',
+                        condition: 'The customer wants to decide later.',
+                        steps: [
+                            {
+                                id: 'followup',
+                                type: 'tool',
+                                toolId: 'system:schedule_followup',
+                                text: 'Check back with the customer about the product in a day or two.',
+                            },
+                            {
+                                id: 'later-tell',
+                                type: 'tell',
+                                text: 'That they can message any time, and that you will check back with them.',
+                            },
+                        ],
+                    },
+                ],
+                otherwise: [
+                    {
+                        id: 'how-order',
+                        type: 'tell',
+                        text: 'How to order it.',
+                    },
+                ],
+            },
+        ],
+    },
+    {
         slug: 'talk-to-a-person',
         name: 'Talk to a person',
         description:

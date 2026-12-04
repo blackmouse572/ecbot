@@ -76,19 +76,25 @@ export class SkillService {
 
     // Copy-on-add: clone a builtin template into a workspace-owned skill
     // (new DB row + copied S3 object) so the workspace can edit it freely.
+    // `language` clones an unedited template in the reader's language.
     async cloneFromTemplate(
         workspaceId: string,
         templateId: string,
-        user: UserEntity
+        user: UserEntity,
+        language?: string
     ): Promise<SkillEntity> {
         const template = await this.skillRepository.findOneTemplate(templateId);
         if (!template) throw new NotFoundException('skill.get.error.notFound');
 
-        const buffer = await this.awsS3Service.getItemBuffer(
-            template.s3.key,
-            S3_PRIVATE
-        );
-        const slug = await this.mintSlug(template.name, workspaceId);
+        const localized = localizeBuiltinSkill(template, language);
+        const source = { ...template, ...localized };
+        const buffer = localized?.instructions
+            ? Buffer.from(localized.instructions, 'utf-8')
+            : await this.awsS3Service.getItemBuffer(
+                  template.s3.key,
+                  S3_PRIVATE
+              );
+        const slug = await this.mintSlug(source.name, workspaceId);
         const key = `skills/${workspaceId}/${slug}.md`;
         const uploaded = await this.awsS3Service.putItem(
             { key, file: buffer, size: buffer.length },
@@ -97,13 +103,13 @@ export class SkillService {
         try {
             return await this.skillRepository.create({
                 workspace: this.em.getReference(WorkspaceEntity, workspaceId),
-                name: template.name,
+                name: source.name,
                 slug,
-                description: template.description,
+                description: source.description,
                 status: template.status,
                 format: template.format,
-                steps: template.steps,
-                guardrails: template.guardrails,
+                steps: source.steps,
+                guardrails: source.guardrails,
                 instructions: template.instructions,
                 s3: this.toS3Embedded(uploaded),
                 createdBy: user,

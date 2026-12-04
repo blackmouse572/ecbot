@@ -22,6 +22,7 @@ export enum ENUM_CHATBOT_TYPE {
     HOTEL = 'hotel',
     HOME_SERVICES = 'home_services',
     STUDIO_EVENTS = 'studio_events',
+    AGENCY = 'agency',
     HEALTH_FOODS = 'health_foods',
     PERSONAL_SCHEDULING = 'personal_scheduling',
     PERSONAL_EMAIL = 'personal_email',
