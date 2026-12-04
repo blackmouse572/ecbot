@@ -1,4 +1,3 @@
-import { historyImportPollMs } from "@/components/account-history-import";
 import { useAccount } from "@/hooks/api";
 import { TwoColumnPageSkeleton } from "@repo/ui/common-components";
 import { SingleColumnPage, TwoColumnPage } from "@repo/ui/layout";
@@ -9,8 +8,10 @@ import { AccountChatbotSection } from "./components/account-chatbot-section/acco
 import { AccountHistoryImportSection } from "./components/account-history-import-section";
 import { AccountGeneralSection } from "./components/account-general-section/account-general-section";
 import { AccountSummarySection } from "./components/account-summary-section/account-summary-section";
+import { AccountTelegramChannelSection } from "./components/account-telegram-channel-section/account-telegram-channel-section";
 import { AccountWebsiteWidgetSection } from "./components/account-website-widget-section/account-website-widget-section";
 import type { accountDetailsLoader } from "./loader";
+import { accountPollMs } from "./account-poll-ms";
 
 export function AccountDetails() {
   const initialData = useLoaderData() as Awaited<
@@ -20,9 +21,7 @@ export function AccountDetails() {
   const { id } = useParams();
   const { account, isLoading, isError, error } = useAccount(id!, {
     initialData: initialData,
-    // Follow a running import; stop once it settles.
-    refetchInterval: (query) =>
-      historyImportPollMs([(query.state.data as A)?.data?.historyImport]),
+    refetchInterval: (query) => accountPollMs((query.state.data as A)?.data),
   });
 
   if (isLoading || !account) {
@@ -50,6 +49,7 @@ export function AccountDetails() {
           <AccountSummarySection item={account} />
           <AccountApiChannelSection item={account} />
           <AccountWebsiteWidgetSection item={account} />
+          <AccountTelegramChannelSection item={account} />
         </TwoColumnPage.Main>
         <TwoColumnPage.Sidebar>
           <AccountAlertSection item={account} />

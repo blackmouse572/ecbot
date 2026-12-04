@@ -14,6 +14,7 @@ import {
   accountControllerProvisionWebsiteWidgetV1,
   accountControllerRotateApiChannelSecretV1,
   accountControllerUpdateAllowedOriginsV1,
+  accountControllerChooseTelegramPostChatV1,
   accountControllerUpdateCallbackUrlV1,
   historyImportWorkspaceControllerStartV1,
   type AccountControllerFindUnlinkedAccountsV1Data,
@@ -293,6 +294,24 @@ export const useUpdateWebsiteWidgetAllowedOrigins = (accountId: string) => {
         (res) =>
           (res.data as A)?.data as AccountUpdateAllowedOriginsResponseDto,
       ),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: accountQueryKeys.detail(accountId),
+      });
+    },
+  });
+};
+
+/** Telegram bot: the channel Bài đăng goes to, one the bot can post in. */
+export const useChooseTelegramPostChat = (accountId: string) => {
+  const { workspace } = useWorkspace();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (chatId: string) =>
+      accountControllerChooseTelegramPostChatV1({
+        body: { chatId },
+        path: { workspace: workspace?.id || "", accountId },
+      }).then((res) => (res.data as A)?.data as AccountGetDetailResponseDto),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: accountQueryKeys.detail(accountId),

@@ -171,6 +171,21 @@
           "dark": "Tối",
           "light": "Sáng",
           "system": "Hệ thống"
+        },
+        "reportBug": {
+          "title": "Báo lỗi",
+          "message": "Lỗi gì xảy ra?",
+          "placeholder": "Bạn đã làm gì, và bạn mong điều gì xảy ra?",
+          "required": "(bắt buộc)",
+          "addScreenshot": "Thêm ảnh chụp màn hình",
+          "removeScreenshot": "Xóa ảnh chụp",
+          "highlight": "Đánh dấu",
+          "hide": "Che",
+          "removeHighlight": "Bỏ",
+          "confirm": "Xong",
+          "submit": "Gửi báo lỗi",
+          "cancel": "Hủy",
+          "success": "Cảm ơn bạn, chúng tôi đã nhận được báo lỗi."
         }
       },
       "notifications": {
@@ -664,7 +679,7 @@
       "unlink": {
         "label": "Hủy liên kết",
         "title": "Hủy liên kết tài khoản",
-        "description": "Bạn có chắc muốn hủy liên kết {{count}} tài khoản? Các cuộc hội thoại của chúng sẽ bị xóa."
+        "description": "Hủy liên kết {{count}} kênh sẽ xóa luôn toàn bộ hội thoại và tin nhắn của các kênh này. Thông tin khách hàng vẫn được giữ lại. Hành động này không thể hoàn tác."
       }
     },
     "title": "Tài khoản",
@@ -681,6 +696,7 @@
       "confirm": {
         "title": "Hủy liên kết tài khoản",
         "description": "Bạn có chắc muốn hủy liên kết tài khoản này? Hành động này không thể hoàn tác.",
+        "deleteChannelDescription": "Hủy liên kết kênh này sẽ xóa luôn toàn bộ hội thoại và tin nhắn của kênh. Thông tin khách hàng vẫn được giữ lại. Hành động này không thể hoàn tác.",
         "confirmButton": "Hủy liên kết"
       },
       "success": "Đã hủy liên kết tài khoản thành công! 👋",
@@ -964,6 +980,21 @@
         "drawerTitle": "Chọn agent",
         "noneAvailable": "Chưa có agent nào",
         "loadFailed": "Không tải được danh sách agent. Hãy thử lại."
+      },
+      "telegramPost": {
+        "title": "Kênh đăng bài",
+        "description": "Bài đăng gửi tới Telegram sẽ lên kênh này.",
+        "empty": "Bot chưa đăng được vào kênh nào.",
+        "private": "Kênh riêng tư, bài không có link công khai",
+        "addMore": "Không thấy kênh của bạn? Thêm {{bot}} làm quản trị viên của kênh, có quyền Đăng tin. Kênh sẽ hiện ở đây sau vài giây.",
+        "steps": {
+          "open": "Mở kênh Telegram của bạn, chọn <b>Quản trị viên</b>.",
+          "add": "Thêm <b>{{bot}}</b> và bật quyền <b>Đăng tin</b>.",
+          "wait": "Kênh sẽ hiện ở đây sau vài giây. Trang này tự cập nhật."
+        },
+        "readd": "Bot đã là quản trị viên từ trước khi bạn kết nối? Hãy gỡ bot khỏi quản trị viên rồi thêm lại, để Telegram báo cho Ecbot biết kênh này.",
+        "saved": "Đã đổi kênh.",
+        "failed": "Chưa đổi được kênh. Vui lòng thử lại."
       }
     },
     "imports": {
@@ -1258,6 +1289,23 @@
           "image": "hình ảnh",
           "knowledge": "kiến thức",
           "tool": "công cụ"
+        },
+        "builtin": {
+          "get_customer_field": "Xem thông tin khách",
+          "list_customer_fields": "Xem các thông tin đã lưu của khách",
+          "set_customer_field": "Lưu thông tin khách",
+          "update_customer_profile": "Cập nhật hồ sơ khách",
+          "apply_customer_tag": "Gắn tag {{name}}",
+          "remove_customer_tag": "Gỡ tag {{name}}",
+          "set_marketing_permission": "Cập nhật đồng ý nhận tin",
+          "schedule_followup": "Hẹn nhắn lại",
+          "list_pending_followups": "Xem lịch nhắn lại",
+          "cancel_followup": "Hủy lịch nhắn lại",
+          "record_order": "Ghi nhận đơn hàng",
+          "send_image": "Gửi ảnh",
+          "send_media": "Gửi ảnh, tệp",
+          "end_without_reply": "Không trả lời tin này",
+          "search_knowledge": "Tìm trong cơ sở kiến thức"
         }
       },
       "sources": {
@@ -4303,7 +4351,8 @@
         "failed": "Chưa xoá được bài. Vui lòng thử lại."
       },
       "noRecordsTitle": "Chưa có bài đăng",
-      "noRecordsMessage": "Bài bạn viết hoặc duyệt sẽ hiện ở đây, kèm kết quả từng tài khoản."
+      "noRecordsMessage": "Bài bạn viết hoặc duyệt sẽ hiện ở đây, kèm kết quả từng tài khoản.",
+      "chooseChannel": "Chọn kênh"
     },
     "sends": {
       "navTitle": "Đã gửi",
@@ -4581,13 +4630,13 @@
         "failed": "Chưa tải được {{name}}, bạn thử ảnh khác nhé."
       },
       "accounts": "Đăng lên",
-      "accountsHint_other": "Đã chọn {{count}} trong {{total}} tài khoản. Zalo OA và TikTok sắp có.",
       "noAccounts": "Chưa có Trang Facebook, Instagram, Threads hay Telegram nào. Kết nối trong Kênh trước nhé.",
       "when": {
         "label": "Thời gian đăng",
         "now": "Đăng ngay",
         "later": "Lên lịch",
-        "at": "Ngày giờ đăng"
+        "at": "Ngày giờ đăng",
+        "time": "Giờ"
       },
       "preview": {
         "title": "Xem trước",

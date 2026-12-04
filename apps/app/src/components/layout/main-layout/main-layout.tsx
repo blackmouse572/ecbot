@@ -37,6 +37,7 @@ import { useLogout } from "@/hooks/api";
 import { useEnsureWorkspace, useWorkspaceList } from "@/hooks/api/workspace";
 import { useScrollEdges } from "@/hooks/use-scroll-edges";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
+import { useErrorTrackingWorkspace } from "@/modules/error-tracking";
 import { ROUTES } from "@/routes";
 import { WorkspaceLoadFailed } from "./workspace-load-failed";
 import { WorkspaceNotFound } from "./workspace-not-found";
@@ -65,6 +66,7 @@ export const MainLayout = () => {
   const { workspaces } = useWorkspaceList();
   const { workspaceSlug } = useWorkspaceParams();
   useAnalyticsGroup(workspace?.id);
+  useErrorTrackingWorkspace(workspace?.slug);
   if (isLoading) {
     return <LogoBoxSpinner />;
   }

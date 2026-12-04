@@ -171,6 +171,21 @@
           "dark": "Dark",
           "light": "Light",
           "system": "System"
+        },
+        "reportBug": {
+          "title": "Report a bug",
+          "message": "What went wrong?",
+          "placeholder": "What did you do, and what did you expect to happen?",
+          "required": "(required)",
+          "addScreenshot": "Add a screenshot",
+          "removeScreenshot": "Remove screenshot",
+          "highlight": "Highlight",
+          "hide": "Hide",
+          "removeHighlight": "Remove",
+          "confirm": "Done",
+          "submit": "Send report",
+          "cancel": "Cancel",
+          "success": "Thanks, we got your report."
         }
       },
       "notifications": {
@@ -642,7 +657,7 @@
       "unlink": {
         "label": "Unlink",
         "title": "Unlink account(s)",
-        "description": "Are you sure you want to unlink {{count}} account(s)? Their conversations will be removed."
+        "description": "Unlinking {{count}} channel(s) also deletes all of their conversations and messages. Customer profiles are kept. This cannot be undone."
       }
     },
     "title": "Accounts",
@@ -658,6 +673,7 @@
       "confirm": {
         "title": "Unlink Account",
         "description": "Are you sure you want to unlink this account? This action cannot be undone.",
+        "deleteChannelDescription": "Unlinking this channel also deletes all of its conversations and messages. Customer profiles are kept. This cannot be undone.",
         "confirmButton": "Unlink"
       },
       "success": "Account unlinked successfully",
@@ -943,6 +959,21 @@
         "drawerTitle": "Choose an agent",
         "noneAvailable": "No agents available",
         "loadFailed": "Could not load agents. Try again."
+      },
+      "telegramPost": {
+        "title": "Posting channel",
+        "description": "Posts sent to Telegram go to this channel.",
+        "empty": "The bot can't post in any channel yet.",
+        "private": "Private channel, posts have no public link",
+        "addMore": "Don't see your channel? Make {{bot}} an admin of it with permission to post messages. It shows up here within a few seconds.",
+        "steps": {
+          "open": "Open your Telegram channel and go to <b>Administrators</b>.",
+          "add": "Add <b>{{bot}}</b> and turn on <b>Post messages</b>.",
+          "wait": "The channel shows up here within a few seconds. This page updates by itself."
+        },
+        "readd": "Was the bot already an admin before you connected it? Remove it as an admin and add it again, so Telegram tells Ecbot about the channel.",
+        "saved": "Channel changed.",
+        "failed": "Couldn't change the channel. Please try again."
       }
     },
     "imports": {
@@ -1331,6 +1362,23 @@
           "image": "image",
           "knowledge": "knowledge",
           "tool": "tool"
+        },
+        "builtin": {
+          "get_customer_field": "Read customer info",
+          "list_customer_fields": "List saved customer info",
+          "set_customer_field": "Save customer info",
+          "update_customer_profile": "Update customer profile",
+          "apply_customer_tag": "Add tag {{name}}",
+          "remove_customer_tag": "Remove tag {{name}}",
+          "set_marketing_permission": "Update marketing consent",
+          "schedule_followup": "Schedule a follow-up",
+          "list_pending_followups": "Check scheduled follow-ups",
+          "cancel_followup": "Cancel a follow-up",
+          "record_order": "Note an order",
+          "send_image": "Send an image",
+          "send_media": "Send a photo or file",
+          "end_without_reply": "Skipped replying",
+          "search_knowledge": "Search the knowledge base"
         }
       },
       "sources": {
@@ -4294,7 +4342,8 @@
         "failed": "The post could not be deleted. Please try again."
       },
       "noRecordsTitle": "No posts yet",
-      "noRecordsMessage": "Posts you write or approve show up here, with each account's result."
+      "noRecordsMessage": "Posts you write or approve show up here, with each account's result.",
+      "chooseChannel": "Choose a channel"
     },
     "sends": {
       "navTitle": "Sent",
@@ -4572,14 +4621,13 @@
         "failed": "Couldn't upload {{name}}. Try another photo."
       },
       "accounts": "Post to",
-      "accountsHint_one": "{{count}} of {{total}} accounts picked. Zalo OA and TikTok are coming soon.",
-      "accountsHint_other": "{{count}} of {{total}} accounts picked. Zalo OA and TikTok are coming soon.",
       "noAccounts": "No Facebook Page, Instagram, Threads or Telegram yet. Connect one in Channels first.",
       "when": {
         "label": "When",
         "now": "Post now",
         "later": "Schedule",
-        "at": "Date and time"
+        "at": "Date and time",
+        "time": "Time"
       },
       "preview": {
         "title": "Preview",
