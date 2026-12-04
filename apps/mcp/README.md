@@ -1,10 +1,10 @@
 # Ecbot MCP Server
 
 A Cloudflare Worker that lets an MCP client (Claude Code, Codex, Cursor, ...)
-work with an Ecbot workspace. It is stateless and holds no secrets: each
-request carries the user's client credential, and every tool calls the
-`/client` surface of `apps/api` with it through `@repo/client`. `apps/api`
-checks the credential and scopes everything to its workspace.
+work with an Ecbot workspace. Users sign in with OAuth, or send a client
+credential. Either way every tool calls the `/client` surface of `apps/api`
+with a client credential through `@repo/client`, and `apps/api` checks it and
+scopes everything to its workspace.
 
 Not to be confused with MCP **Tools** in `apps/api`, where Ecbot is the MCP
 client of other servers (see `CONTEXT.md`).
@@ -61,6 +61,8 @@ replace data, **deletes** remove it.
 |               | `get_bot_analytics`                                                          | chatbot read            | reads      |
 |               | `get_marketing_analytics`                                                    | customer + chatbot read | reads      |
 | Plan          | `get_plan_usage` (Ecbot Cloud only)                                          | token usage read        | reads      |
+| Workspaces    | `list_workspaces` (OAuth sign-in only)                                       | none                    | reads      |
+|               | `switch_workspace` (OAuth sign-in only)                                      | none                    | switches   |
 
 The workspace's **Tools** (HTTP endpoints and MCP servers its chatbots call)
 are named `*_workspace_tool` and `*_chatbot_tool`, to keep them apart from
@@ -111,13 +113,41 @@ typed wrapper, as `getPlanUsage` in `src/tools/plan.ts` does.
 
 ## Auth
 
-`POST /mcp` takes a client credential (`key:secret`, labelled "API key" in
+### OAuth sign-in (the default for users)
+
+The worker is an OAuth 2.1 authorization server
+(`@cloudflare/workers-oauth-provider`), so a client needs only the URL. It
+publishes the discovery documents, registers clients by Client ID Metadata
+Document or dynamic registration, and issues its own tokens (1 hour; refresh
+tokens last 30 days and slide with use). Grants live encrypted in the
+`OAUTH_KV` namespace.
+
+1. `GET /authorize` validates the request, binds a consent handle to the
+   browser (cookie) and sends it to the app's `/mcp/connect` page.
+2. The user signs in there, ticks workspaces and allows. The app calls
+   `POST /user/v1/mcp/connect`, which checks the user may create API keys in
+   each and returns a one-time code (2 minutes, bound to the handle).
+3. The browser comes back to `GET /authorize/complete`, which checks the
+   handle against the cookie, then redeems the code server to server
+   (`POST /public/v1/mcp/redeem`). Only then does the API create a
+   "<client> (MCP)" client credential per workspace; their secrets go into
+   the grant's encrypted props and never reach the browser.
+
+A token's requests use the active workspace's credential; `list_workspaces`
+and `switch_workspace` (OAuth only) show and change it, kept per grant in KV.
+`tools/list` shows the tools any of the grant's workspaces allows. Deleting a
+"(MCP)" key in the app disconnects that workspace.
+
+### API keys
+
+`POST /mcp` also takes a client credential (`key:secret`, labelled "API key" in
 the app and shown once at creation) as either:
 
 - `x-api-key: key:secret`
 - `Authorization: Bearer key:secret`, for clients that only send bearer tokens
 
-A request without one gets `401`. Requests from a browser `Origin` get `403`
+A request with neither gets `401` with a `WWW-Authenticate` challenge that
+points OAuth clients at sign-in. Requests from a browser `Origin` get `403`
 (DNS rebinding protection); MCP clients send no `Origin`.
 
 A key can do at most what the member who created it can do in the workspace
@@ -135,13 +165,18 @@ each call returns the API's message.
 validated at startup by `src/env.ts`, as in `apps/edge`. Locally it comes from
 `.env` (see `.env.example`). `ECCHO_EDITION="enterprise"` is set only on the
 Ecbot Cloud worker; without it, tools for routes that exist only in the
-enterprise overlay (`get_plan_usage`) are not registered.
+enterprise overlay (`get_plan_usage`) are not registered. `PUBLIC_URL` (this
+worker's origin) and `APP_URL` (the app's) turn on OAuth sign-in; without
+them the worker takes API keys only.
 
 `wrangler.json` is not committed (`apps/*/wrangler.json` is gitignored; the
 hosted config is copied in at build time). It needs `"main": "src/index.ts"`,
 `"compatibility_flags": ["nodejs_compat"]`, a `compatibility_date` of
 2025-04-01 or later (so vars reach `process.env`), `SERVER_URL` under `vars`,
-and the route for the server's domain.
+and the route for the server's domain. OAuth also needs `PUBLIC_URL` and
+`APP_URL` under `vars`, a KV namespace bound as `OAUTH_KV`, and the
+`global_fetch_strictly_public` compatibility flag (for Client ID Metadata
+Documents).
 
 ## Connect
 
@@ -150,12 +185,15 @@ Cursor's config too, is the docs page at `ecbot.dev/en/docs/dev/mcp`
 (`apps/docs/content/docs/dev/mcp.<lang>.mdx`).
 
 ```bash
-# Claude Code
-claude mcp add --transport http --scope user ecbot https://mcp.ecbot.dev/mcp \
-  --header "x-api-key: KEY:SECRET"
+# Claude Code: add, then /mcp to sign in
+claude mcp add --transport http --scope user ecbot https://mcp.ecbot.dev/mcp
 
 # Codex
-codex mcp add ecbot --url https://mcp.ecbot.dev/mcp --bearer-token-env-var ECBOT_API_KEY
+codex mcp add ecbot --url https://mcp.ecbot.dev/mcp && codex mcp login ecbot
+
+# With an API key instead
+claude mcp add --transport http --scope user ecbot https://mcp.ecbot.dev/mcp \
+  --header "x-api-key: KEY:SECRET"
 ```
 
 ## Commands

@@ -8,3 +8,13 @@ export function readApiKey(headers: Headers): string | null {
   const bearer = /^bearer\s+(.+)$/i.exec(headers.get("authorization") ?? "");
   return bearer?.[1] ?? null;
 }
+
+// Whether a request carries an API key rather than a token from OAuth
+// sign-in. Tokens this worker issues are `userId:grantId:secret`; an API key
+// is `key:secret`. No credential at all is an OAuth client's first try,
+// which must get the 401 that points it at sign-in.
+export function isApiKeyRequest(headers: Headers): boolean {
+  if (headers.get("x-api-key")) return true;
+  const token = readApiKey(headers);
+  return token !== null && token.split(":").length !== 3;
+}

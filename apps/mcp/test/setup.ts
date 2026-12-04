@@ -4,3 +4,5 @@
 // via nodejs_compat_populate_process_env; this mirrors that for vitest.
 process.env.SERVER_URL = "http://api.test";
 process.env.ECCHO_EDITION = "enterprise";
+process.env.PUBLIC_URL = "https://mcp.test";
+process.env.APP_URL = "https://app.test";
