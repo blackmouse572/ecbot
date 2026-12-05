@@ -6,7 +6,8 @@ import {
   type AgentSuggestion,
   type Question,
 } from "@repo/agent-blueprint";
-import { Badge, Text } from "@medusajs/ui";
+import { Badge, Text, clx } from "@medusajs/ui";
+import { ENTER_LIFT_180 } from "@/libs/motion";
 import {
   Message,
   MessageContent,
@@ -58,6 +59,10 @@ const BOOLEAN_CHOICES = [
   { value: "yes", labelKey: "agentBuilder.ui.yes" },
   { value: "no", labelKey: "agentBuilder.ui.no" },
 ];
+
+// New turns flow in one message at a time: the assistant ask, then the card.
+const ASK_ENTER = clx(ENTER_LIFT_180, "[transition-delay:40ms]");
+const CARD_ENTER = clx(ENTER_LIFT_180, "[transition-delay:80ms]");
 
 function toFormValue(question: Question, raw: unknown): string | string[] {
   if (question.id === "collect") {
@@ -185,23 +190,29 @@ export function QuestionTurn({
 
   if (question.kind === "hours") {
     return (
-      <OpeningHoursTurn
-        question={question}
-        profile={profile}
-        position={position}
-        onAnswer={onAnswer}
-        onSkip={onSkip}
-      />
+      <div className={clx("flex flex-col gap-4", ASK_ENTER)}>
+        <OpeningHoursTurn
+          question={question}
+          profile={profile}
+          position={position}
+          onAnswer={onAnswer}
+          onSkip={onSkip}
+        />
+      </div>
     );
   }
 
   if (question.id === "channels" && chatbotId) {
     return (
       <>
-        <Message from="assistant">
+        <Message from="assistant" className={ASK_ENTER}>
           <MessageContent>{t(question.askKey)}</MessageContent>
         </Message>
-        <Message from="user" variant="outline" className="w-full">
+        <Message
+          from="user"
+          variant="outline"
+          className={clx("w-full", CARD_ENTER)}
+        >
           <MessageContent className="w-full max-w-full">
             <Text size="small" weight="plus" className="mb-2 block">
               {t(question.leadKey)}
@@ -226,10 +237,14 @@ export function QuestionTurn({
 
   return (
     <>
-      <Message from="assistant">
+      <Message from="assistant" className={ASK_ENTER}>
         <MessageContent>{t(question.askKey)}</MessageContent>
       </Message>
-      <Message from="user" variant="outline" className="w-full">
+      <Message
+        from="user"
+        variant="outline"
+        className={clx("w-full", CARD_ENTER)}
+      >
         <MessageContent className="w-full max-w-full">
           <Questionnaire onSubmit={submit}>
             <div className="flex items-center gap-2">
