@@ -19,39 +19,59 @@ export function ChannelsAnswer({
   linkedAccounts,
   channels,
   onEdit,
+  className,
 }: {
   question: Question;
   linkedAccounts: LinkedAccountRef[];
   channels: string[];
   onEdit: () => void;
+  className?: string;
 }) {
   const { t } = useTranslation();
 
   const accountChannels = new Set(
-    linkedAccounts.map((a) => channelOfAccountType(a.type)).filter((c): c is ChannelId => !!c),
+    linkedAccounts
+      .map((a) => channelOfAccountType(a.type))
+      .filter((c): c is ChannelId => !!c),
   );
   const accountParts = linkedAccounts.map((account) => {
     const channel = channelOfAccountType(account.type);
-    const label = channel ? t(`agentBuilder.channels.${channel}`) : account.type;
+    const label = channel
+      ? t(`agentBuilder.channels.${channel}`)
+      : account.type;
     return `${account.name} (${label})`;
   });
   // Channel ids the profile answer carries but no linked account matches:
   // either a coming-soon pick, or a legacy profile answered before channels
   // connected to real accounts.
-  const unmatched = channels.filter((c): c is ChannelId => !accountChannels.has(c as ChannelId));
+  const unmatched = channels.filter(
+    (c): c is ChannelId => !accountChannels.has(c as ChannelId),
+  );
   const unmatchedParts = unmatched.map((c) => t(`agentBuilder.channels.${c}`));
 
-  const summary = [...accountParts, ...unmatchedParts].join(", ") || t("agentBuilder.ui.skipped");
+  const summary =
+    [...accountParts, ...unmatchedParts].join(", ") ||
+    t("agentBuilder.ui.skipped");
   const lead = t(question.leadKey);
 
   return (
-    <Message from="user">
+    <Message from="user" className={className}>
       <MessageContent
-        render={<button type="button" onClick={onEdit} title={t("actions.edit")} className="group text-left" />}
+        render={
+          <button
+            type="button"
+            onClick={onEdit}
+            title={t("actions.edit")}
+            className="group text-left"
+          />
+        }
       >
         <span className="flex items-center gap-2">
           {lead} {summary}
-          <IconPencil size={14} className="shrink-0 opacity-50 group-hover:opacity-100" />
+          <IconPencil
+            size={14}
+            className="shrink-0 opacity-50 group-hover:opacity-100"
+          />
         </span>
       </MessageContent>
     </Message>

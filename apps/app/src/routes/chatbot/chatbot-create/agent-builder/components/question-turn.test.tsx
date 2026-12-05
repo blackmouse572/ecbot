@@ -5,7 +5,7 @@ import {
   type AgentProfile,
   summarizeAnswer,
 } from "@repo/agent-blueprint";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { QuestionTurn } from "./question-turn";
 
@@ -186,33 +186,60 @@ describe("QuestionTurn collect step", () => {
 
   it("asks about a complete order when the agent takes orders", () => {
     renderCollect(createProfile("ecommerce", "en"));
-    expect(screen.getByText("What does a complete order or booking need? Your agent collects these before confirming.")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "What does a complete order or booking need? Your agent collects these before confirming.",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("adds and removes the owner's own fields and answers with them after the fixed ones", () => {
-    const onAnswer = renderCollect({ ...createProfile("ecommerce", "en"), customCollect: ["Gift note"] });
+    const onAnswer = renderCollect({
+      ...createProfile("ecommerce", "en"),
+      customCollect: ["Gift note"],
+    });
     const input = screen.getByRole("textbox", { name: "Add your own" });
     fireEvent.change(input, { target: { value: "Deadline" } });
     fireEvent.keyDown(input, { key: "Enter" });
     fireEvent.click(screen.getByRole("button", { name: "Remove Gift note" }));
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(onAnswer).toHaveBeenCalledWith(["name", "phone", "address", "product_interest", "Deadline"]);
+    expect(onAnswer).toHaveBeenCalledWith([
+      "name",
+      "phone",
+      "address",
+      "product_interest",
+      "Deadline",
+    ]);
   });
 
-  it("shows the add-your-own input only while Other is ticked", () => {
+  it("shows the add-your-own input only while Other is ticked", async () => {
     const onAnswer = renderCollect(createProfile("ecommerce", "en"));
     expect(screen.queryByRole("textbox", { name: "Add your own" })).toBeNull();
     fireEvent.click(screen.getByRole("checkbox", { name: "Other" }));
-    fireEvent.change(screen.getByRole("textbox", { name: "Add your own" }), { target: { value: "Deadline" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "Add your own" }), {
+      target: { value: "Deadline" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Add" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Other" }));
-    expect(screen.queryByRole("textbox", { name: "Add your own" })).toBeNull();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("textbox", { name: "Add your own" }),
+      ).toBeNull(),
+    );
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(onAnswer).toHaveBeenCalledWith(["name", "phone", "address", "product_interest"]);
+    expect(onAnswer).toHaveBeenCalledWith([
+      "name",
+      "phone",
+      "address",
+      "product_interest",
+    ]);
   });
 
   it("ticks the fixed field instead of adding a label that names it", () => {
-    const onAnswer = renderCollect({ ...createProfile("ecommerce", "en"), collect: ["name"] });
+    const onAnswer = renderCollect({
+      ...createProfile("ecommerce", "en"),
+      collect: ["name"],
+    });
     fireEvent.click(screen.getByRole("checkbox", { name: "Other" }));
     const input = screen.getByRole("textbox", { name: "Add your own" });
     for (const typed of ["email", "Special requests"]) {
@@ -228,7 +255,9 @@ describe("QuestionTurn collect step", () => {
     const full = Array.from({ length: 10 }, (_, i) => `Field ${i}`);
     renderCollect({ ...createProfile("ecommerce", "en"), customCollect: full });
     expect(screen.getByRole("button", { name: "Add" })).toBeDisabled();
-    expect(screen.getByText("You can add up to 10 fields.")).toBeInTheDocument();
+    expect(
+      screen.getByText("You can add up to 10 fields."),
+    ).toBeInTheDocument();
   });
 });
 
@@ -260,10 +289,18 @@ describe("QuestionTurn address style step", () => {
 
   it("answers with the owner's own words when Other is picked", () => {
     const onAnswer = renderAddress(createProfile("ecommerce", "vi"));
-    expect(screen.queryByRole("textbox", { name: "Agent calls itself" })).toBeNull();
+    expect(
+      screen.queryByRole("textbox", { name: "Agent calls itself" }),
+    ).toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: "Other" }));
-    fireEvent.change(screen.getByRole("textbox", { name: "Agent calls itself" }), { target: { value: " Shop " } });
-    fireEvent.change(screen.getByRole("textbox", { name: "Agent calls the customer" }), { target: { value: "ba mẹ" } });
+    fireEvent.change(
+      screen.getByRole("textbox", { name: "Agent calls itself" }),
+      { target: { value: " Shop " } },
+    );
+    fireEvent.change(
+      screen.getByRole("textbox", { name: "Agent calls the customer" }),
+      { target: { value: "ba mẹ" } },
+    );
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(onAnswer).toHaveBeenCalledWith({ self: "Shop", customer: "ba mẹ" });
   });
@@ -271,7 +308,10 @@ describe("QuestionTurn address style step", () => {
   it("waits for both words before answering", () => {
     const onAnswer = renderAddress(createProfile("ecommerce", "vi"));
     fireEvent.click(screen.getByRole("radio", { name: "Other" }));
-    fireEvent.change(screen.getByRole("textbox", { name: "Agent calls itself" }), { target: { value: "Shop" } });
+    fireEvent.change(
+      screen.getByRole("textbox", { name: "Agent calls itself" }),
+      { target: { value: "Shop" } },
+    );
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(onAnswer).not.toHaveBeenCalled();
     expect(screen.getByText("Fill in both words.")).toBeInTheDocument();
@@ -279,10 +319,14 @@ describe("QuestionTurn address style step", () => {
 
   it("reopens a saved custom style with its words filled in", () => {
     const onAnswer = renderAddress({
-      ...createProfile("ecommerce", "vi"), addressStyle: "custom", customAddressStyle: { self: "Shop", customer: "ba mẹ" },
+      ...createProfile("ecommerce", "vi"),
+      addressStyle: "custom",
+      customAddressStyle: { self: "Shop", customer: "ba mẹ" },
     });
     expect(screen.getByRole("radio", { name: "Other" })).toBeChecked();
-    expect(screen.getByRole("textbox", { name: "Agent calls the customer" })).toHaveValue("ba mẹ");
+    expect(
+      screen.getByRole("textbox", { name: "Agent calls the customer" }),
+    ).toHaveValue("ba mẹ");
     fireEvent.click(screen.getByRole("radio", { name: "Em / Anh Chị" }));
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(onAnswer).toHaveBeenCalledWith("em_anhchi");
@@ -292,6 +336,8 @@ describe("QuestionTurn address style step", () => {
     const question = buildQuestionGroups(createProfile("ecommerce", "vi"))
       .flatMap((g) => g.questions)
       .find((q) => q.id === "addressStyle")!;
-    expect(summarizeAnswer(question, { self: "Shop", customer: "ba mẹ" }, i18n.t)).toBe("Shop / ba mẹ");
+    expect(
+      summarizeAnswer(question, { self: "Shop", customer: "ba mẹ" }, i18n.t),
+    ).toBe("Shop / ba mẹ");
   });
 });
