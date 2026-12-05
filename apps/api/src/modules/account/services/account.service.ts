@@ -632,9 +632,7 @@ export class AccountService implements IAccountService {
     private skippedWorkspace(
         workspace?: WorkspaceEntity
     ): IAccountSkippedPage['workspace'] {
-        return workspace
-            ? { id: workspace.id, name: workspace.name }
-            : undefined;
+        return workspace ? { name: workspace.name } : undefined;
     }
 
     /**
@@ -687,9 +685,17 @@ export class AccountService implements IAccountService {
                 link: `https://www.facebook.com/${page.id}`,
                 type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
                 status: ENUM_ACCOUNT_STATUS.ACTIVE,
-                account: parent
-                    ? this.em.getReference(AccountEntity, parent.id)
-                    : undefined,
+                // Omit the key when there is no parent: upsert Object.assigns
+                // onto an existing row, so `account: undefined` would clear a
+                // parent the Page already has in this workspace.
+                ...(parent
+                    ? {
+                          account: this.em.getReference(
+                              AccountEntity,
+                              parent.id
+                          ),
+                      }
+                    : {}),
             },
             actor
         );
@@ -699,7 +705,8 @@ export class AccountService implements IAccountService {
      * The connect dialog still needs a result when the login belongs to
      * another workspace. Nothing of the login is written here, so this is a
      * response-only shape carrying its public profile and the Pages that did
-     * link; the skipped list says what stayed elsewhere.
+     * link; `id` stays empty (there is no row) and the timestamps are the link
+     * attempt time. The skipped list says what stayed elsewhere.
      */
     private unlinkedLoginResult(
         profile: IOAuthTokenResult,
@@ -709,7 +716,7 @@ export class AccountService implements IAccountService {
         linkedSiblings: AccountEntity[]
     ): IAccountEntityWithPages {
         return {
-            id: profile.externalId,
+            id: '',
             externalId: profile.externalId,
             name: profile.name,
             slug: slugify(profile.name + profile.externalId),

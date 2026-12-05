@@ -5,7 +5,7 @@ import { AccountLinkSkippedWorkspaceResponseDto } from './account.link-skipped-w
 
 /** An account a link refused because another workspace already has it. */
 export class AccountLinkSkippedPageResponseDto {
-    @ApiProperty({ description: 'Platform id of the Page', example: '1234' })
+    @ApiProperty({ description: 'Platform id of the account', example: '1234' })
     externalId: string;
 
     @ApiProperty({ example: 'My Shop' })

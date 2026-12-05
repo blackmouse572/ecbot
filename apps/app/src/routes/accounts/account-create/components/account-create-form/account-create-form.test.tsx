@@ -398,7 +398,7 @@ describe("AccountCreateForm: Pages another workspace has", () => {
           externalId: "p-9",
           type: "FACEBOOK_PAGE",
           name: "Biển",
-          workspace: { id: "ws-9", name: "Shop Mẹ" },
+          workspace: { name: "Shop Mẹ" },
         },
       ],
     });
@@ -416,6 +416,31 @@ describe("AccountCreateForm: Pages another workspace has", () => {
     await user.hover(failed);
     expect(
       (await screen.findAllByText("accounts.link.success.linkedElsewhere"))
+        .length,
+    ).toBeGreaterThan(0);
+  });
+
+  it("tells the user to unlink the login's Pages, not the login itself", async () => {
+    const user = await showResult({
+      id: "",
+      type: "FACEBOOK_ACCOUNT",
+      name: "Lan",
+      pages: [],
+      skippedPages: [
+        {
+          externalId: "u-1",
+          type: "FACEBOOK_ACCOUNT",
+          name: "Lan",
+          workspace: { name: "Shop Mẹ" },
+        },
+      ],
+    });
+
+    expect(await screen.findByText("Lan")).toBeInTheDocument();
+    const failed = screen.getByText("accounts.link.success.failed");
+    await user.hover(failed);
+    expect(
+      (await screen.findAllByText("accounts.link.success.linkedElsewhereLogin"))
         .length,
     ).toBeGreaterThan(0);
   });

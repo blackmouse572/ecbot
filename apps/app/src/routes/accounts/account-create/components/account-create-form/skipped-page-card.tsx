@@ -12,6 +12,9 @@ export function SkippedPageCard({
 }) {
   const { t } = useTranslation();
   const workspace = page.workspace?.name;
+  // Personal Facebook logins have no unlink action of their own; only their
+  // Pages do, and removing the last Page removes the login.
+  const isLogin = page.type === "FACEBOOK_ACCOUNT";
   return (
     <Container className="flex gap-4 items-center">
       <Avatar
@@ -30,7 +33,13 @@ export function SkippedPageCard({
           </Text>
         )}
       </div>
-      <Tooltip content={t("accounts.link.success.linkedElsewhere")}>
+      <Tooltip
+        content={t(
+          isLogin
+            ? "accounts.link.success.linkedElsewhereLogin"
+            : "accounts.link.success.linkedElsewhere",
+        )}
+      >
         <StatusBadge color="red" className="h-fit shrink-0 cursor-help">
           {t("accounts.link.success.failed")}
         </StatusBadge>

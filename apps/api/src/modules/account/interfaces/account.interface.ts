@@ -19,7 +19,8 @@ export interface IAccountSkippedPage {
     name: string;
     avatar?: string;
     type: ENUM_ACCOUNT_TYPE;
-    workspace?: { id: string; name: string };
+    /** Display name only: the owning workspace id is not exposed. */
+    workspace?: { name: string };
 }
 
 export interface IAccountEntityWithPages extends IAccountEntity {

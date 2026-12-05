@@ -387,7 +387,7 @@ describe('AccountService - syncAccount', () => {
                 name: 'Taken Page',
                 avatar: undefined,
                 type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
-                workspace: { id: 'ws-other', name: 'Other Shop' },
+                workspace: { name: 'Other Shop' },
             },
         ]);
     });
@@ -428,10 +428,13 @@ describe('AccountService - syncAccount', () => {
 
         const upserted = mockAccountRepository.upsert.mock.calls.map(c => c[0]);
         // The login row cannot be recreated here, so the free Page links
-        // without a parent instead of being blocked.
+        // without a parent instead of being blocked. The key must be absent
+        // (not undefined): the upsert's Object.assign would otherwise clear a
+        // parent a Page already has in this workspace.
         expect(upserted.map(d => d.externalId)).toEqual(['page-free']);
-        expect(upserted[0].account).toBeUndefined();
-        expect(result.id).toBe('ext-123');
+        expect(upserted[0]).not.toHaveProperty('account');
+        // No stored login row here, so the response does not invent an id.
+        expect(result.id).toBe('');
         expect(result.pages.map((p: any) => p.externalId)).toEqual([
             'page-free',
         ]);
@@ -441,14 +444,14 @@ describe('AccountService - syncAccount', () => {
                 name: 'Test User',
                 avatar: 'https://example.com/avatar.png',
                 type: ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT,
-                workspace: { id: 'ws-other', name: 'Other Shop' },
+                workspace: { name: 'Other Shop' },
             },
             {
                 externalId: 'page-taken',
                 name: 'Taken Page',
                 avatar: undefined,
                 type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
-                workspace: { id: 'ws-other', name: 'Other Shop' },
+                workspace: { name: 'Other Shop' },
             },
         ]);
     });
