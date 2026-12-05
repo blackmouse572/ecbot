@@ -284,9 +284,9 @@ describe("builderReducer", () => {
     );
   });
 
-  // Agent v2: a new agent is asked the business, every fact and its
-  // channels; behaviour keeps the preset until the owner reopens the agent.
-  it("asks a new agent only the short set, ending with its channels", () => {
+  // Every question is asked, so the agent gets the owner's answers instead
+  // of a preset for how it talks; channels stay last so activation follows.
+  it("asks a new agent every question, ending with its channels", () => {
     const asked: string[] = [];
     answerAllUntil(started(), (x) => {
       const step = currentStep(x);
@@ -298,12 +298,24 @@ describe("builderReducer", () => {
       "businessName",
       "agentName",
       "goals",
-      "difference",
       "facts.services_prices",
       "openingHours",
       "facts.address",
       "facts.deposit_policy",
       "facts.payment_methods",
+      "greeting",
+      "difference",
+      "personality",
+      "formality",
+      "collect",
+      "handoffWhen",
+      "rules",
+      "unsure",
+      "replyLength",
+      "emoji",
+      "addressStyle",
+      "followUpQuestions",
+      "afterHours",
       "channels",
     ]);
   });
@@ -422,9 +434,9 @@ describe("activationAnchor", () => {
     );
   });
 
-  it("is the last fact for a personal assistant, which has no channels question", () => {
+  it("is the last interaction question for a personal assistant, which has no channels question", () => {
     expect(activationAnchor(createProfile("personal_scheduling", "en"))).toBe(
-      "facts.priorities",
+      "followUpQuestions",
     );
   });
 });

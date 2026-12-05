@@ -21,10 +21,12 @@ import {
   activationAnchor,
   asksActivation,
   awaitsActivation,
+  awaitsRecommendations,
+  awaitsUses,
   currentStep,
   isComplete,
   questionGroups,
-  showsEveryQuestion,
+  usesCatalogOrder,
   steps,
 } from "../builder-state";
 import type { AgentBuilderController } from "../use-agent-builder";
@@ -33,6 +35,8 @@ import { AnswerMessage } from "./answer-message";
 import { ChannelsAnswer } from "./channels-answer";
 import { Hero } from "./hero";
 import { QuestionTurn } from "./question-turn";
+import { RecommendationsTurn } from "./recommendations-turn";
+import { UsesTurn } from "./uses-turn";
 import { ViewAgentButton } from "./view-agent-button";
 
 export function BuilderThread(builder: AgentBuilderController) {
@@ -84,8 +88,8 @@ export function BuilderThread(builder: AgentBuilderController) {
       dispatch({ type: "answer", question, value });
     };
 
-    const everyQuestion = showsEveryQuestion(state);
-    const all = steps(profile, everyQuestion);
+    const catalogOrder = usesCatalogOrder(state);
+    const all = steps(profile, catalogOrder);
     const current = currentStep(state);
     const complete = isComplete(state);
     const asking = asksActivation(state);
@@ -184,7 +188,7 @@ export function BuilderThread(builder: AgentBuilderController) {
               </Message>
             )}
 
-            {questionGroups(profile, everyQuestion).map((group) => {
+            {questionGroups(profile, catalogOrder).map((group) => {
               const visible = group.questions.filter(
                 (q) =>
                   (state.answered.includes(q.id) && !answeredAhead(q.id)) ||
@@ -315,7 +319,13 @@ export function BuilderThread(builder: AgentBuilderController) {
                               "[transition-delay:40ms]",
                             )}
                           >
-                            <ActivationAsk {...builder} />
+                            <UsesTurn {...builder} />
+                            {!awaitsUses(state) && (
+                              <RecommendationsTurn {...builder} />
+                            )}
+                            {!awaitsRecommendations(state) && (
+                              <ActivationAsk {...builder} />
+                            )}
                             {state.finished &&
                               !state.activateLater &&
                               finishedMessage}
