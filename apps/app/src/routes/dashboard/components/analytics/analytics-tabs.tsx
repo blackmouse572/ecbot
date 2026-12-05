@@ -2,9 +2,11 @@ import type {
   AnalyticsTab,
   WorkspaceAnalytics,
 } from "@/hooks/api/workspace-analytics";
+import { EASE_OUT } from "@/libs/motion";
 import { Tabs } from "@medusajs/ui";
 import { TwoColumnPage } from "@repo/ui/layout";
-import type { FC, ReactNode } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useRef, type FC, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { BotSection } from "./bot-section";
 import { ConversionSection } from "./conversion-section";
@@ -24,6 +26,16 @@ type AnalyticsTabsProps = {
   sidebar: ReactNode;
 };
 
+const TAB_MOTION = {
+  enter: (direction: number) => ({ opacity: 0, x: direction * 32 }),
+  center: { opacity: 1, x: 0 },
+  exit: (direction: number) => ({
+    opacity: 0,
+    x: direction * -24,
+    transition: { duration: 0.12, ease: EASE_OUT },
+  }),
+};
+
 /** The tab row across the page, then two columns: the open tab on the left,
  * `sidebar` on the right. */
 export const AnalyticsTabs: FC<AnalyticsTabsProps> = ({
@@ -35,15 +47,53 @@ export const AnalyticsTabs: FC<AnalyticsTabsProps> = ({
   sidebar,
 }) => {
   const { t } = useTranslation();
+  const reduceMotion = useReducedMotion();
   const section = <K extends AnalyticsTab>(key: K) =>
     data?.[key] ?? (isLoading ? LOADING_ANALYTICS[key] : undefined);
   const conversion = section("conversion");
   const marketing = section("marketing");
   const bot = section("bot");
   const customers = section("customers");
+
+  const activeTab = tab && tabs.includes(tab) ? tab : tabs[0];
+  const activeIndex = activeTab ? tabs.indexOf(activeTab) : -1;
+  const previousIndex = useRef(activeIndex);
+  const direction = useRef(0);
+  if (activeIndex !== previousIndex.current) {
+    direction.current = activeIndex > previousIndex.current ? 1 : -1;
+    previousIndex.current = activeIndex;
+  }
+
+  const variants = reduceMotion
+    ? {
+        enter: { opacity: 0 },
+        center: { opacity: 1 },
+        exit: { opacity: 0, transition: { duration: 0.12, ease: EASE_OUT } },
+      }
+    : TAB_MOTION;
+
+  const content = (value: AnalyticsTab) => {
+    switch (value) {
+      case "conversion":
+        return conversion ? (
+          <ConversionSection data={conversion} isLoading={!data?.conversion} />
+        ) : null;
+      case "marketing":
+        return marketing ? (
+          <MarketingSection data={marketing} isLoading={!data?.marketing} />
+        ) : null;
+      case "bot":
+        return bot ? <BotSection data={bot} isLoading={!data?.bot} /> : null;
+      case "customers":
+        return customers ? (
+          <CustomersSection data={customers} isLoading={!data?.customers} />
+        ) : null;
+    }
+  };
+
   return (
     <Tabs
-      value={tab}
+      value={activeTab}
       onValueChange={(value) => onTabChange(value as AnalyticsTab)}
       className="flex flex-col gap-y-3"
     >
@@ -64,27 +114,27 @@ export const AnalyticsTabs: FC<AnalyticsTabsProps> = ({
       )}
       <TwoColumnPage hasOutlet={false}>
         <TwoColumnPage.Main>
-          {conversion && (
-            <Tabs.Content value="conversion">
-              <ConversionSection
-                data={conversion}
-                isLoading={!data?.conversion}
-              />
-            </Tabs.Content>
-          )}
-          {marketing && (
-            <Tabs.Content value="marketing">
-              <MarketingSection data={marketing} isLoading={!data?.marketing} />
-            </Tabs.Content>
-          )}
-          {bot && (
-            <Tabs.Content value="bot">
-              <BotSection data={bot} isLoading={!data?.bot} />
-            </Tabs.Content>
-          )}
-          {customers && (
-            <Tabs.Content value="customers">
-              <CustomersSection data={customers} isLoading={!data?.customers} />
+          {activeTab && (
+            // Clip the horizontal slide to the tab content width.
+            <Tabs.Content value={activeTab} className="w-full overflow-x-clip">
+              <AnimatePresence
+                mode="wait"
+                initial={false}
+                custom={direction.current}
+              >
+                <motion.div
+                  key={activeTab}
+                  custom={direction.current}
+                  variants={variants}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: 0.18, ease: EASE_OUT }}
+                  className="w-full"
+                >
+                  {content(activeTab)}
+                </motion.div>
+              </AnimatePresence>
             </Tabs.Content>
           )}
         </TwoColumnPage.Main>
