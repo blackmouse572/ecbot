@@ -89,7 +89,7 @@ const UserBadge = () => {
             <Avatar
               size="xsmall"
               fallback={fallback}
-              src={user?.photo?.cdnUrl}
+              src={user?.photo?.cdnUrl ?? user?.avatar}
             />
           ) : (
             <Skeleton className="h-6 w-6 rounded-full" />
@@ -197,7 +197,9 @@ const UserItem = () => {
   const name = user.name;
   const email = user.email;
   const fallback = name ? name[0].toUpperCase() : email[0].toUpperCase();
-  const avatar = user.photo?.cdnUrl;
+  // The uploaded photo wins; otherwise show the avatar the API already
+  // generated (or the one the provider returned).
+  const avatar = user.photo?.cdnUrl ?? user.avatar;
 
   if (isError) {
     throw error;
