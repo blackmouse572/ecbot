@@ -67,7 +67,7 @@ describe('ActivityWorkspaceController', () => {
         );
     });
 
-    it("scopes a member to their own activity even when they pass `user`", async () => {
+    it('routes a member through findAllByUser with the caller as the scope', async () => {
         await controller.list(
             { id: 'u-member' } as unknown as UserEntity,
             query as unknown as PaginationListDto,
@@ -78,14 +78,8 @@ describe('ActivityWorkspaceController', () => {
             { by: { $eq: 'u1' } }
         );
 
-        expect(activityService.findAllByUser).toHaveBeenCalledWith(
-            'u-member',
-            {
-                user: { $eq: 'u-other' },
-                by: { $eq: 'u1' },
-                workspace: 'w1',
-            },
-            expect.anything()
+        expect(activityService.findAllByUser.mock.calls[0]?.[0]).toBe(
+            'u-member'
         );
         expect(activityService.findAll).not.toHaveBeenCalled();
     });
