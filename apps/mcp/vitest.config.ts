@@ -1,5 +1,17 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  test: { environment: "node", setupFiles: ["./test/setup.ts"] },
+  resolve: {
+    alias: {
+      "cloudflare:workers": fileURLToPath(
+        new URL("./test/cloudflare-workers.ts", import.meta.url),
+      ),
+    },
+  },
+  test: {
+    environment: "node",
+    setupFiles: ["./test/setup.ts"],
+    server: { deps: { inline: ["@cloudflare/workers-oauth-provider"] } },
+  },
 });

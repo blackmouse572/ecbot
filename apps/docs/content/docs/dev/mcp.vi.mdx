@@ -1,7 +1,9 @@
 ---
 title: Máy chủ MCP Ecbot
-description: Kết nối Claude Code, Codex hoặc Cursor với workspace bằng API key, để trợ lý AI quản lý agent, kiến thức, hội thoại và khách hàng giúp bạn.
+description: Kết nối Claude Code, Codex, Claude hoặc Cursor với workspace chỉ bằng một lần đăng nhập, để trợ lý AI quản lý agent, hội thoại và khách hàng.
 faq:
+  - q: Có cần tạo API key không?
+    a: Không. Thêm địa chỉ máy chủ vào trợ lý rồi đăng nhập Ecbot, Ecbot tự tạo key cho từng workspace bạn cho phép. API key chỉ cần cho script hoặc trợ lý chưa hỗ trợ đăng nhập.
   - q: Trợ lý làm được gì với API key của tôi?
     a: Những gì người tạo key đang được làm trong ứng dụng. Key do chủ workspace tạo, hoặc do thành viên có vai trò được cấp quyền API key (vai trò Admin có sẵn có quyền này theo mặc định).
   - q: Đưa API key cho trợ lý AI có an toàn không?
@@ -12,9 +14,62 @@ faq:
     a: Có, ngay lập tức, như thể người tạo key gửi từ mục Hội thoại. Phần lớn trợ lý sẽ hỏi bạn xác nhận trước khi gọi công cụ gửi tin hoặc xóa dữ liệu.
 ---
 
-Máy chủ MCP Ecbot cho phép trợ lý AI như Claude Code, Codex hoặc Cursor làm việc trong workspace của bạn. Kết nối bằng một API key, rồi nhờ bằng lời thường: "liệt kê các cuộc trò chuyện cần mình xử lý", "thêm chính sách đổi trả vào cơ sở kiến thức" hay "gắn thẻ VIP cho khách này". Trợ lý làm được những gì người tạo key làm được.
+Máy chủ MCP Ecbot cho phép trợ lý AI như Claude Code, Codex, Claude hoặc Cursor làm việc trong workspace của bạn. Thêm địa chỉ máy chủ, đăng nhập Ecbot một lần, rồi nhờ bằng lời thường: "liệt kê các cuộc trò chuyện cần mình xử lý" hay "gắn thẻ VIP cho khách này". Trợ lý làm được đúng những gì bạn làm được.
 
-## Tạo API key
+## Kết nối trợ lý
+
+Cách nhanh nhất là dán câu này vào trợ lý của bạn:
+
+```text
+Kết nối máy chủ MCP Ecbot ở https://mcp.ecbot.dev/mcp và đăng nhập giúp mình.
+```
+
+Hoặc tự thêm địa chỉ máy chủ `https://mcp.ecbot.dev/mcp` theo hướng dẫn bên dưới. Không cần sao chép key nào: trình duyệt sẽ mở trang Ecbot để bạn đăng nhập.
+
+### Claude Code
+
+```bash
+claude mcp add --transport http --scope user ecbot https://mcp.ecbot.dev/mcp
+```
+
+Sau đó gõ `/mcp` trong Claude Code, chọn **ecbot** và đăng nhập.
+
+### Claude và Claude Desktop
+
+Mở **Settings**, chọn **Connectors**, rồi **Add custom connector** và dán `https://mcp.ecbot.dev/mcp`.
+
+### Codex
+
+```bash
+codex mcp add ecbot --url https://mcp.ecbot.dev/mcp
+codex mcp login ecbot
+```
+
+### Cursor và các trợ lý khác
+
+Thêm địa chỉ máy chủ vào phần MCP của trợ lý, ví dụ tệp `mcp.json` của Cursor, rồi chọn đăng nhập khi trợ lý hỏi:
+
+```json
+{
+  "mcpServers": {
+    "ecbot": { "url": "https://mcp.ecbot.dev/mcp" }
+  }
+}
+```
+
+### Đăng nhập và chọn workspace
+
+Trình duyệt mở trang Ecbot. Đăng nhập như mọi khi, đánh dấu các workspace trợ lý được làm việc, rồi chọn **Cho phép**. Bạn chỉ thấy những workspace mà vai trò của bạn được tạo API key.
+
+Trợ lý bắt đầu ở workspace đầu tiên bạn chọn. Muốn đổi, cứ nói, ví dụ "chuyển sang Lumi Spa".
+
+Mỗi workspace bạn cho phép có một API key tên "Claude Code (MCP)" (theo tên trợ lý) trong **Cài đặt workspace**, mục **API key**. Xóa key đó để trợ lý thôi làm việc ở workspace ấy. Trợ lý dùng hằng tuần sẽ không phải đăng nhập lại; bỏ không quá 30 ngày thì cần đăng nhập lại.
+
+## Dùng API key
+
+Với script, máy chủ không có trình duyệt hoặc trợ lý chưa hỗ trợ đăng nhập, hãy kết nối bằng API key.
+
+### Tạo API key
 
 Chủ workspace tạo được API key, và mọi thành viên có vai trò được cấp quyền API key cũng vậy. Vai trò **Admin** có sẵn có quyền này theo mặc định, vai trò **Thành viên** có sẵn thì không, và chủ workspace có thể thêm quyền này cho vai trò tự tạo trong **Vai trò**. Thành viên không có quyền vẫn mở được trang, kèm lời nhắn hãy nhờ chủ workspace hoặc admin.
 
@@ -63,18 +118,18 @@ Chọn **Tạo API key**, đặt tên cho key, ví dụ "Claude Code", rồi ch�
 
 Nếu key bị lộ, mở menu của key (**...**) và chọn **Đổi secret**: secret cũ ngừng hoạt động ngay. **Xóa** sẽ thu hồi key vĩnh viễn. Bạn chỉ thấy các mục này nếu vai trò của bạn được phép.
 
-## Kết nối trợ lý
+### Kết nối bằng API key
 
 Địa chỉ máy chủ là `https://mcp.ecbot.dev/mcp`. Trợ lý gửi key kèm mọi yêu cầu, qua header `x-api-key` hoặc dưới dạng bearer token. Thay `YOUR_KEY` bên dưới bằng giá trị bạn vừa sao chép.
 
-### Claude Code
+#### Claude Code
 
 ```bash
 claude mcp add --transport http --scope user ecbot https://mcp.ecbot.dev/mcp \
   --header "x-api-key: YOUR_KEY"
 ```
 
-### Codex
+#### Codex
 
 ```bash
 export ECBOT_API_KEY="YOUR_KEY"
@@ -82,7 +137,7 @@ codex mcp add ecbot --url https://mcp.ecbot.dev/mcp \
   --bearer-token-env-var ECBOT_API_KEY
 ```
 
-### Cursor và các trợ lý khác
+#### Cursor và các trợ lý khác
 
 Các trợ lý cấu hình bằng tệp JSON, như tệp `mcp.json` của Cursor, nhận địa chỉ và một header:
 
