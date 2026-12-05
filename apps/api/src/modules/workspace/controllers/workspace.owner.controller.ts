@@ -368,6 +368,13 @@ export class WorkspaceController {
                 message: 'workspace.error.userNotOwner',
             });
         }
+        // Snapshot before update(): the service mutates this entity, so
+        // reading it afterwards would record old == new in the audit row.
+        const before = {
+            name: workspace.name,
+            slug: workspace.slug,
+            avatar: workspace.avatar,
+        };
         // Only pass an image when this request uploaded one: an undefined
         // image lets the service keep the current avatar, or switch to the
         // chosen preset.
@@ -386,9 +393,9 @@ export class WorkspaceController {
                 _id: workspace.id,
                 name: workspace.name,
                 old: {
-                    name: workspace.name,
-                    slug: workspace.slug,
-                    avatar: workspace.avatar,
+                    name: before.name,
+                    slug: before.slug,
+                    avatar: before.avatar,
                     // owner: workspace.owner,
                 },
                 new: {

@@ -48,18 +48,12 @@ export function defaultWorkspaceAvatarSeed(nameOrSlug: string): string {
 
 /** The preset seed behind an avatar URL, when it is one of ours. */
 export function presetSeedFromAvatarUrl(url?: string): string | undefined {
-  if (!url) {
+  if (!url?.startsWith(WORKSPACE_AVATAR_BASE_URL)) {
     return undefined;
   }
 
   try {
-    const parsed = new URL(url);
-
-    if (!parsed.pathname.endsWith("/loops/svg")) {
-      return undefined;
-    }
-
-    const seed = parsed.searchParams.get("seed");
+    const seed = new URL(url).searchParams.get("seed");
 
     return seed &&
       WORKSPACE_AVATAR_PRESETS.some((preset) => preset === seed)

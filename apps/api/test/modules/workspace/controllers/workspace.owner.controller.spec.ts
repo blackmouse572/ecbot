@@ -379,4 +379,37 @@ describe('WorkspaceController — avatar upload key shape (Task 14)', () => {
             }
         );
     });
+
+    it('updateWorkSpace records the previous values in the activity old block', async () => {
+        const workspace = {
+            id: 'ws-1',
+            name: 'Old',
+            slug: 'old',
+            avatar: 'https://cdn.example.com/old.png',
+            owner: { id: 'owner-1' },
+        } as any;
+
+        await controller.updateWorkSpace(
+            'owner-1',
+            { name: 'New', slug: 'new' } as any,
+            workspace,
+            undefined
+        );
+
+        expect(
+            mockActivityService.createByUserWithWorkspace
+        ).toHaveBeenCalledWith(
+            expect.anything(),
+            workspace,
+            expect.objectContaining({
+                metadata: expect.objectContaining({
+                    old: expect.objectContaining({
+                        name: 'Old',
+                        slug: 'old',
+                        avatar: 'https://cdn.example.com/old.png',
+                    }),
+                }),
+            })
+        );
+    });
 });
