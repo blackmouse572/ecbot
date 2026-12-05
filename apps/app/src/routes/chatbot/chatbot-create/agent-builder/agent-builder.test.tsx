@@ -189,16 +189,22 @@ async function answerCurrent() {
   await userEvent.click(screen.getByRole("button", { name: "actions.next" }));
 }
 
-const pickBeautyTemplate = () =>
-  userEvent.click(
+const pickBeautyTemplate = async () => {
+  await userEvent.click(
     screen.getByRole("button", { name: "agentBuilder.types.beauty" }),
   );
+  // The hero hands off to the thread through an exit animation.
+  await screen.findByRole("button", { name: "actions.next" });
+};
 
-// Agent v2: the channels question comes last, after every fact.
+// The full question set makes the end-to-end flows longer than the 5s default.
+vi.setConfig({ testTimeout: 15_000 });
+
+// The channels question comes last, after every other question.
 async function answerUntilChannels() {
   for (
     let i = 0;
-    i < 20 &&
+    i < 30 &&
     !screen.queryByRole("button", { name: "agentBuilder.ui.connectLater" });
     i++
   ) {
@@ -333,7 +339,7 @@ describe("AgentBuilder", () => {
   });
 
   describe("turning the agent on", () => {
-    // Agent v2: the last step names the defaults, then asks to activate.
+    // The last step asks to activate, once every answer is in.
     it("asks whether to activate once the channels are answered", async () => {
       renderBuilder();
       await pickBeautyTemplate();
@@ -348,9 +354,6 @@ describe("AgentBuilder", () => {
 
       expect(
         await screen.findByText("agentBuilder.ui.activateAsk"),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByText("agentBuilder.ui.defaultsIntro"),
       ).toBeInTheDocument();
       // Nothing else is asked.
       expect(
@@ -408,20 +411,18 @@ describe("AgentBuilder", () => {
       suggestions.skills = [];
     });
 
-    it("never asks how the agent talks", async () => {
+    it("asks how the agent talks before its channels", async () => {
       renderBuilder();
       await pickBeautyTemplate();
       await answerUntilChannels();
-      for (const id of [
-        "greeting",
-        "personality",
-        "rules",
-        "replyLength",
-        "addressStyle",
+      // The answers stay in the thread above the channel turn.
+      for (const group of [
+        "agentBuilder.groups.essence",
+        "agentBuilder.groups.process",
+        "agentBuilder.groups.rules",
+        "agentBuilder.groups.interaction",
       ]) {
-        expect(
-          screen.queryByText(`agentBuilder.questions.${id}.ask`),
-        ).not.toBeInTheDocument();
+        expect(screen.getByText(group)).toBeInTheDocument();
       }
     });
 
@@ -621,7 +622,7 @@ describe("AgentBuilder", () => {
 
     await userEvent.click(screen.getByText("agentBuilder.ui.templateAnswer"));
     expect(
-      screen.getByRole("heading", { name: "agentBuilder.ui.heroTitle" }),
+      await screen.findByRole("heading", { name: "agentBuilder.ui.heroTitle" }),
     ).toBeInTheDocument();
   });
 
@@ -633,7 +634,9 @@ describe("AgentBuilder", () => {
 
     await userEvent.click(screen.getByText("agentBuilder.ui.templateAnswer"));
     await userEvent.click(
-      screen.getByRole("button", { name: "agentBuilder.types.restaurant" }),
+      await screen.findByRole("button", {
+        name: "agentBuilder.types.restaurant",
+      }),
     );
     await waitFor(() => expect(update).toHaveBeenCalled(), { timeout: 2000 });
 
@@ -701,7 +704,7 @@ describe("AgentBuilder", () => {
     );
 
     // Edit the (already-hydrated) businessName answer locally.
-    await userEvent.click(screen.getByText(/Lotus/));
+    await userEvent.click(await screen.findByText(/Lotus/));
     const input = screen.getByRole("textbox", {
       name: "agentBuilder.questions.businessName.title",
     });
@@ -762,7 +765,7 @@ describe("AgentBuilder", () => {
       </MemoryRouter>
     );
     const renameTo = async (name: string) => {
-      await userEvent.click(screen.getByText(/Lotus/));
+      await userEvent.click(await screen.findByText(/Lotus/));
       const input = screen.getByRole("textbox", {
         name: "agentBuilder.questions.businessName.title",
       });
@@ -826,7 +829,7 @@ describe("AgentBuilder", () => {
     // would push that straight to a live bot, so it asks first.
     describe("changing the business type", () => {
       const changeTypeToFashion = async () => {
-        await userEvent.click(screen.getByText(/businessType\.lead/));
+        await userEvent.click(await screen.findByText(/businessType\.lead/));
         await userEvent.click(
           screen.getByRole("radio", { name: /agentBuilder\.types\.fashion/ }),
         );
@@ -906,7 +909,7 @@ describe("AgentBuilder", () => {
       chatbot.mockReturnValue({ chatbot: bot() });
       render(tree());
       await userEvent.click(
-        screen.getByRole("button", { name: "agentBuilder.ui.finish" }),
+        await screen.findByRole("button", { name: "agentBuilder.ui.finish" }),
       );
       await waitFor(() =>
         expect(toastError).toHaveBeenCalledWith("chatbot.edit.error"),
@@ -952,7 +955,7 @@ describe("AgentBuilder", () => {
 
       // Reopen the (already-hydrated) channels turn and link a Telegram bot.
       await userEvent.click(
-        screen.getByText(/agentBuilder\.questions\.channels\.lead/),
+        await screen.findByText(/agentBuilder\.questions\.channels\.lead/),
       );
       await userEvent.click(screen.getByText("agentBuilder.channels.telegram"));
       const token = `123456:${"A".repeat(40)}`;
@@ -999,7 +1002,7 @@ describe("AgentBuilder", () => {
 
       // Before that debounce fires, start a link (still pending at unmount).
       await userEvent.click(
-        screen.getByText(/agentBuilder\.questions\.channels\.lead/),
+        await screen.findByText(/agentBuilder\.questions\.channels\.lead/),
       );
       await userEvent.click(screen.getByText("agentBuilder.channels.telegram"));
       const token = `123456:${"A".repeat(40)}`;

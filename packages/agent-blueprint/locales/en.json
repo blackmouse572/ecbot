@@ -69,14 +69,7 @@
     "customAddressMissing": "Fill in both words.",
     "activateNow": "Activate now",
     "activateLater": "Later",
-    "activateAsk": "Try your agent on the right. Activate it now so it starts replying to customers?",
-    "defaultsIntro": "Your agent has what it needs to reply to customers. How it talks uses the defaults for your business type, and you can change it any time in the agent's How it replies tab:",
-    "defaults": {
-      "addressStyle": "Address",
-      "replyLength": "Reply length",
-      "handoffWhen": "Passes the chat to you when",
-      "afterHours": "Outside opening hours"
-    }
+    "activateAsk": "Try your agent on the right. Activate it now so it starts replying to customers?"
   },
   "groups": {
     "identity": "About your business",

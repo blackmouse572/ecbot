@@ -69,14 +69,7 @@
     "customAddressMissing": "Bạn điền đủ cả hai cách xưng hô nhé.",
     "activateNow": "Kích hoạt ngay",
     "activateLater": "Để sau",
-    "activateAsk": "Thử hỏi agent ở bên phải. Khi thấy ổn, kích hoạt để agent bắt đầu trả lời khách nhé?",
-    "defaultsIntro": "Agent đã đủ thông tin để trả lời khách. Cách trò chuyện mình để mặc định theo ngành, bạn đổi lúc nào cũng được ở tab Cách trả lời của agent:",
-    "defaults": {
-      "addressStyle": "Xưng hô",
-      "replyLength": "Độ dài",
-      "handoffWhen": "Chuyển cho bạn khi",
-      "afterHours": "Ngoài giờ"
-    }
+    "activateAsk": "Thử hỏi agent ở bên phải. Khi thấy ổn, kích hoạt để agent bắt đầu trả lời khách nhé?"
   },
   "groups": {
     "identity": "Về doanh nghiệp",

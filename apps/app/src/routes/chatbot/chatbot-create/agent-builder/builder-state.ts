@@ -98,21 +98,21 @@ export const initialBuilderState: BuilderState = {
   linkedAccounts: [],
 };
 
-/** A new agent is asked the short set (agent v2); reopening one shows every question. */
+/** A new agent asks every question, with its channel turn last; reopening one uses the catalog order. */
 export function questionGroups(
   profile: AgentProfile,
-  everyQuestion = false,
+  catalogOrder = false,
 ): QuestionGroup[] {
-  return everyQuestion
+  return catalogOrder
     ? buildQuestionGroups(profile)
     : newAgentQuestionGroups(profile);
 }
 
-export const showsEveryQuestion = (state: BuilderState) =>
+export const usesCatalogOrder = (state: BuilderState) =>
   state.source === "hydrate";
 
-export function steps(profile: AgentProfile, everyQuestion = false): Step[] {
-  return questionGroups(profile, everyQuestion).flatMap((group) =>
+export function steps(profile: AgentProfile, catalogOrder = false): Step[] {
+  return questionGroups(profile, catalogOrder).flatMap((group) =>
     group.questions.map((question) => ({ group, question })),
   );
 }
@@ -136,7 +136,7 @@ export function minutesLeft({
 
 export function currentStep(state: BuilderState): Step | null {
   if (!state.profile) return null;
-  const all = steps(state.profile, showsEveryQuestion(state));
+  const all = steps(state.profile, usesCatalogOrder(state));
   if (state.editing)
     return all.find((s) => s.question.id === state.editing) ?? null;
   return all.find((s) => !state.answered.includes(s.question.id)) ?? null;
