@@ -1,3 +1,4 @@
+import { AnimatedTabsContent } from "@/components/animated-tabs-content";
 import type {
   AnalyticsTab,
   WorkspaceAnalytics,
@@ -41,9 +42,27 @@ export const AnalyticsTabs: FC<AnalyticsTabsProps> = ({
   const marketing = section("marketing");
   const bot = section("bot");
   const customers = section("customers");
+
+  const activeTab = tab && tabs.includes(tab) ? tab : tabs[0];
+
+  // A record rather than a switch, so adding a tab is a type error here
+  // instead of a blank panel at runtime.
+  const content: Record<AnalyticsTab, ReactNode> = {
+    conversion: conversion ? (
+      <ConversionSection data={conversion} isLoading={!data?.conversion} />
+    ) : null,
+    marketing: marketing ? (
+      <MarketingSection data={marketing} isLoading={!data?.marketing} />
+    ) : null,
+    bot: bot ? <BotSection data={bot} isLoading={!data?.bot} /> : null,
+    customers: customers ? (
+      <CustomersSection data={customers} isLoading={!data?.customers} />
+    ) : null,
+  };
+
   return (
     <Tabs
-      value={tab}
+      value={activeTab}
       onValueChange={(value) => onTabChange(value as AnalyticsTab)}
       className="flex flex-col gap-y-3"
     >
@@ -64,28 +83,10 @@ export const AnalyticsTabs: FC<AnalyticsTabsProps> = ({
       )}
       <TwoColumnPage hasOutlet={false}>
         <TwoColumnPage.Main>
-          {conversion && (
-            <Tabs.Content value="conversion">
-              <ConversionSection
-                data={conversion}
-                isLoading={!data?.conversion}
-              />
-            </Tabs.Content>
-          )}
-          {marketing && (
-            <Tabs.Content value="marketing">
-              <MarketingSection data={marketing} isLoading={!data?.marketing} />
-            </Tabs.Content>
-          )}
-          {bot && (
-            <Tabs.Content value="bot">
-              <BotSection data={bot} isLoading={!data?.bot} />
-            </Tabs.Content>
-          )}
-          {customers && (
-            <Tabs.Content value="customers">
-              <CustomersSection data={customers} isLoading={!data?.customers} />
-            </Tabs.Content>
+          {activeTab && (
+            <AnimatedTabsContent value={activeTab} className="w-full">
+              {content[activeTab]}
+            </AnimatedTabsContent>
           )}
         </TwoColumnPage.Main>
         <TwoColumnPage.Sidebar>{sidebar}</TwoColumnPage.Sidebar>

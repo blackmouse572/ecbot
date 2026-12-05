@@ -12,7 +12,7 @@ import {
   useWorkspaceList,
 } from "@/hooks/api/workspace";
 import { ROUTES } from "@/routes/constants";
-import { NotificationMenu } from "../notification-menu/notification-menu";
+import { TopbarActions } from "../topbar-actions/topbar-actions";
 
 export const SettingsLayout = () => {
   const { t } = useTranslation();
@@ -23,7 +23,7 @@ export const SettingsLayout = () => {
         title: t("app.nav.accessibility.title"),
         description: t("app.nav.accessibility.description"),
       }}
-      topbarActions={<NotificationMenu />}
+      topbarActions={<TopbarActions />}
     >
       <SettingsSidebar />
     </Shell>

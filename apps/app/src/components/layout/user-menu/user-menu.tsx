@@ -1,5 +1,4 @@
 import {
-  BookOpen,
   CircleHalfSolid,
   EllipsisHorizontal,
   OpenRectArrowOut,
@@ -9,18 +8,15 @@ import { Avatar, DropdownMenu, Text, clx } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
 
 import { useLogout, useMe, useWorkspace } from "@/hooks/api";
-import { enterpriseUserMenuItems } from "@/routes/enterprise.user-menu-items";
 import { enterpriseUserSection } from "@/routes/enterprise.user-section";
-import { docsHomeUrl } from "@/libs/docs-url";
 import { Skeleton } from "@repo/ui/common-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "../../../providers/theme-provider";
-import { ReportBugItem } from "./report-bug-item";
 
 export const UserMenu = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const location = useLocation();
   // Enterprise sections are workspace-scoped — the subscription badge reads the
   // current workspace — and the settings sidebar has no workspace in its URL, so
@@ -46,21 +42,6 @@ export const UserMenu = () => {
               {t("app.menus.user.profileSettings")}
             </Link>
           </DropdownMenu.Item>
-          <DropdownMenu.Separator />
-          <DropdownMenu.Item asChild>
-            <a
-              href={docsHomeUrl(i18n.language)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <BookOpen className="text-ui-fg-subtle mr-2" />
-              {t("app.menus.user.documentation")}
-            </a>
-          </DropdownMenu.Item>
-          <ReportBugItem />
-          {enterpriseUserMenuItems().map((Item, index) => (
-            <Item key={index} />
-          ))}
           <DropdownMenu.Separator />
           <ThemeToggle />
           <DropdownMenu.Separator />

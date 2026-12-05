@@ -164,14 +164,18 @@
     "menus": {
       "user": {
         "profileSettings": "Cài đặt tài khoản",
-        "documentation": "Tài liệu",
         "changelog": "Nhật ký thay đổi",
         "theme": {
           "label": "Giao diện",
           "dark": "Tối",
           "light": "Sáng",
           "system": "Hệ thống"
-        },
+        }
+      },
+      "help": {
+        "title": "Trợ giúp",
+        "documentation": "Tài liệu",
+        "connectAi": "Kết nối AI của bạn",
         "reportBug": {
           "title": "Báo lỗi",
           "message": "Lỗi gì xảy ra?",

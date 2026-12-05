@@ -164,14 +164,18 @@
     "menus": {
       "user": {
         "profileSettings": "Account settings",
-        "documentation": "Documentation",
         "changelog": "What's New",
         "theme": {
           "label": "Theme",
           "dark": "Dark",
           "light": "Light",
           "system": "System"
-        },
+        }
+      },
+      "help": {
+        "title": "Help",
+        "documentation": "Documentation",
+        "connectAi": "Connect your AI",
         "reportBug": {
           "title": "Report a bug",
           "message": "What went wrong?",
