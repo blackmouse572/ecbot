@@ -44,4 +44,16 @@ export class WorkSpaceCreateRequestDto {
     })
     @IsOptional()
     image?: string;
+
+    @ApiProperty({
+        example: 'aurora',
+        required: false,
+        maxLength: 64,
+        description:
+            'Seed of a system-generated avatar preset. Ignored when an image is uploaded.',
+    })
+    @IsOptional()
+    @IsString()
+    @MaxLength(64)
+    avatarSeed?: string;
 }

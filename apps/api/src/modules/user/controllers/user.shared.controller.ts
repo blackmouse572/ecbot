@@ -100,7 +100,9 @@ export class UserSharedController {
             file: image.buffer,
             size: image.size,
         });
-        return uploaded.completedUrl;
+        // The CDN is the public host; completedUrl points at the bucket's S3
+        // API host, which is not where an avatar is served.
+        return uploaded.cdnUrl ?? uploaded.completedUrl;
     }
 
     @UserSharedProfileDoc()
