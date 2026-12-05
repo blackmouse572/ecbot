@@ -4755,5 +4755,22 @@
     "usesAnswer": "Tôi đang dùng: {{list}}",
     "usesAnswerNone": "Tôi chưa dùng phần mềm nào",
     "findMore": "Tìm công cụ khác"
+  },
+  "mcpConnect": {
+    "title": "{{client}} muốn kết nối với Ecbot",
+    "unknownClient": "Một trợ lý AI",
+    "description": "Trợ lý sẽ làm việc trong các workspace bạn chọn, với đúng quyền của bạn ở mỗi nơi.",
+    "workspaces": "Workspace",
+    "selected": "Đã chọn {{count}}",
+    "noWorkspace": "Bạn chưa có quyền tạo API key ở workspace nào, nên chưa thể kết nối trợ lý.",
+    "canDo": "Trợ lý sẽ có thể",
+    "canDoRole": "Xem và thay đổi những gì vai trò của bạn cho phép ở từng workspace đã chọn, không hơn.",
+    "canDoAsk": "Hỏi bạn trước khi gửi tin cho khách hoặc đăng bài.",
+    "switchAccount": "Đổi tài khoản",
+    "allow": "Cho phép",
+    "warning": "Chỉ cho phép khi chính bạn vừa thêm Ecbot vào trợ lý của mình.",
+    "warningHost": "Chỉ cho phép khi chính bạn vừa thêm Ecbot vào trợ lý của mình. Quyền truy cập sẽ được gửi tới {{host}}.",
+    "invalidLink": "Liên kết này không đầy đủ. Hãy kết nối lại từ trợ lý của bạn.",
+    "error": "Chưa kết nối được. Hãy thử lại."
   }
 }

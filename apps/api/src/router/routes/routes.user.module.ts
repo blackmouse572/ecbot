@@ -1,3 +1,5 @@
+import { ClientCredentialMcpUserController } from 'src/modules/client-credential/controllers/client-credential.mcp.user.controller';
+import { ClientCredentialModule } from 'src/modules/client-credential/client-credential.module';
 import { EmailModule } from '@app/modules/email/email.module';
 import { NotificationSharedController } from '@app/modules/notification/controllers/notification.shared.controller';
 import { Module } from '@nestjs/common';
@@ -18,6 +20,7 @@ import { CloudTasksQueueModule } from 'src/worker/cloud-tasks-queue.module';
 
 @Module({
     controllers: [
+        ClientCredentialMcpUserController,
         UserUserController,
         VerificationUserController,
         NotificationSharedController,
@@ -26,6 +29,7 @@ import { CloudTasksQueueModule } from 'src/worker/cloud-tasks-queue.module';
     providers: [],
     exports: [],
     imports: [
+        ClientCredentialModule,
         UserModule,
         AuthModule,
         ActivityModule,

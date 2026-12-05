@@ -911,6 +911,11 @@ function getRouteMaps(): RouteObject[] {
             },
           ],
         },
+        // An AI assistant signing in to the Ecbot MCP server (OAuth consent).
+        {
+          path: ROUTES.McpConnect,
+          lazy: () => import("./mcp-connect"),
+        },
       ],
     },
     {
