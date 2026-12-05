@@ -44,11 +44,8 @@ export const BUILT_IN_TOOL_NAMES = new Set([
   "end_without_reply",
 ]);
 
-// Motion for the chat (tool trace, text swaps, bubbles). Curves mirror the
-// `--ease-out` / `--ease-in-out` tokens in src/index.css. Durations run a
+// Motion for the chat (tool trace, text swaps, bubbles). Durations run a
 // little slower than the generic UI defaults: this is a calm, read-along view.
-export const CHAT_EASE_OUT = [0.23, 1, 0.32, 1] as const;
-export const CHAT_EASE_IN_OUT = [0.77, 0, 0.175, 1] as const;
 export const CHAT_SWAP_DURATION = 0.27;
 export const CHAT_SWAP_EXIT_DURATION = 0.2;
 export const CHAT_SHIFT_DURATION = 0.29;

@@ -1,11 +1,12 @@
 import { suggestedReplies, type AgentProfile } from "@repo/agent-blueprint";
+import { AnimatedTabsContent } from "@/components/animated-tabs-content";
 import { useChatbot } from "@/hooks/api";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { TwoColumnPageSkeleton } from "@repo/ui/common-components";
 import { SingleColumnPage, TwoColumnPage } from "@repo/ui/layout";
 import { useChatbotKnowledgeItems } from "@/hooks/api/knowledge-base";
 import { Container, Tabs } from "@medusajs/ui";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useLoaderData, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
@@ -21,7 +22,7 @@ import {
   ChatbotStatsSection,
 } from "./components";
 
-import { CHATBOT_DETAIL_TABS } from "../constants";
+import { CHATBOT_DETAIL_TABS, type ChatbotDetailTab } from "../constants";
 import { useDetailTab } from "./hooks/use-detail-tab";
 import type { chatbotDetailsLoader } from "./loader";
 import { AIChatCard } from "../../../components/ai-chat/ai-chat-card";
@@ -75,6 +76,40 @@ export function ChatbotDetails() {
     throw error;
   }
 
+  // A record rather than a switch, so adding a tab is a type error here
+  // instead of a blank panel at runtime.
+  const content: Record<ChatbotDetailTab, ReactNode> = {
+    overview: (
+      <>
+        <ChatbotStatsSection chatbotId={chatbot.id} />
+        <Container className="p-0">
+          <AccountList item={chatbot} accounts={chatbot.accounts} />
+        </Container>
+        <ChatbotNextStepsSection
+          item={chatbot}
+          knowledgeCount={knowledgeItems?.length}
+          onOpenKnowledge={() => openTab("knowledge")}
+        />
+      </>
+    ),
+    behaviour: (
+      <>
+        <ChatbotProfileSection item={chatbot} />
+        <ChatbotGeneralKnowledgeSection item={chatbot} />
+        <ChatbotMessagesSection item={chatbot} />
+      </>
+    ),
+    knowledge: (
+      <ChatbotCapabilitiesSection item={chatbot} workspace={workspaceSlug} />
+    ),
+    advanced: (
+      <>
+        <ChatbotLanguageSection item={chatbot} />
+        <ChatbotSettingsSection item={chatbot} />
+      </>
+    ),
+  };
+
   return (
     // SingleColumnPage renders the Outlet for each card's edit drawer.
     <SingleColumnPage>
@@ -94,32 +129,13 @@ export function ChatbotDetails() {
         </ChatbotGeneralSection>
         <TwoColumnPage hasOutlet={false}>
           <TwoColumnPage.Main>
-            <Tabs.Content value="overview" className="flex flex-col gap-y-3">
-              <ChatbotStatsSection chatbotId={chatbot.id} />
-              <Container className="p-0">
-                <AccountList item={chatbot} accounts={chatbot.accounts} />
-              </Container>
-              <ChatbotNextStepsSection
-                item={chatbot}
-                knowledgeCount={knowledgeItems?.length}
-                onOpenKnowledge={() => openTab("knowledge")}
-              />
-            </Tabs.Content>
-            <Tabs.Content value="behaviour" className="flex flex-col gap-y-3">
-              <ChatbotProfileSection item={chatbot} />
-              <ChatbotGeneralKnowledgeSection item={chatbot} />
-              <ChatbotMessagesSection item={chatbot} />
-            </Tabs.Content>
-            <Tabs.Content value="knowledge" className="flex flex-col gap-y-3">
-              <ChatbotCapabilitiesSection
-                item={chatbot}
-                workspace={workspaceSlug}
-              />
-            </Tabs.Content>
-            <Tabs.Content value="advanced" className="flex flex-col gap-y-3">
-              <ChatbotLanguageSection item={chatbot} />
-              <ChatbotSettingsSection item={chatbot} />
-            </Tabs.Content>
+            <AnimatedTabsContent
+              value={tab}
+              tabs={CHATBOT_DETAIL_TABS}
+              className="flex flex-col gap-y-3"
+            >
+              {content[tab]}
+            </AnimatedTabsContent>
           </TwoColumnPage.Main>
           {/* Trying the agent out stays beside every tab. */}
           <TwoColumnPage.Sidebar>

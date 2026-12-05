@@ -1,11 +1,8 @@
+import { EASE_OUT } from "@/libs/motion";
 import { clx } from "@medusajs/ui";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { FC } from "react";
-import {
-  CHAT_EASE_OUT,
-  CHAT_SWAP_DURATION,
-  CHAT_SWAP_EXIT_DURATION,
-} from "./constants";
+import { CHAT_SWAP_DURATION, CHAT_SWAP_EXIT_DURATION } from "./constants";
 
 type Props = {
   text: string;
@@ -51,10 +48,10 @@ export const TextSwap: FC<Props> = ({ text, wrap, className }) => {
             ...lift(-6),
             transition: {
               duration: CHAT_SWAP_EXIT_DURATION,
-              ease: CHAT_EASE_OUT,
+              ease: EASE_OUT,
             },
           }}
-          transition={{ duration: CHAT_SWAP_DURATION, ease: CHAT_EASE_OUT }}
+          transition={{ duration: CHAT_SWAP_DURATION, ease: EASE_OUT }}
         >
           {text}
         </motion.span>
