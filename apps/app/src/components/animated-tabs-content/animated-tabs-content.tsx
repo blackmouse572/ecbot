@@ -43,9 +43,10 @@ type AnimatedTabsContentProps = {
 
 /**
  * The content panel shared by tabbed pages. It slides in from the side of the
- * tab the reader picked, while the previous panel slides out the other way;
- * the movement is clipped to the panel width so the page never scrolls
- * sideways. Reduced motion keeps the fade and drops the slide.
+ * tab the reader picked, while the previous panel slides out the other way.
+ * The slide is clipped on a wrapper padded 8px past the panel, so card
+ * borders and ring shadows are not cut at the column edge and the page never
+ * scrolls sideways. Reduced motion keeps the fade and drops the slide.
  */
 export const AnimatedTabsContent: FC<AnimatedTabsContentProps> = ({
   value,
@@ -68,25 +69,25 @@ export const AnimatedTabsContent: FC<AnimatedTabsContentProps> = ({
   }
 
   return (
-    // The clip margin leaves room for the card's ring shadow at the edges.
-    <Tabs.Content
-      value={value}
-      className="w-full overflow-x-clip [overflow-clip-margin:2px]"
-    >
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={value}
-          custom={direction}
-          variants={reduceMotion ? FADE_VARIANTS : SLIDE_VARIANTS}
-          initial="enter"
-          animate="center"
-          exit="exit"
-          transition={{ duration: ENTER_DURATION, ease: EASE_OUT }}
-          className={className}
-        >
-          {children}
-        </motion.div>
-      </AnimatePresence>
+    <Tabs.Content value={value} className="w-full">
+      {/* The padding and negative margin keep the panel the same width while
+          moving the clip edge 8px outside its border and ring shadow. */}
+      <div className="-mx-2 overflow-x-clip px-2">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={value}
+            custom={direction}
+            variants={reduceMotion ? FADE_VARIANTS : SLIDE_VARIANTS}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ duration: ENTER_DURATION, ease: EASE_OUT }}
+            className={className}
+          >
+            {children}
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </Tabs.Content>
   );
 };
