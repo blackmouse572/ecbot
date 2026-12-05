@@ -7,6 +7,8 @@ import { EmailWelcomeDto } from 'src/modules/email/dtos/email.welcome.dto';
 import { EmailTempPasswordDto } from 'src/modules/email/dtos/email.temp-password.dto';
 import { EmailVerificationDto } from 'src/modules/email/dtos/email.verification.dto';
 import { EmailVerifiedDto } from 'src/modules/email/dtos/email.verified.dto';
+import { EmailChangePasswordDto } from 'src/modules/email/dtos/email.change-password.dto';
+import { EmailAccountBannedDto } from 'src/modules/email/dtos/email.account-banned.dto';
 import { IEmailService } from 'src/modules/email/interfaces/email.service.interface';
 import { EmailAccountBlockedDto } from '../dtos/email.account-blocked.dto';
 import { EmailInvitationToWorkspaceDto } from '../dtos/email.invite-to-workspace.dto';
@@ -37,8 +39,10 @@ export class EmailService implements IEmailService {
 
     deleteChangePassword = () => this.delegate('deleteChangePassword');
 
-    sendChangePassword = (dto: EmailSendDto) =>
-        this.delegate('sendChangePassword', dto);
+    sendChangePassword = (
+        dto: EmailSendDto,
+        changePasswordDto?: EmailChangePasswordDto
+    ) => this.delegate('sendChangePassword', dto, changePasswordDto);
 
     importWelcome = () => this.delegate('importWelcome');
 
@@ -117,8 +121,10 @@ export class EmailService implements IEmailService {
     sendAccountBlocked = (dto: EmailSendDto, data: EmailAccountBlockedDto) =>
         this.delegate('sendAccountBlocked', dto, data);
 
-    sendAccountBanned = (dto: EmailSendDto) =>
-        this.delegate('sendAccountBanned', dto);
+    sendAccountBanned = (
+        dto: EmailSendDto,
+        accountBannedDto?: EmailAccountBannedDto
+    ) => this.delegate('sendAccountBanned', dto, accountBannedDto);
 
     sendLowTokenBalance = (dto: EmailSendDto, data: EmailLowTokenBalanceDto) =>
         this.delegate('sendLowTokenBalance', dto, data);

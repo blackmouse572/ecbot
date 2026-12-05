@@ -157,7 +157,10 @@ describe('VerificationUserController — email dispatch', () => {
             ENUM_SEND_EMAIL_PROCESS.EMAIL_VERIFIED,
             {
                 send: { email: 'c@d.com', name: 'C' },
-                data: { reference: 'ref-verify-1' },
+                data: {
+                    reference: 'ref-verify-1',
+                    language: undefined,
+                },
             },
             {
                 taskName: expect.stringMatching(
@@ -189,6 +192,7 @@ describe('VerificationUserController — email dispatch', () => {
                 data: {
                     mobileNumber: '+84123456789',
                     reference: 'ref-verify-mobile-1',
+                    language: undefined,
                 },
             },
             {

@@ -174,7 +174,10 @@ describe('AuthSharedController.changePassword', () => {
         expect(enqueue).toHaveBeenCalledWith(
             'email',
             ENUM_SEND_EMAIL_PROCESS.CHANGE_PASSWORD,
-            { send: { email: 'a@b.com', name: 'A' } },
+            {
+                send: { email: 'a@b.com', name: 'A' },
+                data: { language: undefined },
+            },
             {
                 taskName: expect.stringMatching(
                     /^CHANGE_PASSWORD-user-1-[0-9a-f-]{36}$/

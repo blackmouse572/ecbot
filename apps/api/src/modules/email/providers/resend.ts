@@ -9,6 +9,8 @@ import { EmailWelcomeDto } from 'src/modules/email/dtos/email.welcome.dto';
 import { EmailTempPasswordDto } from 'src/modules/email/dtos/email.temp-password.dto';
 import { EmailVerificationDto } from 'src/modules/email/dtos/email.verification.dto';
 import { EmailVerifiedDto } from 'src/modules/email/dtos/email.verified.dto';
+import { EmailChangePasswordDto } from 'src/modules/email/dtos/email.change-password.dto';
+import { EmailAccountBannedDto } from 'src/modules/email/dtos/email.account-banned.dto';
 import { ResendEmailService } from 'src/modules/resend/services/resend-email.service';
 import { ENUM_MESSAGE_LANGUAGE } from 'src/common/message/enums/message.enum';
 import { renderTemplate } from '../constraint/templates';
@@ -131,8 +133,11 @@ export class ResendProvider implements IEmailService {
         }
     }
 
-    async sendChangePassword({ name, email }: EmailSendDto): Promise<boolean> {
-        const copy = changePasswordEmailCopy(undefined, this.homeName);
+    async sendChangePassword(
+        { name, email }: EmailSendDto,
+        { language }: EmailChangePasswordDto = {}
+    ): Promise<boolean> {
+        const copy = changePasswordEmailCopy(language, this.homeName);
         return this.sendEmailTemplate(
             email,
             EmailSubject.ChangePassword,
@@ -141,6 +146,7 @@ export class ResendProvider implements IEmailService {
                 supportEmail: this.supportEmail,
                 homeUrl: this.homeUrl,
                 homeName: this.homeName,
+                language,
             },
             copy.subject
         );
@@ -258,9 +264,9 @@ export class ResendProvider implements IEmailService {
 
     async sendEmailVerified(
         { name, email }: EmailSendDto,
-        { reference }: EmailVerifiedDto
+        { reference, language }: EmailVerifiedDto
     ): Promise<boolean> {
-        const copy = emailVerifiedCopy(undefined, this.homeName);
+        const copy = emailVerifiedCopy(language, this.homeName);
         return this.sendEmailTemplate(
             email,
             EmailSubject.EmailVerified,
@@ -270,6 +276,7 @@ export class ResendProvider implements IEmailService {
                 supportEmail: this.supportEmail,
                 homeUrl: this.homeUrl,
                 homeName: this.homeName,
+                language,
             },
             copy.subject
         );
@@ -277,9 +284,9 @@ export class ResendProvider implements IEmailService {
 
     async sendMobileNumberVerified(
         { name, email }: EmailSendDto,
-        { reference, mobileNumber }: EmailMobileNumberVerifiedDto
+        { reference, mobileNumber, language }: EmailMobileNumberVerifiedDto
     ): Promise<boolean> {
-        const copy = mobileNumberVerifiedEmailCopy(undefined, this.homeName);
+        const copy = mobileNumberVerifiedEmailCopy(language, this.homeName);
         return this.sendEmailTemplate(
             email,
             EmailSubject.MobileNumberVerified,
@@ -290,6 +297,7 @@ export class ResendProvider implements IEmailService {
                 supportEmail: this.supportEmail,
                 homeUrl: this.homeUrl,
                 homeName: this.homeName,
+                language,
             },
             copy.subject
         );
@@ -416,8 +424,11 @@ export class ResendProvider implements IEmailService {
         );
     }
 
-    async sendAccountBanned({ name, email }: EmailSendDto): Promise<boolean> {
-        const copy = accountBannedEmailCopy(undefined, this.homeName);
+    async sendAccountBanned(
+        { name, email }: EmailSendDto,
+        { language }: EmailAccountBannedDto = {}
+    ): Promise<boolean> {
+        const copy = accountBannedEmailCopy(language, this.homeName);
         return this.sendEmailTemplate(
             email,
             EmailSubject.AccountBanned,
@@ -426,6 +437,7 @@ export class ResendProvider implements IEmailService {
                 supportEmail: this.supportEmail,
                 homeUrl: this.homeUrl,
                 homeName: this.homeName,
+                language,
             },
             copy.subject
         );

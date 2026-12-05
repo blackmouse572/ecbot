@@ -5,6 +5,8 @@ import { EmailSendDto } from 'src/modules/email/dtos/email.send.dto';
 import { EmailWelcomeDto } from 'src/modules/email/dtos/email.welcome.dto';
 import { EmailTempPasswordDto } from 'src/modules/email/dtos/email.temp-password.dto';
 import { EmailVerificationDto } from 'src/modules/email/dtos/email.verification.dto';
+import { EmailChangePasswordDto } from 'src/modules/email/dtos/email.change-password.dto';
+import { EmailAccountBannedDto } from 'src/modules/email/dtos/email.account-banned.dto';
 import { EmailVerifiedDto } from 'src/modules/email/dtos/email.verified.dto';
 import { EmailAccountBlockedDto } from '../dtos/email.account-blocked.dto';
 import { EmailInvitationToWorkspaceDto } from '../dtos/email.invite-to-workspace.dto';
@@ -19,7 +21,10 @@ export interface IEmailService {
     importChangePassword(): Promise<boolean>;
     getChangePassword(): Promise<GetTemplateCommandOutput>;
     deleteChangePassword(): Promise<boolean>;
-    sendChangePassword({ name, email }: EmailSendDto): Promise<boolean>;
+    sendChangePassword(
+        { name, email }: EmailSendDto,
+        changePasswordDto?: EmailChangePasswordDto
+    ): Promise<boolean>;
     importWelcome(): Promise<boolean>;
     getWelcome(): Promise<GetTemplateCommandOutput>;
     deleteWelcome(): Promise<boolean>;
@@ -77,7 +82,10 @@ export interface IEmailService {
         dto: EmailSendDto,
         data: EmailAccountBlockedDto
     ): Promise<boolean>;
-    sendAccountBanned(dto: EmailSendDto): Promise<boolean>;
+    sendAccountBanned(
+        dto: EmailSendDto,
+        accountBannedDto?: EmailAccountBannedDto
+    ): Promise<boolean>;
     sendLowTokenBalance(
         dto: EmailSendDto,
         data: EmailLowTokenBalanceDto
