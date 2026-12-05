@@ -439,6 +439,43 @@ describe('WorkspaceOwnerService', () => {
             expect(updated).toMatchObject({ name: 'New', slug: 'Old-Slug' });
         });
 
+        it('keeps the current avatar when no image or preset is sent', async () => {
+            const workspace = {
+                ...current(),
+                avatar: 'https://cdn.example.com/current.png',
+            };
+
+            const updated = await service.update(workspace, {
+                name: 'Old',
+                slug: 'Old-Slug',
+            });
+
+            expect(updated.avatar).toBe('https://cdn.example.com/current.png');
+        });
+
+        it('replaces the avatar with the picked generated preset', async () => {
+            const updated = await service.update(current(), {
+                name: 'Old',
+                slug: 'Old-Slug',
+                avatarSeed: 'aurora',
+            });
+
+            expect(updated.avatar).toContain('/loops/svg?seed=aurora');
+        });
+
+        it('lets an uploaded image win over a preset', async () => {
+            const updated = await service.update(current(), {
+                name: 'Old',
+                slug: 'Old-Slug',
+                avatarSeed: 'aurora',
+                image: 'https://public.example.com/uploaded.png',
+            });
+
+            expect(updated.avatar).toBe(
+                'https://public.example.com/uploaded.png'
+            );
+        });
+
         it('accepts a changed slug that is already slug-safe', async () => {
             const updated = await service.update(current(), {
                 name: 'Old',

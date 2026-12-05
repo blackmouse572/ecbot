@@ -1,5 +1,6 @@
 import { t } from "i18next";
-import zod from "zod";
+import { z } from "zod/v4";
+import { createWorkspaceAvatarSchema } from "@/libs/workspace-avatar";
 import { SLUG_MAX_LENGTH, SLUG_PATTERN } from "./constants";
 
 /**
@@ -9,12 +10,12 @@ import { SLUG_MAX_LENGTH, SLUG_PATTERN } from "./constants";
  * must be lowercase.
  */
 export const createWorkspaceEditSchema = (currentSlug: string) =>
-  zod.object({
-    name: zod
+  z.object({
+    name: z
       .string()
       .min(1, t("errors.required"))
       .max(255, t("errors.maxLength", { maxLength: 255 })),
-    slug: zod
+    slug: z
       .string()
       .min(1, t("errors.required"))
       .max(
@@ -25,20 +26,9 @@ export const createWorkspaceEditSchema = (currentSlug: string) =>
         (slug) => slug === currentSlug || SLUG_PATTERN.test(slug),
         t("errors.slug"),
       ),
-    avatar: zod
-      .object({
-        file: zod
-          .instanceof(File)
-          .refine(
-            (file) => file.size <= 1024 * 1024 * 5,
-            t("errors.maxFileSize", { maxFileSize: 5 }),
-          )
-          .optional(),
-        url: zod.string(),
-      })
-      .optional(),
+    avatar: createWorkspaceAvatarSchema(),
   });
 
-export type WorkspaceEditFormData = zod.infer<
+export type WorkspaceEditFormData = z.infer<
   ReturnType<typeof createWorkspaceEditSchema>
 >;

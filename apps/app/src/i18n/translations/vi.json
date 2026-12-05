@@ -2049,7 +2049,13 @@
     },
     "avatar": {
       "custom": "Ảnh đại diện tùy chỉnh",
-      "default": "Ảnh đại diện mặc định"
+      "default": "Ảnh đại diện mặc định",
+      "system": "Ảnh đại diện hệ thống",
+      "preview": "Xem trước ảnh đại diện",
+      "upload": "Tải ảnh lên",
+      "hint": "JPG, PNG hoặc WebP, tối đa 5 MB.",
+      "presets": "Hoặc chọn ảnh tạo sẵn",
+      "preset": "Ảnh đại diện {{index}}"
     },
     "notFound": {
       "title": "Không tìm thấy workspace",

@@ -175,7 +175,9 @@ export class WorkspaceController {
             file: image.buffer,
             size: image.size,
         });
-        return uploaded.completedUrl;
+        // The CDN is the public host; completedUrl points at the bucket's S3
+        // API host, which is not where an avatar is served.
+        return uploaded.cdnUrl ?? uploaded.completedUrl;
     }
 
     @WorkSpaceOwnerGetListDoc()
@@ -366,9 +368,12 @@ export class WorkspaceController {
                 message: 'workspace.error.userNotOwner',
             });
         }
+        // Only pass an image when this request uploaded one: an undefined
+        // image lets the service keep the current avatar, or switch to the
+        // chosen preset.
         const avatarUrl = image
             ? await this.uploadAvatarImage(image, userId)
-            : workspace.avatar;
+            : undefined;
         await this.workSpaceService.update(workspace, {
             ...body,
             image: avatarUrl,
@@ -389,7 +394,7 @@ export class WorkspaceController {
                 new: {
                     name: body.name,
                     slug: body.slug,
-                    avatar: avatarUrl,
+                    avatar: workspace.avatar,
                     // owner: body.owner,
                 },
             },

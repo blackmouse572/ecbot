@@ -8,6 +8,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({
   create: (async () => ({})) as (body: unknown) => Promise<unknown>,
   success: [] as string[],
+  bodies: [] as Record<string, unknown>[],
 }));
 const toast = vi.hoisted(() => ({
   error: vi.fn(),
@@ -16,7 +17,10 @@ const toast = vi.hoisted(() => ({
 
 vi.mock("@/hooks/api/workspace", () => ({
   useCreateWorkspace: () => ({
-    mutateAsync: (body: unknown) => state.create(body),
+    mutateAsync: (body: unknown) => {
+      state.bodies.push(body as Record<string, unknown>);
+      return state.create(body);
+    },
   }),
 }));
 
@@ -44,6 +48,10 @@ vi.mock("@/components/modals", () => {
   };
 });
 
+import {
+  WORKSPACE_AVATAR_PRESETS,
+  defaultWorkspaceAvatarSeed,
+} from "@/libs/workspace-avatar";
 import { OnboardCreateForm } from "./onboard-create-form";
 
 const submit = (container: HTMLElement) => {
@@ -65,6 +73,7 @@ describe("OnboardCreateForm", () => {
     toast.error.mockReset();
     toast.success.mockReset();
     state.success = [];
+    state.bodies = [];
   });
 
   it("opens the new workspace after creating it", async () => {
@@ -75,6 +84,45 @@ describe("OnboardCreateForm", () => {
 
     await waitFor(() => expect(state.success).toEqual(["/kunmart"]));
     expect(toast.success).toHaveBeenCalled();
+  });
+
+  it("picks a generated avatar by default", async () => {
+    state.create = async () => ({ data: { data: { slug: "kunmart" } } });
+    const { container } = renderForm();
+
+    submit(container);
+
+    await waitFor(() => expect(state.bodies).toHaveLength(1));
+    expect(state.bodies[0]).toMatchObject({
+      avatarSeed: defaultWorkspaceAvatarSeed("kunmart"),
+    });
+    expect(state.bodies[0].image).toBeUndefined();
+  });
+
+  it("sends the picked preset instead of the default", async () => {
+    state.create = async () => ({ data: { data: { slug: "kunmart" } } });
+    const { container } = renderForm();
+
+    fireEvent.click(screen.getByLabelText("Avatar 3"));
+    submit(container);
+
+    await waitFor(() => expect(state.bodies).toHaveLength(1));
+    expect(state.bodies[0].avatarSeed).toBe(WORKSPACE_AVATAR_PRESETS[2]);
+  });
+
+  it("sends an uploaded image and no preset", async () => {
+    state.create = async () => ({ data: { data: { slug: "kunmart" } } });
+    const { container } = renderForm();
+    const file = new File(["avatar"], "avatar.png", { type: "image/png" });
+
+    fireEvent.change(container.querySelector('input[type="file"]')!, {
+      target: { files: [file] },
+    });
+    submit(container);
+
+    await waitFor(() => expect(state.bodies).toHaveLength(1));
+    expect(state.bodies[0].image).toBe(file);
+    expect(state.bodies[0].avatarSeed).toBeUndefined();
   });
 
   it("shows the API's reason when creating fails", async () => {
