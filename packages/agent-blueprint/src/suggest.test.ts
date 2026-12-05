@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
-  EMPTY_SUGGESTION, applySuggestion, buildExtractFields, buildSuggestQuestions, confidenceLevel, readSuggestAnswers,
+  EMPTY_SUGGESTION,
+  applySuggestion,
+  buildExtractFields,
+  buildSuggestQuestions,
+  confidenceLevel,
+  readSuggestAnswers,
 } from "./suggest";
 import { agentProfileSchema } from "./profile";
 
@@ -9,10 +14,12 @@ describe("buildSuggestQuestions", () => {
     const q = buildSuggestQuestions();
     const businessType = q.business_type as { type: string; criteria: object };
     expect(businessType.type).toBe("choice");
-    expect(Object.keys(businessType.criteria)).toHaveLength(22);
+    expect(Object.keys(businessType.criteria)).toHaveLength(23);
     const goalTakeOrders = q["goal__take_orders"] as { type: string };
     expect(goalTakeOrders.type).toBe("noul");
-    const ruleNoMedicalAdvice = q["rule__no_medical_advice"] as { type: string };
+    const ruleNoMedicalAdvice = q["rule__no_medical_advice"] as {
+      type: string;
+    };
     expect(ruleNoMedicalAdvice.type).toBe("noul");
     expect(JSON.stringify(q)).not.toContain("—");
   });
@@ -30,15 +37,26 @@ describe("buildSuggestQuestions", () => {
     expect(fields.opening_hours).toContain("opening hours");
     expect(fields.offerings).toContain("products, dishes or services");
     expect(Object.keys(fields)).toEqual([
-      "business_name", "opening_hours", "address", "offerings", "delivery", "payment_methods",
+      "business_name",
+      "opening_hours",
+      "address",
+      "offerings",
+      "delivery",
+      "payment_methods",
     ]);
   });
 
   it("uses the withArticle helper for business_type criteria", () => {
     const q = buildSuggestQuestions();
-    const businessTypeCriteria = (q.business_type as { criteria: Record<string, string> }).criteria;
-    expect(businessTypeCriteria.ecommerce).toBe("An online shop talking to customers");
-    expect(businessTypeCriteria.beauty).toBe("A beauty salon or spa talking to customers");
+    const businessTypeCriteria = (
+      q.business_type as { criteria: Record<string, string> }
+    ).criteria;
+    expect(businessTypeCriteria.ecommerce).toBe(
+      "An online shop talking to customers",
+    );
+    expect(businessTypeCriteria.beauty).toBe(
+      "A beauty salon or spa talking to customers",
+    );
   });
 });
 
@@ -57,7 +75,11 @@ describe("readSuggestAnswers", () => {
   });
 
   it("rejects a choice that is not a known id", () => {
-    expect(readSuggestAnswers({ business_type: { type: "choice", choice: "casino", confidence: 1 } }).businessType).toBeNull();
+    expect(
+      readSuggestAnswers({
+        business_type: { type: "choice", choice: "casino", confidence: 1 },
+      }).businessType,
+    ).toBeNull();
   });
 
   it("returns EMPTY_SUGGESTION when answers is null without throwing", () => {
@@ -119,10 +141,13 @@ describe("readSuggestAnswers: texts", () => {
   });
 
   it("cuts a text to the profile's limits", () => {
-    const s = readSuggestAnswers({}, {
-      business_name: "x".repeat(500),
-      offerings: "y".repeat(5000),
-    });
+    const s = readSuggestAnswers(
+      {},
+      {
+        business_name: "x".repeat(500),
+        offerings: "y".repeat(5000),
+      },
+    );
     expect(s.texts.business_name).toHaveLength(120);
     expect(s.texts.offerings).toHaveLength(1000);
   });
@@ -130,28 +155,50 @@ describe("readSuggestAnswers: texts", () => {
 
 describe("applySuggestion", () => {
   it("fills the name and the facts the business type asks for", () => {
-    const p = applySuggestion({
-      ...EMPTY_SUGGESTION,
-      businessType: { value: "beauty", confidence: 0.95 },
-      texts: { business_name: "Lan Spa", offerings: "Gội đầu 80k", address: "12 Lê Lợi", delivery: "Ship toàn quốc" },
-    }, "vi")!;
+    const p = applySuggestion(
+      {
+        ...EMPTY_SUGGESTION,
+        businessType: { value: "beauty", confidence: 0.95 },
+        texts: {
+          business_name: "Lan Spa",
+          offerings: "Gội đầu 80k",
+          address: "12 Lê Lợi",
+          delivery: "Ship toàn quốc",
+        },
+      },
+      "vi",
+    )!;
     expect(p.businessName).toBe("Lan Spa");
-    expect(p.facts).toEqual({ services_prices: "Gội đầu 80k", address: "12 Lê Lợi" });
+    expect(p.facts).toEqual({
+      services_prices: "Gội đầu 80k",
+      address: "12 Lê Lợi",
+    });
   });
 
   it("returns null when the business type is not confident enough", () => {
     expect(applySuggestion(EMPTY_SUGGESTION, "vi")).toBeNull();
-    expect(applySuggestion({ ...EMPTY_SUGGESTION, businessType: { value: "beauty", confidence: 0.4 } }, "vi")).toBeNull();
+    expect(
+      applySuggestion(
+        {
+          ...EMPTY_SUGGESTION,
+          businessType: { value: "beauty", confidence: 0.4 },
+        },
+        "vi",
+      ),
+    ).toBeNull();
   });
 
   it("starts from the preset and adds likely goals and rules", () => {
-    const p = applySuggestion({
-      ...EMPTY_SUGGESTION,
-      businessType: { value: "beauty", confidence: 0.95 },
-      personality: { value: "premium", confidence: 0.8 },
-      goals: { take_orders: 0.9, qualify_leads: 0.2, manage_schedule: 0.99 },
-      rules: { no_competitors: 0.6 },
-    }, "vi")!;
+    const p = applySuggestion(
+      {
+        ...EMPTY_SUGGESTION,
+        businessType: { value: "beauty", confidence: 0.95 },
+        personality: { value: "premium", confidence: 0.8 },
+        goals: { take_orders: 0.9, qualify_leads: 0.2, manage_schedule: 0.99 },
+        rules: { no_competitors: 0.6 },
+      },
+      "vi",
+    )!;
     expect(p.businessType).toBe("beauty");
     expect(p.goals).toContain("book_appointments");
     expect(p.goals).toContain("take_orders");

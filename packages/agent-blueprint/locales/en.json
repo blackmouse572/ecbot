@@ -284,6 +284,10 @@
     },
     "personal_crm": {
       "difference": "Remember birthdays, note how we met, remind me to follow up after 2 weeks"
+    },
+    "other": {
+      "businessName": "My Shop",
+      "difference": "Clear answers, confirm details before acting, hand off when unsure"
     }
   },
   "types": {
@@ -308,7 +312,8 @@
     "personal_email": "Email assistant",
     "personal_tasks": "Tasks & reminders",
     "personal_research": "Research assistant",
-    "personal_crm": "Personal CRM"
+    "personal_crm": "Personal CRM",
+    "other": "Other"
   },
   "goals": {
     "answer_questions": "Answer questions about products and prices",
