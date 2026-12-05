@@ -1,12 +1,14 @@
 import {
   buildQuestionGroups,
   createProfile,
+  getBusinessType,
   newAgentQuestionGroups,
   prefillFromText,
   readAnswer,
   writeAnswer,
   type AgentProfile,
   type AgentSuggestion,
+  type BusinessTypeId,
   type Question,
   type QuestionGroup,
 } from "@repo/agent-blueprint";
@@ -192,6 +194,19 @@ const KEEP_PRESET_ON_SKIP = new Set<string>([
   "handoffWhen",
 ]);
 
+// The new type re-seeds these from its preset, so their old answers no longer
+// apply. Everything else the owner answered is theirs, not the type's.
+const RESET_ON_TYPE_CHANGE = [
+  "goals",
+  "rules",
+  "collect",
+  "handoffWhen",
+  "placedOrders",
+  "unsure",
+  "followUpQuestions",
+  "afterHours",
+] as const;
+
 const addOnce = (list: string[], id: string) =>
   list.includes(id) ? list : [...list, id];
 
@@ -259,11 +274,30 @@ export function builderReducer(
         action.question.id === "difference" && typeof action.value === "string"
           ? prefillFromText(written, action.value)
           : written;
-      // A new business type brings new presets and questions, so only the
-      // type itself stays answered.
-      const answered = typeChanged
-        ? ["businessType"]
-        : addOnce(state.answered, action.question.id);
+      let answered = addOnce(state.answered, action.question.id);
+      if (typeChanged) {
+        // Keep the answers that do not depend on the type, so editing the
+        // type does not walk the owner through the whole form again. Only the
+        // preset-driven questions are asked anew.
+        const wasPersonal = getBusinessType(
+          state.profile.businessType,
+        ).personal;
+        const isPersonal = getBusinessType(
+          action.value as BusinessTypeId,
+        ).personal;
+        const reset = new Set<string>(RESET_ON_TYPE_CHANGE);
+        if (wasPersonal !== isPersonal) {
+          // The same question means a business name or the owner's name, and
+          // these only exist for one side of that switch.
+          reset.add("businessName");
+          reset.add("channels");
+          reset.add("openingHours");
+        }
+        answered = addOnce(
+          state.answered.filter((id) => !reset.has(id)),
+          "businessType",
+        );
+      }
       return { ...state, profile, answered, editing: null };
     }
     case "skip": {

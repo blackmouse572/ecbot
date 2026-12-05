@@ -284,6 +284,10 @@
     },
     "personal_crm": {
       "difference": "Nhớ ngày sinh nhật, ghi lại nơi quen biết, nhắc tôi hỏi thăm sau 2 tuần"
+    },
+    "other": {
+      "businessName": "Cửa hàng của tôi",
+      "difference": "Trả lời rõ ràng, xác nhận thông tin trước khi làm, chuyển cho tôi khi chưa chắc"
     }
   },
   "types": {
@@ -308,7 +312,8 @@
     "personal_email": "Trợ lý email",
     "personal_tasks": "Công việc & nhắc nhở",
     "personal_research": "Trợ lý nghiên cứu",
-    "personal_crm": "CRM cá nhân"
+    "personal_crm": "CRM cá nhân",
+    "other": "Khác"
   },
   "goals": {
     "answer_questions": "Trả lời câu hỏi về sản phẩm và giá",
