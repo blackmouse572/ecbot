@@ -223,7 +223,8 @@ export class VerificationEmailController {
         @Body(new RequestEmailPipe())
         { email, id, otp }: VerificationVerifyEmailRequestDto,
         @Req() request: IRequestApp,
-        @Res({ passthrough: true }) res: ExpressResponse
+        @Res({ passthrough: true }) res: ExpressResponse,
+        @Headers('x-custom-lang') language?: string
     ): Promise<IResponse<AuthLoginResponseDto> | void> {
         const [verificationTask, userTask] = await Promise.allSettled([
             this.verificationService.findOneActiveLatestEmailByUser(id, email),
@@ -316,7 +317,7 @@ export class VerificationEmailController {
                     ENUM_SEND_EMAIL_PROCESS.EMAIL_VERIFIED,
                     {
                         send: { email: user.email, name: user.name },
-                        data: { reference: verification.reference },
+                        data: { reference: verification.reference, language },
                     },
                     {
                         taskName: `${ENUM_SEND_EMAIL_PROCESS.EMAIL_VERIFIED}-${user.id}-${randomUUID()}`,

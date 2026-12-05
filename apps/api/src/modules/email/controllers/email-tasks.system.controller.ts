@@ -20,7 +20,10 @@ export class EmailTasksSystemController {
                 await this.emailService.sendWelcome(dto.send, dto.data as any);
                 break;
             case ENUM_SEND_EMAIL_PROCESS.CHANGE_PASSWORD:
-                await this.emailService.sendChangePassword(dto.send);
+                await this.emailService.sendChangePassword(
+                    dto.send,
+                    dto.data as any
+                );
                 break;
             case ENUM_SEND_EMAIL_PROCESS.TEMPORARY_PASSWORD:
                 await this.emailService.sendTempPassword(

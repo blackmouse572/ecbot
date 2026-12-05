@@ -28,7 +28,10 @@ export class EmailTaskController {
                 await this.sendWelcomeUnlessConnected(dto);
                 break;
             case ENUM_SEND_EMAIL_PROCESS.CHANGE_PASSWORD:
-                await this.emailService.sendChangePassword(dto.send);
+                await this.emailService.sendChangePassword(
+                    dto.send,
+                    dto.data as any
+                );
                 break;
             case ENUM_SEND_EMAIL_PROCESS.TEMPORARY_PASSWORD:
                 await this.emailService.sendTempPassword(
@@ -76,7 +79,10 @@ export class EmailTaskController {
                 );
                 break;
             case ENUM_SEND_EMAIL_PROCESS.ACCOUNT_BANNED:
-                await this.emailService.sendAccountBanned(dto.send);
+                await this.emailService.sendAccountBanned(
+                    dto.send,
+                    dto.data as any
+                );
                 break;
             case ENUM_SEND_EMAIL_PROCESS.HANDOFF:
                 await this.emailService.sendHandoff(dto.send, dto.data as any);

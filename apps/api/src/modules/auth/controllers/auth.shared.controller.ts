@@ -7,6 +7,7 @@ import {
     Body,
     Controller,
     ForbiddenException,
+    Headers,
     HttpCode,
     HttpStatus,
     InternalServerErrorException,
@@ -189,7 +190,8 @@ export class AuthSharedController {
     async changePassword(
         @Body() body: AuthChangePasswordRequestDto,
         @AuthJwtPayload<IAuthJwtAccessTokenPayload>('user')
-        userFromPayload: string
+        userFromPayload: string,
+        @Headers('x-custom-lang') language?: string
     ): Promise<void> {
         let user = await this.userService.findOneById(userFromPayload);
 
@@ -278,7 +280,10 @@ export class AuthSharedController {
                 .enqueue(
                     'email',
                     ENUM_SEND_EMAIL_PROCESS.CHANGE_PASSWORD,
-                    { send: { email: user.email, name: user.name } },
+                    {
+                        send: { email: user.email, name: user.name },
+                        data: { language },
+                    },
                     {
                         taskName: `${ENUM_SEND_EMAIL_PROCESS.CHANGE_PASSWORD}-${user.id}-${randomUUID()}`,
                     }

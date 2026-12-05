@@ -259,7 +259,10 @@ describe('UserAdminController.updateStatus', () => {
         expect(enqueue).toHaveBeenCalledWith(
             'email',
             ENUM_SEND_EMAIL_PROCESS.ACCOUNT_BANNED,
-            { send: { email: 'target@x.com', name: 'Target' } },
+            {
+                send: { email: 'target@x.com', name: 'Target' },
+                data: { language: undefined },
+            },
             {
                 taskName: expect.stringMatching(
                     /^ACCOUNT_BANNED-user-2-[0-9a-f-]{36}$/

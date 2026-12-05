@@ -401,7 +401,10 @@ describe('ResetPasswordPublicController — email dispatch', () => {
         expect(enqueue).toHaveBeenCalledWith(
             'email',
             ENUM_SEND_EMAIL_PROCESS.CHANGE_PASSWORD,
-            { send: { email: 'c@d.com', name: 'C' } },
+            {
+                send: { email: 'c@d.com', name: 'C' },
+                data: { language: undefined },
+            },
             {
                 taskName: expect.stringMatching(
                     /^CHANGE_PASSWORD-user-2-[0-9a-f-]{36}$/

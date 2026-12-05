@@ -469,7 +469,8 @@ export class UserAdminController {
         user: UserEntity,
         @Body() { status }: UserUpdateStatusRequestDto,
         @AuthJwtPayload<IAuthJwtRefreshTokenPayload>()
-        { user: userFromPayload }: IAuthJwtRefreshTokenPayload
+        { user: userFromPayload }: IAuthJwtRefreshTokenPayload,
+        @Headers('x-custom-lang') language?: string
     ): Promise<IResponse<void>> {
         if (user.status === ENUM_USER_STATUS.BLOCKED) {
             throw new BadRequestException({
@@ -508,6 +509,7 @@ export class UserAdminController {
                         ENUM_SEND_EMAIL_PROCESS.ACCOUNT_BANNED,
                         {
                             send: { email: user.email, name: user.name },
+                            data: { language },
                         },
                         {
                             taskName: `${ENUM_SEND_EMAIL_PROCESS.ACCOUNT_BANNED}-${user.id}-${randomUUID()}`,

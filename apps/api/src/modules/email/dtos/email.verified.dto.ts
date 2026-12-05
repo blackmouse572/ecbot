@@ -3,4 +3,5 @@ import { EmailVerificationDto } from 'src/modules/email/dtos/email.verification.
 
 export class EmailVerifiedDto extends PickType(EmailVerificationDto, [
     'reference',
+    'language',
 ] as const) {}
