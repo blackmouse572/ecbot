@@ -1,3 +1,4 @@
+import { EASE_IN_OUT, EASE_OUT } from "@/libs/motion";
 import type { ChatToolCall } from "@/types/chat-message";
 import { IconCircleX, IconLoader2 } from "@tabler/icons-react";
 import { clx } from "@medusajs/ui";
@@ -7,8 +8,6 @@ import { useTranslation } from "react-i18next";
 import {
   BUILT_IN_TOOL_NAMES,
   CHAT_ACCORDION_DURATION,
-  CHAT_EASE_IN_OUT,
-  CHAT_EASE_OUT,
   CHAT_SHIFT_DURATION,
   TOOL_STEP_ICONS,
   TRACE_ICON,
@@ -150,7 +149,7 @@ export const ToolTraceStep: FC<Props> = ({ call, elapsedMs }) => {
               layout={reduce ? false : "position"}
               transition={{
                 duration: CHAT_SHIFT_DURATION,
-                ease: CHAT_EASE_IN_OUT,
+                ease: EASE_IN_OUT,
               }}
               className="text-ui-fg-base min-w-0 truncate font-sans"
             >
@@ -181,7 +180,7 @@ export const ToolTraceStep: FC<Props> = ({ call, elapsedMs }) => {
             exit={{ height: 0, opacity: 0 }}
             transition={{
               duration: reduce ? 0 : CHAT_ACCORDION_DURATION,
-              ease: CHAT_EASE_OUT,
+              ease: EASE_OUT,
             }}
           >
             <ToolTraceDetail call={call} id={detailId} />

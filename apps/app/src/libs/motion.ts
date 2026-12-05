@@ -8,3 +8,9 @@
  */
 export const ENTER_LIFT_180 =
   "transition-[opacity,translate] duration-[180ms] ease-out starting:opacity-0 starting:translate-y-1.5 motion-reduce:starting:translate-y-0";
+
+/** The `--ease-out` token as numbers, for motion transitions. */
+export const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+
+/** The `--ease-in-out` token as numbers, for motion transitions. */
+export const EASE_IN_OUT = [0.77, 0, 0.175, 1] as const;

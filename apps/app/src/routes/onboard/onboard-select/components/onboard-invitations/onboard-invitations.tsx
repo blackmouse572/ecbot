@@ -4,12 +4,10 @@ import {
 } from "@/components/invitations/use-my-invitation-actions";
 import { getAvatarFallback } from "@/components/utils/avatar-fallback";
 import { useMyInvitations } from "@/hooks/api/workspace-member";
+import { EASE_OUT } from "@/libs/motion";
 import { Avatar, Button, Text } from "@medusajs/ui";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useTranslation } from "react-i18next";
-
-// Same curve as the `ease-out` token; motion needs the numbers.
-const EASE_OUT = [0.23, 1, 0.32, 1];
 
 /**
  * One card per pending invitation, so an invited person joins with the role
