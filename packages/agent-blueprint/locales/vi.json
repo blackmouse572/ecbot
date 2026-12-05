@@ -16,6 +16,7 @@
     "done": "Đã xong. Hãy kích hoạt agent khi bạn thấy hài lòng.",
     "finish": "Kích hoạt agent",
     "finished": "Agent đã được kích hoạt và sẽ trả lời khách trên mọi kênh được gắn với agent. Bạn có thể sửa bất kỳ câu trả lời nào ở trên.",
+    "viewAgent": "Xem agent",
     "tryAgent": "Trò chuyện với {{name}}",
     "yourAgent": "agent của bạn",
     "promptTab": "Prompt",
