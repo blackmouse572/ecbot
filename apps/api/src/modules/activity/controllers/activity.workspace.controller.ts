@@ -61,20 +61,17 @@ export class ActivityWorkspaceController {
         @PaginationQueryFilterEqual('user') _user?: Record<string, any>,
         @PaginationQueryFilterEqual('by') _by?: Record<string, any>
     ): Promise<IResponsePaging<ActivityListResponseDto>> {
+        // `_user` and `_by` arrive as `{ [field]: { $eq: value } }` from
+        // the equal pipe; spread them in rather than nesting each under its
+        // own key.
         const find: Record<string, any> = {
             ..._search,
             ..._action,
             ..._subject,
+            ..._user,
+            ..._by,
             workspace: workspace.id,
         };
-
-        if (_user) {
-            find.user = _user;
-        }
-
-        if (_by) {
-            find.by = _by;
-        }
 
         let userHistories: IActivityDoc[];
 
