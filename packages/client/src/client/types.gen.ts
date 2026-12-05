@@ -420,6 +420,10 @@ export type WorkSpaceCreateRequestDto = {
      * Image file to upload
      */
     image?: Blob | File;
+    /**
+     * Seed of a system-generated avatar preset. Ignored when an image is uploaded.
+     */
+    avatarSeed?: string;
 };
 
 export type WorkSpaceUpdateRequestDto = {
@@ -432,6 +436,10 @@ export type WorkSpaceUpdateRequestDto = {
      * Image file to upload
      */
     image?: Blob | File;
+    /**
+     * Seed of a system-generated avatar preset. Ignored when an image is uploaded.
+     */
+    avatarSeed?: string;
 };
 
 export type WorkSpaceInviteMemberRequestDto = {

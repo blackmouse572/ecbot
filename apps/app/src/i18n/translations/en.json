@@ -1996,7 +1996,13 @@
     },
     "avatar": {
       "custom": "Custom avatar",
-      "default": "Default avatar"
+      "default": "Default avatar",
+      "system": "System avatar",
+      "preview": "Avatar preview",
+      "upload": "Upload an image",
+      "hint": "JPG, PNG or WebP, up to 5 MB.",
+      "presets": "Or pick a generated avatar",
+      "preset": "Avatar {{index}}"
     },
     "notFound": {
       "title": "Workspace not found",

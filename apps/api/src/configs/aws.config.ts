@@ -1,8 +1,26 @@
 import { registerAs } from '@nestjs/config';
 
-export default registerAs(
-    'aws',
-    (): Record<string, any> => ({
+/**
+ * Object link host for a bucket. A custom endpoint (R2, MinIO) is path-style,
+ * so the bucket is part of the URL; the AWS default is virtual-host style.
+ * Building the AWS host for a custom endpoint produced links to
+ * `<bucket>.s3.auto.amazonaws.com`, a host that does not resolve.
+ */
+export const buildS3BaseUrl = (
+    bucket: string,
+    region?: string,
+    endpoint?: string
+): string =>
+    endpoint
+        ? `${endpoint.replace(/\/+$/, '')}/${bucket}`
+        : `https://${bucket}.s3.${region}.amazonaws.com`;
+
+export default registerAs('aws', (): Record<string, any> => {
+    const publicBucket = process.env.AWS_S3_PUBLIC_BUCKET ?? 'bucketPublic';
+    const privateBucket =
+        process.env.AWS_S3_PRIVATE_BUCKET ?? 'bucketPrivate';
+
+    return {
         s3: {
             presignExpired: 30 * 60, // 30 mins
             config: {
@@ -11,10 +29,14 @@ export default registerAs(
                         key: process.env.AWS_S3_PUBLIC_CREDENTIAL_KEY,
                         secret: process.env.AWS_S3_PUBLIC_CREDENTIAL_SECRET,
                     },
-                    bucket: process.env.AWS_S3_PUBLIC_BUCKET ?? 'bucketPublic',
+                    bucket: publicBucket,
                     region: process.env.AWS_S3_PUBLIC_REGION,
                     endpoint: process.env.AWS_S3_PUBLIC_ENDPOINT,
-                    baseUrl: `https://${process.env.AWS_S3_PUBLIC_BUCKET}.s3.${process.env.AWS_S3_PUBLIC_REGION}.amazonaws.com`,
+                    baseUrl: buildS3BaseUrl(
+                        publicBucket,
+                        process.env.AWS_S3_PUBLIC_REGION,
+                        process.env.AWS_S3_PUBLIC_ENDPOINT
+                    ),
                     cdnUrl: process.env.AWS_S3_PUBLIC_CDN
                         ? `https://${process.env.AWS_S3_PUBLIC_CDN}`
                         : undefined,
@@ -24,11 +46,14 @@ export default registerAs(
                         key: process.env.AWS_S3_PRIVATE_CREDENTIAL_KEY,
                         secret: process.env.AWS_S3_PRIVATE_CREDENTIAL_SECRET,
                     },
-                    bucket:
-                        process.env.AWS_S3_PRIVATE_BUCKET ?? 'bucketPrivate',
+                    bucket: privateBucket,
                     region: process.env.AWS_S3_PRIVATE_REGION,
                     endpoint: process.env.AWS_S3_PRIVATE_ENDPOINT,
-                    baseUrl: `https://${process.env.AWS_S3_PRIVATE_BUCKET}.s3.${process.env.AWS_S3_PRIVATE_REGION}.amazonaws.com`,
+                    baseUrl: buildS3BaseUrl(
+                        privateBucket,
+                        process.env.AWS_S3_PRIVATE_REGION,
+                        process.env.AWS_S3_PRIVATE_ENDPOINT
+                    ),
                     cdnUrl: process.env.AWS_S3_PRIVATE_CDN
                         ? `https://${process.env.AWS_S3_PRIVATE_CDN}`
                         : undefined,
@@ -50,5 +75,5 @@ export default registerAs(
             region: process.env.AWS_PINPOINT_REGION,
             applicationId: process.env.AWS_PINPOINT_APPLICATION_ID,
         },
-    })
-);
+    };
+});

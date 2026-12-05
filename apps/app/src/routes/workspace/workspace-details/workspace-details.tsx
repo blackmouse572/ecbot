@@ -5,6 +5,7 @@ import {
   workspaceQueryKeys,
 } from "@/hooks/api/workspace";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
+import { isSystemWorkspaceAvatar } from "@/libs/workspace-avatar";
 import { ROUTES } from "@/routes/constants";
 import { PencilSquare, Trash } from "@medusajs/icons";
 import {
@@ -169,9 +170,11 @@ export const WorkspaceDetails = () => {
                   className="size-8"
                 />
                 <Text className="text-ui-fg-base text-sm">
-                  {workspace.avatar
-                    ? t("workspace.avatar.custom")
-                    : t("workspace.avatar.default")}
+                  {!workspace.avatar
+                    ? t("workspace.avatar.default")
+                    : isSystemWorkspaceAvatar(workspace.avatar)
+                      ? t("workspace.avatar.system")
+                      : t("workspace.avatar.custom")}
                 </Text>
               </div>
             </div>

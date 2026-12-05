@@ -34,11 +34,21 @@ describe('WorkspaceOwnerService', () => {
     const mockWorkspaceRepository = {
         findOne: jest.fn(),
         getTotal: jest.fn(),
+        create: jest.fn(async (entity: unknown) => entity),
         updateEntity: jest.fn(async (_where: unknown, data: unknown) => data),
     };
     const mockWorkspaceMemberRepository = {
         create: jest.fn(),
         findActiveByWorkspace: jest.fn(),
+    };
+    const mockSession = {
+        begin: jest.fn().mockResolvedValue(undefined),
+        commit: jest.fn().mockResolvedValue(undefined),
+        rollback: jest.fn().mockResolvedValue(undefined),
+    };
+    const mockEntityManager = {
+        getReference: jest.fn((_e: unknown, id: string) => ({ id })),
+        fork: jest.fn(() => mockSession),
     };
     const mockConfigService = {
         get: jest.fn((key: string) =>
@@ -49,7 +59,13 @@ describe('WorkspaceOwnerService', () => {
     const mockRoleService = {
         findOne: jest.fn(),
         isWorkspaceOwnerRole: jest.fn(),
+        createWorkspaceOwnerRole: jest
+            .fn()
+            .mockResolvedValue({ id: 'owner-role' }),
+        createManyWithWorkspace: jest.fn().mockResolvedValue([]),
     };
+    const mockKnowledgeBaseService = { create: jest.fn() };
+    const mockCustomerTagService = { create: jest.fn() };
     const mockInvitationService = {
         checkExistingInvitation: jest.fn(),
         create: jest.fn().mockResolvedValue({ id: 'invitation-new' }),
@@ -66,7 +82,7 @@ describe('WorkspaceOwnerService', () => {
                 },
                 {
                     provide: EntityManager,
-                    useValue: { getReference: jest.fn((_e, id) => ({ id })) },
+                    useValue: mockEntityManager,
                 },
                 {
                     provide: WorkSpaceRepository,
@@ -88,8 +104,8 @@ describe('WorkspaceOwnerService', () => {
                 { provide: RoleService, useValue: mockRoleService },
                 { provide: InvitationService, useValue: mockInvitationService },
                 { provide: WorkspaceSeatQuotaService, useValue: mockSeatQuota },
-                { provide: KnowledgeBaseService, useValue: {} },
-                { provide: CustomerTagService, useValue: {} },
+                { provide: KnowledgeBaseService, useValue: mockKnowledgeBaseService },
+                { provide: CustomerTagService, useValue: mockCustomerTagService },
             ],
         }).compile();
 
@@ -102,6 +118,27 @@ describe('WorkspaceOwnerService', () => {
         mockJwtService.sign.mockReturnValue('signed-jwt');
         mockInvitationService.create.mockResolvedValue({
             id: 'invitation-new',
+        });
+    });
+
+    describe('create', () => {
+        const owner = { id: ownerId } as any;
+
+        it('stores the picked generated preset', async () => {
+            const created = await service.create(owner, {
+                name: 'Acme',
+                avatarSeed: 'aurora',
+            } as any);
+
+            expect(created.avatar).toContain('/loops/svg?seed=aurora');
+        });
+
+        it('falls back to a generated avatar from the slug', async () => {
+            const created = await service.create(owner, {
+                name: 'Acme',
+            } as any);
+
+            expect(created.avatar).toContain('/loops/svg?seed=acme');
         });
     });
 
@@ -437,6 +474,43 @@ describe('WorkspaceOwnerService', () => {
             });
 
             expect(updated).toMatchObject({ name: 'New', slug: 'Old-Slug' });
+        });
+
+        it('keeps the current avatar when no image or preset is sent', async () => {
+            const workspace = {
+                ...current(),
+                avatar: 'https://cdn.example.com/current.png',
+            };
+
+            const updated = await service.update(workspace, {
+                name: 'Old',
+                slug: 'Old-Slug',
+            });
+
+            expect(updated.avatar).toBe('https://cdn.example.com/current.png');
+        });
+
+        it('replaces the avatar with the picked generated preset', async () => {
+            const updated = await service.update(current(), {
+                name: 'Old',
+                slug: 'Old-Slug',
+                avatarSeed: 'aurora',
+            });
+
+            expect(updated.avatar).toContain('/loops/svg?seed=aurora');
+        });
+
+        it('lets an uploaded image win over a preset', async () => {
+            const updated = await service.update(current(), {
+                name: 'Old',
+                slug: 'Old-Slug',
+                avatarSeed: 'aurora',
+                image: 'https://public.example.com/uploaded.png',
+            });
+
+            expect(updated.avatar).toBe(
+                'https://public.example.com/uploaded.png'
+            );
         });
 
         it('accepts a changed slug that is already slug-safe', async () => {

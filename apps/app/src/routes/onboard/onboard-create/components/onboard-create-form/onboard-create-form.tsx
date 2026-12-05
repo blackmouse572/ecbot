@@ -1,9 +1,14 @@
 import { RouteFocusModal, useRouteModal } from "@/components/modals";
 import { KeyboundForm } from "@/components/utils/keybound-form";
+import { WorkspaceAvatarPicker } from "@/components/workspace-avatar-picker";
 import { useCreateWorkspace } from "@/hooks/api/workspace";
 import { readApiError } from "@/libs/api-error";
+import {
+  createWorkspaceAvatarSchema,
+  defaultWorkspaceAvatarSeed,
+} from "@/libs/workspace-avatar";
 import { Alert, Button, Input, toast } from "@medusajs/ui";
-import { FileUpload, Form } from "@repo/ui/common-components";
+import { Form } from "@repo/ui/common-components";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -32,16 +37,7 @@ const onboardCreateSchema = z.object({
       }
       return true;
     }, i18n.t("errors.slug")),
-  avatar: z
-    .object({
-      url: z.string(),
-      id: z.string(),
-      file: z
-        .file()
-        .mime(["image/jpeg", "image/png", "image/jpg", "image/webp"])
-        .max(1024 * 1024 * 5, i18n.t("errors.maxFileSize", { maxFileSize: 5 })),
-    })
-    .optional(),
+  avatar: createWorkspaceAvatarSchema(),
 });
 
 export const OnboardCreateForm = () => {
@@ -60,6 +56,11 @@ export const OnboardCreateForm = () => {
     name: ["name", "handler"],
   });
   const previewSlug = toWorkspaceSlug(handler || name || "");
+  // Selected until the owner picks another preset or uploads an image. It
+  // follows the name so a workspace always starts with one of the presets.
+  const defaultAvatarSeed = defaultWorkspaceAvatarSeed(
+    previewSlug || "workspace",
+  );
 
   const { mutateAsync: createWorkspace } = useCreateWorkspace();
   const navigate = useNavigate();
@@ -72,6 +73,10 @@ export const OnboardCreateForm = () => {
         const res = await createWorkspace({
           name: data.name,
           slug: data.handler,
+          // Text fields before the binary so multipart parsers see them all.
+          avatarSeed: data.avatar?.file
+            ? undefined
+            : (data.avatar?.seed ?? defaultAvatarSeed),
           image: data.avatar?.file,
         });
         toast.success(t("onboard.create.toast.success"));
@@ -168,28 +173,12 @@ export const OnboardCreateForm = () => {
                       {t("onboard.create.fields.avatar")}
                     </Form.Label>
                     <Form.Control>
-                      <div className="flex gap-4">
-                        <img
-                          src={field.value?.url}
-                          className="size-32 rounded-lg object-cover
-                              border border-ui-border-base bg-ui-bg-component"
-                        />
-
-                        <FileUpload
-                          formats={[
-                            "image/jpeg",
-                            "image/png",
-                            "image/jpg",
-                            "image/webp",
-                          ]}
-                          label={t("onboard.create.fields.avatar")}
-                          onUploaded={(file) => {
-                            field.onChange(file[0]);
-                          }}
-                          hasError={!!fieldState.error?.message}
-                          className="flex-1 h-32"
-                        />
-                      </div>
+                      <WorkspaceAvatarPicker
+                        value={field.value}
+                        onChange={field.onChange}
+                        defaultSeed={defaultAvatarSeed}
+                        hasError={!!fieldState.error?.message}
+                      />
                     </Form.Control>
                     <Form.ErrorMessage />
                   </Form.Item>
