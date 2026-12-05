@@ -185,7 +185,7 @@ describe("builderReducer", () => {
     expect(currentStep(back)?.question.id).toBe("businessName");
   });
 
-  it("resets later answers when the business type changes", () => {
+  it("keeps answers that do not depend on the type when it changes", () => {
     const s = answerAllUntil(started(), (x) =>
       x.answered.includes("difference"),
     );
@@ -197,8 +197,29 @@ describe("builderReducer", () => {
         value: "restaurant",
       },
     );
+    // The preset-driven answers are asked again; the owner's own answers stay.
     expect(edited.profile!.goals).toContain("reservations");
-    expect(edited.answered).toEqual(["businessType"]);
+    expect(edited.answered).not.toContain("goals");
+    expect(edited.answered).toEqual(
+      expect.arrayContaining(["businessName", "agentName", "difference"]),
+    );
+    expect(currentStep(edited)?.question.id).toBe("goals");
+  });
+
+  it("asks for the name again when the type switches between business and personal", () => {
+    const s = answerAllUntil(started(), (x) =>
+      x.answered.includes("difference"),
+    );
+    const edited = builderReducer(
+      builderReducer(s, { type: "edit", questionId: "businessType" }),
+      {
+        type: "answer",
+        question: steps(s.profile!)[0].question,
+        value: "personal_email",
+      },
+    );
+    expect(edited.answered).not.toContain("businessName");
+    expect(currentStep(edited)?.question.id).toBe("businessName");
   });
 
   it("is draft-ready only once agentName is answered (owner decision: step 3, not businessType)", () => {
