@@ -10,11 +10,18 @@ import {
 import { agentProfileSchema } from "./profile";
 
 describe("buildSuggestQuestions", () => {
+  const businessTypeQuestion = () => {
+    const question = buildSuggestQuestions().business_type;
+    if (question.type !== "choice") {
+      throw new Error("business_type must be a choice question");
+    }
+    return question;
+  };
+
   it("asks one choice for type, personality, formality and a noul per goal and rule", () => {
     const q = buildSuggestQuestions();
-    const businessType = q.business_type as { type: string; criteria: object };
-    expect(businessType.type).toBe("choice");
-    expect(Object.keys(businessType.criteria)).toHaveLength(23);
+    expect(businessTypeQuestion().type).toBe("choice");
+    expect(Object.keys(businessTypeQuestion().criteria)).toHaveLength(22);
     const goalTakeOrders = q["goal__take_orders"] as { type: string };
     expect(goalTakeOrders.type).toBe("noul");
     const ruleNoMedicalAdvice = q["rule__no_medical_advice"] as {
@@ -46,17 +53,16 @@ describe("buildSuggestQuestions", () => {
     ]);
   });
 
+  it("leaves Other for the picker, not the classifier", () => {
+    const criteria = businessTypeQuestion().criteria;
+    expect(criteria.other).toBeUndefined();
+    expect(criteria.restaurant).toBeDefined();
+  });
+
   it("uses the withArticle helper for business_type criteria", () => {
-    const q = buildSuggestQuestions();
-    const businessTypeCriteria = (
-      q.business_type as { criteria: Record<string, string> }
-    ).criteria;
-    expect(businessTypeCriteria.ecommerce).toBe(
-      "An online shop talking to customers",
-    );
-    expect(businessTypeCriteria.beauty).toBe(
-      "A beauty salon or spa talking to customers",
-    );
+    const criteria = businessTypeQuestion().criteria;
+    expect(criteria.ecommerce).toBe("An online shop talking to customers");
+    expect(criteria.beauty).toBe("A beauty salon or spa talking to customers");
   });
 });
 
@@ -78,6 +84,14 @@ describe("readSuggestAnswers", () => {
     expect(
       readSuggestAnswers({
         business_type: { type: "choice", choice: "casino", confidence: 1 },
+      }).businessType,
+    ).toBeNull();
+  });
+
+  it("does not settle on Other from a model answer", () => {
+    expect(
+      readSuggestAnswers({
+        business_type: { type: "choice", choice: "other", confidence: 1 },
       }).businessType,
     ).toBeNull();
   });

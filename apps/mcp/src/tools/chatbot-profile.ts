@@ -29,7 +29,7 @@ export const profileInput = z
 
 export type ProfileAnswers = z.infer<typeof profileInput>;
 
-// Types kept for older chatbots (spa, entertainment, other) have no preset.
+// Types kept for older chatbots (spa, entertainment) have no preset.
 export const NEEDS_BUSINESS_TYPE = `A profile needs a business type: set type to one of ${BUSINESS_TYPE_IDS.join(", ")}.`;
 
 export function isBusinessType(type: string): type is BusinessTypeId {

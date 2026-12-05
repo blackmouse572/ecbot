@@ -38,13 +38,12 @@ import {
   respond,
 } from "./shared";
 
-// Every type the API takes. The last three are kept for older chatbots and
-// have no preset, so a chatbot of those types gets no profile.
+// Every type the API takes. The last two are kept for older chatbots and have
+// no preset, so a chatbot of those types gets no profile.
 const CHATBOT_TYPES = [
   ...BUSINESS_TYPE_IDS,
   "spa",
   "entertainment",
-  "other",
 ] as const satisfies readonly ChatbotCreateRequestDto["type"][];
 
 // What an agent sets on a chatbot. The API checks every value; language
@@ -54,7 +53,7 @@ const chatbotFields = {
   type: z
     .enum(CHATBOT_TYPES)
     .describe(
-      "The kind of business it serves. Changing it moves the profile to that type's preset, keeping who it is, its tone and facts. spa, entertainment and other are kept for older chatbots and take no profile.",
+      "The kind of business it serves. Changing it moves the profile to that type's preset, keeping who it is, its tone and facts. spa and entertainment are kept for older chatbots and take no profile.",
     ),
   primaryLanguage: z
     .string()
