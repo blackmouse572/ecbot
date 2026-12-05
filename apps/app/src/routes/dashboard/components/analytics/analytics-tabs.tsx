@@ -84,11 +84,7 @@ export const AnalyticsTabs: FC<AnalyticsTabsProps> = ({
       <TwoColumnPage hasOutlet={false}>
         <TwoColumnPage.Main>
           {activeTab && (
-            <AnimatedTabsContent
-              value={activeTab}
-              tabs={tabs}
-              className="w-full"
-            >
+            <AnimatedTabsContent value={activeTab} className="w-full">
               {content[activeTab]}
             </AnimatedTabsContent>
           )}

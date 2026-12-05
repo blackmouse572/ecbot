@@ -129,11 +129,7 @@ export function ChatbotDetails() {
         </ChatbotGeneralSection>
         <TwoColumnPage hasOutlet={false}>
           <TwoColumnPage.Main>
-            <AnimatedTabsContent
-              value={tab}
-              tabs={CHATBOT_DETAIL_TABS}
-              className="flex flex-col gap-y-3"
-            >
+            <AnimatedTabsContent value={tab} className="flex flex-col gap-y-3">
               {content[tab]}
             </AnimatedTabsContent>
           </TwoColumnPage.Main>
