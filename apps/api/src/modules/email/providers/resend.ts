@@ -17,6 +17,10 @@ import {
     type AdminPasswordEmailKind,
 } from '../email-template-components/admin-password-email.copy';
 import { resetPasswordEmailCopy } from '../email-template-components/reset-password-email.copy';
+import { changePasswordEmailCopy } from '../email-template-components/change-password-email.copy';
+import { accountBannedEmailCopy } from '../email-template-components/account-banned-email.copy';
+import { mobileNumberVerifiedEmailCopy } from '../email-template-components/mobile-number-verified-email.copy';
+import { emailVerifiedCopy } from '../email-template-components/email-verified.copy';
 import { verificationEmailCopy } from '../email-template-components/verification-email.copy';
 import { welcomeEmailCopy } from '../email-template-components/welcome-email.copy';
 import { accountBlockedEmailCopy } from '../email-template-components/account-blocked-email.copy';
@@ -128,12 +132,18 @@ export class ResendProvider implements IEmailService {
     }
 
     async sendChangePassword({ name, email }: EmailSendDto): Promise<boolean> {
-        return this.sendEmailTemplate(email, EmailSubject.ChangePassword, {
-            name,
-            supportEmail: this.supportEmail,
-            homeUrl: this.homeUrl,
-            homeName: this.homeName,
-        });
+        const copy = changePasswordEmailCopy(undefined, this.homeName);
+        return this.sendEmailTemplate(
+            email,
+            EmailSubject.ChangePassword,
+            {
+                name,
+                supportEmail: this.supportEmail,
+                homeUrl: this.homeUrl,
+                homeName: this.homeName,
+            },
+            copy.subject
+        );
     }
 
     async sendWelcome(
@@ -250,21 +260,26 @@ export class ResendProvider implements IEmailService {
         { name, email }: EmailSendDto,
         { reference }: EmailVerifiedDto
     ): Promise<boolean> {
-        return this.sendEmailTemplate(email, EmailSubject.EmailVerified, {
-            name,
-            otp: 'verified',
-            expiredAt: this.helperDateService.formatToRFC2822(new Date()),
-            reference,
-            supportEmail: this.supportEmail,
-            homeUrl: this.homeUrl,
-            homeName: this.homeName,
-        });
+        const copy = emailVerifiedCopy(undefined, this.homeName);
+        return this.sendEmailTemplate(
+            email,
+            EmailSubject.EmailVerified,
+            {
+                name,
+                reference,
+                supportEmail: this.supportEmail,
+                homeUrl: this.homeUrl,
+                homeName: this.homeName,
+            },
+            copy.subject
+        );
     }
 
     async sendMobileNumberVerified(
         { name, email }: EmailSendDto,
         { reference, mobileNumber }: EmailMobileNumberVerifiedDto
     ): Promise<boolean> {
+        const copy = mobileNumberVerifiedEmailCopy(undefined, this.homeName);
         return this.sendEmailTemplate(
             email,
             EmailSubject.MobileNumberVerified,
@@ -275,7 +290,8 @@ export class ResendProvider implements IEmailService {
                 supportEmail: this.supportEmail,
                 homeUrl: this.homeUrl,
                 homeName: this.homeName,
-            }
+            },
+            copy.subject
         );
     }
 
@@ -401,12 +417,18 @@ export class ResendProvider implements IEmailService {
     }
 
     async sendAccountBanned({ name, email }: EmailSendDto): Promise<boolean> {
-        return this.sendEmailTemplate(email, EmailSubject.AccountBanned, {
-            name,
-            supportEmail: this.supportEmail,
-            homeUrl: this.homeUrl,
-            homeName: this.homeName,
-        });
+        const copy = accountBannedEmailCopy(undefined, this.homeName);
+        return this.sendEmailTemplate(
+            email,
+            EmailSubject.AccountBanned,
+            {
+                name,
+                supportEmail: this.supportEmail,
+                homeUrl: this.homeUrl,
+                homeName: this.homeName,
+            },
+            copy.subject
+        );
     }
 
     async sendLowTokenBalance(
