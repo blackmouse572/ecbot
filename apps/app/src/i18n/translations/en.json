@@ -694,7 +694,9 @@
         "description": "Your account has been successfully linked.",
         "emptyPages": "No pages linked.",
         "failed": "Failed",
-        "linkedElsewhere": "Another workspace has already connected this Page. Unlink it there first, then connect it again here."
+        "linkedElsewhere": "Another workspace has already connected this account. Unlink it there first, then connect it again here.",
+        "linkedElsewhereLogin": "This Facebook login is connected through another workspace's Pages. Unlink its Pages there first, then connect it again here.",
+        "linkedElsewhereIn": "Connected in the workspace \"{{workspace}}\"."
       }
     },
     "create": {

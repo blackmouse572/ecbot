@@ -4464,14 +4464,22 @@ export type AccountChooseTelegramPostChatRequestDto = {
     chatId: string;
 };
 
+export type AccountLinkSkippedWorkspaceResponseDto = {
+    name: string;
+};
+
 export type AccountLinkSkippedPageResponseDto = {
     /**
-     * Platform id of the Page
+     * Platform id of the account
      */
     externalId: string;
     name: string;
     avatar?: string;
     type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    /**
+     * The workspace that already connected this account, so the dialog can name it
+     */
+    workspace?: AccountLinkSkippedWorkspaceResponseDto;
 };
 
 export type AccountLinkResponseDto = {
@@ -4580,7 +4588,7 @@ export type AccountLinkResponseDto = {
      */
     pages: Array<AccountGetDetailResponseDto>;
     /**
-     * Pages the login manages that another workspace has already connected, so they were not connected here
+     * Accounts the login manages that another workspace already connected, so they were not connected here. Includes the login itself when another workspace has it.
      */
     skippedPages?: Array<AccountLinkSkippedPageResponseDto>;
     /**

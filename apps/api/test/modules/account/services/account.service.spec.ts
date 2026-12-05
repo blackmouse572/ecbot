@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { AccountService } from '../../../../src/modules/account/services/account.service';
 import { AccountEntity } from '../../../../src/modules/account/repository/entities/account.entity';
 import {
@@ -358,7 +358,13 @@ describe('AccountService - syncAccount', () => {
         ]);
         mockAccountRepository.findOne.mockImplementation(async where =>
             where.externalId === 'page-taken' && where.deletedAt === null
-                ? { externalId: 'page-taken', workspace: { id: 'ws-other' } }
+                ? {
+                      externalId: 'page-taken',
+                      workspace: {
+                          id: 'ws-other',
+                          name: 'Other Shop',
+                      },
+                  }
                 : null
         );
 
@@ -374,15 +380,109 @@ describe('AccountService - syncAccount', () => {
         );
         expect(upserted).toContain('page-free');
         expect(upserted).not.toContain('page-taken');
-        // Returned so the connect dialog can show it as not connected.
+        // Returned so the connect dialog can name the workspace that has it.
         expect(result.skippedPages).toEqual([
             {
                 externalId: 'page-taken',
                 name: 'Taken Page',
                 avatar: undefined,
                 type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
+                workspace: { name: 'Other Shop' },
             },
         ]);
+    });
+
+    // The login itself belongs to another workspace, but the free Pages it
+    // manages can still connect here. The login and taken Pages are reported
+    // instead of failing the whole request with a 409.
+    it('links free Pages when the Facebook login belongs to another workspace', async () => {
+        mockFacebookPageService.getPages.mockResolvedValueOnce([
+            { id: 'page-free', name: 'Free Page', access_token: 'pt-1' },
+            { id: 'page-taken', name: 'Taken Page', access_token: 'pt-2' },
+        ]);
+        mockAccountRepository.findOne.mockImplementation(async where =>
+            where.deletedAt === null &&
+            (where.externalId === 'ext-123' ||
+                where.externalId === 'page-taken')
+                ? {
+                      externalId: where.externalId,
+                      workspace: { id: 'ws-other', name: 'Other Shop' },
+                  }
+                : null
+        );
+        mockAccountRepository.upsert.mockImplementation(async data => ({
+            ...mockUpsertedAccount,
+            ...data,
+            id:
+                data.externalId === 'page-free'
+                    ? 'page-uuid-free'
+                    : 'account-uuid-1',
+        }));
+
+        const result = await service.syncAccount(
+            'auth-code',
+            ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT,
+            'ws-1',
+            'user-1'
+        );
+
+        const upserted = mockAccountRepository.upsert.mock.calls.map(c => c[0]);
+        // The login row cannot be recreated here, so the free Page links
+        // without a parent instead of being blocked. The key must be absent
+        // (not undefined): the upsert's Object.assign would otherwise clear a
+        // parent a Page already has in this workspace.
+        expect(upserted.map(d => d.externalId)).toEqual(['page-free']);
+        expect(upserted[0]).not.toHaveProperty('account');
+        // No stored login row here, so the response does not invent an id.
+        expect(result.id).toBe('');
+        expect(result.pages.map((p: any) => p.externalId)).toEqual([
+            'page-free',
+        ]);
+        expect(result.skippedPages).toEqual([
+            {
+                externalId: 'ext-123',
+                name: 'Test User',
+                avatar: 'https://example.com/avatar.png',
+                type: ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT,
+                workspace: { name: 'Other Shop' },
+            },
+            {
+                externalId: 'page-taken',
+                name: 'Taken Page',
+                avatar: undefined,
+                type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
+                workspace: { name: 'Other Shop' },
+            },
+        ]);
+    });
+
+    // The graceful path is Facebook-only: another platform's login has no
+    // Pages to salvage, so its conflict still fails the request.
+    it('keeps the conflict for a non-Facebook login owned by another workspace', async () => {
+        mockAccountRepository.findOne.mockImplementation(async where =>
+            where.externalId === 'ext-123' && where.deletedAt === null
+                ? {
+                      externalId: 'ext-123',
+                      workspace: { id: 'ws-other', name: 'Other Shop' },
+                  }
+                : null
+        );
+        mockAccountRepository.upsert.mockRejectedValueOnce(
+            new ConflictException({
+                statusCode: 7011,
+                message: 'account.error.workspaceMismatch',
+            })
+        );
+
+        await expect(
+            service.syncAccount(
+                'auth-code',
+                ENUM_ACCOUNT_TYPE.INSTAGRAM_ACCOUNT,
+                'ws-1',
+                'user-1'
+            )
+        ).rejects.toBeInstanceOf(ConflictException);
+        expect(mockAccountRepository.upsert).toHaveBeenCalled();
     });
 
     // Deleting a workspace only soft-deletes its channels, and the row keeps

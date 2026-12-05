@@ -460,24 +460,53 @@ export class AccountService implements IAccountService {
                 : [];
 
         const channelType = LINKED_CHANNEL_TYPE[platform] ?? platform;
-        const linked = await this.upsertLinkedAccount(
-            profile,
-            channelType,
-            workspaceId,
-            actor
-        );
+        // A Facebook login owned by another workspace cannot be written here:
+        // its unique externalId is taken. Report it instead of failing the
+        // whole link, and keep going so the Pages that are still free connect.
+        // Other platforms have no Pages to salvage, so their conflict stays a
+        // 409.
+        const loginElsewhere =
+            platform === ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT
+                ? await this.findLinkedElsewhere(
+                      profile.externalId,
+                      workspaceId
+                  )
+                : null;
+        const linked = loginElsewhere
+            ? null
+            : await this.upsertLinkedAccount(
+                  profile,
+                  channelType,
+                  workspaceId,
+                  actor
+              );
 
         // A Page already linked in another workspace stays there; the rest
-        // still connect, and the skipped ones are reported back.
-        const freePages: FacebookPageResponseDto[] = [];
+        // still connect, and the skipped ones are reported back with the
+        // workspace that owns them.
         const skippedPages: IAccountSkippedPage[] = [];
+        if (loginElsewhere) {
+            skippedPages.push({
+                externalId: profile.externalId,
+                name: profile.name,
+                avatar: profile.avatar,
+                type: channelType,
+                workspace: this.skippedWorkspace(loginElsewhere.workspace),
+            });
+        }
+        const freePages: FacebookPageResponseDto[] = [];
         for (const page of pages) {
-            if (await this.isLinkedElsewhere(page.id, workspaceId)) {
+            const pageElsewhere = await this.findLinkedElsewhere(
+                page.id,
+                workspaceId
+            );
+            if (pageElsewhere) {
                 skippedPages.push({
                     externalId: page.id,
                     name: page.name,
                     avatar: page.picture?.data?.url,
                     type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
+                    workspace: this.skippedWorkspace(pageElsewhere.workspace),
                 });
             } else {
                 freePages.push(page);
@@ -485,7 +514,12 @@ export class AccountService implements IAccountService {
         }
         const linkedPages = await Promise.all(
             freePages.map(page =>
-                this.upsertLinkedPage(page, linked, workspaceId, actor)
+                this.upsertLinkedPage(
+                    page,
+                    linked ?? undefined,
+                    workspaceId,
+                    actor
+                )
             )
         );
         const linkedSiblings = await this.upsertSiblingAccounts(
@@ -495,11 +529,21 @@ export class AccountService implements IAccountService {
             actor
         );
 
+        const result = linked
+            ? this.joinAccountsWithPages(linked, [
+                  ...linkedPages,
+                  ...linkedSiblings,
+              ])
+            : this.unlinkedLoginResult(
+                  profile,
+                  channelType,
+                  workspaceId,
+                  linkedPages,
+                  linkedSiblings
+              );
+
         return {
-            ...this.joinAccountsWithPages(linked, [
-                ...linkedPages,
-                ...linkedSiblings,
-            ]),
+            ...result,
             skippedPages,
         };
     }
@@ -565,11 +609,30 @@ export class AccountService implements IAccountService {
         externalId: string,
         workspaceId: string
     ): Promise<boolean> {
-        const existing = await this.accountRepository.findOne({
-            externalId,
-            deletedAt: null,
-        });
-        return !!existing && existing.workspace?.id !== workspaceId;
+        return !!(await this.findLinkedElsewhere(externalId, workspaceId));
+    }
+
+    /**
+     * The live row for `externalId` when another workspace owns it. Populates
+     * the workspace so a skipped entry can name it in the connect dialog.
+     */
+    private async findLinkedElsewhere(
+        externalId: string,
+        workspaceId: string
+    ): Promise<AccountEntity | null> {
+        const existing = await this.accountRepository.findOne(
+            { externalId, deletedAt: null },
+            { populate: ['workspace'] }
+        );
+        return existing && existing.workspace?.id !== workspaceId
+            ? existing
+            : null;
+    }
+
+    private skippedWorkspace(
+        workspace?: WorkspaceEntity
+    ): IAccountSkippedPage['workspace'] {
+        return workspace ? { name: workspace.name } : undefined;
     }
 
     /**
@@ -606,7 +669,7 @@ export class AccountService implements IAccountService {
     /** A page carries its own token and hangs off the account that owns it. */
     private async upsertLinkedPage(
         page: FacebookPageResponseDto,
-        parent: AccountEntity,
+        parent: AccountEntity | undefined,
         workspaceId: string,
         actor: string
     ): Promise<AccountEntity> {
@@ -622,10 +685,56 @@ export class AccountService implements IAccountService {
                 link: `https://www.facebook.com/${page.id}`,
                 type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
                 status: ENUM_ACCOUNT_STATUS.ACTIVE,
-                account: this.em.getReference(AccountEntity, parent.id),
+                // Omit the key when there is no parent: upsert Object.assigns
+                // onto an existing row, so `account: undefined` would clear a
+                // parent the Page already has in this workspace.
+                ...(parent
+                    ? {
+                          account: this.em.getReference(
+                              AccountEntity,
+                              parent.id
+                          ),
+                      }
+                    : {}),
             },
             actor
         );
+    }
+
+    /**
+     * The connect dialog still needs a result when the login belongs to
+     * another workspace. Nothing of the login is written here, so this is a
+     * response-only shape carrying its public profile and the Pages that did
+     * link; `id` stays empty (there is no row) and the timestamps are the link
+     * attempt time. The skipped list says what stayed elsewhere.
+     */
+    private unlinkedLoginResult(
+        profile: IOAuthTokenResult,
+        type: ENUM_ACCOUNT_TYPE,
+        workspaceId: string,
+        linkedPages: AccountEntity[],
+        linkedSiblings: AccountEntity[]
+    ): IAccountEntityWithPages {
+        return {
+            id: '',
+            externalId: profile.externalId,
+            name: profile.name,
+            slug: slugify(profile.name + profile.externalId),
+            avatar: profile.avatar,
+            link: profile.link,
+            type,
+            status: ENUM_ACCOUNT_STATUS.ACTIVE,
+            workspace: this.workspaceRef(workspaceId),
+            deleted: false,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+            pages: [...linkedPages, ...linkedSiblings].map(page => ({
+                ...page,
+                accessToken: undefined,
+            })),
+            cookies: [],
+            proxies: [],
+        } as unknown as IAccountEntityWithPages;
     }
 
     /**
