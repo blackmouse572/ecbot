@@ -16,6 +16,7 @@
     "done": "All set. Activate your agent when you are happy with it.",
     "finish": "Activate agent",
     "finished": "Your agent is active and replies to customers on every channel linked to it. You can change any answer above.",
+    "viewAgent": "View agent",
     "tryAgent": "Talk with {{name}}",
     "yourAgent": "your agent",
     "promptTab": "Prompt",

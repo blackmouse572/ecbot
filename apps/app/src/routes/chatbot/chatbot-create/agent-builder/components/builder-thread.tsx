@@ -33,6 +33,7 @@ import { AnswerMessage } from "./answer-message";
 import { ChannelsAnswer } from "./channels-answer";
 import { Hero } from "./hero";
 import { QuestionTurn } from "./question-turn";
+import { ViewAgentButton } from "./view-agent-button";
 
 export function BuilderThread(builder: AgentBuilderController) {
   const { t } = useTranslation();
@@ -126,7 +127,12 @@ export function BuilderThread(builder: AgentBuilderController) {
         <Message from="assistant">
           <MessageContent className="flex flex-col items-start gap-3">
             {t("agentBuilder.ui.finished")}
-            {state.linkedAccounts.length === 0 && <ConnectChannelButton />}
+            <div className="flex flex-wrap gap-2">
+              {state.chatbotId && (
+                <ViewAgentButton chatbotId={state.chatbotId} />
+              )}
+              {state.linkedAccounts.length === 0 && <ConnectChannelButton />}
+            </div>
           </MessageContent>
         </Message>
       </motion.div>

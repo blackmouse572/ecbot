@@ -367,6 +367,10 @@ describe("AgentBuilder", () => {
       expect(
         screen.getByRole("link", { name: "actions.connectChannel" }),
       ).toHaveAttribute("href", "/ws/accounts/create");
+      // The owner can open the live agent's details page from the result.
+      expect(
+        screen.getByRole("link", { name: "agentBuilder.ui.viewAgent" }),
+      ).toHaveAttribute("href", "/ws/chatbot/bot-1");
       expect(
         screen.queryByRole("button", { name: "agentBuilder.ui.activateNow" }),
       ).not.toBeInTheDocument();
