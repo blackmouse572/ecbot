@@ -265,3 +265,27 @@ describe('ActivityService.mapAdminList', () => {
         expect(dto.workspace).toBeUndefined();
     });
 });
+
+describe('ActivityService.findAllByUser', () => {
+    it('keeps the caller as the user scope even when a user filter is passed', async () => {
+        const find = jest.fn().mockResolvedValue([]);
+        const service = new ActivityService(
+            { find } as unknown as ConstructorParameters<
+                typeof ActivityService
+            >[0],
+            {} as unknown as ConstructorParameters<typeof ActivityService>[1]
+        );
+
+        await service.findAllByUser('u-caller', {
+            user: { $eq: 'u-someone-else' },
+            workspace: 'w1',
+        });
+
+        expect(find).toHaveBeenCalledWith(
+            { user: 'u-caller', workspace: 'w1' },
+            expect.objectContaining({
+                populate: ['by', 'by.role', 'by.country', 'user'],
+            })
+        );
+    });
+});
