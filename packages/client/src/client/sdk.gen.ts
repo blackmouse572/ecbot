@@ -3087,6 +3087,8 @@ export const accountControllerChooseTelegramPostChatV1 = <ThrowOnError extends b
 
 /**
  * link an account
+ *
+ * Links the login and the Pages it manages. Anything another workspace already owns stays there: the request still succeeds, the free Pages connect, and the skipped accounts come back under `skippedPages` with the owning workspace name (its id is not exposed). When the login itself already belongs to another workspace, `id` is empty because no row was created here.
  */
 export const accountControllerLinkV1 = <ThrowOnError extends boolean = false>(options: Options<AccountControllerLinkV1Data, ThrowOnError>): RequestResult<AccountControllerLinkV1Responses, AccountControllerLinkV1Errors, ThrowOnError> => (options.client ?? client).post<AccountControllerLinkV1Responses, AccountControllerLinkV1Errors, ThrowOnError>({
     responseType: 'json',

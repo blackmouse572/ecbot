@@ -4588,7 +4588,7 @@ export type AccountLinkResponseDto = {
      */
     pages: Array<AccountGetDetailResponseDto>;
     /**
-     * Pages the login manages that another workspace has already connected, so they were not connected here
+     * Accounts the login manages that another workspace already connected, so they were not connected here. Includes the login itself when another workspace has it.
      */
     skippedPages?: Array<AccountLinkSkippedPageResponseDto>;
     /**
