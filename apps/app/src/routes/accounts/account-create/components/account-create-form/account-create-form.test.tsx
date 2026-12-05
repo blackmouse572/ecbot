@@ -82,11 +82,15 @@ vi.mock("./import-step", () => ({
   ),
 }));
 
-// t interpolates the {{error}} slot so the toast message carries the real error.
+// t interpolates the slot a test asserts on, so messages keep the real value.
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
-    t: (key: string, opts?: { error?: string }) =>
-      opts?.error ? `${key} ${opts.error}` : key,
+    t: (key: string, opts?: { error?: string; workspace?: string }) =>
+      opts?.error
+        ? `${key} ${opts.error}`
+        : opts?.workspace
+          ? `${key} ${opts.workspace}`
+          : key,
   }),
   Trans: ({ i18nKey }: { i18nKey: string }) => i18nKey,
 }));
@@ -383,14 +387,19 @@ describe("AccountCreateForm: Pages another workspace has", () => {
     return user;
   };
 
-  it("lists a skipped Page with a failed status and explains it on hover", async () => {
+  it("names the workspace that already has a skipped Page", async () => {
     const user = await showResult({
       id: "u-1",
       type: "FACEBOOK_ACCOUNT",
       name: "Lan",
       pages: [{ id: "p-1", type: "FACEBOOK_PAGE", name: "Mây" }],
       skippedPages: [
-        { externalId: "p-9", type: "FACEBOOK_PAGE", name: "Biển" },
+        {
+          externalId: "p-9",
+          type: "FACEBOOK_PAGE",
+          name: "Biển",
+          workspace: { id: "ws-9", name: "Shop Mẹ" },
+        },
       ],
     });
 
@@ -399,6 +408,10 @@ describe("AccountCreateForm: Pages another workspace has", () => {
     // The channel shows by logo and name, as in the accounts table.
     expect(screen.queryByText("FACEBOOK_PAGE")).not.toBeInTheDocument();
     expect(screen.getAllByText("Facebook").length).toBeGreaterThan(1);
+    // The card itself says which workspace holds the Page, not only the hover.
+    expect(
+      screen.getByText("accounts.link.success.linkedElsewhereIn Shop Mẹ"),
+    ).toBeInTheDocument();
     const failed = screen.getByText("accounts.link.success.failed");
     await user.hover(failed);
     expect(

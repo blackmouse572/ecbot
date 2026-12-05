@@ -13,7 +13,7 @@ export class AccountLinkResponseDto extends AccountGetDetailResponseDto {
 
     @ApiProperty({
         description:
-            'Pages the login manages that another workspace has already connected, so they were not connected here',
+            'Accounts the login manages that another workspace already connected, so they were not connected here. Includes the login itself when another workspace has it.',
         type: [AccountLinkSkippedPageResponseDto],
         required: false,
     })

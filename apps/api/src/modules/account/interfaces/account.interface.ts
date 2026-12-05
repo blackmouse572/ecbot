@@ -13,12 +13,13 @@ export interface IAccountEntity extends Omit<
     proxies: Proxy[];
 }
 
-/** A Page the login manages that stayed in the workspace that already has it. */
+/** An account a link refused because another workspace already has it. */
 export interface IAccountSkippedPage {
     externalId: string;
     name: string;
     avatar?: string;
     type: ENUM_ACCOUNT_TYPE;
+    workspace?: { id: string; name: string };
 }
 
 export interface IAccountEntityWithPages extends IAccountEntity {

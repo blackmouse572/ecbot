@@ -1,7 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { IsOptional } from 'class-validator';
 import { ENUM_ACCOUNT_TYPE } from '../../enums/account.enum';
+import { AccountLinkSkippedWorkspaceResponseDto } from './account.link-skipped-workspace.response.dto';
 
-/** A Page the login manages that another workspace has already connected. */
+/** An account a link refused because another workspace already has it. */
 export class AccountLinkSkippedPageResponseDto {
     @ApiProperty({ description: 'Platform id of the Page', example: '1234' })
     externalId: string;
@@ -17,4 +19,13 @@ export class AccountLinkSkippedPageResponseDto {
         example: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
     })
     type: ENUM_ACCOUNT_TYPE;
+
+    @ApiProperty({
+        description:
+            'The workspace that already connected this account, so the dialog can name it',
+        type: AccountLinkSkippedWorkspaceResponseDto,
+        required: false,
+    })
+    @IsOptional()
+    workspace?: AccountLinkSkippedWorkspaceResponseDto;
 }
