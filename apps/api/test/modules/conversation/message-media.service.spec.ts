@@ -48,7 +48,33 @@ describe('MessageMediaService', () => {
         ]);
         expect(s3.signGetUrl).toHaveBeenCalledWith('conversations/c/a.jpg', {
             access: ENUM_AWS_S3_ACCESSIBILITY.PRIVATE,
+            expired: 60 * 60,
+            signingDate: expect.any(Date),
         });
+    });
+
+    it('signs every read in the same half hour alike, so the inbox poll does not reload photos', async () => {
+        jest.useFakeTimers();
+        const signingDates = async (at: string) => {
+            jest.setSystemTime(new Date(at));
+            await service.resolve(
+                [{ type: 'image', key: 'conversations/c/a.jpg' }],
+                'c'
+            );
+            return (s3.signGetUrl.mock.calls.at(-1) as any)[1].signingDate;
+        };
+
+        try {
+            const first = await signingDates('2026-12-06T10:01:00Z');
+            const later = await signingDates('2026-12-06T10:29:59Z');
+            const next = await signingDates('2026-12-06T10:30:00Z');
+
+            expect(first).toEqual(new Date('2026-12-06T10:00:00Z'));
+            expect(later).toEqual(first);
+            expect(next).toEqual(new Date('2026-12-06T10:30:00Z'));
+        } finally {
+            jest.useRealTimers();
+        }
     });
 
     it('drops the url of an image whose presign fails', async () => {

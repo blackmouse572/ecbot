@@ -26,6 +26,9 @@ export interface IAwsS3PresignOptions extends IAwsS3Options {
 
 export interface IAwsS3PresignGetItemOptions extends IAwsS3Options {
     expired?: number;
+    /** Sign as of this time instead of now: the same time gives the same
+     *  link, so a browser can cache what it points to. */
+    signingDate?: Date;
 }
 
 export interface IAwsS3PutItem {

@@ -114,6 +114,84 @@ describe("useConversationMessages", () => {
     expect(result.current.messages[50].id).toBe("new0");
     expect(result.current.messages.at(-1)!.id).toBe("new49");
   });
+
+  // Page 1 (newest 50) after `arrived` new messages: the oldest ones slide
+  // onto page 2, as the API's numbered pages do.
+  const headAfter = (arrived: number) => ({
+    data: {
+      data: Array.from({ length: 50 }, (_, i) => ({ id: `m${i + arrived}` })),
+      _metadata: { pagination: { total: 100 + arrived } },
+    },
+  });
+  const olderPage = {
+    data: {
+      data: Array.from({ length: 50 }, (_, i) => ({ id: `o${i}` })),
+      _metadata: { pagination: { total: 100 } },
+    },
+  };
+
+  it("polls only the newest page and keeps every message once when a new one arrives", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      let arrived = 0;
+      listMessages.mockImplementation(async ({ query }: A) =>
+        query.page === 1 ? headAfter(arrived) : olderPage,
+      );
+      const client = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      });
+      const wrapper = ({ children }: PropsWithChildren) =>
+        createElement(QueryClientProvider, { client }, children);
+      const { result } = renderHook(() => useConversationMessages("conv-1"), {
+        wrapper,
+      });
+
+      await waitFor(() => expect(result.current.messages).toHaveLength(50));
+      await act(() => result.current.fetchNextPage());
+      await waitFor(() => expect(result.current.messages).toHaveLength(100));
+
+      listMessages.mockClear();
+      arrived = 1;
+      await act(() => vi.advanceTimersByTimeAsync(5_000));
+
+      await waitFor(() => expect(result.current.messages).toHaveLength(101));
+      expect(
+        listMessages.mock.calls.map(([args]: A) => args.query.page),
+      ).toEqual([1]);
+      const ids = result.current.messages.map((m) => m.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(ids[0]).toBe("o0");
+      expect(ids[50]).toBe("m0");
+      expect(ids.at(-1)).toBe("m50");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps the rows of a poll that did not change, so their bubbles stay put", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      listMessages.mockImplementation(async () => headAfter(0));
+      const client = new QueryClient({
+        defaultOptions: { queries: { retry: false } },
+      });
+      const wrapper = ({ children }: PropsWithChildren) =>
+        createElement(QueryClientProvider, { client }, children);
+      const { result } = renderHook(() => useConversationMessages("conv-1"), {
+        wrapper,
+      });
+      await waitFor(() => expect(result.current.messages).toHaveLength(50));
+      const before = result.current.messages[10];
+
+      listMessages.mockClear();
+      await act(() => vi.advanceTimersByTimeAsync(5_000));
+      await waitFor(() => expect(listMessages).toHaveBeenCalled());
+
+      expect(result.current.messages[10]).toBe(before);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe("useInfiniteConversations", () => {

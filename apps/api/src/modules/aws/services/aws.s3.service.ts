@@ -413,7 +413,12 @@ export class AwsS3Service implements OnModuleInit, IAwsS3Service {
         return getSignedUrl(
             config.client,
             new GetObjectCommand({ Bucket: config.bucket, Key: key }),
-            { expiresIn: options?.expired ?? this.presignExpired }
+            {
+                expiresIn: options?.expired ?? this.presignExpired,
+                ...(options?.signingDate && {
+                    signingDate: options.signingDate,
+                }),
+            }
         );
     }
 

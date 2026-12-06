@@ -12,6 +12,7 @@ import {
     CHAT_UPLOAD_FILE_MAX_BYTES,
     MESSAGE_MEDIA_EXTENSIONS,
     MESSAGE_MEDIA_KEY_PREFIX,
+    MESSAGE_MEDIA_LINK_WINDOW_SECONDS,
     MESSAGE_MEDIA_MAX_BYTES,
 } from '../constants/message-media.constant';
 import {
@@ -166,6 +167,12 @@ export class MessageMediaService {
         );
     }
 
+    /** Start of the current MESSAGE_MEDIA_LINK_WINDOW_SECONDS window. */
+    private linkWindowStart(): Date {
+        const windowMs = MESSAGE_MEDIA_LINK_WINDOW_SECONDS * 1000;
+        return new Date(Math.floor(Date.now() / windowMs) * windowMs);
+    }
+
     private async resolveOne(
         { type, url, key, emoji, name }: IMessageAttachment,
         folder: string
@@ -178,7 +185,14 @@ export class MessageMediaService {
         if (!key) return url ? { ...base, url } : base;
         if (!key.startsWith(folder)) return base;
         try {
-            return { ...base, url: await this.s3.signGetUrl(key, PRIVATE) };
+            return {
+                ...base,
+                url: await this.s3.signGetUrl(key, {
+                    ...PRIVATE,
+                    expired: 2 * MESSAGE_MEDIA_LINK_WINDOW_SECONDS,
+                    signingDate: this.linkWindowStart(),
+                }),
+            };
         } catch (err) {
             this.logger.warn(
                 `presign failed for ${key}: ${(err as Error).message}`
