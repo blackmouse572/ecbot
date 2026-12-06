@@ -194,7 +194,7 @@ export class CustomerTagAssignmentService {
                 id: customerId,
                 workspace: workspaceId,
             } as any);
-            if (!customer) return { tag: null, customerName };
+            if (!customer) return { tag: null, customerName, removed: false };
             customerName = customer.name;
         }
 
@@ -203,7 +203,7 @@ export class CustomerTagAssignmentService {
                 customerId,
                 tagId
             );
-        if (!existing) return { tag: null, customerName };
+        if (!existing) return { tag: null, customerName, removed: false };
 
         await this.customerTagAssignmentRepository.softDelete({
             id: existing.id,
@@ -220,7 +220,7 @@ export class CustomerTagAssignmentService {
                 context
             );
         }
-        return { tag, customerName };
+        return { tag, customerName, removed: true };
     }
 
     /**

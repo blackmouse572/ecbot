@@ -43,10 +43,7 @@ export function ActivityItemDefault({ item }: Props) {
       metadata.knowledgeBaseName ??
       undefined;
     // Old customer rows stored the tag (or assignment) id as the name.
-    if (
-      item.subject === "CUSTOMER" &&
-      (!name || PLATFORM_ID_PATTERN.test(name))
-    ) {
+    if (item.subject === "CUSTOMER" && name && PLATFORM_ID_PATTERN.test(name)) {
       return t("activities.customer.unknown");
     }
     return name;
@@ -86,9 +83,14 @@ export function ActivityItemDefault({ item }: Props) {
           : undefined;
       case "TOOL":
         if (!metadata.id) return undefined;
-        return item.action === "tool_start_install"
-          ? `/${workspaceSlug}/${ROUTES.Tools}/marketplace/${metadata.id}`
-          : `/${workspaceSlug}/${ROUTES.Tools}/${metadata.id}`;
+        if (item.action === "tool_start_install") {
+          return `/${workspaceSlug}/${ROUTES.Tools}/marketplace/${metadata.id}`;
+        }
+        // Only rows whose id is a tool id carry `kind`; older enable/disable
+        // and update-actions rows stored a chat-tool row id instead.
+        return metadata.kind === "tool"
+          ? `/${workspaceSlug}/${ROUTES.Tools}/${metadata.id}`
+          : undefined;
       default:
         return undefined;
     }

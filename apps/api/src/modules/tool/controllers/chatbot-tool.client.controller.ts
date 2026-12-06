@@ -82,7 +82,7 @@ export class ChatbotToolClientController {
             {
                 action: ENUM_ACTIVITY_ACTION.CHATBOT_TOOL_ENABLE,
                 subject: ENUM_POLICY_SUBJECT.TOOL,
-                metadata: { id: toolId, name: toolName },
+                metadata: { id: toolId, name: toolName, kind: 'tool' },
             }
         );
 
@@ -113,7 +113,7 @@ export class ChatbotToolClientController {
             {
                 action: ENUM_ACTIVITY_ACTION.CHATBOT_TOOL_DISABLE,
                 subject: ENUM_POLICY_SUBJECT.TOOL,
-                metadata: { id: toolId, name: toolName },
+                metadata: { id: toolId, name: toolName, kind: 'tool' },
             }
         );
 

@@ -124,7 +124,7 @@ export class CustomerTagAssignmentClientController {
         @Param('customerId') customerId: string,
         @Param('tagId') tagId: string
     ): Promise<void> {
-        const { tag, customerName } =
+        const { tag, customerName, removed } =
             await this.customerTagAssignmentService.remove(
                 customerId,
                 tagId,
@@ -134,6 +134,8 @@ export class CustomerTagAssignmentClientController {
                     userId: credential.createdBy?.id,
                 }
             );
+        if (!removed) return;
+
         await this.activityService.createByUserWithWorkspace(
             credential.createdBy,
             workspace,

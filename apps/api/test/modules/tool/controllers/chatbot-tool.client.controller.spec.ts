@@ -98,7 +98,7 @@ describe('ChatbotToolClientController', () => {
         ).toHaveBeenCalledWith(credential.createdBy, workspace, {
             action: 'chatbot_tool_enable',
             subject: ENUM_POLICY_SUBJECT.TOOL,
-            metadata: { id: 't-1', name: 'Orders' },
+            metadata: { id: 't-1', name: 'Orders', kind: 'tool' },
         });
         expect(result).toEqual({ data: { id: 'ct-1' } });
     });
@@ -120,7 +120,7 @@ describe('ChatbotToolClientController', () => {
         ).toHaveBeenCalledWith(credential.createdBy, workspace, {
             action: 'chatbot_tool_disable',
             subject: ENUM_POLICY_SUBJECT.TOOL,
-            metadata: { id: 't-1', name: 'Orders' },
+            metadata: { id: 't-1', name: 'Orders', kind: 'tool' },
         });
     });
 });

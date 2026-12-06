@@ -7,4 +7,6 @@ export interface ICustomerTagAssignmentActivity {
     tag?: CustomerTagEntity | null;
     customerName?: string;
     tagName?: string;
+    /** False when the pair was already untagged (a no-op). */
+    removed?: boolean;
 }

@@ -206,6 +206,7 @@ describe('CustomerTagAssignmentService', () => {
             await expect(service.remove('cust-1', 'tag-1')).resolves.toEqual({
                 tag: null,
                 customerName: undefined,
+                removed: false,
             });
             expect(
                 mockCustomerTagAssignmentRepository.softDelete

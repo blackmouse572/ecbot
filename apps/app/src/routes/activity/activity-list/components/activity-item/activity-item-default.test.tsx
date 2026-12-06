@@ -284,6 +284,7 @@ describe("ActivityItemDefault", () => {
     const item = activity("TOOL", "chatbot_tool_enable", {
       id: "tool-1",
       name: "KiotViet",
+      kind: "tool",
     });
     const { container } = render(
       <MemoryRouter>
@@ -296,6 +297,21 @@ describe("ActivityItemDefault", () => {
     expect(
       container.querySelector('a[href="/kunmart/tools/tool-1"]'),
     ).not.toBeNull();
+  });
+
+  // `TOOL:update` could carry a chat-tool row id on old rows; no kind, no link.
+  it("does not link a tool row whose id is not a tool id", () => {
+    const item = activity("TOOL", "update", {
+      id: "chatbot-tool-row-1",
+      name: "Orders",
+    });
+    const { container } = render(
+      <MemoryRouter>
+        <ActivityItemDefault item={item} />
+      </MemoryRouter>,
+    );
+    expect(container.textContent).toContain("Lan\u00a0updated Orders");
+    expect(container.querySelector('a[href^="/kunmart/tools/"]')).toBeNull();
   });
 
   // Old rows stored the customer/tag id as the name; never print a raw id.

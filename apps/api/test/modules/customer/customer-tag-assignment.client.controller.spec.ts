@@ -120,6 +120,7 @@ describe('CustomerTagAssignmentClientController', () => {
         mockAssignmentService.remove.mockResolvedValue({
             tag: { name: 'VIP' },
             customerName: 'Lan Nguyen',
+            removed: true,
         });
 
         await controller.remove(workspace, credential, 'cust-1', 'tag-1');
@@ -143,5 +144,19 @@ describe('CustomerTagAssignmentClientController', () => {
                 tagName: 'VIP',
             },
         });
+    });
+
+    it('logs nothing when the tag was already off the customer', async () => {
+        mockAssignmentService.remove.mockResolvedValue({
+            tag: null,
+            customerName: 'Lan Nguyen',
+            removed: false,
+        });
+
+        await controller.remove(workspace, credential, 'cust-1', 'tag-1');
+
+        expect(
+            mockActivityService.createByUserWithWorkspace
+        ).not.toHaveBeenCalled();
     });
 });

@@ -220,7 +220,7 @@ describe('ChatbotToolService', () => {
                 enabledActions: ['x', 'y'],
             });
 
-            expect(result.enabledActions).toEqual(['x', 'y']);
+            expect(result.row?.enabledActions).toEqual(['x', 'y']);
             expect(mockEm.flush).toHaveBeenCalled();
         });
 

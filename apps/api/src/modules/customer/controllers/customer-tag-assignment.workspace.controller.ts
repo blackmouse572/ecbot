@@ -137,7 +137,7 @@ export class CustomerTagAssignmentWorkspaceController {
         @Param('tagId') tagId: string,
         @AuthJwtPayload('user', UserParsePipe) user: UserEntity
     ): Promise<void> {
-        const { tag, customerName } =
+        const { tag, customerName, removed } =
             await this.customerTagAssignmentService.remove(
                 customerId,
                 tagId,
@@ -147,6 +147,8 @@ export class CustomerTagAssignmentWorkspaceController {
                     userId: user.id,
                 }
             );
+
+        if (!removed) return;
 
         await this.activityService.createByUserWithWorkspace(user, workspace, {
             action: ENUM_ACTIVITY_ACTION.UPDATE,

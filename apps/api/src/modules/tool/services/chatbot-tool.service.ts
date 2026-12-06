@@ -123,7 +123,7 @@ export class ChatbotToolService {
         chatbotId: string,
         toolId: string,
         dto: UpdateEnabledActionsRequestDto
-    ): Promise<ChatbotToolEntity> {
+    ): Promise<IChatbotToolSyncResult> {
         const tool = await this.toolRepo.findOneInWorkspace(
             toolId,
             workspaceId
@@ -138,6 +138,6 @@ export class ChatbotToolService {
         row.enabledActions = dto.enabledActions;
         await this.chatbotToolRepo.getEntityManager().flush();
         await this.chatbotCacheService.invalidate(chatbotId);
-        return row;
+        return { row, toolName: tool.displayName };
     }
 }
