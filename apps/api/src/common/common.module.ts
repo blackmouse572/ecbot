@@ -24,7 +24,7 @@ import { FacebookModule } from './facebook/facebook.module';
 import { ComposioModule } from './composio/composio.module';
 import { createCacheRedisStore } from './redis/cache-redis-store.factory';
 import { RedisFailoverCacheStore } from './redis/redis-failover-cache.store';
-import { ENUM_REDIS_FAILOVER_CLIENT } from './redis/redis-failover.constant';
+import { REDIS_FAILOVER_CACHE } from './redis/redis-failover.constant';
 import { RedisFailoverService } from './redis/redis-failover.service';
 import { RedisModule } from './redis/redis.module';
 
@@ -53,9 +53,10 @@ import { RedisModule } from './redis/redis.module';
         }),
         CacheModule.registerAsync({
             isGlobal: true,
-            imports: [ConfigModule],
+            imports: [ConfigModule, RedisModule],
             useFactory: async (
-                configService: ConfigService
+                configService: ConfigService,
+                cacheFailover: RedisFailoverService
             ): Promise<CacheOptions> => ({
                 max: configService.get<number>('redis.cached.max'),
                 ttl: configService.get<number>('redis.cached.ttl'),
@@ -65,13 +66,11 @@ import { RedisModule } from './redis/redis.module';
                 stores: [
                     new RedisFailoverCacheStore(
                         createCacheRedisStore(configService),
-                        new RedisFailoverService(
-                            ENUM_REDIS_FAILOVER_CLIENT.CACHE
-                        )
+                        cacheFailover
                     ),
                 ],
             }),
-            inject: [ConfigService],
+            inject: [ConfigService, REDIS_FAILOVER_CACHE],
         }),
         PinoLoggerModule.forRootAsync({
             imports: [LoggerOptionModule],

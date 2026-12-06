@@ -18,3 +18,6 @@ export enum ENUM_REDIS_FAILOVER_CLIENT {
     QUEUE = 'queue',
     CACHE = 'cache',
 }
+
+/** Injection token of the cache client's failover state (the queue client's is RedisFailoverService itself). */
+export const REDIS_FAILOVER_CACHE = 'REDIS_FAILOVER_CACHE';
