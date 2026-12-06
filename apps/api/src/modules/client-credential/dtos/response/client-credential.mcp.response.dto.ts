@@ -10,6 +10,14 @@ export class ClientCredentialMcpWorkspaceResponseDto {
     @ApiProperty({ example: 'lumi-shop' })
     slug: string;
 
+    @ApiProperty({
+        description: "The workspace's avatar URL",
+        example: 'https://api.dicebear.com/10.x/loops/svg?seed=fern',
+        nullable: true,
+        type: String,
+    })
+    avatar: string | null;
+
     @ApiProperty({ description: 'Whether the user owns it', example: false })
     isOwner: boolean;
 
