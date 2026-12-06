@@ -5,7 +5,9 @@ const DEFAULT_REASON = 'http.serverError.internalServerError';
 
 // Pull the i18n key out of whatever the single-item service threw. Controllers
 // throw either `new NotFoundException('some.key')` or
-// `new NotFoundException({ statusCode, message: 'some.key' })`.
+// `new NotFoundException({ statusCode, message: 'some.key' })`. Anything else
+// (a driver error, a bug) gets the generic key: its message is internal text,
+// not an i18n key.
 export function resolveBatchFailureReason(error: unknown): string {
     if (error instanceof HttpException) {
         const response = error.getResponse();
@@ -23,10 +25,6 @@ export function resolveBatchFailureReason(error: unknown): string {
         if (typeof message === 'string') {
             return message;
         }
-    }
-
-    if (error instanceof Error && error.message) {
-        return error.message;
     }
 
     return DEFAULT_REASON;

@@ -87,6 +87,12 @@ describe('resolveBatchFailureReason', () => {
         ).toBe('skill.get.error.notFound');
     });
 
+    it('hides the message of a non-HTTP error behind the generic key', () => {
+        expect(
+            resolveBatchFailureReason(new Error('connection terminated'))
+        ).toBe('http.serverError.internalServerError');
+    });
+
     it('falls back to the generic key for a non-error value', () => {
         expect(resolveBatchFailureReason('boom')).toBe(
             'http.serverError.internalServerError'
