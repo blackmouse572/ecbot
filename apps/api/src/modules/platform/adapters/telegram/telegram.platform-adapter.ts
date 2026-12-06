@@ -357,16 +357,19 @@ export class TelegramPlatformAdapter extends PlatformAdapter {
         const recipientId = r.chat.id.toString();
         const emoji =
             r.new_reaction[0]?.emoji ?? r.old_reaction[0]?.emoji ?? '';
-        const now = r.new_reaction.map(x => x.emoji ?? x.type).join(',');
+        const emojis = r.new_reaction.map(x => x.emoji ?? x.type).join(',');
+        // The reacted message's id is already claimed by the message itself,
+        // and a react and its unreact share it: key each change by who made
+        // it and when. Chat-scoped like messages; the webhook adds the bot.
+        const key = `chat:${recipientId}:reaction:${r.message_id}:${senderId}:${r.date}:${emojis}`;
 
         return {
             kind: 'reaction',
             accountKey: recipientId,
             senderId,
             recipientId,
-            // The reacted message's id is already claimed by the message
-            // itself, and a react and its unreact share it: key each change.
-            externalMessageId: `reaction:${r.chat.id}:${r.message_id}:${r.date}:${now}`,
+            externalMessageId: key,
+            dedupeKey: key,
             timestamp: new Date(r.date * 1000),
             raw: r,
             reaction: {

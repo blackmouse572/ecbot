@@ -156,6 +156,23 @@ describe('ZaloPlatformAdapter.parse', () => {
         expect(second.externalMessageId).not.toBe(first.externalMessageId);
     });
 
+    it('keys a react and an unreact apart even without a timestamp', () => {
+        const a = makeAdapter();
+        const reaction = (icon: string) =>
+            a.parse(
+                JSON.stringify({
+                    app_id: APP_ID,
+                    recipient: { id: 'OA' },
+                    event_name: 'user_react_message',
+                    sender: { id: 'S' },
+                    reaction: { r_msg_id: 'm1', icon },
+                })
+            )[0];
+        expect(reaction('').externalMessageId).not.toBe(
+            reaction('/-heart').externalMessageId
+        );
+    });
+
     it.each(['follow', 'unfollow'] as const)(
         'reads a %s from the follower id, keyed for dedupe',
         kind => {

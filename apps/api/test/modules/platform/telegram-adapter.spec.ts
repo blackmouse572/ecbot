@@ -348,11 +348,17 @@ describe('TelegramPlatformAdapter.parse', () => {
             expect(e.externalMessageId).not.toBe('42');
         });
 
+        it('scopes a reaction to its chat and reactor, for the bot to scope', () => {
+            const e = reaction([], ['👍']);
+            expect(e.dedupeKey).toContain('chat:123');
+            expect(e.dedupeKey).toContain(':123:');
+        });
+
         it('reads a removed reaction as unreact, keyed apart from the react', () => {
             const react = reaction([], ['👍']);
             const unreact = reaction(['👍'], []);
             expect(unreact.reaction?.action).toBe('unreact');
-            expect(unreact.externalMessageId).not.toBe(react.externalMessageId);
+            expect(unreact.dedupeKey).not.toBe(react.dedupeKey);
         });
     });
 

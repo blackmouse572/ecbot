@@ -571,7 +571,7 @@ export const useReactToMessage = (
               data: page.data.map((m) => {
                 if (m.id !== variables.messageId) return m;
                 const reactions = m.reactions ?? [];
-                // The page holds one reaction, whichever staff member added
+                // The account holds one reaction, whichever operator added
                 // it: drop it first, for unreact and for a new reaction.
                 const withoutMine = reactions.filter(
                   (r) => r.actorType !== "operator",

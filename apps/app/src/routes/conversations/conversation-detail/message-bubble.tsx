@@ -123,7 +123,7 @@ export const MessageBubble = ({
   followupAt,
   onShowFollowup,
   canReact,
-  canUnreact = true,
+  canUnreact = false,
   reactionWindowClosed,
   onReact,
   onReply,
@@ -149,28 +149,32 @@ export const MessageBubble = ({
   const showTrace =
     message.authorType === "BOT" && (toolCalls.length > 0 || !!knowledgeCount);
 
-  // Group reactions by emoji for the chip row. Staff react as the page, which
-  // holds one reaction: any staff member's chip is "mine" and highlighted.
+  // Group reactions by emoji for the chip row. All operators react as the one
+  // account, which holds one reaction: any operator's chip is highlighted.
   const reactionGroups = Object.values(
     (message.reactions ?? []).reduce<
-      Record<string, { emoji: string; count: number; mine: boolean }>
+      Record<string, { emoji: string; count: number; byOperators: boolean }>
     >((acc, r) => {
-      const entry = acc[r.emoji] ?? { emoji: r.emoji, count: 0, mine: false };
+      const entry = acc[r.emoji] ?? {
+        emoji: r.emoji,
+        count: 0,
+        byOperators: false,
+      };
       entry.count += 1;
-      if (r.actorType === "operator") entry.mine = true;
+      if (r.actorType === "operator") entry.byOperators = true;
       acc[r.emoji] = entry;
       return acc;
     }, {}),
   );
 
-  // Where the page can't take a reaction back, it can't swap it either.
-  const pageReacted = reactionGroups.some((g) => g.mine);
-  const locked = pageReacted && !canUnreact;
+  // Where the account can't take a reaction back, it can't swap it either.
+  const operatorsReacted = reactionGroups.some((g) => g.byOperators);
+  const locked = operatorsReacted && !canUnreact;
 
   const handleReact = (emoji: string) => {
     if (!onReact || locked) return;
-    const mine = reactionGroups.find((g) => g.emoji === emoji)?.mine;
-    onReact(message.id, emoji, mine ? "unreact" : "react");
+    const ours = reactionGroups.find((g) => g.emoji === emoji)?.byOperators;
+    onReact(message.id, emoji, ours ? "unreact" : "react");
   };
 
   const displayName =
@@ -372,26 +376,41 @@ export const MessageBubble = ({
             !isInbound && "flex-row-reverse",
           )}
         >
-          {reactionGroups.map((g) => (
-            <button
-              key={g.emoji}
-              type="button"
-              onClick={() => handleReact(g.emoji)}
-              disabled={g.mine && !canUnreact}
-              aria-label={t("conversations.reactions.toggle", {
-                emoji: g.emoji,
-              })}
-              className={clx(
-                "txt-compact-xsmall transition-fg flex items-center gap-1 rounded-full border px-2 py-0.5",
-                g.mine
-                  ? "bg-ui-bg-interactive border-ui-border-interactive text-ui-fg-on-color"
-                  : "bg-ui-bg-base border-ui-border-base text-ui-fg-subtle hover:bg-ui-bg-base-hover",
-              )}
-            >
-              <span>{g.emoji}</span>
-              <span>{g.count}</span>
-            </button>
-          ))}
+          {reactionGroups.map((g) => {
+            const chipClass = clx(
+              "txt-compact-xsmall transition-fg flex items-center gap-1 rounded-full border px-2 py-0.5",
+              g.byOperators
+                ? "bg-ui-bg-interactive border-ui-border-interactive text-ui-fg-on-color"
+                : "bg-ui-bg-base border-ui-border-base text-ui-fg-subtle",
+            );
+            const content = (
+              <>
+                <span>{g.emoji}</span>
+                <span>{g.count}</span>
+              </>
+            );
+            // Nothing to toggle where the account's reaction is final.
+            return locked ? (
+              <span key={g.emoji} className={chipClass}>
+                {content}
+              </span>
+            ) : (
+              <button
+                key={g.emoji}
+                type="button"
+                onClick={() => handleReact(g.emoji)}
+                aria-label={t("conversations.reactions.toggle", {
+                  emoji: g.emoji,
+                })}
+                className={clx(
+                  chipClass,
+                  !g.byOperators && "hover:bg-ui-bg-base-hover",
+                )}
+              >
+                {content}
+              </button>
+            );
+          })}
         </div>
       )}
       {isFailed && (

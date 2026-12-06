@@ -214,7 +214,7 @@ export class MessengerPlatformAdapter extends PlatformAdapter {
             // The mid is the reacted message's id: reusing it as the dedupe
             // key would drop the reaction as a repeat of that message, and an
             // unreact as a repeat of the react.
-            externalMessageId = `reaction:${event.reaction.mid}:${event.reaction.action}:${event.timestamp}`;
+            externalMessageId = `reaction:${event.reaction.mid}:${event.sender.id}:${event.reaction.action}:${event.timestamp}`;
             reaction = {
                 emoji: event.reaction.emoji,
                 messageId: event.reaction.mid,

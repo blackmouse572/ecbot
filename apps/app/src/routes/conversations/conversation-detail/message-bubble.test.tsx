@@ -95,6 +95,7 @@ describe("MessageBubble reactions", () => {
           } as A
         }
         currentOperatorId="op-1"
+        canUnreact
       />,
     );
 
@@ -130,6 +131,7 @@ describe("MessageBubble reactions", () => {
           } as A
         }
         currentOperatorId="op-1"
+        canUnreact
         onReact={onReact}
       />,
     );
@@ -160,6 +162,7 @@ describe("MessageBubble reactions", () => {
           } as A
         }
         currentOperatorId="op-1"
+        canUnreact
         onReact={onReact}
       />,
     );
@@ -195,9 +198,8 @@ describe("MessageBubble reactions", () => {
       />,
     );
 
-    const chip = screen.getByText("👍").closest("button")!;
-    expect(chip).toBeDisabled();
-    await user.click(chip);
+    expect(screen.getByText("👍").closest("button")).toBeNull();
+    await user.click(screen.getByText("👍"));
     expect(onReact).not.toHaveBeenCalled();
     expect(
       screen.queryByRole("button", {

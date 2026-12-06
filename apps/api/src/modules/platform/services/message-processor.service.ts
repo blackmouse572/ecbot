@@ -165,7 +165,7 @@ export class MessageProcessorService implements OnModuleInit {
         }
 
         // Shared dedupe seam (candidate 1), keyed on the same
-        // (platform, externalMessageId) pair as the Cloud Task name
+        // (platform, inboundDedupeKey) pair as the Cloud Task name
         // (ADR-0008), but checked here so it covers BOTH ingress paths: the
         // Cloud Tasks-drained direct-to-api path (where it outlasts Cloud
         // Tasks' ~1h task-name dedupe window) and the edge-forwarded path
@@ -999,12 +999,10 @@ export class MessageProcessorService implements OnModuleInit {
     }
 
     /**
-     * Persist an inbound reaction. Resolves the conversation the exact same
-     * way the message branch of `process()` does (account → chatbot →
-     * contact point → findOrCreate), then applies the reaction to the
-     * message it targets. A miss (message not yet stored, e.g. reaction on
-     * something older than our retention or received out of order) is a
-     * silent no-op — there is nothing to attach the reaction to.
+     * Persist an inbound reaction on the message it targets, in the
+     * conversation the reactor already has. A reaction alone never creates a
+     * conversation or customer: with no conversation, or the message not
+     * stored (older than our history, or out of order), it is a no-op.
      */
     private async processReaction(
         accountKey: string,
@@ -1026,23 +1024,17 @@ export class MessageProcessorService implements OnModuleInit {
             return;
         }
 
-        const chatbot = account.chatbot;
-        const workspaceId = chatbot.workspace.id;
-
-        const { contactPoint } = await this.customerService.resolveContactPoint(
-            {
-                workspaceId,
-                platform: account.type,
-                externalSenderId: senderId,
-            }
+        const conversation = await this.conversationService.findBySender(
+            account.chatbot.id,
+            account.id,
+            senderId
         );
-
-        const conversation = await this.conversationService.findOrCreate({
-            chatbotId: chatbot.id,
-            accountId: account.id,
-            senderId,
-            contactPointId: contactPoint?.id,
-        });
+        if (!conversation) {
+            this.logger.debug(
+                `Reaction from a sender with no conversation: account=${account.id}`
+            );
+            return;
+        }
 
         const message = await this.messageRepository.applyReaction(
             conversation.id,

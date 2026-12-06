@@ -1,9 +1,9 @@
-import { IMessageReactionChange } from '../interfaces/message.interface';
-import { MessageReaction } from '../repository/entities/message.entity';
+import type { IMessageReactionChange } from '../interfaces/message.interface';
+import type { MessageReaction } from '../repository/entities/message.entity';
 
 /**
- * A message's reactions after one change. Every channel keeps one reaction
- * per person, and the page (all staff) counts as one person: a reaction
+ * A message's reactions after one change. Every platform keeps one reaction
+ * per person, and all Operators react as the one Account: a reaction
  * replaces that person's earlier one, and an unreact clears it whatever the
  * emoji (Meta may send none, WhatsApp sends "").
  */

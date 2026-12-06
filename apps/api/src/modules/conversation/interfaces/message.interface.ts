@@ -1,4 +1,4 @@
-import { MessageReaction } from '../repository/entities/message.entity';
+import type { MessageReaction } from '../repository/entities/message.entity';
 /** One inbound customer message the bot never answered. */
 export interface IUnansweredInboundRow {
     messageId: string;

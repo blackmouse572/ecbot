@@ -144,6 +144,19 @@ export class ConversationService implements IConversationService {
         }
     }
 
+    /** The conversation a sender has on this chatbot and account, if any. */
+    async findBySender(
+        chatbotId: string,
+        accountId: string,
+        senderId: string
+    ): Promise<ConversationEntity | null> {
+        return this.conversationRepository.findByChatbotAccountSender(
+            chatbotId,
+            accountId,
+            senderId
+        );
+    }
+
     async findOrCreate(
         params: IConversationFindOrCreate
     ): Promise<ConversationEntity> {

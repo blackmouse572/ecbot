@@ -19,6 +19,11 @@ export interface IConversationService {
     findOrCreate(
         params: IConversationFindOrCreate
     ): Promise<ConversationEntity>;
+    findBySender(
+        chatbotId: string,
+        accountId: string,
+        senderId: string
+    ): Promise<ConversationEntity | null>;
     findOneById(id: string): Promise<ConversationEntity | null>;
     findByWorkspace(
         workspaceId: string,

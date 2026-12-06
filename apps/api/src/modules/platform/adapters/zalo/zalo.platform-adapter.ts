@@ -241,7 +241,7 @@ export class ZaloPlatformAdapter extends PlatformAdapter {
                 kind === 'reaction'
                     ? // The reacted message already claimed its own id.
                       reactedMessageId &&
-                      `reaction:${reactedMessageId}:${senderId}:${payload.timestamp}`
+                      `reaction:${reactedMessageId}:${senderId}:${payload.reaction?.icon ?? payload.reaction?.type ?? ''}:${payload.timestamp ?? ''}`
                     : kind === 'follow' || kind === 'unfollow'
                       ? `${kind}:${senderId}:${payload.timestamp}`
                       : payload.message?.msg_id,
@@ -491,22 +491,14 @@ export class ZaloPlatformAdapter extends PlatformAdapter {
     // before relying on this in production and update `zalo.types.ts` /
     // add a fixture once confirmed.
     //
-    // Zalo has no working "unreact" (developers report recall fails), so
-    // the adapter declares `reactions.unreact: false` and refuses it here.
+    // Zalo has no working "unreact" (developers report recall fails), so the
+    // adapter declares `reactions.unreact: false` and the base never asks.
     protected async doReact(
         account: AccountEntity,
         senderId: string,
         externalId: string,
-        emoji: string,
-        action: 'react' | 'unreact'
+        emoji: string
     ): Promise<void> {
-        if (action === 'unreact') {
-            // capabilities.reactions.unreact is false, so callers never ask.
-            throw new UnprocessableEntityException({
-                message: 'conversation.error.reactionsNotSupported',
-            });
-        }
-
         const res = await this.httpPost<ZaloApiResponse<unknown>>(
             `${OPENAPI_BASE}/message/reaction`,
             {

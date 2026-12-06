@@ -212,6 +212,7 @@ describe('MessengerPlatformAdapter.parse', () => {
         // would be dropped as a repeat, and so would the unreact after it.
         expect(react.externalMessageId).not.toBe('m4');
         expect(unreact.externalMessageId).not.toBe(react.externalMessageId);
+        expect(react.externalMessageId).toContain('S');
         expect(unreact.reaction).toEqual({
             emoji: '❤',
             messageId: 'm4',

@@ -45,7 +45,10 @@ export interface AdapterCapabilities {
     media: boolean;
     editMessage: boolean;
     deleteMessage: boolean;
-    /** `unreact: false`: the page can react but can't take it back (Zalo). */
+    /**
+     * `unreact: false`: Operators can react on the Account but can't take a
+     * reaction back (Zalo). Left out, an Account that reacts can unreact.
+     */
     reactions: { inbound: boolean; outbound: boolean; unreact?: boolean };
     typing: boolean;
     /**
