@@ -55,3 +55,95 @@ describe('AccountAdminController', () => {
         }
     });
 });
+
+describe('AccountAdminController batch actions', () => {
+    const user = { id: 'admin-1' } as any;
+
+    const setup = (accounts: Record<string, any>) => {
+        const accountService = {
+            findOneByIdOrSlug: jest.fn(async (id: string) => accounts[id]),
+            updateStatus: jest.fn(async (account: any, { status }: any) => {
+                account.status = status;
+                return account;
+            }),
+            unlinkAccount: jest.fn(async (id: string) => [id]),
+        };
+        const activityService = { createByUser: jest.fn() };
+        const controller = new AccountAdminController(
+            {} as any,
+            accountService as any,
+            activityService as any
+        );
+        return { controller, accountService, activityService };
+    };
+
+    it('sets the status of every account and reports the missing ones', async () => {
+        const accounts = {
+            a1: { id: 'a1', name: 'A1', status: 'ACTIVE' },
+            a2: { id: 'a2', name: 'A2', status: 'ACTIVE' },
+        };
+        const { controller, accountService, activityService } = setup(accounts);
+
+        const { data } = await controller.batchStatus(
+            { ids: ['a1', 'a2', 'gone'], status: 'INACTIVE' as any },
+            user
+        );
+
+        expect(data).toEqual({
+            succeeded: ['a1', 'a2'],
+            failed: [{ id: 'gone', reason: 'account.error.notFound' }],
+        });
+        expect(accountService.updateStatus).toHaveBeenCalledTimes(2);
+        expect(activityService.createByUser).toHaveBeenCalledTimes(2);
+    });
+
+    it('counts an account already in that status as done', async () => {
+        const { controller, accountService } = setup({
+            a1: { id: 'a1', name: 'A1', status: 'INACTIVE' },
+        });
+
+        const { data } = await controller.batchStatus(
+            { ids: ['a1'], status: 'INACTIVE' as any },
+            user
+        );
+
+        expect(data?.succeeded).toEqual(['a1']);
+        expect(accountService.updateStatus).not.toHaveBeenCalled();
+    });
+
+    it('unlinks each account from its own workspace', async () => {
+        const { controller, accountService, activityService } = setup({
+            a1: { id: 'a1', name: 'A1', workspace: { id: 'w1' } },
+            a2: { id: 'a2', name: 'A2', workspace: { id: 'w2' } },
+        });
+
+        const { data } = await controller.batchDelete(
+            { ids: ['a1', 'a2', 'gone'] },
+            user
+        );
+
+        expect(accountService.unlinkAccount).toHaveBeenCalledWith('a1', 'w1');
+        expect(accountService.unlinkAccount).toHaveBeenCalledWith('a2', 'w2');
+        expect(data).toEqual({
+            succeeded: ['a1', 'a2'],
+            failed: [{ id: 'gone', reason: 'account.error.notFound' }],
+        });
+        expect(activityService.createByUser).toHaveBeenCalledTimes(2);
+    });
+
+    it('treats a login already removed with its last Page as done', async () => {
+        const { controller, accountService } = setup({
+            page: { id: 'page', name: 'Page', workspace: { id: 'w1' } },
+            login: { id: 'login', name: 'Login', workspace: { id: 'w1' } },
+        });
+        accountService.unlinkAccount.mockResolvedValueOnce(['page', 'login']);
+
+        const { data } = await controller.batchDelete(
+            { ids: ['page', 'login'] },
+            user
+        );
+
+        expect(data?.succeeded).toEqual(['page', 'login']);
+        expect(accountService.unlinkAccount).toHaveBeenCalledTimes(1);
+    });
+});

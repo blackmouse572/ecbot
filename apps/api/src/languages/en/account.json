@@ -9,6 +9,7 @@
     "sync": "Sync Account successfully.",
     "deleteSync": "Delete Sync Account successfully.",
     "batchDeleteSync": "Accounts unlinked successfully.",
+    "batchStatus": "Account statuses updated.",
     "error": {
         "isActiveInvalid": "Invalid active status for this account.",
         "notFound": "Sorry, we couldn't find the requested account.",

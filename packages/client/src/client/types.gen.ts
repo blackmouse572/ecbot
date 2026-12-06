@@ -2810,6 +2810,43 @@ export type AccountUpdateStatusRequestDto = {
     status: 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
 };
 
+export type BatchFailureDto = {
+    /**
+     * Id that could not be processed.
+     */
+    id: string;
+    /**
+     * Localization key of the error raised for this id, e.g. "tool.delete.error.referenced".
+     */
+    reason: string;
+};
+
+export type BatchResultResponseDto = {
+    /**
+     * Ids processed successfully.
+     */
+    succeeded: Array<string>;
+    /**
+     * Ids that failed.
+     */
+    failed: Array<BatchFailureDto>;
+};
+
+export type AccountBatchStatusRequestDto = {
+    /**
+     * Ids to act on (max 100).
+     */
+    ids: Array<string>;
+    status: 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
+};
+
+export type BatchIdsRequestDto = {
+    /**
+     * Ids to act on (max 100).
+     */
+    ids: Array<string>;
+};
+
 export type WorkspaceGetShortResponseDto = {
     /**
      * Alias id of api key
@@ -4612,35 +4649,6 @@ export type AccountLinkResponseDto = {
 export type AccountLinkRequestDto = {
     code: string;
     platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'ZALO_ACCOUNT' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
-};
-
-export type BatchFailureDto = {
-    /**
-     * Id that could not be processed.
-     */
-    id: string;
-    /**
-     * Localization key of the error raised for this id, e.g. "tool.delete.error.referenced".
-     */
-    reason: string;
-};
-
-export type BatchResultResponseDto = {
-    /**
-     * Ids processed successfully.
-     */
-    succeeded: Array<string>;
-    /**
-     * Ids that failed.
-     */
-    failed: Array<BatchFailureDto>;
-};
-
-export type BatchIdsRequestDto = {
-    /**
-     * Ids to act on (max 100).
-     */
-    ids: Array<string>;
 };
 
 export type ChatbotListResponseDto = {
@@ -18972,6 +18980,174 @@ export type AccountAdminControllerUpdateStatusV1Responses = {
 };
 
 export type AccountAdminControllerUpdateStatusV1Response = AccountAdminControllerUpdateStatusV1Responses[keyof AccountAdminControllerUpdateStatusV1Responses];
+
+export type AccountAdminControllerBatchStatusV1Data = {
+    body: AccountBatchStatusRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/account/batch/status';
+};
+
+export type AccountAdminControllerBatchStatusV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AccountAdminControllerBatchStatusV1Error = AccountAdminControllerBatchStatusV1Errors[keyof AccountAdminControllerBatchStatusV1Errors];
+
+export type AccountAdminControllerBatchStatusV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: BatchResultResponseDto;
+    };
+};
+
+export type AccountAdminControllerBatchStatusV1Response = AccountAdminControllerBatchStatusV1Responses[keyof AccountAdminControllerBatchStatusV1Responses];
+
+export type AccountAdminControllerBatchDeleteV1Data = {
+    body: BatchIdsRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/account/batch/delete';
+};
+
+export type AccountAdminControllerBatchDeleteV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AccountAdminControllerBatchDeleteV1Error = AccountAdminControllerBatchDeleteV1Errors[keyof AccountAdminControllerBatchDeleteV1Errors];
+
+export type AccountAdminControllerBatchDeleteV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: BatchResultResponseDto;
+    };
+};
+
+export type AccountAdminControllerBatchDeleteV1Response = AccountAdminControllerBatchDeleteV1Responses[keyof AccountAdminControllerBatchDeleteV1Responses];
 
 export type ChatbotAdminControllerFindAllV1Data = {
     body?: never;

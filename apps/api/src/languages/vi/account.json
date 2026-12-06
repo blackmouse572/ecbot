@@ -9,6 +9,7 @@
     "sync": "Đồng bộ tài khoản thành công.",
     "deleteSync": "Xóa đồng bộ tài khoản thành công.",
     "batchDeleteSync": "Đã hủy liên kết các tài khoản.",
+    "batchStatus": "Đã cập nhật trạng thái kênh.",
     "error": {
         "isActiveInvalid": "Trạng thái hoạt động không hợp lệ cho tài khoản này.",
         "notFound": "Xin lỗi, chúng tôi không thể tìm thấy tài khoản được yêu cầu.",
