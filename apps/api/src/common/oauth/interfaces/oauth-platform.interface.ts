@@ -30,4 +30,9 @@ export interface IOAuthPlatformService {
      * so cleanup never aborts the unlink. `accessToken` is the decrypted token.
      */
     onUnlink?(accessToken: string): Promise<void>;
+    /**
+     * Optional best-effort reverse of `onUnlink`, for a deleted account an
+     * admin brings back (e.g. Telegram registers its webhook again).
+     */
+    onRestore?(accessToken: string, externalId: string): Promise<void>;
 }

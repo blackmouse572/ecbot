@@ -12,6 +12,7 @@ describe('AccountAdminController', () => {
         const controller = new AccountAdminController(
             {} as any,
             accountService as any,
+            {} as any,
             {} as any
         );
 
@@ -39,6 +40,7 @@ describe('AccountAdminController', () => {
         const controller = new AccountAdminController(
             {} as any,
             accountService as any,
+            {} as any,
             {} as any
         );
 
@@ -66,6 +68,7 @@ describe('AccountAdminController list', () => {
         const controller = new AccountAdminController(
             { totalPage: jest.fn() } as any,
             accountService as any,
+            {} as any,
             {} as any
         );
 
@@ -106,12 +109,20 @@ describe('AccountAdminController batch actions', () => {
             )
         );
         const activityService = { createByUser: jest.fn() };
+        const restoreService = {
+            keep: jest.fn(),
+            restore: jest.fn(async (id: string) => {
+                if (!accounts[id]) throw new Error('account.error.notFound');
+                return accounts[id];
+            }),
+        };
         const controller = new AccountAdminController(
             {} as any,
             accountService as any,
+            restoreService as any,
             activityService as any
         );
-        return { controller, accountService, activityService };
+        return { controller, accountService, activityService, restoreService };
     };
 
     it('sets the status of every account and reports the missing ones', async () => {
@@ -229,5 +240,39 @@ describe('AccountAdminController batch actions', () => {
 
         expect(data?.succeeded).toEqual(['page', 'login']);
         expect(accountService.unlinkAccount).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps each deleted channel for undo before unlinking it', async () => {
+        const page = {
+            id: 'p1',
+            name: 'P1',
+            type: 'FACEBOOK_PAGE',
+            workspace: { id: 'w1' },
+        };
+        const { controller, accountService, restoreService } = setup({
+            p1: page,
+        });
+
+        await controller.batchDelete({ ids: ['p1'] }, user);
+
+        expect(restoreService.keep).toHaveBeenCalledWith(page);
+        expect(restoreService.keep.mock.invocationCallOrder[0]).toBeLessThan(
+            accountService.unlinkAccount.mock.invocationCallOrder[0]
+        );
+    });
+
+    it('restores every channel it can and logs each one', async () => {
+        const { controller, activityService } = setup({
+            p1: { id: 'p1', name: 'P1' },
+        });
+
+        const { data } = await controller.batchRestore(
+            { ids: ['p1', 'gone'] },
+            user
+        );
+
+        expect(data!.succeeded).toEqual(['p1']);
+        expect(data!.failed.map(f => f.id)).toEqual(['gone']);
+        expect(activityService.createByUser).toHaveBeenCalledTimes(1);
     });
 });

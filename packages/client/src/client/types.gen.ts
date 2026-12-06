@@ -19347,6 +19347,90 @@ export type AccountAdminControllerBatchDeleteV1Responses = {
 
 export type AccountAdminControllerBatchDeleteV1Response = AccountAdminControllerBatchDeleteV1Responses[keyof AccountAdminControllerBatchDeleteV1Responses];
 
+export type AccountAdminControllerBatchRestoreV1Data = {
+    body: BatchIdsRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/account/batch/restore';
+};
+
+export type AccountAdminControllerBatchRestoreV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AccountAdminControllerBatchRestoreV1Error = AccountAdminControllerBatchRestoreV1Errors[keyof AccountAdminControllerBatchRestoreV1Errors];
+
+export type AccountAdminControllerBatchRestoreV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: BatchResultResponseDto;
+    };
+};
+
+export type AccountAdminControllerBatchRestoreV1Response = AccountAdminControllerBatchRestoreV1Responses[keyof AccountAdminControllerBatchRestoreV1Responses];
+
 export type ChatbotAdminControllerFindAllV1Data = {
     body?: never;
     headers?: {

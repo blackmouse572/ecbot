@@ -23,7 +23,8 @@
         "workspaceMismatch": "This account already belongs to a different workspace.",
         "historyImportUnsupported": "This channel cannot import old messages.",
         "historyImportInProgress": "Old messages are already being imported for this channel.",
-        "telegramChannelNotAvailable": "The bot cannot post in this channel. Make it an admin of the channel with the right to post messages."
+        "telegramChannelNotAvailable": "The bot cannot post in this channel. Make it an admin of the channel with the right to post messages.",
+        "restoreExpired": "This channel can no longer be restored: the undo window has passed or it was connected again."
     },
     "provisionApiChannel": "API channel created. Copy the signing secret now — it won't be shown again.",
     "rotateApiChannelSecret": "A new signing secret has been issued. The previous one no longer works.",
@@ -33,5 +34,6 @@
     "chooseTelegramPostChat": "The bot will post in this channel.",
     "connectTelegram": "Telegram bot connected.",
     "connectLink": "Connect link ready. Open it to sign in on the platform.",
-    "startHistoryImport": "Importing old messages. It runs in the background."
+    "startHistoryImport": "Importing old messages. It runs in the background.",
+    "batchRestore": "Accounts restored. Their old conversations are not back."
 }

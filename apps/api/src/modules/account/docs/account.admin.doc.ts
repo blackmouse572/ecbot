@@ -159,3 +159,22 @@ export function AccountAdminBatchDeleteDoc(): MethodDecorator {
         })
     );
 }
+
+export function AccountAdminBatchRestoreDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'undo an admin unlink',
+            description:
+                'Bring back accounts deleted by `POST /batch/delete` in the last 10 minutes, with their credentials and their Facebook login. Their conversations stay deleted.',
+        }),
+        DocRequest({
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+            dto: BatchIdsRequestDto,
+        }),
+        DocAuth(AccountDocAuth),
+        DocGuard(GUARD),
+        DocResponse<BatchResultResponseDto>('account.batchRestore', {
+            dto: BatchResultResponseDto,
+        })
+    );
+}

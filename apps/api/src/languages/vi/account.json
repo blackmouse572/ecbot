@@ -23,7 +23,8 @@
         "workspaceMismatch": "Tài khoản này đã thuộc về một không gian làm việc khác.",
         "historyImportUnsupported": "Kênh này không nhập được tin nhắn cũ.",
         "historyImportInProgress": "Kênh này đang nhập tin nhắn cũ.",
-        "telegramChannelNotAvailable": "Bot không đăng được vào kênh này. Hãy thêm bot làm quản trị viên của kênh, có quyền đăng tin."
+        "telegramChannelNotAvailable": "Bot không đăng được vào kênh này. Hãy thêm bot làm quản trị viên của kênh, có quyền đăng tin.",
+        "restoreExpired": "Không thể khôi phục kênh này nữa: đã quá thời gian hoàn tác hoặc kênh đã được kết nối lại."
     },
     "provisionApiChannel": "Đã tạo API channel. Hãy sao chép signing secret ngay — nó sẽ không hiển thị lại.",
     "rotateApiChannelSecret": "Đã cấp signing secret mới. Secret cũ không còn dùng được.",
@@ -33,5 +34,6 @@
     "chooseTelegramPostChat": "Bot sẽ đăng bài vào kênh này.",
     "connectTelegram": "Đã kết nối bot Telegram.",
     "connectLink": "Đã tạo đường dẫn kết nối. Mở đường dẫn để đăng nhập vào nền tảng.",
-    "startHistoryImport": "Đang nhập tin nhắn cũ. Việc nhập chạy nền."
+    "startHistoryImport": "Đang nhập tin nhắn cũ. Việc nhập chạy nền.",
+    "batchRestore": "Đã khôi phục kênh. Hội thoại cũ không quay lại."
 }
