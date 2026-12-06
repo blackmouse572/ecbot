@@ -183,15 +183,47 @@ describe('AccountAdminController batch actions', () => {
         expect(activityService.createByUser).not.toHaveBeenCalled();
     });
 
+    it('refuses a Facebook login row and leaves it linked', async () => {
+        const { controller, accountService } = setup({
+            login: {
+                id: 'login',
+                name: 'Login',
+                type: 'FACEBOOK_ACCOUNT',
+                workspace: { id: 'w1' },
+            },
+            page: { id: 'page', name: 'Page', workspace: { id: 'w1' } },
+        });
+
+        const { data } = await controller.batchDelete(
+            { ids: ['login', 'page'] },
+            user
+        );
+
+        expect(data).toEqual({
+            succeeded: ['page'],
+            failed: [
+                { id: 'login', reason: 'account.error.loginNotDeletable' },
+            ],
+        });
+        expect(accountService.unlinkAccount).toHaveBeenCalledTimes(1);
+        expect(accountService.unlinkAccount).toHaveBeenCalledWith('page', 'w1');
+    });
+
     it('treats a login already removed with its last Page as done', async () => {
         const { controller, accountService } = setup({
             page: { id: 'page', name: 'Page', workspace: { id: 'w1' } },
-            login: { id: 'login', name: 'Login', workspace: { id: 'w1' } },
+            login: {
+                id: 'login',
+                name: 'Login',
+                type: 'FACEBOOK_ACCOUNT',
+                workspace: { id: 'w1' },
+            },
         });
         accountService.unlinkAccount.mockResolvedValueOnce(['page', 'login']);
 
+        // The login comes first, but Pages are unlinked before logins.
         const { data } = await controller.batchDelete(
-            { ids: ['page', 'login'] },
+            { ids: ['login', 'page'] },
             user
         );
 

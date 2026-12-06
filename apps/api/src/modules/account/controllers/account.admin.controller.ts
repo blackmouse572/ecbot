@@ -1,4 +1,5 @@
 import {
+    BadRequestException,
     Body,
     Controller,
     Get,
@@ -66,6 +67,7 @@ import { AccountUpdateStatusRequestDto } from '../dtos/request/account.update-st
 import { AccountUpdateRequestDto } from '../dtos/request/account.update.request.dto';
 import { AccountGetDetailResponseDto } from '../dtos/response/account.detail.response.dto';
 import { AccountListResponseDto } from '../dtos/response/account.list.response.dto';
+import { ENUM_ACCOUNT_TYPE } from '../enums/account.enum';
 import { AccountEntity } from '../repository/entities/account.entity';
 import { AccountService } from '../services/account.service';
 
@@ -291,15 +293,46 @@ export class AccountAdminController {
         @Body() { ids }: BatchIdsRequestDto,
         @AuthJwtPayload('user', UserParsePipe) user: UserEntity
     ): Promise<IResponse<BatchResultResponseDto>> {
+        const accounts = new Map<string, AccountEntity>();
+
+        for (const accountId of ids) {
+            const account =
+                await this.accountService.findOneByIdOrSlug(accountId);
+
+            if (account) accounts.set(accountId, account);
+        }
+
+        // A login is refused: its Pages would stay linked under a deleted
+        // parent. It still goes away with its last Page, so Pages run first
+        // and a login removed that way counts as done.
+        const isLogin = (accountId: string) =>
+            accounts.get(accountId)?.type ===
+            ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT;
+        const ordered = [
+            ...ids.filter(id => !isLogin(id)),
+            ...ids.filter(isLogin),
+        ];
+
         // Each channel is unlinked in its own workspace: conversations go,
         // customers and orders stay.
-        const accounts = new Map<string, AccountEntity>();
         const data = await this.accountService.unlinkAccounts(
-            ids,
+            ordered,
             async accountId => {
-                const account = await this.findOrThrow(accountId);
+                const account = accounts.get(accountId);
 
-                accounts.set(accountId, account);
+                if (!account) {
+                    throw new NotFoundException({
+                        statusCode: ENUM_APP_STATUS_CODE_ERROR.NOT_FOUND,
+                        message: 'account.error.notFound',
+                    });
+                }
+
+                if (isLogin(accountId)) {
+                    throw new BadRequestException({
+                        statusCode: ENUM_APP_STATUS_CODE_ERROR.UNKNOWN,
+                        message: 'account.error.loginNotDeletable',
+                    });
+                }
 
                 return account.workspace.id;
             }
