@@ -1,5 +1,5 @@
 import { languages } from "@/i18n/languages";
-import { parseCellDate } from "@repo/ui/table";
+import { parseCellDate } from "@repo/ui/utils";
 import { format, formatDistanceToNow } from "date-fns";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";

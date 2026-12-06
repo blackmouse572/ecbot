@@ -3755,7 +3755,7 @@
       "kolPlaceholder": "Linh Đan",
       "kolDescription": "Mỗi KOL nhận một link riêng. Khách đến từ link nào sẽ được ghi đúng tên KOL đó.",
       "qrName": "Đặt ở đâu",
-      "qrPlaceholder": "Nhãn để bàn tại quầy",
+      "qrPlaceholder": "Thẻ để bàn tại quầy",
       "qrDescription": "Mỗi nơi đặt một mã QR riêng để biết nơi nào mang khách về.",
       "submit": "Tạo link",
       "created": "Đã tạo link",

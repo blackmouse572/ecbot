@@ -192,6 +192,7 @@ describe("vi glossary", () => {
   const notTags = new Set([
     "accounts.create.provision.websiteWidget.snippetHint",
     "customerSources.share.qrHint",
+    "customerSources.child.qrPlaceholder",
   ]);
 
   it("calls a tag nhãn, not thẻ", () => {
