@@ -16,7 +16,7 @@ export const PreferenceAppSection = () => {
         : t("preferences.app.browserMenu");
 
   return (
-    <Container>
+    <Container className="divide-y p-0">
       <div className="px-6 py-4">
         <Heading>{t("preferences.app.domain")}</Heading>
         <Text>{t("preferences.app.description")}</Text>

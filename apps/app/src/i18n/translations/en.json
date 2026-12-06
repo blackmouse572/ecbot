@@ -1939,7 +1939,7 @@
       "handoffEmailsHint": "Sent when an agent hands a conversation over to your team. You still see it in the app.",
       "saveFailed": "Could not save your choice. Please try again.",
       "sound": "Play sounds in the app",
-      "soundHint": "Short sounds for new notifications and messages, sent messages, connected accounts, agents turned on, and knowledge that finishes or fails processing. Applies to this browser only.",
+      "soundHint": "Applies to this browser only.",
       "push": "Notifications on this device",
       "pushHint": "Pop-up notifications on this computer or phone, even when Ecbot is closed. Turn this on for each device you use.",
       "pushNeedsInstall": "On iPhone and iPad, add Ecbot to your Home Screen first (Share, then Add to Home Screen), then open it from there and turn this on.",

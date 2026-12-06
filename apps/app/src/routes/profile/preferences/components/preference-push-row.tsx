@@ -39,6 +39,7 @@ export const PreferencePushRow = () => {
         </Text>
       </div>
       <Switch
+        className="shrink-0"
         id={id}
         checked={enabled}
         disabled={isPending || status !== "ready"}
