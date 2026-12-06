@@ -74,39 +74,68 @@ describe("Meter tone auto", () => {
 });
 
 describe("Meter.Track size", () => {
-  it("is thinner at sm", () => {
-    const { container } = render(
+  const trackOf = (size?: "sm" | "md") => {
+    const { container, unmount } = render(
       <Meter value={1} max={2}>
-        <Meter.Track size="sm" />
+        <Meter.Track size={size} />
       </Meter>,
     );
 
-    expect(container.querySelector("[role=meter] div")!.className).toContain(
-      "h-1",
-    );
+    const className = container.querySelector("[role=meter] div")!.className;
+
+    unmount();
+
+    return className;
+  };
+
+  it("is h-2 by default and h-1 at sm", () => {
+    expect(trackOf()).toContain("h-2");
+    expect(trackOf("sm")).toContain("h-1");
   });
 });
 
 describe("Meter.Segments", () => {
-  it("draws each part as its share of max", () => {
-    const { container } = render(
+  const partsOf = (segments: { label: string; value: number }[]) => {
+    const { container, unmount } = render(
       <Meter value={60} max={200}>
         <Meter.Track>
           <Meter.Segments
-            segments={[
-              { value: 100, className: "bg-a" },
-              { value: 20, className: "bg-b" },
-            ]}
+            segments={segments.map((segment, index) => ({
+              ...segment,
+              className: `bg-${index}`,
+            }))}
           />
         </Meter.Track>
       </Meter>,
     );
 
-    const parts = [...container.querySelectorAll("[data-segment]")];
-    expect(parts.map((part) => (part as HTMLElement).style.width)).toEqual([
-      "50%",
-      "10%",
+    const row = container.querySelector("[role=meter] div > div")!;
+
+    const parts = [...row.querySelectorAll<HTMLElement>(":scope > div")].map(
+      (part) => ({ grow: part.style.flexGrow, className: part.className }),
+    );
+
+    unmount();
+
+    return parts;
+  };
+
+  it("sizes each part by its share of max and leaves the rest empty", () => {
+    const parts = partsOf([
+      { label: "a", value: 100 },
+      { label: "b", value: 20 },
     ]);
-    expect(parts[1]!.className).toContain("bg-b");
+
+    expect(parts.map((part) => part.grow)).toEqual(["100", "20", "80"]);
+    expect(parts[1]!.className).toContain("bg-1");
+  });
+
+  it("fills the track in proportion when the parts add up past max", () => {
+    const parts = partsOf([
+      { label: "a", value: 150 },
+      { label: "b", value: 100 },
+    ]);
+
+    expect(parts.map((part) => part.grow)).toEqual(["150", "100"]);
   });
 });
