@@ -130,6 +130,14 @@ export class ConversationGetResponseDto {
     @Expose()
     @ApiProperty({
         description:
+            "Whether an Operator can take back a reaction on this Account's platform (Zalo cannot). False if the platform can't be resolved.",
+        default: false,
+    })
+    canUnreact: boolean = false;
+
+    @Expose()
+    @ApiProperty({
+        description:
             "Whether an operator reply can quote one of the conversation's messages on this channel.",
         default: false,
     })

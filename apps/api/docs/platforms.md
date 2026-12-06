@@ -135,7 +135,8 @@ A `PlatformWebhookEvent` is the normalized shape every adapter must produce:
     accountKey: string;          // page id / OA id / shop id  → matches AccountEntity.externalId
     senderId: string;
     recipientId: string;
-    externalMessageId?: string;  // platform mid — used for dedupe
+    externalMessageId?: string;  // platform mid
+    dedupeKey?: string;          // when the mid isn't unique (Telegram: per chat); else the mid dedupes
     text?: string;
     timestamp: Date;
     raw: unknown;                // raw provider event for downstream consumers
@@ -223,7 +224,7 @@ Controller pipeline:
 1. `adapter.webhook.verifySignature(rawBody, headers)` — 403 on failure.
 2. `res.status(200).send('EVENT_RECEIVED')` — ACK fast; providers retry on slow ACK.
 3. `adapter.webhook.parse(rawBody)` — normalize the body into `PlatformWebhookEvent[]`.
-4. For each event with `externalMessageId`: `WebhookDedupeService.seenAndMark` (Redis, 5 min TTL).
+4. For each event with a dedupe key (`inboundDedupeKey(event)`: `dedupeKey`, else `externalMessageId`): `InboundInboxService.accept` enqueues it once (ADR-0008).
 5. Dispatch — currently logged with a TODO. When `MessageProcessorService` lands it consumes
    the event here.
 
@@ -392,8 +393,9 @@ that reason.
 
 - **Idempotency.** Providers retry aggressively on non-2xx ACKs. The controller
   always returns `200 EVENT_RECEIVED` once the signature passes, even before
-  events are dispatched. `WebhookDedupeService` keeps a 5-minute Redis key per
-  `(platform, externalMessageId)` so retries are silently dropped.
+  events are dispatched. `InboundEventDedupeService` keeps a 26h Redis key per
+  `(platform, inboundDedupeKey(event))` so retries are silently dropped. A
+  reaction event carries its own key, never the reacted message's id.
 - **Token storage.** Tokens are AES-256 encrypted in `AccountEntity.accessToken`.
   Adapters must call `AccountService.decryptToken(account.accessToken)` before
   using them — see `MessengerPlatformAdapter.token()`.

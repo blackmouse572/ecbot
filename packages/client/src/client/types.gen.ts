@@ -6156,6 +6156,10 @@ export type ConversationGetResponseDto = {
      */
     canReact: boolean;
     /**
+     * Whether an Operator can take back a reaction on this Account's platform (Zalo cannot). False if the platform can't be resolved.
+     */
+    canUnreact: boolean;
+    /**
      * Whether an operator reply can quote one of the conversation's messages on this channel.
      */
     canReplyTo: boolean;
