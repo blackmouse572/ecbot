@@ -181,7 +181,10 @@ async def classify(req: ClassifyRequest) -> AppResponse[ClassifyResult]:
                 )
                 report_model_failure(exc, model)
                 result = ClassifyResponse()
-    # Reported even when the answer is lost: the tokens were spent.
+    # Reported even when the answer is lost: the tokens were spent. When the
+    # fallback answered, this also holds what the first model spent before it
+    # failed (an answer that did not parse), metered at the fallback's price:
+    # an approximation, since a hung call usually reports no usage.
     usage = sum_usage(usage_cb.usage_metadata)
 
     if not isinstance(result, ClassifyResponse):

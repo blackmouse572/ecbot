@@ -48,8 +48,9 @@ def build_chat_model(
     fixed prompt) — never the chatbot's own model. Deliberately NOT LangChain's
     global `set_llm_cache`, which would cache chat responses too.
 
-    Cached by argument tuple: identical (model, temperature, max_tokens, cache)
-    reuse one client. Exceptions are never cached by lru_cache.
+    Cached by the whole argument tuple (model, temperature, max_tokens, cache,
+    reasoning_effort, timeout, max_retries): only identical calls reuse one
+    client. Exceptions are never cached by lru_cache.
 
     `reasoning_effort` ("none", "low", ...) is sent as OpenRouter's
     `reasoning.effort`; left out, the model's own default applies. `timeout`
