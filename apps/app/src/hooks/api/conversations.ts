@@ -30,11 +30,7 @@ import type { FileUIPart } from "ai";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { toFile } from "@/components/ai-chat/file-part";
-import {
-  flattenMessagePages,
-  mergeNewestPage,
-  type MessagePage,
-} from "./message-pages";
+import { flattenMessagePages } from "@/libs/flatten-message-pages";
 import { useWorkspace } from "./workspace";
 
 export type ConversationStatus = "OPEN" | "RESOLVED";
@@ -280,65 +276,42 @@ export const useConversation = (id: string | undefined) => {
   };
 };
 
-/** One page of a conversation's messages, as the infinite query holds it. */
-const fetchMessagePage = async (
-  slug: string,
-  id: string,
-  page: number,
-): Promise<MessagePage> => {
-  const res = await conversationWorkspaceControllerListMessagesV1({
-    path: { workspace: slug, id },
-    query: { page, perPage: MESSAGES_PER_PAGE },
-  });
-  const body = res.data as A;
-  return {
-    data: (body?.data as MessageGetResponseDto[]) ?? [],
-    page,
-    total: (body?._metadata?.pagination?.total as number | undefined) ?? 0,
-  };
-};
+interface MessagePage {
+  data: MessageGetResponseDto[];
+  page: number;
+  total: number;
+}
 
 export const useConversationMessages = (id: string | undefined) => {
   const { workspace } = useWorkspace();
   const slug = workspace?.slug;
-  const queryClient = useQueryClient();
-  const messagesKey = conversationQueryKeys.messages(id ?? "", {
-    perPage: MESSAGES_PER_PAGE,
-  });
 
-  // Not polled itself: a refetch would reload every page scrolled into.
   const query = useInfiniteQuery<MessagePage, Error>({
-    queryKey: messagesKey,
+    queryKey: conversationQueryKeys.messages(id ?? "", {
+      perPage: MESSAGES_PER_PAGE,
+    }),
     enabled: !!slug && !!id,
-    refetchOnWindowFocus: false,
+    refetchInterval: (query) =>
+      query.state.status === "error" ? false : MESSAGES_REFETCH_MS,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
     initialPageParam: 1,
-    queryFn: ({ pageParam }) =>
-      fetchMessagePage(slug!, id!, pageParam as number),
+    queryFn: async ({ pageParam }) => {
+      const res = await conversationWorkspaceControllerListMessagesV1({
+        path: { workspace: slug!, id: id! },
+        query: { page: pageParam as number, perPage: MESSAGES_PER_PAGE },
+      });
+      const body = res.data as A;
+      return {
+        data: (body?.data as MessageGetResponseDto[]) ?? [],
+        page: pageParam as number,
+        total: (body?._metadata?.pagination?.total as number | undefined) ?? 0,
+      };
+    },
     getNextPageParam: (lastPage) =>
       lastPage.data.length === MESSAGES_PER_PAGE
         ? lastPage.page + 1
         : undefined,
-  });
-
-  // The poll: fetch the newest page only and merge it into the cache above.
-  useQuery({
-    queryKey: [...messagesKey, "newest"],
-    enabled: !!slug && !!id && query.isSuccess,
-    // Just loaded with the page above, so the first poll waits a tick.
-    initialData: 0,
-    initialDataUpdatedAt: () => Date.now(),
-    staleTime: MESSAGES_REFETCH_MS,
-    refetchInterval: (q) =>
-      q.state.status === "error" ? false : MESSAGES_REFETCH_MS,
-    refetchIntervalInBackground: false,
-    refetchOnWindowFocus: true,
-    queryFn: async () => {
-      const fresh = await fetchMessagePage(slug!, id!, 1);
-      queryClient.setQueryData<InfiniteData<MessagePage>>(messagesKey, (old) =>
-        mergeNewestPage(old, fresh),
-      );
-      return fresh.total;
-    },
   });
 
   // Pages come newest-first (page 1 = newest 50). Older pages are fetched via

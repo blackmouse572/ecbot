@@ -1,5 +1,6 @@
 import { MessageMediaService } from '../../../src/modules/conversation/services/message-media.service';
 import { ENUM_AWS_S3_ACCESSIBILITY } from '../../../src/modules/aws/enums/aws.enum';
+import { MESSAGE_MEDIA_LINK_TTL_SECONDS } from '../../../src/modules/conversation/constants/message-media.constant';
 
 describe('MessageMediaService', () => {
     const s3 = {
@@ -48,7 +49,7 @@ describe('MessageMediaService', () => {
         ]);
         expect(s3.signGetUrl).toHaveBeenCalledWith('conversations/c/a.jpg', {
             access: ENUM_AWS_S3_ACCESSIBILITY.PRIVATE,
-            expired: 60 * 60,
+            expired: MESSAGE_MEDIA_LINK_TTL_SECONDS,
             signingDate: expect.any(Date),
         });
     });

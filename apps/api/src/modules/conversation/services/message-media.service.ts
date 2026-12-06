@@ -12,6 +12,7 @@ import {
     CHAT_UPLOAD_FILE_MAX_BYTES,
     MESSAGE_MEDIA_EXTENSIONS,
     MESSAGE_MEDIA_KEY_PREFIX,
+    MESSAGE_MEDIA_LINK_TTL_SECONDS,
     MESSAGE_MEDIA_LINK_WINDOW_SECONDS,
     MESSAGE_MEDIA_MAX_BYTES,
 } from '../constants/message-media.constant';
@@ -189,7 +190,7 @@ export class MessageMediaService {
                 ...base,
                 url: await this.s3.signGetUrl(key, {
                     ...PRIVATE,
-                    expired: 2 * MESSAGE_MEDIA_LINK_WINDOW_SECONDS,
+                    expired: MESSAGE_MEDIA_LINK_TTL_SECONDS,
                     signingDate: this.linkWindowStart(),
                 }),
             };
