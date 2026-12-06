@@ -554,12 +554,39 @@ export class AccountController {
     @Post('/batch/deleteSync')
     async batchDeleteSync(
         @WorkspacePayload() workspace: WorkspaceEntity,
-        @Body() { ids }: BatchIdsRequestDto
+        @Body() { ids }: BatchIdsRequestDto,
+        @AuthJwtPayload('user', UserParsePipe) user: UserEntity
     ): Promise<IResponse<BatchResultResponseDto>> {
+        // Names for the activity rows, read before the unlink removes them.
+        const accounts = await this.accountService.findAll({
+            id: { $in: ids },
+            workspace: workspace.id,
+            deletedAt: null,
+        });
+        const byId = new Map(accounts.map(account => [account.id, account]));
+
         const data = await this.accountService.unlinkAccounts(
             ids,
-            async () => workspace.id
+            async () => workspace.id,
+            user.id
         );
+
+        for (const id of data.succeeded) {
+            const account = byId.get(id);
+            await this.activityService.createByUserWithWorkspace(
+                user,
+                workspace,
+                {
+                    action: ENUM_ACTIVITY_ACTION.DELETE,
+                    subject: ENUM_POLICY_SUBJECT.ACCOUNT,
+                    metadata: {
+                        id,
+                        name: account?.name,
+                        type: account?.type,
+                    },
+                }
+            );
+        }
 
         return { data };
     }
@@ -575,10 +602,33 @@ export class AccountController {
     @ApiKeyProtected()
     @Delete('/deleteSync/:accountId')
     async deleteSync(
-        @WorkspacePayload() workspaceId: WorkspaceEntity,
-        @Param('accountId') accountId: string
+        @WorkspacePayload() workspace: WorkspaceEntity,
+        @Param('accountId') accountId: string,
+        @AuthJwtPayload('user', UserParsePipe) user: UserEntity
     ): Promise<boolean> {
-        return this.accountService.deleteSyncAccount(accountId, workspaceId.id);
+        const account = await this.accountService.findOne({
+            id: accountId,
+            workspace: workspace.id,
+            deletedAt: null,
+        });
+        const removed = await this.accountService.deleteSyncAccount(
+            accountId,
+            workspace.id,
+            user.id
+        );
+        if (!removed) return false;
+
+        await this.activityService.createByUserWithWorkspace(user, workspace, {
+            action: ENUM_ACTIVITY_ACTION.DELETE,
+            subject: ENUM_POLICY_SUBJECT.ACCOUNT,
+            metadata: {
+                id: accountId,
+                name: account?.name,
+                type: account?.type,
+            },
+        });
+
+        return true;
     }
 
     /**

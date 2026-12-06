@@ -35,7 +35,7 @@ const provisionService = stub(
     'rotateApiChannelSecret',
     'provisionWebsiteWidget'
 );
-const activityService = stub('createByUser');
+const activityService = stub('createByUser', 'createByUserWithWorkspace');
 const telegramChannelService = stub('choose');
 const paginationService = stub('totalPage');
 
@@ -50,17 +50,21 @@ const controller = new AccountController(
 
 const WORKSPACE_ID = 'workspace-id-1';
 const workspace = { id: WORKSPACE_ID } as any;
+const currentUser = { id: 'user-id-1', name: 'Test User' } as UserEntity;
 
 describe('AccountController (workspace-scoped)', () => {
     beforeEach(() => {
         jest.clearAllMocks();
+        accountService.findAll.mockResolvedValue([]);
         // The real batch loop over the stubbed single unlink.
-        accountService.unlinkAccounts.mockImplementation((ids, workspaceOf) =>
-            AccountService.prototype.unlinkAccounts.call(
-                accountService,
-                ids,
-                workspaceOf
-            )
+        accountService.unlinkAccounts.mockImplementation(
+            (ids, workspaceOf, actionBy) =>
+                AccountService.prototype.unlinkAccounts.call(
+                    accountService,
+                    ids,
+                    workspaceOf,
+                    actionBy
+                )
         );
     });
 
@@ -72,9 +76,11 @@ describe('AccountController (workspace-scoped)', () => {
                 id === 'page-1' ? ['page-1', 'fb-login-1'] : []
             );
 
-            const { data } = await controller.batchDeleteSync(workspace, {
-                ids: ['page-1', 'fb-login-1'],
-            });
+            const { data } = await controller.batchDeleteSync(
+                workspace,
+                { ids: ['page-1', 'fb-login-1'] },
+                currentUser
+            );
 
             expect(data).toEqual({
                 succeeded: ['page-1', 'fb-login-1'],
@@ -86,12 +92,97 @@ describe('AccountController (workspace-scoped)', () => {
         it('reports an unknown id as failed', async () => {
             accountService.unlinkAccount.mockResolvedValue([]);
 
-            const { data } = await controller.batchDeleteSync(workspace, {
-                ids: ['missing'],
-            });
+            const { data } = await controller.batchDeleteSync(
+                workspace,
+                { ids: ['missing'] },
+                currentUser
+            );
 
             expect(data.succeeded).toEqual([]);
             expect(data.failed.map(f => f.id)).toEqual(['missing']);
+        });
+
+        it('records who unlinked each channel and logs one activity per success', async () => {
+            accountService.findAll.mockResolvedValue([
+                {
+                    id: 'page-1',
+                    name: 'Acme Page',
+                    type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
+                },
+            ]);
+            accountService.unlinkAccount.mockResolvedValue(['page-1']);
+
+            await controller.batchDeleteSync(
+                workspace,
+                { ids: ['page-1'] },
+                currentUser
+            );
+
+            expect(accountService.unlinkAccount).toHaveBeenCalledWith(
+                'page-1',
+                WORKSPACE_ID,
+                currentUser.id
+            );
+            expect(
+                activityService.createByUserWithWorkspace
+            ).toHaveBeenCalledWith(
+                currentUser,
+                workspace,
+                expect.objectContaining({
+                    metadata: {
+                        id: 'page-1',
+                        name: 'Acme Page',
+                        type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
+                    },
+                })
+            );
+        });
+    });
+
+    describe('deleteSync', () => {
+        it('records who unlinked the channel and logs the activity', async () => {
+            accountService.findOne.mockResolvedValue({
+                id: 'page-1',
+                name: 'Acme Page',
+                type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
+            });
+            accountService.deleteSyncAccount.mockResolvedValue(true);
+
+            await controller.deleteSync(workspace, 'page-1', currentUser);
+
+            expect(accountService.deleteSyncAccount).toHaveBeenCalledWith(
+                'page-1',
+                WORKSPACE_ID,
+                currentUser.id
+            );
+            expect(
+                activityService.createByUserWithWorkspace
+            ).toHaveBeenCalledWith(
+                currentUser,
+                workspace,
+                expect.objectContaining({
+                    action: 'delete',
+                    subject: 'ACCOUNT',
+                    metadata: {
+                        id: 'page-1',
+                        name: 'Acme Page',
+                        type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
+                    },
+                })
+            );
+        });
+
+        it('logs nothing when the channel was not there', async () => {
+            accountService.findOne.mockResolvedValue(null);
+            accountService.deleteSyncAccount.mockResolvedValue(false);
+
+            await expect(
+                controller.deleteSync(workspace, 'missing', currentUser)
+            ).resolves.toBe(false);
+
+            expect(
+                activityService.createByUserWithWorkspace
+            ).not.toHaveBeenCalled();
         });
     });
 

@@ -872,11 +872,70 @@ describe('AccountService - deleteSyncAccount', () => {
 
         await service.deleteSyncAccount('account-uuid-1', 'ws-1');
 
-        expect(mockAccountRepository.findOne).toHaveBeenCalledWith({
-            id: 'account-uuid-1',
-            workspace: 'ws-1',
+        expect(mockAccountRepository.findOne).toHaveBeenCalledWith(
+            {
+                id: 'account-uuid-1',
+                workspace: 'ws-1',
+                deletedAt: null,
+            },
+            // `account` is a lazy relation: without populate the FK is not
+            // selected and a Page's login can never be found (#753).
+            { populate: ['account'] }
+        );
+    });
+
+    // #753: the relation is lazy, so findOne without populate returns the
+    // Page with no `account`. The last Page's login then stays linked with
+    // its token forever. The mock mirrors MikroORM and only exposes the
+    // parent when the query populates it.
+    it('populates the parent login so unlinking the last Page removes it', async () => {
+        mockAccountRepository.findOne.mockImplementation(
+            async (
+                where: Record<string, unknown>,
+                options?: { populate?: string[] }
+            ) => {
+                if (where.id === 'page-1') {
+                    const page = {
+                        id: 'page-1',
+                        type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
+                    };
+                    return options?.populate?.includes('account')
+                        ? { ...page, account: { id: 'fb-login-1' } }
+                        : page;
+                }
+                return where.id === 'fb-login-1'
+                    ? {
+                          id: 'fb-login-1',
+                          type: ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT,
+                      }
+                    : null;
+            }
+        );
+        mockAccountRepository.getTotal.mockResolvedValue(0);
+
+        await expect(service.unlinkAccount('page-1', 'ws-1')).resolves.toEqual([
+            'page-1',
+            'fb-login-1',
+        ]);
+        expect(mockAccountRepository.getTotal).toHaveBeenCalledWith({
+            account: 'fb-login-1',
             deletedAt: null,
         });
+    });
+
+    it('records who unlinked the channel as deletedBy', async () => {
+        mockAccountRepository.findOne.mockResolvedValue({
+            id: 'account-uuid-1',
+            type: ENUM_ACCOUNT_TYPE.INSTAGRAM_ACCOUNT,
+        });
+
+        await service.deleteSyncAccount('account-uuid-1', 'ws-1', 'user-1');
+
+        expect(mockAccountRepository.updateRaw).toHaveBeenCalledWith(
+            { id: 'account-uuid-1' },
+            expect.objectContaining({ deleted: true, deletedBy: 'user-1' }),
+            { em: mockTem }
+        );
     });
 
     // The app hides personal Facebook logins (#406), so people only unlink
@@ -996,11 +1055,14 @@ describe('AccountService - deleteFacebookUserData', () => {
         const deleted = await service.deleteFacebookUserData('fb-user-1');
 
         expect(deleted).toEqual(['account-uuid-1']);
-        expect(mockAccountRepository.findOne).toHaveBeenCalledWith({
-            id: 'account-uuid-1',
-            workspace: 'ws-1',
-            deletedAt: null,
-        });
+        expect(mockAccountRepository.findOne).toHaveBeenCalledWith(
+            {
+                id: 'account-uuid-1',
+                workspace: 'ws-1',
+                deletedAt: null,
+            },
+            { populate: ['account'] }
+        );
         expect(mockAccountRepository.updateRaw).toHaveBeenCalledWith(
             { id: 'account-uuid-1' },
             expect.objectContaining({ deleted: true }),
