@@ -12,6 +12,8 @@ import {
     WorkspaceAdminDocQueryList,
 } from '../constants/workspace.doc.constant';
 import { ENUM_DOC_REQUEST_BODY_TYPE } from '@app/common/doc/enums/doc.enum';
+import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
+import { WorkspaceBatchStatusRequestDto } from '../dtos/request/workspace.batch-status.request.dto';
 import { WorkspaceUpdateStatusRequestDto } from '../dtos/request/workspace.update-status.request.dto';
 import { WorkspaceAdminResponseDto } from '../dtos/response/workspace.admin.response.dto';
 
@@ -54,5 +56,24 @@ export function WorkspaceAdminUpdateStatusDoc(): MethodDecorator {
         DocAuth({ xApiKey: true, jwtAccessToken: true }),
         DocGuard({ policy: true }),
         DocResponse('workspace.updateStatus')
+    );
+}
+
+export function WorkspaceAdminBatchStatusDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'suspend or reactivate several workspaces',
+            description:
+                'Set `status` on every workspace in `ids`. A workspace already in that status counts as succeeded.',
+        }),
+        DocRequest({
+            dto: WorkspaceBatchStatusRequestDto,
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+        }),
+        DocAuth({ xApiKey: true, jwtAccessToken: true }),
+        DocGuard({ policy: true }),
+        DocResponse<BatchResultResponseDto>('workspace.batchStatus', {
+            dto: BatchResultResponseDto,
+        })
     );
 }

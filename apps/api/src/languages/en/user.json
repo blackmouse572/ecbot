@@ -11,6 +11,8 @@
     "updateMobileNumber": "Mobile number updated successfully.",
     "updateClaimUsername": "Username claimed successfully.",
     "verifyEmail": "Email marked as verified.",
+    "batchVerifyEmail": "Users marked as verified.",
+    "batchStatus": "User statuses updated.",
     "impersonate": "Impersonation session started.",
     "error": {
         "mobileNumberExist": "This mobile number already exists.",

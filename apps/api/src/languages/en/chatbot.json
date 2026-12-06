@@ -9,7 +9,9 @@
         "list": "Admin: All chatbots retrieved successfully.",
         "get": "Admin: Chatbot details fetched successfully.",
         "update": "Admin: Chatbot updated successfully.",
-        "delete": "Admin: Chatbot deleted successfully."
+        "delete": "Admin: Chatbot deleted successfully.",
+        "batchStatus": "Admin: Chatbot statuses updated.",
+        "batchDelete": "Admin: Chatbots deleted."
     },
     "error": {
         "notFound": "Sorry, we couldn't find the requested chatbot.",
