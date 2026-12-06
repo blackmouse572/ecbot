@@ -96,7 +96,10 @@ describe('AccountProvisionService.rotateApiChannelSecret', () => {
             },
         } as any;
 
-        const result = await service.rotateApiChannelSecret(account, 'user-1');
+        const result = await service.rotateApiChannelSecret(
+            account,
+            'user-1'
+        );
 
         expect(result.accountKey).toBe('key-abc');
         expect(result.signingSecret).not.toBe('old-secret');
@@ -141,7 +144,9 @@ describe('AccountProvisionService.updateCallbackUrl', () => {
             'user-1'
         );
 
-        expect(account.config.callbackUrl).toBe('https://new.example.com/hook');
+        expect(account.config.callbackUrl).toBe(
+            'https://new.example.com/hook'
+        );
         expect(account.config.signingSecret).toBe('enc(secret)');
         expect(account.externalId).toBe('key-abc');
         expect(accountRepository.save).toHaveBeenCalled();
