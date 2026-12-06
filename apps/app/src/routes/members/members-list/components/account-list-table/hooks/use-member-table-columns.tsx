@@ -1,5 +1,5 @@
 import { headerLabel } from "@/components/table/columns";
-import { CreatedAtCell } from "@/components/table/table-cells/common/created-at-cell";
+import { CreatedAtCell } from "@repo/ui/table";
 import { useDate } from "@/hooks/use-date";
 import { Tooltip } from "@medusajs/ui";
 import type { WorkspaceMemberListResponseDto } from "@repo/client";

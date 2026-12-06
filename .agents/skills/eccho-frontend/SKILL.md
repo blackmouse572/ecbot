@@ -49,7 +49,19 @@ Create = `RouteFocusModal`, edit = `RouteDrawer` (from `@/components/modals`). A
 </important>
 
 <important if="you are building a list or table screen">
-Use `useDataTable` + `_DataTable` with `use-*-table-columns` / `-filters` / `-query` hooks. Read [references/table-list.md](references/table-list.md).
+Use `useDataTable` + `_DataTable` with `use-*-table-columns` / `-filters` / `-query` hooks. Follow the list shell in DESIGN.md ("Lists and tables"): title equals the sidebar label, one primary create button top right, "Thêm bộ lọc" left and search right, at most six columns at 1440px, row actions in a ⋯ last column. Read [references/table-list.md](references/table-list.md).
+</important>
+
+<important if="you are showing a date or time">
+Use `useDate` (`@/hooks/use-date`) or `DateCell` / `CreatedAtCell` from `@repo/ui/table`, never `toLocaleDateString`, `toLocaleTimeString` or `Intl.DateTimeFormat` (lint: `ecbot-ui/no-hand-formatted-dates`). 24-hour clock, workspace timezone, "-" for no date. DESIGN.md, "Dates and times".
+</important>
+
+<important if="you are showing a state, a status or a category">
+States use `StatusBadge` with the DESIGN.md §3 ramps. Categories (business type, agent, channel, role) are neutral chips with an icon; count badges are neutral; empty states use the page's own icon. Never show a raw code, enum, UUID or timezone id (DESIGN.md §2).
+</important>
+
+<important if="you are handling an error, a failure or a delete">
+Say what failed and how to fix it; route errors stay inside the shell with "Thử lại" and "Quay lại"; a restorable delete happens at once with a "Hoàn tác" toast. DESIGN.md, "Errors and recovery".
 </important>
 
 <important if="you are building a form">
@@ -68,7 +80,7 @@ Pick by who reads it (DESIGN.md, "Text fields"): a customer reads it → `PlainT
 </important>
 
 <important if="you are adding user-facing text">
-Render every string with `t()` from `react-i18next`, keys in `src/i18n/translations/{region}.json`. Follow `.claude/rules/i18n.md`.
+Render every string with `t()` from `react-i18next`, keys in `src/i18n/translations/{region}.json`. Follow `.claude/rules/i18n.md` and the DESIGN.md §2 Glossary (Nhãn, Hủy, Xóa, Tỷ lệ, Kết nối kênh); the "vi glossary" test in `src/i18n/i18n.test.ts` enforces the spellings. Hide options that can't be used instead of greying them out as "Sắp có".
 </important>
 
 <important if="you are gating UI by permission">

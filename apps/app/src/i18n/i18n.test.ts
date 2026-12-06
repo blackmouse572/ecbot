@@ -43,7 +43,9 @@ describe("sign-up success toast", () => {
 });
 
 // #149: the product calls the feature "Agent" everywhere. agentBuilder keeps
-// "assistant" because there it names a kind of agent (personal assistant).
+// "assistant" because there it names a kind of agent (personal assistant),
+// and mcpConnect because there it is the user's own AI assistant (Claude,
+// ChatGPT) asking for access.
 describe("feature name", () => {
   const leaves = (node: unknown, path: string[] = []): [string, string][] =>
     typeof node === "string"
@@ -57,7 +59,10 @@ describe("feature name", () => {
     ["vi", vi, /\b(chatbot|trợ lý)/i],
   ])("%s copy never calls it a chatbot or assistant", (_, dict, pattern) => {
     const offenders = leaves(dict)
-      .filter(([key]) => !key.startsWith("agentBuilder."))
+      .filter(
+        ([key]) =>
+          !key.startsWith("agentBuilder.") && !key.startsWith("mcpConnect."),
+      )
       .filter(([, value]) => pattern.test(value))
       .map(([key]) => key);
 
@@ -156,5 +161,44 @@ describe("join a workspace copy (QA run 7, D14)", () => {
   ])("%s reads well in en and vi", (key, en, vi) => {
     expect(i18n.t(key, { lng: "en" })).toBe(en);
     expect(i18n.t(key, { lng: "vi" })).toBe(vi);
+  });
+});
+
+// DESIGN.md, "Glossary": one spelling and one word per idea, so the same
+// button never reads two ways on two screens (UI review, 6 Dec 2026).
+describe("vi glossary", () => {
+  const leaves = (node: unknown, path: string[] = []): [string, string][] =>
+    typeof node === "string"
+      ? [[path.join("."), node]]
+      : Object.entries(node as object).flatMap(([key, value]) =>
+          leaves(value, [...path, key]),
+        );
+
+  it.each([
+    ["Hủy, not Huỷ", /huỷ/i],
+    ["Xóa, not Xoá", /xoá/i],
+    ["Tỷ lệ, not Tỉ lệ", /tỉ lệ/i],
+    ["Kết nối kênh, not Liên kết kênh", /^Liên kết kênh/],
+  ])("spells it %s", (_, pattern) => {
+    const offenders = leaves(vi)
+      .filter(([, value]) => pattern.test(value))
+      .map(([key]) => key);
+
+    expect(offenders).toEqual([]);
+  });
+
+  // A tag is a "nhãn" everywhere. "thẻ" stays only where it is not a tag:
+  // an HTML tag and a table tent card.
+  const notTags = new Set([
+    "accounts.create.provision.websiteWidget.snippetHint",
+    "customerSources.share.qrHint",
+  ]);
+
+  it("calls a tag nhãn, not thẻ", () => {
+    const offenders = leaves(vi)
+      .filter(([key, value]) => !notTags.has(key) && /thẻ/i.test(value))
+      .map(([key]) => key);
+
+    expect(offenders).toEqual([]);
   });
 });

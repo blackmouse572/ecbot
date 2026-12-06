@@ -34,7 +34,7 @@ import {
 } from "./hooks";
 import { useKnowledgeTags } from "../../../../../hooks/api";
 import { UserLink } from "../../../../../components/common";
-import { DateCell } from "../../../../../components/table/table-cells/common/date-cell";
+import { DateCell } from "@repo/ui/table";
 
 export const KnowledgeBaseListTable = () => {
   const { t } = useTranslation();

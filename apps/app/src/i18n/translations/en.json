@@ -2444,7 +2444,6 @@
     "currentTags": "Current Tags",
     "addTag": "Add New Tag",
     "tagPlaceholder": "Enter tag name...",
-    "tagHint": "Use tags to categorize and organize your knowledge items",
     "tagsUpdateError": "Failed to update tags",
     "editTags": "Edit Tags",
     "edit": {

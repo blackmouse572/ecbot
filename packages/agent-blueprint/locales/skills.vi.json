@@ -7,7 +7,7 @@
     "instructions": "Hướng dẫn",
     "instructionsHint": "Các bước agent làm theo, đúng thứ tự, khi skill này phù hợp.",
     "namePlaceholder": "vd: Chính sách hoàn tiền",
-    "removeGuardrail": "Xoá quy tắc",
+    "removeGuardrail": "Xóa quy tắc",
     "stepsHint": "Agent làm theo các bước này theo thứ tự. Dùng menu của mỗi bước để di chuyển hoặc xóa.",
     "toSteps": "Viết theo các bước",
     "toText": {

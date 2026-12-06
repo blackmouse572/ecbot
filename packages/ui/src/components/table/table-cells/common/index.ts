@@ -5,3 +5,4 @@ export * from "./name-cell";
 export * from "./placeholder-cell";
 export * from "./status-cell";
 export * from "./text-cell";
+export * from "./parse-cell-date";

@@ -1,5 +1,5 @@
 import { createSelectColumn } from "@/components/table/columns";
-import { DateCell } from "@/components/table/table-cells/common/date-cell";
+import { DateCell } from "@repo/ui/table";
 import { _DataTable, type Filter } from "@/components/table/data-table";
 import {
   useBatchSetMarketingSendsActive,

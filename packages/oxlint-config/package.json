@@ -7,7 +7,7 @@
     "*.json"
   ],
   "scripts": {
-    "check-types": "tsc --noEmit --target ES2024 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --verbatimModuleSyntax --allowImportingTsExtensions --types node anti-slop/index.ts"
+    "check-types": "tsc --noEmit --target ES2024 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --verbatimModuleSyntax --allowImportingTsExtensions --types node anti-slop/index.ts ecbot-ui/index.ts"
   },
   "devDependencies": {
     "@oxlint/plugins": "1.95.0",

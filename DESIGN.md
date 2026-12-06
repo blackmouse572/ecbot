@@ -25,6 +25,24 @@ Related: library and motion picks in [`.agents/skills/eccho-frontend/references/
 - No emoji as decoration. Channels are shown with their real logos, not emoji.
 - **No filler descriptions.** Leave out a subtitle or hint that restates its label, says where a result will show up ("Hiện trong danh sách Đã gửi."), explains how to click ("Bấm một dòng để mở hội thoại.") or lists a menu's items. Keep one only when it carries a fact the user can't see otherwise: a count, a limit, or a consequence ("Tin chưa gửi sẽ dùng nội dung mới.").
 - Numbers follow the locale: `1.284 tin nhắn`, `12,5%`, prices in VND without decimals (`199.000 ₫`). Plan prices are stored in cents; format at the edge.
+- **No raw system values.** Never show a value the way the API stores it: a language code (`vi` reads "Tiếng Việt"), a timezone id (`Asia/Ho_Chi_Minh` reads "Giờ Việt Nam (GMT+7)"), an enum (`WORKSPACE_MEMBER` reads "Vai trò mặc định"), a model slug (show the model's display name), milliseconds (show seconds), a user-agent string ("Chrome trên macOS") or a platform code (the channel name). UUIDs are not shown; put "Sao chép ID" in the ⋯ menu when support needs it.
+- **Hide what can't be used.** An option the workspace can't use yet (a channel that is "Sắp có", a plan-locked source) is left out, not greyed out with an explanation.
+
+### Glossary
+
+One idea, one word, one spelling. `apps/app/src/i18n/i18n.test.ts` ("vi glossary") fails the build on the spellings it knows.
+
+| Use            | Not                         | Note                                                                      |
+| -------------- | --------------------------- | ------------------------------------------------------------------------- |
+| Nhãn           | Thẻ                         | Any tag: customer, knowledge item. "thẻ" stays for an HTML tag or a card. |
+| Hủy, Xóa       | Huỷ, Xoá                    | Old-style tone placement, everywhere.                                     |
+| Tỷ lệ          | Tỉ lệ                       |                                                                           |
+| Kết nối kênh   | Liên kết kênh               | "Hủy liên kết" stays for unlinking.                                       |
+| Đang hoạt động | Hoạt động (as a state)      | "Hoạt động" alone is the activity log.                                    |
+| Tài liệu       | RAG                         |                                                                           |
+| Agent          | chatbot, trợ lý (as a name) | See `CONTEXT.md`.                                                         |
+
+Vietnamese screens carry no English copy: role descriptions, marketplace cards and sign-in panels are translated too.
 
 ## 3. Colour
 
@@ -73,6 +91,11 @@ Values come from `@medusajs/ui-preset`; the full list (90 colours) is in `src/th
   | neutral | inactive         | paused, closed                             |
 
   Each ramp has `-bg`, `-text`, `-icon`, `-border`. Always pair a state colour with a word or icon; colour is never the only signal.
+
+- **Colour is for state, not for category.** A business type, an agent, a channel or a role is a neutral chip with an icon, never a coloured pill. The same thing has the same colour on every screen.
+- **Count badges are neutral** (sidebar, tabs). Red only when the count is of failures.
+- **Empty states use the page's own icon**, never a "!" error icon: nothing has gone wrong.
+- A chart that splits by tag uses each tag's own colour.
 
 - **Charts** use `--chart-1` to `--chart-5` from `apps/app/src/index.css` (`chart-1` follows `bg-interactive`). No per-channel chart colours exist yet; add them to `index.css` as tokens before a chart needs one, never inline.
 
@@ -185,6 +208,29 @@ Any z-indexed region inside the app shell gets `isolate` (its own stacking conte
 - Row state is a `StatusBadge`. Bulk actions go in Medusa's `CommandBar`.
 - Show `NoRecords` when nothing exists yet and `NoResults` when a filter matches nothing.
 
+Every list page has the same shell:
+
+- The page title equals its sidebar label ("Cơ sở kiến thức", not "Các mục kiến thức").
+- One **primary** button, top right, for the main create action. Secondary actions (Nhập file, Cài đặt) sit to its left. Never a dropdown as the only create button.
+- Filter row: "Thêm bộ lọc" left, search right. Sort by clicking a column header.
+- At most six columns at 1440px. Hide a column that is empty or the same on every row. Long text truncates with a tooltip.
+- Row actions sit in a ⋯ `ActionMenu` in the last column, on every row.
+- No pagination bar when there is one page.
+
+### Dates and times
+
+Format every date through `useDate` (`@/hooks/use-date`) or, in tables, `DateCell` / `CreatedAtCell` from `@repo/ui/table`. Never call `toLocaleDateString`, `toLocaleTimeString` or `Intl.DateTimeFormat` in a component: the `ecbot-ui/no-hand-formatted-dates` lint rule flags them.
+
+- Today shows the time ("13:55"); this week "Hôm qua 13:55" or "Thứ 3 13:55"; this year "2 thg 12"; older "2 thg 12, 2025". The full date and time is in a tooltip.
+- 24-hour clock everywhere, time pickers included. Times are in the workspace timezone, never UTC.
+- No date reads "-". A null, invalid or zero timestamp is no date: `parseCellDate` and `useDate` already return "-" for them, so nothing ever shows "1 thg 1, 1970".
+
+### Change indicators
+
+- A rate compares in percentage points: "+38,9 điểm", never "+350%" of a percentage.
+- A count compares as an absolute change: "+17 so với tuần trước".
+- Hide the change when the previous value is under 5.
+
 ### Create = FocusModal
 
 Creating a resource (chatbot, skill, tool, knowledge item, clone) opens a full-screen **`RouteFocusModal`** on its own route, such as `/:workspaceSlug/chatbot/create`. Also use one for edits that need a wide editor, such as skill steps.
@@ -237,6 +283,8 @@ Editing an existing resource's fields (profile, workspace, customer, tag, a chat
 
 Reference implementations: `routes/profile/profile-edit`, `routes/workspace/workspace-edit`.
 
+Edit with a line-item table (an order and its products) needs the width, so it opens a `RouteFocusModal` like create. A create that is only two or three fields (clone an agent, invite a member) is a small dialog, not a full-screen modal. The same object is created one way everywhere: a quick and a custom version of a flow share one FocusModal, the quick one filling the first step.
+
 One exception: an edit opened from a side panel that sits beside live work, such as the customer panel next to an open conversation, uses a plain `Drawer` with the same header, body and footer. A route change there would reload the conversation and lose the reply being typed. Reference: `routes/conversations/customer-side-panel/components/marketing-section/marketing-edit-drawer.tsx`.
 
 **Both overlays** close back to the parent route (`prev`, default `..`), and their `.Form` wrapper blocks leaving a dirty form with an unsaved-changes Prompt. `KeyboundForm` adds ⌘/Ctrl + Enter to submit.
@@ -260,6 +308,27 @@ A field's reader decides its component. The app lint (`no-restricted-imports` in
 
 - Mutations report through `toast`. Persistent problems use an `Alert`. Loading uses `Skeleton`.
 - Don't add explanatory alerts to cards that already show their state (the plan card shows its Meter, not an alert).
+
+### Errors and recovery
+
+- A route error or a 404 renders **inside** the shell, around the content area, so the sidebar stays. It says what failed and offers "Thử lại" and "Quay lại".
+- A failure shows its reason and its fix, with a time when it helps: "Token hết hạn từ 14:20. Kết nối lại." A status word alone is not enough.
+- Deleting something that can be restored happens at once, with a toast that offers "Hoàn tác" for 10 seconds. Keep the `usePrompt` confirmation for deletes that can't be undone.
+- Every flow ends with something to do: no "Xong" over an empty result, no warning without an action.
+- An image that fails to load (avatar, logo) falls back to initials or the logo box, never to its alt text.
+
+### Read-only values
+
+- A value that can't be changed here is text ("Bật", "Tắt"), not a disabled-looking toggle.
+- A toggle that can be changed has a label ("Đang hoạt động"), including in a page header.
+- Chỉnh sửa is a button on every detail page, not hidden in ⋯, and appears once.
+
+### Sidebar and first visit
+
+- Every sidebar item fits at 1440×900; the setup checklist never pushes items below the fold.
+- No section repeats another list (no "Agent gần đây" over the Agent list).
+- A "Mới" badge disappears after the first visit or after 14 days.
+- A first visit shows one guide: the onboarding modal or the tour, not both. The tour starts again from the Help menu.
 
 ### Usage and quotas
 
@@ -296,4 +365,10 @@ A field's reader decides its component. The app lint (`no-restricted-imports` in
 - [ ] Text a customer or the agent reads is typed in an editor, not a textarea (§9 Text fields).
 - [ ] No em dash in any user-facing string or prompt template.
 - [ ] Every subtitle and hint carries a fact, a limit or a consequence; none restates its label.
+- [ ] Dates go through `useDate` or `DateCell`; 24-hour clock; "-" when there is no date.
+- [ ] States use `StatusBadge`; categories and count badges are neutral; empty states have no "!" icon.
+- [ ] Copy follows the §2 Glossary; no raw codes, enums, UUIDs or English on Vietnamese screens.
+- [ ] Unavailable options are hidden, not greyed out as "Sắp có".
+- [ ] A list page follows the §9 list shell: title equals nav label, one primary create button, at most six columns.
+- [ ] Errors say why and how to fix; restorable deletes offer "Hoàn tác".
 - [ ] Screenshots attached to the PR.
