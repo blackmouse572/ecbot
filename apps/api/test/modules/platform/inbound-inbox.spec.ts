@@ -6,6 +6,7 @@ import {
     INBOUND_EVENT_QUEUE,
 } from '../../../src/modules/platform/constants/inbound-event.constant';
 import { PlatformWebhookEvent } from '../../../src/modules/platform/interfaces/platform-adapter.interface';
+import { redisFailover } from '../../helpers/redis-failover.helper';
 
 const baseEvent: PlatformWebhookEvent = {
     kind: 'message',
@@ -30,15 +31,13 @@ describe('InboundInboxService.accept (Cloud Tasks intake seam)', () => {
         cloudTasks.isConfigured.mockReturnValue(true);
         messageProcessor.process.mockResolvedValue(undefined);
         // In-memory mode: a real dedupe with no Redis behind it.
-        dedupe = new InboundEventDedupeService({} as any, false);
+        dedupe = new InboundEventDedupeService({} as any, redisFailover(false));
         inbox = new InboundInboxService(
             cloudTasks as any,
             dedupe,
             messageProcessor as any
         );
     });
-
-    afterEach(() => dedupe.onModuleDestroy());
 
     it('enqueues the event as an INGEST task on the inbound queue', async () => {
         const result = await inbox.accept(

@@ -1,11 +1,9 @@
 import { HelperEncryptionService } from '@app/common/helper/services/helper.encryption.service';
 import { IOAuthPlatformService } from '@app/common/oauth/interfaces/oauth-platform.interface';
 import { OAuthPlatformFactory } from '@app/common/oauth/oauth-platform.factory';
-import { REDIS_AVAILABLE } from '@app/common/redis/redis-availability.provider';
-import { RedisConnectionProvider } from '@app/common/redis/redis-connection.provider';
+import { RedisFailoverValueStore } from '@app/common/redis/redis-failover-value.store';
 import {
     BadRequestException,
-    Inject,
     Injectable,
     Logger,
     NotFoundException,
@@ -30,15 +28,15 @@ export class AccountRestoreService {
 
     constructor(
         private readonly accountRepository: AccountRepository,
-        private readonly redis: RedisConnectionProvider,
-        @Inject(REDIS_AVAILABLE) private readonly redisAvailable: boolean,
+        private readonly values: RedisFailoverValueStore,
         private readonly oauthPlatformFactory: OAuthPlatformFactory,
         private readonly helperEncryption: HelperEncryptionService
     ) {}
 
     /**
      * Call before deleting. Also keeps the channel's Facebook login, which
-     * goes with its last Page. Best effort: without Redis there is no undo.
+     * goes with its last Page. While Redis is failing the copy is kept in this
+     * instance's memory, so the undo only works on the same instance.
      */
     async keep(account: AccountEntity): Promise<void> {
         const loginId = account.account?.id;
@@ -112,7 +110,7 @@ export class AccountRestoreService {
                 config: snapshot.config ?? null,
             }
         );
-        await this.redis.client.del(this.key(account.id)).catch(() => 0);
+        await this.values.delete(this.key(account.id));
         await this.relink(account, snapshot.accessToken);
     }
 
@@ -146,8 +144,6 @@ export class AccountRestoreService {
     }
 
     private async save(account: AccountEntity): Promise<void> {
-        if (!this.redisAvailable) return;
-
         const snapshot: IAccountRestoreSnapshot = {
             externalId: account.externalId,
             status: account.status,
@@ -159,32 +155,24 @@ export class AccountRestoreService {
             config: account.config ?? null,
         };
 
-        try {
-            await this.redis.client.set(
-                this.key(account.id),
-                JSON.stringify(snapshot),
-                'EX',
-                ACCOUNT_RESTORE_TTL_SECONDS
-            );
-        } catch (error: unknown) {
-            this.logger.warn(
-                `could not keep ${account.id} for undo: ${
-                    error instanceof Error ? error.message : String(error)
-                }`
-            );
-        }
+        await this.values.set(
+            this.key(account.id),
+            JSON.stringify(snapshot),
+            ACCOUNT_RESTORE_TTL_SECONDS * 1000
+        );
     }
 
     private async read(
         accountId: string
     ): Promise<IAccountRestoreSnapshot | null> {
-        if (!this.redisAvailable) return null;
+        const raw = await this.values.get(this.key(accountId));
+        if (!raw) return null;
 
         try {
-            const raw = await this.redis.client.get(this.key(accountId));
             // SAFETY: only `save` writes this key, with this shape.
-            return raw ? (JSON.parse(raw) as IAccountRestoreSnapshot) : null;
+            return JSON.parse(raw) as IAccountRestoreSnapshot;
         } catch {
+            // A corrupt copy reads as expired, not as a 500.
             return null;
         }
     }
