@@ -1849,7 +1849,8 @@
       "country": "Quốc gia",
       "gender": "Giới tính",
       "phone": "Số điện thoại",
-      "signUpDate": "Ngày đăng ký"
+      "signUpDate": "Ngày đăng ký",
+      "avatar": "Ảnh đại diện"
     },
     "deleteProfile": {
       "domain": "Xóa tài khoản",
@@ -1929,6 +1930,11 @@
       "ACTIVE": "Đang hoạt động",
       "INACTIVE": "Ngừng hoạt động",
       "BLOCKED": "Bị khóa"
+    },
+    "avatar": {
+      "preview": "Xem trước ảnh đại diện",
+      "upload": "Tải ảnh lên",
+      "hint": "JPG, PNG hoặc WebP, tối đa 5 MB."
     }
   },
   "changePassword": {

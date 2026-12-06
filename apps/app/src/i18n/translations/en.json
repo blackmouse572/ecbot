@@ -1797,7 +1797,8 @@
       "country": "Country",
       "gender": "Gender",
       "phone": "Phone",
-      "signUpDate": "Sign Up Date"
+      "signUpDate": "Sign Up Date",
+      "avatar": "Avatar"
     },
     "deleteProfile": {
       "domain": "Delete account",
@@ -1877,6 +1878,11 @@
       "ACTIVE": "Active",
       "INACTIVE": "Inactive",
       "BLOCKED": "Blocked"
+    },
+    "avatar": {
+      "preview": "Avatar preview",
+      "upload": "Upload a photo",
+      "hint": "JPG, PNG or WebP, up to 5 MB."
     }
   },
   "changePassword": {

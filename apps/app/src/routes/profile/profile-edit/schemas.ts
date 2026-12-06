@@ -9,6 +9,13 @@ export const profileEditSchema = () =>
       .min(1, t("errors.required"))
       .max(100, t("errors.maxLength", { maxLength: 100 })),
     country: z.string().min(1, t("errors.required")),
+    // Only a newly uploaded file goes to the API; leaving it empty keeps
+    // the current avatar. A plain file field so its error shows under it.
+    avatar: z
+      .file()
+      .mime(["image/jpeg", "image/png", "image/jpg", "image/webp"])
+      .max(1024 * 1024 * 5, t("errors.maxFileSize", { maxFileSize: 5 }))
+      .optional(),
   });
 
 export type ProfileEditFormData = z.infer<ReturnType<typeof profileEditSchema>>;
