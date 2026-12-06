@@ -125,7 +125,7 @@ export class AccountRestoreService {
         try {
             platform = this.oauthPlatformFactory.getService(account.type);
         } catch {
-            // No OAuth service (Facebook Page, API channel, widget): nothing
+            // No OAuth service (API channel, widget): nothing
             // was undone on delete, so there is nothing to redo.
             return;
         }

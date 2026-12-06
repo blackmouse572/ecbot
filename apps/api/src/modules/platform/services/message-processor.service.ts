@@ -111,7 +111,8 @@ export class MessageProcessorService implements OnModuleInit {
             await this.processReaction(
                 event.accountKey,
                 event.senderId,
-                event.reaction
+                event.reaction,
+                event.externalMessageId
             );
             return;
         }
@@ -143,10 +144,7 @@ export class MessageProcessorService implements OnModuleInit {
         )
             return;
 
-        const account = await this.accountService.findOne(
-            { externalId: event.accountKey },
-            { populate: ['chatbot', 'chatbot.workspace'] } as any
-        );
+        const account = await this.findEventAccount(event.accountKey);
         if (!account) {
             await this.reportNoAccount(
                 event.accountKey,
@@ -154,6 +152,7 @@ export class MessageProcessorService implements OnModuleInit {
             );
             return;
         }
+        if (this.skipDeletedAccount(account, event.externalMessageId)) return;
         if (!account.chatbot) {
             logInboundSkip(this.logger, {
                 reason: ENUM_INBOUND_SKIP.NO_AGENT,
@@ -899,6 +898,40 @@ export class MessageProcessorService implements OnModuleInit {
     }
 
     /**
+     * The account an event is for, by its page or bot id. Deleted accounts are
+     * found too, on purpose: a deleted account keeps its row (soft delete), and
+     * `skipDeletedAccount` turns its events into a normal skip. Filtering them
+     * out here would file every event as a NO_ACCOUNT drop in Sentry instead.
+     */
+    private findEventAccount(
+        accountKey: string
+    ): Promise<AccountEntity | null> {
+        return this.accountService.findOne(
+            { externalId: accountKey },
+            { populate: ['chatbot', 'chatbot.workspace'] }
+        );
+    }
+
+    /**
+     * Events for a deleted account are a normal skip: nothing is stored, the
+     * agent does not reply, and nothing goes to Sentry. Any account type: a
+     * deleted workspace's accounts are deleted too.
+     */
+    private skipDeletedAccount(
+        account: AccountEntity,
+        externalMessageId?: string
+    ): boolean {
+        if (!account.deletedAt) return false;
+        logInboundSkip(this.logger, {
+            reason: ENUM_INBOUND_SKIP.ACCOUNT_DELETED,
+            platform: account.type,
+            accountId: account.id,
+            externalMessageId,
+        });
+        return true;
+    }
+
+    /**
      * A message for a page or bot with no linked account. The task carries no
      * platform, so the drop is filed under `unknown`, tagged with the page id.
      */
@@ -941,11 +974,10 @@ export class MessageProcessorService implements OnModuleInit {
             return;
         }
 
-        const account = await this.accountService.findOne(
-            { externalId: event.accountKey },
-            { populate: ['chatbot', 'chatbot.workspace'] } as any
-        );
-        if (!account?.chatbot) return;
+        const account = await this.findEventAccount(event.accountKey);
+        if (!account) return;
+        if (this.skipDeletedAccount(account, event.externalMessageId)) return;
+        if (!account.chatbot) return;
 
         const { contactPoint, customerId } =
             await this.customerService.resolveContactPoint({
@@ -1007,16 +1039,15 @@ export class MessageProcessorService implements OnModuleInit {
     private async processReaction(
         accountKey: string,
         senderId: string,
-        reaction: NonNullable<PlatformWebhookEvent['reaction']>
+        reaction: NonNullable<PlatformWebhookEvent['reaction']>,
+        externalMessageId?: string
     ): Promise<void> {
-        const account = await this.accountService.findOne(
-            { externalId: accountKey },
-            { populate: ['chatbot', 'chatbot.workspace'] } as any
-        );
+        const account = await this.findEventAccount(accountKey);
         if (!account) {
-            await this.reportNoAccount(accountKey);
+            await this.reportNoAccount(accountKey, externalMessageId);
             return;
         }
+        if (this.skipDeletedAccount(account, externalMessageId)) return;
         if (!account.chatbot) {
             this.logger.debug(
                 `Account ${account.id} has no chatbot — skipping reaction`

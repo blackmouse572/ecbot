@@ -1051,7 +1051,7 @@ export class AccountService implements IAccountService {
                 );
             }
         } catch {
-            // Platform has no OAuth service (e.g. FACEBOOK_PAGE) or cleanup
+            // Platform has no OAuth service (e.g. API channel) or cleanup
             // failed — unlinking must proceed regardless.
         }
     }

@@ -273,4 +273,4 @@ SHOPEE_REDIRECT_URI=
 - **Never bypass encryption** — always call `encryptToken()` before persisting; always decrypt before using in API calls
 - **Shopee and TikTok** use HMAC-SHA256 request signing — see their respective service implementations for the signing algorithm
 - **Token expiry** — store `tokenExpiresAt` from the OAuth response so the cron job can proactively refresh before expiry
-- **Disconnect** — deletes the local account record only; does not revoke the token on the platform side
+- **Disconnect** — soft-deletes the local account record and clears its credentials; it does not revoke the token on the platform side. A platform that keeps sending events to a deleted account implements `onUnlink` (and `onRestore` for the admin undo): Telegram drops its webhook, Instagram and Facebook Pages remove our app from `subscribed_apps`. Events that still arrive for a deleted account are skipped as `account_deleted` in `MessageProcessorService`.
