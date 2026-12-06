@@ -2,7 +2,10 @@ import { Global, Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { RedisConnectionProvider } from './redis-connection.provider';
 import { RedisCooldownService } from './redis-cooldown.service';
-import { ENUM_REDIS_FAILOVER_CLIENT } from './redis-failover.constant';
+import {
+    ENUM_REDIS_FAILOVER_CLIENT,
+    REDIS_FAILOVER_CACHE,
+} from './redis-failover.constant';
 import { RedisFailoverService } from './redis-failover.service';
 import { RedisFailoverValueStore } from './redis-failover-value.store';
 
@@ -21,12 +24,20 @@ import { RedisFailoverValueStore } from './redis-failover-value.store';
             useFactory: () =>
                 new RedisFailoverService(ENUM_REDIS_FAILOVER_CLIENT.QUEUE),
         },
+        // The cache store's own state, so session lookups can tell a missing
+        // key from a cache that is failing.
+        {
+            provide: REDIS_FAILOVER_CACHE,
+            useFactory: () =>
+                new RedisFailoverService(ENUM_REDIS_FAILOVER_CLIENT.CACHE),
+        },
         RedisFailoverValueStore,
         RedisConnectionProvider,
         RedisCooldownService,
     ],
     exports: [
         RedisFailoverService,
+        REDIS_FAILOVER_CACHE,
         RedisFailoverValueStore,
         RedisConnectionProvider,
         RedisCooldownService,

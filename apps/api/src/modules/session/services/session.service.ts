@@ -15,6 +15,8 @@ import {
     IDatabaseOptions,
     IDatabaseUpdateManyOptions,
 } from 'src/common/database/interfaces/database.interface';
+import { REDIS_FAILOVER_CACHE } from 'src/common/redis/redis-failover.constant';
+import { RedisFailoverService } from 'src/common/redis/redis-failover.service';
 import { HelperDateService } from 'src/common/helper/services/helper.date.service';
 import { TtlCache } from 'src/common/utils/ttl-cache.util';
 import { MessageService } from 'src/common/message/services/message.service';
@@ -61,6 +63,8 @@ export class SessionService implements ISessionService {
 
     constructor(
         @Inject(CACHE_MANAGER) private cacheManager: Cache,
+        @Inject(REDIS_FAILOVER_CACHE)
+        private readonly cacheFailover: RedisFailoverService,
         private readonly configService: ConfigService,
         private readonly helperDateService: HelperDateService,
         private readonly sessionRepository: SessionRepository,
@@ -290,10 +294,33 @@ export class SessionService implements ISessionService {
         return true;
     }
 
+    // While the cache is failing, a missing key may only mean the login was
+    // made before the outage: an ACTIVE, unexpired session row then keeps the
+    // user signed in, and the key goes back (into Redis once it recovers) for
+    // the time the row has left. With Redis up a missing key still means
+    // logged out, so a revoke inside a not yet committed transaction can't be
+    // undone by a request that reads the row before the commit.
     async findLoginSession(id: string): Promise<ISessionLogin | undefined> {
-        return this.cacheManager.get<ISessionLogin>(
-            `${this.appName}:${this.sessionKeyPrefix}:${id}`
+        const key = `${this.appName}:${this.sessionKeyPrefix}:${id}`;
+        const cached = await this.cacheManager.get<ISessionLogin>(key);
+        if (cached || !this.cacheFailover.skipping) return cached;
+
+        const now = this.helperDateService.create();
+        const row = await this.sessionRepository.findOne<SessionEntity>({
+            id,
+            status: ENUM_SESSION_STATUS.ACTIVE,
+            expiredAt: { $gt: now },
+        });
+        if (!row) return undefined;
+
+        const login: ISessionLogin = { user: row.user.id };
+        await this.cacheManager.set(
+            key,
+            login,
+            row.expiredAt.getTime() - now.getTime()
         );
+
+        return login;
     }
 
     async setLoginSession(
@@ -333,12 +360,13 @@ export class SessionService implements ISessionService {
         repository: SessionEntity,
         _options?: IDatabaseOptions
     ): Promise<SessionEntity> {
-        await this.deleteLoginSession(repository.id);
-
         repository.status = ENUM_SESSION_STATUS.REVOKED;
         repository.revokeAt = this.helperDateService.create();
         this.sessionRepository.getEntityManager().persist(repository);
         await this.sessionRepository.getEntityManager().flush();
+        // After the row flips: findLoginSession refills a missing key from an
+        // ACTIVE row, so deleting first could let a request put it back.
+        await this.deleteLoginSession(repository.id);
 
         // Revoked by the user, an admin or a password change rather than by
         // ending the impersonation: it still has to be audited.
