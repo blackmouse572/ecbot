@@ -153,6 +153,24 @@ describe('UserSharedController — avatar upload hardening (Task 14)', () => {
             );
         });
 
+        it('drops an old presigned photo when a preset avatar is picked', async () => {
+            const withPhoto = {
+                id: 'user-1',
+                photo: { completedUrl: 'https://cdn.example.com/old.png' },
+            } as any;
+
+            await controller.updateProfile(
+                withPhoto,
+                {
+                    country: 'vn',
+                    avatar: 'https://api.dicebear.com/10.x/thumbs/svg?seed=coral&backgroundColor=dbeafe&shapeColor=1d4ed8',
+                } as any,
+                undefined
+            );
+
+            expect(withPhoto.photo).toBeNull();
+        });
+
         it('keeps an existing photo when the edit sends no image', async () => {
             const withPhoto = {
                 id: 'user-1',

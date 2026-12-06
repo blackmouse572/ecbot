@@ -1882,7 +1882,21 @@
     "avatar": {
       "preview": "Avatar preview",
       "upload": "Upload a photo",
-      "hint": "JPG, PNG or WebP, up to 5 MB."
+      "hint": "JPG, PNG or WebP, up to 5 MB.",
+      "presets": "Or pick a ready-made one",
+      "preset": "Avatar {{index}}",
+      "color": "Colour",
+      "colors": {
+        "grey": "Grey",
+        "blue": "Blue",
+        "red": "Red",
+        "orange": "Orange",
+        "green": "Green",
+        "cyan": "Cyan",
+        "purple": "Purple",
+        "yellow": "Yellow",
+        "pink": "Pink"
+      }
     }
   },
   "changePassword": {

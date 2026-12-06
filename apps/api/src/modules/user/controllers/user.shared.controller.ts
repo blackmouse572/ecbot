@@ -181,8 +181,10 @@ export class UserSharedController {
             const data: UserUpdateProfileRequestDto = { country, ...body };
             if (image) {
                 data.avatar = await this.uploadAvatarImage(image, user.id);
+            }
+            if (data.avatar) {
                 // The app shows `photo` before `avatar`; drop an old
-                // presigned photo so the new upload is what people see.
+                // presigned photo so the new avatar is what people see.
                 user.photo = null;
             }
             await this.userService.updateProfile(user, data, { em: session });

@@ -1934,7 +1934,21 @@
     "avatar": {
       "preview": "Xem trước ảnh đại diện",
       "upload": "Tải ảnh lên",
-      "hint": "JPG, PNG hoặc WebP, tối đa 5 MB."
+      "hint": "JPG, PNG hoặc WebP, tối đa 5 MB.",
+      "presets": "Hoặc chọn ảnh tạo sẵn",
+      "preset": "Ảnh đại diện {{index}}",
+      "color": "Màu",
+      "colors": {
+        "grey": "Xám",
+        "blue": "Xanh dương",
+        "red": "Đỏ",
+        "orange": "Cam",
+        "green": "Xanh lá",
+        "cyan": "Xanh ngọc",
+        "purple": "Tím",
+        "yellow": "Vàng",
+        "pink": "Hồng"
+      }
     }
   },
   "changePassword": {

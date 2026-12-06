@@ -1,6 +1,7 @@
 import { RouteDrawer, useRouteModal } from "@/components/modals";
 import { KeyboundForm } from "@/components/utils/keybound-form";
 import { useAllCountriesShare, useUpdateProfile } from "@/hooks/api";
+import { presetFromUserAvatarUrl, userAvatarUrl } from "@/libs/user-avatar";
 import { readApiError } from "@/libs/api-error";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Input, Select, toast } from "@medusajs/ui";
@@ -21,24 +22,38 @@ export const ProfileEditForm: FC<ProfileEditFormProps> = ({ user }) => {
   const { countries } = useAllCountriesShare();
   const { mutateAsync, isPending } = useUpdateProfile();
 
+  // Same precedence as the user menu: an uploaded photo wins.
+  const currentUrl = user.photo?.cdnUrl ?? user.avatar ?? undefined;
+
   const form = useForm<ProfileEditFormData>({
     resolver: zodResolver(profileEditSchema()),
     defaultValues: {
       name: user.name ?? "",
       country: user.country?.id ?? "",
+      preset: presetFromUserAvatarUrl(currentUrl),
     },
   });
+  const preset = form.watch("preset");
 
-  const handleSubmit = form.handleSubmit(async ({ name, country, avatar }) => {
-    try {
-      // No file keeps the current avatar on the API side.
-      await mutateAsync({ name, country, image: avatar });
-      toast.success(t("profile.edit.success"));
-      handleSuccess();
-    } catch (error) {
-      toast.error(readApiError(error).message ?? t("profile.edit.error"));
-    }
-  });
+  const handleSubmit = form.handleSubmit(
+    async ({ name, country, avatar, preset }) => {
+      // Neither a file nor a changed preset keeps the current avatar.
+      const presetUrl = preset ? userAvatarUrl(preset) : undefined;
+
+      try {
+        await mutateAsync({
+          name,
+          country,
+          image: avatar,
+          avatar: !avatar && presetUrl !== currentUrl ? presetUrl : undefined,
+        });
+        toast.success(t("profile.edit.success"));
+        handleSuccess();
+      } catch (error) {
+        toast.error(readApiError(error).message ?? t("profile.edit.error"));
+      }
+    },
+  );
 
   return (
     <RouteDrawer.Form form={form}>
@@ -55,9 +70,16 @@ export const ProfileEditForm: FC<ProfileEditFormProps> = ({ user }) => {
                 <Form.Label>{t("profile.fields.avatar")}</Form.Label>
                 <Form.Control>
                   <ProfileAvatarField
-                    // Same precedence as the user menu: an uploaded photo wins.
-                    currentUrl={user.photo?.cdnUrl ?? user.avatar ?? undefined}
-                    onChange={field.onChange}
+                    currentUrl={currentUrl}
+                    preset={preset}
+                    onPresetChange={(next) => {
+                      form.setValue("preset", next);
+                      field.onChange(undefined);
+                    }}
+                    onFileChange={(file) => {
+                      form.setValue("preset", undefined);
+                      field.onChange(file);
+                    }}
                     fallback={(user.name || user.email || "?")[0].toUpperCase()}
                     hasError={!!fieldState.error}
                   />
