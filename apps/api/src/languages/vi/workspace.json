@@ -5,6 +5,7 @@
     "details": "Chi tiết không gian làm việc đã được lấy thành công.",
     "list": "Danh sách không gian làm việc đã được lấy thành công.",
     "updateStatus": "Trạng thái không gian làm việc đã được cập nhật.",
+    "batchStatus": "Đã cập nhật trạng thái các không gian làm việc.",
     "error": {
         "notFound": "Ôi không! Không tìm thấy không gian làm việc nào cả.",
         "nameExist": "Tên này đã có chủ rồi! Hãy nghĩ ra cái tên độc đáo hơn nhé.",

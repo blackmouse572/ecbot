@@ -32,3 +32,55 @@ describe('RAGAdminController list', () => {
         );
     });
 });
+
+describe('RAGAdminController batchDelete', () => {
+    const rag = {
+        id: 'r1',
+        status: 'DONE',
+        workspace: 'w1',
+        chatbot: 'c1',
+        attachment: { key: 'rag/w1/file.pdf', bucket: 'private' },
+    };
+    const ragService = {
+        findOneById: jest.fn(async (id: string) => (id === 'r1' ? rag : null)),
+        delete: jest.fn(),
+        joinAttachment: jest.fn(async (r: any) => r),
+    };
+    const awsS3Service = {
+        deleteItem: jest.fn(),
+        getAccessByBucket: jest.fn(() => 'PRIVATE'),
+    };
+    const activityService = { createByUser: jest.fn() };
+    const session = {
+        begin: jest.fn(),
+        commit: jest.fn(),
+        rollback: jest.fn(),
+    };
+    const controller = new RAGAdminController(
+        ragService as any,
+        awsS3Service as any,
+        {} as any,
+        activityService as any,
+        { fork: () => session } as any
+    );
+
+    it('deletes each entry and its file, reporting unknown ids', async () => {
+        const res = await controller.batchDelete({ ids: ['r1', 'r9'] }, {
+            id: 'admin-1',
+        } as any);
+
+        expect(ragService.delete).toHaveBeenCalledWith([{ rag }], {
+            em: session,
+        });
+        expect(awsS3Service.deleteItem).toHaveBeenCalledWith(
+            'rag/w1/file.pdf',
+            { access: 'PRIVATE' }
+        );
+        expect(activityService.createByUser).toHaveBeenCalledTimes(1);
+        expect(session.commit).toHaveBeenCalledTimes(1);
+        expect(res.data).toEqual({
+            succeeded: ['r1'],
+            failed: [{ id: 'r9', reason: 'rag.error.notFound' }],
+        });
+    });
+});

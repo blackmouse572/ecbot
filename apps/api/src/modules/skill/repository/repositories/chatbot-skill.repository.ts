@@ -54,6 +54,15 @@ export class ChatbotSkillRepository extends EntityRepository<ChatbotSkillEntity>
         });
     }
 
+    /** Every chatbot the skill is attached to, in any workspace, enabled or not. */
+    async findChatbotIdsBySkillId(skillId: string): Promise<string[]> {
+        const rows = await this.find({
+            skill: { id: skillId },
+            deleted: false,
+        });
+        return rows.map(row => row.chatbot.id);
+    }
+
     /** The workspace's chatbots the skill is attached to, enabled or not. */
     async findBySkillId(
         skillId: string,

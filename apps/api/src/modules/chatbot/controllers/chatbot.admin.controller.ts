@@ -3,6 +3,12 @@ import {
     PaginationQueryFilterEqual,
     PaginationQueryFilterInEnum,
 } from '@app/common/pagination/decorators/pagination.decorator';
+import {
+    BatchIdsRequestDto,
+    BatchIdsWithActiveRequestDto,
+} from '@app/common/batch/dtos/batch.request.dto';
+import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
+import { runBatch } from '@app/common/batch/utils/run-batch.util';
 import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from '@app/common/pagination/enums/pagination.enum';
 import { ENUM_APP_STATUS_CODE_ERROR } from '@app/app/enums/app.status-code.enum';
 import { PaginationListDto } from '@app/common/pagination/dtos/pagination.list.dto';
@@ -38,6 +44,7 @@ import {
     NotFoundException,
     Param,
     ParseUUIDPipe,
+    Post,
     Put,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
@@ -50,6 +57,8 @@ import {
     CHATBOT_SEARCHABLE_FIELDS,
 } from '../constants/chatbot.list.constant';
 import {
+    ChatbotAdminBatchDeleteDoc,
+    ChatbotAdminBatchStatusDoc,
     ChatbotAdminDeleteDoc,
     ChatbotAdminGetDoc,
     ChatbotAdminListDoc,
@@ -182,6 +191,69 @@ export class ChatbotAdminController {
         return { data: this.toResponse(populated) };
     }
 
+    @ChatbotAdminBatchStatusDoc()
+    @Response('chatbot.admin.batchStatus')
+    @PolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.CHATBOT,
+        action: [ENUM_POLICY_ACTION.UPDATE],
+    })
+    @PolicyRoleProtected(ENUM_POLICY_ROLE_TYPE.ADMIN)
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Post('/batch/status')
+    async batchStatus(
+        @Body() { ids, active }: BatchIdsWithActiveRequestDto,
+        @AuthJwtPayload('user', UserParsePipe) user: UserEntity
+    ): Promise<IResponse<BatchResultResponseDto>> {
+        const data = await runBatch(ids, async id => {
+            const chatbot = await this.findOrFail(id);
+            // Same switch as the app's turn on / turn off.
+            if (active) {
+                await this.chatbotService.active(chatbot, {
+                    actionBy: user.id,
+                });
+            } else {
+                await this.chatbotService.inactive(chatbot, {
+                    actionBy: user.id,
+                });
+            }
+            await this.activityService.createByUser(user, {
+                action: active
+                    ? ENUM_ACTIVITY_ACTION.ACTIVE_CHATBOT
+                    : ENUM_ACTIVITY_ACTION.INACTIVE_CHATBOT,
+                subject: ENUM_POLICY_SUBJECT.CHATBOT,
+                metadata: {
+                    id: chatbot.id,
+                    name: chatbot.name,
+                    workspaceId: chatbot.workspace.id,
+                },
+            });
+        });
+        return { data };
+    }
+
+    @ChatbotAdminBatchDeleteDoc()
+    @Response('chatbot.admin.batchDelete')
+    @PolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.CHATBOT,
+        action: [ENUM_POLICY_ACTION.DELETE],
+    })
+    @PolicyRoleProtected(ENUM_POLICY_ROLE_TYPE.ADMIN)
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Post('/batch/delete')
+    async batchDelete(
+        @Body() { ids }: BatchIdsRequestDto,
+        @AuthJwtPayload('user', UserParsePipe) user: UserEntity
+    ): Promise<IResponse<BatchResultResponseDto>> {
+        const data = await runBatch(ids, async id => {
+            await this.softDeleteAndLog(await this.findOrFail(id), user);
+        });
+        return { data };
+    }
+
     @ChatbotAdminDeleteDoc()
     @Response('chatbot.admin.delete')
     @PolicyAbilityProtected({
@@ -198,6 +270,17 @@ export class ChatbotAdminController {
         @AuthJwtPayload('user', UserParsePipe) user: UserEntity
     ): Promise<IResponse<ChatbotAdminResponseDto>> {
         const chatbot = await this.findOrFail(id);
+        await this.softDeleteAndLog(chatbot, user);
+
+        return { data: this.toResponse(chatbot) };
+    }
+
+    // Soft delete also unlinks the agent's channels, which stay and can be
+    // linked to another agent.
+    private async softDeleteAndLog(
+        chatbot: ChatbotEntity,
+        user: UserEntity
+    ): Promise<void> {
         const deletedChatbot = await this.chatbotService.softDelete(chatbot);
 
         await this.activityService.createByUser(user, {
@@ -208,8 +291,6 @@ export class ChatbotAdminController {
                 name: deletedChatbot.name,
             },
         });
-
-        return { data: this.toResponse(chatbot) };
     }
 
     // The shared detail mapper keeps only @Expose()d fields, and the workspace

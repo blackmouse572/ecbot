@@ -1,3 +1,6 @@
+import { CustomerAdminBatchDeleteRequestDto } from 'src/modules/customer/dtos/request/customer.admin-batch-delete.request.dto';
+import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
+import { ENUM_DOC_REQUEST_BODY_TYPE } from '@app/common/doc/enums/doc.enum';
 import {
     Doc,
     DocAuth,
@@ -37,6 +40,25 @@ export function CustomerAdminGetDoc(): MethodDecorator {
         DocGuard({ role: true, policy: true }),
         DocResponse('customer.admin.get', {
             dto: CustomerAdminGetResponseDto,
+        })
+    );
+}
+
+export function CustomerAdminBatchDeleteDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'permanently erase several customers',
+            description:
+                'Erase every customer in `ids` in its own workspace, like the workspace erase: customer, merged profiles, contact points, conversations, messages and media. At most 20 ids per call, since each erase is heavy and runs inside the request.',
+        }),
+        DocRequest({
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+            dto: CustomerAdminBatchDeleteRequestDto,
+        }),
+        DocAuth({ xApiKey: true, jwtAccessToken: true }),
+        DocGuard({ role: true, policy: true }),
+        DocResponse<BatchResultResponseDto>('customer.admin.batchDelete', {
+            dto: BatchResultResponseDto,
         })
     );
 }

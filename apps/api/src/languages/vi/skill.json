@@ -40,6 +40,9 @@
     "batchDelete": {
         "success": "Đã xóa các skill."
     },
+    "batchStatus": {
+        "success": "Đã cập nhật trạng thái các skill."
+    },
     "error": {
         "invalidSteps": "Một số bước chưa hoàn chỉnh. Hãy sửa các bước được đánh dấu rồi lưu lại.",
         "instructionsRequired": "Hãy viết hướng dẫn cho kỹ năng.",

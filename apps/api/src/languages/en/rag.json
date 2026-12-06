@@ -3,6 +3,7 @@
     "create": "RAG created successfully.",
     "update": "RAG updated successfully.",
     "delete": "RAG deleted successfully.",
+    "batchDelete": "RAG entries deleted.",
     "errors": {
         "notFound": "RAG not found.",
         "invalidAttachment": "This file was not uploaded for this agent. Upload it again."

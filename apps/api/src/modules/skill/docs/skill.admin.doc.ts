@@ -1,4 +1,9 @@
 import {
+    BatchIdsRequestDto,
+    BatchIdsWithActiveRequestDto,
+} from '@app/common/batch/dtos/batch.request.dto';
+import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
+import {
     Doc,
     DocAuth,
     DocGuard,
@@ -96,5 +101,43 @@ export function SkillAdminDeleteDoc(): MethodDecorator {
         DocAuth({ xApiKey: true, jwtAccessToken: true }),
         DocGuard({ policy: true }),
         DocResponse('skill.delete.success')
+    );
+}
+
+export function SkillAdminBatchStatusDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'turn several skills on or off',
+            description:
+                '`active` sets ACTIVE or INACTIVE on every skill in `ids`, builtin templates and workspace skills alike.',
+        }),
+        DocRequest({
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+            dto: BatchIdsWithActiveRequestDto,
+        }),
+        DocAuth({ xApiKey: true, jwtAccessToken: true }),
+        DocGuard({ role: true, policy: true }),
+        DocResponse<BatchResultResponseDto>('skill.batchStatus.success', {
+            dto: BatchResultResponseDto,
+        })
+    );
+}
+
+export function SkillAdminBatchDeleteDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'delete several skills',
+            description:
+                'Soft delete every skill in `ids`. Agents stop using them; a deleted builtin template leaves every workspace gallery.',
+        }),
+        DocRequest({
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+            dto: BatchIdsRequestDto,
+        }),
+        DocAuth({ xApiKey: true, jwtAccessToken: true }),
+        DocGuard({ role: true, policy: true }),
+        DocResponse<BatchResultResponseDto>('skill.batchDelete.success', {
+            dto: BatchResultResponseDto,
+        })
     );
 }

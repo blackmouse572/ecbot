@@ -1849,7 +1849,8 @@
       "country": "Quốc gia",
       "gender": "Giới tính",
       "phone": "Số điện thoại",
-      "signUpDate": "Ngày đăng ký"
+      "signUpDate": "Ngày đăng ký",
+      "avatar": "Ảnh đại diện"
     },
     "deleteProfile": {
       "domain": "Xóa tài khoản",
@@ -1929,6 +1930,11 @@
       "ACTIVE": "Đang hoạt động",
       "INACTIVE": "Ngừng hoạt động",
       "BLOCKED": "Bị khóa"
+    },
+    "avatar": {
+      "preview": "Xem trước ảnh đại diện",
+      "upload": "Tải ảnh lên",
+      "hint": "JPG, PNG hoặc WebP, tối đa 5 MB."
     }
   },
   "changePassword": {
@@ -1994,7 +2000,7 @@
       "handoffEmailsHint": "Gửi khi agent chuyển một cuộc hội thoại cho đội của bạn. Bạn vẫn thấy thông báo trong ứng dụng.",
       "saveFailed": "Không lưu được lựa chọn của bạn. Vui lòng thử lại.",
       "sound": "Phát âm thanh trong ứng dụng",
-      "soundHint": "Âm thanh ngắn khi có thông báo hoặc tin nhắn mới, khi gửi tin nhắn, kết nối tài khoản, bật agent và khi kiến thức xử lý xong hoặc bị lỗi. Chỉ áp dụng trên trình duyệt này.",
+      "soundHint": "Chỉ áp dụng trên trình duyệt này.",
       "push": "Thông báo trên thiết bị này",
       "pushHint": "Hiện thông báo trên máy tính hoặc điện thoại này, kể cả khi đã đóng Ecbot. Bật riêng trên từng thiết bị bạn dùng.",
       "pushNeedsInstall": "Trên iPhone và iPad, hãy thêm Ecbot vào Màn hình chính trước (bấm Chia sẻ, rồi Thêm vào MH chính), sau đó mở Ecbot từ đó và bật mục này.",

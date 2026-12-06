@@ -1,5 +1,8 @@
 import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from 'src/common/pagination/enums/pagination.enum';
 import { randomUUID } from 'crypto';
+import { BatchIdsRequestDto } from '@app/common/batch/dtos/batch.request.dto';
+import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
+import { runBatch } from '@app/common/batch/utils/run-batch.util';
 import { ENUM_ACTIVITY_ACTION } from '@app/modules/activity/enums/activity.enum';
 import { CloudTasksQueueClient } from '@app/worker/cloud-tasks-queue.client';
 import { EntityManager } from '@mikro-orm/postgresql';
@@ -46,6 +49,7 @@ import {
     AuthJwtPayload,
 } from 'src/modules/auth/decorators/auth.jwt.decorator';
 import {
+    IAuthJwtAccessTokenPayload,
     IAuthJwtRefreshTokenPayload,
     IAuthPassword,
 } from 'src/modules/auth/interfaces/auth.interface';
@@ -80,6 +84,8 @@ import {
     UserProtected,
 } from 'src/modules/user/decorators/user.decorator';
 import {
+    UserAdminBatchStatusDoc,
+    UserAdminBatchVerifyEmailDoc,
     UserAdminCreateDoc,
     UserAdminGetDoc,
     UserAdminImpersonateDoc,
@@ -88,6 +94,7 @@ import {
     UserAdminUpdateStatusDoc,
     UserAdminVerifyEmailDoc,
 } from 'src/modules/user/docs/user.admin.doc';
+import { UserBatchStatusRequestDto } from 'src/modules/user/dtos/request/user.batch-status.request.dto';
 import { UserCreateRequestDto } from 'src/modules/user/dtos/request/user.create.request.dto';
 import { UserUpdateStatusRequestDto } from 'src/modules/user/dtos/request/user.update-status.request.dto';
 import { UserUpdateRequestDto } from 'src/modules/user/dtos/request/user.update.request.dto';
@@ -433,6 +440,37 @@ export class UserAdminController {
         @AuthJwtPayload<IAuthJwtRefreshTokenPayload>()
         { user: userFromPayload }: IAuthJwtRefreshTokenPayload
     ): Promise<void> {
+        await this.verifyEmailOf(user, userFromPayload);
+    }
+
+    @UserAdminBatchVerifyEmailDoc()
+    @Response('user.batchVerifyEmail')
+    @PolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.USER,
+        action: [ENUM_POLICY_ACTION.READ, ENUM_POLICY_ACTION.UPDATE],
+    })
+    @PolicyRoleProtected(ENUM_POLICY_ROLE_TYPE.ADMIN)
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Post('/batch/verify-email')
+    async batchVerifyEmail(
+        @Body() { ids }: BatchIdsRequestDto,
+        @AuthJwtPayload<IAuthJwtAccessTokenPayload>()
+        admin: IAuthJwtAccessTokenPayload
+    ): Promise<IResponse<BatchResultResponseDto>> {
+        const data = await runBatch(ids, async id => {
+            const user = await this.findBatchTarget(id, admin);
+            await this.verifyEmailOf(user, admin.user);
+        });
+
+        return { data };
+    }
+
+    private async verifyEmailOf(
+        user: UserEntity,
+        userFromPayload: string
+    ): Promise<void> {
         if (user.verification?.email) return;
 
         await this.em.transactional(async em => {
@@ -472,6 +510,79 @@ export class UserAdminController {
         { user: userFromPayload }: IAuthJwtRefreshTokenPayload,
         @Headers('x-custom-lang') language?: string
     ): Promise<IResponse<void>> {
+        await this.applyStatus(user, status, userFromPayload, language);
+
+        return {
+            _metadata: {
+                customProperty: {
+                    messageProperties: {
+                        status: status.toLowerCase(),
+                    },
+                },
+            },
+        };
+    }
+
+    @UserAdminBatchStatusDoc()
+    @Response('user.batchStatus')
+    @PolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.USER,
+        action: [ENUM_POLICY_ACTION.READ, ENUM_POLICY_ACTION.UPDATE],
+    })
+    @PolicyRoleProtected(ENUM_POLICY_ROLE_TYPE.ADMIN)
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Post('/batch/status')
+    async batchStatus(
+        @Body() { ids, status }: UserBatchStatusRequestDto,
+        @AuthJwtPayload<IAuthJwtAccessTokenPayload>()
+        admin: IAuthJwtAccessTokenPayload,
+        @Headers('x-custom-lang') language?: string
+    ): Promise<IResponse<BatchResultResponseDto>> {
+        const data = await runBatch(ids, async id => {
+            const user = await this.findBatchTarget(id, admin);
+            await this.applyStatus(user, status, admin.user, language);
+        });
+
+        return { data };
+    }
+
+    // The batch twin of UserParsePipe + UserNotSelfPipe: an admin can't act
+    // on their own account, a super admin can.
+    private async findBatchTarget(
+        id: string,
+        admin: IAuthJwtAccessTokenPayload
+    ): Promise<UserEntity> {
+        if (
+            id === admin.user &&
+            admin.type !== ENUM_POLICY_ROLE_TYPE.SUPER_ADMIN
+        ) {
+            throw new BadRequestException({
+                statusCode: ENUM_USER_STATUS_CODE_ERROR.NOT_SELF,
+                message: 'user.error.notSelf',
+            });
+        }
+
+        const user = await this.userService.findOneById(id);
+        if (!user) {
+            throw new NotFoundException({
+                statusCode: ENUM_USER_STATUS_CODE_ERROR.NOT_FOUND,
+                message: 'user.error.notFound',
+            });
+        }
+
+        return user;
+    }
+
+    // A BLOCKED user is frozen: any change, blocking again included, is
+    // refused. Blocking emails the user the "account banned" notice.
+    private async applyStatus(
+        user: UserEntity,
+        status: ENUM_USER_STATUS,
+        userFromPayload: string,
+        language?: string
+    ): Promise<void> {
         if (user.status === ENUM_USER_STATUS.BLOCKED) {
             throw new BadRequestException({
                 statusCode: ENUM_USER_STATUS_CODE_ERROR.STATUS_INVALID,
@@ -486,6 +597,9 @@ export class UserAdminController {
             });
         }
 
+        // updateStatus changes the entity in place, so keep the old value.
+        const previous = user.status;
+
         await this.em.transactional(async () => {
             await this.userService.updateStatus(user, { status });
 
@@ -494,7 +608,7 @@ export class UserAdminController {
                 subject: ENUM_POLICY_SUBJECT.USER,
                 metadata: {
                     old: {
-                        status: user.status,
+                        status: previous,
                     },
                     new: {
                         status,
@@ -523,16 +637,6 @@ export class UserAdminController {
                 }
             }
         });
-
-        return {
-            _metadata: {
-                customProperty: {
-                    messageProperties: {
-                        status: status.toLowerCase(),
-                    },
-                },
-            },
-        };
     }
 
     @UserAdminImpersonateDoc()

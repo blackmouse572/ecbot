@@ -124,7 +124,10 @@ interface MainSidebarProps {
 const MainSidebar = ({ workspaces, currentWorkspace }: MainSidebarProps) => {
   const edges = useScrollEdges(currentWorkspace.id);
   return (
-    <aside className="flex flex-1 flex-col">
+    // `min-h-0`: in the mobile drawer (a flex column) the aside would
+    // otherwise grow to its content and push the nav past the screen, so the
+    // ScrollArea never gets a bounded height to scroll in.
+    <aside className="flex min-h-0 flex-1 flex-col">
       <ScrollArea
         // Rounded on the scroller, not the drawer, so the viewport clips it:
         // see MobileSidebarContainer.

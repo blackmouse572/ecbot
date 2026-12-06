@@ -5,6 +5,7 @@
     "details": "Workspace details retrieved successfully.",
     "list": "Workspaces retrieved successfully.",
     "updateStatus": "Workspace status updated successfully.",
+    "batchStatus": "Workspace statuses updated.",
     "error": {
         "notFound": "Workspace not found.",
         "nameExist": "Workspace name already exists.",

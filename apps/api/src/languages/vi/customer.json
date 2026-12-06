@@ -5,6 +5,7 @@
     "admin": {
         "list": "Lấy danh sách khách hàng thành công.",
         "get": "Lấy thông tin khách hàng thành công.",
+        "batchDelete": "Đã xóa vĩnh viễn các khách hàng.",
         "tagList": "Lấy danh sách thẻ khách hàng thành công."
     },
     "error": {

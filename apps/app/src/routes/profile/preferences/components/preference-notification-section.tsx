@@ -27,7 +27,7 @@ export const PreferenceNotificationSection = () => {
   };
 
   return (
-    <Container>
+    <Container className="divide-y p-0">
       <div className="px-6 py-4">
         <Heading>{t("preferences.notifications.domain")}</Heading>
         <Text>{t("preferences.notifications.description")}</Text>
@@ -42,6 +42,7 @@ export const PreferenceNotificationSection = () => {
           </Text>
         </div>
         <Switch
+          className="shrink-0"
           id={id}
           checked={handoffEmails}
           disabled={isPending}
@@ -58,7 +59,12 @@ export const PreferenceNotificationSection = () => {
             {t("preferences.notifications.soundHint")}
           </Text>
         </div>
-        <Switch id={soundId} checked={soundOn} onCheckedChange={setSoundOn} />
+        <Switch
+          id={soundId}
+          className="shrink-0"
+          checked={soundOn}
+          onCheckedChange={setSoundOn}
+        />
       </div>
     </Container>
   );

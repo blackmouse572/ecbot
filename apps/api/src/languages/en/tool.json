@@ -112,6 +112,9 @@
     "batchDelete": {
         "success": "Tools deleted successfully."
     },
+    "batchStatus": {
+        "success": "Tool statuses updated."
+    },
     "toolkit": {
         "eccho": "Ecbot toolkits retrieved",
         "composio": "Composio toolkits retrieved",
