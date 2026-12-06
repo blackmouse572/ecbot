@@ -49,12 +49,31 @@ vi.mock("@/hooks/api/mcp-connect", () => ({
   }),
 }));
 vi.mock("@/hooks/api/users", () => ({
-  useMe: () => ({ user: { name: "Ngọc Anh", email: "ngocanh@lumishop.vn" } }),
+  useMe: () => ({
+    user: {
+      name: "Ngọc Anh",
+      email: "ngocanh@lumishop.vn",
+      avatar: "https://cdn.test/me.png",
+    },
+  }),
 }));
 vi.mock("@/hooks/api/auth", () => ({ useLogout: () => current.logout }));
 vi.mock("@/modules/workspace", () => ({
   useLastWorkspaceSlug: () => "lumi-spa",
 }));
+
+// Radix only mounts the avatar image after it loads, which never happens in
+// jsdom; render the src directly so the test can assert it.
+vi.mock("@medusajs/ui", async () => {
+  const actual =
+    await vi.importActual<typeof import("@medusajs/ui")>("@medusajs/ui");
+
+  return {
+    ...actual,
+    Avatar: ({ src, fallback }: { src?: string; fallback?: string }) =>
+      src ? <img src={src} alt="" /> : <span>{fallback}</span>,
+  };
+});
 
 import { McpConnect } from "./mcp-connect";
 
@@ -137,9 +156,14 @@ describe("McpConnect", () => {
   });
 
   it("shows an avatar for you and for each workspace", () => {
-    renderPage();
+    const { container } = renderPage();
+    const sources = [...container.querySelectorAll("img")].map((img) =>
+      img.getAttribute("src"),
+    );
 
-    expect(screen.getAllByText("LU")).toHaveLength(2);
-    expect(screen.getByText("N")).toBeTruthy();
+    expect(sources).toContain("https://cdn.test/shop.png");
+    expect(sources).toContain("https://cdn.test/me.png");
+    // Lumi Spa has no avatar, so it falls back to its initials.
+    expect(screen.getByText("LU")).toBeTruthy();
   });
 });
