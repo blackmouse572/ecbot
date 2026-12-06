@@ -157,10 +157,12 @@ export class AccountRepository extends DatabaseRepository<AccountEntity> {
         });
     }
 
-    async findAllActive(): Promise<AccountEntity[]> {
+    /** Active channels with an agent: the only ones whose messages get answered. */
+    async findAllActiveWithAgent(): Promise<AccountEntity[]> {
         return this.find({
             status: ENUM_ACCOUNT_STATUS.ACTIVE,
             deletedAt: null,
+            chatbot: { $ne: null },
         });
     }
 

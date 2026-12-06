@@ -33,6 +33,7 @@ import { ConversationMemoryTaskService } from './services/conversation-memory-ta
 import { InboundInboxService } from './services/inbound-inbox.service';
 import { ActionRouter } from './services/action-router.service';
 import { InboundReconciliationScheduler } from './schedulers/inbound-reconciliation.scheduler';
+import { InboundReconcileStateService } from './services/inbound-reconcile-state.service';
 import { ReplyMissedAlertService } from './services/reply-missed-alert.service';
 import { FollowupService } from './services/followup.service';
 import { PlatformRepositoryModule } from './repository/platform.repository.module';
@@ -100,6 +101,7 @@ const ADAPTERS = [
         WidgetSessionService,
         WidgetChatService,
         InboundReconciliationScheduler,
+        InboundReconcileStateService,
         ReplyMissedAlertService,
         GenerationLeaseService,
         InboundEventDedupeService,

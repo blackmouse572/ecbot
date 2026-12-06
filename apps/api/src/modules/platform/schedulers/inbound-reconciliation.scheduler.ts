@@ -4,9 +4,13 @@ import { AccountRepository } from '@app/modules/account/repository/repositories/
 import { MikroORM } from '@mikro-orm/core';
 import { Injectable, Logger } from '@nestjs/common';
 import { CronExpression } from '@nestjs/schedule';
-import { RECONCILE_LOOKBACK_SECONDS } from '../constants/inbound-reconciliation.constant';
+import {
+    RECONCILE_LOOKBACK_SECONDS,
+    RECONCILE_OVERLAP_SECONDS,
+} from '../constants/inbound-reconciliation.constant';
 import { InboundInboxService } from '../services/inbound-inbox.service';
 import { InboundDropReporterService } from '../services/inbound-drop-reporter.service';
+import { InboundReconcileStateService } from '../services/inbound-reconcile-state.service';
 import {
     ENUM_INBOUND_DROP,
     WEBHOOK_MISSED_MIN_AGE_MS,
@@ -23,27 +27,48 @@ export class InboundReconciliationScheduler {
         private readonly registry: PlatformAdapterRegistry,
         private readonly inbox: InboundInboxService,
         private readonly drops: InboundDropReporterService,
+        private readonly state: InboundReconcileStateService,
         private readonly orm: MikroORM
     ) {}
 
     @ContextualCron(CronExpression.EVERY_HOUR)
     async handleReconcile(): Promise<void> {
-        const lookback = new Date(
-            Date.now() - RECONCILE_LOOKBACK_SECONDS * 1000
-        );
-        const accounts = await this.accountRepository.findAllActive();
+        // The cron fires on every instance; one sweep an hour is enough.
+        if (!(await this.state.claimSweep())) return;
 
-        this.logger.log(
-            `Reconciliation sweep: ${accounts.length} accounts, lookback=${lookback.toISOString()}`
-        );
+        const sweptAt = new Date();
+        const floor = sweptAt.getTime() - RECONCILE_LOOKBACK_SECONDS * 1000;
+        // Channels without an agent are skipped: nothing would answer what
+        // the sweep finds, and a big unattended page costs a Redis claim per
+        // message per sweep.
+        const accounts = await this.accountRepository.findAllActiveWithAgent();
+
+        this.logger.log(`Reconciliation sweep: ${accounts.length} accounts`);
 
         for (const account of accounts) {
             if (!this.registry.has(account.type)) continue;
             const adapter = this.registry.get(account.type);
             if (!adapter.reconcile) continue;
 
+            // Read only what came in since this account's last sweep (with an
+            // overlap), never further back than the platform retry window.
+            const last = await this.state.lastSweptAt(account.id);
+            const lookback = new Date(
+                last
+                    ? Math.max(
+                          floor,
+                          last.getTime() - RECONCILE_OVERLAP_SECONDS * 1000
+                      )
+                    : floor
+            );
+
             try {
-                const events = await adapter.reconcile(account, lookback);
+                // Graph's `since` is a hint, not a guarantee: drop anything older.
+                const events = (
+                    await adapter.reconcile(account, lookback)
+                ).filter(
+                    event => event.timestamp.getTime() >= lookback.getTime()
+                );
                 this.logger.debug(
                     `account=${account.id} type=${account.type} events=${events.length}`
                 );
@@ -81,6 +106,7 @@ export class InboundReconciliationScheduler {
                         detail: `${missed} messages`,
                     });
                 }
+                await this.state.markSwept(account.id, sweptAt);
             } catch (err) {
                 this.logger.warn(
                     `reconcile failed account=${account.id}: ${(err as Error).message}`

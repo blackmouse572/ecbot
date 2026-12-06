@@ -9,6 +9,7 @@ import { PlatformAdapterRegistry } from '@app/modules/platform/services/platform
 import { InboundReconciliationScheduler } from '@app/modules/platform/schedulers/inbound-reconciliation.scheduler';
 import { ENUM_INBOUND_DROP } from '@app/modules/platform/constants/inbound-drop.constant';
 import { InboundDropReporterService } from '@app/modules/platform/services/inbound-drop-reporter.service';
+import { InboundReconcileStateService } from '@app/modules/platform/services/inbound-reconcile-state.service';
 
 const drops = { report: jest.fn() };
 
@@ -35,15 +36,26 @@ const mockOrm = Object.assign(Object.create(MikroORM.prototype), {
 describe('InboundReconciliationScheduler', () => {
     let scheduler: InboundReconciliationScheduler;
     let accountRepository: jest.Mocked<
-        Pick<AccountRepository, 'findAllActive'>
+        Pick<AccountRepository, 'findAllActiveWithAgent'>
     >;
     let registry: jest.Mocked<Pick<PlatformAdapterRegistry, 'has' | 'get'>>;
     let inbox: jest.Mocked<Pick<InboundInboxService, 'accept'>>;
+    let state: jest.Mocked<
+        Pick<
+            InboundReconcileStateService,
+            'claimSweep' | 'lastSweptAt' | 'markSwept'
+        >
+    >;
 
     beforeEach(async () => {
-        accountRepository = { findAllActive: jest.fn() };
+        accountRepository = { findAllActiveWithAgent: jest.fn() };
         registry = { has: jest.fn(), get: jest.fn() };
         inbox = { accept: jest.fn() };
+        state = {
+            claimSweep: jest.fn().mockResolvedValue(true),
+            lastSweptAt: jest.fn().mockResolvedValue(undefined),
+            markSwept: jest.fn().mockResolvedValue(undefined),
+        };
 
         const module: TestingModule = await Test.createTestingModule({
             providers: [
@@ -52,6 +64,7 @@ describe('InboundReconciliationScheduler', () => {
                 { provide: PlatformAdapterRegistry, useValue: registry },
                 { provide: InboundInboxService, useValue: inbox },
                 { provide: InboundDropReporterService, useValue: drops },
+                { provide: InboundReconcileStateService, useValue: state },
                 { provide: MikroORM, useValue: mockOrm },
             ],
         }).compile();
@@ -62,7 +75,7 @@ describe('InboundReconciliationScheduler', () => {
     it('calls inbox.accept for each reconciled event', async () => {
         const account = makeAccount();
         const event = makeEvent();
-        accountRepository.findAllActive.mockResolvedValue([account]);
+        accountRepository.findAllActiveWithAgent.mockResolvedValue([account]);
         registry.has.mockReturnValue(true);
         registry.get.mockReturnValue({
             reconcile: jest.fn().mockResolvedValue([event]),
@@ -79,7 +92,9 @@ describe('InboundReconciliationScheduler', () => {
     });
 
     it('marks every reconciled event as replayed history, so it is stored but never answered', async () => {
-        accountRepository.findAllActive.mockResolvedValue([makeAccount()]);
+        accountRepository.findAllActiveWithAgent.mockResolvedValue([
+            makeAccount(),
+        ]);
         registry.has.mockReturnValue(true);
         registry.get.mockReturnValue({
             reconcile: jest.fn().mockResolvedValue([
@@ -103,7 +118,7 @@ describe('InboundReconciliationScheduler', () => {
     it('passes a lookback date ~25h in the past to reconcile', async () => {
         const account = makeAccount();
         const reconcile = jest.fn().mockResolvedValue([]);
-        accountRepository.findAllActive.mockResolvedValue([account]);
+        accountRepository.findAllActiveWithAgent.mockResolvedValue([account]);
         registry.has.mockReturnValue(true);
         registry.get.mockReturnValue({ reconcile } as any);
 
@@ -120,7 +135,9 @@ describe('InboundReconciliationScheduler', () => {
     });
 
     it('skips account when adapter has no reconcile method', async () => {
-        accountRepository.findAllActive.mockResolvedValue([makeAccount()]);
+        accountRepository.findAllActiveWithAgent.mockResolvedValue([
+            makeAccount(),
+        ]);
         registry.has.mockReturnValue(true);
         registry.get.mockReturnValue({} as any);
 
@@ -130,7 +147,9 @@ describe('InboundReconciliationScheduler', () => {
     });
 
     it('skips account not in registry', async () => {
-        accountRepository.findAllActive.mockResolvedValue([makeAccount()]);
+        accountRepository.findAllActiveWithAgent.mockResolvedValue([
+            makeAccount(),
+        ]);
         registry.has.mockReturnValue(false);
 
         await scheduler.handleReconcile();
@@ -141,7 +160,7 @@ describe('InboundReconciliationScheduler', () => {
 
     it('continues sweep when adapter.reconcile throws', async () => {
         const account = makeAccount();
-        accountRepository.findAllActive.mockResolvedValue([account]);
+        accountRepository.findAllActiveWithAgent.mockResolvedValue([account]);
         registry.has.mockReturnValue(true);
         registry.get.mockReturnValue({
             reconcile: jest.fn().mockRejectedValue(new Error('API down')),
@@ -157,7 +176,7 @@ describe('InboundReconciliationScheduler', () => {
             makeEvent(),
             { ...makeEvent(), externalMessageId: 'msg-2' },
         ];
-        accountRepository.findAllActive.mockResolvedValue([account]);
+        accountRepository.findAllActiveWithAgent.mockResolvedValue([account]);
         registry.has.mockReturnValue(true);
         registry.get.mockReturnValue({
             reconcile: jest.fn().mockResolvedValue(events),
@@ -184,7 +203,7 @@ describe('InboundReconciliationScheduler', () => {
         });
 
         function sweep(events: PlatformWebhookEvent[]) {
-            accountRepository.findAllActive.mockResolvedValue([
+            accountRepository.findAllActiveWithAgent.mockResolvedValue([
                 {
                     ...makeAccount(),
                     createdAt: linkedAt,
@@ -254,6 +273,112 @@ describe('InboundReconciliationScheduler', () => {
             ]);
 
             expect(drops.report).not.toHaveBeenCalled();
+        });
+    });
+    describe('incremental sweep', () => {
+        const minute = 60 * 1000;
+        const hour = 60 * minute;
+
+        function withReconcile(events: PlatformWebhookEvent[] = []) {
+            const reconcile = jest.fn().mockResolvedValue(events);
+            accountRepository.findAllActiveWithAgent.mockResolvedValue([
+                makeAccount(),
+            ]);
+            registry.has.mockReturnValue(true);
+            registry.get.mockReturnValue({ reconcile } as any);
+            inbox.accept.mockResolvedValue('duplicate');
+            return reconcile;
+        }
+
+        it('does nothing when another instance already runs this hour', async () => {
+            const reconcile = withReconcile();
+            state.claimSweep.mockResolvedValue(false);
+
+            await scheduler.handleReconcile();
+
+            expect(
+                accountRepository.findAllActiveWithAgent
+            ).not.toHaveBeenCalled();
+            expect(reconcile).not.toHaveBeenCalled();
+        });
+
+        it('looks back only to the last sweep, with a 10 minute overlap', async () => {
+            const reconcile = withReconcile();
+            const lastSweep = new Date(Date.now() - hour);
+            state.lastSweptAt.mockResolvedValue(lastSweep);
+
+            await scheduler.handleReconcile();
+
+            expect(state.lastSweptAt).toHaveBeenCalledWith('acct-1');
+            const lookback: Date = reconcile.mock.calls[0][1];
+            expect(lookback.getTime()).toBe(lastSweep.getTime() - 10 * minute);
+        });
+
+        it('never looks back further than 25h', async () => {
+            const reconcile = withReconcile();
+            state.lastSweptAt.mockResolvedValue(
+                new Date(Date.now() - 48 * hour)
+            );
+
+            const before = Date.now();
+            await scheduler.handleReconcile();
+
+            const lookback: Date = reconcile.mock.calls[0][1];
+            expect(before - lookback.getTime()).toBeLessThanOrEqual(
+                25 * hour + 100
+            );
+        });
+
+        it('drops events older than the lookback even if the platform returns them', async () => {
+            withReconcile([
+                {
+                    ...makeEvent(),
+                    externalMessageId: 'm_old',
+                    timestamp: new Date(Date.now() - 3 * hour),
+                },
+                {
+                    ...makeEvent(),
+                    externalMessageId: 'm_new',
+                    timestamp: new Date(),
+                },
+            ]);
+            state.lastSweptAt.mockResolvedValue(new Date(Date.now() - hour));
+
+            await scheduler.handleReconcile();
+
+            expect(inbox.accept).toHaveBeenCalledTimes(1);
+            expect(inbox.accept).toHaveBeenCalledWith(
+                ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
+                expect.objectContaining({ externalMessageId: 'm_new' })
+            );
+        });
+
+        it('records the sweep start for each account it reconciled', async () => {
+            withReconcile();
+
+            const before = Date.now();
+            await scheduler.handleReconcile();
+
+            expect(state.markSwept).toHaveBeenCalledWith(
+                'acct-1',
+                expect.any(Date)
+            );
+            const at: Date = state.markSwept.mock.calls[0][1];
+            expect(at.getTime()).toBeGreaterThanOrEqual(before);
+        });
+
+        it('keeps the old watermark when reconcile fails, so the next sweep retries the gap', async () => {
+            accountRepository.findAllActiveWithAgent.mockResolvedValue([
+                makeAccount(),
+            ]);
+            registry.has.mockReturnValue(true);
+            registry.get.mockReturnValue({
+                reconcile: jest.fn().mockRejectedValue(new Error('Graph 500')),
+            } as any);
+
+            await scheduler.handleReconcile();
+
+            expect(state.markSwept).not.toHaveBeenCalled();
         });
     });
 });
