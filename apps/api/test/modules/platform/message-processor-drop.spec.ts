@@ -220,4 +220,55 @@ describe('MessageProcessorService, drops and skips', () => {
             })
         );
     });
+
+    describe('a deleted channel', () => {
+        const deletedAccount = {
+            ...accountFixture,
+            deletedAt: new Date('2026-12-06T11:46:18Z'),
+        };
+
+        beforeEach(() =>
+            accountService.findOne.mockResolvedValue(deletedAccount)
+        );
+
+        it('skips a message: no conversation, no reply, no drop report', async () => {
+            await processor.process(baseEvent);
+
+            expect(conversationService.findOrCreate).not.toHaveBeenCalled();
+            expect(messageDebounceService.schedule).not.toHaveBeenCalled();
+            expect(drops.report).not.toHaveBeenCalled();
+            expect(logInboundSkip).toHaveBeenCalledWith(
+                expect.anything(),
+                expect.objectContaining({
+                    reason: ENUM_INBOUND_SKIP.CHANNEL_DELETED,
+                    platform: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
+                    accountId: 'account-1',
+                    externalMessageId: 'msg-1',
+                })
+            );
+        });
+
+        it('skips an echo from another app', async () => {
+            await processor.process({
+                ...baseEvent,
+                kind: 'echo',
+                text: 'sent from another app',
+                externalMessageId: 'm_echo_1',
+            });
+
+            expect(conversationService.findOrCreate).not.toHaveBeenCalled();
+            expect(messageRepository.upsertByExternalId).not.toHaveBeenCalled();
+        });
+
+        it('skips a reaction', async () => {
+            await processor.process({
+                ...baseEvent,
+                kind: 'reaction',
+                reaction: { emoji: '❤', messageId: 'm_0', action: 'react' },
+            });
+
+            expect(conversationService.findOrCreate).not.toHaveBeenCalled();
+            expect(drops.report).not.toHaveBeenCalled();
+        });
+    });
 });

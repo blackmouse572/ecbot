@@ -27,12 +27,16 @@ describe('AccountRestoreService', () => {
         };
         const platform = { onRestore: jest.fn() };
         const getService = jest.fn(() => platform);
+        const facebookWebhook = {
+            subscribePageWebhook: jest.fn().mockResolvedValue(true),
+        };
         const service = new AccountRestoreService(
             accountRepository as any,
             redis as any,
             redisAvailable,
             { getService } as any,
-            { envelopeDecrypt: jest.fn((t: string) => `plain:${t}`) } as any
+            { envelopeDecrypt: jest.fn((t: string) => `plain:${t}`) } as any,
+            facebookWebhook as any
         );
         const unlink = (id: string) =>
             Object.assign(rows[id], {
@@ -48,6 +52,7 @@ describe('AccountRestoreService', () => {
             redis,
             platform,
             getService,
+            facebookWebhook,
             unlink,
             store,
         };
@@ -64,6 +69,14 @@ describe('AccountRestoreService', () => {
         account: { id: 'l1' },
         deletedAt: null,
     });
+    const bot = () => ({
+        id: 'b1',
+        type: 'TELEGRAM_BOT',
+        externalId: 'tg-b1',
+        status: 'ACTIVE',
+        accessToken: 'enc-bot',
+        deletedAt: null,
+    });
     const login = () => ({
         id: 'l1',
         type: 'FACEBOOK_ACCOUNT',
@@ -75,7 +88,7 @@ describe('AccountRestoreService', () => {
 
     it('brings a deleted channel back with its credentials and status', async () => {
         const rows = { p1: page(), l1: login() };
-        const { service, unlink, platform } = setup(rows);
+        const { service, unlink } = setup(rows);
 
         await service.keep(rows.p1 as any);
         unlink('p1');
@@ -91,9 +104,19 @@ describe('AccountRestoreService', () => {
         expect(rows.p1.tokenExpiresAt).toEqual(
             new Date('2027-01-01T00:00:00Z')
         );
+    });
+
+    it('redoes the platform cleanup for a channel with an OAuth service', async () => {
+        const rows = { b1: bot() };
+        const { service, unlink, platform } = setup(rows);
+
+        await service.keep(rows.b1 as any);
+        unlink('b1');
+        await service.restore('b1');
+
         expect(platform.onRestore).toHaveBeenCalledWith(
-            'plain:enc-page',
-            'fb-p1'
+            'plain:enc-bot',
+            'tg-b1'
         );
     });
 
@@ -166,9 +189,21 @@ describe('AccountRestoreService', () => {
     });
 
     it('still restores when the platform relink fails', async () => {
-        const rows = { p1: page(), l1: login() };
+        const rows = { b1: bot() };
         const { service, unlink, platform } = setup(rows);
         platform.onRestore.mockRejectedValue(new Error('telegram down'));
+
+        await service.keep(rows.b1 as any);
+        unlink('b1');
+
+        await expect(service.restore('b1')).resolves.toBeDefined();
+        expect(rows.b1.deletedAt).toBeNull();
+    });
+
+    it('still restores a Facebook Page when subscribing again fails', async () => {
+        const rows = { p1: page(), l1: login() };
+        const { service, unlink, facebookWebhook } = setup(rows);
+        facebookWebhook.subscribePageWebhook.mockResolvedValue(false);
 
         await service.keep(rows.p1 as any);
         unlink('p1');
@@ -193,7 +228,7 @@ describe('AccountRestoreService', () => {
     });
 
     it('restores quietly when the platform has no OAuth service', async () => {
-        const rows = { p1: page(), l1: login() };
+        const rows = { p1: { ...bot(), id: 'p1', type: 'WEBSITE_WIDGET' } };
         const { service, unlink, getService } = setup(rows);
         getService.mockImplementation(() => {
             throw new Error('Unsupported OAuth platform');
@@ -206,5 +241,19 @@ describe('AccountRestoreService', () => {
 
         expect(rows.p1.deletedAt).toBeNull();
         expect(warn).not.toHaveBeenCalled();
+    });
+
+    it('subscribes a restored Facebook Page to our webhooks again', async () => {
+        const rows = { p1: page(), l1: login() };
+        const { service, unlink, facebookWebhook } = setup(rows);
+
+        await service.keep(rows.p1 as any);
+        unlink('p1');
+        await service.restore('p1');
+
+        expect(facebookWebhook.subscribePageWebhook).toHaveBeenCalledWith(
+            [{ id: 'fb-p1', access_token: 'plain:enc-page' }],
+            expect.arrayContaining(['messages'])
+        );
     });
 });

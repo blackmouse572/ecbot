@@ -153,6 +153,7 @@ export class MessageProcessorService implements OnModuleInit {
             );
             return;
         }
+        if (this.skipDeletedChannel(account, event.externalMessageId)) return;
         if (!account.chatbot) {
             logInboundSkip(this.logger, {
                 reason: ENUM_INBOUND_SKIP.NO_AGENT,
@@ -903,6 +904,25 @@ export class MessageProcessorService implements OnModuleInit {
     }
 
     /**
+     * A deleted channel keeps its row (soft delete), so the lookup by page id
+     * still finds it. Its events are a normal skip: nothing is stored, the
+     * agent does not reply, and nothing goes to Sentry.
+     */
+    private skipDeletedChannel(
+        account: AccountEntity,
+        externalMessageId?: string
+    ): boolean {
+        if (!account.deletedAt) return false;
+        logInboundSkip(this.logger, {
+            reason: ENUM_INBOUND_SKIP.CHANNEL_DELETED,
+            platform: account.type,
+            accountId: account.id,
+            externalMessageId,
+        });
+        return true;
+    }
+
+    /**
      * A message for a page or bot with no linked account. The task carries no
      * platform, so the drop is filed under `unknown`, tagged with the page id.
      */
@@ -950,6 +970,7 @@ export class MessageProcessorService implements OnModuleInit {
             { populate: ['chatbot', 'chatbot.workspace'] } as any
         );
         if (!account?.chatbot) return;
+        if (this.skipDeletedChannel(account, event.externalMessageId)) return;
 
         const { contactPoint, customerId } =
             await this.customerService.resolveContactPoint({
@@ -1023,6 +1044,7 @@ export class MessageProcessorService implements OnModuleInit {
             await this.reportNoAccount(accountKey);
             return;
         }
+        if (this.skipDeletedChannel(account)) return;
         if (!account.chatbot) {
             this.logger.debug(
                 `Account ${account.id} has no chatbot — skipping reaction`

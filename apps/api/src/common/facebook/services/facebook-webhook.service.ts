@@ -97,4 +97,29 @@ export class FacebookWebhookService
 
         return true;
     }
+
+    /**
+     * Removes our app from a Page, so Meta stops sending us its events. Run
+     * when the Page channel is deleted; any other app on the Page is left as
+     * it is.
+     */
+    async unsubscribePageWebhook(
+        pageId: string,
+        accessToken: string
+    ): Promise<boolean> {
+        try {
+            const response = await this.httpService.axiosRef.delete(
+                `${this.baseGraphApiUrl}/${pageId}/subscribed_apps`,
+                { params: { access_token: accessToken } }
+            );
+            return response?.data?.success ?? true;
+        } catch (error: unknown) {
+            this.loggerService.warn(
+                `Failed to unsubscribe from page ${pageId}: ${
+                    error instanceof Error ? error.message : String(error)
+                }`
+            );
+            return false;
+        }
+    }
 }

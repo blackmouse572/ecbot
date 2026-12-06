@@ -1041,6 +1041,10 @@ export class AccountService implements IAccountService {
     private async runPlatformUnlinkCleanup(
         account: AccountEntity
     ): Promise<void> {
+        if (account.type === ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE) {
+            await this.unsubscribeFacebookPage(account);
+            return;
+        }
         try {
             const platformService = this.oauthPlatformFactory.getService(
                 account.type
@@ -1053,6 +1057,29 @@ export class AccountService implements IAccountService {
         } catch {
             // Platform has no OAuth service (e.g. FACEBOOK_PAGE) or cleanup
             // failed — unlinking must proceed regardless.
+        }
+    }
+
+    /**
+     * Facebook Pages have no OAuth platform service, so their cleanup lives
+     * here: without it Meta keeps sending the deleted Page's messages. Best
+     * effort, like every unlink cleanup.
+     */
+    private async unsubscribeFacebookPage(
+        account: AccountEntity
+    ): Promise<void> {
+        if (!account.accessToken) return;
+        try {
+            await this.facebookWebhookService.unsubscribePageWebhook(
+                account.externalId,
+                this.decryptToken(account.accessToken)
+            );
+        } catch (error: unknown) {
+            this.logger.warn(
+                `Page unsubscribe failed for ${account.id}: ${
+                    error instanceof Error ? error.message : String(error)
+                }`
+            );
         }
     }
 
