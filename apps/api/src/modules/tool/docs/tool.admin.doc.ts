@@ -1,3 +1,9 @@
+import {
+    BatchIdsRequestDto,
+    BatchIdsWithActiveRequestDto,
+} from '@app/common/batch/dtos/batch.request.dto';
+import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
+import { ENUM_DOC_REQUEST_BODY_TYPE } from '@app/common/doc/enums/doc.enum';
 import { applyDecorators, HttpStatus } from '@nestjs/common';
 import {
     ApiExtraModels,
@@ -111,6 +117,44 @@ export function ToolAdminChatbotListDoc(): MethodDecorator {
                     },
                 },
             },
+        })
+    );
+}
+
+export function ToolAdminBatchStatusDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'turn several tools on or off, any workspace',
+            description:
+                '`active: false` turns off every tool in `ids`; `active: true` turns back on only tools an admin turned off (others fail with tool.activate.error.notInactive).',
+        }),
+        DocRequest({
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+            dto: BatchIdsWithActiveRequestDto,
+        }),
+        DocAuth({ xApiKey: true, jwtAccessToken: true }),
+        DocGuard({ role: true, policy: true }),
+        DocResponse<BatchResultResponseDto>('tool.batchStatus.success', {
+            dto: BatchResultResponseDto,
+        })
+    );
+}
+
+export function ToolAdminBatchDeleteDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'delete several tools, any workspace',
+            description:
+                'Soft delete every tool in `ids`. A tool an agent still has turned on fails with tool.delete.error.referenced.',
+        }),
+        DocRequest({
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+            dto: BatchIdsRequestDto,
+        }),
+        DocAuth({ xApiKey: true, jwtAccessToken: true }),
+        DocGuard({ role: true, policy: true }),
+        DocResponse<BatchResultResponseDto>('tool.batchDelete.success', {
+            dto: BatchResultResponseDto,
         })
     );
 }

@@ -9,6 +9,13 @@ import {
     Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { ENUM_SKILL_STATUS } from 'src/modules/skill/enums/skill-status.enum';
+import {
+    BatchIdsRequestDto,
+    BatchIdsWithActiveRequestDto,
+} from '@app/common/batch/dtos/batch.request.dto';
+import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
+import { runBatch } from '@app/common/batch/utils/run-batch.util';
 import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from '@app/common/pagination/enums/pagination.enum';
 import { DatabaseIdResponseDto } from 'src/common/database/dtos/response/database.id.response.dto';
 import {
@@ -43,6 +50,8 @@ import {
 } from 'src/modules/policy/enums/policy.enum';
 import { SKILL_DEFAULT_AVAILABLE_SEARCH } from 'src/modules/skill/constants/skill.doc.constant';
 import {
+    SkillAdminBatchDeleteDoc,
+    SkillAdminBatchStatusDoc,
     SkillAdminCreateDoc,
     SkillAdminDeleteDoc,
     SkillAdminGetDoc,
@@ -208,6 +217,72 @@ export class SkillAdminController {
         @AuthJwtPayload('user', UserParsePipe) user: UserEntity,
         @Param('skillId') skillId: string
     ): Promise<IResponse<DatabaseIdResponseDto>> {
+        await this.deleteAndLog(skillId, user);
+        return { data: { id: skillId } };
+    }
+
+    @SkillAdminBatchStatusDoc()
+    @Response('skill.batchStatus.success')
+    @PolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.SKILL,
+        action: [ENUM_POLICY_ACTION.UPDATE],
+    })
+    @PolicyRoleProtected(ENUM_POLICY_ROLE_TYPE.ADMIN)
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Post('/batch/status')
+    async batchStatus(
+        @Body() { ids, active }: BatchIdsWithActiveRequestDto,
+        @AuthJwtPayload('user', UserParsePipe) user: UserEntity
+    ): Promise<IResponse<BatchResultResponseDto>> {
+        const status = active
+            ? ENUM_SKILL_STATUS.ACTIVE
+            : ENUM_SKILL_STATUS.INACTIVE;
+        const data = await runBatch(ids, async skillId => {
+            const skill = await this.skillService.setStatusAny(skillId, status);
+            await this.activityService.createByUser(user, {
+                action: ENUM_ACTIVITY_ACTION.UPDATE,
+                subject: ENUM_POLICY_SUBJECT.SKILL,
+                metadata: {
+                    id: skill.id,
+                    name: skill.name,
+                    status,
+                    isBuiltin: !skill.workspace,
+                    workspaceId: skill.workspace?.id,
+                },
+            });
+        });
+        return { data };
+    }
+
+    @SkillAdminBatchDeleteDoc()
+    @Response('skill.batchDelete.success')
+    @PolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.SKILL,
+        action: [ENUM_POLICY_ACTION.DELETE],
+    })
+    @PolicyRoleProtected(ENUM_POLICY_ROLE_TYPE.ADMIN)
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Post('/batch/delete')
+    async batchDelete(
+        @Body() { ids }: BatchIdsRequestDto,
+        @AuthJwtPayload('user', UserParsePipe) user: UserEntity
+    ): Promise<IResponse<BatchResultResponseDto>> {
+        const data = await runBatch(ids, skillId =>
+            this.deleteAndLog(skillId, user)
+        );
+        return { data };
+    }
+
+    // Agents stop using a deleted skill (their links skip deleted skills);
+    // a deleted builtin template leaves every workspace's gallery.
+    private async deleteAndLog(
+        skillId: string,
+        user: UserEntity
+    ): Promise<void> {
         const skill = await this.skillService.softDeleteAny(skillId);
         await this.activityService.createByUser(user, {
             action: ENUM_ACTIVITY_ACTION.DELETE,
@@ -219,6 +294,5 @@ export class SkillAdminController {
                 workspaceId: skill.workspace?.id,
             },
         });
-        return { data: { id: skillId } };
     }
 }

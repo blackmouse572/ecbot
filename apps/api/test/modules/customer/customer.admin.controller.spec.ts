@@ -11,7 +11,8 @@ describe('CustomerAdminController', () => {
     const paginationService = { totalPage: jest.fn().mockReturnValue(3) };
     const controller = new CustomerAdminController(
         customerAdminService as any,
-        paginationService as any
+        paginationService as any,
+        {} as any
     );
 
     beforeEach(() => jest.clearAllMocks());

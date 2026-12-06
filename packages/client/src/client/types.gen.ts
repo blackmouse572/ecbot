@@ -4010,6 +4010,13 @@ export type CustomerAdminGetResponseDto = {
     contactPoints: Array<CustomerAdminContactPointResponseDto>;
 };
 
+export type CustomerAdminBatchDeleteRequestDto = {
+    /**
+     * Customer ids to erase (max 20).
+     */
+    ids: Array<string>;
+};
+
 export type CustomerTagAdminListResponseDto = {
     id: string;
     name: string;
@@ -19950,6 +19957,90 @@ export type RagAdminControllerFindOneV1Responses = {
 
 export type RagAdminControllerFindOneV1Response = RagAdminControllerFindOneV1Responses[keyof RagAdminControllerFindOneV1Responses];
 
+export type RagAdminControllerBatchDeleteV1Data = {
+    body: BatchIdsRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/rag/batch/delete';
+};
+
+export type RagAdminControllerBatchDeleteV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type RagAdminControllerBatchDeleteV1Error = RagAdminControllerBatchDeleteV1Errors[keyof RagAdminControllerBatchDeleteV1Errors];
+
+export type RagAdminControllerBatchDeleteV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: BatchResultResponseDto;
+    };
+};
+
+export type RagAdminControllerBatchDeleteV1Response = RagAdminControllerBatchDeleteV1Responses[keyof RagAdminControllerBatchDeleteV1Responses];
+
 export type SkillAdminControllerListV1Data = {
     body?: never;
     headers?: {
@@ -20368,6 +20459,174 @@ export type SkillAdminControllerCreateV1Responses = {
 };
 
 export type SkillAdminControllerCreateV1Response = SkillAdminControllerCreateV1Responses[keyof SkillAdminControllerCreateV1Responses];
+
+export type SkillAdminControllerBatchStatusV1Data = {
+    body: BatchIdsWithActiveRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/skill/batch/status';
+};
+
+export type SkillAdminControllerBatchStatusV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type SkillAdminControllerBatchStatusV1Error = SkillAdminControllerBatchStatusV1Errors[keyof SkillAdminControllerBatchStatusV1Errors];
+
+export type SkillAdminControllerBatchStatusV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: BatchResultResponseDto;
+    };
+};
+
+export type SkillAdminControllerBatchStatusV1Response = SkillAdminControllerBatchStatusV1Responses[keyof SkillAdminControllerBatchStatusV1Responses];
+
+export type SkillAdminControllerBatchDeleteV1Data = {
+    body: BatchIdsRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/skill/batch/delete';
+};
+
+export type SkillAdminControllerBatchDeleteV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type SkillAdminControllerBatchDeleteV1Error = SkillAdminControllerBatchDeleteV1Errors[keyof SkillAdminControllerBatchDeleteV1Errors];
+
+export type SkillAdminControllerBatchDeleteV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: BatchResultResponseDto;
+    };
+};
+
+export type SkillAdminControllerBatchDeleteV1Response = SkillAdminControllerBatchDeleteV1Responses[keyof SkillAdminControllerBatchDeleteV1Responses];
 
 export type ToolAdminControllerListV1Data = {
     body?: never;
@@ -20870,6 +21129,174 @@ export type ToolAdminControllerDeleteV1Responses = {
 };
 
 export type ToolAdminControllerDeleteV1Response = ToolAdminControllerDeleteV1Responses[keyof ToolAdminControllerDeleteV1Responses];
+
+export type ToolAdminControllerBatchStatusV1Data = {
+    body: BatchIdsWithActiveRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/tool/batch/status';
+};
+
+export type ToolAdminControllerBatchStatusV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type ToolAdminControllerBatchStatusV1Error = ToolAdminControllerBatchStatusV1Errors[keyof ToolAdminControllerBatchStatusV1Errors];
+
+export type ToolAdminControllerBatchStatusV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: BatchResultResponseDto;
+    };
+};
+
+export type ToolAdminControllerBatchStatusV1Response = ToolAdminControllerBatchStatusV1Responses[keyof ToolAdminControllerBatchStatusV1Responses];
+
+export type ToolAdminControllerBatchDeleteV1Data = {
+    body: BatchIdsRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/tool/batch/delete';
+};
+
+export type ToolAdminControllerBatchDeleteV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type ToolAdminControllerBatchDeleteV1Error = ToolAdminControllerBatchDeleteV1Errors[keyof ToolAdminControllerBatchDeleteV1Errors];
+
+export type ToolAdminControllerBatchDeleteV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: BatchResultResponseDto;
+    };
+};
+
+export type ToolAdminControllerBatchDeleteV1Response = ToolAdminControllerBatchDeleteV1Responses[keyof ToolAdminControllerBatchDeleteV1Responses];
 
 export type ToolkitAdminControllerEcchoV1Data = {
     body?: never;
@@ -22027,6 +22454,90 @@ export type CustomerAdminControllerGetV1Responses = {
 };
 
 export type CustomerAdminControllerGetV1Response = CustomerAdminControllerGetV1Responses[keyof CustomerAdminControllerGetV1Responses];
+
+export type CustomerAdminControllerBatchDeleteV1Data = {
+    body: CustomerAdminBatchDeleteRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/customer/batch/delete';
+};
+
+export type CustomerAdminControllerBatchDeleteV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type CustomerAdminControllerBatchDeleteV1Error = CustomerAdminControllerBatchDeleteV1Errors[keyof CustomerAdminControllerBatchDeleteV1Errors];
+
+export type CustomerAdminControllerBatchDeleteV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: BatchResultResponseDto;
+    };
+};
+
+export type CustomerAdminControllerBatchDeleteV1Response = CustomerAdminControllerBatchDeleteV1Responses[keyof CustomerAdminControllerBatchDeleteV1Responses];
 
 export type CustomerTagAdminControllerListV1Data = {
     body?: never;

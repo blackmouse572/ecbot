@@ -1,3 +1,6 @@
+import { ChatbotSkillRepository } from 'src/modules/skill/repository/repositories/chatbot-skill.repository';
+import { ChatbotCacheService } from 'src/modules/ai-cache/services/chatbot-cache.service';
+import { ENUM_SKILL_STATUS } from 'src/modules/skill/enums/skill-status.enum';
 import { BUILTIN_SKILLS } from 'src/modules/skill/constants/builtin-skills.constant';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Test, TestingModule } from '@nestjs/testing';
@@ -37,6 +40,13 @@ describe('SkillService', () => {
         findByIdsInWorkspace: jest.fn().mockResolvedValue([]),
     };
 
+    const mockChatbotSkillRepository = {
+        findChatbotIdsBySkillId: jest.fn().mockResolvedValue([]),
+    };
+    const mockChatbotCacheService = {
+        invalidate: jest.fn().mockResolvedValue(undefined),
+    };
+
     const mockEntityManager = {
         flush: jest.fn().mockResolvedValue(undefined),
         getReference: jest.fn((_entity, id) => ({ id })),
@@ -53,6 +63,14 @@ describe('SkillService', () => {
                 { provide: AwsS3Service, useValue: mockAwsS3Service },
                 { provide: EntityManager, useValue: mockEntityManager },
                 { provide: ToolRepository, useValue: mockToolRepository },
+                {
+                    provide: ChatbotSkillRepository,
+                    useValue: mockChatbotSkillRepository,
+                },
+                {
+                    provide: ChatbotCacheService,
+                    useValue: mockChatbotCacheService,
+                },
             ],
         }).compile();
 
@@ -360,6 +378,63 @@ describe('SkillService', () => {
             expect(result).toBe(skill);
             expect(skill.deleted).toBe(true);
             expect(skill.deletedAt).toBeInstanceOf(Date);
+        });
+
+        it('drops the cache of every agent the skill is attached to', async () => {
+            const skill: any = { id: randomUUID(), s3: { key: 'k' } };
+            mockSkillRepository.findOneAnyById.mockResolvedValue(skill);
+            mockAwsS3Service.deleteItem.mockResolvedValue(undefined);
+            mockChatbotSkillRepository.findChatbotIdsBySkillId.mockResolvedValue(
+                ['bot-1', 'bot-2']
+            );
+
+            await service.softDeleteAny(skill.id);
+
+            expect(
+                mockChatbotSkillRepository.findChatbotIdsBySkillId
+            ).toHaveBeenCalledWith(skill.id);
+            expect(mockChatbotCacheService.invalidate).toHaveBeenCalledWith(
+                'bot-1'
+            );
+            expect(mockChatbotCacheService.invalidate).toHaveBeenCalledWith(
+                'bot-2'
+            );
+        });
+    });
+
+    describe('setStatusAny', () => {
+        it('throws when the skill does not exist anywhere', async () => {
+            mockSkillRepository.findOneAnyById.mockResolvedValue(null);
+
+            await expect(
+                service.setStatusAny(randomUUID(), ENUM_SKILL_STATUS.INACTIVE)
+            ).rejects.toThrow(NotFoundException);
+            expect(mockEntityManager.flush).not.toHaveBeenCalled();
+        });
+
+        it('writes the status, drops agent caches and returns the populated entity', async () => {
+            const skill: any = {
+                id: randomUUID(),
+                status: ENUM_SKILL_STATUS.ACTIVE,
+                workspace: { id: randomUUID() },
+            };
+            mockSkillRepository.findOneAnyById.mockResolvedValue(skill);
+            mockChatbotSkillRepository.findChatbotIdsBySkillId.mockResolvedValue(
+                ['bot-1']
+            );
+
+            const result = await service.setStatusAny(
+                skill.id,
+                ENUM_SKILL_STATUS.INACTIVE
+            );
+
+            expect(result).toBe(skill);
+            expect(result.workspace).toEqual(skill.workspace);
+            expect(skill.status).toBe(ENUM_SKILL_STATUS.INACTIVE);
+            expect(mockEntityManager.flush).toHaveBeenCalled();
+            expect(mockChatbotCacheService.invalidate).toHaveBeenCalledWith(
+                'bot-1'
+            );
         });
     });
 

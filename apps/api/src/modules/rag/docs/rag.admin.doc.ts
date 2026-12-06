@@ -1,3 +1,6 @@
+import { BatchIdsRequestDto } from '@app/common/batch/dtos/batch.request.dto';
+import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
+import { ENUM_DOC_REQUEST_BODY_TYPE } from '@app/common/doc/enums/doc.enum';
 import { applyDecorators, HttpStatus } from '@nestjs/common';
 import {
     Doc,
@@ -82,6 +85,25 @@ export function RAGAdminDeleteDoc(): MethodDecorator {
         }),
         DocResponse('rag.delete', {
             httpStatus: HttpStatus.OK,
+        })
+    );
+}
+
+export function RAGAdminBatchDeleteDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'permanently delete several RAG entries',
+            description:
+                'Delete every RAG entry in `ids` and its stored file. Super admin only.',
+        }),
+        DocRequest({
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+            dto: BatchIdsRequestDto,
+        }),
+        DocAuth({ xApiKey: true, jwtAccessToken: true }),
+        DocGuard({ role: true, policy: true }),
+        DocResponse<BatchResultResponseDto>('rag.batchDelete', {
+            dto: BatchResultResponseDto,
         })
     );
 }
