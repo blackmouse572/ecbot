@@ -1,4 +1,8 @@
-import { ParseUUIDPipe } from '@nestjs/common';
+import {
+    BadRequestException,
+    ConflictException,
+    ParseUUIDPipe,
+} from '@nestjs/common';
 import { ROUTE_ARGS_METADATA } from '@nestjs/common/constants';
 import { ToolAdminController } from 'src/modules/tool/controllers/tool.admin.controller';
 import { ENUM_TOOL_STATUS } from 'src/modules/tool/enums/tool-status.enum';
@@ -9,7 +13,11 @@ describe('ToolAdminController', () => {
         slug: 'orders',
         status: ENUM_TOOL_STATUS.REVOKED,
     };
-    const toolService: any = { inactivate: jest.fn() };
+    const toolService: any = {
+        inactivate: jest.fn(),
+        activate: jest.fn(),
+        softDeleteAny: jest.fn(),
+    };
     const activityService: any = { createByUser: jest.fn() };
     const chatbotToolService: any = { listByChatbotAnyWorkspace: jest.fn() };
     const controller = new ToolAdminController(
@@ -73,4 +81,62 @@ describe('ToolAdminController', () => {
             expect(param.pipes).toContain(ParseUUIDPipe);
         }
     );
+
+    describe('batch actions', () => {
+        const user: any = { id: 'admin-1' };
+
+        it('turns tools off and logs only the ones that changed', async () => {
+            toolService.inactivate
+                .mockResolvedValueOnce({ tool, changed: true })
+                .mockResolvedValueOnce({ tool, changed: false });
+
+            const res = await controller.batchStatus(
+                { ids: ['t-1', 't-2'], active: false },
+                user
+            );
+
+            expect(toolService.inactivate).toHaveBeenCalledTimes(2);
+            expect(activityService.createByUser).toHaveBeenCalledTimes(1);
+            expect(res.data).toEqual({ succeeded: ['t-1', 't-2'], failed: [] });
+        });
+
+        it('turns tools back on, reporting ones that were not turned off', async () => {
+            toolService.activate
+                .mockResolvedValueOnce(tool)
+                .mockRejectedValueOnce(
+                    new BadRequestException('tool.activate.error.notInactive')
+                );
+
+            const res = await controller.batchStatus(
+                { ids: ['t-1', 't-2'], active: true },
+                user
+            );
+
+            expect(res.data).toEqual({
+                succeeded: ['t-1'],
+                failed: [
+                    { id: 't-2', reason: 'tool.activate.error.notInactive' },
+                ],
+            });
+        });
+
+        it('deletes tools, skipping ones an agent still uses', async () => {
+            toolService.softDeleteAny
+                .mockResolvedValueOnce(tool)
+                .mockRejectedValueOnce(
+                    new ConflictException('tool.delete.error.referenced')
+                );
+
+            const res = await controller.batchDelete(
+                { ids: ['t-1', 't-2'] },
+                user
+            );
+
+            expect(activityService.createByUser).toHaveBeenCalledTimes(1);
+            expect(res.data).toEqual({
+                succeeded: ['t-1'],
+                failed: [{ id: 't-2', reason: 'tool.delete.error.referenced' }],
+            });
+        });
+    });
 });

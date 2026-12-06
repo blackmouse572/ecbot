@@ -1,10 +1,17 @@
+import { BatchIdsRequestDto } from '@app/common/batch/dtos/batch.request.dto';
+import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
+import { runBatch } from '@app/common/batch/utils/run-batch.util';
+import { UserParsePipe } from '@app/modules/user/pipes/user.parse.pipe';
+import { UserEntity } from '@app/modules/user/repository/entities/user.entity';
 import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
 import {
+    Body,
     Controller,
     Get,
     NotFoundException,
     Param,
     ParseUUIDPipe,
+    Post,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ENUM_APP_STATUS_CODE_ERROR } from 'src/app/enums/app.status-code.enum';
@@ -25,7 +32,10 @@ import {
     IResponsePaging,
 } from 'src/common/response/interfaces/response.interface';
 import { ApiKeyProtected } from 'src/modules/api-key/decorators/api-key.decorator';
-import { AuthJwtAccessProtected } from 'src/modules/auth/decorators/auth.jwt.decorator';
+import {
+    AuthJwtAccessProtected,
+    AuthJwtPayload,
+} from 'src/modules/auth/decorators/auth.jwt.decorator';
 import {
     PolicyAbilityProtected,
     PolicyRoleProtected,
@@ -41,14 +51,16 @@ import {
     CUSTOMER_DEFAULT_AVAILABLE_ORDER_BY,
 } from '../constants/customer.list.constant';
 import {
+    CustomerAdminBatchDeleteDoc,
     CustomerAdminGetDoc,
     CustomerAdminListDoc,
 } from '../docs/customer.admin.doc';
 import { CustomerAdminGetResponseDto } from '../dtos/response/customer.admin-get.response.dto';
 import { CustomerAdminListResponseDto } from '../dtos/response/customer.admin-list.response.dto';
 import { CustomerAdminService } from '../services/customer.admin.service';
+import { CustomerErasureService } from '../services/customer-erasure.service';
 
-/** Admins see customers; the data stays the workspace's to edit. */
+/** Admins see customers and can erase them; editing stays the workspace's. */
 @ApiTags('modules.admin.customer')
 @Controller({
     version: '1',
@@ -57,7 +69,8 @@ import { CustomerAdminService } from '../services/customer.admin.service';
 export class CustomerAdminController {
     constructor(
         private readonly customerAdminService: CustomerAdminService,
-        private readonly paginationService: PaginationService
+        private readonly paginationService: PaginationService,
+        private readonly erasureService: CustomerErasureService
     ) {}
 
     @CustomerAdminListDoc()
@@ -132,5 +145,38 @@ export class CustomerAdminController {
             });
         }
         return { data: customer };
+    }
+
+    @CustomerAdminBatchDeleteDoc()
+    @Response('customer.admin.batchDelete')
+    // CUSTOMER_DATA, like the workspace erase: permanent personal-data removal.
+    @PolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.CUSTOMER_DATA,
+        action: [ENUM_POLICY_ACTION.DELETE],
+    })
+    @PolicyRoleProtected(ENUM_POLICY_ROLE_TYPE.ADMIN)
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Post('/batch/delete')
+    async batchDelete(
+        @Body() { ids }: BatchIdsRequestDto,
+        @AuthJwtPayload('user', UserParsePipe) user: UserEntity
+    ): Promise<IResponse<BatchResultResponseDto>> {
+        // The app's permanent erase, in the customer's own workspace: the
+        // customer, merged profiles, contact points, conversations, messages
+        // and stored media go; the ERASE audit row stays.
+        const data = await runBatch(ids, async id => {
+            const workspace =
+                await this.customerAdminService.findWorkspaceOf(id);
+            if (!workspace) {
+                throw new NotFoundException({
+                    statusCode: ENUM_APP_STATUS_CODE_ERROR.NOT_FOUND,
+                    message: 'customer.error.notFound',
+                });
+            }
+            await this.erasureService.erase(id, workspace, user);
+        });
+        return { data };
     }
 }

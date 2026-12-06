@@ -112,6 +112,9 @@
     "batchDelete": {
         "success": "Đã xóa các tool."
     },
+    "batchStatus": {
+        "success": "Đã cập nhật trạng thái các tool."
+    },
     "toolkit": {
         "eccho": "Lấy danh sách toolkit của Ecbot thành công",
         "composio": "Lấy danh sách toolkit Composio thành công",

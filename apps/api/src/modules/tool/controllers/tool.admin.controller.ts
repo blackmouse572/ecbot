@@ -1,12 +1,20 @@
 import {
+    Body,
     Controller,
     Delete,
     Get,
     Param,
     ParseUUIDPipe,
     Patch,
+    Post,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import {
+    BatchIdsRequestDto,
+    BatchIdsWithActiveRequestDto,
+} from '@app/common/batch/dtos/batch.request.dto';
+import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
+import { runBatch } from '@app/common/batch/utils/run-batch.util';
 import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from '@app/common/pagination/enums/pagination.enum';
 import { DatabaseIdResponseDto } from 'src/common/database/dtos/response/database.id.response.dto';
 import {
@@ -47,6 +55,8 @@ import {
 } from 'src/modules/tool/constants/tool.list.constant';
 import {
     ToolAdminActivateDoc,
+    ToolAdminBatchDeleteDoc,
+    ToolAdminBatchStatusDoc,
     ToolAdminChatbotListDoc,
     ToolAdminDeleteDoc,
     ToolAdminGetDoc,
@@ -239,6 +249,59 @@ export class ToolAdminController {
         const tool = await this.toolService.softDeleteAny(toolId);
         await this.log(user, ENUM_ACTIVITY_ACTION.DELETE, tool);
         return { data: { id: tool.id } };
+    }
+
+    @ToolAdminBatchStatusDoc()
+    @Response('tool.batchStatus.success')
+    @PolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.TOOL,
+        action: [ENUM_POLICY_ACTION.UPDATE],
+    })
+    @PolicyRoleProtected(ENUM_POLICY_ROLE_TYPE.ADMIN)
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Post('/batch/status')
+    async batchStatus(
+        @Body() { ids, active }: BatchIdsWithActiveRequestDto,
+        @AuthJwtPayload('user', UserParsePipe) user: UserEntity
+    ): Promise<IResponse<BatchResultResponseDto>> {
+        const data = await runBatch(ids, async toolId => {
+            if (active) {
+                // Only a tool an admin turned off comes back on.
+                const tool = await this.toolService.activate(toolId);
+                await this.log(user, ENUM_ACTIVITY_ACTION.UPDATE, tool);
+                return;
+            }
+            const { tool, changed } = await this.toolService.inactivate(toolId);
+            if (changed)
+                await this.log(user, ENUM_ACTIVITY_ACTION.UPDATE, tool);
+        });
+        return { data };
+    }
+
+    @ToolAdminBatchDeleteDoc()
+    @Response('tool.batchDelete.success')
+    @PolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.TOOL,
+        action: [ENUM_POLICY_ACTION.DELETE],
+    })
+    @PolicyRoleProtected(ENUM_POLICY_ROLE_TYPE.ADMIN)
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Post('/batch/delete')
+    async batchDelete(
+        @Body() { ids }: BatchIdsRequestDto,
+        @AuthJwtPayload('user', UserParsePipe) user: UserEntity
+    ): Promise<IResponse<BatchResultResponseDto>> {
+        // A tool an agent still has turned on is refused, like the single
+        // delete, and comes back as tool.delete.error.referenced.
+        const data = await runBatch(ids, async toolId => {
+            const tool = await this.toolService.softDeleteAny(toolId);
+            await this.log(user, ENUM_ACTIVITY_ACTION.DELETE, tool);
+        });
+        return { data };
     }
 
     private async log(

@@ -1,3 +1,6 @@
+import { BatchIdsRequestDto } from '@app/common/batch/dtos/batch.request.dto';
+import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
+import { runBatch } from '@app/common/batch/utils/run-batch.util';
 import {
     PaginationQuery,
     PaginationQueryFilterEqual,
@@ -27,12 +30,14 @@ import { UserParsePipe } from '@app/modules/user/pipes/user.parse.pipe';
 import { UserEntity } from '@app/modules/user/repository/entities/user.entity';
 import { EntityManager } from '@mikro-orm/postgresql';
 import {
+    Body,
     Controller,
     Delete,
     Get,
     InternalServerErrorException,
     NotFoundException,
     Param,
+    Post,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ENUM_APP_STATUS_CODE_ERROR } from 'src/app/enums/app.status-code.enum';
@@ -46,6 +51,7 @@ import {
 } from 'src/common/response/interfaces/response.interface';
 import { RAG_SEARCHABLE_FIELDS } from '../constants/rag.doc.constant';
 import {
+    RAGAdminBatchDeleteDoc,
     RAGAdminDeleteDoc,
     RAGAdminGetDoc,
     RAGAdminListDoc,
@@ -177,6 +183,30 @@ export class RAGAdminController {
         @AuthJwtPayload('user', UserParsePipe) user: UserEntity,
         @Param('rag') id: string
     ): Promise<void> {
+        await this.deleteOne(id, user);
+    }
+
+    @RAGAdminBatchDeleteDoc()
+    @Response('rag.batchDelete')
+    @PolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.RAG,
+        action: [ENUM_POLICY_ACTION.DELETE],
+    })
+    @PolicyRoleProtected(ENUM_POLICY_ROLE_TYPE.SUPER_ADMIN)
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Post('/batch/delete')
+    async batchDelete(
+        @Body() { ids }: BatchIdsRequestDto,
+        @AuthJwtPayload('user', UserParsePipe) user: UserEntity
+    ): Promise<IResponse<BatchResultResponseDto>> {
+        const data = await runBatch(ids, id => this.deleteOne(id, user));
+        return { data };
+    }
+
+    // Permanent: the row and its stored file both go.
+    private async deleteOne(id: string, user: UserEntity): Promise<void> {
         const rag: RAGEntity = await this.ragService.findOneById(id);
 
         if (!rag) {
@@ -232,7 +262,5 @@ export class RAGAdminController {
                 _error: err,
             });
         }
-
-        return;
     }
 }

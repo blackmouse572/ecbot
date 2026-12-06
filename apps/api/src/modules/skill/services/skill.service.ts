@@ -326,6 +326,18 @@ export class SkillService {
 
     // Admin moderation delete — works for builtin and workspace-owned skills.
     // Returns the pre-delete entity (workspace populated) so callers can audit-log it.
+    // Admin on/off for any skill, builtin template or workspace-owned.
+    async setStatusAny(
+        skillId: string,
+        status: ENUM_SKILL_STATUS
+    ): Promise<SkillEntity> {
+        const skill = await this.skillRepository.findOneAnyById(skillId);
+        if (!skill) throw new NotFoundException('skill.get.error.notFound');
+        skill.status = status;
+        await this.em.flush();
+        return skill;
+    }
+
     async softDeleteAny(skillId: string): Promise<SkillEntity> {
         const skill = await this.skillRepository.findOneAnyById(skillId);
         if (!skill) throw new NotFoundException('skill.get.error.notFound');

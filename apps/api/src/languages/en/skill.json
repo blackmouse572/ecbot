@@ -40,6 +40,9 @@
     "batchDelete": {
         "success": "Skills deleted successfully."
     },
+    "batchStatus": {
+        "success": "Skill statuses updated."
+    },
     "error": {
         "invalidSteps": "Some steps are incomplete. Fix the highlighted steps and save again.",
         "instructionsRequired": "Write the skill instructions.",
