@@ -74,7 +74,10 @@ describe('ChatbotToolClientController', () => {
     });
 
     it('enables a tool on a chatbot and logs it as the creator', async () => {
-        mockChatbotToolService.enable.mockResolvedValue({ id: 'ct-1' });
+        mockChatbotToolService.enable.mockResolvedValue({
+            row: { id: 'ct-1' },
+            toolName: 'Orders',
+        });
 
         const result = await controller.enable(
             workspace,
@@ -95,12 +98,16 @@ describe('ChatbotToolClientController', () => {
         ).toHaveBeenCalledWith(credential.createdBy, workspace, {
             action: 'chatbot_tool_enable',
             subject: ENUM_POLICY_SUBJECT.TOOL,
-            metadata: { id: 'ct-1', name: 't-1' },
+            metadata: { id: 't-1', name: 'Orders' },
         });
         expect(result).toEqual({ data: { id: 'ct-1' } });
     });
 
     it('disables a tool on a chatbot and logs it as the creator', async () => {
+        mockChatbotToolService.disable.mockResolvedValue({
+            toolName: 'Orders',
+        });
+
         await controller.disable(workspace, credential, 'bot-1', 't-1');
 
         expect(mockChatbotToolService.disable).toHaveBeenCalledWith(
@@ -113,7 +120,7 @@ describe('ChatbotToolClientController', () => {
         ).toHaveBeenCalledWith(credential.createdBy, workspace, {
             action: 'chatbot_tool_disable',
             subject: ENUM_POLICY_SUBJECT.TOOL,
-            metadata: { id: 't-1', name: 't-1' },
+            metadata: { id: 't-1', name: 'Orders' },
         });
     });
 });

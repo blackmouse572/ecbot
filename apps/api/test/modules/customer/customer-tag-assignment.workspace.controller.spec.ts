@@ -1,4 +1,5 @@
 import { CustomerTagAssignmentWorkspaceController } from '../../../src/modules/customer/controllers/customer-tag-assignment.workspace.controller';
+import { ENUM_POLICY_SUBJECT } from '../../../src/modules/policy/enums/policy.enum';
 
 const mockAssignmentService = {
     listByCustomer: jest.fn(),
@@ -73,7 +74,11 @@ describe('CustomerTagAssignmentWorkspaceController', () => {
                 id: 'assn-1',
                 tag: { id: 'tag-1', name: 'VIP' },
             };
-            mockAssignmentService.apply.mockResolvedValue(assignment);
+            mockAssignmentService.apply.mockResolvedValue({
+                assignment,
+                customerName: 'Lan Nguyen',
+                tagName: 'VIP',
+            });
 
             const result = await controller.apply(
                 workspace,
@@ -90,12 +95,32 @@ describe('CustomerTagAssignmentWorkspaceController', () => {
                 expect.objectContaining({ actor: 'OPERATOR' })
             );
             expect(result.data.id).toBe('assn-1');
+            expect(
+                mockActivityService.createByUserWithWorkspace
+            ).toHaveBeenCalledWith(
+                user,
+                workspace,
+                expect.objectContaining({
+                    action: 'update',
+                    subject: ENUM_POLICY_SUBJECT.CUSTOMER,
+                    metadata: {
+                        id: 'cust-1',
+                        name: 'Lan Nguyen',
+                        kind: 'tag_apply',
+                        tagId: 'tag-1',
+                        tagName: 'VIP',
+                    },
+                })
+            );
         });
     });
 
     describe('DELETE /:workspace/customers/:customerId/tags/:tagId', () => {
         it('calls service.remove(customerId, tagId, workspaceId) and returns no content', async () => {
-            mockAssignmentService.remove.mockResolvedValue(undefined);
+            mockAssignmentService.remove.mockResolvedValue({
+                tag: { id: 'tag-1', name: 'VIP' },
+                customerName: 'Lan Nguyen',
+            });
 
             const result = await controller.remove(
                 workspace,
@@ -111,6 +136,23 @@ describe('CustomerTagAssignmentWorkspaceController', () => {
                 expect.objectContaining({ actor: 'OPERATOR' })
             );
             expect(result).toBeUndefined();
+            expect(
+                mockActivityService.createByUserWithWorkspace
+            ).toHaveBeenCalledWith(
+                user,
+                workspace,
+                expect.objectContaining({
+                    action: 'update',
+                    subject: ENUM_POLICY_SUBJECT.CUSTOMER,
+                    metadata: {
+                        id: 'cust-1',
+                        name: 'Lan Nguyen',
+                        kind: 'tag_remove',
+                        tagId: 'tag-1',
+                        tagName: 'VIP',
+                    },
+                })
+            );
         });
     });
 });

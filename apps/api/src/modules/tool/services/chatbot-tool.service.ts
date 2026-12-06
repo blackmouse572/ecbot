@@ -8,6 +8,7 @@ import { ChatbotEntity } from 'src/modules/chatbot/repository/entities/chatbot.e
 import { ChatbotToolRepository } from 'src/modules/tool/repository/repositories/chatbot-tool.repository';
 import { ToolRepository } from 'src/modules/tool/repository/repositories/tool.repository';
 import { ChatbotToolEntity } from 'src/modules/tool/repository/entities/chatbot-tool.entity';
+import { IChatbotToolSyncResult } from 'src/modules/tool/interfaces/chatbot-tool-sync.interface';
 import { ToolEntity } from 'src/modules/tool/repository/entities/tool.entity';
 import { EnableOnChatbotRequestDto } from 'src/modules/tool/dtos/request/enable-on-chatbot.request.dto';
 import { UpdateEnabledActionsRequestDto } from 'src/modules/tool/dtos/request/update-enabled-actions.request.dto';
@@ -27,7 +28,7 @@ export class ChatbotToolService {
         chatbotId: string,
         toolId: string,
         dto: EnableOnChatbotRequestDto
-    ): Promise<ChatbotToolEntity> {
+    ): Promise<IChatbotToolSyncResult> {
         const tool = await this.toolRepo.findOneInWorkspace(
             toolId,
             workspaceId
@@ -48,7 +49,7 @@ export class ChatbotToolService {
             }
             await this.chatbotToolRepo.getEntityManager().flush();
             await this.chatbotCacheService.invalidate(chatbotId);
-            return existing;
+            return { row: existing, toolName: tool.displayName };
         }
         const em = this.chatbotToolRepo.getEntityManager();
         const row = this.chatbotToolRepo.create({
@@ -59,14 +60,14 @@ export class ChatbotToolService {
         });
         await em.persistAndFlush(row);
         await this.chatbotCacheService.invalidate(chatbotId);
-        return row;
+        return { row, toolName: tool.displayName };
     }
 
     async disable(
         workspaceId: string,
         chatbotId: string,
         toolId: string
-    ): Promise<void> {
+    ): Promise<IChatbotToolSyncResult> {
         const tool = await this.toolRepo.findOneInWorkspace(
             toolId,
             workspaceId
@@ -81,6 +82,7 @@ export class ChatbotToolService {
         const em = this.chatbotToolRepo.getEntityManager();
         await em.removeAndFlush(row);
         await this.chatbotCacheService.invalidate(chatbotId);
+        return { toolName: tool.displayName };
     }
 
     async listByChatbot(

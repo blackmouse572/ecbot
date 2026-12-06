@@ -202,7 +202,8 @@ export class CustomerTagWorkspaceController {
             subject: ENUM_POLICY_SUBJECT.CUSTOMER,
             metadata: {
                 id,
-                name: tag?.name || id,
+                name: tag?.name,
+                kind: 'tag_delete',
             },
         });
     }

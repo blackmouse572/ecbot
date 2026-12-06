@@ -76,7 +76,7 @@ describe('CustomerTagAssignmentService', () => {
             const [persisted] = mockEm.persistAndFlush.mock.calls[0];
             expect(persisted.customer).toEqual({ id: 'cust-1' });
             expect(persisted.tag).toEqual({ id: 'tag-1' });
-            expect(result.id).toBe('assn-1');
+            expect(result.assignment?.id).toBe('assn-1');
         });
 
         it('is idempotent — re-applying the same (customer, tag) pair returns the existing assignment, does NOT throw, does NOT write a new row', async () => {
@@ -97,7 +97,7 @@ describe('CustomerTagAssignmentService', () => {
 
             const result = await service.apply('cust-1', 'tag-1');
 
-            expect(result).toBe(existing);
+            expect(result.assignment).toBe(existing);
             expect(mockEm.persistAndFlush).not.toHaveBeenCalled();
         });
 
@@ -129,7 +129,7 @@ describe('CustomerTagAssignmentService', () => {
 
             const result = await service.apply('cust-1', 'tag-1');
 
-            expect(result).toBe(restored);
+            expect(result.assignment).toBe(restored);
             expect(removed.deleted).toBe(false);
             expect(removed.deletedAt).toBeNull();
             expect(mockEm.flush).toHaveBeenCalledTimes(1);
@@ -160,7 +160,7 @@ describe('CustomerTagAssignmentService', () => {
 
             const result = await service.apply('cust-1', 'tag-1');
 
-            expect(result).toBe(winner);
+            expect(result.assignment).toBe(winner);
         });
 
         it('throws NotFoundException when the customer does not exist', async () => {
@@ -203,7 +203,10 @@ describe('CustomerTagAssignmentService', () => {
                 null
             );
 
-            await expect(service.remove('cust-1', 'tag-1')).resolves.toBeNull();
+            await expect(service.remove('cust-1', 'tag-1')).resolves.toEqual({
+                tag: null,
+                customerName: undefined,
+            });
             expect(
                 mockCustomerTagAssignmentRepository.softDelete
             ).not.toHaveBeenCalled();
@@ -314,7 +317,7 @@ describe('CustomerTagAssignmentService', () => {
 
             await expect(
                 service.apply('cust-1', 'tag-1', undefined, byBot)
-            ).resolves.toEqual({ id: 'assn-1' });
+            ).resolves.toMatchObject({ assignment: { id: 'assn-1' } });
         });
     });
 

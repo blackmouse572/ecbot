@@ -79,22 +79,29 @@ export class CustomerTagAssignmentClientController {
         @Param('customerId') customerId: string,
         @Param('tagId') tagId: string
     ): Promise<IResponse<CustomerTagAssignmentGetResponseDto>> {
-        const assignment = await this.customerTagAssignmentService.apply(
-            customerId,
-            tagId,
-            workspace.id,
-            {
-                actor: ENUM_CUSTOMER_TAG_EVENT_ACTOR.CLIENT,
-                userId: credential.createdBy?.id,
-            }
-        );
+        const { assignment, customerName, tagName } =
+            await this.customerTagAssignmentService.apply(
+                customerId,
+                tagId,
+                workspace.id,
+                {
+                    actor: ENUM_CUSTOMER_TAG_EVENT_ACTOR.CLIENT,
+                    userId: credential.createdBy?.id,
+                }
+            );
         await this.activityService.createByUserWithWorkspace(
             credential.createdBy,
             workspace,
             {
-                action: ENUM_ACTIVITY_ACTION.CREATE,
+                action: ENUM_ACTIVITY_ACTION.UPDATE,
                 subject: ENUM_POLICY_SUBJECT.CUSTOMER,
-                metadata: { id: assignment.id, name: tagId },
+                metadata: {
+                    id: customerId,
+                    name: customerName,
+                    kind: 'tag_apply',
+                    tagId,
+                    tagName,
+                },
             }
         );
 
@@ -117,22 +124,29 @@ export class CustomerTagAssignmentClientController {
         @Param('customerId') customerId: string,
         @Param('tagId') tagId: string
     ): Promise<void> {
-        const tag = await this.customerTagAssignmentService.remove(
-            customerId,
-            tagId,
-            workspace.id,
-            {
-                actor: ENUM_CUSTOMER_TAG_EVENT_ACTOR.CLIENT,
-                userId: credential.createdBy?.id,
-            }
-        );
+        const { tag, customerName } =
+            await this.customerTagAssignmentService.remove(
+                customerId,
+                tagId,
+                workspace.id,
+                {
+                    actor: ENUM_CUSTOMER_TAG_EVENT_ACTOR.CLIENT,
+                    userId: credential.createdBy?.id,
+                }
+            );
         await this.activityService.createByUserWithWorkspace(
             credential.createdBy,
             workspace,
             {
-                action: ENUM_ACTIVITY_ACTION.DELETE,
+                action: ENUM_ACTIVITY_ACTION.UPDATE,
                 subject: ENUM_POLICY_SUBJECT.CUSTOMER,
-                metadata: { id: tagId, name: tag?.name ?? tagId },
+                metadata: {
+                    id: customerId,
+                    name: customerName,
+                    kind: 'tag_remove',
+                    tagId,
+                    tagName: tag?.name,
+                },
             }
         );
     }
