@@ -51,11 +51,7 @@ import { AccountUpdateStatusRequestDto } from '../dtos/request/account.update-st
 import { AccountUpdateRequestDto } from '../dtos/request/account.update.request.dto';
 import { AccountGetDetailResponseDto } from '../dtos/response/account.detail.response.dto';
 import { AccountListResponseDto } from '../dtos/response/account.list.response.dto';
-import {
-    ENUM_ACCOUNT_SKIP_REASON,
-    ENUM_ACCOUNT_STATUS,
-    ENUM_ACCOUNT_TYPE,
-} from '../enums/account.enum';
+import { ENUM_ACCOUNT_STATUS, ENUM_ACCOUNT_TYPE } from '../enums/account.enum';
 import { ENUM_ACCOUNT_STATUS_CODE_ERROR } from '../enums/account.status-code.enum';
 import {
     IAccountEntityWithPages,
@@ -67,6 +63,7 @@ import { MESSAGE_MEDIA_KEY_PREFIX } from '@app/modules/conversation/constants/me
 import { ConversationRepository } from '@app/modules/conversation/repository/repositories/conversation.repository';
 import { AccountEntity } from '../repository/entities/account.entity';
 import { AccountRepository } from '../repository/repositories/account.repository';
+import { AccountChannelSlots } from '../utils/account-channel-slots.util';
 import { AccountChannelQuotaService } from './account-channel-quota.service';
 
 // Every account read carries enough of its workspace to label the row.
@@ -472,7 +469,7 @@ export class AccountService implements IAccountService {
                 : [];
 
         const channelType = LINKED_CHANNEL_TYPE[platform] ?? platform;
-        const takeSlot = await this.channelSlots(workspaceId);
+        const slots = await this.channelQuota.slots(workspaceId);
         // A Facebook login owned by another workspace cannot be written here:
         // its unique externalId is taken. Report it instead of failing the
         // whole link, and keep going so the Pages that are still free connect.
@@ -487,13 +484,8 @@ export class AccountService implements IAccountService {
                 : null;
         // A login that is itself the channel needs a free one on the plan; a
         // personal Facebook login only parents Pages and needs none.
-        if (
-            !loginElsewhere &&
-            !ACCOUNT_PERSONAL_TYPES.includes(channelType) &&
-            !(await takeSlot(profile.externalId))
-        ) {
-            // No slot left means the plan is full: this throws.
-            await this.channelQuota.assertCanAdd(workspaceId);
+        if (!loginElsewhere && !ACCOUNT_PERSONAL_TYPES.includes(channelType)) {
+            await slots.take(profile.externalId);
         }
         const linked = loginElsewhere
             ? null
@@ -531,16 +523,15 @@ export class AccountService implements IAccountService {
                     type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
                     workspace: this.skippedWorkspace(pageElsewhere.workspace),
                 });
-            } else if (await takeSlot(page.id)) {
-                freePages.push(page);
-            } else {
-                skippedPages.push({
+            } else if (
+                await slots.takeOrSkip({
                     externalId: page.id,
                     name: page.name,
                     avatar: page.picture?.data?.url,
                     type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
-                    reason: ENUM_ACCOUNT_SKIP_REASON.PLAN_LIMIT,
-                });
+                })
+            ) {
+                freePages.push(page);
             }
         }
         const linkedPages = await Promise.all(
@@ -558,8 +549,7 @@ export class AccountService implements IAccountService {
             channelType,
             workspaceId,
             actor,
-            takeSlot,
-            skippedPages
+            slots
         );
 
         const result = linked
@@ -577,7 +567,7 @@ export class AccountService implements IAccountService {
 
         return {
             ...result,
-            skippedPages,
+            skippedPages: [...skippedPages, ...slots.skipped],
         };
     }
 
@@ -620,24 +610,20 @@ export class AccountService implements IAccountService {
         channelType: ENUM_ACCOUNT_TYPE,
         workspaceId: string,
         actor: string,
-        takeSlot: (externalId: string) => Promise<boolean>,
-        skipped: IAccountSkippedPage[]
+        slots: AccountChannelSlots
     ): Promise<AccountEntity[]> {
         const linked: AccountEntity[] = [];
         for (const sibling of siblings) {
             if (await this.isLinkedElsewhere(sibling.externalId, workspaceId)) {
                 continue;
             }
-            if (!(await takeSlot(sibling.externalId))) {
-                skipped.push({
-                    externalId: sibling.externalId,
-                    name: sibling.name,
-                    avatar: sibling.avatar,
-                    type: channelType,
-                    reason: ENUM_ACCOUNT_SKIP_REASON.PLAN_LIMIT,
-                });
-                continue;
-            }
+            const free = await slots.takeOrSkip({
+                externalId: sibling.externalId,
+                name: sibling.name,
+                avatar: sibling.avatar,
+                type: channelType,
+            });
+            if (!free) continue;
             linked.push(
                 await this.upsertLinkedAccount(
                     sibling,
@@ -648,31 +634,6 @@ export class AccountService implements IAccountService {
             );
         }
         return linked;
-    }
-
-    /**
-     * Hands out the plan's free channels, one per account new to this
-     * workspace, in the order asked. An account already connected here takes
-     * none: re-linking only refreshes it.
-     */
-    private async channelSlots(
-        workspaceId: string
-    ): Promise<(externalId: string) => Promise<boolean>> {
-        let free = await this.channelQuota.freeSlots(workspaceId);
-        return async externalId => {
-            if (free === null) return true;
-            if (
-                await this.accountRepository.isLiveInWorkspace(
-                    externalId,
-                    workspaceId
-                )
-            ) {
-                return true;
-            }
-            if (free <= 0) return false;
-            free -= 1;
-            return true;
-        };
     }
 
     private async isLinkedElsewhere(

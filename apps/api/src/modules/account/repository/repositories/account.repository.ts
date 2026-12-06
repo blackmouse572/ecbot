@@ -90,8 +90,8 @@ export class AccountRepository extends DatabaseRepository<AccountEntity> {
         });
     }
 
-    /** Whether `externalId` is already a live channel of this workspace. */
-    async isLiveInWorkspace(
+    /** Whether `externalId` is already connected here (any status). */
+    async existsInWorkspace(
         externalId: string,
         workspaceId: string
     ): Promise<boolean> {

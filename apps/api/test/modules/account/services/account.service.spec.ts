@@ -4,6 +4,7 @@ import {
     UnprocessableEntityException,
 } from '@nestjs/common';
 import { AccountService } from '../../../../src/modules/account/services/account.service';
+import { AccountChannelSlots } from '../../../../src/modules/account/utils/account-channel-slots.util';
 import { AccountEntity } from '../../../../src/modules/account/repository/entities/account.entity';
 import {
     ENUM_ACCOUNT_SKIP_REASON,
@@ -58,7 +59,7 @@ const mockAccountRepository = {
     findOne: jest.fn(),
     updateManyRaw: jest.fn().mockResolvedValue(0),
     updateRaw: jest.fn().mockResolvedValue(1),
-    isLiveInWorkspace: jest.fn().mockResolvedValue(false),
+    existsInWorkspace: jest.fn().mockResolvedValue(false),
 };
 
 const mockFacebookWebhookService = {
@@ -94,9 +95,22 @@ const mockEm = {
     ),
 };
 
+const full = new UnprocessableEntityException('full');
+// Real slots over a stubbed count, so the hand-out rules are exercised.
+let channelLimit: number | null = null;
 const mockChannelQuota = {
-    freeSlots: jest.fn().mockResolvedValue(null),
-    assertCanAdd: jest.fn().mockResolvedValue(undefined),
+    slots: jest.fn(
+        async () =>
+            new AccountChannelSlots(
+                0,
+                channelLimit,
+                externalId =>
+                    mockAccountRepository.existsInWorkspace(externalId),
+                () => {
+                    throw full;
+                }
+            )
+    ),
 };
 
 function buildService() {
@@ -128,19 +142,15 @@ describe('AccountService - syncAccount', () => {
         );
         mockAccountRepository.upsert.mockResolvedValue(mockUpsertedAccount);
         mockAccountRepository.findOne.mockResolvedValue(null);
-        mockAccountRepository.isLiveInWorkspace.mockResolvedValue(false);
-        mockChannelQuota.freeSlots.mockResolvedValue(null);
-        mockChannelQuota.assertCanAdd.mockResolvedValue(undefined);
+        mockAccountRepository.existsInWorkspace.mockResolvedValue(false);
+        channelLimit = null;
         mockOAuthFactory.getService.mockReturnValue(mockPlatformService);
         service = buildService();
     });
 
     describe('plan channel limit', () => {
-        const full = new UnprocessableEntityException('full');
-
         it('refuses a new channel when the plan has none left', async () => {
-            mockChannelQuota.freeSlots.mockResolvedValue(0);
-            mockChannelQuota.assertCanAdd.mockRejectedValue(full);
+            channelLimit = 0;
 
             await expect(
                 service.syncAccount(
@@ -154,9 +164,8 @@ describe('AccountService - syncAccount', () => {
         });
 
         it('re-links a channel already connected here even when the plan is full', async () => {
-            mockChannelQuota.freeSlots.mockResolvedValue(0);
-            mockChannelQuota.assertCanAdd.mockRejectedValue(full);
-            mockAccountRepository.isLiveInWorkspace.mockResolvedValue(true);
+            channelLimit = 0;
+            mockAccountRepository.existsInWorkspace.mockResolvedValue(true);
 
             await service.syncAccount(
                 'code',
@@ -169,7 +178,7 @@ describe('AccountService - syncAccount', () => {
         });
 
         it('connects Facebook Pages up to the free channels and reports the rest', async () => {
-            mockChannelQuota.freeSlots.mockResolvedValue(1);
+            channelLimit = 1;
             mockFacebookPageService.getPages.mockResolvedValueOnce([
                 { id: 'page-1', name: 'One', access_token: 'pt-1' },
                 { id: 'page-2', name: 'Two', access_token: 'pt-2' },
@@ -199,11 +208,11 @@ describe('AccountService - syncAccount', () => {
         });
 
         it('keeps a Page already connected here without spending a channel', async () => {
-            mockChannelQuota.freeSlots.mockResolvedValue(0);
+            channelLimit = 0;
             mockFacebookPageService.getPages.mockResolvedValueOnce([
                 { id: 'page-1', name: 'One', access_token: 'pt-1' },
             ]);
-            mockAccountRepository.isLiveInWorkspace.mockImplementation(
+            mockAccountRepository.existsInWorkspace.mockImplementation(
                 async (externalId: string) => externalId === 'page-1'
             );
 
@@ -223,7 +232,7 @@ describe('AccountService - syncAccount', () => {
         });
 
         it('skips additional accounts from the same login once the plan is full', async () => {
-            mockChannelQuota.freeSlots.mockResolvedValue(1);
+            channelLimit = 1;
             mockPlatformService.getTokenAndProfile.mockResolvedValueOnce({
                 ...mockOAuthResult,
                 additionalAccounts: [

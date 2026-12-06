@@ -3,7 +3,10 @@ import { ENUM_ACCOUNT_STATUS_CODE_ERROR } from '../../../../src/modules/account/
 import { AccountChannelQuotaService } from '../../../../src/modules/account/services/account-channel-quota.service';
 
 describe('AccountChannelQuotaService', () => {
-    const accounts = { countChannelsByWorkspace: jest.fn() };
+    const accounts = {
+        countChannelsByWorkspace: jest.fn(),
+        existsInWorkspace: jest.fn().mockResolvedValue(false),
+    };
     const channelLimit = { getChannelLimit: jest.fn() };
 
     const build = (withSeam = true) =>
@@ -12,7 +15,10 @@ describe('AccountChannelQuotaService', () => {
             withSeam ? (channelLimit as any) : undefined
         );
 
-    beforeEach(() => jest.clearAllMocks());
+    beforeEach(() => {
+        jest.clearAllMocks();
+        accounts.existsInWorkspace.mockResolvedValue(false);
+    });
 
     it('refuses a new channel once the plan is full', async () => {
         channelLimit.getChannelLimit.mockResolvedValue(2);
@@ -26,7 +32,6 @@ describe('AccountChannelQuotaService', () => {
         expect(err.getResponse()).toMatchObject({
             statusCode: ENUM_ACCOUNT_STATUS_CODE_ERROR.CHANNEL_LIMIT_EXCEEDED,
             message: 'account.error.channelLimitExceeded',
-            errors: { used: 2, limit: 2 },
         });
     });
 
@@ -37,7 +42,6 @@ describe('AccountChannelQuotaService', () => {
         await expect(build().assertCanAdd('ws-1')).rejects.toBeInstanceOf(
             UnprocessableEntityException
         );
-        await expect(build().freeSlots('ws-1')).resolves.toBe(0);
     });
 
     it('allows a channel while one is free', async () => {
@@ -45,24 +49,54 @@ describe('AccountChannelQuotaService', () => {
         accounts.countChannelsByWorkspace.mockResolvedValue(1);
 
         await expect(build().assertCanAdd('ws-1')).resolves.toBeUndefined();
-        await expect(build().freeSlots('ws-1')).resolves.toBe(1);
     });
 
-    it('is unlimited when the plan sets no limit', async () => {
+    it('hands out the free channels once each, and none for a re-link', async () => {
+        channelLimit.getChannelLimit.mockResolvedValue(2);
+        accounts.countChannelsByWorkspace.mockResolvedValue(1);
+        accounts.existsInWorkspace.mockImplementation(
+            async (externalId: string) => externalId === 'already-here'
+        );
+        const slots = await build().slots('ws-1');
+
+        await expect(
+            slots.takeOrSkip({
+                externalId: 'already-here',
+                name: 'A',
+                type: 'FACEBOOK_PAGE' as any,
+            })
+        ).resolves.toBe(true);
+        await expect(
+            slots.takeOrSkip({
+                externalId: 'new-1',
+                name: 'B',
+                type: 'FACEBOOK_PAGE' as any,
+            })
+        ).resolves.toBe(true);
+        await expect(
+            slots.takeOrSkip({
+                externalId: 'new-2',
+                name: 'C',
+                type: 'FACEBOOK_PAGE' as any,
+            })
+        ).resolves.toBe(false);
+        expect(slots.skipped.map(s => s.externalId)).toEqual(['new-2']);
+        await expect(slots.take('new-3')).rejects.toBeInstanceOf(
+            UnprocessableEntityException
+        );
+    });
+
+    it('counts nothing when the plan sets no limit', async () => {
         channelLimit.getChannelLimit.mockResolvedValue(null);
-        accounts.countChannelsByWorkspace.mockResolvedValue(40);
 
         await expect(build().assertCanAdd('ws-1')).resolves.toBeUndefined();
-        await expect(build().freeSlots('ws-1')).resolves.toBeNull();
+        expect(accounts.countChannelsByWorkspace).not.toHaveBeenCalled();
     });
 
-    it('is unlimited in the public build (no seam)', async () => {
-        accounts.countChannelsByWorkspace.mockResolvedValue(40);
-
-        await expect(build(false).getUsage('ws-1')).resolves.toEqual({
-            used: 40,
-            limit: null,
-        });
-        await expect(build(false).freeSlots('ws-1')).resolves.toBeNull();
+    it('counts nothing in the public build (no seam)', async () => {
+        await expect(
+            build(false).assertCanAdd('ws-1')
+        ).resolves.toBeUndefined();
+        expect(accounts.countChannelsByWorkspace).not.toHaveBeenCalled();
     });
 });

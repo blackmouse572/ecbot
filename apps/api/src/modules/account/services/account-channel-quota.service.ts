@@ -5,11 +5,11 @@ import {
     UnprocessableEntityException,
 } from '@nestjs/common';
 import { ENUM_ACCOUNT_STATUS_CODE_ERROR } from '../enums/account.status-code.enum';
+import { AccountChannelSlots } from '../utils/account-channel-slots.util';
 import {
     CHANNEL_LIMIT,
     ChannelLimit,
 } from '../interfaces/channel-limit.interface';
-import { IAccountChannelUsage } from '../interfaces/account-channel-usage.interface';
 import { AccountRepository } from '../repository/repositories/account.repository';
 
 /**
@@ -26,31 +26,41 @@ export class AccountChannelQuotaService {
         private readonly channelLimit?: ChannelLimit
     ) {}
 
-    async getUsage(workspaceId: string): Promise<IAccountChannelUsage> {
-        const [used, limit] = await Promise.all([
-            this.accountRepository.countChannelsByWorkspace(workspaceId),
-            this.channelLimit?.getChannelLimit(workspaceId) ?? null,
-        ]);
-        return { used, limit: limit ?? null };
-    }
-
-    /** Channels the workspace can still add; null means unlimited. */
-    async freeSlots(workspaceId: string): Promise<number | null> {
-        const { used, limit } = await this.getUsage(workspaceId);
-        return limit === null ? null : Math.max(limit - used, 0);
-    }
-
     async assertCanAdd(workspaceId: string): Promise<void> {
-        const { used, limit } = await this.getUsage(workspaceId);
-        if (limit !== null && used >= limit) this.refuse(used, limit);
+        const slots = await this.slots(workspaceId);
+        if (!slots.hasFree()) slots.refuse();
     }
 
-    refuse(used: number, limit: number): never {
-        throw new UnprocessableEntityException({
-            statusCode: ENUM_ACCOUNT_STATUS_CODE_ERROR.CHANNEL_LIMIT_EXCEEDED,
-            message: 'account.error.channelLimitExceeded',
-            _metadata: { customProperty: { messageProperties: { limit } } },
-            errors: { used, limit },
-        });
+    /**
+     * The plan's free channels for one connect, handed out in the order
+     * asked. Without a limit nothing is counted.
+     */
+    async slots(workspaceId: string): Promise<AccountChannelSlots> {
+        const limit =
+            (await this.channelLimit?.getChannelLimit(workspaceId)) ?? null;
+        const used =
+            limit === null
+                ? 0
+                : await this.accountRepository.countChannelsByWorkspace(
+                      workspaceId
+                  );
+        return new AccountChannelSlots(
+            used,
+            limit,
+            externalId =>
+                this.accountRepository.existsInWorkspace(
+                    externalId,
+                    workspaceId
+                ),
+            refuseChannelLimit
+        );
     }
+}
+
+function refuseChannelLimit(used: number, limit: number): never {
+    throw new UnprocessableEntityException({
+        statusCode: ENUM_ACCOUNT_STATUS_CODE_ERROR.CHANNEL_LIMIT_EXCEEDED,
+        message: 'account.error.channelLimitExceeded',
+        _metadata: { customProperty: { messageProperties: { limit } } },
+    });
 }

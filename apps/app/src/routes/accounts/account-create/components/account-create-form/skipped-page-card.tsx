@@ -3,6 +3,7 @@ import { getAvatarFallback } from "@/components/utils/avatar-fallback";
 import { Avatar, Container, StatusBadge, Text, Tooltip } from "@medusajs/ui";
 import type { AccountLinkSkippedPageResponseDto } from "@repo/client";
 import { useTranslation } from "react-i18next";
+import { LINKED_ELSEWHERE_TOOLTIP } from "./constants";
 
 /** An account left unconnected (another workspace has it, or the plan is
  * full), shown as not connected here. */
@@ -19,9 +20,7 @@ export function SkippedPageCard({
   const planLimit = page.reason === "PLAN_LIMIT";
   const tooltip = planLimit
     ? "accounts.link.success.planLimit"
-    : isLogin
-      ? "accounts.link.success.linkedElsewhereLogin"
-      : "accounts.link.success.linkedElsewhere";
+    : LINKED_ELSEWHERE_TOOLTIP[isLogin ? "login" : "page"];
   return (
     <Container className="flex gap-4 items-center">
       <Avatar
