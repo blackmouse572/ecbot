@@ -101,12 +101,14 @@ describe('AccountAdminController batch actions', () => {
             unlinkAccounts: jest.fn(),
         };
         // The real batch loop over the stubbed single unlink.
-        accountService.unlinkAccounts.mockImplementation((ids, workspaceOf) =>
-            AccountService.prototype.unlinkAccounts.call(
-                accountService,
-                ids,
-                workspaceOf
-            )
+        accountService.unlinkAccounts.mockImplementation(
+            (ids, workspaceOf, actionBy) =>
+                AccountService.prototype.unlinkAccounts.call(
+                    accountService,
+                    ids,
+                    workspaceOf,
+                    actionBy
+                )
         );
         const activityService = { createByUser: jest.fn() };
         const restoreService = {
@@ -170,8 +172,16 @@ describe('AccountAdminController batch actions', () => {
             user
         );
 
-        expect(accountService.unlinkAccount).toHaveBeenCalledWith('a1', 'w1');
-        expect(accountService.unlinkAccount).toHaveBeenCalledWith('a2', 'w2');
+        expect(accountService.unlinkAccount).toHaveBeenCalledWith(
+            'a1',
+            'w1',
+            'admin-1'
+        );
+        expect(accountService.unlinkAccount).toHaveBeenCalledWith(
+            'a2',
+            'w2',
+            'admin-1'
+        );
         expect(data).toEqual({
             succeeded: ['a1', 'a2'],
             failed: [{ id: 'gone', reason: 'account.error.notFound' }],
@@ -217,7 +227,11 @@ describe('AccountAdminController batch actions', () => {
             ],
         });
         expect(accountService.unlinkAccount).toHaveBeenCalledTimes(1);
-        expect(accountService.unlinkAccount).toHaveBeenCalledWith('page', 'w1');
+        expect(accountService.unlinkAccount).toHaveBeenCalledWith(
+            'page',
+            'w1',
+            'admin-1'
+        );
     });
 
     it('treats a login already removed with its last Page as done', async () => {
