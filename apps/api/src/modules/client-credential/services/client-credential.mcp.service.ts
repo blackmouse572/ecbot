@@ -30,6 +30,7 @@ export interface IMcpConnectWorkspace {
     id: string;
     name: string;
     slug: string;
+    avatar: string | null;
     isOwner: boolean;
     // A member's role name, as the role list stores it ("Sales").
     role: string | null;
@@ -176,6 +177,7 @@ export class ClientCredentialMcpService {
             id: workspace.id,
             name: workspace.name,
             slug: workspace.slug,
+            avatar: workspace.avatar ?? null,
             isOwner,
             role: isOwner ? null : (roles[0]?.name ?? null),
             canConnect:

@@ -19,6 +19,7 @@ vi.mock("@/hooks/api/mcp-connect", () => ({
         id: "w1",
         name: "Lumi Shop",
         slug: "lumi-shop",
+        avatar: "https://cdn.test/shop.png",
         isOwner: true,
         role: null,
         canConnect: true,
@@ -27,6 +28,7 @@ vi.mock("@/hooks/api/mcp-connect", () => ({
         id: "w2",
         name: "Lumi Spa",
         slug: "lumi-spa",
+        avatar: null,
         isOwner: false,
         role: "Marketing",
         canConnect: true,
@@ -132,5 +134,12 @@ describe("McpConnect", () => {
 
     expect(screen.getByText(/Liên kết này không đầy đủ/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Cho phép" })).toBeNull();
+  });
+
+  it("shows an avatar for you and for each workspace", () => {
+    renderPage();
+
+    expect(screen.getAllByText("LU")).toHaveLength(2);
+    expect(screen.getByText("N")).toBeTruthy();
   });
 });

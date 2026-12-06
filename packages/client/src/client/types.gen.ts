@@ -1627,6 +1627,10 @@ export type ClientCredentialMcpWorkspaceResponseDto = {
     name: string;
     slug: string;
     /**
+     * The workspace's avatar URL
+     */
+    avatar: string | null;
+    /**
      * Whether the user owns it
      */
     isOwner: boolean;
