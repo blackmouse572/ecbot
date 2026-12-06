@@ -7,6 +7,7 @@ import {
     INBOUND_EVENT_QUEUE,
 } from '../constants/inbound-event.constant';
 import { PlatformWebhookEvent } from '../interfaces/platform-adapter.interface';
+import { inboundDedupeKey } from '../utils/inbound-dedupe-key.util';
 import { InboundEventDedupeService } from './inbound-event-dedupe.service';
 import { MessageProcessorService } from './message-processor.service';
 
@@ -61,7 +62,7 @@ export class InboundInboxService {
         platform: ENUM_ACCOUNT_TYPE,
         event: PlatformWebhookEvent
     ): Promise<'accepted' | 'duplicate' | 'ignored'> {
-        const mid = event.externalMessageId;
+        const mid = inboundDedupeKey(event);
         if (!mid) return 'ignored';
 
         // Already enqueued within the dedupe window (a redelivery, or the

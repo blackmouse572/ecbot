@@ -571,15 +571,10 @@ export const useReactToMessage = (
               data: page.data.map((m) => {
                 if (m.id !== variables.messageId) return m;
                 const reactions = m.reactions ?? [];
-                // Drop the operator's existing reaction with this emoji first
-                // (covers both the unreact case and re-reacting cleanly).
+                // The page holds one reaction, whichever staff member added
+                // it: drop it first, for unreact and for a new reaction.
                 const withoutMine = reactions.filter(
-                  (r) =>
-                    !(
-                      r.actorType === "operator" &&
-                      r.actorId === currentOperatorId &&
-                      r.emoji === variables.emoji
-                    ),
+                  (r) => r.actorType !== "operator",
                 );
                 return {
                   ...m,

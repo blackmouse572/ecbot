@@ -93,19 +93,28 @@ export class ConversationService implements IConversationService {
     }
 
     /**
-     * Whether the account's platform adapter supports sending reactions.
-     * Defaults to false when the account relation isn't populated or the
+     * Whether staff can react on the account's platform, and take a reaction
+     * back. Both false when the account relation isn't populated or the
      * platform can't be resolved (e.g. unsupported/unregistered adapter).
      */
-    private resolveCanReact(conversation: ConversationEntity): boolean {
+    private resolveReactions(conversation: ConversationEntity): {
+        canReact: boolean;
+        canUnreact: boolean;
+    } {
+        const none = { canReact: false, canUnreact: false };
         const account = conversation.account as AccountEntity | undefined;
-        if (!account || !wrap(account).isInitialized()) return false;
+        if (!account || !wrap(account).isInitialized()) return none;
 
         try {
-            const adapter = this.platformRegistry.get(account.type);
-            return !!adapter.capabilities.reactions.outbound;
+            const { reactions } = this.platformRegistry.get(
+                account.type
+            ).capabilities;
+            return {
+                canReact: reactions.outbound,
+                canUnreact: reactions.outbound && reactions.unreact !== false,
+            };
         } catch {
-            return false;
+            return none;
         }
     }
 
@@ -581,7 +590,7 @@ export class ConversationService implements IConversationService {
         // detail response surfaces customerId; list responses leave it out.
         const customer = this.loadedCustomer(conversation);
         if (customer) dto.customerId = customer.id;
-        dto.canReact = this.resolveCanReact(conversation);
+        Object.assign(dto, this.resolveReactions(conversation));
         dto.canReplyTo = this.resolveCanReplyTo(conversation);
         dto.uploads = this.resolveUploads(conversation);
         return dto;

@@ -45,7 +45,8 @@ export interface AdapterCapabilities {
     media: boolean;
     editMessage: boolean;
     deleteMessage: boolean;
-    reactions: { inbound: boolean; outbound: boolean };
+    /** `unreact: false`: the page can react but can't take it back (Zalo). */
+    reactions: { inbound: boolean; outbound: boolean; unreact?: boolean };
     typing: boolean;
     /**
      * How often to re-send the typing indicator while a reply generates, when

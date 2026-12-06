@@ -55,6 +55,23 @@ describe('InboundInboxService.accept (Cloud Tasks intake seam)', () => {
         expect(messageProcessor.process).not.toHaveBeenCalled();
     });
 
+    it('dedupes on the dedupe key when the event has one', async () => {
+        const first = await inbox.accept(ENUM_ACCOUNT_TYPE.TELEGRAM_BOT, {
+            ...baseEvent,
+            externalMessageId: '42',
+            dedupeKey: 'bot-1:chat-1:42',
+        });
+        const otherChat = await inbox.accept(ENUM_ACCOUNT_TYPE.TELEGRAM_BOT, {
+            ...baseEvent,
+            externalMessageId: '42',
+            dedupeKey: 'bot-1:chat-2:42',
+        });
+
+        expect(first).toBe('accepted');
+        expect(otherChat).toBe('accepted');
+        expect(cloudTasks.enqueue).toHaveBeenCalledTimes(2);
+    });
+
     it('carries the replayed marker through the task payload (JSON round-trip)', async () => {
         await inbox.accept(ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE, {
             ...baseEvent,

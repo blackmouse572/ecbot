@@ -259,6 +259,60 @@ describe("useReactToMessage", () => {
     );
   });
 
+  it("optimistically replaces the page's earlier reaction, whoever added it", async () => {
+    reactToMessage.mockReturnValue(new Promise(() => {}));
+    const client = new QueryClient({
+      defaultOptions: {
+        queries: { retry: false },
+        mutations: { retry: false },
+      },
+    });
+    seedMessages(client);
+    client.setQueryData<A>(messagesKey, (curr: A) => ({
+      ...curr,
+      pages: curr.pages.map((page: A) => ({
+        ...page,
+        data: page.data.map((m: A) =>
+          m.id === "msg-1"
+            ? {
+                ...m,
+                reactions: [
+                  {
+                    emoji: "❤️",
+                    actorType: "operator",
+                    actorId: "op-2",
+                    at: "2026-01-01T00:00:01Z",
+                  },
+                  {
+                    emoji: "😂",
+                    actorType: "customer",
+                    actorId: "cust-1",
+                    at: "2026-01-01T00:00:01Z",
+                  },
+                ],
+              }
+            : m,
+        ),
+      })),
+    }));
+    const localWrapper = ({ children }: PropsWithChildren) =>
+      createElement(QueryClientProvider, { client }, children);
+
+    const { result } = renderHook(() => useReactToMessage("conv-1", "op-1"), {
+      wrapper: localWrapper,
+    });
+
+    result.current.mutate({ messageId: "msg-1", emoji: "👍", action: "react" });
+
+    await waitFor(() => {
+      const cached = client.getQueryData<A>(messagesKey);
+      expect(cached.pages[0].data[0].reactions.map((r: A) => r.emoji)).toEqual([
+        "😂",
+        "👍",
+      ]);
+    });
+  });
+
   it("rolls back the optimistic reaction and toasts on error", async () => {
     reactToMessage.mockRejectedValue(new Error("boom"));
 

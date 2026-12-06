@@ -301,6 +301,61 @@ describe('TelegramPlatformAdapter.parse', () => {
         ).toEqual([]);
     });
 
+    it('scopes the dedupe key of a message to its chat', () => {
+        // Telegram numbers messages per chat: two customers both send #42.
+        const [alice] = a.parse(msg());
+        const [bob] = a.parse(
+            msg({ from: { id: 456 }, chat: { id: 456, type: 'private' } })
+        );
+        expect(alice.externalMessageId).toBe('42');
+        expect(bob.externalMessageId).toBe('42');
+        expect(alice.dedupeKey).not.toBe(bob.dedupeKey);
+    });
+
+    describe('message_reaction', () => {
+        const reaction = (
+            oldEmojis: string[],
+            newEmojis: string[],
+            date = 1_700_000_200
+        ) =>
+            a.parse(
+                JSON.stringify({
+                    update_id: 9,
+                    message_reaction: {
+                        chat: { id: 123, type: 'private' },
+                        message_id: 42,
+                        user: { id: 123, first_name: 'Alice' },
+                        date,
+                        old_reaction: oldEmojis.map(emoji => ({
+                            type: 'emoji',
+                            emoji,
+                        })),
+                        new_reaction: newEmojis.map(emoji => ({
+                            type: 'emoji',
+                            emoji,
+                        })),
+                    },
+                })
+            )[0];
+
+        it('reads a new reaction, keyed apart from the message', () => {
+            const e = reaction([], ['👍']);
+            expect(e.reaction).toEqual({
+                emoji: '👍',
+                messageId: '42',
+                action: 'react',
+            });
+            expect(e.externalMessageId).not.toBe('42');
+        });
+
+        it('reads a removed reaction as unreact, keyed apart from the react', () => {
+            const react = reaction([], ['👍']);
+            const unreact = reaction(['👍'], []);
+            expect(unreact.reaction?.action).toBe('unreact');
+            expect(unreact.externalMessageId).not.toBe(react.externalMessageId);
+        });
+    });
+
     it('returns [] for unknown update types (e.g. channel_post)', () => {
         const body = JSON.stringify({ update_id: 4, channel_post: {} });
         expect(a.parse(body)).toEqual([]);

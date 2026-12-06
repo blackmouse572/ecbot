@@ -59,6 +59,8 @@ interface Props {
   followupAt?: string;
   onShowFollowup?: () => void;
   canReact?: boolean;
+  /** False where the channel can't take a reaction back (Zalo). */
+  canUnreact?: boolean;
   /**
    * Platform supports reactions (`canReact`) but Meta's 24h messaging window has
    * closed, so reacting would be rejected by policy — show a disabled affordance
@@ -121,6 +123,7 @@ export const MessageBubble = ({
   followupAt,
   onShowFollowup,
   canReact,
+  canUnreact = true,
   reactionWindowClosed,
   onReact,
   onReply,
@@ -146,24 +149,26 @@ export const MessageBubble = ({
   const showTrace =
     message.authorType === "BOT" && (toolCalls.length > 0 || !!knowledgeCount);
 
-  // Group reactions by emoji for the chip row; track whether the current
-  // operator is one of the reactors so their chip can be highlighted.
+  // Group reactions by emoji for the chip row. Staff react as the page, which
+  // holds one reaction: any staff member's chip is "mine" and highlighted.
   const reactionGroups = Object.values(
     (message.reactions ?? []).reduce<
       Record<string, { emoji: string; count: number; mine: boolean }>
     >((acc, r) => {
       const entry = acc[r.emoji] ?? { emoji: r.emoji, count: 0, mine: false };
       entry.count += 1;
-      if (r.actorType === "operator" && r.actorId === currentOperatorId) {
-        entry.mine = true;
-      }
+      if (r.actorType === "operator") entry.mine = true;
       acc[r.emoji] = entry;
       return acc;
     }, {}),
   );
 
+  // Where the page can't take a reaction back, it can't swap it either.
+  const pageReacted = reactionGroups.some((g) => g.mine);
+  const locked = pageReacted && !canUnreact;
+
   const handleReact = (emoji: string) => {
-    if (!onReact) return;
+    if (!onReact || locked) return;
     const mine = reactionGroups.find((g) => g.emoji === emoji)?.mine;
     onReact(message.id, emoji, mine ? "unreact" : "react");
   };
@@ -179,56 +184,57 @@ export const MessageBubble = ({
   // OUTBOUND (operator/bot) → right side uses "user" role
   const role = isInbound ? "assistant" : "user";
 
-  const reactTrigger = !canReact ? null : reactionWindowClosed ? (
-    <Tooltip
-      content={
-        <span>
-          {t("conversations.reactions.windowClosedTooltip")}{" "}
-          <a
-            href={POLICY_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="underline"
-          >
-            {t("conversations.reactions.policyLink")}
-          </a>
-        </span>
-      }
-    >
-      <IconButton
-        size="2xsmall"
-        variant="transparent"
-        aria-disabled
-        onClick={(e) => e.preventDefault()}
-        aria-label={t("conversations.reactions.windowClosed")}
-        className="cursor-not-allowed opacity-0 transition-opacity group-focus-within/message:opacity-40 group-hover/message:opacity-40"
+  const reactTrigger =
+    !canReact || locked ? null : reactionWindowClosed ? (
+      <Tooltip
+        content={
+          <span>
+            {t("conversations.reactions.windowClosedTooltip")}{" "}
+            <a
+              href={POLICY_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="underline"
+            >
+              {t("conversations.reactions.policyLink")}
+            </a>
+          </span>
+        }
       >
-        <FaceSmile />
-      </IconButton>
-    </Tooltip>
-  ) : (
-    <ReactionPicker
-      quickReactions={QUICK_REACTIONS}
-      onSelect={handleReact}
-      align={isInbound ? "start" : "end"}
-      className="opacity-0 transition-opacity group-focus-within/message:opacity-100 group-hover/message:opacity-100 data-[popup-open]:opacity-100"
-      triggerLabel={t("conversations.reactions.addReaction")}
-      quickReactLabel={(emoji) =>
-        t("conversations.reactions.quickReact", { emoji })
-      }
-      moreLabel={t("conversations.reactions.more")}
-      searchPlaceholder={t("general.emojiSearch")}
-      noResultsLabel={t("general.emojiNoResults")}
-      loadingLabel={t("general.emojiLoading")}
-    />
-  );
+        <IconButton
+          size="2xsmall"
+          variant="transparent"
+          aria-disabled
+          onClick={(e) => e.preventDefault()}
+          aria-label={t("conversations.reactions.windowClosed")}
+          className="cursor-not-allowed opacity-0 transition-opacity group-focus-within/message:opacity-40 group-hover/message:opacity-40"
+        >
+          <FaceSmile />
+        </IconButton>
+      </Tooltip>
+    ) : (
+      <ReactionPicker
+        quickReactions={QUICK_REACTIONS}
+        onSelect={handleReact}
+        align={isInbound ? "start" : "end"}
+        className="opacity-0 transition-opacity group-focus-within/message:opacity-100 group-hover/message:opacity-100 data-[popup-open]:opacity-100"
+        triggerLabel={t("conversations.reactions.addReaction")}
+        quickReactLabel={(emoji) =>
+          t("conversations.reactions.quickReact", { emoji })
+        }
+        moreLabel={t("conversations.reactions.more")}
+        searchPlaceholder={t("general.emojiSearch")}
+        noResultsLabel={t("general.emojiNoResults")}
+        loadingLabel={t("general.emojiLoading")}
+      />
+    );
 
   // Only a message the platform has can be quoted there.
   const reply =
     onReply && message.externalId && !isPending
       ? () => onReply(message)
       : undefined;
-  const reactable = !!canReact && !reactionWindowClosed && !!onReact;
+  const reactable = !!canReact && !reactionWindowClosed && !!onReact && !locked;
   const copy = message.text
     ? () =>
         navigator.clipboard
@@ -371,6 +377,7 @@ export const MessageBubble = ({
               key={g.emoji}
               type="button"
               onClick={() => handleReact(g.emoji)}
+              disabled={g.mine && !canUnreact}
               aria-label={t("conversations.reactions.toggle", {
                 emoji: g.emoji,
               })}

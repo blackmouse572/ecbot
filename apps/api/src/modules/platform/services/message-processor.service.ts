@@ -44,6 +44,7 @@ import { ReplyMissedAlertService } from './reply-missed-alert.service';
 import { ActionRouter } from './action-router.service';
 import { GenerationLeaseService } from './generation-lease.service';
 import { InboundEventDedupeService } from './inbound-event-dedupe.service';
+import { inboundDedupeKey } from '../utils/inbound-dedupe-key.util';
 import {
     SENDER_PROFILE_EMPTY_RETRY_MS,
     SENDER_PROFILE_STALE_MS,
@@ -171,11 +172,9 @@ export class MessageProcessorService implements OnModuleInit {
         // (where it's the only dedupe there is). A
         // redelivery of the same event is a no-op — no side effect below
         // this point may run twice.
-        if (event.externalMessageId) {
-            const claimed = await this.dedupe.claim(
-                account.type,
-                event.externalMessageId
-            );
+        const dedupeKey = inboundDedupeKey(event);
+        if (dedupeKey) {
+            const claimed = await this.dedupe.claim(account.type, dedupeKey);
             if (!claimed) {
                 this.logger.debug(
                     `Duplicate inbound event skipped: platform=${account.type} mid=${event.externalMessageId}`
@@ -191,11 +190,8 @@ export class MessageProcessorService implements OnModuleInit {
             // Cloud Tasks retry would read that claim as a platform redelivery and
             // skip the message for good — one transient failure would lose it
             // permanently. Release the claim so the retry actually reruns.
-            if (event.externalMessageId) {
-                await this.dedupe.release(
-                    account.type,
-                    event.externalMessageId
-                );
+            if (dedupeKey) {
+                await this.dedupe.release(account.type, dedupeKey);
             }
             this.logger.error(
                 `Inbound turn failed: platform=${account.type} mid=${event.externalMessageId}: ${(err as Error).message}`

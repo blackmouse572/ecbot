@@ -136,6 +136,26 @@ describe('ZaloPlatformAdapter.parse', () => {
         expect(e.timestamp).toEqual(new Date(1580890668038));
     });
 
+    it('keys each reaction event apart from the message it reacts to', () => {
+        const a = makeAdapter();
+        const reaction = (icon: string, timestamp: string) =>
+            a.parse(
+                wrap({
+                    event_name: 'user_react_message',
+                    sender: { id: 'S' },
+                    timestamp,
+                    message: { msg_id: 'm1' },
+                    reaction: { r_msg_id: 'm1', icon },
+                })
+            )[0];
+        const first = reaction('/-heart', '1580890668038');
+        const second = reaction('/-strong', '1580890669038');
+        expect(first.kind).toBe('reaction');
+        expect(first.reaction?.messageId).toBe('m1');
+        expect(first.externalMessageId).not.toBe('m1');
+        expect(second.externalMessageId).not.toBe(first.externalMessageId);
+    });
+
     it.each(['follow', 'unfollow'] as const)(
         'reads a %s from the follower id, keyed for dedupe',
         kind => {
