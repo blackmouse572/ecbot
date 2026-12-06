@@ -52,8 +52,8 @@ import {
 } from '../constants/marketing-audience.constant';
 import { MARKETING_AUDIENCE_PARAM } from '../constants/marketing-audience.doc.constant';
 import {
-    MarketingAudienceWorkspaceCustomersDoc,
-    MarketingAudienceWorkspacePreviewDoc,
+    MarketingAudienceCustomersDoc,
+    MarketingAudiencePreviewDoc,
 } from '../docs/marketing-audience.workspace.doc';
 import {
     MarketingSavedAudienceCreateDoc,
@@ -182,7 +182,7 @@ export class MarketingAudienceWorkspaceController {
         await this.log(user, workspace, ENUM_ACTIVITY_ACTION.DELETE, audience);
     }
 
-    @MarketingAudienceWorkspacePreviewDoc()
+    @MarketingAudiencePreviewDoc()
     @Response('marketingAudience.workspace.preview')
     @WorkspacePolicyAbilityProtected({
         subject: ENUM_POLICY_SUBJECT.MARKETING,
@@ -202,7 +202,7 @@ export class MarketingAudienceWorkspaceController {
         };
     }
 
-    @MarketingAudienceWorkspaceCustomersDoc()
+    @MarketingAudienceCustomersDoc()
     @ResponsePaging('marketingAudience.workspace.customers')
     @WorkspacePolicyAbilityProtected({
         subject: ENUM_POLICY_SUBJECT.MARKETING,

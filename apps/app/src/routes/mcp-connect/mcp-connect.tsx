@@ -5,7 +5,15 @@ import {
 import { useMe } from "@/hooks/api/users";
 import { useLogout } from "@/hooks/api/auth";
 import { useLastWorkspaceSlug } from "@/modules/workspace";
-import { Button, Checkbox, Heading, Text, clx, toast } from "@medusajs/ui";
+import {
+  Avatar,
+  Button,
+  Checkbox,
+  Heading,
+  Text,
+  clx,
+  toast,
+} from "@medusajs/ui";
 import { IconCheck, IconTerminal2 } from "@tabler/icons-react";
 import { useEffect, useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
@@ -145,6 +153,12 @@ export const McpConnect: FC = () => {
                               toggle(workspace.id, v === true)
                             }
                           />
+                          <Avatar
+                            variant="squared"
+                            size="xsmall"
+                            fallback={workspace.name.slice(0, 2).toUpperCase()}
+                            src={workspace.avatar ?? undefined}
+                          />
                           <Text size="small" className="flex-1 truncate">
                             {workspace.name}
                           </Text>
@@ -180,8 +194,13 @@ export const McpConnect: FC = () => {
             </div>
 
             {user && (
-              <div className="border-ui-border-base flex items-center justify-between gap-x-3 border-t px-6 py-3">
-                <div className="flex min-w-0 flex-col">
+              <div className="border-ui-border-base flex items-center gap-x-3 border-t px-6 py-3">
+                <Avatar
+                  size="small"
+                  fallback={(user.name || user.email)[0].toUpperCase()}
+                  src={user.photo?.cdnUrl ?? user.avatar}
+                />
+                <div className="flex min-w-0 flex-1 flex-col">
                   <Text size="xsmall" weight="plus" className="truncate">
                     {user.name}
                   </Text>

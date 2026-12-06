@@ -3,6 +3,9 @@ import {
   customerClientControllerGetV1,
   customerClientControllerListV1,
   customerClientControllerUpdateV1,
+  customerMarketingClientControllerGetV1,
+  customerMarketingClientControllerListEventsV1,
+  customerMarketingClientControllerUpdateV1,
   customerTagAssignmentClientControllerApplyV1,
   customerTagAssignmentClientControllerListV1,
   customerTagAssignmentClientControllerRemoveV1,
@@ -123,6 +126,45 @@ function registerReadTools(server: McpServer, api: ApiOptions) {
         (d) => d.data,
       ),
   );
+
+  server.registerTool(
+    "get_customer_marketing",
+    {
+      title: "Get a customer's marketing state",
+      description:
+        "A customer's stage (NEW, INTERESTED, ASKED_PRICE, BOUGHT_ONCE, BOUGHT_REPEAT), whether they take offers (GRANTED, PENDING, PAUSED until a date, STOPPED), the Khó chịu flag, why each is so, and which channels can still reach them for free.",
+      inputSchema: z.object({ customerId: z.string() }),
+      annotations: READS,
+    },
+    ({ customerId }) =>
+      respond(
+        customerMarketingClientControllerGetV1({
+          ...api,
+          path: { id: customerId },
+        }),
+        (d) => d.data,
+      ),
+  );
+
+  server.registerTool(
+    "list_customer_marketing_events",
+    {
+      title: "List a customer's marketing timeline",
+      description:
+        "A customer's marketing history, newest first: stage moves, permission changes (opt-in, opt-out, pause), Khó chịu, product interest and reactions, where they came from, and who or what made each change.",
+      inputSchema: z.object({ customerId: z.string(), ...paging }),
+      annotations: READS,
+    },
+    ({ customerId, ...query }) =>
+      respond(
+        customerMarketingClientControllerListEventsV1({
+          ...api,
+          path: { id: customerId },
+          query,
+        }),
+        (d) => ({ events: d.data, pagination: d._metadata.pagination }),
+      ),
+  );
 }
 
 function registerCreateTools(server: McpServer, api: ApiOptions) {
@@ -146,6 +188,50 @@ function registerCreateTools(server: McpServer, api: ApiOptions) {
 }
 
 function registerUpdateTools(server: McpServer, api: ApiOptions) {
+  server.registerTool(
+    "update_customer_marketing",
+    {
+      title: "Update a customer's marketing state",
+      description:
+        "Change a customer's stage, stop or pause offers to them, or flag them Khó chịu (no offers). The reason is kept on their timeline.",
+      inputSchema: z.object({
+        customerId: z.string(),
+        stage: z
+          .enum([
+            "NEW",
+            "INTERESTED",
+            "ASKED_PRICE",
+            "BOUGHT_ONCE",
+            "BOUGHT_REPEAT",
+          ])
+          .optional(),
+        permission: z
+          .enum(["PENDING", "GRANTED", "PAUSED", "STOPPED"])
+          .optional()
+          .describe(
+            "STOPPED: no more offers. PAUSED: none until permissionUntil.",
+          ),
+        permissionUntil: z
+          .string()
+          .datetime({ offset: true })
+          .optional()
+          .describe("Required with PAUSED."),
+        hostile: z.boolean().optional().describe("The Khó chịu flag."),
+        reason: z.string().min(1).max(500),
+      }),
+      annotations: OVERWRITES,
+    },
+    ({ customerId, ...body }) =>
+      respond(
+        customerMarketingClientControllerUpdateV1({
+          ...api,
+          path: { id: customerId },
+          body,
+        }),
+        (d) => d.data,
+      ),
+  );
+
   server.registerTool(
     "update_customer",
     {

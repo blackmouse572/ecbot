@@ -17,6 +17,10 @@ import { CustomerClientController } from '@app/modules/customer/controllers/cust
 import { CustomerMarketingClientController } from '@app/modules/customer/controllers/customer-marketing.client.controller';
 import { CustomerTagAssignmentClientController } from '@app/modules/customer/controllers/customer-tag-assignment.client.controller';
 import { CustomerTagClientController } from '@app/modules/customer/controllers/customer-tag.client.controller';
+import { MarketingAudienceClientController } from '@app/modules/marketing/controllers/marketing-audience.client.controller';
+import { MarketingOverviewClientController } from '@app/modules/marketing/controllers/marketing-overview.client.controller';
+import { MarketingPostClientController } from '@app/modules/marketing/controllers/marketing-post.client.controller';
+import { MarketingSendClientController } from '@app/modules/marketing/controllers/marketing-send.client.controller';
 import { MarketingSavedAudienceClientController } from '@app/modules/marketing/controllers/marketing-saved-audience.client.controller';
 import { MarketingSettingsClientController } from '@app/modules/marketing/controllers/marketing-settings.client.controller';
 import { MarketingModule } from '@app/modules/marketing/marketing.module';
@@ -51,7 +55,11 @@ import { Module } from '@nestjs/common';
         CustomerMarketingClientController,
         CustomerTagClientController,
         CustomerTagAssignmentClientController,
+        MarketingOverviewClientController,
+        MarketingAudienceClientController,
         MarketingSavedAudienceClientController,
+        MarketingSendClientController,
+        MarketingPostClientController,
         MarketingSettingsClientController,
         ToolClientController,
         ChatbotToolClientController,
