@@ -468,8 +468,31 @@ export class AccountService implements IAccountService {
                 ? await this.subscribeFacebookPages(profile)
                 : [];
 
+        // The Meta calls above stay outside: the lock covers only the count
+        // and the writes, so two connects of one workspace cannot both take
+        // the plan's last channel.
+        return this.channelQuota.withSlots(workspaceId, slots =>
+            this.linkProfile(
+                profile,
+                platform,
+                pages,
+                workspaceId,
+                actor,
+                slots
+            )
+        );
+    }
+
+    /** Stores a profile's channels in the workspace, within its plan. */
+    private async linkProfile(
+        profile: IOAuthTokenResult,
+        platform: ENUM_ACCOUNT_TYPE,
+        pages: FacebookPageResponseDto[],
+        workspaceId: string,
+        actor: string,
+        slots: AccountChannelSlots
+    ): Promise<IAccountEntityWithPages> {
         const channelType = LINKED_CHANNEL_TYPE[platform] ?? platform;
-        const slots = await this.channelQuota.slots(workspaceId);
         // A Facebook login owned by another workspace cannot be written here:
         // its unique externalId is taken. Report it instead of failing the
         // whole link, and keep going so the Pages that are still free connect.

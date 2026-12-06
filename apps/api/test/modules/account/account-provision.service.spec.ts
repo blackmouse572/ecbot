@@ -2,8 +2,10 @@ import { ENUM_ACCOUNT_TYPE } from '../../../src/modules/account/enums/account.en
 import { AccountProvisionService } from '../../../src/modules/account/services/account-provision.service';
 
 function makeService(
-    channelQuota: { assertCanAdd: jest.Mock } = {
-        assertCanAdd: jest.fn().mockResolvedValue(undefined),
+    channelQuota: { withSlots: jest.Mock } = {
+        withSlots: jest.fn((_ws: string, work: (slots: any) => unknown) =>
+            work({ take: async () => undefined })
+        ),
     }
 ) {
     const created: any[] = [];
@@ -283,7 +285,13 @@ describe('AccountProvisionService plan channel limit', () => {
     it('creates no channel when the plan has none left', async () => {
         const full = new Error('full');
         const { service, accountRepository } = makeService({
-            assertCanAdd: jest.fn().mockRejectedValue(full),
+            withSlots: jest.fn((_ws: string, work: (slots: any) => unknown) =>
+                work({
+                    take: async () => {
+                        throw full;
+                    },
+                })
+            ),
         });
 
         await expect(

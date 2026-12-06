@@ -8,6 +8,7 @@ import {
 import { ENUM_ACCOUNT_STATUS_CODE_ERROR } from '../../enums/account.status-code.enum';
 import { ACCOUNT_PERSONAL_TYPES } from '../../constants/account.constant';
 import { AccountEntity } from '../entities/account.entity';
+import { WorkspaceEntity } from '@app/modules/workspace/repository/entities/workspace.entity';
 import { WorkspaceMemberEntity } from '@app/modules/workspace/repository/entities/workspace-member.entity';
 import { IDatabaseCreateOptions } from '../../../../common/database/interfaces/database.interface';
 
@@ -78,6 +79,25 @@ export class AccountRepository extends DatabaseRepository<AccountEntity> {
                 { sendFailingSince: { $ne: null } },
             ],
             deletedAt: null,
+        });
+    }
+
+    /**
+     * Runs `work` in one transaction holding the workspace row (FOR UPDATE):
+     * two callers for the same workspace run one after the other. Repository
+     * calls inside `work` join the transaction.
+     */
+    async withWorkspaceLock<T>(
+        workspaceId: string,
+        work: () => Promise<T>
+    ): Promise<T> {
+        return this.em.transactional(async em => {
+            await em.findOne(
+                WorkspaceEntity,
+                { id: workspaceId },
+                { lockMode: LockMode.PESSIMISTIC_WRITE, fields: ['id'] }
+            );
+            return work();
         });
     }
 

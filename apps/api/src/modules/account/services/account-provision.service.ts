@@ -197,25 +197,30 @@ export class AccountProvisionService {
         config: ApiChannelConfig | WebsiteWidgetConfig,
         actionBy: string
     ): Promise<AccountEntity> {
-        await this.channelQuota.assertCanAdd(workspaceId);
-        return this.accountRepository.create<Partial<AccountEntity>>(
-            {
-                workspace: this.em.getReference(WorkspaceEntity, workspaceId),
-                externalId,
-                name,
-                slug: slugify(`${name}-${externalId}`, { lower: true }),
-                type,
-                status: ENUM_ACCOUNT_STATUS.ACTIVE,
-                config,
-                // `accessToken` is NOT NULL and carries an OAuth token for every
-                // other channel. These channels have none; the column is filled
-                // with an unused random value rather than being given a second
-                // meaning here.
-                accessToken:
-                    this.helperEncryption.envelopeEncrypt(randomUUID()),
-            },
-            { actionBy }
-        );
+        return this.channelQuota.withSlots(workspaceId, async slots => {
+            await slots.take(externalId);
+            return this.accountRepository.create<Partial<AccountEntity>>(
+                {
+                    workspace: this.em.getReference(
+                        WorkspaceEntity,
+                        workspaceId
+                    ),
+                    externalId,
+                    name,
+                    slug: slugify(`${name}-${externalId}`, { lower: true }),
+                    type,
+                    status: ENUM_ACCOUNT_STATUS.ACTIVE,
+                    config,
+                    // `accessToken` is NOT NULL and carries an OAuth token for every
+                    // other channel. These channels have none; the column is filled
+                    // with an unused random value rather than being given a second
+                    // meaning here.
+                    accessToken:
+                        this.helperEncryption.envelopeEncrypt(randomUUID()),
+                },
+                { actionBy }
+            );
+        });
     }
 }
 

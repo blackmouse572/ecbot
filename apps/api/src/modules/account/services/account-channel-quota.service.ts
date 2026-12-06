@@ -26,24 +26,38 @@ export class AccountChannelQuotaService {
         private readonly channelLimit?: ChannelLimit
     ) {}
 
-    async assertCanAdd(workspaceId: string): Promise<void> {
-        const slots = await this.slots(workspaceId);
-        if (!slots.hasFree()) slots.refuse();
-    }
-
     /**
-     * The plan's free channels for one connect, handed out in the order
-     * asked. Without a limit nothing is counted.
+     * Runs `work` with the plan's free channels for one connect. With a
+     * limit, the count and every write in `work` share one transaction that
+     * holds the workspace row (FOR UPDATE), so a second connect of the same
+     * workspace waits, then counts what the first one saved. Without a limit
+     * nothing is counted or locked.
      */
-    async slots(workspaceId: string): Promise<AccountChannelSlots> {
+    async withSlots<T>(
+        workspaceId: string,
+        work: (slots: AccountChannelSlots) => Promise<T>
+    ): Promise<T> {
         const limit =
             (await this.channelLimit?.getChannelLimit(workspaceId)) ?? null;
-        const used =
-            limit === null
-                ? 0
-                : await this.accountRepository.countChannelsByWorkspace(
-                      workspaceId
-                  );
+        if (limit === null) return work(this.slotsOf(workspaceId, 0, null));
+
+        return this.accountRepository.withWorkspaceLock(
+            workspaceId,
+            async () => {
+                const used =
+                    await this.accountRepository.countChannelsByWorkspace(
+                        workspaceId
+                    );
+                return work(this.slotsOf(workspaceId, used, limit));
+            }
+        );
+    }
+
+    private slotsOf(
+        workspaceId: string,
+        used: number,
+        limit: number | null
+    ): AccountChannelSlots {
         return new AccountChannelSlots(
             used,
             limit,

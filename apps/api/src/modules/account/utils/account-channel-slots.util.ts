@@ -20,10 +20,6 @@ export class AccountChannelSlots {
         this.free = limit === null ? null : Math.max(limit - used, 0);
     }
 
-    hasFree(): boolean {
-        return this.free === null || this.free > 0;
-    }
-
     /** Takes a channel for `externalId`, or refuses the request (422). */
     async take(externalId: string): Promise<void> {
         if (!(await this.tryTake(externalId))) this.refuse();

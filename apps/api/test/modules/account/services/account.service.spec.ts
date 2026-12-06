@@ -99,8 +99,8 @@ const full = new UnprocessableEntityException('full');
 // Real slots over a stubbed count, so the hand-out rules are exercised.
 let channelLimit: number | null = null;
 const mockChannelQuota = {
-    slots: jest.fn(
-        async () =>
+    withSlots: jest.fn(async (_ws: string, work: (slots: any) => any) =>
+        work(
             new AccountChannelSlots(
                 0,
                 channelLimit,
@@ -110,6 +110,7 @@ const mockChannelQuota = {
                     throw full;
                 }
             )
+        )
     ),
 };
 

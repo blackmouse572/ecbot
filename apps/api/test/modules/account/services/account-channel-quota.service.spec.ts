@@ -1,102 +1,135 @@
 import { UnprocessableEntityException } from '@nestjs/common';
+import { ENUM_ACCOUNT_TYPE } from '../../../../src/modules/account/enums/account.enum';
 import { ENUM_ACCOUNT_STATUS_CODE_ERROR } from '../../../../src/modules/account/enums/account.status-code.enum';
 import { AccountChannelQuotaService } from '../../../../src/modules/account/services/account-channel-quota.service';
 
-describe('AccountChannelQuotaService', () => {
-    const accounts = {
-        countChannelsByWorkspace: jest.fn(),
-        existsInWorkspace: jest.fn().mockResolvedValue(false),
+/**
+ * An in-memory workspace: `withWorkspaceLock` runs callers one after the
+ * other, as the row lock does in Postgres.
+ */
+function makeAccounts(connected: string[]) {
+    let queue: Promise<unknown> = Promise.resolve();
+    return {
+        connected,
+        withWorkspaceLock: jest.fn(
+            (_ws: string, work: () => Promise<unknown>) => {
+                const run = queue.then(work);
+                queue = run.catch(() => undefined);
+                return run;
+            }
+        ),
+        countChannelsByWorkspace: jest.fn(async () => connected.length),
+        existsInWorkspace: jest.fn(async (id: string) =>
+            connected.includes(id)
+        ),
     };
+}
+
+const page = (externalId: string) => ({
+    externalId,
+    name: externalId,
+    type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
+});
+
+describe('AccountChannelQuotaService', () => {
     const channelLimit = { getChannelLimit: jest.fn() };
 
-    const build = (withSeam = true) =>
+    const build = (
+        accounts: ReturnType<typeof makeAccounts>,
+        withSeam = true
+    ) =>
         new AccountChannelQuotaService(
             accounts as any,
             withSeam ? (channelLimit as any) : undefined
         );
 
-    beforeEach(() => {
-        jest.clearAllMocks();
-        accounts.existsInWorkspace.mockResolvedValue(false);
-    });
+    /** One connect: take a channel for `id`, then save it. */
+    const connect = (
+        service: AccountChannelQuotaService,
+        accounts: ReturnType<typeof makeAccounts>,
+        id: string
+    ) =>
+        service.withSlots('ws-1', async slots => {
+            await slots.take(id);
+            await new Promise(resolve => setImmediate(resolve));
+            accounts.connected.push(id);
+        });
+
+    beforeEach(() => jest.clearAllMocks());
 
     it('refuses a new channel once the plan is full', async () => {
         channelLimit.getChannelLimit.mockResolvedValue(2);
-        accounts.countChannelsByWorkspace.mockResolvedValue(2);
+        const accounts = makeAccounts(['a', 'b']);
 
-        const err = await build()
-            .assertCanAdd('ws-1')
-            .catch(e => e);
+        const err = await connect(build(accounts), accounts, 'c').catch(e => e);
 
         expect(err).toBeInstanceOf(UnprocessableEntityException);
         expect(err.getResponse()).toMatchObject({
             statusCode: ENUM_ACCOUNT_STATUS_CODE_ERROR.CHANNEL_LIMIT_EXCEEDED,
             message: 'account.error.channelLimitExceeded',
         });
+        expect(accounts.connected).toEqual(['a', 'b']);
     });
 
-    it('refuses a workspace already past its limit (kept channels from before)', async () => {
+    it('refuses a workspace already past its limit, and keeps its channels', async () => {
         channelLimit.getChannelLimit.mockResolvedValue(2);
-        accounts.countChannelsByWorkspace.mockResolvedValue(5);
+        const accounts = makeAccounts(['a', 'b', 'c', 'd']);
 
-        await expect(build().assertCanAdd('ws-1')).rejects.toBeInstanceOf(
-            UnprocessableEntityException
-        );
+        await expect(
+            connect(build(accounts), accounts, 'e')
+        ).rejects.toBeInstanceOf(UnprocessableEntityException);
+        expect(accounts.connected).toHaveLength(4);
     });
 
-    it('allows a channel while one is free', async () => {
+    it('lets only one of two connects racing for the last channel through', async () => {
         channelLimit.getChannelLimit.mockResolvedValue(2);
-        accounts.countChannelsByWorkspace.mockResolvedValue(1);
+        const accounts = makeAccounts(['a']);
+        const service = build(accounts);
 
-        await expect(build().assertCanAdd('ws-1')).resolves.toBeUndefined();
+        const results = await Promise.allSettled([
+            connect(service, accounts, 'telegram'),
+            connect(service, accounts, 'widget'),
+        ]);
+
+        expect(results.map(r => r.status)).toEqual(['fulfilled', 'rejected']);
+        expect(accounts.connected).toEqual(['a', 'telegram']);
     });
 
     it('hands out the free channels once each, and none for a re-link', async () => {
         channelLimit.getChannelLimit.mockResolvedValue(2);
-        accounts.countChannelsByWorkspace.mockResolvedValue(1);
-        accounts.existsInWorkspace.mockImplementation(
-            async (externalId: string) => externalId === 'already-here'
-        );
-        const slots = await build().slots('ws-1');
+        const accounts = makeAccounts(['already-here']);
 
-        await expect(
-            slots.takeOrSkip({
-                externalId: 'already-here',
-                name: 'A',
-                type: 'FACEBOOK_PAGE' as any,
-            })
-        ).resolves.toBe(true);
-        await expect(
-            slots.takeOrSkip({
-                externalId: 'new-1',
-                name: 'B',
-                type: 'FACEBOOK_PAGE' as any,
-            })
-        ).resolves.toBe(true);
-        await expect(
-            slots.takeOrSkip({
-                externalId: 'new-2',
-                name: 'C',
-                type: 'FACEBOOK_PAGE' as any,
-            })
-        ).resolves.toBe(false);
-        expect(slots.skipped.map(s => s.externalId)).toEqual(['new-2']);
-        await expect(slots.take('new-3')).rejects.toBeInstanceOf(
-            UnprocessableEntityException
-        );
+        const skipped = await build(accounts).withSlots('ws-1', async slots => {
+            await expect(slots.takeOrSkip(page('already-here'))).resolves.toBe(
+                true
+            );
+            await expect(slots.takeOrSkip(page('new-1'))).resolves.toBe(true);
+            await expect(slots.takeOrSkip(page('new-2'))).resolves.toBe(false);
+            await expect(slots.take('new-3')).rejects.toBeInstanceOf(
+                UnprocessableEntityException
+            );
+            return slots.skipped;
+        });
+
+        expect(skipped.map(s => s.externalId)).toEqual(['new-2']);
     });
 
-    it('counts nothing when the plan sets no limit', async () => {
+    it('counts and locks nothing when the plan sets no limit', async () => {
         channelLimit.getChannelLimit.mockResolvedValue(null);
+        const accounts = makeAccounts(['a', 'b', 'c']);
 
-        await expect(build().assertCanAdd('ws-1')).resolves.toBeUndefined();
+        await connect(build(accounts), accounts, 'd');
+
         expect(accounts.countChannelsByWorkspace).not.toHaveBeenCalled();
+        expect(accounts.withWorkspaceLock).not.toHaveBeenCalled();
     });
 
-    it('counts nothing in the public build (no seam)', async () => {
-        await expect(
-            build(false).assertCanAdd('ws-1')
-        ).resolves.toBeUndefined();
+    it('counts and locks nothing in the public build (no seam)', async () => {
+        const accounts = makeAccounts(['a', 'b', 'c']);
+
+        await connect(build(accounts, false), accounts, 'd');
+
         expect(accounts.countChannelsByWorkspace).not.toHaveBeenCalled();
+        expect(accounts.withWorkspaceLock).not.toHaveBeenCalled();
     });
 });
