@@ -80,6 +80,14 @@ const pad = (value: number) => String(value).padStart(2, "0");
 export const toLocalInput = (date: Date) =>
   `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
+/** A day picked on the date picker, keeping the time (9 AM when none yet). */
+export const withPostDay = (value: string, day: Date) =>
+  `${toLocalInput(day).slice(0, 10)}T${value.slice(11, 16) || "09:00"}`;
+
+/** "HH:mm" picked on the time field, keeping the day. */
+export const withPostTime = (value: string, time: string) =>
+  `${value.slice(0, 10)}T${time}`;
+
 export const fromPost = (
   post: MarketingPostGetResponseDto,
 ): MarketingPostFormData => ({

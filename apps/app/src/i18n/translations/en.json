@@ -164,13 +164,32 @@
     "menus": {
       "user": {
         "profileSettings": "Account settings",
-        "documentation": "Documentation",
         "changelog": "What's New",
         "theme": {
           "label": "Theme",
           "dark": "Dark",
           "light": "Light",
           "system": "System"
+        }
+      },
+      "help": {
+        "title": "Help",
+        "documentation": "Documentation",
+        "connectAi": "Connect your AI",
+        "reportBug": {
+          "title": "Report a bug",
+          "message": "What went wrong?",
+          "placeholder": "What did you do, and what did you expect to happen?",
+          "required": "(required)",
+          "addScreenshot": "Add a screenshot",
+          "removeScreenshot": "Remove screenshot",
+          "highlight": "Highlight",
+          "hide": "Hide",
+          "removeHighlight": "Remove",
+          "confirm": "Done",
+          "submit": "Send report",
+          "cancel": "Cancel",
+          "success": "Thanks, we got your report."
         }
       },
       "notifications": {
@@ -642,7 +661,7 @@
       "unlink": {
         "label": "Unlink",
         "title": "Unlink account(s)",
-        "description": "Are you sure you want to unlink {{count}} account(s)? Their conversations will be removed."
+        "description": "Unlinking {{count}} channel(s) also deletes all of their conversations and messages. Customer profiles are kept. This cannot be undone."
       }
     },
     "title": "Accounts",
@@ -658,6 +677,7 @@
       "confirm": {
         "title": "Unlink Account",
         "description": "Are you sure you want to unlink this account? This action cannot be undone.",
+        "deleteChannelDescription": "Unlinking this channel also deletes all of its conversations and messages. Customer profiles are kept. This cannot be undone.",
         "confirmButton": "Unlink"
       },
       "success": "Account unlinked successfully",
@@ -674,7 +694,9 @@
         "description": "Your account has been successfully linked.",
         "emptyPages": "No pages linked.",
         "failed": "Failed",
-        "linkedElsewhere": "Another workspace has already connected this Page. Unlink it there first, then connect it again here."
+        "linkedElsewhere": "Another workspace has already connected this account. Unlink it there first, then connect it again here.",
+        "linkedElsewhereLogin": "This Facebook login is connected through another workspace's Pages. Unlink its Pages there first, then connect it again here.",
+        "linkedElsewhereIn": "Connected in the workspace \"{{workspace}}\"."
       }
     },
     "create": {
@@ -943,6 +965,21 @@
         "drawerTitle": "Choose an agent",
         "noneAvailable": "No agents available",
         "loadFailed": "Could not load agents. Try again."
+      },
+      "telegramPost": {
+        "title": "Posting channel",
+        "description": "Posts sent to Telegram go to this channel.",
+        "empty": "The bot can't post in any channel yet.",
+        "private": "Private channel, posts have no public link",
+        "addMore": "Don't see your channel? Make {{bot}} an admin of it with permission to post messages. It shows up here within a few seconds.",
+        "steps": {
+          "open": "Open your Telegram channel and go to <b>Administrators</b>.",
+          "add": "Add <b>{{bot}}</b> and turn on <b>Post messages</b>.",
+          "wait": "The channel shows up here within a few seconds. This page updates by itself."
+        },
+        "readd": "Was the bot already an admin before you connected it? Remove it as an admin and add it again, so Telegram tells Ecbot about the channel.",
+        "saved": "Channel changed.",
+        "failed": "Couldn't change the channel. Please try again."
       }
     },
     "imports": {
@@ -1253,6 +1290,10 @@
             "title": "Add knowledge",
             "description": "Prices, policies and product details the agent reads before it answers."
           },
+          "skills": {
+            "title": "Add suggested skills",
+            "description": "Ready-made skills for the jobs this agent does."
+          },
           "welcome": {
             "title": "Set a welcome message",
             "description": "The first message a new customer gets."
@@ -1327,6 +1368,23 @@
           "image": "image",
           "knowledge": "knowledge",
           "tool": "tool"
+        },
+        "builtin": {
+          "get_customer_field": "Read customer info",
+          "list_customer_fields": "List saved customer info",
+          "set_customer_field": "Save customer info",
+          "update_customer_profile": "Update customer profile",
+          "apply_customer_tag": "Add tag {{name}}",
+          "remove_customer_tag": "Remove tag {{name}}",
+          "set_marketing_permission": "Update marketing consent",
+          "schedule_followup": "Schedule a follow-up",
+          "list_pending_followups": "Check scheduled follow-ups",
+          "cancel_followup": "Cancel a follow-up",
+          "record_order": "Note an order",
+          "send_image": "Send an image",
+          "send_media": "Send a photo or file",
+          "end_without_reply": "Skipped replying",
+          "search_knowledge": "Search the knowledge base"
         }
       },
       "sources": {
@@ -1938,7 +1996,13 @@
     },
     "avatar": {
       "custom": "Custom avatar",
-      "default": "Default avatar"
+      "default": "Default avatar",
+      "system": "System avatar",
+      "preview": "Avatar preview",
+      "upload": "Upload an image",
+      "hint": "JPG, PNG or WebP, up to 5 MB.",
+      "presets": "Or pick a generated avatar",
+      "preset": "Avatar {{index}}"
     },
     "notFound": {
       "title": "Workspace not found",
@@ -4290,7 +4354,8 @@
         "failed": "The post could not be deleted. Please try again."
       },
       "noRecordsTitle": "No posts yet",
-      "noRecordsMessage": "Posts you write or approve show up here, with each account's result."
+      "noRecordsMessage": "Posts you write or approve show up here, with each account's result.",
+      "chooseChannel": "Choose a channel"
     },
     "sends": {
       "navTitle": "Sent",
@@ -4568,14 +4633,13 @@
         "failed": "Couldn't upload {{name}}. Try another photo."
       },
       "accounts": "Post to",
-      "accountsHint_one": "{{count}} of {{total}} accounts picked. Zalo OA and TikTok are coming soon.",
-      "accountsHint_other": "{{count}} of {{total}} accounts picked. Zalo OA and TikTok are coming soon.",
       "noAccounts": "No Facebook Page, Instagram, Threads or Telegram yet. Connect one in Channels first.",
       "when": {
         "label": "When",
         "now": "Post now",
         "later": "Schedule",
-        "at": "Date and time"
+        "at": "Date and time",
+        "time": "Time"
       },
       "preview": {
         "title": "Preview",
@@ -4664,5 +4728,50 @@
         "accounts": "Pick at least one account to get suggestions for."
       }
     }
+  },
+  "skillRecommendations": {
+    "intro": "I suggest these skills so your agent knows how to handle each case. Untick any you don't need.",
+    "skills": "Skills",
+    "connect": "Connect",
+    "add_one": "Add {{count}} skill",
+    "add_other": "Add {{count}} skills",
+    "added_one": "Added {{count}} skill",
+    "added_other": "Added {{count}} skills",
+    "addFailed": "Some skills could not be added. Try again from the agent's Skills tab.",
+    "answerAdded_one": "Added {{count}} skill",
+    "answerAdded_other": "Added {{count}} skills",
+    "answerSkipped": "Skipped",
+    "tools": {
+      "title": "Tools, optional",
+      "kiotviet": "Check stock and create real orders",
+      "googlesheets": "Log each new order or lead in a sheet",
+      "googlecalendar": "See free times and add bookings to a calendar",
+      "hubspot": "Save leads to your CRM",
+      "gmail": "Read and draft email",
+      "notion": "Keep tasks and notes"
+    },
+    "usesAsk": "What does the shop use to manage orders, stock or appointments? I will find tools your agent can use right away.",
+    "usesNone": "Nothing yet",
+    "usesOther": "Or type the name of your software, for example Sapo or a notebook",
+    "usesAnswer": "I use: {{list}}",
+    "usesAnswerNone": "I don't use any software yet",
+    "findMore": "Find other tools"
+  },
+  "mcpConnect": {
+    "title": "{{client}} wants to connect to Ecbot",
+    "unknownClient": "An AI assistant",
+    "description": "The assistant will work in the workspaces you choose, with exactly your permissions in each.",
+    "workspaces": "Workspace",
+    "selected": "{{count}} selected",
+    "noWorkspace": "You can't create API keys in any workspace yet, so an assistant can't be connected.",
+    "canDo": "The assistant will be able to",
+    "canDoRole": "See and change what your role allows in each chosen workspace, nothing more.",
+    "canDoAsk": "Ask you before messaging customers or publishing posts.",
+    "switchAccount": "Switch account",
+    "allow": "Allow",
+    "warning": "Only allow this if you just added Ecbot to your assistant yourself.",
+    "warningHost": "Only allow this if you just added Ecbot to your assistant yourself. Access will be sent to {{host}}.",
+    "invalidLink": "This link is incomplete. Connect again from your assistant.",
+    "error": "Couldn't connect. Please try again."
   }
 }

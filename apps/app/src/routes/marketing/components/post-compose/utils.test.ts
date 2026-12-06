@@ -5,6 +5,8 @@ import {
   postProblems,
   toLocalInput,
   toPostBody,
+  withPostDay,
+  withPostTime,
 } from "./utils";
 
 const accounts = [
@@ -120,5 +122,21 @@ describe("fromPost", () => {
         scheduledAt: null,
       } as never).when,
     ).toBe("now");
+  });
+});
+
+describe("post time picker", () => {
+  it("sets the day and keeps the time already picked", () => {
+    expect(withPostDay("2030-12-09T20:30", new Date(2030, 11, 24))).toBe(
+      "2030-12-24T20:30",
+    );
+  });
+
+  it("starts a new day at 9 AM", () => {
+    expect(withPostDay("", new Date(2030, 11, 24))).toBe("2030-12-24T09:00");
+  });
+
+  it("sets the time and keeps the day", () => {
+    expect(withPostTime("2030-12-09T20:30", "07:15")).toBe("2030-12-09T07:15");
   });
 });

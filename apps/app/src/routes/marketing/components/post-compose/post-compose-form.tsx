@@ -1,4 +1,5 @@
 import { RouteFocusModal, useRouteModal } from "@/components/modals";
+import { PlainTextEditor } from "@/components/common/plain-text-editor";
 import { KeyboundForm } from "@/components/utils/keybound-form";
 import { useAccounts } from "@/hooks/api/accounts";
 import {
@@ -12,20 +13,24 @@ import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { readApiError } from "@/libs/api-error";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Sparkles } from "@medusajs/icons";
+import { I18nProvider } from "@/providers/i18n/i18n-provider";
 import {
   Button,
   clx,
+  DatePicker,
   Heading,
   Input,
   Text,
-  Textarea,
   toast,
 } from "@medusajs/ui";
 import { Form } from "@repo/ui/common-components";
 import { useMemo, type FC } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { MARKETING_POST_PLATFORM } from "../../constants";
+import {
+  MARKETING_POST_PLATFORM,
+  MARKETING_POST_PLATFORM_LABEL,
+} from "../../constants";
 import {
   marketingPostFormSchema,
   type MarketingPostFormData,
@@ -39,6 +44,8 @@ import {
   postPlatforms,
   postProblems,
   toPostBody,
+  withPostDay,
+  withPostTime,
 } from "./utils";
 
 type PostComposeFormProps = {
@@ -80,6 +87,18 @@ export const PostComposeForm: FC<PostComposeFormProps> = ({ post }) => {
   const values = useWatch({ control: form.control }) as MarketingPostFormData;
   const platforms = postPlatforms(accounts, values.accountIds);
   const problems = postProblems(values, platforms);
+  // Accounts whose channel needs a photo the post does not have yet.
+  const needsPhoto = problems
+    .filter((problem) => problem.kind === "image")
+    .map((problem) => problem.platform);
+  const photoless = accounts
+    .filter(
+      (account) =>
+        values.accountIds.includes(account.id) &&
+        isPostAccount(account.type) &&
+        needsPhoto.includes(MARKETING_POST_PLATFORM[account.type]),
+    )
+    .map((account) => account.id);
 
   const chosen = accounts.filter((account) =>
     values.accountIds.includes(account.id),
@@ -189,27 +208,28 @@ export const PostComposeForm: FC<PostComposeFormProps> = ({ post }) => {
                 name="text"
                 render={({ field }) => (
                   <Form.Item>
-                    <div className="flex items-center justify-between gap-x-2">
-                      <Form.Label>{t("marketing.compose.text")}</Form.Label>
-                      <Button
-                        size="small"
-                        variant="transparent"
-                        type="button"
-                        isLoading={write.isPending}
-                        disabled={!values.text.trim() || !platforms.length}
-                        onClick={() => void writeAll()}
-                      >
-                        <Sparkles />
-                        {t("marketing.compose.ai.writeAll")}
-                      </Button>
-                    </div>
-                    <Form.Control>
-                      <Textarea
-                        {...field}
-                        rows={9}
-                        placeholder={t("marketing.compose.textPlaceholder")}
-                      />
-                    </Form.Control>
+                    <Form.Label>{t("marketing.compose.text")}</Form.Label>
+                    <PlainTextEditor
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      label={t("marketing.compose.text")}
+                      className="[&_.ProseMirror]:min-h-48"
+                      placeholder={t("marketing.compose.textPlaceholder")}
+                      actions={
+                        <Button
+                          size="small"
+                          variant="transparent"
+                          type="button"
+                          isLoading={write.isPending}
+                          disabled={!values.text.trim() || !platforms.length}
+                          onClick={() => void writeAll()}
+                        >
+                          <Sparkles />
+                          {t("marketing.compose.ai.writeAll")}
+                        </Button>
+                      }
+                    />
                     <Form.Hint>{t("marketing.compose.textHint")}</Form.Hint>
                     <Form.ErrorMessage />
                   </Form.Item>
@@ -221,10 +241,21 @@ export const PostComposeForm: FC<PostComposeFormProps> = ({ post }) => {
                 name="imageUrls"
                 render={({ field: { value, onChange } }) => (
                   <Form.Item>
-                    <Form.Label optional>
+                    <Form.Label optional={!needsPhoto.length}>
                       {t("marketing.compose.images.label")}
                     </Form.Label>
                     <PostImages value={value} onChange={onChange} />
+                    {needsPhoto.map((platform) => (
+                      <Text
+                        key={platform}
+                        size="small"
+                        className="text-ui-fg-error"
+                      >
+                        {t("marketing.compose.problems.image", {
+                          channel: MARKETING_POST_PLATFORM_LABEL[platform],
+                        })}
+                      </Text>
+                    ))}
                   </Form.Item>
                 )}
               />
@@ -244,18 +275,13 @@ export const PostComposeForm: FC<PostComposeFormProps> = ({ post }) => {
                           onChange(next);
                         }}
                         label={t("marketing.compose.accounts")}
+                        invalid={photoless}
                       />
                     ) : (
                       <Text size="small" className="text-ui-fg-subtle">
                         {t("marketing.compose.noAccounts")}
                       </Text>
                     )}
-                    <Form.Hint>
-                      {t("marketing.compose.accountsHint", {
-                        count: value.length,
-                        total: accounts.length,
-                      })}
-                    </Form.Hint>
                     <Form.ErrorMessage />
                   </Form.Item>
                 )}
@@ -292,18 +318,39 @@ export const PostComposeForm: FC<PostComposeFormProps> = ({ post }) => {
                         ))}
                       </div>
                       {values.when === "later" && (
-                        <Form.Control>
+                        // The picker writes the date the way the UI language
+                        // does; the time sits in its own field.
+                        <div className="grid w-72 grid-cols-[1fr_6.5rem] gap-x-2">
+                          <I18nProvider>
+                            <Form.Control>
+                              <DatePicker
+                                aria-label={t("marketing.compose.when.at")}
+                                minValue={new Date()}
+                                value={
+                                  field.value ? new Date(field.value) : null
+                                }
+                                onChange={(day) => {
+                                  if (!day) return;
+                                  form.clearErrors("publishAt");
+                                  field.onChange(withPostDay(field.value, day));
+                                }}
+                              />
+                            </Form.Control>
+                          </I18nProvider>
                           <Input
-                            {...field}
-                            type="datetime-local"
-                            className="w-56 tabular-nums"
-                            aria-label={t("marketing.compose.when.at")}
-                            onChange={(event) => {
-                              form.clearErrors("publishAt");
-                              field.onChange(event);
-                            }}
+                            type="time"
+                            aria-label={t("marketing.compose.when.time")}
+                            className="tabular-nums"
+                            disabled={!field.value}
+                            value={field.value.slice(11, 16)}
+                            onChange={(event) =>
+                              event.target.value &&
+                              field.onChange(
+                                withPostTime(field.value, event.target.value),
+                              )
+                            }
                           />
-                        </Form.Control>
+                        </div>
                       )}
                     </div>
                     <Form.ErrorMessage />

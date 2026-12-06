@@ -1,5 +1,6 @@
+import { NoteTextarea } from "@/components/common/note-textarea";
 import { CheckCircleSolid, SquareTwoStack } from "@medusajs/icons";
-import { IconButton, Input, Label, Text, Textarea, toast } from "@medusajs/ui";
+import { IconButton, Input, Label, Text, toast } from "@medusajs/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -36,7 +37,7 @@ export function CopyField({
       </Label>
       <div className="flex w-full items-start gap-x-2 [&>div]:min-w-0 [&>div]:flex-1">
         {multiline ? (
-          <Textarea readOnly value={value} rows={3} className="font-mono" />
+          <NoteTextarea readOnly value={value} rows={3} className="font-mono" />
         ) : (
           <Input readOnly value={value} className="font-mono" />
         )}

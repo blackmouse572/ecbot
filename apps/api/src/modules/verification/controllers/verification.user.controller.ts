@@ -295,7 +295,8 @@ export class VerificationUserController {
             VerificationUserEmailNotVerifiedYetPipe
         )
         user: UserEntity,
-        @Body() { otp }: VerificationVerifyRequestDto
+        @Body() { otp }: VerificationVerifyRequestDto,
+        @Headers('x-custom-lang') language?: string
     ): Promise<void> {
         const verification: VerificationEntity =
             await this.verificationService.findOneLatestEmailByUser(user.id);
@@ -347,7 +348,7 @@ export class VerificationUserController {
                     ENUM_SEND_EMAIL_PROCESS.EMAIL_VERIFIED,
                     {
                         send: { email: user.email, name: user.name },
-                        data: { reference: verification.reference },
+                        data: { reference: verification.reference, language },
                     },
                     {
                         taskName: `${ENUM_SEND_EMAIL_PROCESS.EMAIL_VERIFIED}-${user.id}-${randomUUID()}`,
@@ -387,7 +388,8 @@ export class VerificationUserController {
             VerificationUserMobileNumberNotVerifiedYetPipe
         )
         user: UserEntity,
-        @Body() { otp }: VerificationVerifyRequestDto
+        @Body() { otp }: VerificationVerifyRequestDto,
+        @Headers('x-custom-lang') language?: string
     ): Promise<void> {
         const verification: VerificationEntity =
             await this.verificationService.findOneLatestMobileNumberByUser(
@@ -445,6 +447,7 @@ export class VerificationUserController {
                             mobileNumber:
                                 this.verificationService.map(verification).to,
                             reference: verification.reference,
+                            language,
                         },
                     },
                     {

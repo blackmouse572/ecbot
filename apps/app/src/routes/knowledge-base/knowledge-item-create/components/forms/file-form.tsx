@@ -1,5 +1,6 @@
+import { NoteTextarea } from "@/components/common/note-textarea";
 import { formatFileSize } from "@/utils";
-import { Textarea } from "@medusajs/ui";
+
 import {
   FilePreview,
   FileUpload,
@@ -92,7 +93,7 @@ export const FileForm: FC<FileFormProps> = ({
           <Form.Item>
             <Form.Label optional>{t("knowledge_item.description")}</Form.Label>
             <Form.Control>
-              <Textarea
+              <NoteTextarea
                 {...field}
                 placeholder={t("knowledge_item.file_description_placeholder")}
                 rows={4}

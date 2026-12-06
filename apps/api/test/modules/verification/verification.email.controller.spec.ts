@@ -421,7 +421,10 @@ describe('VerificationEmailController — email dispatch', () => {
             ENUM_SEND_EMAIL_PROCESS.EMAIL_VERIFIED,
             {
                 send: { email: 'c@d.com', name: 'C' },
-                data: { reference: 'ref-email-verify-1' },
+                data: {
+                    reference: 'ref-email-verify-1',
+                    language: undefined,
+                },
             },
             {
                 taskName: expect.stringMatching(

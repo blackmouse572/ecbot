@@ -1,3 +1,4 @@
+import { NoteTextarea } from "@/components/common/note-textarea";
 import { RouteDrawer, useRouteModal } from "@/components/modals";
 import { KeyboundForm } from "@/components/utils/keybound-form";
 import { useAccounts } from "@/hooks/api/accounts";
@@ -8,16 +9,7 @@ import {
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { readApiError } from "@/libs/api-error";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  Button,
-  Checkbox,
-  clx,
-  Input,
-  Label,
-  Text,
-  Textarea,
-  toast,
-} from "@medusajs/ui";
+import { Button, Checkbox, clx, Input, Label, Text, toast } from "@medusajs/ui";
 import { Form, SwitchBox } from "@repo/ui/common-components";
 import { useMemo, type FC } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -245,7 +237,7 @@ export const SuggestSettingsForm: FC<Props> = ({ settings }) => {
                   {t("marketing.suggestSettings.avoid")}
                 </Form.Label>
                 <Form.Control>
-                  <Textarea
+                  <NoteTextarea
                     {...field}
                     rows={3}
                     placeholder={t(

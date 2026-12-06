@@ -164,13 +164,32 @@
     "menus": {
       "user": {
         "profileSettings": "Cài đặt tài khoản",
-        "documentation": "Tài liệu",
         "changelog": "Nhật ký thay đổi",
         "theme": {
           "label": "Giao diện",
           "dark": "Tối",
           "light": "Sáng",
           "system": "Hệ thống"
+        }
+      },
+      "help": {
+        "title": "Trợ giúp",
+        "documentation": "Tài liệu",
+        "connectAi": "Kết nối AI của bạn",
+        "reportBug": {
+          "title": "Báo lỗi",
+          "message": "Lỗi gì xảy ra?",
+          "placeholder": "Bạn đã làm gì, và bạn mong điều gì xảy ra?",
+          "required": "(bắt buộc)",
+          "addScreenshot": "Thêm ảnh chụp màn hình",
+          "removeScreenshot": "Xóa ảnh chụp",
+          "highlight": "Đánh dấu",
+          "hide": "Che",
+          "removeHighlight": "Bỏ",
+          "confirm": "Xong",
+          "submit": "Gửi báo lỗi",
+          "cancel": "Hủy",
+          "success": "Cảm ơn bạn, chúng tôi đã nhận được báo lỗi."
         }
       },
       "notifications": {
@@ -664,7 +683,7 @@
       "unlink": {
         "label": "Hủy liên kết",
         "title": "Hủy liên kết tài khoản",
-        "description": "Bạn có chắc muốn hủy liên kết {{count}} tài khoản? Các cuộc hội thoại của chúng sẽ bị xóa."
+        "description": "Hủy liên kết {{count}} kênh sẽ xóa luôn toàn bộ hội thoại và tin nhắn của các kênh này. Thông tin khách hàng vẫn được giữ lại. Hành động này không thể hoàn tác."
       }
     },
     "title": "Tài khoản",
@@ -681,6 +700,7 @@
       "confirm": {
         "title": "Hủy liên kết tài khoản",
         "description": "Bạn có chắc muốn hủy liên kết tài khoản này? Hành động này không thể hoàn tác.",
+        "deleteChannelDescription": "Hủy liên kết kênh này sẽ xóa luôn toàn bộ hội thoại và tin nhắn của kênh. Thông tin khách hàng vẫn được giữ lại. Hành động này không thể hoàn tác.",
         "confirmButton": "Hủy liên kết"
       },
       "success": "Đã hủy liên kết tài khoản thành công! 👋",
@@ -697,7 +717,9 @@
         "description": "Tài khoản của bạn đã được liên kết thành công.",
         "emptyPages": "Không có trang nào được liên kết. Hãy thêm một vài trang để bắt đầu!",
         "failed": "Không kết nối được",
-        "linkedElsewhere": "Trang này đã được kết nối ở một không gian làm việc khác. Hãy hủy liên kết ở đó trước, rồi kết nối lại tại đây."
+        "linkedElsewhere": "Tài khoản này đã được kết nối ở một không gian làm việc khác. Hãy hủy liên kết ở đó trước, rồi kết nối lại tại đây.",
+        "linkedElsewhereLogin": "Đăng nhập Facebook này đang gắn với các Trang của một không gian làm việc khác. Hãy hủy liên kết các Trang đó trước, rồi kết nối lại tại đây.",
+        "linkedElsewhereIn": "Đã kết nối ở không gian làm việc \"{{workspace}}\"."
       }
     },
     "create": {
@@ -964,6 +986,21 @@
         "drawerTitle": "Chọn agent",
         "noneAvailable": "Chưa có agent nào",
         "loadFailed": "Không tải được danh sách agent. Hãy thử lại."
+      },
+      "telegramPost": {
+        "title": "Kênh đăng bài",
+        "description": "Bài đăng gửi tới Telegram sẽ lên kênh này.",
+        "empty": "Bot chưa đăng được vào kênh nào.",
+        "private": "Kênh riêng tư, bài không có link công khai",
+        "addMore": "Không thấy kênh của bạn? Thêm {{bot}} làm quản trị viên của kênh, có quyền Đăng tin. Kênh sẽ hiện ở đây sau vài giây.",
+        "steps": {
+          "open": "Mở kênh Telegram của bạn, chọn <b>Quản trị viên</b>.",
+          "add": "Thêm <b>{{bot}}</b> và bật quyền <b>Đăng tin</b>.",
+          "wait": "Kênh sẽ hiện ở đây sau vài giây. Trang này tự cập nhật."
+        },
+        "readd": "Bot đã là quản trị viên từ trước khi bạn kết nối? Hãy gỡ bot khỏi quản trị viên rồi thêm lại, để Telegram báo cho Ecbot biết kênh này.",
+        "saved": "Đã đổi kênh.",
+        "failed": "Chưa đổi được kênh. Vui lòng thử lại."
       }
     },
     "imports": {
@@ -1258,6 +1295,23 @@
           "image": "hình ảnh",
           "knowledge": "kiến thức",
           "tool": "công cụ"
+        },
+        "builtin": {
+          "get_customer_field": "Xem thông tin khách",
+          "list_customer_fields": "Xem các thông tin đã lưu của khách",
+          "set_customer_field": "Lưu thông tin khách",
+          "update_customer_profile": "Cập nhật hồ sơ khách",
+          "apply_customer_tag": "Gắn tag {{name}}",
+          "remove_customer_tag": "Gỡ tag {{name}}",
+          "set_marketing_permission": "Cập nhật đồng ý nhận tin",
+          "schedule_followup": "Hẹn nhắn lại",
+          "list_pending_followups": "Xem lịch nhắn lại",
+          "cancel_followup": "Hủy lịch nhắn lại",
+          "record_order": "Ghi nhận đơn hàng",
+          "send_image": "Gửi ảnh",
+          "send_media": "Gửi ảnh, tệp",
+          "end_without_reply": "Không trả lời tin này",
+          "search_knowledge": "Tìm trong cơ sở kiến thức"
         }
       },
       "sources": {
@@ -1468,6 +1522,10 @@
           "knowledge": {
             "title": "Thêm kiến thức",
             "description": "Giá, chính sách và thông tin sản phẩm để agent đọc trước khi trả lời."
+          },
+          "skills": {
+            "title": "Thêm kỹ năng gợi ý",
+            "description": "Kỹ năng soạn sẵn cho những việc agent này làm."
           },
           "welcome": {
             "title": "Đặt lời chào",
@@ -1993,7 +2051,13 @@
     },
     "avatar": {
       "custom": "Ảnh đại diện tùy chỉnh",
-      "default": "Ảnh đại diện mặc định"
+      "default": "Ảnh đại diện mặc định",
+      "system": "Ảnh đại diện hệ thống",
+      "preview": "Xem trước ảnh đại diện",
+      "upload": "Tải ảnh lên",
+      "hint": "JPG, PNG hoặc WebP, tối đa 5 MB.",
+      "presets": "Hoặc chọn ảnh tạo sẵn",
+      "preset": "Ảnh đại diện {{index}}"
     },
     "notFound": {
       "title": "Không tìm thấy workspace",
@@ -4299,7 +4363,8 @@
         "failed": "Chưa xoá được bài. Vui lòng thử lại."
       },
       "noRecordsTitle": "Chưa có bài đăng",
-      "noRecordsMessage": "Bài bạn viết hoặc duyệt sẽ hiện ở đây, kèm kết quả từng tài khoản."
+      "noRecordsMessage": "Bài bạn viết hoặc duyệt sẽ hiện ở đây, kèm kết quả từng tài khoản.",
+      "chooseChannel": "Chọn kênh"
     },
     "sends": {
       "navTitle": "Đã gửi",
@@ -4577,13 +4642,13 @@
         "failed": "Chưa tải được {{name}}, bạn thử ảnh khác nhé."
       },
       "accounts": "Đăng lên",
-      "accountsHint_other": "Đã chọn {{count}} trong {{total}} tài khoản. Zalo OA và TikTok sắp có.",
       "noAccounts": "Chưa có Trang Facebook, Instagram, Threads hay Telegram nào. Kết nối trong Kênh trước nhé.",
       "when": {
         "label": "Thời gian đăng",
         "now": "Đăng ngay",
         "later": "Lên lịch",
-        "at": "Ngày giờ đăng"
+        "at": "Ngày giờ đăng",
+        "time": "Giờ"
       },
       "preview": {
         "title": "Xem trước",
@@ -4670,5 +4735,50 @@
         "accounts": "Chọn ít nhất một tài khoản để nhận gợi ý."
       }
     }
+  },
+  "skillRecommendations": {
+    "intro": "Mình gợi ý thêm các kỹ năng này để agent biết cách xử lý từng tình huống. Bỏ chọn cái bạn không cần nhé.",
+    "skills": "Kỹ năng",
+    "connect": "Kết nối",
+    "add_one": "Thêm {{count}} kỹ năng",
+    "add_other": "Thêm {{count}} kỹ năng",
+    "added_one": "Đã thêm {{count}} kỹ năng",
+    "added_other": "Đã thêm {{count}} kỹ năng",
+    "addFailed": "Chưa thêm được một số kỹ năng. Bạn thử lại ở tab Kỹ năng của agent nhé.",
+    "answerAdded_one": "Đã thêm {{count}} kỹ năng",
+    "answerAdded_other": "Đã thêm {{count}} kỹ năng",
+    "answerSkipped": "Bỏ qua",
+    "tools": {
+      "title": "Công cụ, không bắt buộc",
+      "kiotviet": "Xem tồn kho và tạo đơn thật",
+      "googlesheets": "Ghi mỗi đơn hoặc khách quan tâm vào bảng tính",
+      "googlecalendar": "Xem giờ trống và ghi lịch hẹn vào lịch",
+      "hubspot": "Lưu khách quan tâm vào CRM",
+      "gmail": "Đọc và soạn email",
+      "notion": "Ghi việc cần làm và ghi chú"
+    },
+    "usesAsk": "Shop đang quản lý đơn, kho hoặc lịch hẹn bằng gì? Mình sẽ tìm công cụ phù hợp để agent dùng được luôn.",
+    "usesNone": "Chưa dùng gì",
+    "usesOther": "Hoặc gõ tên phần mềm, ví dụ: Sapo, sổ tay...",
+    "usesAnswer": "Tôi đang dùng: {{list}}",
+    "usesAnswerNone": "Tôi chưa dùng phần mềm nào",
+    "findMore": "Tìm công cụ khác"
+  },
+  "mcpConnect": {
+    "title": "{{client}} muốn kết nối với Ecbot",
+    "unknownClient": "Một trợ lý AI",
+    "description": "Trợ lý sẽ làm việc trong các workspace bạn chọn, với đúng quyền của bạn ở mỗi nơi.",
+    "workspaces": "Workspace",
+    "selected": "Đã chọn {{count}}",
+    "noWorkspace": "Bạn chưa có quyền tạo API key ở workspace nào, nên chưa thể kết nối trợ lý.",
+    "canDo": "Trợ lý sẽ có thể",
+    "canDoRole": "Xem và thay đổi những gì vai trò của bạn cho phép ở từng workspace đã chọn, không hơn.",
+    "canDoAsk": "Hỏi bạn trước khi gửi tin cho khách hoặc đăng bài.",
+    "switchAccount": "Đổi tài khoản",
+    "allow": "Cho phép",
+    "warning": "Chỉ cho phép khi chính bạn vừa thêm Ecbot vào trợ lý của mình.",
+    "warningHost": "Chỉ cho phép khi chính bạn vừa thêm Ecbot vào trợ lý của mình. Quyền truy cập sẽ được gửi tới {{host}}.",
+    "invalidLink": "Liên kết này không đầy đủ. Hãy kết nối lại từ trợ lý của bạn.",
+    "error": "Chưa kết nối được. Hãy thử lại."
   }
 }

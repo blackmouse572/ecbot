@@ -1,3 +1,4 @@
+import { PlainTextEditor } from "@/components/common/plain-text-editor";
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
 import {
   useMarketingPostVariants,
@@ -6,10 +7,14 @@ import {
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { readApiError } from "@/libs/api-error";
 import { PencilSquare } from "@medusajs/icons";
-import { Button, clx, Tabs, Text, Textarea, toast } from "@medusajs/ui";
+import { Button, clx, Tabs, Text, toast } from "@medusajs/ui";
 import { useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
-import { MARKETING_DRAFT_TONES, MARKETING_POST_LIMIT } from "../../constants";
+import {
+  MARKETING_DRAFT_TONES,
+  MARKETING_POST_LIMIT,
+  MARKETING_POST_PLATFORM_LABEL,
+} from "../../constants";
 import { SendRewriteActions } from "../../marketing-send-create/components/send-rewrite-actions";
 import type { PostProblem } from "./utils";
 
@@ -19,13 +24,6 @@ const ICON = {
   INSTAGRAM: "INSTAGRAM_PAGE",
   THREADS: "THREADS_ACCOUNT",
   TELEGRAM: "TELEGRAM_BOT",
-} as const;
-
-const LABEL = {
-  FACEBOOK: "Facebook",
-  INSTAGRAM: "Instagram",
-  THREADS: "Threads",
-  TELEGRAM: "Telegram",
 } as const;
 
 type PostPreviewProps = {
@@ -111,7 +109,7 @@ export const PostPreview: FC<PostPreviewProps> = ({
           {platforms.map((value) => (
             <Tabs.Trigger key={value} value={value} className="gap-x-1.5">
               <PlatformIcon type={ICON[value]} size={14} />
-              {LABEL[value]}
+              {MARKETING_POST_PLATFORM_LABEL[value]}
               {(counts[value] ?? 0) > 1 && (
                 <span className="text-ui-fg-muted tabular-nums">
                   {counts[value]}
@@ -132,7 +130,7 @@ export const PostPreview: FC<PostPreviewProps> = ({
             <Text size="xsmall" className="text-ui-fg-muted">
               {own
                 ? t("marketing.compose.preview.own", {
-                    channel: LABEL[platform],
+                    channel: MARKETING_POST_PLATFORM_LABEL[platform],
                   })
                 : t("marketing.compose.preview.shared")}
             </Text>
@@ -168,13 +166,14 @@ export const PostPreview: FC<PostPreviewProps> = ({
         )}
         {editing ? (
           <div className="flex flex-col gap-y-2">
-            <Textarea
-              rows={8}
-              aria-label={t("marketing.compose.preview.editLabel", {
-                channel: LABEL[platform],
+            <PlainTextEditor
+              label={t("marketing.compose.preview.editLabel", {
+                channel: MARKETING_POST_PLATFORM_LABEL[platform],
               })}
               value={own ?? text}
-              onChange={(event) => onVariant(platform, event.target.value)}
+              onChange={(value) => onVariant(platform, value)}
+              onBlur={() => {}}
+              className="[&_.ProseMirror]:min-h-40"
             />
             <div className="flex flex-wrap items-center gap-1">
               <SendRewriteActions
@@ -230,7 +229,7 @@ export const PostPreview: FC<PostPreviewProps> = ({
       {mine.map((problem) => (
         <Text key={problem.kind} size="small" className="text-ui-fg-error">
           {t(`marketing.compose.problems.${problem.kind}`, {
-            channel: LABEL[platform],
+            channel: MARKETING_POST_PLATFORM_LABEL[platform],
             max: limit.maxText,
           })}
         </Text>

@@ -250,12 +250,28 @@ describe("chatbot profile", () => {
 
     await client.callTool({
       name: "create_chatbot",
-      arguments: { ...BOT, type: "other" },
+      arguments: { ...BOT, type: "spa" },
     });
 
     expect(sent("chatbotClientControllerCreateV1")).toEqual({
       ...BOT,
+      type: "spa",
+    });
+  });
+
+  it("gives an Other chatbot the generic profile", async () => {
+    const client = await connect({ "x-api-key": KEY });
+
+    await client.callTool({
+      name: "create_chatbot",
+      arguments: { ...BOT, type: "other" },
+    });
+
+    const profile = { ...createProfile("other", "vi"), agentName: "Mộc" };
+    expect(sent("chatbotClientControllerCreateV1")).toMatchObject({
       type: "other",
+      agentProfile: profile,
+      followupRules: compileFollowupRules(profile),
     });
   });
 

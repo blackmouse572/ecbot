@@ -504,3 +504,124 @@ describe('ResendProvider sender address', () => {
         expect(from()).toBe('Ecbot <notification@ecbot.dev>');
     });
 });
+
+// #738: the receipt had been rendered by the code template, with
+// otp: 'verified' and an expiry equal to the send time.
+describe('ResendProvider.sendEmailVerified', () => {
+    const sendEmail = jest.fn();
+    const render = renderTemplate as jest.Mock;
+    const values: Record<string, any> = {
+        'email.fromEmail': 'Ecbot <noreply@ecbot.dev>',
+        'email.supportEmail': 'support@ecbot.dev',
+        'home.name': 'Ecbot',
+        'home.url': 'https://app.ecbot.dev',
+        'app.timezone': 'Asia/Ho_Chi_Minh',
+    };
+    const config = { get: (key: string) => values[key] } as any;
+    const provider = new ResendProvider(
+        { sendEmail } as any,
+        config,
+        new HelperDateService(config)
+    );
+    const props = () => render.mock.calls[0][1];
+
+    beforeEach(() => {
+        render.mockClear();
+        sendEmail.mockReset();
+        sendEmail.mockResolvedValue({ error: null });
+    });
+
+    it('renders the verified subject, never the code email with a fake code', async () => {
+        await provider.sendEmailVerified(
+            { name: 'Linh', email: 'linh@b.com' },
+            { reference: 'VER-1', language: 'en' }
+        );
+
+        expect(render).toHaveBeenCalledWith(
+            EmailSubject.EmailVerified,
+            expect.objectContaining({ name: 'Linh', reference: 'VER-1' })
+        );
+        expect(props()).not.toHaveProperty('otp');
+        expect(props()).not.toHaveProperty('expiredAt');
+        expect(sendEmail.mock.calls[0][0].subject).toBe(
+            'Your email is verified'
+        );
+    });
+
+    it('writes Vietnamese when the payload carries vi', async () => {
+        await provider.sendEmailVerified(
+            { name: 'Linh', email: 'linh@b.com' },
+            { reference: 'VER-1', language: 'vi' }
+        );
+
+        expect(props().language).toBe('vi');
+        expect(sendEmail.mock.calls[0][0].subject).toBe(
+            'Email của bạn đã được xác minh'
+        );
+    });
+
+    it('carries the support address', async () => {
+        await provider.sendEmailVerified(
+            { name: 'Linh', email: 'linh@b.com' },
+            { reference: 'VER-1' }
+        );
+
+        expect(props().supportEmail).toBe('support@ecbot.dev');
+    });
+});
+
+describe('ResendProvider language plumbing', () => {
+    const sendEmail = jest.fn();
+    const render = renderTemplate as jest.Mock;
+    const values: Record<string, any> = {
+        'email.fromEmail': 'Ecbot <noreply@ecbot.dev>',
+        'home.name': 'Ecbot',
+        'home.url': 'https://app.ecbot.dev',
+        'app.timezone': 'Asia/Ho_Chi_Minh',
+    };
+    const config = { get: (key: string) => values[key] } as any;
+    const provider = new ResendProvider(
+        { sendEmail } as any,
+        config,
+        new HelperDateService(config)
+    );
+    const user = { name: 'Linh', email: 'linh@b.com' };
+    const subject = () => sendEmail.mock.calls[0][0].subject;
+
+    beforeEach(() => {
+        render.mockClear();
+        sendEmail.mockReset();
+        sendEmail.mockResolvedValue({ error: null });
+    });
+
+    it('change password: Vietnamese subject and language', async () => {
+        await provider.sendChangePassword(user, { language: 'vi' });
+
+        expect(render.mock.calls[0][1].language).toBe('vi');
+        expect(subject()).toBe('Mật khẩu của bạn đã được thay đổi');
+    });
+
+    it('account banned: Vietnamese subject and language', async () => {
+        await provider.sendAccountBanned(user, { language: 'vi' });
+
+        expect(render.mock.calls[0][1].language).toBe('vi');
+        expect(subject()).toBe('Tài khoản của bạn đã bị tạm ngưng');
+    });
+
+    it('mobile verified: Vietnamese subject and language', async () => {
+        await provider.sendMobileNumberVerified(user, {
+            reference: 'VER-2',
+            mobileNumber: '+84123456789',
+            language: 'vi',
+        });
+
+        expect(render.mock.calls[0][1].language).toBe('vi');
+        expect(subject()).toBe('Số điện thoại của bạn đã được xác minh');
+    });
+
+    it('defaults to English with no language in the payload', async () => {
+        await provider.sendChangePassword(user);
+
+        expect(subject()).toBe('Your password was changed');
+    });
+});

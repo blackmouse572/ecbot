@@ -1,3 +1,4 @@
+import { PlainTextEditor } from "@/components/common/plain-text-editor";
 import { RouteFocusModal, useRouteModal } from "@/components/modals";
 import { KeyboundForm } from "@/components/utils/keybound-form";
 import { useAccounts } from "@/hooks/api/accounts";
@@ -15,7 +16,6 @@ import {
   Input,
   ProgressTabs,
   Text,
-  Textarea,
   toast,
   type ProgressStatus,
 } from "@medusajs/ui";
@@ -231,9 +231,11 @@ const SourceCreateForm = () => {
                           {t("customerSources.form.greeting")}
                         </Form.Label>
                         <Form.Control>
-                          <Textarea
-                            {...field}
-                            rows={3}
+                          <PlainTextEditor
+                            value={field.value ?? ""}
+                            onChange={field.onChange}
+                            onBlur={field.onBlur}
+                            label={t("customerSources.form.greeting")}
                             placeholder={t(
                               "customerSources.form.greetingPlaceholder",
                             )}

@@ -390,7 +390,7 @@ export class WorkspaceOwnerService implements IWorkspaceOwnerService {
         options?: IDatabaseCreateOptions,
         language?: string
     ): Promise<WorkspaceEntity> {
-        const { name, image, slug } = data;
+        const { name, image, avatarSeed, slug } = data;
         const em = options?.em || this.em;
 
         const entity = new WorkspaceEntity();
@@ -401,9 +401,14 @@ export class WorkspaceOwnerService implements IWorkspaceOwnerService {
         entity.slug =
             toWorkspaceSlug(slug || name) ||
             this.helperStringService.random(8).toLowerCase();
+        // An uploaded image wins over a chosen preset; with neither, the
+        // generated avatar is derived from the slug so every workspace starts
+        // with one.
         entity.avatar =
             image ||
-            this.helperAvatarService.generateWorkspaceAvatar(entity.slug);
+            this.helperAvatarService.generateWorkspaceAvatar(
+                avatarSeed || entity.slug
+            );
         entity.owner = em.getReference(UserEntity, owner.id);
         entity.invitationCode = this.helperStringService.random(
             WORKSPACE_INVITATION_CODE_LENGTH
@@ -698,7 +703,7 @@ export class WorkspaceOwnerService implements IWorkspaceOwnerService {
         data: WorkSpaceUpdateRequestDto,
         options?: IDatabaseUpdateOptions
     ) {
-        const { name, image, slug } = data;
+        const { name, image, avatarSeed, slug } = data;
         // The current slug may carry capitals from before slugs were
         // lowercased; only a changed slug has to be slug-safe.
         if (slug !== workspace.slug && !WORKSPACE_SLUG_PATTERN.test(slug)) {
@@ -708,7 +713,13 @@ export class WorkspaceOwnerService implements IWorkspaceOwnerService {
             });
         }
         workspace.name = name;
-        workspace.avatar = image || '';
+        // Keep the current avatar unless a new image was uploaded or a
+        // different preset was picked.
+        workspace.avatar =
+            image ||
+            (avatarSeed
+                ? this.helperAvatarService.generateWorkspaceAvatar(avatarSeed)
+                : workspace.avatar);
         workspace.slug = slug;
         return this.workSpaceRepository.updateEntity(
             { id: workspace.id },

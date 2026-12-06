@@ -1,5 +1,4 @@
 import {
-  BookOpen,
   CircleHalfSolid,
   EllipsisHorizontal,
   OpenRectArrowOut,
@@ -10,7 +9,6 @@ import { useTranslation } from "react-i18next";
 
 import { useLogout, useMe, useWorkspace } from "@/hooks/api";
 import { enterpriseUserSection } from "@/routes/enterprise.user-section";
-import { docsHomeUrl } from "@/libs/docs-url";
 import { Skeleton } from "@repo/ui/common-components";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -18,7 +16,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "../../../providers/theme-provider";
 
 export const UserMenu = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const location = useLocation();
   // Enterprise sections are workspace-scoped — the subscription badge reads the
   // current workspace — and the settings sidebar has no workspace in its URL, so
@@ -43,17 +41,6 @@ export const UserMenu = () => {
               <UserIcon className="text-ui-fg-subtle mr-2" />
               {t("app.menus.user.profileSettings")}
             </Link>
-          </DropdownMenu.Item>
-          <DropdownMenu.Separator />
-          <DropdownMenu.Item asChild>
-            <a
-              href={docsHomeUrl(i18n.language)}
-              target="_blank"
-              rel="noreferrer"
-            >
-              <BookOpen className="text-ui-fg-subtle mr-2" />
-              {t("app.menus.user.documentation")}
-            </a>
           </DropdownMenu.Item>
           <DropdownMenu.Separator />
           <ThemeToggle />
@@ -102,7 +89,7 @@ const UserBadge = () => {
             <Avatar
               size="xsmall"
               fallback={fallback}
-              src={user?.photo?.cdnUrl}
+              src={user?.photo?.cdnUrl ?? user?.avatar}
             />
           ) : (
             <Skeleton className="h-6 w-6 rounded-full" />
@@ -210,7 +197,9 @@ const UserItem = () => {
   const name = user.name;
   const email = user.email;
   const fallback = name ? name[0].toUpperCase() : email[0].toUpperCase();
-  const avatar = user.photo?.cdnUrl;
+  // The uploaded photo wins; otherwise show the avatar the API already
+  // generated (or the one the provider returned).
+  const avatar = user.photo?.cdnUrl ?? user.avatar;
 
   if (isError) {
     throw error;

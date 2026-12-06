@@ -1,9 +1,10 @@
+import { NoteTextarea } from "@/components/common/note-textarea";
 import { RouteDrawer, useRouteModal } from "@/components/modals";
 import { KeyboundForm } from "@/components/utils/keybound-form";
 import { useUpdateWorkspaceRole } from "@/hooks/api/workspace-roles";
 import { readApiError } from "@/libs/api-error";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Input, Textarea, toast } from "@medusajs/ui";
+import { Button, Input, toast } from "@medusajs/ui";
 import type { RoleGetResponseDto } from "@repo/client";
 import { Form } from "@repo/ui/common-components";
 import type { FC } from "react";
@@ -70,7 +71,7 @@ export const RoleEditForm: FC<RoleEditFormProps> = ({ role }) => {
               <Form.Item>
                 <Form.Label optional>{t("fields.description")}</Form.Label>
                 <Form.Control>
-                  <Textarea
+                  <NoteTextarea
                     {...field}
                     placeholder={t("roles.create.descriptionPlaceholder")}
                     rows={3}

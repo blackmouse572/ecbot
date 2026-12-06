@@ -245,7 +245,10 @@ export class AuthAdminController {
                 'email',
                 job,
                 typed
-                    ? { send: { email: user.email, name: user.name } }
+                    ? {
+                          send: { email: user.email, name: user.name },
+                          data: { language },
+                      }
                     : {
                           send: { email: user.email, name: user.name },
                           data: {

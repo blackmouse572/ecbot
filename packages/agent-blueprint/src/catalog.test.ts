@@ -1,21 +1,34 @@
 import { describe, expect, it } from "vitest";
 import { BUSINESS_TYPES, getBusinessType } from "./business-types";
 import {
-  ADDRESS_STYLE, COLLECT, FACTS, GOALS, RULES, promptOf,
+  ADDRESS_STYLE,
+  COLLECT,
+  FACTS,
+  GOALS,
+  RULES,
+  promptOf,
 } from "./libraries";
 import { PRESETS } from "./presets";
 
 const ids = (list: readonly { id: string }[]) => list.map((x) => x.id);
 
 describe("catalog", () => {
-  it("has 16 SMB and 5 personal types", () => {
-    expect(BUSINESS_TYPES.filter((t) => !t.personal)).toHaveLength(16);
+  it("has 18 SMB and 5 personal types", () => {
+    expect(BUSINESS_TYPES.filter((t) => !t.personal)).toHaveLength(18);
     expect(BUSINESS_TYPES.filter((t) => t.personal)).toHaveLength(5);
   });
 
   it("uses detailed mode for exactly the five high-stakes types", () => {
-    const detailed = BUSINESS_TYPES.filter((t) => t.mode === "detailed").map((t) => t.id).sort();
-    expect(detailed).toEqual(["education", "finance", "healthcare", "hotel", "real_estate"]);
+    const detailed = BUSINESS_TYPES.filter((t) => t.mode === "detailed")
+      .map((t) => t.id)
+      .sort();
+    expect(detailed).toEqual([
+      "education",
+      "finance",
+      "healthcare",
+      "hotel",
+      "real_estate",
+    ]);
   });
 
   it("gives every type a preset whose ids all exist in the libraries", () => {
@@ -31,7 +44,10 @@ describe("catalog", () => {
   });
 
   it("never uses an em dash in prompt text", () => {
-    const all = [...BUSINESS_TYPES.map((t) => t.promptLabel), ...[GOALS, RULES, FACTS, COLLECT].flat().map((x) => x.prompt)];
+    const all = [
+      ...BUSINESS_TYPES.map((t) => t.promptLabel),
+      ...[GOALS, RULES, FACTS, COLLECT].flat().map((x) => x.prompt),
+    ];
     all.forEach((text) => expect(text).not.toContain("—"));
   });
 

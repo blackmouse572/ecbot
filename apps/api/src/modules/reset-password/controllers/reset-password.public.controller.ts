@@ -253,7 +253,8 @@ export class ResetPasswordPublicController {
         )
         resetPassword: ResetPasswordEntity,
         @Body()
-        { newPassword }: ResetPasswordResetRequestDto
+        { newPassword }: ResetPasswordResetRequestDto,
+        @Headers('x-custom-lang') language?: string
     ): Promise<void> {
         let user = await this.userService.findOneById(resetPassword.user.id);
         if (!user) {
@@ -287,7 +288,10 @@ export class ResetPasswordPublicController {
                 .enqueue(
                     'email',
                     ENUM_SEND_EMAIL_PROCESS.CHANGE_PASSWORD,
-                    { send: { email: user.email, name: user.name } },
+                    {
+                        send: { email: user.email, name: user.name },
+                        data: { language },
+                    },
                     {
                         taskName: `${ENUM_SEND_EMAIL_PROCESS.CHANGE_PASSWORD}-${user.id}-${randomUUID()}`,
                     }

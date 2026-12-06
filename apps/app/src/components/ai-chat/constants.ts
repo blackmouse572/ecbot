@@ -24,6 +24,8 @@ export const BUILT_IN_TOOL_KINDS: Record<string, ToolKind> = {
   list_customer_fields: "customer",
   set_customer_field: "customer",
   update_customer_profile: "customer",
+  set_marketing_permission: "customer",
+  record_order: "customer",
   apply_customer_tag: "tag",
   remove_customer_tag: "tag",
   schedule_followup: "followup",
@@ -34,11 +36,16 @@ export const BUILT_IN_TOOL_KINDS: Record<string, ToolKind> = {
   search_knowledge: "knowledge",
 };
 
-// Motion for the chat (tool trace, text swaps, bubbles). Curves mirror the
-// `--ease-out` / `--ease-in-out` tokens in src/index.css. Durations run a
+// Built-in tools the trace names by what they do (chatbot.chat.trace.builtin.*)
+// instead of their code name. Mirrors SYSTEM_TOOL_NAMES in apps/ai, minus
+// load_skill, which shows the skill instead.
+export const BUILT_IN_TOOL_NAMES = new Set([
+  ...Object.keys(BUILT_IN_TOOL_KINDS).filter((name) => name !== "load_skill"),
+  "end_without_reply",
+]);
+
+// Motion for the chat (tool trace, text swaps, bubbles). Durations run a
 // little slower than the generic UI defaults: this is a calm, read-along view.
-export const CHAT_EASE_OUT = [0.23, 1, 0.32, 1] as const;
-export const CHAT_EASE_IN_OUT = [0.77, 0, 0.175, 1] as const;
 export const CHAT_SWAP_DURATION = 0.27;
 export const CHAT_SWAP_EXIT_DURATION = 0.2;
 export const CHAT_SHIFT_DURATION = 0.29;

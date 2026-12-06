@@ -43,8 +43,10 @@ export class ActivityService {
     ): Promise<ActivityEntity[]> {
         return this.activityRepository.find(
             {
-                user: userId,
                 ...(isObject(find) ? find : {}),
+                // The caller's own id always wins: a non-owner member may pass
+                // a `user` query filter, but never widen the scope past itself.
+                user: userId,
             },
             {
                 populate: ['by', 'by.role', 'by.country', 'user'],

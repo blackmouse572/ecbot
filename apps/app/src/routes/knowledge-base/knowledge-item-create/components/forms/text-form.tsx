@@ -1,4 +1,4 @@
-import { Textarea } from "@medusajs/ui";
+import { TipTapEditor } from "@/components/common/tiptap-editor";
 import { Form } from "@repo/ui/common-components";
 import type { FC } from "react";
 import type { UseFormReturn } from "react-hook-form";
@@ -23,10 +23,11 @@ export const TextForm: FC<TextFormProps> = ({ form }) => {
           <Form.Item>
             <Form.Label>{t("knowledge_item.content")}</Form.Label>
             <Form.Control>
-              <Textarea
-                {...field}
+              <TipTapEditor
+                value={field.value ?? ""}
+                onChange={field.onChange}
                 placeholder={t("knowledge_item.content_placeholder")}
-                rows={8}
+                className="w-full"
               />
             </Form.Control>
             <Form.ErrorMessage />

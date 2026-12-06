@@ -95,6 +95,8 @@ export function AccountLinkDoc(): MethodDecorator {
     return applyDecorators(
         Doc({
             summary: 'link an account',
+            description:
+                'Links the login and the Pages it manages. Anything another workspace already owns stays there: the request still succeeds, the free Pages connect, and the skipped accounts come back under `skippedPages` with the owning workspace name (its id is not exposed). When the login itself already belongs to another workspace, `id` is empty because no row was created here.',
         }),
         DocRequest({
             bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,

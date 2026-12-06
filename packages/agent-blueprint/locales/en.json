@@ -16,6 +16,7 @@
     "done": "All set. Activate your agent when you are happy with it.",
     "finish": "Activate agent",
     "finished": "Your agent is active and replies to customers on every channel linked to it. You can change any answer above.",
+    "viewAgent": "View agent",
     "tryAgent": "Talk with {{name}}",
     "yourAgent": "your agent",
     "promptTab": "Prompt",
@@ -68,14 +69,7 @@
     "customAddressMissing": "Fill in both words.",
     "activateNow": "Activate now",
     "activateLater": "Later",
-    "activateAsk": "Try your agent on the right. Activate it now so it starts replying to customers?",
-    "defaultsIntro": "Your agent has what it needs to reply to customers. How it talks uses the defaults for your business type, and you can change it any time in the agent's How it replies tab:",
-    "defaults": {
-      "addressStyle": "Address",
-      "replyLength": "Reply length",
-      "handoffWhen": "Passes the chat to you when",
-      "afterHours": "Outside opening hours"
-    }
+    "activateAsk": "Try your agent on the right. Activate it now so it starts replying to customers?"
   },
   "groups": {
     "identity": "About your business",
@@ -262,6 +256,10 @@
       "businessName": "Nắng Studio",
       "difference": "Natural-light studio, edited photos in 3 days, outfits included"
     },
+    "agency": {
+      "businessName": "Bright Media",
+      "difference": "We run your ads, page and content for 10% of ad spend, with a daily spend report"
+    },
     "health_foods": {
       "businessName": "Xanh Organic",
       "difference": "Certified organic products, clear origins, advice from a nutritionist"
@@ -280,6 +278,10 @@
     },
     "personal_crm": {
       "difference": "Remember birthdays, note how we met, remind me to follow up after 2 weeks"
+    },
+    "other": {
+      "businessName": "My Shop",
+      "difference": "Clear answers, confirm details before acting, hand off when unsure"
     }
   },
   "types": {
@@ -298,12 +300,14 @@
     "finance": "Insurance & finance",
     "home_services": "Home services & interior",
     "studio_events": "Photo studio & events",
+    "agency": "Agency & business services",
     "health_foods": "Health foods & supplements",
     "personal_scheduling": "Scheduling assistant",
     "personal_email": "Email assistant",
     "personal_tasks": "Tasks & reminders",
     "personal_research": "Research assistant",
-    "personal_crm": "Personal CRM"
+    "personal_crm": "Personal CRM",
+    "other": "Other"
   },
   "goals": {
     "answer_questions": "Answer questions about products and prices",

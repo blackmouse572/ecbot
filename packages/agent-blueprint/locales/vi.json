@@ -16,6 +16,7 @@
     "done": "Đã xong. Hãy kích hoạt agent khi bạn thấy hài lòng.",
     "finish": "Kích hoạt agent",
     "finished": "Agent đã được kích hoạt và sẽ trả lời khách trên mọi kênh được gắn với agent. Bạn có thể sửa bất kỳ câu trả lời nào ở trên.",
+    "viewAgent": "Xem agent",
     "tryAgent": "Trò chuyện với {{name}}",
     "yourAgent": "agent của bạn",
     "promptTab": "Prompt",
@@ -68,14 +69,7 @@
     "customAddressMissing": "Bạn điền đủ cả hai cách xưng hô nhé.",
     "activateNow": "Kích hoạt ngay",
     "activateLater": "Để sau",
-    "activateAsk": "Thử hỏi agent ở bên phải. Khi thấy ổn, kích hoạt để agent bắt đầu trả lời khách nhé?",
-    "defaultsIntro": "Agent đã đủ thông tin để trả lời khách. Cách trò chuyện mình để mặc định theo ngành, bạn đổi lúc nào cũng được ở tab Cách trả lời của agent:",
-    "defaults": {
-      "addressStyle": "Xưng hô",
-      "replyLength": "Độ dài",
-      "handoffWhen": "Chuyển cho bạn khi",
-      "afterHours": "Ngoài giờ"
-    }
+    "activateAsk": "Thử hỏi agent ở bên phải. Khi thấy ổn, kích hoạt để agent bắt đầu trả lời khách nhé?"
   },
   "groups": {
     "identity": "Về doanh nghiệp",
@@ -262,6 +256,10 @@
       "businessName": "Nắng Studio",
       "difference": "Studio ánh sáng tự nhiên, trả ảnh chỉnh sửa trong 3 ngày, có sẵn trang phục"
     },
+    "agency": {
+      "businessName": "Sao Việt Media",
+      "difference": "Lo trọn chạy ads, page và content, phí 10% ngân sách, báo cáo chi tiêu mỗi ngày"
+    },
     "health_foods": {
       "businessName": "Xanh Organic",
       "difference": "Sản phẩm hữu cơ có chứng nhận, rõ nguồn gốc, có chuyên gia dinh dưỡng tư vấn"
@@ -280,6 +278,10 @@
     },
     "personal_crm": {
       "difference": "Nhớ ngày sinh nhật, ghi lại nơi quen biết, nhắc tôi hỏi thăm sau 2 tuần"
+    },
+    "other": {
+      "businessName": "Cửa hàng của tôi",
+      "difference": "Trả lời rõ ràng, xác nhận thông tin trước khi làm, chuyển cho tôi khi chưa chắc"
     }
   },
   "types": {
@@ -298,12 +300,14 @@
     "finance": "Bảo hiểm & tài chính",
     "home_services": "Dịch vụ tại nhà & nội thất",
     "studio_events": "Studio ảnh & sự kiện",
+    "agency": "Agency & dịch vụ doanh nghiệp",
     "health_foods": "Thực phẩm chức năng",
     "personal_scheduling": "Trợ lý lịch hẹn",
     "personal_email": "Trợ lý email",
     "personal_tasks": "Công việc & nhắc nhở",
     "personal_research": "Trợ lý nghiên cứu",
-    "personal_crm": "CRM cá nhân"
+    "personal_crm": "CRM cá nhân",
+    "other": "Khác"
   },
   "goals": {
     "answer_questions": "Trả lời câu hỏi về sản phẩm và giá",

@@ -1,3 +1,4 @@
+import { EASE_IN_OUT, EASE_OUT } from "@/libs/motion";
 import type { ChatToolCall } from "@/types/chat-message";
 import { clx } from "@medusajs/ui";
 import {
@@ -10,8 +11,6 @@ import { type FC, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   CHAT_COLLAPSE_DURATION,
-  CHAT_EASE_IN_OUT,
-  CHAT_EASE_OUT,
   CHAT_SHIFT_DURATION,
   TOOL_STEP_ICONS,
   TRACE_ICON,
@@ -124,7 +123,7 @@ export const ToolTrace: FC<Props> = ({
         <TextSwap text={label} />{" "}
         <motion.span
           layout={reduce ? false : "position"}
-          transition={{ duration: CHAT_SHIFT_DURATION, ease: CHAT_EASE_IN_OUT }}
+          transition={{ duration: CHAT_SHIFT_DURATION, ease: EASE_IN_OUT }}
           className="text-ui-fg-muted shrink-0"
         >
           <IconChevronDown
@@ -153,7 +152,7 @@ export const ToolTrace: FC<Props> = ({
             exit={{ height: 0, opacity: 0 }}
             transition={{
               duration: reduce ? 0 : CHAT_COLLAPSE_DURATION,
-              ease: CHAT_EASE_OUT,
+              ease: EASE_OUT,
             }}
           >
             {knowledgeCount ? (

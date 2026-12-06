@@ -197,7 +197,10 @@ describe('AuthAdminController.updatePassword', () => {
             expect(enqueue).toHaveBeenCalledWith(
                 'email',
                 ENUM_SEND_EMAIL_PROCESS.CHANGE_PASSWORD,
-                { send: { email: 'a@b.com', name: 'A' } },
+                {
+                    send: { email: 'a@b.com', name: 'A' },
+                    data: { language: undefined },
+                },
                 expect.anything()
             );
             expect(JSON.stringify(enqueue.mock.calls)).not.toContain(

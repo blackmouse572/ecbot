@@ -1,3 +1,4 @@
+import { NoteTextarea } from "@/components/common/note-textarea";
 import { InformationCircle, Trash } from "@medusajs/icons";
 import {
   Button,
@@ -9,7 +10,6 @@ import {
   Select,
   Switch,
   Text,
-  Textarea,
   Tooltip,
   clx,
 } from "@medusajs/ui";
@@ -621,7 +621,7 @@ export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
                 <Label size="xsmall" className="text-ui-fg-subtle mb-1 block">
                   {t("tools.schemaEditor.descriptionLabel")}
                 </Label>
-                <Textarea
+                <NoteTextarea
                   rows={2}
                   value={row.description ?? ""}
                   onChange={(e) =>
@@ -659,7 +659,7 @@ export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
         </div>
       ) : (
         <div className="flex flex-col gap-y-1">
-          <Textarea
+          <NoteTextarea
             rows={10}
             className="font-mono text-xs"
             value={jsonText}

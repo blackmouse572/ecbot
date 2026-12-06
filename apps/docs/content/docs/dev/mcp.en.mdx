@@ -1,7 +1,9 @@
 ---
 title: Ecbot MCP Server
-description: Connect Claude Code, Codex or Cursor to your workspace with an API key, so an AI assistant can manage your agents, knowledge, chats and customers.
+description: Connect Claude Code, Codex, Claude or Cursor to your workspace by signing in once, so an AI assistant can manage your agents, chats and customers.
 faq:
+  - q: Do I need to create an API key?
+    a: No. Add the server address to your assistant and sign in to Ecbot, which creates a key for each workspace you allow. API keys are only needed for scripts or assistants that can't sign in.
   - q: What can the assistant do with my API key?
     a: What the person who created the key can do in the app, right now. Keys are created by the workspace owner, or by a member whose role has the API key permission (the built-in Admin role has it by default).
   - q: Is it safe to give an AI assistant my API key?
@@ -12,9 +14,62 @@ faq:
     a: Yes, right away, as if the key's creator sent it from Conversations. Most assistants ask you to confirm before they call a tool that sends or deletes something.
 ---
 
-The Ecbot MCP Server lets an AI assistant such as Claude Code, Codex or Cursor work in your workspace. Connect it with an API key, then ask in plain words: "list the chats that need me", "add our new return policy to the knowledge base" or "tag this customer VIP". The assistant can do what the key's creator can do in the app.
+The Ecbot MCP Server lets an AI assistant such as Claude Code, Codex, Claude or Cursor work in your workspace. Add the server address, sign in to Ecbot once, then ask in plain words: "list the chats that need me", "add our new return policy to the knowledge base" or "tag this customer VIP". The assistant can do exactly what you can do.
 
-## Create an API key
+## Connect your assistant
+
+The quickest way is to paste this into your assistant:
+
+```text
+Connect the Ecbot MCP server at https://mcp.ecbot.dev/mcp and sign me in.
+```
+
+Or add the server address `https://mcp.ecbot.dev/mcp` yourself, as below. There is no key to copy: your browser opens Ecbot for you to sign in.
+
+### Claude Code
+
+```bash
+claude mcp add --transport http --scope user ecbot https://mcp.ecbot.dev/mcp
+```
+
+Then type `/mcp` in Claude Code, pick **ecbot** and sign in.
+
+### Claude and Claude Desktop
+
+Open **Settings**, choose **Connectors**, then **Add custom connector**, and paste `https://mcp.ecbot.dev/mcp`.
+
+### Codex
+
+```bash
+codex mcp add ecbot --url https://mcp.ecbot.dev/mcp
+codex mcp login ecbot
+```
+
+### Cursor and other clients
+
+Add the server address in your assistant's MCP settings, such as Cursor's `mcp.json`, and choose to sign in when it asks:
+
+```json
+{
+  "mcpServers": {
+    "ecbot": { "url": "https://mcp.ecbot.dev/mcp" }
+  }
+}
+```
+
+### Sign in and choose workspaces
+
+Your browser opens Ecbot. Sign in as usual, tick the workspaces the assistant may work in, and choose **Allow**. You only see workspaces where your role can create API keys.
+
+The assistant starts in the first workspace you ticked. To change, just say so, for example "switch to Lumi Spa".
+
+Each workspace you allow gets an API key named after the assistant, such as "Claude Code (MCP)", in **Workspace settings** under **API keys**. Delete that key to stop the assistant working in that workspace. An assistant you use every week never has to sign in again; after 30 days unused, it asks you to sign in again.
+
+## Use an API key
+
+For scripts, servers without a browser, or assistants that can't sign in yet, connect with an API key.
+
+### Create an API key
 
 The workspace owner can create API keys, and so can any member whose role has the API key permission. The built-in **Admin** role has it by default; the built-in **Member** role doesn't, and the owner can add it to any custom role in **Roles**. Members without it see the page with a note to ask the owner or an admin.
 
@@ -61,18 +116,18 @@ Choose **Create API key**, give the key a name such as "Claude Code", and choose
 
 If a key leaks, open its menu (**...**) and choose **Rotate secret**: the old secret stops working right away. **Delete** revokes the key for good. You see these only if your role allows them.
 
-## Connect your assistant
+### Connect with an API key
 
 The server address is `https://mcp.ecbot.dev/mcp`. Your assistant sends the key with every request, as an `x-api-key` header or as a bearer token. Replace `YOUR_KEY` below with the value you copied.
 
-### Claude Code
+#### Claude Code
 
 ```bash
 claude mcp add --transport http --scope user ecbot https://mcp.ecbot.dev/mcp \
   --header "x-api-key: YOUR_KEY"
 ```
 
-### Codex
+#### Codex
 
 ```bash
 export ECBOT_API_KEY="YOUR_KEY"
@@ -80,7 +135,7 @@ codex mcp add ecbot --url https://mcp.ecbot.dev/mcp \
   --bearer-token-env-var ECBOT_API_KEY
 ```
 
-### Cursor and other clients
+#### Cursor and other clients
 
 Clients set up with a JSON file, such as Cursor's `mcp.json`, take the address and a header:
 

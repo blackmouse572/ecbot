@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { BUSINESS_TYPES } from "./business-types";
-import { createProfile } from "./profile";
+import { createProfile, type AgentProfile } from "./profile";
 import { allTranslationKeys, buildQuestionGroups, newAgentQuestionGroups, readAnswer, writeAnswer } from "./questions";
 
-const ids = (p: ReturnType<typeof createProfile>) =>
+const ids = (p: AgentProfile) =>
   buildQuestionGroups(p).flatMap((g) => g.questions.map((q) => q.id));
 
-const question = (p: ReturnType<typeof createProfile>, id: string) =>
+const question = (p: AgentProfile, id: string) =>
   buildQuestionGroups(p).flatMap((g) => g.questions).find((q) => q.id === id)!;
 
 describe("buildQuestionGroups", () => {
@@ -112,7 +112,7 @@ describe("buildQuestionGroups", () => {
   });
 
   it("offers personal goals to personal types and business goals to SMB types", () => {
-    const goalsQ = (p: ReturnType<typeof createProfile>) =>
+    const goalsQ = (p: AgentProfile) =>
       buildQuestionGroups(p).flatMap((g) => g.questions).find((q) => q.id === "goals")!;
     expect(goalsQ(createProfile("beauty", "vi")).choices!.map((c) => c.value)).not.toContain("manage_schedule");
     expect(goalsQ(createProfile("personal_tasks", "en")).choices!.map((c) => c.value)).toContain("track_tasks");
@@ -188,20 +188,23 @@ describe("allTranslationKeys", () => {
   });
 });
 
-// Agent v2: a new agent is asked only what the owner alone knows. The
-// full-vs-short reply test (2026-11-17) found replies as good as the full
-// builder's once every fact is answered; behaviour keeps the preset.
+// Agent v2's short set left out how the agent talks, which made new agents
+// reply badly; a new agent now asks every question, channels last.
 describe("newAgentQuestionGroups", () => {
-  const asked = (p: ReturnType<typeof createProfile>) =>
+  const asked = (p: AgentProfile) =>
     newAgentQuestionGroups(p).map((g) => [g.id, g.questions.map((q) => q.id)]);
 
-  it("asks about the business, every fact, then where it replies", () => {
+  it("asks about the business, every fact, how it talks, then where it replies", () => {
     expect(asked(createProfile("cosmetics", "vi"))).toEqual([
-      ["identity", ["businessType", "businessName", "agentName", "goals", "difference"]],
+      ["identity", ["businessType", "businessName", "agentName", "goals"]],
       ["facts", [
         "facts.skin_types", "facts.authenticity", "openingHours",
         "facts.shipping_fee", "facts.return_policy", "facts.payment_methods",
       ]],
+      ["essence", ["greeting", "difference", "personality", "formality"]],
+      ["process", ["collect", "handoffWhen", "placedOrders"]],
+      ["rules", ["rules", "unsure"]],
+      ["interaction", ["replyLength", "emoji", "addressStyle", "followUpQuestions", "afterHours"]],
       ["activate", ["channels"]],
     ]);
   });
@@ -217,15 +220,18 @@ describe("newAgentQuestionGroups", () => {
 
   it("leaves out channels and opening hours for a personal assistant", () => {
     expect(asked(createProfile("personal_scheduling", "en"))).toEqual([
-      ["identity", ["businessType", "businessName", "agentName", "goals", "difference"]],
+      ["identity", ["businessType", "businessName", "agentName", "goals"]],
       ["facts", ["facts.working_hours", "facts.priorities"]],
+      ["essence", ["greeting", "difference", "personality", "formality"]],
+      ["rules", ["rules", "unsure"]],
+      ["interaction", ["replyLength", "emoji", "followUpQuestions"]],
     ]);
   });
 
-  it("asks nothing about behaviour", () => {
+  it("asks how the agent talks", () => {
     const ids = newAgentQuestionGroups(createProfile("beauty", "vi")).flatMap((g) => g.questions.map((q) => q.id));
     for (const id of ["greeting", "personality", "formality", "collect", "handoffWhen", "rules", "unsure", "replyLength", "addressStyle", "afterHours"]) {
-      expect(ids).not.toContain(id);
+      expect(ids).toContain(id);
     }
   });
 });

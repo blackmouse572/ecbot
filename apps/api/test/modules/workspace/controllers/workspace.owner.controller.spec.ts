@@ -260,7 +260,8 @@ describe('WorkspaceController — avatar upload key shape (Task 14)', () => {
         );
         mockUserService.findOneById.mockResolvedValue({ id: 'owner-1' });
         mockAwsS3Service.putItem.mockResolvedValue({
-            completedUrl: 'https://cdn.example.com/avatar.png',
+            completedUrl: 'https://bucket.s3.example.com/avatar.png',
+            cdnUrl: 'https://public.example.com/avatar.png',
         });
         mockWorkSpaceService.create.mockResolvedValue({ id: 'ws-1' });
         mockWorkSpaceService.mapGet.mockReturnValue({ id: 'ws-1' });
@@ -317,6 +318,23 @@ describe('WorkspaceController — avatar upload key shape (Task 14)', () => {
         expect(result).toEqual({ data: { id: 'ws-1' } });
     });
 
+    it('createWorkSpace stores the public CDN link, not the bucket S3 host', async () => {
+        await controller.createWorkSpace(
+            'owner-1',
+            { name: 'Acme' } as any,
+            image
+        );
+
+        expect(mockWorkSpaceService.create).toHaveBeenCalledWith(
+            { id: 'owner-1' },
+            expect.objectContaining({
+                image: 'https://public.example.com/avatar.png',
+            }),
+            undefined,
+            undefined
+        );
+    });
+
     it('updateWorkSpace keys the upload under workspace/{id}/<uuid>.<ext>, never the raw originalname', async () => {
         const workspace = { id: 'ws-1', owner: { id: 'owner-1' } } as any;
 
@@ -332,5 +350,66 @@ describe('WorkspaceController — avatar upload key shape (Task 14)', () => {
 
         expect(call.key).toMatch(/^workspace\/owner-1\/[0-9a-f-]{36}\.png$/);
         expect(call.key).not.toContain('evil');
+        expect(mockWorkSpaceService.update).toHaveBeenCalledWith(
+            workspace,
+            expect.objectContaining({
+                image: 'https://public.example.com/avatar.png',
+            })
+        );
+    });
+
+    it('updateWorkSpace passes no image when nothing was uploaded, so a preset or the current avatar is kept', async () => {
+        const workspace = { id: 'ws-1', owner: { id: 'owner-1' } } as any;
+
+        await controller.updateWorkSpace(
+            'owner-1',
+            { name: 'Acme', slug: 'acme', avatarSeed: 'aurora' } as any,
+            workspace,
+            undefined
+        );
+
+        expect(mockAwsS3Service.putItem).not.toHaveBeenCalled();
+        expect(mockWorkSpaceService.update).toHaveBeenCalledWith(
+            workspace,
+            {
+                name: 'Acme',
+                slug: 'acme',
+                avatarSeed: 'aurora',
+                image: undefined,
+            }
+        );
+    });
+
+    it('updateWorkSpace records the previous values in the activity old block', async () => {
+        const workspace = {
+            id: 'ws-1',
+            name: 'Old',
+            slug: 'old',
+            avatar: 'https://cdn.example.com/old.png',
+            owner: { id: 'owner-1' },
+        } as any;
+
+        await controller.updateWorkSpace(
+            'owner-1',
+            { name: 'New', slug: 'new' } as any,
+            workspace,
+            undefined
+        );
+
+        expect(
+            mockActivityService.createByUserWithWorkspace
+        ).toHaveBeenCalledWith(
+            expect.anything(),
+            workspace,
+            expect.objectContaining({
+                metadata: expect.objectContaining({
+                    old: expect.objectContaining({
+                        name: 'Old',
+                        slug: 'old',
+                        avatar: 'https://cdn.example.com/old.png',
+                    }),
+                }),
+            })
+        );
     });
 });

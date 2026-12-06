@@ -1,4 +1,5 @@
-import { Badge, Button, Input, Select, Textarea } from "@medusajs/ui";
+import { NoteTextarea } from "@/components/common/note-textarea";
+import { Badge, Button, Input, Select } from "@medusajs/ui";
 import { Form } from "@repo/ui/common-components";
 import { useState, type FC, type ReactNode } from "react";
 import type { ToolTestResult } from "@/hooks/api/tools";
@@ -208,7 +209,7 @@ export const HttpToolForm: FC<HttpToolFormProps> = ({
             <Form.Item>
               <Form.Label>{t("tools.form.description")}</Form.Label>
               <Form.Control>
-                <Textarea
+                <NoteTextarea
                   {...field}
                   rows={3}
                   placeholder={t("tools.form.descriptionPlaceholder")}
@@ -471,7 +472,7 @@ export const HttpToolForm: FC<HttpToolFormProps> = ({
               <label className="txt-compact-small text-ui-fg-subtle">
                 {t("tools.test.argsLabel")}
               </label>
-              <Textarea
+              <NoteTextarea
                 value={testArgsText}
                 onChange={(e) => {
                   setTestArgsText(e.target.value);

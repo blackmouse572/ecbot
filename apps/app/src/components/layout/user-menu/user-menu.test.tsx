@@ -3,10 +3,18 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const current = vi.hoisted(() => ({
   workspace: undefined as { slug: string } | undefined,
+}));
+const me = vi.hoisted(() => ({
+  user: { name: "Ada", email: "ada@example.com" } as {
+    name: string;
+    email: string;
+    avatar?: string;
+    photo?: { cdnUrl?: string };
+  },
 }));
 
 // Mirrors the enterprise sidebar sections (the subscription badge): they read
@@ -21,7 +29,7 @@ vi.mock("@/routes/enterprise.user-section", () => ({
 
 vi.mock("@/hooks/api", () => ({
   useMe: () => ({
-    user: { name: "Ada", email: "ada@example.com" },
+    user: me.user,
     isPending: false,
     isError: false,
   }),
@@ -33,7 +41,62 @@ vi.mock("../../../providers/theme-provider", () => ({
   useTheme: () => ({ theme: "light", setTheme: vi.fn() }),
 }));
 
+// Radix only mounts the avatar image after it loads, which never happens in
+// jsdom; render the src directly so the test can assert it.
+vi.mock("@medusajs/ui", async () => {
+  const actual =
+    await vi.importActual<typeof import("@medusajs/ui")>("@medusajs/ui");
+
+  return {
+    ...actual,
+    Avatar: ({ src, fallback }: { src?: string; fallback?: string }) =>
+      src ? <img src={src} alt="" /> : <span>{fallback}</span>,
+  };
+});
+
 import { UserMenu } from "./user-menu";
+
+beforeEach(() => {
+  me.user = { name: "Ada", email: "ada@example.com" };
+});
+
+describe("UserMenu avatar", () => {
+  const renderMenu = () =>
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <UserMenu />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+
+  it("shows the user's avatar when there is no uploaded photo", () => {
+    me.user = {
+      name: "Ada",
+      email: "ada@example.com",
+      avatar: "https://cdn.example.com/ada.png",
+    };
+    const { container } = renderMenu();
+
+    expect(container.querySelector("img")?.getAttribute("src")).toBe(
+      "https://cdn.example.com/ada.png",
+    );
+  });
+
+  it("prefers the uploaded photo over the avatar", () => {
+    me.user = {
+      name: "Ada",
+      email: "ada@example.com",
+      avatar: "https://cdn.example.com/ada.png",
+      photo: { cdnUrl: "https://cdn.example.com/photo.png" },
+    };
+    const { container } = renderMenu();
+
+    expect(container.querySelector("img")?.getAttribute("src")).toBe(
+      "https://cdn.example.com/photo.png",
+    );
+  });
+});
 
 describe("UserMenu enterprise sections", () => {
   it("stays unmounted where the URL carries no workspace", () => {
@@ -76,7 +139,7 @@ describe("UserMenu items", () => {
     await user.click(screen.getByRole("button", { name: /Ada/ }));
   };
 
-  it("links to account settings and the Ecbot docs, with no changelog", async () => {
+  it("keeps only account settings and theme, with no changelog", async () => {
     current.workspace = { slug: "kunmart" };
 
     await openMenu();
@@ -84,9 +147,7 @@ describe("UserMenu items", () => {
     expect(
       screen.getByRole("menuitem", { name: "Account settings" }),
     ).toHaveAttribute("href", "/settings/profile");
-    expect(
-      screen.getByRole("menuitem", { name: "Documentation" }),
-    ).toHaveAttribute("href", "https://ecbot.dev/en/docs");
+    expect(screen.getByRole("menuitem", { name: "Theme" })).toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: "What's New" })).toBeNull();
     expect(
       screen.queryByRole("menuitem", { name: "Workspace settings" }),

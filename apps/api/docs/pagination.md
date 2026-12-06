@@ -101,7 +101,7 @@ The pagination pipes transform raw HTTP query parameters into MongoDB query oper
 - **PaginationSearchPipe**: Processes search parameters and converts them into MongoDB `$or` queries with `$regex` operators for searching across multiple fields
 - **PaginationPagingPipe**: Transforms pagination parameters (page, perPage) into MongoDB's `limit` and `skip` operators via the `_limit` and `_offset` properties
 - **PaginationOrderPipe**: Converts sorting parameters into MongoDB's sort syntax using the `sort()` method
-- **PaginationFilterEqualPipe**: Creates exact match queries using MongoDB's equality operator (`field: value`)
+- **PaginationFilterEqualPipe**: Creates exact match queries as `{ field: { $eq: value } }`; `{ raw: true }` returns the bare value instead
 - **PaginationFilterNotEqualPipe**: Creates not-equal queries using MongoDB's `$ne` operator
 - **PaginationFilterStringContainPipe**: Generates string containment queries using MongoDB's `$regex` operator with case-insensitive matching
 - **PaginationFilterInBooleanPipe**: Creates boolean array inclusion queries using MongoDB's `$in` operator for boolean values

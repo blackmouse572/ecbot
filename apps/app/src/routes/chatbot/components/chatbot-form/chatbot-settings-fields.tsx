@@ -1,4 +1,5 @@
-import { Input, Textarea } from "@medusajs/ui";
+import { TipTapEditor } from "@/components/common/tiptap-editor";
+import { Input } from "@medusajs/ui";
 import { Form, SingleAccordion, SwitchBox } from "@repo/ui/common-components";
 import { useFormContext } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -77,12 +78,11 @@ export function ChatbotSettingsFields() {
             </Form.Label>
             <Form.Hint>{t("chatbot.create.followupRulesHint")}</Form.Hint>
             <Form.Control>
-              <Textarea
-                {...field}
+              <TipTapEditor
                 value={field.value ?? ""}
+                onChange={field.onChange}
                 placeholder={t("chatbot.create.followupRulesPlaceholder")}
-                rows={3}
-                className="w-full resize-none"
+                className="w-full"
               />
             </Form.Control>
             <Form.ErrorMessage />
@@ -132,14 +132,13 @@ export function ChatbotSettingsFields() {
               {t("chatbot.create.guardrailCustomInstructionHint")}
             </Form.Hint>
             <Form.Control>
-              <Textarea
-                {...field}
+              <TipTapEditor
                 value={field.value ?? ""}
+                onChange={field.onChange}
                 placeholder={t(
                   "chatbot.create.guardrailCustomInstructionPlaceholder",
                 )}
-                rows={3}
-                className="w-full resize-none"
+                className="w-full"
               />
             </Form.Control>
             <Form.ErrorMessage />

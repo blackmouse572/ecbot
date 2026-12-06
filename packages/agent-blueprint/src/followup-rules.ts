@@ -28,7 +28,7 @@ const BOOKING_NAMES: Partial<Record<BusinessTypeId, string>> = {
 };
 
 // Bigger decisions: an undecided customer gets a day, not a few hours.
-const CONSIDERED: readonly BusinessTypeId[] = ["real_estate", "finance", "education", "travel", "automotive", "studio_events", "hotel"];
+const CONSIDERED: readonly BusinessTypeId[] = ["agency", "real_estate", "finance", "education", "travel", "automotive", "studio_events", "hotel"];
 
 /**
  * The follow-up rules to save with a changed profile: they follow the

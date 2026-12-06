@@ -250,12 +250,12 @@ One-off data scripts that must run on a live database (deploys run no CLI) live 
 - `GET /v1/admin/maintenance/scripts`: each script, whether it can do a dry run, and its last run.
 - `POST /v1/admin/maintenance/scripts/:script/run` with `{ "dryRun": true }` or `{}`.
 
-| Script                        | What it does                                                                             | Dry run |
-| ----------------------------- | ---------------------------------------------------------------------------------------- | ------- |
-| `account-webhook-resubscribe` | Subscribes connected Facebook Pages and Instagram accounts to the current webhook fields | no      |
-| `account-token-reencrypt`     | Re-encrypts account platform tokens into the `v1:` envelope                              | yes     |
-| `rag-private-bucket`          | Moves RAG files from the public bucket to the private bucket                             | yes     |
-| `builtin-skill`               | Adds missing built-in skill templates (`BUILTIN_SKILLS`)                                 | no      |
+| Script                        | What it does                                                                                                                                            | Dry run |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| `account-webhook-resubscribe` | Subscribes connected Facebook Pages and Instagram accounts to the current webhook fields                                                                | no      |
+| `account-token-reencrypt`     | Re-encrypts account platform tokens into the `v1:` envelope                                                                                             | yes     |
+| `rag-private-bucket`          | Moves RAG files from the public bucket to the private bucket                                                                                            | yes     |
+| `builtin-skill`               | Adds missing built-in skill templates (`BUILTIN_SKILLS`) and refreshes the ones nobody edited or deleted (`updatedBy` null) to their current definition | no      |
 
 A run happens inside the request (Cloud Run allows 600s), one at a time per script (Redis lock), and is logged as an activity (subject `UTILITIES`, action `manage`). Every script must be safe to run again, so a run cut off by the timeout finishes on the next press. To add one, implement `IMaintenanceScript`, add the key to `ENUM_MAINTENANCE_SCRIPT`, list the class in `SCRIPTS` in `maintenance.module.ts`, and add its title in the admin app.
 

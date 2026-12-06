@@ -15,7 +15,7 @@ import { enterpriseSettingsNavItems } from "@/routes/enterprise.settings";
 
 import { type INavItem, NavItem, Shell } from "@repo/ui/layout";
 import { UserMenu } from "../user-menu";
-import { NotificationMenu } from "../notification-menu/notification-menu";
+import { TopbarActions } from "../topbar-actions/topbar-actions";
 import { WorkspaceSwitcher } from "../workspace-switcher";
 import { WorkspaceLoadFailed } from "./workspace-load-failed";
 import { WorkspaceNotFound } from "./workspace-not-found";
@@ -71,7 +71,7 @@ export const WorkspaceSettingsLayout = () => {
         title: t("app.nav.accessibility.title"),
         description: t("app.nav.accessibility.description"),
       }}
-      topbarActions={<NotificationMenu />}
+      topbarActions={<TopbarActions />}
     >
       <WorkspaceSettingsSidebar />
     </Shell>

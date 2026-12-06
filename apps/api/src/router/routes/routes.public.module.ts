@@ -1,3 +1,5 @@
+import { ClientCredentialMcpPublicController } from 'src/modules/client-credential/controllers/client-credential.mcp.public.controller';
+import { ClientCredentialModule } from 'src/modules/client-credential/client-credential.module';
 import { ConversationModule } from '@app/modules/conversation/conversation.module';
 import { ConversationRepositoryModule } from '@app/modules/conversation/repository/conversation.repository.module';
 import { AccountModule } from '@app/modules/account/account.module';
@@ -37,6 +39,7 @@ import { CloudTasksQueueModule } from 'src/worker/cloud-tasks-queue.module';
 
 @Module({
     controllers: [
+        ClientCredentialMcpPublicController,
         HelloPublicController,
         AuthPublicController,
         ResetPasswordPublicController,
@@ -53,6 +56,7 @@ import { CloudTasksQueueModule } from 'src/worker/cloud-tasks-queue.module';
     providers: [],
     exports: [],
     imports: [
+        ClientCredentialModule,
         HealthModule,
         RequestsModule,
         WorkSpaceModule,

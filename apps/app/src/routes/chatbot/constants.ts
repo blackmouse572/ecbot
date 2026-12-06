@@ -165,8 +165,8 @@ export const CHATBOT_TYPE_CONFIG: Record<
   },
   other: {
     label: i18n.t("chatbot.list.columns.typeOptions.other"),
-    color: "grey",
-    icon: "IconDots", // Tabler: Dots
+    color: "purple",
+    icon: "IconCategory", // Tabler: Category
   },
   cosmetics: {
     label: i18n.t("agentBuilder.types.cosmetics"),
@@ -187,6 +187,11 @@ export const CHATBOT_TYPE_CONFIG: Record<
     label: i18n.t("agentBuilder.types.studio_events"),
     color: "purple",
     icon: "IconCamera",
+  },
+  agency: {
+    label: i18n.t("agentBuilder.types.agency"),
+    color: "blue",
+    icon: "IconSpeakerphone",
   },
   health_foods: {
     label: i18n.t("agentBuilder.types.health_foods"),

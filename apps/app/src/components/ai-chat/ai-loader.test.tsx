@@ -4,14 +4,16 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 const reducedMotion = vi.hoisted(() => ({ value: false }));
 
 vi.mock("motion/react", async () => {
-  const actual = await vi.importActual<typeof import("motion/react")>("motion/react");
+  const actual =
+    await vi.importActual<typeof import("motion/react")>("motion/react");
   return { ...actual, useReducedMotion: () => reducedMotion.value };
 });
 
 import { BuildingLoader } from "./ai-loader";
 
 // The pixel grid cycles its pattern on an 800ms interval.
-const patternTimers = (spy: ReturnType<typeof vi.spyOn>) => spy.mock.calls.filter((call) => call[1] === 800);
+const patternTimers = (spy: ReturnType<typeof vi.spyOn>) =>
+  spy.mock.calls.filter((call) => call[1] === 800);
 
 describe("BuildingLoader", () => {
   afterEach(() => {

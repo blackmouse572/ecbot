@@ -12,6 +12,8 @@ import { registerMarketingPostTools } from "./tools/marketing-posts";
 import { registerPlanTools } from "./tools/plan";
 import { registerSkillTools } from "./tools/skills";
 import { registerWorkspaceToolTools } from "./tools/workspace-tools";
+import { registerWorkspaceTools } from "./tools/workspaces";
+import type { WorkspaceSession } from "./session";
 import type { Allows, ApiOptions } from "./tools/shared";
 
 // One server per request, bound to the caller's key. The key travels with
@@ -20,10 +22,13 @@ import type { Allows, ApiOptions } from "./tools/shared";
 //
 // A tools/list asks the API once what the key may do and lists only those
 // tools. Any other request registers every tool and skips the lookup: the
-// API checks each call anyway.
+// API checks each call anyway. An OAuth sign-in holds a key per workspace:
+// its list is what any of them may do, since the agent can switch between
+// them without listing again, and the API refuses what the active one can't.
 export async function createEcbotServer(
   apiKey: string,
   listingTools: boolean,
+  session?: WorkspaceSession,
 ): Promise<McpServer> {
   // Declared up front so a key that may use no tool gets an empty list, not
   // "Method not found".
@@ -40,7 +45,10 @@ export async function createEcbotServer(
     fetchOptions: { cache: "no-store" },
   };
 
-  const permissions = listingTools ? await findPermissions(api) : undefined;
+  const keys = session ? session.workspaces.map((w) => w.apiKey) : [apiKey];
+  const permissions = listingTools
+    ? await findAllPermissions(api, keys)
+    : undefined;
   const allows: Allows = (subject, action) =>
     !permissions ||
     permissions.some((p) => p.subject === subject && p.action.includes(action));
@@ -56,13 +64,21 @@ export async function createEcbotServer(
   registerMarketingPostTools(server, api, allows);
   registerAnalyticsTools(server, api, allows);
   registerPlanTools(server, api, allows);
+  if (session) registerWorkspaceTools(server, session);
 
   return server;
 }
 
-// Undefined when the API can't say (a wrong key, an outage): every tool is
-// then listed, and each call reports the API's own error.
-async function findPermissions(api: ApiOptions) {
-  const { data } = await clientCredentialClientControllerMeV1(api);
-  return data?.data?.permissions;
+// Undefined when the API can't say for any key (a wrong key, an outage):
+// every tool is then listed, and each call reports the API's own error.
+async function findAllPermissions(api: ApiOptions, keys: string[]) {
+  const found = await Promise.all(
+    keys.map((auth) =>
+      clientCredentialClientControllerMeV1({ ...api, auth }).then(
+        ({ data }) => data?.data?.permissions,
+      ),
+    ),
+  );
+  const known = found.filter((p) => p !== undefined);
+  return known.length > 0 ? known.flat() : undefined;
 }

@@ -420,6 +420,10 @@ export type WorkSpaceCreateRequestDto = {
      * Image file to upload
      */
     image?: Blob | File;
+    /**
+     * Seed of a system-generated avatar preset. Ignored when an image is uploaded.
+     */
+    avatarSeed?: string;
 };
 
 export type WorkSpaceUpdateRequestDto = {
@@ -432,6 +436,10 @@ export type WorkSpaceUpdateRequestDto = {
      * Image file to upload
      */
     image?: Blob | File;
+    /**
+     * Seed of a system-generated avatar preset. Ignored when an image is uploaded.
+     */
+    avatarSeed?: string;
 };
 
 export type WorkSpaceInviteMemberRequestDto = {
@@ -631,6 +639,32 @@ export type WorkspaceMemberListResponseDto = {
      * Timestamp the member joined the workspace
      */
     joinedAt: string;
+};
+
+export type ClientCredentialMcpRedeemWorkspaceResponseDto = {
+    id: string;
+    name: string;
+    slug: string;
+    /**
+     * The new "<client> (MCP)" client credential, as key:secret. Shown only here.
+     */
+    apiKey: string;
+};
+
+export type ClientCredentialMcpRedeemResponseDto = {
+    userId: string;
+    workspaces: Array<ClientCredentialMcpRedeemWorkspaceResponseDto>;
+};
+
+export type ClientCredentialMcpRedeemRequestDto = {
+    /**
+     * The one-time code the consent page received
+     */
+    code: string;
+    /**
+     * The consent handle the code was issued for
+     */
+    handle: string;
 };
 
 export type HelloResponseDto = {
@@ -1588,6 +1622,46 @@ export type MarketingPostTaskDto = {
     workspaceId?: string;
 };
 
+export type ClientCredentialMcpWorkspaceResponseDto = {
+    id: string;
+    name: string;
+    slug: string;
+    /**
+     * Whether the user owns it
+     */
+    isOwner: boolean;
+    /**
+     * A member's role there, as the role list names it
+     */
+    role: string | null;
+    /**
+     * Whether the member may create API keys there, which connecting an assistant does
+     */
+    canConnect: boolean;
+};
+
+export type ClientCredentialMcpConnectResponseDto = {
+    /**
+     * One-time code (2 minutes) the MCP server redeems to finish signing the assistant in
+     */
+    code: string;
+};
+
+export type ClientCredentialMcpConnectRequestDto = {
+    /**
+     * The consent handle the MCP server put in the /mcp/connect link
+     */
+    handle: string;
+    /**
+     * The assistant asking to connect, as the MCP server named it. Used to name the API keys "<client> (MCP)".
+     */
+    clientName: string;
+    /**
+     * The workspaces the assistant may work in
+     */
+    workspaceIds: Array<string>;
+};
+
 export type UserUpdateClaimUsernameRequestDto = {
     [key: string]: unknown;
 };
@@ -2409,7 +2483,7 @@ export type AccountChatbotSummary = {
     /**
      * Business type of the chatbot
      */
-    type: 'beauty' | 'fashion' | 'restaurant' | 'ecommerce' | 'healthcare' | 'finance' | 'education' | 'travel' | 'spa' | 'fitness' | 'automotive' | 'real_estate' | 'entertainment' | 'cosmetics' | 'hotel' | 'home_services' | 'studio_events' | 'health_foods' | 'personal_scheduling' | 'personal_email' | 'personal_tasks' | 'personal_research' | 'personal_crm' | 'other';
+    type: 'beauty' | 'fashion' | 'restaurant' | 'ecommerce' | 'healthcare' | 'finance' | 'education' | 'travel' | 'spa' | 'fitness' | 'automotive' | 'real_estate' | 'entertainment' | 'cosmetics' | 'hotel' | 'home_services' | 'studio_events' | 'agency' | 'health_foods' | 'personal_scheduling' | 'personal_email' | 'personal_tasks' | 'personal_research' | 'personal_crm' | 'other';
 };
 
 export type AccountHistoryImportResponseDto = {
@@ -2802,7 +2876,7 @@ export type ChatbotAdminResponseDto = {
     /**
      * Type of the chatbot
      */
-    type: 'beauty' | 'fashion' | 'restaurant' | 'ecommerce' | 'healthcare' | 'finance' | 'education' | 'travel' | 'spa' | 'fitness' | 'automotive' | 'real_estate' | 'entertainment' | 'cosmetics' | 'hotel' | 'home_services' | 'studio_events' | 'health_foods' | 'personal_scheduling' | 'personal_email' | 'personal_tasks' | 'personal_research' | 'personal_crm' | 'other';
+    type: 'beauty' | 'fashion' | 'restaurant' | 'ecommerce' | 'healthcare' | 'finance' | 'education' | 'travel' | 'spa' | 'fitness' | 'automotive' | 'real_estate' | 'entertainment' | 'cosmetics' | 'hotel' | 'home_services' | 'studio_events' | 'agency' | 'health_foods' | 'personal_scheduling' | 'personal_email' | 'personal_tasks' | 'personal_research' | 'personal_crm' | 'other';
     /**
      * Show typing indicator when new message came
      */
@@ -2905,7 +2979,7 @@ export type ChatbotUpdateRequestDto = {
     /**
      * Type of the chatbot
      */
-    type?: 'beauty' | 'fashion' | 'restaurant' | 'ecommerce' | 'healthcare' | 'finance' | 'education' | 'travel' | 'spa' | 'fitness' | 'automotive' | 'real_estate' | 'entertainment' | 'cosmetics' | 'hotel' | 'home_services' | 'studio_events' | 'health_foods' | 'personal_scheduling' | 'personal_email' | 'personal_tasks' | 'personal_research' | 'personal_crm' | 'other';
+    type?: 'beauty' | 'fashion' | 'restaurant' | 'ecommerce' | 'healthcare' | 'finance' | 'education' | 'travel' | 'spa' | 'fitness' | 'automotive' | 'real_estate' | 'entertainment' | 'cosmetics' | 'hotel' | 'home_services' | 'studio_events' | 'agency' | 'health_foods' | 'personal_scheduling' | 'personal_email' | 'personal_tasks' | 'personal_research' | 'personal_crm' | 'other';
     /**
      * Avatar URL of the chatbot
      */
@@ -3050,7 +3124,7 @@ export type ChatbotGetDetailShortResponseDto = {
     /**
      * Type of the chatbot
      */
-    type: 'beauty' | 'fashion' | 'restaurant' | 'ecommerce' | 'healthcare' | 'finance' | 'education' | 'travel' | 'spa' | 'fitness' | 'automotive' | 'real_estate' | 'entertainment' | 'cosmetics' | 'hotel' | 'home_services' | 'studio_events' | 'health_foods' | 'personal_scheduling' | 'personal_email' | 'personal_tasks' | 'personal_research' | 'personal_crm' | 'other';
+    type: 'beauty' | 'fashion' | 'restaurant' | 'ecommerce' | 'healthcare' | 'finance' | 'education' | 'travel' | 'spa' | 'fitness' | 'automotive' | 'real_estate' | 'entertainment' | 'cosmetics' | 'hotel' | 'home_services' | 'studio_events' | 'agency' | 'health_foods' | 'personal_scheduling' | 'personal_email' | 'personal_tasks' | 'personal_research' | 'personal_crm' | 'other';
     /**
      * Workspace the chatbot belongs to
      */
@@ -4040,7 +4114,7 @@ export type KnowledgeItemAdminChatbotResponseDto = {
     /**
      * Business type of the chatbot
      */
-    type: 'beauty' | 'fashion' | 'restaurant' | 'ecommerce' | 'healthcare' | 'finance' | 'education' | 'travel' | 'spa' | 'fitness' | 'automotive' | 'real_estate' | 'entertainment' | 'cosmetics' | 'hotel' | 'home_services' | 'studio_events' | 'health_foods' | 'personal_scheduling' | 'personal_email' | 'personal_tasks' | 'personal_research' | 'personal_crm' | 'other';
+    type: 'beauty' | 'fashion' | 'restaurant' | 'ecommerce' | 'healthcare' | 'finance' | 'education' | 'travel' | 'spa' | 'fitness' | 'automotive' | 'real_estate' | 'entertainment' | 'cosmetics' | 'hotel' | 'home_services' | 'studio_events' | 'agency' | 'health_foods' | 'personal_scheduling' | 'personal_email' | 'personal_tasks' | 'personal_research' | 'personal_crm' | 'other';
 };
 
 export type KnowledgeItemAdminGetResponseDto = {
@@ -4398,14 +4472,22 @@ export type AccountChooseTelegramPostChatRequestDto = {
     chatId: string;
 };
 
+export type AccountLinkSkippedWorkspaceResponseDto = {
+    name: string;
+};
+
 export type AccountLinkSkippedPageResponseDto = {
     /**
-     * Platform id of the Page
+     * Platform id of the account
      */
     externalId: string;
     name: string;
     avatar?: string;
     type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    /**
+     * The workspace that already connected this account, so the dialog can name it
+     */
+    workspace?: AccountLinkSkippedWorkspaceResponseDto;
 };
 
 export type AccountLinkResponseDto = {
@@ -4514,7 +4596,7 @@ export type AccountLinkResponseDto = {
      */
     pages: Array<AccountGetDetailResponseDto>;
     /**
-     * Pages the login manages that another workspace has already connected, so they were not connected here
+     * Accounts the login manages that another workspace already connected, so they were not connected here. Includes the login itself when another workspace has it.
      */
     skippedPages?: Array<AccountLinkSkippedPageResponseDto>;
     /**
@@ -4617,7 +4699,7 @@ export type ChatbotListResponseDto = {
     /**
      * Type of the chatbot
      */
-    type: 'beauty' | 'fashion' | 'restaurant' | 'ecommerce' | 'healthcare' | 'finance' | 'education' | 'travel' | 'spa' | 'fitness' | 'automotive' | 'real_estate' | 'entertainment' | 'cosmetics' | 'hotel' | 'home_services' | 'studio_events' | 'health_foods' | 'personal_scheduling' | 'personal_email' | 'personal_tasks' | 'personal_research' | 'personal_crm' | 'other';
+    type: 'beauty' | 'fashion' | 'restaurant' | 'ecommerce' | 'healthcare' | 'finance' | 'education' | 'travel' | 'spa' | 'fitness' | 'automotive' | 'real_estate' | 'entertainment' | 'cosmetics' | 'hotel' | 'home_services' | 'studio_events' | 'agency' | 'health_foods' | 'personal_scheduling' | 'personal_email' | 'personal_tasks' | 'personal_research' | 'personal_crm' | 'other';
     /**
      * Show typing indicator when new message came
      */
@@ -4778,7 +4860,7 @@ export type ChatbotGetDetailResponseDto = {
     /**
      * Type of the chatbot
      */
-    type: 'beauty' | 'fashion' | 'restaurant' | 'ecommerce' | 'healthcare' | 'finance' | 'education' | 'travel' | 'spa' | 'fitness' | 'automotive' | 'real_estate' | 'entertainment' | 'cosmetics' | 'hotel' | 'home_services' | 'studio_events' | 'health_foods' | 'personal_scheduling' | 'personal_email' | 'personal_tasks' | 'personal_research' | 'personal_crm' | 'other';
+    type: 'beauty' | 'fashion' | 'restaurant' | 'ecommerce' | 'healthcare' | 'finance' | 'education' | 'travel' | 'spa' | 'fitness' | 'automotive' | 'real_estate' | 'entertainment' | 'cosmetics' | 'hotel' | 'home_services' | 'studio_events' | 'agency' | 'health_foods' | 'personal_scheduling' | 'personal_email' | 'personal_tasks' | 'personal_research' | 'personal_crm' | 'other';
     /**
      * Show typing indicator when new message came
      */
@@ -4929,7 +5011,7 @@ export type ChatbotCreateResponseDto = {
     /**
      * Type of the chatbot
      */
-    type: 'beauty' | 'fashion' | 'restaurant' | 'ecommerce' | 'healthcare' | 'finance' | 'education' | 'travel' | 'spa' | 'fitness' | 'automotive' | 'real_estate' | 'entertainment' | 'cosmetics' | 'hotel' | 'home_services' | 'studio_events' | 'health_foods' | 'personal_scheduling' | 'personal_email' | 'personal_tasks' | 'personal_research' | 'personal_crm' | 'other';
+    type: 'beauty' | 'fashion' | 'restaurant' | 'ecommerce' | 'healthcare' | 'finance' | 'education' | 'travel' | 'spa' | 'fitness' | 'automotive' | 'real_estate' | 'entertainment' | 'cosmetics' | 'hotel' | 'home_services' | 'studio_events' | 'agency' | 'health_foods' | 'personal_scheduling' | 'personal_email' | 'personal_tasks' | 'personal_research' | 'personal_crm' | 'other';
     /**
      * Show typing indicator when new message came
      */
@@ -5032,7 +5114,7 @@ export type ChatbotCreateRequestDto = {
     /**
      * Type of the chatbot
      */
-    type: 'beauty' | 'fashion' | 'restaurant' | 'ecommerce' | 'healthcare' | 'finance' | 'education' | 'travel' | 'spa' | 'fitness' | 'automotive' | 'real_estate' | 'entertainment' | 'cosmetics' | 'hotel' | 'home_services' | 'studio_events' | 'health_foods' | 'personal_scheduling' | 'personal_email' | 'personal_tasks' | 'personal_research' | 'personal_crm' | 'other';
+    type: 'beauty' | 'fashion' | 'restaurant' | 'ecommerce' | 'healthcare' | 'finance' | 'education' | 'travel' | 'spa' | 'fitness' | 'automotive' | 'real_estate' | 'entertainment' | 'cosmetics' | 'hotel' | 'home_services' | 'studio_events' | 'agency' | 'health_foods' | 'personal_scheduling' | 'personal_email' | 'personal_tasks' | 'personal_research' | 'personal_crm' | 'other';
     /**
      * Avatar URL of the chatbot
      */
@@ -5298,6 +5380,43 @@ export type AgentBuilderSuggestRequestDto = {
      * One or two sentences about the business and what the agent should do
      */
     description: string;
+};
+
+export type AgentBuilderToolPickDto = {
+    /**
+     * Marketplace toolkit slug
+     */
+    slug: string;
+    /**
+     * What the agent would do with it, in the owner's language; empty when none was written
+     */
+    reason: string;
+};
+
+export type AgentBuilderSuggestToolsResponseDto = {
+    /**
+     * At most four, the most useful first
+     */
+    tools: Array<AgentBuilderToolPickDto>;
+};
+
+export type AgentBuilderSuggestToolsRequestDto = {
+    /**
+     * Business type id from @repo/agent-blueprint
+     */
+    businessType: string;
+    /**
+     * Goal ids the agent was given
+     */
+    goals: Array<string>;
+    /**
+     * What the owner said they manage orders, stock or appointments with; empty when nothing
+     */
+    uses: string;
+    /**
+     * The owner's description of the business, when they wrote one
+     */
+    description?: string;
 };
 
 export type InvitationListResponseDto = {
@@ -10152,6 +10271,58 @@ export type WorkspaceMemberControllerGetMemberRolesV1Responses = {
     200: unknown;
 };
 
+export type ClientCredentialMcpPublicControllerRedeemV1Data = {
+    body: ClientCredentialMcpRedeemRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/public/mcp/redeem';
+};
+
+export type ClientCredentialMcpPublicControllerRedeemV1Errors = {
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type ClientCredentialMcpPublicControllerRedeemV1Error = ClientCredentialMcpPublicControllerRedeemV1Errors[keyof ClientCredentialMcpPublicControllerRedeemV1Errors];
+
+export type ClientCredentialMcpPublicControllerRedeemV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: ClientCredentialMcpRedeemResponseDto;
+    };
+};
+
+export type ClientCredentialMcpPublicControllerRedeemV1Response = ClientCredentialMcpPublicControllerRedeemV1Responses[keyof ClientCredentialMcpPublicControllerRedeemV1Responses];
+
 export type HelloPublicControllerHelloData = {
     body?: never;
     headers?: {
@@ -13836,6 +14007,147 @@ export type MarketingPostTaskControllerHandleV1Responses = {
 };
 
 export type MarketingPostTaskControllerHandleV1Response = MarketingPostTaskControllerHandleV1Responses[keyof MarketingPostTaskControllerHandleV1Responses];
+
+export type ClientCredentialMcpUserControllerWorkspacesV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/mcp/workspaces';
+};
+
+export type ClientCredentialMcpUserControllerWorkspacesV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type ClientCredentialMcpUserControllerWorkspacesV1Error = ClientCredentialMcpUserControllerWorkspacesV1Errors[keyof ClientCredentialMcpUserControllerWorkspacesV1Errors];
+
+export type ClientCredentialMcpUserControllerWorkspacesV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: ClientCredentialMcpWorkspaceResponseDto;
+    };
+};
+
+export type ClientCredentialMcpUserControllerWorkspacesV1Response = ClientCredentialMcpUserControllerWorkspacesV1Responses[keyof ClientCredentialMcpUserControllerWorkspacesV1Responses];
+
+export type ClientCredentialMcpUserControllerConnectV1Data = {
+    body: ClientCredentialMcpConnectRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/user/mcp/connect';
+};
+
+export type ClientCredentialMcpUserControllerConnectV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type ClientCredentialMcpUserControllerConnectV1Error = ClientCredentialMcpUserControllerConnectV1Errors[keyof ClientCredentialMcpUserControllerConnectV1Errors];
+
+export type ClientCredentialMcpUserControllerConnectV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: ClientCredentialMcpConnectResponseDto;
+    };
+};
+
+export type ClientCredentialMcpUserControllerConnectV1Response = ClientCredentialMcpUserControllerConnectV1Responses[keyof ClientCredentialMcpUserControllerConnectV1Responses];
 
 export type UserUserControllerDeleteV1Data = {
     body?: never;
@@ -27216,6 +27528,92 @@ export type AgentBuilderWorkspaceControllerSuggestV1Responses = {
 };
 
 export type AgentBuilderWorkspaceControllerSuggestV1Response = AgentBuilderWorkspaceControllerSuggestV1Responses[keyof AgentBuilderWorkspaceControllerSuggestV1Responses];
+
+export type AgentBuilderWorkspaceControllerSuggestToolsV1Data = {
+    body: AgentBuilderSuggestToolsRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/agent-builder/suggest-tools';
+};
+
+export type AgentBuilderWorkspaceControllerSuggestToolsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AgentBuilderWorkspaceControllerSuggestToolsV1Error = AgentBuilderWorkspaceControllerSuggestToolsV1Errors[keyof AgentBuilderWorkspaceControllerSuggestToolsV1Errors];
+
+export type AgentBuilderWorkspaceControllerSuggestToolsV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AgentBuilderSuggestToolsResponseDto;
+    };
+};
+
+export type AgentBuilderWorkspaceControllerSuggestToolsV1Response = AgentBuilderWorkspaceControllerSuggestToolsV1Responses[keyof AgentBuilderWorkspaceControllerSuggestToolsV1Responses];
 
 export type AgentBuilderWorkspaceControllerWarmV1Data = {
     body?: never;

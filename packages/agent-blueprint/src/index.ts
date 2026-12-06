@@ -15,3 +15,5 @@ export * from "./skill-steps";
 export * from "./suggest";
 export * from "./summarize-answer";
 export * from "./suggested-replies";
+export * from "./recommend";
+export * from "./suggest-tools";

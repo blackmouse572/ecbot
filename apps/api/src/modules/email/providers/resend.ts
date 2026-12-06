@@ -9,6 +9,8 @@ import { EmailWelcomeDto } from 'src/modules/email/dtos/email.welcome.dto';
 import { EmailTempPasswordDto } from 'src/modules/email/dtos/email.temp-password.dto';
 import { EmailVerificationDto } from 'src/modules/email/dtos/email.verification.dto';
 import { EmailVerifiedDto } from 'src/modules/email/dtos/email.verified.dto';
+import { EmailChangePasswordDto } from 'src/modules/email/dtos/email.change-password.dto';
+import { EmailAccountBannedDto } from 'src/modules/email/dtos/email.account-banned.dto';
 import { ResendEmailService } from 'src/modules/resend/services/resend-email.service';
 import { ENUM_MESSAGE_LANGUAGE } from 'src/common/message/enums/message.enum';
 import { renderTemplate } from '../constraint/templates';
@@ -17,6 +19,10 @@ import {
     type AdminPasswordEmailKind,
 } from '../email-template-components/admin-password-email.copy';
 import { resetPasswordEmailCopy } from '../email-template-components/reset-password-email.copy';
+import { changePasswordEmailCopy } from '../email-template-components/change-password-email.copy';
+import { accountBannedEmailCopy } from '../email-template-components/account-banned-email.copy';
+import { mobileNumberVerifiedEmailCopy } from '../email-template-components/mobile-number-verified-email.copy';
+import { emailVerifiedCopy } from '../email-template-components/email-verified.copy';
 import { verificationEmailCopy } from '../email-template-components/verification-email.copy';
 import { welcomeEmailCopy } from '../email-template-components/welcome-email.copy';
 import { accountBlockedEmailCopy } from '../email-template-components/account-blocked-email.copy';
@@ -127,13 +133,23 @@ export class ResendProvider implements IEmailService {
         }
     }
 
-    async sendChangePassword({ name, email }: EmailSendDto): Promise<boolean> {
-        return this.sendEmailTemplate(email, EmailSubject.ChangePassword, {
-            name,
-            supportEmail: this.supportEmail,
-            homeUrl: this.homeUrl,
-            homeName: this.homeName,
-        });
+    async sendChangePassword(
+        { name, email }: EmailSendDto,
+        { language }: EmailChangePasswordDto = {}
+    ): Promise<boolean> {
+        const copy = changePasswordEmailCopy(language, this.homeName);
+        return this.sendEmailTemplate(
+            email,
+            EmailSubject.ChangePassword,
+            {
+                name,
+                supportEmail: this.supportEmail,
+                homeUrl: this.homeUrl,
+                homeName: this.homeName,
+                language,
+            },
+            copy.subject
+        );
     }
 
     async sendWelcome(
@@ -248,23 +264,29 @@ export class ResendProvider implements IEmailService {
 
     async sendEmailVerified(
         { name, email }: EmailSendDto,
-        { reference }: EmailVerifiedDto
+        { reference, language }: EmailVerifiedDto
     ): Promise<boolean> {
-        return this.sendEmailTemplate(email, EmailSubject.EmailVerified, {
-            name,
-            otp: 'verified',
-            expiredAt: this.helperDateService.formatToRFC2822(new Date()),
-            reference,
-            supportEmail: this.supportEmail,
-            homeUrl: this.homeUrl,
-            homeName: this.homeName,
-        });
+        const copy = emailVerifiedCopy(language, this.homeName);
+        return this.sendEmailTemplate(
+            email,
+            EmailSubject.EmailVerified,
+            {
+                name,
+                reference,
+                supportEmail: this.supportEmail,
+                homeUrl: this.homeUrl,
+                homeName: this.homeName,
+                language,
+            },
+            copy.subject
+        );
     }
 
     async sendMobileNumberVerified(
         { name, email }: EmailSendDto,
-        { reference, mobileNumber }: EmailMobileNumberVerifiedDto
+        { reference, mobileNumber, language }: EmailMobileNumberVerifiedDto
     ): Promise<boolean> {
+        const copy = mobileNumberVerifiedEmailCopy(language, this.homeName);
         return this.sendEmailTemplate(
             email,
             EmailSubject.MobileNumberVerified,
@@ -275,7 +297,9 @@ export class ResendProvider implements IEmailService {
                 supportEmail: this.supportEmail,
                 homeUrl: this.homeUrl,
                 homeName: this.homeName,
-            }
+                language,
+            },
+            copy.subject
         );
     }
 
@@ -400,13 +424,23 @@ export class ResendProvider implements IEmailService {
         );
     }
 
-    async sendAccountBanned({ name, email }: EmailSendDto): Promise<boolean> {
-        return this.sendEmailTemplate(email, EmailSubject.AccountBanned, {
-            name,
-            supportEmail: this.supportEmail,
-            homeUrl: this.homeUrl,
-            homeName: this.homeName,
-        });
+    async sendAccountBanned(
+        { name, email }: EmailSendDto,
+        { language }: EmailAccountBannedDto = {}
+    ): Promise<boolean> {
+        const copy = accountBannedEmailCopy(language, this.homeName);
+        return this.sendEmailTemplate(
+            email,
+            EmailSubject.AccountBanned,
+            {
+                name,
+                supportEmail: this.supportEmail,
+                homeUrl: this.homeUrl,
+                homeName: this.homeName,
+                language,
+            },
+            copy.subject
+        );
     }
 
     async sendLowTokenBalance(
