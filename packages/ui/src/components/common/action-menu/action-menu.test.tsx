@@ -34,4 +34,37 @@ describe("ActionMenu", () => {
       await screen.findByRole("menuitem", { name: "Edit" }),
     ).toHaveAttribute("href", "/settings/profile/edit");
   });
+
+  it("keeps an external URL as is", async () => {
+    const router = createMemoryRouter(
+      [
+        {
+          path: "/accounts",
+          element: (
+            <ActionMenu
+              groups={[
+                {
+                  actions: [
+                    {
+                      label: "View profile",
+                      to: "https://www.facebook.com/1",
+                      icon: <PencilSquare />,
+                    },
+                  ],
+                },
+              ]}
+            />
+          ),
+        },
+      ],
+      { initialEntries: ["/accounts"] },
+    );
+    render(<RouterProvider router={router} />);
+
+    await userEvent.setup().click(screen.getByRole("button"));
+
+    expect(
+      await screen.findByRole("menuitem", { name: "View profile" }),
+    ).toHaveAttribute("href", "https://www.facebook.com/1");
+  });
 });

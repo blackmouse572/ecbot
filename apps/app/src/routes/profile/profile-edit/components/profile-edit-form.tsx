@@ -26,15 +26,13 @@ export const ProfileEditForm: FC<ProfileEditFormProps> = ({ user }) => {
     defaultValues: {
       name: user.name ?? "",
       country: user.country?.id ?? "",
-      // Same precedence as the user menu: an uploaded photo wins.
-      avatar: { previewUrl: user.photo?.cdnUrl ?? user.avatar ?? undefined },
     },
   });
 
   const handleSubmit = form.handleSubmit(async ({ name, country, avatar }) => {
     try {
       // No file keeps the current avatar on the API side.
-      await mutateAsync({ name, country, image: avatar?.file });
+      await mutateAsync({ name, country, image: avatar });
       toast.success(t("profile.edit.success"));
       handleSuccess();
     } catch (error) {
@@ -57,7 +55,8 @@ export const ProfileEditForm: FC<ProfileEditFormProps> = ({ user }) => {
                 <Form.Label>{t("profile.fields.avatar")}</Form.Label>
                 <Form.Control>
                   <ProfileAvatarField
-                    value={field.value}
+                    // Same precedence as the user menu: an uploaded photo wins.
+                    currentUrl={user.photo?.cdnUrl ?? user.avatar ?? undefined}
                     onChange={field.onChange}
                     fallback={(user.name || user.email || "?")[0].toUpperCase()}
                     hasError={!!fieldState.error}

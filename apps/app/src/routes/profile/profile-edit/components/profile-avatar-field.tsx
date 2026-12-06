@@ -1,11 +1,11 @@
 import { FileUpload } from "@repo/ui/common-components";
-import type { FC } from "react";
+import { useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
-import type { ProfileAvatarValue } from "../schemas";
 
 type ProfileAvatarFieldProps = {
-  value?: ProfileAvatarValue;
-  onChange: (value: ProfileAvatarValue) => void;
+  /** The avatar the user has now, shown until they pick a file. */
+  currentUrl?: string;
+  onChange: (file: File) => void;
   /** Initial shown in the preview when there is no avatar yet. */
   fallback: string;
   hasError?: boolean;
@@ -13,18 +13,19 @@ type ProfileAvatarFieldProps = {
 
 /** The signed-in user's avatar preview and an upload drop zone. */
 export const ProfileAvatarField: FC<ProfileAvatarFieldProps> = ({
-  value,
+  currentUrl,
   onChange,
   fallback,
   hasError,
 }) => {
   const { t } = useTranslation();
+  const [previewUrl, setPreviewUrl] = useState(currentUrl);
 
   return (
     <div className="flex items-center gap-4">
-      {value?.previewUrl ? (
+      {previewUrl ? (
         <img
-          src={value.previewUrl}
+          src={previewUrl}
           alt={t("profile.avatar.preview")}
           className="size-24 shrink-0 rounded-full border border-ui-border-base bg-ui-bg-component object-cover"
         />
@@ -42,7 +43,8 @@ export const ProfileAvatarField: FC<ProfileAvatarFieldProps> = ({
         hint={t("profile.avatar.hint")}
         onUploaded={(files) => {
           if (files[0]) {
-            onChange({ file: files[0].file, previewUrl: files[0].url });
+            setPreviewUrl(files[0].url);
+            onChange(files[0].file);
           }
         }}
         hasError={hasError}

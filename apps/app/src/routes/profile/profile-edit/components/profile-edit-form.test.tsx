@@ -89,4 +89,28 @@ describe("ProfileEditForm avatar", () => {
       }),
     );
   });
+
+  it("explains why an oversized avatar is refused", async () => {
+    mutateAsync.mockClear();
+    const { container } = render(<ProfileEditForm user={user} />);
+    const file = new File([new Uint8Array(6 * 1024 * 1024)], "big.png", {
+      type: "image/png",
+    });
+
+    fireEvent.change(container.querySelector('input[type="file"]')!, {
+      target: { files: [file] },
+    });
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "actions.save" }));
+
+    // The schema's message comes from the real i18n setup, so look for the
+    // field's error slot rather than a fixed string.
+    await waitFor(() =>
+      expect(
+        container.querySelector('[id$="-form-item-message"]')?.textContent,
+      ).toMatch(/5/),
+    );
+    expect(mutateAsync).not.toHaveBeenCalled();
+  });
 });
