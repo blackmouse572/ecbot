@@ -148,7 +148,7 @@ describe('ToolClientController', () => {
             ).toHaveBeenCalledWith(credential.createdBy, workspace, {
                 action: activity,
                 subject: ENUM_POLICY_SUBJECT.TOOL,
-                metadata: { id: 't-1', name: 'Orders' },
+                metadata: { id: 't-1', name: 'Orders', kind: 'tool' },
             });
             expect(result).toEqual({ data: { id: 't-1' } });
         }
@@ -189,7 +189,7 @@ describe('ToolClientController', () => {
         ).toHaveBeenCalledWith(credential.createdBy, workspace, {
             action: 'delete',
             subject: ENUM_POLICY_SUBJECT.TOOL,
-            metadata: { id: 't-1', name: 'Orders' },
+            metadata: { id: 't-1', name: 'Orders', kind: 'tool' },
         });
         expect(result).toEqual({ data: { id: 't-1' } });
     });
