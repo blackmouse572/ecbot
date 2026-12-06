@@ -1,4 +1,5 @@
 import { GenerationLeaseService } from '../../../src/modules/platform/services/generation-lease.service';
+import { redisFailover } from '../../helpers/redis-failover.helper';
 
 /**
  * Minimal in-memory fake of the ioredis subset the lease uses (INCR/EXPIRE/GET).
@@ -26,7 +27,7 @@ describe('GenerationLeaseService (candidate 2)', () => {
     let lease: GenerationLeaseService;
 
     beforeEach(() => {
-        lease = new GenerationLeaseService(fakeRedis(), true);
+        lease = new GenerationLeaseService(fakeRedis(), redisFailover());
     });
 
     it('starts at epoch 0 and bumps monotonically', async () => {
@@ -54,11 +55,11 @@ describe('GenerationLeaseService (candidate 2)', () => {
     });
 });
 
-describe('GenerationLeaseService — no Redis at boot', () => {
+describe('GenerationLeaseService — while Redis is failing', () => {
     let lease: GenerationLeaseService;
 
     beforeEach(() => {
-        lease = new GenerationLeaseService(fakeRedis(), false);
+        lease = new GenerationLeaseService(fakeRedis(), redisFailover(false));
     });
 
     afterEach(() => {
@@ -83,17 +84,13 @@ describe('GenerationLeaseService — no Redis at boot', () => {
 });
 
 describe('GenerationLeaseService — in-memory sweep lifecycle', () => {
-    it('does not schedule a sweep when Redis is available', () => {
-        const setIntervalSpy = jest.spyOn(global, 'setInterval');
-        new GenerationLeaseService(fakeRedis(), true);
-        expect(setIntervalSpy).not.toHaveBeenCalled();
-        setIntervalSpy.mockRestore();
-    });
-
-    it('schedules a sweep when Redis is unavailable and clears it on destroy', () => {
+    it('schedules a sweep of fallback entries and clears it on destroy', () => {
         const setIntervalSpy = jest.spyOn(global, 'setInterval');
         const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
-        const lease = new GenerationLeaseService(fakeRedis(), false);
+        const lease = new GenerationLeaseService(
+            fakeRedis(),
+            redisFailover(false)
+        );
         expect(setIntervalSpy).toHaveBeenCalledTimes(1);
 
         lease.onModuleDestroy();

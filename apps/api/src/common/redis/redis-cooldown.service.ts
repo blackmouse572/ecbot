@@ -1,47 +1,57 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { REDIS_AVAILABLE } from './redis-availability.provider';
+import { Injectable } from '@nestjs/common';
+import { BoundedTtlMap } from './bounded-ttl-map';
 import { RedisConnectionProvider } from './redis-connection.provider';
+import { REDIS_FAILOVER_CACHE_MAX_ENTRIES } from './redis-failover.constant';
+import { RedisFailoverService } from './redis-failover.service';
 
 const KEY_PREFIX = 'cooldown';
 
 /**
  * One action per key per window, counted in Redis so every pod sees it (the
- * global `@Throttle` guard counts per pod and per IP). Fails open: when Redis
- * is down the action goes through and the IP throttle is the only limit.
+ * global `@Throttle` guard counts per pod and per IP). While Redis is failing
+ * the cooldown is kept in this instance's memory, so it still holds for
+ * repeat requests that land on the same pod.
  */
 @Injectable()
 export class RedisCooldownService {
+    private readonly memory = new BoundedTtlMap<true>(
+        REDIS_FAILOVER_CACHE_MAX_ENTRIES
+    );
+
     constructor(
         private readonly redis: RedisConnectionProvider,
-        @Inject(REDIS_AVAILABLE) private readonly redisAvailable: boolean
+        private readonly failover: RedisFailoverService
     ) {}
 
     /** Starts a cooldown on `key`. False while one is already running. */
-    async start(key: string, seconds: number): Promise<boolean> {
-        if (!this.redisAvailable) return true;
-
-        try {
-            const result = await this.redis.client.set(
-                `${KEY_PREFIX}:${key}`,
-                '1',
-                'EX',
-                seconds,
-                'NX'
-            );
-            return result === 'OK';
-        } catch {
-            return true;
-        }
+    start(key: string, seconds: number): Promise<boolean> {
+        const redisKey = `${KEY_PREFIX}:${key}`;
+        return this.failover.run(
+            async () =>
+                (await this.redis.client.set(
+                    redisKey,
+                    '1',
+                    'EX',
+                    seconds,
+                    'NX'
+                )) === 'OK',
+            () => {
+                if (this.memory.get(redisKey)) return false;
+                this.memory.set(redisKey, true, seconds * 1000);
+                return true;
+            }
+        );
     }
 
     /** Ends a cooldown early, for an action that started one but failed. */
     async release(key: string): Promise<void> {
-        if (!this.redisAvailable) return;
-
-        try {
-            await this.redis.client.del(`${KEY_PREFIX}:${key}`);
-        } catch {
-            // Fail open like start(): the cooldown just runs out on its own.
-        }
+        const redisKey = `${KEY_PREFIX}:${key}`;
+        this.memory.delete(redisKey);
+        await this.failover.run(
+            async () => {
+                await this.redis.client.del(redisKey);
+            },
+            () => undefined
+        );
     }
 }

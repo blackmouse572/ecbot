@@ -23,14 +23,15 @@ import { PolicyModule } from 'src/modules/policy/policy.module';
 import { FacebookModule } from './facebook/facebook.module';
 import { ComposioModule } from './composio/composio.module';
 import { createCacheRedisStore } from './redis/cache-redis-store.factory';
-import { RedisAvailabilityModule } from './redis/redis-availability.module';
-import { REDIS_AVAILABLE } from './redis/redis-availability.provider';
+import { RedisFailoverCacheStore } from './redis/redis-failover-cache.store';
+import { RedisFailoverService } from './redis/redis-failover.service';
+import { RedisModule } from './redis/redis.module';
 
 @Module({
     controllers: [],
     providers: [],
     imports: [
-        RedisAvailabilityModule,
+        RedisModule,
         ClsModule.forRoot({
             global: true,
             middleware: { mount: true, saveReq: true },
@@ -54,17 +55,19 @@ import { REDIS_AVAILABLE } from './redis/redis-availability.provider';
             imports: [ConfigModule],
             useFactory: async (
                 configService: ConfigService,
-                redisAvailable: boolean
+                failover: RedisFailoverService
             ): Promise<CacheOptions> => ({
                 max: configService.get<number>('redis.cached.max'),
                 ttl: configService.get<number>('redis.cached.ttl'),
-                // Redis was unreachable at boot — fall back to Keyv's default
-                // in-memory Map store instead of KeyvRedis (no `stores`).
-                stores: redisAvailable
-                    ? [createCacheRedisStore(configService)]
-                    : undefined,
+                // Redis, or an in-process map while Redis is failing.
+                stores: [
+                    new RedisFailoverCacheStore(
+                        createCacheRedisStore(configService),
+                        failover
+                    ),
+                ],
             }),
-            inject: [ConfigService, REDIS_AVAILABLE],
+            inject: [ConfigService, RedisFailoverService],
         }),
         PinoLoggerModule.forRootAsync({
             imports: [LoggerOptionModule],

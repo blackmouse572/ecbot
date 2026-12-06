@@ -1,4 +1,7 @@
 import { HealthRedisIndicator } from '@app/modules/health/indicators/health.redis.indicator';
+import { redisFailover } from '../../helpers/redis-failover.helper';
+
+jest.mock('@sentry/nestjs', () => ({ captureMessage: jest.fn() }));
 
 // Minimal stand-in for Terminus' HealthIndicatorService: `.check(key)` returns
 // an object whose `.up()` / `.down()` echo the key + status so assertions stay simple.
@@ -22,8 +25,8 @@ describe('HealthRedisIndicator', () => {
     function build(redisAvailable = true) {
         return new HealthRedisIndicator(
             redis as any,
-            makeIndicatorService() as any,
-            redisAvailable
+            redisFailover(redisAvailable),
+            makeIndicatorService() as any
         );
     }
 
@@ -40,30 +43,28 @@ describe('HealthRedisIndicator', () => {
         expect(result).toEqual({ redis: { status: 'up' } });
     });
 
-    it('returns down when the ping throws', async () => {
+    // Every Redis use answers from its fallback while Redis fails, so the
+    // instance still serves: not-ready would only block rolling deploys.
+    it('stays up in fallback mode when the ping fails', async () => {
         ping.mockRejectedValue(new Error('ECONNREFUSED'));
 
         const result = await build().isHealthy('redis');
 
-        expect(result.redis.status).toBe('down');
-        expect(result.redis.message).toContain('ECONNREFUSED');
+        expect(result).toEqual({ redis: { status: 'up', mode: 'fallback' } });
     });
 
-    it('returns down when the reply is not PONG', async () => {
+    it('reports fallback mode when the reply is not PONG', async () => {
         ping.mockResolvedValue('WEIRD');
 
         const result = await build().isHealthy('redis');
 
-        expect(result.redis.status).toBe('down');
-        expect(result.redis.message).toContain('WEIRD');
+        expect(result).toEqual({ redis: { status: 'up', mode: 'fallback' } });
     });
 
-    it('returns up without pinging when booted in in-memory fallback mode, flagged for dashboards', async () => {
+    it('does not ping while this instance is skipping Redis', async () => {
         const result = await build(false).isHealthy('redis');
 
         expect(ping).not.toHaveBeenCalled();
-        expect(result).toEqual({
-            redis: { status: 'up', mode: 'in-memory-fallback' },
-        });
+        expect(result).toEqual({ redis: { status: 'up', mode: 'fallback' } });
     });
 });

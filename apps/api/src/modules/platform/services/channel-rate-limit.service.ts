@@ -1,10 +1,10 @@
-import { REDIS_AVAILABLE } from '@app/common/redis/redis-availability.provider';
 import { RedisConnectionProvider } from '@app/common/redis/redis-connection.provider';
-import { Inject, Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import { RedisFailoverService } from '@app/common/redis/redis-failover.service';
+import { Injectable, OnModuleDestroy } from '@nestjs/common';
 
 const KEY_PREFIX = 'channel-rate';
 
-// Bounds worst-case memory in fallback mode — a caller that stops sending
+// Bounds worst-case memory while Redis is failing — a caller that stops sending
 // requests would otherwise leave its window entry in `inMemoryWindows` forever.
 const IN_MEMORY_SWEEP_INTERVAL_MS = 10 * 60 * 1000;
 
@@ -21,27 +21,24 @@ interface InMemoryWindow {
  * The global `@Throttle` guard cannot do this job: it counts in-process memory,
  * so the real limit multiplies by the number of pods, and it keys on IP, which
  * collapses to the load balancer's address for widget traffic. This counts in
- * Redis, shared across pods, keyed on the caller's own identity — unless Redis
- * was unreachable at boot, in which case it falls back to per-instance
- * in-memory counting (a known, accepted degradation for single-instance
- * deployments — the same tradeoff this service exists to avoid multi-pod).
+ * Redis, shared across pods, keyed on the caller's own identity. While Redis
+ * is failing (RedisFailoverService) it counts per instance in memory, so the
+ * real limit multiplies by the number of pods until Redis is back: losing
+ * some of the ceiling beats a limiter that takes the channel down.
  */
 @Injectable()
 export class ChannelRateLimitService implements OnModuleDestroy {
-    private readonly logger = new Logger(ChannelRateLimitService.name);
     private readonly inMemoryWindows = new Map<string, InMemoryWindow>();
-    private readonly sweepTimer?: NodeJS.Timeout;
+    private readonly sweepTimer: NodeJS.Timeout;
 
     constructor(
         private readonly redis: RedisConnectionProvider,
-        @Inject(REDIS_AVAILABLE) private readonly redisAvailable: boolean
+        private readonly failover: RedisFailoverService
     ) {
-        if (!redisAvailable) {
-            this.sweepTimer = setInterval(
-                () => this.sweepExpiredWindows(),
-                IN_MEMORY_SWEEP_INTERVAL_MS
-            ).unref();
-        }
+        this.sweepTimer = setInterval(
+            () => this.sweepExpiredWindows(),
+            IN_MEMORY_SWEEP_INTERVAL_MS
+        ).unref();
     }
 
     onModuleDestroy(): void {
@@ -70,43 +67,31 @@ export class ChannelRateLimitService implements OnModuleDestroy {
     ): Promise<boolean> {
         const key = `${KEY_PREFIX}:${identity}`;
 
-        if (!this.redisAvailable) {
-            return this.claimInMemory(key, limit, windowSeconds);
-        }
-
-        try {
-            const client = this.redis.client;
-            const used = await client.incr(key);
-            // Only the call that created the counter sets the expiry, so the
-            // window is fixed rather than sliding forward on every request.
-            if (used === 1) await client.expire(key, windowSeconds);
-            return used <= limit;
-        } catch (error) {
-            // A rate limiter that hard-fails takes the channel down with it.
-            // Losing the ceiling for the duration of a Redis outage is the
-            // better failure.
-            this.logger.error(
-                `Rate limit check failed for ${identity}, allowing: ${error}`
-            );
-            return true;
-        }
+        return this.failover.run(
+            async () => {
+                const client = this.redis.client;
+                const used = await client.incr(key);
+                // Only the call that created the counter sets the expiry, so
+                // the window is fixed rather than sliding forward on every
+                // request.
+                if (used === 1) await client.expire(key, windowSeconds);
+                return used <= limit;
+            },
+            () => this.claimInMemory(key, limit, windowSeconds)
+        );
     }
 
     /** Drop `identity`'s window, so the next claim starts a fresh count. */
     async reset(identity: string): Promise<void> {
         const key = `${KEY_PREFIX}:${identity}`;
-        if (!this.redisAvailable) {
-            this.inMemoryWindows.delete(key);
-            return;
-        }
-        try {
-            await this.redis.client.del(key);
-        } catch (error) {
-            // A window left behind only expires on its own; never fail the caller.
-            this.logger.error(
-                `Rate limit reset failed for ${identity}: ${error}`
-            );
-        }
+        this.inMemoryWindows.delete(key);
+        // A window left behind in Redis only expires on its own.
+        await this.failover.run(
+            async () => {
+                await this.redis.client.del(key);
+            },
+            () => undefined
+        );
     }
 
     private claimInMemory(

@@ -1,6 +1,7 @@
 import { InboundEventDedupeService } from '../../../src/modules/platform/services/inbound-event-dedupe.service';
 import { INBOUND_EVENT_DEDUPE_TTL_SECONDS } from '../../../src/modules/platform/constants/inbound-event-dedupe.constant';
 import { RECONCILE_LOOKBACK_SECONDS } from '../../../src/modules/platform/constants/inbound-reconciliation.constant';
+import { redisFailover } from '../../helpers/redis-failover.helper';
 
 /**
  * Minimal in-memory fake of the ioredis subset the seam uses (SET NX EX),
@@ -31,7 +32,7 @@ describe('InboundEventDedupeService (candidate 1)', () => {
     let dedupe: InboundEventDedupeService;
 
     beforeEach(() => {
-        dedupe = new InboundEventDedupeService(fakeRedis(), true);
+        dedupe = new InboundEventDedupeService(fakeRedis(), redisFailover());
     });
 
     it('claims a (platform, externalMessageId) pair the first time it is seen', async () => {
@@ -61,11 +62,14 @@ describe('InboundEventDedupeService (candidate 1)', () => {
     });
 });
 
-describe('InboundEventDedupeService — no Redis at boot', () => {
+describe('InboundEventDedupeService — while Redis is failing', () => {
     let dedupe: InboundEventDedupeService;
 
     beforeEach(() => {
-        dedupe = new InboundEventDedupeService(fakeRedis(), false);
+        dedupe = new InboundEventDedupeService(
+            fakeRedis(),
+            redisFailover(false)
+        );
     });
 
     afterEach(() => {
@@ -85,17 +89,13 @@ describe('InboundEventDedupeService — no Redis at boot', () => {
 });
 
 describe('InboundEventDedupeService — in-memory sweep lifecycle', () => {
-    it('does not schedule a sweep when Redis is available', () => {
-        const setIntervalSpy = jest.spyOn(global, 'setInterval');
-        new InboundEventDedupeService(fakeRedis(), true);
-        expect(setIntervalSpy).not.toHaveBeenCalled();
-        setIntervalSpy.mockRestore();
-    });
-
-    it('schedules a sweep when Redis is unavailable and clears it on destroy', () => {
+    it('schedules a sweep of fallback entries and clears it on destroy', () => {
         const setIntervalSpy = jest.spyOn(global, 'setInterval');
         const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
-        const dedupe = new InboundEventDedupeService(fakeRedis(), false);
+        const dedupe = new InboundEventDedupeService(
+            fakeRedis(),
+            redisFailover(false)
+        );
         expect(setIntervalSpy).toHaveBeenCalledTimes(1);
 
         dedupe.onModuleDestroy();
@@ -120,7 +120,10 @@ describe('INBOUND_EVENT_DEDUPE_TTL_SECONDS', () => {
 
 describe('InboundEventDedupeService enqueue marker', () => {
     it('is separate from the Turn claim, so marking an enqueue never blocks the Turn', async () => {
-        const dedupe = new InboundEventDedupeService(fakeRedis(), true);
+        const dedupe = new InboundEventDedupeService(
+            fakeRedis(),
+            redisFailover()
+        );
 
         expect(await dedupe.claimEnqueue('TELEGRAM', 'msg-1')).toBe(true);
         expect(await dedupe.claimEnqueue('TELEGRAM', 'msg-1')).toBe(false);
@@ -128,18 +131,39 @@ describe('InboundEventDedupeService enqueue marker', () => {
     });
 
     it('can be released so a failed enqueue is retried', async () => {
-        const dedupe = new InboundEventDedupeService(fakeRedis(), true);
+        const dedupe = new InboundEventDedupeService(
+            fakeRedis(),
+            redisFailover()
+        );
 
         await dedupe.claimEnqueue('TELEGRAM', 'msg-1');
         await dedupe.releaseEnqueue('TELEGRAM', 'msg-1');
         expect(await dedupe.claimEnqueue('TELEGRAM', 'msg-1')).toBe(true);
     });
 
-    it('works in-process when Redis was down at boot', async () => {
-        const dedupe = new InboundEventDedupeService(fakeRedis(), false);
+    it('works in-process while Redis is failing', async () => {
+        const dedupe = new InboundEventDedupeService(
+            fakeRedis(),
+            redisFailover(false)
+        );
 
         expect(await dedupe.claimEnqueue('TELEGRAM', 'msg-1')).toBe(true);
         expect(await dedupe.claimEnqueue('TELEGRAM', 'msg-1')).toBe(false);
+        dedupe.onModuleDestroy();
+    });
+
+    // A suspended Upstash answers every command with an ERR reply: the
+    // webhook must still be deduped, not fail with a 5xx.
+    it('falls back to memory when Redis starts failing mid-run', async () => {
+        const redis = fakeRedis();
+        redis.client.set = jest
+            .fn()
+            .mockRejectedValue(new Error('ERR max requests limit exceeded'));
+        const dedupe = new InboundEventDedupeService(redis, redisFailover());
+
+        expect(await dedupe.claim('TELEGRAM', 'msg-1')).toBe(true);
+        expect(await dedupe.claim('TELEGRAM', 'msg-1')).toBe(false);
+        expect(redis.client.set).toHaveBeenCalledTimes(1);
         dedupe.onModuleDestroy();
     });
 });

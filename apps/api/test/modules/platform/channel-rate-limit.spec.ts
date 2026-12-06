@@ -1,4 +1,5 @@
 import { ChannelRateLimitService } from '../../../src/modules/platform/services/channel-rate-limit.service';
+import { redisFailover } from '../../helpers/redis-failover.helper';
 
 function makeService() {
     const counters = new Map<string, number>();
@@ -15,7 +16,7 @@ function makeService() {
         }),
     };
     const redis = { client };
-    const service = new ChannelRateLimitService(redis as any, true);
+    const service = new ChannelRateLimitService(redis as any, redisFailover());
     return { service, client, counters, expires };
 }
 
@@ -61,7 +62,10 @@ describe('ChannelRateLimitService.claim', () => {
             }),
             expire: jest.fn(),
         };
-        const service = new ChannelRateLimitService({ client } as any, true);
+        const service = new ChannelRateLimitService(
+            { client } as any,
+            redisFailover()
+        );
 
         expect(await service.claim('api:cred-1', 1, 60)).toBe(true);
     });
@@ -74,18 +78,24 @@ describe('ChannelRateLimitService.reset', () => {
                 throw new Error('redis down');
             }),
         };
-        const service = new ChannelRateLimitService({ client } as any, true);
+        const service = new ChannelRateLimitService(
+            { client } as any,
+            redisFailover()
+        );
 
         await expect(service.reset('alert:acc-1')).resolves.toBeUndefined();
     });
 });
 
-describe('ChannelRateLimitService.claim — no Redis at boot', () => {
+describe('ChannelRateLimitService.claim — while Redis is failing', () => {
     const services: ChannelRateLimitService[] = [];
 
     function makeInMemoryService() {
         const client = { incr: jest.fn(), expire: jest.fn() };
-        const service = new ChannelRateLimitService({ client } as any, false);
+        const service = new ChannelRateLimitService(
+            { client } as any,
+            redisFailover(false)
+        );
         services.push(service);
         return service;
     }
@@ -122,17 +132,13 @@ describe('ChannelRateLimitService — in-memory sweep lifecycle', () => {
         return { client: { incr: jest.fn(), expire: jest.fn() } };
     }
 
-    it('does not schedule a sweep when Redis is available', () => {
-        const setIntervalSpy = jest.spyOn(global, 'setInterval');
-        new ChannelRateLimitService(fakeRedis() as any, true);
-        expect(setIntervalSpy).not.toHaveBeenCalled();
-        setIntervalSpy.mockRestore();
-    });
-
-    it('schedules a sweep when Redis is unavailable and clears it on destroy', () => {
+    it('schedules a sweep of fallback entries and clears it on destroy', () => {
         const setIntervalSpy = jest.spyOn(global, 'setInterval');
         const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
-        const service = new ChannelRateLimitService(fakeRedis() as any, false);
+        const service = new ChannelRateLimitService(
+            fakeRedis() as any,
+            redisFailover(false)
+        );
         expect(setIntervalSpy).toHaveBeenCalledTimes(1);
 
         service.onModuleDestroy();

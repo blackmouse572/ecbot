@@ -9,6 +9,7 @@ import { PlatformAdapterRegistry } from '@app/modules/platform/services/platform
 import { InboundReconciliationScheduler } from '@app/modules/platform/schedulers/inbound-reconciliation.scheduler';
 import { ENUM_INBOUND_DROP } from '@app/modules/platform/constants/inbound-drop.constant';
 import { InboundDropReporterService } from '@app/modules/platform/services/inbound-drop-reporter.service';
+import { RedisFailoverService } from '@app/common/redis/redis-failover.service';
 
 const drops = { report: jest.fn() };
 
@@ -39,11 +40,13 @@ describe('InboundReconciliationScheduler', () => {
     >;
     let registry: jest.Mocked<Pick<PlatformAdapterRegistry, 'has' | 'get'>>;
     let inbox: jest.Mocked<Pick<InboundInboxService, 'accept'>>;
+    let failover: { skipping: boolean };
 
     beforeEach(async () => {
         accountRepository = { findAllActive: jest.fn() };
         registry = { has: jest.fn(), get: jest.fn() };
         inbox = { accept: jest.fn() };
+        failover = { skipping: false };
 
         const module: TestingModule = await Test.createTestingModule({
             providers: [
@@ -53,10 +56,40 @@ describe('InboundReconciliationScheduler', () => {
                 { provide: InboundInboxService, useValue: inbox },
                 { provide: InboundDropReporterService, useValue: drops },
                 { provide: MikroORM, useValue: mockOrm },
+                { provide: RedisFailoverService, useValue: failover },
             ],
         }).compile();
 
         scheduler = module.get(InboundReconciliationScheduler);
+    });
+
+    // With Redis failing, the enqueue markers would be per-instance memory
+    // and every instance would re-enqueue the last 25 h of every page.
+    it('skips the sweep while Redis is failing', async () => {
+        failover.skipping = true;
+
+        await scheduler.handleReconcile();
+
+        expect(accountRepository.findAllActive).not.toHaveBeenCalled();
+        expect(inbox.accept).not.toHaveBeenCalled();
+    });
+
+    it('stops mid-sweep once Redis starts failing', async () => {
+        accountRepository.findAllActive.mockResolvedValue([makeAccount()]);
+        registry.has.mockReturnValue(true);
+        registry.get.mockReturnValue({
+            reconcile: jest
+                .fn()
+                .mockResolvedValue([makeEvent(), makeEvent(), makeEvent()]),
+        } as any);
+        inbox.accept.mockImplementation(async () => {
+            failover.skipping = true;
+            return 'accepted';
+        });
+
+        await scheduler.handleReconcile();
+
+        expect(inbox.accept).toHaveBeenCalledTimes(1);
     });
 
     it('calls inbox.accept for each reconciled event', async () => {
