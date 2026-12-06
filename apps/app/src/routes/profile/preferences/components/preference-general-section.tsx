@@ -8,7 +8,7 @@ import { useTranslation } from "react-i18next";
 export const PreferenceGeneralSection = () => {
   const { t } = useTranslation();
   return (
-    <Container>
+    <Container className="divide-y p-0">
       <div className="flex items-center justify-between px-6 py-4">
         <div>
           <Heading>{t("preferences.general.domain")}</Heading>

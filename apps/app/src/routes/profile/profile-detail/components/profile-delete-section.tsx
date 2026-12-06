@@ -35,7 +35,7 @@ export const ProfileDeleteSection = ({ user }: ProfileGeneralSectionProps) => {
   };
 
   return (
-    <Container className="border border-ui-border-danger">
+    <Container className="divide-y border border-ui-border-danger p-0">
       <div className="flex items-center justify-between px-6 py-4">
         <div>
           <Heading>{t("profile.deleteProfile.domain")}</Heading>
