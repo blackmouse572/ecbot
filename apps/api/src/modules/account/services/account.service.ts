@@ -20,6 +20,8 @@ import {
 } from '@app/common/helper/services/helper.encryption.service';
 import { IOAuthTokenResult } from '@app/common/oauth/interfaces/oauth-platform.interface';
 import { OAuthPlatformFactory } from '@app/common/oauth/oauth-platform.factory';
+import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
+import { runBatch } from '@app/common/batch/utils/run-batch.util';
 import { hasToObject } from '@app/common/utils/common';
 import { IAccountService } from '@app/modules/account/interfaces/account.service.interface';
 import { ChatbotService } from '@app/modules/chatbot/services/chatbot.service';
@@ -47,6 +49,7 @@ import { AccountUpdateRequestDto } from '../dtos/request/account.update.request.
 import { AccountGetDetailResponseDto } from '../dtos/response/account.detail.response.dto';
 import { AccountListResponseDto } from '../dtos/response/account.list.response.dto';
 import { ENUM_ACCOUNT_STATUS, ENUM_ACCOUNT_TYPE } from '../enums/account.enum';
+import { ENUM_ACCOUNT_STATUS_CODE_ERROR } from '../enums/account.status-code.enum';
 import {
     IAccountEntityWithPages,
     IAccountSkippedPage,
@@ -785,6 +788,37 @@ export class AccountService implements IAccountService {
     ): Promise<boolean> {
         const removed = await this.unlinkAccount(accountId, workspaceId);
         return removed.length > 0;
+    }
+
+    /**
+     * Unlinks every account in `ids`, each in the workspace `workspaceOf`
+     * returns for it, and reports per id. An account that is not there fails
+     * with `account.error.notFound`. Unlinking a login's last Page removes the
+     * login too, so a later id naming that login counts as done.
+     */
+    async unlinkAccounts(
+        ids: string[],
+        workspaceOf: (accountId: string) => Promise<string>
+    ): Promise<BatchResultResponseDto> {
+        const removed = new Set<string>();
+
+        return runBatch(ids, async accountId => {
+            if (removed.has(accountId)) return;
+
+            const unlinked = await this.unlinkAccount(
+                accountId,
+                await workspaceOf(accountId)
+            );
+
+            if (!unlinked.length) {
+                throw new NotFoundException({
+                    statusCode: ENUM_ACCOUNT_STATUS_CODE_ERROR.NOT_FOUND,
+                    message: 'account.error.notFound',
+                });
+            }
+
+            unlinked.forEach(id => removed.add(id));
+        });
     }
 
     /**

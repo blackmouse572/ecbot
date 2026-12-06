@@ -95,7 +95,16 @@ describe('AccountAdminController batch actions', () => {
                 return account;
             }),
             unlinkAccount: jest.fn(async (id: string) => [id]),
+            unlinkAccounts: jest.fn(),
         };
+        // The real batch loop over the stubbed single unlink.
+        accountService.unlinkAccounts.mockImplementation((ids, workspaceOf) =>
+            AccountService.prototype.unlinkAccounts.call(
+                accountService,
+                ids,
+                workspaceOf
+            )
+        );
         const activityService = { createByUser: jest.fn() };
         const controller = new AccountAdminController(
             {} as any,
@@ -157,6 +166,21 @@ describe('AccountAdminController batch actions', () => {
             failed: [{ id: 'gone', reason: 'account.error.notFound' }],
         });
         expect(activityService.createByUser).toHaveBeenCalledTimes(2);
+    });
+
+    it('reports a channel the unlink did not find as failed', async () => {
+        const { controller, accountService, activityService } = setup({
+            a1: { id: 'a1', name: 'A1', workspace: { id: 'w1' } },
+        });
+        accountService.unlinkAccount.mockResolvedValueOnce([]);
+
+        const { data } = await controller.batchDelete({ ids: ['a1'] }, user);
+
+        expect(data).toEqual({
+            succeeded: [],
+            failed: [{ id: 'a1', reason: 'account.error.notFound' }],
+        });
+        expect(activityService.createByUser).not.toHaveBeenCalled();
     });
 
     it('treats a login already removed with its last Page as done', async () => {

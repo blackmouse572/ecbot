@@ -248,7 +248,7 @@ export class AccountAdminController {
     @AccountAdminBatchStatusDoc()
     @Response('account.batchStatus')
     @PolicyAbilityProtected({
-        subject: ENUM_POLICY_SUBJECT.USER,
+        subject: ENUM_POLICY_SUBJECT.ACCOUNT,
         action: [ENUM_POLICY_ACTION.READ, ENUM_POLICY_ACTION.UPDATE],
     })
     @PolicyRoleProtected(ENUM_POLICY_ROLE_TYPE.ADMIN)
@@ -279,7 +279,7 @@ export class AccountAdminController {
     @AccountAdminBatchDeleteDoc()
     @Response('account.batchDeleteSync')
     @PolicyAbilityProtected({
-        subject: ENUM_POLICY_SUBJECT.USER,
+        subject: ENUM_POLICY_SUBJECT.ACCOUNT,
         action: [ENUM_POLICY_ACTION.READ, ENUM_POLICY_ACTION.DELETE],
     })
     @PolicyRoleProtected(ENUM_POLICY_ROLE_TYPE.ADMIN)
@@ -291,30 +291,31 @@ export class AccountAdminController {
         @Body() { ids }: BatchIdsRequestDto,
         @AuthJwtPayload('user', UserParsePipe) user: UserEntity
     ): Promise<IResponse<BatchResultResponseDto>> {
-        // Unlinking a login's last Page removes the login too; when the batch
-        // names that login as well, it is already gone, not missing.
-        const removed = new Set<string>();
+        // Each channel is unlinked in its own workspace: conversations go,
+        // customers and orders stay.
+        const accounts = new Map<string, AccountEntity>();
+        const data = await this.accountService.unlinkAccounts(
+            ids,
+            async accountId => {
+                const account = await this.findOrThrow(accountId);
 
-        const data = await runBatch(ids, async accountId => {
-            if (removed.has(accountId)) return;
+                accounts.set(accountId, account);
 
-            const account = await this.findOrThrow(accountId);
+                return account.workspace.id;
+            }
+        );
 
-            // Same unlink as the workspace route, in the account's own
-            // workspace: conversations go, customers and orders stay.
-            const unlinked = await this.accountService.unlinkAccount(
-                account.id,
-                account.workspace.id
-            );
+        for (const accountId of data.succeeded) {
+            const account = accounts.get(accountId);
 
-            unlinked.forEach(id => removed.add(id));
-
-            await this.recordActivity(
-                user,
-                ENUM_ACTIVITY_ACTION.DELETE,
-                account
-            );
-        });
+            if (account) {
+                await this.recordActivity(
+                    user,
+                    ENUM_ACTIVITY_ACTION.DELETE,
+                    account
+                );
+            }
+        }
 
         return { data };
     }

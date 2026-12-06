@@ -4,6 +4,7 @@ import {
     ENUM_ACCOUNT_STATUS,
     ENUM_ACCOUNT_TYPE,
 } from '../../../../src/modules/account/enums/account.enum';
+import { AccountService } from '../../../../src/modules/account/services/account.service';
 import { UserEntity } from '../../../../src/modules/user/repository/entities/user.entity';
 
 /** Builds a stub object whose every listed method is a jest.fn(). */
@@ -26,6 +27,7 @@ const accountService = stub(
     'syncAccount',
     'deleteSyncAccount',
     'unlinkAccount',
+    'unlinkAccounts',
     'findAccountsNotBelongingToAnyChatbot'
 );
 const provisionService = stub(
@@ -50,7 +52,17 @@ const WORKSPACE_ID = 'workspace-id-1';
 const workspace = { id: WORKSPACE_ID } as any;
 
 describe('AccountController (workspace-scoped)', () => {
-    beforeEach(() => jest.clearAllMocks());
+    beforeEach(() => {
+        jest.clearAllMocks();
+        // The real batch loop over the stubbed single unlink.
+        accountService.unlinkAccounts.mockImplementation((ids, workspaceOf) =>
+            AccountService.prototype.unlinkAccounts.call(
+                accountService,
+                ids,
+                workspaceOf
+            )
+        );
+    });
 
     describe('batchDeleteSync', () => {
         // Unlinking the last Page also removes its hidden Facebook login, so
