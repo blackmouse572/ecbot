@@ -12,6 +12,7 @@ import { ConfigModule } from '@nestjs/config';
 import { ScheduleModule } from '@nestjs/schedule';
 import { AccountTokenRefreshScheduler } from './schedulers/account-token-refresh.scheduler';
 import { AccountProvisionService } from './services/account-provision.service';
+import { AccountRestoreService } from './services/account-restore.service';
 
 @Module({
     imports: [
@@ -27,11 +28,13 @@ import { AccountProvisionService } from './services/account-provision.service';
     ],
     exports: [
         AccountService,
+        AccountRestoreService,
         AccountProvisionService,
         AccountTelegramChannelService,
     ],
     providers: [
         AccountService,
+        AccountRestoreService,
         AccountProvisionService,
         AccountTelegramChannelService,
         AccountTokenRefreshScheduler,

@@ -126,6 +126,10 @@ export class TelegramOAuthService implements IOAuthPlatformService {
         await this.deleteWebhook(botToken);
     }
 
+    async onRestore(botToken: string, botId: string): Promise<void> {
+        await this.registerWebhook(botToken, botId);
+    }
+
     async deleteWebhook(botToken: string): Promise<void> {
         // Best-effort: unregistering the webhook must never abort the unlink —
         // swallow the failure and warn, exactly like registerWebhook.

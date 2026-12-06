@@ -110,6 +110,10 @@ export class InstagramOAuthService implements IOAuthPlatformService {
         }
     }
 
+    async onRestore(accessToken: string): Promise<void> {
+        await this.subscribeWebhooks(accessToken);
+    }
+
     /** Code to short-lived token, then to a long-lived (60 day) token. */
     private async exchangeCode(
         code: string

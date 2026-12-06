@@ -50,6 +50,7 @@ import {
 import { ACCOUNT_SEARCHABLE_FIELDS } from '../constants/account.list.constant';
 import {
     AccountAdminBatchDeleteDoc,
+    AccountAdminBatchRestoreDoc,
     AccountAdminBatchStatusDoc,
     AccountAdminCreateDoc,
     AccountAdminGetDoc,
@@ -69,6 +70,7 @@ import { AccountGetDetailResponseDto } from '../dtos/response/account.detail.res
 import { AccountListResponseDto } from '../dtos/response/account.list.response.dto';
 import { ENUM_ACCOUNT_TYPE } from '../enums/account.enum';
 import { AccountEntity } from '../repository/entities/account.entity';
+import { AccountRestoreService } from '../services/account-restore.service';
 import { AccountService } from '../services/account.service';
 
 @ApiTags('modules.admin.account')
@@ -80,6 +82,7 @@ export class AccountAdminController {
     constructor(
         private readonly paginationService: PaginationService,
         private readonly accountService: AccountService,
+        private readonly accountRestoreService: AccountRestoreService,
         private readonly activityService: ActivityService
     ) {}
 
@@ -334,6 +337,9 @@ export class AccountAdminController {
                     });
                 }
 
+                // Credentials are cleared on delete: keep them for Undo.
+                await this.accountRestoreService.keep(account);
+
                 return account.workspace.id;
             }
         );
@@ -349,6 +355,33 @@ export class AccountAdminController {
                 );
             }
         }
+
+        return { data };
+    }
+
+    @AccountAdminBatchRestoreDoc()
+    @Response('account.batchRestore')
+    @PolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.ACCOUNT,
+        action: [ENUM_POLICY_ACTION.READ, ENUM_POLICY_ACTION.UPDATE],
+    })
+    @PolicyRoleProtected(ENUM_POLICY_ROLE_TYPE.ADMIN)
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Post('/batch/restore')
+    async batchRestore(
+        @Body() { ids }: BatchIdsRequestDto,
+        @AuthJwtPayload('user', UserParsePipe) user: UserEntity
+    ): Promise<IResponse<BatchResultResponseDto>> {
+        const data = await runBatch(ids, async accountId => {
+            const account = await this.accountRestoreService.restore(accountId);
+            await this.recordActivity(
+                user,
+                ENUM_ACTIVITY_ACTION.UPDATE,
+                account
+            );
+        });
 
         return { data };
     }
