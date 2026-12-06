@@ -10,10 +10,11 @@ import {
  * Pings Redis over the shared RedisConnectionProvider client (no extra
  * connection), through RedisFailoverService like every other Redis call.
  *
- * A failed ping reports up in `fallback` mode rather than down: every Redis
- * use answers from its fallback while Redis is failing, so the instance
- * still serves traffic, and marking it not-ready would only block rolling
- * deploys during an outage.
+ * A failed or skipped ping reports up in `fallback` mode rather than down:
+ * every Redis use answers from its fallback while Redis is failing, so the
+ * instance still serves traffic, and marking it not-ready would only block
+ * rolling deploys during an outage. A reply other than PONG is still down:
+ * Redis answered, so that is not an outage the fallbacks cover.
  */
 @Injectable()
 export class HealthRedisIndicator {
@@ -29,8 +30,13 @@ export class HealthRedisIndicator {
             () => this.redis.client.ping(),
             () => null
         );
-        return pong === 'PONG'
-            ? indicator.up()
-            : indicator.up({ mode: 'fallback' });
+        if (pong === null) return indicator.up({ mode: 'fallback' });
+        if (pong !== 'PONG') {
+            return indicator.down(
+                `HealthRedisIndicator Failed - unexpected ping reply: ${pong}`
+            );
+        }
+
+        return indicator.up();
     }
 }

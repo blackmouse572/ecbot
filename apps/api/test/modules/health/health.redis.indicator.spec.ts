@@ -1,7 +1,10 @@
 import { HealthRedisIndicator } from '@app/modules/health/indicators/health.redis.indicator';
 import { redisFailover } from '../../helpers/redis-failover.helper';
 
-jest.mock('@sentry/nestjs', () => ({ captureMessage: jest.fn() }));
+jest.mock('@sentry/nestjs', () => ({
+    captureMessage: jest.fn(),
+    captureException: jest.fn(),
+}));
 
 // Minimal stand-in for Terminus' HealthIndicatorService: `.check(key)` returns
 // an object whose `.up()` / `.down()` echo the key + status so assertions stay simple.
@@ -53,12 +56,13 @@ describe('HealthRedisIndicator', () => {
         expect(result).toEqual({ redis: { status: 'up', mode: 'fallback' } });
     });
 
-    it('reports fallback mode when the reply is not PONG', async () => {
+    it('returns down when Redis answers something other than PONG', async () => {
         ping.mockResolvedValue('WEIRD');
 
         const result = await build().isHealthy('redis');
 
-        expect(result).toEqual({ redis: { status: 'up', mode: 'fallback' } });
+        expect(result.redis.status).toBe('down');
+        expect(result.redis.message).toContain('WEIRD');
     });
 
     it('does not ping while this instance is skipping Redis', async () => {

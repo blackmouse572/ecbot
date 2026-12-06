@@ -24,6 +24,7 @@ import { FacebookModule } from './facebook/facebook.module';
 import { ComposioModule } from './composio/composio.module';
 import { createCacheRedisStore } from './redis/cache-redis-store.factory';
 import { RedisFailoverCacheStore } from './redis/redis-failover-cache.store';
+import { ENUM_REDIS_FAILOVER_CLIENT } from './redis/redis-failover.constant';
 import { RedisFailoverService } from './redis/redis-failover.service';
 import { RedisModule } from './redis/redis.module';
 
@@ -54,20 +55,23 @@ import { RedisModule } from './redis/redis.module';
             isGlobal: true,
             imports: [ConfigModule],
             useFactory: async (
-                configService: ConfigService,
-                failover: RedisFailoverService
+                configService: ConfigService
             ): Promise<CacheOptions> => ({
                 max: configService.get<number>('redis.cached.max'),
                 ttl: configService.get<number>('redis.cached.ttl'),
-                // Redis, or an in-process map while Redis is failing.
+                // Redis, or an in-process map while Redis is failing. Its own
+                // failover state: this client failing must not move the
+                // queue client onto fallbacks.
                 stores: [
                     new RedisFailoverCacheStore(
                         createCacheRedisStore(configService),
-                        failover
+                        new RedisFailoverService(
+                            ENUM_REDIS_FAILOVER_CLIENT.CACHE
+                        )
                     ),
                 ],
             }),
-            inject: [ConfigService, RedisFailoverService],
+            inject: [ConfigService],
         }),
         PinoLoggerModule.forRootAsync({
             imports: [LoggerOptionModule],

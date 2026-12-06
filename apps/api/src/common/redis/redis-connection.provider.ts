@@ -4,6 +4,7 @@ import { Redis as IORedis } from 'ioredis';
 import {
     REDIS_FAILOVER_SKIP_MS,
     REDIS_FAILOVER_TIMEOUT_MS,
+    REDIS_RECONNECT_STEP_MS,
 } from './redis-failover.constant';
 
 const logger = new Logger('RedisConnection');
@@ -35,7 +36,10 @@ export class RedisConnectionProvider implements OnModuleDestroy {
             commandTimeout: REDIS_FAILOVER_TIMEOUT_MS,
             maxRetriesPerRequest: 1,
             retryStrategy: (times: number) =>
-                Math.min(times * 500, REDIS_FAILOVER_SKIP_MS),
+                Math.min(
+                    times * REDIS_RECONNECT_STEP_MS,
+                    REDIS_FAILOVER_SKIP_MS
+                ),
         });
 
         // Without a listener, ioredis falls back to its own raw

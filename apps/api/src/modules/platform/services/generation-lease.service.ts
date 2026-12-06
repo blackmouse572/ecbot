@@ -1,53 +1,41 @@
+import { BoundedTtlMap } from '@app/common/redis/bounded-ttl-map';
 import { RedisConnectionProvider } from '@app/common/redis/redis-connection.provider';
+import { REDIS_FAILOVER_MEMORY_MAX_ENTRIES } from '@app/common/redis/redis-failover.constant';
 import { RedisFailoverService } from '@app/common/redis/redis-failover.service';
-import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import {
     GENERATION_LEASE_KEY_PREFIX,
     GENERATION_LEASE_TTL_SECONDS,
 } from '../constants/generation-lease.constant';
 
-// Bounds worst-case memory while Redis is failing — a conversation that goes quiet
-// would otherwise leave its epoch entry in `inMemoryEpochs` forever.
-const IN_MEMORY_SWEEP_INTERVAL_MS = 10 * 60 * 1000;
-
 /**
  * Per-conversation generation lease. Backed by an atomic Redis counter
- * (on the shared RedisConnectionProvider client), or an in-process Map while
- * Redis is failing (RedisFailoverService). The Map is per instance: two quick
- * messages handled on different instances could both get a reply.
+ * (on the shared RedisConnectionProvider client), or this instance's memory
+ * while Redis is failing (RedisFailoverService).
  * `bump` is called on every inbound message; a reply generation captures
  * `current` at its start and re-checks it — if it has moved, a newer message
  * arrived and the generation is superseded (abort + discard rather than send
  * a stale reply).
+ *
+ * Memory epochs are negative, so `isCurrent` knows which side of an outage
+ * an epoch came from and never compares a memory epoch with a Redis one:
+ * - a memory epoch stays current until a newer bump, in memory or in Redis
+ *   (a Redis bump drops the conversation's memory entry);
+ * - a Redis epoch checked while Redis fails stays current unless a newer
+ *   message was bumped in memory.
+ * Memory is per instance: two quick messages handled on different instances
+ * during an outage could both get a reply.
  */
 @Injectable()
-export class GenerationLeaseService implements OnModuleDestroy {
-    private readonly inMemoryEpochs = new Map<
-        string,
-        { epoch: number; expiresAt: number }
-    >();
-    private readonly sweepTimer: NodeJS.Timeout;
+export class GenerationLeaseService {
+    private readonly inMemoryEpochs = new BoundedTtlMap<number>(
+        REDIS_FAILOVER_MEMORY_MAX_ENTRIES
+    );
 
     constructor(
         private readonly redis: RedisConnectionProvider,
         private readonly failover: RedisFailoverService
-    ) {
-        this.sweepTimer = setInterval(
-            () => this.sweepExpiredEpochs(),
-            IN_MEMORY_SWEEP_INTERVAL_MS
-        ).unref();
-    }
-
-    onModuleDestroy(): void {
-        clearInterval(this.sweepTimer);
-    }
-
-    private sweepExpiredEpochs(): void {
-        const now = Date.now();
-        for (const [key, value] of this.inMemoryEpochs) {
-            if (value.expiresAt <= now) this.inMemoryEpochs.delete(key);
-        }
-    }
+    ) {}
 
     private key(conversationId: string): string {
         return `${GENERATION_LEASE_KEY_PREFIX}:${conversationId}`;
@@ -63,45 +51,44 @@ export class GenerationLeaseService implements OnModuleDestroy {
                     this.key(conversationId),
                     GENERATION_LEASE_TTL_SECONDS
                 );
+                this.inMemoryEpochs.delete(conversationId);
                 return epoch;
             },
             () => this.bumpInMemory(conversationId)
         );
     }
 
-    /** Current epoch (0 if none yet). */
+    /** Current epoch (0 if none yet; negative when it came from memory). */
     current(conversationId: string): Promise<number> {
         return this.failover.run(
-            async () => {
-                const raw = await this.redis.client.get(
-                    this.key(conversationId)
-                );
-                return raw ? Number(raw) : 0;
-            },
-            () => this.currentInMemory(conversationId)
+            () => this.currentInRedis(conversationId),
+            () => this.inMemoryEpochs.get(conversationId) ?? 0
         );
     }
 
     /** True while `epoch` is still the newest — i.e. no newer message arrived. */
     async isCurrent(conversationId: string, epoch: number): Promise<boolean> {
-        return (await this.current(conversationId)) === epoch;
+        const inMemory = this.inMemoryEpochs.get(conversationId);
+        if (epoch < 0) return inMemory === epoch;
+
+        return this.failover.run(
+            async () => (await this.currentInRedis(conversationId)) === epoch,
+            () => inMemory === undefined
+        );
+    }
+
+    private async currentInRedis(conversationId: string): Promise<number> {
+        const raw = await this.redis.client.get(this.key(conversationId));
+        return raw ? Number(raw) : 0;
     }
 
     private bumpInMemory(conversationId: string): number {
-        const now = Date.now();
-        const existing = this.inMemoryEpochs.get(conversationId);
-        const epoch =
-            existing && existing.expiresAt > now ? existing.epoch + 1 : 1;
-        this.inMemoryEpochs.set(conversationId, {
+        const epoch = (this.inMemoryEpochs.get(conversationId) ?? 0) - 1;
+        this.inMemoryEpochs.set(
+            conversationId,
             epoch,
-            expiresAt: now + GENERATION_LEASE_TTL_SECONDS * 1000,
-        });
+            GENERATION_LEASE_TTL_SECONDS * 1000
+        );
         return epoch;
-    }
-
-    private currentInMemory(conversationId: string): number {
-        const existing = this.inMemoryEpochs.get(conversationId);
-        if (!existing || existing.expiresAt <= Date.now()) return 0;
-        return existing.epoch;
     }
 }

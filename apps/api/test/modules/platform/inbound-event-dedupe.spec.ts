@@ -72,9 +72,7 @@ describe('InboundEventDedupeService — while Redis is failing', () => {
         );
     });
 
-    afterEach(() => {
-        dedupe.onModuleDestroy();
-    });
+    afterEach(() => {});
 
     it('claims and refuses redelivery in-process without touching Redis', async () => {
         expect(await dedupe.claim('TELEGRAM', 'msg-1')).toBe(true);
@@ -85,26 +83,6 @@ describe('InboundEventDedupeService — while Redis is failing', () => {
         expect(await dedupe.claim('TELEGRAM', 'msg-1')).toBe(true);
         await dedupe.release('TELEGRAM', 'msg-1');
         expect(await dedupe.claim('TELEGRAM', 'msg-1')).toBe(true);
-    });
-});
-
-describe('InboundEventDedupeService — in-memory sweep lifecycle', () => {
-    it('schedules a sweep of fallback entries and clears it on destroy', () => {
-        const setIntervalSpy = jest.spyOn(global, 'setInterval');
-        const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
-        const dedupe = new InboundEventDedupeService(
-            fakeRedis(),
-            redisFailover(false)
-        );
-        expect(setIntervalSpy).toHaveBeenCalledTimes(1);
-
-        dedupe.onModuleDestroy();
-        expect(clearIntervalSpy).toHaveBeenCalledWith(
-            setIntervalSpy.mock.results[0].value
-        );
-
-        setIntervalSpy.mockRestore();
-        clearIntervalSpy.mockRestore();
     });
 });
 
@@ -149,7 +127,6 @@ describe('InboundEventDedupeService enqueue marker', () => {
 
         expect(await dedupe.claimEnqueue('TELEGRAM', 'msg-1')).toBe(true);
         expect(await dedupe.claimEnqueue('TELEGRAM', 'msg-1')).toBe(false);
-        dedupe.onModuleDestroy();
     });
 
     // A suspended Upstash answers every command with an ERR reply: the
@@ -164,6 +141,56 @@ describe('InboundEventDedupeService enqueue marker', () => {
         expect(await dedupe.claim('TELEGRAM', 'msg-1')).toBe(true);
         expect(await dedupe.claim('TELEGRAM', 'msg-1')).toBe(false);
         expect(redis.client.set).toHaveBeenCalledTimes(1);
-        dedupe.onModuleDestroy();
+    });
+
+    describe('across an outage', () => {
+        const settle = async () => {
+            for (let i = 0; i < 10; i++) await Promise.resolve();
+        };
+
+        beforeEach(() => jest.useFakeTimers());
+        afterEach(() => jest.useRealTimers());
+
+        // A Turn that fails during the outage releases its claim: the older
+        // Redis claim must go too, or the retry after recovery is dropped.
+        it('replays a release so the retry after recovery is not dropped', async () => {
+            const redis = fakeRedis();
+            const realSet = redis.client.set;
+            const dedupe = new InboundEventDedupeService(
+                redis,
+                redisFailover()
+            );
+            expect(await dedupe.claim('TELEGRAM', 'msg-1')).toBe(true);
+
+            redis.client.set = jest.fn().mockRejectedValue(new Error('down'));
+            await dedupe.claim('TELEGRAM', 'msg-2');
+            await dedupe.release('TELEGRAM', 'msg-1');
+
+            jest.advanceTimersByTime(30_000);
+            redis.client.set = realSet;
+            await dedupe.claim('TELEGRAM', 'other');
+            await settle();
+
+            expect(await dedupe.claim('TELEGRAM', 'msg-1')).toBe(true);
+        });
+
+        it('replays a claim so a redelivery after recovery is still a duplicate', async () => {
+            const redis = fakeRedis();
+            const realSet = redis.client.set;
+            const dedupe = new InboundEventDedupeService(
+                redis,
+                redisFailover()
+            );
+
+            redis.client.set = jest.fn().mockRejectedValue(new Error('down'));
+            expect(await dedupe.claim('TELEGRAM', 'msg-1')).toBe(true);
+
+            jest.advanceTimersByTime(30_000);
+            redis.client.set = realSet;
+            await dedupe.claim('TELEGRAM', 'other');
+            await settle();
+
+            expect(await dedupe.claim('TELEGRAM', 'msg-1')).toBe(false);
+        });
     });
 });

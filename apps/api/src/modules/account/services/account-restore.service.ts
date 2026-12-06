@@ -166,8 +166,15 @@ export class AccountRestoreService {
         accountId: string
     ): Promise<IAccountRestoreSnapshot | null> {
         const raw = await this.values.get(this.key(accountId));
-        // SAFETY: only `save` writes this key, with this shape.
-        return raw ? (JSON.parse(raw) as IAccountRestoreSnapshot) : null;
+        if (!raw) return null;
+
+        try {
+            // SAFETY: only `save` writes this key, with this shape.
+            return JSON.parse(raw) as IAccountRestoreSnapshot;
+        } catch {
+            // A corrupt copy reads as expired, not as a 500.
+            return null;
+        }
     }
 
     private key(accountId: string): string {

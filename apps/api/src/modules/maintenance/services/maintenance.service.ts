@@ -1,3 +1,4 @@
+import { BoundedTtlMap } from '@app/common/redis/bounded-ttl-map';
 import { RedisConnectionProvider } from '@app/common/redis/redis-connection.provider';
 import { RedisFailoverService } from '@app/common/redis/redis-failover.service';
 import {
@@ -40,7 +41,9 @@ import {
 export class MaintenanceService {
     private readonly logger = new Logger(MaintenanceService.name);
     // Used while Redis is failing; covers this instance only.
-    private readonly inMemoryLocks = new Set<string>();
+    private readonly inMemoryLocks = new BoundedTtlMap<true>(
+        Object.keys(ENUM_MAINTENANCE_SCRIPT).length
+    );
 
     constructor(
         @Inject(MAINTENANCE_SCRIPTS)
@@ -188,8 +191,12 @@ export class MaintenanceService {
                     'NX'
                 )) === 'OK',
             () => {
-                if (this.inMemoryLocks.has(key)) return false;
-                this.inMemoryLocks.add(key);
+                if (this.inMemoryLocks.get(key)) return false;
+                this.inMemoryLocks.set(
+                    key,
+                    true,
+                    MAINTENANCE_LOCK_TTL_SECONDS * 1000
+                );
                 return true;
             }
         );

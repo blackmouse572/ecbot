@@ -3,7 +3,10 @@ import KeyvRedis from '@keyv/redis';
 import { RedisFailoverCacheStore } from '@app/common/redis/redis-failover-cache.store';
 import { RedisFailoverService } from '@app/common/redis/redis-failover.service';
 
-jest.mock('@sentry/nestjs', () => ({ captureMessage: jest.fn() }));
+jest.mock('@sentry/nestjs', () => ({
+    captureMessage: jest.fn(),
+    captureException: jest.fn(),
+}));
 
 describe('RedisFailoverCacheStore', () => {
     const redis = {
@@ -12,6 +15,7 @@ describe('RedisFailoverCacheStore', () => {
         delete: jest.fn(),
         clear: jest.fn(),
         disconnect: jest.fn(),
+        on: jest.fn(),
         namespace: undefined as string | undefined,
     };
     let store: RedisFailoverCacheStore;
@@ -77,5 +81,36 @@ describe('RedisFailoverCacheStore', () => {
         await store.delete('k');
 
         await expect(store.get('k')).resolves.toBeUndefined();
+    });
+
+    // A logout during the outage must still be a logout once Redis is back,
+    // and a login made during it must still work.
+    it('replays deletes and writes made during the outage into Redis', async () => {
+        jest.useFakeTimers();
+        redis.set.mockRejectedValueOnce(new Error('down'));
+        await store.set('new-login', 'v', 60_000);
+        await store.delete('old-login');
+        expect(redis.delete).not.toHaveBeenCalled();
+
+        jest.advanceTimersByTime(30_000);
+        redis.get.mockResolvedValue(undefined);
+        redis.set.mockResolvedValue(undefined);
+        redis.delete.mockResolvedValue(true);
+        await store.get('anything');
+        for (let i = 0; i < 5; i++) await Promise.resolve();
+
+        expect(redis.set).toHaveBeenLastCalledWith('new-login', 'v', 30_000);
+        expect(redis.delete).toHaveBeenCalledWith('old-login');
+        jest.useRealTimers();
+    });
+
+    it('forwards KeyvRedis errors to Keyv', () => {
+        const heard = jest.fn();
+        store.on('error', heard);
+        const forward = redis.on.mock.calls.find(([e]) => e === 'error')![1];
+
+        forward(new Error('Socket closed unexpectedly'));
+
+        expect(heard).toHaveBeenCalledWith(expect.any(Error));
     });
 });

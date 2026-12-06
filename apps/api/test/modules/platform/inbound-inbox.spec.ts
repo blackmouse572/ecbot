@@ -39,8 +39,6 @@ describe('InboundInboxService.accept (Cloud Tasks intake seam)', () => {
         );
     });
 
-    afterEach(() => dedupe.onModuleDestroy());
-
     it('enqueues the event as an INGEST task on the inbound queue', async () => {
         const result = await inbox.accept(
             ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,

@@ -3,7 +3,10 @@ import { RedisConnectionProvider } from '@app/common/redis/redis-connection.prov
 import { RedisFailoverService } from '@app/common/redis/redis-failover.service';
 import { RedisFailoverValueStore } from '@app/common/redis/redis-failover-value.store';
 
-jest.mock('@sentry/nestjs', () => ({ captureMessage: jest.fn() }));
+jest.mock('@sentry/nestjs', () => ({
+    captureMessage: jest.fn(),
+    captureException: jest.fn(),
+}));
 
 describe('RedisFailoverValueStore', () => {
     const client = {
@@ -72,5 +75,28 @@ describe('RedisFailoverValueStore', () => {
         jest.advanceTimersByTime(1001);
 
         await expect(store.get('k')).resolves.toBeNull();
+    });
+
+    it('replays a code written during the outage into Redis, unless it was spent', async () => {
+        client.set
+            .mockRejectedValueOnce(new Error('down'))
+            .mockResolvedValue('OK');
+        client.get.mockResolvedValue(null);
+        await store.set('kept', 'v', 60_000);
+        await store.set('spent', 'w', 60_000);
+        await store.take('spent');
+
+        jest.advanceTimersByTime(30_000);
+        await store.get('anything');
+        for (let i = 0; i < 10; i++) await Promise.resolve();
+
+        expect(client.set).toHaveBeenCalledWith('kept', 'v', 'PX', 30_000);
+        expect(client.set).not.toHaveBeenCalledWith(
+            'spent',
+            expect.anything(),
+            expect.anything(),
+            expect.anything()
+        );
+        expect(client.del).toHaveBeenCalledWith('spent');
     });
 });

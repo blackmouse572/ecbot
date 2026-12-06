@@ -62,15 +62,12 @@ describe('GenerationLeaseService — while Redis is failing', () => {
         lease = new GenerationLeaseService(fakeRedis(), redisFailover(false));
     });
 
-    afterEach(() => {
-        lease.onModuleDestroy();
-    });
-
-    it('bumps monotonically in-process without touching Redis', async () => {
+    // Negative, so a memory epoch is never compared with a Redis one.
+    it('bumps in-process without touching Redis, with negative epochs', async () => {
         expect(await lease.current('c1')).toBe(0);
-        expect(await lease.bump('c1')).toBe(1);
-        expect(await lease.bump('c1')).toBe(2);
-        expect(await lease.current('c1')).toBe(2);
+        expect(await lease.bump('c1')).toBe(-1);
+        expect(await lease.bump('c1')).toBe(-2);
+        expect(await lease.current('c1')).toBe(-2);
     });
 
     it('isCurrent still detects supersession', async () => {
@@ -83,22 +80,33 @@ describe('GenerationLeaseService — while Redis is failing', () => {
     });
 });
 
-describe('GenerationLeaseService — in-memory sweep lifecycle', () => {
-    it('schedules a sweep of fallback entries and clears it on destroy', () => {
-        const setIntervalSpy = jest.spyOn(global, 'setInterval');
-        const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
-        const lease = new GenerationLeaseService(
-            fakeRedis(),
-            redisFailover(false)
-        );
-        expect(setIntervalSpy).toHaveBeenCalledTimes(1);
+describe('GenerationLeaseService — across an outage', () => {
+    // A reply that started during the outage must still go out after
+    // recovery, unless a newer message arrived.
+    it('keeps a memory epoch current after recovery until a newer bump', async () => {
+        const failover = redisFailover();
+        const lease = new GenerationLeaseService(fakeRedis(), failover);
+        await lease.bump('c1'); // Redis epoch 1, before the outage
 
-        lease.onModuleDestroy();
-        expect(clearIntervalSpy).toHaveBeenCalledWith(
-            setIntervalSpy.mock.results[0].value
-        );
+        Object.assign(failover, { skipUntil: Number.MAX_SAFE_INTEGER });
+        const myEpoch = await lease.bump('c1');
+        Object.assign(failover, { skipUntil: 0 });
 
-        setIntervalSpy.mockRestore();
-        clearIntervalSpy.mockRestore();
+        expect(await lease.isCurrent('c1', myEpoch)).toBe(true);
+        await lease.bump('c1');
+        expect(await lease.isCurrent('c1', myEpoch)).toBe(false);
+    });
+
+    it('keeps a Redis epoch current while Redis fails, unless a newer message was bumped in memory', async () => {
+        const redis = fakeRedis();
+        const failover = redisFailover();
+        const lease = new GenerationLeaseService(redis, failover);
+        const myEpoch = await lease.bump('c1');
+
+        Object.assign(failover, { skipUntil: Number.MAX_SAFE_INTEGER });
+
+        expect(await lease.isCurrent('c1', myEpoch)).toBe(true);
+        await lease.bump('c1');
+        expect(await lease.isCurrent('c1', myEpoch)).toBe(false);
     });
 });

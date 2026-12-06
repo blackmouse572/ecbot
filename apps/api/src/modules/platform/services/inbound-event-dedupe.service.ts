@@ -1,51 +1,34 @@
 import { RedisConnectionProvider } from '@app/common/redis/redis-connection.provider';
 import { RedisFailoverService } from '@app/common/redis/redis-failover.service';
-import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { BoundedTtlMap } from '@app/common/redis/bounded-ttl-map';
+import { REDIS_FAILOVER_MEMORY_MAX_ENTRIES } from '@app/common/redis/redis-failover.constant';
 import {
     INBOUND_EVENT_DEDUPE_KEY_PREFIX,
     INBOUND_EVENT_DEDUPE_TTL_SECONDS,
     INBOUND_EVENT_ENQUEUED_KEY_PREFIX,
 } from '../constants/inbound-event-dedupe.constant';
 
-// Bounds worst-case memory while Redis is failing — unclaimed entries (the common
-// case: most messages are never redelivered) would otherwise sit in
-// `inMemoryClaims` forever.
-const IN_MEMORY_SWEEP_INTERVAL_MS = 10 * 60 * 1000;
-
 /**
  * The single shared dedupe seam for inbound platform events (candidate 1,
  * architecture review 2026-08-06). Backed by an atomic Redis SET NX
  * (on the shared RedisConnectionProvider client, same as
- * GenerationLeaseService), or an in-process Map while Redis is failing
- * (RedisFailoverService). The Map is per instance: a redelivery that lands
- * on another instance is still stopped by the Cloud Tasks task name (about
- * 1 h) and the unique (conversation, externalId) on messages.
+ * GenerationLeaseService), or this instance's memory while Redis is failing
+ * (RedisFailoverService). Claims and releases made on memory are replayed
+ * into Redis once it is back, so the 26 h window holds across the outage:
+ * a release cannot leave an older Redis claim behind, and a claim taken
+ * during the outage still stops a redelivery after it.
  */
 @Injectable()
-export class InboundEventDedupeService implements OnModuleDestroy {
-    private readonly inMemoryClaims = new Map<string, number>();
-    private readonly sweepTimer: NodeJS.Timeout;
+export class InboundEventDedupeService {
+    private readonly inMemoryClaims = new BoundedTtlMap<true>(
+        REDIS_FAILOVER_MEMORY_MAX_ENTRIES
+    );
 
     constructor(
         private readonly redis: RedisConnectionProvider,
         private readonly failover: RedisFailoverService
-    ) {
-        this.sweepTimer = setInterval(
-            () => this.sweepExpiredClaims(),
-            IN_MEMORY_SWEEP_INTERVAL_MS
-        ).unref();
-    }
-
-    onModuleDestroy(): void {
-        clearInterval(this.sweepTimer);
-    }
-
-    private sweepExpiredClaims(): void {
-        const now = Date.now();
-        for (const [key, expiresAt] of this.inMemoryClaims) {
-            if (expiresAt <= now) this.inMemoryClaims.delete(key);
-        }
-    }
+    ) {}
 
     private key(platform: string, externalMessageId: string): string {
         return `${INBOUND_EVENT_DEDUPE_KEY_PREFIX}:${platform}:${externalMessageId}`;
@@ -95,6 +78,8 @@ export class InboundEventDedupeService implements OnModuleDestroy {
     }
 
     private claimKey(key: string): Promise<boolean> {
+        const ttlMs = INBOUND_EVENT_DEDUPE_TTL_SECONDS * 1000;
+        const expiresAt = Date.now() + ttlMs;
         return this.failover.run(
             async () =>
                 (await this.redis.client.set(
@@ -104,19 +89,18 @@ export class InboundEventDedupeService implements OnModuleDestroy {
                     INBOUND_EVENT_DEDUPE_TTL_SECONDS,
                     'NX'
                 )) === 'OK',
-            () => this.claimInMemory(key)
+            () => {
+                if (this.inMemoryClaims.get(key)) return false;
+                this.inMemoryClaims.set(key, true, ttlMs);
+                return true;
+            },
+            async () => {
+                const left = expiresAt - Date.now();
+                // Released since: the release replay deletes it anyway.
+                if (left <= 0 || !this.inMemoryClaims.get(key)) return;
+                await this.redis.client.set(key, '1', 'PX', left, 'NX');
+            }
         );
-    }
-
-    private claimInMemory(key: string): boolean {
-        const now = Date.now();
-        const expiresAt = this.inMemoryClaims.get(key);
-        if (expiresAt && expiresAt > now) return false;
-        this.inMemoryClaims.set(
-            key,
-            now + INBOUND_EVENT_DEDUPE_TTL_SECONDS * 1000
-        );
-        return true;
     }
 
     private async releaseKey(key: string): Promise<void> {
@@ -125,7 +109,8 @@ export class InboundEventDedupeService implements OnModuleDestroy {
             async () => {
                 await this.redis.client.del(key);
             },
-            () => undefined
+            () => undefined,
+            () => this.redis.client.del(key)
         );
     }
 }

@@ -3,7 +3,10 @@ import { RedisCooldownService } from '@app/common/redis/redis-cooldown.service';
 import { RedisConnectionProvider } from '@app/common/redis/redis-connection.provider';
 import { RedisFailoverService } from '@app/common/redis/redis-failover.service';
 
-jest.mock('@sentry/nestjs', () => ({ captureMessage: jest.fn() }));
+jest.mock('@sentry/nestjs', () => ({
+    captureMessage: jest.fn(),
+    captureException: jest.fn(),
+}));
 
 describe('RedisCooldownService', () => {
     const set = jest.fn();
