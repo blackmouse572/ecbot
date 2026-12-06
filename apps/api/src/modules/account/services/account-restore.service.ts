@@ -1,4 +1,5 @@
 import { HelperEncryptionService } from '@app/common/helper/services/helper.encryption.service';
+import { IOAuthPlatformService } from '@app/common/oauth/interfaces/oauth-platform.interface';
 import { OAuthPlatformFactory } from '@app/common/oauth/oauth-platform.factory';
 import { REDIS_AVAILABLE } from '@app/common/redis/redis-availability.provider';
 import { RedisConnectionProvider } from '@app/common/redis/redis-connection.provider';
@@ -68,7 +69,8 @@ export class AccountRestoreService {
 
         const snapshot = account.deletedAt ? await this.read(accountId) : null;
 
-        if (!snapshot) {
+        // A changed externalId means another workspace connected it since.
+        if (!snapshot || snapshot.externalId !== account.externalId) {
             throw new BadRequestException({
                 statusCode: ENUM_APP_STATUS_CODE_ERROR.UNKNOWN,
                 message: 'account.error.restoreExpired',
@@ -82,7 +84,9 @@ export class AccountRestoreService {
 
         if (login?.deletedAt) {
             const loginSnapshot = await this.read(login.id);
-            if (loginSnapshot) await this.revive(login, loginSnapshot);
+            if (loginSnapshot?.externalId === login.externalId) {
+                await this.revive(login, loginSnapshot);
+            }
         }
 
         await this.revive(account, snapshot);
@@ -117,9 +121,18 @@ export class AccountRestoreService {
         account: AccountEntity,
         accessToken: string
     ): Promise<void> {
+        let platform: IOAuthPlatformService;
         try {
-            const platform = this.oauthPlatformFactory.getService(account.type);
-            await platform.onRestore?.(
+            platform = this.oauthPlatformFactory.getService(account.type);
+        } catch {
+            // No OAuth service (Facebook Page, API channel, widget): nothing
+            // was undone on delete, so there is nothing to redo.
+            return;
+        }
+        if (!platform.onRestore) return;
+
+        try {
+            await platform.onRestore(
                 this.helperEncryption.envelopeDecrypt(accessToken),
                 account.externalId
             );
@@ -136,6 +149,7 @@ export class AccountRestoreService {
         if (!this.redisAvailable) return;
 
         const snapshot: IAccountRestoreSnapshot = {
+            externalId: account.externalId,
             status: account.status,
             accessToken: account.accessToken,
             refreshToken: account.refreshToken ?? null,

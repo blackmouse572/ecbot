@@ -26,11 +26,12 @@ describe('AccountRestoreService', () => {
             }),
         };
         const platform = { onRestore: jest.fn() };
+        const getService = jest.fn(() => platform);
         const service = new AccountRestoreService(
             accountRepository as any,
             redis as any,
             redisAvailable,
-            { getService: jest.fn(() => platform) } as any,
+            { getService } as any,
             { envelopeDecrypt: jest.fn((t: string) => `plain:${t}`) } as any
         );
         const unlink = (id: string) =>
@@ -41,7 +42,15 @@ describe('AccountRestoreService', () => {
                 accessToken: '',
                 config: null,
             });
-        return { service, accountRepository, redis, platform, unlink, store };
+        return {
+            service,
+            accountRepository,
+            redis,
+            platform,
+            getService,
+            unlink,
+            store,
+        };
     };
 
     const page = () => ({
@@ -166,5 +175,36 @@ describe('AccountRestoreService', () => {
 
         await expect(service.restore('p1')).resolves.toBeDefined();
         expect(rows.p1.deletedAt).toBeNull();
+    });
+
+    it('refuses a channel another workspace connected since', async () => {
+        const rows = { p1: page(), l1: login() };
+        const { service, unlink } = setup(rows);
+
+        await service.keep(rows.p1 as any);
+        unlink('p1');
+        // What connecting it elsewhere does to the old row.
+        rows.p1.externalId = 'deleted-p1';
+
+        await expect(service.restore('p1')).rejects.toMatchObject({
+            response: { message: 'account.error.restoreExpired' },
+        });
+        expect(rows.p1.deletedAt).not.toBeNull();
+    });
+
+    it('restores quietly when the platform has no OAuth service', async () => {
+        const rows = { p1: page(), l1: login() };
+        const { service, unlink, getService } = setup(rows);
+        getService.mockImplementation(() => {
+            throw new Error('Unsupported OAuth platform');
+        });
+        const warn = jest.spyOn((service as any).logger, 'warn');
+
+        await service.keep(rows.p1 as any);
+        unlink('p1');
+        await service.restore('p1');
+
+        expect(rows.p1.deletedAt).toBeNull();
+        expect(warn).not.toHaveBeenCalled();
     });
 });
