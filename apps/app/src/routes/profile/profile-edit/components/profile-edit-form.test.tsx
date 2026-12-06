@@ -1,0 +1,92 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { UserProfileResponseDto } from "@repo/client";
+import type { ReactNode } from "react";
+import { FormProvider, type UseFormReturn } from "react-hook-form";
+import { describe, expect, it, vi } from "vitest";
+
+const mutateAsync = vi.fn().mockResolvedValue({});
+
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+  initReactI18next: { type: "3rdParty", init: () => {} },
+}));
+
+vi.mock("@/hooks/api", () => ({
+  useAllCountriesShare: () => ({ countries: [{ id: "vn", name: "Vietnam" }] }),
+  useUpdateProfile: () => ({ mutateAsync, isPending: false }),
+}));
+
+vi.mock("@/components/modals", () => {
+  const Pass = ({ children }: { children?: ReactNode }) => <>{children}</>;
+  return {
+    useRouteModal: () => ({ handleSuccess: vi.fn() }),
+    RouteDrawer: Object.assign(Pass, {
+      Form: ({
+        form,
+        children,
+      }: {
+        form: UseFormReturn;
+        children: ReactNode;
+      }) => <FormProvider {...form}>{children}</FormProvider>,
+      Body: Pass,
+      Footer: Pass,
+      Close: Pass,
+    }),
+  };
+});
+
+import { ProfileEditForm } from "./profile-edit-form";
+
+const user = {
+  name: "jaden",
+  country: { id: "vn", name: "Vietnam" },
+  avatar: "https://cdn.example/me.png",
+} as unknown as UserProfileResponseDto;
+
+describe("ProfileEditForm avatar", () => {
+  it("previews the current avatar", () => {
+    render(<ProfileEditForm user={user} />);
+
+    expect(
+      screen.getByAltText("profile.avatar.preview").getAttribute("src"),
+    ).toBe("https://cdn.example/me.png");
+  });
+
+  it("sends no image when the avatar was not changed", async () => {
+    mutateAsync.mockClear();
+    render(<ProfileEditForm user={user} />);
+
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "actions.save" }));
+
+    await waitFor(() =>
+      expect(mutateAsync).toHaveBeenCalledWith({
+        name: "jaden",
+        country: "vn",
+      }),
+    );
+  });
+
+  it("sends an uploaded avatar file", async () => {
+    mutateAsync.mockClear();
+    const { container } = render(<ProfileEditForm user={user} />);
+    const file = new File(["avatar"], "me.png", { type: "image/png" });
+
+    fireEvent.change(container.querySelector('input[type="file"]')!, {
+      target: { files: [file] },
+    });
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "actions.save" }));
+
+    await waitFor(() =>
+      expect(mutateAsync).toHaveBeenCalledWith({
+        name: "jaden",
+        country: "vn",
+        image: file,
+      }),
+    );
+  });
+});
