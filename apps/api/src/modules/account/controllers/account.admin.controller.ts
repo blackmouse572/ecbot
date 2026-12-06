@@ -106,6 +106,8 @@ export class AccountAdminController {
             ..._search,
             ...accountListFilter(query),
             ...(workspace && { workspace }),
+            // Unlinked channels are soft-deleted; they are gone for admins too.
+            deletedAt: null,
         };
         const accounts: AccountEntity[] = await this.accountService.findAll(
             find,

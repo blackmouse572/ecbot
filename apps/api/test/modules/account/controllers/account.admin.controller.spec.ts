@@ -56,6 +56,34 @@ describe('AccountAdminController', () => {
     });
 });
 
+describe('AccountAdminController list', () => {
+    it('leaves out deleted channels', async () => {
+        const accountService = {
+            findAll: jest.fn().mockResolvedValue([]),
+            getTotal: jest.fn().mockResolvedValue(0),
+            mapList: jest.fn().mockReturnValue([]),
+        };
+        const controller = new AccountAdminController(
+            { totalPage: jest.fn() } as any,
+            accountService as any,
+            {} as any
+        );
+
+        await controller.list(
+            { _search: {}, _limit: 20, _offset: 0, _order: {} } as any,
+            { workspace: 'w1' } as any
+        );
+
+        expect(accountService.findAll.mock.calls[0][0]).toMatchObject({
+            workspace: 'w1',
+            deletedAt: null,
+        });
+        expect(accountService.getTotal.mock.calls[0][0]).toMatchObject({
+            deletedAt: null,
+        });
+    });
+});
+
 describe('AccountAdminController batch actions', () => {
     const user = { id: 'admin-1' } as any;
 
