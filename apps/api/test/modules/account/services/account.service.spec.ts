@@ -58,7 +58,6 @@ const mockAccountRepository = {
 const mockFacebookWebhookService = {
     registerWebhook: jest.fn().mockResolvedValue(true),
     subscribePageWebhook: jest.fn().mockResolvedValue(true),
-    unsubscribePageWebhook: jest.fn().mockResolvedValue(true),
 };
 
 const mockFacebookPageService = {
@@ -714,44 +713,6 @@ describe('AccountService - deleteSyncAccount', () => {
             ENUM_ACCOUNT_TYPE.TELEGRAM_BOT
         );
         expect(onUnlink).toHaveBeenCalledWith('raw-bot-token');
-    });
-
-    // Meta keeps sending a Page's events until the app is removed from it,
-    // so a deleted Page channel would keep filling a hidden inbox.
-    it('unsubscribes our app from a Facebook Page with its decrypted token', async () => {
-        mockAccountRepository.findOne.mockResolvedValue({
-            id: 'page-1',
-            externalId: 'fb-page-1',
-            type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
-            accessToken: 'enveloped:page-token',
-        });
-
-        await service.deleteSyncAccount('page-1', 'ws-1');
-
-        expect(
-            mockFacebookWebhookService.unsubscribePageWebhook
-        ).toHaveBeenCalledWith('fb-page-1', 'page-token');
-    });
-
-    it('still unlinks a Facebook Page when unsubscribing fails', async () => {
-        mockFacebookWebhookService.unsubscribePageWebhook.mockRejectedValueOnce(
-            new Error('graph down')
-        );
-        mockAccountRepository.findOne.mockResolvedValue({
-            id: 'page-1',
-            externalId: 'fb-page-1',
-            type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
-            accessToken: 'enveloped:page-token',
-        });
-
-        await expect(service.deleteSyncAccount('page-1', 'ws-1')).resolves.toBe(
-            true
-        );
-        expect(mockAccountRepository.updateRaw).toHaveBeenCalledWith(
-            { id: 'page-1' },
-            expect.objectContaining({ deleted: true }),
-            expect.anything()
-        );
     });
 
     it('still unlinks when platform cleanup throws', async () => {

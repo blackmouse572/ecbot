@@ -29,10 +29,10 @@ export enum ENUM_INBOUND_SKIP {
     /** The bot is switched off for this conversation (staff took over). */
     BOT_DISABLED = 'bot_disabled',
     /**
-     * The channel was deleted in Ecbot but the platform still sends its
-     * events (e.g. a Page subscribed before unlink unsubscribed it).
+     * The account was deleted in Ecbot but the platform still sends its
+     * events (e.g. a Facebook Page deleted before unlink unsubscribed it).
      */
-    CHANNEL_DELETED = 'channel_deleted',
+    ACCOUNT_DELETED = 'account_deleted',
 }
 
 /**

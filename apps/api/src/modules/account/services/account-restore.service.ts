@@ -1,9 +1,3 @@
-import {
-    ENUM_FACEBOOK_OBJECT_TO_SUBCRIBE,
-    FACEBOOK_SUBSCRIPTION_FIELD,
-} from '@app/common/enums/facebook.enum';
-import { FacebookPageResponseDto } from '@app/common/facebook/dtos/facebook-page.response.dto';
-import { FacebookWebhookService } from '@app/common/facebook/services/facebook-webhook.service';
 import { HelperEncryptionService } from '@app/common/helper/services/helper.encryption.service';
 import { IOAuthPlatformService } from '@app/common/oauth/interfaces/oauth-platform.interface';
 import { OAuthPlatformFactory } from '@app/common/oauth/oauth-platform.factory';
@@ -18,7 +12,6 @@ import {
 } from '@nestjs/common';
 import { ENUM_APP_STATUS_CODE_ERROR } from 'src/app/enums/app.status-code.enum';
 import { ACCOUNT_RESTORE_TTL_SECONDS } from '../constants/account.constant';
-import { ENUM_ACCOUNT_TYPE } from '../enums/account.enum';
 import { IAccountRestoreSnapshot } from '../interfaces/account-restore.interface';
 import { AccountEntity } from '../repository/entities/account.entity';
 import { AccountRepository } from '../repository/repositories/account.repository';
@@ -40,8 +33,7 @@ export class AccountRestoreService {
         private readonly redis: RedisConnectionProvider,
         @Inject(REDIS_AVAILABLE) private readonly redisAvailable: boolean,
         private readonly oauthPlatformFactory: OAuthPlatformFactory,
-        private readonly helperEncryption: HelperEncryptionService,
-        private readonly facebookWebhookService: FacebookWebhookService
+        private readonly helperEncryption: HelperEncryptionService
     ) {}
 
     /**
@@ -129,10 +121,6 @@ export class AccountRestoreService {
         account: AccountEntity,
         accessToken: string
     ): Promise<void> {
-        if (account.type === ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE) {
-            await this.resubscribeFacebookPage(account, accessToken);
-            return;
-        }
         let platform: IOAuthPlatformService;
         try {
             platform = this.oauthPlatformFactory.getService(account.type);
@@ -153,34 +141,6 @@ export class AccountRestoreService {
                 `relink after restore failed for ${account.type} ${account.id}: ${
                     error instanceof Error ? error.message : String(error)
                 }`
-            );
-        }
-    }
-
-    /** The delete removed our app from the Page; put it back. */
-    private async resubscribeFacebookPage(
-        account: AccountEntity,
-        accessToken: string
-    ): Promise<void> {
-        let subscribed = false;
-        try {
-            const page = {
-                id: account.externalId,
-                access_token:
-                    this.helperEncryption.envelopeDecrypt(accessToken),
-            } as FacebookPageResponseDto;
-            subscribed = await this.facebookWebhookService.subscribePageWebhook(
-                [page],
-                FACEBOOK_SUBSCRIPTION_FIELD[
-                    ENUM_FACEBOOK_OBJECT_TO_SUBCRIBE.PAGE
-                ]
-            );
-        } catch {
-            subscribed = false;
-        }
-        if (!subscribed) {
-            this.logger.warn(
-                `relink after restore failed for ${account.type} ${account.id}`
             );
         }
     }
