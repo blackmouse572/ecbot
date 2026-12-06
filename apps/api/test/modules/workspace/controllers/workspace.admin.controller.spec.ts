@@ -152,4 +152,45 @@ describe('WorkspaceAdminController', () => {
             ).rejects.toBeInstanceOf(NotFoundException);
         });
     });
+
+    describe('batchStatus', () => {
+        const admin = { user: 'admin-1' } as any;
+
+        it('suspends each workspace, skips ones already there, reports unknown ids', async () => {
+            const w1 = {
+                id: 'w1',
+                owner: { id: 'o1' },
+                status: ENUM_WORKSPACE_STATUS.ACTIVE,
+            };
+            const w2 = {
+                id: 'w2',
+                owner: { id: 'o2' },
+                status: ENUM_WORKSPACE_STATUS.SUSPENDED,
+            };
+            workspaceAdminService.findEntityById.mockImplementation(
+                async (id: string) => ({ w1, w2 })[id] ?? null
+            );
+
+            const result = await controller.batchStatus(
+                {
+                    ids: ['w1', 'w2', 'w3'],
+                    status: ENUM_WORKSPACE_STATUS.SUSPENDED,
+                },
+                admin
+            );
+
+            expect(workspaceAdminService.updateStatus).toHaveBeenCalledTimes(1);
+            expect(workspaceAdminService.updateStatus).toHaveBeenCalledWith(
+                w1,
+                ENUM_WORKSPACE_STATUS.SUSPENDED
+            );
+            expect(
+                activityService.createByAdminWithWorkspace
+            ).toHaveBeenCalledTimes(1);
+            expect(result.data).toEqual({
+                succeeded: ['w1', 'w2'],
+                failed: [{ id: 'w3', reason: 'workspace.error.notFound' }],
+            });
+        });
+    });
 });

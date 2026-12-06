@@ -15,6 +15,9 @@ import {
     UserDocQueryRoleType,
     UserDocQueryStatus,
 } from 'src/modules/user/constants/user.doc.constant';
+import { BatchIdsRequestDto } from '@app/common/batch/dtos/batch.request.dto';
+import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
+import { UserBatchStatusRequestDto } from 'src/modules/user/dtos/request/user.batch-status.request.dto';
 import { UserCreateRequestDto } from 'src/modules/user/dtos/request/user.create.request.dto';
 import { UserUpdateStatusRequestDto } from 'src/modules/user/dtos/request/user.update-status.request.dto';
 import { UserUpdateRequestDto } from 'src/modules/user/dtos/request/user.update.request.dto';
@@ -142,5 +145,43 @@ export function UserAdminVerifyEmailDoc(): MethodDecorator {
         DocAuth({ xApiKey: true, jwtAccessToken: true }),
         DocGuard({ role: true, policy: true }),
         DocResponse('user.verifyEmail')
+    );
+}
+
+export function UserAdminBatchVerifyEmailDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'mark the email of several users as verified',
+            description:
+                'Verify every user in `ids`. A user already verified counts as succeeded; an admin cannot include their own account.',
+        }),
+        DocRequest({
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+            dto: BatchIdsRequestDto,
+        }),
+        DocAuth({ xApiKey: true, jwtAccessToken: true }),
+        DocGuard({ role: true, policy: true }),
+        DocResponse<BatchResultResponseDto>('user.batchVerifyEmail', {
+            dto: BatchResultResponseDto,
+        })
+    );
+}
+
+export function UserAdminBatchStatusDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'update status of several users',
+            description:
+                'Set `status` on every user in `ids`. BLOCKED is permanent and emails each user; a user already BLOCKED fails with user.error.statusInvalid.',
+        }),
+        DocRequest({
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+            dto: UserBatchStatusRequestDto,
+        }),
+        DocAuth({ xApiKey: true, jwtAccessToken: true }),
+        DocGuard({ role: true, policy: true }),
+        DocResponse<BatchResultResponseDto>('user.batchStatus', {
+            dto: BatchResultResponseDto,
+        })
     );
 }

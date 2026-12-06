@@ -1,3 +1,8 @@
+import {
+    BatchIdsRequestDto,
+    BatchIdsWithActiveRequestDto,
+} from '@app/common/batch/dtos/batch.request.dto';
+import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
 import { ENUM_DOC_REQUEST_BODY_TYPE } from '@app/common/doc/enums/doc.enum';
 import { applyDecorators } from '@nestjs/common';
 import {
@@ -96,5 +101,43 @@ export function ChatbotAdminDeleteDoc(): MethodDecorator {
         }),
         DocGuard({ role: true, policy: true }),
         DocResponse('chatbot.admin.delete')
+    );
+}
+
+export function ChatbotAdminBatchStatusDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'turn several chatbots on or off (admin)',
+            description:
+                '`active: true` turns every chatbot in `ids` on, false turns them off, across workspaces.',
+        }),
+        DocRequest({
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+            dto: BatchIdsWithActiveRequestDto,
+        }),
+        DocAuth({ xApiKey: true, jwtAccessToken: true }),
+        DocGuard({ role: true, policy: true }),
+        DocResponse<BatchResultResponseDto>('chatbot.admin.batchStatus', {
+            dto: BatchResultResponseDto,
+        })
+    );
+}
+
+export function ChatbotAdminBatchDeleteDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'delete several chatbots (admin)',
+            description:
+                'Soft delete every chatbot in `ids`, like the single delete: their channels are unlinked and stay.',
+        }),
+        DocRequest({
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+            dto: BatchIdsRequestDto,
+        }),
+        DocAuth({ xApiKey: true, jwtAccessToken: true }),
+        DocGuard({ role: true, policy: true }),
+        DocResponse<BatchResultResponseDto>('chatbot.admin.batchDelete', {
+            dto: BatchResultResponseDto,
+        })
     );
 }

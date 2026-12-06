@@ -2157,7 +2157,44 @@ export type UserUpdateRequestDto = {
     image?: Blob | File;
 };
 
+export type BatchFailureDto = {
+    /**
+     * Id that could not be processed.
+     */
+    id: string;
+    /**
+     * Localization key of the error raised for this id, e.g. "tool.delete.error.referenced".
+     */
+    reason: string;
+};
+
+export type BatchResultResponseDto = {
+    /**
+     * Ids processed successfully.
+     */
+    succeeded: Array<string>;
+    /**
+     * Ids that failed.
+     */
+    failed: Array<BatchFailureDto>;
+};
+
+export type BatchIdsRequestDto = {
+    /**
+     * Ids to act on (max 100).
+     */
+    ids: Array<string>;
+};
+
 export type UserUpdateStatusRequestDto = {
+    status: 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
+};
+
+export type UserBatchStatusRequestDto = {
+    /**
+     * Ids to act on (max 100).
+     */
+    ids: Array<string>;
     status: 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
 };
 
@@ -3088,6 +3125,17 @@ export type ChatbotUpdateRequestDto = {
     timezone?: string;
 };
 
+export type BatchIdsWithActiveRequestDto = {
+    /**
+     * Ids to act on (max 100).
+     */
+    ids: Array<string>;
+    /**
+     * True activates the selected records, false deactivates.
+     */
+    active: boolean;
+};
+
 export type ChatbotGetDetailShortResponseDto = {
     /**
      * Alias id of api key
@@ -3874,6 +3922,14 @@ export type WorkspaceUpdateStatusRequestDto = {
     status: 'ACTIVE' | 'SUSPENDED';
 };
 
+export type WorkspaceBatchStatusRequestDto = {
+    /**
+     * Ids to act on (max 100).
+     */
+    ids: Array<string>;
+    status: 'ACTIVE' | 'SUSPENDED';
+};
+
 export type CustomerAdminWorkspaceResponseDto = {
     id: string;
     name: string;
@@ -4614,35 +4670,6 @@ export type AccountLinkRequestDto = {
     platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'ZALO_ACCOUNT' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
 };
 
-export type BatchFailureDto = {
-    /**
-     * Id that could not be processed.
-     */
-    id: string;
-    /**
-     * Localization key of the error raised for this id, e.g. "tool.delete.error.referenced".
-     */
-    reason: string;
-};
-
-export type BatchResultResponseDto = {
-    /**
-     * Ids processed successfully.
-     */
-    succeeded: Array<string>;
-    /**
-     * Ids that failed.
-     */
-    failed: Array<BatchFailureDto>;
-};
-
-export type BatchIdsRequestDto = {
-    /**
-     * Ids to act on (max 100).
-     */
-    ids: Array<string>;
-};
-
 export type ChatbotListResponseDto = {
     /**
      * Alias id of api key
@@ -5221,17 +5248,6 @@ export type ChatbotCreateRequestDto = {
      * IANA timezone the agent uses for the current date and time. Defaults to the deployment timezone.
      */
     timezone?: string;
-};
-
-export type BatchIdsWithActiveRequestDto = {
-    /**
-     * Ids to act on (max 100).
-     */
-    ids: Array<string>;
-    /**
-     * True activates the selected records, false deactivates.
-     */
-    active: boolean;
 };
 
 export type ChatbotStreamRequestDto = {
@@ -17341,6 +17357,90 @@ export type UserAdminControllerVerifyEmailV1Responses = {
 
 export type UserAdminControllerVerifyEmailV1Response = UserAdminControllerVerifyEmailV1Responses[keyof UserAdminControllerVerifyEmailV1Responses];
 
+export type UserAdminControllerBatchVerifyEmailV1Data = {
+    body: BatchIdsRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/user/batch/verify-email';
+};
+
+export type UserAdminControllerBatchVerifyEmailV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type UserAdminControllerBatchVerifyEmailV1Error = UserAdminControllerBatchVerifyEmailV1Errors[keyof UserAdminControllerBatchVerifyEmailV1Errors];
+
+export type UserAdminControllerBatchVerifyEmailV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: BatchResultResponseDto;
+    };
+};
+
+export type UserAdminControllerBatchVerifyEmailV1Response = UserAdminControllerBatchVerifyEmailV1Responses[keyof UserAdminControllerBatchVerifyEmailV1Responses];
+
 export type UserAdminControllerUpdateStatusV1Data = {
     body: UserUpdateStatusRequestDto;
     headers?: {
@@ -17425,6 +17525,90 @@ export type UserAdminControllerUpdateStatusV1Responses = {
 };
 
 export type UserAdminControllerUpdateStatusV1Response = UserAdminControllerUpdateStatusV1Responses[keyof UserAdminControllerUpdateStatusV1Responses];
+
+export type UserAdminControllerBatchStatusV1Data = {
+    body: UserBatchStatusRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/user/batch/status';
+};
+
+export type UserAdminControllerBatchStatusV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type UserAdminControllerBatchStatusV1Error = UserAdminControllerBatchStatusV1Errors[keyof UserAdminControllerBatchStatusV1Errors];
+
+export type UserAdminControllerBatchStatusV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: BatchResultResponseDto;
+    };
+};
+
+export type UserAdminControllerBatchStatusV1Response = UserAdminControllerBatchStatusV1Responses[keyof UserAdminControllerBatchStatusV1Responses];
 
 export type UserAdminControllerImpersonateV1Data = {
     body?: never;
@@ -19324,6 +19508,174 @@ export type ChatbotAdminControllerUpdateV1Responses = {
 };
 
 export type ChatbotAdminControllerUpdateV1Response = ChatbotAdminControllerUpdateV1Responses[keyof ChatbotAdminControllerUpdateV1Responses];
+
+export type ChatbotAdminControllerBatchStatusV1Data = {
+    body: BatchIdsWithActiveRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/chatbots/batch/status';
+};
+
+export type ChatbotAdminControllerBatchStatusV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type ChatbotAdminControllerBatchStatusV1Error = ChatbotAdminControllerBatchStatusV1Errors[keyof ChatbotAdminControllerBatchStatusV1Errors];
+
+export type ChatbotAdminControllerBatchStatusV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: BatchResultResponseDto;
+    };
+};
+
+export type ChatbotAdminControllerBatchStatusV1Response = ChatbotAdminControllerBatchStatusV1Responses[keyof ChatbotAdminControllerBatchStatusV1Responses];
+
+export type ChatbotAdminControllerBatchDeleteV1Data = {
+    body: BatchIdsRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/chatbots/batch/delete';
+};
+
+export type ChatbotAdminControllerBatchDeleteV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type ChatbotAdminControllerBatchDeleteV1Error = ChatbotAdminControllerBatchDeleteV1Errors[keyof ChatbotAdminControllerBatchDeleteV1Errors];
+
+export type ChatbotAdminControllerBatchDeleteV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: BatchResultResponseDto;
+    };
+};
+
+export type ChatbotAdminControllerBatchDeleteV1Response = ChatbotAdminControllerBatchDeleteV1Responses[keyof ChatbotAdminControllerBatchDeleteV1Responses];
 
 export type RagAdminControllerFindAllV1Data = {
     body?: never;
@@ -21405,6 +21757,87 @@ export type WorkspaceAdminControllerUpdateStatusV1Responses = {
 };
 
 export type WorkspaceAdminControllerUpdateStatusV1Response = WorkspaceAdminControllerUpdateStatusV1Responses[keyof WorkspaceAdminControllerUpdateStatusV1Responses];
+
+export type WorkspaceAdminControllerBatchStatusV1Data = {
+    body: WorkspaceBatchStatusRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/workspace/batch/status';
+};
+
+export type WorkspaceAdminControllerBatchStatusV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type WorkspaceAdminControllerBatchStatusV1Error = WorkspaceAdminControllerBatchStatusV1Errors[keyof WorkspaceAdminControllerBatchStatusV1Errors];
+
+export type WorkspaceAdminControllerBatchStatusV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: BatchResultResponseDto;
+    };
+};
+
+export type WorkspaceAdminControllerBatchStatusV1Response = WorkspaceAdminControllerBatchStatusV1Responses[keyof WorkspaceAdminControllerBatchStatusV1Responses];
 
 export type CustomerAdminControllerListV1Data = {
     body?: never;
