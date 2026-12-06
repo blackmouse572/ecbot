@@ -1,4 +1,5 @@
 import {
+    BadRequestException,
     Body,
     Controller,
     Get,
@@ -24,6 +25,9 @@ import {
     IResponse,
     IResponsePaging,
 } from 'src/common/response/interfaces/response.interface';
+import { BatchIdsRequestDto } from '@app/common/batch/dtos/batch.request.dto';
+import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
+import { runBatch } from '@app/common/batch/utils/run-batch.util';
 import { ENUM_ACTIVITY_ACTION } from '@app/modules/activity/enums/activity.enum';
 import { ActivityService } from '@app/modules/activity/services/activity.service';
 import { UserParsePipe } from '@app/modules/user/pipes/user.parse.pipe';
@@ -45,12 +49,15 @@ import {
 } from 'src/modules/policy/enums/policy.enum';
 import { ACCOUNT_SEARCHABLE_FIELDS } from '../constants/account.list.constant';
 import {
+    AccountAdminBatchDeleteDoc,
+    AccountAdminBatchStatusDoc,
     AccountAdminCreateDoc,
     AccountAdminGetDoc,
     AccountAdminListDoc,
     AccountAdminUpdateDoc,
     AccountAdminUpdateStatusDoc,
 } from '../docs/account.admin.doc';
+import { AccountBatchStatusRequestDto } from '../dtos/request/account.batch-status.request.dto';
 import { AccountCreateRequestDto } from '../dtos/request/account.create.request.dto';
 import {
     AccountAdminListQueryDto,
@@ -60,6 +67,7 @@ import { AccountUpdateStatusRequestDto } from '../dtos/request/account.update-st
 import { AccountUpdateRequestDto } from '../dtos/request/account.update.request.dto';
 import { AccountGetDetailResponseDto } from '../dtos/response/account.detail.response.dto';
 import { AccountListResponseDto } from '../dtos/response/account.list.response.dto';
+import { ENUM_ACCOUNT_TYPE } from '../enums/account.enum';
 import { AccountEntity } from '../repository/entities/account.entity';
 import { AccountService } from '../services/account.service';
 
@@ -100,6 +108,8 @@ export class AccountAdminController {
             ..._search,
             ...accountListFilter(query),
             ...(workspace && { workspace }),
+            // Unlinked channels are soft-deleted; they are gone for admins too.
+            deletedAt: null,
         };
         const accounts: AccountEntity[] = await this.accountService.findAll(
             find,
@@ -235,6 +245,125 @@ export class AccountAdminController {
                 },
             },
         };
+    }
+
+    @AccountAdminBatchStatusDoc()
+    @Response('account.batchStatus')
+    @PolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.ACCOUNT,
+        action: [ENUM_POLICY_ACTION.READ, ENUM_POLICY_ACTION.UPDATE],
+    })
+    @PolicyRoleProtected(ENUM_POLICY_ROLE_TYPE.ADMIN)
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Post('/batch/status')
+    async batchStatus(
+        @Body() { ids, status }: AccountBatchStatusRequestDto,
+        @AuthJwtPayload('user', UserParsePipe) user: UserEntity
+    ): Promise<IResponse<BatchResultResponseDto>> {
+        const data = await runBatch(ids, async accountId => {
+            const account = await this.findOrThrow(accountId);
+            // Already there is what the admin asked for, not a conflict.
+            if (account.status === status) return;
+
+            await this.accountService.updateStatus(account, { status });
+            await this.recordActivity(
+                user,
+                ENUM_ACTIVITY_ACTION.UPDATE,
+                account
+            );
+        });
+
+        return { data };
+    }
+
+    @AccountAdminBatchDeleteDoc()
+    @Response('account.batchDeleteSync')
+    @PolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.ACCOUNT,
+        action: [ENUM_POLICY_ACTION.READ, ENUM_POLICY_ACTION.DELETE],
+    })
+    @PolicyRoleProtected(ENUM_POLICY_ROLE_TYPE.ADMIN)
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Post('/batch/delete')
+    async batchDelete(
+        @Body() { ids }: BatchIdsRequestDto,
+        @AuthJwtPayload('user', UserParsePipe) user: UserEntity
+    ): Promise<IResponse<BatchResultResponseDto>> {
+        const accounts = new Map<string, AccountEntity>();
+
+        for (const accountId of ids) {
+            const account =
+                await this.accountService.findOneByIdOrSlug(accountId);
+
+            if (account) accounts.set(accountId, account);
+        }
+
+        // A login is refused: its Pages would stay linked under a deleted
+        // parent. It still goes away with its last Page, so Pages run first
+        // and a login removed that way counts as done.
+        const isLogin = (accountId: string) =>
+            accounts.get(accountId)?.type ===
+            ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT;
+        const ordered = [
+            ...ids.filter(id => !isLogin(id)),
+            ...ids.filter(isLogin),
+        ];
+
+        // Each channel is unlinked in its own workspace: conversations go,
+        // customers and orders stay.
+        const data = await this.accountService.unlinkAccounts(
+            ordered,
+            async accountId => {
+                const account = accounts.get(accountId);
+
+                if (!account) {
+                    throw new NotFoundException({
+                        statusCode: ENUM_APP_STATUS_CODE_ERROR.NOT_FOUND,
+                        message: 'account.error.notFound',
+                    });
+                }
+
+                if (isLogin(accountId)) {
+                    throw new BadRequestException({
+                        statusCode: ENUM_APP_STATUS_CODE_ERROR.UNKNOWN,
+                        message: 'account.error.loginNotDeletable',
+                    });
+                }
+
+                return account.workspace.id;
+            }
+        );
+
+        for (const accountId of data.succeeded) {
+            const account = accounts.get(accountId);
+
+            if (account) {
+                await this.recordActivity(
+                    user,
+                    ENUM_ACTIVITY_ACTION.DELETE,
+                    account
+                );
+            }
+        }
+
+        return { data };
+    }
+
+    private async findOrThrow(accountId: string): Promise<AccountEntity> {
+        const account = await this.accountService.findOneByIdOrSlug(accountId);
+
+        if (!account) {
+            throw new NotFoundException({
+                statusCode: ENUM_APP_STATUS_CODE_ERROR.NOT_FOUND,
+                message: 'account.error.notFound',
+            });
+        }
+
+        return account;
     }
 
     private async recordActivity(
