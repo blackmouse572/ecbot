@@ -6,7 +6,9 @@ import {
     ENUM_ACCOUNT_TYPE,
 } from '../../enums/account.enum';
 import { ENUM_ACCOUNT_STATUS_CODE_ERROR } from '../../enums/account.status-code.enum';
+import { ACCOUNT_PERSONAL_TYPES } from '../../constants/account.constant';
 import { AccountEntity } from '../entities/account.entity';
+import { WorkspaceEntity } from '@app/modules/workspace/repository/entities/workspace.entity';
 import { WorkspaceMemberEntity } from '@app/modules/workspace/repository/entities/workspace-member.entity';
 import { IDatabaseCreateOptions } from '../../../../common/database/interfaces/database.interface';
 
@@ -78,6 +80,47 @@ export class AccountRepository extends DatabaseRepository<AccountEntity> {
             ],
             deletedAt: null,
         });
+    }
+
+    /**
+     * Runs `work` in one transaction holding the workspace row (FOR UPDATE):
+     * two callers for the same workspace run one after the other. Repository
+     * calls inside `work` join the transaction.
+     */
+    async withWorkspaceLock<T>(
+        workspaceId: string,
+        work: () => Promise<T>
+    ): Promise<T> {
+        return this.em.transactional(async em => {
+            await em.findOne(
+                WorkspaceEntity,
+                { id: workspaceId },
+                { lockMode: LockMode.PESSIMISTIC_WRITE, fields: ['id'] }
+            );
+            return work();
+        });
+    }
+
+    /** Connected channels of a workspace, inactive ones included. */
+    async countChannelsByWorkspace(workspaceId: string): Promise<number> {
+        return this.getTotal({
+            workspace: workspaceId,
+            deletedAt: null,
+            type: { $nin: [...ACCOUNT_PERSONAL_TYPES] },
+        });
+    }
+
+    /** Whether `externalId` is already connected here (any status). */
+    async existsInWorkspace(
+        externalId: string,
+        workspaceId: string
+    ): Promise<boolean> {
+        const total = await this.getTotal({
+            externalId,
+            workspace: workspaceId,
+            deletedAt: null,
+        });
+        return total > 0;
     }
 
     /**

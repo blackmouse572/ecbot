@@ -719,7 +719,9 @@
         "failed": "Không kết nối được",
         "linkedElsewhere": "Tài khoản này đã được kết nối ở một không gian làm việc khác. Hãy hủy liên kết ở đó trước, rồi kết nối lại tại đây.",
         "linkedElsewhereLogin": "Đăng nhập Facebook này đang gắn với các Trang của một không gian làm việc khác. Hãy hủy liên kết các Trang đó trước, rồi kết nối lại tại đây.",
-        "linkedElsewhereIn": "Đã kết nối ở không gian làm việc \"{{workspace}}\"."
+        "linkedElsewhereIn": "Đã kết nối ở không gian làm việc \"{{workspace}}\".",
+        "planLimit": "Gói hiện tại đã đủ số kênh nên kênh này chưa được kết nối. Hãy xóa bớt kênh hoặc nâng cấp gói, rồi kết nối lại.",
+        "planLimitShort": "Gói hiện tại đã đủ số kênh."
       }
     },
     "create": {
