@@ -16,7 +16,7 @@ export const ProfileGeneralSection = ({ user }: ProfileGeneralSectionProps) => {
     user;
 
   return (
-    <Container>
+    <Container className="divide-y p-0">
       <div className="flex items-center justify-between px-6 py-4">
         <div>
           <Heading>{t("profile.domain")}</Heading>

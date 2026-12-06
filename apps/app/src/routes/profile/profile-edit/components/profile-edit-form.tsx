@@ -10,10 +10,11 @@ import type { FC } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { profileEditSchema, type ProfileEditFormData } from "../schemas";
+import { ProfileAvatarField } from "./profile-avatar-field";
 
 type ProfileEditFormProps = { user: UserProfileResponseDto };
 
-/** The signed-in user's name and country. */
+/** The signed-in user's avatar, name and country. */
 export const ProfileEditForm: FC<ProfileEditFormProps> = ({ user }) => {
   const { t } = useTranslation();
   const { handleSuccess } = useRouteModal();
@@ -22,12 +23,16 @@ export const ProfileEditForm: FC<ProfileEditFormProps> = ({ user }) => {
 
   const form = useForm<ProfileEditFormData>({
     resolver: zodResolver(profileEditSchema()),
-    defaultValues: { name: user.name ?? "", country: user.country?.id ?? "" },
+    defaultValues: {
+      name: user.name ?? "",
+      country: user.country?.id ?? "",
+    },
   });
 
-  const handleSubmit = form.handleSubmit(async ({ name, country }) => {
+  const handleSubmit = form.handleSubmit(async ({ name, country, avatar }) => {
     try {
-      await mutateAsync({ name, country });
+      // No file keeps the current avatar on the API side.
+      await mutateAsync({ name, country, image: avatar });
       toast.success(t("profile.edit.success"));
       handleSuccess();
     } catch (error) {
@@ -42,6 +47,25 @@ export const ProfileEditForm: FC<ProfileEditFormProps> = ({ user }) => {
         className="flex flex-1 flex-col overflow-hidden"
       >
         <RouteDrawer.Body className="flex flex-1 flex-col gap-y-4 overflow-y-auto">
+          <Form.Field
+            control={form.control}
+            name="avatar"
+            render={({ field, fieldState }) => (
+              <Form.Item>
+                <Form.Label>{t("profile.fields.avatar")}</Form.Label>
+                <Form.Control>
+                  <ProfileAvatarField
+                    // Same precedence as the user menu: an uploaded photo wins.
+                    currentUrl={user.photo?.cdnUrl ?? user.avatar ?? undefined}
+                    onChange={field.onChange}
+                    fallback={(user.name || user.email || "?")[0].toUpperCase()}
+                    hasError={!!fieldState.error}
+                  />
+                </Form.Control>
+                <Form.ErrorMessage />
+              </Form.Item>
+            )}
+          />
           <Form.Field
             control={form.control}
             name="name"
