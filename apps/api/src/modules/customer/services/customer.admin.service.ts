@@ -1,3 +1,4 @@
+import { WorkspaceEntity } from '@app/modules/workspace/repository/entities/workspace.entity';
 import { IDatabaseFindAllOptions } from '@app/common/database/interfaces/database.interface';
 import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
 import { FilterQuery } from '@mikro-orm/postgresql';
@@ -51,6 +52,14 @@ export class CustomerAdminService {
 
     getTotal(find: Record<string, any>): Promise<number> {
         return this.customerRepository.getTotal(this.where(find));
+    }
+
+    async findWorkspaceOf(id: string): Promise<WorkspaceEntity | null> {
+        const customer = await this.customerRepository.findOne(
+            { id, deletedAt: null },
+            { populate: ['workspace'] }
+        );
+        return customer?.workspace ?? null;
     }
 
     async findOneById(id: string): Promise<CustomerAdminGetResponseDto | null> {

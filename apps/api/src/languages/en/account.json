@@ -9,7 +9,9 @@
     "sync": "Sync Account successfully.",
     "deleteSync": "Delete Sync Account successfully.",
     "batchDeleteSync": "Accounts unlinked successfully.",
+    "batchStatus": "Account statuses updated.",
     "error": {
+        "loginNotDeletable": "This is a Facebook login, not a channel. Delete its Pages instead; the login goes with the last one.",
         "isActiveInvalid": "Invalid active status for this account.",
         "notFound": "Sorry, we couldn't find the requested account.",
         "statusAlreadySet": "Account status is already set to this value.",

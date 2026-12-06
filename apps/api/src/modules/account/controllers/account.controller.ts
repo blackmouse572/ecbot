@@ -3,7 +3,6 @@ import { AccountTelegramChannelService } from '../services/account-telegram-chan
 import { DATABASE_AUDIT_POPULATE } from 'src/common/database/constants/database.constant';
 import { BatchIdsRequestDto } from '@app/common/batch/dtos/batch.request.dto';
 import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
-import { runBatch } from '@app/common/batch/utils/run-batch.util';
 import { PaginationQuery } from '@app/common/pagination/decorators/pagination.decorator';
 import { PaginationListDto } from '@app/common/pagination/dtos/pagination.list.dto';
 import { PaginationService } from '@app/common/pagination/services/pagination.service';
@@ -557,27 +556,10 @@ export class AccountController {
         @WorkspacePayload() workspace: WorkspaceEntity,
         @Body() { ids }: BatchIdsRequestDto
     ): Promise<IResponse<BatchResultResponseDto>> {
-        // Unlinking a login's last Page removes the login too; when the batch
-        // names that login as well, it is already gone, not missing.
-        const removed = new Set<string>();
-        const data = await runBatch(ids, async accountId => {
-            if (removed.has(accountId)) return;
-
-            // unlinkAccount returns nothing (rather than throwing) for an
-            // unknown account — turn that into a `failed` entry.
-            const unlinked = await this.accountService.unlinkAccount(
-                accountId,
-                workspace.id
-            );
-            unlinked.forEach(id => removed.add(id));
-
-            if (!unlinked.length) {
-                throw new NotFoundException({
-                    statusCode: ENUM_ACCOUNT_STATUS_CODE_ERROR.NOT_FOUND,
-                    message: 'account.error.notFound',
-                });
-            }
-        });
+        const data = await this.accountService.unlinkAccounts(
+            ids,
+            async () => workspace.id
+        );
 
         return { data };
     }

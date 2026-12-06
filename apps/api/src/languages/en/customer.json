@@ -5,6 +5,7 @@
     "admin": {
         "list": "Customers retrieved successfully.",
         "get": "Customer retrieved successfully.",
+        "batchDelete": "Customers erased.",
         "tagList": "Customer tags retrieved successfully."
     },
     "error": {

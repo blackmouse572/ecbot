@@ -18,6 +18,8 @@ describe('ChatbotAdminController', () => {
         findOne: jest.fn(),
         update: jest.fn(),
         softDelete: jest.fn(),
+        active: jest.fn(),
+        inactive: jest.fn(),
         mapDetails: jest.fn((c: any) => ({
             id: c.id,
             name: c.name,
@@ -34,7 +36,14 @@ describe('ChatbotAdminController', () => {
 
     beforeEach(() => jest.clearAllMocks());
 
-    const handlers = ['findAll', 'findOne', 'update', 'delete'] as const;
+    const handlers = [
+        'findAll',
+        'findOne',
+        'update',
+        'delete',
+        'batchStatus',
+        'batchDelete',
+    ] as const;
 
     // The admin portal calls with the DEFAULT key like every other admin
     // route; a SYSTEM-only guard answered it with 403.
@@ -118,5 +127,66 @@ describe('ChatbotAdminController', () => {
             { populate: ['workspace', 'accounts'] }
         );
         expect(res).toEqual({ data: mapped });
+    });
+
+    describe('batch actions', () => {
+        const user: any = { id: 'admin-1' };
+        const bots: Record<string, any> = {
+            'c-1': { id: 'c-1', name: 'Bot 1', workspace },
+            'c-2': { id: 'c-2', name: 'Bot 2', workspace },
+        };
+
+        beforeEach(() => {
+            chatbotService.findOne.mockImplementation(
+                async ({ id }: any) => bots[id] ?? null
+            );
+            chatbotService.softDelete.mockImplementation(async (c: any) => c);
+        });
+
+        it('turns every agent on and logs each one', async () => {
+            const result = await controller.batchStatus(
+                { ids: ['c-1', 'c-2', 'c-9'], active: true },
+                user
+            );
+
+            expect(chatbotService.active).toHaveBeenCalledTimes(2);
+            expect(chatbotService.inactive).not.toHaveBeenCalled();
+            expect(activityService.createByUser).toHaveBeenCalledWith(user, {
+                action: 'active_chatbot',
+                subject: 'CHATBOT',
+                metadata: { id: 'c-1', name: 'Bot 1', workspaceId: 'w-1' },
+            });
+            expect(result.data).toEqual({
+                succeeded: ['c-1', 'c-2'],
+                failed: [{ id: 'c-9', reason: 'chatbot.error.notFound' }],
+            });
+        });
+
+        it('turns agents off', async () => {
+            await controller.batchStatus({ ids: ['c-1'], active: false }, user);
+
+            expect(chatbotService.inactive).toHaveBeenCalledWith(bots['c-1'], {
+                actionBy: 'admin-1',
+            });
+            expect(activityService.createByUser).toHaveBeenCalledWith(
+                user,
+                expect.objectContaining({ action: 'inactive_chatbot' })
+            );
+        });
+
+        it('soft deletes every agent the same way the single delete does', async () => {
+            const result = await controller.batchDelete(
+                { ids: ['c-1', 'c-2'] },
+                user
+            );
+
+            expect(chatbotService.softDelete).toHaveBeenCalledTimes(2);
+            expect(activityService.createByUser).toHaveBeenCalledWith(user, {
+                action: 'delete',
+                subject: 'CHATBOT',
+                metadata: { id: 'c-2', name: 'Bot 2' },
+            });
+            expect(result.data.succeeded).toEqual(['c-1', 'c-2']);
+        });
     });
 });

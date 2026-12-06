@@ -16,6 +16,9 @@ import {
     AccountDocAuth,
     AccountDocParamsId,
 } from '../constants/account.doc.constant';
+import { BatchIdsRequestDto } from '@app/common/batch/dtos/batch.request.dto';
+import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
+import { AccountBatchStatusRequestDto } from '../dtos/request/account.batch-status.request.dto';
 import { AccountCreateRequestDto } from '../dtos/request/account.create.request.dto';
 import { AccountUpdateStatusRequestDto } from '../dtos/request/account.update-status.request.dto';
 import { AccountUpdateRequestDto } from '../dtos/request/account.update.request.dto';
@@ -116,5 +119,43 @@ export function AccountAdminUpdateDoc(): MethodDecorator {
         DocAuth(AccountDocAuth),
         DocGuard(GUARD),
         DocResponse('account.update')
+    );
+}
+
+export function AccountAdminBatchStatusDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'set the status of several accounts',
+            description:
+                'Set `status` on every account in `ids`, across workspaces. An account already in that status counts as succeeded.',
+        }),
+        DocRequest({
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+            dto: AccountBatchStatusRequestDto,
+        }),
+        DocAuth(AccountDocAuth),
+        DocGuard(GUARD),
+        DocResponse<BatchResultResponseDto>('account.batchStatus', {
+            dto: BatchResultResponseDto,
+        })
+    );
+}
+
+export function AccountAdminBatchDeleteDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'unlink several accounts',
+            description:
+                'Unlink every account in `ids` from its own workspace, the same way the workspace unlink does: its conversations are deleted, customers and orders stay.',
+        }),
+        DocRequest({
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+            dto: BatchIdsRequestDto,
+        }),
+        DocAuth(AccountDocAuth),
+        DocGuard(GUARD),
+        DocResponse<BatchResultResponseDto>('account.batchDeleteSync', {
+            dto: BatchResultResponseDto,
+        })
     );
 }

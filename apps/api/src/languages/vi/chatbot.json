@@ -9,7 +9,9 @@
         "list": "Admin: Tất cả chatbot đã được lấy thành công.",
         "get": "Admin: Chi tiết chatbot đã được tải về thành công.",
         "update": "Admin: Chatbot đã được cập nhật thành công.",
-        "delete": "Admin: Chatbot đã được xóa thành công."
+        "delete": "Admin: Chatbot đã được xóa thành công.",
+        "batchStatus": "Admin: Đã cập nhật trạng thái các chatbot.",
+        "batchDelete": "Admin: Đã xóa các chatbot."
     },
     "error": {
         "notFound": "Xin lỗi, chúng tôi không thể tìm thấy chatbot được yêu cầu.",

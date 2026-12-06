@@ -18,3 +18,10 @@ export const USER_TERMS_PROMPT_ENABLED: boolean = false;
  */
 export const USER_GUARD_CACHE_TTL_MS = 30_000;
 export const USER_GUARD_CACHE_MAX_ENTRIES = 5_000;
+
+/**
+ * The only avatar URLs a user can set on their profile without uploading:
+ * the app's preset faces, DiceBear "thumbs" with a seed and hex colours.
+ */
+export const USER_PRESET_AVATAR_PATTERN =
+    /^https:\/\/api\.dicebear\.com\/10\.x\/thumbs\/svg\?seed=[a-z]+&backgroundColor=[0-9a-f]{6}(,[0-9a-f]{6})*&shapeColor=[0-9a-f]{6}(,[0-9a-f]{6})*$/;

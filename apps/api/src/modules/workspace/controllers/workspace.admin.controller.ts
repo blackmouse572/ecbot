@@ -7,9 +7,12 @@ import {
     Param,
     ParseUUIDPipe,
     Patch,
+    Post,
     Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
+import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
+import { runBatch } from '@app/common/batch/utils/run-batch.util';
 import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from 'src/common/pagination/enums/pagination.enum';
 import {
     PaginationQuery,
@@ -45,10 +48,12 @@ import {
 import { UserProtected } from 'src/modules/user/decorators/user.decorator';
 import { WORKSPACE_ADMIN_AVAILABLE_SEARCH } from '../constants/workspace.list.constant';
 import {
+    WorkspaceAdminBatchStatusDoc,
     WorkspaceAdminGetDoc,
     WorkspaceAdminListDoc,
     WorkspaceAdminUpdateStatusDoc,
 } from '../docs/workspace.admin.doc';
+import { WorkspaceBatchStatusRequestDto } from '../dtos/request/workspace.batch-status.request.dto';
 import { WorkspaceUpdateStatusRequestDto } from '../dtos/request/workspace.update-status.request.dto';
 import { WorkspaceAdminResponseDto } from '../dtos/response/workspace.admin.response.dto';
 import { ENUM_WORKSPACE_STATUS } from '../enums/workspace.enum';
@@ -151,6 +156,37 @@ export class WorkspaceAdminController {
         @AuthJwtPayload<IAuthJwtAccessTokenPayload>()
         { user: adminId }: IAuthJwtAccessTokenPayload
     ): Promise<IResponse<void>> {
+        await this.applyStatus(id, status, adminId);
+        return {};
+    }
+
+    @WorkspaceAdminBatchStatusDoc()
+    @Response('workspace.batchStatus')
+    @PolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.WORKSPACE,
+        action: [ENUM_POLICY_ACTION.READ, ENUM_POLICY_ACTION.UPDATE],
+    })
+    @PolicyRoleProtected(ENUM_POLICY_ROLE_TYPE.ADMIN)
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Post('/batch/status')
+    async batchStatus(
+        @Body() { ids, status }: WorkspaceBatchStatusRequestDto,
+        @AuthJwtPayload<IAuthJwtAccessTokenPayload>()
+        { user: adminId }: IAuthJwtAccessTokenPayload
+    ): Promise<IResponse<BatchResultResponseDto>> {
+        const data = await runBatch(ids, id =>
+            this.applyStatus(id, status, adminId)
+        );
+        return { data };
+    }
+
+    private async applyStatus(
+        id: string,
+        status: ENUM_WORKSPACE_STATUS,
+        adminId: string
+    ): Promise<void> {
         const workspace = await this.workspaceAdminService.findEntityById(id);
         if (!workspace) {
             throw new NotFoundException({
@@ -158,7 +194,7 @@ export class WorkspaceAdminController {
                 message: 'workspace.error.notFound',
             });
         }
-        if (workspace.status === status) return {};
+        if (workspace.status === status) return;
 
         const previous = workspace.status;
         await this.em.transactional(async () => {
@@ -174,6 +210,5 @@ export class WorkspaceAdminController {
                 }
             );
         });
-        return {};
     }
 }

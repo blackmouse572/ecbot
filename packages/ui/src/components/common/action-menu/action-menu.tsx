@@ -2,6 +2,7 @@ import { DropdownMenu, IconButton, clx } from "@medusajs/ui";
 
 import { EllipsisHorizontal } from "@medusajs/icons";
 import { type FC, type PropsWithChildren, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { ConditionalTooltip } from "../conditional-tooltip";
 
 export type Action = {
@@ -103,10 +104,12 @@ export const ActionMenu: FC<ActionMenuProps> = ({
                       asChild
                       disabled={action.disabled}
                     >
-                      <a href={action.to} onClick={(e) => e.stopPropagation()}>
+                      {/* A router Link: resolves "edit" against the current
+                          route and navigates without a full page reload. */}
+                      <Link to={action.to} onClick={(e) => e.stopPropagation()}>
                         {action.icon}
                         <span>{action.label}</span>
-                      </a>
+                      </Link>
                     </DropdownMenu.Item>
                   </Wrapper>
                 );

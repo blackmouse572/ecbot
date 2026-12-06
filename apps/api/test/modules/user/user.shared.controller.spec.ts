@@ -128,6 +128,66 @@ describe('UserSharedController — avatar upload hardening (Task 14)', () => {
             expect(call.key).not.toContain('originalname');
         });
 
+        it('drops an old presigned photo so the uploaded avatar shows', async () => {
+            mockAwsS3Service.putItem.mockResolvedValue({
+                cdnUrl: 'https://cdn.example.com/new.png',
+            });
+            const withPhoto = {
+                id: 'user-1',
+                photo: { completedUrl: 'https://cdn.example.com/old.png' },
+            } as any;
+
+            await controller.updateProfile(
+                withPhoto,
+                { country: 'vn' } as any,
+                {
+                    mimetype: 'image/png',
+                    buffer: Buffer.from('fake'),
+                    size: 4,
+                } as any
+            );
+
+            expect(withPhoto.photo).toBeNull();
+            expect(mockUserService.updateProfile.mock.calls[0][1].avatar).toBe(
+                'https://cdn.example.com/new.png'
+            );
+        });
+
+        it('drops an old presigned photo when a preset avatar is picked', async () => {
+            const withPhoto = {
+                id: 'user-1',
+                photo: { completedUrl: 'https://cdn.example.com/old.png' },
+            } as any;
+
+            await controller.updateProfile(
+                withPhoto,
+                {
+                    country: 'vn',
+                    avatar: 'https://api.dicebear.com/10.x/thumbs/svg?seed=coral&backgroundColor=dbeafe&shapeColor=1d4ed8',
+                } as any,
+                undefined
+            );
+
+            expect(withPhoto.photo).toBeNull();
+        });
+
+        it('keeps an existing photo when the edit sends no image', async () => {
+            const withPhoto = {
+                id: 'user-1',
+                photo: { completedUrl: 'https://cdn.example.com/old.png' },
+            } as any;
+
+            await controller.updateProfile(
+                withPhoto,
+                { name: 'Lan', country: 'vn' } as any,
+                undefined
+            );
+
+            expect(withPhoto.photo).toEqual({
+                completedUrl: 'https://cdn.example.com/old.png',
+            });
+        });
+
         it('keeps the current avatar when the edit sends no avatar or image', async () => {
             await controller.updateProfile(
                 user,
