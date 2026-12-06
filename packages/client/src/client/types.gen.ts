@@ -4010,6 +4010,13 @@ export type CustomerAdminGetResponseDto = {
     contactPoints: Array<CustomerAdminContactPointResponseDto>;
 };
 
+export type CustomerAdminBatchDeleteRequestDto = {
+    /**
+     * Customer ids to erase (max 20).
+     */
+    ids: Array<string>;
+};
+
 export type CustomerTagAdminListResponseDto = {
     id: string;
     name: string;
@@ -22449,7 +22456,7 @@ export type CustomerAdminControllerGetV1Responses = {
 export type CustomerAdminControllerGetV1Response = CustomerAdminControllerGetV1Responses[keyof CustomerAdminControllerGetV1Responses];
 
 export type CustomerAdminControllerBatchDeleteV1Data = {
-    body: BatchIdsRequestDto;
+    body: CustomerAdminBatchDeleteRequestDto;
     headers?: {
         /**
          * Custom language header

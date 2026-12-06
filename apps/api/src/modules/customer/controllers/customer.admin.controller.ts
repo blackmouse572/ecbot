@@ -1,4 +1,4 @@
-import { BatchIdsRequestDto } from '@app/common/batch/dtos/batch.request.dto';
+import { CustomerAdminBatchDeleteRequestDto } from 'src/modules/customer/dtos/request/customer.admin-batch-delete.request.dto';
 import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
 import { runBatch } from '@app/common/batch/utils/run-batch.util';
 import { UserParsePipe } from '@app/modules/user/pipes/user.parse.pipe';
@@ -160,7 +160,7 @@ export class CustomerAdminController {
     @ApiKeyProtected()
     @Post('/batch/delete')
     async batchDelete(
-        @Body() { ids }: BatchIdsRequestDto,
+        @Body() { ids }: CustomerAdminBatchDeleteRequestDto,
         @AuthJwtPayload('user', UserParsePipe) user: UserEntity
     ): Promise<IResponse<BatchResultResponseDto>> {
         // The app's permanent erase, in the customer's own workspace: the

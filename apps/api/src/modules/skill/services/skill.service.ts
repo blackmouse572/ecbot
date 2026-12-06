@@ -39,6 +39,8 @@ import { ENUM_TOOL_KIND } from 'src/modules/tool/enums/tool-kind.enum';
 import { ToolRepository } from 'src/modules/tool/repository/repositories/tool.repository';
 import { UserEntity } from 'src/modules/user/repository/entities/user.entity';
 import { WorkspaceEntity } from 'src/modules/workspace/repository/entities/workspace.entity';
+import { ChatbotSkillRepository } from 'src/modules/skill/repository/repositories/chatbot-skill.repository';
+import { ChatbotCacheService } from 'src/modules/ai-cache/services/chatbot-cache.service';
 import { localizeBuiltinSkill } from 'src/modules/skill/utils/builtin-skill-localize.util';
 
 const S3_PRIVATE = { access: ENUM_AWS_S3_ACCESSIBILITY.PRIVATE };
@@ -49,7 +51,9 @@ export class SkillService {
         private readonly skillRepository: SkillRepository,
         private readonly awsS3Service: AwsS3Service,
         private readonly em: EntityManager,
-        private readonly toolRepository: ToolRepository
+        private readonly toolRepository: ToolRepository,
+        private readonly chatbotSkillRepository: ChatbotSkillRepository,
+        private readonly chatbotCacheService: ChatbotCacheService
     ) {}
 
     async findAllByWorkspace(
@@ -324,9 +328,8 @@ export class SkillService {
         return { skill, instructions: await this.readInstructions(skill) };
     }
 
-    // Admin moderation delete — works for builtin and workspace-owned skills.
-    // Returns the pre-delete entity (workspace populated) so callers can audit-log it.
     // Admin on/off for any skill, builtin template or workspace-owned.
+    // Returns the entity (workspace populated) so callers can audit-log it.
     async setStatusAny(
         skillId: string,
         status: ENUM_SKILL_STATUS
@@ -335,9 +338,12 @@ export class SkillService {
         if (!skill) throw new NotFoundException('skill.get.error.notFound');
         skill.status = status;
         await this.em.flush();
+        await this.invalidateLinkedChatbots(skill.id);
         return skill;
     }
 
+    // Admin moderation delete — works for builtin and workspace-owned skills.
+    // Returns the pre-delete entity (workspace populated) so callers can audit-log it.
     async softDeleteAny(skillId: string): Promise<SkillEntity> {
         const skill = await this.skillRepository.findOneAnyById(skillId);
         if (!skill) throw new NotFoundException('skill.get.error.notFound');
@@ -347,7 +353,17 @@ export class SkillService {
         skill.deleted = true;
         skill.deletedAt = new Date();
         await this.em.flush();
+        await this.invalidateLinkedChatbots(skill.id);
         return skill;
+    }
+
+    /** apps/ai caches each chatbot's skills, so an admin change must drop them. */
+    private async invalidateLinkedChatbots(skillId: string): Promise<void> {
+        const chatbotIds =
+            await this.chatbotSkillRepository.findChatbotIdsBySkillId(skillId);
+        await Promise.all(
+            chatbotIds.map(id => this.chatbotCacheService.invalidate(id))
+        );
     }
 
     private async mintBuiltinSlug(name: string): Promise<string> {

@@ -2631,7 +2631,7 @@ export const customerAdminControllerGetV1 = <ThrowOnError extends boolean = fals
 /**
  * permanently erase several customers
  *
- * Erase every customer in `ids` in its own workspace, like the workspace erase: customer, merged profiles, contact points, conversations, messages and media.
+ * Erase every customer in `ids` in its own workspace, like the workspace erase: customer, merged profiles, contact points, conversations, messages and media. At most 20 ids per call, since each erase is heavy and runs inside the request.
  */
 export const customerAdminControllerBatchDeleteV1 = <ThrowOnError extends boolean = false>(options: Options<CustomerAdminControllerBatchDeleteV1Data, ThrowOnError>): RequestResult<CustomerAdminControllerBatchDeleteV1Responses, CustomerAdminControllerBatchDeleteV1Errors, ThrowOnError> => (options.client ?? client).post<CustomerAdminControllerBatchDeleteV1Responses, CustomerAdminControllerBatchDeleteV1Errors, ThrowOnError>({
     responseType: 'json',
