@@ -97,6 +97,24 @@ describe('AccountRestoreService', () => {
         );
     });
 
+    // #753 made the cascade live: the lazy relation must be populated or the
+    // login is invisible here and Undo leaves it soft-deleted.
+    it('populates the hidden login before reading it', async () => {
+        const rows = { p1: page(), l1: login() };
+        const { service, unlink, accountRepository } = setup(rows);
+
+        await service.keep(rows.p1 as any);
+        unlink('p1');
+        unlink('l1');
+        await service.restore('p1');
+
+        expect(accountRepository.findOne).toHaveBeenCalledWith(
+            { id: 'p1' },
+            { populate: ['account'] }
+        );
+        expect(rows.l1.deletedAt).toBeNull();
+    });
+
     it('also brings back the Facebook login that went with its last Page', async () => {
         const rows = { p1: page(), l1: login() };
         const { service, unlink } = setup(rows);

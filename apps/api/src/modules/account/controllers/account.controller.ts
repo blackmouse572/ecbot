@@ -573,19 +573,24 @@ export class AccountController {
 
         for (const id of data.succeeded) {
             const account = byId.get(id);
-            await this.activityService.createByUserWithWorkspace(
-                user,
-                workspace,
-                {
-                    action: ENUM_ACTIVITY_ACTION.DELETE,
-                    subject: ENUM_POLICY_SUBJECT.ACCOUNT,
-                    metadata: {
-                        id,
-                        name: account?.name,
-                        type: account?.type,
-                    },
-                }
-            );
+            try {
+                await this.activityService.createByUserWithWorkspace(
+                    user,
+                    workspace,
+                    {
+                        action: ENUM_ACTIVITY_ACTION.DELETE,
+                        subject: ENUM_POLICY_SUBJECT.ACCOUNT,
+                        metadata: {
+                            id,
+                            name: account?.name,
+                            type: account?.type,
+                        },
+                    }
+                );
+            } catch {
+                // The unlink is committed; a failed audit row must not turn
+                // a successful batch into a 500 (the retry would 404).
+            }
         }
 
         return { data };
@@ -618,15 +623,23 @@ export class AccountController {
         );
         if (!removed) return false;
 
-        await this.activityService.createByUserWithWorkspace(user, workspace, {
-            action: ENUM_ACTIVITY_ACTION.DELETE,
-            subject: ENUM_POLICY_SUBJECT.ACCOUNT,
-            metadata: {
-                id: accountId,
-                name: account?.name,
-                type: account?.type,
-            },
-        });
+        try {
+            await this.activityService.createByUserWithWorkspace(
+                user,
+                workspace,
+                {
+                    action: ENUM_ACTIVITY_ACTION.DELETE,
+                    subject: ENUM_POLICY_SUBJECT.ACCOUNT,
+                    metadata: {
+                        id: accountId,
+                        name: account?.name,
+                        type: account?.type,
+                    },
+                }
+            );
+        } catch {
+            // The unlink is committed; a failed audit row must not 500 it.
+        }
 
         return true;
     }
