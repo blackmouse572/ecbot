@@ -4274,12 +4274,15 @@ export type MaintenanceRunRequestDto = {
 export type UserUpdateProfileRequestDto = {
     name: string;
     country: string;
-    avatar?: string;
     /**
      * Image file to upload
      */
     image?: Blob | File;
     gender?: 'MALE' | 'FEMALE';
+    /**
+     * A preset avatar from the app (DiceBear thumbs). Send an `image` file to upload your own.
+     */
+    avatar?: string;
 };
 
 export type UserUpdateNotificationsRequestDto = {

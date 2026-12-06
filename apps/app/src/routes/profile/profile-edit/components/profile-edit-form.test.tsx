@@ -113,4 +113,91 @@ describe("ProfileEditForm avatar", () => {
     );
     expect(mutateAsync).not.toHaveBeenCalled();
   });
+
+  it("sends a picked preset face as its avatar URL", async () => {
+    mutateAsync.mockClear();
+    render(<ProfileEditForm user={user} />);
+    const u = userEvent.setup();
+
+    await u.click(screen.getAllByLabelText("profile.avatar.preset")[1]);
+    await u.click(screen.getByRole("button", { name: "actions.save" }));
+
+    await waitFor(() =>
+      expect(mutateAsync).toHaveBeenCalledWith({
+        name: "jaden",
+        country: "vn",
+        avatar:
+          "https://api.dicebear.com/10.x/thumbs/svg?seed=coral&backgroundColor=343437,5e5e62,8c8c90,b6b6b9&shapeColor=c4c4c8,9a9a9e,6e6e72",
+      }),
+    );
+  });
+
+  it("recolours the picked face", async () => {
+    mutateAsync.mockClear();
+    render(<ProfileEditForm user={user} />);
+    const u = userEvent.setup();
+
+    await u.click(screen.getAllByLabelText("profile.avatar.preset")[1]);
+    await u.click(screen.getByLabelText("profile.avatar.colors.blue"));
+    await u.click(screen.getByRole("button", { name: "actions.save" }));
+
+    await waitFor(() =>
+      expect(mutateAsync).toHaveBeenCalledWith(
+        expect.objectContaining({
+          avatar:
+            "https://api.dicebear.com/10.x/thumbs/svg?seed=coral&backgroundColor=dbeafe&shapeColor=1d4ed8",
+        }),
+      ),
+    );
+  });
+
+  it("starts from the user's current preset and leaves it alone", async () => {
+    mutateAsync.mockClear();
+    render(
+      <ProfileEditForm
+        user={
+          {
+            ...user,
+            avatar:
+              "https://api.dicebear.com/10.x/thumbs/svg?seed=fern&backgroundColor=d1fae5&shapeColor=047857",
+          } as unknown as UserProfileResponseDto
+        }
+      />,
+    );
+
+    expect(
+      screen.getAllByLabelText("profile.avatar.preset")[3],
+    ).toHaveAttribute("aria-pressed", "true");
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "actions.save" }));
+
+    await waitFor(() =>
+      expect(mutateAsync).toHaveBeenCalledWith({
+        name: "jaden",
+        country: "vn",
+      }),
+    );
+  });
+
+  it("an upload replaces a picked preset", async () => {
+    mutateAsync.mockClear();
+    const { container } = render(<ProfileEditForm user={user} />);
+    const u = userEvent.setup();
+    const file = new File(["avatar"], "me.png", { type: "image/png" });
+
+    await u.click(screen.getAllByLabelText("profile.avatar.preset")[1]);
+    fireEvent.change(container.querySelector('input[type="file"]')!, {
+      target: { files: [file] },
+    });
+    await u.click(screen.getByRole("button", { name: "actions.save" }));
+
+    await waitFor(() =>
+      expect(mutateAsync).toHaveBeenCalledWith({
+        name: "jaden",
+        country: "vn",
+        image: file,
+      }),
+    );
+  });
 });
