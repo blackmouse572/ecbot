@@ -144,30 +144,43 @@ def _build_user_prompt(req: ClassifyRequest) -> str:
     response_model=AppResponse[ClassifyResult],
 )
 async def classify(req: ClassifyRequest) -> AppResponse[ClassifyResult]:
-    llm = build_chat_model(
-        model_text_name=AppVars.CLASSIFIER_MODEL,
-        temperature=AppVars.CUSTOMER_CLASSIFIER_TEMPERATURE,
-    )
-    structured = llm.with_structured_output(ClassifyResponse)
-
-    user_prompt = _build_user_prompt(req)
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": _build_user_prompt(req)},
+    ]
+    # A hung or failed call goes once to the fallback model; both together
+    # stay well inside the 90 s apps/api waits.
+    attempts = [
+        (AppVars.CLASSIFIER_MODEL, AppVars.CLASSIFIER_REASONING_EFFORT),
+        (AppVars.CLASSIFIER_FALLBACK_MODEL, AppVars.CLASSIFIER_FALLBACK_REASONING_EFFORT),
+    ]
+    result = ClassifyResponse()
+    answered_by = AppVars.CLASSIFIER_MODEL
     with get_usage_metadata_callback() as usage_cb:
-        try:
-            result = await structured.ainvoke(
-                [
-                    {"role": "system", "content": SYSTEM_PROMPT},
-                    {"role": "user", "content": user_prompt},
-                ]
+        for model, effort in attempts:
+            llm = build_chat_model(
+                model_text_name=model,
+                temperature=AppVars.CUSTOMER_CLASSIFIER_TEMPERATURE,
+                reasoning_effort=effort or None,
+                timeout=AppVars.CLASSIFIER_TIMEOUT_SECONDS,
+                max_retries=0,
             )
-        except Exception as exc:  # noqa: BLE001 — never crash the BullMQ job
-            logger.warning(
-                "customer.classify failed conv=%s customer=%s err=%s",
-                req.conversation_id,
-                req.customer_id,
-                exc,
-            )
-            report_model_failure(exc, AppVars.CLASSIFIER_MODEL)
-            result = ClassifyResponse()
+            try:
+                result = await llm.with_structured_output(ClassifyResponse).ainvoke(
+                    messages
+                )
+                answered_by = model
+                break
+            except Exception as exc:  # noqa: BLE001 — never crash the queue task
+                logger.warning(
+                    "customer.classify failed conv=%s customer=%s model=%s err=%r",
+                    req.conversation_id,
+                    req.customer_id,
+                    model,
+                    exc,
+                )
+                report_model_failure(exc, model)
+                result = ClassifyResponse()
     # Reported even when the answer is lost: the tokens were spent.
     usage = sum_usage(usage_cb.usage_metadata)
 
@@ -183,6 +196,16 @@ async def classify(req: ClassifyRequest) -> AppResponse[ClassifyResult]:
                 exc,
             )
             result = ClassifyResponse()
+
+    # What the model picked, before the trim below: shows why a tag was or
+    # was not applied.
+    logger.info(
+        "customer.classify done conv=%s model=%s add=%s remove=%s",
+        req.conversation_id,
+        answered_by,
+        result.tags_to_add,
+        result.tags_to_remove,
+    )
 
     # Defense-in-depth: trim to known catalog / current sets. apps/api also
     # filters but we don't want to hand back a tag the catalog doesn't define.
@@ -208,7 +231,7 @@ async def classify(req: ClassifyRequest) -> AppResponse[ClassifyResult]:
             marketing_signals=signals,
             purchases=check_purchases(req, result.purchases),
             usage=usage,
-            model=AppVars.CLASSIFIER_MODEL,
+            model=answered_by,
         )
     )
 
