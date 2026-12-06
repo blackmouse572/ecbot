@@ -40,6 +40,10 @@ describe('UserAdminController batch actions', () => {
         jest.clearAllMocks();
         Object.keys(users).forEach(id => delete users[id]);
         findOneById.mockImplementation(async (id: string) => users[id]);
+        // Like UserService.updateStatus: the entity is changed in place.
+        updateStatus.mockImplementation(async (user: any, { status }: any) => {
+            user.status = status;
+        });
 
         const module: TestingModule = await Test.createTestingModule({
             controllers: [UserAdminController],
@@ -127,6 +131,10 @@ describe('UserAdminController batch actions', () => {
 
             expect(updateStatus).toHaveBeenCalledTimes(2);
             expect(createByAdmin).toHaveBeenCalledTimes(2);
+            expect(createByAdmin.mock.calls[1][2].metadata).toEqual({
+                old: { status: ENUM_USER_STATUS.INACTIVE },
+                new: { status: ENUM_USER_STATUS.BLOCKED },
+            });
             expect(enqueue).toHaveBeenCalledTimes(2);
             expect(enqueue).toHaveBeenCalledWith(
                 'email',

@@ -597,6 +597,9 @@ export class UserAdminController {
             });
         }
 
+        // updateStatus changes the entity in place, so keep the old value.
+        const previous = user.status;
+
         await this.em.transactional(async () => {
             await this.userService.updateStatus(user, { status });
 
@@ -605,7 +608,7 @@ export class UserAdminController {
                 subject: ENUM_POLICY_SUBJECT.USER,
                 metadata: {
                     old: {
-                        status: user.status,
+                        status: previous,
                     },
                     new: {
                         status,
