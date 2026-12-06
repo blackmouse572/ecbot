@@ -4,7 +4,8 @@ import { Avatar, Container, StatusBadge, Text, Tooltip } from "@medusajs/ui";
 import type { AccountLinkSkippedPageResponseDto } from "@repo/client";
 import { useTranslation } from "react-i18next";
 
-/** An account another workspace already has, shown as not connected here. */
+/** An account left unconnected (another workspace has it, or the plan is
+ * full), shown as not connected here. */
 export function SkippedPageCard({
   page,
 }: {
@@ -15,6 +16,12 @@ export function SkippedPageCard({
   // Personal Facebook logins have no unlink action of their own; only their
   // Pages do, and removing the last Page removes the login.
   const isLogin = page.type === "FACEBOOK_ACCOUNT";
+  const planLimit = page.reason === "PLAN_LIMIT";
+  const tooltip = planLimit
+    ? "accounts.link.success.planLimit"
+    : isLogin
+      ? "accounts.link.success.linkedElsewhereLogin"
+      : "accounts.link.success.linkedElsewhere";
   return (
     <Container className="flex gap-4 items-center">
       <Avatar
@@ -27,19 +34,18 @@ export function SkippedPageCard({
           {page.name}
         </Text>
         <AccountTypeCell type={page.type} />
+        {planLimit && (
+          <Text size="xsmall" className="text-ui-fg-error">
+            {t("accounts.link.success.planLimitShort")}
+          </Text>
+        )}
         {workspace && (
           <Text size="xsmall" className="text-ui-fg-error">
             {t("accounts.link.success.linkedElsewhereIn", { workspace })}
           </Text>
         )}
       </div>
-      <Tooltip
-        content={t(
-          isLogin
-            ? "accounts.link.success.linkedElsewhereLogin"
-            : "accounts.link.success.linkedElsewhere",
-        )}
-      >
+      <Tooltip content={t(tooltip)}>
         <StatusBadge color="red" className="h-fit shrink-0 cursor-help">
           {t("accounts.link.success.failed")}
         </StatusBadge>

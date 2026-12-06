@@ -39,7 +39,10 @@ import { plainToInstance } from 'class-transformer';
 import { UserMetaResponseDto } from 'src/modules/user/dtos/response/user.meta.response.dto';
 import { isUUID } from 'class-validator';
 import slugify from 'slugify';
-import { ACCOUNT_MEDIA_DELETE_CONCURRENCY } from '../constants/account.constant';
+import {
+    ACCOUNT_MEDIA_DELETE_CONCURRENCY,
+    ACCOUNT_PERSONAL_TYPES,
+} from '../constants/account.constant';
 import { AccountCreateRequestDto } from '../dtos/request/account.create.request.dto';
 import { AccountHistoryImportResponseDto } from '../dtos/response/account.history-import.response.dto';
 import { AccountHistoryImportEntity } from '../repository/entities/account-history-import.entity';
@@ -48,7 +51,11 @@ import { AccountUpdateStatusRequestDto } from '../dtos/request/account.update-st
 import { AccountUpdateRequestDto } from '../dtos/request/account.update.request.dto';
 import { AccountGetDetailResponseDto } from '../dtos/response/account.detail.response.dto';
 import { AccountListResponseDto } from '../dtos/response/account.list.response.dto';
-import { ENUM_ACCOUNT_STATUS, ENUM_ACCOUNT_TYPE } from '../enums/account.enum';
+import {
+    ENUM_ACCOUNT_SKIP_REASON,
+    ENUM_ACCOUNT_STATUS,
+    ENUM_ACCOUNT_TYPE,
+} from '../enums/account.enum';
 import { ENUM_ACCOUNT_STATUS_CODE_ERROR } from '../enums/account.status-code.enum';
 import {
     IAccountEntityWithPages,
@@ -60,6 +67,7 @@ import { MESSAGE_MEDIA_KEY_PREFIX } from '@app/modules/conversation/constants/me
 import { ConversationRepository } from '@app/modules/conversation/repository/repositories/conversation.repository';
 import { AccountEntity } from '../repository/entities/account.entity';
 import { AccountRepository } from '../repository/repositories/account.repository';
+import { AccountChannelQuotaService } from './account-channel-quota.service';
 
 // Every account read carries enough of its workspace to label the row.
 const WORKSPACE_JOIN = { path: 'workspace', select: 'name slug avatar' };
@@ -91,7 +99,8 @@ export class AccountService implements IAccountService {
         private readonly helperEncryption: HelperEncryptionService,
         private readonly historyImportRepository: AccountHistoryImportRepository,
         private readonly s3: AwsS3Service,
-        private readonly conversationRepository: ConversationRepository
+        private readonly conversationRepository: ConversationRepository,
+        private readonly channelQuota: AccountChannelQuotaService
     ) {}
 
     async hasChannelInUserWorkspaces(userId: string): Promise<boolean> {
@@ -463,6 +472,7 @@ export class AccountService implements IAccountService {
                 : [];
 
         const channelType = LINKED_CHANNEL_TYPE[platform] ?? platform;
+        const takeSlot = await this.channelSlots(workspaceId);
         // A Facebook login owned by another workspace cannot be written here:
         // its unique externalId is taken. Report it instead of failing the
         // whole link, and keep going so the Pages that are still free connect.
@@ -475,6 +485,16 @@ export class AccountService implements IAccountService {
                       workspaceId
                   )
                 : null;
+        // A login that is itself the channel needs a free one on the plan; a
+        // personal Facebook login only parents Pages and needs none.
+        if (
+            !loginElsewhere &&
+            !ACCOUNT_PERSONAL_TYPES.includes(channelType) &&
+            !(await takeSlot(profile.externalId))
+        ) {
+            // No slot left means the plan is full: this throws.
+            await this.channelQuota.assertCanAdd(workspaceId);
+        }
         const linked = loginElsewhere
             ? null
             : await this.upsertLinkedAccount(
@@ -511,8 +531,16 @@ export class AccountService implements IAccountService {
                     type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
                     workspace: this.skippedWorkspace(pageElsewhere.workspace),
                 });
-            } else {
+            } else if (await takeSlot(page.id)) {
                 freePages.push(page);
+            } else {
+                skippedPages.push({
+                    externalId: page.id,
+                    name: page.name,
+                    avatar: page.picture?.data?.url,
+                    type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
+                    reason: ENUM_ACCOUNT_SKIP_REASON.PLAN_LIMIT,
+                });
             }
         }
         const linkedPages = await Promise.all(
@@ -529,7 +557,9 @@ export class AccountService implements IAccountService {
             profile.additionalAccounts ?? [],
             channelType,
             workspaceId,
-            actor
+            actor,
+            takeSlot,
+            skippedPages
         );
 
         const result = linked
@@ -589,11 +619,23 @@ export class AccountService implements IAccountService {
         siblings: IOAuthTokenResult[],
         channelType: ENUM_ACCOUNT_TYPE,
         workspaceId: string,
-        actor: string
+        actor: string,
+        takeSlot: (externalId: string) => Promise<boolean>,
+        skipped: IAccountSkippedPage[]
     ): Promise<AccountEntity[]> {
         const linked: AccountEntity[] = [];
         for (const sibling of siblings) {
             if (await this.isLinkedElsewhere(sibling.externalId, workspaceId)) {
+                continue;
+            }
+            if (!(await takeSlot(sibling.externalId))) {
+                skipped.push({
+                    externalId: sibling.externalId,
+                    name: sibling.name,
+                    avatar: sibling.avatar,
+                    type: channelType,
+                    reason: ENUM_ACCOUNT_SKIP_REASON.PLAN_LIMIT,
+                });
                 continue;
             }
             linked.push(
@@ -606,6 +648,31 @@ export class AccountService implements IAccountService {
             );
         }
         return linked;
+    }
+
+    /**
+     * Hands out the plan's free channels, one per account new to this
+     * workspace, in the order asked. An account already connected here takes
+     * none: re-linking only refreshes it.
+     */
+    private async channelSlots(
+        workspaceId: string
+    ): Promise<(externalId: string) => Promise<boolean>> {
+        let free = await this.channelQuota.freeSlots(workspaceId);
+        return async externalId => {
+            if (free === null) return true;
+            if (
+                await this.accountRepository.isLiveInWorkspace(
+                    externalId,
+                    workspaceId
+                )
+            ) {
+                return true;
+            }
+            if (free <= 0) return false;
+            free -= 1;
+            return true;
+        };
     }
 
     private async isLinkedElsewhere(

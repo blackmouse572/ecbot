@@ -6,6 +6,7 @@ import {
     ENUM_ACCOUNT_TYPE,
 } from '../../enums/account.enum';
 import { ENUM_ACCOUNT_STATUS_CODE_ERROR } from '../../enums/account.status-code.enum';
+import { ACCOUNT_PERSONAL_TYPES } from '../../constants/account.constant';
 import { AccountEntity } from '../entities/account.entity';
 import { WorkspaceMemberEntity } from '@app/modules/workspace/repository/entities/workspace-member.entity';
 import { IDatabaseCreateOptions } from '../../../../common/database/interfaces/database.interface';
@@ -78,6 +79,28 @@ export class AccountRepository extends DatabaseRepository<AccountEntity> {
             ],
             deletedAt: null,
         });
+    }
+
+    /** Connected channels of a workspace, inactive ones included. */
+    async countChannelsByWorkspace(workspaceId: string): Promise<number> {
+        return this.getTotal({
+            workspace: workspaceId,
+            deletedAt: null,
+            type: { $nin: [...ACCOUNT_PERSONAL_TYPES] },
+        });
+    }
+
+    /** Whether `externalId` is already a live channel of this workspace. */
+    async isLiveInWorkspace(
+        externalId: string,
+        workspaceId: string
+    ): Promise<boolean> {
+        const total = await this.getTotal({
+            externalId,
+            workspace: workspaceId,
+            deletedAt: null,
+        });
+        return total > 0;
     }
 
     /**

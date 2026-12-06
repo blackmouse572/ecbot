@@ -4566,6 +4566,10 @@ export type AccountLinkSkippedPageResponseDto = {
      * The workspace that already connected this account, so the dialog can name it
      */
     workspace?: AccountLinkSkippedWorkspaceResponseDto;
+    /**
+     * PLAN_LIMIT: the plan has no channel left. Absent: another workspace has it
+     */
+    reason?: 'PLAN_LIMIT';
 };
 
 export type AccountLinkResponseDto = {

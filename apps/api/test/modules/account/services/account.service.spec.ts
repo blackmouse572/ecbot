@@ -1,7 +1,12 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import {
+    ConflictException,
+    NotFoundException,
+    UnprocessableEntityException,
+} from '@nestjs/common';
 import { AccountService } from '../../../../src/modules/account/services/account.service';
 import { AccountEntity } from '../../../../src/modules/account/repository/entities/account.entity';
 import {
+    ENUM_ACCOUNT_SKIP_REASON,
     ENUM_ACCOUNT_TYPE,
     ENUM_ACCOUNT_STATUS,
 } from '../../../../src/modules/account/enums/account.enum';
@@ -53,6 +58,7 @@ const mockAccountRepository = {
     findOne: jest.fn(),
     updateManyRaw: jest.fn().mockResolvedValue(0),
     updateRaw: jest.fn().mockResolvedValue(1),
+    isLiveInWorkspace: jest.fn().mockResolvedValue(false),
 };
 
 const mockFacebookWebhookService = {
@@ -88,6 +94,11 @@ const mockEm = {
     ),
 };
 
+const mockChannelQuota = {
+    freeSlots: jest.fn().mockResolvedValue(null),
+    assertCanAdd: jest.fn().mockResolvedValue(undefined),
+};
+
 function buildService() {
     return new AccountService(
         mockEm as any,
@@ -102,7 +113,8 @@ function buildService() {
             findByAccount: jest.fn(async () => null),
         } as any,
         mockS3 as any,
-        mockConversationRepository as any
+        mockConversationRepository as any,
+        mockChannelQuota as any
     );
 }
 
@@ -116,8 +128,125 @@ describe('AccountService - syncAccount', () => {
         );
         mockAccountRepository.upsert.mockResolvedValue(mockUpsertedAccount);
         mockAccountRepository.findOne.mockResolvedValue(null);
+        mockAccountRepository.isLiveInWorkspace.mockResolvedValue(false);
+        mockChannelQuota.freeSlots.mockResolvedValue(null);
+        mockChannelQuota.assertCanAdd.mockResolvedValue(undefined);
         mockOAuthFactory.getService.mockReturnValue(mockPlatformService);
         service = buildService();
+    });
+
+    describe('plan channel limit', () => {
+        const full = new UnprocessableEntityException('full');
+
+        it('refuses a new channel when the plan has none left', async () => {
+            mockChannelQuota.freeSlots.mockResolvedValue(0);
+            mockChannelQuota.assertCanAdd.mockRejectedValue(full);
+
+            await expect(
+                service.syncAccount(
+                    'code',
+                    ENUM_ACCOUNT_TYPE.TELEGRAM_BOT,
+                    'ws-1',
+                    'user-1'
+                )
+            ).rejects.toBe(full);
+            expect(mockAccountRepository.upsert).not.toHaveBeenCalled();
+        });
+
+        it('re-links a channel already connected here even when the plan is full', async () => {
+            mockChannelQuota.freeSlots.mockResolvedValue(0);
+            mockChannelQuota.assertCanAdd.mockRejectedValue(full);
+            mockAccountRepository.isLiveInWorkspace.mockResolvedValue(true);
+
+            await service.syncAccount(
+                'code',
+                ENUM_ACCOUNT_TYPE.TELEGRAM_BOT,
+                'ws-1',
+                'user-1'
+            );
+
+            expect(mockAccountRepository.upsert).toHaveBeenCalledTimes(1);
+        });
+
+        it('connects Facebook Pages up to the free channels and reports the rest', async () => {
+            mockChannelQuota.freeSlots.mockResolvedValue(1);
+            mockFacebookPageService.getPages.mockResolvedValueOnce([
+                { id: 'page-1', name: 'One', access_token: 'pt-1' },
+                { id: 'page-2', name: 'Two', access_token: 'pt-2' },
+            ]);
+
+            const result = await service.syncAccount(
+                'code',
+                ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT,
+                'ws-1',
+                'user-1'
+            );
+
+            const upserted = mockAccountRepository.upsert.mock.calls.map(
+                c => c[0].externalId
+            );
+            // The personal login takes no channel.
+            expect(upserted).toEqual(['ext-123', 'page-1']);
+            expect(result.skippedPages).toEqual([
+                {
+                    externalId: 'page-2',
+                    name: 'Two',
+                    avatar: undefined,
+                    type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
+                    reason: ENUM_ACCOUNT_SKIP_REASON.PLAN_LIMIT,
+                },
+            ]);
+        });
+
+        it('keeps a Page already connected here without spending a channel', async () => {
+            mockChannelQuota.freeSlots.mockResolvedValue(0);
+            mockFacebookPageService.getPages.mockResolvedValueOnce([
+                { id: 'page-1', name: 'One', access_token: 'pt-1' },
+            ]);
+            mockAccountRepository.isLiveInWorkspace.mockImplementation(
+                async (externalId: string) => externalId === 'page-1'
+            );
+
+            const result = await service.syncAccount(
+                'code',
+                ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT,
+                'ws-1',
+                'user-1'
+            );
+
+            expect(
+                mockAccountRepository.upsert.mock.calls.map(
+                    c => c[0].externalId
+                )
+            ).toContain('page-1');
+            expect(result.skippedPages).toEqual([]);
+        });
+
+        it('skips additional accounts from the same login once the plan is full', async () => {
+            mockChannelQuota.freeSlots.mockResolvedValue(1);
+            mockPlatformService.getTokenAndProfile.mockResolvedValueOnce({
+                ...mockOAuthResult,
+                additionalAccounts: [
+                    { accessToken: 't', externalId: 'ext-456', name: 'Second' },
+                ],
+            });
+
+            const result = await service.syncAccount(
+                'code',
+                ENUM_ACCOUNT_TYPE.WHATSAPP_BUSINESS,
+                'ws-1',
+                'user-1'
+            );
+
+            expect(mockAccountRepository.upsert).toHaveBeenCalledTimes(1);
+            expect(result.skippedPages).toEqual([
+                expect.objectContaining({
+                    externalId: 'ext-456',
+                    type: ENUM_ACCOUNT_TYPE.WHATSAPP_BUSINESS,
+                    reason: ENUM_ACCOUNT_SKIP_REASON.PLAN_LIMIT,
+                }),
+            ]);
+        });
     });
 
     it('calls getTokenAndProfile with the authorization code', async () => {

@@ -15,6 +15,10 @@ import {
     CustomerLimit,
 } from 'src/modules/customer/interfaces/customer-limit.interface';
 import {
+    CHANNEL_LIMIT,
+    ChannelLimit,
+} from 'src/modules/account/interfaces/channel-limit.interface';
+import {
     WORKSPACE_SEAT_LIMIT,
     WorkspaceSeatLimit,
 } from 'src/modules/workspace/interfaces/workspace-seat-limit.interface';
@@ -44,12 +48,15 @@ export class MeteringStatusLogger implements OnApplicationBootstrap {
         private readonly seatLimit?: WorkspaceSeatLimit,
         @Optional()
         @Inject(CUSTOMER_LIMIT)
-        private readonly customerLimit?: CustomerLimit
+        private readonly customerLimit?: CustomerLimit,
+        @Optional()
+        @Inject(CHANNEL_LIMIT)
+        private readonly channelLimit?: ChannelLimit
     ) {}
 
     onApplicationBootstrap(): void {
         this.logger.log(
-            `AI usage metering: ${this.meter ? 'enabled' : 'disabled'}; workspace-created hook: ${this.hook ? 'enabled' : 'disabled'}; KB storage limit: ${this.kbStorageLimit ? 'enabled' : 'disabled'}; seat limit: ${this.seatLimit ? 'enabled' : 'disabled'}; customer limit: ${this.customerLimit ? 'enabled' : 'disabled'}`
+            `AI usage metering: ${this.meter ? 'enabled' : 'disabled'}; workspace-created hook: ${this.hook ? 'enabled' : 'disabled'}; KB storage limit: ${this.kbStorageLimit ? 'enabled' : 'disabled'}; seat limit: ${this.seatLimit ? 'enabled' : 'disabled'}; customer limit: ${this.customerLimit ? 'enabled' : 'disabled'}; channel limit: ${this.channelLimit ? 'enabled' : 'disabled'}`
         );
     }
 }

@@ -14,6 +14,7 @@ import {
 import { AccountEntity } from '../repository/entities/account.entity';
 import { AccountRepository } from '../repository/repositories/account.repository';
 import { ENUM_ACCOUNT_STATUS_CODE_ERROR } from '../enums/account.status-code.enum';
+import { AccountChannelQuotaService } from './account-channel-quota.service';
 
 export interface ProvisionApiChannelInput {
     workspaceId: string;
@@ -60,7 +61,8 @@ export class AccountProvisionService {
         private readonly em: EntityManager,
         private readonly accountRepository: AccountRepository,
         private readonly helperStringService: HelperStringService,
-        private readonly helperEncryption: HelperEncryptionService
+        private readonly helperEncryption: HelperEncryptionService,
+        private readonly channelQuota: AccountChannelQuotaService
     ) {}
 
     async provisionApiChannel(
@@ -195,6 +197,7 @@ export class AccountProvisionService {
         config: ApiChannelConfig | WebsiteWidgetConfig,
         actionBy: string
     ): Promise<AccountEntity> {
+        await this.channelQuota.assertCanAdd(workspaceId);
         return this.accountRepository.create<Partial<AccountEntity>>(
             {
                 workspace: this.em.getReference(WorkspaceEntity, workspaceId),
