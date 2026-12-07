@@ -10,6 +10,7 @@ Check what ecbot already has before adding anything, in this order: `@repo/ui/co
 | --------------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------- |
 | Accessible primitives (dialogs, popovers, menus, selects) | `@repo/ui` Radix wrappers, then `@medusajs/ui`  | `@repo/ui/components`, `@repo/ui/common-components`, `@medusajs/ui`; not base-ui |
 | Command menus (⌘K)                                        | [cmdk](https://cmdk.paco.me)                    | `@repo/ui/components` (`command`)                                                |
+| Phone bottom sheets                                       | [Vaul](https://vaul.emilkowal.ski)              | `vaul` in `apps/app`, e.g. `conversation-detail/customer-sheet.tsx`              |
 | Toasts                                                    | `toast` / `Toaster`                             | `@medusajs/ui`; not Sonner                                                       |
 | One-time password input                                   | `OTPInput`                                      | `@repo/ui/common-components`                                                     |
 | Animation (springs, layout, enter/exit, gestures)         | [motion](https://motion.dev) v12                | `motion/react`; not framer-motion                                                |

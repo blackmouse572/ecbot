@@ -2780,7 +2780,8 @@
         "noCustomer": {
           "tags": "Tags can be added once they have a profile.",
           "marketing": "Stage and offer consent start once they have a profile."
-        }
+        },
+        "open": "Customer details"
       }
     },
     "image": "Image",

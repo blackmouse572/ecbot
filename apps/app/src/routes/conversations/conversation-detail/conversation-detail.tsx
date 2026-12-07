@@ -37,6 +37,7 @@ import {
   isReactionWindowClosed,
   lastInboundAt,
 } from "./reaction-window";
+import { CustomerSheet } from "./customer-sheet";
 import { useConversationSidebar } from "./use-conversation-sidebar";
 
 export function ConversationDetail() {
@@ -306,14 +307,18 @@ export function ConversationDetail() {
   );
 
   if (isMobile) {
-    // Small screens stack the customer details over the thread, app style.
+    // Phones: the customer panel is a bottom sheet over the chat (04c).
     return (
       <div className="flex flex-1 flex-col overflow-hidden">
-        {sidebarOpen ? (
+        {threadInner}
+        <CustomerSheet
+          open={sidebarOpen}
+          onOpenChange={(open) => open !== sidebarOpen && toggleSidebar()}
+        >
           <CustomerSidePanel
             customerId={customerId}
             conversationId={id}
-            onBack={toggleSidebar}
+            inSheet
             focusFollowup={followupHighlight}
             onCustomerErased={leaveErasedConversation}
             onViewMessage={(messageId) => {
@@ -321,9 +326,7 @@ export function ConversationDetail() {
               toggleSidebar();
             }}
           />
-        ) : (
-          threadInner
-        )}
+        </CustomerSheet>
       </div>
     );
   }

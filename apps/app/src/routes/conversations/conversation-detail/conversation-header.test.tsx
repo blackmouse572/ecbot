@@ -72,6 +72,14 @@ describe("ConversationHeader", () => {
     expect(onBack).toHaveBeenCalled();
 
     await userEvent.click(screen.getByRole("button", { name: /Ngoc/ }));
-    expect(onOpenCustomer).toHaveBeenCalled();
+    expect(onOpenCustomer).toHaveBeenCalledTimes(1);
+
+    // A button of its own too, at the end of the header (04c).
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: "conversations.customer.panel.open",
+      }),
+    );
+    expect(onOpenCustomer).toHaveBeenCalledTimes(2);
   });
 });

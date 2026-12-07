@@ -27,7 +27,7 @@ import {
   ChevronDoubleRight,
   PencilSquare,
 } from "@medusajs/icons";
-import { Badge, Heading, IconButton, Tooltip } from "@medusajs/ui";
+import { Badge, Heading, IconButton, Tooltip, clx } from "@medusajs/ui";
 import { Skeleton } from "@repo/ui/common-components";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -57,6 +57,8 @@ interface Props {
   // Small screens: the panel is a full screen stacked over the thread, so it
   // shows a back button instead of the collapse control.
   onBack?: () => void;
+  // Phones: the panel sits in a bottom sheet, which scrolls and closes it.
+  inSheet?: boolean;
   // Called after the customer and their conversations were erased, so the
   // page can leave a conversation that no longer exists.
   onCustomerErased?: () => void;
@@ -70,6 +72,7 @@ export function CustomerSidePanel({
   onViewMessage,
   focusFollowup,
   onBack,
+  inSheet = false,
   onCustomerErased,
 }: Props) {
   const { t } = useTranslation();
@@ -133,7 +136,12 @@ export function CustomerSidePanel({
   }
 
   return (
-    <aside className="border-ui-border-base bg-ui-bg-subtle flex h-full w-full flex-col overflow-y-auto border-l">
+    <aside
+      className={clx(
+        "bg-ui-bg-subtle flex w-full flex-col",
+        !inSheet && "border-ui-border-base h-full overflow-y-auto border-l",
+      )}
+    >
       <div className="border-ui-border-base border-b px-4 py-3 flex items-center justify-between">
         <div className="flex items-center gap-x-2">
           {onBack && (
@@ -163,7 +171,7 @@ export function CustomerSidePanel({
               </IconButton>
             </Tooltip>
           )}
-          {!onBack && (
+          {!onBack && !inSheet && (
             <IconButton
               size="small"
               variant="transparent"
