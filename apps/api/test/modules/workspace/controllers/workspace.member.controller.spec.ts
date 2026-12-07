@@ -86,6 +86,25 @@ describe('WorkspaceMemberController', () => {
             expect(result.data).toBe(members);
             expect(result._pagination.total).toBe(1);
         });
+
+        it('narrows to the members holding one role, so a role shows its count', async () => {
+            mockMemberService.findAll.mockResolvedValue([]);
+            mockMemberService.getTotal.mockResolvedValue(4);
+            mockMemberService.mapList.mockReturnValue([]);
+
+            const result = await controller.members(
+                'u',
+                workspace,
+                { _search: {}, _limit: 1, _offset: 0, _order: {} } as any,
+                { role: 'r1' }
+            );
+
+            expect(mockMemberService.getTotal).toHaveBeenCalledWith({
+                workspace: workspace.id,
+                role: 'r1',
+            });
+            expect(result._pagination.total).toBe(4);
+        });
     });
 
     describe('memberDetails', () => {

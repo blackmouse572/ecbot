@@ -1685,35 +1685,20 @@
       "loading": "Đang xóa thành viên..."
     },
     "inviteMember": {
-      "action": "Mời",
-      "placeholder": "Nhập địa chỉ email",
-      "success": "Đã gửi lời mời tới {{email}}.",
-      "loading": "Đang gửi lời mời…",
-      "searchResults": "Kết quả tìm kiếm",
+      "action": "Mời thành viên",
+      "placeholder": "Thêm email...",
       "inviteCode": {
         "title": "Mã tham gia",
         "copySuccess": "Đã sao chép mã tham gia.",
         "copy": "Sao chép mã tham gia"
       },
-      "keyHints": {
-        "close": "Đóng",
-        "move": "Di chuyển"
-      }
-    },
-    "invitedMember": {
-      "title": "Đã mời",
-      "actions": {
-        "revoke": "Hủy mời",
-        "regenerate": "Tạo lại liên kết"
-      },
-      "revoke": {
-        "success": "Đã hủy lời mời thành công.",
-        "loading": "Đang hủy lời mời..."
-      },
-      "updateRole": {
-        "loading": "Đang cập nhật vai trò…",
-        "success": "Đã cập nhật vai trò."
-      }
+      "title": "Mời thành viên",
+      "removeEmail": "Bỏ {{email}}",
+      "success": "Đã gửi lời mời tới {{email}}.",
+      "send_one": "Gửi {{count}} lời mời",
+      "send_other": "Gửi {{count}} lời mời",
+      "sent_one": "Đã gửi {{count}} lời mời",
+      "sent_other": "Đã gửi {{count}} lời mời"
     },
     "assignRole": {
       "title": "Gán vai trò cho thành viên",
@@ -1753,13 +1738,29 @@
     },
     "list": {
       "noRecordsTitle": "Chưa có thành viên nào",
-      "noRecordsMessage": "Mời đồng nghiệp để cùng quản lý hội thoại và agent."
+      "noRecordsMessage": "Mời đồng nghiệp để cùng quản lý hội thoại và agent.",
+      "lastActiveAt": "Lần hoạt động cuối"
     },
     "detail": {
       "changeRole": "Đổi vai trò",
       "viewRole": "Xem vai trò",
       "info": "Thông tin",
       "role": "Vai trò"
+    },
+    "invitedMember": {
+      "title": "Đã mời",
+      "actions": {
+        "revoke": "Hủy mời",
+        "regenerate": "Tạo lại liên kết"
+      },
+      "revoke": {
+        "success": "Đã hủy lời mời thành công.",
+        "loading": "Đang hủy lời mời..."
+      },
+      "updateRole": {
+        "loading": "Đang cập nhật vai trò…",
+        "success": "Đã cập nhật vai trò."
+      }
     }
   },
   "roles": {
@@ -1781,8 +1782,7 @@
     "title": "Vai trò",
     "description": "Quản lý vai trò và quyền hạn cho các thành viên",
     "fields": {
-      "permissions": "Quyền hạn",
-      "subject": "Khu vực"
+      "permissions": "Quyền hạn"
     },
     "types": {
       "admin": "Quản trị viên",
@@ -1797,14 +1797,6 @@
       "create": "Tạo",
       "update": "Cập nhật",
       "delete": "Xóa"
-    },
-    "summary": {
-      "title": "Vai trò",
-      "roleId": "ID vai trò",
-      "type": "Loại",
-      "modules": "Mô-đun",
-      "noModules": "Không có module nào được gán",
-      "noDescription": "Không có mô tả"
     },
     "delete": {
       "title": "Xóa vai trò",
@@ -1851,6 +1843,13 @@
         "name": "Developer",
         "description": "Xây agent, kiến thức, công cụ, skills và API key. Xem hội thoại và khách hàng để kiểm tra câu trả lời."
       }
+    },
+    "detail": {
+      "builtIn": "Vai trò mặc định",
+      "members": "Thành viên",
+      "createdAt": "Tạo lúc",
+      "updatedAt": "Sửa lần cuối",
+      "permissions": "Quyền"
     }
   },
   "profile": {
