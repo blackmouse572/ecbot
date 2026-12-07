@@ -1,5 +1,11 @@
 import "@/i18n";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { AccountWebsiteWidgetSection } from "./account-website-widget-section";
@@ -28,10 +34,20 @@ describe("AccountWebsiteWidgetSection", () => {
     renderSection();
 
     expect(screen.getByText("Embed code")).toBeInTheDocument();
-    expect(
-      screen.getByText(/data-widget-key="wk_live_123"/),
-    ).toBeInTheDocument();
+    expect(screen.getByTestId("embed-snippet")).toHaveTextContent(
+      'data-widget-key="wk_live_123"',
+    );
     expect(screen.queryByText("Widget key")).toBeNull();
+  });
+
+  it("colours the embed code like an editor", () => {
+    renderSection();
+
+    const [tag] = within(screen.getByTestId("embed-snippet")).getAllByText(
+      "script",
+      { selector: "span" },
+    );
+    expect(tag.style.color).not.toBe("");
   });
 
   it("copies the whole embed code", async () => {
