@@ -1,8 +1,9 @@
 import { NoteTextarea } from "@/components/common/note-textarea";
-import { Badge, Button, Drawer } from "@medusajs/ui";
+import { Button, Drawer, StatusBadge } from "@medusajs/ui";
 import type { ToolResponseDto } from "@repo/client";
 import { CodeView } from "@repo/ui/components";
 import { valueCode } from "@/utils/value-code";
+import { TOOL_RUN_STATUS } from "@/components/tool-runs/tool-run-status";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
@@ -127,22 +128,9 @@ export const ToolTestDrawer = ({
             {testResult && (
               <div className="rounded-md border border-ui-border-base bg-ui-bg-subtle p-3 flex flex-col gap-y-2">
                 <div className="flex items-center gap-x-2">
-                  <Badge
-                    color={
-                      testResult.status === "SUCCESS"
-                        ? "green"
-                        : testResult.status === "TIMEOUT"
-                          ? "orange"
-                          : "red"
-                    }
-                    size="xsmall"
-                  >
-                    {testResult.status === "SUCCESS"
-                      ? t("tools.test.result.success")
-                      : testResult.status === "TIMEOUT"
-                        ? t("tools.test.result.timeout")
-                        : t("tools.test.result.error")}
-                  </Badge>
+                  <StatusBadge color={TOOL_RUN_STATUS[testResult.status].color}>
+                    {t(TOOL_RUN_STATUS[testResult.status].label)}
+                  </StatusBadge>
                   <span className="txt-compact-xsmall text-ui-fg-muted">
                     {t("tools.test.result.duration", {
                       ms: testResult.durationMs,

@@ -53,8 +53,10 @@ export type TestField = {
   required: boolean;
 };
 
-/** The step-2 fields, then any URL `{name}` they don't cover (always required). */
+/** The step-2 fields, then any URL `{name}` they don't cover. A field the
+ * URL uses is always required. */
 export const testFields = (rows: SchemaProp[], url: string): TestField[] => {
+  const inUrl = new Set(pathParamNames(url));
   const fields: TestField[] = rows.flatMap((row) =>
     row.key.trim()
       ? [
@@ -62,13 +64,13 @@ export const testFields = (rows: SchemaProp[], url: string): TestField[] => {
             key: row.key,
             type: row.type,
             description: row.description,
-            required: !!row.required,
+            required: !!row.required || inUrl.has(row.key),
           },
         ]
       : [],
   );
   const known = new Set(fields.map((field) => field.key));
-  for (const name of new Set(pathParamNames(url))) {
+  for (const name of inUrl) {
     if (!known.has(name)) {
       fields.push({
         key: name,

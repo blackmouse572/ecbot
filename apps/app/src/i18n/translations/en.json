@@ -3351,6 +3351,7 @@
       "argsLabel": "Request args (JSON)",
       "runButton": "Run Test",
       "invalidJson": "Invalid JSON",
+      "missingInJson": "Add {{names}} to the JSON, the address needs it.",
       "result": {
         "success": "Success",
         "error": "Error",

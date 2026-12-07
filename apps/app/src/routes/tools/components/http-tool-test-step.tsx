@@ -10,6 +10,7 @@ import type { SchemaProp } from "./json-schema-editor";
 import {
   buildTestArgs,
   fieldTestArgs,
+  missingPathVariables,
   type TestField,
   testFields,
 } from "./test-args";
@@ -54,34 +55,45 @@ export const HttpToolTestStep: FC<Props> = ({
   const [jsonMode, setJsonMode] = useState(false);
   const [argsText, setArgsText] = useState("{}");
   const [tried, setTried] = useState(false);
+  // JSON args with no box: kept through a switch to the boxes and back.
+  const [extraArgs, setExtraArgs] = useState<Record<string, unknown>>({});
 
   const args = jsonMode
     ? buildTestArgs(argsText, {}, schema)
-    : fieldTestArgs(fields, values);
+    : { ...extraArgs, ...fieldTestArgs(fields, values) };
   const missing = (shown: TestField[]) =>
     shown.flatMap((field) =>
       field.required && (!args || isEmpty(args[field.key])) ? [field.key] : [],
     );
+  const missingInUrl = args ? missingPathVariables(url, args) : [];
 
   const missingKeys = tried && !jsonMode ? missing(fields) : [];
+  const missingInJson = tried && jsonMode ? missingInUrl : [];
 
   const toggleJson = () => {
     if (jsonMode) {
       const parsed = buildTestArgs(argsText, {}, schema) ?? {};
+      const boxed = new Set(fields.map((field) => field.key));
       setValues(
         Object.fromEntries(
           Object.entries(parsed).map(([key, value]) => [key, boxText(value)]),
         ),
       );
+      setExtraArgs(
+        Object.fromEntries(
+          Object.entries(parsed).filter(([key]) => !boxed.has(key)),
+        ),
+      );
     } else {
-      setArgsText(JSON.stringify(fieldTestArgs(fields, values), null, 2));
+      setArgsText(JSON.stringify(args, null, 2));
     }
     setJsonMode(!jsonMode);
   };
 
   const run = () => {
     setTried(true);
-    if (!args || (!jsonMode && missing(fields).length > 0)) return;
+    if (!args || missingInUrl.length > 0) return;
+    if (!jsonMode && missing(fields).length > 0) return;
     onRun(args);
   };
 
@@ -114,6 +126,13 @@ export const HttpToolTestStep: FC<Props> = ({
               {!args && (
                 <Text size="xsmall" className="text-ui-fg-error">
                   {t("tools.test.invalidJson")}
+                </Text>
+              )}
+              {missingInJson.length > 0 && (
+                <Text size="xsmall" className="text-ui-fg-error">
+                  {t("tools.test.missingInJson", {
+                    names: missingInJson.join(", "),
+                  })}
                 </Text>
               )}
             </div>

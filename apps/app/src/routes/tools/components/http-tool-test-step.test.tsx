@@ -72,6 +72,37 @@ describe("HttpToolTestStep", () => {
     );
   });
 
+  it("does not run from JSON while the address still needs a value", () => {
+    const onRun = renderStep();
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit as JSON" }));
+    fireEvent.change(screen.getByLabelText("Request args (JSON)"), {
+      target: { value: '{"sdt": "0903"}' },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Run Test" }));
+
+    expect(screen.getByText(/Add code to the JSON/)).toBeTruthy();
+    expect(onRun).not.toHaveBeenCalled();
+  });
+
+  it("keeps JSON args that have no box through a switch to the boxes and back", () => {
+    const onRun = renderStep();
+
+    fireEvent.click(screen.getByRole("button", { name: "Edit as JSON" }));
+    fireEvent.change(screen.getByLabelText("Request args (JSON)"), {
+      target: { value: '{"code": "DH-1", "lang": "vi"}' },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Fill in each box" }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit as JSON" }));
+
+    expect(
+      (screen.getByLabelText("Request args (JSON)") as HTMLTextAreaElement)
+        .value,
+    ).toContain('"lang": "vi"');
+    fireEvent.click(screen.getByRole("button", { name: "Run Test" }));
+    expect(onRun).toHaveBeenCalledWith({ code: "DH-1", lang: "vi" });
+  });
+
   it("shows where the result will appear before a run", () => {
     renderStep();
 
