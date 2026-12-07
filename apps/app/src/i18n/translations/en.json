@@ -1633,35 +1633,20 @@
       "loading": "Removing member..."
     },
     "inviteMember": {
-      "action": "Invite member",
-      "placeholder": "Enter an email address",
-      "success": "Invitation sent to {{email}}.",
-      "loading": "Sending invitation…",
-      "searchResults": "People found",
+      "action": "Invite members",
+      "placeholder": "Add an email...",
       "inviteCode": {
         "title": "Join code",
         "copySuccess": "Join code copied.",
         "copy": "Copy join code"
       },
-      "keyHints": {
-        "close": "Close",
-        "move": "Move"
-      }
-    },
-    "invitedMember": {
-      "title": "Invited",
-      "actions": {
-        "revoke": "Revoke invitation",
-        "regenerate": "Regenerate link"
-      },
-      "revoke": {
-        "success": "Invitation revoked successfully.",
-        "loading": "Revoking invitation..."
-      },
-      "updateRole": {
-        "loading": "Updating role…",
-        "success": "Role updated."
-      }
+      "title": "Invite members",
+      "send_one": "Send {{count}} invite",
+      "send_other": "Send {{count}} invites",
+      "sent_one": "Sent {{count}} invite",
+      "sent_other": "Sent {{count}} invites",
+      "removeEmail": "Remove {{email}}",
+      "success": "Invitation sent to {{email}}."
     },
     "assignRole": {
       "title": "Assign Role to Member",
@@ -1701,13 +1686,29 @@
     },
     "list": {
       "noRecordsTitle": "No members yet",
-      "noRecordsMessage": "Invite your teammates to manage conversations and agents together."
+      "noRecordsMessage": "Invite your teammates to manage conversations and agents together.",
+      "lastActiveAt": "Last active"
     },
     "detail": {
       "changeRole": "Change role",
       "viewRole": "View role",
       "info": "Details",
       "role": "Role"
+    },
+    "invitedMember": {
+      "title": "Invited",
+      "actions": {
+        "revoke": "Revoke invitation",
+        "regenerate": "Regenerate link"
+      },
+      "revoke": {
+        "success": "Invitation revoked successfully.",
+        "loading": "Revoking invitation..."
+      },
+      "updateRole": {
+        "loading": "Updating role…",
+        "success": "Role updated."
+      }
     }
   },
   "roles": {
@@ -1729,8 +1730,7 @@
     "title": "Roles",
     "description": "Manage roles and permissions for members",
     "fields": {
-      "permissions": "Permissions",
-      "subject": "Area"
+      "permissions": "Permissions"
     },
     "types": {
       "admin": "Admin",
@@ -1745,14 +1745,6 @@
       "create": "Create",
       "update": "Update",
       "delete": "Delete"
-    },
-    "summary": {
-      "title": "Role",
-      "roleId": "Role ID",
-      "type": "Type",
-      "modules": "Modules",
-      "noModules": "No modules assigned",
-      "noDescription": "No description"
     },
     "delete": {
       "title": "Delete role",
@@ -1799,6 +1791,13 @@
         "name": "Developer",
         "description": "Builds agents, knowledge, tools, skills and API keys. Views conversations and customers to check replies."
       }
+    },
+    "detail": {
+      "builtIn": "Default role",
+      "members": "Members",
+      "createdAt": "Created",
+      "updatedAt": "Last edited",
+      "permissions": "Permissions"
     }
   },
   "profile": {

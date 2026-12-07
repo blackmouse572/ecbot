@@ -10,7 +10,10 @@ import { ENUM_DOC_REQUEST_BODY_TYPE } from '@app/common/doc/enums/doc.enum';
 import { UserDocParamsId } from '@app/modules/user/constants/user.doc.constant';
 import { UserShortResponseDto } from '@app/modules/user/dtos/response/user.short.response.dto';
 import { applyDecorators } from '@nestjs/common';
-import { WorkspaceDocParamsId } from '../constants/workspace.doc.constant';
+import {
+    WorkspaceDocParamsId,
+    WorkspaceMemberDocQueryRole,
+} from '../constants/workspace.doc.constant';
 import { WorkSpaceCreateRequestDto } from '../dtos/request/workspace.create.request';
 import { WorkSpaceInviteMemberRequestDto } from '../dtos/request/workspace.invite-member.request';
 import { WorkSpaceUpdateRequestDto } from '../dtos/request/workspace.update.request';
@@ -159,6 +162,7 @@ export function WorkSpaceOwnerMembersListDoc(): MethodDecorator {
         }),
         DocRequest({
             params: WorkspaceDocParamsId,
+            queries: WorkspaceMemberDocQueryRole,
         })
     );
 }

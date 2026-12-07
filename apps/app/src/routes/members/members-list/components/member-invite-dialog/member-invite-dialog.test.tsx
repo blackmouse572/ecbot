@@ -1,30 +1,18 @@
 import { Toaster } from "@medusajs/ui";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { I18nextProvider } from "react-i18next";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import i18n from "@/i18n";
 
-const { inviteUser, invitableUsers, copy } = vi.hoisted(() => ({
+const { inviteUser, onOpenChange } = vi.hoisted(() => ({
   inviteUser: vi.fn(),
-  invitableUsers: { current: [] as A[] },
-  copy: vi.fn(),
+  onOpenChange: vi.fn(),
 }));
 
 vi.mock("@/hooks/api", () => ({
   useWorkspace: () => ({ workspace: { invitationCode: "ABC123" } }),
-  useInvitableUsers: () => ({
-    users: invitableUsers.current,
-    isLoading: false,
-    isFetching: false,
-  }),
   useInviteUser: () => ({ mutateAsync: inviteUser }),
-}));
-
-vi.mock("@/hooks/api/invitations", () => ({
-  useInvitations: () => ({ invitations: [], isLoading: false }),
-  useUpdateInvitationRole: () => ({ mutateAsync: vi.fn() }),
-  useRevokeInvitation: () => ({ mutateAsync: vi.fn() }),
 }));
 
 vi.mock("@/hooks/api/workspace-roles", () => ({
@@ -52,174 +40,93 @@ vi.mock("@/hooks/api/workspace-roles", () => ({
   }),
 }));
 
-vi.mock("usehooks-ts", async () => {
-  const actual =
-    await vi.importActual<typeof import("usehooks-ts")>("usehooks-ts");
-  return { ...actual, useCopyToClipboard: () => [null, copy] };
-});
-
 import { MemberInviteDialog } from "./member-invite-dialog";
-
-// cmdk scrolls the selected item into view; jsdom has no layout.
-Element.prototype.scrollIntoView = vi.fn();
 
 const renderDialog = () =>
   render(
     <I18nextProvider i18n={i18n}>
       <Toaster />
-      <MemberInviteDialog open onOpenChange={vi.fn()} />
+      <MemberInviteDialog open onOpenChange={onOpenChange} />
     </I18nextProvider>,
   );
 
-// The search is debounced.
-const search = async (value: string) => {
-  fireEvent.change(screen.getByPlaceholderText("Enter an email address"), {
-    target: { value },
-  });
-  await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
+const emailBox = () => screen.getByLabelText("Email");
+const type = (value: string) => {
+  fireEvent.change(emailBox(), { target: { value } });
+  fireEvent.keyDown(emailBox(), { key: "Enter" });
 };
 
 describe("MemberInviteDialog", () => {
-  beforeEach(async () => {
-    vi.clearAllMocks();
-    invitableUsers.current = [];
-    await i18n.changeLanguage("en");
+  beforeAll(() => i18n.changeLanguage("vi"));
+  beforeEach(() => {
+    inviteUser.mockReset().mockResolvedValue({});
+    onOpenChange.mockReset();
   });
 
-  it("hides the people found heading when nobody is found", () => {
+  it("collects emails as chips and sends one invite each with the picked role", async () => {
     renderDialog();
 
-    expect(screen.queryByText("People found")).not.toBeInTheDocument();
-  });
+    type("mai@lumi.vn");
+    type("tuan@gmail.com");
+    type("not-an-email");
+    expect(screen.getByText("mai@lumi.vn")).toBeTruthy();
+    expect(screen.getByText("tuan@gmail.com")).toBeTruthy();
+    // Bán hàng is the default role.
+    expect(screen.getByRole("combobox").textContent).toContain("Bán hàng");
 
-  it("shows nobody until something is typed", () => {
-    invitableUsers.current = [
-      { id: "u-1", name: "Lan", email: "lan@example.com" },
-    ];
-    renderDialog();
+    fireEvent.click(screen.getByRole("button", { name: "Gửi 2 lời mời" }));
 
-    expect(
-      screen.getByPlaceholderText("Enter an email address"),
-    ).toBeInTheDocument();
-    expect(screen.queryByText("lan@example.com")).not.toBeInTheDocument();
-    expect(screen.queryByText("People found")).not.toBeInTheDocument();
-  });
-
-  it("shows people found directly once something is typed", async () => {
-    invitableUsers.current = [
-      { id: "u-1", name: "Lan", email: "lan@example.com" },
-    ];
-    renderDialog();
-    await search("lan");
-
-    expect(screen.getByText("lan@example.com")).toBeInTheDocument();
-    expect(screen.getByText("People found")).toBeInTheDocument();
-    expect(
-      screen.queryByText(/Type the full email address/),
-    ).not.toBeInTheDocument();
-  });
-
-  it("invites as Sales and names the invitee", async () => {
-    invitableUsers.current = [
-      { id: "u-1", name: "Lan", email: "lan@example.com" },
-    ];
-    inviteUser.mockResolvedValue({});
-    renderDialog();
-    await search("lan");
-
-    await act(async () => {
-      fireEvent.click(
-        screen
-          .getByText("lan@example.com")
-          .closest("[cmdk-item]")!
-          .querySelector("button")!,
-      );
-    });
-
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
     expect(inviteUser).toHaveBeenCalledWith({
-      invitedEmail: "lan@example.com",
+      invitedEmail: "mai@lumi.vn",
       roleId: "r-member",
     });
-    expect(
-      await screen.findByText("Invitation sent to lan@example.com."),
-    ).toBeInTheDocument();
-  });
-
-  // The role is changed on the invited row, not picked before inviting.
-  it("has no role select above the search", () => {
-    renderDialog();
-
-    expect(screen.queryByRole("combobox", { name: "Role" })).toBeNull();
-  });
-
-  it("clears the search after an invite so the new invitation shows", async () => {
-    inviteUser.mockResolvedValue({});
-    renderDialog();
-    const input = screen.getByPlaceholderText("Enter an email address");
-    fireEvent.change(input, { target: { value: "new@maybakery.vn" } });
-    // The search is debounced.
-    await act(() => new Promise((resolve) => setTimeout(resolve, 600)));
-
-    await act(async () => {
-      fireEvent.click(
-        (
-          await screen.findByText(
-            "new@maybakery.vn",
-            { selector: "p" },
-            { timeout: 3000 },
-          )
-        )
-          .closest("[cmdk-item]")!
-          .querySelector("button")!,
-      );
-    });
-
     expect(inviteUser).toHaveBeenCalledWith({
-      invitedEmail: "new@maybakery.vn",
+      invitedEmail: "tuan@gmail.com",
       roleId: "r-member",
     });
-    expect(input).toHaveValue("");
   });
 
-  it("shows key hints for closing and moving, not a close button", () => {
+  it("splits pasted addresses and drops a chip with its ×", () => {
     renderDialog();
 
-    expect(
-      screen.queryByRole("button", { name: "Close" }),
-    ).not.toBeInTheDocument();
-    expect(screen.getByText("esc")).toBeInTheDocument();
-    expect(screen.getByText("Close")).toBeInTheDocument();
-    expect(screen.getByText("↑")).toBeInTheDocument();
-    expect(screen.getByText("↓")).toBeInTheDocument();
-    expect(screen.getByText("Move")).toBeInTheDocument();
+    fireEvent.change(emailBox(), {
+      target: { value: "a@x.vn, b@x.vn c@x.vn," },
+    });
+    expect(screen.getByRole("button", { name: "Gửi 3 lời mời" })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "Bỏ b@x.vn" }));
+    expect(screen.getByRole("button", { name: "Gửi 2 lời mời" })).toBeTruthy();
   });
 
-  it("closes on the Escape key", () => {
-    const onOpenChange = vi.fn();
-    render(
-      <I18nextProvider i18n={i18n}>
-        <MemberInviteDialog open onOpenChange={onOpenChange} />
-      </I18nextProvider>,
+  it("keeps the addresses that failed, with the reason", async () => {
+    inviteUser.mockImplementation(
+      ({ invitedEmail }: { invitedEmail: string }) =>
+        invitedEmail === "b@x.vn"
+          ? Promise.reject({
+              response: { data: { message: "Đã là thành viên" } },
+            })
+          : Promise.resolve({}),
     );
+    renderDialog();
+    type("a@x.vn");
+    type("b@x.vn");
 
-    fireEvent.keyDown(document.activeElement ?? document.body, {
-      key: "Escape",
-    });
+    fireEvent.click(screen.getByRole("button", { name: "Gửi 2 lời mời" }));
 
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(await screen.findByText(/b@x.vn: Đã là thành viên/)).toBeTruthy();
+    expect(onOpenChange).not.toHaveBeenCalledWith(false);
+    expect(screen.queryByText("a@x.vn")).toBeNull();
+    expect(screen.getByRole("button", { name: "Gửi 1 lời mời" })).toBeTruthy();
   });
 
-  it("calls the code a join code", async () => {
-    copy.mockResolvedValue(true);
+  it("offers nothing to send until an email is in", () => {
     renderDialog();
 
-    expect(screen.getByText(/Join code/)).toBeInTheDocument();
-
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Copy join code" }));
-    });
-
-    expect(copy).toHaveBeenCalledWith("ABC123");
-    expect(await screen.findByText("Join code copied.")).toBeInTheDocument();
+    expect(
+      (screen.getByRole("button", { name: /^Gửi/ }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+    expect(screen.getByText("ABC123")).toBeTruthy();
   });
 });

@@ -192,6 +192,10 @@ export type WorkspaceMemberGetProfileResponseDto = {
      * Timestamp the member joined the workspace
      */
     joinedAt: string;
+    /**
+     * The member's last activity; null if they never signed in
+     */
+    lastActiveAt?: string | null;
     role: RoleGetResponseDto;
 };
 
@@ -591,6 +595,10 @@ export type WorkspaceMemberGetResponseDto = {
      * Timestamp the member joined the workspace
      */
     joinedAt: string;
+    /**
+     * The member's last activity; null if they never signed in
+     */
+    lastActiveAt?: string | null;
 };
 
 export type WorkspaceMemberListResponseDto = {
@@ -639,6 +647,10 @@ export type WorkspaceMemberListResponseDto = {
      * Timestamp the member joined the workspace
      */
     joinedAt: string;
+    /**
+     * The member's last activity; null if they never signed in
+     */
+    lastActiveAt?: string | null;
 };
 
 export type ClientCredentialMcpRedeemWorkspaceResponseDto = {
@@ -9960,6 +9972,10 @@ export type WorkspaceMemberControllerMembersV1Data = {
          * Order direction base on _metadata.pagination.availableOrderDirection
          */
         orderDirection?: 'ASC' | 'DESC';
+        /**
+         * Only members holding this role id
+         */
+        role?: string;
     };
     url: '/api/v1/workspace/member/{workspace}/members';
 };
