@@ -21,6 +21,8 @@ import { TestInlineToolRequestDto } from 'src/modules/tool/dtos/request/test-too
 import { ToolListResponseDto } from 'src/modules/tool/dtos/response/tool.list.response.dto';
 import { ToolResponseDto } from 'src/modules/tool/dtos/response/tool.response.dto';
 import { ToolActivityResponseDto } from 'src/modules/tool/dtos/response/tool-activity.response.dto';
+import { ToolInvocationResponseDto } from 'src/modules/tool/dtos/response/tool-invocation.response.dto';
+import type { IToolRunPage } from 'src/modules/tool/interfaces/tool-run-page.interface';
 import {
     ToolAdminListResponseDto,
     ToolAdminResponseDto,
@@ -42,7 +44,6 @@ import { InstallerRegistry } from 'src/modules/tool/installers/installer-registr
 import {
     MCP_AUTH_TYPES,
     TOOL_ACTIVITY_DAYS,
-    TOOL_ACTIVITY_RECENT_RUNS,
     TOOL_INVOCATION_STATS_DAYS,
 } from 'src/modules/tool/constants/tool.constant';
 import { sameAuth } from 'src/modules/tool/utils/same-auth.util';
@@ -539,36 +540,47 @@ export class ToolService {
         };
     }
 
-    /** The tool page's runs and agents; 404 outside the workspace. */
+    /** The tool page's run counts and agents; 404 outside the workspace. */
     async getActivity(
         workspaceId: string,
         toolId: string
     ): Promise<ToolActivityResponseDto> {
         await this.getOne(workspaceId, toolId);
-        const [stats, recent, chatbotIds] = await Promise.all([
+        const [stats, chatbotIds] = await Promise.all([
             this.getInvocationStats(toolId, TOOL_ACTIVITY_DAYS),
-            this.toolInvocationRepo.findRecentByToolId(
-                toolId,
-                TOOL_ACTIVITY_RECENT_RUNS
-            ),
             this.chatbotToolRepo.findEnabledChatbotIdsByToolId(toolId),
         ]);
         return plainToInstance(
             ToolActivityResponseDto,
-            {
-                stats,
-                // The output can hold customer data; the page needs none of it.
-                recent: recent.map(
-                    ({ tool, chatbot, outputResult: _, ...run }) => ({
-                        ...run,
-                        toolId: tool.id,
-                        chatbotId: chatbot.id,
-                    })
-                ),
-                chatbotIds,
-            },
+            { stats, chatbotIds },
             { excludeExtraneousValues: true }
         );
+    }
+
+    /** One page of a tool's runs, newest first; 404 outside the workspace. */
+    async listRuns(
+        workspaceId: string,
+        toolId: string,
+        paging: { limit: number; offset: number }
+    ): Promise<IToolRunPage> {
+        await this.getOne(workspaceId, toolId);
+        const [runs, total] = await this.toolInvocationRepo.findPageByToolId(
+            toolId,
+            paging
+        );
+        return {
+            total,
+            runs: plainToInstance(
+                ToolInvocationResponseDto,
+                // The output can hold customer data; the page needs none of it.
+                runs.map(({ tool, chatbot, outputResult: _, ...run }) => ({
+                    ...run,
+                    toolId: tool.id,
+                    chatbotId: chatbot.id,
+                })),
+                { excludeExtraneousValues: true }
+            ),
+        };
     }
 
     mapAdminList(tools: ToolEntity[]): ToolAdminListResponseDto[] {

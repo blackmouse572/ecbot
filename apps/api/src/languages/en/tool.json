@@ -129,5 +129,8 @@
     },
     "activity": {
         "success": "Got the tool activity"
+    },
+    "runs": {
+        "success": "Get the tool's runs"
     }
 }

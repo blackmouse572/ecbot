@@ -129,5 +129,8 @@
     },
     "activity": {
         "success": "Lấy hoạt động của công cụ"
+    },
+    "runs": {
+        "success": "Lấy các lần chạy của công cụ"
     }
 }

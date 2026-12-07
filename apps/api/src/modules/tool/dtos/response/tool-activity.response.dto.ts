@@ -1,7 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
 import { ToolInvocationStatsResponseDto } from 'src/modules/tool/dtos/response/tool.admin.response.dto';
-import { ToolInvocationResponseDto } from 'src/modules/tool/dtos/response/tool-invocation.response.dto';
 
 /** What a tool's page shows before its settings: how it runs and who uses it. */
 export class ToolActivityResponseDto {
@@ -12,15 +11,6 @@ export class ToolActivityResponseDto {
     })
     @Type(() => ToolInvocationStatsResponseDto)
     stats!: ToolInvocationStatsResponseDto;
-
-    @Expose()
-    @ApiProperty({
-        type: ToolInvocationResponseDto,
-        isArray: true,
-        description: 'The newest runs, newest first, without their output',
-    })
-    @Type(() => ToolInvocationResponseDto)
-    recent!: ToolInvocationResponseDto[];
 
     @Expose()
     @ApiProperty({

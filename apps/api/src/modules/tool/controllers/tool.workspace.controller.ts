@@ -1,4 +1,5 @@
 import { ToolActivityResponseDto } from 'src/modules/tool/dtos/response/tool-activity.response.dto';
+import { ToolInvocationResponseDto } from 'src/modules/tool/dtos/response/tool-invocation.response.dto';
 import {
     Body,
     Controller,
@@ -45,6 +46,7 @@ import {
     ToolWorkspaceDeleteDoc,
     ToolWorkspaceDiscoverDoc,
     ToolWorkspaceActivityDoc,
+    ToolWorkspaceRunsDoc,
     ToolWorkspaceGetDoc,
     ToolWorkspaceListDoc,
     ToolWorkspaceTestInlineDoc,
@@ -194,6 +196,35 @@ export class ToolWorkspaceController {
     ): Promise<IResponse<ToolActivityResponseDto>> {
         return {
             data: await this.toolService.getActivity(workspace.id, toolId),
+        };
+    }
+
+    @ToolWorkspaceRunsDoc()
+    @ResponsePaging('tool.runs.success')
+    @WorkspacePolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.TOOL,
+        action: [ENUM_POLICY_ACTION.READ],
+    })
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Get('/:toolId/runs')
+    async runs(
+        @WorkspacePayload() workspace: WorkspaceEntity,
+        @Param('toolId') toolId: string,
+        @PaginationQuery() { _limit, _offset }: PaginationListDto
+    ): Promise<IResponsePaging<ToolInvocationResponseDto>> {
+        const { runs, total } = await this.toolService.listRuns(
+            workspace.id,
+            toolId,
+            { limit: _limit, offset: _offset }
+        );
+        return {
+            _pagination: {
+                total,
+                totalPage: this.paginationService.totalPage(total, _limit),
+            },
+            data: runs,
         };
     }
 

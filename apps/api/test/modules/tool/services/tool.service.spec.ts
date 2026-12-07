@@ -524,7 +524,7 @@ describe('ToolService', () => {
 
     // Tool detail (06b): last week's runs and the agents that have it on.
     describe('getActivity', () => {
-        it('returns last 7 days, the newest runs and the agents using it', async () => {
+        it('returns last 7 days and the agents using it', async () => {
             jest.useFakeTimers({ now: new Date('2026-12-07T00:00:00Z') });
             mockRepo.findOneInWorkspace.mockResolvedValue(
                 Object.assign(new ToolEntity(), { id: 't-1' })
@@ -537,22 +537,6 @@ describe('ToolService', () => {
             mockInvocationRepo.findLastInvokedAt = jest
                 .fn()
                 .mockResolvedValue(null);
-            mockInvocationRepo.findRecentByToolId = jest
-                .fn()
-                .mockResolvedValue([
-                    {
-                        id: 'i-1',
-                        tool: { id: 't-1' },
-                        chatbot: { id: 'c-1' },
-                        conversationId: 'conv-1',
-                        correlationId: 'r-1',
-                        status: 'SUCCESS',
-                        inputArgs: { ma_don: 'DH-1' },
-                        outputResult: { secret: 'x' },
-                        durationMs: 120,
-                        createdAt: new Date('2026-12-06T13:52:00Z'),
-                    },
-                ]);
             mockChatbotTool.findEnabledChatbotIdsByToolId = jest
                 .fn()
                 .mockResolvedValue(['c-1']);
@@ -567,23 +551,8 @@ describe('ToolService', () => {
                 't-1',
                 new Date('2026-11-30T00:00:00Z')
             );
-            expect(mockInvocationRepo.findRecentByToolId).toHaveBeenCalledWith(
-                't-1',
-                10
-            );
             expect(activity.stats).toMatchObject({ total: 41, error: 1 });
             expect(activity.chatbotIds).toEqual(['c-1']);
-            expect(activity.recent).toEqual([
-                expect.objectContaining({
-                    id: 'i-1',
-                    toolId: 't-1',
-                    chatbotId: 'c-1',
-                    conversationId: 'conv-1',
-                    inputArgs: { ma_don: 'DH-1' },
-                }),
-            ]);
-            // The page lists runs; the full output stays in the agent log.
-            expect(activity.recent[0].outputResult).toBeUndefined();
             jest.useRealTimers();
         });
 
@@ -593,6 +562,69 @@ describe('ToolService', () => {
             await expect(svc.getActivity('ws-2', 't-1')).rejects.toThrow(
                 NotFoundException
             );
+        });
+    });
+
+    // Tool detail (06b): every run, a page at a time, newest first.
+    describe('listRuns', () => {
+        it('returns one page of runs and the total, without their output', async () => {
+            mockRepo.findOneInWorkspace.mockResolvedValue(
+                Object.assign(new ToolEntity(), { id: 't-1' })
+            );
+            mockInvocationRepo.findPageByToolId = jest.fn().mockResolvedValue([
+                [
+                    {
+                        id: 'i-11',
+                        tool: { id: 't-1' },
+                        chatbot: { id: 'c-1' },
+                        conversationId: 'conv-1',
+                        correlationId: 'r-1',
+                        status: 'ERROR',
+                        inputArgs: { code: 'DH-1' },
+                        outputResult: { secret: 'x' },
+                        errorMessage: 'HTTP 500',
+                        durationMs: 120,
+                        createdAt: new Date('2026-12-06T13:52:00Z'),
+                    },
+                ],
+                41,
+            ]);
+
+            const page = await svc.listRuns('ws-1', 't-1', {
+                limit: 10,
+                offset: 10,
+            });
+
+            expect(mockRepo.findOneInWorkspace).toHaveBeenCalledWith(
+                't-1',
+                'ws-1'
+            );
+            expect(mockInvocationRepo.findPageByToolId).toHaveBeenCalledWith(
+                't-1',
+                { limit: 10, offset: 10 }
+            );
+            expect(page.total).toBe(41);
+            expect(page.runs).toEqual([
+                expect.objectContaining({
+                    id: 'i-11',
+                    toolId: 't-1',
+                    chatbotId: 'c-1',
+                    conversationId: 'conv-1',
+                    inputArgs: { code: 'DH-1' },
+                    errorMessage: 'HTTP 500',
+                    durationMs: 120,
+                }),
+            ]);
+            // The output can hold customer data; it stays in the agent log.
+            expect(page.runs[0].outputResult).toBeUndefined();
+        });
+
+        it('is not found for another workspace', async () => {
+            mockRepo.findOneInWorkspace.mockResolvedValue(null);
+
+            await expect(
+                svc.listRuns('ws-2', 't-1', { limit: 10, offset: 0 })
+            ).rejects.toThrow(NotFoundException);
         });
     });
 
