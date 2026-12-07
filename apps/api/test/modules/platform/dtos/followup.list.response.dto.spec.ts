@@ -1,4 +1,6 @@
 import { plainToInstance } from 'class-transformer';
+import { ENUM_ACCOUNT_TYPE } from '../../../../src/modules/account/enums/account.enum';
+import { ENUM_FOLLOWUP_STATUS } from '../../../../src/modules/platform/constants/followup.constant';
 import {
     FollowupChatbotResponseDto,
     FollowupListResponseDto,
@@ -9,6 +11,7 @@ import {
 describe('FollowupListResponseDto docs', () => {
     it.each([
         [FollowupListResponseDto, 'senderName'],
+        [FollowupListResponseDto, 'senderAvatar'],
         [FollowupListResponseDto, 'triggerMessageId'],
         [FollowupChatbotResponseDto, 'avatar'],
     ] as const)('%p.%s is documented as a nullable string', (dto, property) => {
@@ -38,5 +41,41 @@ describe('FollowupListResponseDto prompt', () => {
         );
 
         expect(dto.prompt).toBe('Ask whether they picked a set menu');
+    });
+});
+
+describe('FollowupListResponseDto customer', () => {
+    const map = (conversation: object) =>
+        plainToInstance(
+            FollowupListResponseDto,
+            {
+                id: 'f1',
+                chatbot: { id: 'c1', name: 'Bot' },
+                conversation,
+                reason: 'r',
+                prompt: 'p',
+                status: ENUM_FOLLOWUP_STATUS.SCHEDULED,
+                scheduledAt: new Date(),
+            },
+            { excludeExtraneousValues: true }
+        );
+
+    it("names the customer's channel and photo, for the row on Nhắc hẹn", () => {
+        const dto = map({
+            id: 'conv1',
+            senderName: 'Hà',
+            senderAvatar: 'https://x/a.jpg',
+            account: { type: ENUM_ACCOUNT_TYPE.ZALO_PAGE },
+        });
+
+        expect(dto.channel).toBe(ENUM_ACCOUNT_TYPE.ZALO_PAGE);
+        expect(dto.senderAvatar).toBe('https://x/a.jpg');
+    });
+
+    it('leaves them empty when the conversation has neither', () => {
+        const dto = map({ id: 'conv1' });
+
+        expect(dto.channel).toBeNull();
+        expect(dto.senderAvatar).toBeNull();
     });
 });

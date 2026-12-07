@@ -16,8 +16,14 @@ Nhắc hẹn là tin nhắn agent hẹn gửi lại cho khách vào lúc khác, 
 
 Mở trang của agent, chọn **Chỉnh sửa** ở phần **Cài đặt**, rồi điền **Quy tắc nhắc hẹn**, tối đa 2.000 ký tự:
 
-<Screenshot name="agent-followup-rules" alt="Khung Sửa cài đặt của agent với ô Quy tắc nhắc hẹn">
-  <Mark id="rules">**Quy tắc nhắc hẹn** cho agent biết khi nào cần hẹn nhắn lại. Xong thì chọn **Lưu**.</Mark>
+<Screenshot
+  name="agent-followup-rules"
+  alt="Khung Sửa cài đặt của agent với ô Quy tắc nhắc hẹn"
+>
+  <Mark id="rules">
+    **Quy tắc nhắc hẹn** cho agent biết khi nào cần hẹn nhắn lại. Xong thì chọn
+    **Lưu**.
+  </Mark>
 </Screenshot>
 
 Ví dụ:
@@ -32,15 +38,17 @@ Agent cũng có thể xem và hủy các nhắc hẹn đang chờ của chính n
 
 ## Xem và hủy nhắc hẹn
 
-Mở **Nhắc hẹn** trong nhóm **Trợ lý AI** ở thanh bên. Mỗi dòng cho biết agent, khách hàng, lý do, trạng thái và thời điểm gửi. Bạn có thể lọc theo agent hoặc trạng thái, mở cuộc trò chuyện, hoặc **Hủy** một nhắc hẹn chưa gửi.
+Mở **Nhắc hẹn** trong nhóm **Trợ lý AI** ở thanh bên. Nhắc hẹn chia thành ba thẻ, mỗi thẻ có số đếm: **Sắp gửi** (đang chờ, hoặc gửi lỗi và đang chờ thử lại), **Đã gửi** và **Đã hủy** (đã hủy hoặc bị bỏ qua). Nhắc hẹn sắp gửi được xếp theo **Hôm nay** và **Sắp tới**. Mỗi dòng cho biết giờ gửi, khách hàng và kênh của khách, cùng nội dung agent sẽ nhắn. Chọn **Mở chat** để xem cuộc trò chuyện, hoặc chọn **Hủy** trong menu ⋯ của một nhắc hẹn chưa gửi.
 
-| Trạng thái | Ý nghĩa |
-| --- | --- |
-| **Đã lên lịch** | Đang chờ gửi. |
-| **Đã gửi** | Tin nhắn đã được gửi. |
-| **Đã bỏ qua** | Không gửi, vì cuộc trò chuyện đã được xử lý xong hoặc không còn, hoặc agent đã bị tắt hay ngắt kết nối. |
-| **Thất bại** | Gửi không thành công. Hệ thống tự thử lại. |
-| **Đã hủy** | Bạn hoặc agent đã hủy. |
+Khách đang chờ nhân viên trả lời không nằm ở đây: bạn tìm họ bằng bộ lọc **Chờ bạn** trong Hội thoại.
+
+| Trạng thái      | Ý nghĩa                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------- |
+| **Đã lên lịch** | Đang chờ gửi.                                                                                           |
+| **Đã gửi**      | Tin nhắn đã được gửi.                                                                                   |
+| **Đã bỏ qua**   | Không gửi, vì cuộc trò chuyện đã được xử lý xong hoặc không còn, hoặc agent đã bị tắt hay ngắt kết nối. |
+| **Thất bại**    | Gửi không thành công. Hệ thống tự thử lại.                                                              |
+| **Đã hủy**      | Bạn hoặc agent đã hủy.                                                                                  |
 
 Nhắc hẹn của mỗi khách cũng hiện trong khung thông tin khách của cuộc trò chuyện, nơi bạn có thể đọc tin nhắn dự kiến hoặc hủy nó.
 

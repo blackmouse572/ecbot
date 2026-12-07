@@ -6,16 +6,22 @@ import queryClient from "@/libs/query-client";
 import { getWorkspaceParams } from "@/libs/workspace-params";
 import { followupWorkspaceControllerListV1 } from "@repo/client";
 import type { LoaderFunctionArgs } from "react-router-dom";
-import { FOLLOWUP_CONSTANTS, FOLLOWUP_TABS } from "../constants";
+import { FOLLOWUP_CONSTANTS, FOLLOWUP_TAB_PARAM } from "../constants";
+import { followupTab } from "../followup-tab";
 
-// The first tab's list, as FollowupsTabList asks for it.
-const defaultQuery: FollowupListQuery = {
-  status: FOLLOWUP_TABS[0].status,
-  perPage: FOLLOWUP_CONSTANTS.PAGE_SIZE,
-};
-
-export const followupsLoader = async ({ params }: LoaderFunctionArgs) => {
+// The open tab's list, as FollowupsTabList asks for it.
+export const followupsLoader = async ({
+  params,
+  request,
+}: LoaderFunctionArgs) => {
   const workspace = getWorkspaceParams(params);
+  const tab = followupTab(
+    new URL(request.url).searchParams.get(FOLLOWUP_TAB_PARAM),
+  );
+  const defaultQuery: FollowupListQuery = {
+    status: tab.status,
+    perPage: FOLLOWUP_CONSTANTS.PAGE_SIZE,
+  };
   const queryKey = followupQueryKeys.list(defaultQuery);
   const data = queryClient.getQueryData(queryKey);
   return (

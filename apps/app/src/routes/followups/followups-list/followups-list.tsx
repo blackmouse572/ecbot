@@ -4,6 +4,7 @@ import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { FOLLOWUP_TAB_PARAM, FOLLOWUP_TABS } from "../constants";
+import { followupTab } from "../followup-tab";
 import { FollowupTabCount } from "./components/followup-tab-count";
 import { FollowupsTabList } from "./components/followups-tab-list";
 
@@ -12,9 +13,7 @@ import { FollowupsTabList } from "./components/followups-tab-list";
 export function FollowupsList() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const tab =
-    FOLLOWUP_TABS.find((x) => x.key === searchParams.get(FOLLOWUP_TAB_PARAM)) ??
-    FOLLOWUP_TABS[0];
+  const tab = followupTab(searchParams.get(FOLLOWUP_TAB_PARAM));
 
   const setTab = (key: string) =>
     setSearchParams(
