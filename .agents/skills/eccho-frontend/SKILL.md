@@ -49,7 +49,7 @@ Create = `RouteFocusModal`, edit = `RouteDrawer` (from `@/components/modals`). A
 </important>
 
 <important if="you are building a list or table screen">
-Use `useDataTable` + `_DataTable` with `use-*-table-columns` / `-filters` / `-query` hooks. Follow the list shell in DESIGN.md ("Lists and tables"): title equals the sidebar label, one primary create button top right, "Thêm bộ lọc" left and search right, at most six columns at 1440px, row actions in a ⋯ last column. Read [references/table-list.md](references/table-list.md).
+Use `useDataTable` + `_DataTable` with `use-*-table-columns` / `-filters` / `-query` hooks. Follow the list shell in DESIGN.md ("Lists and tables"): title equals the sidebar label, one primary create button top right, "Thêm bộ lọc" left and search plus the sort button right (`orderBy`; column titles never sort, lint `ecbot-ui/no-column-header-sort`), at most six columns at 1440px, row actions in a ⋯ last column. Read [references/table-list.md](references/table-list.md).
 </important>
 
 <important if="you are showing a date or time">
