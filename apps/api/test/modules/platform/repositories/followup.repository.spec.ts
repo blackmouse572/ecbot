@@ -15,7 +15,7 @@ describe('FollowupRepository.findAllByWorkspace order', () => {
             offset: 0,
         });
 
-        return find.mock.calls[0][1].orderBy;
+        return (find.mock.calls[0][1] as { orderBy: unknown }).orderBy;
     };
 
     it('is soonest first when every status can still go out', async () => {
