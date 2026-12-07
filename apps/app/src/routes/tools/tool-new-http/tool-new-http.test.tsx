@@ -97,6 +97,10 @@ describe("ToolNewHttp", () => {
     expect(
       await screen.findByRole("heading", { name: "Chạy thử" }),
     ).toBeTruthy();
+    // Moving to the test step must not save: its button turns into
+    // "Tạo công cụ" in place.
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(createHttpTool).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Tạo công cụ" }));
 
     await waitFor(() => expect(createHttpTool).toHaveBeenCalled());

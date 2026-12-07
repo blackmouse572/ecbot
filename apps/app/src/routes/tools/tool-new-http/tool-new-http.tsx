@@ -158,8 +158,11 @@ const ToolNewHttpInner = () => {
                 {t("tools.steps.createNow")}
               </Button>
             )}
+            {/* Keyed apart: the click that moves to the test step would
+                otherwise land on the same button, now a submit, and save. */}
             {step === "test" ? (
               <Button
+                key="create"
                 size="small"
                 type="submit"
                 form={FORM_ID}
@@ -168,7 +171,7 @@ const ToolNewHttpInner = () => {
                 {t("tools.steps.create")}
               </Button>
             ) : (
-              <Button size="small" onClick={goNext}>
+              <Button key="next" size="small" type="button" onClick={goNext}>
                 {t("actions.next")}
               </Button>
             )}
