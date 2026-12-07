@@ -74,8 +74,8 @@ export class FollowupRepository extends DatabaseRepository<FollowupEntity> {
     }
 
     /**
-     * Newest-first so the page reads as a log, except a list of only pending
-     * reminders, which reads soonest first. Returns the page and its total.
+     * Newest-first so the page reads as a log, except a list of reminders
+     * that can still go out, which reads soonest first. Returns the page and its total.
      */
     async findAllByWorkspace(
         workspaceId: string,
@@ -88,8 +88,8 @@ export class FollowupRepository extends DatabaseRepository<FollowupEntity> {
                 limit: filter.limit,
                 offset: filter.offset,
                 orderBy: {
-                    scheduledAt: filter.statuses?.every(
-                        status => status === ENUM_FOLLOWUP_STATUS.SCHEDULED
+                    scheduledAt: filter.statuses?.every(status =>
+                        PENDING_FOLLOWUP_STATUSES.includes(status)
                     )
                         ? 'ASC'
                         : 'DESC',
