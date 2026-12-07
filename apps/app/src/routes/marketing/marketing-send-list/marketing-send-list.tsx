@@ -1,5 +1,4 @@
 import { createSelectColumn } from "@/components/table/columns";
-import { DateCell } from "@repo/ui/table";
 import { _DataTable, type Filter } from "@/components/table/data-table";
 import {
   useBatchSetMarketingSendsActive,
@@ -8,9 +7,19 @@ import {
 } from "@/hooks/api/marketing-sends";
 import { useBatchResultToast } from "@/hooks/use-batch-result-toast";
 import { useDataTable } from "@/hooks/use-data-table";
+import { useDate } from "@/hooks/use-date";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
-import { Container, Heading, StatusBadge, Tabs, usePrompt } from "@medusajs/ui";
+import { IconAdjustmentsHorizontal } from "@tabler/icons-react";
+import {
+  Badge,
+  Button,
+  Container,
+  Heading,
+  StatusBadge,
+  usePrompt,
+} from "@medusajs/ui";
+import { Can } from "@repo/auth";
 import { useQueryParams } from "@repo/ui/hooks";
 import {
   createColumnHelper,
@@ -19,17 +28,18 @@ import {
 import { useMemo, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { Outlet, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Outlet, useNavigate } from "react-router-dom";
 import { useStageLabel } from "../components/stage-label";
 import { StageTag } from "../components/stage-tag";
 import {
   MARKETING_SEND_MODES,
-  MARKETING_SEND_STATUS_COLOR,
+  MARKETING_SEND_STATE_COLOR,
   MARKETING_SENDS_PAGE_SIZE,
   MARKETING_SENDS_QUERY_PARAMS,
   TODO_STAGE,
 } from "../constants";
-import { copySendPath, rate, sendStatus } from "../utils";
+import { copySendPath, rate, sendState } from "../utils";
+import { SendRowActions } from "./send-row-actions";
 
 const columnHelper = createColumnHelper<MarketingSendListResponseDto>();
 
@@ -48,12 +58,11 @@ const toOrder = (order?: string) =>
       }
     : {};
 
-/** Đã gửi: every send and auto-send, and how customers answered. */
+/** Chiến dịch: every send and auto-send, and how customers answered. */
 export const MarketingSendList = () => {
   const { t } = useTranslation();
   const { workspaceSlug } = useWorkspaceParams();
   const raw = useQueryParams(MARKETING_SENDS_QUERY_PARAMS);
-  const [, setSearchParams] = useSearchParams();
 
   const { sends, count, isLoading, isError, error } = useMarketingSends(
     workspaceSlug,
@@ -105,31 +114,21 @@ export const MarketingSendList = () => {
     throw error;
   }
 
-  const selectTab = (tab: string) =>
-    setSearchParams((params) => {
-      params.delete("page");
-      if (tab === "all") params.delete("mode");
-      else params.set("mode", tab);
-      return params;
-    });
-
   return (
     <div className="flex flex-col gap-y-3">
       <Helmet>
         <title>{t("marketing.sends.title")} - Ecbot</title>
       </Helmet>
       <Container className="divide-y p-0">
-        <div className="flex flex-col gap-y-4 px-6 py-4">
+        <div className="flex items-center justify-between gap-x-4 px-6 py-4">
           <Heading level="h1">{t("marketing.sends.title")}</Heading>
-          <Tabs value={raw.mode || "all"} onValueChange={selectTab}>
-            <Tabs.List>
-              {["all", ...MARKETING_SEND_MODES].map((tab) => (
-                <Tabs.Trigger key={tab} value={tab}>
-                  {t(`marketing.sends.tabs.${tab}`)}
-                </Tabs.Trigger>
-              ))}
-            </Tabs.List>
-          </Tabs>
+          <Can I="create" a="MARKETING">
+            <Button size="small" asChild>
+              <Link to={`/${workspaceSlug}/${ROUTES.Marketing}/custom`}>
+                {t("marketing.sends.create")}
+              </Link>
+            </Button>
+          </Can>
         </div>
         <_DataTable
           table={table}
@@ -255,7 +254,7 @@ const useCommands = (
   ]);
 };
 
-/** Giai đoạn and Trạng thái facets above the table. */
+/** Giai đoạn, Cách gửi and Trạng thái facets above the table. */
 const useFilters = (): Filter[] => {
   const { t } = useTranslation();
   const stageLabel = useStageLabel();
@@ -270,6 +269,15 @@ const useFilters = (): Filter[] => {
         options: Object.entries(TODO_STAGE).map(([value, stage]) => ({
           value,
           label: stageLabel(stage),
+        })),
+      },
+      {
+        key: "mode",
+        label: t("marketing.sends.columns.mode"),
+        type: "select",
+        options: MARKETING_SEND_MODES.map((value) => ({
+          value,
+          label: t(`marketing.sends.modes.${value}`),
         })),
       },
       {
@@ -288,6 +296,7 @@ const useFilters = (): Filter[] => {
 
 const useColumns = () => {
   const { t, i18n } = useTranslation();
+  const { getShortDate } = useDate();
   const number = useMemo(
     () => new Intl.NumberFormat(i18n.language),
     [i18n.language],
@@ -320,24 +329,50 @@ const useColumns = () => {
         ),
       }),
       columnHelper.display({
-        id: "stage",
-        header: () => t("marketing.sends.columns.stage"),
+        id: "audience",
+        header: () => t("marketing.sends.columns.audience"),
         cell: ({ row }) =>
-          row.original.preset && (
+          row.original.preset ? (
             <StageTag stage={TODO_STAGE[row.original.preset]} />
+          ) : (
+            <Badge
+              size="2xsmall"
+              rounded="full"
+              color="grey"
+              className="gap-x-1 whitespace-nowrap"
+            >
+              <IconAdjustmentsHorizontal className="size-3" />
+              {t("marketing.sends.audienceCustom")}
+            </Badge>
           ),
       }),
       columnHelper.display({
         id: "mode",
         header: () => t("marketing.sends.columns.mode"),
         cell: ({ row }) => {
-          const status = sendStatus(row.original);
+          const { mode, stats, createdAt } = row.original;
+          return (
+            <span className="txt-compact-small whitespace-nowrap">
+              {t(`marketing.sends.how.${mode}`, {
+                date: getShortDate(stats.lastSentAt ?? createdAt),
+              })}
+            </span>
+          );
+        },
+      }),
+      columnHelper.display({
+        id: "state",
+        header: () => t("marketing.sends.columns.state"),
+        cell: ({ row }) => {
+          const state = sendState(row.original);
           return (
             <StatusBadge
-              color={MARKETING_SEND_STATUS_COLOR[status]}
+              color={MARKETING_SEND_STATE_COLOR[state]}
               className="whitespace-nowrap"
             >
-              {t(`marketing.sends.status.${status}`)}
+              {t(`marketing.sends.state.${state}`, {
+                count: row.original.stats.failed,
+              })}
             </StatusBadge>
           );
         },
@@ -345,7 +380,17 @@ const useColumns = () => {
       columnHelper.display({
         id: "sent",
         header: () => right(t("marketing.sends.columns.sent")),
-        cell: ({ row }) => right(number.format(row.original.stats.sent)),
+        cell: ({ row }) => {
+          const { sent, queued } = row.original.stats;
+          return right(
+            queued > 0
+              ? t("marketing.sends.progress", {
+                  sent: number.format(sent),
+                  total: number.format(sent + queued),
+                })
+              : number.format(sent),
+          );
+        },
       }),
       columnHelper.display({
         id: "replied",
@@ -356,15 +401,9 @@ const useColumns = () => {
         },
       }),
       columnHelper.display({
-        id: "ordered",
-        header: () => right(t("marketing.sends.columns.ordered")),
-        cell: ({ row }) => right(number.format(row.original.stats.ordered)),
-      }),
-      columnHelper.display({
-        id: "lastSentAt",
-        header: () => t("marketing.sends.columns.lastSentAt"),
-        cell: ({ row }) => <DateCell date={row.original.stats.lastSentAt} />,
+        id: "actions",
+        cell: ({ row }) => <SendRowActions send={row.original} />,
       }),
     ];
-  }, [t, number, percent]);
+  }, [t, number, percent, getShortDate]);
 };

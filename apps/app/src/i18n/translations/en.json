@@ -2176,7 +2176,8 @@
     "changeVsLastWeek": "{{value}} vs last week",
     "changeVsPrevious": "{{value}} vs previous period",
     "on": "On",
-    "off": "Off"
+    "off": "Off",
+    "yesterdayAt": "Yesterday {{time}}"
   },
   "fields": {
     "name": "Name",
@@ -4385,19 +4386,16 @@
     "sends": {
       "navTitle": "Sent",
       "title": "Sent",
-      "tabs": {
-        "all": "All",
-        "AUTO": "Auto-send daily",
-        "ONCE": "Sent once"
-      },
       "columns": {
-        "name": "Name",
+        "name": "Campaign",
         "stage": "Stage",
         "mode": "How it sends",
         "sent": "Sent",
         "replied": "Replied",
         "ordered": "Orders",
-        "lastSentAt": "Last sent"
+        "lastSentAt": "Last sent",
+        "audience": "Audience",
+        "state": "Status"
       },
       "status": {
         "ACTIVE": "Auto-sending",
@@ -4485,6 +4483,24 @@
         "turnOn": {
           "label": "Turn auto-send back on"
         }
+      },
+      "create": "Create campaign",
+      "audienceCustom": "Custom",
+      "how": {
+        "AUTO": "Automatically every day",
+        "ONCE": "Once, {{date}}"
+      },
+      "state": {
+        "SENDING": "Sending",
+        "DONE": "Sent",
+        "FAILED": "{{count}} failed",
+        "RUNNING": "Running",
+        "STOPPED": "Stopped"
+      },
+      "progress": "{{sent}} / {{total}}",
+      "modes": {
+        "AUTO": "Automatically every day",
+        "ONCE": "Once"
       }
     },
     "custom": {

@@ -95,6 +95,15 @@ export const MARKETING_SENDS_QUERY_PARAMS = [
 
 export const MARKETING_SEND_REPLIES_PAGE_SIZE = 5;
 
+/** Trạng thái on the Chiến dịch list (DESIGN.md §3 ramps). */
+export const MARKETING_SEND_STATE_COLOR = {
+  SENDING: "blue",
+  DONE: "green",
+  FAILED: "red",
+  RUNNING: "green",
+  STOPPED: "grey",
+} as const;
+
 export const MARKETING_SEND_STATUS_COLOR = {
   ACTIVE: "green",
   OFF: "grey",
