@@ -4,7 +4,7 @@ import { Badge, Tooltip } from "@medusajs/ui";
 import type { FC } from "react";
 
 /** Tags shown before the rest fold into "+N". */
-const SHOWN_TAGS = 2;
+const SHOWN_TAGS = 1;
 
 type Props = {
   tags: CustomerTagGetResponseDto[];

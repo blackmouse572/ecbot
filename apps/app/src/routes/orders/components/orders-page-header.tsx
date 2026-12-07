@@ -20,9 +20,15 @@ export const OrdersPageHeader: FC<{
     <div className="flex flex-col gap-y-4 px-6 py-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <Heading level="h1">{t("orders.title")}</Heading>
+          <Heading level="h1">
+            {t(tab === "groups" ? "orders.groups.title" : "orders.title")}
+          </Heading>
           <Text size="small" className="text-ui-fg-subtle">
-            {t("orders.description")}
+            {t(
+              tab === "groups"
+                ? "orders.groups.description"
+                : "orders.description",
+            )}
           </Text>
         </div>
         <div className="flex items-center gap-x-2">{actions}</div>
