@@ -1,3 +1,4 @@
+import { toolRunTitle } from "@/components/tool-runs/tool-run-text";
 import { ToolRunsDrawer } from "@/components/tool-runs/tool-runs-drawer";
 import { useChatbotToolRuns, useListTools } from "@/hooks/api/tools";
 import { useMemo, type FC } from "react";
@@ -38,9 +39,8 @@ export const ChatbotToolInvocations: FC<Props> = ({
       subtitle={t("tools.invocations.subtitle")}
       query={query}
       rowTitle={(run) =>
-        [toolNames.get(run.toolId), run.actionName]
-          .filter(Boolean)
-          .join(" · ") || t("tools.invocations.unknownTool")
+        toolRunTitle(toolNames.get(run.toolId), run.actionName) ||
+        t("tools.invocations.unknownTool")
       }
     />
   );

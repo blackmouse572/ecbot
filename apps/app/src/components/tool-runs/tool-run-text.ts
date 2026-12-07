@@ -30,3 +30,12 @@ export const toolRunSeconds = (ms: number, language: string) =>
   new Intl.NumberFormat(language, { maximumFractionDigits: 2 }).format(
     ms / 1000,
   );
+
+/** A run's name on an agent's list: the tool, then the MCP action it ran.
+ * An HTTP tool's action is the tool itself, so it shows once. */
+export const toolRunTitle = (toolName?: string, actionName?: string) =>
+  [toolName, actionName && actionName !== toolName ? actionName : undefined]
+    .filter(Boolean)
+    .join(" · ") ||
+  actionName ||
+  "";
