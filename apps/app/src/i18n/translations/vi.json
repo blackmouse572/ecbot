@@ -1769,8 +1769,7 @@
     "title": "Vai trò",
     "description": "Quản lý vai trò và quyền hạn cho các thành viên",
     "fields": {
-      "permissions": "Quyền hạn",
-      "subject": "Khu vực"
+      "permissions": "Quyền hạn"
     },
     "types": {
       "admin": "Quản trị viên",
@@ -1785,14 +1784,6 @@
       "create": "Tạo",
       "update": "Cập nhật",
       "delete": "Xóa"
-    },
-    "summary": {
-      "title": "Vai trò",
-      "roleId": "ID vai trò",
-      "type": "Loại",
-      "modules": "Mô-đun",
-      "noModules": "Không có module nào được gán",
-      "noDescription": "Không có mô tả"
     },
     "delete": {
       "title": "Xóa vai trò",
@@ -1839,6 +1830,13 @@
         "name": "Developer",
         "description": "Xây agent, kiến thức, công cụ, skills và API key. Xem hội thoại và khách hàng để kiểm tra câu trả lời."
       }
+    },
+    "detail": {
+      "builtIn": "Vai trò mặc định",
+      "members": "Thành viên",
+      "createdAt": "Tạo lúc",
+      "updatedAt": "Sửa lần cuối",
+      "permissions": "Quyền"
     }
   },
   "profile": {

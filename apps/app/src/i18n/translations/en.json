@@ -1717,8 +1717,7 @@
     "title": "Roles",
     "description": "Manage roles and permissions for members",
     "fields": {
-      "permissions": "Permissions",
-      "subject": "Area"
+      "permissions": "Permissions"
     },
     "types": {
       "admin": "Admin",
@@ -1733,14 +1732,6 @@
       "create": "Create",
       "update": "Update",
       "delete": "Delete"
-    },
-    "summary": {
-      "title": "Role",
-      "roleId": "Role ID",
-      "type": "Type",
-      "modules": "Modules",
-      "noModules": "No modules assigned",
-      "noDescription": "No description"
     },
     "delete": {
       "title": "Delete role",
@@ -1787,6 +1778,13 @@
         "name": "Developer",
         "description": "Builds agents, knowledge, tools, skills and API keys. Views conversations and customers to check replies."
       }
+    },
+    "detail": {
+      "builtIn": "Default role",
+      "members": "Members",
+      "createdAt": "Created",
+      "updatedAt": "Last edited",
+      "permissions": "Permissions"
     }
   },
   "profile": {

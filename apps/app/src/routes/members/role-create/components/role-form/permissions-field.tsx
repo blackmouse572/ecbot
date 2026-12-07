@@ -8,7 +8,9 @@ type AccessLevel = (typeof ROLE_ACCESS_LEVELS)[number]["value"];
 
 interface PermissionsFieldProps {
   value: RoleFormData["permissions"];
-  onChange: (value: RoleFormData["permissions"]) => void;
+  onChange?: (value: RoleFormData["permissions"]) => void;
+  /** Shows the access only, as on a role's page. */
+  readOnly?: boolean;
 }
 
 const accessOf = (permission?: Permission): AccessLevel => {
@@ -20,6 +22,7 @@ const accessOf = (permission?: Permission): AccessLevel => {
 export function PermissionsField({
   value = [],
   onChange,
+  readOnly,
 }: PermissionsFieldProps) {
   const { t } = useTranslation();
 
@@ -27,7 +30,7 @@ export function PermissionsField({
     const rest = value.filter((p) => p.subject !== subject);
     const action = ROLE_ACCESS_LEVELS.find((l) => l.value === level)!.action;
 
-    onChange(
+    onChange?.(
       action.length ? [...rest, { subject, action: [...action] }] : rest,
     );
   };
@@ -51,6 +54,7 @@ export function PermissionsField({
             <RadioGroup
               aria-labelledby={`access-${subject.value}`}
               value={current}
+              disabled={readOnly}
               onValueChange={(level) =>
                 setAccess(subject.value, level as AccessLevel)
               }
