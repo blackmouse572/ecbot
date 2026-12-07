@@ -4158,13 +4158,10 @@
         }
       },
       "funnel": {
-        "title": "Khách đang ở giai đoạn nào",
+        "title": "Khách đã đi qua mỗi giai đoạn",
         "empty": "Chưa có khách",
-        "dropped": "Dừng lại {{value}} ({{share}})"
-      },
-      "stages": {
-        "share": "{{share}} tổng số khách",
-        "dormantHint": "120 ngày không quay lại"
+        "dropped": "Dừng lại {{value}} ({{share}})",
+        "note": "Cộng dồn từ trước đến nay"
       },
       "moves": {
         "title": "Khách chuyển giai đoạn trong {{days}} ngày qua",
@@ -4173,6 +4170,9 @@
       },
       "health": {
         "title": "Danh sách có khoẻ không",
+        "sent": "Tin đã gửi",
+        "replyRate": "Tỷ lệ trả lời",
+        "orders": "Đơn sau tin",
         "optOuts": "Dừng nhận tin",
         "paused": "Đang tạm ngưng",
         "pausedHint": "Tự nhận tin lại khi hết hạn"

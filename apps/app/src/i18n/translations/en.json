@@ -4142,13 +4142,10 @@
         }
       },
       "funnel": {
-        "title": "Which stage customers are at",
+        "title": "Customers who reached each stage",
         "empty": "No customers yet",
-        "dropped": "{{value}} stopped ({{share}})"
-      },
-      "stages": {
-        "share": "{{share}} of all customers",
-        "dormantHint": "No message or order in 120 days"
+        "dropped": "{{value}} stopped ({{share}})",
+        "note": "Running total, all time"
       },
       "moves": {
         "title": "Stage moves in the last {{days}} days",
@@ -4157,6 +4154,9 @@
       },
       "health": {
         "title": "Is the list healthy",
+        "sent": "Offers sent",
+        "replyRate": "Reply rate",
+        "orders": "Orders after an offer",
         "optOuts": "Opted out",
         "paused": "Paused",
         "pausedHint": "They receive offers again when the pause ends"
