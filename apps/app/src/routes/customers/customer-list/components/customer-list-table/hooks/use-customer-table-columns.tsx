@@ -1,5 +1,4 @@
 import { MarketingStageBadge } from "@/components/customer-marketing";
-import { SortableHeader } from "@/components/table/columns/sortable-header";
 import type { CustomerGetResponseDto } from "@/hooks/api";
 import {
   useCustomerTagList,
@@ -42,7 +41,7 @@ export const useCustomerTableColumns = () => {
     () => [
       columnHelper.display({
         id: "name",
-        header: () => <SortableHeader field="name" label={t("fields.name")} />,
+        header: () => t("fields.name"),
         cell: ({ row }) => <CustomerNameCell customer={row.original} />,
       }),
       columnHelper.display({
@@ -67,13 +66,7 @@ export const useCustomerTableColumns = () => {
       }),
       columnHelper.display({
         id: "lastMessageAt",
-        header: () => (
-          <SortableHeader
-            field="lastMessageAt"
-            label={t("customers.list.lastMessage")}
-            isDefault
-          />
-        ),
+        header: () => t("customers.list.lastMessage"),
         cell: ({ row }) => (
           <Text size="small" className="whitespace-nowrap">
             {getShortDate(row.original.lastMessageAt)}

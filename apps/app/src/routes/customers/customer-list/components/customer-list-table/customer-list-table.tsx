@@ -53,6 +53,11 @@ export const CustomerListTable = () => {
         pagination
         isLoading={isLoading}
         queryObject={raw}
+        // The server sorts by last message when the URL names no order.
+        orderBy={[
+          { key: "lastMessageAt", label: t("customers.list.lastMessage") },
+          { key: "name", label: t("fields.name") },
+        ]}
         navigateTo={(row) => row.original.id}
         renderCard={(row) => (
           <CustomerCard customer={row.original} tags={rowTags(row.original)} />

@@ -203,9 +203,20 @@ describe("CustomerListTable", () => {
       orderBy: undefined,
       orderDirection: undefined,
     });
+  });
+
+  it("sorts with the sort button, never from a column title", async () => {
+    renderTable();
+
+    expect(document.querySelector("[aria-sort]")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Sort" }));
+
     expect(
-      screen.getByRole("button", { name: /Last message/ }),
-    ).toHaveAttribute("aria-sort", "descending");
+      screen.getByRole("menuitemradio", { name: "Last message" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitemradio", { name: "Name" }),
+    ).toBeInTheDocument();
   });
 
   it("sorts by name from the URL", () => {
