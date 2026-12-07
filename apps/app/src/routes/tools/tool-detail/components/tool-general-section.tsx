@@ -1,19 +1,18 @@
 import {
-  Badge,
   Button,
   Container,
-  Divider,
   Heading,
   StatusBadge,
   Text,
   toast,
   usePrompt,
 } from "@medusajs/ui";
-import { PencilSquare, Trash } from "@medusajs/icons";
+import { SquareTwoStack, Trash } from "@medusajs/icons";
+import { IconApi } from "@tabler/icons-react";
 import type { ToolResponseDto } from "@repo/client";
 import { useDeleteTool, useReauth, useToolLogo } from "@/hooks/api/tools";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ActionMenu } from "@repo/ui/common-components";
 import { TOOL_STATUS_COLOR } from "../../constants";
@@ -23,9 +22,15 @@ const PENDING_RETURN_TO_KEY = "composio-return-to";
 
 type ToolGeneralSectionProps = {
   item: ToolResponseDto;
+  /** Opens Chạy thử; only an HTTP tool can be run from here. */
+  onTest?: () => void;
 };
 
-export const ToolGeneralSection = ({ item }: ToolGeneralSectionProps) => {
+/** The tool's title card: what it does, whether it works, its actions. */
+export const ToolGeneralSection = ({
+  item,
+  onTest,
+}: ToolGeneralSectionProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const prompt = usePrompt();
@@ -91,46 +96,61 @@ export const ToolGeneralSection = ({ item }: ToolGeneralSectionProps) => {
     }
   };
 
+  const copyId = async () => {
+    await navigator.clipboard.writeText(item.id);
+    toast.success(t("tools.details.idCopied"));
+  };
+
   return (
     <Container className="divide-y p-0">
-      <div className="flex items-center justify-between px-6 py-4">
-        <div className="flex items-center gap-x-3">
-          {/* Only real toolkit logos get an avatar — no initials
-              placeholder for HTTP tools / custom MCP tools with no
-              resolvable toolkit. */}
-          {(isLogoLoading || logo) && (
+      <div className="flex flex-col gap-4 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-center gap-x-3">
+          {/* A toolkit shows its logo; an HTTP tool the API mark. */}
+          {isLogoLoading || logo ? (
             <ToolLogo
               name={item.displayName}
               logo={logo}
               isLoading={isLogoLoading}
               size="large"
             />
+          ) : (
+            item.kind === "HTTP" && (
+              <div className="bg-ui-bg-base shadow-borders-base text-ui-fg-subtle flex size-10 shrink-0 items-center justify-center rounded-lg">
+                <IconApi size={20} />
+              </div>
+            )
           )}
-          <div className="flex flex-col gap-y-1">
-            <div className="flex items-center gap-x-2">
-              <Heading level="h2">{item.displayName}</Heading>
-              <Badge
-                size="2xsmall"
-                color={item.kind === "HTTP" ? "blue" : "purple"}
-              >
-                {t(`tools.list.filters.kindOptions.${item.kind}`, {
-                  defaultValue: item.kind,
-                })}
-              </Badge>
+          <div className="flex min-w-0 flex-col gap-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <Heading level="h1">{item.displayName}</Heading>
+              <StatusBadge color={statusColor}>{statusLabel}</StatusBadge>
             </div>
+            {item.description && (
+              <Text size="small" className="text-ui-fg-subtle line-clamp-2">
+                {item.description}
+              </Text>
+            )}
           </div>
         </div>
-        <div className="flex items-center gap-x-2">
-          <StatusBadge color={statusColor}>{statusLabel}</StatusBadge>
+        <div className="flex shrink-0 items-center gap-x-2">
+          {onTest && (
+            <Button size="small" variant="secondary" onClick={onTest}>
+              {t("tools.test.runButton")}
+            </Button>
+          )}
+          <Button size="small" variant="secondary" asChild>
+            <Link to={`/${workspaceSlug}/tools/${item.id}/edit`}>
+              {t("actions.edit")}
+            </Link>
+          </Button>
           <ActionMenu
             groups={[
               {
                 actions: [
                   {
-                    icon: <PencilSquare />,
-                    label: t("actions.edit"),
-                    onClick: () =>
-                      navigate(`/${workspaceSlug}/tools/${item.id}/edit`),
+                    icon: <SquareTwoStack />,
+                    label: t("tools.details.copyId"),
+                    onClick: copyId,
                   },
                 ],
               },

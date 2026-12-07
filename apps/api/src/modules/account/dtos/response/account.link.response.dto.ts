@@ -18,7 +18,7 @@ export class AccountLinkResponseDto extends AccountGetDetailResponseDto {
 
     @ApiProperty({
         description:
-            'Accounts the login manages that another workspace already connected, so they were not connected here. Includes the login itself when another workspace has it.',
+            'Accounts the login manages that were not connected here: another workspace already has them (includes the login itself), or the plan has no channel left (reason PLAN_LIMIT).',
         type: [AccountLinkSkippedPageResponseDto],
         required: false,
     })

@@ -232,6 +232,12 @@ export class WidgetChatService {
             return;
         }
 
+        // The shop switched the bot off for this channel.
+        if (account.repliesPaused) {
+            this.endStreamQuietly(res);
+            return;
+        }
+
         if (optedOut) {
             const reply = await this.customerMarketing.stopReplyText(
                 account.workspace.id,

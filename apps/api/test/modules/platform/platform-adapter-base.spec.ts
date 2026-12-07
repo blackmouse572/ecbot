@@ -47,6 +47,16 @@ class TestAdapter extends PlatformAdapter {
     protected async doEdit() {
         this.edited++;
     }
+    reacted: string[] = [];
+    protected async doReact(
+        _a: any,
+        _s: string,
+        _id: string,
+        _emoji: string,
+        action: string
+    ) {
+        this.reacted.push(action);
+    }
     // expose degrade for assertion
     pubDegrade(m: OutboundMessage) {
         return this.degrade(m);
@@ -118,6 +128,15 @@ describe('PlatformAdapter capability guards', () => {
         const a = new TestAdapter({ editMessage: true });
         await a.editMessage({} as any, 's', 'ext', text('x'));
         expect(a.edited).toBe(1);
+    });
+
+    it("addReaction skips an unreact where the channel can't take one back", async () => {
+        const a = new TestAdapter({
+            reactions: { inbound: true, outbound: true, unreact: false },
+        });
+        await a.addReaction({} as any, 's', 'ext', '👍', 'unreact');
+        await a.addReaction({} as any, 's', 'ext', '👍', 'react');
+        expect(a.reacted).toEqual(['react']);
     });
 });
 
