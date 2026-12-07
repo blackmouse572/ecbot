@@ -9,6 +9,3 @@ export const TOOL_INVOCATION_STATS_DAYS = 30;
 
 /** The window a tool's own page counts its runs over ("7 ngày: 41 lần"). */
 export const TOOL_ACTIVITY_DAYS = 7;
-
-/** How many of its newest runs a tool's page lists. */
-export const TOOL_ACTIVITY_RECENT_RUNS = 10;

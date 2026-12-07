@@ -6454,6 +6454,17 @@ export type TestInlineToolRequestDto = {
     };
 };
 
+export type ToolActivityResponseDto = {
+    /**
+     * Runs over the last 7 days, per status
+     */
+    stats: ToolInvocationStatsResponseDto;
+    /**
+     * Agents that have the tool turned on
+     */
+    chatbotIds: Array<string>;
+};
+
 export type ToolInvocationResponseDto = {
     id: string;
     toolId: string;
@@ -6471,21 +6482,6 @@ export type ToolInvocationResponseDto = {
     errorMessage?: string;
     durationMs: number;
     createdAt: string;
-};
-
-export type ToolActivityResponseDto = {
-    /**
-     * Runs over the last 7 days, per status
-     */
-    stats: ToolInvocationStatsResponseDto;
-    /**
-     * The newest runs, newest first, without their output
-     */
-    recent: Array<ToolInvocationResponseDto>;
-    /**
-     * Agents that have the tool turned on
-     */
-    chatbotIds: Array<string>;
 };
 
 export type ToolResponseDto = {
@@ -32835,6 +32831,106 @@ export type ToolWorkspaceControllerActivityV1Responses = {
 };
 
 export type ToolWorkspaceControllerActivityV1Response = ToolWorkspaceControllerActivityV1Responses[keyof ToolWorkspaceControllerActivityV1Responses];
+
+export type ToolWorkspaceControllerRunsV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        toolId: string;
+    };
+    query?: {
+        /**
+         * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
+         */
+        search?: string;
+        /**
+         * Data per page, max 100
+         */
+        perPage?: number;
+        /**
+         * page number, max 20
+         */
+        page?: number;
+        /**
+         * Order by base on _metadata.pagination.availableOrderBy
+         */
+        orderBy?: string;
+        /**
+         * Order direction base on _metadata.pagination.availableOrderDirection
+         */
+        orderDirection?: 'ASC' | 'DESC';
+    };
+    url: '/api/v1/workspace/{workspace}/tool/{toolId}/runs';
+};
+
+export type ToolWorkspaceControllerRunsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type ToolWorkspaceControllerRunsV1Error = ToolWorkspaceControllerRunsV1Errors[keyof ToolWorkspaceControllerRunsV1Errors];
+
+export type ToolWorkspaceControllerRunsV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponsePagingDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: Array<ToolInvocationResponseDto>;
+    };
+};
+
+export type ToolWorkspaceControllerRunsV1Response = ToolWorkspaceControllerRunsV1Responses[keyof ToolWorkspaceControllerRunsV1Responses];
 
 export type ToolWorkspaceControllerDeleteV1Data = {
     body?: never;

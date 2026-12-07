@@ -23,6 +23,7 @@ import {
 import { ToolListResponseDto } from 'src/modules/tool/dtos/response/tool.list.response.dto';
 import { ToolResponseDto } from 'src/modules/tool/dtos/response/tool.response.dto';
 import { ToolTestResponseDto } from 'src/modules/tool/dtos/response/tool-test.response.dto';
+import { ToolInvocationResponseDto } from 'src/modules/tool/dtos/response/tool-invocation.response.dto';
 
 export function ToolWorkspaceListDoc(): MethodDecorator {
     return applyDecorators(
@@ -44,7 +45,7 @@ export function ToolWorkspaceActivityDoc(): MethodDecorator {
     return applyDecorators(
         Doc({
             summary:
-                "a tool's runs over the last 7 days and the agents using it",
+                "a tool's run counts over the last 7 days and the agents using it",
         }),
         DocAuth({
             xApiKey: true,
@@ -56,6 +57,25 @@ export function ToolWorkspaceActivityDoc(): MethodDecorator {
         }),
         DocResponse<ToolActivityResponseDto>('tool.activity.success', {
             dto: ToolActivityResponseDto,
+        })
+    );
+}
+
+export function ToolWorkspaceRunsDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: "a tool's runs, newest first, without their output",
+        }),
+        DocAuth({
+            xApiKey: true,
+            jwtAccessToken: true,
+        }),
+        DocGuard({ role: true, policy: true }),
+        DocRequest({
+            params: [{ name: 'toolId' }],
+        }),
+        DocResponsePaging<ToolInvocationResponseDto>('tool.runs.success', {
+            dto: ToolInvocationResponseDto,
         })
     );
 }

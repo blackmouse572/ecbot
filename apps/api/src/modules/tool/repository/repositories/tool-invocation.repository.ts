@@ -19,14 +19,14 @@ export class ToolInvocationRepository extends EntityRepository<ToolInvocationEnt
         );
     }
 
-    /** A tool's newest calls, newest first. */
-    async findRecentByToolId(
+    /** One page of a tool's calls, newest first, and how many there are. */
+    async findPageByToolId(
         toolId: string,
-        limit: number
-    ): Promise<ToolInvocationEntity[]> {
-        return this.find(
+        { limit, offset }: { limit: number; offset: number }
+    ): Promise<[ToolInvocationEntity[], number]> {
+        return this.findAndCount(
             { tool: { id: toolId } },
-            { orderBy: { createdAt: 'desc' }, limit }
+            { orderBy: { createdAt: 'desc' }, limit, offset }
         );
     }
 
