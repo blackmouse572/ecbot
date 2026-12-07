@@ -2197,7 +2197,8 @@
     "loading": "Đang tải...",
     "loadFailed": "Không tải được dữ liệu. Vui lòng thử lại sau.",
     "typeToConfirm": "Nhập {val} để xác nhận:",
-    "yesterdayAt": "Hôm qua {{time}}"
+    "yesterdayAt": "Hôm qua {{time}}",
+    "tomorrowAt": "Mai {{time}}"
   },
   "actions": {
     "edit": "Chỉnh sửa",

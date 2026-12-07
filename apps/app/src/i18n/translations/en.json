@@ -2172,7 +2172,8 @@
     "loading": "Loading...",
     "loadFailed": "Couldn't load this. Try again later.",
     "typeToConfirm": "Type {val} to confirm:",
-    "yesterdayAt": "Yesterday {{time}}"
+    "yesterdayAt": "Yesterday {{time}}",
+    "tomorrowAt": "Tomorrow {{time}}"
   },
   "fields": {
     "name": "Name",

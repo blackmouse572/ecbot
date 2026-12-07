@@ -39,6 +39,11 @@ describe("useDate", () => {
       [new Date(2026, 11, 1, 9, 30), "Thứ 3 09:30"],
       [new Date(2026, 10, 28, 8, 0), "28 thg 11"],
       [new Date(2025, 9, 2, 8, 0), "2 thg 10 2025"],
+      // Ahead, for reminders: tomorrow, then the weekday, then the day.
+      [new Date(2026, 11, 7, 19, 6), "19:06"],
+      [new Date(2026, 11, 8, 9, 0), "Mai 09:00"],
+      [new Date(2026, 11, 10, 14, 0), "Thứ 5 14:00"],
+      [new Date(2026, 11, 20, 8, 0), "20 thg 12"],
     ])("shows %s as %s", (date, expected) => {
       const { result } = renderHook(() => useDate());
 
