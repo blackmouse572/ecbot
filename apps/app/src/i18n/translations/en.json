@@ -1559,28 +1559,31 @@
   },
   "followups": {
     "title": "Follow-ups",
-    "waiting": {
-      "title": "Waiting for staff",
-      "count_one": "{{count}} customer is waiting for a reply",
-      "count_other": "{{count}} customers are waiting for a reply",
-      "showMore": "Show more"
+    "tabs": {
+      "upcoming": "Upcoming",
+      "sent": "Sent",
+      "cancelled": "Cancelled"
     },
+    "groups": {
+      "today": "Today",
+      "later": "Later"
+    },
+    "empty": {
+      "upcoming": {
+        "title": "No reminders yet",
+        "message": "When an agent promises to get back to a customer, the reminder shows up here so nothing slips."
+      },
+      "sent": {
+        "title": "No reminders sent yet",
+        "message": "Reminders the bot has sent to customers show up here."
+      },
+      "cancelled": {
+        "title": "No cancelled reminders",
+        "message": "Reminders you cancel or the bot skips show up here."
+      }
+    },
+    "showMore": "Show more",
     "list": {
-      "noRecordsMessage": "When an agent promises to get back to a customer, the follow-up shows up here so nothing slips.",
-      "columns": {
-        "chatbot": "Agent",
-        "customer": "Customer",
-        "reason": "Reason",
-        "firesIn": "When",
-        "status": "Status"
-      },
-      "filters": {
-        "chatbot": "Agent",
-        "status": "Status"
-      },
-      "action": {
-        "viewConversation": "View conversation"
-      },
       "cancel": {
         "action": "Cancel",
         "confirm": {
@@ -1591,7 +1594,6 @@
         "success": "Follow-up cancelled",
         "error": "Couldn't cancel the follow-up"
       },
-      "firedAgo": "{{time}} ago",
       "status": {
         "scheduled": "Scheduled",
         "completed": "Completed",
@@ -1605,7 +1607,7 @@
         "conversation_resolved": "Conversation was resolved",
         "chatbot_missing": "Agent was disconnected"
       },
-      "noRecordsTitle": "No follow-ups yet"
+      "openChat": "Open chat"
     }
   },
   "comments": {
@@ -2190,9 +2192,7 @@
     "changeVsLastWeek": "{{value}} vs last week",
     "changeVsPrevious": "{{value}} vs previous period",
     "on": "On",
-    "off": "Off",
-    "yesterdayAt": "Yesterday {{time}}",
-    "tomorrowAt": "Tomorrow {{time}}"
+    "off": "Off"
   },
   "fields": {
     "name": "Name",

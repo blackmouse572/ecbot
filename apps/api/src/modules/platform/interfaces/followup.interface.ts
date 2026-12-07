@@ -43,7 +43,8 @@ export interface IFollowupWorkspaceFilter {
     chatbotId?: string;
     // Every conversation of this customer, across their contact points.
     customerId?: string;
-    status?: ENUM_FOLLOWUP_STATUS;
+    /** Any of these; none means every status. */
+    statuses?: ENUM_FOLLOWUP_STATUS[];
     search?: string;
     limit: number;
     offset: number;

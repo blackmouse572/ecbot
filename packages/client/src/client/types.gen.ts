@@ -4112,6 +4112,14 @@ export type FollowupAdminListResponseDto = {
      */
     senderName: string | null;
     /**
+     * Sender's photo on the conversation
+     */
+    senderAvatar: string | null;
+    /**
+     * Channel the conversation is on
+     */
+    channel: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    /**
      * Message that triggered scheduling this follow-up
      */
     triggerMessageId: string | null;
@@ -8633,6 +8641,14 @@ export type FollowupListResponseDto = {
      * Sender name on the conversation
      */
     senderName: string | null;
+    /**
+     * Sender's photo on the conversation
+     */
+    senderAvatar: string | null;
+    /**
+     * Channel the conversation is on
+     */
+    channel: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
     /**
      * Message that triggered scheduling this follow-up
      */
@@ -41903,7 +41919,10 @@ export type FollowupWorkspaceControllerListV1Data = {
         chatbot?: string;
         conversationId?: string;
         search?: string;
-        status?: 'SCHEDULED' | 'COMPLETED' | 'SKIPPED' | 'FAILED' | 'CANCELLED';
+        /**
+         * One status or a comma list of: SCHEDULED, COMPLETED, SKIPPED, FAILED, CANCELLED
+         */
+        status?: string;
         customer?: string;
         /**
          * Data per page, max 100

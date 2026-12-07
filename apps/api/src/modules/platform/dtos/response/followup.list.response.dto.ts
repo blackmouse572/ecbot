@@ -1,3 +1,4 @@
+import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Transform, Type } from 'class-transformer';
 import { FollowupEntity } from '../../repository/entities/followup.entity';
@@ -56,6 +57,24 @@ export class FollowupListResponseDto {
     @Expose()
     @Transform(({ obj }) => obj.conversation?.senderName ?? null)
     senderName: string | null;
+
+    @ApiProperty({
+        description: "Sender's photo on the conversation",
+        type: String,
+        nullable: true,
+    })
+    @Expose()
+    @Transform(({ obj }) => obj.conversation?.senderAvatar ?? null)
+    senderAvatar: string | null;
+
+    @ApiProperty({
+        description: 'Channel the conversation is on',
+        enum: ENUM_ACCOUNT_TYPE,
+        nullable: true,
+    })
+    @Expose()
+    @Transform(({ obj }) => obj.conversation?.account?.type ?? null)
+    channel: ENUM_ACCOUNT_TYPE | null;
 
     @ApiProperty({
         description: 'Message that triggered scheduling this follow-up',

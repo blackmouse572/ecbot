@@ -69,6 +69,8 @@ describe('FollowupService.findAllByWorkspace', () => {
                 chatbot: { id: 'cb-1', name: 'Beauty', avatar: null },
                 conversationId: 'conv-1',
                 senderName: 'Alice',
+                senderAvatar: null,
+                channel: null,
                 triggerMessageId: 'm1',
                 reason: 'payment_check',
                 prompt: 'check payment',
@@ -133,7 +135,7 @@ describe('FollowupService.findAllByWorkspace', () => {
         );
 
         const [followups, total] = await service.findAllByWorkspace('ws-1', {
-            status: ENUM_FOLLOWUP_STATUS.COMPLETED,
+            statuses: [ENUM_FOLLOWUP_STATUS.COMPLETED],
             limit: 20,
             offset: 0,
         });

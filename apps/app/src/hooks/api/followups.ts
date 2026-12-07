@@ -38,10 +38,13 @@ export const useFollowups = (query?: FollowupListQuery) => {
         path: { workspace: workspace!.slug },
       }).then((r) => r.data),
     enabled: !!workspace?.slug,
+    // "Xem thêm" asks for a longer page; keep the rows on screen meanwhile.
+    placeholderData: (previous) => previous,
   });
   return {
     ...rest,
-    followups: data?.data ?? [],
+    // The generated paging type leaves rows untyped.
+    followups: (data?.data ?? []) as FollowupListResponseDto[],
     count: data?._metadata?.pagination?.total ?? 0,
   };
 };

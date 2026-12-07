@@ -112,13 +112,19 @@ export function makeFollowupRepository(rows: FollowupRow[] = []) {
                         ...(filter.chatbotId ? { id: filter.chatbotId } : {}),
                     },
                     deletedAt: null,
-                    ...(filter.status ? { status: filter.status } : {}),
                     ...(Object.keys(conversation).length
                         ? { conversation }
                         : {}),
-                }).sort(
-                    (a, b) => b.scheduledAt.getTime() - a.scheduledAt.getTime()
-                );
+                })
+                    .filter(
+                        row =>
+                            !filter.statuses?.length ||
+                            filter.statuses.includes(row.status)
+                    )
+                    .sort(
+                        (a, b) =>
+                            b.scheduledAt.getTime() - a.scheduledAt.getTime()
+                    );
 
                 return [
                     found.slice(filter.offset, filter.offset + filter.limit),

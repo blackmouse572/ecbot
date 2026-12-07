@@ -73,7 +73,10 @@ export class FollowupRepository extends DatabaseRepository<FollowupEntity> {
         );
     }
 
-    /** Newest-first so the page reads as a log; returns the page and its total. */
+    /**
+     * Newest-first so the page reads as a log, except a list of reminders
+     * that can still go out, which reads soonest first. Returns the page and its total.
+     */
     async findAllByWorkspace(
         workspaceId: string,
         filter: IFollowupWorkspaceFilter
@@ -84,8 +87,14 @@ export class FollowupRepository extends DatabaseRepository<FollowupEntity> {
             this.find(where, {
                 limit: filter.limit,
                 offset: filter.offset,
-                orderBy: { scheduledAt: 'DESC' },
-                populate: ['chatbot', 'conversation'],
+                orderBy: {
+                    scheduledAt: filter.statuses?.every(status =>
+                        PENDING_FOLLOWUP_STATUSES.includes(status)
+                    )
+                        ? 'ASC'
+                        : 'DESC',
+                },
+                populate: ['chatbot', 'conversation', 'conversation.account'],
             }),
             this.getTotal(where),
         ]);
@@ -143,7 +152,9 @@ export class FollowupRepository extends DatabaseRepository<FollowupEntity> {
         return {
             chatbot,
             deletedAt: null,
-            ...(filter.status ? { status: filter.status } : {}),
+            ...(filter.statuses?.length
+                ? { status: { $in: filter.statuses } }
+                : {}),
             ...(Object.keys(conversation).length ? { conversation } : {}),
         };
     }
