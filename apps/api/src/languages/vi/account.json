@@ -24,12 +24,14 @@
         "historyImportUnsupported": "Kênh này không nhập được tin nhắn cũ.",
         "historyImportInProgress": "Kênh này đang nhập tin nhắn cũ.",
         "telegramChannelNotAvailable": "Bot không đăng được vào kênh này. Hãy thêm bot làm quản trị viên của kênh, có quyền đăng tin.",
-        "restoreExpired": "Không thể khôi phục kênh này nữa: đã quá thời gian hoàn tác hoặc kênh đã được kết nối lại."
+        "restoreExpired": "Không thể khôi phục kênh này nữa: đã quá thời gian hoàn tác hoặc kênh đã được kết nối lại.",
+        "channelLimitExceeded": "Gói hiện tại cho phép tối đa {limit} kênh. Hãy xóa bớt kênh hoặc nâng cấp gói để kết nối thêm."
     },
     "provisionApiChannel": "Đã tạo API channel. Hãy sao chép signing secret ngay — nó sẽ không hiển thị lại.",
     "rotateApiChannelSecret": "Đã cấp signing secret mới. Secret cũ không còn dùng được.",
     "provisionWebsiteWidget": "Đã tạo website widget. Dán đoạn mã nhúng lên website để bắt đầu.",
     "updateCallbackUrl": "Đã cập nhật callback URL.",
+    "updateRepliesPaused": "Đã cập nhật trạng thái trả lời của kênh.",
     "updateAllowedOrigins": "Đã cập nhật danh sách website được phép.",
     "chooseTelegramPostChat": "Bot sẽ đăng bài vào kênh này.",
     "connectTelegram": "Đã kết nối bot Telegram.",

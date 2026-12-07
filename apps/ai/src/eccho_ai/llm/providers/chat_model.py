@@ -32,6 +32,9 @@ def build_chat_model(
     temperature: float = 1.0,
     max_tokens: int | None = None,
     cache: bool = False,
+    reasoning_effort: str | None = None,
+    timeout: float | None = None,
+    max_retries: int = 2,
 ) -> "ChatOpenAI":
     """Build a chat model routed through the OpenRouter gateway.
 
@@ -45,8 +48,14 @@ def build_chat_model(
     fixed prompt) — never the chatbot's own model. Deliberately NOT LangChain's
     global `set_llm_cache`, which would cache chat responses too.
 
-    Cached by argument tuple: identical (model, temperature, max_tokens, cache)
-    reuse one client. Exceptions are never cached by lru_cache.
+    Cached by the whole argument tuple (model, temperature, max_tokens, cache,
+    reasoning_effort, timeout, max_retries): only identical calls reuse one
+    client. Exceptions are never cached by lru_cache.
+
+    `reasoning_effort` ("none", "low", ...) is sent as OpenRouter's
+    `reasoning.effort`; left out, the model's own default applies. `timeout`
+    bounds one call (CHAT_MODEL_TIMEOUT_SECONDS by default) and `max_retries`
+    how often the client tries again after it.
     """
     from langchain_core.caches import InMemoryCache
     from langchain_openai import ChatOpenAI
@@ -69,6 +78,8 @@ def build_chat_model(
     extra_body: dict = {"provider": dict(PROVIDER_FILTERS)}
     if is_anthropic:
         extra_body["cache_control"] = {"type": "ephemeral"}
+    if reasoning_effort is not None:
+        extra_body["reasoning"] = {"effort": reasoning_effort}
 
     maxsize = AppVars.GUARDRAIL_CACHE_MAXSIZE
     response_cache = InMemoryCache(maxsize=maxsize) if cache and maxsize > 0 else None
@@ -79,8 +90,8 @@ def build_chat_model(
         api_key=api_key,
         temperature=temperature,
         max_tokens=max_tokens,
-        max_retries=2,
-        timeout=AppVars.CHAT_MODEL_TIMEOUT_SECONDS,
+        max_retries=max_retries,
+        timeout=AppVars.CHAT_MODEL_TIMEOUT_SECONDS if timeout is None else timeout,
         extra_body=extra_body,
         cache=response_cache,
     )

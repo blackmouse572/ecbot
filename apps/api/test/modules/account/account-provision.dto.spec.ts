@@ -36,9 +36,9 @@ describe('AccountProvisionApiChannelRequestDto callbackUrl', () => {
     it('rejects a plaintext endpoint', async () => {
         // The callback carries conversation content and the signature is
         // worthless over a channel anyone can read or rewrite.
-        await expect(errorsFor('http://partner.example.com/hook')).resolves.toEqual(
-            ['isUrl']
-        );
+        await expect(
+            errorsFor('http://partner.example.com/hook')
+        ).resolves.toEqual(['isUrl']);
     });
 
     it('rejects a bare host with no scheme', async () => {

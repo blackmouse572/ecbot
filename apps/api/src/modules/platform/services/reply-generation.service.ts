@@ -137,6 +137,7 @@ export class ReplyGenerationService {
             { populate: ['chatbot', 'chatbot.workspace'] } as any
         );
         if (!account?.chatbot) return skipped('no_chatbot');
+        if (account.repliesPaused) return skipped('replies_paused');
 
         const chatbot = account.chatbot;
         const adapter = this.registry.get(account.type);

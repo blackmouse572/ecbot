@@ -177,8 +177,9 @@ async def test_llm_raises_yields_empty_payload(async_client, patch_llm):
     with patch("sentry_sdk.capture_exception") as captured:
         resp = await async_client.post("/api/customer/classify", json=VALID_BODY)
 
-    # A retired model must show up in Sentry, not only in a log line.
-    captured.assert_called_once()
+    # A retired model must show up in Sentry, not only in a log line: once
+    # for the classifier model and once for its fallback.
+    assert captured.call_count == 2
 
     # Endpoint must not crash the queue worker — gracefully degrade.
     assert resp.status_code == 200
@@ -221,7 +222,7 @@ async def test_classify_uses_classifier_model(async_client, monkeypatch):
             return ClassifyResponse()
 
     def _fake_build(
-        *, model_text_name: str, temperature: float, max_tokens=None
+        *, model_text_name: str, temperature: float, **_kw: Any
     ) -> _Fake:
         captured["model_text_name"] = model_text_name
         captured["temperature"] = temperature

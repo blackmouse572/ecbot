@@ -1,7 +1,6 @@
-import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
+import { ForbiddenException, Injectable } from '@nestjs/common';
 import { createHash, randomBytes } from 'crypto';
-import { REDIS_AVAILABLE } from 'src/common/redis/redis-availability.provider';
-import { RedisConnectionProvider } from 'src/common/redis/redis-connection.provider';
+import { RedisFailoverValueStore } from 'src/common/redis/redis-failover-value.store';
 import {
     ENUM_POLICY_ACTION,
     ENUM_POLICY_SUBJECT,
@@ -53,16 +52,10 @@ export interface IMcpConnection {
 @Injectable()
 export class ClientCredentialMcpService {
     // Codes live in Redis and are spent with GETDEL, so of concurrent redeems
-    // across instances only one gets the code. Without Redis (local dev, one
-    // instance) they live in memory.
-    private readonly memoryCodes = new Map<
-        string,
-        { value: string; expiresAt: number }
-    >();
-
+    // across instances only one gets the code. While Redis is failing they
+    // live in this instance's memory (RedisFailoverValueStore).
     constructor(
-        private readonly redis: RedisConnectionProvider,
-        @Inject(REDIS_AVAILABLE) private readonly redisAvailable: boolean,
+        private readonly values: RedisFailoverValueStore,
         private readonly clientCredentialService: ClientCredentialService,
         private readonly workspaceOwnerService: WorkspaceOwnerService,
         private readonly workspaceMemberService: WorkspaceMemberService,
@@ -190,35 +183,12 @@ export class ClientCredentialMcpService {
     }
 
     private async store(key: string, value: string): Promise<void> {
-        if (this.redisAvailable) {
-            await this.redis.client.set(
-                key,
-                value,
-                'PX',
-                MCP_CONNECT_CODE_TTL_MS
-            );
-            return;
-        }
-        const now = Date.now();
-        for (const [k, entry] of this.memoryCodes) {
-            if (entry.expiresAt <= now) this.memoryCodes.delete(k);
-        }
-        this.memoryCodes.set(key, {
-            value,
-            expiresAt: now + MCP_CONNECT_CODE_TTL_MS,
-        });
+        await this.values.set(key, value, MCP_CONNECT_CODE_TTL_MS);
     }
 
     private async consume(code: string): Promise<IMcpConnectCode | null> {
         const key = this.key(code);
-        let value: string | null;
-        if (this.redisAvailable) {
-            value = await this.redis.client.getdel(key);
-        } else {
-            const entry = this.memoryCodes.get(key);
-            this.memoryCodes.delete(key);
-            value = entry && entry.expiresAt > Date.now() ? entry.value : null;
-        }
+        const value = await this.values.take(key);
         return value ? (JSON.parse(value) as IMcpConnectCode) : null;
     }
 

@@ -1,7 +1,13 @@
 import { ENUM_ACCOUNT_TYPE } from '../../../src/modules/account/enums/account.enum';
 import { AccountProvisionService } from '../../../src/modules/account/services/account-provision.service';
 
-function makeService() {
+function makeService(
+    channelQuota: { withSlots: jest.Mock } = {
+        withSlots: jest.fn((_ws: string, work: (slots: any) => unknown) =>
+            work({ take: async () => undefined })
+        ),
+    }
+) {
     const created: any[] = [];
     const accountRepository = {
         create: jest.fn(async (data: any) => {
@@ -24,7 +30,8 @@ function makeService() {
         em as any,
         accountRepository as any,
         helperString as any,
-        helperEncryption as any
+        helperEncryption as any,
+        channelQuota as any
     );
 
     return { service, accountRepository, created };
@@ -96,10 +103,7 @@ describe('AccountProvisionService.rotateApiChannelSecret', () => {
             },
         } as any;
 
-        const result = await service.rotateApiChannelSecret(
-            account,
-            'user-1'
-        );
+        const result = await service.rotateApiChannelSecret(account, 'user-1');
 
         expect(result.accountKey).toBe('key-abc');
         expect(result.signingSecret).not.toBe('old-secret');
@@ -144,9 +148,7 @@ describe('AccountProvisionService.updateCallbackUrl', () => {
             'user-1'
         );
 
-        expect(account.config.callbackUrl).toBe(
-            'https://new.example.com/hook'
-        );
+        expect(account.config.callbackUrl).toBe('https://new.example.com/hook');
         expect(account.config.signingSecret).toBe('enc(secret)');
         expect(account.externalId).toBe('key-abc');
         expect(accountRepository.save).toHaveBeenCalled();
@@ -276,5 +278,30 @@ describe('AccountProvisionService.provisionWebsiteWidget', () => {
         expect(created[0].config.allowedOrigins).toEqual([
             'https://shop.example.com',
         ]);
+    });
+});
+
+describe('AccountProvisionService plan channel limit', () => {
+    it('creates no channel when the plan has none left', async () => {
+        const full = new Error('full');
+        const { service, accountRepository } = makeService({
+            withSlots: jest.fn((_ws: string, work: (slots: any) => unknown) =>
+                work({
+                    take: async () => {
+                        throw full;
+                    },
+                })
+            ),
+        });
+
+        await expect(
+            service.provisionWebsiteWidget({
+                workspaceId: 'ws-1',
+                name: 'Site',
+                allowedOrigins: ['https://shop.example.com'],
+                actionBy: 'user-1',
+            })
+        ).rejects.toBe(full);
+        expect(accountRepository.create).not.toHaveBeenCalled();
     });
 });

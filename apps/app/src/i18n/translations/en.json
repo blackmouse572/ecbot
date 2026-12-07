@@ -696,7 +696,9 @@
         "failed": "Failed",
         "linkedElsewhere": "Another workspace has already connected this account. Unlink it there first, then connect it again here.",
         "linkedElsewhereLogin": "This Facebook login is connected through another workspace's Pages. Unlink its Pages there first, then connect it again here.",
-        "linkedElsewhereIn": "Connected in the workspace \"{{workspace}}\"."
+        "linkedElsewhereIn": "Connected in the workspace \"{{workspace}}\".",
+        "planLimit": "Your plan has no channels left, so this one was not connected. Remove a channel or upgrade your plan, then connect again.",
+        "planLimitShort": "Your plan has no channels left."
       }
     },
     "create": {

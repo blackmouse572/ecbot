@@ -1,4 +1,6 @@
 import { AccountRestoreService } from 'src/modules/account/services/account-restore.service';
+import { RedisFailoverValueStore } from '@app/common/redis/redis-failover-value.store';
+import { redisFailover } from '../../../helpers/redis-failover.helper';
 
 describe('AccountRestoreService', () => {
     const setup = (rows: Record<string, any>, redisAvailable = true) => {
@@ -29,8 +31,10 @@ describe('AccountRestoreService', () => {
         const getService = jest.fn(() => platform);
         const service = new AccountRestoreService(
             accountRepository as any,
-            redis as any,
-            redisAvailable,
+            new RedisFailoverValueStore(
+                redis as any,
+                redisFailover(redisAvailable)
+            ),
             { getService } as any,
             { envelopeDecrypt: jest.fn((t: string) => `plain:${t}`) } as any
         );
@@ -152,7 +156,7 @@ describe('AccountRestoreService', () => {
         });
     });
 
-    it('keeps nothing when Redis is off, so undo is refused', async () => {
+    it('keeps the copy in memory while Redis is failing, so undo still works on this instance', async () => {
         const rows = { p1: page(), l1: login() };
         const { service, unlink, redis } = setup(rows, false);
 
@@ -160,9 +164,8 @@ describe('AccountRestoreService', () => {
         unlink('p1');
 
         expect(redis.client.set).not.toHaveBeenCalled();
-        await expect(service.restore('p1')).rejects.toMatchObject({
-            response: { message: 'account.error.restoreExpired' },
-        });
+        await expect(service.restore('p1')).resolves.toBeDefined();
+        expect(rows.p1.deletedAt).toBeNull();
     });
 
     it('still restores when the platform relink fails', async () => {

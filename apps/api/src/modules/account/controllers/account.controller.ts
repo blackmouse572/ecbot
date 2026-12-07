@@ -32,6 +32,7 @@ import {
     NotFoundException,
     Param,
     Post,
+    Put,
     Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
@@ -57,6 +58,7 @@ import {
     AccountProvisionWebsiteWidgetDoc,
     AccountRotateApiChannelSecretDoc,
     AccountUpdateAllowedOriginsDoc,
+    AccountUpdateRepliesPausedDoc,
     AccountChooseTelegramPostChatDoc,
     AccountUpdateCallbackUrlDoc,
     DeleteSyncAccountDoc,
@@ -68,6 +70,7 @@ import { AccountProvisionWebsiteWidgetRequestDto } from '../dtos/request/account
 import { AccountProvisionWebsiteWidgetResponseDto } from '../dtos/response/account.provision-website-widget.response.dto';
 import { AccountUpdateCallbackUrlRequestDto } from '../dtos/request/account.update-callback-url.request.dto';
 import { AccountUpdateCallbackUrlResponseDto } from '../dtos/response/account.update-callback-url.response.dto';
+import { AccountUpdateRepliesPausedRequestDto } from '../dtos/request/account.update-replies-paused.request.dto';
 import { AccountUpdateAllowedOriginsRequestDto } from '../dtos/request/account.update-allowed-origins.request.dto';
 import { AccountUpdateAllowedOriginsResponseDto } from '../dtos/response/account.update-allowed-origins.response.dto';
 import {
@@ -494,6 +497,58 @@ export class AccountController {
         return { data: this.accountService.mapDetail(updated) };
     }
 
+    @AccountUpdateRepliesPausedDoc()
+    @Response('account.updateRepliesPaused')
+    @WorkspaceScopedProtected({
+        action: [ENUM_POLICY_ACTION.UPDATE],
+        subject: ENUM_POLICY_SUBJECT.ACCOUNT,
+    })
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Put('/:accountId/replies-paused')
+    async updateRepliesPaused(
+        @WorkspacePayload() workspace: WorkspaceEntity,
+        @Param('accountId') accountId: string,
+        @Body() body: AccountUpdateRepliesPausedRequestDto,
+        @AuthJwtPayload('user', UserParsePipe) user: UserEntity
+    ): Promise<IResponse<AccountGetDetailResponseDto>> {
+        const account = await this.accountService.findOne({
+            id: accountId,
+            workspace: workspace.id,
+            deletedAt: null,
+        });
+        if (!account) {
+            throw new NotFoundException({
+                statusCode: ENUM_ACCOUNT_STATUS_CODE_ERROR.NOT_FOUND,
+                message: 'account.error.notFound',
+            });
+        }
+
+        const updated = await this.accountService.setRepliesPaused(
+            account,
+            body.repliesPaused,
+            user.id
+        );
+
+        await this.activityService.createByUser(user, {
+            action: ENUM_ACTIVITY_ACTION.UPDATE,
+            subject: ENUM_POLICY_SUBJECT.ACCOUNT,
+            metadata: {
+                accountId: account.id,
+                updated: 'repliesPaused',
+                repliesPaused: body.repliesPaused,
+            },
+        });
+
+        return {
+            data: this.accountService.mapDetail(
+                updated,
+                await this.accountService.findHistoryImport(account.id)
+            ),
+        };
+    }
+
     @AccountLinkDoc()
     @Response('account.link')
     @WorkspaceScopedProtected({
@@ -529,6 +584,7 @@ export class AccountController {
             slug: account.slug,
             avatar: account.avatar,
             status: account.status,
+            repliesPaused: account.repliesPaused,
             type: account.type,
             workspace: account.workspace.id,
             pages: account.pages,
