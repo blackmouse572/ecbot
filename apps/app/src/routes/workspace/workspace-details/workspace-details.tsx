@@ -1,4 +1,4 @@
-import { DateCell } from "@/components/table/table-cells/common/date-cell";
+import { DateCell } from "@repo/ui/table";
 import {
   useDeleteWorkspace,
   useWorkspace,

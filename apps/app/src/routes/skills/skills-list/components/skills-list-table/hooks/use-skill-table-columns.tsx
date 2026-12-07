@@ -1,4 +1,4 @@
-import { CreatedAtCell } from "@/components/table/table-cells/common/created-at-cell";
+import { CreatedAtCell } from "@repo/ui/table";
 import { Badge } from "@medusajs/ui";
 import type { SkillListResponseDto } from "@repo/client";
 import { createColumnHelper } from "@tanstack/react-table";

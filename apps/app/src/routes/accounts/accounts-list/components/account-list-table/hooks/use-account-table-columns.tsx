@@ -1,5 +1,5 @@
 import { headerLabel } from "@/components/table/columns";
-import { CreatedAtCell } from "@/components/table/table-cells/common/created-at-cell";
+import { CreatedAtCell } from "@repo/ui/table";
 import type { AccountListResponseDto } from "@repo/client";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useMemo } from "react";

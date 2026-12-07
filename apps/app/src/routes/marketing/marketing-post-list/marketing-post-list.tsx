@@ -1,6 +1,6 @@
 import { UserLink } from "@/components/common";
 import { _DataTable } from "@/components/table/data-table";
-import { DateCell } from "@/components/table/table-cells/common/date-cell";
+import { DateCell } from "@repo/ui/table";
 import {
   useMarketingPostCounts,
   useMarketingPosts,

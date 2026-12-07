@@ -1,3 +1,4 @@
+import { useDate } from "@/hooks/use-date";
 import { AccountStatusCell } from "@/routes/accounts/accounts-list/components/account-list-table/account-status-cell";
 import { Container, Divider, Heading } from "@medusajs/ui";
 import type { AccountGetDetailResponseDto } from "@repo/client";
@@ -9,7 +10,8 @@ type AccountSummarySectionProps = {
 };
 
 export const AccountSummarySection = ({ item }: AccountSummarySectionProps) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const { getFullDate } = useDate();
 
   return (
     <Container className="p-0">
@@ -34,11 +36,11 @@ export const AccountSummarySection = ({ item }: AccountSummarySectionProps) => {
         />
         <SectionRow
           title={t("fields.createdAt")}
-          value={new Date(item.createdAt).toLocaleDateString(i18n.language)}
+          value={getFullDate(item.createdAt)}
         />
         <SectionRow
           title={t("fields.updatedAt")}
-          value={new Date(item.updatedAt).toLocaleDateString(i18n.language)}
+          value={getFullDate(item.updatedAt)}
         />
       </Section>
     </Container>

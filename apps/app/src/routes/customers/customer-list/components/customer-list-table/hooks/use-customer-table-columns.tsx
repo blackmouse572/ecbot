@@ -8,7 +8,7 @@ import {
   type CustomerTagGetResponseDto,
 } from "@/hooks/api/customer-tags";
 import { useFeatureFlags } from "@/hooks/api/feature-flags";
-import { CreatedAtCell } from "@/components/table/table-cells/common/created-at-cell";
+import { CreatedAtCell } from "@repo/ui/table";
 import { TextCell } from "@/components/table/table-cells/common/text-cell";
 import { Text } from "@medusajs/ui";
 import { createColumnHelper } from "@tanstack/react-table";

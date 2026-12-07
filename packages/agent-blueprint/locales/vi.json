@@ -59,7 +59,7 @@
     "customCollectLabel": "Thêm mục khác",
     "customCollectPlaceholder": "Ví dụ: hạn giao, file thiết kế, kích cỡ",
     "customCollectAdd": "Thêm",
-    "customCollectRemove": "Xoá {{label}}",
+    "customCollectRemove": "Xóa {{label}}",
     "customCollectLimit": "Bạn có thể thêm tối đa {{count}} mục.",
     "customCollectOther": "Khác",
     "customAddressSelf": "Agent xưng là",

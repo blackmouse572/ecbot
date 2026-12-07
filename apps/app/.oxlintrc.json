@@ -1,6 +1,9 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "extends": ["../../packages/oxlint-config/react-hooks.json"],
+  "extends": [
+    "../../packages/oxlint-config/react-hooks.json",
+    "../../packages/oxlint-config/ecbot-ui.json"
+  ],
   "ignorePatterns": ["**/*.{js,mjs,cjs}"],
   "rules": {
     "react/only-export-components": [
@@ -20,8 +23,31 @@
             "importNames": ["Textarea"],
             "message": "Text a customer reads uses PlainTextEditor, text the agent reads uses TipTapEditor, and short team-only text uses NoteTextarea (DESIGN.md, \"Text fields\")."
           }
+        ],
+        "patterns": [
+          {
+            "group": [
+              "**/table-cells/common/date-cell",
+              "**/table-cells/common/created-at-cell"
+            ],
+            "message": "Use DateCell / CreatedAtCell from @repo/ui/table (DESIGN.md, \"Dates and times\")."
+          }
         ]
       }
-    ]
-  }
+    ],
+    "ecbot-ui/no-hand-formatted-dates": "warn"
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/hooks/use-date.ts",
+        "src/utils/formatters.ts",
+        "**/*.test.ts",
+        "**/*.test.tsx"
+      ],
+      "rules": {
+        "ecbot-ui/no-hand-formatted-dates": "off"
+      }
+    }
+  ]
 }

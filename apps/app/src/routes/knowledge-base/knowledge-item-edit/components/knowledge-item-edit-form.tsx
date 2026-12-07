@@ -224,7 +224,6 @@ export function KnowledgeItemEditForm({
                         </ChipGroup.Chip>
                       ))}
                     </ChipGroup>
-                    <Form.Hint>{t("knowledge_item.tagHint")}</Form.Hint>
                   </Form.Item>
                 );
               }}

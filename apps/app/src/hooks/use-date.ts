@@ -1,27 +1,31 @@
 import { languages } from "@/i18n/languages";
+import { parseCellDate } from "@repo/ui/utils";
 import { format, formatDistanceToNow } from "date-fns";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
+type DateValue = Date | string | number | null | undefined;
+type DateOptions = { date: DateValue; includeTime?: boolean };
+
+const isDateOptions = (date: DateValue | DateOptions): date is DateOptions =>
+  !!date && typeof date === "object" && !(date instanceof Date);
+
 export function useDate() {
   const { i18n } = useTranslation();
   const getFullDate = useCallback(
-    (
-      date:
-        | Date
-        | {
-            date: Date;
-            includeTime?: boolean;
-          },
-    ) => {
+    (date: DateValue | DateOptions) => {
       const locale = languages.find(
         (lang) => lang.code === i18n.language,
       )?.date_locale;
-      // Extract date and options
-      const isDateWithOptions = typeof date === "object" && "date" in date;
-      const actualDate = isDateWithOptions
-        ? new Date(date.date)
-        : new Date(date);
-      const includeTime = isDateWithOptions && date.includeTime;
+      const { date: value, includeTime = false } = isDateOptions(date)
+        ? date
+        : { date };
+      const actualDate = parseCellDate(value);
+
+      // An unset or invalid date (null, the epoch) reads as a dash, like
+      // DateCell, never as "1 thg 1, 1970".
+      if (!actualDate) {
+        return "-";
+      }
 
       // Format based on locale and options
       if (!locale) {

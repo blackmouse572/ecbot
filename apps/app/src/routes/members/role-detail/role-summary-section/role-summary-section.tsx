@@ -1,3 +1,4 @@
+import { useDate } from "@/hooks/use-date";
 import { Container, Divider, Heading, StatusBadge } from "@medusajs/ui";
 import type { RoleGetResponseDto } from "@repo/client";
 import { Section, SectionRow } from "@repo/ui/common-components";
@@ -9,7 +10,8 @@ type RoleSummarySectionProps = {
 };
 
 export const RoleSummarySection = ({ role }: RoleSummarySectionProps) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const { getFullDate } = useDate();
   const { label, description } = useRoleLabel()(role);
 
   return (
@@ -41,11 +43,11 @@ export const RoleSummarySection = ({ role }: RoleSummarySectionProps) => {
         />
         <SectionRow
           title={t("fields.createdAt")}
-          value={new Date(role.createdAt).toLocaleDateString(i18n.language)}
+          value={getFullDate(role.createdAt)}
         />
         <SectionRow
           title={t("fields.updatedAt")}
-          value={new Date(role.updatedAt).toLocaleDateString(i18n.language)}
+          value={getFullDate(role.updatedAt)}
         />
       </Section>
     </Container>

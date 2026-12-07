@@ -1,4 +1,4 @@
-import { CreatedAtCell } from "@/components/table/table-cells/common/created-at-cell";
+import { CreatedAtCell } from "@repo/ui/table";
 import type { ChatbotListResponseDto } from "@repo/client";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useMemo } from "react";

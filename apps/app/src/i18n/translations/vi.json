@@ -484,7 +484,7 @@
         "reasons": {
           "fallback_threshold": "Bot không trả lời được",
           "keyword_trigger": "Khách muốn gặp người thật",
-          "tag_trigger": "Theo quy tắc thẻ",
+          "tag_trigger": "Theo quy tắc nhãn",
           "manual": "Nhân viên nhận xử lý",
           "other": "Khác"
         },
@@ -494,12 +494,12 @@
         "toolErrors": "Lỗi công cụ"
       },
       "customers": {
-        "tagsTitle": "Khách hàng theo thẻ",
-        "untagged": "{{count}} khách chưa có thẻ ({{share}})",
+        "tagsTitle": "Khách hàng theo nhãn",
+        "untagged": "{{count}} khách chưa có nhãn ({{share}})",
         "dailyTitle": "Khách mới và khách quay lại",
         "returning": "Khách quay lại",
         "byChannelTitle": "Khách hàng theo kênh",
-        "otherTags": "Thẻ khác"
+        "otherTags": "Nhãn khác"
       },
       "unhappy": {
         "title": "Khách chưa hài lòng",
@@ -1120,7 +1120,7 @@
     },
     "plan": {
       "changePlan": "đã thay đổi gói đăng ký",
-      "cancel": "đã huỷ gói đăng ký",
+      "cancel": "đã hủy gói đăng ký",
       "resume": "đã tiếp tục gói đăng ký"
     },
     "generic": {
@@ -1291,7 +1291,7 @@
           "mcp": "MCP",
           "skill": "skill",
           "customer": "khách hàng",
-          "tag": "thẻ",
+          "tag": "nhãn",
           "handoff": "chuyển nhân viên",
           "followup": "nhắc hẹn",
           "image": "hình ảnh",
@@ -2120,23 +2120,23 @@
       "endsOn": "Kết thúc vào {{date}}",
       "usage": "Đã dùng {{percent}}% quota",
       "pending": "Đổi sang {{plan}} vào {{date}}",
-      "cancelScheduled": "Huỷ vào {{date}}"
+      "cancelScheduled": "Hủy vào {{date}}"
     },
     "actions": {
       "current": "Gói hiện tại",
       "choose": "Chọn gói",
       "upgrade": "Nâng cấp",
       "downgrade": "Hạ gói",
-      "cancel": "Huỷ gói đăng ký",
+      "cancel": "Hủy gói đăng ký",
       "resume": "Khôi phục gói đăng ký",
-      "contactUs": "Gói này được quản lý thay bạn. Hãy liên hệ để thay đổi hoặc huỷ.",
+      "contactUs": "Gói này được quản lý thay bạn. Hãy liên hệ để thay đổi hoặc hủy.",
       "processing": "Đang chờ cổng thanh toán xác nhận thay đổi…"
     },
     "cancelDialog": {
-      "title": "Huỷ gói đăng ký?",
-      "reasonLabel": "Lý do bạn huỷ gói?",
+      "title": "Hủy gói đăng ký?",
+      "reasonLabel": "Lý do bạn hủy gói?",
       "reasonPlaceholder": "Cho chúng tôi biết lý do (bắt buộc)",
-      "confirm": "Huỷ vào cuối kỳ"
+      "confirm": "Hủy vào cuối kỳ"
     },
     "checkout": {
       "providersTitle": "Bạn muốn thanh toán bằng cách nào?",
@@ -2291,10 +2291,10 @@
         "label": "Xử lý"
       },
       "tag": {
-        "label": "Thêm thẻ",
-        "title": "Thêm thẻ",
-        "description": "Thêm thẻ cho {{count}} knowledge item.",
-        "hint": "Các thẻ đang có của từng item được giữ nguyên."
+        "label": "Thêm nhãn",
+        "title": "Thêm nhãn",
+        "description": "Thêm nhãn cho {{count}} knowledge item.",
+        "hint": "Các nhãn đang có của từng item được giữ nguyên."
       }
     },
     "title": "Cơ sở kiến thức",
@@ -2308,7 +2308,7 @@
         "status": "Trạng thái",
         "created": "Ngày tạo",
         "actions": "Hành động",
-        "tags": "Thẻ",
+        "tags": "Nhãn",
         "inUse": "Đang dùng"
       },
       "emptyTitle": "Chưa có mục kiến thức nào",
@@ -2358,13 +2358,13 @@
       "cannotDeleteRoot": "Không thể xóa thư mục gốc"
     },
     "tag": {
-      "title": "Thẻ",
-      "create": "Tạo thẻ",
-      "edit": "Chỉnh sửa thẻ",
-      "delete": "Xóa thẻ",
-      "success": "Thao tác thẻ hoàn thành thành công",
-      "error": "Không thể thực hiện thao tác thẻ",
-      "noTags": "Không có thẻ nào"
+      "title": "Nhãn",
+      "create": "Tạo nhãn",
+      "edit": "Chỉnh sửa nhãn",
+      "delete": "Xóa nhãn",
+      "success": "Đã lưu nhãn",
+      "error": "Không lưu được nhãn",
+      "noTags": "Không có nhãn nào"
     },
     "upload": {
       "title": "Tải lên",
@@ -2391,7 +2391,7 @@
     "filter": {
       "byType": "Lọc theo loại",
       "byStatus": "Lọc theo trạng thái",
-      "byTags": "Lọc theo thẻ",
+      "byTags": "Lọc theo nhãn",
       "all": "Tất cả"
     },
     "search": {
@@ -2477,16 +2477,15 @@
     "create_error": "Không thể tạo mục kiến thức",
     "process_after_create_error": "Đã tạo mục, nhưng không thể tự động xử lý. Dùng \"Xử lý\" để thử lại.",
     "creating": "Đang tạo mục kiến thức...",
-    "currentTags": "Thẻ hiện tại",
-    "addTag": "Thêm thẻ mới",
-    "tagPlaceholder": "Nhập tên thẻ...",
-    "tagHint": "Sử dụng thẻ để phân loại và sắp xếp các mục kiến thức của bạn",
+    "currentTags": "Nhãn hiện tại",
+    "addTag": "Thêm nhãn mới",
+    "tagPlaceholder": "Nhập tên nhãn...",
     "edit": {
       "success": "Đã cập nhật mục kiến thức",
       "error": "Cập nhật mục kiến thức thất bại"
     },
-    "tagsUpdateError": "Không thể cập nhật thẻ",
-    "editTags": "Chỉnh sửa thẻ",
+    "tagsUpdateError": "Không thể cập nhật nhãn",
+    "editTags": "Chỉnh sửa nhãn",
     "preview_empty": "Chưa có nội dung",
     "preview_unsupported": "Không thể xem trước loại tệp này. Hãy tải xuống để xem.",
     "preview_error": "Không tải được mục này. Vui lòng thử lại.",
@@ -2538,7 +2537,7 @@
         "allChatbots": "Tất cả agent",
         "account": "Tài khoản",
         "allAccounts": "Tất cả tài khoản",
-        "tag": "Thẻ khách hàng",
+        "tag": "Nhãn khách hàng",
         "stage": "Giai đoạn",
         "groupBy": "Nhóm theo"
       },
@@ -2552,7 +2551,7 @@
         "mergeSuggestionBadge": "Có gợi ý gộp đang chờ",
         "handoffReasons": {
           "keyword_trigger": "Khách yêu cầu gặp nhân viên",
-          "tag_trigger": "Thẻ khách hàng cần nhân viên xử lý",
+          "tag_trigger": "Nhãn khách hàng cần nhân viên xử lý",
           "fallback_threshold": "Bot không trả lời được"
         }
       },
@@ -2609,7 +2608,7 @@
       "botLabel": "Bot",
       "pause": "Tạm dừng bot",
       "resolve": "Đã xử lý",
-      "cancel": "Huỷ",
+      "cancel": "Hủy",
       "pauseConfirmTitle": "Tạm dừng trả lời tự động?",
       "pauseConfirmDescription": "Bot sẽ dừng trả lời. Nhân viên cần trực tiếp trả lời.",
       "pauseReasonLabel": "Lý do (tuỳ chọn)",
@@ -2682,12 +2681,12 @@
           "searchPlaceholder": "Tìm nhãn…",
           "noResults": "Không tìm thấy nhãn",
           "create": "Tạo nhãn \"{{query}}\"",
-          "remove": "Xoá",
+          "remove": "Xóa",
           "emptyHint": "Chọn nhãn bên dưới để phân nhóm khách hàng này."
         },
         "actions": {
           "save": "Lưu",
-          "cancel": "Huỷ",
+          "cancel": "Hủy",
           "more": "Hành động khác"
         },
         "toast": {
@@ -2700,7 +2699,7 @@
             "title": "Tách khách hàng đã gộp?",
             "body": "Thao tác này sẽ khôi phục khách hàng đã gộp gần nhất.",
             "confirm": "Tách",
-            "cancel": "Huỷ"
+            "cancel": "Hủy"
           },
           "toast": {
             "success": "Đã tách khách hàng.",
@@ -2940,7 +2939,7 @@
       "conversationCount_other": "{{count}} hội thoại",
       "emptyTitle": "Chưa có khách hàng nào",
       "emptyMessage": "Khách hàng sẽ xuất hiện ở đây khi họ nhắn tin tới một kênh của bạn.",
-      "connectChannel": "Liên kết kênh",
+      "connectChannel": "Kết nối kênh",
       "stage": "Giai đoạn",
       "permission": "Nhận ưu đãi",
       "dormant": "Lâu không nhắn",
@@ -3010,7 +3009,7 @@
       "actions": {
         "create": "Tạo nhãn",
         "edit": "Sửa",
-        "delete": "Xoá"
+        "delete": "Xóa"
       },
       "fields": {
         "name": "Tên",
@@ -3029,17 +3028,17 @@
         "createFailed": "Không thể tạo nhãn.",
         "updated": "Đã cập nhật nhãn.",
         "updateFailed": "Không thể cập nhật nhãn.",
-        "deleted": "Đã xoá nhãn."
+        "deleted": "Đã xóa nhãn."
       },
       "errors": {
         "nameTaken": "Đã tồn tại nhãn với tên này."
       },
       "delete": {
         "confirm": {
-          "title": "Xoá nhãn?",
+          "title": "Xóa nhãn?",
           "body": "Thao tác này sẽ gỡ nhãn khỏi tất cả khách hàng đang được gắn.",
-          "confirm": "Xoá",
-          "cancel": "Huỷ"
+          "confirm": "Xóa",
+          "cancel": "Hủy"
         }
       },
       "handoff": {
@@ -3069,8 +3068,8 @@
       "toast": {
         "created": "Đã tạo API key.",
         "createFailed": "Không tạo được API key.",
-        "deleted": "Đã xoá API key.",
-        "deleteFailed": "Không xoá được API key.",
+        "deleted": "Đã xóa API key.",
+        "deleteFailed": "Không xóa được API key.",
         "rotateFailed": "Đổi secret thất bại."
       },
       "reveal": {
@@ -3089,10 +3088,10 @@
       },
       "delete": {
         "confirm": {
-          "title": "Xoá API key này?",
+          "title": "Xóa API key này?",
           "body": "Mọi nơi đang dùng key này sẽ ngừng hoạt động ngay. Không thể hoàn tác.",
-          "confirm": "Xoá",
-          "cancel": "Huỷ"
+          "confirm": "Xóa",
+          "cancel": "Hủy"
         }
       },
       "rotate": {
@@ -3602,7 +3601,7 @@
       "ACTIVE": "Đang hoạt động",
       "TRIALING": "Dùng thử",
       "PAST_DUE": "Quá hạn",
-      "CANCELED": "Đã huỷ",
+      "CANCELED": "Đã hủy",
       "EXPIRED": "Hết hạn"
     }
   },
@@ -3650,9 +3649,9 @@
       "newCustomers": "Khách mới",
       "potentialCustomers": "Tiềm năng",
       "orders": "Đơn hàng",
-      "closeRate": "Tỉ lệ chốt",
+      "closeRate": "Tỷ lệ chốt",
       "ordersShort": "Đơn",
-      "rateShort": "Tỉ lệ"
+      "rateShort": "Tỷ lệ"
     },
     "stats": {
       "newCustomers": "Khách mới",
@@ -3813,7 +3812,7 @@
     "status": {
       "PENDING": "Chờ xác nhận",
       "CONFIRMED": "Đã xác nhận",
-      "CANCELLED": "Đã huỷ"
+      "CANCELLED": "Đã hủy"
     },
     "source": {
       "CHAT": "Chat",
@@ -3853,11 +3852,11 @@
       "confirm": "Xác nhận đơn",
       "confirmed": "Đã xác nhận đơn",
       "edit": "Sửa đơn",
-      "cancel": "Huỷ đơn",
+      "cancel": "Hủy đơn",
       "keep": "Giữ đơn",
-      "cancelTitle": "Huỷ đơn {{code}}?",
-      "cancelDescription": "Đơn huỷ không được tính là đã mua và không mở lại được.",
-      "cancelled": "Đã huỷ đơn"
+      "cancelTitle": "Hủy đơn {{code}}?",
+      "cancelDescription": "Đơn hủy không được tính là đã mua và không mở lại được.",
+      "cancelled": "Đã hủy đơn"
     },
     "form": {
       "createTitle": "Thêm đơn",
@@ -3877,7 +3876,7 @@
       "quantity": "SL",
       "unitPrice": "Đơn giá",
       "lineTotal": "Thành tiền",
-      "removeItem": "Xoá sản phẩm",
+      "removeItem": "Xóa sản phẩm",
       "addItem": "Thêm sản phẩm",
       "total": "Tổng tiền",
       "customTotal": "Nhập tổng khác",
@@ -3930,16 +3929,16 @@
       "fromPairs_other": "từ {{count}} lần mua lại",
       "needPairs_one": "Cần thêm {{count}} lần mua lại",
       "needPairs_other": "Cần thêm {{count}} lần mua lại",
-      "howLearned": "Ecbot học chu kỳ từ số ngày giữa hai lần mua cùng nhóm của một khách, lấy số ở giữa khi có từ 5 lần mua lại trở lên. Chưa đủ thì dùng số bạn đặt. Đơn huỷ và đơn chờ xác nhận không được tính.",
+      "howLearned": "Ecbot học chu kỳ từ số ngày giữa hai lần mua cùng nhóm của một khách, lấy số ở giữa khi có từ 5 lần mua lại trở lên. Chưa đủ thì dùng số bạn đặt. Đơn hủy và đơn chờ xác nhận không được tính.",
       "delete": {
-        "title": "Xoá nhóm {{name}}?",
+        "title": "Xóa nhóm {{name}}?",
         "description": "Sản phẩm trong các đơn vẫn giữ tên nhưng không còn thuộc nhóm nào.",
-        "deleted": "Đã xoá nhóm hàng"
+        "deleted": "Đã xóa nhóm hàng"
       },
       "form": {
         "editTitle": "Sửa nhóm hàng",
         "notFoundTitle": "Nhóm hàng này không còn nữa",
-        "notFoundMessage": "Có thể nhóm đã bị xoá. Bạn quay lại danh sách để xem các nhóm hiện có.",
+        "notFoundMessage": "Có thể nhóm đã bị xóa. Bạn quay lại danh sách để xem các nhóm hiện có.",
         "description": "Tên nhóm và số ngày khách thường dùng hết hàng",
         "namePlaceholder": "Ví dụ: Kem chống nắng",
         "nameHint": "Sản phẩm có tên chứa tên nhóm sẽ tự vào nhóm này khi bot ghi đơn.",
@@ -3984,7 +3983,7 @@
         },
         "skip": "Bỏ qua cột này",
         "noStatus": "Không có cột trạng thái nên mọi đơn được tính là đã xác nhận.",
-        "withStatus": "Đơn chờ xác nhận được nhập ở trạng thái chờ, đơn đã huỷ được bỏ qua.",
+        "withStatus": "Đơn chờ xác nhận được nhập ở trạng thái chờ, đơn đã hủy được bỏ qua.",
         "sameCode": "Nhiều dòng cùng mã đơn được gộp thành một đơn nhiều sản phẩm.",
         "needPhone": "Ghép một cột với Số điện thoại khách để Ecbot biết mỗi dòng là đơn của ai.",
         "needItem": "Ghép một cột với Tên sản phẩm hoặc Tổng tiền đơn."
@@ -4031,7 +4030,7 @@
         "empty": "không có sản phẩm hay tổng tiền",
         "customerLimit": "vượt số khách gói của bạn cho phép",
         "failed": "lưu bị lỗi",
-        "cancelled": "là đơn đã huỷ"
+        "cancelled": "là đơn đã hủy"
       },
       "submit_one": "Nhập {{count}} đơn",
       "submit_other": "Nhập {{count}} đơn",
@@ -4056,7 +4055,7 @@
       "botNoted": "Bot ghi từ chat, {{when}}",
       "pendingHint": "Đơn chờ xác nhận chưa được tính là đã mua. Xác nhận khi khách đã chuyển khoản hoặc nhận hàng.",
       "confirm": "Xác nhận",
-      "cancel": "Huỷ",
+      "cancel": "Hủy",
       "latest": "Đơn đã xác nhận, mới nhất trước",
       "viewAll": "Xem tất cả đơn",
       "none": "Chưa có đơn nào. Đơn bot ghi từ chat sẽ hiện ở đây để bạn xác nhận.",
@@ -4378,11 +4377,11 @@
         "hint_other": "{{count}} tài khoản chưa nhận bài"
       },
       "delete": {
-        "title": "Xoá bài này?",
+        "title": "Xóa bài này?",
         "description": "Bài sẽ không được đăng.",
-        "sentDescription": "Bài chỉ bị xoá khỏi danh sách này. Ở kênh đã đăng, bài vẫn còn.",
-        "done": "Đã xoá bài",
-        "failed": "Chưa xoá được bài. Vui lòng thử lại."
+        "sentDescription": "Bài chỉ bị xóa khỏi danh sách này. Ở kênh đã đăng, bài vẫn còn.",
+        "done": "Đã xóa bài",
+        "failed": "Chưa xóa được bài. Vui lòng thử lại."
       },
       "noRecordsTitle": "Chưa có bài đăng",
       "noRecordsMessage": "Bài bạn viết hoặc duyệt sẽ hiện ở đây, kèm kết quả từng tài khoản.",
