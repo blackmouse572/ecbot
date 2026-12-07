@@ -2,16 +2,10 @@ import { embedSnippet } from "@/components/account-connect/embed-snippet";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
 import { PencilSquare, SquareTwoStack } from "@medusajs/icons";
-import {
-  Button,
-  CodeBlock,
-  Container,
-  Heading,
-  Text,
-  toast,
-} from "@medusajs/ui";
+import { Button, Container, Heading, Text, toast } from "@medusajs/ui";
 import type { AccountGetDetailResponseDto } from "@repo/client";
 import { ActionMenu, Section, SectionRow } from "@repo/ui/common-components";
+import { CodeView } from "@repo/ui/components";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
@@ -63,19 +57,7 @@ export const AccountWebsiteWidgetSection = ({
               {t("accounts.details.websiteWidget.copyCode")}
             </Button>
           </div>
-          <CodeBlock
-            snippets={[
-              {
-                label: "HTML",
-                language: "html",
-                code: snippet,
-                hideLineNumbers: true,
-                hideCopy: true,
-              },
-            ]}
-          >
-            <CodeBlock.Body data-testid="embed-snippet" />
-          </CodeBlock>
+          <CodeView code={snippet} lang="html" data-testid="embed-snippet" />
         </div>
       )}
       <div className="flex items-center justify-between px-6 py-4">

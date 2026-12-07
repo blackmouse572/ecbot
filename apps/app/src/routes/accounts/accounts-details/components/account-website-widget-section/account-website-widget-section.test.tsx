@@ -47,7 +47,7 @@ describe("AccountWebsiteWidgetSection", () => {
       "script",
       { selector: "span" },
     );
-    expect(tag.style.color).not.toBe("");
+    expect(tag).toHaveClass("text-ui-tag-purple-text");
   });
 
   it("copies the whole embed code", async () => {
