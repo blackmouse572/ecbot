@@ -26,7 +26,7 @@ export class MarketingJourneyRepository extends DatabaseRepository<MarketingJour
                 `
                 SELECT send_id, count(*) AS running
                 FROM marketing_journeys
-                WHERE send_id IN (?) AND status = '${J.RUNNING}' AND NOT deleted
+                WHERE send_id IN (?) AND status = '${J.RUNNING}' AND deleted_at IS NULL
                 GROUP BY send_id
                 `,
                 [sendIds]

@@ -1195,11 +1195,12 @@ describe('MarketingSendService', () => {
             ledger.stats.mockResolvedValue({ queued: 0, sent: 3 });
             ledger.statsByChannel.mockResolvedValue([]);
             ledger.skipReasons.mockResolvedValue([]);
-            journeys.runningBySend.mockResolvedValue(new Map());
+            journeys.runningBySend.mockResolvedValue(new Map([['send1', 4]]));
 
             const page = await service.mapGet(send);
 
-            expect(page.stats.inProgress).toBe(0);
+            expect(journeys.runningBySend).toHaveBeenCalledWith(['send1']);
+            expect(page.stats.inProgress).toBe(4);
             expect(page.stats.sent).toBe(3);
         });
     });

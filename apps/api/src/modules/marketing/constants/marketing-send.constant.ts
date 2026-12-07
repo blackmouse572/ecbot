@@ -108,6 +108,7 @@ export const MARKETING_SEND_EMPTY_STATS: IMarketingSendStats = {
     ordered: 0,
     revenue: 0,
     optedOut: 0,
+    inProgress: 0,
     lastSentAt: null,
 };
 
