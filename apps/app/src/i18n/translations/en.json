@@ -2171,7 +2171,8 @@
     },
     "loading": "Loading...",
     "loadFailed": "Couldn't load this. Try again later.",
-    "typeToConfirm": "Type {val} to confirm:"
+    "typeToConfirm": "Type {val} to confirm:",
+    "yesterdayAt": "Yesterday {{time}}"
   },
   "fields": {
     "name": "Name",
@@ -3215,18 +3216,11 @@
     "details": {
       "title": "Tool details",
       "sections": {
-        "description": "Description",
-        "endpoint": "Endpoint",
-        "mcp": "MCP Configuration",
-        "metadata": "Details"
+        "mcp": "MCP Configuration"
       },
       "fields": {
         "kind": "Kind",
         "status": "Status",
-        "httpMethod": "Method",
-        "httpUrl": "URL",
-        "timeoutMs": "Timeout (ms)",
-        "maxRetries": "Max retries",
         "mcpProvider": "Provider",
         "composioToolkit": "Toolkit",
         "mcpServerUrl": "Server URL",
@@ -3236,11 +3230,37 @@
         "toolkitDescription": "Description",
         "toolkitCategories": "Categories",
         "toolkitToolsCount": "Actions",
-        "id": "ID",
-        "createdAt": "Created",
-        "updatedAt": "Updated",
         "discoveredActionsEmptyHint": "Actions show up here once the MCP server connects."
-      }
+      },
+      "runs": {
+        "title": "Recent runs",
+        "summary_one": "7 days: {{count}} run, {{failed}} failed",
+        "summary_other": "7 days: {{count}} runs, {{failed}} failed",
+        "empty": "No runs in the last 7 days.",
+        "openConversation": "Open conversation"
+      },
+      "agents": {
+        "title": "Agents using this tool",
+        "empty": "No agents yet.",
+        "toggle": "On for {{name}}",
+        "on": "Turned on for {{name}}",
+        "off": "Turned off for {{name}}",
+        "failed": "Couldn't change it. Please try again."
+      },
+      "call": {
+        "title": "How it's called",
+        "address": "Address",
+        "params": "What the bot needs",
+        "noParams": "Nothing",
+        "required": "{{name}} (required)",
+        "advanced": "Advanced",
+        "advancedSummary": "Waits {{seconds}} s, retries {{retries}} times",
+        "advancedDefault": "Defaults",
+        "headers": "Headers",
+        "auth": "Authentication"
+      },
+      "copyId": "Copy ID",
+      "idCopied": "ID copied"
     },
     "discover": {
       "error": "Discovery failed. Check the server URL and credentials."

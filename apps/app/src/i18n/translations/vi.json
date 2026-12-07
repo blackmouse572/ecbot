@@ -2196,7 +2196,8 @@
     },
     "loading": "Đang tải...",
     "loadFailed": "Không tải được dữ liệu. Vui lòng thử lại sau.",
-    "typeToConfirm": "Nhập {val} để xác nhận:"
+    "typeToConfirm": "Nhập {val} để xác nhận:",
+    "yesterdayAt": "Hôm qua {{time}}"
   },
   "actions": {
     "edit": "Chỉnh sửa",
@@ -3233,18 +3234,11 @@
     "details": {
       "title": "Chi tiết công cụ",
       "sections": {
-        "description": "Mô tả",
-        "endpoint": "Endpoint",
-        "mcp": "Cấu hình MCP",
-        "metadata": "Chi tiết"
+        "mcp": "Cấu hình MCP"
       },
       "fields": {
         "kind": "Loại",
         "status": "Trạng thái",
-        "httpMethod": "Phương thức",
-        "httpUrl": "URL",
-        "timeoutMs": "Thời gian chờ (ms)",
-        "maxRetries": "Số lần thử lại tối đa",
         "mcpProvider": "Nhà cung cấp",
         "composioToolkit": "Bộ công cụ",
         "mcpServerUrl": "URL máy chủ",
@@ -3254,11 +3248,37 @@
         "toolkitDescription": "Mô tả",
         "toolkitCategories": "Danh mục",
         "toolkitToolsCount": "Action",
-        "id": "ID",
-        "createdAt": "Ngày tạo",
-        "updatedAt": "Ngày cập nhật",
         "discoveredActionsEmptyHint": "Các action sẽ hiện ở đây khi máy chủ MCP kết nối thành công."
-      }
+      },
+      "runs": {
+        "title": "Lần chạy gần đây",
+        "summary_one": "7 ngày: {{count}} lần, {{failed}} lỗi",
+        "summary_other": "7 ngày: {{count}} lần, {{failed}} lỗi",
+        "empty": "Chưa chạy lần nào trong 7 ngày qua.",
+        "openConversation": "Mở hội thoại"
+      },
+      "agents": {
+        "title": "Agent dùng công cụ này",
+        "empty": "Chưa có agent nào.",
+        "toggle": "Bật cho {{name}}",
+        "on": "Đã bật cho {{name}}",
+        "off": "Đã tắt cho {{name}}",
+        "failed": "Chưa đổi được. Vui lòng thử lại."
+      },
+      "call": {
+        "title": "Cách gọi",
+        "address": "Địa chỉ",
+        "params": "Thông tin bot cần",
+        "noParams": "Không cần thông tin nào",
+        "required": "{{name}} (bắt buộc)",
+        "advanced": "Nâng cao",
+        "advancedSummary": "Chờ {{seconds}} giây, thử lại {{retries}} lần",
+        "advancedDefault": "Mặc định",
+        "headers": "Header",
+        "auth": "Xác thực"
+      },
+      "copyId": "Sao chép ID",
+      "idCopied": "Đã sao chép ID"
     },
     "discover": {
       "error": "Khám phá thất bại. Kiểm tra URL máy chủ và thông tin xác thực."
@@ -3315,7 +3335,7 @@
       "schemaRowDescriptionRequired": "Mô tả thuộc tính là bắt buộc."
     },
     "test": {
-      "title": "Kiểm tra endpoint",
+      "title": "Chạy thử",
       "argsLabel": "Tham số yêu cầu (JSON)",
       "runButton": "Chạy thử",
       "invalidJson": "JSON không hợp lệ",

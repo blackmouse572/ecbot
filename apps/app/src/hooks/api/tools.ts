@@ -16,6 +16,7 @@ import {
   marketplaceWorkspaceControllerCompleteInstallV1,
   chatbotToolWorkspaceControllerEnableV1,
   chatbotToolWorkspaceControllerDisableV1,
+  toolWorkspaceControllerActivityV1,
   chatbotToolWorkspaceControllerUpdateActionsV1,
   type ToolListResponseDto,
   type ToolResponseDto,
@@ -57,6 +58,7 @@ export const toolsQueryKeys = {
     [TOOLS_QUERY_KEY, "chatbot", chatbotId] as const,
   chatbotInvocations: (chatbotId: string) =>
     [TOOLS_QUERY_KEY, "chatbot", chatbotId, "invocations"] as const,
+  activity: (toolId: string) => [TOOLS_QUERY_KEY, "activity", toolId] as const,
 };
 
 // Mirrors apps/api ToolInvocationResponseDto. Kept inline until the generated
@@ -625,6 +627,46 @@ export const useDisableToolOnChatbot = (
     disableToolOnChatbot: mutateAsync,
     ...rest,
   };
+};
+
+/** The tool page's last 7 days of runs and the agents that have it on. */
+export const useToolActivity = (workspace: string, toolId: string) => {
+  const { data, ...rest } = useQuery({
+    queryKey: toolsQueryKeys.activity(toolId),
+    queryFn: () =>
+      toolWorkspaceControllerActivityV1({
+        path: { workspace, toolId } as never,
+      }).then((res) => res.data?.data),
+    enabled: !!toolId,
+  });
+
+  return { ...rest, activity: data };
+};
+
+/** Turns the tool on or off for one agent, from the tool's own page. */
+export const useSetToolOnChatbot = (workspace: string, toolId: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ chatbotId, on }: { chatbotId: string; on: boolean }) =>
+      on
+        ? chatbotToolWorkspaceControllerEnableV1({
+            path: { workspace, chatbotId, toolId } as A,
+            body: {},
+          })
+        : chatbotToolWorkspaceControllerDisableV1({
+            path: { workspace, chatbotId, toolId } as A,
+          }),
+    onSuccess: (_, { chatbotId }) => {
+      queryClient.invalidateQueries({
+        queryKey: toolsQueryKeys.activity(toolId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: toolsQueryKeys.chatbotTools(chatbotId),
+      });
+      queryClient.invalidateQueries({ queryKey: toolsQueryKeys.lists() });
+    },
+  });
 };
 
 // -------------------------------------------------------------------------
