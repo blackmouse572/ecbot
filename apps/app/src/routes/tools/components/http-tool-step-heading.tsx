@@ -11,7 +11,8 @@ export const HttpToolStepHeading: FC<Props> = ({ step, method, url }) => {
   let host = url;
   try {
     const parsed = new URL(url);
-    host = `${parsed.host}${parsed.pathname}`;
+    // decodeURI keeps placeholders like {code} as the user typed them.
+    host = decodeURI(`${parsed.host}${parsed.pathname}`);
   } catch {
     // Not a full URL yet: show what was typed.
   }

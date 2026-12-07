@@ -3314,7 +3314,8 @@
       "updateFailed": "Could not save the tool. Please check the form and try again.",
       "deleteFailed": "Could not delete the tool. Please try again.",
       "schemaRowKeyRequired": "Property key is required.",
-      "schemaRowDescriptionRequired": "Property description is required."
+      "schemaRowDescriptionRequired": "Property description is required.",
+      "urlInvalid": "Enter the full address, starting with https://"
     },
     "test": {
       "title": "Test Endpoint",

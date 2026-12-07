@@ -3332,7 +3332,8 @@
       "updateFailed": "Không thể lưu công cụ. Vui lòng kiểm tra biểu mẫu và thử lại.",
       "deleteFailed": "Không thể xóa công cụ. Vui lòng thử lại.",
       "schemaRowKeyRequired": "Khóa thuộc tính là bắt buộc.",
-      "schemaRowDescriptionRequired": "Mô tả thuộc tính là bắt buộc."
+      "schemaRowDescriptionRequired": "Mô tả thuộc tính là bắt buộc.",
+      "urlInvalid": "Nhập địa chỉ đầy đủ, bắt đầu bằng https://"
     },
     "test": {
       "title": "Chạy thử",

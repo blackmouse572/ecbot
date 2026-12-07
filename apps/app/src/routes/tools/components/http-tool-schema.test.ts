@@ -73,3 +73,18 @@ describe("httpToolTestSchema", () => {
     ).toBe(false);
   });
 });
+
+describe("createHttpToolSchema URL", () => {
+  it("says in the user's language what a valid address looks like", async () => {
+    const { default: i18n } = await import("@/i18n");
+    await i18n.changeLanguage("vi");
+    const result = createHttpToolSchema.safeParse({
+      ...base,
+      httpUrl: "api.lumi.vn/orders",
+    });
+
+    expect(result.error?.issues[0]?.message).toBe(
+      "Nhập địa chỉ đầy đủ, bắt đầu bằng https://",
+    );
+  });
+});
