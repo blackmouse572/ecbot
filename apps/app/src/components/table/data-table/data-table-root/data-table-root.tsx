@@ -6,9 +6,12 @@ import {
   type Row,
   flexRender,
 } from "@tanstack/react-table";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { PHONE_QUERY } from "../constants";
 import {
   type ComponentPropsWithoutRef,
   Fragment,
+  type ReactNode,
   type UIEvent,
   useEffect,
   useRef,
@@ -63,6 +66,11 @@ export interface DataTableRootProps<TData> {
    * The layout of the table
    */
   layout?: "fill" | "fit";
+  /**
+   * On a phone, each row as a card instead of a table row. Rows still link
+   * through `navigateTo`.
+   */
+  renderCard?: (row: Row<TData>) => ReactNode;
 }
 
 /**
@@ -89,8 +97,11 @@ export const DataTableRoot = <TData,>({
   noResults = false,
   noHeader = false,
   layout = "fit",
+  renderCard,
 }: DataTableRootProps<TData>) => {
   const { t } = useTranslation();
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const showCards = !!renderCard && isPhone;
   const [showStickyBorder, setShowStickyBorder] = useState(false);
 
   const scrollableRef = useRef<HTMLDivElement>(null);
@@ -139,7 +150,32 @@ export const DataTableRoot = <TData,>({
           "overflow-x-auto": layout === "fit",
         })}
       >
-        {!noResults ? (
+        {!noResults && showCards ? (
+          <ul className="bg-ui-bg-subtle flex flex-col gap-y-2 p-3">
+            {table.getRowModel().rows.map((row) => {
+              const to = navigateTo?.(row);
+              const card = renderCard(row);
+
+              return (
+                <li
+                  key={row.id}
+                  className="bg-ui-bg-base shadow-elevation-card-rest rounded-lg"
+                >
+                  {to ? (
+                    <Link
+                      to={to}
+                      className="focus-visible:shadow-borders-focus block rounded-lg p-3 outline-none"
+                    >
+                      {card}
+                    </Link>
+                  ) : (
+                    <div className="p-3">{card}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : !noResults ? (
           <Table className="relative w-full max-sm:whitespace-nowrap">
             {!noHeader && (
               <Table.Header className="border-t-0">

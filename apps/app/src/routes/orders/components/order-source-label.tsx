@@ -1,12 +1,12 @@
 import type { OrderGetResponseDto } from "@/hooks/api/orders";
-import { ChatBubble, DocumentText } from "@medusajs/icons";
+import { ChatBubble, DocumentText, PencilSquare } from "@medusajs/icons";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
 const ICONS = {
   CHAT: <ChatBubble className="text-ui-fg-interactive" />,
   IMPORT: <DocumentText className="text-ui-tag-green-icon" />,
-  MANUAL: null,
+  MANUAL: <PencilSquare className="text-ui-fg-muted" />,
 };
 
 /** Chat, Thêm tay or Nhập file, with the icon the list shows (frame 14). */
