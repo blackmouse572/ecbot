@@ -7,7 +7,7 @@ import { ChatbotActions } from "@/routes/chatbot/chatbot-list/components/chatbot
 import { ChatbotNameCell } from "@/routes/chatbot/chatbot-list/components/chatbot-list-table/chatbot-name-cell";
 import { ChatbotTypeCell } from "@/routes/chatbot/chatbot-list/components/chatbot-list-table/chatbot-type-cell";
 import { useUISound } from "@/modules/sound";
-import { Container, Switch, Text } from "@medusajs/ui";
+import { Container, Label, Switch, Text } from "@medusajs/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ChatbotSectionEditButton } from "../chatbot-section-edit-button";
@@ -30,6 +30,7 @@ export const ChatbotGeneralSection = ({
   // Only an active agent runs; an archived one is not running either, so the
   // switch reads OFF for it instead of ON (#AGT-C15).
   const isOn = item.status === "active";
+  const switchId = `chatbot-active-${item.id}`;
 
   return (
     <Container className="divide-y p-0">
@@ -59,8 +60,9 @@ export const ChatbotGeneralSection = ({
           </Text>
         </div>
         <div className="flex shrink-0 items-center gap-x-2">
+          {/* Labelled so the switch says what it turns on (DESIGN.md S9). */}
           <Switch
-            aria-label={t("fields.status")}
+            id={switchId}
             checked={isOn}
             disabled={toggle.isPending}
             onCheckedChange={() =>
@@ -70,6 +72,9 @@ export const ChatbotGeneralSection = ({
               )
             }
           />
+          <Label htmlFor={switchId} size="small" className="mr-2">
+            {t("chatbot.list.columns.statusOptions.active")}
+          </Label>
           <ChatbotSectionEditButton to="edit" />
           <ChatbotActions item={item} showEdit={false} />
         </div>

@@ -33,7 +33,11 @@ export const createHttpToolSchema = z.object({
   name: z.string().min(1).max(120),
   description: z.string().min(1),
   httpMethod: z.enum(["GET", "POST", "PUT", "PATCH", "DELETE"]),
-  httpUrl: z.url(),
+  // A function, so the message follows the language picked after load.
+  httpUrl: z.url({
+    protocol: /^https?$/,
+    error: () => i18n.t("tools.errors.urlInvalid"),
+  }),
   inputSchemaRows: z.array(schemaRowSchema).optional().default([]),
   headers: z.record(z.string(), z.string()).optional(),
   auth: httpAuthSchema,

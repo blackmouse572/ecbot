@@ -1,6 +1,6 @@
 import { DatabaseRepository } from '@app/common/database/bases/database.repository';
 import { IDatabaseFindAllOptions } from '@app/common/database/interfaces/database.interface';
-import { EntityManager, FilterQuery } from '@mikro-orm/postgresql';
+import { EntityManager, FilterQuery, raw } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import { ConversationActivityEntity } from '@app/modules/conversation/repository/entities/conversation-activity.entity';
 import { ConversationReadEntity } from '@app/modules/conversation/repository/entities/conversation-read.entity';
@@ -19,6 +19,8 @@ import { ContactPointEntity } from '../entities/contact-point.entity';
 import { CustomerMergeSuggestionEntity } from '../entities/customer-merge-suggestion.entity';
 import { CustomerTagAssignmentEntity } from '../entities/customer-tag-assignment.entity';
 import { CustomerEntity } from '../entities/customer.entity';
+import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from '@app/common/pagination/enums/pagination.enum';
+import { CUSTOMER_LAST_MESSAGE_ORDER_KEY } from '../../constants/customer.list.constant';
 
 @Injectable()
 export class CustomerRepository extends DatabaseRepository<CustomerEntity> {
@@ -32,7 +34,39 @@ export class CustomerRepository extends DatabaseRepository<CustomerEntity> {
         find?: Record<string, any>,
         options?: IDatabaseFindAllOptions
     ): Promise<CustomerEntity[]> {
-        return this.find(this.workspaceFilter(workspaceId, find), options);
+        return this.find(
+            this.workspaceFilter(workspaceId, find),
+            this.withLastMessageOrder(options)
+        );
+    }
+
+    /**
+     * "Lần nhắn cuối" is the newest message in any of the customer's
+     * conversations, so ordering by it sorts on a subquery; a customer with
+     * no conversation goes last either way.
+     */
+    private withLastMessageOrder(
+        options?: IDatabaseFindAllOptions
+    ): IDatabaseFindAllOptions | undefined {
+        const direction = options?.order?.[CUSTOMER_LAST_MESSAGE_ORDER_KEY];
+        if (!options?.order || !direction) return options;
+
+        const lastMessageAt = raw(
+            (alias: string) =>
+                `(select max(conv.last_message_at) from conversations conv join contact_points cp on cp.id = conv.contact_point_id where cp.customer_id = ${alias}.id and conv.deleted_at is null)`
+        );
+        const orderBy: Record<string, string> = {
+            [lastMessageAt]:
+                direction === ENUM_PAGINATION_ORDER_DIRECTION_TYPE.ASC
+                    ? 'asc nulls last'
+                    : 'desc nulls last',
+        };
+        for (const [key, value] of Object.entries(options.order)) {
+            if (key !== CUSTOMER_LAST_MESSAGE_ORDER_KEY) orderBy[key] = value;
+        }
+
+        const { order: _order, ...rest } = options;
+        return { ...rest, orderBy } as IDatabaseFindAllOptions;
     }
 
     async countByWorkspace(

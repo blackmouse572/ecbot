@@ -1,4 +1,6 @@
 import type { Filter } from "..";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { PHONE_QUERY } from "../constants";
 import { DataTableFilter } from "../data-table-filter";
 import {
   DataTableOrderBy,
@@ -22,6 +24,30 @@ export const DataTableQuery = <TData,>({
   filters,
   prefix,
 }: DataTableQueryProps<TData>) => {
+  // On a phone the filter is an icon next to the search box.
+  const isPhone = useMediaQuery(PHONE_QUERY);
+
+  if (isPhone) {
+    return (
+      (search || orderBy || filters || prefix) && (
+        <div className="flex items-center gap-x-2 px-4 py-3">
+          {search && (
+            <div className="min-w-0 flex-1 [&_input]:w-full">
+              <DataTableSearch
+                prefix={prefix}
+                autofocus={search === "autofocus"}
+              />
+            </div>
+          )}
+          {filters && filters.length > 0 && (
+            <DataTableFilter filters={filters} prefix={prefix} iconTrigger />
+          )}
+          {orderBy && <DataTableOrderBy keys={orderBy} prefix={prefix} />}
+        </div>
+      )
+    );
+  }
+
   return (
     (search || orderBy || filters || prefix) && (
       <div className="flex flex-wrap items-start justify-between gap-4 px-6 py-4">

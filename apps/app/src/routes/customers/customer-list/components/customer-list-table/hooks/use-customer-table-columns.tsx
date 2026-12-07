@@ -1,67 +1,53 @@
-import {
-  MarketingPermissionLabel,
-  MarketingStageBadge,
-} from "@/components/customer-marketing";
+import { MarketingStageBadge } from "@/components/customer-marketing";
 import type { CustomerGetResponseDto } from "@/hooks/api";
 import {
   useCustomerTagList,
   type CustomerTagGetResponseDto,
 } from "@/hooks/api/customer-tags";
-import { useFeatureFlags } from "@/hooks/api/feature-flags";
-import { CreatedAtCell } from "@repo/ui/table";
-import { TextCell } from "@/components/table/table-cells/common/text-cell";
+import { useDate } from "@/hooks/use-date";
 import { Text } from "@medusajs/ui";
 import { createColumnHelper } from "@tanstack/react-table";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { ConversationsCell } from "../components/conversations-cell";
-import { FirstSourceCell } from "../components/first-source-cell";
+import { CustomerNameCell } from "../components/customer-name-cell";
 import { TagsCell } from "../components/tags-cell";
 
 const columnHelper = createColumnHelper<CustomerGetResponseDto>();
 
-export const useCustomerTableColumns = () => {
-  const { t } = useTranslation();
-  const { flags } = useFeatureFlags();
+/** The workspace tags of a customer row; a deleted tag is skipped. */
+export const useCustomerRowTags = () => {
   const { tags } = useCustomerTagList();
-
   const tagsById = useMemo(
     () => new Map(tags.map((tag) => [tag.id, tag])),
     [tags],
   );
 
+  return useCallback(
+    (customer: CustomerGetResponseDto) =>
+      (customer.tagIds ?? [])
+        .map((id) => tagsById.get(id))
+        .filter((tag): tag is CustomerTagGetResponseDto => !!tag),
+    [tagsById],
+  );
+};
+
+/** Frame 03a: Tên, Nhãn, Giai đoạn, Lần nhắn cuối. */
+export const useCustomerTableColumns = () => {
+  const { t } = useTranslation();
+  const { getShortDate } = useDate();
+  const rowTags = useCustomerRowTags();
+
   return useMemo(
     () => [
-      columnHelper.accessor("name", {
+      columnHelper.display({
+        id: "name",
         header: () => t("fields.name"),
-        cell: ({ getValue }) =>
-          getValue() ? (
-            <TextCell text={getValue() ?? undefined} />
-          ) : (
-            <Text size="small" className="text-ui-fg-muted">
-              {t("customers.list.unnamed")}
-            </Text>
-          ),
-      }),
-      columnHelper.accessor("phone", {
-        header: () => t("customers.list.phone"),
-        cell: ({ getValue }) => <TextCell text={getValue() ?? undefined} />,
-      }),
-      columnHelper.accessor("email", {
-        header: () => t("fields.email"),
-        cell: ({ getValue }) => <TextCell text={getValue() ?? undefined} />,
+        cell: ({ row }) => <CustomerNameCell customer={row.original} />,
       }),
       columnHelper.display({
         id: "tags",
         header: () => t("customers.list.tags"),
-        // A deleted tag is missing from the workspace list: skip it.
-        cell: ({ row }) => (
-          <TagsCell
-            tags={(row.original.tagIds ?? [])
-              .map((id) => tagsById.get(id))
-              .filter((tag): tag is CustomerTagGetResponseDto => !!tag)}
-          />
-        ),
+        cell: ({ row }) => <TagsCell tags={rowTags(row.original)} />,
       }),
       columnHelper.display({
         id: "stage",
@@ -79,49 +65,15 @@ export const useCustomerTableColumns = () => {
         },
       }),
       columnHelper.display({
-        id: "permission",
-        header: () => t("customers.list.permission"),
-        cell: ({ row }) => {
-          const marketing = row.original.marketing;
-
-          return marketing ? (
-            <MarketingPermissionLabel
-              permission={marketing.permission}
-              permissionUntil={marketing.permissionUntil}
-              hostile={marketing.hostile}
-            />
-          ) : null;
-        },
-      }),
-      ...(flags.customerSources
-        ? [
-            columnHelper.display({
-              id: "firstSource",
-              header: () => t("customers.list.firstSource"),
-              cell: ({ row }) =>
-                row.original.marketing ? (
-                  <FirstSourceCell
-                    source={row.original.marketing.firstSource}
-                  />
-                ) : null,
-            }),
-          ]
-        : []),
-      columnHelper.display({
-        id: "conversations",
-        header: () => t("customers.list.conversations"),
+        id: "lastMessageAt",
+        header: () => t("customers.list.lastMessage"),
         cell: ({ row }) => (
-          <ConversationsCell
-            conversationCount={row.original.conversationCount ?? 0}
-            channels={row.original.channels ?? []}
-          />
+          <Text size="small" className="whitespace-nowrap">
+            {getShortDate(row.original.lastMessageAt)}
+          </Text>
         ),
       }),
-      columnHelper.accessor("createdAt", {
-        header: () => t("customers.list.firstSeen"),
-        cell: ({ getValue }) => <CreatedAtCell date={getValue()} />,
-      }),
     ],
-    [t, flags.customerSources, tagsById],
+    [t, getShortDate, rowTags],
   );
 };

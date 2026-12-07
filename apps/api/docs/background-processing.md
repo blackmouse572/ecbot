@@ -66,4 +66,4 @@ Set `CLOUD_TASKS_EMULATOR_HOST=localhost:8123` and run the `cloud-tasks-emulator
 
 ## Redis
 
-Redis is not a queue backend. `RedisConnectionProvider` (`src/common/redis/`) holds one plain ioredis client for short-lived keys: the inbound dedupe claim, the channel rate limit and the generation lease. Each falls back to in-memory state when Redis was unreachable at boot (`REDIS_AVAILABLE`).
+Redis is not a queue backend. `RedisConnectionProvider` (`src/common/redis/`) holds one plain ioredis client for short-lived keys: the inbound dedupe claim, the channel rate limit and the generation lease. Every Redis call goes through `RedisFailoverService`: it tries Redis and, when a call fails or takes over 1 s, answers from the caller's in-memory fallback and skips Redis on that instance for 30 s. Writes made on a fallback (dedupe claims and releases, cache sets and deletes, cooldowns, one-time codes) are replayed into Redis once it answers again. The hourly reconciliation sweep does not run while Redis is failing. The first failure of an outage and the recovery each send one Sentry event.

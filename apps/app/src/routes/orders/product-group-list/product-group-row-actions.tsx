@@ -3,42 +3,31 @@ import {
   type ProductGroupGetResponseDto,
 } from "@/hooks/api/product-groups";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
-import { readApiError } from "@/libs/api-error";
+import { useUndoableDelete } from "@/hooks/use-undoable-delete";
 import { PencilSquare, Trash } from "@medusajs/icons";
-import { toast, usePrompt } from "@medusajs/ui";
 import { ActionMenu } from "@repo/ui/common-components";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
-/** A group row's ⋯ menu: edit, or delete (items keep their name). */
+/** A group row's ⋯ menu: edit, or delete (items keep their name; Hoàn tác for 10 s). */
 export const ProductGroupRowActions: FC<{
   group: ProductGroupGetResponseDto;
 }> = ({ group }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const prompt = usePrompt();
   const { workspaceSlug } = useWorkspaceParams();
-  const { mutateAsync: remove } = useDeleteProductGroup(workspaceSlug);
+  const { mutateAsync: deleteGroup } = useDeleteProductGroup(workspaceSlug);
+  const { remove } = useUndoableDelete();
 
-  const handleDelete = async () => {
-    const confirmed = await prompt({
-      title: t("orders.groups.delete.title", { name: group.name }),
-      description: t("orders.groups.delete.description"),
-      variant: "danger",
-      confirmText: t("actions.delete"),
-      cancelText: t("actions.cancel"),
+  // Restorable: it goes at once with Hoàn tác, no confirm (DESIGN.md).
+  const handleDelete = () =>
+    remove({
+      id: group.id,
+      message: t("orders.groups.delete.deletedNamed", { name: group.name }),
+      commit: () => deleteGroup(group.id),
+      failedMessage: t("orders.error"),
     });
-
-    if (!confirmed) return;
-
-    try {
-      await remove(group.id);
-      toast.success(t("orders.groups.delete.deleted"));
-    } catch (error) {
-      toast.error(readApiError(error).message ?? t("orders.error"));
-    }
-  };
 
   return (
     <div className="flex justify-end">

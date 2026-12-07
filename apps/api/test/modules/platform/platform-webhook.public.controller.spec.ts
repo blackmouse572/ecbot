@@ -118,3 +118,36 @@ describe('PlatformWebhookPublicController.receive, drops', () => {
         );
     });
 });
+
+describe('PlatformWebhookPublicController.receiveTelegram', () => {
+    it('scopes each dedupe key to the bot from the URL', async () => {
+        const accept = jest.fn().mockResolvedValue('accepted');
+        const registry = {
+            get: jest.fn(() => ({
+                verifySignature: jest.fn(() => true),
+                parse: jest.fn(() => [
+                    { externalMessageId: '42', dedupeKey: 'chat:123:42' },
+                    { externalMessageId: 'cb-1' },
+                ]),
+            })),
+        };
+        const controller = new PlatformWebhookPublicController(
+            registry as any,
+            { accept } as any,
+            { report: jest.fn() } as any
+        );
+        const req = {
+            ...mockReq(),
+            method: 'POST',
+            rawBody: Buffer.from('{}'),
+        } as any;
+
+        await controller.receiveTelegram('bot-7', req, mockRes() as any);
+
+        expect(accept.mock.calls[0][1]).toMatchObject({
+            accountKey: 'bot-7',
+            dedupeKey: 'bot-7:chat:123:42',
+        });
+        expect(accept.mock.calls[1][1].dedupeKey).toBeUndefined();
+    });
+});

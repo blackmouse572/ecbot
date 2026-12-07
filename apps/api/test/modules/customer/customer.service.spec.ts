@@ -78,7 +78,11 @@ describe('CustomerService', () => {
                 new Map([
                     [
                         'cust-1',
-                        { conversationCount: 2, channels: ['ZALO_PAGE'] },
+                        {
+                            conversationCount: 2,
+                            channels: ['ZALO_PAGE'],
+                            lastMessageAt: new Date('2026-12-07T06:00:00Z'),
+                        },
                     ],
                 ])
             );
@@ -86,10 +90,12 @@ describe('CustomerService', () => {
             expect(rows[0]).toMatchObject({
                 conversationCount: 2,
                 channels: ['ZALO_PAGE'],
+                lastMessageAt: new Date('2026-12-07T06:00:00Z'),
             });
             expect(rows[1]).toMatchObject({
                 conversationCount: 0,
                 channels: [],
+                lastMessageAt: null,
             });
         });
 

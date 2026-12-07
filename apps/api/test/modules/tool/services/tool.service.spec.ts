@@ -40,9 +40,7 @@ describe('ToolService', () => {
         assign: jest.fn((entity, dto) => Object.assign(entity, dto)),
     };
     const mockChatbotTool: any = { count: jest.fn().mockResolvedValue(0) };
-    const mockInvocationRepo: any = {
-        findRecentByChatbotId: jest.fn().mockResolvedValue([]),
-    };
+    const mockInvocationRepo: any = {};
     const mockDiscovery: any = { connect: jest.fn() };
     const mockEnc: any = {
         envelopeEncrypt: jest.fn(p => `v1:enc:${p}`),
@@ -519,6 +517,153 @@ describe('ToolService', () => {
                 new Date('2026-10-01T00:00:00Z')
             );
             jest.useRealTimers();
+        });
+    });
+
+    // Tool detail (06b): last week's runs and the agents that have it on.
+    describe('getActivity', () => {
+        it('returns last 7 days and the agents using it', async () => {
+            jest.useFakeTimers({ now: new Date('2026-12-07T00:00:00Z') });
+            mockRepo.findOneInWorkspace.mockResolvedValue(
+                Object.assign(new ToolEntity(), { id: 't-1' })
+            );
+            mockInvocationRepo.countByStatus = jest.fn().mockResolvedValue({
+                SUCCESS: 39,
+                ERROR: 1,
+                TIMEOUT: 1,
+            });
+            mockInvocationRepo.findLastInvokedAt = jest
+                .fn()
+                .mockResolvedValue(null);
+            mockChatbotTool.findEnabledChatbotIdsByToolId = jest
+                .fn()
+                .mockResolvedValue(['c-1']);
+
+            const activity = await svc.getActivity('ws-1', 't-1');
+
+            expect(mockRepo.findOneInWorkspace).toHaveBeenCalledWith(
+                't-1',
+                'ws-1'
+            );
+            expect(mockInvocationRepo.countByStatus).toHaveBeenCalledWith(
+                't-1',
+                new Date('2026-11-30T00:00:00Z')
+            );
+            expect(activity.stats).toMatchObject({ total: 41, error: 1 });
+            expect(activity.chatbotIds).toEqual(['c-1']);
+            jest.useRealTimers();
+        });
+
+        it('is not found for another workspace', async () => {
+            mockRepo.findOneInWorkspace.mockResolvedValue(null);
+
+            await expect(svc.getActivity('ws-2', 't-1')).rejects.toThrow(
+                NotFoundException
+            );
+        });
+    });
+
+    // Tool detail (06b): every run, a page at a time, newest first.
+    describe('listRuns', () => {
+        it('returns one page of runs with their output and the total', async () => {
+            mockRepo.findOneInWorkspace.mockResolvedValue(
+                Object.assign(new ToolEntity(), { id: 't-1' })
+            );
+            mockInvocationRepo.findPageByToolId = jest.fn().mockResolvedValue([
+                [
+                    {
+                        id: 'i-11',
+                        tool: { id: 't-1' },
+                        chatbot: { id: 'c-1' },
+                        conversationId: 'conv-1',
+                        correlationId: 'r-1',
+                        status: 'ERROR',
+                        inputArgs: { code: 'DH-1' },
+                        outputResult: { secret: 'x' },
+                        errorMessage: 'HTTP 500',
+                        durationMs: 120,
+                        createdAt: new Date('2026-12-06T13:52:00Z'),
+                    },
+                ],
+                41,
+            ]);
+
+            const page = await svc.listRuns('ws-1', 't-1', {
+                limit: 10,
+                offset: 10,
+            });
+
+            expect(mockRepo.findOneInWorkspace).toHaveBeenCalledWith(
+                't-1',
+                'ws-1'
+            );
+            expect(mockInvocationRepo.findPageByToolId).toHaveBeenCalledWith(
+                't-1',
+                { limit: 10, offset: 10 }
+            );
+            expect(page.total).toBe(41);
+            expect(page.runs).toEqual([
+                expect.objectContaining({
+                    id: 'i-11',
+                    toolId: 't-1',
+                    chatbotId: 'c-1',
+                    conversationId: 'conv-1',
+                    inputArgs: { code: 'DH-1' },
+                    outputResult: { secret: 'x' },
+                    errorMessage: 'HTTP 500',
+                    durationMs: 120,
+                }),
+            ]);
+        });
+
+        it('is not found for another workspace', async () => {
+            mockRepo.findOneInWorkspace.mockResolvedValue(null);
+
+            await expect(
+                svc.listRuns('ws-2', 't-1', { limit: 10, offset: 0 })
+            ).rejects.toThrow(NotFoundException);
+        });
+    });
+
+    // Agent page "Lượt gọi gần đây": an agent's runs, a page at a time.
+    describe('listInvocations', () => {
+        it("returns one page of the agent's runs in this workspace", async () => {
+            mockInvocationRepo.findPageByChatbotId = jest
+                .fn()
+                .mockResolvedValue([
+                    [
+                        {
+                            id: 'i-1',
+                            tool: { id: 't-1' },
+                            chatbot: { id: 'c-1' },
+                            correlationId: 'r-1',
+                            status: 'SUCCESS',
+                            inputArgs: { q: 'x' },
+                            outputResult: [{ text: 'ok' }],
+                            durationMs: 90,
+                            createdAt: new Date('2026-12-06T13:52:00Z'),
+                        },
+                    ],
+                    120,
+                ]);
+
+            const page = await svc.listInvocations('ws-1', 'c-1', {
+                limit: 20,
+                offset: 20,
+            });
+
+            expect(mockInvocationRepo.findPageByChatbotId).toHaveBeenCalledWith(
+                'c-1',
+                'ws-1',
+                { limit: 20, offset: 20 }
+            );
+            expect(page.total).toBe(120);
+            expect(page.runs[0]).toMatchObject({
+                id: 'i-1',
+                toolId: 't-1',
+                chatbotId: 'c-1',
+                outputResult: [{ text: 'ok' }],
+            });
         });
     });
 

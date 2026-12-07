@@ -1,3 +1,4 @@
+import { useUndoableDelete } from "@/hooks/use-undoable-delete";
 import { UserLink } from "@/components/common";
 import { _DataTable } from "@/components/table/data-table";
 import { DateCell } from "@repo/ui/table";
@@ -44,15 +45,20 @@ export const MarketingPostList = () => {
   const [, setSearchParams] = useSearchParams();
   const tab: MarketingPostTab = isTab(raw.tab) ? raw.tab : "all";
 
-  const { posts, count, isLoading, isError, error } = useMarketingPosts(
-    workspaceSlug,
-    {
-      perPage: MARKETING_POSTS_PAGE_SIZE,
-      page: raw.page ? Number(raw.page) : 1,
-      search: raw.search || undefined,
-      status: MARKETING_POST_TABS[tab].join(","),
-    },
-  );
+  const { visible } = useUndoableDelete();
+  const {
+    posts: allPosts,
+    count,
+    isLoading,
+    isError,
+    error,
+  } = useMarketingPosts(workspaceSlug, {
+    perPage: MARKETING_POSTS_PAGE_SIZE,
+    page: raw.page ? Number(raw.page) : 1,
+    search: raw.search || undefined,
+    status: MARKETING_POST_TABS[tab].join(","),
+  });
+  const posts = visible(allPosts);
   const { counts } = useMarketingPostCounts(workspaceSlug);
 
   const columns = useColumns();

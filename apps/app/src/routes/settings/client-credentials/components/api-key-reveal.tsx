@@ -44,7 +44,7 @@ export const ApiKeyReveal = ({
         <CopyField
           label={t("settings.clientCredentials.reveal.config")}
           value={mcpConfigSnippet(apiKey)}
-          block
+          lang="json"
           onCopied={() => onSavedChange(true)}
         />
         <Text size="small" className="text-ui-fg-subtle">

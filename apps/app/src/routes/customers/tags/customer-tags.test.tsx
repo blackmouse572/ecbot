@@ -32,6 +32,14 @@ if (!HTMLElement.prototype.scroll) {
 const createMutateAsync = vi.fn();
 const updateMutateAsync = vi.fn();
 const deleteMutateAsync = vi.fn();
+const undoableRemove = vi.fn();
+
+vi.mock("@/hooks/use-undoable-delete", () => ({
+  useUndoableDelete: () => ({
+    remove: undoableRemove,
+    visible: <T,>(rows: T[]) => rows,
+  }),
+}));
 const promptFn = vi.fn();
 
 vi.mock("@/hooks/api/customer-tags", () => ({
@@ -459,52 +467,22 @@ describe("CustomerTags settings page", () => {
     expect(payload.triggersHandoff).toBe(false);
   });
 
-  it("Delete (from the row's ActionMenu) opens a confirmation prompt; confirming calls useDeleteCustomerTag with the tag id", async () => {
+  it("deletes a tag at once with Hoàn tác, without a confirm", async () => {
     useListMock.mockReturnValue({
       tags: [vipTag],
       isLoading: false,
     } as unknown as UseListReturn);
-    promptFn.mockResolvedValue(true);
 
     const user = userEvent.setup();
     render(<CustomerTags />);
+    await user.click(screen.getByRole("button", { name: "actions.delete" }));
 
-    const deleteButton = screen.getByRole("button", {
-      name: "actions.delete",
-    });
-    await user.click(deleteButton);
-
-    expect(promptFn).toHaveBeenCalledTimes(1);
-    const promptArgs = promptFn.mock.calls[0][0];
-    expect(promptArgs.variant).toBe("danger");
-
-    // promptFn is async; let the handler resume.
-    await Promise.resolve();
-    await Promise.resolve();
-
+    expect(promptFn).not.toHaveBeenCalled();
+    expect(undoableRemove).toHaveBeenCalledWith(
+      expect.objectContaining({ id: "tag-vip" }),
+    );
+    await undoableRemove.mock.calls[0][0].commit();
     expect(deleteMutateAsync).toHaveBeenCalledWith("tag-vip");
-  });
-
-  it("cancelling the delete prompt does NOT call useDeleteCustomerTag", async () => {
-    useListMock.mockReturnValue({
-      tags: [vipTag],
-      isLoading: false,
-    } as unknown as UseListReturn);
-    promptFn.mockResolvedValue(false);
-
-    const user = userEvent.setup();
-    render(<CustomerTags />);
-
-    const deleteButton = screen.getByRole("button", {
-      name: "actions.delete",
-    });
-    await user.click(deleteButton);
-
-    await Promise.resolve();
-    await Promise.resolve();
-
-    expect(promptFn).toHaveBeenCalledTimes(1);
-    expect(deleteMutateAsync).not.toHaveBeenCalled();
   });
 
   it("throws instead of offering to create a tag when loading fails", () => {

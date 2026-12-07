@@ -15,6 +15,7 @@ import {
 import { IUnansweredInboundRow } from '../../interfaces/message.interface';
 import { ConversationEntity } from '../entities/conversation.entity';
 import { MessageEntity, MessageReaction } from '../entities/message.entity';
+import { nextReactions } from '../../utils/message-reaction.util';
 
 export interface IMessageUpsertData {
     direction: ENUM_MESSAGE_DIRECTION;
@@ -374,26 +375,10 @@ export class MessageRepository extends DatabaseRepository<MessageEntity> {
             return null;
         }
 
-        const reactions = message.reactions ?? [];
-        const matchesEntry = (entry: MessageReaction) =>
-            entry.emoji === input.emoji &&
-            entry.actorType === input.actorType &&
-            entry.actorId === input.actorId;
-
-        if (input.action === 'react') {
-            if (!reactions.some(matchesEntry)) {
-                reactions.push({
-                    emoji: input.emoji,
-                    actorType: input.actorType,
-                    actorId: input.actorId,
-                    externalId: input.reactionExternalId,
-                    at: new Date().toISOString(),
-                });
-            }
-            message.reactions = reactions;
-        } else {
-            message.reactions = reactions.filter(entry => !matchesEntry(entry));
-        }
+        message.reactions = nextReactions(message.reactions ?? [], {
+            ...input,
+            at: new Date().toISOString(),
+        });
 
         await this.em.persistAndFlush(message);
         return message;

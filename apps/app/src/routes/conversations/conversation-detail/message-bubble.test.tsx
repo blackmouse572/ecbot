@@ -95,6 +95,7 @@ describe("MessageBubble reactions", () => {
           } as A
         }
         currentOperatorId="op-1"
+        canUnreact
       />,
     );
 
@@ -130,6 +131,7 @@ describe("MessageBubble reactions", () => {
           } as A
         }
         currentOperatorId="op-1"
+        canUnreact
         onReact={onReact}
       />,
     );
@@ -138,6 +140,72 @@ describe("MessageBubble reactions", () => {
     await user.click(thumbsChip);
 
     expect(onReact).toHaveBeenCalledWith("msg-1", "👍", "unreact");
+  });
+
+  it("treats another staff member's reaction as the page's own: clicking it takes it back", async () => {
+    const onReact = vi.fn();
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+
+    render(
+      <MessageBubble
+        message={
+          {
+            ...baseMessage,
+            reactions: [
+              {
+                emoji: "👍",
+                actorType: "operator",
+                actorId: "op-2",
+                at: "2026-01-01T00:00:01Z",
+              },
+            ],
+          } as A
+        }
+        currentOperatorId="op-1"
+        canUnreact
+        onReact={onReact}
+      />,
+    );
+
+    await user.click(screen.getByText("👍").closest("button")!);
+
+    expect(onReact).toHaveBeenCalledWith("msg-1", "👍", "unreact");
+  });
+
+  it("can't take back or change the page's reaction where the channel can't unreact (Zalo)", async () => {
+    const onReact = vi.fn();
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+
+    render(
+      <MessageBubble
+        message={
+          {
+            ...baseMessage,
+            reactions: [
+              {
+                emoji: "👍",
+                actorType: "operator",
+                actorId: "op-1",
+                at: "2026-01-01T00:00:01Z",
+              },
+            ],
+          } as A
+        }
+        currentOperatorId="op-1"
+        canReact
+        canUnreact={false}
+        onReact={onReact}
+      />,
+    );
+
+    expect(screen.getByText("👍").closest("button")).toBeNull();
+    await user.click(screen.getByText("👍"));
+    expect(onReact).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole("button", {
+        name: "conversations.reactions.addReaction",
+      }),
+    ).toBeNull();
   });
 
   it("opens the quick-react popup from the trigger, and reacting calls onReact", async () => {

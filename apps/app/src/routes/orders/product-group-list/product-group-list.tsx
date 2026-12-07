@@ -4,6 +4,7 @@ import {
   type ProductGroupGetResponseDto,
 } from "@/hooks/api/product-groups";
 import { useDataTable } from "@/hooks/use-data-table";
+import { useUndoableDelete } from "@/hooks/use-undoable-delete";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { LockClosedSolid, PlusMini } from "@medusajs/icons";
 import { Button, Container, Text } from "@medusajs/ui";
@@ -15,7 +16,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Outlet } from "react-router-dom";
 import { OrdersPageHeader } from "../components/orders-page-header";
 import { ORDER_CONSTANTS, PRODUCT_GROUP_QUERY_PARAMS } from "../constants";
-import { LearnedCycleCell } from "./learned-cycle-cell";
+import { CycleCell } from "./cycle-cell";
 import { ProductGroupRowActions } from "./product-group-row-actions";
 
 const columnHelper = createColumnHelper<ProductGroupGetResponseDto>();
@@ -26,21 +27,25 @@ export const ProductGroupList = () => {
   const { workspaceSlug } = useWorkspaceParams();
   const raw = useQueryParams(PRODUCT_GROUP_QUERY_PARAMS);
 
-  const { groups, count, isLoading, isError, error } = useProductGroups(
-    workspaceSlug,
-    {
-      perPage: ORDER_CONSTANTS.PAGE_SIZE,
-      page: raw.page ? Number(raw.page) : 1,
-      search: raw.search || undefined,
-      // The order and customer counts are opt-in; only this tab shows them.
-      withStats: true,
-    },
-  );
+  const { visible } = useUndoableDelete();
+  const {
+    groups: allGroups,
+    count,
+    isLoading,
+    isError,
+    error,
+  } = useProductGroups(workspaceSlug, {
+    perPage: ORDER_CONSTANTS.PAGE_SIZE,
+    page: raw.page ? Number(raw.page) : 1,
+    search: raw.search || undefined,
+    // The order and customer counts are opt-in; only this tab shows them.
+    withStats: true,
+  });
 
   const columns = useColumns();
 
   const { table } = useDataTable({
-    data: groups,
+    data: visible(allGroups),
     columns,
     count,
     enablePagination: true,
@@ -97,12 +102,6 @@ export const ProductGroupList = () => {
   );
 };
 
-const Days = ({ days }: { days: number }) => {
-  const { t } = useTranslation();
-
-  return <>{t("orders.groups.days", { count: days })}</>;
-};
-
 const useColumns = () => {
   const { t, i18n } = useTranslation();
 
@@ -116,54 +115,9 @@ const useColumns = () => {
         ),
       }),
       columnHelper.display({
-        id: "repurchaseDays",
-        header: () => (
-          <span className="block text-right">
-            {t("orders.groups.columns.inUse")}
-          </span>
-        ),
-        cell: ({ row }) => (
-          <span className="block text-right tabular-nums">
-            {row.original.repurchaseDays ? (
-              <span className="txt-compact-medium-plus">
-                <Days days={row.original.repurchaseDays} />
-              </span>
-            ) : (
-              <span className="txt-compact-small text-ui-fg-muted">
-                {t("orders.groups.none")}
-              </span>
-            )}
-          </span>
-        ),
-      }),
-      columnHelper.display({
-        id: "defaultRepurchaseDays",
-        header: () => (
-          <span className="block text-right">
-            {t("orders.groups.columns.yours")}
-          </span>
-        ),
-        cell: ({ row }) => (
-          <span className="txt-compact-small block text-right tabular-nums">
-            {row.original.defaultRepurchaseDays ? (
-              <span className="text-ui-fg-subtle">
-                <Days days={row.original.defaultRepurchaseDays} />
-              </span>
-            ) : (
-              <Link
-                to={`${row.original.id}/edit`}
-                className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
-              >
-                {t("orders.groups.setCycle")}
-              </Link>
-            )}
-          </span>
-        ),
-      }),
-      columnHelper.display({
-        id: "learnedRepurchaseDays",
-        header: () => t("orders.groups.columns.learned"),
-        cell: ({ row }) => <LearnedCycleCell group={row.original} />,
+        id: "cycle",
+        header: () => t("orders.groups.columns.cycle"),
+        cell: ({ row }) => <CycleCell group={row.original} />,
       }),
       columnHelper.display({
         id: "confirmedOrders",

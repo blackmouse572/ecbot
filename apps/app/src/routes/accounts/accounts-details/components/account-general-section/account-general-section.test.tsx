@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 const prompt = vi.fn(async () => true);
 const unlink = vi.fn(async () => undefined);
+const setPaused = vi.fn();
 
 vi.mock("@medusajs/ui", async () => {
   const actual =
@@ -36,6 +37,7 @@ vi.mock("@repo/ui/common-components", () => ({
 
 vi.mock("@/hooks/api/accounts", () => ({
   useUnLinkAccount: () => ({ mutateAsync: unlink }),
+  useUpdateRepliesPaused: () => ({ mutate: setPaused, isPending: false }),
 }));
 
 import { AccountGeneralSection } from "./account-general-section";
@@ -74,5 +76,51 @@ describe("AccountGeneralSection", () => {
       expect(screen.getByText("channel-list")).toBeInTheDocument(),
     );
     expect(unlink).toHaveBeenCalledWith("acc-1");
+  });
+
+  const renderSection = (item: object) =>
+    render(
+      <MemoryRouter initialEntries={["/acme/accounts/acc-1"]}>
+        <Routes>
+          <Route
+            path="/:workspaceSlug/accounts/:id"
+            element={
+              <AccountGeneralSection
+                item={
+                  {
+                    id: "acc-1",
+                    name: "Shop",
+                    link: "",
+                    status: "ACTIVE",
+                    ...item,
+                  } as never
+                }
+              />
+            }
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+  it("switches the bot off on the channel", () => {
+    renderSection({ repliesPaused: false });
+
+    const toggle = screen.getByRole("switch", { name: "Active" });
+    expect(toggle).toBeChecked();
+    fireEvent.click(toggle);
+
+    expect(setPaused).toHaveBeenCalledWith(true, expect.anything());
+  });
+
+  it("shows a paused channel switched off", () => {
+    renderSection({ repliesPaused: true });
+
+    expect(screen.getByRole("switch", { name: "Active" })).not.toBeChecked();
+  });
+
+  it("has no switch on a channel that is not connected", () => {
+    renderSection({ status: "INACTIVE" });
+
+    expect(screen.queryByRole("switch")).toBeNull();
   });
 });

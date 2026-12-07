@@ -30,6 +30,7 @@ import type { FileUIPart } from "ai";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { toFile } from "@/components/ai-chat/file-part";
+import { flattenMessagePages } from "@/libs/flatten-message-pages";
 import { useWorkspace } from "./workspace";
 
 export type ConversationStatus = "OPEN" | "RESOLVED";
@@ -275,11 +276,11 @@ export const useConversation = (id: string | undefined) => {
   };
 };
 
-type MessagePage = {
+interface MessagePage {
   data: MessageGetResponseDto[];
   page: number;
   total: number;
-};
+}
 
 export const useConversationMessages = (id: string | undefined) => {
   const { workspace } = useWorkspace();
@@ -314,13 +315,12 @@ export const useConversationMessages = (id: string | undefined) => {
   });
 
   // Pages come newest-first (page 1 = newest 50). Older pages are fetched via
-  // `fetchNextPage` on scroll-to-top, so reverse page order to render them
-  // above newer ones — oldest at the top, newest at the bottom (#245).
-  const messages =
-    query.data?.pages
-      .slice()
-      .reverse()
-      .flatMap((p) => p.data) ?? [];
+  // `fetchNextPage` on scroll-to-top and render above newer ones: oldest at
+  // the top, newest at the bottom (#245).
+  const messages = useMemo(
+    () => flattenMessagePages(query.data?.pages),
+    [query.data],
+  );
 
   return { ...query, messages };
 };
@@ -571,15 +571,10 @@ export const useReactToMessage = (
               data: page.data.map((m) => {
                 if (m.id !== variables.messageId) return m;
                 const reactions = m.reactions ?? [];
-                // Drop the operator's existing reaction with this emoji first
-                // (covers both the unreact case and re-reacting cleanly).
+                // The account holds one reaction, whichever operator added
+                // it: drop it first, for unreact and for a new reaction.
                 const withoutMine = reactions.filter(
-                  (r) =>
-                    !(
-                      r.actorType === "operator" &&
-                      r.actorId === currentOperatorId &&
-                      r.emoji === variables.emoji
-                    ),
+                  (r) => r.actorType !== "operator",
                 );
                 return {
                   ...m,

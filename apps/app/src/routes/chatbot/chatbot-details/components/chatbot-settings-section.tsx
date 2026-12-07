@@ -1,5 +1,5 @@
-import { useUpdateChatbot } from "@/hooks/api";
-import { Badge, Container, Switch, Text } from "@medusajs/ui";
+import { useChatbotModels } from "@/hooks/api/chatbot";
+import { Badge, Container, Text } from "@medusajs/ui";
 import type { ChatbotGetDetailResponseDto } from "@repo/client";
 import { SectionRow } from "@repo/ui/common-components";
 import type { FC } from "react";
@@ -10,36 +10,27 @@ import { ChatbotSectionHeader } from "./chatbot-section-header";
 
 type ChatbotSettingsSectionProps = { item: ChatbotGetDetailResponseDto };
 
-/** Chatbot flags the card flips straight from its rows. */
-type ToggleableField = "typingIndicator" | "autoRead" | "guardrailEnabled";
+/** Chatbot flags the card reads out as On or Off. */
+type FlagField = "typingIndicator" | "autoRead" | "guardrailEnabled";
 
 /**
- * The switches owners reach for, in plain rows, plus the handoff and
- * follow-up rules; everything else is one Edit away.
+ * The flags owners look for, in plain read-only rows, plus the handoff and
+ * follow-up rules and the model; Edit changes any of them.
  */
 export const ChatbotSettingsSection: FC<ChatbotSettingsSectionProps> = ({
   item,
 }) => {
   const { t } = useTranslation();
-  const update = useUpdateChatbot();
+  const { models } = useChatbotModels();
+  // The id until the list loads, or for a model no longer offered.
+  const model =
+    models.find((m) => m.id === item.modelTextName)?.name ?? item.modelTextName;
 
-  // The update merges, so a switch sends only the field it flips.
-  const toggleRow = (field: ToggleableField, title: string) => (
+  const flagRow = (field: FlagField, title: string) => (
     <SectionRow
       key={field}
       title={title}
-      value={
-        <div className="flex w-full justify-end">
-          <Switch
-            aria-label={title}
-            checked={item[field] ?? false}
-            disabled={update.isPending}
-            onCheckedChange={(checked) =>
-              update.mutate({ id: item.id, body: { [field]: checked } })
-            }
-          />
-        </div>
-      }
+      value={item[field] ? t("general.on") : t("general.off")}
     />
   );
   const notSet = (
@@ -56,9 +47,9 @@ export const ChatbotSettingsSection: FC<ChatbotSettingsSectionProps> = ({
           <ChatbotSectionEditButton to={CHATBOT_EDIT_SECTIONS.settings.path} />
         }
       />
-      {toggleRow("typingIndicator", t("chatbot.create.typingIndicator.label"))}
-      {toggleRow("autoRead", t("chatbot.create.autoRead.label"))}
-      {toggleRow("guardrailEnabled", t("chatbot.create.guardrailEnabled"))}
+      {flagRow("typingIndicator", t("chatbot.create.typingIndicator.label"))}
+      {flagRow("autoRead", t("chatbot.create.autoRead.label"))}
+      {flagRow("guardrailEnabled", t("chatbot.create.guardrailEnabled"))}
       <SectionRow
         title={t("chatbot.create.handoffKeywords")}
         value={
@@ -83,10 +74,7 @@ export const ChatbotSettingsSection: FC<ChatbotSettingsSectionProps> = ({
           )
         }
       />
-      <SectionRow
-        title={t("chatbot.create.model")}
-        value={item.modelTextName}
-      />
+      <SectionRow title={t("chatbot.create.model")} value={model} />
     </Container>
   );
 };
