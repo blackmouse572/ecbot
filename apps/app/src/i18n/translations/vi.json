@@ -4393,8 +4393,8 @@
       "chooseChannel": "Chọn kênh"
     },
     "sends": {
-      "navTitle": "Đã gửi",
-      "title": "Đã gửi",
+      "navTitle": "Chiến dịch",
+      "title": "Chiến dịch",
       "columns": {
         "name": "Chiến dịch",
         "stage": "Giai đoạn",
@@ -4411,7 +4411,7 @@
         "OFF": "Đã tắt tự gửi",
         "ONCE": "Gửi 1 lần"
       },
-      "noRecordsTitle": "Chưa có lần gửi nào",
+      "noRecordsTitle": "Chưa có chiến dịch nào",
       "noRecordsMessage": "Gửi tin đầu tiên từ Việc nên làm ở trang Tổng quan.",
       "openOverview": "Mở Tổng quan",
       "summary": {

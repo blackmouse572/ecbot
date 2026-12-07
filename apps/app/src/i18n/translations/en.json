@@ -4384,8 +4384,8 @@
       "chooseChannel": "Choose a channel"
     },
     "sends": {
-      "navTitle": "Sent",
-      "title": "Sent",
+      "navTitle": "Campaigns",
+      "title": "Campaigns",
       "columns": {
         "name": "Campaign",
         "stage": "Stage",
@@ -4402,7 +4402,7 @@
         "OFF": "Auto-send off",
         "ONCE": "Sent once"
       },
-      "noRecordsTitle": "Nothing sent yet",
+      "noRecordsTitle": "No campaigns yet",
       "noRecordsMessage": "Send your first message from To do on the Overview page.",
       "openOverview": "Open Overview",
       "summary": {
