@@ -10,6 +10,8 @@ export const TOOL_STATUS_COLOR: Record<
 
 export const TOOL_CONSTANTS = {
   PAGE_SIZE: 20,
+  /** Runs per page on a tool's own page. */
+  RUNS_PAGE_SIZE: 10,
 } as const;
 
 export const TOOL_QUERY_PARAMS = [

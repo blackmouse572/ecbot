@@ -1,34 +1,41 @@
 import type { ToolActivityResponseDto } from "@repo/client";
-import { useDate } from "@/hooks/use-date";
+import { useToolRuns, type ToolRunResponseDto } from "@/hooks/api/tools";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
-import { ChatbotNameCell } from "@/routes/chatbot/chatbot-list/components/chatbot-list-table";
-import { Container, Heading, StatusBadge, Text } from "@medusajs/ui";
-import type { FC } from "react";
+import { Container, Heading, Table, Text } from "@medusajs/ui";
+import { useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
-import { ROUTES } from "../../../constants";
-import { TOOL_RUN_STATUS } from "../../constants";
+import { TOOL_CONSTANTS } from "../../constants";
+import { ToolRunDialog } from "./tool-run-dialog";
+import { ToolRunRow } from "./tool-run-row";
 
 type Props = {
+  toolId: string;
   activity?: ToolActivityResponseDto;
   /** Agent names by id, for the agent that made each run. */
   agentNames: Map<string, string>;
 };
 
-/** What the bot asked the tool, short: "ma_don: DH-261205, sdt: 0903…". */
-const argsText = (args: Record<string, unknown>) =>
-  Object.entries(args)
-    .map(([key, value]) =>
-      typeof value === "object" ? key : `${key}: ${String(value)}`,
-    )
-    .join(", ");
+const PAGE_SIZE = TOOL_CONSTANTS.RUNS_PAGE_SIZE;
 
-/** The tool's newest runs, so owners see it works before any settings. */
-export const ToolRunsSection: FC<Props> = ({ activity, agentNames }) => {
+/** The tool's runs, newest first, a page at a time; a run opens its details,
+ * so owners see it works before any settings. */
+export const ToolRunsSection: FC<Props> = ({
+  toolId,
+  activity,
+  agentNames,
+}) => {
   const { t } = useTranslation();
-  const { getShortDate } = useDate();
   const { workspaceSlug } = useWorkspaceParams();
+  const [pageIndex, setPageIndex] = useState(0);
+  const [open, setOpen] = useState<ToolRunResponseDto | null>(null);
+  const { runs, count, isLoading, isError } = useToolRuns(
+    workspaceSlug,
+    toolId,
+    pageIndex + 1,
+    PAGE_SIZE,
+  );
   const stats = activity?.stats;
+  const pageCount = Math.ceil(count / PAGE_SIZE);
 
   return (
     <Container className="divide-y p-0">
@@ -43,52 +50,49 @@ export const ToolRunsSection: FC<Props> = ({ activity, agentNames }) => {
           </Text>
         )}
       </div>
-      {activity && activity.recent.length === 0 && (
+      {isError && (
+        <Text size="small" className="text-ui-fg-error px-6 py-4">
+          {t("tools.details.runs.failed")}
+        </Text>
+      )}
+      {!isLoading && !isError && count === 0 && (
         <Text size="small" className="text-ui-fg-muted px-6 py-4">
           {t("tools.details.runs.empty")}
         </Text>
       )}
-      {activity?.recent.map((run) => {
-        const status = TOOL_RUN_STATUS[run.status];
-        const row = (
-          <>
-            <Text size="small" className="text-ui-fg-subtle w-24 shrink-0">
-              {getShortDate(run.createdAt)}
-            </Text>
-            <div className="flex min-w-0 flex-1 flex-col gap-y-0.5">
-              <ChatbotNameCell name={agentNames.get(run.chatbotId) ?? ""} />
-              <Text
-                size="small"
-                className="text-ui-fg-subtle truncate"
-                title={run.errorMessage ?? argsText(run.inputArgs)}
-              >
-                {run.status === "SUCCESS"
-                  ? argsText(run.inputArgs)
-                  : (run.errorMessage ?? argsText(run.inputArgs))}
-              </Text>
-            </div>
-            <StatusBadge color={status.color} className="shrink-0">
-              {t(`tools.test.result.${status.label}`)}
-            </StatusBadge>
-          </>
-        );
-        const className = "flex items-center gap-x-4 px-6 py-3";
-
-        return run.conversationId ? (
-          <Link
-            key={run.id}
-            to={`/${workspaceSlug}/${ROUTES.Conversations}/${run.conversationId}`}
-            aria-label={t("tools.details.runs.openConversation")}
-            className={`${className} hover:bg-ui-bg-base-hover outline-none focus-visible:bg-ui-bg-base-hover`}
-          >
-            {row}
-          </Link>
-        ) : (
-          <div key={run.id} className={className}>
-            {row}
-          </div>
-        );
-      })}
+      {runs.map((run) => (
+        <ToolRunRow
+          key={run.id}
+          run={run}
+          agentName={agentNames.get(run.chatbotId) ?? ""}
+          onOpen={() => setOpen(run)}
+        />
+      ))}
+      {pageCount > 1 && (
+        <Table.Pagination
+          className="[&_p]:whitespace-nowrap"
+          count={count}
+          pageSize={PAGE_SIZE}
+          pageIndex={pageIndex}
+          pageCount={pageCount}
+          canPreviousPage={pageIndex > 0}
+          canNextPage={pageIndex + 1 < pageCount}
+          previousPage={() => setPageIndex((page) => page - 1)}
+          nextPage={() => setPageIndex((page) => page + 1)}
+          translations={{
+            of: t("general.of"),
+            results: t("general.results"),
+            pages: t("general.pages"),
+            prev: t("general.prev"),
+            next: t("general.next"),
+          }}
+        />
+      )}
+      <ToolRunDialog
+        run={open}
+        agentName={open ? (agentNames.get(open.chatbotId) ?? "") : ""}
+        onClose={() => setOpen(null)}
+      />
     </Container>
   );
 };

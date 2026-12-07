@@ -3234,11 +3234,24 @@
         "discoveredActionsEmptyHint": "Actions show up here once the MCP server connects."
       },
       "runs": {
-        "title": "Recent runs",
+        "title": "Runs",
         "summary_one": "7 days: {{count}} run, {{failed}} failed",
         "summary_other": "7 days: {{count}} runs, {{failed}} failed",
         "empty": "No runs in the last 7 days.",
-        "openConversation": "Open conversation"
+        "openConversation": "Open conversation",
+        "failed": "Couldn't load the runs. Reload the page to try again."
+      },
+      "run": {
+        "title": "Run details",
+        "description": "When it ran, the agent, what the bot sent and the result.",
+        "at": "At",
+        "agent": "Agent",
+        "result": "Result",
+        "duration": "Duration",
+        "seconds": "{{value}} s",
+        "error": "Error",
+        "sent": "Bot sent",
+        "sentNothing": "The bot sent nothing."
       },
       "agents": {
         "title": "Agents using this tool",

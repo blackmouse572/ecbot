@@ -65,8 +65,12 @@ export function ToolDetail() {
         item={tool}
         onTest={isHttp ? () => setTesting(true) : undefined}
       />
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[3fr_2fr]">
-        <ToolRunsSection activity={activity} agentNames={agentNames} />
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[3fr_2fr]">
+        <ToolRunsSection
+          toolId={toolId}
+          activity={activity}
+          agentNames={agentNames}
+        />
         <ToolAgentsSection
           toolId={tool.id}
           agents={agents}

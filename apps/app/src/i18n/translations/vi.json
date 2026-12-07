@@ -3252,11 +3252,24 @@
         "discoveredActionsEmptyHint": "Các action sẽ hiện ở đây khi máy chủ MCP kết nối thành công."
       },
       "runs": {
-        "title": "Lần chạy gần đây",
+        "title": "Các lần chạy",
         "summary_one": "7 ngày: {{count}} lần, {{failed}} lỗi",
         "summary_other": "7 ngày: {{count}} lần, {{failed}} lỗi",
         "empty": "Chưa chạy lần nào trong 7 ngày qua.",
-        "openConversation": "Mở hội thoại"
+        "openConversation": "Mở hội thoại",
+        "failed": "Không tải được các lần chạy. Tải lại trang để thử lại."
+      },
+      "run": {
+        "title": "Chi tiết lần chạy",
+        "description": "Lúc chạy, agent, thông tin bot gửi và kết quả.",
+        "at": "Lúc",
+        "agent": "Agent",
+        "result": "Kết quả",
+        "duration": "Thời gian chạy",
+        "seconds": "{{value}} giây",
+        "error": "Lỗi",
+        "sent": "Bot gửi",
+        "sentNothing": "Bot không gửi thông tin nào."
       },
       "agents": {
         "title": "Agent dùng công cụ này",

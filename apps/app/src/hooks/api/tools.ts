@@ -17,8 +17,10 @@ import {
   chatbotToolWorkspaceControllerEnableV1,
   chatbotToolWorkspaceControllerDisableV1,
   toolWorkspaceControllerActivityV1,
+  toolWorkspaceControllerRunsV1,
   chatbotToolWorkspaceControllerUpdateActionsV1,
   type ToolListResponseDto,
+  type ToolInvocationResponseDto as ToolRunResponseDto,
   type ToolResponseDto,
   type ToolWorkspaceControllerListV1Response,
   type ToolWorkspaceControllerGetV1Response,
@@ -36,7 +38,7 @@ import {
   type ComposioToolkitAccessResponseDto,
 } from "@repo/client";
 
-export type { ComposioToolkitAccessResponseDto };
+export type { ComposioToolkitAccessResponseDto, ToolRunResponseDto };
 import {
   queryOptions,
   useInfiniteQuery,
@@ -59,6 +61,8 @@ export const toolsQueryKeys = {
   chatbotInvocations: (chatbotId: string) =>
     [TOOLS_QUERY_KEY, "chatbot", chatbotId, "invocations"] as const,
   activity: (toolId: string) => [TOOLS_QUERY_KEY, "activity", toolId] as const,
+  runs: (toolId: string, page: number) =>
+    [TOOLS_QUERY_KEY, "runs", toolId, page] as const,
 };
 
 // Mirrors apps/api ToolInvocationResponseDto. Kept inline until the generated
@@ -629,7 +633,7 @@ export const useDisableToolOnChatbot = (
   };
 };
 
-/** The tool page's last 7 days of runs and the agents that have it on. */
+/** The tool page's run counts over 7 days and the agents that have it on. */
 export const useToolActivity = (workspace: string, toolId: string) => {
   const { data, ...rest } = useQuery({
     queryKey: toolsQueryKeys.activity(toolId),
@@ -641,6 +645,33 @@ export const useToolActivity = (workspace: string, toolId: string) => {
   });
 
   return { ...rest, activity: data };
+};
+
+/** One page of the tool's runs, newest first; keeps the last page on screen
+ * while the next one loads. */
+export const useToolRuns = (
+  workspace: string,
+  toolId: string,
+  page: number,
+  perPage: number,
+) => {
+  const { data, ...rest } = useQuery({
+    queryKey: toolsQueryKeys.runs(toolId, page),
+    queryFn: () =>
+      toolWorkspaceControllerRunsV1({
+        path: { workspace, toolId } as never,
+        query: { page, perPage },
+      }).then((res) => res.data),
+    enabled: !!toolId,
+    placeholderData: (previous) => previous,
+  });
+
+  return {
+    ...rest,
+    // The paging envelope types its rows loosely; they are tool runs.
+    runs: (data?.data ?? []) as ToolRunResponseDto[],
+    count: data?._metadata?.pagination?.total ?? 0,
+  };
 };
 
 /** Turns the tool on or off for one agent, from the tool's own page. */
