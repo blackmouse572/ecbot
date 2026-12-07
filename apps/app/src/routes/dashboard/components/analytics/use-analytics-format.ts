@@ -19,5 +19,7 @@ export function useAnalyticsFormat() {
     share: (v: number, total: number) =>
       `${total ? Math.round((v / total) * 100) : 0}%`,
     decimal: (v: number) => decimal.format(v),
+    /** A change with its sign: "+96", "-1,1". */
+    signed: (v: number) => `${v > 0 ? "+" : ""}${decimal.format(v)}`,
   };
 }

@@ -32,6 +32,9 @@ export const OverviewHealth: FC<OverviewHealthProps> = ({
           current={overview?.health.optOuts}
           previous={overview?.health.optOutsPrevious}
           format={f.number}
+          formatChange={(diff) =>
+            t("general.changeVsPrevious", { value: f.signed(diff) })
+          }
           hint={t("marketing.overview.period", { days })}
           lowerIsBetter
           isLoading={isLoading}

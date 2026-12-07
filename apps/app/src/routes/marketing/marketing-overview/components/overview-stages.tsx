@@ -63,6 +63,9 @@ export const OverviewStages: FC<OverviewStagesProps> = ({
             current={card.current}
             previous={card.previous}
             format={f.number}
+            formatChange={(diff) =>
+              t("general.changeVsPrevious", { value: f.signed(diff) })
+            }
             hint={card.hint}
             lowerIsBetter={card.stage === "DORMANT"}
             isLoading={isLoading}

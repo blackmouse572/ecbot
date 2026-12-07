@@ -1288,8 +1288,7 @@
       "stats": {
         "conversations": "Conversations (7 days)",
         "botResolved": "Answered without help",
-        "handedOver": "Handed to your team",
-        "lastWeek": "Last week: {{value}}"
+        "handedOver": "Handed to your team"
       },
       "nextSteps": {
         "title": "What to do next",
@@ -2140,7 +2139,8 @@
     "unlink": "Unlink",
     "connectChannel": "Connect a channel",
     "send": "Send",
-    "done": "Done"
+    "done": "Done",
+    "undo": "Undo"
   },
   "general": {
     "notSet": "Not set",
@@ -2186,7 +2186,12 @@
     "loadFailed": "Couldn't load this. Try again later.",
     "typeToConfirm": "Type {val} to confirm:",
     "yesterdayAt": "Yesterday {{time}}",
-    "tomorrowAt": "Tomorrow {{time}}"
+    "tomorrowAt": "Tomorrow {{time}}",
+    "changePoints": "{{value}} pts",
+    "changeVsLastWeek": "{{value}} vs last week",
+    "changeVsPrevious": "{{value}} vs previous period",
+    "on": "On",
+    "off": "Off"
   },
   "fields": {
     "name": "Name",
@@ -2256,7 +2261,16 @@
     "forbiddenTitle": "Forbidden",
     "forbiddenMessage": "You do not have permission to access this resource.",
     "defaultTitle": "An error occurred",
-    "defaultMessage": "An unexpected error occurred. Please try again later."
+    "defaultMessage": "An unexpected error occurred. Please try again later.",
+    "page": {
+      "notFoundTitle": "This page doesn't exist",
+      "notFoundMessage": "It may have been deleted, or the link is wrong. Other pages still work.",
+      "forbiddenTitle": "You can't open this page",
+      "forbiddenMessage": "Ask the workspace owner for access.",
+      "failedTitle": "This page didn't open",
+      "failedMessage": "The server didn't send it back. Your data is safe and other pages still work.",
+      "reference": "Error {{code}} · {{time}}"
+    }
   },
   "knowledgeBase": {
     "batch": {
@@ -3022,18 +3036,11 @@
         "createFailed": "Failed to create tag.",
         "updated": "Tag updated.",
         "updateFailed": "Failed to update tag.",
-        "deleted": "Tag deleted."
+        "deletedNamed": "Deleted tag \"{{name}}\"",
+        "deleteFailed": "Couldn't delete the tag. Please try again."
       },
       "errors": {
         "nameTaken": "A tag with this name already exists."
-      },
-      "delete": {
-        "confirm": {
-          "title": "Delete tag?",
-          "body": "This will remove the tag from all customers it was applied to.",
-          "confirm": "Delete",
-          "cancel": "Cancel"
-        }
       },
       "handoff": {
         "yes": "Yes",
@@ -3999,9 +4006,7 @@
       "needPairs_other": "{{count}} more repurchases needed",
       "howLearned": "Ecbot learns the cycle from the days between two purchases in the same group by one customer, taking the middle value once there are 5 or more repurchases. Until then it uses the number you set. Cancelled and unconfirmed orders do not count.",
       "delete": {
-        "title": "Delete group {{name}}?",
-        "description": "Items in orders keep their names but no longer belong to a group.",
-        "deleted": "Product group deleted"
+        "deletedNamed": "Deleted product group \"{{name}}\""
       },
       "form": {
         "editTitle": "Edit product group",
@@ -4462,7 +4467,8 @@
         "description": "The post will not go out.",
         "sentDescription": "It is removed from this list only. Where it was published, it stays on the channel.",
         "done": "Post deleted",
-        "failed": "The post could not be deleted. Please try again."
+        "failed": "The post could not be deleted. Please try again.",
+        "draftDone": "Draft deleted"
       },
       "noRecordsTitle": "No posts yet",
       "noRecordsMessage": "Posts you write or approve show up here, with each account's result.",

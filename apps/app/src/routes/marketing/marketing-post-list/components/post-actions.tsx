@@ -3,6 +3,7 @@ import {
   useRetryMarketingPost,
   type MarketingPostGetResponseDto,
 } from "@/hooks/api/marketing-posts";
+import { useUndoableDelete } from "@/hooks/use-undoable-delete";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ArrowPath, PencilSquare, Trash } from "@medusajs/icons";
 import { toast, usePrompt } from "@medusajs/ui";
@@ -34,7 +35,21 @@ export const PostActions: FC<Props> = ({ post }) => {
     }
   };
 
+  const { remove: removeUndoable } = useUndoableDelete();
+
   const handleDelete = async () => {
+    // A draft goes at once with Hoàn tác. A scheduled post could go out in
+    // those 10 seconds and a sent one stays on its channel, so they confirm.
+    if (post.status === "DRAFT") {
+      removeUndoable({
+        id: post.id,
+        message: t("marketing.posts.delete.draftDone"),
+        commit: () => remove.mutateAsync(post.id),
+        failedMessage: t("marketing.posts.delete.failed"),
+      });
+      return;
+    }
+
     const confirmed = await prompt({
       title: t("marketing.posts.delete.title"),
       description: t(

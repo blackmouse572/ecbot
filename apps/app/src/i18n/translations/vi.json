@@ -1521,8 +1521,7 @@
       "stats": {
         "conversations": "Hội thoại 7 ngày",
         "botResolved": "Tự trả lời hết",
-        "handedOver": "Chuyển cho nhân viên",
-        "lastWeek": "Tuần trước: {{value}}"
+        "handedOver": "Chuyển cho nhân viên"
       },
       "nextSteps": {
         "title": "Việc nên làm tiếp",
@@ -2211,7 +2210,12 @@
     "loadFailed": "Không tải được dữ liệu. Vui lòng thử lại sau.",
     "typeToConfirm": "Nhập {val} để xác nhận:",
     "yesterdayAt": "Hôm qua {{time}}",
-    "tomorrowAt": "Mai {{time}}"
+    "tomorrowAt": "Mai {{time}}",
+    "changePoints": "{{value}} điểm",
+    "changeVsLastWeek": "{{value}} so với tuần trước",
+    "changeVsPrevious": "{{value}} so với kỳ trước",
+    "on": "Bật",
+    "off": "Tắt"
   },
   "actions": {
     "edit": "Chỉnh sửa",
@@ -2242,7 +2246,8 @@
     "unlink": "Bỏ liên kết",
     "connectChannel": "Kết nối kênh",
     "send": "Gửi",
-    "done": "Xong"
+    "done": "Xong",
+    "undo": "Hoàn tác"
   },
   "fields": {
     "name": "Tên",
@@ -2291,7 +2296,16 @@
     "forbiddenTitle": "Bị cấm",
     "forbiddenMessage": "Bạn không có quyền truy cập vào tài nguyên này.",
     "defaultTitle": "Đã xảy ra lỗi",
-    "defaultMessage": "Đã xảy ra lỗi bất ngờ. Vui lòng thử lại sau."
+    "defaultMessage": "Đã xảy ra lỗi bất ngờ. Vui lòng thử lại sau.",
+    "page": {
+      "notFoundTitle": "Không tìm thấy trang này",
+      "notFoundMessage": "Có thể nó đã bị xóa hoặc đường dẫn bị sai. Các trang khác vẫn dùng bình thường.",
+      "forbiddenTitle": "Bạn không có quyền xem trang này",
+      "forbiddenMessage": "Nhờ chủ workspace cấp quyền cho bạn.",
+      "failedTitle": "Không mở được trang này",
+      "failedMessage": "Máy chủ chưa trả về nội dung. Dữ liệu của bạn không bị mất, các trang khác vẫn dùng bình thường.",
+      "reference": "Mã lỗi {{code}} · {{time}}"
+    }
   },
   "knowledgeBase": {
     "batch": {
@@ -3041,18 +3055,11 @@
         "createFailed": "Không thể tạo nhãn.",
         "updated": "Đã cập nhật nhãn.",
         "updateFailed": "Không thể cập nhật nhãn.",
-        "deleted": "Đã xóa nhãn."
+        "deletedNamed": "Đã xóa nhãn \"{{name}}\"",
+        "deleteFailed": "Chưa xóa được nhãn. Vui lòng thử lại."
       },
       "errors": {
         "nameTaken": "Đã tồn tại nhãn với tên này."
-      },
-      "delete": {
-        "confirm": {
-          "title": "Xóa nhãn?",
-          "body": "Thao tác này sẽ gỡ nhãn khỏi tất cả khách hàng đang được gắn.",
-          "confirm": "Xóa",
-          "cancel": "Hủy"
-        }
       },
       "handoff": {
         "yes": "Có",
@@ -4015,9 +4022,7 @@
       "needPairs_other": "Cần thêm {{count}} lần mua lại",
       "howLearned": "Ecbot học chu kỳ từ số ngày giữa hai lần mua cùng nhóm của một khách, lấy số ở giữa khi có từ 5 lần mua lại trở lên. Chưa đủ thì dùng số bạn đặt. Đơn hủy và đơn chờ xác nhận không được tính.",
       "delete": {
-        "title": "Xóa nhóm {{name}}?",
-        "description": "Sản phẩm trong các đơn vẫn giữ tên nhưng không còn thuộc nhóm nào.",
-        "deleted": "Đã xóa nhóm hàng"
+        "deletedNamed": "Đã xóa nhóm hàng \"{{name}}\""
       },
       "form": {
         "editTitle": "Sửa nhóm hàng",
@@ -4471,7 +4476,8 @@
         "description": "Bài sẽ không được đăng.",
         "sentDescription": "Bài chỉ bị xóa khỏi danh sách này. Ở kênh đã đăng, bài vẫn còn.",
         "done": "Đã xóa bài",
-        "failed": "Chưa xóa được bài. Vui lòng thử lại."
+        "failed": "Chưa xóa được bài. Vui lòng thử lại.",
+        "draftDone": "Đã xóa bài nháp"
       },
       "noRecordsTitle": "Chưa có bài đăng",
       "noRecordsMessage": "Bài bạn viết hoặc duyệt sẽ hiện ở đây, kèm kết quả từng tài khoản.",
