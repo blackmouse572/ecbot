@@ -6880,6 +6880,10 @@ export type CustomerGetResponseDto = {
      */
     conversationCount?: number;
     /**
+     * Newest message in any of the customer conversations ("Lần nhắn cuối"); list only
+     */
+    lastMessageAt?: string | null;
+    /**
      * Distinct channel (account) types the customer talked on. Present on list responses only.
      */
     channels?: Array<string>;
@@ -6937,6 +6941,10 @@ export type CustomerWorkspaceGetResponseDto = {
      * Number of conversations this customer has. Present on list responses only.
      */
     conversationCount?: number;
+    /**
+     * Newest message in any of the customer conversations ("Lần nhắn cuối"); list only
+     */
+    lastMessageAt?: string | null;
     /**
      * Distinct channel (account) types the customer talked on. Present on list responses only.
      */
