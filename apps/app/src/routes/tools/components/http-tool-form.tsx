@@ -1,5 +1,5 @@
 import { NoteTextarea } from "@/components/common/note-textarea";
-import { Badge, Button, Input, Select } from "@medusajs/ui";
+import { Badge, Button, Input, Select, clx } from "@medusajs/ui";
 import { Form } from "@repo/ui/common-components";
 import {
   useImperativeHandle,
@@ -15,6 +15,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { HeadersEditor, type HeadersEditorMode } from "./headers-editor";
 import { HttpRequestPreview } from "./http-request-preview";
 import { PathVariablesFields } from "./path-variables-fields";
+import { HttpToolTestStep } from "./http-tool-test-step";
 import { buildTestArgs, missingPathVariables } from "./test-args";
 import { rowsToSchemaPayload } from "./http-tool-payload";
 import {
@@ -200,6 +201,11 @@ export const HttpToolForm: FC<HttpToolFormProps> = ({
     }
     setTestTried(true);
     if (missingPathVariables(httpUrl, parsedArgs).length > 0) return;
+    await runTest(parsedArgs);
+  };
+
+  const runTest = async (parsedArgs: Record<string, unknown>) => {
+    if (!onTest) return;
     // getValues() yields the raw input type, so the config has to be parsed
     // into the same coerced payload a submit would send. `httpToolTestSchema`
     // relaxes name/description — an unnamed draft is still testable.
@@ -438,7 +444,10 @@ export const HttpToolForm: FC<HttpToolFormProps> = ({
       <form
         id={id}
         onSubmit={handleSubmit}
-        className="flex flex-col gap-y-6 w-full max-w-[720px]"
+        className={clx(
+          "flex w-full flex-col gap-y-6",
+          step === "test" ? "max-w-[1040px]" : "max-w-[720px]",
+        )}
       >
         {step && <StepHeading step={step} method={httpMethod} url={httpUrl} />}
         {show("about") && (
@@ -574,7 +583,18 @@ export const HttpToolForm: FC<HttpToolFormProps> = ({
           </>
         )}
 
-        {show("test") && (
+        {step === "test" && onTest && (
+          <HttpToolTestStep
+            method={httpMethod}
+            url={httpUrl}
+            rows={schemaRows}
+            isTesting={isTesting}
+            result={testResult}
+            onRun={runTest}
+          />
+        )}
+
+        {!step && (
           <>
             {onTest && (
               <div className="flex flex-col gap-y-3 rounded-md border border-ui-border-base bg-ui-bg-subtle p-4">
