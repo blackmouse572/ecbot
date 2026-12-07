@@ -5,7 +5,13 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("react-i18next", async () => {
   const actual =
     await vi.importActual<typeof import("react-i18next")>("react-i18next");
-  return { ...actual, useTranslation: () => ({ t: (key: string) => key }) };
+  return {
+    ...actual,
+    useTranslation: () => ({
+      t: (key: string) => key,
+      i18n: { language: "vi" },
+    }),
+  };
 });
 
 import { ProfileGeneralSection } from "./profile-general-section";
@@ -45,5 +51,16 @@ describe("ProfileGeneralSection", () => {
 
     expect(screen.getByText("profile.status.ACTIVE")).toBeInTheDocument();
     expect(screen.queryByText("ACTIVE")).not.toBeInTheDocument();
+  });
+
+  it("shows the sign-up time in the reader's own zone on a 24-hour clock", () => {
+    renderSection({ name: "Lan", signUpDate: "2026-11-16T00:30:00.000Z" });
+
+    const row = screen.getByText("profile.fields.signUpDate").nextSibling;
+    expect(row?.textContent).toMatch(/2026/);
+    expect(row?.textContent).not.toMatch(/AM|PM|UTC/);
+    expect(row?.textContent).toContain(
+      `${String(new Date("2026-11-16T00:30:00.000Z").getHours()).padStart(2, "0")}:30`,
+    );
   });
 });
