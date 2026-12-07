@@ -64,7 +64,7 @@ export function ToolWorkspaceActivityDoc(): MethodDecorator {
 export function ToolWorkspaceRunsDoc(): MethodDecorator {
     return applyDecorators(
         Doc({
-            summary: "a tool's runs, newest first, without their output",
+            summary: "a tool's runs, newest first, with input and output",
         }),
         DocAuth({
             xApiKey: true,

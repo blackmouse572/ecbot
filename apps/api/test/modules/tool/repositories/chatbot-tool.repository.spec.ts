@@ -45,3 +45,38 @@ describe('ChatbotToolRepository.countChatbotsByTools', () => {
         expect(counts.has('t2')).toBe(false);
     });
 });
+
+describe('ChatbotToolRepository workspace scoping', () => {
+    it('lists only agents of the tool workspace as using the tool', async () => {
+        const repo = new ChatbotToolRepository({} as any);
+        const find = jest
+            .spyOn(repo as any, 'find')
+            .mockResolvedValue([{ chatbot: { id: 'cb-1' } }]);
+
+        await expect(
+            repo.findEnabledChatbotIdsByToolId('t-1', 'ws-1')
+        ).resolves.toEqual(['cb-1']);
+
+        expect(find).toHaveBeenCalledWith({
+            tool: { id: 't-1' },
+            enabled: true,
+            deleted: false,
+            chatbot: { deleted: false, workspace: { id: 'ws-1' } },
+        });
+    });
+
+    it('checks a chatbot is a live agent of the workspace', async () => {
+        const count = jest.fn().mockResolvedValue(1);
+        const repo = new ChatbotToolRepository({ count } as any);
+
+        await expect(repo.isChatbotInWorkspace('cb-1', 'ws-1')).resolves.toBe(
+            true
+        );
+
+        expect(count).toHaveBeenCalledWith(expect.anything(), {
+            id: 'cb-1',
+            workspace: { id: 'ws-1' },
+            deleted: false,
+        });
+    });
+});
