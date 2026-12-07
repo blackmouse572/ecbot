@@ -46,9 +46,9 @@ export function AccountDetails() {
       >
         <TwoColumnPage.Main>
           <AccountGeneralSection item={account} />
+          <AccountWebsiteWidgetSection item={account} />
           <AccountSummarySection item={account} />
           <AccountApiChannelSection item={account} />
-          <AccountWebsiteWidgetSection item={account} />
           <AccountTelegramChannelSection item={account} />
         </TwoColumnPage.Main>
         <TwoColumnPage.Sidebar>

@@ -49,7 +49,7 @@ Create = `RouteFocusModal`, edit = `RouteDrawer` (from `@/components/modals`). A
 </important>
 
 <important if="you are building a list or table screen">
-Use `useDataTable` + `_DataTable` with `use-*-table-columns` / `-filters` / `-query` hooks. Follow the list shell in DESIGN.md ("Lists and tables"): title equals the sidebar label, one primary create button top right, "Thêm bộ lọc" left and search right, at most six columns at 1440px, row actions in a ⋯ last column. Read [references/table-list.md](references/table-list.md).
+Use `useDataTable` + `_DataTable` with `use-*-table-columns` / `-filters` / `-query` hooks. Follow the list shell in DESIGN.md ("Lists and tables"): title equals the sidebar label, one primary create button top right, "Thêm bộ lọc" left and search plus the sort button right (`orderBy`; column titles never sort, lint `ecbot-ui/no-column-header-sort`), at most six columns at 1440px, row actions in a ⋯ last column. Read [references/table-list.md](references/table-list.md).
 </important>
 
 <important if="you are showing a date or time">
@@ -73,6 +73,10 @@ Zod schema in `routes/<feature>/schemas.ts` + `zodResolver` + the `@repo/ui` `Fo
 - Reach for `@repo/ui` first, then `@medusajs/ui`. Style with `ui-` design tokens (`bg-ui-bg-base`, `text-ui-fg-subtle`, ...) and `clx` from `@medusajs/ui`.
 - Items sit inside their Group (`SelectItem` in `SelectGroup`, ...); custom triggers use `asChild` (Radix) or `render` (Base UI); every modal has a `Title` (`sr-only` is fine); `Button` shows pending state by composing `Spinner` + `disabled`.
 - Read [references/ui.md](references/ui.md) and [rules/composition.md](rules/composition.md).
+</important>
+
+<important if="you are showing code (embed snippet, JSON, request, tool input or output)">
+Use `CodeView` from `@repo/ui/components` with the language (`valueCode()` from `@/utils/value-code` for tool values). Never a bare `<pre>` or Medusa's `CodeBlock` (lint: `ecbot-ui/no-raw-code-block`). DESIGN.md, "Code".
 </important>
 
 <important if="you are adding a multi-line text field">

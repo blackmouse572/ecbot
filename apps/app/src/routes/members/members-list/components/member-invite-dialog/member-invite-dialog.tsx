@@ -1,129 +1,197 @@
-import { useWorkspace } from "@/hooks/api";
-import { IconButton, Kbd, Prompt, toast } from "@medusajs/ui";
+import { useInviteUser, useWorkspace } from "@/hooks/api";
+import { readApiError } from "@/libs/api-error";
+import { XMark } from "@medusajs/icons";
 import {
-  Command,
-  CommandEmpty,
-  CommandInput,
-  CommandList,
-} from "@repo/ui/components";
+  Button,
+  Heading,
+  IconButton,
+  Label,
+  Select,
+  Text,
+  toast,
+} from "@medusajs/ui";
 import { IconClipboard, IconClipboardCheckFilled } from "@tabler/icons-react";
-import { t } from "i18next";
-import type React from "react";
-import { useEffect, useState } from "react";
-import { useCopyToClipboard, useDebounceValue } from "usehooks-ts";
+import { Dialog } from "radix-ui";
+import { useState, type FC } from "react";
+import { useTranslation } from "react-i18next";
+import { useCopyToClipboard } from "usehooks-ts";
 import { useInvitableRoles } from "../../../hooks/use-invitable-roles";
-import { MemberInvitableList } from "./member-invitable-list";
-import { MemberInvitedList } from "./member-invited-list";
+import { useRoleLabel } from "../../../hooks/use-role-label";
+import { EmailChipsInput } from "./email-chips-input";
 
-const SEARCH_DEBOUNCE_MS = 500;
 const COPIED_FEEDBACK_MS = 2000;
 
-export const MemberInviteDialog = (
-  props: React.ComponentPropsWithoutRef<typeof Prompt>,
-) => {
-  const [query, setQuery] = useState("");
-  const [debouncedQuery] = useDebounceValue(query, SEARCH_DEBOUNCE_MS);
-  const [, copyToClipboard] = useCopyToClipboard();
-  const [justCopied, setJustCopied] = useState(false);
+type MemberInviteDialogProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
+/** Mời thành viên: a few emails and one role, then one invite each (S9). */
+export const MemberInviteDialog: FC<MemberInviteDialogProps> = ({
+  open,
+  onOpenChange,
+}) => (
+  <Dialog.Root open={open} onOpenChange={onOpenChange}>
+    <Dialog.Portal>
+      <Dialog.Overlay className="bg-ui-bg-overlay fixed inset-0 z-50" />
+      <Dialog.Content className="bg-ui-bg-base shadow-elevation-modal fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-32px)] w-[calc(100vw-32px)] max-w-[480px] -translate-1/2 flex-col overflow-hidden rounded-lg outline-none">
+        {open && <InviteForm onDone={() => onOpenChange(false)} />}
+      </Dialog.Content>
+    </Dialog.Portal>
+  </Dialog.Root>
+);
+
+const InviteForm: FC<{ onDone: () => void }> = ({ onDone }) => {
+  const { t } = useTranslation();
+  const roleLabel = useRoleLabel();
   const { workspace } = useWorkspace();
-  // New invites go out as Member; the role is changed on the invited row.
-  const { defaultRoleId } = useInvitableRoles();
+  const { roles, defaultRoleId } = useInvitableRoles();
+  const inviteUser = useInviteUser();
+  const [, copyToClipboard] = useCopyToClipboard();
+  const [emails, setEmails] = useState<string[]>([]);
+  const [roleId, setRoleId] = useState<string>();
+  const [sending, setSending] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const role = roleId ?? defaultRoleId;
+  const code = workspace?.invitationCode;
 
-  const isOpen = props.open === true;
-  const invitationCode = workspace?.invitationCode;
+  const send = async () => {
+    setSending(true);
+    const results = await Promise.all(
+      emails.map((invitedEmail) =>
+        inviteUser
+          .mutateAsync({ invitedEmail, roleId: role })
+          .then(() => null)
+          .catch((error: unknown) => ({
+            email: invitedEmail,
+            reason:
+              readApiError(error).message ??
+              t("errorBoundary.internalServerErrorMessage"),
+          })),
+      ),
+    );
+    setSending(false);
+    const failed = results.filter((result) => result !== null);
+    const sent = emails.length - failed.length;
 
-  const { onOpenChange } = props;
-
-  // Prompt is an alert dialog, which ignores outside taps, so close it ourselves.
-  useEffect(() => {
-    if (!isOpen) {
+    if (sent) {
+      toast.success(t("members.inviteMember.sent", { count: sent }));
+    }
+    if (!failed.length) {
+      onDone();
       return;
     }
-    const closeOnOutsidePress = (event: PointerEvent) => {
-      const target = event.target as Element | null;
-      if (
-        target &&
-        !target.closest('[role="alertdialog"], [data-sonner-toast]')
-      ) {
-        onOpenChange?.(false);
-      }
-    };
-    document.addEventListener("pointerdown", closeOnOutsidePress);
-    return () =>
-      document.removeEventListener("pointerdown", closeOnOutsidePress);
-  }, [isOpen, onOpenChange]);
+    // Keep only what did not go out, so it can be fixed and sent again.
+    setEmails(failed.map((item) => item.email));
+    failed.forEach((item) => toast.error(`${item.email}: ${item.reason}`));
+  };
 
-  const copyInvitationCode = () => {
-    if (!invitationCode) {
-      return;
-    }
-
-    copyToClipboard(invitationCode)
-      .then(() => {
-        toast.success(t("members.inviteMember.inviteCode.copySuccess"));
-        setJustCopied(true);
-        setTimeout(() => setJustCopied(false), COPIED_FEEDBACK_MS);
-      })
-      .catch((reason) => {
-        console.error("Failed to copy!", reason);
-      });
+  const copyCode = () => {
+    if (!code) return;
+    copyToClipboard(code).then(() => {
+      toast.success(t("members.inviteMember.inviteCode.copySuccess"));
+      setCopied(true);
+      setTimeout(() => setCopied(false), COPIED_FEEDBACK_MS);
+    });
   };
 
   return (
-    <Prompt {...props}>
-      <Prompt.Content className="max-w-full sm:max-w-3/5">
-        <Command shouldFilter={false}>
-          <CommandInput
+    <form
+      className="flex min-h-0 flex-col"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (emails.length && !sending) send();
+      }}
+    >
+      <div className="flex items-center justify-between gap-x-4 border-b px-6 py-4">
+        <Dialog.Title asChild>
+          <Heading level="h2">{t("members.inviteMember.title")}</Heading>
+        </Dialog.Title>
+        <Dialog.Description className="sr-only">
+          {t("members.inviteMember.title")}
+        </Dialog.Description>
+        <Dialog.Close asChild>
+          <IconButton
+            size="small"
+            variant="transparent"
+            type="button"
+            aria-label={t("actions.close")}
+          >
+            <XMark />
+          </IconButton>
+        </Dialog.Close>
+      </div>
+
+      <div className="flex flex-col gap-y-5 px-6 py-5">
+        <div className="flex flex-col gap-y-2">
+          <Label htmlFor="invite-emails" size="small" weight="plus">
+            {t("fields.email")}
+          </Label>
+          <EmailChipsInput
+            id="invite-emails"
+            value={emails}
+            onChange={setEmails}
             placeholder={t("members.inviteMember.placeholder")}
-            value={query}
-            onValueChange={setQuery}
           />
-          <CommandList>
-            <MemberInvitableList
-              enabled={isOpen}
-              search={debouncedQuery}
-              roleId={defaultRoleId}
-              onInvited={() => setQuery("")}
-            />
-            <MemberInvitedList enabled={isOpen} search={debouncedQuery} />
-            <CommandEmpty className="py-6 text-sm text-ui-fg-muted flex items-center justify-center w-full">
-              {t("general.noResultsMessage")}
-            </CommandEmpty>
-          </CommandList>
-        </Command>
-        <Prompt.Footer className="py-2 px-4 border-t bg-ui-bg-component flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-x-3 text-ui-fg-muted text-xs">
-            <span className="flex items-center gap-x-1">
-              <Kbd>esc</Kbd>
-              {t("members.inviteMember.keyHints.close")}
-            </span>
-            <span className="flex items-center gap-x-1">
-              <Kbd>↑</Kbd>
-              <Kbd>↓</Kbd>
-              {t("members.inviteMember.keyHints.move")}
-            </span>
-          </div>
-          <div className="flex items-center gap-x-2">
-            <p className="text-ui-fg-muted text-xs">
-              {t("members.inviteMember.inviteCode.title")}:
-              <span className="font-bold ml-2">{invitationCode}</span>
-            </p>
+        </div>
+        <div className="flex flex-col gap-y-2">
+          <Label id="invite-role" size="small" weight="plus">
+            {t("fields.role")}
+          </Label>
+          <Select value={role} onValueChange={setRoleId}>
+            <Select.Trigger aria-labelledby="invite-role">
+              <Select.Value />
+            </Select.Trigger>
+            <Select.Content>
+              {roles.map((item) => (
+                <Select.Item key={item.id} value={item.id}>
+                  {roleLabel(item).label}
+                </Select.Item>
+              ))}
+            </Select.Content>
+          </Select>
+        </div>
+        {code && (
+          <div className="flex items-center gap-x-1">
+            <Text size="small" className="text-ui-fg-subtle">
+              {t("members.inviteMember.inviteCode.title")}:{" "}
+              <span className="text-ui-fg-base txt-compact-small-plus">
+                {code}
+              </span>
+            </Text>
             <IconButton
               size="small"
               variant="transparent"
+              type="button"
               aria-label={t("members.inviteMember.inviteCode.copy")}
-              onClick={copyInvitationCode}
-              className={justCopied ? "text-ui-tag-green-icon" : ""}
+              onClick={copyCode}
+              className={copied ? "text-ui-tag-green-icon" : ""}
             >
-              {justCopied ? (
+              {copied ? (
                 <IconClipboardCheckFilled size={14} />
               ) : (
                 <IconClipboard size={14} />
               )}
             </IconButton>
           </div>
-        </Prompt.Footer>
-      </Prompt.Content>
-    </Prompt>
+        )}
+      </div>
+
+      <div className="flex justify-end gap-x-2 border-t px-6 py-4">
+        <Dialog.Close asChild>
+          <Button size="small" variant="secondary" type="button">
+            {t("actions.cancel")}
+          </Button>
+        </Dialog.Close>
+        <Button
+          size="small"
+          type="submit"
+          disabled={!emails.length}
+          isLoading={sending}
+        >
+          {t("members.inviteMember.send", { count: emails.length })}
+        </Button>
+      </div>
+    </form>
   );
 };

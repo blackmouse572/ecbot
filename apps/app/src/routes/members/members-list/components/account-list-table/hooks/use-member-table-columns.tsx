@@ -1,7 +1,5 @@
 import { headerLabel } from "@/components/table/columns";
-import { CreatedAtCell } from "@repo/ui/table";
 import { useDate } from "@/hooks/use-date";
-import { Tooltip } from "@medusajs/ui";
 import type { WorkspaceMemberListResponseDto } from "@repo/client";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useMemo } from "react";
@@ -30,31 +28,13 @@ export const useMemberColumns = () => {
         ),
       }),
       column.display({
-        id: "joinedAt",
-        header: () => headerLabel(t("fields.joinedAt")),
-        cell: ({ row }) => {
-          const joinedAt = new Date(row.original.joinedAt);
-          const withTime = date.getFullDate({
-            date: joinedAt,
-            includeTime: true,
-          });
-
-          return (
-            <Tooltip content={withTime}>
-              <span>{date.getFullDate({ date: joinedAt })}</span>
-            </Tooltip>
-          );
-        },
-      }),
-      column.display({
-        id: "updatedAt",
-        header: t("fields.updatedAt"),
-        cell: ({ row }) =>
-          row.original.updatedAt ? (
-            <CreatedAtCell date={row.original.updatedAt} />
-          ) : (
-            <div className="text-ui-fg-muted">-</div>
-          ),
+        id: "lastActiveAt",
+        header: () => headerLabel(t("members.list.lastActiveAt")),
+        cell: ({ row }) => (
+          <span className="txt-compact-small tabular-nums">
+            {date.getShortDate(row.original.lastActiveAt)}
+          </span>
+        ),
       }),
     ],
     [date, t],

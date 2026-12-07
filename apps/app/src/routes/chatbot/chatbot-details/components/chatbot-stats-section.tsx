@@ -28,35 +28,34 @@ export const ChatbotStatsSection: FC<Props> = ({ chatbotId }) => {
     key: Metric,
   ) => (rows ? (rows.find((r) => r.id === chatbotId)?.[key] ?? 0) : undefined);
 
+  // A count changes by its difference, a rate in points (DESIGN.md).
   const card = (
     label: string,
     key: Metric,
-    format: (v: number) => string,
-    lowerIsBetter?: boolean,
-  ) => {
-    const previous = valueIn(data.bot?.byChatbotPrevious, key);
-
-    return (
-      <StatCard
-        label={t(label)}
-        current={valueIn(data.bot?.byChatbot, key)}
-        previous={previous}
-        format={format}
-        lowerIsBetter={lowerIsBetter}
-        hint={
-          previous !== undefined &&
-          t("chatbot.details.stats.lastWeek", { value: format(previous) })
-        }
-        isLoading={isLoading}
-      />
-    );
-  };
+    rate = false,
+    lowerIsBetter = false,
+  ) => (
+    <StatCard
+      label={t(label)}
+      current={valueIn(data.bot?.byChatbot, key)}
+      previous={valueIn(data.bot?.byChatbotPrevious, key)}
+      format={rate ? f.percent : f.number}
+      formatChange={(diff) =>
+        rate
+          ? t("general.changePoints", { value: f.signed(diff) })
+          : t("general.changeVsLastWeek", { value: f.signed(diff) })
+      }
+      rate={rate}
+      lowerIsBetter={lowerIsBetter}
+      isLoading={isLoading}
+    />
+  );
 
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-      {card("chatbot.details.stats.conversations", "conversations", f.number)}
-      {card("chatbot.details.stats.botResolved", "botResolvedRate", f.percent)}
-      {card("chatbot.details.stats.handedOver", "handoffRate", f.percent, true)}
+      {card("chatbot.details.stats.conversations", "conversations")}
+      {card("chatbot.details.stats.botResolved", "botResolvedRate", true)}
+      {card("chatbot.details.stats.handedOver", "handoffRate", true, true)}
     </div>
   );
 };

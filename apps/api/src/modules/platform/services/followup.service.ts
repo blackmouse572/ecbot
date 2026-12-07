@@ -401,6 +401,12 @@ export class FollowupService {
                 outcomeReason: ENUM_FOLLOWUP_SKIP_REASON.BOT_DISABLED,
             });
         }
+        if (account.repliesPaused) {
+            return this.recordOutcome(followup, conversationId, {
+                status: ENUM_FOLLOWUP_STATUS.SKIPPED,
+                outcomeReason: ENUM_FOLLOWUP_SKIP_REASON.REPLIES_PAUSED,
+            });
+        }
         const adapter = this.registry.get(account.type);
         const tools = await this.manifestBuilder.build(
             chatbot.id,

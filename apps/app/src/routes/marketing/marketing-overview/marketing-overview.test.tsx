@@ -26,7 +26,7 @@ const overview = {
   days: 30,
   since: "2026-11-13T00:00:00.000Z",
   stages: [
-    stage("NEW", 4, 3),
+    stage("NEW", 12, 10),
     stage("INTERESTED", 2, 2),
     stage("ASKED_PRICE", 2, 1),
     stage("BOUGHT_ONCE", 1, 1),
@@ -44,7 +44,17 @@ const overview = {
     { key: "WIN_BACK", count: 0, excluded: 0 },
   ],
   todoTotal: { count: 49, excluded: 6 },
-  health: { optOuts: 1, optOutsPrevious: 0, paused: 2 },
+  health: {
+    optOuts: 1,
+    optOutsPrevious: 0,
+    paused: 2,
+    sent: 1963,
+    sentPrevious: 1722,
+    replyRate: 6.1,
+    replyRatePrevious: 9,
+    orders: 94,
+    ordersPrevious: 85,
+  },
 } as unknown as MarketingOverviewResponseDto;
 
 vi.mock("@/hooks/use-workspace-params", () => ({
@@ -88,14 +98,42 @@ describe("MarketingOverview", () => {
         "Chưa có khách nào cần nhắn ở giai đoạn này.",
       ),
     ).toBeTruthy();
-    // Lâu không nhắn (120 days) is not who this row picks (bought, quiet
-    // 31 to 90 days), so the row shows no stage count.
-    expect(
-      within(screen.getByTestId("todo-WIN_BACK")).queryByText("3 khách"),
-    ).toBeNull();
   });
 
-  it("opens the customer list filtered by the stage a card or move is about", () => {
+  it("puts each stage's customers and their change on its row, once", () => {
+    renderPage();
+
+    const fresh = within(screen.getByTestId("todo-NEW"));
+    expect(fresh.getByText("12 khách")).toBeTruthy();
+    expect(fresh.getByText("+2")).toBeTruthy();
+    // Under 5 customers last time, a change says nothing.
+    expect(
+      within(screen.getByTestId("todo-ASKED_PRICE")).queryByText("+1"),
+    ).toBeNull();
+    expect(
+      within(screen.getByTestId("todo-WIN_BACK")).getByText("3 khách"),
+    ).toBeTruthy();
+    expect(screen.queryByText(/tổng số khách/)).toBeNull();
+  });
+
+  it("names the funnel for what it counts", () => {
+    renderPage();
+
+    expect(screen.getByText("Khách đã đi qua mỗi giai đoạn")).toBeTruthy();
+    expect(screen.getByText("Cộng dồn từ trước đến nay")).toBeTruthy();
+  });
+
+  it("compares a rate in points and a count by its difference", () => {
+    renderPage();
+
+    expect(screen.getByText("1.963")).toBeTruthy();
+    expect(screen.getByText("+241")).toBeTruthy();
+    expect(screen.getByText("6,1%")).toBeTruthy();
+    expect(screen.getByText("-2,9 điểm")).toBeTruthy();
+    expect(screen.getByText("+9")).toBeTruthy();
+  });
+
+  it("opens the customer list filtered by the stage a row or move is about", () => {
     renderPage();
 
     const hrefs = screen
@@ -127,7 +165,7 @@ describe("MarketingOverview", () => {
     ).toBeTruthy();
   });
 
-  it("keeps all six stage cards in place while loading", () => {
+  it("keeps all six Việc nên làm rows in place while loading", () => {
     useMarketingOverview.mockReturnValueOnce({
       overview: undefined,
       isLoading: true,
@@ -136,15 +174,6 @@ describe("MarketingOverview", () => {
     });
     renderPage();
 
-    for (const name of [
-      "Mới biết",
-      "Quan tâm",
-      "Hỏi giá",
-      "Đã mua 1 lần",
-      "Mua lại",
-      "Lâu không nhắn",
-    ]) {
-      expect(screen.getAllByText(name).length).toBeGreaterThan(0);
-    }
+    expect(screen.getAllByTestId("todo-skeleton")).toHaveLength(6);
   });
 });

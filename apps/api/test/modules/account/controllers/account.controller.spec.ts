@@ -28,7 +28,8 @@ const accountService = stub(
     'deleteSyncAccount',
     'unlinkAccount',
     'unlinkAccounts',
-    'findAccountsNotBelongingToAnyChatbot'
+    'findAccountsNotBelongingToAnyChatbot',
+    'setRepliesPaused'
 );
 const provisionService = stub(
     'provisionApiChannel',
@@ -362,6 +363,69 @@ describe('AccountController (workspace-scoped)', () => {
                 )
             ).rejects.toThrow('account.error.notFound');
             expect(telegramChannelService.choose).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('updateRepliesPaused', () => {
+        const user = { id: 'user-1' } as UserEntity;
+
+        it('pauses replies on a channel of this workspace and returns its detail', async () => {
+            const page = {
+                id: 'page-1',
+                type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
+            };
+            accountService.findOne.mockResolvedValue(page);
+            accountService.setRepliesPaused.mockResolvedValue({
+                ...page,
+                repliesPaused: true,
+            });
+            accountService.findHistoryImport.mockResolvedValue(null);
+            accountService.mapDetail.mockReturnValue({
+                id: 'page-1',
+                repliesPaused: true,
+            });
+
+            const { data } = await controller.updateRepliesPaused(
+                workspace,
+                'page-1',
+                { repliesPaused: true },
+                user
+            );
+
+            expect(accountService.findOne).toHaveBeenCalledWith({
+                id: 'page-1',
+                workspace: WORKSPACE_ID,
+                deletedAt: null,
+            });
+            expect(accountService.setRepliesPaused).toHaveBeenCalledWith(
+                page,
+                true,
+                'user-1'
+            );
+            expect(data).toEqual({ id: 'page-1', repliesPaused: true });
+            expect(activityService.createByUser).toHaveBeenCalledWith(user, {
+                action: 'update',
+                subject: 'ACCOUNT',
+                metadata: {
+                    accountId: 'page-1',
+                    updated: 'repliesPaused',
+                    repliesPaused: true,
+                },
+            });
+        });
+
+        it('refuses a channel of another workspace', async () => {
+            accountService.findOne.mockResolvedValue(null);
+
+            await expect(
+                controller.updateRepliesPaused(
+                    workspace,
+                    'other',
+                    { repliesPaused: true },
+                    user
+                )
+            ).rejects.toThrow('account.error.notFound');
+            expect(accountService.setRepliesPaused).not.toHaveBeenCalled();
         });
     });
 });

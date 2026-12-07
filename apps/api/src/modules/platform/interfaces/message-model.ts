@@ -45,7 +45,11 @@ export interface AdapterCapabilities {
     media: boolean;
     editMessage: boolean;
     deleteMessage: boolean;
-    reactions: { inbound: boolean; outbound: boolean };
+    /**
+     * `unreact: false`: Operators can react on the Account but can't take a
+     * reaction back (Zalo). Left out, an Account that reacts can unreact.
+     */
+    reactions: { inbound: boolean; outbound: boolean; unreact?: boolean };
     typing: boolean;
     /**
      * How often to re-send the typing indicator while a reply generates, when

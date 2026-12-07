@@ -87,4 +87,37 @@ describe("member cells", () => {
       "whitespace-nowrap",
     );
   });
+
+  it("puts the email under the name", () => {
+    render(
+      <MembersNameCell
+        member={
+          {
+            user: { name: "Lan", email: "lan@lumi.vn" },
+            role: { name: "Sales", type: "WORKSPACE_MEMBER" },
+          } as never
+        }
+      />,
+    );
+    expect(screen.getByText("Lan")).toBeInTheDocument();
+    expect(screen.getByText("lan@lumi.vn")).toBeInTheDocument();
+  });
+
+  it("shows every role as the same neutral chip", () => {
+    render(
+      <>
+        <MembersRoleCell
+          memberRole={{ name: "Owner - x", type: "WORKSPACE_OWNER" }}
+        />
+        <MembersRoleCell
+          memberRole={{ name: "Sales", type: "WORKSPACE_MEMBER" }}
+        />
+      </>,
+    );
+    for (const name of ["Workspace owner", "Sales"]) {
+      expect(screen.getByText(name).closest("span")?.className).toContain(
+        "bg-ui-tag-neutral-bg",
+      );
+    }
+  });
 });

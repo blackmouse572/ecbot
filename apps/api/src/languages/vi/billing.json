@@ -27,6 +27,12 @@
         "list": "Lấy danh sách đơn thanh toán thành công.",
         "get": "Lấy đơn thanh toán thành công."
     },
+    "paymentDetails": {
+        "get": "Lấy thông tin thanh toán thành công."
+    },
+    "invoiceInfo": {
+        "update": "Đã lưu thông tin xuất hoá đơn."
+    },
     "error": {
         "planNotFound": "Không tìm thấy plan.",
         "planSlugExist": "Slug plan này đã tồn tại.",

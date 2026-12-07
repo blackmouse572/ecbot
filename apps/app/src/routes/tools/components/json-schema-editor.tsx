@@ -46,11 +46,13 @@ export type JsonSchemaEditorProps = {
   showErrors?: boolean;
   /** For an HTTP tool: shows where each parameter is sent (Send in). */
   http?: { method: string; url: string };
+  /** Only the JSON text, no mode switch: the table edits the rows elsewhere. */
+  jsonOnly?: boolean;
 };
 
-const SEND_IN_AUTO = "auto";
+export const SEND_IN_AUTO = "auto";
 
-const TYPE_OPTIONS: SchemaPropType[] = [
+export const TYPE_OPTIONS: SchemaPropType[] = [
   "string",
   "number",
   "integer",
@@ -184,7 +186,7 @@ type EnumInputProps = {
   onCommit: (next: string[] | undefined) => void;
 };
 
-const EnumInput: FC<EnumInputProps> = ({ value, onCommit }) => {
+export const EnumInput: FC<EnumInputProps> = ({ value, onCommit }) => {
   const { t } = useTranslation();
   const joined = (value ?? []).join(", ");
   const [draft, setDraft] = useState<string>(joined);
@@ -270,7 +272,7 @@ const EnumInput: FC<EnumInputProps> = ({ value, onCommit }) => {
 };
 
 /** Why a parameter will not go where its Send in says, if it will not. */
-const SendInHint: FC<{
+export const SendInHint: FC<{
   http: { method: string; url: string };
   row: SchemaProp;
 }> = ({ http, row }) => {
@@ -298,6 +300,7 @@ export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
   onModeChange,
   showErrors = false,
   http,
+  jsonOnly = false,
 }) => {
   const { t } = useTranslation();
 
@@ -413,7 +416,12 @@ export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
 
   return (
     <Container className="bg-ui-bg-field p-3 flex flex-col gap-y-3">
-      <div className="flex items-center justify-between">
+      <div
+        className={clx(
+          "flex items-center justify-between",
+          jsonOnly && "hidden",
+        )}
+      >
         <Text size="small" weight="plus">
           {t("tools.schemaEditor.title")}
         </Text>
@@ -439,7 +447,7 @@ export const JsonSchemaEditor: FC<JsonSchemaEditorProps> = ({
         </div>
       </div>
 
-      {mode === "structured" ? (
+      {mode === "structured" && !jsonOnly ? (
         <div className="flex flex-col gap-y-2">
           {rows.length === 0 && (
             <Text size="small" className="text-ui-fg-muted">

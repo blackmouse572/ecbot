@@ -55,4 +55,5 @@ export interface ICustomerService {
 export interface ICustomerConversationSummary {
     conversationCount: number;
     channels: string[];
+    lastMessageAt: Date | null;
 }

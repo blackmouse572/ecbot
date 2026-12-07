@@ -2,8 +2,9 @@ import { BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { HelperEncryptionService } from '@app/common/helper/services/helper.encryption.service';
-import { REDIS_AVAILABLE } from '@app/common/redis/redis-availability.provider';
 import { RedisConnectionProvider } from '@app/common/redis/redis-connection.provider';
+import { RedisFailoverValueStore } from '@app/common/redis/redis-failover-value.store';
+import { redisFailover } from '../../helpers/redis-failover.helper';
 import { MfaService } from '@app/modules/auth/services/mfa.service';
 import { generateTotp } from '@app/modules/auth/utils/auth.totp.util';
 import { SessionService } from '@app/modules/session/services/session.service';
@@ -70,10 +71,14 @@ describe('MfaService', () => {
             providers: [
                 MfaService,
                 {
-                    provide: RedisConnectionProvider,
-                    useValue: { client: redisClient },
+                    provide: RedisFailoverValueStore,
+                    useValue: new RedisFailoverValueStore(
+                        {
+                            client: redisClient,
+                        } as unknown as RedisConnectionProvider,
+                        redisFailover(redisAvailable)
+                    ),
                 },
-                { provide: REDIS_AVAILABLE, useValue: redisAvailable },
                 {
                     provide: ConfigService,
                     useValue: { get: () => 'test-pepper' },

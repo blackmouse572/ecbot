@@ -57,10 +57,9 @@ describe("ChatbotStatsSection", () => {
     };
     render(<ChatbotStatsSection chatbotId="bot-1" />);
 
-    expect(screen.getByText("+18%")).toBeInTheDocument();
-    expect(screen.getByText("+5%")).toBeInTheDocument();
-    expect(screen.getByText("-18%")).toBeInTheDocument();
-    expect(screen.getByText("Last week: 1,088")).toBeInTheDocument();
-    expect(screen.getByText("Last week: 82%")).toBeInTheDocument();
+    // A count by its difference, a rate in points, never "+18%".
+    expect(screen.getByText("+196 vs last week")).toBeInTheDocument();
+    expect(screen.getByText("+4 pts")).toBeInTheDocument();
+    expect(screen.getByText("-2 pts")).toBeInTheDocument();
   });
 });

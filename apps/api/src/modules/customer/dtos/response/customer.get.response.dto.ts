@@ -43,6 +43,16 @@ export class CustomerGetResponseDto extends DatabaseDto {
     @Expose()
     @ApiProperty({
         required: false,
+        nullable: true,
+        type: Date,
+        description:
+            'Newest message in any of the customer conversations ("Lần nhắn cuối"); list only',
+    })
+    @Expose()
+    lastMessageAt?: Date | null;
+
+    @ApiProperty({
+        required: false,
         type: [String],
         description:
             'Distinct channel (account) types the customer talked on. Present on list responses only.',

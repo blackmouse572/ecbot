@@ -30,9 +30,10 @@ describe("IssuedPanel", () => {
         onDone={vi.fn()}
       />,
     );
-    const snippet = (
-      screen.getByDisplayValue(/widget\.js/) as HTMLTextAreaElement
-    ).value;
+    const snippet =
+      document.querySelector('pre[data-language="html"]')?.textContent ?? "";
+
+    expect(snippet).toContain("widget.js");
     expect(snippet).toContain('data-widget-key="wk_1"');
     expect(snippet).toContain('data-color="#0f766e"');
     expect(snippet).toContain('data-label="Chat"');
