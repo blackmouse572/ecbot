@@ -1,4 +1,5 @@
 import { ArrowLeft } from "@medusajs/icons";
+import { IconUserCircle } from "@tabler/icons-react";
 import { Avatar, IconButton, Text } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
 import type { ConversationGetResponseDto } from "@/hooks/api/conversations";
@@ -99,6 +100,15 @@ export const ConversationHeader = ({
           <StatusPill conversation={conversation} />
         </div>
         <BotPauseSwitch conversation={conversation} />
+        {onOpenCustomer && (
+          <IconButton
+            size="small"
+            onClick={onOpenCustomer}
+            aria-label={t("conversations.customer.panel.open")}
+          >
+            <IconUserCircle />
+          </IconButton>
+        )}
       </div>
     </div>
   );

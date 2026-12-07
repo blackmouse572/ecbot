@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
   useInfiniteConversations: vi.fn(),
 }));
 vi.mock("@/hooks/api/conversations", () => ({
+  usePausedConversationsCount: () => 0,
   useInfiniteConversations: (query: unknown) => {
     state.useInfiniteConversations(query);
     return {
@@ -53,6 +54,7 @@ vi.mock("@/hooks/api/workspace", () => ({
 }));
 vi.mock("./conversation-list-filters", () => ({
   CONVERSATION_FILTER_PREFIX: "conv",
+  CONVERSATION_WAITING_PARAM: "waiting",
   ConversationListFilters: () => null,
 }));
 vi.mock("react-i18next", () => ({
@@ -89,6 +91,16 @@ describe("ConversationList filters", () => {
   it("drops a stage in the URL while Marketing is off", () => {
     renderAt("/lumi/conversations?conv_stage=ASKED_PRICE");
     expect(lastQuery().stage).toBeUndefined();
+  });
+
+  it("lists only the conversations waiting for a person under Chờ bạn", () => {
+    renderAt("/lumi/conversations?conv_waiting=1");
+    expect(lastQuery()).toMatchObject({ botEnabled: false });
+  });
+
+  it("lists every conversation without Chờ bạn", () => {
+    renderAt("/lumi/conversations");
+    expect(lastQuery().botEnabled).toBeUndefined();
   });
 
   it("drops tag and stage for a role that cannot read customers", () => {

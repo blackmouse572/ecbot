@@ -2535,7 +2535,8 @@
         "allAccounts": "All accounts",
         "tag": "Customer tag",
         "stage": "Stage",
-        "groupBy": "Group by"
+        "groupBy": "Group by",
+        "waiting": "Waiting for you"
       },
       "groupBy": {
         "none": "No grouping",
@@ -2805,7 +2806,8 @@
         "noCustomer": {
           "tags": "Tags can be added once they have a profile.",
           "marketing": "Stage and offer consent start once they have a profile."
-        }
+        },
+        "open": "Customer details"
       }
     },
     "image": "Image",

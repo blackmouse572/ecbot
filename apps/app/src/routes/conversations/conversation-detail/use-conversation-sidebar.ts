@@ -10,7 +10,7 @@ import { conversationSidebarOpenAtom } from "../state";
  * - Desktop: backed by a persisted atom so the choice survives thread switches
  *   (issue #246 (b)).
  * - Small screens: defaults collapsed, without overwriting the desktop
- *   preference (issue #246 (a)). The panel is its own screen, kept in
+ *   preference (issue #246 (a)). The panel is a bottom sheet, kept in
  *   `?panel=customer` so the phone's back gesture steps details → thread.
  */
 export const useConversationSidebar = () => {

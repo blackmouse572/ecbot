@@ -18,11 +18,13 @@ import { useWorkspace } from "@/hooks/api/workspace";
 import { ROUTES } from "@/routes";
 import {
   CONVERSATION_FILTER_PREFIX,
+  CONVERSATION_WAITING_PARAM,
   ConversationListFilters,
   type GroupBy,
 } from "./conversation-list-filters";
 import { ConversationListItem } from "./conversation-list-item";
 import { ConversationListSkeleton } from "./conversation-list-skeleton";
+import { WaitingChip } from "./waiting-chip";
 import { ArrowPath } from "@medusajs/icons";
 import { NoRecords, NoResults } from "@repo/ui/common-components";
 import { IconMessages } from "@tabler/icons-react";
@@ -75,6 +77,9 @@ export const ConversationList = () => {
     (searchParams.get(`${p}_status`) as ConversationStatus | null) ?? undefined;
   const chatbotFilter = searchParams.get(`${p}_chatbot`) ?? undefined;
   const accountFilter = searchParams.get(`${p}_account`) ?? undefined;
+  // Chờ bạn: the bot is off and a person has to answer.
+  const waitingFilter =
+    searchParams.get(`${p}_${CONVERSATION_WAITING_PARAM}`) === "1";
   // Tag and stage in the URL are ignored while their filters are hidden: both
   // need read CUSTOMER, and stage also the Marketing flag.
   const canReadCustomers = useAbility().can("read", "CUSTOMER");
@@ -93,6 +98,7 @@ export const ConversationList = () => {
       status: statusFilter ? [statusFilter] : undefined,
       chatbot: chatbotFilter || undefined,
       account: accountFilter || undefined,
+      botEnabled: waitingFilter ? false : undefined,
       tag: tagFilter,
       stage: stageFilter,
     }),
@@ -101,6 +107,7 @@ export const ConversationList = () => {
       statusFilter,
       chatbotFilter,
       accountFilter,
+      waitingFilter,
       tagFilter,
       stageFilter,
     ],
@@ -139,6 +146,7 @@ export const ConversationList = () => {
     statusFilter ||
     chatbotFilter ||
     accountFilter ||
+    waitingFilter ||
     tagFilter ||
     stageFilter
   );
@@ -215,6 +223,7 @@ export const ConversationList = () => {
         onSearchChange={setSearch}
         chatbots={chatbots ?? []}
         accounts={accounts ?? []}
+        quickFilters={<WaitingChip />}
       />
       <div
         ref={scrollRef}

@@ -2568,7 +2568,8 @@
         "allAccounts": "Tất cả tài khoản",
         "tag": "Nhãn khách hàng",
         "stage": "Giai đoạn",
-        "groupBy": "Nhóm theo"
+        "groupBy": "Nhóm theo",
+        "waiting": "Chờ bạn"
       },
       "groupBy": {
         "none": "Không nhóm",
@@ -2834,7 +2835,8 @@
         "noCustomer": {
           "tags": "Gắn nhãn được khi khách có hồ sơ.",
           "marketing": "Giai đoạn và quyền nhận ưu đãi bắt đầu từ khi có hồ sơ."
-        }
+        },
+        "open": "Thông tin khách"
       }
     },
     "image": "Hình ảnh",
