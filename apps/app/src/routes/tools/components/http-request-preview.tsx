@@ -1,6 +1,7 @@
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { httpRequestPreviewText } from "./http-request-preview-text";
+import { CodeView } from "@repo/ui/components";
 
 type HttpRequestPreviewProps = {
   method: string;
@@ -46,9 +47,11 @@ export const HttpRequestPreview: FC<HttpRequestPreviewProps> = ({
               {preview.line}
             </span>
             {preview.body && (
-              <pre className="font-mono text-xs text-ui-fg-subtle whitespace-pre-wrap break-all max-h-40 overflow-auto">
-                {preview.body}
-              </pre>
+              <CodeView
+                code={preview.body}
+                lang="json"
+                className="max-h-40 overflow-auto"
+              />
             )}
           </>
         )}

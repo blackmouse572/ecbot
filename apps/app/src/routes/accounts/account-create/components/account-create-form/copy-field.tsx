@@ -1,25 +1,24 @@
-import { NoteTextarea } from "@/components/common/note-textarea";
 import { CheckCircleSolid, SquareTwoStack } from "@medusajs/icons";
 import { IconButton, Input, Label, Text, toast } from "@medusajs/ui";
+import { type CodeLanguage, CodeView } from "@repo/ui/components";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 /**
  * A read-only value with a copy button — the shape used wherever the server
  * hands the operator something to paste elsewhere (see the chatbot share
- * dialog). Multiline values render as a textarea so an embed snippet stays
- * readable.
+ * dialog). With `lang` the value shows as coloured code (an embed snippet).
  */
 export function CopyField({
   label,
   value,
   hint,
-  multiline,
+  lang,
 }: {
   label: string;
   value: string;
   hint?: string;
-  multiline?: boolean;
+  lang?: CodeLanguage;
 }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
@@ -36,8 +35,8 @@ export function CopyField({
         {label}
       </Label>
       <div className="flex w-full items-start gap-x-2 [&>div]:min-w-0 [&>div]:flex-1">
-        {multiline ? (
-          <NoteTextarea readOnly value={value} rows={3} className="font-mono" />
+        {lang ? (
+          <CodeView code={value} lang={lang} />
         ) : (
           <Input readOnly value={value} className="font-mono" />
         )}
