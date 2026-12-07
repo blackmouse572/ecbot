@@ -871,7 +871,11 @@
             "description": "Ecbot could not deliver a reply to the callback URL (last error: HTTP {{code}} at {{time}}). Your customer has not received the answer. Check the URL and your server. This clears by itself once a reply goes through.",
             "descriptionWithoutError": "Ecbot could not deliver a reply to the callback URL. Your customer has not received the answer. Check the URL and your server. This clears by itself once a reply goes through.",
             "action": "Edit callback URL"
-          }
+          },
+          "since": "Failing since {{time}}"
+        },
+        "paused": {
+          "label": "Paused"
         }
       },
       "types": {
@@ -943,8 +947,6 @@
         }
       },
       "websiteWidget": {
-        "title": "Website widget",
-        "keyLabel": "Widget key",
         "originsLabel": "Allowed sites",
         "privacyLabel": "Your privacy policy",
         "privacyDefault": "Not set, the widget links to Ecbot's privacy notice",
@@ -957,7 +959,10 @@
           "originsInvalid": "Enter full URLs, e.g. https://shop.example.com",
           "success": "Widget settings updated.",
           "error": "Failed to update widget settings."
-        }
+        },
+        "embedTitle": "Embed code",
+        "embedHint": "Paste it before the closing </body> tag on every page that needs the chat.",
+        "copyCode": "Copy code"
       },
       "noChatbot": {
         "title": "No agent yet",
@@ -982,7 +987,8 @@
         "readd": "Was the bot already an admin before you connected it? Remove it as an admin and add it again, so Telegram tells Ecbot about the channel.",
         "saved": "Channel changed.",
         "failed": "Couldn't change the channel. Please try again."
-      }
+      },
+      "repliesToggle": "Active"
     },
     "imports": {
       "title": "Import account list",
@@ -1000,7 +1006,7 @@
       }
     },
     "historyImport": {
-      "column": "Import",
+      "column": "Old messages",
       "title": "Old messages",
       "empty": "Bring this Page's past conversations into Ecbot.",
       "start": "Import",
@@ -1025,7 +1031,12 @@
         "newCustomers": "New customers",
         "messages": "Messages imported",
         "startedAt": "Started"
-      }
+      },
+      "runningPercent": "Importing {{percent}}%",
+      "doneCount": "Imported {{value}}"
+    },
+    "columns": {
+      "channel": "Channel"
     }
   },
   "accounts-proxies": {

@@ -1,4 +1,5 @@
 import { CopyField } from "@/routes/accounts/account-create/components/account-create-form/copy-field";
+import { embedSnippet } from "./embed-snippet";
 import { Alert, Button, Heading, Text } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
 import type { Issued } from "./issued";
@@ -70,10 +71,4 @@ export function IssuedPanel({
       </div>
     </div>
   );
-}
-
-/** The optional attributes carry public/widget.js's defaults, so the snippet
- *  works as pasted and shows the owner what to change. */
-function embedSnippet(widgetKey: string): string {
-  return `<script src="${window.location.origin}/widget.js" data-widget-key="${widgetKey}" data-color="#0f766e" data-label="Chat" data-theme="light" async></script>`;
 }
