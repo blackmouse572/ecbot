@@ -1,8 +1,8 @@
-import { CopyField } from "@/routes/accounts/account-create/components/account-create-form/copy-field";
+import { embedSnippet } from "@/components/account-connect/embed-snippet";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
-import { PencilSquare } from "@medusajs/icons";
-import { Container, Heading } from "@medusajs/ui";
+import { PencilSquare, SquareTwoStack } from "@medusajs/icons";
+import { Button, Container, Heading, Text, toast } from "@medusajs/ui";
 import type { AccountGetDetailResponseDto } from "@repo/client";
 import { ActionMenu, Section, SectionRow } from "@repo/ui/common-components";
 import { useTranslation } from "react-i18next";
@@ -12,7 +12,10 @@ type AccountWebsiteWidgetSectionProps = {
   item: AccountGetDetailResponseDto;
 };
 
-/** WEBSITE_WIDGET only — the widget key and the sites allowed to embed it. */
+/**
+ * WEBSITE_WIDGET only: the embed code to paste first, then the sites allowed
+ * to embed it.
+ */
 export const AccountWebsiteWidgetSection = ({
   item,
 }: AccountWebsiteWidgetSectionProps) => {
@@ -22,11 +25,45 @@ export const AccountWebsiteWidgetSection = ({
 
   if (item.type !== "WEBSITE_WIDGET") return null;
 
+  const snippet = item.accountKey ? embedSnippet(item.accountKey) : null;
+
+  const copySnippet = async () => {
+    if (!snippet) return;
+    await navigator.clipboard.writeText(snippet);
+    toast.success(t("accounts.create.provision.copied"));
+  };
+
   return (
     <Container className="divide-y p-0">
+      {snippet && (
+        <div className="flex flex-col gap-y-4 px-6 py-4">
+          <div className="flex items-start justify-between gap-x-4">
+            <div className="flex flex-col gap-y-1">
+              <Heading level="h2">
+                {t("accounts.details.websiteWidget.embedTitle")}
+              </Heading>
+              <Text size="small" className="text-ui-fg-subtle">
+                {t("accounts.details.websiteWidget.embedHint")}
+              </Text>
+            </div>
+            <Button
+              size="small"
+              variant="primary"
+              className="shrink-0"
+              onClick={copySnippet}
+            >
+              <SquareTwoStack />
+              {t("accounts.details.websiteWidget.copyCode")}
+            </Button>
+          </div>
+          <pre className="bg-ui-contrast-bg-base text-ui-contrast-fg-primary txt-compact-small overflow-x-auto whitespace-pre-wrap break-all rounded-lg p-4 font-mono">
+            {snippet}
+          </pre>
+        </div>
+      )}
       <div className="flex items-center justify-between px-6 py-4">
         <Heading level="h2">
-          {t("accounts.details.websiteWidget.title")}
+          {t("accounts.details.websiteWidget.originsLabel")}
         </Heading>
         <ActionMenu
           groups={[
@@ -58,14 +95,6 @@ export const AccountWebsiteWidgetSection = ({
           }
         />
       </Section>
-      {item.accountKey && (
-        <div className="px-6 py-4">
-          <CopyField
-            label={t("accounts.details.websiteWidget.keyLabel")}
-            value={item.accountKey}
-          />
-        </div>
-      )}
     </Container>
   );
 };

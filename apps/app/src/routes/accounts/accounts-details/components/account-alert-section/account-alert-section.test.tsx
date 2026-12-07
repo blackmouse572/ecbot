@@ -75,4 +75,17 @@ describe("AccountAlertSection", () => {
     expect(description).not.toHaveTextContent(/page password|reconnect/i);
     expect(screen.queryByRole("link")).toBeNull();
   });
+
+  it("says since when the channel has been failing", () => {
+    renderSection({
+      id: "acc-1",
+      type: "ZALO_PAGE",
+      status: "ACTIVE",
+      sendFailingSince: "2026-11-29T11:46:00.000Z",
+    });
+
+    expect(screen.getByText(/^Failing since/)).toHaveTextContent(
+      /\d{1,2}:\d{2}/,
+    );
+  });
 });

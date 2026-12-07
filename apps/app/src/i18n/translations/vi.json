@@ -890,7 +890,11 @@
             "description": "Ecbot không gửi được câu trả lời tới callback URL (lỗi gần nhất: HTTP {{code}} lúc {{time}}). Khách chưa nhận được trả lời. Kiểm tra URL và server của bạn. Cảnh báo tự tắt khi có một câu trả lời gửi thành công.",
             "descriptionWithoutError": "Ecbot không gửi được câu trả lời tới callback URL. Khách chưa nhận được trả lời. Kiểm tra URL và server của bạn. Cảnh báo tự tắt khi có một câu trả lời gửi thành công.",
             "action": "Sửa callback URL"
-          }
+          },
+          "since": "Gửi lỗi từ {{time}}"
+        },
+        "paused": {
+          "label": "Tạm dừng"
         }
       },
       "types": {
@@ -962,8 +966,6 @@
         }
       },
       "websiteWidget": {
-        "title": "Website widget",
-        "keyLabel": "Widget key",
         "originsLabel": "Website được phép",
         "privacyLabel": "Chính sách quyền riêng tư của bạn",
         "privacyDefault": "Chưa đặt, widget sẽ dẫn đến thông báo quyền riêng tư của Ecbot",
@@ -976,7 +978,10 @@
           "originsInvalid": "Nhập đầy đủ URL, vd: https://shop.example.com",
           "success": "Đã cập nhật thiết lập widget.",
           "error": "Cập nhật thiết lập widget thất bại."
-        }
+        },
+        "embedTitle": "Mã nhúng",
+        "embedHint": "Dán ngay trước </body> trên mọi trang cần khung chat.",
+        "copyCode": "Sao chép mã"
       },
       "noChatbot": {
         "title": "Chưa có agent",
@@ -1001,7 +1006,8 @@
         "readd": "Bot đã là quản trị viên từ trước khi bạn kết nối? Hãy gỡ bot khỏi quản trị viên rồi thêm lại, để Telegram báo cho Ecbot biết kênh này.",
         "saved": "Đã đổi kênh.",
         "failed": "Chưa đổi được kênh. Vui lòng thử lại."
-      }
+      },
+      "repliesToggle": "Đang hoạt động"
     },
     "imports": {
       "title": "Nhập danh sách tài khoản",
@@ -1019,7 +1025,7 @@
       }
     },
     "historyImport": {
-      "column": "Nhập tin",
+      "column": "Tin nhắn cũ",
       "title": "Nhập tin nhắn cũ",
       "empty": "Đưa các cuộc trò chuyện cũ của trang này vào Ecbot.",
       "start": "Nhập",
@@ -1042,7 +1048,12 @@
         "newCustomers": "Khách mới",
         "messages": "Tin đã nhập",
         "startedAt": "Bắt đầu"
-      }
+      },
+      "runningPercent": "Đang nhập {{percent}}%",
+      "doneCount": "Đã nhập {{value}}"
+    },
+    "columns": {
+      "channel": "Kênh"
     }
   },
   "activities": {
