@@ -1,10 +1,11 @@
+import { valueCode } from "@/utils/value-code";
+
 /**
- * A tool's input or output as readable text. MCP tools answer with
+ * A tool's input or output as code. MCP tools answer with
  * `[{ type: "text", text }]`: show that text itself, with its line breaks,
- * instead of an escaped JSON string.
+ * instead of an escaped JSON string (or as JSON when the text is JSON).
  */
-export const toolRunValueText = (value: unknown): string => {
-  if (typeof value === "string") return value;
+export const toolRunValueCode = (value: unknown) => {
   if (
     Array.isArray(value) &&
     value.length > 0 &&
@@ -16,13 +17,11 @@ export const toolRunValueText = (value: unknown): string => {
         typeof (part as { text?: unknown }).text === "string",
     )
   ) {
-    return value.map((part) => (part as { text: string }).text).join("\n\n");
+    return valueCode(
+      value.map((part) => (part as { text: string }).text).join("\n\n"),
+    );
   }
-  try {
-    return JSON.stringify(value, null, 2) ?? String(value);
-  } catch {
-    return String(value);
-  }
+  return valueCode(value);
 };
 
 /** A run's length in seconds, in the reader's own number style: "2,46". */

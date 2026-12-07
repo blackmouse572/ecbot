@@ -37,6 +37,8 @@ import { HTTP_TOOL_DEFAULTS } from "../constants";
 import { AdvancedBox } from "./advanced-box";
 import { HttpToolStepHeading as StepHeading } from "./http-tool-step-heading";
 import { ParamTable } from "./param-table";
+import { CodeView } from "@repo/ui/components";
+import { valueCode } from "@/utils/value-code";
 
 export type HttpToolFormProps = {
   defaultValues: Partial<HttpToolFormData>;
@@ -660,16 +662,17 @@ export const HttpToolForm: FC<HttpToolFormProps> = ({
                       </span>
                     </div>
                     {testResult.result !== undefined && (
-                      <pre className="text-xs font-mono whitespace-pre-wrap break-all text-ui-fg-base overflow-auto max-h-[60vh]">
-                        {typeof testResult.result === "string"
-                          ? testResult.result
-                          : JSON.stringify(testResult.result, null, 2)}
-                      </pre>
+                      <CodeView
+                        {...valueCode(testResult.result)}
+                        className="max-h-[60vh] overflow-auto"
+                      />
                     )}
                     {testResult.errorMessage && (
-                      <pre className="text-xs font-mono whitespace-pre-wrap break-all text-ui-fg-error overflow-auto max-h-[60vh]">
-                        {testResult.errorMessage}
-                      </pre>
+                      <CodeView
+                        code={testResult.errorMessage}
+                        lang="plaintext"
+                        className="text-ui-fg-error max-h-[60vh] overflow-auto"
+                      />
                     )}
                   </div>
                 )}

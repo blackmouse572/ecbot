@@ -2,28 +2,37 @@ import { describe, expect, it } from "vitest";
 import {
   toolRunSeconds,
   toolRunTitle,
-  toolRunValueText,
+  toolRunValueCode,
 } from "./tool-run-text";
 
-describe("toolRunValueText", () => {
+describe("toolRunValueCode", () => {
   it("shows an MCP text answer as its own text, line breaks kept", () => {
     expect(
-      toolRunValueText([{ type: "text", text: "### Kênh\\nBước 1" }]),
-    ).toBe("### Kênh\\nBước 1");
-    expect(
-      toolRunValueText([
+      toolRunValueCode([
         { type: "text", text: "a\nb" },
         { type: "text", text: "c" },
       ]),
-    ).toBe("a\nb\n\nc");
+    ).toEqual({ code: "a\nb\n\nc", lang: "plaintext" });
+  });
+
+  it("formats an MCP answer that is JSON text as JSON", () => {
+    expect(
+      toolRunValueCode([{ type: "text", text: '{"code":"DH-1"}' }]),
+    ).toEqual({ code: '{\n  "code": "DH-1"\n}', lang: "json" });
   });
 
   it("indents anything else as JSON", () => {
-    expect(toolRunValueText({ code: "DH-1" })).toBe('{\n  "code": "DH-1"\n}');
+    expect(toolRunValueCode({ code: "DH-1" })).toEqual({
+      code: '{\n  "code": "DH-1"\n}',
+      lang: "json",
+    });
   });
 
   it("keeps plain text as it is", () => {
-    expect(toolRunValueText("HTTP 500")).toBe("HTTP 500");
+    expect(toolRunValueCode("HTTP 500")).toEqual({
+      code: "HTTP 500",
+      lang: "plaintext",
+    });
   });
 });
 

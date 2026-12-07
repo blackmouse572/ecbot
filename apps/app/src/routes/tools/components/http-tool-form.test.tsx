@@ -47,8 +47,8 @@ describe("HttpToolForm test endpoint", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Run Test" }));
 
-    const result = await screen.findByText(/"items"/);
-    expect(result.className).toContain("max-h-[60vh]");
+    const result = await screen.findByText('"items"');
+    expect(result.closest("pre")?.className).toContain("max-h-[60vh]");
   });
 
   it("previews where each test argument will be sent", async () => {

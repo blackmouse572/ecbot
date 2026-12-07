@@ -140,7 +140,9 @@ describe("ToolDetail", () => {
     const drawer = screen.getByRole("dialog");
 
     expect(within(drawer).getByText("Các lần chạy")).toBeTruthy();
-    expect(within(drawer).getByText(/"ma_don": "DH-261205"/)).toBeTruthy();
+    expect(
+      drawer.querySelector('pre[data-language="json"]')?.textContent,
+    ).toContain('"ma_don": "DH-261205"');
     expect(
       within(drawer).getByRole("link", { name: "Mở hội thoại" }),
     ).toHaveAttribute("href", "/lumi/conversations/conv-1");

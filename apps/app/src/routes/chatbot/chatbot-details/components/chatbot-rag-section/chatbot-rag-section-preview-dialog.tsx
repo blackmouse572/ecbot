@@ -97,9 +97,9 @@ function PreviewContent({ item }: { item: KnowledgeItemResponseDto }) {
   }
 
   return (
-    <pre className="whitespace-pre-wrap break-words rounded-md bg-ui-bg-subtle p-4 font-sans text-sm text-ui-fg-base">
+    <div className="whitespace-pre-wrap break-words rounded-md bg-ui-bg-subtle p-4 text-sm text-ui-fg-base">
       {item.content}
-    </pre>
+    </div>
   );
 }
 
