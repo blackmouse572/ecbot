@@ -22,17 +22,21 @@ const STATUS_ICON: Record<Status, { icon: Icon; className: string }> = {
   WAITING_AGENT: { icon: IconCircleDashed, className: "text-ui-fg-muted" },
 };
 
-type Props = { status: Status };
+type Props = {
+  status: Status;
+  /** Replaces the plain status name, e.g. with how far the import got. */
+  label?: string;
+};
 
 /** Coloured icon plus label for where a channel's old-message import is. */
-export const ImportStatus: FC<Props> = ({ status }) => {
+export const ImportStatus: FC<Props> = ({ status, label }) => {
   const { t } = useTranslation();
   const { icon: StatusIcon, className } = STATUS_ICON[status];
   return (
     <span className="inline-flex items-center gap-x-1.5">
       <StatusIcon size={16} className={clx("shrink-0", className)} />
       <Text size="small" leading="compact" className="text-ui-fg-subtle">
-        {t(`accounts.historyImport.statuses.${status}`)}
+        {label ?? t(`accounts.historyImport.statuses.${status}`)}
       </Text>
     </span>
   );

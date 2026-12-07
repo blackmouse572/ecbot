@@ -212,7 +212,7 @@ Every list page has the same shell:
 
 - The page title equals its sidebar label ("Cơ sở kiến thức", not "Các mục kiến thức").
 - One **primary** button, top right, for the main create action. Secondary actions (Nhập file, Cài đặt) sit to its left. Never a dropdown as the only create button.
-- Filter row: "Thêm bộ lọc" left, search right. Sort by clicking a column header.
+- Filter row: "Thêm bộ lọc" left, search and the sort button right. Sort only with that button (`orderBy` on `_DataTable`); column titles never sort (lint: `ecbot-ui/no-column-header-sort`).
 - At most six columns at 1440px. Hide a column that is empty or the same on every row. Long text truncates with a tooltip.
 - Row actions sit in a ⋯ `ActionMenu` in the last column, on every row.
 - No pagination bar when there is one page.
@@ -313,7 +313,7 @@ A field's reader decides its component. The app lint (`no-restricted-imports` in
 
 - A route error or a 404 renders **inside** the shell, around the content area, so the sidebar stays. It says what failed and offers "Thử lại" and "Quay lại".
 - A failure shows its reason and its fix, with a time when it helps: "Token hết hạn từ 14:20. Kết nối lại." A status word alone is not enough.
-- Deleting something that can be restored happens at once, with a toast that offers "Hoàn tác" for 10 seconds. Keep the `usePrompt` confirmation for deletes that can't be undone.
+- Deleting something that can be restored happens at once, with a toast that offers "Hoàn tác" for 10 seconds, as a primary button (`useUndoableDelete`). Keep the `usePrompt` confirmation for deletes that can't be undone.
 - Every flow ends with something to do: no "Xong" over an empty result, no warning without an action.
 - An image that fails to load (avatar, logo) falls back to initials or the logo box, never to its alt text.
 
@@ -322,6 +322,14 @@ A field's reader decides its component. The app lint (`no-restricted-imports` in
 - A value that can't be changed here is text ("Bật", "Tắt"), not a disabled-looking toggle.
 - A toggle that can be changed has a label ("Đang hoạt động"), including in a page header.
 - Chỉnh sửa is a button on every detail page, not hidden in ⋯, and appears once.
+
+### Code
+
+- Code the user reads or copies (embed snippets, MCP config, JSON, request bodies, tool input and output) shows in `CodeView` from `@repo/ui/components`. It colours tokens with TanStack Highlight in the tag ramps, so light and dark mode follow the theme.
+- Pass the language (`html`, `json`, `shell`, `http`, ...). For a tool value use `valueCode()` (`apps/app/src/utils/value-code.ts`): objects and JSON text are pretty-printed as JSON, anything else is plain text.
+- Keep the code exactly as it is copied: the copy button copies the same text.
+- Cap a long block's height with a `ScrollArea` or `max-h-*` around it. Errors use `lang="plaintext"` with `text-ui-fg-error`.
+- No bare `<pre>` and no Medusa `CodeBlock` (lint: `ecbot-ui/no-raw-code-block`). Plain text that keeps its line breaks is a `div` with `whitespace-pre-wrap`.
 
 ### Sidebar and first visit
 

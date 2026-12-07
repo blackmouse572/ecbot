@@ -14,7 +14,6 @@ import { Link } from "react-router-dom";
 import { OverviewFunnel } from "./components/overview-funnel";
 import { OverviewHealth } from "./components/overview-health";
 import { OverviewMoves } from "./components/overview-moves";
-import { OverviewStages } from "./components/overview-stages";
 import { OverviewTodos } from "./components/overview-todos";
 import { useOverviewRange } from "./use-overview-range";
 
@@ -82,7 +81,6 @@ export const MarketingOverview = () => {
       </Container>
       <OverviewTodos {...props} />
       <OverviewFunnel {...props} />
-      <OverviewStages {...props} />
       <OverviewMoves {...ranged} />
       <OverviewHealth {...ranged} />
     </SingleColumnPage>

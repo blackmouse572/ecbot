@@ -272,6 +272,7 @@ export function ConversationDetail() {
         currentOperatorId={currentOperatorId}
         senderName={senderLabel(conversation as A, t)}
         canReact={conversation.canReact}
+        canUnreact={conversation.canUnreact}
         reactionWindowClosed={reactionWindowClosed}
         onReact={onReact}
         onReply={

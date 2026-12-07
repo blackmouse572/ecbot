@@ -55,3 +55,12 @@ export const WorkspaceAdminDocQueryList = [
         description: "Part of the owner's name or email, case-insensitive",
     },
 ];
+
+export const WorkspaceMemberDocQueryRole = [
+    {
+        name: 'role',
+        required: false,
+        type: 'string',
+        description: 'Only members holding this role id',
+    },
+];

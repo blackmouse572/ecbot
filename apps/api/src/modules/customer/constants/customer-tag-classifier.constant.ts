@@ -38,9 +38,11 @@ export const CUSTOMER_TAG_CLASSIFIER_MESSAGE_WINDOW = 50;
 
 /**
  * Timeout for the HTTP call from apps/api → apps/ai. The classifier endpoint
- * is a single LLM call with structured output, so 30s is generous.
+ * tries its model and then a fallback model, 20 s each, so the api waits
+ * longer than both plus a cold start. At 30 s the api gave up on answers the
+ * ai still paid for.
  */
-export const CUSTOMER_TAG_CLASSIFIER_HTTP_TIMEOUT_MS = 30 * 1000;
+export const CUSTOMER_TAG_CLASSIFIER_HTTP_TIMEOUT_MS = 90 * 1000;
 
 /** The oldest an admin rerun of the classifier may reach back. */
 export const CUSTOMER_TAG_CLASSIFIER_RERUN_MAX_DAYS = 90;

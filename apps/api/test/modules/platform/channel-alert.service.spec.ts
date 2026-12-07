@@ -8,7 +8,10 @@ import { NotificationType } from '@app/modules/notification/enums/notification.e
 import { ENUM_CHANNEL_ALERT } from '@app/modules/platform/constants/channel-health.constant';
 import { ChannelAlertService } from '@app/modules/platform/services/channel-alert.service';
 
-jest.mock('@sentry/nestjs', () => ({ captureMessage: jest.fn() }));
+jest.mock('@sentry/nestjs', () => ({
+    captureMessage: jest.fn(),
+    captureException: jest.fn(),
+}));
 
 const owner = { id: 'u-owner', email: 'owner@shop.vn', name: 'Owner' };
 const members = [

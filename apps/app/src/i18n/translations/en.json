@@ -696,7 +696,9 @@
         "failed": "Failed",
         "linkedElsewhere": "Another workspace has already connected this account. Unlink it there first, then connect it again here.",
         "linkedElsewhereLogin": "This Facebook login is connected through another workspace's Pages. Unlink its Pages there first, then connect it again here.",
-        "linkedElsewhereIn": "Connected in the workspace \"{{workspace}}\"."
+        "linkedElsewhereIn": "Connected in the workspace \"{{workspace}}\".",
+        "planLimit": "Your plan has no channels left, so this one was not connected. Remove a channel or upgrade your plan, then connect again.",
+        "planLimitShort": "Your plan has no channels left."
       }
     },
     "create": {
@@ -869,7 +871,11 @@
             "description": "Ecbot could not deliver a reply to the callback URL (last error: HTTP {{code}} at {{time}}). Your customer has not received the answer. Check the URL and your server. This clears by itself once a reply goes through.",
             "descriptionWithoutError": "Ecbot could not deliver a reply to the callback URL. Your customer has not received the answer. Check the URL and your server. This clears by itself once a reply goes through.",
             "action": "Edit callback URL"
-          }
+          },
+          "since": "Failing since {{time}}"
+        },
+        "paused": {
+          "label": "Paused"
         }
       },
       "types": {
@@ -941,8 +947,6 @@
         }
       },
       "websiteWidget": {
-        "title": "Website widget",
-        "keyLabel": "Widget key",
         "originsLabel": "Allowed sites",
         "privacyLabel": "Your privacy policy",
         "privacyDefault": "Not set, the widget links to Ecbot's privacy notice",
@@ -955,7 +959,10 @@
           "originsInvalid": "Enter full URLs, e.g. https://shop.example.com",
           "success": "Widget settings updated.",
           "error": "Failed to update widget settings."
-        }
+        },
+        "embedTitle": "Embed code",
+        "embedHint": "Paste it before the closing </body> tag on every page that needs the chat.",
+        "copyCode": "Copy code"
       },
       "noChatbot": {
         "title": "No agent yet",
@@ -980,7 +987,8 @@
         "readd": "Was the bot already an admin before you connected it? Remove it as an admin and add it again, so Telegram tells Ecbot about the channel.",
         "saved": "Channel changed.",
         "failed": "Couldn't change the channel. Please try again."
-      }
+      },
+      "repliesToggle": "Active"
     },
     "imports": {
       "title": "Import account list",
@@ -998,7 +1006,7 @@
       }
     },
     "historyImport": {
-      "column": "Import",
+      "column": "Old messages",
       "title": "Old messages",
       "empty": "Bring this Page's past conversations into Ecbot.",
       "start": "Import",
@@ -1023,7 +1031,12 @@
         "newCustomers": "New customers",
         "messages": "Messages imported",
         "startedAt": "Started"
-      }
+      },
+      "runningPercent": "Importing {{percent}}%",
+      "doneCount": "Imported {{value}}"
+    },
+    "columns": {
+      "channel": "Channel"
     }
   },
   "accounts-proxies": {
@@ -1275,8 +1288,7 @@
       "stats": {
         "conversations": "Conversations (7 days)",
         "botResolved": "Answered without help",
-        "handedOver": "Handed to your team",
-        "lastWeek": "Last week: {{value}}"
+        "handedOver": "Handed to your team"
       },
       "nextSteps": {
         "title": "What to do next",
@@ -1623,35 +1635,20 @@
       "loading": "Removing member..."
     },
     "inviteMember": {
-      "action": "Invite member",
-      "placeholder": "Enter an email address",
-      "success": "Invitation sent to {{email}}.",
-      "loading": "Sending invitation…",
-      "searchResults": "People found",
+      "action": "Invite members",
+      "placeholder": "Add an email...",
       "inviteCode": {
         "title": "Join code",
         "copySuccess": "Join code copied.",
         "copy": "Copy join code"
       },
-      "keyHints": {
-        "close": "Close",
-        "move": "Move"
-      }
-    },
-    "invitedMember": {
-      "title": "Invited",
-      "actions": {
-        "revoke": "Revoke invitation",
-        "regenerate": "Regenerate link"
-      },
-      "revoke": {
-        "success": "Invitation revoked successfully.",
-        "loading": "Revoking invitation..."
-      },
-      "updateRole": {
-        "loading": "Updating role…",
-        "success": "Role updated."
-      }
+      "title": "Invite members",
+      "send_one": "Send {{count}} invite",
+      "send_other": "Send {{count}} invites",
+      "sent_one": "Sent {{count}} invite",
+      "sent_other": "Sent {{count}} invites",
+      "removeEmail": "Remove {{email}}",
+      "success": "Invitation sent to {{email}}."
     },
     "assignRole": {
       "title": "Assign Role to Member",
@@ -1691,13 +1688,29 @@
     },
     "list": {
       "noRecordsTitle": "No members yet",
-      "noRecordsMessage": "Invite your teammates to manage conversations and agents together."
+      "noRecordsMessage": "Invite your teammates to manage conversations and agents together.",
+      "lastActiveAt": "Last active"
     },
     "detail": {
       "changeRole": "Change role",
       "viewRole": "View role",
       "info": "Details",
       "role": "Role"
+    },
+    "invitedMember": {
+      "title": "Invited",
+      "actions": {
+        "revoke": "Revoke invitation",
+        "regenerate": "Regenerate link"
+      },
+      "revoke": {
+        "success": "Invitation revoked successfully.",
+        "loading": "Revoking invitation..."
+      },
+      "updateRole": {
+        "loading": "Updating role…",
+        "success": "Role updated."
+      }
     }
   },
   "roles": {
@@ -1719,8 +1732,7 @@
     "title": "Roles",
     "description": "Manage roles and permissions for members",
     "fields": {
-      "permissions": "Permissions",
-      "subject": "Area"
+      "permissions": "Permissions"
     },
     "types": {
       "admin": "Admin",
@@ -1735,14 +1747,6 @@
       "create": "Create",
       "update": "Update",
       "delete": "Delete"
-    },
-    "summary": {
-      "title": "Role",
-      "roleId": "Role ID",
-      "type": "Type",
-      "modules": "Modules",
-      "noModules": "No modules assigned",
-      "noDescription": "No description"
     },
     "delete": {
       "title": "Delete role",
@@ -1789,6 +1793,13 @@
         "name": "Developer",
         "description": "Builds agents, knowledge, tools, skills and API keys. Views conversations and customers to check replies."
       }
+    },
+    "detail": {
+      "builtIn": "Default role",
+      "members": "Members",
+      "createdAt": "Created",
+      "updatedAt": "Last edited",
+      "permissions": "Permissions"
     }
   },
   "profile": {
@@ -1903,11 +1914,10 @@
   },
   "changePassword": {
     "domain": "Change Password",
-    "description": "Change your current password",
     "fields": {
       "currentPassword": "Current Password",
       "newPassword": "New Password",
-      "confirmNewPassword": "Confirm New Password"
+      "confirmNewPassword": "Repeat the new password"
     },
     "errors": {
       "mismatch": "Passwords do not match.",
@@ -1917,7 +1927,8 @@
     },
     "success": {
       "message": "Password changed."
-    }
+    },
+    "submit": "Change password"
   },
   "password": {
     "show": "Show password",
@@ -2129,7 +2140,8 @@
     "unlink": "Unlink",
     "connectChannel": "Connect a channel",
     "send": "Send",
-    "done": "Done"
+    "done": "Done",
+    "undo": "Undo"
   },
   "general": {
     "notSet": "Not set",
@@ -2175,7 +2187,12 @@
     "loadFailed": "Couldn't load this. Try again later.",
     "typeToConfirm": "Type {val} to confirm:",
     "yesterdayAt": "Yesterday {{time}}",
-    "tomorrowAt": "Tomorrow {{time}}"
+    "tomorrowAt": "Tomorrow {{time}}",
+    "changePoints": "{{value}} pts",
+    "changeVsLastWeek": "{{value}} vs last week",
+    "changeVsPrevious": "{{value}} vs previous period",
+    "on": "On",
+    "off": "Off"
   },
   "fields": {
     "name": "Name",
@@ -2245,7 +2262,16 @@
     "forbiddenTitle": "Forbidden",
     "forbiddenMessage": "You do not have permission to access this resource.",
     "defaultTitle": "An error occurred",
-    "defaultMessage": "An unexpected error occurred. Please try again later."
+    "defaultMessage": "An unexpected error occurred. Please try again later.",
+    "page": {
+      "notFoundTitle": "This page doesn't exist",
+      "notFoundMessage": "It may have been deleted, or the link is wrong. Other pages still work.",
+      "forbiddenTitle": "You can't open this page",
+      "forbiddenMessage": "Ask the workspace owner for access.",
+      "failedTitle": "This page didn't open",
+      "failedMessage": "The server didn't send it back. Your data is safe and other pages still work.",
+      "reference": "Error {{code}} · {{time}}"
+    }
   },
   "knowledgeBase": {
     "batch": {
@@ -2716,7 +2742,7 @@
         },
         "marketing": {
           "title": "Marketing",
-          "editLabels": "Edit labels",
+          "editLabels": "Change stage",
           "stage": "Stage",
           "permission": "Offers",
           "freeWindow": {
@@ -2912,14 +2938,8 @@
     },
     "title": "Customers",
     "list": {
-      "description": "Everyone your agents have talked to. Search by name, phone or email.",
       "unnamed": "Unnamed customer",
-      "phone": "Phone",
-      "firstSeen": "First seen",
       "tags": "Tags",
-      "conversations": "Conversations",
-      "conversationCount_one": "{{count}} conversation",
-      "conversationCount_other": "{{count}} conversations",
       "emptyTitle": "No customers yet",
       "emptyMessage": "Customers appear here once they message one of your channels.",
       "connectChannel": "Connect a channel",
@@ -2930,8 +2950,13 @@
         "true": "Inactive only",
         "false": "Hide inactive"
       },
-      "firstSource": "First source",
-      "source": "Source"
+      "source": "Source",
+      "noPhone": "No phone yet",
+      "lastMessage": "Last message",
+      "phone": "Phone",
+      "conversations": "Conversations",
+      "conversationCount_one": "{{count}} conversation",
+      "conversationCount_other": "{{count}} conversations"
     },
     "detail": {
       "open": "View customer profile",
@@ -2948,7 +2973,8 @@
         "noOrders": "No orders yet",
         "windowOpen": "Free messages for {{time}} more",
         "windowClosed": "Free messaging window closed",
-        "consent": "Offers"
+        "consent": "Offers",
+        "consentHostile": "Upset, stopped"
       },
       "addOrder": "Add order",
       "cameFrom": "Came from",
@@ -3013,18 +3039,11 @@
         "createFailed": "Failed to create tag.",
         "updated": "Tag updated.",
         "updateFailed": "Failed to update tag.",
-        "deleted": "Tag deleted."
+        "deletedNamed": "Deleted tag \"{{name}}\"",
+        "deleteFailed": "Couldn't delete the tag. Please try again."
       },
       "errors": {
         "nameTaken": "A tag with this name already exists."
-      },
-      "delete": {
-        "confirm": {
-          "title": "Delete tag?",
-          "body": "This will remove the tag from all customers it was applied to.",
-          "confirm": "Delete",
-          "cancel": "Cancel"
-        }
       },
       "handoff": {
         "yes": "Yes",
@@ -3221,18 +3240,11 @@
     "details": {
       "title": "Tool details",
       "sections": {
-        "description": "Description",
-        "endpoint": "Endpoint",
-        "mcp": "MCP Configuration",
-        "metadata": "Details"
+        "mcp": "MCP Configuration"
       },
       "fields": {
         "kind": "Kind",
         "status": "Status",
-        "httpMethod": "Method",
-        "httpUrl": "URL",
-        "timeoutMs": "Timeout (ms)",
-        "maxRetries": "Max retries",
         "mcpProvider": "Provider",
         "composioToolkit": "Toolkit",
         "mcpServerUrl": "Server URL",
@@ -3242,11 +3254,42 @@
         "toolkitDescription": "Description",
         "toolkitCategories": "Categories",
         "toolkitToolsCount": "Actions",
-        "id": "ID",
-        "createdAt": "Created",
-        "updatedAt": "Updated",
         "discoveredActionsEmptyHint": "Actions show up here once the MCP server connects."
-      }
+      },
+      "runs": {
+        "title": "Recent runs",
+        "summary_one": "7 days: {{count}} run, {{failed}} failed",
+        "summary_other": "7 days: {{count}} runs, {{failed}} failed",
+        "empty": "No runs in the last 7 days.",
+        "openConversation": "Open conversation",
+        "failed": "Couldn't load the runs. Reload the page to try again.",
+        "viewAll_one": "See all {{count}} run",
+        "viewAll_other": "See all {{count}} runs",
+        "drawerTitle": "Runs",
+        "drawerSubtitle": "Every call agents made to this tool, newest first. Press a row to see what the bot sent and got back."
+      },
+      "agents": {
+        "title": "Agents using this tool",
+        "empty": "No agents yet.",
+        "toggle": "On for {{name}}",
+        "on": "Turned on for {{name}}",
+        "off": "Turned off for {{name}}",
+        "failed": "Couldn't change it. Please try again."
+      },
+      "call": {
+        "title": "How it's called",
+        "address": "Address",
+        "params": "What the bot needs",
+        "noParams": "Nothing",
+        "required": "{{name}} (required)",
+        "advanced": "Advanced",
+        "advancedSummary": "Waits {{seconds}} s, retries {{retries}} times",
+        "advancedDefault": "Defaults",
+        "headers": "Headers",
+        "auth": "Authentication"
+      },
+      "copyId": "Copy ID",
+      "idCopied": "ID copied"
     },
     "discover": {
       "error": "Discovery failed. Check the server URL and credentials."
@@ -3291,7 +3334,7 @@
       "credentialHint": "Plaintext on submit; stored envelope-encrypted. Leave empty on edit to keep the existing value.",
       "credentialRequiredForNewHost": "The address points to a different server now, so enter the credential again.",
       "credentialPlaceholder": "•••••••••",
-      "timeoutMs": "Timeout (ms)",
+      "timeoutMs": "Timeout (seconds)",
       "maxRetries": "Max retries"
     },
     "errors": {
@@ -3300,7 +3343,8 @@
       "updateFailed": "Could not save the tool. Please check the form and try again.",
       "deleteFailed": "Could not delete the tool. Please try again.",
       "schemaRowKeyRequired": "Property key is required.",
-      "schemaRowDescriptionRequired": "Property description is required."
+      "schemaRowDescriptionRequired": "Property description is required.",
+      "urlInvalid": "Enter the full address, starting with http:// or https://"
     },
     "test": {
       "title": "Test Endpoint",
@@ -3311,15 +3355,23 @@
         "success": "Success",
         "error": "Error",
         "timeout": "Timeout",
-        "duration": "{{ms}}ms"
+        "duration": "{{ms}}ms",
+        "seconds": "{{seconds}} s"
       },
-      "previewLabel": "Request preview",
+      "previewLabel": "Sends",
       "preview": {
         "dots": "\"{{name}}\" cannot be \".\" or \"..\", because it is part of the URL path."
       },
       "variablesLabel": "Path variables",
       "variablePlaceholder": "Value",
-      "variableRequired": "Required"
+      "variableRequired": "Required",
+      "fieldsTitle": "Customer's answer",
+      "editJson": "Edit as JSON",
+      "editFields": "Fill in each box",
+      "resultTitle": "Result",
+      "resultEmpty": "Not run yet. The result shows here.",
+      "required": "· required",
+      "optional": "· optional"
     },
     "schemaEditor": {
       "title": "Properties",
@@ -3437,13 +3489,18 @@
     },
     "invocations": {
       "title": "Recent invocations",
-      "subtitle": "Last 100 tool calls for this agent. Click a row to inspect the request and response.",
+      "subtitle": "Every tool call this agent made, newest first. Press a row to see what the bot sent and got back.",
       "refresh": "Refresh",
       "empty": "Each time this agent uses a tool in a conversation, the call shows up here.",
-      "input": "Input args",
-      "output": "Output",
+      "input": "Bot sent",
+      "output": "Result",
       "error": "Error",
-      "emptyTitle": "No tool calls yet"
+      "emptyTitle": "No tool calls yet",
+      "count_one": "{{count}} call, newest first",
+      "count_other": "{{count}} calls, newest first",
+      "seconds": "{{value}} s",
+      "failed": "Couldn't load the calls. Press Reload to try again.",
+      "unknownTool": "Deleted tool"
     },
     "chatbotTab": {
       "title": "Tools",
@@ -3484,6 +3541,44 @@
     "popular": {
       "title": "Popular with shops",
       "seeAll": "See all"
+    },
+    "paramTable": {
+      "columns": {
+        "name": "Name",
+        "type": "Type",
+        "meaning": "The bot reads it as",
+        "required": "Required"
+      },
+      "types": {
+        "string": "Text",
+        "number": "Number",
+        "integer": "Whole number",
+        "boolean": "Yes or no",
+        "array": "List"
+      },
+      "meaningPlaceholder": "Order code the customer reads out, like DH-xxxxx",
+      "requiredFor": "{{name}} required",
+      "more": "More options",
+      "add": "Add information"
+    },
+    "steps": {
+      "about": {
+        "title": "What the tool does",
+        "description": "Name it, write one sentence so the bot knows when to use it, then paste the address to call."
+      },
+      "params": {
+        "title": "What the bot needs",
+        "description": "The bot asks the customer for these and sends them on.",
+        "descriptionWithUrl": "The bot asks the customer for these and sends them to <code>{{request}}</code>."
+      },
+      "test": {
+        "title": "Test run",
+        "description": "Fill in what a customer would answer, then see what the tool returns before you create it."
+      },
+      "advanced": "Advanced",
+      "advancedSummary": "Headers, auth, waits {{seconds}} s, retries {{retries}} times, edit JSON schema",
+      "createNow": "Create now",
+      "create": "Create tool"
     }
   },
   "channels": {
@@ -3901,17 +3996,12 @@
       "noRecordsMessage": "Group similar products so Ecbot knows when customers need to buy again.",
       "columns": {
         "name": "Product group",
-        "inUse": "Cycle in use",
-        "yours": "You set",
-        "learned": "Ecbot learned",
         "orders": "Confirmed orders",
-        "customers": "Customers who bought"
+        "customers": "Customers who bought",
+        "cycle": "Repurchase cycle"
       },
       "days_one": "{{count}} day",
       "days_other": "{{count}} days",
-      "none": "None yet",
-      "setCycle": "Set a cycle",
-      "notLearned": "Not enough repurchases yet",
       "learnsNext": "Enough repurchases, the cycle updates with the next confirmed order",
       "fromPairs_one": "from {{count}} repurchase",
       "fromPairs_other": "from {{count}} repurchases",
@@ -3919,9 +4009,7 @@
       "needPairs_other": "{{count}} more repurchases needed",
       "howLearned": "Ecbot learns the cycle from the days between two purchases in the same group by one customer, taking the middle value once there are 5 or more repurchases. Until then it uses the number you set. Cancelled and unconfirmed orders do not count.",
       "delete": {
-        "title": "Delete group {{name}}?",
-        "description": "Items in orders keep their names but no longer belong to a group.",
-        "deleted": "Product group deleted"
+        "deletedNamed": "Deleted product group \"{{name}}\""
       },
       "form": {
         "editTitle": "Edit product group",
@@ -3939,7 +4027,13 @@
           "days": "From 1 to 730 days",
           "nameTaken": "A group with this name exists"
         }
-      }
+      },
+      "noCycle": "None yet, set a cycle",
+      "source": {
+        "learned": "Ecbot learned",
+        "yours": "You set"
+      },
+      "description": "Ecbot reminds customers to buy again when the group's cycle comes round."
     },
     "import": {
       "open": "Import file",
@@ -4143,13 +4237,10 @@
         }
       },
       "funnel": {
-        "title": "Which stage customers are at",
+        "title": "Customers who reached each stage",
         "empty": "No customers yet",
-        "dropped": "{{value}} stopped ({{share}})"
-      },
-      "stages": {
-        "share": "{{share}} of all customers",
-        "dormantHint": "No message or order in 120 days"
+        "dropped": "{{value}} stopped ({{share}})",
+        "note": "Running total, all time"
       },
       "moves": {
         "title": "Stage moves in the last {{days}} days",
@@ -4158,6 +4249,9 @@
       },
       "health": {
         "title": "Is the list healthy",
+        "sent": "Offers sent",
+        "replyRate": "Reply rate",
+        "orders": "Orders after an offer",
         "optOuts": "Opted out",
         "paused": "Paused",
         "pausedHint": "They receive offers again when the pause ends"
@@ -4376,35 +4470,33 @@
         "description": "The post will not go out.",
         "sentDescription": "It is removed from this list only. Where it was published, it stays on the channel.",
         "done": "Post deleted",
-        "failed": "The post could not be deleted. Please try again."
+        "failed": "The post could not be deleted. Please try again.",
+        "draftDone": "Draft deleted"
       },
       "noRecordsTitle": "No posts yet",
       "noRecordsMessage": "Posts you write or approve show up here, with each account's result.",
       "chooseChannel": "Choose a channel"
     },
     "sends": {
-      "navTitle": "Sent",
-      "title": "Sent",
-      "tabs": {
-        "all": "All",
-        "AUTO": "Auto-send daily",
-        "ONCE": "Sent once"
-      },
+      "navTitle": "Campaigns",
+      "title": "Campaigns",
       "columns": {
-        "name": "Name",
+        "name": "Campaign",
         "stage": "Stage",
         "mode": "How it sends",
         "sent": "Sent",
         "replied": "Replied",
         "ordered": "Orders",
-        "lastSentAt": "Last sent"
+        "lastSentAt": "Last sent",
+        "audience": "Audience",
+        "state": "Status"
       },
       "status": {
         "ACTIVE": "Auto-sending",
         "OFF": "Auto-send off",
         "ONCE": "Sent once"
       },
-      "noRecordsTitle": "Nothing sent yet",
+      "noRecordsTitle": "No campaigns yet",
       "noRecordsMessage": "Send your first message from To do on the Overview page.",
       "openOverview": "Open Overview",
       "summary": {
@@ -4485,6 +4577,24 @@
         "turnOn": {
           "label": "Turn auto-send back on"
         }
+      },
+      "create": "Create campaign",
+      "audienceCustom": "Custom",
+      "how": {
+        "AUTO": "Automatically every day",
+        "ONCE": "Once, {{date}}"
+      },
+      "state": {
+        "SENDING": "Sending",
+        "DONE": "Sent",
+        "FAILED": "{{count}} failed",
+        "RUNNING": "Running",
+        "STOPPED": "Stopped"
+      },
+      "progress": "{{sent}} / {{total}}",
+      "modes": {
+        "AUTO": "Automatically every day",
+        "ONCE": "Once"
       }
     },
     "custom": {

@@ -58,3 +58,59 @@ describe("_DataTable empty state", () => {
     expect(screen.queryByText("Nothing yet")).not.toBeInTheDocument();
   });
 });
+
+type Row = { id: string; name: string };
+
+const NamesTable = () => {
+  const table = useReactTable<Row>({
+    data: [{ id: "1", name: "Lan" }],
+    columns: [
+      { id: "name", header: "Name", cell: ({ row }) => row.original.name },
+    ],
+    getCoreRowModel: getCoreRowModel(),
+    getRowId: (row) => row.id,
+  });
+  return (
+    <_DataTable
+      table={table}
+      columns={[{ id: "name" }]}
+      count={1}
+      pageSize={10}
+      navigateTo={(row) => `/people/${row.original.id}`}
+      renderCard={(row) => <span>card {row.original.name}</span>}
+    />
+  );
+};
+
+describe("_DataTable on a phone", () => {
+  const setPhone = (matches: boolean) => {
+    window.matchMedia = vi.fn().mockReturnValue({
+      matches,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }) as never;
+  };
+
+  beforeAll(() => {
+    Element.prototype.scroll = vi.fn();
+  });
+
+  it("shows each row as a linked card", () => {
+    setPhone(true);
+    render(<NamesTable />, { wrapper: MemoryRouter });
+
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.getByRole("link", { name: "card Lan" })).toHaveAttribute(
+      "href",
+      "/people/1",
+    );
+  });
+
+  it("keeps the table on a wider screen", () => {
+    setPhone(false);
+    render(<NamesTable />, { wrapper: MemoryRouter });
+
+    expect(screen.getByRole("table")).toBeInTheDocument();
+    expect(screen.queryByText("card Lan")).toBeNull();
+  });
+});

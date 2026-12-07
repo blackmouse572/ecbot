@@ -73,3 +73,27 @@ describe("httpToolTestSchema", () => {
     ).toBe(false);
   });
 });
+
+describe("createHttpToolSchema URL", () => {
+  it("says in the user's language what a valid address looks like", async () => {
+    const { default: i18n } = await import("@/i18n");
+    await i18n.changeLanguage("vi");
+    const result = createHttpToolSchema.safeParse({
+      ...base,
+      httpUrl: "api.lumi.vn/orders",
+    });
+
+    expect(result.error?.issues[0]?.message).toBe(
+      "Nhập địa chỉ đầy đủ, bắt đầu bằng http:// hoặc https://",
+    );
+  });
+
+  it("accepts http:// and https:// addresses, and no other kind", () => {
+    const parse = (httpUrl: string) =>
+      createHttpToolSchema.safeParse({ ...base, httpUrl }).success;
+
+    expect(parse("http://192.168.1.10:8080/orders")).toBe(true);
+    expect(parse("https://api.lumi.vn/orders/{code}")).toBe(true);
+    expect(parse("ftp://files.lumi.vn/orders")).toBe(false);
+  });
+});

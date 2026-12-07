@@ -1,4 +1,5 @@
 import { ContextualCron } from '@app/common/database/decorators/contextual-cron.decorator';
+import { RedisFailoverService } from '@app/common/redis/redis-failover.service';
 import { AccountEntity } from '@app/modules/account/repository/entities/account.entity';
 import { AccountRepository } from '@app/modules/account/repository/repositories/account.repository';
 import { MikroORM } from '@mikro-orm/core';
@@ -23,11 +24,22 @@ export class InboundReconciliationScheduler {
         private readonly registry: PlatformAdapterRegistry,
         private readonly inbox: InboundInboxService,
         private readonly drops: InboundDropReporterService,
-        private readonly orm: MikroORM
+        private readonly orm: MikroORM,
+        private readonly failover: RedisFailoverService
     ) {}
 
+    /**
+     * Stops while Redis is failing: the enqueue markers that keep this sweep
+     * from re-enqueuing the last 25 h every hour would then be per-instance
+     * memory, so every instance would flood Cloud Tasks. The next sweep after
+     * Redis is back covers the same 25 h.
+     */
     @ContextualCron(CronExpression.EVERY_HOUR)
     async handleReconcile(): Promise<void> {
+        if (this.failover.skipping) {
+            this.logger.warn('Reconciliation sweep skipped: Redis is down');
+            return;
+        }
         const lookback = new Date(
             Date.now() - RECONCILE_LOOKBACK_SECONDS * 1000
         );
@@ -49,6 +61,12 @@ export class InboundReconciliationScheduler {
                 );
                 let missed = 0;
                 for (const event of events) {
+                    if (this.failover.skipping) {
+                        this.logger.warn(
+                            'Reconciliation sweep stopped: Redis is down'
+                        );
+                        return;
+                    }
                     try {
                         // Replayed history is imported, never answered (ADR-0009).
                         const result = await this.inbox.accept(account.type, {

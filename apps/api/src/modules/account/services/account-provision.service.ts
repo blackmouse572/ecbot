@@ -14,6 +14,7 @@ import {
 import { AccountEntity } from '../repository/entities/account.entity';
 import { AccountRepository } from '../repository/repositories/account.repository';
 import { ENUM_ACCOUNT_STATUS_CODE_ERROR } from '../enums/account.status-code.enum';
+import { AccountChannelQuotaService } from './account-channel-quota.service';
 
 export interface ProvisionApiChannelInput {
     workspaceId: string;
@@ -60,7 +61,8 @@ export class AccountProvisionService {
         private readonly em: EntityManager,
         private readonly accountRepository: AccountRepository,
         private readonly helperStringService: HelperStringService,
-        private readonly helperEncryption: HelperEncryptionService
+        private readonly helperEncryption: HelperEncryptionService,
+        private readonly channelQuota: AccountChannelQuotaService
     ) {}
 
     async provisionApiChannel(
@@ -195,24 +197,30 @@ export class AccountProvisionService {
         config: ApiChannelConfig | WebsiteWidgetConfig,
         actionBy: string
     ): Promise<AccountEntity> {
-        return this.accountRepository.create<Partial<AccountEntity>>(
-            {
-                workspace: this.em.getReference(WorkspaceEntity, workspaceId),
-                externalId,
-                name,
-                slug: slugify(`${name}-${externalId}`, { lower: true }),
-                type,
-                status: ENUM_ACCOUNT_STATUS.ACTIVE,
-                config,
-                // `accessToken` is NOT NULL and carries an OAuth token for every
-                // other channel. These channels have none; the column is filled
-                // with an unused random value rather than being given a second
-                // meaning here.
-                accessToken:
-                    this.helperEncryption.envelopeEncrypt(randomUUID()),
-            },
-            { actionBy }
-        );
+        return this.channelQuota.withSlots(workspaceId, async slots => {
+            await slots.take(externalId);
+            return this.accountRepository.create<Partial<AccountEntity>>(
+                {
+                    workspace: this.em.getReference(
+                        WorkspaceEntity,
+                        workspaceId
+                    ),
+                    externalId,
+                    name,
+                    slug: slugify(`${name}-${externalId}`, { lower: true }),
+                    type,
+                    status: ENUM_ACCOUNT_STATUS.ACTIVE,
+                    config,
+                    // `accessToken` is NOT NULL and carries an OAuth token for every
+                    // other channel. These channels have none; the column is filled
+                    // with an unused random value rather than being given a second
+                    // meaning here.
+                    accessToken:
+                        this.helperEncryption.envelopeEncrypt(randomUUID()),
+                },
+                { actionBy }
+            );
+        });
     }
 }
 

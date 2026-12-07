@@ -3,6 +3,7 @@ import { ENUM_ACTIVITY_ACTION } from 'src/modules/activity/enums/activity.enum';
 import { ENUM_MAINTENANCE_SCRIPT } from 'src/modules/maintenance/enums/maintenance.enum';
 import { MaintenanceService } from 'src/modules/maintenance/services/maintenance.service';
 import { ENUM_POLICY_SUBJECT } from 'src/modules/policy/enums/policy.enum';
+import { redisFailover } from '../../helpers/redis-failover.helper';
 
 describe('MaintenanceService', () => {
     const admin = { id: 'u1', name: 'Jaden' } as any;
@@ -20,7 +21,7 @@ describe('MaintenanceService', () => {
             [webhook, tokens] as any,
             activityService as any,
             { client: redisClient } as any,
-            redisAvailable
+            redisFailover(redisAvailable)
         );
 
     beforeEach(() => {
@@ -180,7 +181,7 @@ describe('MaintenanceService', () => {
             expect(webhook.run).toHaveBeenCalled();
         });
 
-        it('locks in memory when Redis is unavailable', async () => {
+        it('locks in memory while Redis is failing', async () => {
             const service = build(false);
             let finish: (v: unknown) => void = () => undefined;
             webhook.run.mockReturnValue(new Promise(r => (finish = r)));

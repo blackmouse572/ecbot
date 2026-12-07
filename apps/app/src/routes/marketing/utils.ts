@@ -7,6 +7,7 @@ import type { MarketingOverviewFunnelDto } from "@/hooks/api/marketing-overview"
 import { ROUTES } from "@/routes/constants";
 import {
   MARKETING_SEND_NAME_MAX,
+  MARKETING_SEND_STATE_COLOR,
   MARKETING_SEND_STATUS_COLOR,
 } from "./constants";
 import type { JourneyStage, StageKey } from "./types";
@@ -62,6 +63,20 @@ export const sendStatus = (send: {
   active: boolean;
 }): keyof typeof MARKETING_SEND_STATUS_COLOR =>
   send.mode === "ONCE" ? "ONCE" : send.active ? "ACTIVE" : "OFF";
+
+/**
+ * Where a send stands on the Chiến dịch list: a one-off send is going out,
+ * done, or done with failed offers; an auto-send runs or is stopped.
+ */
+export const sendState = (send: {
+  mode: "ONCE" | "AUTO";
+  active: boolean;
+  stats: { queued: number; failed: number };
+}): keyof typeof MARKETING_SEND_STATE_COLOR => {
+  if (send.mode === "AUTO") return send.active ? "RUNNING" : "STOPPED";
+  if (send.stats.queued > 0) return "SENDING";
+  return send.stats.failed > 0 ? "FAILED" : "DONE";
+};
 
 /** Share of `part` in `whole`, 0 when nothing was sent. */
 export const rate = (part: number, whole: number) =>
