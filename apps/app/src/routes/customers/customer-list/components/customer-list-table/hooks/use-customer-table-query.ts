@@ -11,7 +11,17 @@ const CUSTOMER_TABLE_PARAMS = [
   "permission",
   "dormant",
   "source",
+  "order",
 ];
+
+/** `-field` sorts descending; none leaves the server default (last message). */
+const toOrder = (order?: string) =>
+  order
+    ? {
+        orderBy: order.replace(/^-/, ""),
+        orderDirection: order.startsWith("-") ? "DESC" : "ASC",
+      }
+    : { orderBy: undefined, orderDirection: undefined };
 
 /**
  * Shapes the URL params into the customer list endpoint query. A source in the
@@ -32,6 +42,7 @@ export const useCustomerTableQuery = (pageSize = CUSTOMER_LIST_PAGE_SIZE) => {
       permission: raw.permission || undefined,
       dormant: raw.dormant ? raw.dormant === "true" : undefined,
       source: (flags.customerSources && raw.source) || undefined,
+      ...toOrder(raw.order),
     },
   };
 };

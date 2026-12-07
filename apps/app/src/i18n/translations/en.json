@@ -2171,7 +2171,8 @@
     },
     "loading": "Loading...",
     "loadFailed": "Couldn't load this. Try again later.",
-    "typeToConfirm": "Type {val} to confirm:"
+    "typeToConfirm": "Type {val} to confirm:",
+    "yesterdayAt": "Yesterday {{time}}"
   },
   "fields": {
     "name": "Name",
@@ -2711,7 +2712,7 @@
         },
         "marketing": {
           "title": "Marketing",
-          "editLabels": "Edit labels",
+          "editLabels": "Change stage",
           "stage": "Stage",
           "permission": "Offers",
           "freeWindow": {
@@ -2906,14 +2907,8 @@
     },
     "title": "Customers",
     "list": {
-      "description": "Everyone your agents have talked to. Search by name, phone or email.",
       "unnamed": "Unnamed customer",
-      "phone": "Phone",
-      "firstSeen": "First seen",
       "tags": "Tags",
-      "conversations": "Conversations",
-      "conversationCount_one": "{{count}} conversation",
-      "conversationCount_other": "{{count}} conversations",
       "emptyTitle": "No customers yet",
       "emptyMessage": "Customers appear here once they message one of your channels.",
       "connectChannel": "Connect a channel",
@@ -2924,8 +2919,13 @@
         "true": "Inactive only",
         "false": "Hide inactive"
       },
-      "firstSource": "First source",
-      "source": "Source"
+      "source": "Source",
+      "noPhone": "No phone yet",
+      "lastMessage": "Last message",
+      "phone": "Phone",
+      "conversations": "Conversations",
+      "conversationCount_one": "{{count}} conversation",
+      "conversationCount_other": "{{count}} conversations"
     },
     "detail": {
       "open": "View customer profile",
@@ -2942,7 +2942,8 @@
         "noOrders": "No orders yet",
         "windowOpen": "Free messages for {{time}} more",
         "windowClosed": "Free messaging window closed",
-        "consent": "Offers"
+        "consent": "Offers",
+        "consentHostile": "Upset, stopped"
       },
       "addOrder": "Add order",
       "cameFrom": "Came from",
@@ -3895,17 +3896,12 @@
       "noRecordsMessage": "Group similar products so Ecbot knows when customers need to buy again.",
       "columns": {
         "name": "Product group",
-        "inUse": "Cycle in use",
-        "yours": "You set",
-        "learned": "Ecbot learned",
         "orders": "Confirmed orders",
-        "customers": "Customers who bought"
+        "customers": "Customers who bought",
+        "cycle": "Repurchase cycle"
       },
       "days_one": "{{count}} day",
       "days_other": "{{count}} days",
-      "none": "None yet",
-      "setCycle": "Set a cycle",
-      "notLearned": "Not enough repurchases yet",
       "learnsNext": "Enough repurchases, the cycle updates with the next confirmed order",
       "fromPairs_one": "from {{count}} repurchase",
       "fromPairs_other": "from {{count}} repurchases",
@@ -3933,7 +3929,13 @@
           "days": "From 1 to 730 days",
           "nameTaken": "A group with this name exists"
         }
-      }
+      },
+      "noCycle": "None yet, set a cycle",
+      "source": {
+        "learned": "Ecbot learned",
+        "yours": "You set"
+      },
+      "description": "Ecbot reminds customers to buy again when the group's cycle comes round."
     },
     "import": {
       "open": "Import file",

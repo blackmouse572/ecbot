@@ -2196,7 +2196,8 @@
     },
     "loading": "Đang tải...",
     "loadFailed": "Không tải được dữ liệu. Vui lòng thử lại sau.",
-    "typeToConfirm": "Nhập {val} để xác nhận:"
+    "typeToConfirm": "Nhập {val} để xác nhận:",
+    "yesterdayAt": "Hôm qua {{time}}"
   },
   "actions": {
     "edit": "Chỉnh sửa",
@@ -2742,7 +2743,7 @@
         },
         "marketing": {
           "title": "Tiếp thị",
-          "editLabels": "Sửa nhãn",
+          "editLabels": "Đổi giai đoạn",
           "stage": "Giai đoạn",
           "permission": "Nhận ưu đãi",
           "freeWindow": {
@@ -2928,13 +2929,8 @@
     },
     "title": "Khách hàng",
     "list": {
-      "description": "Tất cả khách hàng đã trò chuyện với agent của bạn. Tìm theo tên, số điện thoại hoặc email.",
       "unnamed": "Khách chưa có tên",
-      "phone": "Số điện thoại",
-      "firstSeen": "Lần đầu liên hệ",
       "tags": "Nhãn",
-      "conversations": "Hội thoại",
-      "conversationCount_other": "{{count}} hội thoại",
       "emptyTitle": "Chưa có khách hàng nào",
       "emptyMessage": "Khách hàng sẽ xuất hiện ở đây khi họ nhắn tin tới một kênh của bạn.",
       "connectChannel": "Kết nối kênh",
@@ -2945,8 +2941,12 @@
         "true": "Chỉ khách lâu không nhắn",
         "false": "Ẩn khách lâu không nhắn"
       },
-      "firstSource": "Nguồn đầu tiên",
-      "source": "Nguồn"
+      "source": "Nguồn",
+      "noPhone": "Chưa có số",
+      "lastMessage": "Lần nhắn cuối",
+      "phone": "Số điện thoại",
+      "conversations": "Hội thoại",
+      "conversationCount_other": "{{count}} hội thoại"
     },
     "detail": {
       "open": "Xem hồ sơ khách",
@@ -2962,7 +2962,8 @@
         "noOrders": "Chưa có đơn",
         "windowOpen": "Còn nhắn miễn phí {{time}}",
         "windowClosed": "Hết hạn nhắn miễn phí",
-        "consent": "Nhận ưu đãi"
+        "consent": "Nhận ưu đãi",
+        "consentHostile": "Khó chịu, đã dừng"
       },
       "addOrder": "Thêm đơn",
       "cameFrom": "Đến từ",
@@ -3911,17 +3912,12 @@
       "noRecordsMessage": "Gom sản phẩm cùng loại vào một nhóm để Ecbot biết khi nào khách cần mua lại.",
       "columns": {
         "name": "Nhóm hàng",
-        "inUse": "Chu kỳ đang dùng",
-        "yours": "Bạn đặt",
-        "learned": "Ecbot học được",
         "orders": "Đơn đã xác nhận",
-        "customers": "Khách đã mua"
+        "customers": "Khách đã mua",
+        "cycle": "Chu kỳ mua lại"
       },
       "days_one": "{{count}} ngày",
       "days_other": "{{count}} ngày",
-      "none": "Chưa có",
-      "setCycle": "Đặt chu kỳ",
-      "notLearned": "Chưa đủ lần mua lại",
       "learnsNext": "Đủ lần mua lại, chu kỳ sẽ cập nhật ở đơn xác nhận tới",
       "fromPairs_one": "từ {{count}} lần mua lại",
       "fromPairs_other": "từ {{count}} lần mua lại",
@@ -3949,7 +3945,13 @@
           "days": "Từ 1 đến 730 ngày",
           "nameTaken": "Đã có nhóm tên này"
         }
-      }
+      },
+      "noCycle": "Chưa có, đặt chu kỳ",
+      "source": {
+        "learned": "Ecbot học",
+        "yours": "Bạn đặt"
+      },
+      "description": "Ecbot nhắc khách mua lại khi đến chu kỳ của nhóm."
     },
     "import": {
       "open": "Nhập file",
