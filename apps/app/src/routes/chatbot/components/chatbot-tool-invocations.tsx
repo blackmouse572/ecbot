@@ -1,193 +1,47 @@
-import {
-  useListTools,
-  useToolInvocations,
-  type ToolInvocationResponseDto,
-} from "@/hooks/api/tools";
-import { Badge, Button, IconButton, Text } from "@medusajs/ui";
-import { Accordion } from "@repo/ui/components";
-import { ChevronDown } from "@medusajs/icons";
-import { NoRecords } from "@repo/ui/common-components";
-import { IconRefresh, IconTool } from "@tabler/icons-react";
-import { useMemo } from "react";
+import { toolRunTitle } from "@/components/tool-runs/tool-run-text";
+import { ToolRunsDrawer } from "@/components/tool-runs/tool-runs-drawer";
+import { useChatbotToolRuns, useListTools } from "@/hooks/api/tools";
+import { useMemo, type FC } from "react";
 import { useTranslation } from "react-i18next";
-import { ListSkeleton } from "@repo/ui/common-components";
-import { CodeView } from "@repo/ui/components";
-import { valueCode } from "@/utils/value-code";
 
-type ChatbotToolInvocationsProps = {
+type Props = {
   chatbotId: string;
   workspace: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 };
 
-/**
- * Recent invocations panel. Reads the last 100 ToolInvocation rows for the
- * chatbot and renders them with expand-row JSON for input/output. Operators
- * use this to debug tool calls that customers report as failing.
- */
-export function ChatbotToolInvocations({
+/** Lượt gọi gần đây: every tool call this agent made, newest first, to debug
+ * the ones customers report as failing. */
+export const ChatbotToolInvocations: FC<Props> = ({
   chatbotId,
   workspace,
-}: ChatbotToolInvocationsProps) {
+  open,
+  onOpenChange,
+}) => {
   const { t } = useTranslation();
-  const { tools } = useListTools(workspace);
-  const { invocations, isLoading, refetch, isFetching } = useToolInvocations(
-    workspace,
-    chatbotId,
-  );
+  const { tools } = useListTools(workspace, undefined, { enabled: open });
+  const query = useChatbotToolRuns(workspace, chatbotId, { enabled: open });
 
-  const toolNameById = useMemo(() => {
-    const map = new Map<string, string>();
-    (tools ?? []).forEach((tool) => map.set(tool.id, tool.name));
-    return map;
-  }, [tools]);
+  const toolNames = useMemo(
+    () =>
+      new Map(
+        (tools ?? []).map((tool) => [tool.id, tool.displayName || tool.name]),
+      ),
+    [tools],
+  );
 
   return (
-    <div>
-      <div className="px-6 py-4 border-b flex items-center justify-between gap-4">
-        <Text size="small" className="min-w-0 text-ui-fg-subtle">
-          {t("tools.invocations.subtitle")}
-        </Text>
-        <Button
-          size="small"
-          variant="secondary"
-          onClick={() => refetch()}
-          isLoading={isFetching}
-          className="whitespace-nowrap shrink-0"
-        >
-          <IconRefresh size={14} />
-          {t("tools.invocations.refresh")}
-        </Button>
-      </div>
-
-      {isLoading ? (
-        <ListSkeleton label={t("general.loading")} className="px-6 py-4" />
-      ) : invocations.length === 0 ? (
-        <NoRecords
-          title={t("tools.invocations.emptyTitle")}
-          message={t("tools.invocations.empty")}
-          icon={<IconTool />}
-        />
-      ) : (
-        <div className="max-h-[480px] overflow-y-auto divide-y">
-          {invocations.map((inv) => (
-            <InvocationRow
-              key={inv.id}
-              invocation={inv}
-              toolName={toolNameById.get(inv.toolId)}
-            />
-          ))}
-        </div>
-      )}
-    </div>
+    <ToolRunsDrawer
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t("tools.invocations.title")}
+      subtitle={t("tools.invocations.subtitle")}
+      query={query}
+      rowTitle={(run) =>
+        toolRunTitle(toolNames.get(run.toolId), run.actionName) ||
+        t("tools.invocations.unknownTool")
+      }
+    />
   );
-}
-
-type InvocationRowProps = {
-  invocation: ToolInvocationResponseDto;
-  toolName?: string;
 };
-
-function InvocationRow({ invocation, toolName }: InvocationRowProps) {
-  const { t, i18n } = useTranslation();
-
-  const statusColor = useMemo(() => {
-    switch (invocation.status) {
-      case "SUCCESS":
-        return "green" as const;
-      case "ERROR":
-        return "red" as const;
-      case "TIMEOUT":
-        return "orange" as const;
-      default:
-        return "grey" as const;
-    }
-  }, [invocation.status]);
-
-  const timestamp = useMemo(() => {
-    try {
-      return new Date(invocation.createdAt).toLocaleString(i18n.language);
-    } catch {
-      return String(invocation.createdAt);
-    }
-  }, [invocation.createdAt, i18n.language]);
-
-  const rowContent = (
-    <div className="flex items-center gap-3 min-w-0 flex-1">
-      <Badge size="2xsmall" color={statusColor}>
-        {invocation.status}
-      </Badge>
-      <div className="min-w-0">
-        <Text size="small" weight="plus" className="truncate">
-          {toolName ?? invocation.toolId}
-          {invocation.actionName ? ` · ${invocation.actionName}` : ""}
-        </Text>
-        <Text size="xsmall" className="text-ui-fg-subtle truncate">
-          {timestamp} · {invocation.durationMs}ms
-        </Text>
-      </div>
-    </div>
-  );
-
-  return (
-    <Accordion type="single" collapsible>
-      <Accordion.Item value={invocation.id} className="border-b-0">
-        <Accordion.Header
-          className="py-4"
-          trigger={
-            <IconButton variant="transparent">
-              <ChevronDown className="transform transition-transform group-data-[state=open]:rotate-180" />
-            </IconButton>
-          }
-        >
-          {rowContent}
-        </Accordion.Header>
-        <Accordion.Content className="!pl-6 !pr-6 pb-4">
-          <div className="space-y-3">
-            <InvocationJsonBlock
-              label={t("tools.invocations.input")}
-              value={invocation.inputArgs}
-            />
-            {invocation.outputResult !== undefined && (
-              <InvocationJsonBlock
-                label={t("tools.invocations.output")}
-                value={invocation.outputResult}
-              />
-            )}
-            {invocation.errorMessage && (
-              <div>
-                <Text size="xsmall" weight="plus" className="text-ui-fg-error">
-                  {t("tools.invocations.error")}
-                </Text>
-                <CodeView
-                  code={invocation.errorMessage}
-                  lang="plaintext"
-                  className="text-ui-fg-error mt-1 max-h-40 overflow-auto"
-                />
-              </div>
-            )}
-            <Text size="xsmall" className="text-ui-fg-muted">
-              correlationId: {invocation.correlationId}
-            </Text>
-          </div>
-        </Accordion.Content>
-      </Accordion.Item>
-    </Accordion>
-  );
-}
-
-function InvocationJsonBlock({
-  label,
-  value,
-}: {
-  label: string;
-  value: unknown;
-}) {
-  return (
-    <div>
-      <Text size="xsmall" weight="plus">
-        {label}
-      </Text>
-      <CodeView {...valueCode(value)} className="mt-1 max-h-60 overflow-auto" />
-    </div>
-  );
-}
