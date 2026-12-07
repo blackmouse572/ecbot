@@ -10,7 +10,7 @@ import { useTranslation } from "react-i18next";
 
 type Props = Pick<AccountListResponseDto, "type" | "historyImport">;
 
-/** The "Nhập tin" column: where the channel's old-message import is. */
+/** The "Tin nhắn cũ" column: where the channel's old-message import is. */
 export const AccountImportCell: FC<Props> = ({ type, historyImport }) => {
   const { t, i18n } = useTranslation();
 
@@ -18,10 +18,19 @@ export const AccountImportCell: FC<Props> = ({ type, historyImport }) => {
     return <Text className="text-ui-fg-muted">-</Text>;
   }
 
-  const { status, done, total, newCustomers } = historyImport;
+  const { status, done, total, messages, newCustomers } = historyImport;
   const number = (value: number) => value.toLocaleString(i18n.language);
 
   if (total === null) return <ImportStatus status={status} />;
+
+  const label =
+    status === "RUNNING"
+      ? t("accounts.historyImport.runningPercent", {
+          percent: Math.floor((done / Math.max(total, 1)) * 100),
+        })
+      : status === "DONE"
+        ? t("accounts.historyImport.doneCount", { value: number(messages) })
+        : undefined;
 
   return (
     <Tooltip
@@ -52,7 +61,7 @@ export const AccountImportCell: FC<Props> = ({ type, historyImport }) => {
       }
     >
       <span>
-        <ImportStatus status={status} />
+        <ImportStatus status={status} label={label} />
       </span>
     </Tooltip>
   );

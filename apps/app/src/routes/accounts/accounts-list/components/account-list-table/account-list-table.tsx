@@ -86,7 +86,7 @@ export const AccountListTable = () => {
       <div className="flex items-center justify-between px-6 py-4">
         <Heading level="h2">{t("channels.title")}</Heading>
         <div className="flex items-center justify-center gap-x-2">
-          <Button size="small" variant="secondary" asChild>
+          <Button size="small" variant="primary" asChild>
             <Link to="create">{t("actions.connectChannel")}</Link>
           </Button>
         </div>
