@@ -6,6 +6,7 @@ import {
   ProfileGeneralSection,
   ProfileMfaSection,
   ProfileExportSection,
+  ProfilePasswordSection,
 } from "./components";
 
 export const ProfileDetail = () => {
@@ -21,6 +22,7 @@ export const ProfileDetail = () => {
   return (
     <div className="flex flex-col gap-y-3">
       <ProfileGeneralSection user={user} />
+      <ProfilePasswordSection />
       <ProfileMfaSection user={user} />
       <ProfileExportSection />
       <ProfileDeleteSection user={user} />

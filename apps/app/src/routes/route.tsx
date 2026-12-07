@@ -854,11 +854,9 @@ function getRouteMaps(): RouteObject[] {
               lazy: () => import("./profile/preferences"),
             },
             {
+              // Đổi mật khẩu now lives in Hồ sơ; old links land there.
               path: ROUTES.ChangePassword,
-              handle: {
-                breadcrumb: () => t("app.nav.settings.changePassword"),
-              },
-              lazy: () => import("./profile/change-password"),
+              element: <Navigate to={`../${ROUTES.Profile}`} replace />,
             },
             {
               path: ROUTES.Sessions,

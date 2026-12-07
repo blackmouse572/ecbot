@@ -1901,11 +1901,10 @@
   },
   "changePassword": {
     "domain": "Change Password",
-    "description": "Change your current password",
     "fields": {
       "currentPassword": "Current Password",
       "newPassword": "New Password",
-      "confirmNewPassword": "Confirm New Password"
+      "confirmNewPassword": "Repeat the new password"
     },
     "errors": {
       "mismatch": "Passwords do not match.",
@@ -1915,7 +1914,8 @@
     },
     "success": {
       "message": "Password changed."
-    }
+    },
+    "submit": "Change password"
   },
   "password": {
     "show": "Show password",
