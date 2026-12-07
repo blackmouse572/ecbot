@@ -21,6 +21,7 @@ describe('MarketingOverviewService', () => {
         funnel: jest.fn(),
         now: jest.fn(),
         optOuts: jest.fn(),
+        results: jest.fn(),
     };
     const settings = { rules: jest.fn() };
     // The shop's day, as HelperDateService gives it in the app timezone (UTC).
@@ -78,6 +79,11 @@ describe('MarketingOverviewService', () => {
             todoTotal: todo(6, 1),
         });
         repository.optOuts.mockResolvedValue({ current: 2, previous: 1 });
+        repository.results.mockResolvedValue({
+            sent: { current: 200, previous: 160 },
+            replied: { current: 12, previous: 16 },
+            orders: { current: 9, previous: 0 },
+        });
     });
 
     it('measures everything against the same workspace, instant and send rules', async () => {
@@ -174,5 +180,31 @@ describe('MarketingOverviewService', () => {
             moves: [{ from: S.ASKED_PRICE, to: S.BOUGHT_ONCE, count: 3 }],
             health: { optOuts: 2, optOutsPrevious: 1, paused: 1 },
         });
+    });
+
+    it('reports offers sent, the reply rate in percent and orders after an offer', async () => {
+        const overview = await service.get('ws1', 7, now);
+
+        expect(overview.health).toMatchObject({
+            sent: 200,
+            sentPrevious: 160,
+            replyRate: 6,
+            replyRatePrevious: 10,
+            orders: 9,
+            ordersPrevious: 0,
+        });
+    });
+
+    it('leaves the reply rate empty for a range with nothing sent', async () => {
+        repository.results.mockResolvedValue({
+            sent: { current: 0, previous: 0 },
+            replied: { current: 0, previous: 0 },
+            orders: { current: 0, previous: 0 },
+        });
+
+        const overview = await service.get('ws1', 7, now);
+
+        expect(overview.health.replyRate).toBeNull();
+        expect(overview.health.replyRatePrevious).toBeNull();
     });
 });
