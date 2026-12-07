@@ -9886,6 +9886,10 @@ export type WorkspaceMemberControllerMembersV1Data = {
          * Order direction base on _metadata.pagination.availableOrderDirection
          */
         orderDirection?: 'ASC' | 'DESC';
+        /**
+         * Only members holding this role id
+         */
+        role?: string;
     };
     url: '/api/v1/workspace/member/{workspace}/members';
 };

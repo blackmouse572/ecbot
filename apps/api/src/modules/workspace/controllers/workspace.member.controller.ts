@@ -1,4 +1,7 @@
-import { PaginationQuery } from '@app/common/pagination/decorators/pagination.decorator';
+import {
+    PaginationQuery,
+    PaginationQueryFilterEqual,
+} from '@app/common/pagination/decorators/pagination.decorator';
 import { PaginationListDto } from '@app/common/pagination/dtos/pagination.list.dto';
 import { PaginationService } from '@app/common/pagination/services/pagination.service';
 import {
@@ -226,10 +229,13 @@ export class WorkspaceMemberController {
         @PaginationQuery({
             availableSearch: WORKSPACE_MEMBER_AVAILABLE_SEARCH,
         })
-        { _search, _limit, _offset, _order }: PaginationListDto
+        { _search, _limit, _offset, _order }: PaginationListDto,
+        @PaginationQueryFilterEqual('role')
+        role?: Record<string, any>
     ) {
         const find: Record<string, any> = {
             ..._search,
+            ...role,
             workspace: workspace.id,
         };
         const members = await this.workSpaceMemberService.findAll(find, {
