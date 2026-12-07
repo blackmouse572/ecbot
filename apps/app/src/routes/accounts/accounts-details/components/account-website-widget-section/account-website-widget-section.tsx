@@ -56,7 +56,7 @@ export const AccountWebsiteWidgetSection = ({
               {t("accounts.details.websiteWidget.copyCode")}
             </Button>
           </div>
-          <pre className="bg-ui-contrast-bg-base text-ui-contrast-fg-primary txt-compact-small overflow-x-auto whitespace-pre-wrap break-all rounded-lg p-4 font-mono">
+          <pre className="bg-ui-contrast-bg-base text-ui-contrast-fg-primary txt-compact-small overflow-x-auto whitespace-pre rounded-lg p-4 font-mono">
             {snippet}
           </pre>
         </div>
