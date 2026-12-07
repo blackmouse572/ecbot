@@ -375,12 +375,18 @@ export class ToolService {
      * policy decorator on the controller; this method trusts that and
      * delegates straight to the repository.
      */
+    /** One page of an agent's tool runs; none outside the workspace. */
     async listInvocations(
-        _workspaceId: string,
+        workspaceId: string,
         chatbotId: string,
-        limit = 100
-    ): Promise<ToolInvocationEntity[]> {
-        return this.toolInvocationRepo.findRecentByChatbotId(chatbotId, limit);
+        paging: { limit: number; offset: number }
+    ): Promise<IToolRunPage> {
+        const [runs, total] = await this.toolInvocationRepo.findPageByChatbotId(
+            chatbotId,
+            workspaceId,
+            paging
+        );
+        return { total, runs: this.mapRuns(runs) };
     }
 
     async rediscover(workspaceId: string, toolId: string): Promise<ToolEntity> {
@@ -568,19 +574,19 @@ export class ToolService {
             toolId,
             paging
         );
-        return {
-            total,
-            runs: plainToInstance(
-                ToolInvocationResponseDto,
-                // The output can hold customer data; the page needs none of it.
-                runs.map(({ tool, chatbot, outputResult: _, ...run }) => ({
-                    ...run,
-                    toolId: tool.id,
-                    chatbotId: chatbot.id,
-                })),
-                { excludeExtraneousValues: true }
-            ),
-        };
+        return { total, runs: this.mapRuns(runs) };
+    }
+
+    private mapRuns(runs: ToolInvocationEntity[]): ToolInvocationResponseDto[] {
+        return plainToInstance(
+            ToolInvocationResponseDto,
+            runs.map(({ tool, chatbot, ...run }) => ({
+                ...run,
+                toolId: tool.id,
+                chatbotId: chatbot.id,
+            })),
+            { excludeExtraneousValues: true }
+        );
     }
 
     mapAdminList(tools: ToolEntity[]): ToolAdminListResponseDto[] {

@@ -33685,8 +33685,27 @@ export type ChatbotToolWorkspaceControllerListInvocationsV1Data = {
     path: {
         chatbotId: string;
     };
-    query: {
-        limit: string;
+    query?: {
+        /**
+         * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
+         */
+        search?: string;
+        /**
+         * Data per page, max 100
+         */
+        perPage?: number;
+        /**
+         * page number, max 20
+         */
+        page?: number;
+        /**
+         * Order by base on _metadata.pagination.availableOrderBy
+         */
+        orderBy?: string;
+        /**
+         * Order direction base on _metadata.pagination.availableOrderDirection
+         */
+        orderDirection?: 'ASC' | 'DESC';
     };
     url: '/api/v1/workspace/{workspace}/chatbot/{chatbotId}/tool/invocations';
 };
@@ -33746,10 +33765,10 @@ export type ChatbotToolWorkspaceControllerListInvocationsV1Responses = {
     /**
      * 200
      */
-    200: ResponseDto & {
+    200: ResponsePagingDto & {
         message?: unknown;
         statusCode?: number;
-        data?: ToolInvocationResponseDto;
+        data?: Array<ToolInvocationResponseDto>;
     };
 };
 

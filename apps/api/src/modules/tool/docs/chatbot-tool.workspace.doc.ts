@@ -12,6 +12,7 @@ import {
     DocGuard,
     DocRequest,
     DocResponse,
+    DocResponsePaging,
 } from 'src/common/doc/decorators/doc.decorator';
 import { ENUM_DOC_REQUEST_BODY_TYPE } from 'src/common/doc/enums/doc.enum';
 import { ResponseDto } from 'src/common/response/dtos/response.dto';
@@ -97,7 +98,8 @@ export function ChatbotToolWorkspaceDisableDoc(): MethodDecorator {
 export function ChatbotToolWorkspaceListInvocationsDoc(): MethodDecorator {
     return applyDecorators(
         Doc({
-            summary: 'list recent tool invocations for a chatbot',
+            summary:
+                "a chatbot's tool invocations, newest first, a page at a time",
         }),
         DocAuth({
             xApiKey: true,
@@ -107,7 +109,7 @@ export function ChatbotToolWorkspaceListInvocationsDoc(): MethodDecorator {
         DocRequest({
             params: [{ name: 'chatbotId' }],
         }),
-        DocResponse<ToolInvocationResponseDto>(
+        DocResponsePaging<ToolInvocationResponseDto>(
             'tool.invocations.list.success',
             {
                 dto: ToolInvocationResponseDto,
