@@ -8042,6 +8042,30 @@ export type MarketingOverviewHealthDto = {
      * Customers paused now
      */
     paused: number;
+    /**
+     * Offers sent within the range
+     */
+    sent: number;
+    /**
+     * Offers sent in the range before
+     */
+    sentPrevious: number;
+    /**
+     * Percent of the offers sent within the range that got a reply; null when none went out
+     */
+    replyRate: number | null;
+    /**
+     * Reply rate in the range before; null when none went out
+     */
+    replyRatePrevious: number | null;
+    /**
+     * Confirmed orders within the range placed in the 7 days after an offer
+     */
+    orders: number;
+    /**
+     * Orders after an offer in the range before
+     */
+    ordersPrevious: number;
 };
 
 export type MarketingOverviewResponseDto = {

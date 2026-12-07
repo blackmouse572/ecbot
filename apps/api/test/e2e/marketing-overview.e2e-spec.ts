@@ -240,6 +240,13 @@ describe('E2E — marketing overview', () => {
             optOuts: 1,
             optOutsPrevious: 0,
             paused: 1,
+            // No offers went out, so no reply rate and no order counts as after one.
+            sent: 0,
+            sentPrevious: 0,
+            replyRate: null,
+            replyRatePrevious: null,
+            orders: 0,
+            ordersPrevious: 0,
         });
     });
 });

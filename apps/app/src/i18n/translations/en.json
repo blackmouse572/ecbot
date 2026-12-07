@@ -2190,7 +2190,9 @@
     "changeVsLastWeek": "{{value}} vs last week",
     "changeVsPrevious": "{{value}} vs previous period",
     "on": "On",
-    "off": "Off"
+    "off": "Off",
+    "yesterdayAt": "Yesterday {{time}}",
+    "tomorrowAt": "Tomorrow {{time}}"
   },
   "fields": {
     "name": "Name",
@@ -4233,13 +4235,10 @@
         }
       },
       "funnel": {
-        "title": "Which stage customers are at",
+        "title": "Customers who reached each stage",
         "empty": "No customers yet",
-        "dropped": "{{value}} stopped ({{share}})"
-      },
-      "stages": {
-        "share": "{{share}} of all customers",
-        "dormantHint": "No message or order in 120 days"
+        "dropped": "{{value}} stopped ({{share}})",
+        "note": "Running total, all time"
       },
       "moves": {
         "title": "Stage moves in the last {{days}} days",
@@ -4248,6 +4247,9 @@
       },
       "health": {
         "title": "Is the list healthy",
+        "sent": "Offers sent",
+        "replyRate": "Reply rate",
+        "orders": "Orders after an offer",
         "optOuts": "Opted out",
         "paused": "Paused",
         "pausedHint": "They receive offers again when the pause ends"
@@ -4474,28 +4476,25 @@
       "chooseChannel": "Choose a channel"
     },
     "sends": {
-      "navTitle": "Sent",
-      "title": "Sent",
-      "tabs": {
-        "all": "All",
-        "AUTO": "Auto-send daily",
-        "ONCE": "Sent once"
-      },
+      "navTitle": "Campaigns",
+      "title": "Campaigns",
       "columns": {
-        "name": "Name",
+        "name": "Campaign",
         "stage": "Stage",
         "mode": "How it sends",
         "sent": "Sent",
         "replied": "Replied",
         "ordered": "Orders",
-        "lastSentAt": "Last sent"
+        "lastSentAt": "Last sent",
+        "audience": "Audience",
+        "state": "Status"
       },
       "status": {
         "ACTIVE": "Auto-sending",
         "OFF": "Auto-send off",
         "ONCE": "Sent once"
       },
-      "noRecordsTitle": "Nothing sent yet",
+      "noRecordsTitle": "No campaigns yet",
       "noRecordsMessage": "Send your first message from To do on the Overview page.",
       "openOverview": "Open Overview",
       "summary": {
@@ -4576,6 +4575,24 @@
         "turnOn": {
           "label": "Turn auto-send back on"
         }
+      },
+      "create": "Create campaign",
+      "audienceCustom": "Custom",
+      "how": {
+        "AUTO": "Automatically every day",
+        "ONCE": "Once, {{date}}"
+      },
+      "state": {
+        "SENDING": "Sending",
+        "DONE": "Sent",
+        "FAILED": "{{count}} failed",
+        "RUNNING": "Running",
+        "STOPPED": "Stopped"
+      },
+      "progress": "{{sent}} / {{total}}",
+      "modes": {
+        "AUTO": "Automatically every day",
+        "ONCE": "Once"
       }
     },
     "custom": {

@@ -1,8 +1,6 @@
 import { Container, Text, clx } from "@medusajs/ui";
 import type { FC, ReactNode } from "react";
-
-/** A count below this last period swings too much for its change to mean anything. */
-const MIN_PREVIOUS_COUNT = 5;
+import { statChange } from "./stat-change";
 
 type StatCardProps = {
   label: string;
@@ -42,12 +40,7 @@ export const StatCard: FC<StatCardProps> = ({
 }) => {
   const ready = !isLoading && current !== undefined;
   const diff =
-    ready &&
-    formatChange &&
-    previous !== undefined &&
-    (rate || previous >= MIN_PREVIOUS_COUNT)
-      ? Math.round((current - previous) * (rate ? 10 : 1)) / (rate ? 10 : 1)
-      : null;
+    ready && formatChange ? statChange(current, previous, rate) : null;
   const good = diff !== null && (lowerIsBetter ? diff < 0 : diff > 0);
   const bad = diff !== null && (lowerIsBetter ? diff > 0 : diff < 0);
 

@@ -2214,7 +2214,9 @@
     "changeVsLastWeek": "{{value}} so với tuần trước",
     "changeVsPrevious": "{{value}} so với kỳ trước",
     "on": "Bật",
-    "off": "Tắt"
+    "off": "Tắt",
+    "yesterdayAt": "Hôm qua {{time}}",
+    "tomorrowAt": "Mai {{time}}"
   },
   "actions": {
     "edit": "Chỉnh sửa",
@@ -4249,13 +4251,10 @@
         }
       },
       "funnel": {
-        "title": "Khách đang ở giai đoạn nào",
+        "title": "Khách đã đi qua mỗi giai đoạn",
         "empty": "Chưa có khách",
-        "dropped": "Dừng lại {{value}} ({{share}})"
-      },
-      "stages": {
-        "share": "{{share}} tổng số khách",
-        "dormantHint": "120 ngày không quay lại"
+        "dropped": "Dừng lại {{value}} ({{share}})",
+        "note": "Cộng dồn từ trước đến nay"
       },
       "moves": {
         "title": "Khách chuyển giai đoạn trong {{days}} ngày qua",
@@ -4264,6 +4263,9 @@
       },
       "health": {
         "title": "Danh sách có khoẻ không",
+        "sent": "Tin đã gửi",
+        "replyRate": "Tỷ lệ trả lời",
+        "orders": "Đơn sau tin",
         "optOuts": "Dừng nhận tin",
         "paused": "Đang tạm ngưng",
         "pausedHint": "Tự nhận tin lại khi hết hạn"
@@ -4483,28 +4485,25 @@
       "chooseChannel": "Chọn kênh"
     },
     "sends": {
-      "navTitle": "Đã gửi",
-      "title": "Đã gửi",
-      "tabs": {
-        "all": "Tất cả",
-        "AUTO": "Tự gửi mỗi ngày",
-        "ONCE": "Gửi 1 lần"
-      },
+      "navTitle": "Chiến dịch",
+      "title": "Chiến dịch",
       "columns": {
-        "name": "Tên",
+        "name": "Chiến dịch",
         "stage": "Giai đoạn",
         "mode": "Cách gửi",
         "sent": "Đã gửi",
-        "replied": "Khách trả lời",
+        "replied": "Trả lời",
         "ordered": "Đặt đơn",
-        "lastSentAt": "Lần gửi gần nhất"
+        "lastSentAt": "Lần gửi gần nhất",
+        "audience": "Đối tượng",
+        "state": "Trạng thái"
       },
       "status": {
         "ACTIVE": "Đang tự gửi",
         "OFF": "Đã tắt tự gửi",
         "ONCE": "Gửi 1 lần"
       },
-      "noRecordsTitle": "Chưa có lần gửi nào",
+      "noRecordsTitle": "Chưa có chiến dịch nào",
       "noRecordsMessage": "Gửi tin đầu tiên từ Việc nên làm ở trang Tổng quan.",
       "openOverview": "Mở Tổng quan",
       "summary": {
@@ -4585,6 +4584,24 @@
         "turnOn": {
           "label": "Bật lại tự gửi"
         }
+      },
+      "create": "Tạo chiến dịch",
+      "audienceCustom": "Tùy chỉnh",
+      "how": {
+        "AUTO": "Tự động mỗi ngày",
+        "ONCE": "Một lần, {{date}}"
+      },
+      "state": {
+        "SENDING": "Đang gửi",
+        "DONE": "Đã gửi xong",
+        "FAILED": "Lỗi {{count}} tin",
+        "RUNNING": "Đang chạy",
+        "STOPPED": "Đã dừng"
+      },
+      "progress": "{{sent}} / {{total}}",
+      "modes": {
+        "AUTO": "Tự động mỗi ngày",
+        "ONCE": "Một lần"
       }
     },
     "custom": {

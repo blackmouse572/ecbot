@@ -20,6 +20,7 @@ vi.mock("@/hooks/use-workspace-params", () => ({
 
 vi.mock("@/hooks/api/marketing-sends", () => ({
   useBatchSetMarketingSendsActive: () => ({ mutateAsync: state.batch }),
+  useUpdateMarketingSend: () => ({ mutateAsync: vi.fn() }),
   useMarketingSends: (_workspace: string, params: { page: number }) => {
     state.params.push(params);
     // Page 2 holds one more auto-send, already off.
@@ -87,7 +88,7 @@ vi.mock("@/hooks/api/marketing-sends", () => ({
           preset: "WIN_BACK",
           createdAt: "2026-11-02T09:00:00.000Z",
           stats: {
-            queued: 0,
+            queued: 3,
             sent: 4,
             failed: 0,
             skipped: 0,
@@ -98,6 +99,26 @@ vi.mock("@/hooks/api/marketing-sends", () => ({
             lastSentAt: null,
           },
         },
+        {
+          id: "s4",
+          name: "Khách sỉ Hà Nội",
+          mode: "ONCE",
+          active: true,
+          text: "",
+          imageUrl: null,
+          createdAt: "2026-11-04T09:00:00.000Z",
+          stats: {
+            queued: 0,
+            sent: 37,
+            failed: 2,
+            skipped: 0,
+            replied: 12,
+            ordered: 0,
+            revenue: 0,
+            optedOut: 0,
+            lastSentAt: "2026-11-04T09:05:00.000Z",
+          },
+        },
       ],
       count: 21,
       isLoading: false,
@@ -106,26 +127,36 @@ vi.mock("@/hooks/api/marketing-sends", () => ({
   },
 }));
 
+import { AbilityProvider, PolicyAbilityFactory } from "@repo/auth";
 import { MarketingSendList } from "./marketing-send-list";
+
+const owner = PolicyAbilityFactory.createForMember(
+  [{ action: ["manage"], subject: "MARKETING" }] as Parameters<
+    typeof PolicyAbilityFactory.createForMember
+  >[0],
+  "WORKSPACE_MEMBER",
+);
 
 const renderIt = (path = "/lumi/marketing/sends") =>
   render(
-    <HelmetProvider>
-      <TooltipProvider>
-        <MemoryRouter initialEntries={[path]}>
-          <Routes>
-            <Route
-              path="/:workspaceSlug/marketing/sends"
-              element={<MarketingSendList />}
-            />
-            <Route
-              path="/:workspaceSlug/marketing/custom"
-              element={<p>Tạo tuỳ chỉnh</p>}
-            />
-          </Routes>
-        </MemoryRouter>
-      </TooltipProvider>
-    </HelmetProvider>,
+    <AbilityProvider ability={owner}>
+      <HelmetProvider>
+        <TooltipProvider>
+          <MemoryRouter initialEntries={[path]}>
+            <Routes>
+              <Route
+                path="/:workspaceSlug/marketing/sends"
+                element={<MarketingSendList />}
+              />
+              <Route
+                path="/:workspaceSlug/marketing/custom"
+                element={<p>Tạo tuỳ chỉnh</p>}
+              />
+            </Routes>
+          </MemoryRouter>
+        </TooltipProvider>
+      </HelmetProvider>
+    </AbilityProvider>,
   );
 
 describe("MarketingSendList", () => {
@@ -138,22 +169,35 @@ describe("MarketingSendList", () => {
     state.batch.mockReset().mockResolvedValue({ succeeded: [], failed: [] });
   });
 
-  it("lists each send with its status and reply rate", () => {
+  it("lists each send with who it is for, how it goes out and its state", () => {
     renderIt();
 
     expect(screen.getByText("Chào khách mới")).toBeTruthy();
-    expect(screen.getByText("Đã tắt tự gửi")).toBeTruthy();
+    expect(screen.getByText("Tự động mỗi ngày")).toBeTruthy();
+    expect(screen.getByText("Đã dừng")).toBeTruthy();
     expect(screen.getByText("25%")).toBeTruthy();
+    // Still going out: sent so far against all it will send.
+    expect(screen.getByText("Đang gửi")).toBeTruthy();
+    expect(screen.getByText("4 / 7")).toBeTruthy();
+    // A send with picked conditions instead of a stage.
+    expect(screen.getByText("Tùy chỉnh")).toBeTruthy();
+    expect(screen.getByText("Lỗi 2 tin")).toBeTruthy();
+    expect(screen.getAllByText(/^Một lần, /)).toHaveLength(2);
   });
 
-  it("filters by how a send goes out", async () => {
+  it("creates a campaign from the button in the header", () => {
     renderIt();
 
-    fireEvent.mouseDown(screen.getByRole("tab", { name: "Gửi 1 lần" }));
+    expect(
+      screen.getByRole("link", { name: "Tạo chiến dịch" }).getAttribute("href"),
+    ).toBe("/lumi/marketing/custom");
+  });
 
-    await waitFor(() =>
-      expect(state.params.at(-1)).toMatchObject({ mode: "ONCE", page: 1 }),
-    );
+  it("filters by how a send goes out", () => {
+    renderIt("/lumi/marketing/sends?mode=ONCE");
+
+    expect(state.params.at(-1)).toMatchObject({ mode: "ONCE" });
+    expect(screen.queryByRole("tab")).toBeNull();
   });
 
   it("duplicates the one ticked send, a one-off send too", async () => {
