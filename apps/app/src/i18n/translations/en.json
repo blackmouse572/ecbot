@@ -2509,7 +2509,8 @@
         "allAccounts": "All accounts",
         "tag": "Customer tag",
         "stage": "Stage",
-        "groupBy": "Group by"
+        "groupBy": "Group by",
+        "waiting": "Waiting for you"
       },
       "groupBy": {
         "none": "No grouping",

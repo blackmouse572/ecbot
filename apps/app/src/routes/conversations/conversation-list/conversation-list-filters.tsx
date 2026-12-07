@@ -1,5 +1,5 @@
 import { Input } from "@medusajs/ui";
-import { useMemo } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { CUSTOMER_STAGES } from "@/components/customer-marketing";
 import { useCustomerTagList } from "@/hooks/api/customer-tags";
@@ -14,6 +14,9 @@ export type GroupBy = "none" | "account" | "chatbot";
 
 export const CONVERSATION_FILTER_PREFIX = "conv";
 
+/** Chờ bạn, a quick filter outside the filter menu. */
+export const CONVERSATION_WAITING_PARAM = "waiting";
+
 interface Option {
   id: string;
   name?: string;
@@ -24,6 +27,8 @@ interface Props {
   onSearchChange: (value: string) => void;
   chatbots: Option[];
   accounts: Option[];
+  /** Quick filters next to the filter button, e.g. Chờ bạn. */
+  quickFilters?: ReactNode;
 }
 
 export const ConversationListFilters = ({
@@ -31,6 +36,7 @@ export const ConversationListFilters = ({
   onSearchChange,
   chatbots,
   accounts,
+  quickFilters,
 }: Props) => {
   const { t } = useTranslation();
   const { flags } = useFeatureFlags();
@@ -111,6 +117,7 @@ export const ConversationListFilters = ({
           onChange={(e) => onSearchChange(e.target.value)}
         />
       </div>
+      {quickFilters}
       <DataTableFilter
         filters={filters}
         prefix={CONVERSATION_FILTER_PREFIX}

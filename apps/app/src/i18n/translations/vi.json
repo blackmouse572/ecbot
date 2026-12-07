@@ -2542,7 +2542,8 @@
         "allAccounts": "Tất cả tài khoản",
         "tag": "Nhãn khách hàng",
         "stage": "Giai đoạn",
-        "groupBy": "Nhóm theo"
+        "groupBy": "Nhóm theo",
+        "waiting": "Chờ bạn"
       },
       "groupBy": {
         "none": "Không nhóm",
