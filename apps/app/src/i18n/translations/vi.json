@@ -3564,10 +3564,6 @@
       },
       "advanced": "Nâng cao",
       "advancedSummary": "Header, xác thực, chờ {{seconds}} giây, thử lại {{retries}} lần, sửa JSON schema",
-      "next": {
-        "params": "Tiếp: thông tin bot cần",
-        "test": "Tiếp: chạy thử"
-      },
       "createNow": "Tạo luôn",
       "create": "Tạo công cụ"
     }

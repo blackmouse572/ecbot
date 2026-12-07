@@ -60,9 +60,7 @@ describe("ToolNewHttp", () => {
     renderIt();
 
     // 1 · Công cụ làm gì: a blank name keeps the step.
-    fireEvent.click(
-      screen.getByRole("button", { name: "Tiếp: thông tin bot cần" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp theo" }));
     await waitFor(() =>
       expect(
         screen.getByRole("heading", { name: "Công cụ làm gì" }),
@@ -78,9 +76,7 @@ describe("ToolNewHttp", () => {
     fireEvent.change(screen.getByLabelText("URL"), {
       target: { value: "https://api.kiotviet.vn/orders" },
     });
-    fireEvent.click(
-      screen.getByRole("button", { name: "Tiếp: thông tin bot cần" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp theo" }));
 
     // 2 · Thông tin bot cần: a table, with JSON only under Nâng cao.
     expect(
@@ -95,7 +91,7 @@ describe("ToolNewHttp", () => {
     });
     fireEvent.click(screen.getByRole("switch", { name: "ma_don bắt buộc" }));
     expect(screen.queryByText(/"properties"/)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Tiếp: chạy thử" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp theo" }));
 
     // 3 · Chạy thử, then create.
     expect(

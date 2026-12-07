@@ -169,7 +169,7 @@ const ToolNewHttpInner = () => {
               </Button>
             ) : (
               <Button size="small" onClick={goNext}>
-                {t(`tools.steps.next.${STEPS[STEPS.indexOf(step) + 1]}`)}
+                {t("actions.next")}
               </Button>
             )}
           </div>

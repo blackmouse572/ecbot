@@ -3546,10 +3546,6 @@
       },
       "advanced": "Advanced",
       "advancedSummary": "Headers, auth, waits {{seconds}} s, retries {{retries}} times, edit JSON schema",
-      "next": {
-        "params": "Next: what the bot needs",
-        "test": "Next: test run"
-      },
       "createNow": "Create now",
       "create": "Create tool"
     }
