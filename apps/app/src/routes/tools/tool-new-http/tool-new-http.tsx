@@ -5,25 +5,37 @@ import {
   type ToolTestResult,
 } from "@/hooks/api/tools";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
-import { Button, toast } from "@medusajs/ui";
+import { Button, ProgressTabs, toast } from "@medusajs/ui";
 import type { ToolResponseDto } from "@repo/client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
-import { HttpToolForm } from "../components/http-tool-form";
+import { StepTrigger } from "@/routes/accounts/account-create/components/account-create-form/step-trigger";
+import {
+  HttpToolForm,
+  type HttpToolFormHandle,
+  type HttpToolStep,
+} from "../components/http-tool-form";
 import { toCreateHttpPayload } from "../components/http-tool-payload";
 import type { HttpToolFormData } from "../components/http-tool-schema";
 
+const FORM_ID = "create-http-tool";
+const STEPS: HttpToolStep[] = ["about", "params", "test"];
+
+/**
+ * A new HTTP tool in three steps (R5): what it does and its address, what the
+ * bot asks the customer for, then a test run before it is saved.
+ */
 const ToolNewHttpInner = () => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { workspaceSlug } = useWorkspaceParams();
   const { handleSuccess } = useRouteModal();
 
   const { createHttpTool, isPending } = useCreateHttpTool(workspaceSlug);
   const { testTool } = useTestInlineTool(workspaceSlug);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [step, setStep] = useState<HttpToolStep>("about");
+  const formRef = useRef<HttpToolFormHandle>(null);
 
   const handleSubmit = async (data: HttpToolFormData) => {
     setSubmitError(null);
@@ -67,10 +79,29 @@ const ToolNewHttpInner = () => {
     return (res?.data as A)?.data as ToolTestResult;
   };
 
-  const handleCancel = () => navigate(`/${workspaceSlug}/tools`);
+  const goNext = async () => {
+    if (!(await formRef.current?.validateStep())) return;
+    setStep(STEPS[STEPS.indexOf(step) + 1]);
+  };
+  const goBack = () => setStep(STEPS[STEPS.indexOf(step) - 1]);
+  const status = (s: HttpToolStep) =>
+    s === step
+      ? "in-progress"
+      : STEPS.indexOf(s) < STEPS.indexOf(step)
+        ? "completed"
+        : "not-started";
 
   return (
-    <>
+    <ProgressTabs
+      value={step}
+      onValueChange={(next) => {
+        // Going back is free; going forward checks the steps in between.
+        if (STEPS.indexOf(next as HttpToolStep) < STEPS.indexOf(step)) {
+          setStep(next as HttpToolStep);
+        }
+      }}
+      className="flex h-full flex-col overflow-hidden"
+    >
       <Helmet>
         <title>{t("tools.create.title")} - Ecbot</title>
       </Helmet>
@@ -81,34 +112,70 @@ const ToolNewHttpInner = () => {
         <RouteFocusModal.Description asChild>
           <span className="sr-only">{t("tools.create.subtitle")}</span>
         </RouteFocusModal.Description>
-        <div className="flex items-center justify-end gap-x-2">
-          <Button type="button" variant="secondary" onClick={handleCancel}>
-            {t("actions.cancel")}
-          </Button>
-          <Button
-            type="submit"
-            form="create-http-tool"
-            disabled={isPending}
-            isLoading={isPending}
-          >
-            {t("tools.actions.create")}
-          </Button>
+        <div className="-my-2 w-full min-w-0 border-l">
+          <ProgressTabs.List>
+            {STEPS.map((s, index) => (
+              <StepTrigger key={s} value={s} status={status(s)}>
+                {`${index + 1} · ${t(`tools.steps.${s}.title`)}`}
+              </StepTrigger>
+            ))}
+          </ProgressTabs.List>
         </div>
       </RouteFocusModal.Header>
-      <RouteFocusModal.Body className="flex flex-col items-center overflow-y-auto p-16">
+      <RouteFocusModal.Body className="flex flex-col items-center overflow-y-auto px-4 py-8 sm:p-16">
         <HttpToolForm
-          id="create-http-tool"
+          id={FORM_ID}
+          ref={formRef}
+          step={step}
+          onInvalidStep={setStep}
           hideActions
           defaultValues={{}}
           onSubmit={handleSubmit}
-          onCancel={handleCancel}
           onTest={handleTest}
           submitLabel={t("tools.actions.create")}
           isSubmitting={isPending}
           submitError={submitError}
         />
       </RouteFocusModal.Body>
-    </>
+      <RouteFocusModal.Footer>
+        <div className="flex w-full items-center justify-between gap-x-2">
+          <div>
+            {step !== "about" && (
+              <Button size="small" variant="transparent" onClick={goBack}>
+                {t("actions.back")}
+              </Button>
+            )}
+          </div>
+          <div className="flex items-center gap-x-2">
+            {step === "params" && (
+              <Button
+                size="small"
+                variant="secondary"
+                type="submit"
+                form={FORM_ID}
+                isLoading={isPending}
+              >
+                {t("tools.steps.createNow")}
+              </Button>
+            )}
+            {step === "test" ? (
+              <Button
+                size="small"
+                type="submit"
+                form={FORM_ID}
+                isLoading={isPending}
+              >
+                {t("tools.steps.create")}
+              </Button>
+            ) : (
+              <Button size="small" onClick={goNext}>
+                {t(`tools.steps.next.${STEPS[STEPS.indexOf(step) + 1]}`)}
+              </Button>
+            )}
+          </div>
+        </div>
+      </RouteFocusModal.Footer>
+    </ProgressTabs>
   );
 };
 

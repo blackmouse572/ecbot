@@ -3323,7 +3323,7 @@
       "credentialHint": "Gửi dưới dạng plaintext; lưu trữ envelope-encrypted. Để trống khi chỉnh sửa để giữ giá trị hiện tại.",
       "credentialRequiredForNewHost": "Địa chỉ giờ trỏ tới máy chủ khác, hãy nhập lại thông tin xác thực.",
       "credentialPlaceholder": "•••••••••",
-      "timeoutMs": "Thời gian chờ (ms)",
+      "timeoutMs": "Thời gian chờ (giây)",
       "maxRetries": "Số lần thử lại tối đa"
     },
     "errors": {
@@ -3516,6 +3516,48 @@
     "popular": {
       "title": "Phổ biến với shop",
       "seeAll": "Xem tất cả"
+    },
+    "paramTable": {
+      "columns": {
+        "name": "Tên",
+        "type": "Kiểu",
+        "meaning": "Bot hiểu là",
+        "required": "Bắt buộc"
+      },
+      "types": {
+        "string": "Chữ",
+        "number": "Số",
+        "integer": "Số nguyên",
+        "boolean": "Có hoặc không",
+        "array": "Danh sách"
+      },
+      "meaningPlaceholder": "Mã đơn khách đọc, dạng DH-xxxxx",
+      "requiredFor": "{{name}} bắt buộc",
+      "more": "Thêm tùy chọn",
+      "add": "Thêm thông tin"
+    },
+    "steps": {
+      "about": {
+        "title": "Công cụ làm gì",
+        "description": "Đặt tên và viết một câu để bot biết khi nào dùng công cụ này, rồi dán địa chỉ cần gọi."
+      },
+      "params": {
+        "title": "Thông tin bot cần",
+        "description": "Bot hỏi khách những thông tin này rồi gửi đi.",
+        "descriptionWithUrl": "Bot hỏi khách những thông tin này rồi gửi đến <code>{{request}}</code>."
+      },
+      "test": {
+        "title": "Chạy thử",
+        "description": "Điền một câu trả lời mẫu của khách và xem công cụ trả về gì trước khi lưu."
+      },
+      "advanced": "Nâng cao",
+      "advancedSummary": "Header, xác thực, chờ {{seconds}} giây, thử lại {{retries}} lần, sửa JSON schema",
+      "next": {
+        "params": "Tiếp: thông tin bot cần",
+        "test": "Tiếp: chạy thử"
+      },
+      "createNow": "Tạo luôn",
+      "create": "Tạo công cụ"
     }
   },
   "channels": {

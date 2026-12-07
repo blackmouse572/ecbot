@@ -3305,7 +3305,7 @@
       "credentialHint": "Plaintext on submit; stored envelope-encrypted. Leave empty on edit to keep the existing value.",
       "credentialRequiredForNewHost": "The address points to a different server now, so enter the credential again.",
       "credentialPlaceholder": "•••••••••",
-      "timeoutMs": "Timeout (ms)",
+      "timeoutMs": "Timeout (seconds)",
       "maxRetries": "Max retries"
     },
     "errors": {
@@ -3498,6 +3498,48 @@
     "popular": {
       "title": "Popular with shops",
       "seeAll": "See all"
+    },
+    "paramTable": {
+      "columns": {
+        "name": "Name",
+        "type": "Type",
+        "meaning": "The bot reads it as",
+        "required": "Required"
+      },
+      "types": {
+        "string": "Text",
+        "number": "Number",
+        "integer": "Whole number",
+        "boolean": "Yes or no",
+        "array": "List"
+      },
+      "meaningPlaceholder": "Order code the customer reads out, like DH-xxxxx",
+      "requiredFor": "{{name}} required",
+      "more": "More options",
+      "add": "Add information"
+    },
+    "steps": {
+      "about": {
+        "title": "What the tool does",
+        "description": "Name it, write one sentence so the bot knows when to use it, then paste the address to call."
+      },
+      "params": {
+        "title": "What the bot needs",
+        "description": "The bot asks the customer for these and sends them on.",
+        "descriptionWithUrl": "The bot asks the customer for these and sends them to <code>{{request}}</code>."
+      },
+      "test": {
+        "title": "Test run",
+        "description": "Fill in a sample customer answer and see what the tool returns before you save."
+      },
+      "advanced": "Advanced",
+      "advancedSummary": "Headers, auth, waits {{seconds}} s, retries {{retries}} times, edit JSON schema",
+      "next": {
+        "params": "Next: what the bot needs",
+        "test": "Next: test run"
+      },
+      "createNow": "Create now",
+      "create": "Create tool"
     }
   },
   "channels": {
