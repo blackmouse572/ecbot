@@ -212,7 +212,7 @@ Every list page has the same shell:
 
 - The page title equals its sidebar label ("Cơ sở kiến thức", not "Các mục kiến thức").
 - One **primary** button, top right, for the main create action. Secondary actions (Nhập file, Cài đặt) sit to its left. Never a dropdown as the only create button.
-- Filter row: "Thêm bộ lọc" left, search right. Sort by clicking a column header.
+- Filter row: "Thêm bộ lọc" left, search and the sort button right. Sort only with that button (`orderBy` on `_DataTable`); column titles never sort (lint: `ecbot-ui/no-column-header-sort`).
 - At most six columns at 1440px. Hide a column that is empty or the same on every row. Long text truncates with a tooltip.
 - Row actions sit in a ⋯ `ActionMenu` in the last column, on every row.
 - No pagination bar when there is one page.
