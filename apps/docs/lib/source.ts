@@ -3,11 +3,8 @@ import { pageSchema } from "fumadocs-core/source/schema";
 import { defineDocs } from "fumadocs-mdx/macro";
 import { z } from "zod";
 import { i18n } from "./i18n";
-import {
-  absoluteLinks,
-  localizeDocsLinks,
-  screenshotsToMarkdown,
-} from "./markdown";
+import { localizeDocsLinks } from "./docs-path.mjs";
+import { absoluteLinks, screenshotsToMarkdown } from "./markdown";
 import { faqSchema } from "./schema";
 import { docsRoute, pagePath } from "./urls";
 

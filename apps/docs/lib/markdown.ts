@@ -28,14 +28,3 @@ export function screenshotsToMarkdown(md: string, lang: string) {
 export function absoluteLinks(md: string) {
   return md.replace(/\]\(\//g, `](${SITE_URL}/`);
 }
-
-/** Content links to docs pages as "/docs/x"; the site serves them under a
- * locale ("/vi/docs/x") and redirects the bare path. Files under /docs
- * (an extension in the path) stay where they are. */
-export function localizeDocsLinks(md: string, lang: string) {
-  return md.replace(
-    /\]\(\/docs((?:\/[^)\s#.]*)*)(#[^)\s]*)?\)/g,
-    (_, path: string, hash = "") =>
-      `](/${lang}/docs${path.replace(/\/$/, "")}${hash})`,
-  );
-}

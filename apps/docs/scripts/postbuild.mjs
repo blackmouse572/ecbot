@@ -7,6 +7,7 @@
  *    the build instead of quietly dropping out of search results. */
 import fs from "node:fs";
 import path from "node:path";
+import { findUnlocalizedDocsLinks } from "../lib/docs-path.mjs";
 
 const OUT = path.join(process.cwd(), "out");
 const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://ecbot.dev";
@@ -69,14 +70,11 @@ function* markdownFiles(dir) {
     else if (/\.(md|txt)$/.test(entry.name)) yield full;
   }
 }
-const unlocalized = new RegExp(
-  `${SITE.replace(/\./g, "\\.")}/docs(/[^)\\s#.]*)*[)#\\s]`,
-  "g",
-);
 for (const file of markdownFiles(path.join(OUT, "docs"))) {
-  for (const [link] of fs.readFileSync(file, "utf8").matchAll(unlocalized)) {
+  const text = fs.readFileSync(file, "utf8");
+  for (const link of findUnlocalizedDocsLinks(text, SITE)) {
     failures.push(
-      `${path.relative(OUT, file)}: docs link without a locale, ${link.slice(0, -1)}`,
+      `${path.relative(OUT, file)}: docs link without a locale, ${link}`,
     );
   }
 }
