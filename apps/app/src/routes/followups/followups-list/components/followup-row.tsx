@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { nameInitials } from "../../utils";
 import { FollowupCancelMenu } from "./followup-cancel-menu";
+import { FollowupOutcome } from "./followup-outcome";
 import { FollowupStatusBadge } from "./followup-status-badge";
 
 type Props = {
@@ -32,7 +33,7 @@ export const FollowupRow: FC<Props> = ({ item, upcoming }) => {
   const channel = item.channel ? channelOf(item.channel as AccountType) : null;
 
   return (
-    <li className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 sm:grid-cols-[6rem_13rem_minmax(0,1fr)_8rem_auto] sm:px-6">
+    <li className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 sm:grid-cols-[6rem_13rem_minmax(0,1fr)_minmax(9rem,16rem)_auto] sm:px-6">
       <Text size="small" weight="plus" className="tabular-nums">
         {getShortDate(
           upcoming ? item.scheduledAt : (item.firedAt ?? item.scheduledAt),
@@ -82,7 +83,7 @@ export const FollowupRow: FC<Props> = ({ item, upcoming }) => {
         {item.reason}
       </Text>
 
-      <div className="order-5 col-span-full flex items-center gap-x-2 sm:order-none sm:col-span-1">
+      <div className="order-5 col-span-full flex min-w-0 items-center gap-x-2 sm:order-none sm:col-span-1">
         {upcoming && item.status === "SCHEDULED" ? (
           <Text
             size="small"
@@ -96,14 +97,11 @@ export const FollowupRow: FC<Props> = ({ item, upcoming }) => {
           </Text>
         ) : item.status !== "COMPLETED" ? (
           <>
-            <FollowupStatusBadge status={item.status} />
+            <span data-status className="shrink-0 whitespace-nowrap">
+              <FollowupStatusBadge status={item.status} />
+            </span>
             {item.outcomeReason && (
-              <Text size="xsmall" className="text-ui-fg-muted truncate">
-                {t(
-                  `followups.list.skipReason.${item.outcomeReason}`,
-                  item.outcomeReason,
-                )}
-              </Text>
+              <FollowupOutcome reason={item.outcomeReason} />
             )}
           </>
         ) : null}
