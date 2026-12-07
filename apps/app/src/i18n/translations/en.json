@@ -3345,15 +3345,23 @@
         "success": "Success",
         "error": "Error",
         "timeout": "Timeout",
-        "duration": "{{ms}}ms"
+        "duration": "{{ms}}ms",
+        "seconds": "{{seconds}} s"
       },
-      "previewLabel": "Request preview",
+      "previewLabel": "Sends",
       "preview": {
         "dots": "\"{{name}}\" cannot be \".\" or \"..\", because it is part of the URL path."
       },
       "variablesLabel": "Path variables",
       "variablePlaceholder": "Value",
-      "variableRequired": "Required"
+      "variableRequired": "Required",
+      "fieldsTitle": "Customer's answer",
+      "editJson": "Edit as JSON",
+      "editFields": "Fill in each box",
+      "resultTitle": "Result",
+      "resultEmpty": "Not run yet. The result shows here.",
+      "required": "· required",
+      "optional": "· optional"
     },
     "schemaEditor": {
       "title": "Properties",
@@ -3555,7 +3563,7 @@
       },
       "test": {
         "title": "Test run",
-        "description": "Fill in a sample customer answer and see what the tool returns before you save."
+        "description": "Fill in what a customer would answer, then see what the tool returns before you create it."
       },
       "advanced": "Advanced",
       "advancedSummary": "Headers, auth, waits {{seconds}} s, retries {{retries}} times, edit JSON schema",

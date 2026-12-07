@@ -3363,15 +3363,23 @@
         "success": "Thành công",
         "error": "Lỗi",
         "timeout": "Hết thời gian",
-        "duration": "{{ms}}ms"
+        "duration": "{{ms}}ms",
+        "seconds": "{{seconds}} giây"
       },
-      "previewLabel": "Xem trước request",
+      "previewLabel": "Gửi đến",
       "preview": {
         "dots": "\"{{name}}\" không được là \".\" hoặc \"..\", vì nó nằm trong đường dẫn URL."
       },
       "variablesLabel": "Biến trong path",
       "variablePlaceholder": "Giá trị",
-      "variableRequired": "Bắt buộc"
+      "variableRequired": "Bắt buộc",
+      "fieldsTitle": "Khách trả lời",
+      "editJson": "Sửa dạng JSON",
+      "editFields": "Điền từng ô",
+      "resultTitle": "Kết quả",
+      "resultEmpty": "Chưa chạy thử. Kết quả hiện ở đây.",
+      "required": "· bắt buộc",
+      "optional": "· không bắt buộc"
     },
     "schemaEditor": {
       "title": "Thuộc tính",
@@ -3573,7 +3581,7 @@
       },
       "test": {
         "title": "Chạy thử",
-        "description": "Điền một câu trả lời mẫu của khách và xem công cụ trả về gì trước khi lưu."
+        "description": "Điền như khách sẽ trả lời, rồi xem công cụ trả về gì trước khi tạo."
       },
       "advanced": "Nâng cao",
       "advancedSummary": "Header, xác thực, chờ {{seconds}} giây, thử lại {{retries}} lần, sửa JSON schema",
