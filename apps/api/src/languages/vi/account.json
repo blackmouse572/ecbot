@@ -31,6 +31,7 @@
     "rotateApiChannelSecret": "Đã cấp signing secret mới. Secret cũ không còn dùng được.",
     "provisionWebsiteWidget": "Đã tạo website widget. Dán đoạn mã nhúng lên website để bắt đầu.",
     "updateCallbackUrl": "Đã cập nhật callback URL.",
+    "updateRepliesPaused": "Đã cập nhật trạng thái trả lời của kênh.",
     "updateAllowedOrigins": "Đã cập nhật danh sách website được phép.",
     "chooseTelegramPostChat": "Bot sẽ đăng bài vào kênh này.",
     "connectTelegram": "Đã kết nối bot Telegram.",

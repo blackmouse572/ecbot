@@ -324,6 +324,18 @@ describe('WidgetChatService.handleTurn', () => {
         expect(messageRepository.insertPendingOutbound).not.toHaveBeenCalled();
     });
 
+    it('persists the visitor message but generates nothing when replies are paused on the channel', async () => {
+        const { service, chatbotAIService, messageRepository } = setup();
+
+        await service.handleTurn(res, {
+            ...turn,
+            account: { ...account, repliesPaused: true },
+        });
+
+        expect(messageRepository.upsertByExternalId).toHaveBeenCalled();
+        expect(chatbotAIService.streamChat).not.toHaveBeenCalled();
+    });
+
     // Like platform channels: after staff resolve, the next visitor message
     // reopens the conversation, so a later handoff shows as Needs staff.
     it('reopens a resolved conversation and answers', async () => {

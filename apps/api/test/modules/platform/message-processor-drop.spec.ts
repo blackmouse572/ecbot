@@ -221,6 +221,26 @@ describe('MessageProcessorService, drops and skips', () => {
         );
     });
 
+    it('logs a skip and stores the message when replies are paused on the channel', async () => {
+        accountService.findOne.mockResolvedValue({
+            ...accountFixture,
+            repliesPaused: true,
+        });
+
+        await processor.process(baseEvent);
+
+        expect(messageRepository.upsertByExternalId).toHaveBeenCalled();
+        expect(logInboundSkip).toHaveBeenCalledWith(
+            expect.anything(),
+            expect.objectContaining({
+                reason: ENUM_INBOUND_SKIP.REPLIES_PAUSED,
+                accountId: 'account-1',
+                conversationId: 'conv-1',
+            })
+        );
+        expect(messageDebounceService.schedule).not.toHaveBeenCalled();
+    });
+
     describe('a deleted account', () => {
         const deletedAccount = {
             ...accountFixture,

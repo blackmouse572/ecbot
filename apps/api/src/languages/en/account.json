@@ -31,6 +31,7 @@
     "rotateApiChannelSecret": "A new signing secret has been issued. The previous one no longer works.",
     "provisionWebsiteWidget": "Website widget created. Paste the embed snippet on your site to go live.",
     "updateCallbackUrl": "Callback URL updated.",
+    "updateRepliesPaused": "Channel replies updated.",
     "updateAllowedOrigins": "Allowed origins updated.",
     "chooseTelegramPostChat": "The bot will post in this channel.",
     "connectTelegram": "Telegram bot connected.",
