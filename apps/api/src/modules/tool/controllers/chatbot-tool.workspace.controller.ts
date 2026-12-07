@@ -12,8 +12,18 @@ import { ApiTags } from '@nestjs/swagger';
 import { ENUM_ACTIVITY_ACTION } from '@app/modules/activity/enums/activity.enum';
 import { ActivityService } from '@app/modules/activity/services/activity.service';
 import { DatabaseIdResponseDto } from 'src/common/database/dtos/response/database.id.response.dto';
-import { Response } from 'src/common/response/decorators/response.decorator';
-import { IResponse } from 'src/common/response/interfaces/response.interface';
+import {
+    Response,
+    ResponsePaging,
+} from 'src/common/response/decorators/response.decorator';
+import {
+    IResponse,
+    IResponsePaging,
+} from 'src/common/response/interfaces/response.interface';
+import { PaginationQuery } from 'src/common/pagination/decorators/pagination.decorator';
+import { PaginationListDto } from 'src/common/pagination/dtos/pagination.list.dto';
+import { PaginationService } from 'src/common/pagination/services/pagination.service';
+import { ToolInvocationResponseDto } from 'src/modules/tool/dtos/response/tool-invocation.response.dto';
 import { ApiKeyProtected } from 'src/modules/api-key/decorators/api-key.decorator';
 import {
     AuthJwtAccessProtected,
@@ -33,7 +43,6 @@ import {
 import { ChatbotToolListResponseDto } from 'src/modules/tool/dtos/response/chatbot-tool-list.response.dto';
 import { EnableOnChatbotRequestDto } from 'src/modules/tool/dtos/request/enable-on-chatbot.request.dto';
 import { UpdateEnabledActionsRequestDto } from 'src/modules/tool/dtos/request/update-enabled-actions.request.dto';
-import { ToolInvocationEntity } from 'src/modules/tool/repository/entities/tool-invocation.entity';
 import { ChatbotToolService } from 'src/modules/tool/services/chatbot-tool.service';
 import { ToolService } from 'src/modules/tool/services/tool.service';
 import { UserProtected } from 'src/modules/user/decorators/user.decorator';
@@ -54,7 +63,8 @@ export class ChatbotToolWorkspaceController {
     constructor(
         private readonly svc: ChatbotToolService,
         private readonly toolService: ToolService,
-        private readonly activityService: ActivityService
+        private readonly activityService: ActivityService,
+        private readonly paginationService: PaginationService
     ) {}
 
     @ChatbotToolWorkspaceListDoc()
@@ -76,7 +86,7 @@ export class ChatbotToolWorkspaceController {
     }
 
     @ChatbotToolWorkspaceListInvocationsDoc()
-    @Response('tool.invocations.list.success')
+    @ResponsePaging('tool.invocations.list.success')
     @WorkspacePolicyAbilityProtected({
         subject: ENUM_POLICY_SUBJECT.TOOL,
         action: [ENUM_POLICY_ACTION.READ],
@@ -88,15 +98,20 @@ export class ChatbotToolWorkspaceController {
     async listInvocations(
         @WorkspacePayload() ws: WorkspaceEntity,
         @Param('chatbotId') chatbotId: string,
-        @Query('limit') limit?: string
-    ): Promise<IResponse<ToolInvocationEntity[]>> {
-        const lim = limit ? Math.min(parseInt(limit, 10) || 100, 500) : 100;
-        const rows = await this.toolService.listInvocations(
+        @PaginationQuery() { _limit, _offset }: PaginationListDto
+    ): Promise<IResponsePaging<ToolInvocationResponseDto>> {
+        const { runs, total } = await this.toolService.listInvocations(
             ws.id,
             chatbotId,
-            lim
+            { limit: _limit, offset: _offset }
         );
-        return { data: rows };
+        return {
+            _pagination: {
+                total,
+                totalPage: this.paginationService.totalPage(total, _limit),
+            },
+            data: runs,
+        };
     }
 
     @ChatbotToolWorkspaceEnableDoc()

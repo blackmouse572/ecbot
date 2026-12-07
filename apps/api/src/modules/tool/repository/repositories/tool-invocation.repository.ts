@@ -9,13 +9,18 @@ export class ToolInvocationRepository extends EntityRepository<ToolInvocationEnt
         super(em, ToolInvocationEntity);
     }
 
-    async findRecentByChatbotId(
+    /** One page of an agent's calls in a workspace, newest first, and how
+     * many there are. */
+    async findPageByChatbotId(
         chatbotId: string,
-        limit = 100
-    ): Promise<ToolInvocationEntity[]> {
-        return this.find(
-            { chatbot: { id: chatbotId } },
-            { orderBy: { createdAt: 'desc' }, limit, populate: ['tool'] }
+        workspaceId: string,
+        { limit, offset }: { limit: number; offset: number }
+    ): Promise<[ToolInvocationEntity[], number]> {
+        return this.findAndCount(
+            {
+                chatbot: { id: chatbotId, workspace: { id: workspaceId } },
+            },
+            { orderBy: { createdAt: 'desc' }, limit, offset }
         );
     }
 

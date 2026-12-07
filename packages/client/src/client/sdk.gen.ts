@@ -4802,7 +4802,7 @@ export const chatbotToolWorkspaceControllerListForChatbotV1 = <ThrowOnError exte
 });
 
 /**
- * list recent tool invocations for a chatbot
+ * a chatbot's tool invocations, newest first, a page at a time
  */
 export const chatbotToolWorkspaceControllerListInvocationsV1 = <ThrowOnError extends boolean = false>(options: Options<ChatbotToolWorkspaceControllerListInvocationsV1Data, ThrowOnError>): RequestResult<ChatbotToolWorkspaceControllerListInvocationsV1Responses, ChatbotToolWorkspaceControllerListInvocationsV1Errors, ThrowOnError> => (options.client ?? client).get<ChatbotToolWorkspaceControllerListInvocationsV1Responses, ChatbotToolWorkspaceControllerListInvocationsV1Errors, ThrowOnError>({
     responseType: 'json',
