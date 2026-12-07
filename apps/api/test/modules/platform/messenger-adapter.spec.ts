@@ -195,6 +195,31 @@ describe('MessengerPlatformAdapter.parse', () => {
         });
     });
 
+    it('keys each reaction event apart from the message it reacts to', () => {
+        const a = makeAdapter();
+        const reaction = (action: string, timestamp: number) =>
+            a.parse(
+                wrap({
+                    sender: { id: 'S' },
+                    recipient: { id: 'PAGE' },
+                    timestamp,
+                    reaction: { mid: 'm4', emoji: '❤', action },
+                })
+            )[0];
+        const react = reaction('react', 1);
+        const unreact = reaction('unreact', 2);
+        // The message itself already claimed 'm4': a reaction keyed on it
+        // would be dropped as a repeat, and so would the unreact after it.
+        expect(react.externalMessageId).not.toBe('m4');
+        expect(unreact.externalMessageId).not.toBe(react.externalMessageId);
+        expect(react.externalMessageId).toContain('S');
+        expect(unreact.reaction).toEqual({
+            emoji: '❤',
+            messageId: 'm4',
+            action: 'unreact',
+        });
+    });
+
     it('normalizes attachments', () => {
         const a = makeAdapter();
         const [e] = a.parse(

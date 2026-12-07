@@ -1,6 +1,7 @@
 import { InstagramOAuthService } from '@app/common/instagram/services/instagram-oauth.service';
 import { IOAuthPlatformService } from '@app/common/oauth/interfaces/oauth-platform.interface';
 import { FacebookOAuthAdapterService } from '@app/common/oauth/services/facebook-oauth-adapter.service';
+import { FacebookPageOAuthService } from '@app/common/oauth/services/facebook-page-oauth.service';
 import { ShopeeOAuthService } from '@app/common/shopee/services/shopee-oauth.service';
 import { TelegramOAuthService } from '@app/common/telegram/services/telegram-oauth.service';
 import { ThreadsOAuthService } from '@app/common/threads/services/threads-oauth.service';
@@ -14,6 +15,7 @@ import { BadRequestException, Injectable } from '@nestjs/common';
 export class OAuthPlatformFactory {
     constructor(
         private readonly facebookAdapter: FacebookOAuthAdapterService,
+        private readonly facebookPageService: FacebookPageOAuthService,
         private readonly instagramService: InstagramOAuthService,
         private readonly zaloService: ZaloOAuthService,
         private readonly tiktokShopService: TikTokShopOAuthService,
@@ -27,6 +29,8 @@ export class OAuthPlatformFactory {
         switch (platform) {
             case ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT:
                 return this.facebookAdapter;
+            case ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE:
+                return this.facebookPageService;
             case ENUM_ACCOUNT_TYPE.INSTAGRAM_ACCOUNT:
             case ENUM_ACCOUNT_TYPE.INSTAGRAM_PAGE:
                 return this.instagramService;

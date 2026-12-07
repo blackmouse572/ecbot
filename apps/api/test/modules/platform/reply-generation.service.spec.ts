@@ -74,6 +74,7 @@ describe('ReplyGenerationService.run', () => {
             typingIndicator?: boolean;
             primaryLanguage?: string;
             current?: boolean;
+            repliesPaused?: boolean;
         } = {}
     ) {
         const streamChat = jest.fn().mockRejectedValue(new Error('stop'));
@@ -92,6 +93,7 @@ describe('ReplyGenerationService.run', () => {
                 findOne: jest.fn().mockResolvedValue({
                     id: 'acc-1',
                     type: 'TELEGRAM_BOT',
+                    repliesPaused: options.repliesPaused ?? false,
                     chatbot: {
                         id: 'bot-1',
                         workspace: { id: 'ws-1' },
@@ -138,6 +140,21 @@ describe('ReplyGenerationService.run', () => {
             });
         return { run, streamChat, turnContext, sendMessage };
     }
+
+    // The toggle can flip while a burst waits in the debounce.
+    it('skips the turn when replies are paused on the channel', async () => {
+        const { run, streamChat } = serviceWith(
+            { history: [], message: 'x' },
+            undefined,
+            { repliesPaused: true }
+        );
+
+        await expect(run()).resolves.toEqual({
+            status: 'skipped',
+            reason: 'replies_paused',
+        });
+        expect(streamChat).not.toHaveBeenCalled();
+    });
 
     // The edge logs a non-2xx /poc/reply; a swallowed stream error used to
     // look like success, so the silent bot left no trace anywhere.
