@@ -3,7 +3,7 @@ import { pendingDeletesAtom, UNDO_DELETE_MS } from "@/libs/pending-deletes";
 import { toast } from "@medusajs/ui";
 import { useAtom } from "jotai";
 import { useCallback } from "react";
-import { useTranslation } from "react-i18next";
+import { UndoToastButton } from "@/components/undo-toast/undo-toast-button";
 
 type UndoableDelete = {
   id: string;
@@ -21,7 +21,6 @@ type UndoableDelete = {
  * sent. Lists pass their rows through `visible` to hide what is pending.
  */
 export function useUndoableDelete() {
-  const { t } = useTranslation();
   const [pending, setPending] = useAtom(pendingDeletesAtom);
 
   const release = useCallback(
@@ -46,19 +45,22 @@ export function useUndoableDelete() {
         });
       }, UNDO_DELETE_MS);
 
+      const toastId = `undo-delete-${id}`;
       toast.success(message, {
+        id: toastId,
         duration: UNDO_DELETE_MS,
-        action: {
-          label: t("actions.undo"),
-          altText: t("actions.undo"),
-          onClick: () => {
-            clearTimeout(timer);
-            release(id);
-          },
-        },
+        description: (
+          <UndoToastButton
+            toastId={toastId}
+            onUndo={() => {
+              clearTimeout(timer);
+              release(id);
+            }}
+          />
+        ),
       });
     },
-    [release, setPending, t],
+    [release, setPending],
   );
 
   const visible = useCallback(

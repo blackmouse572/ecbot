@@ -313,7 +313,7 @@ A field's reader decides its component. The app lint (`no-restricted-imports` in
 
 - A route error or a 404 renders **inside** the shell, around the content area, so the sidebar stays. It says what failed and offers "Thử lại" and "Quay lại".
 - A failure shows its reason and its fix, with a time when it helps: "Token hết hạn từ 14:20. Kết nối lại." A status word alone is not enough.
-- Deleting something that can be restored happens at once, with a toast that offers "Hoàn tác" for 10 seconds. Keep the `usePrompt` confirmation for deletes that can't be undone.
+- Deleting something that can be restored happens at once, with a toast that offers "Hoàn tác" for 10 seconds, as a primary button (`useUndoableDelete`). Keep the `usePrompt` confirmation for deletes that can't be undone.
 - Every flow ends with something to do: no "Xong" over an empty result, no warning without an action.
 - An image that fails to load (avatar, logo) falls back to initials or the logo box, never to its alt text.
 
