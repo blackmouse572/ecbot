@@ -77,8 +77,9 @@ export function useDate() {
   );
 
   /**
-   * A list's "when", short: the time today, "Hôm qua 21:18", the weekday this
-   * week, then the day and month (and the year when it is not this one).
+   * A list's "when", short: the time today, "Hôm qua 21:18" or "Mai 09:00",
+   * the weekday within a week either way, then the day and month (and the
+   * year when it is not this one).
    */
   const getShortDate = useCallback(
     (date: DateValue) => {
@@ -92,9 +93,11 @@ export function useDate() {
       const now = new Date();
       const days = differenceInCalendarDays(now, actualDate);
 
-      if (days <= 0) return time;
+      if (days === 0) return time;
       if (days === 1) return t("general.yesterdayAt", { time });
-      if (days < 7) return `${format(actualDate, "EEE", { locale })} ${time}`;
+      if (days === -1) return t("general.tomorrowAt", { time });
+      if (Math.abs(days) < 7)
+        return `${format(actualDate, "EEE", { locale })} ${time}`;
 
       return format(
         actualDate,
