@@ -1,5 +1,6 @@
-import { REDIS_AVAILABLE } from '@app/common/redis/redis-availability.provider';
+import { BoundedTtlMap } from '@app/common/redis/bounded-ttl-map';
 import { RedisConnectionProvider } from '@app/common/redis/redis-connection.provider';
+import { RedisFailoverService } from '@app/common/redis/redis-failover.service';
 import {
     BadRequestException,
     ConflictException,
@@ -39,17 +40,17 @@ import {
 @Injectable()
 export class MaintenanceService {
     private readonly logger = new Logger(MaintenanceService.name);
-    // Used when Redis is unreachable (at boot or at lock time); covers this
-    // instance only.
-    private readonly inMemoryLocks = new Set<string>();
+    // Used while Redis is failing; covers this instance only.
+    private readonly inMemoryLocks = new BoundedTtlMap<true>(
+        Object.keys(ENUM_MAINTENANCE_SCRIPT).length
+    );
 
     constructor(
         @Inject(MAINTENANCE_SCRIPTS)
         private readonly scripts: IMaintenanceScript[],
         private readonly activityService: ActivityService,
         private readonly redis: RedisConnectionProvider,
-        @Inject(REDIS_AVAILABLE)
-        private readonly redisAvailable: boolean
+        private readonly failover: RedisFailoverService
     ) {}
 
     async list(): Promise<MaintenanceScriptListResponseDto[]> {
@@ -178,36 +179,40 @@ export class MaintenanceService {
         key: ENUM_MAINTENANCE_SCRIPT,
         userId: string
     ): Promise<boolean> {
-        if (this.redisAvailable) {
-            try {
-                const result = await this.redis.client.set(
+        // While Redis is failing, this instance's lock still stops a double
+        // click, which is the common case.
+        return this.failover.run(
+            async () =>
+                (await this.redis.client.set(
                     `${MAINTENANCE_LOCK_KEY_PREFIX}:${key}`,
                     userId,
                     'EX',
                     MAINTENANCE_LOCK_TTL_SECONDS,
                     'NX'
+                )) === 'OK',
+            () => {
+                if (this.inMemoryLocks.get(key)) return false;
+                this.inMemoryLocks.set(
+                    key,
+                    true,
+                    MAINTENANCE_LOCK_TTL_SECONDS * 1000
                 );
-                return result === 'OK';
-            } catch (err: unknown) {
-                // Redis went down after boot: this instance's lock still
-                // stops a double click, which is the common case.
-                this.logger.warn(
-                    `maintenance lock on Redis failed, using in-memory: ${
-                        err instanceof Error ? err.message : String(err)
-                    }`
-                );
+                return true;
             }
-        }
-
-        if (this.inMemoryLocks.has(key)) return false;
-        this.inMemoryLocks.add(key);
-        return true;
+        );
     }
 
     private async unlock(key: ENUM_MAINTENANCE_SCRIPT): Promise<void> {
-        // Held here only when Redis was unavailable or failed at lock time.
-        if (this.inMemoryLocks.delete(key) || !this.redisAvailable) return;
+        // Held here only when Redis was failing at lock time.
+        if (this.inMemoryLocks.delete(key)) return;
 
-        await this.redis.client.del(`${MAINTENANCE_LOCK_KEY_PREFIX}:${key}`);
+        await this.failover.run(
+            async () => {
+                await this.redis.client.del(
+                    `${MAINTENANCE_LOCK_KEY_PREFIX}:${key}`
+                );
+            },
+            () => undefined
+        );
     }
 }

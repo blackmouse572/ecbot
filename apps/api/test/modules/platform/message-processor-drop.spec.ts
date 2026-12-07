@@ -240,4 +240,105 @@ describe('MessageProcessorService, drops and skips', () => {
         );
         expect(messageDebounceService.schedule).not.toHaveBeenCalled();
     });
+
+    describe('a deleted account', () => {
+        const deletedAccount = {
+            ...accountFixture,
+            deletedAt: new Date('2026-12-06T11:46:18Z'),
+        };
+
+        beforeEach(() =>
+            accountService.findOne.mockResolvedValue(deletedAccount)
+        );
+
+        it('skips a message: no conversation, no reply, no drop report', async () => {
+            await processor.process(baseEvent);
+
+            expect(conversationService.findOrCreate).not.toHaveBeenCalled();
+            expect(messageDebounceService.schedule).not.toHaveBeenCalled();
+            expect(drops.report).not.toHaveBeenCalled();
+            expect(logInboundSkip).toHaveBeenCalledWith(
+                expect.anything(),
+                expect.objectContaining({
+                    reason: ENUM_INBOUND_SKIP.ACCOUNT_DELETED,
+                    platform: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
+                    accountId: 'account-1',
+                    externalMessageId: 'msg-1',
+                })
+            );
+        });
+
+        // The guard only works because the lookup still finds deleted rows.
+        // Filtering them out (deletedAt: null) would turn every event of a
+        // deleted account into a NO_ACCOUNT drop in Sentry.
+        it('looks the account up without filtering out deleted rows', async () => {
+            await processor.process(baseEvent);
+
+            expect(accountService.findOne).toHaveBeenCalledWith(
+                { externalId: 'page-external-1' },
+                expect.anything()
+            );
+        });
+
+        it('skips an echo from another app, even with no agent linked', async () => {
+            accountService.findOne.mockResolvedValue({
+                ...deletedAccount,
+                chatbot: null,
+            });
+
+            await processor.process({
+                ...baseEvent,
+                kind: 'echo',
+                text: 'sent from another app',
+                externalMessageId: 'm_echo_1',
+            });
+
+            expect(conversationService.findOrCreate).not.toHaveBeenCalled();
+            expect(messageRepository.upsertByExternalId).not.toHaveBeenCalled();
+            expect(logInboundSkip).toHaveBeenCalledWith(
+                expect.anything(),
+                expect.objectContaining({
+                    reason: ENUM_INBOUND_SKIP.ACCOUNT_DELETED,
+                    externalMessageId: 'm_echo_1',
+                })
+            );
+        });
+
+        it('skips a reaction, logged under the reaction event id', async () => {
+            await processor.process({
+                ...baseEvent,
+                kind: 'reaction',
+                externalMessageId: 'reaction-1',
+                reaction: { emoji: '❤', messageId: 'm_0', action: 'react' },
+            });
+
+            expect(conversationService.findOrCreate).not.toHaveBeenCalled();
+            expect(drops.report).not.toHaveBeenCalled();
+            expect(logInboundSkip).toHaveBeenCalledWith(
+                expect.anything(),
+                expect.objectContaining({
+                    reason: ENUM_INBOUND_SKIP.ACCOUNT_DELETED,
+                    externalMessageId: 'reaction-1',
+                })
+            );
+        });
+
+        it('skips any account type, not only Facebook Pages', async () => {
+            accountService.findOne.mockResolvedValue({
+                ...deletedAccount,
+                type: ENUM_ACCOUNT_TYPE.TELEGRAM_BOT,
+            });
+
+            await processor.process(baseEvent);
+
+            expect(conversationService.findOrCreate).not.toHaveBeenCalled();
+            expect(logInboundSkip).toHaveBeenCalledWith(
+                expect.anything(),
+                expect.objectContaining({
+                    reason: ENUM_INBOUND_SKIP.ACCOUNT_DELETED,
+                    platform: ENUM_ACCOUNT_TYPE.TELEGRAM_BOT,
+                })
+            );
+        });
+    });
 });

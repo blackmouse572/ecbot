@@ -1,7 +1,11 @@
-import { Inject, Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Redis as IORedis } from 'ioredis';
-import { REDIS_AVAILABLE } from './redis-availability.provider';
+import {
+    REDIS_FAILOVER_SKIP_MS,
+    REDIS_FAILOVER_TIMEOUT_MS,
+    REDIS_RECONNECT_STEP_MS,
+} from './redis-failover.constant';
 
 const logger = new Logger('RedisConnection');
 
@@ -10,15 +14,18 @@ const logger = new Logger('RedisConnection');
  * channel rate limit, generation lease) and the health ping. Nothing polls
  * it: with no traffic it sends no commands, so pay-per-command Redis
  * (Upstash) only bills per message. Quit on shutdown.
+ *
+ * Callers go through RedisFailoverService, so a command must fail fast: it
+ * times out after REDIS_FAILOVER_TIMEOUT_MS (queued commands included) and
+ * is retried at most once across a reconnect. Reconnects back off up to
+ * REDIS_FAILOVER_SKIP_MS and never stop, so an instance that starts during
+ * an outage picks Redis up again once it is back.
  */
 @Injectable()
 export class RedisConnectionProvider implements OnModuleDestroy {
     readonly client: IORedis;
 
-    constructor(
-        configService: ConfigService,
-        @Inject(REDIS_AVAILABLE) redisAvailable: boolean
-    ) {
+    constructor(configService: ConfigService) {
         this.client = new IORedis({
             host: configService.get<string>('redis.queue.host'),
             port: configService.get<number>('redis.queue.port'),
@@ -26,10 +33,13 @@ export class RedisConnectionProvider implements OnModuleDestroy {
             password: configService.get<string>('redis.queue.password'),
             tls: configService.get<boolean>('redis.queue.tls') ? {} : undefined,
             family: 0, // Test on railways (https://docs.railway.com/reference/errors/enotfound-redis-railway-internal)
-            // Already known unreachable at boot (REDIS_AVAILABLE probed
-            // first): every helper is on its in-memory fallback, so stop
-            // ioredis from reconnect-looping forever.
-            retryStrategy: redisAvailable ? undefined : () => null,
+            commandTimeout: REDIS_FAILOVER_TIMEOUT_MS,
+            maxRetriesPerRequest: 1,
+            retryStrategy: (times: number) =>
+                Math.min(
+                    times * REDIS_RECONNECT_STEP_MS,
+                    REDIS_FAILOVER_SKIP_MS
+                ),
         });
 
         // Without a listener, ioredis falls back to its own raw
@@ -46,8 +56,7 @@ export class RedisConnectionProvider implements OnModuleDestroy {
 
     async onModuleDestroy(): Promise<void> {
         // quit() only completes on a live connection: while reconnecting it
-        // sits in the offline queue forever (retries are unbounded), and on
-        // an ended one it rejects. disconnect() is the honest close there.
+        // waits in the offline queue, and on an ended one it rejects. disconnect() is the honest close there.
         if (this.client.status !== 'ready') {
             this.client.disconnect();
             return;

@@ -123,6 +123,15 @@ class _AppVars(BaseSettings):
     GUARDRAIL_MODEL: str = "~deepseek/deepseek-flash-latest"
     CLASSIFIER_MODEL: str = "~deepseek/deepseek-flash-latest"
     CUSTOMER_CLASSIFIER_TEMPERATURE: float = 0.1
+    # The customer classifier reasons by default and once took longer than
+    # apps/api waits (30 s then). Off, it answers in 2-4 s with the same tags
+    # (eval 2026-12-06). Each call has its own short timeout and no retry; a
+    # hung or failed call goes once to the fallback model. apps/api waits 90 s.
+    CLASSIFIER_REASONING_EFFORT: str = "none"
+    CLASSIFIER_TIMEOUT_SECONDS: float = 20.0
+    CLASSIFIER_FALLBACK_MODEL: str = "minimax/minimax-m3.1-flash"
+    # MiniMax cannot turn reasoning off.
+    CLASSIFIER_FALLBACK_REASONING_EFFORT: str = "low"
     # OpenRouter model that answers agent-builder decisions (System One-shaped).
     # It must be a decisions model (Jev, Gemini Decision, Liquid, ...): all of
     # them use OpenRouter's native /alpha/decisions endpoint.

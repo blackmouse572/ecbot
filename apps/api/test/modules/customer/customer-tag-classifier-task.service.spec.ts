@@ -135,6 +135,15 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         });
     });
 
+    // The ai side tries its model and then a fallback, 20 s each: the api
+    // must wait longer than both, or it gives up on an answer that comes.
+    it('waits 90 s for the classify call', async () => {
+        await service.handle(dto() as any, 0);
+
+        const [, , options] = httpService.post.mock.calls[0];
+        expect(options.timeout).toBe(90_000);
+    });
+
     // #500: marketing signals come back from the same call.
     it('sends the product groups and applies the signals against the messages sent', async () => {
         const sentAt = new Date('2026-06-15T11:55:00Z');

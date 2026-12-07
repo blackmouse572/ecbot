@@ -47,7 +47,11 @@ describe('ConversationMessagingService', () => {
         sendMessage: jest.fn(),
         addReaction: jest.fn(),
         capabilities: {
-            reactions: { inbound: true, outbound: true },
+            reactions: {
+                inbound: true,
+                outbound: true,
+                unreact: undefined as boolean | undefined,
+            },
             replyTo: true,
         },
     };
@@ -97,6 +101,7 @@ describe('ConversationMessagingService', () => {
 
         mockPlatformRegistry.get.mockReturnValue(mockAdapter);
         mockAdapter.capabilities.reactions.outbound = true;
+        mockAdapter.capabilities.reactions.unreact = undefined;
         mockAdapter.capabilities.replyTo = true;
     });
 
@@ -464,6 +469,28 @@ describe('ConversationMessagingService', () => {
                     messageId: 'msg-1',
                     emoji: '❤',
                     action: 'react',
+                    operatorUserId: 'operator-user-id',
+                })
+            ).rejects.toThrow(UnprocessableEntityException);
+
+            expect(mockAdapter.addReaction).not.toHaveBeenCalled();
+            expect(mockMessageRepository.applyReaction).not.toHaveBeenCalled();
+        });
+
+        it("refuses an unreact on a channel that can't take one back (Zalo)", async () => {
+            mockConversationRepository.findOneByIdInWorkspace.mockResolvedValue(
+                conversation
+            );
+            mockMessageRepository.findOne.mockResolvedValue(message);
+            mockAdapter.capabilities.reactions.unreact = false;
+
+            await expect(
+                service.reactToMessage({
+                    conversationId: 'conv-1',
+                    workspaceId,
+                    messageId: 'msg-1',
+                    emoji: '❤',
+                    action: 'unreact',
                     operatorUserId: 'operator-user-id',
                 })
             ).rejects.toThrow(UnprocessableEntityException);
