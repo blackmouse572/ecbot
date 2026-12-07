@@ -31,6 +31,7 @@ interface Props {
   /** The customer's name as the inbox shows it, for their own messages. */
   senderName?: string;
   canReact?: boolean;
+  canUnreact?: boolean;
   reactionWindowClosed?: boolean;
   onReact?: (
     messageId: string,
@@ -53,6 +54,7 @@ export const MessageList = ({
   currentOperatorId,
   senderName,
   canReact,
+  canUnreact,
   reactionWindowClosed,
   onReact,
   onReply,
@@ -131,6 +133,7 @@ export const MessageList = ({
                         if (followup) onShowFollowup?.(followup.followupId);
                       }}
                       canReact={canReact}
+                      canUnreact={canUnreact}
                       reactionWindowClosed={reactionWindowClosed}
                       onReact={onReact}
                       onReply={onReply}

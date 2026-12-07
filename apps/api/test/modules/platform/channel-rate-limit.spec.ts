@@ -1,4 +1,5 @@
 import { ChannelRateLimitService } from '../../../src/modules/platform/services/channel-rate-limit.service';
+import { redisFailover } from '../../helpers/redis-failover.helper';
 
 function makeService() {
     const counters = new Map<string, number>();
@@ -9,13 +10,23 @@ function makeService() {
             counters.set(key, next);
             return next;
         }),
-        expire: jest.fn(async (key: string) => {
-            expires.push(key);
-            return 1;
-        }),
+        set: jest.fn(
+            async (
+                key: string,
+                _v: number,
+                _ex: 'EX',
+                _s: number,
+                _nx: 'NX'
+            ) => {
+                if (counters.has(key)) return null;
+                counters.set(key, 0);
+                expires.push(key);
+                return 'OK';
+            }
+        ),
     };
     const redis = { client };
-    const service = new ChannelRateLimitService(redis as any, true);
+    const service = new ChannelRateLimitService(redis as any, redisFailover());
     return { service, client, counters, expires };
 }
 
@@ -37,13 +48,25 @@ describe('ChannelRateLimitService.claim', () => {
         expect(await service.claim('api:cred-2', 1, 60)).toBe(true);
     });
 
-    it('sets the window TTL only on the first call of a window', async () => {
-        const { service, client } = makeService();
+    // The TTL comes with the key (SET NX EX) before INCR, so a call that
+    // times out between the two can never leave a counter without a TTL.
+    it('creates the window with its TTL before counting, once per window', async () => {
+        const { service, client, expires } = makeService();
 
         await service.claim('api:cred-1', 5, 60);
         await service.claim('api:cred-1', 5, 60);
 
-        expect(client.expire).toHaveBeenCalledTimes(1);
+        expect(client.set).toHaveBeenCalledWith(
+            'channel-rate:api:cred-1',
+            0,
+            'EX',
+            60,
+            'NX'
+        );
+        expect(client.set.mock.invocationCallOrder[0]).toBeLessThan(
+            client.incr.mock.invocationCallOrder[0]
+        );
+        expect(expires).toEqual(['channel-rate:api:cred-1']);
     });
 
     it('counts atomically via INCR, not read-modify-write', async () => {
@@ -54,14 +77,17 @@ describe('ChannelRateLimitService.claim', () => {
         expect(client.incr).toHaveBeenCalledWith('channel-rate:api:cred-1');
     });
 
-    it('fails open when Redis is unreachable rather than blocking traffic', async () => {
+    it('counts in memory when Redis is unreachable rather than blocking traffic', async () => {
         const client = {
-            incr: jest.fn(async () => {
+            set: jest.fn(async () => {
                 throw new Error('redis down');
             }),
-            expire: jest.fn(),
+            incr: jest.fn(),
         };
-        const service = new ChannelRateLimitService({ client } as any, true);
+        const service = new ChannelRateLimitService(
+            { client } as any,
+            redisFailover()
+        );
 
         expect(await service.claim('api:cred-1', 1, 60)).toBe(true);
     });
@@ -74,25 +100,27 @@ describe('ChannelRateLimitService.reset', () => {
                 throw new Error('redis down');
             }),
         };
-        const service = new ChannelRateLimitService({ client } as any, true);
+        const service = new ChannelRateLimitService(
+            { client } as any,
+            redisFailover()
+        );
 
         await expect(service.reset('alert:acc-1')).resolves.toBeUndefined();
     });
 });
 
-describe('ChannelRateLimitService.claim — no Redis at boot', () => {
+describe('ChannelRateLimitService.claim — while Redis is failing', () => {
     const services: ChannelRateLimitService[] = [];
 
     function makeInMemoryService() {
         const client = { incr: jest.fn(), expire: jest.fn() };
-        const service = new ChannelRateLimitService({ client } as any, false);
+        const service = new ChannelRateLimitService(
+            { client } as any,
+            redisFailover(false)
+        );
         services.push(service);
         return service;
     }
-
-    afterEach(() => {
-        services.splice(0).forEach(s => s.onModuleDestroy());
-    });
 
     it('enforces the limit in-process without touching Redis', async () => {
         const service = makeInMemoryService();
@@ -114,33 +142,5 @@ describe('ChannelRateLimitService.claim — no Redis at boot', () => {
         expect(await service.claim('api:cred-1', 1, 1)).toBe(true);
 
         jest.useRealTimers();
-    });
-});
-
-describe('ChannelRateLimitService — in-memory sweep lifecycle', () => {
-    function fakeRedis() {
-        return { client: { incr: jest.fn(), expire: jest.fn() } };
-    }
-
-    it('does not schedule a sweep when Redis is available', () => {
-        const setIntervalSpy = jest.spyOn(global, 'setInterval');
-        new ChannelRateLimitService(fakeRedis() as any, true);
-        expect(setIntervalSpy).not.toHaveBeenCalled();
-        setIntervalSpy.mockRestore();
-    });
-
-    it('schedules a sweep when Redis is unavailable and clears it on destroy', () => {
-        const setIntervalSpy = jest.spyOn(global, 'setInterval');
-        const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
-        const service = new ChannelRateLimitService(fakeRedis() as any, false);
-        expect(setIntervalSpy).toHaveBeenCalledTimes(1);
-
-        service.onModuleDestroy();
-        expect(clearIntervalSpy).toHaveBeenCalledWith(
-            setIntervalSpy.mock.results[0].value
-        );
-
-        setIntervalSpy.mockRestore();
-        clearIntervalSpy.mockRestore();
     });
 });

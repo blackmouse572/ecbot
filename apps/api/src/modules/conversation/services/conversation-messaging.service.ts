@@ -315,7 +315,11 @@ export class ConversationMessagingService {
         const account = conversation.account as AccountEntity;
         const adapter = this.platformRegistry.get(account.type);
 
-        if (!adapter.capabilities.reactions.outbound) {
+        const { reactions } = adapter.capabilities;
+        if (
+            !reactions.outbound ||
+            (action === 'unreact' && reactions.unreact === false)
+        ) {
             throw new UnprocessableEntityException({
                 message: 'conversation.error.reactionsNotSupported',
                 statusCode: 422,

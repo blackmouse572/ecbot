@@ -1,6 +1,7 @@
 import { InstagramOAuthService } from '@app/common/instagram/services/instagram-oauth.service';
 import { OAuthPlatformFactory } from '@app/common/oauth/oauth-platform.factory';
 import { FacebookOAuthAdapterService } from '@app/common/oauth/services/facebook-oauth-adapter.service';
+import { FacebookPageOAuthService } from '@app/common/oauth/services/facebook-page-oauth.service';
 import { ShopeeOAuthService } from '@app/common/shopee/services/shopee-oauth.service';
 import { TelegramOAuthService } from '@app/common/telegram/services/telegram-oauth.service';
 import { ThreadsOAuthService } from '@app/common/threads/services/threads-oauth.service';
@@ -15,6 +16,7 @@ import { ConfigModule } from '@nestjs/config';
     imports: [HttpModule.register({ timeout: 1000 * 10 }), ConfigModule],
     providers: [
         FacebookOAuthAdapterService,
+        FacebookPageOAuthService,
         InstagramOAuthService,
         ZaloOAuthService,
         TikTokShopOAuthService,

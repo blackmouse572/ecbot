@@ -118,6 +118,7 @@ const mockMappedConversation: ConversationGetResponseDto = {
     fallbackCount: 0,
     createdAt: new Date(),
     canReact: false,
+    canUnreact: false,
     canReplyTo: false,
 };
 
