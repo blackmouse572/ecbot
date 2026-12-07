@@ -19,6 +19,17 @@ export class ToolInvocationRepository extends EntityRepository<ToolInvocationEnt
         );
     }
 
+    /** A tool's newest calls, newest first. */
+    async findRecentByToolId(
+        toolId: string,
+        limit: number
+    ): Promise<ToolInvocationEntity[]> {
+        return this.find(
+            { tool: { id: toolId } },
+            { orderBy: { createdAt: 'desc' }, limit }
+        );
+    }
+
     /** The newest calls that succeeded in a conversation, newest first. */
     async findSuccessfulByConversation(
         conversationId: string,

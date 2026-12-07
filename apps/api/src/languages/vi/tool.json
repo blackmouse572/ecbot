@@ -126,5 +126,8 @@
             "slugTaken": "Mã toolkit này đã được dùng.",
             "requiredField": "Toolkit tùy chỉnh cần có tên và URL máy chủ."
         }
+    },
+    "activity": {
+        "success": "Lấy hoạt động của công cụ"
     }
 }

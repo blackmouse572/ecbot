@@ -20,6 +20,7 @@ import { UpdateToolRequestDto } from 'src/modules/tool/dtos/request/update-tool.
 import { TestInlineToolRequestDto } from 'src/modules/tool/dtos/request/test-tool.request.dto';
 import { ToolListResponseDto } from 'src/modules/tool/dtos/response/tool.list.response.dto';
 import { ToolResponseDto } from 'src/modules/tool/dtos/response/tool.response.dto';
+import { ToolActivityResponseDto } from 'src/modules/tool/dtos/response/tool-activity.response.dto';
 import {
     ToolAdminListResponseDto,
     ToolAdminResponseDto,
@@ -40,6 +41,8 @@ import { SlugMinter } from './slug-minter.service';
 import { InstallerRegistry } from 'src/modules/tool/installers/installer-registry.service';
 import {
     MCP_AUTH_TYPES,
+    TOOL_ACTIVITY_DAYS,
+    TOOL_ACTIVITY_RECENT_RUNS,
     TOOL_INVOCATION_STATS_DAYS,
 } from 'src/modules/tool/constants/tool.constant';
 import { sameAuth } from 'src/modules/tool/utils/same-auth.util';
@@ -518,10 +521,11 @@ export class ToolService {
     }
 
     async getInvocationStats(
-        toolId: string
+        toolId: string,
+        days = TOOL_INVOCATION_STATS_DAYS
     ): Promise<ToolInvocationStatsResponseDto> {
         const since = new Date();
-        since.setDate(since.getDate() - TOOL_INVOCATION_STATS_DAYS);
+        since.setDate(since.getDate() - days);
         const [counts, lastInvokedAt] = await Promise.all([
             this.toolInvocationRepo.countByStatus(toolId, since),
             this.toolInvocationRepo.findLastInvokedAt(toolId),
@@ -533,6 +537,38 @@ export class ToolService {
             timeout: counts.TIMEOUT,
             lastInvokedAt,
         };
+    }
+
+    /** The tool page's runs and agents; 404 outside the workspace. */
+    async getActivity(
+        workspaceId: string,
+        toolId: string
+    ): Promise<ToolActivityResponseDto> {
+        await this.getOne(workspaceId, toolId);
+        const [stats, recent, chatbotIds] = await Promise.all([
+            this.getInvocationStats(toolId, TOOL_ACTIVITY_DAYS),
+            this.toolInvocationRepo.findRecentByToolId(
+                toolId,
+                TOOL_ACTIVITY_RECENT_RUNS
+            ),
+            this.chatbotToolRepo.findEnabledChatbotIdsByToolId(toolId),
+        ]);
+        return plainToInstance(
+            ToolActivityResponseDto,
+            {
+                stats,
+                // The output can hold customer data; the page needs none of it.
+                recent: recent.map(
+                    ({ tool, chatbot, outputResult: _, ...run }) => ({
+                        ...run,
+                        toolId: tool.id,
+                        chatbotId: chatbot.id,
+                    })
+                ),
+                chatbotIds,
+            },
+            { excludeExtraneousValues: true }
+        );
     }
 
     mapAdminList(tools: ToolEntity[]): ToolAdminListResponseDto[] {

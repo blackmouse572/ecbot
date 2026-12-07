@@ -1,3 +1,4 @@
+import { ToolActivityResponseDto } from 'src/modules/tool/dtos/response/tool-activity.response.dto';
 import { WorkspaceDocParamsId } from '@app/modules/workspace/constants/workspace.doc.constant';
 import { HttpStatus, applyDecorators } from '@nestjs/common';
 import { BatchIdsRequestDto } from 'src/common/batch/dtos/batch.request.dto';
@@ -35,6 +36,26 @@ export function ToolWorkspaceListDoc(): MethodDecorator {
         DocGuard({ role: true, policy: true }),
         DocResponsePaging<ToolListResponseDto>('tool.list.success', {
             dto: ToolListResponseDto,
+        })
+    );
+}
+
+export function ToolWorkspaceActivityDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary:
+                "a tool's runs over the last 7 days and the agents using it",
+        }),
+        DocAuth({
+            xApiKey: true,
+            jwtAccessToken: true,
+        }),
+        DocGuard({ role: true, policy: true }),
+        DocRequest({
+            params: [{ name: 'toolId' }],
+        }),
+        DocResponse<ToolActivityResponseDto>('tool.activity.success', {
+            dto: ToolActivityResponseDto,
         })
     );
 }

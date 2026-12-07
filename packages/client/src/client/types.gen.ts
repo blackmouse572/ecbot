@@ -6454,6 +6454,40 @@ export type TestInlineToolRequestDto = {
     };
 };
 
+export type ToolInvocationResponseDto = {
+    id: string;
+    toolId: string;
+    chatbotId: string;
+    conversationId?: string;
+    correlationId: string;
+    status: 'SUCCESS' | 'ERROR' | 'TIMEOUT';
+    actionName?: string;
+    inputArgs: {
+        [key: string]: unknown;
+    };
+    outputResult?: {
+        [key: string]: unknown;
+    };
+    errorMessage?: string;
+    durationMs: number;
+    createdAt: string;
+};
+
+export type ToolActivityResponseDto = {
+    /**
+     * Runs over the last 7 days, per status
+     */
+    stats: ToolInvocationStatsResponseDto;
+    /**
+     * The newest runs, newest first, without their output
+     */
+    recent: Array<ToolInvocationResponseDto>;
+    /**
+     * Agents that have the tool turned on
+     */
+    chatbotIds: Array<string>;
+};
+
 export type ToolResponseDto = {
     /**
      * Alias id of api key
@@ -6586,25 +6620,6 @@ export type TestSavedToolRequestDto = {
     args: {
         [key: string]: unknown;
     };
-};
-
-export type ToolInvocationResponseDto = {
-    id: string;
-    toolId: string;
-    chatbotId: string;
-    conversationId?: string;
-    correlationId: string;
-    status: 'SUCCESS' | 'ERROR' | 'TIMEOUT';
-    actionName?: string;
-    inputArgs: {
-        [key: string]: unknown;
-    };
-    outputResult?: {
-        [key: string]: unknown;
-    };
-    errorMessage?: string;
-    durationMs: number;
-    createdAt: string;
 };
 
 export type EnableOnChatbotRequestDto = {
@@ -32741,6 +32756,85 @@ export type ToolWorkspaceControllerTestInlineV1Responses = {
 };
 
 export type ToolWorkspaceControllerTestInlineV1Response = ToolWorkspaceControllerTestInlineV1Responses[keyof ToolWorkspaceControllerTestInlineV1Responses];
+
+export type ToolWorkspaceControllerActivityV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        toolId: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/tool/{toolId}/activity';
+};
+
+export type ToolWorkspaceControllerActivityV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type ToolWorkspaceControllerActivityV1Error = ToolWorkspaceControllerActivityV1Errors[keyof ToolWorkspaceControllerActivityV1Errors];
+
+export type ToolWorkspaceControllerActivityV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: ToolActivityResponseDto;
+    };
+};
+
+export type ToolWorkspaceControllerActivityV1Response = ToolWorkspaceControllerActivityV1Responses[keyof ToolWorkspaceControllerActivityV1Responses];
 
 export type ToolWorkspaceControllerDeleteV1Data = {
     body?: never;

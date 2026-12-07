@@ -522,6 +522,80 @@ describe('ToolService', () => {
         });
     });
 
+    // Tool detail (06b): last week's runs and the agents that have it on.
+    describe('getActivity', () => {
+        it('returns last 7 days, the newest runs and the agents using it', async () => {
+            jest.useFakeTimers({ now: new Date('2026-12-07T00:00:00Z') });
+            mockRepo.findOneInWorkspace.mockResolvedValue(
+                Object.assign(new ToolEntity(), { id: 't-1' })
+            );
+            mockInvocationRepo.countByStatus = jest.fn().mockResolvedValue({
+                SUCCESS: 39,
+                ERROR: 1,
+                TIMEOUT: 1,
+            });
+            mockInvocationRepo.findLastInvokedAt = jest
+                .fn()
+                .mockResolvedValue(null);
+            mockInvocationRepo.findRecentByToolId = jest
+                .fn()
+                .mockResolvedValue([
+                    {
+                        id: 'i-1',
+                        tool: { id: 't-1' },
+                        chatbot: { id: 'c-1' },
+                        conversationId: 'conv-1',
+                        correlationId: 'r-1',
+                        status: 'SUCCESS',
+                        inputArgs: { ma_don: 'DH-1' },
+                        outputResult: { secret: 'x' },
+                        durationMs: 120,
+                        createdAt: new Date('2026-12-06T13:52:00Z'),
+                    },
+                ]);
+            mockChatbotTool.findEnabledChatbotIdsByToolId = jest
+                .fn()
+                .mockResolvedValue(['c-1']);
+
+            const activity = await svc.getActivity('ws-1', 't-1');
+
+            expect(mockRepo.findOneInWorkspace).toHaveBeenCalledWith(
+                't-1',
+                'ws-1'
+            );
+            expect(mockInvocationRepo.countByStatus).toHaveBeenCalledWith(
+                't-1',
+                new Date('2026-11-30T00:00:00Z')
+            );
+            expect(mockInvocationRepo.findRecentByToolId).toHaveBeenCalledWith(
+                't-1',
+                10
+            );
+            expect(activity.stats).toMatchObject({ total: 41, error: 1 });
+            expect(activity.chatbotIds).toEqual(['c-1']);
+            expect(activity.recent).toEqual([
+                expect.objectContaining({
+                    id: 'i-1',
+                    toolId: 't-1',
+                    chatbotId: 'c-1',
+                    conversationId: 'conv-1',
+                    inputArgs: { ma_don: 'DH-1' },
+                }),
+            ]);
+            // The page lists runs; the full output stays in the agent log.
+            expect(activity.recent[0].outputResult).toBeUndefined();
+            jest.useRealTimers();
+        });
+
+        it('is not found for another workspace', async () => {
+            mockRepo.findOneInWorkspace.mockResolvedValue(null);
+
+            await expect(svc.getActivity('ws-2', 't-1')).rejects.toThrow(
+                NotFoundException
+            );
+        });
+    });
+
     // Agent v2 tools page: each tool shows how many agents use it.
     describe('agent counts', () => {
         it('puts each count on its tool, zero when no agent uses it', () => {

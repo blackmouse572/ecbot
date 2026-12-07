@@ -1,3 +1,4 @@
+import { ToolActivityResponseDto } from 'src/modules/tool/dtos/response/tool-activity.response.dto';
 import {
     Body,
     Controller,
@@ -43,6 +44,7 @@ import {
     ToolWorkspaceBatchDeleteDoc,
     ToolWorkspaceDeleteDoc,
     ToolWorkspaceDiscoverDoc,
+    ToolWorkspaceActivityDoc,
     ToolWorkspaceGetDoc,
     ToolWorkspaceListDoc,
     ToolWorkspaceTestInlineDoc,
@@ -174,6 +176,25 @@ export class ToolWorkspaceController {
     ): Promise<IResponse<ToolTestResponseDto>> {
         const result = await this.toolService.testInline(dto);
         return { data: result as ToolTestResponseDto };
+    }
+
+    @ToolWorkspaceActivityDoc()
+    @Response('tool.activity.success')
+    @WorkspacePolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.TOOL,
+        action: [ENUM_POLICY_ACTION.READ],
+    })
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Get('/:toolId/activity')
+    async activity(
+        @WorkspacePayload() workspace: WorkspaceEntity,
+        @Param('toolId') toolId: string
+    ): Promise<IResponse<ToolActivityResponseDto>> {
+        return {
+            data: await this.toolService.getActivity(workspace.id, toolId),
+        };
     }
 
     @ToolWorkspaceGetDoc()
