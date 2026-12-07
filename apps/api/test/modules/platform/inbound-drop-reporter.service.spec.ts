@@ -5,7 +5,10 @@ import {
 } from '@app/modules/platform/constants/inbound-drop.constant';
 import { InboundDropReporterService } from '@app/modules/platform/services/inbound-drop-reporter.service';
 
-jest.mock('@sentry/nestjs', () => ({ captureMessage: jest.fn() }));
+jest.mock('@sentry/nestjs', () => ({
+    captureMessage: jest.fn(),
+    captureException: jest.fn(),
+}));
 
 describe('InboundDropReporterService', () => {
     const rateLimit = { claim: jest.fn() };

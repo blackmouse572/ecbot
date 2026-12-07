@@ -1,15 +1,19 @@
 import { DatabaseRepository } from '@app/common/database/bases/database.repository';
 import { ENUM_CUSTOMER_JOURNEY_STAGE } from '@app/modules/customer/enums/customer-marketing.enum';
+import { ENUM_ORDER_STATUS } from '@app/modules/order/enums/order.enum';
 import { CustomerEntity } from '@app/modules/customer/repository/entities/customer.entity';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import { MARKETING_OVERVIEW_MAX_MOVES } from '../../constants/marketing-overview.constant';
+import { MARKETING_ORDER_WINDOW_DAYS } from '../../constants/marketing-send.constant';
+import { ENUM_MARKETING_MESSAGE_STATUS } from '../../enums/marketing-send.enum';
 import { ENUM_MARKETING_TODO } from '../../enums/marketing-overview.enum';
 import {
     IMarketingOverviewFunnelRow,
     IMarketingOverviewMoveRow,
     IMarketingOverviewNowRow,
     IMarketingOverviewOptOutRow,
+    IMarketingOverviewResultsRow,
     IMarketingOverviewStageRow,
     IMarketingOverviewWindow,
 } from '../../interfaces/marketing-overview.interface';
@@ -252,5 +256,66 @@ export class MarketingOverviewRepository extends DatabaseRepository<CustomerEnti
             windowParams(w)
         );
         return { current: num(row?.current), previous: num(row?.previous) };
+    }
+
+    /**
+     * Offers sent and replied to within the range and the range before, by
+     * when they went out, and confirmed orders placed within
+     * MARKETING_ORDER_WINDOW_DAYS of an offer to the same customer.
+     */
+    async results(
+        w: IMarketingOverviewWindow
+    ): Promise<IMarketingOverviewResultsRow> {
+        const SENT = ENUM_MARKETING_MESSAGE_STATUS.SENT;
+        const [row] = await this.run(
+            `WITH ${WINDOW},
+            m AS (
+                SELECT m.sent_at, m.replied_at
+                FROM marketing_messages m
+                CROSS JOIN w
+                WHERE m.workspace_id = w.ws
+                    AND m.status = '${SENT}'
+                    AND m.deleted_at IS NULL
+                    AND m.sent_at >= w.now - make_interval(days => w.days * 2)
+                    AND m.sent_at <= w.now
+            ),
+            o AS (
+                SELECT o.ordered_at
+                FROM orders o
+                CROSS JOIN w
+                WHERE o.workspace_id = w.ws
+                    AND o.status = '${ENUM_ORDER_STATUS.CONFIRMED}'
+                    AND o.deleted_at IS NULL
+                    AND o.ordered_at >= w.now - make_interval(days => w.days * 2)
+                    AND o.ordered_at <= w.now
+                    AND EXISTS (
+                        SELECT 1 FROM marketing_messages mm
+                        WHERE mm.customer_id = o.customer_id
+                            AND mm.status = '${SENT}'
+                            AND mm.deleted_at IS NULL
+                            AND mm.sent_at <= o.ordered_at
+                            AND mm.sent_at > o.ordered_at - make_interval(days => ?)
+                    )
+            )
+            SELECT
+                (SELECT COUNT(*) FROM m, w WHERE m.sent_at >= ${PERIOD_START}) AS sent,
+                (SELECT COUNT(*) FROM m, w WHERE m.sent_at < ${PERIOD_START}) AS sent_prev,
+                (SELECT COUNT(*) FROM m, w WHERE m.sent_at >= ${PERIOD_START}
+                    AND m.replied_at IS NOT NULL) AS replied,
+                (SELECT COUNT(*) FROM m, w WHERE m.sent_at < ${PERIOD_START}
+                    AND m.replied_at IS NOT NULL) AS replied_prev,
+                (SELECT COUNT(*) FROM o, w WHERE o.ordered_at >= ${PERIOD_START}) AS orders,
+                (SELECT COUNT(*) FROM o, w WHERE o.ordered_at < ${PERIOD_START}) AS orders_prev`,
+            [...windowParams(w), MARKETING_ORDER_WINDOW_DAYS]
+        );
+        const pair = (current: string, previous: string) => ({
+            current: num(row?.[current]),
+            previous: num(row?.[previous]),
+        });
+        return {
+            sent: pair('sent', 'sent_prev'),
+            replied: pair('replied', 'replied_prev'),
+            orders: pair('orders', 'orders_prev'),
+        };
     }
 }

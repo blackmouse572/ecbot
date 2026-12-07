@@ -51,6 +51,17 @@ export class ChatbotToolRepository extends EntityRepository<ChatbotToolEntity> {
         );
     }
 
+    /** The live agents that have the tool turned on. */
+    async findEnabledChatbotIdsByToolId(toolId: string): Promise<string[]> {
+        const rows = await this.find({
+            tool: { id: toolId },
+            enabled: true,
+            deleted: false,
+            chatbot: { deleted: false },
+        });
+        return rows.map(row => row.chatbot.id);
+    }
+
     /** Every chatbot the tool is linked to, enabled or not. */
     async findChatbotIdsByToolId(toolId: string): Promise<string[]> {
         const rows = await this.find({ tool: { id: toolId }, deleted: false });

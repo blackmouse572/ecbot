@@ -126,5 +126,11 @@
             "slugTaken": "That toolkit id is already in use.",
             "requiredField": "A custom toolkit needs a name and a server URL."
         }
+    },
+    "activity": {
+        "success": "Got the tool activity"
+    },
+    "runs": {
+        "success": "Get the tool's runs"
     }
 }

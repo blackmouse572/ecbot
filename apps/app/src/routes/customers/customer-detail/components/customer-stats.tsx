@@ -10,6 +10,7 @@ import { useCustomerOrderSummary, useOrders } from "@/hooks/api/orders";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ORDER_DEFAULT_CURRENCY } from "@/routes/orders/constants";
 import { formatMoney, itemsSummary } from "@/routes/orders/utils";
+import { StatusBadge } from "@medusajs/ui";
 import { useAbility } from "@repo/auth";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
@@ -108,7 +109,17 @@ export const CustomerStats: FC<{ customerId: string }> = ({ customerId }) => {
       {marketing && (
         <StatTile
           label={t(`${KEY}.consent`)}
-          value={t(`customerMarketing.permission.${marketing.permission}`)}
+          value={
+            // Khó chịu stops every offer, whatever the permission says; the
+            // side panel reads it the same way.
+            marketing.hostile ? (
+              <StatusBadge color="red">
+                {t(`${KEY}.consentHostile`)}
+              </StatusBadge>
+            ) : (
+              t(`customerMarketing.permission.${marketing.permission}`)
+            )
+          }
           hint={
             consentEvent &&
             [formatDate(consentEvent.createdAt), consentReason]

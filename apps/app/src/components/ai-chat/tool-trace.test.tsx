@@ -235,7 +235,7 @@ describe("ToolTrace", () => {
     fireEvent.click(row(/Failed lookup_order/));
     const detail = screen.getByRole("region", { name: /lookup_order/ });
     expect(within(detail).getByText("Error")).toBeInTheDocument();
-    expect(within(detail).getByText('"HTTP 409"')).toBeInTheDocument();
+    expect(within(detail).getByText("HTTP 409")).toBeInTheDocument();
   });
 
   describe("step timer", () => {

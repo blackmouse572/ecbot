@@ -1,6 +1,6 @@
 import { Container, Text, clx } from "@medusajs/ui";
 import type { FC, ReactNode } from "react";
-import { deltaPercent } from "./delta-percent";
+import { statChange } from "./stat-change";
 
 type StatCardProps = {
   label: string;
@@ -8,6 +8,17 @@ type StatCardProps = {
   previous?: number;
   /** Formats the value, e.g. as a percent or a compact number. */
   format: (value: number) => string;
+  /**
+   * Words the change against `previous` from the signed difference, e.g.
+   * "+17 so với tuần trước" or "+4,2 điểm". Without it no change shows.
+   */
+  formatChange?: (diff: number) => string;
+  /**
+   * The value is a rate, so the change is in percentage points (one decimal)
+   * and shows at any previous value. A count's change hides when last period
+   * had under 5.
+   */
+  rate?: boolean;
   /** A line under the value, e.g. an all-time total or what is missing. */
   hint?: ReactNode;
   /** A fall is good news (a handoff rate); colours the change the other way. */
@@ -21,41 +32,39 @@ export const StatCard: FC<StatCardProps> = ({
   current,
   previous,
   format,
+  formatChange,
+  rate,
   hint,
   lowerIsBetter,
   isLoading,
 }) => {
   const ready = !isLoading && current !== undefined;
-  const delta =
-    ready && previous !== undefined ? deltaPercent(current, previous) : null;
-  const good = delta !== null && (lowerIsBetter ? delta < 0 : delta > 0);
-  const bad = delta !== null && (lowerIsBetter ? delta > 0 : delta < 0);
+  const diff =
+    ready && formatChange ? statChange(current, previous, rate) : null;
+  const good = diff !== null && (lowerIsBetter ? diff < 0 : diff > 0);
+  const bad = diff !== null && (lowerIsBetter ? diff > 0 : diff < 0);
 
   return (
     <Container className="flex flex-col gap-y-1 px-4 py-3">
       <Text size="small" className="text-ui-fg-subtle">
         {label}
       </Text>
-      <div className="flex items-baseline gap-x-2">
-        <Text size="xlarge" weight="plus" className="tabular-nums">
-          {ready ? format(current) : "–"}
+      <Text size="xlarge" weight="plus" className="tabular-nums">
+        {ready ? format(current) : "–"}
+      </Text>
+      {diff !== null && formatChange && (
+        <Text
+          size="xsmall"
+          className={clx(
+            "tabular-nums",
+            good && "text-ui-tag-green-text",
+            bad && "text-ui-tag-red-text",
+            diff === 0 && "text-ui-fg-muted",
+          )}
+        >
+          {formatChange(diff)}
         </Text>
-        {delta !== null && (
-          <Text
-            size="xsmall"
-            weight="plus"
-            className={clx(
-              "tabular-nums",
-              good && "text-ui-tag-green-text",
-              bad && "text-ui-tag-red-text",
-              delta === 0 && "text-ui-fg-muted",
-            )}
-          >
-            {delta > 0 ? "+" : ""}
-            {delta}%
-          </Text>
-        )}
-      </div>
+      )}
       {hint && ready && (
         <Text size="xsmall" className="text-ui-fg-muted tabular-nums">
           {hint}

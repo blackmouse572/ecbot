@@ -5,6 +5,7 @@ exports[`route map — public table > matches the path list captured from main b
   "/",
   "/*",
   "/:workspaceSlug",
+  "/:workspaceSlug/*",
   "/:workspaceSlug/accounts",
   "/:workspaceSlug/accounts/:id/allowed-origins/edit",
   "/:workspaceSlug/accounts/:id/callback-url/edit",

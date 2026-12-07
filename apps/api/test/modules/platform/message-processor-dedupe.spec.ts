@@ -128,6 +128,17 @@ describe('MessageProcessorService — inbound event dedupe (candidate 1)', () =>
         expect(messageRepository.upsertByExternalId).toHaveBeenCalledTimes(1);
     });
 
+    it('claims on the dedupe key when the event has one (Telegram ids repeat per chat)', async () => {
+        dedupe.claim.mockResolvedValue(true);
+
+        await processor.process({ ...baseEvent, dedupeKey: 'bot:chat:42' });
+
+        expect(dedupe.claim).toHaveBeenCalledWith(
+            ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
+            'bot:chat:42'
+        );
+    });
+
     it('is a no-op — skips all side effects — when the claim is refused (redelivery)', async () => {
         dedupe.claim.mockResolvedValue(false);
 

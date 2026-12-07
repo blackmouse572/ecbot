@@ -1,15 +1,13 @@
 import {
     BadRequestException,
     ConflictException,
-    Inject,
     Injectable,
     Logger,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash, createHmac, randomBytes, randomUUID } from 'crypto';
 import { HelperEncryptionService } from 'src/common/helper/services/helper.encryption.service';
-import { REDIS_AVAILABLE } from 'src/common/redis/redis-availability.provider';
-import { RedisConnectionProvider } from 'src/common/redis/redis-connection.provider';
+import { RedisFailoverValueStore } from 'src/common/redis/redis-failover-value.store';
 import {
     AUTH_MFA_CHALLENGE_KEY_PREFIX,
     AUTH_MFA_CHALLENGE_TTL_SECONDS,
@@ -40,15 +38,8 @@ import { CloudTasksQueueClient } from 'src/worker/cloud-tasks-queue.client';
 export class MfaService {
     private readonly logger = new Logger(MfaService.name);
     private readonly recoveryPepper: string;
-    // Challenges when Redis was unreachable at boot (single instance only).
-    private readonly memoryChallenges = new Map<
-        string,
-        { value: string; expiresAt: number }
-    >();
-
     constructor(
-        private readonly redis: RedisConnectionProvider,
-        @Inject(REDIS_AVAILABLE) private readonly redisAvailable: boolean,
+        private readonly values: RedisFailoverValueStore,
         configService: ConfigService,
         private readonly helperEncryptionService: HelperEncryptionService,
         private readonly userService: UserService,
@@ -183,24 +174,14 @@ export class MfaService {
         const value = JSON.stringify(challenge);
         const ttlMs = AUTH_MFA_CHALLENGE_TTL_SECONDS * 1000;
 
-        if (this.redisAvailable) {
-            await this.redis.client.set(key, value, 'PX', ttlMs);
-        } else {
-            this.sweepMemoryChallenges();
-            this.memoryChallenges.set(key, {
-                value,
-                expiresAt: Date.now() + ttlMs,
-            });
-        }
+        await this.values.set(key, value, ttlMs);
         return token;
     }
 
     /** Reads a challenge without spending it, so a mistyped code can be retried. */
     async findChallenge(token: string): Promise<IAuthMfaChallenge | null> {
         const key = this.challengeKey(token);
-        const value = this.redisAvailable
-            ? await this.redis.client.get(key)
-            : this.readMemoryChallenge(key);
+        const value = await this.values.get(key);
         return value ? (JSON.parse(value) as IAuthMfaChallenge) : null;
     }
 
@@ -210,13 +191,7 @@ export class MfaService {
      */
     async consumeChallenge(token: string): Promise<IAuthMfaChallenge | null> {
         const key = this.challengeKey(token);
-        let value: string | null;
-        if (this.redisAvailable) {
-            value = await this.redis.client.getdel(key);
-        } else {
-            value = this.readMemoryChallenge(key);
-            this.memoryChallenges.delete(key);
-        }
+        const value = await this.values.take(key);
         return value ? (JSON.parse(value) as IAuthMfaChallenge) : null;
     }
 
@@ -264,19 +239,6 @@ export class MfaService {
     private challengeKey(token: string): string {
         // Hashed so a cache dump does not hand out live challenges.
         return `${AUTH_MFA_CHALLENGE_KEY_PREFIX}:${createHash('sha256').update(token).digest('hex')}`;
-    }
-
-    private readMemoryChallenge(key: string): string | null {
-        const entry = this.memoryChallenges.get(key);
-        if (!entry || entry.expiresAt <= Date.now()) return null;
-        return entry.value;
-    }
-
-    private sweepMemoryChallenges(): void {
-        const now = Date.now();
-        for (const [key, entry] of this.memoryChallenges) {
-            if (entry.expiresAt <= now) this.memoryChallenges.delete(key);
-        }
     }
 
     private createRecoveryCodes(): string[] {

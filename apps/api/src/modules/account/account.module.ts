@@ -3,6 +3,7 @@ import { AwsModule } from '@app/modules/aws/aws.module';
 import { ConversationRepositoryModule } from '@app/modules/conversation/repository/conversation.repository.module';
 import { OAuthModule } from '@app/common/oauth/oauth.module';
 import { AccountRepositoryModule } from '@app/modules/account/repository/account.repository.module';
+import { AccountChannelQuotaService } from './services/account-channel-quota.service';
 import { AccountService } from '@app/modules/account/services/account.service';
 import { ChatbotModule } from '@app/modules/chatbot/chatbot.module';
 import { NotificationModule } from '@app/modules/notification/notification.module';
@@ -28,12 +29,14 @@ import { AccountRestoreService } from './services/account-restore.service';
     ],
     exports: [
         AccountService,
+        AccountChannelQuotaService,
         AccountRestoreService,
         AccountProvisionService,
         AccountTelegramChannelService,
     ],
     providers: [
         AccountService,
+        AccountChannelQuotaService,
         AccountRestoreService,
         AccountProvisionService,
         AccountTelegramChannelService,

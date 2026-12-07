@@ -2,6 +2,7 @@ import { NoteTextarea } from "@/components/common/note-textarea";
 import { IconTag } from "@tabler/icons-react";
 import { _DataTable } from "@/components/table/data-table";
 import { useDataTable } from "@/hooks/use-data-table";
+import { useUndoableDelete } from "@/hooks/use-undoable-delete";
 import { readApiError } from "@/libs/api-error";
 import {
   useCreateCustomerTag,
@@ -22,7 +23,6 @@ import {
   Switch,
   Text,
   toast,
-  usePrompt,
 } from "@medusajs/ui";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -50,7 +50,8 @@ type DrawerTarget = CustomerTagGetResponseDto | null | "new";
 
 export const CustomerTags = () => {
   const { t } = useTranslation();
-  const { tags, isLoading, isError, error } = useCustomerTagList();
+  const { tags: allTags, isLoading, isError, error } = useCustomerTagList();
+  const tags = useUndoableDelete().visible(allTags);
   const [editing, setEditing] = useState<DrawerTarget>(null);
 
   const columns = useColumns({ onEdit: (tag) => setEditing(tag) });
@@ -118,25 +119,19 @@ const CustomerTagRowActions = ({
   onEdit: (tag: CustomerTagGetResponseDto) => void;
 }) => {
   const { t } = useTranslation();
-  const prompt = usePrompt();
   const deleteMutation = useDeleteCustomerTag();
+  const { remove } = useUndoableDelete();
 
-  const handleDelete = async () => {
-    const confirmed = await prompt({
-      title: t("settings.customerTags.delete.confirm.title"),
-      description: t("settings.customerTags.delete.confirm.body"),
-      confirmText: t("settings.customerTags.delete.confirm.confirm"),
-      cancelText: t("settings.customerTags.delete.confirm.cancel"),
-      variant: "danger",
+  // Restorable: it goes at once with Hoàn tác, no confirm (DESIGN.md).
+  const handleDelete = () =>
+    remove({
+      id: tag.id,
+      message: t("settings.customerTags.toast.deletedNamed", {
+        name: tag.name,
+      }),
+      commit: () => deleteMutation.mutateAsync(tag.id),
+      failedMessage: t("settings.customerTags.toast.deleteFailed"),
     });
-    if (!confirmed) return;
-    try {
-      await deleteMutation.mutateAsync(tag.id);
-      toast.success(t("settings.customerTags.toast.deleted"));
-    } catch (e) {
-      console.error(e);
-    }
-  };
 
   return (
     <ActionMenu

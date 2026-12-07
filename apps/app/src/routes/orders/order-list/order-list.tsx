@@ -22,6 +22,7 @@ import {
 } from "../constants";
 import { formatMoney, orderGroupNames, orderedAtLabel } from "../utils";
 import { CustomerFilterBanner } from "./customer-filter-banner";
+import { OrderCard } from "./order-card";
 import { PendingOrdersBanner } from "./pending-orders-banner";
 
 const columnHelper = createColumnHelper<OrderGetResponseDto>();
@@ -102,6 +103,7 @@ export const OrderList = () => {
           isLoading={isLoading}
           queryObject={raw}
           navigateTo={(row) => row.original.id}
+          renderCard={(row) => <OrderCard order={row.original} />}
           noRecords={{
             title: t("orders.list.noRecordsTitle"),
             message: t("orders.list.noRecordsMessage"),

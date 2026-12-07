@@ -34,9 +34,17 @@ describe("AccountImportCell", () => {
     expect(screen.getByText("-")).toBeInTheDocument();
   });
 
-  it("labels a running import", () => {
+  it("labels a running import with how far it got", () => {
     renderCell({ type: "FACEBOOK_PAGE", historyImport: running });
-    expect(screen.getByText("Importing")).toBeInTheDocument();
+    expect(screen.getByText("Importing 28%")).toBeInTheDocument();
+  });
+
+  it("labels a finished import with the messages it brought in", () => {
+    renderCell({
+      type: "FACEBOOK_PAGE",
+      historyImport: { ...running, status: "DONE", done: 1200, messages: 1240 },
+    });
+    expect(screen.getByText("Imported 1,240")).toBeInTheDocument();
   });
 
   it("labels an import waiting for an agent", () => {
