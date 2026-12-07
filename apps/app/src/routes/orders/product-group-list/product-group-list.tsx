@@ -4,6 +4,7 @@ import {
   type ProductGroupGetResponseDto,
 } from "@/hooks/api/product-groups";
 import { useDataTable } from "@/hooks/use-data-table";
+import { useUndoableDelete } from "@/hooks/use-undoable-delete";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { LockClosedSolid, PlusMini } from "@medusajs/icons";
 import { Button, Container, Text } from "@medusajs/ui";
@@ -26,21 +27,25 @@ export const ProductGroupList = () => {
   const { workspaceSlug } = useWorkspaceParams();
   const raw = useQueryParams(PRODUCT_GROUP_QUERY_PARAMS);
 
-  const { groups, count, isLoading, isError, error } = useProductGroups(
-    workspaceSlug,
-    {
-      perPage: ORDER_CONSTANTS.PAGE_SIZE,
-      page: raw.page ? Number(raw.page) : 1,
-      search: raw.search || undefined,
-      // The order and customer counts are opt-in; only this tab shows them.
-      withStats: true,
-    },
-  );
+  const { visible } = useUndoableDelete();
+  const {
+    groups: allGroups,
+    count,
+    isLoading,
+    isError,
+    error,
+  } = useProductGroups(workspaceSlug, {
+    perPage: ORDER_CONSTANTS.PAGE_SIZE,
+    page: raw.page ? Number(raw.page) : 1,
+    search: raw.search || undefined,
+    // The order and customer counts are opt-in; only this tab shows them.
+    withStats: true,
+  });
 
   const columns = useColumns();
 
   const { table } = useDataTable({
-    data: groups,
+    data: visible(allGroups),
     columns,
     count,
     enablePagination: true,

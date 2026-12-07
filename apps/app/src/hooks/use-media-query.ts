@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
-const hasMatchMedia = () => typeof window !== "undefined" && typeof window.matchMedia === "function";
+const hasMatchMedia = () =>
+  typeof window !== "undefined" && typeof window.matchMedia === "function";
 
 /**
  * Reactive `window.matchMedia` result for a media query, e.g.
@@ -16,7 +17,8 @@ export const useMediaQuery = (query: string): boolean => {
     return () => mql.removeEventListener("change", onChange);
   };
 
-  const getSnapshot = () => (hasMatchMedia() ? window.matchMedia(query).matches : false);
+  const getSnapshot = () =>
+    hasMatchMedia() ? window.matchMedia(query).matches : false;
 
   return useSyncExternalStore(subscribe, getSnapshot, () => false);
 };
