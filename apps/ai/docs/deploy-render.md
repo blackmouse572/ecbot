@@ -43,20 +43,21 @@ Dashboard → **New → Web Service** → connect this repo.
 
 ### Env vars — `eccho-ai`
 
-| Key                     | Notes                                                                 |
-| ----------------------- | --------------------------------------------------------------------- |
-| `ENV`                   | `prod`                                                                |
-| `OPENROUTER_API_KEY`    | chat, guardrail, classifier, image **and embedding** calls            |
-| `FIRECRAWL_API_KEY`     | URL ingest                                                            |
-| `POSTGRES_URL`          | `postgresql+asyncpg://…` shared DB                                    |
-| `RAG_POSTGRES_URL`      | optional; falls back to `POSTGRES_URL`                                |
-| `API_BASE_URL`          | `https://eccho.onrender.com` (deployed API, tool callback)            |
-| `AI_SERVICE_API_KEY`    | must match API's internal-tool-execute guard                          |
-| `AI_SERVICE_API_SECRET` | must match API's internal-tool-execute guard                          |
-| `API_INTERNAL_TOKEN`    | must match the API's `API_INTERNAL_TOKEN`; empty fails closed (503)   |
-| `RAG_*`                 | retrieval/rerank vars (see `.env.example`) — defaults OK              |
-| `CUSTOMER_CLASSIFIER_*` | provider/model/temperature — defaults OK                              |
-| `LANGSMITH_*`           | optional tracing                                                      |
+| Key                     | Notes                                                               |
+| ----------------------- | ------------------------------------------------------------------- |
+| `ENV`                   | `prod`                                                              |
+| `OPENROUTER_API_KEY`    | chat, guardrail, classifier, image **and embedding** calls          |
+| `FIRECRAWL_API_KEY`     | URL ingest                                                          |
+| `POSTGRES_URL`          | `postgresql+asyncpg://…` shared DB                                  |
+| `RAG_POSTGRES_URL`      | optional; falls back to `POSTGRES_URL`                              |
+| `API_BASE_URL`          | `https://eccho.onrender.com` (deployed API, tool callback)          |
+| `AI_SERVICE_API_KEY`    | must match API's internal-tool-execute guard                        |
+| `AI_SERVICE_API_SECRET` | must match API's internal-tool-execute guard                        |
+| `API_INTERNAL_TOKEN`    | must match the API's `API_INTERNAL_TOKEN`; empty fails closed (503) |
+| `RAG_*`                 | retrieval/rerank vars (see `.env.example`) — defaults OK            |
+| `CUSTOMER_CLASSIFIER_*` | provider/model/temperature — defaults OK                            |
+| `CLASSIFIER_*`          | classifier model, reasoning, timeout, fallback — defaults OK        |
+| `LANGSMITH_*`           | optional tracing                                                    |
 
 ## Service 2 — `eccho-ai-jobs` (Background Worker)
 
@@ -72,25 +73,25 @@ Dashboard → **New → Background Worker** → same repo.
 
 ### Env vars — `eccho-ai-jobs`
 
-| Key                                                                             | Notes                    |
-| ------------------------------------------------------------------------------- | ------------------------ |
-| `ENV`                                                                           | `prod`                   |
-| `OPENROUTER_API_KEY`                                                            | embedding calls          |
-| `POSTGRES_URL`                                                                  | shared DB                |
-| `MINIO_ENDPOINT`                                                                | S3/MinIO host:port       |
-| `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY`                                         |                          |
-| `MINIO_SECURE`                                                                  | `true` for TLS endpoints |
-| `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS`, `EMBEDDING_BATCH_SIZE`               | defaults OK              |
-| `CHUNK_SIZE`, `CHUNK_OVERLAP`                                                   | defaults OK              |
+| Key                                                               | Notes                    |
+| ----------------------------------------------------------------- | ------------------------ |
+| `ENV`                                                             | `prod`                   |
+| `OPENROUTER_API_KEY`                                              | embedding calls          |
+| `POSTGRES_URL`                                                    | shared DB                |
+| `MINIO_ENDPOINT`                                                  | S3/MinIO host:port       |
+| `MINIO_ACCESS_KEY` / `MINIO_SECRET_KEY`                           |                          |
+| `MINIO_SECURE`                                                    | `true` for TLS endpoints |
+| `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS`, `EMBEDDING_BATCH_SIZE` | defaults OK              |
+| `CHUNK_SIZE`, `CHUNK_OVERLAP`                                     | defaults OK              |
 
 ## Wire the API to the AI service
 
 On the **existing API service** (`API Ecbot`, `srv-d1h3ghfgi27c73c8j5o0`, `https://eccho.onrender.com`) set:
 
-| Key                  | Value                                                        |
-| -------------------- | ------------------------------------------------------------ |
-| `AI_BACKEND_URL`     | `https://eccho-ai.onrender.com` (the `eccho-ai` public URL)  |
-| `API_INTERNAL_TOKEN` | same value as `eccho-ai`'s `API_INTERNAL_TOKEN` above        |
+| Key                  | Value                                                       |
+| -------------------- | ----------------------------------------------------------- |
+| `AI_BACKEND_URL`     | `https://eccho-ai.onrender.com` (the `eccho-ai` public URL) |
+| `API_INTERNAL_TOKEN` | same value as `eccho-ai`'s `API_INTERNAL_TOKEN` above       |
 
 The API sends this value as the `X-Internal-Token` header on every call to `eccho-ai`; `eccho-ai` rejects requests whose header doesn't match its own `API_INTERNAL_TOKEN`. Redeploy the API so `AI_BACKEND_URL` / `API_INTERNAL_TOKEN` take effect.
 
