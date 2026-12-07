@@ -3334,7 +3334,7 @@
       "deleteFailed": "Không thể xóa công cụ. Vui lòng thử lại.",
       "schemaRowKeyRequired": "Khóa thuộc tính là bắt buộc.",
       "schemaRowDescriptionRequired": "Mô tả thuộc tính là bắt buộc.",
-      "urlInvalid": "Nhập địa chỉ đầy đủ, bắt đầu bằng https://"
+      "urlInvalid": "Nhập địa chỉ đầy đủ, bắt đầu bằng http:// hoặc https://"
     },
     "test": {
       "title": "Chạy thử",

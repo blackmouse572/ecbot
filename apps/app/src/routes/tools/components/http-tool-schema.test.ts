@@ -84,7 +84,16 @@ describe("createHttpToolSchema URL", () => {
     });
 
     expect(result.error?.issues[0]?.message).toBe(
-      "Nhập địa chỉ đầy đủ, bắt đầu bằng https://",
+      "Nhập địa chỉ đầy đủ, bắt đầu bằng http:// hoặc https://",
     );
+  });
+
+  it("accepts http:// and https:// addresses, and no other kind", () => {
+    const parse = (httpUrl: string) =>
+      createHttpToolSchema.safeParse({ ...base, httpUrl }).success;
+
+    expect(parse("http://192.168.1.10:8080/orders")).toBe(true);
+    expect(parse("https://api.lumi.vn/orders/{code}")).toBe(true);
+    expect(parse("ftp://files.lumi.vn/orders")).toBe(false);
   });
 });

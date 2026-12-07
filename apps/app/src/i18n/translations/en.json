@@ -3316,7 +3316,7 @@
       "deleteFailed": "Could not delete the tool. Please try again.",
       "schemaRowKeyRequired": "Property key is required.",
       "schemaRowDescriptionRequired": "Property description is required.",
-      "urlInvalid": "Enter the full address, starting with https://"
+      "urlInvalid": "Enter the full address, starting with http:// or https://"
     },
     "test": {
       "title": "Test Endpoint",
