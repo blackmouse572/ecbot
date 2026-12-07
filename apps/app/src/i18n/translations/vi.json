@@ -1508,8 +1508,7 @@
       "stats": {
         "conversations": "Hội thoại 7 ngày",
         "botResolved": "Tự trả lời hết",
-        "handedOver": "Chuyển cho nhân viên",
-        "lastWeek": "Tuần trước: {{value}}"
+        "handedOver": "Chuyển cho nhân viên"
       },
       "nextSteps": {
         "title": "Việc nên làm tiếp",
@@ -2196,7 +2195,12 @@
     },
     "loading": "Đang tải...",
     "loadFailed": "Không tải được dữ liệu. Vui lòng thử lại sau.",
-    "typeToConfirm": "Nhập {val} để xác nhận:"
+    "typeToConfirm": "Nhập {val} để xác nhận:",
+    "changePoints": "{{value}} điểm",
+    "changeVsLastWeek": "{{value}} so với tuần trước",
+    "changeVsPrevious": "{{value}} so với kỳ trước",
+    "on": "Bật",
+    "off": "Tắt"
   },
   "actions": {
     "edit": "Chỉnh sửa",

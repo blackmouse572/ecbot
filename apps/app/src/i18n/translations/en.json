@@ -1275,8 +1275,7 @@
       "stats": {
         "conversations": "Conversations (7 days)",
         "botResolved": "Answered without help",
-        "handedOver": "Handed to your team",
-        "lastWeek": "Last week: {{value}}"
+        "handedOver": "Handed to your team"
       },
       "nextSteps": {
         "title": "What to do next",
@@ -2171,7 +2170,12 @@
     },
     "loading": "Loading...",
     "loadFailed": "Couldn't load this. Try again later.",
-    "typeToConfirm": "Type {val} to confirm:"
+    "typeToConfirm": "Type {val} to confirm:",
+    "changePoints": "{{value}} pts",
+    "changeVsLastWeek": "{{value}} vs last week",
+    "changeVsPrevious": "{{value}} vs previous period",
+    "on": "On",
+    "off": "Off"
   },
   "fields": {
     "name": "Name",
