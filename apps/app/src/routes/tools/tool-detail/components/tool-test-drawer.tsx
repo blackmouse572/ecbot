@@ -1,6 +1,8 @@
 import { NoteTextarea } from "@/components/common/note-textarea";
 import { Badge, Button, Drawer } from "@medusajs/ui";
 import type { ToolResponseDto } from "@repo/client";
+import { CodeView } from "@repo/ui/components";
+import { valueCode } from "@/utils/value-code";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
@@ -148,16 +150,17 @@ export const ToolTestDrawer = ({
                   </span>
                 </div>
                 {testResult.result !== undefined && (
-                  <pre className="text-xs font-mono whitespace-pre-wrap break-all text-ui-fg-base overflow-auto max-h-64">
-                    {typeof testResult.result === "string"
-                      ? testResult.result
-                      : JSON.stringify(testResult.result, null, 2)}
-                  </pre>
+                  <CodeView
+                    {...valueCode(testResult.result)}
+                    className="max-h-64 overflow-auto"
+                  />
                 )}
                 {testResult.errorMessage && (
-                  <pre className="text-xs font-mono whitespace-pre-wrap break-all text-ui-fg-error overflow-auto max-h-64">
-                    {testResult.errorMessage}
-                  </pre>
+                  <CodeView
+                    code={testResult.errorMessage}
+                    lang="plaintext"
+                    className="text-ui-fg-error max-h-64 overflow-auto"
+                  />
                 )}
               </div>
             )}
