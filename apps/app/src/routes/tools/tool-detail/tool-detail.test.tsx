@@ -6,7 +6,6 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 const setOn = vi.hoisted(() => vi.fn());
-const runPages = vi.hoisted(() => [] as number[]);
 
 const tool = {
   id: "8d1c0b7e-0000-4000-8000-000000000001",
@@ -24,6 +23,27 @@ const tool = {
   timeoutMs: 30000,
   maxRetries: 2,
 };
+
+const RUNS = vi.hoisted(() => [
+  {
+    id: "r-1",
+    chatbotId: "c-1",
+    conversationId: "conv-1",
+    status: "SUCCESS",
+    inputArgs: { ma_don: "DH-261205", sdt: "0903123456" },
+    durationMs: 420,
+    createdAt: "2026-12-07T05:33:00Z",
+  },
+  {
+    id: "r-2",
+    chatbotId: "c-1",
+    status: "TIMEOUT",
+    inputArgs: {},
+    errorMessage: "KiotViet không trả lời sau 30 giây",
+    durationMs: 30000,
+    createdAt: "2026-12-07T04:33:00Z",
+  },
+]);
 
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "lumi" }),
@@ -51,34 +71,23 @@ vi.mock("@/hooks/api/tools", () => ({
       chatbotIds: ["c-1"],
     },
   }),
-  useToolRuns: (_workspace: string, _toolId: string, page: number) => {
-    runPages.push(page);
-    return {
-      count: 41,
-      isLoading: false,
-      isError: false,
-      runs: [
-        {
-          id: "r-1",
-          chatbotId: "c-1",
-          conversationId: "conv-1",
-          status: "SUCCESS",
-          inputArgs: { ma_don: "DH-261205", sdt: "0903123456" },
-          durationMs: 420,
-          createdAt: "2026-12-07T05:33:00Z",
-        },
-        {
-          id: "r-2",
-          chatbotId: "c-1",
-          status: "TIMEOUT",
-          inputArgs: {},
-          errorMessage: "KiotViet không trả lời sau 30 giây",
-          durationMs: 30000,
-          createdAt: "2026-12-07T04:33:00Z",
-        },
-      ],
-    };
-  },
+  useToolRuns: () => ({
+    count: 41,
+    isLoading: false,
+    isError: false,
+    runs: RUNS,
+  }),
+  useInfiniteToolRuns: () => ({
+    runs: RUNS,
+    total: 41,
+    isLoading: false,
+    isError: false,
+    isFetching: false,
+    hasNextPage: true,
+    isFetchingNextPage: false,
+    fetchNextPage: vi.fn(),
+    refetch: vi.fn(),
+  }),
 }));
 
 import { ToolDetail } from "./tool-detail";
@@ -120,17 +129,7 @@ describe("ToolDetail", () => {
     expect(screen.getByText("KiotViet không trả lời sau 30 giây")).toBeTruthy();
   });
 
-  it("pages through every run, 10 at a time", () => {
-    runPages.length = 0;
-    renderIt();
-
-    expect(screen.getByText("10 của 41 kết quả")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Tiếp" }));
-
-    expect(runPages.at(-1)).toBe(2);
-  });
-
-  it("opens a run's details: what the bot sent, how long, and its chat", () => {
+  it("opens the run drawer on the run pressed, with what went in", () => {
     renderIt();
 
     fireEvent.click(
@@ -138,33 +137,27 @@ describe("ToolDetail", () => {
         name: /ma_don: DH-261205, sdt: 0903123456/,
       }),
     );
-    const dialog = screen.getByRole("dialog");
+    const drawer = screen.getByRole("dialog");
 
-    expect(within(dialog).getByText("ma_don")).toBeTruthy();
-    expect(within(dialog).getByText("DH-261205")).toBeTruthy();
-    expect(within(dialog).getByText("0903123456")).toBeTruthy();
-    expect(within(dialog).getByText("0,42 giây")).toBeTruthy();
-    expect(within(dialog).getByText("Thành công")).toBeTruthy();
+    expect(within(drawer).getByText("Các lần chạy")).toBeTruthy();
+    expect(within(drawer).getByText(/"ma_don": "DH-261205"/)).toBeTruthy();
     expect(
-      within(dialog).getByRole("link", { name: "Mở hội thoại" }),
+      within(drawer).getByRole("link", { name: "Mở hội thoại" }),
     ).toHaveAttribute("href", "/lumi/conversations/conv-1");
   });
 
-  it("shows why a run failed in its details", () => {
+  it("offers every run past the newest 10", () => {
     renderIt();
 
     fireEvent.click(
-      screen.getByRole("button", { name: /KiotViet không trả lời/ }),
+      screen.getByRole("button", { name: "Xem tất cả 41 lần chạy" }),
     );
-    const dialog = screen.getByRole("dialog");
 
     expect(
-      within(dialog).getByText("KiotViet không trả lời sau 30 giây"),
+      within(screen.getByRole("dialog")).getByText(
+        "41 lần gọi, mới nhất trước",
+      ),
     ).toBeTruthy();
-    expect(within(dialog).getByText("30 giây")).toBeTruthy();
-    expect(
-      within(dialog).queryByRole("link", { name: "Mở hội thoại" }),
-    ).toBeNull();
   });
 
   it("turns the tool on for an agent from its switch", () => {

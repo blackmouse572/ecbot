@@ -15,6 +15,7 @@ import {
   marketplaceWorkspaceControllerStartInstallV1,
   marketplaceWorkspaceControllerCompleteInstallV1,
   chatbotToolWorkspaceControllerEnableV1,
+  chatbotToolWorkspaceControllerListInvocationsV1,
   chatbotToolWorkspaceControllerDisableV1,
   toolWorkspaceControllerActivityV1,
   toolWorkspaceControllerRunsV1,
@@ -52,6 +53,8 @@ import {
 // -------------------------------------------------------------------------
 
 export const TOOLS_QUERY_KEY = "tools" as const;
+/** Runs per page in the run drawers. */
+const TOOL_RUNS_PER_PAGE = 20;
 export const toolsQueryKeys = {
   ...queryKeysFactory(TOOLS_QUERY_KEY),
   marketplace: (filters?: Record<string, A>) =>
@@ -63,23 +66,6 @@ export const toolsQueryKeys = {
   activity: (toolId: string) => [TOOLS_QUERY_KEY, "activity", toolId] as const,
   runs: (toolId: string, page: number) =>
     [TOOLS_QUERY_KEY, "runs", toolId, page] as const,
-};
-
-// Mirrors apps/api ToolInvocationResponseDto. Kept inline until the generated
-// @repo/client picks it up via `pnpm generate:client`.
-export type ToolInvocationResponseDto = {
-  id: string;
-  toolId: string;
-  chatbotId: string;
-  conversationId?: string;
-  correlationId: string;
-  status: "SUCCESS" | "ERROR" | "TIMEOUT";
-  actionName?: string;
-  inputArgs: Record<string, unknown>;
-  outputResult?: unknown;
-  errorMessage?: string;
-  durationMs: number;
-  createdAt: string;
 };
 
 // -------------------------------------------------------------------------
@@ -704,54 +690,67 @@ export const useSetToolOnChatbot = (workspace: string, toolId: string) => {
 // Tool invocations (per-chatbot log viewer)
 // -------------------------------------------------------------------------
 
-/**
- * Fetches the last N invocations for a chatbot. Until `pnpm generate:client`
- * picks up the new endpoint, we call it through the underlying client directly.
- * Once the generated SDK ships `chatbotToolWorkspaceControllerListInvocationsV1`
- * we can swap this body to use it.
- */
-async function fetchToolInvocations(
-  workspace: string,
-  chatbotId: string,
-  limit: number,
-): Promise<{ data: ToolInvocationResponseDto[] }> {
-  const res = await heyApiClient.get({
-    url: "/api/v1/workspace/{workspace}/chatbot/{chatbotId}/tool/invocations",
-    path: { workspace, chatbotId },
-    query: { limit },
-    security: [
-      { scheme: "bearer", type: "http" },
-      { name: "x-api-key", type: "apiKey" },
-    ],
-    responseType: "json",
-  });
-  return (res.data ?? { data: [] }) as { data: ToolInvocationResponseDto[] };
-}
+/** Rows of one page from a paged tool-run list, and the next page if any. */
+const runPage = (body?: {
+  data?: unknown;
+  _metadata?: { pagination?: { totalPage?: number; total?: number } };
+}) => ({
+  // The paging envelope types its rows loosely; they are tool runs.
+  runs: (body?.data ?? []) as ToolRunResponseDto[],
+  total: body?._metadata?.pagination?.total ?? 0,
+  totalPage: body?._metadata?.pagination?.totalPage ?? 1,
+});
 
-export const toolInvocationsQueryOptions = (
-  workspace: string,
-  chatbotId: string,
-  limit = 100,
-) =>
-  queryOptions({
-    queryKey: toolsQueryKeys.chatbotInvocations(chatbotId),
-    queryFn: () => fetchToolInvocations(workspace, chatbotId, limit),
-    staleTime: 30 * 1000,
-  });
+const nextRunPage = (
+  last: ReturnType<typeof runPage>,
+  pages: ReturnType<typeof runPage>[],
+) => (pages.length < last.totalPage ? pages.length + 1 : undefined);
 
-export const useToolInvocations = (
+const flattenRuns = (pages?: ReturnType<typeof runPage>[]) => ({
+  runs: pages?.flatMap((page) => page.runs) ?? [],
+  total: pages?.[0]?.total ?? 0,
+});
+
+/** An agent's tool runs, newest first, loading the next page on demand. */
+export const useChatbotToolRuns = (
   workspace: string,
   chatbotId: string,
-  options?: { enabled?: boolean; limit?: number },
+  options?: { enabled?: boolean },
 ) => {
-  const { data, ...rest } = useQuery({
-    ...toolInvocationsQueryOptions(workspace, chatbotId, options?.limit),
-    enabled: options?.enabled,
+  const { data, ...rest } = useInfiniteQuery({
+    queryKey: toolsQueryKeys.chatbotInvocations(chatbotId),
+    queryFn: ({ pageParam }) =>
+      chatbotToolWorkspaceControllerListInvocationsV1({
+        path: { workspace, chatbotId } as A,
+        query: { page: pageParam, perPage: TOOL_RUNS_PER_PAGE },
+      }).then((res) => runPage(res.data)),
+    initialPageParam: 1,
+    getNextPageParam: nextRunPage,
+    enabled: options?.enabled ?? true,
   });
-  return {
-    ...rest,
-    invocations: data?.data ?? [],
-  };
+
+  return { ...rest, ...flattenRuns(data?.pages) };
+};
+
+/** A tool's runs, newest first, loading the next page on demand. */
+export const useInfiniteToolRuns = (
+  workspace: string,
+  toolId: string,
+  options?: { enabled?: boolean },
+) => {
+  const { data, ...rest } = useInfiniteQuery({
+    queryKey: [...toolsQueryKeys.runs(toolId, 0), "infinite"],
+    queryFn: ({ pageParam }) =>
+      toolWorkspaceControllerRunsV1({
+        path: { workspace, toolId } as never,
+        query: { page: pageParam, perPage: TOOL_RUNS_PER_PAGE },
+      }).then((res) => runPage(res.data)),
+    initialPageParam: 1,
+    getNextPageParam: nextRunPage,
+    enabled: !!toolId && (options?.enabled ?? true),
+  });
+
+  return { ...rest, ...flattenRuns(data?.pages) };
 };
 
 // -------------------------------------------------------------------------

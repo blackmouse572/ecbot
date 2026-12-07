@@ -1,11 +1,12 @@
 import type { ToolActivityResponseDto } from "@repo/client";
-import { useToolRuns, type ToolRunResponseDto } from "@/hooks/api/tools";
+import { ToolRunsDrawer } from "@/components/tool-runs/tool-runs-drawer";
+import { useInfiniteToolRuns, useToolRuns } from "@/hooks/api/tools";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
-import { Container, Heading, Table, Text } from "@medusajs/ui";
+import { ChatbotNameCell } from "@/routes/chatbot/chatbot-list/components/chatbot-list-table";
+import { Button, Container, Heading, Text } from "@medusajs/ui";
 import { useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
 import { TOOL_CONSTANTS } from "../../constants";
-import { ToolRunDialog } from "./tool-run-dialog";
 import { ToolRunRow } from "./tool-run-row";
 
 type Props = {
@@ -15,10 +16,8 @@ type Props = {
   agentNames: Map<string, string>;
 };
 
-const PAGE_SIZE = TOOL_CONSTANTS.RUNS_PAGE_SIZE;
-
-/** The tool's runs, newest first, a page at a time; a run opens its details,
- * so owners see it works before any settings. */
+/** The tool's newest runs, so owners see it works before any settings. A run
+ * opens the run drawer on it, where older runs load as it scrolls. */
 export const ToolRunsSection: FC<Props> = ({
   toolId,
   activity,
@@ -26,16 +25,17 @@ export const ToolRunsSection: FC<Props> = ({
 }) => {
   const { t } = useTranslation();
   const { workspaceSlug } = useWorkspaceParams();
-  const [pageIndex, setPageIndex] = useState(0);
-  const [open, setOpen] = useState<ToolRunResponseDto | null>(null);
+  const [drawer, setDrawer] = useState<{ runId?: string } | null>(null);
   const { runs, count, isLoading, isError } = useToolRuns(
     workspaceSlug,
     toolId,
-    pageIndex + 1,
-    PAGE_SIZE,
+    1,
+    TOOL_CONSTANTS.RUNS_PAGE_SIZE,
   );
+  const all = useInfiniteToolRuns(workspaceSlug, toolId, {
+    enabled: !!drawer,
+  });
   const stats = activity?.stats;
-  const pageCount = Math.ceil(count / PAGE_SIZE);
 
   return (
     <Container className="divide-y p-0">
@@ -65,33 +65,33 @@ export const ToolRunsSection: FC<Props> = ({
           key={run.id}
           run={run}
           agentName={agentNames.get(run.chatbotId) ?? ""}
-          onOpen={() => setOpen(run)}
+          onOpen={() => setDrawer({ runId: run.id })}
         />
       ))}
-      {pageCount > 1 && (
-        <Table.Pagination
-          className="[&_p]:whitespace-nowrap"
-          count={count}
-          pageSize={PAGE_SIZE}
-          pageIndex={pageIndex}
-          pageCount={pageCount}
-          canPreviousPage={pageIndex > 0}
-          canNextPage={pageIndex + 1 < pageCount}
-          previousPage={() => setPageIndex((page) => page - 1)}
-          nextPage={() => setPageIndex((page) => page + 1)}
-          translations={{
-            of: t("general.of"),
-            results: t("general.results"),
-            pages: t("general.pages"),
-            prev: t("general.prev"),
-            next: t("general.next"),
-          }}
-        />
+      {count > runs.length && (
+        <div className="px-6 py-3">
+          <Button
+            size="small"
+            variant="transparent"
+            className="text-ui-fg-interactive"
+            onClick={() => setDrawer({})}
+          >
+            {t("tools.details.runs.viewAll", { count })}
+          </Button>
+        </div>
       )}
-      <ToolRunDialog
-        run={open}
-        agentName={open ? (agentNames.get(open.chatbotId) ?? "") : ""}
-        onClose={() => setOpen(null)}
+      <ToolRunsDrawer
+        // Remount per open, so each opens expanded on the run pressed.
+        key={drawer?.runId ?? "all"}
+        open={!!drawer}
+        onOpenChange={(open) => !open && setDrawer(null)}
+        title={t("tools.details.runs.drawerTitle")}
+        subtitle={t("tools.details.runs.drawerSubtitle")}
+        query={all}
+        openRunId={drawer?.runId}
+        rowTitle={(run) => (
+          <ChatbotNameCell name={agentNames.get(run.chatbotId) ?? ""} />
+        )}
       />
     </Container>
   );

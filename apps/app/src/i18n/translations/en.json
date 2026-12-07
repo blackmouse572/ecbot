@@ -3234,24 +3234,16 @@
         "discoveredActionsEmptyHint": "Actions show up here once the MCP server connects."
       },
       "runs": {
-        "title": "Runs",
+        "title": "Recent runs",
         "summary_one": "7 days: {{count}} run, {{failed}} failed",
         "summary_other": "7 days: {{count}} runs, {{failed}} failed",
         "empty": "No runs in the last 7 days.",
         "openConversation": "Open conversation",
-        "failed": "Couldn't load the runs. Reload the page to try again."
-      },
-      "run": {
-        "title": "Run details",
-        "description": "When it ran, the agent, what the bot sent and the result.",
-        "at": "At",
-        "agent": "Agent",
-        "result": "Result",
-        "duration": "Duration",
-        "seconds": "{{value}} s",
-        "error": "Error",
-        "sent": "Bot sent",
-        "sentNothing": "The bot sent nothing."
+        "failed": "Couldn't load the runs. Reload the page to try again.",
+        "viewAll_one": "See all {{count}} run",
+        "viewAll_other": "See all {{count}} runs",
+        "drawerTitle": "Runs",
+        "drawerSubtitle": "Every call agents made to this tool, newest first. Press a row to see what the bot sent and got back."
       },
       "agents": {
         "title": "Agents using this tool",
@@ -3466,13 +3458,18 @@
     },
     "invocations": {
       "title": "Recent invocations",
-      "subtitle": "Last 100 tool calls for this agent. Click a row to inspect the request and response.",
+      "subtitle": "Every tool call this agent made, newest first. Press a row to see what the bot sent and got back.",
       "refresh": "Refresh",
       "empty": "Each time this agent uses a tool in a conversation, the call shows up here.",
-      "input": "Input args",
-      "output": "Output",
+      "input": "Bot sent",
+      "output": "Result",
       "error": "Error",
-      "emptyTitle": "No tool calls yet"
+      "emptyTitle": "No tool calls yet",
+      "count_one": "{{count}} call, newest first",
+      "count_other": "{{count}} calls, newest first",
+      "seconds": "{{value}} s",
+      "failed": "Couldn't load the calls. Press Reload to try again.",
+      "unknownTool": "Deleted tool"
     },
     "chatbotTab": {
       "title": "Tools",

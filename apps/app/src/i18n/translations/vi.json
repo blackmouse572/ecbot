@@ -3252,24 +3252,16 @@
         "discoveredActionsEmptyHint": "Các action sẽ hiện ở đây khi máy chủ MCP kết nối thành công."
       },
       "runs": {
-        "title": "Các lần chạy",
+        "title": "Lần chạy gần đây",
         "summary_one": "7 ngày: {{count}} lần, {{failed}} lỗi",
         "summary_other": "7 ngày: {{count}} lần, {{failed}} lỗi",
         "empty": "Chưa chạy lần nào trong 7 ngày qua.",
         "openConversation": "Mở hội thoại",
-        "failed": "Không tải được các lần chạy. Tải lại trang để thử lại."
-      },
-      "run": {
-        "title": "Chi tiết lần chạy",
-        "description": "Lúc chạy, agent, thông tin bot gửi và kết quả.",
-        "at": "Lúc",
-        "agent": "Agent",
-        "result": "Kết quả",
-        "duration": "Thời gian chạy",
-        "seconds": "{{value}} giây",
-        "error": "Lỗi",
-        "sent": "Bot gửi",
-        "sentNothing": "Bot không gửi thông tin nào."
+        "failed": "Không tải được các lần chạy. Tải lại trang để thử lại.",
+        "viewAll_one": "Xem tất cả {{count}} lần chạy",
+        "viewAll_other": "Xem tất cả {{count}} lần chạy",
+        "drawerTitle": "Các lần chạy",
+        "drawerSubtitle": "Các lần agent gọi công cụ này, mới nhất trước. Bấm vào một dòng để xem bot gửi gì và nhận lại gì."
       },
       "agents": {
         "title": "Agent dùng công cụ này",
@@ -3484,13 +3476,18 @@
     },
     "invocations": {
       "title": "Lượt gọi gần đây",
-      "subtitle": "100 lượt gọi công cụ gần nhất của agent này. Bấm vào một dòng để xem chi tiết yêu cầu và phản hồi.",
+      "subtitle": "Các lần agent này gọi công cụ, mới nhất trước. Bấm vào một dòng để xem bot gửi gì và nhận lại gì.",
       "refresh": "Tải lại",
       "empty": "Mỗi lần agent dùng công cụ trong hội thoại, lượt gọi sẽ hiện ở đây.",
-      "input": "Tham số đầu vào",
+      "input": "Bot gửi",
       "output": "Kết quả",
       "error": "Lỗi",
-      "emptyTitle": "Chưa có lượt gọi công cụ"
+      "emptyTitle": "Chưa có lượt gọi công cụ",
+      "count_one": "{{count}} lần gọi, mới nhất trước",
+      "count_other": "{{count}} lần gọi, mới nhất trước",
+      "seconds": "{{value}} giây",
+      "failed": "Không tải được các lần gọi. Bấm Tải lại để thử lại.",
+      "unknownTool": "Công cụ đã xóa"
     },
     "chatbotTab": {
       "title": "Công cụ",
