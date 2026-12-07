@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
+    IsBoolean,
     IsEnum,
     IsNotEmpty,
     IsOptional,
@@ -71,6 +72,15 @@ export class AccountGetResponseDto extends DatabaseDto {
     @IsEnum(ENUM_ACCOUNT_STATUS)
     @Expose()
     status: string;
+
+    @ApiProperty({
+        description:
+            'true while the shop has switched the bot off on this channel: messages still arrive, the bot does not answer',
+        example: false,
+    })
+    @IsBoolean()
+    @Expose()
+    repliesPaused: boolean;
 
     @ApiProperty({
         description:

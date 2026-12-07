@@ -8,7 +8,13 @@ import {
 } from '@mikro-orm/postgresql';
 import { ApiHideProperty } from '@nestjs/swagger';
 import { Exclude } from 'class-transformer';
-import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import {
+    IsBoolean,
+    IsEnum,
+    IsNotEmpty,
+    IsOptional,
+    IsString,
+} from 'class-validator';
 import { DatabaseEntityBase } from 'src/common/database/bases/database.entity';
 import { WorkspaceEntity } from 'src/modules/workspace/repository/entities/workspace.entity';
 import type { ChatbotEntity } from '@app/modules/chatbot/repository/entities/chatbot.entity';
@@ -58,6 +64,14 @@ export class AccountEntity extends DatabaseEntityBase {
     @IsNotEmpty()
     @IsEnum(ENUM_ACCOUNT_STATUS)
     status: ENUM_ACCOUNT_STATUS = ENUM_ACCOUNT_STATUS.ACTIVE;
+
+    /**
+     * The shop switched the channel off: messages still arrive in the inbox,
+     * but the bot does not answer them (no reply, greeting or follow-up).
+     */
+    @Property({ type: 'boolean', default: false })
+    @IsBoolean()
+    repliesPaused: boolean = false;
 
     @ManyToOne(() => WorkspaceEntity)
     @Exclude({ toPlainOnly: true })

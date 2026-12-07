@@ -281,6 +281,17 @@ export class AccountService implements IAccountService {
 
         return this.accountRepository.save(repository, options);
     }
+
+    /** Switch the bot off (or back on) for one channel. */
+    setRepliesPaused(
+        account: AccountEntity,
+        repliesPaused: boolean,
+        actionBy: string
+    ): Promise<AccountEntity> {
+        account.repliesPaused = repliesPaused;
+        return this.accountRepository.save(account, { actionBy });
+    }
+
     softDelete(
         repository: AccountEntity,
         options?: IDatabaseSaveOptions

@@ -28,6 +28,8 @@ export enum ENUM_INBOUND_SKIP {
     AGENT_SILENCED = 'agent_silenced',
     /** The bot is switched off for this conversation (staff took over). */
     BOT_DISABLED = 'bot_disabled',
+    /** The shop switched the bot off for the whole channel. */
+    REPLIES_PAUSED = 'replies_paused',
 }
 
 /**

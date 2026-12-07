@@ -267,7 +267,7 @@ export class MessageProcessorService implements OnModuleInit {
                 workspaceId,
                 conversation.id
             );
-            if (greeting && this.botMayReply(chatbot, conversation)) {
+            if (greeting && this.botMayReply(account, conversation)) {
                 await this.moduleRef
                     .get(ReplyGenerationService)
                     .sendGreeting(
@@ -402,6 +402,14 @@ export class MessageProcessorService implements OnModuleInit {
         if (isAgentSilenced(chatbot, chatbot.workspace)) {
             logInboundSkip(this.logger, {
                 reason: ENUM_INBOUND_SKIP.AGENT_SILENCED,
+                ...skipped,
+            });
+            return;
+        }
+
+        if (account.repliesPaused) {
+            logInboundSkip(this.logger, {
+                reason: ENUM_INBOUND_SKIP.REPLIES_PAUSED,
                 ...skipped,
             });
             return;
@@ -652,11 +660,13 @@ export class MessageProcessorService implements OnModuleInit {
     }
 
     private botMayReply(
-        chatbot: AccountEntity['chatbot'],
+        account: AccountEntity,
         conversation: { botEnabled: boolean }
     ): boolean {
+        const chatbot = account.chatbot;
         return (
             !isAgentSilenced(chatbot, chatbot.workspace) &&
+            !account.repliesPaused &&
             conversation.botEnabled
         );
     }
