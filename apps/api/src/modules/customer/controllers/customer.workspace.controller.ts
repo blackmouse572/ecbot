@@ -48,7 +48,8 @@ import {
     ResponsePaging,
 } from 'src/common/response/decorators/response.decorator';
 import {
-    CUSTOMER_DEFAULT_AVAILABLE_ORDER_BY,
+    CUSTOMER_LAST_MESSAGE_ORDER_KEY,
+    CUSTOMER_WORKSPACE_AVAILABLE_ORDER_BY,
     CUSTOMER_DEFAULT_AVAILABLE_SEARCH,
 } from '../constants/customer.list.constant';
 import {
@@ -103,10 +104,10 @@ export class CustomerWorkspaceController {
         @WorkspacePayload() workspace: WorkspaceEntity,
         @PaginationQuery({
             availableSearch: CUSTOMER_DEFAULT_AVAILABLE_SEARCH,
-            availableOrderBy: CUSTOMER_DEFAULT_AVAILABLE_ORDER_BY,
-            defaultOrderBy: 'createdAt',
-            // Newest first: paging stops at page 20, so oldest-first hid new
-            // customers in a large workspace.
+            availableOrderBy: CUSTOMER_WORKSPACE_AVAILABLE_ORDER_BY,
+            // The customers who wrote most recently come first; one who never
+            // wrote goes last. Newest first: paging stops at page 20.
+            defaultOrderBy: CUSTOMER_LAST_MESSAGE_ORDER_KEY,
             defaultOrderDirection: ENUM_PAGINATION_ORDER_DIRECTION_TYPE.DESC,
         })
         { _search, _limit, _offset, _order }: PaginationListDto,

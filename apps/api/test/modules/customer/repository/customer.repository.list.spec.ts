@@ -46,4 +46,34 @@ describe('CustomerRepository list', () => {
             phone: '0909',
         });
     });
+
+    // "Lần nhắn cuối" lives on the customer's conversations, not on the row.
+    it('orders by the last message in any of the customer conversations, newest first', async () => {
+        const find = jest.spyOn(repo as any, 'find').mockResolvedValue([]);
+
+        await repo.findByWorkspace(
+            'ws-1',
+            {},
+            {
+                paging: { limit: 20, offset: 0 },
+                order: { lastMessageAt: 'DESC', id: 'DESC' } as any,
+            }
+        );
+
+        const options = find.mock.calls[0][1] as any;
+        expect(options.order).toBeUndefined();
+        const entries = Object.entries(options.orderBy);
+        expect(entries).toHaveLength(2);
+        expect(entries[0][1]).toBe('desc nulls last');
+        expect(entries[1]).toEqual(['id', 'DESC']);
+    });
+
+    it('keeps a plain column order as it is', async () => {
+        const find = jest.spyOn(repo as any, 'find').mockResolvedValue([]);
+        const options = { order: { name: 'ASC' } as any };
+
+        await repo.findByWorkspace('ws-1', {}, options);
+
+        expect(find.mock.calls[0][1]).toBe(options);
+    });
 });
