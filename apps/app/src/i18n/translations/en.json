@@ -2177,7 +2177,8 @@
     "changeVsPrevious": "{{value}} vs previous period",
     "on": "On",
     "off": "Off",
-    "yesterdayAt": "Yesterday {{time}}"
+    "yesterdayAt": "Yesterday {{time}}",
+    "tomorrowAt": "Tomorrow {{time}}"
   },
   "fields": {
     "name": "Name",

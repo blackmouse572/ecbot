@@ -2201,7 +2201,8 @@
     "changeVsPrevious": "{{value}} so với kỳ trước",
     "on": "Bật",
     "off": "Tắt",
-    "yesterdayAt": "Hôm qua {{time}}"
+    "yesterdayAt": "Hôm qua {{time}}",
+    "tomorrowAt": "Mai {{time}}"
   },
   "actions": {
     "edit": "Chỉnh sửa",
