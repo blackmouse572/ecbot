@@ -1579,27 +1579,31 @@
   },
   "followups": {
     "title": "Nhắc hẹn",
-    "waiting": {
-      "title": "Đang chờ nhân viên",
-      "count_other": "{{count}} khách đang chờ phản hồi",
-      "showMore": "Xem thêm"
+    "tabs": {
+      "upcoming": "Sắp gửi",
+      "sent": "Đã gửi",
+      "cancelled": "Đã hủy"
     },
+    "groups": {
+      "today": "Hôm nay",
+      "later": "Sắp tới"
+    },
+    "empty": {
+      "upcoming": {
+        "title": "Chưa có nhắc hẹn nào",
+        "message": "Khi agent hẹn liên hệ lại với khách hàng, nhắc hẹn sẽ hiện ở đây để bạn không bỏ sót."
+      },
+      "sent": {
+        "title": "Chưa gửi nhắc hẹn nào",
+        "message": "Nhắc hẹn bot đã gửi cho khách sẽ hiện ở đây."
+      },
+      "cancelled": {
+        "title": "Không có nhắc hẹn bị hủy",
+        "message": "Nhắc hẹn bạn hủy hoặc bot bỏ qua sẽ hiện ở đây."
+      }
+    },
+    "showMore": "Xem thêm",
     "list": {
-      "noRecordsMessage": "Khi agent hẹn liên hệ lại với khách hàng, nhắc hẹn sẽ hiện ở đây để bạn không bỏ sót.",
-      "columns": {
-        "chatbot": "Agent",
-        "customer": "Khách hàng",
-        "reason": "Lý do",
-        "firesIn": "Thời gian",
-        "status": "Trạng thái"
-      },
-      "filters": {
-        "chatbot": "Agent",
-        "status": "Trạng thái"
-      },
-      "action": {
-        "viewConversation": "Xem hội thoại"
-      },
       "cancel": {
         "action": "Hủy",
         "confirm": {
@@ -1610,7 +1614,6 @@
         "success": "Đã hủy nhắc hẹn thành công",
         "error": "Không thể hủy nhắc hẹn"
       },
-      "firedAgo": "{{time}} trước",
       "status": {
         "scheduled": "Đã lên lịch",
         "completed": "Đã gửi",
@@ -1624,7 +1627,7 @@
         "conversation_resolved": "Hội thoại đã được xử lý xong",
         "chatbot_missing": "Agent đã bị ngắt kết nối"
       },
-      "noRecordsTitle": "Chưa có nhắc hẹn nào"
+      "openChat": "Mở chat"
     }
   },
   "comments": {
@@ -2196,7 +2199,9 @@
     },
     "loading": "Đang tải...",
     "loadFailed": "Không tải được dữ liệu. Vui lòng thử lại sau.",
-    "typeToConfirm": "Nhập {val} để xác nhận:"
+    "typeToConfirm": "Nhập {val} để xác nhận:",
+    "yesterdayAt": "Hôm qua {{time}}",
+    "tomorrowAt": "Mai {{time}}"
   },
   "actions": {
     "edit": "Chỉnh sửa",

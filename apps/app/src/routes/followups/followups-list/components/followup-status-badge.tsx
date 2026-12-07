@@ -1,4 +1,5 @@
 import { StatusBadge } from "@medusajs/ui";
+import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
 const STATUS_COLORS: Record<
@@ -12,7 +13,7 @@ const STATUS_COLORS: Record<
   CANCELLED: "grey",
 };
 
-export const FollowupStatusBadge = ({ status }: { status: string }) => {
+export const FollowupStatusBadge: FC<{ status: string }> = ({ status }) => {
   const { t } = useTranslation();
 
   return (

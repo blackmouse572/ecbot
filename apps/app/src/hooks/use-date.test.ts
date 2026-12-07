@@ -1,5 +1,7 @@
 import { renderHook } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import "@/i18n";
+import i18n from "@/i18n";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useDate } from "./use-date";
 
 describe("useDate", () => {
@@ -18,5 +20,40 @@ describe("useDate", () => {
     const { result } = renderHook(() => useDate());
 
     expect(result.current.getFullDate(new Date(2026, 11, 6))).toMatch(/2026/);
+  });
+
+  describe("getShortDate", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date(2026, 11, 7, 15, 0));
+      void i18n.changeLanguage("vi");
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+      void i18n.changeLanguage("en");
+    });
+
+    it.each([
+      [new Date(2026, 11, 7, 13, 42), "13:42"],
+      [new Date(2026, 11, 6, 21, 18), "Hôm qua 21:18"],
+      [new Date(2026, 11, 1, 9, 30), "Thứ 3 09:30"],
+      [new Date(2026, 10, 28, 8, 0), "28 thg 11"],
+      [new Date(2025, 9, 2, 8, 0), "2 thg 10 2025"],
+      // Ahead, for reminders: tomorrow, then the weekday, then the day.
+      [new Date(2026, 11, 7, 19, 6), "19:06"],
+      [new Date(2026, 11, 8, 9, 0), "Mai 09:00"],
+      [new Date(2026, 11, 10, 14, 0), "Thứ 5 14:00"],
+      [new Date(2026, 11, 20, 8, 0), "20 thg 12"],
+    ])("shows %s as %s", (date, expected) => {
+      const { result } = renderHook(() => useDate());
+
+      expect(result.current.getShortDate(date)).toBe(expected);
+    });
+
+    it("shows a dash for no date", () => {
+      const { result } = renderHook(() => useDate());
+
+      expect(result.current.getShortDate(null)).toBe("-");
+    });
   });
 });
