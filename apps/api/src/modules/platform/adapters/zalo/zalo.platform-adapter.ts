@@ -76,7 +76,8 @@ export class ZaloPlatformAdapter extends PlatformAdapter {
         media: true,
         editMessage: false,
         deleteMessage: false,
-        reactions: { inbound: true, outbound: true },
+        // Zalo's API has no working way to take a reaction back.
+        reactions: { inbound: true, outbound: true, unreact: false },
         typing: false,
         freeMessageWindowHours: 48,
         markRead: false,
@@ -238,7 +239,9 @@ export class ZaloPlatformAdapter extends PlatformAdapter {
             // redelivery is still deduped.
             externalMessageId:
                 kind === 'reaction'
-                    ? reactedMessageId
+                    ? // The reacted message already claimed its own id.
+                      reactedMessageId &&
+                      `reaction:${reactedMessageId}:${senderId}:${payload.reaction?.icon ?? payload.reaction?.type ?? ''}:${payload.timestamp ?? ''}`
                     : kind === 'follow' || kind === 'unfollow'
                       ? `${kind}:${senderId}:${payload.timestamp}`
                       : payload.message?.msg_id,
@@ -488,22 +491,14 @@ export class ZaloPlatformAdapter extends PlatformAdapter {
     // before relying on this in production and update `zalo.types.ts` /
     // add a fixture once confirmed.
     //
-    // Zalo does not document an "unreact" operation anywhere accessible to
-    // us, so only 'react' is implemented — 'unreact' is a no-op.
+    // Zalo has no working "unreact" (developers report recall fails), so the
+    // adapter declares `reactions.unreact: false` and the base never asks.
     protected async doReact(
         account: AccountEntity,
         senderId: string,
         externalId: string,
-        emoji: string,
-        action: 'react' | 'unreact'
+        emoji: string
     ): Promise<void> {
-        if (action === 'unreact') {
-            this.logger.warn(
-                'Zalo doReact: "unreact" is not documented by Zalo OA — skipping'
-            );
-            return;
-        }
-
         const res = await this.httpPost<ZaloApiResponse<unknown>>(
             `${OPENAPI_BASE}/message/reaction`,
             {

@@ -26,6 +26,7 @@ import { AccountProvisionWebsiteWidgetRequestDto } from '../dtos/request/account
 import { AccountProvisionWebsiteWidgetResponseDto } from '../dtos/response/account.provision-website-widget.response.dto';
 import { AccountUpdateCallbackUrlRequestDto } from '../dtos/request/account.update-callback-url.request.dto';
 import { AccountUpdateCallbackUrlResponseDto } from '../dtos/response/account.update-callback-url.response.dto';
+import { AccountUpdateRepliesPausedRequestDto } from '../dtos/request/account.update-replies-paused.request.dto';
 import { AccountUpdateAllowedOriginsRequestDto } from '../dtos/request/account.update-allowed-origins.request.dto';
 import { AccountUpdateAllowedOriginsResponseDto } from '../dtos/response/account.update-allowed-origins.response.dto';
 import { AccountGetDetailResponseDto } from '../dtos/response/account.detail.response.dto';
@@ -181,6 +182,26 @@ export function AccountUpdateAllowedOriginsDoc(): MethodDecorator {
         DocGuard({ policy: true }),
         DocResponse('account.updateAllowedOrigins', {
             dto: AccountUpdateAllowedOriginsResponseDto,
+        })
+    );
+}
+
+export function AccountUpdateRepliesPausedDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'pause or resume bot replies on a channel',
+            description:
+                'While paused, messages on this channel still arrive in the inbox but the bot sends no reply, greeting or follow-up.',
+        }),
+        DocRequest({
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+            dto: AccountUpdateRepliesPausedRequestDto,
+            params: AccountDocParamsId,
+        }),
+        DocAuth(AccountDocAuth),
+        DocGuard({ policy: true }),
+        DocResponse('account.updateRepliesPaused', {
+            dto: AccountGetDetailResponseDto,
         })
     );
 }

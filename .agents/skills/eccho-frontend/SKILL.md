@@ -75,6 +75,10 @@ Zod schema in `routes/<feature>/schemas.ts` + `zodResolver` + the `@repo/ui` `Fo
 - Read [references/ui.md](references/ui.md) and [rules/composition.md](rules/composition.md).
 </important>
 
+<important if="you are showing code (embed snippet, JSON, request, tool input or output)">
+Use `CodeView` from `@repo/ui/components` with the language (`valueCode()` from `@/utils/value-code` for tool values). Never a bare `<pre>` or Medusa's `CodeBlock` (lint: `ecbot-ui/no-raw-code-block`). DESIGN.md, "Code".
+</important>
+
 <important if="you are adding a multi-line text field">
 Pick by who reads it (DESIGN.md, "Text fields"): a customer reads it → `PlainTextEditor`; the agent reads it as instructions or knowledge → `TipTapEditor`; only the team reads it (notes, descriptions, JSON) → `NoteTextarea`. Lint blocks `Textarea` from `@medusajs/ui`. In tests, mock the editor module with a `<textarea>` to type into it.
 </important>

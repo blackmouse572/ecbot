@@ -323,6 +323,14 @@ A field's reader decides its component. The app lint (`no-restricted-imports` in
 - A toggle that can be changed has a label ("Đang hoạt động"), including in a page header.
 - Chỉnh sửa is a button on every detail page, not hidden in ⋯, and appears once.
 
+### Code
+
+- Code the user reads or copies (embed snippets, MCP config, JSON, request bodies, tool input and output) shows in `CodeView` from `@repo/ui/components`. It colours tokens with TanStack Highlight in the tag ramps, so light and dark mode follow the theme.
+- Pass the language (`html`, `json`, `shell`, `http`, ...). For a tool value use `valueCode()` (`apps/app/src/utils/value-code.ts`): objects and JSON text are pretty-printed as JSON, anything else is plain text.
+- Keep the code exactly as it is copied: the copy button copies the same text.
+- Cap a long block's height with a `ScrollArea` or `max-h-*` around it. Errors use `lang="plaintext"` with `text-ui-fg-error`.
+- No bare `<pre>` and no Medusa `CodeBlock` (lint: `ecbot-ui/no-raw-code-block`). Plain text that keeps its line breaks is a `div` with `whitespace-pre-wrap`.
+
 ### Sidebar and first visit
 
 - Every sidebar item fits at 1440×900; the setup checklist never pushes items below the fold.

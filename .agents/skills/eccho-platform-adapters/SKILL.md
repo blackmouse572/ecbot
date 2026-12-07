@@ -74,11 +74,14 @@ it shows how the registry is consumed: `registry.get(account.type).sendMessage(.
 - **Durability and dedupe** — the webhook controller enqueues every event via
   `InboundInboxService.accept()` **before** it ACKs (receipt-before-ACK,
   ADR-0008). That creates a Cloud Task on the `inbound-event` queue named
-  after a hash of `platform` + `externalMessageId`, so Cloud Tasks rejects a
-  redelivery within ~1h. The 26h Redis claim (`InboundEventDedupeService`)
-  inside `MessageProcessorService.process()` covers longer windows and every
-  ingress path. Events with no `externalMessageId` are
-  dropped as unde-dupable.
+  after a hash of `platform` + `inboundDedupeKey(event)`, so Cloud Tasks
+  rejects a redelivery within ~1h. The 26h Redis claim
+  (`InboundEventDedupeService`) inside `MessageProcessorService.process()`
+  covers longer windows and every ingress path. `inboundDedupeKey` is the
+  event's `dedupeKey`, else its `externalMessageId`: set `dedupeKey` when the
+  platform's ids are not unique (Telegram numbers messages per chat). Give a
+  reaction event its own key, never the reacted message's id, which that
+  message already claimed. Events with no key are dropped as unde-dupable.
 
 - **Slug → type map** — `apps/api/src/modules/platform/constants/platform-slug.constant.ts`
   resolves a URL slug (`messenger`, `zalo`, `instagram`, `whatsapp`, `threads`, `tiktok`,
@@ -167,17 +170,17 @@ Then add the class to `ADAPTERS` in `platform.module.ts`; the `PLATFORM_ADAPTER`
 
 ## Provider quick reference
 
-| Platform              | Signature header                                   | Algorithm                                                 | GET challenge         | Outbound endpoint                                           |
-| --------------------- | -------------------------------------------------- | --------------------------------------------------------- | --------------------- | ----------------------------------------------------------- |
-| Messenger / Instagram | `x-hub-signature-256`                              | `HMAC-SHA256(rawBody, appSecret)`                         | yes (`hub.challenge`) | `https://graph.facebook.com/<v>/me/messages`                |
-| Zalo OA               | `x-zevent-signature`                               | `mac=HMAC-SHA256(rawBody, appSecret)`                     | no                    | `https://openapi.zalo.me/v3.0/oa/message/cs`                |
-| TikTok Shop           | `x-tts-signature`                                  | `HMAC-SHA256(app_key + timestamp + body, appSecret)`      | no                    | TikTok Customer Service API                                 |
-| Shopee                | `authorization`                                    | `HMAC-SHA256(partner_id + path + timestamp, partner_key)` | no                    | Shopee Open Platform Chat API                               |
-| WhatsApp Business     | `x-hub-signature-256` (same Meta app as Messenger) | `HMAC-SHA256(rawBody, appSecret)`                         | yes (`hub.challenge`) | `https://graph.facebook.com/<v>/<phone_number_id>/messages` |
+| Platform              | Signature header                                   | Algorithm                                                 | GET challenge         | Outbound endpoint                                                                                                   |
+| --------------------- | -------------------------------------------------- | --------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Messenger / Instagram | `x-hub-signature-256`                              | `HMAC-SHA256(rawBody, appSecret)`                         | yes (`hub.challenge`) | `https://graph.facebook.com/<v>/me/messages`                                                                        |
+| Zalo OA               | `x-zevent-signature`                               | `mac=HMAC-SHA256(rawBody, appSecret)`                     | no                    | `https://openapi.zalo.me/v3.0/oa/message/cs`                                                                        |
+| TikTok Shop           | `x-tts-signature`                                  | `HMAC-SHA256(app_key + timestamp + body, appSecret)`      | no                    | TikTok Customer Service API                                                                                         |
+| Shopee                | `authorization`                                    | `HMAC-SHA256(partner_id + path + timestamp, partner_key)` | no                    | Shopee Open Platform Chat API                                                                                       |
+| WhatsApp Business     | `x-hub-signature-256` (same Meta app as Messenger) | `HMAC-SHA256(rawBody, appSecret)`                         | yes (`hub.challenge`) | `https://graph.facebook.com/<v>/<phone_number_id>/messages`                                                         |
 | Threads               | `x-hub-signature-256`                              | `HMAC-SHA256(rawBody, threadsAppSecret)`                  | yes (`hub.challenge`) | `https://graph.threads.net/v1.0/<user_id>/threads` + `/threads_publish`, `reply_to_id` = the customer's latest post |
-| Telegram              | `x-telegram-bot-api-secret-token`                  | shared secret, compared timing-safe                       | no                    | `https://api.telegram.org/bot<token>/sendMessage`           |
-| API channel           | — (`ClientCredentialGuard` on `/client`)           | n/a — `verifySignature` returns false                     | no                    | the account's own `config.callbackUrl`                      |
-| Website widget        | — (widget key + Turnstile on `/public`)            | n/a — `verifySignature` returns false                     | no                    | none; delivery is the visitor's poll                        |
+| Telegram              | `x-telegram-bot-api-secret-token`                  | shared secret, compared timing-safe                       | no                    | `https://api.telegram.org/bot<token>/sendMessage`                                                                   |
+| API channel           | — (`ClientCredentialGuard` on `/client`)           | n/a — `verifySignature` returns false                     | no                    | the account's own `config.callbackUrl`                                                                              |
+| Website widget        | — (widget key + Turnstile on `/public`)            | n/a — `verifySignature` returns false                     | no                    | none; delivery is the visitor's poll                                                                                |
 
 ## What's intentionally out of scope for adapters
 
