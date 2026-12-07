@@ -102,6 +102,51 @@ export class MarketingOverviewHealthDto {
     @Expose()
     @ApiProperty({ example: 244, description: 'Customers paused now' })
     paused: number;
+
+    @Expose()
+    @ApiProperty({ example: 1963, description: 'Offers sent within the range' })
+    sent: number;
+
+    @Expose()
+    @ApiProperty({
+        example: 1722,
+        description: 'Offers sent in the range before',
+    })
+    sentPrevious: number;
+
+    @Expose()
+    @ApiProperty({
+        example: 6.1,
+        nullable: true,
+        type: Number,
+        description:
+            'Percent of the offers sent within the range that got a reply; null when none went out',
+    })
+    replyRate: number | null;
+
+    @Expose()
+    @ApiProperty({
+        example: 9,
+        nullable: true,
+        type: Number,
+        description: 'Reply rate in the range before; null when none went out',
+    })
+    replyRatePrevious: number | null;
+
+    @Expose()
+    @ApiProperty({
+        example: 94,
+        description:
+            'Confirmed orders within the range placed in the 7 days after an offer',
+    })
+    orders: number;
+
+    @Expose()
+    @ApiProperty({
+        example: 85,
+        description: 'Orders after an offer in the range before',
+    })
+    ordersPrevious: number;
 }
 
 export class MarketingOverviewResponseDto {

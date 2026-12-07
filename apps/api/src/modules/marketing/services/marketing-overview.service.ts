@@ -46,13 +46,14 @@ export class MarketingOverviewService {
             today: this.helperDateService.formatToIsoDate(sendAt),
             rules,
         };
-        const [stageRows, moves, funnelRows, counts, optOuts] =
+        const [stageRows, moves, funnelRows, counts, optOuts, results] =
             await Promise.all([
                 this.repository.stageCounts(w),
                 this.repository.moves(w),
                 this.repository.funnel(w),
                 this.repository.now(w),
                 this.repository.optOuts(w),
+                this.repository.results(w),
             ]);
         const stages = CUSTOMER_JOURNEY_STAGE_ORDER.map(stage => {
             const row = stageRows.find(r => r.stage === stage);
@@ -81,10 +82,27 @@ export class MarketingOverviewService {
                     optOuts: optOuts.current,
                     optOutsPrevious: optOuts.previous,
                     paused: counts.paused,
+                    sent: results.sent.current,
+                    sentPrevious: results.sent.previous,
+                    replyRate: this.rate(
+                        results.replied.current,
+                        results.sent.current
+                    ),
+                    replyRatePrevious: this.rate(
+                        results.replied.previous,
+                        results.sent.previous
+                    ),
+                    orders: results.orders.current,
+                    ordersPrevious: results.orders.previous,
                 },
             },
             { excludeExtraneousValues: true }
         );
+    }
+
+    /** Percent with one decimal, or null when nothing was sent. */
+    private rate(part: number, whole: number): number | null {
+        return whole ? Math.round((part / whole) * 1000) / 10 : null;
     }
 
     /** Per channel, each stage counts the customers at it or further along. */

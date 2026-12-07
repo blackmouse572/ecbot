@@ -57,3 +57,10 @@ export interface IMarketingOverviewOptOutRow {
     current: number;
     previous: number;
 }
+
+/** Offers sent, offers replied to and orders after an offer, this range and the one before. */
+export interface IMarketingOverviewResultsRow {
+    sent: IMarketingOverviewOptOutRow;
+    replied: IMarketingOverviewOptOutRow;
+    orders: IMarketingOverviewOptOutRow;
+}
