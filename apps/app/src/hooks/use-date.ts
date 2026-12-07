@@ -1,6 +1,10 @@
 import { languages } from "@/i18n/languages";
 import { parseCellDate } from "@repo/ui/utils";
-import { format, formatDistanceToNow } from "date-fns";
+import {
+  differenceInCalendarDays,
+  format,
+  formatDistanceToNow,
+} from "date-fns";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 type DateValue = Date | string | number | null | undefined;
@@ -10,7 +14,7 @@ const isDateOptions = (date: DateValue | DateOptions): date is DateOptions =>
   !!date && typeof date === "object" && !(date instanceof Date);
 
 export function useDate() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const getFullDate = useCallback(
     (date: DateValue | DateOptions) => {
       const locale = languages.find(
@@ -72,8 +76,38 @@ export function useDate() {
     [i18n.language],
   );
 
+  /**
+   * A list's "when", short: the time today, "Hôm qua 21:18", the weekday this
+   * week, then the day and month (and the year when it is not this one).
+   */
+  const getShortDate = useCallback(
+    (date: DateValue) => {
+      const actualDate = parseCellDate(date);
+      if (!actualDate) return "-";
+
+      const locale = languages.find(
+        (lang) => lang.code === i18n.language,
+      )?.date_locale;
+      const time = format(actualDate, "HH:mm", { locale });
+      const now = new Date();
+      const days = differenceInCalendarDays(now, actualDate);
+
+      if (days <= 0) return time;
+      if (days === 1) return t("general.yesterdayAt", { time });
+      if (days < 7) return `${format(actualDate, "EEE", { locale })} ${time}`;
+
+      return format(
+        actualDate,
+        actualDate.getFullYear() === now.getFullYear() ? "d MMM" : "d MMM yyyy",
+        { locale },
+      );
+    },
+    [i18n.language, t],
+  );
+
   return {
     getFullDate,
+    getShortDate,
     getRelativeDate,
     getRelativeDateOrFullDate,
   };
