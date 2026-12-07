@@ -1,5 +1,6 @@
 import { CheckCircleSolid, SquareTwoStack } from "@medusajs/icons";
 import { IconButton, Text, clx, toast } from "@medusajs/ui";
+import { type CodeLanguage, CodeView } from "@repo/ui/components";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -8,8 +9,8 @@ interface CopyFieldProps {
   value: string;
   /** Shown instead of `value` when the copied text differs from the display. */
   display?: string;
-  /** Renders a multi-line block, for code snippets. */
-  block?: boolean;
+  /** Shows the value as coloured code in this language. */
+  lang?: CodeLanguage;
   onCopied?: () => void;
 }
 
@@ -18,7 +19,7 @@ export const CopyField = ({
   label,
   value,
   display,
-  block,
+  lang,
   onCopied,
 }: CopyFieldProps) => {
   const { t } = useTranslation();
@@ -42,14 +43,18 @@ export const CopyField = ({
       </Text>
       <div
         className={clx(
-          "bg-ui-bg-subtle flex gap-x-2 rounded-md border p-2",
-          block ? "items-start" : "items-center",
+          "flex gap-x-2",
+          lang
+            ? "items-start"
+            : "bg-ui-bg-subtle items-center rounded-md border p-2",
         )}
       >
-        {block ? (
-          <pre className="min-w-0 flex-1 overflow-x-auto font-mono text-xs">
-            {display ?? value}
-          </pre>
+        {lang ? (
+          <CodeView
+            code={display ?? value}
+            lang={lang}
+            className="min-w-0 flex-1"
+          />
         ) : (
           <code className="min-w-0 flex-1 break-all font-mono text-xs">
             {display ?? value}

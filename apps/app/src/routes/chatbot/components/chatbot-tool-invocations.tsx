@@ -11,6 +11,8 @@ import { IconRefresh, IconTool } from "@tabler/icons-react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ListSkeleton } from "@repo/ui/common-components";
+import { CodeView } from "@repo/ui/components";
+import { valueCode } from "@/utils/value-code";
 
 type ChatbotToolInvocationsProps = {
   chatbotId: string;
@@ -156,9 +158,11 @@ function InvocationRow({ invocation, toolName }: InvocationRowProps) {
                 <Text size="xsmall" weight="plus" className="text-ui-fg-error">
                   {t("tools.invocations.error")}
                 </Text>
-                <pre className="mt-1 p-2 rounded-md bg-ui-bg-subtle text-xs overflow-auto max-h-40">
-                  {invocation.errorMessage}
-                </pre>
+                <CodeView
+                  code={invocation.errorMessage}
+                  lang="plaintext"
+                  className="text-ui-fg-error mt-1 max-h-40 overflow-auto"
+                />
               </div>
             )}
             <Text size="xsmall" className="text-ui-fg-muted">
@@ -178,21 +182,12 @@ function InvocationJsonBlock({
   label: string;
   value: unknown;
 }) {
-  const json = useMemo(() => {
-    try {
-      return JSON.stringify(value, null, 2);
-    } catch {
-      return String(value);
-    }
-  }, [value]);
   return (
     <div>
       <Text size="xsmall" weight="plus">
         {label}
       </Text>
-      <pre className="mt-1 p-2 rounded-md bg-ui-bg-subtle text-xs overflow-auto max-h-60">
-        {json}
-      </pre>
+      <CodeView {...valueCode(value)} className="mt-1 max-h-60 overflow-auto" />
     </div>
   );
 }
