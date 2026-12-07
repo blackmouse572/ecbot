@@ -76,6 +76,7 @@ export default async function (app: NestApplication): Promise<void> {
         const referenceHandler = apiReference({
             content: document,
             title: docName,
+            pageTitle: docName,
             description: docDesc,
             version: docVersion,
             hideDownloadButton: true,
@@ -87,14 +88,6 @@ export default async function (app: NestApplication): Promise<void> {
             },
             authentication: {
                 preferredSecurityScheme: 'accessToken',
-                http: {
-                    basic: {
-                        enabled: true,
-                    },
-                    bearer: {
-                        enabled: true,
-                    },
-                },
             },
             persistAuth: true,
         });

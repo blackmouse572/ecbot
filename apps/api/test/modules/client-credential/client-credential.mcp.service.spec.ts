@@ -4,6 +4,8 @@ import { ENUM_POLICY_ROLE_TYPE } from '../../../src/modules/policy/enums/policy.
 import { PolicyAbilityFactory } from '../../../src/modules/policy/factories/policy.factory';
 import { WORKSPACE_DEFAULT_MEMBER_ROLES } from '../../../src/modules/workspace/constants/workspace.constant';
 import { ENUM_WORKSPACE_STATUS } from '../../../src/modules/workspace/enums/workspace.enum';
+import { RedisFailoverValueStore } from '@app/common/redis/redis-failover-value.store';
+import { redisFailover } from '../../helpers/redis-failover.helper';
 
 // Signing an assistant in to the MCP server: the consent page gets a one-time
 // code, and only the MCP worker's redeem creates "<client> (MCP)" keys.
@@ -87,8 +89,7 @@ function build() {
         }),
     };
     const service = new ClientCredentialMcpService(
-        redis as any,
-        true,
+        new RedisFailoverValueStore(redis as any, redisFailover()),
         clientCredentialService as any,
         workspaceOwnerService as any,
         workspaceMemberService as any,

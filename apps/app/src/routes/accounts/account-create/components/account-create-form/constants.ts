@@ -9,3 +9,9 @@ export const LINK_AGENT_CHATBOT_QUERY = {
   orderDirection: "DESC" as const,
   status: "active,inactive",
 } satisfies Partial<RequestPaginationDto> & { status: string };
+
+/** Tooltip on a skipped account that another workspace already has. */
+export const LINKED_ELSEWHERE_TOOLTIP = {
+  login: "accounts.link.success.linkedElsewhereLogin",
+  page: "accounts.link.success.linkedElsewhere",
+} as const;

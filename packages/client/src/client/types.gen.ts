@@ -4566,6 +4566,10 @@ export type AccountLinkSkippedPageResponseDto = {
      * The workspace that already connected this account, so the dialog can name it
      */
     workspace?: AccountLinkSkippedWorkspaceResponseDto;
+    /**
+     * PLAN_LIMIT: the plan has no channel left. Absent: another workspace has it
+     */
+    reason?: 'PLAN_LIMIT';
 };
 
 export type AccountLinkResponseDto = {
@@ -4674,7 +4678,7 @@ export type AccountLinkResponseDto = {
      */
     pages: Array<AccountGetDetailResponseDto>;
     /**
-     * Accounts the login manages that another workspace already connected, so they were not connected here. Includes the login itself when another workspace has it.
+     * Accounts the login manages that were not connected here: another workspace already has them (includes the login itself), or the plan has no channel left (reason PLAN_LIMIT).
      */
     skippedPages?: Array<AccountLinkSkippedPageResponseDto>;
     /**
@@ -6155,6 +6159,10 @@ export type ConversationGetResponseDto = {
      * Whether the account's platform adapter supports sending reactions to messages. False if the platform can't be resolved.
      */
     canReact: boolean;
+    /**
+     * Whether an Operator can take back a reaction on this Account's platform (Zalo cannot). False if the platform can't be resolved.
+     */
+    canUnreact: boolean;
     /**
      * Whether an operator reply can quote one of the conversation's messages on this channel.
      */
