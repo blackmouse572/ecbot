@@ -142,8 +142,8 @@ describe("API keys page", () => {
     });
     expect(within(dialog).getByText("pk_new:sk_new")).toBeTruthy();
     expect(
-      within(dialog).getByText(/"x-api-key": "pk_new:sk_new"/),
-    ).toBeTruthy();
+      dialog.querySelector('pre[data-language="json"]')?.textContent,
+    ).toContain('"x-api-key": "pk_new:sk_new"');
     expect(
       within(dialog).getByText(
         "The full key is the Key ID plus the secret. Only this full value works.",

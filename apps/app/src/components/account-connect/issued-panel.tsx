@@ -59,7 +59,7 @@ export function IssuedPanel({
             label={t("accounts.create.provision.websiteWidget.snippetLabel")}
             value={embedSnippet(issued.widgetKey)}
             hint={`${t("accounts.create.provision.websiteWidget.snippetHint")} ${t("accounts.create.provision.websiteWidget.snippetOptionsHint")}`}
-            multiline
+            lang="html"
           />
         </>
       )}
