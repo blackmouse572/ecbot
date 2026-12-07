@@ -8,6 +8,7 @@
   ],
   "rules": {
     "ecbot-ui/no-hand-formatted-dates": "error",
-    "ecbot-ui/no-column-header-sort": "error"
+    "ecbot-ui/no-column-header-sort": "error",
+    "ecbot-ui/no-raw-code-block": "error"
   }
 }

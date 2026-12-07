@@ -1,35 +1,22 @@
-import { clx } from "@medusajs/ui";
+import { valueCode } from "@/utils/value-code";
+import { CodeView } from "@repo/ui/components";
 import type { FC } from "react";
-import { jsonTokens } from "./json-tokens";
 
 type Props = {
   value: unknown;
-  /** Color strings and numbers as an error. */
+  /** Show the text in the error colour. */
   error?: boolean;
 };
 
-const TOKEN_CLASS = {
-  key: "text-ui-fg-base",
-  string: "text-ui-tag-green-text",
-  number: "text-ui-fg-interactive",
-  plain: "",
-} as const;
+/** A tool call's args, result or error, formatted as code. */
+export const JsonBlock: FC<Props> = ({ value, error }) => {
+  const { code, lang } = valueCode(value);
 
-/** Pretty-printed, colored JSON. */
-export const JsonBlock: FC<Props> = ({ value, error }) => (
-  <pre className="text-ui-fg-muted overflow-x-auto font-mono text-xs leading-relaxed whitespace-pre">
-    {jsonTokens(value).map((token, i) => (
-      <span
-        key={i}
-        className={clx(
-          TOKEN_CLASS[token.kind],
-          error &&
-            (token.kind === "string" || token.kind === "number") &&
-            "text-ui-fg-error",
-        )}
-      >
-        {token.text}
-      </span>
-    ))}
-  </pre>
-);
+  return (
+    <CodeView
+      code={code}
+      lang={error ? "plaintext" : lang}
+      className={error ? "text-ui-fg-error" : undefined}
+    />
+  );
+};
