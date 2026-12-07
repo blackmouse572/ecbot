@@ -1,4 +1,4 @@
-import i18n from "@/i18n";
+import { useDate } from "@/hooks/use-date";
 import { PencilSquare } from "@medusajs/icons";
 import { Container, Heading, Text } from "@medusajs/ui";
 import type { UserProfileResponseDto } from "@repo/client";
@@ -11,6 +11,7 @@ export type ProfileGeneralSectionProps = {
 };
 export const ProfileGeneralSection = ({ user }: ProfileGeneralSectionProps) => {
   const { t } = useTranslation();
+  const { getFullDate } = useDate();
 
   const { name, username, email, country, signUpDate, status, mobileNumber } =
     user;
@@ -83,11 +84,7 @@ export const ProfileGeneralSection = ({ user }: ProfileGeneralSectionProps) => {
           {t("profile.fields.signUpDate")}
         </Text>
         <Text size="small" leading="compact">
-          {new Intl.DateTimeFormat(i18n.language, {
-            dateStyle: "long",
-            timeStyle: "short",
-            timeZone: "UTC",
-          }).format(new Date(signUpDate)) || "-"}
+          {getFullDate({ date: signUpDate, includeTime: true })}
         </Text>
       </div>
     </Container>

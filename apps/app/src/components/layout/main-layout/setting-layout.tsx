@@ -44,10 +44,6 @@ const useMyAccountRoutes = (): INavItem[] => {
         to: "/settings/preferences",
       },
       {
-        label: t("changePassword.domain"),
-        to: "/settings/change-password",
-      },
-      {
         label: t("sessions.domain"),
         to: "/settings/sessions",
       },

@@ -1967,11 +1967,10 @@
   },
   "changePassword": {
     "domain": "Đổi mật khẩu",
-    "description": "Đổi mật khẩu hiện tại của bạn",
     "fields": {
       "currentPassword": "Mật khẩu hiện tại",
       "newPassword": "Mật khẩu mới",
-      "confirmNewPassword": "Xác nhận mật khẩu mới"
+      "confirmNewPassword": "Nhập lại mật khẩu mới"
     },
     "errors": {
       "mismatch": "Mật khẩu không khớp.",
@@ -1981,7 +1980,8 @@
     },
     "success": {
       "message": "Đã đổi mật khẩu."
-    }
+    },
+    "submit": "Đổi mật khẩu"
   },
   "password": {
     "show": "Hiện mật khẩu",
