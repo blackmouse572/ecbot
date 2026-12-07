@@ -23,3 +23,8 @@ export enum ENUM_ACCOUNT_TYPE {
     WHATSAPP_BUSINESS = 'WHATSAPP_BUSINESS',
     THREADS_ACCOUNT = 'THREADS_ACCOUNT',
 }
+
+/** Why a link left an account unconnected. Absent: another workspace has it. */
+export enum ENUM_ACCOUNT_SKIP_REASON {
+    PLAN_LIMIT = 'PLAN_LIMIT',
+}

@@ -2,6 +2,7 @@ import { UserEntity } from '@app/modules/user/repository/entities/user.entity';
 import { ENUM_SESSION_STATUS } from '../../../src/modules/session/enums/session.enum';
 import { SESSION_LOGIN_CACHE_TTL_MS } from '../../../src/modules/session/constants/session.constant';
 import { SessionService } from '../../../src/modules/session/services/session.service';
+import { redisFailover } from '../../helpers/redis-failover.helper';
 
 describe('SessionService (geo + activity additions)', () => {
     const nativeUpdate = jest.fn();
@@ -54,9 +55,10 @@ describe('SessionService (geo + activity additions)', () => {
         setMessage: jest.fn(() => 'session not found'),
     };
 
-    const build = () =>
+    const build = (cacheFailover = redisFailover()) =>
         new SessionService(
             mockCache as any,
+            cacheFailover,
             mockConfig as any,
             mockDate as any,
             mockRepo as any,
@@ -322,6 +324,107 @@ describe('SessionService (geo + activity additions)', () => {
             await expect(
                 service.touchLastActive('s1')
             ).resolves.toBeUndefined();
+        });
+    });
+
+    // Without the row check, a Redis outage logged out everyone who signed in
+    // before it, once this instance's 30 s memory of their session ran out.
+    describe('findLoginSession', () => {
+        const key = 'x:x:s1';
+
+        it('answers from the cache key when it is there', async () => {
+            mockCache.get.mockResolvedValueOnce({ user: 'u1' } as any);
+            const service = build();
+
+            await expect(service.findLoginSession('s1')).resolves.toEqual({
+                user: 'u1',
+            });
+            expect(mockRepo.findOne).not.toHaveBeenCalled();
+        });
+
+        it('treats a missing key as logged out while Redis is up', async () => {
+            const service = build();
+
+            await expect(service.findLoginSession('s1')).resolves.toBe(
+                undefined
+            );
+            expect(mockRepo.findOne).not.toHaveBeenCalled();
+        });
+
+        it('while the cache is failing, keeps an ACTIVE, unexpired session row signed in without writing the key back', async () => {
+            mockRepo.findOne.mockResolvedValueOnce({
+                id: 's1',
+                user: { id: 'u1' },
+                expiredAt: new Date(fixedNow.getTime() + 60_000),
+            });
+            const service = build(redisFailover(false));
+
+            await expect(service.findLoginSession('s1')).resolves.toEqual({
+                user: 'u1',
+            });
+            expect(mockRepo.findOne).toHaveBeenCalledWith({
+                id: 's1',
+                status: ENUM_SESSION_STATUS.ACTIVE,
+                expiredAt: { $gt: fixedNow },
+            });
+            expect(mockCache.set).not.toHaveBeenCalled();
+        });
+
+        it('while the cache is failing, stays logged out when there is no active row (revoked or expired)', async () => {
+            mockRepo.findOne.mockResolvedValueOnce(null);
+            const service = build(redisFailover(false));
+
+            await expect(service.findLoginSession('s1')).resolves.toBe(
+                undefined
+            );
+            expect(mockCache.set).not.toHaveBeenCalled();
+        });
+
+        it('while the cache is failing, a single revoke logs the session out', async () => {
+            const service = build(redisFailover(false));
+            const row: any = {
+                id: 's1',
+                user: { id: 'u1' },
+                status: ENUM_SESSION_STATUS.ACTIVE,
+            };
+
+            await service.updateRevoke(row);
+            mockRepo.findOne.mockResolvedValueOnce(null);
+
+            expect(row.status).toBe(ENUM_SESSION_STATUS.REVOKED);
+            await expect(service.findLoginSession('s1')).resolves.toBe(
+                undefined
+            );
+        });
+
+        // Revoke-all deletes keys, then flips rows inside the caller's
+        // transaction. A lookup between the two still reads ACTIVE; it must
+        // not re-create the key, or the session outlives its commit.
+        it('while the cache is failing, a lookup during an uncommitted revoke-all does not bring the session back after the commit', async () => {
+            const service = build(redisFailover(false));
+            mockRepo.find.mockResolvedValueOnce([
+                { id: 's1', status: ENUM_SESSION_STATUS.ACTIVE },
+            ] as any);
+            mockRepo.updateMany.mockImplementationOnce(async () => {
+                mockRepo.findOne.mockResolvedValueOnce({
+                    id: 's1',
+                    user: { id: 'u1' },
+                    expiredAt: new Date(fixedNow.getTime() + 60_000),
+                });
+                await expect(service.findLoginSession('s1')).resolves.toEqual({
+                    user: 'u1',
+                });
+                return [{}] as any;
+            });
+
+            await service.updateManyRevokeByUser('u1', { em: {} as any });
+            mockRepo.findOne.mockResolvedValueOnce(null);
+
+            expect(mockCache.del).toHaveBeenCalledWith('x:x:s1');
+            expect(mockCache.set).not.toHaveBeenCalled();
+            await expect(service.findLoginSession('s1')).resolves.toBe(
+                undefined
+            );
         });
     });
 

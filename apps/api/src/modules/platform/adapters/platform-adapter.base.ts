@@ -153,7 +153,9 @@ export abstract class PlatformAdapter {
         emoji: string,
         action: 'react' | 'unreact' = 'react'
     ): Promise<void> {
-        if (!this.capabilities.reactions.outbound || !this.doReact) return;
+        const { reactions } = this.capabilities;
+        if (!reactions.outbound || !this.doReact) return;
+        if (action === 'unreact' && reactions.unreact === false) return;
         await this.doReact(account, senderId, externalId, emoji, action);
     }
 

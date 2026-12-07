@@ -1,7 +1,7 @@
 import { useChatbotKnowledgeItems } from "@/hooks/api/knowledge-base";
 import { useChatbotSkills } from "@/hooks/api/skills";
 import { useListChatbotTools } from "@/hooks/api/tools";
-import { Button, Container, Drawer, Tabs } from "@medusajs/ui";
+import { Button, Container, Tabs } from "@medusajs/ui";
 import type { ChatbotGetDetailResponseDto } from "@repo/client";
 import { type FC, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -93,21 +93,12 @@ export const ChatbotCapabilitiesSection: FC<
         </Tabs.Content>
       </Tabs>
 
-      <Drawer open={invocationsOpen} onOpenChange={setInvocationsOpen}>
-        <Drawer.Content>
-          <Drawer.Header>
-            <Drawer.Title>{t("tools.invocations.title")}</Drawer.Title>
-          </Drawer.Header>
-          <Drawer.Body className="overflow-y-auto p-0">
-            {invocationsOpen && (
-              <ChatbotToolInvocations
-                chatbotId={item.id}
-                workspace={workspace}
-              />
-            )}
-          </Drawer.Body>
-        </Drawer.Content>
-      </Drawer>
+      <ChatbotToolInvocations
+        chatbotId={item.id}
+        workspace={workspace}
+        open={invocationsOpen}
+        onOpenChange={setInvocationsOpen}
+      />
     </Container>
   );
 };

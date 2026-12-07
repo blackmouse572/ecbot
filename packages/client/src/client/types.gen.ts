@@ -2612,6 +2612,10 @@ export type AccountListResponseDto = {
      */
     status: 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
     /**
+     * true while the shop has switched the bot off on this channel: messages still arrive, the bot does not answer
+     */
+    repliesPaused: boolean;
+    /**
      * Set while sends on this channel keep failing; null once one goes through
      */
     sendFailingSince?: string | null;
@@ -2715,6 +2719,10 @@ export type AccountGetDetailResponseDto = {
      * BLOCKED means the platform token stopped working
      */
     status: 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
+    /**
+     * true while the shop has switched the bot off on this channel: messages still arrive, the bot does not answer
+     */
+    repliesPaused: boolean;
     /**
      * Set while sends on this channel keep failing; null once one goes through
      */
@@ -4550,6 +4558,13 @@ export type AccountChooseTelegramPostChatRequestDto = {
     chatId: string;
 };
 
+export type AccountUpdateRepliesPausedRequestDto = {
+    /**
+     * true stops the bot answering on this channel; messages still arrive in the inbox
+     */
+    repliesPaused: boolean;
+};
+
 export type AccountLinkSkippedWorkspaceResponseDto = {
     name: string;
 };
@@ -4566,6 +4581,10 @@ export type AccountLinkSkippedPageResponseDto = {
      * The workspace that already connected this account, so the dialog can name it
      */
     workspace?: AccountLinkSkippedWorkspaceResponseDto;
+    /**
+     * PLAN_LIMIT: the plan has no channel left. Absent: another workspace has it
+     */
+    reason?: 'PLAN_LIMIT';
 };
 
 export type AccountLinkResponseDto = {
@@ -4622,6 +4641,10 @@ export type AccountLinkResponseDto = {
      */
     status: 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
     /**
+     * true while the shop has switched the bot off on this channel: messages still arrive, the bot does not answer
+     */
+    repliesPaused: boolean;
+    /**
      * Set while sends on this channel keep failing; null once one goes through
      */
     sendFailingSince?: string | null;
@@ -4674,7 +4697,7 @@ export type AccountLinkResponseDto = {
      */
     pages: Array<AccountGetDetailResponseDto>;
     /**
-     * Accounts the login manages that another workspace already connected, so they were not connected here. Includes the login itself when another workspace has it.
+     * Accounts the login manages that were not connected here: another workspace already has them (includes the login itself), or the plan has no channel left (reason PLAN_LIMIT).
      */
     skippedPages?: Array<AccountLinkSkippedPageResponseDto>;
     /**
@@ -6044,6 +6067,10 @@ export type AccountGetResponseDto = {
      */
     status: 'ACTIVE' | 'INACTIVE' | 'BLOCKED';
     /**
+     * true while the shop has switched the bot off on this channel: messages still arrive, the bot does not answer
+     */
+    repliesPaused: boolean;
+    /**
      * Set while sends on this channel keep failing; null once one goes through
      */
     sendFailingSince?: string | null;
@@ -6155,6 +6182,10 @@ export type ConversationGetResponseDto = {
      * Whether the account's platform adapter supports sending reactions to messages. False if the platform can't be resolved.
      */
     canReact: boolean;
+    /**
+     * Whether an Operator can take back a reaction on this Account's platform (Zalo cannot). False if the platform can't be resolved.
+     */
+    canUnreact: boolean;
     /**
      * Whether an operator reply can quote one of the conversation's messages on this channel.
      */
@@ -6454,6 +6485,36 @@ export type TestInlineToolRequestDto = {
     };
 };
 
+export type ToolActivityResponseDto = {
+    /**
+     * Runs over the last 7 days, per status
+     */
+    stats: ToolInvocationStatsResponseDto;
+    /**
+     * Agents that have the tool turned on
+     */
+    chatbotIds: Array<string>;
+};
+
+export type ToolInvocationResponseDto = {
+    id: string;
+    toolId: string;
+    chatbotId: string;
+    conversationId?: string;
+    correlationId: string;
+    status: 'SUCCESS' | 'ERROR' | 'TIMEOUT';
+    actionName?: string;
+    inputArgs: {
+        [key: string]: unknown;
+    };
+    outputResult?: {
+        [key: string]: unknown;
+    };
+    errorMessage?: string;
+    durationMs: number;
+    createdAt: string;
+};
+
 export type ToolResponseDto = {
     /**
      * Alias id of api key
@@ -6586,25 +6647,6 @@ export type TestSavedToolRequestDto = {
     args: {
         [key: string]: unknown;
     };
-};
-
-export type ToolInvocationResponseDto = {
-    id: string;
-    toolId: string;
-    chatbotId: string;
-    conversationId?: string;
-    correlationId: string;
-    status: 'SUCCESS' | 'ERROR' | 'TIMEOUT';
-    actionName?: string;
-    inputArgs: {
-        [key: string]: unknown;
-    };
-    outputResult?: {
-        [key: string]: unknown;
-    };
-    errorMessage?: string;
-    durationMs: number;
-    createdAt: string;
 };
 
 export type EnableOnChatbotRequestDto = {
@@ -6880,6 +6922,10 @@ export type CustomerGetResponseDto = {
      */
     conversationCount?: number;
     /**
+     * Newest message in any of the customer conversations ("Lần nhắn cuối"); list only
+     */
+    lastMessageAt?: string | null;
+    /**
      * Distinct channel (account) types the customer talked on. Present on list responses only.
      */
     channels?: Array<string>;
@@ -6937,6 +6983,10 @@ export type CustomerWorkspaceGetResponseDto = {
      * Number of conversations this customer has. Present on list responses only.
      */
     conversationCount?: number;
+    /**
+     * Newest message in any of the customer conversations ("Lần nhắn cuối"); list only
+     */
+    lastMessageAt?: string | null;
     /**
      * Distinct channel (account) types the customer talked on. Present on list responses only.
      */
@@ -26223,6 +26273,90 @@ export type AccountControllerChooseTelegramPostChatV1Responses = {
 
 export type AccountControllerChooseTelegramPostChatV1Response = AccountControllerChooseTelegramPostChatV1Responses[keyof AccountControllerChooseTelegramPostChatV1Responses];
 
+export type AccountControllerUpdateRepliesPausedV1Data = {
+    body: AccountUpdateRepliesPausedRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        accountId: string;
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/shared/{workspace}/account/{accountId}/replies-paused';
+};
+
+export type AccountControllerUpdateRepliesPausedV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AccountControllerUpdateRepliesPausedV1Error = AccountControllerUpdateRepliesPausedV1Errors[keyof AccountControllerUpdateRepliesPausedV1Errors];
+
+export type AccountControllerUpdateRepliesPausedV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AccountGetDetailResponseDto;
+    };
+};
+
+export type AccountControllerUpdateRepliesPausedV1Response = AccountControllerUpdateRepliesPausedV1Responses[keyof AccountControllerUpdateRepliesPausedV1Responses];
+
 export type AccountControllerLinkV1Data = {
     body: AccountLinkRequestDto;
     headers?: {
@@ -32742,6 +32876,185 @@ export type ToolWorkspaceControllerTestInlineV1Responses = {
 
 export type ToolWorkspaceControllerTestInlineV1Response = ToolWorkspaceControllerTestInlineV1Responses[keyof ToolWorkspaceControllerTestInlineV1Responses];
 
+export type ToolWorkspaceControllerActivityV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        toolId: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/tool/{toolId}/activity';
+};
+
+export type ToolWorkspaceControllerActivityV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type ToolWorkspaceControllerActivityV1Error = ToolWorkspaceControllerActivityV1Errors[keyof ToolWorkspaceControllerActivityV1Errors];
+
+export type ToolWorkspaceControllerActivityV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: ToolActivityResponseDto;
+    };
+};
+
+export type ToolWorkspaceControllerActivityV1Response = ToolWorkspaceControllerActivityV1Responses[keyof ToolWorkspaceControllerActivityV1Responses];
+
+export type ToolWorkspaceControllerRunsV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        toolId: string;
+    };
+    query?: {
+        /**
+         * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
+         */
+        search?: string;
+        /**
+         * Data per page, max 100
+         */
+        perPage?: number;
+        /**
+         * page number, max 20
+         */
+        page?: number;
+        /**
+         * Order by base on _metadata.pagination.availableOrderBy
+         */
+        orderBy?: string;
+        /**
+         * Order direction base on _metadata.pagination.availableOrderDirection
+         */
+        orderDirection?: 'ASC' | 'DESC';
+    };
+    url: '/api/v1/workspace/{workspace}/tool/{toolId}/runs';
+};
+
+export type ToolWorkspaceControllerRunsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type ToolWorkspaceControllerRunsV1Error = ToolWorkspaceControllerRunsV1Errors[keyof ToolWorkspaceControllerRunsV1Errors];
+
+export type ToolWorkspaceControllerRunsV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponsePagingDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: Array<ToolInvocationResponseDto>;
+    };
+};
+
+export type ToolWorkspaceControllerRunsV1Response = ToolWorkspaceControllerRunsV1Responses[keyof ToolWorkspaceControllerRunsV1Responses];
+
 export type ToolWorkspaceControllerDeleteV1Data = {
     body?: never;
     headers?: {
@@ -33495,8 +33808,27 @@ export type ChatbotToolWorkspaceControllerListInvocationsV1Data = {
     path: {
         chatbotId: string;
     };
-    query: {
-        limit: string;
+    query?: {
+        /**
+         * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
+         */
+        search?: string;
+        /**
+         * Data per page, max 100
+         */
+        perPage?: number;
+        /**
+         * page number, max 20
+         */
+        page?: number;
+        /**
+         * Order by base on _metadata.pagination.availableOrderBy
+         */
+        orderBy?: string;
+        /**
+         * Order direction base on _metadata.pagination.availableOrderDirection
+         */
+        orderDirection?: 'ASC' | 'DESC';
     };
     url: '/api/v1/workspace/{workspace}/chatbot/{chatbotId}/tool/invocations';
 };
@@ -33556,10 +33888,10 @@ export type ChatbotToolWorkspaceControllerListInvocationsV1Responses = {
     /**
      * 200
      */
-    200: ResponseDto & {
+    200: ResponsePagingDto & {
         message?: unknown;
         statusCode?: number;
-        data?: ToolInvocationResponseDto;
+        data?: Array<ToolInvocationResponseDto>;
     };
 };
 
