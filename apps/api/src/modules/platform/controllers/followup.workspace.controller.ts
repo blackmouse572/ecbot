@@ -15,16 +15,17 @@ import {
 } from '@app/modules/workspace/decorators/workspace.decorator';
 import { WorkspaceEntity } from '@app/modules/workspace/repository/entities/workspace.entity';
 import {
+    BadRequestException,
     Controller,
     Delete,
     Get,
     Param,
-    ParseEnumPipe,
     ParseUUIDPipe,
     Query,
 } from '@nestjs/common';
 import { ApiQuery, ApiTags } from '@nestjs/swagger';
 import { PaginationQuery } from 'src/common/pagination/decorators/pagination.decorator';
+import { ENUM_REQUEST_STATUS_CODE_ERROR } from 'src/common/request/enums/request.status-code.enum';
 import { PaginationListDto } from 'src/common/pagination/dtos/pagination.list.dto';
 import { PaginationService } from 'src/common/pagination/services/pagination.service';
 import {
@@ -62,7 +63,12 @@ export class FollowupWorkspaceController {
     @ApiQuery({ name: 'chatbot', required: false, type: String })
     @ApiQuery({ name: 'conversationId', required: false, type: String })
     @ApiQuery({ name: 'search', required: false, type: String })
-    @ApiQuery({ name: 'status', required: false, enum: ENUM_FOLLOWUP_STATUS })
+    @ApiQuery({
+        name: 'status',
+        required: false,
+        type: String,
+        description: `One status or a comma list of: ${Object.values(ENUM_FOLLOWUP_STATUS).join(', ')}`,
+    })
     @ApiQuery({ name: 'customer', required: false, type: String })
     @Get('/')
     async list(
@@ -73,13 +79,9 @@ export class FollowupWorkspaceController {
         @Query('search') search?: string,
         // Annotated `string`, not the enum: `design:paramtypes` emits the enum
         // object for an enum-typed param, and the global ValidationPipe
-        // (forbidUnknownValues) rejects it as an unknown value — 422 on every
-        // request. ParseEnumPipe does the runtime check instead.
-        @Query(
-            'status',
-            new ParseEnumPipe(ENUM_FOLLOWUP_STATUS, { optional: true })
-        )
-        status?: string,
+        // (forbidUnknownValues) rejects it as an unknown value. One status or
+        // a comma list ("CANCELLED,SKIPPED,FAILED"), checked below.
+        @Query('status') status?: string,
         @Query('customer') customerId?: string
     ): Promise<IResponsePaging<FollowupListResponseDto>> {
         const [followups, total] =
@@ -88,7 +90,7 @@ export class FollowupWorkspaceController {
                 chatbotId,
                 customerId,
                 search,
-                status: status as ENUM_FOLLOWUP_STATUS,
+                statuses: this.parseStatuses(status),
                 limit: _limit,
                 offset: _offset,
             });
@@ -100,6 +102,19 @@ export class FollowupWorkspaceController {
             },
             data: this.followupService.mapList(followups),
         };
+    }
+
+    private parseStatuses(value?: string): ENUM_FOLLOWUP_STATUS[] | undefined {
+        if (!value) return undefined;
+        const allowed = Object.values(ENUM_FOLLOWUP_STATUS) as string[];
+        const statuses = value.split(',').map(part => part.trim());
+        if (statuses.some(part => !allowed.includes(part))) {
+            throw new BadRequestException({
+                statusCode: ENUM_REQUEST_STATUS_CODE_ERROR.VALIDATION,
+                message: 'request.error.validation',
+            });
+        }
+        return statuses as ENUM_FOLLOWUP_STATUS[];
     }
 
     @FollowupWorkspaceCancelDoc()

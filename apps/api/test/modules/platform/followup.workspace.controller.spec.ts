@@ -76,7 +76,7 @@ describe('FollowupWorkspaceController', () => {
                     conversationId: 'conv-1',
                     chatbotId: 'cb-1',
                     search: 'ali',
-                    status: ENUM_FOLLOWUP_STATUS.COMPLETED,
+                    statuses: [ENUM_FOLLOWUP_STATUS.COMPLETED],
                     limit: 20,
                     offset: 0,
                 }
@@ -125,7 +125,7 @@ describe('FollowupWorkspaceController', () => {
                     conversationId: undefined,
                     chatbotId: undefined,
                     search: undefined,
-                    status: undefined,
+                    statuses: undefined,
                     limit: 20,
                     offset: 0,
                 }
@@ -134,6 +134,48 @@ describe('FollowupWorkspaceController', () => {
                 _pagination: { total: 0, totalPage: 0 },
                 data: [],
             });
+        });
+
+        it('takes several statuses, so a tab can hold every run that did not send', async () => {
+            mockFollowupService.findAllByWorkspace.mockResolvedValue([[], 0]);
+            mockFollowupService.mapList.mockReturnValue([]);
+            mockPaginationService.totalPage.mockReturnValue(0);
+
+            await controller.list(
+                workspace,
+                { _limit: 20, _offset: 0 } as any,
+                undefined,
+                undefined,
+                undefined,
+                'CANCELLED,SKIPPED,FAILED'
+            );
+
+            expect(mockFollowupService.findAllByWorkspace).toHaveBeenCalledWith(
+                'ws-1',
+                expect.objectContaining({
+                    statuses: [
+                        ENUM_FOLLOWUP_STATUS.CANCELLED,
+                        ENUM_FOLLOWUP_STATUS.SKIPPED,
+                        ENUM_FOLLOWUP_STATUS.FAILED,
+                    ],
+                })
+            );
+        });
+
+        it('rejects a status that does not exist', async () => {
+            await expect(
+                controller.list(
+                    workspace,
+                    { _limit: 20, _offset: 0 } as any,
+                    undefined,
+                    undefined,
+                    undefined,
+                    'SCHEDULED,NOPE'
+                )
+            ).rejects.toThrow();
+            expect(
+                mockFollowupService.findAllByWorkspace
+            ).not.toHaveBeenCalled();
         });
 
         it('forwards a non-first page (offset/limit) and multi-page total', async () => {
