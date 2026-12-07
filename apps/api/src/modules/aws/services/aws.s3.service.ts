@@ -55,6 +55,7 @@ import {
     IAwsS3MultipartOptions,
     IAwsS3Options,
     IAwsS3PresignGetItemOptions,
+    IAwsS3SignGetUrlOptions,
     IAwsS3PresignOptions,
     IAwsS3PutItem,
     IAwsS3PutItemWithAclOptions,
@@ -404,7 +405,7 @@ export class AwsS3Service implements OnModuleInit, IAwsS3Service {
      */
     async signGetUrl(
         key: string,
-        options?: IAwsS3PresignGetItemOptions
+        options?: IAwsS3SignGetUrlOptions
     ): Promise<string> {
         if (key.startsWith('/')) {
             throw new Error('Key should not start with "/"');
@@ -413,7 +414,12 @@ export class AwsS3Service implements OnModuleInit, IAwsS3Service {
         return getSignedUrl(
             config.client,
             new GetObjectCommand({ Bucket: config.bucket, Key: key }),
-            { expiresIn: options?.expired ?? this.presignExpired }
+            {
+                expiresIn: options?.expired ?? this.presignExpired,
+                ...(options?.signingDate && {
+                    signingDate: options.signingDate,
+                }),
+            }
         );
     }
 

@@ -1,6 +1,18 @@
 export const MESSAGE_MEDIA_KEY_PREFIX = 'conversations';
 
 /**
+ * Stored media links are signed as of the start of this window, so every
+ * read in one window returns the same link and the inbox poll no longer
+ * swaps photo, voice and video sources.
+ */
+export const MESSAGE_MEDIA_LINK_WINDOW_SECONDS = 30 * 60;
+
+/** How long a stored media link lasts: two windows, so a link handed out
+ *  at the end of a window still works for at least one window. */
+export const MESSAGE_MEDIA_LINK_TTL_SECONDS =
+    2 * MESSAGE_MEDIA_LINK_WINDOW_SECONDS;
+
+/**
  * Largest inbound image we download and store; bigger ones keep their
  * platform link only. KEEP IN SYNC with apps/ai `VISION_MAX_IMAGE_BYTES` —
  * a stored image larger than that would never be described.

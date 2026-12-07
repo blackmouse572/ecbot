@@ -11,6 +11,7 @@ import {
     REPLY_MISSED_KEY_TTL_SECONDS,
     REPLY_MISSED_QUEUE,
 } from '../../../src/modules/platform/constants/reply-missed.constant';
+import { redisFailover } from '../../helpers/redis-failover.helper';
 
 describe('ReplyMissedAlertService', () => {
     const set = jest.fn();
@@ -34,7 +35,7 @@ describe('ReplyMissedAlertService', () => {
     const build = (redisAvailable: boolean) =>
         new ReplyMissedAlertService(
             { client: { set } } as unknown as RedisConnectionProvider,
-            redisAvailable,
+            redisFailover(redisAvailable),
             {
                 findUnansweredInboundById,
             } as unknown as MessageRepository,
@@ -153,7 +154,7 @@ describe('ReplyMissedAlertService', () => {
         expect(warn).not.toHaveBeenCalled();
     });
 
-    it('still alerts when Redis is unavailable — duplicates beat a silent miss', async () => {
+    it('still alerts while Redis is failing, duplicates beat a silent miss', async () => {
         service = build(false);
 
         await service.check('m-1');

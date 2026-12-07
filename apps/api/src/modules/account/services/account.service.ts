@@ -39,7 +39,10 @@ import { plainToInstance } from 'class-transformer';
 import { UserMetaResponseDto } from 'src/modules/user/dtos/response/user.meta.response.dto';
 import { isUUID } from 'class-validator';
 import slugify from 'slugify';
-import { ACCOUNT_MEDIA_DELETE_CONCURRENCY } from '../constants/account.constant';
+import {
+    ACCOUNT_MEDIA_DELETE_CONCURRENCY,
+    ACCOUNT_PERSONAL_TYPES,
+} from '../constants/account.constant';
 import { AccountCreateRequestDto } from '../dtos/request/account.create.request.dto';
 import { AccountHistoryImportResponseDto } from '../dtos/response/account.history-import.response.dto';
 import { AccountHistoryImportEntity } from '../repository/entities/account-history-import.entity';
@@ -60,6 +63,8 @@ import { MESSAGE_MEDIA_KEY_PREFIX } from '@app/modules/conversation/constants/me
 import { ConversationRepository } from '@app/modules/conversation/repository/repositories/conversation.repository';
 import { AccountEntity } from '../repository/entities/account.entity';
 import { AccountRepository } from '../repository/repositories/account.repository';
+import { AccountChannelSlots } from '../utils/account-channel-slots.util';
+import { AccountChannelQuotaService } from './account-channel-quota.service';
 
 // Every account read carries enough of its workspace to label the row.
 const WORKSPACE_JOIN = { path: 'workspace', select: 'name slug avatar' };
@@ -91,7 +96,8 @@ export class AccountService implements IAccountService {
         private readonly helperEncryption: HelperEncryptionService,
         private readonly historyImportRepository: AccountHistoryImportRepository,
         private readonly s3: AwsS3Service,
-        private readonly conversationRepository: ConversationRepository
+        private readonly conversationRepository: ConversationRepository,
+        private readonly channelQuota: AccountChannelQuotaService
     ) {}
 
     async hasChannelInUserWorkspaces(userId: string): Promise<boolean> {
@@ -473,6 +479,30 @@ export class AccountService implements IAccountService {
                 ? await this.subscribeFacebookPages(profile)
                 : [];
 
+        // The Meta calls above stay outside: the lock covers only the count
+        // and the writes, so two connects of one workspace cannot both take
+        // the plan's last channel.
+        return this.channelQuota.withSlots(workspaceId, slots =>
+            this.linkProfile(
+                profile,
+                platform,
+                pages,
+                workspaceId,
+                actor,
+                slots
+            )
+        );
+    }
+
+    /** Stores a profile's channels in the workspace, within its plan. */
+    private async linkProfile(
+        profile: IOAuthTokenResult,
+        platform: ENUM_ACCOUNT_TYPE,
+        pages: FacebookPageResponseDto[],
+        workspaceId: string,
+        actor: string,
+        slots: AccountChannelSlots
+    ): Promise<IAccountEntityWithPages> {
         const channelType = LINKED_CHANNEL_TYPE[platform] ?? platform;
         // A Facebook login owned by another workspace cannot be written here:
         // its unique externalId is taken. Report it instead of failing the
@@ -486,6 +516,11 @@ export class AccountService implements IAccountService {
                       workspaceId
                   )
                 : null;
+        // A login that is itself the channel needs a free one on the plan; a
+        // personal Facebook login only parents Pages and needs none.
+        if (!loginElsewhere && !ACCOUNT_PERSONAL_TYPES.includes(channelType)) {
+            await slots.take(profile.externalId);
+        }
         const linked = loginElsewhere
             ? null
             : await this.upsertLinkedAccount(
@@ -522,7 +557,14 @@ export class AccountService implements IAccountService {
                     type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
                     workspace: this.skippedWorkspace(pageElsewhere.workspace),
                 });
-            } else {
+            } else if (
+                await slots.takeOrSkip({
+                    externalId: page.id,
+                    name: page.name,
+                    avatar: page.picture?.data?.url,
+                    type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
+                })
+            ) {
                 freePages.push(page);
             }
         }
@@ -540,7 +582,8 @@ export class AccountService implements IAccountService {
             profile.additionalAccounts ?? [],
             channelType,
             workspaceId,
-            actor
+            actor,
+            slots
         );
 
         const result = linked
@@ -558,7 +601,7 @@ export class AccountService implements IAccountService {
 
         return {
             ...result,
-            skippedPages,
+            skippedPages: [...skippedPages, ...slots.skipped],
         };
     }
 
@@ -600,13 +643,21 @@ export class AccountService implements IAccountService {
         siblings: IOAuthTokenResult[],
         channelType: ENUM_ACCOUNT_TYPE,
         workspaceId: string,
-        actor: string
+        actor: string,
+        slots: AccountChannelSlots
     ): Promise<AccountEntity[]> {
         const linked: AccountEntity[] = [];
         for (const sibling of siblings) {
             if (await this.isLinkedElsewhere(sibling.externalId, workspaceId)) {
                 continue;
             }
+            const free = await slots.takeOrSkip({
+                externalId: sibling.externalId,
+                name: sibling.name,
+                avatar: sibling.avatar,
+                type: channelType,
+            });
+            if (!free) continue;
             linked.push(
                 await this.upsertLinkedAccount(
                     sibling,
@@ -1062,7 +1113,7 @@ export class AccountService implements IAccountService {
                 );
             }
         } catch {
-            // Platform has no OAuth service (e.g. FACEBOOK_PAGE) or cleanup
+            // Platform has no OAuth service (e.g. API channel) or cleanup
             // failed — unlinking must proceed regardless.
         }
     }

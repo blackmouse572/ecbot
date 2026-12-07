@@ -1,8 +1,8 @@
-import { REDIS_AVAILABLE } from '@app/common/redis/redis-availability.provider';
 import { RedisConnectionProvider } from '@app/common/redis/redis-connection.provider';
+import { RedisFailoverService } from '@app/common/redis/redis-failover.service';
 import { MessageRepository } from '@app/modules/conversation/repository/repositories/message.repository';
 import { CloudTasksQueueClient } from '@app/worker/cloud-tasks-queue.client';
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import {
     ENUM_REPLY_MISSED_PROCESS,
     REPLY_MISSED_DELAY_SECONDS,
@@ -36,8 +36,7 @@ export class ReplyMissedAlertService {
 
     constructor(
         private readonly redis: RedisConnectionProvider,
-        @Inject(REDIS_AVAILABLE)
-        private readonly redisAvailable: boolean,
+        private readonly failover: RedisFailoverService,
         private readonly messageRepository: MessageRepository,
         private readonly cloudTasks: CloudTasksQueueClient
     ) {}
@@ -122,22 +121,19 @@ export class ReplyMissedAlertService {
         return claimed;
     }
 
-    private async claim(messageId: string): Promise<boolean> {
+    private claim(messageId: string): Promise<boolean> {
         // A Redis outage costs duplicate alerts, which the acceptance
         // criteria allow; dropping the alert would defeat the purpose.
-        if (!this.redisAvailable) return true;
-
-        try {
-            const result = await this.redis.client.set(
-                `${REPLY_MISSED_KEY_PREFIX}:${messageId}`,
-                '1',
-                'EX',
-                REPLY_MISSED_KEY_TTL_SECONDS,
-                'NX'
-            );
-            return result === 'OK';
-        } catch {
-            return true;
-        }
+        return this.failover.run(
+            async () =>
+                (await this.redis.client.set(
+                    `${REPLY_MISSED_KEY_PREFIX}:${messageId}`,
+                    '1',
+                    'EX',
+                    REPLY_MISSED_KEY_TTL_SECONDS,
+                    'NX'
+                )) === 'OK',
+            () => true
+        );
     }
 }

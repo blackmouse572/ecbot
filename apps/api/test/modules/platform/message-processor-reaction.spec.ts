@@ -7,19 +7,15 @@ describe('MessageProcessorService reaction handling', () => {
         type: 'MESSENGER',
         chatbot: { id: 'chatbot-1', workspace: { id: 'workspace-1' } },
     };
-    const contactPoint = { id: 'contact-point-1' };
     const conversation = { id: 'conversation-1' };
 
     function makeService(applyReaction: jest.Mock) {
         const svc = Object.create(MessageProcessorService.prototype) as any;
         svc.accountService = { findOne: jest.fn().mockResolvedValue(account) };
-        svc.customerService = {
-            resolveContactPoint: jest
-                .fn()
-                .mockResolvedValue({ contactPoint, customerId: 'customer-1' }),
-        };
+        svc.customerService = { resolveContactPoint: jest.fn() };
         svc.conversationService = {
-            findOrCreate: jest.fn().mockResolvedValue(conversation),
+            findOrCreate: jest.fn(),
+            findBySender: jest.fn().mockResolvedValue(conversation),
         };
         svc.messageRepository = { applyReaction };
         svc.logger = { debug: jest.fn(), warn: jest.fn(), log: jest.fn() };
@@ -43,12 +39,11 @@ describe('MessageProcessorService reaction handling', () => {
 
         await svc.process(reactionEvent);
 
-        expect(svc.conversationService.findOrCreate).toHaveBeenCalledWith({
-            chatbotId: 'chatbot-1',
-            accountId: 'account-1',
-            senderId: 'sender-1',
-            contactPointId: 'contact-point-1',
-        });
+        expect(svc.conversationService.findBySender).toHaveBeenCalledWith(
+            'chatbot-1',
+            'account-1',
+            'sender-1'
+        );
         expect(applyReaction).toHaveBeenCalledWith('conversation-1', 'msg-1', {
             emoji: '👍',
             actorType: 'customer',
@@ -77,5 +72,17 @@ describe('MessageProcessorService reaction handling', () => {
             'unknown-external-id',
             expect.objectContaining({ emoji: '👍', action: 'react' })
         );
+    });
+
+    it('never creates a conversation or customer for a reaction alone', async () => {
+        const applyReaction = jest.fn();
+        const svc = makeService(applyReaction);
+        svc.conversationService.findBySender.mockResolvedValue(null);
+
+        await svc.process(reactionEvent);
+
+        expect(svc.conversationService.findOrCreate).not.toHaveBeenCalled();
+        expect(svc.customerService.resolveContactPoint).not.toHaveBeenCalled();
+        expect(applyReaction).not.toHaveBeenCalled();
     });
 });

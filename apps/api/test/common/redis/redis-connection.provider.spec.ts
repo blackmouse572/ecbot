@@ -25,7 +25,7 @@ function fakeConfigService(): ConfigService {
 }
 
 function makeProvider(stub: StubClient): RedisConnectionProvider {
-    const provider = new RedisConnectionProvider(fakeConfigService(), true);
+    const provider = new RedisConnectionProvider(fakeConfigService());
     (provider as unknown as { client: StubClient }).client = stub;
     return provider;
 }
@@ -81,20 +81,25 @@ describe('RedisConnectionProvider construction', () => {
         jest.clearAllMocks();
     });
 
-    it('disables retries when Redis was unavailable at boot', () => {
-        new RedisConnectionProvider(fakeConfigService(), false);
+    it('fails a command fast and keeps reconnecting, backing off to 30 s', () => {
+        new RedisConnectionProvider(fakeConfigService());
 
         const options = mockRedisCtor.mock.calls[0][0] as {
-            retryStrategy: () => number | null;
+            commandTimeout: number;
+            maxRetriesPerRequest: number;
+            retryStrategy: (times: number) => number | null;
         };
-        expect(options.retryStrategy()).toBeNull();
+        expect(options.commandTimeout).toBe(1000);
+        expect(options.maxRetriesPerRequest).toBe(1);
+        expect(options.retryStrategy(1)).toBe(500);
+        expect(options.retryStrategy(1000)).toBe(30_000);
     });
 
     it('logs a bounded warning instead of letting ioredis dump the raw error', () => {
         const warn = jest
             .spyOn(Logger.prototype, 'warn')
             .mockImplementation(() => undefined);
-        new RedisConnectionProvider(fakeConfigService(), true);
+        new RedisConnectionProvider(fakeConfigService());
 
         const errorCall = mockOn.mock.calls.find(
             ([event]) => event === 'error'

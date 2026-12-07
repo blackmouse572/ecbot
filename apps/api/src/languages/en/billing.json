@@ -27,6 +27,12 @@
         "list": "Payment orders retrieved successfully.",
         "get": "Payment order retrieved successfully."
     },
+    "paymentDetails": {
+        "get": "Payment details retrieved successfully."
+    },
+    "invoiceInfo": {
+        "update": "Invoice details saved successfully."
+    },
     "error": {
         "planNotFound": "Plan not found.",
         "planSlugExist": "A plan with this slug already exists.",
