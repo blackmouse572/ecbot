@@ -503,15 +503,20 @@ export class MarketingSendService {
     async mapList(
         sends: MarketingSendEntity[]
     ): Promise<MarketingSendListResponseDto[]> {
-        const stats = await this.marketingMessageRepository.statsBySend(
-            sends.map(s => s.id)
-        );
+        const ids = sends.map(s => s.id);
+        const [stats, running] = await Promise.all([
+            this.marketingMessageRepository.statsBySend(ids),
+            this.journeyRepository.runningBySend(ids),
+        ]);
         return sends.map(send =>
             plainToInstance(
                 MarketingSendListResponseDto,
                 {
                     ...this.fields(send),
-                    stats: stats.get(send.id) ?? MARKETING_SEND_EMPTY_STATS,
+                    stats: {
+                        ...(stats.get(send.id) ?? MARKETING_SEND_EMPTY_STATS),
+                        inProgress: running.get(send.id) ?? 0,
+                    },
                 },
                 { excludeExtraneousValues: true }
             )
@@ -545,16 +550,17 @@ export class MarketingSendService {
     async mapGet(
         send: MarketingSendEntity
     ): Promise<MarketingSendGetResponseDto> {
-        const [stats, channels, skipped] = await Promise.all([
+        const [stats, channels, skipped, running] = await Promise.all([
             this.marketingMessageRepository.stats(send.id),
             this.marketingMessageRepository.statsByChannel(send.id),
             this.marketingMessageRepository.skipReasons(send.id),
+            this.journeyRepository.runningBySend([send.id]),
         ]);
         return plainToInstance(
             MarketingSendGetResponseDto,
             {
                 ...this.fields(send),
-                stats,
+                stats: { ...stats, inProgress: running.get(send.id) ?? 0 },
                 channels,
                 notSent: this.notSent(send.excluded, skipped),
             },

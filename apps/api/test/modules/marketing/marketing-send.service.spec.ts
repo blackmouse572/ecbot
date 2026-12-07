@@ -23,10 +23,13 @@ describe('MarketingSendService', () => {
         findOne: jest.fn(),
         save: jest.fn(async (x: unknown) => x),
     };
-    const journeys = { start: jest.fn() };
+    const journeys = { start: jest.fn(), runningBySend: jest.fn() };
     const ledger = {
         plan: jest.fn(),
         stats: jest.fn(),
+        statsBySend: jest.fn(),
+        statsByChannel: jest.fn(),
+        skipReasons: jest.fn(),
         findQueued: jest.fn(),
         blockReason: jest.fn(),
         finish: jest.fn(),
@@ -1160,6 +1163,44 @@ describe('MarketingSendService', () => {
             await expect(
                 service.followReply('send1:0:0', 'ws1', 'lan', 'vi')
             ).resolves.toBeNull();
+        });
+    });
+
+    // A send with steps has no message waiting between its steps, so the
+    // list needs the customers still going through them to tell "Đang gửi"
+    // from "Đã gửi xong".
+    describe('customers still in the steps', () => {
+        const send = {
+            id: 'send1',
+            mode: M.ONCE,
+            audience: {},
+            excluded: {},
+            buttons: [],
+            followUps: [],
+            steps: [{ type: 'WAIT', hours: 24 }],
+        } as any;
+
+        it('are counted on the list', async () => {
+            ledger.statsBySend.mockResolvedValue(new Map());
+            journeys.runningBySend.mockResolvedValue(new Map([['send1', 4]]));
+
+            const [row] = await service.mapList([send]);
+
+            expect(journeys.runningBySend).toHaveBeenCalledWith(['send1']);
+            expect(row.stats.inProgress).toBe(4);
+            expect(row.stats.queued).toBe(0);
+        });
+
+        it('are counted on the send page', async () => {
+            ledger.stats.mockResolvedValue({ queued: 0, sent: 3 });
+            ledger.statsByChannel.mockResolvedValue([]);
+            ledger.skipReasons.mockResolvedValue([]);
+            journeys.runningBySend.mockResolvedValue(new Map());
+
+            const page = await service.mapGet(send);
+
+            expect(page.stats.inProgress).toBe(0);
+            expect(page.stats.sent).toBe(3);
         });
     });
 });

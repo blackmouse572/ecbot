@@ -6,6 +6,7 @@ import {
   customersAtStage,
   funnelSeries,
   rate,
+  sendState,
   sendStatus,
 } from "./utils";
 
@@ -59,6 +60,25 @@ describe("sendStatus", () => {
     expect(sendStatus({ mode: "ONCE", active: true })).toBe("ONCE");
     expect(sendStatus({ mode: "AUTO", active: true })).toBe("ACTIVE");
     expect(sendStatus({ mode: "AUTO", active: false })).toBe("OFF");
+  });
+});
+
+describe("sendState", () => {
+  const once = (stats: {
+    queued: number;
+    failed: number;
+    inProgress: number;
+  }) => sendState({ mode: "ONCE", active: true, stats });
+
+  it("is sending while offers wait or customers are still in the steps", () => {
+    expect(once({ queued: 2, failed: 0, inProgress: 0 })).toBe("SENDING");
+    // Between Tin 1 and Tin 2 nothing is queued.
+    expect(once({ queued: 0, failed: 0, inProgress: 3 })).toBe("SENDING");
+  });
+
+  it("is done once nobody waits, failed when some offers failed", () => {
+    expect(once({ queued: 0, failed: 0, inProgress: 0 })).toBe("DONE");
+    expect(once({ queued: 0, failed: 1, inProgress: 0 })).toBe("FAILED");
   });
 });
 

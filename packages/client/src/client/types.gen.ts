@@ -3609,7 +3609,7 @@ export type ToolAdminListResponseDto = {
 
 export type ToolInvocationStatsResponseDto = {
     /**
-     * Invocations kept in the log (30 days)
+     * Invocations in the period
      */
     total: number;
     success: number;
@@ -8160,6 +8160,10 @@ export type MarketingSendStatsDto = {
      * Waiting to go out
      */
     queued: number;
+    /**
+     * Customers still going through the send steps
+     */
+    inProgress: number;
     sent: number;
     failed: number;
     /**

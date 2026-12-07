@@ -17,6 +17,23 @@ export class MarketingJourneyRepository extends DatabaseRepository<MarketingJour
         super(em, MarketingJourneyEntity);
     }
 
+    /** How many customers are still going through each send's steps. */
+    async runningBySend(sendIds: string[]): Promise<Map<string, number>> {
+        if (!sendIds.length) return new Map();
+        const rows: { send_id: string; running: string }[] = await this.em
+            .getConnection()
+            .execute(
+                `
+                SELECT send_id, count(*) AS running
+                FROM marketing_journeys
+                WHERE send_id IN (?) AND status = '${J.RUNNING}' AND NOT deleted
+                GROUP BY send_id
+                `,
+                [sendIds]
+            );
+        return new Map(rows.map(row => [row.send_id, Number(row.running)]));
+    }
+
     /**
      * Puts customers at the send's first step, due now. A customer already
      * in this send's steps is left where they are.
