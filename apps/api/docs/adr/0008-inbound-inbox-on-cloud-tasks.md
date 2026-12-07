@@ -47,3 +47,4 @@ The Cloud Task is the durable record of an inbound event.
 - Local dev uses the Cloud Tasks emulator (`inbound-event` is in its `-initial-queue` list); `pnpm setup:local` sets `CLOUD_TASKS_EMULATOR_HOST`. With the emulator host set but the container down, webhooks return 5xx.
 - The queue separates environments, but the dedupe, enqueue-marker, lease and rate-limit keys still share one Upstash database with no environment prefix. A staging and a prod event with the same platform message id would collide; that needs a per-environment key prefix (follow-up).
 - Follow-up, out of scope here: the `api` service still has Direct VPC egress to `prod-redis-vpc`, which looks unused since Redis moved to Upstash.
+- Update (2026-12): the key is `inboundDedupeKey(event)`, the event's `dedupeKey` or else its `externalMessageId`, because Telegram numbers messages per chat and a reaction must not reuse the reacted message's id.

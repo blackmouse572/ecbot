@@ -120,6 +120,11 @@ export interface PlatformWebhookEvent {
     replyTo?: PlatformReplyTo;
     /** On a 'referral' event, or on the message or postback that opened the chat. */
     referral?: PlatformReferral;
+    /**
+     * Dedupe key when `externalMessageId` is not unique on its platform
+     * (Telegram numbers messages per chat). Defaults to `externalMessageId`.
+     */
+    dedupeKey?: string;
     reaction?: {
         emoji: string;
         messageId: string;

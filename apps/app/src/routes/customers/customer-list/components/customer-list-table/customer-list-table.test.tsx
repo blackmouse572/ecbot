@@ -192,8 +192,39 @@ describe("CustomerListTable", () => {
 
     expect(screen.getByText("Lan Anh")).toBeInTheDocument();
     expect(screen.getByText("0909 123 456")).toBeInTheDocument();
-    expect(screen.getByText("lan@example.com")).toBeInTheDocument();
+    // The same on every row, so the list leaves email out.
+    expect(screen.queryByText("lan@example.com")).not.toBeInTheDocument();
     expect(screen.getByText("Unnamed customer")).toBeInTheDocument();
+  });
+
+  it("sorts by the last message unless the URL says otherwise", () => {
+    renderTable();
+    expect(state.lastQuery).toMatchObject({
+      orderBy: undefined,
+      orderDirection: undefined,
+    });
+  });
+
+  it("sorts with the sort button, never from a column title", async () => {
+    renderTable();
+
+    expect(document.querySelector("[aria-sort]")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Sort" }));
+
+    expect(
+      screen.getByRole("menuitemradio", { name: "Last message" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitemradio", { name: "Name" }),
+    ).toBeInTheDocument();
+  });
+
+  it("sorts by name from the URL", () => {
+    renderTable("/acme/customers?order=name");
+    expect(state.lastQuery).toMatchObject({
+      orderBy: "name",
+      orderDirection: "ASC",
+    });
   });
 
   it("searches with the query in the URL, a page at a time", () => {
@@ -206,15 +237,12 @@ describe("CustomerListTable", () => {
     });
   });
 
-  it("shows each customer's stage and offers permission", () => {
+  it("shows each customer's stage", () => {
     renderTable();
 
     expect(screen.getByText("Asked price")).toBeInTheDocument();
-    expect(screen.getByText("Not agreed yet")).toBeInTheDocument();
-    // Inactive shows over the stage; stopped and upset are loud.
+    // Inactive shows over the stage.
     expect(screen.getByText("Inactive")).toBeInTheDocument();
-    expect(screen.getByText("Stopped for good")).toBeInTheDocument();
-    expect(screen.getByText("Upset")).toBeInTheDocument();
   });
 
   it("filters by stage, permission and dormant from the URL", () => {
@@ -227,13 +255,6 @@ describe("CustomerListTable", () => {
       permission: "GRANTED",
       dormant: false,
     });
-  });
-
-  it("shows where each customer first came from", () => {
-    renderTable();
-
-    expect(screen.getByText("Tờ rơi Tết, KOL Minh Thư")).toBeInTheDocument();
-    expect(screen.getByText("Messaged the page directly")).toBeInTheDocument();
   });
 
   it("filters by first source from the URL", () => {
@@ -262,14 +283,14 @@ describe("CustomerListTable", () => {
     expect(screen.getByText("Hội chợ")).toBeInTheDocument();
   });
 
-  it("shows each customer's first two tags and counts the rest", () => {
+  it("shows each customer's first tag and counts the rest", () => {
     renderTable();
 
     expect(screen.getByText("Tags")).toBeInTheDocument();
     expect(screen.getByText("⭐ VIP")).toBeInTheDocument();
-    expect(screen.getByText("Call back")).toBeInTheDocument();
+    expect(screen.queryByText("Call back")).not.toBeInTheDocument();
     // A tag missing from the workspace list (deleted) is not counted.
-    expect(screen.getByText("+1")).toBeInTheDocument();
+    expect(screen.getByText("+2")).toBeInTheDocument();
     expect(screen.queryByText("Wholesale")).not.toBeInTheDocument();
   });
 

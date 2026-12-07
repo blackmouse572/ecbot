@@ -3,6 +3,10 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { HttpToolForm, type HttpToolFormProps } from "./http-tool-form";
 
+/** The request line is coloured code, so its text spans several elements. */
+const requestLine = (line: string) => (_: string, el: Element | null) =>
+  el?.tagName === "PRE" && el.textContent === line;
+
 const renderForm = (
   onTest: HttpToolFormProps["onTest"],
   defaults: HttpToolFormProps["defaultValues"] = {},
@@ -47,8 +51,8 @@ describe("HttpToolForm test endpoint", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Run Test" }));
 
-    const result = await screen.findByText(/"items"/);
-    expect(result.className).toContain("max-h-[60vh]");
+    const result = await screen.findByText('"items"');
+    expect(result.closest("pre")?.className).toContain("max-h-[60vh]");
   });
 
   it("previews where each test argument will be sent", async () => {
@@ -61,7 +65,9 @@ describe("HttpToolForm test endpoint", () => {
     });
 
     expect(
-      await screen.findByText("GET https://api.example.com/products/1?lang=vi"),
+      await screen.findByText(
+        requestLine("GET https://api.example.com/products/1?lang=vi"),
+      ),
     ).toBeTruthy();
   });
 
@@ -81,7 +87,9 @@ describe("HttpToolForm test endpoint", () => {
     expect(onTest).not.toHaveBeenCalled();
     // The preview still shows where the value will go.
     expect(
-      screen.getByText("GET https://api.example.com/products/{id}"),
+      screen.getByText(
+        requestLine("GET https://api.example.com/products/{id}"),
+      ),
     ).toBeTruthy();
   });
 
@@ -103,7 +111,7 @@ describe("HttpToolForm test endpoint", () => {
 
     expect(
       await screen.findByText(
-        "GET https://api.example.com/shops/moc/products/1?lang=vi",
+        requestLine("GET https://api.example.com/shops/moc/products/1?lang=vi"),
       ),
     ).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Run Test" }));

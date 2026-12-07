@@ -4,10 +4,12 @@ import { useCustomers } from "@/hooks/api";
 import { useDataTable } from "@/hooks/use-data-table";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
-import { Container, Heading, Text } from "@medusajs/ui";
+import { Container, Heading } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
 import { CUSTOMER_LIST_PAGE_SIZE } from "../../../constants";
+import { CustomerCard } from "./components/customer-card";
 import {
+  useCustomerRowTags,
   useCustomerTableColumns,
   useCustomerTableFilters,
   useCustomerTableQuery,
@@ -23,6 +25,7 @@ export const CustomerListTable = () => {
 
   const columns = useCustomerTableColumns();
   const filters = useCustomerTableFilters();
+  const rowTags = useCustomerRowTags();
 
   const { table } = useDataTable({
     data: customers,
@@ -39,9 +42,6 @@ export const CustomerListTable = () => {
     <Container className="divide-y p-0">
       <div className="px-6 py-4">
         <Heading level="h2">{t("customers.title")}</Heading>
-        <Text className="text-ui-fg-subtle" size="small">
-          {t("customers.list.description")}
-        </Text>
       </div>
       <_DataTable
         table={table}
@@ -53,7 +53,15 @@ export const CustomerListTable = () => {
         pagination
         isLoading={isLoading}
         queryObject={raw}
+        // The server sorts by last message when the URL names no order.
+        orderBy={[
+          { key: "lastMessageAt", label: t("customers.list.lastMessage") },
+          { key: "name", label: t("fields.name") },
+        ]}
         navigateTo={(row) => row.original.id}
+        renderCard={(row) => (
+          <CustomerCard customer={row.original} tags={rowTags(row.original)} />
+        )}
         noRecords={{
           title: t("customers.list.emptyTitle"),
           message: t("customers.list.emptyMessage"),

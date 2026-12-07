@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { OAuthPlatformFactory } from '../../../src/common/oauth/oauth-platform.factory';
 import { FacebookOAuthAdapterService } from '../../../src/common/oauth/services/facebook-oauth-adapter.service';
+import { FacebookPageOAuthService } from '../../../src/common/oauth/services/facebook-page-oauth.service';
 import { InstagramOAuthService } from '../../../src/common/instagram/services/instagram-oauth.service';
 import { ZaloOAuthService } from '../../../src/common/zalo/services/zalo-oauth.service';
 import { TikTokShopOAuthService } from '../../../src/common/tiktok-shop/services/tiktok-shop-oauth.service';
@@ -14,6 +15,10 @@ import { ENUM_ACCOUNT_TYPE } from '../../../src/modules/account/enums/account.en
 const mockFacebookAdapter = {
     getTokenAndProfile: jest.fn(),
     refreshToken: jest.fn(),
+};
+const mockFacebookPageService = {
+    onUnlink: jest.fn(),
+    onRestore: jest.fn(),
 };
 const mockInstagramService = {
     getTokenAndProfile: jest.fn(),
@@ -58,6 +63,10 @@ describe('OAuthPlatformFactory', () => {
                     useValue: mockFacebookAdapter,
                 },
                 {
+                    provide: FacebookPageOAuthService,
+                    useValue: mockFacebookPageService,
+                },
+                {
                     provide: InstagramOAuthService,
                     useValue: mockInstagramService,
                 },
@@ -88,6 +97,12 @@ describe('OAuthPlatformFactory', () => {
     it('returns the Facebook adapter for FACEBOOK_ACCOUNT', () => {
         expect(factory.getService(ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT)).toBe(
             mockFacebookAdapter
+        );
+    });
+
+    it('returns the Facebook Page service for FACEBOOK_PAGE, so a deleted Page is unsubscribed', () => {
+        expect(factory.getService(ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE)).toBe(
+            mockFacebookPageService
         );
     });
 
@@ -147,7 +162,7 @@ describe('OAuthPlatformFactory', () => {
 
     it('throws BadRequestException for an unsupported platform', () => {
         expect(() =>
-            factory.getService(ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE)
+            factory.getService(ENUM_ACCOUNT_TYPE.WEBSITE_WIDGET)
         ).toThrow(BadRequestException);
     });
 });

@@ -172,9 +172,14 @@ export class PlatformWebhookPublicController {
             return;
         }
 
-        const events = adapter
-            .parse(rawBody)
-            .map(event => ({ ...event, accountKey: botId }));
+        const events = adapter.parse(rawBody).map(event => ({
+            ...event,
+            accountKey: botId,
+            // Message ids repeat across chats and bots.
+            ...(event.dedupeKey && {
+                dedupeKey: `${botId}:${event.dedupeKey}`,
+            }),
+        }));
 
         let current: (typeof events)[number] | undefined;
         try {

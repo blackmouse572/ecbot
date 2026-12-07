@@ -522,6 +522,7 @@ export class CustomerService implements ICustomerService {
                 {
                     conversationCount: row.conversationCount,
                     channels: row.channels,
+                    lastMessageAt: row.lastMessageAt,
                 },
             ])
         );
@@ -539,6 +540,7 @@ export class CustomerService implements ICustomerService {
                 const summary = summaries.get(c.id);
                 dto.conversationCount = summary?.conversationCount ?? 0;
                 dto.channels = summary?.channels ?? [];
+                dto.lastMessageAt = summary?.lastMessageAt ?? null;
             }
             if (marketing) dto.marketing = marketing.get(c.id);
             if (tagIds) dto.tagIds = tagIds.get(c.id) ?? [];

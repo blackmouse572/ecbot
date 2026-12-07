@@ -719,7 +719,9 @@
         "failed": "Không kết nối được",
         "linkedElsewhere": "Tài khoản này đã được kết nối ở một không gian làm việc khác. Hãy hủy liên kết ở đó trước, rồi kết nối lại tại đây.",
         "linkedElsewhereLogin": "Đăng nhập Facebook này đang gắn với các Trang của một không gian làm việc khác. Hãy hủy liên kết các Trang đó trước, rồi kết nối lại tại đây.",
-        "linkedElsewhereIn": "Đã kết nối ở không gian làm việc \"{{workspace}}\"."
+        "linkedElsewhereIn": "Đã kết nối ở không gian làm việc \"{{workspace}}\".",
+        "planLimit": "Gói hiện tại đã đủ số kênh nên kênh này chưa được kết nối. Hãy xóa bớt kênh hoặc nâng cấp gói, rồi kết nối lại.",
+        "planLimitShort": "Gói hiện tại đã đủ số kênh."
       }
     },
     "create": {
@@ -890,7 +892,11 @@
             "description": "Ecbot không gửi được câu trả lời tới callback URL (lỗi gần nhất: HTTP {{code}} lúc {{time}}). Khách chưa nhận được trả lời. Kiểm tra URL và server của bạn. Cảnh báo tự tắt khi có một câu trả lời gửi thành công.",
             "descriptionWithoutError": "Ecbot không gửi được câu trả lời tới callback URL. Khách chưa nhận được trả lời. Kiểm tra URL và server của bạn. Cảnh báo tự tắt khi có một câu trả lời gửi thành công.",
             "action": "Sửa callback URL"
-          }
+          },
+          "since": "Gửi lỗi từ {{time}}"
+        },
+        "paused": {
+          "label": "Tạm dừng"
         }
       },
       "types": {
@@ -962,8 +968,6 @@
         }
       },
       "websiteWidget": {
-        "title": "Website widget",
-        "keyLabel": "Widget key",
         "originsLabel": "Website được phép",
         "privacyLabel": "Chính sách quyền riêng tư của bạn",
         "privacyDefault": "Chưa đặt, widget sẽ dẫn đến thông báo quyền riêng tư của Ecbot",
@@ -976,7 +980,10 @@
           "originsInvalid": "Nhập đầy đủ URL, vd: https://shop.example.com",
           "success": "Đã cập nhật thiết lập widget.",
           "error": "Cập nhật thiết lập widget thất bại."
-        }
+        },
+        "embedTitle": "Mã nhúng",
+        "embedHint": "Dán ngay trước </body> trên mọi trang cần khung chat.",
+        "copyCode": "Sao chép mã"
       },
       "noChatbot": {
         "title": "Chưa có agent",
@@ -1001,7 +1008,8 @@
         "readd": "Bot đã là quản trị viên từ trước khi bạn kết nối? Hãy gỡ bot khỏi quản trị viên rồi thêm lại, để Telegram báo cho Ecbot biết kênh này.",
         "saved": "Đã đổi kênh.",
         "failed": "Chưa đổi được kênh. Vui lòng thử lại."
-      }
+      },
+      "repliesToggle": "Đang hoạt động"
     },
     "imports": {
       "title": "Nhập danh sách tài khoản",
@@ -1019,7 +1027,7 @@
       }
     },
     "historyImport": {
-      "column": "Nhập tin",
+      "column": "Tin nhắn cũ",
       "title": "Nhập tin nhắn cũ",
       "empty": "Đưa các cuộc trò chuyện cũ của trang này vào Ecbot.",
       "start": "Nhập",
@@ -1042,7 +1050,12 @@
         "newCustomers": "Khách mới",
         "messages": "Tin đã nhập",
         "startedAt": "Bắt đầu"
-      }
+      },
+      "runningPercent": "Đang nhập {{percent}}%",
+      "doneCount": "Đã nhập {{value}}"
+    },
+    "columns": {
+      "channel": "Kênh"
     }
   },
   "activities": {
@@ -2196,6 +2209,8 @@
     "loading": "Đang tải...",
     "loadFailed": "Không tải được dữ liệu. Vui lòng thử lại sau.",
     "typeToConfirm": "Nhập {val} để xác nhận:",
+    "yesterdayAt": "Hôm qua {{time}}",
+    "tomorrowAt": "Mai {{time}}",
     "changePoints": "{{value}} điểm",
     "changeVsLastWeek": "{{value}} so với tuần trước",
     "changeVsPrevious": "{{value}} so với kỳ trước",
@@ -2758,7 +2773,7 @@
         },
         "marketing": {
           "title": "Tiếp thị",
-          "editLabels": "Sửa nhãn",
+          "editLabels": "Đổi giai đoạn",
           "stage": "Giai đoạn",
           "permission": "Nhận ưu đãi",
           "freeWindow": {
@@ -2944,13 +2959,8 @@
     },
     "title": "Khách hàng",
     "list": {
-      "description": "Tất cả khách hàng đã trò chuyện với agent của bạn. Tìm theo tên, số điện thoại hoặc email.",
       "unnamed": "Khách chưa có tên",
-      "phone": "Số điện thoại",
-      "firstSeen": "Lần đầu liên hệ",
       "tags": "Nhãn",
-      "conversations": "Hội thoại",
-      "conversationCount_other": "{{count}} hội thoại",
       "emptyTitle": "Chưa có khách hàng nào",
       "emptyMessage": "Khách hàng sẽ xuất hiện ở đây khi họ nhắn tin tới một kênh của bạn.",
       "connectChannel": "Kết nối kênh",
@@ -2961,8 +2971,12 @@
         "true": "Chỉ khách lâu không nhắn",
         "false": "Ẩn khách lâu không nhắn"
       },
-      "firstSource": "Nguồn đầu tiên",
-      "source": "Nguồn"
+      "source": "Nguồn",
+      "noPhone": "Chưa có số",
+      "lastMessage": "Lần nhắn cuối",
+      "phone": "Số điện thoại",
+      "conversations": "Hội thoại",
+      "conversationCount_other": "{{count}} hội thoại"
     },
     "detail": {
       "open": "Xem hồ sơ khách",
@@ -2978,7 +2992,8 @@
         "noOrders": "Chưa có đơn",
         "windowOpen": "Còn nhắn miễn phí {{time}}",
         "windowClosed": "Hết hạn nhắn miễn phí",
-        "consent": "Nhận ưu đãi"
+        "consent": "Nhận ưu đãi",
+        "consentHostile": "Khó chịu, đã dừng"
       },
       "addOrder": "Thêm đơn",
       "cameFrom": "Đến từ",
@@ -3242,18 +3257,11 @@
     "details": {
       "title": "Chi tiết công cụ",
       "sections": {
-        "description": "Mô tả",
-        "endpoint": "Endpoint",
-        "mcp": "Cấu hình MCP",
-        "metadata": "Chi tiết"
+        "mcp": "Cấu hình MCP"
       },
       "fields": {
         "kind": "Loại",
         "status": "Trạng thái",
-        "httpMethod": "Phương thức",
-        "httpUrl": "URL",
-        "timeoutMs": "Thời gian chờ (ms)",
-        "maxRetries": "Số lần thử lại tối đa",
         "mcpProvider": "Nhà cung cấp",
         "composioToolkit": "Bộ công cụ",
         "mcpServerUrl": "URL máy chủ",
@@ -3263,11 +3271,42 @@
         "toolkitDescription": "Mô tả",
         "toolkitCategories": "Danh mục",
         "toolkitToolsCount": "Action",
-        "id": "ID",
-        "createdAt": "Ngày tạo",
-        "updatedAt": "Ngày cập nhật",
         "discoveredActionsEmptyHint": "Các action sẽ hiện ở đây khi máy chủ MCP kết nối thành công."
-      }
+      },
+      "runs": {
+        "title": "Lần chạy gần đây",
+        "summary_one": "7 ngày: {{count}} lần, {{failed}} lỗi",
+        "summary_other": "7 ngày: {{count}} lần, {{failed}} lỗi",
+        "empty": "Chưa chạy lần nào trong 7 ngày qua.",
+        "openConversation": "Mở hội thoại",
+        "failed": "Không tải được các lần chạy. Tải lại trang để thử lại.",
+        "viewAll_one": "Xem tất cả {{count}} lần chạy",
+        "viewAll_other": "Xem tất cả {{count}} lần chạy",
+        "drawerTitle": "Các lần chạy",
+        "drawerSubtitle": "Các lần agent gọi công cụ này, mới nhất trước. Bấm vào một dòng để xem bot gửi gì và nhận lại gì."
+      },
+      "agents": {
+        "title": "Agent dùng công cụ này",
+        "empty": "Chưa có agent nào.",
+        "toggle": "Bật cho {{name}}",
+        "on": "Đã bật cho {{name}}",
+        "off": "Đã tắt cho {{name}}",
+        "failed": "Chưa đổi được. Vui lòng thử lại."
+      },
+      "call": {
+        "title": "Cách gọi",
+        "address": "Địa chỉ",
+        "params": "Thông tin bot cần",
+        "noParams": "Không cần thông tin nào",
+        "required": "{{name}} (bắt buộc)",
+        "advanced": "Nâng cao",
+        "advancedSummary": "Chờ {{seconds}} giây, thử lại {{retries}} lần",
+        "advancedDefault": "Mặc định",
+        "headers": "Header",
+        "auth": "Xác thực"
+      },
+      "copyId": "Sao chép ID",
+      "idCopied": "Đã sao chép ID"
     },
     "discover": {
       "error": "Khám phá thất bại. Kiểm tra URL máy chủ và thông tin xác thực."
@@ -3312,7 +3351,7 @@
       "credentialHint": "Gửi dưới dạng plaintext; lưu trữ envelope-encrypted. Để trống khi chỉnh sửa để giữ giá trị hiện tại.",
       "credentialRequiredForNewHost": "Địa chỉ giờ trỏ tới máy chủ khác, hãy nhập lại thông tin xác thực.",
       "credentialPlaceholder": "•••••••••",
-      "timeoutMs": "Thời gian chờ (ms)",
+      "timeoutMs": "Thời gian chờ (giây)",
       "maxRetries": "Số lần thử lại tối đa"
     },
     "errors": {
@@ -3321,10 +3360,11 @@
       "updateFailed": "Không thể lưu công cụ. Vui lòng kiểm tra biểu mẫu và thử lại.",
       "deleteFailed": "Không thể xóa công cụ. Vui lòng thử lại.",
       "schemaRowKeyRequired": "Khóa thuộc tính là bắt buộc.",
-      "schemaRowDescriptionRequired": "Mô tả thuộc tính là bắt buộc."
+      "schemaRowDescriptionRequired": "Mô tả thuộc tính là bắt buộc.",
+      "urlInvalid": "Nhập địa chỉ đầy đủ, bắt đầu bằng http:// hoặc https://"
     },
     "test": {
-      "title": "Kiểm tra endpoint",
+      "title": "Chạy thử",
       "argsLabel": "Tham số yêu cầu (JSON)",
       "runButton": "Chạy thử",
       "invalidJson": "JSON không hợp lệ",
@@ -3332,15 +3372,23 @@
         "success": "Thành công",
         "error": "Lỗi",
         "timeout": "Hết thời gian",
-        "duration": "{{ms}}ms"
+        "duration": "{{ms}}ms",
+        "seconds": "{{seconds}} giây"
       },
-      "previewLabel": "Xem trước request",
+      "previewLabel": "Gửi đến",
       "preview": {
         "dots": "\"{{name}}\" không được là \".\" hoặc \"..\", vì nó nằm trong đường dẫn URL."
       },
       "variablesLabel": "Biến trong path",
       "variablePlaceholder": "Giá trị",
-      "variableRequired": "Bắt buộc"
+      "variableRequired": "Bắt buộc",
+      "fieldsTitle": "Khách trả lời",
+      "editJson": "Sửa dạng JSON",
+      "editFields": "Điền từng ô",
+      "resultTitle": "Kết quả",
+      "resultEmpty": "Chưa chạy thử. Kết quả hiện ở đây.",
+      "required": "· bắt buộc",
+      "optional": "· không bắt buộc"
     },
     "schemaEditor": {
       "title": "Thuộc tính",
@@ -3458,13 +3506,18 @@
     },
     "invocations": {
       "title": "Lượt gọi gần đây",
-      "subtitle": "100 lượt gọi công cụ gần nhất của agent này. Bấm vào một dòng để xem chi tiết yêu cầu và phản hồi.",
+      "subtitle": "Các lần agent này gọi công cụ, mới nhất trước. Bấm vào một dòng để xem bot gửi gì và nhận lại gì.",
       "refresh": "Tải lại",
       "empty": "Mỗi lần agent dùng công cụ trong hội thoại, lượt gọi sẽ hiện ở đây.",
-      "input": "Tham số đầu vào",
+      "input": "Bot gửi",
       "output": "Kết quả",
       "error": "Lỗi",
-      "emptyTitle": "Chưa có lượt gọi công cụ"
+      "emptyTitle": "Chưa có lượt gọi công cụ",
+      "count_one": "{{count}} lần gọi, mới nhất trước",
+      "count_other": "{{count}} lần gọi, mới nhất trước",
+      "seconds": "{{value}} giây",
+      "failed": "Không tải được các lần gọi. Bấm Tải lại để thử lại.",
+      "unknownTool": "Công cụ đã xóa"
     },
     "chatbotTab": {
       "title": "Công cụ",
@@ -3505,6 +3558,44 @@
     "popular": {
       "title": "Phổ biến với shop",
       "seeAll": "Xem tất cả"
+    },
+    "paramTable": {
+      "columns": {
+        "name": "Tên",
+        "type": "Kiểu",
+        "meaning": "Bot hiểu là",
+        "required": "Bắt buộc"
+      },
+      "types": {
+        "string": "Chữ",
+        "number": "Số",
+        "integer": "Số nguyên",
+        "boolean": "Có hoặc không",
+        "array": "Danh sách"
+      },
+      "meaningPlaceholder": "Mã đơn khách đọc, dạng DH-xxxxx",
+      "requiredFor": "{{name}} bắt buộc",
+      "more": "Thêm tùy chọn",
+      "add": "Thêm thông tin"
+    },
+    "steps": {
+      "about": {
+        "title": "Công cụ làm gì",
+        "description": "Đặt tên và viết một câu để bot biết khi nào dùng công cụ này, rồi dán địa chỉ cần gọi."
+      },
+      "params": {
+        "title": "Thông tin bot cần",
+        "description": "Bot hỏi khách những thông tin này rồi gửi đi.",
+        "descriptionWithUrl": "Bot hỏi khách những thông tin này rồi gửi đến <code>{{request}}</code>."
+      },
+      "test": {
+        "title": "Chạy thử",
+        "description": "Điền như khách sẽ trả lời, rồi xem công cụ trả về gì trước khi tạo."
+      },
+      "advanced": "Nâng cao",
+      "advancedSummary": "Header, xác thực, chờ {{seconds}} giây, thử lại {{retries}} lần, sửa JSON schema",
+      "createNow": "Tạo luôn",
+      "create": "Tạo công cụ"
     }
   },
   "channels": {
@@ -3920,17 +4011,12 @@
       "noRecordsMessage": "Gom sản phẩm cùng loại vào một nhóm để Ecbot biết khi nào khách cần mua lại.",
       "columns": {
         "name": "Nhóm hàng",
-        "inUse": "Chu kỳ đang dùng",
-        "yours": "Bạn đặt",
-        "learned": "Ecbot học được",
         "orders": "Đơn đã xác nhận",
-        "customers": "Khách đã mua"
+        "customers": "Khách đã mua",
+        "cycle": "Chu kỳ mua lại"
       },
       "days_one": "{{count}} ngày",
       "days_other": "{{count}} ngày",
-      "none": "Chưa có",
-      "setCycle": "Đặt chu kỳ",
-      "notLearned": "Chưa đủ lần mua lại",
       "learnsNext": "Đủ lần mua lại, chu kỳ sẽ cập nhật ở đơn xác nhận tới",
       "fromPairs_one": "từ {{count}} lần mua lại",
       "fromPairs_other": "từ {{count}} lần mua lại",
@@ -3956,7 +4042,13 @@
           "days": "Từ 1 đến 730 ngày",
           "nameTaken": "Đã có nhóm tên này"
         }
-      }
+      },
+      "noCycle": "Chưa có, đặt chu kỳ",
+      "source": {
+        "learned": "Ecbot học",
+        "yours": "Bạn đặt"
+      },
+      "description": "Ecbot nhắc khách mua lại khi đến chu kỳ của nhóm."
     },
     "import": {
       "open": "Nhập file",

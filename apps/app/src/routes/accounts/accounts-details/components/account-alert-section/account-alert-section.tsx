@@ -52,7 +52,12 @@ const FailingAlert = ({ item }: AccountAlertSectionProps) => {
   const { getFullDate } = useDate();
 
   const icon = <ExclamationCircle className="text-ui-tag-orange-icon" />;
-  const title = t("accounts.details.statuses.failing.title");
+  const title = t("accounts.details.statuses.failing.since", {
+    time: getFullDate({
+      date: new Date(item.sendFailingSince!),
+      includeTime: true,
+    }),
+  });
 
   // Connecting a widget again provisions a second widget, it does not recover
   // this one, so the card only reports.

@@ -101,7 +101,7 @@ export const DataTableOrderBy = <TData,>({
   return (
     <DropdownMenu>
       <DropdownMenu.Trigger asChild>
-        <IconButton size="small">
+        <IconButton size="small" aria-label={t("filters.sortLabel")}>
           <DescendingSorting />
         </IconButton>
       </DropdownMenu.Trigger>

@@ -16,6 +16,7 @@ import {
   accountControllerUpdateAllowedOriginsV1,
   accountControllerChooseTelegramPostChatV1,
   accountControllerUpdateCallbackUrlV1,
+  accountControllerUpdateRepliesPausedV1,
   historyImportWorkspaceControllerStartV1,
   type AccountControllerFindUnlinkedAccountsV1Data,
   type AccountControllerFindUnlinkedAccountsV1Responses,
@@ -316,6 +317,25 @@ export const useChooseTelegramPostChat = (accountId: string) => {
       queryClient.invalidateQueries({
         queryKey: accountQueryKeys.detail(accountId),
       });
+    },
+  });
+};
+
+/** Switch the bot off (or back on) for one channel; messages still arrive. */
+export const useUpdateRepliesPaused = (accountId: string) => {
+  const { workspace } = useWorkspace();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (repliesPaused: boolean) =>
+      accountControllerUpdateRepliesPausedV1({
+        body: { repliesPaused },
+        path: { workspace: workspace?.id || "", accountId },
+      }).then((res) => (res.data as A)?.data as AccountGetDetailResponseDto),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: accountQueryKeys.detail(accountId),
+      });
+      queryClient.invalidateQueries({ queryKey: accountQueryKeys.lists() });
     },
   });
 };

@@ -4,6 +4,7 @@ import {
 } from '@nestjs/common';
 import {
     ENUM_FOLLOWUP_PROCESS,
+    ENUM_FOLLOWUP_SKIP_REASON,
     ENUM_FOLLOWUP_STATUS,
 } from '@app/modules/platform/constants/followup.constant';
 import { IFollowupJob } from '@app/modules/platform/interfaces/followup.interface';
@@ -350,6 +351,41 @@ describe('FollowupService', () => {
         expect(service.mapPending(followups)).toEqual([
             { followupId: 'f-1', reason: 'payment_check', firesInMinutes: 20 },
         ]);
+    });
+
+    it('skips a follow-up when replies are paused on the channel', async () => {
+        const account = {
+            id: 'acc-1',
+            type: 'telegram',
+            repliesPaused: true,
+            chatbot: { id: 'cb-1', workspace: { id: 'ws-1' } },
+        };
+        const streamChat = jest.fn();
+        const service = new FollowupService(
+            {} as any,
+            makeFollowupRepository([]) as any,
+            { findOne: jest.fn().mockResolvedValue(account) } as any,
+            { streamChat } as any,
+            {} as any,
+            { get: jest.fn().mockReturnValue({}) } as any,
+            {} as any,
+            {} as any,
+            {} as any,
+            {} as any,
+            {} as any,
+            {} as any
+        );
+        const recordOutcome = jest
+            .spyOn(service as any, 'recordOutcome')
+            .mockResolvedValue(undefined);
+
+        await (service as any).generateAndDeliver(null, jobData);
+
+        expect(recordOutcome).toHaveBeenCalledWith(null, 'conv-1', {
+            status: ENUM_FOLLOWUP_STATUS.SKIPPED,
+            outcomeReason: ENUM_FOLLOWUP_SKIP_REASON.REPLIES_PAUSED,
+        });
+        expect(streamChat).not.toHaveBeenCalled();
     });
 
     it('keeps the image a follow-up sends on the persisted message', async () => {

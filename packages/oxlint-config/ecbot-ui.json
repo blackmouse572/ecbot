@@ -1,7 +1,14 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "jsPlugins": [{ "name": "ecbot-ui", "specifier": "./ecbot-ui/index.ts" }],
+  "jsPlugins": [
+    {
+      "name": "ecbot-ui",
+      "specifier": "./ecbot-ui/index.ts"
+    }
+  ],
   "rules": {
-    "ecbot-ui/no-hand-formatted-dates": "error"
+    "ecbot-ui/no-hand-formatted-dates": "error",
+    "ecbot-ui/no-column-header-sort": "error",
+    "ecbot-ui/no-raw-code-block": "error"
   }
 }

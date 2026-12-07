@@ -49,6 +49,7 @@ export enum ENUM_FOLLOWUP_SKIP_REASON {
     CONVERSATION_RESOLVED = 'conversation_resolved',
     CHATBOT_MISSING = 'chatbot_missing',
     TOKEN_QUOTA_EXHAUSTED = 'token_quota_exhausted',
+    REPLIES_PAUSED = 'replies_paused',
 }
 
 /**
