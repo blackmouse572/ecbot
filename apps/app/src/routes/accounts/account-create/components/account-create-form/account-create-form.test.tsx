@@ -20,9 +20,13 @@ vi.hoisted(() => {
 });
 
 const linkMutateAsync = vi.fn();
+const channelQuota = vi.hoisted(() => ({
+  value: { full: false, limit: null as number | null },
+}));
 
 vi.mock("@/hooks/api", () => ({
   useLinkAccount: () => ({ mutateAsync: linkMutateAsync, isPending: false }),
+  useChannelQuota: () => channelQuota.value,
 }));
 
 // Captures the platform and callbacks so a test can play the popup finishing.
@@ -111,6 +115,40 @@ const VALID_TELEGRAM_TOKEN = `123456:${"A".repeat(40)}`;
 
 beforeEach(() => {
   linkMutateAsync.mockReset();
+  channelQuota.value = { full: false, limit: null };
+});
+
+describe("AccountCreateForm — plan channel limit", () => {
+  it("disables every channel and says why once the plan is full", () => {
+    channelQuota.value = { full: true, limit: 2 };
+    render(<AccountCreateForm />);
+
+    expect(
+      screen.getByText("accounts.create.platform.limitReached"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Telegram").closest("button")).toBeDisabled();
+    expect(screen.getByText("Facebook").closest("button")).toBeDisabled();
+  });
+
+  it("still lets a failing channel reconnect from its alert", () => {
+    channelQuota.value = { full: true, limit: 2 };
+    render(<AccountCreateForm initialPlatform="TELEGRAM_BOT" />);
+
+    expect(
+      screen.getByRole("button", {
+        name: "accounts.create.connect.telegram.cta",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps channels open while the plan has room", () => {
+    render(<AccountCreateForm />);
+
+    expect(
+      screen.queryByText("accounts.create.platform.limitReached"),
+    ).not.toBeInTheDocument();
+    expect(screen.getByText("Telegram").closest("button")).toBeEnabled();
+  });
 });
 
 afterEach(() => {

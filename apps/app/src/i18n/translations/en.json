@@ -730,7 +730,8 @@
           "THREADS_ACCOUNT": "Replies & mentions",
           "WEBSITE_WIDGET": "Embeddable chat widget",
           "API_CHANNEL": "Direct REST integration"
-        }
+        },
+        "limitReached": "Your plan allows up to {{limit}} channels. Remove a channel or upgrade your plan to connect another."
       },
       "provision": {
         "copied": "Copied",

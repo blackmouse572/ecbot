@@ -13,7 +13,7 @@ import {
 import { RouteFocusModal, useRouteModal } from "@/components/modals";
 import { getAvatarFallback } from "@/components/utils/avatar-fallback";
 import { KeyboundForm } from "@/components/utils/keybound-form";
-import { useLinkAccount } from "@/hooks/api";
+import { useChannelQuota, useLinkAccount } from "@/hooks/api";
 import { useOAuthLogin } from "@/hooks/use-oauth-login";
 import { useUISound } from "@/modules/sound";
 import {
@@ -136,6 +136,7 @@ export const AccountCreateForm = ({
   const [agentAccounts, setAgentAccounts] = useState<LinkableAccount[]>([]);
 
   const { mutateAsync, isPending } = useLinkAccount();
+  const channelQuota = useChannelQuota();
 
   const playSound = useUISound();
 
@@ -249,7 +250,10 @@ export const AccountCreateForm = ({
               value={TAB.PLATFORM}
               className="w-full flex justify-center"
             >
-              <PlatformStep onSelect={handlePlatformSelect} />
+              <PlatformStep
+                onSelect={handlePlatformSelect}
+                fullAt={channelQuota.full ? channelQuota.limit : null}
+              />
             </ProgressTabs.Content>
 
             <ProgressTabs.Content
@@ -323,7 +327,14 @@ export const AccountCreateForm = ({
   );
 };
 
-function PlatformStep({ onSelect }: { onSelect: (value: string) => void }) {
+function PlatformStep({
+  onSelect,
+  fullAt,
+}: {
+  onSelect: (value: string) => void;
+  /** The plan's channel limit once it is reached; null while there is room. */
+  fullAt: number | null;
+}) {
   const { t } = useTranslation();
   return (
     <div className="flex w-full max-w-[720px] flex-col gap-y-8">
@@ -333,15 +344,20 @@ function PlatformStep({ onSelect }: { onSelect: (value: string) => void }) {
           {t("accounts.create.platform.description")}
         </Text>
       </div>
+      {fullAt !== null && (
+        <Alert variant="warning">
+          {t("accounts.create.platform.limitReached", { limit: fullAt })}
+        </Alert>
+      )}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {PLATFORMS.map((p) => (
           <button
             key={p.value}
             type="button"
-            disabled={p.comingSoon}
+            disabled={p.comingSoon || fullAt !== null}
             onClick={() => onSelect(p.value)}
             className={
-              p.comingSoon
+              p.comingSoon || fullAt !== null
                 ? "flex cursor-not-allowed items-center gap-x-3 rounded-lg border border-ui-border-base bg-ui-bg-disabled p-4 text-left opacity-60"
                 : "flex items-center gap-x-3 rounded-lg border border-ui-border-base bg-ui-bg-base p-4 text-left transition-colors hover:bg-ui-bg-base-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-border-interactive"
             }

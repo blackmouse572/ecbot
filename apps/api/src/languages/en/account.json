@@ -37,5 +37,6 @@
     "connectTelegram": "Telegram bot connected.",
     "connectLink": "Connect link ready. Open it to sign in on the platform.",
     "startHistoryImport": "Importing old messages. It runs in the background.",
-    "batchRestore": "Accounts restored. Their old conversations are not back."
+    "batchRestore": "Accounts restored. Their old conversations are not back.",
+    "channelQuota": "Channel quota loaded."
 }

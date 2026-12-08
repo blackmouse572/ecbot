@@ -4519,6 +4519,17 @@ export type AccountProvisionWebsiteWidgetRequestDto = {
     theme?: WidgetThemeRequestDto;
 };
 
+export type AccountChannelQuotaResponseDto = {
+    /**
+     * Channels connected in the workspace; 0 when the plan has no limit
+     */
+    used: number;
+    /**
+     * Channels the plan allows; null means unlimited
+     */
+    limit: number | null;
+};
+
 export type AccountUpdateCallbackUrlResponseDto = {
     /**
      * Account id
@@ -25767,6 +25778,60 @@ export type AccountControllerFindUnlinkedAccountsV1Responses = {
 };
 
 export type AccountControllerFindUnlinkedAccountsV1Response = AccountControllerFindUnlinkedAccountsV1Responses[keyof AccountControllerFindUnlinkedAccountsV1Responses];
+
+export type AccountControllerGetChannelQuotaV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/shared/{workspace}/account/channel-quota';
+};
+
+export type AccountControllerGetChannelQuotaV1Errors = {
+    /**
+     * 401
+     */
+    401: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AccountControllerGetChannelQuotaV1Error = AccountControllerGetChannelQuotaV1Errors[keyof AccountControllerGetChannelQuotaV1Errors];
+
+export type AccountControllerGetChannelQuotaV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AccountChannelQuotaResponseDto;
+    };
+};
+
+export type AccountControllerGetChannelQuotaV1Response = AccountControllerGetChannelQuotaV1Responses[keyof AccountControllerGetChannelQuotaV1Responses];
 
 export type AccountControllerGetDetailV1Data = {
     body?: never;

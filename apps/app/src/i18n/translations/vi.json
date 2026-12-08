@@ -753,7 +753,8 @@
           "THREADS_ACCOUNT": "Trả lời bình luận & lượt nhắc",
           "WEBSITE_WIDGET": "Khung chat nhúng vào website",
           "API_CHANNEL": "Tích hợp trực tiếp qua REST API"
-        }
+        },
+        "limitReached": "Gói hiện tại cho phép tối đa {{limit}} kênh. Hãy xóa bớt kênh hoặc nâng cấp gói để kết nối thêm."
       },
       "provision": {
         "copied": "Đã sao chép",

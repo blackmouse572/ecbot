@@ -37,5 +37,6 @@
     "connectTelegram": "Đã kết nối bot Telegram.",
     "connectLink": "Đã tạo đường dẫn kết nối. Mở đường dẫn để đăng nhập vào nền tảng.",
     "startHistoryImport": "Đang nhập tin nhắn cũ. Việc nhập chạy nền.",
-    "batchRestore": "Đã khôi phục kênh. Hội thoại cũ không quay lại."
+    "batchRestore": "Đã khôi phục kênh. Hội thoại cũ không quay lại.",
+    "channelQuota": "Đã tải số kênh của gói."
 }

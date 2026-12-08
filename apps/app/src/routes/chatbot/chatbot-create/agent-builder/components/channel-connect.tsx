@@ -9,6 +9,7 @@ import {
 } from "@/components/channel-connect/website-origins";
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
 import {
+  useChannelQuota,
   useLinkAccount,
   useLinkChatbotAccount,
   useProvisionWebsiteWidget,
@@ -20,7 +21,15 @@ import { useUISound } from "@/modules/sound";
 import type { Issued } from "@/components/account-connect/issued";
 import { IssuedPanel } from "@/components/account-connect/issued-panel";
 import { XMarkMini } from "@medusajs/icons";
-import { Button, IconButton, Input, Label, Text, clx } from "@medusajs/ui";
+import {
+  Alert,
+  Button,
+  IconButton,
+  Input,
+  Label,
+  Text,
+  clx,
+} from "@medusajs/ui";
 import type { ChannelId } from "@repo/agent-blueprint";
 import type {
   AccountGetDetailResponseDto,
@@ -84,6 +93,7 @@ export function ChannelConnect({
   const { accounts: unlinkedAccounts } = useUnlinkAccounts();
 
   const linkAccount = useLinkAccount();
+  const channelQuota = useChannelQuota();
   const linkChatbotAccount = useLinkChatbotAccount(chatbotId);
   const unlinkChatbotAccount = useUnlinkChatbotAccount(chatbotId);
   const provisionWidget = useProvisionWebsiteWidget();
@@ -341,6 +351,13 @@ export function ChannelConnect({
 
   return (
     <div className="flex w-full flex-col gap-4">
+      {channelQuota.full && (
+        <Alert variant="warning">
+          {t("accounts.create.platform.limitReached", {
+            limit: channelQuota.limit,
+          })}
+        </Alert>
+      )}
       <div className="grid grid-cols-2 gap-2">
         {GRID_CHANNELS.map((channel) => {
           const connect = CHANNEL_CONNECT[channel];
@@ -357,7 +374,10 @@ export function ChannelConnect({
                 connect.kind === "comingSoon" ? selected : undefined
               }
               onClick={() => handleCardClick(channel)}
-              disabled={accountsLocked}
+              disabled={
+                accountsLocked ||
+                (channelQuota.full && connect.kind !== "comingSoon")
+              }
               className={clx(
                 "flex items-center gap-2 rounded-md border p-3 text-left transition-colors duration-150 ease-out",
                 "border-ui-border-base bg-ui-bg-base hover:bg-ui-bg-base-hover",
