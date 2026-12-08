@@ -90,6 +90,24 @@ describe('AnalyticsService', () => {
         );
     });
 
+    it('asks the database for a timezone only once', async () => {
+        repo.resolveTimezone.mockResolvedValue('Etc/GMT-9');
+        repo.customerTags.mockResolvedValue([]);
+        repo.customerTotals.mockResolvedValue({ total: 0, untagged: 0 });
+        repo.customersByChannel.mockResolvedValue([]);
+        repo.customersDaily.mockResolvedValue([]);
+
+        for (const range of [
+            ENUM_ANALYTICS_RANGE.DAYS_7,
+            ENUM_ANALYTICS_RANGE.DAYS_30,
+        ]) {
+            await service.getCustomers('ws-1', range, 'Asia/Tokyo', NOW);
+        }
+
+        expect(repo.resolveTimezone).toHaveBeenCalledTimes(1);
+        expect(repo.customersDaily.mock.calls[1][0].timezone).toBe('Etc/GMT-9');
+    });
+
     it('returns a cached section without querying', async () => {
         cache.get.mockResolvedValue({ generatedAt: 'cached' });
 

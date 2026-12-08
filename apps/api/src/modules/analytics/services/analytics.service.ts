@@ -1,9 +1,12 @@
 import { CACHE_MANAGER } from '@nestjs/cache-manager';
 import { Inject, Injectable } from '@nestjs/common';
 import { Cache } from 'cache-manager';
+import { TtlCache } from '@app/common/utils/ttl-cache.util';
 import {
     ANALYTICS_CACHE_TTL_MS,
     ANALYTICS_HANDOFF_REASONS,
+    ANALYTICS_TIMEZONE_CACHE_MAX_ENTRIES,
+    ANALYTICS_TIMEZONE_CACHE_TTL_MS,
     ANALYTICS_UNHAPPY_LIMIT,
     ENUM_ANALYTICS_RANGE,
 } from '../constants/analytics.constant';
@@ -49,6 +52,12 @@ type AnalyticsWindows = {
  */
 @Injectable()
 export class AnalyticsService {
+    // Postgres timezone name per browser timezone and UTC offset.
+    private readonly timezones = new TtlCache<string>(
+        ANALYTICS_TIMEZONE_CACHE_TTL_MS,
+        ANALYTICS_TIMEZONE_CACHE_MAX_ENTRIES
+    );
+
     constructor(
         private readonly analyticsRepository: AnalyticsRepository,
         @Inject(CACHE_MANAGER) private readonly cacheManager: Cache
@@ -302,6 +311,23 @@ export class AnalyticsService {
         return [...reasons.values()].sort((a, b) => b.count - a.count);
     }
 
+    private async resolveTimezone(timezone: string, now: Date) {
+        const offset = utcOffsetMinutes(timezone, now);
+        const key = `${timezone}:${offset}`;
+        const hit = this.timezones.get(key);
+
+        if (hit) return hit;
+
+        const name = await this.analyticsRepository.resolveTimezone(
+            timezone,
+            offset
+        );
+
+        this.timezones.set(key, name);
+
+        return name;
+    }
+
     private async cached<T>(
         section: string,
         workspaceId: string,
@@ -319,16 +345,16 @@ export class AnalyticsService {
             timezone,
             now
         );
-        const dbTimezone = await this.analyticsRepository.resolveTimezone(
-            timezone,
-            utcOffsetMinutes(timezone, now)
-        );
+
+        const dbTimezone = await this.resolveTimezone(timezone, now);
         const result = await compute({
             current: { workspaceId, timezone: dbTimezone, ...current },
             previous: { workspaceId, timezone: dbTimezone, ...previous },
             days,
         });
+
         await this.cacheManager.set(key, result, ANALYTICS_CACHE_TTL_MS);
+
         return result;
     }
 }

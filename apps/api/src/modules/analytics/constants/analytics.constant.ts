@@ -18,6 +18,13 @@ export const ANALYTICS_DEFAULT_TIMEZONE = 'Asia/Ho_Chi_Minh';
 /** Each section is cached this long per workspace, range and timezone. */
 export const ANALYTICS_CACHE_TTL_MS = 10 * 60 * 1000;
 
+/**
+ * Timezone names Postgres knows change only with a Postgres upgrade, and the
+ * lookup reads every zone file (10 to 70 ms), so each instance keeps them.
+ */
+export const ANALYTICS_TIMEZONE_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+export const ANALYTICS_TIMEZONE_CACHE_MAX_ENTRIES = 200;
+
 export const ANALYTICS_UNHAPPY_LIMIT = 5;
 
 /** Negative includes angry; complaint stays its own band. */
