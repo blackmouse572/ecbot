@@ -25,6 +25,7 @@ import { randomUUID } from 'crypto';
 import { DateTime } from 'luxon';
 import { IDatabaseFindAllOptions } from '@app/common/database/interfaces/database.interface';
 import {
+    ABANDONED_INTENT_REASON_PREFIX,
     ENUM_FOLLOWUP_PROCESS,
     ENUM_FOLLOWUP_SKIP_REASON,
     ENUM_FOLLOWUP_STATUS,
@@ -306,7 +307,9 @@ export class FollowupService {
         const conversation = await this.conversationService.findOneById(
             data.conversationId
         );
-        const skipReason = this.skipReasonFor(conversation);
+        const skipReason =
+            this.skipReasonFor(conversation) ??
+            (await this.nudgeAnsweredReason(followup, data.conversationId));
         if (skipReason) {
             return this.recordOutcome(followup, data.conversationId, {
                 status: ENUM_FOLLOWUP_STATUS.SKIPPED,
@@ -373,6 +376,25 @@ export class FollowupService {
         }
 
         return null;
+    }
+
+    /**
+     * A nudge the bot started itself (not one the agent scheduled with the
+     * customer) is moot once the customer writes again: the bot answers
+     * that message instead.
+     */
+    private async nudgeAnsweredReason(
+        followup: FollowupEntity | null,
+        conversationId: string
+    ): Promise<ENUM_FOLLOWUP_SKIP_REASON | null> {
+        if (!followup?.reason.startsWith(ABANDONED_INTENT_REASON_PREFIX)) {
+            return null;
+        }
+        const latest =
+            await this.messageRepository.findLatestInbound(conversationId);
+        return latest && latest.dateSent > followup.createdAt
+            ? ENUM_FOLLOWUP_SKIP_REASON.CUSTOMER_REPLIED
+            : null;
     }
 
     private async generateAndDeliver(

@@ -3411,6 +3411,22 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "string"
+        },
+        "abandoned_intent_followup": {
+          "name": "abandoned_intent_followup",
+          "type": "bool",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "true",
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "boolean"
         }
       },
       "name": "chatbots",

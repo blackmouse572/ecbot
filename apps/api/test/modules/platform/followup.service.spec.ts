@@ -353,6 +353,80 @@ describe('FollowupService', () => {
         ]);
     });
 
+    describe('a nudge to a customer who asked the price', () => {
+        const createdAt = new Date('2026-12-08T03:30:00Z');
+
+        function fireNudge(latestInboundAt: Date) {
+            const rows = [
+                followupRow({
+                    id: 'f-nudge',
+                    reason: 'abandoned_intent:pg-1',
+                    status: ENUM_FOLLOWUP_STATUS.SCHEDULED,
+                    createdAt,
+                }),
+            ];
+            const findLatestInbound = jest
+                .fn()
+                .mockResolvedValue({ dateSent: latestInboundAt });
+            const conversationService = {
+                findOneById: jest.fn().mockResolvedValue({
+                    id: 'conv-1',
+                    botEnabled: true,
+                    status: 'OPEN',
+                }),
+            };
+            const service = new FollowupService(
+                {} as any,
+                makeFollowupRepository(rows) as any,
+                {} as any,
+                {} as any,
+                { findLatestInbound } as any,
+                {} as any,
+                {} as any,
+                {} as any,
+                { get: jest.fn().mockReturnValue(conversationService) } as any,
+                {} as any,
+                {} as any,
+                {} as any
+            );
+            const recordOutcome = jest
+                .spyOn(service as any, 'recordOutcome')
+                .mockResolvedValue(undefined);
+            const deliver = jest
+                .spyOn(service as any, 'generateAndDeliver')
+                .mockResolvedValue(undefined);
+            return { service, recordOutcome, deliver };
+        }
+
+        it('is dropped once the customer wrote again', async () => {
+            const { service, recordOutcome, deliver } = fireNudge(
+                new Date('2026-12-08T05:00:00Z')
+            );
+
+            await service.fire({ ...jobData, followupId: 'f-nudge' });
+
+            expect(recordOutcome).toHaveBeenCalledWith(
+                expect.objectContaining({ id: 'f-nudge' }),
+                'conv-1',
+                {
+                    status: ENUM_FOLLOWUP_STATUS.SKIPPED,
+                    outcomeReason: ENUM_FOLLOWUP_SKIP_REASON.CUSTOMER_REPLIED,
+                }
+            );
+            expect(deliver).not.toHaveBeenCalled();
+        });
+
+        it('goes out while the customer stays quiet', async () => {
+            const { service, deliver } = fireNudge(
+                new Date('2026-12-08T03:00:00Z')
+            );
+
+            await service.fire({ ...jobData, followupId: 'f-nudge' });
+
+            expect(deliver).toHaveBeenCalled();
+        });
+    });
+
     it('skips a follow-up when replies are paused on the channel', async () => {
         const account = {
             id: 'acc-1',

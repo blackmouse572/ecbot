@@ -176,4 +176,40 @@ describe("MarketingOverview", () => {
 
     expect(screen.getAllByTestId("todo-skeleton")).toHaveLength(6);
   });
+
+  it("shows the bot's nudges to customers who asked the price", () => {
+    useMarketingOverview.mockReturnValueOnce({
+      overview: {
+        ...overview,
+        nudges: {
+          sent: 40,
+          sentPrevious: 30,
+          replied: 14,
+          repliedPrevious: 9,
+          orders: 5,
+          ordersPrevious: 2,
+          notNeeded: 11,
+          notNeededPrevious: 8,
+        },
+      },
+      isLoading: false,
+      isError: false,
+      error: null,
+    });
+    renderPage();
+
+    const nudges = within(screen.getByTestId("overview-nudges"));
+    expect(nudges.getByText("Bot tự nhắc khách hỏi giá")).toBeTruthy();
+    expect(nudges.getByText("Đã nhắc")).toBeTruthy();
+    expect(nudges.getByText("40")).toBeTruthy();
+    expect(nudges.getByText("Khách trả lời trong 24 giờ")).toBeTruthy();
+    expect(nudges.getByText("Đơn hoặc lịch hẹn sau khi nhắc")).toBeTruthy();
+    expect(nudges.getByText("Không cần nhắc nữa")).toBeTruthy();
+  });
+
+  it("hides the nudges when no agent has them on", () => {
+    renderPage();
+
+    expect(screen.queryByTestId("overview-nudges")).toBeNull();
+  });
 });

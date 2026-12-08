@@ -133,6 +133,17 @@ export class ChatbotCreateRequestDto {
     @IsOptionalNotNull()
     autoRead?: boolean;
 
+    @ApiProperty({
+        description:
+            'Nudge once, at a time the bot picks, a customer who asked the price and did not buy',
+        type: Boolean,
+        default: true,
+        required: false,
+    })
+    @IsBoolean()
+    @IsOptionalNotNull()
+    abandonedIntentFollowup?: boolean;
+
     @IsString()
     @IsEnum(ENUM_CHATBOT_LANGUAGE)
     @IsNotEmpty()

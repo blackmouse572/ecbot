@@ -18,6 +18,7 @@ export const createChatbotSchema = z.object({
   type: z.string().default("beauty"),
   autoRead: z.boolean().default(true),
   typingIndicator: z.boolean().default(true),
+  abandonedIntentFollowup: z.boolean().default(true),
   primaryLanguage: z
     .string()
     .min(1, t("errors.chatbot.primaryLanguageRequired"))

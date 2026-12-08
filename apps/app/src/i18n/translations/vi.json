@@ -1259,7 +1259,11 @@
       "followupRulesPlaceholder": "Ví dụ: Nhắc hẹn lại sau 24 giờ nếu khách hàng chưa phản hồi",
       "timezone": "Múi giờ",
       "timezoneHint": "Agent dùng múi giờ này để biết ngày giờ hiện tại, ví dụ để biết lúc nào cửa hàng đã đóng cửa.",
-      "timezoneDefault": "Mặc định (múi giờ hệ thống)"
+      "timezoneDefault": "Mặc định (múi giờ hệ thống)",
+      "abandonedIntentFollowup": {
+        "label": "Nhắc khách hỏi giá chưa mua",
+        "description": "Khách hỏi giá rồi im lặng thì bot tự chọn giờ nhắn lại một lần, trong giờ mở cửa. Không nhắn khi khách đã đặt, đã mua, đang được nhân viên hỗ trợ hoặc đã xin dừng."
+      }
     },
     "chat": {
       "heading": "Chat thử",
@@ -4277,6 +4281,14 @@
         "optOuts": "Dừng nhận tin",
         "paused": "Đang tạm ngưng",
         "pausedHint": "Tự nhận tin lại khi hết hạn"
+      },
+      "nudges": {
+        "title": "Bot tự nhắc khách hỏi giá",
+        "sent": "Đã nhắc",
+        "replied": "Khách trả lời trong 24 giờ",
+        "orders": "Đơn hoặc lịch hẹn sau khi nhắc",
+        "notNeeded": "Không cần nhắc nữa",
+        "notNeededHint": "Khách nhắn trước hoặc bot thấy không cần nhắn"
       }
     },
     "exclusion": {

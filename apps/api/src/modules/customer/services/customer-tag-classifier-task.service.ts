@@ -3,6 +3,7 @@ import { ENUM_CUSTOMER_TAG_EVENT_ACTOR } from '../enums/customer-tag.enum';
 import { HttpService } from '@nestjs/axios';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { ModuleRef } from '@nestjs/core';
 import * as Sentry from '@sentry/nestjs';
 import { firstValueFrom } from 'rxjs';
 import { ConversationRepository } from '@app/modules/conversation/repository/repositories/conversation.repository';
@@ -34,6 +35,7 @@ import {
     ENUM_AI_USAGE_SOURCE,
 } from '@app/app/ai-usage-meter.interface';
 import { parseWireTokenUsage } from '@app/modules/chatbot/interfaces/token-usage-wire.interface';
+import { AbandonedIntentFollowupService } from '@app/modules/platform/services/abandoned-intent-followup.service';
 
 interface IClassifierMessagePayload {
     role: 'user' | 'bot' | 'operator' | 'system';
@@ -60,6 +62,8 @@ interface IClassifierResponse {
     profile_summary?: string;
     marketing_signals?: ICustomerMarketingSignal[];
     purchases?: ICustomerPurchaseSignal[];
+    followup_hour?: number | null;
+    customer_upset?: boolean;
     usage?: unknown;
     model?: string;
 }
@@ -79,6 +83,8 @@ export class CustomerTagClassifierTaskService {
         private readonly marketingSignalService: CustomerMarketingSignalService,
         private readonly httpService: HttpService,
         private readonly configService: ConfigService,
+        // PlatformModule imports this module, so the nudge is looked up lazily.
+        private readonly moduleRef: ModuleRef,
         @Optional()
         @Inject(AI_USAGE_METER)
         private readonly meter?: AiUsageMeter
@@ -341,11 +347,25 @@ export class CustomerTagClassifierTaskService {
             toolCalls,
             result.purchases ?? []
         );
+        const nudge = await this.considerNudge({
+            conversationId,
+            customerId,
+            signals: result.marketing_signals ?? [],
+            messages: messages.map(m => ({
+                id: m.id,
+                dateSent: m.dateSent,
+                direction: m.direction,
+            })),
+            followupHour: result.followup_hour ?? null,
+            customerUpset: result.customer_upset ?? false,
+            purchases,
+        });
 
         this.logger.log(
             `classify done conv=${conversationId} customer=${customerId} ` +
                 `+${(result.tags_to_add ?? []).length}/-${(result.tags_to_remove ?? []).length} ` +
-                `summary=${summary ? 'yes' : 'no'} signals=${signals} purchases=${purchases}`
+                `summary=${summary ? 'yes' : 'no'} signals=${signals} purchases=${purchases} ` +
+                `nudge=${nudge ?? 'none'}`
         );
     }
 
@@ -415,6 +435,22 @@ export class CustomerTagClassifierTaskService {
             },
             result.marketing_signals ?? []
         );
+    }
+
+    // A failed nudge must not fail the tags, summary and labels above.
+    private async considerNudge(
+        input: Parameters<AbandonedIntentFollowupService['consider']>[0]
+    ): Promise<string | null> {
+        try {
+            return await this.moduleRef
+                .get(AbandonedIntentFollowupService, { strict: false })
+                .consider(input);
+        } catch (err) {
+            this.logger.warn(
+                `classify: nudge failed conv=${input.conversationId}: ${(err as Error).message}`
+            );
+            return null;
+        }
     }
 
     private async recordUsage(

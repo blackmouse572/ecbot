@@ -39,7 +39,9 @@ vi.mock("@repo/ui/common-components", async (importOriginal) => {
     await importOriginal<typeof import("@repo/ui/common-components")>();
   return {
     ...actual,
-    SwitchBox: () => <div data-testid="switch-box" />,
+    SwitchBox: ({ name }: { name: string }) => (
+      <div data-testid={`switch-box-${name}`} />
+    ),
     SingleAccordion: {
       Root: ({ children }: { children: React.ReactNode }) => <>{children}</>,
       Item: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -96,6 +98,16 @@ describe("ChatbotSettingsFields", () => {
       ],
       isLoading: false,
     } as A);
+
+  it("offers the asked-price nudge as a switch, on for a new agent", () => {
+    twoModels();
+    renderForm();
+
+    expect(
+      screen.getByTestId("switch-box-abandonedIntentFollowup"),
+    ).toBeInTheDocument();
+    expect(CHATBOT_FORM_DEFAULTS.abandonedIntentFollowup).toBe(true);
+  });
 
   it("lists models in one group per provider", async () => {
     twoModels();

@@ -35,6 +35,7 @@ import { ActionRouter } from './services/action-router.service';
 import { InboundReconciliationScheduler } from './schedulers/inbound-reconciliation.scheduler';
 import { ReplyMissedAlertService } from './services/reply-missed-alert.service';
 import { FollowupService } from './services/followup.service';
+import { AbandonedIntentFollowupService } from './services/abandoned-intent-followup.service';
 import { PlatformRepositoryModule } from './repository/platform.repository.module';
 import { ApiChannelCallbackService } from './services/api-channel-callback.service';
 import { ChannelRateLimitService } from './services/channel-rate-limit.service';
@@ -113,6 +114,7 @@ const ADAPTERS = [
         MessageProcessorService,
         ActionRouter,
         FollowupService,
+        AbandonedIntentFollowupService,
         HistoryImportService,
     ],
     exports: [

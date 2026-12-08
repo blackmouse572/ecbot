@@ -113,6 +113,16 @@ export class ChatbotListResponseDto extends DatabaseDto {
     autoRead: boolean = true;
 
     @ApiProperty({
+        description:
+            'Nudge once, at a time the bot picks, a customer who asked the price and did not buy',
+        type: Boolean,
+        default: true,
+    })
+    @IsBoolean()
+    @Expose()
+    abandonedIntentFollowup: boolean = true;
+
+    @ApiProperty({
         description: 'Primary language for the chatbot',
         example: ENUM_CHATBOT_LANGUAGE.EN,
         enum: ENUM_CHATBOT_LANGUAGE,

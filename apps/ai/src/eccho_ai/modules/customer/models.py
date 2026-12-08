@@ -148,6 +148,21 @@ class ClassifyResponse(BaseModel):
         default_factory=list,
         description="Tool calls that placed a booking or an order for the customer.",
     )
+    followup_hour: int | None = Field(
+        default=None,
+        description=(
+            "Hour of day (0-23) the customer said they would come back to a "
+            "product they asked about, or null."
+        ),
+    )
+
+    @field_validator("followup_hour", mode="before")
+    @classmethod
+    def _drop_bad_hour(cls, value: object) -> object:
+        # A wrong hour costs only itself: apps/api then picks the time.
+        if isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= 23:
+            return value
+        return None
 
     @field_validator("marketing_signals", "purchases", mode="before")
     @classmethod
@@ -179,5 +194,7 @@ class ClassifyResult(ClassifyResponse):
     apps/api to meter. Kept off `ClassifyResponse` so the LLM never sees it."""
 
     marketing_signals: list[MarketingSignalResult] = Field(default_factory=list)
+    # The customer was unhappy in a message: apps/api sends them no nudge.
+    customer_upset: bool = False
     usage: TokenUsage | None = None
     model: str | None = None

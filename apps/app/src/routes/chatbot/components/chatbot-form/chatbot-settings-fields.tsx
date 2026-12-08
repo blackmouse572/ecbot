@@ -89,6 +89,12 @@ export function ChatbotSettingsFields() {
           </Form.Item>
         )}
       />
+      <SwitchBox
+        label={t("chatbot.create.abandonedIntentFollowup.label")}
+        description={t("chatbot.create.abandonedIntentFollowup.description")}
+        control={control}
+        name="abandonedIntentFollowup"
+      />
 
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <SwitchBox

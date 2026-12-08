@@ -64,6 +64,9 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         snapshotKey,
     });
 
+    const nudge = { consider: jest.fn() };
+    const moduleRef = { get: jest.fn(() => nudge) };
+
     function liveConversation(overrides: Partial<any> = {}) {
         return {
             id: 'conv-1',
@@ -104,6 +107,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         marketingSignalService.apply.mockResolvedValue(0);
         marketingSignalService.listToolCalls.mockResolvedValue([]);
         marketingSignalService.applyPurchases.mockResolvedValue(0);
+        nudge.consider.mockResolvedValue(null);
         httpService.post.mockReturnValue(
             classifierResponse({
                 tags_to_add: [],
@@ -120,8 +124,44 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
             classifierService as any,
             marketingSignalService as any,
             httpService as any,
-            configService as any
+            configService as any,
+            moduleRef as any
         );
+    });
+
+    it('hands what it found to the "asked price, didn\'t buy" nudge', async () => {
+        const signal = { kind: 'asked_price', message_index: 0 };
+        httpService.post.mockReturnValue(
+            classifierResponse({
+                marketing_signals: [signal],
+                followup_hour: 20,
+                customer_upset: false,
+            })
+        );
+        marketingSignalService.applyPurchases.mockResolvedValue(1);
+
+        await service.handle(dto() as any, 0);
+
+        expect(nudge.consider).toHaveBeenCalledWith({
+            conversationId: 'conv-1',
+            customerId: 'cust-1',
+            signals: [signal],
+            messages: [
+                expect.objectContaining({
+                    direction: ENUM_MESSAGE_DIRECTION.INBOUND,
+                }),
+            ],
+            followupHour: 20,
+            customerUpset: false,
+            purchases: 1,
+        });
+    });
+
+    it('keeps the tags and labels when the nudge fails', async () => {
+        nudge.consider.mockRejectedValue(new Error('boom'));
+
+        await expect(service.handle(dto() as any, 0)).resolves.toBeUndefined();
+        expect(marketingSignalService.apply).toHaveBeenCalled();
     });
 
     it('sends the GCP ID token and internal token headers on the classify call', async () => {
@@ -653,6 +693,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
                 marketingSignalService as any,
                 httpService as any,
                 configService as any,
+                moduleRef as any,
                 meter as any
             );
         });
