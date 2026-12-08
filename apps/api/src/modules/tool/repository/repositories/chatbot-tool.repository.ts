@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManager, EntityRepository } from '@mikro-orm/postgresql';
 import { ChatbotToolEntity } from 'src/modules/tool/repository/entities/chatbot-tool.entity';
+import { ChatbotEntity } from 'src/modules/chatbot/repository/entities/chatbot.entity';
 
 @Injectable()
 export class ChatbotToolRepository extends EntityRepository<ChatbotToolEntity> {
@@ -52,14 +53,29 @@ export class ChatbotToolRepository extends EntityRepository<ChatbotToolEntity> {
     }
 
     /** The live agents that have the tool turned on. */
-    async findEnabledChatbotIdsByToolId(toolId: string): Promise<string[]> {
+    async findEnabledChatbotIdsByToolId(
+        toolId: string,
+        workspaceId: string
+    ): Promise<string[]> {
         const rows = await this.find({
             tool: { id: toolId },
             enabled: true,
             deleted: false,
-            chatbot: { deleted: false },
+            chatbot: { deleted: false, workspace: { id: workspaceId } },
         });
         return rows.map(row => row.chatbot.id);
+    }
+
+    async isChatbotInWorkspace(
+        chatbotId: string,
+        workspaceId: string
+    ): Promise<boolean> {
+        const count = await this.getEntityManager().count(ChatbotEntity, {
+            id: chatbotId,
+            workspace: { id: workspaceId },
+            deleted: false,
+        });
+        return count > 0;
     }
 
     /** Every chatbot the tool is linked to, enabled or not. */

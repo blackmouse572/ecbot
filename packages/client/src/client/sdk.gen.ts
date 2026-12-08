@@ -4660,7 +4660,7 @@ export const toolWorkspaceControllerActivityV1 = <ThrowOnError extends boolean =
 });
 
 /**
- * a tool's runs, newest first, without their output
+ * a tool's runs, newest first, with input and output
  */
 export const toolWorkspaceControllerRunsV1 = <ThrowOnError extends boolean = false>(options: Options<ToolWorkspaceControllerRunsV1Data, ThrowOnError>): RequestResult<ToolWorkspaceControllerRunsV1Responses, ToolWorkspaceControllerRunsV1Errors, ThrowOnError> => (options.client ?? client).get<ToolWorkspaceControllerRunsV1Responses, ToolWorkspaceControllerRunsV1Errors, ThrowOnError>({
     responseType: 'json',

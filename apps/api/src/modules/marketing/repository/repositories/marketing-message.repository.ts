@@ -339,7 +339,10 @@ export class MarketingMessageRepository extends DatabaseRepository<MarketingMess
         sendIds: string[]
     ): Promise<Map<string, IMarketingSendStats>> {
         if (!sendIds.length) return new Map();
-        const rows: (Record<keyof IMarketingSendStats, string | null> & {
+        const rows: (Record<
+            Exclude<keyof IMarketingSendStats, 'inProgress'>,
+            string | null
+        > & {
             send_id: string;
             last_sent_at: Date | null;
             opted_out: string;
@@ -372,6 +375,8 @@ export class MarketingMessageRepository extends DatabaseRepository<MarketingMess
                     ordered: Number(row.ordered),
                     revenue: Number(row.revenue),
                     optedOut: Number(row.opted_out),
+                    // Journeys, not messages: the send service fills it in.
+                    inProgress: 0,
                     lastSentAt: row.last_sent_at
                         ? new Date(row.last_sent_at)
                         : null,

@@ -243,7 +243,14 @@ export class FollowupService {
     ): Promise<FollowupEntity[]> {
         return this.followupRepository.find(
             { deletedAt: null, ...find },
-            { ...options, populate: ['chatbot.workspace', 'conversation'] }
+            {
+                ...options,
+                populate: [
+                    'chatbot.workspace',
+                    'conversation',
+                    'conversation.account',
+                ],
+            }
         );
     }
 

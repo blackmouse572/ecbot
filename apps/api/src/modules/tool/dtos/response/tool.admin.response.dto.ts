@@ -15,7 +15,7 @@ export class ToolAdminWorkspaceResponseDto {
 
 export class ToolInvocationStatsResponseDto {
     @Expose()
-    @ApiProperty({ description: 'Invocations kept in the log (30 days)' })
+    @ApiProperty({ description: 'Invocations in the period' })
     total!: number;
 
     @Expose()

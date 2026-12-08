@@ -8,14 +8,9 @@ import { Accordion } from "radix-ui";
 import { useEffect, useRef, type FC, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { TOOL_RUN_STATUS } from "./tool-run-status";
 import { toolRunSeconds } from "./tool-run-text";
 import { ToolRunValue } from "./tool-run-value";
-
-const STATUS = {
-  SUCCESS: { color: "green", label: "success" },
-  ERROR: { color: "red", label: "error" },
-  TIMEOUT: { color: "orange", label: "timeout" },
-} as const;
 
 type Props = {
   run: ToolRunResponseDto;
@@ -32,7 +27,7 @@ export const ToolRunItem: FC<Props> = ({ run, title, focused }) => {
   const { getFullDate } = useDate();
   const { workspaceSlug } = useWorkspaceParams();
   const ref = useRef<HTMLDivElement>(null);
-  const status = STATUS[run.status];
+  const status = TOOL_RUN_STATUS[run.status];
 
   useEffect(() => {
     if (focused) ref.current?.scrollIntoView?.({ block: "nearest" });
@@ -43,7 +38,7 @@ export const ToolRunItem: FC<Props> = ({ run, title, focused }) => {
       <Accordion.Header>
         <Accordion.Trigger className="hover:bg-ui-bg-base-hover focus-visible:bg-ui-bg-base-hover flex w-full items-center gap-x-3 px-6 py-3 text-left outline-none">
           <StatusBadge color={status.color} className="shrink-0">
-            {t(`tools.test.result.${status.label}`)}
+            {t(status.label)}
           </StatusBadge>
           <div className="flex min-w-0 flex-1 flex-col">
             <div className="txt-compact-small-plus text-ui-fg-base min-w-0 truncate">

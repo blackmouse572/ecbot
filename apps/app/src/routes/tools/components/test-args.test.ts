@@ -42,6 +42,17 @@ describe("testFields", () => {
       { key: "shop", type: "string", description: "", required: true },
     ]);
   });
+
+  // The address can't be called with "{code}" left in it.
+  it("makes a step-2 field required when the URL uses it", () => {
+    const rows = [
+      { key: "code", type: "string", description: "Mã đơn" },
+    ] as never;
+
+    expect(testFields(rows, "https://api.lumi.vn/orders/{code}")).toEqual([
+      { key: "code", type: "string", description: "Mã đơn", required: true },
+    ]);
+  });
 });
 
 describe("fieldTestArgs", () => {

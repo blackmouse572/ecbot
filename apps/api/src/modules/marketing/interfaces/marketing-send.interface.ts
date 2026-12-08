@@ -82,6 +82,8 @@ export interface IMarketingSendStats {
     revenue: number;
     /** Customers who opted out after their offer. */
     optedOut: number;
+    /** Customers still going through the send's steps. */
+    inProgress: number;
     lastSentAt: Date | null;
 }
 

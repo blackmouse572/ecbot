@@ -65,16 +65,17 @@ export const sendStatus = (send: {
   send.mode === "ONCE" ? "ONCE" : send.active ? "ACTIVE" : "OFF";
 
 /**
- * Where a send stands on the Chiến dịch list: a one-off send is going out,
- * done, or done with failed offers; an auto-send runs or is stopped.
+ * Where a send stands on the Chiến dịch list: a one-off send is going out
+ * (offers waiting, or customers still in its steps), done, or done with
+ * failed offers; an auto-send runs or is stopped.
  */
 export const sendState = (send: {
   mode: "ONCE" | "AUTO";
   active: boolean;
-  stats: { queued: number; failed: number };
+  stats: { queued: number; failed: number; inProgress: number };
 }): keyof typeof MARKETING_SEND_STATE_COLOR => {
   if (send.mode === "AUTO") return send.active ? "RUNNING" : "STOPPED";
-  if (send.stats.queued > 0) return "SENDING";
+  if (send.stats.queued > 0 || send.stats.inProgress > 0) return "SENDING";
   return send.stats.failed > 0 ? "FAILED" : "DONE";
 };
 

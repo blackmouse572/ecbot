@@ -3370,6 +3370,7 @@
       "argsLabel": "Tham số yêu cầu (JSON)",
       "runButton": "Chạy thử",
       "invalidJson": "JSON không hợp lệ",
+      "missingInJson": "Thêm {{names}} vào JSON, địa chỉ cần giá trị này.",
       "result": {
         "success": "Thành công",
         "error": "Lỗi",

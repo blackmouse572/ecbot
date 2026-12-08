@@ -550,6 +550,9 @@ describe('ToolService', () => {
                 new Date('2026-11-30T00:00:00Z')
             );
             expect(activity.stats).toMatchObject({ total: 41, error: 1 });
+            expect(
+                mockChatbotTool.findEnabledChatbotIdsByToolId
+            ).toHaveBeenCalledWith('t-1', 'ws-1');
             expect(activity.chatbotIds).toEqual(['c-1']);
             jest.useRealTimers();
         });

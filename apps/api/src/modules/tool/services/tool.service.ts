@@ -369,12 +369,6 @@ export class ToolService {
         return tool;
     }
 
-    /**
-     * Returns the most recent tool invocations for a chatbot, ordered by
-     * createdAt DESC. The workspace boundary is enforced by the workspace
-     * policy decorator on the controller; this method trusts that and
-     * delegates straight to the repository.
-     */
     /** One page of an agent's tool runs; none outside the workspace. */
     async listInvocations(
         workspaceId: string,
@@ -554,7 +548,10 @@ export class ToolService {
         await this.getOne(workspaceId, toolId);
         const [stats, chatbotIds] = await Promise.all([
             this.getInvocationStats(toolId, TOOL_ACTIVITY_DAYS),
-            this.chatbotToolRepo.findEnabledChatbotIdsByToolId(toolId),
+            this.chatbotToolRepo.findEnabledChatbotIdsByToolId(
+                toolId,
+                workspaceId
+            ),
         ]);
         return plainToInstance(
             ToolActivityResponseDto,

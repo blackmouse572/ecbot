@@ -298,7 +298,12 @@ describe('FollowupService admin', () => {
             {
                 limit: 20,
                 offset: 0,
-                populate: ['chatbot.workspace', 'conversation'],
+                // The row's channel comes from the conversation's account.
+                populate: [
+                    'chatbot.workspace',
+                    'conversation',
+                    'conversation.account',
+                ],
             }
         );
         await expect(service.getTotalForAdmin({})).resolves.toBe(1);

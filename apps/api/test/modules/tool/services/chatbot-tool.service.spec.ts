@@ -22,6 +22,7 @@ describe('ChatbotToolService', () => {
         create: jest.fn(data => Object.assign(new ChatbotToolEntity(), data)),
         findOneByChatbotAndTool: jest.fn(),
         findEnabledByChatbotIdAnyWorkspace: jest.fn(),
+        isChatbotInWorkspace: jest.fn(),
     };
     const mockToolRepo: any = {
         findOneInWorkspace: jest.fn(),
@@ -29,6 +30,7 @@ describe('ChatbotToolService', () => {
 
     beforeEach(async () => {
         jest.clearAllMocks();
+        mockChatbotToolRepo.isChatbotInWorkspace.mockResolvedValue(true);
         const mod = await Test.createTestingModule({
             providers: [
                 ChatbotToolService,
@@ -228,6 +230,48 @@ describe('ChatbotToolService', () => {
                     enabledActions: ['x'],
                 })
             ).rejects.toBeInstanceOf(NotFoundException);
+        });
+    });
+
+    // The route's workspace guard covers the workspace, not the chatbot id in
+    // the path: a member must not link their tool to another workspace's agent.
+    describe('a chatbot from another workspace', () => {
+        beforeEach(() => {
+            mockToolRepo.findOneInWorkspace.mockResolvedValue({
+                id: 't-1',
+                status: ENUM_TOOL_STATUS.ACTIVE,
+            });
+            mockChatbotToolRepo.findOneByChatbotAndTool.mockResolvedValue(
+                Object.assign(new ChatbotToolEntity(), { enabled: true })
+            );
+            mockChatbotToolRepo.isChatbotInWorkspace.mockResolvedValue(false);
+        });
+
+        it('cannot get the tool turned on', async () => {
+            await expect(
+                svc.enable('ws-1', 'cb-other', 't-1', {})
+            ).rejects.toBeInstanceOf(NotFoundException);
+            expect(
+                mockChatbotToolRepo.isChatbotInWorkspace
+            ).toHaveBeenCalledWith('cb-other', 'ws-1');
+            expect(mockChatbotToolRepo.create).not.toHaveBeenCalled();
+            expect(mockEm.flush).not.toHaveBeenCalled();
+        });
+
+        it('cannot get the tool turned off', async () => {
+            await expect(
+                svc.disable('ws-1', 'cb-other', 't-1')
+            ).rejects.toBeInstanceOf(NotFoundException);
+            expect(mockEm.removeAndFlush).not.toHaveBeenCalled();
+        });
+
+        it('cannot have its actions changed', async () => {
+            await expect(
+                svc.updateActions('ws-1', 'cb-other', 't-1', {
+                    enabledActions: ['x'],
+                })
+            ).rejects.toBeInstanceOf(NotFoundException);
+            expect(mockEm.flush).not.toHaveBeenCalled();
         });
     });
 });

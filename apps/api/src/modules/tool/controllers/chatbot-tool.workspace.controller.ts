@@ -6,7 +6,6 @@ import {
     Param,
     Patch,
     Post,
-    Query,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ENUM_ACTIVITY_ACTION } from '@app/modules/activity/enums/activity.enum';

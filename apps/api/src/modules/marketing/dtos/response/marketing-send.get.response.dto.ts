@@ -22,6 +22,12 @@ export class MarketingSendStatsDto {
     queued: number;
 
     @Expose()
+    @ApiProperty({
+        description: 'Customers still going through the send steps',
+    })
+    inProgress: number;
+
+    @Expose()
     @ApiProperty()
     sent: number;
 

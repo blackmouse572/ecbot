@@ -1,22 +1,11 @@
 import type { ToolTestResult } from "@/hooks/api/tools";
+import { TOOL_RUN_STATUS } from "@/components/tool-runs/tool-run-status";
 import { toolRunSeconds } from "@/components/tool-runs/tool-run-text";
 import { valueCode } from "@/utils/value-code";
 import { Container, Heading, StatusBadge, Text } from "@medusajs/ui";
 import { CodeView } from "@repo/ui/components";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
-
-const STATUS_COLOR = {
-  SUCCESS: "green",
-  TIMEOUT: "orange",
-  ERROR: "red",
-} as const;
-
-const STATUS_LABEL = {
-  SUCCESS: "tools.test.result.success",
-  TIMEOUT: "tools.test.result.timeout",
-  ERROR: "tools.test.result.error",
-} as const;
 
 /** What the last test run returned, beside the boxes that sent it. */
 export const ToolTestResultCard: FC<{ result: ToolTestResult | null }> = ({
@@ -30,8 +19,8 @@ export const ToolTestResultCard: FC<{ result: ToolTestResult | null }> = ({
         <Heading level="h3">{t("tools.test.resultTitle")}</Heading>
         {result && (
           <div className="flex items-center gap-x-2">
-            <StatusBadge color={STATUS_COLOR[result.status]}>
-              {t(STATUS_LABEL[result.status])}
+            <StatusBadge color={TOOL_RUN_STATUS[result.status].color}>
+              {t(TOOL_RUN_STATUS[result.status].label)}
             </StatusBadge>
             <Text size="xsmall" className="text-ui-fg-muted">
               {t("tools.test.result.seconds", {

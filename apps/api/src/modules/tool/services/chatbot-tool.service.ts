@@ -33,6 +33,7 @@ export class ChatbotToolService {
             workspaceId
         );
         if (!tool) throw new NotFoundException('tool.get.error.notFound');
+        await this.assertChatbotInWorkspace(chatbotId, workspaceId);
         if (tool.status !== ENUM_TOOL_STATUS.ACTIVE) {
             throw new BadRequestException('tool.enable.error.notActive');
         }
@@ -72,6 +73,7 @@ export class ChatbotToolService {
             workspaceId
         );
         if (!tool) throw new NotFoundException('tool.get.error.notFound');
+        await this.assertChatbotInWorkspace(chatbotId, workspaceId);
 
         const row = await this.chatbotToolRepo.findOneByChatbotAndTool(
             chatbotId,
@@ -127,6 +129,7 @@ export class ChatbotToolService {
             workspaceId
         );
         if (!tool) throw new NotFoundException('tool.get.error.notFound');
+        await this.assertChatbotInWorkspace(chatbotId, workspaceId);
 
         const row = await this.chatbotToolRepo.findOneByChatbotAndTool(
             chatbotId,
@@ -137,5 +140,17 @@ export class ChatbotToolService {
         await this.chatbotToolRepo.getEntityManager().flush();
         await this.chatbotCacheService.invalidate(chatbotId);
         return row;
+    }
+
+    /** The route guard covers the workspace, not the chatbot id in the path. */
+    private async assertChatbotInWorkspace(
+        chatbotId: string,
+        workspaceId: string
+    ): Promise<void> {
+        const found = await this.chatbotToolRepo.isChatbotInWorkspace(
+            chatbotId,
+            workspaceId
+        );
+        if (!found) throw new NotFoundException('chatbot.error.notFound');
     }
 }
