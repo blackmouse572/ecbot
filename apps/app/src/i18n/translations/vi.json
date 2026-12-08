@@ -712,6 +712,7 @@
       "acceptTerms": "Khi liên kết tài khoản, bạn đồng ý với <terms>Điều khoản dịch vụ</terms> và <privacy>Chính sách quyền riêng tư</privacy> của chúng tôi.",
       "error": "Đã xảy ra lỗi khi liên kết tài khoản của bạn. {{error}}",
       "invalidState": "Không thể xác minh yêu cầu liên kết này. Vui lòng thử liên kết tài khoản lại nhé!",
+      "callbackDone": "Bạn có thể đóng cửa sổ này và quay lại Ecbot.",
       "success": {
         "title": "Liên kết tài khoản thành công! 🎊",
         "description": "Tài khoản của bạn đã được liên kết thành công.",

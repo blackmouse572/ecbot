@@ -347,6 +347,31 @@ describe("ChannelConnect", () => {
     ).toBeEnabled();
   });
 
+  // Instagram's login cuts the popup off, so it can look closed before the
+  // result arrives.
+  it("still links when the result arrives after the popup looked closed", async () => {
+    linkAccount.mockResolvedValue({
+      data: {
+        data: { id: "acc-ig", name: "Shop IG", type: "INSTAGRAM_ACCOUNT" },
+      },
+    });
+    const user = userEvent.setup();
+    renderConnect();
+    await user.click(screen.getByText("agentBuilder.channels.instagram"));
+
+    act(() => oAuthHandlers.INSTAGRAM_ACCOUNT.onClosed?.());
+    await act(async () => {
+      await oAuthHandlers.INSTAGRAM_ACCOUNT.onSuccess?.({ code: "auth-code" });
+    });
+
+    expect(linkAccount).toHaveBeenCalledWith(
+      expect.objectContaining({
+        code: "auth-code",
+        platform: "INSTAGRAM_ACCOUNT",
+      }),
+    );
+  });
+
   it("disables the other OAuth card while one OAuth flow is pending", async () => {
     const user = userEvent.setup();
     renderConnect();

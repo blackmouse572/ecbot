@@ -895,9 +895,10 @@ function getRouteMaps(): RouteObject[] {
       // OAuth popup callback — opened in a fresh window/tab that doesn't
       // share the in-memory access token with the opener, so it must not
       // sit behind ProtectedRoute. It only reads code/error from the query
-      // and postMessages back to window.opener (see account-callback.tsx).
+      // and reports them to the opener tab (see account-callback.tsx).
       path: ROUTES.AccountCallback,
       handle: { private: true },
+      ErrorBoundary: ErrorBoundary,
       lazy: () => import("./accounts/account-callback"),
     },
     // Onboard routes

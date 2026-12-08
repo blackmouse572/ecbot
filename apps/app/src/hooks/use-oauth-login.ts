@@ -3,6 +3,10 @@ import {
   analyticsChannel,
   type ClientConnectFailureReason,
 } from "@/analytics/analytics-events";
+import {
+  OAUTH_RESULT_CHANNEL,
+  type OAuthResultMessage,
+} from "@/libs/oauth-result";
 import { useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -203,12 +207,15 @@ export function useOAuthLogin(
   // `closed` detected afterwards (the popup closing itself, or the person
   // closing it after seeing a result) is never reported as `onClosed` too.
   const settledRef = useRef(false);
+  const stopWaitingForFocusRef = useRef<(() => void) | null>(null);
 
   const stopPolling = useCallback(() => {
     if (pollRef.current !== null) {
       window.clearInterval(pollRef.current);
       pollRef.current = null;
     }
+    stopWaitingForFocusRef.current?.();
+    stopWaitingForFocusRef.current = null;
   }, []);
 
   const handleLinkClick = useCallback(() => {
@@ -247,19 +254,26 @@ export function useOAuthLogin(
 
     stopPolling();
     settledRef.current = false;
-    pollRef.current = window.setInterval(() => {
-      if (!popup.closed) return;
+    const reportClosed = () => {
       stopPolling();
       if (!settledRef.current) handlers.current.onClosed?.();
+    };
+    pollRef.current = window.setInterval(() => {
+      if (!popup.closed) return;
+      // A login page that cuts the popup off from this tab (Instagram) makes
+      // it look closed while the person is still signing in there. A popup
+      // they really closed hands focus back to this tab.
+      if (document.hasFocus()) return reportClosed();
+      stopPolling();
+      window.addEventListener("focus", reportClosed, { once: true });
+      stopWaitingForFocusRef.current = () =>
+        window.removeEventListener("focus", reportClosed);
     }, POPUP_POLL_MS);
   }, [platform, publish, stopPolling]);
 
   useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin) return;
-
-      const { data } = event;
-      if (data.type === "oauth-success") {
+    const handleResult = (data: OAuthResultMessage) => {
+      if (data?.type === "oauth-success") {
         settledRef.current = true;
         stopPolling();
         if (STATEFUL_PLATFORMS.has(platform)) {
@@ -273,17 +287,34 @@ export function useOAuthLogin(
           }
         }
         handlers.current.onSuccess?.(data.payload);
-      } else if (data.type === "oauth-error") {
+      } else if (data?.type === "oauth-error") {
         settledRef.current = true;
         stopPolling();
+        sessionStorage.removeItem(oauthStateKey(platform));
         connectFailed(platform, "auth_denied");
         handlers.current.onError?.(data.payload?.error ?? "Unknown error");
+      }
+    };
+
+    const handleMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin) return;
+      handleResult(event.data);
+    };
+    // Same-site only by design, so no origin to check. Every ecbot tab and
+    // every mounted hook hears it: act only on the result that carries the
+    // state this hook stored for its own click.
+    const channel = new BroadcastChannel(OAUTH_RESULT_CHANNEL);
+    channel.onmessage = (event: MessageEvent<OAuthResultMessage>) => {
+      const expected = sessionStorage.getItem(oauthStateKey(platform));
+      if (expected && event.data?.payload?.state === expected) {
+        handleResult(event.data);
       }
     };
 
     window.addEventListener("message", handleMessage);
     return () => {
       window.removeEventListener("message", handleMessage);
+      channel.close();
       stopPolling();
     };
   }, [platform, stopPolling, t]);
