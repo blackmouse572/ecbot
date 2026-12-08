@@ -77,16 +77,36 @@ export class McpDiscoveryService {
         }
     }
 
-    /** Egress fetch that also stops when `signal` aborts. */
-    private fetchWith(signal?: AbortSignal): typeof fetch {
+    /**
+     * Egress fetch that also stops when `signal` aborts. A query-placed key
+     * is put back on every request to the tool's own server: the SSE
+     * transport posts to an endpoint the server names, which drops the
+     * query the connection URL carried.
+     */
+    private fetchWith(
+        signal?: AbortSignal,
+        queryKey?: { origin: string; name: string; value: string }
+    ): typeof fetch {
         return ((input: string | URL | Request, init?: RequestInit) =>
-            this.egress.fetch(input as string | URL, {
+            this.egress.fetch(this.withQueryKey(input, queryKey), {
                 ...init,
                 signal:
                     signal && init?.signal
                         ? AbortSignal.any([signal, init.signal])
                         : (signal ?? init?.signal),
             })) as typeof fetch;
+    }
+
+    private withQueryKey(
+        input: string | URL | Request,
+        queryKey?: { origin: string; name: string; value: string }
+    ): string | URL {
+        const target = input instanceof Request ? input.url : input;
+        if (!queryKey) return target;
+        const url = new URL(target);
+        if (url.origin !== queryKey.origin) return target;
+        url.searchParams.set(queryKey.name, queryKey.value);
+        return url;
     }
 
     async connect(tool: ToolEntity, signal?: AbortSignal): Promise<Client> {
@@ -96,6 +116,8 @@ export class McpDiscoveryService {
 
         const url = new URL(tool.mcpServerUrl);
         const headers: Record<string, string> = {};
+        let queryKey:
+            { origin: string; name: string; value: string } | undefined;
 
         if (tool.mcpProvider === ENUM_MCP_PROVIDER.COMPOSIO) {
             const apiKey = this.cfg.get<string>('composio.apiKey');
@@ -128,10 +150,12 @@ export class McpDiscoveryService {
                 headers['Authorization'] = `Bearer ${plain}`;
             } else if (tool.mcpAuth.type === 'api_key') {
                 if (tool.mcpAuth.placement === 'query') {
-                    url.searchParams.set(
-                        tool.mcpAuth.paramName || 'api_key',
-                        plain
-                    );
+                    queryKey = {
+                        origin: url.origin,
+                        name: tool.mcpAuth.paramName || 'api_key',
+                        value: plain,
+                    };
+                    url.searchParams.set(queryKey.name, plain);
                 } else {
                     headers[tool.mcpAuth.paramName ?? 'X-API-Key'] = plain;
                 }
@@ -151,7 +175,7 @@ export class McpDiscoveryService {
         try {
             const transport = new StreamableHTTPClientTransport(url, {
                 requestInit: { headers },
-                fetch: this.fetchWith(signal),
+                fetch: this.fetchWith(signal, queryKey),
             });
             const client = new Client(
                 { name: 'eccho', version: '1.0.0' },
@@ -169,7 +193,7 @@ export class McpDiscoveryService {
             await import('@modelcontextprotocol/sdk/client/sse.js');
         const sseTransport = new SSEClientTransport(url, {
             requestInit: { headers },
-            fetch: this.fetchWith(signal),
+            fetch: this.fetchWith(signal, queryKey),
         });
         const client = new Client(
             { name: 'eccho', version: '1.0.0' },

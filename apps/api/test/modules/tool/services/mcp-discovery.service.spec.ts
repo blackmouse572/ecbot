@@ -242,6 +242,37 @@ describe('McpDiscoveryService', () => {
         expect((url as URL).searchParams.get('api_key')).toBe('plain:enc-key');
     });
 
+    it('keeps the query key on later requests to the same server, like an SSE message endpoint', async () => {
+        clientMocks.listTools.mockResolvedValue({ tools: [] });
+        const egress = (svc as any).egress as HelperEgressService;
+        const egressFetch = jest
+            .spyOn(egress, 'fetch')
+            .mockResolvedValue(new Response('ok'));
+        await svc.discover(
+            makeTool({
+                mcpAuth: {
+                    type: 'api_key',
+                    placement: 'query',
+                    paramName: 'key',
+                },
+                mcpCredential: 'enc-key',
+            })
+        );
+        const [, opts] =
+            transportMocks.StreamableHTTPClientTransport.mock.calls[0];
+        const transportFetch = (opts as any).fetch as typeof fetch;
+
+        await transportFetch(
+            new URL('https://mcp.example.com/messages?session_id=s1')
+        );
+        await transportFetch('https://other.example.com/hook');
+
+        const sent = egressFetch.mock.calls.map(([u]) => new URL(String(u)));
+        expect(sent[0].searchParams.get('key')).toBe('plain:enc-key');
+        expect(sent[0].searchParams.get('session_id')).toBe('s1');
+        expect(sent[1].searchParams.has('key')).toBe(false);
+    });
+
     it('omits Authorization header when mcpAuth.type === "none" or undefined', async () => {
         clientMocks.listTools.mockResolvedValue({ tools: [] });
 
