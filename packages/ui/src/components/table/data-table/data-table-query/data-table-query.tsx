@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Filter } from "..";
 import { DataTableFilter } from "../data-table-filter";
 import {
@@ -11,6 +12,8 @@ export interface DataTableQueryProps<TData> {
   orderBy?: DataTableOrderByKey<TData>[];
   filters?: Filter[];
   prefix?: string;
+  // Buttons for the whole table (e.g. a bulk action), shown before search/sort.
+  actions?: ReactNode;
 }
 
 export const DataTableQuery = <TData,>({
@@ -18,9 +21,10 @@ export const DataTableQuery = <TData,>({
   orderBy,
   filters,
   prefix,
+  actions,
 }: DataTableQueryProps<TData>) => {
   return (
-    (search || orderBy || filters || prefix) && (
+    (search || orderBy || filters || prefix || actions) && (
       <div className="flex flex-wrap items-start justify-between gap-4 px-6 py-4">
         <div className="min-w-0 sm:w-full sm:max-w-[60%]">
           {filters && filters.length > 0 && (
@@ -28,6 +32,7 @@ export const DataTableQuery = <TData,>({
           )}
         </div>
         <div className="flex shrink-0 items-center gap-x-2">
+          {actions}
           {search && (
             <DataTableSearch
               prefix={prefix}

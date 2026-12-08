@@ -43,11 +43,7 @@ function renderDateFilter({
       value={{ removeFilter, removeAllFilters: vi.fn() }}
     >
       <Harness onSearch={(s) => (search = s)}>
-        <DateFilter
-          filter={filter}
-          prefix={prefix}
-          openOnMount={openOnMount}
-        />
+        <DateFilter filter={filter} prefix={prefix} openOnMount={openOnMount} />
       </Harness>
     </DataTableFilterContext.Provider>,
     { initialEntries },
