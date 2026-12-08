@@ -71,6 +71,7 @@ export function AccountChannelQuotaDoc(): MethodDecorator {
         Doc({
             summary: "get the workspace's channels against its plan limit",
         }),
+        DocRequest({ params: BasedAccountDocParams }),
         DocAuth(AccountDocAuth),
         DocGuard({ policy: true }),
         DocResponse<AccountChannelQuotaResponseDto>('account.channelQuota', {

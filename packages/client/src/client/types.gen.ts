@@ -4448,6 +4448,17 @@ export type AuthMfaRecoveryCodesRequestDto = {
     code: string;
 };
 
+export type AccountChannelQuotaResponseDto = {
+    /**
+     * Channels connected in the workspace; 0 when the plan has no limit
+     */
+    used: number;
+    /**
+     * Channels the plan allows; null means unlimited
+     */
+    limit: number | null;
+};
+
 export type AccountProvisionApiChannelResponseDto = {
     /**
      * Account id
@@ -4517,17 +4528,6 @@ export type AccountProvisionWebsiteWidgetRequestDto = {
      * Launcher and window styling
      */
     theme?: WidgetThemeRequestDto;
-};
-
-export type AccountChannelQuotaResponseDto = {
-    /**
-     * Channels connected in the workspace; 0 when the plan has no limit
-     */
-    used: number;
-    /**
-     * Channels the plan allows; null means unlimited
-     */
-    limit: number | null;
 };
 
 export type AccountUpdateCallbackUrlResponseDto = {
@@ -25798,14 +25798,36 @@ export type AccountControllerGetChannelQuotaV1Errors = {
     /**
      * 401
      */
-    401: ResponseDto & {
+    401: (ResponseDto & {
         message?: unknown;
         statusCode?: number;
-    };
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
     /**
      * 403
      */
     403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
         message?: unknown;
         statusCode?: number;
     };
