@@ -5,6 +5,7 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
+import { OAUTH_RESULT_CHANNEL } from "@/libs/oauth-result";
 import { useOAuthLogin } from "./use-oauth-login";
 
 let seed = 0;
@@ -376,6 +377,8 @@ describe("useOAuthLogin popup lifecycle", () => {
   it("reports 'closed' (not an error) when the popup closes without ever sending a message", () => {
     const popup = fakePopup(false);
     vi.spyOn(window, "open").mockReturnValue(popup);
+    // Closing the popup hands focus back to this tab.
+    vi.spyOn(document, "hasFocus").mockReturnValue(true);
     const onError = vi.fn();
     const onClosed = vi.fn();
     const { result } = renderHook(() =>
@@ -423,5 +426,97 @@ describe("useOAuthLogin popup lifecycle", () => {
     postMessage("oauth-error", { error: "denied" });
 
     expect(onError).toHaveBeenCalledWith("denied");
+  });
+});
+
+// Instagram's login cuts the popup off from this tab: the callback page
+// reports on a broadcast channel, and the popup looks closed from here.
+describe("useOAuthLogin without an opener link", () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  function broadcast(type: string, payload?: unknown) {
+    const channel = new BroadcastChannel(OAUTH_RESULT_CHANNEL);
+    channel.postMessage({ type, payload });
+    channel.close();
+  }
+
+  it("accepts the result from the broadcast channel", async () => {
+    vi.spyOn(window, "open").mockReturnValue(fakePopup(false));
+    const onSuccess = vi.fn();
+    const { result } = renderHook(() =>
+      useOAuthLogin("INSTAGRAM_ACCOUNT", { onSuccess }),
+    );
+
+    result.current.handleLinkClick();
+    const state = stateFromOpenedUrl(window.open as ReturnType<typeof vi.fn>);
+    broadcast("oauth-success", { code: "abc", state });
+
+    await vi.waitFor(() =>
+      expect(onSuccess).toHaveBeenCalledWith({ code: "abc", state }),
+    );
+  });
+
+  // Every ecbot tab hears the channel; only the one that opened a popup acts.
+  it("ignores a broadcast result when this tab opened no popup", async () => {
+    const onSuccess = vi.fn();
+    const onError = vi.fn();
+    renderHook(() =>
+      useOAuthLogin("INSTAGRAM_ACCOUNT", { onSuccess, onError }),
+    );
+
+    broadcast("oauth-success", { code: "abc", state: "other-tab" });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(onSuccess).not.toHaveBeenCalled();
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  it("waits for this tab to get focus back before reporting 'closed'", () => {
+    vi.useFakeTimers();
+    const popup = fakePopup(false);
+    vi.spyOn(window, "open").mockReturnValue(popup);
+    const hasFocus = vi.spyOn(document, "hasFocus").mockReturnValue(false);
+    const onClosed = vi.fn();
+    const { result } = renderHook(() =>
+      useOAuthLogin("INSTAGRAM_ACCOUNT", { onClosed }),
+    );
+
+    result.current.handleLinkClick();
+    (popup as { closed: boolean }).closed = true;
+    vi.advanceTimersByTime(500);
+    expect(onClosed).not.toHaveBeenCalled();
+
+    hasFocus.mockReturnValue(true);
+    window.dispatchEvent(new FocusEvent("focus"));
+    expect(onClosed).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not report 'closed' when the result arrives before focus returns", () => {
+    vi.useFakeTimers();
+    const popup = fakePopup(false);
+    vi.spyOn(window, "open").mockReturnValue(popup);
+    vi.spyOn(document, "hasFocus").mockReturnValue(false);
+    const onSuccess = vi.fn();
+    const onClosed = vi.fn();
+    const { result } = renderHook(() =>
+      useOAuthLogin("INSTAGRAM_ACCOUNT", { onSuccess, onClosed }),
+    );
+
+    result.current.handleLinkClick();
+    const state = stateFromOpenedUrl(window.open as ReturnType<typeof vi.fn>);
+    (popup as { closed: boolean }).closed = true;
+    vi.advanceTimersByTime(500);
+    postMessage("oauth-success", { code: "abc", state });
+    window.dispatchEvent(new FocusEvent("focus"));
+
+    expect(onSuccess).toHaveBeenCalledTimes(1);
+    expect(onClosed).not.toHaveBeenCalled();
   });
 });
