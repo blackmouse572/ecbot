@@ -1,4 +1,8 @@
-import type { OpeningHours } from '@repo/agent-blueprint';
+import {
+    hasOpeningHours,
+    WEEKDAYS,
+    type OpeningHours,
+} from '@repo/agent-blueprint';
 import { DateTime } from 'luxon';
 import {
     ABANDONED_INTENT_DEFAULT_HOUR,
@@ -11,7 +15,6 @@ import {
     ABANDONED_INTENT_WINDOW_MAX_HOURS,
 } from '../constants/followup.constant';
 
-const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 const MINUTE_MS = 60_000;
 
 export interface IPickNudgeTimeInput {
@@ -19,7 +22,7 @@ export interface IPickNudgeTimeInput {
     lastInboundAt: Date;
     /** The customer's timezone: the hour they named is on their clock. */
     zone: string;
-    /** The agent's timezone: opening hours are on the shop's clock. */
+    /** The agent's timezone: opening hours (and 08:00-21:00 when none are set) are on the shop's clock. */
     agentZone: string;
     /** The channel's free message window; null means no limit. */
     windowHours: number | null;
@@ -33,8 +36,9 @@ export interface IPickNudgeTimeInput {
 /**
  * When the bot nudges a customer who asked the price and went quiet: the
  * hour they named, else the hour they usually write, else 20:00, moved to
- * the nearest time the shop is open (08:00-21:00 when it set no hours) and
- * still inside the channel's free window. Null when no such time exists.
+ * the nearest time the shop is open (08:00-21:00 shop time when it set no
+ * hours) and still inside the channel's free window. Null when no such time
+ * exists.
  */
 export function pickNudgeTime(input: IPickNudgeTimeInput): Date | null {
     const last = input.lastInboundAt.getTime();
@@ -83,15 +87,9 @@ function isAllowed(t: number, input: IPickNudgeTimeInput): boolean {
             r => r.open <= hhmm && hhmm < r.close
         );
     }
-    const hour = DateTime.fromMillis(t, { zone: input.zone }).hour;
+    const hour = DateTime.fromMillis(t, { zone: input.agentZone }).hour;
     return (
         hour >= ABANDONED_INTENT_QUIET_UNTIL_HOUR &&
         hour < ABANDONED_INTENT_QUIET_FROM_HOUR
     );
-}
-
-function hasOpeningHours(
-    hours: OpeningHours | undefined
-): hours is OpeningHours {
-    return !!hours && WEEKDAYS.some(d => (hours[d]?.length ?? 0) > 0);
 }

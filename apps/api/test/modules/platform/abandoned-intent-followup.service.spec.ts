@@ -25,6 +25,7 @@ function makeConversation(overrides: Record<string, any> = {}) {
             id: 'bot-1',
             status: ENUM_CHATBOT_STATUS.ACTIVE,
             abandonedIntentFollowup: true,
+            primaryLanguage: 'vi',
             agentProfile: undefined,
             workspace: { id: 'ws-1', status: ENUM_WORKSPACE_STATUS.ACTIVE },
         },
@@ -134,6 +135,46 @@ describe('AbandonedIntentFollowupService', () => {
         );
     });
 
+    it('words the nudge in English for an English agent', async () => {
+        const { service, followupService } = setup({
+            conversation: {
+                chatbot: {
+                    ...makeConversation().chatbot,
+                    primaryLanguage: 'en',
+                },
+            },
+        });
+
+        await service.consider(input());
+
+        expect(followupService.schedule.mock.calls[0][0].prompt).toMatch(
+            /^Automatic: the customer asked the price of "Serum"/
+        );
+    });
+
+    it('plans from the newest customer message', async () => {
+        const { service, followupService } = setup();
+        const base = input();
+
+        await service.consider(
+            input({
+                messages: [
+                    ...base.messages,
+                    {
+                        id: 'm-3',
+                        dateSent: new Date('2026-12-08T03:05:00Z'),
+                        direction: ENUM_MESSAGE_DIRECTION.INBOUND,
+                    },
+                ],
+            })
+        );
+
+        expect(followupService.schedule).toHaveBeenCalledWith(
+            expect.objectContaining({ triggerMessageId: 'm-3' }),
+            expect.anything()
+        );
+    });
+
     it('nudges about the shop when no product group fits', async () => {
         const { service, followupService } = setup();
 
@@ -184,6 +225,7 @@ describe('AbandonedIntentFollowupService', () => {
             },
         ],
         ['staff took over', { botEnabled: false }],
+        ['the visitor is anonymous', { contactPoint: undefined }],
         [
             'the conversation is resolved',
             { status: ENUM_CONVERSATION_STATUS.RESOLVED },
@@ -368,6 +410,22 @@ describe('pickNudgeTime', () => {
         expect(
             pickNudgeTime({ ...base, now, lastInboundAt, preferredHour: 23 })
         ).toEqual(at('2026-12-08T13:45:00Z'));
+    });
+
+    it('keeps the 08:00-21:00 fallback on the shop clock', () => {
+        // Customer in London, shop in Saigon: 23:00 London is 06:00 Saigon.
+        const picked = pickNudgeTime({
+            ...base,
+            zone: 'Europe/London',
+            now,
+            lastInboundAt,
+            preferredHour: 23,
+        });
+        const shopHour = new Date(picked!.getTime() + 7 * 3_600_000)
+            .toISOString()
+            .slice(11, 13);
+        expect(Number(shopHour)).toBeGreaterThanOrEqual(8);
+        expect(Number(shopHour)).toBeLessThan(21);
     });
 
     it('moves the nudge into opening hours', () => {

@@ -1613,7 +1613,10 @@
         "conversation_missing": "Conversation no longer exists",
         "bot_disabled": "Bot was turned off",
         "conversation_resolved": "Conversation was resolved",
-        "chatbot_missing": "Agent was disconnected"
+        "chatbot_missing": "Agent was disconnected",
+        "token_quota_exhausted": "The workspace ran out of tokens",
+        "replies_paused": "Replies are paused on the channel",
+        "customer_replied": "The customer wrote first"
       },
       "openChat": "Open chat"
     }

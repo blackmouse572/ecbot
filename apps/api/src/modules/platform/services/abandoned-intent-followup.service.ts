@@ -1,3 +1,4 @@
+import { ENUM_CHATBOT_LANGUAGE } from '@app/modules/chatbot/enums/chatbot.enum';
 import { ChatbotTimezoneService } from '@app/modules/chatbot/services/chatbot-timezone.service';
 import { ENUM_CONVERSATION_STATUS } from '@app/modules/conversation/enums/conversation.enum';
 import { ENUM_MESSAGE_DIRECTION } from '@app/modules/conversation/enums/message.enum';
@@ -68,6 +69,9 @@ export class AbandonedIntentFollowupService {
         }
 
         const asked = input.messages[intent.message_index];
+        const lastInbound = input.messages
+            .filter(m => m.direction === ENUM_MESSAGE_DIRECTION.INBOUND)
+            .at(-1);
         const state = await this.stateRepository.findByCustomer(
             input.customerId
         );
@@ -83,7 +87,8 @@ export class AbandonedIntentFollowupService {
         });
         if (earlier.length) return this.skip(input, 'already nudged');
 
-        const at = this.pickTime(conversation, input);
+        const at =
+            lastInbound && this.pickTime(conversation, input, lastInbound);
         if (!at) return this.skip(input, 'no time fits the window');
 
         try {
@@ -94,10 +99,15 @@ export class AbandonedIntentFollowupService {
                     userId: conversation.senderId,
                     providerId: conversation.account.id,
                     customerId: input.customerId,
-                    contactPointId: conversation.contactPoint?.id ?? '',
-                    prompt: this.prompt(intent),
+                    contactPointId: conversation.contactPoint!.id,
+                    prompt: this.prompt(
+                        intent,
+                        conversation.chatbot.primaryLanguage
+                    ),
                     reason,
-                    triggerMessageId: asked.id,
+                    // The newest customer message the nudge was planned from:
+                    // any other one when it fires means they wrote again.
+                    triggerMessageId: lastInbound!.id,
                 },
                 {
                     delayMinutes: Math.ceil(
@@ -133,7 +143,9 @@ export class AbandonedIntentFollowupService {
             conversation.botEnabled &&
             conversation.status !== ENUM_CONVERSATION_STATUS.RESOLVED &&
             !isAgentSilenced(chatbot, chatbot.workspace) &&
-            !conversation.account.repliesPaused
+            !conversation.account.repliesPaused &&
+            // An anonymous (API-channel) visitor has no customer to nudge.
+            !!conversation.contactPoint
         );
     }
 
@@ -157,13 +169,12 @@ export class AbandonedIntentFollowupService {
 
     private pickTime(
         conversation: ConversationEntity,
-        input: IAbandonedIntentInput
+        input: IAbandonedIntentInput,
+        lastInbound: IAbandonedIntentMessage
     ): Date | null {
         const inbound = input.messages.filter(
             m => m.direction === ENUM_MESSAGE_DIRECTION.INBOUND
         );
-        const lastInbound = inbound[inbound.length - 1];
-        if (!lastInbound) return null;
 
         let windowHours: number | null | undefined;
         try {
@@ -212,7 +223,17 @@ export class AbandonedIntentFollowupService {
 
     // Shown to staff as the follow-up's label, and read by the agent when
     // it fires.
-    private prompt(intent: ICustomerMarketingSignal): string {
+    private prompt(intent: ICustomerMarketingSignal, language: string): string {
+        if (language !== ENUM_CHATBOT_LANGUAGE.VI) {
+            const topic = intent.product_group
+                ? `"${intent.product_group}"`
+                : "the shop's products";
+            const quote = intent.quote ? ` (they said: "${intent.quote}")` : '';
+            return (
+                `Automatic: the customer asked ${intent.kind === 'asked_price' ? 'the price of' : 'about'} ${topic} and did not buy${quote}. ` +
+                'Send one short check-in about that product and ask if they need anything else. Do not push, and do not offer discounts of your own.'
+            );
+        }
         const topic = intent.product_group
             ? `"${intent.product_group}"`
             : 'sản phẩm của shop';

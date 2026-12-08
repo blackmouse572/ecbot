@@ -390,9 +390,12 @@ export class FollowupService {
         if (!followup?.reason.startsWith(ABANDONED_INTENT_REASON_PREFIX)) {
             return null;
         }
+        // Planned from the customer's newest message (triggerMessageId); a
+        // later one, even one sent while the nudge was being planned, means
+        // they wrote again.
         const latest =
             await this.messageRepository.findLatestInbound(conversationId);
-        return latest && latest.dateSent > followup.createdAt
+        return latest && latest.id !== followup.triggerMessageId
             ? ENUM_FOLLOWUP_SKIP_REASON.CUSTOMER_REPLIED
             : null;
     }

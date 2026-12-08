@@ -1645,7 +1645,10 @@
         "conversation_missing": "Hội thoại không còn tồn tại",
         "bot_disabled": "Bot đã bị tắt",
         "conversation_resolved": "Hội thoại đã được xử lý xong",
-        "chatbot_missing": "Agent đã bị ngắt kết nối"
+        "chatbot_missing": "Agent đã bị ngắt kết nối",
+        "token_quota_exhausted": "Workspace đã hết token",
+        "replies_paused": "Kênh đang tạm dừng trả lời",
+        "customer_replied": "Khách đã nhắn trước"
       },
       "openChat": "Mở chat"
     }
