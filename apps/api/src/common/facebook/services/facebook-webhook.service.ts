@@ -11,7 +11,7 @@ const SUBSCRIBE_CONCURRENCY = 10;
 /**
  * Facebook webhook *subscription* management for the account-connect flow:
  * register the app callback and subscribe a page's webhook fields. Inbound
- * webhook *handling* now lives in the unified platform Inbound Inbox (ADR-0007),
+ * webhook *handling* now lives in the unified platform Inbound Inbox (ADR-0008),
  * so the old verify/handle/process methods were removed.
  */
 @Injectable()

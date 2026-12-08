@@ -50,7 +50,7 @@ export abstract class PlatformAdapter {
         conversationId: string
     ): Promise<PlatformMessage[]>;
     /**
-     * Reconciliation backstop (ADR-0002 / ADR-0007). Return all inbound
+     * Reconciliation backstop (ADR-0008). Return all inbound
      * PlatformWebhookEvents received since `lookback`. Called by
      * InboundReconciliationScheduler to backfill messages missed during outages
      * longer than the platform retry window. Optional — skip if not implemented.
