@@ -24,7 +24,7 @@ export function AccountCallback() {
     if (code) {
       sendOAuthResult({ type: "oauth-success", payload: { code, state } });
     } else if (error) {
-      sendOAuthResult({ type: "oauth-error", payload: { error } });
+      sendOAuthResult({ type: "oauth-error", payload: { error, state } });
     }
 
     const close = setTimeout(() => window.close(), CLOSE_DELAY_MS);

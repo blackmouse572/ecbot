@@ -44,10 +44,10 @@ describe("AccountCallback", () => {
   });
 
   it("reports a denied login as an error", () => {
-    renderAt("?error=access_denied");
+    renderAt("?error=access_denied&state=s1");
 
     expect(postMessage).toHaveBeenCalledWith(
-      { type: "oauth-error", payload: { error: "access_denied" } },
+      { type: "oauth-error", payload: { error: "access_denied", state: "s1" } },
       window.location.origin,
     );
   });

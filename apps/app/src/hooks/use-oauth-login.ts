@@ -207,9 +207,6 @@ export function useOAuthLogin(
   // `closed` detected afterwards (the popup closing itself, or the person
   // closing it after seeing a result) is never reported as `onClosed` too.
   const settledRef = useRef(false);
-  // True from the click until a result arrives: only then does this tab act
-  // on a broadcast result, which every open ecbot tab hears.
-  const awaitingRef = useRef(false);
   const stopWaitingForFocusRef = useRef<(() => void) | null>(null);
 
   const stopPolling = useCallback(() => {
@@ -257,7 +254,6 @@ export function useOAuthLogin(
 
     stopPolling();
     settledRef.current = false;
-    awaitingRef.current = true;
     const reportClosed = () => {
       stopPolling();
       if (!settledRef.current) handlers.current.onClosed?.();
@@ -279,7 +275,6 @@ export function useOAuthLogin(
     const handleResult = (data: OAuthResultMessage) => {
       if (data?.type === "oauth-success") {
         settledRef.current = true;
-        awaitingRef.current = false;
         stopPolling();
         if (STATEFUL_PLATFORMS.has(platform)) {
           const key = oauthStateKey(platform);
@@ -294,8 +289,8 @@ export function useOAuthLogin(
         handlers.current.onSuccess?.(data.payload);
       } else if (data?.type === "oauth-error") {
         settledRef.current = true;
-        awaitingRef.current = false;
         stopPolling();
+        sessionStorage.removeItem(oauthStateKey(platform));
         connectFailed(platform, "auth_denied");
         handlers.current.onError?.(data.payload?.error ?? "Unknown error");
       }
@@ -305,10 +300,15 @@ export function useOAuthLogin(
       if (event.origin !== window.location.origin) return;
       handleResult(event.data);
     };
-    // Same-site only by design, so no origin to check.
+    // Same-site only by design, so no origin to check. Every ecbot tab and
+    // every mounted hook hears it: act only on the result that carries the
+    // state this hook stored for its own click.
     const channel = new BroadcastChannel(OAUTH_RESULT_CHANNEL);
-    channel.onmessage = (event: MessageEvent) => {
-      if (awaitingRef.current) handleResult(event.data);
+    channel.onmessage = (event: MessageEvent<OAuthResultMessage>) => {
+      const expected = sessionStorage.getItem(oauthStateKey(platform));
+      if (expected && event.data?.payload?.state === expected) {
+        handleResult(event.data);
+      }
     };
 
     window.addEventListener("message", handleMessage);

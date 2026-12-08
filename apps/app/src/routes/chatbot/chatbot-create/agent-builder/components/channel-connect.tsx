@@ -220,9 +220,10 @@ export function ChannelConnect({
       setBusy(null);
       setError(true);
     },
+    // Keeps pendingOAuth: a login page that cuts the popup off from this tab
+    // (Instagram) can look closed and still send its result afterwards.
     onClosed: () => {
       if (pendingOAuth.current !== channel) return;
-      pendingOAuth.current = null;
       setBusy(null);
     },
   });

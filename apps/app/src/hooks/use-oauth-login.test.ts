@@ -478,6 +478,46 @@ describe("useOAuthLogin without an opener link", () => {
     expect(onError).not.toHaveBeenCalled();
   });
 
+  // A sign-in finished in another tab, or by another platform's hook in this
+  // one, carries a state this hook never stored.
+  it("ignores a broadcast result whose state is not this hook's", async () => {
+    vi.spyOn(window, "open").mockReturnValue(fakePopup(false));
+    const onSuccess = vi.fn();
+    const onError = vi.fn();
+    const { result } = renderHook(() =>
+      useOAuthLogin("ZALO_ACCOUNT", { onSuccess, onError }),
+    );
+
+    result.current.handleLinkClick();
+    const state = stateFromOpenedUrl(window.open as ReturnType<typeof vi.fn>);
+    broadcast("oauth-success", { code: "abc", state: "instagram-click" });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+
+    expect(onSuccess).not.toHaveBeenCalled();
+    expect(onError).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem("oauth-state:ZALO_ACCOUNT")).toBe(state);
+  });
+
+  // The person looked at this tab while still signing in on Instagram.
+  it("still delivers a result that arrives after 'closed' was reported", async () => {
+    vi.spyOn(window, "open").mockReturnValue(fakePopup(true));
+    vi.spyOn(document, "hasFocus").mockReturnValue(true);
+    const onSuccess = vi.fn();
+    const onClosed = vi.fn();
+    const { result } = renderHook(() =>
+      useOAuthLogin("INSTAGRAM_ACCOUNT", { onSuccess, onClosed }),
+    );
+
+    result.current.handleLinkClick();
+    const state = stateFromOpenedUrl(window.open as ReturnType<typeof vi.fn>);
+    await vi.waitFor(() => expect(onClosed).toHaveBeenCalledTimes(1));
+    broadcast("oauth-success", { code: "abc", state });
+
+    await vi.waitFor(() =>
+      expect(onSuccess).toHaveBeenCalledWith({ code: "abc", state }),
+    );
+  });
+
   it("waits for this tab to get focus back before reporting 'closed'", () => {
     vi.useFakeTimers();
     const popup = fakePopup(false);

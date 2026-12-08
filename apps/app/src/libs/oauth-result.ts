@@ -1,7 +1,7 @@
 /** What the OAuth callback page reports back to the tab that opened it. */
 export type OAuthResultMessage =
   | { type: "oauth-success"; payload: { code: string; state: string | null } }
-  | { type: "oauth-error"; payload: { error: string } };
+  | { type: "oauth-error"; payload: { error: string; state: string | null } };
 
 /**
  * Same-site fallback for the callback result. Instagram's login page sends a
