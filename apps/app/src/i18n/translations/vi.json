@@ -753,7 +753,9 @@
           "THREADS_ACCOUNT": "Trả lời bình luận & lượt nhắc",
           "WEBSITE_WIDGET": "Khung chat nhúng vào website",
           "API_CHANNEL": "Tích hợp trực tiếp qua REST API"
-        }
+        },
+        "limitReached": "Gói hiện tại cho phép tối đa {{limit}} kênh. Hãy xóa bớt kênh hoặc nâng cấp gói để kết nối thêm.",
+        "upgrade": "Nâng cấp gói"
       },
       "provision": {
         "copied": "Đã sao chép",
@@ -789,6 +791,7 @@
         }
       },
       "connect": {
+        "limitReached": "Gói hiện tại đã dùng hết {{limit}} kênh. Bạn vẫn kết nối lại được kênh đang có, còn kênh mới cần nâng cấp gói.",
         "title": "Kết nối {{platform}}",
         "description": "Chấp nhận điều khoản và nhấn Kết nối để cấp quyền truy cập.",
         "cta": "Kết nối {{platform}}",

@@ -1,5 +1,7 @@
 import { AccountChooseTelegramPostChatRequestDto } from '../dtos/request/account.choose-telegram-post-chat.request.dto';
 import { AccountTelegramChannelService } from '../services/account-telegram-channel.service';
+import { AccountChannelQuotaService } from '../services/account-channel-quota.service';
+import { AccountChannelQuotaResponseDto } from '../dtos/response/account.channel-quota.response.dto';
 import { DATABASE_AUDIT_POPULATE } from 'src/common/database/constants/database.constant';
 import { BatchIdsRequestDto } from '@app/common/batch/dtos/batch.request.dto';
 import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
@@ -50,6 +52,7 @@ import { AccountChatbotQueryFilter } from '../decorator/account.filter.decorator
 import { WebsiteWidgetConfig } from '../interfaces/account-config.interface';
 import {
     AccountBatchDeleteSyncDoc,
+    AccountChannelQuotaDoc,
     AccountGetDoc,
     AccountLinkDoc,
     AccountListDoc,
@@ -99,7 +102,8 @@ export class AccountController {
         private readonly accountProvisionService: AccountProvisionService,
         private readonly activityService: ActivityService,
         private readonly paginationService: PaginationService,
-        private readonly telegramChannelService: AccountTelegramChannelService
+        private readonly telegramChannelService: AccountTelegramChannelService,
+        private readonly channelQuotaService: AccountChannelQuotaService
     ) {}
 
     @AccountListDoc()
@@ -195,6 +199,25 @@ export class AccountController {
         return {
             _pagination: { total, totalPage },
             data: this.accountService.mapList(accounts),
+        };
+    }
+
+    // Declared before '/:accountId', which would otherwise match it.
+    @AccountChannelQuotaDoc()
+    @Response('account.channelQuota')
+    @WorkspacePolicyAbilityProtected({
+        action: [ENUM_POLICY_ACTION.READ],
+        subject: ENUM_POLICY_SUBJECT.ACCOUNT,
+    })
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Get('/channel-quota')
+    async getChannelQuota(
+        @WorkspacePayload() workspace: WorkspaceEntity
+    ): Promise<IResponse<AccountChannelQuotaResponseDto>> {
+        return {
+            data: await this.channelQuotaService.getQuota(workspace.id),
         };
     }
 

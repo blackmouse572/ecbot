@@ -1,4 +1,5 @@
 import { AccountChooseTelegramPostChatRequestDto } from '../dtos/request/account.choose-telegram-post-chat.request.dto';
+import { AccountChannelQuotaResponseDto } from '../dtos/response/account.channel-quota.response.dto';
 import { AccountLinkResponseDto } from '../dtos/response/account.link.response.dto';
 import { BatchIdsRequestDto } from '@app/common/batch/dtos/batch.request.dto';
 import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
@@ -63,6 +64,20 @@ export function AccountListDoc(): MethodDecorator {
 
 export function AccountListUnlinkedDoc(): MethodDecorator {
     return listDoc('get the accounts no chatbot has claimed yet');
+}
+
+export function AccountChannelQuotaDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: "get the workspace's channels against its plan limit",
+        }),
+        DocRequest({ params: BasedAccountDocParams }),
+        DocAuth(AccountDocAuth),
+        DocGuard({ policy: true }),
+        DocResponse<AccountChannelQuotaResponseDto>('account.channelQuota', {
+            dto: AccountChannelQuotaResponseDto,
+        })
+    );
 }
 
 export function AccountGetDoc(): MethodDecorator {

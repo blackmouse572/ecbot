@@ -7,6 +7,7 @@ import {
   accountControllerBatchDeleteSyncV1,
   accountControllerDeleteSyncV1,
   accountControllerFindUnlinkedAccountsV1,
+  accountControllerGetChannelQuotaV1,
   accountControllerGetDetailV1,
   accountControllerLinkV1,
   accountControllerListV1,
@@ -18,6 +19,7 @@ import {
   accountControllerUpdateCallbackUrlV1,
   accountControllerUpdateRepliesPausedV1,
   historyImportWorkspaceControllerStartV1,
+  type AccountChannelQuotaResponseDto,
   type AccountControllerFindUnlinkedAccountsV1Data,
   type AccountControllerFindUnlinkedAccountsV1Responses,
   type AccountControllerListV1Data,
@@ -54,6 +56,10 @@ export const accountQueryKeys = {
   ...accountBaseKeys,
   listUnlinked: (filters?: Record<string, A>) =>
     [...accountBaseKeys.lists(), "unlinked", { query: filters ?? {} }] as const,
+  // Under lists(), so every connect and delete that refreshes the channel
+  // lists refreshes the count too.
+  channelQuota: (workspaceId: string) =>
+    [...accountBaseKeys.lists(), "channel-quota", workspaceId] as const,
 };
 
 export const accountsQueryOptions = (
@@ -88,6 +94,28 @@ export const useAccounts = (
     accounts: data?.data as AccountListResponseDto[] | undefined,
     count: data?._metadata?.pagination?.total ?? 0,
   };
+};
+
+/**
+ * Whether the workspace's plan has room for another channel. `full` stays
+ * false while loading or on error, so the server keeps the final say.
+ */
+export const useChannelQuota = () => {
+  const { workspace } = useWorkspace();
+  const workspaceId = workspace?.id ?? "";
+  const { data } = useQuery({
+    queryKey: accountQueryKeys.channelQuota(workspaceId),
+    queryFn: () =>
+      accountControllerGetChannelQuotaV1({
+        path: { workspace: workspaceId },
+      }).then(
+        (res) =>
+          (res.data as A)?.data as AccountChannelQuotaResponseDto | undefined,
+      ),
+    enabled: !!workspaceId,
+  });
+  const limit = data?.limit ?? null;
+  return { full: limit !== null && (data?.used ?? 0) >= limit, limit };
 };
 
 export const accountQueryOptions = (

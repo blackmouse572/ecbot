@@ -39,6 +39,7 @@ const provisionService = stub(
 const activityService = stub('createByUser');
 const telegramChannelService = stub('choose');
 const paginationService = stub('totalPage');
+const channelQuotaService = stub('getQuota');
 
 // The controller holds no state, so one instance serves every case.
 const controller = new AccountController(
@@ -46,7 +47,8 @@ const controller = new AccountController(
     provisionService as any,
     activityService as any,
     paginationService as any,
-    telegramChannelService as any
+    telegramChannelService as any,
+    channelQuotaService as any
 );
 
 const WORKSPACE_ID = 'workspace-id-1';
@@ -266,6 +268,22 @@ describe('AccountController (workspace-scoped)', () => {
             expect(accountService.mapList).toHaveBeenCalledWith(
                 accounts,
                 imports
+            );
+        });
+    });
+
+    describe('getChannelQuota', () => {
+        it("returns the workspace's channels against its plan", async () => {
+            channelQuotaService.getQuota.mockResolvedValue({
+                used: 2,
+                limit: 2,
+            });
+
+            await expect(
+                controller.getChannelQuota(workspace)
+            ).resolves.toEqual({ data: { used: 2, limit: 2 } });
+            expect(channelQuotaService.getQuota).toHaveBeenCalledWith(
+                WORKSPACE_ID
             );
         });
     });

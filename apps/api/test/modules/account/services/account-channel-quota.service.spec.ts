@@ -57,6 +57,27 @@ describe('AccountChannelQuotaService', () => {
 
     beforeEach(() => jest.clearAllMocks());
 
+    describe('getQuota', () => {
+        it('reports channels used against the plan limit', async () => {
+            channelLimit.getChannelLimit.mockResolvedValue(2);
+            const accounts = makeAccounts(['a', 'b']);
+
+            await expect(build(accounts).getQuota('ws-1')).resolves.toEqual({
+                used: 2,
+                limit: 2,
+            });
+        });
+
+        it('reports no limit, without counting, in the public build', async () => {
+            const accounts = makeAccounts(['a']);
+
+            await expect(
+                build(accounts, false).getQuota('ws-1')
+            ).resolves.toEqual({ used: 0, limit: null });
+            expect(accounts.countChannelsByWorkspace).not.toHaveBeenCalled();
+        });
+    });
+
     it('refuses a new channel once the plan is full', async () => {
         channelLimit.getChannelLimit.mockResolvedValue(2);
         const accounts = makeAccounts(['a', 'b']);

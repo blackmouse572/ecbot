@@ -27,6 +27,22 @@ export class AccountChannelQuotaService {
     ) {}
 
     /**
+     * Channels the workspace has against its plan, for the app to stop
+     * offering a connect it would refuse. Without a limit nothing is counted.
+     */
+    async getQuota(
+        workspaceId: string
+    ): Promise<{ used: number; limit: number | null }> {
+        const limit =
+            (await this.channelLimit?.getChannelLimit(workspaceId)) ?? null;
+        if (limit === null) return { used: 0, limit };
+
+        const used =
+            await this.accountRepository.countChannelsByWorkspace(workspaceId);
+        return { used, limit };
+    }
+
+    /**
      * Runs `work` with the plan's free channels for one connect. With a
      * limit, the count and every write in `work` share one transaction that
      * holds the workspace row (FOR UPDATE), so a second connect of the same

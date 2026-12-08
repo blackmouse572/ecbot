@@ -1,13 +1,14 @@
 import { historyImportPollMs } from "@/components/account-history-import";
 import { IconPlugConnected } from "@tabler/icons-react";
-import { Button, Container, Heading, usePrompt } from "@medusajs/ui";
+import { Container, Heading, usePrompt } from "@medusajs/ui";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FeatureArt } from "@/components/guide";
-import { Link, Outlet, useLoaderData } from "react-router-dom";
+import { Outlet, useLoaderData } from "react-router-dom";
 
 import { createSelectColumn } from "@/components/table/columns";
 import { _DataTable } from "@/components/table/data-table";
+import { ConnectChannelButton } from "@/components/channel-connect/connect-channel-button";
 import { useAccounts, useBatchUnlinkAccounts } from "@/hooks/api";
 import { useBatchResultToast } from "@/hooks/use-batch-result-toast";
 import { useDataTable } from "@/hooks/use-data-table";
@@ -86,9 +87,9 @@ export const AccountListTable = () => {
       <div className="flex items-center justify-between px-6 py-4">
         <Heading level="h2">{t("channels.title")}</Heading>
         <div className="flex items-center justify-center gap-x-2">
-          <Button size="small" variant="primary" asChild>
-            <Link to="create">{t("actions.connectChannel")}</Link>
-          </Button>
+          <ConnectChannelButton variant="primary" to="create">
+            {t("actions.connectChannel")}
+          </ConnectChannelButton>
         </div>
       </div>
       <_DataTable

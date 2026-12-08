@@ -730,7 +730,9 @@
           "THREADS_ACCOUNT": "Replies & mentions",
           "WEBSITE_WIDGET": "Embeddable chat widget",
           "API_CHANNEL": "Direct REST integration"
-        }
+        },
+        "limitReached": "Your plan allows up to {{limit}} channels. Remove a channel or upgrade your plan to connect more.",
+        "upgrade": "Upgrade plan"
       },
       "provision": {
         "copied": "Copied",
@@ -766,6 +768,7 @@
         }
       },
       "connect": {
+        "limitReached": "Your plan has used all {{limit}} channels. You can still reconnect a channel you already have, but a new one needs a plan upgrade.",
         "title": "Connect {{platform}}",
         "description": "Accept the terms and click Connect to authorize access.",
         "cta": "Connect {{platform}}",
