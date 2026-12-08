@@ -6312,7 +6312,7 @@ export type MessageReplyToResponseDto = {
      */
     messageId?: string;
     /**
-     * The quoted message text, cut short
+     * The quoted message text, cut short; for a post, its whole text
      */
     text?: string;
     /**
