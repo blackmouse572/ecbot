@@ -2,6 +2,8 @@
  * /docs* and /_docs/* on ecbot.dev here; everything else stays with the
  * marketing site. A bare /docs link gets the same locale negotiation the
  * marketing worker uses: NEXT_LOCALE cookie, then Accept-Language, then en. */
+import { isDocsPagePath } from "../lib/docs-path.mjs";
+
 const LOCALES = ["en", "vi"];
 const DEFAULT_LOCALE = "en";
 const COOKIE_NAME = "NEXT_LOCALE";
@@ -33,16 +35,11 @@ function negotiateLocale(request: Request) {
   return accepted.find((l) => l && LOCALES.includes(l)) ?? DEFAULT_LOCALE;
 }
 
-/** A /docs page link without a locale; files (with an extension) pass through. */
-function isUnprefixedPage(pathname: string) {
-  return /^\/docs(\/|$)/.test(pathname) && !/\.[^/]+$/.test(pathname);
-}
-
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
-    if (isUnprefixedPage(url.pathname)) {
+    if (isDocsPagePath(url.pathname)) {
       const locale = negotiateLocale(request);
       url.pathname = `/${locale}${url.pathname.replace(/\/$/, "")}`;
       return new Response(null, {

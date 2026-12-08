@@ -1,9 +1,10 @@
 /* Every URL the docs publish, in one place. Pages sit under the locale prefix
  * the marketing site uses (/en/docs, /vi/docs); machine-readable files sit
  * under /docs so a single Cloudflare route covers them. */
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://ecbot.dev";
+import { docsRoute } from "./docs-path.mjs";
 
-export const docsRoute = "/docs";
+export { docsRoute };
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://ecbot.dev";
 export const searchIndexUrl = "/docs/search.json";
 export const repoUrl = "https://github.com/blackmouse572/ecbot";
 

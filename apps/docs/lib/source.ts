@@ -3,6 +3,7 @@ import { pageSchema } from "fumadocs-core/source/schema";
 import { defineDocs } from "fumadocs-mdx/macro";
 import { z } from "zod";
 import { i18n } from "./i18n";
+import { localizeDocsLinks } from "./docs-path.mjs";
 import { absoluteLinks, screenshotsToMarkdown } from "./markdown";
 import { faqSchema } from "./schema";
 import { docsRoute, pagePath } from "./urls";
@@ -32,14 +33,25 @@ export const source = loader({
 export type DocsPage = NonNullable<ReturnType<typeof source.getPage>>;
 
 export const docsLlms = llms(source, {
-  renderPage: async (page) =>
-    absoluteLinks(`# ${page.data.title}
+  renderPage: async (page) => {
+    const lang = page.locale ?? i18n.defaultLanguage;
+    const body = screenshotsToMarkdown(
+      await page.data.getText("processed"),
+      lang,
+    );
+    return absoluteLinks(
+      localizeDocsLinks(
+        `# ${page.data.title}
 
 URL: ${page.url}
 
 ${page.data.description}
 
-${screenshotsToMarkdown(await page.data.getText("processed"), page.locale ?? i18n.defaultLanguage)}${renderFaq(page.data.faq)}`),
+${body}${renderFaq(page.data.faq)}`,
+        lang,
+      ),
+    );
+  },
 });
 
 function renderFaq(faq: { q: string; a: string }[]) {
