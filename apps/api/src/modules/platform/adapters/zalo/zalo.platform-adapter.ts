@@ -70,6 +70,7 @@ export class ZaloPlatformAdapter extends PlatformAdapter {
         file: { maxBytes: FILE_MAX_BYTES, types: ['application/pdf'] },
     };
     readonly capabilities: AdapterCapabilities = {
+        reply: { audience: 'private', maxChars: MESSAGE_LIMIT },
         cards: false,
         buttons: false,
         quickReplies: true,

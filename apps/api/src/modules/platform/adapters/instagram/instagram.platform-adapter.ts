@@ -62,6 +62,10 @@ const BUTTON_TEMPLATE_TEXT_LIMIT = 640;
 export class InstagramPlatformAdapter extends PlatformAdapter {
     readonly type = ENUM_ACCOUNT_TYPE.INSTAGRAM_PAGE;
     readonly capabilities: AdapterCapabilities = {
+        // 1000 bytes holds about 750 Vietnamese characters (~1.3 bytes
+        // each); 600 leaves room for emoji at 4 bytes. doSend still cuts at
+        // the real byte cap.
+        reply: { audience: 'private', maxChars: 600 },
         cards: true,
         buttons: true,
         quickReplies: true,

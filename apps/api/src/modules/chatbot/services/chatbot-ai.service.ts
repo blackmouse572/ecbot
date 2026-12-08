@@ -47,11 +47,24 @@ interface AIChatStreamParams {
     /** The burst's last saved message: newer customer text messages are
      *  steered into the running turn (apps/ai llm/agents/steering.py). */
     steer_after_message_id?: string;
+    /** The channel the reply goes out on, so the model writes to fit
+     *  (apps/ai `<channel>` note). Left out off-channel (test chat). */
+    channel?: AIReplyChannel;
     /** Where the timezones come from; sent to apps/ai resolved (#292). */
     zones: {
         chatbot: { timezone?: string | null };
         conversation?: { timezone?: string | null } | null;
     };
+}
+
+/** A channel's reply shape (`AdapterCapabilities.reply`), as apps/ai reads it. */
+export interface AIReplyChannel {
+    /** The channel's slug (`threads`, `instagram`, ...). */
+    name: string;
+    audience: 'public' | 'private';
+    max_chars: number | null;
+    /** Set when the channel chains a longer answer into this many parts. */
+    max_parts: number | null;
 }
 
 /** A burst's images for apps/ai to describe (stored ones already signed). */

@@ -70,6 +70,7 @@ describe('ReplyGenerationService.run — generation lease (candidate 2)', () => 
     // Flat adapter mock — StreamingDelivery calls adapter.sendMessage directly
     const adapterSendMessage = jest.fn();
     const mockAdapter = {
+        capabilities: { reply: { audience: 'private', maxChars: 2000 } },
         sendMessage: adapterSendMessage,
         startTyping: jest.fn(),
     };

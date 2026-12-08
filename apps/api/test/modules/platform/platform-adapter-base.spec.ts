@@ -25,6 +25,7 @@ class TestAdapter extends PlatformAdapter {
             reactions: { inbound: false, outbound: false },
             typing: false,
             markRead: false,
+            reply: { audience: 'private', maxChars: 2000 },
             ...caps,
         };
     }

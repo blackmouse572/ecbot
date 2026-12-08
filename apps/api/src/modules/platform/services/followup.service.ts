@@ -50,6 +50,7 @@ import {
 import { FollowupEntity } from '../repository/entities/followup.entity';
 import { FollowupRepository } from '../repository/repositories/followup.repository';
 import { PlatformAdapterRegistry } from './platform-adapter.registry';
+import { replyChannel } from '../utils/reply-channel.util';
 import { StreamingDelivery } from './streaming-delivery.service';
 import { TurnContextService } from './turn-context.service';
 import { followupTurnMessage } from '../utils/followup-turn-message.util';
@@ -472,6 +473,10 @@ export class FollowupService {
                     max_tool_iterations: 5,
                     summary,
                     history,
+                    channel: replyChannel(
+                        account.type,
+                        adapter.capabilities.reply
+                    ),
                     zones: { chatbot, conversation },
                 },
                 ac.signal
