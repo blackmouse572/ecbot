@@ -15,10 +15,10 @@ export class CreateMcpToolAuthDto {
     @IsEnum(['bearer', 'api_key', 'none'])
     type!: 'bearer' | 'api_key' | 'none';
 
-    @ApiPropertyOptional({ enum: ['header'] })
+    @ApiPropertyOptional({ enum: ['header', 'query'] })
     @IsOptional()
-    @IsEnum(['header'])
-    placement?: 'header';
+    @IsEnum(['header', 'query'])
+    placement?: 'header' | 'query';
 
     @ApiPropertyOptional()
     @IsOptional()
@@ -39,7 +39,11 @@ export class CreateMcpToolRequestDto {
     description!: string;
 
     @ApiProperty()
-    @IsUrl({ protocols: ['http', 'https'], require_protocol: true, require_tld: false })
+    @IsUrl({
+        protocols: ['http', 'https'],
+        require_protocol: true,
+        require_tld: false,
+    })
     serverUrl!: string;
 
     @ApiPropertyOptional({ type: CreateMcpToolAuthDto })

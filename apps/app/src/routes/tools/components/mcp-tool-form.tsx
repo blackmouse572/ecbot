@@ -76,6 +76,7 @@ export const McpToolForm: FC<McpToolFormProps> = ({
 
   const authType = form.watch("auth.type");
   const showApiKeyFields = authType === "api_key";
+  const authPlacement = form.watch("auth.placement");
   const showCredential = authType && authType !== "none";
 
   return (
@@ -207,7 +208,9 @@ export const McpToolForm: FC<McpToolFormProps> = ({
                   <Input
                     {...field}
                     value={field.value ?? ""}
-                    placeholder="X-API-Key"
+                    placeholder={
+                      authPlacement === "query" ? "api_key" : "X-API-Key"
+                    }
                   />
                 </Form.Control>
                 <Form.ErrorMessage />

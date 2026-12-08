@@ -161,7 +161,7 @@ function registerCreateTools(server: McpServer, api: ApiOptions) {
         auth: z
           .object({
             type: z.enum(["bearer", "api_key", "none"]),
-            placement: z.enum(["header"]).optional(),
+            placement: z.enum(["header", "query"]).optional(),
             paramName: z.string().optional(),
           })
           .optional(),
