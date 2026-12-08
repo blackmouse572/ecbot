@@ -23,6 +23,11 @@ type OAuthHandlers = {
 const oAuthHandlers: Record<string, OAuthHandlers> = {};
 const oAuthClick = vi.fn();
 
+// The alert's upgrade link needs a router; its own test covers it.
+vi.mock("@/components/channel-connect/channel-limit-alert", () => ({
+  ChannelLimitAlert: () => <div>accounts.create.platform.limitReached</div>,
+}));
+
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, opts?: { name?: string }) =>

@@ -24,6 +24,11 @@ const channelQuota = vi.hoisted(() => ({
   value: { full: false, limit: null as number | null },
 }));
 
+// The alert's upgrade link needs a router; its own test covers it.
+vi.mock("@/components/channel-connect/channel-limit-alert", () => ({
+  ChannelLimitAlert: () => <div>accounts.create.platform.limitReached</div>,
+}));
+
 vi.mock("@/hooks/api", () => ({
   useLinkAccount: () => ({ mutateAsync: linkMutateAsync, isPending: false }),
   useChannelQuota: () => channelQuota.value,

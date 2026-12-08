@@ -16,6 +16,7 @@ import { KeyboundForm } from "@/components/utils/keybound-form";
 import { useChannelQuota, useLinkAccount } from "@/hooks/api";
 import { useOAuthLogin } from "@/hooks/use-oauth-login";
 import { useUISound } from "@/modules/sound";
+import { ChannelLimitAlert } from "@/components/channel-connect/channel-limit-alert";
 import {
   Alert,
   Avatar,
@@ -344,11 +345,7 @@ function PlatformStep({
           {t("accounts.create.platform.description")}
         </Text>
       </div>
-      {fullAt !== null && (
-        <Alert variant="warning">
-          {t("accounts.create.platform.limitReached", { limit: fullAt })}
-        </Alert>
-      )}
+      {fullAt !== null && <ChannelLimitAlert limit={fullAt} />}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {PLATFORMS.map((p) => (
           <button

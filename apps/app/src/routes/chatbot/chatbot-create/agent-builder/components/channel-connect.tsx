@@ -21,15 +21,8 @@ import { useUISound } from "@/modules/sound";
 import type { Issued } from "@/components/account-connect/issued";
 import { IssuedPanel } from "@/components/account-connect/issued-panel";
 import { XMarkMini } from "@medusajs/icons";
-import {
-  Alert,
-  Button,
-  IconButton,
-  Input,
-  Label,
-  Text,
-  clx,
-} from "@medusajs/ui";
+import { ChannelLimitAlert } from "@/components/channel-connect/channel-limit-alert";
+import { Button, IconButton, Input, Label, Text, clx } from "@medusajs/ui";
 import type { ChannelId } from "@repo/agent-blueprint";
 import type {
   AccountGetDetailResponseDto,
@@ -351,12 +344,8 @@ export function ChannelConnect({
 
   return (
     <div className="flex w-full flex-col gap-4">
-      {channelQuota.full && (
-        <Alert variant="warning">
-          {t("accounts.create.platform.limitReached", {
-            limit: channelQuota.limit,
-          })}
-        </Alert>
+      {channelQuota.full && channelQuota.limit !== null && (
+        <ChannelLimitAlert limit={channelQuota.limit} />
       )}
       <div className="grid grid-cols-2 gap-2">
         {GRID_CHANNELS.map((channel) => {

@@ -754,7 +754,8 @@
           "WEBSITE_WIDGET": "Khung chat nhúng vào website",
           "API_CHANNEL": "Tích hợp trực tiếp qua REST API"
         },
-        "limitReached": "Gói hiện tại cho phép tối đa {{limit}} kênh. Hãy xóa bớt kênh hoặc nâng cấp gói để kết nối thêm."
+        "limitReached": "Gói hiện tại cho phép tối đa {{limit}} kênh. Hãy xóa bớt kênh hoặc nâng cấp gói để kết nối thêm.",
+        "upgrade": "Nâng cấp gói"
       },
       "provision": {
         "copied": "Đã sao chép",
