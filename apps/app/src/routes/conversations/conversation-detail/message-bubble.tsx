@@ -18,6 +18,7 @@ import {
   ReactionPicker,
 } from "@repo/ui/common-components";
 import { AIChatSources } from "@/components/ai-chat/ai-chat-sources";
+import { MessageReceipt } from "./message-receipt";
 import { ToolTrace } from "@/components/ai-chat/tool-trace";
 import type {
   MessageAuthorType,
@@ -74,6 +75,8 @@ interface Props {
   ) => void;
   /** Quote this message in the reply box. Absent where the channel can't. */
   onReply?: (message: MessageGetResponseDto) => void;
+  /** Show whether the customer got or saw it (the newest message only). */
+  showReceipt?: boolean;
 }
 
 const authorKey = (type: MessageAuthorType) => {
@@ -127,6 +130,7 @@ export const MessageBubble = ({
   reactionWindowClosed,
   onReact,
   onReply,
+  showReceipt,
 }: Props) => {
   const { t, i18n } = useTranslation();
   const isTouch = useMediaQuery("(pointer: coarse)");
@@ -430,6 +434,9 @@ export const MessageBubble = ({
             </IconButton>
           )}
         </Marker>
+      )}
+      {showReceipt && !isInbound && message.status === "SENT" && (
+        <MessageReceipt receipt={message.receipt} />
       )}
     </Message>
   );

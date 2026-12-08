@@ -723,3 +723,37 @@ describe("MessageBubble reply", () => {
     });
   });
 });
+
+describe("MessageBubble receipt", () => {
+  const sent = {
+    ...baseMessage,
+    direction: "OUTBOUND" as const,
+    authorType: "BOT" as const,
+    status: "SENT" as const,
+  };
+  const renderBubble = (
+    message: React.ComponentProps<typeof MessageBubble>["message"],
+    showReceipt = true,
+  ) =>
+    render(
+      <TooltipProvider>
+        <MessageBubble message={message} showReceipt={showReceipt} />
+      </TooltipProvider>,
+    );
+
+  it.each([
+    [undefined, "conversations.composer.receiptSent"],
+    ["DELIVERED" as const, "conversations.composer.receiptDelivered"],
+    ["READ" as const, "conversations.composer.receiptRead"],
+  ])("shows %s as %s", (receipt, label) => {
+    renderBubble({ ...sent, receipt });
+    expect(screen.getByTestId("message-receipt")).toHaveTextContent(label);
+  });
+
+  it("shows nothing on a customer, pending or older message", () => {
+    renderBubble(baseMessage);
+    renderBubble({ ...sent, status: "PENDING" });
+    renderBubble({ ...sent, receipt: "READ" }, false);
+    expect(screen.queryByTestId("message-receipt")).toBeNull();
+  });
+});

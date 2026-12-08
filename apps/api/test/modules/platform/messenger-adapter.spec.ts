@@ -195,6 +195,32 @@ describe('MessengerPlatformAdapter.parse', () => {
         });
     });
 
+    it('keeps the watermark and mids of delivery and read receipts', () => {
+        const a = makeAdapter();
+        const at = (extra: object) =>
+            a.parse(
+                wrap({
+                    sender: { id: 'S' },
+                    recipient: { id: 'PAGE' },
+                    timestamp: 9,
+                    ...extra,
+                })
+            )[0];
+        const delivered = at({ delivery: { mids: ['m1'], watermark: 1000 } });
+        const read = at({ read: { watermark: 2000 } });
+        expect(delivered.kind).toBe('delivery');
+        expect(delivered.receipt).toEqual({
+            at: new Date(1000),
+            externalMessageIds: ['m1'],
+        });
+        expect(read.kind).toBe('read');
+        expect(read.receipt).toEqual({
+            at: new Date(2000),
+            externalMessageIds: undefined,
+        });
+        expect(read.senderId).toBe('S');
+    });
+
     it('keys each reaction event apart from the message it reacts to', () => {
         const a = makeAdapter();
         const reaction = (action: string, timestamp: number) =>

@@ -36,6 +36,8 @@ export interface ZaloWebhookReaction {
 
 export interface ZaloWebhookMessage {
     msg_id?: string;
+    /** On user_seen_message / user_received_message: the receipted messages. */
+    msg_ids?: string[];
     text?: string;
     attachments?: ZaloWebhookAttachment[];
 }

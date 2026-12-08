@@ -71,6 +71,12 @@ export interface PlatformAttachment {
 export type PlatformReplyTo =
     { kind: 'message'; externalMessageId: string } | { kind: 'story' };
 
+/** A delivery or read receipt: a watermark time, the receipted message ids, or both. */
+export interface PlatformReceipt {
+    at?: Date;
+    externalMessageIds?: string[];
+}
+
 /** How the customer came in: the code of a tracked link, or a Meta ad. */
 export interface PlatformReferral {
     /** The tracked link code (m.me / ig.me `ref`, Telegram start payload, ...). */
@@ -130,6 +136,12 @@ export interface PlatformWebhookEvent {
         messageId: string;
         action: 'react' | 'unreact';
     };
+    /**
+     * On a 'delivery' or 'read' event: how far the customer got. Meta sends a
+     * watermark time (everything sent before it), WhatsApp, Instagram and Zalo
+     * name the messages. Either may be missing.
+     */
+    receipt?: PlatformReceipt;
     /** On a 'channel_admin' event: the channel and whether the bot can post in it. */
     channel?: PlatformChannelChange;
 }

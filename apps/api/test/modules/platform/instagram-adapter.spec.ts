@@ -362,6 +362,12 @@ describe('InstagramPlatformAdapter.parse', () => {
             payload([{ ...base, read: { mid: 'm1' } }])
         );
         expect(e.kind).toBe('read');
+        expect(e.receipt).toEqual({
+            at: undefined,
+            externalMessageIds: ['m1'],
+        });
+        // The mid is our message's: keyed on it, the receipt would be dropped.
+        expect(e.externalMessageId).toBeUndefined();
     });
 
     it('ignores payloads for other Meta objects', () => {

@@ -330,6 +330,49 @@ export class ConversationRepository extends DatabaseRepository<ConversationEntit
             lastInboundAt: new Date(row.last_inbound_at),
         }));
     }
+
+    /**
+     * Moves the customer's delivery (and, for a read, read) watermark forward
+     * to the receipt's time, or to the newest of our messages it names. Never
+     * backwards, and never past now: a late or skewed receipt changes nothing.
+     */
+    async advanceCustomerReceipt(
+        conversationId: string,
+        kind: 'delivery' | 'read',
+        at?: Date,
+        externalMessageIds?: string[]
+    ): Promise<void> {
+        const ids = externalMessageIds?.length ? externalMessageIds : null;
+        await this.em.getConnection().execute(
+            `
+            UPDATE conversations c SET
+                customer_delivered_at = GREATEST(c.customer_delivered_at, x.at),
+                customer_read_at = CASE WHEN ? THEN GREATEST(c.customer_read_at, x.at)
+                    ELSE c.customer_read_at END
+            FROM (
+                -- LEAST skips nulls, so cap at now only once a time is known.
+                SELECT LEAST(now(), t.at) AS at FROM (
+                    SELECT GREATEST(?::timestamptz, (
+                        SELECT max(m.date_sent) FROM messages m
+                        WHERE m.conversation_id = ?
+                            AND m.direction = ?
+                            AND ${ids ? 'm.external_id IN (?)' : 'false'}
+                    )) AS at
+                ) t
+                WHERE t.at IS NOT NULL
+            ) x
+            WHERE c.id = ?
+            `,
+            [
+                kind === 'read',
+                at ?? null,
+                conversationId,
+                ENUM_MESSAGE_DIRECTION.OUTBOUND,
+                ...(ids ? [ids] : []),
+                conversationId,
+            ]
+        );
+    }
 }
 
 /**

@@ -122,6 +122,11 @@ export class MessageProcessorService implements OnModuleInit {
             return;
         }
 
+        if (event.kind === 'delivery' || event.kind === 'read') {
+            if (event.receipt) await this.processReceipt(event);
+            return;
+        }
+
         // Allow action events (postback/quick_reply) through even when kind
         // != 'message', and a reopened chat that only carries a tracked link.
         const isReferral = event.kind === 'referral' && !!event.referral?.code;
@@ -1046,6 +1051,29 @@ export class MessageProcessorService implements OnModuleInit {
      * conversation or customer: with no conversation, or the message not
      * stored (older than our history, or out of order), it is a no-op.
      */
+    /**
+     * A delivery or read receipt moves the conversation's watermark. Receipts
+     * are frequent and carry nothing to answer, so an unknown or deleted
+     * channel is skipped quietly instead of reported.
+     */
+    private async processReceipt(event: PlatformWebhookEvent): Promise<void> {
+        const account = await this.findEventAccount(event.accountKey);
+        if (!account?.chatbot || account.deletedAt) return;
+
+        const conversation = await this.conversationService.findBySender(
+            account.chatbot.id,
+            account.id,
+            event.senderId
+        );
+        if (!conversation || !event.receipt) return;
+
+        await this.conversationService.recordCustomerReceipt(
+            conversation.id,
+            event.kind === 'read' ? 'read' : 'delivery',
+            event.receipt
+        );
+    }
+
     private async processReaction(
         accountKey: string,
         senderId: string,

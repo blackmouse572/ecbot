@@ -6360,6 +6360,10 @@ export type MessageGetResponseDto = {
      */
     status?: 'PENDING' | 'SENT' | 'FAILED';
     /**
+     * Whether the customer's platform reported this sent message as delivered or read. Absent when it reported neither, or the channel sends no receipts.
+     */
+    receipt?: 'DELIVERED' | 'READ';
+    /**
      * When the message was sent
      */
     dateSent: string;

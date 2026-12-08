@@ -314,6 +314,28 @@ describe('ZaloPlatformAdapter.parse', () => {
         expect(received.kind).toBe('delivery');
     });
 
+    it('keeps the receipted message ids, not as the event id', () => {
+        const a = makeAdapter();
+        const [seen] = a.parse(
+            wrap({
+                event_name: 'user_seen_message',
+                sender: { id: 'S' },
+                message: { msg_ids: ['m1', 'm2'] },
+            })
+        );
+        const [received] = a.parse(
+            wrap({
+                event_name: 'user_received_message',
+                sender: { id: 'S' },
+                message: { msg_id: 'm3' },
+            })
+        );
+        expect(seen.receipt).toEqual({ externalMessageIds: ['m1', 'm2'] });
+        expect(received.receipt).toEqual({ externalMessageIds: ['m3'] });
+        expect(seen.externalMessageId).toBeUndefined();
+        expect(received.externalMessageId).toBeUndefined();
+    });
+
     it('classifies an unknown event name as unknown', () => {
         const a = makeAdapter();
         const [e] = a.parse(

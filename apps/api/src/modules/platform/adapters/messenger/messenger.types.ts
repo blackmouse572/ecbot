@@ -65,7 +65,8 @@ export interface MessengerMessagingEvent {
     message?: MessengerMessagePayload;
     postback?: MessengerPostback;
     reaction?: MessengerReaction;
-    read?: { watermark: number };
+    /** Messenger sends a watermark; Instagram sends the mid of the read message. */
+    read?: { watermark?: number; mid?: string };
     /** messaging_referrals: the customer reopened a chat they already had. */
     referral?: MessengerReferral;
     recipient: MessengerRecipient;

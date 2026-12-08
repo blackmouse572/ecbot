@@ -17,3 +17,9 @@ export enum ENUM_MESSAGE_STATUS {
     SENT = 'SENT',
     FAILED = 'FAILED',
 }
+
+/** How far a sent message got, from the customer's platform receipts. */
+export enum ENUM_MESSAGE_RECEIPT {
+    DELIVERED = 'DELIVERED',
+    READ = 'READ',
+}

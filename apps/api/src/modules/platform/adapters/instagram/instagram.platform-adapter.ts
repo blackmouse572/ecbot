@@ -37,6 +37,7 @@ import {
 } from '../meta/meta-webhook.util';
 import {
     metaAttachments,
+    metaReceipt,
     metaReferral,
     metaReplyTo,
 } from '../meta/meta-message.util';
@@ -173,6 +174,7 @@ export class InstagramPlatformAdapter extends PlatformAdapter {
         let action: PlatformWebhookEvent['action'];
         let attachments: PlatformAttachment[] | undefined;
         let reaction: PlatformWebhookEvent['reaction'];
+        let receipt: PlatformWebhookEvent['receipt'];
         let replyTo: PlatformWebhookEvent['replyTo'];
 
         if (event.message) {
@@ -202,6 +204,10 @@ export class InstagramPlatformAdapter extends PlatformAdapter {
             };
         } else if (event.read) {
             kind = 'read';
+            receipt = metaReceipt(
+                event.read.watermark,
+                event.read.mid ? [event.read.mid] : undefined
+            );
         } else if (event.referral) {
             kind = 'referral';
             // No mid on a reopened chat: the sender and time make the
@@ -235,6 +241,7 @@ export class InstagramPlatformAdapter extends PlatformAdapter {
             replyTo,
             referral: metaReferral(event),
             reaction,
+            receipt,
         };
     }
 
