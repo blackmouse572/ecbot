@@ -94,6 +94,15 @@ export class SessionListResponseDto extends DatabaseDto {
 
     @ApiProperty({
         required: false,
+        nullable: true,
+        description:
+            'Set on impersonation sessions: the id of the admin who signed in as this user',
+        example: 'c48383bf-20d1-4198-87f0-7c7dd86be8ed',
+    })
+    impersonatedBy?: string | null;
+
+    @ApiProperty({
+        required: false,
         description: 'Last time this session made an authenticated request',
         example: new Date('2026-08-30T11:34:33.869Z'),
     })

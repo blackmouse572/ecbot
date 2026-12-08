@@ -156,9 +156,10 @@ export class SessionService implements ISessionService {
 
     async getTotalByUser(
         user: string,
+        find?: Record<string, any>,
         options?: IDatabaseGetTotalOptions
     ): Promise<number> {
-        return this.sessionRepository.getTotal({ user }, options);
+        return this.sessionRepository.getTotal({ user, ...find }, options);
     }
 
     async create(
@@ -188,6 +189,7 @@ export class SessionService implements ISessionService {
         create.xForwardedFor = request.headers['x-forwarded-for'] as string;
         create.xForwardedHost = request.headers['x-forwarded-host'] as string;
         create.xForwardedPorto = request.headers['x-forwarded-porto'] as string;
+        create.country = countryFromRequest(request);
 
         create.status = ENUM_SESSION_STATUS.ACTIVE;
         create.expiredAt = expiredAt;
@@ -223,6 +225,7 @@ export class SessionService implements ISessionService {
         create.xForwardedFor = request.headers['x-forwarded-for'] as string;
         create.xForwardedHost = request.headers['x-forwarded-host'] as string;
         create.xForwardedPorto = request.headers['x-forwarded-porto'] as string;
+        create.country = countryFromRequest(request);
 
         create.status = ENUM_SESSION_STATUS.ACTIVE;
         create.expiredAt = expiredAt;
@@ -551,4 +554,14 @@ export class SessionService implements ISessionService {
 
         return true;
     }
+}
+
+// Cloudflare sends the visitor's country as cf-ipcountry (ISO 3166-1 alpha-2)
+// when IP geolocation is on. XX (unknown) and T1 (Tor) are not countries, and
+// self-hosted deployments without Cloudflare send nothing.
+function countryFromRequest(request: Request): string | undefined {
+    const raw = request.headers?.['cf-ipcountry'];
+    const code = (Array.isArray(raw) ? raw[0] : raw)?.trim().toUpperCase();
+    if (!code || !/^[A-Z]{2}$/.test(code) || code === 'XX') return undefined;
+    return code;
 }

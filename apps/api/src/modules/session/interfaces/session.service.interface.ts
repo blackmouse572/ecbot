@@ -51,6 +51,7 @@ export interface ISessionService {
     ): Promise<number>;
     getTotalByUser(
         user: string,
+        find?: Record<string, any>,
         options?: IDatabaseGetTotalOptions
     ): Promise<number>;
     create(

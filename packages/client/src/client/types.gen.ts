@@ -2296,6 +2296,10 @@ export type SessionListResponseDto = {
      */
     country?: string;
     /**
+     * Set on impersonation sessions: the id of the admin who signed in as this user
+     */
+    impersonatedBy?: string | null;
+    /**
      * Last time this session made an authenticated request
      */
     lastActiveAt?: string;
@@ -2356,6 +2360,10 @@ export type SessionAdminListResponseDto = {
      * ISO country code resolved from the IP at sign-in
      */
     country?: string;
+    /**
+     * Set on impersonation sessions: the id of the admin who signed in as this user
+     */
+    impersonatedBy?: string | null;
     /**
      * Last time this session made an authenticated request
      */

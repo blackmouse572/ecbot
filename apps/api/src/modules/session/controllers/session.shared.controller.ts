@@ -1,3 +1,4 @@
+import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from 'src/common/pagination/enums/pagination.enum';
 import {
     Controller,
     Delete,
@@ -54,7 +55,9 @@ export class SessionSharedController {
     @Get('/list')
     async list(
         @AuthJwtPayload('user') user: string,
-        @PaginationQuery()
+        @PaginationQuery({
+            defaultOrderDirection: ENUM_PAGINATION_ORDER_DIRECTION_TYPE.DESC,
+        })
         { _search, _limit, _offset, _order }: PaginationListDto,
         @PaginationQueryFilterInEnum('status', undefined, ENUM_SESSION_STATUS)
         _status?: Record<string, any>

@@ -1,3 +1,4 @@
+import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from 'src/common/pagination/enums/pagination.enum';
 import {
     Controller,
     Delete,
@@ -67,7 +68,9 @@ export class SessionAdminController {
     @Get('/list')
     async list(
         @UserParam('user', RequestRequiredPipe, UserParsePipe) user: UserEntity,
-        @PaginationQuery()
+        @PaginationQuery({
+            defaultOrderDirection: ENUM_PAGINATION_ORDER_DIRECTION_TYPE.DESC,
+        })
         { _search, _limit, _offset, _order }: PaginationListDto
     ): Promise<IResponsePaging<SessionListResponseDto>> {
         const find: Record<string, any> = {

@@ -1,3 +1,4 @@
+import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from 'src/common/pagination/enums/pagination.enum';
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import {
@@ -56,7 +57,9 @@ export class ActivityAdminController {
     @Get('/list')
     async list(
         @UserParam('user', RequestRequiredPipe, UserParsePipe) user: UserEntity,
-        @PaginationQuery()
+        @PaginationQuery({
+            defaultOrderDirection: ENUM_PAGINATION_ORDER_DIRECTION_TYPE.DESC,
+        })
         { _limit, _offset, _order }: PaginationListDto,
         @PaginationQueryFilterInEnum('action', undefined, ENUM_ACTIVITY_ACTION)
         _action?: Record<string, any>,
