@@ -768,6 +768,7 @@
         }
       },
       "connect": {
+        "limitReached": "Your plan has used all {{limit}} channels. You can still reconnect a channel you already have, but a new one needs a plan upgrade.",
         "title": "Connect {{platform}}",
         "description": "Accept the terms and click Connect to authorize access.",
         "cta": "Connect {{platform}}",

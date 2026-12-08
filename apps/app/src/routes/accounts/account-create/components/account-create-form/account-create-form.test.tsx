@@ -26,7 +26,13 @@ const channelQuota = vi.hoisted(() => ({
 
 // The alert's upgrade link needs a router; its own test covers it.
 vi.mock("@/components/channel-connect/channel-limit-alert", () => ({
-  ChannelLimitAlert: () => <div>accounts.create.platform.limitReached</div>,
+  ChannelLimitAlert: ({ reconnect }: { reconnect?: boolean }) => (
+    <div>
+      {reconnect
+        ? "accounts.create.connect.limitReached"
+        : "accounts.create.platform.limitReached"}
+    </div>
+  ),
 }));
 
 vi.mock("@/hooks/api", () => ({
@@ -143,6 +149,11 @@ describe("AccountCreateForm — plan channel limit", () => {
       screen.getByRole("button", {
         name: "accounts.create.connect.telegram.cta",
       }),
+    ).toBeInTheDocument();
+    // A link for a new channel (e.g. from MCP) lands here too: say up front
+    // that only reconnecting works.
+    expect(
+      screen.getByText("accounts.create.connect.limitReached"),
     ).toBeInTheDocument();
   });
 

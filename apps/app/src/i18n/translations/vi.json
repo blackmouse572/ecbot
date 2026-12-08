@@ -791,6 +791,7 @@
         }
       },
       "connect": {
+        "limitReached": "Gói hiện tại đã dùng hết {{limit}} kênh. Bạn vẫn kết nối lại được kênh đang có, còn kênh mới cần nâng cấp gói.",
         "title": "Kết nối {{platform}}",
         "description": "Chấp nhận điều khoản và nhấn Kết nối để cấp quyền truy cập.",
         "cta": "Kết nối {{platform}}",

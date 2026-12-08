@@ -157,6 +157,21 @@ describe("ChannelConnect — plan channel limit", () => {
       screen.getByRole("button", { name: "agentBuilder.ui.useChannel" }),
     ).toBeEnabled();
   });
+
+  it("keeps a connected channel's tile open so it can re-link", () => {
+    channelQuota.value = { full: true, limit: 2 };
+    renderConnect(
+      [],
+      [{ id: "acc-1", name: "Lotus Spa", type: "FACEBOOK_ACCOUNT" } as A],
+    );
+
+    expect(
+      screen.getByText("agentBuilder.channels.messenger").closest("button"),
+    ).toBeEnabled();
+    expect(
+      screen.getByText("agentBuilder.channels.zalo").closest("button"),
+    ).toBeDisabled();
+  });
 });
 
 describe("ChannelConnect", () => {

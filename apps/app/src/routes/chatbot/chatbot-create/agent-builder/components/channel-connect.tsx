@@ -365,7 +365,11 @@ export function ChannelConnect({
               onClick={() => handleCardClick(channel)}
               disabled={
                 accountsLocked ||
-                (channelQuota.full && connect.kind !== "comingSoon")
+                // A connected tile re-links an existing channel, which the
+                // plan limit allows.
+                (channelQuota.full &&
+                  connect.kind !== "comingSoon" &&
+                  !connected)
               }
               className={clx(
                 "flex items-center gap-2 rounded-md border p-3 text-left transition-colors duration-150 ease-out",

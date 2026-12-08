@@ -277,6 +277,7 @@ export const AccountCreateForm = ({
                     isPending={isPending}
                     onBack={handleBack}
                     onOAuthSuccess={handleOAuthSuccess}
+                    fullAt={channelQuota.full ? channelQuota.limit : null}
                   />
                 ))}
             </ProgressTabs.Content>
@@ -418,11 +419,14 @@ function ConnectStep({
   isPending,
   onBack,
   onOAuthSuccess,
+  fullAt = null,
 }: {
   platform: string;
   isPending: boolean;
   onBack: () => void;
   onOAuthSuccess: (data: { code: string }) => void;
+  /** Set when the plan is full: reconnecting still works, new channels don't. */
+  fullAt?: number | null;
 }) {
   const { t } = useTranslation();
   const form = useFormContext<AccountLinkFormValues>();
@@ -484,6 +488,7 @@ function ConnectStep({
       </div>
 
       <div className="flex w-full flex-col gap-y-4">
+        {fullAt !== null && <ChannelLimitAlert limit={fullAt} reconnect />}
         {platform === "THREADS_ACCOUNT" && (
           <Alert variant="warning">
             {t("accounts.create.connect.threads.notice")}
