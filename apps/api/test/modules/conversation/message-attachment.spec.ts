@@ -106,11 +106,16 @@ describe('message attachment', () => {
                 kind: 'post',
                 author: 'shop',
                 text: 'Sale 50% hôm nay',
-                parent: { author: 'linh.ng', text: 'Có size M không?' },
+                comments: [
+                    { author: 'linh.ng', text: 'Có size M không?' },
+                    { text: 'Còn màu đỏ không?' },
+                ],
             })
         ).toBe(
             '[Commenting on @shop\'s post: "Sale 50% hôm nay"]\n' +
-                '[Replying to @linh.ng\'s comment there: "Có size M không?"]'
+                '[Comments above theirs, oldest first:]\n' +
+                '[@linh.ng: "Có size M không?"]\n' +
+                '[Someone: "Còn màu đỏ không?"]'
         );
         expect(replyNote({ kind: 'post' })).toBe('[Commenting on a post]');
     });

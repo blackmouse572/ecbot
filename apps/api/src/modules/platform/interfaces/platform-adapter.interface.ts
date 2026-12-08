@@ -81,6 +81,8 @@ export interface PlatformPost {
     author?: string;
     text?: string;
     url?: string;
+    /** The post or comment this one answers; none on a thread's first post. */
+    parentId?: string;
 }
 
 /** How the customer came in: the code of a tracked link, or a Meta ad. */

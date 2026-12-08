@@ -2,8 +2,7 @@ import { createHash } from 'crypto';
 import { ClientCredentialService } from '../../../src/modules/client-credential/services/client-credential.service';
 
 function makeService() {
-    const sha256 = (v: string) =>
-        createHash('sha256').update(v).digest('hex');
+    const sha256 = (v: string) => createHash('sha256').update(v).digest('hex');
 
     const repository = { save: jest.fn(async (row: any) => row) };
 
@@ -57,9 +56,9 @@ describe('ClientCredentialService.rotate', () => {
             'test_abcdefg',
             'old-secret'
         );
-        expect(
-            await service.validateHash(oldAttempt, credential.hash)
-        ).toBe(false);
+        expect(await service.validateHash(oldAttempt, credential.hash)).toBe(
+            false
+        );
     });
 
     it('stores a hash the new secret validates against', async () => {
@@ -74,9 +73,7 @@ describe('ClientCredentialService.rotate', () => {
         const { secret } = await service.rotate(credential, 'user-1');
 
         const attempt = await service.createHash('test_abcdefg', secret);
-        expect(await service.validateHash(attempt, credential.hash)).toBe(
-            true
-        );
+        expect(await service.validateHash(attempt, credential.hash)).toBe(true);
     });
 
     it('persists via the repository, stamping the actor', async () => {

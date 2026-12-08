@@ -47,4 +47,5 @@ export interface ThreadsPost {
     username?: string;
     text?: string;
     permalink?: string;
+    replied_to?: { id: string };
 }

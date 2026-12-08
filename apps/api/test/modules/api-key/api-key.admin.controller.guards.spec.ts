@@ -26,14 +26,13 @@ const ROUTES = [
     'delete',
 ] as const;
 
-const rolesOf = (fn: object) =>
-    Reflect.getMetadata(POLICY_ROLE_META_KEY, fn);
+const rolesOf = (fn: object) => Reflect.getMetadata(POLICY_ROLE_META_KEY, fn);
 
 describe('ApiKeyAdminController policy roles', () => {
     it.each(ROUTES)('%s is gated to exactly [SUPER_ADMIN]', method => {
-        expect(
-            rolesOf(ApiKeyAdminController.prototype[method])
-        ).toEqual([ENUM_POLICY_ROLE_TYPE.SUPER_ADMIN]);
+        expect(rolesOf(ApiKeyAdminController.prototype[method])).toEqual([
+            ENUM_POLICY_ROLE_TYPE.SUPER_ADMIN,
+        ]);
     });
 });
 
@@ -113,9 +112,7 @@ describe('ApiKey request DTOs validate `type`', () => {
                 plainToInstance(ApiKeyCreateRequestDto, body)
             );
 
-            expect(
-                errors.some(e => e.property === 'type')
-            ).toBe(true);
+            expect(errors.some(e => e.property === 'type')).toBe(true);
         }
     });
 

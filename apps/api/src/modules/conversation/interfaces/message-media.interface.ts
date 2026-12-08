@@ -37,8 +37,9 @@ export interface IMessageReplyTo {
     author?: string;
     /** Post only: the post on the platform. */
     url?: string;
-    /** Post only: the comment answered, when it is not the first post. */
-    parent?: { author?: string; text?: string };
+    /** Post only: the comments between the post and this one, oldest
+     *  first, ending with the one it answers. */
+    comments?: { author?: string; text?: string }[];
 }
 
 /** A Turn's images as apps/ai gets them. */

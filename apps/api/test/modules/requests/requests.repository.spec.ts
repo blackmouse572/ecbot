@@ -8,7 +8,9 @@ describe('RequestRepository DI wiring', () => {
     // `this.em` undefined (repro of "Cannot read properties of undefined
     // (reading 'find')").
     it('receives the injected EntityManager so find() works', async () => {
-        const em = { find: jest.fn().mockResolvedValue([]) } as unknown as EntityManager;
+        const em = {
+            find: jest.fn().mockResolvedValue([]),
+        } as unknown as EntityManager;
 
         const moduleRef = await Test.createTestingModule({
             providers: [

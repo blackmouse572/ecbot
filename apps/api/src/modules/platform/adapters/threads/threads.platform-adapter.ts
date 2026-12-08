@@ -315,7 +315,7 @@ export class ThreadsPlatformAdapter extends PlatformAdapter {
                 `${THREADS_GRAPH_URL}/${externalId}`,
                 {
                     params: {
-                        fields: 'username,text,permalink',
+                        fields: 'username,text,permalink,replied_to',
                         access_token: this.token(account),
                     },
                     timeout: FETCH_POST_TIMEOUT_MS,
@@ -325,6 +325,7 @@ export class ThreadsPlatformAdapter extends PlatformAdapter {
                 author: data.username,
                 text: data.text,
                 url: data.permalink,
+                parentId: data.replied_to?.id,
             };
         } catch (error) {
             this.rethrowPlatformError(error, 'Threads fetchPost');

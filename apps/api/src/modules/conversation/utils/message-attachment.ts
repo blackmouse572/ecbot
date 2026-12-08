@@ -88,14 +88,18 @@ export function replyNote(replyTo: IMessageReplyTo | undefined): string {
     return `[Replying to ${whose}: "${replyTo.text}"]`;
 }
 
-/** The public post a comment sits under, and the comment it answers. */
-function postNote({ author, text, parent }: IMessageReplyTo): string {
+/** The public post a comment sits under, and the comments between them. */
+function postNote({ author, text, comments }: IMessageReplyTo): string {
     if (!text) return '[Commenting on a post]';
     const whose = author ? `@${author}'s post` : 'a post';
     const lines = [`[Commenting on ${whose}: "${text}"]`];
-    if (parent?.text) {
-        const by = parent.author ? `@${parent.author}'s comment` : 'a comment';
-        lines.push(`[Replying to ${by} there: "${parent.text}"]`);
+    const said = (comments ?? []).filter(c => c.text);
+    if (said.length) {
+        lines.push('[Comments above theirs, oldest first:]');
+        for (const c of said)
+            lines.push(
+                `[${c.author ? `@${c.author}` : 'Someone'}: "${c.text}"]`
+            );
     }
     return lines.join('\n');
 }

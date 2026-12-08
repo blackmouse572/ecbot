@@ -94,8 +94,8 @@ export class MessageAttachmentResponseDto {
     name?: string;
 }
 
-/** The comment a Threads comment answers, under the post it quotes. */
-export class MessageReplyToParentResponseDto {
+/** A comment between a Threads post and the comment that answers it. */
+export class MessageReplyToCommentResponseDto {
     @ApiPropertyOptional({ description: 'Its author, without the @' })
     author?: string;
 
@@ -135,10 +135,11 @@ export class MessageReplyToResponseDto {
     url?: string;
 
     @ApiPropertyOptional({
-        type: MessageReplyToParentResponseDto,
-        description: 'Post only: the comment answered, when not the post',
+        type: [MessageReplyToCommentResponseDto],
+        description:
+            'Post only: the comments between the post and this one, oldest first',
     })
-    parent?: MessageReplyToParentResponseDto;
+    comments?: MessageReplyToCommentResponseDto[];
 }
 
 /** The agent chose not to answer this customer message. */

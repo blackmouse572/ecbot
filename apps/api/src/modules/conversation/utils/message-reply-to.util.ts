@@ -6,7 +6,7 @@ export function toReplyToDto(
     replyTo: IMessageReplyTo | undefined
 ): MessageReplyToResponseDto | undefined {
     if (!replyTo) return undefined;
-    const { kind, messageId, text, fromCustomer, author, url, parent } =
+    const { kind, messageId, text, fromCustomer, author, url, comments } =
         replyTo;
     return {
         kind,
@@ -15,6 +15,6 @@ export function toReplyToDto(
         ...(fromCustomer !== undefined && { fromCustomer }),
         ...(author && { author }),
         ...(url && { url }),
-        ...(parent && { parent }),
+        ...(comments?.length && { comments }),
     };
 }

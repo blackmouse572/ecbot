@@ -517,7 +517,7 @@ describe("MessageBubble inbound message kinds", () => {
         author: "black_mouse572",
         text: "AI Keyword 101: Steering",
         url: "https://www.threads.com/@black_mouse572/post/A",
-        parent: { author: "linh.ng", text: "Ecbot có làm được không?" },
+        comments: [{ author: "linh.ng", text: "Ecbot có làm được không?" }],
       },
     });
 
@@ -532,6 +532,33 @@ describe("MessageBubble inbound message kinds", () => {
         screen.getByText("Kỹ thuật này ứng dụng như nào vậy ta?"),
       ),
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("folds a long comment chain to its last two comments", async () => {
+    renderInbound({
+      text: "@ecbot.dev giúp với",
+      replyTo: {
+        kind: "post",
+        author: "shop",
+        text: "Sale 50%",
+        comments: [
+          { author: "a", text: "một" },
+          { author: "b", text: "hai" },
+          { author: "c", text: "ba" },
+          { author: "d", text: "bốn" },
+        ],
+      },
+    });
+
+    expect(screen.queryByText(/một/)).toBeNull();
+    expect(screen.queryByText(/hai/)).toBeNull();
+    expect(screen.getByText(/ba/)).toBeInTheDocument();
+    expect(screen.getByText(/bốn/)).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", { name: "conversations.quote.moreComments" }),
+    );
+    expect(screen.getByText(/một/)).toBeInTheDocument();
+    expect(screen.getByText(/hai/)).toBeInTheDocument();
   });
 
   it("names a post it could not read", () => {

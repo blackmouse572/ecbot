@@ -447,6 +447,7 @@ describe('ThreadsPlatformAdapter.fetchPost', () => {
                 username: 'black_mouse572',
                 text: 'AI Keyword 101',
                 permalink: 'https://www.threads.com/@black_mouse572/post/A',
+                replied_to: { id: 'P0' },
             },
         });
         const adapter = makeAdapter({ axiosRef: { get, post: jest.fn() } });
@@ -455,12 +456,13 @@ describe('ThreadsPlatformAdapter.fetchPost', () => {
             author: 'black_mouse572',
             text: 'AI Keyword 101',
             url: 'https://www.threads.com/@black_mouse572/post/A',
+            parentId: 'P0',
         });
         expect(get).toHaveBeenCalledWith(
             `https://graph.threads.net/v1.0/${MEDIA}`,
             {
                 params: {
-                    fields: 'username,text,permalink',
+                    fields: 'username,text,permalink,replied_to',
                     access_token: 'TOKEN',
                 },
                 timeout: 5000,
