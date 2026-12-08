@@ -187,7 +187,13 @@ describe('FollowupService.fire', () => {
             ],
             conversationService: liveConversation,
             accountService: liveAccount,
-            registry: { get: jest.fn().mockReturnValue({}) },
+            registry: {
+                get: jest.fn().mockReturnValue({
+                    capabilities: {
+                        reply: { audience: 'private', maxChars: 2000 },
+                    },
+                }),
+            },
             chatbotAIService: { streamChat: jest.fn().mockResolvedValue({}) },
             messageRepository: {
                 findNewest: jest.fn().mockResolvedValue([]),
@@ -221,7 +227,12 @@ describe('FollowupService.fire', () => {
             conversationService: liveConversation,
             accountService: liveAccount,
             registry: {
-                get: jest.fn().mockReturnValue({ sendMessage: jest.fn() }),
+                get: jest.fn().mockReturnValue({
+                    capabilities: {
+                        reply: { audience: 'private', maxChars: 2000 },
+                    },
+                    sendMessage: jest.fn(),
+                }),
             },
             chatbotAIService: { streamChat },
             messageRepository: { findNewest },
@@ -257,7 +268,12 @@ describe('FollowupService.fire', () => {
             conversationService: liveConversation,
             accountService: liveAccount,
             registry: {
-                get: jest.fn().mockReturnValue({ sendMessage: jest.fn() }),
+                get: jest.fn().mockReturnValue({
+                    capabilities: {
+                        reply: { audience: 'private', maxChars: 2000 },
+                    },
+                    sendMessage: jest.fn(),
+                }),
             },
             chatbotAIService: { streamChat: jest.fn().mockResolvedValue({}) },
             messageRepository: {
@@ -282,7 +298,13 @@ describe('FollowupService.fire', () => {
         const { service } = makeService({
             conversationService: liveConversation,
             accountService: liveAccount,
-            registry: { get: jest.fn().mockReturnValue({}) },
+            registry: {
+                get: jest.fn().mockReturnValue({
+                    capabilities: {
+                        reply: { audience: 'private', maxChars: 2000 },
+                    },
+                }),
+            },
             chatbotAIService: { streamChat: jest.fn().mockResolvedValue({}) },
             messageRepository: {
                 findNewest: jest.fn().mockResolvedValue([]),
@@ -300,7 +322,13 @@ describe('FollowupService.fire', () => {
             rows: [followupRow({ id: 'f-1' })],
             conversationService: liveConversation,
             accountService: liveAccount,
-            registry: { get: jest.fn().mockReturnValue({}) },
+            registry: {
+                get: jest.fn().mockReturnValue({
+                    capabilities: {
+                        reply: { audience: 'private', maxChars: 2000 },
+                    },
+                }),
+            },
             chatbotAIService: {
                 streamChat: jest.fn().mockRejectedValue(error),
             },
@@ -326,7 +354,13 @@ describe('FollowupService.fire', () => {
             rows: [followupRow({ id: 'f-1' })],
             conversationService: liveConversation,
             accountService: liveAccount,
-            registry: { get: jest.fn().mockReturnValue({}) },
+            registry: {
+                get: jest.fn().mockReturnValue({
+                    capabilities: {
+                        reply: { audience: 'private', maxChars: 2000 },
+                    },
+                }),
+            },
             chatbotAIService: { streamChat: jest.fn().mockResolvedValue({}) },
             messageRepository: {
                 findNewest: jest.fn().mockResolvedValue([]),
@@ -353,7 +387,13 @@ describe('FollowupService.fire', () => {
             rows: [followupRow({ id: 'f-1' })],
             conversationService: liveConversation,
             accountService: liveAccount,
-            registry: { get: jest.fn().mockReturnValue({}) },
+            registry: {
+                get: jest.fn().mockReturnValue({
+                    capabilities: {
+                        reply: { audience: 'private', maxChars: 2000 },
+                    },
+                }),
+            },
             chatbotAIService: { streamChat: jest.fn().mockResolvedValue({}) },
             messageRepository: {
                 findNewest: jest.fn().mockResolvedValue([]),
@@ -376,7 +416,13 @@ describe('FollowupService.fire', () => {
             rows: [followupRow({ id: 'f-1' })],
             conversationService: liveConversation,
             accountService: liveAccount,
-            registry: { get: jest.fn().mockReturnValue({}) },
+            registry: {
+                get: jest.fn().mockReturnValue({
+                    capabilities: {
+                        reply: { audience: 'private', maxChars: 2000 },
+                    },
+                }),
+            },
             chatbotAIService: {
                 streamChat: jest
                     .fn()

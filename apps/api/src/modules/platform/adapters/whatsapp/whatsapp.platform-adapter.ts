@@ -61,6 +61,7 @@ export class WhatsAppPlatformAdapter extends PlatformAdapter {
     // Read receipts and the typing indicator are keyed on the inbound message
     // id, which the doMarkRead / doTyping hooks don't receive — so both stay off.
     readonly capabilities: AdapterCapabilities = {
+        reply: { audience: 'private', maxChars: MESSAGE_LIMIT },
         cards: false,
         buttons: false,
         quickReplies: true,

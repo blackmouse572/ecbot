@@ -62,6 +62,8 @@ const BUTTON_TEMPLATE_TEXT_LIMIT = 640;
 export class InstagramPlatformAdapter extends PlatformAdapter {
     readonly type = ENUM_ACCOUNT_TYPE.INSTAGRAM_PAGE;
     readonly capabilities: AdapterCapabilities = {
+        // 1000 bytes holds about 750 Vietnamese characters; leave room.
+        reply: { audience: 'private', maxChars: 700 },
         cards: true,
         buttons: true,
         quickReplies: true,

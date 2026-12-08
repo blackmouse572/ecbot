@@ -22,6 +22,7 @@ import { IMessageAttachment } from '@app/modules/conversation/interfaces/message
 import { TurnContextService } from './turn-context.service';
 import { GenerationLeaseService } from './generation-lease.service';
 import { PlatformAdapterRegistry } from './platform-adapter.registry';
+import { replyChannel } from '../utils/reply-channel.util';
 import {
     DeliveryResult,
     StreamingDelivery,
@@ -246,6 +247,10 @@ export class ReplyGenerationService {
                         history,
                         trigger_message_id: triggerMessage?.id,
                         steer_after_message_id: input.messageIds?.at(-1),
+                        channel: replyChannel(
+                            account.type,
+                            adapter.capabilities.reply
+                        ),
                         zones: { chatbot, conversation },
                     },
                     ac.signal

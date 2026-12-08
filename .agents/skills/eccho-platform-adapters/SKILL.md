@@ -61,6 +61,21 @@ it shows how the registry is consumed: `registry.get(account.type).sendMessage(.
   your protected hook. Never override `sendMessage` — declare capabilities
   honestly and let `degrade()` do its job.
 
+- **Reply shape (`capabilities.reply`, required)** — how a bot reply reaches
+  the customer, decided per channel: `audience` (`public` when anyone can
+  read it, like a Threads comment), `maxChars` (what one message safely holds,
+  as the model is told: keep it under a byte cap, Instagram's 1000 bytes is
+  `700`; `null` for no practical limit) and `chainedParts` (set only when a
+  longer answer must chain into replies). apps/api sends it with every turn
+  (`replyChannel()` in `utils/reply-channel.util.ts`), apps/ai turns it into
+  the `<channel>` note (`apps/ai/.../prompts/channel.py`, add the slug's
+  display name to `NAMES`), and `StreamingDelivery` reads it: without
+  `chainedParts` each paragraph goes as its own message; with it the reply
+  reaches `doSend` whole and the adapter splits it with `splitReply()`
+  (`utils/split-reply.util.ts`). Never hard-cut a reply in `doSend` when the
+  shape can avoid it. `test/modules/platform/adapter-reply-shape.spec.ts`
+  fails for any registered adapter that leaves it unset or out of range.
+
 - **`PlatformAdapterRegistry`** — injectable map keyed by `ENUM_ACCOUNT_TYPE`,
   built from each adapter's own `.type`. Resolve with `registry.get(account.type)`;
   throws `UnsupportedPlatformException` when nothing is registered.
@@ -99,7 +114,8 @@ it shows how the registry is consumed: `registry.get(account.type).sendMessage(.
 - **Threads has no DMs** — inbound is the `replies` and `mentions` webhook
   fields, and the webhook carries no author id, so `senderId` is the author's
   username. `doSend` publishes a reply to that author's latest stored inbound
-  post (`MessageRepository.findLatestInboundBySender`); our own replies under
+  post (`MessageRepository.findLatestInboundBySender`), split into at most 3
+  parts of 500, each part replying to the one before; our own replies under
   our posts come back on the webhook and `parse` drops them.
 
 - **`AccountEntity.config`** — a nullable jsonb column carrying per-channel
@@ -162,6 +178,7 @@ Copy the closest existing adapter rather than starting blank:
 While filling it in:
 
 - Declare `capabilities` honestly; `degrade()` downgrades anything set to `false`.
+- Declare `capabilities.reply` from the provider's documented text limit (count bytes, emoji or characters the way the provider does) and whether replies are public. A public channel with a short cap gets `chainedParts` and a `doSend` that chains each part as a reply to the previous one (copy Threads).
 - `verifySignature` hashes both sides to a fixed length before `timingSafeEqual` (it throws on a length mismatch, which leaks the expected length). Copy the Messenger or Zalo implementation.
 - `parse()` sets `accountKey` to the stored `account.externalId`.
 - On a provider HTTP error in `doSend`, call `this.rethrowPlatformError(err, '<platform> sendMessage')` so the provider's reason reaches the logs.
@@ -207,7 +224,9 @@ following inside one:
 6. POST with a tampered body → 403.
 7. The account has a `chatbot` attached — `MessageProcessorService` silently
    no-ops without one, which is the most common "nothing happens" trap.
-8. Operator outbound: send via
+8. `npx jest --config test/jest.json adapter-reply-shape` passes with the new
+   adapter listed, and the `<channel>` note reads right for its slug.
+9. Operator outbound: send via
    `POST /v1/workspace/:w/conversations/:id/messages` on a conversation whose
    `account.type` is yours. `messages` should go `PENDING → SENT` with the
    provider's `externalId`.

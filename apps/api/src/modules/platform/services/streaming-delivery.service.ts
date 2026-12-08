@@ -202,7 +202,12 @@ export class StreamingDelivery {
                     if (await this.sendSegment(p, seg)) anySent = true;
                 });
             };
-            const segments = new ReplySegmenter(enqueueSend, true);
+            // A channel that chains (Threads) takes the reply whole and
+            // splits it itself; elsewhere each paragraph is its own message.
+            const segments = new ReplySegmenter(
+                enqueueSend,
+                !p.adapter.capabilities.reply.chainedParts
+            );
 
             const consumeLine = (line: string) => {
                 const parsed = parseSsePart(line);

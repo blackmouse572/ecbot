@@ -4,6 +4,7 @@ from typing import Any, TypedDict
 from langchain_core.tools import StructuredTool
 from pydantic import BaseModel, Field, SkipValidation
 
+from eccho_ai.llm.prompts.channel import ReplyChannel
 from eccho_ai.models.chat import Chatbots
 
 
@@ -47,6 +48,9 @@ class AgentRequestContext(BaseModel):
     # (agent -> deployment default) and the customer's (conversation -> agent).
     agent_timezone: str | None = Field(default=None)
     customer_timezone: str | None = Field(default=None)
+    # The platform channel the reply goes out on (#channel note), or None
+    # off-channel. Rendered per turn by ChatbotConfigMiddleware.
+    channel: ReplyChannel | None = Field(default=None)
     # The turn's clock, fixed when the request arrives so every model call in
     # one turn (tool rounds included) sends the same bytes and keeps the cache.
     now: datetime = Field(default_factory=lambda: datetime.now(UTC))

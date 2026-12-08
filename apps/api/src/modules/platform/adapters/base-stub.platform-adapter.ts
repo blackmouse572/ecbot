@@ -11,6 +11,7 @@ import { PlatformAdapter } from './platform-adapter.base';
 export abstract class BaseStubPlatformAdapter extends PlatformAdapter {
     abstract readonly type: ENUM_ACCOUNT_TYPE;
     readonly capabilities: AdapterCapabilities = {
+        reply: { audience: 'private', maxChars: null },
         cards: false,
         buttons: false,
         quickReplies: false,

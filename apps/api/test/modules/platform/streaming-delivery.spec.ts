@@ -22,8 +22,9 @@ function sse(lines: string[]): any {
 const line = (part: object) => `data: ${JSON.stringify(part)}\n`;
 const DONE = 'data: [DONE]\n';
 
-function makeAdapter() {
+function makeAdapter(reply: object = { audience: 'private', maxChars: 2000 }) {
     return {
+        capabilities: { reply },
         sendMessage: jest.fn().mockResolvedValue({ externalId: 'ext' }),
     } as any;
 }
@@ -773,6 +774,41 @@ describe('StreamingDelivery.deliver (incremental)', () => {
         expect(persisted).toEqual(['para one', 'para two']);
         expect(adapter.sendMessage).toHaveBeenCalledTimes(2);
         expect(res).toMatchObject({ anySent: true, superseded: false });
+    });
+
+    it('a chaining channel (Threads) gets the reply whole, paragraphs kept', async () => {
+        const adapter = makeAdapter({
+            audience: 'public',
+            maxChars: 500,
+            chainedParts: 3,
+        });
+        const persisted: string[] = [];
+        await new StreamingDelivery().deliver({
+            adapter,
+            account: {} as any,
+            senderId: 'S',
+            conversationId: 'C',
+            chatbot: GUARD_OFF,
+            stream: sse([
+                line({
+                    type: 'text-delta',
+                    id: 't1',
+                    delta: 'para one\n\npara two',
+                }),
+                line({ type: 'finish' }),
+                DONE,
+            ]),
+            abort: new AbortController(),
+            isCurrent: async () => true,
+            onSegmentPersist: async t => {
+                persisted.push(t);
+                return 'nonce';
+            },
+            onSent: async () => {},
+            onFailed: async () => {},
+        });
+        expect(persisted).toEqual(['para one\n\npara two']);
+        expect(adapter.sendMessage).toHaveBeenCalledTimes(1);
     });
 
     it('heuristic tier: sends the clean paragraph, blocks the one with a secret', async () => {

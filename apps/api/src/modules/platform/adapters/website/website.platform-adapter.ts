@@ -35,6 +35,7 @@ export class WebsitePlatformAdapter extends PlatformAdapter {
     // eccho owns this UI, so nothing needs downgrading — unlike Telegram, where
     // `degrade()` has to flatten cards the platform can't render.
     readonly capabilities: AdapterCapabilities = {
+        reply: { audience: 'private', maxChars: null },
         cards: true,
         buttons: true,
         quickReplies: true,
