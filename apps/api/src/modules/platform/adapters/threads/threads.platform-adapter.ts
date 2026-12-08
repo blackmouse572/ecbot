@@ -18,6 +18,7 @@ import {
     PlatformOAuthCapability,
     PlatformOAuthTokens,
     PlatformOwnerProfile,
+    PlatformPost,
     PlatformUserProfile,
     PlatformWebhookEvent,
 } from '../../interfaces/platform-adapter.interface';
@@ -27,6 +28,7 @@ import {
 } from '../meta/meta-webhook.util';
 import { PlatformAdapter } from '../platform-adapter.base';
 import {
+    ThreadsPost,
     ThreadsProfile,
     ThreadsWebhookChange,
     ThreadsWebhookPayload,
@@ -38,6 +40,8 @@ const THREADS_GRAPH_URL = 'https://graph.threads.net/v1.0';
 const MESSAGE_LIMIT = 500;
 const EMOJI = /\p{Extended_Pictographic}/u;
 const INBOUND_FIELDS = new Set(['replies', 'mentions']);
+// The post read holds up storing the comment, and the post is only context.
+const FETCH_POST_TIMEOUT_MS = 5000;
 
 /**
  * The customer's post, then (for a reply under one of our posts) our root
@@ -259,6 +263,7 @@ export class ThreadsPlatformAdapter extends PlatformAdapter {
             return null;
 
         const timestamp = value.timestamp ? new Date(value.timestamp) : null;
+        const answered = value.replied_to?.id ?? value.root_post?.id;
         return {
             kind: 'message',
             accountKey,
@@ -272,6 +277,15 @@ export class ThreadsPlatformAdapter extends PlatformAdapter {
                     ? timestamp
                     : fallbackTime,
             raw: { field: change.field, ...value },
+            // A comment means little without its post ("how does this
+            // work?"); the processor reads the post through fetchPost.
+            replyTo: answered
+                ? {
+                      kind: 'post',
+                      externalMessageId: answered,
+                      rootExternalId: value.root_post?.id,
+                  }
+                : undefined,
             attachments:
                 value.media_type === 'IMAGE' && value.media_url
                     ? [{ type: 'image', url: value.media_url }]
@@ -288,6 +302,34 @@ export class ThreadsPlatformAdapter extends PlatformAdapter {
         senderId: string
     ): Promise<PlatformUserProfile> {
         return { id: senderId };
+    }
+
+    // Another author's public post is readable once the app has advanced
+    // access for threads_basic; before App Review only testers' posts are.
+    async fetchPost(
+        account: AccountEntity,
+        externalId: string
+    ): Promise<PlatformPost> {
+        try {
+            const { data } = await this.httpService.axiosRef.get<ThreadsPost>(
+                `${THREADS_GRAPH_URL}/${externalId}`,
+                {
+                    params: {
+                        fields: 'username,text,permalink,replied_to',
+                        access_token: this.token(account),
+                    },
+                    timeout: FETCH_POST_TIMEOUT_MS,
+                }
+            );
+            return {
+                author: data.username,
+                text: data.text,
+                url: data.permalink,
+                parentId: data.replied_to?.id,
+            };
+        } catch (error) {
+            this.rethrowPlatformError(error, 'Threads fetchPost');
+        }
     }
 
     // ----- outbound -----

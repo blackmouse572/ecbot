@@ -16,9 +16,7 @@ describe('AuthSocialGoogleGuard', () => {
 
     const buildContext = (headerValue?: string): ExecutionContext => {
         const request: any = {
-            headers: headerValue
-                ? { authorization: headerValue }
-                : {},
+            headers: headerValue ? { authorization: headerValue } : {},
         };
 
         return {
@@ -56,9 +54,9 @@ describe('AuthSocialGoogleGuard', () => {
         const context = buildContext('GoogleToken token-value');
 
         await expect(guard.canActivate(context)).resolves.toBe(true);
-        expect(
-            (context.switchToHttp().getRequest() as any).user
-        ).toEqual(payload);
+        expect((context.switchToHttp().getRequest() as any).user).toEqual(
+            payload
+        );
     });
 
     it('wraps an unexpected error into a generic SOCIAL_GOOGLE_INVALID 401', async () => {

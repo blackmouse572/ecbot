@@ -2863,7 +2863,11 @@
     "quote": {
       "yours": "Trả lời tin nhắn của bạn",
       "theirs": "Trả lời tin nhắn trước của khách",
-      "unknown": "Trả lời một tin nhắn trước đó"
+      "unknown": "Trả lời một tin nhắn trước đó",
+      "post": "Bình luận trên bài của @{{author}}",
+      "unknownPost": "Bình luận trên một bài viết",
+      "openPost": "Mở trên Threads",
+      "moreComments": "+{{count}} bình luận trước"
     },
     "reply": {
       "action": "Trả lời",

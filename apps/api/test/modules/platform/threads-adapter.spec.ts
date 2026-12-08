@@ -204,6 +204,30 @@ describe('ThreadsPlatformAdapter.parse', () => {
         ]);
     });
 
+    it('says which post a comment answers, and its root', () => {
+        const [event] = makeAdapter().parse(
+            envelope(reply({ replied_to: { id: 'C9' } }))
+        );
+        expect(event.replyTo).toEqual({
+            kind: 'post',
+            externalMessageId: 'C9',
+            rootExternalId: MEDIA,
+        });
+    });
+
+    it('leaves a top-level mention without a post to quote', () => {
+        const [event] = makeAdapter().parse(
+            envelope(
+                reply(
+                    { id: 'M1', root_post: undefined, replied_to: undefined },
+                    'mentions'
+                ),
+                ME
+            )
+        );
+        expect(event.replyTo).toBeUndefined();
+    });
+
     it('returns nothing for malformed JSON', () => {
         expect(makeAdapter().parse('not json')).toEqual([]);
     });
@@ -412,5 +436,37 @@ describe('ThreadsPlatformAdapter.sendMessage', () => {
             })
         ).rejects.toMatchObject({ status: 422 });
         expect(post).not.toHaveBeenCalled();
+    });
+});
+
+describe('ThreadsPlatformAdapter.fetchPost', () => {
+    it('reads the author, text and link of a post', async () => {
+        const get = jest.fn().mockResolvedValue({
+            data: {
+                id: MEDIA,
+                username: 'black_mouse572',
+                text: 'AI Keyword 101',
+                permalink: 'https://www.threads.com/@black_mouse572/post/A',
+                replied_to: { id: 'P0' },
+            },
+        });
+        const adapter = makeAdapter({ axiosRef: { get, post: jest.fn() } });
+
+        await expect(adapter.fetchPost(ACCOUNT, MEDIA)).resolves.toEqual({
+            author: 'black_mouse572',
+            text: 'AI Keyword 101',
+            url: 'https://www.threads.com/@black_mouse572/post/A',
+            parentId: 'P0',
+        });
+        expect(get).toHaveBeenCalledWith(
+            `https://graph.threads.net/v1.0/${MEDIA}`,
+            {
+                params: {
+                    fields: 'username,text,permalink,replied_to',
+                    access_token: 'TOKEN',
+                },
+                timeout: 5000,
+            }
+        );
     });
 });

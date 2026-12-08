@@ -509,6 +509,78 @@ describe("MessageBubble inbound message kinds", () => {
     );
   });
 
+  it("shows the post a comment sits under, linked to it on the platform", () => {
+    renderInbound({
+      text: "Kỹ thuật này ứng dụng như nào vậy ta?",
+      replyTo: {
+        kind: "post",
+        author: "black_mouse572",
+        text: "AI Keyword 101: Steering",
+        url: "https://www.threads.com/@black_mouse572/post/A",
+        comments: [{ author: "linh.ng", text: "Ecbot có làm được không?" }],
+      },
+    });
+
+    expect(screen.getByText("conversations.quote.post")).toBeInTheDocument();
+    const post = screen.getByText("AI Keyword 101: Steering");
+    expect(screen.getByText(/Ecbot có làm được không\?/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /conversations.quote.openPost/ }),
+    ).toHaveAttribute("href", "https://www.threads.com/@black_mouse572/post/A");
+    expect(
+      post.compareDocumentPosition(
+        screen.getByText("Kỹ thuật này ứng dụng như nào vậy ta?"),
+      ),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("folds a long comment chain to its last two comments", async () => {
+    renderInbound({
+      text: "@ecbot.dev giúp với",
+      replyTo: {
+        kind: "post",
+        author: "shop",
+        text: "Sale 50%",
+        comments: [
+          { author: "a", text: "một" },
+          { author: "b", text: "hai" },
+          { author: "c", text: "ba" },
+          { author: "d", text: "bốn" },
+        ],
+      },
+    });
+
+    expect(screen.queryByText(/một/)).toBeNull();
+    expect(screen.queryByText(/hai/)).toBeNull();
+    expect(screen.getByText(/ba/)).toBeInTheDocument();
+    expect(screen.getByText(/bốn/)).toBeInTheDocument();
+    await userEvent.click(
+      screen.getByRole("button", { name: "conversations.quote.moreComments" }),
+    );
+    expect(screen.getByText(/một/)).toBeInTheDocument();
+    expect(screen.getByText(/hai/)).toBeInTheDocument();
+  });
+
+  it("names a post it could not read", () => {
+    renderInbound({ text: "giá?", replyTo: { kind: "post" } });
+
+    expect(
+      screen.getByText("conversations.quote.unknownPost"),
+    ).toBeInTheDocument();
+  });
+
+  it("shows a post with no author without an empty @", () => {
+    renderInbound({
+      text: "giá?",
+      replyTo: { kind: "post", text: "Sale 50% hôm nay" },
+    });
+
+    expect(
+      screen.getByText("conversations.quote.unknownPost"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Sale 50% hôm nay")).toBeInTheDocument();
+  });
+
   it("shows the story a reply answers", () => {
     renderInbound({
       text: "giá sao ạ",

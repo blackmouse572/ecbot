@@ -50,6 +50,7 @@ import {
     SENDER_PROFILE_STALE_MS,
 } from '../constants/sender-profile.constant';
 import { ANONYMOUS_CHANNELS } from '../../customer/constants/customer.constant';
+import { POST_CHAIN_MAX_COMMENTS } from '../constants/post-chain.constant';
 import { ConversationEntity } from '@app/modules/conversation/repository/entities/conversation.entity';
 import { opensChatOnly } from '../utils/referral.util';
 import {
@@ -338,6 +339,8 @@ export class MessageProcessorService implements OnModuleInit {
                           event.attachments
                       ),
                       replyTo: await this.storedReplyTo(
+                          adapter,
+                          account,
                           conversation.id,
                           event.replyTo
                       ),
@@ -841,9 +844,13 @@ export class MessageProcessorService implements OnModuleInit {
      * our copy, so the inbox and later Turns can show what it said.
      */
     private async storedReplyTo(
+        adapter: PlatformAdapter,
+        account: AccountEntity,
         conversationId: string,
         replyTo: PlatformReplyTo | undefined
     ): Promise<IMessageReplyTo | undefined> {
+        if (replyTo?.kind === 'post')
+            return this.storedPost(adapter, account, replyTo);
         if (replyTo?.kind !== 'message') return replyTo;
         const externalId = replyTo.externalMessageId;
         const quoted = await this.messageRepository.findByExternalId(
@@ -857,6 +864,64 @@ export class MessageProcessorService implements OnModuleInit {
             messageId: quoted.id,
             text: quoteText(quoted.text),
             fromCustomer: quoted.direction === ENUM_MESSAGE_DIRECTION.INBOUND,
+        };
+    }
+
+    /**
+     * The post a comment sits under, and every comment between them, read
+     * once when the comment arrives so the inbox and every later Turn know
+     * what "this" refers to. The chain is walked up from the comment answered
+     * through each comment's parent (one read per layer) and stops at the
+     * post, at a comment we cannot read (private author, deleted), or at
+     * {@link POST_CHAIN_MAX_COMMENTS} as a guard against a looping chain. A
+     * post we cannot read leaves the comment as it is.
+     */
+    private async storedPost(
+        adapter: PlatformAdapter,
+        account: AccountEntity,
+        replyTo: Extract<PlatformReplyTo, { kind: 'post' }>
+    ): Promise<IMessageReplyTo> {
+        const answered = replyTo.externalMessageId;
+        const rootId = replyTo.rootExternalId ?? answered;
+        const read = async (id: string) => {
+            try {
+                return await adapter.fetchPost?.(account, id);
+            } catch (err) {
+                this.logger.warn(
+                    `fetchPost ${id} failed for account=${account.id}: ${(err as Error).message}`
+                );
+                return undefined;
+            }
+        };
+        const walk = async () => {
+            const chain: { author?: string; text?: string }[] = [];
+            const seen = new Set<string>();
+            let id: string | undefined = answered;
+            while (
+                id &&
+                id !== rootId &&
+                !seen.has(id) &&
+                chain.length < POST_CHAIN_MAX_COMMENTS
+            ) {
+                seen.add(id);
+                const comment = await read(id);
+                if (!comment) break;
+                chain.unshift({
+                    ...(comment.author && { author: comment.author }),
+                    ...(comment.text && { text: comment.text }),
+                });
+                id = comment.parentId;
+            }
+            return chain.filter(c => c.author || c.text);
+        };
+        const [root, comments] = await Promise.all([read(rootId), walk()]);
+        return {
+            kind: 'post',
+            externalId: answered,
+            ...(root?.author && { author: root.author }),
+            ...(root?.text && { text: root.text }),
+            ...(root?.url && { url: root.url }),
+            ...(comments.length && { comments }),
         };
     }
 

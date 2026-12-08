@@ -8,9 +8,7 @@ describe('buildS3BaseUrl', () => {
                 'auto',
                 'https://account.r2.cloudflarestorage.com/'
             )
-        ).toBe(
-            'https://account.r2.cloudflarestorage.com/eccho-staging-public'
-        );
+        ).toBe('https://account.r2.cloudflarestorage.com/eccho-staging-public');
     });
 
     it('keeps the AWS virtual-host host when no endpoint is set', () => {

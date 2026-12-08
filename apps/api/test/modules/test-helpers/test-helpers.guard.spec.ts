@@ -42,9 +42,9 @@ describe('TestHelpersGuard', () => {
     });
 
     it('rejects a key of a different length without throwing TypeError', () => {
-        expect(() =>
-            guard.canActivate(ctx({ 'x-test-key': 'short' }))
-        ).toThrow(ForbiddenException);
+        expect(() => guard.canActivate(ctx({ 'x-test-key': 'short' }))).toThrow(
+            ForbiddenException
+        );
     });
 
     it('rejects when the header is present as an array', () => {
@@ -56,9 +56,7 @@ describe('TestHelpersGuard', () => {
 
 describe('shouldLoadTestHelpers', () => {
     it('loads when E2E_TEST_HELPERS=true', () => {
-        expect(shouldLoadTestHelpers({ E2E_TEST_HELPERS: 'true' })).toBe(
-            true
-        );
+        expect(shouldLoadTestHelpers({ E2E_TEST_HELPERS: 'true' })).toBe(true);
     });
 
     it('refuses to load when NODE_ENV=production, even with E2E_TEST_HELPERS=true', () => {
@@ -99,8 +97,6 @@ describe('shouldLoadTestHelpers', () => {
     });
 
     it('does not load when E2E_TEST_HELPERS is unset', () => {
-        expect(shouldLoadTestHelpers({ NODE_ENV: 'development' })).toBe(
-            false
-        );
+        expect(shouldLoadTestHelpers({ NODE_ENV: 'development' })).toBe(false);
     });
 });

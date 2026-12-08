@@ -64,10 +64,7 @@ describe('ChatbotService.linkBatchAccounts', () => {
 
         expect(result).toEqual({ linked: ['a1'], skipped: [] });
         expect(chatbot.accounts.getItems().map(a => a.id)).toEqual(['a1']);
-        expect(chatbotRepository.save).toHaveBeenCalledWith(
-            chatbot,
-            undefined
-        );
+        expect(chatbotRepository.save).toHaveBeenCalledWith(chatbot, undefined);
     });
 
     it('links an account already on this chatbot without duplicating it', async () => {
@@ -104,15 +101,10 @@ describe('ChatbotService.linkBatchAccounts', () => {
             { id: 'a2', name: 'Taken Account', chatbot: { id: 'bot-other' } },
         ]);
 
-        const result = await service.linkBatchAccounts(chatbot, [
-            'a1',
-            'a2',
-        ]);
+        const result = await service.linkBatchAccounts(chatbot, ['a1', 'a2']);
 
         expect(result.linked).toEqual(['a1']);
-        expect(result.skipped).toEqual([
-            { id: 'a2', name: 'Taken Account' },
-        ]);
+        expect(result.skipped).toEqual([{ id: 'a2', name: 'Taken Account' }]);
     });
 
     it("refuses the whole call when an id is outside the chatbot's workspace", async () => {

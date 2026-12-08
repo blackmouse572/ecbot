@@ -93,6 +93,33 @@ describe('message attachment', () => {
         expect(replyNote({ kind: 'story' })).toBe('');
     });
 
+    it('notes the post a comment answers', () => {
+        expect(
+            replyNote({
+                kind: 'post',
+                author: 'shop',
+                text: 'Sale 50% hôm nay',
+            })
+        ).toBe('[Commenting on @shop\'s post: "Sale 50% hôm nay"]');
+        expect(
+            replyNote({
+                kind: 'post',
+                author: 'shop',
+                text: 'Sale 50% hôm nay',
+                comments: [
+                    { author: 'linh.ng', text: 'Có size M không?' },
+                    { text: 'Còn màu đỏ không?' },
+                ],
+            })
+        ).toBe(
+            '[Commenting on @shop\'s post: "Sale 50% hôm nay"]\n' +
+                '[Comments above theirs, oldest first:]\n' +
+                '[@linh.ng: "Có size M không?"]\n' +
+                '[Someone: "Còn màu đỏ không?"]'
+        );
+        expect(replyNote({ kind: 'post' })).toBe('[Commenting on a post]');
+    });
+
     it('sets each description on its own attachment', () => {
         expect(
             withDescriptions(

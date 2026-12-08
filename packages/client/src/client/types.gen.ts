@@ -6294,20 +6294,43 @@ export type MessageKnowledgeSourceResponseDto = {
     sourceUrl?: string;
 };
 
+export type MessageReplyToCommentResponseDto = {
+    /**
+     * Its author, without the @
+     */
+    author?: string;
+    /**
+     * Its text
+     */
+    text?: string;
+};
+
 export type MessageReplyToResponseDto = {
-    kind: 'message' | 'story';
+    kind: 'message' | 'story' | 'post';
     /**
      * Our copy of the quoted message, when we have it
      */
     messageId?: string;
     /**
-     * The quoted message text, cut short
+     * The quoted message text, cut short; for a post, its whole text
      */
     text?: string;
     /**
      * The quoted message was the customer's own
      */
     fromCustomer?: boolean;
+    /**
+     * Post only: its author, without the @
+     */
+    author?: string;
+    /**
+     * Post only: the post on the platform
+     */
+    url?: string;
+    /**
+     * Post only: the comments between the post and this one, oldest first
+     */
+    comments?: Array<MessageReplyToCommentResponseDto>;
 };
 
 export type MessageNoReplyResponseDto = {

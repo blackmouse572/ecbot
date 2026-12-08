@@ -71,7 +71,10 @@ describe('ClientCredentialGuard', () => {
         mockService.findOneByActiveKey.mockResolvedValue({
             isActive: true,
             hash: 'H',
-            workspace: { ...workspace, status: ENUM_WORKSPACE_STATUS.SUSPENDED },
+            workspace: {
+                ...workspace,
+                status: ENUM_WORKSPACE_STATUS.SUSPENDED,
+            },
         });
         mockService.createHash.mockResolvedValue('HASHED');
         mockService.validateHash.mockResolvedValue(true);

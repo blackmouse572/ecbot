@@ -4,10 +4,9 @@ import { CreateHttpToolRequestDto } from 'src/modules/tool/dtos/request/create-h
 import { ENUM_HTTP_METHOD } from 'src/modules/tool/repository/entities/tool.entity';
 
 function errorsFor(payload: Record<string, unknown>): string[] {
-    return validateSync(
-        plainToInstance(CreateHttpToolRequestDto, payload),
-        { skipUndefinedProperties: true }
-    ).map(e => e.property);
+    return validateSync(plainToInstance(CreateHttpToolRequestDto, payload), {
+        skipUndefinedProperties: true,
+    }).map(e => e.property);
 }
 
 const basePayload = {

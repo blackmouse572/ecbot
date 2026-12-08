@@ -94,11 +94,21 @@ export class MessageAttachmentResponseDto {
     name?: string;
 }
 
-/** What an inbound message answers: a quoted message or the business's
- *  story (whose image is the message's `story` attachment). */
+/** A comment between a Threads post and the comment that answers it. */
+export class MessageReplyToCommentResponseDto {
+    @ApiPropertyOptional({ description: 'Its author, without the @' })
+    author?: string;
+
+    @ApiPropertyOptional({ description: 'Its text' })
+    text?: string;
+}
+
+/** What an inbound message answers: a quoted message, the business's
+ *  story (whose image is the message's `story` attachment), or the public
+ *  post a comment sits under. */
 export class MessageReplyToResponseDto {
-    @ApiProperty({ enum: ['message', 'story'] })
-    kind: 'message' | 'story';
+    @ApiProperty({ enum: ['message', 'story', 'post'] })
+    kind: 'message' | 'story' | 'post';
 
     @ApiPropertyOptional({
         description: 'Our copy of the quoted message, when we have it',
@@ -106,7 +116,8 @@ export class MessageReplyToResponseDto {
     messageId?: string;
 
     @ApiPropertyOptional({
-        description: 'The quoted message text, cut short',
+        description:
+            'The quoted message text, cut short; for a post, its whole text',
     })
     text?: string;
 
@@ -114,6 +125,21 @@ export class MessageReplyToResponseDto {
         description: "The quoted message was the customer's own",
     })
     fromCustomer?: boolean;
+
+    @ApiPropertyOptional({
+        description: 'Post only: its author, without the @',
+    })
+    author?: string;
+
+    @ApiPropertyOptional({ description: 'Post only: the post on the platform' })
+    url?: string;
+
+    @ApiPropertyOptional({
+        type: [MessageReplyToCommentResponseDto],
+        description:
+            'Post only: the comments between the post and this one, oldest first',
+    })
+    comments?: MessageReplyToCommentResponseDto[];
 }
 
 /** The agent chose not to answer this customer message. */
