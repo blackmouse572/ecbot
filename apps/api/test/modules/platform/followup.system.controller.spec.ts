@@ -1,5 +1,10 @@
 import { BadRequestException } from '@nestjs/common';
+import { plainToInstance } from 'class-transformer';
+import { validate } from 'class-validator';
 import { FollowupSystemController } from '../../../src/modules/platform/controllers/followup.system.controller';
+import { ENUM_FOLLOWUP_PROCESS } from '../../../src/modules/platform/constants/followup.constant';
+import { FollowupTaskDto } from '../../../src/modules/platform/dtos/followup.task.dto';
+import { FollowupScheduleRequestDto } from '../../../src/modules/platform/dtos/request/followup.schedule.request.dto';
 
 // Unit-level controller spec. This is the back-channel apps/ai calls over the
 // SYSTEM api key (@ApiKeySystemProtected) — no workspace/JWT scoping exists
@@ -69,6 +74,32 @@ describe('FollowupSystemController', () => {
             prompt: 'check payment',
             reason: 'payment_check',
         };
+
+        it('produces a task payload the Cloud Tasks callback accepts for an anonymous conversation', async () => {
+            // apps/ai sends no customerId/contactPointId for an API-channel
+            // visitor. Whatever the controller hands the scheduler ends up as
+            // the callback body, so it must survive the task DTO — otherwise
+            // the follow-up never fires.
+            mockFollowupService.schedule.mockResolvedValue('f-1');
+
+            const request: FollowupScheduleRequestDto = {
+                ...base,
+                delayMinutes: 30,
+            };
+            await controller.schedule(request);
+
+            const [job] = mockFollowupService.schedule.mock.calls[0];
+            const errors = await validate(
+                plainToInstance(FollowupTaskDto, {
+                    jobName: ENUM_FOLLOWUP_PROCESS.FIRE,
+                    ...job,
+                    followupId: 'f-1',
+                }),
+                { skipUndefinedProperties: true, forbidUnknownValues: true }
+            );
+
+            expect(errors).toEqual([]);
+        });
 
         it('passes a delay through as delayMinutes', async () => {
             mockFollowupService.schedule.mockResolvedValue('f-1');

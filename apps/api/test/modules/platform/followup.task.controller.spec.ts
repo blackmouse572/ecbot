@@ -31,6 +31,34 @@ describe('FollowupTaskController', () => {
         expect(followupService.fire).toHaveBeenCalledWith(dto);
     });
 
+    it('accepts the callback body of an anonymous channel conversation', async () => {
+        // An API-channel or website-widget visitor has no Customer and no
+        // contact point, so those two fields are absent. Tasks queued before
+        // this fix carried the empty string instead. Both must reach fire():
+        // a 422 here leaves the row SCHEDULED forever.
+        for (const ids of [
+            {},
+            { customerId: null, contactPointId: null },
+            { customerId: '', contactPointId: '' },
+        ]) {
+            const errors = await validate(
+                plainToInstance(FollowupTaskDto, {
+                    jobName: ENUM_FOLLOWUP_PROCESS.FIRE,
+                    conversationId: 'conv-1',
+                    chatbotId: 'cb-1',
+                    userId: 'user-1',
+                    providerId: 'provider-1',
+                    prompt: 'follow up',
+                    reason: 'booking_intent',
+                    ...ids,
+                }),
+                { skipUndefinedProperties: true, forbidUnknownValues: true }
+            );
+
+            expect(errors).toEqual([]);
+        }
+    });
+
     it('propagates errors from the task handler', async () => {
         const error = new Error('fire failed');
         const followupService = { fire: jest.fn().mockRejectedValue(error) };

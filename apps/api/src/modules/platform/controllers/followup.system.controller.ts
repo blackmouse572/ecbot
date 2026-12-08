@@ -39,8 +39,10 @@ export class FollowupSystemController {
                 chatbotId: dto.chatbotId,
                 userId: dto.userId,
                 providerId: dto.providerId,
-                customerId: dto.customerId ?? '',
-                contactPointId: dto.contactPointId ?? '',
+                // Anonymous channel senders have neither; null (not '') so the
+                // task callback DTO keeps them optional.
+                customerId: dto.customerId ?? null,
+                contactPointId: dto.contactPointId ?? null,
                 prompt: dto.prompt,
                 reason: dto.reason,
                 triggerMessageId: dto.triggerMessageId,

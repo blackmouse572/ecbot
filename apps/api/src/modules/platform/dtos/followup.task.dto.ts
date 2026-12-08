@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { Transform } from 'class-transformer';
 import {
     IsDefined,
     IsEnum,
@@ -39,17 +40,24 @@ export class FollowupTaskDto {
     @IsNotEmpty()
     providerId: string;
 
-    @ApiProperty({ required: true })
-    @IsDefined()
-    @IsString()
-    @IsNotEmpty()
-    customerId: string;
+    /**
+     * Absent for an anonymous channel sender (API channel, website widget
+     * before the visitor shares anything) — apps/ai accepts None. The empty
+     * string is what the older scheduler sent for those; normalising it keeps
+     * already-queued retries firing instead of 422-ing until Cloud Tasks drops
+     * them and the row stays SCHEDULED forever.
+     */
+    @ApiProperty({ required: false, nullable: true })
+    @IsOptional()
+    @Transform(({ value }) => (value === '' ? undefined : value))
+    @IsUUID()
+    customerId?: string;
 
-    @ApiProperty({ required: true })
-    @IsDefined()
-    @IsString()
-    @IsNotEmpty()
-    contactPointId: string;
+    @ApiProperty({ required: false, nullable: true })
+    @IsOptional()
+    @Transform(({ value }) => (value === '' ? undefined : value))
+    @IsUUID()
+    contactPointId?: string;
 
     @ApiProperty({ required: true })
     @IsDefined()
