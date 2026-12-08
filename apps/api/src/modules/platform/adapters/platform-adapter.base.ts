@@ -18,6 +18,7 @@ import {
     PlatformConversation,
     PlatformMessage,
     PlatformOAuthCapability,
+    PlatformPost,
     ISendGuard,
     PlatformUserProfile,
     PlatformWebhookEvent,
@@ -41,6 +42,12 @@ export abstract class PlatformAdapter {
         account: AccountEntity,
         senderId: string
     ): Promise<PlatformUserProfile>;
+    /** A public post a comment answers, so the inbox and the bot can show
+     *  what the comment is about. Throws when the platform refuses. */
+    fetchPost?(
+        account: AccountEntity,
+        externalId: string
+    ): Promise<PlatformPost>;
     fetchConversations?(
         account: AccountEntity,
         senderId: string

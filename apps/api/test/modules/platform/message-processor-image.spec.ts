@@ -28,6 +28,7 @@ describe('MessageProcessorService — inbound images', () => {
         markRead: jest.fn(),
         startTyping: jest.fn().mockResolvedValue(undefined),
         fetchMedia: jest.fn(),
+        fetchPost: jest.fn(),
     };
     const messageMedia = { saveImage: jest.fn() };
     const JPEG = { data: Buffer.from('jpg'), mime: 'image/jpeg' };
@@ -260,6 +261,93 @@ describe('MessageProcessorService — inbound images', () => {
                 replyTo: { kind: 'message', externalId: 'mid-old' },
             })
         );
+    });
+
+    it('stores the post a comment answers, with the post it sits under', async () => {
+        adapter.fetchPost.mockImplementation(async (_acc, id: string) =>
+            id === 'root-1'
+                ? {
+                      author: 'black_mouse572',
+                      text: 'AI Keyword 101: Steering',
+                      url: 'https://www.threads.com/@black_mouse572/post/A',
+                  }
+                : { author: 'linh.ng', text: 'Ecbot có làm được không?' }
+        );
+
+        await processor.process({
+            ...baseEvent,
+            replyTo: {
+                kind: 'post',
+                externalMessageId: 'parent-1',
+                rootExternalId: 'root-1',
+            },
+        });
+
+        expect(messageRepository.upsertByExternalId).toHaveBeenCalledWith(
+            'conv-1',
+            'msg-image-1',
+            expect.objectContaining({
+                replyTo: {
+                    kind: 'post',
+                    externalId: 'parent-1',
+                    author: 'black_mouse572',
+                    text: 'AI Keyword 101: Steering',
+                    url: 'https://www.threads.com/@black_mouse572/post/A',
+                    parent: {
+                        author: 'linh.ng',
+                        text: 'Ecbot có làm được không?',
+                    },
+                },
+            })
+        );
+    });
+
+    it('reads a comment straight under the post once', async () => {
+        adapter.fetchPost.mockResolvedValue({
+            author: 'shop',
+            text: 'Sale 50%',
+        });
+
+        await processor.process({
+            ...baseEvent,
+            replyTo: {
+                kind: 'post',
+                externalMessageId: 'root-1',
+                rootExternalId: 'root-1',
+            },
+        });
+
+        expect(adapter.fetchPost).toHaveBeenCalledTimes(1);
+        expect(messageRepository.upsertByExternalId).toHaveBeenCalledWith(
+            'conv-1',
+            'msg-image-1',
+            expect.objectContaining({
+                replyTo: {
+                    kind: 'post',
+                    externalId: 'root-1',
+                    author: 'shop',
+                    text: 'Sale 50%',
+                },
+            })
+        );
+    });
+
+    it('keeps the comment when the post cannot be read', async () => {
+        adapter.fetchPost.mockRejectedValue(new Error('403'));
+
+        await processor.process({
+            ...baseEvent,
+            replyTo: { kind: 'post', externalMessageId: 'root-1' },
+        });
+
+        expect(messageRepository.upsertByExternalId).toHaveBeenCalledWith(
+            'conv-1',
+            'msg-image-1',
+            expect.objectContaining({
+                replyTo: { kind: 'post', externalId: 'root-1' },
+            })
+        );
+        expect(messageDebounceService.schedule).toHaveBeenCalled();
     });
 
     it('still skips a message with no text and no attachment', async () => {

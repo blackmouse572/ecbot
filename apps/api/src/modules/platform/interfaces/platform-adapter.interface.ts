@@ -67,9 +67,21 @@ export interface PlatformAttachment {
 }
 
 /** What an inbound message answers: an earlier message the customer quoted,
- *  or the account's story (its image comes as a `story` attachment). */
+ *  the account's story (its image comes as a `story` attachment), or the
+ *  public post a comment sits under (`externalMessageId` is the post or
+ *  comment it answers, `rootExternalId` the thread's first post). */
 export type PlatformReplyTo =
-    { kind: 'message'; externalMessageId: string } | { kind: 'story' };
+    | { kind: 'message'; externalMessageId: string }
+    | { kind: 'story' }
+    | { kind: 'post'; externalMessageId: string; rootExternalId?: string };
+
+/** A public post as `fetchPost` reads it. */
+export interface PlatformPost {
+    /** The author's username, without the @. */
+    author?: string;
+    text?: string;
+    url?: string;
+}
 
 /** How the customer came in: the code of a tracked link, or a Meta ad. */
 export interface PlatformReferral {

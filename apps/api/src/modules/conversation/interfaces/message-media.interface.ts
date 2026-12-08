@@ -22,15 +22,23 @@ export interface IMessageAttachment {
 
 /** What an inbound message answers, as stored on the message. */
 export interface IMessageReplyTo {
-    kind: 'message' | 'story';
-    /** The quoted message's platform id. */
+    kind: 'message' | 'story' | 'post';
+    /** The quoted message's platform id (for a post: the post or comment
+     *  the comment answers). */
     externalId?: string;
     /** Our copy of the quoted message, when we have it. */
     messageId?: string;
-    /** The quoted message's text, cut short, as it read when quoted. */
+    /** The quoted message's text, cut short, as it read when quoted. For a
+     *  post: the thread's first post, whole. */
     text?: string;
     /** The quoted message was the customer's own, not the business's. */
     fromCustomer?: boolean;
+    /** Post only: who wrote it, without the @. */
+    author?: string;
+    /** Post only: the post on the platform. */
+    url?: string;
+    /** Post only: the comment answered, when it is not the first post. */
+    parent?: { author?: string; text?: string };
 }
 
 /** A Turn's images as apps/ai gets them. */

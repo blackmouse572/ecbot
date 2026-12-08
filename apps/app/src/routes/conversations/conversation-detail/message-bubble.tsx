@@ -32,6 +32,7 @@ import { MessageActionsSheet } from "./message-actions-sheet";
 import { MessageAttachments } from "./message-attachments";
 import { MessageNoReply } from "./message-no-reply";
 import { MessageQuote } from "./message-quote";
+import { PostQuote } from "./post-quote";
 import { POLICY_URL } from "./reaction-window";
 import { SwipeToReply } from "./swipe-to-reply";
 
@@ -332,6 +333,9 @@ export const MessageBubble = ({
           replyTo={message.replyTo}
           align={isInbound ? "start" : "end"}
         />
+      )}
+      {message.replyTo?.kind === "post" && (
+        <PostQuote replyTo={message.replyTo} />
       )}
       {message.text && (
         <MessageAttachments

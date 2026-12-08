@@ -338,6 +338,8 @@ export class MessageProcessorService implements OnModuleInit {
                           event.attachments
                       ),
                       replyTo: await this.storedReplyTo(
+                          adapter,
+                          account,
                           conversation.id,
                           event.replyTo
                       ),
@@ -841,9 +843,13 @@ export class MessageProcessorService implements OnModuleInit {
      * our copy, so the inbox and later Turns can show what it said.
      */
     private async storedReplyTo(
+        adapter: PlatformAdapter,
+        account: AccountEntity,
         conversationId: string,
         replyTo: PlatformReplyTo | undefined
     ): Promise<IMessageReplyTo | undefined> {
+        if (replyTo?.kind === 'post')
+            return this.storedPost(adapter, account, replyTo);
         if (replyTo?.kind !== 'message') return replyTo;
         const externalId = replyTo.externalMessageId;
         const quoted = await this.messageRepository.findByExternalId(
@@ -857,6 +863,48 @@ export class MessageProcessorService implements OnModuleInit {
             messageId: quoted.id,
             text: quoteText(quoted.text),
             fromCustomer: quoted.direction === ENUM_MESSAGE_DIRECTION.INBOUND,
+        };
+    }
+
+    /**
+     * The post a comment sits under, read once when the comment arrives so
+     * the inbox and every later Turn know what "this" refers to. When the
+     * comment answers another comment, that one is kept too. A post we cannot
+     * read (private author, missing permission) leaves the comment as it is.
+     */
+    private async storedPost(
+        adapter: PlatformAdapter,
+        account: AccountEntity,
+        replyTo: Extract<PlatformReplyTo, { kind: 'post' }>
+    ): Promise<IMessageReplyTo> {
+        const answered = replyTo.externalMessageId;
+        const rootId = replyTo.rootExternalId ?? answered;
+        const read = async (id: string) => {
+            try {
+                return await adapter.fetchPost?.(account, id);
+            } catch (err) {
+                this.logger.warn(
+                    `fetchPost ${id} failed for account=${account.id}: ${(err as Error).message}`
+                );
+                return undefined;
+            }
+        };
+        const [root, parent] = await Promise.all([
+            read(rootId),
+            rootId === answered ? undefined : read(answered),
+        ]);
+        return {
+            kind: 'post',
+            externalId: answered,
+            ...(root?.author && { author: root.author }),
+            ...(root?.text && { text: root.text }),
+            ...(root?.url && { url: root.url }),
+            ...((parent?.author || parent?.text) && {
+                parent: {
+                    ...(parent.author && { author: parent.author }),
+                    ...(parent.text && { text: parent.text }),
+                },
+            }),
         };
     }
 

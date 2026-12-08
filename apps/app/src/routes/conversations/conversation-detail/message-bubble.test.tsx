@@ -509,6 +509,39 @@ describe("MessageBubble inbound message kinds", () => {
     );
   });
 
+  it("shows the post a comment sits under, linked to it on the platform", () => {
+    renderInbound({
+      text: "Kỹ thuật này ứng dụng như nào vậy ta?",
+      replyTo: {
+        kind: "post",
+        author: "black_mouse572",
+        text: "AI Keyword 101: Steering",
+        url: "https://www.threads.com/@black_mouse572/post/A",
+        parent: { author: "linh.ng", text: "Ecbot có làm được không?" },
+      },
+    });
+
+    expect(screen.getByText("conversations.quote.post")).toBeInTheDocument();
+    const post = screen.getByText("AI Keyword 101: Steering");
+    expect(screen.getByText(/Ecbot có làm được không\?/)).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: /conversations.quote.openPost/ }),
+    ).toHaveAttribute("href", "https://www.threads.com/@black_mouse572/post/A");
+    expect(
+      post.compareDocumentPosition(
+        screen.getByText("Kỹ thuật này ứng dụng như nào vậy ta?"),
+      ),
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it("names a post it could not read", () => {
+    renderInbound({ text: "giá?", replyTo: { kind: "post" } });
+
+    expect(
+      screen.getByText("conversations.quote.unknownPost"),
+    ).toBeInTheDocument();
+  });
+
   it("shows the story a reply answers", () => {
     renderInbound({
       text: "giá sao ạ",

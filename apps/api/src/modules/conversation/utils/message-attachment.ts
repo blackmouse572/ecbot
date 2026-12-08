@@ -79,12 +79,25 @@ export function attachmentNote(
 /** What a quoted reply answers. '' for a story reply: the story's own
  *  attachment note says it. */
 export function replyNote(replyTo: IMessageReplyTo | undefined): string {
+    if (replyTo?.kind === 'post') return postNote(replyTo);
     if (replyTo?.kind !== 'message') return '';
     if (!replyTo.text) return '[Replying to an earlier message]';
     const whose = replyTo.fromCustomer
         ? 'their own earlier message'
         : 'your message';
     return `[Replying to ${whose}: "${replyTo.text}"]`;
+}
+
+/** The public post a comment sits under, and the comment it answers. */
+function postNote({ author, text, parent }: IMessageReplyTo): string {
+    if (!text) return '[Commenting on a post]';
+    const whose = author ? `@${author}'s post` : 'a post';
+    const lines = [`[Commenting on ${whose}: "${text}"]`];
+    if (parent?.text) {
+        const by = parent.author ? `@${parent.author}'s comment` : 'a comment';
+        lines.push(`[Replying to ${by} there: "${parent.text}"]`);
+    }
+    return lines.join('\n');
 }
 
 /** A quoted message's text as stored on the reply. */

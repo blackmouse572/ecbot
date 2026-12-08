@@ -96,9 +96,18 @@ export class MessageAttachmentResponseDto {
 
 /** What an inbound message answers: a quoted message or the business's
  *  story (whose image is the message's `story` attachment). */
+/** The comment a Threads comment answers, under the post it quotes. */
+export class MessageReplyToParentResponseDto {
+    @ApiPropertyOptional({ description: 'Its author, without the @' })
+    author?: string;
+
+    @ApiPropertyOptional({ description: 'Its text' })
+    text?: string;
+}
+
 export class MessageReplyToResponseDto {
-    @ApiProperty({ enum: ['message', 'story'] })
-    kind: 'message' | 'story';
+    @ApiProperty({ enum: ['message', 'story', 'post'] })
+    kind: 'message' | 'story' | 'post';
 
     @ApiPropertyOptional({
         description: 'Our copy of the quoted message, when we have it',
@@ -114,6 +123,20 @@ export class MessageReplyToResponseDto {
         description: "The quoted message was the customer's own",
     })
     fromCustomer?: boolean;
+
+    @ApiPropertyOptional({
+        description: 'Post only: its author, without the @',
+    })
+    author?: string;
+
+    @ApiPropertyOptional({ description: 'Post only: the post on the platform' })
+    url?: string;
+
+    @ApiPropertyOptional({
+        type: MessageReplyToParentResponseDto,
+        description: 'Post only: the comment answered, when not the post',
+    })
+    parent?: MessageReplyToParentResponseDto;
 }
 
 /** The agent chose not to answer this customer message. */
