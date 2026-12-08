@@ -23,6 +23,7 @@ describe('SessionService (geo + activity additions)', () => {
         findOneById: jest.fn(),
         find: jest.fn(async () => []),
         findOne: jest.fn(),
+        getTotal: jest.fn(async () => 3),
         updateMany: jest.fn(async () => []),
         getEntityManager: jest.fn(() => em),
     };
@@ -86,6 +87,58 @@ describe('SessionService (geo + activity additions)', () => {
             expect(created.ip).toBe('8.8.8.8');
             expect(created.country).toBeUndefined();
             expect(created.status).toBe(ENUM_SESSION_STATUS.ACTIVE);
+        });
+    });
+
+    describe('create country', () => {
+        const request = (headers: Record<string, string>): any => ({
+            hostname: 'h',
+            ip: '8.8.8.8',
+            protocol: 'https',
+            originalUrl: '/x',
+            method: 'POST',
+            headers,
+        });
+
+        it('takes the country from the Cloudflare cf-ipcountry header', async () => {
+            await build().create(request({ 'cf-ipcountry': 'vn' }), {
+                user: 'u1',
+            } as any);
+
+            expect(mockRepo.create.mock.calls[0][0].country).toBe('VN');
+        });
+
+        it.each(['XX', 'T1', 'A1', 'A2', 'nope'])(
+            'leaves the country empty for %s',
+            async code => {
+                await build().create(request({ 'cf-ipcountry': code }), {
+                    user: 'u1',
+                } as any);
+
+                expect(
+                    mockRepo.create.mock.calls[0][0].country
+                ).toBeUndefined();
+            }
+        );
+
+        it('stamps the country on impersonation sessions too', async () => {
+            await build().createImpersonation(
+                request({ 'cf-ipcountry': 'SG' }),
+                { user: 'u2', impersonatedBy: 'admin-1' }
+            );
+
+            expect(mockRepo.create.mock.calls[0][0].country).toBe('SG');
+        });
+    });
+
+    describe('getTotalByUser', () => {
+        it('counts with the same filter the list used', async () => {
+            await build().getTotalByUser('u1', { impersonatedBy: null });
+
+            expect(mockRepo.getTotal).toHaveBeenCalledWith(
+                { user: 'u1', impersonatedBy: null },
+                undefined
+            );
         });
     });
 

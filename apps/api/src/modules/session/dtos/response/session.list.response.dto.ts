@@ -87,10 +87,21 @@ export class SessionListResponseDto extends DatabaseDto {
 
     @ApiProperty({
         required: false,
-        description: 'ISO country code resolved from the IP at sign-in',
+        description:
+            'ISO country code from Cloudflare cf-ipcountry at sign-in; empty when not behind Cloudflare',
         example: 'TK',
     })
     country?: string;
+
+    @ApiProperty({
+        required: false,
+        nullable: true,
+        type: String,
+        description:
+            'Set on impersonation sessions: the id of the admin who signed in as this user',
+        example: 'c48383bf-20d1-4198-87f0-7c7dd86be8ed',
+    })
+    impersonatedBy?: string | null;
 
     @ApiProperty({
         required: false,

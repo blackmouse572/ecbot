@@ -156,9 +156,10 @@ export class SessionService implements ISessionService {
 
     async getTotalByUser(
         user: string,
+        find?: Record<string, any>,
         options?: IDatabaseGetTotalOptions
     ): Promise<number> {
-        return this.sessionRepository.getTotal({ user }, options);
+        return this.sessionRepository.getTotal({ user, ...find }, options);
     }
 
     async create(
@@ -188,6 +189,7 @@ export class SessionService implements ISessionService {
         create.xForwardedFor = request.headers['x-forwarded-for'] as string;
         create.xForwardedHost = request.headers['x-forwarded-host'] as string;
         create.xForwardedPorto = request.headers['x-forwarded-porto'] as string;
+        create.country = countryFromRequest(request);
 
         create.status = ENUM_SESSION_STATUS.ACTIVE;
         create.expiredAt = expiredAt;
@@ -223,6 +225,7 @@ export class SessionService implements ISessionService {
         create.xForwardedFor = request.headers['x-forwarded-for'] as string;
         create.xForwardedHost = request.headers['x-forwarded-host'] as string;
         create.xForwardedPorto = request.headers['x-forwarded-porto'] as string;
+        create.country = countryFromRequest(request);
 
         create.status = ENUM_SESSION_STATUS.ACTIVE;
         create.expiredAt = expiredAt;
@@ -551,4 +554,21 @@ export class SessionService implements ISessionService {
 
         return true;
     }
+}
+
+// Cloudflare sends the visitor's country as cf-ipcountry (ISO 3166-1 alpha-2)
+// when IP geolocation is on; self-hosted deployments without Cloudflare send
+// nothing. Trust: the header is taken as sent. A caller who reaches the origin
+// directly (not through Cloudflare) can set it, the same way they can set
+// x-forwarded-for, so treat it as a display hint for oversight, not proof.
+// XX (unknown), T1 (Tor), A1 (anonymous proxy) and A2 (satellite) are not
+// countries.
+const NON_COUNTRY_CODES = new Set(['XX', 'T1', 'A1', 'A2']);
+
+function countryFromRequest(request: Request): string | undefined {
+    const raw = request.headers?.['cf-ipcountry'];
+    const code = (Array.isArray(raw) ? raw[0] : raw)?.trim().toUpperCase();
+    if (!code || !/^[A-Z]{2}$/.test(code) || NON_COUNTRY_CODES.has(code))
+        return undefined;
+    return code;
 }

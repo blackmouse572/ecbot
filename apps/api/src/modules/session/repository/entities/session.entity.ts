@@ -50,7 +50,8 @@ export class SessionEntity extends DatabaseEntityBase {
     @Property({ type: 'varchar', nullable: true })
     xForwardedPorto?: string;
 
-    // ISO country code resolved from `ip` at session creation (geo-IP lookup).
+    // ISO country code from Cloudflare's cf-ipcountry header at session creation;
+    // empty when the API is not behind Cloudflare.
     @Property({ type: 'varchar', length: 2, nullable: true })
     country?: string;
 

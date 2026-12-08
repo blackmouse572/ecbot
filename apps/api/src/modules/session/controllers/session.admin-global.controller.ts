@@ -1,3 +1,4 @@
+import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from 'src/common/pagination/enums/pagination.enum';
 import {
     Controller,
     Delete,
@@ -77,7 +78,10 @@ export class SessionAdminGlobalController {
     @ApiKeyProtected()
     @Get('/list')
     async list(
-        @PaginationQuery({ availableSearch: SESSION_DEFAULT_AVAILABLE_SEARCH })
+        @PaginationQuery({
+            availableSearch: SESSION_DEFAULT_AVAILABLE_SEARCH,
+            defaultOrderDirection: ENUM_PAGINATION_ORDER_DIRECTION_TYPE.DESC,
+        })
         { _search, _limit, _offset, _order }: PaginationListDto,
         @PaginationQueryFilterInEnum('status', undefined, ENUM_SESSION_STATUS)
         _status: Record<string, any> | undefined,
@@ -104,10 +108,7 @@ export class SessionAdminGlobalController {
 
         return {
             _pagination: { total, totalPage },
-            data: this.sessionService.mapAdminList(
-                sessions,
-                currentSessionId
-            ),
+            data: this.sessionService.mapAdminList(sessions, currentSessionId),
         };
     }
 

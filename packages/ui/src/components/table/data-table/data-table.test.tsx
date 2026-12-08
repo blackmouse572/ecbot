@@ -28,6 +28,7 @@ type HarnessProps = {
   queryObject?: Record<string, unknown>;
   search?: boolean;
   orderBy?: { key: keyof Row; label: string }[];
+  actions?: React.ReactNode;
 };
 
 function Harness({
@@ -37,6 +38,7 @@ function Harness({
   queryObject = {},
   search = false,
   orderBy,
+  actions,
 }: HarnessProps) {
   const { table } = useDataTable({ data, columns, count, pageSize: 20 });
 
@@ -51,6 +53,7 @@ function Harness({
       queryObject={queryObject}
       search={search}
       orderBy={orderBy}
+      actions={actions}
     />
   );
 }
@@ -76,6 +79,14 @@ describe("_DataTable", () => {
     renderWithProviders(<Harness search />);
     expect(
       screen.getByPlaceholderText(uiTestI18nResources.general.search),
+    ).toBeInTheDocument();
+  });
+
+  it("renders toolbar actions next to the search and sort controls", () => {
+    renderWithProviders(<Harness actions={<button>Revoke all</button>} />);
+
+    expect(
+      screen.getByRole("button", { name: "Revoke all" }),
     ).toBeInTheDocument();
   });
 

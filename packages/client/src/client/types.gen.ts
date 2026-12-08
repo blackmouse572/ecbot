@@ -2292,9 +2292,13 @@ export type SessionListResponseDto = {
     xForwardedHost?: string;
     xForwardedPorto?: string;
     /**
-     * ISO country code resolved from the IP at sign-in
+     * ISO country code from Cloudflare cf-ipcountry at sign-in; empty when not behind Cloudflare
      */
     country?: string;
+    /**
+     * Set on impersonation sessions: the id of the admin who signed in as this user
+     */
+    impersonatedBy?: string | null;
     /**
      * Last time this session made an authenticated request
      */
@@ -2353,9 +2357,13 @@ export type SessionAdminListResponseDto = {
     xForwardedHost?: string;
     xForwardedPorto?: string;
     /**
-     * ISO country code resolved from the IP at sign-in
+     * ISO country code from Cloudflare cf-ipcountry at sign-in; empty when not behind Cloudflare
      */
     country?: string;
+    /**
+     * Set on impersonation sessions: the id of the admin who signed in as this user
+     */
+    impersonatedBy?: string | null;
     /**
      * Last time this session made an authenticated request
      */
