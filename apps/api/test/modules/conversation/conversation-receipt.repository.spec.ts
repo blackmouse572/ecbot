@@ -23,6 +23,7 @@ describe('ConversationRepository.advanceCustomerReceipt', () => {
             ENUM_MESSAGE_DIRECTION.OUTBOUND,
             ['m1', 'm2'],
             'c1',
+            true,
         ]);
         expect(execute.mock.calls[0][0]).toContain('m.external_id IN (?)');
     });
@@ -46,6 +47,7 @@ describe('ConversationRepository.advanceCustomerReceipt', () => {
             'c1',
             ENUM_MESSAGE_DIRECTION.OUTBOUND,
             'c1',
+            false,
         ]);
     });
 
@@ -75,5 +77,8 @@ describe('ConversationRepository.advanceCustomerReceipt', () => {
         expect(sql).toContain('LEAST(now(), t.at)');
         expect(sql).toContain('WHERE t.at IS NOT NULL');
         expect(sql).toContain('m.direction = ?');
+        expect(sql).toContain(
+            'c.customer_delivered_at IS DISTINCT FROM GREATEST(c.customer_delivered_at, x.at)'
+        );
     });
 });

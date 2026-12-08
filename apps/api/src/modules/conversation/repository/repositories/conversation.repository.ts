@@ -362,6 +362,11 @@ export class ConversationRepository extends DatabaseRepository<ConversationEntit
                 WHERE t.at IS NOT NULL
             ) x
             WHERE c.id = ?
+                -- Skip the write when neither watermark would move.
+                AND (
+                    c.customer_delivered_at IS DISTINCT FROM GREATEST(c.customer_delivered_at, x.at)
+                    OR (? AND c.customer_read_at IS DISTINCT FROM GREATEST(c.customer_read_at, x.at))
+                )
             `,
             [
                 kind === 'read',
@@ -370,6 +375,7 @@ export class ConversationRepository extends DatabaseRepository<ConversationEntit
                 ENUM_MESSAGE_DIRECTION.OUTBOUND,
                 ...(ids ? [ids] : []),
                 conversationId,
+                kind === 'read',
             ]
         );
     }
