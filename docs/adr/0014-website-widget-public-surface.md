@@ -5,9 +5,9 @@
 
 [ADR-0012](./0012-workspace-client-credential.md) built the `ClientCredential` and the `/client` router prefix for "a third-party client (website chat widget, MCP client, chat adapter)" calling eccho on behalf of a Workspace. A docstring on `ChatbotPreviewPublicController` restated the same expectation: _"The eventual website widget still belongs on `/client`."_
 
-Building the widget ([#374](https://github.com/blackmouse572/eccho/issues/374)) showed that expectation does not survive contact with a browser. `/client` authenticates with `x-api-key: key:secret`, and the widget's code runs on the customer's own public web page — the secret would be in view-source. Anyone could lift it and call the whole `/client` surface as that workspace.
+Building the widget showed that expectation does not survive contact with a browser. `/client` authenticates with `x-api-key: key:secret`, and the widget's code runs on the customer's own public web page — the secret would be in view-source. Anyone could lift it and call the whole `/client` surface as that workspace.
 
-The [API channel](https://github.com/blackmouse572/eccho/issues/373) is the case ADR-0012 actually described: a third party's **server** holds the secret and calls us. It is on `/client`, unchanged.
+The API channel is the case ADR-0012 actually described: a third party's **server** holds the secret and calls us. It is on `/client`, unchanged.
 
 ## Decision
 

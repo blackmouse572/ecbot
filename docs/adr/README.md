@@ -1,6 +1,6 @@
 # Architecture decision records
 
-One file per decision that is hard to reverse, surprising without context, and the result of a real trade-off. Format and bar: a short title and a paragraph on the context, the decision and why; add **Considered Options** or **Consequences** only when they say something the code doesn't. When the code moves on from an ADR, write a new one that lists the old approach under Considered Options and delete the old file.
+One file per decision that is hard to reverse, surprising without context, and the result of a real trade-off. Format and bar: a short title and a paragraph on the context, the decision and why; add **Considered Options** or **Consequences** only when they say something the code doesn't. When the code moves on from an ADR, write a new one that lists the old approach under Considered Options and delete the old file. ADRs moved here from `eccho-ee` and `apps/api/docs/adr` keep the shape they were written in; new ones use the short format.
 
 Engine decisions live here. Decisions about the hosted product (billing, hosting, analytics vendor, the open-core split) live in the private `eccho-ee` repository under `docs/adr/`. Both share one number sequence, so a number never means two things.
 

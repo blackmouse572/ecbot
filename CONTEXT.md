@@ -1,6 +1,6 @@
 # Ecbot
 
-Ecbot is a multi-platform AI agent platform: operators build an agent once (persona, knowledge, tools, behavioral **Archetype**) and deploy it across messaging and marketplace accounts (Facebook Messenger, Zalo, Telegram, the website widget and the REST API channel today; Instagram, Shopee and TikTok Shop are on the roadmap), with humans able to step in when needed. Customer service is the default archetype and conversational commerce the flagship use case; the same engine also runs assistant/helper agents. This glossary fixes the language of the domain so terms stay consistent across code, UI, and docs.
+Ecbot is a multi-platform AI agent platform: operators build an agent once (an **Agent profile**, knowledge, tools and skills) and deploy it across messaging and marketplace accounts (Facebook Messenger, Zalo, Telegram, the website widget and the REST API channel today; Instagram, Shopee and TikTok Shop are on the roadmap), with humans able to step in when needed. Customer service is the default and conversational commerce the flagship use case; the same engine also runs personal-assistant agents. This glossary fixes the language of the domain so terms stay consistent across code, UI, and docs.
 
 ## Core entities
 
@@ -8,17 +8,17 @@ Ecbot is a multi-platform AI agent platform: operators build an agent once (pers
 The top-level tenant that owns chatbots, accounts, knowledge, and billing. A workspace has many **Chatbots** and many **Accounts**.
 
 **Chatbot**:
-A configured AI agent — its persona, knowledge, tools, handoff rules, and **Archetype**. One chatbot drives many **Accounts** (all inherit its archetype). Each chatbot can have a distinct "taste" or approach.
+A configured AI agent: its **Agent profile**, knowledge, tools and skills. One chatbot drives many **Accounts**, which all answer with its prompt.
 For chatbot/AI implementation details, see [`apps/ai/README.md`](/apps/ai/README.md).
-_Avoid_: bot config, agent profile.
+_Avoid_: bot config.
 
-**Archetype**:
-The behavioral kind of a **Chatbot** — customer service (default), personal assistant, helper, … — resolved from a set of orthogonal **capabilities** (four today — _customer tracking_, _human handoff_, _identity concealment_, _show tool activity_ — from an **open code registry**, stored as `capabilities` JSON so the set grows without migrations). An archetype is a named default bundle for those capabilities; a chatbot may override individuals (then it is "Custom"). Distinct from the vertical `ENUM_CHATBOT_TYPE` (beauty/fashion/… — an _industry_ axis, not a behavioral one).
-_Avoid_: mode, type (reserve **type** for the vertical enum).
+**Agent profile**:
+The structured answers the agent builder collects for a **Chatbot** (`agentProfile` JSON): its **Business type**, names, goals, facts, rules, handoff and address style. `compilePrompt` in `@repo/agent-blueprint` turns it into the agent's prompt, in the app (preview) and the API (saved) alike. See [ADR-0017](./docs/adr/0017-agent-profile-compiled-prompt.md).
+_Avoid_: archetype, agent template (designed, never built).
 
-**Agent Template**:
-A reusable starting point for creating a **Chatbot**, driving the creation wizard: it bundles an **Archetype**'s toggle defaults, a data-driven field schema (the tailored inputs the wizard collects), a prompt scaffold, and default config. `visibility: system | workspace | public` (public/community sharing is deferred). The template is the _origin_ of a chatbot's config, not a live dependency.
-_Avoid_: preset (informally fine, but "template" is canonical for the entity).
+**Business type**:
+The kind of business an agent serves (restaurant, beauty, fashion, agency, a personal assistant kind, other, ...), defined as data in `@repo/agent-blueprint` with its own questions and presets. Distinct from the older vertical `ENUM_CHATBOT_TYPE` column.
+_Avoid_: archetype, vertical.
 
 **Account**:
 A connected external presence on one platform — a Facebook Page, Zalo OA, Telegram bot, website widget or API channel. (`ENUM_ACCOUNT_TYPE` also declares Instagram, Shopee and TikTok Shop; those adapters are not implemented yet.) An account is assigned to at most one **Chatbot** at a time; that assignment is mutable.
