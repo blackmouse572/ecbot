@@ -435,9 +435,12 @@ export const MessageBubble = ({
           )}
         </Marker>
       )}
-      {showReceipt && !isInbound && message.status === "SENT" && (
-        <MessageReceipt receipt={message.receipt} />
-      )}
+      {showReceipt &&
+        !isInbound &&
+        // Staff replies imported from the platform carry no status: sent.
+        (!message.status || message.status === "SENT") && (
+          <MessageReceipt receipt={message.receipt} />
+        )}
     </Message>
   );
 };

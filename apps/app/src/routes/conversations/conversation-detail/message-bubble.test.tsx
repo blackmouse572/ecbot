@@ -760,6 +760,13 @@ describe("MessageBubble receipt", () => {
     expect(screen.getByTestId("message-receipt")).toHaveTextContent(label);
   });
 
+  it("shows the receipt on a staff reply imported with no status", () => {
+    renderBubble({ ...sent, status: undefined, receipt: "READ" });
+    expect(screen.getByTestId("message-receipt")).toHaveTextContent(
+      "conversations.composer.receiptRead",
+    );
+  });
+
   it("shows nothing on a customer, pending or older message", () => {
     renderBubble(baseMessage);
     renderBubble({ ...sent, status: "PENDING" });
