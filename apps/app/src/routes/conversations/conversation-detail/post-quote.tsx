@@ -19,7 +19,7 @@ export const PostQuote: FC<Props> = ({ replyTo }) => {
     <div className={text ? "-mb-6 flex flex-col gap-1" : "flex flex-col gap-1"}>
       <span className="txt-compact-xsmall text-ui-fg-muted flex items-center gap-1">
         <IconMessageCircle size={12} stroke={1.75} />
-        {text
+        {text && author
           ? t("conversations.quote.post", { author })
           : t("conversations.quote.unknownPost")}
       </span>

@@ -94,8 +94,6 @@ export class MessageAttachmentResponseDto {
     name?: string;
 }
 
-/** What an inbound message answers: a quoted message or the business's
- *  story (whose image is the message's `story` attachment). */
 /** The comment a Threads comment answers, under the post it quotes. */
 export class MessageReplyToParentResponseDto {
     @ApiPropertyOptional({ description: 'Its author, without the @' })
@@ -105,6 +103,9 @@ export class MessageReplyToParentResponseDto {
     text?: string;
 }
 
+/** What an inbound message answers: a quoted message, the business's
+ *  story (whose image is the message's `story` attachment), or the public
+ *  post a comment sits under. */
 export class MessageReplyToResponseDto {
     @ApiProperty({ enum: ['message', 'story', 'post'] })
     kind: 'message' | 'story' | 'post';
@@ -115,7 +116,8 @@ export class MessageReplyToResponseDto {
     messageId?: string;
 
     @ApiPropertyOptional({
-        description: 'The quoted message text, cut short',
+        description:
+            'The quoted message text, cut short; for a post, its whole text',
     })
     text?: string;
 

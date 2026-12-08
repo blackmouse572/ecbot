@@ -542,6 +542,18 @@ describe("MessageBubble inbound message kinds", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows a post with no author without an empty @", () => {
+    renderInbound({
+      text: "giá?",
+      replyTo: { kind: "post", text: "Sale 50% hôm nay" },
+    });
+
+    expect(
+      screen.getByText("conversations.quote.unknownPost"),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Sale 50% hôm nay")).toBeInTheDocument();
+  });
+
   it("shows the story a reply answers", () => {
     renderInbound({
       text: "giá sao ạ",

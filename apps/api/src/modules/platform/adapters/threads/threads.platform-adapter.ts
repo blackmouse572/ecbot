@@ -40,6 +40,8 @@ const THREADS_GRAPH_URL = 'https://graph.threads.net/v1.0';
 const MESSAGE_LIMIT = 500;
 const EMOJI = /\p{Extended_Pictographic}/u;
 const INBOUND_FIELDS = new Set(['replies', 'mentions']);
+// The post read holds up storing the comment, and the post is only context.
+const FETCH_POST_TIMEOUT_MS = 5000;
 
 /**
  * The customer's post, then (for a reply under one of our posts) our root
@@ -316,6 +318,7 @@ export class ThreadsPlatformAdapter extends PlatformAdapter {
                         fields: 'username,text,permalink',
                         access_token: this.token(account),
                     },
+                    timeout: FETCH_POST_TIMEOUT_MS,
                 }
             );
             return {

@@ -463,6 +463,7 @@ describe('ThreadsPlatformAdapter.fetchPost', () => {
                     fields: 'username,text,permalink',
                     access_token: 'TOKEN',
                 },
+                timeout: 5000,
             }
         );
     });
