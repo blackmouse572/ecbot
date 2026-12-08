@@ -4108,6 +4108,10 @@ export type FollowupAdminListResponseDto = {
      */
     conversationId: string;
     /**
+     * Sender's id on the channel, shown when the sender has no name
+     */
+    senderId: string;
+    /**
      * Sender name on the conversation
      */
     senderName: string | null;
@@ -8641,6 +8645,10 @@ export type FollowupListResponseDto = {
      * Conversation the follow-up belongs to
      */
     conversationId: string;
+    /**
+     * Sender's id on the channel, shown when the sender has no name
+     */
+    senderId: string;
     /**
      * Sender name on the conversation
      */

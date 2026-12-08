@@ -78,4 +78,11 @@ describe('FollowupListResponseDto customer', () => {
         expect(dto.channel).toBeNull();
         expect(dto.senderAvatar).toBeNull();
     });
+
+    // A nameless customer is named the way the inbox names them (#673).
+    it('carries the sender id for customers with no name', () => {
+        const dto = map({ id: 'conv1', senderId: 'qa-followup-1129-001' });
+
+        expect(dto.senderId).toBe('qa-followup-1129-001');
+    });
 });

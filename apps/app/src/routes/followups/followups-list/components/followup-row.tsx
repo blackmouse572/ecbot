@@ -7,6 +7,7 @@ import {
 import { useDate } from "@/hooks/use-date";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
+import { senderLabel } from "@/routes/conversations/sender-label";
 import { formatRelativeTime } from "@/utils/formatters";
 import { Avatar, Button, Text, clx } from "@medusajs/ui";
 import type { FC } from "react";
@@ -29,7 +30,16 @@ export const FollowupRow: FC<Props> = ({ item, upcoming }) => {
   const { t, i18n } = useTranslation();
   const { getShortDate } = useDate();
   const { workspaceSlug } = useWorkspaceParams();
-  const name = item.senderName || "-";
+
+  const name = senderLabel(
+    {
+      senderId: item.senderId,
+      senderName: item.senderName,
+      account: { type: item.channel ?? undefined },
+    },
+    t,
+  );
+
   const channel = item.channel ? channelOf(item.channel as AccountType) : null;
 
   return (
@@ -80,7 +90,7 @@ export const FollowupRow: FC<Props> = ({ item, upcoming }) => {
         className="text-ui-fg-subtle order-4 col-span-full truncate sm:order-none sm:col-span-1"
         title={item.reason}
       >
-        {item.reason}
+        {item.prompt || item.reason}
       </Text>
 
       <div className="order-5 col-span-full flex min-w-0 items-center gap-x-2 sm:order-none sm:col-span-1">

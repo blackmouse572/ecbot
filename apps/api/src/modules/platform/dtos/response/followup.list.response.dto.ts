@@ -50,6 +50,14 @@ export class FollowupListResponseDto {
     conversationId: string;
 
     @ApiProperty({
+        description:
+            "Sender's id on the channel, shown when the sender has no name",
+    })
+    @Expose()
+    @Transform(({ obj }) => obj.conversation?.senderId)
+    senderId: string;
+
+    @ApiProperty({
         description: 'Sender name on the conversation',
         type: String,
         nullable: true,
