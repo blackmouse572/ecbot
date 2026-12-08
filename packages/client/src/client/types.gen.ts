@@ -6294,7 +6294,7 @@ export type MessageKnowledgeSourceResponseDto = {
     sourceUrl?: string;
 };
 
-export type MessageReplyToParentResponseDto = {
+export type MessageReplyToCommentResponseDto = {
     /**
      * Its author, without the @
      */
@@ -6328,9 +6328,9 @@ export type MessageReplyToResponseDto = {
      */
     url?: string;
     /**
-     * Post only: the comment answered, when not the post
+     * Post only: the comments between the post and this one, oldest first
      */
-    parent?: MessageReplyToParentResponseDto;
+    comments?: Array<MessageReplyToCommentResponseDto>;
 };
 
 export type MessageNoReplyResponseDto = {
