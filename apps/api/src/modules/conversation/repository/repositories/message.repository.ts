@@ -94,6 +94,11 @@ export class MessageRepository extends DatabaseRepository<MessageEntity> {
         await this.updateRaw({ id: messageId }, { attachments });
     }
 
+    /** Keep a reply's tool results on its first message. */
+    async setToolNotes(messageId: string, toolNotes: string[]): Promise<void> {
+        await this.updateRaw({ id: messageId }, { toolNotes });
+    }
+
     async insertPendingOutbound(
         conversationId: string,
         clientNonce: string,

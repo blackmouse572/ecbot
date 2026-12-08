@@ -103,6 +103,29 @@ describe('TurnContextService', () => {
         ]);
     });
 
+    it('puts the tool results of a bot reply just before it in the history', async () => {
+        const { service } = contextOver([
+            { id: 'm-1', text: 'book 4 at 7pm', direction: 'INBOUND' },
+            {
+                id: 'm-2',
+                text: 'Done, see you tonight',
+                direction: 'OUTBOUND',
+                authorType: 'BOT',
+                toolNotes: ['create_booking {"people":4} -> code MOC-WNF5'],
+            },
+        ]);
+        const context = await service.build('c', { texts: [] }, 'bot');
+        expect(context.history).toEqual([
+            { role: 'user', content: 'book 4 at 7pm' },
+            {
+                role: 'user',
+                content:
+                    '[Tool results]\n- create_booking {"people":4} -> code MOC-WNF5',
+            },
+            { role: 'assistant', content: 'Done, see you tonight' },
+        ]);
+    });
+
     it('describes the burst images once, keeps each description, and sends them as text', async () => {
         const { service, ai, updateAttachments } = contextOver([
             {

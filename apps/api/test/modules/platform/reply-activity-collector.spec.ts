@@ -25,4 +25,65 @@ describe('ReplyActivityCollector', () => {
             }),
         ]);
     });
+
+    it('keeps one short line per tool result for later turns', () => {
+        const collector = new ReplyActivityCollector();
+        const call = (id: string, toolName: string, input: object) => {
+            collector.observe({
+                type: 'tool-input-start',
+                toolCallId: id,
+                toolName,
+            });
+            collector.observe({
+                type: 'tool-input-available',
+                toolCallId: id,
+                toolName,
+                input,
+            });
+        };
+
+        call('c1', 'load_skill', { slug: 'booking' });
+        collector.observe({
+            type: 'tool-output-available',
+            toolCallId: 'c1',
+            output: 'steps',
+        });
+        call('c2', 'create_booking', { time: '19:00', people: 4 });
+        collector.observe({
+            type: 'tool-output-available',
+            toolCallId: 'c2',
+            output: [{ text: 'Booked, code MOC-WNF5' }],
+        });
+        call('c3', 'set_customer_field', { key: 'phone', value: '0909' });
+        collector.observe({
+            type: 'tool-output-available',
+            toolCallId: 'c3',
+            output: { ok: true },
+        });
+
+        expect(collector.toolNotes).toEqual([
+            'create_booking {"time":"19:00","people":4} -> Booked, code MOC-WNF5',
+            'set_customer_field {"key":"phone","value":"0909"} -> {"ok":true}',
+        ]);
+    });
+
+    it('cuts a long tool result', () => {
+        const collector = new ReplyActivityCollector();
+        collector.observe({
+            type: 'tool-input-available',
+            toolCallId: 'c1',
+            toolName: 'list_menu',
+            input: {},
+        });
+        collector.observe({
+            type: 'tool-output-available',
+            toolCallId: 'c1',
+            output: [{ text: 'x'.repeat(1000) }],
+        });
+
+        const [note] = collector.toolNotes;
+        expect(note.startsWith('list_menu {} -> xxx')).toBe(true);
+        expect(note.endsWith('...')).toBe(true);
+        expect(note.length).toBeLessThan(350);
+    });
 });

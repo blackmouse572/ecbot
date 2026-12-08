@@ -5,6 +5,7 @@ import {
     IConversationActivityTool,
     IReplyActivity,
 } from '@app/modules/conversation/interfaces/conversation-activity.interface';
+import { toolNote } from './tool-note.util';
 
 /** apps/ai's tool for ending a turn with no message (llm/tools/constants.py). */
 const END_WITHOUT_REPLY_TOOL = 'end_without_reply';
@@ -27,8 +28,9 @@ const isBuiltInToolKind = (
  * Reads what the agent did off a reply stream (#286): skills it loaded,
  * built-in tool calls (a handoff tag among them) and the knowledge search
  * before the reply, with the sources apps/ai reports at the end. Registry
- * tool calls are not collected (the tool executor already persists them),
- * and neither is reasoning.
+ * tool calls are not collected as activities (the tool executor already
+ * persists them), and neither is reasoning. Every tool result, registry
+ * tools included, also becomes a short tool note for later Turns.
  */
 export class ReplyActivityCollector {
     private readonly list: IReplyActivity[] = [];
@@ -40,6 +42,7 @@ export class ReplyActivityCollector {
     private readonly toolNames = new Set<string>();
     private knowledge?: IReplyActivity;
     private readonly steered: string[] = [];
+    private readonly notes: string[] = [];
 
     observe(part: StreamPart): void {
         if (part.type === 'data-steered') {
@@ -94,6 +97,13 @@ export class ReplyActivityCollector {
                 at: new Date(),
             });
         } else if (part.type === 'tool-output-available') {
+            const call =
+                typeof part.toolCallId === 'string'
+                    ? this.toolInputs.get(part.toolCallId)
+                    : undefined;
+            const note =
+                call?.name && toolNote(call.name, call.input, part.output);
+            if (note) this.notes.push(note);
             const tool =
                 typeof part.toolCallId === 'string'
                     ? this.toolCalls.get(part.toolCallId)?.tool
@@ -119,6 +129,11 @@ export class ReplyActivityCollector {
 
     get activities(): IReplyActivity[] {
         return this.list;
+    }
+
+    /** One line per tool result, kept on the reply for later Turns. */
+    get toolNotes(): string[] {
+        return this.notes;
     }
 
     /** The customer's newer messages apps/ai took into this turn (steering). */

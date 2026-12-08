@@ -357,7 +357,9 @@ describe('FollowupService.fire', () => {
             chatbotAIService: { streamChat: jest.fn().mockResolvedValue({}) },
             messageRepository: {
                 findNewest: jest.fn().mockResolvedValue([]),
-                insertPendingOutbound: jest.fn().mockResolvedValue(undefined),
+                insertPendingOutbound: jest
+                    .fn()
+                    .mockResolvedValue({ id: 'out-1' }),
             },
             streaming: { deliver },
         });

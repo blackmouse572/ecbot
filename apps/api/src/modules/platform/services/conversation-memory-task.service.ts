@@ -25,6 +25,7 @@ import {
 } from '../constants/conversation-memory.constant';
 import { ConversationMemoryTaskDto } from '../dtos/conversation-memory.task.dto';
 import { ConversationMemoryService } from './conversation-memory.service';
+import { toolNotesText } from '../utils/tool-note.util';
 
 /**
  * Folds the messages past `CONVERSATION_MEMORY_WINDOW_MAX` into the
@@ -196,7 +197,11 @@ export class ConversationMemoryTaskService {
                     m.authorType === ENUM_MESSAGE_AUTHOR.SYSTEM
                   ? 'operator'
                   : 'bot',
-            text: inbound ? customerHistoryText(m) : (m.text ?? ''),
+            text: inbound
+                ? customerHistoryText(m)
+                : [m.toolNotes?.length && toolNotesText(m.toolNotes), m.text]
+                      .filter(Boolean)
+                      .join('\n'),
         };
     }
 }

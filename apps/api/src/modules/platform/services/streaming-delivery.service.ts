@@ -118,6 +118,8 @@ export interface DeliveryResult {
     usage?: TokenUsageDelta;
     /** Skills loaded and knowledge searched for this reply (#286). */
     activities: IReplyActivity[];
+    /** One line per tool result, for the reply's first message. */
+    toolNotes: string[];
     /** The agent ended the turn on purpose with nothing to send, so no
      *  fallback goes out. */
     endedWithoutReply?: boolean;
@@ -255,6 +257,7 @@ export class StreamingDelivery {
                         generationFailed: failed,
                         usage,
                         activities: activity.activities,
+                        toolNotes: activity.toolNotes,
                         endedWithoutReply: activity.endedWithoutReply,
                         steeredMessageIds: activity.steeredMessageIds,
                     })
@@ -327,6 +330,7 @@ export class StreamingDelivery {
                 generationFailed: false,
                 usage: result.usage,
                 activities: result.activities,
+                toolNotes: result.toolNotes,
                 steeredMessageIds: result.steeredMessageIds,
             };
         }
@@ -339,6 +343,7 @@ export class StreamingDelivery {
                 generationFailed: false,
                 usage: result.usage,
                 activities: result.activities,
+                toolNotes: result.toolNotes,
                 steeredMessageIds: result.steeredMessageIds,
             };
         }
@@ -351,6 +356,7 @@ export class StreamingDelivery {
                 generationFailed: true,
                 usage: result.usage,
                 activities: result.activities,
+                toolNotes: result.toolNotes,
                 steeredMessageIds: result.steeredMessageIds,
             };
         }
@@ -374,6 +380,7 @@ export class StreamingDelivery {
             generationFailed: false,
             usage: result.usage,
             activities: result.activities,
+            toolNotes: result.toolNotes,
             endedWithoutReply: result.endedWithoutReply,
             steeredMessageIds: result.steeredMessageIds,
         };
@@ -435,6 +442,7 @@ export class StreamingDelivery {
         generationFailed: boolean;
         usage?: TokenUsageDelta;
         activities: IReplyActivity[];
+        toolNotes: string[];
         endedWithoutReply: boolean;
         toolCalled: boolean;
         steeredMessageIds: string[];
@@ -533,6 +541,7 @@ export class StreamingDelivery {
                     generationFailed,
                     usage,
                     activities: activity.activities,
+                    toolNotes: activity.toolNotes,
                     endedWithoutReply: activity.endedWithoutReply,
                     toolCalled: activity.toolCalled,
                     steeredMessageIds: activity.steeredMessageIds,

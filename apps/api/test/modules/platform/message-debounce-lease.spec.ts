@@ -63,6 +63,7 @@ describe('ReplyGenerationService.run — generation lease (candidate 2)', () => 
         findNewest: jest.fn(),
         findLatestInbound: jest.fn(),
         insertPendingOutbound: jest.fn(),
+        setToolNotes: jest.fn(),
         markOutboundSent: jest.fn(),
         markOutboundFailed: jest.fn(),
     };
@@ -133,6 +134,11 @@ describe('ReplyGenerationService.run — generation lease (candidate 2)', () => 
         });
         messageRepository.findByConversation.mockResolvedValue([]);
         messageRepository.findNewest.mockResolvedValue([]);
+        let outbound = 0;
+        messageRepository.insertPendingOutbound.mockImplementation(
+            async () => ({ id: `out-${++outbound}` })
+        );
+        messageRepository.setToolNotes.mockResolvedValue(undefined);
         messageRepository.findLatestInbound.mockResolvedValue({
             id: 'msg-trigger-1',
         });
@@ -200,6 +206,26 @@ describe('ReplyGenerationService.run — generation lease (candidate 2)', () => 
         expect(messageRepository.insertPendingOutbound).toHaveBeenCalledTimes(
             2
         );
+    });
+
+    it('keeps the tool results on the first message of the reply', async () => {
+        lease.isCurrent.mockResolvedValue(true);
+        adapterSendMessage.mockResolvedValue({ externalId: 'mid' });
+        chatbotAIService.streamChat.mockImplementation(async () =>
+            streamFrom([
+                'data: {"type":"text-delta","id":"t1","delta":"Booking now"}',
+                'data: {"type":"tool-input-start","toolCallId":"c1","toolName":"create_booking"}',
+                'data: {"type":"tool-input-available","toolCallId":"c1","toolName":"create_booking","input":{"people":4}}',
+                'data: {"type":"tool-output-available","toolCallId":"c1","output":[{"text":"code MOC-WNF5"}]}',
+                'data: {"type":"text-delta","id":"t2","delta":"Your code is MOC-WNF5"}',
+            ])
+        );
+
+        await replyGeneration.run(replyInput);
+
+        expect(messageRepository.setToolNotes).toHaveBeenCalledWith('out-1', [
+            'create_booking {"people":4} -> code MOC-WNF5',
+        ]);
     });
 
     // Public build: no meter is wired, so the reply is generated and delivered

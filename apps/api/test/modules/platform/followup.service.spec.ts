@@ -389,7 +389,9 @@ describe('FollowupService', () => {
     });
 
     it('keeps the image a follow-up sends on the persisted message', async () => {
-        const insertPendingOutbound = jest.fn().mockResolvedValue(undefined);
+        const insertPendingOutbound = jest
+            .fn()
+            .mockResolvedValue({ id: 'out-1' });
         const account = {
             id: 'acc-1',
             type: 'telegram',
