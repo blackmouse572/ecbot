@@ -226,6 +226,8 @@ export class ReplyGenerationService {
 
             const ac = new AbortController();
             let deliveryResult: DeliveryResult | null = null;
+            // The reply's tool results are kept on its first message.
+            let firstReplyId: string | undefined;
             try {
                 const stream = await this.chatbotAIService.streamChat(
                     {
@@ -266,17 +268,19 @@ export class ReplyGenerationService {
                         attachments?: IMessageAttachment[]
                     ) => {
                         const clientNonce = randomUUID();
-                        await this.messageRepository.insertPendingOutbound(
-                            conversationId,
-                            clientNonce,
-                            {
-                                authorType: ENUM_MESSAGE_AUTHOR.BOT,
-                                authorId: chatbot.id,
-                                text: segmentText,
-                                attachments,
-                                dateSent: new Date(),
-                            }
-                        );
+                        const persisted =
+                            await this.messageRepository.insertPendingOutbound(
+                                conversationId,
+                                clientNonce,
+                                {
+                                    authorType: ENUM_MESSAGE_AUTHOR.BOT,
+                                    authorId: chatbot.id,
+                                    text: segmentText,
+                                    attachments,
+                                    dateSent: new Date(),
+                                }
+                            );
+                        firstReplyId ??= persisted.id;
                         return clientNonce;
                     },
                     onSent: async (nonce: string, externalId: string) => {
@@ -350,6 +354,20 @@ export class ReplyGenerationService {
                     .catch(err =>
                         this.logger.warn(
                             `recordActivities failed for ${conversationId}: ${(err as Error).message}`
+                        )
+                    );
+            }
+
+            if (
+                deliveryResult.anySent &&
+                firstReplyId &&
+                deliveryResult.toolNotes.length
+            ) {
+                await this.messageRepository
+                    .setToolNotes(firstReplyId, deliveryResult.toolNotes)
+                    .catch(err =>
+                        this.logger.warn(
+                            `setToolNotes failed for ${conversationId}: ${(err as Error).message}`
                         )
                     );
             }

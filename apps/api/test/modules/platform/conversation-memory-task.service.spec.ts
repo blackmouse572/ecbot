@@ -193,6 +193,33 @@ describe('ConversationMemoryTaskService', () => {
         );
     });
 
+    it('folds the tool results of a bot reply in with it', async () => {
+        const { service, ai, messageRepository } = taskOver(CONVERSATION);
+        messageRepository.findOldest.mockResolvedValue([
+            {
+                id: 'm-19',
+                direction: 'OUTBOUND',
+                authorType: 'BOT',
+                text: 'Done',
+                toolNotes: ['create_booking {} -> code MOC-WNF5'],
+                attachments: [],
+            },
+        ]);
+
+        await service.handle(DTO, 0);
+
+        expect(ai.summarizeConversation).toHaveBeenCalledWith(
+            expect.objectContaining({
+                messages: [
+                    {
+                        role: 'bot',
+                        text: '[Tool results]\n- create_booking {} -> code MOC-WNF5\nDone',
+                    },
+                ],
+            })
+        );
+    });
+
     it('keeps the old summary but moves past messages the guardrail blocks', async () => {
         const { service, conversationRepository } = taskOver(
             CONVERSATION,

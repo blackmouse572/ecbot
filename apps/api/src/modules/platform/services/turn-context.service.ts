@@ -24,6 +24,7 @@ import {
 } from '../constants/media.constant';
 import { ITurnBurst, ITurnContext } from '../interfaces/turn-context.interface';
 import { ConversationMemoryService } from './conversation-memory.service';
+import { toolNotesText, withoutToolNoteLabel } from '../utils/tool-note.util';
 
 /** Starts a staff reply in the history; AGENT.md names the same label. */
 const STAFF_REPLY_LABEL = '[Staff]';
@@ -96,7 +97,7 @@ export class TurnContextService {
         // "[image]" into its replies, and its text says what it showed.
         const history = earlier
             .filter(m => !burstRows.has(m))
-            .map(m => {
+            .flatMap(m => {
                 const inbound = m.direction === ENUM_MESSAGE_DIRECTION.INBOUND;
                 // Staff replies go out like the bot's own; the label tells the
                 // bot what staff already took on, so it is not handed over
@@ -108,15 +109,29 @@ export class TurnContextService {
                 // A platform note is not the bot's own words: it reads as
                 // context, like the customer's side.
                 const system = m.authorType === ENUM_MESSAGE_AUTHOR.SYSTEM;
-                return {
-                    role:
-                        inbound || system
-                            ? ('user' as const)
-                            : ('assistant' as const),
-                    content: inbound
-                        ? customerHistoryText(m)
-                        : [staff, m.text].filter(Boolean).join(' '),
-                };
+                // What the bot's tools returned for this reply (an order
+                // code, a booking time), as a note before it, like a staff
+                // handled note: not words the bot should copy.
+                const tools = m.toolNotes?.length
+                    ? [
+                          {
+                              role: 'user' as const,
+                              content: toolNotesText(m.toolNotes),
+                          },
+                      ]
+                    : [];
+                return [
+                    ...tools,
+                    {
+                        role:
+                            inbound || system
+                                ? ('user' as const)
+                                : ('assistant' as const),
+                        content: inbound
+                            ? withoutToolNoteLabel(customerHistoryText(m))
+                            : [staff, m.text].filter(Boolean).join(' '),
+                    },
+                ];
             })
             .filter(m => m.content);
 
@@ -134,7 +149,12 @@ export class TurnContextService {
         return {
             summary,
             history,
-            message: [...quotes, texts.join('\n'), ...notes, ...others]
+            message: [
+                ...quotes,
+                withoutToolNoteLabel(texts.join('\n')),
+                ...notes,
+                ...others,
+            ]
                 .filter(Boolean)
                 .join('\n'),
             usage: described?.usage,

@@ -1,21 +1,6 @@
 import { ToolInvocationEntity } from '@app/modules/tool/repository/entities/tool-invocation.entity';
 import { FOLLOWUP_TOOL_RESULT_MAX_CHARS } from '../constants/followup.constant';
-
-/** apps/ai wraps a tool's output as `[{ text }]`; show the text, else JSON. */
-function resultText(output: unknown): string {
-    const texts = Array.isArray(output)
-        ? output.map(part =>
-              typeof part?.text === 'string' ? part.text : undefined
-          )
-        : [];
-    const text =
-        texts.length && texts.every(Boolean)
-            ? texts.join(' ')
-            : JSON.stringify(output ?? null);
-    return text.length > FOLLOWUP_TOOL_RESULT_MAX_CHARS
-        ? `${text.slice(0, FOLLOWUP_TOOL_RESULT_MAX_CHARS)}...`
-        : text;
-}
+import { toolResultText } from './tool-note.util';
 
 /**
  * What the agent gets when a follow-up fires: the prompt it wrote, plus a
@@ -29,7 +14,7 @@ export function followupTurnMessage(
 ): string {
     const tools = invocations.map(
         i =>
-            `- ${i.createdAt.toISOString()} ${i.actionName ?? i.tool?.slug ?? 'tool'}: ${resultText(i.outputResult)}`
+            `- ${i.createdAt.toISOString()} ${i.actionName ?? i.tool?.slug ?? 'tool'}: ${toolResultText(i.outputResult, FOLLOWUP_TOOL_RESULT_MAX_CHARS)}`
     );
     const check = [
         '[Follow-up check] You scheduled this follow-up earlier.',

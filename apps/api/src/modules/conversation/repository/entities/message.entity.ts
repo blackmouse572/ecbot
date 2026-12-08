@@ -77,6 +77,16 @@ export class MessageEntity extends DatabaseEntityBase {
     @Property({ type: 'jsonb', nullable: true })
     reactions?: MessageReaction[];
 
+    /**
+     * One line per tool the bot ran for this reply (its first message of the
+     * Turn): what the tool got and returned, so later Turns and the summary
+     * still know an order code or a booking time. Kept for the life of the
+     * message on purpose: unlike the tool_invocations log, the 30-day prune
+     * does not cover them, so the bot still remembers after a month.
+     */
+    @Property({ type: 'jsonb', nullable: true })
+    toolNotes?: string[];
+
     @Property({ type: 'timestamptz' })
     dateSent: Date;
 

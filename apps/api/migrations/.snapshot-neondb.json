@@ -16534,6 +16534,22 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "boolean"
+        },
+        "tool_notes": {
+          "name": "tool_notes",
+          "type": "jsonb",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "json"
         }
       },
       "name": "messages",

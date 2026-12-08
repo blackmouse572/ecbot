@@ -454,6 +454,8 @@ export class FollowupService {
 
         const ac = new AbortController();
         let anyPersisted = false;
+        // The reply's tool results are kept on its first message.
+        let firstReplyId: string | undefined;
         try {
             const stream = await this.chatbotAIService.streamChat(
                 {
@@ -489,17 +491,19 @@ export class FollowupService {
                     attachments?: IMessageAttachment[]
                 ) => {
                     const nonce = randomUUID();
-                    await this.messageRepository.insertPendingOutbound(
-                        conversationId,
-                        nonce,
-                        {
-                            authorType: ENUM_MESSAGE_AUTHOR.BOT,
-                            authorId: chatbot.id,
-                            text: segmentText,
-                            attachments,
-                            dateSent: new Date(),
-                        }
-                    );
+                    const persisted =
+                        await this.messageRepository.insertPendingOutbound(
+                            conversationId,
+                            nonce,
+                            {
+                                authorType: ENUM_MESSAGE_AUTHOR.BOT,
+                                authorId: chatbot.id,
+                                text: segmentText,
+                                attachments,
+                                dateSent: new Date(),
+                            }
+                        );
+                    firstReplyId ??= persisted.id;
                     anyPersisted = true;
                     return nonce;
                 },
@@ -513,6 +517,19 @@ export class FollowupService {
                     await this.messageRepository.markOutboundFailed(nonce);
                 },
             });
+            if (
+                deliveryResult.anySent &&
+                firstReplyId &&
+                deliveryResult.toolNotes.length
+            ) {
+                await this.messageRepository
+                    .setToolNotes(firstReplyId, deliveryResult.toolNotes)
+                    .catch((err: unknown) =>
+                        this.logger.warn(
+                            `setToolNotes failed for ${conversationId}: ${(err as Error).message}`
+                        )
+                    );
+            }
             if (deliveryResult.usage) {
                 await this.meter?.record({
                     workspaceId: chatbot.workspace.id,
