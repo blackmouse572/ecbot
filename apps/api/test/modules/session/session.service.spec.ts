@@ -23,6 +23,7 @@ describe('SessionService (geo + activity additions)', () => {
         findOneById: jest.fn(),
         find: jest.fn(async () => []),
         findOne: jest.fn(),
+        getTotal: jest.fn(async () => 3),
         updateMany: jest.fn(async () => []),
         getEntityManager: jest.fn(() => em),
     };
@@ -107,7 +108,7 @@ describe('SessionService (geo + activity additions)', () => {
             expect(mockRepo.create.mock.calls[0][0].country).toBe('VN');
         });
 
-        it.each(['XX', 'T1', 'nope'])(
+        it.each(['XX', 'T1', 'A1', 'A2', 'nope'])(
             'leaves the country empty for %s',
             async code => {
                 await build().create(request({ 'cf-ipcountry': code }), {
@@ -132,12 +133,9 @@ describe('SessionService (geo + activity additions)', () => {
 
     describe('getTotalByUser', () => {
         it('counts with the same filter the list used', async () => {
-            const getTotal = jest.fn(async () => 3);
-            (mockRepo as any).getTotal = getTotal;
-
             await build().getTotalByUser('u1', { impersonatedBy: null });
 
-            expect(getTotal).toHaveBeenCalledWith(
+            expect(mockRepo.getTotal).toHaveBeenCalledWith(
                 { user: 'u1', impersonatedBy: null },
                 undefined
             );

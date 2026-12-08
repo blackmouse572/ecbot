@@ -87,7 +87,8 @@ export class SessionListResponseDto extends DatabaseDto {
 
     @ApiProperty({
         required: false,
-        description: 'ISO country code resolved from the IP at sign-in',
+        description:
+            'ISO country code from Cloudflare cf-ipcountry at sign-in; empty when not behind Cloudflare',
         example: 'TK',
     })
     country?: string;
