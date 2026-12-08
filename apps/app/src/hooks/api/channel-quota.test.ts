@@ -9,9 +9,10 @@ const quota = vi.hoisted(() => ({
 
 vi.mock("@repo/client", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  accountControllerGetChannelQuotaV1: vi.fn(async () => ({
-    data: { data: quota.value },
-  })),
+  accountControllerGetChannelQuotaV1: vi.fn(async () => {
+    if (quota.fail) throw new Error("network");
+    return { data: { data: quota.value } };
+  }),
 }));
 
 vi.mock("./workspace", () => ({
@@ -42,6 +43,15 @@ describe("useChannelQuota", () => {
 
   it("has room below the limit", async () => {
     expect((await quotaFor(1, 2)).full).toBe(false);
+  });
+
+  it("leaves connect open while the quota can't be read", async () => {
+    quota.fail = true;
+    const { result } = renderHook(() => useChannelQuota(), { wrapper });
+    await waitFor(() =>
+      expect(result.current).toEqual({ full: false, limit: null }),
+    );
+    quota.fail = false;
   });
 
   it("is never full without a limit", async () => {
