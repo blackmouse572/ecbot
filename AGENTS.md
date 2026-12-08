@@ -22,7 +22,7 @@ packages/
 e2e/                Playwright end-to-end tests
 ```
 
-Domain terms (Workspace, Chatbot, Tool, Skill, Customer, ContactPoint, Client credential, ...) are defined in `CONTEXT.md`. Use them as written there when naming code, copy or docs.
+Domain terms (Workspace, Chatbot, Tool, Skill, Customer, ContactPoint, Client credential, ...) are defined in `CONTEXT.md`. Use them as written there when naming code, copy or docs. Decisions that are hard to reverse, and why, are in `docs/adr/` (start at its `README.md`); read the ones in the area you touch before changing it.
 
 <important if="you need to run commands to build, lint, test, migrate, or generate code">
 
@@ -47,7 +47,7 @@ Run from the repo root. The full list lives in the root `package.json` scripts.
 
 - Work test-first: write a failing test (red), make it pass with the simplest code (green), then refactor.
 - Ship the minimum code that solves the asked problem: no speculative features, configurability, or single-use abstractions. If 200 lines could be 50, rewrite it.
-</important>
+  </important>
 
 <important if="you are setting up or running the project locally, or local sign-in, CORS, API-key, JWKS or Turnstile errors are blocking you">
 Invoke the `local-setup` skill. It runs `pnpm setup:local` and asks the user only for credentials.
@@ -81,7 +81,7 @@ Read `apps/ai/README.md` first.
 
 - TypeScript-first, kebab-case file names, one class or component per file.
 - When a file grows large, split it. When code is reused across apps, move it into a shared package.
-</important>
+  </important>
 
 <important if="you are writing UI copy, i18n strings, or LLM prompt templates">
 Write natural, human copy with commas, colons, periods, or parentheses. The em dash ("—") reads as machine-written to our non-technical Vietnamese users, so keep it out of product text.
@@ -104,4 +104,4 @@ Read the matching file in `.github/instructions/` (`packages/*.instructions.md`,
 - Never edit a skill listed in `skills-lock.json`: `npx skills update` replaces it with upstream. Put ecbot-specific guidance in our own skills (see `eccho-frontend/references/design-system.md`), and add a newly installed skill's folder to `.prettierignore`.
 - Frontmatter must be strict YAML or the `skills` CLI skips the file: quote a `description` that contains `: `.
 - Shared guidance goes here in `AGENTS.md`; `CLAUDE.md` only imports it.
-</important>
+  </important>

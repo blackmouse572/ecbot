@@ -14,4 +14,4 @@ Background jobs run on **Google Cloud Tasks**. The API has no BullMQ and no in-p
 - Add each new queue to the emulator `-initial-queue` list in `docker-compose.yml` and create it in every GCP environment.
 - Recurring work uses `@ContextualCron`.
 
-Full guide: `apps/api/docs/background-processing.md`. Inbound webhooks: ADR-0008 (`apps/api/docs/adr/0008-inbound-inbox-on-cloud-tasks.md`).
+Full guide: `apps/api/docs/background-processing.md`. Inbound webhooks: ADR-0008 (`docs/adr/0008-inbound-inbox-on-cloud-tasks.md`).

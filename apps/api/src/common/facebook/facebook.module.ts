@@ -19,7 +19,7 @@ const FACEBOOK_HTTP_CLIENT_OPTIONS = {
 
 /**
  * Facebook account-connect + page-management infrastructure. Inbound webhook
- * handling moved to the unified platform Inbound Inbox (ADR-0007); the old
+ * handling moved to the unified platform Inbound Inbox (ADR-0008); the old
  * controller, handlers, event processor, dedupe and FACEBOOK_WEBHOOK_QUEUE
  * were removed.
  */

@@ -134,11 +134,9 @@ Supported part types (streamed as `data: <serialized-part>\n\n`):
 - **Guardrails (custom):** `data-guardrail` (content policy filter results). Reason `prompt_leak`: the reply began reproducing the system prompt (`modules/chat/prompt_leak.py`), so the stream is cut at the first marker and apps/api sends the fallback message.
 - **Errors & termination:** `error` (stream-side failure), `data: [DONE]` (final terminator)
 
-The `show tool activity` archetype toggle controls whether `reasoning-*` and `tool-*` parts are forwarded to clients or stripped per channel.
+### Agent prompt
 
-### Agent archetypes & modular prompt
-
-The system prompt in `llm/prompts/AGENT.md` is being split into an **always-on security/quality core** (untrusted-input framing, accuracy, precedence, persona — never toggle-able) plus **conditional blocks** (identity concealment, customer-data tools, escalation) assembled per chatbot from four behavioral toggles (customer tracking, human handoff, identity concealment, show tool activity). Customer/CRM `SYSTEM_TOOLS` are filtered by the customer-tracking toggle. Config flows in via the `Chatbots` SQLModel (shared DB), not the request DTO. See [ADR-0008](../../docs/adr/0008-agent-archetypes.md) / [ADR-0009](../../docs/adr/0009-agent-templates.md).
+The per-agent part of the prompt is compiled in `apps/api` from the agent builder's profile (`@repo/agent-blueprint`) and arrives as the chatbot's `generalKnowledge`; this service adds the always-on security and quality core from `AGENT.md`. See [ADR-0017](../../docs/adr/0017-agent-profile-compiled-prompt.md).
 
 ### RAG / Knowledge Base Ingest
 
