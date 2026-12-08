@@ -6,6 +6,16 @@ import { PLATFORM_ADAPTERS as ADAPTERS } from '../../../src/modules/platform/con
 // how much one message holds, whether it chains): apps/ai tells the model,
 // and delivery sends it in that shape. A new channel must declare it.
 
+// Only these may leave the size open: our own widget and API channel, and
+// the two stub channels until they get a real adapter (then they must set
+// their provider's limit and leave this list).
+const NO_LIMIT = new Set([
+    PLATFORM_SLUG_TO_TYPE.website,
+    PLATFORM_SLUG_TO_TYPE.api,
+    PLATFORM_SLUG_TO_TYPE.tiktok,
+    PLATFORM_SLUG_TO_TYPE.shopee,
+]);
+
 const stub = new Proxy({}, { get: () => () => '' }) as any;
 
 function instances(): PlatformAdapter[] {
@@ -20,6 +30,7 @@ describe('capabilities.reply on every registered adapter', () => {
         (_type, adapter) => {
             const { reply } = adapter.capabilities;
             expect(['public', 'private']).toContain(reply.audience);
+            expect(reply.maxChars === null).toBe(NO_LIMIT.has(adapter.type));
             if (reply.maxChars !== null) {
                 expect(Number.isInteger(reply.maxChars)).toBe(true);
                 expect(reply.maxChars).toBeGreaterThan(0);

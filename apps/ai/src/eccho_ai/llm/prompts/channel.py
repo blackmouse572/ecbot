@@ -56,8 +56,8 @@ def render_channel(channel: ReplyChannel | None) -> str:
     elif limit:
         lines = [
             (
-                f"You are replying on {name}, in a private chat. Each paragraph is sent as its own "
-                f"message, so keep every paragraph under {limit} characters."
+                f"You are replying on {name}, in a private chat. One message holds about {limit} "
+                "characters, so keep every paragraph under that."
             )
         ]
     else:

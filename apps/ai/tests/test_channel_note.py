@@ -24,7 +24,8 @@ def test_private_channel_caps_each_paragraph():
     note = render_channel(ReplyChannel(name="instagram", audience="private", max_chars=700))
     assert "Instagram" in note
     assert "private chat" in note
-    assert "every paragraph under 630 characters" in note
+    assert "One message holds about 630 characters" in note
+    assert "sent as its own" not in note
 
 
 def test_no_note_without_a_limit_or_a_channel():

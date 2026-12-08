@@ -38,8 +38,9 @@ Before writing code, open these in order.
    the template for a platform with a manual credential instead of OAuth.
 5. `apps/api/src/modules/platform/controllers/platform-webhook.public.controller.ts` —
    the unified `GET/POST /v1/webhooks/:platform` entry point.
-6. `apps/api/src/modules/platform/platform.module.ts` — wiring; the `ADAPTERS`
-   array is the single source of truth for what is registered.
+6. `apps/api/src/modules/platform/platform.module.ts` — wiring. The
+   `PLATFORM_ADAPTERS` array in `constants/platform-adapters.constant.ts` is
+   the single source of truth for what is registered.
 7. `apps/api/src/modules/platform/services/message-processor.service.ts` — the
    Turn pipeline every inbound event runs through.
 
@@ -73,7 +74,11 @@ it shows how the registry is consumed: `registry.get(account.type).sendMessage(.
   `chainedParts` each paragraph goes as its own message; with it the reply
   reaches `doSend` whole and the adapter splits it with `splitReply()`
   (`utils/split-reply.util.ts`). Never hard-cut a reply in `doSend` when the
-  shape can avoid it. `test/modules/platform/adapter-reply-shape.spec.ts`
+  shape can avoid it. A chained channel sends nothing until the reply (or the
+  text before a tool call) is complete, so a newer customer message that
+  arrives meanwhile supersedes the whole draft and the next turn answers both.
+  A byte-counting cap (Instagram) gets a character budget low enough for
+  ordinary text; `doSend` still enforces the real cap. `test/modules/platform/adapter-reply-shape.spec.ts`
   fails for any registered adapter that leaves it unset or out of range.
 
 - **`PlatformAdapterRegistry`** — injectable map keyed by `ENUM_ACCOUNT_TYPE`,
@@ -126,17 +131,17 @@ it shows how the registry is consumed: `registry.get(account.type).sendMessage(.
 
 ## When to do what
 
-| User intent                                         | What to build / where to edit                                                                                                                                                                                                                                                 |
-| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Add a new chat platform                             | New adapter in `adapters/<platform>/`, add to `ADAPTERS` in `platform.module.ts`, add the slug to `platform-slug.constant.ts`, add the `ENUM_ACCOUNT_TYPE` value **and a migration** widening the `accounts_type_check` and `contact_points_platform_check` constraints.      |
-| Send a message from the app to a customer           | Don't call providers directly — `ConversationMessagingService.sendOperatorReply`, or `registry.get(account.type).sendMessage(...)`.                                                                                                                                           |
-| Register a new inbound webhook URL                  | Usually unnecessary: `POST /v1/webhooks/:platform` already handles it. Add a dedicated route **only** when the payload doesn't identify the target account (the Telegram `POST /webhooks/telegram/:botId` precedent).                                                         |
-| Fetch conversation history from the provider        | `adapter.fetchConversations` + `fetchMessages` (both optional).                                                                                                                                                                                                               |
-| Look up a customer's profile                        | `adapter.fetchSenderProfile`.                                                                                                                                                                                                                                                 |
-| Refresh tokens / get the page/OA/shop's own profile | `adapter.oauth.refresh` / `adapter.oauth.getOwnerProfile`. Note the **account-linking** flow is a separate interface — `IOAuthPlatformService` under `apps/api/src/common/<platform>/`, dispatched by `OAuthPlatformFactory`. Adding a linkable platform means touching both. |
-| Auto-reply to inbound messages (LLM, handoff)       | NOT in the adapter. `MessageProcessorService` → `MessageDebounceService` (3s burst window) → `ReplyGenerationService` → `StreamingDelivery` → `adapter.sendMessage`.                                                                                                          |
-| Let a third party send/receive over REST            | That is the **API channel** — it already exists. See below.                                                                                                                                                                                                                   |
-| Embed a chat widget on a customer's site            | That is the **website widget** — it already exists. See below.                                                                                                                                                                                                                |
+| User intent                                         | What to build / where to edit                                                                                                                                                                                                                                                                          |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Add a new chat platform                             | New adapter in `adapters/<platform>/`, add to `PLATFORM_ADAPTERS` in `constants/platform-adapters.constant.ts`, add the slug to `platform-slug.constant.ts`, add the `ENUM_ACCOUNT_TYPE` value **and a migration** widening the `accounts_type_check` and `contact_points_platform_check` constraints. |
+| Send a message from the app to a customer           | Don't call providers directly — `ConversationMessagingService.sendOperatorReply`, or `registry.get(account.type).sendMessage(...)`.                                                                                                                                                                    |
+| Register a new inbound webhook URL                  | Usually unnecessary: `POST /v1/webhooks/:platform` already handles it. Add a dedicated route **only** when the payload doesn't identify the target account (the Telegram `POST /webhooks/telegram/:botId` precedent).                                                                                  |
+| Fetch conversation history from the provider        | `adapter.fetchConversations` + `fetchMessages` (both optional).                                                                                                                                                                                                                                        |
+| Look up a customer's profile                        | `adapter.fetchSenderProfile`.                                                                                                                                                                                                                                                                          |
+| Refresh tokens / get the page/OA/shop's own profile | `adapter.oauth.refresh` / `adapter.oauth.getOwnerProfile`. Note the **account-linking** flow is a separate interface — `IOAuthPlatformService` under `apps/api/src/common/<platform>/`, dispatched by `OAuthPlatformFactory`. Adding a linkable platform means touching both.                          |
+| Auto-reply to inbound messages (LLM, handoff)       | NOT in the adapter. `MessageProcessorService` → `MessageDebounceService` (3s burst window) → `ReplyGenerationService` → `StreamingDelivery` → `adapter.sendMessage`.                                                                                                                                   |
+| Let a third party send/receive over REST            | That is the **API channel** — it already exists. See below.                                                                                                                                                                                                                                            |
+| Embed a chat widget on a customer's site            | That is the **website widget** — it already exists. See below.                                                                                                                                                                                                                                         |
 
 ## eccho-issued channels
 
@@ -183,7 +188,7 @@ While filling it in:
 - `parse()` sets `accountKey` to the stored `account.externalId`.
 - On a provider HTTP error in `doSend`, call `this.rethrowPlatformError(err, '<platform> sendMessage')` so the provider's reason reaches the logs.
 
-Then add the class to `ADAPTERS` in `platform.module.ts`; the `PLATFORM_ADAPTER` factory and `PlatformAdapterRegistry.onModuleInit` pick it up from there.
+Then add the class to `PLATFORM_ADAPTERS` in `constants/platform-adapters.constant.ts` (`platform.module.ts` wires that list); the `PLATFORM_ADAPTER` factory and `PlatformAdapterRegistry.onModuleInit` pick it up from there.
 
 ## Provider quick reference
 
