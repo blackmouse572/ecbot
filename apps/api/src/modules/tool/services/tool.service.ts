@@ -42,6 +42,7 @@ import {
 import { SlugMinter } from './slug-minter.service';
 import { InstallerRegistry } from 'src/modules/tool/installers/installer-registry.service';
 import {
+    MCP_AUTH_PLACEMENTS,
     MCP_AUTH_TYPES,
     TOOL_ACTIVITY_DAYS,
     TOOL_INVOCATION_STATS_DAYS,
@@ -330,13 +331,13 @@ export class ToolService {
                 'tool.update.error.managedConnection'
             );
         }
-        // MCP sends its credential as a bearer token or an API-key header
-        // only; anything else would be accepted and silently ignored.
+        // MCP sends its credential as a bearer token or an API key (header
+        // or query); anything else would be accepted and silently ignored.
         if (
             dto.auth &&
             (!MCP_AUTH_TYPES.includes(dto.auth.type) ||
                 (dto.auth.placement !== undefined &&
-                    dto.auth.placement !== 'header'))
+                    !MCP_AUTH_PLACEMENTS.includes(dto.auth.placement)))
         ) {
             throw new BadRequestException('tool.update.error.invalidMcpAuth');
         }

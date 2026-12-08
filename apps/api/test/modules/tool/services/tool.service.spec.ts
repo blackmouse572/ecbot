@@ -167,6 +167,25 @@ describe('ToolService', () => {
             expect(tool.httpCredential).toBeUndefined();
         });
 
+        it('moves an MCP API key to a query parameter', async () => {
+            const tool = mcpTool();
+            mockRepo.findOneInWorkspace.mockResolvedValue(tool);
+            mockDiscovery.discover = jest.fn().mockResolvedValue([]);
+            const auth = {
+                type: 'api_key',
+                placement: 'query',
+                paramName: 'key',
+            };
+
+            await svc.update('ws-1', 't-1', {
+                auth,
+                credential: 'k',
+            } as any);
+
+            expect(tool.mcpAuth).toEqual(auth);
+            expect(mockDiscovery.discover).toHaveBeenCalled();
+        });
+
         it('drops the stored credential when auth is switched off', async () => {
             const tool = mcpTool();
             mockRepo.findOneInWorkspace.mockResolvedValue(tool);
@@ -269,7 +288,7 @@ describe('ToolService', () => {
 
             for (const auth of [
                 { type: 'basic' },
-                { type: 'api_key', placement: 'query' },
+                { type: 'api_key', placement: 'cookie' },
             ]) {
                 await expect(
                     svc.update('ws-1', 't-1', { auth } as any)

@@ -127,7 +127,14 @@ export class McpDiscoveryService {
             if (tool.mcpAuth.type === 'bearer') {
                 headers['Authorization'] = `Bearer ${plain}`;
             } else if (tool.mcpAuth.type === 'api_key') {
-                headers[tool.mcpAuth.paramName ?? 'X-API-Key'] = plain;
+                if (tool.mcpAuth.placement === 'query') {
+                    url.searchParams.set(
+                        tool.mcpAuth.paramName || 'api_key',
+                        plain
+                    );
+                } else {
+                    headers[tool.mcpAuth.paramName ?? 'X-API-Key'] = plain;
+                }
             }
         }
 

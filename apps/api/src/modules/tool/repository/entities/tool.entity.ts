@@ -89,7 +89,7 @@ export class ToolEntity extends DatabaseEntityBase {
     @Property({ type: 'jsonb', nullable: true })
     mcpAuth?: {
         type: 'bearer' | 'api_key' | 'none';
-        placement?: 'header';
+        placement?: 'header' | 'query';
         paramName?: string;
     };
 

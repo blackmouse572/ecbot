@@ -210,6 +210,38 @@ describe('McpDiscoveryService', () => {
         });
     });
 
+    it('sends an api_key as a URL query parameter when placement is query', async () => {
+        clientMocks.listTools.mockResolvedValue({ tools: [] });
+        const tool = makeTool({
+            mcpServerUrl: 'https://mcp.example.com/mcp?region=vn',
+            mcpAuth: { type: 'api_key', placement: 'query', paramName: 'key' },
+            mcpCredential: 'enc-key',
+        });
+
+        await svc.discover(tool);
+
+        const [url, opts] =
+            transportMocks.StreamableHTTPClientTransport.mock.calls[0];
+        expect((url as URL).searchParams.get('key')).toBe('plain:enc-key');
+        expect((url as URL).searchParams.get('region')).toBe('vn');
+        expect((opts as any).requestInit.headers).toEqual({});
+        expect(tool.mcpServerUrl).toBe('https://mcp.example.com/mcp?region=vn');
+    });
+
+    it('defaults the query parameter name to api_key', async () => {
+        clientMocks.listTools.mockResolvedValue({ tools: [] });
+        const tool = makeTool({
+            mcpAuth: { type: 'api_key', placement: 'query' },
+            mcpCredential: 'enc-key',
+        });
+
+        await svc.discover(tool);
+
+        const [url] =
+            transportMocks.StreamableHTTPClientTransport.mock.calls[0];
+        expect((url as URL).searchParams.get('api_key')).toBe('plain:enc-key');
+    });
+
     it('omits Authorization header when mcpAuth.type === "none" or undefined', async () => {
         clientMocks.listTools.mockResolvedValue({ tools: [] });
 

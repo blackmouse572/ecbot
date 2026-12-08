@@ -6647,7 +6647,7 @@ export type CreateHttpToolRequestDto = {
 
 export type CreateMcpToolAuthDto = {
     type: 'bearer' | 'api_key' | 'none';
-    placement?: 'header';
+    placement?: 'header' | 'query';
     paramName?: string;
 };
 
