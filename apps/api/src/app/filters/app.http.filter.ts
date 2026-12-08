@@ -21,6 +21,7 @@ import { ResponseMetadataDto } from 'src/common/response/dtos/response.dto';
 import {
     captureProviderFailure,
     describeProviderFailure,
+    requestWorkspaceId,
 } from 'src/app/utils/provider-failure.util';
 
 /** Structured log event written for every 4xx and provider failure. */
@@ -156,9 +157,7 @@ export class AppHttpFilter implements ExceptionFilter {
             }
 
             const route = request.route?.path ?? request.path;
-            const workspace = request.params?.workspace;
-            const workspaceId =
-                typeof workspace === 'string' ? workspace : undefined;
+            const workspaceId = requestWorkspaceId(request);
             this.logger.warn(
                 {
                     event: HTTP_ERROR_EVENT,

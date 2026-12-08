@@ -44,7 +44,8 @@ function makeHost() {
         method: 'POST',
         path: '/api/v1/shared/ws-1/account/link',
         route: { path: ROUTE },
-        params: { workspace: 'ws-1' },
+        params: { workspace: 'acme-1a2b' },
+        __workspace: { id: 'ws-1' },
     };
     return {
         response,

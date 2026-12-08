@@ -20,7 +20,11 @@ import { RequestValidationException } from 'src/common/request/exceptions/reques
 import { IRequestApp } from 'src/common/request/interfaces/request.interface';
 import { ResponseMetadataDto } from 'src/common/response/dtos/response.dto';
 import * as Sentry from '@sentry/nestjs';
-import { describeProviderFailure } from 'src/app/utils/provider-failure.util';
+import {
+    describeProviderFailure,
+    providerFailureTags,
+    requestWorkspaceId,
+} from 'src/app/utils/provider-failure.util';
 
 @Catch()
 export class AppGeneralFilter implements ExceptionFilter {
@@ -118,15 +122,12 @@ export class AppGeneralFilter implements ExceptionFilter {
                 exception,
                 failure
                     ? {
-                          tags: {
-                              provider_host: failure.host,
-                              provider_status: String(
-                                  failure.status ?? failure.code ?? 'no answer'
-                              ),
-                              ...(request?.route?.path && {
-                                  route: request.route.path,
-                              }),
-                          },
+                          tags: providerFailureTags(failure, {
+                              route: request?.route?.path,
+                              workspaceId: request
+                                  ? requestWorkspaceId(request)
+                                  : undefined,
+                          }),
                           contexts: { provider_response: { ...failure } },
                       }
                     : undefined

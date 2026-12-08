@@ -82,6 +82,19 @@ describe('describeProviderFailure', () => {
         expect(failure?.body).toContain('"access_token":"***"');
     });
 
+    it('masks a token echoed inside an error message', () => {
+        const token = `EAAG${'a1B2'.repeat(25)}`;
+        const failure = describeProviderFailure(
+            axiosError('https://graph.facebook.com/v23.0/me', {
+                status: 400,
+                data: { error: { message: `Malformed token ${token}` } },
+            })
+        );
+
+        expect(failure?.body).not.toContain(token);
+        expect(failure?.body).toContain('Malformed token ***');
+    });
+
     it('replaces ids and Telegram bot tokens in the path', () => {
         expect(
             describeProviderFailure(
@@ -125,10 +138,10 @@ describe('describeProviderFailure', () => {
         const failure = describeProviderFailure(
             axiosError('https://graph.threads.net/me', {
                 status: 400,
-                data: 'x'.repeat(5000),
+                data: 'x '.repeat(3000),
             })
         );
-        expect(failure?.body?.length).toBe(2001);
+        expect(failure?.body?.length).toBe(1001);
     });
 
     it('returns null when no outside call is involved', () => {

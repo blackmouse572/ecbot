@@ -15,9 +15,13 @@ export interface IProviderFailure {
     body?: string;
 }
 
-const BODY_LIMIT = 2000;
+// Sentry.init's maxValueLength (instrument.ts) cuts every string at 1000
+// characters, so a longer body would be cut again there.
+const BODY_LIMIT = 1000;
 const CAUSE_DEPTH = 3;
 const SECRET_KEY = /token|secret|password|code|sign/i;
+// A token echoed inside a message (Meta's are 100+ characters).
+const TOKEN_LIKE = /[A-Za-z0-9_-]{40,}/g;
 const ID_SEGMENT = /^(\d+|[0-9a-f]{8}-[0-9a-f-]{27}|[A-Za-z0-9_-]{24,})$/i;
 
 /**
@@ -79,8 +83,9 @@ function normalizePath(path: string): string {
 
 function stringifyBody(data: unknown): string {
     if (data === undefined || data === null || data === '') return '';
-    const text =
-        typeof data === 'string' ? data : JSON.stringify(maskSecrets(data));
+    const text = (
+        typeof data === 'string' ? data : JSON.stringify(maskSecrets(data))
+    ).replace(TOKEN_LIKE, '***');
     return text.length > BODY_LIMIT ? `${text.slice(0, BODY_LIMIT)}…` : text;
 }
 
@@ -100,6 +105,25 @@ function maskSecrets(value: unknown, depth = 0): unknown {
     );
 }
 
+/** Who called the provider; the tags every provider-failure event carries. */
+export interface IProviderFailureContext {
+    route?: string;
+    workspaceId?: string;
+}
+
+/** Sentry tags for a provider failure, shared by both exception filters. */
+export function providerFailureTags(
+    failure: IProviderFailure,
+    context: IProviderFailureContext
+): Record<string, string> {
+    return {
+        provider_host: failure.host,
+        provider_status: providerAnswer(failure),
+        ...(context.route && { route: context.route }),
+        ...(context.workspaceId && { workspace_id: context.workspaceId }),
+    };
+}
+
 /**
  * Sends one provider failure to Sentry as a warning, grouped by endpoint,
  * status and the route that called it, with the provider's answer attached so
@@ -107,9 +131,9 @@ function maskSecrets(value: unknown, depth = 0): unknown {
  */
 export function captureProviderFailure(
     failure: IProviderFailure,
-    context: { route: string; workspaceId?: string }
+    context: IProviderFailureContext
 ): void {
-    const answer = failure.status ?? failure.code ?? 'no answer';
+    const answer = providerAnswer(failure);
     Sentry.captureMessage(
         `Provider ${answer}: ${failure.method} ${failure.host}${failure.endpoint}`,
         {
@@ -118,18 +142,30 @@ export function captureProviderFailure(
                 'provider-failure',
                 failure.host,
                 failure.endpoint,
-                String(answer),
-                context.route,
+                answer,
+                context.route ?? '',
             ],
-            tags: {
-                provider_host: failure.host,
-                provider_status: String(answer),
-                route: context.route,
-                ...(context.workspaceId && {
-                    workspace_id: context.workspaceId,
-                }),
-            },
+            tags: providerFailureTags(failure, context),
             contexts: { provider_response: { ...failure } },
         }
+    );
+}
+
+function providerAnswer(failure: IProviderFailure): string {
+    return String(failure.status ?? failure.code ?? 'no answer');
+}
+
+/**
+ * The workspace a request acted on: the id WorkspaceGuard resolved, else the
+ * raw `:workspace` param (a slug or id) when the guard itself refused it.
+ */
+export function requestWorkspaceId(request: {
+    __workspace?: { id?: string };
+    params?: Record<string, unknown>;
+}): string | undefined {
+    const param = request.params?.workspace;
+    return (
+        request.__workspace?.id ??
+        (typeof param === 'string' ? param : undefined)
     );
 }
