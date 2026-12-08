@@ -1,5 +1,11 @@
 import { TooltipProvider } from "@medusajs/ui";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render as rtlRender,
+  screen,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -30,6 +36,10 @@ vi.mock("react-i18next", () => ({
 }));
 
 import { MessageBubble } from "./message-bubble";
+
+// The app mounts one TooltipProvider at its root; the bubble's time needs it.
+const render = (ui: React.ReactElement) =>
+  rtlRender(ui, { wrapper: TooltipProvider });
 
 const baseMessage = {
   id: "msg-1",
@@ -755,5 +765,18 @@ describe("MessageBubble receipt", () => {
     renderBubble({ ...sent, status: "PENDING" });
     renderBubble({ ...sent, receipt: "READ" }, false);
     expect(screen.queryByTestId("message-receipt")).toBeNull();
+  });
+});
+
+describe("MessageBubble time", () => {
+  it("shows how long ago it was sent, with the full time on hover", () => {
+    const dateSent = new Date(Date.now() - 5 * 60_000).toISOString();
+    render(
+      <TooltipProvider>
+        <MessageBubble message={{ ...baseMessage, dateSent }} />
+      </TooltipProvider>,
+    );
+    const time = document.querySelector(`time[datetime="${dateSent}"]`);
+    expect(time?.textContent).toBe("5 minutes ago");
   });
 });

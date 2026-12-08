@@ -26,7 +26,9 @@ import type {
   ReactToMessageAction,
 } from "@/hooks/api/conversations";
 import type { ChatToolCall, MessageAttachment } from "@/types/chat-message";
+import { useDate } from "@/hooks/use-date";
 import { useLongPress } from "@/hooks/use-long-press";
+import { formatRelativeTime } from "@/utils/formatters";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { FollowupBell } from "./followup-bell";
 import { MessageActionsSheet } from "./message-actions-sheet";
@@ -106,17 +108,6 @@ const toTraceCall = (call: ChatToolCall): ChatToolCall =>
     ? { ...call, toolName: call.actionName, label: call.toolName }
     : call;
 
-const formatTime = (iso: string, locale: string) => {
-  try {
-    return new Date(iso).toLocaleTimeString(locale, {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  } catch {
-    return "";
-  }
-};
-
 export const MessageBubble = ({
   id,
   message,
@@ -133,6 +124,7 @@ export const MessageBubble = ({
   showReceipt,
 }: Props) => {
   const { t, i18n } = useTranslation();
+  const { getFullDate } = useDate();
   const isTouch = useMediaQuery("(pointer: coarse)");
   const [pressed, setPressed] = useState<DOMRect | null>(null);
   const longPress = useLongPress((el) =>
@@ -326,7 +318,15 @@ export const MessageBubble = ({
         <Text size="xsmall" weight="plus">
           {displayName}
         </Text>
-        <Text size="xsmall">{formatTime(message.dateSent, i18n.language)}</Text>
+        <Tooltip
+          content={getFullDate({ date: message.dateSent, includeTime: true })}
+        >
+          <Text size="xsmall" asChild>
+            <time dateTime={message.dateSent}>
+              {formatRelativeTime(message.dateSent, i18n.language)}
+            </time>
+          </Text>
+        </Tooltip>
         {followupAt && onShowFollowup && (
           <FollowupBell scheduledAt={followupAt} onClick={onShowFollowup} />
         )}
