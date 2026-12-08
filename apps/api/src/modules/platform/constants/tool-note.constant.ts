@@ -20,3 +20,6 @@ export const TOOL_NOTE_SKIPPED_TOOLS: readonly string[] = [
 /** Starts the history note that lists a reply's tool results. AGENT.md
  *  names the same label. */
 export const TOOL_NOTE_LABEL = '[Tool results]';
+
+/** The label as a customer's own text shows it, so it can't be forged. */
+export const TOOL_NOTE_LABEL_ESCAPED = '(Tool results)';

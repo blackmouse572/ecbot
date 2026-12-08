@@ -228,6 +228,50 @@ describe('ReplyGenerationService.run — generation lease (candidate 2)', () => 
         ]);
     });
 
+    it('keeps the tool results on the first message even when its send failed', async () => {
+        lease.isCurrent.mockResolvedValue(true);
+        adapterSendMessage
+            .mockRejectedValueOnce(new Error('send failed'))
+            .mockResolvedValueOnce({ externalId: 'mid-2' });
+        chatbotAIService.streamChat.mockImplementation(async () =>
+            streamFrom([
+                'data: {"type":"text-delta","id":"t1","delta":"Booking now"}',
+                'data: {"type":"tool-input-start","toolCallId":"c1","toolName":"create_booking"}',
+                'data: {"type":"tool-input-available","toolCallId":"c1","toolName":"create_booking","input":{}}',
+                'data: {"type":"tool-output-available","toolCallId":"c1","output":[{"text":"code MOC-1"}]}',
+                'data: {"type":"text-delta","id":"t2","delta":"Your code is MOC-1"}',
+            ])
+        );
+
+        await replyGeneration.run(replyInput);
+
+        expect(messageRepository.setToolNotes).toHaveBeenCalledWith('out-1', [
+            'create_booking {} -> code MOC-1',
+        ]);
+    });
+
+    it('keeps no tool results when nothing reached the customer', async () => {
+        lease.isCurrent.mockResolvedValue(true);
+        adapterSendMessage.mockRejectedValue(new Error('send failed'));
+        conversationService.recordFallback.mockResolvedValueOnce({
+            triggered: false,
+            conversation: {},
+        });
+        chatbotAIService.streamChat.mockImplementation(async () =>
+            streamFrom([
+                'data: {"type":"tool-input-start","toolCallId":"c1","toolName":"create_booking"}',
+                'data: {"type":"tool-input-available","toolCallId":"c1","toolName":"create_booking","input":{}}',
+                'data: {"type":"tool-output-available","toolCallId":"c1","output":[{"text":"code MOC-1"}]}',
+                'data: {"type":"text-delta","id":"t2","delta":"Your code is MOC-1"}',
+            ])
+        );
+
+        await replyGeneration.run(replyInput);
+
+        expect(messageRepository.insertPendingOutbound).toHaveBeenCalled();
+        expect(messageRepository.setToolNotes).not.toHaveBeenCalled();
+    });
+
     // Public build: no meter is wired, so the reply is generated and delivered
     // as usual, and nothing is booked.
     it('delivers the reply when no meter is wired', async () => {

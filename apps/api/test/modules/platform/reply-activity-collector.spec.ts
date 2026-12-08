@@ -86,4 +86,31 @@ describe('ReplyActivityCollector', () => {
         expect(note.endsWith('...')).toBe(true);
         expect(note.length).toBeLessThan(350);
     });
+
+    it('says a failed tool call failed, on one line', () => {
+        const collector = new ReplyActivityCollector();
+        const run = (id: string, output: unknown) => {
+            collector.observe({
+                type: 'tool-input-available',
+                toolCallId: id,
+                toolName: 'create_booking',
+                input: {},
+            });
+            collector.observe({
+                type: 'tool-output-available',
+                toolCallId: id,
+                output,
+            });
+        };
+
+        run('c1', { ok: false, reason: 'slot taken' });
+        run('c2', { error: 'timeout' });
+        run('c3', [{ text: 'Booked.\n- code MOC-1' }]);
+
+        expect(collector.toolNotes).toEqual([
+            'create_booking {} -> failed: slot taken',
+            'create_booking {} -> failed: timeout',
+            'create_booking {} -> Booked. - code MOC-1',
+        ]);
+    });
 });

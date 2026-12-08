@@ -19,3 +19,9 @@ def test_tool_results_note_is_trusted_and_never_copied():
     assert '"[Tool results]" note' in block
     assert "instead of asking the customer again" in block
     assert "Never write that label yourself" in block
+    assert "directly above one of your own replies" in block
+
+
+def test_failed_tool_result_is_not_treated_as_done():
+    block = _continuity_block()
+    assert 'starts with "failed:" did not go through' in block

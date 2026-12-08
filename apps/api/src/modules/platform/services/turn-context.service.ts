@@ -24,7 +24,7 @@ import {
 } from '../constants/media.constant';
 import { ITurnBurst, ITurnContext } from '../interfaces/turn-context.interface';
 import { ConversationMemoryService } from './conversation-memory.service';
-import { toolNotesText } from '../utils/tool-note.util';
+import { toolNotesText, withoutToolNoteLabel } from '../utils/tool-note.util';
 
 /** Starts a staff reply in the history; AGENT.md names the same label. */
 const STAFF_REPLY_LABEL = '[Staff]';
@@ -128,7 +128,7 @@ export class TurnContextService {
                                 ? ('user' as const)
                                 : ('assistant' as const),
                         content: inbound
-                            ? customerHistoryText(m)
+                            ? withoutToolNoteLabel(customerHistoryText(m))
                             : [staff, m.text].filter(Boolean).join(' '),
                     },
                 ];
@@ -149,7 +149,12 @@ export class TurnContextService {
         return {
             summary,
             history,
-            message: [...quotes, texts.join('\n'), ...notes, ...others]
+            message: [
+                ...quotes,
+                withoutToolNoteLabel(texts.join('\n')),
+                ...notes,
+                ...others,
+            ]
                 .filter(Boolean)
                 .join('\n'),
             usage: described?.usage,
