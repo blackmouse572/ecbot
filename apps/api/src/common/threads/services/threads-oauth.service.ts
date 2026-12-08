@@ -118,14 +118,18 @@ export class ThreadsOAuthService implements IOAuthPlatformService {
         } catch (error) {
             const status = isAxiosError(error) ? error.response?.status : 0;
             if (status && status >= 400 && status < 500) {
-                throw new UnprocessableEntityException({
-                    message: 'threads.error.invalidCredential',
-                    statusCode: 422,
-                });
+                throw new UnprocessableEntityException(
+                    {
+                        message: 'threads.error.invalidCredential',
+                        statusCode: 422,
+                    },
+                    { cause: error }
+                );
             }
-            throw new ServiceUnavailableException({
-                message: 'threads.error.unreachable',
-            });
+            throw new ServiceUnavailableException(
+                { message: 'threads.error.unreachable' },
+                { cause: error }
+            );
         }
     }
 }

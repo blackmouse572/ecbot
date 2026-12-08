@@ -120,11 +120,15 @@ describe('ThreadsOAuthService', () => {
         );
     });
 
-    it('reports a rejected code as 422', async () => {
-        const post = jest.fn().mockRejectedValue(axiosError(400));
-        await expect(
-            makeService(post, jest.fn()).getTokenAndProfile('BAD')
-        ).rejects.toBeInstanceOf(UnprocessableEntityException);
+    it("reports a rejected code as 422 that carries Threads' answer", async () => {
+        const rejection = axiosError(400);
+        const post = jest.fn().mockRejectedValue(rejection);
+        const error = await makeService(post, jest.fn())
+            .getTokenAndProfile('BAD')
+            .catch((e: unknown) => e);
+
+        expect(error).toBeInstanceOf(UnprocessableEntityException);
+        expect((error as Error).cause).toBe(rejection);
     });
 
     it('reports a Threads outage as a retryable 503', async () => {

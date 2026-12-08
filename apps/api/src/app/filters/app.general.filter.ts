@@ -20,6 +20,7 @@ import { RequestValidationException } from 'src/common/request/exceptions/reques
 import { IRequestApp } from 'src/common/request/interfaces/request.interface';
 import { ResponseMetadataDto } from 'src/common/response/dtos/response.dto';
 import * as Sentry from '@sentry/nestjs';
+import { describeProviderFailure } from 'src/app/utils/provider-failure.util';
 
 @Catch()
 export class AppGeneralFilter implements ExceptionFilter {
@@ -42,7 +43,7 @@ export class AppGeneralFilter implements ExceptionFilter {
         this.logger.error(exception);
 
         // sentry
-        this.sendToSentry(exception);
+        this.sendToSentry(exception, request);
 
         if (exception instanceof HttpException) {
             const response = exception.getResponse();
@@ -99,7 +100,7 @@ export class AppGeneralFilter implements ExceptionFilter {
         return;
     }
 
-    sendToSentry(exception: unknown): void {
+    sendToSentry(exception: unknown, request?: IRequestApp): void {
         if (
             (exception instanceof HttpException &&
                 !(exception instanceof InternalServerErrorException)) ||
@@ -110,7 +111,26 @@ export class AppGeneralFilter implements ExceptionFilter {
         }
 
         try {
-            Sentry.captureException(exception);
+            // A raw outside-service error (Facebook, Zalo, Shopee, ...) that no
+            // service wrapped: attach what the provider answered.
+            const failure = describeProviderFailure(exception);
+            Sentry.captureException(
+                exception,
+                failure
+                    ? {
+                          tags: {
+                              provider_host: failure.host,
+                              provider_status: String(
+                                  failure.status ?? failure.code ?? 'no answer'
+                              ),
+                              ...(request?.route?.path && {
+                                  route: request.route.path,
+                              }),
+                          },
+                          contexts: { provider_response: { ...failure } },
+                      }
+                    : undefined
+            );
         } catch (err: unknown) {
             this.logger.error(err);
         }

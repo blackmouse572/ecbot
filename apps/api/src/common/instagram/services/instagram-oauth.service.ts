@@ -153,10 +153,10 @@ export class InstagramOAuthService implements IOAuthPlatformService {
             this.logger.warn(
                 `Instagram code exchange failed: ${error?.message ?? error}`
             );
-            throw new BadRequestException({
-                statusCode: 400,
-                message: 'instagram.error.linkFailed',
-            });
+            throw new BadRequestException(
+                { statusCode: 400, message: 'instagram.error.linkFailed' },
+                { cause: error }
+            );
         }
     }
 
@@ -186,11 +186,14 @@ export class InstagramOAuthService implements IOAuthPlatformService {
                     },
                 }
             );
-        } catch {
-            throw new BadRequestException({
-                statusCode: 400,
-                message: 'instagram.error.webhookSubscriptionFailed',
-            });
+        } catch (error) {
+            throw new BadRequestException(
+                {
+                    statusCode: 400,
+                    message: 'instagram.error.webhookSubscriptionFailed',
+                },
+                { cause: error }
+            );
         }
     }
 
