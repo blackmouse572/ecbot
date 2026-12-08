@@ -18,8 +18,7 @@ export interface IAppImportException extends Omit<IAppException, 'errors'> {
     statusCode: number;
     message: string;
     errors?:
-        | IMessageValidationImportErrorParam[]
-        | IMessageValidationImportError[];
+        IMessageValidationImportErrorParam[] | IMessageValidationImportError[];
     data?: Record<string, any>;
     _metadata?: IResponseMetadata;
 }

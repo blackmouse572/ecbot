@@ -4,8 +4,10 @@ import {
     ArgumentsHost,
     HttpException,
     HttpStatus,
+    InternalServerErrorException,
     Logger,
 } from '@nestjs/common';
+import * as Sentry from '@sentry/nestjs';
 import { HttpArgumentsHost } from '@nestjs/common/interfaces';
 import { ConfigService } from '@nestjs/config';
 import { Response } from 'express';
@@ -16,6 +18,14 @@ import { IMessageOptionsProperties } from 'src/common/message/interfaces/message
 import { MessageService } from 'src/common/message/services/message.service';
 import { IRequestApp } from 'src/common/request/interfaces/request.interface';
 import { ResponseMetadataDto } from 'src/common/response/dtos/response.dto';
+import {
+    captureProviderFailure,
+    describeProviderFailure,
+    requestWorkspaceId,
+} from 'src/app/utils/provider-failure.util';
+
+/** Structured log event written for every 4xx and provider failure. */
+export const HTTP_ERROR_EVENT = 'http.error';
 
 @Catch(HttpException)
 export class AppHttpFilter implements ExceptionFilter {
@@ -98,6 +108,8 @@ export class AppHttpFilter implements ExceptionFilter {
             };
         }
 
+        this.report(exception, request, statusHttp, statusCode, messagePath);
+
         const message: string = this.messageService.setMessage(messagePath, {
             customLanguage: xLanguage,
             properties: messageProperties,
@@ -120,6 +132,50 @@ export class AppHttpFilter implements ExceptionFilter {
             .json(responseBody);
 
         return;
+    }
+
+    /**
+     * Logs why a request failed, which Cloud Run's request line never says.
+     * Sentry gets only what points at a bug: an outside service rejecting our
+     * call (thrown with `{ cause }`), and an explicit 500. Expected answers
+     * (plan limits, wrong input, 401/403/404/409) stay in the log.
+     */
+    private report(
+        exception: HttpException,
+        request: IRequestApp,
+        statusHttp: number,
+        statusCode: number,
+        messageKey: string
+    ): void {
+        try {
+            const failure = describeProviderFailure(exception.cause);
+            if (statusHttp < 400 || (statusHttp >= 500 && !failure)) {
+                if (exception instanceof InternalServerErrorException) {
+                    Sentry.captureException(exception);
+                }
+                return;
+            }
+
+            const route = request.route?.path ?? request.path;
+            const workspaceId = requestWorkspaceId(request);
+            this.logger.warn(
+                {
+                    event: HTTP_ERROR_EVENT,
+                    method: request.method,
+                    route,
+                    status: statusHttp,
+                    code: statusCode,
+                    message: messageKey,
+                    ...(workspaceId && { workspaceId }),
+                    ...(failure && { provider: failure }),
+                },
+                `${request.method} ${route} answered ${statusHttp}: ${messageKey}`
+            );
+            if (failure)
+                captureProviderFailure(failure, { route, workspaceId });
+        } catch (error: unknown) {
+            this.logger.error(error);
+        }
     }
 
     isErrorException(obj: any): obj is IAppException {

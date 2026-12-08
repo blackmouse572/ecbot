@@ -270,10 +270,11 @@ export class WhatsAppOAuthService implements IOAuthPlatformService {
             }`
         );
         const status = (err as any)?.response?.status;
-        if (status >= 400 && status < 500) throw this.invalid(message);
-        throw new ServiceUnavailableException({
-            message: 'whatsapp.error.unreachable',
-        });
+        if (status >= 400 && status < 500) throw this.invalid(message, err);
+        throw new ServiceUnavailableException(
+            { message: 'whatsapp.error.unreachable' },
+            { cause: err }
+        );
     }
 
     // ----- shared -----
@@ -310,12 +311,13 @@ export class WhatsAppOAuthService implements IOAuthPlatformService {
         } catch (err) {
             const status = err?.response?.status;
             if (status >= 400 && status < 500) {
-                throw this.invalid('whatsapp.error.invalidCredential');
+                throw this.invalid('whatsapp.error.invalidCredential', err);
             }
             // Network failure or Graph 5xx — retryable.
-            throw new ServiceUnavailableException({
-                message: 'whatsapp.error.unreachable',
-            });
+            throw new ServiceUnavailableException(
+                { message: 'whatsapp.error.unreachable' },
+                { cause: err }
+            );
         }
     }
 
@@ -339,7 +341,14 @@ export class WhatsAppOAuthService implements IOAuthPlatformService {
         };
     }
 
-    private invalid(message: string): UnprocessableEntityException {
-        return new UnprocessableEntityException({ message });
+    /** Carries its own status code, so the app shows `message` itself. */
+    private invalid(
+        message: string,
+        cause?: unknown
+    ): UnprocessableEntityException {
+        return new UnprocessableEntityException(
+            { statusCode: 422, message },
+            { cause }
+        );
     }
 }
