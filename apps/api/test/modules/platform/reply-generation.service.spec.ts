@@ -106,7 +106,10 @@ describe('ReplyGenerationService.run', () => {
             messageRepository as any,
             {
                 get: () => ({
-                    capabilities: options.capabilities ?? { typing: true },
+                    capabilities: {
+                        reply: { audience: 'private', maxChars: 2000 },
+                        ...(options.capabilities ?? { typing: true }),
+                    },
                     startTyping: jest.fn().mockResolvedValue(undefined),
                     sendMessage,
                 }),
@@ -323,6 +326,32 @@ describe('ReplyGenerationService.run', () => {
         );
     });
 
+    // The model is told where its reply goes out, so it writes to fit.
+    it("tells apps/ai the channel's reply shape", async () => {
+        const { run, streamChat } = serviceWith(
+            { history: [], message: 'x' },
+            undefined,
+            {
+                capabilities: {
+                    reply: {
+                        audience: 'public',
+                        maxChars: 500,
+                        chainedParts: 3,
+                    },
+                },
+            }
+        );
+
+        await run();
+
+        expect(streamChat.mock.calls[0][0].channel).toEqual({
+            name: 'telegram',
+            audience: 'public',
+            max_chars: 500,
+            max_parts: 3,
+        });
+    });
+
     // The vision tokens were spent describing the burst, whatever happens
     // to the reply after.
     it('bills describing the images even when the reply fails', async () => {
@@ -402,7 +431,14 @@ describe('ReplyGenerationService.run', () => {
                         .fn()
                         .mockResolvedValue({ id: 'm-1' }),
                 } as any,
-                { get: () => ({ startTyping: jest.fn() }) } as any,
+                {
+                    get: () => ({
+                        capabilities: {
+                            reply: { audience: 'private', maxChars: 2000 },
+                        },
+                        startTyping: jest.fn(),
+                    }),
+                } as any,
                 {
                     current: jest.fn().mockResolvedValue(1),
                     isCurrent,

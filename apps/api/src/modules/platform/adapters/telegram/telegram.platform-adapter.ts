@@ -136,6 +136,7 @@ interface TelegramSendMessageResponse {
 export class TelegramPlatformAdapter extends PlatformAdapter {
     readonly type = ENUM_ACCOUNT_TYPE.TELEGRAM_BOT;
     readonly capabilities: AdapterCapabilities = {
+        reply: { audience: 'private', maxChars: 4096 },
         cards: false,
         buttons: false,
         quickReplies: false,

@@ -9,16 +9,7 @@ import { ChatbotRepositoryModule } from '@app/modules/chatbot/repository/chatbot
 import { ConversationModule } from '@app/modules/conversation/conversation.module';
 import { ToolModule } from '@app/modules/tool/tool.module';
 import { CustomerModule } from '@app/modules/customer/customer.module';
-import { ApiChannelPlatformAdapter } from './adapters/api-channel/api-channel.platform-adapter';
-import { InstagramPlatformAdapter } from './adapters/instagram/instagram.platform-adapter';
-import { MessengerPlatformAdapter } from './adapters/messenger/messenger.platform-adapter';
-import { ShopeePlatformAdapter } from './adapters/shopee/shopee.platform-adapter';
-import { TelegramPlatformAdapter } from './adapters/telegram/telegram.platform-adapter';
-import { ThreadsPlatformAdapter } from './adapters/threads/threads.platform-adapter';
-import { TiktokPlatformAdapter } from './adapters/tiktok/tiktok.platform-adapter';
-import { WebsitePlatformAdapter } from './adapters/website/website.platform-adapter';
-import { WhatsAppPlatformAdapter } from './adapters/whatsapp/whatsapp.platform-adapter';
-import { ZaloPlatformAdapter } from './adapters/zalo/zalo.platform-adapter';
+import { PLATFORM_ADAPTERS as ADAPTERS } from './constants/platform-adapters.constant';
 import { PLATFORM_ADAPTER } from './interfaces/platform-adapter.interface';
 import { PlatformAdapterRegistry } from './services/platform-adapter.registry';
 import { MessageProcessorService } from './services/message-processor.service';
@@ -51,19 +42,6 @@ import { ChannelAlertService } from './services/channel-alert.service';
 import { ChannelDeliveryService } from './services/channel-delivery.service';
 import { HandoffIntentService } from './services/handoff-intent.service';
 import { HistoryImportService } from './services/history-import.service';
-
-const ADAPTERS = [
-    MessengerPlatformAdapter,
-    ZaloPlatformAdapter,
-    InstagramPlatformAdapter,
-    TiktokPlatformAdapter,
-    ShopeePlatformAdapter,
-    TelegramPlatformAdapter,
-    WhatsAppPlatformAdapter,
-    ThreadsPlatformAdapter,
-    ApiChannelPlatformAdapter,
-    WebsitePlatformAdapter,
-];
 
 @Module({
     imports: [

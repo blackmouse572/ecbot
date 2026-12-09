@@ -2,6 +2,8 @@ from typing import Any, Literal, Optional
 
 from pydantic import BaseModel, Field
 
+from eccho_ai.llm.prompts.channel import ReplyChannel
+
 
 class AttachmentData(BaseModel):
     attachment_id: str = Field(..., description="The unique identifier of the attachment.")
@@ -63,6 +65,7 @@ class ChatRequest(BaseModel):
     customer_timezone: Optional[str] = Field(None, description="IANA zone of the customer, resolved by apps/api (conversation timezone, else the agent's).")
     max_tool_iterations: Optional[int] = Field(None, ge=1, le=50, description="Caps the agent's tool-call rounds this turn; counted by ChatbotConfigMiddleware, which turns tools off for the call after the last round. Defaults to 10 when omitted.")
     provider_sort: Optional[Literal["price", "throughput", "latency"]] = Field(None, description="How OpenRouter picks the provider for this reply (its `provider.sort`). Omitted, the install's OPENROUTER_PROVIDER_SORT applies, else OpenRouter's own routing.")
+    channel: Optional[ReplyChannel] = Field(None, description="The platform channel the reply goes out on (its adapter's reply shape), for the per-turn <channel> note. Omitted off-channel (test chat).")
     orders_enabled: bool = Field(False, description="apps/api's orders feature flag for the workspace. Off (or omitted), the agent gets no record_order tool and no prompt lines about it.")
 
 

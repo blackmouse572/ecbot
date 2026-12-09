@@ -113,7 +113,11 @@ describe('UserAdminController.impersonate', () => {
             'admin-1',
             'nonce-1'
         );
-        expect(storeNonce).toHaveBeenCalledWith('session-1', 'nonce-1', 600_000);
+        expect(storeNonce).toHaveBeenCalledWith(
+            'session-1',
+            'nonce-1',
+            600_000
+        );
         expect(issue).toHaveBeenCalledWith(
             expect.objectContaining({
                 // absolute expiry so the exchange can report remaining time

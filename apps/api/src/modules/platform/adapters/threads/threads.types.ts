@@ -41,3 +41,11 @@ export interface ThreadsProfile {
     name?: string;
     threads_profile_picture_url?: string;
 }
+
+export interface ThreadsPost {
+    id: string;
+    username?: string;
+    text?: string;
+    permalink?: string;
+    replied_to?: { id: string };
+}

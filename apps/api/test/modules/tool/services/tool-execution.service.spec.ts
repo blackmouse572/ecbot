@@ -260,9 +260,7 @@ describe('ToolExecutionService', () => {
         it('rejects and never executes when the tool is not linked to the chatbot', async () => {
             const tool = { id: 't-1', kind: ENUM_TOOL_KIND.HTTP };
             mockToolRepo.findOne.mockResolvedValue(tool);
-            mockChatbotToolRepo.findOneByChatbotAndTool.mockResolvedValue(
-                null
-            );
+            mockChatbotToolRepo.findOneByChatbotAndTool.mockResolvedValue(null);
 
             await expect(
                 svc.execute({
@@ -434,11 +432,7 @@ describe('ToolExecutionService', () => {
                 correlationId: 'corr-1',
             });
 
-            expect(mockMcp.execute).toHaveBeenCalledWith(
-                tool,
-                'anyAction',
-                {}
-            );
+            expect(mockMcp.execute).toHaveBeenCalledWith(tool, 'anyAction', {});
         });
     });
 

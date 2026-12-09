@@ -23,6 +23,7 @@ from langchain.agents.middleware import AgentMiddleware, AgentState
 from langchain_core.messages import HumanMessage, ToolMessage
 
 from eccho_ai.core.app_logger import get_logger
+from eccho_ai.llm.prompts.channel import render_channel
 from eccho_ai.llm.prompts.current_time import (
     render_current_time,
     with_current_time,
@@ -158,13 +159,14 @@ def _without_provider_routing(model):
 
 def _turn_context(context: AgentRequestContext) -> str:
     """The clock, then the open/closed status when the agent has weekly hours
-    (#289). Hours are the business's, so they use the agent zone; only the
-    clock adds the customer's zone (#292)."""
+    (#289), then the channel the reply goes out on. Hours are the business's,
+    so they use the agent zone; only the clock adds the customer's zone (#292)."""
     agent_tz = zone(context.agent_timezone)
     customer_tz = zone(context.customer_timezone or context.agent_timezone)
     blocks = [
         render_current_time(context.now, agent_tz, customer_tz),
         render_opening_hours(context.chatbot, context.now, agent_tz),
+        render_channel(getattr(context, "channel", None)),
     ]
     return "\n".join(b for b in blocks if b)
 

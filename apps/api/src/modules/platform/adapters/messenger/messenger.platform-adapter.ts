@@ -64,6 +64,7 @@ const META_OBJECT_PLATFORM: Record<string, string> = {
 export class MessengerPlatformAdapter extends PlatformAdapter {
     readonly type = ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE;
     readonly capabilities: AdapterCapabilities = {
+        reply: { audience: 'private', maxChars: MESSAGE_LIMIT },
         cards: true,
         buttons: true,
         quickReplies: true,

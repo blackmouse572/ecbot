@@ -369,15 +369,12 @@ describe('WorkspaceController — avatar upload key shape (Task 14)', () => {
         );
 
         expect(mockAwsS3Service.putItem).not.toHaveBeenCalled();
-        expect(mockWorkSpaceService.update).toHaveBeenCalledWith(
-            workspace,
-            {
-                name: 'Acme',
-                slug: 'acme',
-                avatarSeed: 'aurora',
-                image: undefined,
-            }
-        );
+        expect(mockWorkSpaceService.update).toHaveBeenCalledWith(workspace, {
+            name: 'Acme',
+            slug: 'acme',
+            avatarSeed: 'aurora',
+            image: undefined,
+        });
     });
 
     it('updateWorkSpace records the previous values in the activity old block', async () => {

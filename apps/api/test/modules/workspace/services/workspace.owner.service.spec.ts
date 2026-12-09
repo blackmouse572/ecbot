@@ -104,8 +104,14 @@ describe('WorkspaceOwnerService', () => {
                 { provide: RoleService, useValue: mockRoleService },
                 { provide: InvitationService, useValue: mockInvitationService },
                 { provide: WorkspaceSeatQuotaService, useValue: mockSeatQuota },
-                { provide: KnowledgeBaseService, useValue: mockKnowledgeBaseService },
-                { provide: CustomerTagService, useValue: mockCustomerTagService },
+                {
+                    provide: KnowledgeBaseService,
+                    useValue: mockKnowledgeBaseService,
+                },
+                {
+                    provide: CustomerTagService,
+                    useValue: mockCustomerTagService,
+                },
             ],
         }).compile();
 

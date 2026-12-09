@@ -77,6 +77,29 @@ export interface AdapterCapabilities {
      * they pressed Start). Left out, the channel has no free route for offers.
      */
     freeMessageWindowHours?: number | null;
+    /**
+     * How a bot reply reaches the customer. Required, so every channel
+     * decides it: apps/ai tells the model each turn (the `<channel>` note)
+     * so it writes to fit, and delivery sends the reply in this shape.
+     */
+    reply: ReplyShape;
+}
+
+export interface ReplyShape {
+    /** `public`: anyone can read the reply (a Threads comment). */
+    audience: 'public' | 'private';
+    /**
+     * The characters one message safely holds, as the model is told. Keep it
+     * under the platform's real cap where that counts bytes (Instagram).
+     * Null: no practical limit (our own widget and API channel).
+     */
+    maxChars: number | null;
+    /**
+     * Left out: every paragraph goes as its own message. Set: the reply goes
+     * to `doSend` whole, which posts it as at most this many parts, each
+     * replying to the one before (Threads). The model is told the cap.
+     */
+    chainedParts?: number;
 }
 
 export type MediaLimits = Partial<

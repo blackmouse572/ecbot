@@ -18,6 +18,7 @@ import {
     PlatformOAuthCapability,
     PlatformOAuthTokens,
     PlatformOwnerProfile,
+    PlatformPost,
     PlatformUserProfile,
     PlatformWebhookEvent,
 } from '../../interfaces/platform-adapter.interface';
@@ -25,8 +26,10 @@ import {
     verifyMetaChallenge,
     verifyMetaSignature,
 } from '../meta/meta-webhook.util';
+import { splitReply } from '../../utils/split-reply.util';
 import { PlatformAdapter } from '../platform-adapter.base';
 import {
+    ThreadsPost,
     ThreadsProfile,
     ThreadsWebhookChange,
     ThreadsWebhookPayload,
@@ -36,8 +39,14 @@ const THREADS_GRAPH_URL = 'https://graph.threads.net/v1.0';
 // Threads caps a post's text at 500 characters, counting each emoji as its
 // UTF-8 bytes.
 const MESSAGE_LIMIT = 500;
+// A longer answer goes out as up to this many replies, each under the last.
+const MAX_REPLY_PARTS = 3;
 const EMOJI = /\p{Extended_Pictographic}/u;
+const threadsWeight = (g: string) =>
+    EMOJI.test(g) ? Buffer.byteLength(g, 'utf8') : 1;
 const INBOUND_FIELDS = new Set(['replies', 'mentions']);
+// The post read holds up storing the comment, and the post is only context.
+const FETCH_POST_TIMEOUT_MS = 5000;
 
 /**
  * The customer's post, then (for a reply under one of our posts) our root
@@ -88,6 +97,12 @@ export class ThreadsPlatformAdapter extends PlatformAdapter {
 
     readonly type = ENUM_ACCOUNT_TYPE.THREADS_ACCOUNT;
     readonly capabilities: AdapterCapabilities = {
+        // A public comment: short, and a longer answer chains into replies.
+        reply: {
+            audience: 'public',
+            maxChars: MESSAGE_LIMIT,
+            chainedParts: MAX_REPLY_PARTS,
+        },
         cards: false,
         buttons: false,
         quickReplies: false,
@@ -259,6 +274,7 @@ export class ThreadsPlatformAdapter extends PlatformAdapter {
             return null;
 
         const timestamp = value.timestamp ? new Date(value.timestamp) : null;
+        const answered = value.replied_to?.id ?? value.root_post?.id;
         return {
             kind: 'message',
             accountKey,
@@ -272,6 +288,15 @@ export class ThreadsPlatformAdapter extends PlatformAdapter {
                     ? timestamp
                     : fallbackTime,
             raw: { field: change.field, ...value },
+            // A comment means little without its post ("how does this
+            // work?"); the processor reads the post through fetchPost.
+            replyTo: answered
+                ? {
+                      kind: 'post',
+                      externalMessageId: answered,
+                      rootExternalId: value.root_post?.id,
+                  }
+                : undefined,
             attachments:
                 value.media_type === 'IMAGE' && value.media_url
                     ? [{ type: 'image', url: value.media_url }]
@@ -288,6 +313,34 @@ export class ThreadsPlatformAdapter extends PlatformAdapter {
         senderId: string
     ): Promise<PlatformUserProfile> {
         return { id: senderId };
+    }
+
+    // Another author's public post is readable once the app has advanced
+    // access for threads_basic; before App Review only testers' posts are.
+    async fetchPost(
+        account: AccountEntity,
+        externalId: string
+    ): Promise<PlatformPost> {
+        try {
+            const { data } = await this.httpService.axiosRef.get<ThreadsPost>(
+                `${THREADS_GRAPH_URL}/${externalId}`,
+                {
+                    params: {
+                        fields: 'username,text,permalink,replied_to',
+                        access_token: this.token(account),
+                    },
+                    timeout: FETCH_POST_TIMEOUT_MS,
+                }
+            );
+            return {
+                author: data.username,
+                text: data.text,
+                url: data.permalink,
+                parentId: data.replied_to?.id,
+            };
+        } catch (error) {
+            this.rethrowPlatformError(error, 'Threads fetchPost');
+        }
     }
 
     // ----- outbound -----
@@ -309,29 +362,55 @@ export class ThreadsPlatformAdapter extends PlatformAdapter {
         }
 
         // Media never reaches here (`media: false`), nor cards (`cards: false`).
+        // The reply arrives whole (`chainedParts`), paragraphs and all.
         const c = msg.content;
-        const text = this.truncateToLimit(
-            c.kind === 'text' ? c.text : msg.fallbackText
+        const parts = splitReply(
+            c.kind === 'text' ? c.text : msg.fallbackText,
+            MESSAGE_LIMIT,
+            MAX_REPLY_PARTS,
+            threadsWeight
         );
-        if (!text.trim()) {
+        if (!parts.length) {
             throw new UnprocessableEntityException({
                 message: 'platform.error.emptyMessage',
                 statusCode: 422,
             });
         }
 
-        const container = await this.createReply(
+        // Part 1 answers the customer; each next part replies to the one
+        // before, so the answer reads as one thread.
+        let published = await this.publishReply(
             account,
-            text,
+            parts[0],
             replyTargets(target, account.externalId)
         );
-        const published = await this.post<{ id: string }>(
+        for (const part of parts.slice(1)) {
+            try {
+                published = await this.publishReply(account, part, [published]);
+            } catch (error) {
+                // Part 1 is already public: keep the send, drop the rest.
+                this.logger.warn(
+                    `Threads reply part dropped after ${published}: ${String(error)}`
+                );
+                break;
+            }
+        }
+        return { externalId: published };
+    }
+
+    private async publishReply(
+        account: AccountEntity,
+        text: string,
+        targets: string[]
+    ): Promise<string> {
+        const container = await this.createReply(account, text, targets);
+        const { id } = await this.post<{ id: string }>(
             account,
             'threads_publish',
             { creation_id: container.id },
             'Threads publishReply'
         );
-        return { externalId: published.id };
+        return id;
     }
 
     /**
@@ -360,27 +439,6 @@ export class ThreadsPlatformAdapter extends PlatformAdapter {
                 );
             }
         }
-    }
-
-    /** Cuts on grapheme boundaries so the text fits Threads' 500 limit, where
-     *  an emoji weighs its UTF-8 bytes and anything else weighs one. */
-    private truncateToLimit(text: string): string {
-        const weight = (g: string) =>
-            EMOJI.test(g) ? Buffer.byteLength(g, 'utf8') : 1;
-        const seg = new Intl.Segmenter('und', { granularity: 'grapheme' });
-        const graphemes = [...seg.segment(text)].map(s => s.segment);
-        if (graphemes.reduce((n, g) => n + weight(g), 0) <= MESSAGE_LIMIT) {
-            return text;
-        }
-        const suffix = '...';
-        let used = suffix.length;
-        let keep = '';
-        for (const g of graphemes) {
-            used += weight(g);
-            if (used > MESSAGE_LIMIT) break;
-            keep += g;
-        }
-        return keep + suffix;
     }
 
     private async post<T>(

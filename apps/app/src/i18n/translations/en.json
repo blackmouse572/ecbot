@@ -2841,7 +2841,11 @@
     "quote": {
       "yours": "Replying to your message",
       "theirs": "Replying to their own message",
-      "unknown": "Replying to an earlier message"
+      "unknown": "Replying to an earlier message",
+      "post": "Commenting on @{{author}}'s post",
+      "unknownPost": "Commenting on a post",
+      "openPost": "Open on Threads",
+      "moreComments": "+{{count}} earlier comments"
     },
     "reply": {
       "action": "Reply",

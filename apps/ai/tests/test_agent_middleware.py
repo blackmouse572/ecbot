@@ -318,6 +318,37 @@ async def test_opening_status_follows_the_clock_on_the_newest_turn(monkeypatch):
     )
 
 
+async def test_the_channel_note_follows_the_clock_on_the_newest_turn(monkeypatch):
+    from datetime import datetime
+
+    from eccho_ai.llm.prompts.channel import ReplyChannel
+
+    seen: dict = {}
+
+    class _RecordingModel(_FakeToolModel):
+        def _generate(self, messages, *a, **kw):
+            seen["messages"] = messages
+            return super()._generate(messages, *a, **kw)
+
+    fake = _RecordingModel(messages=iter([AIMessage(content="ok")]))
+    monkeypatch.setattr(mw, "build_chat_model", lambda **kw: fake)
+    monkeypatch.setattr(mw, "render_system_prompt", lambda chatbot, **kw: "sys")
+
+    ctx = AgentRequestContext(
+        chatbot=MagicMock(agent_profile={}),
+        chatbot_id="x",
+        agent_timezone="Asia/Ho_Chi_Minh",
+        channel=ReplyChannel(name="threads", audience="public", max_chars=500, max_parts=3),
+        now=datetime(2026, 10, 13, 16, 50, tzinfo=UTC),
+    )
+    await _agent().ainvoke({"messages": [("user", "giá sao?")]}, context=ctx)
+
+    newest = seen["messages"][-1].content
+    assert newest.startswith("<current_time>")
+    assert "\n<channel>You are replying on Threads" in newest
+    assert newest.endswith("</channel>\n\ngiá sao?")
+
+
 # ── Orders flag ──────────────────────────────────────────────────────────────
 
 

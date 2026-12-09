@@ -54,6 +54,7 @@ export class ApiChannelPlatformAdapter extends PlatformAdapter {
     // Text only for now. `degrade()` collapses richer content, so enabling a
     // capability later needs no structural change — just an honest flag.
     readonly capabilities: AdapterCapabilities = {
+        reply: { audience: 'private', maxChars: null },
         cards: false,
         buttons: false,
         quickReplies: false,

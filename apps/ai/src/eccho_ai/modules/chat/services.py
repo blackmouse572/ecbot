@@ -218,6 +218,7 @@ def get_agent_context(
         steer_after_message_id=chat_request.steer_after_message_id,
         agent_timezone=chat_request.agent_timezone,
         customer_timezone=chat_request.customer_timezone,
+        channel=chat_request.channel,
         provider_sort=chat_request.provider_sort or AppVars.OPENROUTER_PROVIDER_SORT or None,
         orders_enabled=chat_request.orders_enabled,
         max_tool_rounds=chat_request.max_tool_iterations or DEFAULT_MAX_TOOL_ITERATIONS,

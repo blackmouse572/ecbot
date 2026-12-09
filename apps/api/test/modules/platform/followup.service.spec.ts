@@ -440,7 +440,13 @@ describe('FollowupService', () => {
             { findOne: jest.fn().mockResolvedValue(account) } as any,
             { streamChat } as any,
             {} as any,
-            { get: jest.fn().mockReturnValue({}) } as any,
+            {
+                get: jest.fn().mockReturnValue({
+                    capabilities: {
+                        reply: { audience: 'private', maxChars: 2000 },
+                    },
+                }),
+            } as any,
             {} as any,
             {} as any,
             {} as any,
@@ -480,7 +486,13 @@ describe('FollowupService', () => {
             { findOne: jest.fn().mockResolvedValue(account) } as any,
             { streamChat } as any,
             { insertPendingOutbound } as any,
-            { get: jest.fn().mockReturnValue({}) } as any,
+            {
+                get: jest.fn().mockReturnValue({
+                    capabilities: {
+                        reply: { audience: 'private', maxChars: 2000 },
+                    },
+                }),
+            } as any,
             { build: jest.fn().mockResolvedValue([]) } as any,
             {
                 deliver: jest.fn(async (p: any) => {
@@ -539,7 +551,13 @@ describe('FollowupService', () => {
                 { findOne: jest.fn().mockResolvedValue(account) } as any,
                 { streamChat } as any,
                 {} as any,
-                { get: jest.fn().mockReturnValue({}) } as any,
+                {
+                    get: jest.fn().mockReturnValue({
+                        capabilities: {
+                            reply: { audience: 'private', maxChars: 2000 },
+                        },
+                    }),
+                } as any,
                 { build: jest.fn().mockResolvedValue([]) } as any,
                 { deliver: jest.fn().mockResolvedValue({}) } as any,
                 {} as any,

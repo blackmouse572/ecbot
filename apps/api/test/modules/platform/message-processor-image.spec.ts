@@ -28,6 +28,7 @@ describe('MessageProcessorService — inbound images', () => {
         markRead: jest.fn(),
         startTyping: jest.fn().mockResolvedValue(undefined),
         fetchMedia: jest.fn(),
+        fetchPost: jest.fn(),
     };
     const messageMedia = { saveImage: jest.fn() };
     const JPEG = { data: Buffer.from('jpg'), mime: 'image/jpeg' };
@@ -260,6 +261,134 @@ describe('MessageProcessorService — inbound images', () => {
                 replyTo: { kind: 'message', externalId: 'mid-old' },
             })
         );
+    });
+
+    it('stores the post a comment sits under and every comment between', async () => {
+        // root-1 <- c-1 (linh.ng) <- c-2 (an.tran) <- the mention
+        const posts: Record<string, object> = {
+            'root-1': {
+                author: 'black_mouse572',
+                text: 'AI Keyword 101: Steering',
+                url: 'https://www.threads.com/@black_mouse572/post/A',
+            },
+            'c-1': {
+                author: 'linh.ng',
+                text: 'Ecbot có làm được không?',
+                parentId: 'root-1',
+            },
+            'c-2': {
+                author: 'an.tran',
+                text: 'Mình cũng muốn biết',
+                parentId: 'c-1',
+            },
+        };
+        adapter.fetchPost.mockImplementation(
+            async (_acc, id: string) => posts[id]
+        );
+
+        await processor.process({
+            ...baseEvent,
+            replyTo: {
+                kind: 'post',
+                externalMessageId: 'c-2',
+                rootExternalId: 'root-1',
+            },
+        });
+
+        expect(adapter.fetchPost).toHaveBeenCalledTimes(3);
+        expect(messageRepository.upsertByExternalId).toHaveBeenCalledWith(
+            'conv-1',
+            'msg-image-1',
+            expect.objectContaining({
+                replyTo: {
+                    kind: 'post',
+                    externalId: 'c-2',
+                    author: 'black_mouse572',
+                    text: 'AI Keyword 101: Steering',
+                    url: 'https://www.threads.com/@black_mouse572/post/A',
+                    comments: [
+                        { author: 'linh.ng', text: 'Ecbot có làm được không?' },
+                        { author: 'an.tran', text: 'Mình cũng muốn biết' },
+                    ],
+                },
+            })
+        );
+    });
+
+    it('stops walking up at a comment it cannot read', async () => {
+        adapter.fetchPost.mockImplementation(async (_acc, id: string) => {
+            if (id === 'root-1') return { author: 'shop', text: 'Sale 50%' };
+            if (id === 'c-2') return { text: 'size M?', parentId: 'c-1' };
+            throw new Error('403');
+        });
+
+        await processor.process({
+            ...baseEvent,
+            replyTo: {
+                kind: 'post',
+                externalMessageId: 'c-2',
+                rootExternalId: 'root-1',
+            },
+        });
+
+        expect(messageRepository.upsertByExternalId).toHaveBeenCalledWith(
+            'conv-1',
+            'msg-image-1',
+            expect.objectContaining({
+                replyTo: expect.objectContaining({
+                    text: 'Sale 50%',
+                    comments: [{ text: 'size M?' }],
+                }),
+            })
+        );
+    });
+
+    it('reads a comment straight under the post once', async () => {
+        adapter.fetchPost.mockResolvedValue({
+            author: 'shop',
+            text: 'Sale 50%',
+        });
+
+        await processor.process({
+            ...baseEvent,
+            replyTo: {
+                kind: 'post',
+                externalMessageId: 'root-1',
+                rootExternalId: 'root-1',
+            },
+        });
+
+        expect(adapter.fetchPost).toHaveBeenCalledTimes(1);
+        expect(messageRepository.upsertByExternalId).toHaveBeenCalledWith(
+            'conv-1',
+            'msg-image-1',
+            expect.objectContaining({
+                replyTo: {
+                    kind: 'post',
+                    externalId: 'root-1',
+                    author: 'shop',
+                    text: 'Sale 50%',
+                },
+            })
+        );
+    });
+
+    it('keeps the comment when the post cannot be read', async () => {
+        adapter.fetchPost.mockRejectedValue(new Error('403'));
+
+        await processor.process({
+            ...baseEvent,
+            replyTo: { kind: 'post', externalMessageId: 'root-1' },
+        });
+
+        expect(messageRepository.upsertByExternalId).toHaveBeenCalledWith(
+            'conv-1',
+            'msg-image-1',
+            expect.objectContaining({
+                replyTo: { kind: 'post', externalId: 'root-1' },
+            })
+        );
+        expect(messageDebounceService.schedule).toHaveBeenCalled();
     });
 
     it('still skips a message with no text and no attachment', async () => {

@@ -204,6 +204,30 @@ describe('ThreadsPlatformAdapter.parse', () => {
         ]);
     });
 
+    it('says which post a comment answers, and its root', () => {
+        const [event] = makeAdapter().parse(
+            envelope(reply({ replied_to: { id: 'C9' } }))
+        );
+        expect(event.replyTo).toEqual({
+            kind: 'post',
+            externalMessageId: 'C9',
+            rootExternalId: MEDIA,
+        });
+    });
+
+    it('leaves a top-level mention without a post to quote', () => {
+        const [event] = makeAdapter().parse(
+            envelope(
+                reply(
+                    { id: 'M1', root_post: undefined, replied_to: undefined },
+                    'mentions'
+                ),
+                ME
+            )
+        );
+        expect(event.replyTo).toBeUndefined();
+    });
+
     it('returns nothing for malformed JSON', () => {
         expect(makeAdapter().parse('not json')).toEqual([]);
     });
@@ -247,7 +271,38 @@ describe('ThreadsPlatformAdapter.sendMessage', () => {
         expect(publishBody.get('creation_id')).toBe('C1');
     });
 
-    it('caps the reply at 500 characters', async () => {
+    it('chains a longer answer into replies, each under the one before', async () => {
+        let n = 0;
+        const post = jest.fn().mockImplementation(async () => ({
+            data: { id: `ID${++n}` },
+        }));
+        const adapter = makeAdapter(
+            { axiosRef: { post } },
+            {
+                findLatestInboundBySender: jest
+                    .fn()
+                    .mockResolvedValue({ externalId: 'R9' }),
+            }
+        );
+        const p1 = 'a'.repeat(300);
+        const p2 = 'b'.repeat(300);
+        const res = await adapter.sendMessage(ACCOUNT, 'lan.nguyen', {
+            content: { kind: 'text', text: `${p1}\n\n${p2}` },
+            fallbackText: '',
+        });
+
+        const creates = post.mock.calls
+            .filter(([url]) => url.endsWith('/threads'))
+            .map(([, body]) => Object.fromEntries(body));
+        expect(creates.map(c => [c.text, c.reply_to_id])).toEqual([
+            [p1, 'R9'],
+            // ID2 is part 1's published id.
+            [p2, 'ID2'],
+        ]);
+        expect(res).toEqual({ externalId: 'ID4' });
+    });
+
+    it('posts at most 3 parts, the last ending in "..."', async () => {
         const post = jest.fn().mockResolvedValue({ data: { id: 'X' } });
         const adapter = makeAdapter(
             { axiosRef: { post } },
@@ -258,10 +313,39 @@ describe('ThreadsPlatformAdapter.sendMessage', () => {
             }
         );
         await adapter.sendMessage(ACCOUNT, 'lan.nguyen', {
-            content: { kind: 'text', text: 'a'.repeat(800) },
+            content: { kind: 'text', text: 'a'.repeat(2000) },
             fallbackText: '',
         });
-        expect([...post.mock.calls[0][1].get('text')]).toHaveLength(500);
+        const texts = post.mock.calls
+            .filter(([url]) => url.endsWith('/threads'))
+            .map(([, body]) => body.get('text'));
+        expect(texts).toHaveLength(3);
+        expect(texts.every((t: string) => [...t].length <= 500)).toBe(true);
+        expect(texts[2].endsWith('...')).toBe(true);
+    });
+
+    it('keeps the send when a later part fails', async () => {
+        const post = jest
+            .fn()
+            .mockResolvedValueOnce({ data: { id: 'C1' } })
+            .mockResolvedValueOnce({ data: { id: 'PUB1' } })
+            .mockRejectedValueOnce(new Error('rate limited'));
+        const adapter = makeAdapter(
+            { axiosRef: { post } },
+            {
+                findLatestInboundBySender: jest
+                    .fn()
+                    .mockResolvedValue({ externalId: 'R9' }),
+            }
+        );
+        const res = await adapter.sendMessage(ACCOUNT, 'lan.nguyen', {
+            content: {
+                kind: 'text',
+                text: `${'a'.repeat(400)}\n\n${'b'.repeat(400)}`,
+            },
+            fallbackText: '',
+        });
+        expect(res).toEqual({ externalId: 'PUB1' });
     });
 
     // Threads counts an emoji as its UTF-8 bytes toward the 500 limit.
@@ -288,8 +372,9 @@ describe('ThreadsPlatformAdapter.sendMessage', () => {
 
         // Vietnamese letters still count once each.
         const vi = 'ạ'.repeat(500);
+        // 800 bytes of emoji went out as two parts (4 calls).
         await send(vi);
-        expect(post.mock.calls[2][1].get('text')).toBe(vi);
+        expect(post.mock.calls[4][1].get('text')).toBe(vi);
     });
 
     // What Threads answers when the reply target was deleted or filtered after
@@ -412,5 +497,37 @@ describe('ThreadsPlatformAdapter.sendMessage', () => {
             })
         ).rejects.toMatchObject({ status: 422 });
         expect(post).not.toHaveBeenCalled();
+    });
+});
+
+describe('ThreadsPlatformAdapter.fetchPost', () => {
+    it('reads the author, text and link of a post', async () => {
+        const get = jest.fn().mockResolvedValue({
+            data: {
+                id: MEDIA,
+                username: 'black_mouse572',
+                text: 'AI Keyword 101',
+                permalink: 'https://www.threads.com/@black_mouse572/post/A',
+                replied_to: { id: 'P0' },
+            },
+        });
+        const adapter = makeAdapter({ axiosRef: { get, post: jest.fn() } });
+
+        await expect(adapter.fetchPost(ACCOUNT, MEDIA)).resolves.toEqual({
+            author: 'black_mouse572',
+            text: 'AI Keyword 101',
+            url: 'https://www.threads.com/@black_mouse572/post/A',
+            parentId: 'P0',
+        });
+        expect(get).toHaveBeenCalledWith(
+            `https://graph.threads.net/v1.0/${MEDIA}`,
+            {
+                params: {
+                    fields: 'username,text,permalink,replied_to',
+                    access_token: 'TOKEN',
+                },
+                timeout: 5000,
+            }
+        );
     });
 });
