@@ -54,6 +54,24 @@ const FETCH_POST_TIMEOUT_MS = 5000;
 const PUBLISH_RETRY_MS = 3000;
 
 /**
+ * Threads answered and said no (a 4xx such as "container not ready"), so the
+ * container was not published and can be published again. A timeout, 5xx or
+ * 429 may have published it already, and a lost token will not come back.
+ */
+function isRefusal(error: unknown): boolean {
+    if (!(error instanceof HttpException)) return false;
+    const status = (error.getResponse() as { upstreamStatus?: number })
+        .upstreamStatus;
+    return (
+        status !== undefined &&
+        status >= 400 &&
+        status < 500 &&
+        status !== 429 &&
+        classifySendError(error) !== ENUM_SEND_FAILURE.AUTH
+    );
+}
+
+/**
  * The customer's post, then (for a reply under one of our posts) our root
  * post. Never a post someone else owns: a vanished mention lives in the
  * customer's thread, and a replied-to comment may be another customer's, so
@@ -419,10 +437,7 @@ export class ThreadsPlatformAdapter extends PlatformAdapter {
         try {
             return (await publish()).id;
         } catch (error) {
-            // A container publishes at most once, so a second try can never
-            // post the reply twice. A lost token will not come back in 3 s.
-            if (classifySendError(error) === ENUM_SEND_FAILURE.AUTH)
-                throw error;
+            if (!isRefusal(error)) throw error;
             this.logger.warn(
                 `Threads publish of ${container.id} refused, retrying: ${String(error)}`
             );

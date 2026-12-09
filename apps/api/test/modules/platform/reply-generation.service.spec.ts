@@ -620,6 +620,24 @@ describe('ReplyGenerationService.run', () => {
             expect(conversations.recordFallback).not.toHaveBeenCalled();
         });
 
+        // A newer message's turn will answer: no reply-miss report.
+        it('reports a refused reply as superseded when a newer message waits', async () => {
+            const { run } = deliveringService(
+                false,
+                false,
+                activities,
+                [],
+                false,
+                false,
+                true
+            );
+
+            await expect(run()).resolves.toEqual({
+                status: 'skipped',
+                reason: 'superseded',
+            });
+        });
+
         it('records nothing when no reply was sent', async () => {
             const { run, conversations } = deliveringService(false);
 

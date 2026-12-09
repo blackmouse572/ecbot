@@ -537,6 +537,42 @@ describe('ThreadsPlatformAdapter.sendMessage', () => {
         expect(post).toHaveBeenCalledTimes(2);
     });
 
+    // A timeout or 5xx may have published the container already.
+    it.each([
+        [
+            'a timeout',
+            Object.assign(new Error('timeout'), {
+                isAxiosError: true,
+                code: 'ECONNABORTED',
+            }),
+        ],
+        [
+            'a 5xx',
+            Object.assign(new Error('500'), {
+                isAxiosError: true,
+                response: { status: 500, data: {} },
+            }),
+        ],
+    ])('does not publish again after %s', async (_, failure) => {
+        const post = jest
+            .fn()
+            .mockResolvedValueOnce({ data: { id: 'C1' } })
+            .mockRejectedValue(failure);
+        const adapter = makeAdapter(
+            { axiosRef: { post } },
+            { findLatestInboundBySender: jest.fn().mockResolvedValue(latest) }
+        );
+        (adapter as any).sleep = async () => undefined;
+
+        await expect(
+            adapter.sendMessage(ACCOUNT, 'lan.nguyen', {
+                content: { kind: 'text', text: 'hi' },
+                fallbackText: 'hi',
+            })
+        ).rejects.toBeDefined();
+        expect(post).toHaveBeenCalledTimes(2);
+    });
+
     it('fails without a post to reply to', async () => {
         const post = jest.fn();
         const adapter = makeAdapter(

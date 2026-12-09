@@ -1,12 +1,10 @@
 import { AccountEntity } from '@app/modules/account/repository/entities/account.entity';
-import {
-    HttpException,
-    Inject,
-    Injectable,
-    Logger,
-    OnModuleInit,
-} from '@nestjs/common';
+import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import * as Sentry from '@sentry/nestjs';
+import {
+    captureProviderFailure,
+    describeProviderFailure,
+} from 'src/app/utils/provider-failure.util';
 import { PlatformAdapter } from '../adapters/platform-adapter.base';
 import {
     CHANNEL_FAILURE_THRESHOLD,
@@ -124,7 +122,8 @@ export class ChannelDeliveryService implements ISendGuard, OnModuleInit {
                 );
                 return;
             }
-            this.reportUnexplained(account, err);
+            if (kind === ENUM_SEND_FAILURE.OTHER)
+                this.reportUnexplained(account, err);
             const belowThreshold = await this.rateLimit.claim(
                 this.failKey(account),
                 CHANNEL_FAILURE_THRESHOLD - 1,
@@ -147,27 +146,22 @@ export class ChannelDeliveryService implements ISendGuard, OnModuleInit {
     /**
      * A refusal no rule explains still left a customer without the message,
      * and below the alert threshold nobody would hear of it: log what the
-     * platform said and send it to Sentry, one issue per platform.
+     * platform said and send it to Sentry. Only the masked provider answer
+     * goes out, never the raw error, whose request body holds the token.
      */
     private reportUnexplained(account: AccountEntity, err: unknown): void {
         this.logger.warn(
             `send failed account=${account.id} type=${account.type}: ${describeSendError(err)}`
         );
-        Sentry.captureException(err, {
+        const failure = describeProviderFailure(err);
+        if (failure) {
+            captureProviderFailure(failure, { route: `send ${account.type}` });
+            return;
+        }
+        Sentry.captureMessage(`Send failed: ${account.type}`, {
             level: 'warning',
             fingerprint: ['channel-send-failure', account.type],
-            tags: {
-                account_type: account.type,
-                account_id: account.id,
-            },
-            // The platform's own error body (Meta code and subcode).
-            extra: {
-                platformError:
-                    err instanceof HttpException
-                        ? (err.getResponse() as { platformError?: unknown })
-                              ?.platformError
-                        : undefined,
-            },
+            tags: { account_type: account.type, account_id: account.id },
         });
     }
 }

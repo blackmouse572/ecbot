@@ -316,7 +316,9 @@ export abstract class PlatformAdapter {
                     upstreamStatus: status,
                     platformError: data,
                 },
-                HttpStatus.BAD_GATEWAY
+                HttpStatus.BAD_GATEWAY,
+                // Lets describeProviderFailure find the call behind it.
+                { cause: error }
             );
         }
         throw error instanceof Error ? error : new Error(String(error));

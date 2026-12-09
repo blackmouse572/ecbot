@@ -434,12 +434,6 @@ export class ReplyGenerationService {
                 return skipped('ended_without_reply');
             }
 
-            // The bot did answer, but the channel refused it. The fallback
-            // line would tell the customer the bot had no answer and count
-            // toward handing the chat to staff; the failed reply stays in the
-            // inbox for staff to see.
-            if (!anySent && sendRefused) return failed('send_failed');
-
             // A newer message arrived after a tool ran (too late to supersede
             // this turn) and gets its own follow-up turn: let that answer,
             // rather than sending the fallback line first.
@@ -448,6 +442,12 @@ export class ReplyGenerationService {
                 !(await this.lease.isCurrent(conversationId, myEpoch))
             )
                 return skipped('superseded');
+
+            // The bot did answer, but the channel refused it. The fallback
+            // line would tell the customer the bot had no answer and count
+            // toward handing the chat to staff; the failed reply stays in the
+            // inbox for staff to see.
+            if (!anySent && sendRefused) return failed('send_failed');
 
             if (!anySent) {
                 const { triggered, conversation: updated } =
