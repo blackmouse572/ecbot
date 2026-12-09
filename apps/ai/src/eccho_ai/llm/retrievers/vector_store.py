@@ -45,6 +45,55 @@ async def get_pool() -> asyncpg.Pool:
     return _POOL
 
 
+# Searchable text of a chunk: its source label (the raw title, not only the
+# sanitized filename) and its content. The API migration
+# 20261208180000_rag_chunk_search_vector stores it as a generated column, so a
+# search no longer parses every chunk of the chatbot (30 ms for 200 chunks).
+_CHUNK_SEARCH_VECTOR_COLUMN = "c.search_vector"
+_CHUNK_SEARCH_VECTOR_EXPRESSION = (
+    "to_tsvector('simple', coalesce(c.metadata->>'source', '') || ' ' || c.content)"
+)
+
+
+def _full_text_search_sql(search_vector: str) -> str:
+    """Chunks sharing any word with the query, most words first.
+
+    Any word, not every word: customers ask in whole sentences, and requiring
+    all of them matched nothing on prod (22 of 22 turns, Dec 2026). The tsquery
+    comes from plainto_tsquery, which quotes each word, so joining with `|`
+    stays a valid query whatever the customer typed. Rank normalization 32
+    keeps fts_rank below 1, on the same scale as similarity in hybrid ranking.
+    """
+    return f"""
+        WITH q AS (
+            SELECT replace(
+                plainto_tsquery('simple', $1)::text, ' & ', ' | '
+            )::tsquery AS query
+        )
+        SELECT
+            c.id AS chunk_id,
+            c.document_id,
+            c.chunk_index,
+            c.content,
+            c.content_chars,
+            c.metadata AS chunk_metadata,
+            d.source_filename AS filename,
+            d.local_path AS stored_path,
+            d.metadata AS document_metadata,
+            d.created_at AS document_created_at,
+            ts_rank_cd({search_vector}, q.query, 32) AS fts_rank
+        FROM rag.rag_document_chunks c
+        JOIN rag.rag_documents d ON d.id = c.document_id
+        CROSS JOIN q
+        WHERE
+            d.status = 'COMPLETED'
+            AND (d.metadata->'chatbot_ids' ? $2 OR d.metadata->>'chatbot_id' = $2)
+            AND {search_vector} @@ q.query
+        ORDER BY fts_rank DESC, c.chunk_index ASC
+        LIMIT $3
+    """
+
+
 _SQLALCHEMY_DRIVER_PREFIX = re.compile(r"^postgresql\+asyncpg://")
 _SSL_QUERY_PARAM = re.compile(r"([?&])ssl=")
 
@@ -453,49 +502,20 @@ class PgVectorStore:
     ) -> list[dict[str, Any]]:
         pool = await get_pool()
         async with pool.acquire() as conn:
-            rows = await conn.fetch(
-                """
-                WITH q AS (
-                    SELECT websearch_to_tsquery('simple', $1) AS query
+            try:
+                rows = await conn.fetch(
+                    _full_text_search_sql(_CHUNK_SEARCH_VECTOR_COLUMN),
+                    query,
+                    chatbot_id,
+                    limit,
                 )
-                SELECT
-                    c.id AS chunk_id,
-                    c.document_id,
-                    c.chunk_index,
-                    c.content,
-                    c.content_chars,
-                    c.metadata AS chunk_metadata,
-                    d.source_filename AS filename,
-                    d.local_path AS stored_path,
-                    d.metadata AS document_metadata,
-                    d.created_at AS document_created_at,
-                    ts_rank_cd(
-                        to_tsvector(
-                            'simple',
-                            concat_ws(' ', c.metadata->>'source', c.content)
-                        ),
-                        q.query
-                    ) AS fts_rank
-                FROM rag.rag_document_chunks c
-                JOIN rag.rag_documents d ON d.id = c.document_id
-                CROSS JOIN q
-                WHERE
-                    d.status = 'COMPLETED'
-                    AND (d.metadata->'chatbot_ids' ? $2 OR d.metadata->>'chatbot_id' = $2)
-                    -- Search the raw chunk source label, not only the sanitized filename.
-                    AND to_tsvector(
-                        'simple',
-                        concat_ws(
-                            ' ',
-                            c.metadata->>'source',
-                            c.content
-                        )
-                    ) @@ q.query
-                ORDER BY fts_rank DESC, c.chunk_index ASC
-                LIMIT $3
-                """,
-                query,
-                chatbot_id,
-                limit,
-            )
+            except asyncpg.UndefinedColumnError:
+                # The API migration adding the column has not run yet (the AI
+                # service can deploy first, or a self-hosted database is behind).
+                rows = await conn.fetch(
+                    _full_text_search_sql(_CHUNK_SEARCH_VECTOR_EXPRESSION),
+                    query,
+                    chatbot_id,
+                    limit,
+                )
             return [_chunk_row(row) for row in rows]
