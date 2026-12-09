@@ -270,3 +270,58 @@ def test_system_prompt_names_the_exact_fields():
 def test_request_defaults_to_no_product_groups():
     req = ClassifyRequest(customer_id="c", conversation_id="v")
     assert req.product_groups == []
+
+
+# ---------- abandoned-intent follow-up ----------
+
+
+def _answer_with(monkeypatch, response: ClassifyResponse) -> None:
+    fake = _FakeLLM(_FakeStructured(response))
+    monkeypatch.setattr(customer_router_module, "build_chat_model", lambda *_a, **_kw: fake)
+
+
+async def _data(async_client) -> dict[str, Any]:
+    resp = await async_client.post("/api/customer/classify", json=BODY)
+    assert resp.status_code == 200
+    return resp.json()["data"]
+
+
+async def test_followup_hour_comes_back_when_the_customer_names_a_time(async_client, monkeypatch):
+    # "tối em xem lại": apps/api nudges at 20:00, inside opening hours.
+    _answer_with(monkeypatch, ClassifyResponse(followup_hour=20))
+
+    assert (await _data(async_client))["followup_hour"] == 20
+
+
+async def test_followup_hour_is_empty_by_default(async_client, answer):
+    answer()
+
+    data = await _data(async_client)
+    assert data["followup_hour"] is None
+    assert data["customer_upset"] is False
+
+
+def test_an_hour_outside_the_clock_is_dropped():
+    # A wrong hour costs only itself: apps/api then picks the time itself.
+    assert ClassifyResponse.model_validate({"followup_hour": 25}).followup_hour is None
+    assert ClassifyResponse.model_validate({"followup_hour": "tối"}).followup_hour is None
+    assert ClassifyResponse.model_validate({"followup_hour": 0}).followup_hour == 0
+
+
+async def test_a_complaint_marks_the_customer_upset(async_client, answer):
+    # No label changes, but apps/api must not nudge an unhappy customer.
+    answer(MarketingSignal(kind="complaint", message_index=0, quote="tức quá"))
+
+    data = await _data(async_client)
+    assert data["marketing_signals"] == []
+    assert data["customer_upset"] is True
+
+
+async def test_a_complaint_on_a_bot_line_does_not_count(async_client, answer):
+    answer(MarketingSignal(kind="complaint", message_index=1, quote="x"))
+
+    assert (await _data(async_client))["customer_upset"] is False
+
+
+def test_system_prompt_names_the_followup_hour():
+    assert "`followup_hour`" in customer_router_module.SYSTEM_PROMPT

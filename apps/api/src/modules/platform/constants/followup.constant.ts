@@ -50,6 +50,8 @@ export enum ENUM_FOLLOWUP_SKIP_REASON {
     CHATBOT_MISSING = 'chatbot_missing',
     TOKEN_QUOTA_EXHAUSTED = 'token_quota_exhausted',
     REPLIES_PAUSED = 'replies_paused',
+    /** A bot-started nudge whose customer wrote again before it went out. */
+    CUSTOMER_REPLIED = 'customer_replied',
 }
 
 /**
@@ -61,3 +63,30 @@ export const PENDING_FOLLOWUP_STATUSES: ENUM_FOLLOWUP_STATUS[] = [
     ENUM_FOLLOWUP_STATUS.SCHEDULED,
     ENUM_FOLLOWUP_STATUS.FAILED,
 ];
+
+/**
+ * The bot's nudge to a customer who asked the price and did not buy. Its
+ * follow-up `reason` starts with this, then the product group id or "shop".
+ */
+export const ABANDONED_INTENT_REASON_PREFIX = 'abandoned_intent';
+
+/** No hour named and no habit seen: 20:00, when most shoppers read. */
+export const ABANDONED_INTENT_DEFAULT_HOUR = 20;
+
+/** Never sooner than this after the customer's last message. */
+export const ABANDONED_INTENT_MIN_AFTER_CUSTOMER_MINUTES = 120;
+
+/** Never sooner than this after the classifier decides. */
+export const ABANDONED_INTENT_MIN_LEAD_MINUTES = 30;
+
+/** A shop with no opening hours is nudged only from 08:00 to 21:00. */
+export const ABANDONED_INTENT_QUIET_UNTIL_HOUR = 8;
+export const ABANDONED_INTENT_QUIET_FROM_HOUR = 21;
+
+/** A nudge is a same-day thing: one day at most, even where free longer. */
+export const ABANDONED_INTENT_WINDOW_MAX_HOURS = 24;
+
+/** Sent this long before the free window closes, so a retry still fits. */
+export const ABANDONED_INTENT_WINDOW_MARGIN_HOURS = 1;
+
+export const ABANDONED_INTENT_SLOT_MINUTES = 15;

@@ -47,6 +47,14 @@ Marketing signals:
    [operator] or [system] lines. When nothing fits, return an empty list.
 """
 
+FOLLOWUP_PROMPT_SECTION = """\
+Follow-up time:
+8. Fill `followup_hour` only when the customer asked about a product or its
+   price and said when they will come back to it or when they are free: that
+   hour on a 24-hour clock ("tối em xem lại" -> 20, "trưa rảnh em hỏi
+   tiếp" -> 12, "9h sáng mai" -> 9, "tonight" -> 20). Otherwise null.
+"""
+
 
 def check_signals(
     req: ClassifyRequest, signals: list[MarketingSignal]
@@ -90,6 +98,16 @@ def check_signals(
             )
         )
     return kept
+
+
+def customer_upset(req: ClassifyRequest, signals: list[MarketingSignal]) -> bool:
+    """A complaint or hostility on a customer message."""
+    return any(
+        signal.kind in ("complaint", "hostile")
+        and 0 <= signal.message_index < len(req.recent_messages)
+        and req.recent_messages[signal.message_index].role == "user"
+        for signal in signals
+    )
 
 
 def format_product_groups(req: ClassifyRequest) -> str:

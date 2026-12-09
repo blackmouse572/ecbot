@@ -10,6 +10,7 @@ export const CHATBOT_EDITABLE_FIELDS = [
     'type',
     'autoRead',
     'typingIndicator',
+    'abandonedIntentFollowup',
     'modelTextName',
     'primaryLanguage',
     'deferedLanguage',

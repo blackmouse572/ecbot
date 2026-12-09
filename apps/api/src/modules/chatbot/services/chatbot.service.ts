@@ -649,6 +649,7 @@ export class ChatbotService implements IChatbotService {
             workspace: em.getReference(WorkspaceEntity, workspaceId),
             typingIndicator: source.typingIndicator,
             autoRead: source.autoRead,
+            abandonedIntentFollowup: source.abandonedIntentFollowup,
             status: ENUM_CHATBOT_STATUS.INACTIVE,
             type: source.type,
             primaryLanguage: source.primaryLanguage,

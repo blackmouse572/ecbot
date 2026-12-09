@@ -1,6 +1,12 @@
 import { DatabaseRepository } from '@app/common/database/bases/database.repository';
 import { ENUM_CUSTOMER_JOURNEY_STAGE } from '@app/modules/customer/enums/customer-marketing.enum';
 import { ENUM_ORDER_STATUS } from '@app/modules/order/enums/order.enum';
+import { ENUM_MESSAGE_DIRECTION } from '@app/modules/conversation/enums/message.enum';
+import {
+    ABANDONED_INTENT_REASON_PREFIX,
+    ENUM_FOLLOWUP_SKIP_REASON,
+    ENUM_FOLLOWUP_STATUS,
+} from '@app/modules/platform/constants/followup.constant';
 import { CustomerEntity } from '@app/modules/customer/repository/entities/customer.entity';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
@@ -12,6 +18,7 @@ import {
     IMarketingOverviewFunnelRow,
     IMarketingOverviewMoveRow,
     IMarketingOverviewNowRow,
+    IMarketingOverviewNudgesRow,
     IMarketingOverviewOptOutRow,
     IMarketingOverviewResultsRow,
     IMarketingOverviewStageRow,
@@ -316,6 +323,98 @@ export class MarketingOverviewRepository extends DatabaseRepository<CustomerEnti
             sent: pair('sent', 'sent_prev'),
             replied: pair('replied', 'replied_prev'),
             orders: pair('orders', 'orders_prev'),
+        };
+    }
+
+    /**
+     * The "asked price, didn't buy" nudges that went out (a bot message
+     * between the planned time and when it finished), were answered within
+     * 24 hours, or led to a confirmed order within
+     * MARKETING_ORDER_WINDOW_DAYS; and those dropped because the customer
+     * wrote first or the bot found nothing to say.
+     */
+    async nudges(
+        w: IMarketingOverviewWindow
+    ): Promise<IMarketingOverviewNudgesRow> {
+        const IN = ENUM_MESSAGE_DIRECTION.INBOUND;
+        const OUT = ENUM_MESSAGE_DIRECTION.OUTBOUND;
+        const [row] = await this.run(
+            `WITH ${WINDOW},
+            f AS (
+                SELECT f.status, f.outcome_reason, f.fired_at,
+                       f.conversation_id, cp.customer_id,
+                       EXISTS (
+                           SELECT 1 FROM messages m
+                           WHERE m.conversation_id = f.conversation_id
+                               AND m.direction = '${OUT}'
+                               AND m.deleted_at IS NULL
+                               AND m.date_sent >= f.scheduled_at - interval '1 minute'
+                               AND m.date_sent <= f.fired_at + interval '1 minute'
+                       ) AS sent
+                FROM followups f
+                CROSS JOIN w
+                JOIN chatbots cb ON cb.id = f.chatbot_id
+                JOIN conversations c ON c.id = f.conversation_id
+                LEFT JOIN contact_points cp ON cp.id = c.contact_point_id
+                WHERE cb.workspace_id = w.ws
+                    AND f.reason LIKE '${ABANDONED_INTENT_REASON_PREFIX}:%'
+                    AND f.deleted_at IS NULL
+                    AND f.fired_at >= w.now - make_interval(days => w.days * 2)
+                    AND f.fired_at <= w.now
+            ),
+            r AS (
+                SELECT f.fired_at >= ${PERIOD_START} AS cur,
+                    f.status = '${ENUM_FOLLOWUP_STATUS.COMPLETED}' AND f.sent AS delivered,
+                    (f.status = '${ENUM_FOLLOWUP_STATUS.SKIPPED}'
+                        AND f.outcome_reason = '${ENUM_FOLLOWUP_SKIP_REASON.CUSTOMER_REPLIED}')
+                    OR (f.status = '${ENUM_FOLLOWUP_STATUS.COMPLETED}' AND NOT f.sent)
+                        AS not_needed,
+                    EXISTS (
+                        SELECT 1 FROM messages m
+                        WHERE m.conversation_id = f.conversation_id
+                            AND m.direction = '${IN}'
+                            AND m.deleted_at IS NULL
+                            AND m.date_sent > f.fired_at
+                            AND m.date_sent <= f.fired_at + interval '24 hours'
+                    ) AS replied,
+                    EXISTS (
+                        SELECT 1 FROM orders o
+                        WHERE o.customer_id = f.customer_id
+                            AND o.status = '${ENUM_ORDER_STATUS.CONFIRMED}'
+                            AND o.deleted_at IS NULL
+                            AND o.ordered_at > f.fired_at
+                            AND o.ordered_at <= f.fired_at + make_interval(days => ?)
+                    ) AS ordered
+                FROM f, w
+            )
+            SELECT
+                EXISTS (
+                    SELECT 1 FROM chatbots cb, w
+                    WHERE cb.workspace_id = w.ws
+                        AND cb.abandoned_intent_followup
+                        AND cb.deleted_at IS NULL
+                ) AS enabled,
+                COUNT(*) FILTER (WHERE delivered AND cur) AS sent,
+                COUNT(*) FILTER (WHERE delivered AND NOT cur) AS sent_prev,
+                COUNT(*) FILTER (WHERE delivered AND replied AND cur) AS replied,
+                COUNT(*) FILTER (WHERE delivered AND replied AND NOT cur) AS replied_prev,
+                COUNT(*) FILTER (WHERE delivered AND ordered AND cur) AS orders,
+                COUNT(*) FILTER (WHERE delivered AND ordered AND NOT cur) AS orders_prev,
+                COUNT(*) FILTER (WHERE not_needed AND cur) AS not_needed,
+                COUNT(*) FILTER (WHERE not_needed AND NOT cur) AS not_needed_prev
+            FROM r`,
+            [...windowParams(w), MARKETING_ORDER_WINDOW_DAYS]
+        );
+        const pair = (current: string, previous: string) => ({
+            current: num(row?.[current]),
+            previous: num(row?.[previous]),
+        });
+        return {
+            enabled: row?.enabled === true,
+            sent: pair('sent', 'sent_prev'),
+            replied: pair('replied', 'replied_prev'),
+            orders: pair('orders', 'orders_prev'),
+            notNeeded: pair('not_needed', 'not_needed_prev'),
         };
     }
 }

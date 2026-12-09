@@ -51,6 +51,12 @@ export class ChatbotEntity extends DatabaseEntityBase {
     @Property({ type: 'boolean', default: true })
     autoRead: boolean = true;
 
+    // "Nhắc khách hỏi giá chưa mua": one nudge, at a time the bot picks, to a
+    // customer who asked the price and went quiet. On for new agents; the
+    // migration left agents made before it off.
+    @Property({ type: 'boolean', default: true })
+    abandonedIntentFollowup: boolean = true;
+
     @Property({ type: 'varchar', length: 100 })
     status: ENUM_CHATBOT_STATUS = ENUM_CHATBOT_STATUS.ACTIVE;
 

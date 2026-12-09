@@ -2963,6 +2963,10 @@ export type ChatbotAdminResponseDto = {
      */
     autoRead: boolean;
     /**
+     * Nudge once, at a time the bot picks, a customer who asked the price and did not buy
+     */
+    abandonedIntentFollowup: boolean;
+    /**
      * Primary language for the chatbot
      */
     primaryLanguage: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'km' | 'ko' | 'lv' | 'lt' | 'ms' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
@@ -3091,6 +3095,10 @@ export type ChatbotUpdateRequestDto = {
      * Show typing indicator when new message came
      */
     autoRead?: boolean;
+    /**
+     * Nudge once, at a time the bot picks, a customer who asked the price and did not buy
+     */
+    abandonedIntentFollowup?: boolean;
     /**
      * Primary language for the chatbot
      */
@@ -4824,6 +4832,10 @@ export type ChatbotListResponseDto = {
      */
     autoRead: boolean;
     /**
+     * Nudge once, at a time the bot picks, a customer who asked the price and did not buy
+     */
+    abandonedIntentFollowup: boolean;
+    /**
      * Primary language for the chatbot
      */
     primaryLanguage: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'km' | 'ko' | 'lv' | 'lt' | 'ms' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
@@ -4985,6 +4997,10 @@ export type ChatbotGetDetailResponseDto = {
      */
     autoRead: boolean;
     /**
+     * Nudge once, at a time the bot picks, a customer who asked the price and did not buy
+     */
+    abandonedIntentFollowup: boolean;
+    /**
      * Primary language for the chatbot
      */
     primaryLanguage: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'km' | 'ko' | 'lv' | 'lt' | 'ms' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
@@ -5136,6 +5152,10 @@ export type ChatbotCreateResponseDto = {
      */
     autoRead: boolean;
     /**
+     * Nudge once, at a time the bot picks, a customer who asked the price and did not buy
+     */
+    abandonedIntentFollowup: boolean;
+    /**
      * Primary language for the chatbot
      */
     primaryLanguage: 'ar' | 'bn' | 'bg' | 'zh' | 'hr' | 'cs' | 'da' | 'nl' | 'en' | 'et' | 'fi' | 'fr' | 'de' | 'el' | 'he' | 'hi' | 'hu' | 'id' | 'it' | 'ja' | 'km' | 'ko' | 'lv' | 'lt' | 'ms' | 'no' | 'pl' | 'pt' | 'ro' | 'ru' | 'sr' | 'sk' | 'sl' | 'es' | 'sw' | 'sv' | 'th' | 'tr' | 'uk' | 'vi';
@@ -5264,6 +5284,10 @@ export type ChatbotCreateRequestDto = {
      * Show typing indicator when new message came
      */
     autoRead?: boolean;
+    /**
+     * Nudge once, at a time the bot picks, a customer who asked the price and did not buy
+     */
+    abandonedIntentFollowup?: boolean;
     /**
      * Primary language for the chatbot
      */
@@ -8122,6 +8146,41 @@ export type MarketingOverviewHealthDto = {
     ordersPrevious: number;
 };
 
+export type MarketingOverviewNudgesDto = {
+    /**
+     * Nudges the bot sent within the range to customers who asked the price and did not buy
+     */
+    sent: number;
+    /**
+     * Nudges sent in the range before
+     */
+    sentPrevious: number;
+    /**
+     * Nudges the customer answered within 24 hours
+     */
+    replied: number;
+    /**
+     * Answered, in the range before
+     */
+    repliedPrevious: number;
+    /**
+     * Nudges followed by a confirmed order or booking within 7 days
+     */
+    orders: number;
+    /**
+     * Orders after a nudge, in the range before
+     */
+    ordersPrevious: number;
+    /**
+     * Nudges dropped because the customer wrote first or the bot found nothing to say
+     */
+    notNeeded: number;
+    /**
+     * Dropped, in the range before
+     */
+    notNeededPrevious: number;
+};
+
 export type MarketingOverviewResponseDto = {
     /**
      * Live customers
@@ -8160,6 +8219,10 @@ export type MarketingOverviewResponseDto = {
      */
     todoTotal: MarketingOverviewTodoCountDto;
     health: MarketingOverviewHealthDto;
+    /**
+     * Nhắc khách hỏi giá chưa mua; null when no agent has it on
+     */
+    nudges: MarketingOverviewNudgesDto | null;
 };
 
 export type MarketingButtonResponseDto = {

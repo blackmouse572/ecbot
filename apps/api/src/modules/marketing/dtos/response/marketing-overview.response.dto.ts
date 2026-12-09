@@ -149,6 +149,61 @@ export class MarketingOverviewHealthDto {
     ordersPrevious: number;
 }
 
+export class MarketingOverviewNudgesDto {
+    @Expose()
+    @ApiProperty({
+        example: 40,
+        description:
+            'Nudges the bot sent within the range to customers who asked the price and did not buy',
+    })
+    sent: number;
+
+    @Expose()
+    @ApiProperty({
+        example: 30,
+        description: 'Nudges sent in the range before',
+    })
+    sentPrevious: number;
+
+    @Expose()
+    @ApiProperty({
+        example: 14,
+        description: 'Nudges the customer answered within 24 hours',
+    })
+    replied: number;
+
+    @Expose()
+    @ApiProperty({ example: 9, description: 'Answered, in the range before' })
+    repliedPrevious: number;
+
+    @Expose()
+    @ApiProperty({
+        example: 5,
+        description:
+            'Nudges followed by a confirmed order or booking within 7 days',
+    })
+    orders: number;
+
+    @Expose()
+    @ApiProperty({
+        example: 2,
+        description: 'Orders after a nudge, in the range before',
+    })
+    ordersPrevious: number;
+
+    @Expose()
+    @ApiProperty({
+        example: 11,
+        description:
+            'Nudges dropped because the customer wrote first or the bot found nothing to say',
+    })
+    notNeeded: number;
+
+    @Expose()
+    @ApiProperty({ example: 8, description: 'Dropped, in the range before' })
+    notNeededPrevious: number;
+}
+
 export class MarketingOverviewResponseDto {
     @Expose()
     @ApiProperty({ example: 3502, description: 'Live customers' })
@@ -213,4 +268,14 @@ export class MarketingOverviewResponseDto {
     @Type(() => MarketingOverviewHealthDto)
     @ApiProperty({ type: MarketingOverviewHealthDto })
     health: MarketingOverviewHealthDto;
+
+    @Expose()
+    @Type(() => MarketingOverviewNudgesDto)
+    @ApiProperty({
+        type: MarketingOverviewNudgesDto,
+        nullable: true,
+        description:
+            'Nhắc khách hỏi giá chưa mua; null when no agent has it on',
+    })
+    nudges: MarketingOverviewNudgesDto | null;
 }

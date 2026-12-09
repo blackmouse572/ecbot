@@ -11,7 +11,11 @@ import { ChatbotSectionHeader } from "./chatbot-section-header";
 type ChatbotSettingsSectionProps = { item: ChatbotGetDetailResponseDto };
 
 /** Chatbot flags the card reads out as On or Off. */
-type FlagField = "typingIndicator" | "autoRead" | "guardrailEnabled";
+type FlagField =
+  | "typingIndicator"
+  | "autoRead"
+  | "guardrailEnabled"
+  | "abandonedIntentFollowup";
 
 /**
  * The flags owners look for, in plain read-only rows, plus the handoff and
@@ -74,6 +78,10 @@ export const ChatbotSettingsSection: FC<ChatbotSettingsSectionProps> = ({
           )
         }
       />
+      {flagRow(
+        "abandonedIntentFollowup",
+        t("chatbot.create.abandonedIntentFollowup.label"),
+      )}
       <SectionRow title={t("chatbot.create.model")} value={model} />
     </Container>
   );

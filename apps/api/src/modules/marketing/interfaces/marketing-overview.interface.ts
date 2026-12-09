@@ -64,3 +64,19 @@ export interface IMarketingOverviewResultsRow {
     replied: IMarketingOverviewOptOutRow;
     orders: IMarketingOverviewOptOutRow;
 }
+
+/**
+ * The bot's own nudges to customers who asked the price and did not buy,
+ * this range and the one before.
+ */
+export interface IMarketingOverviewNudgesRow {
+    /** Some agent in the workspace has the switch on. */
+    enabled: boolean;
+    sent: IMarketingOverviewOptOutRow;
+    /** The customer wrote within 24 hours of the nudge. */
+    replied: IMarketingOverviewOptOutRow;
+    /** A confirmed order or booking within 7 days of the nudge. */
+    orders: IMarketingOverviewOptOutRow;
+    /** Dropped: the customer wrote first, or the bot saw no need. */
+    notNeeded: IMarketingOverviewOptOutRow;
+}

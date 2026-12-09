@@ -1225,7 +1225,11 @@
       "followupRulesPlaceholder": "e.g. Follow up after 24 hours if the customer has not responded",
       "timezone": "Timezone",
       "timezoneHint": "The agent uses it to know the current date and time, for example to tell when the shop is closed.",
-      "timezoneDefault": "Default (system timezone)"
+      "timezoneDefault": "Default (system timezone)",
+      "abandonedIntentFollowup": {
+        "label": "Nudge customers who asked the price",
+        "description": "When a customer asks the price and goes quiet, the bot picks a time and messages them once, during opening hours. Never after they booked, bought, are with staff or asked to stop."
+      }
     },
     "details": {
       "title": "Agent Details",
@@ -1609,7 +1613,10 @@
         "conversation_missing": "Conversation no longer exists",
         "bot_disabled": "Bot was turned off",
         "conversation_resolved": "Conversation was resolved",
-        "chatbot_missing": "Agent was disconnected"
+        "chatbot_missing": "Agent was disconnected",
+        "token_quota_exhausted": "The workspace ran out of tokens",
+        "replies_paused": "Replies are paused on the channel",
+        "customer_replied": "The customer wrote first"
       },
       "openChat": "Open chat"
     }
@@ -4264,6 +4271,14 @@
         "optOuts": "Opted out",
         "paused": "Paused",
         "pausedHint": "They receive offers again when the pause ends"
+      },
+      "nudges": {
+        "title": "Bot nudges to customers who asked the price",
+        "sent": "Nudged",
+        "replied": "Replied within 24 hours",
+        "orders": "Orders or bookings after a nudge",
+        "notNeeded": "No longer needed",
+        "notNeededHint": "The customer wrote first or the bot saw no need"
       }
     },
     "exclusion": {

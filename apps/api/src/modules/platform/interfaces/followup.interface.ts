@@ -1,3 +1,5 @@
+import { ICustomerMarketingSignal } from '@app/modules/customer/interfaces/customer-marketing-signal.interface';
+import { ENUM_MESSAGE_DIRECTION } from '@app/modules/conversation/enums/message.enum';
 import {
     ENUM_FOLLOWUP_PROCESS,
     ENUM_FOLLOWUP_STATUS,
@@ -53,4 +55,25 @@ export interface IFollowupWorkspaceFilter {
 export interface IFollowupOutcome {
     status: ENUM_FOLLOWUP_STATUS;
     outcomeReason?: string;
+}
+
+/** A message the classifier read, in the order it read them. */
+export interface IAbandonedIntentMessage {
+    id: string;
+    dateSent: Date;
+    direction: ENUM_MESSAGE_DIRECTION;
+}
+
+/** What one classifier run found, for the "asked price, didn't buy" nudge. */
+export interface IAbandonedIntentInput {
+    conversationId: string;
+    customerId: string;
+    signals: ICustomerMarketingSignal[];
+    messages: IAbandonedIntentMessage[];
+    /** The hour the customer named for coming back, if any. */
+    followupHour: number | null;
+    /** A complaint or hostility in the conversation. */
+    customerUpset: boolean;
+    /** Bookings or orders the classifier found in this run. */
+    purchases: number;
 }

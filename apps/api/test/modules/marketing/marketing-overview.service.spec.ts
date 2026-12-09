@@ -22,6 +22,7 @@ describe('MarketingOverviewService', () => {
         now: jest.fn(),
         optOuts: jest.fn(),
         results: jest.fn(),
+        nudges: jest.fn(),
     };
     const settings = { rules: jest.fn() };
     // The shop's day, as HelperDateService gives it in the app timezone (UTC).
@@ -83,6 +84,13 @@ describe('MarketingOverviewService', () => {
             sent: { current: 200, previous: 160 },
             replied: { current: 12, previous: 16 },
             orders: { current: 9, previous: 0 },
+        });
+        repository.nudges.mockResolvedValue({
+            enabled: true,
+            sent: { current: 40, previous: 30 },
+            replied: { current: 14, previous: 9 },
+            orders: { current: 5, previous: 2 },
+            notNeeded: { current: 11, previous: 8 },
         });
     });
 
@@ -206,5 +214,34 @@ describe('MarketingOverviewService', () => {
 
         expect(overview.health.replyRate).toBeNull();
         expect(overview.health.replyRatePrevious).toBeNull();
+    });
+
+    it('reports the bot nudges to customers who asked the price', async () => {
+        const overview = await service.get('ws1', 7, now);
+
+        expect(overview.nudges).toEqual({
+            sent: 40,
+            sentPrevious: 30,
+            replied: 14,
+            repliedPrevious: 9,
+            orders: 5,
+            ordersPrevious: 2,
+            notNeeded: 11,
+            notNeededPrevious: 8,
+        });
+    });
+
+    it('leaves the nudges out when no agent has them on', async () => {
+        repository.nudges.mockResolvedValue({
+            enabled: false,
+            sent: { current: 3, previous: 0 },
+            replied: { current: 0, previous: 0 },
+            orders: { current: 0, previous: 0 },
+            notNeeded: { current: 0, previous: 0 },
+        });
+
+        const overview = await service.get('ws1', 7, now);
+
+        expect(overview.nudges).toBeNull();
     });
 });

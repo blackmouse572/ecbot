@@ -24,8 +24,10 @@ from eccho_ai.modules.customer.models import (
     ClassifyResult,
 )
 from eccho_ai.modules.customer.marketing_signals import (
+    FOLLOWUP_PROMPT_SECTION,
     PROMPT_SECTION as MARKETING_PROMPT_SECTION,
     check_signals,
+    customer_upset,
     format_product_groups,
 )
 from eccho_ai.modules.customer.purchases import (
@@ -85,7 +87,7 @@ Your tasks:
    way next time. If staff did not reply here, keep the staff note from the
    current summary as it is.
 
-""" + MARKETING_PROMPT_SECTION + PURCHASES_PROMPT_SECTION + """
+""" + MARKETING_PROMPT_SECTION + PURCHASES_PROMPT_SECTION + FOLLOWUP_PROMPT_SECTION + """
 Rules:
 - Do NOT include any tag whose name is not in the catalog.
 - Do NOT touch tags that the catalog does not describe — treat them as out of
@@ -232,6 +234,7 @@ async def classify(req: ClassifyRequest) -> AppResponse[ClassifyResult]:
         data=ClassifyResult(
             **result.model_dump(exclude={"marketing_signals", "purchases"}),
             marketing_signals=signals,
+            customer_upset=customer_upset(req, result.marketing_signals),
             purchases=check_purchases(req, result.purchases),
             usage=usage,
             model=answered_by,

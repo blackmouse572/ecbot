@@ -111,4 +111,5 @@ def test_classify_response_accepts_string_lists_round_trip() -> None:
         "profile_summary": "Engaged.",
         "marketing_signals": [],
         "purchases": [],
+        "followup_hour": None,
     }

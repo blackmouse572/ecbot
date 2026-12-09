@@ -13,6 +13,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { OverviewFunnel } from "./components/overview-funnel";
 import { OverviewHealth } from "./components/overview-health";
+import { OverviewNudges } from "./components/overview-nudges";
 import { OverviewMoves } from "./components/overview-moves";
 import { OverviewTodos } from "./components/overview-todos";
 import { useOverviewRange } from "./use-overview-range";
@@ -83,6 +84,7 @@ export const MarketingOverview = () => {
       <OverviewFunnel {...props} />
       <OverviewMoves {...ranged} />
       <OverviewHealth {...ranged} />
+      <OverviewNudges {...ranged} />
     </SingleColumnPage>
   );
 };

@@ -23,6 +23,7 @@ const item = {
   typingIndicator: true,
   autoRead: true,
   guardrailEnabled: true,
+  abandonedIntentFollowup: true,
   handoffKeywords: ["gặp chủ"],
   modelTextName: "deepseek/deepseek-v4.1-flash",
 } as unknown as ChatbotGetDetailResponseDto;
@@ -35,7 +36,21 @@ describe("ChatbotSettingsSection", () => {
     });
 
     expect(screen.queryByRole("switch")).not.toBeInTheDocument();
-    expect(screen.getAllByText("general.on")).toHaveLength(2);
+    expect(screen.getAllByText("general.on")).toHaveLength(3);
+    expect(screen.getByText("general.off")).toBeInTheDocument();
+  });
+
+  it("reads out the asked-price nudge switch", () => {
+    render(
+      <ChatbotSettingsSection
+        item={{ ...item, abandonedIntentFollowup: false }}
+      />,
+      { wrapper: MemoryRouter },
+    );
+
+    expect(
+      screen.getByText("chatbot.create.abandonedIntentFollowup.label"),
+    ).toBeInTheDocument();
     expect(screen.getByText("general.off")).toBeInTheDocument();
   });
 

@@ -46,7 +46,7 @@ export class MarketingOverviewService {
             today: this.helperDateService.formatToIsoDate(sendAt),
             rules,
         };
-        const [stageRows, moves, funnelRows, counts, optOuts, results] =
+        const [stageRows, moves, funnelRows, counts, optOuts, results, nudges] =
             await Promise.all([
                 this.repository.stageCounts(w),
                 this.repository.moves(w),
@@ -54,6 +54,7 @@ export class MarketingOverviewService {
                 this.repository.now(w),
                 this.repository.optOuts(w),
                 this.repository.results(w),
+                this.repository.nudges(w),
             ]);
         const stages = CUSTOMER_JOURNEY_STAGE_ORDER.map(stage => {
             const row = stageRows.find(r => r.stage === stage);
@@ -95,6 +96,18 @@ export class MarketingOverviewService {
                     orders: results.orders.current,
                     ordersPrevious: results.orders.previous,
                 },
+                nudges: nudges.enabled
+                    ? {
+                          sent: nudges.sent.current,
+                          sentPrevious: nudges.sent.previous,
+                          replied: nudges.replied.current,
+                          repliedPrevious: nudges.replied.previous,
+                          orders: nudges.orders.current,
+                          ordersPrevious: nudges.orders.previous,
+                          notNeeded: nudges.notNeeded.current,
+                          notNeededPrevious: nudges.notNeeded.previous,
+                      }
+                    : null,
             },
             { excludeExtraneousValues: true }
         );
