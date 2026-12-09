@@ -23,6 +23,7 @@ import { TurnContextService } from './turn-context.service';
 import { GenerationLeaseService } from './generation-lease.service';
 import { PlatformAdapterRegistry } from './platform-adapter.registry';
 import { replyChannel } from '../utils/reply-channel.util';
+import { describeSendError } from '../utils/send-failure.util';
 import {
     DeliveryResult,
     StreamingDelivery,
@@ -229,6 +230,8 @@ export class ReplyGenerationService {
             let deliveryResult: DeliveryResult | null = null;
             // The reply's tool results are kept on its first message.
             let firstReplyId: string | undefined;
+            // The channel refused a written reply (shown as "Failed to send").
+            let sendRefused = false;
             try {
                 const stream = await this.chatbotAIService.streamChat(
                     {
@@ -297,9 +300,10 @@ export class ReplyGenerationService {
                             `Outbound sent: conversation=${conversationId} externalId=${externalId}`
                         );
                     },
-                    onFailed: async (nonce: string) => {
+                    onFailed: async (nonce: string, error: unknown) => {
+                        sendRefused = true;
                         this.logger.error(
-                            `Send failed for conversation ${conversationId}`
+                            `Send failed for conversation ${conversationId}: ${describeSendError(error)}`
                         );
                         await this.messageRepository.markOutboundFailed(nonce);
                     },
@@ -429,6 +433,12 @@ export class ReplyGenerationService {
                         );
                 return skipped('ended_without_reply');
             }
+
+            // The bot did answer, but the channel refused it. The fallback
+            // line would tell the customer the bot had no answer and count
+            // toward handing the chat to staff; the failed reply stays in the
+            // inbox for staff to see.
+            if (!anySent && sendRefused) return failed('send_failed');
 
             // A newer message arrived after a tool ran (too late to supersede
             // this turn) and gets its own follow-up turn: let that answer,

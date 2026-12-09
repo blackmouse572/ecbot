@@ -484,6 +484,59 @@ describe('ThreadsPlatformAdapter.sendMessage', () => {
         expect(post).toHaveBeenCalledTimes(1);
     });
 
+    // Threads can refuse to publish a container it has not finished
+    // processing; the same container publishes a moment later, and a
+    // container never publishes twice.
+    it('publishes the same container once more after a refused publish', async () => {
+        const post = jest
+            .fn()
+            .mockResolvedValueOnce({ data: { id: 'C1' } })
+            .mockRejectedValueOnce(graphError(24, 4279009))
+            .mockResolvedValueOnce({ data: { id: 'PUB1' } });
+        const adapter = makeAdapter(
+            { axiosRef: { post } },
+            { findLatestInboundBySender: jest.fn().mockResolvedValue(latest) }
+        );
+        const waits: number[] = [];
+        (adapter as any).sleep = async (ms: number) => {
+            waits.push(ms);
+        };
+
+        const res = await adapter.sendMessage(ACCOUNT, 'lan.nguyen', {
+            content: { kind: 'text', text: 'Dạ còn ạ' },
+            fallbackText: 'Dạ còn ạ',
+        });
+
+        expect(res).toEqual({ externalId: 'PUB1' });
+        expect(post.mock.calls.map(([url]) => url.split('/').pop())).toEqual([
+            'threads',
+            'threads_publish',
+            'threads_publish',
+        ]);
+        expect(post.mock.calls[2][1].get('creation_id')).toBe('C1');
+        expect(waits).toEqual([3000]);
+    });
+
+    it('does not publish again after an auth failure', async () => {
+        const post = jest
+            .fn()
+            .mockResolvedValueOnce({ data: { id: 'C1' } })
+            .mockRejectedValue(graphError(190));
+        const adapter = makeAdapter(
+            { axiosRef: { post } },
+            { findLatestInboundBySender: jest.fn().mockResolvedValue(latest) }
+        );
+        (adapter as any).sleep = async () => undefined;
+
+        await expect(
+            adapter.sendMessage(ACCOUNT, 'lan.nguyen', {
+                content: { kind: 'text', text: 'hi' },
+                fallbackText: 'hi',
+            })
+        ).rejects.toMatchObject({ status: 502 });
+        expect(post).toHaveBeenCalledTimes(2);
+    });
+
     it('fails without a post to reply to', async () => {
         const post = jest.fn();
         const adapter = makeAdapter(

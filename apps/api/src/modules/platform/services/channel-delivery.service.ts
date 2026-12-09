@@ -1,5 +1,12 @@
 import { AccountEntity } from '@app/modules/account/repository/entities/account.entity';
-import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import {
+    HttpException,
+    Inject,
+    Injectable,
+    Logger,
+    OnModuleInit,
+} from '@nestjs/common';
+import * as Sentry from '@sentry/nestjs';
 import { PlatformAdapter } from '../adapters/platform-adapter.base';
 import {
     CHANNEL_FAILURE_THRESHOLD,
@@ -13,7 +20,10 @@ import {
     ISendGuard,
     PLATFORM_ADAPTER,
 } from '../interfaces/platform-adapter.interface';
-import { classifySendError } from '../utils/send-failure.util';
+import {
+    classifySendError,
+    describeSendError,
+} from '../utils/send-failure.util';
 import { ChannelAlertService } from './channel-alert.service';
 import { ChannelRateLimitService } from './channel-rate-limit.service';
 
@@ -114,6 +124,7 @@ export class ChannelDeliveryService implements ISendGuard, OnModuleInit {
                 );
                 return;
             }
+            this.reportUnexplained(account, err);
             const belowThreshold = await this.rateLimit.claim(
                 this.failKey(account),
                 CHANNEL_FAILURE_THRESHOLD - 1,
@@ -131,5 +142,32 @@ export class ChannelDeliveryService implements ISendGuard, OnModuleInit {
                 `channel health failure not recorded account=${account.id}: ${String(alertErr)}`
             );
         }
+    }
+
+    /**
+     * A refusal no rule explains still left a customer without the message,
+     * and below the alert threshold nobody would hear of it: log what the
+     * platform said and send it to Sentry, one issue per platform.
+     */
+    private reportUnexplained(account: AccountEntity, err: unknown): void {
+        this.logger.warn(
+            `send failed account=${account.id} type=${account.type}: ${describeSendError(err)}`
+        );
+        Sentry.captureException(err, {
+            level: 'warning',
+            fingerprint: ['channel-send-failure', account.type],
+            tags: {
+                account_type: account.type,
+                account_id: account.id,
+            },
+            // The platform's own error body (Meta code and subcode).
+            extra: {
+                platformError:
+                    err instanceof HttpException
+                        ? (err.getResponse() as { platformError?: unknown })
+                              ?.platformError
+                        : undefined,
+            },
+        });
     }
 }

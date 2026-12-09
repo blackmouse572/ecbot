@@ -392,12 +392,23 @@ describe('ReplyGenerationService.run', () => {
             delivered: object[] = activities,
             steeredMessageIds: string[] = [],
             current: boolean | boolean[] = true,
-            guardrailBlocked = false
+            guardrailBlocked = false,
+            sendFailed = false
         ) {
             const isCurrent = jest.fn();
             for (const c of [current].flat())
                 isCurrent.mockResolvedValueOnce(c);
             isCurrent.mockResolvedValue([current].flat().at(-1));
+            const result = {
+                anySent,
+                superseded: false,
+                guardrailBlocked,
+                guardrailReason: guardrailBlocked ? 'unsafe' : '',
+                generationFailed: false,
+                activities: delivered,
+                endedWithoutReply,
+                steeredMessageIds,
+            };
             const conversations = {
                 findOneById: jest.fn().mockResolvedValue({
                     botEnabled: true,
@@ -430,6 +441,7 @@ describe('ReplyGenerationService.run', () => {
                     findLatestInbound: jest
                         .fn()
                         .mockResolvedValue({ id: 'm-1' }),
+                    markOutboundFailed: jest.fn().mockResolvedValue(undefined),
                 } as any,
                 {
                     get: () => ({
@@ -444,15 +456,10 @@ describe('ReplyGenerationService.run', () => {
                     isCurrent,
                 } as any,
                 {
-                    deliver: jest.fn().mockResolvedValue({
-                        anySent,
-                        superseded: false,
-                        guardrailBlocked,
-                        guardrailReason: guardrailBlocked ? 'unsafe' : '',
-                        generationFailed: false,
-                        activities: delivered,
-                        endedWithoutReply,
-                        steeredMessageIds,
+                    deliver: jest.fn().mockImplementation(async p => {
+                        if (sendFailed)
+                            await p.onFailed('n-1', new Error('refused'));
+                        return result;
                     }),
                 } as any,
                 { get: jest.fn(() => conversations) } as any,
@@ -590,6 +597,27 @@ describe('ReplyGenerationService.run', () => {
             });
             // Escalation still happens; only the line is skipped.
             expect(conversations.triggerHandoff).toHaveBeenCalled();
+        });
+
+        // The reply was written but the channel refused it: the fallback
+        // line would tell the customer the bot had no answer, and count
+        // toward handing the chat to staff.
+        it('sends no fallback when the written reply could not be delivered', async () => {
+            const { run, conversations } = deliveringService(
+                false,
+                false,
+                activities,
+                [],
+                true,
+                false,
+                true
+            );
+
+            await expect(run()).resolves.toEqual({
+                status: 'failed',
+                reason: 'send_failed',
+            });
+            expect(conversations.recordFallback).not.toHaveBeenCalled();
         });
 
         it('records nothing when no reply was sent', async () => {

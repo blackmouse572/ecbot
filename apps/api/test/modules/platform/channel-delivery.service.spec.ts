@@ -1,7 +1,10 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
+import * as Sentry from '@sentry/nestjs';
 import { AxiosError } from 'axios';
 import { ENUM_CHANNEL_ALERT } from '@app/modules/platform/constants/channel-health.constant';
 import { ChannelDeliveryService } from '@app/modules/platform/services/channel-delivery.service';
+
+jest.mock('@sentry/nestjs', () => ({ captureException: jest.fn() }));
 
 const upstream = (status: number, platformError: unknown = {}) =>
     new HttpException(
@@ -37,7 +40,7 @@ function makeService() {
     return { service, rateLimit, alerts, sleeps };
 }
 
-const account = () => ({ id: 'acc-1' }) as any;
+const account = () => ({ id: 'acc-1', type: 'THREADS_ACCOUNT' }) as any;
 
 describe('ChannelDeliveryService.run', () => {
     it('resends a transient failure twice, then succeeds without alerting', async () => {
@@ -194,5 +197,45 @@ describe('ChannelDeliveryService late outcomes (API channel callback)', () => {
         await service.report(acc);
 
         expect(alerts.recovered).toHaveBeenCalledWith(acc);
+    });
+
+    // A refusal we have no rule for leaves the customer without the message,
+    // and below the alert threshold nobody would hear of it.
+    it("reports an unexplained refusal to Sentry with the platform's answer", async () => {
+        const { service } = makeService();
+        const err = upstream(400, {
+            error: { code: 24, error_subcode: 4279009 },
+        });
+
+        await expect(
+            service.run(account(), jest.fn().mockRejectedValue(err))
+        ).rejects.toBe(err);
+
+        expect(Sentry.captureException).toHaveBeenCalledWith(
+            err,
+            expect.objectContaining({
+                fingerprint: ['channel-send-failure', 'THREADS_ACCOUNT'],
+                tags: expect.objectContaining({
+                    account_type: 'THREADS_ACCOUNT',
+                    account_id: 'acc-1',
+                }),
+            })
+        );
+    });
+
+    it('does not report a failure about one customer to Sentry', async () => {
+        (Sentry.captureException as jest.Mock).mockClear();
+        const { service } = makeService();
+
+        await expect(
+            service.run(
+                account(),
+                jest
+                    .fn()
+                    .mockRejectedValue(upstream(400, { error: { code: 551 } }))
+            )
+        ).rejects.toBeDefined();
+
+        expect(Sentry.captureException).not.toHaveBeenCalled();
     });
 });
