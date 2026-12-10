@@ -39,7 +39,11 @@ import {
   type ComposioToolkitAccessResponseDto,
 } from "@repo/client";
 
-export type { ComposioToolkitAccessResponseDto, ToolRunResponseDto };
+export type {
+  ComposioToolkitAccessResponseDto,
+  ToolListResponseDto,
+  ToolRunResponseDto,
+};
 import {
   queryOptions,
   useInfiniteQuery,
@@ -405,27 +409,7 @@ export const useMarketplaceCategories = (
   };
 };
 
-export type ComposioToolkitDetail = {
-  slug: string;
-  name: string;
-  enabled: boolean;
-  composio_managed_auth_schemes: string[];
-  is_local_toolkit: boolean;
-  auth_guide_url?: string;
-  base_url?: string;
-  meta: {
-    created_at: string;
-    updated_at: string;
-    description: string;
-    logo: string;
-    app_url: string;
-    categories: { name: string; slug: string }[];
-    triggers_count: number;
-    tools_count: number;
-    version: string;
-    available_versions: string[];
-  };
-};
+export type { ComposioToolkitDetailResponseDto as ComposioToolkitDetail } from "@repo/client";
 
 export const toolkitDetailQueryOptions = (workspace: string, slug: string) =>
   queryOptions({

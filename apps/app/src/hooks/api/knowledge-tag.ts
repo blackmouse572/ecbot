@@ -50,7 +50,7 @@ export function useKnowledgeTags(
   );
 
   return {
-    tags: data?.data as unknown as string[],
+    tags: (data as A)?.data as string[],
     isLoading,
     error,
     ...rest,

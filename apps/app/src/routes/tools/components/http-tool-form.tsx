@@ -412,7 +412,7 @@ export const HttpToolForm: FC<HttpToolFormProps> = ({
               <Form.Control>
                 <Input
                   {...field}
-                  value={field.value ?? ""}
+                  value={field.value === undefined ? "" : String(field.value)}
                   type="number"
                   min={0}
                   max={3}

@@ -10,7 +10,7 @@ import {
   useUserAbility,
 } from "@/modules/auth";
 import { ROUTES } from "@/routes";
-import { AbilityProvider } from "@repo/auth";
+import { AbilityProvider, type AppAbility } from "@repo/auth";
 import {
   NavAccessProvider,
   SidebarProvider,
@@ -38,7 +38,12 @@ export const ProtectedRoute = () => {
   const location = useLocation();
   const ability = useUserAbility();
   const can = useCallback(
-    ({ action, subject }: NavAbility) => ability.can(action, subject),
+    // NavAbility is plain strings (@repo/ui can't import @repo/auth's enums).
+    ({ action, subject }: NavAbility) =>
+      ability.can(
+        action as Parameters<AppAbility["can"]>[0],
+        subject as Parameters<AppAbility["can"]>[1],
+      ),
     [ability],
   );
 

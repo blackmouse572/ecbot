@@ -44,8 +44,7 @@ export const MarketplaceInstall = () => {
   const name = toolkit?.name ?? slug ?? "";
   const description = toolkit?.meta.description ?? "";
   const logo = toolkit?.meta.logo ?? "";
-  const categories = toolkit?.meta.categories as
-    Array<{ id: string; name: string }> | undefined;
+  const categories = toolkit?.meta.categories;
 
   const handleInstall = async () => {
     if (!slug) return;
@@ -135,7 +134,7 @@ export const MarketplaceInstall = () => {
                   {categories && categories.length > 0 && (
                     <div className="flex flex-wrap gap-1">
                       {categories.map((c) => (
-                        <Badge key={c.id} size="2xsmall">
+                        <Badge key={c.slug} size="2xsmall">
                           {c.name}
                         </Badge>
                       ))}

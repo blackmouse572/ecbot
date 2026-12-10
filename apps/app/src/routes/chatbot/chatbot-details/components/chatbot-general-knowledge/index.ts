@@ -1,1 +1,1 @@
-export { ChatbotGeneralSection } from "./chatbot-general-knowledge";
+export { ChatbotGeneralKnowledgeSection } from "./chatbot-general-knowledge";

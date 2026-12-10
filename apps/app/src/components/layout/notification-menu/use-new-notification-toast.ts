@@ -86,7 +86,7 @@ export const useNewNotificationToast = ({
               label: t("app.menus.notifications.view"),
               onClick: () => navigate(actionUrl),
               altText: t("app.menus.notifications.view"),
-              variant: "secondary",
+              variant: "default",
             }
           : undefined,
       },

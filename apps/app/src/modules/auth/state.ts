@@ -1,4 +1,4 @@
-import { atomWithStorage } from "jotai/utils";
+import { atomWithStorage, createJSONStorage } from "jotai/utils";
 
 export const TOKEN_STORAGE_KEY = "eccho:access-token";
 
@@ -10,7 +10,9 @@ export const TOKEN_STORAGE_KEY = "eccho:access-token";
 export const tokenAtom = atomWithStorage<string | null>(
   TOKEN_STORAGE_KEY,
   null,
-  undefined,
+  // jotai's default storage, spelled out so the atom reads as a plain string
+  // (with `undefined` here the typed overload makes it string | Promise).
+  createJSONStorage<string | null>(() => localStorage),
   { getOnInit: true },
 );
 

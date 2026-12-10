@@ -16,8 +16,8 @@ export const toChatbotListQuery = (
   searchParams: {
     perPage,
     page: urlParams.page ? Number(urlParams.page) : 1,
-    status: urlParams.status?.split(","),
-    type: urlParams.type?.split(","),
+    status: urlParams.status || undefined,
+    type: urlParams.type || undefined,
     account: urlParams.account || undefined,
     search: urlParams.search || undefined,
   },

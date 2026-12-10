@@ -42,7 +42,6 @@ const Root = ({ prev = "..", children }: RouteFocusModalProps) => {
   };
 
   return (
-    //@ts-expect-error - FocusModal types are wrong, it doesn't require an onOpenChange prop
     <FocusModal open={open} onOpenChange={handleOpenChange}>
       <RouteModalProvider prev={to}>
         <StackedModalProvider onOpenChange={onStackedModalOpen}>

@@ -89,13 +89,13 @@ export function useRevokeInvitation(options?: MutationOptions<A, A, string>) {
       invitationWorkspaceControllerRevokeInvitationV1({
         path: { workspace: workspaceSlug, invitation: id },
       }),
-    onSuccess: (d, v, c) => {
+    onSuccess: (...args) => {
       invalidateInvitations(queryClient);
       queryClient.invalidateQueries({
         queryKey: workspaceRoleQueryKey.all,
         exact: false,
       });
-      options?.onSuccess?.(d, v, c);
+      options?.onSuccess?.(...args);
     },
     ...options,
   });

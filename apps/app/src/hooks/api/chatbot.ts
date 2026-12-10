@@ -53,7 +53,7 @@ export const chatbotListQuery = (workspace: string) => ({
         perPage: CHATBOT_CONSTANTS.PAGE_SIZE,
         page: CHATBOT_CONSTANTS.DEFAULT_ACCOUNTS_PAGE,
         orderBy: "createdAt",
-        orderDirection: "desc",
+        orderDirection: "DESC",
       },
       path: { workspace },
     }).then((res) => res.data),

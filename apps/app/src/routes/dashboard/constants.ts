@@ -73,6 +73,7 @@ export const LOADING_ANALYTICS: Required<WorkspaceAnalytics> = {
     daily: [],
     reasons: [],
     byChatbot: [],
+    byChatbotPrevious: [],
   },
   customers: {
     generatedAt: "",

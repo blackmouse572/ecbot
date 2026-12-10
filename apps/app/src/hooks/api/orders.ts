@@ -77,7 +77,8 @@ export const useOrders = (
 
   return {
     ...rest,
-    orders: data?.data ?? [],
+    // Paged responses intersect ResponsePagingDto's untyped `data`; name the row type.
+    orders: (data?.data ?? []) as OrderGetResponseDto[],
     count: data?._metadata?.pagination?.total ?? 0,
   };
 };

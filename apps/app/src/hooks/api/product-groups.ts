@@ -55,7 +55,9 @@ export const useProductGroups = (
 
   return {
     ...rest,
-    groups: data?.data ?? [],
+    // The paged response type intersects `data` with ResponsePagingDto's
+    // untyped rows, so name the row type here.
+    groups: (data?.data ?? []) as ProductGroupGetResponseDto[],
     count: data?._metadata?.pagination?.total ?? 0,
   };
 };

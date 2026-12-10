@@ -6,13 +6,11 @@ import type { FC, ReactNode } from "react";
 /** A row that scrolls sideways on narrow screens, with a soft blur on the
  * side that still has content hidden, like the sidebar. */
 export const ScrollShadowRow: FC<{ children: ReactNode }> = ({ children }) => {
-  const root = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: false, end: false });
 
   const measure = useCallback(() => {
-    const viewport = root.current?.querySelector<HTMLElement>(
-      "[data-slot=scroll-area-viewport]",
-    );
+    const viewport = viewportRef.current;
     if (!viewport) return;
     const { scrollLeft, scrollWidth, clientWidth } = viewport;
     setEdges({
@@ -24,14 +22,14 @@ export const ScrollShadowRow: FC<{ children: ReactNode }> = ({ children }) => {
   useEffect(() => {
     measure();
     const observer = new ResizeObserver(measure);
-    if (root.current) observer.observe(root.current);
+    if (viewportRef.current) observer.observe(viewportRef.current);
     return () => observer.disconnect();
   }, [measure]);
 
   return (
     // `isolate` keeps the z-10 blur bands from painting over a modal.
     <div className="relative isolate min-w-0">
-      <ScrollArea ref={root} onScrollCapture={measure}>
+      <ScrollArea viewportRef={viewportRef} onViewportScroll={measure}>
         {children}
       </ScrollArea>
       <ScrollEdgeBlur

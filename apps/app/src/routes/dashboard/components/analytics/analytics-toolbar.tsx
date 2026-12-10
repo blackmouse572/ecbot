@@ -59,7 +59,7 @@ export const AnalyticsToolbar: FC<AnalyticsToolbarProps> = ({
         <Tooltip content={t("dashboard.analytics.refresh")}>
           <IconButton
             size="small"
-            variant="secondary"
+            variant="transparent"
             onClick={onRefresh}
             disabled={isRefreshing}
             aria-label={t("dashboard.analytics.refresh")}
