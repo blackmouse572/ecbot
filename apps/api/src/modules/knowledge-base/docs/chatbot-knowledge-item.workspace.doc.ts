@@ -22,7 +22,10 @@ export function ChatbotKnowledgeItemListDoc(): MethodDecorator {
             summary: 'list all knowledge items linked to a chatbot',
         }),
         DocRequest({
-            params: [...WorkspaceDocParamsId, ...ChatbotDocParamsId],
+            params: [
+                ...WorkspaceDocParamsId,
+                { name: 'chatbotId', required: true, type: 'string' },
+            ],
         }),
         DocAuth({
             xApiKey: true,

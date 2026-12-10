@@ -12,6 +12,6 @@ export class OrderSummaryResponseDto {
     totalSpent: number;
 
     @Expose()
-    @ApiProperty({ required: false, nullable: true })
+    @ApiProperty({ required: false, nullable: true, type: Date })
     lastOrderedAt?: Date | null;
 }

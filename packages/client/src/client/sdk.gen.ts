@@ -4118,7 +4118,7 @@ export const ragWorkspaceControllerCreateWithFileV1 = <ThrowOnError extends bool
 /**
  * list all knowledge bases in workspace
  */
-export const knowledgeBaseWorkspaceControllerListV1 = <ThrowOnError extends boolean = false>(options?: Options<KnowledgeBaseWorkspaceControllerListV1Data, ThrowOnError>): RequestResult<KnowledgeBaseWorkspaceControllerListV1Responses, KnowledgeBaseWorkspaceControllerListV1Errors, ThrowOnError> => (options?.client ?? client).get<KnowledgeBaseWorkspaceControllerListV1Responses, KnowledgeBaseWorkspaceControllerListV1Errors, ThrowOnError>({
+export const knowledgeBaseWorkspaceControllerListV1 = <ThrowOnError extends boolean = false>(options: Options<KnowledgeBaseWorkspaceControllerListV1Data, ThrowOnError>): RequestResult<KnowledgeBaseWorkspaceControllerListV1Responses, KnowledgeBaseWorkspaceControllerListV1Errors, ThrowOnError> => (options.client ?? client).get<KnowledgeBaseWorkspaceControllerListV1Responses, KnowledgeBaseWorkspaceControllerListV1Errors, ThrowOnError>({
     responseType: 'json',
     security: [{
             key: 'accessToken',
@@ -5517,9 +5517,9 @@ export const customerTagAssignmentWorkspaceControllerApplyV1 = <ThrowOnError ext
     ...options
 });
 
-export const customerMergeSuggestionWorkspaceControllerListV1 = <ThrowOnError extends boolean = false>(options?: Options<CustomerMergeSuggestionWorkspaceControllerListV1Data, ThrowOnError>): RequestResult<CustomerMergeSuggestionWorkspaceControllerListV1Responses, unknown, ThrowOnError> => (options?.client ?? client).get<CustomerMergeSuggestionWorkspaceControllerListV1Responses, unknown, ThrowOnError>({ url: '/api/v1/workspace/{workspace}/customer-merge-suggestions', ...options });
+export const customerMergeSuggestionWorkspaceControllerListV1 = <ThrowOnError extends boolean = false>(options: Options<CustomerMergeSuggestionWorkspaceControllerListV1Data, ThrowOnError>): RequestResult<CustomerMergeSuggestionWorkspaceControllerListV1Responses, unknown, ThrowOnError> => (options.client ?? client).get<CustomerMergeSuggestionWorkspaceControllerListV1Responses, unknown, ThrowOnError>({ url: '/api/v1/workspace/{workspace}/customer-merge-suggestions', ...options });
 
-export const customerMergeSuggestionWorkspaceControllerPendingCustomerIdsV1 = <ThrowOnError extends boolean = false>(options?: Options<CustomerMergeSuggestionWorkspaceControllerPendingCustomerIdsV1Data, ThrowOnError>): RequestResult<CustomerMergeSuggestionWorkspaceControllerPendingCustomerIdsV1Responses, unknown, ThrowOnError> => (options?.client ?? client).get<CustomerMergeSuggestionWorkspaceControllerPendingCustomerIdsV1Responses, unknown, ThrowOnError>({ url: '/api/v1/workspace/{workspace}/customer-merge-suggestions/pending-customer-ids', ...options });
+export const customerMergeSuggestionWorkspaceControllerPendingCustomerIdsV1 = <ThrowOnError extends boolean = false>(options: Options<CustomerMergeSuggestionWorkspaceControllerPendingCustomerIdsV1Data, ThrowOnError>): RequestResult<CustomerMergeSuggestionWorkspaceControllerPendingCustomerIdsV1Responses, unknown, ThrowOnError> => (options.client ?? client).get<CustomerMergeSuggestionWorkspaceControllerPendingCustomerIdsV1Responses, unknown, ThrowOnError>({ url: '/api/v1/workspace/{workspace}/customer-merge-suggestions/pending-customer-ids', ...options });
 
 export const customerMergeSuggestionWorkspaceControllerGetV1 = <ThrowOnError extends boolean = false>(options: Options<CustomerMergeSuggestionWorkspaceControllerGetV1Data, ThrowOnError>): RequestResult<CustomerMergeSuggestionWorkspaceControllerGetV1Responses, unknown, ThrowOnError> => (options.client ?? client).get<CustomerMergeSuggestionWorkspaceControllerGetV1Responses, unknown, ThrowOnError>({ url: '/api/v1/workspace/{workspace}/customer-merge-suggestions/{id}', ...options });
 

@@ -33,7 +33,7 @@ import {
     Patch,
     Post,
 } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiParam, ApiTags } from '@nestjs/swagger';
 import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from 'src/common/pagination/enums/pagination.enum';
 import {
     PaginationQuery,
@@ -256,6 +256,11 @@ export class CustomerWorkspaceController {
     @AuthJwtAccessProtected()
     @ApiKeyProtected()
     @HttpCode(HttpStatus.OK)
+    @ApiParam({
+        name: 'workspace',
+        type: String,
+        description: 'The ID or slug of the workspace',
+    })
     @Post('/:id/unmerge')
     async unmerge(
         @WorkspacePayload() workspace: WorkspaceEntity,

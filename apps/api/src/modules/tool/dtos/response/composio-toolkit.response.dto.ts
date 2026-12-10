@@ -25,6 +25,14 @@ export class ComposioToolkitResponseDto {
     logo?: string;
 }
 
+export class ComposioToolkitDetailCategoryDto {
+    @ApiProperty()
+    name: string;
+
+    @ApiProperty()
+    slug: string;
+}
+
 export class ComposioToolkitDetailMetaDto {
     @ApiProperty()
     created_at: string;
@@ -41,8 +49,8 @@ export class ComposioToolkitDetailMetaDto {
     @ApiProperty()
     app_url: string;
 
-    @ApiProperty({ type: 'array' })
-    categories: { name: string; slug: string }[];
+    @ApiProperty({ type: [ComposioToolkitDetailCategoryDto] })
+    categories: ComposioToolkitDetailCategoryDto[];
 
     @ApiProperty()
     triggers_count: number;

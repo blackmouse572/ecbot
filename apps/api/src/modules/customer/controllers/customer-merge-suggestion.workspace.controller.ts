@@ -32,7 +32,7 @@ import {
     Post,
     Query,
 } from '@nestjs/common';
-import { ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { Response } from 'src/common/response/decorators/response.decorator';
 import { CustomerMergeSuggestionConfirmRequestDto } from '../dtos/request/customer-merge-suggestion.confirm.request.dto';
 import { CustomerMergeSuggestionGetResponseDto } from '../dtos/response/customer-merge-suggestion.get.response.dto';
@@ -40,6 +40,11 @@ import { ENUM_CUSTOMER_MERGE_SUGGESTION_STATUS } from '../enums/customer.enum';
 import { CustomerMergeSuggestionService } from '../services/customer-merge-suggestion.service';
 
 @ApiTags('modules.workspace.customerMergeSuggestion')
+@ApiParam({
+    name: 'workspace',
+    type: String,
+    description: 'The ID or slug of the workspace',
+})
 @Controller({
     version: '1',
     path: '/:workspace/customer-merge-suggestions',

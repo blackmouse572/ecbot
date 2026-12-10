@@ -1489,9 +1489,7 @@ export type OrderGetResponseDto = {
     status: 'PENDING' | 'CONFIRMED' | 'CANCELLED';
     source: 'CHAT' | 'MANUAL' | 'IMPORT';
     orderedAt: string;
-    confirmedAt?: {
-        [key: string]: unknown;
-    } | null;
+    confirmedAt?: string | null;
     note?: string | null;
     conversationId?: string | null;
     items: Array<OrderItemGetResponseDto>;
@@ -6766,13 +6764,18 @@ export type ComposioToolkitResponseDto = {
     logo?: string;
 };
 
+export type ComposioToolkitDetailCategoryDto = {
+    name: string;
+    slug: string;
+};
+
 export type ComposioToolkitDetailMetaDto = {
     created_at: string;
     updated_at: string;
     description: string;
     logo: string;
     app_url: string;
-    categories: Array<unknown>;
+    categories: Array<ComposioToolkitDetailCategoryDto>;
     triggers_count: number;
     tools_count: number;
     version: string;
@@ -7523,9 +7526,7 @@ export type OrderSummaryResponseDto = {
      * Sum of the confirmed totals, a whole amount
      */
     totalSpent: number;
-    lastOrderedAt?: {
-        [key: string]: unknown;
-    } | null;
+    lastOrderedAt?: string | null;
 };
 
 export type OrderCreateRequestDto = {
@@ -30188,7 +30189,12 @@ export type KnowledgeBaseWorkspaceControllerListV1Data = {
          */
         'x-custom-lang'?: string;
     };
-    path?: never;
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
     query?: {
         /**
          * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
@@ -31768,7 +31774,6 @@ export type ChatbotKnowledgeItemWorkspaceControllerListV1Data = {
          * The ID or slug of the workspace
          */
         workspace: string;
-        id: string;
     };
     query?: {
         /**
@@ -36380,6 +36385,10 @@ export type CustomerWorkspaceControllerUnmergeV1Data = {
     body?: never;
     path: {
         id: string;
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
     };
     query?: never;
     url: '/api/v1/workspace/{workspace}/customers/{id}/unmerge';
@@ -37728,7 +37737,12 @@ export type CustomerTagAssignmentWorkspaceControllerApplyV1Response = CustomerTa
 
 export type CustomerMergeSuggestionWorkspaceControllerListV1Data = {
     body?: never;
-    path?: never;
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
     query?: {
         status?: 'PENDING' | 'DISMISSED' | 'MERGED';
         /**
@@ -37747,7 +37761,12 @@ export type CustomerMergeSuggestionWorkspaceControllerListV1Responses = {
 
 export type CustomerMergeSuggestionWorkspaceControllerPendingCustomerIdsV1Data = {
     body?: never;
-    path?: never;
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
     query?: never;
     url: '/api/v1/workspace/{workspace}/customer-merge-suggestions/pending-customer-ids';
 };
@@ -37760,6 +37779,10 @@ export type CustomerMergeSuggestionWorkspaceControllerGetV1Data = {
     body?: never;
     path: {
         id: string;
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
     };
     query?: never;
     url: '/api/v1/workspace/{workspace}/customer-merge-suggestions/{id}';
@@ -37773,6 +37796,10 @@ export type CustomerMergeSuggestionWorkspaceControllerConfirmV1Data = {
     body: CustomerMergeSuggestionConfirmRequestDto;
     path: {
         id: string;
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
     };
     query?: never;
     url: '/api/v1/workspace/{workspace}/customer-merge-suggestions/{id}/confirm';
@@ -37786,6 +37813,10 @@ export type CustomerMergeSuggestionWorkspaceControllerDismissV1Data = {
     body?: never;
     path: {
         id: string;
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
     };
     query?: never;
     url: '/api/v1/workspace/{workspace}/customer-merge-suggestions/{id}/dismiss';
