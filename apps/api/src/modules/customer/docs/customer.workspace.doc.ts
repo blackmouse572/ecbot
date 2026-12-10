@@ -78,6 +78,14 @@ export function CustomerWorkspaceEraseDoc(): MethodDecorator {
     );
 }
 
+export function CustomerWorkspaceUnmergeDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({ summary: 'Undo a customer merge' }),
+        DocRequest({ params: [...WorkspaceDocParamsId] }),
+        DocAuth({ xApiKey: true, jwtAccessToken: true })
+    );
+}
+
 export function ContactPointWorkspaceListByCustomerDoc(): MethodDecorator {
     return applyDecorators(
         Doc({ summary: 'List contact points for a customer' }),

@@ -6764,18 +6764,13 @@ export type ComposioToolkitResponseDto = {
     logo?: string;
 };
 
-export type ComposioToolkitDetailCategoryDto = {
-    name: string;
-    slug: string;
-};
-
 export type ComposioToolkitDetailMetaDto = {
     created_at: string;
     updated_at: string;
     description: string;
     logo: string;
     app_url: string;
-    categories: Array<ComposioToolkitDetailCategoryDto>;
+    categories: Array<ComposioToolkitCategoryDto>;
     triggers_count: number;
     tools_count: number;
     version: string;
@@ -31969,7 +31964,6 @@ export type ChatbotKnowledgeItemWorkspaceControllerLinkV1Data = {
          * The ID or slug of the workspace
          */
         workspace: string;
-        id: string;
     };
     query?: never;
     url: '/api/v1/workspace/{workspace}/chatbots/{chatbotId}/knowledge-items/{knowledgeItemId}/link';
@@ -32061,7 +32055,6 @@ export type ChatbotKnowledgeItemWorkspaceControllerUnlinkV1Data = {
          * The ID or slug of the workspace
          */
         workspace: string;
-        id: string;
     };
     query?: never;
     url: '/api/v1/workspace/{workspace}/chatbots/{chatbotId}/knowledge-items/{knowledgeItemId}/unlink';
@@ -36383,6 +36376,12 @@ export type CustomerWorkspaceControllerUpdateV1Response = CustomerWorkspaceContr
 
 export type CustomerWorkspaceControllerUnmergeV1Data = {
     body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
     path: {
         id: string;
         /**
@@ -36394,9 +36393,46 @@ export type CustomerWorkspaceControllerUnmergeV1Data = {
     url: '/api/v1/workspace/{workspace}/customers/{id}/unmerge';
 };
 
-export type CustomerWorkspaceControllerUnmergeV1Responses = {
-    200: unknown;
+export type CustomerWorkspaceControllerUnmergeV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
 };
+
+export type CustomerWorkspaceControllerUnmergeV1Error = CustomerWorkspaceControllerUnmergeV1Errors[keyof CustomerWorkspaceControllerUnmergeV1Errors];
 
 export type ExportWorkspaceControllerCustomerV1Data = {
     body?: never;
@@ -37737,6 +37773,12 @@ export type CustomerTagAssignmentWorkspaceControllerApplyV1Response = CustomerTa
 
 export type CustomerMergeSuggestionWorkspaceControllerListV1Data = {
     body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
     path: {
         /**
          * The ID or slug of the workspace
@@ -37749,18 +37791,61 @@ export type CustomerMergeSuggestionWorkspaceControllerListV1Data = {
          * Only the pairs this customer is in.
          */
         customerId?: string;
-        perPage?: number;
         page?: number;
+        perPage?: number;
     };
     url: '/api/v1/workspace/{workspace}/customer-merge-suggestions';
 };
 
-export type CustomerMergeSuggestionWorkspaceControllerListV1Responses = {
-    200: unknown;
+export type CustomerMergeSuggestionWorkspaceControllerListV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
 };
+
+export type CustomerMergeSuggestionWorkspaceControllerListV1Error = CustomerMergeSuggestionWorkspaceControllerListV1Errors[keyof CustomerMergeSuggestionWorkspaceControllerListV1Errors];
 
 export type CustomerMergeSuggestionWorkspaceControllerPendingCustomerIdsV1Data = {
     body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
     path: {
         /**
          * The ID or slug of the workspace
@@ -37771,12 +37856,55 @@ export type CustomerMergeSuggestionWorkspaceControllerPendingCustomerIdsV1Data =
     url: '/api/v1/workspace/{workspace}/customer-merge-suggestions/pending-customer-ids';
 };
 
-export type CustomerMergeSuggestionWorkspaceControllerPendingCustomerIdsV1Responses = {
-    200: unknown;
+export type CustomerMergeSuggestionWorkspaceControllerPendingCustomerIdsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
 };
+
+export type CustomerMergeSuggestionWorkspaceControllerPendingCustomerIdsV1Error = CustomerMergeSuggestionWorkspaceControllerPendingCustomerIdsV1Errors[keyof CustomerMergeSuggestionWorkspaceControllerPendingCustomerIdsV1Errors];
 
 export type CustomerMergeSuggestionWorkspaceControllerGetV1Data = {
     body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
     path: {
         id: string;
         /**
@@ -37788,12 +37916,55 @@ export type CustomerMergeSuggestionWorkspaceControllerGetV1Data = {
     url: '/api/v1/workspace/{workspace}/customer-merge-suggestions/{id}';
 };
 
-export type CustomerMergeSuggestionWorkspaceControllerGetV1Responses = {
-    200: unknown;
+export type CustomerMergeSuggestionWorkspaceControllerGetV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
 };
+
+export type CustomerMergeSuggestionWorkspaceControllerGetV1Error = CustomerMergeSuggestionWorkspaceControllerGetV1Errors[keyof CustomerMergeSuggestionWorkspaceControllerGetV1Errors];
 
 export type CustomerMergeSuggestionWorkspaceControllerConfirmV1Data = {
     body: CustomerMergeSuggestionConfirmRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
     path: {
         id: string;
         /**
@@ -37805,12 +37976,55 @@ export type CustomerMergeSuggestionWorkspaceControllerConfirmV1Data = {
     url: '/api/v1/workspace/{workspace}/customer-merge-suggestions/{id}/confirm';
 };
 
-export type CustomerMergeSuggestionWorkspaceControllerConfirmV1Responses = {
-    200: unknown;
+export type CustomerMergeSuggestionWorkspaceControllerConfirmV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
 };
+
+export type CustomerMergeSuggestionWorkspaceControllerConfirmV1Error = CustomerMergeSuggestionWorkspaceControllerConfirmV1Errors[keyof CustomerMergeSuggestionWorkspaceControllerConfirmV1Errors];
 
 export type CustomerMergeSuggestionWorkspaceControllerDismissV1Data = {
     body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
     path: {
         id: string;
         /**
@@ -37822,9 +38036,46 @@ export type CustomerMergeSuggestionWorkspaceControllerDismissV1Data = {
     url: '/api/v1/workspace/{workspace}/customer-merge-suggestions/{id}/dismiss';
 };
 
-export type CustomerMergeSuggestionWorkspaceControllerDismissV1Responses = {
-    200: unknown;
+export type CustomerMergeSuggestionWorkspaceControllerDismissV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
 };
+
+export type CustomerMergeSuggestionWorkspaceControllerDismissV1Error = CustomerMergeSuggestionWorkspaceControllerDismissV1Errors[keyof CustomerMergeSuggestionWorkspaceControllerDismissV1Errors];
 
 export type TrackedLinkWorkspaceControllerListV1Data = {
     body?: never;
