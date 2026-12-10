@@ -54,9 +54,11 @@ export class AccountRestoreService {
 
     /** Brings back a channel deleted by `keep`'s caller, with its login. */
     async restore(accountId: string): Promise<AccountEntity> {
-        const account = await this.accountRepository.findOne({
-            id: accountId,
-        });
+        const account = await this.accountRepository.findOne(
+            { id: accountId },
+            // `account` is lazy; without populate the login is never revived.
+            { populate: ['account'] }
+        );
 
         if (!account) {
             throw new NotFoundException({

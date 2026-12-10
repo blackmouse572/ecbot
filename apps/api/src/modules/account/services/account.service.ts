@@ -846,9 +846,14 @@ export class AccountService implements IAccountService {
 
     async deleteSyncAccount(
         accountId: string,
-        workspaceId: string
+        workspaceId: string,
+        actionBy?: string
     ): Promise<boolean> {
-        const removed = await this.unlinkAccount(accountId, workspaceId);
+        const removed = await this.unlinkAccount(
+            accountId,
+            workspaceId,
+            actionBy
+        );
         return removed.length > 0;
     }
 
@@ -860,7 +865,8 @@ export class AccountService implements IAccountService {
      */
     async unlinkAccounts(
         ids: string[],
-        workspaceOf: (accountId: string) => Promise<string>
+        workspaceOf: (accountId: string) => Promise<string>,
+        actionBy?: string
     ): Promise<BatchResultResponseDto> {
         const removed = new Set<string>();
 
@@ -869,7 +875,8 @@ export class AccountService implements IAccountService {
 
             const unlinked = await this.unlinkAccount(
                 accountId,
-                await workspaceOf(accountId)
+                await workspaceOf(accountId),
+                actionBy
             );
 
             if (!unlinked.length) {
@@ -890,13 +897,20 @@ export class AccountService implements IAccountService {
      */
     async unlinkAccount(
         accountId: string,
-        workspaceId: string
+        workspaceId: string,
+        actionBy?: string
     ): Promise<string[]> {
-        const account = await this.accountRepository.findOne({
-            id: accountId,
-            workspace: workspaceId,
-            deletedAt: null,
-        });
+        const account = await this.accountRepository.findOne(
+            {
+                id: accountId,
+                workspace: workspaceId,
+                deletedAt: null,
+            },
+            // `account` is a lazy relation: without populate the FK is never
+            // selected, so a Page's login can't be found and the last Page
+            // leaves it linked forever (#753).
+            { populate: ['account'] }
+        );
 
         if (!account) return [];
 
@@ -908,14 +922,18 @@ export class AccountService implements IAccountService {
         // One transaction: the channel is unlinked with its history or not
         // at all, never left linked with an empty inbox.
         const conversationIds = await this.em.transactional(async tem => {
-            await this.softDeleteAccount(accountId, tem);
+            await this.softDeleteAccount(accountId, tem, actionBy);
             return this.conversationRepository.deleteByAccount(accountId, tem);
         });
         await this.deleteConversationMedia(conversationIds);
 
         return [
             accountId,
-            ...(await this.deleteEmptyFacebookLogin(account, workspaceId)),
+            ...(await this.deleteEmptyFacebookLogin(
+                account,
+                workspaceId,
+                actionBy
+            )),
         ];
     }
 
@@ -929,7 +947,8 @@ export class AccountService implements IAccountService {
      */
     private async softDeleteAccount(
         accountId: string,
-        tem: EntityManager
+        tem: EntityManager,
+        actionBy?: string
     ): Promise<void> {
         await this.accountRepository.updateRaw(
             { id: accountId },
@@ -941,6 +960,7 @@ export class AccountService implements IAccountService {
                 refreshToken: null,
                 tokenExpiresAt: null,
                 config: null,
+                ...(actionBy ? { deletedBy: actionBy } : {}),
             },
             { em: tem }
         );
@@ -953,7 +973,8 @@ export class AccountService implements IAccountService {
      */
     private async deleteEmptyFacebookLogin(
         account: AccountEntity,
-        workspaceId: string
+        workspaceId: string,
+        actionBy?: string
     ): Promise<string[]> {
         const loginId =
             account.type === ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE
@@ -965,7 +986,9 @@ export class AccountService implements IAccountService {
             account: loginId,
             deletedAt: null,
         });
-        return pagesLeft === 0 ? this.unlinkAccount(loginId, workspaceId) : [];
+        return pagesLeft === 0
+            ? this.unlinkAccount(loginId, workspaceId, actionBy)
+            : [];
     }
 
     /** Hard-deletes an account with its conversations and their history. */
