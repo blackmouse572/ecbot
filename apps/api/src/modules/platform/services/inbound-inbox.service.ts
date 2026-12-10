@@ -62,6 +62,22 @@ export class InboundInboxService {
         platform: ENUM_ACCOUNT_TYPE,
         event: PlatformWebhookEvent
     ): Promise<'accepted' | 'duplicate' | 'ignored'> {
+        // A receipt only moves a watermark forward, so a repeat is harmless
+        // and a task per receipt would cost more than the write itself.
+        if (
+            event.receipt &&
+            (event.kind === 'delivery' || event.kind === 'read')
+        ) {
+            try {
+                await this.messageProcessor.process(event);
+            } catch (err: unknown) {
+                this.logger.warn(
+                    `Receipt not recorded: platform=${platform} kind=${event.kind}: ${err}`
+                );
+            }
+            return 'accepted';
+        }
+
         const mid = inboundDedupeKey(event);
         if (!mid) return 'ignored';
 

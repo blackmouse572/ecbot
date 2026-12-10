@@ -2610,6 +2610,9 @@
       "windowClosedHint": "You can reply again once the customer messages you.",
       "retry": "Retry",
       "failed": "Failed to send",
+      "receiptSent": "Sent",
+      "receiptDelivered": "Delivered",
+      "receiptRead": "Seen",
       "tooLong": "Message must be 4096 characters or fewer"
     },
     "actions": {

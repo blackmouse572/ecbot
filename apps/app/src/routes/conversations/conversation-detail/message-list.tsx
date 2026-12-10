@@ -63,6 +63,11 @@ export const MessageList = ({
   const { t } = useTranslation();
   const { followups } = useConversationFollowups(conversationId ?? "");
   // The soonest reminder each message set up (the list comes soonest first).
+  // The receipt sits under the newest message we sent, as in Messenger,
+  // even after the customer replies. A failed send never left, so skip it.
+  const newestId = [...messages]
+    .reverse()
+    .find((m) => m.direction === "OUTBOUND" && m.status !== "FAILED")?.id;
   const followupByMessage = useMemo(() => {
     const byMessage = new Map<string, (typeof followups)[number]>();
 
@@ -132,6 +137,7 @@ export const MessageList = ({
 
                         if (followup) onShowFollowup?.(followup.followupId);
                       }}
+                      showReceipt={m.id === newestId}
                       canReact={canReact}
                       canUnreact={canUnreact}
                       reactionWindowClosed={reactionWindowClosed}

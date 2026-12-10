@@ -157,6 +157,22 @@ export class ConversationService implements IConversationService {
         );
     }
 
+    /** Records a delivery or read receipt from the customer's platform. */
+    async recordCustomerReceipt(
+        conversationId: string,
+        kind: 'delivery' | 'read',
+        receipt: { at?: Date | string; externalMessageIds?: string[] }
+    ): Promise<void> {
+        // The event may have crossed a JSON hop, so the time can be a string.
+        const at = receipt.at ? new Date(receipt.at) : undefined;
+        await this.conversationRepository.advanceCustomerReceipt(
+            conversationId,
+            kind,
+            at && !Number.isNaN(at.getTime()) ? at : undefined,
+            receipt.externalMessageIds
+        );
+    }
+
     async findOrCreate(
         params: IConversationFindOrCreate
     ): Promise<ConversationEntity> {

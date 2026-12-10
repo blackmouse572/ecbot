@@ -54,6 +54,38 @@ describe('InboundInboxService.accept (Cloud Tasks intake seam)', () => {
         expect(messageProcessor.process).not.toHaveBeenCalled();
     });
 
+    it('records a receipt inline, with no task and no dedupe key', async () => {
+        const receipt: PlatformWebhookEvent = {
+            ...baseEvent,
+            kind: 'read',
+            text: undefined,
+            externalMessageId: undefined,
+            receipt: { at: new Date('2026-06-18T00:01:00Z') },
+        };
+
+        const result = await inbox.accept(
+            ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
+            receipt
+        );
+
+        expect(result).toBe('accepted');
+        expect(messageProcessor.process).toHaveBeenCalledWith(receipt);
+        expect(cloudTasks.enqueue).not.toHaveBeenCalled();
+    });
+
+    it('still ACKs a receipt whose write failed', async () => {
+        messageProcessor.process.mockRejectedValue(new Error('db down'));
+
+        const result = await inbox.accept(ENUM_ACCOUNT_TYPE.WHATSAPP_BUSINESS, {
+            ...baseEvent,
+            kind: 'delivery',
+            externalMessageId: undefined,
+            receipt: { externalMessageIds: ['wamid.1'] },
+        });
+
+        expect(result).toBe('accepted');
+    });
+
     it('dedupes on the dedupe key when the event has one', async () => {
         const first = await inbox.accept(ENUM_ACCOUNT_TYPE.TELEGRAM_BOT, {
             ...baseEvent,

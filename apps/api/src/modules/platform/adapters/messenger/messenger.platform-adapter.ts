@@ -33,6 +33,7 @@ import {
 } from '../meta/meta-webhook.util';
 import {
     metaAttachments,
+    metaReceipt,
     metaReferral,
     metaReplyTo,
 } from '../meta/meta-message.util';
@@ -194,6 +195,7 @@ export class MessengerPlatformAdapter extends PlatformAdapter {
         let action: { id: string; value?: string } | undefined;
         let attachments: PlatformWebhookEvent['attachments'];
         let reaction: PlatformWebhookEvent['reaction'];
+        let receipt: PlatformWebhookEvent['receipt'];
         let replyTo: PlatformWebhookEvent['replyTo'];
 
         if (event.message) {
@@ -223,8 +225,13 @@ export class MessengerPlatformAdapter extends PlatformAdapter {
             };
         } else if (event.delivery) {
             kind = 'delivery';
+            receipt = metaReceipt(
+                event.delivery.watermark,
+                event.delivery.mids
+            );
         } else if (event.read) {
             kind = 'read';
+            receipt = metaReceipt(event.read.watermark);
         } else if (event.referral) {
             kind = 'referral';
             // No mid on a reopened chat: the sender and time make the
@@ -263,6 +270,7 @@ export class MessengerPlatformAdapter extends PlatformAdapter {
             replyTo,
             referral: metaReferral(event),
             reaction,
+            receipt,
         };
     }
 

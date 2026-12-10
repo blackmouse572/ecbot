@@ -25,6 +25,11 @@ export interface IConversationService {
         senderId: string
     ): Promise<ConversationEntity | null>;
     findOneById(id: string): Promise<ConversationEntity | null>;
+    recordCustomerReceipt(
+        conversationId: string,
+        kind: 'delivery' | 'read',
+        receipt: { at?: Date | string; externalMessageIds?: string[] }
+    ): Promise<void>;
     findByWorkspace(
         workspaceId: string,
         find?: Record<string, any>,

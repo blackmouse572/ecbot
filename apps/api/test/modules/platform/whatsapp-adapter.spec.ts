@@ -247,6 +247,10 @@ describe('WhatsAppPlatformAdapter.parse', () => {
             })
         );
         expect(events.map(e => e.kind)).toEqual(['delivery', 'read']);
+        expect(events.map(e => e.receipt)).toEqual([
+            { externalMessageIds: ['wamid.9'] },
+            { externalMessageIds: ['wamid.9'] },
+        ]);
         expect(events[0]).toMatchObject({
             accountKey: 'PHONE',
             senderId: '8490',

@@ -230,6 +230,7 @@ export class ZaloPlatformAdapter extends PlatformAdapter {
         const action = kind === 'message' ? this.readAction(typed) : undefined;
         const reactedMessageId =
             payload.reaction?.r_msg_id ?? payload.message?.msg_id;
+        const isReceipt = kind === 'read' || kind === 'delivery';
 
         return {
             kind,
@@ -245,12 +246,17 @@ export class ZaloPlatformAdapter extends PlatformAdapter {
                       `reaction:${reactedMessageId}:${senderId}:${payload.reaction?.icon ?? payload.reaction?.type ?? ''}:${payload.timestamp ?? ''}`
                     : kind === 'follow' || kind === 'unfollow'
                       ? `${kind}:${senderId}:${payload.timestamp}`
-                      : payload.message?.msg_id,
+                      : // A receipt names our message, not a new one: keyed
+                        // on it, it would be dropped as a repeat.
+                        isReceipt
+                        ? undefined
+                        : payload.message?.msg_id,
             text: action?.value ?? typed,
             action,
             timestamp: this.toDate(payload.timestamp),
             raw: payload,
             attachments,
+            receipt: isReceipt ? this.readReceipt(payload) : undefined,
             reaction:
                 kind === 'reaction' && reactedMessageId
                     ? {
@@ -270,6 +276,15 @@ export class ZaloPlatformAdapter extends PlatformAdapter {
                       }
                     : undefined,
         };
+    }
+
+    private readReceipt(
+        payload: ZaloWebhookPayload
+    ): PlatformWebhookEvent['receipt'] {
+        const ids =
+            payload.message?.msg_ids ??
+            (payload.message?.msg_id ? [payload.message.msg_id] : []);
+        return ids.length ? { externalMessageIds: ids } : undefined;
     }
 
     private mapAttachments(

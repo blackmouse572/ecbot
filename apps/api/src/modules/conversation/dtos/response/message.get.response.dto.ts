@@ -3,6 +3,7 @@ import { Expose } from 'class-transformer';
 import {
     ENUM_MESSAGE_AUTHOR,
     ENUM_MESSAGE_DIRECTION,
+    ENUM_MESSAGE_RECEIPT,
     ENUM_MESSAGE_STATUS,
 } from '../../enums/message.enum';
 
@@ -208,6 +209,14 @@ export class MessageGetResponseDto {
         nullable: true,
     })
     status?: ENUM_MESSAGE_STATUS;
+
+    @ApiProperty({
+        description:
+            "Whether the customer's platform reported this sent message as delivered or read. Absent when it reported neither, or the channel sends no receipts.",
+        enum: ENUM_MESSAGE_RECEIPT,
+        required: false,
+    })
+    receipt?: ENUM_MESSAGE_RECEIPT;
 
     @Expose()
     @ApiProperty({ description: 'When the message was sent' })

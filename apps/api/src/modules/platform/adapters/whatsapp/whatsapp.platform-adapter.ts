@@ -206,6 +206,7 @@ export class WhatsAppPlatformAdapter extends PlatformAdapter {
                 recipientId: phoneNumberId,
                 timestamp: new Date(Number(s.timestamp) * 1000),
                 raw: s,
+                receipt: { externalMessageIds: [s.id] },
             }));
 
         return [...messages, ...statuses];

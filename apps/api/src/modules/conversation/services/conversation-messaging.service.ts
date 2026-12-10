@@ -51,6 +51,7 @@ import { ENUM_CONVERSATION_ACTIVITY_KIND } from '../enums/conversation-activity.
 import { IReplyActivity } from '../interfaces/conversation-activity.interface';
 import { ConversationActivityEntity } from '../repository/entities/conversation-activity.entity';
 import { ConversationActivityRepository } from '../repository/repositories/conversation-activity.repository';
+import { messageReceipt } from '../utils/message-receipt.util';
 import { toReplyToDto } from '../utils/message-reply-to.util';
 
 /**
@@ -434,6 +435,7 @@ export class ConversationMessagingService {
         dto.author = this.resolveAuthor(message, conversation, userNameMap);
         dto.reactions = message.reactions ?? [];
         dto.replyTo = toReplyToDto(message.replyTo);
+        dto.receipt = messageReceipt(message, conversation);
         // Stored images carry a private key; the inbox gets a short-lived url.
         dto.attachments = await this.messageMedia.resolve(
             message.attachments,

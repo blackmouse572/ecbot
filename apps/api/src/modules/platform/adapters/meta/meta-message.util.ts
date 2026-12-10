@@ -1,5 +1,6 @@
 import {
     PlatformAttachment,
+    PlatformReceipt,
     PlatformReferral,
     PlatformReplyTo,
 } from '../../interfaces/platform-adapter.interface';
@@ -77,4 +78,16 @@ export function metaReferral(
         source: isAd ? 'ad' : 'link',
         ...(r.ad_id && { adId: String(r.ad_id) }),
     };
+}
+
+/** A delivery or read receipt: Meta's watermark (ms, everything sent before
+ *  it) and the receipted mids, whichever the event carries. */
+export function metaReceipt(
+    watermark?: number,
+    mids?: string[]
+): PlatformReceipt | undefined {
+    const at = watermark ? new Date(watermark) : undefined;
+    const externalMessageIds = mids?.length ? mids : undefined;
+    if (!at && !externalMessageIds) return undefined;
+    return { at, externalMessageIds };
 }

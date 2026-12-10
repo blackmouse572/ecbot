@@ -18,6 +18,7 @@ import {
   ReactionPicker,
 } from "@repo/ui/common-components";
 import { AIChatSources } from "@/components/ai-chat/ai-chat-sources";
+import { MessageReceipt } from "./message-receipt";
 import { ToolTrace } from "@/components/ai-chat/tool-trace";
 import type {
   MessageAuthorType,
@@ -25,7 +26,9 @@ import type {
   ReactToMessageAction,
 } from "@/hooks/api/conversations";
 import type { ChatToolCall, MessageAttachment } from "@/types/chat-message";
+import { useDate } from "@/hooks/use-date";
 import { useLongPress } from "@/hooks/use-long-press";
+import { formatRelativeTime } from "@/utils/formatters";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { FollowupBell } from "./followup-bell";
 import { MessageActionsSheet } from "./message-actions-sheet";
@@ -75,6 +78,8 @@ interface Props {
   ) => void;
   /** Quote this message in the reply box. Absent where the channel can't. */
   onReply?: (message: MessageGetResponseDto) => void;
+  /** Show whether the customer got or saw it (the newest message only). */
+  showReceipt?: boolean;
 }
 
 const authorKey = (type: MessageAuthorType) => {
@@ -104,17 +109,6 @@ const toTraceCall = (call: ChatToolCall): ChatToolCall =>
     ? { ...call, toolName: call.actionName, label: call.toolName }
     : call;
 
-const formatTime = (iso: string, locale: string) => {
-  try {
-    return new Date(iso).toLocaleTimeString(locale, {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  } catch {
-    return "";
-  }
-};
-
 export const MessageBubble = ({
   id,
   message,
@@ -128,8 +122,10 @@ export const MessageBubble = ({
   reactionWindowClosed,
   onReact,
   onReply,
+  showReceipt,
 }: Props) => {
   const { t, i18n } = useTranslation();
+  const { getFullDate } = useDate();
   const isTouch = useMediaQuery("(pointer: coarse)");
   const [pressed, setPressed] = useState<DOMRect | null>(null);
   const longPress = useLongPress((el) =>
@@ -323,7 +319,15 @@ export const MessageBubble = ({
         <Text size="xsmall" weight="plus">
           {displayName}
         </Text>
-        <Text size="xsmall">{formatTime(message.dateSent, i18n.language)}</Text>
+        <Tooltip
+          content={getFullDate({ date: message.dateSent, includeTime: true })}
+        >
+          <Text size="xsmall" asChild>
+            <time dateTime={message.dateSent}>
+              {formatRelativeTime(message.dateSent, i18n.language)}
+            </time>
+          </Text>
+        </Tooltip>
         {followupAt && onShowFollowup && (
           <FollowupBell scheduledAt={followupAt} onClick={onShowFollowup} />
         )}
@@ -435,6 +439,12 @@ export const MessageBubble = ({
           )}
         </Marker>
       )}
+      {showReceipt &&
+        !isInbound &&
+        // Staff replies imported from the platform carry no status: sent.
+        (!message.status || message.status === "SENT") && (
+          <MessageReceipt receipt={message.receipt} />
+        )}
     </Message>
   );
 };

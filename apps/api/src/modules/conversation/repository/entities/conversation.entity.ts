@@ -54,6 +54,14 @@ export class ConversationEntity extends DatabaseEntityBase {
     @Property({ type: 'text', nullable: true })
     handoffReason?: string;
 
+    /** Everything we sent up to this time reached the customer's device. */
+    @Property({ type: 'timestamptz', nullable: true })
+    customerDeliveredAt?: Date;
+
+    /** Everything we sent up to this time was seen by the customer. */
+    @Property({ type: 'timestamptz', nullable: true })
+    customerReadAt?: Date;
+
     @Property({ type: 'varchar', length: 255, nullable: true })
     senderName?: string;
 
