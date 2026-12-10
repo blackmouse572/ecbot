@@ -49,7 +49,11 @@ export class CreateHttpToolRequestDto {
     httpMethod!: ENUM_HTTP_METHOD;
 
     @ApiProperty()
-    @IsUrl({ protocols: ['http', 'https'], require_protocol: true, require_tld: false })
+    @IsUrl({
+        protocols: ['http', 'https'],
+        require_protocol: true,
+        require_tld: false,
+    })
     httpUrl!: string;
 
     @ApiProperty({
