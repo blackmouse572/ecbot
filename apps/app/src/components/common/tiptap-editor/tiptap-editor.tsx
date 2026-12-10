@@ -12,9 +12,15 @@ import {
 import Placeholder from "@tiptap/extension-placeholder";
 import { Editor, EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
-import { Markdown } from "tiptap-markdown";
+import { Markdown, type MarkdownStorage } from "tiptap-markdown";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+
+// tiptap-markdown 0.9 augments tiptap 2's Storage; on tiptap 3 the key is untyped.
+const getMarkdown = (editor: Editor) =>
+  (
+    editor.storage as unknown as { markdown: MarkdownStorage }
+  ).markdown.getMarkdown();
 
 interface TipTapEditorProps {
   value: string;
@@ -99,9 +105,7 @@ export function TipTapEditor({
     content: value || "",
     onUpdate: ({ editor }) => {
       const output =
-        format === "markdown"
-          ? editor.storage.markdown.getMarkdown()
-          : editor.getHTML();
+        format === "markdown" ? getMarkdown(editor) : editor.getHTML();
       onChange(output);
       updateEditorState(editor);
     },
@@ -158,9 +162,7 @@ export function TipTapEditor({
   useEffect(() => {
     if (!editor) return;
     const current =
-      format === "markdown"
-        ? editor.storage.markdown.getMarkdown()
-        : editor.getHTML();
+      format === "markdown" ? getMarkdown(editor) : editor.getHTML();
     if (value !== current) {
       editor.commands.setContent(value);
     }

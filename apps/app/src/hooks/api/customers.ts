@@ -29,6 +29,9 @@ export type CustomerGetResponseDto = {
   marketing?: CustomerMarketingSummaryResponseDto;
   // Tag ids, on list rows only.
   tagIds?: string[];
+  // Latest message time and channel platforms, on list rows only.
+  lastMessageAt?: string | null;
+  channels?: string[];
   createdAt: string;
   updatedAt?: string;
 };

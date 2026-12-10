@@ -108,7 +108,7 @@ export const useCustomerMergeSuggestionList = (
         },
       }).then(
         (res) =>
-          res.data?.data as unknown as {
+          (res.data as A)?.data as {
             data: CustomerMergeSuggestionGetResponseDto[];
             page: number;
             perPage: number;
@@ -138,8 +138,7 @@ export const useCustomerMergeSuggestion = (id: string | undefined | null) => {
       customerMergeSuggestionWorkspaceControllerGetV1({
         path: { workspace: slug!, id: id! },
       }).then(
-        (res) =>
-          res.data?.data as unknown as CustomerMergeSuggestionGetResponseDto,
+        (res) => (res.data as A)?.data as CustomerMergeSuggestionGetResponseDto,
       ),
   });
 
@@ -161,7 +160,7 @@ export const useConfirmMerge = (id: string | undefined | null) => {
         body,
       }).then(
         (res) =>
-          res.data?.data as unknown as {
+          (res.data as A)?.data as {
             survivorId: string;
             loserId: string;
           },
@@ -194,8 +193,7 @@ export const useDismissMerge = () => {
       customerMergeSuggestionWorkspaceControllerDismissV1({
         path: { workspace: slug!, id },
       }).then(
-        (res) =>
-          res.data?.data as unknown as CustomerMergeSuggestionGetResponseDto,
+        (res) => (res.data as A)?.data as CustomerMergeSuggestionGetResponseDto,
       ),
     onSuccess: (_data, id) => {
       queryClient.invalidateQueries({
@@ -220,7 +218,7 @@ export const useUnmergeCustomer = (customerId: string | undefined | null) => {
     mutationFn: () =>
       customerWorkspaceControllerUnmergeV1({
         path: { workspace: slug!, id: customerId! },
-      }).then((res) => res.data?.data as unknown as { suggestionId: string }),
+      }).then((res) => (res.data as A)?.data as { suggestionId: string }),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: customerMergeSuggestionQueryKeys.lists(),
@@ -250,7 +248,7 @@ export const usePendingMergeCustomerIds = () => {
         path: { workspace: slug! },
       }).then(
         (res) =>
-          ((res.data?.data as unknown as { customerIds?: string[] })
+          (((res.data as A)?.data as { customerIds?: string[] })
             ?.customerIds as string[] | undefined) ?? [],
       ),
   });

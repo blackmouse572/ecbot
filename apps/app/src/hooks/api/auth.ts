@@ -58,8 +58,8 @@ export const useSignInWithEmailPass = (
       return (response.data as A).data as
         AuthLoginResponseDto | AuthLoginMfaChallengeResponseDto;
     },
-    onSuccess: async (data, variables, context) => {
-      options?.onSuccess?.(data, variables, context);
+    onSuccess: async (...args) => {
+      options?.onSuccess?.(...args);
     },
     ...options,
   });
@@ -84,8 +84,8 @@ export const useSignUpWithEmailPass = (
       analytics.identify(userId);
       return userId;
     },
-    onSuccess: async (data, variables, context) => {
-      options?.onSuccess?.(data, variables, context);
+    onSuccess: async (...args) => {
+      options?.onSuccess?.(...args);
     },
     ...options,
   });
@@ -175,8 +175,8 @@ export const useResendEmailOtp = (email: string, userId: string) => {
 //       sdk.auth.resetPassword("user", "emailpass", {
 //         identifier: payload.email,
 //       }),
-//     onSuccess: async (data, variables, context) => {
-//       options?.onSuccess?.(data, variables, context);
+//     onSuccess: async (...args) => {
+//       options?.onSuccess?.(...args);
 //     },
 //     ...options,
 //   });
@@ -189,8 +189,8 @@ export const useResendEmailOtp = (email: string, userId: string) => {
 //   return useMutation({
 //     mutationFn: (payload) =>
 //       sdk.auth.updateProvider("user", "emailpass", payload, token),
-//     onSuccess: async (data, variables, context) => {
-//       options?.onSuccess?.(data, variables, context);
+//     onSuccess: async (...args) => {
+//       options?.onSuccess?.(...args);
 //     },
 //     ...options,
 //   });

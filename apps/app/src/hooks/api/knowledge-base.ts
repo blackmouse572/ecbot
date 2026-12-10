@@ -473,12 +473,11 @@ export const useLinkKnowledgeItemToChatbot = (
           workspace: workspace!.slug,
           chatbotId,
           knowledgeItemId,
-          id: knowledgeItemId,
         },
       });
     },
     ...options,
-    onSuccess: (data) => {
+    onSuccess: (...args) => {
       queryClient.invalidateQueries({
         queryKey: chatbotKnowledgeItemQueryKeys.lists(),
       });
@@ -492,7 +491,7 @@ export const useLinkKnowledgeItemToChatbot = (
         queryKey: ["chatbot"],
       });
       if (options?.onSuccess) {
-        options.onSuccess(data, undefined as A, undefined as A);
+        options.onSuccess(...args);
       }
     },
   });
@@ -524,7 +523,6 @@ export const useLinkKnowledgeItemToChatbots = () => {
               workspace: workspace!.slug,
               chatbotId,
               knowledgeItemId,
-              id: knowledgeItemId,
             },
           });
         } catch {
@@ -555,12 +553,11 @@ export const useUnlinkKnowledgeItemFromChatbot = (
           workspace: workspace!.slug,
           chatbotId,
           knowledgeItemId,
-          id: knowledgeItemId,
         },
       });
     },
     ...options,
-    onSuccess: (data) => {
+    onSuccess: (...args) => {
       queryClient.invalidateQueries({
         queryKey: chatbotKnowledgeItemQueryKeys.lists(),
       });
@@ -574,7 +571,7 @@ export const useUnlinkKnowledgeItemFromChatbot = (
         queryKey: ["chatbot"],
       });
       if (options?.onSuccess) {
-        options.onSuccess(data, undefined as A, undefined as A);
+        options.onSuccess(...args);
       }
     },
   });
@@ -628,7 +625,7 @@ export const useUpdateKnowledgeItem = (
       });
     },
     ...options,
-    onSuccess: (data) => {
+    onSuccess: (...args) => {
       // Invalidate relevant queries
       queryClient.invalidateQueries({
         queryKey: knowledgeBaseQueryKeys.itemDetail(itemId),
@@ -640,7 +637,7 @@ export const useUpdateKnowledgeItem = (
         queryKey: knowledgeBaseQueryKeys.lists(),
       });
       if (options?.onSuccess) {
-        options.onSuccess(data, undefined as A, undefined as A);
+        options.onSuccess(...args);
       }
     },
   });

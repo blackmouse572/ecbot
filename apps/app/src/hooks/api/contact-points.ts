@@ -34,7 +34,7 @@ export const useContactPointsByCustomer = (
       contactPointWorkspaceControllerListByCustomerV1({
         path: { workspace: slug! },
         query: { customer: customerId! },
-      }).then((res) => res.data?.data ?? []),
+      }).then((res) => (res.data?.data ?? []) as ContactPointGetResponseDto[]),
   });
 
   return {

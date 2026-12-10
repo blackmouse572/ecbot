@@ -44,8 +44,7 @@ export const MarketplaceInstall = () => {
   const name = toolkit?.name ?? slug ?? "";
   const description = toolkit?.meta.description ?? "";
   const logo = toolkit?.meta.logo ?? "";
-  const categories = toolkit?.meta.categories as
-    Array<{ id: string; name: string }> | undefined;
+  const categories = toolkit?.meta.categories;
 
   const handleInstall = async () => {
     if (!slug) return;

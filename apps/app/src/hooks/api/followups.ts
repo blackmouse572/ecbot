@@ -90,7 +90,10 @@ export const useCustomerFollowups = (customerId: string) => {
       }).then((r) => r.data),
     enabled: !!workspace?.slug && !!customerId,
   });
-  return { ...rest, followups: data?.data ?? [] };
+  return {
+    ...rest,
+    followups: (data?.data ?? []) as FollowupListResponseDto[],
+  };
 };
 
 export const useCancelFollowup = () => {

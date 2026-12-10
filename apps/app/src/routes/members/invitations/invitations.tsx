@@ -25,7 +25,7 @@ export const Invitations = () => {
   const { invitations, isLoading, isError, error } = useInvitations(
     {
       orderBy: "createdAt",
-      orderDirection: "desc",
+      orderDirection: "DESC",
       page: 1,
       perPage: 100,
     },

@@ -28,7 +28,8 @@ export function toChatbotPayload(
   extraInstructions: string,
   base: Partial<ChatbotCreateRequestDto> = {},
 ): ChatbotCreateRequestDto {
-  const language = profile.primaryLanguage as ChatbotCreateRequestDto["primaryLanguage"];
+  const language =
+    profile.primaryLanguage as ChatbotCreateRequestDto["primaryLanguage"];
   return {
     autoRead: CHATBOT_FORM_DEFAULTS.autoRead,
     typingIndicator: CHATBOT_FORM_DEFAULTS.typingIndicator,
@@ -39,15 +40,18 @@ export function toChatbotPayload(
     guardrailModelEnabled: CHATBOT_FORM_DEFAULTS.guardrailModelEnabled,
     guardrailCustomInstruction: "",
     guardrailEscalateOnBlock: CHATBOT_FORM_DEFAULTS.guardrailEscalateOnBlock,
-    followupRules: "",
     handoffFallbackThreshold: CHATBOT_HANDOFF_FALLBACK_THRESHOLD_DEFAULT,
     ...base,
     accounts: [],
-    name: base.name ?? (profile.agentName.trim() || profile.businessName.trim() || "Agent"),
+    name:
+      base.name ??
+      (profile.agentName.trim() || profile.businessName.trim() || "Agent"),
     type: profile.businessType as ChatbotCreateRequestDto["type"],
     primaryLanguage: base.primaryLanguage ?? language,
     deferedLanguage: base.deferedLanguage ?? language,
-    welcomeMessage: profile.greeting.trim() ? profile.greeting : (base.welcomeMessage ?? ""),
+    welcomeMessage: profile.greeting.trim()
+      ? profile.greeting
+      : (base.welcomeMessage ?? ""),
     agentProfile: profile as unknown as Record<string, unknown>,
     extraInstructions,
     followupRules: nextFollowupRules(

@@ -25,7 +25,7 @@ export const workspaceActivityListQueryOptions = (
         path: { workspace: payload?.workspaceId ?? "" },
         query: {
           orderBy: "createdAt",
-          orderDirection: "desc",
+          orderDirection: "DESC",
           ...payload,
           page: pageParam.page,
         },

@@ -33,6 +33,8 @@ export function getPushSupport(win: Window = window): PushSupport {
   ) {
     return "unsupported";
   }
-  if (win.Notification.permission === "denied") return "denied";
+  // The `in` checks above narrow `win` to Record<"Notification", unknown>.
+  const { Notification } = win as Window & typeof globalThis;
+  if (Notification.permission === "denied") return "denied";
   return "ready";
 }

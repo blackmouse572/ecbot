@@ -6,7 +6,7 @@ import { Button, Input, toast } from "@medusajs/ui";
 import { ChipGroup, Form, type FileType } from "@repo/ui/common-components";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useMemo, useRef, useState, type FC } from "react";
-import { useFieldArray, useForm, type Resolver } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod/v4";
 import {
@@ -73,17 +73,14 @@ export const KnowledgeItemCreateForm: FC<KnowledgeItemCreateFormProps> = ({
   const form = useForm<KnowledgeItemCreateFormValues>({
     // The schema swaps with the selected type, so it can't be tied to the
     // form's static shape — this is the one place that gap is bridged.
-    resolver: zodResolver(schema) as Resolver<KnowledgeItemCreateFormValues>,
+    resolver: zodResolver(
+      schema,
+    ) as unknown as Resolver<KnowledgeItemCreateFormValues>,
     defaultValues: {
       title: "",
       content: "",
       tags: [],
     },
-  });
-  const { remove, append } = useFieldArray({
-    control: form.control,
-    // @ts-expect-error - This is a known issue with react-hook-form's useFieldArray and TypeScript
-    name: "tags",
   });
 
   const { mutateAsync } = useCreateKnowledgeItem(knowledgeBaseId, {
@@ -372,17 +369,19 @@ export const KnowledgeItemCreateForm: FC<KnowledgeItemCreateFormProps> = ({
                             knowledgeBaseId={knowledgeBaseId}
                             onAdd={(tag) => {
                               if (!tags.includes(tag)) {
-                                append(tag);
+                                field.onChange([...tags, tag]);
                               }
                             }}
                           />
                           {tags.length > 0 && (
                             <ChipGroup
                               onRemove={(index) => {
-                                remove(index);
+                                field.onChange(
+                                  tags.filter((_, i) => i !== index),
+                                );
                               }}
                               onClearAll={() => {
-                                remove();
+                                field.onChange([]);
                               }}
                             >
                               {tags.map((tag, index) => (

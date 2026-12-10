@@ -23,7 +23,7 @@ export const useKnowledgeBaseTableQuery = (
     tags: tags,
     search: search,
     orderBy: orderBy,
-    orderDirection: orderDirection,
+    orderDirection: orderDirection?.toUpperCase() as "ASC" | "DESC" | undefined,
   };
 
   return {

@@ -14,10 +14,12 @@ type DataTableOrderByProps<TData> = {
   prefix?: string;
 };
 
-enum SortDirection {
-  ASC = "asc",
-  DESC = "desc",
-}
+const SortDirection = {
+  ASC: "asc",
+  DESC: "desc",
+} as const;
+
+type SortDirection = (typeof SortDirection)[keyof typeof SortDirection];
 
 type SortState = {
   key?: string;

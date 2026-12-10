@@ -9,6 +9,8 @@ import {
   notificationSharedControllerPushUnsubscribeV1,
   notificationSharedControllerUnreadV1,
   type NotificationPushSubscribeRequestDto,
+  type NotificationSharedControllerPushSubscribeV1Data,
+  type Options,
 } from "@repo/client";
 import {
   useInfiniteQuery,
@@ -110,12 +112,12 @@ export function useMarkNotificationAsRead(
       notificationSharedControllerMarkAsReadV1({
         path: { notification: id },
       }),
-    onSuccess: (d, v, c) => {
+    onSuccess: (...args) => {
       queryClient.invalidateQueries({
         queryKey: notificationQueryKey.all,
         exact: false,
       });
-      options?.onSuccess?.(d, v, c);
+      options?.onSuccess?.(...args);
     },
     ...options,
   });
@@ -162,12 +164,12 @@ export function useMarkAllNotificationsAsRead(
 
   return useMutation({
     mutationFn: () => notificationSharedControllerMarkAllAsReadV1(),
-    onSuccess: (d, v, c) => {
+    onSuccess: (...args) => {
       queryClient.invalidateQueries({
         queryKey: notificationQueryKey.all,
         exact: false,
       });
-      options?.onSuccess?.(d, v, c);
+      options?.onSuccess?.(...args);
     },
     ...options,
   });
@@ -190,12 +192,16 @@ export function usePushPublicKey() {
 }
 
 /** Tells the server to send this user's notifications to this browser. */
-export function savePushSubscription(subscription: PushSubscription) {
+export async function savePushSubscription(
+  subscription: PushSubscription,
+): Promise<void> {
   // toJSON() also has expirationTime, which the API rejects as unknown.
   const { endpoint, keys } = subscription.toJSON();
-  return notificationSharedControllerPushSubscribeV1({
+  // The route reads the User-Agent header, so the generated type requires it;
+  // the browser sends it and fetch can't set it.
+  await notificationSharedControllerPushSubscribeV1({
     body: { endpoint, keys } as NotificationPushSubscribeRequestDto,
-  });
+  } as Options<NotificationSharedControllerPushSubscribeV1Data>);
 }
 
 /** Tells the server to stop sending to this browser. */
