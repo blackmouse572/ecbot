@@ -16,7 +16,7 @@ export const STATS_COUNT_QUERY = { perPage: 1 };
  * generated pagination type does not declare. */
 export const ACTIVE_CHATBOT_COUNT_QUERY = {
   perPage: 1,
-  status: ["active"],
+  status: "active",
 } as Partial<RequestPaginationDto>;
 
 /** The channels both channel steps read: whether any is connected and whether
