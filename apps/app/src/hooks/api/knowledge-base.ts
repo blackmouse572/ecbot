@@ -473,7 +473,6 @@ export const useLinkKnowledgeItemToChatbot = (
           workspace: workspace!.slug,
           chatbotId,
           knowledgeItemId,
-          id: knowledgeItemId,
         },
       });
     },
@@ -524,7 +523,6 @@ export const useLinkKnowledgeItemToChatbots = () => {
               workspace: workspace!.slug,
               chatbotId,
               knowledgeItemId,
-              id: knowledgeItemId,
             },
           });
         } catch {
@@ -555,7 +553,6 @@ export const useUnlinkKnowledgeItemFromChatbot = (
           workspace: workspace!.slug,
           chatbotId,
           knowledgeItemId,
-          id: knowledgeItemId,
         },
       });
     },

@@ -103,7 +103,7 @@ export const ToolMcpSection = ({ item, toolkit }: ToolMcpSectionProps) => {
                 value={
                   <div className="flex flex-wrap gap-1">
                     {toolkit.meta.categories.map((c) => (
-                      <Badge key={c.slug} size="2xsmall">
+                      <Badge key={c.id} size="2xsmall">
                         {c.name}
                       </Badge>
                     ))}

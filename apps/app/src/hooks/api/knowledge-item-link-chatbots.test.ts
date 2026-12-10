@@ -58,7 +58,6 @@ describe("useLinkKnowledgeItemToChatbots", () => {
         workspace: "kunmart",
         chatbotId: "a",
         knowledgeItemId: "item-1",
-        id: "item-1",
       },
     });
   });

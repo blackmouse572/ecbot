@@ -134,7 +134,7 @@ export const MarketplaceInstall = () => {
                   {categories && categories.length > 0 && (
                     <div className="flex flex-wrap gap-1">
                       {categories.map((c) => (
-                        <Badge key={c.slug} size="2xsmall">
+                        <Badge key={c.id} size="2xsmall">
                           {c.name}
                         </Badge>
                       ))}
