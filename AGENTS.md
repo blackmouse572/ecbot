@@ -22,7 +22,7 @@ packages/
 e2e/                Playwright end-to-end tests
 ```
 
-Domain terms (Workspace, Chatbot, Tool, Skill, Customer, ContactPoint, Client credential, ...) are defined in `CONTEXT.md`. Use them as written there when naming code, copy or docs. Decisions that are hard to reverse, and why, are in `docs/adr/` (start at its `README.md`); read the ones in the area you touch before changing it.
+Domain terms (Workspace, Chatbot, Tool, Skill, Customer, ContactPoint, Client credential, ...) are defined in `CONTEXT.md`. Use them as written there when naming code, copy or docs. Decisions that are hard to reverse, and why, are in `docs/adr/` (start at its `README.md`); read the ones in the area you touch before changing it. Coding standards for review (what skills such as `retro` call `CODING_STANDARDS.md`) live in `.github/instructions/*.instructions.md`; add new review rules there.
 
 <important if="you need to run commands to build, lint, test, migrate, or generate code">
 
