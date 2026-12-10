@@ -32,8 +32,15 @@ import {
     Post,
     Query,
 } from '@nestjs/common';
-import { ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiTags } from '@nestjs/swagger';
 import { Response } from 'src/common/response/decorators/response.decorator';
+import {
+    CustomerMergeSuggestionWorkspaceConfirmDoc,
+    CustomerMergeSuggestionWorkspaceDismissDoc,
+    CustomerMergeSuggestionWorkspaceGetDoc,
+    CustomerMergeSuggestionWorkspaceListDoc,
+    CustomerMergeSuggestionWorkspacePendingCustomerIdsDoc,
+} from '../docs/customer-merge-suggestion.workspace.doc';
 import { CustomerMergeSuggestionConfirmRequestDto } from '../dtos/request/customer-merge-suggestion.confirm.request.dto';
 import { CustomerMergeSuggestionGetResponseDto } from '../dtos/response/customer-merge-suggestion.get.response.dto';
 import { ENUM_CUSTOMER_MERGE_SUGGESTION_STATUS } from '../enums/customer.enum';
@@ -58,19 +65,7 @@ export class CustomerMergeSuggestionWorkspaceController {
     @UserProtected()
     @AuthJwtAccessProtected()
     @ApiKeyProtected()
-    @ApiQuery({
-        name: 'status',
-        required: false,
-        enum: ENUM_CUSTOMER_MERGE_SUGGESTION_STATUS,
-    })
-    @ApiQuery({ name: 'page', required: false, type: Number })
-    @ApiQuery({ name: 'perPage', required: false, type: Number })
-    @ApiQuery({
-        name: 'customerId',
-        required: false,
-        type: String,
-        description: 'Only the pairs this customer is in.',
-    })
+    @CustomerMergeSuggestionWorkspaceListDoc()
     @Get('/')
     async list(
         @WorkspacePayload() workspace: WorkspaceEntity,
@@ -127,6 +122,7 @@ export class CustomerMergeSuggestionWorkspaceController {
     @UserProtected()
     @AuthJwtAccessProtected()
     @ApiKeyProtected()
+    @CustomerMergeSuggestionWorkspacePendingCustomerIdsDoc()
     @Get('/pending-customer-ids')
     async pendingCustomerIds(
         @WorkspacePayload() workspace: WorkspaceEntity
@@ -146,6 +142,7 @@ export class CustomerMergeSuggestionWorkspaceController {
     @UserProtected()
     @AuthJwtAccessProtected()
     @ApiKeyProtected()
+    @CustomerMergeSuggestionWorkspaceGetDoc()
     @Get('/:id')
     async get(
         @WorkspacePayload() workspace: WorkspaceEntity,
@@ -169,6 +166,7 @@ export class CustomerMergeSuggestionWorkspaceController {
     @AuthJwtAccessProtected()
     @ApiKeyProtected()
     @HttpCode(HttpStatus.OK)
+    @CustomerMergeSuggestionWorkspaceConfirmDoc()
     @Post('/:id/confirm')
     async confirm(
         @WorkspacePayload() workspace: WorkspaceEntity,
@@ -207,6 +205,7 @@ export class CustomerMergeSuggestionWorkspaceController {
     @AuthJwtAccessProtected()
     @ApiKeyProtected()
     @HttpCode(HttpStatus.OK)
+    @CustomerMergeSuggestionWorkspaceDismissDoc()
     @Post('/:id/dismiss')
     async dismiss(
         @WorkspacePayload() workspace: WorkspaceEntity,

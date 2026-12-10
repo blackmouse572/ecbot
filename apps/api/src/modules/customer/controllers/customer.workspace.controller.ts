@@ -54,6 +54,7 @@ import {
 } from '../constants/customer.list.constant';
 import {
     CustomerWorkspaceEraseDoc,
+    CustomerWorkspaceUnmergeDoc,
     CustomerWorkspaceGetDoc,
     CustomerWorkspaceListDoc,
     CustomerWorkspaceUpdateDoc,
@@ -256,6 +257,7 @@ export class CustomerWorkspaceController {
     @AuthJwtAccessProtected()
     @ApiKeyProtected()
     @HttpCode(HttpStatus.OK)
+    @CustomerWorkspaceUnmergeDoc()
     @Post('/:id/unmerge')
     async unmerge(
         @WorkspacePayload() workspace: WorkspaceEntity,

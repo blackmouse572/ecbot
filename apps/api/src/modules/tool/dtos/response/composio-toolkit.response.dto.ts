@@ -41,8 +41,8 @@ export class ComposioToolkitDetailMetaDto {
     @ApiProperty()
     app_url: string;
 
-    @ApiProperty({ type: 'array' })
-    categories: { name: string; slug: string }[];
+    @ApiProperty({ type: [ComposioToolkitCategoryDto] })
+    categories: ComposioToolkitCategoryDto[];
 
     @ApiProperty()
     triggers_count: number;

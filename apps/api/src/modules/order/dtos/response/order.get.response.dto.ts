@@ -45,7 +45,7 @@ export class OrderGetResponseDto {
     orderedAt: Date;
 
     @Expose()
-    @ApiProperty({ required: false, nullable: true })
+    @ApiProperty({ required: false, nullable: true, type: Date })
     confirmedAt?: Date | null;
 
     @Expose()

@@ -11,10 +11,12 @@ import {
 } from 'src/common/doc/decorators/doc.decorator';
 import { ENUM_DOC_REQUEST_BODY_TYPE } from 'src/common/doc/enums/doc.enum';
 import { DatabaseIdResponseDto } from 'src/common/database/dtos/response/database.id.response.dto';
-import { KnowledgeBaseDocParamsKnowledgeBaseId } from '../constants/knowledge-base.doc.constant';
+import {
+    ChatbotKnowledgeDocParamsChatbotId,
+    KnowledgeBaseDocParamsKnowledgeBaseId,
+} from '../constants/knowledge-base.doc.constant';
 import { ChatbotKnowledgeItemResponseDto } from '../dtos/response/chatbot-knowledge-item.response.dto';
 import { WorkspaceDocParamsId } from '../../workspace/constants/workspace.doc.constant';
-import { ChatbotDocParamsId } from '../../chatbot/constants/chatbot.doc.constant';
 
 export function ChatbotKnowledgeItemListDoc(): MethodDecorator {
     return applyDecorators(
@@ -22,7 +24,10 @@ export function ChatbotKnowledgeItemListDoc(): MethodDecorator {
             summary: 'list all knowledge items linked to a chatbot',
         }),
         DocRequest({
-            params: [...WorkspaceDocParamsId, ...ChatbotDocParamsId],
+            params: [
+                ...WorkspaceDocParamsId,
+                ...ChatbotKnowledgeDocParamsChatbotId,
+            ],
         }),
         DocAuth({
             xApiKey: true,
@@ -46,7 +51,7 @@ export function ChatbotKnowledgeItemLinkDoc(): MethodDecorator {
         DocRequest({
             params: [
                 ...WorkspaceDocParamsId,
-                ...ChatbotDocParamsId,
+                ...ChatbotKnowledgeDocParamsChatbotId,
                 {
                     name: 'knowledgeItemId',
                     description: 'Knowledge item ID',
@@ -76,7 +81,7 @@ export function ChatbotKnowledgeItemUnlinkDoc(): MethodDecorator {
         DocRequest({
             params: [
                 ...WorkspaceDocParamsId,
-                ...ChatbotDocParamsId,
+                ...ChatbotKnowledgeDocParamsChatbotId,
                 {
                     name: 'knowledgeItemId',
                     description: 'Knowledge item ID',

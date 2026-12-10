@@ -18,6 +18,7 @@ export function KnowledgeBaseWorkspaceListDoc(): MethodDecorator {
         Doc({
             summary: 'list all knowledge bases in workspace',
         }),
+        DocRequest({ params: WorkspaceDocParamsId }),
         DocAuth({
             xApiKey: true,
             jwtAccessToken: true,

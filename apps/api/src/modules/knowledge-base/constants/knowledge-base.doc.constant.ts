@@ -17,6 +17,17 @@ export const KnowledgeBaseDocParamsKnowledgeBaseId = [
     },
 ];
 
+// Routes under /chatbots/:chatbotId/knowledge-items (no :id segment).
+export const ChatbotKnowledgeDocParamsChatbotId = [
+    {
+        name: 'chatbotId',
+        allowEmptyValue: false,
+        required: true,
+        type: 'string',
+        example: '8fca54a4-9e4a-4a31-990d-de34c44b1af3',
+    },
+];
+
 export const KnowledgeBaseDocParamsItemId = [
     {
         name: 'id',
