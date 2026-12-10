@@ -1320,3 +1320,33 @@ describe('StreamingDelivery — agent activity', () => {
         expect(res.activities).toEqual([]);
     });
 });
+
+describe('StreamingDelivery — a refused send', () => {
+    it('hands the platform error to onFailed', async () => {
+        const err = new Error('refused');
+        const adapter = {
+            capabilities: { reply: { audience: 'public', maxChars: 500 } },
+            sendMessage: jest.fn().mockRejectedValue(err),
+        };
+        const onFailed = jest.fn().mockResolvedValue(undefined);
+
+        const result = await new StreamingDelivery().deliver({
+            adapter: adapter as any,
+            account: {} as any,
+            senderId: 's',
+            conversationId: 'c',
+            stream: sse([
+                line({ type: 'text-delta', id: 't', delta: 'Hi' }),
+                DONE,
+            ]),
+            abort: new AbortController(),
+            isCurrent: async () => true,
+            onSegmentPersist: async () => 'n-1',
+            onSent: async () => {},
+            onFailed,
+        });
+
+        expect(onFailed).toHaveBeenCalledWith('n-1', err);
+        expect(result.anySent).toBe(false);
+    });
+});

@@ -1,7 +1,10 @@
 import { HttpException, HttpStatus } from '@nestjs/common';
+import * as Sentry from '@sentry/nestjs';
 import { AxiosError } from 'axios';
 import { ENUM_CHANNEL_ALERT } from '@app/modules/platform/constants/channel-health.constant';
 import { ChannelDeliveryService } from '@app/modules/platform/services/channel-delivery.service';
+
+jest.mock('@sentry/nestjs', () => ({ captureMessage: jest.fn() }));
 
 const upstream = (status: number, platformError: unknown = {}) =>
     new HttpException(
@@ -37,7 +40,7 @@ function makeService() {
     return { service, rateLimit, alerts, sleeps };
 }
 
-const account = () => ({ id: 'acc-1' }) as any;
+const account = () => ({ id: 'acc-1', type: 'THREADS_ACCOUNT' }) as any;
 
 describe('ChannelDeliveryService.run', () => {
     it('resends a transient failure twice, then succeeds without alerting', async () => {
@@ -194,5 +197,72 @@ describe('ChannelDeliveryService late outcomes (API channel callback)', () => {
         await service.report(acc);
 
         expect(alerts.recovered).toHaveBeenCalledWith(acc);
+    });
+
+    // A refusal we have no rule for leaves the customer without the message,
+    // and below the alert threshold nobody would hear of it.
+    it('reports an unexplained refusal to Sentry', async () => {
+        (Sentry.captureMessage as jest.Mock).mockClear();
+        const { service } = makeService();
+        const err = upstream(400, {
+            error: { code: 24, error_subcode: 4279009 },
+        });
+
+        await expect(
+            service.run(account(), jest.fn().mockRejectedValue(err))
+        ).rejects.toBe(err);
+
+        expect(Sentry.captureMessage).toHaveBeenCalledWith(
+            'Send failed: THREADS_ACCOUNT',
+            expect.objectContaining({
+                fingerprint: ['channel-send-failure', 'THREADS_ACCOUNT'],
+            })
+        );
+    });
+
+    // The request body holds the access token: only the masked provider
+    // answer may reach Sentry.
+    it('sends the masked provider answer, never the request body', async () => {
+        (Sentry.captureMessage as jest.Mock).mockClear();
+        const { service } = makeService();
+        const err = new AxiosError(
+            'bad',
+            'ERR_BAD_REQUEST',
+            {
+                method: 'post',
+                url: 'https://graph.threads.net/v1.0/123456/threads_publish',
+                data: 'creation_id=1&access_token=SECRET_TOKEN',
+            } as any,
+            undefined,
+            {
+                status: 400,
+                data: { error: { code: 24, message: 'not ready' } },
+            } as any
+        );
+
+        await expect(
+            service.run(account(), jest.fn().mockRejectedValue(err))
+        ).rejects.toBe(err);
+
+        const calls = (Sentry.captureMessage as jest.Mock).mock.calls;
+        expect(calls).toHaveLength(1);
+        expect(calls[0][0]).toBe(
+            'Provider 400: POST graph.threads.net/v1.0/:id/threads_publish'
+        );
+        expect(JSON.stringify(calls)).not.toContain('SECRET_TOKEN');
+    });
+
+    it('does not report a failure about one customer or a down channel', async () => {
+        (Sentry.captureMessage as jest.Mock).mockClear();
+        const { service } = makeService();
+        const fail = (err: unknown) =>
+            expect(
+                service.run(account(), jest.fn().mockRejectedValue(err))
+            ).rejects.toBeDefined();
+
+        await fail(upstream(400, { error: { code: 551 } }));
+        await fail(upstream(503));
+
+        expect(Sentry.captureMessage).not.toHaveBeenCalled();
     });
 });

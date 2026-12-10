@@ -27,6 +27,8 @@ import {
     verifyMetaSignature,
 } from '../meta/meta-webhook.util';
 import { splitReply } from '../../utils/split-reply.util';
+import { classifySendError } from '../../utils/send-failure.util';
+import { ENUM_SEND_FAILURE } from '../../constants/channel-health.constant';
 import { PlatformAdapter } from '../platform-adapter.base';
 import {
     ThreadsPost,
@@ -47,6 +49,27 @@ const threadsWeight = (g: string) =>
 const INBOUND_FIELDS = new Set(['replies', 'mentions']);
 // The post read holds up storing the comment, and the post is only context.
 const FETCH_POST_TIMEOUT_MS = 5000;
+// Threads can refuse to publish a container it is still processing; wait
+// this long, then publish the same container once more.
+const PUBLISH_RETRY_MS = 3000;
+
+/**
+ * Threads answered and said no (a 4xx such as "container not ready"), so the
+ * container was not published and can be published again. A timeout, 5xx or
+ * 429 may have published it already, and a lost token will not come back.
+ */
+function isRefusal(error: unknown): boolean {
+    if (!(error instanceof HttpException)) return false;
+    const status = (error.getResponse() as { upstreamStatus?: number })
+        .upstreamStatus;
+    return (
+        status !== undefined &&
+        status >= 400 &&
+        status < 500 &&
+        status !== 429 &&
+        classifySendError(error) !== ENUM_SEND_FAILURE.AUTH
+    );
+}
 
 /**
  * The customer's post, then (for a reply under one of our posts) our root
@@ -404,13 +427,27 @@ export class ThreadsPlatformAdapter extends PlatformAdapter {
         targets: string[]
     ): Promise<string> {
         const container = await this.createReply(account, text, targets);
-        const { id } = await this.post<{ id: string }>(
-            account,
-            'threads_publish',
-            { creation_id: container.id },
-            'Threads publishReply'
-        );
-        return id;
+        const publish = () =>
+            this.post<{ id: string }>(
+                account,
+                'threads_publish',
+                { creation_id: container.id },
+                'Threads publishReply'
+            );
+        try {
+            return (await publish()).id;
+        } catch (error) {
+            if (!isRefusal(error)) throw error;
+            this.logger.warn(
+                `Threads publish of ${container.id} refused, retrying: ${String(error)}`
+            );
+            await this.sleep(PUBLISH_RETRY_MS);
+            return (await publish()).id;
+        }
+    }
+
+    private sleep(ms: number): Promise<void> {
+        return new Promise(resolve => setTimeout(resolve, ms));
     }
 
     /**

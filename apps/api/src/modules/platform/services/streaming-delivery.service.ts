@@ -37,7 +37,8 @@ export interface StreamingDeliverParams {
         attachments?: IMessageAttachment[]
     ) => Promise<string>;
     onSent: (nonce: string, externalId: string) => Promise<void>;
-    onFailed: (nonce: string) => Promise<void>;
+    /** The send was refused; `error` is what the platform answered. */
+    onFailed: (nonce: string, error: unknown) => Promise<void>;
     /** Guardrail config that selects buffered vs incremental delivery. When
      *  absent, delivery stays buffered (the safe default). */
     chatbot?: GuardrailConfig;
@@ -418,8 +419,8 @@ export class StreamingDelivery {
                 );
                 await p.onSent(nonce, externalId);
                 sent = true;
-            } catch {
-                await p.onFailed(nonce);
+            } catch (error: unknown) {
+                await p.onFailed(nonce, error);
             }
         }
         return sent;
