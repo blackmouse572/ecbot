@@ -222,7 +222,9 @@ export class CustomerMergeSuggestionWorkspaceController {
             subject: ENUM_POLICY_SUBJECT.CUSTOMER,
             metadata: {
                 id,
-                name: suggestion.id,
+                name: [suggestion.customerA?.name, suggestion.customerB?.name]
+                    .filter(Boolean)
+                    .join(' & '),
             },
         });
 

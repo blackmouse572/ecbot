@@ -3,6 +3,7 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { CustomerTagAssignmentGetResponseDto } from '../dtos/response/customer-tag-assignment.get.response.dto';
+import { ICustomerTagAssignmentActivity } from '../interfaces/customer-tag-assignment-activity.interface';
 import { CustomerTagAssignmentEntity } from '../repository/entities/customer-tag-assignment.entity';
 import { CustomerEntity } from '../repository/entities/customer.entity';
 import { CustomerTagEntity } from '../repository/entities/customer-tag.entity';
@@ -59,7 +60,7 @@ export class CustomerTagAssignmentService {
         tagId: string,
         workspaceId?: string,
         context?: ICustomerTagEventContext
-    ): Promise<CustomerTagAssignmentEntity> {
+    ): Promise<ICustomerTagAssignmentActivity> {
         // BOLA guard — both customer AND tag must live in the caller's
         // workspace when a workspaceId is provided. Collapse cross-workspace
         // to 404 like the rest of the module.
@@ -95,7 +96,11 @@ export class CustomerTagAssignmentService {
                 tagId
             );
         if (existing) {
-            return existing;
+            return {
+                assignment: existing,
+                customerName: customer.name,
+                tagName: tag.name,
+            };
         }
 
         // A removed assignment stays as a soft-deleted row, still covered by
@@ -121,7 +126,11 @@ export class CustomerTagAssignmentService {
                     customerId,
                     tagId
                 );
-            return restored ?? removed;
+            return {
+                assignment: restored ?? removed,
+                customerName: customer.name,
+                tagName: tag.name,
+            };
         }
 
         const assignment = new CustomerTagAssignmentEntity();
@@ -139,7 +148,13 @@ export class CustomerTagAssignmentService {
                         customerId,
                         tagId
                     );
-                if (winner) return winner;
+                if (winner) {
+                    return {
+                        assignment: winner,
+                        customerName: customer.name,
+                        tagName: tag.name,
+                    };
+                }
             }
             throw error;
         }
@@ -157,7 +172,11 @@ export class CustomerTagAssignmentService {
                 customerId,
                 tagId
             );
-        return reloaded ?? assignment;
+        return {
+            assignment: reloaded ?? assignment,
+            customerName: customer.name,
+            tagName: tag.name,
+        };
     }
 
     async remove(
@@ -165,7 +184,9 @@ export class CustomerTagAssignmentService {
         tagId: string,
         workspaceId?: string,
         context?: ICustomerTagEventContext
-    ): Promise<CustomerTagEntity | null> {
+    ): Promise<ICustomerTagAssignmentActivity> {
+        let customerName: string | undefined;
+
         // BOLA guard — ignore the request silently if the customer is not in
         // the caller's workspace.
         if (workspaceId) {
@@ -173,7 +194,8 @@ export class CustomerTagAssignmentService {
                 id: customerId,
                 workspace: workspaceId,
             } as any);
-            if (!customer) return null;
+            if (!customer) return { tag: null, customerName, removed: false };
+            customerName = customer.name;
         }
 
         const existing =
@@ -181,7 +203,7 @@ export class CustomerTagAssignmentService {
                 customerId,
                 tagId
             );
-        if (!existing) return null;
+        if (!existing) return { tag: null, customerName, removed: false };
 
         await this.customerTagAssignmentRepository.softDelete({
             id: existing.id,
@@ -198,7 +220,7 @@ export class CustomerTagAssignmentService {
                 context
             );
         }
-        return tag;
+        return { tag, customerName, removed: true };
     }
 
     /**

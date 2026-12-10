@@ -80,7 +80,11 @@ describe('CustomerTagAssignmentClientController', () => {
     });
 
     it('tags a customer and logs it as the creator', async () => {
-        mockAssignmentService.apply.mockResolvedValue({ id: 'a-1' });
+        mockAssignmentService.apply.mockResolvedValue({
+            assignment: { id: 'a-1' },
+            customerName: 'Lan Nguyen',
+            tagName: 'VIP',
+        });
         mockAssignmentService.mapGet.mockReturnValue({ id: 'a-1' });
 
         const result = await controller.apply(
@@ -99,15 +103,25 @@ describe('CustomerTagAssignmentClientController', () => {
         expect(
             mockActivityService.createByUserWithWorkspace
         ).toHaveBeenCalledWith(credential.createdBy, workspace, {
-            action: 'create',
+            action: 'update',
             subject: ENUM_POLICY_SUBJECT.CUSTOMER,
-            metadata: { id: 'a-1', name: 'tag-1' },
+            metadata: {
+                id: 'cust-1',
+                name: 'Lan Nguyen',
+                kind: 'tag_apply',
+                tagId: 'tag-1',
+                tagName: 'VIP',
+            },
         });
         expect(result).toEqual({ data: { id: 'a-1' } });
     });
 
     it('untags a customer and logs it as the creator', async () => {
-        mockAssignmentService.remove.mockResolvedValue({ name: 'VIP' });
+        mockAssignmentService.remove.mockResolvedValue({
+            tag: { name: 'VIP' },
+            customerName: 'Lan Nguyen',
+            removed: true,
+        });
 
         await controller.remove(workspace, credential, 'cust-1', 'tag-1');
 
@@ -120,9 +134,29 @@ describe('CustomerTagAssignmentClientController', () => {
         expect(
             mockActivityService.createByUserWithWorkspace
         ).toHaveBeenCalledWith(credential.createdBy, workspace, {
-            action: 'delete',
+            action: 'update',
             subject: ENUM_POLICY_SUBJECT.CUSTOMER,
-            metadata: { id: 'tag-1', name: 'VIP' },
+            metadata: {
+                id: 'cust-1',
+                name: 'Lan Nguyen',
+                kind: 'tag_remove',
+                tagId: 'tag-1',
+                tagName: 'VIP',
+            },
         });
+    });
+
+    it('logs nothing when the tag was already off the customer', async () => {
+        mockAssignmentService.remove.mockResolvedValue({
+            tag: null,
+            customerName: 'Lan Nguyen',
+            removed: false,
+        });
+
+        await controller.remove(workspace, credential, 'cust-1', 'tag-1');
+
+        expect(
+            mockActivityService.createByUserWithWorkspace
+        ).not.toHaveBeenCalled();
     });
 });

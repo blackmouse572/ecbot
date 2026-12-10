@@ -70,7 +70,7 @@ export class ChatbotToolClientController {
         @Param('toolId') toolId: string,
         @Body() dto: EnableOnChatbotRequestDto
     ): Promise<IResponse<DatabaseIdResponseDto>> {
-        const row = await this.chatbotToolService.enable(
+        const { row, toolName } = await this.chatbotToolService.enable(
             workspace.id,
             chatbotId,
             toolId,
@@ -82,7 +82,7 @@ export class ChatbotToolClientController {
             {
                 action: ENUM_ACTIVITY_ACTION.CHATBOT_TOOL_ENABLE,
                 subject: ENUM_POLICY_SUBJECT.TOOL,
-                metadata: { id: row.id, name: toolId },
+                metadata: { id: toolId, name: toolName, kind: 'tool' },
             }
         );
 
@@ -102,14 +102,18 @@ export class ChatbotToolClientController {
         @Param('chatbotId') chatbotId: string,
         @Param('toolId') toolId: string
     ): Promise<IResponse<DatabaseIdResponseDto>> {
-        await this.chatbotToolService.disable(workspace.id, chatbotId, toolId);
+        const { toolName } = await this.chatbotToolService.disable(
+            workspace.id,
+            chatbotId,
+            toolId
+        );
         await this.activityService.createByUserWithWorkspace(
             credential.createdBy,
             workspace,
             {
                 action: ENUM_ACTIVITY_ACTION.CHATBOT_TOOL_DISABLE,
                 subject: ENUM_POLICY_SUBJECT.TOOL,
-                metadata: { id: toolId, name: toolId },
+                metadata: { id: toolId, name: toolName, kind: 'tool' },
             }
         );
 

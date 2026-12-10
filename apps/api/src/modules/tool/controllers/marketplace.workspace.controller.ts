@@ -289,6 +289,7 @@ export class MarketplaceWorkspaceController {
                 metadata: {
                     id: tool.id,
                     name: draftDisplayName,
+                    kind: 'tool',
                 },
             });
 
@@ -401,6 +402,7 @@ export class MarketplaceWorkspaceController {
             metadata: {
                 id: tool.id,
                 name: tool.displayName,
+                kind: 'tool',
             },
         });
 

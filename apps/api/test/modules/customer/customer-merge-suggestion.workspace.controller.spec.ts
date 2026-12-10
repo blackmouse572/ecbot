@@ -178,6 +178,16 @@ describe('CustomerMergeSuggestionWorkspaceController', () => {
                 'ws-1'
             );
             expect(result.data).toEqual({ id: dismissed.id });
+            expect(
+                mockActivityService.createByUserWithWorkspace
+            ).toHaveBeenCalledWith(
+                user,
+                workspace,
+                expect.objectContaining({
+                    action: 'customer_merge_dismiss',
+                    metadata: expect.objectContaining({ name: 'A & B' }),
+                })
+            );
         });
     });
 

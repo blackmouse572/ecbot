@@ -130,14 +130,20 @@ export class ChatbotToolWorkspaceController {
         @Body() dto: EnableOnChatbotRequestDto,
         @AuthJwtPayload('user', UserParsePipe) user: UserEntity
     ): Promise<IResponse<DatabaseIdResponseDto>> {
-        const row = await this.svc.enable(ws.id, chatbotId, toolId, dto);
+        const { row, toolName } = await this.svc.enable(
+            ws.id,
+            chatbotId,
+            toolId,
+            dto
+        );
 
         await this.activityService.createByUserWithWorkspace(user, ws, {
             action: ENUM_ACTIVITY_ACTION.CHATBOT_TOOL_ENABLE,
             subject: ENUM_POLICY_SUBJECT.TOOL,
             metadata: {
-                id: row.id,
-                name: toolId,
+                id: toolId,
+                name: toolName,
+                kind: 'tool',
             },
         });
 
@@ -160,14 +166,15 @@ export class ChatbotToolWorkspaceController {
         @Param('toolId') toolId: string,
         @AuthJwtPayload('user', UserParsePipe) user: UserEntity
     ): Promise<IResponse<DatabaseIdResponseDto>> {
-        await this.svc.disable(ws.id, chatbotId, toolId);
+        const { toolName } = await this.svc.disable(ws.id, chatbotId, toolId);
 
         await this.activityService.createByUserWithWorkspace(user, ws, {
             action: ENUM_ACTIVITY_ACTION.CHATBOT_TOOL_DISABLE,
             subject: ENUM_POLICY_SUBJECT.TOOL,
             metadata: {
                 id: toolId,
-                name: toolId,
+                name: toolName,
+                kind: 'tool',
             },
         });
 
@@ -191,14 +198,20 @@ export class ChatbotToolWorkspaceController {
         @Body() dto: UpdateEnabledActionsRequestDto,
         @AuthJwtPayload('user', UserParsePipe) user: UserEntity
     ): Promise<IResponse<DatabaseIdResponseDto>> {
-        const row = await this.svc.updateActions(ws.id, chatbotId, toolId, dto);
+        const { row, toolName } = await this.svc.updateActions(
+            ws.id,
+            chatbotId,
+            toolId,
+            dto
+        );
 
         await this.activityService.createByUserWithWorkspace(user, ws, {
             action: ENUM_ACTIVITY_ACTION.UPDATE,
             subject: ENUM_POLICY_SUBJECT.TOOL,
             metadata: {
-                id: row.id,
-                name: toolId,
+                id: toolId,
+                name: toolName,
+                kind: 'tool',
             },
         });
 

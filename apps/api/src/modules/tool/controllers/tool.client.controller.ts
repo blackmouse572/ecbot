@@ -244,7 +244,11 @@ export class ToolClientController {
         await this.activityService.createByUserWithWorkspace(
             credential.createdBy,
             workspace,
-            { action, subject: ENUM_POLICY_SUBJECT.TOOL, metadata }
+            {
+                action,
+                subject: ENUM_POLICY_SUBJECT.TOOL,
+                metadata: { ...metadata, kind: 'tool' },
+            }
         );
     }
 }

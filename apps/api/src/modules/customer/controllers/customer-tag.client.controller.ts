@@ -150,7 +150,13 @@ export class CustomerTagClientController {
             {
                 action,
                 subject: ENUM_POLICY_SUBJECT.CUSTOMER,
-                metadata: { id: tag.id, name: tag.name },
+                metadata: {
+                    id: tag.id,
+                    name: tag.name,
+                    ...(action === ENUM_ACTIVITY_ACTION.DELETE
+                        ? { kind: 'tag_delete' }
+                        : {}),
+                },
             }
         );
     }

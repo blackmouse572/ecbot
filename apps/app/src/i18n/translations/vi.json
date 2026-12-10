@@ -1106,10 +1106,10 @@
       "delete": "đã xóa tài liệu {{name}}"
     },
     "tool": {
-      "startInstall": "đã bắt đầu cài đặt công cụ {{name}}",
-      "completeInstall": "đã cài đặt công cụ {{name}}",
-      "enable": "đã bật công cụ {{name}} cho agent",
-      "disable": "đã tắt công cụ {{name}} cho agent"
+      "startInstall": "đã bắt đầu cài đặt công cụ <link/>",
+      "completeInstall": "đã cài đặt công cụ <link/>",
+      "enable": "đã bật công cụ <link/> cho agent",
+      "disable": "đã tắt công cụ <link/> cho agent"
     },
     "role": {
       "active": "đã kích hoạt vai trò <link/>",
@@ -1119,9 +1119,15 @@
       "reset": "đã đặt lại API key {{name}}"
     },
     "customer": {
+      "unknown": "một khách hàng",
       "unmerge": "đã tách khách hàng {{name}}",
       "mergeConfirm": "đã xác nhận gộp khách hàng {{name}}",
       "mergeDismiss": "đã bỏ qua đề xuất gộp khách hàng {{name}}"
+    },
+    "customerTag": {
+      "apply": "đã gắn nhãn {{tag}} cho <link/>",
+      "remove": "đã gỡ nhãn {{tag}} khỏi <link/>",
+      "delete": "đã xóa nhãn {{name}}"
     },
     "conversation": {
       "create": "đã gửi tin nhắn cho <link/>",

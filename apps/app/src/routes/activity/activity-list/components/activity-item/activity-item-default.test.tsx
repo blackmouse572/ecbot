@@ -197,4 +197,132 @@ describe("ActivityItemDefault", () => {
     );
     await i18n.changeLanguage("en");
   });
+
+  // #754: tagging logged as CUSTOMER create/delete with the tag id as name.
+  it("says a tag was applied to the customer, with both names and a link", async () => {
+    const item = activity("CUSTOMER", "update", {
+      id: "c1",
+      name: "Lan Nguyen",
+      kind: "tag_apply",
+      tagName: "VIP",
+    });
+    const { container } = render(
+      <MemoryRouter>
+        <ActivityItemDefault item={item} />
+      </MemoryRouter>,
+    );
+    expect(container.textContent).toContain(
+      "Lan\u00a0tagged Lan Nguyen with VIP",
+    );
+    expect(
+      container.querySelector('a[href="/kunmart/customers/c1"]'),
+    ).not.toBeNull();
+
+    await i18n.changeLanguage("vi");
+    expect(renderItem(item)).toContain(
+      "Lan\u00a0đã gắn nhãn VIP cho Lan Nguyen",
+    );
+    await i18n.changeLanguage("en");
+  });
+
+  it("says a tag was removed from the customer", () => {
+    const item = activity("CUSTOMER", "delete", {
+      id: "c1",
+      name: "Lan Nguyen",
+      kind: "tag_remove",
+      tagName: "VIP",
+    });
+    const { container } = render(
+      <MemoryRouter>
+        <ActivityItemDefault item={item} />
+      </MemoryRouter>,
+    );
+    expect(container.textContent).toContain(
+      "Lan\u00a0removed tag VIP from Lan Nguyen",
+    );
+    expect(
+      container.querySelector('a[href="/kunmart/customers/c1"]'),
+    ).not.toBeNull();
+  });
+
+  it("says a tag itself was deleted, without linking a customer", () => {
+    const item = activity("CUSTOMER", "delete", {
+      id: "t1",
+      name: "VIP",
+      kind: "tag_delete",
+    });
+    const { container } = render(
+      <MemoryRouter>
+        <ActivityItemDefault item={item} />
+      </MemoryRouter>,
+    );
+    expect(container.textContent).toContain("Lan\u00a0deleted tag VIP");
+    expect(
+      container.querySelector('a[href^="/kunmart/customers/"]'),
+    ).toBeNull();
+  });
+
+  it("links a tool install to its marketplace page", () => {
+    const item = activity("TOOL", "tool_start_install", {
+      id: "kiotviet",
+      name: "KiotViet",
+    });
+    const { container } = render(
+      <MemoryRouter>
+        <ActivityItemDefault item={item} />
+      </MemoryRouter>,
+    );
+    expect(container.textContent).toContain(
+      "Lan\u00a0started installing tool KiotViet",
+    );
+    expect(
+      container.querySelector('a[href="/kunmart/tools/marketplace/kiotviet"]'),
+    ).not.toBeNull();
+  });
+
+  it("links an enabled tool to its detail page", () => {
+    const item = activity("TOOL", "chatbot_tool_enable", {
+      id: "tool-1",
+      name: "KiotViet",
+      kind: "tool",
+    });
+    const { container } = render(
+      <MemoryRouter>
+        <ActivityItemDefault item={item} />
+      </MemoryRouter>,
+    );
+    expect(container.textContent).toContain(
+      "Lan\u00a0enabled tool KiotViet for an agent",
+    );
+    expect(
+      container.querySelector('a[href="/kunmart/tools/tool-1"]'),
+    ).not.toBeNull();
+  });
+
+  // `TOOL:update` could carry a chat-tool row id on old rows; no kind, no link.
+  it("does not link a tool row whose id is not a tool id", () => {
+    const item = activity("TOOL", "update", {
+      id: "chatbot-tool-row-1",
+      name: "Orders",
+    });
+    const { container } = render(
+      <MemoryRouter>
+        <ActivityItemDefault item={item} />
+      </MemoryRouter>,
+    );
+    expect(container.textContent).toContain("Lan\u00a0updated Orders");
+    expect(container.querySelector('a[href^="/kunmart/tools/"]')).toBeNull();
+  });
+
+  // Old rows stored the customer/tag id as the name; never print a raw id.
+  it("says a customer instead of a raw id in a customer activity", () => {
+    expect(
+      renderItem(
+        activity("CUSTOMER", "delete", {
+          id: "c1",
+          name: "32b908a2-d449-49dc-a1f2-205fdc5abee2",
+        }),
+      ),
+    ).toContain("deleted a customer");
+  });
 });

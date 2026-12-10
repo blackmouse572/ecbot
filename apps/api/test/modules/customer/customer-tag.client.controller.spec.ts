@@ -145,7 +145,7 @@ describe('CustomerTagClientController', () => {
         ).toHaveBeenCalledWith(credential.createdBy, workspace, {
             action: 'delete',
             subject: ENUM_POLICY_SUBJECT.CUSTOMER,
-            metadata: { id: 'tag-1', name: 'VIP' },
+            metadata: { id: 'tag-1', name: 'VIP', kind: 'tag_delete' },
         });
     });
 

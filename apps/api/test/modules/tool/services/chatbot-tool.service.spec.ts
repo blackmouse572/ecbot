@@ -88,6 +88,7 @@ describe('ChatbotToolService', () => {
         it('creates a new ChatbotToolEntity when no row exists', async () => {
             mockToolRepo.findOneInWorkspace.mockResolvedValue({
                 id: 't-1',
+                displayName: 'Orders',
                 status: ENUM_TOOL_STATUS.ACTIVE,
             });
             mockChatbotToolRepo.findOneByChatbotAndTool.mockResolvedValue(null);
@@ -103,13 +104,15 @@ describe('ChatbotToolService', () => {
                 })
             );
             expect(mockEm.persistAndFlush).toHaveBeenCalled();
-            expect(result.enabled).toBe(true);
-            expect(result.enabledActions).toEqual(['a', 'b']);
+            expect(result.row?.enabled).toBe(true);
+            expect(result.row?.enabledActions).toEqual(['a', 'b']);
+            expect(result.toolName).toBe('Orders');
         });
 
         it('flips enabled back to true on existing disabled row; re-applies actions from dto', async () => {
             mockToolRepo.findOneInWorkspace.mockResolvedValue({
                 id: 't-1',
+                displayName: 'Orders',
                 status: ENUM_TOOL_STATUS.ACTIVE,
             });
             const existing = Object.assign(new ChatbotToolEntity(), {
@@ -124,8 +127,8 @@ describe('ChatbotToolService', () => {
                 enabledActions: ['new'],
             });
 
-            expect(result.enabled).toBe(true);
-            expect(result.enabledActions).toEqual(['new']);
+            expect(result.row?.enabled).toBe(true);
+            expect(result.row?.enabledActions).toEqual(['new']);
             expect(mockEm.flush).toHaveBeenCalled();
             expect(mockChatbotToolRepo.create).not.toHaveBeenCalled();
         });
@@ -133,6 +136,7 @@ describe('ChatbotToolService', () => {
         it('preserves existing enabledActions when dto.enabledActions is undefined', async () => {
             mockToolRepo.findOneInWorkspace.mockResolvedValue({
                 id: 't-1',
+                displayName: 'Orders',
                 status: ENUM_TOOL_STATUS.ACTIVE,
             });
             const existing = Object.assign(new ChatbotToolEntity(), {
@@ -145,8 +149,8 @@ describe('ChatbotToolService', () => {
 
             const result = await svc.enable('ws-1', 'cb-1', 't-1', {});
 
-            expect(result.enabled).toBe(true);
-            expect(result.enabledActions).toEqual(['preserved']);
+            expect(result.row?.enabled).toBe(true);
+            expect(result.row?.enabledActions).toEqual(['preserved']);
         });
 
         it("throws NotFound when tool doesn't exist in the workspace", async () => {
@@ -162,6 +166,7 @@ describe('ChatbotToolService', () => {
         it('removes the chatbot-tool row', async () => {
             mockToolRepo.findOneInWorkspace.mockResolvedValue({
                 id: 't-1',
+                displayName: 'Orders',
                 status: ENUM_TOOL_STATUS.ACTIVE,
             });
             const existing = Object.assign(new ChatbotToolEntity(), {
@@ -171,14 +176,16 @@ describe('ChatbotToolService', () => {
                 existing
             );
 
-            await svc.disable('ws-1', 'cb-1', 't-1');
+            const result = await svc.disable('ws-1', 'cb-1', 't-1');
 
             expect(mockEm.removeAndFlush).toHaveBeenCalledWith(existing);
+            expect(result.toolName).toBe('Orders');
         });
 
         it('throws NotFound when no row exists', async () => {
             mockToolRepo.findOneInWorkspace.mockResolvedValue({
                 id: 't-1',
+                displayName: 'Orders',
                 status: ENUM_TOOL_STATUS.ACTIVE,
             });
             mockChatbotToolRepo.findOneByChatbotAndTool.mockResolvedValue(null);
@@ -201,6 +208,7 @@ describe('ChatbotToolService', () => {
         it('replaces enabledActions on the existing row', async () => {
             mockToolRepo.findOneInWorkspace.mockResolvedValue({
                 id: 't-1',
+                displayName: 'Orders',
                 status: ENUM_TOOL_STATUS.ACTIVE,
             });
             const existing = Object.assign(new ChatbotToolEntity(), {
@@ -214,13 +222,14 @@ describe('ChatbotToolService', () => {
                 enabledActions: ['x', 'y'],
             });
 
-            expect(result.enabledActions).toEqual(['x', 'y']);
+            expect(result.row?.enabledActions).toEqual(['x', 'y']);
             expect(mockEm.flush).toHaveBeenCalled();
         });
 
         it('throws NotFound when no row exists', async () => {
             mockToolRepo.findOneInWorkspace.mockResolvedValue({
                 id: 't-1',
+                displayName: 'Orders',
                 status: ENUM_TOOL_STATUS.ACTIVE,
             });
             mockChatbotToolRepo.findOneByChatbotAndTool.mockResolvedValue(null);

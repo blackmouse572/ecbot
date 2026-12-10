@@ -1093,10 +1093,10 @@
       "delete": "deleted document {{name}}"
     },
     "tool": {
-      "startInstall": "started installing tool {{name}}",
-      "completeInstall": "installed tool {{name}}",
-      "enable": "enabled tool {{name}} for an agent",
-      "disable": "disabled tool {{name}} for an agent"
+      "startInstall": "started installing tool <link/>",
+      "completeInstall": "installed tool <link/>",
+      "enable": "enabled tool <link/> for an agent",
+      "disable": "disabled tool <link/> for an agent"
     },
     "role": {
       "active": "activated role <link/>",
@@ -1106,9 +1106,15 @@
       "reset": "reset API key {{name}}"
     },
     "customer": {
+      "unknown": "a customer",
       "unmerge": "unmerged customer {{name}}",
       "mergeConfirm": "confirmed merging customer {{name}}",
       "mergeDismiss": "dismissed the merge suggestion for customer {{name}}"
+    },
+    "customerTag": {
+      "apply": "tagged <link/> with {{tag}}",
+      "remove": "removed tag {{tag}} from <link/>",
+      "delete": "deleted tag {{name}}"
     },
     "conversation": {
       "create": "sent a message to <link/>",

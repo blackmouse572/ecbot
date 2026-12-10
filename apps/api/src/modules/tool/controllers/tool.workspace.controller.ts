@@ -265,7 +265,11 @@ export class ToolWorkspaceController {
         await this.activityService.createByUserWithWorkspace(user, workspace, {
             action: ENUM_ACTIVITY_ACTION.CREATE,
             subject: ENUM_POLICY_SUBJECT.TOOL,
-            metadata: { id: tool.id, name: tool.displayName },
+            metadata: {
+                id: tool.id,
+                name: tool.displayName,
+                kind: 'tool',
+            },
         });
         return { data: { id: tool.id } };
     }
@@ -295,7 +299,11 @@ export class ToolWorkspaceController {
         await this.activityService.createByUserWithWorkspace(user, workspace, {
             action: ENUM_ACTIVITY_ACTION.CREATE,
             subject: ENUM_POLICY_SUBJECT.TOOL,
-            metadata: { id: tool.id, name: tool.displayName },
+            metadata: {
+                id: tool.id,
+                name: tool.displayName,
+                kind: 'tool',
+            },
         });
         return { data: { id: tool.id } };
     }
@@ -327,7 +335,11 @@ export class ToolWorkspaceController {
         await this.activityService.createByUserWithWorkspace(user, workspace, {
             action: ENUM_ACTIVITY_ACTION.UPDATE,
             subject: ENUM_POLICY_SUBJECT.TOOL,
-            metadata: { id: tool.id, name: tool.displayName },
+            metadata: {
+                id: tool.id,
+                name: tool.displayName,
+                kind: 'tool',
+            },
         });
         return { data: { id: tool.id } };
     }
@@ -425,7 +437,11 @@ export class ToolWorkspaceController {
         await this.activityService.createByUserWithWorkspace(user, workspace, {
             action: ENUM_ACTIVITY_ACTION.DELETE,
             subject: ENUM_POLICY_SUBJECT.TOOL,
-            metadata: { id: toolId, name: tool.displayName },
+            metadata: {
+                id: toolId,
+                name: tool.displayName,
+                kind: 'tool',
+            },
         });
         return { data: { id: toolId } };
     }

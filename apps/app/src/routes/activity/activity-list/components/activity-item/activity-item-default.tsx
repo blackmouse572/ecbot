@@ -37,12 +37,16 @@ export function ActivityItemDefault({ item }: Props) {
         ? name
         : t("activities.conversation.unknownCustomer");
     }
-    return (
+    const name: string | undefined =
       metadata.name ??
       metadata.itemTitle ??
       metadata.knowledgeBaseName ??
-      undefined
-    );
+      undefined;
+    // Old customer rows stored the tag (or assignment) id as the name.
+    if (item.subject === "CUSTOMER" && name && PLATFORM_ID_PATTERN.test(name)) {
+      return t("activities.customer.unknown");
+    }
+    return name;
   };
 
   // Returns undefined when this subject/action has no detail page (or
@@ -68,6 +72,24 @@ export function ActivityItemDefault({ item }: Props) {
         // those yet, so they fall through to plain text below).
         return metadata.knowledgeBaseId && metadata.itemId
           ? `/${workspaceSlug}/${ROUTES.KnowledgeBase}/${metadata.knowledgeBaseId}/item/${metadata.itemId}`
+          : undefined;
+      case "CUSTOMER":
+        // Tag rows carry the customer id; merge rows carry a suggestion id,
+        // and old rows none at all.
+        return (metadata.kind === "tag_apply" ||
+          metadata.kind === "tag_remove") &&
+          metadata.id
+          ? `/${workspaceSlug}/${ROUTES.Customers}/${metadata.id}`
+          : undefined;
+      case "TOOL":
+        if (!metadata.id) return undefined;
+        if (item.action === "tool_start_install") {
+          return `/${workspaceSlug}/${ROUTES.Tools}/marketplace/${metadata.id}`;
+        }
+        // Only rows whose id is a tool id carry `kind`; older enable/disable
+        // and update-actions rows stored a chat-tool row id instead.
+        return metadata.kind === "tool"
+          ? `/${workspaceSlug}/${ROUTES.Tools}/${metadata.id}`
           : undefined;
       default:
         return undefined;
@@ -107,6 +129,11 @@ export function ActivityItemDefault({ item }: Props) {
   };
 
   const getMessage = (): ParseKeys => {
+    const metadata = (item.metadata as A) || {};
+    if (metadata.kind === "tag_apply") return "activities.customerTag.apply";
+    if (metadata.kind === "tag_remove") return "activities.customerTag.remove";
+    if (metadata.kind === "tag_delete") return "activities.customerTag.delete";
+
     const bySubject =
       ACTIVITY_SUBJECT_MESSAGE_MAP[`${item.subject}:${item.action}`];
     const byAction = ACTIVITY_MESSAGE_MAP[item.action];
@@ -146,7 +173,10 @@ export function ActivityItemDefault({ item }: Props) {
           &nbsp;
           <Trans
             i18nKey={getMessage() as A}
-            values={{ name: getDisplayName() }}
+            values={{
+              name: getDisplayName(),
+              tag: (item.metadata as A)?.tagName,
+            }}
             components={getComponents()}
           />
         </ActivityItem.Title>
