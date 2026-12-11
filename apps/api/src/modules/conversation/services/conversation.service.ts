@@ -700,6 +700,9 @@ export class ConversationService implements IConversationService {
         // Auto-escalation: turn the bot off and raise the alarm (handoffAt + notification).
         // This is what distinguishes an escalation from a quiet manual takeover.
         // It waits for staff, so it is open even if it was resolved before.
+        // Read before the update: the repository assigns the patch onto this
+        // same entity (identity map), so `handoffAt` is set right after it.
+        const firstEpisode = !conversation.handoffAt;
         const updated = await this.conversationRepository.updateEntity(
             { id: conversation.id },
             {
@@ -721,7 +724,7 @@ export class ConversationService implements IConversationService {
         // The dashboard's handoff rate counts these rows, one per episode: a
         // tag rule or guardrail can trigger again while `handoffAt` is still
         // set (staff clear it on resolve). Never fatal.
-        if (!conversation.handoffAt)
+        if (firstEpisode)
             await this.activityService
                 .createByBotWithWorkspace(workspaceId, {
                     action: ENUM_ACTIVITY_ACTION.CONVERSATION_HANDOFF,

@@ -110,7 +110,7 @@
     "nav": {
       "accessibility": {
         "title": "Điều hướng",
-        "description": "Di chuyển qua ứng dụng (như GPS cho năng suất của bạn! 🗺️)"
+        "description": "Di chuyển giữa các trang của ứng dụng"
       },
       "settings": {
         "header": "Cài đặt",
@@ -133,19 +133,19 @@
       },
       "dashboard": {
         "header": "Bảng điều khiển",
-        "description": "Trung tâm chỉ huy của bạn - xem thống kê như một ông chủ thực thụ! 📊"
+        "description": "Xem số liệu và hoạt động gần đây"
       },
       "activity": {
         "header": "Nhật ký hoạt động",
-        "description": "Xem chuyện gì đã xảy ra khi bạn vắng mặt (spoiler: đều tốt cả!)"
+        "description": "Xem các hoạt động gần đây"
       },
       "members": {
         "header": "Đội ngũ",
-        "description": "Xem tất cả thành viên - đội ngũ mơ ước của bạn! ✨"
+        "description": "Xem thành viên trong workspace"
       },
       "roles": {
         "header": "Vai trò",
-        "description": "Quản lý vai trò trong không gian làm việc (ai cũng đặc biệt cả!)"
+        "description": "Quản lý vai trò trong workspace"
       },
       "marketing": {
         "title": "Tiếp thị",
@@ -394,10 +394,10 @@
   },
   "dashboard": {
     "title": "Bảng điều khiển",
-    "subtitle": "Xin chào! Bạn đã sẵn sàng để chinh phục hôm nay chưa? 🚀",
+    "subtitle": "Xin chào, đây là tình hình hôm nay",
     "welcome": "Chào mừng quay trở lại",
     "overview": {
-      "title": "Tổng quan (sống như là một cuốn tiểu thuyết)",
+      "title": "Tổng quan",
       "workspace": {
         "title": "Không gian làm việc",
         "totalMembers": "Tổng số thành viên",
@@ -406,14 +406,14 @@
       },
       "recent": {
         "title": "Hoạt động gần đây",
-        "noActivity": "Chưa có hoạt động nào... Thời gian để bắt đầu làm việc! 💪",
+        "noActivity": "Chưa có hoạt động nào",
         "showAll": "Xem tất cả hoạt động"
       }
     },
     "quickActions": {
-      "title": "Hành động nhanh (cho những người bận rộn)",
+      "title": "Hành động nhanh",
       "createWorkspace": "Tạo không gian làm việc mới",
-      "inviteMembers": "Mời thành viên (càng đông càng vui!)",
+      "inviteMembers": "Mời thành viên",
       "viewProjects": "Xem các dự án"
     },
     "analytics": {
@@ -636,7 +636,7 @@
       "description": "Nhập mã tham gia mà chủ không gian làm việc gửi cho bạn.",
       "tabs": {
         "join": "Tìm không gian làm việc",
-        "success": "Thành công! 🎊",
+        "success": "Thành công",
         "confirm": "Xác nhận"
       },
       "fields": {
@@ -667,12 +667,12 @@
   },
   "join": {
     "loading": {
-      "title": "Đang tham gia không gian làm việc... ⏳",
-      "description": "Vui lòng chờ trong khi chúng tôi xử lý yêu cầu của bạn. Tốt đẹp đang đến!"
+      "title": "Đang tham gia không gian làm việc...",
+      "description": "Vui lòng chờ trong giây lát."
     },
     "success": {
-      "title": "Chào mừng bạn đến với đội! 🎉",
-      "description": "Chúc mừng! Bạn đã tham gia không gian làm việc thành công. Hãy bắt đầu làm việc nhóm thôi!"
+      "title": "Bạn đã tham gia không gian làm việc",
+      "description": "Giờ bạn có thể xem hội thoại và khách hàng cùng cả đội."
     },
     "actions": {
       "switchAccount": "Đăng nhập bằng tài khoản khác"
@@ -703,7 +703,7 @@
         "deleteChannelDescription": "Hủy liên kết kênh này sẽ xóa luôn toàn bộ hội thoại và tin nhắn của kênh. Thông tin khách hàng vẫn được giữ lại. Hành động này không thể hoàn tác.",
         "confirmButton": "Hủy liên kết"
       },
-      "success": "Đã hủy liên kết tài khoản thành công! 👋",
+      "success": "Đã hủy liên kết tài khoản",
       "error": "Không thể hủy liên kết tài khoản. Hãy thử lại nhé!"
     },
     "link": {
@@ -714,7 +714,7 @@
       "invalidState": "Không thể xác minh yêu cầu liên kết này. Vui lòng thử liên kết tài khoản lại nhé!",
       "callbackDone": "Bạn có thể đóng cửa sổ này và quay lại Ecbot.",
       "success": {
-        "title": "Liên kết tài khoản thành công! 🎊",
+        "title": "Đã liên kết tài khoản",
         "description": "Tài khoản của bạn đã được liên kết thành công.",
         "emptyPages": "Không có trang nào được liên kết. Hãy thêm một vài trang để bắt đầu!",
         "failed": "Không kết nối được",
@@ -864,8 +864,8 @@
     },
     "edit": {
       "title": "Chỉnh sửa tài khoản",
-      "description": "Chỉnh sửa thông tin tài khoản (tùy ý sáng tạo!)",
-      "success": "Tài khoản đã được cập nhật thành công! ✨"
+      "description": "Chỉnh sửa thông tin tài khoản",
+      "success": "Đã cập nhật tài khoản"
     },
     "details": {
       "statuses": {
@@ -1165,13 +1165,13 @@
       "title": "Tải lên tệp CSV",
       "description": "Thông qua nhập khẩu, bạn có thể thêm mới hoặc cập nhật {{object}}. Để cập nhật {{object}} đã tồn tại, bạn cần sử dụng ID hiện có. Chúng tôi sẽ hỏi trước khi làm bất cứ điều gì!",
       "importFiles": "Nhập tệp",
-      "importFilesDesc": "Kéo và thả tệp vào đây hoặc nhấn để tải lên (dễ như ăn bánh!)",
-      "itemCreated": "Các mục sẽ được tạo mới ✨",
-      "itemUpdated": "Các mục sẽ được cập nhật 🔄"
+      "importFilesDesc": "Kéo và thả tệp vào đây hoặc nhấn để tải lên",
+      "itemCreated": "Các mục sẽ được tạo mới",
+      "itemUpdated": "Các mục sẽ được cập nhật"
     },
     "template": {
-      "title": "Không chắc về danh sách? 🤷",
-      "description": "Tải về mẫu bên dưới để đảm bảo bạn đang sử dụng đúng định dạng (chúng tôi đã chuẩn bị sẵn!)."
+      "title": "Chưa chắc về định dạng?",
+      "description": "Tải mẫu bên dưới để dùng đúng định dạng."
     }
   },
   "accounts-proxies": {
@@ -1393,7 +1393,7 @@
           "description": "Bạn có chắc chắn muốn xóa \"{{name}}\" không? Hành động này không thể hoàn tác.",
           "confirmButton": "Xóa agent"
         },
-        "success": "Đã xóa agent thành công! 👋",
+        "success": "Đã xóa agent",
         "error": "Không thể xóa agent. Hãy thử lại nhé!"
       },
       "title": "Chat bot",
@@ -1465,12 +1465,12 @@
       "generalKnowledgePlaceholder": "Agent nên biết gì về cửa hàng của bạn?",
       "linkAccounts": "Liên kết tài khoản",
       "select": "Chọn",
-      "noAccountsAvailable": "Không có tài khoản nào (hãy tạo một vài cái!)",
+      "noAccountsAvailable": "Chưa có tài khoản nào",
       "save": "Lưu",
       "cancel": "Hủy",
       "error": "Không thể cập nhật agent. Hãy thử lại!",
-      "success": "Cập nhật agent thành công! 🎉",
-      "loading": "Đang tải agent... ⏳"
+      "success": "Đã cập nhật agent",
+      "loading": "Đang tải agent..."
     },
     "details": {
       "linkedAccounts": "Tài khoản liên kết",
@@ -1579,8 +1579,8 @@
         "title": "Xóa tệp RAG",
         "description": "Bạn có chắc chắn muốn xóa {{count}} tệp RAG? Hành động này không thể hoàn tác.",
         "confirmText": "Xóa",
-        "loading": "Đang xóa {{count}} tệp RAG... 🗑️",
-        "success": "Đã xóa {{count}} tệp RAG thành công! 👋",
+        "loading": "Đang xóa {{count}} tệp RAG...",
+        "success": "Đã xóa {{count}} tệp RAG",
         "error": "Không thể xóa tệp RAG. Vui lòng thử lại.",
         "button": "Xóa ({{count}})"
       },
