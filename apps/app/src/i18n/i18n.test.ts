@@ -28,9 +28,7 @@ describe("i18n", () => {
     ["en", en],
     ["vi", vi],
   ])("%s.json has no emoji", (_, messages) => {
-    expect(JSON.stringify(messages)).not.toMatch(
-      /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u,
-    );
+    expect(JSON.stringify(messages)).not.toMatch(/\p{Extended_Pictographic}/u);
   });
 });
 

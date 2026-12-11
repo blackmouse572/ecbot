@@ -397,7 +397,7 @@
     "subtitle": "Xin chào, đây là tình hình hôm nay",
     "welcome": "Chào mừng quay trở lại",
     "overview": {
-      "title": "Tổng quan (sống như là một cuốn tiểu thuyết)",
+      "title": "Tổng quan",
       "workspace": {
         "title": "Không gian làm việc",
         "totalMembers": "Tổng số thành viên",
@@ -411,7 +411,7 @@
       }
     },
     "quickActions": {
-      "title": "Hành động nhanh (cho những người bận rộn)",
+      "title": "Hành động nhanh",
       "createWorkspace": "Tạo không gian làm việc mới",
       "inviteMembers": "Mời thành viên",
       "viewProjects": "Xem các dự án"
@@ -667,12 +667,12 @@
   },
   "join": {
     "loading": {
-      "title": "Đang tham gia không gian làm việc... ⏳",
-      "description": "Vui lòng chờ trong khi chúng tôi xử lý yêu cầu của bạn. Tốt đẹp đang đến!"
+      "title": "Đang tham gia không gian làm việc...",
+      "description": "Vui lòng chờ trong giây lát."
     },
     "success": {
-      "title": "Bạn đã tham gia workspace",
-      "description": "Chúc mừng! Bạn đã tham gia không gian làm việc thành công. Hãy bắt đầu làm việc nhóm thôi!"
+      "title": "Bạn đã tham gia không gian làm việc",
+      "description": "Giờ bạn có thể xem hội thoại và khách hàng cùng cả đội."
     },
     "actions": {
       "switchAccount": "Đăng nhập bằng tài khoản khác"
@@ -1470,7 +1470,7 @@
       "cancel": "Hủy",
       "error": "Không thể cập nhật agent. Hãy thử lại!",
       "success": "Đã cập nhật agent",
-      "loading": "Đang tải agent... ⏳"
+      "loading": "Đang tải agent..."
     },
     "details": {
       "linkedAccounts": "Tài khoản liên kết",
@@ -1579,8 +1579,8 @@
         "title": "Xóa tệp RAG",
         "description": "Bạn có chắc chắn muốn xóa {{count}} tệp RAG? Hành động này không thể hoàn tác.",
         "confirmText": "Xóa",
-        "loading": "Đang xóa {{count}} tài liệu...",
-        "success": "Đã xóa {{count}} tài liệu",
+        "loading": "Đang xóa {{count}} tệp RAG...",
+        "success": "Đã xóa {{count}} tệp RAG",
         "error": "Không thể xóa tệp RAG. Vui lòng thử lại.",
         "button": "Xóa ({{count}})"
       },
