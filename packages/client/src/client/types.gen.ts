@@ -1507,16 +1507,6 @@ export type OrderItemRequestDto = {
     unitPrice?: number | null;
 };
 
-export type OrderSystemDraftRequestDto = {
-    items: Array<OrderItemRequestDto>;
-    /**
-     * Total the customer agreed to, in minor units
-     */
-    total?: number;
-    note?: string;
-    conversationId?: string;
-};
-
 export type FollowupScheduleRequestDto = {
     [key: string]: unknown;
 };
@@ -13363,79 +13353,6 @@ export type CustomerMarketingSystemControllerSetPermissionV1Data = {
 export type CustomerMarketingSystemControllerSetPermissionV1Responses = {
     200: unknown;
 };
-
-export type OrderSystemControllerDraftV1Data = {
-    body: OrderSystemDraftRequestDto;
-    headers?: {
-        /**
-         * Custom language header
-         */
-        'x-custom-lang'?: string;
-    };
-    path: {
-        customerId: string;
-    };
-    query?: never;
-    url: '/api/v1/system/customers/{customerId}/orders/draft';
-};
-
-export type OrderSystemControllerDraftV1Errors = {
-    /**
-     * 401
-     */
-    401: (ResponseDto & {
-        message?: unknown;
-        statusCode?: number;
-    }) | (ResponseDto & {
-        message?: unknown;
-        statusCode?: number;
-    }) | (ResponseDto & {
-        message?: unknown;
-        statusCode?: number;
-    }) | (ResponseDto & {
-        message?: unknown;
-        statusCode?: number;
-    }) | (ResponseDto & {
-        message?: unknown;
-        statusCode?: number;
-    });
-    /**
-     * 408
-     */
-    408: ResponseDto & {
-        message?: unknown;
-        statusCode?: number;
-    };
-    /**
-     * 422
-     */
-    422: ResponseDto & {
-        message?: unknown;
-        statusCode?: number;
-    };
-    /**
-     * 500
-     */
-    500: ResponseDto & {
-        message?: unknown;
-        statusCode?: number;
-    };
-};
-
-export type OrderSystemControllerDraftV1Error = OrderSystemControllerDraftV1Errors[keyof OrderSystemControllerDraftV1Errors];
-
-export type OrderSystemControllerDraftV1Responses = {
-    /**
-     * 200
-     */
-    200: ResponseDto & {
-        message?: unknown;
-        statusCode?: number;
-        data?: OrderGetResponseDto;
-    };
-};
-
-export type OrderSystemControllerDraftV1Response = OrderSystemControllerDraftV1Responses[keyof OrderSystemControllerDraftV1Responses];
 
 export type FollowupSystemControllerListV1Data = {
     body?: never;

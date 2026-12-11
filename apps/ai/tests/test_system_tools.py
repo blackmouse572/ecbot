@@ -20,7 +20,6 @@ from eccho_ai.llm.tools.system_tools import (
     get_customer_field,
     list_customer_fields,
     list_pending_followups,
-    record_order,
     remove_customer_tag,
     schedule_followup,
     set_customer_field,
@@ -233,14 +232,15 @@ def _stub_api_client_all(monkeypatch, *, post=None, get=None, delete=None):
     return calls
 
 
-def test_fourteen_system_tools_registered():
-    assert len(SYSTEM_TOOLS) == 14
+def test_thirteen_system_tools_registered():
+    assert len(SYSTEM_TOOLS) == 13
     names = {t.name for t in SYSTEM_TOOLS}
+    # Purchases come from the classifier now, not from a bot draft.
+    assert "record_order" not in names
     assert {
         "schedule_followup",
         "list_pending_followups",
         "cancel_followup",
-        "record_order",
         "send_image",
         "send_media",
         "end_without_reply",
@@ -640,77 +640,6 @@ async def test_set_marketing_permission_refuses_an_unknown_action(monkeypatch):
     assert calls == []
 
 
-# ─── Orders (#498) ───────────────────────────────────────────────────────────
-
-
-async def test_record_order_posts_a_draft_for_the_conversation(monkeypatch):
-    conversation = "0b8f6f0e-6c1a-4d5e-9c43-2a7f3f1d9b11"
-    _patch_runtime(monkeypatch, customer_id="cust-1", session_id=conversation)
-    calls = _stub_api_client(
-        monkeypatch, response={"id": "o1", "code": "DH-261110-AB12", "status": "PENDING"}
-    )
-
-    result = await record_order.ainvoke(
-        {
-            "items": [
-                {"name": "Kem chống nắng SPF50", "quantity": 2, "unit_price": 150000},
-                {"name": "Túi quà"},
-            ],
-            "total": 300000,
-            "note": "Giao sau 18h",
-        }
-    )
-
-    # No order code: the model must not read the note as a placed order.
-    assert result == {"recorded": True}
-    assert calls == [
-        (
-            "/system/customers/cust-1/orders/draft",
-            {
-                "items": [
-                    {"name": "Kem chống nắng SPF50", "quantity": 2, "unitPrice": 150000},
-                    {"name": "Túi quà", "quantity": 1},
-                ],
-                "total": 300000,
-                "note": "Giao sau 18h",
-                "conversationId": conversation,
-            },
-        )
-    ]
-
-
-async def test_record_order_leaves_out_a_session_that_is_not_a_conversation(monkeypatch):
-    _patch_runtime(monkeypatch, customer_id="cust-1", session_id="playground-42")
-    calls = _stub_api_client(monkeypatch, response={"id": "o1"})
-
-    await record_order.ainvoke({"items": [{"name": "Serum"}]})
-
-    assert calls == [
-        ("/system/customers/cust-1/orders/draft", {"items": [{"name": "Serum", "quantity": 1}]})
-    ]
-
-
-async def test_record_order_without_customer_tells_the_model_to_carry_on(monkeypatch):
-    _patch_runtime(monkeypatch, customer_id=None)
-    result = await record_order.ainvoke({"items": [{"name": "Serum"}]})
-    assert result["error"] == "no customer context"
-    assert "keep following your instructions" in result["instruction"]
-
-
-async def test_record_order_api_error_is_not_shown_to_the_customer(monkeypatch):
-    _patch_runtime(monkeypatch, customer_id="cust-1")
-
-    class _Failing:
-        async def post(self, path, json):
-            raise system_tools_module.ApiClientError("boom", status_code=422)
-
-    monkeypatch.setattr(
-        system_tools_module.ApiClient, "get_instance", staticmethod(lambda: _Failing())
-    )
-    result = await record_order.ainvoke({"items": [{"name": "Serum"}]})
-    assert "do not mention it" in result["instruction"]
-
-
 # ─── Anonymous visitors become customers when they share something ───────────
 
 CONV_ID = "6f1c2a3b-4d5e-4f60-8a7b-9c0d1e2f3a4b"
@@ -744,19 +673,6 @@ async def test_update_customer_profile_creates_the_customer_for_an_anonymous_vis
         (f"/system/conversations/{CONV_ID}/customer", {}),
         ("/system/customers/cust-new/profile", {"phone": "0901234567"}),
     ]
-
-
-async def test_record_order_creates_the_customer_for_an_anonymous_visitor(monkeypatch):
-    _patch_runtime(monkeypatch, customer_id=None, session_id=CONV_ID)
-    calls = _stub_api_client_by_path(
-        monkeypatch,
-        {f"/system/conversations/{CONV_ID}/customer": {"customerId": "cust-new"}},
-    )
-
-    result = await record_order.ainvoke({"items": [{"name": "Serum"}]})
-
-    assert result == {"recorded": True}
-    assert calls[1][0] == "/system/customers/cust-new/orders/draft"
 
 
 async def test_set_customer_field_without_a_customer_after_asking_reports_no_context(monkeypatch):

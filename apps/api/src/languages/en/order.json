@@ -30,8 +30,5 @@
             "duplicate": "A product group with this name already exists.",
             "imageKeyInvalid": "This photo was not uploaded for this product group."
         }
-    },
-    "system": {
-        "draft": "Order noted for staff to confirm."
     }
 }

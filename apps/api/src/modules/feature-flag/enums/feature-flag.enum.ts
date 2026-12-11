@@ -1,6 +1,6 @@
 /** Feature flag keys. The values are the flag keys a provider (PostHog) uses. */
 export enum ENUM_FEATURE_FLAG {
-    /** Đơn hàng: orders, product groups, order import, the record_order tool. */
+    /** Đơn hàng: orders, product groups, order import. */
     ORDERS = 'orders',
     /** Nguồn khách: tracked links, their stats and first-source attribution. */
     CUSTOMER_SOURCES = 'customer-sources',

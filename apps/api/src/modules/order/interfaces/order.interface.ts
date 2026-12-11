@@ -55,14 +55,6 @@ export interface IOrderCreateOptions {
     refreshCycles?: boolean;
 }
 
-/** An order the bot noted in chat, as the AI service sends it. */
-export interface IOrderChatDraft {
-    items: IOrderItemInput[];
-    total?: number;
-    note?: string;
-    conversationId?: string;
-}
-
 /** One CSV row after the operator mapped the columns. */
 export interface IOrderImportRow {
     code?: string;

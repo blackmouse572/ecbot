@@ -40,7 +40,6 @@ class Case:
     agent_type: str
     profile: dict[str, Any]
     extra_instructions: str | None
-    orders: bool
     tags: tuple[Tag, ...]
     customer: dict[str, Any]
     history: tuple[tuple[str, str], ...]  # (role, content) as apps/api sends it
@@ -121,7 +120,6 @@ def load_cases(directory: Path = SCENARIOS_DIR) -> list[Case]:
                         agent_type=agent["type"],
                         profile={**agent[lang], **(_pick(raw.get("profile"), lang) or {})},
                         extra_instructions=_pick(agent.get("extra_instructions"), lang),
-                        orders=bool(raw.get("orders", agent.get("orders", False))),
                         tags=tuple(Tag(**t) for t in (_pick(raw.get("tags"), lang) or agent["tags"][lang])),
                         customer={**(_pick(raw.get("customer"), lang) or {})},
                         history=_history(raw.get("history", []), lang),
