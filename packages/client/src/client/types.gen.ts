@@ -1466,47 +1466,6 @@ export type CustomerMarketingSystemPermissionRequestDto = {
     } | null;
 };
 
-export type OrderItemGetResponseDto = {
-    id: string;
-    name: string;
-    productGroupId?: string | null;
-    productGroupName?: string | null;
-    quantity: number;
-    unitPrice?: number | null;
-};
-
-export type OrderGetResponseDto = {
-    id: string;
-    code: string;
-    customerId: string;
-    customerName?: string | null;
-    customerPhone?: string | null;
-    /**
-     * Minor units
-     */
-    total: number;
-    currency: string;
-    status: 'PENDING' | 'CONFIRMED' | 'CANCELLED';
-    source: 'CHAT' | 'MANUAL' | 'IMPORT';
-    orderedAt: string;
-    confirmedAt?: string | null;
-    note?: string | null;
-    conversationId?: string | null;
-    items: Array<OrderItemGetResponseDto>;
-    createdAt: string;
-    updatedAt?: string;
-};
-
-export type OrderItemRequestDto = {
-    name: string;
-    productGroupId?: string | null;
-    quantity: number;
-    /**
-     * Price of one unit in minor units
-     */
-    unitPrice?: number | null;
-};
-
 export type FollowupScheduleRequestDto = {
     [key: string]: unknown;
 };
@@ -7509,6 +7468,37 @@ export type TrackedLinkUpdateRequestDto = {
     status?: 'ACTIVE' | 'STOPPED';
 };
 
+export type OrderItemGetResponseDto = {
+    id: string;
+    name: string;
+    productGroupId?: string | null;
+    productGroupName?: string | null;
+    quantity: number;
+    unitPrice?: number | null;
+};
+
+export type OrderGetResponseDto = {
+    id: string;
+    code: string;
+    customerId: string;
+    customerName?: string | null;
+    customerPhone?: string | null;
+    /**
+     * Minor units
+     */
+    total: number;
+    currency: string;
+    status: 'PENDING' | 'CONFIRMED' | 'CANCELLED';
+    source: 'CHAT' | 'MANUAL' | 'IMPORT';
+    orderedAt: string;
+    confirmedAt?: string | null;
+    note?: string | null;
+    conversationId?: string | null;
+    items: Array<OrderItemGetResponseDto>;
+    createdAt: string;
+    updatedAt?: string;
+};
+
 export type OrderSummaryResponseDto = {
     confirmedOrders: number;
     /**
@@ -7516,6 +7506,16 @@ export type OrderSummaryResponseDto = {
      */
     totalSpent: number;
     lastOrderedAt?: string | null;
+};
+
+export type OrderItemRequestDto = {
+    name: string;
+    productGroupId?: string | null;
+    quantity: number;
+    /**
+     * Price of one unit in minor units
+     */
+    unitPrice?: number | null;
 };
 
 export type OrderCreateRequestDto = {
