@@ -31,12 +31,17 @@ class ClassifierProductGroup(BaseModel):
 
 
 class ClassifierToolCall(BaseModel):
-    """A tool call that succeeded in the conversation, as apps/api sends it."""
+    """A tool call in the conversation, as apps/api sends it."""
 
     name: str = Field(..., description="The tool action's name, e.g. create_reservation.")
     input: str = Field(default="", description="The arguments as JSON, cut short.")
-    output: str = Field(default="", description="What the tool returned, cut short.")
+    output: str = Field(
+        default="",
+        description="What the tool returned, or its error when it failed, cut short.",
+    )
     ts: str = Field(..., description="ISO-8601 timestamp.")
+    # An older apps/api sends only calls that succeeded, with no status.
+    status: Literal["success", "error", "timeout"] = "success"
 
 
 class ClassifyRequest(BaseModel):
@@ -75,7 +80,7 @@ class ClassifyRequest(BaseModel):
     )
     tool_calls: list[ClassifierToolCall] = Field(
         default_factory=list,
-        description="Oldest-first tool calls that succeeded in this conversation.",
+        description="Oldest-first tool calls in this conversation, failed ones included.",
     )
 
 
@@ -125,9 +130,9 @@ class Purchase(BaseModel):
     )
 
 
-class PossiblePurchase(BaseModel):
-    """A sale the customer closed in chat with no tool placing it. Staff
-    confirm it before it counts as a purchase."""
+class ChatPurchase(BaseModel):
+    """A sale the customer closed in chat with no tool placing it. A sure one
+    counts as bought; staff confirm one that is not."""
 
     message_index: int = Field(
         ..., description="The #number of the customer message that closes the sale."
@@ -142,6 +147,10 @@ class PossiblePurchase(BaseModel):
     product_group: str = Field(
         default="",
         description="Exact name from the product groups list, or empty.",
+    )
+    sure: bool = Field(
+        default=False,
+        description="True when the customer clearly bought; false when staff should check.",
     )
 
 
@@ -168,7 +177,7 @@ class ClassifyResponse(BaseModel):
         default_factory=list,
         description="Tool calls that placed a booking or an order for the customer.",
     )
-    possible_purchase: PossiblePurchase | None = Field(
+    chat_purchase: ChatPurchase | None = Field(
         default=None,
         description="A sale the customer closed in chat with no tool placing it, or null.",
     )
@@ -204,14 +213,14 @@ class ClassifyResponse(BaseModel):
                 continue
         return kept
 
-    @field_validator("possible_purchase", mode="before")
+    @field_validator("chat_purchase", mode="before")
     @classmethod
-    def _drop_malformed_possible_purchase(cls, value: object) -> object:
+    def _drop_malformed_chat_purchase(cls, value: object) -> object:
         # A wrong one costs only itself, not the rest of the answer.
-        if value is None or isinstance(value, PossiblePurchase):
+        if value is None or isinstance(value, ChatPurchase):
             return value
         try:
-            return PossiblePurchase.model_validate(value)
+            return ChatPurchase.model_validate(value)
         except ValidationError:
             return None
 
@@ -224,8 +233,8 @@ class MarketingSignalResult(MarketingSignal):
     product_group_id: str | None = None
 
 
-class PossiblePurchaseResult(PossiblePurchase):
-    """A checked possible purchase, with the product group's id for apps/api."""
+class ChatPurchaseResult(ChatPurchase):
+    """A checked chat purchase, with the product group's id for apps/api."""
 
     product_group_id: str | None = None
 
@@ -235,7 +244,7 @@ class ClassifyResult(ClassifyResponse):
     apps/api to meter. Kept off `ClassifyResponse` so the LLM never sees it."""
 
     marketing_signals: list[MarketingSignalResult] = Field(default_factory=list)
-    possible_purchase: PossiblePurchaseResult | None = None
+    chat_purchase: ChatPurchaseResult | None = None
     # The customer was unhappy in a message: apps/api sends them no nudge.
     customer_upset: bool = False
     usage: TokenUsage | None = None

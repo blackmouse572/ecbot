@@ -286,21 +286,23 @@ describe('OrderService', () => {
         });
     });
 
-    // The classifier read a tool call that placed a booking or an order: the
-    // customer moves to Mua 1 lần without staff confirming anything.
-    describe('recordPossiblePurchase', () => {
-        const possible = {
+    // The classifier read a sale the customer closed in chat with no tool: a
+    // sure one counts as bought, an unsure one waits for staff.
+    describe('recordChatPurchase', () => {
+        const unsure = {
             conversationId: 'conv-1',
             summary: 'Kem chống nắng x2',
             quote: 'ok chị lấy 2 tuýp nha em',
             productGroupId: 'g1',
             orderedAt: new Date('2026-12-10T12:05:00Z'),
+            sure: false,
         };
+        const sure = { ...unsure, sure: true };
 
-        it('keeps a PENDING chat order for staff to confirm', async () => {
+        it('keeps an unsure sale as a PENDING chat order for staff', async () => {
             orderRepository.findOne.mockResolvedValue(null);
 
-            await service.recordPossiblePurchase('c1', possible);
+            await service.recordChatPurchase('c1', unsure);
 
             expect(orderRepository.findOne).toHaveBeenCalledWith(
                 expect.objectContaining({
@@ -315,7 +317,7 @@ describe('OrderService', () => {
                     status: ENUM_ORDER_STATUS.PENDING,
                     source: ENUM_ORDER_SOURCE.CHAT,
                     conversationId: 'conv-1',
-                    orderedAt: possible.orderedAt,
+                    orderedAt: unsure.orderedAt,
                     note: 'ok chị lấy 2 tuýp nha em',
                 })
             );
@@ -326,33 +328,57 @@ describe('OrderService', () => {
                     quantity: 1,
                 }),
             ]);
-            // It is not a purchase until staff confirm it.
             expect(
                 customerMarketingService.onOrderConfirmed
             ).not.toHaveBeenCalled();
             expect(customerMarketingService.setStage).not.toHaveBeenCalled();
         });
 
+        it('records a sure sale as bought without staff', async () => {
+            orderRepository.findOne.mockResolvedValue(null);
+
+            const created = await service.recordChatPurchase('c1', sure);
+
+            expect(created?.status).toBe(ENUM_ORDER_STATUS.CONFIRMED);
+            expect(
+                customerMarketingService.onOrderConfirmed
+            ).toHaveBeenCalled();
+        });
+
+        it('confirms the pending one when a later read is sure', async () => {
+            orderRepository.findOne.mockResolvedValue(order());
+
+            const confirmed = await service.recordChatPurchase('c1', sure);
+
+            expect(orderRepository.create).not.toHaveBeenCalled();
+            expect(confirmed?.status).toBe(ENUM_ORDER_STATUS.CONFIRMED);
+        });
+
         it.each([
-            ['a pending one', ENUM_ORDER_STATUS.PENDING],
-            ['a confirmed one', ENUM_ORDER_STATUS.CONFIRMED],
-            ['one staff turned down', ENUM_ORDER_STATUS.CANCELLED],
-        ])(
-            'adds nothing when the conversation already has %s',
-            async (_label, status) => {
-                orderRepository.findOne.mockResolvedValue(order({ status }));
+            [
+                'an unsure read of a pending one',
+                ENUM_ORDER_STATUS.PENDING,
+                unsure,
+            ],
+            ['a confirmed one', ENUM_ORDER_STATUS.CONFIRMED, sure],
+            ['one staff turned down', ENUM_ORDER_STATUS.CANCELLED, sure],
+        ])('changes nothing for %s', async (_label, status, purchase) => {
+            orderRepository.findOne.mockResolvedValue(order({ status }));
 
-                await service.recordPossiblePurchase('c1', possible);
+            await service.recordChatPurchase('c1', purchase);
 
-                expect(orderRepository.create).not.toHaveBeenCalled();
-            }
-        );
+            expect(orderRepository.create).not.toHaveBeenCalled();
+            expect(orderRepository.save).not.toHaveBeenCalled();
+            expect(
+                customerMarketingService.onOrderConfirmed
+            ).not.toHaveBeenCalled();
+        });
 
         it("matches the group by name when the given one is not the shop's", async () => {
             orderRepository.findOne.mockResolvedValue(null);
 
-            await service.recordPossiblePurchase('c1', {
-                ...possible,
+            await service.recordChatPurchase('c1', {
+                ...unsure,
                 productGroupId: 'g9',
             });
             expect(
@@ -360,8 +386,8 @@ describe('OrderService', () => {
             ).toBe('g1');
 
             orderRepository.create.mockClear();
-            await service.recordPossiblePurchase('c1', {
-                ...possible,
+            await service.recordChatPurchase('c1', {
+                ...unsure,
                 summary: 'Serum B5',
                 productGroupId: null,
             });
@@ -373,17 +399,19 @@ describe('OrderService', () => {
         it('adds nothing for an unknown customer or an empty summary', async () => {
             orderRepository.findOne.mockResolvedValue(null);
 
-            await service.recordPossiblePurchase('c1', {
-                ...possible,
+            await service.recordChatPurchase('c1', {
+                ...unsure,
                 summary: '  ',
             });
             customerRepository.findOne.mockResolvedValue(null);
-            await service.recordPossiblePurchase('c9', possible);
+            await service.recordChatPurchase('c9', unsure);
 
             expect(orderRepository.create).not.toHaveBeenCalled();
         });
     });
 
+    // The classifier read a tool call that placed a booking or an order: the
+    // customer moves to Mua 1 lần without staff confirming anything.
     describe('recordToolPurchase', () => {
         const purchase = {
             conversationId: 'conv-1',

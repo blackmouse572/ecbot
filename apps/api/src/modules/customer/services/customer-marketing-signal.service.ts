@@ -1,6 +1,7 @@
 import { ProductGroupRepository } from '@app/modules/order/repository/repositories/product-group.repository';
 import { OrderService } from '@app/modules/order/services/order.service';
 import { ToolInvocationRepository } from '@app/modules/tool/repository/repositories/tool-invocation.repository';
+import { ENUM_TOOL_INVOCATION_STATUS } from '@app/modules/tool/enums/tool-invocation-status.enum';
 import { Injectable, Logger } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import {
@@ -17,7 +18,7 @@ import {
     ICustomerClassifierToolCall,
     ICustomerMarketingSignal,
     ICustomerPurchaseSignal,
-    ICustomerPossiblePurchaseSignal,
+    ICustomerChatPurchaseSignal,
     ICustomerMarketingSignalProductGroup,
     ICustomerMarketingSignalTarget,
 } from '../interfaces/customer-marketing-signal.interface';
@@ -28,11 +29,20 @@ import { CustomerProductMarketingService } from './customer-product-marketing.se
 
 const DAY_MS = 86_400_000;
 
-// The classifier reads the newest successful tool calls, cut short: enough
-// to see a booking code and its status.
-const TOOL_CALLS_MAX = 20;
-const TOOL_CALL_INPUT_MAX_LEN = 500;
-const TOOL_CALL_OUTPUT_MAX_LEN = 1000;
+// The classifier reads the newest tool calls, failed ones marked, cut short:
+// long enough to see the order or booking details the bot saw.
+const TOOL_CALLS_MAX = 30;
+const TOOL_CALL_INPUT_MAX_LEN = 1000;
+const TOOL_CALL_OUTPUT_MAX_LEN = 4000;
+
+const TOOL_CALL_STATUS: Record<
+    ENUM_TOOL_INVOCATION_STATUS,
+    ICustomerClassifierToolCall['status']
+> = {
+    SUCCESS: 'success',
+    ERROR: 'error',
+    TIMEOUT: 'timeout',
+};
 
 // Written in this order: an intent is kept once per message and product
 // group, so a price question must land before interest in the same group.
@@ -64,28 +74,37 @@ export class CustomerMarketingSignalService {
         private readonly moduleRef: ModuleRef
     ) {}
 
-    /** The newest tool calls that succeeded in a conversation, oldest first. */
+    /**
+     * The newest tool calls in a conversation, oldest first. A failed call
+     * goes too, with its error as the output, so the classifier knows a
+     * sale the bot tried to place did not go through.
+     */
     async listToolCalls(
         conversationId: string
     ): Promise<ICustomerClassifierToolCall[]> {
-        const rows =
-            await this.toolInvocationRepository.findSuccessfulByConversation(
-                conversationId,
-                TOOL_CALLS_MAX
-            );
-        return rows.reverse().map(row => ({
-            id: row.id,
-            createdAt: row.createdAt,
-            name: row.actionName ?? '',
-            input: JSON.stringify(row.inputArgs ?? {}).slice(
-                0,
-                TOOL_CALL_INPUT_MAX_LEN
-            ),
-            output: this.toolOutputText(row.outputResult).slice(
-                0,
-                TOOL_CALL_OUTPUT_MAX_LEN
-            ),
-        }));
+        const rows = await this.toolInvocationRepository.findByConversation(
+            conversationId,
+            TOOL_CALLS_MAX
+        );
+        return rows.reverse().map(row => {
+            const status = TOOL_CALL_STATUS[row.status] ?? 'error';
+            const output =
+                status === 'success'
+                    ? this.toolOutputText(row.outputResult)
+                    : (row.errorMessage ??
+                      this.toolOutputText(row.outputResult));
+            return {
+                id: row.id,
+                createdAt: row.createdAt,
+                name: row.actionName ?? '',
+                input: JSON.stringify(row.inputArgs ?? {}).slice(
+                    0,
+                    TOOL_CALL_INPUT_MAX_LEN
+                ),
+                output: output.slice(0, TOOL_CALL_OUTPUT_MAX_LEN),
+                status,
+            };
+        });
     }
 
     /**
@@ -105,7 +124,8 @@ export class CustomerMarketingSignalService {
         let applied = 0;
         for (const purchase of purchases) {
             const call = toolCalls[purchase.tool_call_index];
-            if (!call) continue;
+            // A failed call placed nothing.
+            if (!call || call.status !== 'success') continue;
             try {
                 await orderService.recordToolPurchase(customerId, {
                     conversationId,
@@ -125,34 +145,36 @@ export class CustomerMarketingSignalService {
     }
 
     /**
-     * Keeps a sale the customer closed in chat as a possible purchase for
-     * staff to confirm. Returns whether one was added; a failure is logged.
+     * Records a sale the customer closed in chat: bought when the classifier
+     * is sure, pending for staff when not. Returns whether an order was
+     * added or confirmed; a failure is logged.
      */
-    async applyPossiblePurchase(
+    async applyChatPurchase(
         target: ICustomerMarketingSignalTarget,
-        possible: ICustomerPossiblePurchaseSignal | null | undefined
+        purchase: ICustomerChatPurchaseSignal | null | undefined
     ): Promise<boolean> {
-        if (!possible) return false;
-        const message = target.messages[possible.message_index];
+        if (!purchase) return false;
+        const message = target.messages[purchase.message_index];
         if (!message) return false;
         const orderService = this.moduleRef.get(OrderService, {
             strict: false,
         });
         try {
-            const order = await orderService.recordPossiblePurchase(
+            const order = await orderService.recordChatPurchase(
                 target.customerId,
                 {
                     conversationId: target.conversationId,
-                    summary: possible.summary ?? possible.quote ?? '',
-                    quote: possible.quote,
-                    productGroupId: possible.product_group_id ?? null,
+                    summary: purchase.summary ?? purchase.quote ?? '',
+                    quote: purchase.quote,
+                    productGroupId: purchase.product_group_id ?? null,
                     orderedAt: message.dateSent,
+                    sure: purchase.sure === true,
                 }
             );
             return !!order;
         } catch (error: unknown) {
             this.logger.warn(
-                `possible purchase from message ${message.id} failed ` +
+                `chat purchase from message ${message.id} failed ` +
                     `customer=${target.customerId}: ${(error as Error).message}`
             );
             return false;

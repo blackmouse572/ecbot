@@ -101,7 +101,7 @@ export interface IOrderToolPurchase {
 }
 
 /** A sale the customer closed in chat with no tool, as the classifier read it. */
-export interface IOrderPossiblePurchase {
+export interface IOrderChatPurchase {
     conversationId: string;
     /** What the customer bought, in the conversation's language. */
     summary: string;
@@ -111,4 +111,6 @@ export interface IOrderPossiblePurchase {
     productGroupId?: string | null;
     /** When the customer sent that message. */
     orderedAt: Date;
+    /** The classifier is sure: it counts as bought without staff. */
+    sure: boolean;
 }

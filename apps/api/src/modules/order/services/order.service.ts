@@ -32,7 +32,7 @@ import {
     IOrderCreate,
     IOrderCreateOptions,
     IOrderItemInput,
-    IOrderPossiblePurchase,
+    IOrderChatPurchase,
     IOrderUpdate,
 } from '../interfaces/order.interface';
 import { OrderEntity } from '../repository/entities/order.entity';
@@ -152,14 +152,14 @@ export class OrderService {
 
     /**
      * The classifier read a customer message that closes a sale in chat with
-     * no tool placing it ("ok chị lấy 2 hộp"). It stays PENDING, shown as a
-     * possible purchase, until staff confirm it, so it never counts as a
-     * purchase on its own. One per conversation: when the conversation
-     * already has an order, even one staff turned down, nothing is added.
+     * no tool placing it ("ok chị lấy 2 hộp"). A sure one is recorded as
+     * bought; an unsure one stays PENDING for staff to confirm. One order per
+     * conversation: a pending one is confirmed by a later sure read, and a
+     * confirmed one or one staff turned down is left alone.
      */
-    async recordPossiblePurchase(
+    async recordChatPurchase(
         customerId: string,
-        purchase: IOrderPossiblePurchase
+        purchase: IOrderChatPurchase
     ): Promise<OrderEntity | null> {
         const name = purchase.summary.trim();
         if (!name) return null;
@@ -175,7 +175,12 @@ export class OrderService {
             conversationId: purchase.conversationId,
             deletedAt: null,
         });
-        if (existing) return null;
+        if (existing) {
+            return purchase.sure &&
+                existing.status === ENUM_ORDER_STATUS.PENDING
+                ? this.markConfirmed(existing)
+                : null;
+        }
 
         const groups = await this.productGroupService.findAll(workspaceId, {});
         const group =
@@ -187,7 +192,9 @@ export class OrderService {
             orderedAt: purchase.orderedAt,
             note: purchase.quote?.trim() || undefined,
             conversationId: purchase.conversationId,
-            status: ENUM_ORDER_STATUS.PENDING,
+            status: purchase.sure
+                ? ENUM_ORDER_STATUS.CONFIRMED
+                : ENUM_ORDER_STATUS.PENDING,
             source: ENUM_ORDER_SOURCE.CHAT,
         });
     }

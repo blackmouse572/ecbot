@@ -2,9 +2,10 @@ import { CustomerMarketingSignalService } from '../../../src/modules/customer/se
 import { OrderService } from '../../../src/modules/order/services/order.service';
 
 // A sale the customer closed in chat with no tool placing it ("ok chị lấy 2
-// hộp") becomes a possible purchase: a PENDING order staff confirm.
-describe('CustomerMarketingSignalService possible purchase', () => {
-    const orderService = { recordPossiblePurchase: jest.fn() };
+// hộp") becomes an order: bought when the classifier is sure, pending for
+// staff when not.
+describe('CustomerMarketingSignalService chat purchase', () => {
+    const orderService = { recordChatPurchase: jest.fn() };
     const moduleRef = {
         get: jest.fn((token: unknown) =>
             token === OrderService ? orderService : undefined
@@ -33,50 +34,59 @@ describe('CustomerMarketingSignalService possible purchase', () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
-        orderService.recordPossiblePurchase.mockResolvedValue({ id: 'o1' });
+        orderService.recordChatPurchase.mockResolvedValue({ id: 'o1' });
     });
 
     it('records it as of the customer message', async () => {
-        const recorded = await service.applyPossiblePurchase(target, {
+        const recorded = await service.applyChatPurchase(target, {
             message_index: 1,
             quote: 'ok chị lấy 2 hộp nha em',
             summary: 'Serum B5 x2',
             product_group: 'Serum',
             product_group_id: 'pg-serum',
+            sure: true,
         });
 
         expect(recorded).toBe(true);
-        expect(orderService.recordPossiblePurchase).toHaveBeenCalledWith(
+        expect(orderService.recordChatPurchase).toHaveBeenCalledWith('cust-1', {
+            conversationId: 'conv-1',
+            summary: 'Serum B5 x2',
+            quote: 'ok chị lấy 2 hộp nha em',
+            productGroupId: 'pg-serum',
+            orderedAt: sentAt,
+            sure: true,
+        });
+    });
+
+    it('treats a missing sure as unsure', async () => {
+        await service.applyChatPurchase(target, {
+            message_index: 1,
+            summary: 'Serum B5 x2',
+        });
+
+        expect(orderService.recordChatPurchase).toHaveBeenCalledWith(
             'cust-1',
-            {
-                conversationId: 'conv-1',
-                summary: 'Serum B5 x2',
-                quote: 'ok chị lấy 2 hộp nha em',
-                productGroupId: 'pg-serum',
-                orderedAt: sentAt,
-            }
+            expect.objectContaining({ sure: false })
         );
     });
 
     it('records nothing without one or when it points at no message', async () => {
-        expect(await service.applyPossiblePurchase(target, null)).toBe(false);
-        expect(await service.applyPossiblePurchase(target, undefined)).toBe(
-            false
-        );
+        expect(await service.applyChatPurchase(target, null)).toBe(false);
+        expect(await service.applyChatPurchase(target, undefined)).toBe(false);
         expect(
-            await service.applyPossiblePurchase(target, {
+            await service.applyChatPurchase(target, {
                 message_index: 5,
                 summary: 'x',
             })
         ).toBe(false);
-        expect(orderService.recordPossiblePurchase).not.toHaveBeenCalled();
+        expect(orderService.recordChatPurchase).not.toHaveBeenCalled();
     });
 
     it('says nothing was recorded when the conversation already had an order', async () => {
-        orderService.recordPossiblePurchase.mockResolvedValue(null);
+        orderService.recordChatPurchase.mockResolvedValue(null);
 
         expect(
-            await service.applyPossiblePurchase(target, {
+            await service.applyChatPurchase(target, {
                 message_index: 1,
                 summary: 'Serum B5 x2',
             })
@@ -84,12 +94,10 @@ describe('CustomerMarketingSignalService possible purchase', () => {
     });
 
     it('logs a failure and carries on', async () => {
-        orderService.recordPossiblePurchase.mockRejectedValue(
-            new Error('boom')
-        );
+        orderService.recordChatPurchase.mockRejectedValue(new Error('boom'));
 
         expect(
-            await service.applyPossiblePurchase(target, {
+            await service.applyChatPurchase(target, {
                 message_index: 1,
                 summary: 'Serum B5 x2',
             })

@@ -2,9 +2,9 @@
 
 Many shops sell in the chat itself: the customer says "ok chị lấy 2 hộp",
 sends an address or says they paid, and no tool places the order. The
-classifier points at that customer message, and apps/api keeps it as a
-possible purchase for staff to confirm with one tap. It never counts as a
-purchase on its own.
+classifier points at that customer message and says whether it is sure.
+apps/api records a sure sale as bought, and keeps an unsure one for staff to
+confirm with one tap.
 """
 
 from __future__ import annotations
@@ -15,8 +15,8 @@ import pytest
 
 from eccho_ai.modules.customer import routers as customer_router_module
 from eccho_ai.modules.customer.models import (
+    ChatPurchase,
     ClassifyResponse,
-    PossiblePurchase,
     Purchase,
 )
 
@@ -62,31 +62,41 @@ BODY = {
 }
 
 
-async def _possible(async_client, body: dict[str, Any] = BODY) -> dict[str, Any] | None:
+async def _found(async_client, body: dict[str, Any] = BODY) -> dict[str, Any] | None:
     resp = await async_client.post("/api/customer/classify", json=body)
     assert resp.status_code == 200
-    return resp.json()["data"]["possible_purchase"]
+    return resp.json()["data"]["chat_purchase"]
 
 
 async def test_a_customer_taking_the_product_comes_back_with_its_group(async_client, answer):
     answer(
         ClassifyResponse(
-            possible_purchase=PossiblePurchase(
+            chat_purchase=ChatPurchase(
                 message_index=2,
                 quote="ok chị lấy 2 hộp nha em",
                 summary="Serum B5 x2",
                 product_group="serum",
+                sure=True,
             )
         )
     )
 
-    assert await _possible(async_client) == {
+    assert await _found(async_client) == {
         "message_index": 2,
+        "sure": True,
         "quote": "ok chị lấy 2 hộp nha em",
         "summary": "Serum B5 x2",
         "product_group": "Serum",
         "product_group_id": "pg-serum",
     }
+
+
+async def test_not_sure_unless_the_model_says_so(async_client, answer):
+    answer(ClassifyResponse(chat_purchase=ChatPurchase(message_index=2, summary="x")))
+
+    found = await _found(async_client)
+    assert found is not None
+    assert found["sure"] is False
 
 
 async def test_it_must_point_at_a_customer_message(async_client, answer):
@@ -95,31 +105,31 @@ async def test_it_must_point_at_a_customer_message(async_client, answer):
     for index in (1, 7, -1):
         answer(
             ClassifyResponse(
-                possible_purchase=PossiblePurchase(message_index=index, summary="x")
+                chat_purchase=ChatPurchase(message_index=index, summary="x")
             )
         )
-        assert await _possible(async_client) is None
+        assert await _found(async_client) is None
 
 
 async def test_an_unknown_group_is_left_empty(async_client, answer):
     answer(
         ClassifyResponse(
-            possible_purchase=PossiblePurchase(
+            chat_purchase=ChatPurchase(
                 message_index=2, summary="Serum B5 x2", product_group="Kem dưỡng"
             )
         )
     )
 
-    found = await _possible(async_client)
+    found = await _found(async_client)
     assert found is not None
     assert found["product_group"] == ""
     assert found["product_group_id"] is None
 
 
 async def test_empty_quote_and_summary_fall_back_to_the_message(async_client, answer):
-    answer(ClassifyResponse(possible_purchase=PossiblePurchase(message_index=2)))
+    answer(ClassifyResponse(chat_purchase=ChatPurchase(message_index=2)))
 
-    found = await _possible(async_client)
+    found = await _found(async_client)
     assert found is not None
     assert found["quote"] == "ok chị lấy 2 hộp nha em"
     assert found["summary"] == "ok chị lấy 2 hộp nha em"
@@ -128,19 +138,19 @@ async def test_empty_quote_and_summary_fall_back_to_the_message(async_client, an
 async def test_quote_and_summary_are_capped(async_client, answer):
     answer(
         ClassifyResponse(
-            possible_purchase=PossiblePurchase(
+            chat_purchase=ChatPurchase(
                 message_index=2, quote="q" * 400, summary="  " + "s" * 300
             )
         )
     )
 
-    found = await _possible(async_client)
+    found = await _found(async_client)
     assert found is not None
     assert found["quote"] == "q" * 200
     assert found["summary"] == "s" * 120
 
 
-async def test_a_sale_a_tool_placed_is_not_also_a_possible_purchase(async_client, answer):
+async def test_a_sale_a_tool_placed_is_not_also_a_chat_purchase(async_client, answer):
     # The tool call already records it as bought.
     body = {
         **BODY,
@@ -156,30 +166,31 @@ async def test_a_sale_a_tool_placed_is_not_also_a_possible_purchase(async_client
     answer(
         ClassifyResponse(
             purchases=[Purchase(tool_call_index=0, code="DH-12", summary="Serum B5 x2")],
-            possible_purchase=PossiblePurchase(message_index=2, summary="Serum B5 x2"),
+            chat_purchase=ChatPurchase(message_index=2, summary="Serum B5 x2"),
         )
     )
 
-    assert await _possible(async_client, body) is None
+    assert await _found(async_client, body) is None
 
 
 async def test_none_by_default(async_client, answer):
     answer(ClassifyResponse())
 
-    assert await _possible(async_client) is None
+    assert await _found(async_client) is None
 
 
-def test_a_malformed_possible_purchase_costs_only_itself():
+def test_a_malformed_chat_purchase_costs_only_itself():
     resp = ClassifyResponse.model_validate(
-        {"profile_summary": "x", "possible_purchase": {"summary": "no index"}}
+        {"profile_summary": "x", "chat_purchase": {"summary": "no index"}}
     )
 
     assert resp.profile_summary == "x"
-    assert resp.possible_purchase is None
+    assert resp.chat_purchase is None
 
 
 def test_system_prompt_asks_for_sales_closed_in_chat():
     prompt = customer_router_module.SYSTEM_PROMPT
 
-    assert "`possible_purchase`" in prompt
+    assert "`chat_purchase`" in prompt
+    assert "`sure`" in prompt
     assert "[user]" in prompt

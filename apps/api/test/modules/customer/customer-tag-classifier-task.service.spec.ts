@@ -47,7 +47,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         apply: jest.fn(),
         listToolCalls: jest.fn(),
         applyPurchases: jest.fn(),
-        applyPossiblePurchase: jest.fn(),
+        applyChatPurchase: jest.fn(),
     };
     const httpService = { post: jest.fn() };
     const configService = {
@@ -108,7 +108,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         marketingSignalService.apply.mockResolvedValue(0);
         marketingSignalService.listToolCalls.mockResolvedValue([]);
         marketingSignalService.applyPurchases.mockResolvedValue(0);
-        marketingSignalService.applyPossiblePurchase.mockResolvedValue(false);
+        marketingSignalService.applyChatPurchase.mockResolvedValue(false);
         nudge.consider.mockResolvedValue(null);
         httpService.post.mockReturnValue(
             classifierResponse({
@@ -255,6 +255,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
                 name: 'create_reservation',
                 input: '{"partySize":10}',
                 output: '{"code":"MOC-WNF5"}',
+                status: 'error',
             },
         ];
         marketingSignalService.listToolCalls.mockResolvedValue(toolCalls);
@@ -275,6 +276,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
                 input: '{"partySize":10}',
                 output: '{"code":"MOC-WNF5"}',
                 ts: ranAt.toISOString(),
+                status: 'error',
             },
         ]);
         expect(marketingSignalService.applyPurchases).toHaveBeenCalledWith(
@@ -296,24 +298,22 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         );
     });
 
-    // A sale closed in chat with no tool: a possible purchase staff confirm.
-    it('keeps a sale the customer closed in chat as a possible purchase', async () => {
-        const possible = {
+    // A sale closed in chat with no tool becomes an order.
+    it('records a sale the customer closed in chat', async () => {
+        const chatPurchase = {
             message_index: 0,
             quote: 'ok chị lấy 2 hộp',
             summary: 'Serum B5 x2',
             product_group_id: 'pg-serum',
         };
         httpService.post.mockReturnValue(
-            classifierResponse({ possible_purchase: possible })
+            classifierResponse({ chat_purchase: chatPurchase })
         );
-        marketingSignalService.applyPossiblePurchase.mockResolvedValue(true);
+        marketingSignalService.applyChatPurchase.mockResolvedValue(true);
 
         await service.handle(dto() as any, 0);
 
-        expect(
-            marketingSignalService.applyPossiblePurchase
-        ).toHaveBeenCalledWith(
+        expect(marketingSignalService.applyChatPurchase).toHaveBeenCalledWith(
             expect.objectContaining({
                 customerId: 'cust-1',
                 conversationId: 'conv-1',
@@ -321,7 +321,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
                     expect.objectContaining({ dateSent: expect.any(Date) }),
                 ],
             }),
-            possible
+            chatPurchase
         );
         // The customer bought, so no "still thinking about it?" nudge.
         expect(nudge.consider).toHaveBeenCalledWith(
@@ -329,12 +329,13 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         );
     });
 
-    it('keeps no possible purchase when an older AI service returns none', async () => {
+    it('records no chat purchase when an older AI service returns none', async () => {
         await service.handle(dto() as any, 0);
 
-        expect(
-            marketingSignalService.applyPossiblePurchase
-        ).toHaveBeenCalledWith(expect.anything(), null);
+        expect(marketingSignalService.applyChatPurchase).toHaveBeenCalledWith(
+            expect.anything(),
+            null
+        );
         expect(nudge.consider).toHaveBeenCalledWith(
             expect.objectContaining({ purchases: 0 })
         );

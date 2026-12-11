@@ -26,7 +26,7 @@ import {
     ICustomerMarketingSignal,
     ICustomerMarketingSignalProductGroup,
     ICustomerPurchaseSignal,
-    ICustomerPossiblePurchaseSignal,
+    ICustomerChatPurchaseSignal,
 } from '../interfaces/customer-marketing-signal.interface';
 import { getInternalAuthHeader } from '@app/common/utils/gcp-id-token.util';
 import { getInternalTokenHeader } from '@app/common/utils/ai-internal-headers.util';
@@ -63,7 +63,7 @@ interface IClassifierResponse {
     profile_summary?: string;
     marketing_signals?: ICustomerMarketingSignal[];
     purchases?: ICustomerPurchaseSignal[];
-    possible_purchase?: ICustomerPossiblePurchaseSignal | null;
+    chat_purchase?: ICustomerChatPurchaseSignal | null;
     followup_hour?: number | null;
     customer_upset?: boolean;
     usage?: unknown;
@@ -258,6 +258,7 @@ export class CustomerTagClassifierTaskService {
                 input: call.input,
                 output: call.output,
                 ts: call.createdAt.toISOString(),
+                status: call.status,
             })),
         });
         await this.recordUsage(workspaceId, chatbot.id, conversationId, result);
@@ -350,11 +351,12 @@ export class CustomerTagClassifierTaskService {
             toolCalls,
             result.purchases ?? []
         );
-        // A sale closed in chat with no tool: staff confirm it.
-        const possible =
-            await this.marketingSignalService.applyPossiblePurchase(
+        // A sale closed in chat with no tool: bought when the classifier is
+        // sure, pending for staff when not.
+        const chatPurchase =
+            await this.marketingSignalService.applyChatPurchase(
                 target,
-                result.possible_purchase ?? null
+                result.chat_purchase ?? null
             );
         const nudge = await this.considerNudge({
             conversationId,
@@ -367,13 +369,13 @@ export class CustomerTagClassifierTaskService {
             })),
             followupHour: result.followup_hour ?? null,
             customerUpset: result.customer_upset ?? false,
-            purchases: purchases + (possible ? 1 : 0),
+            purchases: purchases + (chatPurchase ? 1 : 0),
         });
 
         this.logger.log(
             `classify done conv=${conversationId} customer=${customerId} ` +
                 `+${(result.tags_to_add ?? []).length}/-${(result.tags_to_remove ?? []).length} ` +
-                `summary=${summary ? 'yes' : 'no'} signals=${signals} purchases=${purchases} possible=${possible ? 'yes' : 'no'} ` +
+                `summary=${summary ? 'yes' : 'no'} signals=${signals} purchases=${purchases} chat=${chatPurchase ? 'yes' : 'no'} ` +
                 `nudge=${nudge ?? 'none'}`
         );
     }
