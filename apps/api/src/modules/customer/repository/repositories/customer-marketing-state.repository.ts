@@ -31,6 +31,29 @@ export class CustomerMarketingStateRepository extends DatabaseRepository<Custome
         });
     }
 
+    /**
+     * When we last started a message to this customer ourselves: a delivered
+     * follow-up or nudge (any of their conversations) or a sent offer.
+     */
+    async lastProactiveContactAt(customerId: string): Promise<Date | null> {
+        const [row]: { at: Date | string | null }[] = await this.em
+            .getConnection()
+            .execute(
+                `SELECT GREATEST(
+                    (SELECT MAX(f.fired_at) FROM followups f
+                        JOIN conversations c ON c.id = f.conversation_id
+                        JOIN contact_points cp ON cp.id = c.contact_point_id
+                        WHERE cp.customer_id = ? AND f.status = 'COMPLETED'
+                            AND f.deleted_at IS NULL),
+                    (SELECT MAX(m.sent_at) FROM marketing_messages m
+                        WHERE m.customer_id = ? AND m.status = 'SENT'
+                            AND m.deleted_at IS NULL)
+                ) AS at`,
+                [customerId, customerId]
+            );
+        return row?.at ? new Date(row.at) : null;
+    }
+
     /** Counts per tracked link, by each customer's first source. Merged-away
      *  customers count once, under the customer they were merged into. */
     async statsByFirstSource(

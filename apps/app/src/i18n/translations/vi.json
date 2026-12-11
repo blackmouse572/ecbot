@@ -1656,7 +1656,8 @@
         "replies_paused": "Kênh đang tạm dừng trả lời",
         "customer_replied": "Khách đã nhắn trước",
         "customer_stopped": "Khách đã dừng nhận tin",
-        "customer_hostile": "Khách khó chịu"
+        "customer_hostile": "Khách khó chịu",
+        "contacted_today": "Khách đã nhận tin khác trong ngày"
       },
       "openChat": "Mở chat"
     }
@@ -4322,7 +4323,8 @@
       "OPTED_OUT": "đã dừng nhận tin",
       "SEND_OFF": "đã tắt tự gửi",
       "ACCOUNT_BLOCKED": "đã chặn trang",
-      "SEND_HOURS_ENDED": "hết giờ gửi trong ngày"
+      "SEND_HOURS_ENDED": "hết giờ gửi trong ngày",
+      "CONTACTED_TODAY": "đã nhận tin nhắc khác trong ngày"
     },
     "send": {
       "notFoundTitle": "Không có việc này",

@@ -359,7 +359,10 @@ describe('FollowupService', () => {
     describe('a nudge to a customer who asked the price', () => {
         const createdAt = new Date('2026-12-08T03:30:00Z');
 
-        function fireNudge(latestInboundId: string) {
+        function fireNudge(
+            latestInboundId: string,
+            lastContactAt: Date | null = null
+        ) {
             const rows = [
                 followupRow({
                     id: 'f-nudge',
@@ -391,7 +394,11 @@ describe('FollowupService', () => {
                 {
                     get: jest.fn((token: unknown) =>
                         token === CustomerMarketingStateRepository
-                            ? { findByCustomer: async () => null }
+                            ? {
+                                  findByCustomer: async () => null,
+                                  lastProactiveContactAt: async () =>
+                                      lastContactAt,
+                              }
                             : conversationService
                     ),
                 } as any,
@@ -433,6 +440,36 @@ describe('FollowupService', () => {
 
             expect(deliver).toHaveBeenCalled();
         });
+
+        it('is held back when we already messaged them in the last 20 hours', async () => {
+            const { service, recordOutcome, deliver } = fireNudge(
+                'm-1',
+                new Date(Date.now() - 19 * 3_600_000)
+            );
+
+            await service.fire({ ...jobData, followupId: 'f-nudge' });
+
+            expect(recordOutcome).toHaveBeenCalledWith(
+                expect.objectContaining({ id: 'f-nudge' }),
+                'conv-1',
+                {
+                    status: ENUM_FOLLOWUP_STATUS.SKIPPED,
+                    outcomeReason: ENUM_FOLLOWUP_SKIP_REASON.CONTACTED_TODAY,
+                }
+            );
+            expect(deliver).not.toHaveBeenCalled();
+        });
+
+        it('goes out once 20 hours have passed since our last message', async () => {
+            const { service, deliver } = fireNudge(
+                'm-1',
+                new Date(Date.now() - 21 * 3_600_000)
+            );
+
+            await service.fire({ ...jobData, followupId: 'f-nudge' });
+
+            expect(deliver).toHaveBeenCalled();
+        });
     });
 
     describe('a customer who does not want messages from us', () => {
@@ -452,12 +489,15 @@ describe('FollowupService', () => {
                 }),
             };
             const findByCustomer = jest.fn().mockResolvedValue(state);
+            const lastProactiveContactAt = jest
+                .fn()
+                .mockResolvedValue(new Date());
             const moduleRef = {
                 get: jest.fn((token: unknown) =>
                     token === ConversationService
                         ? conversationService
                         : token === CustomerMarketingStateRepository
-                          ? { findByCustomer }
+                          ? { findByCustomer, lastProactiveContactAt }
                           : undefined
                 ),
             };
@@ -542,6 +582,15 @@ describe('FollowupService', () => {
         });
 
         it('goes out when the customer has no marketing state yet', async () => {
+            const { run, deliver } = fireFor(null, 'cust-1');
+
+            await run();
+
+            expect(deliver).toHaveBeenCalled();
+        });
+
+        // A check-in the customer agreed to is service: never crowded out.
+        it('goes out even when we messaged them earlier today', async () => {
             const { run, deliver } = fireFor(null, 'cust-1');
 
             await run();

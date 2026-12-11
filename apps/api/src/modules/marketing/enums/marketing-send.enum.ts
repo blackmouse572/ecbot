@@ -29,6 +29,11 @@ export enum ENUM_MARKETING_SKIP_REASON {
      * the same day at the same moment. Not retried (one offer a day).
      */
     OFFERED_TODAY = 'OFFERED_TODAY',
+    /**
+     * A follow-up or the bot's nudge went to the customer in the last
+     * 20 hours, so the offer is not sent on top of it.
+     */
+    CONTACTED_TODAY = 'CONTACTED_TODAY',
 }
 
 /** Chỉ gửi 1 lần, or Tự gửi mỗi ngày to customers who newly match (#506). */

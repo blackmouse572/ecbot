@@ -56,6 +56,8 @@ export enum ENUM_FOLLOWUP_SKIP_REASON {
     CUSTOMER_STOPPED = 'customer_stopped',
     /** The customer is marked Khó chịu: no message we start goes to them. */
     CUSTOMER_HOSTILE = 'customer_hostile',
+    /** A bot-started nudge held back: we already messaged them today. */
+    CONTACTED_TODAY = 'contacted_today',
 }
 
 /**
