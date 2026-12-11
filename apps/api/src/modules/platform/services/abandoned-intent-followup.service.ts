@@ -4,7 +4,7 @@ import { ENUM_CONVERSATION_STATUS } from '@app/modules/conversation/enums/conver
 import { ENUM_MESSAGE_DIRECTION } from '@app/modules/conversation/enums/message.enum';
 import { ConversationEntity } from '@app/modules/conversation/repository/entities/conversation.entity';
 import { ConversationRepository } from '@app/modules/conversation/repository/repositories/conversation.repository';
-import { ENUM_CUSTOMER_MARKETING_PERMISSION } from '@app/modules/customer/enums/customer-marketing.enum';
+import { customerMessageBlock } from '@app/modules/customer/utils/customer-message-block.util';
 import { ICustomerMarketingSignal } from '@app/modules/customer/interfaces/customer-marketing-signal.interface';
 import { CustomerMarketingStateEntity } from '@app/modules/customer/repository/entities/customer-marketing-state.entity';
 import { CustomerMarketingStateRepository } from '@app/modules/customer/repository/repositories/customer-marketing-state.repository';
@@ -153,18 +153,8 @@ export class AbandonedIntentFollowupService {
         state: CustomerMarketingStateEntity | null,
         askedAt: Date
     ): boolean {
-        if (!state) return true;
-        if (state.hostile) return false;
-        if (state.permission === ENUM_CUSTOMER_MARKETING_PERMISSION.STOPPED) {
-            return false;
-        }
-        if (
-            state.permission === ENUM_CUSTOMER_MARKETING_PERMISSION.PAUSED &&
-            (!state.permissionUntil || state.permissionUntil > new Date())
-        ) {
-            return false;
-        }
-        return !(state.lastOrderAt && state.lastOrderAt >= askedAt);
+        if (customerMessageBlock(state, true)) return false;
+        return !(state?.lastOrderAt && state.lastOrderAt >= askedAt);
     }
 
     private pickTime(

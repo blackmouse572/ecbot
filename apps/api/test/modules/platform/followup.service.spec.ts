@@ -10,6 +10,7 @@ import {
 import { IFollowupJob } from '@app/modules/platform/interfaces/followup.interface';
 import { FollowupService } from '@app/modules/platform/services/followup.service';
 import { ChatbotTimezoneService } from '@app/modules/chatbot/services/chatbot-timezone.service';
+import { ENUM_CUSTOMER_MARKETING_PERMISSION } from '@app/modules/customer/enums/customer-marketing.enum';
 import { followupRow, makeFollowupRepository } from './followup.fixtures';
 
 const jobData: IFollowupJob = {
@@ -58,7 +59,8 @@ function buildService(
             moduleRef as any,
             {} as any, // turnContext
             timezoneService,
-            {} as any // toolInvocationRepository
+            {} as any, // toolInvocationRepository
+            { findByCustomer: async () => null } as any
         ),
         cloudTasksClient,
         followupRepository,
@@ -356,7 +358,10 @@ describe('FollowupService', () => {
     describe('a nudge to a customer who asked the price', () => {
         const createdAt = new Date('2026-12-08T03:30:00Z');
 
-        function fireNudge(latestInboundId: string) {
+        function fireNudge(
+            latestInboundId: string,
+            pausedState: object | null = null
+        ) {
             const rows = [
                 followupRow({
                     id: 'f-nudge',
@@ -388,7 +393,8 @@ describe('FollowupService', () => {
                 { get: jest.fn().mockReturnValue(conversationService) } as any,
                 {} as any,
                 {} as any,
-                {} as any
+                {} as any,
+                { findByCustomer: async () => pausedState } as any
             );
             const recordOutcome = jest
                 .spyOn(service as any, 'recordOutcome')
@@ -424,6 +430,148 @@ describe('FollowupService', () => {
 
             expect(deliver).toHaveBeenCalled();
         });
+
+        // A nudge is an offer: Tạm ngưng stops it, as #802 does at planning.
+        it('is dropped once the customer paused messages', async () => {
+            const { service, recordOutcome, deliver } = fireNudge('m-1', {
+                permission: ENUM_CUSTOMER_MARKETING_PERMISSION.PAUSED,
+                permissionUntil: new Date(Date.now() + 86_400_000),
+                hostile: false,
+            });
+
+            await service.fire({ ...jobData, followupId: 'f-nudge' });
+
+            expect(recordOutcome).toHaveBeenCalledWith(
+                expect.objectContaining({ id: 'f-nudge' }),
+                'conv-1',
+                {
+                    status: ENUM_FOLLOWUP_STATUS.SKIPPED,
+                    outcomeReason: ENUM_FOLLOWUP_SKIP_REASON.CUSTOMER_PAUSED,
+                }
+            );
+            expect(deliver).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('a customer who does not want messages from us', () => {
+        function fireFor(state: object | null, customerId: string | null) {
+            const rows = [
+                followupRow({
+                    id: 'f-1',
+                    reason: 'booking_intent',
+                    status: ENUM_FOLLOWUP_STATUS.SCHEDULED,
+                }),
+            ];
+            const conversationService = {
+                findOneById: jest.fn().mockResolvedValue({
+                    id: 'conv-1',
+                    botEnabled: true,
+                    status: 'OPEN',
+                }),
+            };
+            const findByCustomer = jest.fn().mockResolvedValue(state);
+            const moduleRef = {
+                get: jest.fn().mockReturnValue(conversationService),
+            };
+            const service = new FollowupService(
+                {} as any,
+                makeFollowupRepository(rows) as any,
+                {} as any,
+                {} as any,
+                {} as any,
+                {} as any,
+                {} as any,
+                {} as any,
+                moduleRef as any,
+                {} as any,
+                {} as any,
+                {} as any,
+                { findByCustomer } as any
+            );
+            const recordOutcome = jest
+                .spyOn(service as any, 'recordOutcome')
+                .mockResolvedValue(undefined);
+            const deliver = jest
+                .spyOn(service as any, 'generateAndDeliver')
+                .mockResolvedValue(undefined);
+            const run = () =>
+                service.fire({ ...jobData, customerId, followupId: 'f-1' });
+            return { run, recordOutcome, deliver, findByCustomer };
+        }
+
+        const skippedWith = (reason: ENUM_FOLLOWUP_SKIP_REASON) => [
+            expect.objectContaining({ id: 'f-1' }),
+            'conv-1',
+            { status: ENUM_FOLLOWUP_STATUS.SKIPPED, outcomeReason: reason },
+        ];
+
+        it('is skipped once the customer said "dừng"', async () => {
+            const { run, recordOutcome, deliver } = fireFor(
+                {
+                    permission: ENUM_CUSTOMER_MARKETING_PERMISSION.STOPPED,
+                    hostile: false,
+                },
+                'cust-1'
+            );
+
+            await run();
+
+            expect(recordOutcome).toHaveBeenCalledWith(
+                ...skippedWith(ENUM_FOLLOWUP_SKIP_REASON.CUSTOMER_STOPPED)
+            );
+            expect(deliver).not.toHaveBeenCalled();
+        });
+
+        // Marking Khó chịu also stops them (STOPPED wins); this is the state
+        // after an operator lifts the stop but leaves the flag on.
+        it('is skipped when the customer is still marked Khó chịu', async () => {
+            const { run, recordOutcome, deliver } = fireFor(
+                {
+                    permission: ENUM_CUSTOMER_MARKETING_PERMISSION.PENDING,
+                    hostile: true,
+                },
+                'cust-1'
+            );
+
+            await run();
+
+            expect(recordOutcome).toHaveBeenCalledWith(
+                ...skippedWith(ENUM_FOLLOWUP_SKIP_REASON.CUSTOMER_HOSTILE)
+            );
+            expect(deliver).not.toHaveBeenCalled();
+        });
+
+        // Tạm ngưng pauses offers; a check-in the customer agreed to is service.
+        it('still goes out while offers are only paused', async () => {
+            const { run, deliver } = fireFor(
+                {
+                    permission: ENUM_CUSTOMER_MARKETING_PERMISSION.PAUSED,
+                    hostile: false,
+                },
+                'cust-1'
+            );
+
+            await run();
+
+            expect(deliver).toHaveBeenCalled();
+        });
+
+        it('goes out when the customer has no marketing state yet', async () => {
+            const { run, deliver } = fireFor(null, 'cust-1');
+
+            await run();
+
+            expect(deliver).toHaveBeenCalled();
+        });
+
+        it('goes out to an anonymous visitor without looking up a state', async () => {
+            const { run, deliver, findByCustomer } = fireFor(null, null);
+
+            await run();
+
+            expect(findByCustomer).not.toHaveBeenCalled();
+            expect(deliver).toHaveBeenCalled();
+        });
     });
 
     it('skips a follow-up when replies are paused on the channel', async () => {
@@ -452,7 +600,8 @@ describe('FollowupService', () => {
             {} as any,
             {} as any,
             {} as any,
-            {} as any
+            {} as any,
+            { findByCustomer: async () => null } as any
         );
         const recordOutcome = jest
             .spyOn(service as any, 'recordOutcome')
@@ -503,7 +652,8 @@ describe('FollowupService', () => {
             {} as any,
             turnContext as any,
             {} as any, // timezoneService
-            {} as any // toolInvocationRepository
+            {} as any, // toolInvocationRepository
+            { findByCustomer: async () => null } as any
         );
         jest.spyOn(service as any, 'recordOutcome').mockResolvedValue(
             undefined
@@ -565,7 +715,8 @@ describe('FollowupService', () => {
                     build: jest.fn().mockResolvedValue({ history: [] }),
                 } as any,
                 {} as any, // timezoneService
-                toolInvocationRepository as any
+                toolInvocationRepository as any,
+                { findByCustomer: async () => null } as any
             );
             jest.spyOn(service as any, 'recordOutcome').mockResolvedValue(
                 undefined
