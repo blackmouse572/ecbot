@@ -23,7 +23,6 @@ import {
     NotFoundException,
 } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
-import { ConfigService } from '@nestjs/config';
 import { ModuleRef } from '@nestjs/core';
 import { randomUUID } from 'crypto';
 import {
@@ -40,6 +39,7 @@ import {
     MARKETING_STOP_LABEL,
     MARKETING_TEXT_NAME,
     MARKETING_TEXT_PRODUCT,
+    MARKETING_LATEST_DAY_ZONE,
 } from '../constants/marketing-send.constant';
 import { MarketingSendUpdateRequestDto } from '../dtos/request/marketing-send.update.request.dto';
 import { IMarketingFollowUp } from '../interfaces/marketing-step.interface';
@@ -103,7 +103,6 @@ export class MarketingSendService {
         private readonly messageRepository: MessageRepository,
         private readonly cloudTasksClient: CloudTasksQueueClient,
         private readonly helperDateService: HelperDateService,
-        private readonly configService: ConfigService,
         private readonly moduleRef: ModuleRef,
         private readonly featureFlagService: FeatureFlagService
     ) {}
@@ -152,9 +151,16 @@ export class MarketingSendService {
             .getReference(WorkspaceEntity, workspaceId);
         const send = await this.sendRepository.create({
             workspace,
-            // This first run's day, so the hourly AUTO run starts the day after.
+            // This first run's shop day, so the hourly AUTO run starts the
+            // day after.
             lastRunDay: this.helperDateService.formatToIsoDate(
-                marketingSendAt(now, this.zone(), rules.sendFrom, rules.sendTo)
+                marketingSendAt(
+                    now,
+                    rules.timezone,
+                    rules.sendFrom,
+                    rules.sendTo
+                ),
+                rules.timezone
             ),
             name: input.name,
             mode: input.mode,
@@ -182,10 +188,16 @@ export class MarketingSendService {
      * shop's send hours are open.
      */
     async runDueAuto(now: Date = new Date()): Promise<void> {
-        const today = this.helperDateService.formatToIsoDate(now);
-        for (const send of await this.sendRepository.findDueAuto(today)) {
+        // Each shop's day is its own; this only rules out sends that already
+        // ran on the latest date anywhere on Earth. runIfDue claims the
+        // shop's own day.
+        const latestDay = this.helperDateService.formatToIsoDate(
+            now,
+            MARKETING_LATEST_DAY_ZONE
+        );
+        for (const send of await this.sendRepository.findDueAuto(latestDay)) {
             try {
-                await this.runIfDue(send, today, now);
+                await this.runIfDue(send, now);
             } catch (error: unknown) {
                 // One shop's failure leaves the others to run; this one
                 // tries again next hour, or tomorrow once it claimed today.
@@ -203,7 +215,6 @@ export class MarketingSendService {
      */
     private async runIfDue(
         send: MarketingSendEntity,
-        today: string,
         now: Date
     ): Promise<void> {
         const workspaceId = send.workspace.id;
@@ -218,11 +229,15 @@ export class MarketingSendService {
         const rules = await this.settingsService.rules(workspaceId);
         const opensAt = marketingSendAt(
             now,
-            this.zone(),
+            rules.timezone,
             rules.sendFrom,
             rules.sendTo
         );
         if (opensAt.getTime() !== now.getTime()) return;
+        const today = this.helperDateService.formatToIsoDate(
+            now,
+            rules.timezone
+        );
         if (!(await this.sendRepository.claimRun(send.id, today))) return;
         await this.run(send, now);
     }
@@ -276,12 +291,15 @@ export class MarketingSendService {
         const rules = await this.settingsService.rules(workspaceId);
         const sendAt = marketingSendAt(
             now,
-            this.zone(),
+            rules.timezone,
             rules.sendFrom,
             rules.sendTo
         );
 
-        const sendDay = this.helperDateService.formatToIsoDate(sendAt);
+        const sendDay = this.helperDateService.formatToIsoDate(
+            sendAt,
+            rules.timezone
+        );
 
         const inbound = await this.lastInbound(
             customerIds,
@@ -329,7 +347,7 @@ export class MarketingSendService {
         // Each page sends at its own pace from sendAt, inside the shop's
         // hours that day; the free window is checked again when each offer
         // goes out.
-        const closesAt = marketingSendEnd(sendAt, this.zone(), rules.sendTo);
+        const closesAt = marketingSendEnd(sendAt, rules.timezone, rules.sendTo);
         const accountOf = new Map(
             [...inbound.values()]
                 .flat()
@@ -927,11 +945,6 @@ export class MarketingSendService {
                 ? `marketing message=${row.id} status=${update.status} reason=${update.skipReason ?? '-'}`
                 : `marketing message=${row.id} already ended elsewhere`
         );
-    }
-
-    // The shop's time is the app timezone, as HelperDateService reads it.
-    private zone(): string | undefined {
-        return this.configService.get<string>('app.timezone');
     }
 
     // The platform module sends; it is reached lazily, as the customer

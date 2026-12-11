@@ -1,3 +1,5 @@
+import { ChatbotModule } from '@app/modules/chatbot/chatbot.module';
+import { ChatbotRepositoryModule } from '@app/modules/chatbot/repository/chatbot.repository.module';
 import { AgentBuilderModule } from '@app/modules/agent-builder/agent-builder.module';
 import { CustomerEntity } from '@app/modules/customer/repository/entities/customer.entity';
 import { ConversationRepositoryModule } from '@app/modules/conversation/repository/conversation.repository.module';
@@ -64,6 +66,8 @@ import { MarketingJourneyService } from './services/marketing-journey.service';
             MarketingPostTargetEntity,
         ]),
         ConversationRepositoryModule,
+        ChatbotRepositoryModule,
+        ChatbotModule,
         CloudTasksQueueModule,
         AgentBuilderModule,
         AccountRepositoryModule,

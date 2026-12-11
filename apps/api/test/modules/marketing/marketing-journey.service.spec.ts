@@ -26,7 +26,6 @@ describe('MarketingJourneyService', () => {
         findOneById: jest.fn(),
     };
     const flags = { isEnabled: jest.fn() };
-    const config = { get: () => 'Asia/Ho_Chi_Minh' };
     const tags = { apply: jest.fn() };
     const conversationService = { triggerHandoff: jest.fn() };
     const moduleRef = {
@@ -42,7 +41,6 @@ describe('MarketingJourneyService', () => {
         settings as any,
         conversations as any,
         flags as any,
-        config as any,
         moduleRef as any
     );
 
@@ -94,6 +92,7 @@ describe('MarketingJourneyService', () => {
         settings.rules.mockResolvedValue({
             sendFrom: '09:00',
             sendTo: '20:00',
+            timezone: 'Asia/Ho_Chi_Minh',
         });
     });
 

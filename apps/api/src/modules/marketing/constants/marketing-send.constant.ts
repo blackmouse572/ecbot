@@ -130,3 +130,9 @@ export const MARKETING_SKIP_REASON_BY_BLOCK: Record<
     [ENUM_CUSTOMER_MESSAGE_BLOCK.HOSTILE]: ENUM_MARKETING_SKIP_REASON.HOSTILE,
     [ENUM_CUSTOMER_MESSAGE_BLOCK.PAUSED]: ENUM_MARKETING_SKIP_REASON.PAUSED,
 };
+
+/**
+ * The zone furthest ahead of UTC (UTC+14): its date is the latest calendar
+ * date anywhere, so no shop's day is later.
+ */
+export const MARKETING_LATEST_DAY_ZONE = 'Pacific/Kiritimati';

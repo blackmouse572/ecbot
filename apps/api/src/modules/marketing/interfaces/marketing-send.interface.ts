@@ -18,6 +18,8 @@ export interface IMarketingSendRules {
     restDays: number;
     sendFrom: string;
     sendTo: string;
+    /** IANA zone the send hours and days are read in: the shop's agent's. */
+    timezone: string;
 }
 
 /** The confirmation a "dừng" gets: on or off, and the shop's text (null = built-in). */

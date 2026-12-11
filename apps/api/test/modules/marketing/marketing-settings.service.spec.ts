@@ -13,7 +13,10 @@ const DEFAULTS = {
     stopReplyEnabled: true,
 };
 
-function makeService(saved: Record<string, unknown> | null = null) {
+function makeService(
+    saved: Record<string, unknown> | null = null,
+    clockAgent: { timezone?: string | null } | null = null
+) {
     let row = saved ? { ...saved } : null;
     const repository = {
         findOne: jest.fn(async () => row),
@@ -30,7 +33,14 @@ function makeService(saved: Record<string, unknown> | null = null) {
         }),
     };
     return {
-        service: new MarketingSettingsService(repository as any),
+        service: new MarketingSettingsService(
+            repository as any,
+            { findClockAgent: jest.fn(async () => clockAgent) } as any,
+            {
+                resolveAgentTimezone: (agent: { timezone?: string } | null) =>
+                    agent?.timezone ?? 'Asia/Ho_Chi_Minh',
+            } as any
+        ),
         repository,
     };
 }
@@ -45,6 +55,18 @@ describe('MarketingSettingsService', () => {
             restDays: 30,
             sendFrom: '09:00',
             sendTo: '20:00',
+            timezone: 'Asia/Ho_Chi_Minh',
+        });
+    });
+
+    // A shop in Kuala Lumpur sends 09:00 to 20:00 its own time, not the
+    // server's.
+    it("reads the send hours in the shop's agent timezone", async () => {
+        const { service } = makeService(null, {
+            timezone: 'Asia/Kuala_Lumpur',
+        });
+        await expect(service.rules('ws1')).resolves.toMatchObject({
+            timezone: 'Asia/Kuala_Lumpur',
         });
     });
 

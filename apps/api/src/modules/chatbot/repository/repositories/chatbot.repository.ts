@@ -24,6 +24,28 @@ export class ChatbotRepository extends DatabaseRepository<ChatbotEntity> {
         );
     }
 
+    /**
+     * The agent whose clock the shop keeps: its first active agent, else
+     * its first agent. Null when the workspace has none.
+     */
+    async findClockAgent(
+        workspaceId: string
+    ): Promise<Pick<ChatbotEntity, 'timezone'> | null> {
+        // Soft delete leaves status ACTIVE, so deletedAt must be filtered.
+        const oldest = async (status?: ENUM_CHATBOT_STATUS) => {
+            const [agent] = await this.find<ChatbotEntity>(
+                {
+                    workspace: workspaceId,
+                    deletedAt: null,
+                    ...(status && { status }),
+                },
+                { orderBy: { createdAt: 'ASC' }, limit: 1 }
+            );
+            return agent ?? null;
+        };
+        return (await oldest(ENUM_CHATBOT_STATUS.ACTIVE)) ?? oldest();
+    }
+
     async findByName(
         name: string,
         workspaceId?: string
