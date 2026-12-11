@@ -11,6 +11,8 @@ import { FollowupScheduleRequestDto } from '../../../src/modules/platform/dtos/r
 // here, so the DELETE handler itself must require & forward `conversationId`
 // to keep cancellation scoped to the caller's own conversation.
 
+const FOLLOWUP_ID = '6f1c2a54-3b7e-4d1a-9c52-8e0a4b7d2f10';
+
 const mockFollowupService = {
     schedule: jest.fn(),
     findScheduledByConversation: jest.fn(),
@@ -33,25 +35,25 @@ describe('FollowupSystemController', () => {
     describe('DELETE /system/followups/:id', () => {
         it('rejects with a 400 when the conversationId query is missing', async () => {
             await expect(
-                controller.cancel('f-1', undefined as any)
+                controller.cancel(FOLLOWUP_ID, undefined as any)
             ).rejects.toBeInstanceOf(BadRequestException);
             expect(mockFollowupService.cancel).not.toHaveBeenCalled();
         });
 
         it('rejects with a 400 when the conversationId query is empty', async () => {
-            await expect(controller.cancel('f-1', '')).rejects.toBeInstanceOf(
-                BadRequestException
-            );
+            await expect(
+                controller.cancel(FOLLOWUP_ID, '')
+            ).rejects.toBeInstanceOf(BadRequestException);
             expect(mockFollowupService.cancel).not.toHaveBeenCalled();
         });
 
         it('delegates to service.cancel scoped to the conversation', async () => {
             mockFollowupService.cancel.mockResolvedValue(true);
 
-            const result = await controller.cancel('f-1', 'conv-1');
+            const result = await controller.cancel(FOLLOWUP_ID, 'conv-1');
 
             expect(mockFollowupService.cancel).toHaveBeenCalledWith(
-                'f-1',
+                FOLLOWUP_ID,
                 'conv-1'
             );
             expect(result).toEqual({ cancelled: true });
@@ -60,7 +62,7 @@ describe('FollowupSystemController', () => {
         it('returns cancelled: false when the service could not cancel it', async () => {
             mockFollowupService.cancel.mockResolvedValue(false);
 
-            const result = await controller.cancel('f-1', 'conv-1');
+            const result = await controller.cancel(FOLLOWUP_ID, 'conv-1');
 
             expect(result).toEqual({ cancelled: false });
         });
@@ -80,7 +82,7 @@ describe('FollowupSystemController', () => {
             // visitor. Whatever the controller hands the scheduler ends up as
             // the callback body, so it must survive the task DTO — otherwise
             // the follow-up never fires.
-            mockFollowupService.schedule.mockResolvedValue('f-1');
+            mockFollowupService.schedule.mockResolvedValue(FOLLOWUP_ID);
 
             const request: FollowupScheduleRequestDto = {
                 ...base,
@@ -93,7 +95,7 @@ describe('FollowupSystemController', () => {
                 plainToInstance(FollowupTaskDto, {
                     jobName: ENUM_FOLLOWUP_PROCESS.FIRE,
                     ...job,
-                    followupId: 'f-1',
+                    followupId: FOLLOWUP_ID,
                 }),
                 { skipUndefinedProperties: true, forbidUnknownValues: true }
             );
@@ -102,7 +104,7 @@ describe('FollowupSystemController', () => {
         });
 
         it('passes a delay through as delayMinutes', async () => {
-            mockFollowupService.schedule.mockResolvedValue('f-1');
+            mockFollowupService.schedule.mockResolvedValue(FOLLOWUP_ID);
 
             await controller.schedule({ ...base, delayMinutes: 30 } as any);
 
@@ -113,7 +115,7 @@ describe('FollowupSystemController', () => {
         });
 
         it('passes a wall-clock time through as at', async () => {
-            mockFollowupService.schedule.mockResolvedValue('f-1');
+            mockFollowupService.schedule.mockResolvedValue(FOLLOWUP_ID);
 
             const result = await controller.schedule({
                 ...base,
@@ -124,7 +126,7 @@ describe('FollowupSystemController', () => {
                 expect.anything(),
                 { at: '2026-10-14T09:00' }
             );
-            expect(result).toEqual({ followupId: 'f-1' });
+            expect(result).toEqual({ followupId: FOLLOWUP_ID });
         });
 
         it('rejects a body that sends both delayMinutes and at', async () => {
