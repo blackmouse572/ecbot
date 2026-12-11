@@ -32,6 +32,7 @@ from eccho_ai.modules.customer.marketing_signals import (
 )
 from eccho_ai.modules.customer.purchases import (
     PROMPT_SECTION as PURCHASES_PROMPT_SECTION,
+    check_possible_purchase,
     check_purchases,
     format_tool_calls,
 )
@@ -230,12 +231,18 @@ async def classify(req: ClassifyRequest) -> AppResponse[ClassifyResult]:
     ]
 
     signals = check_signals(req, result.marketing_signals)
+    purchases = check_purchases(req, result.purchases)
     return AppResponse(
         data=ClassifyResult(
-            **result.model_dump(exclude={"marketing_signals", "purchases"}),
+            **result.model_dump(
+                exclude={"marketing_signals", "purchases", "possible_purchase"}
+            ),
             marketing_signals=signals,
             customer_upset=customer_upset(req, result.marketing_signals),
-            purchases=check_purchases(req, result.purchases),
+            purchases=purchases,
+            possible_purchase=check_possible_purchase(
+                req, result.possible_purchase, purchases
+            ),
             usage=usage,
             model=answered_by,
         )

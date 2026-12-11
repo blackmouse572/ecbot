@@ -32,6 +32,7 @@ import {
     IOrderCreate,
     IOrderCreateOptions,
     IOrderItemInput,
+    IOrderPossiblePurchase,
     IOrderUpdate,
 } from '../interfaces/order.interface';
 import { OrderEntity } from '../repository/entities/order.entity';
@@ -147,6 +148,48 @@ export class OrderService {
         return input.status === ENUM_ORDER_STATUS.CONFIRMED
             ? this.markConfirmed(order, options.refreshCycles ?? true)
             : order;
+    }
+
+    /**
+     * The classifier read a customer message that closes a sale in chat with
+     * no tool placing it ("ok chị lấy 2 hộp"). It stays PENDING, shown as a
+     * possible purchase, until staff confirm it, so it never counts as a
+     * purchase on its own. One per conversation: when the conversation
+     * already has an order, even one staff turned down, nothing is added.
+     */
+    async recordPossiblePurchase(
+        customerId: string,
+        purchase: IOrderPossiblePurchase
+    ): Promise<OrderEntity | null> {
+        const name = purchase.summary.trim();
+        if (!name) return null;
+        const customer = await this.customerRepository.findOne({
+            id: customerId,
+            deletedAt: null,
+        } as any);
+        if (!customer) return null;
+        const workspaceId = customer.workspace.id;
+
+        const existing = await this.orderRepository.findOne({
+            workspace: workspaceId,
+            conversationId: purchase.conversationId,
+            deletedAt: null,
+        });
+        if (existing) return null;
+
+        const groups = await this.productGroupService.findAll(workspaceId, {});
+        const group =
+            groups.find(g => g.id === purchase.productGroupId) ??
+            this.productGroupService.matchItemName(name, groups);
+        return this.create(workspaceId, {
+            customerId,
+            items: [{ name, quantity: 1, productGroupId: group?.id ?? null }],
+            orderedAt: purchase.orderedAt,
+            note: purchase.quote?.trim() || undefined,
+            conversationId: purchase.conversationId,
+            status: ENUM_ORDER_STATUS.PENDING,
+            source: ENUM_ORDER_SOURCE.CHAT,
+        });
     }
 
     /**

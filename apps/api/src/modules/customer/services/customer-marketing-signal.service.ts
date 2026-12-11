@@ -17,6 +17,7 @@ import {
     ICustomerClassifierToolCall,
     ICustomerMarketingSignal,
     ICustomerPurchaseSignal,
+    ICustomerPossiblePurchaseSignal,
     ICustomerMarketingSignalProductGroup,
     ICustomerMarketingSignalTarget,
 } from '../interfaces/customer-marketing-signal.interface';
@@ -121,6 +122,41 @@ export class CustomerMarketingSignalService {
             }
         }
         return applied;
+    }
+
+    /**
+     * Keeps a sale the customer closed in chat as a possible purchase for
+     * staff to confirm. Returns whether one was added; a failure is logged.
+     */
+    async applyPossiblePurchase(
+        target: ICustomerMarketingSignalTarget,
+        possible: ICustomerPossiblePurchaseSignal | null | undefined
+    ): Promise<boolean> {
+        if (!possible) return false;
+        const message = target.messages[possible.message_index];
+        if (!message) return false;
+        const orderService = this.moduleRef.get(OrderService, {
+            strict: false,
+        });
+        try {
+            const order = await orderService.recordPossiblePurchase(
+                target.customerId,
+                {
+                    conversationId: target.conversationId,
+                    summary: possible.summary ?? possible.quote ?? '',
+                    quote: possible.quote,
+                    productGroupId: possible.product_group_id ?? null,
+                    orderedAt: message.dateSent,
+                }
+            );
+            return !!order;
+        } catch (error: unknown) {
+            this.logger.warn(
+                `possible purchase from message ${message.id} failed ` +
+                    `customer=${target.customerId}: ${(error as Error).message}`
+            );
+            return false;
+        }
     }
 
     // MCP tools return [{ text }]: the text is what the tool said.

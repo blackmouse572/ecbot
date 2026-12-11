@@ -47,6 +47,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         apply: jest.fn(),
         listToolCalls: jest.fn(),
         applyPurchases: jest.fn(),
+        applyPossiblePurchase: jest.fn(),
     };
     const httpService = { post: jest.fn() };
     const configService = {
@@ -107,6 +108,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         marketingSignalService.apply.mockResolvedValue(0);
         marketingSignalService.listToolCalls.mockResolvedValue([]);
         marketingSignalService.applyPurchases.mockResolvedValue(0);
+        marketingSignalService.applyPossiblePurchase.mockResolvedValue(false);
         nudge.consider.mockResolvedValue(null);
         httpService.post.mockReturnValue(
             classifierResponse({
@@ -291,6 +293,50 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
             'conv-1',
             [],
             []
+        );
+    });
+
+    // A sale closed in chat with no tool: a possible purchase staff confirm.
+    it('keeps a sale the customer closed in chat as a possible purchase', async () => {
+        const possible = {
+            message_index: 0,
+            quote: 'ok chị lấy 2 hộp',
+            summary: 'Serum B5 x2',
+            product_group_id: 'pg-serum',
+        };
+        httpService.post.mockReturnValue(
+            classifierResponse({ possible_purchase: possible })
+        );
+        marketingSignalService.applyPossiblePurchase.mockResolvedValue(true);
+
+        await service.handle(dto() as any, 0);
+
+        expect(
+            marketingSignalService.applyPossiblePurchase
+        ).toHaveBeenCalledWith(
+            expect.objectContaining({
+                customerId: 'cust-1',
+                conversationId: 'conv-1',
+                messages: [
+                    expect.objectContaining({ dateSent: expect.any(Date) }),
+                ],
+            }),
+            possible
+        );
+        // The customer bought, so no "still thinking about it?" nudge.
+        expect(nudge.consider).toHaveBeenCalledWith(
+            expect.objectContaining({ purchases: 1 })
+        );
+    });
+
+    it('keeps no possible purchase when an older AI service returns none', async () => {
+        await service.handle(dto() as any, 0);
+
+        expect(
+            marketingSignalService.applyPossiblePurchase
+        ).toHaveBeenCalledWith(expect.anything(), null);
+        expect(nudge.consider).toHaveBeenCalledWith(
+            expect.objectContaining({ purchases: 0 })
         );
     });
 

@@ -4,10 +4,18 @@ A purchase moves the customer's journey stage to "Mua 1 lần" in apps/api, so
 it must point at a tool call that succeeded: chat text alone never counts.
 """
 
-from eccho_ai.modules.customer.models import ClassifyRequest, Purchase
+import unicodedata
+
+from eccho_ai.modules.customer.models import (
+    ClassifyRequest,
+    PossiblePurchase,
+    PossiblePurchaseResult,
+    Purchase,
+)
 
 MAX_CODE_LEN = 64  # apps/api's order code column
 MAX_SUMMARY_LEN = 120
+MAX_QUOTE_LEN = 200
 
 PROMPT_SECTION = """\
 Bookings and orders:
@@ -24,6 +32,18 @@ Bookings and orders:
    Never add an item for a booking the customer or the bot only talked
    about. When there are no tool calls or none placed anything, return an
    empty list.
+   Many shops sell in the chat itself, with no tool. Fill `possible_purchase`
+   only when a CUSTOMER message ([user] line) closes such a sale: they say
+   they take it ("ok chị lấy 2 hộp", "chốt đơn em nhé"), send the delivery
+   address or details for an order, or say they paid or transferred. Not a
+   question, a price check, "để chị suy nghĩ", staff saying the order is
+   done, or a sale a tool call placed (that one goes in `purchases`). Staff
+   confirm it before it counts, so leave it null when unsure. Fields:
+   - `message_index`: the #number of that customer message.
+   - `quote`: the customer's words from it, up to 200 characters.
+   - `summary`: what they bought, in the conversation's language, under 100
+     characters ("Serum B5 x2").
+   - `product_group`: the exact name from the product groups list, or "".
 """
 
 
@@ -59,3 +79,36 @@ def format_tool_calls(req: ClassifyRequest) -> str:
         f"#{index} {call.name} {call.input} -> {call.output}"
         for index, call in enumerate(req.tool_calls)
     )
+
+
+def check_possible_purchase(
+    req: ClassifyRequest,
+    possible: PossiblePurchase | None,
+    purchases: list[Purchase],
+) -> PossiblePurchaseResult | None:
+    """Keeps a possible purchase that points at a customer message, unless a
+    tool call already placed the sale, and fills in the product group's id."""
+    if possible is None or purchases:
+        return None
+    index = possible.message_index
+    if not 0 <= index < len(req.recent_messages):
+        return None
+    message = req.recent_messages[index]
+    if message.role != "user":
+        return None
+    groups = {_key(g.name): g for g in req.product_groups}
+    group = groups.get(_key(possible.product_group))
+    text = message.text.strip()
+    return PossiblePurchaseResult(
+        message_index=index,
+        quote=(possible.quote.strip() or text)[:MAX_QUOTE_LEN],
+        summary=(possible.summary.strip() or text)[:MAX_SUMMARY_LEN],
+        product_group=group.name if group else "",
+        product_group_id=group.id if group else None,
+    )
+
+
+def _key(name: str) -> str:
+    # Vietnamese names may come back decomposed (NFD), in another case or
+    # with extra spaces.
+    return " ".join(unicodedata.normalize("NFC", name).split()).casefold()

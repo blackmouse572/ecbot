@@ -99,3 +99,16 @@ export interface IOrderToolPurchase {
     /** When the tool call ran. */
     orderedAt: Date;
 }
+
+/** A sale the customer closed in chat with no tool, as the classifier read it. */
+export interface IOrderPossiblePurchase {
+    conversationId: string;
+    /** What the customer bought, in the conversation's language. */
+    summary: string;
+    /** The customer's words that close the sale. */
+    quote?: string;
+    /** The product group the classifier picked, or null. */
+    productGroupId?: string | null;
+    /** When the customer sent that message. */
+    orderedAt: Date;
+}

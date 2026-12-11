@@ -125,6 +125,26 @@ class Purchase(BaseModel):
     )
 
 
+class PossiblePurchase(BaseModel):
+    """A sale the customer closed in chat with no tool placing it. Staff
+    confirm it before it counts as a purchase."""
+
+    message_index: int = Field(
+        ..., description="The #number of the customer message that closes the sale."
+    )
+    quote: str = Field(
+        default="", description="The customer's own words, up to 200 characters."
+    )
+    summary: str = Field(
+        default="",
+        description="What the customer bought, in the conversation's language, short.",
+    )
+    product_group: str = Field(
+        default="",
+        description="Exact name from the product groups list, or empty.",
+    )
+
+
 class ClassifyResponse(BaseModel):
     """Schema bound to LangChain's `with_structured_output` for the LLM."""
 
@@ -147,6 +167,10 @@ class ClassifyResponse(BaseModel):
     purchases: list[Purchase] = Field(
         default_factory=list,
         description="Tool calls that placed a booking or an order for the customer.",
+    )
+    possible_purchase: PossiblePurchase | None = Field(
+        default=None,
+        description="A sale the customer closed in chat with no tool placing it, or null.",
     )
     followup_hour: int | None = Field(
         default=None,
@@ -180,6 +204,17 @@ class ClassifyResponse(BaseModel):
                 continue
         return kept
 
+    @field_validator("possible_purchase", mode="before")
+    @classmethod
+    def _drop_malformed_possible_purchase(cls, value: object) -> object:
+        # A wrong one costs only itself, not the rest of the answer.
+        if value is None or isinstance(value, PossiblePurchase):
+            return value
+        try:
+            return PossiblePurchase.model_validate(value)
+        except ValidationError:
+            return None
+
 
 class MarketingSignalResult(MarketingSignal):
     """A checked signal, with the product group's id for apps/api. A
@@ -189,11 +224,18 @@ class MarketingSignalResult(MarketingSignal):
     product_group_id: str | None = None
 
 
+class PossiblePurchaseResult(PossiblePurchase):
+    """A checked possible purchase, with the product group's id for apps/api."""
+
+    product_group_id: str | None = None
+
+
 class ClassifyResult(ClassifyResponse):
     """What the endpoint returns: the model's answer plus what it spent, for
     apps/api to meter. Kept off `ClassifyResponse` so the LLM never sees it."""
 
     marketing_signals: list[MarketingSignalResult] = Field(default_factory=list)
+    possible_purchase: PossiblePurchaseResult | None = None
     # The customer was unhappy in a message: apps/api sends them no nudge.
     customer_upset: bool = False
     usage: TokenUsage | None = None

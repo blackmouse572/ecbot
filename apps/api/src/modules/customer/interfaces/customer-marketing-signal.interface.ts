@@ -41,6 +41,20 @@ export interface ICustomerPurchaseSignal {
     summary?: string;
 }
 
+/**
+ * A sale the customer closed in chat with no tool placing it, as apps/ai
+ * returns it: already checked to point at a customer message.
+ */
+export interface ICustomerPossiblePurchaseSignal {
+    /** Position in the messages sent to the classifier. */
+    message_index: number;
+    /** The customer's words that close the sale. */
+    quote?: string;
+    summary?: string;
+    product_group?: string;
+    product_group_id?: string | null;
+}
+
 /** A tool call that succeeded in the conversation, as the classifier sees it. */
 export interface ICustomerClassifierToolCall {
     id: string;

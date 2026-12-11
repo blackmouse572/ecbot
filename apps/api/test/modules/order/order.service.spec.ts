@@ -288,6 +288,102 @@ describe('OrderService', () => {
 
     // The classifier read a tool call that placed a booking or an order: the
     // customer moves to Mua 1 lần without staff confirming anything.
+    describe('recordPossiblePurchase', () => {
+        const possible = {
+            conversationId: 'conv-1',
+            summary: 'Kem chống nắng x2',
+            quote: 'ok chị lấy 2 tuýp nha em',
+            productGroupId: 'g1',
+            orderedAt: new Date('2026-12-10T12:05:00Z'),
+        };
+
+        it('keeps a PENDING chat order for staff to confirm', async () => {
+            orderRepository.findOne.mockResolvedValue(null);
+
+            await service.recordPossiblePurchase('c1', possible);
+
+            expect(orderRepository.findOne).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    workspace: workspaceId,
+                    conversationId: 'conv-1',
+                    deletedAt: null,
+                })
+            );
+            const data = orderRepository.create.mock.calls[0][0];
+            expect(data).toEqual(
+                expect.objectContaining({
+                    status: ENUM_ORDER_STATUS.PENDING,
+                    source: ENUM_ORDER_SOURCE.CHAT,
+                    conversationId: 'conv-1',
+                    orderedAt: possible.orderedAt,
+                    note: 'ok chị lấy 2 tuýp nha em',
+                })
+            );
+            expect(data.items).toEqual([
+                expect.objectContaining({
+                    name: 'Kem chống nắng x2',
+                    productGroup: 'g1',
+                    quantity: 1,
+                }),
+            ]);
+            // It is not a purchase until staff confirm it.
+            expect(
+                customerMarketingService.onOrderConfirmed
+            ).not.toHaveBeenCalled();
+            expect(customerMarketingService.setStage).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            ['a pending one', ENUM_ORDER_STATUS.PENDING],
+            ['a confirmed one', ENUM_ORDER_STATUS.CONFIRMED],
+            ['one staff turned down', ENUM_ORDER_STATUS.CANCELLED],
+        ])(
+            'adds nothing when the conversation already has %s',
+            async (_label, status) => {
+                orderRepository.findOne.mockResolvedValue(order({ status }));
+
+                await service.recordPossiblePurchase('c1', possible);
+
+                expect(orderRepository.create).not.toHaveBeenCalled();
+            }
+        );
+
+        it("matches the group by name when the given one is not the shop's", async () => {
+            orderRepository.findOne.mockResolvedValue(null);
+
+            await service.recordPossiblePurchase('c1', {
+                ...possible,
+                productGroupId: 'g9',
+            });
+            expect(
+                orderRepository.create.mock.calls[0][0].items[0].productGroup
+            ).toBe('g1');
+
+            orderRepository.create.mockClear();
+            await service.recordPossiblePurchase('c1', {
+                ...possible,
+                summary: 'Serum B5',
+                productGroupId: null,
+            });
+            expect(
+                orderRepository.create.mock.calls[0][0].items[0].productGroup
+            ).toBeUndefined();
+        });
+
+        it('adds nothing for an unknown customer or an empty summary', async () => {
+            orderRepository.findOne.mockResolvedValue(null);
+
+            await service.recordPossiblePurchase('c1', {
+                ...possible,
+                summary: '  ',
+            });
+            customerRepository.findOne.mockResolvedValue(null);
+            await service.recordPossiblePurchase('c9', possible);
+
+            expect(orderRepository.create).not.toHaveBeenCalled();
+        });
+    });
+
     describe('recordToolPurchase', () => {
         const purchase = {
             conversationId: 'conv-1',
