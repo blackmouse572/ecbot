@@ -38,6 +38,7 @@ import {
   lastInboundAt,
 } from "./reaction-window";
 import { CustomerSheet } from "./customer-sheet";
+import { useBotToolSync } from "./use-bot-tool-sync";
 import { useConversationSidebar } from "./use-conversation-sidebar";
 
 export function ConversationDetail() {
@@ -97,6 +98,14 @@ export function ConversationDetail() {
         ? "receive"
         : null,
     id,
+  );
+
+  // What the bot just did with a tool shows in the side panel right away.
+  useBotToolSync(
+    id,
+    (conversation as A)?.customerId as string | undefined,
+    messages,
+    !isLoadingMessages,
   );
 
   // Scrolls the message thread to the message that triggered a followup and
