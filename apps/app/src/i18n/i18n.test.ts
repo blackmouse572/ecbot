@@ -21,6 +21,17 @@ describe("i18n", () => {
   ])("%s.json has no em dash", (_, messages) => {
     expect(JSON.stringify(messages)).not.toContain("\u2014");
   });
+
+  // Jokes and emoji ("spoiler: đều tốt cả!", 🎉) on screens about customers
+  // and money read as unserious to shop owners.
+  it.each([
+    ["en", en],
+    ["vi", vi],
+  ])("%s.json has no emoji", (_, messages) => {
+    expect(JSON.stringify(messages)).not.toMatch(
+      /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u,
+    );
+  });
 });
 
 // After sign-up the page asks for the emailed code; a toast saying "log in"

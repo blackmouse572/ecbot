@@ -673,6 +673,35 @@ describe('ConversationService', () => {
             });
         });
 
+        // The real repository finds the entity in the identity map and
+        // assigns the patch onto the same object the caller passed, so
+        // `handoffAt` is already set by the time the activity is written.
+        // Checking it after the update logged no handoff on prod (24 handed
+        // over, dashboard said 0).
+        it('logs a first handoff even though the update stamps the same entity', async () => {
+            const conversation: Record<string, unknown> = {
+                id: 'conv-1',
+                senderName: 'Lan',
+            };
+            mockConversationRepository.updateEntity.mockImplementation(
+                async (_find: unknown, patch: Record<string, unknown>) =>
+                    Object.assign(conversation, patch)
+            );
+            mockWorkspaceMemberRepository.findActiveByWorkspace.mockResolvedValue(
+                []
+            );
+
+            await service.triggerHandoff(
+                conversation as any,
+                'workspace-1',
+                'keyword_trigger'
+            );
+
+            expect(
+                mockActivityService.createByBotWithWorkspace
+            ).toHaveBeenCalledTimes(1);
+        });
+
         // A row is one handoff episode: a tag rule or a guardrail can trigger
         // again while staff already have the conversation.
         it('does not log another handoff while one is already open', async () => {
