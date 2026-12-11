@@ -17,8 +17,10 @@ export interface IFollowupJob {
     chatbotId: string;
     userId: string;
     providerId: string;
-    customerId: string;
-    contactPointId: string;
+    /** Null for an anonymous channel sender — there is no Customer yet. */
+    customerId?: string | null;
+    /** Null when the conversation has no contact point yet (anonymous sender). */
+    contactPointId?: string | null;
     prompt: string;
     reason: string;
     triggerMessageId?: string;
