@@ -1626,7 +1626,8 @@
         "customer_stopped": "The customer stopped messages",
         "customer_hostile": "Customer is upset",
         "customer_paused": "The customer paused messages",
-        "contacted_today": "We already messaged the customer that day"
+        "contacted_today": "We messaged the customer in the last 20 hours",
+        "nothing_sent": "Nothing reached the customer"
       },
       "openChat": "Open chat"
     }
@@ -4308,7 +4309,7 @@
       "SEND_OFF": "the send was turned off",
       "ACCOUNT_BLOCKED": "blocked the page",
       "SEND_HOURS_ENDED": "sending hours ended for the day",
-      "CONTACTED_TODAY": "already got a check-in from us that day"
+      "CONTACTED_TODAY": "already got a check-in from us in the last 20 hours"
     },
     "send": {
       "notFoundTitle": "Nothing to send here",

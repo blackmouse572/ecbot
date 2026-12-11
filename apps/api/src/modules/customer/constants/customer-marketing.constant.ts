@@ -5,8 +5,9 @@ import {
 
 /**
  * A bot-started nudge or an offer waits this long after any other message we
- * started (a follow-up, a nudge or an offer), so a customer gets at most one
- * of them in a day. A follow-up the customer agreed to is never held back.
+ * started (a follow-up, a nudge or an offer): one per 20 hours, roughly one a
+ * day. A rolling gap, not a calendar day. A follow-up the customer agreed to
+ * is never held back.
  */
 export const CUSTOMER_PROACTIVE_CONTACT_GAP_HOURS = 20;
 

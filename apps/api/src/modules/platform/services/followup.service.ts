@@ -626,6 +626,15 @@ export class FollowupService {
             if (deliveryResult.generationFailed) {
                 throw new Error('Followup AI generation failed');
             }
+            // Blocked, failed or superseded: nothing reached the customer, so
+            // it is not a contact (it must not start their 20-hour wait).
+            if (!deliveryResult.anySent) {
+                await this.recordOutcome(followup, conversationId, {
+                    status: ENUM_FOLLOWUP_STATUS.SKIPPED,
+                    outcomeReason: ENUM_FOLLOWUP_SKIP_REASON.NOTHING_SENT,
+                });
+                return;
+            }
         } catch (err: unknown) {
             const message = err instanceof Error ? err.message : String(err);
             this.logger.error(
