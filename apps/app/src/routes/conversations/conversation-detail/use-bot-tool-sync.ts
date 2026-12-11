@@ -46,10 +46,11 @@ export function useBotToolSync(
 
     const { since, ids } = seen.current;
     for (const { call, at } of calls) {
-      if (ids.has(call.invocationId)) continue;
+      // A call on an older page, scrolled into view now. Not marked seen: the
+      // API can attach a fresh call to the previous reply until its own reply
+      // is saved, and the next poll moves it there.
+      if (ids.has(call.invocationId) || at < since) continue;
       ids.add(call.invocationId);
-      // A call on an older page, scrolled into view now.
-      if (at < since) continue;
       applyBotToolCall(qc, call, { conversationId, customerId });
     }
   }, [qc, conversationId, customerId, messages, ready]);

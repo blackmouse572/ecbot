@@ -63,6 +63,7 @@ export function ConversationDetail() {
     messages,
     isLoading: isLoadingMessages,
     isError: isMessagesError,
+    isSuccess: hasMessagesPage,
     hasNextPage,
     isFetchingNextPage,
     fetchNextPage,
@@ -105,7 +106,7 @@ export function ConversationDetail() {
     id,
     (conversation as A)?.customerId as string | undefined,
     messages,
-    !isLoadingMessages,
+    hasMessagesPage,
   );
 
   // Scrolls the message thread to the message that triggered a followup and

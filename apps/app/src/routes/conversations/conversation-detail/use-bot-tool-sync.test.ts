@@ -65,6 +65,18 @@ describe("useBotToolSync", () => {
     expect(apply).not.toHaveBeenCalled();
   });
 
+  it("applies a call first shown under an older reply once it moves to the new one", () => {
+    const old = bot("m1", "2026-12-11T01:00:00Z", ["i1"]);
+    const older = bot("m0", "2026-12-10T01:00:00Z", ["i2"]);
+    const fresh = bot("m2", "2026-12-11T01:05:00Z", ["i2"]);
+    const { rerender } = setup({ id: "c1", messages: [old], ready: true });
+    rerender({ id: "c1", messages: [older, old], ready: true });
+    rerender({ id: "c1", messages: [old, fresh], ready: true });
+
+    expect(apply).toHaveBeenCalledTimes(1);
+    expect(apply.mock.calls[0][1].invocationId).toBe("i2");
+  });
+
   it("starts over when another chat opens", () => {
     const a = bot("m1", "2026-12-11T01:00:00Z", ["i1"]);
     const b = bot("m9", "2026-12-11T02:00:00Z", ["i9"]);
