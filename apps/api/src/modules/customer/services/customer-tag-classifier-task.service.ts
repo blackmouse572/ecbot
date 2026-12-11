@@ -20,6 +20,7 @@ import { CustomerTagClassifierTaskDto } from '../dtos/customer-tag-classifier.ta
 import { CustomerTagAssignmentService } from './customer-tag-assignment.service';
 import { CustomerTagService } from './customer-tag.service';
 import { CustomerRepository } from '../repository/repositories/customer.repository';
+import { CustomerService } from './customer.service';
 import { CustomerTagClassifierService } from './customer-tag-classifier.service';
 import { CustomerMarketingSignalService } from './customer-marketing-signal.service';
 import {
@@ -64,6 +65,7 @@ interface IClassifierResponse {
     purchases?: ICustomerPurchaseSignal[];
     followup_hour?: number | null;
     customer_upset?: boolean;
+    phone?: string;
     usage?: unknown;
     model?: string;
 }
@@ -77,6 +79,7 @@ export class CustomerTagClassifierTaskService {
         private readonly conversationRepository: ConversationRepository,
         private readonly messageRepository: MessageRepository,
         private readonly customerRepository: CustomerRepository,
+        private readonly customerService: CustomerService,
         private readonly customerTagService: CustomerTagService,
         private readonly customerTagAssignmentService: CustomerTagAssignmentService,
         private readonly classifierService: CustomerTagClassifierService,
@@ -325,6 +328,22 @@ export class CustomerTagClassifierTaskService {
             await this.customerRepository.updateEntity({ id: customerId }, {
                 profileSummary: summary,
             } as any);
+        }
+
+        // A phone the customer typed, so the shop can reach them later.
+        // A number they already have is left alone.
+        const phone = (result.phone ?? '').trim();
+        if (phone && !contactPoint?.customer?.phone) {
+            try {
+                await this.customerService.updateProfileFromSystemTool(
+                    customerId,
+                    { phone }
+                );
+            } catch (err) {
+                this.logger.warn(
+                    `classify: save phone failed customer=${customerId}: ${(err as Error).message}`
+                );
+            }
         }
 
         // Journey stage, "Tạm hoãn" and Khó chịu from the same call (#500).

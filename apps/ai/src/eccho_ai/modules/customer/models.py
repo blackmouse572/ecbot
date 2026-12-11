@@ -148,6 +148,10 @@ class ClassifyResponse(BaseModel):
         default_factory=list,
         description="Tool calls that placed a booking or an order for the customer.",
     )
+    phone: str = Field(
+        default="",
+        description="The phone number the customer typed in their own message, or empty.",
+    )
     followup_hour: int | None = Field(
         default=None,
         description=(
