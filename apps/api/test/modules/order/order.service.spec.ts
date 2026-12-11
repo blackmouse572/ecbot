@@ -412,17 +412,16 @@ describe('OrderService', () => {
         // Every shop gets the purchase, so Bán thêm, Mua lại and Đánh thức
         // have a last order date to work from.
         it('records the purchase whatever the orders flag says', async () => {
-            featureFlagService.isEnabled.mockResolvedValue(false);
             orderRepository.findOne.mockResolvedValue(null);
 
             await service.recordToolPurchase('c1', purchase);
 
+            expect(featureFlagService.isEnabled).not.toHaveBeenCalled();
             expect(orderRepository.create).toHaveBeenCalledTimes(1);
             expect(
                 customerMarketingService.onOrderConfirmed
             ).toHaveBeenCalled();
             expect(customerMarketingService.setStage).not.toHaveBeenCalled();
-            featureFlagService.isEnabled.mockResolvedValue(true);
         });
 
         it('ignores an unknown customer', async () => {
