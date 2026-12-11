@@ -35,6 +35,9 @@ function makeService(overrides: any = {}) {
         overrides.toolInvocationRepository ?? {
             findSucceededInConversationSince: jest.fn().mockResolvedValue([]),
         },
+        (overrides.marketingStateRepository ?? {
+            findByCustomer: jest.fn().mockResolvedValue(null),
+        }) as any,
         // `meter: null` builds the service without one — the public build.
         overrides.meter === null
             ? undefined

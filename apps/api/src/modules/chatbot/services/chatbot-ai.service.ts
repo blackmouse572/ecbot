@@ -15,6 +15,7 @@ import {
 import {
     AI_STREAM_IDLE_TIMEOUT_MS,
     CONVERSATION_MEMORY_HTTP_TIMEOUT_MS,
+    PROMISE_CHECK_HTTP_TIMEOUT_MS,
 } from '../constants/chatbot-ai.constant';
 import {
     REPLY_ROUTING,
@@ -97,6 +98,29 @@ export interface AISummarizeParams {
 export interface AISummary {
     summary: string;
     blocked?: boolean;
+    usage?: TokenUsageDelta;
+    model?: string;
+}
+
+/** A reply the customer already got, with what its tools did this turn. */
+export interface AIPromiseCheckParams {
+    /** Whose input guardrail screens the correction. */
+    chatbot_id: string;
+    customer_message?: string;
+    reply: string;
+    /** The turn's tool notes, one line per call. */
+    tool_results: string[];
+}
+
+/** What the reply claimed with no tool result behind it. Nothing is flagged
+ *  when apps/ai could not check. */
+export interface AIPromiseCheck {
+    /** It said staff were told or will take over, with no handover. */
+    unbackedStaff: boolean;
+    /** It said something was done or set up that no tool did. */
+    unbackedAction: boolean;
+    /** The honest line to send next, in the reply's language ("" for none). */
+    correction: string;
     usage?: TokenUsageDelta;
     model?: string;
 }
@@ -211,6 +235,29 @@ export class ChatbotAIService {
             blocked,
             usage: parseWireTokenUsage(usage) ?? undefined,
             model,
+        };
+    }
+
+    async checkPromises(params: AIPromiseCheckParams): Promise<AIPromiseCheck> {
+        const response = await this.httpService.axiosRef.post<{
+            data: {
+                unbacked_staff: boolean;
+                unbacked_action: boolean;
+                correction: string;
+                usage?: unknown;
+                model?: string;
+            };
+        }>(`${this.aiBackendUrl}/api/chat/check-promises`, params, {
+            headers: await this.buildHeaders(),
+            timeout: PROMISE_CHECK_HTTP_TIMEOUT_MS,
+        });
+        const data = response.data.data;
+        return {
+            unbackedStaff: data.unbacked_staff,
+            unbackedAction: data.unbacked_action,
+            correction: data.correction,
+            usage: parseWireTokenUsage(data.usage) ?? undefined,
+            model: data.model,
         };
     }
 

@@ -46,4 +46,20 @@ describe("ChatbotGeneralSection", () => {
       expect.anything(),
     );
   });
+
+  // The label was static, so a turned-off agent read "Đang hoạt động".
+  it("says the agent is off when its switch is off", () => {
+    render(<ChatbotGeneralSection item={{ ...item, status: "inactive" }} />, {
+      wrapper: MemoryRouter,
+    });
+
+    expect(
+      screen.getByRole("switch", {
+        name: "chatbot.list.columns.statusOptions.inactive",
+      }),
+    ).not.toBeChecked();
+    expect(
+      screen.queryByText("chatbot.list.columns.statusOptions.active"),
+    ).toBeNull();
+  });
 });

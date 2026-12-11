@@ -1622,7 +1622,10 @@
         "chatbot_missing": "Agent was disconnected",
         "token_quota_exhausted": "The workspace ran out of tokens",
         "replies_paused": "Replies are paused on the channel",
-        "customer_replied": "The customer wrote first"
+        "customer_replied": "The customer wrote first",
+        "customer_stopped": "The customer stopped messages",
+        "customer_hostile": "Customer is upset",
+        "customer_paused": "The customer paused messages"
       },
       "openChat": "Open chat"
     }
@@ -2566,7 +2569,8 @@
         "handoffReasons": {
           "keyword_trigger": "Customer asked for staff",
           "tag_trigger": "Customer tag needs staff",
-          "fallback_threshold": "Bot could not answer"
+          "fallback_threshold": "Bot could not answer",
+          "promised_staff": "Bot promised staff help"
         }
       },
       "emptyMessage": "Conversations show up here when customers message one of your connected channels."
