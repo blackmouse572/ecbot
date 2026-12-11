@@ -360,7 +360,8 @@ describe('FollowupService', () => {
 
         function fireNudge(
             latestInboundId: string,
-            pausedState: object | null = null
+            pausedState: object | null = null,
+            lastContactAt: Date | null = null
         ) {
             const rows = [
                 followupRow({
@@ -394,7 +395,10 @@ describe('FollowupService', () => {
                 {} as any,
                 {} as any,
                 {} as any,
-                { findByCustomer: async () => pausedState } as any
+                {
+                    findByCustomer: async () => pausedState,
+                    lastProactiveContactAt: async () => lastContactAt,
+                } as any
             );
             const recordOutcome = jest
                 .spyOn(service as any, 'recordOutcome')
@@ -451,6 +455,38 @@ describe('FollowupService', () => {
             );
             expect(deliver).not.toHaveBeenCalled();
         });
+
+        it('is held back when we already messaged them in the last 20 hours', async () => {
+            const { service, recordOutcome, deliver } = fireNudge(
+                'm-1',
+                null,
+                new Date(Date.now() - 19 * 3_600_000)
+            );
+
+            await service.fire({ ...jobData, followupId: 'f-nudge' });
+
+            expect(recordOutcome).toHaveBeenCalledWith(
+                expect.objectContaining({ id: 'f-nudge' }),
+                'conv-1',
+                {
+                    status: ENUM_FOLLOWUP_STATUS.SKIPPED,
+                    outcomeReason: ENUM_FOLLOWUP_SKIP_REASON.CONTACTED_TODAY,
+                }
+            );
+            expect(deliver).not.toHaveBeenCalled();
+        });
+
+        it('goes out once 20 hours have passed since our last message', async () => {
+            const { service, deliver } = fireNudge(
+                'm-1',
+                null,
+                new Date(Date.now() - 21 * 3_600_000)
+            );
+
+            await service.fire({ ...jobData, followupId: 'f-nudge' });
+
+            expect(deliver).toHaveBeenCalled();
+        });
     });
 
     describe('a customer who does not want messages from us', () => {
@@ -470,6 +506,9 @@ describe('FollowupService', () => {
                 }),
             };
             const findByCustomer = jest.fn().mockResolvedValue(state);
+            const lastProactiveContactAt = jest
+                .fn()
+                .mockResolvedValue(new Date());
             const moduleRef = {
                 get: jest.fn().mockReturnValue(conversationService),
             };
@@ -486,7 +525,7 @@ describe('FollowupService', () => {
                 {} as any,
                 {} as any,
                 {} as any,
-                { findByCustomer } as any
+                { findByCustomer, lastProactiveContactAt } as any
             );
             const recordOutcome = jest
                 .spyOn(service as any, 'recordOutcome')
@@ -557,6 +596,15 @@ describe('FollowupService', () => {
         });
 
         it('goes out when the customer has no marketing state yet', async () => {
+            const { run, deliver } = fireFor(null, 'cust-1');
+
+            await run();
+
+            expect(deliver).toHaveBeenCalled();
+        });
+
+        // A check-in the customer agreed to is service: never crowded out.
+        it('goes out even when we messaged them earlier today', async () => {
             const { run, deliver } = fireFor(null, 'cust-1');
 
             await run();

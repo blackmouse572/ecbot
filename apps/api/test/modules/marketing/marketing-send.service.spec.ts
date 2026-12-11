@@ -7,6 +7,7 @@ import {
     ENUM_MARKETING_SKIP_REASON as R,
 } from 'src/modules/marketing/enums/marketing-send.enum';
 import { MarketingSendService } from 'src/modules/marketing/services/marketing-send.service';
+import { CustomerMarketingStateRepository } from 'src/modules/customer/repository/repositories/customer-marketing-state.repository';
 
 const HOUR = 3_600_000;
 // 10:00 in Asia/Ho_Chi_Minh, inside the default 09:00-20:00.
@@ -86,6 +87,7 @@ describe('MarketingSendService', () => {
         has: (type: A) => type in adapters,
         get: (type: A) => adapters[type],
     };
+    const contacts = { lastProactiveContactAt: jest.fn() };
     const service = new MarketingSendService(
         sendRepository as any,
         ledger as any,
@@ -96,7 +98,12 @@ describe('MarketingSendService', () => {
         messages as any,
         tasks as any,
         helperDate as any,
-        { get: () => registry } as any,
+        {
+            get: (token: unknown) =>
+                token === CustomerMarketingStateRepository
+                    ? contacts
+                    : registry,
+        } as any,
         flags as any
     );
 
@@ -125,6 +132,7 @@ describe('MarketingSendService', () => {
             },
         });
         flags.isEnabled.mockResolvedValue(true);
+        contacts.lastProactiveContactAt.mockResolvedValue(null);
         ledger.productFor.mockResolvedValue(null);
         settings.rules.mockResolvedValue({
             maxPer30Days: 3,
@@ -1094,6 +1102,32 @@ describe('MarketingSendService', () => {
                 });
             }
         );
+
+        it('holds the offer back when a follow-up went to them in the last 20 hours', async () => {
+            ledger.findQueued.mockResolvedValue(row());
+            inbound();
+            contacts.lastProactiveContactAt.mockResolvedValue(ago(19));
+
+            await service.deliver('m1', now);
+
+            expect(contacts.lastProactiveContactAt).toHaveBeenCalledWith('lan');
+            expect(messenger.sendMessage).not.toHaveBeenCalled();
+            expect(ledger.finish).toHaveBeenCalledWith('m1', {
+                status: S.SKIPPED,
+                sentAt: null,
+                skipReason: R.CONTACTED_TODAY,
+            });
+        });
+
+        it('sends the offer once 20 hours have passed since the last follow-up', async () => {
+            ledger.findQueued.mockResolvedValue(row());
+            inbound();
+            contacts.lastProactiveContactAt.mockResolvedValue(ago(21));
+
+            await service.deliver('m1', now);
+
+            expect(messenger.sendMessage).toHaveBeenCalled();
+        });
 
         it('skips when the free window closed before the send went out', async () => {
             ledger.findQueued.mockResolvedValue(row());

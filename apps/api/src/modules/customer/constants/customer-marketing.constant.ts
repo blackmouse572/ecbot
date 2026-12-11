@@ -3,6 +3,14 @@ import {
     ENUM_CUSTOMER_MARKETING_PERMISSION,
 } from '../enums/customer-marketing.enum';
 
+/**
+ * A bot-started nudge or an offer waits this long after any other message we
+ * started (a follow-up, a nudge or an offer): one per 20 hours, roughly one a
+ * day. A rolling gap, not a calendar day. A follow-up the customer agreed to
+ * is never held back.
+ */
+export const CUSTOMER_PROACTIVE_CONTACT_GAP_HOURS = 20;
+
 /** No message and no order for this many days shows "Ngủ đông". */
 export const CUSTOMER_MARKETING_DORMANT_DAYS = 120;
 

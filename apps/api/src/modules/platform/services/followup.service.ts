@@ -7,6 +7,7 @@ import { ENUM_MESSAGE_AUTHOR } from '@app/modules/conversation/enums/message.enu
 import { MessageRepository } from '@app/modules/conversation/repository/repositories/message.repository';
 import { ConversationEntity } from '@app/modules/conversation/repository/entities/conversation.entity';
 import { ConversationService } from '@app/modules/conversation/services/conversation.service';
+import { CUSTOMER_PROACTIVE_CONTACT_GAP_HOURS } from '@app/modules/customer/constants/customer-marketing.constant';
 import { customerMessageBlock } from '@app/modules/customer/utils/customer-message-block.util';
 import { CustomerMarketingStateRepository } from '@app/modules/customer/repository/repositories/customer-marketing-state.repository';
 import { ManifestBuilderService } from '@app/modules/tool/services/manifest-builder.service';
@@ -315,7 +316,8 @@ export class FollowupService {
         const skipReason =
             this.skipReasonFor(conversation) ??
             (await this.customerRefusedReason(followup, data.customerId)) ??
-            (await this.nudgeAnsweredReason(followup, data.conversationId));
+            (await this.nudgeAnsweredReason(followup, data.conversationId)) ??
+            (await this.nudgeCrowdedReason(followup, data.customerId));
         if (skipReason) {
             return this.recordOutcome(followup, data.conversationId, {
                 status: ENUM_FOLLOWUP_STATUS.SKIPPED,
@@ -422,6 +424,30 @@ export class FollowupService {
             await this.messageRepository.findLatestInbound(conversationId);
         return latest && latest.id !== followup.triggerMessageId
             ? ENUM_FOLLOWUP_SKIP_REASON.CUSTOMER_REPLIED
+            : null;
+    }
+
+    /**
+     * A bot-started nudge waits a day after any other message we started to
+     * the customer (a follow-up, a nudge or an offer).
+     */
+    private async nudgeCrowdedReason(
+        followup: FollowupEntity | null,
+        customerId?: string | null
+    ): Promise<ENUM_FOLLOWUP_SKIP_REASON | null> {
+        if (
+            !customerId ||
+            !followup?.reason.startsWith(ABANDONED_INTENT_REASON_PREFIX)
+        ) {
+            return null;
+        }
+        const at =
+            await this.marketingStateRepository.lastProactiveContactAt(
+                customerId
+            );
+        const gapMs = CUSTOMER_PROACTIVE_CONTACT_GAP_HOURS * 3_600_000;
+        return at && Date.now() - at.getTime() < gapMs
+            ? ENUM_FOLLOWUP_SKIP_REASON.CONTACTED_TODAY
             : null;
     }
 
@@ -599,6 +625,15 @@ export class FollowupService {
 
             if (deliveryResult.generationFailed) {
                 throw new Error('Followup AI generation failed');
+            }
+            // Blocked, failed or superseded: nothing reached the customer, so
+            // it is not a contact (it must not start their 20-hour wait).
+            if (!deliveryResult.anySent) {
+                await this.recordOutcome(followup, conversationId, {
+                    status: ENUM_FOLLOWUP_STATUS.SKIPPED,
+                    outcomeReason: ENUM_FOLLOWUP_SKIP_REASON.NOTHING_SENT,
+                });
+                return;
             }
         } catch (err: unknown) {
             const message = err instanceof Error ? err.message : String(err);
