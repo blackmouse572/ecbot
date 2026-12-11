@@ -22,18 +22,40 @@ Phone number:
 """
 
 
+# A run of digit groups split by single spaces, dots or dashes
+# ("0901 234 567", "0901.234.567").
+_NUMBER = re.compile(r"\d+(?:[ .\-]\d+)*")
+
+
 def check_phone(req: ClassifyRequest, phone: str) -> str:
     """The number with spaces and dots taken out, when a customer message
-    has those digits; otherwise ""."""
+    has exactly those digits; otherwise ""."""
     raw = phone.strip()
     digits = re.sub(r"\D", "", raw)
     if not MIN_DIGITS <= len(digits) <= MAX_DIGITS:
         return ""
     said = any(
-        digits in re.sub(r"\D", "", message.text or "")
+        _typed(digits, message.text or "")
         for message in req.recent_messages
         if message.role == "user"
     )
     if not said:
         return ""
     return ("+" if raw.startswith("+") else "") + digits
+
+
+def _typed(digits: str, text: str) -> bool:
+    # The number must be whole digit groups the customer typed, so a piece of
+    # a longer number (an order code) or a number missing its leading 0 is
+    # never taken.
+    for run in _NUMBER.findall(text):
+        groups = re.split(r"[ .\-]", run)
+        for start in range(len(groups)):
+            joined = ""
+            for group in groups[start:]:
+                joined += group
+                if joined == digits:
+                    return True
+                if len(joined) >= len(digits):
+                    break
+    return False

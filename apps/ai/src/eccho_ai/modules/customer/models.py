@@ -160,6 +160,14 @@ class ClassifyResponse(BaseModel):
         ),
     )
 
+    @field_validator("phone", mode="before")
+    @classmethod
+    def _drop_bad_phone(cls, value: object) -> object:
+        # A number sent as a JSON number has lost its leading 0, so it is
+        # dropped, not turned into text. Only the phone is lost, not the tags
+        # and summary of the whole answer.
+        return value if isinstance(value, str) else ""
+
     @field_validator("followup_hour", mode="before")
     @classmethod
     def _drop_bad_hour(cls, value: object) -> object:
