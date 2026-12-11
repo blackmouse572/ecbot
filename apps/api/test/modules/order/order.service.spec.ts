@@ -302,31 +302,28 @@ describe('OrderService', () => {
             sure: false,
         };
         const sure = { ...unsure, sure: true };
+        const at = (place: number) =>
+            new Date(unsure.orderedAt.getTime() + place - 1);
 
         it('keeps an unsure sale as a PENDING chat order for staff', async () => {
-            orderRepository.find.mockResolvedValue([]);
+            orderRepository.findOne.mockResolvedValue(null);
 
             await service.recordChatPurchase('c1', unsure);
 
             // Deleted ones count too: a chat order staff deleted stays gone.
-            expect(orderRepository.find).toHaveBeenCalledWith(
-                {
-                    workspace: workspaceId,
-                    conversationId: 'conv-1',
-                    orderedAt: unsure.orderedAt,
-                    source: ENUM_ORDER_SOURCE.CHAT,
-                },
-                expect.objectContaining({
-                    order: expect.objectContaining({ createdAt: 'ASC' }),
-                })
-            );
+            expect(orderRepository.findOne).toHaveBeenCalledWith({
+                workspace: workspaceId,
+                conversationId: 'conv-1',
+                orderedAt: at(1),
+                source: ENUM_ORDER_SOURCE.CHAT,
+            });
             const data = orderRepository.create.mock.calls[0][0];
             expect(data).toEqual(
                 expect.objectContaining({
                     status: ENUM_ORDER_STATUS.PENDING,
                     source: ENUM_ORDER_SOURCE.CHAT,
                     conversationId: 'conv-1',
-                    orderedAt: unsure.orderedAt,
+                    orderedAt: at(1),
                     note: 'ok chị lấy 2 tuýp nha em',
                 })
             );
@@ -344,7 +341,7 @@ describe('OrderService', () => {
         });
 
         it('records a sure sale as bought without staff', async () => {
-            orderRepository.find.mockResolvedValue([]);
+            orderRepository.findOne.mockResolvedValue(null);
 
             const created = await service.recordChatPurchase('c1', sure);
 
@@ -355,10 +352,10 @@ describe('OrderService', () => {
         });
 
         // "1 hộp cho chị, 1 hộp gửi bạn chị ở Huế": two orders, one message.
+        // The second gets the message's time plus one millisecond, so it is
+        // found again by its place, whatever order the classifier lists them.
         it('adds a second order closed in the same message', async () => {
-            orderRepository.find.mockResolvedValue([
-                order({ status: ENUM_ORDER_STATUS.CONFIRMED }),
-            ]);
+            orderRepository.findOne.mockResolvedValue(null);
 
             const created = await service.recordChatPurchase('c1', {
                 ...sure,
@@ -366,14 +363,19 @@ describe('OrderService', () => {
                 orderNo: 2,
             });
 
-            expect(orderRepository.create).toHaveBeenCalledTimes(1);
+            expect(orderRepository.findOne).toHaveBeenCalledWith(
+                expect.objectContaining({ orderedAt: at(2) })
+            );
+            expect(orderRepository.create.mock.calls[0][0].orderedAt).toEqual(
+                at(2)
+            );
             expect(created?.status).toBe(ENUM_ORDER_STATUS.CONFIRMED);
         });
 
         // Weeks later the customer buys again in the same chat: a new
         // message, so a new order, next to the first one.
         it('adds a repeat order closed in a later message', async () => {
-            orderRepository.find.mockResolvedValue([]);
+            orderRepository.findOne.mockResolvedValue(null);
             const later = new Date('2027-01-08T03:00:00Z');
 
             await service.recordChatPurchase('c1', {
@@ -381,40 +383,35 @@ describe('OrderService', () => {
                 orderedAt: later,
             });
 
-            expect(orderRepository.find).toHaveBeenCalledWith(
-                expect.objectContaining({ orderedAt: later }),
-                expect.anything()
+            expect(orderRepository.findOne).toHaveBeenCalledWith(
+                expect.objectContaining({ orderedAt: later })
             );
-            expect(orderRepository.create.mock.calls[0][0].orderedAt).toBe(
+            expect(orderRepository.create.mock.calls[0][0].orderedAt).toEqual(
                 later
             );
         });
 
+        it('keeps the place between 1 and 100', async () => {
+            orderRepository.findOne.mockResolvedValue(null);
+
+            await service.recordChatPurchase('c1', { ...sure, orderNo: 0 });
+            await service.recordChatPurchase('c1', { ...sure, orderNo: 5000 });
+
+            expect(orderRepository.findOne.mock.calls[0][0].orderedAt).toEqual(
+                at(1)
+            );
+            expect(orderRepository.findOne.mock.calls[1][0].orderedAt).toEqual(
+                at(100)
+            );
+        });
+
         it('confirms the pending one when a later read is sure', async () => {
-            orderRepository.find.mockResolvedValue([order()]);
+            orderRepository.findOne.mockResolvedValue(order());
 
             const confirmed = await service.recordChatPurchase('c1', sure);
 
             expect(orderRepository.create).not.toHaveBeenCalled();
             expect(confirmed?.status).toBe(ENUM_ORDER_STATUS.CONFIRMED);
-        });
-
-        it('confirms only the order at that place in the message', async () => {
-            const first = order({
-                id: 'o1',
-                status: ENUM_ORDER_STATUS.CONFIRMED,
-            });
-            const second = order({ id: 'o2' });
-            orderRepository.find.mockResolvedValue([first, second]);
-
-            const confirmed = await service.recordChatPurchase('c1', {
-                ...sure,
-                orderNo: 2,
-            });
-
-            expect(confirmed).toBe(second);
-            expect(second.status).toBe(ENUM_ORDER_STATUS.CONFIRMED);
-            expect(orderRepository.create).not.toHaveBeenCalled();
         });
 
         it.each([
@@ -426,7 +423,7 @@ describe('OrderService', () => {
             ['a confirmed one', ENUM_ORDER_STATUS.CONFIRMED, sure],
             ['one staff turned down', ENUM_ORDER_STATUS.CANCELLED, sure],
         ])('changes nothing for %s', async (_label, status, purchase) => {
-            orderRepository.find.mockResolvedValue([order({ status })]);
+            orderRepository.findOne.mockResolvedValue(order({ status }));
 
             await service.recordChatPurchase('c1', purchase);
 
@@ -438,9 +435,9 @@ describe('OrderService', () => {
         });
 
         it('changes nothing for one staff deleted', async () => {
-            orderRepository.find.mockResolvedValue([
-                order({ deletedAt: new Date('2026-12-10T13:00:00Z') }),
-            ]);
+            orderRepository.findOne.mockResolvedValue(
+                order({ deletedAt: new Date('2026-12-10T13:00:00Z') })
+            );
 
             expect(await service.recordChatPurchase('c1', sure)).toBeNull();
             expect(orderRepository.create).not.toHaveBeenCalled();
@@ -448,7 +445,7 @@ describe('OrderService', () => {
         });
 
         it("matches the group by name when the given one is not the shop's", async () => {
-            orderRepository.find.mockResolvedValue([]);
+            orderRepository.findOne.mockResolvedValue(null);
 
             await service.recordChatPurchase('c1', {
                 ...unsure,
@@ -470,7 +467,7 @@ describe('OrderService', () => {
         });
 
         it('adds nothing for an unknown customer or an empty summary', async () => {
-            orderRepository.find.mockResolvedValue([]);
+            orderRepository.findOne.mockResolvedValue(null);
 
             await service.recordChatPurchase('c1', {
                 ...unsure,

@@ -10,7 +10,6 @@ import {
     Logger,
     NotFoundException,
 } from '@nestjs/common';
-import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from 'src/common/pagination/enums/pagination.enum';
 import { plainToInstance } from 'class-transformer';
 import { randomInt } from 'node:crypto';
 import {
@@ -156,7 +155,7 @@ export class OrderService {
      * bought; an unsure one stays PENDING for staff to confirm. A chat can
      * close several orders (one for the customer, one for a friend) and a
      * repeat order weeks later, so each order is found again by the time of
-     * the message that closed it and its place in that message: reading it
+     * the message that closed it plus its place in that message: reading it
      * again confirms a pending one on a sure read and leaves a confirmed,
      * cancelled or deleted one alone.
      */
@@ -173,17 +172,19 @@ export class OrderService {
         if (!customer) return null;
         const workspaceId = customer.workspace.id;
 
-        // Deleted ones too: a chat order staff deleted stays gone.
-        const closedThere = await this.orderRepository.find(
-            {
-                workspace: workspaceId,
-                conversationId: purchase.conversationId,
-                orderedAt: purchase.orderedAt,
-                source: ENUM_ORDER_SOURCE.CHAT,
-            },
-            { order: { createdAt: ENUM_PAGINATION_ORDER_DIRECTION_TYPE.ASC } }
-        );
-        const existing = closedThere[Math.max(purchase.orderNo, 1) - 1];
+        // Each order closed in a message gets its own instant: the message's
+        // time plus its place in it, in milliseconds. The same order is then
+        // found again however the classifier lists the orders, and with no
+        // column to keep the place in. Deleted ones count too: a chat order
+        // staff deleted stays gone.
+        const place = Math.min(Math.max(Math.trunc(purchase.orderNo), 1), 100);
+        const orderedAt = new Date(purchase.orderedAt.getTime() + place - 1);
+        const existing = await this.orderRepository.findOne({
+            workspace: workspaceId,
+            conversationId: purchase.conversationId,
+            orderedAt,
+            source: ENUM_ORDER_SOURCE.CHAT,
+        });
         if (existing) {
             return purchase.sure &&
                 !existing.deletedAt &&
@@ -199,7 +200,7 @@ export class OrderService {
         return this.create(workspaceId, {
             customerId,
             items: [{ name, quantity: 1, productGroupId: group?.id ?? null }],
-            orderedAt: purchase.orderedAt,
+            orderedAt,
             note: purchase.quote?.trim() || undefined,
             conversationId: purchase.conversationId,
             status: purchase.sure

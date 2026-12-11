@@ -153,7 +153,11 @@ def check_chat_purchases(
 
 def _placed_by_a_tool(req: ClassifyRequest, index: int, placed_at: list[str]) -> bool:
     # The bot placed the order between this customer message and their next
-    # one: that tool call already records the sale.
+    # one: that tool call already records the sale. This drops every chat
+    # sale from that message on purpose, even when the message also closed a
+    # second order in chat. The prompt keeps tool-placed sales out of the
+    # list, so that case is rare, and missing one order is safer than
+    # counting a sale twice.
     start = _when(req.recent_messages[index].ts)
     later = [
         _when(m.ts)
