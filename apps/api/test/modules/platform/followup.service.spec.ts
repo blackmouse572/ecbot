@@ -10,9 +10,7 @@ import {
 import { IFollowupJob } from '@app/modules/platform/interfaces/followup.interface';
 import { FollowupService } from '@app/modules/platform/services/followup.service';
 import { ChatbotTimezoneService } from '@app/modules/chatbot/services/chatbot-timezone.service';
-import { ConversationService } from '@app/modules/conversation/services/conversation.service';
 import { ENUM_CUSTOMER_MARKETING_PERMISSION } from '@app/modules/customer/enums/customer-marketing.enum';
-import { CustomerMarketingStateRepository } from '@app/modules/customer/repository/repositories/customer-marketing-state.repository';
 import { followupRow, makeFollowupRepository } from './followup.fixtures';
 
 const jobData: IFollowupJob = {
@@ -61,7 +59,8 @@ function buildService(
             moduleRef as any,
             {} as any, // turnContext
             timezoneService,
-            {} as any // toolInvocationRepository
+            {} as any, // toolInvocationRepository
+            { findByCustomer: async () => null } as any
         ),
         cloudTasksClient,
         followupRepository,
@@ -361,6 +360,7 @@ describe('FollowupService', () => {
 
         function fireNudge(
             latestInboundId: string,
+            pausedState: object | null = null,
             lastContactAt: Date | null = null
         ) {
             const rows = [
@@ -391,20 +391,14 @@ describe('FollowupService', () => {
                 {} as any,
                 {} as any,
                 {} as any,
+                { get: jest.fn().mockReturnValue(conversationService) } as any,
+                {} as any,
+                {} as any,
+                {} as any,
                 {
-                    get: jest.fn((token: unknown) =>
-                        token === CustomerMarketingStateRepository
-                            ? {
-                                  findByCustomer: async () => null,
-                                  lastProactiveContactAt: async () =>
-                                      lastContactAt,
-                              }
-                            : conversationService
-                    ),
-                } as any,
-                {} as any,
-                {} as any,
-                {} as any
+                    findByCustomer: async () => pausedState,
+                    lastProactiveContactAt: async () => lastContactAt,
+                } as any
             );
             const recordOutcome = jest
                 .spyOn(service as any, 'recordOutcome')
@@ -441,9 +435,31 @@ describe('FollowupService', () => {
             expect(deliver).toHaveBeenCalled();
         });
 
+        // A nudge is an offer: Tạm ngưng stops it, as #802 does at planning.
+        it('is dropped once the customer paused messages', async () => {
+            const { service, recordOutcome, deliver } = fireNudge('m-1', {
+                permission: ENUM_CUSTOMER_MARKETING_PERMISSION.PAUSED,
+                permissionUntil: new Date(Date.now() + 86_400_000),
+                hostile: false,
+            });
+
+            await service.fire({ ...jobData, followupId: 'f-nudge' });
+
+            expect(recordOutcome).toHaveBeenCalledWith(
+                expect.objectContaining({ id: 'f-nudge' }),
+                'conv-1',
+                {
+                    status: ENUM_FOLLOWUP_STATUS.SKIPPED,
+                    outcomeReason: ENUM_FOLLOWUP_SKIP_REASON.CUSTOMER_PAUSED,
+                }
+            );
+            expect(deliver).not.toHaveBeenCalled();
+        });
+
         it('is held back when we already messaged them in the last 20 hours', async () => {
             const { service, recordOutcome, deliver } = fireNudge(
                 'm-1',
+                null,
                 new Date(Date.now() - 19 * 3_600_000)
             );
 
@@ -463,6 +479,7 @@ describe('FollowupService', () => {
         it('goes out once 20 hours have passed since our last message', async () => {
             const { service, deliver } = fireNudge(
                 'm-1',
+                null,
                 new Date(Date.now() - 21 * 3_600_000)
             );
 
@@ -493,13 +510,7 @@ describe('FollowupService', () => {
                 .fn()
                 .mockResolvedValue(new Date());
             const moduleRef = {
-                get: jest.fn((token: unknown) =>
-                    token === ConversationService
-                        ? conversationService
-                        : token === CustomerMarketingStateRepository
-                          ? { findByCustomer, lastProactiveContactAt }
-                          : undefined
-                ),
+                get: jest.fn().mockReturnValue(conversationService),
             };
             const service = new FollowupService(
                 {} as any,
@@ -513,7 +524,8 @@ describe('FollowupService', () => {
                 moduleRef as any,
                 {} as any,
                 {} as any,
-                {} as any
+                {} as any,
+                { findByCustomer, lastProactiveContactAt } as any
             );
             const recordOutcome = jest
                 .spyOn(service as any, 'recordOutcome')
@@ -549,7 +561,9 @@ describe('FollowupService', () => {
             expect(deliver).not.toHaveBeenCalled();
         });
 
-        it('is skipped when the customer is marked Khó chịu', async () => {
+        // Marking Khó chịu also stops them (STOPPED wins); this is the state
+        // after an operator lifts the stop but leaves the flag on.
+        it('is skipped when the customer is still marked Khó chịu', async () => {
             const { run, recordOutcome, deliver } = fireFor(
                 {
                     permission: ENUM_CUSTOMER_MARKETING_PERMISSION.PENDING,
@@ -634,7 +648,8 @@ describe('FollowupService', () => {
             {} as any,
             {} as any,
             {} as any,
-            {} as any
+            {} as any,
+            { findByCustomer: async () => null } as any
         );
         const recordOutcome = jest
             .spyOn(service as any, 'recordOutcome')
@@ -685,7 +700,8 @@ describe('FollowupService', () => {
             {} as any,
             turnContext as any,
             {} as any, // timezoneService
-            {} as any // toolInvocationRepository
+            {} as any, // toolInvocationRepository
+            { findByCustomer: async () => null } as any
         );
         jest.spyOn(service as any, 'recordOutcome').mockResolvedValue(
             undefined
@@ -747,7 +763,8 @@ describe('FollowupService', () => {
                     build: jest.fn().mockResolvedValue({ history: [] }),
                 } as any,
                 {} as any, // timezoneService
-                toolInvocationRepository as any
+                toolInvocationRepository as any,
+                { findByCustomer: async () => null } as any
             );
             jest.spyOn(service as any, 'recordOutcome').mockResolvedValue(
                 undefined

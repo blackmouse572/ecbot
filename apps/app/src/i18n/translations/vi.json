@@ -1657,6 +1657,7 @@
         "customer_replied": "Khách đã nhắn trước",
         "customer_stopped": "Khách đã dừng nhận tin",
         "customer_hostile": "Khách khó chịu",
+        "customer_paused": "Khách đang tạm ngưng nhận tin",
         "contacted_today": "Khách đã nhận tin khác trong ngày"
       },
       "openChat": "Mở chat"

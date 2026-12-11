@@ -7,7 +7,6 @@ import {
     ENUM_FOLLOWUP_STATUS,
 } from '@app/modules/platform/constants/followup.constant';
 import { FollowupService } from '@app/modules/platform/services/followup.service';
-import { CustomerMarketingStateRepository } from '@app/modules/customer/repository/repositories/customer-marketing-state.repository';
 import { followupRow, makeFollowupRepository } from '../followup.fixtures';
 
 function makeService(overrides: any = {}) {
@@ -24,13 +23,7 @@ function makeService(overrides: any = {}) {
         overrides.manifestBuilder ?? { build: jest.fn().mockResolvedValue([]) },
         overrides.streaming,
         {
-            get: jest.fn((token: unknown) =>
-                token === CustomerMarketingStateRepository
-                    ? (overrides.marketingStateRepository ?? {
-                          findByCustomer: jest.fn().mockResolvedValue(null),
-                      })
-                    : overrides.conversationService
-            ),
+            get: jest.fn().mockReturnValue(overrides.conversationService),
         } as any,
         new TurnContextService(
             overrides.messageRepository,
@@ -42,6 +35,9 @@ function makeService(overrides: any = {}) {
         overrides.toolInvocationRepository ?? {
             findSucceededInConversationSince: jest.fn().mockResolvedValue([]),
         },
+        (overrides.marketingStateRepository ?? {
+            findByCustomer: jest.fn().mockResolvedValue(null),
+        }) as any,
         // `meter: null` builds the service without one — the public build.
         overrides.meter === null
             ? undefined

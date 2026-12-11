@@ -50,6 +50,19 @@ const windowParams = (w: IMarketingOverviewWindow): unknown[] => [
     w.rules.restDays,
 ];
 /** Start of the chosen range ("so với 7 / 30 / 90 ngày trước"). */
+/**
+ * A fired nudge counts as "Không cần nhắc nữa" when the customer wrote
+ * first, or no longer takes messages we start (dừng, Khó chịu, Tạm ngưng).
+ */
+const NUDGE_NOT_NEEDED_SQL = [
+    ENUM_FOLLOWUP_SKIP_REASON.CUSTOMER_REPLIED,
+    ENUM_FOLLOWUP_SKIP_REASON.CUSTOMER_STOPPED,
+    ENUM_FOLLOWUP_SKIP_REASON.CUSTOMER_HOSTILE,
+    ENUM_FOLLOWUP_SKIP_REASON.CUSTOMER_PAUSED,
+]
+    .map(reason => `'${reason}'`)
+    .join(', ');
+
 const PERIOD_START = `w.now - make_interval(days => w.days)`;
 
 /**
@@ -366,7 +379,7 @@ export class MarketingOverviewRepository extends DatabaseRepository<CustomerEnti
                 SELECT f.fired_at >= ${PERIOD_START} AS cur,
                     f.status = '${ENUM_FOLLOWUP_STATUS.COMPLETED}' AND f.sent AS delivered,
                     (f.status = '${ENUM_FOLLOWUP_STATUS.SKIPPED}'
-                        AND f.outcome_reason = '${ENUM_FOLLOWUP_SKIP_REASON.CUSTOMER_REPLIED}')
+                        AND f.outcome_reason IN (${NUDGE_NOT_NEEDED_SQL}))
                     OR (f.status = '${ENUM_FOLLOWUP_STATUS.COMPLETED}' AND NOT f.sent)
                         AS not_needed,
                     EXISTS (

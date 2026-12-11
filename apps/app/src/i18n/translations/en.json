@@ -1625,6 +1625,7 @@
         "customer_replied": "The customer wrote first",
         "customer_stopped": "The customer stopped messages",
         "customer_hostile": "Customer is upset",
+        "customer_paused": "The customer paused messages",
         "contacted_today": "We already messaged the customer that day"
       },
       "openChat": "Open chat"
