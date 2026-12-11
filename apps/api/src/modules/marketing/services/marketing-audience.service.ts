@@ -118,7 +118,8 @@ export class MarketingAudienceService {
     }
 
     /**
-     * The send rules count days in the shop's time, the app timezone. The day
+     * The send rules count days in the shop's time, its agent's timezone
+     * (rules.timezone), like the send planner's send_day. The day
      * is the one a send made now would go out on: after sending hours that is
      * tomorrow, so the count matches who the send then reaches.
      */
@@ -136,7 +137,10 @@ export class MarketingAudienceService {
         return {
             workspaceId,
             now,
-            today: this.helperDateService.formatToIsoDate(sendAt),
+            today: this.helperDateService.formatToIsoDate(
+                sendAt,
+                rules.timezone
+            ),
             rules,
         };
     }

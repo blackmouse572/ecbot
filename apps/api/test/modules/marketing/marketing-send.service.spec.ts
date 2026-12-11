@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon';
 import { HttpException, HttpStatus } from '@nestjs/common';
 import { ENUM_ACCOUNT_TYPE as A } from 'src/modules/account/enums/account.enum';
 import {
@@ -54,7 +55,13 @@ describe('MarketingSendService', () => {
     };
     const tasks = { enqueue: jest.fn() };
     const flags = { isEnabled: jest.fn() };
-    const helperDate = { formatToIsoDate: () => '2026-11-22' };
+    // HelperDateService with APP_TIMEZONE Asia/Ho_Chi_Minh.
+    const helperDate = {
+        formatToIsoDate: (date: Date, zone?: string) =>
+            DateTime.fromJSDate(date)
+                .setZone(zone ?? 'Asia/Ho_Chi_Minh')
+                .toISODate(),
+    };
     const messenger = {
         capabilities: {
             buttons: true,
@@ -464,6 +471,8 @@ describe('MarketingSendService', () => {
             expect(tasks.enqueue.mock.calls[0][3].scheduleTime).toEqual(
                 new Date('2026-11-23T01:00:00.000Z')
             );
+            // Kuala Lumpur's tomorrow, the day the cap counts it on.
+            expect(ledger.plan.mock.calls[0][2][0].sendDay).toBe('2026-11-23');
         });
 
         it('does not pace past closing: the rest is skipped, not sent late', async () => {
@@ -614,6 +623,31 @@ describe('MarketingSendService', () => {
                 'ws1',
                 'send1',
                 expect.any(Array)
+            );
+        });
+
+        // 19:00 in London is already 02:00 tomorrow on the server's clock:
+        // the run claims London's day, so it cannot run again at 01:00 UTC.
+        it("claims the shop's own day, not the server's", async () => {
+            const evening = new Date('2026-11-22T19:00:00.000Z');
+            settings.rules.mockResolvedValue({
+                maxPer30Days: 3,
+                restAfter: 3,
+                restDays: 30,
+                sendFrom: '09:00',
+                sendTo: '20:00',
+                timezone: 'Europe/London',
+            });
+
+            await service.runDueAuto(evening);
+
+            // The latest date anywhere (UTC+14), so no shop is left out.
+            expect(sendRepository.findDueAuto).toHaveBeenCalledWith(
+                '2026-11-23'
+            );
+            expect(sendRepository.claimRun).toHaveBeenCalledWith(
+                'send1',
+                '2026-11-22'
             );
         });
 

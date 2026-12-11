@@ -41,7 +41,10 @@ export class MarketingOverviewService {
             workspaceId,
             now,
             days,
-            today: this.helperDateService.formatToIsoDate(sendAt),
+            today: this.helperDateService.formatToIsoDate(
+                sendAt,
+                rules.timezone
+            ),
             rules,
         };
         const [stageRows, moves, funnelRows, counts, optOuts, results, nudges] =

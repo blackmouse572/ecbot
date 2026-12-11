@@ -118,3 +118,9 @@ export const MARKETING_SEND_BOUGHT_PRESETS: ENUM_MARKETING_TODO[] = [
     ENUM_MARKETING_TODO.REPURCHASE,
     ENUM_MARKETING_TODO.WIN_BACK,
 ];
+
+/**
+ * The zone furthest ahead of UTC (UTC+14): its date is the latest calendar
+ * date anywhere, so no shop's day is later.
+ */
+export const MARKETING_LATEST_DAY_ZONE = 'Pacific/Kiritimati';

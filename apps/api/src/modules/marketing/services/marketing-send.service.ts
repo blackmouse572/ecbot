@@ -39,6 +39,7 @@ import {
     MARKETING_STOP_LABEL,
     MARKETING_TEXT_NAME,
     MARKETING_TEXT_PRODUCT,
+    MARKETING_LATEST_DAY_ZONE,
 } from '../constants/marketing-send.constant';
 import { MarketingSendUpdateRequestDto } from '../dtos/request/marketing-send.update.request.dto';
 import { IMarketingFollowUp } from '../interfaces/marketing-step.interface';
@@ -148,14 +149,16 @@ export class MarketingSendService {
             .getReference(WorkspaceEntity, workspaceId);
         const send = await this.sendRepository.create({
             workspace,
-            // This first run's day, so the hourly AUTO run starts the day after.
+            // This first run's shop day, so the hourly AUTO run starts the
+            // day after.
             lastRunDay: this.helperDateService.formatToIsoDate(
                 marketingSendAt(
                     now,
                     rules.timezone,
                     rules.sendFrom,
                     rules.sendTo
-                )
+                ),
+                rules.timezone
             ),
             name: input.name,
             mode: input.mode,
@@ -183,10 +186,16 @@ export class MarketingSendService {
      * shop's send hours are open.
      */
     async runDueAuto(now: Date = new Date()): Promise<void> {
-        const today = this.helperDateService.formatToIsoDate(now);
-        for (const send of await this.sendRepository.findDueAuto(today)) {
+        // Each shop's day is its own; this only rules out sends that already
+        // ran on the latest date anywhere on Earth. runIfDue claims the
+        // shop's own day.
+        const latestDay = this.helperDateService.formatToIsoDate(
+            now,
+            MARKETING_LATEST_DAY_ZONE
+        );
+        for (const send of await this.sendRepository.findDueAuto(latestDay)) {
             try {
-                await this.runIfDue(send, today, now);
+                await this.runIfDue(send, now);
             } catch (error: unknown) {
                 // One shop's failure leaves the others to run; this one
                 // tries again next hour, or tomorrow once it claimed today.
@@ -204,7 +213,6 @@ export class MarketingSendService {
      */
     private async runIfDue(
         send: MarketingSendEntity,
-        today: string,
         now: Date
     ): Promise<void> {
         const workspaceId = send.workspace.id;
@@ -224,6 +232,10 @@ export class MarketingSendService {
             rules.sendTo
         );
         if (opensAt.getTime() !== now.getTime()) return;
+        const today = this.helperDateService.formatToIsoDate(
+            now,
+            rules.timezone
+        );
         if (!(await this.sendRepository.claimRun(send.id, today))) return;
         await this.run(send, now);
     }
@@ -282,7 +294,10 @@ export class MarketingSendService {
             rules.sendTo
         );
 
-        const sendDay = this.helperDateService.formatToIsoDate(sendAt);
+        const sendDay = this.helperDateService.formatToIsoDate(
+            sendAt,
+            rules.timezone
+        );
 
         const inbound = await this.lastInbound(
             customerIds,
