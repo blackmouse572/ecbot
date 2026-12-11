@@ -17,7 +17,8 @@ const COLUMNS =
 export const OrderItemsField: FC<{
   groups: ProductGroupGetResponseDto[];
   currency: string;
-}> = ({ groups, currency }) => {
+  prefilledGroup?: { id: string; name: string } | null;
+}> = ({ groups, currency, prefilledGroup }) => {
   const { t, i18n } = useTranslation();
   const form = useFormContext<OrderFormData>();
 
@@ -220,6 +221,11 @@ export const OrderItemsField: FC<{
       <Text size="small" className="text-ui-fg-subtle">
         {t("orders.form.groupHint")}
       </Text>
+      {prefilledGroup && items?.[0]?.group?.id === prefilledGroup.id && (
+        <Text size="small" className="text-ui-fg-subtle">
+          {t("orders.form.groupPrefilled", { name: prefilledGroup.name })}
+        </Text>
+      )}
     </div>
   );
 };

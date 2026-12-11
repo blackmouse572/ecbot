@@ -169,6 +169,25 @@ describe("OrderCreate", () => {
     ]);
   });
 
+  // The hint names the filled-in group only while it is still the one picked.
+  it("drops the hint once the shop picks another group", async () => {
+    api.events = [{ kind: "INTENT", productGroupId: "g-serum" }];
+    renderCreate("/ws/orders/create?customer=c-ha");
+
+    expect(
+      await screen.findByText(
+        /the group this customer asked about most recently/,
+      ),
+    ).toBeTruthy();
+    fireEvent.click(screen.getByText("new group"));
+
+    await waitFor(() =>
+      expect(
+        screen.queryByText(/the group this customer asked about most recently/),
+      ).toBeNull(),
+    );
+  });
+
   it("leaves the group empty when the customer asked about none the shop has", async () => {
     api.events = [{ kind: "INTENT", productGroupId: "g-gone" }];
     renderCreate("/ws/orders/create?customer=c-ha");

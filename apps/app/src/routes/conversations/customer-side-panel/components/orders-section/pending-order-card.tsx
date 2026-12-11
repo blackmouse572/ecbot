@@ -78,7 +78,7 @@ export const PendingOrderCard: FC<{ order: OrderGetResponseDto }> = ({
         {itemsSummary(order) || t("orders.noItems")}
       </Text>
       {order.source === "CHAT" && order.note && (
-        <Text size="small" className="text-ui-fg-muted">
+        <Text size="small" className="text-ui-fg-muted line-clamp-3">
           {t("orders.panel.customerWrote", { quote: order.note })}
         </Text>
       )}

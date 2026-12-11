@@ -6,7 +6,7 @@ import { useProductGroups } from "@/hooks/api/product-groups";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { readApiError } from "@/libs/api-error";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, Text, toast } from "@medusajs/ui";
+import { Button, toast } from "@medusajs/ui";
 import { Form } from "@repo/ui/common-components";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -53,6 +53,7 @@ const OrderCreateForm = () => {
   const { events } = useCustomerMarketingEvents(customerParam, {
     enabled: !!customerParam,
   });
+
   const askedGroup = useMemo(
     () => latestAskedGroup(events, groups),
     [events, groups],
@@ -75,13 +76,17 @@ const OrderCreateForm = () => {
   });
 
   // Once, and only while the shop has not picked a group yet.
-  const [prefilled, setPrefilled] = useState<string | null>(null);
+  const [prefilled, setPrefilled] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!askedGroup || prefilled) return;
     if (form.getValues("items.0.group")) return;
+
     form.setValue("items.0.group", askedGroup);
-    setPrefilled(askedGroup.name);
+    setPrefilled(askedGroup);
   }, [askedGroup, form, prefilled]);
 
   const handleSubmit = form.handleSubmit(async (data) => {
@@ -130,6 +135,7 @@ const OrderCreateForm = () => {
             groups={groups}
             currency={ORDER_DEFAULT_CURRENCY}
             withStatus
+            prefilledGroup={prefilled}
             customer={
               <Form.Field
                 control={form.control}
@@ -145,13 +151,6 @@ const OrderCreateForm = () => {
                       />
                     </Form.Control>
                     <Form.Hint>{t("orders.form.customerHint")}</Form.Hint>
-                    {prefilled && (
-                      <Text size="small" className="text-ui-fg-subtle">
-                        {t("orders.form.groupPrefilled", {
-                          name: prefilled,
-                        })}
-                      </Text>
-                    )}
                     <Form.ErrorMessage />
                   </Form.Item>
                 )}

@@ -18,6 +18,7 @@ import { OrdersSection } from "./components/orders-section";
 import { SavedFieldsSection } from "./components/saved-fields-section";
 import { TagsSection } from "./components/tags-section";
 import { TimezoneSection } from "./components/timezone-section";
+import { useAbility } from "@repo/auth";
 import { Accordion } from "@repo/ui/components";
 import {
   ArrowLeft,
@@ -75,6 +76,7 @@ export function CustomerSidePanel({
   onCustomerErased,
 }: Props) {
   const { t } = useTranslation();
+  const ability = useAbility();
   const { workspaceSlug } = useWorkspaceParams();
   const { customer, isLoading } = useCustomer(customerId);
   const { contactPoints } = useContactPointsByCustomer(customerId);
@@ -270,7 +272,9 @@ export function CustomerSidePanel({
               conversationId={conversationId}
               onViewMessage={onViewMessage}
             />
-            <OrdersSection customerId={customerId} />
+            {ability.can("read", "ORDER") && (
+              <OrdersSection customerId={customerId} />
+            )}
           </div>
         </>
       )}
