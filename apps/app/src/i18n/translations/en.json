@@ -2566,7 +2566,8 @@
         "handoffReasons": {
           "keyword_trigger": "Customer asked for staff",
           "tag_trigger": "Customer tag needs staff",
-          "fallback_threshold": "Bot could not answer"
+          "fallback_threshold": "Bot could not answer",
+          "promised_staff": "Bot promised staff help"
         }
       },
       "emptyMessage": "Conversations show up here when customers message one of your connected channels."

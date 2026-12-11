@@ -2,7 +2,10 @@ import { CustomerMarketingService } from '@app/modules/customer/services/custome
 import * as Sentry from '@sentry/nestjs';
 import { AccountService } from '@app/modules/account/services/account.service';
 import { TokenUsageDelta } from '@app/modules/chatbot/interfaces/token-usage-wire.interface';
-import { ChatbotAIService } from '@app/modules/chatbot/services/chatbot-ai.service';
+import {
+    AIPromiseCheck,
+    ChatbotAIService,
+} from '@app/modules/chatbot/services/chatbot-ai.service';
 import { ENUM_CONVERSATION_ACTIVITY_KIND } from '@app/modules/conversation/enums/conversation-activity.enum';
 import { ENUM_CONVERSATION_STATUS } from '@app/modules/conversation/enums/conversation.enum';
 import { ENUM_MESSAGE_AUTHOR } from '@app/modules/conversation/enums/message.enum';
@@ -15,6 +18,7 @@ import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
 import { randomUUID } from 'crypto';
 import { MESSAGE_TYPING_REFRESH_MS } from '../constants/message-debounce.constant';
+import { PROMISED_STAFF_HANDOFF_REASON } from '../constants/handoff.constant';
 import { handoffReplyText } from '../utils/handoff-reply.util';
 import { fallbackReplyText } from '../utils/fallback-reply.util';
 import { text as toText } from '../interfaces/message-model';
@@ -230,6 +234,8 @@ export class ReplyGenerationService {
             let deliveryResult: DeliveryResult | null = null;
             // The reply's tool results are kept on its first message.
             let firstReplyId: string | undefined;
+            // What the customer got, for the promise check.
+            const sentTexts: string[] = [];
             // The channel refused a written reply (shown as "Failed to send").
             let sendRefused = false;
             try {
@@ -289,6 +295,7 @@ export class ReplyGenerationService {
                                 }
                             );
                         firstReplyId ??= persisted.id;
+                        if (segmentText.trim()) sentTexts.push(segmentText);
                         return clientNonce;
                     },
                     onSent: async (nonce: string, externalId: string) => {
@@ -487,14 +494,101 @@ export class ReplyGenerationService {
                 );
             }
 
-            if (anySent)
+            if (anySent) {
                 await this.conversationService.resetFallbackCount(
                     conversationId
                 );
+                stopTyping();
+                // The fallback line is checked too: it often says staff will
+                // look into it.
+                await this.checkPromises({
+                    chatbot,
+                    account,
+                    senderId,
+                    conversationId,
+                    myEpoch,
+                    customerMessage: texts.join('\n'),
+                    reply: deliveryResult.anySent
+                        ? sentTexts.join('\n')
+                        : (chatbot.fallbackMessage ?? ''),
+                    toolNotes: deliveryResult.anySent
+                        ? deliveryResult.toolNotes
+                        : [],
+                    record,
+                });
+            }
             return delivered(anySent);
         } finally {
             stopTyping();
         }
+    }
+
+    /**
+     * Make what the sent reply claimed true or honest (apps/ai promise_check):
+     * a staff promise with no handover becomes a real handover, since the
+     * customer was already told; any other unbacked claim (a booking, a
+     * reminder) gets apps/ai's honest correction. Never fails the turn.
+     */
+    private async checkPromises(p: {
+        chatbot: any;
+        account: any;
+        senderId: string;
+        conversationId: string;
+        myEpoch: number;
+        customerMessage: string;
+        reply: string;
+        toolNotes: string[];
+        record: (
+            usage: TokenUsageDelta,
+            model?: string
+        ) => Promise<void> | undefined;
+    }): Promise<void> {
+        if (!p.reply.trim()) return;
+        // Handed over during the turn (a tag, a keyword): staff have it.
+        const conversation = await this.conversationService.findOneById(
+            p.conversationId
+        );
+        if (!conversation?.botEnabled) return;
+
+        let check: AIPromiseCheck;
+        try {
+            check = await this.chatbotAIService.checkPromises({
+                chatbot_id: p.chatbot.id,
+                customer_message: p.customerMessage,
+                reply: p.reply,
+                tool_results: p.toolNotes,
+            });
+        } catch (err) {
+            this.logger.warn(
+                `Promise check failed for ${p.conversationId}: ${(err as Error).message}`
+            );
+            return;
+        }
+        if (check.usage) await p.record(check.usage, check.model);
+
+        if (check.unbackedStaff) {
+            this.logger.log(
+                `Reply promised staff with no handover in ${p.conversationId}: handing over`
+            );
+            await this.conversationService.triggerHandoff(
+                conversation,
+                p.chatbot.workspace.id,
+                PROMISED_STAFF_HANDOFF_REASON,
+                p.chatbot.primaryLanguage
+            );
+        }
+        // A newer message's turn answers with fresh context instead.
+        if (
+            check.correction &&
+            (await this.lease.isCurrent(p.conversationId, p.myEpoch))
+        )
+            await this.sendBotText(
+                p.chatbot,
+                p.account,
+                p.senderId,
+                p.conversationId,
+                check.correction
+            );
     }
 
     /**

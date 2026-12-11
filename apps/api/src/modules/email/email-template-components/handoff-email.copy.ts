@@ -26,6 +26,8 @@ const REASONS: Record<ENUM_MESSAGE_LANGUAGE, Record<string, string>> = {
         fallback_threshold:
             'The assistant could not answer several messages in a row.',
         tag_trigger: 'The customer was tagged as needing a staff member.',
+        promised_staff:
+            'The assistant told the customer a staff member would help.',
         other: 'The assistant flagged a message it should not answer.',
     },
     [ENUM_MESSAGE_LANGUAGE.VI]: {
@@ -33,6 +35,7 @@ const REASONS: Record<ENUM_MESSAGE_LANGUAGE, Record<string, string>> = {
         fallback_threshold:
             'Trợ lý không trả lời được nhiều tin nhắn liên tiếp.',
         tag_trigger: 'Khách hàng được gắn thẻ cần nhân viên hỗ trợ.',
+        promised_staff: 'Trợ lý đã báo khách là nhân viên sẽ hỗ trợ.',
         other: 'Trợ lý gặp một tin nhắn không nên tự trả lời.',
     },
 };

@@ -84,3 +84,10 @@ class SummarizeRequest(BaseModel):
     chatbot_id: str = Field(..., description="Chatbot whose input guardrail screens the new summary.")
     previous_summary: Optional[str] = Field(default=None, description="The summary so far, of the messages before `messages`.")
     messages: list[SummaryMessage] = Field(..., description="The messages to fold in, oldest first.")
+
+
+class PromiseCheckRequest(BaseModel):
+    chatbot_id: str = Field(..., description="Chatbot whose input guardrail screens the correction.")
+    customer_message: Optional[str] = Field(default=None, description="The customer's message this reply answers.")
+    reply: str = Field(..., description="The reply text the customer got this turn.")
+    tool_results: list[str] = Field(default_factory=list, description="One line per tool call this turn (apps/api tool notes), oldest first.")
