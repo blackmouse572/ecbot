@@ -10,6 +10,7 @@ whether the app runs from source or an installed wheel. `AGENT_PROMPT_PATH`
 """
 from __future__ import annotations
 
+import logging
 from functools import lru_cache
 from importlib.resources import files
 from typing import TYPE_CHECKING
@@ -19,11 +20,26 @@ from eccho_ai.core.variables import AppVars
 if TYPE_CHECKING:
     from eccho_ai.models.chat import Chatbots
 
+logger = logging.getLogger(__name__)
+
+# Tools the agent no longer has. A prompt at AGENT_PROMPT_PATH that still
+# names one tells the model to call a tool it cannot call, so loading it
+# warns once. Add a tool here when it is removed.
+REMOVED_TOOLS = ("record_order",)
+
 
 @lru_cache(maxsize=1)
 def system_prompt_template() -> str:
     if AppVars.AGENT_PROMPT_PATH is not None:
-        return AppVars.AGENT_PROMPT_PATH.read_text(encoding="utf-8")
+        template = AppVars.AGENT_PROMPT_PATH.read_text(encoding="utf-8")
+        named = [tool for tool in REMOVED_TOOLS if tool in template]
+        if named:
+            logger.warning(
+                "agent_prompt_names_removed_tools path=%s tools=%s",
+                AppVars.AGENT_PROMPT_PATH,
+                ",".join(named),
+            )
+        return template
     return files("eccho_ai.llm.prompts").joinpath("AGENT.md").read_text(encoding="utf-8")
 
 

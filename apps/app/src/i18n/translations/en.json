@@ -1406,7 +1406,6 @@
           "schedule_followup": "Schedule a follow-up",
           "list_pending_followups": "Check scheduled follow-ups",
           "cancel_followup": "Cancel a follow-up",
-          "record_order": "Note an order",
           "send_image": "Send an image",
           "send_media": "Send a photo or file",
           "end_without_reply": "Skipped replying",

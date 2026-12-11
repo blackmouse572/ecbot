@@ -57,6 +57,28 @@ def test_set_path_returns_that_files_content(monkeypatch, tmp_path):
     assert system_prompt_template() == "Custom enterprise prompt.\n"
 
 
+def test_a_custom_prompt_naming_a_removed_tool_warns(monkeypatch, tmp_path, caplog):
+    custom = tmp_path / "custom.md"
+    custom.write_text("Call record_order when the customer buys.\n", encoding="utf-8")
+    monkeypatch.setattr(AppVars, "AGENT_PROMPT_PATH", custom)
+
+    with caplog.at_level("WARNING"):
+        system_prompt_template()
+
+    assert "agent_prompt_names_removed_tools" in caplog.text
+    assert "record_order" in caplog.text
+
+
+def test_the_bundled_prompt_names_no_removed_tool(monkeypatch, caplog):
+    monkeypatch.setattr(AppVars, "AGENT_PROMPT_PATH", None)
+
+    with caplog.at_level("WARNING"):
+        template = system_prompt_template()
+
+    assert "agent_prompt_names_removed_tools" not in caplog.text
+    assert "record_order" not in template
+
+
 def test_missing_path_raises_filenotfounderror_naming_the_path(monkeypatch, tmp_path):
     missing = tmp_path / "missing.md"
     monkeypatch.setattr(AppVars, "AGENT_PROMPT_PATH", missing)

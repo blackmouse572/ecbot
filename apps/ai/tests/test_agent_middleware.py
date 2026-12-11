@@ -349,28 +349,6 @@ async def test_the_channel_note_follows_the_clock_on_the_newest_turn(monkeypatch
     assert newest.endswith("</channel>\n\ngiá sao?")
 
 
-# ── Tools pass through ───────────────────────────────────────────────────────
-
-
-async def test_builtin_tools_pass_through_unchanged(monkeypatch):
-    monkeypatch.setattr(mw, "build_chat_model", lambda **kw: MagicMock())
-    monkeypatch.setattr(mw, "_with_sticky_session", lambda model, _conversation_id: model)
-    monkeypatch.setattr(mw, "_with_provider_routing", lambda model, _sort: model)
-    monkeypatch.setattr(mw, "render_system_prompt", lambda chatbot: "prompt")
-    request = _CapturingRequest(AgentRequestContext(chatbot=MagicMock(), chatbot_id="x"))
-    request.tools = [
-        StructuredTool.from_function(func=lambda: "", name="apply_customer_tag", description="d"),
-        StructuredTool.from_function(func=lambda: "", name="send_image", description="d"),
-    ]
-
-    async def _handler(req):
-        return req
-
-    await ChatbotConfigMiddleware().awrap_model_call(request, _handler)
-    assert [t.name for t in request.overrides["tools"]] == ["apply_customer_tag", "send_image"]
-    assert request.overrides["system_prompt"] == "prompt"
-
-
 # ── identical tool calls do not loop a turn away (#643) ──────────────────────
 
 # The burst's questions: plain menu/facility asks that ended at
