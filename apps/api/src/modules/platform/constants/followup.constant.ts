@@ -52,6 +52,10 @@ export enum ENUM_FOLLOWUP_SKIP_REASON {
     REPLIES_PAUSED = 'replies_paused',
     /** A bot-started nudge whose customer wrote again before it went out. */
     CUSTOMER_REPLIED = 'customer_replied',
+    /** The customer opted out ("dừng"): no message we start goes to them. */
+    CUSTOMER_STOPPED = 'customer_stopped',
+    /** The customer is marked Khó chịu: no message we start goes to them. */
+    CUSTOMER_HOSTILE = 'customer_hostile',
 }
 
 /**

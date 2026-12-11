@@ -10,6 +10,9 @@ import {
 import { IFollowupJob } from '@app/modules/platform/interfaces/followup.interface';
 import { FollowupService } from '@app/modules/platform/services/followup.service';
 import { ChatbotTimezoneService } from '@app/modules/chatbot/services/chatbot-timezone.service';
+import { ConversationService } from '@app/modules/conversation/services/conversation.service';
+import { ENUM_CUSTOMER_MARKETING_PERMISSION } from '@app/modules/customer/enums/customer-marketing.enum';
+import { CustomerMarketingStateRepository } from '@app/modules/customer/repository/repositories/customer-marketing-state.repository';
 import { followupRow, makeFollowupRepository } from './followup.fixtures';
 
 const jobData: IFollowupJob = {
@@ -385,7 +388,13 @@ describe('FollowupService', () => {
                 {} as any,
                 {} as any,
                 {} as any,
-                { get: jest.fn().mockReturnValue(conversationService) } as any,
+                {
+                    get: jest.fn((token: unknown) =>
+                        token === CustomerMarketingStateRepository
+                            ? { findByCustomer: async () => null }
+                            : conversationService
+                    ),
+                } as any,
                 {} as any,
                 {} as any,
                 {} as any
@@ -422,6 +431,130 @@ describe('FollowupService', () => {
 
             await service.fire({ ...jobData, followupId: 'f-nudge' });
 
+            expect(deliver).toHaveBeenCalled();
+        });
+    });
+
+    describe('a customer who does not want messages from us', () => {
+        function fireFor(state: object | null, customerId: string | null) {
+            const rows = [
+                followupRow({
+                    id: 'f-1',
+                    reason: 'booking_intent',
+                    status: ENUM_FOLLOWUP_STATUS.SCHEDULED,
+                }),
+            ];
+            const conversationService = {
+                findOneById: jest.fn().mockResolvedValue({
+                    id: 'conv-1',
+                    botEnabled: true,
+                    status: 'OPEN',
+                }),
+            };
+            const findByCustomer = jest.fn().mockResolvedValue(state);
+            const moduleRef = {
+                get: jest.fn((token: unknown) =>
+                    token === ConversationService
+                        ? conversationService
+                        : token === CustomerMarketingStateRepository
+                          ? { findByCustomer }
+                          : undefined
+                ),
+            };
+            const service = new FollowupService(
+                {} as any,
+                makeFollowupRepository(rows) as any,
+                {} as any,
+                {} as any,
+                {} as any,
+                {} as any,
+                {} as any,
+                {} as any,
+                moduleRef as any,
+                {} as any,
+                {} as any,
+                {} as any
+            );
+            const recordOutcome = jest
+                .spyOn(service as any, 'recordOutcome')
+                .mockResolvedValue(undefined);
+            const deliver = jest
+                .spyOn(service as any, 'generateAndDeliver')
+                .mockResolvedValue(undefined);
+            const run = () =>
+                service.fire({ ...jobData, customerId, followupId: 'f-1' });
+            return { run, recordOutcome, deliver, findByCustomer };
+        }
+
+        const skippedWith = (reason: ENUM_FOLLOWUP_SKIP_REASON) => [
+            expect.objectContaining({ id: 'f-1' }),
+            'conv-1',
+            { status: ENUM_FOLLOWUP_STATUS.SKIPPED, outcomeReason: reason },
+        ];
+
+        it('is skipped once the customer said "dừng"', async () => {
+            const { run, recordOutcome, deliver } = fireFor(
+                {
+                    permission: ENUM_CUSTOMER_MARKETING_PERMISSION.STOPPED,
+                    hostile: false,
+                },
+                'cust-1'
+            );
+
+            await run();
+
+            expect(recordOutcome).toHaveBeenCalledWith(
+                ...skippedWith(ENUM_FOLLOWUP_SKIP_REASON.CUSTOMER_STOPPED)
+            );
+            expect(deliver).not.toHaveBeenCalled();
+        });
+
+        it('is skipped when the customer is marked Khó chịu', async () => {
+            const { run, recordOutcome, deliver } = fireFor(
+                {
+                    permission: ENUM_CUSTOMER_MARKETING_PERMISSION.PENDING,
+                    hostile: true,
+                },
+                'cust-1'
+            );
+
+            await run();
+
+            expect(recordOutcome).toHaveBeenCalledWith(
+                ...skippedWith(ENUM_FOLLOWUP_SKIP_REASON.CUSTOMER_HOSTILE)
+            );
+            expect(deliver).not.toHaveBeenCalled();
+        });
+
+        // Tạm ngưng pauses offers; a check-in the customer agreed to is service.
+        it('still goes out while offers are only paused', async () => {
+            const { run, deliver } = fireFor(
+                {
+                    permission: ENUM_CUSTOMER_MARKETING_PERMISSION.PAUSED,
+                    hostile: false,
+                },
+                'cust-1'
+            );
+
+            await run();
+
+            expect(deliver).toHaveBeenCalled();
+        });
+
+        it('goes out when the customer has no marketing state yet', async () => {
+            const { run, deliver } = fireFor(null, 'cust-1');
+
+            await run();
+
+            expect(deliver).toHaveBeenCalled();
+        });
+
+        it('goes out to an anonymous visitor without looking up a state', async () => {
+            const { run, deliver, findByCustomer } = fireFor(null, null);
+
+            await run();
+
+            expect(findByCustomer).not.toHaveBeenCalled();
             expect(deliver).toHaveBeenCalled();
         });
     });

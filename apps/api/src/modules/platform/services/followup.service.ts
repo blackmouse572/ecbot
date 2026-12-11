@@ -7,6 +7,8 @@ import { ENUM_MESSAGE_AUTHOR } from '@app/modules/conversation/enums/message.enu
 import { MessageRepository } from '@app/modules/conversation/repository/repositories/message.repository';
 import { ConversationEntity } from '@app/modules/conversation/repository/entities/conversation.entity';
 import { ConversationService } from '@app/modules/conversation/services/conversation.service';
+import { ENUM_CUSTOMER_MARKETING_PERMISSION } from '@app/modules/customer/enums/customer-marketing.enum';
+import { CustomerMarketingStateRepository } from '@app/modules/customer/repository/repositories/customer-marketing-state.repository';
 import { ManifestBuilderService } from '@app/modules/tool/services/manifest-builder.service';
 import { ToolInvocationRepository } from '@app/modules/tool/repository/repositories/tool-invocation.repository';
 import { CloudTasksQueueClient } from '@app/worker/cloud-tasks-queue.client';
@@ -310,6 +312,7 @@ export class FollowupService {
         );
         const skipReason =
             this.skipReasonFor(conversation) ??
+            (await this.customerRefusedReason(data.customerId)) ??
             (await this.nudgeAnsweredReason(followup, data.conversationId));
         if (skipReason) {
             return this.recordOutcome(followup, data.conversationId, {
@@ -323,6 +326,12 @@ export class FollowupService {
 
     private get conversationService(): ConversationService {
         return this.moduleRef.get(ConversationService, { strict: false });
+    }
+
+    private get marketingStateRepository(): CustomerMarketingStateRepository {
+        return this.moduleRef.get(CustomerMarketingStateRepository, {
+            strict: false,
+        });
     }
 
     /**
@@ -376,6 +385,24 @@ export class FollowupService {
             return ENUM_FOLLOWUP_SKIP_REASON.CONVERSATION_RESOLVED;
         }
 
+        return null;
+    }
+
+    /**
+     * A customer who said "dừng" or is marked Khó chịu gets no message we
+     * start, a follow-up they agreed to included. "Tạm ngưng" only pauses
+     * offers, so a follow-up they asked for still goes out.
+     */
+    private async customerRefusedReason(
+        customerId?: string | null
+    ): Promise<ENUM_FOLLOWUP_SKIP_REASON | null> {
+        if (!customerId) return null;
+        const state =
+            await this.marketingStateRepository.findByCustomer(customerId);
+        if (state?.permission === ENUM_CUSTOMER_MARKETING_PERMISSION.STOPPED) {
+            return ENUM_FOLLOWUP_SKIP_REASON.CUSTOMER_STOPPED;
+        }
+        if (state?.hostile) return ENUM_FOLLOWUP_SKIP_REASON.CUSTOMER_HOSTILE;
         return null;
     }
 

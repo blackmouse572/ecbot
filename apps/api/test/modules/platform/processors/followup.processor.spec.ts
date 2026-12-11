@@ -7,6 +7,7 @@ import {
     ENUM_FOLLOWUP_STATUS,
 } from '@app/modules/platform/constants/followup.constant';
 import { FollowupService } from '@app/modules/platform/services/followup.service';
+import { CustomerMarketingStateRepository } from '@app/modules/customer/repository/repositories/customer-marketing-state.repository';
 import { followupRow, makeFollowupRepository } from '../followup.fixtures';
 
 function makeService(overrides: any = {}) {
@@ -23,7 +24,13 @@ function makeService(overrides: any = {}) {
         overrides.manifestBuilder ?? { build: jest.fn().mockResolvedValue([]) },
         overrides.streaming,
         {
-            get: jest.fn().mockReturnValue(overrides.conversationService),
+            get: jest.fn((token: unknown) =>
+                token === CustomerMarketingStateRepository
+                    ? (overrides.marketingStateRepository ?? {
+                          findByCustomer: jest.fn().mockResolvedValue(null),
+                      })
+                    : overrides.conversationService
+            ),
         } as any,
         new TurnContextService(
             overrides.messageRepository,
