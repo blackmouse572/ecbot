@@ -2,10 +2,7 @@ import { CustomerMarketingService } from '@app/modules/customer/services/custome
 import * as Sentry from '@sentry/nestjs';
 import { AccountService } from '@app/modules/account/services/account.service';
 import { TokenUsageDelta } from '@app/modules/chatbot/interfaces/token-usage-wire.interface';
-import {
-    AIPromiseCheck,
-    ChatbotAIService,
-} from '@app/modules/chatbot/services/chatbot-ai.service';
+import { ChatbotAIService } from '@app/modules/chatbot/services/chatbot-ai.service';
 import { ENUM_CONVERSATION_ACTIVITY_KIND } from '@app/modules/conversation/enums/conversation-activity.enum';
 import { ENUM_CONVERSATION_STATUS } from '@app/modules/conversation/enums/conversation.enum';
 import { ENUM_MESSAGE_AUTHOR } from '@app/modules/conversation/enums/message.enum';
@@ -236,6 +233,8 @@ export class ReplyGenerationService {
             let firstReplyId: string | undefined;
             // What the customer got, for the promise check.
             const sentTexts: string[] = [];
+            // Photos and files sent with it: send_image leaves no tool note.
+            let sentMedia = 0;
             // The channel refused a written reply (shown as "Failed to send").
             let sendRefused = false;
             try {
@@ -296,6 +295,7 @@ export class ReplyGenerationService {
                             );
                         firstReplyId ??= persisted.id;
                         if (segmentText.trim()) sentTexts.push(segmentText);
+                        sentMedia += attachments?.length ?? 0;
                         return clientNonce;
                     },
                     onSent: async (nonce: string, externalId: string) => {
@@ -411,6 +411,21 @@ export class ReplyGenerationService {
                     conversation,
                     current
                 );
+                // Not escalated, the owner's line may promise staff.
+                if (sent && !chatbot.guardrailEscalateOnBlock) {
+                    stopTyping();
+                    await this.checkPromises({
+                        chatbot,
+                        account,
+                        senderId,
+                        conversationId,
+                        myEpoch,
+                        customerMessage: texts.join('\n'),
+                        reply: chatbot.fallbackMessage ?? '',
+                        toolNotes: [],
+                        record,
+                    });
+                }
                 return current
                     ? fallbackOutcome(chatbot, sent)
                     : skipped('superseded');
@@ -512,7 +527,14 @@ export class ReplyGenerationService {
                         ? sentTexts.join('\n')
                         : (chatbot.fallbackMessage ?? ''),
                     toolNotes: deliveryResult.anySent
-                        ? deliveryResult.toolNotes
+                        ? [
+                              ...deliveryResult.toolNotes,
+                              ...(sentMedia
+                                  ? [
+                                        `send_media -> ${sentMedia} photo or file delivered with this reply`,
+                                    ]
+                                  : []),
+                          ]
                         : [],
                     record,
                 });
@@ -528,6 +550,8 @@ export class ReplyGenerationService {
      * a staff promise with no handover becomes a real handover, since the
      * customer was already told; any other unbacked claim (a booking, a
      * reminder) gets apps/ai's honest correction. Never fails the turn.
+     * Not run on the out-of-tokens line (no budget for the call) or on
+     * scheduled follow-ups (FollowupService).
      */
     private async checkPromises(p: {
         chatbot: any;
@@ -543,6 +567,19 @@ export class ReplyGenerationService {
             model?: string
         ) => Promise<void> | undefined;
     }): Promise<void> {
+        try {
+            await this.actOnPromiseCheck(p);
+        } catch (err) {
+            // The reply already reached the customer: the turn stands.
+            this.logger.warn(
+                `Promise check failed for ${p.conversationId}: ${(err as Error).message}`
+            );
+        }
+    }
+
+    private async actOnPromiseCheck(
+        p: Parameters<ReplyGenerationService['checkPromises']>[0]
+    ): Promise<void> {
         if (!p.reply.trim()) return;
         // Handed over during the turn (a tag, a keyword): staff have it.
         const conversation = await this.conversationService.findOneById(
@@ -550,20 +587,12 @@ export class ReplyGenerationService {
         );
         if (!conversation?.botEnabled) return;
 
-        let check: AIPromiseCheck;
-        try {
-            check = await this.chatbotAIService.checkPromises({
-                chatbot_id: p.chatbot.id,
-                customer_message: p.customerMessage,
-                reply: p.reply,
-                tool_results: p.toolNotes,
-            });
-        } catch (err) {
-            this.logger.warn(
-                `Promise check failed for ${p.conversationId}: ${(err as Error).message}`
-            );
-            return;
-        }
+        const check = await this.chatbotAIService.checkPromises({
+            chatbot_id: p.chatbot.id,
+            customer_message: p.customerMessage,
+            reply: p.reply,
+            tool_results: p.toolNotes,
+        });
         if (check.usage) await p.record(check.usage, check.model);
 
         if (check.unbackedStaff) {

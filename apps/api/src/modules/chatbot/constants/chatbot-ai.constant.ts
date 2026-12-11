@@ -7,6 +7,6 @@ export const AI_STREAM_IDLE_TIMEOUT_MS = 2 * 60 * 1000;
 /** A conversation summary is one short LLM call. */
 export const CONVERSATION_MEMORY_HTTP_TIMEOUT_MS = 60 * 1000;
 
-/** The promise check is one short LLM call after the reply is already sent;
- *  past this, the turn ends without it. */
-export const PROMISE_CHECK_HTTP_TIMEOUT_MS = 30 * 1000;
+/** The promise check is one short LLM call after the reply is already sent.
+ *  It holds the conversation's next turn, so give up quickly. */
+export const PROMISE_CHECK_HTTP_TIMEOUT_MS = 10 * 1000;

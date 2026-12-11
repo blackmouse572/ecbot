@@ -14,6 +14,10 @@ describe('ReplyGenerationService promise check', () => {
             current?: boolean[];
             botEnabledAfter?: boolean;
             fallbackMessage?: string;
+            attachments?: object[];
+            guardrailBlocked?: boolean;
+            guardrailEscalateOnBlock?: boolean;
+            handoffFails?: boolean;
         } = {}
     ) {
         const verdict = options.verdict ?? {
@@ -48,7 +52,9 @@ describe('ReplyGenerationService promise check', () => {
                 .fn()
                 .mockResolvedValue({ triggered: false, conversation }),
             recordActivities: jest.fn().mockResolvedValue(undefined),
-            triggerHandoff: jest.fn().mockResolvedValue(undefined),
+            triggerHandoff: options.handoffFails
+                ? jest.fn().mockRejectedValue(new Error('gone'))
+                : jest.fn().mockResolvedValue(undefined),
         };
         const sendMessage = jest.fn().mockResolvedValue({ externalId: 'ext' });
         const messageRepository = {
@@ -73,6 +79,8 @@ describe('ReplyGenerationService promise check', () => {
                         primaryLanguage: 'vi',
                         modelTextName: 'main-model',
                         fallbackMessage: options.fallbackMessage,
+                        guardrailEscalateOnBlock:
+                            options.guardrailEscalateOnBlock ?? false,
                     },
                 }),
             } as any,
@@ -95,13 +103,18 @@ describe('ReplyGenerationService promise check', () => {
                 deliver: jest.fn().mockImplementation(async p => {
                     if (sent) {
                         await p.onSegmentPersist('Dạ em đã chuyển nhân viên');
-                        await p.onSegmentPersist('phụ trách liên hệ anh ạ');
+                        await p.onSegmentPersist(
+                            'phụ trách liên hệ anh ạ',
+                            options.attachments
+                        );
                     }
                     return {
                         anySent: sent,
                         superseded: false,
-                        guardrailBlocked: false,
-                        guardrailReason: '',
+                        guardrailBlocked: options.guardrailBlocked ?? false,
+                        guardrailReason: options.guardrailBlocked
+                            ? 'unsafe'
+                            : '',
                         generationFailed: false,
                         activities: [],
                         toolNotes: options.toolNotes ?? [],
@@ -249,5 +262,68 @@ describe('ReplyGenerationService promise check', () => {
             'promised_staff',
             'vi'
         );
+    });
+
+    // A sent photo is not in the tool notes (send_image is not remembered),
+    // so the check is told about it, or it would call the photo unsent.
+    it('tells the check about photos and files that went out with the reply', async () => {
+        const { run, checkPromises } = setup({
+            attachments: [{ type: 'image', url: 'https://x/a.jpg' }],
+        });
+
+        await run();
+
+        expect(checkPromises.mock.calls[0][0].tool_results).toEqual([
+            'send_media -> 1 photo or file delivered with this reply',
+        ]);
+    });
+
+    it('never fails a delivered turn when acting on the check fails', async () => {
+        const { run } = setup({
+            verdict: {
+                unbackedStaff: true,
+                unbackedAction: false,
+                correction: '',
+            },
+            handoffFails: true,
+        });
+
+        await expect(run()).resolves.toEqual({ status: 'delivered' });
+    });
+
+    // With no escalation on a block, the owner's line may promise staff.
+    it('checks the fallback line sent on a guardrail block', async () => {
+        const { run, checkPromises, conversations } = setup({
+            sent: false,
+            guardrailBlocked: true,
+            fallbackMessage: 'Dạ em xin phép kiểm tra lại với nhân viên ạ',
+            verdict: {
+                unbackedStaff: true,
+                unbackedAction: false,
+                correction: '',
+            },
+        });
+
+        await run();
+
+        expect(checkPromises).toHaveBeenCalledWith(
+            expect.objectContaining({
+                reply: 'Dạ em xin phép kiểm tra lại với nhân viên ạ',
+            })
+        );
+        expect(conversations.triggerHandoff).toHaveBeenCalledTimes(1);
+    });
+
+    it('skips the check when the guardrail block already escalated', async () => {
+        const { run, checkPromises } = setup({
+            sent: false,
+            guardrailBlocked: true,
+            guardrailEscalateOnBlock: true,
+            fallbackMessage: 'Dạ em xin phép kiểm tra lại với nhân viên ạ',
+        });
+
+        await run();
+
+        expect(checkPromises).not.toHaveBeenCalled();
     });
 });
