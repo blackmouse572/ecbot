@@ -1569,8 +1569,8 @@ export type FollowupTaskDto = {
     chatbotId: string;
     userId: string;
     providerId: string;
-    customerId: string;
-    contactPointId: string;
+    customerId?: string | null;
+    contactPointId?: string | null;
     prompt: string;
     reason: string;
     triggerMessageId?: string;
