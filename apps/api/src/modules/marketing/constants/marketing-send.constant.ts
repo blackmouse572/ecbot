@@ -1,4 +1,6 @@
 import { ENUM_MARKETING_TODO } from '../enums/marketing-overview.enum';
+import { ENUM_CUSTOMER_MESSAGE_BLOCK } from '@app/modules/customer/enums/customer-message-block.enum';
+import { ENUM_MARKETING_SKIP_REASON } from '../enums/marketing-send.enum';
 import { IMarketingSendStats } from '../interfaces/marketing-send.interface';
 
 /** Defaults for Cài đặt gửi tin (#505); the shop can change each one. */
@@ -118,3 +120,13 @@ export const MARKETING_SEND_BOUGHT_PRESETS: ENUM_MARKETING_TODO[] = [
     ENUM_MARKETING_TODO.REPURCHASE,
     ENUM_MARKETING_TODO.WIN_BACK,
 ];
+
+/** How a blocked customer (customerMessageBlock) shows on an offer. */
+export const MARKETING_SKIP_REASON_BY_BLOCK: Record<
+    ENUM_CUSTOMER_MESSAGE_BLOCK,
+    ENUM_MARKETING_SKIP_REASON
+> = {
+    [ENUM_CUSTOMER_MESSAGE_BLOCK.STOPPED]: ENUM_MARKETING_SKIP_REASON.OPTED_OUT,
+    [ENUM_CUSTOMER_MESSAGE_BLOCK.HOSTILE]: ENUM_MARKETING_SKIP_REASON.HOSTILE,
+    [ENUM_CUSTOMER_MESSAGE_BLOCK.PAUSED]: ENUM_MARKETING_SKIP_REASON.PAUSED,
+};

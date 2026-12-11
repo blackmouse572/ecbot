@@ -1,5 +1,6 @@
 import { DatabaseRepository } from '@app/common/database/bases/database.repository';
 import { ENUM_CUSTOMER_MARKETING_PERMISSION } from '@app/modules/customer/enums/customer-marketing.enum';
+import { customerMessageBlock } from '@app/modules/customer/utils/customer-message-block.util';
 import { CustomerMarketingStateEntity } from '@app/modules/customer/repository/entities/customer-marketing-state.entity';
 import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
 import { ENUM_CONVERSATION_STATUS } from '@app/modules/conversation/enums/conversation.enum';
@@ -13,6 +14,7 @@ import {
     MARKETING_REPLY_WINDOW_HOURS,
     MARKETING_SEND_EMPTY_STATS,
 } from '../../constants/marketing-send.constant';
+import { MARKETING_SKIP_REASON_BY_BLOCK } from '../../constants/marketing-send.constant';
 import { ENUM_MARKETING_JOURNEY_STATUS } from '../../enums/marketing-journey.enum';
 import {
     ENUM_MARKETING_REPLY_STATUS as R,
@@ -201,18 +203,8 @@ export class MarketingMessageRepository extends DatabaseRepository<MarketingMess
         const state = await this.em.findOne(CustomerMarketingStateEntity, {
             customer: customerId,
         });
-        if (!state) return null;
-        if (state.permission === ENUM_CUSTOMER_MARKETING_PERMISSION.STOPPED) {
-            return ENUM_MARKETING_SKIP_REASON.OPTED_OUT;
-        }
-        if (state.hostile) return ENUM_MARKETING_SKIP_REASON.HOSTILE;
-        if (
-            state.permission === ENUM_CUSTOMER_MARKETING_PERMISSION.PAUSED &&
-            (!state.permissionUntil || state.permissionUntil > now)
-        ) {
-            return ENUM_MARKETING_SKIP_REASON.PAUSED;
-        }
-        return null;
+        const block = customerMessageBlock(state, true, now);
+        return block ? MARKETING_SKIP_REASON_BY_BLOCK[block] : null;
     }
 
     /**

@@ -1,3 +1,4 @@
+import { ENUM_CUSTOMER_MESSAGE_BLOCK } from '@app/modules/customer/enums/customer-message-block.enum';
 export const FOLLOWUP_QUEUE = 'followup';
 
 /** Cloud Task name prefix; the suffix is the `followups` row id. */
@@ -56,7 +57,22 @@ export enum ENUM_FOLLOWUP_SKIP_REASON {
     CUSTOMER_STOPPED = 'customer_stopped',
     /** The customer is marked Khó chịu: no message we start goes to them. */
     CUSTOMER_HOSTILE = 'customer_hostile',
+    /** A bot-started nudge to a customer on Tạm ngưng. */
+    CUSTOMER_PAUSED = 'customer_paused',
 }
+
+/** How a blocked customer (customerMessageBlock) shows on a follow-up. */
+export const FOLLOWUP_SKIP_REASON_BY_BLOCK: Record<
+    ENUM_CUSTOMER_MESSAGE_BLOCK,
+    ENUM_FOLLOWUP_SKIP_REASON
+> = {
+    [ENUM_CUSTOMER_MESSAGE_BLOCK.STOPPED]:
+        ENUM_FOLLOWUP_SKIP_REASON.CUSTOMER_STOPPED,
+    [ENUM_CUSTOMER_MESSAGE_BLOCK.HOSTILE]:
+        ENUM_FOLLOWUP_SKIP_REASON.CUSTOMER_HOSTILE,
+    [ENUM_CUSTOMER_MESSAGE_BLOCK.PAUSED]:
+        ENUM_FOLLOWUP_SKIP_REASON.CUSTOMER_PAUSED,
+};
 
 /**
  * Statuses a followup can still leave: it has not been delivered yet. FAILED is

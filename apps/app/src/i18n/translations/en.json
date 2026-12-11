@@ -1624,7 +1624,8 @@
         "replies_paused": "Replies are paused on the channel",
         "customer_replied": "The customer wrote first",
         "customer_stopped": "The customer stopped messages",
-        "customer_hostile": "Customer is upset"
+        "customer_hostile": "Customer is upset",
+        "customer_paused": "The customer paused messages"
       },
       "openChat": "Open chat"
     }
