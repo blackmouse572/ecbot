@@ -68,6 +68,8 @@ import {
     IMarketingSendReply,
     IMarketingSendStats,
 } from '../interfaces/marketing-send.interface';
+import { CUSTOMER_PROACTIVE_CONTACT_GAP_HOURS } from '@app/modules/customer/constants/customer-marketing.constant';
+import { CustomerMarketingStateRepository } from '@app/modules/customer/repository/repositories/customer-marketing-state.repository';
 import { MarketingMessageEntity } from '../repository/entities/marketing-message.entity';
 import { MarketingMessageRepository } from '../repository/repositories/marketing-message.repository';
 import { MarketingSendRepository } from '../repository/repositories/marketing-send.repository';
@@ -690,6 +692,9 @@ export class MarketingSendService {
             now
         );
         if (blocked) return blocked;
+        if (await this.contactedToday(row.customer.id, now)) {
+            return ENUM_MARKETING_SKIP_REASON.CONTACTED_TODAY;
+        }
         if (!row.conversation || !row.channel) {
             return ENUM_MARKETING_SKIP_REASON.NO_CHANNEL;
         }
@@ -707,6 +712,25 @@ export class MarketingSendService {
             now
         );
         return 'skip' in route ? route.skip : null;
+    }
+
+    /** A follow-up or nudge went to the customer in the last 20 hours. */
+    private async contactedToday(
+        customerId: string,
+        now: Date
+    ): Promise<boolean> {
+        const at =
+            await this.marketingStateRepository.lastProactiveContactAt(
+                customerId
+            );
+        const gapMs = CUSTOMER_PROACTIVE_CONTACT_GAP_HOURS * 3_600_000;
+        return !!at && now.getTime() - at.getTime() < gapMs;
+    }
+
+    private get marketingStateRepository(): CustomerMarketingStateRepository {
+        return this.moduleRef.get(CustomerMarketingStateRepository, {
+            strict: false,
+        });
     }
 
     private async sendTo(
