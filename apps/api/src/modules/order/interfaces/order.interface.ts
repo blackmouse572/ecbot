@@ -111,6 +111,11 @@ export interface IOrderChatPurchase {
     productGroupId?: string | null;
     /** When the customer sent that message. */
     orderedAt: Date;
+    /**
+     * Its place among the separate orders that message closed, from 1 ("1
+     * hộp cho chị, 1 hộp gửi bạn chị" closes 2).
+     */
+    orderNo: number;
     /** The classifier is sure: it counts as bought without staff. */
     sure: boolean;
 }

@@ -63,7 +63,7 @@ interface IClassifierResponse {
     profile_summary?: string;
     marketing_signals?: ICustomerMarketingSignal[];
     purchases?: ICustomerPurchaseSignal[];
-    chat_purchase?: ICustomerChatPurchaseSignal | null;
+    chat_purchases?: ICustomerChatPurchaseSignal[];
     followup_hour?: number | null;
     customer_upset?: boolean;
     usage?: unknown;
@@ -351,12 +351,12 @@ export class CustomerTagClassifierTaskService {
             toolCalls,
             result.purchases ?? []
         );
-        // A sale closed in chat with no tool: bought when the classifier is
-        // sure, pending for staff when not.
-        const chatPurchase =
-            await this.marketingSignalService.applyChatPurchase(
+        // Sales closed in chat with no tool, one order each: bought when
+        // the classifier is sure, pending for staff when not.
+        const chatPurchases =
+            await this.marketingSignalService.applyChatPurchases(
                 target,
-                result.chat_purchase ?? null
+                result.chat_purchases ?? []
             );
         const nudge = await this.considerNudge({
             conversationId,
@@ -369,13 +369,13 @@ export class CustomerTagClassifierTaskService {
             })),
             followupHour: result.followup_hour ?? null,
             customerUpset: result.customer_upset ?? false,
-            purchases: purchases + (chatPurchase ? 1 : 0),
+            purchases: purchases + chatPurchases,
         });
 
         this.logger.log(
             `classify done conv=${conversationId} customer=${customerId} ` +
                 `+${(result.tags_to_add ?? []).length}/-${(result.tags_to_remove ?? []).length} ` +
-                `summary=${summary ? 'yes' : 'no'} signals=${signals} purchases=${purchases} chat=${chatPurchase ? 'yes' : 'no'} ` +
+                `summary=${summary ? 'yes' : 'no'} signals=${signals} purchases=${purchases} chat=${chatPurchases} ` +
                 `nudge=${nudge ?? 'none'}`
         );
     }

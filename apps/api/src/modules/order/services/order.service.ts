@@ -153,9 +153,12 @@ export class OrderService {
     /**
      * The classifier read a customer message that closes a sale in chat with
      * no tool placing it ("ok chị lấy 2 hộp"). A sure one is recorded as
-     * bought; an unsure one stays PENDING for staff to confirm. One order per
-     * conversation: a pending one is confirmed by a later sure read, and a
-     * confirmed one or one staff turned down is left alone.
+     * bought; an unsure one stays PENDING for staff to confirm. A chat can
+     * close several orders (one for the customer, one for a friend) and a
+     * repeat order weeks later, so each order is found again by the time of
+     * the message that closed it and its place in that message: reading it
+     * again confirms a pending one on a sure read and leaves a confirmed,
+     * cancelled or deleted one alone.
      */
     async recordChatPurchase(
         customerId: string,
@@ -170,13 +173,20 @@ export class OrderService {
         if (!customer) return null;
         const workspaceId = customer.workspace.id;
 
-        const existing = await this.orderRepository.findOne({
-            workspace: workspaceId,
-            conversationId: purchase.conversationId,
-            deletedAt: null,
-        });
+        // Deleted ones too: a chat order staff deleted stays gone.
+        const closedThere = await this.orderRepository.find(
+            {
+                workspace: workspaceId,
+                conversationId: purchase.conversationId,
+                orderedAt: purchase.orderedAt,
+                source: ENUM_ORDER_SOURCE.CHAT,
+            },
+            { order: { createdAt: ENUM_PAGINATION_ORDER_DIRECTION_TYPE.ASC } }
+        );
+        const existing = closedThere[Math.max(purchase.orderNo, 1) - 1];
         if (existing) {
             return purchase.sure &&
+                !existing.deletedAt &&
                 existing.status === ENUM_ORDER_STATUS.PENDING
                 ? this.markConfirmed(existing)
                 : null;
@@ -202,11 +212,9 @@ export class OrderService {
     /**
      * The classifier read a tool call that placed a booking or an order (the
      * shop's own system accepted it), so it counts as a purchase without
-     * staff confirming it. One order per conversation: a draft the bot noted
-     * there is confirmed, and a confirmed one is left alone. After staff
-     * cancelled one, only a booking with a new code counts, so reading the
-     * cancelled booking again never brings it back. Without the orders
-     * feature the shop cannot see orders, so only the stage moves.
+     * staff confirming it. One order per tool call, so two bookings in a
+     * chat are two orders. Without the orders feature the shop cannot see
+     * orders, so only the stage moves.
      */
     async recordToolPurchase(
         customerId: string,
@@ -238,17 +246,23 @@ export class OrderService {
             return;
         }
 
-        const existing = await this.orderRepository.findOne(
-            {
-                workspace: workspaceId,
-                conversationId: purchase.conversationId,
-                deletedAt: null,
-            },
-            { order: { createdAt: ENUM_PAGINATION_ORDER_DIRECTION_TYPE.DESC } }
-        );
-        if (existing?.status === ENUM_ORDER_STATUS.CONFIRMED) return;
-        if (existing?.status === ENUM_ORDER_STATUS.PENDING) {
-            await this.markConfirmed(existing);
+        // The order of this tool call, by its conversation and time:
+        // reading it again counts it once, and one staff cancelled or
+        // deleted stays that way. Another call, in this chat or weeks
+        // later, is another order.
+        const existing = await this.orderRepository.findOne({
+            workspace: workspaceId,
+            conversationId: purchase.conversationId,
+            orderedAt: purchase.orderedAt,
+            source: ENUM_ORDER_SOURCE.CHAT,
+        });
+        if (existing) {
+            if (
+                !existing.deletedAt &&
+                existing.status === ENUM_ORDER_STATUS.PENDING
+            ) {
+                await this.markConfirmed(existing);
+            }
             return;
         }
 
@@ -258,7 +272,6 @@ export class OrderService {
                 workspace: workspaceId,
                 code: purchase.code,
             }));
-        if (existing && codeTaken) return;
         const groups = await this.productGroupService.findAll(workspaceId, {});
         await this.create(workspaceId, {
             customerId,

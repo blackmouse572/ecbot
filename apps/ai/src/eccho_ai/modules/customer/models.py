@@ -137,6 +137,13 @@ class ChatPurchase(BaseModel):
     message_index: int = Field(
         ..., description="The #number of the customer message that closes the sale."
     )
+    order_no: int = Field(
+        default=1,
+        description=(
+            "1 for the first separate order that message closes, 2 for the next "
+            "(one for a friend, to another address), and so on."
+        ),
+    )
     quote: str = Field(
         default="", description="The customer's own words, up to 200 characters."
     )
@@ -177,9 +184,9 @@ class ClassifyResponse(BaseModel):
         default_factory=list,
         description="Tool calls that placed a booking or an order for the customer.",
     )
-    chat_purchase: ChatPurchase | None = Field(
-        default=None,
-        description="A sale the customer closed in chat with no tool placing it, or null.",
+    chat_purchases: list[ChatPurchase] = Field(
+        default_factory=list,
+        description="Each sale the customer closed in chat with no tool placing it.",
     )
     followup_hour: int | None = Field(
         default=None,
@@ -197,14 +204,18 @@ class ClassifyResponse(BaseModel):
             return value
         return None
 
-    @field_validator("marketing_signals", "purchases", mode="before")
+    @field_validator("marketing_signals", "purchases", "chat_purchases", mode="before")
     @classmethod
     def _drop_malformed_items(cls, items: object, info: ValidationInfo) -> object:
         # One item the model fills wrong costs only itself, not the tags and
         # summary of the whole answer.
         if not isinstance(items, list):
             return items
-        model = MarketingSignal if info.field_name == "marketing_signals" else Purchase
+        model = {
+            "marketing_signals": MarketingSignal,
+            "purchases": Purchase,
+            "chat_purchases": ChatPurchase,
+        }[info.field_name]
         kept = []
         for item in items:
             try:
@@ -212,17 +223,6 @@ class ClassifyResponse(BaseModel):
             except ValidationError:
                 continue
         return kept
-
-    @field_validator("chat_purchase", mode="before")
-    @classmethod
-    def _drop_malformed_chat_purchase(cls, value: object) -> object:
-        # A wrong one costs only itself, not the rest of the answer.
-        if value is None or isinstance(value, ChatPurchase):
-            return value
-        try:
-            return ChatPurchase.model_validate(value)
-        except ValidationError:
-            return None
 
 
 class MarketingSignalResult(MarketingSignal):
@@ -244,7 +244,7 @@ class ClassifyResult(ClassifyResponse):
     apps/api to meter. Kept off `ClassifyResponse` so the LLM never sees it."""
 
     marketing_signals: list[MarketingSignalResult] = Field(default_factory=list)
-    chat_purchase: ChatPurchaseResult | None = None
+    chat_purchases: list[ChatPurchaseResult] = Field(default_factory=list)
     # The customer was unhappy in a message: apps/api sends them no nudge.
     customer_upset: bool = False
     usage: TokenUsage | None = None

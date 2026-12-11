@@ -1,10 +1,10 @@
 import { CustomerMarketingSignalService } from '../../../src/modules/customer/services/customer-marketing-signal.service';
 import { OrderService } from '../../../src/modules/order/services/order.service';
 
-// A sale the customer closed in chat with no tool placing it ("ok chị lấy 2
-// hộp") becomes an order: bought when the classifier is sure, pending for
-// staff when not.
-describe('CustomerMarketingSignalService chat purchase', () => {
+// Sales the customer closed in chat with no tool placing them ("ok chị lấy
+// 2 hộp") become orders: bought when the classifier is sure, pending for
+// staff when not. A chat can close several, each its own order.
+describe('CustomerMarketingSignalService chat purchases', () => {
     const orderService = { recordChatPurchase: jest.fn() };
     const moduleRef = {
         get: jest.fn((token: unknown) =>
@@ -22,6 +22,7 @@ describe('CustomerMarketingSignalService chat purchase', () => {
     );
 
     const sentAt = new Date('2026-12-10T12:05:00Z');
+    const laterAt = new Date('2027-01-08T03:00:00Z');
     const target = {
         customerId: 'cust-1',
         workspaceId: 'w1',
@@ -29,6 +30,7 @@ describe('CustomerMarketingSignalService chat purchase', () => {
         messages: [
             { id: 'm0', dateSent: new Date('2026-12-10T07:00:00Z') },
             { id: 'm1', dateSent: sentAt },
+            { id: 'm2', dateSent: laterAt },
         ],
     };
 
@@ -37,70 +39,102 @@ describe('CustomerMarketingSignalService chat purchase', () => {
         orderService.recordChatPurchase.mockResolvedValue({ id: 'o1' });
     });
 
-    it('records it as of the customer message', async () => {
-        const recorded = await service.applyChatPurchase(target, {
-            message_index: 1,
-            quote: 'ok chị lấy 2 hộp nha em',
-            summary: 'Serum B5 x2',
-            product_group: 'Serum',
-            product_group_id: 'pg-serum',
-            sure: true,
-        });
+    it('records each one as of its customer message', async () => {
+        const recorded = await service.applyChatPurchases(target, [
+            {
+                message_index: 1,
+                order_no: 1,
+                quote: 'ok chị lấy 2 hộp nha em',
+                summary: 'Serum B5 x2',
+                product_group: 'Serum',
+                product_group_id: 'pg-serum',
+                sure: true,
+            },
+            {
+                message_index: 2,
+                summary: 'Serum B5 x1',
+            },
+        ]);
 
-        expect(recorded).toBe(true);
-        expect(orderService.recordChatPurchase).toHaveBeenCalledWith('cust-1', {
-            conversationId: 'conv-1',
-            summary: 'Serum B5 x2',
-            quote: 'ok chị lấy 2 hộp nha em',
-            productGroupId: 'pg-serum',
-            orderedAt: sentAt,
-            sure: true,
-        });
-    });
-
-    it('treats a missing sure as unsure', async () => {
-        await service.applyChatPurchase(target, {
-            message_index: 1,
-            summary: 'Serum B5 x2',
-        });
-
-        expect(orderService.recordChatPurchase).toHaveBeenCalledWith(
+        expect(recorded).toBe(2);
+        expect(orderService.recordChatPurchase).toHaveBeenNthCalledWith(
+            1,
             'cust-1',
-            expect.objectContaining({ sure: false })
+            {
+                conversationId: 'conv-1',
+                summary: 'Serum B5 x2',
+                quote: 'ok chị lấy 2 hộp nha em',
+                productGroupId: 'pg-serum',
+                orderedAt: sentAt,
+                orderNo: 1,
+                sure: true,
+            }
+        );
+        // A missing place counts as the first; a missing sure as unsure.
+        expect(orderService.recordChatPurchase).toHaveBeenNthCalledWith(
+            2,
+            'cust-1',
+            expect.objectContaining({
+                orderedAt: laterAt,
+                orderNo: 1,
+                sure: false,
+            })
         );
     });
 
-    it('records nothing without one or when it points at no message', async () => {
-        expect(await service.applyChatPurchase(target, null)).toBe(false);
-        expect(await service.applyChatPurchase(target, undefined)).toBe(false);
+    it('records two orders closed in one message by their place in it', async () => {
+        await service.applyChatPurchases(target, [
+            { message_index: 1, order_no: 1, summary: 'Serum B5 x1' },
+            { message_index: 1, order_no: 2, summary: 'Serum B5 x1 gửi Huế' },
+        ]);
+
         expect(
-            await service.applyChatPurchase(target, {
-                message_index: 5,
-                summary: 'x',
-            })
-        ).toBe(false);
+            orderService.recordChatPurchase.mock.calls.map(
+                ([, purchase]) => purchase.orderNo
+            )
+        ).toEqual([1, 2]);
+    });
+
+    it('skips one that points at no message or repeats a place', async () => {
+        const recorded = await service.applyChatPurchases(target, [
+            { message_index: 5, summary: 'x' },
+            { message_index: 1, order_no: 1, summary: 'Serum B5 x2' },
+            { message_index: 1, order_no: 1, summary: 'Serum B5 x2' },
+        ]);
+
+        expect(recorded).toBe(1);
+        expect(orderService.recordChatPurchase).toHaveBeenCalledTimes(1);
+    });
+
+    it('records nothing without any', async () => {
+        expect(await service.applyChatPurchases(target, null)).toBe(0);
+        expect(await service.applyChatPurchases(target, undefined)).toBe(0);
+        expect(await service.applyChatPurchases(target, [])).toBe(0);
         expect(orderService.recordChatPurchase).not.toHaveBeenCalled();
     });
 
-    it('says nothing was recorded when the conversation already had an order', async () => {
-        orderService.recordChatPurchase.mockResolvedValue(null);
+    it('counts only the orders added or confirmed', async () => {
+        orderService.recordChatPurchase.mockResolvedValueOnce(null);
 
         expect(
-            await service.applyChatPurchase(target, {
-                message_index: 1,
-                summary: 'Serum B5 x2',
-            })
-        ).toBe(false);
+            await service.applyChatPurchases(target, [
+                { message_index: 1, summary: 'Serum B5 x2' },
+                { message_index: 2, summary: 'Serum B5 x1' },
+            ])
+        ).toBe(1);
     });
 
-    it('logs a failure and carries on', async () => {
-        orderService.recordChatPurchase.mockRejectedValue(new Error('boom'));
+    it('logs a failure and carries on with the next one', async () => {
+        orderService.recordChatPurchase.mockRejectedValueOnce(
+            new Error('boom')
+        );
 
         expect(
-            await service.applyChatPurchase(target, {
-                message_index: 1,
-                summary: 'Serum B5 x2',
-            })
-        ).toBe(false);
+            await service.applyChatPurchases(target, [
+                { message_index: 1, summary: 'Serum B5 x2' },
+                { message_index: 2, summary: 'Serum B5 x1' },
+            ])
+        ).toBe(1);
+        expect(orderService.recordChatPurchase).toHaveBeenCalledTimes(2);
     });
 });

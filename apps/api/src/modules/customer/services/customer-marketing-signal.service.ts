@@ -145,40 +145,51 @@ export class CustomerMarketingSignalService {
     }
 
     /**
-     * Records a sale the customer closed in chat: bought when the classifier
-     * is sure, pending for staff when not. Returns whether an order was
-     * added or confirmed; a failure is logged.
+     * Records the sales the customer closed in chat, each its own order:
+     * bought when the classifier is sure, pending for staff when not. A
+     * chat can close an order for the customer and one for a friend, or a
+     * repeat order later. Returns how many orders were added or confirmed;
+     * a failure is logged and the rest still go.
      */
-    async applyChatPurchase(
+    async applyChatPurchases(
         target: ICustomerMarketingSignalTarget,
-        purchase: ICustomerChatPurchaseSignal | null | undefined
-    ): Promise<boolean> {
-        if (!purchase) return false;
-        const message = target.messages[purchase.message_index];
-        if (!message) return false;
+        purchases: ICustomerChatPurchaseSignal[] | null | undefined
+    ): Promise<number> {
+        if (!purchases?.length) return 0;
         const orderService = this.moduleRef.get(OrderService, {
             strict: false,
         });
-        try {
-            const order = await orderService.recordChatPurchase(
-                target.customerId,
-                {
-                    conversationId: target.conversationId,
-                    summary: purchase.summary ?? purchase.quote ?? '',
-                    quote: purchase.quote,
-                    productGroupId: purchase.product_group_id ?? null,
-                    orderedAt: message.dateSent,
-                    sure: purchase.sure === true,
-                }
-            );
-            return !!order;
-        } catch (error: unknown) {
-            this.logger.warn(
-                `chat purchase from message ${message.id} failed ` +
-                    `customer=${target.customerId}: ${(error as Error).message}`
-            );
-            return false;
+        let recorded = 0;
+        const seen = new Set<string>();
+        for (const purchase of purchases) {
+            const message = target.messages[purchase.message_index];
+            if (!message) continue;
+            const orderNo = Math.max(1, Math.trunc(purchase.order_no ?? 1));
+            const place = `${purchase.message_index}:${orderNo}`;
+            if (seen.has(place)) continue;
+            seen.add(place);
+            try {
+                const order = await orderService.recordChatPurchase(
+                    target.customerId,
+                    {
+                        conversationId: target.conversationId,
+                        summary: purchase.summary ?? purchase.quote ?? '',
+                        quote: purchase.quote,
+                        productGroupId: purchase.product_group_id ?? null,
+                        orderedAt: message.dateSent,
+                        orderNo,
+                        sure: purchase.sure === true,
+                    }
+                );
+                if (order) recorded++;
+            } catch (error: unknown) {
+                this.logger.warn(
+                    `chat purchase from message ${message.id} failed ` +
+                        `customer=${target.customerId}: ${(error as Error).message}`
+                );
+            }
         }
+        return recorded;
     }
 
     // MCP tools return [{ text }]: the text is what the tool said.

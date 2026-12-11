@@ -15,7 +15,19 @@ from langchain_core.callbacks import get_usage_metadata_callback
 from eccho_ai.core.security import require_internal_token
 from eccho_ai.core.sentry import report_model_failure
 from eccho_ai.core.variables import AppVars
+from eccho_ai.llm.providers.chat_model import build_chat_model
+from eccho_ai.llm.usage import sum_usage
 from eccho_ai.models.app_models import AppResponse
+from eccho_ai.modules.chat.customer_context import MAX_SUMMARY_LEN, _safe
+from eccho_ai.modules.customer.marketing_signals import (
+    FOLLOWUP_PROMPT_SECTION,
+    check_signals,
+    customer_upset,
+    format_product_groups,
+)
+from eccho_ai.modules.customer.marketing_signals import (
+    PROMPT_SECTION as MARKETING_PROMPT_SECTION,
+)
 from eccho_ai.modules.customer.models import (
     ClassifierMessage,
     ClassifierTagDef,
@@ -23,22 +35,14 @@ from eccho_ai.modules.customer.models import (
     ClassifyResponse,
     ClassifyResult,
 )
-from eccho_ai.modules.customer.marketing_signals import (
-    FOLLOWUP_PROMPT_SECTION,
-    PROMPT_SECTION as MARKETING_PROMPT_SECTION,
-    check_signals,
-    customer_upset,
-    format_product_groups,
-)
 from eccho_ai.modules.customer.purchases import (
     PROMPT_SECTION as PURCHASES_PROMPT_SECTION,
-    check_chat_purchase,
+)
+from eccho_ai.modules.customer.purchases import (
+    check_chat_purchases,
     check_purchases,
     format_tool_calls,
 )
-from eccho_ai.llm.providers.chat_model import build_chat_model
-from eccho_ai.llm.usage import sum_usage
-from eccho_ai.modules.chat.customer_context import MAX_SUMMARY_LEN, _safe
 
 # The conversation summary is capped at 200 words (chat/summary.py), longer
 # than a profile summary; its newest facts are at the end, so all of it fits.
@@ -235,13 +239,13 @@ async def classify(req: ClassifyRequest) -> AppResponse[ClassifyResult]:
     return AppResponse(
         data=ClassifyResult(
             **result.model_dump(
-                exclude={"marketing_signals", "purchases", "chat_purchase"}
+                exclude={"marketing_signals", "purchases", "chat_purchases"}
             ),
             marketing_signals=signals,
             customer_upset=customer_upset(req, result.marketing_signals),
             purchases=purchases,
-            chat_purchase=check_chat_purchase(
-                req, result.chat_purchase, purchases
+            chat_purchases=check_chat_purchases(
+                req, result.chat_purchases, purchases
             ),
             usage=usage,
             model=answered_by,

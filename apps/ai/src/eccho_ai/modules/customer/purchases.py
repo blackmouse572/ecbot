@@ -6,6 +6,7 @@ tool is a chat purchase instead.
 """
 
 import unicodedata
+from datetime import UTC, datetime
 
 from eccho_ai.modules.customer.models import (
     ChatPurchase,
@@ -17,6 +18,7 @@ from eccho_ai.modules.customer.models import (
 MAX_CODE_LEN = 64  # apps/api's order code column
 MAX_SUMMARY_LEN = 120
 MAX_QUOTE_LEN = 200
+MAX_CHAT_PURCHASES = 10
 
 PROMPT_SECTION = """\
 Bookings and orders:
@@ -35,16 +37,24 @@ Bookings and orders:
    Never add an item for a booking the customer or the bot only talked
    about. When there are no tool calls or none placed anything, return an
    empty list.
-   Many shops sell in the chat itself, with no tool. Fill `chat_purchase`
-   only when a CUSTOMER message ([user] line) closes such a sale: they say
-   they take it ("ok chị lấy 2 hộp", "chốt đơn em nhé"), send the delivery
+   Many shops sell in the chat itself, with no tool. Fill `chat_purchases`
+   with each sale a CUSTOMER message ([user] line) closes: they say they
+   take it ("ok chị lấy 2 hộp", "chốt đơn em nhé"), send the delivery
    address or details for an order, or say they paid or transferred. Not a
    question, a price check, "để chị suy nghĩ", staff saying the order is
-   done, or a sale a tool call placed (that one goes in `purchases`). Fields:
+   done, or a sale a tool call placed (that one goes in `purchases`). One
+   item per separate order: an order for themselves and one for a friend or
+   to another address are two items, and buying again later in the chat is
+   a new item on the message that closes it. Several products in one order
+   are one item. List every sale the messages shown close, older ones too,
+   each time. Fields:
    - `message_index`: the #number of that customer message.
+   - `order_no`: 1, or 2, 3 for further separate orders that same message
+     closes, in the order the customer gave them.
    - `quote`: the customer's words from it, up to 200 characters.
-   - `summary`: what they bought, in the conversation's language, under 100
-     characters ("Serum B5 x2").
+   - `summary`: what they bought in this order, in the conversation's
+     language, under 100 characters ("Serum B5 x2", "Serum B5 x1 gửi bạn ở
+     Huế").
    - `product_group`: the exact name from the product groups list, or "".
    - `sure`: true when it is clear what they bought and that they committed
      (they named the product and amount, or said they paid), and nothing
@@ -94,32 +104,78 @@ def format_tool_calls(req: ClassifyRequest) -> str:
     )
 
 
-def check_chat_purchase(
+def check_chat_purchases(
     req: ClassifyRequest,
-    chat_purchase: ChatPurchase | None,
+    chat_purchases: list[ChatPurchase],
     purchases: list[Purchase],
-) -> ChatPurchaseResult | None:
-    """Keeps a chat purchase that points at a customer message, unless a tool
-    call already placed the sale, and fills in the product group's id."""
-    if chat_purchase is None or purchases:
-        return None
-    index = chat_purchase.message_index
-    if not 0 <= index < len(req.recent_messages):
-        return None
-    message = req.recent_messages[index]
-    if message.role != "user":
-        return None
+) -> list[ChatPurchaseResult]:
+    """Keeps chat purchases that point at a customer message, once per place
+    in it, unless a tool call placed the sale right after that message, and
+    fills in the product group's id."""
     groups = {_key(g.name): g for g in req.product_groups}
-    group = groups.get(_key(chat_purchase.product_group))
-    text = message.text.strip()
-    return ChatPurchaseResult(
-        message_index=index,
-        quote=(chat_purchase.quote.strip() or text)[:MAX_QUOTE_LEN],
-        summary=(chat_purchase.summary.strip() or text)[:MAX_SUMMARY_LEN],
-        product_group=group.name if group else "",
-        product_group_id=group.id if group else None,
-        sure=chat_purchase.sure,
-    )
+    placed_at = [
+        req.tool_calls[p.tool_call_index].ts
+        for p in purchases
+        if 0 <= p.tool_call_index < len(req.tool_calls)
+    ]
+    kept: list[ChatPurchaseResult] = []
+    seen: set[tuple[int, int]] = set()
+    for chat_purchase in chat_purchases:
+        index = chat_purchase.message_index
+        if not 0 <= index < len(req.recent_messages):
+            continue
+        message = req.recent_messages[index]
+        if message.role != "user":
+            continue
+        order_no = max(chat_purchase.order_no, 1)
+        if (index, order_no) in seen:
+            continue
+        if _placed_by_a_tool(req, index, placed_at):
+            continue
+        seen.add((index, order_no))
+        group = groups.get(_key(chat_purchase.product_group))
+        text = message.text.strip()
+        kept.append(
+            ChatPurchaseResult(
+                message_index=index,
+                order_no=order_no,
+                quote=(chat_purchase.quote.strip() or text)[:MAX_QUOTE_LEN],
+                summary=(chat_purchase.summary.strip() or text)[:MAX_SUMMARY_LEN],
+                product_group=group.name if group else "",
+                product_group_id=group.id if group else None,
+                sure=chat_purchase.sure,
+            )
+        )
+        if len(kept) == MAX_CHAT_PURCHASES:
+            break
+    return kept
+
+
+def _placed_by_a_tool(req: ClassifyRequest, index: int, placed_at: list[str]) -> bool:
+    # The bot placed the order between this customer message and their next
+    # one: that tool call already records the sale.
+    start = _when(req.recent_messages[index].ts)
+    later = [
+        _when(m.ts)
+        for m in req.recent_messages[index + 1 :]
+        if m.role == "user"
+    ]
+    end = later[0] if later else None
+    for ts in placed_at:
+        at = _when(ts)
+        if start is None or at is None:
+            return True
+        if start <= at and (end is None or at < end):
+            return True
+    return False
+
+
+def _when(ts: str) -> datetime | None:
+    try:
+        parsed = datetime.fromisoformat(ts)
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)
 
 
 def _key(name: str) -> str:

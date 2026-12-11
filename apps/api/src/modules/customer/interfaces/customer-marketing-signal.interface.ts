@@ -48,6 +48,11 @@ export interface ICustomerPurchaseSignal {
 export interface ICustomerChatPurchaseSignal {
     /** Position in the messages sent to the classifier. */
     message_index: number;
+    /**
+     * Its place among the separate orders that message closed, from 1; an
+     * older AI service sends none, which counts as 1.
+     */
+    order_no?: number;
     /** The customer's words that close the sale. */
     quote?: string;
     summary?: string;
