@@ -406,6 +406,7 @@ describe('ReplyGenerationService.run', () => {
                 guardrailReason: guardrailBlocked ? 'unsafe' : '',
                 generationFailed: false,
                 activities: delivered,
+                toolNotes: [],
                 endedWithoutReply,
                 steeredMessageIds,
             };

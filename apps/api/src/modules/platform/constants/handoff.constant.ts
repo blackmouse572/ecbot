@@ -22,3 +22,7 @@ export const HANDOFF_INTENT_TIMEOUT_MS = 5000;
 
 export const HANDOFF_INTENT_QUESTION_ID = 'wants_person';
 export const HANDOFF_INTENT_WANTS_PERSON = 'wants_person';
+
+// Handoff reason when a sent reply told the customer staff would help but no
+// handover happened (the promise check after each reply).
+export const PROMISED_STAFF_HANDOFF_REASON = 'promised_staff';

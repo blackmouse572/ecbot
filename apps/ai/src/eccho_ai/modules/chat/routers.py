@@ -13,12 +13,13 @@ from eccho_ai.llm.guardrails.secrets import scan_output_for_secrets
 from eccho_ai.middlewares.cassette_middleware import apply_cassette, cassette_name_for
 from eccho_ai.models.app_models import AppResponse
 from eccho_ai.llm.tools.image_urls import is_known_image_url
-from eccho_ai.modules.chat import summary
+from eccho_ai.modules.chat import promise_check, summary
 from eccho_ai.modules.chat.images import describe_images
 from eccho_ai.modules.chat.models.chat_models import (
     ChatRequest,
     ChatResponse,
     DescribeImagesRequest,
+    PromiseCheckRequest,
     SummarizeRequest,
 )
 from eccho_ai.modules.chat.services import (
@@ -213,6 +214,23 @@ async def summarize_endpoint(summarize_request: SummarizeRequest):
         data={
             "summary": text,
             "blocked": blocked,
+            "usage": usage,
+            "model": AppVars.CLASSIFIER_MODEL,
+        }
+    )
+
+
+@router.post("/check-promises")
+async def check_promises_endpoint(check_request: PromiseCheckRequest):
+    """Flag what a sent reply claims with no tool result behind it: a staff
+    handover (`unbacked_staff`) or anything else done or set up
+    (`unbacked_action`, with the honest `correction` to send). Nothing is
+    flagged when the call fails."""
+    ctx = await get_agent(check_request.chatbot_id)
+    verdict, usage = await promise_check.check_promises(check_request, ctx.chatbot)
+    return AppResponse(
+        data={
+            **verdict.model_dump(),
             "usage": usage,
             "model": AppVars.CLASSIFIER_MODEL,
         }

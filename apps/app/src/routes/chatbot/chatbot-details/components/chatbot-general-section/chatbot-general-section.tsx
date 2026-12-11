@@ -72,8 +72,13 @@ export const ChatbotGeneralSection = ({
               )
             }
           />
+          {/* Says the state the switch is in, so an off agent never reads as active. */}
           <Label htmlFor={switchId} size="small" className="mr-2">
-            {t("chatbot.list.columns.statusOptions.active")}
+            {t(
+              isOn
+                ? "chatbot.list.columns.statusOptions.active"
+                : "chatbot.list.columns.statusOptions.inactive",
+            )}
           </Label>
           <ChatbotSectionEditButton to="edit" />
           <ChatbotActions item={item} showEdit={false} />
