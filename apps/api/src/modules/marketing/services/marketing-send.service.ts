@@ -23,7 +23,6 @@ import {
     NotFoundException,
 } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
-import { ConfigService } from '@nestjs/config';
 import { ModuleRef } from '@nestjs/core';
 import { randomUUID } from 'crypto';
 import {
@@ -101,7 +100,6 @@ export class MarketingSendService {
         private readonly messageRepository: MessageRepository,
         private readonly cloudTasksClient: CloudTasksQueueClient,
         private readonly helperDateService: HelperDateService,
-        private readonly configService: ConfigService,
         private readonly moduleRef: ModuleRef,
         private readonly featureFlagService: FeatureFlagService
     ) {}
@@ -152,7 +150,12 @@ export class MarketingSendService {
             workspace,
             // This first run's day, so the hourly AUTO run starts the day after.
             lastRunDay: this.helperDateService.formatToIsoDate(
-                marketingSendAt(now, this.zone(), rules.sendFrom, rules.sendTo)
+                marketingSendAt(
+                    now,
+                    rules.timezone,
+                    rules.sendFrom,
+                    rules.sendTo
+                )
             ),
             name: input.name,
             mode: input.mode,
@@ -216,7 +219,7 @@ export class MarketingSendService {
         const rules = await this.settingsService.rules(workspaceId);
         const opensAt = marketingSendAt(
             now,
-            this.zone(),
+            rules.timezone,
             rules.sendFrom,
             rules.sendTo
         );
@@ -274,7 +277,7 @@ export class MarketingSendService {
         const rules = await this.settingsService.rules(workspaceId);
         const sendAt = marketingSendAt(
             now,
-            this.zone(),
+            rules.timezone,
             rules.sendFrom,
             rules.sendTo
         );
@@ -327,7 +330,7 @@ export class MarketingSendService {
         // Each page sends at its own pace from sendAt, inside the shop's
         // hours that day; the free window is checked again when each offer
         // goes out.
-        const closesAt = marketingSendEnd(sendAt, this.zone(), rules.sendTo);
+        const closesAt = marketingSendEnd(sendAt, rules.timezone, rules.sendTo);
         const accountOf = new Map(
             [...inbound.values()]
                 .flat()
@@ -903,11 +906,6 @@ export class MarketingSendService {
                 ? `marketing message=${row.id} status=${update.status} reason=${update.skipReason ?? '-'}`
                 : `marketing message=${row.id} already ended elsewhere`
         );
-    }
-
-    // The shop's time is the app timezone, as HelperDateService reads it.
-    private zone(): string | undefined {
-        return this.configService.get<string>('app.timezone');
     }
 
     // The platform module sends; it is reached lazily, as the customer

@@ -1,3 +1,5 @@
+import { ChatbotRepository } from '@app/modules/chatbot/repository/repositories/chatbot.repository';
+import { ChatbotTimezoneService } from '@app/modules/chatbot/services/chatbot-timezone.service';
 import { CUSTOMER_MARKETING_OPT_OUT_KEYWORDS } from '@app/modules/customer/constants/customer-marketing.constant';
 import {
     isMarketingOptOutMessage,
@@ -24,7 +26,11 @@ import { MarketingSettingsRepository } from '../repository/repositories/marketin
 /** Cài đặt gửi tin (#505): caps, the rest rule, send hours, opting out. */
 @Injectable()
 export class MarketingSettingsService {
-    constructor(private readonly repository: MarketingSettingsRepository) {}
+    constructor(
+        private readonly repository: MarketingSettingsRepository,
+        private readonly chatbotRepository: ChatbotRepository,
+        private readonly timezoneService: ChatbotTimezoneService
+    ) {}
 
     async get(workspaceId: string): Promise<MarketingSettingsGetResponseDto> {
         return this.map(await this.find(workspaceId));
@@ -93,9 +99,20 @@ export class MarketingSettingsService {
         }
     }
 
-    /** The send rules the audience exclusions and the planner apply. */
+    /**
+     * The send rules the audience exclusions and the planner apply. The
+     * hours are the shop's own: read in its agent's timezone, which falls
+     * back to APP_TIMEZONE like the agent does.
+     */
     async rules(workspaceId: string): Promise<IMarketingSendRules> {
-        return this.effective(await this.find(workspaceId));
+        const [saved, agent] = await Promise.all([
+            this.find(workspaceId),
+            this.chatbotRepository.findClockAgent(workspaceId),
+        ]);
+        return {
+            ...this.effective(saved),
+            timezone: this.timezoneService.resolveAgentTimezone(agent),
+        };
     }
 
     /**
@@ -157,7 +174,7 @@ export class MarketingSettingsService {
 
     private effective(
         saved: MarketingSettingsEntity | null
-    ): IMarketingSendRules {
+    ): Omit<IMarketingSendRules, 'timezone'> {
         const d = MARKETING_SETTINGS_DEFAULT;
         return {
             maxPer30Days: saved?.maxPer30Days ?? d.maxPer30Days,

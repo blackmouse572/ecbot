@@ -55,7 +55,6 @@ describe('MarketingSendService', () => {
     const tasks = { enqueue: jest.fn() };
     const flags = { isEnabled: jest.fn() };
     const helperDate = { formatToIsoDate: () => '2026-11-22' };
-    const config = { get: () => 'Asia/Ho_Chi_Minh' };
     const messenger = {
         capabilities: {
             buttons: true,
@@ -90,7 +89,6 @@ describe('MarketingSendService', () => {
         messages as any,
         tasks as any,
         helperDate as any,
-        config as any,
         { get: () => registry } as any,
         flags as any
     );
@@ -127,6 +125,7 @@ describe('MarketingSendService', () => {
             restDays: 30,
             sendFrom: '09:00',
             sendTo: '20:00',
+            timezone: 'Asia/Ho_Chi_Minh',
         });
         settings.stopKeyword.mockResolvedValue('dừng');
         ledger.stats.mockResolvedValue({ queued: 1 });
@@ -431,6 +430,42 @@ describe('MarketingSendService', () => {
             expect(at.get('m-other')).toBe(now.getTime());
         });
 
+        // 03:00 UTC is 10:00 in Hồ Chí Minh but 11:00 in Kuala Lumpur.
+        it("keeps the shop's own hours: a Kuala Lumpur shop is closed at 11:00", async () => {
+            settings.rules.mockResolvedValue({
+                maxPer30Days: 3,
+                restAfter: 3,
+                restDays: 30,
+                sendFrom: '09:00',
+                sendTo: '10:30',
+                timezone: 'Asia/Kuala_Lumpur',
+            });
+            audience.reached.mockResolvedValue({ ids: ['c1'], total: 1 });
+            conversations.lastInboundByCustomerChannel.mockResolvedValue([
+                {
+                    customerId: 'c1',
+                    channel: A.FACEBOOK_PAGE,
+                    conversationId: 'conv-c1',
+                    accountId: 'page-1',
+                    lastInboundAt: ago(1),
+                },
+            ]);
+            ledger.plan.mockImplementation(async (_w, _s, rows) =>
+                rows.map((r: any) => ({
+                    id: `m-${r.customerId}`,
+                    customerId: r.customerId,
+                    sendDay: r.sendDay,
+                }))
+            );
+
+            await service.create('ws1', input, undefined, now);
+
+            // Tomorrow 09:00 in Kuala Lumpur.
+            expect(tasks.enqueue.mock.calls[0][3].scheduleTime).toEqual(
+                new Date('2026-11-23T01:00:00.000Z')
+            );
+        });
+
         it('does not pace past closing: the rest is skipped, not sent late', async () => {
             // Now is 10:00 shop time and the shop closes at 10:01.
             settings.rules.mockResolvedValue({
@@ -439,6 +474,7 @@ describe('MarketingSendService', () => {
                 restDays: 30,
                 sendFrom: '09:00',
                 sendTo: '10:01',
+                timezone: 'Asia/Ho_Chi_Minh',
             });
             const ids = Array.from({ length: 31 }, (_, i) => `c${i}`);
             audience.reached.mockResolvedValue({ ids, total: 31 });
@@ -475,6 +511,7 @@ describe('MarketingSendService', () => {
                 restDays: 30,
                 sendFrom: '09:00',
                 sendTo: '10:01',
+                timezone: 'Asia/Ho_Chi_Minh',
             });
             const ids = Array.from({ length: 31 }, (_, i) => `c${i}`);
             conversations.lastInboundByCustomerChannel.mockResolvedValue(

@@ -2,7 +2,6 @@ import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
 import { ENUM_CUSTOMER_JOURNEY_STAGE } from '@app/modules/customer/enums/customer-marketing.enum';
 import { HelperDateService } from '@app/common/helper/services/helper.date.service';
 import { BadRequestException, Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { plainToInstance } from 'class-transformer';
 import { isUUID } from 'class-validator';
 import {
@@ -54,8 +53,7 @@ export class MarketingAudienceService {
     constructor(
         private readonly repository: MarketingAudienceRepository,
         private readonly settingsService: MarketingSettingsService,
-        private readonly helperDateService: HelperDateService,
-        private readonly configService: ConfigService
+        private readonly helperDateService: HelperDateService
     ) {}
 
     async preview(
@@ -131,7 +129,7 @@ export class MarketingAudienceService {
         const rules = await this.settingsService.rules(workspaceId);
         const sendAt = marketingSendAt(
             now,
-            this.configService.get<string>('app.timezone'),
+            rules.timezone,
             rules.sendFrom,
             rules.sendTo
         );

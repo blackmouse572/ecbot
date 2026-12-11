@@ -24,6 +24,24 @@ export class ChatbotRepository extends DatabaseRepository<ChatbotEntity> {
         );
     }
 
+    /**
+     * The agent whose clock the shop keeps: its first active agent, else
+     * its first agent. Null when the workspace has none.
+     */
+    async findClockAgent(
+        workspaceId: string
+    ): Promise<Pick<ChatbotEntity, 'timezone'> | null> {
+        const agents = await this.find<ChatbotEntity>(
+            { workspace: workspaceId },
+            { orderBy: { createdAt: 'ASC' } }
+        );
+        return (
+            agents.find(a => a.status === ENUM_CHATBOT_STATUS.ACTIVE) ??
+            agents[0] ??
+            null
+        );
+    }
+
     async findByName(
         name: string,
         workspaceId?: string

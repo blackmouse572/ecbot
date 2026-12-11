@@ -2,7 +2,6 @@ import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
 import { HelperDateService } from '@app/common/helper/services/helper.date.service';
 import { CUSTOMER_JOURNEY_STAGE_ORDER } from '@app/modules/customer/constants/customer-marketing.constant';
 import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { plainToInstance } from 'class-transformer';
 import {
     MarketingOverviewFunnelDto,
@@ -21,8 +20,7 @@ export class MarketingOverviewService {
     constructor(
         private readonly repository: MarketingOverviewRepository,
         private readonly settingsService: MarketingSettingsService,
-        private readonly helperDateService: HelperDateService,
-        private readonly configService: ConfigService
+        private readonly helperDateService: HelperDateService
     ) {}
 
     async get(
@@ -35,7 +33,7 @@ export class MarketingOverviewService {
         const rules = await this.settingsService.rules(workspaceId);
         const sendAt = marketingSendAt(
             now,
-            this.configService.get<string>('app.timezone'),
+            rules.timezone,
             rules.sendFrom,
             rules.sendTo
         );
