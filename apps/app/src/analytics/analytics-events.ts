@@ -6,9 +6,10 @@ import type { AccountGetDetailResponseDto } from "@repo/client";
  * Properties are ids, enums and counts, never text a person typed.
  */
 
-/** Onboarding screens, named after the real steps (agent builder groups). */
+/** Onboarding screens: the two sign-up screens, then the agent builder groups. */
 export const ONBOARDING_STEPS = [
   "welcome",
+  "team",
   "identity",
   "essence",
   "facts",

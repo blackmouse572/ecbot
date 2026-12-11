@@ -390,7 +390,8 @@ export class WorkspaceOwnerService implements IWorkspaceOwnerService {
         options?: IDatabaseCreateOptions,
         language?: string
     ): Promise<WorkspaceEntity> {
-        const { name, image, avatarSeed, slug } = data;
+        const { name, image, avatarSeed, slug, teamSize, acquisitionSource } =
+            data;
         const em = options?.em || this.em;
 
         const entity = new WorkspaceEntity();
@@ -410,6 +411,8 @@ export class WorkspaceOwnerService implements IWorkspaceOwnerService {
                 avatarSeed || entity.slug
             );
         entity.owner = em.getReference(UserEntity, owner.id);
+        entity.teamSize = teamSize ?? null;
+        entity.acquisitionSource = acquisitionSource ?? null;
         entity.invitationCode = this.helperStringService.random(
             WORKSPACE_INVITATION_CODE_LENGTH
         );
@@ -703,7 +706,8 @@ export class WorkspaceOwnerService implements IWorkspaceOwnerService {
         data: WorkSpaceUpdateRequestDto,
         options?: IDatabaseUpdateOptions
     ) {
-        const { name, image, avatarSeed, slug } = data;
+        const { name, image, avatarSeed, slug, teamSize, acquisitionSource } =
+            data;
         // The current slug may carry capitals from before slugs were
         // lowercased; only a changed slug has to be slug-safe.
         if (slug !== workspace.slug && !WORKSPACE_SLUG_PATTERN.test(slug)) {
