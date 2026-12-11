@@ -1,19 +1,21 @@
 import { RouteFocusModal, useRouteModal } from "@/components/modals";
 import { KeyboundForm } from "@/components/utils/keybound-form";
+import { useCustomerMarketingEvents } from "@/hooks/api/customer-marketing";
 import { useCreateOrder } from "@/hooks/api/orders";
 import { useProductGroups } from "@/hooks/api/product-groups";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { readApiError } from "@/libs/api-error";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, toast } from "@medusajs/ui";
+import { Button, Text, toast } from "@medusajs/ui";
 import { Form } from "@repo/ui/common-components";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { CustomerCombobox } from "../components/customer-combobox";
 import { OrderFormFields } from "../components/order-form-fields";
 import { useOrderItemsRequest } from "../components/use-order-items-request";
-import { emptyOrderItem, itemsTotal } from "../utils";
+import { emptyOrderItem, itemsTotal, latestAskedGroup } from "../utils";
 import { ORDER_CONSTANTS, ORDER_DEFAULT_CURRENCY } from "../constants";
 import {
   backPathSchema,
@@ -23,7 +25,8 @@ import {
 
 /**
  * Thêm đơn. Opened from a customer panel it comes with ?customer=<id> and
- * goes back to the page it came from (location state `from`).
+ * goes back to the page it came from (location state `from`). The first
+ * item's group is then the one the customer asked about most recently.
  */
 export const OrderCreate = () => {
   const { state } = useLocation();
@@ -41,10 +44,19 @@ const OrderCreateForm = () => {
   const { workspaceSlug } = useWorkspaceParams();
   const { handleSuccess } = useRouteModal();
   const [searchParams] = useSearchParams();
+  const customerParam = searchParams.get("customer");
 
   const { groups } = useProductGroups(workspaceSlug, {
     perPage: ORDER_CONSTANTS.GROUP_PAGE_SIZE,
   });
+
+  const { events } = useCustomerMarketingEvents(customerParam, {
+    enabled: !!customerParam,
+  });
+  const askedGroup = useMemo(
+    () => latestAskedGroup(events, groups),
+    [events, groups],
+  );
 
   const { mutateAsync, isPending } = useCreateOrder(workspaceSlug);
   const toItems = useOrderItemsRequest();
@@ -52,7 +64,7 @@ const OrderCreateForm = () => {
   const form = useForm<OrderFormData>({
     resolver: zodResolver(orderFormSchema),
     defaultValues: {
-      customerId: searchParams.get("customer") ?? "",
+      customerId: customerParam ?? "",
       items: [emptyOrderItem()],
       customTotal: null,
       code: "",
@@ -61,6 +73,16 @@ const OrderCreateForm = () => {
       note: "",
     },
   });
+
+  // Once, and only while the shop has not picked a group yet.
+  const [prefilled, setPrefilled] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!askedGroup || prefilled) return;
+    if (form.getValues("items.0.group")) return;
+    form.setValue("items.0.group", askedGroup);
+    setPrefilled(askedGroup.name);
+  }, [askedGroup, form, prefilled]);
 
   const handleSubmit = form.handleSubmit(async (data) => {
     // Groups first, outside the order's try: their errors are not the order's.
@@ -123,6 +145,13 @@ const OrderCreateForm = () => {
                       />
                     </Form.Control>
                     <Form.Hint>{t("orders.form.customerHint")}</Form.Hint>
+                    {prefilled && (
+                      <Text size="small" className="text-ui-fg-subtle">
+                        {t("orders.form.groupPrefilled", {
+                          name: prefilled,
+                        })}
+                      </Text>
+                    )}
                     <Form.ErrorMessage />
                   </Form.Item>
                 )}

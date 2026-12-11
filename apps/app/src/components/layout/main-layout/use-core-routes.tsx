@@ -1,4 +1,3 @@
-import { useFeatureFlags } from "@/hooks/api/feature-flags";
 import { useWorkspace } from "@/hooks/api/workspace";
 import {
   AcademicCap,
@@ -27,7 +26,6 @@ import { ToolsAttentionBadge } from "./tools-attention-badge";
 export const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
   const { t } = useTranslation();
   const { workspace } = useWorkspace();
-  const { flags } = useFeatureFlags();
   const baseUrl = `/${workspace?.slug}`;
 
   const ordersItem: Omit<INavItem, "pathname"> = {
@@ -81,7 +79,7 @@ export const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
         },
       ],
     },
-    ...(flags.orders ? [ordersItem] : []),
+    ordersItem,
     {
       label: t("conversations.title"),
       to: `${baseUrl}/${ROUTES.Conversations}`,

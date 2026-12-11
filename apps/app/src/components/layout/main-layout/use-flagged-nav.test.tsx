@@ -25,10 +25,7 @@ describe("flagged nav items", () => {
     flags.marketing = true;
   });
 
-  it("lists Đơn hàng, Tổng quan, Bài đăng, Đã gửi and Nguồn khách while their flags are on", () => {
-    expect(paths(renderHook(useCoreRoutes).result.current)).toContain(
-      "/lumi/orders",
-    );
+  it("lists Tổng quan, Bài đăng, Đã gửi and Nguồn khách while their flags are on", () => {
     expect(
       paths(
         renderHook(useMarketingRoutes, { wrapper: MemoryRouter }).result
@@ -43,15 +40,20 @@ describe("flagged nav items", () => {
   });
 
   it("drops each one while its flag is off", () => {
-    flags.orders = false;
     flags.customerSources = false;
     flags.marketing = false;
 
-    expect(paths(renderHook(useCoreRoutes).result.current)).not.toContain(
-      "/lumi/orders",
-    );
     expect(
       renderHook(useMarketingRoutes, { wrapper: MemoryRouter }).result.current,
     ).toEqual([]);
+  });
+
+  // Every shop records orders now, so Đơn hàng no longer waits on a flag.
+  it("lists Đơn hàng for every shop", () => {
+    flags.orders = false;
+
+    expect(paths(renderHook(useCoreRoutes).result.current)).toContain(
+      "/lumi/orders",
+    );
   });
 });

@@ -229,7 +229,7 @@ describe("CustomerSidePanel", () => {
     expect(screen.getByText("timezone-section")).toBeInTheDocument();
   });
 
-  it("shows the orders section only while the orders flag is on", async () => {
+  it("shows the orders section for every shop", async () => {
     useCustomerMock.mockReturnValue({
       customer: customerFixture,
       isLoading: false,
@@ -237,19 +237,13 @@ describe("CustomerSidePanel", () => {
     useContactPointsMock.mockReturnValue({
       contactPoints: [],
     } as unknown as UseContactPointsReturn);
-
-    const { unmount } = render(<CustomerSidePanel customerId="cust-1" />, {
-      wrapper: Providers,
-    });
-    expect(await screen.findByText("orders-section")).toBeInTheDocument();
-    unmount();
-
     featureFlags.orders = false;
+
     render(<CustomerSidePanel customerId="cust-1" />, {
       wrapper: Providers,
     });
-    await screen.findByText("Alice Nguyen");
-    expect(screen.queryByText("orders-section")).not.toBeInTheDocument();
+
+    expect(await screen.findByText("orders-section")).toBeInTheDocument();
   });
 
   it("shows the customer's details as text, with the form one click away", async () => {

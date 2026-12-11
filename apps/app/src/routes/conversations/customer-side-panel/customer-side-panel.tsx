@@ -1,6 +1,5 @@
 import { useContactPointsByCustomer } from "@/hooks/api/contact-points";
 import { useCustomer } from "@/hooks/api/customers";
-import { useFeatureFlags } from "@/hooks/api/feature-flags";
 import { useConversationFollowups } from "@/hooks/api/followups";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
@@ -76,7 +75,6 @@ export function CustomerSidePanel({
   onCustomerErased,
 }: Props) {
   const { t } = useTranslation();
-  const { flags } = useFeatureFlags();
   const { workspaceSlug } = useWorkspaceParams();
   const { customer, isLoading } = useCustomer(customerId);
   const { contactPoints } = useContactPointsByCustomer(customerId);
@@ -272,7 +270,7 @@ export function CustomerSidePanel({
               conversationId={conversationId}
               onViewMessage={onViewMessage}
             />
-            {flags.orders && <OrdersSection customerId={customerId} />}
+            <OrdersSection customerId={customerId} />
           </div>
         </>
       )}

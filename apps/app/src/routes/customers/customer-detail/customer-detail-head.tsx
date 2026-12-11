@@ -62,10 +62,9 @@ export const CustomerDetailHead: FC<Props> = ({
   const source = flags.customerSources ? marketing?.firstSource : null;
   // The order form returns here when it closes.
   const from = `${location.pathname}${location.search}`;
-  const addOrderHref =
-    flags.orders && ability.can("create", "ORDER")
-      ? `/${workspaceSlug}/${ROUTES.Orders}/create?customer=${customer.id}`
-      : null;
+  const addOrderHref = ability.can("create", "ORDER")
+    ? `/${workspaceSlug}/${ROUTES.Orders}/create?customer=${customer.id}`
+    : null;
 
   return (
     <Container className="flex flex-col gap-y-4 px-6 pb-3 pt-4">

@@ -3950,18 +3950,18 @@
     },
     "list": {
       "noRecordsTitle": "Chưa có đơn nào",
-      "noRecordsMessage": "Đơn bot ghi trong chat sẽ hiện ở đây. Bạn cũng có thể thêm đơn khách đặt ở nơi khác."
+      "noRecordsMessage": "Đơn khách chốt trong chat sẽ hiện ở đây. Bạn cũng có thể thêm đơn khách đặt ở nơi khác."
     },
     "pending": {
-      "title_one": "{{count}} đơn bot ghi từ chat đang chờ xác nhận.",
-      "title_other": "{{count}} đơn bot ghi từ chat đang chờ xác nhận.",
-      "description": "Đơn chỉ được tính là đã mua sau khi bạn xác nhận.",
+      "title_one": "{{count}} đơn từ chat cần bạn xem lại.",
+      "title_other": "{{count}} đơn từ chat cần bạn xem lại.",
+      "description": "Bot chưa chắc khách đã chốt, nên đơn chưa tính là đã mua.",
       "show": "Xem đơn chờ"
     },
     "detail": {
       "description": "Chi tiết đơn hàng",
       "fromChat": "Bot ghi đơn này trong chat, {{when}}",
-      "fromChatHint": "Kiểm tra lại số lượng và giá rồi bấm Xác nhận. Đơn chưa xác nhận không được tính là đã mua.",
+      "fromChatHint": "Bot chưa chắc khách đã chốt đơn này. Xem lại hội thoại rồi bấm Xác nhận. Đơn chưa xác nhận không được tính là đã mua.",
       "openConversation": "Mở hội thoại",
       "customer": "Khách",
       "name": "Tên",
@@ -4007,6 +4007,7 @@
       "customTotal": "Nhập tổng khác",
       "itemsTotal": "Tính theo sản phẩm",
       "groupHint": "Nhóm hàng giúp Ecbot biết khách hết hàng lúc nào để nhắc mua lại. Chưa có nhóm phù hợp thì gõ tên để tạo mới.",
+      "groupPrefilled": "Nhóm hàng đã chọn sẵn là {{name}}, nhóm khách hỏi gần nhất. Bạn đổi được.",
       "code": "Mã đơn",
       "codePlaceholder": "Để trống, Ecbot tự tạo mã DH-...",
       "orderedAt": "Ngày đặt",
@@ -4177,12 +4178,13 @@
         "last": "mua gần nhất"
       },
       "botNoted": "Bot ghi từ chat, {{when}}",
-      "pendingHint": "Đơn chờ xác nhận chưa được tính là đã mua. Xác nhận khi khách đã chuyển khoản hoặc nhận hàng.",
+      "customerWrote": "Khách nhắn: \"{{quote}}\"",
+      "pendingHint": "Bot chưa chắc khách đã chốt các đơn này, nên chưa tính là đã mua. Xác nhận khi khách đã chuyển khoản hoặc nhận hàng.",
       "confirm": "Xác nhận",
       "cancel": "Hủy",
       "latest": "Đơn đã xác nhận, mới nhất trước",
       "viewAll": "Xem tất cả đơn",
-      "none": "Chưa có đơn nào. Đơn bot ghi từ chat sẽ hiện ở đây để bạn xác nhận.",
+      "none": "Chưa có đơn nào. Đơn khách chốt trong chat sẽ hiện ở đây.",
       "filtered": "Đang xem đơn của {{name}}",
       "clearFilter": "Xem mọi đơn"
     }

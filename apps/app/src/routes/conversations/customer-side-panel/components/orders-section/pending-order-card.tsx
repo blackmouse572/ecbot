@@ -16,7 +16,11 @@ import { Button, Text, toast, usePrompt } from "@medusajs/ui";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
-/** Frame 13c's orange card: an order awaiting confirmation, confirmed or cancelled in place. */
+/**
+ * Frame 13c's orange card: an order awaiting confirmation, confirmed or
+ * cancelled in place. A chat order waits because the bot was not sure the
+ * customer closed it, so it shows what the customer wrote.
+ */
 export const PendingOrderCard: FC<{ order: OrderGetResponseDto }> = ({
   order,
 }) => {
@@ -73,6 +77,11 @@ export const PendingOrderCard: FC<{ order: OrderGetResponseDto }> = ({
       <Text size="small" className="text-ui-fg-subtle">
         {itemsSummary(order) || t("orders.noItems")}
       </Text>
+      {order.source === "CHAT" && order.note && (
+        <Text size="small" className="text-ui-fg-muted">
+          {t("orders.panel.customerWrote", { quote: order.note })}
+        </Text>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Text size="small" weight="plus" className="tabular-nums">
           {formatMoney(order.total, order.currency, i18n.language)}

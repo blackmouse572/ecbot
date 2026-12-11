@@ -13,6 +13,8 @@ const api = vi.hoisted(() => ({
   orderErrors: new Array<unknown>(),
   groupErrors: new Array<unknown>(),
   handleSuccess: vi.fn(),
+  /** The customer's marketing events, newest first. */
+  events: new Array<Record<string, unknown>>(),
 }));
 
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
@@ -35,6 +37,12 @@ vi.mock("@/hooks/api/orders", () => ({
       return { id: "o-1", ...body };
     },
     isPending: false,
+  }),
+}));
+
+vi.mock("@/hooks/api/customer-marketing", () => ({
+  useCustomerMarketingEvents: (customerId: string | null) => ({
+    events: customerId ? api.events : [],
   }),
 }));
 
@@ -99,9 +107,9 @@ vi.mock("@/components/modals", () => {
 
 import { OrderCreate } from "./order-create";
 
-const renderCreate = () =>
+const renderCreate = (url = "/ws/orders/create") =>
   render(
-    <MemoryRouter initialEntries={["/ws/orders/create"]}>
+    <MemoryRouter initialEntries={[url]}>
       <Routes>
         <Route path="/:workspaceSlug/orders/create" element={<OrderCreate />} />
       </Routes>
@@ -128,7 +136,56 @@ describe("OrderCreate", () => {
     api.orderErrors = [];
     api.groupErrors = [];
     api.handleSuccess.mockReset();
+    api.events = [];
     toast.error.mockReset();
+  });
+
+  // Opened from a customer, the first item's group is the one they asked
+  // about most recently, so the shop rarely has to pick it.
+  it("fills in the group the customer asked about most recently", async () => {
+    api.events = [
+      { kind: "STAGE", productGroupId: null },
+      { kind: "INTENT", productGroupId: "g-serum" },
+      { kind: "INTENT", productGroupId: "g-old" },
+    ];
+    renderCreate("/ws/orders/create?customer=c-ha");
+
+    expect(
+      await screen.findByText(
+        /the group this customer asked about most recently/,
+      ),
+    ).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Product name"), {
+      target: { value: "Serum B5" },
+    });
+    save();
+
+    await waitFor(() => expect(api.handleSuccess).toHaveBeenCalled());
+    expect(api.orders).toEqual([
+      expect.objectContaining({
+        customerId: "c-ha",
+        items: [expect.objectContaining({ productGroupId: "g-serum" })],
+      }),
+    ]);
+  });
+
+  it("leaves the group empty when the customer asked about none the shop has", async () => {
+    api.events = [{ kind: "INTENT", productGroupId: "g-gone" }];
+    renderCreate("/ws/orders/create?customer=c-ha");
+    fireEvent.change(screen.getByLabelText("Product name"), {
+      target: { value: "Serum B5" },
+    });
+    save();
+
+    await waitFor(() => expect(api.handleSuccess).toHaveBeenCalled());
+    expect(api.orders[0]).toEqual(
+      expect.objectContaining({
+        items: [expect.objectContaining({ productGroupId: null })],
+      }),
+    );
+    expect(
+      screen.queryByText(/the group this customer asked about most recently/),
+    ).toBeNull();
   });
 
   it("asks for the customer before saving", async () => {
