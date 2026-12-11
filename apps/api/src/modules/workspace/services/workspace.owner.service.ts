@@ -706,8 +706,7 @@ export class WorkspaceOwnerService implements IWorkspaceOwnerService {
         data: WorkSpaceUpdateRequestDto,
         options?: IDatabaseUpdateOptions
     ) {
-        const { name, image, avatarSeed, slug, teamSize, acquisitionSource } =
-            data;
+        const { name, image, avatarSeed, slug } = data;
         // The current slug may carry capitals from before slugs were
         // lowercased; only a changed slug has to be slug-safe.
         if (slug !== workspace.slug && !WORKSPACE_SLUG_PATTERN.test(slug)) {
