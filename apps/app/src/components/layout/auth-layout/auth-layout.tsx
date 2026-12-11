@@ -38,7 +38,7 @@ function AuthLayout() {
         </div>
         <Outlet />
       </div>
-      <AuthHero variant={heroVariant} className="hidden lg:block" />
+      <AuthHero variant={heroVariant} className="hidden lg:flex" />
     </div>
   );
 }

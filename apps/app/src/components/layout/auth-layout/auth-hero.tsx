@@ -19,18 +19,24 @@ function AuthHero({
   return (
     <div
       className={clx(
-        "relative h-full min-w-0 flex-1 overflow-hidden rounded-[10px] bg-cover bg-center",
+        "relative flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-[10px] bg-cover bg-center",
+        isSignup ? "justify-start pt-16" : "justify-end pb-20",
         className,
       )}
       style={{ backgroundImage: `url(${AUTH_HERO_BACKGROUND[variant]})` }}
     >
+      {/* One scrim for both artworks: the sign-up stripes are near-white in the middle. */}
       <div
+        aria-hidden
         className={clx(
-          "absolute inset-x-0 flex flex-col items-center gap-5 px-10 text-center",
-          isSignup ? "top-16" : "bottom-20",
+          "pointer-events-none absolute inset-x-0 h-1/2 from-black/25 to-transparent",
+          isSignup ? "top-0 bg-gradient-to-b" : "bottom-0 bg-gradient-to-t",
         )}
-      >
-        <h2 className="max-w-[560px] text-[34px] leading-[1.15] font-bold tracking-tight text-balance text-white">
+      />
+      <div className="relative flex shrink-0 flex-col items-center gap-5 px-10 text-center">
+        {/* A display size outside the UI scale (artwork, not app chrome), with
+            a 1.3 line so stacked Vietnamese diacritics never touch. */}
+        <h2 className="text-ui-fg-on-color max-w-[560px] text-[34px] leading-[1.3] font-medium tracking-tight text-balance">
           {t(`${variant}.title`)}
         </h2>
         <ul className="flex max-w-[520px] flex-wrap justify-center gap-x-2.5 gap-y-2">
@@ -40,18 +46,19 @@ function AuthHero({
               className="bg-ui-bg-base text-ui-fg-subtle shadow-borders-base txt-compact-small-plus flex h-[30px] items-center gap-2 rounded-full py-0 pr-3 pl-[3px]"
             >
               <span className="bg-ui-bg-subtle-hover shadow-borders-base flex size-6 items-center justify-center rounded-full">
-                <Icon className="size-3.5" stroke={1.75} aria-hidden />
+                <Icon size={16} stroke={1.5} aria-hidden />
               </span>
               {t(`pills.${key}`)}
             </li>
           ))}
         </ul>
       </div>
+      {/* In flow under the text, so longer copy pushes it down, never under it. */}
       {isSignup && (
         <img
           src={AUTH_HERO_APP_PREVIEW}
           alt=""
-          className="absolute top-[290px] left-11 w-[900px] max-w-none rounded-xl shadow-[0_20px_50px_rgba(90,20,0,0.25)]"
+          className="relative mt-12 ml-11 w-[900px] max-w-none shrink-0 rounded-xl shadow-[0_20px_50px_rgba(90,20,0,0.25)]"
         />
       )}
     </div>
