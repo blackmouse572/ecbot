@@ -6,6 +6,7 @@ export const HANDOFF_REASON_CODES = [
   "keyword_trigger",
   "tag_trigger",
   "fallback_threshold",
+  "promised_staff",
 ] as const;
 
 // Below this width the conversations area stacks like a mobile app: list,

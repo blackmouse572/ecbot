@@ -2599,7 +2599,8 @@
         "handoffReasons": {
           "keyword_trigger": "Khách yêu cầu gặp nhân viên",
           "tag_trigger": "Nhãn khách hàng cần nhân viên xử lý",
-          "fallback_threshold": "Bot không trả lời được"
+          "fallback_threshold": "Bot không trả lời được",
+          "promised_staff": "Bot đã hẹn nhân viên hỗ trợ"
         }
       },
       "emptyMessage": "Hội thoại sẽ hiện ở đây khi khách hàng nhắn tin tới một kênh đã liên kết."
