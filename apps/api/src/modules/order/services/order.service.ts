@@ -23,10 +23,6 @@ import { OrderGetResponseDto } from '../dtos/response/order.get.response.dto';
 import { OrderSummaryResponseDto } from '../dtos/response/order.summary.response.dto';
 import { ENUM_ORDER_SOURCE, ENUM_ORDER_STATUS } from '../enums/order.enum';
 import {
-    ENUM_CUSTOMER_JOURNEY_STAGE,
-    ENUM_MARKETING_EVENT_ACTOR,
-} from '@app/modules/customer/enums/customer-marketing.enum';
-import {
     IOrderChatDraft,
     IOrderToolPurchase,
     IOrderCreate,
@@ -155,8 +151,8 @@ export class OrderService {
      * staff confirming it. One order per conversation: a draft the bot noted
      * there is confirmed, and a confirmed one is left alone. After staff
      * cancelled one, only a booking with a new code counts, so reading the
-     * cancelled booking again never brings it back. Without the orders
-     * feature the shop cannot see orders, so only the stage moves.
+     * cancelled booking again never brings it back. Every shop gets the
+     * order, so the marketing lists have a last order date to work from.
      */
     async recordToolPurchase(
         customerId: string,
@@ -170,24 +166,6 @@ export class OrderService {
         } as any);
         if (!customer) return;
         const workspaceId = customer.workspace.id;
-        const enabled = await this.featureFlagService.isEnabled(
-            ENUM_FEATURE_FLAG.ORDERS,
-            workspaceId
-        );
-        if (!enabled) {
-            await this.customerMarketingService.setStage(
-                customerId,
-                workspaceId,
-                ENUM_CUSTOMER_JOURNEY_STAGE.BOUGHT_ONCE,
-                {
-                    actor: ENUM_MARKETING_EVENT_ACTOR.CLASSIFIER,
-                    reason: name,
-                    conversationId: purchase.conversationId,
-                }
-            );
-            return;
-        }
-
         const existing = await this.orderRepository.findOne(
             {
                 workspace: workspaceId,

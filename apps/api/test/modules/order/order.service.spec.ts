@@ -409,24 +409,19 @@ describe('OrderService', () => {
             expect(customerMarketingService.setStage).not.toHaveBeenCalled();
         });
 
-        // Without the orders feature the shop cannot see orders, so only the
-        // stage moves.
-        it('only moves the stage while the orders flag is off', async () => {
-            featureFlagService.isEnabled.mockResolvedValueOnce(false);
+        // Every shop gets the purchase, so Bán thêm, Mua lại and Đánh thức
+        // have a last order date to work from.
+        it('records the purchase whatever the orders flag says', async () => {
+            orderRepository.findOne.mockResolvedValue(null);
 
             await service.recordToolPurchase('c1', purchase);
 
-            expect(orderRepository.create).not.toHaveBeenCalled();
-            expect(customerMarketingService.setStage).toHaveBeenCalledWith(
-                'c1',
-                workspaceId,
-                'BOUGHT_ONCE',
-                {
-                    actor: 'CLASSIFIER',
-                    reason: 'Đặt bàn 10 người 19:00 02/12',
-                    conversationId: 'conv-1',
-                }
-            );
+            expect(featureFlagService.isEnabled).not.toHaveBeenCalled();
+            expect(orderRepository.create).toHaveBeenCalledTimes(1);
+            expect(
+                customerMarketingService.onOrderConfirmed
+            ).toHaveBeenCalled();
+            expect(customerMarketingService.setStage).not.toHaveBeenCalled();
         });
 
         it('ignores an unknown customer', async () => {
