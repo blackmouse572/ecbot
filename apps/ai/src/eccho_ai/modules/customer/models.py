@@ -148,6 +148,10 @@ class ClassifyResponse(BaseModel):
         default_factory=list,
         description="Tool calls that placed a booking or an order for the customer.",
     )
+    phone: str = Field(
+        default="",
+        description="The phone number the customer typed in their own message, or empty.",
+    )
     followup_hour: int | None = Field(
         default=None,
         description=(
@@ -155,6 +159,14 @@ class ClassifyResponse(BaseModel):
             "product they asked about, or null."
         ),
     )
+
+    @field_validator("phone", mode="before")
+    @classmethod
+    def _drop_bad_phone(cls, value: object) -> object:
+        # A number sent as a JSON number has lost its leading 0, so it is
+        # dropped, not turned into text. Only the phone is lost, not the tags
+        # and summary of the whole answer.
+        return value if isinstance(value, str) else ""
 
     @field_validator("followup_hour", mode="before")
     @classmethod

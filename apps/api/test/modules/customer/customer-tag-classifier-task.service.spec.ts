@@ -30,6 +30,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         findLatestInbound: jest.fn(),
     };
     const customerRepository = { updateEntity: jest.fn() };
+    const customerService = { updateProfileFromSystemTool: jest.fn() };
     const customerTagService = { findAllByWorkspace: jest.fn() };
     const customerTagAssignmentService = {
         listByCustomer: jest.fn(),
@@ -119,6 +120,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
             conversationRepository as any,
             messageRepository as any,
             customerRepository as any,
+            customerService as any,
             customerTagService as any,
             customerTagAssignmentService as any,
             classifierService as any,
@@ -281,6 +283,50 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
             toolCalls,
             purchases
         );
+    });
+
+    // A number the customer typed lets the shop reach them later.
+    it('saves the phone the customer typed when they have none', async () => {
+        httpService.post.mockReturnValue(
+            classifierResponse({ phone: '0901234567' })
+        );
+
+        await service.handle(dto() as any, 0);
+
+        expect(
+            customerService.updateProfileFromSystemTool
+        ).toHaveBeenCalledWith('cust-1', { phone: '0901234567' });
+    });
+
+    it('keeps the phone the customer already has', async () => {
+        conversationRepository.findOneById.mockResolvedValue(
+            liveConversation({
+                contactPoint: {
+                    customer: { id: 'cust-1', phone: '0911111111' },
+                },
+            })
+        );
+        httpService.post.mockReturnValue(
+            classifierResponse({ phone: '0901234567' })
+        );
+
+        await service.handle(dto() as any, 0);
+
+        expect(
+            customerService.updateProfileFromSystemTool
+        ).not.toHaveBeenCalled();
+    });
+
+    it('keeps the tags and labels when saving the phone fails', async () => {
+        customerService.updateProfileFromSystemTool.mockRejectedValueOnce(
+            new Error('boom')
+        );
+        httpService.post.mockReturnValue(
+            classifierResponse({ phone: '0901234567' })
+        );
+
+        await expect(service.handle(dto() as any, 0)).resolves.toBeUndefined();
+        expect(marketingSignalService.apply).toHaveBeenCalled();
     });
 
     it('records no purchases when an older AI service returns none', async () => {
@@ -687,6 +733,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
                 conversationRepository as any,
                 messageRepository as any,
                 customerRepository as any,
+                customerService as any,
                 customerTagService as any,
                 customerTagAssignmentService as any,
                 classifierService as any,
