@@ -55,6 +55,7 @@ describe('MessageProcessorService — Customer + ContactPoint wiring (#172)', ()
         resolveContactPoint: jest.fn(),
         updateContactPointProfile: jest.fn(),
         fillCustomerNameIfEmpty: jest.fn(),
+        fillCustomerPhoneIfEmpty: jest.fn(),
     };
     // #170: the processor schedules the end-of-conversation tag classifier
     // (fire-and-forget). Stub it so the wiring tests stay focused on
@@ -404,6 +405,75 @@ describe('MessageProcessorService — Customer + ContactPoint wiring (#172)', ()
             expect(
                 conversationService.updateSenderProfile
             ).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('a phone number in the message', () => {
+        beforeEach(() => {
+            customerService.resolveContactPoint.mockResolvedValue({
+                contactPoint: { id: 'cp-1', customer: { id: 'cust-1' } },
+                customerId: 'cust-1',
+                created: false,
+            });
+            conversationService.findOrCreate.mockResolvedValue(
+                freshConversation()
+            );
+        });
+
+        it('is saved on the customer as it arrives', async () => {
+            await processor.process({
+                ...baseEvent,
+                text: 'sđt chị 0901 234 567 nha',
+            });
+
+            expect(
+                customerService.fillCustomerPhoneIfEmpty
+            ).toHaveBeenCalledWith('cust-1', '0901234567');
+        });
+
+        it('is saved from imported history too', async () => {
+            await processor.process({
+                ...baseEvent,
+                text: '0901234567',
+                replayed: true,
+            });
+
+            expect(
+                customerService.fillCustomerPhoneIfEmpty
+            ).toHaveBeenCalledWith('cust-1', '0901234567');
+        });
+
+        it('is read from a button value, which stands in for the text', async () => {
+            await processor.process({
+                ...baseEvent,
+                text: 'Số điện thoại',
+                action: { id: 'phone_quick_reply', value: '+84901234567' },
+            });
+
+            expect(
+                customerService.fillCustomerPhoneIfEmpty
+            ).toHaveBeenCalledWith('cust-1', '0901234567');
+        });
+
+        it('is not looked up for a message without one', async () => {
+            await processor.process(baseEvent);
+
+            expect(
+                customerService.fillCustomerPhoneIfEmpty
+            ).not.toHaveBeenCalled();
+        });
+
+        it('does not stop the turn when saving fails', async () => {
+            customerService.fillCustomerPhoneIfEmpty.mockRejectedValueOnce(
+                new Error('db down')
+            );
+
+            await expect(
+                processor.process({ ...baseEvent, text: '0901234567' })
+            ).resolves.toBeUndefined();
+            expect(
+                customerTagClassifierService.scheduleAfterMessage
+            ).toHaveBeenCalled();
         });
     });
 

@@ -10,6 +10,7 @@ describe('CustomerService', () => {
         findByWorkspace: jest.fn(),
         create: jest.fn(),
         updateEntity: jest.fn(),
+        updateRaw: jest.fn(),
     };
 
     const mockContactPointRepository = {
@@ -381,6 +382,76 @@ describe('CustomerService', () => {
             await service.fillCustomerNameIfEmpty('cust-missing', 'Alice');
 
             expect(mockCustomerRepository.updateEntity).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('fillCustomerPhoneIfEmpty', () => {
+        let detectAndUpsert: jest.Mock;
+
+        beforeEach(() => {
+            detectAndUpsert = jest.fn();
+            service = new CustomerService(
+                mockCustomerRepository as any,
+                mockContactPointRepository as any,
+                { get: jest.fn().mockReturnValue({ detectAndUpsert }) } as any
+            );
+        });
+
+        it('saves the phone only where it is still empty, then looks for duplicates', async () => {
+            mockCustomerRepository.findOneById.mockResolvedValue({
+                id: 'cust-1',
+                phone: null,
+                workspace: { id: 'ws-1' },
+            });
+            mockCustomerRepository.updateRaw.mockResolvedValue(1);
+
+            await service.fillCustomerPhoneIfEmpty('cust-1', '0901234567');
+
+            expect(mockCustomerRepository.updateRaw).toHaveBeenCalledWith(
+                { id: 'cust-1', $or: [{ phone: null }, { phone: '' }] },
+                expect.objectContaining({ phone: '0901234567' })
+            );
+            expect(detectAndUpsert).toHaveBeenCalledWith({
+                workspaceId: 'ws-1',
+                customerId: 'cust-1',
+                field: 'phone',
+                value: '0901234567',
+            });
+        });
+
+        it('leaves a phone saved at the same moment alone', async () => {
+            mockCustomerRepository.findOneById.mockResolvedValue({
+                id: 'cust-1',
+                phone: null,
+                workspace: { id: 'ws-1' },
+            });
+            mockCustomerRepository.updateRaw.mockResolvedValue(0);
+
+            await service.fillCustomerPhoneIfEmpty('cust-1', '0901234567');
+
+            expect(detectAndUpsert).not.toHaveBeenCalled();
+        });
+
+        it('leaves a phone the customer already has alone', async () => {
+            mockCustomerRepository.findOneById.mockResolvedValue({
+                id: 'cust-1',
+                phone: '0912345678',
+            });
+
+            await service.fillCustomerPhoneIfEmpty('cust-1', '0901234567');
+
+            expect(mockCustomerRepository.updateRaw).not.toHaveBeenCalled();
+            expect(detectAndUpsert).not.toHaveBeenCalled();
+        });
+
+        it('does nothing without a phone or a customer', async () => {
+            await service.fillCustomerPhoneIfEmpty('cust-1', null);
+            expect(mockCustomerRepository.findOneById).not.toHaveBeenCalled();
+
+            mockCustomerRepository.findOneById.mockResolvedValue(null);
+            await service.fillCustomerPhoneIfEmpty('cust-gone', '0901234567');
+
+            expect(mockCustomerRepository.updateRaw).not.toHaveBeenCalled();
         });
     });
 
