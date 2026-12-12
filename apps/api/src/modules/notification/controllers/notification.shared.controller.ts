@@ -104,7 +104,7 @@ export class NotificationSharedController {
 
         return {
             _pagination: { total, totalPage },
-            data: notifications,
+            data: this.notificationService.mapList(notifications),
         };
     }
 
@@ -143,7 +143,7 @@ export class NotificationSharedController {
 
         return {
             _pagination: { total, totalPage },
-            data: notifications,
+            data: this.notificationService.mapList(notifications),
         };
     }
 
@@ -158,7 +158,9 @@ export class NotificationSharedController {
         @Param('notification', RequestRequiredPipe, NotificationParsePipe)
         notification: NotificationDoc
     ) {
-        const data = await this.notificationService.markAsRead(notification.id);
+        const data = this.notificationService.mapGet(
+            await this.notificationService.markAsRead(notification.id)
+        );
         return { data };
     }
 

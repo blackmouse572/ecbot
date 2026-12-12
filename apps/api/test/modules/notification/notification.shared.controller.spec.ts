@@ -14,6 +14,7 @@ describe('NotificationSharedController.list', () => {
         const service = {
             findAllByRecipient: jest.fn().mockResolvedValue([]),
             getTotalByUser: jest.fn().mockResolvedValue(45),
+            mapList: jest.fn((rows: unknown[]) => rows),
         };
         const controller = new NotificationSharedController(
             service as any,
