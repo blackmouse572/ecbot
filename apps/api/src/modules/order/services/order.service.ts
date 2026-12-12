@@ -10,7 +10,6 @@ import {
     Logger,
     NotFoundException,
 } from '@nestjs/common';
-import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from 'src/common/pagination/enums/pagination.enum';
 import { plainToInstance } from 'class-transformer';
 import { randomInt } from 'node:crypto';
 import {
@@ -32,6 +31,7 @@ import {
     IOrderCreate,
     IOrderCreateOptions,
     IOrderItemInput,
+    IOrderChatPurchase,
     IOrderUpdate,
 } from '../interfaces/order.interface';
 import { OrderEntity } from '../repository/entities/order.entity';
@@ -150,13 +150,72 @@ export class OrderService {
     }
 
     /**
+     * The classifier read a customer message that closes a sale in chat with
+     * no tool placing it ("ok chị lấy 2 hộp"). A sure one is recorded as
+     * bought; an unsure one stays PENDING for staff to confirm. A chat can
+     * close several orders (one for the customer, one for a friend) and a
+     * repeat order weeks later, so each order is found again by the time of
+     * the message that closed it plus its place in that message: reading it
+     * again confirms a pending one on a sure read and leaves a confirmed,
+     * cancelled or deleted one alone.
+     */
+    async recordChatPurchase(
+        customerId: string,
+        purchase: IOrderChatPurchase
+    ): Promise<OrderEntity | null> {
+        const name = purchase.summary.trim();
+        if (!name) return null;
+        const customer = await this.customerRepository.findOne({
+            id: customerId,
+            deletedAt: null,
+        } as any);
+        if (!customer) return null;
+        const workspaceId = customer.workspace.id;
+
+        // Each order closed in a message gets its own instant: the message's
+        // time plus its place in it, in milliseconds. The same order is then
+        // found again however the classifier lists the orders, and with no
+        // column to keep the place in. Deleted ones count too: a chat order
+        // staff deleted stays gone.
+        const place = Math.min(Math.max(Math.trunc(purchase.orderNo), 1), 100);
+        const orderedAt = new Date(purchase.orderedAt.getTime() + place - 1);
+        const existing = await this.orderRepository.findOne({
+            workspace: workspaceId,
+            conversationId: purchase.conversationId,
+            orderedAt,
+            source: ENUM_ORDER_SOURCE.CHAT,
+        });
+        if (existing) {
+            return purchase.sure &&
+                !existing.deletedAt &&
+                existing.status === ENUM_ORDER_STATUS.PENDING
+                ? this.markConfirmed(existing)
+                : null;
+        }
+
+        const groups = await this.productGroupService.findAll(workspaceId, {});
+        const group =
+            groups.find(g => g.id === purchase.productGroupId) ??
+            this.productGroupService.matchItemName(name, groups);
+        return this.create(workspaceId, {
+            customerId,
+            items: [{ name, quantity: 1, productGroupId: group?.id ?? null }],
+            orderedAt,
+            note: purchase.quote?.trim() || undefined,
+            conversationId: purchase.conversationId,
+            status: purchase.sure
+                ? ENUM_ORDER_STATUS.CONFIRMED
+                : ENUM_ORDER_STATUS.PENDING,
+            source: ENUM_ORDER_SOURCE.CHAT,
+        });
+    }
+
+    /**
      * The classifier read a tool call that placed a booking or an order (the
      * shop's own system accepted it), so it counts as a purchase without
-     * staff confirming it. One order per conversation: a draft the bot noted
-     * there is confirmed, and a confirmed one is left alone. After staff
-     * cancelled one, only a booking with a new code counts, so reading the
-     * cancelled booking again never brings it back. Without the orders
-     * feature the shop cannot see orders, so only the stage moves.
+     * staff confirming it. One order per tool call, so two bookings in a
+     * chat are two orders. Without the orders feature the shop cannot see
+     * orders, so only the stage moves.
      */
     async recordToolPurchase(
         customerId: string,
@@ -188,17 +247,23 @@ export class OrderService {
             return;
         }
 
-        const existing = await this.orderRepository.findOne(
-            {
-                workspace: workspaceId,
-                conversationId: purchase.conversationId,
-                deletedAt: null,
-            },
-            { order: { createdAt: ENUM_PAGINATION_ORDER_DIRECTION_TYPE.DESC } }
-        );
-        if (existing?.status === ENUM_ORDER_STATUS.CONFIRMED) return;
-        if (existing?.status === ENUM_ORDER_STATUS.PENDING) {
-            await this.markConfirmed(existing);
+        // The order of this tool call, by its conversation and time:
+        // reading it again counts it once, and one staff cancelled or
+        // deleted stays that way. Another call, in this chat or weeks
+        // later, is another order.
+        const existing = await this.orderRepository.findOne({
+            workspace: workspaceId,
+            conversationId: purchase.conversationId,
+            orderedAt: purchase.orderedAt,
+            source: ENUM_ORDER_SOURCE.CHAT,
+        });
+        if (existing) {
+            if (
+                !existing.deletedAt &&
+                existing.status === ENUM_ORDER_STATUS.PENDING
+            ) {
+                await this.markConfirmed(existing);
+            }
             return;
         }
 
@@ -208,7 +273,6 @@ export class OrderService {
                 workspace: workspaceId,
                 code: purchase.code,
             }));
-        if (existing && codeTaken) return;
         const groups = await this.productGroupService.findAll(workspaceId, {});
         await this.create(workspaceId, {
             customerId,

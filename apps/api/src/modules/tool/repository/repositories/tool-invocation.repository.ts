@@ -35,13 +35,14 @@ export class ToolInvocationRepository extends EntityRepository<ToolInvocationEnt
         );
     }
 
-    /** The newest calls that succeeded in a conversation, newest first. */
-    async findSuccessfulByConversation(
+    /** The newest calls in a conversation, failed ones included, newest
+     * first. */
+    async findByConversation(
         conversationId: string,
         limit: number
     ): Promise<ToolInvocationEntity[]> {
         return this.find(
-            { conversationId, status: ENUM_TOOL_INVOCATION_STATUS.SUCCESS },
+            { conversationId },
             { orderBy: { createdAt: 'desc' }, limit }
         );
     }

@@ -31,12 +31,17 @@ class ClassifierProductGroup(BaseModel):
 
 
 class ClassifierToolCall(BaseModel):
-    """A tool call that succeeded in the conversation, as apps/api sends it."""
+    """A tool call in the conversation, as apps/api sends it."""
 
     name: str = Field(..., description="The tool action's name, e.g. create_reservation.")
     input: str = Field(default="", description="The arguments as JSON, cut short.")
-    output: str = Field(default="", description="What the tool returned, cut short.")
+    output: str = Field(
+        default="",
+        description="What the tool returned, or its error when it failed, cut short.",
+    )
     ts: str = Field(..., description="ISO-8601 timestamp.")
+    # An older apps/api sends only calls that succeeded, with no status.
+    status: Literal["success", "error", "timeout"] = "success"
 
 
 class ClassifyRequest(BaseModel):
@@ -75,7 +80,7 @@ class ClassifyRequest(BaseModel):
     )
     tool_calls: list[ClassifierToolCall] = Field(
         default_factory=list,
-        description="Oldest-first tool calls that succeeded in this conversation.",
+        description="Oldest-first tool calls in this conversation, failed ones included.",
     )
 
 
@@ -125,6 +130,37 @@ class Purchase(BaseModel):
     )
 
 
+class ChatPurchase(BaseModel):
+    """A sale the customer closed in chat with no tool placing it. A sure one
+    counts as bought; staff confirm one that is not."""
+
+    message_index: int = Field(
+        ..., description="The #number of the customer message that closes the sale."
+    )
+    order_no: int = Field(
+        default=1,
+        description=(
+            "1 for the first separate order that message closes, 2 for the next "
+            "(one for a friend, to another address), and so on."
+        ),
+    )
+    quote: str = Field(
+        default="", description="The customer's own words, up to 200 characters."
+    )
+    summary: str = Field(
+        default="",
+        description="What the customer bought, in the conversation's language, short.",
+    )
+    product_group: str = Field(
+        default="",
+        description="Exact name from the product groups list, or empty.",
+    )
+    sure: bool = Field(
+        default=False,
+        description="True when the customer clearly bought; false when staff should check.",
+    )
+
+
 class ClassifyResponse(BaseModel):
     """Schema bound to LangChain's `with_structured_output` for the LLM."""
 
@@ -148,6 +184,10 @@ class ClassifyResponse(BaseModel):
         default_factory=list,
         description="Tool calls that placed a booking or an order for the customer.",
     )
+    chat_purchases: list[ChatPurchase] = Field(
+        default_factory=list,
+        description="Each sale the customer closed in chat with no tool placing it.",
+    )
     followup_hour: int | None = Field(
         default=None,
         description=(
@@ -164,14 +204,18 @@ class ClassifyResponse(BaseModel):
             return value
         return None
 
-    @field_validator("marketing_signals", "purchases", mode="before")
+    @field_validator("marketing_signals", "purchases", "chat_purchases", mode="before")
     @classmethod
     def _drop_malformed_items(cls, items: object, info: ValidationInfo) -> object:
         # One item the model fills wrong costs only itself, not the tags and
         # summary of the whole answer.
         if not isinstance(items, list):
             return items
-        model = MarketingSignal if info.field_name == "marketing_signals" else Purchase
+        model = {
+            "marketing_signals": MarketingSignal,
+            "purchases": Purchase,
+            "chat_purchases": ChatPurchase,
+        }[info.field_name]
         kept = []
         for item in items:
             try:
@@ -189,11 +233,18 @@ class MarketingSignalResult(MarketingSignal):
     product_group_id: str | None = None
 
 
+class ChatPurchaseResult(ChatPurchase):
+    """A checked chat purchase, with the product group's id for apps/api."""
+
+    product_group_id: str | None = None
+
+
 class ClassifyResult(ClassifyResponse):
     """What the endpoint returns: the model's answer plus what it spent, for
     apps/api to meter. Kept off `ClassifyResponse` so the LLM never sees it."""
 
     marketing_signals: list[MarketingSignalResult] = Field(default_factory=list)
+    chat_purchases: list[ChatPurchaseResult] = Field(default_factory=list)
     # The customer was unhappy in a message: apps/api sends them no nudge.
     customer_upset: bool = False
     usage: TokenUsage | None = None

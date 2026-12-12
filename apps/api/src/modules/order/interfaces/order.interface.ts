@@ -99,3 +99,23 @@ export interface IOrderToolPurchase {
     /** When the tool call ran. */
     orderedAt: Date;
 }
+
+/** A sale the customer closed in chat with no tool, as the classifier read it. */
+export interface IOrderChatPurchase {
+    conversationId: string;
+    /** What the customer bought, in the conversation's language. */
+    summary: string;
+    /** The customer's words that close the sale. */
+    quote?: string;
+    /** The product group the classifier picked, or null. */
+    productGroupId?: string | null;
+    /** When the customer sent that message. */
+    orderedAt: Date;
+    /**
+     * Its place among the separate orders that message closed, from 1 ("1
+     * hộp cho chị, 1 hộp gửi bạn chị" closes 2).
+     */
+    orderNo: number;
+    /** The classifier is sure: it counts as bought without staff. */
+    sure: boolean;
+}

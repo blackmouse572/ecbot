@@ -26,6 +26,7 @@ import {
     ICustomerMarketingSignal,
     ICustomerMarketingSignalProductGroup,
     ICustomerPurchaseSignal,
+    ICustomerChatPurchaseSignal,
 } from '../interfaces/customer-marketing-signal.interface';
 import { getInternalAuthHeader } from '@app/common/utils/gcp-id-token.util';
 import { getInternalTokenHeader } from '@app/common/utils/ai-internal-headers.util';
@@ -62,6 +63,7 @@ interface IClassifierResponse {
     profile_summary?: string;
     marketing_signals?: ICustomerMarketingSignal[];
     purchases?: ICustomerPurchaseSignal[];
+    chat_purchases?: ICustomerChatPurchaseSignal[];
     followup_hour?: number | null;
     customer_upset?: boolean;
     usage?: unknown;
@@ -256,6 +258,7 @@ export class CustomerTagClassifierTaskService {
                 input: call.input,
                 output: call.output,
                 ts: call.createdAt.toISOString(),
+                status: call.status,
             })),
         });
         await this.recordUsage(workspaceId, chatbot.id, conversationId, result);
@@ -328,16 +331,17 @@ export class CustomerTagClassifierTaskService {
         }
 
         // Journey stage, "Tạm hoãn" and Khó chịu from the same call (#500).
+        const target = {
+            customerId,
+            workspaceId,
+            conversationId,
+            messages: messages.map(m => ({
+                id: m.id,
+                dateSent: m.dateSent,
+            })),
+        };
         const signals = await this.marketingSignalService.apply(
-            {
-                customerId,
-                workspaceId,
-                conversationId,
-                messages: messages.map(m => ({
-                    id: m.id,
-                    dateSent: m.dateSent,
-                })),
-            },
+            target,
             result.marketing_signals ?? []
         );
         // A booking or order a tool placed: Mua 1 lần.
@@ -347,6 +351,13 @@ export class CustomerTagClassifierTaskService {
             toolCalls,
             result.purchases ?? []
         );
+        // Sales closed in chat with no tool, one order each: bought when
+        // the classifier is sure, pending for staff when not.
+        const chatPurchases =
+            await this.marketingSignalService.applyChatPurchases(
+                target,
+                result.chat_purchases ?? []
+            );
         const nudge = await this.considerNudge({
             conversationId,
             customerId,
@@ -358,13 +369,13 @@ export class CustomerTagClassifierTaskService {
             })),
             followupHour: result.followup_hour ?? null,
             customerUpset: result.customer_upset ?? false,
-            purchases,
+            purchases: purchases + chatPurchases,
         });
 
         this.logger.log(
             `classify done conv=${conversationId} customer=${customerId} ` +
                 `+${(result.tags_to_add ?? []).length}/-${(result.tags_to_remove ?? []).length} ` +
-                `summary=${summary ? 'yes' : 'no'} signals=${signals} purchases=${purchases} ` +
+                `summary=${summary ? 'yes' : 'no'} signals=${signals} purchases=${purchases} chat=${chatPurchases} ` +
                 `nudge=${nudge ?? 'none'}`
         );
     }

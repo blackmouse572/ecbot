@@ -47,6 +47,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         apply: jest.fn(),
         listToolCalls: jest.fn(),
         applyPurchases: jest.fn(),
+        applyChatPurchases: jest.fn(),
     };
     const httpService = { post: jest.fn() };
     const configService = {
@@ -107,6 +108,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         marketingSignalService.apply.mockResolvedValue(0);
         marketingSignalService.listToolCalls.mockResolvedValue([]);
         marketingSignalService.applyPurchases.mockResolvedValue(0);
+        marketingSignalService.applyChatPurchases.mockResolvedValue(0);
         nudge.consider.mockResolvedValue(null);
         httpService.post.mockReturnValue(
             classifierResponse({
@@ -253,6 +255,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
                 name: 'create_reservation',
                 input: '{"partySize":10}',
                 output: '{"code":"MOC-WNF5"}',
+                status: 'error',
             },
         ];
         marketingSignalService.listToolCalls.mockResolvedValue(toolCalls);
@@ -273,6 +276,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
                 input: '{"partySize":10}',
                 output: '{"code":"MOC-WNF5"}',
                 ts: ranAt.toISOString(),
+                status: 'error',
             },
         ]);
         expect(marketingSignalService.applyPurchases).toHaveBeenCalledWith(
@@ -291,6 +295,60 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
             'conv-1',
             [],
             []
+        );
+    });
+
+    // Sales closed in chat with no tool become orders, one each: a chat
+    // can close an order for the customer and one for a friend.
+    it('records the sales the customer closed in chat', async () => {
+        const chatPurchases = [
+            {
+                message_index: 0,
+                order_no: 1,
+                quote: 'ok chị lấy 2 hộp, 1 hộp gửi bạn chị',
+                summary: 'Serum B5 x1',
+                product_group_id: 'pg-serum',
+            },
+            {
+                message_index: 0,
+                order_no: 2,
+                quote: 'ok chị lấy 2 hộp, 1 hộp gửi bạn chị',
+                summary: 'Serum B5 x1 gửi bạn',
+                product_group_id: 'pg-serum',
+            },
+        ];
+        httpService.post.mockReturnValue(
+            classifierResponse({ chat_purchases: chatPurchases })
+        );
+        marketingSignalService.applyChatPurchases.mockResolvedValue(2);
+
+        await service.handle(dto() as any, 0);
+
+        expect(marketingSignalService.applyChatPurchases).toHaveBeenCalledWith(
+            expect.objectContaining({
+                customerId: 'cust-1',
+                conversationId: 'conv-1',
+                messages: [
+                    expect.objectContaining({ dateSent: expect.any(Date) }),
+                ],
+            }),
+            chatPurchases
+        );
+        // The customer bought, so no "still thinking about it?" nudge.
+        expect(nudge.consider).toHaveBeenCalledWith(
+            expect.objectContaining({ purchases: 2 })
+        );
+    });
+
+    it('records no chat purchase when an older AI service returns none', async () => {
+        await service.handle(dto() as any, 0);
+
+        expect(marketingSignalService.applyChatPurchases).toHaveBeenCalledWith(
+            expect.anything(),
+            []
+        );
+        expect(nudge.consider).toHaveBeenCalledWith(
+            expect.objectContaining({ purchases: 0 })
         );
     });
 
