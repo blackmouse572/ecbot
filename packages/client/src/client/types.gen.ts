@@ -1692,36 +1692,34 @@ export type VerificationVerifyRequestDto = {
     otp: string;
 };
 
-/**
- * Filter by notification status
- */
+export type NotificationType = 'info' | 'success' | 'warning' | 'error' | 'reminder' | 'invitation' | 'activity' | 'system' | 'request';
+
+export type NotificationPriority = 'low' | 'medium' | 'high' | 'urgent';
+
 export type NotificationStatus = 'read' | 'archived' | 'unread' | 'dismissed';
 
-export type NotificationListDto = {
-    /**
-     * Filter by notification type
-     */
-    type?: 'info' | 'success' | 'warning' | 'error' | 'reminder' | 'invitation' | 'activity' | 'system' | 'request';
-    /**
-     * Filter by notification status
-     */
-    status?: NotificationStatus;
-    /**
-     * Filter by notification priority
-     */
-    priority?: 'low' | 'medium' | 'high' | 'urgent';
-    /**
-     * Filter by workspace ID
-     */
-    workspace?: string;
-    /**
-     * Filter by recipient ID
-     */
-    recipient?: string;
-    /**
-     * Filter by sender ID
-     */
-    sender?: string;
+export type NotificationMetadataResponseDto = {
+    actionUrl?: string;
+    actionText?: string;
+    data?: {
+        [key: string]: unknown;
+    };
+};
+
+export type NotificationResponseDto = {
+    id: string;
+    title: string;
+    message: string;
+    type: NotificationType;
+    priority: NotificationPriority;
+    status: NotificationStatus;
+    metadata?: NotificationMetadataResponseDto;
+    tags: Array<string>;
+    readAt?: string;
+    archivedAt?: string;
+    scheduledAt?: string;
+    expiresAt?: string;
+    createdAt: string;
 };
 
 export type NotificationUnreadDto = {
@@ -15185,7 +15183,7 @@ export type NotificationSharedControllerListV1Responses = {
     200: ResponsePagingDto & {
         message?: unknown;
         statusCode?: number;
-        data?: Array<NotificationListDto>;
+        data?: Array<NotificationResponseDto>;
     };
 };
 
@@ -15274,7 +15272,7 @@ export type NotificationSharedControllerListUnreadV1Responses = {
     200: ResponsePagingDto & {
         message?: unknown;
         statusCode?: number;
-        data?: Array<NotificationListDto>;
+        data?: Array<NotificationResponseDto>;
     };
 };
 
@@ -15343,6 +15341,7 @@ export type NotificationSharedControllerMarkAsReadV1Responses = {
     200: ResponseDto & {
         message?: unknown;
         statusCode?: number;
+        data?: NotificationResponseDto;
     };
 };
 

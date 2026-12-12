@@ -1,4 +1,8 @@
-import { MetadataStorage } from '@mikro-orm/core';
+jest.unmock('@app/modules/user/repository/entities/user.entity');
+
+import { MikroORM } from '@mikro-orm/postgresql';
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { NotificationSharedController } from '../../../src/modules/notification/controllers/notification.shared.controller';
 import {
     NotificationPriority,
@@ -53,6 +57,32 @@ function row() {
     };
 }
 
+function expectNoSecrets(payload: unknown) {
+    const json =
+        typeof payload === 'string' ? payload : JSON.stringify(payload);
+
+    for (const leaked of [
+        SECRETS.password,
+        SECRETS.salt,
+        SECRETS.mfaSecret,
+        SECRETS.mfaPendingSecret,
+        SECRETS.mfaRecoveryCodes[0],
+    ]) {
+        expect(json).not.toContain(leaked);
+    }
+
+    for (const field of [
+        'password',
+        'salt',
+        'mfaSecret',
+        'mfaPendingSecret',
+        'mfaRecoveryCodes',
+        'mfaLastTimeStep',
+    ]) {
+        expect(json).not.toContain(`"${field}"`);
+    }
+}
+
 describe('NotificationSharedController list responses', () => {
     const repository = {
         find: jest.fn(),
@@ -85,22 +115,6 @@ describe('NotificationSharedController list responses', () => {
         _order: { createdAt: 'DESC' },
         _search: {},
     } as any;
-
-    function expectNoSecrets(payload: unknown) {
-        const json = JSON.stringify(payload);
-        for (const leaked of [
-            SECRETS.password,
-            SECRETS.salt,
-            SECRETS.mfaSecret,
-            SECRETS.mfaPendingSecret,
-            SECRETS.mfaRecoveryCodes[0],
-        ]) {
-            expect(json).not.toContain(leaked);
-        }
-        expect(json).not.toContain('password');
-        expect(json).not.toContain('salt');
-        expect(json).not.toContain('mfa');
-    }
 
     it('GET /notification/list does not leak user secrets', async () => {
         const result = await controller.list(
@@ -148,23 +162,79 @@ describe('NotificationSharedController list responses', () => {
     });
 });
 
-// A raw user entity serializes through MikroORM's toJSON, which skips
-// `hidden` properties. That is what keeps a populated owner/sender/createdBy
-// from leaking on any endpoint that returns an entity as it is.
-describe('UserEntity secrets', () => {
-    it.each([
-        'password',
-        'salt',
-        'mfaSecret',
-        'mfaPendingSecret',
-        'mfaRecoveryCodes',
-        'mfaLastTimeStep',
-    ])('hides %s from serialization', property => {
-        // The global jest setup stubs this module, so load the real class.
+// The global jest setup stubs the user entity, and most specs never boot the
+// ORM. A raw entity serializes through MikroORM's toJSON, which only exists
+// once metadata is discovered, so these specs discover the real entities and
+// check the JSON a response would carry.
+function entityFiles(dir: string): string[] {
+    return readdirSync(dir, { withFileTypes: true }).flatMap(entry => {
+        const path = join(dir, entry.name);
+        if (entry.isDirectory()) return entityFiles(path);
+        return entry.name.endsWith('.entity.ts') ? [path] : [];
+    });
+}
+
+describe('raw entities that embed a user', () => {
+    let orm: MikroORM;
+
+    beforeAll(() => {
+        const entities = entityFiles(join(__dirname, '../../../src')).flatMap(
+            file =>
+                Object.values(jest.requireActual(file) as object).filter(
+                    value => typeof value === 'function'
+                )
+        );
+        orm = MikroORM.initSync({
+            entities: entities as any,
+            dbName: 'unused',
+            connect: false,
+        } as any);
+    }, 30000);
+
+    afterAll(() => orm.close());
+
+    function realUser() {
         const { UserEntity } = jest.requireActual(
             '@app/modules/user/repository/entities/user.entity'
         );
-        const meta = MetadataStorage.getMetadataFromDecorator(UserEntity);
-        expect(meta.properties[property].hidden).toBe(true);
+        const user = new UserEntity();
+        Object.assign(user, {
+            name: 'Owner',
+            email: 'owner@shop.vn',
+            ...SECRETS,
+            mfaLastTimeStep: 987654321,
+        });
+
+        return user;
+    }
+
+    it('serializes a user without its secrets', () => {
+        const json = JSON.stringify(realUser());
+
+        expect(json).toContain('owner@shop.vn');
+        expectNoSecrets(json);
+        expect(json).not.toContain('987654321');
+    });
+
+    it('serializes a workspace details response without its owner secrets', () => {
+        // GET /:workspace returns the guard's workspace with `owner` populated.
+        const { WorkspaceEntity } = jest.requireActual(
+            '@app/modules/workspace/repository/entities/workspace.entity'
+        );
+        const workspace = new WorkspaceEntity();
+        Object.assign(workspace, { name: 'Shop', owner: realUser() });
+
+        const json = JSON.stringify({ data: workspace });
+
+        expect(json).toContain('owner@shop.vn');
+        expectNoSecrets(json);
+    });
+
+    it('still lets code read and write the hidden fields', () => {
+        const user = realUser();
+        user.password = 'new-hash';
+
+        expect(user.password).toBe('new-hash');
+        expect(user.salt).toBe(SECRETS.salt);
     });
 });
