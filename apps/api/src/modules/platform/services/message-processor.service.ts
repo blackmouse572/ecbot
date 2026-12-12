@@ -1,5 +1,6 @@
 import { AccountTelegramChannelService } from '@app/modules/account/services/account-telegram-channel.service';
 import { isMarketingOptOutMessage } from '@app/modules/customer/utils/customer-marketing-opt-out.util';
+import { phoneInMessage } from '@app/modules/customer/utils/customer-phone.util';
 import { AccountEntity } from '@app/modules/account/repository/entities/account.entity';
 import {
     IMessageAttachment,
@@ -363,6 +364,11 @@ export class MessageProcessorService implements OnModuleInit {
             replayedAt(event)
         );
 
+        // A phone number the customer typed, saved as it arrives so one
+        // given early in a long chat is kept. Imported history counts too:
+        // it is still the customer's own message.
+        await this.savePhoneFromMessage(customerId, event.text);
+
         // Replayed history is imported, not answered (ADR-0009): nothing below
         // may talk to the customer, reopen the thread or spend tokens.
         if (event.replayed) return;
@@ -588,6 +594,25 @@ export class MessageProcessorService implements OnModuleInit {
      * Journey stage, last message date and the "dừng" opt-out. A failure
      * logs and lets the agent answer as usual: the turn must not be lost.
      */
+    private async savePhoneFromMessage(
+        customerId: string | undefined,
+        text: string | undefined
+    ): Promise<void> {
+        if (!customerId) return;
+        const phone = phoneInMessage(text);
+        if (!phone) return;
+        try {
+            await this.customerService.fillCustomerPhoneIfEmpty(
+                customerId,
+                phone
+            );
+        } catch (err) {
+            this.logger.warn(
+                `save phone from message failed customer=${customerId}: ${(err as Error).message}`
+            );
+        }
+    }
+
     private async recordMarketingInbound(input: {
         customerId?: string;
         workspaceId: string;

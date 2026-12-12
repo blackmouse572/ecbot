@@ -374,6 +374,22 @@ export class CustomerService implements ICustomerService {
     }
 
     /**
+     * Saves a phone number the customer typed on a customer who has none
+     * yet. A number the customer or the shop already set is left alone.
+     * Goes through the same path as the agent's profile tool, so duplicate
+     * detection sees it.
+     */
+    async fillCustomerPhoneIfEmpty(
+        customerId: string,
+        phone: string | null
+    ): Promise<void> {
+        if (!phone) return;
+        const customer = await this.customerRepository.findOneById(customerId);
+        if (!customer || customer.phone) return;
+        await this.updateProfileFromSystemTool(customerId, { phone });
+    }
+
+    /**
      * Merge a single metadata key/value onto the customer. Used by the agent's
      * `setCustomerField` system tool — apps/ai never writes to the DB directly,
      * so all metadata mutations funnel through this service for parity with

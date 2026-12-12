@@ -384,6 +384,52 @@ describe('CustomerService', () => {
         });
     });
 
+    describe('fillCustomerPhoneIfEmpty', () => {
+        let updateProfile: jest.SpyInstance;
+
+        beforeEach(() => {
+            updateProfile = jest
+                .spyOn(service, 'updateProfileFromSystemTool')
+                .mockResolvedValue({} as any);
+        });
+
+        afterEach(() => updateProfile.mockRestore());
+
+        it('saves the phone on a customer who has none', async () => {
+            mockCustomerRepository.findOneById.mockResolvedValue({
+                id: 'cust-1',
+                phone: null,
+            });
+
+            await service.fillCustomerPhoneIfEmpty('cust-1', '0901234567');
+
+            expect(updateProfile).toHaveBeenCalledWith('cust-1', {
+                phone: '0901234567',
+            });
+        });
+
+        it('leaves a phone the customer already has alone', async () => {
+            mockCustomerRepository.findOneById.mockResolvedValue({
+                id: 'cust-1',
+                phone: '0912345678',
+            });
+
+            await service.fillCustomerPhoneIfEmpty('cust-1', '0901234567');
+
+            expect(updateProfile).not.toHaveBeenCalled();
+        });
+
+        it('does nothing without a phone or a customer', async () => {
+            await service.fillCustomerPhoneIfEmpty('cust-1', null);
+            expect(mockCustomerRepository.findOneById).not.toHaveBeenCalled();
+
+            mockCustomerRepository.findOneById.mockResolvedValue(null);
+            await service.fillCustomerPhoneIfEmpty('cust-gone', '0901234567');
+
+            expect(updateProfile).not.toHaveBeenCalled();
+        });
+    });
+
     describe('updateContactPointProfile', () => {
         it('writes displaySenderName + senderAvatar + fetchedAt to the ContactPoint', async () => {
             const fetchedAt = new Date('2026-06-15T10:00:00Z');
