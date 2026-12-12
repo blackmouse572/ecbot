@@ -381,6 +381,44 @@ describe('FollowupService.fire', () => {
         ).rejects.toThrow('Followup AI generation failed');
     });
 
+    // A guardrail-blocked or failed reply reached nobody, so it must not
+    // start the customer's 20-hour quiet window (lastProactiveContactAt
+    // counts COMPLETED follow-ups only).
+    it('records a turn that sent nothing as skipped, not completed', async () => {
+        const { service, rows } = makeService({
+            rows: [followupRow({ id: 'f-1' })],
+            conversationService: liveConversation,
+            accountService: liveAccount,
+            registry: {
+                get: jest.fn().mockReturnValue({
+                    capabilities: {
+                        reply: { audience: 'private', maxChars: 2000 },
+                    },
+                }),
+            },
+            chatbotAIService: { streamChat: jest.fn().mockResolvedValue({}) },
+            messageRepository: {
+                findNewest: jest.fn().mockResolvedValue([]),
+            },
+            streaming: {
+                deliver: jest.fn().mockResolvedValue({
+                    anySent: false,
+                    guardrailBlocked: true,
+                    toolNotes: [],
+                }),
+            },
+        });
+
+        await service.fire({ ...baseData, followupId: 'f-1' });
+
+        expect(rows[0]).toEqual(
+            expect.objectContaining({
+                status: ENUM_FOLLOWUP_STATUS.SKIPPED,
+                outcomeReason: ENUM_FOLLOWUP_SKIP_REASON.NOTHING_SENT,
+            })
+        );
+    });
+
     it('does not retry a delivery failure after an outbound segment is persisted', async () => {
         const deliver = jest.fn(async ({ onSegmentPersist }: any) => {
             await onSegmentPersist('first segment');

@@ -11,6 +11,7 @@ const SEND_RULES = {
     restDays: 30,
     sendFrom: '09:00',
     sendTo: '20:00',
+    timezone: 'UTC',
 };
 
 describe('MarketingOverviewService', () => {
@@ -29,12 +30,10 @@ describe('MarketingOverviewService', () => {
     const helperDate = {
         formatToIsoDate: (date: Date) => date.toISOString().slice(0, 10),
     };
-    const config = { get: () => 'UTC' };
     const service = new MarketingOverviewService(
         repository as any,
         settings as any,
-        helperDate as any,
-        config as any
+        helperDate as any
     );
 
     beforeEach(() => {

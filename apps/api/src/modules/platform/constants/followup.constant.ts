@@ -59,6 +59,10 @@ export enum ENUM_FOLLOWUP_SKIP_REASON {
     CUSTOMER_HOSTILE = 'customer_hostile',
     /** A bot-started nudge to a customer on Tạm ngưng. */
     CUSTOMER_PAUSED = 'customer_paused',
+    /** A bot-started nudge held back: we messaged them in the last 20 hours. */
+    CONTACTED_TODAY = 'contacted_today',
+    /** The turn ran but nothing reached the customer (blocked or failed). */
+    NOTHING_SENT = 'nothing_sent',
 }
 
 /** How a blocked customer (customerMessageBlock) shows on a follow-up. */

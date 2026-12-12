@@ -1,3 +1,4 @@
+import { DateTime } from 'luxon';
 import { HttpException, HttpStatus } from '@nestjs/common';
 import { ENUM_ACCOUNT_TYPE as A } from 'src/modules/account/enums/account.enum';
 import {
@@ -6,6 +7,7 @@ import {
     ENUM_MARKETING_SKIP_REASON as R,
 } from 'src/modules/marketing/enums/marketing-send.enum';
 import { MarketingSendService } from 'src/modules/marketing/services/marketing-send.service';
+import { CustomerMarketingStateRepository } from 'src/modules/customer/repository/repositories/customer-marketing-state.repository';
 
 const HOUR = 3_600_000;
 // 10:00 in Asia/Ho_Chi_Minh, inside the default 09:00-20:00.
@@ -54,8 +56,13 @@ describe('MarketingSendService', () => {
     };
     const tasks = { enqueue: jest.fn() };
     const flags = { isEnabled: jest.fn() };
-    const helperDate = { formatToIsoDate: () => '2026-11-22' };
-    const config = { get: () => 'Asia/Ho_Chi_Minh' };
+    // HelperDateService with APP_TIMEZONE Asia/Ho_Chi_Minh.
+    const helperDate = {
+        formatToIsoDate: (date: Date, zone?: string) =>
+            DateTime.fromJSDate(date)
+                .setZone(zone ?? 'Asia/Ho_Chi_Minh')
+                .toISODate(),
+    };
     const messenger = {
         capabilities: {
             buttons: true,
@@ -80,6 +87,7 @@ describe('MarketingSendService', () => {
         has: (type: A) => type in adapters,
         get: (type: A) => adapters[type],
     };
+    const contacts = { lastProactiveContactAt: jest.fn() };
     const service = new MarketingSendService(
         sendRepository as any,
         ledger as any,
@@ -90,8 +98,12 @@ describe('MarketingSendService', () => {
         messages as any,
         tasks as any,
         helperDate as any,
-        config as any,
-        { get: () => registry } as any,
+        {
+            get: (token: unknown) =>
+                token === CustomerMarketingStateRepository
+                    ? contacts
+                    : registry,
+        } as any,
         flags as any
     );
 
@@ -120,6 +132,7 @@ describe('MarketingSendService', () => {
             },
         });
         flags.isEnabled.mockResolvedValue(true);
+        contacts.lastProactiveContactAt.mockResolvedValue(null);
         ledger.productFor.mockResolvedValue(null);
         settings.rules.mockResolvedValue({
             maxPer30Days: 3,
@@ -127,6 +140,7 @@ describe('MarketingSendService', () => {
             restDays: 30,
             sendFrom: '09:00',
             sendTo: '20:00',
+            timezone: 'Asia/Ho_Chi_Minh',
         });
         settings.stopKeyword.mockResolvedValue('dừng');
         ledger.stats.mockResolvedValue({ queued: 1 });
@@ -431,6 +445,44 @@ describe('MarketingSendService', () => {
             expect(at.get('m-other')).toBe(now.getTime());
         });
 
+        // 03:00 UTC is 10:00 in Hồ Chí Minh but 11:00 in Kuala Lumpur.
+        it("keeps the shop's own hours: a Kuala Lumpur shop is closed at 11:00", async () => {
+            settings.rules.mockResolvedValue({
+                maxPer30Days: 3,
+                restAfter: 3,
+                restDays: 30,
+                sendFrom: '09:00',
+                sendTo: '10:30',
+                timezone: 'Asia/Kuala_Lumpur',
+            });
+            audience.reached.mockResolvedValue({ ids: ['c1'], total: 1 });
+            conversations.lastInboundByCustomerChannel.mockResolvedValue([
+                {
+                    customerId: 'c1',
+                    channel: A.FACEBOOK_PAGE,
+                    conversationId: 'conv-c1',
+                    accountId: 'page-1',
+                    lastInboundAt: ago(1),
+                },
+            ]);
+            ledger.plan.mockImplementation(async (_w, _s, rows) =>
+                rows.map((r: any) => ({
+                    id: `m-${r.customerId}`,
+                    customerId: r.customerId,
+                    sendDay: r.sendDay,
+                }))
+            );
+
+            await service.create('ws1', input, undefined, now);
+
+            // Tomorrow 09:00 in Kuala Lumpur.
+            expect(tasks.enqueue.mock.calls[0][3].scheduleTime).toEqual(
+                new Date('2026-11-23T01:00:00.000Z')
+            );
+            // Kuala Lumpur's tomorrow, the day the cap counts it on.
+            expect(ledger.plan.mock.calls[0][2][0].sendDay).toBe('2026-11-23');
+        });
+
         it('does not pace past closing: the rest is skipped, not sent late', async () => {
             // Now is 10:00 shop time and the shop closes at 10:01.
             settings.rules.mockResolvedValue({
@@ -439,6 +491,7 @@ describe('MarketingSendService', () => {
                 restDays: 30,
                 sendFrom: '09:00',
                 sendTo: '10:01',
+                timezone: 'Asia/Ho_Chi_Minh',
             });
             const ids = Array.from({ length: 31 }, (_, i) => `c${i}`);
             audience.reached.mockResolvedValue({ ids, total: 31 });
@@ -475,6 +528,7 @@ describe('MarketingSendService', () => {
                 restDays: 30,
                 sendFrom: '09:00',
                 sendTo: '10:01',
+                timezone: 'Asia/Ho_Chi_Minh',
             });
             const ids = Array.from({ length: 31 }, (_, i) => `c${i}`);
             conversations.lastInboundByCustomerChannel.mockResolvedValue(
@@ -577,6 +631,31 @@ describe('MarketingSendService', () => {
                 'ws1',
                 'send1',
                 expect.any(Array)
+            );
+        });
+
+        // 19:00 in London is already 02:00 tomorrow on the server's clock:
+        // the run claims London's day, so it cannot run again at 01:00 UTC.
+        it("claims the shop's own day, not the server's", async () => {
+            const evening = new Date('2026-11-22T19:00:00.000Z');
+            settings.rules.mockResolvedValue({
+                maxPer30Days: 3,
+                restAfter: 3,
+                restDays: 30,
+                sendFrom: '09:00',
+                sendTo: '20:00',
+                timezone: 'Europe/London',
+            });
+
+            await service.runDueAuto(evening);
+
+            // The latest date anywhere (UTC+14), so no shop is left out.
+            expect(sendRepository.findDueAuto).toHaveBeenCalledWith(
+                '2026-11-23'
+            );
+            expect(sendRepository.claimRun).toHaveBeenCalledWith(
+                'send1',
+                '2026-11-22'
             );
         });
 
@@ -1023,6 +1102,32 @@ describe('MarketingSendService', () => {
                 });
             }
         );
+
+        it('holds the offer back when a follow-up went to them in the last 20 hours', async () => {
+            ledger.findQueued.mockResolvedValue(row());
+            inbound();
+            contacts.lastProactiveContactAt.mockResolvedValue(ago(19));
+
+            await service.deliver('m1', now);
+
+            expect(contacts.lastProactiveContactAt).toHaveBeenCalledWith('lan');
+            expect(messenger.sendMessage).not.toHaveBeenCalled();
+            expect(ledger.finish).toHaveBeenCalledWith('m1', {
+                status: S.SKIPPED,
+                sentAt: null,
+                skipReason: R.CONTACTED_TODAY,
+            });
+        });
+
+        it('sends the offer once 20 hours have passed since the last follow-up', async () => {
+            ledger.findQueued.mockResolvedValue(row());
+            inbound();
+            contacts.lastProactiveContactAt.mockResolvedValue(ago(21));
+
+            await service.deliver('m1', now);
+
+            expect(messenger.sendMessage).toHaveBeenCalled();
+        });
 
         it('skips when the free window closed before the send went out', async () => {
             ledger.findQueued.mockResolvedValue(row());

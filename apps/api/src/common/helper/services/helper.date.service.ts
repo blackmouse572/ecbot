@@ -89,8 +89,11 @@ export class HelperDateService implements IHelperDateService {
         return DateTime.fromJSDate(date).setZone(this.defTz).toISO();
     }
 
-    formatToIsoDate(date: Date): string {
-        return DateTime.fromJSDate(date).setZone(this.defTz).toISODate();
+    /** The calendar date in `zone`, or in the app timezone without one. */
+    formatToIsoDate(date: Date, zone?: string): string {
+        return DateTime.fromJSDate(date)
+            .setZone(zone ?? this.defTz)
+            .toISODate();
     }
 
     formatToIsoTime(date: Date): string {

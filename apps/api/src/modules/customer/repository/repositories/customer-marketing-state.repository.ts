@@ -1,3 +1,5 @@
+import { ENUM_MARKETING_MESSAGE_STATUS } from '@app/modules/marketing/enums/marketing-send.enum';
+import { ENUM_FOLLOWUP_STATUS } from '@app/modules/platform/constants/followup.constant';
 import { DatabaseRepository } from '@app/common/database/bases/database.repository';
 import { EntityManager, QBFilterQuery } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
@@ -29,6 +31,38 @@ export class CustomerMarketingStateRepository extends DatabaseRepository<Custome
         return (em ?? this.em).findOne(CustomerMarketingStateEntity, {
             customer: customerId,
         });
+    }
+
+    /**
+     * When we last started a message to this customer ourselves: a delivered
+     * follow-up or nudge (any of their conversations) or a sent offer.
+     *
+     * The customer module owns this cross-table read on purpose: the answer
+     * is about the customer (what we did to them), and both writers, the
+     * platform and marketing modules, already depend on this one.
+     *
+     * Both status filters are load-bearing. A follow-up that delivered
+     * nothing is SKIPPED, not COMPLETED. An offer gets sent_at when it is
+     * claimed, before its own skip check runs, so without status = SENT
+     * every offer would count itself and skip as CONTACTED_TODAY.
+     */
+    async lastProactiveContactAt(customerId: string): Promise<Date | null> {
+        const [row]: { at: Date | string | null }[] = await this.em
+            .getConnection()
+            .execute(
+                `SELECT GREATEST(
+                    (SELECT MAX(f.fired_at) FROM followups f
+                        JOIN conversations c ON c.id = f.conversation_id
+                        JOIN contact_points cp ON cp.id = c.contact_point_id
+                        WHERE cp.customer_id = ? AND f.status = '${ENUM_FOLLOWUP_STATUS.COMPLETED}'
+                            AND f.deleted_at IS NULL),
+                    (SELECT MAX(m.sent_at) FROM marketing_messages m
+                        WHERE m.customer_id = ? AND m.status = '${ENUM_MARKETING_MESSAGE_STATUS.SENT}'
+                            AND m.deleted_at IS NULL)
+                ) AS at`,
+                [customerId, customerId]
+            );
+        return row?.at ? new Date(row.at) : null;
     }
 
     /** Counts per tracked link, by each customer's first source. Merged-away

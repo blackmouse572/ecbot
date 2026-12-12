@@ -6,7 +6,6 @@ import { CustomerTagAssignmentService } from '@app/modules/customer/services/cus
 import { ENUM_FEATURE_FLAG } from '@app/modules/feature-flag/enums/feature-flag.enum';
 import { FeatureFlagService } from '@app/modules/feature-flag/services/feature-flag.service';
 import { Injectable, Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { ModuleRef } from '@nestjs/core';
 import {
     MARKETING_HANDOFF_REASON,
@@ -61,7 +60,6 @@ export class MarketingJourneyService {
         private readonly settingsService: MarketingSettingsService,
         private readonly conversationRepository: ConversationRepository,
         private readonly featureFlagService: FeatureFlagService,
-        private readonly configService: ConfigService,
         private readonly moduleRef: ModuleRef
     ) {}
 
@@ -193,7 +191,7 @@ export class MarketingJourneyService {
                     );
                     const opensAt = marketingSendAt(
                         now,
-                        this.configService.get<string>('app.timezone'),
+                        rules.timezone,
                         rules.sendFrom,
                         rules.sendTo
                     );

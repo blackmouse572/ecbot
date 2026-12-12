@@ -21,18 +21,17 @@ describe('MarketingAudienceService', () => {
         restDays: 30,
         sendFrom: '09:00',
         sendTo: '20:00',
+        timezone: 'UTC',
     };
     const settings = { rules: jest.fn() };
     // The shop's day, as HelperDateService gives it in the app timezone (UTC).
     const helperDate = {
         formatToIsoDate: (date: Date) => date.toISOString().slice(0, 10),
     };
-    const config = { get: () => 'UTC' };
     const service = new MarketingAudienceService(
         repository as any,
         settings as any,
-        helperDate as any,
-        config as any
+        helperDate as any
     );
     const window = { workspaceId: 'ws1', now, today: '2026-11-20', rules };
 
