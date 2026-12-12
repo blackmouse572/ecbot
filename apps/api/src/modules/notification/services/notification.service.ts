@@ -5,11 +5,13 @@ import {
 } from '@app/common/database/interfaces/database.interface';
 import { MessageService } from '@app/common/message/services/message.service';
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { plainToInstance } from 'class-transformer';
 import { IPaginationQueryOptions } from '../../../common/pagination/interfaces/pagination.interface';
 import { PaginationService } from '../../../common/pagination/services/pagination.service';
 import { NotificationCreateDto } from '../dtos/notification.create.dto';
 import { NotificationListDto } from '../dtos/notification.list.dto';
 import { NotificationUpdateDto } from '../dtos/notification.update.dto';
+import { NotificationResponseDto } from '../dtos/response/notification.response.dto';
 import {
     NotificationPriority,
     NotificationStatus,
@@ -53,10 +55,23 @@ export class NotificationService {
         find?: Record<string, any>,
         options?: IDatabaseFindAllOptions
     ): Promise<NotificationEntity[]> {
+        // No populate: the list never needs the user rows, and they hold
+        // password hashes and MFA secrets.
         return this.notificationRepository.find(
             { ...find, recipient: recipientId },
-            { populate: ['recipient', 'sender'], ...options }
+            { ...options }
         );
+    }
+
+    /** The only shape a notification leaves the API in. */
+    mapGet(notification: NotificationEntity): NotificationResponseDto {
+        return plainToInstance(NotificationResponseDto, notification, {
+            excludeExtraneousValues: true,
+        });
+    }
+
+    mapList(notifications: NotificationEntity[]): NotificationResponseDto[] {
+        return notifications.map(notification => this.mapGet(notification));
     }
 
     async findAllWithPagination(
