@@ -19,6 +19,10 @@ import { WorkspaceMemberService } from '../../../../src/modules/workspace/servic
 import { WorkspaceOwnerService } from '../../../../src/modules/workspace/services/workspace.owner.service';
 import { WorkspaceMemberRepository } from '../../../../src/modules/workspace/repository/repositories/workspace-member.repository';
 import { WorkSpaceRepository } from '../../../../src/modules/workspace/repository/repositories/workspace.repository';
+import {
+    ENUM_WORKSPACE_ACQUISITION_SOURCE,
+    ENUM_WORKSPACE_TEAM_SIZE,
+} from '../../../../src/modules/workspace/enums/workspace.enum';
 
 describe('WorkspaceOwnerService', () => {
     const mockSeatQuota = {
@@ -145,6 +149,28 @@ describe('WorkspaceOwnerService', () => {
             } as any);
 
             expect(created.avatar).toContain('/loops/svg?seed=acme');
+        });
+
+        it('keeps the sign-up answers on the workspace', async () => {
+            const created = await service.create(owner, {
+                name: 'Acme',
+                teamSize: ENUM_WORKSPACE_TEAM_SIZE.TWO_TO_FIVE,
+                acquisitionSource: ENUM_WORKSPACE_ACQUISITION_SOURCE.FRIEND,
+            } as any);
+
+            expect(created.teamSize).toBe(ENUM_WORKSPACE_TEAM_SIZE.TWO_TO_FIVE);
+            expect(created.acquisitionSource).toBe(
+                ENUM_WORKSPACE_ACQUISITION_SOURCE.FRIEND
+            );
+        });
+
+        it('leaves the sign-up answers empty when the owner skipped them', async () => {
+            const created = await service.create(owner, {
+                name: 'Acme',
+            } as any);
+
+            expect(created.teamSize).toBeNull();
+            expect(created.acquisitionSource).toBeNull();
         });
     });
 

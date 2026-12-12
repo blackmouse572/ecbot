@@ -27258,6 +27258,50 @@
             "SUSPENDED"
           ],
           "mappedType": "enum"
+        },
+        "team_size": {
+          "name": "team_size",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [
+            "SOLO",
+            "TWO_TO_FIVE",
+            "SIX_TO_TWENTY",
+            "OVER_TWENTY"
+          ],
+          "mappedType": "enum"
+        },
+        "acquisition_source": {
+          "name": "acquisition_source",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [
+            "FACEBOOK",
+            "TIKTOK",
+            "GOOGLE",
+            "FRIEND",
+            "COMMUNITY",
+            "OTHER"
+          ],
+          "mappedType": "enum"
         }
       },
       "name": "workspaces",

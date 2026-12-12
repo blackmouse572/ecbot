@@ -645,9 +645,34 @@
         "name": "e.g. Cloud Bakery"
       },
       "other": "Other",
-      "submit": "Create my first agent",
       "invited": "Have a join code?",
       "joinLink": "Join a workspace"
+    },
+    "team": {
+      "title": "A bit about your team",
+      "description": "Last one. Ecbot uses it to suggest how to share messages across your team.",
+      "fields": {
+        "teamSize": "How many people reply to messages?",
+        "acquisitionSource": "Where did you hear about Ecbot?"
+      },
+      "teamSizes": {
+        "SOLO": "Just me",
+        "TWO_TO_FIVE": "2 to 5 people",
+        "SIX_TO_TWENTY": "6 to 20 people",
+        "OVER_TWENTY": "More than 20"
+      },
+      "acquisitionSources": {
+        "FACEBOOK": "Facebook",
+        "TIKTOK": "TikTok",
+        "GOOGLE": "Google",
+        "FRIEND": "A friend",
+        "COMMUNITY": "A community group",
+        "OTHER": "Other"
+      },
+      "submit": "Go to Ecbot",
+      "errors": {
+        "teamSize": "Pick one to continue, or press Skip."
+      }
     }
   },
   "join": {

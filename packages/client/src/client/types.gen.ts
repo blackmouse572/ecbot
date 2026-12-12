@@ -428,6 +428,14 @@ export type WorkSpaceCreateRequestDto = {
      * Seed of a system-generated avatar preset. Ignored when an image is uploaded.
      */
     avatarSeed?: string;
+    /**
+     * How many people reply to customer messages.
+     */
+    teamSize?: 'SOLO' | 'TWO_TO_FIVE' | 'SIX_TO_TWENTY' | 'OVER_TWENTY';
+    /**
+     * Where the owner heard about Ecbot.
+     */
+    acquisitionSource?: 'FACEBOOK' | 'TIKTOK' | 'GOOGLE' | 'FRIEND' | 'COMMUNITY' | 'OTHER';
 };
 
 export type WorkSpaceUpdateRequestDto = {

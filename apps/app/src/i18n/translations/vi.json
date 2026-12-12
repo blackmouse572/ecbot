@@ -667,9 +667,34 @@
         "name": "Ví dụ: Tiệm bánh Mây"
       },
       "other": "Khác",
-      "submit": "Tạo agent đầu tiên",
       "invited": "Bạn có mã tham gia?",
       "joinLink": "Tham gia không gian làm việc"
+    },
+    "team": {
+      "title": "Một chút về đội của bạn",
+      "description": "Câu cuối. Ecbot dùng để gợi ý cách chia tin cho nhân viên.",
+      "fields": {
+        "teamSize": "Shop có mấy người trả lời tin nhắn?",
+        "acquisitionSource": "Bạn biết Ecbot từ đâu?"
+      },
+      "teamSizes": {
+        "SOLO": "Chỉ mình tôi",
+        "TWO_TO_FIVE": "2 đến 5 người",
+        "SIX_TO_TWENTY": "6 đến 20 người",
+        "OVER_TWENTY": "Hơn 20 người"
+      },
+      "acquisitionSources": {
+        "FACEBOOK": "Facebook",
+        "TIKTOK": "TikTok",
+        "GOOGLE": "Google",
+        "FRIEND": "Bạn bè",
+        "COMMUNITY": "Hội nhóm",
+        "OTHER": "Khác"
+      },
+      "submit": "Vào Ecbot",
+      "errors": {
+        "teamSize": "Chọn một mục để tiếp tục, hoặc bấm Bỏ qua."
+      }
     }
   },
   "join": {
