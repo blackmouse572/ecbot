@@ -213,10 +213,17 @@
       },
       "hero": {
         "login": {
-          "alt": "Tôi có thể giúp gì? Xây dựng agent cho chăm sóc khách hàng, bán hàng, quảng cáo Facebook, lập kế hoạch Notion và quản lý chính sách."
+          "title": "Trả lời khách thay bạn, cả khi bạn bận"
         },
         "signup": {
-          "alt": "Xây một lần, triển khai mọi nơi. Xây dựng agent cho chăm sóc khách hàng, bán hàng, quảng cáo Facebook, lập kế hoạch Notion và quản lý chính sách."
+          "title": "Tạo một lần, trả lời trên mọi kênh"
+        },
+        "pills": {
+          "reply": "Trả lời tin nhắn khách",
+          "quote": "Báo giá và tư vấn",
+          "booking": "Nhận lịch hẹn",
+          "winBack": "Nhắc khách quay lại",
+          "handoff": "Chuyển nhân viên khi cần"
         }
       },
       "login": {

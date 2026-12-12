@@ -213,10 +213,17 @@
       },
       "hero": {
         "login": {
-          "alt": "What can i help with? Build agents for customer service, sales, Facebook ads, Notion planning and policy management."
+          "title": "Answers your customers, even when you are busy"
         },
         "signup": {
-          "alt": "Built once, deploy anywhere. Build agents for customer service, sales, Facebook ads, Notion planning and policy management."
+          "title": "Set it up once, answer on every channel"
+        },
+        "pills": {
+          "reply": "Answer customer messages",
+          "quote": "Quote prices and advise",
+          "booking": "Take bookings",
+          "winBack": "Bring customers back",
+          "handoff": "Hand over to staff when needed"
         }
       },
       "login": {
