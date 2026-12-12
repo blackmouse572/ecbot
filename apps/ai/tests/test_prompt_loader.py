@@ -57,6 +57,28 @@ def test_set_path_returns_that_files_content(monkeypatch, tmp_path):
     assert system_prompt_template() == "Custom enterprise prompt.\n"
 
 
+def test_a_custom_prompt_naming_a_removed_tool_warns(monkeypatch, tmp_path, caplog):
+    custom = tmp_path / "custom.md"
+    custom.write_text("Call record_order when the customer buys.\n", encoding="utf-8")
+    monkeypatch.setattr(AppVars, "AGENT_PROMPT_PATH", custom)
+
+    with caplog.at_level("WARNING"):
+        system_prompt_template()
+
+    assert "agent_prompt_names_removed_tools" in caplog.text
+    assert "record_order" in caplog.text
+
+
+def test_the_bundled_prompt_names_no_removed_tool(monkeypatch, caplog):
+    monkeypatch.setattr(AppVars, "AGENT_PROMPT_PATH", None)
+
+    with caplog.at_level("WARNING"):
+        template = system_prompt_template()
+
+    assert "agent_prompt_names_removed_tools" not in caplog.text
+    assert "record_order" not in template
+
+
 def test_missing_path_raises_filenotfounderror_naming_the_path(monkeypatch, tmp_path):
     missing = tmp_path / "missing.md"
     monkeypatch.setattr(AppVars, "AGENT_PROMPT_PATH", missing)
@@ -84,51 +106,12 @@ def test_render_system_prompt_unset_matches_bundled_template(monkeypatch):
     assert render_system_prompt(stub) == expected
 
 
-# Orders flag (apps/api `orders_enabled`): off, the model never hears of
-# record_order; on, the prompt is unchanged.
-def test_orders_off_leaves_out_record_order(monkeypatch):
+# Purchases come from the classifier, so the bot is never told to note orders.
+def test_bundled_prompt_has_no_order_notes(monkeypatch):
     monkeypatch.setattr(AppVars, "AGENT_PROMPT_PATH", None)
-    stub = _chatbot_stub()
+    prompt = render_system_prompt(_chatbot_stub())
 
-    on = render_system_prompt(stub)
-    off = render_system_prompt(stub, orders_enabled=False)
-
-    assert "record_order" in on
-    assert "record_order" not in off
-    assert "<orders>" not in off
-    assert "</privacy>\n\n    <escalation>" in off
-    # The handover rule keeps its sentence around the removed note.
-    assert "customer is upset). Pick the marked tag" in off
-
-
-def test_orders_on_is_the_default(monkeypatch):
-    monkeypatch.setattr(AppVars, "AGENT_PROMPT_PATH", None)
-    stub = _chatbot_stub()
-    assert render_system_prompt(stub, orders_enabled=True) == render_system_prompt(stub)
-
-
-def test_orders_off_warns_when_a_custom_prompt_still_names_record_order(monkeypatch, tmp_path):
-    """An AGENT_PROMPT_PATH prompt worded differently is not stripped: say so loudly."""
-    import eccho_ai.llm.prompts.loader as loader
-
-    custom = tmp_path / "custom.md"
-    custom.write_text("Call record_order when the customer agrees.\n", encoding="utf-8")
-    monkeypatch.setattr(AppVars, "AGENT_PROMPT_PATH", custom)
-    warn = []
-    monkeypatch.setattr(loader.logger, "warning", lambda event, **kw: warn.append(event))
-
-    render_system_prompt(_chatbot_stub(), orders_enabled=False)
-
-    assert warn == ["orders_prompt_not_stripped"]
-
-
-def test_orders_off_does_not_warn_for_the_bundled_prompt(monkeypatch):
-    import eccho_ai.llm.prompts.loader as loader
-
-    monkeypatch.setattr(AppVars, "AGENT_PROMPT_PATH", None)
-    warn = []
-    monkeypatch.setattr(loader.logger, "warning", lambda event, **kw: warn.append(event))
-
-    render_system_prompt(_chatbot_stub(), orders_enabled=False)
-
-    assert warn == []
+    assert "record_order" not in prompt
+    assert "<orders>" not in prompt
+    assert "</privacy>\n\n    <escalation>" in prompt
+    assert "customer is upset). Pick the marked tag" in prompt

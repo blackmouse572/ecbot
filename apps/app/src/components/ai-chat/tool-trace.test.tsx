@@ -105,7 +105,7 @@ describe("ToolTrace", () => {
           call({
             invocationId: "c",
             kind: "customer",
-            toolName: "record_order",
+            toolName: "update_customer_profile",
             status: "error",
             error: "x",
           }),
@@ -125,7 +125,7 @@ describe("ToolTrace", () => {
     );
     expect(row(/^Add tag VIP/)).toBeInTheDocument();
     expect(row(/^Schedule a follow-up/)).toBeInTheDocument();
-    expect(row(/^Failed Note an order/)).toBeInTheDocument();
+    expect(row(/^Failed Update customer profile/)).toBeInTheDocument();
     expect(row(/^Skipped replying/)).toBeInTheDocument();
     expect(row(/^Search the knowledge base/)).toBeInTheDocument();
     expect(screen.queryByText(/apply_customer_tag/)).not.toBeInTheDocument();

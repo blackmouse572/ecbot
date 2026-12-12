@@ -50,9 +50,6 @@ export const PRODUCT_GROUP_ABILITY_DELETE = {
 // order is a few sequential queries, so this keeps one request to seconds.
 export const ORDER_IMPORT_MAX_ROWS = 200;
 
-// Items the bot may note on one chat order.
-export const ORDER_CHAT_MAX_ITEMS = 50;
-
 // Why an import row was not imported, as the preview and result report it.
 export const ORDER_IMPORT_INVALID_REASONS = [
     'missingPhone',

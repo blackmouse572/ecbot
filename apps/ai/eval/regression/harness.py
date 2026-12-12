@@ -174,7 +174,6 @@ async def run_sample(case: Case, compiled: Compiled, model: str, template: str) 
         conversation_id=conversation_id,
         customer_id=str(uuid4()) if case.chat == "live" else None,
         agent_timezone=TIMEZONE,
-        orders_enabled=case.orders,
     )
     context = AgentRequestContext(
         chatbot=chatbot,
@@ -183,7 +182,6 @@ async def run_sample(case: Case, compiled: Compiled, model: str, template: str) 
         conversation_id=conversation_id,
         customer_id=request.customer_id,
         agent_timezone=TIMEZONE,
-        orders_enabled=case.orders,
         now=NOW,
         max_tool_rounds=DEFAULT_MAX_TOOL_ITERATIONS,
     )

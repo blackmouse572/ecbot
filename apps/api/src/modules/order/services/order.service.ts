@@ -27,7 +27,6 @@ import {
     ENUM_MARKETING_EVENT_ACTOR,
 } from '@app/modules/customer/enums/customer-marketing.enum';
 import {
-    IOrderChatDraft,
     IOrderToolPurchase,
     IOrderCreate,
     IOrderCreateOptions,
@@ -225,72 +224,6 @@ export class OrderService {
             orderedAt: purchase.orderedAt,
             conversationId: purchase.conversationId,
             status: ENUM_ORDER_STATUS.CONFIRMED,
-            source: ENUM_ORDER_SOURCE.CHAT,
-        });
-    }
-
-    /**
-     * The bot noted an order the customer confirmed in chat. It stays PENDING
-     * until staff confirm it, and a later note in the same conversation
-     * replaces the draft instead of adding a second order. Items get the
-     * product group their name matches.
-     */
-    async recordChatDraft(
-        customerId: string,
-        input: IOrderChatDraft
-    ): Promise<OrderEntity> {
-        const customer = await this.customerRepository.findOne({
-            id: customerId,
-            deletedAt: null,
-        } as any);
-        if (!customer) {
-            throw new NotFoundException({
-                message: 'customer.error.notFound',
-                statusCode: 404,
-            });
-        }
-        const workspaceId = customer.workspace.id;
-        const enabled = await this.featureFlagService.isEnabled(
-            ENUM_FEATURE_FLAG.ORDERS,
-            workspaceId
-        );
-        if (!enabled) {
-            throw new NotFoundException({
-                message: 'featureFlag.error.off',
-                statusCode: 404,
-            });
-        }
-        const groups = await this.productGroupService.findAll(workspaceId, {});
-        const items = input.items.map(item => ({
-            ...item,
-            productGroupId:
-                this.productGroupService.matchItemName(item.name, groups)?.id ??
-                null,
-        }));
-
-        const draft = input.conversationId
-            ? await this.orderRepository.findOne({
-                  workspace: workspaceId,
-                  conversationId: input.conversationId,
-                  status: ENUM_ORDER_STATUS.PENDING,
-                  source: ENUM_ORDER_SOURCE.CHAT,
-                  deletedAt: null,
-              })
-            : null;
-        if (draft) {
-            return this.update(draft.id, workspaceId, {
-                items,
-                total: input.total,
-                note: input.note,
-            });
-        }
-        return this.create(workspaceId, {
-            customerId,
-            items,
-            total: input.total,
-            note: input.note,
-            conversationId: input.conversationId,
-            status: ENUM_ORDER_STATUS.PENDING,
             source: ENUM_ORDER_SOURCE.CHAT,
         });
     }
