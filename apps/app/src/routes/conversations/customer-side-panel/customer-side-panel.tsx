@@ -1,6 +1,5 @@
 import { useContactPointsByCustomer } from "@/hooks/api/contact-points";
 import { useCustomer } from "@/hooks/api/customers";
-import { useFeatureFlags } from "@/hooks/api/feature-flags";
 import { useConversationFollowups } from "@/hooks/api/followups";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
@@ -19,6 +18,7 @@ import { OrdersSection } from "./components/orders-section";
 import { SavedFieldsSection } from "./components/saved-fields-section";
 import { TagsSection } from "./components/tags-section";
 import { TimezoneSection } from "./components/timezone-section";
+import { useAbility } from "@repo/auth";
 import { Accordion } from "@repo/ui/components";
 import {
   ArrowLeft,
@@ -76,7 +76,7 @@ export function CustomerSidePanel({
   onCustomerErased,
 }: Props) {
   const { t } = useTranslation();
-  const { flags } = useFeatureFlags();
+  const ability = useAbility();
   const { workspaceSlug } = useWorkspaceParams();
   const { customer, isLoading } = useCustomer(customerId);
   const { contactPoints } = useContactPointsByCustomer(customerId);
@@ -272,7 +272,9 @@ export function CustomerSidePanel({
               conversationId={conversationId}
               onViewMessage={onViewMessage}
             />
-            {flags.orders && <OrdersSection customerId={customerId} />}
+            {ability.can("read", "ORDER") && (
+              <OrdersSection customerId={customerId} />
+            )}
           </div>
         </>
       )}

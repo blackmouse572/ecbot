@@ -120,3 +120,20 @@ export const withTime = (current: Date, time: string) => {
 /** "Kem chống nắng × 2, Serum C × 1": an order's items on one line. */
 export const itemsSummary = (order: Pick<OrderGetResponseDto, "items">) =>
   order.items.map((item) => `${item.name} × ${item.quantity}`).join(", ");
+
+/**
+ * The product group a customer asked about most recently, from their
+ * marketing events (newest first), when the shop still has it.
+ */
+export const latestAskedGroup = (
+  events: { kind: string; productGroupId?: unknown }[],
+  groups: { id: string; name: string }[],
+): { id: string; name: string } | null => {
+  const asked = events.find(
+    (event) =>
+      event.kind === "INTENT" && typeof event.productGroupId === "string",
+  );
+  const group = asked && groups.find((g) => g.id === asked.productGroupId);
+
+  return group ? { id: group.id, name: group.name } : null;
+};

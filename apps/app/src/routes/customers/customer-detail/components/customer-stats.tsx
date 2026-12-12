@@ -5,7 +5,6 @@ import {
 } from "@/components/customer-marketing";
 import { useConversations } from "@/hooks/api/conversations";
 import { useCustomerMarketing } from "@/hooks/api/customer-marketing";
-import { useFeatureFlags } from "@/hooks/api/feature-flags";
 import { useCustomerOrderSummary, useOrders } from "@/hooks/api/orders";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ORDER_DEFAULT_CURRENCY } from "@/routes/orders/constants";
@@ -21,13 +20,12 @@ const KEY = "customers.detail.stats";
 /** What the customer spent, when they last bought and wrote, and whether offers may go out. */
 export const CustomerStats: FC<{ customerId: string }> = ({ customerId }) => {
   const { t, i18n } = useTranslation();
-  const { flags } = useFeatureFlags();
   const ability = useAbility();
   const { workspaceSlug } = useWorkspaceParams();
   const formatDate = useMarketingDate();
   const toText = useMarketingEventText();
   const windowLeft = useFreeWindowLeft();
-  const canReadOrders = flags.orders && ability.can("read", "ORDER");
+  const canReadOrders = ability.can("read", "ORDER");
 
   const { summary } = useCustomerOrderSummary(
     workspaceSlug,

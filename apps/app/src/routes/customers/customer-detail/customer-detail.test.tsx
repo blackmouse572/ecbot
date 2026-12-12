@@ -23,7 +23,8 @@ vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "lumi" }),
 }));
 vi.mock("@/hooks/api/feature-flags", () => ({
-  useFeatureFlags: () => ({ flags: { orders: true, customerSources: true } }),
+  // Orders no longer wait on a flag: every shop sees them.
+  useFeatureFlags: () => ({ flags: { orders: false, customerSources: true } }),
 }));
 vi.mock("@/hooks/api/customers", () => ({
   useCustomer: () => ({ customer: state.customer, isLoading: false }),

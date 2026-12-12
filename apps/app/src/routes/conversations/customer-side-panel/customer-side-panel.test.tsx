@@ -134,6 +134,7 @@ vi.mock("@/components/platform-icon/platform-icon", () => ({
 import { useContactPointsByCustomer } from "@/hooks/api/contact-points";
 import { useCustomer, useUpdateCustomer } from "@/hooks/api/customers";
 import { useConversationFollowups } from "@/hooks/api/followups";
+import { AbilityProvider, PolicyAbilityFactory } from "@repo/auth";
 import { CustomerSidePanel } from "./customer-side-panel";
 
 const useCustomerMock = vi.mocked(useCustomer);
@@ -229,7 +230,38 @@ describe("CustomerSidePanel", () => {
     expect(screen.getByText("timezone-section")).toBeInTheDocument();
   });
 
-  it("shows the orders section only while the orders flag is on", async () => {
+  // Staff permissions alone decide who sees orders, whatever the flag says.
+  const renderWithRules = (rules: { action: string[]; subject: string }[]) =>
+    render(
+      <AbilityProvider
+        ability={PolicyAbilityFactory.createForMember(
+          rules as unknown as Parameters<
+            typeof PolicyAbilityFactory.createForMember
+          >[0],
+          "WORKSPACE_MEMBER",
+        )}
+      >
+        <CustomerSidePanel customerId="cust-1" />
+      </AbilityProvider>,
+      { wrapper: Providers },
+    );
+
+  it("shows the orders section for every shop to staff who can read orders", async () => {
+    useCustomerMock.mockReturnValue({
+      customer: customerFixture,
+      isLoading: false,
+    } as unknown as UseCustomerReturn);
+    useContactPointsMock.mockReturnValue({
+      contactPoints: [],
+    } as unknown as UseContactPointsReturn);
+    featureFlags.orders = false;
+
+    renderWithRules([{ action: ["read"], subject: "ORDER" }]);
+
+    expect(await screen.findByText("orders-section")).toBeInTheDocument();
+  });
+
+  it("hides the orders section from staff who cannot read orders", async () => {
     useCustomerMock.mockReturnValue({
       customer: customerFixture,
       isLoading: false,
@@ -238,17 +270,11 @@ describe("CustomerSidePanel", () => {
       contactPoints: [],
     } as unknown as UseContactPointsReturn);
 
-    const { unmount } = render(<CustomerSidePanel customerId="cust-1" />, {
-      wrapper: Providers,
-    });
-    expect(await screen.findByText("orders-section")).toBeInTheDocument();
-    unmount();
+    renderWithRules([{ action: ["manage"], subject: "CUSTOMER" }]);
 
-    featureFlags.orders = false;
-    render(<CustomerSidePanel customerId="cust-1" />, {
-      wrapper: Providers,
-    });
-    await screen.findByText("Alice Nguyen");
+    expect(
+      await screen.findByText("conversations.customer.panel.details"),
+    ).toBeInTheDocument();
     expect(screen.queryByText("orders-section")).not.toBeInTheDocument();
   });
 

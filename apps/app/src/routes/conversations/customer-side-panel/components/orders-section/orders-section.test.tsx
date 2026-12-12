@@ -30,7 +30,12 @@ vi.mock("@/hooks/api/orders", () => ({
     },
   }),
   useOrders: (_workspace: string, query: { status: string }) => ({
-    orders: [order(query.status)],
+    orders: [
+      order(
+        query.status,
+        query.status === "PENDING" ? { note: "ok chị lấy 2 tuýp nhé" } : {},
+      ),
+    ],
     isLoading: false,
   }),
   useConfirmOrder: () => ({ mutateAsync: api.confirmed, isPending: false }),
@@ -79,6 +84,19 @@ describe("OrdersSection", () => {
     fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
 
     await waitFor(() => expect(api.confirmed).toHaveBeenCalled());
+  });
+
+  // A pending chat order is one the bot was not sure the customer closed,
+  // so it shows the customer's own words for staff to judge.
+  it("shows why a chat order waits and what the customer wrote", () => {
+    renderSection();
+
+    expect(
+      screen.getByText('The customer wrote: "ok chị lấy 2 tuýp nhé"'),
+    ).toBeTruthy();
+    expect(
+      screen.getByText(/The bot isn't sure the customer committed/),
+    ).toBeTruthy();
   });
 
   it("adds an order for this customer and comes back to the conversation", () => {

@@ -30,7 +30,17 @@ export const OrderFormFields: FC<{
   groups: ProductGroupGetResponseDto[];
   currency: string;
   withStatus: boolean;
-}> = ({ title, description, customer, groups, currency, withStatus }) => {
+  /** The group filled in for the customer, named in a hint while it stays picked. */
+  prefilledGroup?: { id: string; name: string } | null;
+}> = ({
+  title,
+  description,
+  customer,
+  groups,
+  currency,
+  withStatus,
+  prefilledGroup,
+}) => {
   const { t } = useTranslation();
   const form = useFormContext<OrderFormData>();
 
@@ -43,7 +53,11 @@ export const OrderFormFields: FC<{
         </Text>
       </div>
       {customer}
-      <OrderItemsField groups={groups} currency={currency} />
+      <OrderItemsField
+        groups={groups}
+        currency={currency}
+        prefilledGroup={prefilledGroup}
+      />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Form.Field
           control={form.control}

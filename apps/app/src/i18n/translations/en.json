@@ -3946,18 +3946,18 @@
     },
     "list": {
       "noRecordsTitle": "No orders yet",
-      "noRecordsMessage": "Orders the bot notes in chat show up here. You can also add orders customers placed elsewhere."
+      "noRecordsMessage": "Orders customers close in chat show up here. You can also add orders placed elsewhere."
     },
     "pending": {
-      "title_one": "{{count}} order the bot noted in chat is awaiting confirmation.",
-      "title_other": "{{count}} orders the bot noted in chat are awaiting confirmation.",
-      "description": "An order only counts as a purchase once you confirm it.",
+      "title_one": "{{count}} chat order needs your review.",
+      "title_other": "{{count}} chat orders need your review.",
+      "description": "The bot isn't sure the customer committed, so these don't count as bought yet.",
       "show": "Show pending orders"
     },
     "detail": {
       "description": "Order details",
       "fromChat": "The bot noted this order in chat, {{when}}",
-      "fromChatHint": "Check the quantities and prices, then press Confirm. An unconfirmed order does not count as a purchase.",
+      "fromChatHint": "The bot isn't sure the customer committed to this order. Check the conversation, then press Confirm. An unconfirmed order does not count as a purchase.",
       "openConversation": "Open conversation",
       "customer": "Customer",
       "name": "Name",
@@ -4003,6 +4003,7 @@
       "customTotal": "Enter another total",
       "itemsTotal": "Use the items' sum",
       "groupHint": "Product groups tell Ecbot when a customer runs out, so it can remind them to rebuy. No matching group? Type a name to create one.",
+      "groupPrefilled": "The group is set to {{name}}, the group this customer asked about most recently. You can change it.",
       "code": "Order code",
       "codePlaceholder": "Leave empty and Ecbot makes a DH-... code",
       "orderedAt": "Ordered",
@@ -4173,12 +4174,13 @@
         "last": "last bought"
       },
       "botNoted": "Noted by the bot in chat, {{when}}",
-      "pendingHint": "An order awaiting confirmation does not count as bought yet. Confirm it once the customer has paid or received it.",
+      "customerWrote": "The customer wrote: \"{{quote}}\"",
+      "pendingHint": "The bot isn't sure the customer committed to these, so they don't count as bought yet. Confirm one once the customer has paid or received it.",
       "confirm": "Confirm",
       "cancel": "Cancel",
       "latest": "Confirmed orders, newest first",
       "viewAll": "View all orders",
-      "none": "No orders yet. Orders the bot notes in chat show up here for you to confirm.",
+      "none": "No orders yet. Orders the customer closes in chat show up here.",
       "filtered": "Showing the orders of {{name}}",
       "clearFilter": "Show all orders"
     }
