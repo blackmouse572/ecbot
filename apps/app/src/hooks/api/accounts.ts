@@ -460,7 +460,7 @@ export const useBatchUnlinkAccounts = () => {
       }).then((res) => (res.data as A)?.data as BatchResult),
     onSuccess: (_, ids) => {
       for (const id of ids) {
-        queryClient.removeQueries({ queryKey: accountQueryKeys.detail(id) });
+        queryClient.removeQueries(accountDetailFilter(id));
       }
       queryClient.invalidateQueries({
         queryKey: accountQueryKeys.lists(),
