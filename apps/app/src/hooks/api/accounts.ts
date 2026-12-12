@@ -3,6 +3,8 @@ import { analyticsChannel } from "@/analytics/analytics-events";
 import { isOAuthPlatform } from "@/hooks/use-oauth-login";
 import type { BatchResult } from "@/hooks/use-batch-result-toast";
 import { queryKeysFactory } from "@/libs/query-factory";
+import { toast } from "@medusajs/ui";
+import { useTranslation } from "react-i18next";
 import {
   accountControllerBatchDeleteSyncV1,
   accountControllerDeleteSyncV1,
@@ -40,6 +42,7 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
+  type Query,
   type UseQueryOptions,
 } from "@tanstack/react-query";
 import { useWorkspaceParams } from "../use-workspace-params";
@@ -48,6 +51,9 @@ import { useWorkspace } from "./workspace";
 
 /** Shared by every read hook below that just forwards `useQuery`'s options. */
 type AccountQueryOptions = Omit<UseQueryOptions, "queryFn" | "queryKey">;
+
+type CachedAccountDetail = { data?: AccountGetDetailResponseDto };
+type CachedAccountList = { data?: AccountListResponseDto[] };
 
 export const ACCOUNT_QUERY_KEY = "accounts" as const;
 const accountBaseKeys = queryKeysFactory(ACCOUNT_QUERY_KEY);
@@ -61,6 +67,19 @@ export const accountQueryKeys = {
   channelQuota: (workspaceId: string) =>
     [...accountBaseKeys.lists(), "channel-quota", workspaceId] as const,
 };
+
+/**
+ * Detail pages are cached under the URL's id, which is the channel's slug when
+ * the person came from the list, while mutations know the channel by its
+ * uuid. Matching on either keeps a write from missing the page that shows it.
+ */
+const accountDetailFilter = (accountId: string) => ({
+  queryKey: accountQueryKeys.details(),
+  predicate: (query: Query) =>
+    query.queryKey[2] === accountId ||
+    (query.state.data as CachedAccountDetail | undefined)?.data?.id ===
+      accountId,
+});
 
 export const accountsQueryOptions = (
   workspaceId: string,
@@ -236,9 +255,7 @@ export const useStartHistoryImport = () => {
       }),
     onSuccess: (_, { accountId }) => {
       queryClient.invalidateQueries({ queryKey: accountQueryKeys.lists() });
-      queryClient.invalidateQueries({
-        queryKey: accountQueryKeys.detail(accountId),
-      });
+      queryClient.invalidateQueries(accountDetailFilter(accountId));
     },
   });
 };
@@ -297,9 +314,7 @@ export const useUpdateApiChannelCallbackUrl = (accountId: string) => {
         (res) => (res.data as A)?.data as AccountUpdateCallbackUrlResponseDto,
       ),
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: accountQueryKeys.detail(accountId),
-      });
+      queryClient.invalidateQueries(accountDetailFilter(accountId));
     },
   });
 };
@@ -324,9 +339,7 @@ export const useUpdateWebsiteWidgetAllowedOrigins = (accountId: string) => {
           (res.data as A)?.data as AccountUpdateAllowedOriginsResponseDto,
       ),
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: accountQueryKeys.detail(accountId),
-      });
+      queryClient.invalidateQueries(accountDetailFilter(accountId));
     },
   });
 };
@@ -342,28 +355,69 @@ export const useChooseTelegramPostChat = (accountId: string) => {
         path: { workspace: workspace?.id || "", accountId },
       }).then((res) => (res.data as A)?.data as AccountGetDetailResponseDto),
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: accountQueryKeys.detail(accountId),
-      });
+      queryClient.invalidateQueries(accountDetailFilter(accountId));
     },
   });
 };
 
-/** Switch the bot off (or back on) for one channel; messages still arrive. */
+/**
+ * Switch the bot off (or back on) for one channel; messages still arrive.
+ * The switch flips at once in the detail and list caches, and goes back with
+ * a message when the server refuses.
+ */
 export const useUpdateRepliesPaused = (accountId: string) => {
   const { workspace } = useWorkspace();
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
+  const detail = accountDetailFilter(accountId);
+  const listsKey = accountQueryKeys.lists();
+
   return useMutation({
     mutationFn: (repliesPaused: boolean) =>
       accountControllerUpdateRepliesPausedV1({
         body: { repliesPaused },
         path: { workspace: workspace?.id || "", accountId },
       }).then((res) => (res.data as A)?.data as AccountGetDetailResponseDto),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: accountQueryKeys.detail(accountId),
+    onMutate: async (repliesPaused) => {
+      // A poll that lands after the click would put the old value back.
+      await queryClient.cancelQueries(detail);
+      await queryClient.cancelQueries({ queryKey: listsKey });
+
+      const prevDetails =
+        queryClient.getQueriesData<CachedAccountDetail>(detail);
+      const prevLists = queryClient.getQueriesData<CachedAccountList>({
+        queryKey: listsKey,
       });
-      queryClient.invalidateQueries({ queryKey: accountQueryKeys.lists() });
+
+      queryClient.setQueriesData<CachedAccountDetail>(detail, (old) =>
+        old?.data ? { ...old, data: { ...old.data, repliesPaused } } : old,
+      );
+      queryClient.setQueriesData<CachedAccountList>(
+        { queryKey: listsKey },
+        (old) =>
+          Array.isArray(old?.data)
+            ? {
+                ...old,
+                data: old.data.map((account) =>
+                  account.id === accountId
+                    ? { ...account, repliesPaused }
+                    : account,
+                ),
+              }
+            : old,
+      );
+
+      return { prevDetails, prevLists };
+    },
+    onError: (_err, _repliesPaused, ctx) => {
+      [...(ctx?.prevDetails ?? []), ...(ctx?.prevLists ?? [])].forEach(
+        ([key, data]) => queryClient.setQueryData(key, data),
+      );
+      toast.error(t("accounts.details.repliesToggleFailed"));
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries(detail);
+      queryClient.invalidateQueries({ queryKey: listsKey });
     },
   });
 };
@@ -430,9 +484,7 @@ export const useUnLinkAccount = () => {
         },
       }),
     onSuccess: (_, accountId) => {
-      queryClient.removeQueries({
-        queryKey: accountQueryKeys.detail(accountId),
-      });
+      queryClient.removeQueries(accountDetailFilter(accountId));
       queryClient.invalidateQueries({
         queryKey: accountQueryKeys.lists(),
       });
