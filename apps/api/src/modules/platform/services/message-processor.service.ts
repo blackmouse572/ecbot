@@ -367,7 +367,7 @@ export class MessageProcessorService implements OnModuleInit {
         // A phone number the customer typed, saved as it arrives so one
         // given early in a long chat is kept. Imported history counts too:
         // it is still the customer's own message.
-        await this.savePhoneFromMessage(customerId, event.text);
+        await this.savePhoneFromMessage(customerId, effectiveText);
 
         // Replayed history is imported, not answered (ADR-0009): nothing below
         // may talk to the customer, reopen the thread or spend tokens.
@@ -590,10 +590,7 @@ export class MessageProcessorService implements OnModuleInit {
             );
     }
 
-    /**
-     * Journey stage, last message date and the "dừng" opt-out. A failure
-     * logs and lets the agent answer as usual: the turn must not be lost.
-     */
+    /** Saves a phone number in the message; a failure only logs. */
     private async savePhoneFromMessage(
         customerId: string | undefined,
         text: string | undefined
@@ -613,6 +610,10 @@ export class MessageProcessorService implements OnModuleInit {
         }
     }
 
+    /**
+     * Journey stage, last message date and the "dừng" opt-out. A failure
+     * logs and lets the agent answer as usual: the turn must not be lost.
+     */
     private async recordMarketingInbound(input: {
         customerId?: string;
         workspaceId: string;

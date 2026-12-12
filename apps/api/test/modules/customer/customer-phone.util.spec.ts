@@ -6,8 +6,9 @@ describe('phoneInMessage', () => {
         ['0901 234 567', '0901234567'],
         ['gọi 090.123.4567 giúp chị', '0901234567'],
         ['090-123-4567', '0901234567'],
-        ['+84 901 234 567', '+84901234567'],
-        ['84901234567', '84901234567'],
+        ['+84 901 234 567', '0901234567'],
+        ['84901234567', '0901234567'],
+        ['+84 28 3823 4567', '02838234567'],
         ['máy bàn 028 3823 4567', '02838234567'],
     ])('reads %p as %p', (text, phone) => {
         expect(phoneInMessage(text)).toBe(phone);
@@ -30,6 +31,12 @@ describe('phoneInMessage', () => {
 
     it('reads the same number written twice as one', () => {
         expect(phoneInMessage('0901234567 nhé, 0901 234 567')).toBe(
+            '0901234567'
+        );
+    });
+
+    it('reads the same number with 0 and with +84 as one', () => {
+        expect(phoneInMessage('0901234567 nhé, +84 901 234 567')).toBe(
             '0901234567'
         );
     });

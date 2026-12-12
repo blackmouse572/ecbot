@@ -375,18 +375,36 @@ export class CustomerService implements ICustomerService {
 
     /**
      * Saves a phone number the customer typed on a customer who has none
-     * yet. A number the customer or the shop already set is left alone.
-     * Goes through the same path as the agent's profile tool, so duplicate
-     * detection sees it.
+     * yet. The empty check is part of the write, so a number the shop or the
+     * agent saves at the same moment is never overwritten. Duplicate
+     * detection runs only when this call wrote the number.
      */
     async fillCustomerPhoneIfEmpty(
         customerId: string,
         phone: string | null
     ): Promise<void> {
         if (!phone) return;
+
         const customer = await this.customerRepository.findOneById(customerId);
         if (!customer || customer.phone) return;
-        await this.updateProfileFromSystemTool(customerId, { phone });
+
+        const written = await this.customerRepository.updateRaw(
+            { id: customerId, $or: [{ phone: null }, { phone: '' }] },
+            { phone, updatedAt: new Date() }
+        );
+        if (written !== 1) return;
+
+        const workspaceId =
+            (customer.workspace as any)?.id ?? (customer.workspace as any);
+
+        if (workspaceId) {
+            await this._onContactFieldChanged(
+                customerId,
+                'phone',
+                phone,
+                workspaceId
+            );
+        }
     }
 
     /**

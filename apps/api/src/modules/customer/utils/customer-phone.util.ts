@@ -17,9 +17,10 @@ const NUMBER = /(?<![\d+])\+?\d+(?:[ .-]\d+)*(?!\d)/g;
 const VIETNAMESE_PHONE = /^(?:\+84|84|0)(?:[35789]\d{8}|2\d{9})$/;
 
 /**
- * The number as typed with its separators taken out (a leading + kept), or
- * null when the message has none or names two different numbers, since it
- * is unclear which one is the customer's.
+ * The number in its 0 form (+84 901 234 567 is 0901234567, the way the
+ * order import writes it), or null when the message has none or names two
+ * different numbers, since it is unclear which one is the customer's. The
+ * same number written two ways counts once.
  */
 export function phoneInMessage(text: string | null | undefined): string | null {
     const found = new Set<string>();
@@ -30,7 +31,9 @@ export function phoneInMessage(text: string | null | undefined): string | null {
         const digits =
             (typed.startsWith('+') ? '+' : '') + typed.replace(/\D/g, '');
 
-        if (VIETNAMESE_PHONE.test(digits)) found.add(digits);
+        if (VIETNAMESE_PHONE.test(digits)) {
+            found.add(digits.replace(/^\+?84/, '0'));
+        }
     }
 
     return found.size === 1 ? [...found][0] : null;

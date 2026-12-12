@@ -443,6 +443,18 @@ describe('MessageProcessorService — Customer + ContactPoint wiring (#172)', ()
             ).toHaveBeenCalledWith('cust-1', '0901234567');
         });
 
+        it('is read from a button value, which stands in for the text', async () => {
+            await processor.process({
+                ...baseEvent,
+                text: 'Số điện thoại',
+                action: { id: 'phone_quick_reply', value: '+84901234567' },
+            });
+
+            expect(
+                customerService.fillCustomerPhoneIfEmpty
+            ).toHaveBeenCalledWith('cust-1', '0901234567');
+        });
+
         it('is not looked up for a message without one', async () => {
             await processor.process(baseEvent);
 
