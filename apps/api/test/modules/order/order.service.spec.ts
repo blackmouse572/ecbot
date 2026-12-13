@@ -417,7 +417,18 @@ describe('OrderService', () => {
             await service.recordToolPurchase('c1', purchase);
 
             expect(featureFlagService.isEnabled).not.toHaveBeenCalled();
-            expect(orderRepository.create).toHaveBeenCalled();
+            expect(orderRepository.create).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    source: ENUM_ORDER_SOURCE.CHAT,
+                    conversationId: 'conv-1',
+                })
+            );
+            // create() writes the row PENDING, then confirms it in place.
+            expect(orderRepository.save).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    status: ENUM_ORDER_STATUS.CONFIRMED,
+                })
+            );
             expect(
                 customerMarketingService.onOrderConfirmed
             ).toHaveBeenCalled();

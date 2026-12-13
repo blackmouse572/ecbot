@@ -23,10 +23,6 @@ import { OrderGetResponseDto } from '../dtos/response/order.get.response.dto';
 import { OrderSummaryResponseDto } from '../dtos/response/order.summary.response.dto';
 import { ENUM_ORDER_SOURCE, ENUM_ORDER_STATUS } from '../enums/order.enum';
 import {
-    ENUM_CUSTOMER_JOURNEY_STAGE,
-    ENUM_MARKETING_EVENT_ACTOR,
-} from '@app/modules/customer/enums/customer-marketing.enum';
-import {
     IOrderChatDraft,
     IOrderToolPurchase,
     IOrderCreate,
