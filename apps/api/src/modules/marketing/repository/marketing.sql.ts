@@ -4,6 +4,7 @@ import {
     ENUM_CUSTOMER_MARKETING_PERMISSION,
     ENUM_MARKETING_EVENT_KIND,
 } from '@app/modules/customer/enums/customer-marketing.enum';
+import { ORDER_LEARNED_CYCLE_MIN_PAIRS } from '@app/modules/order/constants/order.constant';
 import {
     MARKETING_OVERVIEW_WEEK_DAYS,
     MARKETING_TODO_CROSS_SELL_FROM_DAYS,
@@ -11,6 +12,7 @@ import {
     MARKETING_TODO_INTERESTED_ACTIVE_DAYS,
     MARKETING_TODO_REPURCHASE_DUE_SHARE,
     MARKETING_TODO_REPURCHASE_LATE_DAYS,
+    MARKETING_TODO_REPURCHASE_SHOP_DEFAULT_DAYS,
     MARKETING_TODO_WIN_BACK_FROM_DAYS,
     MARKETING_TODO_WIN_BACK_TO_DAYS,
 } from '../constants/marketing-overview.constant';
@@ -51,10 +53,41 @@ export const REACHABLE_CP = `cp.deleted_at IS NULL
     )`;
 
 /**
+ * The shop's repurchase cycle for purchases with no product group: the
+ * median days between two confirmed group-less purchases of one customer
+ * (gaps under a day left out), once there are enough of them; until then
+ * the default. Postgres only runs it where Mua lại reads it.
+ */
+const SHOP_CYCLE = `shop_cycle AS (
+    SELECT CASE
+        WHEN count(g.days) >= ${ORDER_LEARNED_CYCLE_MIN_PAIRS}
+            THEN round(percentile_cont(0.5) WITHIN GROUP (ORDER BY g.days))
+        ELSE ${MARKETING_TODO_REPURCHASE_SHOP_DEFAULT_DAYS}
+    END AS days
+    FROM (
+        SELECT EXTRACT(EPOCH FROM o.ordered_at - lag(o.ordered_at)
+            OVER (PARTITION BY o.customer_id ORDER BY o.ordered_at)) / 86400 AS days
+        FROM orders o
+        CROSS JOIN w
+        WHERE o.workspace_id = w.ws
+            AND o.status = 'CONFIRMED'
+            AND o.deleted_at IS NULL
+            AND NOT EXISTS (
+                SELECT 1 FROM order_items oi
+                WHERE oi.order_id = o.id
+                    AND oi.deleted_at IS NULL
+                    AND oi.product_group_id IS NOT NULL
+            )
+    ) g
+    WHERE g.days >= 1
+)`;
+
+/**
  * Live customers Ecbot can still message, with their state; no state row
  * reads as Mới biết.
  */
-export const LIVE = `live AS (
+export const LIVE = `${SHOP_CYCLE},
+live AS (
     SELECT c.id, c.created_at, COALESCE(s.stage, '${S.NEW}') AS stage,
            s.permission, s.permission_until, s.hostile,
            s.last_inbound_at, s.last_order_at
@@ -82,6 +115,19 @@ export const PAUSED = `l.permission = '${P.PAUSED}'
 const ageDays = (column: string): string =>
     `EXTRACT(EPOCH FROM (w.now - ${column})) / 86400`;
 
+/**
+ * The customer's last confirmed order joined to its product groups that have
+ * a repurchase cycle (`o`, `g`).
+ */
+const LAST_ORDER_CYCLE_GROUPS = `FROM orders o
+    JOIN order_items oi ON oi.order_id = o.id AND oi.deleted_at IS NULL
+    JOIN product_groups g ON g.id = oi.product_group_id AND g.deleted_at IS NULL
+    WHERE o.customer_id = l.id
+        AND o.status = 'CONFIRMED'
+        AND o.deleted_at IS NULL
+        AND o.ordered_at = l.last_order_at
+        AND COALESCE(g.learned_repurchase_days, g.default_repurchase_days) > 0`;
+
 /** One boolean column per "Việc nên làm" row. */
 export const TODO_CONDITIONS: Record<ENUM_MARKETING_TODO, string> = {
     [ENUM_MARKETING_TODO.NEW]: `l.created_at >= ${WEEK_START}`,
@@ -100,20 +146,31 @@ export const TODO_CONDITIONS: Record<ENUM_MARKETING_TODO, string> = {
         AND l.last_order_at <= ${ago(MARKETING_TODO_CROSS_SELL_FROM_DAYS)}
         AND l.last_order_at > ${ago(MARKETING_TODO_CROSS_SELL_TO_DAYS)}`,
     [ENUM_MARKETING_TODO.REPURCHASE]: `l.stage IN ${BOUGHT}
-        AND EXISTS (
-            SELECT 1
-            FROM orders o
-            JOIN order_items oi ON oi.order_id = o.id AND oi.deleted_at IS NULL
-            JOIN product_groups g ON g.id = oi.product_group_id AND g.deleted_at IS NULL
-            WHERE o.customer_id = l.id
-                AND o.status = 'CONFIRMED'
-                AND o.deleted_at IS NULL
-                AND o.ordered_at = l.last_order_at
-                AND COALESCE(g.learned_repurchase_days, g.default_repurchase_days) > 0
-                AND ${ageDays('o.ordered_at')}
-                    >= ${MARKETING_TODO_REPURCHASE_DUE_SHARE} * COALESCE(g.learned_repurchase_days, g.default_repurchase_days)
-                AND ${ageDays('o.ordered_at')}
-                    < COALESCE(g.learned_repurchase_days, g.default_repurchase_days) + ${MARKETING_TODO_REPURCHASE_LATE_DAYS}
+        AND (
+            EXISTS (
+                SELECT 1 ${LAST_ORDER_CYCLE_GROUPS}
+                    AND ${ageDays('o.ordered_at')}
+                        >= ${MARKETING_TODO_REPURCHASE_DUE_SHARE} * COALESCE(g.learned_repurchase_days, g.default_repurchase_days)
+                    AND ${ageDays('o.ordered_at')}
+                        < COALESCE(g.learned_repurchase_days, g.default_repurchase_days) + ${MARKETING_TODO_REPURCHASE_LATE_DAYS}
+            )
+            OR (
+                -- No product group on the last purchase: the shop cycle,
+                -- learned from the same group-less purchases.
+                NOT EXISTS (
+                    SELECT 1 FROM orders o
+                    JOIN order_items oi ON oi.order_id = o.id AND oi.deleted_at IS NULL
+                    WHERE o.customer_id = l.id
+                        AND o.status = 'CONFIRMED'
+                        AND o.deleted_at IS NULL
+                        AND o.ordered_at = l.last_order_at
+                        AND oi.product_group_id IS NOT NULL
+                )
+                AND ${ageDays('l.last_order_at')}
+                    >= ${MARKETING_TODO_REPURCHASE_DUE_SHARE} * (SELECT days FROM shop_cycle)
+                AND ${ageDays('l.last_order_at')}
+                    < (SELECT days FROM shop_cycle) + ${MARKETING_TODO_REPURCHASE_LATE_DAYS}
+            )
         )`,
     [ENUM_MARKETING_TODO.WIN_BACK]: `l.stage IN ${BOUGHT}
         AND l.last_order_at <= ${ago(MARKETING_TODO_WIN_BACK_FROM_DAYS)}

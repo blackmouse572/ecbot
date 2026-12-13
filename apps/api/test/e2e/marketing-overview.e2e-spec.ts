@@ -213,7 +213,7 @@ describe('E2E — marketing overview', () => {
             INTERESTED: [0, 0],
             ASKED_PRICE: [1, 0],
             CROSS_SELL: [1, 1], // Thu; Hoa opted out
-            REPURCHASE: [1, 0], // Thu, 27 of 30 days
+            REPURCHASE: [1, 1], // Thu, 27 of 30 days; Mai (no group, shop cycle) is paused
             WIN_BACK: [0, 1], // Mai is paused
         });
         // Thu sits in two rows but counts once.

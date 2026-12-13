@@ -15,6 +15,11 @@ export const MARKETING_TODO_CROSS_SELL_TO_DAYS = 30;
 export const MARKETING_TODO_REPURCHASE_DUE_SHARE = 0.8;
 /** ...and still worth a reminder until this many days past the cycle. */
 export const MARKETING_TODO_REPURCHASE_LATE_DAYS = 30;
+/**
+ * Mua lại for a purchase with no product group cycle: the shop's own cycle,
+ * this many days until the shop has enough repurchases to learn it.
+ */
+export const MARKETING_TODO_REPURCHASE_SHOP_DEFAULT_DAYS = 30;
 
 /** Lâu không nhắn row: bought, then silent for this window of days. */
 export const MARKETING_TODO_WIN_BACK_FROM_DAYS = 31;
