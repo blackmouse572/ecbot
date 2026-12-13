@@ -1,0 +1,15 @@
+import type { TFunction } from "i18next";
+import { z } from "zod/v4";
+
+export const knowledgeGapAnswerSchema = (t: TFunction) =>
+  z.object({
+    answer: z
+      .string()
+      .trim()
+      .min(1, t("dashboard.knowledgeGaps.answerRequired"))
+      .max(2000),
+  });
+
+export type KnowledgeGapAnswerFormData = z.infer<
+  ReturnType<typeof knowledgeGapAnswerSchema>
+>;

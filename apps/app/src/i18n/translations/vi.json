@@ -542,6 +542,37 @@
         }
       },
       "progress": "{{done}}/{{total}}"
+    },
+    "needsAttention": {
+      "title": "Cần bạn xử lý",
+      "tasks_other": "{{count}} việc",
+      "waiting": {
+        "title": "Khách chờ bạn",
+        "count_other": "{{count}} khách đang chờ bạn trả lời",
+        "action": "Trả lời khách"
+      },
+      "priceAsks": {
+        "title": "Khách hỏi giá, chưa chốt",
+        "count_other": "Trong 24h qua, {{count}} khách hỏi giá",
+        "action": "Xem khách"
+      },
+      "knowledgeGaps": {
+        "title": "Thiếu kiến thức",
+        "count_other": "{{count}} câu hỏi bot chưa trả lời được",
+        "action": "Bổ sung kiến thức"
+      }
+    },
+    "knowledgeGaps": {
+      "title": "Bổ sung kiến thức",
+      "step": "Câu {{current}} / {{total}}",
+      "question": "Câu hỏi",
+      "answer": "Câu trả lời",
+      "answerRequired": "Nhập câu trả lời",
+      "saved": "Đã thêm vào kiến thức",
+      "dismissed": "Đã bỏ qua câu hỏi",
+      "error": "Chưa lưu được. Thử lại nhé.",
+      "loadError": "Không tải được câu hỏi. Thử lại nhé.",
+      "done": "Đã xử lý hết câu hỏi"
     }
   },
   "guide": {
@@ -2279,7 +2310,8 @@
     "connectChannel": "Kết nối kênh",
     "send": "Gửi",
     "done": "Xong",
-    "undo": "Hoàn tác"
+    "undo": "Hoàn tác",
+    "saveAndContinue": "Lưu và tiếp tục"
   },
   "fields": {
     "name": "Tên",

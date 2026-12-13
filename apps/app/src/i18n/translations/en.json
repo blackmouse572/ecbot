@@ -520,6 +520,41 @@
         }
       },
       "progress": "{{done}} of {{total}}"
+    },
+    "needsAttention": {
+      "title": "Needs you",
+      "tasks_one": "{{count}} task",
+      "tasks_other": "{{count}} tasks",
+      "waiting": {
+        "title": "Customers waiting for you",
+        "count_one": "{{count}} customer is waiting for your reply",
+        "count_other": "{{count}} customers are waiting for your reply",
+        "action": "Reply to customers"
+      },
+      "priceAsks": {
+        "title": "Asked for a price, not closed",
+        "count_one": "In the last 24h, {{count}} customer asked for a price",
+        "count_other": "In the last 24h, {{count}} customers asked for a price",
+        "action": "View customers"
+      },
+      "knowledgeGaps": {
+        "title": "Missing knowledge",
+        "count_one": "{{count}} question the bot could not answer",
+        "count_other": "{{count}} questions the bot could not answer",
+        "action": "Add knowledge"
+      }
+    },
+    "knowledgeGaps": {
+      "title": "Add knowledge",
+      "step": "Question {{current}} / {{total}}",
+      "question": "Question",
+      "answer": "Answer",
+      "answerRequired": "Enter an answer",
+      "saved": "Added to knowledge",
+      "dismissed": "Question skipped",
+      "error": "Could not save. Please try again.",
+      "loadError": "Could not load the questions. Please try again.",
+      "done": "All questions handled"
     }
   },
   "guide": {
@@ -2171,7 +2206,8 @@
     "connectChannel": "Connect a channel",
     "send": "Send",
     "done": "Done",
-    "undo": "Undo"
+    "undo": "Undo",
+    "saveAndContinue": "Save and continue"
   },
   "general": {
     "notSet": "Not set",
