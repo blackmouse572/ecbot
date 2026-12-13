@@ -1,3 +1,4 @@
+import { HAND_BACK_PICKUP } from '@app/modules/conversation/constants/message.constant';
 import { AccountModule } from '@app/modules/account/account.module';
 import { AccountRepositoryModule } from '@app/modules/account/repository/account.repository.module';
 import { HttpModule } from '@nestjs/axios';
@@ -69,6 +70,8 @@ import { HistoryImportService } from './services/history-import.service';
             useFactory: (...adapters) => adapters,
             inject: ADAPTERS,
         },
+        // ConversationService answers what staff left unanswered through it.
+        { provide: HAND_BACK_PICKUP, useExisting: MessageProcessorService },
         PlatformAdapterRegistry,
         InboundInboxService,
         ApiChannelCallbackService,
@@ -96,6 +99,7 @@ import { HistoryImportService } from './services/history-import.service';
         HistoryImportService,
     ],
     exports: [
+        HAND_BACK_PICKUP,
         PlatformAdapterRegistry,
         InboundInboxService,
         ChannelRateLimitService,

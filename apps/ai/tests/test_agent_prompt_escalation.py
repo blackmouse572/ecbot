@@ -71,6 +71,16 @@ def test_what_staff_handled_is_not_handed_over_again():
     assert "A new request after the note" in block
 
 
+def test_messages_staff_left_unanswered_are_answered():
+    # 97459a6b: staff switched the bot back on without replying, and the
+    # customer's combo question was never answered. apps/api now puts the
+    # note before those messages and runs a turn on them.
+    block = " ".join(_escalation_block().split())
+    assert "Customer messages right after the note came in while staff had the chat" in block
+    assert "answer every one of them now" in block
+    assert "never ask the customer to send them again" in block
+
+
 def test_unsure_handoff_is_made_in_the_same_reply():
     # Water44 (2026-10-20): with "when unsure, hand over" the agent told a
     # customer asking for the menu that the team would check, without the

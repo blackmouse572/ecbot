@@ -365,6 +365,121 @@ describe('ConversationService', () => {
             );
         });
 
+        describe('customer messages staff left unanswered', () => {
+            const processor = {
+                pickUpUnanswered: jest.fn().mockResolvedValue(undefined),
+            };
+            const at = (iso: string) => new Date(iso);
+            const history = [
+                {
+                    id: 'm-0',
+                    direction: 'INBOUND',
+                    authorType: 'CUSTOMER',
+                    dateSent: at('2026-12-13T08:00:00Z'),
+                },
+                {
+                    id: 'm-1',
+                    direction: 'OUTBOUND',
+                    authorType: 'BOT',
+                    dateSent: at('2026-12-13T08:00:05Z'),
+                },
+                {
+                    id: 'm-2',
+                    direction: 'INBOUND',
+                    authorType: 'CUSTOMER',
+                    dateSent: at('2026-12-13T08:01:00Z'),
+                },
+                {
+                    id: 'm-3',
+                    direction: 'INBOUND',
+                    authorType: 'CUSTOMER',
+                    dateSent: at('2026-12-13T08:02:00Z'),
+                },
+            ];
+
+            beforeEach(() => {
+                const conversation = { id: 'conv-1', botEnabled: false };
+                mockConversationRepository.findOneById.mockResolvedValue(
+                    conversation
+                );
+                mockConversationRepository.updateEntity.mockImplementation(
+                    async (_find, patch) => Object.assign(conversation, patch)
+                );
+                mockModuleRef.get.mockImplementation(token =>
+                    token === 'HAND_BACK_PICKUP' ? processor : undefined
+                );
+            });
+
+            it('puts the note before them and has the bot answer them', async () => {
+                mockMessageRepository.findNewest.mockResolvedValueOnce(history);
+
+                await service.setBotEnabled('conv-1', true);
+
+                // The note marks what staff handled: everything before the
+                // messages nobody answered.
+                expect(mockMessageRepository.create).toHaveBeenCalledWith(
+                    expect.objectContaining({
+                        authorType: 'SYSTEM',
+                        dateSent: at('2026-12-13T08:00:59.999Z'),
+                    })
+                );
+                expect(processor.pickUpUnanswered).toHaveBeenCalledWith(
+                    'conv-1',
+                    [history[2], history[3]]
+                );
+            });
+
+            it('has nothing to answer when staff replied last', async () => {
+                mockMessageRepository.findNewest.mockResolvedValueOnce([
+                    ...history,
+                    {
+                        id: 'm-4',
+                        direction: 'OUTBOUND',
+                        authorType: 'OPERATOR',
+                        dateSent: at('2026-12-13T08:03:00Z'),
+                    },
+                ]);
+
+                await service.setBotEnabled('conv-1', true);
+
+                expect(processor.pickUpUnanswered).not.toHaveBeenCalled();
+                const [note] = mockMessageRepository.create.mock.calls[0];
+                expect(note.dateSent.getTime()).toBeGreaterThan(
+                    at('2026-12-13T08:03:00Z').getTime()
+                );
+            });
+
+            it('answers nothing on resolve: staff closed the conversation', async () => {
+                mockConversationRepository.findOneById.mockResolvedValue({
+                    id: 'conv-1',
+                    status: ENUM_CONVERSATION_STATUS.OPEN,
+                });
+                mockConversationRepository.updateEntity.mockResolvedValue({
+                    id: 'conv-1',
+                    status: ENUM_CONVERSATION_STATUS.RESOLVED,
+                });
+                mockMessageRepository.findNewest.mockResolvedValueOnce(history);
+
+                await service.updateStatus(
+                    'conv-1',
+                    ENUM_CONVERSATION_STATUS.RESOLVED
+                );
+
+                expect(processor.pickUpUnanswered).not.toHaveBeenCalled();
+            });
+
+            it('still switches the bot on when queueing the reply fails', async () => {
+                mockMessageRepository.findNewest.mockResolvedValueOnce(history);
+                processor.pickUpUnanswered.mockRejectedValueOnce(
+                    new Error('edge down')
+                );
+
+                await expect(
+                    service.setBotEnabled('conv-1', true)
+                ).resolves.toBeDefined();
+            });
+        });
+
         it('leaves no note when the bot was already on or is switched off', async () => {
             mockConversationRepository.findOneById.mockResolvedValue({
                 id: 'conv-1',
@@ -943,7 +1058,7 @@ describe('ConversationService', () => {
 
             expect(mockMessageRepository.findNewest).toHaveBeenCalledWith(
                 { conversation: 'conv-1', deletedAt: null },
-                1
+                expect.any(Number)
             );
             expect(mockMessageRepository.create).not.toHaveBeenCalled();
         });
