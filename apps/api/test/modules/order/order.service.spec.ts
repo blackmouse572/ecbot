@@ -409,24 +409,30 @@ describe('OrderService', () => {
             expect(customerMarketingService.setStage).not.toHaveBeenCalled();
         });
 
-        // Without the orders feature the shop cannot see orders, so only the
-        // stage moves.
-        it('only moves the stage while the orders flag is off', async () => {
-            featureFlagService.isEnabled.mockResolvedValueOnce(false);
+        // Marketing needs the purchase date (Bán thêm, Mua lại, Đánh thức),
+        // so a detected purchase is recorded whatever the orders flag says.
+        it('records the purchase without asking the orders flag', async () => {
+            orderRepository.findOne.mockResolvedValue(null);
 
             await service.recordToolPurchase('c1', purchase);
 
-            expect(orderRepository.create).not.toHaveBeenCalled();
-            expect(customerMarketingService.setStage).toHaveBeenCalledWith(
-                'c1',
-                workspaceId,
-                'BOUGHT_ONCE',
-                {
-                    actor: 'CLASSIFIER',
-                    reason: 'Đặt bàn 10 người 19:00 02/12',
+            expect(featureFlagService.isEnabled).not.toHaveBeenCalled();
+            expect(orderRepository.create).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    source: ENUM_ORDER_SOURCE.CHAT,
                     conversationId: 'conv-1',
-                }
+                })
             );
+            // create() writes the row PENDING, then confirms it in place.
+            expect(orderRepository.save).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    status: ENUM_ORDER_STATUS.CONFIRMED,
+                })
+            );
+            expect(
+                customerMarketingService.onOrderConfirmed
+            ).toHaveBeenCalled();
+            expect(customerMarketingService.setStage).not.toHaveBeenCalled();
         });
 
         it('ignores an unknown customer', async () => {
