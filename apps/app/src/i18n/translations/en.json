@@ -550,6 +550,7 @@
       "question": "Question",
       "answer": "Answer",
       "answerRequired": "Enter an answer",
+      "answerTooLong": "Keep the answer under {{max}} characters",
       "saved": "Added to knowledge",
       "dismissed": "Question skipped",
       "error": "Could not save. Please try again.",

@@ -1,7 +1,7 @@
 import { RouteFocusModal, useRouteModal } from "@/components/modals";
 import { useKnowledgeGaps } from "@/hooks/api/knowledge-gaps";
-import { Spinner } from "@medusajs/icons";
 import { Text } from "@medusajs/ui";
+import { FormSkeleton } from "@repo/ui/common-components";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { KnowledgeGapStep } from "./components/knowledge-gap-step";
@@ -45,25 +45,32 @@ function KnowledgeGapSteps() {
     setHandled((ids) => [...ids, gapId]);
   };
 
+  if (isLoading) {
+    return (
+      <>
+        <RouteFocusModal.Header />
+        <RouteFocusModal.Body className="p-6">
+          <FormSkeleton label={t("general.loading")} />
+        </RouteFocusModal.Body>
+      </>
+    );
+  }
+
   if (!gap) {
     return (
       <>
         <RouteFocusModal.Header />
         <RouteFocusModal.Body className="flex flex-1 items-center justify-center">
-          {isLoading ? (
-            <Spinner className="text-ui-fg-subtle animate-spin" />
-          ) : (
-            <Text
-              size="small"
-              className={isError ? "text-ui-fg-error" : "text-ui-fg-subtle"}
-            >
-              {t(
-                isError
-                  ? "dashboard.knowledgeGaps.loadError"
-                  : "dashboard.knowledgeGaps.done",
-              )}
-            </Text>
-          )}
+          <Text
+            size="small"
+            className={isError ? "text-ui-fg-error" : "text-ui-fg-subtle"}
+          >
+            {t(
+              isError
+                ? "dashboard.knowledgeGaps.loadError"
+                : "dashboard.knowledgeGaps.done",
+            )}
+          </Text>
         </RouteFocusModal.Body>
       </>
     );

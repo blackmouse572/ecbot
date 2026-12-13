@@ -1,6 +1,7 @@
 import { TipTapEditor } from "@/components/common/tiptap-editor";
 import { RouteFocusModal } from "@/components/modals";
 import { KeyboundForm } from "@/components/utils/keybound-form";
+import { readApiError } from "@/libs/api-error";
 import {
   useAnswerKnowledgeGap,
   useDismissKnowledgeGap,
@@ -47,17 +48,22 @@ export const KnowledgeGapStep: FC<KnowledgeGapStepProps> = ({
       await answer.mutateAsync({ gap: gap.id, answer: data.answer });
       toast.success(t("dashboard.knowledgeGaps.saved"));
       onHandled(gap.id);
-    } catch {
-      toast.error(t("dashboard.knowledgeGaps.error"));
+    } catch (error: unknown) {
+      toast.error(
+        readApiError(error).message ?? t("dashboard.knowledgeGaps.error"),
+      );
     }
   });
 
   const onSkip = async () => {
     try {
       await dismiss.mutateAsync({ gap: gap.id });
+      toast.success(t("dashboard.knowledgeGaps.dismissed"));
       onHandled(gap.id);
-    } catch {
-      toast.error(t("dashboard.knowledgeGaps.error"));
+    } catch (error: unknown) {
+      toast.error(
+        readApiError(error).message ?? t("dashboard.knowledgeGaps.error"),
+      );
     }
   };
 

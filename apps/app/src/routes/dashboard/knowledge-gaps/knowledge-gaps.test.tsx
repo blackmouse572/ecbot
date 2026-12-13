@@ -9,6 +9,7 @@ const api = vi.hoisted(() => ({
   gaps: [] as { id: string; question: string }[],
   answered: [] as { gap: string; answer?: string }[],
   dismissed: [] as string[],
+  failWith: null as unknown,
   handleSuccess: vi.fn(),
 }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
@@ -31,6 +32,7 @@ vi.mock("@/hooks/api/knowledge-gaps", () => ({
   }),
   useAnswerKnowledgeGap: () => ({
     mutateAsync: async (input: { gap: string; answer?: string }) => {
+      if (api.failWith) throw api.failWith;
       api.answered.push(input);
     },
     isPending: false,
@@ -99,7 +101,10 @@ describe("KnowledgeGaps (Bổ sung kiến thức)", () => {
     ];
     api.answered = [];
     api.dismissed = [];
+    api.failWith = null;
     api.handleSuccess.mockClear();
+    toast.success.mockClear();
+    toast.error.mockClear();
   });
 
   it("steps through the questions, saving each answer", async () => {
@@ -146,6 +151,34 @@ describe("KnowledgeGaps (Bổ sung kiến thức)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Skip" }));
 
     await waitFor(() => expect(api.dismissed).toEqual(["g1"]));
+    expect(toast.success).toHaveBeenCalledWith("Question skipped");
     expect(api.handleSuccess).toHaveBeenCalled();
+  });
+
+  it("states the answer limit", async () => {
+    renderForm();
+    answer("a".repeat(2001));
+    fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
+
+    expect(
+      await screen.findByText("Keep the answer under 2000 characters"),
+    ).toBeTruthy();
+    expect(api.answered).toEqual([]);
+  });
+
+  it("shows the API's reason when saving fails", async () => {
+    api.failWith = {
+      response: { data: { message: "The agent has no knowledge base" } },
+    };
+    renderForm();
+    answer("Có ạ.");
+    fireEvent.click(screen.getByRole("button", { name: "Save and continue" }));
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        "The agent has no knowledge base",
+      ),
+    );
+    expect(api.handleSuccess).not.toHaveBeenCalled();
   });
 });

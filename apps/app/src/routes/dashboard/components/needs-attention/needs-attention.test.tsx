@@ -88,7 +88,7 @@ describe("NeedsAttention (Cần bạn xử lý)", () => {
 
   it("leaves out work the member cannot do", () => {
     Object.assign(counts, { waiting: 3, recentPriceAsks: 4, knowledgeGaps: 2 });
-    denied.add("update KNOWLEDGE_BASE");
+    denied.add("manage KNOWLEDGE_BASE");
     denied.add("read CUSTOMER");
     renderSection();
 

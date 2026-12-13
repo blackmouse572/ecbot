@@ -50,7 +50,9 @@ export const NeedsAttention: FC = () => {
       icon: IconTag,
       tone: "bg-ui-tag-purple-bg text-ui-tag-purple-icon",
     },
-    ability.can("update", "KNOWLEDGE_BASE") && {
+    // Same gate as the Kiến thức sidebar entry: answering creates or edits the
+    // agent's FAQ item, which needs the full knowledge permission set.
+    ability.can("manage", "KNOWLEDGE_BASE") && {
       key: "knowledgeGaps",
       count: knowledgeGaps,
       to: `/${workspaceSlug}/${ROUTES.Dashboard}/${ROUTES.KnowledgeGaps}`,

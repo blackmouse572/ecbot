@@ -568,6 +568,7 @@
       "question": "Câu hỏi",
       "answer": "Câu trả lời",
       "answerRequired": "Nhập câu trả lời",
+      "answerTooLong": "Câu trả lời tối đa {{max}} ký tự",
       "saved": "Đã thêm vào kiến thức",
       "dismissed": "Đã bỏ qua câu hỏi",
       "error": "Chưa lưu được. Thử lại nhé.",
