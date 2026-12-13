@@ -999,7 +999,8 @@
         "saved": "Channel changed.",
         "failed": "Couldn't change the channel. Please try again."
       },
-      "repliesToggle": "Active"
+      "repliesToggle": "Active",
+      "repliesToggleFailed": "Couldn't change the channel. Please try again."
     },
     "imports": {
       "title": "Import account list",

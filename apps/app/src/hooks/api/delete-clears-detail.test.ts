@@ -127,3 +127,27 @@ describe("deleting clears the cached detail", () => {
     });
   });
 });
+
+describe("deleting a channel opened from the list", () => {
+  // The list opens a channel by its slug, so its detail is cached under that.
+  it.each([
+    ["one", () => useUnLinkAccount(), "a"],
+    ["several", () => useBatchUnlinkAccounts(), ["a", "b"]],
+  ] as [string, () => { mutateAsync: (v: A) => Promise<unknown> }, A][])(
+    "%s clears the detail cached under the slug",
+    async (_name, useHook, variables) => {
+      const queryClient = new QueryClient();
+      const key = accountQueryKeys.detail("shop-slug");
+      queryClient.setQueryData(key, { data: { id: "a" } });
+      const wrapper = ({ children }: PropsWithChildren) =>
+        createElement(QueryClientProvider, { client: queryClient }, children);
+      const { result } = renderHook(useHook, { wrapper });
+
+      await result.current.mutateAsync(variables);
+
+      await waitFor(() =>
+        expect(queryClient.getQueryData(key)).toBeUndefined(),
+      );
+    },
+  );
+});
