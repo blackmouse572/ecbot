@@ -35,6 +35,7 @@ import {
     ENUM_AI_USAGE_SOURCE,
 } from '@app/app/ai-usage-meter.interface';
 import { parseWireTokenUsage } from '@app/modules/chatbot/interfaces/token-usage-wire.interface';
+import { KnowledgeGapRepository } from '@app/modules/knowledge-base/repository/repositories/knowledge-gap.repository';
 import { AbandonedIntentFollowupService } from '@app/modules/platform/services/abandoned-intent-followup.service';
 
 interface IClassifierMessagePayload {
@@ -64,6 +65,7 @@ interface IClassifierResponse {
     purchases?: ICustomerPurchaseSignal[];
     followup_hour?: number | null;
     customer_upset?: boolean;
+    unanswered_questions?: { message_index: number; question: string }[];
     usage?: unknown;
     model?: string;
 }
@@ -83,6 +85,7 @@ export class CustomerTagClassifierTaskService {
         private readonly marketingSignalService: CustomerMarketingSignalService,
         private readonly httpService: HttpService,
         private readonly configService: ConfigService,
+        private readonly knowledgeGapRepository: KnowledgeGapRepository,
         // PlatformModule imports this module, so the nudge is looked up lazily.
         private readonly moduleRef: ModuleRef,
         @Optional()
@@ -347,6 +350,12 @@ export class CustomerTagClassifierTaskService {
             toolCalls,
             result.purchases ?? []
         );
+        const gaps = await this.recordKnowledgeGaps(
+            workspaceId,
+            chatbot.id,
+            conversationId,
+            result.unanswered_questions ?? []
+        );
         const nudge = await this.considerNudge({
             conversationId,
             customerId,
@@ -365,6 +374,7 @@ export class CustomerTagClassifierTaskService {
             `classify done conv=${conversationId} customer=${customerId} ` +
                 `+${(result.tags_to_add ?? []).length}/-${(result.tags_to_remove ?? []).length} ` +
                 `summary=${summary ? 'yes' : 'no'} signals=${signals} purchases=${purchases} ` +
+                `gaps=${gaps} ` +
                 `nudge=${nudge ?? 'none'}`
         );
     }
@@ -438,6 +448,32 @@ export class CustomerTagClassifierTaskService {
     }
 
     // A failed nudge must not fail the tags, summary and labels above.
+    /** Questions the bot could not answer, for "Thiếu kiến thức". */
+    private async recordKnowledgeGaps(
+        workspaceId: string,
+        chatbotId: string,
+        conversationId: string,
+        questions: { question: string }[]
+    ): Promise<number> {
+        let recorded = 0;
+        for (const { question } of questions) {
+            try {
+                await this.knowledgeGapRepository.recordAsked({
+                    workspaceId,
+                    chatbotId,
+                    conversationId,
+                    question,
+                });
+                recorded += 1;
+            } catch (err) {
+                this.logger.warn(
+                    `classify: knowledge gap not saved conv=${conversationId}: ${(err as Error).message}`
+                );
+            }
+        }
+        return recorded;
+    }
+
     private async considerNudge(
         input: Parameters<AbandonedIntentFollowupService['consider']>[0]
     ): Promise<string | null> {

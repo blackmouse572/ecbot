@@ -476,6 +476,8 @@ export class KnowledgeIngestTaskService {
                     title: item.title,
                     chatbot_ids: chatbotIds,
                     knowledge_base_id: item.knowledgeBase?.id,
+                    // An agent's FAQ item: each question its own chunk.
+                    faq: item.metadata?.faq === true,
                 },
                 {
                     timeout: RAG_INGEST_HTTP_TIMEOUT_MS,

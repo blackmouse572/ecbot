@@ -125,6 +125,18 @@ class Purchase(BaseModel):
     )
 
 
+class UnansweredQuestion(BaseModel):
+    """A customer question about the shop that the bot could not answer."""
+
+    message_index: int = Field(
+        ..., description="The #number of the customer message it comes from."
+    )
+    question: str = Field(
+        ...,
+        description="The question as one short standalone sentence, in the conversation's language.",
+    )
+
+
 class ClassifyResponse(BaseModel):
     """Schema bound to LangChain's `with_structured_output` for the LLM."""
 
@@ -148,6 +160,10 @@ class ClassifyResponse(BaseModel):
         default_factory=list,
         description="Tool calls that placed a booking or an order for the customer.",
     )
+    unanswered_questions: list[UnansweredQuestion] = Field(
+        default_factory=list,
+        description="Customer questions about the shop that the bot could not answer.",
+    )
     followup_hour: int | None = Field(
         default=None,
         description=(
@@ -164,14 +180,20 @@ class ClassifyResponse(BaseModel):
             return value
         return None
 
-    @field_validator("marketing_signals", "purchases", mode="before")
+    @field_validator(
+        "marketing_signals", "purchases", "unanswered_questions", mode="before"
+    )
     @classmethod
     def _drop_malformed_items(cls, items: object, info: ValidationInfo) -> object:
         # One item the model fills wrong costs only itself, not the tags and
         # summary of the whole answer.
         if not isinstance(items, list):
             return items
-        model = MarketingSignal if info.field_name == "marketing_signals" else Purchase
+        model = {
+            "marketing_signals": MarketingSignal,
+            "purchases": Purchase,
+            "unanswered_questions": UnansweredQuestion,
+        }[info.field_name]
         kept = []
         for item in items:
             try:

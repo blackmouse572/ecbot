@@ -1,3 +1,4 @@
+import { KnowledgeBaseRepositoryModule } from '../knowledge-base/repository/knowledge-base.repository.module';
 import { ToolInvocationRepository } from '@app/modules/tool/repository/repositories/tool-invocation.repository';
 import { AccountRepositoryModule } from '@app/modules/account/repository/account.repository.module';
 import { ActivityModule } from '@app/modules/activity/activity.module';
@@ -41,6 +42,7 @@ import { TrackedLinkService } from './services/tracked-link.service';
         ActivityModule,
         AccountRepositoryModule,
         OrderRepositoryModule,
+        KnowledgeBaseRepositoryModule,
     ],
     providers: [
         CustomerErasureService,

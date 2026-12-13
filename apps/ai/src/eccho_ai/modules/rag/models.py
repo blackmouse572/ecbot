@@ -74,6 +74,9 @@ class RAGTextIngestRequest(BaseModel):
     knowledge_base_id: str | None = None
     chunk_size: int | None = None
     chunk_overlap: int | None = None
+    # An agent's FAQ item: one question and answer per paragraph, each its
+    # own chunk.
+    faq: bool = False
 
 
 class RAGChatbotLinksRequest(BaseModel):

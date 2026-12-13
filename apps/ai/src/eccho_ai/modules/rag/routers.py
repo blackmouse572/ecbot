@@ -84,6 +84,7 @@ async def ingest_text(request: RAGTextIngestRequest):
             title=request.title, chatbot_ids=request.chatbot_ids,
             knowledge_base_id=request.knowledge_base_id,
             chunk_size=request.chunk_size, chunk_overlap=request.chunk_overlap,
+            faq=request.faq,
         )
         return AppResponse(data=result)
     except ValueError as exc:

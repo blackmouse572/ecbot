@@ -254,6 +254,7 @@ class RAGIngestService:
         knowledge_base_id: str | None = None,
         chunk_size: int | None = None,
         chunk_overlap: int | None = None,
+        faq: bool = False,
     ) -> RAGIngestResponse:
         chunk_size = chunk_size or AppVars.RAG_CHUNK_SIZE
         chunk_overlap = chunk_overlap if chunk_overlap is not None else AppVars.RAG_CHUNK_OVERLAP
@@ -268,11 +269,12 @@ class RAGIngestService:
         stored_path = self._save_text_document(clean, document_id=document_id, filename=source_filename)
 
         await self.store.delete_by_knowledge_item(knowledge_item_id)
-        document = Document(
-            page_content=clean,
-            metadata={"source": title, "local_path": str(stored_path),
-                      "mime_type": "text/plain", "extension": ".txt", "source_type": "text"},
-        )
+        doc_metadata = {"source": title, "local_path": str(stored_path),
+                        "mime_type": "text/plain", "extension": ".txt", "source_type": "text"}
+        # The splitter packs short paragraphs into one chunk; an FAQ keeps
+        # each question and answer apart, one document per paragraph.
+        parts = [p for p in clean.split("\n\n") if p.strip()] if faq else [clean]
+        document = [Document(page_content=part, metadata=doc_metadata) for part in parts]
         merged_metadata = {
             "knowledge_item_id": knowledge_item_id,
             "chatbot_ids": chatbot_ids or [],

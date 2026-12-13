@@ -64,6 +64,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         snapshotKey,
     });
 
+    const knowledgeGapRepository = { recordAsked: jest.fn() };
     const nudge = { consider: jest.fn() };
     const moduleRef = { get: jest.fn(() => nudge) };
 
@@ -125,6 +126,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
             marketingSignalService as any,
             httpService as any,
             configService as any,
+            knowledgeGapRepository as any,
             moduleRef as any
         );
     });
@@ -292,6 +294,58 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
             [],
             []
         );
+    });
+
+    // "Thiếu kiến thức" on the dashboard: questions the bot could not
+    // answer, merged per agent.
+    it("records each unanswered question for the conversation's agent", async () => {
+        conversationRepository.findOneById.mockResolvedValue(
+            liveConversation({
+                chatbot: { id: 'bot-1', workspace: { id: 'ws-1' } },
+            })
+        );
+        httpService.post.mockReturnValue(
+            classifierResponse({
+                unanswered_questions: [
+                    { message_index: 0, question: 'Ship ra Phú Quốc không?' },
+                    { message_index: 0, question: 'Có xuất VAT không?' },
+                ],
+            })
+        );
+
+        await service.handle(dto() as any, 0);
+
+        expect(knowledgeGapRepository.recordAsked).toHaveBeenCalledTimes(2);
+        expect(knowledgeGapRepository.recordAsked).toHaveBeenCalledWith({
+            workspaceId: 'ws-1',
+            chatbotId: 'bot-1',
+            conversationId: 'conv-1',
+            question: 'Ship ra Phú Quốc không?',
+        });
+    });
+
+    it('keeps the rest of the run when a question fails to save', async () => {
+        knowledgeGapRepository.recordAsked.mockRejectedValueOnce(
+            new Error('db down')
+        );
+        httpService.post.mockReturnValue(
+            classifierResponse({
+                unanswered_questions: [
+                    { message_index: 0, question: 'a?' },
+                    { message_index: 0, question: 'b?' },
+                ],
+            })
+        );
+
+        await expect(service.handle(dto() as any, 0)).resolves.toBeUndefined();
+        expect(knowledgeGapRepository.recordAsked).toHaveBeenCalledTimes(2);
+        expect(marketingSignalService.apply).toHaveBeenCalled();
+    });
+
+    it('records no questions when an older AI service returns none', async () => {
+        await service.handle(dto() as any, 0);
+
+        expect(knowledgeGapRepository.recordAsked).not.toHaveBeenCalled();
     });
 
     // #500: the 90-day backfill reads marketing labels only.
@@ -693,6 +747,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
                 marketingSignalService as any,
                 httpService as any,
                 configService as any,
+                knowledgeGapRepository as any,
                 moduleRef as any,
                 meter as any
             );
