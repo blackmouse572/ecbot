@@ -155,8 +155,8 @@ export class OrderService {
      * staff confirming it. One order per conversation: a draft the bot noted
      * there is confirmed, and a confirmed one is left alone. After staff
      * cancelled one, only a booking with a new code counts, so reading the
-     * cancelled booking again never brings it back. Without the orders
-     * feature the shop cannot see orders, so only the stage moves.
+     * cancelled booking again never brings it back. It is recorded whatever
+     * the orders flag says: marketing needs the purchase date.
      */
     async recordToolPurchase(
         customerId: string,
@@ -170,23 +170,6 @@ export class OrderService {
         } as any);
         if (!customer) return;
         const workspaceId = customer.workspace.id;
-        const enabled = await this.featureFlagService.isEnabled(
-            ENUM_FEATURE_FLAG.ORDERS,
-            workspaceId
-        );
-        if (!enabled) {
-            await this.customerMarketingService.setStage(
-                customerId,
-                workspaceId,
-                ENUM_CUSTOMER_JOURNEY_STAGE.BOUGHT_ONCE,
-                {
-                    actor: ENUM_MARKETING_EVENT_ACTOR.CLASSIFIER,
-                    reason: name,
-                    conversationId: purchase.conversationId,
-                }
-            );
-            return;
-        }
 
         const existing = await this.orderRepository.findOne(
             {
