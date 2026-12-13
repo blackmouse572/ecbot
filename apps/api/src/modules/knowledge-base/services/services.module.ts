@@ -16,6 +16,7 @@ import { KnowledgeIngestTaskService } from './knowledge-ingest-task.service';
 import { KnowledgeFailureNotifierService } from './knowledge-failure-notifier.service';
 import { KnowledgeStorageQuotaService } from './knowledge-storage-quota.service';
 import { KnowledgeItemUploadService } from './knowledge-item-upload.service';
+import { KnowledgeGapService } from './knowledge-gap.service';
 import { KnowledgeBaseRepositoryModule } from '../repository/knowledge-base.repository.module';
 import { NotificationModule } from '@app/modules/notification/notification.module';
 import { WorkspaceRepositoryModule } from '@app/modules/workspace/repository/workspace.repository.module';
@@ -44,6 +45,7 @@ import { WorkspaceRepositoryModule } from '@app/modules/workspace/repository/wor
         KnowledgeFailureNotifierService,
         KnowledgeStorageQuotaService,
         KnowledgeItemUploadService,
+        KnowledgeGapService,
     ],
     exports: [
         KnowledgeBaseService,
@@ -59,6 +61,7 @@ import { WorkspaceRepositoryModule } from '@app/modules/workspace/repository/wor
         KnowledgeIngestTaskService,
         KnowledgeStorageQuotaService,
         KnowledgeItemUploadService,
+        KnowledgeGapService,
     ],
 })
 export class KnowledgeBaseServicesModule {}

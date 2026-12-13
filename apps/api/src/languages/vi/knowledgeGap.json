@@ -1,0 +1,9 @@
+{
+    "list": "Đã lấy danh sách câu hỏi bot chưa trả lời được.",
+    "answer": "Đã thêm vào kiến thức.",
+    "dismiss": "Đã bỏ qua câu hỏi.",
+    "faqTitle": "Câu hỏi thường gặp",
+    "error": {
+        "notFound": "Không tìm thấy câu hỏi này, hoặc câu đã được xử lý."
+    }
+}

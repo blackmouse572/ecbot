@@ -34,6 +34,23 @@ export class CustomerMarketingStateRepository extends DatabaseRepository<Custome
     }
 
     /**
+     * Customers at Hỏi giá (asked a price, have not bought) who wrote since
+     * `since`: the dashboard's "Khách hỏi giá, chưa chốt".
+     */
+    async countRecentPriceAsks(
+        workspaceId: string,
+        since: Date
+    ): Promise<number> {
+        return this.getTotal({
+            workspace: workspaceId,
+            stage: ENUM_CUSTOMER_JOURNEY_STAGE.ASKED_PRICE,
+            hostile: false,
+            lastInboundAt: { $gte: since },
+            customer: { deletedAt: null },
+        });
+    }
+
+    /**
      * When we last started a message to this customer ourselves: a delivered
      * follow-up or nudge (any of their conversations) or a sent offer.
      *

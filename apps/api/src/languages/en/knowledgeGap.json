@@ -1,0 +1,9 @@
+{
+    "list": "Questions the bot could not answer retrieved.",
+    "answer": "Added to knowledge.",
+    "dismiss": "Question skipped.",
+    "faqTitle": "Frequently asked questions",
+    "error": {
+        "notFound": "Question not found, or it was already handled."
+    }
+}

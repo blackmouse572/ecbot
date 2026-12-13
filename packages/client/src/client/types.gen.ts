@@ -7708,6 +7708,38 @@ export type NavCountGetResponseDto = {
      * Tools with a broken connection (re-auth / expired / revoked)
      */
     toolsNeedingAttention: number;
+    /**
+     * Customers at the Hỏi giá stage who wrote in the last 24 hours
+     */
+    recentPriceAsks: number;
+    /**
+     * Open questions the agents could not answer
+     */
+    knowledgeGaps: number;
+};
+
+export type KnowledgeGapResponseDto = {
+    id: string;
+    /**
+     * The customer question the agent could not answer
+     */
+    question: string;
+    /**
+     * How many conversations asked it
+     */
+    askCount: number;
+    lastAskedAt: string;
+    /**
+     * The agent that got the question
+     */
+    chatbotId: string;
+};
+
+export type KnowledgeGapAnswerRequestDto = {
+    /**
+     * The answer, added to the agent's FAQ item
+     */
+    answer: string;
 };
 
 export type FeatureFlagGetResponseDto = {
@@ -39871,6 +39903,271 @@ export type NavCountWorkspaceControllerGetV1Responses = {
 };
 
 export type NavCountWorkspaceControllerGetV1Response = NavCountWorkspaceControllerGetV1Responses[keyof NavCountWorkspaceControllerGetV1Responses];
+
+export type KnowledgeGapWorkspaceControllerListV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: {
+        /**
+         * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
+         */
+        search?: string;
+        /**
+         * Data per page, max 100
+         */
+        perPage?: number;
+        /**
+         * page number, max 20
+         */
+        page?: number;
+        /**
+         * Order by base on _metadata.pagination.availableOrderBy
+         */
+        orderBy?: string;
+        /**
+         * Order direction base on _metadata.pagination.availableOrderDirection
+         */
+        orderDirection?: 'ASC' | 'DESC';
+    };
+    url: '/api/v1/workspace/{workspace}/knowledge-gaps';
+};
+
+export type KnowledgeGapWorkspaceControllerListV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type KnowledgeGapWorkspaceControllerListV1Error = KnowledgeGapWorkspaceControllerListV1Errors[keyof KnowledgeGapWorkspaceControllerListV1Errors];
+
+export type KnowledgeGapWorkspaceControllerListV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponsePagingDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: Array<KnowledgeGapResponseDto>;
+    };
+};
+
+export type KnowledgeGapWorkspaceControllerListV1Response = KnowledgeGapWorkspaceControllerListV1Responses[keyof KnowledgeGapWorkspaceControllerListV1Responses];
+
+export type KnowledgeGapWorkspaceControllerAnswerV1Data = {
+    body: KnowledgeGapAnswerRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        gap: string;
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/knowledge-gaps/{gap}/answer';
+};
+
+export type KnowledgeGapWorkspaceControllerAnswerV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type KnowledgeGapWorkspaceControllerAnswerV1Error = KnowledgeGapWorkspaceControllerAnswerV1Errors[keyof KnowledgeGapWorkspaceControllerAnswerV1Errors];
+
+export type KnowledgeGapWorkspaceControllerAnswerV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type KnowledgeGapWorkspaceControllerAnswerV1Response = KnowledgeGapWorkspaceControllerAnswerV1Responses[keyof KnowledgeGapWorkspaceControllerAnswerV1Responses];
+
+export type KnowledgeGapWorkspaceControllerDismissV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        gap: string;
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/knowledge-gaps/{gap}/dismiss';
+};
+
+export type KnowledgeGapWorkspaceControllerDismissV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type KnowledgeGapWorkspaceControllerDismissV1Error = KnowledgeGapWorkspaceControllerDismissV1Errors[keyof KnowledgeGapWorkspaceControllerDismissV1Errors];
+
+export type KnowledgeGapWorkspaceControllerDismissV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type KnowledgeGapWorkspaceControllerDismissV1Response = KnowledgeGapWorkspaceControllerDismissV1Responses[keyof KnowledgeGapWorkspaceControllerDismissV1Responses];
 
 export type FeatureFlagWorkspaceControllerGetV1Data = {
     body?: never;

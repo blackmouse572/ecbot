@@ -125,3 +125,14 @@ export const KnowledgeItemAdminDocQueryFilters = [
     ...KnowledgeBaseDocQueryItemType,
     ...KnowledgeBaseDocQueryItemStatus,
 ];
+
+// Routes under /knowledge-gaps/:gap.
+export const KnowledgeGapDocParamsGap = [
+    {
+        name: 'gap',
+        allowEmptyValue: false,
+        required: true,
+        type: 'string',
+        example: '2b1e6f4c-7a0d-4c8e-9f51-3c2d7e9a1b60',
+    },
+];
