@@ -75,9 +75,20 @@ export class KnowledgeGapWorkspaceController {
             workspace.id,
             {
                 paging: { limit: _limit, offset: _offset },
+                // Ties break on the other column, then id, so pages are stable
+                // and the asked order is kept.
                 order: {
                     ..._order,
-                    lastAskedAt: ENUM_PAGINATION_ORDER_DIRECTION_TYPE.DESC,
+                    ...(_order.lastAskedAt
+                        ? {
+                              askCount:
+                                  ENUM_PAGINATION_ORDER_DIRECTION_TYPE.DESC,
+                          }
+                        : {
+                              lastAskedAt:
+                                  ENUM_PAGINATION_ORDER_DIRECTION_TYPE.DESC,
+                          }),
+                    id: ENUM_PAGINATION_ORDER_DIRECTION_TYPE.ASC,
                 },
             }
         );
@@ -127,9 +138,11 @@ export class KnowledgeGapWorkspaceController {
     @ApiKeyProtected()
     @Post('/:gap/dismiss')
     async dismiss(
+        @AuthJwtPayload<IAuthJwtAccessTokenPayload>('user', UserActiveParsePipe)
+        user: UserEntity,
         @WorkspacePayload() workspace: WorkspaceEntity,
         @Param('gap', ParseUUIDPipe) gapId: string
     ): Promise<void> {
-        await this.knowledgeGapService.dismiss(workspace.id, gapId);
+        await this.knowledgeGapService.dismiss(workspace.id, gapId, user.id);
     }
 }

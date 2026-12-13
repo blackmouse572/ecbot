@@ -1,6 +1,6 @@
 import { DATABASE_AUDIT_POPULATE } from 'src/common/database/constants/database.constant';
 import { DatabaseRepository } from '@app/common/database/bases/database.repository';
-import { EntityManager } from '@mikro-orm/postgresql';
+import { EntityManager, LockMode } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import { ENUM_KNOWLEDGE_BASE_ITEM_STATUS } from '../../enums/knowledge-base-item-status.enum';
 import { ENUM_KNOWLEDGE_BASE_ITEM_TYPE } from '../../enums/knowledge-base-item-type.enum';
@@ -10,6 +10,24 @@ import { KnowledgeItemEntity } from '../entities/knowledge-item.entity';
 export class KnowledgeItemRepository extends DatabaseRepository<KnowledgeItemEntity> {
     constructor(em: EntityManager) {
         super(em, KnowledgeItemEntity, DATABASE_AUDIT_POPULATE);
+    }
+
+    /**
+     * Runs `work` in a transaction that holds the item's row lock, so two
+     * writers of the same item take turns instead of one overwriting the
+     * other. `work` reads the item it is given and writes through `em`.
+     */
+    async withLock<T>(
+        id: string,
+        work: (item: KnowledgeItemEntity, em: EntityManager) => Promise<T>
+    ): Promise<T> {
+        return this.em.fork().transactional(async em => {
+            const item = await em.findOneOrFail(KnowledgeItemEntity, id, {
+                lockMode: LockMode.PESSIMISTIC_WRITE,
+            });
+
+            return work(item, em);
+        });
     }
 
     async findByKnowledgeBase(kbId: string) {

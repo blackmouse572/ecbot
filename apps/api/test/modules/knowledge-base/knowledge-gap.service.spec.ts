@@ -12,6 +12,14 @@ describe('KnowledgeGapService ("Thiếu kiến thức" on the dashboard)', () =>
         countOpenByWorkspace: jest.fn(),
     };
     const linkRepository = { findFaqItem: jest.fn() };
+    const txEm = { tx: true };
+    const lockedItem = { id: 'faq-1', content: '' as string | null };
+    const knowledgeItemRepository = {
+        withLock: jest.fn(
+            (_id: string, work: (item: unknown, em: unknown) => unknown) =>
+                work(lockedItem, txEm)
+        ),
+    };
     const knowledgeBaseService = { findAllActive: jest.fn() };
     const knowledgeItemService = { create: jest.fn(), update: jest.fn() };
     const chatbotKnowledgeItemService = { linkItem: jest.fn() };
@@ -28,12 +36,14 @@ describe('KnowledgeGapService ("Thiếu kiến thức" on the dashboard)', () =>
     beforeEach(() => {
         jest.clearAllMocks();
         gapRepository.findOpenInWorkspace.mockResolvedValue(gap);
+        gapRepository.updateRaw.mockResolvedValue(1);
         knowledgeBaseService.findAllActive.mockResolvedValue([{ id: 'kb-1' }]);
         knowledgeItemService.create.mockResolvedValue({ id: 'item-new' });
         linkRepository.findFaqItem.mockResolvedValue(null);
         service = new KnowledgeGapService(
             gapRepository as any,
             linkRepository as any,
+            knowledgeItemRepository as any,
             knowledgeBaseService as any,
             knowledgeItemService as any,
             chatbotKnowledgeItemService as any,
@@ -76,16 +86,16 @@ describe('KnowledgeGapService ("Thiếu kiến thức" on the dashboard)', () =>
             { actionBy: 'user-1' }
         );
         expect(gapRepository.updateRaw).toHaveBeenCalledWith(
-            { id: 'gap-1' },
-            { status: ENUM_KNOWLEDGE_GAP_STATUS.ADDED }
+            { id: 'gap-1', status: ENUM_KNOWLEDGE_GAP_STATUS.OPEN },
+            { status: ENUM_KNOWLEDGE_GAP_STATUS.ADDED },
+            { actionBy: 'user-1' }
         );
     });
 
-    it('adds the next answer to the same FAQ item as its own paragraph', async () => {
-        linkRepository.findFaqItem.mockResolvedValue({
-            id: 'faq-1',
-            content: 'Có xuất VAT không?\nCó.',
-        });
+    it('adds the next answer to the locked FAQ item as its own paragraph', async () => {
+        linkRepository.findFaqItem.mockResolvedValue({ id: 'faq-1' });
+        // The row as read under the lock, not the copy found before it.
+        lockedItem.content = 'Có xuất VAT không?\nCó.';
 
         await service.answer(
             'ws-1',
@@ -95,14 +105,30 @@ describe('KnowledgeGapService ("Thiếu kiến thức" on the dashboard)', () =>
         );
 
         expect(knowledgeItemService.create).not.toHaveBeenCalled();
+        expect(knowledgeItemRepository.withLock).toHaveBeenCalledWith(
+            'faq-1',
+            expect.any(Function)
+        );
         // Blank lines inside an answer would split it from its question.
-        expect(knowledgeItemService.update).toHaveBeenCalledWith(
+        expect(knowledgeItemService.update).toHaveBeenNthCalledWith(
+            1,
             'faq-1',
             {
                 content:
                     'Có xuất VAT không?\nCó.\n\nShop có giao ra Phú Quốc không?\nCó ạ.\nPhí ship 35.000đ.',
-                status: ENUM_KNOWLEDGE_BASE_ITEM_STATUS.READY,
             },
+            { actionBy: 'user-1', em: txEm }
+        );
+        expect(gapRepository.updateRaw).toHaveBeenCalledWith(
+            { id: 'gap-1', status: ENUM_KNOWLEDGE_GAP_STATUS.OPEN },
+            { status: ENUM_KNOWLEDGE_GAP_STATUS.ADDED },
+            { actionBy: 'user-1', em: txEm }
+        );
+        // Processed only after the commit, so the ingest reads the new text.
+        expect(knowledgeItemService.update).toHaveBeenNthCalledWith(
+            2,
+            'faq-1',
+            { status: ENUM_KNOWLEDGE_BASE_ITEM_STATUS.READY },
             { actionBy: 'user-1' }
         );
     });
@@ -110,22 +136,28 @@ describe('KnowledgeGapService ("Thiếu kiến thức" on the dashboard)', () =>
     it('does not add the same pair twice when an answer is retried', async () => {
         const saved =
             'Có xuất VAT không?\nCó.\n\nShop có giao ra Phú Quốc không?\nCó ạ.';
-        linkRepository.findFaqItem.mockResolvedValue({
-            id: 'faq-1',
-            content: saved,
-        });
+        linkRepository.findFaqItem.mockResolvedValue({ id: 'faq-1' });
+        lockedItem.content = saved;
 
         await service.answer('ws-1', 'gap-1', 'Có ạ.', 'user-1');
 
-        expect(knowledgeItemService.update).toHaveBeenCalledWith(
+        expect(knowledgeItemService.update).toHaveBeenNthCalledWith(
+            1,
             'faq-1',
-            { content: saved, status: ENUM_KNOWLEDGE_BASE_ITEM_STATUS.READY },
-            { actionBy: 'user-1' }
+            { content: saved },
+            { actionBy: 'user-1', em: txEm }
         );
-        expect(gapRepository.updateRaw).toHaveBeenCalledWith(
-            { id: 'gap-1' },
-            { status: ENUM_KNOWLEDGE_GAP_STATUS.ADDED }
-        );
+    });
+
+    it('fails, saving nothing, when another request handled the question first', async () => {
+        linkRepository.findFaqItem.mockResolvedValue({ id: 'faq-1' });
+        gapRepository.updateRaw.mockResolvedValue(0);
+
+        await expect(
+            service.answer('ws-1', 'gap-1', 'Có ạ.', 'user-1')
+        ).rejects.toBeInstanceOf(NotFoundException);
+        // Thrown inside the lock, so the transaction rolls back.
+        expect(knowledgeItemService.update).not.toHaveBeenCalled();
     });
 
     it('refuses a question that is not open in this workspace', async () => {
@@ -134,18 +166,19 @@ describe('KnowledgeGapService ("Thiếu kiến thức" on the dashboard)', () =>
         await expect(
             service.answer('ws-1', 'gap-x', 'a', 'user-1')
         ).rejects.toBeInstanceOf(NotFoundException);
-        await expect(service.dismiss('ws-1', 'gap-x')).rejects.toBeInstanceOf(
-            NotFoundException
-        );
+        await expect(
+            service.dismiss('ws-1', 'gap-x', 'user-1')
+        ).rejects.toBeInstanceOf(NotFoundException);
         expect(gapRepository.updateRaw).not.toHaveBeenCalled();
     });
 
     it('dismisses a question for good', async () => {
-        await service.dismiss('ws-1', 'gap-1');
+        await service.dismiss('ws-1', 'gap-1', 'user-1');
 
         expect(gapRepository.updateRaw).toHaveBeenCalledWith(
-            { id: 'gap-1' },
-            { status: ENUM_KNOWLEDGE_GAP_STATUS.DISMISSED }
+            { id: 'gap-1', status: ENUM_KNOWLEDGE_GAP_STATUS.OPEN },
+            { status: ENUM_KNOWLEDGE_GAP_STATUS.DISMISSED },
+            { actionBy: 'user-1' }
         );
     });
 });

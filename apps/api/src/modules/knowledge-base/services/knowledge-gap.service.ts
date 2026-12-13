@@ -1,5 +1,8 @@
 import { MessageService } from '@app/common/message/services/message.service';
-import { IDatabaseFindAllOptions } from '@app/common/database/interfaces/database.interface';
+import {
+    IDatabaseFindAllOptions,
+    IDatabaseUpdateOptions,
+} from '@app/common/database/interfaces/database.interface';
 import { ENUM_APP_STATUS_CODE_ERROR } from '@app/app/enums/app.status-code.enum';
 import { ChatbotEntity } from '@app/modules/chatbot/repository/entities/chatbot.entity';
 import { Injectable, NotFoundException } from '@nestjs/common';
@@ -15,6 +18,7 @@ import { ENUM_KNOWLEDGE_GAP_STATUS } from '../enums/knowledge-gap-status.enum';
 import { KnowledgeGapEntity } from '../repository/entities/knowledge-gap.entity';
 import { ChatbotKnowledgeItemRepository } from '../repository/repositories/chatbot-knowledge-item.repository';
 import { KnowledgeGapRepository } from '../repository/repositories/knowledge-gap.repository';
+import { KnowledgeItemRepository } from '../repository/repositories/knowledge-item.repository';
 import { ChatbotKnowledgeItemService } from './chatbot-knowledge-item.service';
 import { KnowledgeBaseService } from './knowledge-base.service';
 import { KnowledgeItemService } from './knowledge-item.service';
@@ -29,6 +33,7 @@ export class KnowledgeGapService {
     constructor(
         private readonly gapRepository: KnowledgeGapRepository,
         private readonly linkRepository: ChatbotKnowledgeItemRepository,
+        private readonly knowledgeItemRepository: KnowledgeItemRepository,
         private readonly knowledgeBaseService: KnowledgeBaseService,
         private readonly knowledgeItemService: KnowledgeItemService,
         private readonly chatbotKnowledgeItemService: ChatbotKnowledgeItemService,
@@ -57,36 +62,62 @@ export class KnowledgeGapService {
         const options = { actionBy: userId };
 
         const faq = await this.linkRepository.findFaqItem(gap.chatbot.id);
-        if (faq) {
-            const current = faq.content?.trim() ?? '';
-            // A retry after a failed ingest must not add the pair twice.
-            const content = current.includes(entry)
-                ? current
-                : [current, entry].filter(Boolean).join('\n\n');
-            await this.knowledgeItemService.update(
-                faq.id,
-                {
-                    content,
-                    status: ENUM_KNOWLEDGE_BASE_ITEM_STATUS.READY,
-                },
+        if (!faq) {
+            await this.createFaqItem(workspaceId, gap.chatbot, entry, userId);
+            await this.markHandled(
+                gap.id,
+                ENUM_KNOWLEDGE_GAP_STATUS.ADDED,
                 options
             );
-        } else {
-            await this.createFaqItem(workspaceId, gap.chatbot, entry, userId);
+
+            return;
         }
 
-        await this.gapRepository.updateRaw(
-            { id: gap.id },
-            { status: ENUM_KNOWLEDGE_GAP_STATUS.ADDED }
+        // Two answers saved together take turns on the item's row, so
+        // neither pair is lost, and the question is marked in the same
+        // transaction.
+        await this.knowledgeItemRepository.withLock(
+            faq.id,
+            async (item, em) => {
+                await this.markHandled(
+                    gap.id,
+                    ENUM_KNOWLEDGE_GAP_STATUS.ADDED,
+                    {
+                        ...options,
+                        em,
+                    }
+                );
+
+                const current = item.content?.trim() ?? '';
+                // A retry after a failed ingest must not add the pair twice.
+                const content = current.includes(entry)
+                    ? current
+                    : [current, entry].filter(Boolean).join('\n\n');
+                await this.knowledgeItemService.update(
+                    item.id,
+                    { content },
+                    { ...options, em }
+                );
+            }
+        );
+
+        // Processed after the commit, so the ingest reads the new content.
+        await this.knowledgeItemService.update(
+            faq.id,
+            { status: ENUM_KNOWLEDGE_BASE_ITEM_STATUS.READY },
+            options
         );
     }
 
-    async dismiss(workspaceId: string, gapId: string): Promise<void> {
+    async dismiss(
+        workspaceId: string,
+        gapId: string,
+        userId: string
+    ): Promise<void> {
         const gap = await this.findOpenOrFail(workspaceId, gapId);
-        await this.gapRepository.updateRaw(
-            { id: gap.id },
-            { status: ENUM_KNOWLEDGE_GAP_STATUS.DISMISSED }
-        );
+        await this.markHandled(gap.id, ENUM_KNOWLEDGE_GAP_STATUS.DISMISSED, {
+            actionBy: userId,
+        });
     }
 
     mapList(gaps: KnowledgeGapEntity[]): KnowledgeGapResponseDto[] {
@@ -139,6 +170,20 @@ export class KnowledgeGapService {
         );
     }
 
+    /** Moves an open question on; fails when another request already did. */
+    private async markHandled(
+        gapId: string,
+        status: ENUM_KNOWLEDGE_GAP_STATUS,
+        options: IDatabaseUpdateOptions
+    ): Promise<void> {
+        const updated = await this.gapRepository.updateRaw(
+            { id: gapId, status: ENUM_KNOWLEDGE_GAP_STATUS.OPEN },
+            { status },
+            options
+        );
+        if (updated === 0) throw this.notFound();
+    }
+
     private async findOpenOrFail(
         workspaceId: string,
         gapId: string
@@ -147,14 +192,16 @@ export class KnowledgeGapService {
             workspaceId,
             gapId
         );
-        if (!gap) {
-            throw new NotFoundException({
-                statusCode: ENUM_APP_STATUS_CODE_ERROR.NOT_FOUND,
-                message: 'knowledgeGap.error.notFound',
-            });
-        }
+        if (!gap) throw this.notFound();
 
         return gap;
+    }
+
+    private notFound(): NotFoundException {
+        return new NotFoundException({
+            statusCode: ENUM_APP_STATUS_CODE_ERROR.NOT_FOUND,
+            message: 'knowledgeGap.error.notFound',
+        });
     }
 
     /** A blank line would split the answer from its question. */

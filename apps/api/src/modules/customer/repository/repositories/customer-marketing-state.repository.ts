@@ -34,19 +34,6 @@ export class CustomerMarketingStateRepository extends DatabaseRepository<Custome
     }
 
     /**
-     * When we last started a message to this customer ourselves: a delivered
-     * follow-up or nudge (any of their conversations) or a sent offer.
-     *
-     * The customer module owns this cross-table read on purpose: the answer
-     * is about the customer (what we did to them), and both writers, the
-     * platform and marketing modules, already depend on this one.
-     *
-     * Both status filters are load-bearing. A follow-up that delivered
-     * nothing is SKIPPED, not COMPLETED. An offer gets sent_at when it is
-     * claimed, before its own skip check runs, so without status = SENT
-     * every offer would count itself and skip as CONTACTED_TODAY.
-     */
-    /**
      * Customers at Hỏi giá (asked a price, have not bought) who wrote since
      * `since`: the dashboard's "Khách hỏi giá, chưa chốt".
      */
@@ -63,6 +50,19 @@ export class CustomerMarketingStateRepository extends DatabaseRepository<Custome
         });
     }
 
+    /**
+     * When we last started a message to this customer ourselves: a delivered
+     * follow-up or nudge (any of their conversations) or a sent offer.
+     *
+     * The customer module owns this cross-table read on purpose: the answer
+     * is about the customer (what we did to them), and both writers, the
+     * platform and marketing modules, already depend on this one.
+     *
+     * Both status filters are load-bearing. A follow-up that delivered
+     * nothing is SKIPPED, not COMPLETED. An offer gets sent_at when it is
+     * claimed, before its own skip check runs, so without status = SENT
+     * every offer would count itself and skip as CONTACTED_TODAY.
+     */
     async lastProactiveContactAt(customerId: string): Promise<Date | null> {
         const [row]: { at: Date | string | null }[] = await this.em
             .getConnection()

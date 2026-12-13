@@ -41,6 +41,7 @@ export class ChatbotKnowledgeItemRepository extends DatabaseRepository<ChatbotKn
         const link = await this.findOne(
             {
                 chatbot: chatbotId,
+                isActive: true,
                 deletedAt: null,
                 knowledgeItem: { deletedAt: null, metadata: { faq: true } },
             },
