@@ -4,11 +4,15 @@ import { CustomerMergeSuggestionEntity } from '@app/modules/customer/repository/
 import { CustomerMergeSuggestionRepository } from '@app/modules/customer/repository/repositories/customer-merge-suggestion.repository';
 import { ToolEntity } from '@app/modules/tool/repository/entities/tool.entity';
 import { ToolRepository } from '@app/modules/tool/repository/repositories/tool.repository';
+import { CustomerMarketingStateEntity } from '@app/modules/customer/repository/entities/customer-marketing-state.entity';
+import { CustomerMarketingStateRepository } from '@app/modules/customer/repository/repositories/customer-marketing-state.repository';
+import { KnowledgeGapEntity } from '@app/modules/knowledge-base/repository/entities/knowledge-gap.entity';
+import { KnowledgeGapRepository } from '@app/modules/knowledge-base/repository/repositories/knowledge-gap.repository';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { Module } from '@nestjs/common';
 import { NavCountService } from './services/nav-count.service';
 
-// Self-contained: the three count repositories only need the (global)
+// Self-contained: the count repositories only need the (global)
 // EntityManager, so we re-provide them here rather than coupling to the
 // customer / account / tool modules.
 @Module({
@@ -17,12 +21,16 @@ import { NavCountService } from './services/nav-count.service';
             CustomerMergeSuggestionEntity,
             AccountEntity,
             ToolEntity,
+            CustomerMarketingStateEntity,
+            KnowledgeGapEntity,
         ]),
     ],
     providers: [
         CustomerMergeSuggestionRepository,
         AccountRepository,
         ToolRepository,
+        CustomerMarketingStateRepository,
+        KnowledgeGapRepository,
         NavCountService,
     ],
     exports: [NavCountService],

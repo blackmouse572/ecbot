@@ -46,6 +46,23 @@ export class CustomerMarketingStateRepository extends DatabaseRepository<Custome
      * claimed, before its own skip check runs, so without status = SENT
      * every offer would count itself and skip as CONTACTED_TODAY.
      */
+    /**
+     * Customers at Hỏi giá (asked a price, have not bought) who wrote since
+     * `since`: the dashboard's "Khách hỏi giá, chưa chốt".
+     */
+    async countRecentPriceAsks(
+        workspaceId: string,
+        since: Date
+    ): Promise<number> {
+        return this.getTotal({
+            workspace: workspaceId,
+            stage: ENUM_CUSTOMER_JOURNEY_STAGE.ASKED_PRICE,
+            hostile: false,
+            lastInboundAt: { $gte: since },
+            customer: { deletedAt: null },
+        });
+    }
+
     async lastProactiveContactAt(customerId: string): Promise<Date | null> {
         const [row]: { at: Date | string | null }[] = await this.em
             .getConnection()

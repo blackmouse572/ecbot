@@ -2,6 +2,7 @@ import { DatabaseRepository } from '@app/common/database/bases/database.reposito
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import { ChatbotKnowledgeItemEntity } from '../entities/chatbot-knowledge-item.entity';
+import { KnowledgeItemEntity } from '../entities/knowledge-item.entity';
 
 @Injectable()
 export class ChatbotKnowledgeItemRepository extends DatabaseRepository<ChatbotKnowledgeItemEntity> {
@@ -33,6 +34,19 @@ export class ChatbotKnowledgeItemRepository extends DatabaseRepository<ChatbotKn
             { chatbot: chatbotId, knowledgeItem: itemId, deletedAt: null },
             { populate: ['chatbot', 'knowledgeItem'] }
         );
+    }
+
+    /** The agent's "Câu hỏi thường gặp" item, when it has one. */
+    async findFaqItem(chatbotId: string): Promise<KnowledgeItemEntity | null> {
+        const link = await this.findOne(
+            {
+                chatbot: chatbotId,
+                deletedAt: null,
+                knowledgeItem: { deletedAt: null, metadata: { faq: true } },
+            },
+            { populate: ['knowledgeItem'] }
+        );
+        return link?.knowledgeItem ?? null;
     }
 
     /** Live agents with an active link to each item, keyed by item id. */

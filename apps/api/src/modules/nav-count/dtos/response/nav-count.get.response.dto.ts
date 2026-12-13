@@ -18,4 +18,17 @@ export class NavCountGetResponseDto {
             'Tools with a broken connection (re-auth / expired / revoked)',
     })
     toolsNeedingAttention: number;
+
+    @Expose()
+    @ApiProperty({
+        description:
+            'Customers at the Hỏi giá stage who wrote in the last 24 hours',
+    })
+    recentPriceAsks: number;
+
+    @Expose()
+    @ApiProperty({
+        description: 'Open questions the agents could not answer',
+    })
+    knowledgeGaps: number;
 }

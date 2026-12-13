@@ -1,4 +1,5 @@
 import { DatabaseRepository } from '@app/common/database/bases/database.repository';
+import { IDatabaseFindAllOptions } from '@app/common/database/interfaces/database.interface';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import { ENUM_KNOWLEDGE_GAP_STATUS } from '../../enums/knowledge-gap-status.enum';
@@ -51,6 +52,37 @@ export class KnowledgeGapRepository extends DatabaseRepository<KnowledgeGapEntit
                 input.conversationId,
                 ENUM_KNOWLEDGE_GAP_STATUS.OPEN,
             ]
+        );
+    }
+
+    /** Open questions of the workspace's live agents. */
+    private openFilter(workspaceId: string) {
+        return {
+            workspace: workspaceId,
+            status: ENUM_KNOWLEDGE_GAP_STATUS.OPEN,
+            deletedAt: null,
+            chatbot: { deletedAt: null },
+        };
+    }
+
+    async findOpenByWorkspace(
+        workspaceId: string,
+        options?: IDatabaseFindAllOptions
+    ): Promise<KnowledgeGapEntity[]> {
+        return this.find(this.openFilter(workspaceId), options);
+    }
+
+    async countOpenByWorkspace(workspaceId: string): Promise<number> {
+        return this.getTotal(this.openFilter(workspaceId));
+    }
+
+    async findOpenInWorkspace(
+        workspaceId: string,
+        id: string
+    ): Promise<KnowledgeGapEntity | null> {
+        return this.findOne(
+            { ...this.openFilter(workspaceId), id },
+            { populate: ['chatbot'] }
         );
     }
 }

@@ -2,6 +2,10 @@ import { AccountRepository } from '@app/modules/account/repository/repositories/
 import { ENUM_ACCOUNT_STATUS } from '@app/modules/account/enums/account.enum';
 import { CustomerMergeSuggestionRepository } from '@app/modules/customer/repository/repositories/customer-merge-suggestion.repository';
 import { ENUM_CUSTOMER_MERGE_SUGGESTION_STATUS } from '@app/modules/customer/enums/customer.enum';
+import { CustomerMarketingStateRepository } from '@app/modules/customer/repository/repositories/customer-marketing-state.repository';
+import { ENUM_CUSTOMER_JOURNEY_STAGE } from '@app/modules/customer/enums/customer-marketing.enum';
+import { KnowledgeGapRepository } from '@app/modules/knowledge-base/repository/repositories/knowledge-gap.repository';
+import { ENUM_KNOWLEDGE_GAP_STATUS } from '@app/modules/knowledge-base/enums/knowledge-gap-status.enum';
 import { ToolRepository } from '@app/modules/tool/repository/repositories/tool.repository';
 import { ENUM_TOOL_STATUS } from '@app/modules/tool/enums/tool-status.enum';
 
@@ -56,6 +60,38 @@ describe('nav-count repository counters', () => {
                     ENUM_TOOL_STATUS.REVOKED,
                 ],
             },
+        });
+    });
+
+    it('counts Hỏi giá customers who wrote since the cutoff, never hostile ones', async () => {
+        const getTotal = jest.fn().mockResolvedValue(4);
+        const repo = Object.create(
+            CustomerMarketingStateRepository.prototype
+        ) as any;
+        repo.getTotal = getTotal;
+        const since = new Date('2026-12-12T09:00:00Z');
+
+        await expect(repo.countRecentPriceAsks('ws-1', since)).resolves.toBe(4);
+        expect(getTotal).toHaveBeenCalledWith({
+            workspace: 'ws-1',
+            stage: ENUM_CUSTOMER_JOURNEY_STAGE.ASKED_PRICE,
+            hostile: false,
+            lastInboundAt: { $gte: since },
+            customer: { deletedAt: null },
+        });
+    });
+
+    it("counts open questions of the workspace's live agents", async () => {
+        const getTotal = jest.fn().mockResolvedValue(5);
+        const repo = Object.create(KnowledgeGapRepository.prototype) as any;
+        repo.getTotal = getTotal;
+
+        await expect(repo.countOpenByWorkspace('ws-1')).resolves.toBe(5);
+        expect(getTotal).toHaveBeenCalledWith({
+            workspace: 'ws-1',
+            status: ENUM_KNOWLEDGE_GAP_STATUS.OPEN,
+            deletedAt: null,
+            chatbot: { deletedAt: null },
         });
     });
 });
