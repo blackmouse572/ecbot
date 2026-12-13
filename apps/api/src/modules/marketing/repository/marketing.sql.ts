@@ -4,6 +4,7 @@ import {
     ENUM_CUSTOMER_MARKETING_PERMISSION,
     ENUM_MARKETING_EVENT_KIND,
 } from '@app/modules/customer/enums/customer-marketing.enum';
+import { ORDER_LEARNED_CYCLE_MIN_PAIRS } from '@app/modules/order/constants/order.constant';
 import {
     MARKETING_OVERVIEW_WEEK_DAYS,
     MARKETING_TODO_CROSS_SELL_FROM_DAYS,
@@ -15,7 +16,6 @@ import {
     MARKETING_TODO_WIN_BACK_FROM_DAYS,
     MARKETING_TODO_WIN_BACK_TO_DAYS,
 } from '../constants/marketing-overview.constant';
-import { ORDER_LEARNED_CYCLE_MIN_PAIRS } from '@app/modules/order/constants/order.constant';
 import { MARKETING_REPLY_WINDOW_HOURS } from '../constants/marketing-send.constant';
 import { ENUM_MARKETING_TODO } from '../enums/marketing-overview.enum';
 import { ENUM_MARKETING_AUDIENCE_EXCLUSION as X } from '../enums/marketing-audience.enum';
@@ -117,7 +117,7 @@ const ageDays = (column: string): string =>
 
 /**
  * The customer's last confirmed order joined to its product groups that have
- * a repurchase cycle (`o`, `g`). With none, Mua lại uses the shop cycle.
+ * a repurchase cycle (`o`, `g`).
  */
 const LAST_ORDER_CYCLE_GROUPS = `FROM orders o
     JOIN order_items oi ON oi.order_id = o.id AND oi.deleted_at IS NULL
@@ -155,7 +155,17 @@ export const TODO_CONDITIONS: Record<ENUM_MARKETING_TODO, string> = {
                         < COALESCE(g.learned_repurchase_days, g.default_repurchase_days) + ${MARKETING_TODO_REPURCHASE_LATE_DAYS}
             )
             OR (
-                NOT EXISTS (SELECT 1 ${LAST_ORDER_CYCLE_GROUPS})
+                -- No product group on the last purchase: the shop cycle,
+                -- learned from the same group-less purchases.
+                NOT EXISTS (
+                    SELECT 1 FROM orders o
+                    JOIN order_items oi ON oi.order_id = o.id AND oi.deleted_at IS NULL
+                    WHERE o.customer_id = l.id
+                        AND o.status = 'CONFIRMED'
+                        AND o.deleted_at IS NULL
+                        AND o.ordered_at = l.last_order_at
+                        AND oi.product_group_id IS NOT NULL
+                )
                 AND ${ageDays('l.last_order_at')}
                     >= ${MARKETING_TODO_REPURCHASE_DUE_SHARE} * (SELECT days FROM shop_cycle)
                 AND ${ageDays('l.last_order_at')}

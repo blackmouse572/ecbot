@@ -25,8 +25,15 @@ describe('E2E — Mua lại with the shop cycle', () => {
         `Bearer ${t}`,
     ];
 
-    /** A workspace whose customers bought nothing with a product group. */
-    const shop = async (purchases: Record<string, number[]>) => {
+    /**
+     * A workspace and its customers' purchases (days ago). Purchases have no
+     * product group, unless `groupDays` gives every one a group with that
+     * cycle.
+     */
+    const shop = async (
+        purchases: Record<string, number[]>,
+        groupDays?: number | null
+    ) => {
         const workspaceId = await createWorkspace(
             ctx.app,
             ctx.base,
@@ -55,6 +62,21 @@ describe('E2E — Mua lại with the shop cycle', () => {
         });
         await em.flush();
 
+        let productGroupId: string | undefined;
+        if (groupDays !== undefined) {
+            const group = await http(ctx.app)
+                .post(`${url}/product-groups`)
+                .set(...auth(ownerToken))
+                .send({
+                    name: `Serum ${suffix}`,
+                    ...(groupDays !== null && {
+                        defaultRepurchaseDays: groupDays,
+                    }),
+                });
+            expect(group.status).toBe(201);
+            productGroupId = group.body.data.id;
+        }
+
         for (const c of customers) {
             for (const daysAgo of purchases[c.name!]) {
                 // Stay under the API's 10 requests per 0.5 s throttle.
@@ -65,7 +87,13 @@ describe('E2E — Mua lại with the shop cycle', () => {
                     .send({
                         customerId: c.id,
                         orderedAt: ago(daysAgo).toISOString(),
-                        items: [{ name: 'Đặt bàn 2 người', quantity: 1 }],
+                        items: [
+                            {
+                                name: 'Đặt bàn 2 người',
+                                quantity: 1,
+                                ...(productGroupId && { productGroupId }),
+                            },
+                        ],
                     });
                 expect(order.status).toBe(201);
             }
@@ -107,5 +135,14 @@ describe('E2E — Mua lại with the shop cycle', () => {
                 Chi: [9],
             })
         ).toBe(1);
+    });
+
+    it('keeps the product group cycle for grouped purchases', async () => {
+        // 26 of 30 days would be due on the shop cycle, not on a 60-day group.
+        expect(await shop({ An: [26] }, 60)).toBe(0);
+    });
+
+    it('leaves a group with no cycle out, as before', async () => {
+        expect(await shop({ An: [26] }, null)).toBe(0);
     });
 });
