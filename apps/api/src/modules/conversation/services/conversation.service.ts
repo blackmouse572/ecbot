@@ -34,11 +34,14 @@ import { canSeeConversations } from '../utils/conversation-readers.util';
 import { ConversationReadRepository } from '../repository/repositories/conversation-read.repository';
 import { MessageRepository } from '../repository/repositories/message.repository';
 import {
-    HAND_BACK_PICKUP,
+    HAND_BACK_PICKUP_WAIT_MS,
     HAND_BACK_RECENT_MESSAGES,
-    HandBackPickup,
     STAFF_HANDLED_NOTE,
 } from '../constants/message.constant';
+import {
+    HAND_BACK_PICKUP,
+    HandBackPickup,
+} from '../interfaces/hand-back-pickup.interface';
 import { MessageEntity } from '../repository/entities/message.entity';
 import {
     ENUM_MESSAGE_AUTHOR,
@@ -425,8 +428,10 @@ export class ConversationService implements IConversationService {
             pickUp
         );
         if (unanswered.length) {
-            // Queueing the reply failing must not fail the bot switch.
-            await Promise.resolve()
+            // Queued while staff wait for the switch (Cloud Run may throttle
+            // work left after the response), but never held past a few
+            // seconds: a slow edge finishes in the background.
+            const pickedUp = Promise.resolve()
                 .then(() =>
                     this.moduleRef
                         .get<HandBackPickup>(HAND_BACK_PICKUP, {
@@ -434,11 +439,20 @@ export class ConversationService implements IConversationService {
                         })
                         .pickUpUnanswered(conversationId, unanswered)
                 )
+                // Queueing the reply failing must not fail the bot switch.
                 .catch((err: unknown) =>
                     this.logger.warn(
                         `Unanswered messages not picked up on hand-back for ${conversationId}: ${(err as Error).message}`
                     )
                 );
+            let timer: NodeJS.Timeout | undefined;
+            await Promise.race([
+                pickedUp,
+                new Promise<void>(resolve => {
+                    timer = setTimeout(resolve, HAND_BACK_PICKUP_WAIT_MS);
+                }),
+            ]);
+            clearTimeout(timer);
         }
         // Fold in what staff said with the bot off before its next reply, so
         // that reply sees it instead of a window capped short of it.
@@ -518,6 +532,15 @@ export class ConversationService implements IConversationService {
         if (recent.at(-1)?.authorType === ENUM_MESSAGE_AUTHOR.SYSTEM) return [];
 
         const unanswered = pickUp ? unansweredTail(recent) : [];
+        // An earlier hand-back already put its note before these messages
+        // (its reply never went out): answer them, with no second note.
+        const beforeTail = recent[recent.length - unanswered.length - 1];
+        if (
+            unanswered.length &&
+            beforeTail?.authorType === ENUM_MESSAGE_AUTHOR.SYSTEM
+        ) {
+            return unanswered;
+        }
         // Just before the first unanswered message: staff handled what came
         // before it, not what came after.
         const dateSent = unanswered.length

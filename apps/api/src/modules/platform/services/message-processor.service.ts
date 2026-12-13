@@ -567,6 +567,9 @@ export class MessageProcessorService implements OnModuleInit {
      * Staff switched the bot back on without answering the customer's last
      * messages: queue them the way they were not queued on arrival, so the
      * bot answers them now. Quiet past the platforms' 24-hour reply window.
+     * The keyword handoff in runTurn is skipped on purpose: staff just had
+     * the chat, so a leftover "cho tôi gặp người" goes to the model, which
+     * can still hand over with a tag, instead of bouncing straight back.
      */
     async pickUpUnanswered(
         conversationId: string,

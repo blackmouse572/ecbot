@@ -4,6 +4,7 @@ import { ConversationGetResponseDto } from '../../../src/modules/conversation/dt
 import { ConversationService } from '../../../src/modules/conversation/services/conversation.service';
 import { ConversationMemoryService } from '../../../src/modules/platform/services/conversation-memory.service';
 import { CustomerTagAssignmentService } from '../../../src/modules/customer/services/customer-tag-assignment.service';
+import { HAND_BACK_PICKUP } from '../../../src/modules/conversation/interfaces/hand-back-pickup.interface';
 
 describe('ConversationService', () => {
     let service: ConversationService;
@@ -406,7 +407,7 @@ describe('ConversationService', () => {
                     async (_find, patch) => Object.assign(conversation, patch)
                 );
                 mockModuleRef.get.mockImplementation(token =>
-                    token === 'HAND_BACK_PICKUP' ? processor : undefined
+                    token === HAND_BACK_PICKUP ? processor : undefined
                 );
             });
 
@@ -466,6 +467,43 @@ describe('ConversationService', () => {
                 );
 
                 expect(processor.pickUpUnanswered).not.toHaveBeenCalled();
+            });
+
+            it('adds no second note when an earlier hand-back left the same messages unanswered', async () => {
+                mockMessageRepository.findNewest.mockResolvedValueOnce([
+                    history[0],
+                    history[1],
+                    {
+                        id: 'note',
+                        direction: 'OUTBOUND',
+                        authorType: 'SYSTEM',
+                        dateSent: at('2026-12-13T08:00:59.999Z'),
+                    },
+                    history[2],
+                    history[3],
+                ]);
+
+                await service.setBotEnabled('conv-1', true);
+
+                expect(mockMessageRepository.create).not.toHaveBeenCalled();
+                expect(processor.pickUpUnanswered).toHaveBeenCalledWith(
+                    'conv-1',
+                    [history[2], history[3]]
+                );
+            });
+
+            it('does not hold the bot switch on a slow queue', async () => {
+                jest.useFakeTimers();
+                mockMessageRepository.findNewest.mockResolvedValueOnce(history);
+                processor.pickUpUnanswered.mockReturnValueOnce(
+                    new Promise(() => {})
+                );
+
+                const switched = service.setBotEnabled('conv-1', true);
+                await jest.advanceTimersByTimeAsync(5000);
+
+                await expect(switched).resolves.toBeDefined();
+                jest.useRealTimers();
             });
 
             it('still switches the bot on when queueing the reply fails', async () => {

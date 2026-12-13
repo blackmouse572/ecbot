@@ -13,16 +13,5 @@ export const STAFF_HANDLED_NOTE =
  */
 export const HAND_BACK_RECENT_MESSAGES = 10;
 
-/**
- * Token for what answers the messages staff left unanswered on a hand-back
- * (platform's MessageProcessorService). A token, not the class: importing
- * the class here would close an import cycle through ConversationService.
- */
-export const HAND_BACK_PICKUP = 'HAND_BACK_PICKUP';
-
-export interface HandBackPickup {
-    pickUpUnanswered(
-        conversationId: string,
-        rows: { id: string; text?: string | null; dateSent: Date }[]
-    ): Promise<void>;
-}
+/** How long switching the bot on waits for those messages to be queued. */
+export const HAND_BACK_PICKUP_WAIT_MS = 5000;

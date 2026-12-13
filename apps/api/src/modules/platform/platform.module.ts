@@ -1,4 +1,4 @@
-import { HAND_BACK_PICKUP } from '@app/modules/conversation/constants/message.constant';
+import { HAND_BACK_PICKUP } from '@app/modules/conversation/interfaces/hand-back-pickup.interface';
 import { AccountModule } from '@app/modules/account/account.module';
 import { AccountRepositoryModule } from '@app/modules/account/repository/account.repository.module';
 import { HttpModule } from '@nestjs/axios';
