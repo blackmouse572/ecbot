@@ -8,7 +8,7 @@ import {
 import { ENUM_DOC_REQUEST_BODY_TYPE } from '@app/common/doc/enums/doc.enum';
 import { applyDecorators } from '@nestjs/common';
 import { NotificationDocParamsId } from '../constants/notification.doc.constant';
-import { NotificationListDto } from '../dtos/notification.list.dto';
+import { NotificationResponseDto } from '../dtos/response/notification.response.dto';
 import { NotificationPushSubscribeRequestDto } from '../dtos/request/notification.push-subscribe.request.dto';
 import { NotificationPushUnsubscribeRequestDto } from '../dtos/request/notification.push-unsubscribe.request.dto';
 import { NotificationPushPublicKeyResponseDto } from '../dtos/response/notification.push-public-key.response.dto';
@@ -24,8 +24,8 @@ export function NotificationSharedListDoc(): MethodDecorator {
             xApiKey: true,
             jwtAccessToken: true,
         }),
-        DocResponsePaging<NotificationListDto>('notification.list', {
-            dto: NotificationListDto,
+        DocResponsePaging<NotificationResponseDto>('notification.list', {
+            dto: NotificationResponseDto,
         }),
         DocRequest({
             queries: [
@@ -52,7 +52,9 @@ export function NotificationSharedMarkAsReadDoc(): MethodDecorator {
         DocRequest({
             params: NotificationDocParamsId,
         }),
-        DocResponse('notification.markedAsRead')
+        DocResponse('notification.markedAsRead', {
+            dto: NotificationResponseDto,
+        })
     );
 }
 

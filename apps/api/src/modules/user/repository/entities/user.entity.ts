@@ -45,7 +45,11 @@ export class UserEntity extends DatabaseEntityBase {
     @ManyToOne(() => RoleEntity)
     role: RoleEntity;
 
-    @Property({ type: 'varchar' })
+    // `hidden` keeps the secrets out of `JSON.stringify` (MikroORM's toJSON),
+    // which is what runs on a raw entity such as a populated `owner` or
+    // `sender`. `@Exclude` only works through class-transformer, and nothing
+    // here runs that on every response.
+    @Property({ type: 'varchar', hidden: true })
     @Exclude()
     password: string;
 
@@ -83,7 +87,7 @@ export class UserEntity extends DatabaseEntityBase {
     @Property({ type: 'varchar', length: 20, nullable: true })
     termsVersion?: string;
 
-    @Property({ type: 'varchar' })
+    @Property({ type: 'varchar', hidden: true })
     @Exclude()
     salt: string;
 
@@ -111,21 +115,21 @@ export class UserEntity extends DatabaseEntityBase {
 
     // TOTP secrets, envelope-encrypted (AES-256-GCM). The pending one waits
     // for its first code before it replaces mfaSecret.
-    @Property({ type: 'text', nullable: true })
+    @Property({ type: 'text', nullable: true, hidden: true })
     @Exclude()
     mfaSecret?: string | null;
 
-    @Property({ type: 'text', nullable: true })
+    @Property({ type: 'text', nullable: true, hidden: true })
     @Exclude()
     mfaPendingSecret?: string | null;
 
     // SHA-256 hashes of the unused recovery codes.
-    @Property({ type: 'jsonb', nullable: true })
+    @Property({ type: 'jsonb', nullable: true, hidden: true })
     @Exclude()
     mfaRecoveryCodes?: string[] | null;
 
     // Last accepted TOTP time step, so a code can't be replayed.
-    @Property({ type: 'integer', nullable: true })
+    @Property({ type: 'integer', nullable: true, hidden: true })
     @Exclude()
     mfaLastTimeStep?: number | null;
 
