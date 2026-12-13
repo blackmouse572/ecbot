@@ -16,11 +16,17 @@ export const KnowledgeGapTableName = 'knowledge_gaps';
 /**
  * A customer question the agent could not answer, found by the customer
  * classifier. The same question asked again (same `questionKey`) bumps
- * `askCount` instead of adding a row.
+ * `askCount` instead of adding a row. The owner answers or dismisses it
+ * through `status`; rows are not soft-deleted, and the unique index skips
+ * soft-deleted rows so one never hides a question for good.
  */
 @Entity({ tableName: KnowledgeGapTableName })
 @Index({ properties: ['workspace', 'status'] })
-@Unique({ properties: ['chatbot', 'questionKey'] })
+@Unique({
+    name: 'knowledge_gaps_chatbot_id_question_key_live_unique',
+    expression:
+        'create unique index "knowledge_gaps_chatbot_id_question_key_live_unique" on "knowledge_gaps" ("chatbot_id", "question_key") where "deleted_at" is null',
+})
 export class KnowledgeGapEntity extends DatabaseEntityBase {
     @ManyToOne(() => WorkspaceEntity)
     workspace: WorkspaceEntity;
@@ -43,9 +49,12 @@ export class KnowledgeGapEntity extends DatabaseEntityBase {
     @Property({ type: 'timestamptz' })
     lastAskedAt: Date = new Date();
 
-    /** A rerun of the classifier on the same conversation counts once. */
-    @Property({ type: 'uuid', nullable: true })
-    lastConversationId?: string | null;
+    /**
+     * Conversations that asked it, so a classifier rerun on any of them
+     * (a new message, or rerunSince() after an outage) counts once.
+     */
+    @Property({ type: 'array', default: '{}' })
+    askedConversationIds: string[] = [];
 
     @Enum({
         items: () => ENUM_KNOWLEDGE_GAP_STATUS,

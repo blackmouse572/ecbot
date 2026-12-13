@@ -5,7 +5,7 @@ import { Migration } from '@mikro-orm/migrations';
 export class Migration20261213090000_knowledge_gaps extends Migration {
     override async up(): Promise<void> {
         this.addSql(
-            `create table "knowledge_gaps" ("id" uuid not null default gen_random_uuid(), "deleted" boolean not null default false, "created_at" timestamptz not null default CURRENT_TIMESTAMP, "created_by_id" uuid null, "updated_at" timestamptz null, "updated_by_id" uuid null, "deleted_at" timestamptz null, "deleted_by_id" uuid null, "workspace_id" uuid not null, "chatbot_id" uuid not null, "question" varchar(255) not null, "question_key" varchar(255) not null, "ask_count" int not null default 1, "last_asked_at" timestamptz not null, "last_conversation_id" uuid null, "status" text check ("status" in ('OPEN', 'ADDED', 'DISMISSED')) not null default 'OPEN', constraint "knowledge_gaps_pkey" primary key ("id"));`
+            `create table "knowledge_gaps" ("id" uuid not null default gen_random_uuid(), "deleted" boolean not null default false, "created_at" timestamptz not null default CURRENT_TIMESTAMP, "created_by_id" uuid null, "updated_at" timestamptz null, "updated_by_id" uuid null, "deleted_at" timestamptz null, "deleted_by_id" uuid null, "workspace_id" uuid not null, "chatbot_id" uuid not null, "question" varchar(255) not null, "question_key" varchar(255) not null, "ask_count" int not null default 1, "last_asked_at" timestamptz not null, "asked_conversation_ids" text[] not null default '{}', "status" text check ("status" in ('OPEN', 'ADDED', 'DISMISSED')) not null default 'OPEN', constraint "knowledge_gaps_pkey" primary key ("id"));`
         );
         this.addSql(
             `create index "knowledge_gaps_deleted_at_index" on "knowledge_gaps" ("deleted_at");`
@@ -17,7 +17,7 @@ export class Migration20261213090000_knowledge_gaps extends Migration {
             `create index "knowledge_gaps_workspace_id_status_index" on "knowledge_gaps" ("workspace_id", "status");`
         );
         this.addSql(
-            `alter table "knowledge_gaps" add constraint "knowledge_gaps_chatbot_id_question_key_unique" unique ("chatbot_id", "question_key");`
+            `create unique index "knowledge_gaps_chatbot_id_question_key_live_unique" on "knowledge_gaps" ("chatbot_id", "question_key") where "deleted_at" is null;`
         );
 
         this.addSql(

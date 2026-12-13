@@ -13,8 +13,9 @@ export class KnowledgeGapRepository extends DatabaseRepository<KnowledgeGapEntit
 
     /**
      * Records that a conversation asked `question`. One statement, so two
-     * classifier runs at once never add the same question twice. An added or
-     * dismissed question stays as the owner left it.
+     * classifier runs at once never add the same question twice. Each
+     * conversation counts once, however often the classifier reruns on it.
+     * An added or dismissed question stays as the owner left it.
      */
     async recordAsked(input: {
         workspaceId: string;
@@ -23,22 +24,25 @@ export class KnowledgeGapRepository extends DatabaseRepository<KnowledgeGapEntit
         question: string;
     }): Promise<void> {
         const key = knowledgeGapKey(input.question);
+
         if (!key) return;
 
         await this.em.getConnection().execute(
-            `insert into "knowledge_gaps"
+            `insert into "knowledge_gaps" as "gap"
                 ("workspace_id", "chatbot_id", "question", "question_key",
-                 "last_conversation_id", "last_asked_at")
-             values (?, ?, ?, ?, ?, now())
-             on conflict ("chatbot_id", "question_key") do update set
-                "ask_count" = "knowledge_gaps"."ask_count" + case
-                    when "knowledge_gaps"."last_conversation_id"
-                         is distinct from excluded."last_conversation_id"
-                    then 1 else 0 end,
+                 "asked_conversation_ids", "last_asked_at")
+             values (?, ?, ?, ?, array[?]::text[], now())
+             on conflict ("chatbot_id", "question_key")
+                where "deleted_at" is null
+             do update set
+                "ask_count" = "gap"."ask_count" + 1,
+                "asked_conversation_ids" = "gap"."asked_conversation_ids"
+                    || excluded."asked_conversation_ids",
                 "last_asked_at" = now(),
-                "last_conversation_id" = excluded."last_conversation_id",
                 "updated_at" = now()
-             where "knowledge_gaps"."status" = ?`,
+             where "gap"."status" = ?
+                and not "gap"."asked_conversation_ids"
+                    @> excluded."asked_conversation_ids"`,
             [
                 input.workspaceId,
                 input.chatbotId,

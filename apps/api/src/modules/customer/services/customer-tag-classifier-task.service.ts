@@ -447,7 +447,6 @@ export class CustomerTagClassifierTaskService {
         );
     }
 
-    // A failed nudge must not fail the tags, summary and labels above.
     /** Questions the bot could not answer, for "Thiếu kiến thức". */
     private async recordKnowledgeGaps(
         workspaceId: string,
@@ -474,6 +473,7 @@ export class CustomerTagClassifierTaskService {
         return recorded;
     }
 
+    // A failed nudge must not fail the tags, summary and labels above.
     private async considerNudge(
         input: Parameters<AbandonedIntentFollowupService['consider']>[0]
     ): Promise<string | null> {

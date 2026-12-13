@@ -11846,21 +11846,21 @@
           "enumItems": [],
           "mappedType": "datetime"
         },
-        "last_conversation_id": {
-          "name": "last_conversation_id",
-          "type": "uuid",
+        "asked_conversation_ids": {
+          "name": "asked_conversation_ids",
+          "type": "text[]",
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
-          "nullable": true,
+          "nullable": false,
           "unique": false,
           "length": null,
           "precision": null,
           "scale": null,
-          "default": null,
+          "default": "'{}'",
           "comment": null,
           "enumItems": [],
-          "mappedType": "uuid"
+          "mappedType": "array"
         },
         "status": {
           "name": "status",
@@ -11892,10 +11892,11 @@
             "question_key"
           ],
           "composite": true,
-          "constraint": true,
-          "keyName": "knowledge_gaps_chatbot_id_question_key_unique",
+          "constraint": false,
+          "keyName": "knowledge_gaps_chatbot_id_question_key_live_unique",
           "unique": true,
-          "primary": false
+          "primary": false,
+          "expression": "CREATE UNIQUE INDEX knowledge_gaps_chatbot_id_question_key_live_unique ON public.knowledge_gaps USING btree (chatbot_id, question_key) WHERE (deleted_at IS NULL)"
         },
         {
           "columnNames": [
