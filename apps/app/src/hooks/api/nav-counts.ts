@@ -15,11 +15,13 @@ const EMPTY_COUNTS: NavCountGetResponseDto = {
   pendingSuggestions: 0,
   accountsNeedingAttention: 0,
   toolsNeedingAttention: 0,
+  recentPriceAsks: 0,
+  knowledgeGaps: 0,
 };
 
 /**
- * Workspace "needs attention" counts backing the nav badges. One shared query
- * (30s poll) feeds all three badges. Ability-awareness is handled by the nav
+ * Workspace "needs attention" counts backing the nav badges and the
+ * dashboard's "Cần bạn xử lý". One shared query (30s poll) feeds them all. Ability-awareness is handled by the nav
  * items themselves — each badge lives inside an ability-gated `<Can>` item.
  */
 export const useNavCounts = (): NavCountGetResponseDto => {
