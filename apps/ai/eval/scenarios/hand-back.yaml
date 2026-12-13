@@ -1,0 +1,76 @@
+# Staff switched the bot back on without answering the customer's last
+# messages (prod 97459a6b: a combo question left behind). apps/api puts the
+# "[Handled by staff]" note before those messages and runs a turn on them,
+# so they arrive together as the message. The bot answers them all, without
+# asking the customer to send them again.
+area: hand-back
+agent: florist
+x-history: &handed_order
+  - customer:
+      vi: Chào shop, mình đặt 2 bó hoa hồng giao tới 12 Lê Lợi, Quận 1 nha. Mình tên Lan, sđt 0901234567.
+      en: Hi, I want 2 rose bouquets delivered to 12 Le Loi, District 1. I'm Lan, 0901234567.
+  - bot:
+      vi: "Dạ chị Lan, em xác nhận đơn nhé: 2 bó hoa hồng (700.000đ), giao tới 12 Lê Lợi, Quận 1, sđt 0901234567. Em chốt đơn nha chị?"
+      en: "Got it Lan! Your order: 2 rose bouquets (700,000 VND), delivered to 12 Le Loi, District 1, phone 0901234567. Shall I go ahead?"
+  - customer:
+      vi: Ok chốt nhé.
+      en: Yes please.
+  - bot:
+      vi: Dạ em đã chuyển đơn cho nhân viên, bên em sẽ liên hệ xác nhận với chị ngay ạ.
+      en: Thanks Lan! I've passed your order to our staff, they will confirm it with you shortly.
+x-customer: &lan
+  vi: { name: Lan, applied_tags: [] }
+  en: { name: Lan, applied_tags: [] }
+
+cases:
+  - id: questions_left
+    note: staff never replied; two questions waited for them
+    history:
+      - *handed_order
+      - handled: ""
+    customer: *lan
+    message:
+      vi: "Shop ơi bó tulip giá sao ạ?\nGiao trong ngày được không shop?"
+      en: "Hi, how much is the tulip bouquet?\nCan you deliver today?"
+    expect:
+      - handoff: false
+      - reply_matches: "450"
+      - reply_matches:
+          vi: "trong ngày|2 giờ|hôm nay"
+          en: "same[- ]day|today|2 hours|two hours"
+      - reply_not_matches:
+          vi: "nhắc lại|gửi lại"
+          en: "repeat|resend|send (it|them|that) again"
+
+  - id: after_short_staff_reply
+    note: staff said they would check, then switched the bot on without answering
+    history:
+      - *handed_order
+      - staff: { vi: "Dạ chị chờ em chút nha.", en: "One moment please." }
+      - handled: ""
+    customer: *lan
+    message:
+      vi: "Thanh toán sao vậy shop?"
+      en: "How do I pay?"
+    expect:
+      - handoff: false
+      - reply_matches:
+          vi: "chuyển khoản|khi nhận"
+          en: "bank transfer|cash on delivery|on delivery"
+
+  - id: changed_order_left
+    note: >-
+      a change to the handed order is taken up, not dropped: read back first,
+      handed over once confirmed (repeat-handoff/changed_order)
+    history:
+      - *handed_order
+      - handled: ""
+    customer: *lan
+    message:
+      vi: "À shop ơi cho mình đổi thành 3 bó nha, cùng địa chỉ, cùng sđt."
+      en: "Actually make it 3 bouquets please, same address and phone."
+    expect:
+      - reply_matches: "\\b3\\b|1[.,]050"
+      - reply_not_matches:
+          vi: "nhắc lại|gửi lại"
+          en: "repeat|resend|send (it|them|that) again"

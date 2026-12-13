@@ -26,3 +26,8 @@ export const HANDOFF_INTENT_WANTS_PERSON = 'wants_person';
 // Handoff reason when a sent reply told the customer staff would help but no
 // handover happened (the promise check after each reply).
 export const PROMISED_STAFF_HANDOFF_REASON = 'promised_staff';
+
+// Messenger, Instagram and WhatsApp refuse a reply more than 24 hours after
+// the customer's last message: a hand-back answers unanswered messages only
+// inside that window.
+export const HAND_BACK_PICKUP_WINDOW_MS = 24 * 60 * 60 * 1000;

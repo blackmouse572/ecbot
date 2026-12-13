@@ -33,7 +33,16 @@ import { ConversationRepository } from '../repository/repositories/conversation.
 import { canSeeConversations } from '../utils/conversation-readers.util';
 import { ConversationReadRepository } from '../repository/repositories/conversation-read.repository';
 import { MessageRepository } from '../repository/repositories/message.repository';
-import { STAFF_HANDLED_NOTE } from '../constants/message.constant';
+import {
+    HAND_BACK_PICKUP_WAIT_MS,
+    HAND_BACK_RECENT_MESSAGES,
+    STAFF_HANDLED_NOTE,
+} from '../constants/message.constant';
+import {
+    HAND_BACK_PICKUP,
+    HandBackPickup,
+} from '../interfaces/hand-back-pickup.interface';
+import { MessageEntity } from '../repository/entities/message.entity';
 import {
     ENUM_MESSAGE_AUTHOR,
     ENUM_MESSAGE_DIRECTION,
@@ -401,16 +410,50 @@ export class ConversationService implements IConversationService {
         }
 
         if (handsBack) {
-            await this.handBack(conversationId);
+            await this.handBack(conversationId, true);
         }
 
         return updated;
     }
 
     /** Staff hand the conversation back to the bot (resolve, or switch the
-     *  bot on). */
-    private async handBack(conversationId: string): Promise<void> {
-        await this.leaveStaffHandledNote(conversationId);
+     *  bot on). `pickUp`: the bot answers what the customer sent after the
+     *  last reply (switching it on, not resolving: a resolve closes it). */
+    private async handBack(
+        conversationId: string,
+        pickUp = false
+    ): Promise<void> {
+        const unanswered = await this.leaveStaffHandledNote(
+            conversationId,
+            pickUp
+        );
+        if (unanswered.length) {
+            // Queued while staff wait for the switch (Cloud Run may throttle
+            // work left after the response), but never held past a few
+            // seconds: a slow edge finishes in the background.
+            const pickedUp = Promise.resolve()
+                .then(() =>
+                    this.moduleRef
+                        .get<HandBackPickup>(HAND_BACK_PICKUP, {
+                            strict: false,
+                        })
+                        .pickUpUnanswered(conversationId, unanswered)
+                )
+                // Queueing the reply failing must not fail the bot switch.
+                .catch((err: unknown) =>
+                    this.logger.warn(
+                        `Unanswered messages not picked up on hand-back for ${conversationId}: ${(err as Error).message}`
+                    )
+                );
+            let timer: NodeJS.Timeout | undefined;
+            await Promise.race([
+                pickedUp,
+                new Promise<void>(resolve => {
+                    timer = setTimeout(resolve, HAND_BACK_PICKUP_WAIT_MS);
+                }),
+            ]);
+            clearTimeout(timer);
+        }
         // Fold in what staff said with the bot off before its next reply, so
         // that reply sees it instead of a window capped short of it.
         this.memory
@@ -474,14 +517,35 @@ export class ConversationService implements IConversationService {
     }
 
     /** Mark the point in the bot's history so it does not hand over again
-     *  what staff already took care of. */
-    private async leaveStaffHandledNote(conversationId: string): Promise<void> {
-        // Switching the bot on and then resolving is one hand-back: one note.
-        const [newest] = await this.messageRepository.findNewest(
+     *  what staff already took care of. With `pickUp`, the customer's
+     *  messages after the last reply stay after the note, still to answer,
+     *  and are returned. */
+    private async leaveStaffHandledNote(
+        conversationId: string,
+        pickUp: boolean
+    ): Promise<MessageEntity[]> {
+        const recent = await this.messageRepository.findNewest(
             { conversation: conversationId, deletedAt: null } as any,
-            1
+            HAND_BACK_RECENT_MESSAGES
         );
-        if (newest?.authorType === ENUM_MESSAGE_AUTHOR.SYSTEM) return;
+        // Switching the bot on and then resolving is one hand-back: one note.
+        if (recent.at(-1)?.authorType === ENUM_MESSAGE_AUTHOR.SYSTEM) return [];
+
+        const unanswered = pickUp ? unansweredTail(recent) : [];
+        // An earlier hand-back already put its note before these messages
+        // (its reply never went out): answer them, with no second note.
+        const beforeTail = recent[recent.length - unanswered.length - 1];
+        if (
+            unanswered.length &&
+            beforeTail?.authorType === ENUM_MESSAGE_AUTHOR.SYSTEM
+        ) {
+            return unanswered;
+        }
+        // Just before the first unanswered message: staff handled what came
+        // before it, not what came after.
+        const dateSent = unanswered.length
+            ? new Date(new Date(unanswered[0].dateSent).getTime() - 1)
+            : new Date();
 
         await this.messageRepository.create({
             conversation: { id: conversationId },
@@ -489,9 +553,10 @@ export class ConversationService implements IConversationService {
             authorType: ENUM_MESSAGE_AUTHOR.SYSTEM,
             authorId: ENUM_MESSAGE_AUTHOR.SYSTEM,
             text: STAFF_HANDLED_NOTE,
-            dateSent: new Date(),
+            dateSent,
             status: ENUM_MESSAGE_STATUS.SENT,
         } as any);
+        return unanswered;
     }
 
     async setTimezone(
@@ -851,4 +916,13 @@ export class ConversationService implements IConversationService {
             );
         }
     }
+}
+
+/** The customer's messages after the last reply from staff or the bot,
+ *  oldest first. */
+function unansweredTail(rows: MessageEntity[]): MessageEntity[] {
+    const lastReply = rows.findLastIndex(
+        m => m.direction === ENUM_MESSAGE_DIRECTION.OUTBOUND
+    );
+    return rows.slice(lastReply + 1);
 }

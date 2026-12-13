@@ -51,6 +51,8 @@ import {
 } from '../constants/sender-profile.constant';
 import { ANONYMOUS_CHANNELS } from '../../customer/constants/customer.constant';
 import { POST_CHAIN_MAX_COMMENTS } from '../constants/post-chain.constant';
+import { HAND_BACK_PICKUP_WINDOW_MS } from '../constants/handoff.constant';
+import { MessageEntity } from '@app/modules/conversation/repository/entities/message.entity';
 import { ConversationEntity } from '@app/modules/conversation/repository/entities/conversation.entity';
 import { opensChatOnly } from '../utils/referral.util';
 import {
@@ -551,14 +553,73 @@ export class MessageProcessorService implements OnModuleInit {
         // still owns the refresh interval and stopTyping().
         startTyping();
 
-        const job = {
+        await this.queueTurn({
             conversationId: conversation.id,
             senderId: event.senderId,
             customerId,
             contactPointId: contactPoint?.id,
             text: effectiveText,
             messageId: inbound?.id,
-        };
+        });
+    }
+
+    /**
+     * Staff switched the bot back on without answering the customer's last
+     * messages: queue them the way they were not queued on arrival, so the
+     * bot answers them now. Quiet past the platforms' 24-hour reply window.
+     * The keyword handoff in runTurn is skipped on purpose: staff just had
+     * the chat, so a leftover "cho tôi gặp người" goes to the model, which
+     * can still hand over with a tag, instead of bouncing straight back.
+     */
+    async pickUpUnanswered(
+        conversationId: string,
+        rows: MessageEntity[]
+    ): Promise<void> {
+        const newest = rows.at(-1);
+        if (
+            !newest ||
+            Date.now() - new Date(newest.dateSent).getTime() >
+                HAND_BACK_PICKUP_WINDOW_MS
+        ) {
+            return;
+        }
+        const conversation = await this.conversationService.findOneById(
+            conversationId,
+            { populate: ['contactPoint', 'contactPoint.customer'] } as any
+        );
+        if (!conversation?.botEnabled) return;
+        const account = await this.accountService.findOne(
+            {
+                id:
+                    (conversation.account as any)?.id ??
+                    (conversation.account as any),
+            },
+            { populate: ['chatbot', 'chatbot.workspace'] }
+        );
+        if (!account?.chatbot || !this.botMayReply(account, conversation)) {
+            return;
+        }
+        for (const m of rows) {
+            await this.queueTurn({
+                conversationId,
+                senderId: conversation.senderId,
+                customerId: conversation.contactPoint?.customer?.id ?? null,
+                contactPointId: conversation.contactPoint?.id,
+                text: m.text ?? '',
+                messageId: m.id,
+            });
+        }
+    }
+
+    /** Add one customer message to the burst the next reply answers. */
+    private async queueTurn(job: {
+        conversationId: string;
+        senderId: string;
+        customerId: string | null;
+        contactPointId?: string | null;
+        text: string;
+        messageId?: string;
+    }): Promise<void> {
         // POC: the burst buffer + debounce timer live in the edge Durable
         // Object when POC_EDGE_DEBOUNCE_URL is set. If the edge does not take
         // the message, the in-process debounce does, so the bot still replies.
@@ -579,7 +640,7 @@ export class MessageProcessorService implements OnModuleInit {
             )
             .catch(err =>
                 this.logger.warn(
-                    `messageDebounce.schedule failed for ${conversation.id}: ${err.message}`
+                    `messageDebounce.schedule failed for ${job.conversationId}: ${err.message}`
                 )
             );
     }

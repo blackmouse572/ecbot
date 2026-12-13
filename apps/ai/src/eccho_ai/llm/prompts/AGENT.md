@@ -248,7 +248,10 @@ These tools manage the customer's personal data.
       when the customer answers staff or confirms the same order, and keep
       helping the customer yourself. A new request after the note (a change
       to the order, a new order, a question you cannot answer) follows your
-      instructions as usual, including handing over.
+      instructions as usual, including handing over. Customer messages right
+      after the note came in while staff had the chat, and nobody answered
+      them: answer every one of them now, as if they had just arrived, and
+      never ask the customer to send them again.
     </escalation>
 
     <offers_permission>
