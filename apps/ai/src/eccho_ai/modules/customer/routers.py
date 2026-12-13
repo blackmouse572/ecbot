@@ -35,6 +35,10 @@ from eccho_ai.modules.customer.purchases import (
     check_purchases,
     format_tool_calls,
 )
+from eccho_ai.modules.customer.unanswered_questions import (
+    PROMPT_SECTION as UNANSWERED_PROMPT_SECTION,
+    check_questions,
+)
 from eccho_ai.llm.providers.chat_model import build_chat_model
 from eccho_ai.llm.usage import sum_usage
 from eccho_ai.modules.chat.customer_context import MAX_SUMMARY_LEN, _safe
@@ -87,7 +91,7 @@ Your tasks:
    way next time. If staff did not reply here, keep the staff note from the
    current summary as it is.
 
-""" + MARKETING_PROMPT_SECTION + PURCHASES_PROMPT_SECTION + FOLLOWUP_PROMPT_SECTION + """
+""" + MARKETING_PROMPT_SECTION + PURCHASES_PROMPT_SECTION + FOLLOWUP_PROMPT_SECTION + UNANSWERED_PROMPT_SECTION + """
 Rules:
 - Do NOT include any tag whose name is not in the catalog.
 - Do NOT touch tags that the catalog does not describe — treat them as out of
@@ -232,10 +236,13 @@ async def classify(req: ClassifyRequest) -> AppResponse[ClassifyResult]:
     signals = check_signals(req, result.marketing_signals)
     return AppResponse(
         data=ClassifyResult(
-            **result.model_dump(exclude={"marketing_signals", "purchases"}),
+            **result.model_dump(
+                exclude={"marketing_signals", "purchases", "unanswered_questions"}
+            ),
             marketing_signals=signals,
             customer_upset=customer_upset(req, result.marketing_signals),
             purchases=check_purchases(req, result.purchases),
+            unanswered_questions=check_questions(req, result.unanswered_questions),
             usage=usage,
             model=answered_by,
         )

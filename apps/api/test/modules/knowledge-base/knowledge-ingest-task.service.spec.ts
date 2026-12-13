@@ -150,6 +150,28 @@ describe('KnowledgeIngestTaskService', () => {
         expect(httpPost).not.toHaveBeenCalled();
     });
 
+    // An agent's "Câu hỏi thường gặp" item: one chunk per question.
+    it('asks for one chunk per question for an FAQ item', async () => {
+        findOneById.mockResolvedValue({
+            id: 'item-1',
+            type: ENUM_KNOWLEDGE_BASE_ITEM_TYPE.TEXT,
+            content: 'Hỏi: a?\nĐáp: b.',
+            title: 'Câu hỏi thường gặp',
+            metadata: { faq: true },
+        });
+
+        await service.handle(
+            {
+                jobName: ENUM_RAG_INGEST_PROCESS.INGEST,
+                knowledgeItemId: 'item-1',
+            } as any,
+            0
+        );
+
+        const [, body] = httpPost.mock.calls[0];
+        expect(body.faq).toBe(true);
+    });
+
     it('ingests text and records processing and completed status', async () => {
         await service.handle(
             {
@@ -167,6 +189,7 @@ describe('KnowledgeIngestTaskService', () => {
                 title: 'Title',
                 chatbot_ids: [],
                 knowledge_base_id: undefined,
+                faq: false,
             },
             {
                 timeout: RAG_INGEST_HTTP_TIMEOUT_MS,
