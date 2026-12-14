@@ -224,6 +224,10 @@ Validation errors are automatically handled by `AppValidationFilter`:
 }
 ```
 
+### Reporting to Sentry
+
+A failed call to an outside service (Meta, Threads, Zalo, an LLM provider) goes to Sentry through `describeProviderFailure()` + `captureProviderFailure()` (`src/app/utils/provider-failure.util.ts`), never as the raw error: the raw error carries the request URL, headers and body, where tokens travel. `scrubSentryEvent()` in `instrument.ts` masks credentials on every event as a backstop, not as a licence to send raw provider errors.
+
 ### Custom Error Messages
 
 Use message service for localized errors:

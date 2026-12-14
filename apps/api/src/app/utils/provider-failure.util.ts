@@ -1,5 +1,6 @@
 import { isAxiosError } from 'axios';
 import * as Sentry from '@sentry/nestjs';
+import { maskKeys, maskText } from './mask.util';
 
 /** What an outside service (Meta, Threads, Zalo, ...) answered to a failed call. */
 export interface IProviderFailure {
@@ -20,8 +21,6 @@ export interface IProviderFailure {
 const BODY_LIMIT = 1000;
 const CAUSE_DEPTH = 3;
 const SECRET_KEY = /token|secret|password|code|sign/i;
-// A token echoed inside a message (Meta's are 100+ characters).
-const TOKEN_LIKE = /[A-Za-z0-9_-]{40,}/g;
 const ID_SEGMENT = /^(\d+|[0-9a-f]{8}-[0-9a-f-]{27}|[A-Za-z0-9_-]{24,})$/i;
 
 /**
@@ -83,26 +82,16 @@ function normalizePath(path: string): string {
 
 function stringifyBody(data: unknown): string {
     if (data === undefined || data === null || data === '') return '';
-    const text = (
-        typeof data === 'string' ? data : JSON.stringify(maskSecrets(data))
-    ).replace(TOKEN_LIKE, '***');
-    return text.length > BODY_LIMIT ? `${text.slice(0, BODY_LIMIT)}…` : text;
-}
-
-function maskSecrets(value: unknown, depth = 0): unknown {
-    if (depth > 5 || value === null || typeof value !== 'object') return value;
-    if (Array.isArray(value)) {
-        return value.map(item => maskSecrets(item, depth + 1));
-    }
-    return Object.fromEntries(
-        Object.entries(value).map(([key, item]) => [
-            key,
-            // Meta's `error.code` and `error_subcode` are numbers worth keeping.
-            SECRET_KEY.test(key) && typeof item === 'string'
-                ? '***'
-                : maskSecrets(item, depth + 1),
-        ])
+    // Meta's `error.code` and `error_subcode` are numbers worth keeping.
+    const text = maskText(
+        typeof data === 'string'
+            ? data
+            : JSON.stringify(
+                  maskKeys(data, SECRET_KEY, { secretStringsOnly: true })
+              )
     );
+
+    return text.length > BODY_LIMIT ? `${text.slice(0, BODY_LIMIT)}…` : text;
 }
 
 /** Who called the provider; the tags every provider-failure event carries. */
