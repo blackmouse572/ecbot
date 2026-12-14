@@ -1,0 +1,63 @@
+import { ArrowRightMini } from "@medusajs/icons";
+import { Badge, Text } from "@medusajs/ui";
+import type { FC } from "react";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
+import { useDate } from "@/hooks/use-date";
+import { useWorkspaceParams } from "@/hooks/use-workspace-params";
+import type { ChangelogEntry } from "./types";
+
+interface ChangelogEntryRowProps {
+  entry: ChangelogEntry;
+  unread: boolean;
+  /** Closes the dialog when the entry's link is followed. */
+  onNavigate: () => void;
+}
+
+/** One update: kind and date, title, a line or two, and an optional link. */
+export const ChangelogEntryRow: FC<ChangelogEntryRowProps> = ({
+  entry,
+  unread,
+  onNavigate,
+}) => {
+  const { t } = useTranslation();
+  const { getFullDate } = useDate();
+  const { workspaceSlug } = useWorkspaceParams();
+  const key = `changelog.entries.${entry.id}`;
+
+  return (
+    <li className="border-ui-border-base flex flex-col gap-y-1.5 border-t py-4 first:border-t-0">
+      <div className="text-ui-fg-muted flex items-center gap-x-2">
+        <Badge size="2xsmall" color={entry.kind === "new" ? "blue" : "grey"}>
+          {t(`changelog.kinds.${entry.kind}`)}
+        </Badge>
+        <Text size="xsmall" leading="compact">
+          {getFullDate(entry.date)}
+        </Text>
+        {unread && (
+          <span
+            role="img"
+            aria-label={t("changelog.unread")}
+            className="bg-ui-fg-interactive ml-auto size-1.5 rounded-full"
+          />
+        )}
+      </div>
+      <Text size="base" weight="plus" leading="compact">
+        {t(`${key}.title`)}
+      </Text>
+      <Text size="small" className="text-ui-fg-subtle">
+        {t(`${key}.body`)}
+      </Text>
+      {entry.route && (
+        <Link
+          to={`/${workspaceSlug}/${entry.route}`}
+          onClick={onNavigate}
+          className="text-ui-fg-interactive txt-compact-small-plus inline-flex items-center gap-x-1 self-start hover:underline"
+        >
+          {t(`${key}.link`)}
+          <ArrowRightMini />
+        </Link>
+      )}
+    </li>
+  );
+};

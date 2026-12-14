@@ -164,7 +164,6 @@
     "menus": {
       "user": {
         "profileSettings": "Cài đặt tài khoản",
-        "changelog": "Nhật ký thay đổi",
         "theme": {
           "label": "Giao diện",
           "dark": "Tối",
@@ -190,7 +189,8 @@
           "submit": "Gửi báo lỗi",
           "cancel": "Hủy",
           "success": "Cảm ơn bạn, chúng tôi đã nhận được báo lỗi."
-        }
+        },
+        "changelog": "Có gì mới"
       },
       "notifications": {
         "title": "Thông báo",
@@ -4997,5 +4997,30 @@
     "warningHost": "Chỉ cho phép khi chính bạn vừa thêm Ecbot vào trợ lý của mình. Quyền truy cập sẽ được gửi tới {{host}}.",
     "invalidLink": "Liên kết này không đầy đủ. Hãy kết nối lại từ trợ lý của bạn.",
     "error": "Chưa kết nối được. Hãy thử lại."
+  },
+  "changelog": {
+    "title": "Có gì mới",
+    "done": "Đã hiểu",
+    "unread": "Chưa xem",
+    "kinds": {
+      "new": "Mới",
+      "improved": "Cải tiến"
+    },
+    "entries": {
+      "needs-attention": {
+        "title": "Việc cần bạn xử lý, ngay trên Tổng quan",
+        "body": "Khách đang chờ bạn, khách hỏi giá mà chưa chốt và câu hỏi Agent chưa trả lời được, gom ở đầu trang Tổng quan.",
+        "link": "Mở Tổng quan"
+      },
+      "read-receipts": {
+        "title": "Biết khách đã xem tin nhắn hay chưa",
+        "body": "Dưới tin nhắn mới nhất bạn gửi hiện Đã nhận hoặc Đã xem, trên Messenger, Instagram, WhatsApp và Zalo OA."
+      },
+      "price-ask-followup": {
+        "title": "Tự nhắc khách hỏi giá mà chưa đặt",
+        "body": "Agent nhắn lại một lần cho khách đã hỏi giá mà chưa đặt, vào giờ khách hay trả lời. Bật trong phần cài đặt của Agent.",
+        "link": "Mở Agent"
+      }
+    }
   }
 }

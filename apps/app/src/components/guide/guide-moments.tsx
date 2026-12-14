@@ -4,6 +4,7 @@ import {
   ACTIVE_CHATBOT_COUNT_QUERY,
   STATS_COUNT_QUERY,
 } from "@/routes/dashboard/constants";
+import { ChangelogMoment } from "@/components/changelog";
 import { Can } from "@repo/auth";
 import type { FC } from "react";
 import { useLocation } from "react-router-dom";
@@ -32,13 +33,22 @@ const Moments: FC = () => {
   if (OVERLAY_ROUTE.test(pathname)) return null;
   if (celebrate) return <FirstConversationCelebration onClose={endCelebrate} />;
   if (tour) return <OnboardingTour onClose={endTour} />;
-  return null;
+  // Until both counts load, a tour may still be about to open.
+  if (countOf(active) === undefined || countOf(conversations) === undefined)
+    return null;
+  return <ChangelogMoment />;
 };
 
-/** First-run moments for whoever sets up agents: the tour after the first
- * agent goes live and the note when the first conversation arrives. */
+/** One moment at a time. For whoever sets up agents: the tour after the first
+ * agent goes live and the note when the first conversation arrives come
+ * first. Everyone gets What's new when something shipped since they looked. */
 export const GuideMoments: FC = () => (
-  <Can I="manage" a="CHATBOT">
-    <Moments />
-  </Can>
+  <>
+    <Can I="manage" a="CHATBOT">
+      <Moments />
+    </Can>
+    <Can not I="manage" a="CHATBOT">
+      <ChangelogMoment />
+    </Can>
+  </>
 );

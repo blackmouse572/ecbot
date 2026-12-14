@@ -20,7 +20,11 @@ vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "kunmart" }),
 }));
 vi.mock("@repo/auth", () => ({
-  Can: ({ children }: { children: ReactNode }) => <>{children}</>,
+  Can: ({ children, not }: { children: ReactNode; not?: boolean }) =>
+    not ? null : <>{children}</>,
+}));
+vi.mock("@/components/changelog", () => ({
+  ChangelogMoment: () => <div data-testid="changelog" />,
 }));
 vi.mock("@medusajs/ui", async (original) => ({
   ...(await original<typeof import("@medusajs/ui")>()),
@@ -175,5 +179,16 @@ describe("GuideMoments", () => {
     expect(localStorage.getItem("ecbot.guide.firstConversation.ws1")).toBe(
       "done",
     );
+  });
+
+  it("shows What's new only when no other moment is open", () => {
+    localStorage.setItem("ecbot.guide.tour.ws1", "pending");
+    data.active = 1;
+    renderAt();
+    expect(screen.queryByTestId("changelog")).not.toBeInTheDocument();
+
+    localStorage.setItem("ecbot.guide.tour.ws1", "done");
+    renderAt();
+    expect(screen.getByTestId("changelog")).toBeInTheDocument();
   });
 });

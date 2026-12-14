@@ -19,11 +19,24 @@ vi.mock("@/routes/enterprise.help-menu-items", () => ({
   ],
 }));
 
+vi.mock("@/hooks/api/users", () => ({
+  useMe: () => ({ user: { id: "u1", createdAt: "2026-01-01T00:00:00.000Z" } }),
+}));
+vi.mock("@/hooks/use-workspace-params", () => ({
+  useWorkspaceParams: () => ({ workspaceSlug: "kunmart" }),
+}));
+
+import { MemoryRouter } from "react-router-dom";
+import { CHANGELOG } from "@/components/changelog/constants";
 import { HelpMenu } from "./help-menu";
 
 const openMenu = async () => {
   const user = userEvent.setup();
-  render(<HelpMenu />);
+  render(
+    <MemoryRouter>
+      <HelpMenu />
+    </MemoryRouter>,
+  );
   await user.click(screen.getByRole("button", { name: "Help" }));
 };
 
@@ -64,5 +77,23 @@ describe("HelpMenu", () => {
     await openMenu();
 
     expect(screen.getByTestId("enterprise-help-item")).toBeInTheDocument();
+  });
+
+  it("opens What's new, and marks it seen on close", async () => {
+    localStorage.clear();
+    await openMenu();
+    expect(
+      screen.getByRole("menuitem", { name: /What's new/ }),
+    ).toContainElement(screen.getByLabelText("Unread"));
+
+    await userEvent.click(screen.getByRole("menuitem", { name: /What's new/ }));
+    expect(
+      screen.getByRole("dialog", { name: "What's new" }),
+    ).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Got it" }));
+    expect(localStorage.getItem("ecbot.changelog.seen.u1")).toBe(
+      CHANGELOG[0]?.date,
+    );
   });
 });
