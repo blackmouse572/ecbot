@@ -17,5 +17,7 @@ export interface ChangelogEntry {
   kind: ChangelogKind;
   /** Workspace page the entry links to, a `ROUTES` value such as `dashboard`. */
   route?: string;
+  /** URL of the optional cover picture, `entries/<id>.webp|png|jpg`. */
+  cover?: string;
   text: Record<"vi" | "en", ChangelogText>;
 }

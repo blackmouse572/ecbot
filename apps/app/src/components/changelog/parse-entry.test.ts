@@ -1,3 +1,6 @@
+import { readdirSync, statSync } from "node:fs";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { ROUTES } from "@/routes/constants";
 import { CHANGELOG } from "./constants";
@@ -77,6 +80,16 @@ describe("changelog entries", () => {
       );
     },
   );
+
+  it("names every cover after an entry and keeps it small", () => {
+    const dir = `${dirname(fileURLToPath(import.meta.url))}/entries/`;
+    const ids = new Set(CHANGELOG.map((entry) => entry.id));
+    for (const file of readdirSync(dir).filter((f) => !f.endsWith(".md"))) {
+      expect(file).toMatch(/\.(webp|png|jpg)$/);
+      expect(ids).toContain(file.replace(/\.\w+$/, ""));
+      expect(statSync(`${dir}${file}`).size).toBeLessThanOrEqual(300_000);
+    }
+  });
 
   it("lists the newest first", () => {
     const dates = CHANGELOG.map((entry) => entry.date);

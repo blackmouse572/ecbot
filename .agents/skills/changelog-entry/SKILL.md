@@ -7,7 +7,7 @@ metadata:
 
 # Changelog entry
 
-Users see these entries in the app's "Có gì mới" dialog (`apps/app/src/components/changelog`). One markdown file per shipped feature, in the same PR as the feature. An admin edits the copy before merge, so write a good first draft, not a final one.
+Users see these entries in the app's "Có gì mới" dialog (`apps/app/src/components/changelog`). One markdown file per shipped feature, in the same PR as the feature. An admin edits the copy, and adds a cover if they want one, in the PR before merge, so write a good first draft, not a final one.
 
 ## When to write one
 
@@ -46,6 +46,15 @@ Customers waiting for you, customers who asked the price but haven't bought, and
 - Title: what the user gets, under 60 characters. Body: one or two sentences on what changed and where to find it. No feature names from the code, no "we're excited", no em dash.
 - Vietnamese first and natural, not translated word by word. Say "Agent", never "trợ lý" or "chatbot". Follow the DESIGN.md §2 glossary.
 
+## Cover picture (optional)
+
+A cover sits above the entry's title in the dialog. Add one only when the admin asks for it in the PR, or the PR already has a screenshot worth showing.
+
+- Save it next to the entry with the same name: `entries/<YYYY-MM-DD>-<slug>.webp` (`.png` or `.jpg` also work). No front matter needed.
+- 2:1, about 1040×520, at most 300 KB (`cwebp -q 80`). The dialog crops anything else to 2:1.
+- Prefer a real screenshot of the feature: run the app locally and take it with Playwright at deviceScaleFactor 2, with demo data and no real customer names.
+- Generating a picture with an AI image tool costs money: ask the admin first and say the price. Keep it plain, on the app's light theme, with no words in the picture (the title is right below it).
+
 ## Check
 
-`pnpm --filter app exec vitest run src/components/changelog` parses every entry and enforces the rules above (format, route, links, em dash, vi wording).
+`pnpm --filter app exec vitest run src/components/changelog` parses every entry and enforces the rules above (format, route, links, em dash, vi wording, cover name and size).
