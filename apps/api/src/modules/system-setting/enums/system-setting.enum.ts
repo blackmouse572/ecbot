@@ -33,3 +33,13 @@ export enum ENUM_SYSTEM_SETTING_SOURCE {
     /** Nothing saved: the service that reads it uses its env, then its code default. */
     DEFAULT = 'DEFAULT',
 }
+
+/** What a MODEL setting's model must do, which decides the models its picker lists. */
+export enum ENUM_SYSTEM_SETTING_MODEL_KIND {
+    /** Text in, text out (classifier, guardrail, extract, write). */
+    TEXT = 'TEXT',
+    /** Reads images (describes customer photos). */
+    VISION = 'VISION',
+    /** Answers OpenRouter's Decisions API. */
+    DECISIONS = 'DECISIONS',
+}

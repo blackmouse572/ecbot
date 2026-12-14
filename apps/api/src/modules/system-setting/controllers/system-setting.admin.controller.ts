@@ -27,8 +27,10 @@ import {
 import { UserProtected } from 'src/modules/user/decorators/user.decorator';
 import { UserParsePipe } from 'src/modules/user/pipes/user.parse.pipe';
 import { UserEntity } from 'src/modules/user/repository/entities/user.entity';
+import { ChatbotModelResponseDto } from 'src/modules/chatbot/dtos/response/chatbot.model.response.dto';
 import {
     SystemSettingAdminListDoc,
+    SystemSettingAdminModelsDoc,
     SystemSettingAdminResetDoc,
     SystemSettingAdminUpdateDoc,
 } from '../docs/system-setting.admin.doc';
@@ -62,6 +64,28 @@ export class SystemSettingAdminController {
     @Get('/')
     async list(): Promise<IResponse<SystemSettingResponseDto[]>> {
         return { data: await this.systemSettingService.list() };
+    }
+
+    @SystemSettingAdminModelsDoc()
+    @Response('systemSetting.admin.models')
+    @PolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.UTILITIES,
+        action: [ENUM_POLICY_ACTION.READ],
+    })
+    @PolicyRoleProtected(ENUM_POLICY_ROLE_TYPE.SUPER_ADMIN)
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Get('/:key/models')
+    async models(
+        @Param('key', new ParseEnumPipe(ENUM_SYSTEM_SETTING_KEY)) key: string
+    ): Promise<IResponse<ChatbotModelResponseDto[]>> {
+        return {
+            data: await this.systemSettingService.models(
+                // SAFETY: ParseEnumPipe above only lets enum values through.
+                key as ENUM_SYSTEM_SETTING_KEY
+            ),
+        };
     }
 
     @SystemSettingAdminUpdateDoc()

@@ -10,7 +10,7 @@ export class SystemSettingRepository extends DatabaseRepository<SystemSettingEnt
     }
 
     async findAll(): Promise<SystemSettingEntity[]> {
-        return this.find({ deleted: false });
+        return this.find({ deleted: false }, { populate: ['updatedBy'] });
     }
 
     async findByKey(key: string): Promise<SystemSettingEntity | null> {
