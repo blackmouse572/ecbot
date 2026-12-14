@@ -8,7 +8,10 @@ const isProd = process.env.NODE_ENV === "production";
 
 // Public files live under /_docs so they never collide with the marketing
 // site that owns the rest of the domain.
-syncFavicon(isProd ? "production" : "dev", path.join(__dirname, "public/_docs/favicon"));
+syncFavicon(
+  isProd ? "production" : "dev",
+  path.join(__dirname, "public/_docs/favicon"),
+);
 
 /** @type {import('next').NextConfig} */
 const config = {

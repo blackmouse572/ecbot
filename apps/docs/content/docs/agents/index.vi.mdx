@@ -12,10 +12,18 @@ faq:
 
 Trình tạo agent dựng một agent từ vài câu mô tả về shop của bạn. Nó hỏi từng câu về shop, cách agent nói chuyện và khi nào cần chuyển cuộc trò chuyện cho bạn, đồng thời tự điền những câu trả lời nó hiểu được từ phần mô tả. Bên cạnh các câu hỏi có khung chat thử để bạn thử agent trước khi bật.
 
-<Screenshot name="builder-question" alt="Một câu hỏi của trình tạo agent với câu trả lời được tự động điền và bộ đếm câu hỏi">
-  <Mark id="answer">Những câu trả lời được điền sẵn có nhãn **Tự động điền**. Hãy kiểm tra và sửa nếu chưa đúng.</Mark>
+<Screenshot
+  name="builder-question"
+  alt="Một câu hỏi của trình tạo agent với câu trả lời được tự động điền và bộ đếm câu hỏi"
+>
+  <Mark id="answer">
+    Những câu trả lời được điền sẵn có nhãn **Tự động điền**. Hãy kiểm tra và
+    sửa nếu chưa đúng.
+  </Mark>
   <Mark id="progress">Bộ đếm cho biết còn bao nhiêu câu hỏi.</Mark>
-  <Mark id="next">Nút **Sau** lưu câu trả lời và chuyển sang câu tiếp theo.</Mark>
+  <Mark id="next">
+    Nút **Sau** lưu câu trả lời và chuyển sang câu tiếp theo.
+  </Mark>
 </Screenshot>
 
 ## Trình tạo agent hỏi gì
@@ -39,10 +47,20 @@ Khi bạn mô tả shop bằng vài câu, trình tạo agent tự điền nhữn
 
 Trang của agent chứa mọi thứ agent dùng. Bạn liên kết tài liệu, thêm công cụ và chat thử ngay tại một chỗ:
 
-<Screenshot name="agent-page" alt="Trang của agent với phần cơ sở kiến thức, công cụ và khung chat thử">
-  <Mark id="knowledge">**Cơ sở kiến thức**: các tài liệu agent dùng để trả lời. Bấm **Thêm** để liên kết thêm.</Mark>
-  <Mark id="tools">**Công cụ**: những hệ thống agent được dùng, ví dụ API đơn hàng của shop.</Mark>
-  <Mark id="test-chat">**Chat Thử**: nói chuyện riêng với agent. Tin nhắn ở đây không đến khách.</Mark>
+<Screenshot
+  name="agent-page"
+  alt="Trang của agent với phần cơ sở kiến thức, công cụ và khung chat thử"
+>
+  <Mark id="knowledge">
+    **Cơ sở kiến thức**: các tài liệu agent dùng để trả lời. Bấm **Thêm** để
+    liên kết thêm.
+  </Mark>
+  <Mark id="tools">
+    **Công cụ**: những hệ thống agent được dùng, ví dụ API đơn hàng của shop.
+  </Mark>
+  <Mark id="test-chat">
+    **Chat Thử**: nói chuyện riêng với agent. Tin nhắn ở đây không đến khách.
+  </Mark>
 </Screenshot>
 
 Hãy viết thông tin shop như khi bạn dặn một nhân viên mới. Nếu shop không có giờ mở cửa (ví dụ chỉ bán online), hãy ghi rõ để agent không tự bịa ra giờ.
@@ -51,11 +69,11 @@ Hãy viết thông tin shop như khi bạn dặn một nhân viên mới. Nếu 
 
 Khung **Tóm tắt** trên trang của agent gom các cài đặt bạn có thể đổi sau khi tạo:
 
-| Mục | Nội dung |
-| --- | --- |
-| **Hành vi** | Hiển thị trạng thái đang nhập, tự động đánh dấu đã đọc, ngôn ngữ chính và ngôn ngữ dự phòng, tin nhắn chào mừng, và tin nhắn dự phòng gửi khi agent không trả lời được. |
-| **Mô hình AI** | Nhà cung cấp và mô hình AI, mức sáng tạo (mặc định 1.0) và độ dài tối đa của câu trả lời. |
+| Mục                                 | Nội dung                                                                                                                                                                             |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Hành vi**                         | Hiển thị trạng thái đang nhập, tự động đánh dấu đã đọc, ngôn ngữ chính và ngôn ngữ dự phòng, tin nhắn chào mừng, và tin nhắn dự phòng gửi khi agent không trả lời được.              |
+| **Mô hình AI**                      | Nhà cung cấp và mô hình AI, mức sáng tạo (mặc định 1.0) và độ dài tối đa của câu trả lời.                                                                                            |
 | **Cài đặt chuyển tiếp cho nhân sự** | Từ khóa chuyển tiếp bổ sung (cách nhau bằng dấu phẩy), số lần trả lời thất bại liên tiếp trước khi chuyển cho nhân viên (mặc định 3), và ghi chú hiện trong thông báo gửi nhân viên. |
-| **Cài đặt Guardrail** | Bật guardrail để sàng lọc mọi tin nhắn đến, thêm quy tắc sàng lọc riêng, và chọn có chuyển cho nhân viên khi tin nhắn bị chặn hay không (mặc định bật). |
+| **Cài đặt Guardrail**               | Bật guardrail để sàng lọc mọi tin nhắn đến, thêm quy tắc sàng lọc riêng, và chọn có chuyển cho nhân viên khi tin nhắn bị chặn hay không (mặc định bật).                              |
 
 Công tắc ở đầu trang dùng để bật hoặc tắt agent. Biểu mẫu của agent còn có mục **Quy tắc nhắc hẹn**, cho agent biết khi nào nên hẹn nhắc khách. Xem trang [Nhắc hẹn](/docs/agents/followups).

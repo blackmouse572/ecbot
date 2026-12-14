@@ -54,9 +54,9 @@ This writes `public/_docs/screenshots/<lang>/<name>.png` and `generated/screensh
 
 Cloudflare Workers Builds deploys the `ecbot-docs` Worker (eccho account) through the Cloudflare GitHub app, set up like the other eccho Workers. There is no manual deploy.
 
-| | Production (`main`) | Preview (other branches) |
-| --- | --- | --- |
-| Build | `pnpm run build --filter docs` | `pnpm run build --filter docs` |
+|        | Production (`main`)                                     | Preview (other branches)                                 |
+| ------ | ------------------------------------------------------- | -------------------------------------------------------- |
+| Build  | `pnpm run build --filter docs`                          | `pnpm run build --filter docs`                           |
 | Deploy | `npx wrangler deploy --config apps/docs/wrangler.jsonc` | `npx wrangler preview --config apps/docs/wrangler.jsonc` |
 
 A preview build gets its own preview URL, which Cloudflare posts on the pull request.

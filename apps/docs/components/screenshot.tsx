@@ -1,8 +1,18 @@
-import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
+import {
+  Children,
+  isValidElement,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import shots from "@/generated/screenshots.json";
 
 type Box = { x: number; y: number; w: number; h: number };
-type Shot = { src: string; width: number; height: number; marks: Record<string, Box> };
+type Shot = {
+  src: string;
+  width: number;
+  height: number;
+  marks: Record<string, Box>;
+};
 const data = shots as Record<string, Record<string, Shot>>;
 
 type MarkProps = { id: string; children: ReactNode };
@@ -43,7 +53,10 @@ export function Screenshot({
     );
 
   const marks = Children.toArray(children)
-    .filter((child): child is ReactElement<MarkProps> => isValidElement(child) && child.type === Mark)
+    .filter(
+      (child): child is ReactElement<MarkProps> =>
+        isValidElement(child) && child.type === Mark,
+    )
     .map((child, i) => {
       const box = shot.marks[child.props.id];
       if (!box)
@@ -68,11 +81,19 @@ export function Screenshot({
           <div key={n} aria-hidden className="pointer-events-none">
             <div
               className="absolute rounded-md bg-blue-500/5 ring-2 ring-blue-500"
-              style={{ left: `${box.x}%`, top: `${box.y}%`, width: `${box.w}%`, height: `${box.h}%` }}
+              style={{
+                left: `${box.x}%`,
+                top: `${box.y}%`,
+                width: `${box.w}%`,
+                height: `${box.h}%`,
+              }}
             />
             <span
               className="absolute grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-blue-500 text-xs font-semibold text-white shadow-md ring-2 ring-white"
-              style={{ left: `max(0.75rem, ${box.x}%)`, top: `max(0.75rem, ${box.y}%)` }}
+              style={{
+                left: `max(0.75rem, ${box.x}%)`,
+                top: `max(0.75rem, ${box.y}%)`,
+              }}
             >
               {n}
             </span>
