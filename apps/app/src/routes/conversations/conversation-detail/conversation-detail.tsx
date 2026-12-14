@@ -27,6 +27,8 @@ import { CustomerSidePanel } from "../customer-side-panel";
 import type { FollowupHighlight } from "../types";
 import { ConversationDetailSkeleton } from "./conversation-detail-skeleton";
 import { senderLabel } from "../sender-label";
+import { handoffReasonLabel } from "../handoff-reason-label";
+import { resolveState } from "../components/status-pill";
 import { ConversationHeader } from "./conversation-header";
 import { MessageComposer } from "./message-composer";
 import { MessageList } from "./message-list";
@@ -289,6 +291,15 @@ export function ConversationDetail() {
           conversation.canReplyTo ? (m) => setReplyToId(m.id) : undefined
         }
         onShowFollowup={showFollowup}
+        handoff={
+          conversation.handoffAt && resolveState(conversation) === "needsYou"
+            ? {
+                at: conversation.handoffAt,
+                reasonLabel: handoffReasonLabel(conversation.handoffReason, t),
+                brief: conversation.handoffBrief,
+              }
+            : undefined
+        }
       />
       <MessageComposer
         isSending={send.isPending}

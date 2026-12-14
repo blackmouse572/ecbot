@@ -2649,6 +2649,17 @@
     "systemNote": {
       "handled": "Handled by staff. The bot is answering again."
     },
+    "handoffBrief": {
+      "title": "Brief for staff",
+      "handedOver": "Handed over {{time}}",
+      "needs": "The customer needs",
+      "given": "Already given",
+      "promised": "The bot promised",
+      "unanswered": "Not answered yet",
+      "footer": "Written by AI from the latest messages, updated {{time}}",
+      "waiting_one": "Not answered: {{count}} message waiting {{duration}}",
+      "waiting_other": "Not answered: {{count}} messages waiting {{duration}}"
+    },
     "detail": {
       "empty": {
         "title": "Select a conversation",

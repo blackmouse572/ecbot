@@ -14,6 +14,7 @@ import {
   conversationWorkspaceControllerUpdateStatusV1,
   type ChatAttachmentResponseDto,
   type ConversationGetResponseDto,
+  type ConversationHandoffBriefResponseDto,
   type ConversationSendMessageRequestDto,
   type ConversationUpdateStatusRequestDto,
   type MessageGetResponseDto,
@@ -788,6 +789,7 @@ function cryptoRandomId(): string {
 
 export type {
   ConversationGetResponseDto,
+  ConversationHandoffBriefResponseDto,
   ConversationSendMessageRequestDto,
   ConversationUpdateStatusRequestDto,
   MessageGetResponseDto,

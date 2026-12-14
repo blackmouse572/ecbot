@@ -4,6 +4,7 @@ import { Expose, Type } from 'class-transformer';
 import { ENUM_CONVERSATION_STATUS } from '../../enums/conversation.enum';
 import { ChatbotGetDetailShortResponseDto } from '@app/modules/chatbot/dtos/response/chatbot.detail.response.dto';
 import { ConversationUploadsResponseDto } from './conversation-uploads.response.dto';
+import { ConversationHandoffBriefResponseDto } from './conversation-handoff-brief.response.dto';
 
 export class ConversationGetResponseDto {
     @Expose()
@@ -65,6 +66,17 @@ export class ConversationGetResponseDto {
         nullable: true,
     })
     handoffReason?: string;
+
+    @Expose()
+    @Type(() => ConversationHandoffBriefResponseDto)
+    @ApiProperty({
+        type: () => ConversationHandoffBriefResponseDto,
+        description:
+            'AI brief for staff while the conversation waits for them. Null when not handed off or not written yet.',
+        required: false,
+        nullable: true,
+    })
+    handoffBrief?: ConversationHandoffBriefResponseDto | null;
 
     @Expose()
     @ApiProperty({ required: false })

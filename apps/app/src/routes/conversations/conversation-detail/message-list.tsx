@@ -11,12 +11,16 @@ import {
   Skeleton,
 } from "@repo/ui/common-components";
 import type {
+  ConversationHandoffBriefResponseDto,
   MessageGetResponseDto,
   ReactToMessageAction,
 } from "@/hooks/api/conversations";
 import { useConversationFollowups } from "@/hooks/api/followups";
 import { MessageBubble } from "./message-bubble";
 import { SystemNote } from "./system-note";
+import { HandoffBriefCard } from "./handoff-brief-card";
+import { UnansweredMarker } from "./unanswered-marker";
+import { briefAnchorId, unansweredMessages } from "./handoff-placement";
 import { IconMessage } from "@tabler/icons-react";
 
 interface Props {
@@ -41,6 +45,12 @@ interface Props {
   onReply?: (message: MessageGetResponseDto) => void;
   /** Show a reminder in the customer panel. */
   onShowFollowup?: (followupId: string) => void;
+  /** Set while the chat waits for staff after a handover. */
+  handoff?: {
+    at: string;
+    reasonLabel?: string;
+    brief?: ConversationHandoffBriefResponseDto | null;
+  };
 }
 
 export const MessageList = ({
@@ -59,6 +69,7 @@ export const MessageList = ({
   onReact,
   onReply,
   onShowFollowup,
+  handoff,
 }: Props) => {
   const { t } = useTranslation();
   const { followups } = useConversationFollowups(conversationId ?? "");
@@ -81,6 +92,20 @@ export const MessageList = ({
 
     return byMessage;
   }, [followups]);
+
+  const briefAfterId = handoff?.brief
+    ? briefAnchorId(messages, handoff.at)
+    : undefined;
+  const brief = handoff?.brief && (
+    <HandoffBriefCard
+      brief={handoff.brief}
+      handoffAt={handoff.at}
+      reasonLabel={handoff.reasonLabel}
+    />
+  );
+  // Flagged while staff are away, so questions after the handover stand out.
+  const waiting = handoff ? unansweredMessages(messages) : [];
+  const newestMessageId = messages.at(-1)?.id;
 
   // Load older messages when the reader scrolls near the top. The scroller
   // preserves position across the prepend so the view doesn't jump.
@@ -116,6 +141,7 @@ export const MessageList = ({
                   icon={<IconMessage />}
                 />
               )}
+              {briefAfterId === "" && brief}
               {messages.map((m) => (
                 <MessageScrollerItem
                   key={m.id}
@@ -145,6 +171,13 @@ export const MessageList = ({
                       onReply={onReply}
                     />
                   )}
+                  {m.id === newestMessageId && waiting.length > 0 && (
+                    <UnansweredMarker
+                      count={waiting.length}
+                      since={waiting[0].dateSent}
+                    />
+                  )}
+                  {m.id === briefAfterId && brief}
                 </MessageScrollerItem>
               ))}
             </>
