@@ -1,3 +1,8 @@
+import {
+    ICustomerFactChange,
+    ICustomerFactClassifierInput,
+} from '../interfaces/customer-fact.interface';
+import { CustomerFactService } from './customer-fact.service';
 import { normalizeTagName } from '@app/modules/customer/utils/tag-name.util';
 import { ENUM_CUSTOMER_TAG_EVENT_ACTOR } from '../enums/customer-tag.enum';
 import { HttpService } from '@nestjs/axios';
@@ -66,6 +71,7 @@ interface IClassifierResponse {
     followup_hour?: number | null;
     customer_upset?: boolean;
     unanswered_questions?: { message_index: number; question: string }[];
+    fact_changes?: ICustomerFactChange[];
     usage?: unknown;
     model?: string;
 }
@@ -86,6 +92,7 @@ export class CustomerTagClassifierTaskService {
         private readonly httpService: HttpService,
         private readonly configService: ConfigService,
         private readonly knowledgeGapRepository: KnowledgeGapRepository,
+        private readonly factService: CustomerFactService,
         // PlatformModule imports this module, so the nudge is looked up lazily.
         private readonly moduleRef: ModuleRef,
         @Optional()
@@ -241,10 +248,13 @@ export class CustomerTagClassifierTaskService {
             );
         }
 
+        const facts = await this.factsInput(customerId, workspaceId);
+
         const result = await this.callClassifier({
             customer_id: customerId,
             conversation_id: conversationId,
             recent_messages: recentMessages,
+            ...facts,
             available_tags: availableTags,
             current_tags: currentTags,
             // Keeps the note on how staff talk to the customer when this
@@ -350,6 +360,12 @@ export class CustomerTagClassifierTaskService {
             toolCalls,
             result.purchases ?? []
         );
+        const factChanges = await this.applyFacts(
+            customerId,
+            workspaceId,
+            messages,
+            result.fact_changes ?? []
+        );
         const gaps = await this.recordKnowledgeGaps(
             workspaceId,
             chatbot.id,
@@ -374,7 +390,7 @@ export class CustomerTagClassifierTaskService {
             `classify done conv=${conversationId} customer=${customerId} ` +
                 `+${(result.tags_to_add ?? []).length}/-${(result.tags_to_remove ?? []).length} ` +
                 `summary=${summary ? 'yes' : 'no'} signals=${signals} purchases=${purchases} ` +
-                `gaps=${gaps} ` +
+                `gaps=${gaps} facts=${factChanges} ` +
                 `nudge=${nudge ?? 'none'}`
         );
     }
@@ -445,6 +461,45 @@ export class CustomerTagClassifierTaskService {
             },
             result.marketing_signals ?? []
         );
+    }
+
+    // "Ghi nhớ": a failed read sends no facts; the rest of the run goes on.
+    private async factsInput(
+        customerId: string,
+        workspaceId: string
+    ): Promise<ICustomerFactClassifierInput> {
+        try {
+            return await this.factService.classifierInput(
+                customerId,
+                workspaceId
+            );
+        } catch (err) {
+            this.logger.warn(
+                `classify: facts not read customer=${customerId}: ${(err as Error).message}`
+            );
+            return { current_facts: [], removed_facts: [] };
+        }
+    }
+
+    private async applyFacts(
+        customerId: string,
+        workspaceId: string,
+        messages: { id: string }[],
+        changes: ICustomerFactChange[]
+    ): Promise<number> {
+        try {
+            return await this.factService.applyClassifierChanges(
+                customerId,
+                workspaceId,
+                messages,
+                changes
+            );
+        } catch (err) {
+            this.logger.warn(
+                `classify: facts not saved customer=${customerId}: ${(err as Error).message}`
+            );
+            return 0;
+        }
     }
 
     /** Questions the bot could not answer, for "Thiếu kiến thức". */
@@ -524,17 +579,19 @@ export class CustomerTagClassifierTaskService {
         return 'bot';
     }
 
-    private async callClassifier(body: {
-        customer_id: string;
-        conversation_id: string;
-        recent_messages: IClassifierMessagePayload[];
-        available_tags: IClassifierTagDef[];
-        current_tags: string[];
-        current_summary: string;
-        conversation_summary: string;
-        product_groups: ICustomerMarketingSignalProductGroup[];
-        tool_calls?: IClassifierToolCallPayload[];
-    }): Promise<IClassifierResponse> {
+    private async callClassifier(
+        body: {
+            customer_id: string;
+            conversation_id: string;
+            recent_messages: IClassifierMessagePayload[];
+            available_tags: IClassifierTagDef[];
+            current_tags: string[];
+            current_summary: string;
+            conversation_summary: string;
+            product_groups: ICustomerMarketingSignalProductGroup[];
+            tool_calls?: IClassifierToolCallPayload[];
+        } & Partial<ICustomerFactClassifierInput>
+    ): Promise<IClassifierResponse> {
         const resp = await firstValueFrom(
             this.httpService.post(
                 `${this.aiBackendUrl}/api/customer/classify`,
