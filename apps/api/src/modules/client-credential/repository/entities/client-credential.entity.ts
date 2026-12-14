@@ -22,7 +22,7 @@ export class ClientCredentialEntity extends DatabaseEntityBase {
     @Property({ type: 'varchar', length: 50 })
     key: string;
 
-    @Property({ type: 'varchar' })
+    @Property({ type: 'varchar', hidden: true })
     hash: string;
 
     @Property({ type: 'boolean' })
