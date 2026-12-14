@@ -112,5 +112,6 @@ def test_classify_response_accepts_string_lists_round_trip() -> None:
         "marketing_signals": [],
         "purchases": [],
         "unanswered_questions": [],
+        "fact_changes": [],
         "followup_hour": None,
     }

@@ -10,6 +10,7 @@ to the agent — pending merge suggestions stay invisible, even though the
 match-detection slice (#169) hasn't shipped.
 """
 import logging
+from datetime import datetime, timedelta, timezone
 from typing import Any
 from uuid import UUID
 
@@ -21,6 +22,7 @@ from eccho_ai.models.customers import Customers
 from eccho_ai.models.customer_tags import CustomerTags
 from eccho_ai.models.customer_tag_assignments import CustomerTagAssignments
 from eccho_ai.models.customer_marketing_states import CustomerMarketingStates
+from eccho_ai.models.customer_facts import CustomerFacts
 from eccho_ai.core.postgres import PostgresRepo
 
 
@@ -36,6 +38,20 @@ MAX_NOTES_LEN = 1000
 # does not ask again for what it already saved; the rest stay one tool away.
 MAX_FIELDS = 15
 MAX_FIELD_VALUE_LEN = 200
+# Remembered facts ("Ghi nhớ"): apps/api keeps at most 10 per customer.
+MAX_FACTS = 10
+MAX_FACT_LEN = 200
+# A fact older than this may no longer hold: confirm it before relying on it.
+FACT_CONFIRM_AFTER = timedelta(days=183)
+# Allergies and diet first: they matter most and must never be cut.
+FACT_KIND_ORDER = ["ALLERGY_DIET", "PREFERENCE", "COMPANION", "CONTACT", "OTHER"]
+FACT_KIND_LABELS = {
+    "ALLERGY_DIET": "allergy/diet",
+    "PREFERENCE": "preference",
+    "COMPANION": "comes with/buys for",
+    "CONTACT": "contact/address as",
+    "OTHER": "other",
+}
 
 
 def _safe(value: Any, *, limit: int = MAX_FIELD_LEN) -> str:
@@ -110,6 +126,35 @@ def _marketing_lines(state: CustomerMarketingStates | None) -> list[str]:
         lines.append(f"Offers: {permission}")
     if state.hostile:
         lines.append("Hostile: yes (never ask about offers)")
+    return lines
+
+
+def _aware(value: datetime) -> datetime:
+    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+
+
+def _fact_lines(facts: list[CustomerFacts], now: datetime | None = None) -> list[str]:
+    """What the shop remembers, allergy and diet first, each with the month
+    it was last confirmed. Used quietly, never recited back."""
+    if not facts:
+        return []
+    now = _aware(now or datetime.now(timezone.utc))
+    rank = {kind: index for index, kind in enumerate(FACT_KIND_ORDER)}
+    ordered = sorted(
+        facts, key=lambda f: (rank.get(f.kind, len(rank)), _aware(f.created_at))
+    )[:MAX_FACTS]
+    lines = [
+        "Remembered about this customer (use these quietly, without reciting"
+        " them back; a line marked \"confirm\" is old: check it still holds"
+        " before acting on it):"
+    ]
+    for fact in ordered:
+        seen = _aware(fact.updated_at or fact.created_at)
+        label = FACT_KIND_LABELS.get(fact.kind, "other")
+        line = f"- [{label}] {_safe(fact.text, limit=MAX_FACT_LEN)} (since {seen.strftime('%Y-%m')}"
+        if now - seen > FACT_CONFIRM_AFTER:
+            line += ", confirm"
+        lines.append(line + ")")
     return lines
 
 
@@ -194,11 +239,25 @@ async def build_customer_context_block(
                     "marketing context unavailable for customer=%s: %s", customer_id, exc
                 )
                 marketing = None
+
+            # On its own too: the table is new, so a lagging API deploy only
+            # drops these lines.
+            try:
+                facts_stmt = select(CustomerFacts).where(
+                    col(CustomerFacts.customer_id) == customer.id,
+                    col(CustomerFacts.deleted).is_(False),
+                )
+                facts = list((await session.exec(facts_stmt)).scalars().all())  # type: ignore[attr-defined]
+            except Exception as exc:  # noqa: BLE001
+                logger.warning(
+                    "remembered facts unavailable for customer=%s: %s", customer_id, exc
+                )
+                facts = []
     except Exception as exc:
         logger.warning("build_customer_context_block failed for customer=%s: %s", customer_id, exc)
         return ""
 
-    return render_customer_context(customer, applied_names, catalog_rows, marketing)
+    return render_customer_context(customer, applied_names, catalog_rows, marketing, facts)
 
 
 def render_customer_context(
@@ -206,6 +265,7 @@ def render_customer_context(
     applied_names: list[str],
     catalog_rows: list[tuple[Any, ...]],
     marketing: CustomerMarketingStates | None,
+    facts: list[CustomerFacts] | None = None,
 ) -> str:
     """The block itself, from rows already read. `catalog_rows` are
     (name, emoji, description, triggers_handoff, notifies_team, created_at),
@@ -223,6 +283,7 @@ def render_customer_context(
     lines.append(f"Profile summary: {_safe(customer.profile_summary, limit=MAX_SUMMARY_LEN) or '—'}")
     if customer.notes and customer.notes.strip():
         lines.append(f"Staff notes: {_safe(customer.notes, limit=MAX_NOTES_LEN)}")
+    lines.extend(_fact_lines(facts or []))
     lines.extend(_saved_field_lines(customer.metadata_))
     lines.extend(_marketing_lines(marketing))
     lines.append("")

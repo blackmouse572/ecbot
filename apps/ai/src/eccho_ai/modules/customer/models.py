@@ -39,6 +39,21 @@ class ClassifierToolCall(BaseModel):
     ts: str = Field(..., description="ISO-8601 timestamp.")
 
 
+FactKind = Literal["ALLERGY_DIET", "PREFERENCE", "COMPANION", "CONTACT", "OTHER"]
+
+
+class ClassifierFact(BaseModel):
+    """A fact the shop remembers about the customer ("Ghi nhớ")."""
+
+    id: str
+    kind: FactKind = "OTHER"
+    text: str
+    locked: bool = Field(
+        default=False,
+        description="Staff wrote or edited it: the classifier never changes it.",
+    )
+
+
 class ClassifyRequest(BaseModel):
     customer_id: str
     conversation_id: str
@@ -76,6 +91,14 @@ class ClassifyRequest(BaseModel):
     tool_calls: list[ClassifierToolCall] = Field(
         default_factory=list,
         description="Oldest-first tool calls that succeeded in this conversation.",
+    )
+    current_facts: list[ClassifierFact] = Field(
+        default_factory=list,
+        description="The facts the shop remembers about the customer now.",
+    )
+    removed_facts: list[str] = Field(
+        default_factory=list,
+        description="Texts of facts staff deleted: never add them back.",
     )
 
 
@@ -137,6 +160,32 @@ class UnansweredQuestion(BaseModel):
     )
 
 
+class FactChange(BaseModel):
+    """One change to what the shop remembers about the customer."""
+
+    action: Literal["add", "update", "remove"]
+    fact_id: str = Field(
+        default="", description="update/remove: the id of the current fact."
+    )
+    kind: FactKind = Field(
+        default="OTHER",
+        description=(
+            '"ALLERGY_DIET": allergy, diet, food they never eat. '
+            '"PREFERENCE": taste, seating, size, style they like. '
+            '"COMPANION": who they come with or buy for. '
+            '"CONTACT": how to reach or address them. '
+            '"OTHER": any other lasting fact.'
+        ),
+    )
+    text: str = Field(
+        default="",
+        description="add/update: the fact as one short line in the customer's language.",
+    )
+    message_index: int = Field(
+        ..., description="The #number of the customer message it comes from."
+    )
+
+
 class ClassifyResponse(BaseModel):
     """Schema bound to LangChain's `with_structured_output` for the LLM."""
 
@@ -164,6 +213,10 @@ class ClassifyResponse(BaseModel):
         default_factory=list,
         description="Customer questions about the shop that the bot could not answer.",
     )
+    fact_changes: list[FactChange] = Field(
+        default_factory=list,
+        description="Changes to the lasting facts the shop remembers about the customer.",
+    )
     followup_hour: int | None = Field(
         default=None,
         description=(
@@ -181,7 +234,11 @@ class ClassifyResponse(BaseModel):
         return None
 
     @field_validator(
-        "marketing_signals", "purchases", "unanswered_questions", mode="before"
+        "marketing_signals",
+        "purchases",
+        "unanswered_questions",
+        "fact_changes",
+        mode="before",
     )
     @classmethod
     def _drop_malformed_items(cls, items: object, info: ValidationInfo) -> object:
@@ -193,6 +250,7 @@ class ClassifyResponse(BaseModel):
             "marketing_signals": MarketingSignal,
             "purchases": Purchase,
             "unanswered_questions": UnansweredQuestion,
+            "fact_changes": FactChange,
         }[info.field_name]
         kept = []
         for item in items:
