@@ -768,11 +768,13 @@ describe('ConversationService', () => {
             );
         });
 
-        it('also emails the team about the handoff', async () => {
-            const send = jest.fn().mockResolvedValue(undefined);
-            mockModuleRef.get.mockReturnValue({ send });
+        it('also emails the team, once the brief for staff is written', async () => {
+            const queue = jest.fn().mockResolvedValue(undefined);
+            mockModuleRef.get.mockReturnValue({ queue });
+            const handoffAt = new Date('2026-12-14T07:00:00.000Z');
             mockConversationRepository.updateEntity.mockResolvedValue({
                 id: 'conv-1',
+                handoffAt,
             });
             mockWorkspaceMemberRepository.findActiveByWorkspace.mockResolvedValue(
                 []
@@ -785,12 +787,43 @@ describe('ConversationService', () => {
                 'vi'
             );
 
-            expect(send).toHaveBeenCalledWith(
+            expect(queue).toHaveBeenCalledWith(
                 'conv-1',
+                `h${handoffAt.getTime()}`,
+                {
+                    workspaceId: 'workspace-1',
+                    reason: 'keyword_trigger',
+                    language: 'vi',
+                }
+            );
+            const [, patch] =
+                mockConversationRepository.updateEntity.mock.calls[0];
+            // A new handover gets its own brief.
+            expect(patch.handoffBrief).toBeNull();
+            mockModuleRef.get.mockReset();
+        });
+
+        it('keeps the brief staff read when a handover triggers again', async () => {
+            const queue = jest.fn().mockResolvedValue(undefined);
+            mockModuleRef.get.mockReturnValue({ queue });
+            mockConversationRepository.updateEntity.mockResolvedValue({
+                id: 'conv-1',
+                handoffAt: new Date(),
+            });
+            mockWorkspaceMemberRepository.findActiveByWorkspace.mockResolvedValue(
+                []
+            );
+
+            await service.triggerHandoff(
+                { id: 'conv-1', handoffAt: new Date() } as any,
                 'workspace-1',
-                'keyword_trigger',
+                'tag_trigger',
                 'vi'
             );
+
+            const [, patch] =
+                mockConversationRepository.updateEntity.mock.calls[0];
+            expect(patch).not.toHaveProperty('handoffBrief');
             mockModuleRef.get.mockReset();
         });
 

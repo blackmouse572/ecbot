@@ -31,6 +31,18 @@ export class EmailHandoffDto {
 
     @ApiProperty({
         required: false,
+        description:
+            'What staff read instead of the whole chat: what the customer wants, what they gave, what the bot promised, what nobody answered',
+    })
+    brief?: {
+        needs: string;
+        given: string;
+        promised: string;
+        unanswered: string[];
+    };
+
+    @ApiProperty({
+        required: false,
         example: 'vi',
         description: 'Language to write the email in; English otherwise',
     })

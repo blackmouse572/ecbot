@@ -10,6 +10,7 @@ import {
 } from '@app/modules/conversation/enums/message.enum';
 import { MessageRepository } from '@app/modules/conversation/repository/repositories/message.repository';
 import { ConversationService } from '@app/modules/conversation/services/conversation.service';
+import { HandoffBriefService } from '@app/modules/conversation/services/handoff-brief.service';
 import { CustomerService } from '@app/modules/customer/services/customer.service';
 import {
     Inject,
@@ -91,7 +92,9 @@ export class WidgetChatService {
         private readonly attribution: TrackedLinkAttributionService,
         @Optional()
         @Inject(AI_USAGE_METER)
-        private readonly meter?: AiUsageMeter
+        private readonly meter?: AiUsageMeter,
+        @Optional()
+        private readonly briefs?: HandoffBriefService
     ) {}
 
     async handleTurn(res: ExpressResponse, turn: IWidgetTurn): Promise<void> {
@@ -221,6 +224,10 @@ export class WidgetChatService {
         // recorded for the inbox but the bot stays quiet. Their poll picks up
         // the operator's reply.
         if (!conversation.botEnabled) {
+            // While the visitor waits for staff, the brief staff read picks
+            // up what they asked, as on the other channels (never throws).
+            if (conversation.handoffAt)
+                await this.briefs?.queue(conversation.id, inbound.id);
             this.endStreamQuietly(res);
             return;
         }

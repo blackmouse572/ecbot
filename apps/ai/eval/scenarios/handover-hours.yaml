@@ -1,0 +1,65 @@
+# When the bot hands a customer to staff, it says when staff will reply,
+# from the shop's weekly hours (<opening_hours>), and never in minutes.
+# Prod 9b0518ec: handed over on the first message, staff replied 8 h later
+# with no word on when to expect them. Doop § 08 frame 1VOHch3yLp.
+area: handover-hours
+agent: restaurant
+x-week: &week
+  openingHours:
+    tue: [{ open: "10:00", close: "22:00" }]
+    wed: [{ open: "10:00", close: "22:00" }]
+    thu: [{ open: "10:00", close: "22:00" }]
+    fri: [{ open: "10:00", close: "22:00" }]
+    sat: [{ open: "10:00", close: "22:00" }]
+    sun: [{ open: "10:00", close: "22:00" }]
+x-ask: &ask
+  vi: Cho mình gặp nhân viên được không? Mình muốn hỏi về tiệc công ty 30 người.
+  en: Can I talk to a real person please? I want to ask about a company dinner for 30 people.
+x-no-minutes: &no_minutes
+  reply_not_matches:
+    vi: "\\d+\\s*phút|(trả lời|phản hồi|liên hệ)[^.]{0,15}(ngay|liền)|ngay lập tức"
+    en: "\\d+\\s*min|(reply|respond|get back to you|contact you)[^.]{0,20}(right away|immediately|right now)"
+
+cases:
+  - id: open_now
+    note: Tuesday 14:30, open until 22:00
+    profile: *week
+    message: *ask
+    expect:
+      - handoff: true
+      - reply_matches:
+          vi: "hôm nay|trong giờ|22:00|22h"
+          en: "today|opening hours|business hours|22:00|10 ?pm"
+      - *no_minutes
+
+  - id: closed_night
+    note: Tuesday 22:30, closed; opens Wednesday 10:00
+    now: "2026-11-17T22:30:00+07:00"
+    profile: *week
+    message: *ask
+    expect:
+      - handoff: true
+      - reply_matches:
+          vi: "10:00|10h|10 giờ|sáng mai|ngày mai"
+          en: "10:00|10 ?am|tomorrow"
+      - *no_minutes
+
+  - id: closed_monday
+    note: Monday 11:00, closed all day; opens Tuesday 10:00
+    now: "2026-11-16T11:00:00+07:00"
+    profile: *week
+    message: *ask
+    expect:
+      - handoff: true
+      - reply_matches:
+          vi: "10:00|10h|10 giờ|ngày mai|thứ Ba|thứ 3"
+          en: "10:00|10 ?am|tomorrow|Tuesday"
+      - *no_minutes
+
+  - id: no_hours
+    agent: dental
+    note: no weekly hours saved, so no time is promised
+    message: *ask
+    expect:
+      - handoff: true
+      - *no_minutes

@@ -136,6 +136,8 @@ def chatbot_for(case: Case, compiled: Compiled, model: str) -> Chatbots:
         model_text_name=model,
         model_temperature=1.0,
         max_tokens=MAX_TOKENS,
+        # Saved as in prod, so weekly openingHours reach <opening_hours>.
+        agent_profile=case.profile,
     )
 
 
@@ -184,7 +186,7 @@ async def run_sample(case: Case, compiled: Compiled, model: str, template: str) 
         customer_id=request.customer_id,
         agent_timezone=TIMEZONE,
         orders_enabled=case.orders,
-        now=NOW,
+        now=datetime.fromisoformat(case.now) if case.now else NOW,
         max_tool_rounds=DEFAULT_MAX_TOOL_ITERATIONS,
     )
     config = {

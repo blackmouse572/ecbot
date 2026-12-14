@@ -22,7 +22,9 @@ import {
     CONVERSATION_MEMORY_MAX_ATTEMPTS,
     CONVERSATION_MEMORY_QUEUE,
     CONVERSATION_MEMORY_SUMMARIZE_MAX_MESSAGES,
+    ENUM_CONVERSATION_MEMORY_PROCESS,
 } from '../constants/conversation-memory.constant';
+import { HandoffBriefService } from '@app/modules/conversation/services/handoff-brief.service';
 import { ConversationMemoryTaskDto } from '../dtos/conversation-memory.task.dto';
 import { ConversationMemoryService } from './conversation-memory.service';
 import { toolNotesText } from '../utils/tool-note.util';
@@ -43,6 +45,7 @@ export class ConversationMemoryTaskService {
         private readonly messageRepository: MessageRepository,
         private readonly chatbotAIService: ChatbotAIService,
         private readonly memory: ConversationMemoryService,
+        private readonly briefs: HandoffBriefService,
         @Optional()
         @Inject(AI_USAGE_METER)
         private readonly meter?: AiUsageMeter
@@ -52,6 +55,10 @@ export class ConversationMemoryTaskService {
         dto: ConversationMemoryTaskDto,
         retryCount: number
     ): Promise<void> {
+        // The handover brief shares this queue; it never retries.
+        if (dto.jobName === ENUM_CONVERSATION_MEMORY_PROCESS.HANDOFF_BRIEF) {
+            return this.briefs.handle(dto);
+        }
         try {
             await this.summarize(dto);
         } catch (err) {
@@ -75,6 +82,7 @@ export class ConversationMemoryTaskService {
     }
 
     private async summarize(dto: ConversationMemoryTaskDto): Promise<void> {
+        if (!dto.untilMessageId) return;
         const conversation =
             await this.conversationRepository.findOneById<ConversationEntity>(
                 dto.conversationId,

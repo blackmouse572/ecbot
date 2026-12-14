@@ -53,6 +53,9 @@ class Case:
     # visitor with no Customer yet; test: the dashboard test chat (no
     # conversation either). The last two see the tag catalog alone.
     chat: str = "live"
+    # ISO time of the turn when the case needs one other than the default
+    # (harness NOW), e.g. after closing time.
+    now: str | None = None
 
     @property
     def key(self) -> str:
@@ -131,6 +134,7 @@ def load_cases(directory: Path = SCENARIOS_DIR) -> list[Case]:
                         note=raw.get("note", ""),
                         tool_results=raw.get("tool_results", {}),
                         chat=raw.get("chat", "live"),
+                        now=raw.get("now"),
                     )
                 )
     keys = [c.key for c in cases]

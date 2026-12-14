@@ -673,6 +673,7 @@ export class AwsSESProvider implements IEmailService {
             reason,
             tagName,
             conversationUrl,
+            brief,
         }: EmailHandoffDto
     ): Promise<boolean> {
         try {
@@ -690,6 +691,8 @@ export class AwsSESProvider implements IEmailService {
                     reason,
                     tagName: tagName ?? '',
                     conversationUrl: `${this.homeUrl}${conversationUrl}`,
+                    // The SES template lives in AWS: `{{#if brief}}` shows it.
+                    ...(brief ? { brief } : {}),
                 },
             });
             return true;

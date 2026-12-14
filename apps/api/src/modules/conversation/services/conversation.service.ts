@@ -1,4 +1,5 @@
 import { HandoffEmailService } from './handoff-email.service';
+import { HandoffBriefService } from './handoff-brief.service';
 import { ENUM_ACTIVITY_ACTION } from '@app/modules/activity/enums/activity.enum';
 import { ActivityService } from '@app/modules/activity/services/activity.service';
 import { ENUM_POLICY_SUBJECT } from '@app/modules/policy/enums/policy.enum';
@@ -88,6 +89,10 @@ export class ConversationService implements IConversationService {
 
     private get handoffEmail(): HandoffEmailService | undefined {
         return this.moduleRef.get(HandoffEmailService, { strict: false });
+    }
+
+    private get briefs(): HandoffBriefService | undefined {
+        return this.moduleRef.get(HandoffBriefService, { strict: false });
     }
 
     /** Lives in the platform module, which imports this one. */
@@ -283,6 +288,7 @@ export class ConversationService implements IConversationService {
             botEnabled: true,
             handoffAt: null,
             handoffReason: null,
+            handoffBrief: null,
             fallbackCount: 0,
         };
 
@@ -372,6 +378,7 @@ export class ConversationService implements IConversationService {
             // Re-enabling the bot — clear handoff state, resume with existing context
             updateData.handoffAt = null;
             updateData.handoffReason = null;
+            updateData.handoffBrief = null;
             updateData.fallbackCount = 0;
 
             // Reseed-on-resume (#140): an operator manually returning a
@@ -776,6 +783,9 @@ export class ConversationService implements IConversationService {
                 botEnabled: false,
                 handoffAt: new Date(),
                 handoffReason: reason,
+                // A new handover gets its own brief. A repeat trigger keeps
+                // the one staff read until the refresh replaces it.
+                ...(firstEpisode ? { handoffBrief: null } : {}),
             }
         );
 
@@ -814,15 +824,17 @@ export class ConversationService implements IConversationService {
             reason,
             language
         );
-        // And email the owner and whoever can see conversations. Not awaited:
-        // the customer's handoff reply must not wait on email lookups (send
-        // never rejects).
-        void this.handoffEmail?.send(
-            conversation.id,
+        // And email the owner and whoever can see conversations, once the
+        // brief staff read instead of the whole chat is written. Only the
+        // enqueue is awaited (Cloud Run throttles work left after the
+        // response); it never rejects.
+        const handoffAt =
+            (updated as ConversationEntity).handoffAt ?? new Date();
+        await this.briefs?.queue(conversation.id, `h${handoffAt.getTime()}`, {
             workspaceId,
             reason,
-            language
-        );
+            language,
+        });
 
         return updated;
     }

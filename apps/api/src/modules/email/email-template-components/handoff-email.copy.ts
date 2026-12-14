@@ -10,6 +10,14 @@ export interface IHandoffEmailCopy {
     why: (workspaceName: string) => string;
     support: string;
     signOff: string;
+    /** Row labels of the brief staff read instead of the whole chat. */
+    brief: {
+        needs: string;
+        given: string;
+        promised: string;
+        unanswered: string;
+        note: string;
+    };
     /** A notify-only tag (#288): the assistant keeps the conversation. */
     notice: {
         subject: (chatbotName: string, tagName: string) => string;
@@ -56,6 +64,13 @@ const COPY: Record<
             `You get this email because you can see conversations in ${workspaceName}.`,
         support: 'Questions? Write to',
         signOff: `The ${homeName} team`,
+        brief: {
+            needs: 'The customer needs',
+            given: 'Already given',
+            promised: 'The assistant promised',
+            unanswered: 'Not answered yet',
+            note: 'Summary written by AI from the latest messages. Open the conversation for the whole chat.',
+        },
         notice: {
             subject: (chatbotName, tagName) =>
                 `${chatbotName} tagged a customer "${tagName}"`,
@@ -77,6 +92,13 @@ const COPY: Record<
             `Bạn nhận được email này vì bạn có quyền xem hội thoại trong ${workspaceName}.`,
         support: 'Cần hỗ trợ? Hãy gửi email tới',
         signOff: `Đội ngũ ${homeName}`,
+        brief: {
+            needs: 'Khách cần',
+            given: 'Khách đã cho biết',
+            promised: 'Trợ lý đã hứa',
+            unanswered: 'Chưa ai trả lời',
+            note: 'Tóm tắt do AI viết từ các tin nhắn gần nhất. Mở hội thoại để xem đầy đủ.',
+        },
         notice: {
             subject: (chatbotName, tagName) =>
                 `${chatbotName} đã gắn thẻ "${tagName}" cho một khách hàng`,

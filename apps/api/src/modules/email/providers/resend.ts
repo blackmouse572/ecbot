@@ -370,6 +370,7 @@ export class ResendProvider implements IEmailService {
             tagName,
             conversationUrl,
             language,
+            brief,
         }: EmailHandoffDto
     ): Promise<boolean> {
         const copy = handoffEmailCopy(language, this.homeName);
@@ -390,6 +391,7 @@ export class ResendProvider implements IEmailService {
                 homeUrl: this.homeUrl,
                 homeName: this.homeName,
                 language,
+                brief,
             },
             subject
         );

@@ -16,6 +16,7 @@ import {
     AI_STREAM_IDLE_TIMEOUT_MS,
     CONVERSATION_MEMORY_HTTP_TIMEOUT_MS,
     PROMISE_CHECK_HTTP_TIMEOUT_MS,
+    HANDOVER_BRIEF_HTTP_TIMEOUT_MS,
 } from '../constants/chatbot-ai.constant';
 import {
     REPLY_ROUTING,
@@ -121,6 +122,27 @@ export interface AIPromiseCheck {
     unbackedAction: boolean;
     /** The honest line to send next, in the reply's language ("" for none). */
     correction: string;
+    usage?: TokenUsageDelta;
+    model?: string;
+}
+
+/** The chat apps/ai writes a handover brief from. */
+export interface AIHandoverBriefParams {
+    /** Staff language: the agent's primary language. */
+    language?: string;
+    reason?: string;
+    /** Newest messages, oldest first. */
+    messages: { role: 'customer' | 'bot' | 'staff' | 'note'; text: string }[];
+}
+
+export interface AIHandoverBrief {
+    /** Null when apps/ai could not write one. */
+    brief: {
+        needs: string;
+        given: string;
+        promised: string;
+        unanswered: string[];
+    } | null;
     usage?: TokenUsageDelta;
     model?: string;
 }
@@ -256,6 +278,27 @@ export class ChatbotAIService {
             unbackedStaff: data.unbacked_staff,
             unbackedAction: data.unbacked_action,
             correction: data.correction,
+            usage: parseWireTokenUsage(data.usage) ?? undefined,
+            model: data.model,
+        };
+    }
+
+    async writeHandoverBrief(
+        params: AIHandoverBriefParams
+    ): Promise<AIHandoverBrief> {
+        const response = await this.httpService.axiosRef.post<{
+            data: {
+                brief: AIHandoverBrief['brief'];
+                usage?: unknown;
+                model?: string;
+            };
+        }>(`${this.aiBackendUrl}/api/chat/handover-brief`, params, {
+            headers: await this.buildHeaders(),
+            timeout: HANDOVER_BRIEF_HTTP_TIMEOUT_MS,
+        });
+        const data = response.data.data;
+        return {
+            brief: data.brief,
             usage: parseWireTokenUsage(data.usage) ?? undefined,
             model: data.model,
         };

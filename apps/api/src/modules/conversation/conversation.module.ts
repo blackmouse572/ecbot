@@ -14,6 +14,7 @@ import { MessageMediaService } from './services/message-media.service';
 import { AwsModule } from '@app/modules/aws/aws.module';
 import { CloudTasksQueueModule } from '@app/worker/cloud-tasks-queue.module';
 import { HandoffEmailService } from './services/handoff-email.service';
+import { HandoffBriefService } from './services/handoff-brief.service';
 import { ConversationActivityPruneScheduler } from './schedulers/conversation-activity-prune.scheduler';
 
 @Module({
@@ -32,6 +33,7 @@ import { ConversationActivityPruneScheduler } from './schedulers/conversation-ac
     ],
     providers: [
         HandoffEmailService,
+        HandoffBriefService,
         ConversationService,
         ConversationMessagingService,
         MessageMediaService,
@@ -39,6 +41,7 @@ import { ConversationActivityPruneScheduler } from './schedulers/conversation-ac
     ],
     exports: [
         ConversationService,
+        HandoffBriefService,
         ConversationMessagingService,
         MessageMediaService,
         ConversationRepositoryModule,

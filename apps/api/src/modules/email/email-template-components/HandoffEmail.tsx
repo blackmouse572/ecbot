@@ -4,6 +4,7 @@ import EmailButton from './EmailButton';
 import EmailLayout from './EmailLayout';
 import { EMAIL_BODY, EMAIL_MUTED } from './email-text.styles';
 import { handoffEmailCopy } from './handoff-email.copy';
+import { EMAIL_THEME as T } from './email-theme';
 
 interface HandoffEmailProps {
     chatbotName: string;
@@ -15,6 +16,13 @@ interface HandoffEmailProps {
     homeUrl: string;
     homeName: string;
     language?: string;
+    /** What staff read instead of the whole chat (handoffs only). */
+    brief?: {
+        needs: string;
+        given: string;
+        promised: string;
+        unanswered: string[];
+    };
 }
 
 /**
@@ -31,6 +39,7 @@ const HandoffEmail: React.FC<HandoffEmailProps> = ({
     homeUrl,
     homeName,
     language,
+    brief,
 }) => {
     const copy = handoffEmailCopy(language, homeName);
     // A notify-only tag (#288): no handoff, the assistant keeps replying.
@@ -64,6 +73,7 @@ const HandoffEmail: React.FC<HandoffEmailProps> = ({
                         {summary}
                     </Text>
                     <Text style={EMAIL_BODY}>{copy.paused}</Text>
+                    {brief && <BriefRows brief={brief} copy={copy} />}
                 </>
             )}
             <div style={{ margin: '24px 0' }}>
@@ -71,6 +81,52 @@ const HandoffEmail: React.FC<HandoffEmailProps> = ({
             </div>
             <Text style={EMAIL_MUTED}>{copy.why(workspaceName)}</Text>
         </EmailLayout>
+    );
+};
+
+const LABEL: React.CSSProperties = {
+    ...EMAIL_MUTED,
+    margin: '0 0 2px',
+};
+
+/** One labelled line per part of the brief; empty parts are left out. */
+const BriefRows: React.FC<{
+    brief: NonNullable<HandoffEmailProps['brief']>;
+    copy: ReturnType<typeof handoffEmailCopy>;
+}> = ({ brief, copy }) => {
+    const rows = [
+        [copy.brief.needs, brief.needs],
+        [copy.brief.given, brief.given],
+        [copy.brief.promised, brief.promised],
+        [copy.brief.unanswered, brief.unanswered.join('\n')],
+    ].filter(([, value]) => value);
+    return (
+        <div
+            style={{
+                border: `1px solid ${T.borderBase}`,
+                borderRadius: T.radius,
+                padding: '4px 16px',
+                margin: '16px 0 0',
+            }}
+        >
+            {rows.map(([label, value]) => (
+                <div key={label} style={{ padding: '10px 0' }}>
+                    <Text style={LABEL}>{label}</Text>
+                    <Text
+                        style={{
+                            ...EMAIL_BODY,
+                            margin: 0,
+                            whiteSpace: 'pre-line',
+                        }}
+                    >
+                        {value}
+                    </Text>
+                </div>
+            ))}
+            <Text style={{ ...EMAIL_MUTED, margin: '4px 0 10px' }}>
+                {copy.brief.note}
+            </Text>
+        </div>
     );
 };
 
