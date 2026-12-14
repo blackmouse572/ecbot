@@ -3,7 +3,8 @@ import type { AccountListResponseDto } from "@repo/client";
 
 type AccountType = AccountListResponseDto["type"];
 
-export type OAuthPlatform = "FACEBOOK_ACCOUNT" | "ZALO_ACCOUNT" | "INSTAGRAM_ACCOUNT";
+export type OAuthPlatform =
+  "FACEBOOK_ACCOUNT" | "ZALO_ACCOUNT" | "INSTAGRAM_ACCOUNT";
 
 /** How the channels question connects each channel choice to a real account. */
 export type ChannelConnect =

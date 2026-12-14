@@ -7,7 +7,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const exchange = vi.fn();
 vi.mock("@repo/client", () => ({
-  authPublicControllerImpersonateExchangeV1: (...a: unknown[]) => exchange(...a),
+  authPublicControllerImpersonateExchangeV1: (...a: unknown[]) =>
+    exchange(...a),
 }));
 const replaceState = vi.fn();
 const replace = vi.fn();

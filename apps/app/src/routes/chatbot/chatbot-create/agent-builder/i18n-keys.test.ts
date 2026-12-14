@@ -7,12 +7,27 @@ const en = resources.en.translation;
 const vi = resources.vi.translation;
 
 const lookup = (dict: unknown, key: string) =>
-  key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], dict);
+  key
+    .split(".")
+    .reduce<unknown>(
+      (node, part) => (node as Record<string, unknown> | undefined)?.[part],
+      dict,
+    );
 
-const KEYS = [...allTranslationKeys(), ...BUILDER_UI_KEYS, "actions.skip", "actions.next", "actions.close", "actions.edit"];
+const KEYS = [
+  ...allTranslationKeys(),
+  ...BUILDER_UI_KEYS,
+  "actions.skip",
+  "actions.next",
+  "actions.close",
+  "actions.edit",
+];
 
 describe("agent builder translations", () => {
-  it.each([["en", en], ["vi", vi]] as const)("%s has every key the builder uses", (_lang, dict) => {
+  it.each([
+    ["en", en],
+    ["vi", vi],
+  ] as const)("%s has every key the builder uses", (_lang, dict) => {
     expect(KEYS.filter((k) => typeof lookup(dict, k) !== "string")).toEqual([]);
   });
 
@@ -25,7 +40,11 @@ describe("agent builder translations", () => {
   });
 
   it("never uses an em dash", () => {
-    expect(JSON.stringify((en as Record<string, unknown>).agentBuilder)).not.toContain("—");
-    expect(JSON.stringify((vi as Record<string, unknown>).agentBuilder)).not.toContain("—");
+    expect(
+      JSON.stringify((en as Record<string, unknown>).agentBuilder),
+    ).not.toContain("—");
+    expect(
+      JSON.stringify((vi as Record<string, unknown>).agentBuilder),
+    ).not.toContain("—");
   });
 });

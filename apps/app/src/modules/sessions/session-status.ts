@@ -19,4 +19,5 @@ export const isSessionStatus = (v: string): v is SessionStatus =>
   (SESSION_STATUSES as readonly string[]).includes(v);
 
 // Only an active session can be revoked; a revoked one is already terminal.
-export const canRevoke = (status: SessionStatus): boolean => status === "ACTIVE";
+export const canRevoke = (status: SessionStatus): boolean =>
+  status === "ACTIVE";

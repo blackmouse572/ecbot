@@ -5,7 +5,8 @@ import { agentDisplayName } from "./agent-display-name";
 
 // A minimal real-interpolating `t`, standing in for react-i18next's, so the
 // fallback text ("your agent") is actually observable rather than a raw key.
-const t = ((key: string) => (key === "agentBuilder.ui.yourAgent" ? "your agent" : key)) as TFunction;
+const t = ((key: string) =>
+  key === "agentBuilder.ui.yourAgent" ? "your agent" : key) as TFunction;
 
 describe("agentDisplayName", () => {
   it("uses the agent's own name once it is set", () => {

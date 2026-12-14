@@ -38,7 +38,9 @@ describe("AccountList", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /actions.linkAccount/ }));
+    fireEvent.click(
+      screen.getByRole("button", { name: /actions.linkAccount/ }),
+    );
 
     expect(screen.getByText("link-drawer")).toBeInTheDocument();
   });

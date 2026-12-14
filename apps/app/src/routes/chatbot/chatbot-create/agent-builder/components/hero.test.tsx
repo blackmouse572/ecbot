@@ -8,22 +8,29 @@ vi.mock("react-i18next", () => ({
 
 import { Hero } from "./hero";
 
-const renderHero = (loading: boolean) => render(<Hero loading={loading} onDescribe={vi.fn()} onTemplate={vi.fn()} />);
+const renderHero = (loading: boolean) =>
+  render(<Hero loading={loading} onDescribe={vi.fn()} onTemplate={vi.fn()} />);
 
 describe("Hero", () => {
   it("lets the ScrollArea's inner wrapper fill the height so the hero can center", () => {
     renderHero(false);
-    const viewport = screen.getByRole("heading", { name: "agentBuilder.ui.heroTitle" }).closest('[data-slot="scroll-area-viewport"]');
+    const viewport = screen
+      .getByRole("heading", { name: "agentBuilder.ui.heroTitle" })
+      .closest('[data-slot="scroll-area-viewport"]');
     expect(viewport).toHaveClass("[&>div]:!h-full");
   });
 
   it("disables the template cards while a suggestion is loading", () => {
     renderHero(true);
-    expect(screen.getByRole("button", { name: "agentBuilder.types.beauty" })).toBeDisabled();
+    expect(
+      screen.getByRole("button", { name: "agentBuilder.types.beauty" }),
+    ).toBeDisabled();
   });
 
   it("enables the template cards otherwise", () => {
     renderHero(false);
-    expect(screen.getByRole("button", { name: "agentBuilder.types.beauty" })).toBeEnabled();
+    expect(
+      screen.getByRole("button", { name: "agentBuilder.types.beauty" }),
+    ).toBeEnabled();
   });
 });

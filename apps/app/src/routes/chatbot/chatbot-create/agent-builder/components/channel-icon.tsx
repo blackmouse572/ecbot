@@ -15,5 +15,7 @@ const CHANNEL_ICON_SRC: Partial<Record<ChannelId, string>> = {
 export function channelIcon(value: string) {
   const src = CHANNEL_ICON_SRC[value as ChannelId];
   // Decorative logo: alt="" is intentional, the choice label text sits next to it.
-  return src ? <img src={src} alt="" aria-hidden width={16} height={16} /> : undefined;
+  return src ? (
+    <img src={src} alt="" aria-hidden width={16} height={16} />
+  ) : undefined;
 }

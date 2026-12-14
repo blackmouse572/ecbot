@@ -12,23 +12,20 @@ export const useImpersonation = () => useAtomValue(impersonationAtom);
 export const useEndImpersonation = () => {
   const [session, setSession] = useAtom(impersonationAtom);
 
-  return useCallback(
-    async (): Promise<void> => {
-      try {
-        // No body: the server derives the end reason itself.
-        await authSharedControllerImpersonateEndV1({ throwOnError: false });
-      } catch {
-        /* best-effort — the impersonation token may already be dead */
-      }
-      const targetId = session?.user?.id;
-      setSession(RESET);
-      // Without an admin URL there is no admin page to return to: go home.
-      window.location.replace(
-        ADMIN_URL ? `${ADMIN_URL}/users/${targetId ?? ""}` : "/",
-      );
-    },
-    [session, setSession],
-  );
+  return useCallback(async (): Promise<void> => {
+    try {
+      // No body: the server derives the end reason itself.
+      await authSharedControllerImpersonateEndV1({ throwOnError: false });
+    } catch {
+      /* best-effort — the impersonation token may already be dead */
+    }
+    const targetId = session?.user?.id;
+    setSession(RESET);
+    // Without an admin URL there is no admin page to return to: go home.
+    window.location.replace(
+      ADMIN_URL ? `${ADMIN_URL}/users/${targetId ?? ""}` : "/",
+    );
+  }, [session, setSession]);
 };
 
 const RETRY_MS = 10_000;
@@ -86,7 +83,7 @@ export const useImpersonationRefresh = () => {
       if (cancelled) return;
 
       const data = (res?.data as A | undefined)?.data as
-        { accessToken: string; expiresIn: number; sessionEndsAt?: number }
+        | { accessToken: string; expiresIn: number; sessionEndsAt?: number }
         | undefined;
       if (data?.accessToken) {
         setSession((prev) =>

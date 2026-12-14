@@ -26,7 +26,10 @@ describe("registerAuthRequestInterceptor", () => {
     getDefaultStore().set(tokenAtom, "my-token");
     registerAuthRequestInterceptor();
 
-    const config = getRegisteredHandler()({ url: "/api/v1/user/me", headers: {} });
+    const config = getRegisteredHandler()({
+      url: "/api/v1/user/me",
+      headers: {},
+    });
 
     expect(config.headers.Authorization).toBe("Bearer my-token");
   });
@@ -41,7 +44,10 @@ describe("registerAuthRequestInterceptor", () => {
     });
     registerAuthRequestInterceptor();
 
-    const config = getRegisteredHandler()({ url: "/api/v1/user/me", headers: {} });
+    const config = getRegisteredHandler()({
+      url: "/api/v1/user/me",
+      headers: {},
+    });
 
     expect(config.headers.Authorization).toBe("Bearer imp-token");
   });
@@ -56,7 +62,10 @@ describe("registerAuthRequestInterceptor", () => {
     });
     registerAuthRequestInterceptor();
 
-    const config = getRegisteredHandler()({ url: "/api/v1/user/me", headers: {} });
+    const config = getRegisteredHandler()({
+      url: "/api/v1/user/me",
+      headers: {},
+    });
 
     expect(config.headers.Authorization).toBe("Bearer my-token");
   });
@@ -64,7 +73,10 @@ describe("registerAuthRequestInterceptor", () => {
   it("leaves Authorization unset when there is no token", () => {
     registerAuthRequestInterceptor();
 
-    const config = getRegisteredHandler()({ url: "/api/v1/user/me", headers: {} });
+    const config = getRegisteredHandler()({
+      url: "/api/v1/user/me",
+      headers: {},
+    });
 
     expect(config.headers.Authorization).toBeUndefined();
   });
