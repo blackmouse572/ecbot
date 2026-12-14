@@ -25,6 +25,7 @@ export const BUILT_IN_TOOL_KINDS: Record<string, ToolKind> = {
   set_customer_field: "customer",
   update_customer_profile: "customer",
   set_marketing_permission: "customer",
+  // Retired: kept so traces recorded before then still read well.
   record_order: "customer",
   apply_customer_tag: "tag",
   remove_customer_tag: "tag",

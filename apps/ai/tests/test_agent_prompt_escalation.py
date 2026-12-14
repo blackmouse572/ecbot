@@ -91,12 +91,8 @@ def test_unsure_handoff_is_made_in_the_same_reply():
     assert "Never say you will check with, pass something to, or have the team confirm" in block
 
 
-def test_recording_an_order_does_not_count_as_placing_it():
-    # #498: record_order only notes a pending order for staff, so a confirmed
-    # order with no real order tool must still be handed over.
-    block = " ".join(_escalation_block().split())
-    assert "record_order is not an order tool" in block
-    start = AGENT_MD.index("<orders>")
-    orders = " ".join(AGENT_MD[start : AGENT_MD.index("</orders>", start)].split())
-    assert "clearly says yes to an order you read back" in orders
-    assert "never tell the customer the order is placed" in orders
+def test_the_prompt_no_longer_offers_a_tool_to_note_orders():
+    # Sales closed in chat are read afterwards by the classifier
+    # (chat_purchase); the bot itself never notes them.
+    assert "record_order" not in AGENT_MD
+    assert "<orders>" not in AGENT_MD
