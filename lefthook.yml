@@ -62,3 +62,6 @@ pre-push:
         base=origin/main
         git rev-parse --verify -q "$base" >/dev/null || base=HEAD~1
         pnpm exec turbo run check-types --filter="...[$base]" --output-logs=errors-only
+    # Warns, never blocks: a feat branch with no "Có gì mới" entry.
+    - name: changelog reminder
+      run: node scripts/hooks/changelog-reminder.mjs

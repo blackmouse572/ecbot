@@ -3,8 +3,7 @@ import type { ChangelogEntry, ChangelogText } from "./types";
 /**
  * Reads one changelog file: `date`, `kind` and an optional `route` in the
  * front matter, then a `## vi` and a `## en` section, each with a `### title`,
- * the body and, when there is a route, a `[link label]` line. No imports, so
- * the CI script that writes entries can run it with Node to check its output.
+ * the body and, when there is a route, a `[link label]` line.
  */
 export function parseEntry(id: string, source: string): ChangelogEntry {
   const match = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(source.trim());

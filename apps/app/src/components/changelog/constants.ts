@@ -8,7 +8,7 @@ const files = import.meta.glob<string>("./entries/*.md", {
 
 /**
  * What's new, newest first: one markdown file per update in `entries/`.
- * The Changelog workflow writes the file into each user-facing feat PR.
+ * Agents add the file in the feature's PR (skill: changelog-entry).
  */
 export const CHANGELOG = Object.entries(files)
   .map(([path, source]) =>
