@@ -7185,6 +7185,12 @@ export type CustomerDataExportResponseDto = {
         [key: string]: unknown;
     }>;
     /**
+     * Facts the shop remembers about the customer (Ghi nhớ), including deleted ones
+     */
+    facts: Array<{
+        [key: string]: unknown;
+    }>;
+    /**
      * Tool calls the agent made in these conversations
      */
     toolInvocations: Array<{
@@ -7432,6 +7438,25 @@ export type CustomerProductReactionUpdateRequestDto = {
      */
     until: string;
     reason: string;
+};
+
+export type CustomerFactGetResponseDto = {
+    id: string;
+    kind: 'ALLERGY_DIET' | 'PREFERENCE' | 'COMPANION' | 'CONTACT' | 'OTHER';
+    text: string;
+    source: 'CLASSIFIER' | 'STAFF';
+    createdAt: string;
+    updatedAt?: string | null;
+};
+
+export type CustomerFactCreateRequestDto = {
+    kind: 'ALLERGY_DIET' | 'PREFERENCE' | 'COMPANION' | 'CONTACT' | 'OTHER';
+    text: string;
+};
+
+export type CustomerFactUpdateRequestDto = {
+    kind?: 'ALLERGY_DIET' | 'PREFERENCE' | 'COMPANION' | 'CONTACT' | 'OTHER';
+    text?: string;
 };
 
 export type CustomerTagAssignmentGetResponseDto = {
@@ -37605,6 +37630,313 @@ export type CustomerProductReactionWorkspaceControllerUpdateV1Responses = {
 };
 
 export type CustomerProductReactionWorkspaceControllerUpdateV1Response = CustomerProductReactionWorkspaceControllerUpdateV1Responses[keyof CustomerProductReactionWorkspaceControllerUpdateV1Responses];
+
+export type CustomerFactWorkspaceControllerListV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        id: string;
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/customers/{id}/facts';
+};
+
+export type CustomerFactWorkspaceControllerListV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type CustomerFactWorkspaceControllerListV1Error = CustomerFactWorkspaceControllerListV1Errors[keyof CustomerFactWorkspaceControllerListV1Errors];
+
+export type CustomerFactWorkspaceControllerListV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: CustomerFactGetResponseDto;
+    };
+};
+
+export type CustomerFactWorkspaceControllerListV1Response = CustomerFactWorkspaceControllerListV1Responses[keyof CustomerFactWorkspaceControllerListV1Responses];
+
+export type CustomerFactWorkspaceControllerCreateV1Data = {
+    body: CustomerFactCreateRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        id: string;
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/customers/{id}/facts';
+};
+
+export type CustomerFactWorkspaceControllerCreateV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type CustomerFactWorkspaceControllerCreateV1Error = CustomerFactWorkspaceControllerCreateV1Errors[keyof CustomerFactWorkspaceControllerCreateV1Errors];
+
+export type CustomerFactWorkspaceControllerCreateV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: CustomerFactGetResponseDto;
+    };
+};
+
+export type CustomerFactWorkspaceControllerCreateV1Response = CustomerFactWorkspaceControllerCreateV1Responses[keyof CustomerFactWorkspaceControllerCreateV1Responses];
+
+export type CustomerFactWorkspaceControllerRemoveV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        id: string;
+        factId: string;
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/customers/{id}/facts/{factId}';
+};
+
+export type CustomerFactWorkspaceControllerRemoveV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type CustomerFactWorkspaceControllerRemoveV1Error = CustomerFactWorkspaceControllerRemoveV1Errors[keyof CustomerFactWorkspaceControllerRemoveV1Errors];
+
+export type CustomerFactWorkspaceControllerRemoveV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type CustomerFactWorkspaceControllerRemoveV1Response = CustomerFactWorkspaceControllerRemoveV1Responses[keyof CustomerFactWorkspaceControllerRemoveV1Responses];
+
+export type CustomerFactWorkspaceControllerUpdateV1Data = {
+    body: CustomerFactUpdateRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        id: string;
+        factId: string;
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/customers/{id}/facts/{factId}';
+};
+
+export type CustomerFactWorkspaceControllerUpdateV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type CustomerFactWorkspaceControllerUpdateV1Error = CustomerFactWorkspaceControllerUpdateV1Errors[keyof CustomerFactWorkspaceControllerUpdateV1Errors];
+
+export type CustomerFactWorkspaceControllerUpdateV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: CustomerFactGetResponseDto;
+    };
+};
+
+export type CustomerFactWorkspaceControllerUpdateV1Response = CustomerFactWorkspaceControllerUpdateV1Responses[keyof CustomerFactWorkspaceControllerUpdateV1Responses];
 
 export type CustomerTagAssignmentWorkspaceControllerListV1Data = {
     body?: never;

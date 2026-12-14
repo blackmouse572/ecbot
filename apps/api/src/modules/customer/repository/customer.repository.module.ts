@@ -2,11 +2,13 @@ import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { Module } from '@nestjs/common';
 import { ContactPointEntity } from './entities/contact-point.entity';
 import { CustomerMarketingStateEntity } from './entities/customer-marketing-state.entity';
+import { CustomerFactEntity } from './entities/customer-fact.entity';
 import { CustomerProductReactionEntity } from './entities/customer-product-reaction.entity';
 import { MarketingEventEntity } from './entities/marketing-event.entity';
 import { MarketingBackfillRunEntity } from './entities/marketing-backfill-run.entity';
 import { MarketingBackfillRunRepository } from './repositories/marketing-backfill-run.repository';
 import { CustomerMarketingStateRepository } from './repositories/customer-marketing-state.repository';
+import { CustomerFactRepository } from './repositories/customer-fact.repository';
 import { CustomerProductReactionRepository } from './repositories/customer-product-reaction.repository';
 import { MarketingEventRepository } from './repositories/marketing-event.repository';
 import { CustomerMergeSuggestionEntity } from './entities/customer-merge-suggestion.entity';
@@ -35,6 +37,7 @@ import { TrackedLinkRepository } from './repositories/tracked-link.repository';
             CustomerMarketingStateEntity,
             MarketingEventEntity,
             CustomerProductReactionEntity,
+            CustomerFactEntity,
             MarketingBackfillRunEntity,
             TrackedLinkEntity,
         ]),
@@ -49,6 +52,7 @@ import { TrackedLinkRepository } from './repositories/tracked-link.repository';
         CustomerMarketingStateRepository,
         MarketingEventRepository,
         CustomerProductReactionRepository,
+        CustomerFactRepository,
         MarketingBackfillRunRepository,
         TrackedLinkRepository,
     ],
@@ -62,6 +66,7 @@ import { TrackedLinkRepository } from './repositories/tracked-link.repository';
         CustomerMarketingStateRepository,
         MarketingEventRepository,
         CustomerProductReactionRepository,
+        CustomerFactRepository,
         MarketingBackfillRunRepository,
         TrackedLinkRepository,
     ],

@@ -10,5 +10,15 @@
     },
     "error": {
         "notFound": "Customer not found."
+    },
+    "fact": {
+        "list": "Remembered facts listed.",
+        "create": "Fact saved.",
+        "update": "Fact updated.",
+        "delete": "Fact removed.",
+        "error": {
+            "limit": "A customer can have at most {max} remembered facts. Remove one first.",
+            "notFound": "Fact not found."
+        }
     }
 }

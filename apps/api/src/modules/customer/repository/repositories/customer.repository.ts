@@ -18,6 +18,7 @@ import {
 import { ContactPointEntity } from '../entities/contact-point.entity';
 import { CustomerMergeSuggestionEntity } from '../entities/customer-merge-suggestion.entity';
 import { CustomerTagAssignmentEntity } from '../entities/customer-tag-assignment.entity';
+import { CustomerFactEntity } from '../entities/customer-fact.entity';
 import { CustomerEntity } from '../entities/customer.entity';
 import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from '@app/common/pagination/enums/pagination.enum';
 import { CUSTOMER_LAST_MESSAGE_ORDER_KEY } from '../../constants/customer.list.constant';
@@ -95,6 +96,7 @@ export class CustomerRepository extends DatabaseRepository<CustomerEntity> {
             messages,
             tagAssignments,
             followups,
+            facts,
             toolInvocations,
             activities,
         ] = await Promise.all([
@@ -117,6 +119,11 @@ export class CustomerRepository extends DatabaseRepository<CustomerEntity> {
                       { orderBy: { scheduledAt: 'ASC' } }
                   )
                 : [],
+            em.find(
+                CustomerFactEntity,
+                { customer: { $in: customerIds } },
+                { orderBy: { createdAt: 'ASC' } }
+            ),
             conversationIds.length
                 ? em.find(
                       ToolInvocationEntity,
@@ -138,6 +145,7 @@ export class CustomerRepository extends DatabaseRepository<CustomerEntity> {
             messages,
             tagAssignments,
             followups,
+            facts,
             toolInvocations,
             activities,
         };
