@@ -12,5 +12,5 @@
 - [ ] Tests added or updated for the change; existing suites green
 - [ ] API DTOs or routes changed → `pnpm generate:client` run and `packages/client` committed
 - [ ] User-visible strings added to both `en.json` and `vi.json`
-- [ ] User-facing `feat` → "Có gì mới" entry added in `apps/app/src/components/changelog/entries/` (or say here why not)
+- [ ] User-facing `feat` or `fix` → "Có gì mới" entry added in `apps/app/src/components/changelog/entries/` (or say here why not)
 - [ ] I have signed the CLA (the bot will ask on this PR if not)

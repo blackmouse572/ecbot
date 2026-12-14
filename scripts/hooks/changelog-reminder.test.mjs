@@ -25,10 +25,19 @@ test("stays quiet when the branch adds an entry", () => {
   );
 });
 
-test("stays quiet without a feat commit", () => {
+test("reminds a fix branch too", () => {
+  assert.ok(
+    changelogReminder(
+      ["fix(app): wrong order total"],
+      ["apps/app/src/routes/customers/list.tsx"],
+    ),
+  );
+});
+
+test("stays quiet without a feat or fix commit", () => {
   assert.equal(
     changelogReminder(
-      ["fix(app): typo"],
+      ["chore(app): bump deps"],
       ["apps/app/src/routes/customers/list.tsx"],
     ),
     null,

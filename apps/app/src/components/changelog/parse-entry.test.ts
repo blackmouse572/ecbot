@@ -52,6 +52,12 @@ describe("parseEntry", () => {
     });
   });
 
+  it("accepts a fix", () => {
+    expect(parseEntry("x", file.replace("kind: new", "kind: fixed")).kind).toBe(
+      "fixed",
+    );
+  });
+
   it("refuses a file without both languages", () => {
     expect(() => parseEntry("x", file.slice(0, file.indexOf("## en")))).toThrow(
       /x: missing ## en/,
@@ -66,7 +72,7 @@ describe("changelog entries", () => {
     "%s is complete and follows the copy rules",
     (_, entry) => {
       expect(entry.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      expect(["new", "improved"]).toContain(entry.kind);
+      expect(["new", "improved", "fixed"]).toContain(entry.kind);
       if (entry.route) {
         expect(routes).toContain(entry.route);
         expect(entry.text.vi.link && entry.text.en.link).toBeTruthy();

@@ -1,5 +1,5 @@
-/** Mới (a new feature) or Cải tiến (a change to one the shop already has). */
-export type ChangelogKind = "new" | "improved";
+/** Mới (a new feature), Cải tiến (a better one) or Đã sửa (a bug users hit). */
+export type ChangelogKind = "new" | "improved" | "fixed";
 
 export interface ChangelogText {
   title: string;

@@ -18,8 +18,8 @@ export function parseEntry(id: string, source: string): ChangelogEntry {
   const { date, kind, route } = meta;
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date))
     throw new Error(`${id}: date must be YYYY-MM-DD`);
-  if (kind !== "new" && kind !== "improved")
-    throw new Error(`${id}: kind must be new or improved`);
+  if (kind !== "new" && kind !== "improved" && kind !== "fixed")
+    throw new Error(`${id}: kind must be new, improved or fixed`);
 
   const sections = rest.split(/^## (vi|en)\s*$/m);
   const section = (lang: "vi" | "en") => {

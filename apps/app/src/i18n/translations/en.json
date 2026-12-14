@@ -5000,7 +5000,8 @@
     "unread": "Unread",
     "kinds": {
       "new": "New",
-      "improved": "Improved"
+      "improved": "Improved",
+      "fixed": "Fixed"
     }
   }
 }

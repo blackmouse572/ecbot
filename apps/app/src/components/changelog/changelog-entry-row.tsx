@@ -6,6 +6,8 @@ import { Link } from "react-router-dom";
 import { useDate } from "@/hooks/use-date";
 import type { ChangelogEntry } from "./types";
 
+const KIND_COLOR = { new: "blue", improved: "grey", fixed: "green" } as const;
+
 interface ChangelogEntryRowProps {
   entry: ChangelogEntry;
   unread: boolean;
@@ -38,7 +40,7 @@ export const ChangelogEntryRow: FC<ChangelogEntryRowProps> = ({
         />
       )}
       <div className="text-ui-fg-muted flex items-center gap-x-2">
-        <Badge size="2xsmall" color={entry.kind === "new" ? "blue" : "grey"}>
+        <Badge size="2xsmall" color={KIND_COLOR[entry.kind]}>
           {t(`changelog.kinds.${entry.kind}`)}
         </Badge>
         <Text size="xsmall" leading="compact">

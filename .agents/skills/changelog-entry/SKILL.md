@@ -1,6 +1,6 @@
 ---
 name: changelog-entry
-description: 'Write the "Có gì mới" (What''s new) entry users see in the app for a feature. Use when a feat PR changes something users will notice, or when the pre-push changelog reminder fires.'
+description: 'Write the "Có gì mới" (What''s new) entry users see in the app. Use when a feat or fix PR changes something users will notice, or when the pre-push changelog reminder fires.'
 metadata:
   internal: true
 ---
@@ -11,7 +11,7 @@ Users see these entries in the app's "Có gì mới" dialog (`apps/app/src/compo
 
 ## When to write one
 
-Write one when a `feat` PR changes what a shop owner or their staff can see or do. Skip it, and say why in the PR description, for: refactors, admin-only or developer-only work (API, MCP, scripts, CI), fixes users never noticed, and parts of a feature split across PRs (write the entry in the PR that makes it usable). The pre-push hook reminds you; it never blocks.
+Write one when a `feat` PR changes what a shop owner or their staff can see or do (new features and enhancements), or a `fix` PR fixes a bug users ran into or reported. Skip it, and say why in the PR description, for: chores, refactors, admin-only or developer-only work (API, MCP, scripts, CI), fixes users never noticed, and parts of a feature split across PRs (write the entry in the PR that makes it usable). The pre-push hook reminds you; it never blocks.
 
 ## File
 
@@ -41,7 +41,7 @@ Customers waiting for you, customers who asked the price but haven't bought, and
 [Open Overview]
 ```
 
-- `kind`: `new` for something users couldn't do before, `improved` for something that works better.
+- `kind`: `new` for something users couldn't do before, `improved` for something that works better, `fixed` for a bug users hit (say what works now, not what was broken in the code).
 - `route`: optional, a value of `ROUTES` in `apps/app/src/routes/constants.ts` for the page where users find the feature. Pick a page every member can open (not create, edit, sign-in or settings sub-pages). With a route, both languages end with a `[link label]` line ("Mở …" / "Open …"); without one, leave the line out.
 - Title: what the user gets, under 60 characters. Body: one or two sentences on what changed and where to find it. No feature names from the code, no "we're excited", no em dash.
 - Vietnamese first and natural, not translated word by word. Say "Agent", never "trợ lý" or "chatbot". Follow the DESIGN.md §2 glossary.

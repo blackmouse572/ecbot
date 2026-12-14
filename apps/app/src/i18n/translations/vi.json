@@ -5004,7 +5004,8 @@
     "unread": "Chưa xem",
     "kinds": {
       "new": "Mới",
-      "improved": "Cải tiến"
+      "improved": "Cải tiến",
+      "fixed": "Đã sửa"
     }
   }
 }
