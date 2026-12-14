@@ -372,10 +372,7 @@ export const usePromptInputTextField = () =>
 
 function mergeRefs<T>(
   ...refs: (
-    | RefObject<T | null>
-    | ((instance: T | null) => void)
-    | null
-    | undefined
+    RefObject<T | null> | ((instance: T | null) => void) | null | undefined
   )[]
 ) {
   return (node: T | null) => {

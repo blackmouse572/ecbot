@@ -9,11 +9,7 @@ import { createContext, useContext } from "react";
 // ============================================================================
 
 export type AttachmentState =
-  | "idle"
-  | "uploading"
-  | "processing"
-  | "error"
-  | "done";
+  "idle" | "uploading" | "processing" | "error" | "done";
 export type AttachmentSize = "default" | "sm" | "xs";
 export type AttachmentOrientation = "horizontal" | "vertical";
 

@@ -51,10 +51,7 @@ function Control({ className, ...props }: SliderPrimitive.Control.Props) {
 function Track({ className, ...props }: SliderPrimitive.Track.Props) {
   return (
     <SliderPrimitive.Track
-      className={clx(
-        "bg-ui-bg-component h-1.5 w-full rounded-full",
-        className,
-      )}
+      className={clx("bg-ui-bg-component h-1.5 w-full rounded-full", className)}
       {...props}
     />
   );

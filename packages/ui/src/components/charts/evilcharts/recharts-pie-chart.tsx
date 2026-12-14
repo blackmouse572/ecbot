@@ -39,7 +39,11 @@ import {
   getColorsCount,
   LoadingIndicator,
 } from "./recharts-chart";
-import { ChartLegend, ChartLegendContent, type ChartLegendVariant } from "./recharts-legend";
+import {
+  ChartLegend,
+  ChartLegendContent,
+  type ChartLegendVariant,
+} from "./recharts-legend";
 import { ChartBackground, type BackgroundVariant } from "./recharts-background";
 import { motion } from "motion/react";
 
@@ -104,7 +108,9 @@ type EvilPieChartProps<TData extends Record<string, unknown>> = {
   className?: string; // extra classes for the chart container
   chartProps?: ComponentProps<typeof RechartsPieChart>; // escape hatch for the raw Recharts chart
   defaultSelectedSector?: string | null; // sector selected on first render
-  onSelectionChange?: (selection: { dataKey: string; value: number } | null) => void; // fires when the selected sector changes
+  onSelectionChange?: (
+    selection: { dataKey: string; value: number } | null,
+  ) => void; // fires when the selected sector changes
   isLoading?: boolean; // shows the animated loading skeleton
 };
 
@@ -126,7 +132,9 @@ export function EvilPieChart<TData extends Record<string, unknown>>({
   onSelectionChange,
   isLoading = false,
 }: EvilPieChartProps<TData>) {
-  const [selectedSector, setSelectedSector] = useState<string | null>(defaultSelectedSector);
+  const [selectedSector, setSelectedSector] = useState<string | null>(
+    defaultSelectedSector,
+  );
 
   // Updates selection state and notifies the parent with the sector's value
   const selectSector = useCallback(
@@ -138,10 +146,15 @@ export function EvilPieChart<TData extends Record<string, unknown>>({
         return;
       }
 
-      const selectedItem = data.find((item) => (item[nameKey] as string) === sectorName);
+      const selectedItem = data.find(
+        (item) => (item[nameKey] as string) === sectorName,
+      );
 
       if (selectedItem) {
-        onSelectionChange?.({ dataKey: sectorName, value: selectedItem[dataKey] as number });
+        onSelectionChange?.({
+          dataKey: sectorName,
+          value: selectedItem[dataKey] as number,
+        });
       }
     },
     [data, dataKey, nameKey, onSelectionChange],
@@ -164,7 +177,11 @@ export function EvilPieChart<TData extends Record<string, unknown>>({
     <PieChartContext value={contextValue}>
       <ChartContainer className={className} config={config}>
         <LoadingIndicator isLoading={isLoading} />
-        <RechartsPieChart id="evil-charts-pie-chart" accessibilityLayer {...chartProps}>
+        <RechartsPieChart
+          id="evil-charts-pie-chart"
+          accessibilityLayer
+          {...chartProps}
+        >
           {children}
         </RechartsPieChart>
       </ChartContainer>
@@ -187,7 +204,10 @@ type PieProps = {
   isClickable?: boolean; // lets sectors be selected by clicking them
   glowingSectors?: string[]; // sector names that render with a soft outer glow
   children?: ReactNode; // optional <Label /> composition for sector labels
-  pieProps?: Omit<ComponentProps<typeof RechartsPie>, "data" | "dataKey" | "nameKey">; // escape hatch for raw Recharts Pie props
+  pieProps?: Omit<
+    ComponentProps<typeof RechartsPie>,
+    "data" | "dataKey" | "nameKey"
+  >; // escape hatch for raw Recharts Pie props
 };
 
 /**
@@ -210,7 +230,15 @@ function Pie({
   children,
   pieProps,
 }: PieProps) {
-  const { config, data, dataKey, nameKey, isLoading, selectedSector, selectSector } = usePieChart();
+  const {
+    config,
+    data,
+    dataKey,
+    nameKey,
+    isLoading,
+    selectedSector,
+    selectSector,
+  } = usePieChart();
   const id = useId().replace(/:/g, ""); // unique id scopes this pie's style defs
 
   if (isLoading) {
@@ -263,7 +291,10 @@ function Pie({
         shape={(props: PieSectorShapeProps) => {
           const sectorName = data[props.index ?? 0]?.[nameKey] as string;
           const isGlowing = glowingSectors.includes(sectorName);
-          const isDimmed = isClickable && selectedSector !== null && selectedSector !== sectorName;
+          const isDimmed =
+            isClickable &&
+            selectedSector !== null &&
+            selectedSector !== sectorName;
 
           return (
             <Sector
@@ -283,7 +314,9 @@ function Pie({
       </RechartsPie>
       <defs>
         <RadialColorGradient id={id} config={config} variant={variant} />
-        {glowingSectors.length > 0 && <GlowFilter id={id} glowingSectors={glowingSectors} />}
+        {glowingSectors.length > 0 && (
+          <GlowFilter id={id} glowingSectors={glowingSectors} />
+        )}
       </defs>
     </>
   );
@@ -311,7 +344,12 @@ type TooltipProps = {
 /**
  * The hover tooltip. Hidden automatically while the chart is loading.
  */
-function Tooltip({ variant, roundness, defaultIndex, className }: TooltipProps) {
+function Tooltip({
+  variant,
+  roundness,
+  defaultIndex,
+  className,
+}: TooltipProps) {
   const { isLoading, nameKey } = usePieChart();
 
   if (isLoading) return null;
@@ -391,7 +429,8 @@ const resolveLabel = (children: ReactNode, valueKey: string): ReactNode => {
   Children.forEach(children, (child) => {
     if (!isValidElement(child) || child.type !== Label) return;
 
-    const { dataKey, labelListProps } = (child as ReactElement<LabelProps>).props;
+    const { dataKey, labelListProps } = (child as ReactElement<LabelProps>)
+      .props;
 
     label = (
       <RechartsLabelList
@@ -516,7 +555,9 @@ const LOADING_PIE_DATA = Array.from({ length: LOADING_SECTORS }, (_, i) => ({
  * A single skeleton sector shown while the chart is loading. Each sector pulses
  * with a staggered delay, producing a wave that travels around the pie.
  */
-const AnimatedLoadingSector = (props: ComponentProps<typeof Sector> & { index?: number }) => {
+const AnimatedLoadingSector = (
+  props: ComponentProps<typeof Sector> & { index?: number },
+) => {
   const { index = 0, ...sectorProps } = props;
 
   // Staggered delay so the pulse sweeps around the circle

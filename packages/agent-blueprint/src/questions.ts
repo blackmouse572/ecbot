@@ -1,14 +1,39 @@
-import { BUSINESS_TYPES, getBusinessType, type BusinessTypeId } from "./business-types";
 import {
-  ADDRESS_STYLE, AFTER_HOURS, CHANNELS, COLLECT, FACTS, FORMALITY, GOALS, HANDOFF_WHEN,
-  PERSONAL_GOALS, PERSONALITY, PLACED_ORDERS, REPLY_LENGTH, RULES, UNSURE, type CollectId, type FactId, type GoalId,
+  BUSINESS_TYPES,
+  getBusinessType,
+  type BusinessTypeId,
+} from "./business-types";
+import {
+  ADDRESS_STYLE,
+  AFTER_HOURS,
+  CHANNELS,
+  COLLECT,
+  FACTS,
+  FORMALITY,
+  GOALS,
+  HANDOFF_WHEN,
+  PERSONAL_GOALS,
+  PERSONALITY,
+  PLACED_ORDERS,
+  REPLY_LENGTH,
+  RULES,
+  UNSURE,
+  type CollectId,
+  type FactId,
+  type GoalId,
 } from "./libraries";
 import { WEEKDAYS } from "./opening-hours";
 import { PRESETS } from "./presets";
-import { applyPreset, type AgentProfile, type CustomAddressStyle } from "./profile";
+import {
+  applyPreset,
+  type AgentProfile,
+  type CustomAddressStyle,
+} from "./profile";
 
 export type QuestionKind = "single" | "multi" | "text" | "boolean" | "hours";
-export type QuestionPath = { field: Exclude<keyof AgentProfile, "facts"> } | { field: "facts"; fact: FactId };
+export type QuestionPath =
+  | { field: Exclude<keyof AgentProfile, "facts"> }
+  | { field: "facts"; fact: FactId };
 export type Question = {
   id: string;
   path: QuestionPath;
@@ -25,17 +50,40 @@ export type Question = {
   multiline?: boolean;
   choices?: { value: string; labelKey: string }[];
 };
-export type GroupId = "identity" | "essence" | "facts" | "moreFacts" | "process" | "rules" | "interaction" | "activate";
-export type QuestionGroup = { id: GroupId; titleKey: string; questions: Question[] };
+export type GroupId =
+  | "identity"
+  | "essence"
+  | "facts"
+  | "moreFacts"
+  | "process"
+  | "rules"
+  | "interaction"
+  | "activate";
+export type QuestionGroup = {
+  id: GroupId;
+  titleKey: string;
+  questions: Question[];
+};
 
 // The first preset facts are the ones customers ask about most.
 const KEY_FACT_COUNT = 2;
 
-export const TEMPLATE_TYPES: BusinessTypeId[] = ["restaurant", "beauty", "ecommerce", "healthcare", "education", "personal_scheduling"];
+export const TEMPLATE_TYPES: BusinessTypeId[] = [
+  "restaurant",
+  "beauty",
+  "ecommerce",
+  "healthcare",
+  "education",
+  "personal_scheduling",
+];
 
 // Goals that end in an order or booking: the collect question then asks what
 // a complete one needs (#287).
-const ORDER_GOALS: readonly GoalId[] = ["take_orders", "book_appointments", "reservations"];
+const ORDER_GOALS: readonly GoalId[] = [
+  "take_orders",
+  "book_appointments",
+  "reservations",
+];
 
 const LIBRARIES = {
   types: BUSINESS_TYPES,
@@ -77,46 +125,84 @@ const q = (
 export function buildQuestionGroups(profile: AgentProfile): QuestionGroup[] {
   const type = getBusinessType(profile.businessType);
   const personal = type.personal;
-  const goalIds = personal ? PERSONAL_GOALS : GOALS.map((g) => g.id).filter((g) => !PERSONAL_GOALS.includes(g) || g === "capture_leads");
+  const goalIds = personal
+    ? PERSONAL_GOALS
+    : GOALS.map((g) => g.id).filter(
+        (g) => !PERSONAL_GOALS.includes(g) || g === "capture_leads",
+      );
 
   const identity: Question[] = [
-    q("businessType", "single", { required: true, choices: choicesOf("types") }),
+    q("businessType", "single", {
+      required: true,
+      choices: choicesOf("types"),
+    }),
     q("businessName", "text", {
       required: true,
-      titleKey: personal ? "agentBuilder.questions.ownerName.title" : "agentBuilder.questions.businessName.title",
-      askKey: personal ? "agentBuilder.questions.ownerName.ask" : "agentBuilder.questions.businessName.ask",
-      leadKey: personal ? "agentBuilder.questions.ownerName.lead" : "agentBuilder.questions.businessName.lead",
-      placeholderKey: personal ? undefined : `agentBuilder.examples.${type.id}.businessName`,
+      titleKey: personal
+        ? "agentBuilder.questions.ownerName.title"
+        : "agentBuilder.questions.businessName.title",
+      askKey: personal
+        ? "agentBuilder.questions.ownerName.ask"
+        : "agentBuilder.questions.businessName.ask",
+      leadKey: personal
+        ? "agentBuilder.questions.ownerName.lead"
+        : "agentBuilder.questions.businessName.lead",
+      placeholderKey: personal
+        ? undefined
+        : `agentBuilder.examples.${type.id}.businessName`,
     }),
-    q("agentName", "text", { required: true, placeholderKey: "agentBuilder.questions.agentName.placeholder" }),
-    ...(personal ? [] : [q("channels", "multi", { choices: choicesOf("channels") })]),
-    q("goals", "multi", { required: true, descriptionKey: "agentBuilder.questions.goals.description", choices: choicesOf("goals", goalIds) }),
+    q("agentName", "text", {
+      required: true,
+      placeholderKey: "agentBuilder.questions.agentName.placeholder",
+    }),
+    ...(personal
+      ? []
+      : [q("channels", "multi", { choices: choicesOf("channels") })]),
+    q("goals", "multi", {
+      required: true,
+      descriptionKey: "agentBuilder.questions.goals.description",
+      choices: choicesOf("goals", goalIds),
+    }),
   ];
 
   const essence: Question[] = [
     // The app fills {{agentName}} / {{businessName}} with the answers so far.
     q("greeting", "text", {
       multiline: true,
-      placeholderKey: personal ? "agentBuilder.questions.greeting.placeholderPersonal" : "agentBuilder.questions.greeting.placeholder",
+      placeholderKey: personal
+        ? "agentBuilder.questions.greeting.placeholderPersonal"
+        : "agentBuilder.questions.greeting.placeholder",
     }),
-    q("difference", "text", { multiline: true, placeholderKey: `agentBuilder.examples.${type.id}.difference` }),
-    q("personality", "multi", { max: 2, descriptionKey: "agentBuilder.questions.personality.description", choices: choicesOf("personality") }),
-    q("formality", "single", { required: true, choices: choicesOf("formality") }),
+    q("difference", "text", {
+      multiline: true,
+      placeholderKey: `agentBuilder.examples.${type.id}.difference`,
+    }),
+    q("personality", "multi", {
+      max: 2,
+      descriptionKey: "agentBuilder.questions.personality.description",
+      choices: choicesOf("personality"),
+    }),
+    q("formality", "single", {
+      required: true,
+      choices: choicesOf("formality"),
+    }),
   ];
 
-  const factQuestions = PRESETS[profile.businessType].facts.map((fact): Question => ({
-    id: `facts.${fact}`,
-    path: { field: "facts", fact },
-    kind: "text",
-    titleKey: `agentBuilder.facts.${fact}.title`,
-    // Fact titles are already phrased as questions, so they double as the
-    // ask; the lead-in is the one shared "Here's the answer:" key.
-    askKey: `agentBuilder.facts.${fact}.title`,
-    leadKey: "agentBuilder.ui.factLead",
-    placeholderKey: `agentBuilder.facts.${fact}.placeholder`,
-    required: false,
-    multiline: true,
-  }));
+  const factQuestions = PRESETS[profile.businessType].facts.map(
+    (fact): Question => ({
+      id: `facts.${fact}`,
+      path: { field: "facts", fact },
+      kind: "text",
+      titleKey: `agentBuilder.facts.${fact}.title`,
+      // Fact titles are already phrased as questions, so they double as the
+      // ask; the lead-in is the one shared "Here's the answer:" key.
+      askKey: `agentBuilder.facts.${fact}.title`,
+      leadKey: "agentBuilder.ui.factLead",
+      placeholderKey: `agentBuilder.facts.${fact}.placeholder`,
+      required: false,
+      multiline: true,
+    }),
+  );
   const facts = factQuestions.slice(0, KEY_FACT_COUNT);
   // Weekly hours (#289) stay out of the basics: the key facts already ask
   // for the hours in the owner's own words.
@@ -125,17 +211,25 @@ export function buildQuestionGroups(profile: AgentProfile): QuestionGroup[] {
     ...factQuestions.slice(KEY_FACT_COUNT),
   ];
 
-  const process: Question[] = personal ? [] : [
-    q("collect", "multi", {
-      choices: choicesOf("collect"),
-      askKey: profile.goals.some((g) => ORDER_GOALS.includes(g))
-        ? "agentBuilder.questions.collect.askOrder"
-        : "agentBuilder.questions.collect.ask",
-    }),
-    q("handoffWhen", "multi", { choices: choicesOf("handoffWhen") }),
-    // Only an agent that takes orders has an order tool to place them (#288).
-    ...(profile.goals.includes("take_orders") ? [q("placedOrders", "single", { choices: choicesOf("placedOrders") })] : []),
-  ];
+  const process: Question[] = personal
+    ? []
+    : [
+        q("collect", "multi", {
+          choices: choicesOf("collect"),
+          askKey: profile.goals.some((g) => ORDER_GOALS.includes(g))
+            ? "agentBuilder.questions.collect.askOrder"
+            : "agentBuilder.questions.collect.ask",
+        }),
+        q("handoffWhen", "multi", { choices: choicesOf("handoffWhen") }),
+        // Only an agent that takes orders has an order tool to place them (#288).
+        ...(profile.goals.includes("take_orders")
+          ? [
+              q("placedOrders", "single", {
+                choices: choicesOf("placedOrders"),
+              }),
+            ]
+          : []),
+      ];
 
   const rules: Question[] = [
     q("rules", "multi", { choices: choicesOf("rules") }),
@@ -143,21 +237,58 @@ export function buildQuestionGroups(profile: AgentProfile): QuestionGroup[] {
   ];
 
   const interaction: Question[] = [
-    q("replyLength", "single", { required: true, choices: choicesOf("replyLength") }),
+    q("replyLength", "single", {
+      required: true,
+      choices: choicesOf("replyLength"),
+    }),
     q("emoji", "boolean"),
-    ...(profile.primaryLanguage === "vi" ? [q("addressStyle", "single", { required: true, choices: choicesOf("addressStyle") })] : []),
+    ...(profile.primaryLanguage === "vi"
+      ? [
+          q("addressStyle", "single", {
+            required: true,
+            choices: choicesOf("addressStyle"),
+          }),
+        ]
+      : []),
     q("followUpQuestions", "boolean"),
-    ...(personal ? [] : [q("afterHours", "single", { required: true, choices: choicesOf("afterHours") })]),
+    ...(personal
+      ? []
+      : [
+          q("afterHours", "single", {
+            required: true,
+            choices: choicesOf("afterHours"),
+          }),
+        ]),
   ];
 
   const groups: QuestionGroup[] = [
-    { id: "identity", titleKey: "agentBuilder.groups.identity", questions: identity },
+    {
+      id: "identity",
+      titleKey: "agentBuilder.groups.identity",
+      questions: identity,
+    },
     { id: "facts", titleKey: "agentBuilder.groups.facts", questions: facts },
-    { id: "essence", titleKey: "agentBuilder.groups.essence", questions: essence },
-    { id: "moreFacts", titleKey: "agentBuilder.groups.moreFacts", questions: moreFacts },
-    { id: "process", titleKey: "agentBuilder.groups.process", questions: process },
+    {
+      id: "essence",
+      titleKey: "agentBuilder.groups.essence",
+      questions: essence,
+    },
+    {
+      id: "moreFacts",
+      titleKey: "agentBuilder.groups.moreFacts",
+      questions: moreFacts,
+    },
+    {
+      id: "process",
+      titleKey: "agentBuilder.groups.process",
+      questions: process,
+    },
     { id: "rules", titleKey: "agentBuilder.groups.rules", questions: rules },
-    { id: "interaction", titleKey: "agentBuilder.groups.interaction", questions: interaction },
+    {
+      id: "interaction",
+      titleKey: "agentBuilder.groups.interaction",
+      questions: interaction,
+    },
   ];
   return groups.filter((g) => g.questions.length > 0);
 }
@@ -178,21 +309,32 @@ export function newAgentQuestionGroups(profile: AgentProfile): QuestionGroup[] {
     ...(all.find((g) => g.id === "moreFacts")?.questions ?? []),
   ];
   const picker = facts.find((x) => x.kind === "hours");
-  const factsAsked = picker && facts.some((x) => x.id === "facts.opening_hours")
-    ? facts.filter((x) => x !== picker).map((x) => (x.id === "facts.opening_hours" ? picker : x))
-    : facts;
+  const factsAsked =
+    picker && facts.some((x) => x.id === "facts.opening_hours")
+      ? facts
+          .filter((x) => x !== picker)
+          .map((x) => (x.id === "facts.opening_hours" ? picker : x))
+      : facts;
 
   const groups: QuestionGroup[] = [];
   for (const group of all) {
     if (group.id === "moreFacts") continue;
     groups.push({
       ...group,
-      questions: (group.id === "facts" ? factsAsked : group.questions).filter((x) => x.id !== "channels"),
+      questions: (group.id === "facts" ? factsAsked : group.questions).filter(
+        (x) => x.id !== "channels",
+      ),
     });
   }
-  const channels = all.flatMap((g) => g.questions).filter((x) => x.id === "channels");
+  const channels = all
+    .flatMap((g) => g.questions)
+    .filter((x) => x.id === "channels");
   if (channels.length) {
-    groups.push({ id: "activate", titleKey: "agentBuilder.groups.activate", questions: channels });
+    groups.push({
+      id: "activate",
+      titleKey: "agentBuilder.groups.activate",
+      questions: channels,
+    });
   }
   return groups.filter((g) => g.questions.length > 0);
 }
@@ -202,15 +344,26 @@ const COLLECT_IDS = new Set<string>(COLLECT.map((c) => c.id));
 /** The collect answer is one list: fixed ids first, then the owner's own labels. */
 export function readAnswer(profile: AgentProfile, path: QuestionPath): unknown {
   if (path.field === "facts") return profile.facts[path.fact] ?? "";
-  if (path.field === "collect") return [...profile.collect, ...(profile.customCollect ?? [])];
+  if (path.field === "collect")
+    return [...profile.collect, ...(profile.customCollect ?? [])];
   // A custom address style answers with its two words instead of an id (#157).
-  if (path.field === "addressStyle" && profile.addressStyle === "custom") return profile.customAddressStyle;
+  if (path.field === "addressStyle" && profile.addressStyle === "custom")
+    return profile.customAddressStyle;
   return profile[path.field];
 }
 
-export function writeAnswer(profile: AgentProfile, path: QuestionPath, value: unknown): AgentProfile {
-  if (path.field === "facts") return { ...profile, facts: { ...profile.facts, [path.fact]: String(value ?? "") } };
-  if (path.field === "businessType") return applyPreset(profile, value as BusinessTypeId);
+export function writeAnswer(
+  profile: AgentProfile,
+  path: QuestionPath,
+  value: unknown,
+): AgentProfile {
+  if (path.field === "facts")
+    return {
+      ...profile,
+      facts: { ...profile.facts, [path.fact]: String(value ?? "") },
+    };
+  if (path.field === "businessType")
+    return applyPreset(profile, value as BusinessTypeId);
   if (path.field === "collect") {
     const values = value as string[];
     return {
@@ -222,7 +375,11 @@ export function writeAnswer(profile: AgentProfile, path: QuestionPath, value: un
   if (path.field === "addressStyle") {
     const { customAddressStyle: _, ...rest } = profile;
     return typeof value === "object" && value
-      ? { ...rest, addressStyle: "custom", customAddressStyle: value as CustomAddressStyle }
+      ? {
+          ...rest,
+          addressStyle: "custom",
+          customAddressStyle: value as CustomAddressStyle,
+        }
       : { ...rest, addressStyle: value as AgentProfile["addressStyle"] };
   }
   return { ...profile, [path.field]: value } as AgentProfile;
@@ -230,14 +387,34 @@ export function writeAnswer(profile: AgentProfile, path: QuestionPath, value: un
 
 export function allTranslationKeys(): string[] {
   const questionIds = [
-    "businessType", "businessName", "ownerName", "agentName", "channels", "goals", "greeting",
-    "difference", "personality", "formality", "collect", "handoffWhen", "rules", "unsure",
-    "replyLength", "emoji", "addressStyle", "followUpQuestions", "afterHours", "openingHours",
+    "businessType",
+    "businessName",
+    "ownerName",
+    "agentName",
+    "channels",
+    "goals",
+    "greeting",
+    "difference",
+    "personality",
+    "formality",
+    "collect",
+    "handoffWhen",
+    "rules",
+    "unsure",
+    "replyLength",
+    "emoji",
+    "addressStyle",
+    "followUpQuestions",
+    "afterHours",
+    "openingHours",
     "placedOrders",
   ];
   const withExtras: Record<string, string[]> = {
-    agentName: ["placeholder"], goals: ["description"], collect: ["askOrder"],
-    greeting: ["placeholder", "placeholderPersonal"], personality: ["description"],
+    agentName: ["placeholder"],
+    goals: ["description"],
+    collect: ["askOrder"],
+    greeting: ["placeholder", "placeholderPersonal"],
+    personality: ["description"],
   };
   const keys = questionIds.flatMap((id) => [
     `agentBuilder.questions.${id}.title`,
@@ -249,12 +426,27 @@ export function allTranslationKeys(): string[] {
     for (const e of entries) keys.push(`agentBuilder.${lib}.${e.id}`);
   }
   keys.push("agentBuilder.examples.ownerName");
-  for (const d of WEEKDAYS) keys.push(`agentBuilder.weekdays.${d}`, `agentBuilder.weekdaysShort.${d}`);
+  for (const d of WEEKDAYS)
+    keys.push(`agentBuilder.weekdays.${d}`, `agentBuilder.weekdaysShort.${d}`);
   for (const t of BUSINESS_TYPES) {
     keys.push(`agentBuilder.examples.${t.id}.difference`);
     if (!t.personal) keys.push(`agentBuilder.examples.${t.id}.businessName`);
   }
-  for (const f of FACTS) keys.push(`agentBuilder.facts.${f.id}.title`, `agentBuilder.facts.${f.id}.placeholder`);
-  for (const g of ["identity", "essence", "facts", "moreFacts", "process", "rules", "interaction", "activate"]) keys.push(`agentBuilder.groups.${g}`);
+  for (const f of FACTS)
+    keys.push(
+      `agentBuilder.facts.${f.id}.title`,
+      `agentBuilder.facts.${f.id}.placeholder`,
+    );
+  for (const g of [
+    "identity",
+    "essence",
+    "facts",
+    "moreFacts",
+    "process",
+    "rules",
+    "interaction",
+    "activate",
+  ])
+    keys.push(`agentBuilder.groups.${g}`);
   return keys;
 }

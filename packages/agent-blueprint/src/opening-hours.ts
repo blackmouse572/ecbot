@@ -3,11 +3,25 @@ import { z } from "zod";
 // Structured weekly opening hours (#289), read in the agent's timezone.
 // apps/ai reads the same shape from agent_profile to tell the agent on every
 // turn whether the business is open right now (opening_hours.py).
-export const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+export const WEEKDAYS = [
+  "mon",
+  "tue",
+  "wed",
+  "thu",
+  "fri",
+  "sat",
+  "sun",
+] as const;
 export type Weekday = (typeof WEEKDAYS)[number];
 
 const WEEKDAY_NAMES: Record<Weekday, string> = {
-  mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday",
+  mon: "Monday",
+  tue: "Tuesday",
+  wed: "Wednesday",
+  thu: "Thursday",
+  fri: "Friday",
+  sat: "Saturday",
+  sun: "Sunday",
 };
 
 export const MAX_RANGES_PER_DAY = 3;
@@ -20,29 +34,44 @@ const rangeSchema = z
   .refine((r) => r.open < r.close, { message: "close must be after open" });
 export type OpeningRange = z.infer<typeof rangeSchema>;
 
-const sorted = (ranges: readonly OpeningRange[]) => [...ranges].sort((a, b) => a.open.localeCompare(b.open));
+const sorted = (ranges: readonly OpeningRange[]) =>
+  [...ranges].sort((a, b) => a.open.localeCompare(b.open));
 
 const daySchema = z
   .array(rangeSchema)
   .max(MAX_RANGES_PER_DAY)
-  .refine((ranges) => sorted(ranges).every((r, i, all) => i === 0 || all[i - 1]!.close <= r.open), {
-    message: "ranges must not overlap",
-  });
+  .refine(
+    (ranges) =>
+      sorted(ranges).every(
+        (r, i, all) => i === 0 || all[i - 1]!.close <= r.open,
+      ),
+    {
+      message: "ranges must not overlap",
+    },
+  );
 
 export const openingHoursSchema = z.partialRecord(z.enum(WEEKDAYS), daySchema);
 export type OpeningHours = z.infer<typeof openingHoursSchema>;
 
 /** A week with no range at all counts as not set: nobody is closed every day. */
-export function hasOpeningHours(hours: OpeningHours | undefined): hours is OpeningHours {
+export function hasOpeningHours(
+  hours: OpeningHours | undefined,
+): hours is OpeningHours {
   return !!hours && WEEKDAYS.some((d) => (hours[d]?.length ?? 0) > 0);
 }
 
 function describeDay(ranges: readonly OpeningRange[] | undefined): string {
   if (!ranges?.length) return "closed";
-  return sorted(ranges).map((r) => `${r.open}-${r.close}`).join(" and ");
+  return sorted(ranges)
+    .map((r) => `${r.open}-${r.close}`)
+    .join(" and ");
 }
 
-export type OpeningHoursRun = { from: Weekday; to: Weekday; ranges: OpeningRange[] };
+export type OpeningHoursRun = {
+  from: Weekday;
+  to: Weekday;
+  ranges: OpeningRange[];
+};
 
 /** Consecutive weekdays with the same ranges, Monday first. An empty `ranges` is a closed run. */
 export function groupOpeningHours(hours: OpeningHours): OpeningHoursRun[] {
@@ -61,6 +90,9 @@ export function describeOpeningHours(hours: OpeningHours): string {
   const runs = groupOpeningHours(hours);
   if (runs.length === 1) return `Every day ${describeDay(runs[0]!.ranges)}`;
   return runs
-    .map((r) => `${WEEKDAY_NAMES[r.from]}${r.from === r.to ? "" : ` to ${WEEKDAY_NAMES[r.to]}`} ${describeDay(r.ranges)}`)
+    .map(
+      (r) =>
+        `${WEEKDAY_NAMES[r.from]}${r.from === r.to ? "" : ` to ${WEEKDAY_NAMES[r.to]}`} ${describeDay(r.ranges)}`,
+    )
     .join("; ");
 }

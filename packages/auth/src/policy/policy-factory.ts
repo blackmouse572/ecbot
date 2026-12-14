@@ -7,7 +7,6 @@ import {
 } from "./types";
 
 export class PolicyAbilityFactory {
-
   static createForUser(
     permissions: RolePermission[],
     roleType: ENUM_POLICY_ROLE_TYPE,
