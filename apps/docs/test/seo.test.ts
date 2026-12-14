@@ -17,7 +17,9 @@ import {
 
 describe("urls", () => {
   it("puts the locale before /docs", () => {
-    expect(pageUrl("vi", ["channels"])).toBe("https://ecbot.dev/vi/docs/channels");
+    expect(pageUrl("vi", ["channels"])).toBe(
+      "https://ecbot.dev/vi/docs/channels",
+    );
     expect(pageUrl("en", [])).toBe("https://ecbot.dev/en/docs");
   });
 

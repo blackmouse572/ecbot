@@ -23,7 +23,10 @@ export function ogLocale(lang: string) {
 
 /** hreflang map for the locales a page exists in. x-default only when the
  * default locale exists, so it never points at a missing page. */
-export function alternateLanguages(slugs: string[], locales: readonly string[]) {
+export function alternateLanguages(
+  slugs: string[],
+  locales: readonly string[],
+) {
   const languages: Record<string, string> = Object.fromEntries(
     locales.map((l) => [l, pageUrl(l, slugs)]),
   );
@@ -64,7 +67,10 @@ export function techArticleNode({
   };
 }
 
-export function breadcrumbNode(url: string, trail: { name: string; url: string }[]) {
+export function breadcrumbNode(
+  url: string,
+  trail: { name: string; url: string }[],
+) {
   return {
     "@type": "BreadcrumbList",
     "@id": `${url}#breadcrumb`,

@@ -22,9 +22,18 @@ import { shots } from "../screenshots.config.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LANGS = ["en", "vi"];
-const appUrl = (process.env.SHOTS_APP_URL ?? "http://localhost:5173").replace(/\/$/, "");
-const apiUrl = (process.env.SHOTS_API_URL ?? "http://localhost:8080").replace(/\/$/, "");
-const vars = { ws: process.env.SHOTS_WORKSPACE, agent: process.env.SHOTS_AGENT };
+const appUrl = (process.env.SHOTS_APP_URL ?? "http://localhost:5173").replace(
+  /\/$/,
+  "",
+);
+const apiUrl = (process.env.SHOTS_API_URL ?? "http://localhost:8080").replace(
+  /\/$/,
+  "",
+);
+const vars = {
+  ws: process.env.SHOTS_WORKSPACE,
+  agent: process.env.SHOTS_AGENT,
+};
 const dataFile = join(root, "generated/screenshots.json");
 const VIEWPORT = { width: 1440, height: 900 };
 
@@ -35,7 +44,10 @@ function apiKey() {
     readFileSync(envFile, "utf8")
       .split("\n")
       .filter((l) => l.includes("="))
-      .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).replace(/^["']|["']$/g, "")]),
+      .map((l) => [
+        l.slice(0, l.indexOf("=")),
+        l.slice(l.indexOf("=") + 1).replace(/^["']|["']$/g, ""),
+      ]),
   );
   return `${env.VITE_API_KEY}:${env.VITE_API_KEY_SECRET}`;
 }
@@ -56,16 +68,21 @@ async function login() {
 }
 
 const only = process.argv.slice(2);
-const selected = only.length ? shots.filter((s) => only.includes(s.name)) : shots;
+const selected = only.length
+  ? shots.filter((s) => only.includes(s.name))
+  : shots;
 const unknown = only.filter((n) => !shots.some((s) => s.name === n));
 if (unknown.length) {
-  console.error(`Unknown shot(s): ${unknown.join(", ")}. Known: ${shots.map((s) => s.name).join(", ")}`);
+  console.error(
+    `Unknown shot(s): ${unknown.join(", ")}. Known: ${shots.map((s) => s.name).join(", ")}`,
+  );
   process.exit(1);
 }
 
 function resolvePath(path) {
   return path.replace(/:(\w+)/g, (_, key) => {
-    if (!vars[key]) throw new Error(`set SHOTS_${key.toUpperCase()} for ${path}`);
+    if (!vars[key])
+      throw new Error(`set SHOTS_${key.toUpperCase()} for ${path}`);
     return vars[key];
   });
 }
@@ -89,7 +106,8 @@ async function elementRect(page, target, up, nth) {
   await locator.waitFor({ state: "visible", timeout: 5000 });
   return locator.evaluate((el, up) => {
     let node = el;
-    for (let i = 0; i < up && node.parentElement; i++) node = node.parentElement;
+    for (let i = 0; i < up && node.parentElement; i++)
+      node = node.parentElement;
     const r = node.getBoundingClientRect();
     return { x: r.x, y: r.y, width: r.width, height: r.height };
   }, up);
@@ -105,7 +123,9 @@ const FREEZE_CSS =
   ".tsqd-parent-container,[data-agentation-portal],agentation-toolbar,vite-plugin-checker-error-overlay{display:none!important}";
 
 const token = await login();
-const data = existsSync(dataFile) ? JSON.parse(readFileSync(dataFile, "utf8")) : {};
+const data = existsSync(dataFile)
+  ? JSON.parse(readFileSync(dataFile, "utf8"))
+  : {};
 const browser = await chromium.launch();
 const failures = [];
 
@@ -122,8 +142,13 @@ for (const lang of LANGS) {
       locale: lang === "vi" ? "vi-VN" : "en-US",
     });
     // The app reads its language from this cookie and its session from localStorage.
-    await context.addCookies([{ name: "medusa_admin_language", value: lang, url: appUrl }]);
-    await context.addInitScript((t) => localStorage.setItem("eccho:access-token", JSON.stringify(t)), token);
+    await context.addCookies([
+      { name: "medusa_admin_language", value: lang, url: appUrl },
+    ]);
+    await context.addInitScript(
+      (t) => localStorage.setItem("eccho:access-token", JSON.stringify(t)),
+      token,
+    );
     const page = await context.newPage();
     const label = `${shot.name} (${lang})`;
     try {
@@ -138,14 +163,17 @@ for (const lang of LANGS) {
         try {
           r = await rectOf(page, mark);
         } catch (e) {
-          throw new Error(`mark "${mark.id}" (${mark.target}): ${e.message.split("\n")[0]}`);
+          throw new Error(
+            `mark "${mark.id}" (${mark.target}): ${e.message.split("\n")[0]}`,
+          );
         }
         const pad = mark.pad ?? 0;
         const x1 = Math.max(r.x - pad, 0);
         const y1 = Math.max(r.y - pad, 0);
         const x2 = Math.min(r.x + r.width + pad, VIEWPORT.width);
         const y2 = Math.min(r.y + r.height + pad, VIEWPORT.height);
-        if (x2 <= x1 || y2 <= y1) throw new Error(`mark "${mark.id}" is outside the screenshot`);
+        if (x2 <= x1 || y2 <= y1)
+          throw new Error(`mark "${mark.id}" is outside the screenshot`);
         marks[mark.id] = {
           x: pct(x1, VIEWPORT.width),
           y: pct(y1, VIEWPORT.height),
@@ -154,10 +182,17 @@ for (const lang of LANGS) {
         };
       }
 
-      await page.screenshot({ path: join(imageDir, `${shot.name}.png`), animations: "disabled" });
+      await page.screenshot({
+        path: join(imageDir, `${shot.name}.png`),
+        animations: "disabled",
+      });
       data[shot.name] = {
         ...data[shot.name],
-        [lang]: { src: `/_docs/screenshots/${lang}/${shot.name}.png`, ...VIEWPORT, marks },
+        [lang]: {
+          src: `/_docs/screenshots/${lang}/${shot.name}.png`,
+          ...VIEWPORT,
+          marks,
+        },
       };
       console.log(`✓ ${label} (${Object.keys(marks).length} marks)`);
     } catch (e) {
@@ -170,10 +205,14 @@ for (const lang of LANGS) {
 }
 
 await browser.close();
-const sorted = Object.fromEntries(Object.entries(data).sort(([a], [b]) => a.localeCompare(b)));
+const sorted = Object.fromEntries(
+  Object.entries(data).sort(([a], [b]) => a.localeCompare(b)),
+);
 writeFileSync(dataFile, JSON.stringify(sorted, null, 2) + "\n");
 
 if (failures.length) {
-  console.error(`\n${failures.length} capture(s) failed; their previous image and data were kept:\n  ${failures.join("\n  ")}`);
+  console.error(
+    `\n${failures.length} capture(s) failed; their previous image and data were kept:\n  ${failures.join("\n  ")}`,
+  );
   process.exit(1);
 }

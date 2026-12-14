@@ -1,4 +1,10 @@
 {
   "title": "Pháp lý",
-  "pages": ["privacy-policy", "terms-of-service", "data-processing-agreement", "subprocessors", "data-deletion"]
+  "pages": [
+    "privacy-policy",
+    "terms-of-service",
+    "data-processing-agreement",
+    "subprocessors",
+    "data-deletion"
+  ]
 }
