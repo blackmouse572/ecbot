@@ -40,6 +40,7 @@ Run from the repo root. The full list lives in the root `package.json` scripts.
 | `pnpm db:migrate:create\|up\|down`                             | MikroORM migrations (api)                                   |
 | `pnpm db:seed`                                                 | Seed the database                                           |
 | `pnpm generate:client`                                         | Regenerate `@repo/client` after any API DTO or route change |
+| `pnpm client:regen`                                            | Same, no local DB (Docker); never hand-edit `types.gen.ts`  |
 
 </important>
 

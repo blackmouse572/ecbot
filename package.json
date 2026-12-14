@@ -9,6 +9,7 @@
     "start:prod": "turbo run start:prod",
     "test:api": "turbo run test --filter api",
     "generate:client": "turbo run generate:client --filter api",
+    "client:regen": "bash scripts/client-regen.sh",
     "setup:local": "node scripts/setup-local.mjs",
     "setup:local:test": "node --test scripts/setup-local/lib.test.mjs",
     "hooks:test": "node --test scripts/hooks/*.test.mjs",
