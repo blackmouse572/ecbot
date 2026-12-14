@@ -7,7 +7,8 @@ import { readApiError } from "@/libs/api-error";
 import { useAbility } from "@repo/auth";
 import { Plus } from "@medusajs/icons";
 import { Heading, IconButton, Text, toast, usePrompt } from "@medusajs/ui";
-import { Skeleton } from "@repo/ui/common-components";
+import { NoRecords, Skeleton } from "@repo/ui/common-components";
+import { IconBrain } from "@tabler/icons-react";
 import { useMemo, useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
 import { FACT_KINDS, FACT_MAX } from "./constants";
@@ -112,9 +113,12 @@ export const FactsSection: FC<Props> = ({
           </button>
         </div>
       ) : sorted.length === 0 ? (
-        <Text size="small" className="text-ui-fg-subtle">
-          {t(`${KEY}.empty`)}
-        </Text>
+        <NoRecords
+          size="small"
+          title={t(`${KEY}.empty`)}
+          message={t(`${KEY}.emptyHint`)}
+          icon={<IconBrain />}
+        />
       ) : (
         <ul className="bg-ui-bg-base shadow-borders-base divide-ui-border-base divide-y rounded-lg">
           {sorted.map((fact) => (

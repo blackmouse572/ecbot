@@ -2892,7 +2892,8 @@
         "open": "Customer details",
         "facts": {
           "title": "Remembered",
-          "empty": "Nothing remembered yet. When the customer says something that stays true (an allergy, a preference, who they come with), the bot notes it here.",
+          "empty": "No cool facts yet",
+          "emptyHint": "When the customer shares something worth remembering (a preference, an allergy, who they come with, a special occasion), the Agent notes it here.",
           "loadFailed": "Couldn't load what's remembered.",
           "kind": {
             "ALLERGY_DIET": "Allergy, diet",
