@@ -62,10 +62,13 @@ export class SystemSettingService {
                 actionBy: user.id,
             });
         } else {
-            saved = await this.systemSettingRepository.create(
-                { key, value: clean },
-                { actionBy: user.id }
-            );
+            // `actionBy` only stamps audit columns already in the payload.
+            saved = await this.systemSettingRepository.create({
+                key,
+                value: clean,
+                createdBy: user.id,
+                updatedBy: user.id,
+            });
         }
 
         await this.activityService.createByUser(user, {

@@ -108,13 +108,12 @@ describe('SystemSettingService', () => {
                 admin
             );
 
-            expect(repository.create).toHaveBeenCalledWith(
-                {
-                    key: ENUM_SYSTEM_SETTING_KEY.GUARDRAIL_MODEL,
-                    value: '~deepseek/deepseek-flash-latest',
-                },
-                { actionBy: 'u1' }
-            );
+            expect(repository.create).toHaveBeenCalledWith({
+                key: ENUM_SYSTEM_SETTING_KEY.GUARDRAIL_MODEL,
+                value: '~deepseek/deepseek-flash-latest',
+                createdBy: 'u1',
+                updatedBy: 'u1',
+            });
             expect(activityService.createByUser).toHaveBeenCalledWith(admin, {
                 action: ENUM_ACTIVITY_ACTION.UPDATE,
                 subject: ENUM_POLICY_SUBJECT.UTILITIES,
@@ -183,13 +182,12 @@ describe('SystemSettingService', () => {
                 admin
             );
 
-            expect(repository.create).toHaveBeenCalledWith(
-                {
-                    key: ENUM_SYSTEM_SETTING_KEY.CLASSIFIER_TIMEOUT_SECONDS,
-                    value: 30,
-                },
-                { actionBy: 'u1' }
-            );
+            expect(repository.create).toHaveBeenCalledWith({
+                key: ENUM_SYSTEM_SETTING_KEY.CLASSIFIER_TIMEOUT_SECONDS,
+                value: 30,
+                createdBy: 'u1',
+                updatedBy: 'u1',
+            });
         });
 
         it.each([
