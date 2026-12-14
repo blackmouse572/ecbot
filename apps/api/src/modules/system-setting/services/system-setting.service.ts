@@ -1,11 +1,14 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
+import { ChatbotModelResponseDto } from 'src/modules/chatbot/dtos/response/chatbot.model.response.dto';
+import { ChatbotModelCatalogService } from 'src/modules/chatbot/services/chatbot-model-catalog.service';
 import { ENUM_ACTIVITY_ACTION } from 'src/modules/activity/enums/activity.enum';
 import { ActivityService } from 'src/modules/activity/services/activity.service';
 import { ENUM_POLICY_SUBJECT } from 'src/modules/policy/enums/policy.enum';
 import { UserEntity } from 'src/modules/user/repository/entities/user.entity';
 import {
     SYSTEM_SETTINGS,
+    SYSTEM_SETTING_MODEL_FILTERS,
     SYSTEM_SETTING_MODEL_MAX_LENGTH,
     SYSTEM_SETTING_MODEL_PATTERN,
 } from '../constants/system-setting.constant';
@@ -32,7 +35,8 @@ import { SystemSettingRepository } from '../repository/repositories/system-setti
 export class SystemSettingService {
     constructor(
         private readonly systemSettingRepository: SystemSettingRepository,
-        private readonly activityService: ActivityService
+        private readonly activityService: ActivityService,
+        private readonly modelCatalogService: ChatbotModelCatalogService
     ) {}
 
     async list(): Promise<SystemSettingResponseDto[]> {
@@ -41,6 +45,21 @@ export class SystemSettingService {
 
         return SYSTEM_SETTINGS.map(definition =>
             this.map(definition, byKey.get(definition.key))
+        );
+    }
+
+    /** The OpenRouter models a MODEL setting can be set to. */
+    async models(
+        key: ENUM_SYSTEM_SETTING_KEY
+    ): Promise<ChatbotModelResponseDto[]> {
+        const definition = this.definition(key);
+
+        if (!definition.modelKind) {
+            throw this.invalid('systemSetting.error.notModel');
+        }
+
+        return this.modelCatalogService.list(
+            SYSTEM_SETTING_MODEL_FILTERS[definition.modelKind]
         );
     }
 
@@ -77,7 +96,7 @@ export class SystemSettingService {
             metadata: { setting: key, from, to: clean },
         });
 
-        return this.map(definition, saved);
+        return this.map(definition, saved, user);
     }
 
     async reset(
@@ -153,9 +172,11 @@ export class SystemSettingService {
         });
     }
 
+    /** `updatedBy` defaults to the row's populated user. */
     private map(
         definition: ISystemSettingDefinition,
-        row: SystemSettingEntity | undefined
+        row: SystemSettingEntity | undefined,
+        updatedBy: UserEntity | undefined = row?.updatedBy
     ): SystemSettingResponseDto {
         return plainToInstance(
             SystemSettingResponseDto,
@@ -166,6 +187,7 @@ export class SystemSettingService {
                     ? ENUM_SYSTEM_SETTING_SOURCE.DATABASE
                     : ENUM_SYSTEM_SETTING_SOURCE.DEFAULT,
                 updatedAt: row ? (row.updatedAt ?? row.createdAt) : undefined,
+                updatedBy: row ? updatedBy : undefined,
             },
             { excludeExtraneousValues: true }
         );

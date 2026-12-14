@@ -21,9 +21,14 @@ describe('SystemSettingService', () => {
     };
 
     let activityService: { createByUser: jest.Mock };
+    let catalog: { list: jest.Mock };
 
     const build = () =>
-        new SystemSettingService(repository as any, activityService as any);
+        new SystemSettingService(
+            repository as any,
+            activityService as any,
+            catalog as any
+        );
 
     beforeEach(() => {
         rows = new Map();
@@ -50,6 +55,7 @@ describe('SystemSettingService', () => {
             }),
         };
         activityService = { createByUser: jest.fn() };
+        catalog = { list: jest.fn(async () => []) };
     });
 
     describe('list', () => {
@@ -91,6 +97,31 @@ describe('SystemSettingService', () => {
             });
         });
 
+        it('shows who saved a value, without any other user field', async () => {
+            rows.set(ENUM_SYSTEM_SETTING_KEY.WRITE_MODEL, {
+                key: ENUM_SYSTEM_SETTING_KEY.WRITE_MODEL,
+                value: 'a/b',
+                updatedAt: savedAt,
+                updatedBy: {
+                    id: 'u1',
+                    name: 'Jaden',
+                    password: 'hash',
+                    mfaSecret: 'secret',
+                },
+            } as any);
+
+            const list = await build().list();
+            const write = list.find(
+                item => item.key === ENUM_SYSTEM_SETTING_KEY.WRITE_MODEL
+            )!;
+
+            expect(repository.findAll).toHaveBeenCalled();
+            expect(JSON.parse(JSON.stringify(write.updatedBy))).toEqual({
+                id: 'u1',
+                name: 'Jaden',
+            });
+        });
+
         it('ignores a saved row whose key is no longer defined', async () => {
             rows.set('OLD_KEY', { key: 'OLD_KEY', value: 'x' });
 
@@ -127,6 +158,7 @@ describe('SystemSettingService', () => {
                 key: ENUM_SYSTEM_SETTING_KEY.GUARDRAIL_MODEL,
                 value: '~deepseek/deepseek-flash-latest',
                 source: ENUM_SYSTEM_SETTING_SOURCE.DATABASE,
+                updatedBy: { id: 'u1', name: 'Jaden' },
             });
         });
 
@@ -246,6 +278,38 @@ describe('SystemSettingService', () => {
             expect(repository.delete).not.toHaveBeenCalled();
             expect(activityService.createByUser).not.toHaveBeenCalled();
             expect(result.source).toBe(ENUM_SYSTEM_SETTING_SOURCE.DEFAULT);
+        });
+    });
+
+    describe('models', () => {
+        it.each([
+            [
+                ENUM_SYSTEM_SETTING_KEY.CLASSIFIER_MODEL,
+                { input: 'text', output: 'text', tools: false },
+            ],
+            [
+                ENUM_SYSTEM_SETTING_KEY.VISION_MODEL,
+                { input: 'image', output: 'text', tools: false },
+            ],
+            [
+                ENUM_SYSTEM_SETTING_KEY.DECISION_MODEL,
+                { input: 'text', output: 'decisions', tools: false },
+            ],
+        ])('lists the models %s can use', async (key, filter) => {
+            const models = [{ id: 'a/b', name: 'A: B', provider: 'a' }];
+            catalog.list.mockResolvedValue(models);
+
+            await expect(build().models(key)).resolves.toBe(models);
+            expect(catalog.list).toHaveBeenCalledWith(filter);
+        });
+
+        it('refuses a setting that is not a model', async () => {
+            await expect(
+                build().models(
+                    ENUM_SYSTEM_SETTING_KEY.CLASSIFIER_TIMEOUT_SECONDS
+                )
+            ).rejects.toBeInstanceOf(BadRequestException);
+            expect(catalog.list).not.toHaveBeenCalled();
         });
     });
 });

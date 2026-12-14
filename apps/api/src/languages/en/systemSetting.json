@@ -2,10 +2,12 @@
     "admin": {
         "list": "System settings retrieved successfully.",
         "update": "System setting saved.",
-        "reset": "System setting reset. The service default applies again."
+        "reset": "System setting reset. The service default applies again.",
+        "models": "AI models retrieved successfully."
     },
     "error": {
         "invalidModel": "Enter an OpenRouter model id, such as z-ai/glm-5.3-flash.",
-        "invalidSeconds": "Enter a number of seconds from {min} to {max}."
+        "invalidSeconds": "Enter a number of seconds from {min} to {max}.",
+        "notModel": "Only AI model settings have a model list."
     }
 }
