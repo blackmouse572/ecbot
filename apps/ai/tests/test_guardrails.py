@@ -20,10 +20,12 @@ from eccho_ai.models.chat import Chatbots
 
 @pytest.fixture(autouse=True)
 def _reset_guardrail_llm(monkeypatch):
-    """The tier-2 client is a module-level memo — reset it so a test that swaps
-    `build_chat_model` can never leak a real client into the next test."""
-    import eccho_ai.llm.guardrails.content as g
-    monkeypatch.setattr(g, "_GUARDRAIL_LLM", None)
+    """The tier-2 client comes from build_chat_model's lru_cache; clear it so a
+    real client built in one test is never reused by the next."""
+    from eccho_ai.llm.providers.chat_model import build_chat_model
+    build_chat_model.cache_clear()
+    yield
+    build_chat_model.cache_clear()
 
 
 def _chatbot(**kwargs) -> Chatbots:

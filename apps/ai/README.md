@@ -75,6 +75,7 @@ apps/ai/
 |   |   +-- sentry.py         # init_sentry(): Sentry, only when SENTRY_DSN is set
 |   |   +-- app_configs.py    # Swagger config
 |   |   +-- postgres.py       # PostgresRepo (generic DB access)
+|   |   +-- system_settings.py # Admin-saved AI models/timeouts over AppVars (60 s refresh per request)
 |   |   +-- api_client.py     # apps/api HTTP client
 |   +-- llm/                  # shared LangChain layer
 |   |   +-- providers/        # chat_model (build_chat_model) + google (images)

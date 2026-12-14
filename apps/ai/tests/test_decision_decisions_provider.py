@@ -50,7 +50,9 @@ class _Client:
     def __init__(self) -> None:
         self.calls: list[tuple[str, dict[str, Any], dict[str, str]]] = []
 
-    async def post(self, url: str, *, json: dict[str, Any], headers: dict[str, str]) -> _Response:
+    async def post(
+        self, url: str, *, json: dict[str, Any], headers: dict[str, str], timeout: float
+    ) -> _Response:
         self.calls.append((url, json, headers))
         return _Response()
 
@@ -81,7 +83,9 @@ class _PoolClient:
     def __init__(self) -> None:
         self.posts: list[tuple[str, dict[str, Any], dict[str, str]]] = []
 
-    async def post(self, url: str, *, json: dict[str, Any], headers: dict[str, str]) -> _Response:
+    async def post(
+        self, url: str, *, json: dict[str, Any], headers: dict[str, str], timeout: float
+    ) -> _Response:
         self.posts.append((url, json, headers))
         return _Response()
 
