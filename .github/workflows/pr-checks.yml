@@ -31,6 +31,33 @@ jobs:
             -p @commitlint/cli@21 -p @commitlint/config-conventional@21 \
             commitlint
 
+  # Same check as the pre-commit hook's format job, on the files this PR
+  # changes, so formatting never shows up as noise in a later PR's diff.
+  prettier:
+    name: Prettier
+    if: github.event.action != 'edited'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+
+      # Same file types as the hook's glob (lefthook.yml), and the Prettier
+      # version the lockfile resolved, which is what `pnpm exec prettier` in
+      # the hook runs. `shell: bash` adds pipefail, so a failed diff fails.
+      - name: Check changed files
+        shell: bash
+        run: |
+          version=$(awk '/^  \.:$/{f=1} f&&/^      prettier:$/{getline; getline; print $2; exit}' pnpm-lock.yaml)
+          [[ -n "$version" ]] || { echo "prettier not found in pnpm-lock.yaml" >&2; exit 1; }
+          git diff --name-only --diff-filter=ACMR -z HEAD^1 HEAD > "$RUNNER_TEMP/changed"
+          grep -zE '\.(ts|tsx|js|mjs|cjs|json|md|mdx|yml|yaml|css)$' "$RUNNER_TEMP/changed" > "$RUNNER_TEMP/format" || true
+          xargs -0 -r -a "$RUNNER_TEMP/format" npx --yes "prettier@${version}" --check
+
   # Same check as the pre-commit hook: base64 decoded and run, curl piped to sh,
   # long base64 blobs. Runs on the lines this PR adds.
   suspicious-code:
