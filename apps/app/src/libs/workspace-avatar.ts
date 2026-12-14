@@ -55,8 +55,7 @@ export function presetSeedFromAvatarUrl(url?: string): string | undefined {
   try {
     const seed = new URL(url).searchParams.get("seed");
 
-    return seed &&
-      WORKSPACE_AVATAR_PRESETS.some((preset) => preset === seed)
+    return seed && WORKSPACE_AVATAR_PRESETS.some((preset) => preset === seed)
       ? seed
       : undefined;
   } catch {

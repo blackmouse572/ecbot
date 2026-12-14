@@ -7,6 +7,9 @@ import type { TFunction } from "i18next";
  * agentBuilder.ui.yourAgent fallback. Computed once by the caller and passed
  * down, so header/tab/heading labels never duplicate this fallback.
  */
-export function agentDisplayName(profile: AgentProfile | null, t: TFunction): string {
+export function agentDisplayName(
+  profile: AgentProfile | null,
+  t: TFunction,
+): string {
   return profile?.agentName.trim() || t("agentBuilder.ui.yourAgent");
 }

@@ -3,7 +3,7 @@ const path = require("path");
 const uiPath = path.resolve(require.resolve("@repo/auth"));
 const componentPath = path.resolve(require.resolve("@repo/ui/components"));
 const commonComponentPath = path.resolve(
-  require.resolve("@repo/ui/common-components")
+  require.resolve("@repo/ui/common-components"),
 );
 
 /** @type {import('tailwindcss').Config} */

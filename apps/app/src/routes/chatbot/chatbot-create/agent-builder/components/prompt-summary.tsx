@@ -1,4 +1,9 @@
-import { buildQuestionGroups, readAnswer, type AgentProfile, summarizeAnswer } from "@repo/agent-blueprint";
+import {
+  buildQuestionGroups,
+  readAnswer,
+  type AgentProfile,
+  summarizeAnswer,
+} from "@repo/agent-blueprint";
 import { Button, Heading, Text } from "@medusajs/ui";
 import { MessageResponse } from "@repo/ui/common-components";
 import { useState } from "react";
@@ -27,7 +32,14 @@ export function PromptSummary({ profile, extraInstructions, prompt }: Props) {
       </Text>
       {buildQuestionGroups(profile).map((group) => {
         const rows = group.questions
-          .map((question) => ({ question, answer: summarizeAnswer(question, readAnswer(profile, question.path), t).trim() }))
+          .map((question) => ({
+            question,
+            answer: summarizeAnswer(
+              question,
+              readAnswer(profile, question.path),
+              t,
+            ).trim(),
+          }))
           .filter((row) => row.answer.length > 0);
         if (rows.length === 0) return null;
         return (
@@ -42,7 +54,10 @@ export function PromptSummary({ profile, extraInstructions, prompt }: Props) {
                     </Text>
                   </dt>
                   <dd>
-                    <Text size="small" className="text-ui-fg-subtle whitespace-pre-line">
+                    <Text
+                      size="small"
+                      className="text-ui-fg-subtle whitespace-pre-line"
+                    >
                       {answer}
                     </Text>
                   </dd>
@@ -69,7 +84,9 @@ export function PromptSummary({ profile, extraInstructions, prompt }: Props) {
           aria-expanded={showPrompt}
           onClick={() => setShowPrompt((v) => !v)}
         >
-          {showPrompt ? t("agentBuilder.ui.hideFullPrompt") : t("agentBuilder.ui.showFullPrompt")}
+          {showPrompt
+            ? t("agentBuilder.ui.hideFullPrompt")
+            : t("agentBuilder.ui.showFullPrompt")}
         </Button>
         {showPrompt && <MessageResponse>{prompt}</MessageResponse>}
       </div>

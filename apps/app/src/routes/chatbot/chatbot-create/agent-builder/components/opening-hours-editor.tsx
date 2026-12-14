@@ -1,4 +1,8 @@
-import { MAX_RANGES_PER_DAY, WEEKDAYS, type Weekday } from "@repo/agent-blueprint";
+import {
+  MAX_RANGES_PER_DAY,
+  WEEKDAYS,
+  type Weekday,
+} from "@repo/agent-blueprint";
 import { Button, IconButton, Input, Switch, Text } from "@medusajs/ui";
 import { IconPlus, IconX } from "@tabler/icons-react";
 import { useId, type FC } from "react";
@@ -12,7 +16,8 @@ export const OpeningHoursEditor: FC<Props> = ({ value, onChange }) => {
   const { t } = useTranslation();
   const id = useId();
   const firstOpen = WEEKDAYS.find((d) => value[d].length > 0);
-  const setDay = (day: Weekday, ranges: OpeningWeek[Weekday]) => onChange({ ...value, [day]: ranges });
+  const setDay = (day: Weekday, ranges: OpeningWeek[Weekday]) =>
+    onChange({ ...value, [day]: ranges });
 
   return (
     <div className="flex flex-col divide-y divide-ui-border-base">
@@ -21,16 +26,23 @@ export const OpeningHoursEditor: FC<Props> = ({ value, onChange }) => {
         const open = ranges.length > 0;
         const switchId = `${id}-${day}`;
         return (
-          <div key={day} className="flex flex-wrap items-start gap-x-4 gap-y-2 py-2">
+          <div
+            key={day}
+            className="flex flex-wrap items-start gap-x-4 gap-y-2 py-2"
+          >
             <div className="flex w-36 items-center gap-2 pt-1.5">
               <Switch
                 id={switchId}
                 size="small"
                 checked={open}
-                onCheckedChange={(on) => setDay(day, on ? [{ ...DEFAULT_RANGE }] : [])}
+                onCheckedChange={(on) =>
+                  setDay(day, on ? [{ ...DEFAULT_RANGE }] : [])
+                }
               />
               <label htmlFor={switchId}>
-                <Text size="small" weight="plus" as="span">{t(`agentBuilder.weekdays.${day}`)}</Text>
+                <Text size="small" weight="plus" as="span">
+                  {t(`agentBuilder.weekdays.${day}`)}
+                </Text>
               </label>
             </div>
             {open ? (
@@ -42,22 +54,43 @@ export const OpeningHoursEditor: FC<Props> = ({ value, onChange }) => {
                       size="small"
                       aria-label={`${t(`agentBuilder.weekdays.${day}`)}: ${t("agentBuilder.ui.hoursFrom")}`}
                       value={range.open}
-                      onChange={(e) => setDay(day, ranges.map((r, j) => (j === i ? { ...r, open: e.target.value } : r)))}
+                      onChange={(e) =>
+                        setDay(
+                          day,
+                          ranges.map((r, j) =>
+                            j === i ? { ...r, open: e.target.value } : r,
+                          ),
+                        )
+                      }
                     />
-                    <Text size="small" className="text-ui-fg-muted">-</Text>
+                    <Text size="small" className="text-ui-fg-muted">
+                      -
+                    </Text>
                     <Input
                       type="time"
                       size="small"
                       aria-label={`${t(`agentBuilder.weekdays.${day}`)}: ${t("agentBuilder.ui.hoursTo")}`}
                       value={range.close}
-                      onChange={(e) => setDay(day, ranges.map((r, j) => (j === i ? { ...r, close: e.target.value } : r)))}
+                      onChange={(e) =>
+                        setDay(
+                          day,
+                          ranges.map((r, j) =>
+                            j === i ? { ...r, close: e.target.value } : r,
+                          ),
+                        )
+                      }
                     />
                     <IconButton
                       type="button"
                       size="small"
                       variant="transparent"
                       aria-label={t("agentBuilder.ui.hoursRemoveRange")}
-                      onClick={() => setDay(day, ranges.filter((_, j) => j !== i))}
+                      onClick={() =>
+                        setDay(
+                          day,
+                          ranges.filter((_, j) => j !== i),
+                        )
+                      }
                     >
                       <IconX size={16} />
                     </IconButton>
@@ -69,7 +102,9 @@ export const OpeningHoursEditor: FC<Props> = ({ value, onChange }) => {
                       type="button"
                       size="small"
                       variant="transparent"
-                      onClick={() => setDay(day, [...ranges, { ...DEFAULT_RANGE }])}
+                      onClick={() =>
+                        setDay(day, [...ranges, { ...DEFAULT_RANGE }])
+                      }
                     >
                       <IconPlus size={14} />
                       {t("agentBuilder.ui.hoursAddRange")}
@@ -80,7 +115,16 @@ export const OpeningHoursEditor: FC<Props> = ({ value, onChange }) => {
                       type="button"
                       size="small"
                       variant="transparent"
-                      onClick={() => onChange(Object.fromEntries(WEEKDAYS.map((d) => [d, ranges.map((r) => ({ ...r }))])) as OpeningWeek)}
+                      onClick={() =>
+                        onChange(
+                          Object.fromEntries(
+                            WEEKDAYS.map((d) => [
+                              d,
+                              ranges.map((r) => ({ ...r })),
+                            ]),
+                          ) as OpeningWeek,
+                        )
+                      }
                     >
                       {t("agentBuilder.ui.hoursCopyToAll")}
                     </Button>
@@ -88,7 +132,9 @@ export const OpeningHoursEditor: FC<Props> = ({ value, onChange }) => {
                 </div>
               </div>
             ) : (
-              <Text size="small" className="pt-1.5 text-ui-fg-muted">{t("agentBuilder.ui.hoursClosed")}</Text>
+              <Text size="small" className="pt-1.5 text-ui-fg-muted">
+                {t("agentBuilder.ui.hoursClosed")}
+              </Text>
             )}
           </div>
         );

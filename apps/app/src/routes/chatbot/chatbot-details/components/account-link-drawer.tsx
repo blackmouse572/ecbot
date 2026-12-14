@@ -28,14 +28,18 @@ export function AccountLinkDrawer({ isOpen, onClose, chatbotId }: Props) {
         // themselves (only their pages are), consistent with the agent
         // builder's channels turn.
         .filter((a) => !isPersonalAccountType(a.type))
-        .filter((a) => !search || a.name?.toLowerCase().includes(search.toLowerCase())),
+        .filter(
+          (a) =>
+            !search || a.name?.toLowerCase().includes(search.toLowerCase()),
+        ),
     [accounts, search],
   );
 
   const handleAdd = async (accountId: string, accountName: string) => {
     try {
       const res = await link.mutateAsync({ accounts: [accountId] });
-      const result = (res.data as A)?.data as ChatbotLinkAccountResponseDto | undefined;
+      const result = (res.data as A)?.data as
+        ChatbotLinkAccountResponseDto | undefined;
       // The server can refuse an id already owned by another chatbot
       // (ChatbotService.linkBatchAccounts); only a success toast when the
       // response actually confirms this id linked.
@@ -49,7 +53,9 @@ export function AccountLinkDrawer({ isOpen, onClose, chatbotId }: Props) {
       // unexpected response, reported as a generic failure.
       toast.error(
         skipped
-          ? t("agentBuilder.ui.channelInUse", { name: skipped.name ?? accountName })
+          ? t("agentBuilder.ui.channelInUse", {
+              name: skipped.name ?? accountName,
+            })
           : t("chatbot.details.accountLinkFailed"),
       );
     } catch {

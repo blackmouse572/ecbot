@@ -14,14 +14,18 @@ import { isConnectableAccountType } from "./channel-accounts";
 export function usePrefillChannel(accountId: string, enabled: boolean) {
   const { t } = useTranslation();
   const { account, isError } = useAccount(accountId, { enabled });
-  const settle = useRef<((value: LinkedAccountRef | undefined) => void) | null>(null);
+  const settle = useRef<((value: LinkedAccountRef | undefined) => void) | null>(
+    null,
+  );
   const settled = useRef<Promise<LinkedAccountRef | undefined> | null>(null);
   const notified = useRef(false);
 
   // One promise per mount, resolved by the first effect that sees the query
   // settle; callers await it before starting or linking.
   if (enabled && !settled.current) {
-    settled.current = new Promise((resolve) => { settle.current = resolve; });
+    settled.current = new Promise((resolve) => {
+      settle.current = resolve;
+    });
   }
 
   useEffect(() => {

@@ -117,9 +117,7 @@ describe("WorkspaceEditForm", () => {
     render(<WorkspaceEditForm workspace={workspace} />);
     const user = userEvent.setup();
 
-    await user.click(
-      screen.getAllByLabelText("workspace.avatar.preset")[2],
-    );
+    await user.click(screen.getAllByLabelText("workspace.avatar.preset")[2]);
     await user.click(screen.getByRole("button", { name: "actions.save" }));
 
     await waitFor(() =>

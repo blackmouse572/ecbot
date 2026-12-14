@@ -105,7 +105,9 @@
   margin: 0.125rem 0;
 }
 
-[data-streamdown="unordered-list"] [data-streamdown="unordered-list"] [data-streamdown="unordered-list"] {
+[data-streamdown="unordered-list"]
+  [data-streamdown="unordered-list"]
+  [data-streamdown="unordered-list"] {
   list-style-type: square;
 }
 

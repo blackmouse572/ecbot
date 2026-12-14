@@ -35,7 +35,9 @@ export const CustomCollectEditor: FC<Props> = ({ labels, onChange }) => {
 
   return (
     <div className="flex flex-col gap-2">
-      <Label htmlFor={id} className="sr-only">{t("agentBuilder.ui.customCollectLabel")}</Label>
+      <Label htmlFor={id} className="sr-only">
+        {t("agentBuilder.ui.customCollectLabel")}
+      </Label>
       {labels.length > 0 && (
         <ul className="flex flex-wrap gap-2">
           {labels.map((label) => (
@@ -44,7 +46,9 @@ export const CustomCollectEditor: FC<Props> = ({ labels, onChange }) => {
                 {label}
                 <button
                   type="button"
-                  aria-label={t("agentBuilder.ui.customCollectRemove", { label })}
+                  aria-label={t("agentBuilder.ui.customCollectRemove", {
+                    label,
+                  })}
                   onClick={() => onChange(labels.filter((l) => l !== label))}
                   className="text-ui-fg-muted hover:text-ui-fg-base"
                 >
@@ -68,7 +72,13 @@ export const CustomCollectEditor: FC<Props> = ({ labels, onChange }) => {
             onKeyDown={onKeyDown}
           />
         </div>
-        <Button type="button" size="small" variant="secondary" disabled={full || !draft.trim()} onClick={add}>
+        <Button
+          type="button"
+          size="small"
+          variant="secondary"
+          disabled={full || !draft.trim()}
+          onClick={add}
+        >
           {t("agentBuilder.ui.customCollectAdd")}
         </Button>
       </div>
