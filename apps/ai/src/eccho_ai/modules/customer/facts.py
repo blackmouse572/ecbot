@@ -20,11 +20,16 @@ Remembered facts:
    will still be true next visit: an allergy or diet, a preference (taste,
    seating, size, style), who they come with or buy for, how to reach or
    address them. Never: today's booking time or party size, prices quoted,
-   the current order, or anything you guessed rather than heard. Each item:
+   the current order, something only for today or this visit ("today I have
+   a sore throat, less spicy please" is not a taste), or anything you guessed
+   rather than heard. Each item:
    - `action`: "add" a new fact; "update" a current fact that changed (give
      its id as `fact_id` and the new text; `kind` only if it changed); "remove" a current fact the
-     customer said no longer holds (give its id). Remove an allergy only when
-     the customer says it is gone.
+     customer said no longer holds (give its id). Update or remove a fact only
+     when a customer message in this conversation says THAT fact changed or
+     ended. A new preference does not end an unrelated fact, and a fact that
+     is still true is never removed and added again or reworded. When unsure,
+     leave the fact as it is.
    - `kind`: ALLERGY_DIET, PREFERENCE, COMPANION, CONTACT or OTHER.
    - `text`: one short line in the customer's language, without their name.
    - `message_index`: the #number of the customer message.
