@@ -7,6 +7,7 @@ import { Drawer } from "vaul";
 import { PHONE_QUERY } from "@/components/table/data-table/constants";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { ChangelogList } from "./changelog-list";
+import { ChangelogScroll } from "./changelog-scroll";
 
 interface ChangelogDialogProps {
   open: boolean;
@@ -49,9 +50,9 @@ export const ChangelogDialog: FC<ChangelogDialogProps> = ({
                 {t("changelog.title")}
               </Heading>
             </Drawer.Title>
-            <div className="min-h-0 flex-1 overflow-y-auto px-4">
+            <ChangelogScroll className="px-4">
               <ChangelogList onNavigate={onClose} />
-            </div>
+            </ChangelogScroll>
             <div className="border-ui-border-base border-t px-4 pt-3 pb-6">
               {done}
             </div>
@@ -67,12 +68,14 @@ export const ChangelogDialog: FC<ChangelogDialogProps> = ({
         <Dialog.Overlay className="bg-ui-bg-overlay fixed inset-0 z-50" />
         <Dialog.Content
           aria-describedby={undefined}
+          // No overflow-hidden: with the rounded corners it makes Chromium
+          // drop the edge blur's mask (see ScrollEdgeBlur).
           // Focus "Got it", not the close button, so no ring shows on open.
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             doneRef.current?.focus({ preventScroll: true });
           }}
-          className="bg-ui-bg-base shadow-elevation-modal fixed top-24 left-1/2 z-50 flex max-h-[calc(100dvh-12rem)] w-[min(520px,calc(100vw-2rem))] -translate-x-1/2 flex-col overflow-hidden rounded-2xl outline-none"
+          className="bg-ui-bg-base shadow-elevation-modal fixed top-24 left-1/2 z-50 flex max-h-[calc(100dvh-12rem)] w-[min(520px,calc(100vw-2rem))] -translate-x-1/2 flex-col rounded-2xl outline-none"
         >
           <div className="border-ui-border-base flex items-center justify-between border-b px-5 py-4">
             <Dialog.Title asChild>
@@ -88,9 +91,9 @@ export const ChangelogDialog: FC<ChangelogDialogProps> = ({
               </IconButton>
             </Dialog.Close>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-5">
+          <ChangelogScroll className="px-5">
             <ChangelogList onNavigate={onClose} />
-          </div>
+          </ChangelogScroll>
           <div className="border-ui-border-base flex justify-end border-t px-5 py-3">
             {done}
           </div>
