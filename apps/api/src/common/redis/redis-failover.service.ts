@@ -21,15 +21,19 @@ import {
  * holds across instances after it.
  *
  * One instance per Redis client (ENUM_REDIS_FAILOVER_CLIENT), so a failing
- * cache client does not push the queue client onto fallbacks, or back. The
- * first failure of an outage and the first success after it each send one
- * Sentry event, grouped across instances by fingerprint.
+ * cache client does not push the queue client onto fallbacks, or back.
+ * One failed call is only logged: on a CPU-throttled instance a late timer
+ * reads as a timeout although Redis answered (Sentry NODE-NESTJS-8, hourly).
+ * An outage goes to Sentry when the first call after the skip window fails
+ * too, and only a reported outage sends a recovery event. Both are grouped
+ * across instances by fingerprint.
  */
 @Injectable()
 export class RedisFailoverService {
     private readonly logger: Logger;
     private skipUntil = 0;
     private downSince?: number;
+    private reported = false;
     private replays: Array<() => Promise<unknown>> = [];
     private replaying = false;
 
@@ -42,6 +46,12 @@ export class RedisFailoverService {
     /** True while this instance is answering from fallbacks without trying Redis. */
     get skipping(): boolean {
         return Date.now() < this.skipUntil;
+    }
+
+    /** Resolves when the skip window ends, so the next call tries Redis again. */
+    async waitForRetry(): Promise<void> {
+        const left = this.skipUntil - Date.now();
+        if (left > 0) await new Promise(resolve => setTimeout(resolve, left));
     }
 
     async run<T>(
@@ -102,14 +112,23 @@ export class RedisFailoverService {
         // Every failure is logged: only calls outside a skip window reach
         // Redis, so this is at most a handful per window per instance.
         this.logger.warn(`Redis call failed, using fallback: ${reason}`);
-        if (this.downSince !== undefined) return;
+        if (this.downSince === undefined) {
+            this.downSince = Date.now();
+            return;
+        }
+        if (this.reported) return;
 
-        this.downSince = Date.now();
+        this.reported = true;
         Sentry.captureException(error, {
             level: 'error',
             fingerprint: ['redis-failover', 'down', this.client],
             tags: { redis_client: this.client },
-            extra: { message: 'Redis down: running on fallback' },
+            extra: {
+                message: 'Redis down: running on fallback',
+                downForSeconds: Math.round(
+                    (Date.now() - this.downSince) / 1000
+                ),
+            },
         });
     }
 
@@ -121,6 +140,14 @@ export class RedisFailoverService {
         this.logger.log(
             `Redis recovered after ${downForSeconds} s, replaying ${this.replays.length} writes`
         );
+        if (this.reported) {
+            this.reported = false;
+            this.reportRecovery(downForSeconds);
+        }
+        void this.flushReplays();
+    }
+
+    private reportRecovery(downForSeconds: number): void {
         // Warning, not info: instrument.ts drops info events before Sentry.
         Sentry.captureMessage('Redis recovered', {
             level: 'warning',
@@ -128,7 +155,6 @@ export class RedisFailoverService {
             tags: { redis_client: this.client },
             extra: { downForSeconds, replays: this.replays.length },
         });
-        void this.flushReplays();
     }
 
     /** Runs kept writes in order; stops and keeps the rest if Redis fails again. */

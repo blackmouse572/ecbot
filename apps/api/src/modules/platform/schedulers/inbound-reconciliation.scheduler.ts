@@ -29,17 +29,34 @@ export class InboundReconciliationScheduler {
     ) {}
 
     /**
-     * Stops while Redis is failing: the enqueue markers that keep this sweep
+     * Pauses while Redis is failing: the enqueue markers that keep this sweep
      * from re-enqueuing the last 25 h every hour would then be per-instance
-     * memory, so every instance would flood Cloud Tasks. The next sweep after
-     * Redis is back covers the same 25 h.
+     * memory, so every instance would flood Cloud Tasks. One failed call is
+     * often a late reply on this throttled background CPU, so the sweep waits
+     * out the skip window once and goes on; it stops only if Redis still
+     * fails after that. The next sweep covers the same 25 h.
      */
     @ContextualCron(CronExpression.EVERY_HOUR)
     async handleReconcile(): Promise<void> {
-        if (this.failover.skipping) {
-            this.logger.warn('Reconciliation sweep skipped: Redis is down');
-            return;
-        }
+        let waited = false;
+        const redisAnswers = async (): Promise<boolean> => {
+            if (!this.failover.skipping) {
+                waited = false;
+                return true;
+            }
+            if (waited) {
+                this.logger.warn('Reconciliation sweep stopped: Redis is down');
+                return false;
+            }
+            this.logger.warn(
+                'Reconciliation sweep paused: a Redis call failed, retrying after the pause'
+            );
+            waited = true;
+            await this.failover.waitForRetry();
+            return true;
+        };
+
+        if (!(await redisAnswers())) return;
         const lookback = new Date(
             Date.now() - RECONCILE_LOOKBACK_SECONDS * 1000
         );
@@ -61,12 +78,7 @@ export class InboundReconciliationScheduler {
                 );
                 let missed = 0;
                 for (const event of events) {
-                    if (this.failover.skipping) {
-                        this.logger.warn(
-                            'Reconciliation sweep stopped: Redis is down'
-                        );
-                        return;
-                    }
+                    if (!(await redisAnswers())) return;
                     try {
                         // Replayed history is imported, never answered (ADR-0009).
                         const result = await this.inbox.accept(account.type, {

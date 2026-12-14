@@ -40,13 +40,18 @@ describe('InboundReconciliationScheduler', () => {
     >;
     let registry: jest.Mocked<Pick<PlatformAdapterRegistry, 'has' | 'get'>>;
     let inbox: jest.Mocked<Pick<InboundInboxService, 'accept'>>;
-    let failover: { skipping: boolean };
+    let failover: { skipping: boolean; waitForRetry: jest.Mock };
 
     beforeEach(async () => {
         accountRepository = { findAllActive: jest.fn() };
         registry = { has: jest.fn(), get: jest.fn() };
         inbox = { accept: jest.fn() };
-        failover = { skipping: false };
+        failover = {
+            skipping: false,
+            waitForRetry: jest.fn(async () => {
+                failover.skipping = false;
+            }),
+        };
 
         const module: TestingModule = await Test.createTestingModule({
             providers: [
@@ -64,17 +69,19 @@ describe('InboundReconciliationScheduler', () => {
     });
 
     // With Redis failing, the enqueue markers would be per-instance memory
-    // and every instance would re-enqueue the last 25 h of every page.
-    it('skips the sweep while Redis is failing', async () => {
+    // and every instance would re-enqueue the last 25 h of every page, so
+    // the sweep only goes on once Redis answers again.
+    it('waits out the Redis pause before starting the sweep', async () => {
         failover.skipping = true;
+        accountRepository.findAllActive.mockResolvedValue([]);
 
         await scheduler.handleReconcile();
 
-        expect(accountRepository.findAllActive).not.toHaveBeenCalled();
-        expect(inbox.accept).not.toHaveBeenCalled();
+        expect(failover.waitForRetry).toHaveBeenCalledTimes(1);
+        expect(accountRepository.findAllActive).toHaveBeenCalled();
     });
 
-    it('stops mid-sweep once Redis starts failing', async () => {
+    const threeEvents = () => {
         accountRepository.findAllActive.mockResolvedValue([makeAccount()]);
         registry.has.mockReturnValue(true);
         registry.get.mockReturnValue({
@@ -82,6 +89,25 @@ describe('InboundReconciliationScheduler', () => {
                 .fn()
                 .mockResolvedValue([makeEvent(), makeEvent(), makeEvent()]),
         } as any);
+    };
+
+    // Sentry NODE-NESTJS-8: one late Redis reply every hour used to end the sweep.
+    it('resumes the sweep after one Redis blip', async () => {
+        threeEvents();
+        inbox.accept.mockImplementationOnce(async () => {
+            failover.skipping = true;
+            return 'accepted';
+        });
+        inbox.accept.mockResolvedValue('accepted');
+
+        await scheduler.handleReconcile();
+
+        expect(failover.waitForRetry).toHaveBeenCalledTimes(1);
+        expect(inbox.accept).toHaveBeenCalledTimes(3);
+    });
+
+    it('stops the sweep when Redis still fails after the pause', async () => {
+        threeEvents();
         inbox.accept.mockImplementation(async () => {
             failover.skipping = true;
             return 'accepted';
@@ -89,7 +115,8 @@ describe('InboundReconciliationScheduler', () => {
 
         await scheduler.handleReconcile();
 
-        expect(inbox.accept).toHaveBeenCalledTimes(1);
+        expect(failover.waitForRetry).toHaveBeenCalledTimes(1);
+        expect(inbox.accept).toHaveBeenCalledTimes(2);
     });
 
     it('calls inbox.accept for each reconciled event', async () => {
