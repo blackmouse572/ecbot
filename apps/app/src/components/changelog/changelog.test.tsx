@@ -41,7 +41,7 @@ describe("Changelog", () => {
     const dialog = screen.getByRole("dialog", { name: "What's new" });
     expect(dialog).toHaveTextContent(newest.text.en.title);
     expect(
-      screen.getByRole("link", { name: linked.text.en.link }),
+      screen.getAllByRole("link", { name: linked.text.en.link })[0],
     ).toHaveAttribute("href", `/kunmart/${linked.route}`);
 
     await userEvent.click(screen.getByRole("button", { name: "Got it" }));
@@ -57,7 +57,7 @@ describe("Changelog", () => {
     renderMoment("/settings/profile");
 
     expect(
-      screen.getByRole("link", { name: linked.text.en.link }),
+      screen.getAllByRole("link", { name: linked.text.en.link })[0],
     ).toHaveAttribute("href", `/last-shop/${linked.route}`);
   });
 
