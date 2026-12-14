@@ -17,7 +17,7 @@
     "directory": "./out",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": true,
+    "run_worker_first": true
   },
   // The marketing site owns ecbot.dev as a Custom Domain. Routes run in front
   // of it, so these paths reach this Worker and everything else stays there.
@@ -25,6 +25,6 @@
     { "pattern": "ecbot.dev/en/docs*", "zone_name": "ecbot.dev" },
     { "pattern": "ecbot.dev/vi/docs*", "zone_name": "ecbot.dev" },
     { "pattern": "ecbot.dev/docs*", "zone_name": "ecbot.dev" },
-    { "pattern": "ecbot.dev/_docs/*", "zone_name": "ecbot.dev" },
-  ],
+    { "pattern": "ecbot.dev/_docs/*", "zone_name": "ecbot.dev" }
+  ]
 }
