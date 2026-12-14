@@ -148,6 +148,27 @@ class Purchase(BaseModel):
     )
 
 
+class ChatPurchase(BaseModel):
+    """A sale the customer closed in the chat itself, with no tool placing it."""
+
+    message_index: int = Field(
+        ...,
+        description="The #number of the customer or staff message that shows the sale.",
+    )
+    confidence: Literal["clear", "maybe"] = Field(
+        ...,
+        description=(
+            '"clear": the customer bought (committed with the details the shop needs, '
+            "paid, received the goods, or staff confirmed it). "
+            '"maybe": ready to buy, but the deal moved off the chat or stopped before the details.'
+        ),
+    )
+    summary: str = Field(
+        default="",
+        description="What was bought or booked, in the conversation's language, short.",
+    )
+
+
 class UnansweredQuestion(BaseModel):
     """A customer question about the shop that the bot could not answer."""
 
@@ -210,6 +231,10 @@ class ClassifyResponse(BaseModel):
         default_factory=list,
         description="Tool calls that placed a booking or an order for the customer.",
     )
+    chat_purchase: ChatPurchase | None = Field(
+        default=None,
+        description="A sale closed in the chat with no tool placing it, or null.",
+    )
     unanswered_questions: list[UnansweredQuestion] = Field(
         default_factory=list,
         description="Customer questions about the shop that the bot could not answer.",
@@ -233,6 +258,17 @@ class ClassifyResponse(BaseModel):
         if isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= 23:
             return value
         return None
+
+    @field_validator("chat_purchase", mode="before")
+    @classmethod
+    def _drop_bad_chat_purchase(cls, value: object) -> object:
+        # A sale filled wrong costs only itself.
+        if value is None or isinstance(value, ChatPurchase):
+            return value
+        try:
+            return ChatPurchase.model_validate(value)
+        except ValidationError:
+            return None
 
     @field_validator(
         "marketing_signals",

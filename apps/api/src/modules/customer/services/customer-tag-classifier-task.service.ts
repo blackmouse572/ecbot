@@ -9,6 +9,7 @@ import { firstValueFrom } from 'rxjs';
 import { ConversationRepository } from '@app/modules/conversation/repository/repositories/conversation.repository';
 import { MessageRepository } from '@app/modules/conversation/repository/repositories/message.repository';
 import { ENUM_MESSAGE_DIRECTION } from '@app/modules/conversation/enums/message.enum';
+import { customerHistoryText } from '@app/modules/conversation/utils/message-attachment';
 import {
     CUSTOMER_TAG_CLASSIFIER_HTTP_TIMEOUT_MS,
     CUSTOMER_TAG_CLASSIFIER_MAX_ATTEMPTS,
@@ -25,6 +26,7 @@ import { CustomerMarketingSignalService } from './customer-marketing-signal.serv
 import {
     ICustomerMarketingSignal,
     ICustomerMarketingSignalProductGroup,
+    ICustomerChatSaleSignal,
     ICustomerPurchaseSignal,
 } from '../interfaces/customer-marketing-signal.interface';
 import {
@@ -68,6 +70,7 @@ interface IClassifierResponse {
     profile_summary?: string;
     marketing_signals?: ICustomerMarketingSignal[];
     purchases?: ICustomerPurchaseSignal[];
+    chat_purchase?: ICustomerChatSaleSignal | null;
     followup_hour?: number | null;
     customer_upset?: boolean;
     unanswered_questions?: { message_index: number; question: string }[];
@@ -211,7 +214,12 @@ export class CustomerTagClassifierTaskService {
         );
         const recentMessages: IClassifierMessagePayload[] = messages.map(m => ({
             role: this.roleFor(m.authorType, m.direction),
-            text: m.text ?? '',
+            // A customer's photo reads as what it shows, e.g. a transfer
+            // receipt: the sale it proves.
+            text:
+                m.direction === ENUM_MESSAGE_DIRECTION.INBOUND
+                    ? customerHistoryText(m)
+                    : (m.text ?? ''),
             ts: m.dateSent.toISOString(),
         }));
 
@@ -360,6 +368,15 @@ export class CustomerTagClassifierTaskService {
             toolCalls,
             result.purchases ?? []
         );
+        // A sale closed in chat with no tool: Mua 1 lần, or Có thể đã mua.
+        const chatSale = purchases
+            ? 0
+            : await this.marketingSignalService.applyChatSale(
+                  customerId,
+                  conversationId,
+                  messages,
+                  result.chat_purchase
+              );
         const factChanges = await this.applyFacts(
             customerId,
             workspaceId,
@@ -383,13 +400,13 @@ export class CustomerTagClassifierTaskService {
             })),
             followupHour: result.followup_hour ?? null,
             customerUpset: result.customer_upset ?? false,
-            purchases,
+            purchases: purchases + chatSale,
         });
 
         this.logger.log(
             `classify done conv=${conversationId} customer=${customerId} ` +
                 `+${(result.tags_to_add ?? []).length}/-${(result.tags_to_remove ?? []).length} ` +
-                `summary=${summary ? 'yes' : 'no'} signals=${signals} purchases=${purchases} ` +
+                `summary=${summary ? 'yes' : 'no'} signals=${signals} purchases=${purchases} chatSale=${chatSale} ` +
                 `gaps=${gaps} facts=${factChanges} ` +
                 `nudge=${nudge ?? 'none'}`
         );

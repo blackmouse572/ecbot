@@ -8,6 +8,7 @@ eval/
   scenarios/   # its scenarios, one YAML file per area; _agents.yaml holds the test businesses
   datasets/    # golden datasets (CSV): groundedness, escalation-continuity (not wired yet)
   runners/     # runner interface (base.py) for the datasets
+  classifier/  # customer classifier eval (below); cases in scenarios/classifier/
 ```
 
 ## Prompt regression suite
@@ -65,6 +66,24 @@ Add a case to the area's YAML file (or a new file): an `id`, the customer's
 applied tags, saved fields), and `expect`. Write the check the bug report
 describes, run just that case on main to see it fail, then on your branch.
 When a fix lands, its scenario stays: that is what keeps it fixed.
+
+## Classifier eval
+
+`eval/classifier` checks what the customer classifier (`/customer/classify`)
+reads from a finished conversation. Today it covers sales closed in chat
+(`chat_purchase`): cases in `scenarios/classifier/chat-close.yaml`, each
+expecting `clear` (a purchase), `maybe` (staff confirm it), `none` or `tool`
+(a tool call placed it).
+
+```bash
+pnpm --filter ai eval:classifier                          # every case, 3 samples
+pnpm --filter ai eval:classifier -- --only vi_cancelled --samples 1
+pnpm --filter ai eval:classifier -- --model minimax/minimax-m3.1-flash   # the fallback model
+PYTHONPATH=<main checkout>/apps/ai/src pnpm --filter ai eval:classifier  # baseline
+```
+
+It runs the real handler on the production classifier model and costs about
+$0.02 for a full run; `--budget` (default $0.30) stops it early.
 
 ## Datasets
 

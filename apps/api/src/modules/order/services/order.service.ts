@@ -16,6 +16,7 @@ import { randomInt } from 'node:crypto';
 import {
     ORDER_CODE_ALPHABET,
     ORDER_CODE_ATTEMPTS,
+    ORDER_CHAT_SALE_REPEAT_GUARD_DAYS,
     ORDER_CODE_PREFIX,
     ORDER_DEFAULT_CURRENCY,
 } from '../constants/order.constant';
@@ -24,6 +25,7 @@ import { OrderSummaryResponseDto } from '../dtos/response/order.summary.response
 import { ENUM_ORDER_SOURCE, ENUM_ORDER_STATUS } from '../enums/order.enum';
 import {
     IOrderChatDraft,
+    IOrderChatSale,
     IOrderToolPurchase,
     IOrderCreate,
     IOrderCreateOptions,
@@ -152,19 +154,20 @@ export class OrderService {
      * there is confirmed, and a confirmed one is left alone. After staff
      * cancelled one, only a booking with a new code counts, so reading the
      * cancelled booking again never brings it back. It is recorded whatever
-     * the orders flag says: marketing needs the purchase date.
+     * the orders flag says: marketing needs the purchase date. Returns
+     * whether it created an order or confirmed a draft.
      */
     async recordToolPurchase(
         customerId: string,
         purchase: IOrderToolPurchase
-    ): Promise<void> {
+    ): Promise<boolean> {
         const name = (purchase.summary || purchase.code).trim();
-        if (!name) return;
+        if (!name) return false;
         const customer = await this.customerRepository.findOne({
             id: customerId,
             deletedAt: null,
         } as any);
-        if (!customer) return;
+        if (!customer) return false;
         const workspaceId = customer.workspace.id;
 
         const existing = await this.orderRepository.findOne(
@@ -175,10 +178,10 @@ export class OrderService {
             },
             { order: { createdAt: ENUM_PAGINATION_ORDER_DIRECTION_TYPE.DESC } }
         );
-        if (existing?.status === ENUM_ORDER_STATUS.CONFIRMED) return;
+        if (existing?.status === ENUM_ORDER_STATUS.CONFIRMED) return false;
         if (existing?.status === ENUM_ORDER_STATUS.PENDING) {
             await this.markConfirmed(existing);
-            return;
+            return true;
         }
 
         const codeTaken =
@@ -187,7 +190,7 @@ export class OrderService {
                 workspace: workspaceId,
                 code: purchase.code,
             }));
-        if (existing && codeTaken) return;
+        if (existing && codeTaken) return false;
         const groups = await this.productGroupService.findAll(workspaceId, {});
         await this.create(workspaceId, {
             customerId,
@@ -206,6 +209,83 @@ export class OrderService {
             status: ENUM_ORDER_STATUS.CONFIRMED,
             source: ENUM_ORDER_SOURCE.CHAT,
         });
+        return true;
+    }
+
+    /**
+     * The classifier read a sale the customer closed in chat, with no tool
+     * placing it (most shops take orders by hand). A clear one counts as a
+     * purchase, like a tool's; a maybe one is a PENDING draft ("Có thể đã
+     * mua") for staff to confirm, added only when the conversation has no
+     * order yet. A chat sale soon after a confirmed purchase is skipped: it is
+     * most likely that purchase again ("nhận hàng rồi"). Returns whether
+     * it wrote an order (created one or confirmed a draft).
+     */
+    async recordChatSale(
+        customerId: string,
+        sale: IOrderChatSale
+    ): Promise<boolean> {
+        const name = sale.summary.trim();
+        if (!name) return false;
+        const customer = await this.customerRepository.findOne({
+            id: customerId,
+            deletedAt: null,
+        } as any);
+        if (!customer) return false;
+        const workspaceId = customer.workspace.id;
+
+        const since = new Date(
+            sale.orderedAt.getTime() -
+                ORDER_CHAT_SALE_REPEAT_GUARD_DAYS * 24 * 60 * 60 * 1000
+        );
+        const recent = await this.orderRepository.exists({
+            customer: customerId,
+            status: ENUM_ORDER_STATUS.CONFIRMED,
+            orderedAt: { $gte: since },
+            conversationId: { $ne: sale.conversationId },
+            deletedAt: null,
+        } as any);
+        if (recent) return false;
+
+        if (sale.sure) {
+            return this.recordToolPurchase(customerId, {
+                conversationId: sale.conversationId,
+                code: '',
+                summary: name,
+                orderedAt: sale.orderedAt,
+            });
+        }
+        // The draft waits for staff on the order screens, which the flag
+        // hides; only a confirmed purchase is needed by marketing.
+        const ordersOn = await this.featureFlagService.isEnabled(
+            ENUM_FEATURE_FLAG.ORDERS,
+            workspaceId
+        );
+        if (!ordersOn) return false;
+        const existing = await this.orderRepository.exists({
+            workspace: workspaceId,
+            conversationId: sale.conversationId,
+            deletedAt: null,
+        });
+        if (existing) return false;
+        const groups = await this.productGroupService.findAll(workspaceId, {});
+        await this.create(workspaceId, {
+            customerId,
+            items: [
+                {
+                    name,
+                    quantity: 1,
+                    productGroupId:
+                        this.productGroupService.matchItemName(name, groups)
+                            ?.id ?? null,
+                },
+            ],
+            orderedAt: sale.orderedAt,
+            conversationId: sale.conversationId,
+            status: ENUM_ORDER_STATUS.PENDING,
+            source: ENUM_ORDER_SOURCE.CHAT,
+        });
+        return true;
     }
 
     /**
