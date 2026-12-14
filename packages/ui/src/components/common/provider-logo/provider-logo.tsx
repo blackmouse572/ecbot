@@ -38,9 +38,11 @@ export const ProviderLogo = ({
 
   return (
     <img
-      src={`/icons/providers/${slug}.svg`}
+      // Vite bundles every file in ./providers and rewrites this to its URL.
+      src={new URL(`./providers/${slug}.svg`, import.meta.url).href}
       alt=""
       aria-hidden
+      data-provider={slug}
       width={size}
       height={size}
       className={clx("shrink-0", mono && "dark:invert", className)}

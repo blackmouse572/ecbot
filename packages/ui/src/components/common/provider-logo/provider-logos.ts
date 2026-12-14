@@ -1,5 +1,5 @@
 /**
- * OpenRouter provider slugs that have a logo in `public/icons/providers/`.
+ * OpenRouter provider slugs that have a logo in `./providers/`.
  * `true` marks a one-color logo that is drawn black and needs inverting in
  * dark mode.
  */
