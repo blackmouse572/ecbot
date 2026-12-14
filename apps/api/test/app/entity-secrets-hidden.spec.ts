@@ -96,7 +96,9 @@ describe('entity secrets', () => {
                     { [prop.name]: 'sentinel' },
                     { newEntity: true }
                 );
+
             const json = wrap(entity).toJSON() as Record<string, unknown>;
+
             return prop.name in json ? [`${meta.className}.${prop.name}`] : [];
         });
 
