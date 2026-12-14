@@ -12,19 +12,27 @@ vi.mock("@/hooks/api/users", () => ({ useMe: () => ({ user: me.user }) }));
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "kunmart" }),
 }));
-vi.mock("./constants", () => ({
-  CHANGELOG_STORAGE_PREFIX: "ecbot.changelog.seen",
-  CHANGELOG: [
-    {
-      id: "needs-attention",
-      date: "2026-12-14",
-      kind: "new",
-      route: "dashboard",
-    },
-    { id: "read-receipts", date: "2026-12-11", kind: "new" },
-    { id: "price-ask-followup", date: "2026-12-10", kind: "new" },
-  ],
-}));
+vi.mock("./constants", () => {
+  const text = (title: string, link?: string) => ({
+    vi: { title, body: "…", link },
+    en: { title, body: "…", link },
+  });
+
+  return {
+    CHANGELOG_STORAGE_PREFIX: "ecbot.changelog.seen",
+    CHANGELOG: [
+      {
+        id: "a",
+        date: "2026-12-14",
+        kind: "new",
+        route: "dashboard",
+        text: text("Things that need you, on Overview", "Open Overview"),
+      },
+      { id: "b", date: "2026-12-11", kind: "new", text: text("Receipts") },
+      { id: "c", date: "2026-12-10", kind: "new", text: text("Reminders") },
+    ],
+  };
+});
 
 import { ChangelogMoment } from "./changelog-moment";
 

@@ -1,25 +1,20 @@
-import { ROUTES } from "@/routes/constants";
-import type { ChangelogEntry } from "./types";
+import { parseEntry } from "./parse-entry";
+
+const files = import.meta.glob<string>("./entries/*.md", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+});
 
 /**
- * What's new, newest first. A PR that ships something shop owners should
- * hear about adds its entry here and its text to both translation files.
+ * What's new, newest first: one markdown file per update in `entries/`.
+ * The Changelog workflow writes the file into each user-facing feat PR.
  */
-export const CHANGELOG: ChangelogEntry[] = [
-  {
-    id: "needs-attention",
-    date: "2026-12-14",
-    kind: "new",
-    route: ROUTES.Dashboard,
-  },
-  { id: "read-receipts", date: "2026-12-11", kind: "new" },
-  {
-    id: "price-ask-followup",
-    date: "2026-12-10",
-    kind: "new",
-    route: ROUTES.Chatbot,
-  },
-];
+export const CHANGELOG = Object.entries(files)
+  .map(([path, source]) =>
+    parseEntry(path.replace(/^.*\/(.+)\.md$/, "$1"), source),
+  )
+  .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
 
 /** Per user: the date of the newest entry they have seen. */
 export const CHANGELOG_STORAGE_PREFIX = "ecbot.changelog.seen";

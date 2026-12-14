@@ -337,7 +337,7 @@ A field's reader decides its component. The app lint (`no-restricted-imports` in
 - No section repeats another list (no "Agent gần đây" over the Agent list).
 - A "Mới" badge disappears after the first visit or after 14 days.
 - A first visit shows one guide: the onboarding modal or the tour, not both. The tour starts again from the Help menu.
-- "Có gì mới" (`components/changelog`) opens once when something shipped since the user last looked, never on a new account's first visit or over another guide. A PR that ships something shop owners should hear about adds an entry to `CHANGELOG` and its text to both translation files.
+- "Có gì mới" (`components/changelog`) opens once when something shipped since the user last looked, never on a new account's first visit or over another guide. Each update is one markdown file in `components/changelog/entries/`; the Changelog workflow writes it into every user-facing `feat` PR, so review the copy with the code (edit the file, or add the `no-changelog` label).
 
 ### Usage and quotas
 

@@ -1,0 +1,66 @@
+# Writes the "Có gì mới" (What's new) entry for a user-facing feat PR, as a
+# commit on the PR, so it is reviewed with the code. See
+# scripts/ci/changelog-entry.mjs. Edit the file in the PR to change the copy,
+# or add the `no-changelog` label to stop it. When the model decides the change
+# is not something a shop owner would notice, the workflow adds that label;
+# remove it to ask again.
+name: Changelog
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, edited, unlabeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: changelog-${{ github.event.pull_request.number }}
+
+jobs:
+  entry:
+    name: Write changelog entry
+    # Same-repo feat PRs only: a fork gets no secrets and can't be pushed to.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !github.event.pull_request.draft &&
+      startsWith(github.event.pull_request.title, 'feat') &&
+      !contains(github.event.pull_request.labels.*.name, 'no-changelog')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+
+      - name: Write the entry
+        id: entry
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: node --experimental-strip-types scripts/ci/changelog-entry.mjs
+
+      - name: Commit it to the PR
+        if: steps.entry.outputs.result == 'written'
+        env:
+          ENTRY: ${{ steps.entry.outputs.path }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          npx --yes prettier@3.10.1 --write "$ENTRY"
+          git add "$ENTRY"
+          git commit -m "docs(app): changelog entry for #$PR_NUMBER"
+          git push
+
+      - name: Mark the PR as needing no entry
+        if: steps.entry.outputs.result == 'skip'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh api "repos/${{ github.repository }}/issues/$PR_NUMBER/labels" -f "labels[]=no-changelog"

@@ -5001,22 +5001,6 @@
     "kinds": {
       "new": "New",
       "improved": "Improved"
-    },
-    "entries": {
-      "needs-attention": {
-        "title": "Things that need you, on Overview",
-        "body": "Customers waiting for you, customers who asked the price but haven't bought, and questions your agent couldn't answer, all at the top of Overview.",
-        "link": "Open Overview"
-      },
-      "read-receipts": {
-        "title": "See when customers read your messages",
-        "body": "Under the last message you sent, a conversation shows Delivered or Seen on Messenger, Instagram, WhatsApp and Zalo OA."
-      },
-      "price-ask-followup": {
-        "title": "Reminders for customers who asked the price",
-        "body": "Your agent messages a customer who asked the price but didn't order, once, at an hour they usually reply. Turn it on in your agent's settings.",
-        "link": "Open Agents"
-      }
     }
   }
 }

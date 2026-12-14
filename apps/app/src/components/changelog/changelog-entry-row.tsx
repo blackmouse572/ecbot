@@ -20,10 +20,10 @@ export const ChangelogEntryRow: FC<ChangelogEntryRowProps> = ({
   unread,
   onNavigate,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { getFullDate } = useDate();
   const { workspaceSlug } = useWorkspaceParams();
-  const key = `changelog.entries.${entry.id}`;
+  const text = entry.text[i18n.language === "vi" ? "vi" : "en"];
 
   return (
     <li className="border-ui-border-base flex flex-col gap-y-1.5 border-t py-4 first:border-t-0">
@@ -43,10 +43,10 @@ export const ChangelogEntryRow: FC<ChangelogEntryRowProps> = ({
         )}
       </div>
       <Text size="base" weight="plus" leading="compact">
-        {t(`${key}.title`)}
+        {text.title}
       </Text>
-      <Text size="small" className="text-ui-fg-subtle">
-        {t(`${key}.body`)}
+      <Text size="small" className="text-ui-fg-subtle whitespace-pre-line">
+        {text.body}
       </Text>
       {entry.route && (
         <Link
@@ -54,7 +54,7 @@ export const ChangelogEntryRow: FC<ChangelogEntryRowProps> = ({
           onClick={onNavigate}
           className="text-ui-fg-interactive txt-compact-small-plus inline-flex items-center gap-x-1 self-start hover:underline"
         >
-          {t(`${key}.link`)}
+          {text.link}
           <ArrowRightMini />
         </Link>
       )}

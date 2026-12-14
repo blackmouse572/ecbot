@@ -1,0 +1,85 @@
+import { describe, expect, it } from "vitest";
+import { ROUTES } from "@/routes/constants";
+import { CHANGELOG } from "./constants";
+import { parseEntry } from "./parse-entry";
+
+const file = `---
+date: 2026-12-14
+kind: new
+route: dashboard
+---
+
+## vi
+
+### Việc cần bạn xử lý
+
+Khách đang chờ bạn.
+Gom ở đầu trang.
+
+[Mở Tổng quan]
+
+## en
+
+### Things that need you
+
+Customers waiting for you.
+
+[Open Overview]
+`;
+
+describe("parseEntry", () => {
+  it("reads the front matter and both languages", () => {
+    expect(parseEntry("2026-12-14-needs-attention", file)).toEqual({
+      id: "2026-12-14-needs-attention",
+      date: "2026-12-14",
+      kind: "new",
+      route: "dashboard",
+      text: {
+        vi: {
+          title: "Việc cần bạn xử lý",
+          body: "Khách đang chờ bạn.\nGom ở đầu trang.",
+          link: "Mở Tổng quan",
+        },
+        en: {
+          title: "Things that need you",
+          body: "Customers waiting for you.",
+          link: "Open Overview",
+        },
+      },
+    });
+  });
+
+  it("refuses a file without both languages", () => {
+    expect(() => parseEntry("x", file.slice(0, file.indexOf("## en")))).toThrow(
+      /x: missing ## en/,
+    );
+  });
+});
+
+describe("changelog entries", () => {
+  const routes: string[] = Object.values(ROUTES);
+
+  it.each(CHANGELOG.map((entry) => [entry.id, entry]))(
+    "%s is complete and follows the copy rules",
+    (_, entry) => {
+      expect(entry.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(["new", "improved"]).toContain(entry.kind);
+      if (entry.route) {
+        expect(routes).toContain(entry.route);
+        expect(entry.text.vi.link && entry.text.en.link).toBeTruthy();
+      }
+      const all = [entry.text.vi, entry.text.en]
+        .flatMap((text) => [text.title, text.body, text.link ?? ""])
+        .join("\n");
+      expect(all).not.toMatch(/—/);
+      expect(`${entry.text.vi.title}\n${entry.text.vi.body}`).not.toMatch(
+        /\b(chatbot|trợ lý)/i,
+      );
+    },
+  );
+
+  it("lists the newest first", () => {
+    const dates = CHANGELOG.map((entry) => entry.date);
+    expect(dates).toEqual([...dates].sort().reverse());
+  });
+});

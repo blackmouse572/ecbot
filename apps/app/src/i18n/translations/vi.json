@@ -5005,22 +5005,6 @@
     "kinds": {
       "new": "Mới",
       "improved": "Cải tiến"
-    },
-    "entries": {
-      "needs-attention": {
-        "title": "Việc cần bạn xử lý, ngay trên Tổng quan",
-        "body": "Khách đang chờ bạn, khách hỏi giá mà chưa chốt và câu hỏi Agent chưa trả lời được, gom ở đầu trang Tổng quan.",
-        "link": "Mở Tổng quan"
-      },
-      "read-receipts": {
-        "title": "Biết khách đã xem tin nhắn hay chưa",
-        "body": "Dưới tin nhắn mới nhất bạn gửi hiện Đã nhận hoặc Đã xem, trên Messenger, Instagram, WhatsApp và Zalo OA."
-      },
-      "price-ask-followup": {
-        "title": "Tự nhắc khách hỏi giá mà chưa đặt",
-        "body": "Agent nhắn lại một lần cho khách đã hỏi giá mà chưa đặt, vào giờ khách hay trả lời. Bật trong phần cài đặt của Agent.",
-        "link": "Mở Agent"
-      }
     }
   }
 }
