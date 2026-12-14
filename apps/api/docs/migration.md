@@ -12,25 +12,25 @@ Database seeding — the custom `nestjs-command` seed classes that populate init
 - [Overview](#overview)
 - [Table of Contents](#table-of-contents)
 - [Migration Commands](#migration-commands)
-  - [From Project Root (Turborepo)](#from-project-root-turborepo)
-  - [From API Directory](#from-api-directory)
+    - [From Project Root (Turborepo)](#from-project-root-turborepo)
+    - [From API Directory](#from-api-directory)
 - [Configuration](#configuration)
 - [The Schema Snapshot](#the-schema-snapshot)
 - [Creating Migrations](#creating-migrations)
-  - [Automatic Migration Generation](#automatic-migration-generation)
-  - [Manual Migration Creation](#manual-migration-creation)
-  - [Migration File Structure](#migration-file-structure)
+    - [Automatic Migration Generation](#automatic-migration-generation)
+    - [Manual Migration Creation](#manual-migration-creation)
+    - [Migration File Structure](#migration-file-structure)
 - [Running Migrations](#running-migrations)
-  - [Execute Migrations](#execute-migrations)
-  - [Check Migration Status](#check-migration-status)
-  - [Fresh Database Setup](#fresh-database-setup)
-  - [Locks on Busy Tables](#locks-on-busy-tables)
+    - [Execute Migrations](#execute-migrations)
+    - [Check Migration Status](#check-migration-status)
+    - [Fresh Database Setup](#fresh-database-setup)
+    - [Locks on Busy Tables](#locks-on-busy-tables)
 - [Database Seeding (MikroORM CLI)](#database-seeding-mikroorm-cli)
 - [Environment Configuration](#environment-configuration)
-  - [Environment-Specific Behavior](#environment-specific-behavior)
+    - [Environment-Specific Behavior](#environment-specific-behavior)
 - [Examples](#examples)
-  - [Migration Example](#migration-example)
-  - [Seeder Example](#seeder-example)
+    - [Migration Example](#migration-example)
+    - [Seeder Example](#seeder-example)
 - [Best Practices](#best-practices)
 
 # Migration Commands
@@ -97,7 +97,8 @@ export default defineConfig({
         path: './migrations',
         pathTs: './migrations',
         tableName: 'mikro_orm_migrations',
-        fileName: (timestamp, name) => `${timestamp}_${slugify(name || 'migration')}`,
+        fileName: (timestamp, name) =>
+            `${timestamp}_${slugify(name || 'migration')}`,
         transactional: true,
         allOrNothing: true,
         emit: 'ts',
@@ -178,7 +179,9 @@ export class Migration20240919123456 extends Migration {
         this.addSql(
             'create table "users" ("id" uuid not null default gen_random_uuid(), "email" varchar(100) not null, "created_at" timestamptz not null default current_timestamp, constraint "users_pkey" primary key ("id"));'
         );
-        this.addSql('create unique index "users_email_unique" on "users" ("email");');
+        this.addSql(
+            'create unique index "users_email_unique" on "users" ("email");'
+        );
     }
 
     async down(): Promise<void> {
@@ -339,7 +342,9 @@ export class Migration20240919150000 extends Migration {
         );
 
         // Add index on the role foreign key
-        this.addSql('create index "users_role_id_index" on "users" ("role_id");');
+        this.addSql(
+            'create index "users_role_id_index" on "users" ("role_id");'
+        );
     }
 
     async down(): Promise<void> {
@@ -364,11 +369,16 @@ export class RoleSeeder extends Seeder {
     async run(em: EntityManager): Promise<void> {
         const roles = [
             { name: 'superadmin', permissions: ['*'] },
-            { name: 'admin', permissions: ['user:read', 'user:write', 'role:read'] },
+            {
+                name: 'admin',
+                permissions: ['user:read', 'user:write', 'role:read'],
+            },
         ];
 
         for (const roleData of roles) {
-            const existing = await em.findOne(RoleEntity, { name: roleData.name });
+            const existing = await em.findOne(RoleEntity, {
+                name: roleData.name,
+            });
             if (existing) continue;
             em.create(RoleEntity, roleData);
         }

@@ -28,8 +28,7 @@ describe("envSchema", () => {
 
   it("rejects a SERVER_URL that isn't a valid URL", () => {
     expect(
-      v.safeParse(envSchema, { ...validEnv, SERVER_URL: "not-a-url" })
-        .success,
+      v.safeParse(envSchema, { ...validEnv, SERVER_URL: "not-a-url" }).success,
     ).toBe(false);
   });
 });

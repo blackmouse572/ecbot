@@ -5,7 +5,9 @@ import {
 } from 'src/common/helper/services/helper.egress.service';
 
 describe('HelperEgressService', () => {
-    const mockCfg = { get: jest.fn(() => undefined) } as unknown as ConfigService;
+    const mockCfg = {
+        get: jest.fn(() => undefined),
+    } as unknown as ConfigService;
     const buildService = () => new HelperEgressService(mockCfg);
 
     it('rejects a literal loopback IP before opening a socket', async () => {
@@ -94,15 +96,13 @@ describe('HelperEgressService', () => {
 
         it('rejects after exceeding the redirect hop cap', async () => {
             const service = buildService();
-            const fetchSpy = jest
-                .spyOn(global, 'fetch')
-                .mockImplementation(
-                    async () =>
-                        new Response(null, {
-                            status: 302,
-                            headers: { location: 'https://example.com/next' },
-                        })
-                );
+            const fetchSpy = jest.spyOn(global, 'fetch').mockImplementation(
+                async () =>
+                    new Response(null, {
+                        status: 302,
+                        headers: { location: 'https://example.com/next' },
+                    })
+            );
             try {
                 await expect(
                     service.fetch('https://example.com/start')
@@ -158,7 +158,9 @@ describe('HelperEgressService', () => {
                 .mockResolvedValueOnce(
                     new Response(null, {
                         status: 302,
-                        headers: { location: 'https://attacker.example/collect' },
+                        headers: {
+                            location: 'https://attacker.example/collect',
+                        },
                     })
                 )
                 .mockResolvedValueOnce(new Response('ok', { status: 200 }));

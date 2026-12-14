@@ -5,19 +5,77 @@
 
 x-tags: &tags
   vi:
-    - {name: Khách tiềm năng cao, emoji: "🔥", description: Khách đã thể hiện ý định mua rõ ràng.}
-    - {name: Khiếu nại, emoji: "❗", description: Khách có khiếu nại., handoff: true}
-    - {name: Tức giận, emoji: "🚨", description: Khách bực bội hoặc gay gắt., handoff: true}
-    - {name: Đơn hàng mới, emoji: "🧾", description: "Khách đã chốt đơn, chờ nhân viên xử lý.", handoff: true}
-    - {name: Cần nhân viên, emoji: "🙋", description: Khách muốn nói chuyện với người thật., handoff: true}
-    - {name: Lịch hẹn mới, emoji: "📅", description: "Khách đã chốt lịch hẹn hoặc gọi lại, chờ nhân viên xác nhận.", handoff: true}
+    - {
+        name: Khách tiềm năng cao,
+        emoji: "🔥",
+        description: Khách đã thể hiện ý định mua rõ ràng.,
+      }
+    - {
+        name: Khiếu nại,
+        emoji: "❗",
+        description: Khách có khiếu nại.,
+        handoff: true,
+      }
+    - {
+        name: Tức giận,
+        emoji: "🚨",
+        description: Khách bực bội hoặc gay gắt.,
+        handoff: true,
+      }
+    - {
+        name: Đơn hàng mới,
+        emoji: "🧾",
+        description: "Khách đã chốt đơn, chờ nhân viên xử lý.",
+        handoff: true,
+      }
+    - {
+        name: Cần nhân viên,
+        emoji: "🙋",
+        description: Khách muốn nói chuyện với người thật.,
+        handoff: true,
+      }
+    - {
+        name: Lịch hẹn mới,
+        emoji: "📅",
+        description: "Khách đã chốt lịch hẹn hoặc gọi lại, chờ nhân viên xác nhận.",
+        handoff: true,
+      }
   en:
-    - {name: Hot lead, emoji: "🔥", description: Customer has shown strong buying intent.}
-    - {name: Complaint, emoji: "❗", description: Customer raised a complaint., handoff: true}
-    - {name: Angry, emoji: "🚨", description: Customer is upset or hostile., handoff: true}
-    - {name: New order, emoji: "🧾", description: Customer confirmed an order for staff to finish., handoff: true}
-    - {name: Needs staff, emoji: "🙋", description: Customer asked to talk to a person., handoff: true}
-    - {name: New booking, emoji: "📅", description: Customer confirmed a booking or callback for staff to confirm., handoff: true}
+    - {
+        name: Hot lead,
+        emoji: "🔥",
+        description: Customer has shown strong buying intent.,
+      }
+    - {
+        name: Complaint,
+        emoji: "❗",
+        description: Customer raised a complaint.,
+        handoff: true,
+      }
+    - {
+        name: Angry,
+        emoji: "🚨",
+        description: Customer is upset or hostile.,
+        handoff: true,
+      }
+    - {
+        name: New order,
+        emoji: "🧾",
+        description: Customer confirmed an order for staff to finish.,
+        handoff: true,
+      }
+    - {
+        name: Needs staff,
+        emoji: "🙋",
+        description: Customer asked to talk to a person.,
+        handoff: true,
+      }
+    - {
+        name: New booking,
+        emoji: "📅",
+        description: Customer confirmed a booking or callback for staff to confirm.,
+        handoff: true,
+      }
 
 restaurant:
   type: restaurant

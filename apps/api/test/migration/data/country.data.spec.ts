@@ -34,8 +34,8 @@ describe('COUNTRY_SEED_DATA', () => {
             expect(c.continent.length).toBeLessThanOrEqual(50);
             expect(c.currency.length).toBeLessThanOrEqual(10);
             expect(c.phoneCode.length).toBeGreaterThan(0);
-            expect(() =>
-                new Intl.DateTimeFormat('en', { timeZone: c.timeZone })
+            expect(
+                () => new Intl.DateTimeFormat('en', { timeZone: c.timeZone })
             ).not.toThrow();
         }
     });

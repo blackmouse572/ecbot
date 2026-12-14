@@ -225,9 +225,7 @@ return {
     data: user,
     _metadata: {
         customProperty: {
-            messageProperties: {
-                /* variables */
-            },
+            messageProperties: {/* variables */},
         },
     },
 };

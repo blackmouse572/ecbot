@@ -40,9 +40,9 @@ describe('FileTypePipe — mimetype trust boundary (Task 14 note)', () => {
             buffer: Buffer.from('GIF89a'),
         } as any;
 
-        await expect(
-            pipe.transform(gifBytesLabeledPng)
-        ).resolves.toBe(gifBytesLabeledPng);
+        await expect(pipe.transform(gifBytesLabeledPng)).resolves.toBe(
+            gifBytesLabeledPng
+        );
     });
 });
 

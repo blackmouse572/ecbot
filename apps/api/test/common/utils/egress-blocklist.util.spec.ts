@@ -43,9 +43,7 @@ describe('egress-blocklist.util', () => {
         });
 
         it('blocks an IPv4-mapped IPv6 metadata address', () => {
-            expect(isDisallowedAddress('::ffff:169.254.169.254', 6)).toBe(
-                true
-            );
+            expect(isDisallowedAddress('::ffff:169.254.169.254', 6)).toBe(true);
         });
 
         it('does not block a normal public IPv4 address', () => {
@@ -71,9 +69,7 @@ describe('egress-blocklist.util', () => {
         );
 
         it('does not block a normal public IPv6 address', () => {
-            expect(isDisallowedAddress('2001:4860:4860::8888', 6)).toBe(
-                false
-            );
+            expect(isDisallowedAddress('2001:4860:4860::8888', 6)).toBe(false);
         });
 
         it('does not block a normal public IPv4-mapped IPv6 address', () => {

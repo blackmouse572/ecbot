@@ -5,9 +5,9 @@ import { Migration } from '@mikro-orm/migrations';
 // src/migration/data/country.data.ts); rows that already exist are left as
 // they are. No schema change.
 export class Migration20260929120000_seed_countries extends Migration {
-
-  override async up(): Promise<void> {
-    this.addSql(`insert into "countries" ("name", "alpha2code", "alpha3code", "numeric_code", "phone_code", "continent", "time_zone", "currency") values
+    override async up(): Promise<void> {
+        this
+            .addSql(`insert into "countries" ("name", "alpha2code", "alpha3code", "numeric_code", "phone_code", "continent", "time_zone", "currency") values
         ('Andorra', 'AD', 'AND', '020', '["376"]', 'Europe', 'Europe/Andorra', 'EUR'),
         ('United Arab Emirates', 'AE', 'ARE', '784', '["971"]', 'Asia', 'Asia/Dubai', 'AED'),
         ('Afghanistan', 'AF', 'AFG', '004', '["93"]', 'Asia', 'Asia/Kabul', 'AFN'),
@@ -259,11 +259,10 @@ export class Migration20260929120000_seed_countries extends Migration {
         ('Zambia', 'ZM', 'ZMB', '894', '["260"]', 'Africa', 'Africa/Lusaka', 'ZMW'),
         ('Zimbabwe', 'ZW', 'ZWE', '716', '["263"]', 'Africa', 'Africa/Harare', 'ZWG')
     on conflict do nothing;`);
-  }
+    }
 
-  override async down(): Promise<void> {
-    // Irreversible on purpose: users reference countries, and there is no
-    // telling which rows existed before this ran.
-  }
-
+    override async down(): Promise<void> {
+        // Irreversible on purpose: users reference countries, and there is no
+        // telling which rows existed before this ran.
+    }
 }

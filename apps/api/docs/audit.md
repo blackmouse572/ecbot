@@ -108,11 +108,12 @@ The control is tamper-resistant, not tamper-proof:
   own `activities`, keep the owner role for migrations only, and revoke the
   rewrite privileges from the runtime role:
 
-  ```sql
-  -- once, as the owner; "app_runtime" is the role in the API's DATABASE_URL
-  GRANT SELECT, INSERT ON activities TO app_runtime;
-  REVOKE UPDATE, DELETE, TRUNCATE ON activities FROM app_runtime;
-  ```
+    ```sql
+    -- once, as the owner; "app_runtime" is the role in the API's DATABASE_URL
+    GRANT SELECT, INSERT ON activities TO app_runtime;
+    REVOKE UPDATE, DELETE, TRUNCATE ON activities FROM app_runtime;
+    ```
+
 - Every FK from `activities` (`user`, `by`, `workspace`, `created_by`,
   `updated_by`, `deleted_by`) is `ON DELETE NO ACTION`: `SET NULL` would be an
   update and `CASCADE` a delete. Users and workspaces are soft-deleted or
@@ -132,14 +133,14 @@ The control is tamper-resistant, not tamper-proof:
 `IMPERSONATE_START` / `IMPERSONATE_END` (subject `USER`) bracket an admin
 impersonation session. Written via `activityService.createByAdmin(targetUser, adminId, …)`.
 
-| Action | When | `metadata` |
-| --- | --- | --- |
-| `impersonate_start` | `POST /user/impersonate/:user` succeeds | `{ session, sessionExpiresAt, targetEmail }` |
-| `impersonate_end` | `POST /auth/impersonate/end` (Exit or logout) | `{ session, reason: 'manual' }`, or `'expired'` if the session was already past its expiry |
-| `impersonate_end` | a renewal refused: session cap reached | `{ session, reason: 'expired' }` |
-| `impersonate_end` | a renewal refused: the target or the admin is no longer eligible (blocked, role changed) | `{ session, reason: 'ineligible' }` |
-| `impersonate_end` | the session is revoked by another route: the user, an admin, "revoke all", a password change or account deletion | `{ session, reason: 'revoked' }` |
-| `impersonate_end` | hourly sweep of a session that was abandoned (tab closed) | `{ session, reason: 'expired_swept' }` |
+| Action              | When                                                                                                             | `metadata`                                                                                 |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `impersonate_start` | `POST /user/impersonate/:user` succeeds                                                                          | `{ session, sessionExpiresAt, targetEmail }`                                               |
+| `impersonate_end`   | `POST /auth/impersonate/end` (Exit or logout)                                                                    | `{ session, reason: 'manual' }`, or `'expired'` if the session was already past its expiry |
+| `impersonate_end`   | a renewal refused: session cap reached                                                                           | `{ session, reason: 'expired' }`                                                           |
+| `impersonate_end`   | a renewal refused: the target or the admin is no longer eligible (blocked, role changed)                         | `{ session, reason: 'ineligible' }`                                                        |
+| `impersonate_end`   | the session is revoked by another route: the user, an admin, "revoke all", a password change or account deletion | `{ session, reason: 'revoked' }`                                                           |
+| `impersonate_end`   | hourly sweep of a session that was abandoned (tab closed)                                                        | `{ session, reason: 'expired_swept' }`                                                     |
 
 Every way a session can end writes exactly one `impersonate_end` row: the
 revoke and the audit row share a transaction, and the sweep audits only the rows

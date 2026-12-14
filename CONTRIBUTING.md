@@ -10,7 +10,7 @@ Thanks for being here. Bug reports, adapters, docs fixes and features are all we
 
 ## Contributor Licence Agreement
 
-Your first pull request will ask you to sign a CLA. It lets Ecbot distribute your contribution under the AGPL-3.0 *and* in Ecbot Cloud. It does not take your copyright — you keep it. The bot handles it; it takes a click.
+Your first pull request will ask you to sign a CLA. It lets Ecbot distribute your contribution under the AGPL-3.0 _and_ in Ecbot Cloud. It does not take your copyright — you keep it. The bot handles it; it takes a click.
 
 ## Getting set up
 

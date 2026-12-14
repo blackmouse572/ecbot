@@ -274,7 +274,9 @@ export class Migration20260617145608_sync extends Migration {
             `alter table "activities" add constraint "activities_subject_check" check("subject" in ('ACCOUNT', 'AUTH', 'API_KEY', 'COUNTRY', 'ROLE', 'USER', 'SESSION', 'ACTIVITY', 'DASHBOARD', 'UTILITIES', 'WORKSPACE', 'CHATBOT', 'ORDER', 'MEMBER', 'RAG', 'KNOWLEDGE_BASE', 'TOOL', 'CUSTOMER', 'CONTACT_POINT'));`
         );
 
-        this.addSql(`alter table "accounts" drop column if exists "webhook_secret";`);
+        this.addSql(
+            `alter table "accounts" drop column if exists "webhook_secret";`
+        );
 
         this.addSql(
             `alter table "workspace_members" alter column "joined_at" type timestamptz using ("joined_at"::timestamptz);`
