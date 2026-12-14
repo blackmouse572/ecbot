@@ -2762,7 +2762,8 @@
           "noResults": "No tags found",
           "create": "Create tag \"{{query}}\"",
           "remove": "Remove",
-          "emptyHint": "Pick a tag below to group this customer."
+          "emptyHint": "Pick a tag below to group this customer.",
+          "failed": "Couldn't save the tag. Please try again."
         },
         "actions": {
           "save": "Save",

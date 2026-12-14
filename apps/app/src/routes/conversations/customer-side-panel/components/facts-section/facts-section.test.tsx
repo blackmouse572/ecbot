@@ -19,9 +19,9 @@ vi.mock("@/hooks/api/customer-facts", () => ({
     isError: false,
     refetch: vi.fn(),
   }),
-  useDeleteCustomerFact: () => ({ mutateAsync: api.remove }),
-  useCreateCustomerFact: () => ({ mutateAsync: api.create, isPending: false }),
-  useUpdateCustomerFact: () => ({ mutateAsync: api.update, isPending: false }),
+  useDeleteCustomerFact: () => ({ mutate: api.remove }),
+  useCreateCustomerFact: () => ({ mutate: api.create, isPending: false }),
+  useUpdateCustomerFact: () => ({ mutate: api.update, isPending: false }),
 }));
 vi.mock("@repo/auth", () => ({
   useAbility: () => ({ can: () => api.canEdit }),
@@ -156,7 +156,9 @@ describe("FactsSection", () => {
     expect(api.prompt).toHaveBeenCalledWith(
       expect.objectContaining({ title: 'Xóa ghi nhớ "fact f1"?' }),
     );
-    await waitFor(() => expect(api.remove).toHaveBeenCalledWith("f1"));
+    await waitFor(() =>
+      expect(api.remove).toHaveBeenCalledWith("f1", expect.anything()),
+    );
   });
 
   it("offers no changes to someone who can't edit customers", () => {
@@ -182,10 +184,13 @@ describe("FactsSection", () => {
     await user.click(screen.getByRole("button", { name: "Lưu" }));
 
     await waitFor(() =>
-      expect(api.create).toHaveBeenCalledWith({
-        kind: "PREFERENCE",
-        text: "Con bị dị ứng đậu phộng",
-      }),
+      expect(api.create).toHaveBeenCalledWith(
+        {
+          kind: "PREFERENCE",
+          text: "Con bị dị ứng đậu phộng",
+        },
+        expect.anything(),
+      ),
     );
   });
 
@@ -202,11 +207,10 @@ describe("FactsSection", () => {
     await user.click(screen.getByRole("button", { name: "Lưu" }));
 
     await waitFor(() =>
-      expect(api.update).toHaveBeenCalledWith({
-        factId: "f1",
-        kind: "COMPANION",
-        text: "Hay đi cùng ông bà",
-      }),
+      expect(api.update).toHaveBeenCalledWith(
+        { factId: "f1", kind: "COMPANION", text: "Hay đi cùng ông bà" },
+        expect.anything(),
+      ),
     );
   });
 });

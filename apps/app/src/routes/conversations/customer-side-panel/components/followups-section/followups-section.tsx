@@ -4,6 +4,8 @@ import { ListSkeleton, NoRecords } from "@repo/ui/common-components";
 import { IconCalendarTime } from "@tabler/icons-react";
 import { type FC, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AnimatePresence } from "motion/react";
+import { AnimatedItem, useListReady } from "@/components/animated-list";
 import {
   useCancelFollowup,
   useConversationFollowups,
@@ -32,6 +34,7 @@ export function FollowupsSection({
   const { t } = useTranslation();
   const { followups, isPending, isError } =
     useConversationFollowups(conversationId);
+  const ready = useListReady();
 
   if (isPending)
     return <ListSkeleton label={t("general.loading")} rowCount={2} />;
@@ -56,20 +59,31 @@ export function FollowupsSection({
   }
 
   return (
-    // Room for the highlight shadow, which the folding section would clip.
-    <ul className="-mx-1 -mb-1 flex flex-col gap-y-2 p-1">
-      {followups.map((followup) => (
-        <FollowupItem
-          key={followup.followupId}
-          followup={followup}
-          onViewMessage={onViewMessage}
-          highlightedAt={
-            highlight?.followupId === followup.followupId
-              ? highlight.at
-              : undefined
-          }
-        />
-      ))}
+    // Each item's padding leaves room for the highlight shadow (the folding
+    // section would clip it) and spaces the items, so a leaving one closes
+    // its gap smoothly.
+    <ul className="-mx-1 -mb-1 flex flex-col">
+      <AnimatePresence initial={false}>
+        {followups.map((followup) => (
+          <AnimatedItem
+            key={followup.followupId}
+            variant="row"
+            // Staff only cancel here: a new reminder came from the bot.
+            flash={ready}
+            className="p-1"
+          >
+            <FollowupItem
+              followup={followup}
+              onViewMessage={onViewMessage}
+              highlightedAt={
+                highlight?.followupId === followup.followupId
+                  ? highlight.at
+                  : undefined
+              }
+            />
+          </AnimatedItem>
+        ))}
+      </AnimatePresence>
     </ul>
   );
 }
@@ -82,7 +96,7 @@ const FollowupItem: FC<{
   const { t, i18n } = useTranslation();
   const cancel = useCancelFollowup();
   const confirm = usePrompt();
-  const ref = useRef<HTMLLIElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
   const [highlighted, setHighlighted] = useState(false);
   const { triggerMessageId } = followup;
   const soon = followup.firesInMinutes < 60;
@@ -113,16 +127,14 @@ const FollowupItem: FC<{
 
     if (!confirmed) return;
 
-    try {
-      await cancel.mutateAsync(followup.followupId);
-      toast.success(t("followups.list.cancel.success"));
-    } catch {
-      toast.error(t("followups.list.cancel.error"));
-    }
+    cancel.mutate(followup.followupId, {
+      onSuccess: () => toast.success(t("followups.list.cancel.success")),
+      onError: () => toast.error(t("followups.list.cancel.error")),
+    });
   };
 
   return (
-    <li
+    <div
       ref={ref}
       data-highlighted={highlighted || undefined}
       className="border-ui-border-base bg-ui-bg-base data-[highlighted]:shadow-borders-interactive-with-active flex flex-col gap-y-2 rounded-lg border px-3 py-2.5 transition-[box-shadow,border-color] duration-300 ease-out data-[highlighted]:border-transparent data-[highlighted]:duration-200"
@@ -175,6 +187,6 @@ const FollowupItem: FC<{
           {t("conversations.customer.panel.followups.cancel")}
         </Button>
       </div>
-    </li>
+    </div>
   );
 };

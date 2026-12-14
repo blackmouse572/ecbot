@@ -1,3 +1,4 @@
+import { patchQueries } from "@/libs/optimistic";
 import { queryKeysFactory } from "@/libs/query-factory";
 import {
   type CustomerMarketingSummaryResponseDto,
@@ -115,14 +116,21 @@ export const useUpdateCustomer = (id: string | undefined | null) => {
       customerWorkspaceControllerUpdateV1({
         path: { workspace: slug!, id: id! },
         body,
+        throwOnError: true,
       }).then((res) => res.data?.data as CustomerGetResponseDto),
-    onSuccess: () => {
-      if (id) {
-        queryClient.invalidateQueries({
-          queryKey: customerQueryKeys.detail(id),
-        });
-      }
-    },
+    // The new details show at once; a failed save puts the old ones back.
+    onMutate: async (body) => ({
+      rollback: await patchQueries<CustomerGetResponseDto>(
+        queryClient,
+        [...customerQueryKeys.details(), id],
+        (customer) => ({ ...customer, ...body }),
+      ),
+    }),
+    onError: (_error, _body, context) => context?.rollback(),
+    onSettled: () =>
+      queryClient.invalidateQueries({
+        queryKey: [...customerQueryKeys.details(), id],
+      }),
   });
 };
 

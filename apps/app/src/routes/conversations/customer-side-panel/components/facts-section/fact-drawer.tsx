@@ -51,19 +51,19 @@ export const FactDrawer: FC<Props> = ({
     if (open) form.reset(toFormValues(fact));
   }, [open, fact, form]);
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  // The panel shows the change at once, so the drawer closes right away; a
+  // failed save puts the old fact back and says why.
+  const handleSubmit = form.handleSubmit((data) => {
     const body = { kind: data.kind, text: data.text.trim() };
-    try {
-      if (fact) {
-        await update.mutateAsync({ factId: fact.id, ...body });
-      } else {
-        await create.mutateAsync(body);
-      }
-      toast.success(t(fact ? `${KEY}.toast.updated` : `${KEY}.toast.added`));
-      onOpenChange(false);
-    } catch (error) {
-      toast.error(readApiError(error).message ?? t(`${KEY}.toast.failed`));
-    }
+    const callbacks = {
+      onSuccess: () =>
+        toast.success(t(fact ? `${KEY}.toast.updated` : `${KEY}.toast.added`)),
+      onError: (error: unknown) =>
+        toast.error(readApiError(error).message ?? t(`${KEY}.toast.failed`)),
+    };
+    if (fact) update.mutate({ factId: fact.id, ...body }, callbacks);
+    else create.mutate(body, callbacks);
+    onOpenChange(false);
   });
 
   return (

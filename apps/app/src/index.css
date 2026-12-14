@@ -58,3 +58,14 @@
     z-index: 10;
   }
 }
+
+/* A list item someone else (the bot, another teammate) just added: a pale
+   tint that fades to the item's own background, colour only. */
+@keyframes item-flash {
+  from {
+    background-color: var(--bg-highlight);
+  }
+}
+@utility animate-item-flash {
+  animation: item-flash 1.2s var(--ease-out);
+}

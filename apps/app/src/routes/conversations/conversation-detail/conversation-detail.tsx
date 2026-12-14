@@ -324,6 +324,8 @@ export function ConversationDetail() {
 
   const sidebar = (
     <CustomerSidePanel
+      // A new customer opens a fresh panel: values appear, they don't animate.
+      key={customerId ?? "none"}
       customerId={customerId}
       conversationId={id}
       isOpen={sidebarOpen}
@@ -345,6 +347,7 @@ export function ConversationDetail() {
           onOpenChange={(open) => open !== sidebarOpen && toggleSidebar()}
         >
           <CustomerSidePanel
+            key={customerId ?? "none"}
             customerId={customerId}
             conversationId={id}
             inSheet

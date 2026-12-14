@@ -1,17 +1,19 @@
+import { AnimatedItem, useListReady } from "@/components/animated-list";
 import {
   useApplyCustomerTag,
   useCustomerTagAssignments,
   useRemoveCustomerTag,
-  type CustomerTagAssignmentGetResponseDto,
 } from "@/hooks/api/customer-tag-assignments";
 import {
   useCustomerTagList,
   type CustomerTagGetResponseDto,
 } from "@/hooks/api/customer-tags";
 import { XMarkMini } from "@medusajs/icons";
-import { Badge, Text } from "@medusajs/ui";
+import { isTempId } from "@/libs/optimistic";
+import { Badge, Text, toast } from "@medusajs/ui";
 import { NoRecords } from "@repo/ui/common-components";
 import { IconTag } from "@tabler/icons-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { CustomerTagPicker } from "../customer-tag-picker";
@@ -29,14 +31,19 @@ export function TagsSection({ customerId }: { customerId: string }) {
     [assignments],
   );
 
-  const isBusy = apply.isPending || remove.isPending;
+  const ready = useListReady();
+  // Tags change on screen at once, so several can be tapped in a row; a
+  // failed save puts the old tags back and says so.
+  const onError = () =>
+    toast.error(t("conversations.customer.panel.tags.failed"));
+  const applyTag = (tagId: string) => apply.mutate(tagId, { onError });
+  const removeTag = (tagId: string) => remove.mutate(tagId, { onError });
   const picker = (
     <CustomerTagPicker
       tags={catalog}
       appliedTagIds={appliedTagIds}
-      onApply={(tagId) => apply.mutate(tagId)}
-      onRemove={(tagId) => remove.mutate(tagId)}
-      disabled={isBusy}
+      onApply={applyTag}
+      onRemove={removeTag}
     />
   );
 
@@ -55,19 +62,27 @@ export function TagsSection({ customerId }: { customerId: string }) {
         />
       ) : (
         <ul className="flex flex-wrap items-center gap-1.5">
-          {assignments.map((assignment) => (
-            <TagChip
-              key={assignment.id}
-              assignment={assignment}
-              onRemove={() => {
-                if (!assignment.tag?.id) return;
-                remove.mutate(assignment.tag.id);
-              }}
-              disabled={isBusy}
-            />
-          ))}
-          {/* The add button sits in the row with the tags it adds to. */}
-          <li>{picker}</li>
+          <AnimatePresence initial={false}>
+            {assignments.map((assignment) =>
+              assignment.tag ? (
+                // Keyed by tag: the row id changes once the save lands.
+                <AnimatedItem
+                  key={assignment.tag.id}
+                  variant="chip"
+                  flash={ready && !isTempId(assignment.id)}
+                >
+                  <TagChip
+                    tag={assignment.tag}
+                    onRemove={() => removeTag(assignment.tag.id)}
+                  />
+                </AnimatedItem>
+              ) : null,
+            )}
+            {/* The add button sits in the row with the tags it adds to. */}
+            <motion.li key="picker" layout="position">
+              {picker}
+            </motion.li>
+          </AnimatePresence>
         </ul>
       )}
 
@@ -86,33 +101,28 @@ function TagLabel({ tag }: { tag: CustomerTagGetResponseDto }) {
 }
 
 function TagChip({
-  assignment,
+  tag,
   onRemove,
-  disabled,
 }: {
-  assignment: CustomerTagAssignmentGetResponseDto;
+  tag: CustomerTagGetResponseDto;
   onRemove: () => void;
-  disabled: boolean;
 }) {
   const { t } = useTranslation();
-  const tag = assignment.tag;
-
-  if (!tag) return null;
 
   return (
-    <li>
-      <Badge size="small" className="flex items-center gap-x-1">
-        <TagLabel tag={tag} />
-        <button
-          type="button"
-          onClick={onRemove}
-          disabled={disabled}
-          aria-label={t("conversations.customer.panel.tags.remove")}
-          className="text-ui-fg-subtle hover:text-ui-fg-base disabled:opacity-50"
-        >
-          <XMarkMini />
-        </button>
-      </Badge>
-    </li>
+    <Badge
+      size="small"
+      className="group-data-[flash]/item:animate-item-flash flex items-center gap-x-1"
+    >
+      <TagLabel tag={tag} />
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label={t("conversations.customer.panel.tags.remove")}
+        className="text-ui-fg-subtle hover:text-ui-fg-base"
+      >
+        <XMarkMini />
+      </button>
+    </Badge>
   );
 }

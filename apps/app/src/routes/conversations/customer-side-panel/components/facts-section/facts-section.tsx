@@ -3,11 +3,14 @@ import {
   useDeleteCustomerFact,
   type CustomerFactGetResponseDto,
 } from "@/hooks/api/customer-facts";
+import { AnimatedItem, useListReady } from "@/components/animated-list";
 import { readApiError } from "@/libs/api-error";
+import { isTempId, rowKey } from "@/libs/optimistic";
 import { useAbility } from "@repo/auth";
 import { Plus } from "@medusajs/icons";
 import { Heading, IconButton, Text, toast, usePrompt } from "@medusajs/ui";
 import { Skeleton } from "@repo/ui/common-components";
+import { AnimatePresence } from "motion/react";
 import { useMemo, useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
 import { FACT_KINDS, FACT_MAX } from "./constants";
@@ -37,6 +40,7 @@ export const FactsSection: FC<Props> = ({
   const { facts, isLoading, isError, refetch } = useCustomerFacts(customerId);
   const remove = useDeleteCustomerFact(customerId);
   const [editing, setEditing] = useState<Editing>(null);
+  const ready = useListReady();
 
   // Allergies first, like the bot reads them, then oldest first.
   const sorted = useMemo(
@@ -58,12 +62,12 @@ export const FactsSection: FC<Props> = ({
       cancelText: t("actions.cancel"),
     });
     if (!confirmed) return;
-    try {
-      await remove.mutateAsync(fact.id);
-      toast.success(t(`${KEY}.toast.deleted`));
-    } catch (error) {
-      toast.error(readApiError(error).message ?? t(`${KEY}.toast.failed`));
-    }
+    // The row leaves at once; a failed delete brings it back.
+    remove.mutate(fact.id, {
+      onSuccess: () => toast.success(t(`${KEY}.toast.deleted`)),
+      onError: (error) =>
+        toast.error(readApiError(error).message ?? t(`${KEY}.toast.failed`)),
+    });
   };
 
   const viewMessageFor = (fact: CustomerFactGetResponseDto) => {
@@ -116,16 +120,23 @@ export const FactsSection: FC<Props> = ({
           {t(`${KEY}.empty`)}
         </Text>
       ) : (
-        <ul className="bg-ui-bg-base shadow-borders-base divide-ui-border-base divide-y rounded-lg">
-          {sorted.map((fact) => (
-            <FactRow
-              key={fact.id}
-              fact={fact}
-              onEdit={canEdit ? () => setEditing({ fact }) : undefined}
-              onDelete={canEdit ? () => handleDelete(fact) : undefined}
-              onViewMessage={viewMessageFor(fact)}
-            />
-          ))}
+        <ul className="bg-ui-bg-base shadow-borders-base divide-ui-border-base divide-y overflow-hidden rounded-lg">
+          <AnimatePresence initial={false}>
+            {sorted.map((fact) => (
+              <AnimatedItem
+                key={rowKey(fact.id)}
+                variant="row"
+                flash={ready && !isTempId(fact.id)}
+              >
+                <FactRow
+                  fact={fact}
+                  onEdit={canEdit ? () => setEditing({ fact }) : undefined}
+                  onDelete={canEdit ? () => handleDelete(fact) : undefined}
+                  onViewMessage={viewMessageFor(fact)}
+                />
+              </AnimatedItem>
+            ))}
+          </AnimatePresence>
         </ul>
       )}
 

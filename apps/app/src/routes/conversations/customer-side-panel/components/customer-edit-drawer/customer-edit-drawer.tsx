@@ -54,7 +54,7 @@ export const CustomerEditDrawer: FC<Props> = ({
   onOpenChange,
 }) => {
   const { t } = useTranslation();
-  const { mutateAsync, isPending } = useUpdateCustomer(customerId);
+  const { mutate, isPending } = useUpdateCustomer(customerId);
 
   const form = useForm<CustomerFormData>({
     resolver: zodResolver(CustomerFormSchema),
@@ -67,7 +67,9 @@ export const CustomerEditDrawer: FC<Props> = ({
     if (open && !form.formState.isDirty) form.reset(toFormValues(customer));
   }, [open, customer, form]);
 
-  const handleSubmit = form.handleSubmit(async (data) => {
+  // The panel shows the new details at once, so the drawer closes right
+  // away; a failed save puts the old ones back and says so.
+  const handleSubmit = form.handleSubmit((data) => {
     const patch: CustomerUpdateRequestDto = {
       name: data.name?.trim() || null,
       phone: data.phone?.trim() || null,
@@ -76,13 +78,12 @@ export const CustomerEditDrawer: FC<Props> = ({
       notes: data.notes?.trim() || null,
     };
 
-    try {
-      await mutateAsync(patch);
-      toast.success(t(`${KEY}.toast.updated`));
-      onOpenChange(false);
-    } catch {
-      toast.error(t(`${KEY}.toast.updateFailed`));
-    }
+    mutate(patch, {
+      onSuccess: () => toast.success(t(`${KEY}.toast.updated`)),
+      onError: () => toast.error(t(`${KEY}.toast.updateFailed`)),
+    });
+    form.reset(data);
+    onOpenChange(false);
   });
 
   const textField = (

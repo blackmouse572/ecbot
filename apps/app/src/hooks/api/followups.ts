@@ -4,6 +4,7 @@ import {
   type FollowupListResponseDto,
 } from "@repo/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { patchQueries } from "@/libs/optimistic";
 import { useWorkspace } from "./workspace";
 
 export type { FollowupListResponseDto };
@@ -103,9 +104,21 @@ export const useCancelFollowup = () => {
     mutationFn: (id: string) =>
       followupWorkspaceControllerCancelV1({
         path: { workspace: workspace!.slug, id },
+        throwOnError: true,
       }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: followupQueryKeys.all });
-    },
+    // The reminder leaves every list at once; a failed cancel brings it back.
+    onMutate: async (id) => ({
+      rollback: await patchQueries<{ data?: FollowupListResponseDto[] }>(
+        queryClient,
+        followupQueryKeys.all,
+        (page) =>
+          page?.data
+            ? { ...page, data: page.data.filter((f) => f.followupId !== id) }
+            : page,
+      ),
+    }),
+    onError: (_error, _id, context) => context?.rollback(),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: followupQueryKeys.all }),
   });
 };
