@@ -63,11 +63,13 @@ function taskOver(
         record: jest.fn(async () => undefined),
     };
     const memory = { catchUp: jest.fn(async () => undefined) };
+    const briefs = { handle: jest.fn().mockResolvedValue(undefined) };
     const service = new ConversationMemoryTaskService(
         conversationRepository as any,
         messageRepository as any,
         ai as any,
         memory as any,
+        briefs as any,
         meter as any
     );
     return {
@@ -77,6 +79,7 @@ function taskOver(
         ai,
         memory,
         meter,
+        briefs,
     };
 }
 
@@ -88,6 +91,19 @@ const CONVERSATION = {
 };
 
 describe('ConversationMemoryTaskService', () => {
+    it('hands a handover brief job to the brief service, not the summary', async () => {
+        const { service, briefs, ai } = taskOver(CONVERSATION);
+        const job = {
+            jobName: ENUM_CONVERSATION_MEMORY_PROCESS.HANDOFF_BRIEF,
+            conversationId: 'c',
+        };
+
+        await service.handle(job, 0);
+
+        expect(briefs.handle).toHaveBeenCalledWith(job);
+        expect(ai.summarizeConversation).not.toHaveBeenCalled();
+    });
+
     it('folds the dropped messages into the summary and moves its cursor', async () => {
         const {
             service,

@@ -7,6 +7,7 @@ import {
 } from '../../../src/modules/platform/constants/inbound-drop.constant';
 import { logInboundSkip } from '../../../src/modules/platform/utils/inbound-skip.util';
 import { InboundDropReporterService } from '../../../src/modules/platform/services/inbound-drop-reporter.service';
+import { HandoffBriefService } from '../../../src/modules/conversation/services/handoff-brief.service';
 
 jest.mock('../../../src/common/utils/fetch-as-base64.util', () => ({
     fetchAsBase64: jest.fn(async (url: string) => `base64:${url}`),
@@ -16,6 +17,7 @@ jest.mock('../../../src/modules/platform/utils/inbound-skip.util', () => ({
 }));
 
 const drops = { report: jest.fn() };
+const briefs = { queue: jest.fn().mockResolvedValue(undefined) };
 
 describe('MessageProcessorService, drops and skips', () => {
     let processor: MessageProcessorService;
@@ -96,7 +98,9 @@ describe('MessageProcessorService, drops and skips', () => {
             get: jest.fn((token: unknown) =>
                 token === InboundDropReporterService
                     ? drops
-                    : conversationService
+                    : token === HandoffBriefService
+                      ? briefs
+                      : conversationService
             ),
         };
         processor = new MessageProcessorService(
@@ -198,6 +202,29 @@ describe('MessageProcessorService, drops and skips', () => {
                 externalMessageId: 'msg-1',
             })
         );
+    });
+
+    it('refreshes the staff brief when a customer writes while waiting for staff', async () => {
+        conversationService.findOrCreate.mockResolvedValue({
+            ...conversationFixture,
+            botEnabled: false,
+            handoffAt: new Date(),
+        });
+
+        await processor.process(baseEvent);
+
+        expect(briefs.queue).toHaveBeenCalledWith('conv-1');
+    });
+
+    it('writes no brief when staff simply took the chat over', async () => {
+        conversationService.findOrCreate.mockResolvedValue({
+            ...conversationFixture,
+            botEnabled: false,
+        });
+
+        await processor.process(baseEvent);
+
+        expect(briefs.queue).not.toHaveBeenCalled();
     });
 
     it('logs a skip when the agent is turned off', async () => {

@@ -91,3 +91,14 @@ class PromiseCheckRequest(BaseModel):
     customer_message: Optional[str] = Field(default=None, description="The customer's message this reply answers.")
     reply: str = Field(..., description="The reply text the customer got this turn.")
     tool_results: list[str] = Field(default_factory=list, description="One line per tool call this turn (apps/api tool notes), oldest first.")
+
+
+class HandoverMessage(BaseModel):
+    role: Literal["customer", "bot", "staff", "note"] = Field(..., description="Who wrote it.")
+    text: str = Field(..., description="The message text.")
+
+
+class HandoverBriefRequest(BaseModel):
+    language: Optional[str] = Field(default=None, description="Staff language: the agent's primary language code (vi, en, id, ms).")
+    reason: Optional[str] = Field(default=None, description="Why the chat was handed over.")
+    messages: list[HandoverMessage] = Field(..., description="The chat's newest messages, oldest first.")

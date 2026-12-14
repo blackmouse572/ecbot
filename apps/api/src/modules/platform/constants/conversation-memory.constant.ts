@@ -23,6 +23,8 @@ export const CONVERSATION_MEMORY_QUEUE = 'conversation-memory';
 
 export enum ENUM_CONVERSATION_MEMORY_PROCESS {
     SUMMARIZE = 'summarize',
+    /** The brief staff read at a handover (HandoffBriefService). */
+    HANDOFF_BRIEF = 'handoff_brief',
 }
 
 /** Most messages folded into the summary in one call. A longer range is folded

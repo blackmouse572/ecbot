@@ -13,12 +13,13 @@ from eccho_ai.llm.guardrails.secrets import scan_output_for_secrets
 from eccho_ai.middlewares.cassette_middleware import apply_cassette, cassette_name_for
 from eccho_ai.models.app_models import AppResponse
 from eccho_ai.llm.tools.image_urls import is_known_image_url
-from eccho_ai.modules.chat import promise_check, summary
+from eccho_ai.modules.chat import handover_brief, promise_check, summary
 from eccho_ai.modules.chat.images import describe_images
 from eccho_ai.modules.chat.models.chat_models import (
     ChatRequest,
     ChatResponse,
     DescribeImagesRequest,
+    HandoverBriefRequest,
     PromiseCheckRequest,
     SummarizeRequest,
 )
@@ -231,6 +232,21 @@ async def check_promises_endpoint(check_request: PromiseCheckRequest):
     return AppResponse(
         data={
             **verdict.model_dump(),
+            "usage": usage,
+            "model": AppVars.CLASSIFIER_MODEL,
+        }
+    )
+
+
+@router.post("/handover-brief")
+async def handover_brief_endpoint(brief_request: HandoverBriefRequest):
+    """A few lines for the staff member a chat was handed to: what the
+    customer wants, what they gave, what the bot promised, what nobody
+    answered. `brief` is null when the call fails."""
+    brief, usage = await handover_brief.write_brief(brief_request)
+    return AppResponse(
+        data={
+            "brief": brief.model_dump() if brief else None,
             "usage": usage,
             "model": AppVars.CLASSIFIER_MODEL,
         }

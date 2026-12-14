@@ -16,6 +16,7 @@ import {
     HANDOFF_EMAIL_WORKSPACE_WINDOW_SECONDS,
 } from '@app/modules/conversation/constants/handoff-email.constant';
 import { randomUUID } from 'crypto';
+import { IHandoffBrief } from '../interfaces/handoff-brief.interface';
 
 /**
  * Emails the team when a conversation is handed to a person: the workspace
@@ -66,7 +67,8 @@ export class HandoffEmailService {
         workspaceId: string,
         reason: string,
         language?: string,
-        tagName?: string
+        tagName?: string,
+        brief?: IHandoffBrief
     ): Promise<void> {
         try {
             const [conversation, workspace, members] = await Promise.all([
@@ -109,6 +111,7 @@ export class HandoffEmailService {
                 workspaceName: workspace.name,
                 reason,
                 ...(notice ? { tagName } : {}),
+                ...(brief ? { brief } : {}),
                 conversationUrl: `/${workspace.slug}/conversations/${conversationId}`,
                 language,
             };

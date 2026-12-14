@@ -52,6 +52,7 @@ import {
 import { ANONYMOUS_CHANNELS } from '../../customer/constants/customer.constant';
 import { POST_CHAIN_MAX_COMMENTS } from '../constants/post-chain.constant';
 import { HAND_BACK_PICKUP_WINDOW_MS } from '../constants/handoff.constant';
+import { HandoffBriefService } from '@app/modules/conversation/services/handoff-brief.service';
 import { MessageEntity } from '@app/modules/conversation/repository/entities/message.entity';
 import { ConversationEntity } from '@app/modules/conversation/repository/entities/conversation.entity';
 import { opensChatOnly } from '../utils/referral.util';
@@ -425,6 +426,13 @@ export class MessageProcessorService implements OnModuleInit {
                 reason: ENUM_INBOUND_SKIP.BOT_DISABLED,
                 ...skipped,
             });
+            // The customer kept writing while they wait for staff: the brief
+            // staff read picks up what they asked (never throws).
+            if (conversation.handoffAt && !event.replayed) {
+                await this.moduleRef
+                    .get(HandoffBriefService, { strict: false })
+                    ?.queue(conversation.id);
+            }
             return;
         }
 

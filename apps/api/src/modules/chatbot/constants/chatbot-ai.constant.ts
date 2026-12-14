@@ -10,3 +10,6 @@ export const CONVERSATION_MEMORY_HTTP_TIMEOUT_MS = 60 * 1000;
 /** The promise check is one short LLM call after the reply is already sent.
  *  It holds the conversation's next turn, so give up quickly. */
 export const PROMISE_CHECK_HTTP_TIMEOUT_MS = 10 * 1000;
+
+// A handover brief runs in a background task: room for a slow model.
+export const HANDOVER_BRIEF_HTTP_TIMEOUT_MS = 30 * 1000;

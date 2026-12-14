@@ -1,3 +1,4 @@
+import { IHandoffBrief } from '../../interfaces/handoff-brief.interface';
 import { AccountEntity } from '@app/modules/account/repository/entities/account.entity';
 import { ChatbotEntity } from '@app/modules/chatbot/repository/entities/chatbot.entity';
 import { ContactPointEntity } from '@app/modules/customer/repository/entities/contact-point.entity';
@@ -78,6 +79,11 @@ export class ConversationEntity extends DatabaseEntityBase {
     /** The last message `memorySummary` covers; later ones are the window. */
     @Property({ type: 'uuid', nullable: true })
     memorySummaryUntilId?: string;
+
+    /** What staff read while the customer waits for them; null when no
+     *  handover is open (see IHandoffBrief). */
+    @Property({ type: 'jsonb', nullable: true })
+    handoffBrief?: IHandoffBrief | null;
 
     // IANA zone for times the customer states (#292). Null follows the
     // agent's timezone; see ChatbotTimezoneService.

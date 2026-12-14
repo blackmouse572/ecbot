@@ -768,9 +768,9 @@ describe('ConversationService', () => {
             );
         });
 
-        it('also emails the team about the handoff', async () => {
-            const send = jest.fn().mockResolvedValue(undefined);
-            mockModuleRef.get.mockReturnValue({ send });
+        it('also emails the team, once the brief for staff is written', async () => {
+            const queue = jest.fn().mockResolvedValue(undefined);
+            mockModuleRef.get.mockReturnValue({ queue });
             mockConversationRepository.updateEntity.mockResolvedValue({
                 id: 'conv-1',
             });
@@ -785,12 +785,15 @@ describe('ConversationService', () => {
                 'vi'
             );
 
-            expect(send).toHaveBeenCalledWith(
-                'conv-1',
-                'workspace-1',
-                'keyword_trigger',
-                'vi'
-            );
+            expect(queue).toHaveBeenCalledWith('conv-1', {
+                workspaceId: 'workspace-1',
+                reason: 'keyword_trigger',
+                language: 'vi',
+            });
+            const [, patch] =
+                mockConversationRepository.updateEntity.mock.calls[0];
+            // A new handover gets its own brief.
+            expect(patch.handoffBrief).toBeNull();
             mockModuleRef.get.mockReset();
         });
 
