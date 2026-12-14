@@ -5,6 +5,7 @@ import {
     IExportConversation,
     IExportCustomer,
     IExportCustomerTag,
+    IExportCustomerFact,
     IExportFollowup,
     IExportToolInvocation,
 } from '../../interfaces/export.interface';
@@ -42,6 +43,14 @@ export class CustomerDataExportResponseDto {
         description: 'Proactive follow-up messages scheduled for the customer',
     })
     followups: IExportFollowup[];
+
+    @ApiProperty({
+        type: Object,
+        isArray: true,
+        description:
+            'Facts the shop remembers about the customer (Ghi nhớ), including deleted ones',
+    })
+    facts: IExportCustomerFact[];
 
     @ApiProperty({
         type: Object,

@@ -5,6 +5,7 @@ import type { FollowupEntity } from '@app/modules/platform/repository/entities/f
 import type { ToolInvocationEntity } from '@app/modules/tool/repository/entities/tool-invocation.entity';
 import type { EntityManager } from '@mikro-orm/postgresql';
 import type { ContactPointEntity } from '../repository/entities/contact-point.entity';
+import type { CustomerFactEntity } from '../repository/entities/customer-fact.entity';
 import type { CustomerTagAssignmentEntity } from '../repository/entities/customer-tag-assignment.entity';
 import type { CustomerEntity } from '../repository/entities/customer.entity';
 
@@ -24,6 +25,7 @@ export interface ICustomerSubjectData extends ICustomerSubjectScope {
     messages: MessageEntity[];
     tagAssignments: CustomerTagAssignmentEntity[];
     followups: FollowupEntity[];
+    facts: CustomerFactEntity[];
     toolInvocations: ToolInvocationEntity[];
     activities: ConversationActivityEntity[];
 }

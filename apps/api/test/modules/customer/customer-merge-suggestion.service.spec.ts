@@ -372,7 +372,8 @@ describe('CustomerMergeSuggestionService', () => {
             tem.find
                 .mockResolvedValueOnce([{ id: 'assn-1', tag: { id: 'tag-1' } }]) // loserAssignments
                 .mockResolvedValueOnce([{ id: 'cp-1' }, { id: 'cp-2' }]) // loserContactPoints
-                .mockResolvedValueOnce([{ id: 'ord-1' }]); // loserOrders
+                .mockResolvedValueOnce([{ id: 'ord-1' }]) // loserOrders
+                .mockResolvedValueOnce([{ id: 'fact-1' }]); // loserFacts
 
             const { service, customerMarketing } = makeService(em, {});
 
@@ -410,6 +411,14 @@ describe('CustomerMergeSuggestionService', () => {
             expect(orderMove).toBeDefined();
             expect(refreshCycles).toHaveBeenCalledWith(['ord-1']);
 
+            // 1c) The loser's remembered facts ("Ghi nhớ") move too.
+            const factMove = tem.nativeUpdate.mock.calls.find(
+                ([, where, patch]: any) =>
+                    where?.id?.$in?.includes?.('fact-1') &&
+                    patch?.customer?.id === 'cust-A'
+            );
+            expect(factMove).toBeDefined();
+
             // 2) A new survivor-side assignment is persisted for the loser's tag.
             const persistedAssignments = tem.persist.mock.calls.filter(
                 ([arg]: any) =>
@@ -437,6 +446,9 @@ describe('CustomerMergeSuggestionService', () => {
             ).toEqual(['assn-1']);
             expect((suggestion as any).unmergeSnapshot.loserOrderIds).toEqual([
                 'ord-1',
+            ]);
+            expect((suggestion as any).unmergeSnapshot.loserFactIds).toEqual([
+                'fact-1',
             ]);
             // The "Tạm hoãn" rows the merge put on the survivor, for unmerge.
             expect(
@@ -488,6 +500,7 @@ describe('CustomerMergeSuggestionService', () => {
             tem.find.mockResolvedValueOnce([]); // no loser tags
             tem.find.mockResolvedValueOnce([]); // no contact points
             tem.find.mockResolvedValueOnce([]); // no orders
+            tem.find.mockResolvedValueOnce([]); // no remembered facts
 
             const { service } = makeService(em, {});
 
@@ -587,6 +600,7 @@ describe('CustomerMergeSuggestionService', () => {
                 unmergeSnapshot: {
                     loserContactPointIds: ['cp-1'],
                     loserOrderIds: ['ord-1'],
+                    loserFactIds: ['fact-1'],
                     loserTagAssignmentIds: ['assn-1'],
                     createdReactionIds: ['react-copy'],
                     loserFields: {
@@ -642,6 +656,14 @@ describe('CustomerMergeSuggestionService', () => {
             );
             expect(orderReparent).toBeDefined();
             expect(refreshCycles).toHaveBeenCalledWith(['ord-1']);
+
+            // Remembered facts moved BACK to loser
+            const factReparent = tem.nativeUpdate.mock.calls.find(
+                ([, where, patch]: any) =>
+                    where?.id?.$in?.includes?.('fact-1') &&
+                    patch?.customer?.id === 'cust-B'
+            );
+            expect(factReparent).toBeDefined();
 
             // Tag assignments un-soft-deleted
             const tagRestore = tem.nativeUpdate.mock.calls.find(

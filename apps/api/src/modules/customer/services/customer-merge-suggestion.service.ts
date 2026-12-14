@@ -1,4 +1,5 @@
 import { ConversationRepository } from '@app/modules/conversation/repository/repositories/conversation.repository';
+import { CustomerFactEntity } from '../repository/entities/customer-fact.entity';
 import { OrderEntity } from '@app/modules/order/repository/entities/order.entity';
 import { OrderRepository } from '@app/modules/order/repository/repositories/order.repository';
 import { ProductGroupRepository } from '@app/modules/order/repository/repositories/product-group.repository';
@@ -354,6 +355,23 @@ export class CustomerMergeSuggestionService {
                 ).refreshLearnedRepurchaseDaysOfOrders(loserOrderIds);
             }
 
+            // 3c) Move the loser's remembered facts ("Ghi nhớ") too.
+            const loserFacts = await tem.find(
+                CustomerFactEntity,
+                { customer: loserId } as any,
+                { fields: ['id'] } as any
+            );
+            const loserFactIds: string[] = loserFacts.map(f => f.id);
+            if (loserFactIds.length) {
+                await tem.nativeUpdate(
+                    CustomerFactEntity,
+                    { id: { $in: loserFactIds } } as any,
+                    {
+                        customer: tem.getReference(CustomerEntity, survivorId),
+                    } as any
+                );
+            }
+
             // 4) Soft-delete loser and mark mergedIntoCustomerId
             const loserFieldsSnapshot: Record<string, unknown> = {};
             for (const key of COPYABLE_FIELDS) {
@@ -375,6 +393,7 @@ export class CustomerMergeSuggestionService {
             suggestion.unmergeSnapshot = {
                 loserContactPointIds,
                 loserOrderIds,
+                loserFactIds,
                 loserTagAssignmentIds,
                 survivorTagAssignmentIds: createdSurvivorAssignments.map(
                     a => a.id
@@ -428,6 +447,7 @@ export class CustomerMergeSuggestionService {
             const snapshot = (suggestion.unmergeSnapshot ?? {}) as {
                 loserContactPointIds?: string[];
                 loserOrderIds?: string[];
+                loserFactIds?: string[];
                 loserTagAssignmentIds?: string[];
                 survivorTagAssignmentIds?: string[];
                 loserFields?: Record<string, unknown>;
@@ -503,6 +523,17 @@ export class CustomerMergeSuggestionService {
                 await new ProductGroupRepository(
                     tem
                 ).refreshLearnedRepurchaseDaysOfOrders(snapshot.loserOrderIds);
+            }
+
+            // 2c) Give the loser back its remembered facts.
+            if (snapshot.loserFactIds?.length) {
+                await tem.nativeUpdate(
+                    CustomerFactEntity,
+                    { id: { $in: snapshot.loserFactIds } } as any,
+                    {
+                        customer: tem.getReference(CustomerEntity, loserId),
+                    } as any
+                );
             }
 
             // 3) Restore the loser's tag assignments that the merge soft-deleted.

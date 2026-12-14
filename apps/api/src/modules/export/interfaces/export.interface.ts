@@ -124,6 +124,17 @@ export interface IExportFollowup {
     cancelledAt?: Date;
 }
 
+/** A remembered fact ("Ghi nhớ"); deleted ones are still stored, so they are listed too. */
+export interface IExportCustomerFact {
+    id: string;
+    customerId: string;
+    kind: string;
+    text: string;
+    source: string;
+    createdAt: Date;
+    deletedAt?: Date;
+}
+
 export interface IExportToolInvocation {
     id: string;
     conversationId?: string;
