@@ -51,10 +51,34 @@ describe('RedisFailoverService', () => {
         expect(captureException).not.toHaveBeenCalled();
     });
 
-    it('answers from the fallback when Redis fails, and reports the outage to Sentry once', async () => {
+    it('answers from the fallback when Redis fails, without telling Sentry about one blip', async () => {
         await expect(failover.run(down, () => 'memory')).resolves.toBe(
             'memory'
         );
+
+        expect(captureException).not.toHaveBeenCalled();
+    });
+
+    // A late timer on a CPU-throttled instance looks like a timeout though
+    // the reply is there; the next call then works (Sentry NODE-NESTJS-8).
+    it('sends nothing to Sentry when Redis answers again after the pause', async () => {
+        await failover.run(down, () => 0);
+        jest.advanceTimersByTime(REDIS_FAILOVER_SKIP_MS);
+        await failover.run(
+            async () => 1,
+            () => 0
+        );
+
+        expect(captureException).not.toHaveBeenCalled();
+        expect(captureMessage).not.toHaveBeenCalled();
+    });
+
+    it('reports the outage to Sentry once Redis still fails after the pause', async () => {
+        await failover.run(down, () => 0);
+        jest.advanceTimersByTime(REDIS_FAILOVER_SKIP_MS);
+        await failover.run(down, () => 0);
+        jest.advanceTimersByTime(REDIS_FAILOVER_SKIP_MS);
+        await failover.run(down, () => 0);
 
         expect(captureException).toHaveBeenCalledTimes(1);
         expect(captureException).toHaveBeenCalledWith(
@@ -63,8 +87,26 @@ describe('RedisFailoverService', () => {
                 level: 'error',
                 fingerprint: ['redis-failover', 'down', 'queue'],
                 tags: { redis_client: 'queue' },
+                extra: {
+                    message: 'Redis down: running on fallback',
+                    downForSeconds: 30,
+                },
             })
         );
+    });
+
+    it('waitForRetry resolves once the pause is over', async () => {
+        await failover.run(down, () => 0);
+        let done = false;
+        const wait = failover.waitForRetry().then(() => (done = true));
+
+        jest.advanceTimersByTime(REDIS_FAILOVER_SKIP_MS - 1);
+        await flush();
+        expect(done).toBe(false);
+
+        jest.advanceTimersByTime(1);
+        await wait;
+        expect(failover.skipping).toBe(false);
     });
 
     it('skips Redis for 30 s after a failure, then tries again', async () => {
