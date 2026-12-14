@@ -164,7 +164,6 @@
     "menus": {
       "user": {
         "profileSettings": "Cài đặt tài khoản",
-        "changelog": "Nhật ký thay đổi",
         "theme": {
           "label": "Giao diện",
           "dark": "Tối",
@@ -190,7 +189,8 @@
           "submit": "Gửi báo lỗi",
           "cancel": "Hủy",
           "success": "Cảm ơn bạn, chúng tôi đã nhận được báo lỗi."
-        }
+        },
+        "changelog": "Có gì mới"
       },
       "notifications": {
         "title": "Thông báo",
@@ -5008,5 +5008,15 @@
     "warningHost": "Chỉ cho phép khi chính bạn vừa thêm Ecbot vào trợ lý của mình. Quyền truy cập sẽ được gửi tới {{host}}.",
     "invalidLink": "Liên kết này không đầy đủ. Hãy kết nối lại từ trợ lý của bạn.",
     "error": "Chưa kết nối được. Hãy thử lại."
+  },
+  "changelog": {
+    "title": "Có gì mới",
+    "done": "Đã hiểu",
+    "unread": "Chưa xem",
+    "kinds": {
+      "new": "Mới",
+      "improved": "Cải tiến",
+      "fixed": "Đã sửa"
+    }
   }
 }

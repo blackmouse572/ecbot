@@ -88,6 +88,10 @@ Read `apps/ai/README.md` first.
 Write natural, human copy with commas, colons, periods, or parentheses. The em dash ("—") reads as machine-written to our non-technical Vietnamese users, so keep it out of product text.
 </important>
 
+<important if="you are opening or finishing a feat or fix PR that changes what users see in the app">
+Add a "Có gì mới" entry in the same PR: invoke the `changelog-entry` skill. Skip it only for changes users won't notice, and say why in the PR.
+</important>
+
 <important if="you are committing, branching, or opening a PR">
 Follow `.github/instructions/git.instructions.md`.
 </important>

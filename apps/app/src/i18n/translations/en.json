@@ -164,7 +164,6 @@
     "menus": {
       "user": {
         "profileSettings": "Account settings",
-        "changelog": "What's New",
         "theme": {
           "label": "Theme",
           "dark": "Dark",
@@ -190,7 +189,8 @@
           "submit": "Send report",
           "cancel": "Cancel",
           "success": "Thanks, we got your report."
-        }
+        },
+        "changelog": "What's new"
       },
       "notifications": {
         "title": "Notifications",
@@ -5004,5 +5004,15 @@
     "warningHost": "Only allow this if you just added Ecbot to your assistant yourself. Access will be sent to {{host}}.",
     "invalidLink": "This link is incomplete. Connect again from your assistant.",
     "error": "Couldn't connect. Please try again."
+  },
+  "changelog": {
+    "title": "What's new",
+    "done": "Got it",
+    "unread": "Unread",
+    "kinds": {
+      "new": "New",
+      "improved": "Improved",
+      "fixed": "Fixed"
+    }
   }
 }

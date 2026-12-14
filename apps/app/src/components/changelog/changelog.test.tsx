@@ -1,0 +1,80 @@
+import "@/i18n";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const me = vi.hoisted(() => ({
+  user: { id: "u1", createdAt: "2026-01-01T00:00:00.000Z" },
+}));
+
+vi.mock("@/hooks/api/users", () => ({ useMe: () => ({ user: me.user }) }));
+vi.mock("@/hooks/api/workspace", () => ({
+  useResolvedWorkspaceSlug: () => ({ slug: "last-shop", isLoading: false }),
+}));
+
+import { CHANGELOG } from "./constants";
+import { ChangelogMoment } from "./changelog-moment";
+
+const newest = CHANGELOG[0]!;
+const linked = CHANGELOG.find((entry) => entry.route)!;
+
+const renderMoment = (path = "/kunmart/dashboard") =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <Routes>
+        <Route path="settings/*" element={<ChangelogMoment />} />
+        <Route path=":workspaceSlug/*" element={<ChangelogMoment />} />
+      </Routes>
+    </MemoryRouter>,
+  );
+
+describe("Changelog", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    me.user = { id: "u1", createdAt: "2026-01-01T00:00:00.000Z" };
+  });
+
+  it("opens once for an account older than the newest entry", async () => {
+    const view = renderMoment();
+
+    const dialog = screen.getByRole("dialog", { name: "What's new" });
+    expect(dialog).toHaveTextContent(newest.text.en.title);
+    expect(
+      screen.getByRole("link", { name: linked.text.en.link }),
+    ).toHaveAttribute("href", `/kunmart/${linked.route}`);
+
+    await userEvent.click(screen.getByRole("button", { name: "Got it" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(localStorage.getItem("ecbot.changelog.seen.u1")).toBe(newest.date);
+
+    view.unmount();
+    renderMoment();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("links to the last workspace from account settings, which have no slug", () => {
+    renderMoment("/settings/profile");
+
+    expect(
+      screen.getByRole("link", { name: linked.text.en.link }),
+    ).toHaveAttribute("href", `/last-shop/${linked.route}`);
+  });
+
+  it("stays closed for an account made after the newest entry", () => {
+    me.user = { id: "u2", createdAt: `${newest.date}T23:00:00.000Z` };
+    renderMoment();
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("marks only the entries newer than the last one seen", () => {
+    const seen = CHANGELOG.at(-1)!.date;
+    localStorage.setItem("ecbot.changelog.seen.u1", seen);
+    renderMoment();
+
+    expect(screen.getAllByLabelText("Unread")).toHaveLength(
+      CHANGELOG.filter((entry) => entry.date > seen).length,
+    );
+  });
+});
