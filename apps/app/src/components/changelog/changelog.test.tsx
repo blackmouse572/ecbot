@@ -53,6 +53,18 @@ describe("Changelog", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("scrolls the list in the shared scroll area with edge fades", () => {
+    renderMoment();
+
+    const dialog = screen.getByRole("dialog", { name: "What's new" });
+    expect(
+      dialog.querySelector('[data-slot="scroll-area-viewport"]'),
+    ).toContainElement(screen.getByText(newest.text.en.title));
+    expect(
+      dialog.querySelector('[data-testid="changelog-shadow-bottom"]'),
+    ).toBeInTheDocument();
+  });
+
   it("links to the last workspace from account settings, which have no slug", () => {
     renderMoment("/settings/profile");
 
