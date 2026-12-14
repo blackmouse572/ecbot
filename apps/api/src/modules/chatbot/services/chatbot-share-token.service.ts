@@ -90,14 +90,16 @@ export class ChatbotShareTokenService {
         } catch (error) {
             if (error instanceof TokenExpiredError) {
                 throw new UnauthorizedException({
-                    statusCode: ENUM_CHATBOT_STATUS_CODE_ERROR.SHARE_LINK_EXPIRED,
+                    statusCode:
+                        ENUM_CHATBOT_STATUS_CODE_ERROR.SHARE_LINK_EXPIRED,
                     message: 'chatbot.error.shareLinkExpired',
                 });
             }
             throw this.invalid();
         }
 
-        if (payload?.typ !== SHARE_TOKEN_TYPE || !payload.jti) throw this.invalid();
+        if (payload?.typ !== SHARE_TOKEN_TYPE || !payload.jti)
+            throw this.invalid();
 
         return payload;
     }

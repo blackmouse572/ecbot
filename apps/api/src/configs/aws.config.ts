@@ -17,8 +17,7 @@ export const buildS3BaseUrl = (
 
 export default registerAs('aws', (): Record<string, any> => {
     const publicBucket = process.env.AWS_S3_PUBLIC_BUCKET ?? 'bucketPublic';
-    const privateBucket =
-        process.env.AWS_S3_PRIVATE_BUCKET ?? 'bucketPrivate';
+    const privateBucket = process.env.AWS_S3_PRIVATE_BUCKET ?? 'bucketPrivate';
 
     return {
         s3: {

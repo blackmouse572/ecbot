@@ -49,4 +49,3 @@ export class ApiKeyCreateRawRequestDto extends ApiKeyCreateRequestDto {
     @MaxLength(100)
     secret: string;
 }
-

@@ -3,7 +3,10 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { getInternalTokenHeader } from '@app/common/utils/ai-internal-headers.util';
 import { getInternalAuthHeader } from '@app/common/utils/gcp-id-token.util';
-import { parseWireTokenUsage, TokenUsageDelta } from '@app/modules/chatbot/interfaces/token-usage-wire.interface';
+import {
+    parseWireTokenUsage,
+    TokenUsageDelta,
+} from '@app/modules/chatbot/interfaces/token-usage-wire.interface';
 import type { SystemOneAnswer, SystemOneQuestion } from '@repo/agent-blueprint';
 import { firstValueFrom } from 'rxjs';
 
@@ -40,7 +43,9 @@ export class AiDecisionService {
         private readonly http: HttpService,
         private readonly config: ConfigService
     ) {
-        this.baseUrl = this.config.get<string>('ai.backend.url') ?? 'http://localhost:8000';
+        this.baseUrl =
+            this.config.get<string>('ai.backend.url') ??
+            'http://localhost:8000';
     }
 
     async systemOne(
@@ -57,7 +62,10 @@ export class AiDecisionService {
         await firstValueFrom(
             this.http.get(`${this.baseUrl}/health`, {
                 timeout: this.config.get<number>('agentBuilder.warmTimeoutMs'),
-                headers: { ...authHeaders, ...getInternalTokenHeader(this.config) },
+                headers: {
+                    ...authHeaders,
+                    ...getInternalTokenHeader(this.config),
+                },
             })
         );
     }
@@ -71,7 +79,10 @@ export class AiDecisionService {
         const authHeaders = await getInternalAuthHeader(this.baseUrl);
         const resp = await firstValueFrom(
             this.http.post(`${this.baseUrl}${path}`, body, {
-                timeout: timeoutMs ?? this.config.get<number>('agentBuilder.decisionTimeoutMs') ?? 15000,
+                timeout:
+                    timeoutMs ??
+                    this.config.get<number>('agentBuilder.decisionTimeoutMs') ??
+                    15000,
                 headers: {
                     ...authHeaders,
                     ...getInternalTokenHeader(this.config),
@@ -111,11 +122,20 @@ export class AiDecisionService {
             answers?: Record<string, string>;
             failed?: boolean;
         }>('/api/decision/extract', { state, fields }, timeoutMs);
-        return { answers: data?.answers ?? {}, usage, model, failed: data?.failed === true };
+        return {
+            answers: data?.answers ?? {},
+            usage,
+            model,
+            failed: data?.failed === true,
+        };
     }
 
     /** Drafts a short text from instructions and a state (`apps/ai /api/decision/write`). */
-    async write(instructions: string, state: string, timeoutMs?: number): Promise<IAiWriteResult> {
+    async write(
+        instructions: string,
+        state: string,
+        timeoutMs?: number
+    ): Promise<IAiWriteResult> {
         const { data, usage, model } = await this.post<{ text?: string }>(
             '/api/decision/write',
             { instructions, state },
