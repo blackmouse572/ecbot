@@ -31,6 +31,8 @@ import { CustomerMergeSuggestionRepository } from '../repository/repositories/cu
 import { CustomerTagAssignmentRepository } from '../repository/repositories/customer-tag-assignment.repository';
 import { CustomerRepository } from '../repository/repositories/customer.repository';
 import { CustomerMarketingService } from './customer-marketing.service';
+import { CUSTOMER_FACT_MAX } from '../constants/customer-fact.constant';
+import { customerFactKey } from '../utils/customer-fact-key.util';
 
 export interface IDetectAndUpsertInput {
     workspaceId: string;
@@ -355,13 +357,15 @@ export class CustomerMergeSuggestionService {
                 ).refreshLearnedRepurchaseDaysOfOrders(loserOrderIds);
             }
 
-            // 3c) Move the loser's remembered facts ("Ghi nhớ") too.
-            const loserFacts = await tem.find(
-                CustomerFactEntity,
-                { customer: loserId } as any,
-                { fields: ['id'] } as any
+            // 3c) Move the loser's remembered facts ("Ghi nhớ") too, keeping
+            // the survivor at CUSTOMER_FACT_MAX live facts with no repeated
+            // text. Deleted facts all move (they stop the classifier relearning
+            // a text). Facts left behind stay on the loser for unmerge.
+            const loserFactIds = await this.mergeableFactIds(
+                tem,
+                survivorId,
+                loserId
             );
-            const loserFactIds: string[] = loserFacts.map(f => f.id);
             if (loserFactIds.length) {
                 await tem.nativeUpdate(
                     CustomerFactEntity,
@@ -703,6 +707,41 @@ export class CustomerMergeSuggestionService {
     }
 
     /** More conversations wins, then more orders, then the older profile. */
+    /** Ids of the loser's facts that fit on the survivor, in creation order. */
+    private async mergeableFactIds(
+        tem: EntityManager,
+        survivorId: string,
+        loserId: string
+    ): Promise<string[]> {
+        const fields = { fields: ['id', 'text', 'deleted'] } as any;
+        const order = { orderBy: { createdAt: 'ASC' } };
+        const survivorLive = await tem.find(
+            CustomerFactEntity,
+            { customer: survivorId, deleted: false } as any,
+            fields
+        );
+        const loserFacts = await tem.find(
+            CustomerFactEntity,
+            { customer: loserId } as any,
+            { ...fields, ...order } as any
+        );
+        const known = new Set(survivorLive.map(f => customerFactKey(f.text)));
+        let live = survivorLive.length;
+        const ids: string[] = [];
+        for (const fact of loserFacts) {
+            if (fact.deleted) {
+                ids.push(fact.id);
+                continue;
+            }
+            const key = customerFactKey(fact.text);
+            if (known.has(key) || live >= CUSTOMER_FACT_MAX) continue;
+            known.add(key);
+            live += 1;
+            ids.push(fact.id);
+        }
+        return ids;
+    }
+
     private pickSurvivor<
         T extends {
             conversationCount: number;

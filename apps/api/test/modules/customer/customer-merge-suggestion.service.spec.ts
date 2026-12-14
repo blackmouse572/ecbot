@@ -1,4 +1,5 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { CUSTOMER_FACT_MAX } from '../../../src/modules/customer/constants/customer-fact.constant';
 import { ENUM_CUSTOMER_MERGE_SUGGESTION_STATUS } from '../../../src/modules/customer/enums/customer.enum';
 import { CustomerMergeSuggestionService } from '../../../src/modules/customer/services/customer-merge-suggestion.service';
 import { ProductGroupRepository } from '../../../src/modules/order/repository/repositories/product-group.repository';
@@ -373,7 +374,14 @@ describe('CustomerMergeSuggestionService', () => {
                 .mockResolvedValueOnce([{ id: 'assn-1', tag: { id: 'tag-1' } }]) // loserAssignments
                 .mockResolvedValueOnce([{ id: 'cp-1' }, { id: 'cp-2' }]) // loserContactPoints
                 .mockResolvedValueOnce([{ id: 'ord-1' }]) // loserOrders
-                .mockResolvedValueOnce([{ id: 'fact-1' }]); // loserFacts
+                .mockResolvedValueOnce([
+                    { id: 'fact-A', text: 'Thích ít đường', deleted: false },
+                ]) // survivor's live facts
+                .mockResolvedValueOnce([
+                    { id: 'fact-1', text: 'Dị ứng tôm', deleted: false },
+                    { id: 'fact-dup', text: 'thích  ít đường', deleted: false },
+                    { id: 'fact-del', text: 'Uống trà', deleted: true },
+                ]); // loserFacts
 
             const { service, customerMarketing } = makeService(em, {});
 
@@ -447,8 +455,11 @@ describe('CustomerMergeSuggestionService', () => {
             expect((suggestion as any).unmergeSnapshot.loserOrderIds).toEqual([
                 'ord-1',
             ]);
+            // A text the survivor already has stays on the loser; deleted
+            // facts move so the classifier does not learn them again.
             expect((suggestion as any).unmergeSnapshot.loserFactIds).toEqual([
                 'fact-1',
+                'fact-del',
             ]);
             // The "Tạm hoãn" rows the merge put on the survivor, for unmerge.
             expect(
@@ -500,6 +511,7 @@ describe('CustomerMergeSuggestionService', () => {
             tem.find.mockResolvedValueOnce([]); // no loser tags
             tem.find.mockResolvedValueOnce([]); // no contact points
             tem.find.mockResolvedValueOnce([]); // no orders
+            tem.find.mockResolvedValueOnce([]); // survivor has no facts
             tem.find.mockResolvedValueOnce([]); // no remembered facts
 
             const { service } = makeService(em, {});
@@ -516,6 +528,37 @@ describe('CustomerMergeSuggestionService', () => {
             expect((survivor as any).name).toBe('B-name');
             expect((survivor as any).phone).toBe('A-phone');
             expect((survivor as any).email).toBe('B-email');
+        });
+
+        it('moves no live fact onto a survivor that already holds the most facts', async () => {
+            const { em, tem } = makeTransactionalEm();
+            const suggestion = sugg();
+            tem.findOne
+                .mockResolvedValueOnce(suggestion)
+                .mockResolvedValueOnce({ id: 'cust-A', name: 'A' })
+                .mockResolvedValueOnce({ id: 'cust-B', name: 'B' });
+            tem.find.mockResolvedValueOnce([]); // no loser tags
+            tem.find.mockResolvedValueOnce([]); // no contact points
+            tem.find.mockResolvedValueOnce([]); // no orders
+            tem.find.mockResolvedValueOnce(
+                Array.from({ length: CUSTOMER_FACT_MAX }, (_, i) => ({
+                    id: `s-${i}`,
+                    text: `Điều ${i}`,
+                    deleted: false,
+                }))
+            ); // survivor is full
+            tem.find.mockResolvedValueOnce([
+                { id: 'fact-1', text: 'Dị ứng tôm', deleted: false },
+            ]);
+
+            const { service } = makeService(em, {});
+            await service.confirmMerge('sugg-1', 'ws-1', {
+                survivorId: 'cust-A',
+            });
+
+            expect((suggestion as any).unmergeSnapshot.loserFactIds).toEqual(
+                []
+            );
         });
 
         it('keeps both notes when notes is BOTH, the survivor first, and snapshots the survivor fields', async () => {

@@ -28,7 +28,7 @@ function fact(
 }
 
 function makeHarness(rows: CustomerFactEntity[] = []) {
-    const customers: Record<string, string> = { c1: 'w1' };
+    const customers: Record<string, string> = { c1: 'w1', c2: 'w1' };
     const matches = (f: CustomerFactEntity, where: any) =>
         (where.id === undefined || f.id === where.id) &&
         f.customer.id === where.customer &&
@@ -145,6 +145,26 @@ describe('CustomerFactService', () => {
         expect(rows[0].source).toBe(SOURCE.STAFF);
     });
 
+    it('an edit with nothing to change leaves an AI fact to the AI', async () => {
+        const { service, rows, factRepository } = makeHarness([fact('f1')]);
+
+        await service.update('c1', 'w1', 'f1', {}, 'u1');
+
+        expect(rows[0].source).toBe(SOURCE.CLASSIFIER);
+        expect(factRepository.save).not.toHaveBeenCalled();
+    });
+
+    it("404s for another customer's fact", async () => {
+        const { service } = makeHarness([fact('f1')]);
+
+        await expect(
+            service.update('c2', 'w1', 'f1', { text: 'x' }, 'u1')
+        ).rejects.toBeInstanceOf(NotFoundException);
+        await expect(
+            service.delete('c2', 'w1', 'f1', 'u1')
+        ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
     it('404s when editing a deleted fact', async () => {
         const { service } = makeHarness([fact('f1', { deleted: true })]);
 
@@ -160,6 +180,7 @@ describe('CustomerFactService', () => {
 
         expect(rows[0].deleted).toBe(true);
         expect(rows[0].deletedAt).toBeInstanceOf(Date);
+        expect(rows[0].deletedBy).toBe('u1');
         expect(rows[0].text).toBe('Thích ít đường');
         await expect(service.list('c1', 'w1')).resolves.toEqual([]);
     });

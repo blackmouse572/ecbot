@@ -77,8 +77,11 @@ export class CustomerFactService {
         userId: string
     ): Promise<CustomerFactGetResponseDto> {
         const fact = await this.findLive(customerId, workspaceId, factId);
-        if (dto.kind) fact.kind = dto.kind;
-        if (dto.text) fact.text = dto.text.trim();
+        if (dto.kind === undefined && dto.text === undefined) {
+            return this.map(fact);
+        }
+        if (dto.kind !== undefined) fact.kind = dto.kind;
+        if (dto.text !== undefined) fact.text = dto.text.trim();
         fact.source = ENUM_CUSTOMER_FACT_SOURCE.STAFF;
         await this.factRepository.save(fact, { actionBy: userId as any });
         return this.map(fact);
@@ -94,6 +97,7 @@ export class CustomerFactService {
         const fact = await this.findLive(customerId, workspaceId, factId);
         fact.deleted = true;
         fact.deletedAt = new Date();
+        fact.deletedBy = userId as any; // same id-as-reference as save's actionBy
         fact.source = ENUM_CUSTOMER_FACT_SOURCE.STAFF;
         await this.factRepository.save(fact, { actionBy: userId as any });
     }
