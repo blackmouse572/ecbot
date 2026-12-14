@@ -170,6 +170,10 @@ async longOperation() {
 }
 ```
 
+## Never Return Raw Entities
+
+A controller returns a response DTO mapped with `plainToInstance(..., { excludeExtraneousValues: true })`, never an entity. A raw entity serializes through MikroORM's `toJSON`, together with every relation it has populated (`owner`, `createdBy`, `sender`, ...): that is how #821 sent password hashes and MFA secrets to the notification bell. A property that holds a credential (password, salt, token, OTP, secret, encrypted credential) is `@Property({ hidden: true })`; `test/app/entity-secrets-hidden.spec.ts` fails on a new one that is not.
+
 ## Error Handling
 
 ### HTTP Exceptions

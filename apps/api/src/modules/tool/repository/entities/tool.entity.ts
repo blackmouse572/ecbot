@@ -70,7 +70,7 @@ export class ToolEntity extends DatabaseEntityBase {
         paramName?: string;
     };
 
-    @Property({ type: 'text', nullable: true })
+    @Property({ type: 'text', nullable: true, hidden: true })
     httpCredential?: string | null; // envelope-encrypted
 
     @Property({ type: 'int', default: 10000 })
@@ -93,7 +93,7 @@ export class ToolEntity extends DatabaseEntityBase {
         paramName?: string;
     };
 
-    @Property({ type: 'text', nullable: true })
+    @Property({ type: 'text', nullable: true, hidden: true })
     mcpCredential?: string | null; // envelope-encrypted
 
     @Property({ type: 'jsonb', nullable: true })
