@@ -19,11 +19,7 @@ export class MigrationCountrySeed {
             const em = this.em.fork();
             const existing = new Set(
                 (
-                    await em.find(
-                        CountryEntity,
-                        {},
-                        { fields: ['alpha2Code'] }
-                    )
+                    await em.find(CountryEntity, {}, { fields: ['alpha2Code'] })
                 ).map(country => country.alpha2Code)
             );
             for (const countryData of COUNTRY_SEED_DATA) {

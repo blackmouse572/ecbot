@@ -170,8 +170,7 @@ export class HelperEgressService implements IHelperEgressService {
 
     private maxResponseBytes(): number {
         return (
-            this.cfg.get<number>('helper.egress.maxResponseBytes') ??
-            5_000_000
+            this.cfg.get<number>('helper.egress.maxResponseBytes') ?? 5_000_000
         );
     }
 
@@ -200,7 +199,10 @@ export class HelperEgressService implements IHelperEgressService {
             }
             const nextUrl = new URL(location, url);
             const crossOrigin = originOf(nextUrl) !== originOf(url);
-            const nextMethod = methodForRedirect(res.status, init.method ?? 'GET');
+            const nextMethod = methodForRedirect(
+                res.status,
+                init.method ?? 'GET'
+            );
             const nextInit: RequestInit = {
                 ...init,
                 method: nextMethod,

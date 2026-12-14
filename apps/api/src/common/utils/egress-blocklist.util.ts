@@ -29,10 +29,7 @@ ipv6BlockList.addSubnet('fe80::', 10, 'ipv6');
  * mirror. Do NOT add a ::ffff:0:0/96 rule to the IPv6 list — mixed into a
  * BlockList that also holds IPv4 rules, it matches every IPv4 address.
  */
-export function isDisallowedAddress(
-    address: string,
-    family: 4 | 6
-): boolean {
+export function isDisallowedAddress(address: string, family: 4 | 6): boolean {
     if (family === 4) {
         return ipv4BlockList.check(address, 'ipv4');
     }

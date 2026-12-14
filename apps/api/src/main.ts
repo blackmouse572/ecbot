@@ -26,9 +26,8 @@ async function bootstrap() {
     const timezone: string = configService.get<string>('app.timezone');
     const host: string = configService.get<string>('app.http.host');
     const port: number = configService.get<number>('app.http.port');
-    const trustProxyHops: number = configService.get<number>(
-        'app.trustProxyHops'
-    );
+    const trustProxyHops: number =
+        configService.get<number>('app.trustProxyHops');
     const globalPrefix: string = configService.get<string>('app.globalPrefix');
     const versioningPrefix: string = configService.get<string>(
         'app.urlVersion.prefix'
