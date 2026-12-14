@@ -28,7 +28,7 @@ def _get_client() -> httpx.AsyncClient:
     """
     global _client
     if _client is None or _client.is_closed:
-        _client = httpx.AsyncClient(timeout=AppVars.CHAT_MODEL_TIMEOUT_SECONDS)
+        _client = httpx.AsyncClient()
     return _client
 
 
@@ -63,6 +63,8 @@ async def request_decisions(payload: dict[str, Any]) -> dict[str, Any]:
         AppVars.OPENROUTER_DECISIONS_URL,
         json=payload,
         headers={"Authorization": f"Bearer {api_key}"},
+        # Per request, so an admin-saved timeout applies to the pooled client.
+        timeout=AppVars.CHAT_MODEL_TIMEOUT_SECONDS,
     )
     response.raise_for_status()
     data = response.json()

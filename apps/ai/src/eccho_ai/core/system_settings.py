@@ -26,6 +26,9 @@ from eccho_ai.llm.providers.chat_model import build_chat_model
 logger = get_logger(__name__)
 
 _TTL_SECONDS = 60.0
+# A settings read runs on the request path: a slow or waking database must
+# not hold the request longer than this.
+_LOAD_TIMEOUT_SECONDS = 2.0
 
 # Same keys as ENUM_SYSTEM_SETTING_KEY in apps/api, with the type each holds.
 EDITABLE_SETTINGS: dict[str, type] = {
@@ -73,9 +76,11 @@ class SystemSettings:
                 return
             self._checked_at = self._now()
             try:
-                rows = await self._load()
+                rows = await asyncio.wait_for(self._load(), _LOAD_TIMEOUT_SECONDS)
             except Exception as exc:  # never fail a request over settings
-                logger.warning("system_settings.load_failed", error=str(exc))
+                logger.warning(
+                    "system_settings.load_failed", error=str(exc) or type(exc).__name__
+                )
                 return
             self._apply(rows)
 
@@ -93,7 +98,8 @@ class SystemSettings:
                 setattr(AppVars, key, value)
                 changed.append(key)
         if changed:
-            # Cached chat models captured the old timeout.
+            # Cached chat models (the guardrail client too) captured the old
+            # model or timeout.
             build_chat_model.cache_clear()
             logger.info("system_settings.applied", changed=changed)
 

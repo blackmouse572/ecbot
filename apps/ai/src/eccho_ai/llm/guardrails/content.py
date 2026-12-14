@@ -69,18 +69,13 @@ class _Safety(BaseModel):
     evaluation: Literal["BLOCK", "ALLOW"]
 
 
-_GUARDRAIL_LLM = None
-
-
 def _get_guardrail_llm():
-    global _GUARDRAIL_LLM
-    if _GUARDRAIL_LLM is None:
-        # temperature 0.0 + a fixed system prompt make this classifier
-        # deterministic, so identical text can reuse the previous verdict.
-        _GUARDRAIL_LLM = build_chat_model(
-            AppVars.GUARDRAIL_MODEL, temperature=0.0, cache=True
-        )
-    return _GUARDRAIL_LLM
+    # temperature 0.0 + a fixed system prompt make this classifier
+    # deterministic, so identical text can reuse the previous verdict.
+    # build_chat_model's lru_cache keeps one client per model, so an
+    # admin-saved GUARDRAIL_MODEL (core/system_settings.py) applies on the
+    # next call.
+    return build_chat_model(AppVars.GUARDRAIL_MODEL, temperature=0.0, cache=True)
 
 
 _MODEL_SYSTEM = (

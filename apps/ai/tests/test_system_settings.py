@@ -113,26 +113,91 @@ async def test_ignores_unknown_keys_and_wrongly_typed_values(restore_app_vars) -
     assert AppVars.CHAT_MODEL_TIMEOUT_SECONDS == restore_app_vars["CHAT_MODEL_TIMEOUT_SECONDS"]
 
 
-async def test_a_change_rebuilds_cached_chat_models(restore_app_vars, monkeypatch) -> None:
-    cleared: list[bool] = []
-    monkeypatch.setattr(module.build_chat_model, "cache_clear", lambda: cleared.append(True))
-    loader, clock = _Loader({"CHAT_MODEL_TIMEOUT_SECONDS": 45}), _Clock()
+async def test_a_saved_guardrail_model_and_timeout_reach_the_clients(
+    restore_app_vars, monkeypatch
+) -> None:
+    from pydantic import SecretStr
+
+    from eccho_ai.llm.guardrails import content as guardrails
+    from eccho_ai.llm.providers.chat_model import build_chat_model
+
+    monkeypatch.setattr(AppVars, "OPENROUTER_API_KEY", SecretStr("sk-test"))
+    build_chat_model.cache_clear()
+    before = guardrails._get_guardrail_llm()
+    loader, clock = _Loader({"GUARDRAIL_MODEL": "z-ai/glm-5.3-flash"}), _Clock()
     settings = _settings(loader, clock)
 
     await settings.refresh_if_stale()
+    after_model = guardrails._get_guardrail_llm()
+    loader.rows["CHAT_MODEL_TIMEOUT_SECONDS"] = 45
     clock.now += 61
-    await settings.refresh_if_stale()  # same values: nothing to rebuild
+    await settings.refresh_if_stale()
+    after_timeout = guardrails._get_guardrail_llm()
 
-    assert cleared == [True]
+    assert before.model_name == restore_app_vars["GUARDRAIL_MODEL"]
+    assert after_model.model_name == "z-ai/glm-5.3-flash"
+    assert after_timeout.request_timeout == 45.0
+    build_chat_model.cache_clear()
 
 
-def test_each_request_checks_for_saved_settings(client, monkeypatch) -> None:
-    calls: list[bool] = []
+async def test_a_saved_timeout_reaches_the_decisions_client(
+    restore_app_vars, monkeypatch
+) -> None:
+    from pydantic import SecretStr
 
-    async def _refresh() -> None:
-        calls.append(True)
+    from eccho_ai.modules.decision import decisions
 
-    monkeypatch.setattr(module.system_settings, "refresh_if_stale", _refresh)
+    sent: list[float] = []
+
+    class _Response:
+        def raise_for_status(self) -> None: ...
+
+        def json(self) -> dict[str, Any]:
+            return {}
+
+    class _Client:
+        is_closed = False
+
+        async def post(self, *_args: Any, timeout: float, **_kwargs: Any) -> _Response:
+            sent.append(timeout)
+            return _Response()
+
+    monkeypatch.setattr(decisions, "_client", _Client())
+    monkeypatch.setattr(AppVars, "OPENROUTER_API_KEY", SecretStr("sk-test"))
+    await _settings(_Loader({"CHAT_MODEL_TIMEOUT_SECONDS": 45}), _Clock()).refresh_if_stale()
+
+    await decisions.request_decisions({"model": "m", "state": "s", "questions": {}})
+
+    assert sent == [45.0]
+
+
+async def test_a_slow_database_does_not_hold_the_request(
+    restore_app_vars, monkeypatch
+) -> None:
+    import asyncio
+
+    monkeypatch.setattr(module, "_LOAD_TIMEOUT_SECONDS", 0.05)
+
+    async def _hangs() -> dict[str, Any]:
+        await asyncio.sleep(10)
+        return {"WRITE_MODEL": "a/b"}
+
+    settings = SystemSettings(load=_hangs)
+    await asyncio.wait_for(settings.refresh_if_stale(), 1)
+
+    assert AppVars.WRITE_MODEL == restore_app_vars["WRITE_MODEL"]
+
+
+def test_a_request_applies_saved_settings_once_a_minute(
+    client, restore_app_vars, monkeypatch
+) -> None:
+    loader, clock = _Loader({"WRITE_MODEL": "a/b"}), _Clock()
+    from eccho_ai.middlewares import app_middleware
+
+    monkeypatch.setattr(app_middleware, "system_settings", _settings(loader, clock))
+
+    client.get("/health")
     client.get("/health")
 
-    assert calls == [True]
+    assert AppVars.WRITE_MODEL == "a/b"
+    assert loader.calls == 1
