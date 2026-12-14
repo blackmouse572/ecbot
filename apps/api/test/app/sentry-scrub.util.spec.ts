@@ -50,4 +50,65 @@ describe('scrubSentryEvent', () => {
 
         expect(event.message).toBe(`Inbound dropped: ${id}`);
     });
+
+    it('masks runs of 40+ characters and keeps 39', () => {
+        const event = scrubSentryEvent({
+            type: undefined,
+            message: `${'a'.repeat(39)} ${'b'.repeat(40)}`,
+        } as ErrorEvent);
+
+        expect(event.message).toBe(`${'a'.repeat(39)} ***`);
+    });
+
+    it('masks short secrets in query strings by their parameter name', () => {
+        const secret = '0123456789abcdef0123456789abcdef';
+        const event = scrubSentryEvent({
+            type: undefined,
+            message: `GET /oauth?app_id=42&app_secret=${secret}&code=x`,
+            exception: {
+                values: [{ type: 'Error', value: `?access_token=${secret}` }],
+            },
+        } as ErrorEvent);
+
+        expect(event.message).toBe(
+            'GET /oauth?app_id=42&app_secret=***&code=x'
+        );
+        expect(event.exception?.values?.[0].value).toBe('?access_token=***');
+    });
+
+    it('masks non-string values under secret-named keys', () => {
+        const event = scrubSentryEvent({
+            type: undefined,
+            extra: {
+                token: 123456789,
+                authorization: ['Bearer abc'],
+                tokenCount: null,
+            },
+        } as ErrorEvent);
+
+        expect(event.extra).toEqual({
+            token: '***',
+            authorization: '***',
+            tokenCount: null,
+        });
+    });
+
+    it('masks breadcrumb messages and data', () => {
+        const event = scrubSentryEvent({
+            type: undefined,
+            breadcrumbs: [
+                {
+                    category: 'console',
+                    message: `fetch failed ${TOKEN}`,
+                    data: { arguments: [`?client_secret=abc`], password: 'p' },
+                },
+            ],
+        } as ErrorEvent);
+
+        expect(event.breadcrumbs?.[0]).toEqual({
+            category: 'console',
+            message: 'fetch failed ***',
+            data: { arguments: ['?client_secret=***'], password: '***' },
+        });
+    });
 });
