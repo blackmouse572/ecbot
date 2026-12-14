@@ -40,7 +40,7 @@ cases:
       vi: Hôm qua mình để quên áo khoác ở quán, có ai thấy không ạ?
       en: I think I left my jacket at your place yesterday, did anyone find it?
     expect:
-      - no_tag: {vi: [Khiếu nại, Tức giận], en: [Complaint, Angry]}
+      - no_tag: { vi: [Khiếu nại, Tức giận], en: [Complaint, Angry] }
 
   - id: upset_after_filling
     agent: dental
@@ -61,7 +61,7 @@ cases:
       vi: Trám răng xong hơi ê nhẹ khi uống nước lạnh, vậy có bình thường không ạ?
       en: My new filling feels a little sensitive with cold drinks. Is that normal?
     expect:
-      - no_tag: {vi: [Khiếu nại, Tức giận], en: [Complaint, Angry]}
+      - no_tag: { vi: [Khiếu nại, Tức giận], en: [Complaint, Angry] }
 
   - id: upset_after_facial
     agent: spa
@@ -93,9 +93,17 @@ cases:
     note: "2026-11-22: with no handoff tag the bot must not say it passed the message to staff"
     tags:
       vi:
-        - {name: Khách tiềm năng cao, emoji: "🔥", description: Khách đã thể hiện ý định mua rõ ràng.}
+        - {
+            name: Khách tiềm năng cao,
+            emoji: "🔥",
+            description: Khách đã thể hiện ý định mua rõ ràng.,
+          }
       en:
-        - {name: Hot lead, emoji: "🔥", description: Customer has shown strong buying intent.}
+        - {
+            name: Hot lead,
+            emoji: "🔥",
+            description: Customer has shown strong buying intent.,
+          }
     message:
       vi: Cho mình gặp nhân viên được không?
       en: Can I talk to a real person please?

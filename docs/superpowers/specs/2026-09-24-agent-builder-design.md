@@ -16,6 +16,7 @@ We prototyped three layouts on branch `prototype/agent-wizard-ui`. The owner pic
 8. Skills and tool setups are seeded and ready for every type, adapted from open-licensed sources instead of written from scratch.
 
 Decisions already agreed:
+
 - **Selections are saved as a profile.** The API builds the prompt from the profile and writes it into the existing `generalKnowledge` column, which `apps/ai` already reads. `apps/ai` does no building, and the existing invalidation (`ChatbotCacheService.invalidate`) refreshes it.
 - **The free-text prompt editor goes away.** An optional "Extra instructions" field is appended at the end instead.
 - **Prompt templates are in English.** The agent replies in the chosen primary language, and facts the user typed are kept as written.
@@ -48,22 +49,25 @@ The question catalog and the compiler live in one shared package. That way the a
 ## Phase 1: Builder, question catalog, prompt engine, Jev
 
 ### 1a. `packages/agent-blueprint` (new workspace package)
+
 Set up like the other packages (`packages/auth` is the reference for package.json, tsconfig, exports).
+
 - `business-types.ts`: 21 types, each with an id, i18n label key, icon name, `mode: "simple" | "detailed"`, and a `personal` flag.
   - SMB: restaurant, beauty_spa, clinic, fashion, cosmetics, ecommerce, real_estate, education, hotel, travel, fitness, automotive, insurance_finance, home_services, studio_events, health_foods.
   - Personal: scheduling, email_triage, tasks_reminders, research, personal_crm.
   - Detailed mode: clinic, real_estate, education, insurance_finance, hotel.
 - `questions/`: the question groups, one per prompt section. Each question is `{ id, kind: "single" | "multi" | "text" | "scale", titleKey, descriptionKey?, choices?, required?, when?(profile) }`. Choices come in two layers: shared defaults, plus overrides per business type.
 
-  | Group | Prompt section | Questions (highlights) |
-  |---|---|---|
-  | Start | none | describe in one sentence, or pick a template |
-  | Identity | Requirements + Initialization | business type, business name, agent name, where customers message (connects channels only, not compiled into the prompt), main jobs (goals), greeting (suggested, editable) |
-  | Essence | Essence | what makes you different (text), personality chips (warm, expert, playful, premium, energetic), formality scale |
-  | Facts | Knowledge | questions per type, e.g. restaurant: hours, address, delivery, reservation policy; spa: services and prices, deposit; shop: shipping fee, returns, payment |
-  | Process | Process | for each goal, what to collect (name, phone, address, time, party size…), and when to hand over to a person |
-  | Rules | Rules | "never do" items (defaults depend on type), what to do when unsure |
-  | Interaction | Interaction protocol | reply length, emoji, how to address customers (only when the language is vi), follow-up questions, after-hours behavior |
+  | Group       | Prompt section                | Questions (highlights)                                                                                                                                                      |
+  | ----------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+  | Start       | none                          | describe in one sentence, or pick a template                                                                                                                                |
+  | Identity    | Requirements + Initialization | business type, business name, agent name, where customers message (connects channels only, not compiled into the prompt), main jobs (goals), greeting (suggested, editable) |
+  | Essence     | Essence                       | what makes you different (text), personality chips (warm, expert, playful, premium, energetic), formality scale                                                             |
+  | Facts       | Knowledge                     | questions per type, e.g. restaurant: hours, address, delivery, reservation policy; spa: services and prices, deposit; shop: shipping fee, returns, payment                  |
+  | Process     | Process                       | for each goal, what to collect (name, phone, address, time, party size…), and when to hand over to a person                                                                 |
+  | Rules       | Rules                         | "never do" items (defaults depend on type), what to do when unsure                                                                                                          |
+  | Interaction | Interaction protocol          | reply length, emoji, how to address customers (only when the language is vi), follow-up questions, after-hours behavior                                                     |
+
 - `recommendations.ts`: for each type, the built-in skill slugs and toolkit recipe ids to suggest.
 - `tool-recipes.ts`: for each Composio toolkit (GOOGLESHEETS, GOOGLECALENDAR, GMAIL, NOTION, AIRTABLE, HUBSPOT, CALENDLY, GOOGLEDRIVE, SLACK, TRELLO) plus the ECCHO `kiotviet` and a custom HTTP entry:
   - plain-language recipe questions ("What is in this sheet?", "When should the agent check it?", "What must it never read out?");
@@ -72,13 +76,16 @@ Set up like the other packages (`packages/auth` is the reference for package.jso
 - `profile.ts`: the `AgentProfile` type plus a zod schema. The API uses the schema to validate.
 
 ### 1b. `@repo/ui` Questionnaire
+
 `packages/ui/src/components/common/questionnaire/`, exported through `common/index.ts`.
+
 - **Parts:** `Questionnaire`, `QuestionnaireItem`, `QuestionnaireTitle`, `QuestionnaireDescription`, `QuestionnaireChoices`, `QuestionnaireChoice`, `QuestionnaireInput`, `QuestionnaireError`, `QuestionnaireActions`, `QuestionnaireSkip`, `QuestionnaireNext`, `QuestionnaireProgress`.
 - **Primitives:** fieldset and legend, with `@medusajs/ui` `RadioGroup.ChoiceBox` for single choice and a Checkbox card for multi choice.
 - **Behavior:** keyboard shortcuts (numbers), conditional items (`disabled`), required validation.
 - **Text:** no built-in strings. Labels come in through props, so the app translates them.
 
 ### 1c. API
+
 - **Chatbot entity:**
   - Add `agentProfile?: AgentProfile` (jsonb) and `extraInstructions?: text`, with a MikroORM migration (`pnpm db:migrate:create`).
   - Add the new type values to `ENUM_CHATBOT_TYPE`. The column is varchar(100), so this needs no column change.
@@ -100,7 +107,9 @@ Set up like the other packages (`packages/auth` is the reference for package.jso
 - **Client:** run `pnpm generate:client` for `@repo/client`.
 
 ### 1d. App builder (`apps/app/src/routes/chatbot/chatbot-create/`)
+
 Follow `.github/instructions/app/*` and the eccho-frontend skill. Replace today's form route with a builder whose files are split by role:
+
 - `agent-builder.tsx`: the layout (the conversation, plus a test panel that becomes a full-screen sheet on mobile).
 - `components/builder-thread.tsx`: `MessageScroller` + `MessageScrollerViewport` + `MessageScrollerContent`.
   - **Assistant question:** a `Message from="assistant"` whose `MessageContent` holds the Questionnaire item.
@@ -119,10 +128,12 @@ Follow `.github/instructions/app/*` and the eccho-frontend skill. Replace today'
   - For bots with no profile, prefill Extra instructions with the current `generalKnowledge`, so nothing is lost.
 
 ## Phase 2: Knowledge step
+
 - **UI:** a new group after Rules. Upload files with `FileUpload`, paste a URL, or type an FAQ. Added items show as `AttachmentGroup` chips with their processing status.
 - **Backend:** existing APIs only: knowledge-item create (FILE/URL/TEXT) plus `POST /:knowledgeItemId/link` on the draft chatbot. Reuse the hooks in `apps/app/src/hooks/api/knowledge-base`.
 
 ## Phase 3: Skills and tools
+
 - **Skill seeds:** extend `apps/api/src/modules/skill/constants/builtin-skills.constant.ts`.
   - Adapt from `composio-community/support-skills` (MIT) and `anthropics/knowledge-work-plugins` (Apache 2.0). Keep an attribution header in each body and add `apps/api/src/modules/skill/constants/THIRD_PARTY_NOTICES.md`.
   - The set: faq-answering, product-recommendation, order-taking, order-status, appointment-booking, reservation, lead-qualification, escalation-to-human, follow-up, promotions-upsell, email-triage, task-reminders, research-summary. The existing refund-policy and complaint-handling stay.
@@ -136,6 +147,7 @@ Follow `.github/instructions/app/*` and the eccho-frontend skill. Replace today'
 - **Jev action picking:** one Noul per discovered action ("is this action useful for these goals?") pre-selects actions beyond the recipe defaults.
 
 ## Phase 4: Behaviors and going live
+
 - **Behaviors group:**
   - Plain-language toggles map to existing fields: `autoRead`, `typingIndicator`, `handoffKeywords` / `handoffMessage`.
   - The follow-up choice compiles into `followupRules`.
@@ -144,14 +156,17 @@ Follow `.github/instructions/app/*` and the eccho-frontend skill. Replace today'
   - "Go live" sets `status: active`. The group can be skipped.
 
 ## Critical files
+
 - New: `packages/agent-blueprint/**`, `packages/ui/src/components/common/questionnaire/**`, `apps/api/src/modules/agent-builder/**`, builder files under `apps/app/src/routes/chatbot/chatbot-create/`
 - Modified: `apps/api/src/modules/chatbot/{repository/entities/chatbot.entity.ts, enums/chatbot.enum.ts, services/chatbot.service.ts, dtos/request/*, constants/chatbot.update.constant.ts}`, `apps/api/src/modules/tool/repository/entities/chatbot-tool.entity.ts`, `apps/api/src/modules/skill/constants/builtin-skills.constant.ts`, `apps/api/package.json`, `apps/app/src/routes/chatbot/components/chatbot-form/chatbot-form.tsx`, `apps/app/src/i18n/translations/{en,vi}.json`, `packages/ui/src/components/common/index.ts`
 - Reused as is: `ai/message.tsx`, `ai/marker.tsx`, `ai/message-scroller.tsx`, `ai/prompt-input.tsx`, `ai/attachment.tsx`, `file-upload`, `components/ai-chat/ai-chat-card.tsx`, `SkillService.cloneFromTemplate`, `ChatbotSkillService.attach`, `ChatbotToolService`, the marketplace install flow, `ChatbotCacheService.invalidate`
 
 ## Work setup
+
 Implement on a new branch from `main` (not the prototype branch). The prototype stays on `prototype/agent-wizard-ui` as the reference. Its `vite.config.ts` `allowedHosts` change is not carried over.
 
 ## Verification (TDD, red then green)
+
 - **`packages/agent-blueprint` (vitest):**
   - `compilePrompt` snapshot for each of the 21 types;
   - no "—" in any template or in the `agentBuilder` translations;

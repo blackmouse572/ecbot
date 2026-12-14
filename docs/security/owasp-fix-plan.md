@@ -41,11 +41,8 @@ LLM Top 10) of 2026-09-24. Line numbers below are approximate — always verify 
 Files: `apps/api/src/configs/reset-password.config.ts`, `apps/api/src/modules/reset-password/**`
 (controller `reset-password.public.controller.ts`, service, entity, response DTO), migration.
 
-1. **Fix the emailed link (broken today).** `prefixUrl: 'reset-password'` + `url: \`${prefixUrl}/${token}\``
-   yields `reset-password/<token>`; the frontend route reads `?token=` only. Build
-   `${home.url}/reset-password?token=<token>` using `ConfigService.get('home.url')` (same key as
-   `chatbot.controller.ts` ~525 uses for preview links), trailing slash stripped. The email job payload
-   keeps `url`/`token`.
+1. **Fix the emailed link (broken today).** `prefixUrl: 'reset-password'` + `url: \`${prefixUrl}/${token}\``yields`reset-password/<token>`; the frontend route reads `?token=`only. Build`${home.url}/reset-password?token=<token>`using`ConfigService.get('home.url')`(same key as`chatbot.controller.ts`~525 uses for preview links), trailing slash stripped. The email job payload
+keeps`url`/`token`.
 2. **Stop leaking the token.** `POST /request` and `GET /get/:token` responses must not contain `token`
    or `url` (update `ResetPasswordCreteResponseDto` to `{ expiredDate, to }`). This includes the
    "already requested" short-circuit (`checkActiveLatestEmailByUser`).
@@ -232,13 +229,14 @@ Commit: `fix(api): harden workspace invitations, requests and role checks`
 
 `workspace.member.controller.ts` `getAvailableInviteMembers` (`GET /:workspace/invitable`, ~366) fuzzy-searches
 all platform users and returns their email. New behavior:
+
 - If `search` is a full email: exact lowercase match on email (at most 1 result), excluding current members.
   Keep the current response DTO for this branch (the invitee's email is what the caller typed).
 - Otherwise: fuzzy search only over users who share at least one workspace with the caller (active
   memberships or ownership), excluding current members of this workspace; map with a DTO that omits `email`.
 - Empty search → the co-member list (paged as today).
-FE (`apps/app/.../member-invite-dialog/member-invitable-list.tsx`, `hooks/api/workspace-member.ts`) should keep
-working; adjust only if it reads `email` from fuzzy results (check), and regenerate the client if the DTO changes.
+  FE (`apps/app/.../member-invite-dialog/member-invitable-list.tsx`, `hooks/api/workspace-member.ts`) should keep
+  working; adjust only if it reads `email` from fuzzy results (check), and regenerate the client if the DTO changes.
 
 Tests first: controller/service spec — stranger not returned by name search; co-member returned without
 `email`; exact email finds a stranger; current members excluded.
@@ -267,7 +265,7 @@ Commit: `fix(api): exact email lookups and literal search matching`
    credential login, reset-password request/verify/reset, and email-verification send/verify.
 3. `main.ts`: `app.set('trust proxy', <hops>)` from config (`APP_TRUST_PROXY_HOPS`, default 1; add to the
    app config and `.env.example`).
-Check `test/e2e` for loops over these endpoints that would now hit 429 and adjust.
+   Check `test/e2e` for loops over these endpoints that would now hit 429 and adjust.
 
 Tests first: new `test/modules/auth/auth.jwt.access.strategy.spec.ts` (revoked session → 401; active → payload).
 
@@ -278,6 +276,7 @@ Commit: `fix(api): reject revoked sessions and rate-limit auth endpoints`
 `user/controllers/user.shared.controller.ts` (`updateProfile` ~123, `uploadAvatarImage` ~75, presign
 `uploadPhotoProfile` ~178, `updatePhotoProfile` ~204) and `workspace/controllers/workspace.owner.controller.ts`
 (`createWorkSpace` ~227, `updateWorkSpace` ~281, avatar helper ~144):
+
 - `FileInterceptor('image', { storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1 } })`
 - `@UploadedFile(new FileTypePipe([ENUM_FILE_MIME_IMAGE.JPG, ENUM_FILE_MIME_IMAGE.JPEG, ENUM_FILE_MIME_IMAGE.PNG]))`
   (pattern: `knowledge-base/controllers/knowledge-item.workspace.controller.ts` ~281-306)

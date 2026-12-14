@@ -16,10 +16,7 @@
   "i18n-ally.keystyle": "nested",
   "i18n-ally.sortKeys": true,
   "i18n-ally.keepFulfilled": true,
-  "i18n-ally.enabledFrameworks": [
-    "react",
-    "react-i18next"
-  ],
+  "i18n-ally.enabledFrameworks": ["react", "react-i18next"],
   "python-envs.defaultEnvManager": "ms-python.python:poetry",
   "python-envs.defaultPackageManager": "ms-python.python:poetry"
 }

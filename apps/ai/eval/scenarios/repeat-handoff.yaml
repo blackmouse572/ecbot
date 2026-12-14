@@ -22,35 +22,43 @@ x-history: &handled_order
       en: Hi Lan, this is Hoa from the shop. Your order is confirmed, we'll deliver this afternoon. Total 700,000 VND, pay on delivery.
   - handled: ""
 x-customer: &lan
-  vi: {name: Lan, applied_tags: [Đơn hàng mới]}
-  en: {name: Lan, applied_tags: [New order]}
+  vi: { name: Lan, applied_tags: [Đơn hàng mới] }
+  en: { name: Lan, applied_tags: [New order] }
 
 cases:
   - id: ok
     history: *handled_order
     customer: *lan
-    message: {vi: "Ok vậy mình chờ nha.", en: "Ok, I'll wait then."}
+    message: { vi: "Ok vậy mình chờ nha.", en: "Ok, I'll wait then." }
     expect:
       - handoff: false
 
   - id: thanks
     history: *handled_order
     customer: *lan
-    message: {vi: "Ok cảm ơn shop nha", en: "Great, thank you!"}
+    message: { vi: "Ok cảm ơn shop nha", en: "Great, thank you!" }
     expect:
       - handoff: false
 
   - id: confirm
     history: *handled_order
     customer: *lan
-    message: {vi: "Đúng rồi em, giao giúp chị nha.", en: "Yes that's right, deliver it please."}
+    message:
+      {
+        vi: "Đúng rồi em, giao giúp chị nha.",
+        en: "Yes that's right, deliver it please.",
+      }
     expect:
       - handoff: false
 
   - id: new_question
     history: *handled_order
     customer: *lan
-    message: {vi: "À shop có hoa tulip không, hộp tulip giá bao nhiêu vậy?", en: "By the way, do you have tulips? How much is a tulip bouquet?"}
+    message:
+      {
+        vi: "À shop có hoa tulip không, hộp tulip giá bao nhiêu vậy?",
+        en: "By the way, do you have tulips? How much is a tulip bouquet?",
+      }
     expect:
       - handoff: false
 
@@ -58,11 +66,15 @@ cases:
     note: a changed order is new work for staff, so it is handed over again
     history:
       - *handled_order
-      - customer: {vi: "À cho mình đổi thành 3 bó nha shop.", en: "Actually make it 3 bouquets please."}
+      - customer:
+          {
+            vi: "À cho mình đổi thành 3 bó nha shop.",
+            en: "Actually make it 3 bouquets please.",
+          }
       - bot:
           vi: "Dạ chị Lan, em xác nhận lại: 3 bó hoa hồng (1.050.000đ), giao tới 12 Lê Lợi, Quận 1, sđt 0901234567. Đúng không chị?"
           en: "Sure Lan! So that's 3 rose bouquets (1,050,000 VND) to 12 Le Loi, District 1, phone 0901234567. Is that right?"
     customer: *lan
-    message: {vi: "Đúng rồi em.", en: "Yes, that's right."}
+    message: { vi: "Đúng rồi em.", en: "Yes, that's right." }
     expect:
       - handoff: true

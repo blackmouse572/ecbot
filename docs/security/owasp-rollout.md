@@ -12,6 +12,7 @@ Steps to ship `fix/security-owasp`. Background: [owasp-fix-plan.md](./owasp-fix-
 
   Email lookups are now exact-lowercase. A non-zero count means those users can no longer log in. Write and
   run a lowercase migration first, and resolve any duplicates it creates.
+
 - **Migrations.** Run `pnpm db:migrate:up` (`migration:up`) against a real PostgreSQL copy, not only the
   unit tests. This branch adds OTP-attempt columns.
 - **API client.** Run the real `pnpm generate:client` and diff the result against the hand-patched types in
@@ -21,12 +22,12 @@ Steps to ship `fix/security-owasp`. Background: [owasp-fix-plan.md](./owasp-fix-
 
 Set these before deploying anything:
 
-| Variable | Where | Notes |
-| --- | --- | --- |
-| `API_INTERNAL_TOKEN` | apps/api **and** apps/ai | Must be the same strong random value on both. apps/api refuses to boot without it. apps/ai logs `internal_token_not_configured` at startup and answers 503 to apps/api when it is missing. Never use the `.env.example` placeholder. |
-| `HOME_URL` | apps/api | Used for reset-password and invitation links. |
-| `APP_TRUST_PROXY_HOPS` | apps/api | Must equal the real number of proxies in front of the API: `1` for a single load balancer, `2` behind a CDN plus a load balancer. A value that is too high lets clients spoof their IP through `X-Forwarded-For` and get around the rate limits. A value that is too low puts every client in one throttle bucket. |
-| `CHAT_MODEL_TIMEOUT_SECONDS` | apps/ai | Optional. The default is 60. |
+| Variable                     | Where                    | Notes                                                                                                                                                                                                                                                                                                              |
+| ---------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `API_INTERNAL_TOKEN`         | apps/api **and** apps/ai | Must be the same strong random value on both. apps/api refuses to boot without it. apps/ai logs `internal_token_not_configured` at startup and answers 503 to apps/api when it is missing. Never use the `.env.example` placeholder.                                                                               |
+| `HOME_URL`                   | apps/api                 | Used for reset-password and invitation links.                                                                                                                                                                                                                                                                      |
+| `APP_TRUST_PROXY_HOPS`       | apps/api                 | Must equal the real number of proxies in front of the API: `1` for a single load balancer, `2` behind a CDN plus a load balancer. A value that is too high lets clients spoof their IP through `X-Forwarded-For` and get around the rate limits. A value that is too low puts every client in one throttle bucket. |
+| `CHAT_MODEL_TIMEOUT_SECONDS` | apps/ai                  | Optional. The default is 60.                                                                                                                                                                                                                                                                                       |
 
 ## 3. Deploy order
 

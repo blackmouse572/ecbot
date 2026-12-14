@@ -34,6 +34,7 @@ The spec implies these input classes; each maps to a test in its task.
 ### Task 1: The channel list returns each channel's agent
 
 **Files:**
+
 - Modify: `apps/api/src/modules/account/dtos/response/account.list.response.dto.ts`
 - Modify: `apps/api/src/modules/account/controllers/account.controller.ts` (list handler only)
 - Modify: `apps/api/src/modules/account/services/account.service.ts` (`mapList` only)
@@ -41,6 +42,7 @@ The spec implies these input classes; each maps to a test in its task.
 - Generated: `packages/client/src/client/types.gen.ts` (via `pnpm generate:client`)
 
 **Interfaces:**
+
 - Produces: `AccountChatbotSummary { id: string; name: string }`; `AccountListResponseDto.chatbot: AccountChatbotSummary | null` (`null` for absent **and** soft-deleted chatbots, matching `findAccountsNotBelongingToAnyChatbot`).
 - Produces: the workspace list query populates `chatbot`; `mapList` trims it to `{ id, name }` and never leaks other chatbot fields.
 
@@ -50,50 +52,50 @@ In `account.service.spec.ts`, add a `describe('AccountService - mapList')` using
 
 ```ts
 const entity = (toObject: () => Record<string, unknown>) =>
-    ({ toObject }) as any;
+  ({ toObject }) as any;
 
-it('trims the linked chatbot to id and name', () => {
-    const [mapped] = buildService().mapList([
-        entity(() => ({
-            id: 'account-1',
-            name: 'Axios Page',
-            chatbot: { id: 'bot-1', name: 'Axios Bot', generalKnowledge: 'secret' },
-        })),
-    ]);
-    expect(mapped.chatbot).toStrictEqual({ id: 'bot-1', name: 'Axios Bot' });
+it("trims the linked chatbot to id and name", () => {
+  const [mapped] = buildService().mapList([
+    entity(() => ({
+      id: "account-1",
+      name: "Axios Page",
+      chatbot: { id: "bot-1", name: "Axios Bot", generalKnowledge: "secret" },
+    })),
+  ]);
+  expect(mapped.chatbot).toStrictEqual({ id: "bot-1", name: "Axios Bot" });
 });
 
-it('returns null when the channel has no chatbot', () => {
-    const [mapped] = buildService().mapList([
-        entity(() => ({ id: 'account-1', name: 'Axios Page' })),
-    ]);
-    expect(mapped.chatbot).toBeNull();
+it("returns null when the channel has no chatbot", () => {
+  const [mapped] = buildService().mapList([
+    entity(() => ({ id: "account-1", name: "Axios Page" })),
+  ]);
+  expect(mapped.chatbot).toBeNull();
 });
 
-it('returns null when the linked chatbot is soft-deleted', () => {
-    const [mapped] = buildService().mapList([
-        entity(() => ({
-            id: 'account-1',
-            name: 'Axios Page',
-            chatbot: { id: 'bot-9', name: 'Old Bot', deletedAt: new Date() },
-        })),
-    ]);
-    expect(mapped.chatbot).toBeNull();
+it("returns null when the linked chatbot is soft-deleted", () => {
+  const [mapped] = buildService().mapList([
+    entity(() => ({
+      id: "account-1",
+      name: "Axios Page",
+      chatbot: { id: "bot-9", name: "Old Bot", deletedAt: new Date() },
+    })),
+  ]);
+  expect(mapped.chatbot).toBeNull();
 });
 ```
 
 In `account.controller.spec.ts`, inside the existing `describe('list')`, add:
 
 ```ts
-it('populates the chatbot relation so rows can name their agent', async () => {
-    await controller.list(workspace, pagination, {});
+it("populates the chatbot relation so rows can name their agent", async () => {
+  await controller.list(workspace, pagination, {});
 
-    expect(accountService.findAll).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.objectContaining({
-            populate: expect.arrayContaining(['chatbot']),
-        })
-    );
+  expect(accountService.findAll).toHaveBeenCalledWith(
+    expect.anything(),
+    expect.objectContaining({
+      populate: expect.arrayContaining(["chatbot"]),
+    }),
+  );
 });
 ```
 
@@ -108,11 +110,11 @@ In `account.list.response.dto.ts`, add above `AccountListResponseDto` (mirror th
 
 ```ts
 class AccountChatbotSummary {
-    @ApiProperty({ description: 'Chatbot ID' })
-    id: string;
+  @ApiProperty({ description: "Chatbot ID" })
+  id: string;
 
-    @ApiProperty({ description: 'Chatbot name' })
-    name: string;
+  @ApiProperty({ description: "Chatbot name" })
+  name: string;
 }
 ```
 
@@ -142,19 +144,17 @@ const obj = hasToObject(a) ? a.toObject() : a;
 // soft-deleted one counts as no agent, same rule as
 // findAccountsNotBelongingToAnyChatbot.
 const chatbot = (obj as any).chatbot as
-    | { id: string; name: string; deletedAt?: Date | null }
-    | null
-    | undefined;
+  { id: string; name: string; deletedAt?: Date | null } | null | undefined;
 
 return {
-    ...obj,
-    cookies: undefined,
-    proxies: undefined,
-    accessToken: undefined,
-    chatbot:
-        chatbot && !chatbot.deletedAt
-            ? { id: chatbot.id, name: chatbot.name }
-            : null,
+  ...obj,
+  cookies: undefined,
+  proxies: undefined,
+  accessToken: undefined,
+  chatbot:
+    chatbot && !chatbot.deletedAt
+      ? { id: chatbot.id, name: chatbot.name }
+      : null,
 } as unknown as AccountListResponseDto;
 ```
 
@@ -189,11 +189,13 @@ git commit -m "feat(api): expose each channel's agent in the account list"
 ### Task 2: The Agent column in the channels table
 
 **Files:**
+
 - Create: `apps/app/src/routes/accounts/accounts-list/components/account-list-table/account-chatbot-cell.tsx`
 - Create: `apps/app/src/routes/accounts/accounts-list/components/account-list-table/account-chatbot-cell.test.tsx`
 - Modify: `apps/app/src/routes/accounts/accounts-list/components/account-list-table/hooks/use-account-table-columns.tsx`
 
 **Interfaces:**
+
 - Consumes: `AccountListResponseDto.chatbot` (Task 1).
 - Produces: `AccountChatbotCell({ chatbot }: { chatbot: AccountListResponseDto["chatbot"] })` — agent name linking to `/{workspaceSlug}/chatbot/{id}`, or a muted dash.
 
@@ -290,6 +292,7 @@ git commit -m "feat(app): show the answering agent in the channels table"
 ### Task 3: Empty agent card on the channel page, with quick create
 
 **Files:**
+
 - Modify: `apps/app/src/routes/chatbot/chatbot-create/agent-builder/channel-accounts.ts`
 - Modify: `apps/app/src/routes/chatbot/chatbot-create/agent-builder/components/channel-connect.tsx` (filter reuse only)
 - Modify: `apps/app/src/routes/accounts/accounts-details/components/account-chatbot-section/account-chatbot-section.tsx`
@@ -298,6 +301,7 @@ git commit -m "feat(app): show the answering agent in the channels table"
 - Modify: `apps/app/src/i18n/translations/en.json`, `apps/app/src/i18n/translations/vi.json`
 
 **Interfaces:**
+
 - Produces: `isConnectableAccountType(type: AccountListResponseDto["type"]): boolean` in `channel-accounts.ts` (excludes `FACEBOOK_ACCOUNT`, `API_CHANNEL`); consumed again in Task 4.
 - Produces: `AccountChatbotSection` takes `type` and links to `/{workspaceSlug}/chatbot/create?accountId={accountId}` when empty.
 
@@ -417,7 +421,10 @@ import { isConnectableAccountType } from "@/routes/chatbot/chatbot-create/agent-
 import { ROUTES } from "@/routes/constants";
 import { IconRobot } from "@tabler/icons-react";
 import { Container, Divider, Heading } from "@medusajs/ui";
-import type { AccountGetDetailResponseDto, ChatbotListResponseDto } from "@repo/client";
+import type {
+  AccountGetDetailResponseDto,
+  ChatbotListResponseDto,
+} from "@repo/client";
 import { NoRecords } from "@repo/ui/common-components";
 import { useTranslation } from "react-i18next";
 
@@ -432,7 +439,11 @@ type Props = {
  * linked, every connectable channel type gets a quick create into the
  * builder; types the builder cannot connect render nothing.
  */
-export const AccountChatbotSection = ({ accountId, type, initialData }: Props) => {
+export const AccountChatbotSection = ({
+  accountId,
+  type,
+  initialData,
+}: Props) => {
   const { t } = useTranslation();
   const { workspaceSlug } = useWorkspaceParams();
   const { chatbot, isLoading } = useAccountChatbot(accountId, { initialData });
@@ -440,7 +451,9 @@ export const AccountChatbotSection = ({ accountId, type, initialData }: Props) =
   const linkedChatbotId = isLoading ? undefined : chatbot?.id;
 
   if (linkedChatbotId) {
-    return <ChatbotSection chatbotId={linkedChatbotId} title={t("chatbot.title")} />;
+    return (
+      <ChatbotSection chatbotId={linkedChatbotId} title={t("chatbot.title")} />
+    );
   }
 
   if (isLoading || !isConnectableAccountType(type)) return null;
@@ -485,6 +498,7 @@ git commit -m "feat(app): offer agent creation from an agent-less channel page"
 ### Task 4: Builder prefill and pre-connect from `?accountId=`
 
 **Files:**
+
 - Modify: `apps/app/src/routes/chatbot/chatbot-create/agent-builder/builder-state.ts`
 - Modify: `apps/app/src/routes/chatbot/chatbot-create/agent-builder/builder-state.test.ts`
 - Create: `apps/app/src/routes/chatbot/chatbot-create/agent-builder/use-prefill-channel.ts`
@@ -495,6 +509,7 @@ git commit -m "feat(app): offer agent creation from an agent-less channel page"
 - Modify: `apps/app/src/i18n/translations/en.json`, `vi.json`
 
 **Interfaces:**
+
 - Consumes: `LinkedAccountRef` (`builder-state.ts`), `isConnectableAccountType` (Task 3).
 - Produces: `usePrefillChannel(accountId: string, enabled: boolean): { ensure: () => Promise<LinkedAccountRef | undefined> }` — resolves once the account query settles; `undefined` for disabled/empty/non-connectable/failed. Fires `agentBuilder.ui.channelLoadFailed` toast once on failure.
 - Produces: `useAgentBuilder({ hydrateFrom, ensurePrefillChannel })`; `BuilderAction` `"start"` gains `prefillBusinessName?: string`.
@@ -517,7 +532,10 @@ it("seeds an empty business name from the channel the owner came from", () => {
 });
 
 it("never overwrites a business name already provided", () => {
-  const profile = { ...createProfile("beauty", "en"), businessName: "Lotus Spa" };
+  const profile = {
+    ...createProfile("beauty", "en"),
+    businessName: "Lotus Spa",
+  };
   const s = builderReducer(initialBuilderState, {
     type: "start",
     profile,
@@ -565,38 +583,59 @@ describe("arriving from a channel page", () => {
 
   beforeEach(() => {
     prefillAccount.mockReturnValue({
-      account: { id: "acc-1", type: "FACEBOOK_PAGE", name: "Axios English Center" },
+      account: {
+        id: "acc-1",
+        type: "FACEBOOK_PAGE",
+        name: "Axios English Center",
+      },
       isError: false,
     });
   });
 
   it("prefills the business name and connects the channel to the draft", async () => {
-    linkChatbotAccount.mockResolvedValue({ data: { data: { linked: ["acc-1"], skipped: [] } } });
+    linkChatbotAccount.mockResolvedValue({
+      data: { data: { linked: ["acc-1"], skipped: [] } },
+    });
     renderFromChannel();
 
     await pickBeautyTemplate();
     expect(
-      screen.getByRole("textbox", { name: "agentBuilder.questions.businessName.title" }),
+      screen.getByRole("textbox", {
+        name: "agentBuilder.questions.businessName.title",
+      }),
     ).toHaveValue("Axios English Center");
 
     await answerCurrent(); // businessName (keeps the prefilled value)
     await answerCurrent(); // agentName, creates the draft
-    await waitFor(() => expect(linkChatbotAccount).toHaveBeenCalledWith({ accounts: ["acc-1"] }));
+    await waitFor(() =>
+      expect(linkChatbotAccount).toHaveBeenCalledWith({ accounts: ["acc-1"] }),
+    );
     await screen.findByText("agentBuilder.ui.connected");
-    expect(screen.getByRole("button", { name: "agentBuilder.ui.unlinkChannel" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "agentBuilder.ui.unlinkChannel" }),
+    ).toBeInTheDocument();
   });
 
   it("tells the owner when the channel already belongs to another agent", async () => {
     linkChatbotAccount.mockResolvedValue({
-      data: { data: { linked: [], skipped: [{ id: "acc-1", name: "Axios English Center" }] } },
+      data: {
+        data: {
+          linked: [],
+          skipped: [{ id: "acc-1", name: "Axios English Center" }],
+        },
+      },
     });
     renderFromChannel();
     await pickBeautyTemplate();
     await answerCurrent();
     await answerCurrent();
 
-    await waitFor(() => expect(toastError).toHaveBeenCalledWith("agentBuilder.ui.channelInUse"));
-    expect(screen.queryByText("agentBuilder.ui.connected")).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith("agentBuilder.ui.channelInUse"),
+    );
+    expect(
+      screen.queryByText("agentBuilder.ui.connected"),
+    ).not.toBeInTheDocument();
   });
 
   it("keeps going when the connect request fails", async () => {
@@ -606,7 +645,9 @@ describe("arriving from a channel page", () => {
     await answerCurrent();
     await answerCurrent();
 
-    await waitFor(() => expect(toastError).toHaveBeenCalledWith("agentBuilder.ui.connectFailed"));
+    await waitFor(() =>
+      expect(toastError).toHaveBeenCalledWith("agentBuilder.ui.connectFailed"),
+    );
   });
 
   it("starts without prefill when the channel cannot be loaded", async () => {
@@ -614,11 +655,15 @@ describe("arriving from a channel page", () => {
     renderFromChannel();
 
     await waitFor(() =>
-      expect(toastError).toHaveBeenCalledWith("agentBuilder.ui.channelLoadFailed"),
+      expect(toastError).toHaveBeenCalledWith(
+        "agentBuilder.ui.channelLoadFailed",
+      ),
     );
     await pickBeautyTemplate();
     expect(
-      screen.getByRole("textbox", { name: "agentBuilder.questions.businessName.title" }),
+      screen.getByRole("textbox", {
+        name: "agentBuilder.questions.businessName.title",
+      }),
     ).toHaveValue("");
     await answerCurrent();
     await answerCurrent();
@@ -633,7 +678,9 @@ describe("arriving from a channel page", () => {
     renderFromChannel();
     await pickBeautyTemplate();
     expect(
-      screen.getByRole("textbox", { name: "agentBuilder.questions.businessName.title" }),
+      screen.getByRole("textbox", {
+        name: "agentBuilder.questions.businessName.title",
+      }),
     ).toHaveValue("");
     await answerCurrent();
     await answerCurrent();
@@ -657,12 +704,16 @@ New file `use-prefill-channel.ts`:
 export function usePrefillChannel(accountId: string, enabled: boolean) {
   const { t } = useTranslation();
   const { account, isError } = useAccount(accountId, { enabled });
-  const settle = useRef<((value: LinkedAccountRef | undefined) => void) | null>(null);
+  const settle = useRef<((value: LinkedAccountRef | undefined) => void) | null>(
+    null,
+  );
   const settled = useRef<Promise<LinkedAccountRef | undefined> | null>(null);
   const notified = useRef(false);
 
   if (enabled && !settled.current) {
-    settled.current = new Promise((resolve) => { settle.current = resolve; });
+    settled.current = new Promise((resolve) => {
+      settle.current = resolve;
+    });
   }
 
   useEffect(() => {
@@ -707,14 +758,16 @@ const linkPrefill = useLinkChatbotAccount(state.chatbotId ?? "");
 const prefillLinkStarted = useRef(false);
 
 useEffect(() => {
-  if (!state.chatbotId || !ensurePrefillChannel || prefillLinkStarted.current) return;
+  if (!state.chatbotId || !ensurePrefillChannel || prefillLinkStarted.current)
+    return;
   prefillLinkStarted.current = true;
   void (async () => {
     const account = await ensurePrefillChannel();
     if (!account) return;
     try {
       const res = await linkPrefill.mutateAsync({ accounts: [account.id] });
-      const result = (res.data as A)?.data as ChatbotLinkAccountResponseDto | undefined;
+      const result = (res.data as A)?.data as
+        ChatbotLinkAccountResponseDto | undefined;
       if (result?.linked?.includes(account.id)) {
         dispatch({ type: "accountsLinked", accounts: [account] });
       } else {

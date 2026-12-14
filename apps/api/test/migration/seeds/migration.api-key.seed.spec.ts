@@ -27,7 +27,9 @@ describe('MigrationApiKeySeed', () => {
         em = {
             fork: jest
                 .fn()
-                .mockReturnValue({ findOne: jest.fn().mockResolvedValue(null) }),
+                .mockReturnValue({
+                    findOne: jest.fn().mockResolvedValue(null),
+                }),
         };
         apiKeyService = {
             createKey: jest.fn().mockResolvedValue('generated-key'),

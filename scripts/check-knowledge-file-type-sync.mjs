@@ -9,8 +9,7 @@ import path from "node:path";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-const FILE_ENUM_PATH =
-  "apps/api/src/common/file/enums/file.enum.ts";
+const FILE_ENUM_PATH = "apps/api/src/common/file/enums/file.enum.ts";
 const API_ALLOWLIST_PATH =
   "apps/api/src/modules/knowledge-base/constants/knowledge-upload.constant.ts";
 const FE_SCHEMA_PATH =
@@ -86,11 +85,16 @@ if (!allowlistMatch) {
   process.exit(1);
 }
 const apiExtensions = new Set(
-  [...allowlistMatch[1].matchAll(/ENUM_FILE_MIME_DOCUMENT\.(\w+)/g)].map((m) => {
-    const ext = keyToExtension.get(m[1]);
-    if (!ext) fail(`Unknown ENUM_FILE_MIME_DOCUMENT key "${m[1]}" referenced in ${API_ALLOWLIST_PATH}`);
-    return `.${ext}`;
-  }),
+  [...allowlistMatch[1].matchAll(/ENUM_FILE_MIME_DOCUMENT\.(\w+)/g)].map(
+    (m) => {
+      const ext = keyToExtension.get(m[1]);
+      if (!ext)
+        fail(
+          `Unknown ENUM_FILE_MIME_DOCUMENT key "${m[1]}" referenced in ${API_ALLOWLIST_PATH}`,
+        );
+      return `.${ext}`;
+    },
+  ),
 );
 
 // ── 3. apps/app (FE) — createFileSchema's z.file().mime([...]) allowlist ──
@@ -101,13 +105,16 @@ if (!mimeCallMatch) {
   fail(`Could not find .mime([...]) allowlist in ${FE_SCHEMA_PATH}`);
   process.exit(1);
 }
-const feMimes = [
-  ...mimeCallMatch[1].matchAll(/"([^"]+)"|'([^']+)'/g),
-].map((m) => m[1] || m[2]);
+const feMimes = [...mimeCallMatch[1].matchAll(/"([^"]+)"|'([^']+)'/g)].map(
+  (m) => m[1] || m[2],
+);
 const feExtensions = new Set(
   feMimes.map((mime) => {
     const ext = mimeToExtension.get(mime);
-    if (!ext) fail(`Mime "${mime}" in ${FE_SCHEMA_PATH} is not a known ENUM_FILE_MIME_DOCUMENT value`);
+    if (!ext)
+      fail(
+        `Mime "${mime}" in ${FE_SCHEMA_PATH} is not a known ENUM_FILE_MIME_DOCUMENT value`,
+      );
     return ext;
   }),
 );
@@ -127,7 +134,10 @@ const fileFormMimes = [
 const fileFormExtensions = new Set(
   fileFormMimes.map((mime) => {
     const ext = mimeToExtension.get(mime);
-    if (!ext) fail(`Mime "${mime}" in ${FE_FILE_FORM_PATH} is not a known ENUM_FILE_MIME_DOCUMENT value`);
+    if (!ext)
+      fail(
+        `Mime "${mime}" in ${FE_FILE_FORM_PATH} is not a known ENUM_FILE_MIME_DOCUMENT value`,
+      );
     return ext;
   }),
 );
@@ -154,7 +164,10 @@ const layers = [
   { name: "apps/api (KNOWLEDGE_FILE_MIMES)", set: apiExtensions },
   { name: "apps/app (FE schema.ts)", set: feExtensions },
   { name: "apps/app (FE file-form.tsx)", set: fileFormExtensions },
-  { name: "apps/ai (SUPPORTED_EXTENSIONS)", set: normalizeExtensions(aiExtensions) },
+  {
+    name: "apps/ai (SUPPORTED_EXTENSIONS)",
+    set: normalizeExtensions(aiExtensions),
+  },
 ];
 
 // A layer extracting zero entries almost always means the regex stopped
@@ -162,7 +175,9 @@ const layers = [
 // the list is genuinely empty — catch that before it's masked by the diff.
 for (const layer of layers) {
   if (layer.set.size === 0) {
-    fail(`${layer.name}: extracted 0 file extensions — the parser likely broke, check it against the current source`);
+    fail(
+      `${layer.name}: extracted 0 file extensions — the parser likely broke, check it against the current source`,
+    );
   }
 }
 if (process.exitCode) process.exit(1);

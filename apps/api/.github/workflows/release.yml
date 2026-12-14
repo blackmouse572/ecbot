@@ -37,7 +37,7 @@ jobs:
 
             - name: Set up Docker Buildx for Builder
               uses: docker/setup-buildx-action@v3
-              
+
             - name: Configure AWS Credentials
               uses: aws-actions/configure-aws-credentials@v4
               with:
@@ -59,7 +59,7 @@ jobs:
                   docker push ${{ vars.AWS_ECR_REPO_URL }}:sha-${{ steps.git.outputs.short_sha }}
                   docker push ${{ vars.AWS_ECR_REPO_URL }}:latest
                   docker push ${{ vars.AWS_ECR_REPO_URL }}:${{ env.NODE_ENV }}
-              env: 
+              env:
                   NODE_ENV: production
 
             - name: Build & Push & Tag Development
@@ -70,7 +70,7 @@ jobs:
                   docker tag ${{ vars.AWS_ECR_REPO_URL }}:latest ${{ vars.AWS_ECR_REPO_URL }}:${{ env.NODE_ENV }}
                   docker push ${{ vars.AWS_ECR_REPO_URL }}:sha-${{ steps.git.outputs.short_sha }}
                   docker push ${{ vars.AWS_ECR_REPO_URL }}:${{ env.NODE_ENV }}
-              env: 
+              env:
                   NODE_ENV: development
     deploy:
         needs: [build_image]

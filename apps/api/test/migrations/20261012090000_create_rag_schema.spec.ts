@@ -38,7 +38,11 @@ describe('Migration20261012090000_create_rag_schema', () => {
         const sql = (await runMigration('up')).toLowerCase();
 
         expect(sql).not.toContain('drop ');
-        expect(sql.match(/create (table|index|schema|extension) (?!if not exists)/g)).toBeNull();
+        expect(
+            sql.match(
+                /create (table|index|schema|extension) (?!if not exists)/g
+            )
+        ).toBeNull();
     });
 
     it('keeps the knowledge data on rollback', async () => {

@@ -50,12 +50,10 @@ describe('Avatar upload multer limits (Task 14, Fix round 1)', () => {
     it('accepts a WebP file at exactly the 5MB boundary', async () => {
         const buffer = Buffer.alloc(5 * 1024 * 1024, 1);
 
-        const res = await request(server)
-            .post('/')
-            .attach('image', buffer, {
-                filename: 'avatar.webp',
-                contentType: 'image/webp',
-            });
+        const res = await request(server).post('/').attach('image', buffer, {
+            filename: 'avatar.webp',
+            contentType: 'image/webp',
+        });
 
         expect(res.status).toBe(200);
         expect(res.body.mimetype).toBe('image/webp');
@@ -65,12 +63,10 @@ describe('Avatar upload multer limits (Task 14, Fix round 1)', () => {
     it('rejects a file over 5MB with LIMIT_FILE_SIZE (→ 413 via FileInterceptor)', async () => {
         const buffer = Buffer.alloc(5 * 1024 * 1024 + 1, 1);
 
-        const res = await request(server)
-            .post('/')
-            .attach('image', buffer, {
-                filename: 'avatar.png',
-                contentType: 'image/png',
-            });
+        const res = await request(server).post('/').attach('image', buffer, {
+            filename: 'avatar.png',
+            contentType: 'image/png',
+        });
 
         expect(res.status).toBe(413);
         expect(res.body.code).toBe('LIMIT_FILE_SIZE');
