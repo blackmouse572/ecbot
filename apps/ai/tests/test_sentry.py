@@ -98,7 +98,8 @@ def test_keeps_logged_chat_text_out_of_events(sentry_events):
     request_logger.info("request body: my card is 4111 1111 1111 1111")
     sentry_sdk.capture_message("boom")
 
-    assert "4111" not in str(sentry_events[0])
+    # The whole phrase, not "4111": that also occurs in timestamps and ids.
+    assert "my card is" not in str(sentry_events[0])
 
 
 @pytest.mark.asyncio
