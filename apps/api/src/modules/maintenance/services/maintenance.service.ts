@@ -7,6 +7,7 @@ import {
     Inject,
     Injectable,
     Logger,
+    NotFoundException,
 } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { IDatabaseFindAllOptions } from '@app/common/database/interfaces/database.interface';
@@ -24,7 +25,6 @@ import {
 } from '../constants/maintenance.constant';
 import { MaintenanceRunResponseDto } from '../dtos/response/maintenance.run.response.dto';
 import { MaintenanceScriptListResponseDto } from '../dtos/response/maintenance.script-list.response.dto';
-import { ENUM_MAINTENANCE_SCRIPT } from '../enums/maintenance.enum';
 import { ENUM_MAINTENANCE_STATUS_CODE_ERROR } from '../enums/maintenance.status-code.enum';
 import {
     IMaintenanceRunMetadata,
@@ -41,9 +41,7 @@ import {
 export class MaintenanceService {
     private readonly logger = new Logger(MaintenanceService.name);
     // Used while Redis is failing; covers this instance only.
-    private readonly inMemoryLocks = new BoundedTtlMap<true>(
-        Object.keys(ENUM_MAINTENANCE_SCRIPT).length
-    );
+    private readonly inMemoryLocks: BoundedTtlMap<true>;
 
     constructor(
         @Inject(MAINTENANCE_SCRIPTS)
@@ -51,7 +49,9 @@ export class MaintenanceService {
         private readonly activityService: ActivityService,
         private readonly redis: RedisConnectionProvider,
         private readonly failover: RedisFailoverService
-    ) {}
+    ) {
+        this.inMemoryLocks = new BoundedTtlMap<true>(scripts.length);
+    }
 
     async list(): Promise<MaintenanceScriptListResponseDto[]> {
         const runs = await this.activityService.findAll(
@@ -85,9 +85,10 @@ export class MaintenanceService {
     }
 
     async listRuns(
-        key: ENUM_MAINTENANCE_SCRIPT,
+        key: string,
         options: IDatabaseFindAllOptions
     ): Promise<IMaintenanceRunPage> {
+        this.script(key);
         const find = {
             action: ENUM_ACTIVITY_ACTION.MANAGE,
             subject: ENUM_POLICY_SUBJECT.UTILITIES,
@@ -102,12 +103,11 @@ export class MaintenanceService {
     }
 
     async run(
-        key: ENUM_MAINTENANCE_SCRIPT,
+        key: string,
         dryRun: boolean,
         user: UserEntity
     ): Promise<MaintenanceRunResponseDto> {
-        // SAFETY: the controller's ParseEnumPipe only lets known keys through.
-        const script = this.scripts.find(s => s.key === key)!;
+        const script = this.script(key);
         if (dryRun && !script.supportsDryRun) {
             throw new BadRequestException({
                 statusCode:
@@ -150,6 +150,18 @@ export class MaintenanceService {
         }
     }
 
+    /** The script with this key, core or overlay; 404 for any other key. */
+    private script(key: string): IMaintenanceScript {
+        const script = this.scripts.find(s => s.key === key);
+        if (!script) {
+            throw new NotFoundException({
+                statusCode: ENUM_MAINTENANCE_STATUS_CODE_ERROR.NOT_FOUND,
+                message: 'maintenance.error.notFound',
+            });
+        }
+        return script;
+    }
+
     private log(
         user: UserEntity,
         metadata: IMaintenanceRunMetadata
@@ -175,10 +187,7 @@ export class MaintenanceService {
         );
     }
 
-    private async lock(
-        key: ENUM_MAINTENANCE_SCRIPT,
-        userId: string
-    ): Promise<boolean> {
+    private async lock(key: string, userId: string): Promise<boolean> {
         // While Redis is failing, this instance's lock still stops a double
         // click, which is the common case.
         return this.failover.run(
@@ -202,7 +211,7 @@ export class MaintenanceService {
         );
     }
 
-    private async unlock(key: ENUM_MAINTENANCE_SCRIPT): Promise<void> {
+    private async unlock(key: string): Promise<void> {
         // Held here only when Redis was failing at lock time.
         if (this.inMemoryLocks.delete(key)) return;
 

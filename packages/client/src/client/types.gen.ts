@@ -4294,7 +4294,10 @@ export type MaintenanceRanByResponseDto = {
 };
 
 export type MaintenanceRunResponseDto = {
-    script: 'account-webhook-resubscribe' | 'account-token-reencrypt' | 'rag-private-bucket' | 'builtin-skill';
+    /**
+     * Script key: a core script or one the hosted edition adds
+     */
+    script: string;
     dryRun: boolean;
     /**
      * What the script reports, e.g. { subscribed: 3, failed: 0 }. Absent when the run failed.
@@ -4311,7 +4314,10 @@ export type MaintenanceRunResponseDto = {
 };
 
 export type MaintenanceScriptListResponseDto = {
-    key: 'account-webhook-resubscribe' | 'account-token-reencrypt' | 'rag-private-bucket' | 'builtin-skill';
+    /**
+     * Script key: a core script or one the hosted edition adds
+     */
+    key: string;
     supportsDryRun: boolean;
     lastRun?: MaintenanceRunResponseDto;
 };
@@ -24018,7 +24024,10 @@ export type MaintenanceAdminControllerRunsV1Data = {
         'x-custom-lang'?: string;
     };
     path: {
-        script: 'account-webhook-resubscribe' | 'account-token-reencrypt' | 'rag-private-bucket' | 'builtin-skill';
+        /**
+         * Script key: one of the core scripts, or one the hosted edition adds
+         */
+        script: string;
     };
     query?: {
         /**
@@ -24118,7 +24127,10 @@ export type MaintenanceAdminControllerRunV1Data = {
         'x-custom-lang'?: string;
     };
     path: {
-        script: 'account-webhook-resubscribe' | 'account-token-reencrypt' | 'rag-private-bucket' | 'builtin-skill';
+        /**
+         * Script key: one of the core scripts, or one the hosted edition adds
+         */
+        script: string;
     };
     query?: never;
     url: '/api/v1/admin/maintenance/scripts/{script}/run';

@@ -2,6 +2,13 @@ import { ENUM_AWS_S3_ACCESSIBILITY } from 'src/modules/aws/enums/aws.enum';
 
 export const MAINTENANCE_SCRIPTS = Symbol('MAINTENANCE_SCRIPTS');
 
+/**
+ * Optional seam: an overlay (the hosted edition) provides more scripts under
+ * this token from a @Global() module, and they join Admin > Scripts. Their
+ * keys are their own, not ENUM_MAINTENANCE_SCRIPT values.
+ */
+export const MAINTENANCE_EXTRA_SCRIPTS = Symbol('MAINTENANCE_EXTRA_SCRIPTS');
+
 export const MAINTENANCE_LOCK_KEY_PREFIX = 'maintenance:lock';
 
 export const MAINTENANCE_RUN_TIMEOUT = '600s';

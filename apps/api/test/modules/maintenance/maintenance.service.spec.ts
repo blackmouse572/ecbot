@@ -1,4 +1,8 @@
-import { BadRequestException, ConflictException } from '@nestjs/common';
+import {
+    BadRequestException,
+    ConflictException,
+    NotFoundException,
+} from '@nestjs/common';
 import { ENUM_ACTIVITY_ACTION } from 'src/modules/activity/enums/activity.enum';
 import { ENUM_MAINTENANCE_SCRIPT } from 'src/modules/maintenance/enums/maintenance.enum';
 import { MaintenanceService } from 'src/modules/maintenance/services/maintenance.service';
@@ -48,6 +52,42 @@ describe('MaintenanceService', () => {
             set: jest.fn().mockResolvedValue('OK'),
             del: jest.fn().mockResolvedValue(1),
         };
+    });
+
+    describe('scripts added by an overlay', () => {
+        it('lists, runs and pages a script whose key is not in the core enum', async () => {
+            const extra = {
+                key: 'waitlist-resend-contacts',
+                supportsDryRun: false,
+                run: jest.fn().mockResolvedValue({ sent: 2 }),
+            };
+            const service = new MaintenanceService(
+                [webhook, tokens, extra] as any,
+                activityService as any,
+                { client: redisClient } as any,
+                redisFailover(true)
+            );
+
+            const list = await service.list();
+            expect(list.map(script => script.key)).toContain(
+                'waitlist-resend-contacts'
+            );
+            await expect(
+                service.run('waitlist-resend-contacts', false, admin)
+            ).resolves.toMatchObject({ counts: { sent: 2 } });
+            await expect(
+                service.listRuns('waitlist-resend-contacts', {})
+            ).resolves.toEqual({ runs: [], total: 0 });
+        });
+
+        it('answers 404 for a key no script has', async () => {
+            await expect(build().run('nope', false, admin)).rejects.toThrow(
+                NotFoundException
+            );
+            await expect(build().listRuns('nope', {})).rejects.toThrow(
+                NotFoundException
+            );
+        });
     });
 
     describe('run', () => {

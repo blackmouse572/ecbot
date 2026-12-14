@@ -1,13 +1,17 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
-import { ENUM_MAINTENANCE_SCRIPT } from '../../enums/maintenance.enum';
 import { MaintenanceRanByResponseDto } from './maintenance.ran-by.response.dto';
 
 /** One run of a script, read back from its activity row. */
 export class MaintenanceRunResponseDto {
-    @ApiProperty({ enum: ENUM_MAINTENANCE_SCRIPT, required: true })
+    @ApiProperty({
+        type: String,
+        required: true,
+        example: 'builtin-skill',
+        description: 'Script key: a core script or one the hosted edition adds',
+    })
     @Expose()
-    script: ENUM_MAINTENANCE_SCRIPT;
+    script: string;
 
     @ApiProperty({ required: true })
     @Expose()

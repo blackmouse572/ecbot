@@ -35,7 +35,6 @@ import {
     HttpCode,
     HttpStatus,
     Param,
-    ParseEnumPipe,
     Post,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
@@ -48,7 +47,6 @@ import {
 import { MaintenanceRunRequestDto } from '../dtos/request/maintenance.run.request.dto';
 import { MaintenanceRunResponseDto } from '../dtos/response/maintenance.run.response.dto';
 import { MaintenanceScriptListResponseDto } from '../dtos/response/maintenance.script-list.response.dto';
-import { ENUM_MAINTENANCE_SCRIPT } from '../enums/maintenance.enum';
 import { MaintenanceService } from '../services/maintenance.service';
 
 /**
@@ -93,20 +91,17 @@ export class MaintenanceAdminController {
     @ApiKeyProtected()
     @Get('/:script/runs')
     async runs(
-        // `string` for the same reason as in run() below.
-        @Param('script', new ParseEnumPipe(ENUM_MAINTENANCE_SCRIPT))
-        script: string,
+        @Param('script') script: string,
         @PaginationQuery({
             defaultOrderBy: 'createdAt',
             defaultOrderDirection: ENUM_PAGINATION_ORDER_DIRECTION_TYPE.DESC,
         })
         { _limit, _offset, _order }: PaginationListDto
     ): Promise<IResponsePaging<MaintenanceRunResponseDto>> {
-        const { runs, total } = await this.maintenanceService.listRuns(
-            // SAFETY: ParseEnumPipe above only lets enum values through.
-            script as ENUM_MAINTENANCE_SCRIPT,
-            { paging: { limit: _limit, offset: _offset }, order: _order }
-        );
+        const { runs, total } = await this.maintenanceService.listRuns(script, {
+            paging: { limit: _limit, offset: _offset },
+            order: _order,
+        });
 
         return {
             _pagination: {
@@ -134,17 +129,14 @@ export class MaintenanceAdminController {
     @Post('/:script/run')
     async run(
         @AuthJwtPayload('user', UserParsePipe) user: UserEntity,
-        // Annotated `string`, not the enum: `design:paramtypes` emits the enum
-        // object for an enum-typed param, and the global ValidationPipe
-        // (forbidUnknownValues) rejects every request. ParseEnumPipe checks it.
-        @Param('script', new ParseEnumPipe(ENUM_MAINTENANCE_SCRIPT))
-        script: string,
+        // Any key a registered script has (core or overlay); the service
+        // answers 404 for the rest.
+        @Param('script') script: string,
         @Body() { dryRun }: MaintenanceRunRequestDto
     ): Promise<IResponse<MaintenanceRunResponseDto>> {
         return {
             data: await this.maintenanceService.run(
-                // SAFETY: ParseEnumPipe above only lets enum values through.
-                script as ENUM_MAINTENANCE_SCRIPT,
+                script,
                 dryRun ?? false,
                 user
             ),

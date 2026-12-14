@@ -9,14 +9,15 @@ export type IMaintenanceScriptCounts = Record<string, number>;
  * off by the request timeout is finished by pressing Run once more.
  */
 export interface IMaintenanceScript {
-    readonly key: ENUM_MAINTENANCE_SCRIPT;
+    /** URL key: an ENUM_MAINTENANCE_SCRIPT value, or an overlay's own. */
+    readonly key: ENUM_MAINTENANCE_SCRIPT | string;
     readonly supportsDryRun: boolean;
     run(dryRun: boolean): Promise<IMaintenanceScriptCounts>;
 }
 
 /** Stored as the activity `metadata` of each run. */
 export interface IMaintenanceRunMetadata {
-    script: ENUM_MAINTENANCE_SCRIPT;
+    script: ENUM_MAINTENANCE_SCRIPT | string;
     dryRun: boolean;
     counts?: IMaintenanceScriptCounts;
     error?: string;

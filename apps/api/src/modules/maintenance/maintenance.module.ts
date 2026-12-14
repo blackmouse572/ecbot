@@ -5,7 +5,10 @@ import { ActivityModule } from 'src/modules/activity/activity.module';
 import { AwsModule } from 'src/modules/aws/aws.module';
 import { RAGRepositoryModule } from 'src/modules/rag/repository/rag.repository.module';
 import { SkillRepositoryModule } from 'src/modules/skill/repository/skill.repository.module';
-import { MAINTENANCE_SCRIPTS } from './constants/maintenance.constant';
+import {
+    MAINTENANCE_EXTRA_SCRIPTS,
+    MAINTENANCE_SCRIPTS,
+} from './constants/maintenance.constant';
 import { IMaintenanceScript } from './interfaces/maintenance.interface';
 import { MaintenanceAccountTokenReencryptScript } from './scripts/account-token-reencrypt.script';
 import { MaintenanceAccountWebhookResubscribeScript } from './scripts/account-webhook-resubscribe.script';
@@ -33,8 +36,16 @@ const SCRIPTS = [
         ...SCRIPTS,
         {
             provide: MAINTENANCE_SCRIPTS,
-            useFactory: (...scripts: IMaintenanceScript[]) => scripts,
-            inject: SCRIPTS,
+            // The last argument is the overlay's scripts, when it has any.
+            useFactory: (
+                ...scripts: (
+                    IMaintenanceScript | IMaintenanceScript[] | undefined
+                )[]
+            ) => scripts.flat().filter((s): s is IMaintenanceScript => !!s),
+            inject: [
+                ...SCRIPTS,
+                { token: MAINTENANCE_EXTRA_SCRIPTS, optional: true },
+            ],
         },
         MaintenanceService,
     ],

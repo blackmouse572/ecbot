@@ -6,6 +6,7 @@
     },
     "error": {
         "dryRunNotSupported": "This script cannot do a dry run.",
-        "running": "This script is already running. Wait for it to finish, then try again."
+        "running": "This script is already running. Wait for it to finish, then try again.",
+        "notFound": "There is no script with this key."
     }
 }
