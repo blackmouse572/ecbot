@@ -63,6 +63,17 @@ export interface IOrderChatDraft {
     conversationId?: string;
 }
 
+/** A sale the classifier read from the chat itself. */
+export interface IOrderChatSale {
+    conversationId: string;
+    /** What was bought or booked, in the conversation's language. */
+    summary: string;
+    /** Clear: a purchase. Otherwise a draft for staff to confirm. */
+    sure: boolean;
+    /** When the message that shows the sale was sent. */
+    orderedAt: Date;
+}
+
 /** One CSV row after the operator mapped the columns. */
 export interface IOrderImportRow {
     code?: string;

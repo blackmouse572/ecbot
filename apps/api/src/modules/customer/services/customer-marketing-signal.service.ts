@@ -14,6 +14,7 @@ import {
 } from '../enums/customer-marketing.enum';
 import { ICustomerMarketingChangeContext } from '../interfaces/customer-marketing.interface';
 import {
+    ICustomerChatSaleSignal,
     ICustomerClassifierToolCall,
     ICustomerMarketingSignal,
     ICustomerPurchaseSignal,
@@ -121,6 +122,39 @@ export class CustomerMarketingSignalService {
             }
         }
         return applied;
+    }
+
+    /**
+     * Records the sale the classifier read from the chat itself: a clear one
+     * as a purchase, a maybe one as a draft for staff ("Có thể đã mua").
+     * Returns 1 when it was recorded.
+     */
+    async applyChatSale(
+        customerId: string,
+        conversationId: string,
+        messages: { dateSent: Date }[],
+        sale: ICustomerChatSaleSignal | null | undefined
+    ): Promise<number> {
+        const message = sale ? messages[sale.message_index] : undefined;
+        if (!sale || !message || !sale.summary?.trim()) return 0;
+        const orderService = this.moduleRef.get(OrderService, {
+            strict: false,
+        });
+        try {
+            await orderService.recordChatSale(customerId, {
+                conversationId,
+                summary: sale.summary,
+                sure: sale.confidence === 'clear',
+                orderedAt: message.dateSent,
+            });
+            return 1;
+        } catch (error: unknown) {
+            this.logger.warn(
+                `chat sale failed customer=${customerId} conv=${conversationId}: ` +
+                    `${(error as Error).message}`
+            );
+            return 0;
+        }
     }
 
     // MCP tools return [{ text }]: the text is what the tool said.

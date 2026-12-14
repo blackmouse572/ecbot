@@ -41,6 +41,14 @@ export interface ICustomerPurchaseSignal {
     summary?: string;
 }
 
+/** A sale the customer closed in chat, with no tool placing it. */
+export interface ICustomerChatSaleSignal {
+    /** Position in the messages sent to the classifier. */
+    message_index: number;
+    confidence: 'clear' | 'maybe';
+    summary?: string;
+}
+
 /** A tool call that succeeded in the conversation, as the classifier sees it. */
 export interface ICustomerClassifierToolCall {
     id: string;

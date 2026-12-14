@@ -9,6 +9,10 @@ export const ORDER_LEARNED_CYCLE_MIN_PAIRS = 5;
 
 export const ORDER_DEFAULT_CURRENCY = 'VND';
 
+// A sale read from chat this many days after a confirmed purchase is taken
+// as that purchase again ("nhận hàng rồi"), not a new one.
+export const ORDER_CHAT_SALE_REPEAT_GUARD_DAYS = 14;
+
 // Prefix of the generated order code: DH-YYMMDD-XXXX ("đơn hàng").
 export const ORDER_CODE_PREFIX = 'DH';
 

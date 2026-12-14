@@ -528,4 +528,85 @@ describe('OrderService', () => {
             expect(orderRepository.replaceItems).not.toHaveBeenCalled();
         });
     });
+
+    describe('recordChatSale', () => {
+        const sale = {
+            conversationId: 'conv-1',
+            summary: 'Kem chống nắng SPF50',
+            sure: true,
+            orderedAt: new Date('2026-12-01T10:00:00Z'),
+        };
+
+        it('records a clear sale as a confirmed purchase with no code', async () => {
+            orderRepository.findOne.mockResolvedValue(null);
+
+            await service.recordChatSale('c1', sale);
+
+            const data = orderRepository.create.mock.calls[0][0];
+            expect(data.source).toBe(ENUM_ORDER_SOURCE.CHAT);
+            expect(data.conversationId).toBe('conv-1');
+            expect(data.orderedAt).toEqual(sale.orderedAt);
+            expect(data.items.map((i: any) => i.productGroup)).toEqual(['g1']);
+            expect(orderRepository.save).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    status: ENUM_ORDER_STATUS.CONFIRMED,
+                })
+            );
+            expect(
+                customerMarketingService.onOrderConfirmed
+            ).toHaveBeenCalled();
+        });
+
+        it('notes a maybe sale as a draft for staff to confirm', async () => {
+            await service.recordChatSale('c1', { ...sale, sure: false });
+
+            const data = orderRepository.create.mock.calls[0][0];
+            expect(data.status).toBe(ENUM_ORDER_STATUS.PENDING);
+            expect(data.conversationId).toBe('conv-1');
+            expect(orderRepository.save).not.toHaveBeenCalledWith(
+                expect.objectContaining({
+                    status: ENUM_ORDER_STATUS.CONFIRMED,
+                })
+            );
+            expect(
+                customerMarketingService.onOrderConfirmed
+            ).not.toHaveBeenCalled();
+        });
+
+        it('adds no draft when the conversation already has an order', async () => {
+            // 1st exists: no recent purchase; 2nd: this conversation's order.
+            orderRepository.exists
+                .mockResolvedValueOnce(false)
+                .mockResolvedValueOnce(true);
+
+            await service.recordChatSale('c1', { ...sale, sure: false });
+
+            expect(orderRepository.create).not.toHaveBeenCalled();
+        });
+
+        // "Nhận hàng rồi" a few days after a purchase is that purchase again.
+        it('skips a sale soon after a confirmed purchase in another conversation', async () => {
+            orderRepository.exists.mockResolvedValueOnce(true);
+
+            await service.recordChatSale('c1', sale);
+
+            expect(orderRepository.exists).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    customer: 'c1',
+                    status: ENUM_ORDER_STATUS.CONFIRMED,
+                    orderedAt: { $gte: new Date('2026-11-17T10:00:00Z') },
+                    conversationId: { $ne: 'conv-1' },
+                })
+            );
+            expect(orderRepository.create).not.toHaveBeenCalled();
+        });
+
+        it('records nothing without a summary or for an unknown customer', async () => {
+            await service.recordChatSale('c1', { ...sale, summary: ' ' });
+            customerRepository.findOne.mockResolvedValue(null);
+            await service.recordChatSale('c9', sale);
+
+            expect(orderRepository.create).not.toHaveBeenCalled();
+        });
+    });
 });

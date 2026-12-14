@@ -3,7 +3,7 @@ title: Orders and product groups
 description: Confirm the orders the bot notes in chat, add orders from elsewhere, and group products so Ecbot knows when a customer needs to buy again.
 faq:
   - q: Does an order the bot notes in chat count as a purchase?
-    a: Not until you confirm it. Check the quantities and prices, then press Confirm order.
+    a: Yes, when the customer clearly closes in chat (sends delivery details, pays by transfer, says the goods arrived). An unclear one, such as a deal moved to Zalo, waits as Awaiting confirmation until you press Confirm order.
   - q: Can I add orders customers placed by phone or on Shopee?
     a: Yes. Use Add order for one order, or Import file to bring in a CSV from Excel, Google Sheets or a marketplace.
   - q: How does Ecbot learn a repurchase cycle?
@@ -31,7 +31,7 @@ Orders show what each customer bought and when. A confirmed order moves the cust
   buyer, count for Customer sources, and teach Ecbot repurchase cycles.
 </Callout>
 
-When a customer orders in chat, the bot notes the order as **Awaiting confirmation**. Open it, check the quantities and prices, then click **Confirm order**. An unconfirmed or cancelled order does not count as a purchase.
+After each conversation, Ecbot reads whether the customer closed the sale. When they send their delivery details, pay by transfer, say the goods arrived, or staff confirm the order in chat, Ecbot counts it as a purchase. A deal moved to Zalo or a phone call waits as **Awaiting confirmation**: open it, check it, then click **Confirm order**. An unconfirmed or cancelled order does not count as a purchase.
 
 ## Add orders from elsewhere
 
