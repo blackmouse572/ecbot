@@ -25,11 +25,9 @@ describe('MigrationApiKeySeed', () => {
         for (const key of ENV_KEYS) delete process.env[key];
 
         em = {
-            fork: jest
-                .fn()
-                .mockReturnValue({
-                    findOne: jest.fn().mockResolvedValue(null),
-                }),
+            fork: jest.fn().mockReturnValue({
+                findOne: jest.fn().mockResolvedValue(null),
+            }),
         };
         apiKeyService = {
             createKey: jest.fn().mockResolvedValue('generated-key'),

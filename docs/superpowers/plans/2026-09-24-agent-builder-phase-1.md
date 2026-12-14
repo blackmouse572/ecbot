@@ -6311,7 +6311,7 @@ setDefaultValues({
         agentProfile: chatbot?.agentProfile ?? undefined,
 ```
 
-- Remove the `generalKnowledgeLabel` and `generalKnowledgePlaceholder` props from `<ChatbotForm>`, and pass `builderHref={chatbot?.agentProfile ? \`/${workspaceSlug}/chatbot/create?chatbotId=${id}\` : undefined}`. Get `workspaceSlug`from`useWorkspaceParams()` if the file doesn't have it yet.
+- Remove the `generalKnowledgeLabel` and `generalKnowledgePlaceholder` props from `<ChatbotForm>`, and pass ``builderHref={chatbot?.agentProfile ? `/${workspaceSlug}/chatbot/create?chatbotId=${id}` : undefined}``. Get `workspaceSlug` from `useWorkspaceParams()` if the file doesn't have it yet.
 
 `chatbot-general-knowledge.tsx` (the inline editor on the details page):
 

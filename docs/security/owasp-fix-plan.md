@@ -41,8 +41,11 @@ LLM Top 10) of 2026-09-24. Line numbers below are approximate — always verify 
 Files: `apps/api/src/configs/reset-password.config.ts`, `apps/api/src/modules/reset-password/**`
 (controller `reset-password.public.controller.ts`, service, entity, response DTO), migration.
 
-1. **Fix the emailed link (broken today).** `prefixUrl: 'reset-password'` + `url: \`${prefixUrl}/${token}\``yields`reset-password/<token>`; the frontend route reads `?token=`only. Build`${home.url}/reset-password?token=<token>`using`ConfigService.get('home.url')`(same key as`chatbot.controller.ts`~525 uses for preview links), trailing slash stripped. The email job payload
-keeps`url`/`token`.
+1. **Fix the emailed link (broken today).** `prefixUrl: 'reset-password'` + ``url: `${prefixUrl}/${token}` ``
+   yields `reset-password/<token>`; the frontend route reads `?token=` only. Build
+   `${home.url}/reset-password?token=<token>` using `ConfigService.get('home.url')` (same key as
+   `chatbot.controller.ts` ~525 uses for preview links), trailing slash stripped. The email job payload
+   keeps `url`/`token`.
 2. **Stop leaking the token.** `POST /request` and `GET /get/:token` responses must not contain `token`
    or `url` (update `ResetPasswordCreteResponseDto` to `{ expiredDate, to }`). This includes the
    "already requested" short-circuit (`checkActiveLatestEmailByUser`).
