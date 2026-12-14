@@ -2917,8 +2917,8 @@
         "open": "Thông tin khách",
         "facts": {
           "title": "Ghi nhớ",
-          "empty": "Chưa có ghi nhớ",
-          "emptyHint": "Khi khách nói điều còn đúng lần sau (dị ứng, sở thích, đi cùng ai), bot tự ghi vào đây.",
+          "empty": "Chưa có điều thú vị nào về khách",
+          "emptyHint": "Bot sẽ ghi lại những điều đáng nhớ khi khách chia sẻ: sở thích, dị ứng, đi cùng ai, dịp đặc biệt.",
           "loadFailed": "Không tải được ghi nhớ.",
           "kind": {
             "ALLERGY_DIET": "Dị ứng, ăn kiêng",

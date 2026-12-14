@@ -142,7 +142,7 @@ describe("FactsSection", () => {
     api.facts = [];
     render(<FactsSection customerId="c1" />);
 
-    expect(screen.getByText(/Chưa có ghi nhớ/)).toBeTruthy();
+    expect(screen.getByText(/Chưa có điều thú vị nào về khách/)).toBeTruthy();
     expect(screen.getByLabelText("Thêm ghi nhớ")).toBeTruthy();
   });
 
