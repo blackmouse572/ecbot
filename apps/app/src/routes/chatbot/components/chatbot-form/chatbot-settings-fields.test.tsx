@@ -124,7 +124,7 @@ describe("ChatbotSettingsFields", () => {
     expect(
       screen
         .getByRole("group", { name: "openai" })
-        .querySelector('img[src="/icons/providers/openai.svg"]'),
+        .querySelector('img[data-provider="openai"]'),
     ).not.toBeNull();
     expect(openai.getByRole("option", { name: "GPT-5.4" })).toBeInTheDocument();
     expect(
@@ -174,9 +174,7 @@ describe("ChatbotSettingsFields", () => {
     expect(input).toHaveValue("Gemini 2.5 Flash");
     // The picked model's provider logo sits in the field.
     expect(
-      input.parentElement!.querySelector(
-        'img[src="/icons/providers/google.svg"]',
-      ),
+      input.parentElement!.querySelector('img[data-provider="google"]'),
     ).not.toBeNull();
   });
 
