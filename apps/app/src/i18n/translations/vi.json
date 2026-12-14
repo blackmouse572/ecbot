@@ -2790,7 +2790,8 @@
           "noResults": "Không tìm thấy nhãn",
           "create": "Tạo nhãn \"{{query}}\"",
           "remove": "Xóa",
-          "emptyHint": "Chọn nhãn bên dưới để phân nhóm khách hàng này."
+          "emptyHint": "Chọn nhãn bên dưới để phân nhóm khách hàng này.",
+          "failed": "Không lưu được nhãn. Thử lại sau nhé."
         },
         "actions": {
           "save": "Lưu",

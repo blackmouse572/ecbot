@@ -1,3 +1,4 @@
+import { TextSwap } from "@/components/ai-chat/text-swap";
 import { Text } from "@medusajs/ui";
 import type { FC, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -18,7 +19,8 @@ export const DetailRow: FC<Props> = ({ label, value }) => {
       </Text>
       {value ? (
         <Text size="small" className="whitespace-pre-line break-words">
-          {value}
+          {/* A saved change (by staff or the bot) swaps in, not pops. */}
+          <TextSwap text={value} wrap />
         </Text>
       ) : (
         <Text size="small" className="text-ui-fg-muted">

@@ -8,6 +8,7 @@ import {
   type CustomerFactUpdateRequestDto,
 } from "@repo/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepRowKey, patchQueries, tempId } from "@/libs/optimistic";
 import { queryKeysFactory } from "@/libs/query-factory";
 import { useWorkspace } from "./workspace";
 
@@ -45,15 +46,20 @@ export const useCustomerFacts = (customerId: string | undefined | null) => {
   return { ...rest, facts: data ?? [] };
 };
 
-const useInvalidateFacts = (customerId: string | undefined | null) => {
-  const queryClient = useQueryClient();
+type Facts = CustomerFactGetResponseDto[];
 
-  return () => {
-    if (customerId) {
-      queryClient.invalidateQueries({
-        queryKey: customerFactQueryKeys.byCustomer(customerId),
-      });
-    }
+// Every fact change shows at once, is undone if the save fails, and is
+// checked against the server when it settles.
+const useFactsCache = (customerId: string | undefined | null) => {
+  const queryClient = useQueryClient();
+  const key = customerFactQueryKeys.byCustomer(customerId ?? "");
+
+  return {
+    queryClient,
+    patch: (update: (facts: Facts) => Facts) =>
+      patchQueries<Facts>(queryClient, key, update),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+    key,
   };
 };
 
@@ -61,7 +67,7 @@ export const useCreateCustomerFact = (
   customerId: string | undefined | null,
 ) => {
   const { workspace } = useWorkspace();
-  const onSuccess = useInvalidateFacts(customerId);
+  const cache = useFactsCache(customerId);
 
   return useMutation({
     mutationFn: (body: CustomerFactCreateRequestDto) =>
@@ -70,7 +76,30 @@ export const useCreateCustomerFact = (
         body,
         throwOnError: true,
       }).then((res) => res.data.data),
-    onSuccess,
+    onMutate: async (body) => {
+      const id = tempId();
+      const now = new Date().toISOString();
+      const rollback = await cache.patch((facts) => [
+        ...facts,
+        {
+          id,
+          kind: body.kind,
+          text: body.text,
+          source: "STAFF",
+          createdAt: now,
+        },
+      ]);
+      return { rollback, id };
+    },
+    onSuccess: (fact, _body, context) => {
+      if (!fact || !context) return;
+      keepRowKey(fact.id, context.id);
+      cache.queryClient.setQueryData<Facts>(cache.key, (facts) =>
+        facts?.map((f) => (f.id === context.id ? fact : f)),
+      );
+    },
+    onError: (_error, _variables, context) => context?.rollback(),
+    onSettled: cache.onSettled,
   });
 };
 
@@ -78,7 +107,7 @@ export const useUpdateCustomerFact = (
   customerId: string | undefined | null,
 ) => {
   const { workspace } = useWorkspace();
-  const onSuccess = useInvalidateFacts(customerId);
+  const cache = useFactsCache(customerId);
 
   return useMutation({
     mutationFn: ({
@@ -90,7 +119,17 @@ export const useUpdateCustomerFact = (
         body,
         throwOnError: true,
       }).then((res) => res.data.data),
-    onSuccess,
+    onMutate: async ({ factId, ...body }) => ({
+      rollback: await cache.patch((facts) =>
+        facts.map((f) =>
+          f.id === factId
+            ? { ...f, ...body, updatedAt: new Date().toISOString() }
+            : f,
+        ),
+      ),
+    }),
+    onError: (_error, _variables, context) => context?.rollback(),
+    onSettled: cache.onSettled,
   });
 };
 
@@ -98,7 +137,7 @@ export const useDeleteCustomerFact = (
   customerId: string | undefined | null,
 ) => {
   const { workspace } = useWorkspace();
-  const onSuccess = useInvalidateFacts(customerId);
+  const cache = useFactsCache(customerId);
 
   return useMutation({
     mutationFn: (factId: string) =>
@@ -106,6 +145,12 @@ export const useDeleteCustomerFact = (
         path: { workspace: workspace!.slug, id: customerId!, factId },
         throwOnError: true,
       }),
-    onSuccess,
+    onMutate: async (factId) => ({
+      rollback: await cache.patch((facts) =>
+        facts.filter((f) => f.id !== factId),
+      ),
+    }),
+    onError: (_error, _variables, context) => context?.rollback(),
+    onSettled: cache.onSettled,
   });
 };

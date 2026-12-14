@@ -290,7 +290,7 @@ describe("CustomerSidePanel — tags section", () => {
     await user.click(removeButton);
 
     expect(removeMutate).toHaveBeenCalledTimes(1);
-    expect(removeMutate).toHaveBeenCalledWith("tag-vip");
+    expect(removeMutate).toHaveBeenCalledWith("tag-vip", expect.anything());
   });
 
   it("Add-tag menu lists every catalog tag, with applied ones checked", async () => {
@@ -357,7 +357,7 @@ describe("CustomerSidePanel — tags section", () => {
     await user.click(menuItem);
 
     expect(applyMutate).toHaveBeenCalledTimes(1);
-    expect(applyMutate).toHaveBeenCalledWith("tag-hot");
+    expect(applyMutate).toHaveBeenCalledWith("tag-hot", expect.anything());
   });
 
   it("shows a load error instead of the empty state when tags fail to load", () => {

@@ -1,4 +1,5 @@
 import type { CustomerFactGetResponseDto } from "@/hooks/api/customer-facts";
+import { TextSwap } from "@/components/ai-chat/text-swap";
 import { useDate } from "@/hooks/use-date";
 import { PencilSquare, Trash } from "@medusajs/icons";
 import { Badge, Text } from "@medusajs/ui";
@@ -19,7 +20,8 @@ type Props = {
 const KEY = "conversations.customer.panel.facts";
 const DAY = 24 * 60 * 60 * 1000;
 
-/** One remembered fact: its kind, the line, who wrote it and when. */
+/** One remembered fact: its kind, the line, who wrote it and when. The
+ * list item around it belongs to the section, which animates it. */
 export const FactRow: FC<Props> = ({
   fact,
   onEdit,
@@ -43,7 +45,7 @@ export const FactRow: FC<Props> = ({
         : "staffAdded";
 
   return (
-    <li className="flex flex-col gap-y-1.5 px-3 py-2.5">
+    <div className="flex flex-col gap-y-1.5 px-3 py-2.5">
       <div className="flex items-start justify-between gap-x-2">
         <Badge size="2xsmall" color={FACT_KIND_COLOR[fact.kind]}>
           {t(`${KEY}.kind.${fact.kind}`)}
@@ -70,7 +72,7 @@ export const FactRow: FC<Props> = ({
         )}
       </div>
       <Text size="small" className="text-ui-fg-base break-words">
-        {fact.text}
+        <TextSwap text={fact.text} wrap />
       </Text>
       <div className="flex flex-wrap items-center gap-x-2">
         <Text size="xsmall" className="text-ui-fg-subtle">
@@ -91,6 +93,6 @@ export const FactRow: FC<Props> = ({
           {t(`${KEY}.stale`)}
         </Text>
       )}
-    </li>
+    </div>
   );
 };

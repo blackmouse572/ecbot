@@ -31,7 +31,7 @@ vi.mock("@/hooks/api/customer-marketing", () => ({
 
 // --- Mock the API hooks at module level so the component never touches network ---
 
-const mutateAsync = vi.fn();
+const updateMutate = vi.fn();
 
 const featureFlags = vi.hoisted(() => ({
   orders: true,
@@ -54,7 +54,7 @@ vi.mock("@/hooks/api/customers", () => ({
   useExportCustomer: vi.fn(() => ({ mutateAsync: vi.fn(), isPending: false })),
   useEraseCustomer: vi.fn(() => ({ mutateAsync: vi.fn(), isPending: false })),
   useCustomer: vi.fn(),
-  useUpdateCustomer: vi.fn(() => ({ mutateAsync, isPending: false })),
+  useUpdateCustomer: vi.fn(() => ({ mutate: updateMutate, isPending: false })),
 }));
 
 // The Tiếp thị block has its own tests.
@@ -176,10 +176,10 @@ beforeEach(() => {
   useConversationFollowupsMock.mockReturnValue({
     followups: [],
   } as unknown as UseConversationFollowupsReturn);
-  mutateAsync.mockReset();
-  mutateAsync.mockResolvedValue(customerFixture);
+  updateMutate.mockReset();
+  updateMutate.mockResolvedValue(customerFixture);
   useUpdateCustomerMock.mockReturnValue({
-    mutateAsync,
+    mutate: updateMutate,
     isPending: false,
   } as unknown as UseUpdateCustomerReturn);
 });
@@ -404,7 +404,7 @@ describe("CustomerSidePanel", () => {
     expect(screen.getByText("followups-section")).toBeInTheDocument();
   });
 
-  it("submitting an edited name + email calls useUpdateCustomer's mutateAsync with the new values", async () => {
+  it("submitting an edited name + email calls useUpdateCustomer's mutate with the new values", async () => {
     useCustomerMock.mockReturnValue({
       customer: customerFixture,
       isLoading: false,
@@ -438,8 +438,8 @@ describe("CustomerSidePanel", () => {
     await user.click(saveButton);
 
     // The mutation must be called with a patch object including the new fields.
-    expect(mutateAsync).toHaveBeenCalledTimes(1);
-    const patch = mutateAsync.mock.calls[0][0];
+    expect(updateMutate).toHaveBeenCalledTimes(1);
+    const patch = updateMutate.mock.calls[0][0];
     expect(patch.name).toBe("Bob Tran");
     expect(patch.email).toBe("bob@example.com");
   });

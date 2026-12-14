@@ -19,7 +19,7 @@ vi.mock("@/hooks/api/followups", () => ({
     isPending: false,
     isError: false,
   }),
-  useCancelFollowup: () => ({ mutateAsync: cancel, isPending: false }),
+  useCancelFollowup: () => ({ mutate: cancel, isPending: false }),
 }));
 
 vi.mock("react-i18next", () => ({
@@ -93,7 +93,7 @@ describe("FollowupsSection", () => {
 
     confirm.mockResolvedValueOnce(true);
     await userEvent.click(cancelButton);
-    expect(cancel).toHaveBeenCalledWith("f-1");
+    expect(cancel).toHaveBeenCalledWith("f-1", expect.anything());
   });
 
   it("brings the reminder the operator asked for into view and marks it", () => {
@@ -108,9 +108,12 @@ describe("FollowupsSection", () => {
       />,
     );
 
-    const items = screen.getAllByRole("listitem");
-    expect(items[0]).not.toHaveAttribute("data-highlighted");
-    expect(items[1]).toHaveAttribute("data-highlighted", "true");
-    expect(items[1].scrollIntoView).toHaveBeenCalled();
+    // The card inside each list item carries the highlight.
+    const cards = screen
+      .getAllByRole("listitem")
+      .map((item) => item.firstElementChild as HTMLElement);
+    expect(cards[0]).not.toHaveAttribute("data-highlighted");
+    expect(cards[1]).toHaveAttribute("data-highlighted", "true");
+    expect(cards[1].scrollIntoView).toHaveBeenCalled();
   });
 });
