@@ -1,6 +1,7 @@
 import {
     BadRequestException,
     Injectable,
+    Logger,
     NotFoundException,
 } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
@@ -27,6 +28,8 @@ import { customerFactKey } from '../utils/customer-fact-key.util';
 /** "Ghi nhớ": staff reading and editing what the shop remembers about a customer. */
 @Injectable()
 export class CustomerFactService {
+    private readonly logger = new Logger(CustomerFactService.name);
+
     constructor(
         private readonly factRepository: CustomerFactRepository,
         private readonly customerRepository: CustomerRepository
@@ -167,57 +170,68 @@ export class CustomerFactService {
         const kinds = Object.values(ENUM_CUSTOMER_FACT_KIND);
         let count = live.length;
         let applied = 0;
-        for (const change of changes) {
-            const text = (change.text ?? '')
-                .trim()
-                .slice(0, CUSTOMER_FACT_TEXT_MAX);
-            const kind = kinds.includes(change.kind)
-                ? change.kind
-                : ENUM_CUSTOMER_FACT_KIND.OTHER;
-            const sourceMessageId = messages[change.message_index]?.id ?? null;
-            if (change.action === 'add') {
+        // Removes and updates first, so a slot a remove frees is there for
+        // an add whatever order the model listed them in.
+        const ordered = [
+            ...changes.filter(c => c.action !== 'add'),
+            ...changes.filter(c => c.action === 'add'),
+        ];
+        try {
+            for (const change of ordered) {
+                const text = (change.text ?? '')
+                    .trim()
+                    .slice(0, CUSTOMER_FACT_TEXT_MAX);
+                const key = customerFactKey(text);
+                const kind = kinds.includes(change.kind)
+                    ? change.kind
+                    : undefined;
+                const sourceMessageId =
+                    messages[change.message_index]?.id ?? null;
+                if (change.action === 'add') {
+                    if (!text || known.has(key) || count >= CUSTOMER_FACT_MAX) {
+                        continue;
+                    }
+                    await this.factRepository.create({
+                        workspace: workspaceId,
+                        customer: customerId,
+                        kind: kind ?? ENUM_CUSTOMER_FACT_KIND.OTHER,
+                        text,
+                        source: ENUM_CUSTOMER_FACT_SOURCE.CLASSIFIER,
+                        sourceMessageId,
+                    } as any); // ids for the relations; em.create turns them into references
+                    known.add(key);
+                    count += 1;
+                    applied += 1;
+                    continue;
+                }
+                const fact = live.find(f => f.id === change.fact_id);
                 if (
-                    !text ||
-                    known.has(customerFactKey(text)) ||
-                    count >= CUSTOMER_FACT_MAX
+                    !fact ||
+                    fact.deleted ||
+                    fact.source !== ENUM_CUSTOMER_FACT_SOURCE.CLASSIFIER
                 ) {
                     continue;
                 }
-                await this.factRepository.create({
-                    workspace: workspaceId,
-                    customer: customerId,
-                    kind,
-                    text,
-                    source: ENUM_CUSTOMER_FACT_SOURCE.CLASSIFIER,
-                    sourceMessageId,
-                } as any); // ids for the relations; em.create turns them into references
-                known.add(customerFactKey(text));
-                count += 1;
+                if (change.action === 'remove') {
+                    fact.deleted = true;
+                    fact.deletedAt = new Date();
+                    count -= 1;
+                } else if (text && !known.has(key)) {
+                    // Same rule as add: never a text kept or staff deleted.
+                    fact.kind = kind ?? fact.kind;
+                    fact.text = text;
+                    known.add(key);
+                } else {
+                    continue;
+                }
+                fact.sourceMessageId = sourceMessageId;
+                await this.factRepository.save(fact);
                 applied += 1;
-                continue;
             }
-            const fact = live.find(f => f.id === change.fact_id);
-            if (
-                !fact ||
-                fact.deleted ||
-                fact.source !== ENUM_CUSTOMER_FACT_SOURCE.CLASSIFIER
-            ) {
-                continue;
-            }
-            if (change.action === 'remove') {
-                fact.deleted = true;
-                fact.deletedAt = new Date();
-                count -= 1;
-            } else if (text) {
-                fact.kind = kind;
-                fact.text = text;
-                known.add(customerFactKey(text));
-            } else {
-                continue;
-            }
-            fact.sourceMessageId = sourceMessageId;
-            await this.factRepository.save(fact);
-            applied += 1;
+        } catch (err) {
+            this.logger.warn(
+                `facts: stopped after ${applied} change(s) customer=${customerId}: ${(err as Error).message}`
+            );
         }
         return applied;
     }

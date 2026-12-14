@@ -344,6 +344,77 @@ describe('CustomerFactService', () => {
             expect(rows[1].deleted).toBe(false);
         });
 
+        it('an add listed before the remove that frees a slot still lands', async () => {
+            const { service, rows } = makeHarness(
+                Array.from({ length: CUSTOMER_FACT_MAX }, (_, i) =>
+                    fact(`f${i}`, { text: `fact ${i}` })
+                )
+            );
+
+            const applied = await service.applyClassifierChanges(
+                'c1',
+                'w1',
+                messages,
+                [
+                    {
+                        action: 'add',
+                        kind: KIND.OTHER,
+                        text: 'new one',
+                        message_index: 0,
+                    },
+                    {
+                        action: 'remove',
+                        fact_id: 'f0',
+                        kind: KIND.PREFERENCE,
+                        text: '',
+                        message_index: 0,
+                    },
+                ]
+            );
+
+            expect(applied).toBe(2);
+            expect(rows.filter(r => !r.deleted).map(r => r.text)).toContain(
+                'new one'
+            );
+        });
+
+        it('an update never brings back a staff-deleted text or copies another fact', async () => {
+            const { service, rows } = makeHarness([
+                fact('mine', { text: 'Thích ít đường' }),
+                fact('other', { text: 'Hay đi cùng mẹ' }),
+                fact('gone', {
+                    source: SOURCE.STAFF,
+                    deleted: true,
+                    text: 'Ngồi ngoài trời',
+                }),
+            ]);
+
+            const applied = await service.applyClassifierChanges(
+                'c1',
+                'w1',
+                messages,
+                [
+                    {
+                        action: 'update',
+                        fact_id: 'mine',
+                        kind: KIND.PREFERENCE,
+                        text: 'ngồi ngoài trời',
+                        message_index: 0,
+                    },
+                    {
+                        action: 'update',
+                        fact_id: 'mine',
+                        kind: KIND.PREFERENCE,
+                        text: 'hay đi cùng  mẹ',
+                        message_index: 0,
+                    },
+                ]
+            );
+
+            expect(applied).toBe(0);
+            expect(rows[0].text).toBe('Thích ít đường');
+        });
+
         it('a fact the customer said no longer holds is deleted as the classifier', async () => {
             const { service, rows } = makeHarness([fact('mine')]);
 

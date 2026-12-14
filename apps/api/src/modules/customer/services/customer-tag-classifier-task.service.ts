@@ -1,8 +1,3 @@
-import {
-    ICustomerFactChange,
-    ICustomerFactClassifierInput,
-} from '../interfaces/customer-fact.interface';
-import { CustomerFactService } from './customer-fact.service';
 import { normalizeTagName } from '@app/modules/customer/utils/tag-name.util';
 import { ENUM_CUSTOMER_TAG_EVENT_ACTOR } from '../enums/customer-tag.enum';
 import { HttpService } from '@nestjs/axios';
@@ -32,6 +27,11 @@ import {
     ICustomerMarketingSignalProductGroup,
     ICustomerPurchaseSignal,
 } from '../interfaces/customer-marketing-signal.interface';
+import {
+    ICustomerFactChange,
+    ICustomerFactClassifierInput,
+} from '../interfaces/customer-fact.interface';
+import { CustomerFactService } from './customer-fact.service';
 import { getInternalAuthHeader } from '@app/common/utils/gcp-id-token.util';
 import { getInternalTokenHeader } from '@app/common/utils/ai-internal-headers.util';
 import {
