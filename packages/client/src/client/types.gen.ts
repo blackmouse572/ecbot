@@ -7447,6 +7447,11 @@ export type CustomerFactGetResponseDto = {
     source: 'CLASSIFIER' | 'STAFF';
     createdAt: string;
     updatedAt?: string | null;
+    /**
+     * The customer message the AI learned this from.
+     */
+    sourceMessageId?: string | null;
+    sourceConversationId?: string | null;
 };
 
 export type CustomerFactCreateRequestDto = {

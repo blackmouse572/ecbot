@@ -2889,7 +2889,49 @@
           "tags": "Tags can be added once they have a profile.",
           "marketing": "Stage and offer consent start once they have a profile."
         },
-        "open": "Customer details"
+        "open": "Customer details",
+        "facts": {
+          "title": "Remembered",
+          "empty": "Nothing remembered yet. When the customer says something that stays true (an allergy, a preference, who they come with), the bot notes it here.",
+          "loadFailed": "Couldn't load what's remembered.",
+          "kind": {
+            "ALLERGY_DIET": "Allergy, diet",
+            "PREFERENCE": "Preference",
+            "COMPANION": "Comes with, buys for",
+            "CONTACT": "Contact, how to address",
+            "OTHER": "Other"
+          },
+          "by": {
+            "bot": "Bot noted {{date}}",
+            "staffAdded": "Staff added {{date}}",
+            "staffEdited": "Staff edited {{date}}"
+          },
+          "viewMessage": "View message",
+          "stale": "Over 6 months old: the bot checks with the customer before using it",
+          "add": {
+            "title": "Add a fact",
+            "description": "Something about the customer the bot should remember when replying."
+          },
+          "edit": {
+            "title": "Edit fact"
+          },
+          "fields": {
+            "kind": "Kind",
+            "text": "Fact",
+            "textPlaceholder": "For example: Their child is allergic to peanuts",
+            "textHint": "One short line. The bot uses it when replying, never reads it back, and never changes a line staff edited."
+          },
+          "delete": {
+            "title": "Delete \"{{text}}\"?",
+            "description": "The bot stops using this and won't note it again."
+          },
+          "toast": {
+            "added": "Fact added",
+            "updated": "Fact saved",
+            "deleted": "Fact deleted",
+            "failed": "Couldn't save the fact. Try again later."
+          }
+        }
       }
     },
     "image": "Image",

@@ -9,6 +9,7 @@ import { ConversationsSection } from "./components/conversations-section";
 import { CustomerActions } from "./components/customer-actions";
 import { CustomerEditDrawer } from "./components/customer-edit-drawer";
 import { DetailRow } from "./components/detail-row";
+import { FactsSection } from "./components/facts-section";
 import { FoldedSection } from "./components/folded-section";
 import type { FollowupHighlight } from "../types";
 import { FollowupsSection } from "./components/followups-section";
@@ -247,6 +248,14 @@ export function CustomerSidePanel({
             open={editing}
             onOpenChange={setEditing}
           />
+
+          <div className="border-ui-border-base border-t px-4 py-4">
+            <FactsSection
+              customerId={customerId}
+              conversationId={conversationId}
+              onViewMessage={onViewMessage}
+            />
+          </div>
 
           <div className="border-ui-border-base border-t px-4 py-4">
             <Heading level="h3" className="mb-2">

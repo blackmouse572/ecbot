@@ -2914,7 +2914,49 @@
           "tags": "Gắn nhãn được khi khách có hồ sơ.",
           "marketing": "Giai đoạn và quyền nhận ưu đãi bắt đầu từ khi có hồ sơ."
         },
-        "open": "Thông tin khách"
+        "open": "Thông tin khách",
+        "facts": {
+          "title": "Ghi nhớ",
+          "empty": "Chưa có ghi nhớ. Khi khách nói điều còn đúng lần sau (dị ứng, sở thích, đi cùng ai), bot tự ghi vào đây.",
+          "loadFailed": "Không tải được ghi nhớ.",
+          "kind": {
+            "ALLERGY_DIET": "Dị ứng, ăn kiêng",
+            "PREFERENCE": "Sở thích",
+            "COMPANION": "Đi cùng, mua cho",
+            "CONTACT": "Liên hệ, xưng hô",
+            "OTHER": "Khác"
+          },
+          "by": {
+            "bot": "Bot ghi {{date}}",
+            "staffAdded": "Nhân viên thêm {{date}}",
+            "staffEdited": "Nhân viên sửa {{date}}"
+          },
+          "viewMessage": "Xem tin nhắn",
+          "stale": "Đã hơn 6 tháng: bot sẽ hỏi lại khách trước khi dùng",
+          "add": {
+            "title": "Thêm ghi nhớ",
+            "description": "Một điều về khách mà bot nên nhớ khi trả lời."
+          },
+          "edit": {
+            "title": "Sửa ghi nhớ"
+          },
+          "fields": {
+            "kind": "Loại",
+            "text": "Nội dung",
+            "textPlaceholder": "Ví dụ: Con bị dị ứng đậu phộng",
+            "textHint": "Một dòng ngắn. Bot dùng khi trả lời, không đọc lại cho khách, và không tự đổi dòng nhân viên đã sửa."
+          },
+          "delete": {
+            "title": "Xóa ghi nhớ \"{{text}}\"?",
+            "description": "Bot sẽ không dùng điều này nữa và không tự ghi lại nó."
+          },
+          "toast": {
+            "added": "Đã thêm ghi nhớ",
+            "updated": "Đã lưu ghi nhớ",
+            "deleted": "Đã xóa ghi nhớ",
+            "failed": "Không lưu được ghi nhớ. Thử lại sau."
+          }
+        }
       }
     },
     "image": "Hình ảnh",

@@ -97,6 +97,12 @@ vi.mock("@/hooks/api/customer-tags", () => ({
   useCreateCustomerTag: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
+vi.mock("@/hooks/api/customer-facts", () => ({
+  useCustomerFacts: () => ({ facts: [], isLoading: false, isError: false }),
+  useCreateCustomerFact: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useUpdateCustomerFact: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useDeleteCustomerFact: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
 vi.mock("@/hooks/api/customer-tag-assignments", () => ({
   useCustomerTagAssignments: vi.fn(),
   useApplyCustomerTag: vi.fn(() => ({ mutate: applyMutate, isPending: false })),

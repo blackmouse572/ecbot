@@ -30,4 +30,17 @@ export class CustomerFactGetResponseDto {
     @Expose()
     @ApiProperty({ required: false, nullable: true })
     updatedAt?: Date;
+
+    @Expose()
+    @ApiProperty({
+        type: String,
+        required: false,
+        nullable: true,
+        description: 'The customer message the AI learned this from.',
+    })
+    sourceMessageId?: string | null;
+
+    @Expose()
+    @ApiProperty({ type: String, required: false, nullable: true })
+    sourceConversationId?: string | null;
 }

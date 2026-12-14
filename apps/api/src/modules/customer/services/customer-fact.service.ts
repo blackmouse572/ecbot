@@ -44,7 +44,15 @@ export class CustomerFactService {
             this.live(customerId, workspaceId),
             { orderBy: { createdAt: 'ASC' } }
         );
-        return facts.map(fact => this.map(fact));
+        const conversations = await this.factRepository.conversationIdsOf(
+            facts.flatMap(f => (f.sourceMessageId ? [f.sourceMessageId] : []))
+        );
+        return facts.map(fact => ({
+            ...this.map(fact),
+            sourceConversationId: fact.sourceMessageId
+                ? (conversations.get(fact.sourceMessageId) ?? null)
+                : null,
+        }));
     }
 
     async create(

@@ -9,6 +9,7 @@ import { ContactPointsList } from "@/routes/conversations/customer-side-panel/co
 import { ConversationsSection } from "@/routes/conversations/customer-side-panel/components/conversations-section";
 import { CustomerEditDrawer } from "@/routes/conversations/customer-side-panel/components/customer-edit-drawer";
 import { DetailRow } from "@/routes/conversations/customer-side-panel/components/detail-row";
+import { FactsSection } from "@/routes/conversations/customer-side-panel/components/facts-section";
 import { MarketingSection } from "@/routes/conversations/customer-side-panel/components/marketing-section";
 import { OrdersSection } from "@/routes/conversations/customer-side-panel/components/orders-section";
 import { SavedFieldsSection } from "@/routes/conversations/customer-side-panel/components/saved-fields-section";
@@ -202,6 +203,10 @@ export function CustomerDetail() {
                   />
                 </div>
               </Section>
+
+              <div className="px-6 py-4">
+                <FactsSection customerId={customerId} />
+              </div>
 
               <Section title={t(`${PANEL}.tags.title`)}>
                 <TagsSection customerId={customerId} />

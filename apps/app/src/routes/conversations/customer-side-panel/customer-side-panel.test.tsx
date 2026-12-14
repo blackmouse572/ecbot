@@ -82,6 +82,12 @@ vi.mock("@/hooks/api/contact-points", () => ({
 
 // #175 added tag chips + unmerge action to the panel — stub the hooks so this
 // render-focused test stays scoped to the editable-form behavior.
+vi.mock("@/hooks/api/customer-facts", () => ({
+  useCustomerFacts: () => ({ facts: [], isLoading: false, isError: false }),
+  useCreateCustomerFact: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useUpdateCustomerFact: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useDeleteCustomerFact: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
 vi.mock("@/hooks/api/customer-tag-assignments", () => ({
   useCustomerTagAssignments: () => ({ assignments: [], isLoading: false }),
   useApplyCustomerTag: () => ({
