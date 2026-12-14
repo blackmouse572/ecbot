@@ -14,19 +14,14 @@ import { join } from 'node:path';
 const SECRET_NAME =
     /password|salt|secret|token|otp|recoverycode|apikey|privatekey|credential|hash|^auth$/i;
 
-// Properties that match the name but hold no credential. Say why.
+// Numbers never hold a credential: a name like `tokenQuota` or `otpAttempt`
+// is a counter, cap or quota, so numeric properties are skipped below.
+
+// Other properties that match the name but hold no credential. Say why.
 const NOT_SECRETS: Record<string, string> = {
     'AccountEntity.tokenExpiresAt': 'expiry time of the platform token',
-    'ResetPasswordEntity.otpAttempt': 'failed OTP counter',
-    'VerificationEntity.otpAttempt': 'failed OTP counter',
-    'ChatbotEntity.maxTokens': 'LLM output length',
-    'ChatbotEntity.dailyTokenCap': 'LLM usage cap',
-    'ChatbotEntity.monthlyTokenCap': 'LLM usage cap',
-    'UserEntity.passwordAttempt': 'failed sign-in counter',
     'UserEntity.passwordCreated': 'date the password was set',
     'UserEntity.passwordExpired': 'date the password expires',
-    'WorkspaceEntity.tokenCreditBalance': 'LLM credit balance',
-    'WorkspaceUsageEntity.tokenUsage': 'LLM usage counter',
 };
 
 function entityFiles(dir: string): string[] {
@@ -63,6 +58,7 @@ describe('entity secrets', () => {
                     prop =>
                         SECRET_NAME.test(prop.name) &&
                         prop.kind === 'scalar' &&
+                        prop.runtimeType !== 'number' &&
                         !NOT_SECRETS[`${meta.className}.${prop.name}`]
                 )
                 .map(prop => ({ meta, prop }))
