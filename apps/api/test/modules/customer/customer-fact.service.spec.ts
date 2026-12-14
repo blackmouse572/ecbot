@@ -33,7 +33,7 @@ function makeHarness(rows: CustomerFactEntity[] = []) {
         (where.id === undefined || f.id === where.id) &&
         f.customer.id === where.customer &&
         f.workspace.id === where.workspace &&
-        f.deleted === where.deleted;
+        (where.deleted === undefined || f.deleted === where.deleted);
     const factRepository = {
         find: jest.fn(async (where: any) =>
             rows.filter(f => matches(f, where))
@@ -183,5 +183,253 @@ describe('CustomerFactService', () => {
         expect(rows[0].deletedBy).toBe('u1');
         expect(rows[0].text).toBe('Thích ít đường');
         await expect(service.list('c1', 'w1')).resolves.toEqual([]);
+    });
+
+    describe('with the classifier', () => {
+        const messages = [{ id: 'm0' }, { id: 'm1' }, { id: 'm2' }];
+
+        it('sends live facts, staff ones locked, and the texts staff deleted', async () => {
+            const { service } = makeHarness([
+                fact('f1', { text: 'Không ăn cay' }),
+                fact('f2', { source: SOURCE.STAFF, text: 'Đi cùng mẹ' }),
+                fact('f3', {
+                    source: SOURCE.STAFF,
+                    deleted: true,
+                    text: 'Ngồi ngoài trời',
+                }),
+                // The customer said it changed: it may come back.
+                fact('f4', { deleted: true, text: 'Ăn chay' }),
+            ]);
+
+            await expect(service.classifierInput('c1', 'w1')).resolves.toEqual({
+                current_facts: [
+                    {
+                        id: 'f1',
+                        kind: KIND.PREFERENCE,
+                        text: 'Không ăn cay',
+                        locked: false,
+                    },
+                    {
+                        id: 'f2',
+                        kind: KIND.PREFERENCE,
+                        text: 'Đi cùng mẹ',
+                        locked: true,
+                    },
+                ],
+                removed_facts: ['Ngồi ngoài trời'],
+            });
+        });
+
+        it('adds a fact with the message it came from', async () => {
+            const { service, rows } = makeHarness();
+
+            const applied = await service.applyClassifierChanges(
+                'c1',
+                'w1',
+                messages,
+                [
+                    {
+                        action: 'add',
+                        kind: KIND.ALLERGY_DIET,
+                        text: 'Dị ứng đậu phộng',
+                        message_index: 2,
+                    },
+                ]
+            );
+
+            expect(applied).toBe(1);
+            expect(rows[0]).toEqual(
+                expect.objectContaining({
+                    kind: KIND.ALLERGY_DIET,
+                    text: 'Dị ứng đậu phộng',
+                    source: SOURCE.CLASSIFIER,
+                    sourceMessageId: 'm2',
+                })
+            );
+        });
+
+        it('skips an add it already has, one staff removed, and past the cap', async () => {
+            const { service, rows } = makeHarness([
+                ...Array.from({ length: CUSTOMER_FACT_MAX - 1 }, (_, i) =>
+                    fact(`f${i}`, { text: `fact ${i}` })
+                ),
+                fact('gone', {
+                    source: SOURCE.STAFF,
+                    deleted: true,
+                    text: 'Ngồi ngoài trời',
+                }),
+            ]);
+
+            const applied = await service.applyClassifierChanges(
+                'c1',
+                'w1',
+                messages,
+                [
+                    {
+                        action: 'add',
+                        kind: KIND.OTHER,
+                        text: 'FACT 0',
+                        message_index: 0,
+                    },
+                    {
+                        action: 'add',
+                        kind: KIND.OTHER,
+                        text: 'ngồi ngoài trời',
+                        message_index: 0,
+                    },
+                    {
+                        action: 'add',
+                        kind: KIND.OTHER,
+                        text: 'new one',
+                        message_index: 0,
+                    },
+                    {
+                        action: 'add',
+                        kind: KIND.OTHER,
+                        text: 'one too many',
+                        message_index: 0,
+                    },
+                ]
+            );
+
+            expect(applied).toBe(1);
+            expect(rows.filter(r => !r.deleted)).toHaveLength(
+                CUSTOMER_FACT_MAX
+            );
+        });
+
+        it('updates and removes only its own facts', async () => {
+            const { service, rows } = makeHarness([
+                fact('mine', { text: 'Không ăn cay' }),
+                fact('staff', { source: SOURCE.STAFF, text: 'Đi cùng mẹ' }),
+            ]);
+
+            const applied = await service.applyClassifierChanges(
+                'c1',
+                'w1',
+                messages,
+                [
+                    {
+                        action: 'update',
+                        fact_id: 'mine',
+                        kind: KIND.PREFERENCE,
+                        text: 'Ăn cay vừa',
+                        message_index: 0,
+                    },
+                    {
+                        action: 'remove',
+                        fact_id: 'staff',
+                        kind: KIND.COMPANION,
+                        text: '',
+                        message_index: 0,
+                    },
+                    {
+                        action: 'update',
+                        fact_id: 'other',
+                        kind: KIND.OTHER,
+                        text: 'x',
+                        message_index: 0,
+                    },
+                ]
+            );
+
+            expect(applied).toBe(1);
+            expect(rows[0]).toEqual(
+                expect.objectContaining({
+                    text: 'Ăn cay vừa',
+                    source: SOURCE.CLASSIFIER,
+                    sourceMessageId: 'm0',
+                })
+            );
+            expect(rows[1].deleted).toBe(false);
+        });
+
+        it('an add listed before the remove that frees a slot still lands', async () => {
+            const { service, rows } = makeHarness(
+                Array.from({ length: CUSTOMER_FACT_MAX }, (_, i) =>
+                    fact(`f${i}`, { text: `fact ${i}` })
+                )
+            );
+
+            const applied = await service.applyClassifierChanges(
+                'c1',
+                'w1',
+                messages,
+                [
+                    {
+                        action: 'add',
+                        kind: KIND.OTHER,
+                        text: 'new one',
+                        message_index: 0,
+                    },
+                    {
+                        action: 'remove',
+                        fact_id: 'f0',
+                        kind: KIND.PREFERENCE,
+                        text: '',
+                        message_index: 0,
+                    },
+                ]
+            );
+
+            expect(applied).toBe(2);
+            expect(rows.filter(r => !r.deleted).map(r => r.text)).toContain(
+                'new one'
+            );
+        });
+
+        it('an update never brings back a staff-deleted text or copies another fact', async () => {
+            const { service, rows } = makeHarness([
+                fact('mine', { text: 'Thích ít đường' }),
+                fact('other', { text: 'Hay đi cùng mẹ' }),
+                fact('gone', {
+                    source: SOURCE.STAFF,
+                    deleted: true,
+                    text: 'Ngồi ngoài trời',
+                }),
+            ]);
+
+            const applied = await service.applyClassifierChanges(
+                'c1',
+                'w1',
+                messages,
+                [
+                    {
+                        action: 'update',
+                        fact_id: 'mine',
+                        kind: KIND.PREFERENCE,
+                        text: 'ngồi ngoài trời',
+                        message_index: 0,
+                    },
+                    {
+                        action: 'update',
+                        fact_id: 'mine',
+                        kind: KIND.PREFERENCE,
+                        text: 'hay đi cùng  mẹ',
+                        message_index: 0,
+                    },
+                ]
+            );
+
+            expect(applied).toBe(0);
+            expect(rows[0].text).toBe('Thích ít đường');
+        });
+
+        it('a fact the customer said no longer holds is deleted as the classifier', async () => {
+            const { service, rows } = makeHarness([fact('mine')]);
+
+            await service.applyClassifierChanges('c1', 'w1', messages, [
+                {
+                    action: 'remove',
+                    fact_id: 'mine',
+                    kind: KIND.PREFERENCE,
+                    text: '',
+                    message_index: 1,
+                },
+            ]);
+
+            expect(rows[0].deleted).toBe(true);
+            expect(rows[0].source).toBe(SOURCE.CLASSIFIER);
+        });
     });
 });

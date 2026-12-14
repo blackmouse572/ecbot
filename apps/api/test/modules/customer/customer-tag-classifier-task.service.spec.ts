@@ -65,6 +65,10 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
     });
 
     const knowledgeGapRepository = { recordAsked: jest.fn() };
+    const factService = {
+        classifierInput: jest.fn(),
+        applyClassifierChanges: jest.fn(),
+    };
     const nudge = { consider: jest.fn() };
     const moduleRef = { get: jest.fn(() => nudge) };
 
@@ -109,6 +113,11 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         marketingSignalService.listToolCalls.mockResolvedValue([]);
         marketingSignalService.applyPurchases.mockResolvedValue(0);
         nudge.consider.mockResolvedValue(null);
+        factService.classifierInput.mockResolvedValue({
+            current_facts: [],
+            removed_facts: [],
+        });
+        factService.applyClassifierChanges.mockResolvedValue(0);
         httpService.post.mockReturnValue(
             classifierResponse({
                 tags_to_add: [],
@@ -127,6 +136,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
             httpService as any,
             configService as any,
             knowledgeGapRepository as any,
+            factService as any,
             moduleRef as any
         );
     });
@@ -339,6 +349,83 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
 
         await expect(service.handle(dto() as any, 0)).resolves.toBeUndefined();
         expect(knowledgeGapRepository.recordAsked).toHaveBeenCalledTimes(2);
+        expect(marketingSignalService.apply).toHaveBeenCalled();
+    });
+
+    // "Ghi nhớ": what the shop remembers about the customer.
+    it('sends the remembered facts and saves what the classifier changed', async () => {
+        const input = {
+            current_facts: [
+                {
+                    id: 'f1',
+                    kind: 'PREFERENCE',
+                    text: 'Không ăn cay',
+                    locked: false,
+                },
+            ],
+            removed_facts: ['Ngồi ngoài trời'],
+        };
+        factService.classifierInput.mockResolvedValue(input);
+        messageRepository.findByConversation.mockResolvedValue([
+            {
+                id: 'm0',
+                authorType: ENUM_MESSAGE_AUTHOR.USER,
+                direction: ENUM_MESSAGE_DIRECTION.INBOUND,
+                text: 'Bé dị ứng đậu phộng',
+                dateSent: new Date('2026-06-15T11:55:00Z'),
+            },
+        ]);
+        const change = {
+            action: 'add',
+            kind: 'ALLERGY_DIET',
+            text: 'Dị ứng đậu phộng',
+            message_index: 0,
+        };
+        httpService.post.mockReturnValue(
+            classifierResponse({ fact_changes: [change] })
+        );
+
+        await service.handle(dto() as any, 0);
+
+        expect(factService.classifierInput).toHaveBeenCalledWith(
+            'cust-1',
+            'ws-1'
+        );
+        expect(httpService.post.mock.calls[0][1]).toEqual(
+            expect.objectContaining(input)
+        );
+        expect(factService.applyClassifierChanges).toHaveBeenCalledWith(
+            'cust-1',
+            'ws-1',
+            [expect.objectContaining({ id: 'm0' })],
+            [change]
+        );
+    });
+
+    it('keeps the rest of the run when the facts fail', async () => {
+        factService.classifierInput.mockRejectedValue(new Error('db down'));
+        factService.applyClassifierChanges.mockRejectedValue(
+            new Error('db down')
+        );
+        httpService.post.mockReturnValue(
+            classifierResponse({
+                profile_summary: 'Khách quen',
+                fact_changes: [
+                    {
+                        action: 'add',
+                        kind: 'OTHER',
+                        text: 'x',
+                        message_index: 0,
+                    },
+                ],
+            })
+        );
+
+        await expect(service.handle(dto() as any, 0)).resolves.toBeUndefined();
+        expect(httpService.post.mock.calls[0][1]).toEqual(
+            expect.objectContaining({ current_facts: [], removed_facts: [] })
+        );
+        expect(customerRepository.updateEntity).toHaveBeenCalled();
         expect(marketingSignalService.apply).toHaveBeenCalled();
     });
 
@@ -748,6 +835,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
                 httpService as any,
                 configService as any,
                 knowledgeGapRepository as any,
+                factService as any,
                 moduleRef as any,
                 meter as any
             );
