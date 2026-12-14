@@ -170,6 +170,7 @@ describe('CustomerMarketingSignalService purchases', () => {
         ];
 
         it('records a clear sale at the time of its message', async () => {
+            orderService.recordChatSale.mockResolvedValueOnce(true);
             const applied = await service.applyChatSale(
                 'c1',
                 'conv-1',
@@ -217,6 +218,20 @@ describe('CustomerMarketingSignalService purchases', () => {
             });
 
             expect(orderService.recordChatSale).not.toHaveBeenCalled();
+        });
+
+        // The repeat guard, an order already there or an unknown customer:
+        // no purchase, so the "asked price" nudge must still be considered.
+        it('returns 0 when the order service skipped the sale', async () => {
+            orderService.recordChatSale.mockResolvedValueOnce(false);
+
+            await expect(
+                service.applyChatSale('c1', 'conv-1', messages, {
+                    message_index: 0,
+                    confidence: 'clear',
+                    summary: 'x',
+                })
+            ).resolves.toBe(0);
         });
 
         it('returns 0 when recording fails', async () => {

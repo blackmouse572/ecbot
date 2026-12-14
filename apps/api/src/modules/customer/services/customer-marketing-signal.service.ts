@@ -127,7 +127,7 @@ export class CustomerMarketingSignalService {
     /**
      * Records the sale the classifier read from the chat itself: a clear one
      * as a purchase, a maybe one as a draft for staff ("Có thể đã mua").
-     * Returns 1 when it was recorded.
+     * Returns 1 when an order was written, 0 when it was skipped.
      */
     async applyChatSale(
         customerId: string,
@@ -141,13 +141,13 @@ export class CustomerMarketingSignalService {
             strict: false,
         });
         try {
-            await orderService.recordChatSale(customerId, {
+            const recorded = await orderService.recordChatSale(customerId, {
                 conversationId,
                 summary: sale.summary,
                 sure: sale.confidence === 'clear',
                 orderedAt: message.dateSent,
             });
-            return 1;
+            return recorded ? 1 : 0;
         } catch (error: unknown) {
             this.logger.warn(
                 `chat sale failed customer=${customerId} conv=${conversationId}: ` +

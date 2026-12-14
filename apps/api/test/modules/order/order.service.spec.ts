@@ -540,7 +540,9 @@ describe('OrderService', () => {
         it('records a clear sale as a confirmed purchase with no code', async () => {
             orderRepository.findOne.mockResolvedValue(null);
 
-            await service.recordChatSale('c1', sale);
+            await expect(service.recordChatSale('c1', sale)).resolves.toBe(
+                true
+            );
 
             const data = orderRepository.create.mock.calls[0][0];
             expect(data.source).toBe(ENUM_ORDER_SOURCE.CHAT);
@@ -558,7 +560,9 @@ describe('OrderService', () => {
         });
 
         it('notes a maybe sale as a draft for staff to confirm', async () => {
-            await service.recordChatSale('c1', { ...sale, sure: false });
+            await expect(
+                service.recordChatSale('c1', { ...sale, sure: false })
+            ).resolves.toBe(true);
 
             const data = orderRepository.create.mock.calls[0][0];
             expect(data.status).toBe(ENUM_ORDER_STATUS.PENDING);
@@ -579,16 +583,45 @@ describe('OrderService', () => {
                 .mockResolvedValueOnce(false)
                 .mockResolvedValueOnce(true);
 
-            await service.recordChatSale('c1', { ...sale, sure: false });
+            await expect(
+                service.recordChatSale('c1', { ...sale, sure: false })
+            ).resolves.toBe(false);
 
             expect(orderRepository.create).not.toHaveBeenCalled();
+        });
+
+        // The draft lives on the order screens the flag hides.
+        it('adds no draft while the orders flag is off', async () => {
+            featureFlagService.isEnabled.mockResolvedValueOnce(false);
+
+            await expect(
+                service.recordChatSale('c1', { ...sale, sure: false })
+            ).resolves.toBe(false);
+
+            expect(featureFlagService.isEnabled).toHaveBeenCalledWith(
+                'orders',
+                workspaceId
+            );
+            expect(orderRepository.create).not.toHaveBeenCalled();
+        });
+
+        it('still records a clear sale while the orders flag is off', async () => {
+            featureFlagService.isEnabled.mockResolvedValue(false);
+            orderRepository.findOne.mockResolvedValue(null);
+
+            await expect(service.recordChatSale('c1', sale)).resolves.toBe(
+                true
+            );
+            featureFlagService.isEnabled.mockResolvedValue(true);
         });
 
         // "Nhận hàng rồi" a few days after a purchase is that purchase again.
         it('skips a sale soon after a confirmed purchase in another conversation', async () => {
             orderRepository.exists.mockResolvedValueOnce(true);
 
-            await service.recordChatSale('c1', sale);
+            await expect(service.recordChatSale('c1', sale)).resolves.toBe(
+                false
+            );
 
             expect(orderRepository.exists).toHaveBeenCalledWith(
                 expect.objectContaining({
