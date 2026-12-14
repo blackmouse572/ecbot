@@ -22,7 +22,7 @@ Remembered facts:
    address them. Never: today's booking time or party size, prices quoted,
    the current order, or anything you guessed rather than heard. Each item:
    - `action`: "add" a new fact; "update" a current fact that changed (give
-     its id as `fact_id` and the new text); "remove" a current fact the
+     its id as `fact_id` and the new text; `kind` only if it changed); "remove" a current fact the
      customer said no longer holds (give its id). Remove an allergy only when
      the customer says it is gone.
    - `kind`: ALLERGY_DIET, PREFERENCE, COMPANION, CONTACT or OTHER.
@@ -82,12 +82,19 @@ def check_fact_changes(
             known.add(_key(text))
             live += 1
             kept.append(
-                FactChange(action="add", kind=change.kind, text=text, message_index=index)
+                FactChange(
+                    action="add",
+                    kind=change.kind or "OTHER",
+                    text=text,
+                    message_index=index,
+                )
             )
             continue
         fact = current.get(change.fact_id)
         if fact is None or fact.locked or fact.id in touched:
             continue
+        if change.action == "update" and (not text or _key(text) in known):
+            continue  # empty, a restatement, or a copy of another fact
         touched.add(fact.id)
         if change.action == "remove":
             live -= 1
@@ -100,13 +107,13 @@ def check_fact_changes(
                     message_index=index,
                 )
             )
-        elif text:
+        else:
             known.add(_key(text))
             kept.append(
                 FactChange(
                     action="update",
                     fact_id=fact.id,
-                    kind=change.kind,
+                    kind=change.kind or fact.kind,
                     text=text,
                     message_index=index,
                 )

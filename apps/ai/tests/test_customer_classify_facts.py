@@ -97,6 +97,43 @@ async def test_update_and_remove_point_at_a_current_fact(async_client, answer):
     ]
 
 
+async def test_an_update_without_kind_keeps_the_current_kind(async_client, answer):
+    body = {
+        **BODY,
+        "current_facts": [
+            {"id": "f-nut", "kind": "ALLERGY_DIET", "text": "Dị ứng đậu phộng"},
+            {"id": "f-spicy", "kind": "PREFERENCE", "text": "Không ăn cay"},
+        ],
+    }
+    answer(FactChange(action="update", fact_id="f-nut", text="Dị ứng đậu phộng và hạt điều", message_index=0))
+
+    assert await _changes(async_client, body) == [
+        {
+            "action": "update",
+            "fact_id": "f-nut",
+            "kind": "ALLERGY_DIET",
+            "text": "Dị ứng đậu phộng và hạt điều",
+            "message_index": 0,
+        }
+    ]
+
+
+async def test_an_update_never_copies_another_fact_or_restates_itself(async_client, answer):
+    body = {
+        **BODY,
+        "current_facts": [
+            {"id": "f-nut", "kind": "ALLERGY_DIET", "text": "Dị ứng đậu phộng"},
+            {"id": "f-spicy", "kind": "PREFERENCE", "text": "Không ăn cay"},
+        ],
+    }
+    answer(
+        FactChange(action="update", fact_id="f-spicy", text="dị ứng  đậu phộng", message_index=2),
+        FactChange(action="update", fact_id="f-nut", text="Dị ứng đậu phộng", message_index=0),
+    )
+
+    assert await _changes(async_client, body) == []
+
+
 async def test_a_staff_fact_is_never_touched(async_client, answer):
     answer(
         FactChange(action="update", fact_id="f-staff", kind="COMPANION", text="Đi cùng bố", message_index=2),

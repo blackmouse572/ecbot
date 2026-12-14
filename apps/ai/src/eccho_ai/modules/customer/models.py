@@ -167,9 +167,10 @@ class FactChange(BaseModel):
     fact_id: str = Field(
         default="", description="update/remove: the id of the current fact."
     )
-    kind: FactKind = Field(
-        default="OTHER",
+    kind: FactKind | None = Field(
+        default=None,
         description=(
+            "add: required. update: only when the kind changed. "
             '"ALLERGY_DIET": allergy, diet, food they never eat. '
             '"PREFERENCE": taste, seating, size, style they like. '
             '"COMPANION": who they come with or buy for. '
@@ -199,7 +200,7 @@ class ClassifyResponse(BaseModel):
     )
     profile_summary: str = Field(
         default="",
-        description="One paragraph (~70 tokens) describing who this customer is and how staff talk to them.",
+        description="One paragraph (~50 tokens) describing who this customer is and how staff talk to them.",
     )
     marketing_signals: list[MarketingSignal] = Field(
         default_factory=list,
