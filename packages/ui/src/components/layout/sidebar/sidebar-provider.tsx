@@ -7,7 +7,10 @@ type SidebarProviderProps = PropsWithChildren<{
   defaultDesktopOpen?: boolean;
 }>;
 
-export const SidebarProvider = ({ children, defaultDesktopOpen = true }: SidebarProviderProps) => {
+export const SidebarProvider = ({
+  children,
+  defaultDesktopOpen = true,
+}: SidebarProviderProps) => {
   const [desktop, setDesktop] = useState(defaultDesktopOpen);
   const [mobile, setMobile] = useState(false);
 

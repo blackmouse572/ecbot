@@ -38,16 +38,22 @@ function extractReturnPolicy(text: string): string {
  * "what makes you different") into the questions that ask for them, so the
  * builder does not ask twice. Only empty answers are filled.
  */
-export function prefillFromText(profile: AgentProfile, text: string): AgentProfile {
+export function prefillFromText(
+  profile: AgentProfile,
+  text: string,
+): AgentProfile {
   let next = profile;
   if (!next.businessName.trim()) {
     const name = extractName(text);
     if (name) next = { ...next, businessName: name };
   }
-  const asksReturns = (PRESETS[next.businessType].facts as readonly FactId[]).includes("return_policy");
+  const asksReturns = (
+    PRESETS[next.businessType].facts as readonly FactId[]
+  ).includes("return_policy");
   if (asksReturns && !next.facts.return_policy?.trim()) {
     const policy = extractReturnPolicy(text);
-    if (policy) next = { ...next, facts: { ...next.facts, return_policy: policy } };
+    if (policy)
+      next = { ...next, facts: { ...next.facts, return_policy: policy } };
   }
   return next;
 }

@@ -3,28 +3,73 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
-  Questionnaire, QuestionnaireActions, QuestionnaireChoice, QuestionnaireChoices,
-  QuestionnaireError, QuestionnaireInput, QuestionnaireItem, QuestionnaireNext, QuestionnaireTitle,
+  Questionnaire,
+  QuestionnaireActions,
+  QuestionnaireChoice,
+  QuestionnaireChoices,
+  QuestionnaireError,
+  QuestionnaireInput,
+  QuestionnaireItem,
+  QuestionnaireNext,
+  QuestionnaireTitle,
 } from "./questionnaire";
 
-function Harness(props: { multiple?: boolean; required?: boolean; max?: number; disabled?: boolean; onSubmit?: () => void; text?: boolean; icon?: boolean }) {
-  const [value, setValue] = useState<string | string[]>(props.multiple ? [] : "");
+function Harness(props: {
+  multiple?: boolean;
+  required?: boolean;
+  max?: number;
+  disabled?: boolean;
+  onSubmit?: () => void;
+  text?: boolean;
+  icon?: boolean;
+}) {
+  const [value, setValue] = useState<string | string[]>(
+    props.multiple ? [] : "",
+  );
   return (
     <Questionnaire onSubmit={props.onSubmit ?? (() => {})}>
-      <QuestionnaireItem name="q" value={value} onValueChange={setValue} multiple={props.multiple} required={props.required} max={props.max} disabled={props.disabled}>
+      <QuestionnaireItem
+        name="q"
+        value={value}
+        onValueChange={setValue}
+        multiple={props.multiple}
+        required={props.required}
+        max={props.max}
+        disabled={props.disabled}
+      >
         <QuestionnaireTitle>Pick</QuestionnaireTitle>
         {props.text ? (
           <QuestionnaireInput aria-label="answer" />
         ) : (
           <QuestionnaireChoices shortcuts="numbers">
-            <QuestionnaireChoice value="a" label="Alpha" icon={props.icon ? <span data-testid="icon-a">*</span> : undefined} />
-            <QuestionnaireChoice value="b" label="Beta" icon={props.icon ? <span data-testid="icon-b">*</span> : undefined} />
-            <QuestionnaireChoice value="c" label="Gamma" icon={props.icon ? <span data-testid="icon-c">*</span> : undefined} />
+            <QuestionnaireChoice
+              value="a"
+              label="Alpha"
+              icon={
+                props.icon ? <span data-testid="icon-a">*</span> : undefined
+              }
+            />
+            <QuestionnaireChoice
+              value="b"
+              label="Beta"
+              icon={
+                props.icon ? <span data-testid="icon-b">*</span> : undefined
+              }
+            />
+            <QuestionnaireChoice
+              value="c"
+              label="Gamma"
+              icon={
+                props.icon ? <span data-testid="icon-c">*</span> : undefined
+              }
+            />
           </QuestionnaireChoices>
         )}
         <QuestionnaireError>Required</QuestionnaireError>
       </QuestionnaireItem>
-      <QuestionnaireActions><QuestionnaireNext>Next</QuestionnaireNext></QuestionnaireActions>
+      <QuestionnaireActions>
+        <QuestionnaireNext>Next</QuestionnaireNext>
+      </QuestionnaireActions>
       <output data-testid="value">{JSON.stringify(value)}</output>
     </Questionnaire>
   );
@@ -81,7 +126,9 @@ describe("Questionnaire", () => {
   it("does not render or validate a disabled item", async () => {
     const onSubmit = vi.fn();
     render(<Harness required disabled onSubmit={onSubmit} />);
-    expect(screen.queryByRole("group", { name: "Pick" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("group", { name: "Pick" }),
+    ).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(onSubmit).toHaveBeenCalledOnce();
   });

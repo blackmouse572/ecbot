@@ -1,16 +1,33 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
-  MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerViewport,
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerViewport,
 } from "./message-scroller";
 
 // The scrolling element is now Radix's ScrollArea viewport, not a plain div.
-const getViewport = (container: HTMLElement) => container.querySelector("[data-radix-scroll-area-viewport]") as HTMLElement;
+const getViewport = (container: HTMLElement) =>
+  container.querySelector("[data-radix-scroll-area-viewport]") as HTMLElement;
 
-function mockScrollMetrics(el: HTMLElement, metrics: { scrollTop: number; scrollHeight: number; clientHeight: number }) {
-  Object.defineProperty(el, "scrollTop", { value: metrics.scrollTop, writable: true, configurable: true });
-  Object.defineProperty(el, "scrollHeight", { value: metrics.scrollHeight, configurable: true });
-  Object.defineProperty(el, "clientHeight", { value: metrics.clientHeight, configurable: true });
+function mockScrollMetrics(
+  el: HTMLElement,
+  metrics: { scrollTop: number; scrollHeight: number; clientHeight: number },
+) {
+  Object.defineProperty(el, "scrollTop", {
+    value: metrics.scrollTop,
+    writable: true,
+    configurable: true,
+  });
+  Object.defineProperty(el, "scrollHeight", {
+    value: metrics.scrollHeight,
+    configurable: true,
+  });
+  Object.defineProperty(el, "clientHeight", {
+    value: metrics.clientHeight,
+    configurable: true,
+  });
 }
 
 describe("MessageScrollerViewport (Radix scroll area)", () => {
@@ -40,12 +57,20 @@ describe("MessageScrollerViewport (Radix scroll area)", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
 
     // Scroll away from the bottom.
-    mockScrollMetrics(viewport, { scrollTop: 0, scrollHeight: 1000, clientHeight: 500 });
+    mockScrollMetrics(viewport, {
+      scrollTop: 0,
+      scrollHeight: 1000,
+      clientHeight: 500,
+    });
     fireEvent.scroll(viewport);
     expect(screen.getByRole("button")).toBeInTheDocument();
 
     // Scroll back to the bottom.
-    mockScrollMetrics(viewport, { scrollTop: 500, scrollHeight: 1000, clientHeight: 500 });
+    mockScrollMetrics(viewport, {
+      scrollTop: 500,
+      scrollHeight: 1000,
+      clientHeight: 500,
+    });
     fireEvent.scroll(viewport);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
@@ -61,11 +86,19 @@ describe("MessageScrollerViewport (Radix scroll area)", () => {
     );
     const viewport = getViewport(container);
 
-    mockScrollMetrics(viewport, { scrollTop: 500, scrollHeight: 1000, clientHeight: 500 });
+    mockScrollMetrics(viewport, {
+      scrollTop: 500,
+      scrollHeight: 1000,
+      clientHeight: 500,
+    });
     fireEvent.scroll(viewport);
     expect(onReachTop).not.toHaveBeenCalled();
 
-    mockScrollMetrics(viewport, { scrollTop: 50, scrollHeight: 1000, clientHeight: 500 });
+    mockScrollMetrics(viewport, {
+      scrollTop: 50,
+      scrollHeight: 1000,
+      clientHeight: 500,
+    });
     fireEvent.scroll(viewport);
     expect(onReachTop).toHaveBeenCalledOnce();
   });

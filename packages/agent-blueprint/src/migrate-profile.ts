@@ -20,13 +20,16 @@ export function migrateProfile(profile: AgentProfile): AgentProfile {
   let facts = profile.facts;
   for (const { from, to } of RETIRED_FACTS) {
     const old = facts[from]?.trim();
-    if (asked.has(from) || !asked.has(to) || !old || facts[to]?.trim()) continue;
+    if (asked.has(from) || !asked.has(to) || !old || facts[to]?.trim())
+      continue;
     facts = { ...facts, [to]: old };
   }
   // Agents saved before #288 never saw the placed-orders question; give them
   // the default a new profile gets.
   const placedOrders =
-    profile.placedOrders ?? (getBusinessType(profile.businessType).personal ? undefined : "notify");
-  if (facts === profile.facts && placedOrders === profile.placedOrders) return profile;
+    profile.placedOrders ??
+    (getBusinessType(profile.businessType).personal ? undefined : "notify");
+  if (facts === profile.facts && placedOrders === profile.placedOrders)
+    return profile;
   return { ...profile, facts, ...(placedOrders ? { placedOrders } : {}) };
 }

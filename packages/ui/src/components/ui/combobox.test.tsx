@@ -22,9 +22,7 @@ function ModelPickerInModalDialog() {
         <Dialog.Content aria-describedby={undefined}>
           <Dialog.Title>Settings</Dialog.Title>
           <output data-testid="picked">{value}</output>
-          <output data-testid="dialog-state">
-            {open ? "open" : "closed"}
-          </output>
+          <output data-testid="dialog-state">{open ? "open" : "closed"}</output>
           <Combobox<string>
             items={MODELS}
             value={value}
@@ -32,7 +30,10 @@ function ModelPickerInModalDialog() {
             defaultOpen
             filter={() => true}
           >
-            <ComboboxInput placeholder="Search model" triggerLabel="Open models" />
+            <ComboboxInput
+              placeholder="Search model"
+              triggerLabel="Open models"
+            />
             <ComboboxContent>
               <ComboboxList>
                 {(model: string) => (
@@ -57,9 +58,7 @@ describe("Combobox", () => {
     // pointer-events: none on the body. The popup is portaled to the body, so
     // it inherits that lock: wheel and click hit-tests fall through to the
     // drawer and the list can neither be scrolled nor clicked.
-    await waitFor(() =>
-      expect(document.body.style.pointerEvents).toBe("none"),
-    );
+    await waitFor(() => expect(document.body.style.pointerEvents).toBe("none"));
     await screen.findByRole("listbox");
 
     const popup = document.querySelector<HTMLElement>(
