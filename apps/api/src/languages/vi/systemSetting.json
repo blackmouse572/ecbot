@@ -1,0 +1,11 @@
+{
+    "admin": {
+        "list": "Lấy cài đặt hệ thống thành công.",
+        "update": "Đã lưu cài đặt hệ thống.",
+        "reset": "Đã đặt lại cài đặt. Hệ thống dùng lại giá trị mặc định."
+    },
+    "error": {
+        "invalidModel": "Nhập mã model của OpenRouter, ví dụ z-ai/glm-5.3-flash.",
+        "invalidSeconds": "Nhập số giây từ {min} đến {max}."
+    }
+}

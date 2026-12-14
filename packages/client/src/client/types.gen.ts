@@ -4272,6 +4272,36 @@ export type MaintenanceRunRequestDto = {
     dryRun?: boolean;
 };
 
+export type SystemSettingResponseDto = {
+    key: 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
+    group: 'AI_MODEL' | 'AI_TIMEOUT';
+    type: 'MODEL' | 'SECONDS';
+    /**
+     * The saved value, or null when nothing is saved and the AI service uses its own env or default.
+     */
+    value: string | number | null;
+    source: 'DATABASE' | 'DEFAULT';
+    /**
+     * SECONDS only: smallest allowed value.
+     */
+    min?: number;
+    /**
+     * SECONDS only: largest allowed value.
+     */
+    max?: number;
+    /**
+     * When the saved value last changed.
+     */
+    updatedAt?: string;
+};
+
+export type SystemSettingUpdateRequestDto = {
+    /**
+     * A model id for MODEL settings, a number of seconds for SECONDS settings. Checked against the setting by the service.
+     */
+    value: string | number;
+};
+
 export type UserUpdateProfileRequestDto = {
     name: string;
     country: string;
@@ -24140,6 +24170,248 @@ export type MaintenanceAdminControllerRunV1Responses = {
 };
 
 export type MaintenanceAdminControllerRunV1Response = MaintenanceAdminControllerRunV1Responses[keyof MaintenanceAdminControllerRunV1Responses];
+
+export type SystemSettingAdminControllerListV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/system-settings';
+};
+
+export type SystemSettingAdminControllerListV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type SystemSettingAdminControllerListV1Error = SystemSettingAdminControllerListV1Errors[keyof SystemSettingAdminControllerListV1Errors];
+
+export type SystemSettingAdminControllerListV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: Array<SystemSettingResponseDto>;
+    };
+};
+
+export type SystemSettingAdminControllerListV1Response = SystemSettingAdminControllerListV1Responses[keyof SystemSettingAdminControllerListV1Responses];
+
+export type SystemSettingAdminControllerResetV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        key: 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
+    };
+    query?: never;
+    url: '/api/v1/admin/system-settings/{key}';
+};
+
+export type SystemSettingAdminControllerResetV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type SystemSettingAdminControllerResetV1Error = SystemSettingAdminControllerResetV1Errors[keyof SystemSettingAdminControllerResetV1Errors];
+
+export type SystemSettingAdminControllerResetV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: SystemSettingResponseDto;
+    };
+};
+
+export type SystemSettingAdminControllerResetV1Response = SystemSettingAdminControllerResetV1Responses[keyof SystemSettingAdminControllerResetV1Responses];
+
+export type SystemSettingAdminControllerUpdateV1Data = {
+    body: SystemSettingUpdateRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        key: 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
+    };
+    query?: never;
+    url: '/api/v1/admin/system-settings/{key}';
+};
+
+export type SystemSettingAdminControllerUpdateV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type SystemSettingAdminControllerUpdateV1Error = SystemSettingAdminControllerUpdateV1Errors[keyof SystemSettingAdminControllerUpdateV1Errors];
+
+export type SystemSettingAdminControllerUpdateV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: SystemSettingResponseDto;
+    };
+};
+
+export type SystemSettingAdminControllerUpdateV1Response = SystemSettingAdminControllerUpdateV1Responses[keyof SystemSettingAdminControllerUpdateV1Responses];
 
 export type UserSharedControllerProfileV1Data = {
     body?: never;
