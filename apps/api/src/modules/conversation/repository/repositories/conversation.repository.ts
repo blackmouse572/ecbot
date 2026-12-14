@@ -10,12 +10,30 @@ import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
 import { ENUM_CONVERSATION_STATUS } from '../../enums/conversation.enum';
 import { ENUM_MESSAGE_DIRECTION } from '../../enums/message.enum';
 import { IConversationCustomerSummary } from '../../interfaces/conversation.interface';
+import { IHandoffBrief } from '../../interfaces/handoff-brief.interface';
 import { ConversationEntity } from '../entities/conversation.entity';
 
 @Injectable()
 export class ConversationRepository extends DatabaseRepository<ConversationEntity> {
     constructor(em: EntityManager) {
         super(em, ConversationEntity);
+    }
+
+    /**
+     * Saves a handover brief while the handover is open, unless the stored
+     * one was written from newer messages: refresh jobs can finish out of
+     * order, and an older chat must not hide a question just sent. Returns
+     * whether it was saved.
+     */
+    async saveHandoffBrief(id: string, brief: IHandoffBrief): Promise<boolean> {
+        const rows = await this.em.execute(
+            `UPDATE "conversations" SET "handoff_brief" = ?::jsonb, "updated_at" = now()
+             WHERE "id" = ? AND "handoff_at" IS NOT NULL
+               AND ("handoff_brief" IS NULL OR coalesce("handoff_brief"->>'untilAt', '') <= ?)
+             RETURNING "id"`,
+            [JSON.stringify(brief), id, brief.untilAt]
+        );
+        return rows.length > 0;
     }
 
     /**

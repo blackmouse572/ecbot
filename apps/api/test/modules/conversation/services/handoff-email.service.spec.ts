@@ -131,4 +131,26 @@ describe('HandoffEmailService.send', () => {
             'handoff-email:workspace:ws-1',
         ]);
     });
+
+    it('carries the handover brief into the queued email', async () => {
+        const brief = {
+            needs: 'Change order HX-4821',
+            given: '',
+            promised: '',
+            unanswered: ['Can you add a card?'],
+            writtenAt: '2026-12-14T07:03:00.000Z',
+            untilAt: '2026-12-14T07:02:00.000Z',
+        };
+
+        await service.send(
+            'c-1',
+            'ws-1',
+            'tag:New order',
+            'en',
+            undefined,
+            brief
+        );
+
+        expect(enqueue.mock.calls[0][2].data.brief).toEqual(brief);
+    });
 });

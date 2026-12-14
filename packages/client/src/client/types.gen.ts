@@ -1584,10 +1584,14 @@ export type InboundEventTaskDto = {
 };
 
 export type ConversationMemoryTaskDto = {
-    jobName: 'summarize';
+    jobName: 'summarize' | 'handoff_brief';
     conversationId: string;
     fromMessageId?: string;
-    untilMessageId: string;
+    untilMessageId?: string;
+    email?: boolean;
+    workspaceId?: string;
+    reason?: string;
+    language?: string;
 };
 
 export type ReplyMissedTaskDto = {

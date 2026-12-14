@@ -14,4 +14,7 @@ export interface IHandoffBrief {
     unanswered: string[];
     /** When it was written (ISO). */
     writtenAt: string;
+    /** When the newest message it read was sent (ISO): a brief from older
+     *  messages never replaces it. */
+    untilAt: string;
 }

@@ -213,7 +213,7 @@ describe('MessageProcessorService, drops and skips', () => {
 
         await processor.process(baseEvent);
 
-        expect(briefs.queue).toHaveBeenCalledWith('conv-1');
+        expect(briefs.queue).toHaveBeenCalledWith('conv-1', expect.any(String));
     });
 
     it('writes no brief when staff simply took the chat over', async () => {

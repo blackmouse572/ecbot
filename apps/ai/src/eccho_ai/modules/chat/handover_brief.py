@@ -12,6 +12,8 @@ language the customer used.
 
 from __future__ import annotations
 
+import re
+
 from langchain_core.callbacks import get_usage_metadata_callback
 from pydantic import BaseModel, Field
 
@@ -31,6 +33,21 @@ _LANGUAGES = {
     "ms": "Malay",
     "km": "Khmer",
 }
+
+_LANGUAGE_CODE = re.compile(r"^[a-z]{2,3}(-[A-Za-z]{2,4})?$")
+
+
+def _language_name(code: str | None) -> str:
+    """The agent's language for the prompt: a name for the common ones, the
+    code itself for the rest (the model knows them all), Vietnamese if unset."""
+    if not code:
+        return "Vietnamese"
+    if code in _LANGUAGES:
+        return _LANGUAGES[code]
+    return (
+        f"the language with code {code}" if _LANGUAGE_CODE.match(code) else "Vietnamese"
+    )
+
 
 _PROMPT = """\
 A business assistant just handed a customer's chat to a staff member. Write \
@@ -87,7 +104,7 @@ async def write_brief(
     request: HandoverBriefRequest,
 ) -> tuple[HandoverBrief | None, TokenUsage | None]:
     """The brief (None when the call fails or finds nothing) and the tokens spent."""
-    language = _LANGUAGES.get(request.language or "", "Vietnamese")
+    language = _language_name(request.language)
     llm = build_chat_model(
         model_text_name=AppVars.CLASSIFIER_MODEL,
         temperature=0,

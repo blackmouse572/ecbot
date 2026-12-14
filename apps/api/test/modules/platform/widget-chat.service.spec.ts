@@ -96,6 +96,7 @@ function setup(overrides: Record<string, any> = {}) {
         memoryStub(messageRepository)
     );
 
+    const briefs = { queue: jest.fn().mockResolvedValue(undefined) };
     const service = new WidgetChatService(
         customerService as any,
         conversationService as any,
@@ -108,7 +109,8 @@ function setup(overrides: Record<string, any> = {}) {
         sessionService as any,
         customerMarketing as any,
         attribution as any,
-        meter as any
+        meter as any,
+        briefs as any
     );
 
     /** No meter at all — the public build, where metering is absent. */
@@ -129,6 +131,7 @@ function setup(overrides: Record<string, any> = {}) {
     return {
         service,
         unmetered,
+        briefs,
         meter,
         customerService,
         conversationService,
@@ -322,6 +325,26 @@ describe('WidgetChatService.handleTurn', () => {
         expect(messageRepository.upsertByExternalId).toHaveBeenCalled();
         expect(chatbotAIService.streamChat).not.toHaveBeenCalled();
         expect(messageRepository.insertPendingOutbound).not.toHaveBeenCalled();
+    });
+
+    it('refreshes the staff brief when a visitor writes while waiting for staff', async () => {
+        const { service, briefs } = setup({
+            conversation: { botEnabled: false, handoffAt: new Date() },
+        });
+
+        await service.handleTurn(res, turn);
+
+        expect(briefs.queue).toHaveBeenCalledWith('conv-1', 'msg-in');
+    });
+
+    it('writes no brief when staff simply took the widget chat over', async () => {
+        const { service, briefs } = setup({
+            conversation: { botEnabled: false },
+        });
+
+        await service.handleTurn(res, turn);
+
+        expect(briefs.queue).not.toHaveBeenCalled();
     });
 
     it('persists the visitor message but generates nothing when replies are paused on the channel', async () => {

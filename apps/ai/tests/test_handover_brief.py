@@ -115,3 +115,16 @@ async def test_an_empty_brief_counts_as_none(async_client, monkeypatch):
     ]
 
     assert data["brief"] is None
+
+
+async def test_any_agent_language_is_named_for_the_model(async_client, monkeypatch):
+    llm = _use(monkeypatch, HandoverBrief(needs="Changer la commande"))
+
+    resp = await async_client.post(
+        "/api/chat/handover-brief", json={**BODY, "language": "fr"}
+    )
+
+    assert resp.status_code == 200
+    system = llm.calls[0][0]["content"]
+    assert "the language with code fr" in system
+    assert "Vietnamese" not in system

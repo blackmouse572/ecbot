@@ -1,3 +1,4 @@
+import { randomUUID } from 'crypto';
 import { AccountTelegramChannelService } from '@app/modules/account/services/account-telegram-channel.service';
 import { isMarketingOptOutMessage } from '@app/modules/customer/utils/customer-marketing-opt-out.util';
 import { AccountEntity } from '@app/modules/account/repository/entities/account.entity';
@@ -431,7 +432,7 @@ export class MessageProcessorService implements OnModuleInit {
             if (conversation.handoffAt && !event.replayed) {
                 await this.moduleRef
                     .get(HandoffBriefService, { strict: false })
-                    ?.queue(conversation.id);
+                    ?.queue(conversation.id, inbound?.id ?? randomUUID());
             }
             return;
         }

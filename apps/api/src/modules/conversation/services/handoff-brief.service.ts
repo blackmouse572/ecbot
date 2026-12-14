@@ -13,7 +13,6 @@ import {
 } from '@app/modules/platform/constants/conversation-memory.constant';
 import { CloudTasksQueueClient } from '@app/worker/cloud-tasks-queue.client';
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { randomUUID } from 'crypto';
 import { HANDOFF_BRIEF_MESSAGES } from '../constants/handoff-brief.constant';
 import {
     ENUM_MESSAGE_AUTHOR,
@@ -56,9 +55,14 @@ export class HandoffBriefService {
         private readonly meter?: AiUsageMeter
     ) {}
 
-    /** Never throws: it runs next to a handover or a customer message. */
+    /**
+     * Never throws: it runs next to a handover or a customer message. `key`
+     * names the task (the customer message, or the handover time), so a
+     * repeated enqueue of the same moment is deduped by Cloud Tasks.
+     */
     async queue(
         conversationId: string,
+        key: string,
         email?: IHandoffBriefEmail
     ): Promise<void> {
         try {
@@ -66,7 +70,7 @@ export class HandoffBriefService {
                 CONVERSATION_MEMORY_QUEUE,
                 ENUM_CONVERSATION_MEMORY_PROCESS.HANDOFF_BRIEF,
                 { conversationId, ...(email ? { email: true, ...email } : {}) },
-                { taskName: `handoff-brief-${conversationId}-${randomUUID()}` }
+                { taskName: `handoff-brief-${conversationId}-${key}` }
             );
         } catch (err: unknown) {
             this.logger.warn(
@@ -151,11 +155,14 @@ export class HandoffBriefService {
         const brief: IHandoffBrief = {
             ...result.brief,
             writtenAt: new Date().toISOString(),
+            untilAt: (rows.at(-1)?.dateSent ?? new Date()).toISOString(),
         };
-        // Only while the handover is still open: a hand-back clears it.
-        await this.conversationRepository.updateEntity(
-            { id: conversationId, handoffAt: { $ne: null } } as any,
-            { handoffBrief: brief }
+        // Only while the handover is still open (a hand-back clears it), and
+        // never over a brief read from newer messages. The handover email
+        // still gets this one.
+        await this.conversationRepository.saveHandoffBrief(
+            conversationId,
+            brief
         );
         return brief;
     }

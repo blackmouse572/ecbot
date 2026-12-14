@@ -39,6 +39,7 @@ describe('HandoffBriefService', () => {
             direction: 'OUTBOUND',
             authorType: 'SYSTEM',
             text: '[Handled by staff] …',
+            dateSent: new Date('2026-12-14T07:02:00.000Z'),
         },
     ];
 
@@ -53,7 +54,7 @@ describe('HandoffBriefService', () => {
     beforeEach(() => {
         conversationRepository = {
             findOneById: jest.fn().mockResolvedValue(conversation),
-            updateEntity: jest.fn().mockResolvedValue({}),
+            saveHandoffBrief: jest.fn().mockResolvedValue(true),
         };
         messageRepository = { findNewest: jest.fn().mockResolvedValue(rows) };
         ai = {
@@ -100,11 +101,14 @@ describe('HandoffBriefService', () => {
                 { role: 'note', text: '[Handled by staff] …' },
             ],
         });
-        const [where, patch] =
-            conversationRepository.updateEntity.mock.calls[0];
-        expect(where).toEqual({ id: 'conv-1', handoffAt: { $ne: null } });
-        expect(patch.handoffBrief).toEqual(
-            expect.objectContaining({ ...brief, writtenAt: expect.any(String) })
+        expect(conversationRepository.saveHandoffBrief).toHaveBeenCalledWith(
+            'conv-1',
+            {
+                ...brief,
+                writtenAt: expect.any(String),
+                // From the newest message it read, so an older job never wins.
+                untilAt: '2026-12-14T07:02:00.000Z',
+            }
         );
         expect(email.send).toHaveBeenCalledWith(
             'conv-1',
@@ -127,7 +131,7 @@ describe('HandoffBriefService', () => {
 
         await service.handle(job);
 
-        expect(conversationRepository.updateEntity).not.toHaveBeenCalled();
+        expect(conversationRepository.saveHandoffBrief).not.toHaveBeenCalled();
         expect(email.send).toHaveBeenCalledWith(
             'conv-1',
             'ws-1',
@@ -141,7 +145,7 @@ describe('HandoffBriefService', () => {
     it('refreshes the brief without an email while the customer waits', async () => {
         await service.handle({ conversationId: 'conv-1' });
 
-        expect(conversationRepository.updateEntity).toHaveBeenCalled();
+        expect(conversationRepository.saveHandoffBrief).toHaveBeenCalled();
         expect(email.send).not.toHaveBeenCalled();
     });
 
@@ -166,7 +170,7 @@ describe('HandoffBriefService', () => {
     });
 
     it('queues the job on the memory queue', async () => {
-        await service.queue('conv-1', {
+        await service.queue('conv-1', 'msg-9', {
             workspaceId: 'ws-1',
             reason: 'tag_trigger',
             language: 'vi',
@@ -182,16 +186,15 @@ describe('HandoffBriefService', () => {
                 reason: 'tag_trigger',
                 language: 'vi',
             },
-            expect.objectContaining({
-                taskName: expect.stringMatching(/^handoff-brief-conv-1-/),
-            })
+            // Named by the moment it covers, so Cloud Tasks dedupes repeats.
+            { taskName: 'handoff-brief-conv-1-msg-9' }
         );
     });
 
     it('emails at once when the job cannot be queued', async () => {
         tasks.enqueue.mockRejectedValue(new Error('queue down'));
 
-        await service.queue('conv-1', {
+        await service.queue('conv-1', 'h1', {
             workspaceId: 'ws-1',
             reason: 'tag_trigger',
         });

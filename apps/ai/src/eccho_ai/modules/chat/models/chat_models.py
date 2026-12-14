@@ -99,6 +99,6 @@ class HandoverMessage(BaseModel):
 
 
 class HandoverBriefRequest(BaseModel):
-    language: Optional[str] = Field(default=None, description="Staff language: the agent's primary language code (vi, en, id, ms).")
+    language: Optional[str] = Field(default=None, description="Staff language: the agent's primary language code (any chatbot language, e.g. vi, en, fr). Unset means Vietnamese.")
     reason: Optional[str] = Field(default=None, description="Why the chat was handed over.")
     messages: list[HandoverMessage] = Field(..., description="The chat's newest messages, oldest first.")

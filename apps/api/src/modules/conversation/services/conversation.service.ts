@@ -783,8 +783,9 @@ export class ConversationService implements IConversationService {
                 botEnabled: false,
                 handoffAt: new Date(),
                 handoffReason: reason,
-                // A new handover gets its own brief.
-                handoffBrief: null,
+                // A new handover gets its own brief. A repeat trigger keeps
+                // the one staff read until the refresh replaces it.
+                ...(firstEpisode ? { handoffBrief: null } : {}),
             }
         );
 
@@ -824,9 +825,12 @@ export class ConversationService implements IConversationService {
             language
         );
         // And email the owner and whoever can see conversations, once the
-        // brief staff read instead of the whole chat is written (queued: the
-        // customer's handoff reply must not wait on it; never rejects).
-        await this.briefs?.queue(conversation.id, {
+        // brief staff read instead of the whole chat is written. Only the
+        // enqueue is awaited (Cloud Run throttles work left after the
+        // response); it never rejects.
+        const handoffAt =
+            (updated as ConversationEntity).handoffAt ?? new Date();
+        await this.briefs?.queue(conversation.id, `h${handoffAt.getTime()}`, {
             workspaceId,
             reason,
             language,
