@@ -1,6 +1,5 @@
 import { HANDOFF_REASON_CODES } from "./constants";
-
-type Translate = (key: string) => string;
+import type { Translate } from "./sender-label";
 
 /** A handoff reason in words: known codes get their label, anything else
  *  (a reason the bot wrote itself) is shown as written. */

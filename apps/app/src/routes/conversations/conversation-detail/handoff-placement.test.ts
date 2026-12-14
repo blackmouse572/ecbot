@@ -35,6 +35,17 @@ describe("unansweredMessages", () => {
     expect(unansweredMessages(messages).map((m) => m.id)).toEqual(["c", "d"]);
   });
 
+  it("still counts them after a reply that failed to send", () => {
+    const messages = [
+      msg("a", "INBOUND", 50),
+      msg("b", "OUTBOUND", 58),
+      msg("c", "INBOUND", 59),
+      { ...msg("d", "OUTBOUND", 59), status: "FAILED" },
+    ];
+
+    expect(unansweredMessages(messages).map((m) => m.id)).toEqual(["c"]);
+  });
+
   it("is empty once we replied last", () => {
     expect(
       unansweredMessages([msg("a", "INBOUND", 50), msg("b", "OUTBOUND", 58)]),

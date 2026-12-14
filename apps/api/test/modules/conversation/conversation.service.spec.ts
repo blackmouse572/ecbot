@@ -1470,6 +1470,32 @@ describe('ConversationService', () => {
     });
 
     describe('mapGet', () => {
+        it('returns the staff brief in the conversation, not in the inbox list', () => {
+            const handoffBrief = {
+                needs: 'Đổi đơn',
+                given: '',
+                promised: '',
+                unanswered: [],
+                writtenAt: '2026-12-14T07:03:00.000Z',
+                untilAt: '2026-12-14T07:02:00.000Z',
+            };
+            const entity = {
+                id: 'conv-1',
+                senderId: 'sender-1',
+                status: ENUM_CONVERSATION_STATUS.OPEN,
+                fallbackCount: 0,
+                handoffAt: new Date(),
+                handoffBrief,
+            };
+
+            expect(service.mapGet(entity as any).handoffBrief).toEqual(
+                handoffBrief
+            );
+            expect(
+                service.mapList([entity as any])[0].handoffBrief
+            ).toBeUndefined();
+        });
+
         it('should transform a ConversationEntity to ConversationGetResponseDto', () => {
             const lastMessageAt = new Date('2026-01-02T03:04:05Z');
             const entity = {

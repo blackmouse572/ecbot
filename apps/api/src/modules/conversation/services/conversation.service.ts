@@ -704,6 +704,9 @@ export class ConversationService implements IConversationService {
         return conversations.map(c => {
             const dto = this.toDto(c);
             dto.unreadCount = unreadCounts?.get(c.id) ?? 0;
+            // The staff brief is read in the conversation only; the polled
+            // inbox list leaves it out.
+            dto.handoffBrief = undefined;
             return dto;
         });
     }

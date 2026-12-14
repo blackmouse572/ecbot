@@ -1,4 +1,7 @@
-type Translate = (key: string, options?: Record<string, unknown>) => string;
+export type Translate = (
+  key: string,
+  options?: Record<string, unknown>,
+) => string;
 
 type SenderFields = {
   senderId: string;
