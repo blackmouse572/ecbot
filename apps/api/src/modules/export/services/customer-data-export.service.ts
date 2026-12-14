@@ -84,6 +84,15 @@ export class CustomerDataExportService {
                 firedAt: f.firedAt,
                 cancelledAt: f.cancelledAt,
             })),
+            facts: data.facts.map(f => ({
+                id: f.id,
+                customerId: refId(f.customer),
+                kind: f.kind,
+                text: f.text,
+                source: f.source,
+                createdAt: f.createdAt,
+                deletedAt: f.deletedAt,
+            })),
             toolInvocations: data.toolInvocations.map(t => ({
                 id: t.id,
                 conversationId: t.conversationId,

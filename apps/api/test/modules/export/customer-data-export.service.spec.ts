@@ -81,6 +81,16 @@ describe('CustomerDataExportService', () => {
                 createdAt: new Date('2026-01-02T00:00:00Z'),
             },
         ],
+        facts: [
+            {
+                id: 'fact-1',
+                customer: { id: 'cust-1' },
+                kind: 'ALLERGY_DIET',
+                text: 'Dị ứng đậu phộng',
+                source: 'CLASSIFIER',
+                createdAt: new Date('2026-01-05T00:00:00Z'),
+            },
+        ],
         activities: [
             {
                 id: 'act-1',
@@ -157,6 +167,22 @@ describe('CustomerDataExportService', () => {
                 label: undefined,
                 payload: { count: 1, sources: [{ id: 'k-1', title: 'FAQ' }] },
                 createdAt: new Date('2026-01-02T00:00:01Z'),
+            },
+        ]);
+    });
+
+    it('includes what the shop remembers about the customer', async () => {
+        const result = await service.export('cust-1', 'ws-1');
+
+        expect(result.facts).toEqual([
+            {
+                id: 'fact-1',
+                customerId: 'cust-1',
+                kind: 'ALLERGY_DIET',
+                text: 'Dị ứng đậu phộng',
+                source: 'CLASSIFIER',
+                createdAt: new Date('2026-01-05T00:00:00Z'),
+                deletedAt: undefined,
             },
         ]);
     });
