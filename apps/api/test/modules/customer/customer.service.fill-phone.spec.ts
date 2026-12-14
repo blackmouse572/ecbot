@@ -6,7 +6,7 @@ describe('CustomerService.fillPhoneIfEmpty', () => {
     let service: CustomerService;
     const customerRepository = {
         findOneById: jest.fn(),
-        updateEntity: jest.fn(),
+        updateRaw: jest.fn(),
     };
 
     beforeEach(() => {
@@ -16,13 +16,7 @@ describe('CustomerService.fillPhoneIfEmpty', () => {
             { updateEntity: jest.fn() } as any,
             { get: jest.fn() } as any
         );
-        customerRepository.updateEntity.mockImplementation(
-            async (_where, patch) => ({
-                id: 'cust-1',
-                workspace: { id: 'ws-1' },
-                ...patch,
-            })
-        );
+        customerRepository.updateRaw.mockResolvedValue(1);
     });
 
     it('saves the phone and runs the duplicate check when none is saved', async () => {
@@ -37,9 +31,9 @@ describe('CustomerService.fillPhoneIfEmpty', () => {
             service.fillPhoneIfEmpty('cust-1', '0706601021')
         ).resolves.toBe(true);
 
-        expect(customerRepository.updateEntity).toHaveBeenCalledWith(
-            { id: 'cust-1' },
-            { phone: '0706601021' }
+        expect(customerRepository.updateRaw).toHaveBeenCalledWith(
+            { id: 'cust-1', $or: [{ phone: null }, { phone: '' }] },
+            { phone: '0706601021', updatedAt: expect.any(Date) }
         );
         expect(hook).toHaveBeenCalledWith(
             'cust-1',
@@ -60,7 +54,24 @@ describe('CustomerService.fillPhoneIfEmpty', () => {
             service.fillPhoneIfEmpty('cust-1', '0706601021')
         ).resolves.toBe(false);
 
-        expect(customerRepository.updateEntity).not.toHaveBeenCalled();
+        expect(customerRepository.updateRaw).not.toHaveBeenCalled();
+    });
+
+    // Staff (or another classify run) saved a phone after the read.
+    it('keeps a phone saved between the read and the write', async () => {
+        customerRepository.findOneById.mockResolvedValue({
+            id: 'cust-1',
+            workspace: { id: 'ws-1' },
+            phone: null,
+        });
+        customerRepository.updateRaw.mockResolvedValue(0);
+        const hook = jest.spyOn(service as any, '_onContactFieldChanged');
+
+        await expect(
+            service.fillPhoneIfEmpty('cust-1', '0706601021')
+        ).resolves.toBe(false);
+
+        expect(hook).not.toHaveBeenCalled();
     });
 
     it('does nothing for a missing customer or an empty phone', async () => {
@@ -72,6 +83,6 @@ describe('CustomerService.fillPhoneIfEmpty', () => {
         await expect(service.fillPhoneIfEmpty('cust-1', '')).resolves.toBe(
             false
         );
-        expect(customerRepository.updateEntity).not.toHaveBeenCalled();
+        expect(customerRepository.updateRaw).not.toHaveBeenCalled();
     });
 });

@@ -385,7 +385,22 @@ export class CustomerService implements ICustomerService {
         if (!phone) return false;
         const customer = await this.customerRepository.findOneById(customerId);
         if (!customer || customer.phone) return false;
-        await this.update(customerId, { phone });
+        // The empty check sits in the UPDATE itself, so a phone staff or
+        // another task saved in between is never replaced.
+        const updated = await this.customerRepository.updateRaw(
+            { id: customerId, $or: [{ phone: null }, { phone: '' }] },
+            // A native update skips onUpdate hooks, so stamp it here.
+            { phone, updatedAt: new Date() }
+        );
+        if (!updated) return false;
+        const workspaceId =
+            (customer.workspace as any)?.id ?? (customer.workspace as any);
+        await this._onContactFieldChanged(
+            customerId,
+            'phone',
+            phone,
+            workspaceId
+        );
         return true;
     }
 
