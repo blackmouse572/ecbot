@@ -24,6 +24,8 @@ import { WorkspaceAdminController } from '@app/modules/workspace/controllers/wor
 import { Module } from '@nestjs/common';
 import { MaintenanceAdminController } from 'src/modules/maintenance/controllers/maintenance.admin.controller';
 import { MaintenanceModule } from 'src/modules/maintenance/maintenance.module';
+import { SystemSettingAdminController } from 'src/modules/system-setting/controllers/system-setting.admin.controller';
+import { SystemSettingModule } from 'src/modules/system-setting/system-setting.module';
 import { ActivityModule } from 'src/modules/activity/activity.module';
 import { ActivityAdminGlobalController } from 'src/modules/activity/controllers/activity.admin-global.controller';
 import { ActivityAdminController } from 'src/modules/activity/controllers/activity.admin.controller';
@@ -76,6 +78,7 @@ import { CloudTasksQueueModule } from 'src/worker/cloud-tasks-queue.module';
         ChatbotSkillAdminController,
         KnowledgeItemAdminController,
         MaintenanceAdminController,
+        SystemSettingAdminController,
     ],
     providers: [],
     exports: [],
@@ -104,6 +107,7 @@ import { CloudTasksQueueModule } from 'src/worker/cloud-tasks-queue.module';
         CloudTasksQueueModule,
         PlatformModule,
         MaintenanceModule,
+        SystemSettingModule,
     ],
 })
 export class RoutesAdminModule {}

@@ -30,8 +30,5 @@
             "duplicate": "Đã có nhóm hàng trùng tên.",
             "imageKeyInvalid": "Ảnh này không được tải lên cho nhóm hàng này."
         }
-    },
-    "system": {
-        "draft": "Đã ghi lại đơn để nhân viên xác nhận."
     }
 }

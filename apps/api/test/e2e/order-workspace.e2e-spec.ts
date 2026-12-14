@@ -1,7 +1,4 @@
-import { EntityManager, RequestContext } from '@mikro-orm/postgresql';
-import request from 'supertest';
-import { ENUM_API_KEY_TYPE } from '@app/modules/api-key/enums/api-key.enum';
-import { ApiKeyService } from '@app/modules/api-key/services/api-key.service';
+import { EntityManager } from '@mikro-orm/postgresql';
 import { CustomerMarketingStateEntity } from '@app/modules/customer/repository/entities/customer-marketing-state.entity';
 import { CustomerEntity } from '@app/modules/customer/repository/entities/customer.entity';
 import { WorkspaceEntity } from '@app/modules/workspace/repository/entities/workspace.entity';
@@ -399,48 +396,5 @@ describe('E2E — workspace orders and product groups', () => {
             .set(...auth(ownerToken))
             .send({ rows: rows.slice(0, 2) });
         expect(again.body.data).toMatchObject({ orders: 0, skipped: 1 });
-    });
-
-    it('lets the bot note a chat order as a pending draft, replaced on the next note', async () => {
-        // The bot calls with a SYSTEM key; mint one for this run.
-        const system = await RequestContext.create(
-            ctx.app.get(EntityManager).fork(),
-            () =>
-                ctx.app.get(ApiKeyService).create({
-                    name: `e2e-system-${Date.now()}`,
-                    type: ENUM_API_KEY_TYPE.SYSTEM,
-                } as any)
-        );
-        const draftUrl = `${ctx.base}/system/customers/${customerId}/orders/draft`;
-        const asBot = () =>
-            request(ctx.app.getHttpServer())
-                .post(draftUrl)
-                .set('x-api-key', `${system.key}:${system.secret}`);
-        const conversationId = '0b8f6f0e-6c1a-4d5e-9c43-2a7f3f1d9b11';
-
-        const denied = await http(ctx.app)
-            .post(draftUrl)
-            .send({ items: [{ name: 'Serum', quantity: 1 }] });
-        // A DEFAULT key is refused by the key type guard.
-        expect(denied.status).toBeGreaterThanOrEqual(400);
-        expect(denied.status).toBeLessThan(500);
-
-        const first = await asBot().send({
-            conversationId,
-            items: [{ name: 'Serum B5 30ml', quantity: 1, unitPrice: 150000 }],
-        });
-        expect(first.status).toBe(201);
-        expect(first.body.data.status).toBe('PENDING');
-        expect(first.body.data.source).toBe('CHAT');
-        expect(first.body.data.items[0].productGroupName).toBe('Serum');
-
-        const second = await asBot().send({
-            conversationId,
-            items: [{ name: 'Serum B5 30ml', quantity: 2, unitPrice: 150000 }],
-            note: 'Giao sau 18h',
-        });
-        expect(second.body.data.id).toBe(first.body.data.id);
-        expect(second.body.data.total).toBe(300000);
-        expect(second.body.data.note).toBe('Giao sau 18h');
     });
 });

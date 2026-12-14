@@ -41,6 +41,7 @@ describe("Changelog", () => {
     const dialog = screen.getByRole("dialog", { name: "What's new" });
     expect(dialog).toHaveTextContent(newest.text.en.title);
     expect(
+      // Two entries can share a page, so their links share a name.
       screen.getAllByRole("link", { name: linked.text.en.link })[0],
     ).toHaveAttribute("href", `/kunmart/${linked.route}`);
 
@@ -69,6 +70,7 @@ describe("Changelog", () => {
     renderMoment("/settings/profile");
 
     expect(
+      // Two entries can share a page, so their links share a name.
       screen.getAllByRole("link", { name: linked.text.en.link })[0],
     ).toHaveAttribute("href", `/last-shop/${linked.route}`);
   });

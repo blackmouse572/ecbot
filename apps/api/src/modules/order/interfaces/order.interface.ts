@@ -55,14 +55,6 @@ export interface IOrderCreateOptions {
     refreshCycles?: boolean;
 }
 
-/** An order the bot noted in chat, as the AI service sends it. */
-export interface IOrderChatDraft {
-    items: IOrderItemInput[];
-    total?: number;
-    note?: string;
-    conversationId?: string;
-}
-
 /** A sale the classifier read from the chat itself. */
 export interface IOrderChatSale {
     conversationId: string;
