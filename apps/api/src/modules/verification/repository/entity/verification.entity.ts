@@ -26,7 +26,7 @@ export class VerificationEntity extends DatabaseEntityBase {
     @Enum(() => ENUM_VERIFICATION_TYPE)
     type: ENUM_VERIFICATION_TYPE;
 
-    @Property({ type: 'varchar', length: 255 })
+    @Property({ type: 'varchar', length: 255, hidden: true })
     otp: string;
 
     @Property({ type: 'timestamptz' })

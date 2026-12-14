@@ -18,7 +18,7 @@ export class NotificationPushSubscriptionEntity extends DatabaseEntityBase {
     @Property({ type: 'varchar', length: 255 })
     p256dh: string;
 
-    @Property({ type: 'varchar', length: 255 })
+    @Property({ type: 'varchar', length: 255, hidden: true })
     auth: string;
 
     @Property({ type: 'varchar', length: 500, nullable: true })

@@ -22,7 +22,7 @@ export class Proxy extends DatabaseEntityBase {
     @Property({ type: 'varchar', length: 255, nullable: true })
     username?: string;
 
-    @Property({ type: 'varchar', length: 255, nullable: true })
+    @Property({ type: 'varchar', length: 255, nullable: true, hidden: true })
     password?: string;
 
     @ManyToOne(() => UserEntity, { nullable: true })

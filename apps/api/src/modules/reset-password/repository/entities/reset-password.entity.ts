@@ -24,10 +24,10 @@ export class ResetPasswordEntity extends DatabaseEntityBase {
     @Property({ type: 'varchar', length: 255 })
     to: string;
 
-    @Property({ type: 'varchar', length: 6 })
+    @Property({ type: 'varchar', length: 6, hidden: true })
     otp: string;
 
-    @Property({ type: 'varchar', length: 20, unique: true })
+    @Property({ type: 'varchar', length: 20, unique: true, hidden: true })
     token: string;
 
     @Enum(() => ENUM_RESET_PASSWORD_TYPE)

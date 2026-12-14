@@ -37,7 +37,7 @@ export class InvitationEntity extends DatabaseEntityBase {
     // payload — inherently longer than 255 chars once a roleId is included, so
     // this is `text`, not a bounded varchar (the earlier varchar(255) overflowed
     // on insert). Still unique: it is the lookup key in findOneByToken.
-    @Property({ type: 'text', unique: true })
+    @Property({ type: 'text', unique: true, hidden: true })
     token: string;
 
     @Property({ type: 'timestamptz' })

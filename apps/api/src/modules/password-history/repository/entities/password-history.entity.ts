@@ -18,7 +18,7 @@ export class PasswordHistoryEntity extends DatabaseEntityBase {
     @ManyToOne(() => UserEntity)
     user: UserEntity;
 
-    @Property({ type: 'varchar', length: 255 })
+    @Property({ type: 'varchar', length: 255, hidden: true })
     password: string;
 
     @Enum(() => ENUM_PASSWORD_HISTORY_TYPE)
