@@ -27,6 +27,7 @@ export function CustomerFactWorkspaceListDoc(): MethodDecorator {
         DocAuth({ xApiKey: true, jwtAccessToken: true }),
         DocResponse<CustomerFactGetResponseDto>('customer.fact.list', {
             dto: CustomerFactGetResponseDto,
+            isArray: true,
         })
     );
 }

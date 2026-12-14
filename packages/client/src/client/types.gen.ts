@@ -7451,7 +7451,6 @@ export type CustomerFactGetResponseDto = {
      * The customer message the AI learned this from.
      */
     sourceMessageId?: string | null;
-    sourceConversationId?: string | null;
 };
 
 export type CustomerFactCreateRequestDto = {
@@ -37703,7 +37702,7 @@ export type CustomerFactWorkspaceControllerListV1Responses = {
     200: ResponseDto & {
         message?: unknown;
         statusCode?: number;
-        data?: CustomerFactGetResponseDto;
+        data?: Array<CustomerFactGetResponseDto>;
     };
 };
 

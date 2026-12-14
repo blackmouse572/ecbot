@@ -39,8 +39,4 @@ export class CustomerFactGetResponseDto {
         description: 'The customer message the AI learned this from.',
     })
     sourceMessageId?: string | null;
-
-    @Expose()
-    @ApiProperty({ type: String, required: false, nullable: true })
-    sourceConversationId?: string | null;
 }

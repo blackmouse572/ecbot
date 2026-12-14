@@ -6,6 +6,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const api = vi.hoisted(() => ({
   facts: [] as unknown[],
   remove: vi.fn(),
+  create: vi.fn(),
+  update: vi.fn(),
   prompt: vi.fn(),
   canEdit: true,
 }));
@@ -18,8 +20,8 @@ vi.mock("@/hooks/api/customer-facts", () => ({
     refetch: vi.fn(),
   }),
   useDeleteCustomerFact: () => ({ mutateAsync: api.remove }),
-  useCreateCustomerFact: () => ({ mutateAsync: vi.fn(), isPending: false }),
-  useUpdateCustomerFact: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useCreateCustomerFact: () => ({ mutateAsync: api.create, isPending: false }),
+  useUpdateCustomerFact: () => ({ mutateAsync: api.update, isPending: false }),
 }));
 vi.mock("@repo/auth", () => ({
   useAbility: () => ({ can: () => api.canEdit }),
@@ -68,7 +70,6 @@ const fact = (id: string, over: Record<string, unknown> = {}) => ({
   createdAt: recent,
   updatedAt: recent,
   sourceMessageId: null,
-  sourceConversationId: null,
   ...over,
 });
 
@@ -76,6 +77,8 @@ describe("FactsSection", () => {
   beforeEach(async () => {
     await i18n.changeLanguage("vi");
     api.remove.mockReset();
+    api.create.mockReset();
+    api.update.mockReset();
     api.prompt.mockReset();
     api.canEdit = true;
   });
@@ -108,17 +111,17 @@ describe("FactsSection", () => {
     expect(screen.getByText("3/10")).toBeTruthy();
   });
 
-  it("links to the message only when it is in the open conversation", async () => {
+  it("links to the message only when it is loaded in the thread", async () => {
     api.facts = [
-      fact("here", { sourceMessageId: "m1", sourceConversationId: "conv-1" }),
-      fact("there", { sourceMessageId: "m2", sourceConversationId: "conv-2" }),
+      fact("here", { sourceMessageId: "m1" }),
+      fact("older", { sourceMessageId: "m2" }),
     ];
     const onViewMessage = vi.fn();
     render(
       <FactsSection
         customerId="c1"
-        conversationId="conv-1"
         onViewMessage={onViewMessage}
+        hasMessage={(id) => id === "m1"}
       />,
     );
 
@@ -163,5 +166,47 @@ describe("FactsSection", () => {
 
     expect(screen.queryByText("Xóa")).toBeNull();
     expect(screen.queryByLabelText("Thêm ghi nhớ")).toBeNull();
+  });
+
+  it("adds a fact with the kind picked and the text trimmed", async () => {
+    api.facts = [];
+    api.create.mockResolvedValue({});
+    render(<FactsSection customerId="c1" />);
+    const user = userEvent.setup();
+
+    await user.click(screen.getByLabelText("Thêm ghi nhớ"));
+    await user.type(
+      await screen.findByRole("textbox", { name: "Nội dung" }),
+      "  Con bị dị ứng đậu phộng  ",
+    );
+    await user.click(screen.getByRole("button", { name: "Lưu" }));
+
+    await waitFor(() =>
+      expect(api.create).toHaveBeenCalledWith({
+        kind: "PREFERENCE",
+        text: "Con bị dị ứng đậu phộng",
+      }),
+    );
+  });
+
+  it("saves an edit against the fact's id", async () => {
+    api.facts = [fact("f1", { kind: "COMPANION", text: "Hay đi cùng mẹ" })];
+    api.update.mockResolvedValue({});
+    render(<FactsSection customerId="c1" />);
+    const user = userEvent.setup();
+
+    await user.click(screen.getByText("Chỉnh sửa"));
+    const text = await screen.findByRole("textbox", { name: "Nội dung" });
+    await user.clear(text);
+    await user.type(text, "Hay đi cùng ông bà");
+    await user.click(screen.getByRole("button", { name: "Lưu" }));
+
+    await waitFor(() =>
+      expect(api.update).toHaveBeenCalledWith({
+        factId: "f1",
+        kind: "COMPANION",
+        text: "Hay đi cùng ông bà",
+      }),
+    );
   });
 });

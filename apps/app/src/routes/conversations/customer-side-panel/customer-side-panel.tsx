@@ -53,6 +53,8 @@ interface Props {
   isOpen?: boolean;
   onToggle?: () => void;
   onViewMessage?: (messageId: string) => void;
+  // Whether a message is loaded in the thread, so it can be scrolled to.
+  hasMessage?: (messageId: string) => boolean;
   // The reminder the operator picked from a message's bell.
   focusFollowup?: FollowupHighlight;
   // Small screens: the panel is a full screen stacked over the thread, so it
@@ -71,6 +73,7 @@ export function CustomerSidePanel({
   isOpen = true,
   onToggle,
   onViewMessage,
+  hasMessage,
   focusFollowup,
   onBack,
   inSheet = false,
@@ -252,8 +255,8 @@ export function CustomerSidePanel({
           <div className="border-ui-border-base border-t px-4 py-4">
             <FactsSection
               customerId={customerId}
-              conversationId={conversationId}
               onViewMessage={onViewMessage}
+              hasMessage={hasMessage}
             />
           </div>
 

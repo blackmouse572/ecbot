@@ -11,7 +11,7 @@ import { Form } from "@repo/ui/common-components";
 import { useEffect, type FC } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { FACT_KINDS, FACT_TEXT_MAX, type FactKind } from "./constants";
+import { FACT_KINDS, FACT_TEXT_MAX } from "./constants";
 import { factFormSchema, type FactFormData } from "./schemas";
 
 type Props = {
@@ -52,7 +52,7 @@ export const FactDrawer: FC<Props> = ({
   }, [open, fact, form]);
 
   const handleSubmit = form.handleSubmit(async (data) => {
-    const body = { kind: data.kind as FactKind, text: data.text.trim() };
+    const body = { kind: data.kind, text: data.text.trim() };
     try {
       if (fact) {
         await update.mutateAsync({ factId: fact.id, ...body });

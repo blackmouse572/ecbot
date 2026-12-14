@@ -16,9 +16,9 @@ import { FactRow } from "./fact-row";
 
 type Props = {
   customerId: string;
-  // The open conversation: facts learned from its messages link to them.
-  conversationId?: string;
+  // A fact whose message is loaded in the open thread links to it.
   onViewMessage?: (messageId: string) => void;
+  hasMessage?: (messageId: string) => boolean;
 };
 
 const KEY = "conversations.customer.panel.facts";
@@ -28,8 +28,8 @@ type Editing = { fact?: CustomerFactGetResponseDto } | null;
 /** "Ghi nhớ": lasting facts the bot uses when it replies to this customer. */
 export const FactsSection: FC<Props> = ({
   customerId,
-  conversationId,
   onViewMessage,
+  hasMessage,
 }) => {
   const { t } = useTranslation();
   const prompt = usePrompt();
@@ -68,10 +68,7 @@ export const FactsSection: FC<Props> = ({
 
   const viewMessageFor = (fact: CustomerFactGetResponseDto) => {
     const messageId = fact.sourceMessageId;
-    return onViewMessage &&
-      messageId &&
-      conversationId &&
-      fact.sourceConversationId === conversationId
+    return onViewMessage && messageId && hasMessage?.(messageId)
       ? () => onViewMessage(messageId)
       : undefined;
   };

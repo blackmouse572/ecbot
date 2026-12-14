@@ -125,6 +125,12 @@ export function ConversationDetail() {
     }, 1500);
   }, []);
 
+  // Only a loaded message can be scrolled to.
+  const hasMessage = useCallback(
+    (messageId: string) => messages.some((m) => m.id === messageId),
+    [messages],
+  );
+
   // A message's bell: open the customer panel and ring that reminder.
   const [followupHighlight, setFollowupHighlight] =
     useState<FollowupHighlight>();
@@ -323,6 +329,7 @@ export function ConversationDetail() {
       isOpen={sidebarOpen}
       onToggle={toggleSidebar}
       onViewMessage={scrollToMessage}
+      hasMessage={hasMessage}
       focusFollowup={followupHighlight}
       onCustomerErased={leaveErasedConversation}
     />
@@ -343,6 +350,7 @@ export function ConversationDetail() {
             inSheet
             focusFollowup={followupHighlight}
             onCustomerErased={leaveErasedConversation}
+            hasMessage={hasMessage}
             onViewMessage={(messageId) => {
               pendingScrollRef.current = messageId;
               toggleSidebar();

@@ -54,10 +54,6 @@ function makeHarness(rows: CustomerFactEntity[] = []) {
             return created;
         }),
         save: jest.fn(async (entity: CustomerFactEntity) => entity),
-        conversationIdsOf: jest.fn(
-            async (ids: string[]) =>
-                new Map(ids.map(id => [id, `conv-of-${id}`]))
-        ),
     };
     const customerRepository = {
         findOne: jest.fn(async (where: any) =>
@@ -90,7 +86,7 @@ describe('CustomerFactService', () => {
         ]);
     });
 
-    it('points each fact at the message and conversation it came from', async () => {
+    it('points each fact at the message it came from', async () => {
         const { service } = makeHarness([
             fact('f1', { sourceMessageId: 'm1' }),
             fact('f2', { source: SOURCE.STAFF }),
@@ -101,11 +97,9 @@ describe('CustomerFactService', () => {
         expect(list[0]).toEqual(
             expect.objectContaining({
                 sourceMessageId: 'm1',
-                sourceConversationId: 'conv-of-m1',
             })
         );
         expect(list[1].sourceMessageId ?? null).toBeNull();
-        expect(list[1].sourceConversationId ?? null).toBeNull();
     });
 
     it('404s for a customer of another workspace', async () => {

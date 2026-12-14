@@ -3,13 +3,13 @@ import type { CustomerFactGetResponseDto } from "@/hooks/api/customer-facts";
 export type FactKind = CustomerFactGetResponseDto["kind"];
 
 // Allergies first: the one the shop must never miss.
-export const FACT_KINDS: FactKind[] = [
+export const FACT_KINDS = [
   "ALLERGY_DIET",
   "PREFERENCE",
   "COMPANION",
   "CONTACT",
   "OTHER",
-];
+] as const satisfies readonly FactKind[];
 
 export const FACT_KIND_COLOR: Record<
   FactKind,

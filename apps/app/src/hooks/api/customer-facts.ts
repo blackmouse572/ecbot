@@ -8,6 +8,7 @@ import {
   type CustomerFactUpdateRequestDto,
 } from "@repo/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryKeysFactory } from "@/libs/query-factory";
 import { useWorkspace } from "./workspace";
 
 export type {
@@ -18,10 +19,12 @@ export type {
 
 export const CUSTOMER_FACT_QUERY_KEY = "customer-fact" as const;
 
+const baseKeys = queryKeysFactory(CUSTOMER_FACT_QUERY_KEY);
+
 export const customerFactQueryKeys = {
-  all: [CUSTOMER_FACT_QUERY_KEY] as const,
+  ...baseKeys,
   byCustomer: (customerId: string) =>
-    [CUSTOMER_FACT_QUERY_KEY, "by-customer", customerId] as const,
+    [...baseKeys.all, "by-customer", customerId] as const,
 };
 
 /** What the shop remembers about one customer ("Ghi nhớ"). */
@@ -36,11 +39,7 @@ export const useCustomerFacts = (customerId: string | undefined | null) => {
       customerFactWorkspaceControllerListV1({
         path: { workspace: slug!, id: customerId! },
         throwOnError: true,
-      }).then(
-        // The list route is documented with the item dto, not an array.
-        (res) =>
-          (res.data.data as unknown as CustomerFactGetResponseDto[]) ?? [],
-      ),
+      }).then((res) => res.data.data ?? []),
   });
 
   return { ...rest, facts: data ?? [] };
