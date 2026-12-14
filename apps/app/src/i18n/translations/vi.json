@@ -2678,6 +2678,17 @@
     "systemNote": {
       "handled": "Nhân viên đã xử lý. Bot trả lời lại."
     },
+    "handoffBrief": {
+      "title": "Tóm tắt cho nhân viên",
+      "handedOver": "Bàn giao {{time}}",
+      "needs": "Khách cần",
+      "given": "Khách đã cho biết",
+      "promised": "Bot đã hứa",
+      "unanswered": "Chưa ai trả lời",
+      "footer": "AI viết từ các tin nhắn gần nhất, cập nhật {{time}}",
+      "waiting_one": "Chưa trả lời: {{count}} tin chờ {{duration}}",
+      "waiting_other": "Chưa trả lời: {{count}} tin chờ {{duration}}"
+    },
     "detail": {
       "empty": {
         "title": "Chọn một hội thoại",

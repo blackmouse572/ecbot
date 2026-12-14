@@ -7,7 +7,7 @@ import { PlatformIcon } from "@/components/platform-icon/platform-icon";
 import { senderLabel } from "../sender-label";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { StatusPill, resolveState } from "../components/status-pill";
-import { HANDOFF_REASON_CODES } from "../constants";
+import { handoffReasonLabel as reasonLabel } from "../handoff-reason-label";
 
 interface Props {
   conversation: ConversationGetResponseDto;
@@ -60,12 +60,7 @@ export const ConversationListItem = ({
   const senderAvatar = (conversation as A).senderAvatar as string | undefined;
   const account = conversation.account as A;
   const accountName = account?.name ?? account?.externalId ?? "";
-  const handoffReason = conversation.handoffReason;
-  const handoffReasonLabel =
-    handoffReason &&
-    (HANDOFF_REASON_CODES as readonly string[]).includes(handoffReason)
-      ? t(`conversations.list.row.handoffReasons.${handoffReason}`)
-      : handoffReason;
+  const handoffReasonLabel = reasonLabel(conversation.handoffReason, t);
   const chatbot = (conversation as A).chatbot as
     { id?: string; name?: string } | undefined;
   const unreadCount = ((conversation as A).unreadCount as number) ?? 0;

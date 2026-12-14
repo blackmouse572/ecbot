@@ -6080,6 +6080,33 @@ export type ChatbotKnowledgeItemBatchLinkRequestDto = {
     knowledgeBaseId?: string;
 };
 
+export type ConversationHandoffBriefResponseDto = {
+    /**
+     * What the customer wants from staff now
+     */
+    needs: string;
+    /**
+     * Details the customer already gave
+     */
+    given: string;
+    /**
+     * What the assistant told the customer staff would do
+     */
+    promised: string;
+    /**
+     * Customer questions nobody answered yet, newest last
+     */
+    unanswered: Array<string>;
+    /**
+     * When the brief was written (ISO)
+     */
+    writtenAt: string;
+    /**
+     * When the newest message the brief read was sent (ISO)
+     */
+    untilAt: string;
+};
+
 export type AccountGetResponseDto = {
     /**
      * Alias id of api key
@@ -6218,6 +6245,10 @@ export type ConversationGetResponseDto = {
      * Reason for handoff
      */
     handoffReason?: string | null;
+    /**
+     * AI brief for staff while the conversation waits for them. Null when not handed off or not written yet.
+     */
+    handoffBrief?: ConversationHandoffBriefResponseDto | null;
     senderName?: string;
     senderAvatar?: string;
     /**
