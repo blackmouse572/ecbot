@@ -2918,7 +2918,7 @@
         "facts": {
           "title": "Ghi nhớ",
           "empty": "Chưa có điều thú vị nào về khách",
-          "emptyHint": "Bot sẽ ghi lại những điều đáng nhớ khi khách chia sẻ: sở thích, dị ứng, đi cùng ai, dịp đặc biệt.",
+          "emptyHint": "Agent sẽ ghi lại những điều đáng nhớ khi khách chia sẻ: sở thích, dị ứng, đi cùng ai, dịp đặc biệt.",
           "loadFailed": "Không tải được ghi nhớ.",
           "kind": {
             "ALLERGY_DIET": "Dị ứng, ăn kiêng",
