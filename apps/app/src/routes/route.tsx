@@ -111,6 +111,12 @@ function getRouteMaps(): RouteObject[] {
                     breadcrumb: () => t("app.nav.dashboard.header"),
                   },
                   lazy: () => import("./dashboard"),
+                  children: [
+                    {
+                      path: ROUTES.KnowledgeGaps,
+                      lazy: () => import("./dashboard/knowledge-gaps"),
+                    },
+                  ],
                 },
                 {
                   path: ROUTES.Activities,

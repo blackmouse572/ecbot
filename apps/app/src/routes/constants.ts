@@ -9,6 +9,8 @@ export const ROUTES = {
   Comments: "comments",
   Conversations: "conversations",
   Dashboard: "dashboard",
+  /** "Bổ sung kiến thức", under the dashboard. */
+  KnowledgeGaps: "knowledge-gaps",
   KnowledgeBase: "knowledge-base",
   Login: "login",
   SignUp: "signup",

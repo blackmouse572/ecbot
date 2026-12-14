@@ -4,7 +4,11 @@ import { SingleColumnPage } from "@repo/ui/layout";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { enterpriseDashboardAlerts } from "../enterprise.dashboard-alert";
-import { GettingStarted, RecentActivityListTable } from "./components";
+import {
+  GettingStarted,
+  NeedsAttention,
+  RecentActivityListTable,
+} from "./components";
 import {
   AnalyticsKpis,
   AnalyticsTabs,
@@ -26,7 +30,7 @@ export function Dashboard() {
     analytics.isLoading && tabs.includes(tab);
 
   return (
-    <SingleColumnPage hasOutlet={false}>
+    <SingleColumnPage>
       <Helmet>
         <title>{t("app.nav.dashboard.header")} - Ecbot</title>
       </Helmet>
@@ -54,6 +58,7 @@ export function Dashboard() {
           isLoading={analytics.isLoading}
         />
       )}
+      <NeedsAttention />
       <AnalyticsTabs
         data={data}
         tabs={tabs}
