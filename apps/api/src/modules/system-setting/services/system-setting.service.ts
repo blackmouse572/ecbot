@@ -1,0 +1,170 @@
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { plainToInstance } from 'class-transformer';
+import { ENUM_ACTIVITY_ACTION } from 'src/modules/activity/enums/activity.enum';
+import { ActivityService } from 'src/modules/activity/services/activity.service';
+import { ENUM_POLICY_SUBJECT } from 'src/modules/policy/enums/policy.enum';
+import { UserEntity } from 'src/modules/user/repository/entities/user.entity';
+import {
+    SYSTEM_SETTINGS,
+    SYSTEM_SETTING_MODEL_MAX_LENGTH,
+    SYSTEM_SETTING_MODEL_PATTERN,
+} from '../constants/system-setting.constant';
+import { SystemSettingResponseDto } from '../dtos/response/system-setting.response.dto';
+import {
+    ENUM_SYSTEM_SETTING_KEY,
+    ENUM_SYSTEM_SETTING_SOURCE,
+    ENUM_SYSTEM_SETTING_TYPE,
+} from '../enums/system-setting.enum';
+import { ENUM_SYSTEM_SETTING_STATUS_CODE_ERROR } from '../enums/system-setting.status-code.enum';
+import {
+    ISystemSettingDefinition,
+    SystemSettingValue,
+} from '../interfaces/system-setting.interface';
+import { SystemSettingEntity } from '../repository/entities/system-setting.entity';
+import { SystemSettingRepository } from '../repository/repositories/system-setting.repository';
+
+/**
+ * Admin-editable system settings. A saved row wins; with no row the service
+ * that reads the key uses its own env, then its code default. Every change is
+ * validated against the key's definition and written to the activity log.
+ */
+@Injectable()
+export class SystemSettingService {
+    constructor(
+        private readonly systemSettingRepository: SystemSettingRepository,
+        private readonly activityService: ActivityService
+    ) {}
+
+    async list(): Promise<SystemSettingResponseDto[]> {
+        const rows = await this.systemSettingRepository.findAll();
+        const byKey = new Map(rows.map(row => [row.key, row]));
+
+        return SYSTEM_SETTINGS.map(definition =>
+            this.map(definition, byKey.get(definition.key))
+        );
+    }
+
+    async update(
+        key: ENUM_SYSTEM_SETTING_KEY,
+        value: SystemSettingValue,
+        user: UserEntity
+    ): Promise<SystemSettingResponseDto> {
+        const definition = this.definition(key);
+        const clean = this.validate(definition, value);
+        const existing = await this.systemSettingRepository.findByKey(key);
+        const from = existing?.value ?? null;
+
+        let saved: SystemSettingEntity;
+
+        if (existing) {
+            existing.value = clean;
+            saved = await this.systemSettingRepository.save(existing, {
+                actionBy: user.id,
+            });
+        } else {
+            saved = await this.systemSettingRepository.create(
+                { key, value: clean },
+                { actionBy: user.id }
+            );
+        }
+
+        await this.activityService.createByUser(user, {
+            action: ENUM_ACTIVITY_ACTION.UPDATE,
+            subject: ENUM_POLICY_SUBJECT.UTILITIES,
+            metadata: { setting: key, from, to: clean },
+        });
+
+        return this.map(definition, saved);
+    }
+
+    async reset(
+        key: ENUM_SYSTEM_SETTING_KEY,
+        user: UserEntity
+    ): Promise<SystemSettingResponseDto> {
+        const definition = this.definition(key);
+        const existing = await this.systemSettingRepository.findByKey(key);
+
+        if (existing) {
+            await this.systemSettingRepository.delete(
+                { key },
+                { actionBy: user.id }
+            );
+            await this.activityService.createByUser(user, {
+                action: ENUM_ACTIVITY_ACTION.DELETE,
+                subject: ENUM_POLICY_SUBJECT.UTILITIES,
+                metadata: { setting: key, from: existing.value, to: null },
+            });
+        }
+
+        return this.map(definition, undefined);
+    }
+
+    private definition(key: ENUM_SYSTEM_SETTING_KEY): ISystemSettingDefinition {
+        // The controller's ParseEnumPipe only lets defined keys through.
+        return SYSTEM_SETTINGS.find(definition => definition.key === key)!;
+    }
+
+    private validate(
+        definition: ISystemSettingDefinition,
+        value: SystemSettingValue
+    ): SystemSettingValue {
+        if (definition.type === ENUM_SYSTEM_SETTING_TYPE.MODEL) {
+            const model = typeof value === 'string' ? value.trim() : '';
+
+            if (
+                model.length > 0 &&
+                model.length <= SYSTEM_SETTING_MODEL_MAX_LENGTH &&
+                SYSTEM_SETTING_MODEL_PATTERN.test(model)
+            ) {
+                return model;
+            }
+
+            throw this.invalid('systemSetting.error.invalidModel');
+        }
+
+        if (
+            typeof value === 'number' &&
+            Number.isFinite(value) &&
+            value >= definition.min! &&
+            value <= definition.max!
+        ) {
+            return value;
+        }
+
+        throw this.invalid('systemSetting.error.invalidSeconds', {
+            min: definition.min,
+            max: definition.max,
+        });
+    }
+
+    private invalid(
+        message: string,
+        messageProperties?: Record<string, number | undefined>
+    ): BadRequestException {
+        return new BadRequestException({
+            statusCode: ENUM_SYSTEM_SETTING_STATUS_CODE_ERROR.INVALID_VALUE,
+            message,
+            ...(messageProperties && {
+                _metadata: { customProperty: { messageProperties } },
+            }),
+        });
+    }
+
+    private map(
+        definition: ISystemSettingDefinition,
+        row: SystemSettingEntity | undefined
+    ): SystemSettingResponseDto {
+        return plainToInstance(
+            SystemSettingResponseDto,
+            {
+                ...definition,
+                value: row?.value ?? null,
+                source: row
+                    ? ENUM_SYSTEM_SETTING_SOURCE.DATABASE
+                    : ENUM_SYSTEM_SETTING_SOURCE.DEFAULT,
+                updatedAt: row ? (row.updatedAt ?? row.createdAt) : undefined,
+            },
+            { excludeExtraneousValues: true }
+        );
+    }
+}
