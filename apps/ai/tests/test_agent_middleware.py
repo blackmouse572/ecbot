@@ -349,40 +349,6 @@ async def test_the_channel_note_follows_the_clock_on_the_newest_turn(monkeypatch
     assert newest.endswith("</channel>\n\ngiá sao?")
 
 
-# ── Orders flag ──────────────────────────────────────────────────────────────
-
-
-async def _model_overrides(monkeypatch, *, orders_enabled):
-    monkeypatch.setattr(mw, "build_chat_model", lambda **kw: MagicMock())
-    monkeypatch.setattr(mw, "_with_sticky_session", lambda model, _conversation_id: model)
-    monkeypatch.setattr(mw, "_with_provider_routing", lambda model, _sort: model)
-    monkeypatch.setattr(mw, "render_system_prompt", lambda chatbot, **kw: f"orders={kw.get('orders_enabled')}")
-    ctx = AgentRequestContext(chatbot=MagicMock(), chatbot_id="x", orders_enabled=orders_enabled)
-    request = _CapturingRequest(ctx)
-    request.tools = [
-        StructuredTool.from_function(func=lambda: "", name="record_order", description="d"),
-        StructuredTool.from_function(func=lambda: "", name="apply_customer_tag", description="d"),
-    ]
-
-    async def _handler(req):
-        return req
-
-    await ChatbotConfigMiddleware().awrap_model_call(request, _handler)
-    return request.overrides
-
-
-async def test_orders_off_drops_record_order(monkeypatch):
-    overrides = await _model_overrides(monkeypatch, orders_enabled=False)
-    assert [t.name for t in overrides["tools"]] == ["apply_customer_tag"]
-    assert overrides["system_prompt"] == "orders=False"
-
-
-async def test_orders_on_keeps_record_order(monkeypatch):
-    overrides = await _model_overrides(monkeypatch, orders_enabled=True)
-    assert [t.name for t in overrides["tools"]] == ["record_order", "apply_customer_tag"]
-    assert overrides["system_prompt"] == "orders=True"
-
-
 # ── identical tool calls do not loop a turn away (#643) ──────────────────────
 
 # The burst's questions: plain menu/facility asks that ended at

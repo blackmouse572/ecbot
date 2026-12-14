@@ -86,6 +86,22 @@ describe('CustomerFactService', () => {
         ]);
     });
 
+    it('points each fact at the message it came from', async () => {
+        const { service } = makeHarness([
+            fact('f1', { sourceMessageId: 'm1' }),
+            fact('f2', { source: SOURCE.STAFF }),
+        ]);
+
+        const list = await service.list('c1', 'w1');
+
+        expect(list[0]).toEqual(
+            expect.objectContaining({
+                sourceMessageId: 'm1',
+            })
+        );
+        expect(list[1].sourceMessageId ?? null).toBeNull();
+    });
+
     it('404s for a customer of another workspace', async () => {
         const { service } = makeHarness();
 

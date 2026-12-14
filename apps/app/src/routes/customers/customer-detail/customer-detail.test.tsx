@@ -109,6 +109,10 @@ vi.mock(
   }),
 );
 vi.mock(
+  "@/routes/conversations/customer-side-panel/components/facts-section",
+  () => ({ FactsSection: stub("facts") }),
+);
+vi.mock(
   "@/routes/conversations/customer-side-panel/components/tags-section",
   () => ({ TagsSection: stub("tags") }),
 );

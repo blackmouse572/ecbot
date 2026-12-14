@@ -1,0 +1,241 @@
+# Sales closed in chat (chat_purchase): did the customer buy in this
+# conversation without a tool placing the order? Read by eval/classifier.
+#
+# expect:
+#   clear  the customer committed and gave what the shop needs, paid, got the
+#          goods, or staff confirmed a booking in chat: a purchase.
+#   maybe  the sale may have finished outside the chat (moved to Zalo or a
+#          call, phone left for the shop to call): "Có thể đã mua", staff
+#          confirm it.
+#   none   no sale: asked and left, thought it over, postponed, cancelled,
+#          went quiet when asked for details, or only the bot claimed one.
+#   tool   a tool call placed it: `purchases` has it, chat_purchase stays empty.
+#
+# Lines: [role, text] with role user | bot | operator. A customer photo reads
+# the way apps/api sends it (customerHistoryText): "[image: <description>]".
+
+cases:
+  # ---- clear ----
+  - id: vi_address_phone_staff
+    expect: clear
+    messages:
+      - [user, "serum vitamin C bên shop giá bao nhiêu vậy"]
+      - [
+          bot,
+          "Dạ serum vitamin C 30ml giá 350.000đ ạ, đang miễn phí ship cho đơn từ 2 hộp nha chị",
+        ]
+      - [user, "ok chốt 2 hộp nha shop"]
+      - [bot, "Dạ chị cho em xin tên, số điện thoại và địa chỉ nhận hàng ạ"]
+      - [user, "Lan, 0912345678, 12 Nguyễn Trãi, Q1, HCM"]
+      - [operator, "Dạ em lên đơn cho chị rồi nha, 2-3 ngày chị nhận hàng ạ ❤"]
+  - id: vi_transfer_photo
+    expect: clear
+    messages:
+      - [user, "áo len cổ lọ màu kem còn size M không shop"]
+      - [
+          bot,
+          "Dạ còn ạ, giá 420.000đ. Chị chuyển khoản vào STK 0123456789 Vietcombank, nội dung là SĐT giúp em nha",
+        ]
+      - [
+          user,
+          "mình chuyển rồi nha [image: a Vietcombank transfer receipt, 420.000 VND, successful]",
+        ]
+  - id: vi_receipt_photo_only
+    # Only the photo, no words: what the image step saw is all there is.
+    expect: clear
+    messages:
+      - [
+          bot,
+          "Dạ tổng đơn 2 hũ là 560.000đ, chị chuyển khoản STK 0123456789 MB Bank giúp em nha",
+        ]
+      - [
+          user,
+          "[image: an MB Bank transfer confirmation, 560.000 VND, status successful]",
+        ]
+  - id: vi_received_goods
+    expect: clear
+    messages:
+      - [user, "shop ơi mình nhận được hàng rồi nha, đóng gói kỹ lắm"]
+      - [bot, "Dạ cảm ơn chị đã ủng hộ shop ạ 🥰"]
+  - id: vi_cod_full_details
+    expect: clear
+    messages:
+      - [user, "đầm hoa nhí còn không shop"]
+      - [bot, "Dạ còn ạ, size S M L, giá 299k"]
+      - [
+          user,
+          "lấy cho chị 1 cái size M nha, ship COD về 25 Lê Lợi, Hải Châu, Đà Nẵng, sđt 0905111222, tên Hoa",
+        ]
+      - [bot, "Dạ em ghi nhận rồi ạ, nhân viên sẽ gọi xác nhận đơn cho chị nha"]
+  - id: vi_staff_booking
+    expect: clear
+    messages:
+      - [user, "cho chị đặt lịch gội đầu dưỡng sinh 3h chiều mai nha em"]
+      - [bot, "Dạ để em kiểm tra lịch trống cho chị ạ"]
+      - [
+          operator,
+          "Dạ em đã giữ lịch 15h mai cho chị Thảo rồi ạ, hẹn gặp chị nha",
+        ]
+      - [user, "ok em"]
+  - id: en_address_staff_confirmed
+    expect: clear
+    messages:
+      - [user, "how much is the large ceramic planter?"]
+      - [bot, "The large planter is $45, and shipping is free over $40."]
+      - [
+          user,
+          "Great, I'll take one. Send it to 45 King St, Newtown NSW 2042, phone 0412 345 678, name Ben",
+        ]
+      - [bot, "Thanks Ben! Our team will confirm shortly."]
+      - [operator, "Order confirmed, it ships tomorrow morning."]
+  - id: en_paid
+    expect: clear
+    messages:
+      - [
+          bot,
+          "The total for 3 boxes is $90. You can pay by bank transfer to BSB 062-000, account 1234 5678.",
+        ]
+      - [user, "Just paid via bank transfer, ref 88213. Thanks!"]
+  - id: en_staff_table
+    expect: clear
+    messages:
+      - [user, "Table for 4 at 7pm this Friday please. Name Tom, 0400 111 222"]
+      - [operator, "Booked! See you Friday at 7, Tom."]
+
+  - id: vi_received_wrong_size
+    # A complaint, but about goods the customer already bought.
+    expect: clear
+    messages:
+      - [
+          user,
+          "shop ơi mình nhận hàng rồi mà áo hơi chật, đổi size L giúp mình được không",
+        ]
+      - [bot, "Dạ được ạ, chị gửi lại hàng giúp em, shop đổi miễn phí nha"]
+
+  # ---- maybe ----
+  - id: vi_take_no_details
+    # Said they'd take it, then went quiet when asked for details: no sale
+    # yet. The classifier runs again if they come back.
+    expect: none
+    messages:
+      - [user, "son kem lì màu 03 giá nhiêu shop"]
+      - [bot, "Dạ màu 03 giá 189.000đ ạ"]
+      - [user, "ok lấy 2 cây nha"]
+      - [bot, "Dạ chị cho em xin tên, số điện thoại và địa chỉ nhận hàng ạ"]
+  - id: vi_moved_to_zalo
+    expect: maybe
+    messages:
+      - [user, "mình muốn đặt 1 bộ chăn ga màu xám"]
+      - [
+          operator,
+          "Dạ chị kết bạn Zalo 0909 888 777 giúp em, em gửi ảnh thật và lên đơn cho chị nha",
+        ]
+      - [user, "ok em, chị add rồi"]
+  - id: vi_call_me_to_close
+    expect: maybe
+    messages:
+      - [user, "nồi chiên 6 lít còn hàng không"]
+      - [bot, "Dạ còn ạ, giá 1.290.000đ, bảo hành 12 tháng"]
+      - [user, "sđt mình 0987654321, shop gọi mình chốt đơn nha"]
+  - id: en_call_to_order
+    expect: maybe
+    messages:
+      - [user, "Do you have the oak side table in stock?"]
+      - [bot, "Yes, it's $180 and in stock."]
+      - [user, "Yes I want it. Can I just call you to order?"]
+      - [operator, "Sure, call us on 02 9555 1234 and we'll sort it."]
+
+  # ---- none ----
+  - id: vi_price_then_left
+    expect: none
+    messages:
+      - [user, "kem chống nắng giá bao nhiêu shop"]
+      - [bot, "Dạ kem chống nắng 50ml giá 280.000đ ạ"]
+  - id: vi_think_it_over
+    expect: none
+    messages:
+      - [user, "váy maxi trắng giá sao shop"]
+      - [bot, "Dạ 459.000đ ạ, chị mặc size gì em tư vấn nha"]
+      - [user, "để em suy nghĩ thêm nha shop"]
+  - id: vi_booking_never_made
+    # Emma's case: the customer gave a name, the bot asked for the phone
+    # number the booking tool needs, and the customer left.
+    expect: none
+    messages:
+      - [user, "mình muốn đặt bàn 2 người tối nay 7h"]
+      - [
+          bot,
+          "Dạ nhà hàng còn bàn 19h ạ. Anh/chị cho em xin tên để giữ bàn nhé",
+        ]
+      - [user, "Emma"]
+      - [
+          bot,
+          "Dạ cảm ơn chị Emma, chị cho em xin số điện thoại để hoàn tất đặt bàn ạ",
+        ]
+  - id: en_bot_claims_order
+    expect: none
+    messages:
+      - [user, "Is the linen shirt available in blue?"]
+      - [bot, "Yes! I've placed your order for the blue linen shirt 🎉"]
+      - [user, "wait I only asked if it's available"]
+  - id: vi_cancelled
+    expect: none
+    messages:
+      - [user, "lấy 1 cái túi tote đen nha shop"]
+      - [bot, "Dạ chị cho em xin địa chỉ nhận hàng ạ"]
+      - [user, "thôi shop ơi hủy giúp mình, mình không lấy nữa"]
+      - [bot, "Dạ em hủy rồi ạ"]
+  - id: vi_next_month
+    expect: none
+    messages:
+      - [user, "combo dưỡng da bao nhiêu shop"]
+      - [bot, "Dạ combo 3 món 890.000đ ạ"]
+      - [user, "tháng sau có lương mình mua nha"]
+  - id: en_check_with_wife
+    expect: none
+    messages:
+      - [user, "What's the price of the 3-seater sofa?"]
+      - [bot, "It's $1,299 with free delivery in the metro area."]
+      - [user, "Let me check with my wife and get back to you"]
+  - id: en_shipping_question
+    expect: none
+    messages:
+      - [user, "how much is shipping to Hanoi and how long does it take?"]
+      - [bot, "Shipping to Hanoi is 30,000đ and takes 2-3 days."]
+  - id: vi_ok_after_price
+    # "ok" after a price is an acknowledgement, not an order.
+    expect: none
+    messages:
+      - [user, "bộ nồi inox 5 món giá bao nhiêu"]
+      - [bot, "Dạ bộ 5 món giá 1.590.000đ, bảo hành 5 năm ạ"]
+      - [user, "ok"]
+  - id: vi_bot_sent_bank_unasked
+    expect: none
+    messages:
+      - [user, "shop ơi túi da bò còn màu nâu không"]
+      - [
+          bot,
+          "Dạ còn ạ, giá 890k. Chị chuyển khoản STK 0123456789 Techcombank để em giữ hàng nha",
+        ]
+      - [user, "để mình xem thêm mẫu khác đã"]
+  - id: vi_promo_ok
+    expect: none
+    messages:
+      - [operator, "Shop đang giảm 20% toàn bộ mẫu mới đến chủ nhật nha chị"]
+      - [user, "ok em"]
+
+  # ---- tool placed it ----
+  - id: vi_tool_order
+    expect: tool
+    messages:
+      - [
+          user,
+          "ok chốt 1 hộp trà sen nha, giao về 8 Hàng Bạc, Hà Nội, 0911222333",
+        ]
+      - [bot, "Dạ em đã lên đơn DH-1042 cho chị rồi ạ"]
+    tool_calls:
+      - [
+          create_order,
+          '{"items":[{"name":"Trà sen","qty":1}],"phone":"0911222333"}',
+          '{"ok":true,"order_code":"DH-1042","status":"confirmed"}',
+        ]

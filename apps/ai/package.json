@@ -6,6 +6,7 @@
     "dev": "uv run uvicorn eccho_ai.main:app --host 0.0.0.0 --port 8000 --reload",
     "test": "uv run pytest",
     "dev:docker": "docker compose up ai --build",
-    "eval": "uv run --with deepeval==4.3.4 python -m eval.regression"
+    "eval": "uv run --with deepeval==4.3.4 python -m eval.regression",
+    "eval:classifier": "uv run python -m eval.classifier"
   }
 }

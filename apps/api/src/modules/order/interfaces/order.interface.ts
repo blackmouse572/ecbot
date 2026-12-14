@@ -55,12 +55,15 @@ export interface IOrderCreateOptions {
     refreshCycles?: boolean;
 }
 
-/** An order the bot noted in chat, as the AI service sends it. */
-export interface IOrderChatDraft {
-    items: IOrderItemInput[];
-    total?: number;
-    note?: string;
-    conversationId?: string;
+/** A sale the classifier read from the chat itself. */
+export interface IOrderChatSale {
+    conversationId: string;
+    /** What was bought or booked, in the conversation's language. */
+    summary: string;
+    /** Clear: a purchase. Otherwise a draft for staff to confirm. */
+    sure: boolean;
+    /** When the message that shows the sale was sent. */
+    orderedAt: Date;
 }
 
 /** One CSV row after the operator mapped the columns. */

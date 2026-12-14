@@ -8,7 +8,10 @@ describe('CustomerMarketingSignalService purchases', () => {
     const toolInvocationRepository = {
         findSuccessfulByConversation: jest.fn(),
     };
-    const orderService = { recordToolPurchase: jest.fn() };
+    const orderService = {
+        recordToolPurchase: jest.fn(),
+        recordChatSale: jest.fn(),
+    };
     const moduleRef = {
         get: jest.fn((token: unknown) =>
             token === OrderService ? orderService : undefined
@@ -157,6 +160,90 @@ describe('CustomerMarketingSignalService purchases', () => {
                     summary: 'create_reservation',
                 })
             );
+        });
+    });
+
+    describe('applyChatSale', () => {
+        const messages = [
+            { dateSent: new Date('2026-12-01T10:00:00Z') },
+            { dateSent: new Date('2026-12-01T10:05:00Z') },
+        ];
+
+        it('records a clear sale at the time of its message', async () => {
+            orderService.recordChatSale.mockResolvedValueOnce(true);
+            const applied = await service.applyChatSale(
+                'c1',
+                'conv-1',
+                messages,
+                {
+                    message_index: 1,
+                    confidence: 'clear',
+                    summary: '2 hộp serum',
+                }
+            );
+
+            expect(applied).toBe(1);
+            expect(orderService.recordChatSale).toHaveBeenCalledWith('c1', {
+                conversationId: 'conv-1',
+                summary: '2 hộp serum',
+                sure: true,
+                orderedAt: messages[1].dateSent,
+            });
+        });
+
+        it('passes a maybe sale as not sure', async () => {
+            await service.applyChatSale('c1', 'conv-1', messages, {
+                message_index: 0,
+                confidence: 'maybe',
+                summary: 'Bộ chăn ga',
+            });
+
+            expect(orderService.recordChatSale).toHaveBeenCalledWith(
+                'c1',
+                expect.objectContaining({ sure: false })
+            );
+        });
+
+        it('records nothing without a sale, a message or a summary', async () => {
+            await service.applyChatSale('c1', 'conv-1', messages, null);
+            await service.applyChatSale('c1', 'conv-1', messages, {
+                message_index: 5,
+                confidence: 'clear',
+                summary: 'x',
+            });
+            await service.applyChatSale('c1', 'conv-1', messages, {
+                message_index: 0,
+                confidence: 'clear',
+                summary: ' ',
+            });
+
+            expect(orderService.recordChatSale).not.toHaveBeenCalled();
+        });
+
+        // The repeat guard, an order already there or an unknown customer:
+        // no purchase, so the "asked price" nudge must still be considered.
+        it('returns 0 when the order service skipped the sale', async () => {
+            orderService.recordChatSale.mockResolvedValueOnce(false);
+
+            await expect(
+                service.applyChatSale('c1', 'conv-1', messages, {
+                    message_index: 0,
+                    confidence: 'clear',
+                    summary: 'x',
+                })
+            ).resolves.toBe(0);
+        });
+
+        it('returns 0 when recording fails', async () => {
+            orderService.recordChatSale.mockRejectedValueOnce(new Error('db'));
+
+            await expect(
+                service.applyChatSale('c1', 'conv-1', messages, {
+                    message_index: 0,
+                    confidence: 'clear',
+                    summary: 'x',
+                })
+            ).resolves.toBe(0);
         });
     });
 });

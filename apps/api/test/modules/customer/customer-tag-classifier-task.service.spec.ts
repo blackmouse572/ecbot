@@ -47,6 +47,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         apply: jest.fn(),
         listToolCalls: jest.fn(),
         applyPurchases: jest.fn(),
+        applyChatSale: jest.fn(),
     };
     const httpService = { post: jest.fn() };
     const configService = {
@@ -112,6 +113,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         marketingSignalService.apply.mockResolvedValue(0);
         marketingSignalService.listToolCalls.mockResolvedValue([]);
         marketingSignalService.applyPurchases.mockResolvedValue(0);
+        marketingSignalService.applyChatSale.mockResolvedValue(0);
         nudge.consider.mockResolvedValue(null);
         factService.classifierInput.mockResolvedValue({
             current_facts: [],
@@ -292,6 +294,66 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
             'conv-1',
             toolCalls,
             purchases
+        );
+    });
+
+    // Most shops take orders by hand: a sale closed in chat counts too.
+    it('records a sale closed in chat when no tool placed one', async () => {
+        const sale = {
+            message_index: 0,
+            confidence: 'clear',
+            summary: '2 hộp serum',
+        };
+        httpService.post.mockReturnValue(
+            classifierResponse({ chat_purchase: sale })
+        );
+        marketingSignalService.applyChatSale.mockResolvedValue(1);
+
+        await service.handle(dto() as any, 0);
+
+        expect(marketingSignalService.applyChatSale).toHaveBeenCalledWith(
+            'cust-1',
+            'conv-1',
+            [expect.objectContaining({ text: 'Hello' })],
+            sale
+        );
+        expect(nudge.consider).toHaveBeenCalledWith(
+            expect.objectContaining({ purchases: 1 })
+        );
+    });
+
+    it('leaves the chat sale alone when a tool placed the purchase', async () => {
+        marketingSignalService.applyPurchases.mockResolvedValue(1);
+
+        await service.handle(dto() as any, 0);
+
+        expect(marketingSignalService.applyChatSale).not.toHaveBeenCalled();
+    });
+
+    // A transfer receipt the customer sent is the proof of the sale.
+    it("sends a customer's photo as what it shows", async () => {
+        messageRepository.findByConversation.mockResolvedValue([
+            {
+                id: 'm1',
+                authorType: ENUM_MESSAGE_AUTHOR.USER,
+                direction: ENUM_MESSAGE_DIRECTION.INBOUND,
+                text: 'chuyển rồi nha',
+                attachments: [
+                    {
+                        type: 'image',
+                        description: 'a bank transfer receipt, 420.000 VND',
+                    },
+                ],
+                dateSent: new Date('2026-06-15T11:55:00Z'),
+            },
+        ]);
+
+        await service.handle(dto() as any, 0);
+
+        const [, body] = httpService.post.mock.calls[0];
+        expect(body.recent_messages[0].text).toContain('chuyển rồi nha');
+        expect(body.recent_messages[0].text).toContain(
+            'a bank transfer receipt, 420.000 VND'
         );
     });
 

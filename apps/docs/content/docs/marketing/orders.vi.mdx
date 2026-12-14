@@ -3,7 +3,7 @@ title: Đơn hàng và nhóm hàng
 description: Xác nhận đơn bot ghi trong chat, thêm đơn từ nơi khác, và gom sản phẩm thành nhóm để Ecbot biết khi nào khách cần mua lại.
 faq:
   - q: Đơn bot ghi trong chat có được tính là đã mua không?
-    a: Chỉ sau khi bạn xác nhận. Kiểm tra số lượng và giá rồi bấm Xác nhận đơn.
+    a: Có, khi khách chốt rõ ràng trong chat (gửi thông tin giao hàng, chuyển khoản, báo đã nhận hàng). Đơn chưa rõ, như chuyển qua Zalo, nằm ở Chờ xác nhận cho tới khi bạn bấm Xác nhận đơn.
   - q: Tôi thêm được đơn khách đặt qua điện thoại hay Shopee không?
     a: Được. Dùng Thêm đơn cho từng đơn, hoặc Nhập file để đưa vào file CSV từ Excel, Google Sheets hay trang quản lý của sàn.
   - q: Ecbot học chu kỳ mua lại thế nào?
@@ -31,7 +31,7 @@ faq:
   cho Nguồn khách, và giúp Ecbot học chu kỳ mua lại.
 </Callout>
 
-Khi khách đặt hàng trong chat, bot ghi đơn ở trạng thái **Chờ xác nhận**. Mở đơn, kiểm tra số lượng và giá, rồi bấm **Xác nhận đơn**. Đơn chưa xác nhận hoặc đã huỷ không được tính là đã mua.
+Sau mỗi cuộc trò chuyện, Ecbot đọc lại xem khách đã chốt chưa. Khách gửi đủ thông tin giao hàng, chuyển khoản, báo đã nhận hàng, hoặc nhân viên xác nhận đơn trong chat: Ecbot tính là đã mua. Đơn được chuyển qua Zalo hay gọi điện thì nằm ở **Chờ xác nhận**: mở đơn, kiểm tra rồi bấm **Xác nhận đơn**. Đơn chưa xác nhận hoặc đã huỷ không được tính là đã mua.
 
 ## Thêm đơn từ nơi khác
 

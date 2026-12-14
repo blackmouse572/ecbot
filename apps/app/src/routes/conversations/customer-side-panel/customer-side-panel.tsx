@@ -9,6 +9,7 @@ import { ConversationsSection } from "./components/conversations-section";
 import { CustomerActions } from "./components/customer-actions";
 import { CustomerEditDrawer } from "./components/customer-edit-drawer";
 import { DetailRow } from "./components/detail-row";
+import { FactsSection } from "./components/facts-section";
 import { FoldedSection } from "./components/folded-section";
 import type { FollowupHighlight } from "../types";
 import { FollowupsSection } from "./components/followups-section";
@@ -52,6 +53,8 @@ interface Props {
   isOpen?: boolean;
   onToggle?: () => void;
   onViewMessage?: (messageId: string) => void;
+  // Whether a message is loaded in the thread, so it can be scrolled to.
+  hasMessage?: (messageId: string) => boolean;
   // The reminder the operator picked from a message's bell.
   focusFollowup?: FollowupHighlight;
   // Small screens: the panel is a full screen stacked over the thread, so it
@@ -70,6 +73,7 @@ export function CustomerSidePanel({
   isOpen = true,
   onToggle,
   onViewMessage,
+  hasMessage,
   focusFollowup,
   onBack,
   inSheet = false,
@@ -247,6 +251,14 @@ export function CustomerSidePanel({
             open={editing}
             onOpenChange={setEditing}
           />
+
+          <div className="border-ui-border-base border-t px-4 py-4">
+            <FactsSection
+              customerId={customerId}
+              onViewMessage={onViewMessage}
+              hasMessage={hasMessage}
+            />
+          </div>
 
           <div className="border-ui-border-base border-t px-4 py-4">
             <Heading level="h3" className="mb-2">
