@@ -52,4 +52,58 @@ describe('ChatbotModelCatalogService', () => {
         await svc.list();
         expect(http.get as jest.Mock).toHaveBeenCalledTimes(1);
     });
+
+    it('lists decisions models without the tools filter, one cache per filter', async () => {
+        const { svc, http } = makeSvc([
+            raw({
+                id: '~typesafe/jev-latest',
+                name: 'TypeSafe: Jev Latest',
+                supported_parameters: [],
+                architecture: {
+                    input_modalities: ['text', 'image'],
+                    output_modalities: ['decisions'],
+                },
+            }),
+        ]);
+        const decisions = {
+            input: 'text',
+            output: 'decisions',
+            tools: false,
+        } as const;
+
+        const out = await svc.list(decisions);
+        await svc.list(decisions);
+
+        expect(out.map(m => [m.id, m.provider])).toEqual([
+            ['~typesafe/jev-latest', 'typesafe'],
+        ]);
+        expect((http.get as jest.Mock).mock.calls[0][1].params).toEqual({
+            input_modalities: 'text',
+            output_modalities: 'decisions',
+        });
+        expect(await svc.list()).toHaveLength(0);
+        expect(http.get as jest.Mock).toHaveBeenCalledTimes(2);
+    });
+
+    it('lists image-input models for a vision picker', async () => {
+        const { svc } = makeSvc([
+            raw({ id: 'a/text-only' }),
+            raw({
+                id: 'z-ai/glm-5.3-flash',
+                supported_parameters: [],
+                architecture: {
+                    input_modalities: ['text', 'image'],
+                    output_modalities: ['text'],
+                },
+            }),
+        ]);
+
+        const out = await svc.list({
+            input: 'image',
+            output: 'text',
+            tools: false,
+        });
+
+        expect(out.map(m => m.id)).toEqual(['z-ai/glm-5.3-flash']);
+    });
 });

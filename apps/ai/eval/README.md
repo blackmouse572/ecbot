@@ -70,14 +70,19 @@ When a fix lands, its scenario stays: that is what keeps it fixed.
 ## Classifier eval
 
 `eval/classifier` checks what the customer classifier (`/customer/classify`)
-reads from a finished conversation. Today it covers sales closed in chat
-(`chat_purchase`): cases in `scenarios/classifier/chat-close.yaml`, each
-expecting `clear` (a purchase), `maybe` (staff confirm it), `none` or `tool`
-(a tool call placed it).
+reads from a finished conversation, one suite per file in
+`scenarios/classifier/`:
+
+- `chat-close` (default): sales closed in chat (`chat_purchase`), each case
+  expecting `clear` (a purchase), `maybe` (staff confirm it), `none` or
+  `tool` (a tool call placed it).
+- `phone`: the customer's own phone number (`customer_phone`), each case
+  expecting the number as digits or `none`.
 
 ```bash
 pnpm --filter ai eval:classifier                          # every case, 3 samples
 pnpm --filter ai eval:classifier -- --only vi_cancelled --samples 1
+pnpm --filter ai eval:classifier -- --suite phone
 pnpm --filter ai eval:classifier -- --model minimax/minimax-m3.1-flash   # the fallback model
 PYTHONPATH=<main checkout>/apps/ai/src pnpm --filter ai eval:classifier  # baseline
 ```

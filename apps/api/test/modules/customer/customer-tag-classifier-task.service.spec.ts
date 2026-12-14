@@ -70,6 +70,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         classifierInput: jest.fn(),
         applyClassifierChanges: jest.fn(),
     };
+    const customerService = { fillPhoneIfEmpty: jest.fn() };
     const nudge = { consider: jest.fn() };
     const moduleRef = { get: jest.fn(() => nudge) };
 
@@ -120,6 +121,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
             removed_facts: [],
         });
         factService.applyClassifierChanges.mockResolvedValue(0);
+        customerService.fillPhoneIfEmpty.mockResolvedValue(false);
         httpService.post.mockReturnValue(
             classifierResponse({
                 tags_to_add: [],
@@ -139,6 +141,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
             configService as any,
             knowledgeGapRepository as any,
             factService as any,
+            customerService as any,
             moduleRef as any
         );
     });
@@ -320,6 +323,42 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
         expect(nudge.consider).toHaveBeenCalledWith(
             expect.objectContaining({ purchases: 1 })
         );
+    });
+
+    // Customers type their number to staff: it fills an empty phone.
+    it('saves the phone the customer typed in chat', async () => {
+        httpService.post.mockReturnValue(
+            classifierResponse({
+                customer_phone: { message_index: 0, phone: '0706601021' },
+            })
+        );
+
+        await service.handle(dto() as any, 0);
+
+        expect(customerService.fillPhoneIfEmpty).toHaveBeenCalledWith(
+            'cust-1',
+            '0706601021'
+        );
+    });
+
+    it('finishes the classification when the phone cannot be saved', async () => {
+        httpService.post.mockReturnValue(
+            classifierResponse({
+                customer_phone: { message_index: 0, phone: '0706601021' },
+            })
+        );
+        customerService.fillPhoneIfEmpty.mockRejectedValue(
+            new Error('db down')
+        );
+
+        await expect(service.handle(dto() as any, 0)).resolves.not.toThrow();
+        expect(nudge.consider).toHaveBeenCalled();
+    });
+
+    it('saves no phone when the classifier found none', async () => {
+        await service.handle(dto() as any, 0);
+
+        expect(customerService.fillPhoneIfEmpty).not.toHaveBeenCalled();
     });
 
     it('leaves the chat sale alone when a tool placed the purchase', async () => {
@@ -898,6 +937,7 @@ describe('CustomerTagClassifierTaskService (#170 — Cloud Tasks handler)', () =
                 configService as any,
                 knowledgeGapRepository as any,
                 factService as any,
+                customerService as any,
                 moduleRef as any,
                 meter as any
             );

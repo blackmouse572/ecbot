@@ -4272,10 +4272,19 @@ export type MaintenanceRunRequestDto = {
     dryRun?: boolean;
 };
 
+export type SystemSettingUpdatedByResponseDto = {
+    id: string;
+    name: string;
+};
+
 export type SystemSettingResponseDto = {
     key: 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
     group: 'AI_MODEL' | 'AI_TIMEOUT';
     type: 'MODEL' | 'SECONDS';
+    /**
+     * MODEL only: which models fit; GET /:key/models lists them.
+     */
+    modelKind?: 'TEXT' | 'VISION' | 'DECISIONS';
     /**
      * The saved value, or null when nothing is saved and the AI service uses its own env or default.
      */
@@ -4293,6 +4302,20 @@ export type SystemSettingResponseDto = {
      * When the saved value last changed.
      */
     updatedAt?: string;
+    /**
+     * Who saved the value. Absent when nothing is saved.
+     */
+    updatedBy?: SystemSettingUpdatedByResponseDto;
+};
+
+export type ChatbotModelResponseDto = {
+    id: string;
+    name: string;
+    provider: string;
+    contextLength: {
+        [key: string]: unknown;
+    } | null;
+    description?: string;
 };
 
 export type SystemSettingUpdateRequestDto = {
@@ -4898,16 +4921,6 @@ export type ChatbotListResponseDto = {
      * IANA timezone the agent uses for the current date and time
      */
     timezone?: string | null;
-};
-
-export type ChatbotModelResponseDto = {
-    id: string;
-    name: string;
-    provider: string;
-    contextLength: {
-        [key: string]: unknown;
-    } | null;
-    description?: string;
 };
 
 export type ChatbotGetDetailResponseDto = {
@@ -24247,6 +24260,85 @@ export type SystemSettingAdminControllerListV1Responses = {
 };
 
 export type SystemSettingAdminControllerListV1Response = SystemSettingAdminControllerListV1Responses[keyof SystemSettingAdminControllerListV1Responses];
+
+export type SystemSettingAdminControllerModelsV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        key: 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
+    };
+    query?: never;
+    url: '/api/v1/admin/system-settings/{key}/models';
+};
+
+export type SystemSettingAdminControllerModelsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type SystemSettingAdminControllerModelsV1Error = SystemSettingAdminControllerModelsV1Errors[keyof SystemSettingAdminControllerModelsV1Errors];
+
+export type SystemSettingAdminControllerModelsV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: Array<ChatbotModelResponseDto>;
+    };
+};
+
+export type SystemSettingAdminControllerModelsV1Response = SystemSettingAdminControllerModelsV1Responses[keyof SystemSettingAdminControllerModelsV1Responses];
 
 export type SystemSettingAdminControllerResetV1Data = {
     body?: never;

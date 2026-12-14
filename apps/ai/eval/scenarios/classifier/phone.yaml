@@ -1,0 +1,71 @@
+# The customer's own phone number (customer_phone): apps/api saves it on the
+# customer when they have none. Read by eval/classifier --suite phone.
+#
+# expect: the number as digits (a leading + kept), or none.
+# Lines: [role, text] with role user | bot | operator.
+
+cases:
+  # ---- a number ----
+  - id: vi_phone_after_ad
+    # Real nxt pattern: ad intro asks for a phone, customer leaves it.
+    expect: "0706601021"
+    messages:
+      - [
+          operator,
+          "Chào chị! Bên em cung cấp dịch vụ chăm sóc người già, chị để lại sđt để được tư vấn nhé",
+        ]
+      - [user, "da.so đt 0706601021."]
+  - id: vi_phone_only
+    expect: "0765918282"
+    messages:
+      - [user, "0765918282"]
+      - [operator, "Dạ bên em sẽ gọi cho mình ngay ạ"]
+  - id: vi_phone_spaced_with_name
+    expect: "0905777888"
+    messages:
+      - [bot, "Anh cho em xin tên và số điện thoại để giữ bàn nhé"]
+      - [user, "Anh tên Hùng, số 0905 777 888"]
+  - id: vi_phone_dotted_in_order
+    expect: "0912345678"
+    messages:
+      - [user, "ok chốt 2 hộp nha shop"]
+      - [bot, "Dạ chị cho em xin tên, số điện thoại và địa chỉ nhận hàng ạ"]
+      - [user, "Lan, 0912.345.678, 12 Nguyễn Trãi, Q1"]
+  - id: en_phone_intl
+    expect: "+61412345678"
+    messages:
+      - [user, "Can someone call me about the oak table? +61 412 345 678"]
+  - id: vi_phone_corrected
+    # Gave a number, then corrected it: the latest wins.
+    expect: "0987654322"
+    messages:
+      - [user, "sđt mình 0987654321"]
+      - [operator, "Dạ em gọi mà không được ạ"]
+      - [user, "à nhầm, 0987654322 nha"]
+
+  # ---- none ----
+  - id: vi_repeats_shop_zalo
+    # Real nxt chat: the customer asks about the shop's Zalo number.
+    expect: none
+    messages:
+      - [operator, "Dạ, số Zalo để liên hệ là 0981.30.32.39 ạ"]
+      - [user, "Cho số zalo là số nầy hay sao em 0981303239"]
+  - id: vi_someone_elses_number
+    expect: none
+    messages:
+      - [user, "shop gọi giúp con trai tôi nhé, số của nó 0933222111"]
+  - id: vi_no_number
+    expect: none
+    messages:
+      - [user, "chăm người già ở nhà giá sao ạ"]
+      - [operator, "Dạ 1.200.000đ một ngày ạ. Hotline 093 8513902"]
+  - id: vi_bot_reads_back_only
+    expect: none
+    messages:
+      - [user, "đặt bàn 4 người 7h tối nay"]
+      - [bot, "Dạ em ghi số 0842556123 của anh như lần trước nhé?"]
+      - [user, "ok"]
+  - id: vi_bank_account
+    expect: none
+    messages:
+      - [user, "mình chuyển rồi nha, STK của mình 19036789012345 Techcombank"]

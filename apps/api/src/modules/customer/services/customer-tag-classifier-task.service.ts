@@ -34,6 +34,7 @@ import {
     ICustomerFactClassifierInput,
 } from '../interfaces/customer-fact.interface';
 import { CustomerFactService } from './customer-fact.service';
+import { CustomerService } from './customer.service';
 import { getInternalAuthHeader } from '@app/common/utils/gcp-id-token.util';
 import { getInternalTokenHeader } from '@app/common/utils/ai-internal-headers.util';
 import {
@@ -75,6 +76,7 @@ interface IClassifierResponse {
     customer_upset?: boolean;
     unanswered_questions?: { message_index: number; question: string }[];
     fact_changes?: ICustomerFactChange[];
+    customer_phone?: { message_index: number; phone: string } | null;
     usage?: unknown;
     model?: string;
 }
@@ -96,6 +98,7 @@ export class CustomerTagClassifierTaskService {
         private readonly configService: ConfigService,
         private readonly knowledgeGapRepository: KnowledgeGapRepository,
         private readonly factService: CustomerFactService,
+        private readonly customerService: CustomerService,
         // PlatformModule imports this module, so the nudge is looked up lazily.
         private readonly moduleRef: ModuleRef,
         @Optional()
@@ -383,6 +386,10 @@ export class CustomerTagClassifierTaskService {
             messages,
             result.fact_changes ?? []
         );
+        const phone = await this.savePhone(
+            customerId,
+            result.customer_phone?.phone
+        );
         const gaps = await this.recordKnowledgeGaps(
             workspaceId,
             chatbot.id,
@@ -407,7 +414,7 @@ export class CustomerTagClassifierTaskService {
             `classify done conv=${conversationId} customer=${customerId} ` +
                 `+${(result.tags_to_add ?? []).length}/-${(result.tags_to_remove ?? []).length} ` +
                 `summary=${summary ? 'yes' : 'no'} signals=${signals} purchases=${purchases} chatSale=${chatSale} ` +
-                `gaps=${gaps} facts=${factChanges} ` +
+                `gaps=${gaps} facts=${factChanges} phone=${phone ? 'saved' : 'no'} ` +
                 `nudge=${nudge ?? 'none'}`
         );
     }
@@ -516,6 +523,25 @@ export class CustomerTagClassifierTaskService {
                 `classify: facts not saved customer=${customerId}: ${(err as Error).message}`
             );
             return 0;
+        }
+    }
+
+    /** The phone the customer typed in chat, when none is saved yet. */
+    private async savePhone(
+        customerId: string,
+        phone: string | undefined
+    ): Promise<boolean> {
+        if (!phone) return false;
+        try {
+            return await this.customerService.fillPhoneIfEmpty(
+                customerId,
+                phone
+            );
+        } catch (err) {
+            this.logger.warn(
+                `classify: phone not saved customer=${customerId}: ${(err as Error).message}`
+            );
+            return false;
         }
     }
 

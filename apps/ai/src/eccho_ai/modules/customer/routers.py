@@ -41,6 +41,10 @@ from eccho_ai.modules.customer.facts import (
     check_fact_changes,
     format_facts,
 )
+from eccho_ai.modules.customer.phone import (
+    PROMPT_SECTION as PHONE_PROMPT_SECTION,
+    check_customer_phone,
+)
 from eccho_ai.modules.customer.unanswered_questions import (
     PROMPT_SECTION as UNANSWERED_PROMPT_SECTION,
     check_questions,
@@ -101,7 +105,7 @@ Your tasks:
    way next time. If staff did not reply here, keep the staff note from the
    current summary as it is.
 
-""" + MARKETING_PROMPT_SECTION + PURCHASES_PROMPT_SECTION + FOLLOWUP_PROMPT_SECTION + UNANSWERED_PROMPT_SECTION + FACTS_PROMPT_SECTION + """
+""" + MARKETING_PROMPT_SECTION + PURCHASES_PROMPT_SECTION + FOLLOWUP_PROMPT_SECTION + UNANSWERED_PROMPT_SECTION + FACTS_PROMPT_SECTION + PHONE_PROMPT_SECTION + """
 Rules:
 - Do NOT include any tag whose name is not in the catalog.
 - Do NOT touch tags that the catalog does not describe — treat them as out of
@@ -253,6 +257,7 @@ async def classify(req: ClassifyRequest) -> AppResponse[ClassifyResult]:
                     "marketing_signals",
                     "purchases",
                     "chat_purchase",
+                    "customer_phone",
                     "unanswered_questions",
                     "fact_changes",
                 }
@@ -261,6 +266,7 @@ async def classify(req: ClassifyRequest) -> AppResponse[ClassifyResult]:
             customer_upset=customer_upset(req, result.marketing_signals),
             purchases=purchases,
             chat_purchase=check_chat_purchase(req, result.chat_purchase, purchases),
+            customer_phone=check_customer_phone(req, result.customer_phone),
             unanswered_questions=check_questions(req, result.unanswered_questions),
             fact_changes=check_fact_changes(req, result.fact_changes),
             usage=usage,
