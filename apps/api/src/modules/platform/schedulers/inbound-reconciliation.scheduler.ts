@@ -53,7 +53,10 @@ export class InboundReconciliationScheduler {
             );
             waited = true;
             await this.failover.waitForRetry();
-            return true;
+            // Another call on this instance may have failed meanwhile.
+            if (!this.failover.skipping) return true;
+            this.logger.warn('Reconciliation sweep stopped: Redis is down');
+            return false;
         };
 
         if (!(await redisAnswers())) return;

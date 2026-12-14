@@ -81,6 +81,17 @@ describe('InboundReconciliationScheduler', () => {
         expect(accountRepository.findAllActive).toHaveBeenCalled();
     });
 
+    it('does not start the sweep when Redis is still failing after the pause', async () => {
+        failover.skipping = true;
+        failover.waitForRetry.mockResolvedValue(undefined);
+
+        await scheduler.handleReconcile();
+
+        expect(failover.waitForRetry).toHaveBeenCalledTimes(1);
+        expect(accountRepository.findAllActive).not.toHaveBeenCalled();
+        expect(inbox.accept).not.toHaveBeenCalled();
+    });
+
     const threeEvents = () => {
         accountRepository.findAllActive.mockResolvedValue([makeAccount()]);
         registry.has.mockReturnValue(true);
