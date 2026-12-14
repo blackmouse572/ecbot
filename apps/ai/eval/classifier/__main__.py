@@ -16,13 +16,12 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import json
 import os
 import sys
-import urllib.request
 from collections import Counter
 from pathlib import Path
 
+import httpx
 import yaml
 from dotenv import load_dotenv
 
@@ -86,12 +85,13 @@ def label_of(data) -> str:
 
 
 def key_usage() -> float:
-    req = urllib.request.Request(
+    res = httpx.get(
         "https://openrouter.ai/api/v1/key",
         headers={"Authorization": f"Bearer {os.environ['OPENROUTER_API_KEY']}"},
+        timeout=15,
     )
-    with urllib.request.urlopen(req, timeout=15) as res:
-        return float(json.load(res)["data"]["usage"])
+    res.raise_for_status()
+    return float(res.json()["data"]["usage"])
 
 
 async def main(argv: list[str]) -> int:
