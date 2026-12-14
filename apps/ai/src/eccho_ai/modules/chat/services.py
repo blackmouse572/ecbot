@@ -220,7 +220,6 @@ def get_agent_context(
         customer_timezone=chat_request.customer_timezone,
         channel=chat_request.channel,
         provider_sort=chat_request.provider_sort or AppVars.OPENROUTER_PROVIDER_SORT or None,
-        orders_enabled=chat_request.orders_enabled,
         max_tool_rounds=chat_request.max_tool_iterations or DEFAULT_MAX_TOOL_ITERATIONS,
     )
 

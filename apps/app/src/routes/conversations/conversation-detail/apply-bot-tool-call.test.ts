@@ -6,7 +6,6 @@ import { customerTagAssignmentQueryKeys } from "@/hooks/api/customer-tag-assignm
 import { customerTagQueryKeys } from "@/hooks/api/customer-tags";
 import { customerQueryKeys } from "@/hooks/api/customers";
 import { followupQueryKeys } from "@/hooks/api/followups";
-import { orderQueryKeys } from "@/hooks/api/order-query-keys";
 import type { ChatToolCall } from "@/types/chat-message";
 import { applyBotToolCall } from "./apply-bot-tool-call";
 
@@ -181,14 +180,6 @@ describe("applyBotToolCall", () => {
     expect(isInvalid(qc, conversationQueryKeys.detail(CONVERSATION))).toBe(
       true,
     );
-  });
-
-  it("refreshes orders when the bot notes one", () => {
-    const key = orderQueryKeys.lists();
-    qc.setQueryData([...key, "summary"], {});
-    applyBotToolCall(qc, call({ toolName: "record_order" }), ctx);
-
-    expect(isInvalid(qc, [...key, "summary"])).toBe(true);
   });
 
   it("ignores failed calls", () => {

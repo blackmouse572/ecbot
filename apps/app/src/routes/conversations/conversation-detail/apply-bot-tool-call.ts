@@ -14,7 +14,6 @@ import {
   followupQueryKeys,
   type FollowupListResponseDto,
 } from "@/hooks/api/followups";
-import { orderQueryKeys } from "@/hooks/api/order-query-keys";
 import type { ChatToolCall } from "@/types/chat-message";
 
 type Context = { conversationId: string; customerId?: string | null };
@@ -101,8 +100,6 @@ export function applyBotToolCall(
       // The inbox names the chat after the customer.
       return refreshConversation();
     }
-    case "record_order":
-      return refresh(orderQueryKeys.lists());
     case "set_customer_field":
       if (!customerId) return refreshConversation();
       return refresh([...customerQueryKeys.details(), customerId]);
