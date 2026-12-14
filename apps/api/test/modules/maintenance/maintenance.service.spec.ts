@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { ENUM_ACTIVITY_ACTION } from 'src/modules/activity/enums/activity.enum';
 import { ENUM_MAINTENANCE_SCRIPT } from 'src/modules/maintenance/enums/maintenance.enum';
+import { ENUM_MAINTENANCE_STATUS_CODE_ERROR } from 'src/modules/maintenance/enums/maintenance.status-code.enum';
 import { MaintenanceService } from 'src/modules/maintenance/services/maintenance.service';
 import { ENUM_POLICY_SUBJECT } from 'src/modules/policy/enums/policy.enum';
 import { redisFailover } from '../../helpers/redis-failover.helper';
@@ -81,11 +82,20 @@ describe('MaintenanceService', () => {
         });
 
         it('answers 404 for a key no script has', async () => {
-            await expect(build().run('nope', false, admin)).rejects.toThrow(
-                NotFoundException
-            );
-            await expect(build().listRuns('nope', {})).rejects.toThrow(
-                NotFoundException
+            const notFound = {
+                response: {
+                    statusCode: ENUM_MAINTENANCE_STATUS_CODE_ERROR.NOT_FOUND,
+                    message: 'maintenance.error.notFound',
+                },
+            };
+            await expect(
+                build().run('nope', false, admin)
+            ).rejects.toBeInstanceOf(NotFoundException);
+            await expect(
+                build().run('nope', false, admin)
+            ).rejects.toMatchObject(notFound);
+            await expect(build().listRuns('nope', {})).rejects.toMatchObject(
+                notFound
             );
         });
     });

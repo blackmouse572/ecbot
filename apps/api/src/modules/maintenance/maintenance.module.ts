@@ -15,6 +15,7 @@ import { MaintenanceAccountWebhookResubscribeScript } from './scripts/account-we
 import { MaintenanceBuiltinSkillScript } from './scripts/builtin-skill.script';
 import { MaintenanceRagPrivateBucketScript } from './scripts/rag-private-bucket.script';
 import { MaintenanceService } from './services/maintenance.service';
+import { mergeMaintenanceScripts } from './utils/maintenance-scripts.util';
 
 const SCRIPTS = [
     MaintenanceAccountWebhookResubscribeScript,
@@ -41,7 +42,11 @@ const SCRIPTS = [
                 ...scripts: (
                     IMaintenanceScript | IMaintenanceScript[] | undefined
                 )[]
-            ) => scripts.flat().filter((s): s is IMaintenanceScript => !!s),
+            ) =>
+                mergeMaintenanceScripts(
+                    scripts.slice(0, SCRIPTS.length) as IMaintenanceScript[],
+                    scripts[SCRIPTS.length] as IMaintenanceScript[] | undefined
+                ),
             inject: [
                 ...SCRIPTS,
                 { token: MAINTENANCE_EXTRA_SCRIPTS, optional: true },

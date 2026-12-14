@@ -1,5 +1,4 @@
 import { MaintenanceRunResponseDto } from '../dtos/response/maintenance.run.response.dto';
-import { ENUM_MAINTENANCE_SCRIPT } from '../enums/maintenance.enum';
 
 /** What each script reports, e.g. `{ subscribed: 3, failed: 0 }`. */
 export type IMaintenanceScriptCounts = Record<string, number>;
@@ -10,14 +9,15 @@ export type IMaintenanceScriptCounts = Record<string, number>;
  */
 export interface IMaintenanceScript {
     /** URL key: an ENUM_MAINTENANCE_SCRIPT value, or an overlay's own. */
-    readonly key: ENUM_MAINTENANCE_SCRIPT | string;
+    readonly key: string;
     readonly supportsDryRun: boolean;
     run(dryRun: boolean): Promise<IMaintenanceScriptCounts>;
 }
 
 /** Stored as the activity `metadata` of each run. */
 export interface IMaintenanceRunMetadata {
-    script: ENUM_MAINTENANCE_SCRIPT | string;
+    /** The script's key. */
+    script: string;
     dryRun: boolean;
     counts?: IMaintenanceScriptCounts;
     error?: string;
