@@ -117,8 +117,7 @@ export const FactDrawer: FC<Props> = ({
                         placeholder={t(`${KEY}.fields.textPlaceholder`)}
                       />
                     </Form.Control>
-                    <div className="flex items-start justify-between gap-x-2">
-                      <Form.Hint>{t(`${KEY}.fields.textHint`)}</Form.Hint>
+                    <div className="flex justify-end">
                       <Text
                         size="xsmall"
                         className="text-ui-fg-muted shrink-0 tabular-nums"

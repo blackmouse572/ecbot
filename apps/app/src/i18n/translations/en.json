@@ -2918,8 +2918,7 @@
           "fields": {
             "kind": "Kind",
             "text": "Fact",
-            "textPlaceholder": "For example: Their child is allergic to peanuts",
-            "textHint": "One short line. The bot uses it when replying, never reads it back, and never changes a line staff edited."
+            "textPlaceholder": "For example: Their child is allergic to peanuts"
           },
           "delete": {
             "title": "Delete \"{{text}}\"?",

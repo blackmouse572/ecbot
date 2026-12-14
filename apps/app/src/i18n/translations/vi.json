@@ -2943,8 +2943,7 @@
           "fields": {
             "kind": "Loại",
             "text": "Nội dung",
-            "textPlaceholder": "Ví dụ: Con bị dị ứng đậu phộng",
-            "textHint": "Một dòng ngắn. Bot dùng khi trả lời, không đọc lại cho khách, và không tự đổi dòng nhân viên đã sửa."
+            "textPlaceholder": "Ví dụ: Con bị dị ứng đậu phộng"
           },
           "delete": {
             "title": "Xóa ghi nhớ \"{{text}}\"?",
