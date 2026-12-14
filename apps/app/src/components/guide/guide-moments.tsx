@@ -33,9 +33,9 @@ const Moments: FC = () => {
   if (OVERLAY_ROUTE.test(pathname)) return null;
   if (celebrate) return <FirstConversationCelebration onClose={endCelebrate} />;
   if (tour) return <OnboardingTour onClose={endTour} />;
-  // Until both counts load, a tour may still be about to open.
-  if (countOf(active) === undefined || countOf(conversations) === undefined)
-    return null;
+  // While the counts load, a tour may still be about to open. A failed
+  // count opens no tour, so it does not hold back What's new.
+  if (active.isLoading || conversations.isLoading) return null;
   return <ChangelogMoment />;
 };
 

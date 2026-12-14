@@ -22,8 +22,8 @@ vi.mock("@/routes/enterprise.help-menu-items", () => ({
 vi.mock("@/hooks/api/users", () => ({
   useMe: () => ({ user: { id: "u1", createdAt: "2026-01-01T00:00:00.000Z" } }),
 }));
-vi.mock("@/hooks/use-workspace-params", () => ({
-  useWorkspaceParams: () => ({ workspaceSlug: "kunmart" }),
+vi.mock("@/hooks/api/workspace", () => ({
+  useResolvedWorkspaceSlug: () => ({ slug: "kunmart", isLoading: false }),
 }));
 
 import { MemoryRouter } from "react-router-dom";

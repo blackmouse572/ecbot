@@ -4,12 +4,13 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useDate } from "@/hooks/use-date";
-import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import type { ChangelogEntry } from "./types";
 
 interface ChangelogEntryRowProps {
   entry: ChangelogEntry;
   unread: boolean;
+  /** The workspace a link opens in; no link without one. */
+  workspaceSlug?: string;
   /** Closes the dialog when the entry's link is followed. */
   onNavigate: () => void;
 }
@@ -18,11 +19,11 @@ interface ChangelogEntryRowProps {
 export const ChangelogEntryRow: FC<ChangelogEntryRowProps> = ({
   entry,
   unread,
+  workspaceSlug,
   onNavigate,
 }) => {
   const { t, i18n } = useTranslation();
   const { getFullDate } = useDate();
-  const { workspaceSlug } = useWorkspaceParams();
   const text = entry.text[i18n.language === "vi" ? "vi" : "en"];
 
   return (
@@ -32,7 +33,8 @@ export const ChangelogEntryRow: FC<ChangelogEntryRowProps> = ({
           {t(`changelog.kinds.${entry.kind}`)}
         </Badge>
         <Text size="xsmall" leading="compact">
-          {getFullDate(entry.date)}
+          {/* Local midnight, so the day reads as written in every time zone. */}
+          {getFullDate(`${entry.date}T00:00:00`)}
         </Text>
         {unread && (
           <span
@@ -48,7 +50,7 @@ export const ChangelogEntryRow: FC<ChangelogEntryRowProps> = ({
       <Text size="small" className="text-ui-fg-subtle whitespace-pre-line">
         {text.body}
       </Text>
-      {entry.route && (
+      {entry.route && workspaceSlug && (
         <Link
           to={`/${workspaceSlug}/${entry.route}`}
           onClick={onNavigate}

@@ -4,8 +4,17 @@ import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const data = vi.hoisted(() => ({ active: 0, conversations: 0, ws: "ws1" }));
-const query = (count: number) => ({ count, isLoading: false, isError: false });
+const data = vi.hoisted(() => ({
+  active: 0,
+  conversations: 0,
+  ws: "ws1",
+  failed: false,
+}));
+const query = (count: number) => ({
+  count,
+  isLoading: false,
+  isError: data.failed,
+});
 
 vi.mock("@/hooks/api/chatbot", () => ({
   useChatbots: () => query(data.active),
@@ -46,6 +55,7 @@ describe("GuideMoments", () => {
     data.active = 0;
     data.conversations = 1;
     data.ws = "ws1";
+    data.failed = false;
   });
 
   it("does not carry an open tour into another workspace", () => {
@@ -189,6 +199,13 @@ describe("GuideMoments", () => {
 
     localStorage.setItem("ecbot.guide.tour.ws1", "done");
     renderAt();
+    expect(screen.getByTestId("changelog")).toBeInTheDocument();
+  });
+
+  it("still shows What's new when the counts fail to load", () => {
+    data.failed = true;
+    renderAt();
+
     expect(screen.getByTestId("changelog")).toBeInTheDocument();
   });
 });
