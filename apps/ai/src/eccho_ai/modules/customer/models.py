@@ -169,6 +169,15 @@ class ChatPurchase(BaseModel):
     )
 
 
+class CustomerPhone(BaseModel):
+    """The customer's own phone number, typed in the chat."""
+
+    message_index: int = Field(
+        ..., description="The #number of the customer message with the number."
+    )
+    phone: str = Field(..., description="The number as the customer wrote it.")
+
+
 class UnansweredQuestion(BaseModel):
     """A customer question about the shop that the bot could not answer."""
 
@@ -235,6 +244,10 @@ class ClassifyResponse(BaseModel):
         default=None,
         description="A sale closed in the chat with no tool placing it, or null.",
     )
+    customer_phone: CustomerPhone | None = Field(
+        default=None,
+        description="The customer's own phone number typed in the chat, or null.",
+    )
     unanswered_questions: list[UnansweredQuestion] = Field(
         default_factory=list,
         description="Customer questions about the shop that the bot could not answer.",
@@ -267,6 +280,17 @@ class ClassifyResponse(BaseModel):
             return value
         try:
             return ChatPurchase.model_validate(value)
+        except ValidationError:
+            return None
+
+    @field_validator("customer_phone", mode="before")
+    @classmethod
+    def _drop_bad_phone(cls, value: object) -> object:
+        # A number filled wrong costs only itself.
+        if value is None or isinstance(value, CustomerPhone):
+            return value
+        try:
+            return CustomerPhone.model_validate(value)
         except ValidationError:
             return None
 

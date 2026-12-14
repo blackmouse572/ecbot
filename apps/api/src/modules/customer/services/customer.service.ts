@@ -374,6 +374,22 @@ export class CustomerService implements ICustomerService {
     }
 
     /**
+     * A phone the customer typed in chat, read by the classifier. Fills an
+     * empty phone only, never one already saved, and runs the duplicate
+     * check like any phone write. True when it saved.
+     */
+    async fillPhoneIfEmpty(
+        customerId: string,
+        phone: string
+    ): Promise<boolean> {
+        if (!phone) return false;
+        const customer = await this.customerRepository.findOneById(customerId);
+        if (!customer || customer.phone) return false;
+        await this.update(customerId, { phone });
+        return true;
+    }
+
+    /**
      * Merge a single metadata key/value onto the customer. Used by the agent's
      * `setCustomerField` system tool — apps/ai never writes to the DB directly,
      * so all metadata mutations funnel through this service for parity with
