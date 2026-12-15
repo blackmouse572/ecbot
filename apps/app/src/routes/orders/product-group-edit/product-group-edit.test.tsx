@@ -43,10 +43,10 @@ import { ProductGroupEdit } from "./product-group-edit";
 
 const renderAt = (groupId: string) =>
   render(
-    <MemoryRouter initialEntries={[`/ws/orders/groups/${groupId}/edit`]}>
+    <MemoryRouter initialEntries={[`/ws/product-groups/${groupId}/edit`]}>
       <Routes>
         <Route
-          path="/:workspaceSlug/orders/groups/:groupId/edit"
+          path="/:workspaceSlug/product-groups/:groupId/edit"
           element={<ProductGroupEdit />}
         />
       </Routes>

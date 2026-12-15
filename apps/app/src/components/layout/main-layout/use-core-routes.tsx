@@ -6,7 +6,7 @@ import {
   ChatBubbleLeftRight,
   FolderOpen,
   Puzzle,
-  Receipt,
+  ShoppingBag,
   Sparkles,
   SquaresPlus,
   Users,
@@ -31,9 +31,9 @@ export const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
   const baseUrl = `/${workspace?.slug}`;
 
   const ordersItem: Omit<INavItem, "pathname"> = {
-    label: t("orders.title"),
-    to: `${baseUrl}/${ROUTES.Orders}`,
-    icon: <Receipt />,
+    label: t("orders.groups.title"),
+    to: `${baseUrl}/${ROUTES.ProductGroups}`,
+    icon: <ShoppingBag />,
     ability: {
       action: "read",
       subject: "ORDER",

@@ -27,7 +27,7 @@ describe("flagged nav items", () => {
 
   it("lists Đơn hàng, Tổng quan, Bài đăng, Đã gửi and Nguồn khách while their flags are on", () => {
     expect(paths(renderHook(useCoreRoutes).result.current)).toContain(
-      "/lumi/orders",
+      "/lumi/product-groups",
     );
     expect(
       paths(
@@ -48,7 +48,7 @@ describe("flagged nav items", () => {
     flags.marketing = false;
 
     expect(paths(renderHook(useCoreRoutes).result.current)).not.toContain(
-      "/lumi/orders",
+      "/lumi/product-groups",
     );
     expect(
       renderHook(useMarketingRoutes, { wrapper: MemoryRouter }).result.current,
