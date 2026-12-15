@@ -38,7 +38,8 @@ export const FactsSection: FC<Props> = ({
   const { t } = useTranslation();
   const prompt = usePrompt();
   const canEdit = useAbility().can("update", "CUSTOMER");
-  const { facts, isLoading, isError, refetch } = useCustomerFacts(customerId);
+  const { facts, isLoading, isError, isSuccess, refetch } =
+    useCustomerFacts(customerId);
   const remove = useDeleteCustomerFact(customerId);
   const [editing, setEditing] = useState<Editing>(null);
 
@@ -53,9 +54,8 @@ export const FactsSection: FC<Props> = ({
     [facts],
   );
   const factKeys = useMemo(
-    () =>
-      isLoading || isError ? undefined : facts.map((fact) => rowKey(fact.id)),
-    [facts, isLoading, isError],
+    () => (isSuccess ? facts.map((fact) => rowKey(fact.id)) : undefined),
+    [facts, isSuccess],
   );
   const isNew = useNewItems(factKeys);
 
