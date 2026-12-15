@@ -14,19 +14,39 @@ import { join } from 'node:path';
 const SECRET_NAME =
     /password|salt|secret|token|otp|recoverycode|apikey|privatekey|credential|hash|^auth$/i;
 
-// Properties that match the name but hold no credential. Say why.
+// A numeric property whose name says it counts or limits something (LLM
+// token counts, caps, quotas, failed-attempt counters) holds no credential.
+// Both checks are needed: a numeric `otp` or `pin` must still be hidden.
+const COUNTER_NAME =
+    /attempt|quota|cap|usage|balance|amount|count|tokens$|usedinperiod/i;
+const NUMERIC_TYPES = new Set([
+    'number',
+    'bigint',
+    'decimal',
+    'numeric',
+    'int',
+    'integer',
+    'smallint',
+    'tinyint',
+    'mediumint',
+    'float',
+    'double',
+    'real',
+]);
+
+function isCounter(prop: { name: string; type: string; runtimeType: string }) {
+    return (
+        COUNTER_NAME.test(prop.name) &&
+        (NUMERIC_TYPES.has(prop.runtimeType) ||
+            NUMERIC_TYPES.has(String(prop.type).toLowerCase()))
+    );
+}
+
+// Other properties that match the name but hold no credential. Say why.
 const NOT_SECRETS: Record<string, string> = {
     'AccountEntity.tokenExpiresAt': 'expiry time of the platform token',
-    'ResetPasswordEntity.otpAttempt': 'failed OTP counter',
-    'VerificationEntity.otpAttempt': 'failed OTP counter',
-    'ChatbotEntity.maxTokens': 'LLM output length',
-    'ChatbotEntity.dailyTokenCap': 'LLM usage cap',
-    'ChatbotEntity.monthlyTokenCap': 'LLM usage cap',
-    'UserEntity.passwordAttempt': 'failed sign-in counter',
     'UserEntity.passwordCreated': 'date the password was set',
     'UserEntity.passwordExpired': 'date the password expires',
-    'WorkspaceEntity.tokenCreditBalance': 'LLM credit balance',
-    'WorkspaceUsageEntity.tokenUsage': 'LLM usage counter',
 };
 
 function entityFiles(dir: string): string[] {
@@ -63,6 +83,7 @@ describe('entity secrets', () => {
                     prop =>
                         SECRET_NAME.test(prop.name) &&
                         prop.kind === 'scalar' &&
+                        !isCounter(prop) &&
                         !NOT_SECRETS[`${meta.className}.${prop.name}`]
                 )
                 .map(prop => ({ meta, prop }))
