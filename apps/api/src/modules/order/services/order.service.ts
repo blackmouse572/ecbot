@@ -16,6 +16,7 @@ import { randomInt } from 'node:crypto';
 import {
     ORDER_CODE_ALPHABET,
     ORDER_CODE_ATTEMPTS,
+    ORDER_CHAT_SALE_QUOTE_MAX,
     ORDER_CHAT_SALE_REPEAT_GUARD_DAYS,
     ORDER_CODE_PREFIX,
     ORDER_DEFAULT_CURRENCY,
@@ -281,6 +282,9 @@ export class OrderService {
             ],
             orderedAt: sale.orderedAt,
             conversationId: sale.conversationId,
+            note:
+                sale.quote?.trim().slice(0, ORDER_CHAT_SALE_QUOTE_MAX) ||
+                undefined,
             status: ENUM_ORDER_STATUS.PENDING,
             source: ENUM_ORDER_SOURCE.CHAT,
         });

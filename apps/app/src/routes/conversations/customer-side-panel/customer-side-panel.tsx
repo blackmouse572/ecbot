@@ -2,6 +2,7 @@ import { useContactPointsByCustomer } from "@/hooks/api/contact-points";
 import { useCustomer } from "@/hooks/api/customers";
 import { useFeatureFlags } from "@/hooks/api/feature-flags";
 import { useConversationFollowups } from "@/hooks/api/followups";
+import { useOrders } from "@/hooks/api/orders";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
 import { ContactPointsList } from "./components/contact-points-list";
@@ -16,7 +17,7 @@ import { FollowupsSection } from "./components/followups-section";
 import { MarketingSection } from "./components/marketing-section";
 import { MergeNotice } from "./components/merge-notice";
 import { NoCustomerSection } from "./components/no-customer-section";
-import { OrdersSection } from "./components/orders-section";
+import { PurchasesSection } from "./components/purchases-section";
 import { SavedFieldsSection } from "./components/saved-fields-section";
 import { TagsSection } from "./components/tags-section";
 import { TimezoneSection } from "./components/timezone-section";
@@ -89,31 +90,42 @@ export function CustomerSidePanel({
   const { followups } = useConversationFollowups(conversationId ?? "");
   const pendingFollowups = conversationId ? followups.length : 0;
 
-  // Pending reminders, or one the operator asked to see, open the section
-  // for this visit only. It is added on top of the remembered sections and
-  // never stored, so the remembered choice stays as the operator left it.
-  const showFollowups = pendingFollowups > 0 || !!focusFollowup;
-  const [autoOpenFollowups, setAutoOpenFollowups] = useState(false);
-  useEffect(() => {
-    setAutoOpenFollowups(showFollowups);
-  }, [showFollowups, conversationId, focusFollowup]);
+  // Purchases Ecbot is unsure of wait on the Lần mua section.
+  const showPurchases = flags.orders && !!customerId;
+  const { count: pendingPurchases } = useOrders(
+    workspaceSlug,
+    { customer: customerId ?? "", status: "PENDING" },
+    { enabled: showPurchases },
+  );
 
-  const followupsAutoOpened =
-    autoOpenFollowups && !openSections.includes("followups");
-  const accordionValue = followupsAutoOpened
-    ? [...openSections, "followups"]
-    : openSections;
+  // Pending reminders, or one the operator asked to see, and purchases to
+  // confirm open their section for this visit only. They are added on top
+  // of the remembered sections and never stored, so the remembered choice
+  // stays as the operator left it.
+  const showFollowups = pendingFollowups > 0 || !!focusFollowup;
+  const purchasesWaiting = showPurchases && pendingPurchases > 0;
+  const [autoOpen, setAutoOpen] = useState<string[]>([]);
+  useEffect(() => {
+    setAutoOpen([
+      ...(showFollowups ? ["followups"] : []),
+      ...(purchasesWaiting ? ["purchases"] : []),
+    ]);
+  }, [showFollowups, purchasesWaiting, conversationId, focusFollowup]);
+
+  const autoOpened = autoOpen.filter(
+    (section) => !openSections.includes(section),
+  );
+  const accordionValue = [...openSections, ...autoOpened];
 
   const handleOpenSections = (value: string[]) => {
-    let remembered = value;
-    if (followupsAutoOpened) {
-      if (value.includes("followups")) {
-        // Another section changed: the auto-opened one is not the operator's.
-        remembered = value.filter((section) => section !== "followups");
-      } else {
-        // The operator folded it: respect that for the rest of the visit.
-        setAutoOpenFollowups(false);
-      }
+    // An auto-opened section still open is not the operator's choice; one
+    // they folded stays folded for the rest of the visit.
+    const remembered = value.filter((section) => !autoOpened.includes(section));
+    const folded = autoOpened.filter((section) => !value.includes(section));
+    if (folded.length) {
+      setAutoOpen((sections) =>
+        sections.filter((section) => !folded.includes(section)),
+      );
     }
 
     setOpenSections(remembered);
@@ -284,7 +296,6 @@ export function CustomerSidePanel({
               conversationId={conversationId}
               onViewMessage={onViewMessage}
             />
-            {flags.orders && <OrdersSection customerId={customerId} />}
           </div>
         </>
       )}
@@ -322,6 +333,23 @@ export function CustomerSidePanel({
               highlight={focusFollowup}
             />
           </FoldedSection>
+          {showPurchases && customerId && (
+            <FoldedSection
+              value="purchases"
+              title={
+                <span className="flex items-center gap-x-2">
+                  {t("purchases.title")}{" "}
+                  {pendingPurchases > 0 && (
+                    <Badge size="2xsmall" color="orange" rounded="full">
+                      {pendingPurchases}
+                    </Badge>
+                  )}
+                </span>
+              }
+            >
+              <PurchasesSection customerId={customerId} />
+            </FoldedSection>
+          )}
           {customerId && (
             <FoldedSection
               value="conversations"

@@ -3113,7 +3113,7 @@
       "tabs": {
         "overview": "Overview",
         "conversations": "Conversations",
-        "orders": "Orders",
+        "orders": "Purchases",
         "marketing": "Marketing"
       },
       "upcoming": {
@@ -5056,6 +5056,42 @@
       "new": "New",
       "improved": "Improved",
       "fixed": "Fixed"
+    }
+  },
+  "purchases": {
+    "title": "Purchases",
+    "none": "No purchases yet. When a customer buys in chat, Ecbot notes it here.",
+    "noGroup": "No product group",
+    "noAmount": "No amount",
+    "error": "Couldn't save the purchase. Try again in a few minutes.",
+    "stats": {
+      "count": "Purchases",
+      "last": "Last purchase",
+      "spent": "Total spent"
+    },
+    "source": {
+      "CHAT": "Ecbot read the chat",
+      "MANUAL": "Added by staff",
+      "IMPORT": "Imported file"
+    },
+    "maybe": {
+      "badge": "Maybe bought",
+      "read": "Ecbot read the chat: {{summary}}",
+      "group": "Product group: {{group}}",
+      "confirm": "Confirm",
+      "dismiss": "Not a purchase",
+      "confirmed": "Purchase saved",
+      "dismissed": "Dismissed"
+    },
+    "add": {
+      "button": "Add purchase",
+      "title": "Add purchase",
+      "date": "Purchase date",
+      "group": "Product group",
+      "amount": "Amount",
+      "optional": "(optional)",
+      "noGroup": "None",
+      "saved": "Purchase saved"
     }
   }
 }

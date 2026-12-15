@@ -29,7 +29,7 @@ const applyMutate = vi.fn();
 const removeMutate = vi.fn();
 const customerMutateAsync = vi.fn();
 
-// Orders have their own test (components/orders-section).
+// Purchases have their own test (components/purchases-section).
 const featureFlags = vi.hoisted(() => ({
   orders: true,
   customerSources: true,
@@ -42,7 +42,10 @@ vi.mock("@/hooks/api/feature-flags", () => ({
   }),
 }));
 
-vi.mock("./components/orders-section", () => ({ OrdersSection: () => null }));
+vi.mock("./components/purchases-section", () => ({
+  PurchasesSection: () => null,
+}));
+vi.mock("@/hooks/api/orders", () => ({ useOrders: () => ({ count: 0 }) }));
 
 vi.mock("@/hooks/api/followups", () => ({
   useConversationFollowups: () => ({ followups: [] }),

@@ -493,6 +493,17 @@ describe('OrderService', () => {
             ).not.toHaveBeenCalled();
         });
 
+        it('keeps the chat line on a maybe draft so staff see why', async () => {
+            await service.recordChatSale('c1', {
+                ...sale,
+                sure: false,
+                quote: '  ok chị lấy 2 hộp, chuyển khoản qua Zalo  ',
+            });
+
+            const data = orderRepository.create.mock.calls[0][0];
+            expect(data.note).toBe('ok chị lấy 2 hộp, chuyển khoản qua Zalo');
+        });
+
         it('adds no draft when the conversation already has an order', async () => {
             // 1st exists: no recent purchase; 2nd: this conversation's order.
             orderRepository.exists

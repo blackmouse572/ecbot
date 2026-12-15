@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { TooltipProvider } from "@medusajs/ui";
@@ -45,9 +45,13 @@ vi.mock("@/hooks/api/feature-flags", () => ({
   }),
 }));
 
-// Orders have their own test (components/orders-section).
-vi.mock("./components/orders-section", () => ({
-  OrdersSection: () => "orders-section",
+// Purchases have their own test (components/purchases-section).
+vi.mock("./components/purchases-section", () => ({
+  PurchasesSection: () => "purchases-section",
+}));
+const pendingPurchases = vi.hoisted(() => ({ count: 0 }));
+vi.mock("@/hooks/api/orders", () => ({
+  useOrders: () => pendingPurchases,
 }));
 
 vi.mock("@/hooks/api/customers", () => ({
@@ -235,7 +239,7 @@ describe("CustomerSidePanel", () => {
     expect(screen.getByText("timezone-section")).toBeInTheDocument();
   });
 
-  it("shows the orders section only while the orders flag is on", async () => {
+  it("folds Lần mua like the reminders, only while the orders flag is on", async () => {
     useCustomerMock.mockReturnValue({
       customer: customerFixture,
       isLoading: false,
@@ -244,18 +248,47 @@ describe("CustomerSidePanel", () => {
       contactPoints: [],
     } as unknown as UseContactPointsReturn);
 
-    const { unmount } = render(<CustomerSidePanel customerId="cust-1" />, {
-      wrapper: Providers,
+    const { unmount } = render(
+      <CustomerSidePanel customerId="cust-1" conversationId="conv-1" />,
+      { wrapper: Providers },
+    );
+    const header = await screen.findByRole("button", {
+      name: "purchases.title",
     });
-    expect(await screen.findByText("orders-section")).toBeInTheDocument();
+    expect(screen.queryByText("purchases-section")).not.toBeInTheDocument();
+    fireEvent.click(header);
+    expect(await screen.findByText("purchases-section")).toBeInTheDocument();
     unmount();
 
     featureFlags.orders = false;
-    render(<CustomerSidePanel customerId="cust-1" />, {
+    render(<CustomerSidePanel customerId="cust-1" conversationId="conv-1" />, {
       wrapper: Providers,
     });
     await screen.findByText("Alice Nguyen");
-    expect(screen.queryByText("orders-section")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "purchases.title" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("opens Lần mua with a count while a maybe purchase waits", async () => {
+    pendingPurchases.count = 1;
+    useCustomerMock.mockReturnValue({
+      customer: customerFixture,
+      isLoading: false,
+    } as unknown as UseCustomerReturn);
+    useContactPointsMock.mockReturnValue({
+      contactPoints: [],
+    } as unknown as UseContactPointsReturn);
+
+    render(<CustomerSidePanel customerId="cust-1" conversationId="conv-1" />, {
+      wrapper: Providers,
+    });
+
+    expect(
+      await screen.findByRole("button", { name: "purchases.title 1" }),
+    ).toBeInTheDocument();
+    expect(await screen.findByText("purchases-section")).toBeInTheDocument();
+    pendingPurchases.count = 0;
   });
 
   it("shows the customer's details as text, with the form one click away", async () => {
