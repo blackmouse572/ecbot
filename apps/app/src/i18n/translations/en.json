@@ -3105,7 +3105,6 @@
         "consent": "Offers",
         "consentHostile": "Upset, stopped"
       },
-      "addOrder": "Add order",
       "cameFrom": "Came from",
       "moreSources_one": "Came through {{count}} more source",
       "moreSources_other": "Came through {{count}} more sources",

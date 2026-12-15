@@ -76,18 +76,11 @@ export const ActivityRow: FC<{ item: CustomerActivityItem }> = ({ item }) => {
       <Row
         tone={order.status === "CANCELLED" ? "red" : "green"}
         icon={<ShoppingBag />}
-        title={
-          <Link
-            to={`/${workspaceSlug}/${ROUTES.Orders}/${order.id}`}
-            className="hover:text-ui-fg-interactive transition-colors"
-          >
-            {t(`${KEY}.order`, {
-              code: order.code,
-              total: formatMoney(order.total, order.currency, i18n.language),
-              status: t(`orders.status.${order.status}`),
-            })}
-          </Link>
-        }
+        title={t(`${KEY}.order`, {
+          code: order.code,
+          total: formatMoney(order.total, order.currency, i18n.language),
+          status: t(`orders.status.${order.status}`),
+        })}
         meta={[when, itemsSummary(order)]}
       />
     );
