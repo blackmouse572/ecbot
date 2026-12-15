@@ -27,6 +27,7 @@ import {
 import { ApiTags } from '@nestjs/swagger';
 import {
     PaginationQuery,
+    PaginationQueryFilterDate,
     PaginationQueryFilterInEnum,
 } from 'src/common/pagination/decorators/pagination.decorator';
 import { PaginationListDto } from 'src/common/pagination/dtos/pagination.list.dto';
@@ -196,9 +197,15 @@ export class MarketingPostClientController {
             undefined,
             ENUM_MARKETING_POST_STATUS
         )
-        status?: Record<string, any>
+        status?: Record<string, any>,
+        @PaginationQueryFilterDate('scheduledAt')
+        scheduledAt?: Record<string, any>
     ): Promise<IResponsePaging<MarketingPostGetResponseDto>> {
-        const find: Record<string, any> = { ..._search, ...status };
+        const find: Record<string, any> = {
+            ..._search,
+            ...status,
+            ...scheduledAt,
+        };
         const [posts, total] = await Promise.all([
             this.postService.findAll(workspace.id, find, {
                 paging: { limit: _limit, offset: _offset },
