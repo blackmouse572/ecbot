@@ -34,7 +34,6 @@ vi.mock("@/hooks/api/customer-marketing", () => ({
 const updateMutate = vi.fn();
 
 const featureFlags = vi.hoisted(() => ({
-  orders: true,
   customerSources: true,
 }));
 vi.mock("@/hooks/api/feature-flags", () => ({
@@ -190,7 +189,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.clearAllMocks();
-  featureFlags.orders = true;
 });
 
 const Providers = ({ children }: { children: ReactNode }) => (
@@ -239,7 +237,7 @@ describe("CustomerSidePanel", () => {
     expect(screen.getByText("timezone-section")).toBeInTheDocument();
   });
 
-  it("folds Lần mua like the reminders, only while the orders flag is on", async () => {
+  it("folds Lần mua like the reminders", async () => {
     useCustomerMock.mockReturnValue({
       customer: customerFixture,
       isLoading: false,
@@ -248,26 +246,15 @@ describe("CustomerSidePanel", () => {
       contactPoints: [],
     } as unknown as UseContactPointsReturn);
 
-    const { unmount } = render(
-      <CustomerSidePanel customerId="cust-1" conversationId="conv-1" />,
-      { wrapper: Providers },
-    );
+    render(<CustomerSidePanel customerId="cust-1" conversationId="conv-1" />, {
+      wrapper: Providers,
+    });
     const header = await screen.findByRole("button", {
       name: "purchases.title",
     });
     expect(screen.queryByText("purchases-section")).not.toBeInTheDocument();
     fireEvent.click(header);
     expect(await screen.findByText("purchases-section")).toBeInTheDocument();
-    unmount();
-
-    featureFlags.orders = false;
-    render(<CustomerSidePanel customerId="cust-1" conversationId="conv-1" />, {
-      wrapper: Providers,
-    });
-    await screen.findByText("Alice Nguyen");
-    expect(
-      screen.queryByRole("button", { name: "purchases.title" }),
-    ).not.toBeInTheDocument();
   });
 
   it("opens Lần mua with a count while a maybe purchase waits", async () => {

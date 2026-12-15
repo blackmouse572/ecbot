@@ -2,7 +2,7 @@ import type { LoaderFunctionArgs, UIMatch } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
-  on: { orders: true, customerSources: false } as Record<string, boolean>,
+  on: { marketing: true, customerSources: false } as Record<string, boolean>,
   loaded: [] as Array<string | undefined>,
 }));
 vi.mock("@/hooks/api/feature-flags", () => ({
@@ -24,7 +24,9 @@ describe("feature route handle", () => {
   });
 
   it("titles the section while its flag is on", () => {
-    expect(featureBreadcrumb("orders", () => "Orders")(match)).toBe("Orders");
+    expect(featureBreadcrumb("marketing", () => "Marketing")(match)).toBe(
+      "Marketing",
+    );
   });
 
   it("leaves the not-found page without the section's title while its flag is off", () => {

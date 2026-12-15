@@ -11,7 +11,6 @@ const state = vi.hoisted(() => ({
 vi.mock("@/hooks/api/feature-flags", () => ({
   useFeatureFlags: () => ({
     flags: {
-      orders: false,
       customerSources: false,
       marketing: state.marketing,
     },

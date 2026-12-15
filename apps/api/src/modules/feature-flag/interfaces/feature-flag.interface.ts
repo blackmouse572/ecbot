@@ -13,7 +13,6 @@ export interface IFeatureFlagProvider {
 
 /** Every flag for one workspace, as the app and apps/ai read them. */
 export interface IFeatureFlags {
-    orders: boolean;
     customerSources: boolean;
     marketing: boolean;
 }

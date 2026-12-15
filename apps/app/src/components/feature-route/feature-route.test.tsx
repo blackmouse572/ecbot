@@ -5,7 +5,7 @@ import { FeatureRoute } from "./feature-route";
 
 const state = vi.hoisted(() => ({
   isLoading: false,
-  flags: { orders: true, customerSources: false },
+  flags: { marketing: true, customerSources: false },
 }));
 vi.mock("@/hooks/api/feature-flags", () => ({
   useFeatureFlags: () => ({ ...state, isError: false }),
@@ -14,7 +14,7 @@ vi.mock("@/routes/not-found/not-found", () => ({
   NotFound: () => "not-found",
 }));
 
-const renderAt = (flag: "orders" | "customerSources") =>
+const renderAt = (flag: "marketing" | "customerSources") =>
   render(
     <MemoryRouter initialEntries={["/lumi/section"]}>
       <Routes>
@@ -34,7 +34,7 @@ describe("FeatureRoute", () => {
   });
 
   it("renders the section while its flag is on", () => {
-    renderAt("orders");
+    renderAt("marketing");
     expect(screen.getByText("section page")).toBeInTheDocument();
   });
 
@@ -46,7 +46,7 @@ describe("FeatureRoute", () => {
 
   it("shows neither until the flags load", () => {
     state.isLoading = true;
-    renderAt("orders");
+    renderAt("marketing");
     expect(screen.queryByText("section page")).not.toBeInTheDocument();
     expect(screen.queryByText("not-found")).not.toBeInTheDocument();
   });

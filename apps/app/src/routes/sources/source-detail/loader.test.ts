@@ -2,7 +2,7 @@ import type { LoaderFunctionArgs } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
-  flags: { orders: true, customerSources: true },
+  flags: { customerSources: true },
   ensure: vi.fn(async () => ({ id: "src-1" })),
 }));
 vi.mock("@/hooks/api/feature-flags", () => ({

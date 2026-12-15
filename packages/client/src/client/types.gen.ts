@@ -7841,10 +7841,6 @@ export type KnowledgeGapAnswerRequestDto = {
 
 export type FeatureFlagGetResponseDto = {
     /**
-     * Đơn hàng: orders, product groups, import
-     */
-    orders: boolean;
-    /**
      * Nguồn khách: tracked links and first source
      */
     customerSources: boolean;

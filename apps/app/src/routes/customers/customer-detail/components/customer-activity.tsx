@@ -1,6 +1,5 @@
 import { useConversations } from "@/hooks/api/conversations";
 import { useCustomerMarketingEvents } from "@/hooks/api/customer-marketing";
-import { useFeatureFlags } from "@/hooks/api/feature-flags";
 import { useOrders } from "@/hooks/api/orders";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { Button, Container, Heading, Text } from "@medusajs/ui";
@@ -26,14 +25,13 @@ export const CustomerActivity: FC<{
   only?: CustomerActivityFilter;
 }> = ({ customerId, only }) => {
   const { t } = useTranslation();
-  const { flags } = useFeatureFlags();
   const ability = useAbility();
   const { workspaceSlug } = useWorkspaceParams();
   const [picked, setFilter] = useState<CustomerActivityFilter>("all");
   const filter = only ?? picked;
   const [shown, setShown] = useState(CUSTOMER_ACTIVITY_PAGE);
 
-  const canReadOrders = flags.orders && ability.can("read", "ORDER");
+  const canReadOrders = ability.can("read", "ORDER");
   // Same query as the conversations list and the contact card.
   const { conversations } = useConversations({
     customer: customerId,

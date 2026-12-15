@@ -551,11 +551,6 @@ export class AppEnvDto {
     @IsOptional()
     @IsBoolean()
     @Type(() => Boolean)
-    FEATURE_ORDERS_ENABLE?: boolean;
-
-    @IsOptional()
-    @IsBoolean()
-    @Type(() => Boolean)
     FEATURE_CUSTOMER_SOURCES_ENABLE?: boolean;
 
     @IsOptional()

@@ -23,7 +23,6 @@ const state = vi.hoisted(() => ({
 }));
 
 const featureFlags = vi.hoisted(() => ({
-  orders: true,
   customerSources: true,
 }));
 vi.mock("@/hooks/api/feature-flags", () => ({

@@ -28,7 +28,6 @@ vi.mock("@/hooks/api/conversations", () => ({
 vi.mock("@/hooks/api/feature-flags", () => ({
   useFeatureFlags: () => ({
     flags: {
-      orders: false,
       customerSources: false,
       marketing: state.marketing,
     },
