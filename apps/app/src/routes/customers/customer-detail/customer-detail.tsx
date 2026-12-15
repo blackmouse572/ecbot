@@ -11,7 +11,7 @@ import { CustomerEditDrawer } from "@/routes/conversations/customer-side-panel/c
 import { DetailRow } from "@/routes/conversations/customer-side-panel/components/detail-row";
 import { FactsSection } from "@/routes/conversations/customer-side-panel/components/facts-section";
 import { MarketingSection } from "@/routes/conversations/customer-side-panel/components/marketing-section";
-import { OrdersSection } from "@/routes/conversations/customer-side-panel/components/orders-section";
+import { PurchasesSection } from "@/routes/conversations/customer-side-panel/components/purchases-section";
 import { SavedFieldsSection } from "@/routes/conversations/customer-side-panel/components/saved-fields-section";
 import { TagsSection } from "@/routes/conversations/customer-side-panel/components/tags-section";
 import { PencilSquare, Sparkles } from "@medusajs/icons";
@@ -134,7 +134,7 @@ export function CustomerDetail() {
             {showOrders && (
               <Tabs.Content value="orders">
                 <Container className="px-6 py-4">
-                  <OrdersSection customerId={customerId} />
+                  <PurchasesSection customerId={customerId} />
                 </Container>
               </Tabs.Content>
             )}

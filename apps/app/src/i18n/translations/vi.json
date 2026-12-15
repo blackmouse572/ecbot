@@ -3130,7 +3130,7 @@
       "tabs": {
         "overview": "Tổng quan",
         "conversations": "Hội thoại",
-        "orders": "Đơn hàng",
+        "orders": "Lần mua",
         "marketing": "Tiếp thị"
       },
       "upcoming": {
@@ -5060,6 +5060,42 @@
       "new": "Mới",
       "improved": "Cải tiến",
       "fixed": "Đã sửa"
+    }
+  },
+  "purchases": {
+    "title": "Lần mua",
+    "none": "Chưa có lần mua nào. Khi khách chốt mua trong chat, Ecbot sẽ ghi ở đây.",
+    "noGroup": "Chưa chọn nhóm hàng",
+    "noAmount": "Không ghi số tiền",
+    "error": "Không lưu được lần mua. Thử lại sau ít phút.",
+    "stats": {
+      "count": "Số lần mua",
+      "last": "Mua gần nhất",
+      "spent": "Tổng chi"
+    },
+    "source": {
+      "CHAT": "Ecbot đọc chat",
+      "MANUAL": "Nhân viên ghi",
+      "IMPORT": "Nhập file"
+    },
+    "maybe": {
+      "badge": "Có thể đã mua",
+      "read": "Ecbot đọc chat: {{summary}}",
+      "group": "Nhóm hàng: {{group}}",
+      "confirm": "Xác nhận",
+      "dismiss": "Không phải",
+      "confirmed": "Đã ghi lần mua",
+      "dismissed": "Đã bỏ qua"
+    },
+    "add": {
+      "button": "Thêm lần mua",
+      "title": "Thêm lần mua",
+      "date": "Ngày mua",
+      "group": "Nhóm hàng",
+      "amount": "Số tiền",
+      "optional": "(không bắt buộc)",
+      "noGroup": "Không chọn",
+      "saved": "Đã ghi lần mua"
     }
   }
 }

@@ -132,7 +132,7 @@ export class CustomerMarketingSignalService {
     async applyChatSale(
         customerId: string,
         conversationId: string,
-        messages: { dateSent: Date }[],
+        messages: { dateSent: Date; text?: string | null }[],
         sale: ICustomerChatSaleSignal | null | undefined
     ): Promise<number> {
         const message = sale ? messages[sale.message_index] : undefined;
@@ -146,6 +146,7 @@ export class CustomerMarketingSignalService {
                 summary: sale.summary,
                 sure: sale.confidence === 'clear',
                 orderedAt: message.dateSent,
+                quote: message.text,
             });
             return recorded ? 1 : 0;
         } catch (error: unknown) {

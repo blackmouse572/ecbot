@@ -99,8 +99,8 @@ vi.mock(
   }),
 );
 vi.mock(
-  "@/routes/conversations/customer-side-panel/components/orders-section",
-  () => ({ OrdersSection: stub("orders") }),
+  "@/routes/conversations/customer-side-panel/components/purchases-section",
+  () => ({ PurchasesSection: stub("orders") }),
 );
 vi.mock(
   "@/routes/conversations/customer-side-panel/components/marketing-section",
@@ -212,8 +212,8 @@ describe("CustomerDetail", () => {
 
     const conversationsTab = screen.getByRole("tab", { name: /Conversations/ });
     expect(conversationsTab).toHaveTextContent("Conversations2");
-    expect(screen.getByRole("tab", { name: /Orders/ })).toHaveTextContent(
-      "Orders2",
+    expect(screen.getByRole("tab", { name: /Purchases/ })).toHaveTextContent(
+      "Purchases2",
     );
     await userEvent.click(conversationsTab);
     expect(screen.getByText("conversations list")).toBeInTheDocument();
@@ -227,7 +227,7 @@ describe("CustomerDetail", () => {
     renderPage("/lumi/customers/c-1?tab=orders");
 
     expect(
-      screen.queryByRole("tab", { name: /Orders/ }),
+      screen.queryByRole("tab", { name: /Purchases/ }),
     ).not.toBeInTheDocument();
     expect(screen.getByRole("tab", { name: /Overview/ })).toHaveAttribute(
       "aria-selected",

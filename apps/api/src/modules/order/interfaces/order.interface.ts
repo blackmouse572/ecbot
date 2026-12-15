@@ -64,6 +64,8 @@ export interface IOrderChatSale {
     sure: boolean;
     /** When the message that shows the sale was sent. */
     orderedAt: Date;
+    /** That message's text, kept on a maybe draft so staff see why. */
+    quote?: string | null;
 }
 
 /** One CSV row after the operator mapped the columns. */

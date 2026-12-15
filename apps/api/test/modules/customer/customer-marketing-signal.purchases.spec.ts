@@ -165,8 +165,11 @@ describe('CustomerMarketingSignalService purchases', () => {
 
     describe('applyChatSale', () => {
         const messages = [
-            { dateSent: new Date('2026-12-01T10:00:00Z') },
-            { dateSent: new Date('2026-12-01T10:05:00Z') },
+            { dateSent: new Date('2026-12-01T10:00:00Z'), text: 'giá sao em' },
+            {
+                dateSent: new Date('2026-12-01T10:05:00Z'),
+                text: 'lấy 2 hộp nha',
+            },
         ];
 
         it('records a clear sale at the time of its message', async () => {
@@ -188,6 +191,7 @@ describe('CustomerMarketingSignalService purchases', () => {
                 summary: '2 hộp serum',
                 sure: true,
                 orderedAt: messages[1].dateSent,
+                quote: 'lấy 2 hộp nha',
             });
         });
 
