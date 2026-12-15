@@ -189,10 +189,9 @@ describe("CustomerDetail", () => {
       "href",
       "/lumi/conversations/conv-new",
     );
-    expect(screen.getByRole("link", { name: /Add order/ })).toHaveAttribute(
-      "href",
-      "/lumi/orders/create?customer=c-1",
-    );
+    expect(
+      screen.queryByRole("link", { name: /Add order/ }),
+    ).not.toBeInTheDocument();
   });
 
   it("leaves out Chat for someone who cannot read conversations", () => {

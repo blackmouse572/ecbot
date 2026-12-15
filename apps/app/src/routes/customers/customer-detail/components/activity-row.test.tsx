@@ -76,7 +76,7 @@ describe("ActivityRow", () => {
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 
-  it("links an order to its page", () => {
+  it("shows an order as text: there is no order page", () => {
     renderRow({
       kind: "order",
       id: "o-1",
@@ -91,9 +91,6 @@ describe("ActivityRow", () => {
       },
     });
 
-    expect(screen.getByRole("link")).toHaveAttribute(
-      "href",
-      "/acme/orders/o-1",
-    );
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 });

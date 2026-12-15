@@ -10,7 +10,7 @@ import { useDate } from "@/hooks/use-date";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
 import { CustomerActions } from "@/routes/conversations/customer-side-panel/components/customer-actions";
-import { ChatBubble, Plus } from "@medusajs/icons";
+import { ChatBubble } from "@medusajs/icons";
 import {
   Avatar,
   Button,
@@ -22,7 +22,7 @@ import {
 import { useAbility } from "@repo/auth";
 import type { FC, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { MoreSources } from "./components/more-sources";
 import { useCustomerDisplayName } from "./use-customer-display-name";
 
@@ -45,7 +45,6 @@ export const CustomerDetailHead: FC<Props> = ({
 }) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const location = useLocation();
   const { flags } = useFeatureFlags();
   const ability = useAbility();
   const { getFullDate } = useDate();
@@ -60,12 +59,6 @@ export const CustomerDetailHead: FC<Props> = ({
     ? `/${workspaceSlug}/${ROUTES.Conversations}/${latest.id}`
     : null;
   const source = flags.customerSources ? marketing?.firstSource : null;
-  // The order form returns here when it closes.
-  const from = `${location.pathname}${location.search}`;
-  const addOrderHref =
-    flags.orders && ability.can("create", "ORDER")
-      ? `/${workspaceSlug}/${ROUTES.Orders}/create?customer=${customer.id}`
-      : null;
 
   return (
     <Container className="flex flex-col gap-y-4 px-6 pb-3 pt-4">
@@ -126,19 +119,6 @@ export const CustomerDetailHead: FC<Props> = ({
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-x-2">
-          {addOrderHref && (
-            <Button
-              size="small"
-              variant="secondary"
-              className="hidden sm:inline-flex"
-              asChild
-            >
-              <Link to={addOrderHref} state={{ from }}>
-                <Plus />
-                {t("customers.detail.addOrder")}
-              </Link>
-            </Button>
-          )}
           {chatHref && (
             <Button
               size="small"
@@ -158,24 +138,14 @@ export const CustomerDetailHead: FC<Props> = ({
             customerName={customer.name}
             onErased={onErased}
           >
-            {(chatHref || addOrderHref) && (
+            {chatHref && (
               <>
-                {chatHref && (
-                  <DropdownMenu.Item
-                    className="sm:hidden"
-                    onClick={() => navigate(chatHref)}
-                  >
-                    {t("customers.detail.openConversation")}
-                  </DropdownMenu.Item>
-                )}
-                {addOrderHref && (
-                  <DropdownMenu.Item
-                    className="sm:hidden"
-                    onClick={() => navigate(addOrderHref, { state: { from } })}
-                  >
-                    {t("customers.detail.addOrder")}
-                  </DropdownMenu.Item>
-                )}
+                <DropdownMenu.Item
+                  className="sm:hidden"
+                  onClick={() => navigate(chatHref)}
+                >
+                  {t("customers.detail.openConversation")}
+                </DropdownMenu.Item>
                 <DropdownMenu.Separator className="sm:hidden" />
               </>
             )}
