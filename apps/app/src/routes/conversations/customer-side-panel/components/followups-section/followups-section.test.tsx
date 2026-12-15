@@ -7,10 +7,12 @@ const confirm = vi.hoisted(() => vi.fn());
 const cancel = vi.hoisted(() => vi.fn());
 const followups = vi.hoisted(() => ({ list: [] as object[] }));
 
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+
 vi.mock("@medusajs/ui", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@medusajs/ui")>()),
   usePrompt: () => confirm,
-  toast: { success: vi.fn(), error: vi.fn() },
+  toast,
 }));
 
 vi.mock("@/hooks/api/followups", () => ({
@@ -19,7 +21,7 @@ vi.mock("@/hooks/api/followups", () => ({
     isPending: false,
     isError: false,
   }),
-  useCancelFollowup: () => ({ mutate: cancel, isPending: false }),
+  useCancelFollowup: () => ({ mutateAsync: cancel, isPending: false }),
 }));
 
 vi.mock("react-i18next", () => ({
@@ -93,7 +95,31 @@ describe("FollowupsSection", () => {
 
     confirm.mockResolvedValueOnce(true);
     await userEvent.click(cancelButton);
-    expect(cancel).toHaveBeenCalledWith("f-1", expect.anything());
+    expect(cancel).toHaveBeenCalledWith("f-1");
+  });
+
+  it("still says a cancel failed after the row has left the list", async () => {
+    followups.list = [followup()];
+    let reject: (error: Error) => void = () => {};
+    cancel.mockReturnValueOnce(
+      new Promise((_resolve, fail) => {
+        reject = fail;
+      }),
+    );
+    confirm.mockResolvedValueOnce(true);
+    const { unmount } = render(<FollowupsSection conversationId="conv-1" />);
+
+    await userEvent.click(
+      screen.getByRole("button", {
+        name: "conversations.customer.panel.followups.cancel",
+      }),
+    );
+    // The optimistic removal unmounts the row before the server answers.
+    unmount();
+    reject(new Error("500"));
+    await vi.waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("followups.list.cancel.error"),
+    );
   });
 
   it("brings the reminder the operator asked for into view and marks it", () => {

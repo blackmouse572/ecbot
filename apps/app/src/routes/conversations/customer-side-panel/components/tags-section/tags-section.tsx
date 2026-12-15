@@ -1,4 +1,4 @@
-import { AnimatedItem, useListReady } from "@/components/animated-list";
+import { AnimatedItem, useNewItems } from "@/components/animated-list";
 import {
   useApplyCustomerTag,
   useCustomerTagAssignments,
@@ -20,7 +20,8 @@ import { CustomerTagPicker } from "../customer-tag-picker";
 
 export function TagsSection({ customerId }: { customerId: string }) {
   const { t } = useTranslation();
-  const { assignments, isError } = useCustomerTagAssignments(customerId);
+  const { assignments, isError, isSuccess } =
+    useCustomerTagAssignments(customerId);
   const { tags: catalog } = useCustomerTagList();
   const apply = useApplyCustomerTag(customerId);
   const remove = useRemoveCustomerTag(customerId);
@@ -31,7 +32,14 @@ export function TagsSection({ customerId }: { customerId: string }) {
     [assignments],
   );
 
-  const ready = useListReady();
+  const tagIds = useMemo(
+    () =>
+      isSuccess
+        ? (assignments.map((a) => a.tag?.id).filter(Boolean) as string[])
+        : undefined,
+    [assignments, isSuccess],
+  );
+  const isNew = useNewItems(tagIds);
   // Tags change on screen at once, so several can be tapped in a row; a
   // failed save puts the old tags back and says so.
   const onError = () =>
@@ -69,7 +77,7 @@ export function TagsSection({ customerId }: { customerId: string }) {
                 <AnimatedItem
                   key={assignment.tag.id}
                   variant="chip"
-                  flash={ready && !isTempId(assignment.id)}
+                  flash={isNew(assignment.tag.id) && !isTempId(assignment.id)}
                 >
                   <TagChip
                     tag={assignment.tag}

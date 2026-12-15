@@ -2,10 +2,10 @@ import { BellAlert } from "@medusajs/icons";
 import { Button, Text, clx, toast, usePrompt } from "@medusajs/ui";
 import { ListSkeleton, NoRecords } from "@repo/ui/common-components";
 import { IconCalendarTime } from "@tabler/icons-react";
-import { type FC, useEffect, useRef, useState } from "react";
+import { type FC, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AnimatePresence } from "motion/react";
-import { AnimatedItem, useListReady } from "@/components/animated-list";
+import { AnimatedItem, useNewItems } from "@/components/animated-list";
 import {
   useCancelFollowup,
   useConversationFollowups,
@@ -34,7 +34,14 @@ export function FollowupsSection({
   const { t } = useTranslation();
   const { followups, isPending, isError } =
     useConversationFollowups(conversationId);
-  const ready = useListReady();
+
+  const isNew = useNewItems(
+    useMemo(
+      () =>
+        isPending || isError ? undefined : followups.map((f) => f.followupId),
+      [followups, isPending, isError],
+    ),
+  );
 
   if (isPending)
     return <ListSkeleton label={t("general.loading")} rowCount={2} />;
@@ -69,7 +76,7 @@ export function FollowupsSection({
             key={followup.followupId}
             variant="row"
             // Staff only cancel here: a new reminder came from the bot.
-            flash={ready}
+            flash={isNew(followup.followupId)}
             className="p-1"
           >
             <FollowupItem
@@ -127,10 +134,14 @@ const FollowupItem: FC<{
 
     if (!confirmed) return;
 
-    cancel.mutate(followup.followupId, {
-      onSuccess: () => toast.success(t("followups.list.cancel.success")),
-      onError: () => toast.error(t("followups.list.cancel.error")),
-    });
+    // The row leaves at once (optimistic) and unmounts before the answer,
+    // so per-call mutate callbacks would never run: await the promise.
+    try {
+      await cancel.mutateAsync(followup.followupId);
+      toast.success(t("followups.list.cancel.success"));
+    } catch {
+      toast.error(t("followups.list.cancel.error"));
+    }
   };
 
   return (

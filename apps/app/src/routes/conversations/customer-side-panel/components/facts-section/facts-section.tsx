@@ -3,7 +3,7 @@ import {
   useDeleteCustomerFact,
   type CustomerFactGetResponseDto,
 } from "@/hooks/api/customer-facts";
-import { AnimatedItem, useListReady } from "@/components/animated-list";
+import { AnimatedItem, useNewItems } from "@/components/animated-list";
 import { readApiError } from "@/libs/api-error";
 import { isTempId, rowKey } from "@/libs/optimistic";
 import { useAbility } from "@repo/auth";
@@ -38,10 +38,10 @@ export const FactsSection: FC<Props> = ({
   const { t } = useTranslation();
   const prompt = usePrompt();
   const canEdit = useAbility().can("update", "CUSTOMER");
-  const { facts, isLoading, isError, refetch } = useCustomerFacts(customerId);
+  const { facts, isLoading, isError, isSuccess, refetch } =
+    useCustomerFacts(customerId);
   const remove = useDeleteCustomerFact(customerId);
   const [editing, setEditing] = useState<Editing>(null);
-  const ready = useListReady();
 
   // Allergies first, like the bot reads them, then oldest first.
   const sorted = useMemo(
@@ -53,6 +53,11 @@ export const FactsSection: FC<Props> = ({
       ),
     [facts],
   );
+  const factKeys = useMemo(
+    () => (isSuccess ? facts.map((fact) => rowKey(fact.id)) : undefined),
+    [facts, isSuccess],
+  );
+  const isNew = useNewItems(factKeys);
 
   const handleDelete = async (fact: CustomerFactGetResponseDto) => {
     const confirmed = await prompt({
@@ -130,7 +135,7 @@ export const FactsSection: FC<Props> = ({
               <AnimatedItem
                 key={rowKey(fact.id)}
                 variant="row"
-                flash={ready && !isTempId(fact.id)}
+                flash={isNew(rowKey(fact.id)) && !isTempId(fact.id)}
               >
                 <FactRow
                   fact={fact}
