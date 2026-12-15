@@ -1,53 +1,56 @@
 ---
-title: Orders and product groups
-description: Confirm the orders the bot notes in chat, add orders from elsewhere, and group products so Ecbot knows when a customer needs to buy again.
+title: Purchases and product groups
+description: Ecbot doesn't take orders. It records when each customer bought, from chat or from a file, so it knows when they need to buy again.
 faq:
-  - q: Does an order the bot notes in chat count as a purchase?
-    a: Yes, when the customer clearly closes in chat (sends delivery details, pays by transfer, says the goods arrived). An unclear one, such as a deal moved to Zalo, waits as Awaiting confirmation until you press Confirm order.
-  - q: Can I add orders customers placed by phone or on Shopee?
-    a: Yes. Use Add order for one order, or Import file to bring in a CSV from Excel, Google Sheets or a marketplace.
+  - q: Does Ecbot take or manage orders?
+    a: No. Orders stay in your own sales system (marketplace dashboard, POS, spreadsheet). Ecbot only records purchases, meaning who bought, when and from which product group, so Marketing knows who bought and who is due to buy again.
+  - q: How does Ecbot know a customer bought?
+    a: After each conversation, Ecbot reads back whether the customer closed. A clear close (delivery details sent, paid by transfer, said the goods arrived) is recorded right away. An unclear one, such as a deal moved to Zalo or a call, shows as **Maybe bought** for you to confirm.
+  - q: What about customers who buy by phone or in store?
+    a: Click **Add purchase** in the customer's Purchases section, or import many purchases at once from a CSV.
   - q: How does Ecbot learn a repurchase cycle?
     a: From the days between two purchases in the same group by one customer, taking the middle value once there are 5 or more repurchases. Until then it uses the number you set.
 ---
 
-Orders show what each customer bought and when. A confirmed order moves the customer to **Bought once** or **Repeat buyer**, and product groups tell Ecbot when a customer is about to run out. Open **Orders** in the sidebar.
+Ecbot doesn't take orders: your orders stay in your own sales system. Ecbot only records **purchases**, meaning which customer bought, when and from which product group. A purchase moves the customer to **Bought once** or **Repeat buyer**, and product groups tell Ecbot when a customer is about to run out.
+
+## Each customer's purchases
+
+Open a conversation or a customer page, then open **Purchases** in the customer panel. It shows the number of purchases, the last purchase, the total spent, and each purchase with where Ecbot learned about it: **Ecbot read the chat**, **Added by staff** or **Imported file**.
 
 <Screenshot
-  name="orders"
-  alt="The Orders list with orders from chat awaiting confirmation"
+  name="purchases-panel"
+  alt="The Purchases section in the customer panel, with a Maybe bought waiting"
 >
-  <Mark id="pending">
-    Orders the bot noted in chat wait here until you confirm them.
+  <Mark id="maybe">
+    A **Maybe bought** waits for you to click **Confirm** or **Not a purchase**.
   </Mark>
-  <Mark id="add">**Add order** notes an order placed elsewhere.</Mark>
-  <Mark id="import">**Import file** brings in orders from a CSV.</Mark>
+  <Mark id="list">
+    Recorded purchases, with where Ecbot learned about each one.
+  </Mark>
+  <Mark id="add">**Add purchase** records a purchase made elsewhere.</Mark>
 </Screenshot>
 
-## Confirm orders from chat
+### Ecbot reads the chat
 
-<Callout type="warn" title="Confirm orders to keep Marketing right">
-  Orders the bot notes in chat stay **Awaiting confirmation** until your staff
-  check them. Only confirmed orders move customers to Bought once or Repeat
-  buyer, count for Customer sources, and teach Ecbot repurchase cycles.
-</Callout>
+After each conversation, Ecbot reads back whether the customer closed. When the customer sends full delivery details, pays by transfer, says the goods arrived, or your staff confirm the sale in chat, Ecbot records a purchase.
 
-After each conversation, Ecbot reads whether the customer closed the sale. When they send their delivery details, pay by transfer, say the goods arrived, or staff confirm the order in chat, Ecbot counts it as a purchase. A deal moved to Zalo or a phone call waits as **Awaiting confirmation**: open it, check it, then click **Confirm order**. An unconfirmed or cancelled order does not count as a purchase.
+When it is unclear, such as a customer who says "I'll take 2" and then moves to Zalo or a call, the Purchases section opens by itself and shows a **Maybe bought** card with what the customer said. Click **Confirm** if they bought, or **Not a purchase** to dismiss it. A Maybe bought doesn't count until you confirm it.
 
-## Add orders from elsewhere
+### Add a purchase
 
-- **Add order** notes an order placed by phone, on Shopee or in store. Find the customer by name or phone, add the items and their product groups, and pick the order date.
-- **Import file** brings in many orders at once, see the next section.
+For a customer who bought by phone, on Shopee or in store, click **Add purchase** and pick the date. The product group and amount are optional, but with a group Ecbot reminds the customer about the right product.
 
-## Import your existing orders
+## Import past purchases
 
-If the shop sold before Ecbot, import past orders so Ecbot knows who already bought and when.
+If the shop sold before Ecbot, or sells by phone, on Shopee or in store, import an order file from your sales system so Ecbot knows who already bought and when. Open **Product groups** and click **Import purchases**.
 
 <Steps>
 <Step>
 
 ### Get your orders into a CSV
 
-Export from Excel, Google Sheets or your marketplace dashboard as CSV, with the column names on the first row. Each row is one product in an order. In **Import file**, download the **Import template** to see a sample with 3 orders.
+Export from Excel, Google Sheets or your marketplace dashboard as CSV, with the column names on the first row. Each row is one product in an order. In **Import purchases from a file**, download the **Import template** to see a sample with 3 orders.
 
 </Step>
 <Step>
@@ -61,7 +64,7 @@ Export from Excel, Google Sheets or your marketplace dashboard as CSV, with the 
 | **Order code**                      | Recommended  | Rows with the same code become one order. A code already in Ecbot is skipped, so importing the same file twice is safe. |
 | **Order date**                      | Recommended  | Day first, such as 01/11/2026 or 01/11/2026 14:30.                                                                      |
 | **Product group**                   | Recommended  | A group name Ecbot does not have yet creates the group.                                                                 |
-| **Status**                          | Optional     | Without it, every order counts as confirmed. Cancelled orders are skipped.                                              |
+| **Status**                          | Optional     | Without it, every order counts as bought. Cancelled orders are skipped.                                                 |
 
 Customer name, quantity and unit price are read too.
 
@@ -70,21 +73,21 @@ Customer name, quantity and unit price are read too.
 
 ### Match the columns and check the preview
 
-Upload the file. Ecbot guesses which column is which, and you only check the match. Before anything is saved, Ecbot shows how many orders, new customers and new product groups it will add, and which rows it cannot read and why.
+Upload the file. Ecbot guesses which column is which, and you only check the match. Before anything is saved, Ecbot shows how many purchases, new customers and new product groups it will add, and which rows it cannot read and why.
 
 </Step>
 <Step>
 
 ### Import, then check a few customers
 
-Click **Import**. Open two or three customers you know and check their orders and stage. Confirmed orders now count toward each product group's repurchase cycle.
+Click **Import**. Open two or three customers you know and check their **Purchases** and stage. The imported purchases now count toward each product group's repurchase cycle.
 
 </Step>
 </Steps>
 
 ## Product groups
 
-Open the **Product groups** tab. Each group has a name, such as "Sunscreen", and a **Repurchase cycle**: how many days customers usually take to run out. Products whose name contains the group name join the group when the bot notes an order.
+Open **Product groups** in the sidebar. Each group has a name, such as "Sunscreen", and a **Repurchase cycle**: how many days customers usually take to run out. Product groups are optional: a purchase without a group is still recorded, and Ecbot uses the shop's overall cycle for it.
 
 Group products that run out at about the same pace. For example (sample numbers, not Ecbot defaults):
 
@@ -99,18 +102,19 @@ Keep products with very different paces in separate groups, or reminders go out 
 
 <Screenshot
   name="product-groups"
-  alt="The Product groups tab with the repurchase cycle you set and the one Ecbot learned"
+  alt="The Product groups page with each group's repurchase cycle"
 >
   <Mark id="cycle">
-    The cycle in use, the one you set, and the one Ecbot learned from orders.
+    The cycle in use, and whether you set it or Ecbot learned it.
   </Mark>
+  <Mark id="import">**Import purchases** brings in past purchases.</Mark>
   <Mark id="create">**Create product group** adds a group.</Mark>
 </Screenshot>
 
 ### How Ecbot learns a cycle
 
 - **Before there is enough history**, Ecbot uses the cycle you set.
-- **Once a group has 5 or more repurchases** (the same customer buying from the group again), Ecbot learns the cycle from your confirmed orders: it takes the middle value of the days between purchases.
-- The table shows the cycle in use, the one you set and the one Ecbot learned, so you can compare them.
+- **Once a group has 5 or more repurchases** (the same customer buying from the group again), Ecbot learns the cycle from purchases: it takes the middle value of the days between purchases.
+- The **Repurchase cycle** column shows whether the number in use is **You set** or **Ecbot learned**.
 
 The Marketing overview uses the cycle to count customers who are about to run out, see [Marketing overview](/docs/marketing).

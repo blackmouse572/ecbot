@@ -1,53 +1,54 @@
 ---
-title: Đơn hàng và nhóm hàng
-description: Xác nhận đơn bot ghi trong chat, thêm đơn từ nơi khác, và gom sản phẩm thành nhóm để Ecbot biết khi nào khách cần mua lại.
+title: Lần mua và nhóm hàng
+description: Ecbot không nhận đơn. Ecbot ghi lại khách đã mua lúc nào, từ chat hoặc từ file, để biết khi nào khách cần mua lại.
 faq:
-  - q: Đơn bot ghi trong chat có được tính là đã mua không?
-    a: Có, khi khách chốt rõ ràng trong chat (gửi thông tin giao hàng, chuyển khoản, báo đã nhận hàng). Đơn chưa rõ, như chuyển qua Zalo, nằm ở Chờ xác nhận cho tới khi bạn bấm Xác nhận đơn.
-  - q: Tôi thêm được đơn khách đặt qua điện thoại hay Shopee không?
-    a: Được. Dùng Thêm đơn cho từng đơn, hoặc Nhập file để đưa vào file CSV từ Excel, Google Sheets hay trang quản lý của sàn.
+  - q: Ecbot có nhận đơn hay quản lý đơn hàng không?
+    a: Không. Đơn hàng vẫn ở hệ thống bán hàng của bạn (trang quản lý sàn, phần mềm bán hàng, sổ sách). Ecbot chỉ ghi lại lần mua, tức là khách nào mua, lúc nào, nhóm hàng nào, để Tiếp thị biết ai đã mua và ai cần mua lại.
+  - q: Ecbot biết khách đã mua bằng cách nào?
+    a: Sau mỗi cuộc trò chuyện, Ecbot đọc lại xem khách đã chốt chưa. Chốt rõ ràng (gửi thông tin giao hàng, chuyển khoản, báo đã nhận hàng) thì ghi luôn. Chưa rõ, như khách chuyển qua Zalo hay gọi điện, thì hiện **Có thể đã mua** để bạn xác nhận.
+  - q: Khách mua qua điện thoại hay tại cửa hàng thì sao?
+    a: Bấm **Thêm lần mua** trong mục Lần mua của khách, hoặc nhập nhiều lần mua một lúc từ file CSV.
   - q: Ecbot học chu kỳ mua lại thế nào?
     a: Từ số ngày giữa hai lần mua cùng nhóm của một khách, lấy số ở giữa khi có từ 5 lần mua lại trở lên. Chưa đủ thì dùng số bạn đặt.
 ---
 
-Đơn hàng cho biết mỗi khách mua gì, lúc nào. Đơn đã xác nhận đưa khách sang **Đã mua 1 lần** hoặc **Mua lại**, còn nhóm hàng giúp Ecbot biết khi nào khách sắp dùng hết. Mở **Đơn hàng** ở thanh bên.
+Ecbot không nhận đơn: đơn hàng vẫn ở hệ thống bán hàng của bạn. Ecbot chỉ ghi lại **lần mua**, tức là khách nào mua, lúc nào và nhóm hàng nào. Lần mua đưa khách sang **Đã mua 1 lần** hoặc **Mua lại**, còn nhóm hàng giúp Ecbot biết khi nào khách sắp dùng hết.
+
+## Lần mua của từng khách
+
+Mở một cuộc trò chuyện hoặc trang khách, rồi mở mục **Lần mua** trong khung thông tin khách. Mục này cho biết số lần mua, lần mua gần nhất, tổng chi, và từng lần mua kèm nơi Ecbot biết được: **Ecbot đọc chat**, **Nhân viên ghi** hoặc **Nhập file**.
 
 <Screenshot
-  name="orders"
-  alt="Danh sách Đơn hàng với các đơn từ chat đang chờ xác nhận"
+  name="purchases-panel"
+  alt="Mục Lần mua trong khung thông tin khách, với một lần Có thể đã mua đang chờ"
 >
-  <Mark id="pending">
-    Đơn bot ghi trong chat nằm ở đây cho tới khi bạn xác nhận.
+  <Mark id="maybe">
+    Lần **Có thể đã mua** chờ bạn bấm **Xác nhận** hoặc **Không phải**.
   </Mark>
-  <Mark id="add">**Thêm đơn** để ghi lại đơn đặt ở nơi khác.</Mark>
-  <Mark id="import">**Nhập file** để đưa đơn vào từ file CSV.</Mark>
+  <Mark id="list">Các lần mua đã ghi, kèm nơi Ecbot biết được.</Mark>
+  <Mark id="add">**Thêm lần mua** để ghi lần mua ở nơi khác.</Mark>
 </Screenshot>
 
-## Xác nhận đơn từ chat
+### Ecbot đọc chat
 
-<Callout type="warn" title="Xác nhận đơn để Tiếp thị chạy đúng">
-  Đơn bot ghi trong chat nằm ở **Chờ xác nhận** cho tới khi nhân viên kiểm tra.
-  Chỉ đơn đã xác nhận mới đưa khách sang Đã mua 1 lần hoặc Mua lại, được tính
-  cho Nguồn khách, và giúp Ecbot học chu kỳ mua lại.
-</Callout>
+Sau mỗi cuộc trò chuyện, Ecbot đọc lại xem khách đã chốt chưa. Khách gửi đủ thông tin giao hàng, chuyển khoản, báo đã nhận hàng, hoặc nhân viên xác nhận trong chat: Ecbot ghi là đã mua.
 
-Sau mỗi cuộc trò chuyện, Ecbot đọc lại xem khách đã chốt chưa. Khách gửi đủ thông tin giao hàng, chuyển khoản, báo đã nhận hàng, hoặc nhân viên xác nhận đơn trong chat: Ecbot tính là đã mua. Đơn được chuyển qua Zalo hay gọi điện thì nằm ở **Chờ xác nhận**: mở đơn, kiểm tra rồi bấm **Xác nhận đơn**. Đơn chưa xác nhận hoặc đã huỷ không được tính là đã mua.
+Khi chưa rõ, như khách nói "lấy 2 hộp" rồi chuyển qua Zalo hay gọi điện, mục Lần mua tự mở và hiện thẻ **Có thể đã mua** với câu khách đã nói. Bấm **Xác nhận** nếu khách đã mua, hoặc **Không phải** để bỏ qua. Lần Có thể đã mua chưa được tính cho tới khi bạn xác nhận.
 
-## Thêm đơn từ nơi khác
+### Thêm lần mua
 
-- **Thêm đơn** để ghi lại đơn đặt qua điện thoại, Shopee hay tại cửa hàng. Tìm khách theo tên hoặc số điện thoại, thêm sản phẩm và nhóm hàng, rồi chọn ngày đặt.
-- **Nhập file** đưa vào nhiều đơn một lần, xem phần tiếp theo.
+Khách mua qua điện thoại, Shopee hay tại cửa hàng: bấm **Thêm lần mua**, chọn ngày mua. Nhóm hàng và số tiền không bắt buộc, nhưng có nhóm hàng thì Ecbot nhắc mua lại đúng loại sản phẩm.
 
-## Nhập các đơn cũ
+## Nhập lần mua cũ
 
-Nếu shop đã bán trước khi dùng Ecbot, hãy nhập các đơn cũ để Ecbot biết ai đã mua và mua lúc nào.
+Nếu shop đã bán trước khi dùng Ecbot, hoặc bán qua điện thoại, Shopee hay tại cửa hàng, hãy nhập file đơn hàng từ hệ thống bán hàng của bạn để Ecbot biết ai đã mua và mua lúc nào. Mở **Nhóm hàng** rồi bấm **Nhập lần mua từ file**.
 
 <Steps>
 <Step>
 
 ### Đưa đơn hàng vào file CSV
 
-Xuất từ Excel, Google Sheets hoặc trang quản lý của sàn ra file CSV, dòng đầu là tên các cột. Mỗi dòng là một sản phẩm trong đơn. Trong **Nhập file**, tải **File mẫu** để xem ví dụ với 3 đơn.
+Xuất từ Excel, Google Sheets hoặc trang quản lý của sàn ra file CSV, dòng đầu là tên các cột. Mỗi dòng là một sản phẩm trong đơn. Trong **Nhập lần mua từ file**, tải **File mẫu** để xem ví dụ với 3 đơn.
 
 </Step>
 <Step>
@@ -61,7 +62,7 @@ Xuất từ Excel, Google Sheets hoặc trang quản lý của sàn ra file CSV,
 | **Mã đơn**                              | Nên có          | Các dòng cùng mã gộp thành một đơn. Mã đã có trong Ecbot sẽ được bỏ qua, nên nhập lại cùng một file vẫn an toàn. |
 | **Ngày đặt**                            | Nên có          | Ngày trước tháng, ví dụ 01/11/2026 hoặc 01/11/2026 14:30.                                                        |
 | **Nhóm hàng**                           | Nên có          | Tên nhóm Ecbot chưa có sẽ tạo nhóm mới.                                                                          |
-| **Trạng thái**                          | Không bắt buộc  | Không có cột này thì mọi đơn được tính là đã xác nhận. Đơn đã huỷ bị bỏ qua.                                     |
+| **Trạng thái**                          | Không bắt buộc  | Không có cột này thì mọi đơn được tính là đã mua. Đơn đã huỷ bị bỏ qua.                                          |
 
 Tên khách, số lượng và đơn giá cũng được đọc.
 
@@ -70,21 +71,21 @@ Tên khách, số lượng và đơn giá cũng được đọc.
 
 ### Ghép cột và xem trước
 
-Tải file lên. Ecbot tự đoán cột nào là gì, bạn chỉ cần kiểm tra. Trước khi lưu, Ecbot cho biết sẽ thêm bao nhiêu đơn, bao nhiêu khách mới và nhóm hàng mới, và những dòng nào không đọc được, vì sao.
+Tải file lên. Ecbot tự đoán cột nào là gì, bạn chỉ cần kiểm tra. Trước khi lưu, Ecbot cho biết sẽ thêm bao nhiêu lần mua, bao nhiêu khách mới và nhóm hàng mới, và những dòng nào không đọc được, vì sao.
 
 </Step>
 <Step>
 
 ### Nhập, rồi kiểm tra vài khách
 
-Bấm **Nhập**. Mở hai, ba khách bạn biết để kiểm tra đơn và giai đoạn của họ. Đơn đã xác nhận giờ được tính vào chu kỳ mua lại của từng nhóm hàng.
+Bấm **Nhập**. Mở hai, ba khách bạn biết, xem mục **Lần mua** và giai đoạn của họ. Các lần mua vừa nhập được tính vào chu kỳ mua lại của từng nhóm hàng.
 
 </Step>
 </Steps>
 
 ## Nhóm hàng
 
-Mở thẻ **Nhóm hàng**. Mỗi nhóm có tên, ví dụ "Kem chống nắng", và **Chu kỳ mua lại**: số ngày khách thường dùng hết. Sản phẩm có tên chứa tên nhóm sẽ tự vào nhóm khi bot ghi đơn.
+Mở **Nhóm hàng** ở thanh bên. Mỗi nhóm có tên, ví dụ "Kem chống nắng", và **Chu kỳ mua lại**: số ngày khách thường dùng hết. Nhóm hàng không bắt buộc: lần mua không có nhóm vẫn được ghi, và Ecbot dùng chu kỳ chung của shop cho những lần mua đó.
 
 Gom những sản phẩm dùng hết với tốc độ gần nhau. Ví dụ (số minh hoạ, không phải mặc định của Ecbot):
 
@@ -99,18 +100,19 @@ Tách những sản phẩm dùng hết với tốc độ rất khác nhau ra nh�
 
 <Screenshot
   name="product-groups"
-  alt="Thẻ Nhóm hàng với chu kỳ mua lại bạn đặt và chu kỳ Ecbot học được"
+  alt="Trang Nhóm hàng với chu kỳ mua lại của từng nhóm"
 >
   <Mark id="cycle">
-    Chu kỳ đang dùng, chu kỳ bạn đặt, và chu kỳ Ecbot học được từ đơn.
+    Chu kỳ đang dùng, và đó là số bạn đặt hay số Ecbot học được.
   </Mark>
+  <Mark id="import">**Nhập lần mua từ file** để đưa vào lần mua cũ.</Mark>
   <Mark id="create">**Tạo nhóm hàng** để thêm nhóm mới.</Mark>
 </Screenshot>
 
 ### Ecbot học chu kỳ thế nào
 
 - **Khi chưa đủ dữ liệu**, Ecbot dùng chu kỳ bạn đặt.
-- **Khi nhóm có từ 5 lần mua lại trở lên** (cùng một khách mua lại trong nhóm), Ecbot học chu kỳ từ các đơn đã xác nhận: lấy số ở giữa của số ngày giữa các lần mua.
-- Bảng hiện chu kỳ đang dùng, chu kỳ bạn đặt và chu kỳ Ecbot học được, để bạn so sánh.
+- **Khi nhóm có từ 5 lần mua lại trở lên** (cùng một khách mua lại trong nhóm), Ecbot học chu kỳ từ các lần mua: lấy số ở giữa của số ngày giữa các lần mua.
+- Cột **Chu kỳ mua lại** cho biết số đang dùng là số **Bạn đặt** hay số **Ecbot học**.
 
 Tổng quan tiếp thị dùng chu kỳ này để đếm khách sắp dùng hết hàng, xem [Tổng quan tiếp thị](/docs/marketing).

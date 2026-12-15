@@ -1189,42 +1189,48 @@ export const shots = [
     ],
   },
   {
-    name: "orders",
-    path: "/:ws/orders",
+    name: "purchases-panel",
+    path: "/:ws/conversations/conv1",
+    setup: async (page) => {
+      await page
+        .getByRole("button", { name: /^(Purchases|Lần mua)/ })
+        .first()
+        .evaluate((el) => el.scrollIntoView({ block: "start" }));
+      await page.waitForTimeout(500);
+    },
     marks: [
       {
-        id: "pending",
-        target: "text=/(awaiting confirmation|đang chờ xác nhận)/",
-        up: 1,
-        pad: 4,
+        id: "maybe",
+        target: "text=/^(Maybe bought|Có thể đã mua)$/ >> nth=0",
+        up: 2,
+        pad: 2,
+      },
+      {
+        id: "list",
+        target: "aside ul >> nth=-1",
+        pad: 2,
       },
       {
         id: "add",
-        target: "main >> text=/^(Add order|Thêm đơn)$/ >> nth=0",
-        pad: 4,
-      },
-      {
-        id: "import",
-        target: "main >> text=/^(Import file|Nhập file)$/ >> nth=0",
+        target: "role=button[name=/^(Add purchase|Thêm lần mua)$/]",
         pad: 4,
       },
     ],
   },
   {
     name: "product-groups",
-    path: "/:ws/orders",
-    setup: async (page) => {
-      await page
-        .getByRole("tab", { name: /^(Product groups|Nhóm hàng)$/ })
-        .click();
-      await page.waitForTimeout(1000);
-    },
+    path: "/:ws/product-groups",
     marks: [
       {
         id: "cycle",
-        target: "role=columnheader[name=/^(Cycle in use|Chu kỳ đang dùng)$/]",
-        to: "role=columnheader[name=/^(Ecbot learned|Ecbot học được)$/]",
+        target: "role=columnheader[name=/^(Repurchase cycle|Chu kỳ mua lại)$/]",
         pad: 2,
+      },
+      {
+        id: "import",
+        target:
+          "main >> text=/^(Import purchases|Nhập lần mua từ file)$/ >> nth=0",
+        pad: 4,
       },
       {
         id: "create",
