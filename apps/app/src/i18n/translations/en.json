@@ -4483,7 +4483,32 @@
       },
       "noRecordsTitle": "No posts yet",
       "noRecordsMessage": "Posts you write or approve show up here, with each account's result.",
-      "chooseChannel": "Choose a channel"
+      "chooseChannel": "Choose a channel",
+      "calendar": {
+        "views": {
+          "week": "Week",
+          "month": "Month",
+          "list": "List"
+        },
+        "today": "Today",
+        "previous": {
+          "week": "Previous week",
+          "month": "Previous month"
+        },
+        "next": {
+          "week": "Next week",
+          "month": "Next month"
+        },
+        "upcoming": "Up next",
+        "more_one": "+{{count}} more post",
+        "more_other": "+{{count}} more posts",
+        "composeAt": "Write a post for {{time}}",
+        "moveTo": "Move to {{time}}",
+        "moved": "Post moved to {{time}}",
+        "moveFailed": "Couldn't move the post, it keeps its old time. Please try again.",
+        "movePast": "A post can't be moved to a time that has passed.",
+        "dayEmpty": "No posts this day."
+      }
     },
     "sends": {
       "navTitle": "Campaigns",

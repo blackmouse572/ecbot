@@ -11,6 +11,8 @@ Element.prototype.scroll = vi.fn();
 
 const state = vi.hoisted(() => ({
   params: [] as { status?: string }[],
+  ranges: [] as string[],
+  rangePosts: [] as unknown[],
   retry: vi.fn(),
   oauth: [] as { platform: string; publish?: boolean }[],
 }));
@@ -56,6 +58,14 @@ vi.mock("@/hooks/api/marketing-posts", () => ({
   useRetryMarketingPost: () => ({ mutateAsync: state.retry, isPending: false }),
   useDeleteMarketingPost: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useUpdateMarketingPost: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useRescheduleMarketingPost: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
+  useMarketingPostRange: (_workspace: string, scheduledAt: string) => {
+    state.ranges.push(scheduledAt);
+    return { posts: state.rangePosts, isLoading: false, isError: false };
+  },
   useMarketingPosts: (_workspace: string, params: { status?: string }) => {
     state.params.push(params);
     return {
@@ -111,7 +121,7 @@ vi.mock("@/hooks/api/marketing-posts", () => ({
 
 import { MarketingPostList } from "./marketing-post-list";
 
-const renderIt = (path = "/lumi/marketing/posts") =>
+const renderIt = (path = "/lumi/marketing/posts?view=list") =>
   render(
     <HelmetProvider>
       <TooltipProvider>
@@ -134,6 +144,8 @@ describe("MarketingPostList", () => {
 
   beforeEach(() => {
     state.params = [];
+    state.ranges = [];
+    state.rangePosts = [];
     state.oauth = [];
     state.retry.mockReset().mockResolvedValue({});
   });
@@ -155,18 +167,18 @@ describe("MarketingPostList", () => {
   });
 
   it("each tab lists its own statuses", () => {
-    renderIt("/lumi/marketing/posts?tab=SCHEDULED");
+    renderIt("/lumi/marketing/posts?view=list&tab=SCHEDULED");
     expect(state.params.at(-1)?.status).toBe("SCHEDULED,PUBLISHING");
 
     // Gợi ý lists suggestions as cards instead of the table.
-    renderIt("/lumi/marketing/posts?tab=SUGGESTED");
+    renderIt("/lumi/marketing/posts?view=list&tab=SUGGESTED");
     expect(state.params.at(-1)?.status).toBe("SUGGESTED");
     expect(
       screen.getAllByRole("button", { name: "Bỏ qua" }).length,
     ).toBeGreaterThan(0);
 
     // A key from Object's prototype is no tab: the list falls back to Tất cả.
-    renderIt("/lumi/marketing/posts?tab=toString");
+    renderIt("/lumi/marketing/posts?view=list&tab=toString");
     expect(state.params.at(-1)?.status).toBe(
       "DRAFT,SCHEDULED,PUBLISHING,PUBLISHED,FAILED",
     );
@@ -190,5 +202,83 @@ describe("MarketingPostList", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
     await waitFor(() => expect(state.retry).toHaveBeenCalledWith("p1"));
+  });
+
+  describe("calendar", () => {
+    // Two days ahead at 10:00, so the slot is never in the past.
+    const day = new Date();
+    day.setDate(day.getDate() + 2);
+    day.setHours(10, 0, 0, 0);
+    const pad = (value: number) => String(value).padStart(2, "0");
+    const dateParam = `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
+
+    const scheduled = (id: string, minutes: number, over = {}) => ({
+      id,
+      text: `Bài ${id}\nDòng thứ hai`,
+      imageUrls: [],
+      variants: {},
+      status: "SCHEDULED",
+      source: "MANUAL",
+      reason: null,
+      scheduledAt: new Date(day.getTime() + minutes * 60_000).toISOString(),
+      publishedAt: null,
+      createdById: null,
+      createdAt: "2026-12-01T09:00:00.000Z",
+      targets: [target({ status: "PENDING" })],
+      ...over,
+    });
+
+    it("opens on Tuần: one card per hour, +N for the rest, logos capped", () => {
+      const types = [
+        "FACEBOOK_PAGE",
+        "INSTAGRAM_PAGE",
+        "TELEGRAM_BOT",
+        "THREADS_ACCOUNT",
+      ];
+      state.rangePosts = [
+        scheduled("p1", 0, {
+          text: "Hộp quà Tết ".repeat(30),
+          targets: [...types, "FACEBOOK_PAGE"].map((accountType, index) =>
+            target({ accountId: `a${index}`, accountType, status: "PENDING" }),
+          ),
+        }),
+        scheduled("p2", 15),
+        scheduled("p3", 30),
+        scheduled("p4", 45),
+      ];
+      renderIt(`/lumi/marketing/posts?date=${dateParam}`);
+
+      expect(screen.getByRole("tab", { name: "Tuần" })).toHaveProperty(
+        "ariaSelected",
+        "true",
+      );
+      // The whole week is asked for, one day wider on each side.
+      expect(JSON.parse(state.ranges.at(-1)!)).toHaveProperty("$gte");
+      expect(screen.getAllByTestId("calendar-post")).toHaveLength(1);
+      expect(screen.getByRole("button", { name: "+3" })).toBeTruthy();
+      // 4 kinds of channel on 5 accounts: 3 logos, then +2.
+      expect(screen.getByTitle("5 tài khoản").textContent).toBe("+2");
+    });
+
+    it("Xem nhanh shows the whole post and every account", async () => {
+      state.rangePosts = [scheduled("p1", 0)];
+      renderIt(`/lumi/marketing/posts?date=${dateParam}`);
+
+      fireEvent.click(screen.getByRole("button", { name: "Bài p1" }));
+
+      expect(await screen.findByText(/Dòng thứ hai/)).toBeTruthy();
+      expect(screen.getByText("Lumi Hà Nội")).toBeTruthy();
+      expect(screen.getByRole("link", { name: "Sửa" })).toBeTruthy();
+    });
+
+    it("Tháng shows three posts a day, then +N bài nữa", () => {
+      state.rangePosts = ["p1", "p2", "p3", "p4", "p5"].map((id, index) =>
+        scheduled(id, index * 60),
+      );
+      renderIt(`/lumi/marketing/posts?view=month&date=${dateParam}`);
+
+      expect(screen.getAllByTestId("calendar-post")).toHaveLength(3);
+      expect(screen.getByRole("button", { name: "+2 bài nữa" })).toBeTruthy();
+    });
   });
 });

@@ -42330,6 +42330,10 @@ export type MarketingPostWorkspaceControllerListV1Data = {
          */
         status?: string;
         /**
+         * Posts whose time falls in this range, JSON string with $gte/$lte ISO dates (whole days, UTC); drafts have no time and never match
+         */
+        scheduledAt?: string;
+        /**
          * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
          */
         search?: string;
@@ -48195,6 +48199,10 @@ export type MarketingPostClientControllerListV1Data = {
          * SUGGESTED (Gợi ý), DRAFT (Bản nháp), SCHEDULED (Lên lịch), PUBLISHING, PUBLISHED (Đã đăng) and/or FAILED (Lỗi), with ',' delimiter
          */
         status?: string;
+        /**
+         * Posts whose time falls in this range, JSON string with $gte/$lte ISO dates (whole days, UTC); drafts have no time and never match
+         */
+        scheduledAt?: string;
         /**
          * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
          */

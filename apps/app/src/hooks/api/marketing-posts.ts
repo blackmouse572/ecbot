@@ -26,6 +26,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { patchQueries } from "@/libs/optimistic";
 
 export type {
   MarketingPostCountsResponseDto,
@@ -50,6 +51,8 @@ export const marketingPostKeys = queryKeysFactory("marketing-post");
 export const useMarketingPosts = (
   workspace: string,
   params: MarketingPostListParams,
+  /** Off while the page shows the calendar instead of the table. */
+  enabled = true,
 ) => {
   const { data, ...rest } = useQuery({
     queryKey: marketingPostKeys.list({ workspace, ...params }),
@@ -58,7 +61,7 @@ export const useMarketingPosts = (
         path: { workspace },
         query: params,
       }).then((res) => res.data),
-    enabled: !!workspace,
+    enabled: !!workspace && enabled,
     placeholderData: keepPreviousData,
   });
 
@@ -68,6 +71,91 @@ export const useMarketingPosts = (
     posts: (data?.data as MarketingPostGetResponseDto[] | undefined) ?? [],
     count: data?._metadata?.pagination?.total ?? 0,
   };
+};
+
+/** The API's largest page, and how many pages one calendar range may take. */
+const RANGE_PAGE_SIZE = 100;
+const RANGE_MAX_PAGES = 20;
+
+/**
+ * Every post timed inside one week or month, all pages, earliest first, so a
+ * busy shop's calendar is never cut off at one page.
+ */
+export const useMarketingPostRange = (
+  workspace: string,
+  scheduledAt: string,
+) => {
+  const { data, ...rest } = useQuery({
+    queryKey: marketingPostKeys.list({ workspace, scheduledAt, range: true }),
+    queryFn: async () => {
+      const posts: MarketingPostGetResponseDto[] = [];
+      for (let page = 1; page <= RANGE_MAX_PAGES; page++) {
+        const res = await marketingPostWorkspaceControllerListV1({
+          path: { workspace },
+          query: {
+            scheduledAt,
+            page,
+            perPage: RANGE_PAGE_SIZE,
+            orderBy: "scheduledAt",
+            orderDirection: "ASC",
+          },
+          throwOnError: true,
+        });
+        // SAFETY: the list endpoint pages MarketingPostGetResponseDto rows.
+        posts.push(...(res.data.data as MarketingPostGetResponseDto[]));
+        const total = res.data._metadata?.pagination?.total ?? 0;
+        if (posts.length >= total) break;
+      }
+      return posts;
+    },
+    enabled: !!workspace,
+    placeholderData: keepPreviousData,
+  });
+
+  return { ...rest, posts: data ?? [] };
+};
+
+type PostPage = { data?: MarketingPostGetResponseDto[] };
+type PostCache = PostPage | MarketingPostGetResponseDto[];
+
+/** Gives one post a new time in every cached list, pages and ranges alike. */
+const withTime = (cache: PostCache, id: string, at: string): PostCache => {
+  const move = (posts: MarketingPostGetResponseDto[]) =>
+    posts.map((post) => (post.id === id ? { ...post, scheduledAt: at } : post));
+  if (Array.isArray(cache)) return move(cache);
+  return cache?.data ? { ...cache, data: move(cache.data) } : cache;
+};
+
+/**
+ * Dời giờ: a post dragged on the calendar moves at once, and moves back if
+ * the server refuses. The body is the post as it is, at the new time.
+ */
+export const useRescheduleMarketingPost = (workspace: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      post,
+      body,
+    }: {
+      post: string;
+      body: MarketingPostSaveRequestDto;
+    }) =>
+      marketingPostWorkspaceControllerUpdateV1({
+        path: { workspace, post },
+        body,
+        throwOnError: true,
+      }),
+    onMutate: async ({ post, body }) => ({
+      rollback: await patchQueries<PostCache>(
+        queryClient,
+        marketingPostKeys.lists(),
+        (cache) => withTime(cache, post, body.publishAt ?? ""),
+      ),
+    }),
+    onError: (_error, _vars, context) => context?.rollback(),
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: marketingPostKeys.all }),
+  });
 };
 
 /** How many posts each tab holds. */

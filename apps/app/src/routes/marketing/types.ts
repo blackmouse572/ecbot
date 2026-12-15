@@ -48,3 +48,8 @@ export type CustomerPick = {
   excluded: string[];
   only: string[] | null;
 };
+
+/** Tuần and Tháng draw the calendar; Danh sách is the table. */
+export type CalendarView = "week" | "month";
+
+export type PostView = CalendarView | "list";

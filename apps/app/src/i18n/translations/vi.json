@@ -4489,7 +4489,31 @@
       },
       "noRecordsTitle": "Chưa có bài đăng",
       "noRecordsMessage": "Bài bạn viết hoặc duyệt sẽ hiện ở đây, kèm kết quả từng tài khoản.",
-      "chooseChannel": "Chọn kênh"
+      "chooseChannel": "Chọn kênh",
+      "calendar": {
+        "views": {
+          "week": "Tuần",
+          "month": "Tháng",
+          "list": "Danh sách"
+        },
+        "today": "Hôm nay",
+        "previous": {
+          "week": "Tuần trước",
+          "month": "Tháng trước"
+        },
+        "next": {
+          "week": "Tuần sau",
+          "month": "Tháng sau"
+        },
+        "upcoming": "Sắp đăng",
+        "more_other": "+{{count}} bài nữa",
+        "composeAt": "Soạn bài lúc {{time}}",
+        "moveTo": "Dời sang {{time}}",
+        "moved": "Đã dời bài sang {{time}}",
+        "moveFailed": "Chưa dời được bài, bài vẫn ở giờ cũ. Vui lòng thử lại.",
+        "movePast": "Không dời bài về thời điểm đã qua.",
+        "dayEmpty": "Ngày này chưa có bài."
+      }
     },
     "sends": {
       "navTitle": "Chiến dịch",

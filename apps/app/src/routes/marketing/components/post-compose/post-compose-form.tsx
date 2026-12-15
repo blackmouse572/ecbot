@@ -1,3 +1,4 @@
+import { useSearchParams } from "react-router-dom";
 import { RouteFocusModal, useRouteModal } from "@/components/modals";
 import { PlainTextEditor } from "@/components/common/plain-text-editor";
 import { KeyboundForm } from "@/components/utils/keybound-form";
@@ -43,6 +44,7 @@ import {
   isPostAccount,
   postPlatforms,
   postProblems,
+  toLocalInput,
   toPostBody,
   withPostDay,
   withPostTime,
@@ -51,6 +53,12 @@ import {
 type PostComposeFormProps = {
   /** Sửa: the post to change. Left out: a new post. */
   post?: MarketingPostGetResponseDto;
+};
+
+/** ?at= from an empty calendar slot, kept only while it is still ahead. */
+const slotTime = (value: string | null) => {
+  const at = value ? new Date(value) : null;
+  return at && at.getTime() > Date.now() ? at : null;
 };
 
 const EMPTY: MarketingPostFormData = {
@@ -80,9 +88,17 @@ export const PostComposeForm: FC<PostComposeFormProps> = ({ post }) => {
     [all],
   );
 
+  // A new post from an empty calendar slot starts Hẹn giờ at that time.
+  const [searchParams] = useSearchParams();
+  const publishAt = post ? null : slotTime(searchParams.get("at"));
+
   const form = useForm<MarketingPostFormData>({
     resolver: zodResolver(marketingPostFormSchema),
-    defaultValues: post ? fromPost(post) : EMPTY,
+    defaultValues: post
+      ? fromPost(post)
+      : publishAt
+        ? { ...EMPTY, when: "later", publishAt: toLocalInput(publishAt) }
+        : EMPTY,
   });
   const values = useWatch({ control: form.control }) as MarketingPostFormData;
   const platforms = postPlatforms(accounts, values.accountIds);

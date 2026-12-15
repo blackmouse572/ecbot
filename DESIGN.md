@@ -159,6 +159,8 @@ Lay out siblings with flex or grid and `gap`, not margins.
 | `shadow-elevation-tooltip`                   | Tooltip.                                     |
 | `shadow-elevation-modal`                     | Drawer, FocusModal, Prompt.                  |
 
+**Scroll containers clip shadows.** `overflow-x-auto`, `overflow-y-auto`, `overflow-hidden` and `ScrollArea` cut everything outside their box, and Medusa borders are shadows, so cards, chips and focus rings at the edge lose a side. Give the scroller padding at least as wide as the child's shadow or ring and pull it back with an equal negative margin (`p-1 -m-1`, plus `scroll-p-1` when it snaps), or put the padding on the scroller's own content. Check every edge of a scrolling row in the screenshot.
+
 Any z-indexed region inside the app shell gets `isolate` (its own stacking context) instead of a higher z-index, because Medusa overlays have no z-index.
 
 ## 6. Icons
@@ -380,4 +382,5 @@ A field's reader decides its component. The app lint (`no-restricted-imports` in
 - [ ] Unavailable options are hidden, not greyed out as "Sắp có".
 - [ ] A list page follows the §9 list shell: title equals nav label, one primary create button, at most six columns.
 - [ ] Errors say why and how to fix; restorable deletes offer "Hoàn tác".
+- [ ] No card, chip or focus ring is clipped by a scroll or `overflow-hidden` parent (§5).
 - [ ] Screenshots attached to the PR.
