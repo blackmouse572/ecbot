@@ -1,13 +1,15 @@
 ---
 title: Customers and conversations
-description: Every person who messages your agent gets a customer profile that follows them across channels. Merge duplicates and take over chats from your staff.
+description: Every customer gets one profile across channels. The agent remembers what matters, merges duplicates and hands chats to staff with a brief.
 faq:
   - q: Where do I see a customer's details?
-    a: Open the conversation from Conversations. The customer panel beside the chat shows their name, phone, email, language, notes, contact points, tags and follow-ups.
+    a: Open the conversation from Conversations. The customer panel beside the chat shows their name, phone, email, language, notes, Remembered facts, contact points, tags and follow-ups.
+  - q: What does the agent remember about a customer between chats?
+    a: Lasting things the customer shares, such as an allergy, a preference or who they come with. They are in the Remembered section of the customer panel, up to 10 per customer, and you can add, edit or delete them.
   - q: What happens when two profiles have the same phone number?
     a: Ecbot creates a suggestion under Suggestion. You choose which profile to keep and which details to use, or dismiss it. A merge can be undone with Unmerge.
   - q: Does the agent keep replying after a handoff?
-    a: No. The agent pauses in that conversation and your staff get a notification. Reply from the conversation, then choose Resolve when you are done and want the agent to continue.
+    a: No. The agent pauses in that conversation and your staff get a notification with a brief. Reply from the conversation, then choose Resolve when you are done and want the agent to continue.
 ---
 
 Every person who messages your agent becomes a customer in Ecbot. The profile keeps their name, contact details, notes and tags, and it follows them across channels, so a customer who writes on Messenger and later on Zalo can be treated as one person. You see and edit it next to each conversation.
@@ -18,9 +20,34 @@ A profile is created the first time someone messages one of your channels. After
 
 - the name comes from the chat app when it is available;
 - the agent saves the name, phone, email and language the customer shares, and other details you ask it to collect (for example a delivery address);
-- after a conversation ends, Ecbot adds tags such as Hot lead or VIP, and a short summary for the agent.
+- about 30 minutes after the customer's last message, Ecbot reads the conversation again, adds tags such as Hot lead or VIP, writes a short summary for the agent and updates [Remembered](#remembered-facts);
+- a phone number the customer types in the chat is saved to the profile, even when only your staff replied. Ecbot saves only the customer's own number (not your shop's hotline or a relative's), and only when the profile has no phone yet, so it never replaces a number you saved.
 
-The agent never stores payment details. To see or edit a profile, open **Conversations**, pick a chat, and use the customer panel on the side. It shows the name, phone, email, language and notes, the **Contact points** (each chat app the customer wrote from), **Tags** and the customer's follow-ups.
+The agent never stores payment details. To see or edit a profile, open **Conversations**, pick a chat, and use the customer panel on the side. It shows the name, phone, email, language and notes, **Remembered**, the **Contact points** (each chat app the customer wrote from), **Tags** and the customer's follow-ups.
+
+## Remembered facts [#remembered-facts]
+
+**Remembered** holds lasting things about the customer that the agent should know next time, so the customer never has to repeat themselves. Ecbot notes them when the customer shares them, and you can add your own. The section sits right under **Details** in the customer panel, and on the customer page.
+
+<Screenshot
+  name="customer-facts"
+  alt="The Remembered section of the customer panel with three facts the agent noted"
+>
+  <Mark id="facts">
+    One fact per row, with its kind, who noted it and when.
+  </Mark>
+  <Mark id="add">Add a fact. The button hides once the customer has 10.</Mark>
+</Screenshot>
+
+Each fact has a kind: **Allergy, diet** (always first), **Preference**, **Comes with, buys for**, **Contact, how to address** or **Other**. Under each row you see **Bot noted**, **Staff added** or **Staff edited** with the date. Choose **View message** to jump to the message where the customer said it.
+
+- Ecbot only notes what stays true. A request for this visit only, such as "less spicy today", a booking time or the current order, is not kept.
+- The agent uses these facts naturally when it replies, without reciting them back. A fact older than 6 months is marked **Over 6 months old**, and the agent checks with the customer before using it.
+- Each customer has up to 10 facts, each up to 200 characters.
+- Choose **+** to add one, or use a row's ⋯ menu to **Edit** or **Delete** it. Ecbot never changes a fact you added or edited. A fact you delete is no longer used, and the agent will not note it again.
+- When two profiles are merged, the kept profile gets the other profile's facts too, up to 10 in total, skipping duplicates.
+
+Only people who can edit customers can add, edit or delete facts. Everyone else sees the list only.
 
 ## Merge duplicate customers
 
@@ -73,8 +100,30 @@ The agent hands a conversation to your staff when:
 - the customer asks for a person, using words such as "staff", "nhân viên" or "tư vấn viên", or the keywords you add in the agent's **Handoff Settings**;
 - the agent fails to reply several times in a row (3 by default);
 - the customer gets a tag that triggers a handoff, see [Customer tags](/docs/customers/tags);
-- a guardrail blocks a message and the agent is set to escalate blocked messages.
+- a guardrail blocks a message and the agent is set to escalate blocked messages;
+- the agent tells the customer it passed them to staff when it did not. Ecbot checks each reply after it is sent and turns that promise into a real handoff, with the reason **Bot promised staff help**.
 
-On handoff the agent stops replying in that conversation and everyone in the workspace gets a notification. Reply from the conversation, use **Pause bot** to take over a chat yourself, or **Resolve** when you are done (the agent answers again and does not hand that over again).
+Ecbot also checks the other things the agent says it did, such as holding a table or booking a slot. If no tool really did it, the agent sends the customer a correction right away.
+
+On handoff the agent tells the customer when staff will reply, from the agent's opening hours: today while you are open, or from your next opening time while you are closed (for example "from 10:00 tomorrow morning"). If the agent has no opening hours, it promises no time. Then the agent stops replying in that conversation and everyone in the workspace gets a notification. Reply from the conversation, use **Pause bot** to take over a chat yourself, or **Resolve** when you are done (the agent answers again and does not hand that over again).
+
+### Brief for staff [#handover-brief]
+
+When a conversation is handed to staff, AI writes a **Brief for staff** card in the conversation, right after the last message before the handoff, so you don't have to read the whole chat:
+
+- **The customer needs**: what the customer wants.
+- **Already given**: details the customer shared, such as name, phone, date and time.
+- **The bot promised**: what the agent promised the customer.
+- **Not answered yet**: the customer's questions nobody answered, numbered.
+
+The header shows when and why the chat was handed over, and the footer when the brief was last updated. The brief is rewritten each time the customer writes again while waiting, and it goes away when you choose **Resolve** or the bot is switched back on. Under the customer's newest message, an orange **Not answered** line shows how many messages are waiting and for how long. The handoff email includes the brief too.
+
+### When the bot is switched back on through MCP or the API
+
+In the app, while the bot is off, the conversation header only offers **Resolve**: the agent treats the matter as closed and only replies when the customer writes again. This is on purpose. While the bot is off, your team is the one replying, and they may have settled things outside the chat (a call, another app), so the agent doesn't go back and answer old messages. If the bot is switched back on without resolving, for example through the [Ecbot MCP Server](/docs/dev/mcp) or the REST API, and the customer still has messages nobody answered, the agent answers them right away, without asking the customer to write again. It skips messages older than 24 hours, because most chat apps don't let a shop reply after that.
+
+### Delivered and Seen
+
+Under the newest message you or the agent sent, the conversation shows **Sent**, **Delivered** (it reached the customer's device) or **Seen** (the customer read it). Messenger, Instagram, WhatsApp and Zalo report this. Telegram, Threads, the REST API and the website widget don't, so they show **Sent** only.
 
 To see how a support agent knows when to [hand the chat to your team](/en/solutions/customer-support), read the customer support page.

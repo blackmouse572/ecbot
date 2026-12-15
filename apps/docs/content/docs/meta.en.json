@@ -12,6 +12,7 @@
     "agents/tools",
     "channels",
     "---Manage your business---",
+    "needs-attention",
     "customers/index",
     "customers/tags",
     "agents/followups",

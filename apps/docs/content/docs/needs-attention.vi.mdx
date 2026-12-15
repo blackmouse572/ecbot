@@ -1,0 +1,71 @@
+---
+title: Cần bạn xử lý
+description: Mục Cần bạn xử lý trên Bảng điều khiển gom những việc agent không tự làm được, như khách chờ bạn, khách hỏi giá chưa chốt và câu hỏi agent chưa trả lời được.
+faq:
+  - q: Câu hỏi trong Thiếu kiến thức đến từ đâu?
+    a: Khoảng 30 phút sau tin nhắn cuối của khách, Ecbot đọc lại cuộc trò chuyện và ghi lại các câu khách hỏi về shop mà agent không tự trả lời được, ví dụ agent nói chưa có thông tin, gửi tin dự phòng, chuyển cho nhân viên, hoặc nhân viên trả lời thay.
+  - q: Câu trả lời tôi nhập được lưu ở đâu?
+    a: Trong mục Câu hỏi thường gặp của agent trong cơ sở kiến thức. Ecbot tạo mục này ở câu trả lời đầu tiên và liên kết nó với agent, nên agent dùng được ngay từ lần sau.
+  - q: Vì sao tôi không thấy mục Cần bạn xử lý?
+    a: Mục chỉ hiện khi có việc. Mỗi ô cũng chỉ hiện với người có quyền làm việc đó, ví dụ ô Thiếu kiến thức cần quyền sửa cơ sở kiến thức.
+  - q: Bỏ qua một câu hỏi thì sao?
+    a: Câu hỏi đó không hiện lại nữa, kể cả khi khách khác hỏi lại. Dùng Bỏ qua cho câu không liên quan tới shop, hoặc câu bạn không muốn agent trả lời.
+---
+
+**Cần bạn xử lý** là mục trên **Bảng điều khiển** liệt kê những việc agent không tự làm được và đang chờ bạn. Mỗi loại việc một ô, kèm số lượng và một nút đi thẳng tới chỗ cần làm. Mục nằm dưới các con số chính và trên các biểu đồ, và tự ẩn khi không còn việc gì.
+
+<Screenshot
+  name="needs-attention"
+  alt="Mục Cần bạn xử lý trên Bảng điều khiển với ba ô việc"
+>
+  <Mark id="section">Mỗi loại việc một ô, kèm số lượng và một nút.</Mark>
+  <Mark id="gaps">
+    **Bổ sung kiến thức** mở khung trả lời các câu agent chưa trả lời được.
+  </Mark>
+</Screenshot>
+
+## Các loại việc
+
+| Ô                            | Nghĩa là                                                                | Nút                                                        |
+| ---------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **Khách chờ bạn**            | Số khách đang chờ nhân viên trả lời.                                    | **Trả lời khách** mở Hội thoại với bộ lọc **Chờ bạn**.     |
+| **Khách hỏi giá, chưa chốt** | Khách ở giai đoạn Hỏi giá đã nhắn trong 24 giờ qua, trừ khách đang bực. | **Xem khách** mở danh sách khách hàng đã lọc theo Hỏi giá. |
+| **Thiếu kiến thức**          | Số câu hỏi agent chưa trả lời được.                                     | **Bổ sung kiến thức** mở khung trả lời.                    |
+
+Một ô chỉ hiện khi có việc và bạn có quyền làm việc đó: xem hội thoại, xem khách hàng, hoặc sửa cơ sở kiến thức.
+
+Khách chờ bạn đã có sẵn [tóm tắt cho nhân viên](/docs/customers#handover-brief) trong cuộc trò chuyện, nên bạn trả lời được ngay.
+
+## Bổ sung kiến thức
+
+Ecbot ghi lại những câu khách hỏi về shop mà agent không tự trả lời được: agent nói chưa có thông tin, gửi tin dự phòng, chuyển cho nhân viên, hoặc nhân viên trả lời thay. Câu hỏi giống nhau được gộp làm một, và câu được nhiều khách hỏi nhất đứng đầu.
+
+Bấm **Bổ sung kiến thức** để trả lời lần lượt từng câu (**Câu 1 / N**):
+
+<Steps>
+<Step>
+
+### Đọc câu hỏi
+
+Câu hỏi hiện ở trên, đúng như khách đã hỏi. Bạn không sửa được câu hỏi.
+
+</Step>
+<Step>
+
+### Viết câu trả lời
+
+Viết câu trả lời ngắn gọn, đúng như bạn muốn agent nói, tối đa 2.000 ký tự.
+
+</Step>
+<Step>
+
+### Lưu hoặc bỏ qua
+
+- **Lưu và tiếp tục** thêm câu hỏi và câu trả lời vào kiến thức của agent, rồi sang câu tiếp theo.
+- **Bỏ qua** cho câu hỏi không cần trả lời. Câu đó không hiện lại nữa.
+- **Hủy** đóng khung. Các câu chưa xử lý vẫn còn đó cho lần sau.
+
+</Step>
+</Steps>
+
+Mỗi câu trả lời được thêm vào mục **Câu hỏi thường gặp** của agent trong [cơ sở kiến thức](/docs/agents/knowledge-base). Câu trả lời đầu tiên tạo mục này và liên kết nó với agent. Agent dùng câu trả lời từ những cuộc trò chuyện sau. Bạn vẫn sửa được mục này như mọi mục kiến thức khác.

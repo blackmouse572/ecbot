@@ -115,9 +115,10 @@ Bấm **Gửi và bật tự gửi** hoặc **Gửi ngay**.
 
 Ecbot kiểm tra lại từng khách ngay trước khi gửi, và bỏ qua khách chưa nên nhận tin lúc đó:
 
-- **Giờ gửi**: chỉ trong khung giờ ở Cài đặt gửi tin, mặc định 09:00 đến 20:00. Tin rơi ngoài giờ sẽ chờ tới hôm sau.
+- **Giờ gửi**: chỉ trong khung giờ ở Cài đặt gửi tin, mặc định 09:00 đến 20:00, tính theo múi giờ của agent (agent đang bật đầu tiên của workspace, hoặc agent đầu tiên nếu không agent nào đang bật). Tin rơi ngoài giờ sẽ chờ tới hôm sau.
 - **Khung nhắn miễn phí**: chỉ khi ứng dụng chat còn cho shop nhắn miễn phí, ví dụ 24 giờ sau tin cuối của khách trên Messenger.
 - **Tối đa 1 ưu đãi mỗi ngày** cho mỗi khách, tính chung mọi lần gửi.
+- **Nghỉ 20 giờ sau tin shop chủ động nhắn**: khách đã nhận một nhắc hẹn, một tin nhắc hỏi giá hay một ưu đãi trong 20 giờ qua thì chưa nhận ưu đãi, để khách không bị nhắn nhiều tin trong một tối. Nhắc hẹn khách tự nhờ thì vẫn gửi, nhưng được tính vào 20 giờ này.
 - **Tối đa 3 ưu đãi trong 30 ngày** cho mỗi khách, theo mặc định.
 - **Tạm nghỉ**: sau 3 tin liền không trả lời, khách được nghỉ 30 ngày, theo mặc định.
 

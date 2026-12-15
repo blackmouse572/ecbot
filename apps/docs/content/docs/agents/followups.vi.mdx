@@ -7,7 +7,7 @@ faq:
   - q: Tôi có sửa được nhắc hẹn đã lên lịch không?
     a: Không. Bạn có thể hủy nhắc hẹn đã lên lịch ở trang Nhắc hẹn hoặc trong khung thông tin khách của cuộc trò chuyện. Agent có thể hẹn một nhắc hẹn mới.
   - q: Vì sao một nhắc hẹn bị bỏ qua?
-    a: Nhắc hẹn bị bỏ qua khi đến giờ gửi mà cuộc trò chuyện không còn, đã được xử lý xong, agent đã bị tắt hoặc đã bị ngắt kết nối.
+    a: Nhắc hẹn bị bỏ qua khi đến giờ gửi mà cuộc trò chuyện không còn, đã được xử lý xong, agent đã bị tắt hoặc đã bị ngắt kết nối, hoặc khi khách đã dừng nhận tin hay đang khó chịu.
 ---
 
 Nhắc hẹn là tin nhắn agent hẹn gửi lại cho khách vào lúc khác, trên cùng kênh của cuộc trò chuyện. Khách có thể tự nhờ ("mai nhắc chị chuyển khoản nhé"), hoặc bạn dặn agent khi nào cần hẹn nhắc. Đến giờ, agent đọc lại cuộc trò chuyện và viết một tin nhắn mới thay vì gửi một câu soạn sẵn.
@@ -36,19 +36,27 @@ Ví dụ:
 
 Agent cũng có thể xem và hủy các nhắc hẹn đang chờ của chính nó, ví dụ khi khách báo đã chuyển khoản rồi.
 
+## Nhắc khách hỏi giá chưa mua
+
+Ngoài nhắc hẹn bạn dặn, agent còn tự nhắn lại một lần cho khách đã hỏi giá rồi im lặng. Agent chọn giờ nhắn, luôn trong giờ mở cửa. Agent không nhắn khi khách đã đặt, đã mua, đang được nhân viên hỗ trợ hoặc đã xin dừng nhận tin, và chờ nếu khách đã nhận một tin shop chủ động gửi trong 20 giờ qua.
+
+Tính năng này bật sẵn. Để tắt, mở trang của agent, chọn **Chỉnh sửa** ở phần **Cài đặt** và tắt **Nhắc khách hỏi giá chưa mua**.
+
 ## Xem và hủy nhắc hẹn
 
 Mở **Nhắc hẹn** trong nhóm **Trợ lý AI** ở thanh bên. Nhắc hẹn chia thành ba thẻ, mỗi thẻ có số đếm: **Sắp gửi** (đang chờ, hoặc gửi lỗi và đang chờ thử lại), **Đã gửi** và **Đã hủy** (đã hủy hoặc bị bỏ qua). Nhắc hẹn sắp gửi được xếp theo **Hôm nay** và **Sắp tới**. Mỗi dòng cho biết giờ gửi, khách hàng và kênh của khách, cùng nội dung agent sẽ nhắn. Chọn **Mở chat** để xem cuộc trò chuyện, hoặc chọn **Hủy** trong menu ⋯ của một nhắc hẹn chưa gửi.
 
 Khách đang chờ nhân viên trả lời không nằm ở đây: bạn tìm họ bằng bộ lọc **Chờ bạn** trong Hội thoại.
 
-| Trạng thái      | Ý nghĩa                                                                                                 |
-| --------------- | ------------------------------------------------------------------------------------------------------- |
-| **Đã lên lịch** | Đang chờ gửi.                                                                                           |
-| **Đã gửi**      | Tin nhắn đã được gửi.                                                                                   |
-| **Đã bỏ qua**   | Không gửi, vì cuộc trò chuyện đã được xử lý xong hoặc không còn, hoặc agent đã bị tắt hay ngắt kết nối. |
-| **Thất bại**    | Gửi không thành công. Hệ thống tự thử lại.                                                              |
-| **Đã hủy**      | Bạn hoặc agent đã hủy.                                                                                  |
+| Trạng thái      | Ý nghĩa                                                                                                                                           |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Đã lên lịch** | Đang chờ gửi.                                                                                                                                     |
+| **Đã gửi**      | Tin nhắn đã được gửi.                                                                                                                             |
+| **Đã bỏ qua**   | Không gửi, vì cuộc trò chuyện đã được xử lý xong hoặc không còn, agent đã bị tắt hay ngắt kết nối, hoặc khách đã dừng nhận tin hay đang khó chịu. |
+| **Thất bại**    | Gửi không thành công. Hệ thống tự thử lại.                                                                                                        |
+| **Đã hủy**      | Bạn hoặc agent đã hủy.                                                                                                                            |
+
+Nhắc hẹn bị bỏ qua có ghi lý do, ví dụ **Khách đã dừng nhận tin** (nhận ưu đãi là Đã dừng vĩnh viễn, xem [Giai đoạn khách và nhận ưu đãi](/docs/marketing/stages)) hoặc **Khách khó chịu**. Khách chỉ Tạm ngưng nhận ưu đãi thì vẫn nhận nhắc hẹn họ đã nhờ.
 
 Nhắc hẹn của mỗi khách cũng hiện trong khung thông tin khách của cuộc trò chuyện, nơi bạn có thể đọc tin nhắn dự kiến hoặc hủy nó.
 

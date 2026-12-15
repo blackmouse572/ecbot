@@ -1,13 +1,15 @@
 ---
 title: Khách hàng và cuộc trò chuyện
-description: Mỗi người nhắn cho agent đều có một hồ sơ khách hàng dùng chung trên mọi kênh. Gộp hồ sơ trùng và để nhân viên tiếp quản cuộc trò chuyện.
+description: Mỗi khách có một hồ sơ dùng chung trên mọi kênh. Agent ghi nhớ điều đáng nhớ, gộp hồ sơ trùng và bàn giao cho nhân viên kèm tóm tắt.
 faq:
   - q: Xem thông tin của khách ở đâu?
-    a: Mở cuộc trò chuyện trong mục Hội thoại. Khung thông tin khách bên cạnh hiện tên, số điện thoại, email, ngôn ngữ, ghi chú, kênh liên hệ, nhãn và nhắc hẹn của khách.
+    a: Mở cuộc trò chuyện trong mục Hội thoại. Khung thông tin khách bên cạnh hiện tên, số điện thoại, email, ngôn ngữ, ghi chú, Ghi nhớ, kênh liên hệ, nhãn và nhắc hẹn của khách.
+  - q: Agent nhớ gì về khách giữa các lần chat?
+    a: Những điều lâu dài khách kể, như dị ứng, sở thích, hay đi cùng ai. Chúng nằm ở mục Ghi nhớ trong khung thông tin khách, tối đa 10 điều mỗi khách, và bạn thêm, sửa hoặc xóa được.
   - q: Nếu hai hồ sơ có cùng số điện thoại thì sao?
     a: Ecbot tạo một gợi ý trong mục Gợi ý. Bạn chọn giữ hồ sơ nào và dùng thông tin nào, hoặc bỏ qua. Việc gộp có thể hoàn tác bằng Tách gộp.
   - q: Sau khi chuyển cho nhân viên, agent còn trả lời không?
-    a: Không. Agent tạm dừng trong cuộc trò chuyện đó và nhân viên nhận thông báo. Hãy trả lời trong cuộc trò chuyện, rồi chọn Đã xử lý khi xong việc và muốn agent tiếp tục.
+    a: Không. Agent tạm dừng trong cuộc trò chuyện đó và nhân viên nhận thông báo kèm tóm tắt. Hãy trả lời trong cuộc trò chuyện, rồi chọn Đã xử lý khi xong việc và muốn agent tiếp tục.
 ---
 
 Mỗi người nhắn tin cho agent trở thành một khách hàng trong Ecbot. Hồ sơ lưu tên, thông tin liên hệ, ghi chú và nhãn, và được dùng chung trên các kênh, nên khách nhắn qua Messenger rồi sau đó qua Zalo vẫn có thể được xem là một người. Bạn xem và sửa hồ sơ ngay bên cạnh mỗi cuộc trò chuyện.
@@ -18,9 +20,34 @@ Hồ sơ được tạo ở lần đầu tiên một người nhắn vào kênh 
 
 - tên lấy từ ứng dụng chat nếu có;
 - agent lưu tên, số điện thoại, email và ngôn ngữ khách cung cấp, cùng các thông tin khác bạn dặn agent thu thập (ví dụ địa chỉ giao hàng);
-- sau khi cuộc trò chuyện kết thúc, Ecbot gắn các nhãn như Hot lead hay VIP, và viết một đoạn tóm tắt ngắn cho agent.
+- khoảng 30 phút sau tin nhắn cuối của khách, Ecbot đọc lại cuộc trò chuyện, gắn các nhãn như Hot lead hay VIP, viết một đoạn tóm tắt ngắn cho agent và cập nhật mục [Ghi nhớ](#remembered-facts);
+- số điện thoại khách tự gõ trong chat được lưu vào hồ sơ, kể cả khi chỉ nhân viên trả lời khách. Ecbot chỉ lưu số của chính khách (không lấy hotline của shop hay số của người thân), và chỉ điền khi hồ sơ chưa có số, nên không bao giờ ghi đè số bạn đã lưu.
 
-Agent không bao giờ lưu thông tin thanh toán. Để xem hoặc sửa hồ sơ, mở **Hội thoại**, chọn một cuộc trò chuyện và dùng khung thông tin khách ở bên cạnh. Khung này hiện tên, số điện thoại, email, ngôn ngữ và ghi chú, cùng **Kênh liên hệ** (các ứng dụng chat khách đã nhắn từ đó), **Nhãn** và nhắc hẹn của khách.
+Agent không bao giờ lưu thông tin thanh toán. Để xem hoặc sửa hồ sơ, mở **Hội thoại**, chọn một cuộc trò chuyện và dùng khung thông tin khách ở bên cạnh. Khung này hiện tên, số điện thoại, email, ngôn ngữ và ghi chú, cùng **Ghi nhớ**, **Kênh liên hệ** (các ứng dụng chat khách đã nhắn từ đó), **Nhãn** và nhắc hẹn của khách.
+
+## Ghi nhớ [#remembered-facts]
+
+**Ghi nhớ** là những điều lâu dài về khách mà agent nên biết khi trả lời lần sau, để khách không phải kể lại. Ecbot tự ghi khi khách chia sẻ, và bạn thêm được bằng tay. Mục này nằm ngay dưới **Thông tin** trong khung thông tin khách, và trên trang chi tiết khách hàng.
+
+<Screenshot
+  name="customer-facts"
+  alt="Mục Ghi nhớ trong khung thông tin khách, với ba điều agent đã ghi"
+>
+  <Mark id="facts">
+    Mỗi dòng là một điều về khách, kèm loại, ai ghi và ngày ghi.
+  </Mark>
+  <Mark id="add">Thêm một điều. Nút ẩn khi khách đã có đủ 10 điều.</Mark>
+</Screenshot>
+
+Mỗi điều thuộc một loại: **Dị ứng, ăn kiêng** (luôn đứng đầu), **Sở thích**, **Đi cùng, mua cho**, **Liên hệ, xưng hô** hoặc **Khác**. Dưới mỗi dòng ghi **Bot ghi**, **Nhân viên thêm** hay **Nhân viên sửa** cùng ngày. Chọn **Xem tin nhắn** để nhảy tới tin khách đã kể điều đó.
+
+- Ecbot chỉ ghi điều còn đúng lâu dài. Yêu cầu cho riêng lần này, như "hôm nay làm ít cay", giờ hẹn hay đơn đang đặt, không được ghi.
+- Agent dùng các điều này một cách tự nhiên khi trả lời, không đọc lại cho khách nghe. Điều đã hơn 6 tháng được ghi chú **Đã hơn 6 tháng**, và agent hỏi lại khách trước khi dùng.
+- Mỗi khách có tối đa 10 điều, mỗi điều tối đa 200 ký tự.
+- Bấm **+** để thêm, hoặc dùng menu ⋯ của một dòng để **Sửa** hay **Xóa**. Điều bạn thêm hoặc sửa thì Ecbot không tự đổi nữa. Điều bạn xóa thì agent không dùng và không tự ghi lại.
+- Khi gộp hai hồ sơ, Ghi nhớ của hồ sơ kia được gom về hồ sơ giữ lại, tối đa 10 điều, bỏ qua điều trùng.
+
+Chỉ người có quyền sửa khách hàng mới thêm, sửa hoặc xóa được. Người khác chỉ xem.
 
 ## Gộp khách hàng trùng
 
@@ -73,8 +100,30 @@ Agent chuyển cuộc trò chuyện cho nhân viên khi:
 - khách muốn gặp người thật, với các từ như "nhân viên", "tư vấn viên" hoặc các từ khóa bạn thêm trong **Cài đặt chuyển tiếp cho nhân sự** của agent;
 - agent trả lời thất bại nhiều lần liên tiếp (mặc định 3 lần);
 - khách được gắn một nhãn có bật chuyển cho nhân viên, xem trang [Nhãn khách hàng](/docs/customers/tags);
-- guardrail chặn một tin nhắn và agent được cài để chuyển khi bị chặn.
+- guardrail chặn một tin nhắn và agent được cài để chuyển khi bị chặn;
+- agent nói với khách là đã chuyển cho nhân viên mà chưa thật sự chuyển. Ecbot kiểm tra từng câu trả lời sau khi gửi, và biến lời hứa đó thành một lần chuyển thật, với lý do **Bot đã hẹn nhân viên hỗ trợ**.
 
-Khi chuyển, agent ngừng trả lời trong cuộc trò chuyện đó và mọi người trong không gian làm việc nhận thông báo. Bạn trả lời ngay trong cuộc trò chuyện, dùng **Tạm dừng bot** để tự tiếp quản, hoặc **Đã xử lý** khi xong việc (agent trả lời lại và không chuyển lại việc đó).
+Ecbot cũng kiểm tra những việc khác agent nói đã làm, như đã giữ bàn hay đã đặt lịch. Nếu không công cụ nào thật sự làm việc đó, agent gửi ngay một tin đính chính cho khách.
+
+Khi chuyển, agent báo khách khi nào nhân viên trả lời, dựa trên giờ mở cửa của agent: trong giờ mở cửa thì nói trong hôm nay, ngoài giờ thì nói từ giờ mở cửa tiếp theo (ví dụ "từ 10:00 sáng mai"). Agent chưa có giờ mở cửa thì không hứa giờ nào. Sau đó agent ngừng trả lời trong cuộc trò chuyện đó và mọi người trong không gian làm việc nhận thông báo. Bạn trả lời ngay trong cuộc trò chuyện, dùng **Tạm dừng bot** để tự tiếp quản, hoặc **Đã xử lý** khi xong việc (agent trả lời lại và không chuyển lại việc đó).
+
+### Tóm tắt cho nhân viên [#handover-brief]
+
+Khi cuộc trò chuyện được chuyển cho nhân viên, AI viết một thẻ **Tóm tắt cho nhân viên** ngay trong cuộc trò chuyện, sau tin nhắn cuối trước lúc chuyển, để bạn không phải đọc lại cả đoạn chat:
+
+- **Khách cần**: khách muốn gì.
+- **Khách đã cho biết**: thông tin khách đã đưa, như tên, số điện thoại, ngày giờ.
+- **Bot đã hứa**: những gì agent đã hứa với khách.
+- **Chưa ai trả lời**: các câu hỏi của khách chưa ai trả lời, đánh số.
+
+Đầu thẻ ghi giờ và lý do chuyển, cuối thẻ ghi giờ cập nhật. Tóm tắt được viết lại mỗi khi khách nhắn thêm trong lúc chờ, và biến mất khi bạn chọn **Đã xử lý** hoặc khi bot được bật lại. Dưới tin mới nhất của khách, dòng **Chưa trả lời** màu cam cho biết có bao nhiêu tin đang chờ và đã chờ bao lâu. Email báo chuyển cho nhân viên cũng kèm phần tóm tắt này.
+
+### Khi bật lại bot qua MCP hoặc API
+
+Trong app, khi bot đang tắt, đầu cuộc trò chuyện chỉ có nút **Đã xử lý**: agent coi việc đã xong và chỉ trả lời khi khách nhắn tiếp. Đây là chủ ý. Khi bot tắt, nhân viên là người trả lời khách, và có thể đã giải quyết bên ngoài chat (gọi điện, nhắn Zalo), nên agent không tự trả lời lại các tin cũ. Nếu bot được bật lại mà không chọn Đã xử lý, ví dụ qua [Máy chủ MCP Ecbot](/docs/dev/mcp) hoặc REST API, và khách còn tin chưa ai trả lời, agent trả lời ngay những tin đó, không bắt khách nhắn lại. Agent bỏ qua khi tin chưa trả lời đã quá 24 giờ, vì phần lớn ứng dụng chat không cho shop nhắn lại sau khoảng đó.
+
+### Đã nhận và Đã xem
+
+Dưới tin mới nhất bạn hoặc agent gửi, cuộc trò chuyện hiện **Đã gửi**, **Đã nhận** (tin đã tới máy khách) hoặc **Đã xem** (khách đã đọc). Messenger, Instagram, WhatsApp và Zalo gửi thông tin này về. Telegram, Threads, REST API và khung chat website không gửi, nên chỉ hiện **Đã gửi**.
 
 Để xem một agent chăm sóc khách hàng biết lúc nào nên [chuyển cuộc chat cho nhân viên](/vi/solutions/customer-support), hãy đọc trang dành cho chăm sóc khách hàng.
