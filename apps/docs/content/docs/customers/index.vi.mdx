@@ -116,11 +116,11 @@ Khi cuộc trò chuyện được chuyển cho nhân viên, AI viết một th�
 - **Bot đã hứa**: những gì agent đã hứa với khách.
 - **Chưa ai trả lời**: các câu hỏi của khách chưa ai trả lời, đánh số.
 
-Đầu thẻ ghi giờ và lý do chuyển, cuối thẻ ghi giờ cập nhật. Tóm tắt được viết lại mỗi khi khách nhắn thêm trong lúc chờ, và biến mất khi bạn bật lại bot hoặc chọn **Đã xử lý**. Dưới tin mới nhất của khách, dòng **Chưa trả lời** màu cam cho biết có bao nhiêu tin đang chờ và đã chờ bao lâu. Email báo chuyển cho nhân viên cũng kèm phần tóm tắt này.
+Đầu thẻ ghi giờ và lý do chuyển, cuối thẻ ghi giờ cập nhật. Tóm tắt được viết lại mỗi khi khách nhắn thêm trong lúc chờ, và biến mất khi bạn chọn **Đã xử lý** hoặc khi bot được bật lại. Dưới tin mới nhất của khách, dòng **Chưa trả lời** màu cam cho biết có bao nhiêu tin đang chờ và đã chờ bao lâu. Email báo chuyển cho nhân viên cũng kèm phần tóm tắt này.
 
-### Khi bật lại bot
+### Khi bật lại bot qua MCP hoặc API
 
-Nếu bạn bật lại bot mà khách còn tin chưa ai trả lời, agent trả lời ngay những tin đó, không bắt khách nhắn lại. Agent bỏ qua khi tin chưa trả lời đã quá 24 giờ, vì phần lớn ứng dụng chat không cho shop nhắn lại sau khoảng đó. Chọn **Đã xử lý** thì khác: agent coi việc đã xong và chỉ trả lời khi khách nhắn tiếp.
+Trong app, khi bot đang tắt, đầu cuộc trò chuyện chỉ có nút **Đã xử lý**: agent coi việc đã xong và chỉ trả lời khi khách nhắn tiếp. Nếu bot được bật lại mà không chọn Đã xử lý, ví dụ qua [Máy chủ MCP Ecbot](/docs/dev/mcp) hoặc REST API, và khách còn tin chưa ai trả lời, agent trả lời ngay những tin đó, không bắt khách nhắn lại. Agent bỏ qua khi tin chưa trả lời đã quá 24 giờ, vì phần lớn ứng dụng chat không cho shop nhắn lại sau khoảng đó.
 
 ### Đã nhận và Đã xem
 

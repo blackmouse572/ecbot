@@ -116,11 +116,11 @@ When a conversation is handed to staff, AI writes a **Brief for staff** card in 
 - **The bot promised**: what the agent promised the customer.
 - **Not answered yet**: the customer's questions nobody answered, numbered.
 
-The header shows when and why the chat was handed over, and the footer when the brief was last updated. The brief is rewritten each time the customer writes again while waiting, and it goes away when you switch the bot back on or choose **Resolve**. Under the customer's newest message, an orange **Not answered** line shows how many messages are waiting and for how long. The handoff email includes the brief too.
+The header shows when and why the chat was handed over, and the footer when the brief was last updated. The brief is rewritten each time the customer writes again while waiting, and it goes away when you choose **Resolve** or the bot is switched back on. Under the customer's newest message, an orange **Not answered** line shows how many messages are waiting and for how long. The handoff email includes the brief too.
 
-### When you switch the bot back on
+### When the bot is switched back on through MCP or the API
 
-If you switch the bot back on while the customer still has messages nobody answered, the agent answers them right away, without asking the customer to write again. It skips messages older than 24 hours, because most chat apps don't let a shop reply after that. **Resolve** is different: the agent treats the matter as closed and only replies when the customer writes again.
+In the app, while the bot is off, the conversation header only offers **Resolve**: the agent treats the matter as closed and only replies when the customer writes again. If the bot is switched back on without resolving, for example through the [Ecbot MCP Server](/docs/dev/mcp) or the REST API, and the customer still has messages nobody answered, the agent answers them right away, without asking the customer to write again. It skips messages older than 24 hours, because most chat apps don't let a shop reply after that.
 
 ### Delivered and Seen
 
