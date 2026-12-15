@@ -1,62 +1,22 @@
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
-import {
-  useDeleteMarketingPost,
-  useUpdateMarketingPost,
-  type MarketingPostGetResponseDto,
-} from "@/hooks/api/marketing-posts";
-import { useWorkspaceParams } from "@/hooks/use-workspace-params";
-import { readApiError } from "@/libs/api-error";
-import { Button, Text, toast } from "@medusajs/ui";
+import type { MarketingPostGetResponseDto } from "@/hooks/api/marketing-posts";
+import { useDate } from "@/hooks/use-date";
+import { Button, Text } from "@medusajs/ui";
 import { IconSparkles } from "@tabler/icons-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import {
-  fromPost,
-  postPlatforms,
-  toPostBody,
-} from "../../components/post-compose/utils";
+import { useSuggestionActions } from "../use-suggestion-actions";
 import { channelGroups } from "../utils";
 
 type Props = { post: MarketingPostGetResponseDto };
 
 /** One Gợi ý: why the bot wrote it, the post, and Duyệt / Sửa / Bỏ qua. */
 export const SuggestionCard: FC<Props> = ({ post }) => {
-  const { t, i18n } = useTranslation();
-  const { workspaceSlug } = useWorkspaceParams();
-  const update = useUpdateMarketingPost(workspaceSlug);
-  const remove = useDeleteMarketingPost(workspaceSlug);
-  const at = post.scheduledAt ? new Date(post.scheduledAt) : null;
-  // A slot already past can't be scheduled: only Sửa (pick a new time) is left.
-  const canApprove = !!at && at.getTime() > Date.now() + 60_000;
-
-  const approve = async () => {
-    const accounts = post.targets.map((target) => ({
-      id: target.accountId,
-      type: target.accountType,
-    }));
-    const data = { ...fromPost(post), when: "later" as const };
-    try {
-      await update.mutateAsync({
-        post: post.id,
-        body: toPostBody(data, postPlatforms(accounts, data.accountIds)),
-      });
-      toast.success(t("marketing.suggestions.approved"));
-    } catch (error) {
-      toast.error(
-        readApiError(error).message ?? t("marketing.suggestions.failed"),
-      );
-    }
-  };
-
-  const skip = async () => {
-    try {
-      await remove.mutateAsync(post.id);
-      toast.success(t("marketing.suggestions.skipped"));
-    } catch {
-      toast.error(t("marketing.suggestions.failed"));
-    }
-  };
+  const { t } = useTranslation();
+  const { formatDate } = useDate();
+  const { at, canApprove, approve, skip, approving, skipping } =
+    useSuggestionActions(post);
 
   return (
     <article className="bg-ui-bg-base shadow-elevation-card-rest flex flex-col overflow-hidden rounded-lg">
@@ -93,15 +53,8 @@ export const SuggestionCard: FC<Props> = ({ post }) => {
           {at && (
             <Text size="small" className="text-ui-fg-subtle ml-auto">
               {t("marketing.suggestions.at", {
-                day: at.toLocaleDateString(i18n.language, {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "numeric",
-                }),
-                time: at.toLocaleTimeString(i18n.language, {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                }),
+                day: formatDate(at, "EEEE d/M"),
+                time: formatDate(at, "HH:mm"),
               })}
             </Text>
           )}
@@ -112,7 +65,7 @@ export const SuggestionCard: FC<Props> = ({ post }) => {
           size="small"
           variant="transparent"
           type="button"
-          isLoading={remove.isPending}
+          isLoading={skipping}
           onClick={() => void skip()}
         >
           {t("marketing.suggestions.skip")}
@@ -125,7 +78,7 @@ export const SuggestionCard: FC<Props> = ({ post }) => {
           <Button
             size="small"
             type="button"
-            isLoading={update.isPending}
+            isLoading={approving}
             onClick={() => void approve()}
           >
             {t("marketing.suggestions.approve")}

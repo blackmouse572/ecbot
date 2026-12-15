@@ -108,7 +108,18 @@ export function useDate() {
     [i18n.language, t],
   );
 
+  /** A date in a date-fns pattern ("EEE d/M", "HH:mm") in the app language. */
+  const formatDate = useCallback(
+    (date: Date, pattern: string) =>
+      format(date, pattern, {
+        locale: languages.find((lang) => lang.code === i18n.language)
+          ?.date_locale,
+      }),
+    [i18n.language],
+  );
+
   return {
+    formatDate,
     getFullDate,
     getShortDate,
     getRelativeDate,

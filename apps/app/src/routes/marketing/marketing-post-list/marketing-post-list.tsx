@@ -17,7 +17,8 @@ import { createColumnHelper } from "@tanstack/react-table";
 import { useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { Link, Outlet, useSearchParams } from "react-router-dom";
+import { Link, Outlet, useNavigate, useSearchParams } from "react-router-dom";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import {
   MARKETING_POST_TABS,
   MARKETING_POSTS_PAGE_SIZE,
@@ -29,6 +30,13 @@ import { PostChannelsCell } from "./components/post-channels-cell";
 import { PostStatusCell } from "./components/post-status-cell";
 import { PostTitleCell } from "./components/post-title-cell";
 import { SuggestionList } from "./components/suggestion-list";
+import { CalendarNav } from "./calendar/calendar-nav";
+import { PostCalendar } from "./calendar/post-calendar";
+import type { PostView } from "../types";
+import { UpcomingStrip } from "./calendar/upcoming-strip";
+import { useCalendarParams } from "./calendar/use-calendar-params";
+import { calendarDays } from "./calendar/utils";
+import { PHONE_QUERY } from "./calendar/constants";
 import { isEditable, postTime } from "./utils";
 
 const columnHelper = createColumnHelper<MarketingPostGetResponseDto>();
@@ -37,12 +45,24 @@ const columnHelper = createColumnHelper<MarketingPostGetResponseDto>();
 const isTab = (tab?: string): tab is MarketingPostTab =>
   !!tab && Object.hasOwn(MARKETING_POST_TABS, tab);
 
-/** Bài đăng: every post, where it went and how each account took it. */
+/**
+ * Bài đăng: a week or month calendar of every post (Tuần, Tháng), or the
+ * table of posts with each account's result (Danh sách).
+ */
 export const MarketingPostList = () => {
   const { t } = useTranslation();
   const { workspaceSlug } = useWorkspaceParams();
   const raw = useQueryParams(MARKETING_POSTS_QUERY_PARAMS);
   const [, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const calendar = useCalendarParams();
+  const { restore } = calendar;
+  const phone = useMediaQuery(PHONE_QUERY);
+  const views: PostView[] = phone
+    ? ["week", "list"]
+    : ["week", "month", "list"];
+  const view: PostView =
+    phone && calendar.view === "month" ? "week" : calendar.view;
   const tab: MarketingPostTab = isTab(raw.tab) ? raw.tab : "all";
 
   const { visible } = useUndoableDelete();
@@ -52,12 +72,16 @@ export const MarketingPostList = () => {
     isLoading,
     isError,
     error,
-  } = useMarketingPosts(workspaceSlug, {
-    perPage: MARKETING_POSTS_PAGE_SIZE,
-    page: raw.page ? Number(raw.page) : 1,
-    search: raw.search || undefined,
-    status: MARKETING_POST_TABS[tab].join(","),
-  });
+  } = useMarketingPosts(
+    workspaceSlug,
+    {
+      perPage: MARKETING_POSTS_PAGE_SIZE,
+      page: raw.page ? Number(raw.page) : 1,
+      search: raw.search || undefined,
+      status: MARKETING_POST_TABS[tab].join(","),
+    },
+    view === "list",
+  );
   const posts = visible(allPosts);
   const { counts } = useMarketingPostCounts(workspaceSlug);
 
@@ -107,26 +131,67 @@ export const MarketingPostList = () => {
                 </Link>
               </Button>
               <Button size="small" asChild>
-                <Link to="new">{t("marketing.compose.title")}</Link>
+                <Link to="new" state={restore}>
+                  {t("marketing.compose.title")}
+                </Link>
               </Button>
             </div>
           </div>
-          <Tabs value={tab} onValueChange={selectTab}>
-            <Tabs.List>
-              {(Object.keys(MARKETING_POST_TABS) as MarketingPostTab[]).map(
-                (key) => (
-                  <Tabs.Trigger key={key} value={key} className="gap-x-1.5">
-                    {t(`marketing.posts.tabs.${key}`)}
-                    <span className="text-ui-fg-muted tabular-nums">
-                      {tabCount(key)}
-                    </span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {view === "list" ? (
+              <Tabs value={tab} onValueChange={selectTab}>
+                <Tabs.List>
+                  {(Object.keys(MARKETING_POST_TABS) as MarketingPostTab[]).map(
+                    (key) => (
+                      <Tabs.Trigger key={key} value={key} className="gap-x-1.5">
+                        {t(`marketing.posts.tabs.${key}`)}
+                        <span className="text-ui-fg-muted tabular-nums">
+                          {tabCount(key)}
+                        </span>
+                      </Tabs.Trigger>
+                    ),
+                  )}
+                </Tabs.List>
+              </Tabs>
+            ) : (
+              <CalendarNav
+                view={view}
+                days={calendarDays(view, calendar.date)}
+                date={calendar.date}
+                onStep={calendar.step}
+                onToday={calendar.today}
+              />
+            )}
+            <Tabs
+              value={view}
+              // SAFETY: the triggers below are the only values, all PostView.
+              onValueChange={(next) => calendar.setView(next as PostView)}
+            >
+              <Tabs.List>
+                {views.map((key) => (
+                  <Tabs.Trigger key={key} value={key}>
+                    {t(`marketing.posts.calendar.views.${key}`)}
                   </Tabs.Trigger>
-                ),
-              )}
-            </Tabs.List>
-          </Tabs>
+                ))}
+              </Tabs.List>
+            </Tabs>
+          </div>
         </div>
-        {tab === "SUGGESTED" ? (
+        {view !== "list" ? (
+          <>
+            <UpcomingStrip />
+            <PostCalendar
+              view={view}
+              date={calendar.date}
+              phone={phone}
+              onCompose={(at) =>
+                navigate(`new?at=${encodeURIComponent(at.toISOString())}`, {
+                  state: restore,
+                })
+              }
+            />
+          </>
+        ) : tab === "SUGGESTED" ? (
           <SuggestionList posts={posts} isLoading={isLoading} />
         ) : (
           <_DataTable
