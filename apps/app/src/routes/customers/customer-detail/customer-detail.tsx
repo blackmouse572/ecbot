@@ -1,7 +1,6 @@
 import { useContactPointsByCustomer } from "@/hooks/api/contact-points";
 import { useConversations } from "@/hooks/api/conversations";
 import { useCustomer } from "@/hooks/api/customers";
-import { useFeatureFlags } from "@/hooks/api/feature-flags";
 import { useOrders } from "@/hooks/api/orders";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
@@ -38,7 +37,6 @@ const PANEL = "conversations.customer.panel";
 export function CustomerDetail() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { flags } = useFeatureFlags();
   const ability = useAbility();
   const [tab, openTab] = useCustomerTab();
   const { workspaceSlug } = useWorkspaceParams();
@@ -52,7 +50,7 @@ export function CustomerDetail() {
     orderBy: "lastMessageAt",
     orderDirection: "DESC",
   });
-  const showOrders = flags.orders && ability.can("read", "ORDER");
+  const showOrders = ability.can("read", "ORDER");
   const { count: orderCount } = useOrders(
     workspaceSlug,
     { customer: customerId, perPage: 100 },

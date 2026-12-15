@@ -26,7 +26,6 @@ Element.prototype.scrollIntoView = vi.fn();
 
 // jsdom has no layout, so the real virtualizer measures zero rows.
 const featureFlags = vi.hoisted(() => ({
-  orders: true,
   customerSources: true,
 }));
 vi.mock("@/hooks/api/feature-flags", () => ({

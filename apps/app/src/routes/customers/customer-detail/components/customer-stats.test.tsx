@@ -15,9 +15,6 @@ vi.mock("@repo/auth", () => ({ useAbility: () => ({ can: () => false }) }));
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "acme" }),
 }));
-vi.mock("@/hooks/api/feature-flags", () => ({
-  useFeatureFlags: () => ({ flags: { orders: false } }),
-}));
 vi.mock("@/hooks/api/orders", () => ({
   useCustomerOrderSummary: () => ({ summary: undefined }),
   useOrders: () => ({ orders: [] }),

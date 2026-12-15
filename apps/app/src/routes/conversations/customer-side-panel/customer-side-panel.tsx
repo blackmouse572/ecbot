@@ -1,6 +1,5 @@
 import { useContactPointsByCustomer } from "@/hooks/api/contact-points";
 import { useCustomer } from "@/hooks/api/customers";
-import { useFeatureFlags } from "@/hooks/api/feature-flags";
 import { useConversationFollowups } from "@/hooks/api/followups";
 import { useOrders } from "@/hooks/api/orders";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
@@ -81,7 +80,6 @@ export function CustomerSidePanel({
   onCustomerErased,
 }: Props) {
   const { t } = useTranslation();
-  const { flags } = useFeatureFlags();
   const { workspaceSlug } = useWorkspaceParams();
   const { customer, isLoading } = useCustomer(customerId);
   const { contactPoints } = useContactPointsByCustomer(customerId);
@@ -91,7 +89,7 @@ export function CustomerSidePanel({
   const pendingFollowups = conversationId ? followups.length : 0;
 
   // Purchases Ecbot is unsure of wait on the Lần mua section.
-  const showPurchases = flags.orders && !!customerId;
+  const showPurchases = !!customerId;
   const { count: pendingPurchases } = useOrders(
     workspaceSlug,
     { customer: customerId ?? "", status: "PENDING" },

@@ -1,4 +1,3 @@
-import { useFeatureFlags } from "@/hooks/api/feature-flags";
 import { useWorkspace } from "@/hooks/api/workspace";
 import {
   AcademicCap,
@@ -27,23 +26,7 @@ import { ToolsAttentionBadge } from "./tools-attention-badge";
 export const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
   const { t } = useTranslation();
   const { workspace } = useWorkspace();
-  const { flags } = useFeatureFlags();
   const baseUrl = `/${workspace?.slug}`;
-
-  const ordersItem: Omit<INavItem, "pathname"> = {
-    label: t("orders.groups.title"),
-    to: `${baseUrl}/${ROUTES.ProductGroups}`,
-    icon: <ShoppingBag />,
-    ability: {
-      action: "read",
-      subject: "ORDER",
-    },
-    badge: (
-      <Badge size="2xsmall" color="blue">
-        {t("app.nav.marketing.new")}
-      </Badge>
-    ),
-  };
 
   return [
     {
@@ -81,7 +64,20 @@ export const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
         },
       ],
     },
-    ...(flags.orders ? [ordersItem] : []),
+    {
+      label: t("orders.groups.title"),
+      to: `${baseUrl}/${ROUTES.ProductGroups}`,
+      icon: <ShoppingBag />,
+      ability: {
+        action: "read",
+        subject: "ORDER",
+      },
+      badge: (
+        <Badge size="2xsmall" color="blue">
+          {t("app.nav.marketing.new")}
+        </Badge>
+      ),
+    },
     {
       label: t("conversations.title"),
       to: `${baseUrl}/${ROUTES.Conversations}`,

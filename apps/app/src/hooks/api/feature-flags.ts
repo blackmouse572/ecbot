@@ -13,7 +13,6 @@ export type FeatureFlagKey = keyof FeatureFlagGetResponseDto;
 export const featureFlagQueryKeys = queryKeysFactory("feature-flags");
 
 const FLAGS_OFF: FeatureFlagGetResponseDto = {
-  orders: false,
   customerSources: false,
   marketing: false,
 };

@@ -57,11 +57,10 @@ export class FeatureFlagService {
     }
 
     async forWorkspace(workspaceId: string): Promise<IFeatureFlags> {
-        const [orders, customerSources, marketing] = await Promise.all([
-            this.isEnabled(ENUM_FEATURE_FLAG.ORDERS, workspaceId),
+        const [customerSources, marketing] = await Promise.all([
             this.isEnabled(ENUM_FEATURE_FLAG.CUSTOMER_SOURCES, workspaceId),
             this.isEnabled(ENUM_FEATURE_FLAG.MARKETING, workspaceId),
         ]);
-        return { orders, customerSources, marketing };
+        return { customerSources, marketing };
     }
 }

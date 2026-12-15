@@ -33,17 +33,21 @@ describe('FeatureFlagInterceptor', () => {
     });
 
     it("passes while the workspace's flag is on", async () => {
-        reflector.getAllAndOverride.mockReturnValue(ENUM_FEATURE_FLAG.ORDERS);
+        reflector.getAllAndOverride.mockReturnValue(
+            ENUM_FEATURE_FLAG.MARKETING
+        );
         isEnabled.mockResolvedValue(true);
 
         await interceptor.intercept(context({ id: 'w1' }), next);
 
-        expect(isEnabled).toHaveBeenCalledWith('orders', 'w1');
+        expect(isEnabled).toHaveBeenCalledWith('marketing', 'w1');
         expect(next.handle).toHaveBeenCalled();
     });
 
     it('404s while the flag is off', async () => {
-        reflector.getAllAndOverride.mockReturnValue(ENUM_FEATURE_FLAG.ORDERS);
+        reflector.getAllAndOverride.mockReturnValue(
+            ENUM_FEATURE_FLAG.MARKETING
+        );
         isEnabled.mockResolvedValue(false);
 
         await expect(

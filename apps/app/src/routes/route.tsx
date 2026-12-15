@@ -619,13 +619,9 @@ function getRouteMaps(): RouteObject[] {
                   path: ROUTES.ProductGroups,
                   handle: {
                     private: true,
-                    breadcrumb: featureBreadcrumb("orders", () =>
-                      t("orders.groups.title"),
-                    ),
+                    breadcrumb: () => t("orders.groups.title"),
                   },
-                  loader: featureRouteLoader,
                   ErrorBoundary: ErrorBoundary,
-                  element: <FeatureRoute flag="orders" />,
                   children: [
                     {
                       path: "",

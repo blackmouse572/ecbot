@@ -1,5 +1,3 @@
-import { ENUM_FEATURE_FLAG } from '@app/modules/feature-flag/enums/feature-flag.enum';
-import { FeatureFlagService } from '@app/modules/feature-flag/services/feature-flag.service';
 import { IDatabaseFindAllOptions } from '@app/common/database/interfaces/database.interface';
 import { CustomerRepository } from '@app/modules/customer/repository/repositories/customer.repository';
 import { CustomerMarketingService } from '@app/modules/customer/services/customer-marketing.service';
@@ -46,8 +44,7 @@ export class OrderService {
         private readonly productGroupRepository: ProductGroupRepository,
         private readonly customerRepository: CustomerRepository,
         private readonly productGroupService: ProductGroupService,
-        private readonly customerMarketingService: CustomerMarketingService,
-        private readonly featureFlagService: FeatureFlagService
+        private readonly customerMarketingService: CustomerMarketingService
     ) {}
 
     findAll(
@@ -153,9 +150,8 @@ export class OrderService {
      * staff confirming it. One order per conversation: a draft the bot noted
      * there is confirmed, and a confirmed one is left alone. After staff
      * cancelled one, only a booking with a new code counts, so reading the
-     * cancelled booking again never brings it back. It is recorded whatever
-     * the orders flag says: marketing needs the purchase date. Returns
-     * whether it created an order or confirmed a draft.
+     * cancelled booking again never brings it back. Returns whether it
+     * created an order or confirmed a draft.
      */
     async recordToolPurchase(
         customerId: string,
@@ -255,13 +251,6 @@ export class OrderService {
                 orderedAt: sale.orderedAt,
             });
         }
-        // The draft waits for staff on the order screens, which the flag
-        // hides; only a confirmed purchase is needed by marketing.
-        const ordersOn = await this.featureFlagService.isEnabled(
-            ENUM_FEATURE_FLAG.ORDERS,
-            workspaceId
-        );
-        if (!ordersOn) return false;
         const existing = await this.orderRepository.exists({
             workspace: workspaceId,
             conversationId: sale.conversationId,

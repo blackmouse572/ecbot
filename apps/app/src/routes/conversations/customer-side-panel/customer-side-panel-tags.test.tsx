@@ -31,7 +31,6 @@ const customerMutateAsync = vi.fn();
 
 // Purchases have their own test (components/purchases-section).
 const featureFlags = vi.hoisted(() => ({
-  orders: true,
   customerSources: true,
 }));
 vi.mock("@/hooks/api/feature-flags", () => ({

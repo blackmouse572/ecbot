@@ -5,7 +5,6 @@ import { useCoreRoutes } from "./use-core-routes";
 import { useMarketingRoutes } from "./use-marketing-routes";
 
 const flags = vi.hoisted(() => ({
-  orders: true,
   customerSources: true,
   marketing: true,
 }));
@@ -20,12 +19,11 @@ const paths = (items: { to: string }[]) => items.map((item) => item.to);
 
 describe("flagged nav items", () => {
   afterEach(() => {
-    flags.orders = true;
     flags.customerSources = true;
     flags.marketing = true;
   });
 
-  it("lists Đơn hàng, Tổng quan, Bài đăng, Đã gửi and Nguồn khách while their flags are on", () => {
+  it("lists Nhóm hàng, Tổng quan, Bài đăng, Đã gửi and Nguồn khách while their flags are on", () => {
     expect(paths(renderHook(useCoreRoutes).result.current)).toContain(
       "/lumi/product-groups",
     );
@@ -42,12 +40,11 @@ describe("flagged nav items", () => {
     ]);
   });
 
-  it("drops each one while its flag is off", () => {
-    flags.orders = false;
+  it("drops each one while its flag is off, and keeps Nhóm hàng", () => {
     flags.customerSources = false;
     flags.marketing = false;
 
-    expect(paths(renderHook(useCoreRoutes).result.current)).not.toContain(
+    expect(paths(renderHook(useCoreRoutes).result.current)).toContain(
       "/lumi/product-groups",
     );
     expect(
