@@ -120,7 +120,7 @@ Khi cuộc trò chuyện được chuyển cho nhân viên, AI viết một th�
 
 ### Khi bật lại bot qua MCP hoặc API
 
-Trong app, khi bot đang tắt, đầu cuộc trò chuyện chỉ có nút **Đã xử lý**: agent coi việc đã xong và chỉ trả lời khi khách nhắn tiếp. Nếu bot được bật lại mà không chọn Đã xử lý, ví dụ qua [Máy chủ MCP Ecbot](/docs/dev/mcp) hoặc REST API, và khách còn tin chưa ai trả lời, agent trả lời ngay những tin đó, không bắt khách nhắn lại. Agent bỏ qua khi tin chưa trả lời đã quá 24 giờ, vì phần lớn ứng dụng chat không cho shop nhắn lại sau khoảng đó.
+Trong app, khi bot đang tắt, đầu cuộc trò chuyện chỉ có nút **Đã xử lý**: agent coi việc đã xong và chỉ trả lời khi khách nhắn tiếp. Đây là chủ ý. Khi bot tắt, nhân viên là người trả lời khách, và có thể đã giải quyết bên ngoài chat (gọi điện, nhắn Zalo), nên agent không tự trả lời lại các tin cũ. Nếu bot được bật lại mà không chọn Đã xử lý, ví dụ qua [Máy chủ MCP Ecbot](/docs/dev/mcp) hoặc REST API, và khách còn tin chưa ai trả lời, agent trả lời ngay những tin đó, không bắt khách nhắn lại. Agent bỏ qua khi tin chưa trả lời đã quá 24 giờ, vì phần lớn ứng dụng chat không cho shop nhắn lại sau khoảng đó.
 
 ### Đã nhận và Đã xem
 

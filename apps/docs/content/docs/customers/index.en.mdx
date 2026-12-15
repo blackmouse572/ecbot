@@ -120,7 +120,7 @@ The header shows when and why the chat was handed over, and the footer when the 
 
 ### When the bot is switched back on through MCP or the API
 
-In the app, while the bot is off, the conversation header only offers **Resolve**: the agent treats the matter as closed and only replies when the customer writes again. If the bot is switched back on without resolving, for example through the [Ecbot MCP Server](/docs/dev/mcp) or the REST API, and the customer still has messages nobody answered, the agent answers them right away, without asking the customer to write again. It skips messages older than 24 hours, because most chat apps don't let a shop reply after that.
+In the app, while the bot is off, the conversation header only offers **Resolve**: the agent treats the matter as closed and only replies when the customer writes again. This is on purpose. While the bot is off, your team is the one replying, and they may have settled things outside the chat (a call, another app), so the agent doesn't go back and answer old messages. If the bot is switched back on without resolving, for example through the [Ecbot MCP Server](/docs/dev/mcp) or the REST API, and the customer still has messages nobody answered, the agent answers them right away, without asking the customer to write again. It skips messages older than 24 hours, because most chat apps don't let a shop reply after that.
 
 ### Delivered and Seen
 
