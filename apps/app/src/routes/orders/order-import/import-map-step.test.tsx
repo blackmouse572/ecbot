@@ -78,10 +78,10 @@ const file = {
 
 const renderStep = (current = file) =>
   render(
-    <MemoryRouter initialEntries={["/ws/orders/import"]}>
+    <MemoryRouter initialEntries={["/ws/product-groups/import"]}>
       <Routes>
         <Route
-          path="/:workspaceSlug/orders/import"
+          path="/:workspaceSlug/product-groups/import"
           element={
             <ImportMapStep
               file={current}

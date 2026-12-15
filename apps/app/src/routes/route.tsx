@@ -608,11 +608,19 @@ function getRouteMaps(): RouteObject[] {
                   ],
                 },
                 {
-                  path: ROUTES.Orders,
+                  // Đơn hàng became Nhóm hàng: Ecbot records purchases, it
+                  // does not take orders. Old links land on the new page.
+                  path: `${ROUTES.Orders}/*`,
+                  element: (
+                    <Navigate to={`../${ROUTES.ProductGroups}`} replace />
+                  ),
+                },
+                {
+                  path: ROUTES.ProductGroups,
                   handle: {
                     private: true,
                     breadcrumb: featureBreadcrumb("orders", () =>
-                      t("orders.title"),
+                      t("orders.groups.title"),
                     ),
                   },
                   loader: featureRouteLoader,
@@ -621,32 +629,6 @@ function getRouteMaps(): RouteObject[] {
                   children: [
                     {
                       path: "",
-                      lazy: () => import("./orders/order-list"),
-                      children: [
-                        {
-                          path: "create",
-                          ErrorBoundary: ErrorBoundary,
-                          lazy: () => import("./orders/order-create"),
-                        },
-                        {
-                          path: "import",
-                          ErrorBoundary: ErrorBoundary,
-                          lazy: () => import("./orders/order-import"),
-                        },
-                        {
-                          path: ":orderId",
-                          ErrorBoundary: ErrorBoundary,
-                          lazy: () => import("./orders/order-detail"),
-                        },
-                        {
-                          path: ":orderId/edit",
-                          ErrorBoundary: ErrorBoundary,
-                          lazy: () => import("./orders/order-edit"),
-                        },
-                      ],
-                    },
-                    {
-                      path: "groups",
                       lazy: () => import("./orders/product-group-list"),
                       children: [
                         {
@@ -660,6 +642,11 @@ function getRouteMaps(): RouteObject[] {
                           path: ":groupId/edit",
                           ErrorBoundary: ErrorBoundary,
                           lazy: () => import("./orders/product-group-edit"),
+                        },
+                        {
+                          path: "import",
+                          ErrorBoundary: ErrorBoundary,
+                          lazy: () => import("./orders/order-import"),
                         },
                       ],
                     },

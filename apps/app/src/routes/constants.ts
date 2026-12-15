@@ -34,7 +34,9 @@ export const ROUTES = {
   CustomerSuggestions: "customers/suggestions",
   CustomerSources: "sources",
   Marketing: "marketing",
+  // Old Đơn hàng page, redirects to Nhóm hàng.
   Orders: "orders",
+  ProductGroups: "product-groups",
   Workspace: "workspace",
   WorkspaceMember: "members",
   WorkspaceRoles: "roles",

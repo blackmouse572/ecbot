@@ -6,22 +6,24 @@ import {
 import { useDataTable } from "@/hooks/use-data-table";
 import { useUndoableDelete } from "@/hooks/use-undoable-delete";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
-import { LockClosedSolid, PlusMini } from "@medusajs/icons";
-import { Button, Container, Text } from "@medusajs/ui";
+import { ArrowUpTray, InformationCircleSolid, PlusMini } from "@medusajs/icons";
+import { Button, Container, Heading, Text } from "@medusajs/ui";
 import { useQueryParams } from "@repo/ui/hooks";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useMemo } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Outlet } from "react-router-dom";
-import { OrdersPageHeader } from "../components/orders-page-header";
 import { ORDER_CONSTANTS, PRODUCT_GROUP_QUERY_PARAMS } from "../constants";
 import { CycleCell } from "./cycle-cell";
 import { ProductGroupRowActions } from "./product-group-row-actions";
 
 const columnHelper = createColumnHelper<ProductGroupGetResponseDto>();
 
-/** Frame 14d: the product groups and the repurchase cycle each one uses. */
+/**
+ * Nhóm hàng (frame 15c): the product groups, the repurchase cycle each one
+ * uses and its purchases. Ecbot records purchases, it does not take orders.
+ */
 export const ProductGroupList = () => {
   const { t } = useTranslation();
   const { workspaceSlug } = useWorkspaceParams();
@@ -63,17 +65,28 @@ export const ProductGroupList = () => {
         <title>{t("orders.groups.title")} - Ecbot</title>
       </Helmet>
       <Container className="divide-y p-0">
-        <OrdersPageHeader
-          tab="groups"
-          actions={
+        <div className="flex flex-wrap items-start justify-between gap-3 px-6 py-4">
+          <div className="min-w-0">
+            <Heading level="h1">{t("orders.groups.title")}</Heading>
+            <Text size="small" className="text-ui-fg-subtle">
+              {t("orders.groups.description")}
+            </Text>
+          </div>
+          <div className="flex items-center gap-x-2">
+            <Button size="small" variant="secondary" asChild>
+              <Link to="import">
+                <ArrowUpTray />
+                {t("orders.import.open")}
+              </Link>
+            </Button>
             <Button size="small" asChild>
               <Link to="create">
                 <PlusMini />
                 {t("orders.groups.create")}
               </Link>
             </Button>
-          }
-        />
+          </div>
+        </div>
         <_DataTable
           table={table}
           columns={columns}
@@ -93,7 +106,7 @@ export const ProductGroupList = () => {
           size="small"
           className="text-ui-fg-subtle bg-ui-bg-subtle flex items-start gap-x-2 rounded-b-lg px-6 py-3"
         >
-          <LockClosedSolid className="text-ui-fg-muted mt-0.5 shrink-0" />
+          <InformationCircleSolid className="text-ui-fg-muted mt-0.5 shrink-0" />
           {t("orders.groups.howLearned")}
         </Text>
       </Container>

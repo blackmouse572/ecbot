@@ -49,7 +49,7 @@ describe("nav abilities", () => {
   it.each([
     ["/lumi/conversations", "CONVERSATION"],
     ["/lumi/followups", "CONVERSATION"],
-    ["/lumi/orders", "ORDER"],
+    ["/lumi/product-groups", "ORDER"],
     ["/lumi/customers", "CUSTOMER"],
   ])("%s needs read %s", (to, subject) => {
     expect(abilityOf(core(), to)).toEqual({ action: "read", subject });
@@ -71,7 +71,7 @@ describe("nav abilities", () => {
       expect.arrayContaining([
         "/lumi/conversations",
         "/lumi/followups",
-        "/lumi/orders",
+        "/lumi/product-groups",
         "/lumi/customers",
       ]),
     );
