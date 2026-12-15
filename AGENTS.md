@@ -85,7 +85,7 @@ Read `apps/ai/README.md` first.
 </important>
 
 <important if="you are writing UI copy, i18n strings, or LLM prompt templates">
-Write natural, human copy with commas, colons, periods, or parentheses. The em dash ("—") reads as machine-written to our non-technical Vietnamese users, so keep it out of product text.
+Write natural, human copy with commas, colons, periods, or parentheses. The em dash ("—") reads as machine-written to our non-technical Vietnamese users, so keep it out of product text. For app screen copy (labels, buttons, errors, empty states, toasts), invoke the `clarify` skill.
 </important>
 
 <important if="you are opening or finishing a feat or fix PR that changes what users see in the app">
