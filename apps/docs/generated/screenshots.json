@@ -547,6 +547,46 @@
       }
     }
   },
+  "customer-facts": {
+    "en": {
+      "src": "/_docs/screenshots/en/customer-facts.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "facts": {
+          "x": 82.91,
+          "y": 28.89,
+          "w": 16.26,
+          "h": 40.76
+        },
+        "add": {
+          "x": 96.67,
+          "y": 28.89,
+          "w": 2.5,
+          "h": 4
+        }
+      }
+    },
+    "vi": {
+      "src": "/_docs/screenshots/vi/customer-facts.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "facts": {
+          "x": 82.91,
+          "y": 28.89,
+          "w": 16.26,
+          "h": 40.76
+        },
+        "add": {
+          "x": 96.67,
+          "y": 28.89,
+          "w": 2.5,
+          "h": 4
+        }
+      }
+    }
+  },
   "customer-sources": {
     "en": {
       "src": "/_docs/screenshots/en/customer-sources.png",
@@ -1259,6 +1299,46 @@
           "y": 9.49,
           "w": 9.34,
           "h": 4.44
+        }
+      }
+    }
+  },
+  "needs-attention": {
+    "en": {
+      "src": "/_docs/screenshots/en/needs-attention.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "section": {
+          "x": 15.83,
+          "y": 26.07,
+          "w": 83.61,
+          "h": 18.69
+        },
+        "gaps": {
+          "x": 72.31,
+          "y": 39.42,
+          "w": 8.39,
+          "h": 4
+        }
+      }
+    },
+    "vi": {
+      "src": "/_docs/screenshots/vi/needs-attention.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "section": {
+          "x": 15.83,
+          "y": 26.07,
+          "w": 83.61,
+          "h": 18.69
+        },
+        "gaps": {
+          "x": 72.31,
+          "y": 39.42,
+          "w": 9.41,
+          "h": 4
         }
       }
     }

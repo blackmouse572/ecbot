@@ -7,7 +7,7 @@ faq:
   - q: Can I edit a scheduled follow-up?
     a: No. You can cancel a scheduled follow-up from the Follow-ups page or from the customer panel in the conversation. The agent can schedule a new one.
   - q: Why was a follow-up skipped?
-    a: A follow-up is skipped when, at send time, the conversation no longer exists, it was resolved, the agent was turned off or the agent was disconnected.
+    a: A follow-up is skipped when, at send time, the conversation no longer exists, it was resolved, the agent was turned off or the agent was disconnected, or the customer stopped messages or is upset.
 ---
 
 A follow-up is a message your agent schedules to send a customer later, on the same channel as the conversation. A customer can ask for one ("remind me tomorrow to transfer the money"), or you can tell the agent when to schedule them. When the time comes, the agent rereads the conversation and writes a fresh message instead of sending a fixed text.
@@ -36,19 +36,27 @@ For example:
 
 The agent can also list and cancel its own pending follow-ups, for example when the customer says they already paid.
 
+## Nudge customers who asked the price
+
+Besides the follow-ups you ask for, the agent messages a customer once when they asked the price and went quiet. The agent picks the time, always during opening hours. It never does this after the customer booked, bought, is with staff or asked to stop messages, and it waits if we started another message to them in the last 20 hours.
+
+This is on by default. To turn it off, open the agent's page, choose **Edit** in **Settings** and turn off **Nudge customers who asked the price**.
+
 ## See and cancel follow-ups
 
 Open **Follow-ups** under **Agents** in the sidebar. Three tabs split them: **Upcoming** (scheduled, or failed and waiting for a retry), **Sent**, and **Cancelled** (cancelled or skipped), each with a count. Upcoming follow-ups are grouped into **Today** and **Later**. Each row shows when it goes out, the customer and their channel, and what the agent will say. Choose **Open chat** to see the conversation, or **Cancel** in the ⋯ menu of a follow-up that is still scheduled.
 
 Customers waiting for a person are not here: find them with the **Waiting for you** filter in Conversations.
 
-| Status        | Meaning                                                                                                  |
-| ------------- | -------------------------------------------------------------------------------------------------------- |
-| **Scheduled** | Waiting to be sent.                                                                                      |
-| **Completed** | The message was sent.                                                                                    |
-| **Skipped**   | Not sent, because the conversation was resolved or removed, or the agent was turned off or disconnected. |
-| **Failed**    | Sending failed. It is retried automatically.                                                             |
-| **Cancelled** | Cancelled by you or by the agent.                                                                        |
+| Status        | Meaning                                                                                                                                             |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Scheduled** | Waiting to be sent.                                                                                                                                 |
+| **Completed** | The message was sent.                                                                                                                               |
+| **Skipped**   | Not sent, because the conversation was resolved or removed, the agent was turned off or disconnected, or the customer stopped messages or is upset. |
+| **Failed**    | Sending failed. It is retried automatically.                                                                                                        |
+| **Cancelled** | Cancelled by you or by the agent.                                                                                                                   |
+
+A skipped follow-up shows why, for example **The customer stopped messages** (offers are Stopped for good, see [Customer stages and offers](/docs/marketing/stages)) or **Customer is upset**. A customer whose offers are only Paused still gets the follow-ups they asked for.
 
 A customer's follow-ups also show in the customer panel of the conversation, where you can read the planned message or cancel it.
 

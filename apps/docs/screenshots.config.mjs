@@ -1167,6 +1167,43 @@ export const shots = [
     ],
   },
   {
+    name: "customer-facts",
+    path: "/:ws/conversations/conv1",
+    setup: async (page) => {
+      await scrollToStart(page, /^(Details|Thông tin)$/);
+    },
+    marks: [
+      {
+        id: "facts",
+        target: "h3 >> text=/^(Remembered|Ghi nhớ)$/",
+        up: 3,
+        pad: 4,
+      },
+      {
+        id: "add",
+        target: "role=button[name=/^(Add a fact|Thêm ghi nhớ)$/]",
+        pad: 4,
+      },
+    ],
+  },
+  {
+    name: "needs-attention",
+    path: "/:ws/dashboard",
+    marks: [
+      {
+        id: "section",
+        target: "text=/^(Needs you|Cần bạn xử lý)$/",
+        up: 2,
+        pad: 4,
+      },
+      {
+        id: "gaps",
+        target: "text=/^(Add knowledge|Bổ sung kiến thức)$/ >> nth=0",
+        pad: 4,
+      },
+    ],
+  },
+  {
     name: "customer-sources",
     path: "/:ws/sources",
     marks: [

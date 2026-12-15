@@ -117,9 +117,10 @@ Click **Send and turn on** or **Send now**.
 
 Ecbot checks every customer again right before sending, and skips anyone who should not get the message now:
 
-- **Send hours**: only between the hours in Send settings, 09:00 to 20:00 by default. Messages outside the hours wait until the next day.
+- **Send hours**: only between the hours in Send settings, 09:00 to 20:00 by default, in the agent's timezone (the workspace's first active agent). Messages outside the hours wait until the next day.
 - **Free messaging window**: only while the chat app lets the shop message for free, such as 24 hours after the customer's last message on Messenger.
 - **At most 1 offer a day** for each customer, across every send.
+- **A 20-hour rest after any message we started**: a customer who got a follow-up, a price-ask reminder or an offer in the last 20 hours gets no offer yet, so nobody gets several messages in one evening. A follow-up the customer asked for still goes out, but it counts toward the 20 hours.
 - **At most 3 offers in 30 days** for each customer, by default.
 - **Rest**: after 3 offers in a row with no reply, the customer rests for 30 days, by default.
 
