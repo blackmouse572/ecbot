@@ -12,6 +12,7 @@
     "agents/tools",
     "channels",
     "---Quản lý việc kinh doanh---",
+    "needs-attention",
     "customers/index",
     "customers/tags",
     "agents/followups",

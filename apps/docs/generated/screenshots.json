@@ -547,6 +547,46 @@
       }
     }
   },
+  "customer-facts": {
+    "en": {
+      "src": "/_docs/screenshots/en/customer-facts.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "facts": {
+          "x": 82.91,
+          "y": 28.89,
+          "w": 16.26,
+          "h": 40.76
+        },
+        "add": {
+          "x": 96.67,
+          "y": 28.89,
+          "w": 2.5,
+          "h": 4
+        }
+      }
+    },
+    "vi": {
+      "src": "/_docs/screenshots/vi/customer-facts.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "facts": {
+          "x": 82.91,
+          "y": 28.89,
+          "w": 16.26,
+          "h": 40.76
+        },
+        "add": {
+          "x": 96.67,
+          "y": 28.89,
+          "w": 2.5,
+          "h": 4
+        }
+      }
+    }
+  },
   "customer-sources": {
     "en": {
       "src": "/_docs/screenshots/en/customer-sources.png",
@@ -1263,6 +1303,46 @@
       }
     }
   },
+  "needs-attention": {
+    "en": {
+      "src": "/_docs/screenshots/en/needs-attention.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "section": {
+          "x": 15.83,
+          "y": 26.07,
+          "w": 83.61,
+          "h": 18.69
+        },
+        "gaps": {
+          "x": 72.31,
+          "y": 39.42,
+          "w": 8.39,
+          "h": 4
+        }
+      }
+    },
+    "vi": {
+      "src": "/_docs/screenshots/vi/needs-attention.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "section": {
+          "x": 15.83,
+          "y": 26.07,
+          "w": 83.61,
+          "h": 18.69
+        },
+        "gaps": {
+          "x": 72.31,
+          "y": 39.42,
+          "w": 9.41,
+          "h": 4
+        }
+      }
+    }
+  },
   "product-groups": {
     "en": {
       "src": "/_docs/screenshots/en/product-groups.png",
@@ -1310,58 +1390,6 @@
           "x": 88,
           "y": 8.56,
           "w": 9.78,
-          "h": 4
-        }
-      }
-    }
-  },
-  "purchases-panel": {
-    "en": {
-      "src": "/_docs/screenshots/en/purchases-panel.png",
-      "width": 1440,
-      "height": 900,
-      "marks": {
-        "maybe": {
-          "x": 83.05,
-          "y": 40.05,
-          "w": 15.98,
-          "h": 25.11
-        },
-        "list": {
-          "x": 83.05,
-          "y": 66.05,
-          "w": 15.98,
-          "h": 22.53
-        },
-        "add": {
-          "x": 82.91,
-          "y": 89.24,
-          "w": 9.14,
-          "h": 4
-        }
-      }
-    },
-    "vi": {
-      "src": "/_docs/screenshots/vi/purchases-panel.png",
-      "width": 1440,
-      "height": 900,
-      "marks": {
-        "maybe": {
-          "x": 83.05,
-          "y": 40.07,
-          "w": 15.98,
-          "h": 25.11
-        },
-        "list": {
-          "x": 83.05,
-          "y": 66.07,
-          "w": 15.98,
-          "h": 22.53
-        },
-        "add": {
-          "x": 82.91,
-          "y": 89.27,
-          "w": 9.21,
           "h": 4
         }
       }
@@ -2003,6 +2031,58 @@
           "y": 41.18,
           "w": 51.39,
           "h": 16.4
+        }
+      }
+    }
+  },
+  "purchases-panel": {
+    "en": {
+      "src": "/_docs/screenshots/en/purchases-panel.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "maybe": {
+          "x": 83.05,
+          "y": 40.05,
+          "w": 15.98,
+          "h": 25.11
+        },
+        "list": {
+          "x": 83.05,
+          "y": 66.05,
+          "w": 15.98,
+          "h": 22.53
+        },
+        "add": {
+          "x": 82.91,
+          "y": 89.24,
+          "w": 9.14,
+          "h": 4
+        }
+      }
+    },
+    "vi": {
+      "src": "/_docs/screenshots/vi/purchases-panel.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "maybe": {
+          "x": 83.05,
+          "y": 40.07,
+          "w": 15.98,
+          "h": 25.11
+        },
+        "list": {
+          "x": 83.05,
+          "y": 66.07,
+          "w": 15.98,
+          "h": 22.53
+        },
+        "add": {
+          "x": 82.91,
+          "y": 89.27,
+          "w": 9.21,
+          "h": 4
         }
       }
     }

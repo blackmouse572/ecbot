@@ -1,0 +1,74 @@
+---
+title: Needs you
+description: The Dashboard's Needs you section lists what the agent can't do alone, such as customers waiting for you, open price asks and questions it could not answer.
+faq:
+  - q: Where do the Missing knowledge questions come from?
+    a: About 30 minutes after a customer's last message, Ecbot reads the conversation again and notes the questions about your shop the agent could not answer itself, for example when it said it had no information, sent the fallback line, handed over, or your staff answered instead.
+  - q: Where are my answers saved?
+    a: In the agent's Frequently asked questions item in the knowledge base. Ecbot creates the item with your first answer and links it to the agent, so the agent uses it from the next chat.
+  - q: Why don't I see the Needs you section?
+    a: It only shows when there is work. Each tile also shows only to people allowed to do that work, for example Missing knowledge needs permission to edit the knowledge base.
+  - q: What happens when I skip a question?
+    a: It never shows again, even if another customer asks it. Use Skip for questions that have nothing to do with your shop, or that you don't want the agent to answer.
+---
+
+**Needs you** is the section of the **Dashboard** that lists the work the agent can't do on its own and that is waiting for you. Each kind of work gets a tile, with a count and one button that takes you straight to it. The section sits below the main numbers and above the charts, and hides itself when nothing is left.
+
+<Screenshot
+  name="needs-attention"
+  alt="The Needs you section of the Dashboard with three tiles"
+>
+  <Mark id="section">
+    One tile per kind of work, with a count and a button.
+  </Mark>
+  <Mark id="gaps">
+    **Add knowledge** opens the form to answer the questions the agent could not
+    answer.
+  </Mark>
+</Screenshot>
+
+## Kinds of work
+
+| Tile                              | What it means                                                                         | Button                                                              |
+| --------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| **Customers waiting for you**     | Customers waiting for a staff reply.                                                  | **Reply to customers** opens Conversations with **Needs you** on.   |
+| **Asked for a price, not closed** | Customers at the Asked price stage who wrote in the last 24 hours, except upset ones. | **View customers** opens the customer list filtered to Asked price. |
+| **Missing knowledge**             | Questions the agent could not answer.                                                 | **Add knowledge** opens the answer form.                            |
+
+A tile only shows when it has work and you are allowed to do it: read conversations, read customers, or edit the knowledge base.
+
+Customers waiting for you already have a [brief for staff](/docs/customers#handover-brief) in the conversation, so you can reply right away.
+
+## Add knowledge
+
+Ecbot notes the questions customers ask about your shop that the agent could not answer itself: it said it had no information, sent the fallback line, handed over, or your staff answered instead. Repeats of the same question are merged, and the most asked come first.
+
+Choose **Add knowledge** to answer them one at a time (**Question 1 / N**):
+
+<Steps>
+<Step>
+
+### Read the question
+
+The question shows at the top, as the customer asked it. You can't edit it.
+
+</Step>
+<Step>
+
+### Write the answer
+
+Write a short answer, the way you want the agent to say it, up to 2,000 characters.
+
+</Step>
+<Step>
+
+### Save or skip
+
+- **Save and continue** adds the question and answer to the agent's knowledge, then moves to the next question.
+- **Skip** is for a question that needs no answer. It never shows again.
+- **Cancel** closes the form. Questions you haven't handled stay for next time.
+
+</Step>
+</Steps>
+
+Each answer is added to the agent's **Frequently asked questions** item in the [knowledge base](/docs/agents/knowledge-base). The first answer creates the item and links it to the agent. The agent uses the answers from the next conversations. You can still edit the item like any other knowledge item.
