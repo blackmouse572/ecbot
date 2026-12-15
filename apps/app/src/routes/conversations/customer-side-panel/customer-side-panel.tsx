@@ -104,13 +104,16 @@ export function CustomerSidePanel({
   // stays as the operator left it.
   const showFollowups = pendingFollowups > 0 || !!focusFollowup;
   const purchasesWaiting = showPurchases && pendingPurchases > 0;
-  const [autoOpen, setAutoOpen] = useState<string[]>([]);
+  // Sections the operator folded stay folded for the rest of the visit,
+  // whatever else starts or stops waiting meanwhile.
+  const [folded, setFolded] = useState<string[]>([]);
   useEffect(() => {
-    setAutoOpen([
-      ...(showFollowups ? ["followups"] : []),
-      ...(purchasesWaiting ? ["purchases"] : []),
-    ]);
-  }, [showFollowups, purchasesWaiting, conversationId, focusFollowup]);
+    setFolded([]);
+  }, [conversationId, focusFollowup]);
+  const autoOpen = [
+    ...(showFollowups ? ["followups"] : []),
+    ...(purchasesWaiting ? ["purchases"] : []),
+  ].filter((section) => !folded.includes(section));
 
   const autoOpened = autoOpen.filter(
     (section) => !openSections.includes(section),
@@ -118,14 +121,11 @@ export function CustomerSidePanel({
   const accordionValue = [...openSections, ...autoOpened];
 
   const handleOpenSections = (value: string[]) => {
-    // An auto-opened section still open is not the operator's choice; one
-    // they folded stays folded for the rest of the visit.
+    // An auto-opened section still open is not the operator's choice.
     const remembered = value.filter((section) => !autoOpened.includes(section));
-    const folded = autoOpened.filter((section) => !value.includes(section));
-    if (folded.length) {
-      setAutoOpen((sections) =>
-        sections.filter((section) => !folded.includes(section)),
-      );
+    const nowFolded = autoOpen.filter((section) => !value.includes(section));
+    if (nowFolded.length) {
+      setFolded((sections) => [...sections, ...nowFolded]);
     }
 
     setOpenSections(remembered);
