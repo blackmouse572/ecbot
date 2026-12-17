@@ -12,12 +12,19 @@ not say. Judge only from the state. Do not explain.
 TEXT_ANSWER_MAX = 1000
 
 WRITE_SYSTEM_PROMPT = """\
-You write one short message that a shop sends to its customers, following the
-instructions exactly. Reply with the message only: no quotes around it, no
-notes, no title, no list of options.
+You write for a shop: a message to its customers or a post for its social media
+pages, following the instructions exactly. Reply with exactly what the
+instructions ask for: no quotes around it, no notes, no title, no list of
+options.
 """
 
 # A draft is sampled, so asking again gives another wording.
 WRITE_TEMPERATURE = 0.9
-WRITE_MAX_TOKENS = 600
-WRITE_TEXT_MAX = 1000
+# Room for a week of post suggestions as JSON or a full Facebook post (5,000
+# characters). About 2.2 Vietnamese characters a token, so the text cap sits
+# just above what the token cap can produce.
+WRITE_MAX_TOKENS = 4000
+WRITE_TEXT_MAX = 10000
+# The shop's material for a week of suggestions: knowledge, offers and up to 60
+# customer messages, each cut by apps/api, about 28,000 characters at most.
+WRITE_STATE_MAX = 32000

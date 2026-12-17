@@ -32,6 +32,7 @@ import {
     MARKETING_POST_SUGGEST_QUESTIONS,
     MARKETING_POST_SUGGEST_SNIPPET,
     MARKETING_POST_TASK_PREFIX,
+    MARKETING_POST_WRITE_TIMEOUT_MS,
 } from '../constants/marketing-post.constant';
 import { MarketingPostSuggestSettingsRequestDto } from '../dtos/request/marketing-post.suggest-settings.request.dto';
 import { MarketingPostSuggestSettingsResponseDto } from '../dtos/response/marketing-post.suggest-settings.response.dto';
@@ -220,7 +221,11 @@ export class MarketingPostSuggestService {
         );
         if (!state) return 0;
 
-        const written = await this.ai.write(instructions, state);
+        const written = await this.ai.write(
+            instructions,
+            state,
+            MARKETING_POST_WRITE_TIMEOUT_MS
+        );
         if (written.usage) {
             await this.meter
                 ?.record({
