@@ -9,6 +9,7 @@ eval/
   datasets/    # golden datasets (CSV): groundedness, escalation-continuity (not wired yet)
   runners/     # runner interface (base.py) for the datasets
   classifier/  # customer classifier eval (below); cases in scenarios/classifier/
+  marketing_post/  # marketing post eval (below); cases in scenarios/marketing-post.yaml
 ```
 
 ## Prompt regression suite
@@ -94,3 +95,24 @@ $0.02 for a full run; `--budget` (default $0.30) stops it early.
 
 `tests/test_eval_datasets.py` is a smoke test asserting the CSV datasets load
 and are non-empty. They are not scored yet.
+
+## Marketing post eval
+
+`eval/marketing_post` checks the posts the AI writes in Tiếp thị › Bài đăng:
+Gợi ý (the weekly suggestions) and Soạn bài (one version per channel, Viết
+khác). Cases and the two test shops are in `scenarios/marketing-post.yaml`.
+
+```bash
+pnpm --filter ai eval:post -- --dry-run              # print the prompts, spend nothing
+pnpm --filter ai eval:post -- --samples 2            # rule checks, about $0.002
+pnpm --filter ai eval:post -- --judge                # add GEval checks (grounded, hook)
+```
+
+The prompts come from apps/api's own builders (`suggestPrompt`,
+`marketingPostVariantPrompt`, `parseSuggestions`), loaded by
+`marketing_post/prompts.cjs` with the repo's TypeScript, so run `pnpm install`
+once. The text comes from apps/ai's real `/decision/write` handler. Each post
+must not be cut off or refused, must parse (suggestions), fit its channel, have
+no dash or markdown, and state no number that is not in the shop data; cases
+add voice, hashtag, emoji and Viết khác checks. To compare with main, run the
+same command from a main checkout.

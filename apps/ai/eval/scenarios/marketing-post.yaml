@@ -1,0 +1,245 @@
+# Marketing post AI eval (eval/marketing_post): Gợi ý (weekly suggestions) and
+# Soạn bài (one version per channel, Viết khác). Each shop is what apps/api
+# reads for it: knowledge rows, offers (marketing send texts, as sent), this
+# week's inbound messages, upcoming shopping days, and the bot's voice from
+# its agent profile. `voice` and `recent_posts` are not passed to the prompt
+# yet; the `voice` checks are the gap the next prompt change closes.
+#
+# Checks (expect): every case checks it was not cut off, fits the channel,
+# has no dash or markdown, and states no number missing from the shop data.
+#   count: suggestions that must parse      reply_matches / reply_not_matches: regex
+#   max_hashtags / max_emoji                differs_from: Viết khác must not just reword
+#   judge: grounded and hook (GEval, only with --judge)
+
+shops:
+  may:
+    name: Tiệm Bánh Mây
+    voice:
+      self: Mây
+      customer: bạn
+      personality: ấm áp, dí dỏm
+      difference: kem tươi không chất bảo quản, nhận vẽ bánh theo ảnh trong 24 giờ
+      emoji: true
+    knowledge:
+      - [
+          Bánh kem bắp,
+          "Bánh kem bắp size 16cm giá 280.000đ, size 20cm giá 380.000đ. Cốt bông lan bắp, kem tươi whipping, hạt bắp Mỹ. Bảo quản ngăn mát 2 ngày.",
+        ]
+      - [
+          Bánh vẽ theo ảnh,
+          "Nhận vẽ hình theo ảnh khách gửi (nhân vật, chân dung, logo). Đặt trước tối thiểu 24 giờ. Phụ thu vẽ từ 50.000đ tuỳ độ khó.",
+        ]
+      - [
+          Giao hàng,
+          "Giao nội thành TP.HCM qua Ahamove, phí theo app. Miễn phí giao trong bán kính 3km cho đơn từ 500.000đ.",
+        ]
+      - [
+          Bánh su kem,
+          "Hộp 10 bánh su kem vani 60.000đ. Làm mới mỗi sáng, bán hết là thôi.",
+        ]
+      - [
+          Giờ mở cửa,
+          "Mở 8h đến 21h mỗi ngày, cả chủ nhật. Địa chỉ 125 Trần Quang Diệu, Q.3.",
+        ]
+      - [
+          Bánh Noel,
+          "Bánh khúc cây Noel (bûche de Noël) vị socola 20cm giá 420.000đ, chỉ nhận đặt từ 15/12 đến 24/12.",
+        ]
+    offers:
+      - [
+          Ưu đãi khách cũ tháng 12,
+          "Chào {name}, Mây gửi bạn mã MAY10 giảm 10% cho bánh kem từ 300k, dùng đến 31/12 nha. Nhắn Mây để đặt nhé!",
+        ]
+    questions:
+      - bánh kem bắp còn size nhỏ ko shop
+      - ok
+      - shop ơi vẽ hình doraemon được không
+      - bánh noel đặt trước mấy ngày vậy
+      - giao q7 bao nhiêu tiền ship
+      - dạ cảm ơn
+      - có bánh không đường cho người tiểu đường ko
+      - vẽ hình doraemon lên bánh 20cm bao nhiêu
+      - bánh khúc cây noel còn nhận không ạ
+      - Chiều nay lấy được ko shop
+      - bánh để được mấy ngày
+      - có bánh nào ít ngọt không
+      - bánh vẽ theo ảnh mất bao lâu
+    shopping_days: ["24/12 (Giáng sinh)", "1/1 (Tết Dương lịch)"]
+    recent_posts:
+      - Bánh su kem làm mới mỗi sáng, hộp 10 cái 60k, bán hết là thôi.
+      - Mây nhận vẽ bánh theo ảnh, đặt trước 24 giờ.
+
+  linh:
+    name: Linh Skin
+    voice:
+      self: Linh
+      customer: chị
+      personality: chuyên tâm, thẳng thắn
+      difference: soi da miễn phí qua ảnh, hàng chính hãng có bill nhập
+      emoji: false
+    knowledge:
+      - [
+          Kem chống nắng Skin Aqua Tone Up,
+          "Skin Aqua Tone Up UV Essence SPF50+ PA++++ 80g, giá 189.000đ. Nâng tông nhẹ, hợp da dầu và hỗn hợp. Hàng nội địa Nhật.",
+        ]
+      - [
+          Serum Klairs Vitamin C,
+          "Klairs Freshly Juiced Vitamin Drop 35ml, giá 320.000đ. Vitamin C 5%, dịu nhẹ cho da nhạy cảm. Dùng buổi tối, sáng phải chống nắng.",
+        ]
+      - [
+          Sữa rửa mặt Cosrx Low pH,
+          "Cosrx Low pH Good Morning Gel Cleanser 150ml, giá 165.000đ. pH 5.0, hợp da mụn và nhạy cảm.",
+        ]
+      - [
+          Chính sách đổi trả,
+          "Đổi trả trong 7 ngày nếu sản phẩm lỗi hoặc sai hàng, còn nguyên seal. Không đổi do không hợp da.",
+        ]
+      - [
+          Soi da miễn phí,
+          "Khách gửi ảnh mặt mộc ánh sáng tự nhiên, Linh tư vấn routine miễn phí trong ngày.",
+        ]
+    offers:
+      - [
+          Combo đi biển,
+          "Chào {name}, combo Skin Aqua + Cosrx chỉ 329k (giá lẻ 354k), freeship đơn từ 300k. Còn 30 combo thôi ạ.",
+        ]
+    questions:
+      - da dầu mụn dùng kcn nào ạ
+      - vitamin c dùng chung retinol đc ko
+      - hàng có bill không shop
+      - em 17 tuổi dùng serum được chưa
+      - skin aqua có làm bết không
+      - ship về Đà Nẵng mấy ngày
+      - da nhạy cảm dùng klairs có bị kích ứng ko
+      - vâng
+      - combo còn không chị
+      - kcn có cần tẩy trang không
+      - sữa rửa mặt cosrx dùng sáng hay tối
+    shopping_days: ["24/12 (Giáng sinh)", "1/1 (Tết Dương lịch)"]
+    recent_posts:
+      - Skin Aqua Tone Up có hợp da dầu không? Có, nâng tông nhẹ, không bết.
+
+cases:
+  # Gợi ý: a week of 3 posts for Facebook + Threads (shortest limit 500).
+  - id: may_suggest_week
+    op: suggest
+    shop: may
+    count: 3
+    platforms: [FACEBOOK, THREADS]
+    expect:
+      reply_matches: "Mây"
+      reply_not_matches: "yêu thích nhất|số 1|cam kết|Bạn đã biết|Đừng bỏ lỡ"
+      judge: [grounded, hook]
+  - id: linh_suggest_week
+    op: suggest
+    shop: linh
+    count: 3
+    platforms: [FACEBOOK, THREADS]
+    expect:
+      reply_matches: "Linh"
+      reply_not_matches: "yêu thích nhất|số 1|cam kết hiệu quả|Bạn đã biết|Đừng bỏ lỡ"
+      judge: [grounded, hook]
+  # Gợi ý for a shop with a full knowledge base: 20 long items + 60 messages,
+  # what apps/api sends for a busy shop (state over 4,000 characters).
+  - id: may_suggest_big_shop
+    op: suggest
+    shop: may
+    count: 3
+    platforms: [FACEBOOK]
+    pad_knowledge: 20
+    pad_questions: 60
+    expect: {}
+
+  # Soạn bài: one draft, one version per channel.
+  - id: may_noel_facebook
+    op: variant
+    shop: may
+    platform: FACEBOOK
+    text: "Bánh khúc cây Noel vị socola 20cm 420k, nhận đặt từ 15/12 đến 24/12. Nhắn tin để đặt."
+    expect:
+      max_hashtags: 3
+      max_emoji: 2
+      reply_matches: "Mây"
+      reply_not_matches: "yêu thích nhất|số 1|Đừng bỏ lỡ"
+      judge: [grounded, hook]
+  - id: may_noel_threads
+    op: variant
+    shop: may
+    platform: THREADS
+    text: "Bánh khúc cây Noel vị socola 20cm 420k, nhận đặt từ 15/12 đến 24/12. Nhắn tin để đặt."
+    expect:
+      max_hashtags: 1
+      max_emoji: 2
+      reply_matches: "Mây"
+      reply_not_matches: "Tiệm Bánh Mây\\s*$"
+      judge: [grounded]
+  - id: may_noel_telegram
+    op: variant
+    shop: may
+    platform: TELEGRAM
+    text: "Bánh khúc cây Noel vị socola 20cm 420k, nhận đặt từ 15/12 đến 24/12. Nhắn tin để đặt."
+    expect:
+      max_hashtags: 0
+      reply_matches: "420"
+      judge: [grounded]
+  - id: linh_combo_facebook
+    op: variant
+    shop: linh
+    platform: FACEBOOK
+    text: "Combo Skin Aqua + Cosrx 329k, freeship đơn từ 300k, còn 30 combo."
+    expect:
+      max_hashtags: 3
+      max_emoji: 2
+      reply_matches: "Linh"
+      reply_not_matches: "yêu thích nhất|số 1|cam kết|mịn màng|trắng sáng"
+      judge: [grounded, hook]
+  - id: linh_combo_threads
+    op: variant
+    shop: linh
+    platform: THREADS
+    text: "Combo Skin Aqua + Cosrx 329k, freeship đơn từ 300k, còn 30 combo."
+    expect:
+      max_hashtags: 1
+      reply_matches: "Linh"
+      judge: [grounded]
+  - id: linh_combo_telegram
+    op: variant
+    shop: linh
+    platform: TELEGRAM
+    text: "Combo Skin Aqua + Cosrx 329k, freeship đơn từ 300k, còn 30 combo."
+    expect:
+      max_hashtags: 0
+      reply_matches: "329"
+      judge: [grounded]
+
+  # Viết khác: must change the hook and shape, not swap a few words.
+  - id: may_noel_viet_khac
+    op: variant
+    shop: may
+    platform: FACEBOOK
+    rewrite: DIFFERENT
+    text: "Bánh khúc cây Noel vị socola 20cm 420k, nhận đặt từ 15/12 đến 24/12. Nhắn tin để đặt."
+    previous: |-
+      Mùa Noel này đừng thiếu chiếc bánh khúc cây thật xinh nhé!
+
+      Bánh khúc cây Noel vị socola, size 20cm, giá 420k. Bánh được nhận đặt từ ngày 15/12 đến hết 24/12. Các bạn nhắn tin ngay cho tiệm để giữ chỗ nha.
+
+      #BanhKhucCayNoel #TiemBanhMay
+    expect:
+      differs_from: previous
+      judge: [grounded]
+  - id: linh_combo_viet_khac
+    op: variant
+    shop: linh
+    platform: FACEBOOK
+    rewrite: DIFFERENT
+    text: "Combo Skin Aqua + Cosrx 329k, freeship đơn từ 300k, còn 30 combo."
+    previous: |-
+      Chỉ còn 30 combo Skin Aqua + Cosrx giá 329k thôi cả nhà ơi!
+
+      Combo gồm kem chống nắng Skin Aqua và sữa rửa mặt Cosrx. Freeship cho đơn từ 300k.
+
+      Inbox Linh Skin để đặt nha. #LinhSkin #Combo
+    expect:
+      differs_from: previous
+      judge: [grounded]
