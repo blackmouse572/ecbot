@@ -15,7 +15,10 @@ const ts = require(require.resolve("typescript", { paths: [api] }));
 
 const resolve = Module._resolveFilename;
 Module._resolveFilename = function (request, parent, ...rest) {
+  // `request` is an import specifier from apps/api's own source, not user input.
+  // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal
   if (request.startsWith("@app/")) request = path.join(src, request.slice(5));
+  // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal
   else if (request.startsWith("src/")) request = path.join(api, request);
   return resolve.call(this, request, parent, ...rest);
 };
