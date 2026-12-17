@@ -7,6 +7,7 @@
     "test": "uv run pytest",
     "dev:docker": "docker compose up ai --build",
     "eval": "uv run --with deepeval==4.3.4 python -m eval.regression",
-    "eval:classifier": "uv run python -m eval.classifier"
+    "eval:classifier": "uv run python -m eval.classifier",
+    "eval:post": "uv run --with deepeval==4.3.4 python -m eval.marketing_post"
   }
 }
