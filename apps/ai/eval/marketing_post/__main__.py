@@ -11,7 +11,7 @@ its parseSuggestions, through prompts.cjs. The text is written by apps/ai's real
 `/decision/write` handler: WRITE_MODEL, its temperature, token cap and system
 prompt. To compare with main, run the same command from a main checkout.
 
-Cases live in eval/scenarios/marketing-post.yaml. Costs OpenRouter credit: it
+Cases live in eval/scenarios/marketing-post/cases.yaml. Costs OpenRouter credit: it
 stops starting samples once `--budget` dollars are spent (key usage counter).
 """
 
@@ -50,7 +50,7 @@ from eccho_ai.modules.decision.constants import WRITE_MAX_TOKENS
 from eccho_ai.modules.decision.models import WriteRequest
 from eccho_ai.modules.decision.routers import write
 
-SCENARIOS = AI_DIR / "eval" / "scenarios" / "marketing-post.yaml"
+SCENARIOS = AI_DIR / "eval" / "scenarios" / "marketing-post" / "cases.yaml"
 PROMPTS_JS = Path(__file__).resolve().parent / "prompts.cjs"
 CACHE = AI_DIR / "eval" / ".cache" / "marketing-post"
 

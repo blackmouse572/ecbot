@@ -9,7 +9,7 @@ eval/
   datasets/    # golden datasets (CSV): groundedness, escalation-continuity (not wired yet)
   runners/     # runner interface (base.py) for the datasets
   classifier/  # customer classifier eval (below); cases in scenarios/classifier/
-  marketing_post/  # marketing post eval (below); cases in scenarios/marketing-post.yaml
+  marketing_post/  # marketing post eval (below); cases in scenarios/marketing-post/cases.yaml
 ```
 
 ## Prompt regression suite
@@ -100,7 +100,7 @@ and are non-empty. They are not scored yet.
 
 `eval/marketing_post` checks the posts the AI writes in Tiếp thị › Bài đăng:
 Gợi ý (the weekly suggestions) and Soạn bài (one version per channel, Viết
-khác). Cases and the two test shops are in `scenarios/marketing-post.yaml`.
+khác). Cases and the two test shops are in `scenarios/marketing-post/cases.yaml`.
 
 ```bash
 pnpm --filter ai eval:post -- --dry-run              # print the prompts, spend nothing
