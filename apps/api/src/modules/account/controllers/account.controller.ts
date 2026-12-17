@@ -636,41 +636,12 @@ export class AccountController {
         @Body() { ids }: BatchIdsRequestDto,
         @AuthJwtPayload('user', UserParsePipe) user: UserEntity
     ): Promise<IResponse<BatchResultResponseDto>> {
-        // Names for the activity rows, read before the unlink removes them.
-        const accounts = await this.accountService.findAll({
-            id: { $in: ids },
-            workspace: workspace.id,
-            deletedAt: null,
-        });
-        const byId = new Map(accounts.map(account => [account.id, account]));
-
         const data = await this.accountService.unlinkAccounts(
             ids,
             async () => workspace.id,
-            user.id
+            user.id,
+            removed => this.logUnlinked(user, workspace, removed)
         );
-
-        for (const id of data.succeeded) {
-            const account = byId.get(id);
-            try {
-                await this.activityService.createByUserWithWorkspace(
-                    user,
-                    workspace,
-                    {
-                        action: ENUM_ACTIVITY_ACTION.DELETE,
-                        subject: ENUM_POLICY_SUBJECT.ACCOUNT,
-                        metadata: {
-                            id,
-                            name: account?.name,
-                            type: account?.type,
-                        },
-                    }
-                );
-            } catch {
-                // The unlink is committed; a failed audit row must not turn
-                // a successful batch into a 500 (the retry would 404).
-            }
-        }
 
         return { data };
     }
@@ -690,37 +661,53 @@ export class AccountController {
         @Param('accountId') accountId: string,
         @AuthJwtPayload('user', UserParsePipe) user: UserEntity
     ): Promise<boolean> {
-        const account = await this.accountService.findOne({
-            id: accountId,
-            workspace: workspace.id,
-            deletedAt: null,
-        });
-        const removed = await this.accountService.deleteSyncAccount(
+        const removed = await this.accountService.unlinkAccount(
             accountId,
             workspace.id,
             user.id
         );
-        if (!removed) return false;
+        if (!removed.length) return false;
 
-        try {
-            await this.activityService.createByUserWithWorkspace(
-                user,
-                workspace,
-                {
-                    action: ENUM_ACTIVITY_ACTION.DELETE,
-                    subject: ENUM_POLICY_SUBJECT.ACCOUNT,
-                    metadata: {
-                        id: accountId,
-                        name: account?.name,
-                        type: account?.type,
-                    },
-                }
-            );
-        } catch {
-            // The unlink is committed; a failed audit row must not 500 it.
-        }
+        await this.logUnlinked(user, workspace, removed);
 
         return true;
+    }
+
+    /**
+     * One feed row per removed channel, including the Facebook login that
+     * goes with its last Page. Soft-deleted rows keep their name. The unlink
+     * is committed, so a failed audit row must not turn it into a 500 (a
+     * retry would 404).
+     */
+    private async logUnlinked(
+        user: UserEntity,
+        workspace: WorkspaceEntity,
+        removedIds: string[]
+    ): Promise<void> {
+        try {
+            const accounts = await this.accountService.findAll({
+                id: { $in: removedIds },
+                workspace: workspace.id,
+            });
+
+            for (const account of accounts) {
+                await this.activityService.createByUserWithWorkspace(
+                    user,
+                    workspace,
+                    {
+                        action: ENUM_ACTIVITY_ACTION.DELETE,
+                        subject: ENUM_POLICY_SUBJECT.ACCOUNT,
+                        metadata: {
+                            id: account.id,
+                            name: account.name,
+                            type: account.type,
+                        },
+                    }
+                );
+            }
+        } catch {
+            // Best effort, see above.
+        }
     }
 
     /**

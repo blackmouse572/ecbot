@@ -345,20 +345,32 @@ export class AccountAdminController {
 
                 return account.workspace.id;
             },
-            user.id
-        );
+            user.id,
+            async removed => {
+                for (const accountId of removed) {
+                    // A login removed with its last Page is not in `accounts`;
+                    // its Page holds it (populated above).
+                    const account =
+                        accounts.get(accountId) ??
+                        [...accounts.values()].find(
+                            page => page.account?.id === accountId
+                        )?.account;
 
-        for (const accountId of data.succeeded) {
-            const account = accounts.get(accountId);
+                    if (!account) continue;
 
-            if (account) {
-                await this.recordActivity(
-                    user,
-                    ENUM_ACTIVITY_ACTION.DELETE,
-                    account
-                );
+                    try {
+                        await this.recordActivity(
+                            user,
+                            ENUM_ACTIVITY_ACTION.DELETE,
+                            account
+                        );
+                    } catch {
+                        // The unlink is committed; a failed audit row must
+                        // not report this id as failed.
+                    }
+                }
             }
-        }
+        );
 
         return { data };
     }

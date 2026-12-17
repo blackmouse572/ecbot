@@ -862,11 +862,14 @@ export class AccountService implements IAccountService {
      * returns for it, and reports per id. An account that is not there fails
      * with `account.error.notFound`. Unlinking a login's last Page removes the
      * login too, so a later id naming that login counts as done.
+     * `onUnlinked` gets every id one unlink removed (the login included),
+     * inside that id's batch step.
      */
     async unlinkAccounts(
         ids: string[],
         workspaceOf: (accountId: string) => Promise<string>,
-        actionBy?: string
+        actionBy?: string,
+        onUnlinked?: (removedIds: string[]) => Promise<void>
     ): Promise<BatchResultResponseDto> {
         const removed = new Set<string>();
 
@@ -887,6 +890,7 @@ export class AccountService implements IAccountService {
             }
 
             unlinked.forEach(id => removed.add(id));
+            await onUnlinked?.(unlinked);
         });
     }
 
