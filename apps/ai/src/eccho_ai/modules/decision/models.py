@@ -3,6 +3,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, model_validator
 
 from eccho_ai.llm.usage import TokenUsage
+from eccho_ai.modules.decision.constants import WRITE_STATE_MAX
 
 
 class DecisionQuestion(BaseModel):
@@ -56,7 +57,7 @@ class WriteRequest(BaseModel):
     """A short shop message to draft: what to write, and what it is about."""
 
     instructions: str = Field(min_length=1, max_length=4000)
-    state: str = Field(min_length=1, max_length=4000)
+    state: str = Field(min_length=1, max_length=WRITE_STATE_MAX)
 
 
 class WriteResponse(BaseModel):

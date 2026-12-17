@@ -164,6 +164,7 @@ async def write(req: WriteRequest) -> AppResponse[WriteResponse]:
                 model_text_name=AppVars.WRITE_MODEL,
                 temperature=WRITE_TEMPERATURE,
                 max_tokens=WRITE_MAX_TOKENS,
+                reasoning_effort=AppVars.WRITE_REASONING_EFFORT or None,
             )
             reply = await llm.ainvoke(
                 [
@@ -172,6 +173,8 @@ async def write(req: WriteRequest) -> AppResponse[WriteResponse]:
                 ]
             )
             text = str(reply.content).strip().strip('"').strip()[:WRITE_TEXT_MAX]
+            if (getattr(reply, "response_metadata", None) or {}).get("finish_reason") == "length":
+                logger.warning("decision.write cut off at %s tokens, chars=%d", WRITE_MAX_TOKENS, len(text))
         except Exception as exc:  # noqa: BLE001 - the shop can write it by hand
             logger.warning("decision.write failed err=%s", exc)
             text = ""

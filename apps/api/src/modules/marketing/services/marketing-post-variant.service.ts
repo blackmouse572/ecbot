@@ -15,7 +15,10 @@ import {
     AiUsageMeter,
     ENUM_AI_USAGE_SOURCE,
 } from 'src/app/ai-usage-meter.interface';
-import { MARKETING_POST_PLATFORM_LIMIT } from '../constants/marketing-post.constant';
+import {
+    MARKETING_POST_PLATFORM_LIMIT,
+    MARKETING_POST_WRITE_TIMEOUT_MS,
+} from '../constants/marketing-post.constant';
 import { MarketingPostVariantsRequestDto } from '../dtos/request/marketing-post.variants.request.dto';
 import { MarketingPostVariantsResponseDto } from '../dtos/response/marketing-post.variants.response.dto';
 import { ENUM_MARKETING_POST_PLATFORM } from '../enums/marketing-post.enum';
@@ -86,7 +89,7 @@ export class MarketingPostVariantService {
             dto
         );
         const written = await this.ai
-            .write(instructions, state)
+            .write(instructions, state, MARKETING_POST_WRITE_TIMEOUT_MS)
             .catch((err: unknown) => {
                 this.logger.warn(
                     `marketing post ${platform} version failed: ${err}`

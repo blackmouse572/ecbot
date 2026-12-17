@@ -13,6 +13,9 @@ export const MARKETING_POST_EARLY_TOLERANCE_MS = 5000;
 export const MARKETING_POST_STALE_CLAIM_MS = 10 * 60 * 1000;
 
 export const MARKETING_POST_MAX_TEXT_LENGTH = 5000;
+/** How long the AI may take to write a post or a week of suggestions. Longer
+ *  than the 8 s decision default: a week of posts takes 5 to 30 s to write. */
+export const MARKETING_POST_WRITE_TIMEOUT_MS = 60_000;
 export const MARKETING_POST_MAX_IMAGES = 10;
 export const MARKETING_POST_MAX_ACCOUNTS = 30;
 

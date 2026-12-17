@@ -141,6 +141,9 @@ class _AppVars(BaseSettings):
     EXTRACT_MODEL: str = "z-ai/glm-5.3-flash"
     # OpenRouter model that drafts short shop messages (/decision/write, #506).
     WRITE_MODEL: str = "~deepseek/deepseek-v4-flash-latest"
+    # Off: the model thinks by default, and its thinking used up the token cap
+    # before a week of post suggestions was written.
+    WRITE_REASONING_EFFORT: str = "none"
     # Describes inbound customer images (must accept image input).
     VISION_MODEL: str = "z-ai/glm-5.3-flash"
     # Images one burst can have described (a Telegram album or Messenger

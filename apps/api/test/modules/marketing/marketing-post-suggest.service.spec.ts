@@ -1,4 +1,5 @@
 import { ENUM_ACCOUNT_TYPE } from 'src/modules/account/enums/account.enum';
+import { MARKETING_POST_WRITE_TIMEOUT_MS } from 'src/modules/marketing/constants/marketing-post.constant';
 import {
     ENUM_MARKETING_POST_PROCESS,
     ENUM_MARKETING_POST_SUGGEST_SOURCE as SRC,
@@ -101,6 +102,10 @@ describe('MarketingPostSuggestService.suggest', () => {
         expect(instructions).toContain('giá shop khác');
         expect(state).toContain('Kem chống nắng');
         expect(instructions).toContain('không quá 4096 ký tự');
+        // A week of posts takes longer to write than the 8 s decision default.
+        expect((t.ai.write.mock.calls[0] as any)[2]).toBe(
+            MARKETING_POST_WRITE_TIMEOUT_MS
+        );
         expect(t.meter.record).toHaveBeenCalled();
         // The week is marked, so the hourly catch-up leaves it alone.
         expect(t.saved.postSuggest.lastWeek).toBe('2026-12-07');

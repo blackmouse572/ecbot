@@ -1,6 +1,7 @@
 import { UnprocessableEntityException } from '@nestjs/common';
 import { ENUM_AI_USAGE_SOURCE } from 'src/app/ai-usage-meter.interface';
 import { ENUM_MARKETING_DRAFT_REWRITE } from 'src/modules/marketing/enums/marketing-draft.enum';
+import { MARKETING_POST_WRITE_TIMEOUT_MS } from 'src/modules/marketing/constants/marketing-post.constant';
 import { ENUM_MARKETING_POST_PLATFORM as P } from 'src/modules/marketing/enums/marketing-post.enum';
 import { MarketingPostVariantService } from 'src/modules/marketing/services/marketing-post-variant.service';
 
@@ -53,6 +54,9 @@ describe('MarketingPostVariantService', () => {
         expect(instructions).toContain('500 characters');
         expect(state).toContain('Lumi Skincare');
         expect(state).toContain('giảm 15% đến 31/12');
+        expect((ai.write.mock.calls[1] as unknown[])[2]).toBe(
+            MARKETING_POST_WRITE_TIMEOUT_MS
+        );
         expect(meter.record).toHaveBeenCalledTimes(2);
         expect(meter.record).toHaveBeenCalledWith({
             workspaceId: 'ws1',

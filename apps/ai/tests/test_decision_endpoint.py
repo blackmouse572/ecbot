@@ -156,12 +156,13 @@ class _FakeWriter:
         self._content = content
         self._raises = raises
         self.calls: list[Any] = []
+        self.finish_reason = "stop"
 
     async def ainvoke(self, messages: Any) -> Any:
         self.calls.append(messages)
         if self._raises is not None:
             raise self._raises
-        return type("Reply", (), {"content": self._content})()
+        return type("Reply", (), {"content": self._content, "response_metadata": {"finish_reason": self.finish_reason}})()
 
 
 @pytest.fixture
@@ -201,9 +202,9 @@ async def test_write_returns_the_drafted_text_and_what_it_spent(async_client, pa
 
 
 async def test_write_caps_the_text(async_client, patch_writer):
-    patch_writer(_FakeWriter(content="a" * 3000))
+    patch_writer(_FakeWriter(content="a" * 12000))
     resp = await async_client.post("/api/decision/write", json=WRITE_BODY)
-    assert len(resp.json()["data"]["text"]) == 1000
+    assert len(resp.json()["data"]["text"]) == 10000
 
 
 async def test_write_failure_returns_an_empty_text(async_client, patch_writer):
@@ -216,3 +217,28 @@ async def test_write_failure_returns_an_empty_text(async_client, patch_writer):
 async def test_write_needs_instructions(async_client):
     resp = await async_client.post("/api/decision/write", json={"state": "x", "instructions": ""})
     assert resp.status_code == 422
+
+
+# The writer model thinks by default and its thinking counted against the
+# token cap: weekly post suggestions came back cut off every time on prod.
+async def test_write_answers_without_thinking_and_with_room_for_a_week_of_posts(async_client, patch_writer):
+    seen = patch_writer(_FakeWriter(content="ok"))
+    await async_client.post("/api/decision/write", json=WRITE_BODY)
+    assert seen["kwargs"]["reasoning_effort"] == AppVars.WRITE_REASONING_EFFORT == "none"
+    assert seen["kwargs"]["max_tokens"] >= 4000
+
+
+async def test_write_takes_a_busy_shops_material(async_client, patch_writer):
+    patch_writer(_FakeWriter(content="ok"))
+    body = {**WRITE_BODY, "state": "Sản phẩm: kem chống nắng 189k. " * 700}  # ~21,000 chars
+    resp = await async_client.post("/api/decision/write", json=body)
+    assert resp.status_code == 200
+
+
+async def test_write_logs_an_answer_cut_at_the_token_cap(async_client, patch_writer, caplog):
+    writer = _FakeWriter(content='[{"text": "Bánh kem')
+    writer.finish_reason = "length"
+    patch_writer(writer)
+    with caplog.at_level("WARNING"):
+        await async_client.post("/api/decision/write", json=WRITE_BODY)
+    assert "decision.write cut off" in caplog.text
