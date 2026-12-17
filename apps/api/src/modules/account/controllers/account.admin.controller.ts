@@ -299,8 +299,11 @@ export class AccountAdminController {
         const accounts = new Map<string, AccountEntity>();
 
         for (const accountId of ids) {
-            const account =
-                await this.accountService.findOneByIdOrSlug(accountId);
+            const account = await this.accountService.findOneByIdOrSlug(
+                accountId,
+                // `keep` snapshots the hidden login; the relation is lazy.
+                { populate: ['account'] }
+            );
 
             if (account) accounts.set(accountId, account);
         }
@@ -341,7 +344,8 @@ export class AccountAdminController {
                 await this.accountRestoreService.keep(account);
 
                 return account.workspace.id;
-            }
+            },
+            user.id
         );
 
         for (const accountId of data.succeeded) {

@@ -8,6 +8,9 @@ type ActivitySubject = ActivityListResponseDto["subject"];
 export const ACTIVITY_SUBJECT_MESSAGE_MAP: Partial<
   Record<`${ActivitySubject}:${ActivityListResponseDto["action"]}`, ParseKeys>
 > = {
+  "ACCOUNT:create": "activities.account.create",
+  "ACCOUNT:update": "activities.account.update",
+  "ACCOUNT:delete": "activities.account.delete",
   "CHATBOT:create": "activities.chatbot.create",
   "CHATBOT:update": "activities.chatbot.update",
   "CHATBOT:delete": "activities.chatbot.delete",
