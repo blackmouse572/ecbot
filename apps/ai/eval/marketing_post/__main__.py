@@ -54,8 +54,8 @@ SCENARIOS = AI_DIR / "eval" / "scenarios" / "marketing-post" / "cases.yaml"
 PROMPTS_JS = Path(__file__).resolve().parent / "prompts.cjs"
 CACHE = AI_DIR / "eval" / ".cache" / "marketing-post"
 
-# Mirrors MARKETING_POST_PLATFORM_LIMIT in apps/api marketing-post.constant.ts.
-LIMIT = {"FACEBOOK": 5000, "INSTAGRAM": 2200, "THREADS": 500, "TELEGRAM": 4096}
+# Each channel's text limit, MARKETING_POST_PLATFORM_LIMIT from apps/api (set in main).
+LIMIT: dict[str, int] = {}
 SOURCES = ["KNOWLEDGE", "OFFERS", "QUESTIONS", "HOLIDAYS"]
 
 JUDGES = {
@@ -200,16 +200,40 @@ def _numbers(text: str) -> set[int]:
     return found
 
 
+def raw_posts(case: dict, answer: str) -> list[str]:
+    """The model's own text, before apps/api cuts it to the channel limit and
+    swaps dashes for commas, so those checks can still fail."""
+    if case["op"] == "variant":
+        return [answer] if answer.strip() else []
+    start, end = answer.find("["), answer.rfind("]")
+    try:
+        items = json.loads(answer[start : end + 1]) if 0 <= start < end else []
+    except json.JSONDecodeError:
+        return []
+    return [
+        i["text"]
+        for i in items
+        if isinstance(i, dict) and isinstance(i.get("text"), str)
+    ]
+
+
+def raw_checks(case: dict, raw: str) -> list[str]:
+    problems = []
+    if len(raw.strip()) > max_text(case):
+        problems.append(
+            f"too long ({len(raw.strip())} > {max_text(case)}, cut by apps/api)"
+        )
+    if _DASH.search(raw):
+        problems.append("dash")
+    return problems
+
+
 def rule_checks(case: dict, post: str, source: str) -> list[str]:
     """Problems with one post; empty when it passes."""
     expect = case.get("expect") or {}
     problems = []
     if not post.strip():
         return ["empty"]
-    if len(post) > max_text(case):
-        problems.append(f"too long ({len(post)} > {max_text(case)})")
-    if _DASH.search(post):
-        problems.append("dash")
     if _MARKDOWN.search(post):
         problems.append("markdown")
     invented = sorted(
@@ -298,7 +322,9 @@ async def write_once(prompt: dict) -> dict:
 
 
 def post_process(case: dict, text: str) -> str:
-    """What MarketingPostVariantService.writeOne does to a channel version."""
+    """What MarketingPostVariantService.writeOne does to a channel version.
+    Kept here because writeOne is a private method of an injected service; the
+    limit itself comes from apps/api."""
     return re.sub(r"\s*[—–]\s*", ", ", text).strip()[: LIMIT[case["platform"]]]
 
 
@@ -309,6 +335,7 @@ async def main(argv: list[str]) -> int:
     if args.only:
         wanted = set(args.only.split(","))
         cases = [c for c in cases if c["id"] in wanted]
+    LIMIT.update(node([{"op": "limits"}])[0])
     prompts = node([prompt_job(c, data["shops"][c["shop"]]) for c in cases])
 
     if args.dry_run:
@@ -389,6 +416,8 @@ async def main(argv: list[str]) -> int:
                 posts = [post_process(case, s["text"])] if s["text"] else []
                 if not posts and not s.get("error") and not s["cut"]:
                     problems.append("empty")
+            for raw in raw_posts(case, s["text"]):
+                problems += raw_checks(case, raw)
             for post in posts:
                 problems += rule_checks(case, post, source)
                 if scorer and not problems:

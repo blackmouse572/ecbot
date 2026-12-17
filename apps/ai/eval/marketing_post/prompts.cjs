@@ -1,8 +1,8 @@
 // Builds the marketing post prompts with apps/api's own code, so the eval
-// tests the prompts that ship: suggestPrompt (Gợi ý), parseSuggestions, and
-// marketingPostVariantPrompt (Soạn bài). TypeScript is transpiled on require
+// tests the prompts that ship: suggestPrompt (Gợi ý), parseSuggestions,
+// marketingPostVariantPrompt (Soạn bài) and each channel's text limit. TypeScript is transpiled on require
 // with the repo's typescript; `@app/*` and `src/*` map to apps/api/src.
-// stdin: {"api": "<apps/api dir>", "jobs": [{"op": "suggest"|"variant"|"parse", ...}]}
+// stdin: {"api": "<apps/api dir>", "jobs": [{"op": "suggest"|"variant"|"parse"|"limits", ...}]}
 // stdout: one result per job.
 const fs = require("fs");
 const path = require("path");
@@ -40,6 +40,9 @@ const suggest = require(path.join(util, "marketing-post-suggest.util.ts"));
 const variant = require(
   path.join(util, "marketing-post-variant-prompt.util.ts"),
 );
+const constants = require(
+  path.join(src, "modules/marketing/constants/marketing-post.constant.ts"),
+);
 
 const out = input.jobs.map((job) => {
   if (job.op === "suggest") {
@@ -56,6 +59,12 @@ const out = input.jobs.map((job) => {
       job.shopName,
       job.platform,
       job.input,
+    );
+  }
+  if (job.op === "limits") {
+    const limits = constants.MARKETING_POST_PLATFORM_LIMIT;
+    return Object.fromEntries(
+      Object.entries(limits).map(([p, l]) => [p, l.maxText]),
     );
   }
   if (job.op === "parse") {
