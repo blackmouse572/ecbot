@@ -101,14 +101,11 @@ describe('AccountAdminController batch actions', () => {
             unlinkAccounts: jest.fn(),
         };
         // The real batch loop over the stubbed single unlink.
-        accountService.unlinkAccounts.mockImplementation(
-            (ids, workspaceOf, actionBy) =>
-                AccountService.prototype.unlinkAccounts.call(
-                    accountService,
-                    ids,
-                    workspaceOf,
-                    actionBy
-                )
+        accountService.unlinkAccounts.mockImplementation((...args: any[]) =>
+            AccountService.prototype.unlinkAccounts.call(
+                accountService,
+                ...(args as [any, any, any, any])
+            )
         );
         const activityService = { createByUser: jest.fn() };
         const restoreService = {
@@ -254,6 +251,35 @@ describe('AccountAdminController batch actions', () => {
 
         expect(data?.succeeded).toEqual(['page', 'login']);
         expect(accountService.unlinkAccount).toHaveBeenCalledTimes(1);
+    });
+
+    it('logs the login removed with its last Page too', async () => {
+        const login = {
+            id: 'login',
+            name: 'Login',
+            type: 'FACEBOOK_ACCOUNT',
+            workspace: { id: 'w1' },
+        };
+        const { controller, accountService, activityService } = setup({
+            page: {
+                id: 'page',
+                name: 'Page',
+                workspace: { id: 'w1' },
+                account: login,
+            },
+        });
+        accountService.unlinkAccount.mockResolvedValueOnce(['page', 'login']);
+
+        await controller.batchDelete({ ids: ['page'] }, user);
+
+        expect(
+            activityService.createByUser.mock.calls.map(
+                ([, { metadata }]) => metadata
+            )
+        ).toEqual([
+            { id: 'page', name: 'Page' },
+            { id: 'login', name: 'Login' },
+        ]);
     });
 
     it('keeps each deleted channel for undo before unlinking it', async () => {
