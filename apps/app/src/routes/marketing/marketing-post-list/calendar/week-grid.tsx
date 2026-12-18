@@ -40,7 +40,7 @@ export const WeekGrid: FC<Props> = ({
   }, []);
 
   return (
-    <div className="flex flex-col">
+    <div className="isolate flex flex-col">
       <div className="border-ui-border-base grid grid-cols-[56px_repeat(7,minmax(0,1fr))] border-b">
         <span />
         {days.map((day) => {
