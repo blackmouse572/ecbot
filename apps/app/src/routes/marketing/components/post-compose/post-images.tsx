@@ -93,7 +93,7 @@ export const PostImages: FC<PostImagesProps> = ({ value, onChange }) => {
           type="button"
           aria-label={t("marketing.compose.images.add")}
           onClick={() => input.current?.click()}
-          className="bg-ui-bg-component text-ui-fg-muted hover:bg-ui-bg-component-hover focus-visible:shadow-borders-focus flex size-20 items-center justify-center rounded-md outline-none"
+          className="bg-ui-bg-subtle border-ui-border-strong text-ui-fg-subtle hover:bg-ui-bg-subtle-hover focus-visible:shadow-borders-focus flex size-20 border border-dashed items-center justify-center rounded-md outline-none"
         >
           <Plus />
         </button>
