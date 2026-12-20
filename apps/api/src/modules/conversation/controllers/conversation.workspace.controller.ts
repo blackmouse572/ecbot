@@ -344,6 +344,9 @@ export class ConversationWorkspaceController {
             });
         }
 
+        // Read before the update: the service changes this same entity
+        // (identity map), so afterwards it already holds the new value.
+        const statusBefore = conversation.status;
         const updated = await this.conversationService.updateStatus(
             id,
             dto.status,
@@ -351,7 +354,7 @@ export class ConversationWorkspaceController {
         );
 
         await this.activityService.createByUserWithWorkspace(user, workspace, {
-            action: statusActivityAction(conversation.status, dto.status),
+            action: statusActivityAction(statusBefore, dto.status),
             subject: ENUM_POLICY_SUBJECT.CONVERSATION,
             metadata: {
                 id: conversation.id,
@@ -391,6 +394,9 @@ export class ConversationWorkspaceController {
             });
         }
 
+        // Read before the update: the service changes this same entity
+        // (identity map), so afterwards it already holds the new value.
+        const botBefore = conversation.botEnabled;
         const updated = await this.conversationService.setBotEnabled(
             id,
             dto.botEnabled,
@@ -398,7 +404,7 @@ export class ConversationWorkspaceController {
         );
 
         await this.activityService.createByUserWithWorkspace(user, workspace, {
-            action: botActivityAction(conversation.botEnabled, dto.botEnabled),
+            action: botActivityAction(botBefore, dto.botEnabled),
             subject: ENUM_POLICY_SUBJECT.CONVERSATION,
             metadata: {
                 id: conversation.id,
