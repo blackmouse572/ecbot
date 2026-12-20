@@ -59,7 +59,7 @@ export const PostPreview: FC<PostPreviewProps> = ({
 
   if (!platforms.length) {
     return (
-      <div className="bg-ui-bg-component flex min-h-[320px] items-center justify-center rounded-lg p-6">
+      <div className="bg-ui-bg-subtle border-ui-border-strong flex min-h-[320px] items-center justify-center rounded-lg border border-dashed p-6">
         <Text size="small" className="text-ui-fg-muted text-center">
           {t("marketing.compose.preview.empty")}
         </Text>

@@ -376,7 +376,11 @@ export const PostComposeForm: FC<PostComposeFormProps> = ({ post }) => {
             </div>
 
             <div className="flex flex-col gap-y-3 lg:sticky lg:top-10 lg:self-start">
-              <Text size="small" weight="plus">
+              <Text
+                size="small"
+                weight="plus"
+                className="flex h-7 items-center"
+              >
                 {t("marketing.compose.preview.title")}
               </Text>
               <PostPreview
