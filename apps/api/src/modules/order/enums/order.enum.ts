@@ -10,3 +10,9 @@ export enum ENUM_ORDER_SOURCE {
     MANUAL = 'MANUAL',
     IMPORT = 'IMPORT',
 }
+
+// Whether the shop has handed a confirmed order over ("Đã giao").
+export enum ENUM_ORDER_DELIVERY_STATUS {
+    NOT_DELIVERED = 'NOT_DELIVERED',
+    DELIVERED = 'DELIVERED',
+}

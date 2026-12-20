@@ -12,7 +12,11 @@ import {
 import { DatabaseEntityBase } from 'src/common/database/bases/database.entity';
 import { CustomerEntity } from 'src/modules/customer/repository/entities/customer.entity';
 import { WorkspaceEntity } from 'src/modules/workspace/repository/entities/workspace.entity';
-import { ENUM_ORDER_SOURCE, ENUM_ORDER_STATUS } from '../../enums/order.enum';
+import {
+    ENUM_ORDER_DELIVERY_STATUS,
+    ENUM_ORDER_SOURCE,
+    ENUM_ORDER_STATUS,
+} from '../../enums/order.enum';
 import type { OrderItemEntity } from './order-item.entity';
 
 export const OrderTableName = 'orders';
@@ -63,6 +67,26 @@ export class OrderEntity extends DatabaseEntityBase {
     // The conversation the bot drafted the order in, for the "vì sao" link.
     @Property({ type: 'uuid', nullable: true })
     conversationId?: string;
+
+    // Where and who to deliver to, as the customer gave it for this order.
+    // The customer's own phone stays on the customer.
+    @Property({ type: 'varchar', length: 32, nullable: true })
+    phone?: string;
+
+    @Property({ type: 'text', nullable: true })
+    address?: string;
+
+    @Enum({
+        items: () => ENUM_ORDER_DELIVERY_STATUS,
+        default: ENUM_ORDER_DELIVERY_STATUS.NOT_DELIVERED,
+    })
+    deliveryStatus: ENUM_ORDER_DELIVERY_STATUS =
+        ENUM_ORDER_DELIVERY_STATUS.NOT_DELIVERED;
+
+    // "Cần kiểm tra": the bot was unsure, or an item had no price, so staff
+    // check it before it counts.
+    @Property({ type: 'boolean', default: false })
+    needsReview: boolean = false;
 
     @OneToMany('OrderItemEntity', 'order', { orphanRemoval: true })
     items = new Collection<OrderItemEntity>(this);

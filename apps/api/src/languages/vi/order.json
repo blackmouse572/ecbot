@@ -7,7 +7,9 @@
         "update": "Đã cập nhật đơn hàng.",
         "confirm": "Đã xác nhận đơn hàng.",
         "cancel": "Đã huỷ đơn hàng.",
-        "import": "Đã nhập đơn hàng."
+        "import": "Đã nhập đơn hàng.",
+        "settings": "Đã tải cài đặt đơn hàng.",
+        "updateSettings": "Đã lưu cài đặt đơn hàng."
     },
     "error": {
         "notFound": "Không tìm thấy đơn hàng.",

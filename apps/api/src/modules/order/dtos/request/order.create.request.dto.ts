@@ -27,7 +27,8 @@ export class OrderCreateRequestDto {
     @MaxLength(64)
     @ApiProperty({
         required: false,
-        description: 'Generated as DH-YYMMDD-XXXX when left out',
+        description:
+            "Generated from the workspace's code prefix (DH-0001) when left out",
     })
     code?: string;
 
@@ -73,4 +74,19 @@ export class OrderCreateRequestDto {
     @MaxLength(2000)
     @ApiProperty({ required: false })
     note?: string;
+
+    @IsOptional()
+    @IsString()
+    @MaxLength(32)
+    @ApiProperty({
+        required: false,
+        description: 'Phone to deliver to, when it differs from the customer',
+    })
+    phone?: string;
+
+    @IsOptional()
+    @IsString()
+    @MaxLength(500)
+    @ApiProperty({ required: false, description: 'Delivery address' })
+    address?: string;
 }

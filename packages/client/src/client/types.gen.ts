@@ -7599,6 +7599,13 @@ export type OrderGetResponseDto = {
     confirmedAt?: string | null;
     note?: string | null;
     conversationId?: string | null;
+    phone?: string | null;
+    address?: string | null;
+    deliveryStatus: 'NOT_DELIVERED' | 'DELIVERED';
+    /**
+     * Cần kiểm tra: the bot was unsure or an item had no price
+     */
+    needsReview: boolean;
     items: Array<OrderItemGetResponseDto>;
     createdAt: string;
     updatedAt?: string;
@@ -7611,6 +7618,26 @@ export type OrderSummaryResponseDto = {
      */
     totalSpent: number;
     lastOrderedAt?: string | null;
+};
+
+export type OrderSettingsGetResponseDto = {
+    /**
+     * Quản lý đơn hàng trong Ecbot. Off hides the order screens; tool orders are still recorded
+     */
+    enabled: boolean;
+    codePrefix: string;
+    /**
+     * The code the next generated order gets
+     */
+    nextCode: string;
+};
+
+export type OrderSettingsUpdateRequestDto = {
+    enabled?: boolean;
+    /**
+     * 1 to 8 letters or digits, saved in capitals
+     */
+    codePrefix?: string;
 };
 
 export type OrderItemRequestDto = {
@@ -7626,7 +7653,7 @@ export type OrderItemRequestDto = {
 export type OrderCreateRequestDto = {
     customerId: string;
     /**
-     * Generated as DH-YYMMDD-XXXX when left out
+     * Generated from the workspace's code prefix (DH-0001) when left out
      */
     code?: string;
     items: Array<OrderItemRequestDto>;
@@ -7641,6 +7668,14 @@ export type OrderCreateRequestDto = {
      */
     orderedAt?: string;
     note?: string;
+    /**
+     * Phone to deliver to, when it differs from the customer
+     */
+    phone?: string;
+    /**
+     * Delivery address
+     */
+    address?: string;
 };
 
 export type OrderImportInvalidRowResponseDto = {
@@ -7717,6 +7752,9 @@ export type OrderUpdateRequestDto = {
     total?: number;
     orderedAt?: string;
     note?: string | null;
+    phone?: string | null;
+    address?: string | null;
+    deliveryStatus?: 'NOT_DELIVERED' | 'DELIVERED';
 };
 
 export type ProductGroupGetResponseDto = {
@@ -39281,6 +39319,18 @@ export type OrderWorkspaceControllerListV1Data = {
          */
         productGroup?: string;
         /**
+         * Delivered or not, value with ',' delimiter
+         */
+        deliveryStatus?: string;
+        /**
+         * Cần kiểm tra or not, value with ',' delimiter
+         */
+        needsReview?: string;
+        /**
+         * Order date range, a JSON object with $gte / $lte
+         */
+        orderedAt?: string;
+        /**
          * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
          */
         search?: string;
@@ -39513,6 +39563,157 @@ export type OrderWorkspaceControllerSummaryV1Responses = {
 };
 
 export type OrderWorkspaceControllerSummaryV1Response = OrderWorkspaceControllerSummaryV1Responses[keyof OrderWorkspaceControllerSummaryV1Responses];
+
+export type OrderWorkspaceControllerSettingsV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/orders/settings';
+};
+
+export type OrderWorkspaceControllerSettingsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type OrderWorkspaceControllerSettingsV1Error = OrderWorkspaceControllerSettingsV1Errors[keyof OrderWorkspaceControllerSettingsV1Errors];
+
+export type OrderWorkspaceControllerSettingsV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: OrderSettingsGetResponseDto;
+    };
+};
+
+export type OrderWorkspaceControllerSettingsV1Response = OrderWorkspaceControllerSettingsV1Responses[keyof OrderWorkspaceControllerSettingsV1Responses];
+
+export type OrderWorkspaceControllerUpdateSettingsV1Data = {
+    body: OrderSettingsUpdateRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/orders/settings';
+};
+
+export type OrderWorkspaceControllerUpdateSettingsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type OrderWorkspaceControllerUpdateSettingsV1Error = OrderWorkspaceControllerUpdateSettingsV1Errors[keyof OrderWorkspaceControllerUpdateSettingsV1Errors];
+
+export type OrderWorkspaceControllerUpdateSettingsV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: OrderSettingsGetResponseDto;
+    };
+};
+
+export type OrderWorkspaceControllerUpdateSettingsV1Response = OrderWorkspaceControllerUpdateSettingsV1Responses[keyof OrderWorkspaceControllerUpdateSettingsV1Responses];
 
 export type OrderWorkspaceControllerGetV1Data = {
     body?: never;

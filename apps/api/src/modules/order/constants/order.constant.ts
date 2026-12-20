@@ -15,12 +15,12 @@ export const ORDER_CHAT_SALE_REPEAT_GUARD_DAYS = 14;
 // The chat line a maybe draft keeps as its note ("Có thể đã mua" card).
 export const ORDER_CHAT_SALE_QUOTE_MAX = 500;
 
-// Prefix of the generated order code: DH-YYMMDD-XXXX ("đơn hàng").
+// A generated order code is the workspace's prefix and its next number:
+// DH-0001 ("đơn hàng") until the shop sets its own, like LUMI-0042.
 export const ORDER_CODE_PREFIX = 'DH';
-
-// Characters of the random part of a generated code (no 0/O, 1/I), and how
-// many codes to try before giving up on a collision.
-export const ORDER_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export const ORDER_CODE_PREFIX_PATTERN = /^[A-Z0-9]{1,8}$/;
+export const ORDER_CODE_NUMBER_DIGITS = 4;
+// Numbers to try before giving up, when imported orders already use some.
 export const ORDER_CODE_ATTEMPTS = 5;
 
 // Orders have their own permission, one action per verb like the customer

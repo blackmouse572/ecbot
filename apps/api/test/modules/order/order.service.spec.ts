@@ -4,6 +4,7 @@ import {
     NotFoundException,
 } from '@nestjs/common';
 import {
+    ENUM_ORDER_DELIVERY_STATUS,
     ENUM_ORDER_SOURCE,
     ENUM_ORDER_STATUS,
 } from 'src/modules/order/enums/order.enum';
@@ -12,6 +13,7 @@ import { ProductGroupService } from 'src/modules/order/services/product-group.se
 
 describe('OrderService', () => {
     const workspaceId = 'w1';
+
     const customer = {
         id: 'c1',
         name: 'Lan',
@@ -28,25 +30,36 @@ describe('OrderService', () => {
         getTotal: jest.fn(),
         replaceItems: jest.fn(),
     };
+
     const productGroupRepository = { find: jest.fn() };
     const customerRepository = { findOne: jest.fn() };
+
     const productGroupService = {
         refreshLearnedCycles: jest.fn(),
         findAll: jest.fn(),
         matchItemName: ProductGroupService.prototype.matchItemName,
     };
+
     const customerMarketingService = {
         onOrderConfirmed: jest.fn(),
         onOrderCancelled: jest.fn(),
         setStage: jest.fn(),
     };
 
+    const orderSettingsRepository = { takeCodeNumber: jest.fn() };
+
     const service = new OrderService(
         orderRepository as any,
+
         productGroupRepository as any,
+
         customerRepository as any,
+
         productGroupService as any,
-        customerMarketingService as any
+
+        customerMarketingService as any,
+
+        orderSettingsRepository as any
     );
 
     const order = (extra: Record<string, any> = {}) => ({
@@ -76,6 +89,11 @@ describe('OrderService', () => {
         productGroupService.findAll.mockResolvedValue([
             { id: 'g1', name: 'Kem chống nắng' },
         ]);
+        let seq = 41;
+        orderSettingsRepository.takeCodeNumber.mockImplementation(async () => ({
+            number: ++seq,
+            prefix: 'LUMI',
+        }));
     });
 
     describe('create', () => {
@@ -98,11 +116,40 @@ describe('OrderService', () => {
             const data = orderRepository.create.mock.calls[0][0];
             expect(data.total).toBe(320000);
             expect(data.currency).toBe('VND');
-            expect(data.code).toMatch(/^DH-\d{6}-[A-Z0-9]{4}$/);
+            expect(data.code).toBe('LUMI-0042');
             expect(created.status).toBe(ENUM_ORDER_STATUS.PENDING);
             expect(
                 productGroupService.refreshLearnedCycles
             ).not.toHaveBeenCalled();
+        });
+
+        it('skips a generated number an imported order already uses', async () => {
+            orderRepository.exists
+                .mockResolvedValueOnce(true)
+                .mockResolvedValueOnce(false);
+            await service.create(workspaceId, {
+                customerId: 'c1',
+                items: [{ name: 'Serum', quantity: 1 }],
+                status: ENUM_ORDER_STATUS.PENDING,
+                source: ENUM_ORDER_SOURCE.CHAT,
+            });
+            expect(orderRepository.create.mock.calls[0][0].code).toBe(
+                'LUMI-0043'
+            );
+        });
+
+        it('keeps the delivery phone and address of the order', async () => {
+            await service.create(workspaceId, {
+                customerId: 'c1',
+                items: [{ name: 'Serum', quantity: 1 }],
+                phone: ' 0909 111 222 ',
+                address: ' 12 Lê Lợi, Q1 ',
+                status: ENUM_ORDER_STATUS.PENDING,
+                source: ENUM_ORDER_SOURCE.CHAT,
+            });
+            const data = orderRepository.create.mock.calls[0][0];
+            expect(data.phone).toBe('0909 111 222');
+            expect(data.address).toBe('12 Lê Lợi, Q1');
         });
 
         it('keeps a given total over the item sum', async () => {
@@ -118,12 +165,14 @@ describe('OrderService', () => {
 
         it('confirms right away when created as CONFIRMED, through confirm', async () => {
             const onConfirmed = jest.spyOn(service, 'onConfirmed');
+
             const created = await service.create(workspaceId, {
                 customerId: 'c1',
                 items: [{ name: 'Serum', productGroupId: 'g1', quantity: 1 }],
                 status: ENUM_ORDER_STATUS.CONFIRMED,
                 source: ENUM_ORDER_SOURCE.MANUAL,
             });
+
             expect(created.status).toBe(ENUM_ORDER_STATUS.CONFIRMED);
             expect(created.confirmedAt).toBeInstanceOf(Date);
             expect(
@@ -262,6 +311,24 @@ describe('OrderService', () => {
             ).rejects.toBeInstanceOf(BadRequestException);
         });
 
+        it('marks an order delivered and edits where it goes', async () => {
+            orderRepository.findOne.mockResolvedValue(
+                order({ status: ENUM_ORDER_STATUS.CONFIRMED })
+            );
+
+            const saved = await service.update('o1', workspaceId, {
+                deliveryStatus: ENUM_ORDER_DELIVERY_STATUS.DELIVERED,
+                phone: '0909111222',
+                address: null,
+            });
+
+            expect(saved.deliveryStatus).toBe(
+                ENUM_ORDER_DELIVERY_STATUS.DELIVERED
+            );
+            expect(saved.phone).toBe('0909111222');
+            expect(saved.address).toBeUndefined();
+        });
+
         it('replaces items and recomputes the total', async () => {
             const existing = order();
             orderRepository.findOne.mockResolvedValue(existing);
@@ -335,8 +402,8 @@ describe('OrderService', () => {
             const codes = orderRepository.create.mock.calls.map(
                 ([data]) => data.code
             );
-            expect(codes[0]).toMatch(/^DH-\d{6}-[A-Z0-9]{4}$/);
-            expect(codes[1]).toMatch(/^DH-\d{6}-[A-Z0-9]{4}$/);
+
+            expect(codes).toEqual(['LUMI-0042', 'LUMI-0043']);
         });
 
         it('confirms the draft record_order left in the same conversation', async () => {
