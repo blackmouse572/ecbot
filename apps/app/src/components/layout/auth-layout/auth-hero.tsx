@@ -20,6 +20,8 @@ function AuthHero({
     <div
       className={clx(
         "relative flex h-full min-w-0 flex-1 flex-col overflow-hidden rounded-[10px] bg-cover bg-center",
+        // Login and sign-up swap this artwork: fade it in, no movement.
+        "transition-opacity duration-[180ms] ease-out starting:opacity-0",
         isSignup ? "justify-start pt-16" : "justify-end pb-20",
         className,
       )}

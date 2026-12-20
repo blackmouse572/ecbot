@@ -11,19 +11,22 @@ import {
   withRedirect,
 } from "@/modules/auth/login-redirect";
 import { ROUTES } from "@/routes";
-import { Button, Checkbox, Label, toast, usePrompt } from "@medusajs/ui";
+import { ENTER_BLOCK } from "@/libs/motion";
+import { Button, Checkbox, clx, Label, toast, usePrompt } from "@medusajs/ui";
 import { LoginForm } from "@repo/auth/components";
-import { lazy, Suspense, useId, useState } from "react";
+import { useId, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { SocialLogin } from "../components/social-login";
+import DevQuickLoginPanel from "./dev-quick-login";
 import { LoginMfaStep } from "./login-mfa-step";
 
 const LOGIN_FORM_ID = "login-form";
 
-const DevQuickLogin = import.meta.env.DEV
-  ? lazy(() => import("./dev-quick-login"))
-  : null;
+// Imported up front, not lazily: it is a few badges, and arriving after the
+// first paint made the centered card jump. `DEV` is false in a production
+// build, so the bundler drops the import there.
+const DevQuickLogin = import.meta.env.DEV ? DevQuickLoginPanel : null;
 
 const I18N_PREFIX = "app.auth.login";
 
@@ -121,7 +124,13 @@ function LoginPage() {
 
   return (
     <div className="flex w-[280px] flex-col gap-y-4">
-      <div className="flex flex-col items-center gap-y-1 text-center">
+      <div
+        className={clx(
+          ENTER_BLOCK,
+          "[transition-delay:0ms]",
+          "flex flex-col items-center gap-y-1 text-center",
+        )}
+      >
         <h1 className="text-ui-fg-base text-base font-bold leading-normal">
           {t("title")}
         </h1>
@@ -130,49 +139,63 @@ function LoginPage() {
         </p>
       </div>
 
-      <SocialLogin />
+      <div
+        className={clx(
+          ENTER_BLOCK,
+          "[transition-delay:60ms]",
+          "flex flex-col gap-y-4",
+        )}
+      >
+        <SocialLogin />
 
-      <div className="flex flex-col gap-y-2">
-        <LoginForm
-          locale={locale === "vi" ? "vi" : "en"}
-          id={LOGIN_FORM_ID}
-          onSubmit={onSubmit}
-          onSubmittingChange={setIsSubmitting}
-          messages={{
-            emailPlaceholder: t("fields.email"),
-            passwordPlaceholder: t("fields.password"),
-          }}
-          disabled={isBusy}
-        />
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-x-2">
-            <Checkbox
-              id={rememberId}
-              checked={remember}
-              onCheckedChange={(value) => setRemember(value === true)}
-              disabled={isBusy}
-            />
-            <Label
-              htmlFor={rememberId}
-              size="small"
-              weight="plus"
-              className="text-ui-fg-muted"
-            >
-              {t("actions.remember")}
-            </Label>
-          </div>
-          <LinkButton
-            to={`/${ROUTES.ForgotPassword}`}
-            variant="primary"
-            className="text-ui-fg-muted hover:text-ui-fg-subtle"
+        <div className="flex flex-col gap-y-2">
+          <LoginForm
+            locale={locale === "vi" ? "vi" : "en"}
+            id={LOGIN_FORM_ID}
+            onSubmit={onSubmit}
+            onSubmittingChange={setIsSubmitting}
+            messages={{
+              emailPlaceholder: t("fields.email"),
+              passwordPlaceholder: t("fields.password"),
+            }}
             disabled={isBusy}
-          >
-            {t("actions.forgotPassword")}
-          </LinkButton>
+          />
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-x-2">
+              <Checkbox
+                id={rememberId}
+                checked={remember}
+                onCheckedChange={(value) => setRemember(value === true)}
+                disabled={isBusy}
+              />
+              <Label
+                htmlFor={rememberId}
+                size="small"
+                weight="plus"
+                className="text-ui-fg-muted"
+              >
+                {t("actions.remember")}
+              </Label>
+            </div>
+            <LinkButton
+              to={`/${ROUTES.ForgotPassword}`}
+              variant="primary"
+              className="text-ui-fg-muted hover:text-ui-fg-subtle"
+              disabled={isBusy}
+            >
+              {t("actions.forgotPassword")}
+            </LinkButton>
+          </div>
         </div>
       </div>
 
-      <div className="flex flex-col items-center gap-y-2">
+      <div
+        className={clx(
+          ENTER_BLOCK,
+          "[transition-delay:120ms]",
+          "flex flex-col items-center gap-y-2",
+        )}
+      >
         <Button
           variant="primary"
           className="w-full"
@@ -196,9 +219,9 @@ function LoginPage() {
       </div>
 
       {DevQuickLogin && (
-        <Suspense>
+        <div className={clx(ENTER_BLOCK, "[transition-delay:120ms]")}>
           <DevQuickLogin onLogin={onSubmit} />
-        </Suspense>
+        </div>
       )}
     </div>
   );

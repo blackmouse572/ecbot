@@ -3,7 +3,8 @@ import { useRequestPasswordReset } from "@/hooks/api";
 import { useCountdown } from "@/hooks/use-countdown";
 import { ROUTES } from "@/routes/constants";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, toast } from "@medusajs/ui";
+import { ENTER_BLOCK } from "@/libs/motion";
+import { Button, clx, toast } from "@medusajs/ui";
 import { HoneypotField, useHoneypot } from "@repo/auth/components";
 import { Form, Input } from "@repo/ui/common-components";
 import { useState } from "react";
@@ -52,7 +53,13 @@ function ForgotPasswordPage() {
   if (sentTo) {
     return (
       <div className="flex w-[280px] flex-col items-center gap-y-4 text-center">
-        <div className="flex flex-col gap-y-1">
+        <div
+          className={clx(
+            ENTER_BLOCK,
+            "[transition-delay:0ms]",
+            "flex flex-col gap-y-1",
+          )}
+        >
           <h1 className="text-ui-fg-base text-base font-medium leading-normal">
             {t("checkEmail.title")}
           </h1>
@@ -60,18 +67,26 @@ function ForgotPasswordPage() {
             {t("checkEmail.description")}
           </p>
         </div>
-        <Button
-          variant="secondary"
-          className="w-full"
-          disabled={countdown.secondsLeft > 0}
-          isLoading={isLoading}
-          onClick={onResend}
+        <div className={clx(ENTER_BLOCK, "[transition-delay:60ms]", "w-full")}>
+          <Button
+            variant="secondary"
+            className="w-full"
+            disabled={countdown.secondsLeft > 0}
+            isLoading={isLoading}
+            onClick={onResend}
+          >
+            {countdown.secondsLeft > 0
+              ? t("checkEmail.resendIn", { seconds: countdown.secondsLeft })
+              : t("checkEmail.resend")}
+          </Button>
+        </div>
+        <p
+          className={clx(
+            ENTER_BLOCK,
+            "[transition-delay:120ms]",
+            "txt-compact-small text-ui-fg-muted",
+          )}
         >
-          {countdown.secondsLeft > 0
-            ? t("checkEmail.resendIn", { seconds: countdown.secondsLeft })
-            : t("checkEmail.resend")}
-        </Button>
-        <p className="txt-compact-small text-ui-fg-muted">
           <Trans
             i18nKey={`${I18N_PREFIX}.actions.backToLogin`}
             components={[<LinkButton to={`/${ROUTES.Login}`} />]}
@@ -83,7 +98,13 @@ function ForgotPasswordPage() {
 
   return (
     <div className="flex w-[280px] flex-col gap-y-4">
-      <div className="flex flex-col items-center gap-y-1 text-center">
+      <div
+        className={clx(
+          ENTER_BLOCK,
+          "[transition-delay:0ms]",
+          "flex flex-col items-center gap-y-1 text-center",
+        )}
+      >
         <h1 className="text-ui-fg-base text-base font-medium leading-normal">
           {t("title")}
         </h1>
@@ -95,7 +116,11 @@ function ForgotPasswordPage() {
       <Form {...form}>
         <form
           onSubmit={onSubmit}
-          className="relative flex w-full flex-col gap-y-4"
+          className={clx(
+            ENTER_BLOCK,
+            "[transition-delay:60ms]",
+            "relative flex w-full flex-col gap-y-4",
+          )}
         >
           <HoneypotField ref={honeypot.ref} />
           <Form.Field
@@ -131,7 +156,13 @@ function ForgotPasswordPage() {
         </form>
       </Form>
 
-      <p className="txt-compact-small text-ui-fg-muted text-center">
+      <p
+        className={clx(
+          ENTER_BLOCK,
+          "[transition-delay:120ms]",
+          "txt-compact-small text-ui-fg-muted text-center",
+        )}
+      >
         <Trans
           i18nKey={`${I18N_PREFIX}.actions.backToLogin`}
           components={[<LinkButton to={`/${ROUTES.Login}`} />]}

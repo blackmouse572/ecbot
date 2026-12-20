@@ -108,6 +108,14 @@ describe("LoginPage", () => {
     vi.clearAllMocks();
   });
 
+  // It used to load lazily after the first paint, and the card is centered,
+  // so the whole form jumped when it arrived.
+  it("renders the dev accounts on the first paint, so the form never jumps", () => {
+    render(<LoginPage />);
+
+    expect(screen.getByText("DEV ACCOUNTS")).toBeInTheDocument();
+  });
+
   it("shows an alert modal (usePrompt) when login fails because the user is banned", async () => {
     setNextError({ statusCode: 5159, message: "user.error.blocked" });
     render(<LoginPage />);
