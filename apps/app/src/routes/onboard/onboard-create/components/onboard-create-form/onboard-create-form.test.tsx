@@ -110,6 +110,20 @@ describe("OnboardCreateForm", () => {
     expect(state.bodies[0].avatarSeed).toBe(WORKSPACE_AVATAR_PRESETS[2]);
   });
 
+  it("sends the picked colour with the default preset", async () => {
+    state.create = async () => ({ data: { data: { slug: "kunmart" } } });
+    const { container } = renderForm();
+
+    fireEvent.click(screen.getByLabelText("Blue"));
+    submit(container);
+
+    await waitFor(() => expect(state.bodies).toHaveLength(1));
+    expect(state.bodies[0]).toMatchObject({
+      avatarSeed: defaultWorkspaceAvatarSeed("kunmart"),
+      avatarColor: "blue",
+    });
+  });
+
   it("sends an uploaded image and no preset", async () => {
     state.create = async () => ({ data: { data: { slug: "kunmart" } } });
     const { container } = renderForm();

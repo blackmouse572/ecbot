@@ -6,10 +6,8 @@ import {
   type UserAvatarColor,
   type UserAvatarPreset,
 } from "@/libs/user-avatar";
-import { AvatarPicker } from "@/components/avatar-picker";
-import { Text, clx } from "@medusajs/ui";
+import { AvatarColorPalette, AvatarPicker } from "@/components/avatar-picker";
 import { useState, type FC } from "react";
-import { useTranslation } from "react-i18next";
 
 type ProfileAvatarFieldProps = {
   /** The avatar the user has now, shown until they pick something else. */
@@ -36,7 +34,6 @@ export const ProfileAvatarField: FC<ProfileAvatarFieldProps> = ({
   fallback,
   hasError,
 }) => {
-  const { t } = useTranslation();
   const [uploadedUrl, setUploadedUrl] = useState(currentUrl);
   const [color, setColor] = useState<UserAvatarColor>(preset?.color ?? "grey");
 
@@ -60,38 +57,24 @@ export const ProfileAvatarField: FC<ProfileAvatarFieldProps> = ({
         onSelect: () => onPresetChange({ seed, color }),
       }))}
     >
-      <div className="flex flex-col gap-y-2">
-        <Text size="small" className="text-ui-fg-subtle">
-          {t("profile.avatar.color")}
-        </Text>
-        <div className="flex flex-wrap gap-2">
-          {USER_AVATAR_COLORS.map(({ id }) => {
-            const [background, face] = userAvatarSwatch(id);
+      <AvatarColorPalette
+        i18nPrefix="profile.avatar"
+        colors={USER_AVATAR_COLORS.map(({ id }) => {
+          const [background, face] = userAvatarSwatch(id);
 
-            return (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={color === id}
-                aria-label={t(`profile.avatar.colors.${id}`)}
-                onClick={() => {
-                  setColor(id);
-                  if (preset) {
-                    onPresetChange({ seed: preset.seed, color: id });
-                  }
-                }}
-                style={{
-                  background: `linear-gradient(135deg, ${background} 50%, ${face} 50%)`,
-                }}
-                className={clx(
-                  "size-7 rounded-full border border-ui-border-base transition-shadow focus-visible:outline-none focus-visible:shadow-borders-focus",
-                  color === id && "shadow-borders-interactive-with-focus",
-                )}
-              />
-            );
-          })}
-        </div>
-      </div>
+          return {
+            id,
+            background: `linear-gradient(135deg, ${background} 50%, ${face} 50%)`,
+          };
+        })}
+        value={color}
+        onSelect={(id) => {
+          const next = id as UserAvatarColor;
+
+          setColor(next);
+          if (preset) onPresetChange({ seed: preset.seed, color: next });
+        }}
+      />
     </AvatarPicker>
   );
 };

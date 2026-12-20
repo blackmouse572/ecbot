@@ -2,7 +2,7 @@ import { WorkspaceAvatarPicker } from "@/components/workspace-avatar-picker";
 import { RouteDrawer, useRouteModal } from "@/components/modals";
 import { KeyboundForm } from "@/components/utils/keybound-form";
 import { useEditWorkspace } from "@/hooks/api/workspace";
-import { presetSeedFromAvatarUrl } from "@/libs/workspace-avatar";
+import { workspaceAvatarFromUrl } from "@/libs/workspace-avatar";
 import { ROUTES } from "@/routes/constants";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Input, toast } from "@medusajs/ui";
@@ -22,7 +22,7 @@ type WorkspaceEditFormProps = {
 export function WorkspaceEditForm({ workspace }: WorkspaceEditFormProps) {
   const { t } = useTranslation();
   const { handleSuccess } = useRouteModal();
-  const currentAvatarSeed = presetSeedFromAvatarUrl(workspace.avatar);
+  const currentAvatar = workspaceAvatarFromUrl(workspace.avatar);
 
   const form = useForm<WorkspaceEditFormData>({
     resolver: zodResolver(createWorkspaceEditSchema(workspace.slug)),
@@ -30,8 +30,8 @@ export function WorkspaceEditForm({ workspace }: WorkspaceEditFormProps) {
       name: workspace.name || "",
       slug: workspace.slug || "",
       avatar: workspace.avatar
-        ? currentAvatarSeed
-          ? { seed: currentAvatarSeed }
+        ? currentAvatar
+          ? { seed: currentAvatar.seed, color: currentAvatar.color }
           : { previewUrl: workspace.avatar }
         : undefined,
     },
@@ -42,18 +42,20 @@ export function WorkspaceEditForm({ workspace }: WorkspaceEditFormProps) {
   const handleSubmit = form.handleSubmit(
     async ({ name, slug, avatar }) => {
       try {
-        // Only what changed: a new file, or a preset the owner picked. The
-        // drawer pre-fills the seed behind the current avatar, so an
-        // unchanged preset sends nothing and the API keeps that avatar.
-        const changedSeed =
-          avatar?.seed && avatar.seed !== currentAvatarSeed
-            ? avatar.seed
-            : undefined;
+        // Only what changed: a new file, or a preset or colour the owner
+        // picked. The drawer pre-fills the seed and colour behind the current
+        // avatar, so an unchanged one sends nothing and the API keeps it.
+        const changed =
+          !avatar?.file &&
+          !!avatar?.seed &&
+          (avatar.seed !== currentAvatar?.seed ||
+            avatar.color !== currentAvatar?.color);
 
         await mutateAsync({
           name,
           slug,
-          avatarSeed: avatar?.file ? undefined : changedSeed,
+          avatarSeed: changed ? avatar?.seed : undefined,
+          avatarColor: changed ? avatar?.color : undefined,
           image: avatar?.file,
         });
         // The slug is the URL: after a change, the old one no longer resolves.

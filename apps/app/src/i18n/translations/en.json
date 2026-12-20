@@ -2099,7 +2099,19 @@
       "upload": "Upload an image",
       "hint": "JPG, PNG or WebP, up to 5 MB.",
       "presets": "Or pick a generated avatar",
-      "preset": "Avatar {{index}}"
+      "preset": "Avatar {{index}}",
+      "color": "Colour",
+      "colors": {
+        "grey": "Grey",
+        "blue": "Blue",
+        "red": "Red",
+        "orange": "Orange",
+        "green": "Green",
+        "cyan": "Cyan",
+        "purple": "Purple",
+        "yellow": "Yellow",
+        "pink": "Pink"
+      }
     },
     "notFound": {
       "title": "Workspace not found",

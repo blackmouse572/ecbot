@@ -1,7 +1,10 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { WorkSpaceGetResponseDto } from "@repo/client";
-import { WORKSPACE_AVATAR_PRESETS } from "@/libs/workspace-avatar";
+import {
+  WORKSPACE_AVATAR_PRESETS,
+  workspaceAvatarUrl,
+} from "@/libs/workspace-avatar";
 import type { ReactNode } from "react";
 import { FormProvider, type UseFormReturn } from "react-hook-form";
 import { describe, expect, it, vi } from "vitest";
@@ -125,6 +128,67 @@ describe("WorkspaceEditForm", () => {
         expect.objectContaining({
           avatarSeed: WORKSPACE_AVATAR_PRESETS[2],
           image: undefined,
+        }),
+      ),
+    );
+  });
+});
+
+describe("WorkspaceEditForm avatar colour", () => {
+  const tinted = {
+    name: "Acme",
+    slug: "acme",
+    avatar: workspaceAvatarUrl(WORKSPACE_AVATAR_PRESETS[0], "blue"),
+  } as unknown as WorkSpaceGetResponseDto;
+
+  it("sends the seed and colour when only the colour was picked", async () => {
+    mutateAsync.mockClear();
+    render(<WorkspaceEditForm workspace={generatedAvatarWorkspace} />);
+    const user = userEvent.setup();
+
+    await user.click(screen.getByLabelText("workspace.avatar.colors.green"));
+    await user.click(screen.getByRole("button", { name: "actions.save" }));
+
+    await waitFor(() =>
+      expect(mutateAsync).toHaveBeenCalledWith(
+        expect.objectContaining({
+          avatarSeed: WORKSPACE_AVATAR_PRESETS[0],
+          avatarColor: "green",
+        }),
+      ),
+    );
+  });
+
+  it("starts on the current colour and sends nothing when it is unchanged", async () => {
+    mutateAsync.mockClear();
+    render(<WorkspaceEditForm workspace={tinted} />);
+
+    expect(
+      screen.getByLabelText("workspace.avatar.colors.blue"),
+    ).toHaveAttribute("aria-pressed", "true");
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "actions.save" }));
+
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalled());
+    const body = mutateAsync.mock.calls[0][0];
+    expect(body.avatarSeed).toBeUndefined();
+    expect(body.avatarColor).toBeUndefined();
+  });
+
+  it("keeps the colour when another preset is picked", async () => {
+    mutateAsync.mockClear();
+    render(<WorkspaceEditForm workspace={tinted} />);
+    const user = userEvent.setup();
+
+    await user.click(screen.getAllByLabelText("workspace.avatar.preset")[2]);
+    await user.click(screen.getByRole("button", { name: "actions.save" }));
+
+    await waitFor(() =>
+      expect(mutateAsync).toHaveBeenCalledWith(
+        expect.objectContaining({
+          avatarSeed: WORKSPACE_AVATAR_PRESETS[2],
+          avatarColor: "blue",
         }),
       ),
     );
