@@ -1,11 +1,13 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
+    IsEnum,
     IsNotEmpty,
     IsOptional,
     IsString,
     MaxLength,
     MinLength,
 } from 'class-validator';
+import { ENUM_HELPER_AVATAR_COLOR } from 'src/common/helper/enums/helper.enum';
 import { WORKSPACE_SLUG_MAX_LENGTH } from '../../constants/workspace.constant';
 
 export class WorkSpaceCreateRequestDto {
@@ -56,4 +58,15 @@ export class WorkSpaceCreateRequestDto {
     @IsString()
     @MaxLength(64)
     avatarSeed?: string;
+
+    @ApiProperty({
+        enum: ENUM_HELPER_AVATAR_COLOR,
+        example: ENUM_HELPER_AVATAR_COLOR.BLUE,
+        required: false,
+        description:
+            'Background colour of the system-generated avatar. Ignored when an image is uploaded.',
+    })
+    @IsOptional()
+    @IsEnum(ENUM_HELPER_AVATAR_COLOR)
+    avatarColor?: ENUM_HELPER_AVATAR_COLOR;
 }

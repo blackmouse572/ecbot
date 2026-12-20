@@ -139,6 +139,18 @@ describe('WorkspaceOwnerService', () => {
             expect(created.avatar).toContain('/loops/svg?seed=aurora');
         });
 
+        it('tints the generated avatar with the picked colour', async () => {
+            const created = await service.create(owner, {
+                name: 'Acme',
+                avatarSeed: 'aurora',
+                avatarColor: 'blue',
+            } as any);
+
+            expect(created.avatar).toContain(
+                '/loops/svg?seed=aurora&scale=1.4&backgroundColor=dbeafe'
+            );
+        });
+
         it('falls back to a generated avatar from the slug', async () => {
             const created = await service.create(owner, {
                 name: 'Acme',
@@ -504,6 +516,53 @@ describe('WorkspaceOwnerService', () => {
             });
 
             expect(updated.avatar).toContain('/loops/svg?seed=aurora');
+        });
+
+        it('replaces the avatar with the picked preset and colour', async () => {
+            const updated = await service.update(current(), {
+                name: 'Old',
+                slug: 'Old-Slug',
+                avatarSeed: 'aurora',
+                avatarColor: 'blue',
+            } as any);
+
+            expect(updated.avatar).toContain(
+                '/loops/svg?seed=aurora&scale=1.4&backgroundColor=dbeafe'
+            );
+        });
+
+        it('recolours the current generated avatar when only a colour is sent', async () => {
+            const updated = await service.update(
+                {
+                    id: 'ws-1',
+                    name: 'Old',
+                    slug: 'Old-Slug',
+                    avatar: 'https://api.dicebear.com/10.x/loops/svg?seed=coral&scale=1.4',
+                } as any,
+                {
+                    name: 'Old',
+                    slug: 'Old-Slug',
+                    avatarColor: 'green',
+                } as any
+            );
+
+            expect(updated.avatar).toContain(
+                'seed=coral&scale=1.4&backgroundColor=d1fae5'
+            );
+        });
+
+        it('leaves an uploaded avatar alone when only a colour is sent', async () => {
+            const updated = await service.update(
+                {
+                    id: 'ws-1',
+                    name: 'Old',
+                    slug: 'Old-Slug',
+                    avatar: 'https://cdn.example.com/current.png',
+                } as any,
+                { name: 'Old', slug: 'Old-Slug', avatarColor: 'green' } as any
+            );
+
+            expect(updated.avatar).toBe('https://cdn.example.com/current.png');
         });
 
         it('lets an uploaded image win over a preset', async () => {

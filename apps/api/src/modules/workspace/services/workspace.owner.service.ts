@@ -390,7 +390,7 @@ export class WorkspaceOwnerService implements IWorkspaceOwnerService {
         options?: IDatabaseCreateOptions,
         language?: string
     ): Promise<WorkspaceEntity> {
-        const { name, image, avatarSeed, slug } = data;
+        const { name, image, avatarSeed, avatarColor, slug } = data;
         const em = options?.em || this.em;
 
         const entity = new WorkspaceEntity();
@@ -407,7 +407,8 @@ export class WorkspaceOwnerService implements IWorkspaceOwnerService {
         entity.avatar =
             image ||
             this.helperAvatarService.generateWorkspaceAvatar(
-                avatarSeed || entity.slug
+                avatarSeed || entity.slug,
+                avatarColor
             );
         entity.owner = em.getReference(UserEntity, owner.id);
         entity.invitationCode = this.helperStringService.random(
@@ -703,7 +704,7 @@ export class WorkspaceOwnerService implements IWorkspaceOwnerService {
         data: WorkSpaceUpdateRequestDto,
         options?: IDatabaseUpdateOptions
     ) {
-        const { name, image, avatarSeed, slug } = data;
+        const { name, image, avatarSeed, avatarColor, slug } = data;
         // The current slug may carry capitals from before slugs were
         // lowercased; only a changed slug has to be slug-safe.
         if (slug !== workspace.slug && !WORKSPACE_SLUG_PATTERN.test(slug)) {
@@ -714,11 +715,20 @@ export class WorkspaceOwnerService implements IWorkspaceOwnerService {
         }
         workspace.name = name;
         // Keep the current avatar unless a new image was uploaded or a
-        // different preset was picked.
+        // different preset or colour was picked. A colour alone recolours the
+        // current generated avatar, and does nothing to an uploaded one.
+        const seed =
+            avatarSeed ||
+            (avatarColor
+                ? this.helperAvatarService.workspaceAvatarSeed(workspace.avatar)
+                : undefined);
         workspace.avatar =
             image ||
-            (avatarSeed
-                ? this.helperAvatarService.generateWorkspaceAvatar(avatarSeed)
+            (seed
+                ? this.helperAvatarService.generateWorkspaceAvatar(
+                      seed,
+                      avatarColor
+                  )
                 : workspace.avatar);
         workspace.slug = slug;
         return this.workSpaceRepository.updateEntity(
