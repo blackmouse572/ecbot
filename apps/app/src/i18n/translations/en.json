@@ -275,12 +275,11 @@
         "title": "Getting started",
         "description": "Create new account on platform",
         "fields": {
-          "name": "Full Name",
           "email": "Email",
           "password": "Password",
           "confirm-password": "Confirm Password",
           "country": "Country",
-          "acceptTerms": "I agree to the <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>"
+          "acceptTerms": "By creating an account, you agree to the <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
         },
         "actions": {
           "registerButton": "Create new account",
@@ -295,8 +294,7 @@
           "invalidForm": "Some details are missing or invalid. Check the form and try again.",
           "emailExists": "Email already registered. Please sign in.",
           "passwordMismatch": "Passwords do not match.",
-          "signUpFailed": "Registration failed. Please try again.",
-          "acceptTermsRequired": "Please agree to the Terms of Service and Privacy Policy to continue."
+          "signUpFailed": "Registration failed. Please try again."
         },
         "success": {
           "message": "Account created. Enter the code we emailed you."

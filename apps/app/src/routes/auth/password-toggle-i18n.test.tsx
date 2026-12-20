@@ -30,14 +30,12 @@ describe("auth form password toggles", () => {
         countries={[]}
         messages={{
           emailPlaceholder: "Email",
-          namePlaceholder: "Name",
           countryPlaceholder: "Country",
           passwordPlaceholder: "Password",
           confirmPassword: {
             placeholder: "Confirm password",
             error: { notMatchPassword: "Passwords do not match" },
           },
-          acceptTerms: { label: "I agree", required: "Please agree" },
         }}
         onSubmit={async () => {}}
       />,

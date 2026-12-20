@@ -4,14 +4,12 @@ import { describe, expect, it } from "vitest";
 
 const MESSAGES = {
   emailPlaceholder: "Email",
-  namePlaceholder: "Name",
   countryPlaceholder: "Country",
   passwordPlaceholder: "Password",
   confirmPassword: {
     placeholder: "Confirm password",
     error: { notMatchPassword: "Passwords do not match" },
   },
-  acceptTerms: { label: "I agree", required: "Please agree" },
 };
 
 // Referrals are not live yet (#AUTH-C14): sign-up shows no referral code
