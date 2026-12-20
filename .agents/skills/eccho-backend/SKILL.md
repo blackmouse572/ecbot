@@ -144,30 +144,30 @@ Use Cloud Tasks (`CloudTasksQueueClient.enqueue`) with a `.task` controller; the
 
 Read the matching guide in `apps/api/docs/` before writing code for that area.
 
-| Task / area                                            | Doc                                                         |
-| ------------------------------------------------------ | ----------------------------------------------------------- |
-| Project layout, module philosophy                      | `structure.md`                                              |
-| Local / Docker setup                                   | `installation.md`                                           |
-| Login, JWT, API keys, social auth, sessions            | `authentication.md`                                         |
-| Roles (RBAC), CASL policies, route protection          | `authorization.md`                                          |
-| Repositories, entities, EntityManager                  | `database.md`                                               |
-| Creating / running migrations                          | `migration.md` (Mongoose history: `migration-mikro-orm.md`) |
-| Seeders                                                | `seeding.md`                                                |
-| Typed config & env vars                                | `config-and-environment.md`                                 |
-| Exceptions and error shape                             | `error-handling.md`                                         |
-| Request body DTO validation                            | `request-validation.md`                                     |
-| `@Response` envelope & serialization DTOs              | `response.md`                                               |
-| OpenAPI `Doc*` decorators                              | `api-documentation.md`                                      |
-| List endpoints: paging, sort, search, filters          | `pagination.md`                                             |
-| Upload / download / S3, Excel export                   | `file.md`                                                   |
-| Middleware pipeline                                    | `middleware.md`                                             |
-| i18n / `MessageService`                                | `internationalization.md`                                   |
-| Pino logging                                           | `logger.md`                                                 |
-| App settings module                                    | `setting.md`                                                |
-| Background jobs, Cloud Tasks                           | `background-processing.md`                                  |
-| Activity / audit logging, password history             | `audit.md`                                                  |
-| Third-party integrations                               | `third-party-integration.md`                                |
-| Workspace scoping                                      | `workspace.md`                                              |
-| Chat channels (Messenger, Zalo, TikTok, ...)           | `platforms.md` + the `eccho-platform-adapters` skill        |
-| Agent archetypes, templates, modular `AGENT.md` prompt | `apps/ai/README.md` § "Agent archetypes & modular prompt"   |
-| Unit testing (Jest)                                    | `test.md`                                                   |
+| Task / area                                           | Doc                                                                                                                                      |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Project layout, module philosophy                     | `structure.md`                                                                                                                           |
+| Local / Docker setup                                  | `installation.md`                                                                                                                        |
+| Login, JWT, API keys, social auth, sessions           | `authentication.md`                                                                                                                      |
+| Roles (RBAC), CASL policies, route protection         | `authorization.md`                                                                                                                       |
+| Repositories, entities, EntityManager                 | `database.md`                                                                                                                            |
+| Creating / running migrations                         | `migration.md` (Mongoose history: `migration-mikro-orm.md`)                                                                              |
+| Seeders                                               | `seeding.md`                                                                                                                             |
+| Typed config & env vars                               | `config-and-environment.md`                                                                                                              |
+| Exceptions and error shape                            | `error-handling.md`                                                                                                                      |
+| Request body DTO validation                           | `request-validation.md`                                                                                                                  |
+| `@Response` envelope & serialization DTOs             | `response.md`                                                                                                                            |
+| OpenAPI `Doc*` decorators                             | `api-documentation.md`                                                                                                                   |
+| List endpoints: paging, sort, search, filters         | `pagination.md`                                                                                                                          |
+| Upload / download / S3, Excel export                  | `file.md`                                                                                                                                |
+| Middleware pipeline                                   | `middleware.md`                                                                                                                          |
+| i18n / `MessageService`                               | `internationalization.md`                                                                                                                |
+| Pino logging                                          | `logger.md`                                                                                                                              |
+| App settings module                                   | `setting.md`                                                                                                                             |
+| Background jobs, Cloud Tasks                          | `background-processing.md`                                                                                                               |
+| Activity / audit logging, password history            | `audit.md`                                                                                                                               |
+| Third-party integrations                              | `third-party-integration.md`                                                                                                             |
+| Workspace scoping                                     | `workspace.md`                                                                                                                           |
+| Chat channels (Messenger, Zalo, TikTok, ...)          | `platforms.md` + the `eccho-platform-adapters` skill                                                                                     |
+| Agent profile, business-type presets, compiled prompt | `docs/adr/0017-agent-profile-compiled-prompt.md`, `packages/agent-blueprint/src/compile-prompt.ts`, `apps/ai/README.md` § "Agent prompt" |
+| Unit testing (Jest)                                   | `test.md`                                                                                                                                |
