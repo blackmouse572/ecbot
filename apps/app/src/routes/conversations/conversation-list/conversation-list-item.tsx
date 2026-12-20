@@ -1,6 +1,6 @@
 import { Avatar, Text, Tooltip, clx } from "@medusajs/ui";
 import { Link as LinkIcon } from "@medusajs/icons";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { ConversationGetResponseDto } from "@/hooks/api/conversations";
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
@@ -55,7 +55,9 @@ export const ConversationListItem = ({
 }: Props) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const { search } = useLocation();
   const { workspaceSlug } = useWorkspaceParams();
+  const conversationPath = `${basePath}/${conversation.id}${search}`;
   const senderName = senderLabel(conversation as A, t);
   const senderAvatar = (conversation as A).senderAvatar as string | undefined;
   const account = conversation.account as A;
@@ -72,10 +74,9 @@ export const ConversationListItem = ({
     <div
       role="link"
       tabIndex={0}
-      onClick={() => navigate(`${basePath}/${conversation.id}`)}
+      onClick={() => navigate(conversationPath)}
       onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ")
-          navigate(`${basePath}/${conversation.id}`);
+        if (e.key === "Enter" || e.key === " ") navigate(conversationPath);
       }}
       className={clx(
         "border-ui-border-base flex items-start gap-x-3 border-b px-4 py-3.5 transition-colors",
