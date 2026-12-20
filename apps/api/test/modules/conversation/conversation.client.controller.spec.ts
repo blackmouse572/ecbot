@@ -324,6 +324,7 @@ describe('ConversationClientController', () => {
             { status: 'RESOLVED', reason: 'done' },
             ['conv-1', 'RESOLVED', 'done'],
             'conversation_resolved',
+            { status: 'RESOLVED' },
         ],
         [
             'updateBot',
@@ -331,6 +332,7 @@ describe('ConversationClientController', () => {
             { botEnabled: false, reason: 'mine' },
             ['conv-1', false, 'mine'],
             'conversation_takeover',
+            { botEnabled: false },
         ],
         [
             'updateTimezone',
@@ -338,52 +340,69 @@ describe('ConversationClientController', () => {
             { timezone: 'America/New_York' },
             ['conv-1', 'America/New_York'],
             'update',
+            { timezone: 'America/New_York' },
         ],
-    ] as const)('%s', (handler, serviceMethod, dto, serviceArgs, action) => {
-        it('changes a conversation in the credential workspace and logs it', async () => {
-            const conversation = { id: 'conv-1', senderId: 'sender-1' };
-            mockConversationService.findOneByIdInWorkspace.mockResolvedValue(
-                conversation
-            );
-            mockConversationService[serviceMethod].mockResolvedValue({
-                id: 'conv-1',
+    ] as const)(
+        '%s',
+        (handler, serviceMethod, dto, serviceArgs, action, patch) => {
+            it('changes a conversation in the credential workspace and logs it', async () => {
+                const conversation = {
+                    id: 'conv-1',
+                    senderId: 'sender-1',
+                    status: 'OPEN',
+                    botEnabled: true,
+                };
+                mockConversationService.findOneByIdInWorkspace.mockResolvedValue(
+                    conversation
+                );
+                // Like the real service: the ORM changes this same entity.
+                mockConversationService[serviceMethod].mockImplementation(
+                    async () => Object.assign(conversation, patch)
+                );
+                mockConversationService.mapGet.mockReturnValue({
+                    id: 'conv-1',
+                });
+
+                const result = await controller[handler](
+                    workspace,
+                    credential,
+                    'conv-1',
+                    dto as any
+                );
+
+                expect(
+                    mockConversationService.findOneByIdInWorkspace
+                ).toHaveBeenCalledWith('conv-1', 'workspace-1');
+                expect(
+                    mockConversationService[serviceMethod]
+                ).toHaveBeenCalledWith(...serviceArgs);
+                expect(
+                    mockActivityService.createByUserWithWorkspace
+                ).toHaveBeenCalledWith(credential.createdBy, workspace, {
+                    action,
+                    subject: ENUM_POLICY_SUBJECT.CONVERSATION,
+                    metadata: { id: 'conv-1', name: 'sender-1' },
+                });
+                expect(result).toEqual({ data: { id: 'conv-1' } });
             });
-            mockConversationService.mapGet.mockReturnValue({ id: 'conv-1' });
 
-            const result = await controller[handler](
-                workspace,
-                credential,
-                'conv-1',
-                dto as any
-            );
+            it('404s a conversation outside the credential workspace', async () => {
+                mockConversationService.findOneByIdInWorkspace.mockResolvedValue(
+                    null
+                );
 
-            expect(
-                mockConversationService.findOneByIdInWorkspace
-            ).toHaveBeenCalledWith('conv-1', 'workspace-1');
-            expect(mockConversationService[serviceMethod]).toHaveBeenCalledWith(
-                ...serviceArgs
-            );
-            expect(
-                mockActivityService.createByUserWithWorkspace
-            ).toHaveBeenCalledWith(credential.createdBy, workspace, {
-                action,
-                subject: ENUM_POLICY_SUBJECT.CONVERSATION,
-                metadata: { id: 'conv-1', name: 'sender-1' },
+                await expect(
+                    controller[handler](
+                        workspace,
+                        credential,
+                        'other',
+                        dto as any
+                    )
+                ).rejects.toBeInstanceOf(NotFoundException);
+                expect(
+                    mockConversationService[serviceMethod]
+                ).not.toHaveBeenCalled();
             });
-            expect(result).toEqual({ data: { id: 'conv-1' } });
-        });
-
-        it('404s a conversation outside the credential workspace', async () => {
-            mockConversationService.findOneByIdInWorkspace.mockResolvedValue(
-                null
-            );
-
-            await expect(
-                controller[handler](workspace, credential, 'other', dto as any)
-            ).rejects.toBeInstanceOf(NotFoundException);
-            expect(
-                mockConversationService[serviceMethod]
-            ).not.toHaveBeenCalled();
-        });
-    });
+        }
+    );
 });
