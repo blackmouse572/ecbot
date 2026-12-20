@@ -196,7 +196,7 @@
         "title": "Notifications",
         "empty": "You're all caught up",
         "markAllAsRead": "Mark all as read",
-        "emptyHint": "New updates from your workspaces show up here, like a customer who needs a person or a new join request.",
+        "emptyHint": "New updates from your workspaces show up here.",
         "unreadLabel": "Notifications, {{count}} unread",
         "newMany": "{{count}} new notifications",
         "view": "View"
@@ -2224,6 +2224,7 @@
     "prev": "Previous",
     "next": "Next",
     "noRecordsTitle": "No Records Found",
+    "noRecordsMessage": "There is nothing to show here yet.",
     "search": "Search",
     "ascending": "Ascending",
     "descending": "Descending",
