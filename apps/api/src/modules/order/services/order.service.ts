@@ -131,8 +131,8 @@ export class OrderService {
             orderedAt: input.orderedAt ?? new Date(),
             note: input.note,
             conversationId: input.conversationId,
-            phone: this.trimmed(input.phone),
-            address: this.trimmed(input.address),
+            phone: this.trimmed(input.phone) ?? undefined,
+            address: this.trimmed(input.address) ?? undefined,
             items: input.items.map(item => ({
                 name: item.name,
                 productGroup: (item.productGroupId ?? undefined) as any,
@@ -303,7 +303,7 @@ export class OrderService {
             );
         }
         if (input.orderedAt !== undefined) order.orderedAt = input.orderedAt;
-        if (input.note !== undefined) order.note = input.note ?? undefined;
+        if (input.note !== undefined) order.note = this.trimmed(input.note);
         if (input.phone !== undefined) order.phone = this.trimmed(input.phone);
         if (input.address !== undefined) {
             order.address = this.trimmed(input.address);
@@ -515,7 +515,9 @@ export class OrderService {
         });
     }
 
-    private trimmed(value: string | null | undefined): string | undefined {
-        return value?.trim() || undefined;
+    // null, not undefined: MikroORM leaves an undefined property out of the
+    // UPDATE, so a cleared field would keep its old value.
+    private trimmed(value: string | null | undefined): string | null {
+        return value?.trim() || null;
     }
 }

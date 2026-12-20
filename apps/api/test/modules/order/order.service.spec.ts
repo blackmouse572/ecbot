@@ -326,7 +326,7 @@ describe('OrderService', () => {
                 ENUM_ORDER_DELIVERY_STATUS.DELIVERED
             );
             expect(saved.phone).toBe('0909111222');
-            expect(saved.address).toBeUndefined();
+            expect(saved.address).toBeNull();
         });
 
         it('replaces items and recomputes the total', async () => {

@@ -63,10 +63,9 @@ export class OrderSettingsService {
     }
 
     private find(workspaceId: string): Promise<OrderSettingsEntity | null> {
-        return this.repository.findOne({
-            workspace: workspaceId,
-            deletedAt: null,
-        });
+        // No deletedAt filter: the unique index and the code counter's
+        // upsert see every row, so this must too.
+        return this.repository.findOne({ workspace: workspaceId });
     }
 
     private map(

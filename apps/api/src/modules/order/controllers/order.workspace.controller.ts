@@ -9,10 +9,10 @@ import {
     AuthJwtAccessProtected,
     AuthJwtPayload,
 } from '@app/modules/auth/decorators/auth.jwt.decorator';
+import { ENUM_POLICY_SUBJECT } from '@app/modules/policy/enums/policy.enum';
 import { UserProtected } from '@app/modules/user/decorators/user.decorator';
 import { UserParsePipe } from '@app/modules/user/pipes/user.parse.pipe';
 import { UserEntity } from '@app/modules/user/repository/entities/user.entity';
-import { ENUM_POLICY_SUBJECT } from '@app/modules/policy/enums/policy.enum';
 import {
     WorkspacePayload,
     WorkspaceScopedProtected,

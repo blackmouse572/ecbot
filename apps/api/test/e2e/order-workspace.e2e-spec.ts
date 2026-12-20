@@ -389,6 +389,24 @@ describe('E2E — workspace orders and product groups', () => {
             .send({ deliveryStatus: 'DELIVERED' });
         expect(delivered.body.data.deliveryStatus).toBe('DELIVERED');
 
+        const cleared = await http(ctx.app)
+            .patch(`${ordersUrl()}/${id}`)
+            .set(...auth(ownerToken))
+            .send({ address: null });
+        expect(cleared.status).toBe(200);
+        const reread = await http(ctx.app)
+            .get(`${ordersUrl()}/${id}`)
+            .set(...auth(ownerToken));
+        expect(reread.body.data).toMatchObject({
+            address: null,
+            phone: '0911222333',
+        });
+        const em = ctx.app.get(EntityManager).fork();
+        const row = await em
+            .getConnection()
+            .execute('select address, phone from orders where id = ?', [id]);
+        expect(row[0]).toEqual({ address: null, phone: '0911222333' });
+
         const ids = async (query: Record<string, string>) => {
             const res = await http(ctx.app)
                 .get(ordersUrl())

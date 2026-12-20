@@ -62,7 +62,7 @@ export class OrderEntity extends DatabaseEntityBase {
     confirmedAt?: Date;
 
     @Property({ type: 'text', nullable: true })
-    note?: string;
+    note?: string | null;
 
     // The conversation the bot drafted the order in, for the "vì sao" link.
     @Property({ type: 'uuid', nullable: true })
@@ -71,10 +71,10 @@ export class OrderEntity extends DatabaseEntityBase {
     // Where and who to deliver to, as the customer gave it for this order.
     // The customer's own phone stays on the customer.
     @Property({ type: 'varchar', length: 32, nullable: true })
-    phone?: string;
+    phone?: string | null;
 
     @Property({ type: 'text', nullable: true })
-    address?: string;
+    address?: string | null;
 
     @Enum({
         items: () => ENUM_ORDER_DELIVERY_STATUS,
