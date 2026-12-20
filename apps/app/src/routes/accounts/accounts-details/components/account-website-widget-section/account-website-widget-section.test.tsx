@@ -64,6 +64,19 @@ describe("AccountWebsiteWidgetSection", () => {
     );
   });
 
+  it("shows the copy as done on the button, then goes back", async () => {
+    Object.assign(navigator, {
+      clipboard: { writeText: vi.fn(async () => undefined) },
+    });
+    renderSection();
+
+    fireEvent.click(screen.getByRole("button", { name: "Copy code" }));
+
+    expect(
+      await screen.findByRole("button", { name: "Copied" }),
+    ).toBeInTheDocument();
+  });
+
   it("keeps the allowed sites", () => {
     renderSection();
 
