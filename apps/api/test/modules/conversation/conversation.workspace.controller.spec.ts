@@ -1010,6 +1010,51 @@ describe('ConversationWorkspaceController', () => {
         });
     });
 
+    describe('activity action', () => {
+        // The ORM changes the loaded entity in place, so the controller must
+        // read the old value before the service runs.
+        it.each([
+            [
+                'updateStatus',
+                'updateStatus',
+                { status: ENUM_CONVERSATION_STATUS.RESOLVED },
+                'conversation_resolved',
+            ],
+            [
+                'updateBot',
+                'setBotEnabled',
+                { botEnabled: false },
+                'conversation_takeover',
+            ],
+        ] as const)(
+            '%s logs the change, not a plain update',
+            async (handler, serviceMethod, dto, action) => {
+                const conversation = { ...mockConversation };
+                mockConversationService.findOneByIdInWorkspace.mockResolvedValue(
+                    conversation
+                );
+                mockConversationService[serviceMethod].mockImplementation(
+                    async () => Object.assign(conversation, dto)
+                );
+
+                await controller[handler](
+                    workspace,
+                    'conv-1',
+                    dto as any,
+                    user
+                );
+
+                expect(
+                    mockActivityService.createByUserWithWorkspace
+                ).toHaveBeenCalledWith(
+                    user,
+                    workspace,
+                    expect.objectContaining({ action })
+                );
+            }
+        );
+    });
+
     describe('updateTimezone', () => {
         it('sets the timezone, or clears it with null', async () => {
             mockConversationService.findOneByIdInWorkspace.mockResolvedValue(

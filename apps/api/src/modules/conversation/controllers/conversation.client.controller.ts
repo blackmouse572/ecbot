@@ -302,6 +302,9 @@ export class ConversationClientController {
     ): Promise<IResponse<ConversationGetResponseDto>> {
         const conversation = await this.findConversationOrFail(workspace, id);
 
+        // Read before the update: the service changes this same entity
+        // (identity map), so afterwards it already holds the new value.
+        const statusBefore = conversation.status;
         const updated = await this.conversationService.updateStatus(
             id,
             dto.status,
@@ -311,7 +314,7 @@ export class ConversationClientController {
             workspace,
             credential,
             conversation,
-            statusActivityAction(conversation.status, dto.status)
+            statusActivityAction(statusBefore, dto.status)
         );
 
         return { data: this.conversationService.mapGet(updated) };
@@ -332,6 +335,9 @@ export class ConversationClientController {
     ): Promise<IResponse<ConversationGetResponseDto>> {
         const conversation = await this.findConversationOrFail(workspace, id);
 
+        // Read before the update: the service changes this same entity
+        // (identity map), so afterwards it already holds the new value.
+        const botBefore = conversation.botEnabled;
         const updated = await this.conversationService.setBotEnabled(
             id,
             dto.botEnabled,
@@ -341,7 +347,7 @@ export class ConversationClientController {
             workspace,
             credential,
             conversation,
-            botActivityAction(conversation.botEnabled, dto.botEnabled)
+            botActivityAction(botBefore, dto.botEnabled)
         );
 
         return { data: this.conversationService.mapGet(updated) };
