@@ -143,7 +143,7 @@ export function ActivityItemDefault({ item }: Props) {
   return (
     <ActivityItem>
       <ActivityItem.ByAvatar
-        src={(item.by as A)?.photo?.url}
+        src={item.by?.avatar}
         fallback={getAvatarFallback(item.by?.name ?? t("activities.bot"))}
       />
       <ActivityItem.Body>
