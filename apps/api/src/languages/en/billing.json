@@ -52,6 +52,22 @@
         "providerRequestFailed": "The payment provider refused the request. Nothing was changed.",
         "subscriptionNotSelfServe": "This change is not available on your current plan. Contact us and we will help.",
         "subscriptionNotPastDue": "This subscription has no payment to fix.",
-        "invoiceNotAvailable": "This payment has no invoice to download."
+        "invoiceNotAvailable": "This payment has no invoice to download.",
+        "promoCodeInvalid": "This code is not valid or has expired.",
+        "promoCodeAlreadyRedeemed": "This workspace already used this code.",
+        "promoCodeUsedUp": "This code has been used up.",
+        "promoCodeExist": "This code already exists.",
+        "promoCodeNotFound": "Promo code not found."
+    },
+    "code": {
+        "redeem": "Code redeemed. The tokens were added to your workspace."
+    },
+    "promoCode": {
+        "list": "Promo codes listed.",
+        "get": "Promo code loaded.",
+        "create": "Promo code created.",
+        "update": "Promo code updated.",
+        "redemptions": "Promo code uses listed.",
+        "batchStatus": "Promo codes updated."
     }
 }
