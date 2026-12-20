@@ -24,7 +24,7 @@ Rewrite unclear interface text so the user knows what happened, what matters, an
 
 ### Actions and navigation
 
-A button names the verb and object when the outcome isn't obvious ("Tạo trợ lý", not "OK"). Labels describe what happens, not the gesture. One concept keeps one noun and one verb across the product.
+A button names the verb and object when the outcome isn't obvious ("Tạo Agent", not "OK"). Labels describe what happens, not the gesture. One concept keeps one noun and one verb across the product.
 
 Destructive actions name the object and the consequence. Prefer undo over confirmation when recovery is safe (DESIGN.md "Errors and recovery"). When a confirmation is needed, name the action in both the message and the button, never "Có / Không" or "OK".
 
@@ -38,7 +38,7 @@ An actionable error answers: what failed, why (when known and useful), and how t
 
 ### Loading, empty and success states
 
-Loading text names the real operation and is honest about a long wait; never invent progress. An empty state tells apart first use, no results, active filters, no permission and failure, and offers the next useful action (`NoRecords` with one action). Success confirms the outcome in the past tense ("Đã tạo trợ lý") and mentions what comes next only when it changes what the user should do.
+Loading text names the real operation and is honest about a long wait; never invent progress. An empty state tells apart first use, no results, active filters, no permission and failure, and offers the next useful action (`NoRecords` with one action). Success confirms the outcome in the past tense ("Đã tạo Agent") and mentions what comes next only when it changes what the user should do.
 
 ### Help text
 
