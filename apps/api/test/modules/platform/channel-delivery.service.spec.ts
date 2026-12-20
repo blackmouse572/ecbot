@@ -213,7 +213,7 @@ describe('ChannelDeliveryService late outcomes (API channel callback)', () => {
         ).rejects.toBe(err);
 
         expect(Sentry.captureMessage).toHaveBeenCalledWith(
-            'Send failed: THREADS_ACCOUNT',
+            'Send failed: THREADS_ACCOUNT: x',
             expect.objectContaining({
                 fingerprint: ['channel-send-failure', 'THREADS_ACCOUNT'],
             })

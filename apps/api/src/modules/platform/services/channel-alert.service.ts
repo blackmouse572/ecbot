@@ -19,6 +19,7 @@ import {
     CHANNEL_ALERT_REMIND_SECONDS,
     CHANNEL_HEALTH_KEY_PREFIX,
     CHANNEL_LAST_ERROR_MAX_LENGTH,
+    SENTRY_TITLE_DETAIL_MAX_LENGTH,
     ENUM_CHANNEL_ALERT,
 } from '../constants/channel-health.constant';
 import { channelAlertRecipients } from '../utils/channel-alert-recipients.util';
@@ -79,7 +80,15 @@ export class ChannelAlertService {
         );
         if (!fresh) return;
 
-        Sentry.captureMessage(`Channel ${kind}: ${account.type}`, {
+        const workspaceName = await this.workspaceName(account);
+        // The issue list shows only the title: say which channel, which
+        // workspace and why. The fingerprint still groups by platform.
+        const title = [
+            `Channel ${kind}: ${account.type} "${account.name}"`,
+            workspaceName ? ` (${workspaceName})` : '',
+            `: ${detail.slice(0, SENTRY_TITLE_DETAIL_MAX_LENGTH)}`,
+        ].join('');
+        Sentry.captureMessage(title, {
             level: 'warning',
             // One Sentry issue per platform and kind: many workspaces in the
             // same issue at once reads as that platform being down.
@@ -89,6 +98,8 @@ export class ChannelAlertService {
                 account_type: account.type,
                 account_id: account.id,
                 workspace_id: this.workspaceId(account),
+                account_name: account.name,
+                ...(workspaceName && { workspace_name: workspaceName }),
             },
             extra: { lastSendError: detail },
         });
@@ -123,6 +134,21 @@ export class ChannelAlertService {
     private workspaceId(account: AccountEntity): string {
         const ws: any = account.workspace;
         return typeof ws === 'string' ? ws : ws?.id;
+    }
+
+    // Only for the Sentry title: a failed lookup must not drop the alert.
+    private async workspaceName(
+        account: AccountEntity
+    ): Promise<string | undefined> {
+        try {
+            const workspace =
+                await this.workspaceRepository.findOneById<WorkspaceEntity>(
+                    this.workspaceId(account)
+                );
+            return workspace?.name;
+        } catch {
+            return undefined;
+        }
     }
 
     private async notify(

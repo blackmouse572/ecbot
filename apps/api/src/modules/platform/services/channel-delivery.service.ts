@@ -13,6 +13,7 @@ import {
     ENUM_CHANNEL_ALERT,
     ENUM_SEND_FAILURE,
     SEND_RETRY_DELAYS_MS,
+    SENTRY_TITLE_DETAIL_MAX_LENGTH,
 } from '../constants/channel-health.constant';
 import {
     ISendGuard,
@@ -158,7 +159,11 @@ export class ChannelDeliveryService implements ISendGuard, OnModuleInit {
             captureProviderFailure(failure, { route: `send ${account.type}` });
             return;
         }
-        Sentry.captureMessage(`Send failed: ${account.type}`, {
+        const detail = describeSendError(err).slice(
+            0,
+            SENTRY_TITLE_DETAIL_MAX_LENGTH
+        );
+        Sentry.captureMessage(`Send failed: ${account.type}: ${detail}`, {
             level: 'warning',
             fingerprint: ['channel-send-failure', account.type],
             tags: { account_type: account.type, account_id: account.id },

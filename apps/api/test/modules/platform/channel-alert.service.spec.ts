@@ -135,6 +135,54 @@ describe('ChannelAlertService', () => {
         );
     });
 
+    // The issue list shows only the title, so it must say which channel,
+    // which workspace and why, without opening the event.
+    it('names the channel, the workspace and the cause in the Sentry title', async () => {
+        const s = makeService();
+        s.workspaceRepository.findOneById.mockResolvedValue({
+            slug: 'shop',
+            name: 'Cửa hàng A',
+            owner,
+        } as any);
+
+        await s.service.open(
+            account(),
+            ENUM_CHANNEL_ALERT.SEND_FAILING,
+            new Error('API channel callback responded with status 429')
+        );
+
+        expect(Sentry.captureMessage).toHaveBeenCalledWith(
+            'Channel send_failing: FACEBOOK_PAGE "Shop Page" (Cửa hàng A): API channel callback responded with status 429',
+            expect.objectContaining({
+                fingerprint: ['channel-alert', 'FACEBOOK_PAGE', 'send_failing'],
+                tags: expect.objectContaining({
+                    account_id: 'acc-1',
+                    workspace_id: 'ws-1',
+                    account_name: 'Shop Page',
+                    workspace_name: 'Cửa hàng A',
+                }),
+            })
+        );
+    });
+
+    it('keeps the alert when the workspace name cannot be read', async () => {
+        const s = makeService();
+        s.workspaceRepository.findOneById.mockRejectedValueOnce(
+            new Error('db down')
+        );
+
+        await s.service.open(
+            account(),
+            ENUM_CHANNEL_ALERT.SEND_FAILING,
+            new Error('HTTP 500')
+        );
+
+        expect(Sentry.captureMessage).toHaveBeenCalledWith(
+            'Channel send_failing: FACEBOOK_PAGE "Shop Page": HTTP 500',
+            expect.anything()
+        );
+    });
+
     it('an email that fails to queue does not stop the other alerts', async () => {
         const s = makeService();
         s.cloudTasksClient.enqueue.mockRejectedValueOnce(
