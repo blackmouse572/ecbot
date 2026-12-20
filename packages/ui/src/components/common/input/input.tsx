@@ -16,7 +16,7 @@ const Input = (props: InputProps) => {
       />
       {errorMessage && (
         <p
-          className="text-red-500 italic text-xs"
+          className="mt-1 text-red-500 italic text-xs"
           style={{
             color: "rgba(225, 29, 72, 1)",
           }}
