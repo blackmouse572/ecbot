@@ -11,7 +11,11 @@ import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
 import { DatabaseEntityBase } from 'src/common/database/bases/database.entity';
 import { UserEntity } from 'src/modules/user/repository/entities/user.entity';
 import { WORKSPACE_INVITATION_CODE_LENGTH } from '../../constants/workspace.constant';
-import { ENUM_WORKSPACE_STATUS } from '../../enums/workspace.enum';
+import {
+    ENUM_WORKSPACE_ACQUISITION_SOURCE,
+    ENUM_WORKSPACE_STATUS,
+    ENUM_WORKSPACE_TEAM_SIZE,
+} from '../../enums/workspace.enum';
 
 export const WorkspaceTableName = 'workspaces';
 
@@ -63,4 +67,12 @@ export class WorkspaceEntity extends DatabaseEntityBase {
 
     @Property({ type: 'timestamptz', nullable: true })
     lowBalanceNotifiedAt?: Date;
+
+    /** Sign-up answer: how many people reply to customers. */
+    @Enum({ items: () => ENUM_WORKSPACE_TEAM_SIZE, nullable: true })
+    teamSize?: ENUM_WORKSPACE_TEAM_SIZE | null;
+
+    /** Sign-up answer: where the owner heard about Ecbot. */
+    @Enum({ items: () => ENUM_WORKSPACE_ACQUISITION_SOURCE, nullable: true })
+    acquisitionSource?: ENUM_WORKSPACE_ACQUISITION_SOURCE | null;
 }
