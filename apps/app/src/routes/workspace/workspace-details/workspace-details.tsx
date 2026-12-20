@@ -93,7 +93,9 @@ export const WorkspaceDetails = () => {
                     {workspace.name}
                   </Heading>
                 </div>
-                <Badge size="small">/{workspace.slug}</Badge>
+                <Badge size="small" className="w-fit">
+                  /{workspace.slug}
+                </Badge>
               </div>
             </div>
 
