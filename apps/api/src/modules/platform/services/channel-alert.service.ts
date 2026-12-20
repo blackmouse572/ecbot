@@ -80,7 +80,8 @@ export class ChannelAlertService {
         );
         if (!fresh) return;
 
-        const workspaceName = await this.workspaceName(account);
+        const workspace = await this.findWorkspace(account);
+        const workspaceName = workspace?.name;
         // The issue list shows only the title: say which channel, which
         // workspace and why. The fingerprint still groups by platform.
         const title = [
@@ -106,7 +107,7 @@ export class ChannelAlertService {
         this.logger.warn(
             `channel alert ${kind} account=${account.id} type=${account.type}: ${detail}`
         );
-        await this.notify(account, kind);
+        await this.notify(account, kind, workspace);
     }
 
     async recovered(account: AccountEntity): Promise<void> {
@@ -136,16 +137,18 @@ export class ChannelAlertService {
         return typeof ws === 'string' ? ws : ws?.id;
     }
 
-    // Only for the Sentry title: a failed lookup must not drop the alert.
-    private async workspaceName(
+    // Read once for the Sentry title and the notice; a failed read must not
+    // drop the alert.
+    private async findWorkspace(
         account: AccountEntity
-    ): Promise<string | undefined> {
+    ): Promise<WorkspaceEntity | undefined> {
         try {
-            const workspace =
-                await this.workspaceRepository.findOneById<WorkspaceEntity>(
-                    this.workspaceId(account)
-                );
-            return workspace?.name;
+            return (
+                (await this.workspaceRepository.findOneById<WorkspaceEntity>(
+                    this.workspaceId(account),
+                    { populate: ['owner'] }
+                )) ?? undefined
+            );
         } catch {
             return undefined;
         }
@@ -153,13 +156,16 @@ export class ChannelAlertService {
 
     private async notify(
         account: AccountEntity,
-        kind: ENUM_CHANNEL_ALERT
+        kind: ENUM_CHANNEL_ALERT,
+        known?: WorkspaceEntity
     ): Promise<void> {
         const workspaceId = this.workspaceId(account);
         const [workspace, members] = await Promise.all([
-            this.workspaceRepository.findOneById<WorkspaceEntity>(workspaceId, {
-                populate: ['owner'],
-            }),
+            known ??
+                this.workspaceRepository.findOneById<WorkspaceEntity>(
+                    workspaceId,
+                    { populate: ['owner'] }
+                ),
             this.workspaceMemberRepository.findActiveByWorkspace(workspaceId),
         ]);
         if (!workspace) return;

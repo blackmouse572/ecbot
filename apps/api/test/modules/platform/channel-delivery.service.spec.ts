@@ -220,6 +220,26 @@ describe('ChannelDeliveryService late outcomes (API channel callback)', () => {
         );
     });
 
+    it('cuts a long cause in the fallback Sentry title', async () => {
+        (Sentry.captureMessage as jest.Mock).mockClear();
+        const { service } = makeService();
+        const err = new HttpException(
+            {
+                upstreamStatus: 400,
+                platformError: { error: { code: 24 } },
+                message: 'y'.repeat(300),
+            },
+            HttpStatus.BAD_GATEWAY
+        );
+
+        await expect(
+            service.run(account(), jest.fn().mockRejectedValue(err))
+        ).rejects.toBe(err);
+
+        const title = (Sentry.captureMessage as jest.Mock).mock.calls[0][0];
+        expect(title).toBe(`Send failed: THREADS_ACCOUNT: ${'y'.repeat(120)}`);
+    });
+
     // The request body holds the access token: only the masked provider
     // answer may reach Sentry.
     it('sends the masked provider answer, never the request body', async () => {

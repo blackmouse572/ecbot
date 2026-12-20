@@ -165,6 +165,34 @@ describe('ChannelAlertService', () => {
         );
     });
 
+    it('cuts a long cause in the Sentry title but keeps all of it in the event', async () => {
+        const s = makeService();
+        const long = 'x'.repeat(300);
+
+        await s.service.open(
+            account(),
+            ENUM_CHANNEL_ALERT.SEND_FAILING,
+            new Error(long)
+        );
+
+        const [title, options] = (Sentry.captureMessage as jest.Mock).mock
+            .calls[0];
+        expect(title.endsWith(`: ${'x'.repeat(120)}`)).toBe(true);
+        expect(options.extra.lastSendError).toBe(long);
+    });
+
+    it('reads the workspace once per alert', async () => {
+        const s = makeService();
+
+        await s.service.open(
+            account(),
+            ENUM_CHANNEL_ALERT.SEND_FAILING,
+            new Error('HTTP 500')
+        );
+
+        expect(s.workspaceRepository.findOneById).toHaveBeenCalledTimes(1);
+    });
+
     it('keeps the alert when the workspace name cannot be read', async () => {
         const s = makeService();
         s.workspaceRepository.findOneById.mockRejectedValueOnce(
