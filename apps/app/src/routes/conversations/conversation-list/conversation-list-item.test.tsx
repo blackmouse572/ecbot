@@ -2,7 +2,7 @@ import "@/i18n";
 import { TooltipProvider } from "@medusajs/ui";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { ConversationListItem } from "./conversation-list-item";
 
@@ -11,45 +11,50 @@ const renderRow = (
   chatbot?: { id?: string; name?: string },
   unreadCount = 0,
   overrides: Record<string, unknown> = {},
-) =>
+  initialEntry = "/acme/conversations",
+) => {
+  const router = createMemoryRouter(
+    [
+      {
+        path: ":workspaceSlug/*",
+        element: (
+          <ConversationListItem
+            conversation={
+              {
+                id: "conv-1",
+                senderId: "sender-1",
+                senderName: "Alice",
+                account: {
+                  id: "acc-1",
+                  name: "Kunmart Bot",
+                  type: "TELEGRAM",
+                },
+                status: "OPEN",
+                updatedAt: "2026-06-15T00:00:00Z",
+                botEnabled: false,
+                handoffReason,
+                chatbot,
+                unreadCount,
+                ...overrides,
+              } as never
+            }
+            basePath="/acme/conversations"
+            isActive={false}
+            hasNewHandoff={false}
+            showChatbot={!!chatbot}
+          />
+        ),
+      },
+    ],
+    { initialEntries: [initialEntry] },
+  );
   render(
     <TooltipProvider>
-      <MemoryRouter initialEntries={["/acme/conversations"]}>
-        <Routes>
-          <Route
-            path=":workspaceSlug/*"
-            element={
-              <ConversationListItem
-                conversation={
-                  {
-                    id: "conv-1",
-                    senderId: "sender-1",
-                    senderName: "Alice",
-                    account: {
-                      id: "acc-1",
-                      name: "Kunmart Bot",
-                      type: "TELEGRAM",
-                    },
-                    status: "OPEN",
-                    updatedAt: "2026-06-15T00:00:00Z",
-                    botEnabled: false,
-                    handoffReason,
-                    chatbot,
-                    unreadCount,
-                    ...overrides,
-                  } as never
-                }
-                basePath="/acme/conversations"
-                isActive={false}
-                hasNewHandoff={false}
-                showChatbot={!!chatbot}
-              />
-            }
-          />
-        </Routes>
-      </MemoryRouter>
+      <RouterProvider router={router} />
     </TooltipProvider>,
   );
+  return router;
+};
 
 describe("ConversationListItem", () => {
   it("shows a readable handoff reason instead of the raw code", () => {
@@ -86,6 +91,44 @@ describe("ConversationListItem", () => {
       "href",
       "/acme/chatbot/bot-1",
     );
+  });
+
+  it("keeps the list's URL filters when a row is clicked", async () => {
+    const query = "?conv_chatbot=bot-1&conv_waiting=1&conv_status=OPEN";
+    const router = renderRow(
+      null,
+      undefined,
+      0,
+      {},
+      `/acme/conversations${query}`,
+    );
+
+    await userEvent.click(screen.getByRole("link"));
+
+    expect(router.state.location).toMatchObject({
+      pathname: "/acme/conversations/conv-1",
+      search: query,
+    });
+  });
+
+  it("keeps the list's URL filters when a row is opened from the keyboard", async () => {
+    const query = "?conv_chatbot=bot-1&conv_stage=ASKED_PRICE";
+    const router = renderRow(
+      null,
+      undefined,
+      0,
+      {},
+      `/acme/conversations${query}`,
+    );
+
+    const row = screen.getByRole("link");
+    row.focus();
+    await userEvent.keyboard("{Enter}");
+
+    expect(router.state.location).toMatchObject({
+      pathname: "/acme/conversations/conv-1",
+      search: query,
+    });
   });
 
   it("truncates a long handoff reason so the pill and unread count stay whole", async () => {
