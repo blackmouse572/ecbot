@@ -2182,6 +2182,18 @@
       "joined": "Bạn đã tham gia {{workspace}} với vai trò {{role}}",
       "declined": "Đã từ chối lời mời",
       "failed": "Có lỗi xảy ra. Hãy thử lại."
+    },
+    "orders": {
+      "title": "Bán hàng",
+      "enabled": "Quản lý đơn hàng trong Ecbot",
+      "enabledHint": "Tắt nếu bạn đã dùng hệ thống bán hàng riêng. Trang Đơn hàng sẽ ẩn, agent không ghi đơn.",
+      "turnedOn": "Đã bật quản lý đơn hàng",
+      "turnedOff": "Đã tắt quản lý đơn hàng",
+      "prefix": "Mã đơn bắt đầu bằng",
+      "prefixExample": "Ví dụ {{code}}",
+      "prefixInvalid": "Dùng 1 đến 8 chữ cái hoặc số, không dấu, không khoảng trắng.",
+      "prefixSaved": "Đã lưu mã đơn",
+      "error": "Chưa lưu được. Thử lại sau ít phút."
     }
   },
   "subscription": {
@@ -4229,7 +4241,8 @@
       "cancelDescription": "Đơn đã hủy không chốt lại được. Nếu khách vẫn mua, bạn tạo đơn mới.",
       "keep": "Giữ đơn",
       "notIt": "Không phải",
-      "dismissed": "Đã bỏ, đây không phải lần mua"
+      "dismissed": "Đã bỏ, đây không phải lần mua",
+      "edit": "Sửa"
     },
     "detail": {
       "description": "Hàng, giao hàng và cuộc trò chuyện của đơn",
@@ -4241,6 +4254,59 @@
       "recipient": "Người nhận",
       "note": "Ghi chú",
       "quote": "Ecbot đọc được trong cuộc trò chuyện"
+    },
+    "create": "Thêm đơn",
+    "form": {
+      "createTitle": "Thêm đơn",
+      "createDescription": "Ghi lại đơn khách đặt ngoài chat, ví dụ qua điện thoại, Shopee hay tại cửa hàng.",
+      "editTitle": "Sửa đơn",
+      "editDescription": "Sửa hàng, giá, địa chỉ giao và ngày đặt của đơn {{code}}.",
+      "customer": "Khách",
+      "customerPlaceholder": "Tìm khách",
+      "customerHint": "Tìm theo tên hoặc số điện thoại trong danh sách Khách hàng.",
+      "customerEmpty": "Không tìm thấy khách nào",
+      "items": "Sản phẩm",
+      "itemName": "Tên sản phẩm",
+      "itemNamePlaceholder": "Ví dụ: Serum vitamin C 30ml",
+      "group": "Nhóm hàng",
+      "groupPlaceholder": "Chọn nhóm",
+      "groupCreate": "Tạo nhóm “{{name}}”",
+      "quantity": "SL",
+      "unitPrice": "Đơn giá",
+      "lineTotal": "Thành tiền",
+      "removeItem": "Xóa sản phẩm",
+      "addItem": "Thêm sản phẩm",
+      "total": "Tổng tiền",
+      "customTotal": "Nhập tổng khác",
+      "itemsTotal": "Tính theo sản phẩm",
+      "groupHint": "Nhóm hàng giúp Ecbot biết khách hết hàng lúc nào để nhắc mua lại. Chưa có nhóm phù hợp thì gõ tên để tạo mới.",
+      "code": "Mã đơn",
+      "codePlaceholder": "Để trống, Ecbot tự tạo mã {{code}}",
+      "orderedAt": "Ngày đặt",
+      "orderedTime": "Giờ đặt",
+      "status": "Trạng thái",
+      "statusHint": {
+        "CONFIRMED": "Khách đã chốt, tính là đã mua ngay.",
+        "PENDING": "Còn chờ khách chuyển khoản hoặc kiểm hàng."
+      },
+      "note": "Ghi chú",
+      "notePlaceholder": "Ví dụ: giao giờ hành chính",
+      "save": "Lưu đơn",
+      "created": "Đã thêm đơn",
+      "saved": "Đã lưu đơn",
+      "errors": {
+        "customer": "Chọn khách đặt đơn này",
+        "itemName": "Nhập tên sản phẩm",
+        "quantity": "Số lượng từ 1 trở lên",
+        "items": "Thêm ít nhất một sản phẩm, hoặc nhập tổng tiền",
+        "orderedAt": "Chọn ngày đặt",
+        "code": "Nhập mã đơn",
+        "codeTaken": "Mã đơn này đã có, bạn chọn mã khác nhé",
+        "group": "Chưa tạo được nhóm hàng {{name}}, bạn thử lại nhé"
+      },
+      "phone": "Số điện thoại",
+      "address": "Địa chỉ giao",
+      "addressPlaceholder": "Số nhà, đường, phường, tỉnh"
     }
   },
   "customerMarketing": {

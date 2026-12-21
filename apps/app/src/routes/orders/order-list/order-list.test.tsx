@@ -15,6 +15,7 @@ if (!HTMLElement.prototype.scroll) {
 const confirm = vi.fn();
 const cancel = vi.fn();
 const counts = vi.hoisted(() => ({ pendingOrders: 2 }));
+const settings = vi.hoisted(() => ({ enabled: true }));
 const lists = vi.hoisted(() => ({
   bySource: {} as Record<string, unknown[]>,
   closed: [] as unknown[],
@@ -41,6 +42,7 @@ vi.mock("@/hooks/api/orders", () => ({
 
     return { orders, count: orders.length, isLoading: false, isError: false };
   },
+  useOrderSettings: () => ({ enabled: settings.enabled }),
   // Waiting orders and guesses page on their own.
   useConfirmOrder: () => ({ mutateAsync: confirm, isPending: false }),
   useCancelOrder: () => ({ mutateAsync: cancel, isPending: false }),
@@ -84,6 +86,7 @@ const renderAt = (path: string) =>
               <Route path="/lumi/orders" element={<OrderList />}>
                 <Route path=":orderId" element={<p>drawer</p>} />
               </Route>
+              <Route path="/lumi/product-groups" element={<p>groups</p>} />
             </Routes>
           </MemoryRouter>
         </TooltipProvider>
@@ -96,6 +99,7 @@ describe("OrderList", () => {
     lists.bySource = {};
     lists.closed = [];
     counts.pendingOrders = 2;
+    settings.enabled = true;
     vi.clearAllMocks();
   });
 
@@ -153,5 +157,12 @@ describe("OrderList", () => {
     renderAt("/lumi/orders?order=o9");
 
     expect(screen.getByText("drawer")).toBeTruthy();
+  });
+
+  it("goes to Nhóm hàng while order management is off, even from a link", () => {
+    settings.enabled = false;
+    renderAt("/lumi/orders?order=o9");
+
+    expect(screen.getByText("groups")).toBeTruthy();
   });
 });

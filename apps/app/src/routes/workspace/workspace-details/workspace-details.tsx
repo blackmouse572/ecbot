@@ -23,6 +23,7 @@ import { TwoColumnPage } from "@repo/ui/layout";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
+import { OrderSettingsCard } from "./components/order-settings-card";
 
 export const WorkspaceDetails = () => {
   const { t } = useTranslation();
@@ -132,6 +133,8 @@ export const WorkspaceDetails = () => {
             </div>
           </div>
         </Container>
+
+        <OrderSettingsCard workspace={workspaceSlug} />
 
         <Container className="flex flex-col gap-y-4 border-rose-500/40 border">
           <div className="flex flex-col gap-y-1">

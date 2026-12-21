@@ -2130,6 +2130,18 @@
       "joined": "You joined {{workspace}} as {{role}}",
       "declined": "Invitation declined",
       "failed": "Something went wrong. Try again."
+    },
+    "orders": {
+      "title": "Sales",
+      "enabled": "Manage orders in Ecbot",
+      "enabledHint": "Turn off if you already use your own sales system. The Orders page is hidden and the agent won't save orders.",
+      "turnedOn": "Order management turned on",
+      "turnedOff": "Order management turned off",
+      "prefix": "Order codes start with",
+      "prefixExample": "For example {{code}}",
+      "prefixInvalid": "Use 1 to 8 letters or digits, no accents or spaces.",
+      "prefixSaved": "Order code saved",
+      "error": "Couldn't save. Try again in a few minutes."
     }
   },
   "subscription": {
@@ -4216,7 +4228,8 @@
       "cancelDescription": "A cancelled order cannot be closed again. If the customer still buys, add a new order.",
       "keep": "Keep order",
       "notIt": "Not a purchase",
-      "dismissed": "Removed, not a purchase"
+      "dismissed": "Removed, not a purchase",
+      "edit": "Edit"
     },
     "detail": {
       "description": "The order's items, delivery and conversation",
@@ -4228,6 +4241,59 @@
       "recipient": "Recipient",
       "note": "Note",
       "quote": "What Ecbot read in the conversation"
+    },
+    "create": "Add order",
+    "form": {
+      "createTitle": "Add order",
+      "createDescription": "Note an order placed outside chat, such as by phone, on Shopee or in store.",
+      "editTitle": "Edit order",
+      "editDescription": "Change the items, prices, delivery address and date of order {{code}}.",
+      "customer": "Customer",
+      "customerPlaceholder": "Find a customer",
+      "customerHint": "Search by name or phone in your Customers list.",
+      "customerEmpty": "No customers found",
+      "items": "Items",
+      "itemName": "Product name",
+      "itemNamePlaceholder": "For example: Vitamin C serum 30ml",
+      "group": "Product group",
+      "groupPlaceholder": "Pick a group",
+      "groupCreate": "Create group “{{name}}”",
+      "quantity": "Qty",
+      "unitPrice": "Unit price",
+      "lineTotal": "Amount",
+      "removeItem": "Remove item",
+      "addItem": "Add item",
+      "total": "Total",
+      "customTotal": "Enter another total",
+      "itemsTotal": "Use the items' sum",
+      "groupHint": "Product groups tell Ecbot when a customer runs out, so it can remind them to rebuy. No matching group? Type a name to create one.",
+      "code": "Order code",
+      "codePlaceholder": "Leave empty and Ecbot makes {{code}}",
+      "orderedAt": "Ordered",
+      "orderedTime": "Order time",
+      "status": "Status",
+      "statusHint": {
+        "CONFIRMED": "The customer committed, it counts as a purchase now.",
+        "PENDING": "Still waiting for payment or a delivery check."
+      },
+      "note": "Note",
+      "notePlaceholder": "For example: deliver during office hours",
+      "save": "Save order",
+      "created": "Order added",
+      "saved": "Order saved",
+      "errors": {
+        "customer": "Pick the customer who placed this order",
+        "itemName": "Enter the product name",
+        "quantity": "Quantity of 1 or more",
+        "items": "Add at least one item, or enter a total",
+        "orderedAt": "Pick the order date",
+        "code": "Enter the order code",
+        "codeTaken": "This order code is taken, please choose another",
+        "group": "Could not create the product group {{name}}, please try again"
+      },
+      "phone": "Phone",
+      "address": "Delivery address",
+      "addressPlaceholder": "House number, street, ward, province"
     }
   },
   "customerMarketing": {

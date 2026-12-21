@@ -523,3 +523,32 @@ describe("software the shop uses", () => {
     expect(awaitsUses({ ...ready(), source: "hydrate" })).toBe(false);
   });
 });
+
+describe("orders switched off", () => {
+  const takingOrders = (enabled: boolean): BuilderState => {
+    const state = builderReducer(initialBuilderState, {
+      type: "ordersEnabled",
+      enabled,
+    });
+
+    return builderReducer(state, {
+      type: "start",
+      profile: { ...createProfile("ecommerce", "vi"), goals: ["take_orders"] },
+      suggestion: null,
+      source: "describe",
+    });
+  };
+  const asked = (state: BuilderState) =>
+    steps(state.profile!, false, state).map((s) => s.question.id);
+
+  it("does not ask who closes an order", () => {
+    expect(asked(takingOrders(true))).toContain("closeOrders");
+    expect(asked(takingOrders(false))).not.toContain("closeOrders");
+  });
+
+  it("keeps the switch across a restart", () => {
+    const restarted = builderReducer(takingOrders(false), { type: "restart" });
+
+    expect(restarted.ordersEnabled).toBe(false);
+  });
+});
