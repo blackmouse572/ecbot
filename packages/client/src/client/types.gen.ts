@@ -50,7 +50,7 @@ export type RolePermissionDto = {
     /**
      * Permission subject
      */
-    subject: 'ACCOUNT' | 'AUTH' | 'API_KEY' | 'COUNTRY' | 'ROLE' | 'USER' | 'SESSION' | 'ACTIVITY' | 'DASHBOARD' | 'UTILITIES' | 'WORKSPACE' | 'CHATBOT' | 'ORDER' | 'MEMBER' | 'RAG' | 'KNOWLEDGE_BASE' | 'TOOL' | 'CUSTOMER' | 'CUSTOMER_DATA' | 'CONTACT_POINT' | 'CONVERSATION' | 'MARKETING' | 'INVITATION' | 'CLIENT_CREDENTIAL' | 'SKILL' | 'WAITLIST' | 'TOKEN_USAGE' | 'PLAN';
+    subject: 'ACCOUNT' | 'AUTH' | 'API_KEY' | 'COUNTRY' | 'ROLE' | 'USER' | 'SESSION' | 'ACTIVITY' | 'DASHBOARD' | 'UTILITIES' | 'WORKSPACE' | 'CHATBOT' | 'ORDER' | 'MEMBER' | 'RAG' | 'KNOWLEDGE_BASE' | 'TOOL' | 'CUSTOMER' | 'CUSTOMER_DATA' | 'CONTACT_POINT' | 'CONVERSATION' | 'MARKETING' | 'INVITATION' | 'CLIENT_CREDENTIAL' | 'INTEGRATION' | 'SKILL' | 'WAITLIST' | 'TOKEN_USAGE' | 'PLAN';
     /**
      * Permission action base on subject
      */
@@ -1650,6 +1650,50 @@ export type MarketingPostTaskDto = {
     workspaceId?: string;
 };
 
+export type WorkspaceEventTaskDto = {
+    id: string;
+    type: 'conversation.handoff' | 'customer.tagged' | 'channel.failing' | 'channel.recovered' | 'knowledge.failed' | 'tokens.low' | 'plan.expiring' | 'plan.expired' | 'purchase.needs_confirmation' | 'platform.workspace_created' | 'platform.payment_succeeded' | 'platform.payment_failed' | 'platform.subscription_canceled' | 'platform.waitlist_joined' | 'platform.channel_outage';
+    /**
+     * Null for a platform event
+     */
+    workspaceId: string | null;
+    recipientIds: Array<string>;
+    title: string;
+    message: string;
+    actionUrl?: string;
+    actionText?: string;
+    /**
+     * Ids and enums only
+     */
+    data: {
+        [key: string]: string;
+    };
+    createdAt: string;
+};
+
+export type IntegrationEventTaskDto = {
+    jobName: 'fan-out' | 'deliver';
+    event: WorkspaceEventTaskDto;
+};
+
+export type IntegrationDestinationTaskDto = {
+    kind: 'WEBHOOK' | 'CHAT';
+    /**
+     * WEBHOOK: the integrations row
+     */
+    integrationId?: string;
+    /**
+     * CHAT: the integration_chat_links row
+     */
+    linkId?: string;
+};
+
+export type IntegrationDeliveryTaskDto = {
+    jobName: 'fan-out' | 'deliver';
+    event: WorkspaceEventTaskDto;
+    destination: IntegrationDestinationTaskDto;
+};
+
 export type ClientCredentialMcpWorkspaceResponseDto = {
     id: string;
     name: string;
@@ -2493,7 +2537,7 @@ export type ActivityAdminListResponseDto = {
      */
     updatedAt: string;
     action: 'manage' | 'read' | 'create' | 'update' | 'delete' | 'join_workspace' | 'leave_workspace' | 'invite_member' | 'decline_invitation' | 'remove_member' | 'approve_join_workspace' | 'active_chatbot' | 'inactive_chatbot' | 'archive_chatbot' | 'unarchive_chatbot' | 'link_account_chatbot' | 'unlink_account_chatbot' | 'clone_chatbot' | 'customer_unmerge' | 'customer_merge_confirm' | 'customer_merge_dismiss' | 'role_active' | 'role_inactive' | 'api_key_reset' | 'chatbot_tool_enable' | 'chatbot_tool_disable' | 'tool_start_install' | 'tool_complete_install' | 'chatbot_skill_enable' | 'chatbot_skill_disable' | 'impersonate_start' | 'impersonate_end' | 'export' | 'erase' | 'subscription_change_plan' | 'subscription_cancel' | 'subscription_resume' | 'conversation_handoff' | 'conversation_takeover' | 'conversation_bot_resumed' | 'conversation_resolved' | 'conversation_reopened';
-    subject: 'ACCOUNT' | 'AUTH' | 'API_KEY' | 'COUNTRY' | 'ROLE' | 'USER' | 'SESSION' | 'ACTIVITY' | 'DASHBOARD' | 'UTILITIES' | 'WORKSPACE' | 'CHATBOT' | 'ORDER' | 'MEMBER' | 'RAG' | 'KNOWLEDGE_BASE' | 'TOOL' | 'CUSTOMER' | 'CUSTOMER_DATA' | 'CONTACT_POINT' | 'CONVERSATION' | 'MARKETING' | 'INVITATION' | 'CLIENT_CREDENTIAL' | 'SKILL' | 'WAITLIST' | 'TOKEN_USAGE' | 'PLAN';
+    subject: 'ACCOUNT' | 'AUTH' | 'API_KEY' | 'COUNTRY' | 'ROLE' | 'USER' | 'SESSION' | 'ACTIVITY' | 'DASHBOARD' | 'UTILITIES' | 'WORKSPACE' | 'CHATBOT' | 'ORDER' | 'MEMBER' | 'RAG' | 'KNOWLEDGE_BASE' | 'TOOL' | 'CUSTOMER' | 'CUSTOMER_DATA' | 'CONTACT_POINT' | 'CONVERSATION' | 'MARKETING' | 'INVITATION' | 'CLIENT_CREDENTIAL' | 'INTEGRATION' | 'SKILL' | 'WAITLIST' | 'TOKEN_USAGE' | 'PLAN';
     metadata?: {
         [key: string]: unknown;
     };
@@ -2539,7 +2583,7 @@ export type ActivityListResponseDto = {
     deletedBy?: UserMetaResponseDto;
     user?: string | null;
     action: 'manage' | 'read' | 'create' | 'update' | 'delete' | 'join_workspace' | 'leave_workspace' | 'invite_member' | 'decline_invitation' | 'remove_member' | 'approve_join_workspace' | 'active_chatbot' | 'inactive_chatbot' | 'archive_chatbot' | 'unarchive_chatbot' | 'link_account_chatbot' | 'unlink_account_chatbot' | 'clone_chatbot' | 'customer_unmerge' | 'customer_merge_confirm' | 'customer_merge_dismiss' | 'role_active' | 'role_inactive' | 'api_key_reset' | 'chatbot_tool_enable' | 'chatbot_tool_disable' | 'tool_start_install' | 'tool_complete_install' | 'chatbot_skill_enable' | 'chatbot_skill_disable' | 'impersonate_start' | 'impersonate_end' | 'export' | 'erase' | 'subscription_change_plan' | 'subscription_cancel' | 'subscription_resume' | 'conversation_handoff' | 'conversation_takeover' | 'conversation_bot_resumed' | 'conversation_resolved' | 'conversation_reopened';
-    subject: 'ACCOUNT' | 'AUTH' | 'API_KEY' | 'COUNTRY' | 'ROLE' | 'USER' | 'SESSION' | 'ACTIVITY' | 'DASHBOARD' | 'UTILITIES' | 'WORKSPACE' | 'CHATBOT' | 'ORDER' | 'MEMBER' | 'RAG' | 'KNOWLEDGE_BASE' | 'TOOL' | 'CUSTOMER' | 'CUSTOMER_DATA' | 'CONTACT_POINT' | 'CONVERSATION' | 'MARKETING' | 'INVITATION' | 'CLIENT_CREDENTIAL' | 'SKILL' | 'WAITLIST' | 'TOKEN_USAGE' | 'PLAN';
+    subject: 'ACCOUNT' | 'AUTH' | 'API_KEY' | 'COUNTRY' | 'ROLE' | 'USER' | 'SESSION' | 'ACTIVITY' | 'DASHBOARD' | 'UTILITIES' | 'WORKSPACE' | 'CHATBOT' | 'ORDER' | 'MEMBER' | 'RAG' | 'KNOWLEDGE_BASE' | 'TOOL' | 'CUSTOMER' | 'CUSTOMER_DATA' | 'CONTACT_POINT' | 'CONVERSATION' | 'MARKETING' | 'INVITATION' | 'CLIENT_CREDENTIAL' | 'INTEGRATION' | 'SKILL' | 'WAITLIST' | 'TOKEN_USAGE' | 'PLAN';
     by?: UserShortResponseDto | null;
     metadata?: {
         [key: string]: unknown;
@@ -14456,6 +14500,146 @@ export type MarketingPostTaskControllerHandleV1Responses = {
 };
 
 export type MarketingPostTaskControllerHandleV1Response = MarketingPostTaskControllerHandleV1Responses[keyof MarketingPostTaskControllerHandleV1Responses];
+
+export type IntegrationTaskControllerHandleEventV1Data = {
+    body: IntegrationEventTaskDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/system/tasks/integration-event';
+};
+
+export type IntegrationTaskControllerHandleEventV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type IntegrationTaskControllerHandleEventV1Error = IntegrationTaskControllerHandleEventV1Errors[keyof IntegrationTaskControllerHandleEventV1Errors];
+
+export type IntegrationTaskControllerHandleEventV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type IntegrationTaskControllerHandleEventV1Response = IntegrationTaskControllerHandleEventV1Responses[keyof IntegrationTaskControllerHandleEventV1Responses];
+
+export type IntegrationTaskControllerHandleDeliveryV1Data = {
+    body: IntegrationDeliveryTaskDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/system/tasks/integration-delivery';
+};
+
+export type IntegrationTaskControllerHandleDeliveryV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type IntegrationTaskControllerHandleDeliveryV1Error = IntegrationTaskControllerHandleDeliveryV1Errors[keyof IntegrationTaskControllerHandleDeliveryV1Errors];
+
+export type IntegrationTaskControllerHandleDeliveryV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type IntegrationTaskControllerHandleDeliveryV1Response = IntegrationTaskControllerHandleDeliveryV1Responses[keyof IntegrationTaskControllerHandleDeliveryV1Responses];
 
 export type ClientCredentialMcpUserControllerWorkspacesV1Data = {
     body?: never;
