@@ -6,7 +6,10 @@ import appConfigFunction from 'src/configs/app.config';
 import { ENUM_APP_ENVIRONMENT } from 'src/app/enums/app.enum';
 import { HelperStringService } from 'src/common/helper/services/helper.string.service';
 import { LOGGER_EXCLUDED_ROUTES } from 'src/common/logger/constants/logger.constant';
-import { scrubSentryEvent } from 'src/app/utils/sentry-scrub.util';
+import {
+    scrubSentryEvent,
+    scrubSentryTransaction,
+} from 'src/app/utils/sentry-scrub.util';
 import 'dotenv/config';
 
 const appConfigs = appConfigFunction();
@@ -122,6 +125,7 @@ if (debugConfigs.sentry.dsn) {
 
             return scrubSentryEvent(event);
         },
+        beforeSendTransaction: scrubSentryTransaction,
         tracesSampler: samplingContext => {
             const transaction = samplingContext?.transactionContext;
 
