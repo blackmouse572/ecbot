@@ -553,7 +553,7 @@ describe('E2E — workspace orders and product groups', () => {
         expect(waiting.status).toBe(201);
         expect(waiting.body.data).toMatchObject({
             status: 'PENDING',
-            source: 'CHAT',
+            source: 'BOT',
             total: 150000,
             phone: '0901234567',
             needsReview: false,

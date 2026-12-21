@@ -1487,7 +1487,7 @@ export type OrderGetResponseDto = {
     total: number;
     currency: string;
     status: 'PENDING' | 'CONFIRMED' | 'CANCELLED';
-    source: 'CHAT' | 'MANUAL' | 'IMPORT';
+    source: 'CHAT' | 'MANUAL' | 'IMPORT' | 'BOT';
     orderedAt: string;
     confirmedAt?: string | null;
     note?: string | null;
@@ -7878,6 +7878,10 @@ export type NavCountGetResponseDto = {
      * Open questions the agents could not answer
      */
     knowledgeGaps: number;
+    /**
+     * Orders waiting in Chờ chốt (PENDING)
+     */
+    pendingOrders: number;
 };
 
 export type KnowledgeGapResponseDto = {
