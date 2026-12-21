@@ -153,6 +153,11 @@
       "ask": "Sau khi agent đặt đơn qua công cụ đặt hàng đã kết nối, bạn muốn điều gì xảy ra? Nếu chọn nhận thông báo, bạn và đội ngũ sẽ được báo trong ứng dụng (biểu tượng chuông ở trên cùng) và qua email.",
       "lead": "Sau khi đơn được đặt:"
     },
+    "closeOrders": {
+      "title": "Khi khách chốt đơn thì sao?",
+      "ask": "Khi khách đồng ý mua mà không có công cụ đặt hàng, bạn muốn agent làm gì? Đơn luôn được lưu trong trang Đơn hàng.",
+      "lead": "Khi khách chốt đơn:"
+    },
     "rules": {
       "title": "Agent tuyệt đối không được làm gì?",
       "ask": "Có điều gì agent tuyệt đối không được làm không?",
@@ -393,6 +398,10 @@
     "none": "Không báo, chỉ xác nhận với khách",
     "notify": "Báo cho tôi, agent vẫn tiếp tục trò chuyện",
     "handoff": "Báo cho tôi và chuyển cuộc trò chuyện cho tôi"
+  },
+  "closeOrders": {
+    "handoff": "Ghi đơn và chuyển cho tôi chốt",
+    "self": "Agent tự chốt đơn, báo tôi"
   },
   "channels": {
     "messenger": "Facebook Messenger",

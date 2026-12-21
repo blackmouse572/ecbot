@@ -168,6 +168,23 @@ export const PLACED_ORDERS = [
   },
 ] as const satisfies readonly Entry[];
 
+// What the agent does with an order when no order tool places it and the
+// shop manages orders in Ecbot: save it with save_order and hand it over (the
+// default), or close it itself. The text replaces the no-tool branch of
+// take_orders, so it repeats that branch for an agent without save_order.
+export const CLOSE_ORDERS = [
+  {
+    id: "handoff",
+    prompt:
+      'If no order tool is connected, the order is not placed yet: save it with save_order if you have it, then hand the conversation to a person by applying the tag marked "(triggers handoff)" for new orders ("New order" by default), and tell the customer you have passed the order to the team and a staff member will confirm it. Without an order tool, never say the order is placed, confirmed or complete.',
+  },
+  {
+    id: "self",
+    prompt:
+      'If no order tool is connected, save the order with save_order. When save_order says the order is confirmed, tell the customer the order is received and give them its code; do not hand the conversation over for it. When it says the order waits for a check, or you have no save_order tool, the order is not placed yet: hand the conversation to a person by applying the tag marked "(triggers handoff)" for new orders ("New order" by default), then tell the customer a staff member will confirm it, and never say the order is placed, confirmed or complete.',
+  },
+] as const satisfies readonly Entry[];
+
 export const COLLECT = [
   { id: "name", prompt: "full name" },
   { id: "phone", prompt: "phone number" },

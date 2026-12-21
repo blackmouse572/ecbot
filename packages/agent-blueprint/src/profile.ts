@@ -15,6 +15,7 @@ import {
   HANDOFF_WHEN,
   PERSONALITY,
   PLACED_ORDERS,
+  CLOSE_ORDERS,
   REPLY_LENGTH,
   RULES,
   UNSURE,
@@ -71,6 +72,8 @@ export const agentProfileSchema = z
     handoffWhen: z.array(z.enum(idsOf(HANDOFF_WHEN))),
     // After the order tool places an order (#288); absent on older profiles.
     placedOrders: z.enum(idsOf(PLACED_ORDERS)).optional(),
+    // An order no tool places ("Khi khách chốt đơn"); absent = handoff.
+    closeOrders: z.enum(idsOf(CLOSE_ORDERS)).optional(),
     rules: z.array(z.enum(idsOf(RULES))),
     unsure: z.enum(idsOf(UNSURE)),
     replyLength: z.enum(idsOf(REPLY_LENGTH)),

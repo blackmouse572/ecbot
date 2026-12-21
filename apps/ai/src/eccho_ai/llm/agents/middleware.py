@@ -171,6 +171,15 @@ def _turn_context(context: AgentRequestContext) -> str:
     return "\n".join(b for b in blocks if b)
 
 
+def _saves_orders(context: AgentRequestContext, chatbot: Any) -> bool:
+    """save_order and its prompt lines are offered only to an agent that takes
+    orders, in a workspace that manages orders in Ecbot (apps/api's switch)."""
+    if not getattr(context, "orders_enabled", False):
+        return False
+    profile = getattr(chatbot, "agent_profile", None) or {}
+    return "take_orders" in (profile.get("goals") or [])
+
+
 class ChatbotConfigMiddleware(AgentMiddleware[AgentState[Any], AgentRequestContext]):
     async def awrap_model_call(self, request, handler):
         context = _context_from(request)
@@ -183,10 +192,12 @@ class ChatbotConfigMiddleware(AgentMiddleware[AgentState[Any], AgentRequestConte
                 max_tokens=chatbot.max_tokens,
             )
             sticky = _with_sticky_session(model, getattr(context, "conversation_id", None))
+            orders = _saves_orders(context, chatbot)
+            builtin = [t for t in request.tools if orders or getattr(t, "name", None) != "save_order"]
             request = request.override(
                 model=_with_provider_routing(sticky, getattr(context, "provider_sort", None)),
-                tools=[*request.tools, *injected],
-                system_prompt=render_system_prompt(chatbot),
+                tools=[*builtin, *injected],
+                system_prompt=render_system_prompt(chatbot, orders=orders),
                 messages=with_current_time(request.messages, _turn_context(context)),
             )
             final = _past_round_cap(context)

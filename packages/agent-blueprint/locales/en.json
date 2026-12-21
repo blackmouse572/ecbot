@@ -153,6 +153,11 @@
       "ask": "What should happen after your agent places an order with the connected order tool? If you pick a notification, you and your team get one in the app (the bell at the top) and by email.",
       "lead": "After an order is placed:"
     },
+    "closeOrders": {
+      "title": "What happens when a customer orders?",
+      "ask": "When a customer agrees to buy and no order tool is connected, what should the agent do? The order is always saved on the Orders page.",
+      "lead": "When a customer orders:"
+    },
     "rules": {
       "title": "What must it never do?",
       "ask": "Is there anything your agent must never do?",
@@ -393,6 +398,10 @@
     "none": "Nothing, just confirm it to the customer",
     "notify": "Notify me, the agent keeps chatting",
     "handoff": "Notify me and pass the chat to me"
+  },
+  "closeOrders": {
+    "handoff": "Save the order and pass it to me to close",
+    "self": "The agent closes the order and tells me"
   },
   "channels": {
     "messenger": "Facebook Messenger",
