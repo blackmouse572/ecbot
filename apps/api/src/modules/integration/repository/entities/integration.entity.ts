@@ -24,6 +24,7 @@ export const IntegrationTableName = 'integrations';
  * workspace (webhooks excepted), one platform bot per provider.
  */
 @Entity({ tableName: IntegrationTableName })
+@Index({ properties: ['workspace'] })
 @Index({
     name: 'integrations_provider_external_id_live',
     expression: `create unique index "integrations_provider_external_id_live" on "integrations" ("provider", "external_id") where "deleted" = false and "external_id" is not null`,

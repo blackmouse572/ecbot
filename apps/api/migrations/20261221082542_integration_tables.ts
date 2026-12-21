@@ -15,6 +15,10 @@ export class Migration20261221082542_integration_tables extends Migration {
         this.addSql(
             `create index "integrations_created_at_index" on "integrations" ("created_at");`
         );
+        // Every event looks its integrations up by workspace.
+        this.addSql(
+            `create index "integrations_workspace_id_index" on "integrations" ("workspace_id");`
+        );
 
         this.addSql(
             `create table "integration_chat_links" ("id" uuid not null default gen_random_uuid(), "deleted" boolean not null default false, "created_at" timestamptz not null default CURRENT_TIMESTAMP, "created_by_id" uuid null, "updated_at" timestamptz null, "updated_by_id" uuid null, "deleted_at" timestamptz null, "deleted_by_id" uuid null, "integration_id" uuid not null, "user_id" uuid not null, "external_chat_id" varchar(255) not null, "display_name" varchar(255) null, "status" text check ("status" in ('ACTIVE', 'INACTIVE')) not null default 'ACTIVE', "muted_events" text[] not null default '{}', constraint "integration_chat_links_pkey" primary key ("id"));`

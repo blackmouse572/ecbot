@@ -11038,6 +11038,16 @@
           "unique": true,
           "primary": false,
           "expression": "CREATE UNIQUE INDEX integrations_provider_external_id_live ON public.integrations USING btree (provider, external_id) WHERE ((deleted = false) AND (external_id IS NOT NULL))"
+        },
+        {
+          "columnNames": [
+            "workspace_id"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "integrations_workspace_id_index",
+          "unique": false,
+          "primary": false
         }
       ],
       "checks": [],
