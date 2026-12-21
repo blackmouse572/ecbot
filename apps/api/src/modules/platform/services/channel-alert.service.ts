@@ -19,6 +19,7 @@ import {
     CHANNEL_ALERT_REMIND_SECONDS,
     CHANNEL_HEALTH_KEY_PREFIX,
     CHANNEL_LAST_ERROR_MAX_LENGTH,
+    SENTRY_TITLE_DETAIL_MAX_LENGTH,
     ENUM_CHANNEL_ALERT,
 } from '../constants/channel-health.constant';
 import { channelAlertRecipients } from '../utils/channel-alert-recipients.util';
@@ -79,7 +80,16 @@ export class ChannelAlertService {
         );
         if (!fresh) return;
 
-        Sentry.captureMessage(`Channel ${kind}: ${account.type}`, {
+        const workspace = await this.findWorkspace(account);
+        const workspaceName = workspace?.name;
+        // The issue list shows only the title: say which channel, which
+        // workspace and why. The fingerprint still groups by platform.
+        const title = [
+            `Channel ${kind}: ${account.type} "${account.name}"`,
+            workspaceName ? ` (${workspaceName})` : '',
+            `: ${detail.slice(0, SENTRY_TITLE_DETAIL_MAX_LENGTH)}`,
+        ].join('');
+        Sentry.captureMessage(title, {
             level: 'warning',
             // One Sentry issue per platform and kind: many workspaces in the
             // same issue at once reads as that platform being down.
@@ -89,13 +99,15 @@ export class ChannelAlertService {
                 account_type: account.type,
                 account_id: account.id,
                 workspace_id: this.workspaceId(account),
+                account_name: account.name,
+                ...(workspaceName && { workspace_name: workspaceName }),
             },
             extra: { lastSendError: detail },
         });
         this.logger.warn(
             `channel alert ${kind} account=${account.id} type=${account.type}: ${detail}`
         );
-        await this.notify(account, kind);
+        await this.notify(account, kind, workspace);
     }
 
     async recovered(account: AccountEntity): Promise<void> {
@@ -125,15 +137,35 @@ export class ChannelAlertService {
         return typeof ws === 'string' ? ws : ws?.id;
     }
 
+    // Read once for the Sentry title and the notice; a failed read must not
+    // drop the alert.
+    private async findWorkspace(
+        account: AccountEntity
+    ): Promise<WorkspaceEntity | undefined> {
+        try {
+            return (
+                (await this.workspaceRepository.findOneById<WorkspaceEntity>(
+                    this.workspaceId(account),
+                    { populate: ['owner'] }
+                )) ?? undefined
+            );
+        } catch {
+            return undefined;
+        }
+    }
+
     private async notify(
         account: AccountEntity,
-        kind: ENUM_CHANNEL_ALERT
+        kind: ENUM_CHANNEL_ALERT,
+        known?: WorkspaceEntity
     ): Promise<void> {
         const workspaceId = this.workspaceId(account);
         const [workspace, members] = await Promise.all([
-            this.workspaceRepository.findOneById<WorkspaceEntity>(workspaceId, {
-                populate: ['owner'],
-            }),
+            known ??
+                this.workspaceRepository.findOneById<WorkspaceEntity>(
+                    workspaceId,
+                    { populate: ['owner'] }
+                ),
             this.workspaceMemberRepository.findActiveByWorkspace(workspaceId),
         ]);
         if (!workspace) return;

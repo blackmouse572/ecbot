@@ -36,6 +36,9 @@ export const CHANNEL_HEALTH_KEY_PREFIX = 'channel-health';
 /** lastSendError is a varchar(500). */
 export const CHANNEL_LAST_ERROR_MAX_LENGTH = 500;
 
+/** Cause shown in a Sentry issue title; the whole text stays in the event. */
+export const SENTRY_TITLE_DETAIL_MAX_LENGTH = 120;
+
 // Meta Graph error codes (Messenger, Instagram, WhatsApp).
 export const META_AUTH_CODES = new Set([190, 102]);
 export const META_TRANSIENT_CODES = new Set([1, 2, 4, 17, 32, 341, 613]);
