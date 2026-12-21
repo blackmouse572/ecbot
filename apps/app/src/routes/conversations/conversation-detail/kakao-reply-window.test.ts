@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  KAKAO_REPLY_WINDOW_MS,
-  isKakaoReplyWindowClosed,
-} from "./kakao-reply-window";
+import { KAKAO_REPLY_WINDOW_MS, kakaoReplyWindow } from "./kakao-reply-window";
 
 const now = new Date("2026-01-02T00:00:00Z").getTime();
 const at = (msAgo: number) => new Date(now - msAgo).toISOString();
@@ -16,25 +13,35 @@ const outbound = (msAgo: number, status: "SENT" | "FAILED" | "PENDING") => ({
   status,
 });
 
-describe("isKakaoReplyWindowClosed", () => {
-  it("stays open right after the customer writes", () => {
-    expect(isKakaoReplyWindowClosed([inbound(60_000)], now)).toBe(false);
+describe("kakaoReplyWindow", () => {
+  it("is open until 290 s after the customer's message", () => {
+    expect(kakaoReplyWindow([inbound(60_000)], now)).toEqual({
+      state: "open",
+      deadline: now - 60_000 + KAKAO_REPLY_WINDOW_MS,
+    });
   });
 
-  it("closes once the 5-minute callback has run out", () => {
-    expect(
-      isKakaoReplyWindowClosed([inbound(KAKAO_REPLY_WINDOW_MS + 1)], now),
-    ).toBe(true);
+  it("expires once the time has run out", () => {
+    const sent = KAKAO_REPLY_WINDOW_MS + 1;
+    expect(kakaoReplyWindow([inbound(sent)], now)).toEqual({
+      state: "expired",
+      since: at(sent),
+    });
   });
 
-  it("closes once a reply went out after the customer's message", () => {
+  it("is used once a reply went out after the customer's message", () => {
     const messages = [inbound(60_000), outbound(30_000, "SENT")];
-    expect(isKakaoReplyWindowClosed(messages, now)).toBe(true);
+    expect(kakaoReplyWindow(messages, now)).toEqual({ state: "used" });
+  });
+
+  it("counts a reply still sending as used", () => {
+    const messages = [inbound(60_000), outbound(1_000, "PENDING")];
+    expect(kakaoReplyWindow(messages, now).state).toBe("used");
   });
 
   it("stays open when the only reply failed", () => {
     const messages = [inbound(60_000), outbound(30_000, "FAILED")];
-    expect(isKakaoReplyWindowClosed(messages, now)).toBe(false);
+    expect(kakaoReplyWindow(messages, now).state).toBe("open");
   });
 
   it("opens again when the customer writes after a reply", () => {
@@ -43,10 +50,10 @@ describe("isKakaoReplyWindowClosed", () => {
       outbound(90_000, "SENT"),
       inbound(10_000),
     ];
-    expect(isKakaoReplyWindowClosed(messages, now)).toBe(false);
+    expect(kakaoReplyWindow(messages, now).state).toBe("open");
   });
 
-  it("is closed when the customer never wrote", () => {
-    expect(isKakaoReplyWindowClosed([], now)).toBe(true);
+  it("has nothing to answer when the customer never wrote", () => {
+    expect(kakaoReplyWindow([], now)).toEqual({ state: "none" });
   });
 });

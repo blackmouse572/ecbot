@@ -15,16 +15,27 @@ import type { FileUIPart } from "ai";
 import { AIChatInputAttachments } from "@/components/ai-chat/ai-chat-input-attachments";
 import { ChatAttachButtons } from "@/components/ai-chat/chat-attach-buttons";
 import { CHAT_ATTACH_MAX_IMAGES } from "@/components/ai-chat/constants";
+import { CountdownRing } from "./countdown-ring";
+import { KakaoReplyBadge } from "./kakao-reply-badge";
+import {
+  KAKAO_REPLY_WINDOW_MS,
+  type KakaoReplyWindow,
+} from "./kakao-reply-window";
 import { POLICY_URL } from "./reaction-window";
+import { useTimeLeft } from "./use-time-left";
+
+/** The ring and badge turn orange for the last minute. */
+const LAST_MINUTE_MS = 60_000;
 import { ReplyBar, type ReplyTarget } from "./reply-bar";
 
 interface Props {
   isSending: boolean;
   /** Rejects when the files could not be stored, so the box keeps them. */
   onSubmit: (text: string, files: FileUIPart[]) => void | Promise<void>;
-  /** Why no reply can reach the customer now: Meta's 24h window closed, or
-   *  KakaoTalk's one reply per customer message is used up or expired. */
-  windowClosed?: false | "meta" | "kakao";
+  /** Meta's 24h messaging window has closed: Messenger/Instagram reject any reply. */
+  windowClosed?: boolean;
+  /** KakaoTalk only: one reply per customer message, within 5 minutes. */
+  kakao?: KakaoReplyWindow;
   /** What the customer's channel takes from the inbox; text only when absent. */
   uploads?: ConversationGetResponseDto["uploads"];
   /** The message the next reply quotes, picked by swipe or Reply. */
@@ -36,12 +47,18 @@ export const MessageComposer = ({
   isSending,
   onSubmit,
   windowClosed = false,
+  kakao,
   uploads,
   replyTo,
   onCancelReply,
 }: Props) => {
   const { t } = useTranslation();
-  const locked = !!windowClosed;
+  const kakaoLeft = useTimeLeft(
+    kakao?.state === "open" ? kakao.deadline : undefined,
+  );
+  // At zero the parent's clock flips the window to expired.
+  const kakaoClosed = !!kakao && kakao.state !== "open";
+  const locked = windowClosed || kakaoClosed;
   const imageAccept = uploads?.image?.types.join(",");
   const fileAccept = uploads?.file?.types.join(",");
   const canAttach = !!(imageAccept || fileAccept);
@@ -56,6 +73,15 @@ export const MessageComposer = ({
   useEffect(() => {
     if (replyId) textareaRef.current?.focus();
   }, [replyId]);
+
+  const submit = (
+    <PromptInputSubmit
+      className="ml-auto bg-ui-bg-interactive text-ui-fg-on-color hover:bg-ui-bg-interactive/80"
+      status={isSending || uploading ? "submitted" : "idle"}
+      disabled={locked || uploading}
+      aria-label={t("actions.send")}
+    />
+  );
 
   return (
     <div className="relative">
@@ -114,7 +140,11 @@ export const MessageComposer = ({
             <PromptInputBody>
               <PromptInputTextarea
                 ref={textareaRef}
-                placeholder={t("conversations.composer.placeholder")}
+                placeholder={t(
+                  kakao
+                    ? "conversations.composer.kakaoPlaceholder"
+                    : "conversations.composer.placeholder",
+                )}
                 maxLength={4097}
                 disabled={locked}
                 onKeyDown={(e) => {
@@ -140,27 +170,42 @@ export const MessageComposer = ({
                   noResultsLabel={t("general.emojiNoResults")}
                   loadingLabel={t("general.emojiLoading")}
                 />
+                {kakao?.state === "open" && (
+                  <KakaoReplyBadge
+                    left={kakaoLeft}
+                    warnBelow={LAST_MINUTE_MS}
+                  />
+                )}
               </div>
-              <PromptInputSubmit
-                className="ml-auto bg-ui-bg-interactive text-ui-fg-on-color hover:bg-ui-bg-interactive/80"
-                status={isSending || uploading ? "submitted" : "idle"}
-                disabled={locked || uploading}
-                aria-label={t("actions.send")}
-              />
+              {kakao?.state === "open" ? (
+                <span className="ml-auto">
+                  <CountdownRing
+                    left={kakaoLeft}
+                    total={KAKAO_REPLY_WINDOW_MS}
+                    warnBelow={LAST_MINUTE_MS}
+                  >
+                    {submit}
+                  </CountdownRing>
+                </span>
+              ) : (
+                submit
+              )}
             </PromptInputFooter>
           </PromptInput>
         </PromptInputProvider>
       </div>
-      {windowClosed && (
+      {locked && (
         <div className="bg-ui-bg-base/80 absolute inset-0 flex flex-col items-center justify-center gap-1 px-4 text-center backdrop-blur-[2px]">
           <p className="txt-compact-small-plus text-ui-fg-base">
-            {windowClosed === "kakao"
-              ? t("conversations.composer.kakaoWindowClosed")
-              : t("conversations.composer.windowClosed")}
+            {t(
+              windowClosed
+                ? "conversations.composer.windowClosed"
+                : "conversations.composer.kakaoWindowClosed",
+            )}
           </p>
           <p className="txt-compact-small text-ui-fg-subtle">
             {t("conversations.composer.windowClosedHint")}
-            {windowClosed === "meta" && (
+            {windowClosed && (
               <>
                 {" "}
                 <a

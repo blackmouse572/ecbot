@@ -42,9 +42,8 @@ import {
 import {
   KAKAO_REPLY_WINDOW_MS,
   isKakaoPlatform,
-  isKakaoReplyWindowClosed,
+  kakaoReplyWindow,
 } from "./kakao-reply-window";
-import { ReplyCountdown } from "./reply-countdown";
 import { CustomerSheet } from "./customer-sheet";
 import { useBotToolSync } from "./use-bot-tool-sync";
 import { useConversationSidebar } from "./use-conversation-sidebar";
@@ -278,20 +277,17 @@ export function ConversationDetail() {
   // The composer locks only when the loaded messages can be trusted: not while
   // loading or after a failed load, and not when the customer's last message
   // may sit on an older, unloaded page. Meta still enforces the rule.
-  // KakaoTalk: one reply per customer message, within 5 minutes.
-  const kakaoWindowClosed =
-    isKakaoPlatform(accountType) && isKakaoReplyWindowClosed(messages, now);
   const messagesTrusted =
     !isLoadingMessages &&
     !isMessagesError &&
     (lastInbound !== undefined || !hasNextPage);
-  const replyWindowClosed = !messagesTrusted
-    ? false
-    : reactionWindowClosed
-      ? ("meta" as const)
-      : kakaoWindowClosed
-        ? ("kakao" as const)
-        : false;
+  const replyWindowClosed = reactionWindowClosed && messagesTrusted;
+
+  // KakaoTalk: one reply per customer message, within 5 minutes.
+  const kakao =
+    isKakaoPlatform(accountType) && messagesTrusted
+      ? kakaoReplyWindow(messages, now)
+      : undefined;
 
   const threadInner = (
     <>
@@ -332,16 +328,11 @@ export function ConversationDetail() {
             : undefined
         }
       />
-      {isKakaoPlatform(accountType) &&
-        messagesTrusted &&
-        !kakaoWindowClosed &&
-        lastInbound !== undefined && (
-          <ReplyCountdown deadline={lastInbound + KAKAO_REPLY_WINDOW_MS} />
-        )}
       <MessageComposer
         isSending={send.isPending}
         onSubmit={onSend}
         windowClosed={replyWindowClosed}
+        kakao={kakao}
         uploads={conversation.uploads}
         replyTo={replyTarget}
         onCancelReply={() => setReplyToId(undefined)}

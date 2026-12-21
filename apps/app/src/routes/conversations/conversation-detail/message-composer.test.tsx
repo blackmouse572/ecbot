@@ -38,11 +38,7 @@ describe("MessageComposer", () => {
 
   it("disables the input under an explanation once the window has closed", () => {
     render(
-      <MessageComposer
-        isSending={false}
-        onSubmit={vi.fn()}
-        windowClosed="meta"
-      />,
+      <MessageComposer isSending={false} onSubmit={vi.fn()} windowClosed />,
     );
     expect(screen.getByRole("textbox", { hidden: true })).toBeDisabled();
     expect(
@@ -53,23 +49,66 @@ describe("MessageComposer", () => {
     ).toHaveAttribute("href", expect.stringContaining("facebook.com"));
   });
 
-  it("explains KakaoTalk's one reply per customer message", () => {
-    render(
-      <MessageComposer
-        isSending={false}
-        onSubmit={vi.fn()}
-        windowClosed="kakao"
-      />,
-    );
-    expect(screen.getByRole("textbox", { hidden: true })).toBeDisabled();
-    expect(
-      screen.getByText("conversations.composer.kakaoWindowClosed"),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("link", {
-        name: "conversations.reactions.policyLink",
-      }),
-    ).not.toBeInTheDocument();
+  describe("KakaoTalk", () => {
+    it("asks for one reply and shows the time left while it can go out", () => {
+      render(
+        <MessageComposer
+          isSending={false}
+          onSubmit={vi.fn()}
+          kakao={{ state: "open", deadline: Date.now() + 200_000 }}
+        />,
+      );
+      expect(screen.getByRole("textbox")).toBeEnabled();
+      expect(screen.getByRole("textbox")).toHaveAttribute(
+        "placeholder",
+        "conversations.composer.kakaoPlaceholder",
+      );
+      expect(
+        screen.getByText("conversations.composer.kakaoTimeLeft"),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "actions.send" }),
+      ).toBeInTheDocument();
+    });
+
+    it("covers the box like Meta's window once the reply is used", () => {
+      render(
+        <MessageComposer
+          isSending={false}
+          onSubmit={vi.fn()}
+          kakao={{ state: "used" }}
+        />,
+      );
+      expect(screen.getByRole("textbox", { hidden: true })).toBeDisabled();
+      expect(
+        screen.getByText("conversations.composer.kakaoWindowClosed"),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("conversations.composer.windowClosedHint"),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByText("conversations.composer.kakaoTimeLeft"),
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", {
+          name: "conversations.reactions.policyLink",
+        }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("covers the box the same way once the time ran out", () => {
+      render(
+        <MessageComposer
+          isSending={false}
+          onSubmit={vi.fn()}
+          kakao={{ state: "expired", since: "2026-01-01T00:00:00Z" }}
+        />,
+      );
+      expect(screen.getByRole("textbox", { hidden: true })).toBeDisabled();
+      expect(
+        screen.getByText("conversations.composer.kakaoWindowClosed"),
+      ).toBeInTheDocument();
+    });
   });
 
   describe("attachments", () => {

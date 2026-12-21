@@ -13,20 +13,36 @@ type WindowMessage = {
   status?: string | null;
 };
 
-/** Whether the reply to the customer's last message is used up or expired. */
-export const isKakaoReplyWindowClosed = (
+export type KakaoReplyWindow =
+  /** One reply can still go out, until `deadline` (epoch ms). */
+  | { state: "open"; deadline: number }
+  /** A reply already went out to the customer's last message. */
+  | { state: "used" }
+  /** Nobody answered the message sent at `since` in time. */
+  | { state: "expired"; since: string }
+  /** The customer never wrote. */
+  | { state: "none" };
+
+/** Where the reply to the customer's last KakaoTalk message stands. */
+export const kakaoReplyWindow = (
   messages: WindowMessage[],
   now: number,
-): boolean => {
+): KakaoReplyWindow => {
   let last = -1;
   messages.forEach((m, i) => {
     if (m.direction === "INBOUND") last = i;
   });
-  if (last === -1) return true;
-  if (now - new Date(messages[last].dateSent).getTime() > KAKAO_REPLY_WINDOW_MS)
-    return true;
+  if (last === -1) return { state: "none" };
+
   // A failed send left the callback unused; anything else spent it.
-  return messages
+  const used = messages
     .slice(last + 1)
     .some((m) => m.direction === "OUTBOUND" && m.status !== "FAILED");
+  if (used) return { state: "used" };
+
+  const since = messages[last].dateSent;
+  const deadline = new Date(since).getTime() + KAKAO_REPLY_WINDOW_MS;
+  return now < deadline
+    ? { state: "open", deadline }
+    : { state: "expired", since };
 };
