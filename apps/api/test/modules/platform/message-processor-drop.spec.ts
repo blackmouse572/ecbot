@@ -268,6 +268,22 @@ describe('MessageProcessorService, drops and skips', () => {
         expect(messageDebounceService.schedule).not.toHaveBeenCalled();
     });
 
+    it('stores but never answers a message the platform gave no way to answer', async () => {
+        accountService.findOne.mockResolvedValue(accountFixture);
+
+        await processor.process({ ...baseEvent, unanswerable: true });
+
+        expect(messageRepository.upsertByExternalId).toHaveBeenCalled();
+        expect(logInboundSkip).toHaveBeenCalledWith(
+            expect.anything(),
+            expect.objectContaining({
+                reason: ENUM_INBOUND_SKIP.NO_REPLY_PATH,
+                conversationId: 'conv-1',
+            })
+        );
+        expect(messageDebounceService.schedule).not.toHaveBeenCalled();
+    });
+
     describe('a deleted account', () => {
         const deletedAccount = {
             ...accountFixture,

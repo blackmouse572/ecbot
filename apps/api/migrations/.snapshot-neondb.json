@@ -676,7 +676,9 @@
             "API_CHANNEL",
             "WEBSITE_WIDGET",
             "WHATSAPP_BUSINESS",
-            "THREADS_ACCOUNT"
+            "THREADS_ACCOUNT",
+            "WECHAT_OA",
+            "KAKAO_CHANNEL"
           ],
           "mappedType": "enum"
         },
@@ -4114,7 +4116,9 @@
             "API_CHANNEL",
             "WEBSITE_WIDGET",
             "WHATSAPP_BUSINESS",
-            "THREADS_ACCOUNT"
+            "THREADS_ACCOUNT",
+            "WECHAT_OA",
+            "KAKAO_CHANNEL"
           ],
           "mappedType": "enum"
         },
@@ -15519,7 +15523,9 @@
             "API_CHANNEL",
             "WEBSITE_WIDGET",
             "WHATSAPP_BUSINESS",
-            "THREADS_ACCOUNT"
+            "THREADS_ACCOUNT",
+            "WECHAT_OA",
+            "KAKAO_CHANNEL"
           ],
           "mappedType": "enum"
         },

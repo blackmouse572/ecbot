@@ -1350,3 +1350,70 @@ describe('StreamingDelivery — a refused send', () => {
         expect(result.anySent).toBe(false);
     });
 });
+
+describe('StreamingDelivery on a channel that answers once (singleMessage)', () => {
+    it.each([
+        ['no guardrail', GUARD_OFF],
+        ['heuristic guardrail', GUARD_HEURISTIC],
+        ['no chatbot config', undefined],
+    ])(
+        'joins text around tool calls and photo links into one send (%s)',
+        async (_label, chatbot) => {
+            const adapter = makeAdapter({
+                audience: 'private',
+                maxChars: 1000,
+                chainedParts: 3,
+                singleMessage: true,
+            });
+            const persisted: string[] = [];
+            const res = await new StreamingDelivery().deliver({
+                adapter,
+                account: {} as any,
+                senderId: 'S',
+                conversationId: 'C',
+                chatbot,
+                stream: sse([
+                    line({
+                        type: 'text-delta',
+                        id: 't1',
+                        delta: 'Dạ để em xem.',
+                    }),
+                    line({
+                        type: 'tool-input-start',
+                        toolCallId: 'c1',
+                        toolName: 'search_knowledge',
+                    }),
+                    line({
+                        type: 'text-delta',
+                        id: 't2',
+                        delta: 'Tối mai còn bàn 4 người.\n\nAnh chị đặt mấy giờ ạ?',
+                    }),
+                    line({
+                        type: 'file',
+                        url: 'https://cdn.example.com/menu.jpg',
+                        mediaType: 'image/jpeg',
+                    }),
+                    line({ type: 'finish' }),
+                    DONE,
+                ]),
+                abort: new AbortController(),
+                isCurrent: async () => true,
+                onSegmentPersist: async t => {
+                    persisted.push(t);
+                    return 'nonce';
+                },
+                onSent: async () => {},
+                onFailed: async () => {},
+            });
+            const text =
+                'Dạ để em xem.\n\nTối mai còn bàn 4 người.\n\nAnh chị đặt mấy giờ ạ?\n\nhttps://cdn.example.com/menu.jpg';
+            expect(adapter.sendMessage).toHaveBeenCalledTimes(1);
+            expect(adapter.sendMessage.mock.calls[0][2]).toEqual({
+                content: { kind: 'text', text },
+                fallbackText: text,
+            });
+            expect(persisted).toEqual([text]);
+            expect(res).toMatchObject({ anySent: true });
+        }
+    );
+});

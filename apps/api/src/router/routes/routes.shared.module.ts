@@ -1,5 +1,6 @@
 import { AccountModule } from '@app/modules/account/account.module';
 import { AccountController } from '@app/modules/account/controllers/account.controller';
+import { AccountKakaoController } from '@app/modules/account/controllers/account-kakao.controller';
 import { ChatbotModule } from '@app/modules/chatbot/chatbot.module';
 import { ChatbotController } from '@app/modules/chatbot/controllers/chatbot.controller';
 import { ToolModule } from '@app/modules/tool/tool.module';
@@ -35,6 +36,7 @@ import { CloudTasksQueueModule } from 'src/worker/cloud-tasks-queue.module';
         PasswordHistorySharedController,
         ActivitySharedController,
         AccountController,
+        AccountKakaoController,
         ChatbotController,
     ],
     providers: [],

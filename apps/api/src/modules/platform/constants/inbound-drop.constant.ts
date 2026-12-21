@@ -18,6 +18,13 @@ export enum ENUM_INBOUND_DROP {
     NO_ACCOUNT = 'no_account',
     /** Reconciliation found customer messages the webhook never delivered. */
     WEBHOOK_MISSED = 'webhook_missed',
+    /**
+     * A KakaoTalk skill call came without a callback: the shop's chatbot
+     * block has Callback off, so the bot cannot answer within Kakao's 5 s.
+     */
+    KAKAO_CALLBACK_OFF = 'kakao_callback_off',
+    /** A KakaoTalk callback that is not https on a kakao.com host: refused. */
+    KAKAO_CALLBACK_INVALID = 'kakao_callback_invalid',
 }
 
 /** Deliberate silences: working as configured, logged for lookup only. */
@@ -30,6 +37,11 @@ export enum ENUM_INBOUND_SKIP {
     BOT_DISABLED = 'bot_disabled',
     /** The shop switched the bot off for the whole channel. */
     REPLIES_PAUSED = 'replies_paused',
+    /**
+     * The platform gave no way to answer this message (a KakaoTalk skill
+     * request without a callback): stored for staff, no reply generated.
+     */
+    NO_REPLY_PATH = 'no_reply_path',
     /**
      * The account was deleted in Ecbot but the platform still sends its
      * events (e.g. a Facebook Page deleted before unlink unsubscribed it).

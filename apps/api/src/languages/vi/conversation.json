@@ -1,7 +1,9 @@
 {
     "error": {
         "attachmentNotSupported": "Kênh này không nhận được tệp này. Hãy kiểm tra loại và kích thước tệp rồi thử lại.",
-        "emptyMessage": "Hãy nhập tin nhắn hoặc đính kèm tệp."
+        "emptyMessage": "Hãy nhập tin nhắn hoặc đính kèm tệp.",
+        "messageSendFailed": "Không thể gửi tin nhắn. Vui lòng thử lại.",
+        "kakaoReplyWindowClosed": "KakaoTalk chỉ cho trả lời một lần, trong 5 phút sau mỗi tin của khách. Tin gần nhất đã được trả lời hoặc đã quá 5 phút, nên hãy đợi khách nhắn tiếp rồi trả lời."
     },
     "attachment": "Đã tải tệp lên."
 }

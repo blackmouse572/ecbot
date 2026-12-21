@@ -78,6 +78,12 @@ describe('classifySendError', () => {
                 message: 'platform.error.emptyMessage',
             }),
         ],
+        [
+            'KakaoTalk callback spent or expired',
+            new UnprocessableEntityException({
+                message: 'kakao.error.replyWindowClosed',
+            }),
+        ],
     ])('%s is about one recipient, not the channel', (_, err) => {
         expect(classifySendError(err)).toBe(ENUM_SEND_FAILURE.RECIPIENT);
     });

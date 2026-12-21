@@ -22,6 +22,7 @@ NAMES = {
     "telegram": "Telegram",
     "tiktok": "TikTok",
     "shopee": "Shopee",
+    "kakao": "KakaoTalk",
 }
 
 # Told a bit under the real cap: models count characters loosely.

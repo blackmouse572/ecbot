@@ -129,6 +129,21 @@ export interface DeliveryResult {
     steeredMessageIds?: string[];
 }
 
+/** The whole reply as one text segment: each part's text in order, then
+ *  every photo or file as its link (under its name), for a channel that
+ *  answers once. */
+function joinSegments(segments: ReplySegment[]): ReplySegment[] {
+    const text = [
+        ...segments.map(s => s.text.trim()),
+        ...segments.flatMap(s =>
+            s.media.map(m => (m.name ? `${m.name}\n${m.url}` : m.url))
+        ),
+    ]
+        .filter(Boolean)
+        .join('\n\n');
+    return text ? [{ text, media: [] }] : [];
+}
+
 @Injectable()
 export class StreamingDelivery {
     private readonly logger = new Logger(StreamingDelivery.name);
@@ -141,6 +156,11 @@ export class StreamingDelivery {
      */
     async deliver(p: StreamingDeliverParams): Promise<DeliveryResult> {
         const policy = guardrailDeliveryPolicy(p.chatbot);
+        // A channel that answers a customer message once (a KakaoTalk skill
+        // callback) waits for the whole reply and sends it as one message.
+        if (p.adapter.capabilities.reply.singleMessage) {
+            return this.deliverBuffered(p, policy.heuristicPerPart, true);
+        }
         return policy.mode === 'incremental'
             ? this.deliverIncremental(p, policy.heuristicPerPart)
             : this.deliverBuffered(p);
@@ -323,9 +343,22 @@ export class StreamingDelivery {
      * guardrail / error / supersede verdict, then send in order.
      */
     private async deliverBuffered(
-        p: StreamingDeliverParams
+        p: StreamingDeliverParams,
+        heuristic = false,
+        single = false
     ): Promise<DeliveryResult> {
         const result = await this.consumeStream(p.stream, p.abort, p.isCurrent);
+        if (single) {
+            result.segments = joinSegments(result.segments);
+            const hit =
+                heuristic && !result.guardrailBlocked
+                    ? outputHeuristic(result.segments[0]?.text ?? '')
+                    : null;
+            if (hit) {
+                result.guardrailBlocked = true;
+                result.guardrailReason = hit;
+            }
+        }
 
         if (result.superseded) {
             return {

@@ -48,6 +48,7 @@ export function scrubSentryTransaction<T extends Event>(event: T): T {
 
 function scrubCommon(event: Event): void {
     if (event.message) event.message = maskText(event.message);
+    if (event.request?.url) event.request.url = maskText(event.request.url);
     if (event.transaction) event.transaction = maskText(event.transaction);
     for (const value of event.exception?.values ?? []) {
         if (value.value) value.value = maskText(value.value);

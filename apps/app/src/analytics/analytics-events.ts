@@ -54,6 +54,8 @@ const CHANNELS: Record<Lowercase<AccountType>, true> = {
   threads_account: true,
   website_widget: true,
   api_channel: true,
+  wechat_oa: true,
+  kakao_channel: true,
 };
 export type AnalyticsChannel = keyof typeof CHANNELS | "unknown";
 

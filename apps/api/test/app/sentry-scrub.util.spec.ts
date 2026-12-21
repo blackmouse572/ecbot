@@ -128,6 +128,23 @@ describe('scrubSentryEvent', () => {
             data: { arguments: ['?client_secret=***'], password: '***' },
         });
     });
+
+    it('masks the secret segment of a KakaoTalk skill URL', () => {
+        const url =
+            'https://api.example.com/api/v1/public/webhooks/kakao/key-1/Sk1llSecret32charsAbcdefghijklmn';
+        const event = scrubSentryEvent({
+            type: undefined,
+            request: { url, method: 'POST' },
+            message: `Inbound dropped at ${url}`,
+        } as ErrorEvent);
+
+        expect(event.request?.url).toBe(
+            'https://api.example.com/api/v1/public/webhooks/kakao/key-1/***'
+        );
+        expect(event.message).toBe(
+            'Inbound dropped at https://api.example.com/api/v1/public/webhooks/kakao/key-1/***'
+        );
+    });
 });
 
 describe('Telegram bot tokens', () => {

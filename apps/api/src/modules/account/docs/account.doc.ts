@@ -33,6 +33,8 @@ import { AccountUpdateAllowedOriginsResponseDto } from '../dtos/response/account
 import { AccountGetDetailResponseDto } from '../dtos/response/account.detail.response.dto';
 import { AccountListResponseDto } from '../dtos/response/account.list.response.dto';
 import { ENUM_ACCOUNT_STATUS } from '../enums/account.enum';
+import { AccountProvisionKakaoRequestDto } from '../dtos/request/account.provision-kakao.request.dto';
+import { AccountKakaoSkillResponseDto } from '../dtos/response/account.kakao-skill.response.dto';
 
 // Both list endpoints are workspace-scoped and take the same filters.
 const LIST_FILTERS = [
@@ -277,6 +279,40 @@ export function AccountBatchDeleteSyncDoc(): MethodDecorator {
         DocGuard({ policy: true }),
         DocResponse<BatchResultResponseDto>('account.batchDeleteSync', {
             dto: BatchResultResponseDto,
+        })
+    );
+}
+
+export function AccountProvisionKakaoDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'create a KakaoTalk channel',
+            description:
+                'Create a KakaoTalk channel and return the skill URL the shop pastes into Kakao i Open Builder.',
+        }),
+        DocRequest({
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+            dto: AccountProvisionKakaoRequestDto,
+            params: BasedAccountDocParams,
+        }),
+        DocAuth(AccountDocAuth),
+        DocGuard({ policy: true }),
+        DocResponse('account.provisionKakao', {
+            dto: AccountKakaoSkillResponseDto,
+        })
+    );
+}
+
+export function AccountKakaoSkillDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'get the skill URL of a KakaoTalk channel',
+        }),
+        DocRequest({ params: AccountDocParamsId }),
+        DocAuth(AccountDocAuth),
+        DocGuard({ policy: true }),
+        DocResponse('account.kakaoSkill', {
+            dto: AccountKakaoSkillResponseDto,
         })
     );
 }

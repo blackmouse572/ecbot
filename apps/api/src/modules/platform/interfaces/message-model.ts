@@ -100,6 +100,13 @@ export interface ReplyShape {
      * replying to the one before (Threads). The model is told the cap.
      */
     chainedParts?: number;
+    /**
+     * Set: the whole turn goes to `doSend` as one message, text before and
+     * after tool calls joined and photos or files as links, because the
+     * channel answers a customer message only once (a KakaoTalk skill
+     * callback). Delivery waits for the full reply.
+     */
+    singleMessage?: boolean;
 }
 
 export type MediaLimits = Partial<

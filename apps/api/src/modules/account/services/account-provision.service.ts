@@ -3,11 +3,15 @@ import { HelperStringService } from '@app/common/helper/services/helper.string.s
 import { WorkspaceEntity } from '@app/modules/workspace/repository/entities/workspace.entity';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { BadRequestException, Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { randomUUID } from 'crypto';
 import slugify from 'slugify';
 import { ENUM_ACCOUNT_STATUS, ENUM_ACCOUNT_TYPE } from '../enums/account.enum';
+import { AccountKakaoSkillResponseDto } from '../dtos/response/account.kakao-skill.response.dto';
 import {
+    AccountConfig,
     ApiChannelConfig,
+    KakaoChannelConfig,
     WebsiteWidgetConfig,
     WidgetTheme,
 } from '../interfaces/account-config.interface';
@@ -44,7 +48,18 @@ export interface ProvisionWebsiteWidgetResult {
     widgetKey: string;
 }
 
+export interface ProvisionKakaoInput {
+    workspaceId: string;
+    name: string;
+    actionBy: string;
+}
+
+export interface ProvisionKakaoResult {
+    account: AccountEntity;
+}
+
 const SIGNING_SECRET_LENGTH = 48;
+const KAKAO_SKILL_SECRET_LENGTH = 32;
 
 /**
  * Creates the two eccho-issued channel accounts.
@@ -62,8 +77,56 @@ export class AccountProvisionService {
         private readonly accountRepository: AccountRepository,
         private readonly helperStringService: HelperStringService,
         private readonly helperEncryption: HelperEncryptionService,
-        private readonly channelQuota: AccountChannelQuotaService
+        private readonly channelQuota: AccountChannelQuotaService,
+        private readonly config: ConfigService
     ) {}
+
+    /**
+     * Ecbot issues the KakaoTalk channel: the shop's chatbot in Kakao i Open
+     * Builder calls a skill URL whose last segment is the secret.
+     */
+    async provisionKakao(
+        input: ProvisionKakaoInput
+    ): Promise<ProvisionKakaoResult> {
+        const skillSecret = this.helperStringService.random(
+            KAKAO_SKILL_SECRET_LENGTH
+        );
+        const config: KakaoChannelConfig = {
+            skillSecret: this.helperEncryption.envelopeEncrypt(skillSecret),
+        };
+
+        const account = await this.createChannelAccount(
+            ENUM_ACCOUNT_TYPE.KAKAO_CHANNEL,
+            randomUUID(),
+            input.workspaceId,
+            input.name,
+            config,
+            input.actionBy
+        );
+
+        return { account };
+    }
+
+    kakaoSkillUrl(account: AccountEntity): AccountKakaoSkillResponseDto {
+        const config = account.config as KakaoChannelConfig;
+        const secret = this.helperEncryption.envelopeDecrypt(
+            config.skillSecret
+        );
+        return {
+            id: account.id,
+            skillUrl: `${this.webhookBaseUrl()}/kakao/${account.externalId}/${secret}`,
+        };
+    }
+
+    /** `<API_BACKEND_URL>/api/v1/public/webhooks`, as the routes mount. */
+    private webhookBaseUrl(): string {
+        const backendUrl = this.config.get<string>('app.backendUrl') ?? '';
+        const globalPrefix = this.config.get<string>('app.globalPrefix') ?? '';
+        const versionPrefix =
+            this.config.get<string>('app.urlVersion.prefix') ?? '';
+        const version = this.config.get<string>('app.urlVersion.version') ?? '';
+        return `${backendUrl}${globalPrefix}/${versionPrefix}${version}/public/webhooks`;
+    }
 
     async provisionApiChannel(
         input: ProvisionApiChannelInput
@@ -194,7 +257,7 @@ export class AccountProvisionService {
         externalId: string,
         workspaceId: string,
         name: string,
-        config: ApiChannelConfig | WebsiteWidgetConfig,
+        config: AccountConfig,
         actionBy: string
     ): Promise<AccountEntity> {
         return this.channelQuota.withSlots(workspaceId, async slots => {

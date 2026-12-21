@@ -1,3 +1,4 @@
+import { maskUrl } from 'src/app/utils/mask.util';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Params } from 'nestjs-pino';
@@ -143,7 +144,7 @@ export class LoggerOptionService {
                         return {
                             id: request.id,
                             method: request.method,
-                            url: request.url,
+                            url: maskUrl(request.url),
                             // path: request.path,
                             // route: request.route?.path,
                             // parameters: request.params,
@@ -181,6 +182,12 @@ export class LoggerOptionService {
 
                                 // delete body.data for privacy reason
                                 delete body.data;
+                                // An error answer echoes the request path.
+                                if (typeof body?._metadata?.path === 'string') {
+                                    body._metadata.path = maskUrl(
+                                        body._metadata.path
+                                    );
+                                }
                             } catch {
                                 // not JSON: log an empty body
                             }

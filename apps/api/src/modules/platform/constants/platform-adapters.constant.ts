@@ -1,4 +1,5 @@
 import { ApiChannelPlatformAdapter } from '../adapters/api-channel/api-channel.platform-adapter';
+import { KakaoPlatformAdapter } from '../adapters/kakao/kakao.platform-adapter';
 import { InstagramPlatformAdapter } from '../adapters/instagram/instagram.platform-adapter';
 import { MessengerPlatformAdapter } from '../adapters/messenger/messenger.platform-adapter';
 import { ShopeePlatformAdapter } from '../adapters/shopee/shopee.platform-adapter';
@@ -22,6 +23,7 @@ export const PLATFORM_ADAPTERS = [
     TelegramPlatformAdapter,
     WhatsAppPlatformAdapter,
     ThreadsPlatformAdapter,
+    KakaoPlatformAdapter,
     ApiChannelPlatformAdapter,
     WebsitePlatformAdapter,
 ];
