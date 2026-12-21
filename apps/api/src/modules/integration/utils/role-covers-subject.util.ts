@@ -1,4 +1,5 @@
 import {
+    ENUM_POLICY_ACTION,
     ENUM_POLICY_ROLE_TYPE,
     ENUM_POLICY_SUBJECT,
 } from '@app/modules/policy/enums/policy.enum';
@@ -7,7 +8,10 @@ import {
 export interface IRoleCoverage {
     isActive?: boolean;
     type?: ENUM_POLICY_ROLE_TYPE;
-    permissions?: { subject: ENUM_POLICY_SUBJECT }[];
+    permissions?: {
+        subject: ENUM_POLICY_SUBJECT;
+        action?: ENUM_POLICY_ACTION[];
+    }[];
 }
 
 /**

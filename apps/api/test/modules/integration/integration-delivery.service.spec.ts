@@ -19,6 +19,7 @@ import { IntegrationDeliveryService } from '@app/modules/integration/services/in
 import { IntegrationProviderRegistry } from '@app/modules/integration/services/integration-provider.registry';
 import { NotificationService } from '@app/modules/notification/services/notification.service';
 import {
+    ENUM_POLICY_ACTION,
     ENUM_POLICY_ROLE_TYPE as ROLE,
     ENUM_POLICY_SUBJECT as SUBJECT,
 } from '@app/modules/policy/enums/policy.enum';
@@ -67,7 +68,10 @@ const user = (id: string, overrides: Row = {}) => ({
 const role = (...subjects: SUBJECT[]) => ({
     isActive: true,
     type: ROLE.WORKSPACE_MEMBER,
-    permissions: subjects.map(subject => ({ subject })),
+    permissions: subjects.map(subject => ({
+        subject,
+        action: [ENUM_POLICY_ACTION.MANAGE],
+    })),
 });
 
 /** The conditions these repositories use: equality, null, `$lte` and a JSON key. */
@@ -604,18 +608,18 @@ describe('IntegrationDeliveryService', () => {
         it('puts the integration in ERROR on CREDENTIAL_INVALID, sets failingSince and tells managers once', async () => {
             const { service, sendAlert, integration, notifications } = setup({
                 managers: [
-                    { user: user('manager'), role: role(SUBJECT.INTEGRATION) },
-                    { user: user('manager'), role: role(SUBJECT.INTEGRATION) },
+                    { user: user('manager'), role: role(SUBJECT.WORKSPACE) },
+                    { user: user('manager'), role: role(SUBJECT.WORKSPACE) },
                     { user: user('sales'), role: role(SUBJECT.CONVERSATION) },
                     {
                         user: user('blocked', {
                             status: ENUM_USER_STATUS.BLOCKED,
                         }),
-                        role: role(SUBJECT.INTEGRATION),
+                        role: role(SUBJECT.WORKSPACE),
                     },
                     {
                         user: user('off'),
-                        role: { ...role(SUBJECT.INTEGRATION), isActive: false },
+                        role: { ...role(SUBJECT.WORKSPACE), isActive: false },
                     },
                     {
                         user: user('owner'),
@@ -657,14 +661,45 @@ describe('IntegrationDeliveryService', () => {
             );
         });
 
+        it('does not tell a member who can only view workspace settings', async () => {
+            const withAction = (action: ENUM_POLICY_ACTION) => ({
+                ...role(),
+                permissions: [{ subject: SUBJECT.WORKSPACE, action: [action] }],
+            });
+
+            const { service, sendAlert, notifications } = setup({
+                managers: [
+                    {
+                        user: user('viewer'),
+                        role: withAction(ENUM_POLICY_ACTION.READ),
+                    },
+                    {
+                        user: user('editor'),
+                        role: withAction(ENUM_POLICY_ACTION.UPDATE),
+                    },
+                ],
+            });
+
+            sendAlert.mockRejectedValue(
+                new IntegrationSendError('CREDENTIAL_INVALID', '401')
+            );
+
+            await service.deliver(event, CHAT);
+
+            expect(recipientsOf(notifications.create)).toEqual([
+                'owner',
+                'editor',
+            ]);
+        });
+
         it('tells a manager with several roles once, whichever one covers it', async () => {
             const manager = user('manager');
 
             const { service, sendAlert, notifications } = setup({
                 managers: [
                     { user: manager, role: role(SUBJECT.CONVERSATION) },
-                    { user: manager, role: role(SUBJECT.INTEGRATION) },
-                    { user: manager, role: role(SUBJECT.INTEGRATION) },
+                    { user: manager, role: role(SUBJECT.WORKSPACE) },
+                    { user: manager, role: role(SUBJECT.WORKSPACE) },
                 ],
             });
 
@@ -716,7 +751,7 @@ describe('IntegrationDeliveryService', () => {
         it('resolves when a manager, or all of them, cannot be told', async () => {
             const first = setup({
                 managers: [
-                    { user: user('manager'), role: role(SUBJECT.INTEGRATION) },
+                    { user: user('manager'), role: role(SUBJECT.WORKSPACE) },
                 ],
             });
 

@@ -4,10 +4,7 @@ import {
     NotificationType,
 } from '@app/modules/notification/enums/notification.enum';
 import { NotificationService } from '@app/modules/notification/services/notification.service';
-import {
-    ENUM_POLICY_ROLE_TYPE,
-    ENUM_POLICY_SUBJECT,
-} from '@app/modules/policy/enums/policy.enum';
+import { ENUM_POLICY_ROLE_TYPE } from '@app/modules/policy/enums/policy.enum';
 import { ENUM_USER_STATUS } from '@app/modules/user/enums/user.enum';
 import { UserEntity } from '@app/modules/user/repository/entities/user.entity';
 import { WorkspaceMemberRepository } from '@app/modules/workspace/repository/repositories/workspace-member.repository';
@@ -29,9 +26,9 @@ import { IntegrationChatLinkEntity } from '../repository/entities/integration-ch
 import { IntegrationEntity } from '../repository/entities/integration.entity';
 import { IntegrationChatLinkRepository } from '../repository/repositories/integration-chat-link.repository';
 import { IntegrationRepository } from '../repository/repositories/integration.repository';
+import { canManageIntegrations } from '../utils/can-manage-integrations.util';
 import { canReadEvent } from '../utils/can-read-event.util';
 import { mergeMemberships } from '../utils/merge-memberships.util';
-import { roleCoversSubject } from '../utils/role-covers-subject.util';
 import { webhookSubscribes } from '../utils/webhook-subscribes.util';
 import { IntegrationProviderRegistry } from './integration-provider.registry';
 
@@ -304,9 +301,7 @@ export class IntegrationDeliveryService {
             const people = [
                 workspace.owner,
                 ...members.flatMap(({ role, user }) =>
-                    roleCoversSubject(role, ENUM_POLICY_SUBJECT.INTEGRATION)
-                        ? [user]
-                        : []
+                    canManageIntegrations(role) ? [user] : []
                 ),
             ];
 

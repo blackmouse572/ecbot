@@ -1,8 +1,7 @@
 import { Migration } from '@mikro-orm/migrations';
 
 // Integrations (a workspace's Telegram bot or webhook) and the chat links that
-// bind a member's private chat to one. The permission grant is the next
-// migration.
+// bind a member's private chat to one.
 
 export class Migration20261221082542_integration_tables extends Migration {
     override async up(): Promise<void> {
