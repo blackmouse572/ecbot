@@ -1,5 +1,6 @@
 import type { OrderGetResponseDto } from "@/hooks/api/orders";
 import { TooltipProvider } from "@medusajs/ui";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HelmetProvider } from "react-helmet-async";
@@ -19,7 +20,12 @@ const lists = vi.hoisted(() => ({
   closed: [] as unknown[],
 }));
 
-vi.mock("@/hooks/api/nav-counts", () => ({ useNavCounts: () => counts }));
+vi.mock("@/hooks/api/nav-counts", () => ({
+  navCountsQueryOptions: () => ({
+    queryKey: ["nav-counts"],
+    queryFn: () => counts,
+  }),
+}));
 vi.mock("@/hooks/api/product-groups", () => ({
   useProductGroups: () => ({ groups: [] }),
 }));
@@ -35,6 +41,7 @@ vi.mock("@/hooks/api/orders", () => ({
 
     return { orders, count: orders.length, isLoading: false, isError: false };
   },
+  // Waiting orders and guesses page on their own.
   useConfirmOrder: () => ({ mutateAsync: confirm, isPending: false }),
   useCancelOrder: () => ({ mutateAsync: cancel, isPending: false }),
 }));
@@ -69,17 +76,19 @@ const order = (
 
 const renderAt = (path: string) =>
   render(
-    <HelmetProvider>
-      <TooltipProvider>
-        <MemoryRouter initialEntries={[path]}>
-          <Routes>
-            <Route path="/lumi/orders" element={<OrderList />}>
-              <Route path=":orderId" element={<p>drawer</p>} />
-            </Route>
-          </Routes>
-        </MemoryRouter>
-      </TooltipProvider>
-    </HelmetProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <HelmetProvider>
+        <TooltipProvider>
+          <MemoryRouter initialEntries={[path]}>
+            <Routes>
+              <Route path="/lumi/orders" element={<OrderList />}>
+                <Route path=":orderId" element={<p>drawer</p>} />
+              </Route>
+            </Routes>
+          </MemoryRouter>
+        </TooltipProvider>
+      </HelmetProvider>
+    </QueryClientProvider>,
   );
 
 describe("OrderList", () => {
@@ -98,18 +107,18 @@ describe("OrderList", () => {
     confirm.mockResolvedValue({});
 
     renderAt("/lumi/orders");
+    await screen.findByText("Ngô An");
 
-    const rows = screen.getAllByRole("row").map((row) => row.textContent);
-    const bot = rows.findIndex((text) => text?.includes("Ngô An"));
-    const guessHeader = rows.findIndex((text) =>
-      text?.includes("orders.pending.maybeHint"),
-    );
-    const guess = rows.findIndex((text) => text?.includes("Hà My"));
-    expect(bot).toBeGreaterThan(0);
+    const text = document.body.textContent ?? "";
+    const bot = text.indexOf("Ngô An");
+    const guessHeader = text.indexOf("orders.pending.maybeHint");
+    const guess = text.indexOf("Hà My");
+    expect(bot).toBeGreaterThan(-1);
     expect(guessHeader).toBeGreaterThan(bot);
     expect(guess).toBeGreaterThan(guessHeader);
 
-    const botRow = screen.getAllByRole("row")[bot];
+    const rows = screen.getAllByRole("row");
+    const botRow = rows.find((row) => row.textContent?.includes("Ngô An"))!;
     await userEvent.click(
       within(botRow).getByRole("button", { name: /orders.actions.confirm/ }),
     );
@@ -118,7 +127,7 @@ describe("OrderList", () => {
     expect(screen.queryByText("drawer")).toBeNull();
   });
 
-  it("opens on Đã chốt when nothing waits, grouping orders by day", () => {
+  it("opens on Đã chốt when nothing waits, grouping orders by day", async () => {
     counts.pendingOrders = 0;
     const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
     lists.closed = [
@@ -133,7 +142,7 @@ describe("OrderList", () => {
 
     renderAt("/lumi/orders");
 
-    expect(screen.getByText("orders.list.today")).toBeTruthy();
+    expect(await screen.findByText("orders.list.today")).toBeTruthy();
     expect(screen.getByText("orders.list.yesterday")).toBeTruthy();
     expect(
       screen.getByText("orders.list.dayCount:2", { exact: false }),

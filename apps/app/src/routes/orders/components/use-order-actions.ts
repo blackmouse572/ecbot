@@ -13,14 +13,15 @@ import { useTranslation } from "react-i18next";
  * order stays cancelled; "Không phải" on Ecbot's guess does not.
  */
 export const useOrderActions = (
-  order: Pick<OrderGetResponseDto, "id" | "code" | "source">,
+  order: Pick<OrderGetResponseDto, "id" | "code" | "source" | "status">,
 ) => {
   const { t } = useTranslation();
   const prompt = usePrompt();
   const { workspaceSlug } = useWorkspaceParams();
   const confirmMutation = useConfirmOrder(workspaceSlug, order.id);
   const cancelMutation = useCancelOrder(workspaceSlug, order.id);
-  const isGuess = order.source === "CHAT";
+  // Ecbot's guess while it waits; once confirmed it is a real order.
+  const isGuess = order.source === "CHAT" && order.status === "PENDING";
 
   const run = async (
     mutation: typeof confirmMutation | typeof cancelMutation,

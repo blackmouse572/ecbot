@@ -1,4 +1,6 @@
-import { useNavCounts } from "@/hooks/api/nav-counts";
+import { navCountsQueryOptions } from "@/hooks/api/nav-counts";
+import { useWorkspaceParams } from "@/hooks/use-workspace-params";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowUpTray } from "@medusajs/icons";
 import { Badge, Button, Container, Heading, Tabs } from "@medusajs/ui";
 import { useQueryParams } from "@repo/ui/hooks";
@@ -29,7 +31,9 @@ export const OrderList = () => {
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const raw = useQueryParams(ORDER_QUERY_PARAMS);
-  const { pendingOrders } = useNavCounts();
+  const { workspaceSlug } = useWorkspaceParams();
+  const counts = useQuery(navCountsQueryOptions(workspaceSlug));
+  const pendingOrders = counts.data?.pendingOrders ?? 0;
 
   // A notification links to `?order=<id>`: open that order's drawer.
   const linked = searchParams.get("order");
@@ -37,12 +41,16 @@ export const OrderList = () => {
     return <Navigate to={linked} replace />;
   }
 
-  const tab: Tab =
+  // Without a tab in the link, wait for the count rather than load the
+  // wrong tab first; a failed count falls back to Đã chốt.
+  const tab: Tab | null =
     raw.tab && isTab(raw.tab)
       ? raw.tab
-      : pendingOrders > 0
-        ? "pending"
-        : "closed";
+      : counts.isPending
+        ? null
+        : pendingOrders > 0
+          ? "pending"
+          : "closed";
 
   // Filters belong to one tab, so switching starts the other one clean.
   const changeTab = (value: string) => {
@@ -64,7 +72,7 @@ export const OrderList = () => {
             </Link>
           </Button>
         </div>
-        <Tabs value={tab} onValueChange={changeTab} className="px-6 py-2">
+        <Tabs value={tab ?? ""} onValueChange={changeTab} className="px-6 py-2">
           <Tabs.List>
             {ORDER_TABS.map((option) => (
               <Tabs.Trigger key={option} value={option}>
@@ -78,9 +86,8 @@ export const OrderList = () => {
             ))}
           </Tabs.List>
         </Tabs>
-        {tab === "pending" ? (
-          <PendingOrders search={location.search} />
-        ) : (
+        {tab === "pending" && <PendingOrders search={location.search} />}
+        {tab === "closed" && (
           <ClosedOrders query={raw} search={location.search} />
         )}
       </Container>

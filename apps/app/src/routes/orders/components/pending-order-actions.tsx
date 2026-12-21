@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useOrderActions } from "./use-order-actions";
 
 type Props = {
-  order: Pick<OrderGetResponseDto, "id" | "code" | "source">;
+  order: Pick<OrderGetResponseDto, "id" | "code" | "source" | "status">;
   /** On a phone card the two buttons share the card's width. */
   fill?: boolean;
 };
