@@ -4965,7 +4965,8 @@
     "source": {
       "CHAT": "Ecbot read the chat",
       "MANUAL": "Added by staff",
-      "IMPORT": "Imported file"
+      "IMPORT": "Imported file",
+      "BOT": "Bot closed"
     },
     "maybe": {
       "badge": "Maybe bought",
