@@ -14,10 +14,18 @@ export class IntegrationChatLinkRepository extends DatabaseRepository<Integratio
         integrationIds: string[]
     ): Promise<IntegrationChatLinkEntity[]> {
         if (integrationIds.length === 0) return [];
+
         return this.find({
             integration: { $in: integrationIds },
             status: ENUM_INTEGRATION_CHAT_LINK_STATUS.ACTIVE,
             deleted: false,
         });
+    }
+
+    async markInactive(id: string): Promise<void> {
+        await this.updateRaw(
+            { id, status: ENUM_INTEGRATION_CHAT_LINK_STATUS.ACTIVE },
+            { status: ENUM_INTEGRATION_CHAT_LINK_STATUS.INACTIVE }
+        );
     }
 }

@@ -18,3 +18,9 @@ export enum ENUM_INTEGRATION_CHAT_LINK_STATUS {
     ACTIVE = 'ACTIVE',
     INACTIVE = 'INACTIVE',
 }
+
+/** `jobName` of the two Cloud Tasks queues. */
+export enum ENUM_INTEGRATION_PROCESS {
+    FAN_OUT = 'fan-out',
+    DELIVER = 'deliver',
+}
