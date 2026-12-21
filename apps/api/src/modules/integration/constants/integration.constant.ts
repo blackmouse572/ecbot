@@ -9,6 +9,11 @@ export const INTEGRATION_WEBHOOK_TIMESTAMP_HEADER = 'x-eccho-timestamp';
 
 export const INTEGRATION_WEBHOOK_TIMEOUT_MS = 10_000;
 
+/** Leaves room for the text around the name in a notice's 255-character title. */
+export const INTEGRATION_WEBHOOK_NAME_MAX_LENGTH = 100;
+
+export const INTEGRATION_WEBHOOK_URL_MAX_LENGTH = 2048;
+
 export const INTEGRATION_WEBHOOK_SECRET_PREFIX = 'whsec_';
 
 /** Platform events are for the operator, never for a workspace's webhook. */

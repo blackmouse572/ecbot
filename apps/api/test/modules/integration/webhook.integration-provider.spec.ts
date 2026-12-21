@@ -3,6 +3,7 @@ import { EgressBlockedError } from '../../../src/common/helper/services/helper.e
 import { HelperEgressService } from '../../../src/common/helper/services/helper.egress.service';
 import { HelperEncryptionService } from '../../../src/common/helper/services/helper.encryption.service';
 import { ENUM_INTEGRATION_PROVIDER } from '../../../src/modules/integration/enums/integration.enum';
+import { ENUM_INTEGRATION_STATUS_CODE_ERROR } from '../../../src/modules/integration/enums/integration.status-code.enum';
 import { ENUM_WORKSPACE_EVENT } from '../../../src/modules/integration/enums/workspace-event.enum';
 import { IntegrationSendError } from '../../../src/modules/integration/errors/integration-send.error';
 import { IWorkspaceEvent } from '../../../src/modules/integration/interfaces/workspace-event.interface';
@@ -60,6 +61,9 @@ function setup() {
 
     return { provider, fetch, envelopeDecrypt };
 }
+
+const longUrl = (length: number) =>
+    'https://hooks.example.com/'.padEnd(length, 'a');
 
 const respond = (status: number) =>
     ({ ok: status >= 200 && status < 300, status }) as Response;
@@ -168,6 +172,89 @@ describe('WebhookIntegrationProvider.sendAlert', () => {
     });
 });
 
+/** The real egress service: only the network is replaced. */
+function setupNetwork(...responses: Response[]) {
+    const network = jest.spyOn(global, 'fetch');
+    responses.forEach(res => network.mockResolvedValueOnce(res));
+
+    const provider = new WebhookIntegrationProvider(
+        new HelperEgressService({ get: () => undefined } as any),
+        {
+            envelopeDecrypt: () => JSON.stringify({ signingSecret: SECRET }),
+        } as unknown as HelperEncryptionService
+    );
+
+    return { provider, network };
+}
+
+/** A response whose body reports when it is given up unread. */
+function withBody(status: number, cancel: () => void, location?: string) {
+    return new Response(
+        new ReadableStream({
+            pull: controller => controller.enqueue(new Uint8Array(8)),
+            cancel,
+        }),
+        { status, headers: location ? { location } : {} }
+    );
+}
+
+describe('WebhookIntegrationProvider over the network', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    it.each([301, 302, 303, 307, 308])(
+        'fails on a %i instead of following it',
+        async status => {
+            const { provider, network } = setupNetwork(
+                withBody(status, jest.fn(), 'https://www.example.com/a'),
+                new Response('ok', { status: 200 })
+            );
+
+            await expect(
+                provider.sendAlert(integration, null, event)
+            ).rejects.toMatchObject({
+                kind: 'RETRY',
+                message: `HTTP ${status}`,
+            });
+
+            expect(network.mock.calls.map(([url]) => String(url))).toEqual([
+                'https://hooks.example.com/a',
+            ]);
+        }
+    );
+
+    it.each([200, 500])('gives up the unread body of a %i', async status => {
+        const cancel = jest.fn();
+        const { provider } = setupNetwork(withBody(status, cancel));
+
+        const sending = provider.sendAlert(integration, null, event);
+        await (status === 200
+            ? expect(sending).resolves.toBeUndefined()
+            : expect(sending).rejects.toThrow('HTTP 500'));
+
+        // Cancelling runs through the size cap's stream first.
+        await new Promise(resolve => setImmediate(resolve));
+        expect(cancel).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the result when the body cannot be given up', async () => {
+        const { provider, fetch } = setup();
+        const cancel = jest.fn().mockRejectedValue(new Error('locked'));
+        const body = { cancel };
+
+        fetch.mockResolvedValueOnce({ ...respond(200), body } as any);
+        await expect(
+            provider.sendAlert(integration, null, event)
+        ).resolves.toBeUndefined();
+
+        fetch.mockResolvedValueOnce({ ...respond(500), body } as any);
+        await expect(
+            provider.sendAlert(integration, null, event)
+        ).rejects.toMatchObject({ kind: 'RETRY', message: 'HTTP 500' });
+
+        expect(cancel).toHaveBeenCalledTimes(2);
+    });
+});
+
 describe('WebhookIntegrationProvider.validate', () => {
     const valid = {
         name: 'Ops',
@@ -199,6 +286,53 @@ describe('WebhookIntegrationProvider.validate', () => {
         await expect(provider.validate(input)).rejects.toMatchObject({
             status: 422,
         });
+    });
+
+    it.each([
+        ['a username', 'https://shop@hooks.example.com/a'],
+        ['a username and password', 'https://shop:pw@hooks.example.com/a'],
+        ['only a password', 'https://:pw@hooks.example.com/a'],
+        ['2049 characters', longUrl(2049)],
+    ])('refuses a url with %s', async (_label, url) => {
+        const { provider } = setup();
+
+        await expect(
+            provider.validate({ ...valid, url })
+        ).rejects.toMatchObject({
+            response: {
+                statusCode:
+                    ENUM_INTEGRATION_STATUS_CODE_ERROR.WEBHOOK_URL_INVALID,
+                message: 'integration.error.webhookUrlInvalid',
+            },
+        });
+    });
+
+    it('refuses a name over 100 characters', async () => {
+        const { provider } = setup();
+
+        await expect(
+            provider.validate({ ...valid, name: 'a'.repeat(101) })
+        ).rejects.toMatchObject({
+            response: {
+                statusCode:
+                    ENUM_INTEGRATION_STATUS_CODE_ERROR.WEBHOOK_URL_INVALID,
+                message: 'integration.error.webhookNameInvalid',
+            },
+        });
+    });
+
+    it('accepts a name and url at their longest', async () => {
+        const { provider } = setup();
+        const url = longUrl(2048);
+
+        const result = await provider.validate({
+            ...valid,
+            name: ` ${'a'.repeat(100)} `,
+            url,
+        });
+
+        expect(result.name).toBe('a'.repeat(100));
+        expect(result.config.url).toBe(url);
     });
 
     it('refuses platform.* events', async () => {

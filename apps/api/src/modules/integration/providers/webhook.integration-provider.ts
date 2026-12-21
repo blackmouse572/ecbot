@@ -4,10 +4,12 @@ import { Injectable, UnprocessableEntityException } from '@nestjs/common';
 import { createHmac, randomBytes } from 'crypto';
 import {
     INTEGRATION_PLATFORM_EVENT_PREFIX,
+    INTEGRATION_WEBHOOK_NAME_MAX_LENGTH,
     INTEGRATION_WEBHOOK_SECRET_PREFIX,
     INTEGRATION_WEBHOOK_SIGNATURE_HEADER,
     INTEGRATION_WEBHOOK_TIMEOUT_MS,
     INTEGRATION_WEBHOOK_TIMESTAMP_HEADER,
+    INTEGRATION_WEBHOOK_URL_MAX_LENGTH,
 } from '../constants/integration.constant';
 import {
     ENUM_INTEGRATION_CAPABILITY,
@@ -53,14 +55,18 @@ export class WebhookIntegrationProvider
         // SAFETY: every field is checked below before it is used.
         const { name, url, events } = (input ?? {}) as IWebhookInput;
 
-        if (typeof name !== 'string' || !name.trim()) {
+        if (
+            typeof name !== 'string' ||
+            !name.trim() ||
+            name.trim().length > INTEGRATION_WEBHOOK_NAME_MAX_LENGTH
+        ) {
             throw this.invalid(
                 ENUM_INTEGRATION_STATUS_CODE_ERROR.WEBHOOK_URL_INVALID,
                 'integration.error.webhookNameInvalid'
             );
         }
 
-        if (typeof url !== 'string' || !this.isHttps(url)) {
+        if (typeof url !== 'string' || !this.isUsableUrl(url)) {
             throw this.invalid(
                 ENUM_INTEGRATION_STATUS_CODE_ERROR.WEBHOOK_URL_INVALID,
                 'integration.error.webhookUrlInvalid'
@@ -138,16 +144,26 @@ export class WebhookIntegrationProvider
         );
 
         try {
-            const res = await this.egress.fetch(target, {
-                method: 'POST',
-                body,
-                headers: {
-                    'content-type': 'application/json',
-                    [INTEGRATION_WEBHOOK_SIGNATURE_HEADER]: signature,
-                    [INTEGRATION_WEBHOOK_TIMESTAMP_HEADER]: timestamp,
+            // Not followed: after a 301 the POST becomes a GET without a body,
+            // and its 200 would count as delivered.
+            const res = await this.egress.fetch(
+                target,
+                {
+                    method: 'POST',
+                    body,
+                    headers: {
+                        'content-type': 'application/json',
+                        [INTEGRATION_WEBHOOK_SIGNATURE_HEADER]: signature,
+                        [INTEGRATION_WEBHOOK_TIMESTAMP_HEADER]: timestamp,
+                    },
+                    signal: controller.signal,
                 },
-                signal: controller.signal,
-            });
+                { followRedirects: false }
+            );
+
+            // An unread body holds the socket. Not awaited, and a failure here
+            // says nothing about the delivery.
+            res.body?.cancel().catch(() => undefined);
 
             if (!res.ok) {
                 // Status only: the receiver's body is not ours to store.
@@ -169,9 +185,14 @@ export class WebhookIntegrationProvider
         }
     }
 
-    private isHttps(value: string): boolean {
+    /** `fetch` refuses a url with a username or password in it. */
+    private isUsableUrl(value: string): boolean {
+        if (value.length > INTEGRATION_WEBHOOK_URL_MAX_LENGTH) return false;
+
         try {
-            return new URL(value).protocol === 'https:';
+            const { protocol, username, password } = new URL(value);
+
+            return protocol === 'https:' && !username && !password;
         } catch {
             return false;
         }
