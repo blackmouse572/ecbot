@@ -7,6 +7,7 @@ import {
   orderWorkspaceControllerListV1,
   orderWorkspaceControllerSettingsV1,
   orderWorkspaceControllerSummaryV1,
+  orderWorkspaceControllerUpdateSettingsV1,
   orderWorkspaceControllerUpdateV1,
   type OrderCreateRequestDto,
   type OrderGetResponseDto,
@@ -15,6 +16,7 @@ import {
   type OrderItemGetResponseDto,
   type OrderItemRequestDto,
   type OrderSettingsGetResponseDto,
+  type OrderSettingsUpdateRequestDto,
   type OrderSummaryResponseDto,
   type OrderUpdateRequestDto,
   type OrderWorkspaceControllerListV1Data,
@@ -37,6 +39,7 @@ export type {
   OrderItemGetResponseDto,
   OrderItemRequestDto,
   OrderSettingsGetResponseDto,
+  OrderSettingsUpdateRequestDto,
   OrderSummaryResponseDto,
   OrderUpdateRequestDto,
 };
@@ -100,9 +103,12 @@ export const useOrder = (workspace: string, id: string) => {
  * "Quản lý đơn hàng trong Ecbot": off hides the Đơn hàng page. Read as on
  * until it loads, like the API's default.
  */
+const orderSettingsKey = (workspace: string) =>
+  [...orderQueryKeys.all, "settings", workspace] as const;
+
 export const useOrderSettings = (workspace: string) => {
   const { data, ...rest } = useQuery({
-    queryKey: [...orderQueryKeys.all, "settings", workspace],
+    queryKey: orderSettingsKey(workspace),
     queryFn: () =>
       orderWorkspaceControllerSettingsV1({ path: { workspace } }).then(
         (res) => res.data.data,
@@ -112,6 +118,23 @@ export const useOrderSettings = (workspace: string) => {
   });
 
   return { ...rest, settings: data, enabled: data?.enabled ?? true };
+};
+
+/** Saves the switch or the code prefix; the nav and the page follow at once. */
+export const useUpdateOrderSettings = (workspace: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: OrderSettingsUpdateRequestDto) =>
+      orderWorkspaceControllerUpdateSettingsV1({
+        path: { workspace },
+        body,
+      }).then((res) => res.data.data),
+    onSuccess: (data) => {
+      queryClient.setQueryData(orderSettingsKey(workspace), data);
+      queryClient.invalidateQueries({ queryKey: navCountQueryKeys.all });
+    },
+  });
 };
 
 /**

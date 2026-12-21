@@ -89,7 +89,7 @@ export function BuilderThread(builder: AgentBuilderController) {
     };
 
     const catalogOrder = usesCatalogOrder(state);
-    const all = steps(profile, catalogOrder);
+    const all = steps(profile, catalogOrder, state);
     const current = currentStep(state);
     const complete = isComplete(state);
     const asking = asksActivation(state);
@@ -103,7 +103,7 @@ export function BuilderThread(builder: AgentBuilderController) {
     const answeredAhead = (id: string) =>
       currentIndex >= 0 &&
       all.findIndex((s) => s.question.id === id) > currentIndex;
-    const anchor = activationAnchor(profile);
+    const anchor = activationAnchor(profile, state);
 
     // Section E (kept by the wireframe delta): step 0's answer, once a
     // description or template was chosen.
@@ -188,7 +188,7 @@ export function BuilderThread(builder: AgentBuilderController) {
               </Message>
             )}
 
-            {questionGroups(profile, catalogOrder).map((group) => {
+            {questionGroups(profile, catalogOrder, state).map((group) => {
               const visible = group.questions.filter(
                 (q) =>
                   (state.answered.includes(q.id) && !answeredAhead(q.id)) ||

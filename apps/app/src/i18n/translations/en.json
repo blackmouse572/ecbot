@@ -2130,6 +2130,18 @@
       "joined": "You joined {{workspace}} as {{role}}",
       "declined": "Invitation declined",
       "failed": "Something went wrong. Try again."
+    },
+    "orders": {
+      "title": "Sales",
+      "enabled": "Manage orders in Ecbot",
+      "enabledHint": "Turn off if you already use your own sales system. The Orders page is hidden and the agent won't save orders.",
+      "turnedOn": "Order management turned on",
+      "turnedOff": "Order management turned off",
+      "prefix": "Order codes start with",
+      "prefixExample": "For example {{code}}",
+      "prefixInvalid": "Use 1 to 8 letters or digits, no accents or spaces.",
+      "prefixSaved": "Order code saved",
+      "error": "Couldn't save. Try again in a few minutes."
     }
   },
   "subscription": {
