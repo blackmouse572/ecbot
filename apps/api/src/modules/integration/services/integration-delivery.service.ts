@@ -30,6 +30,7 @@ import { IntegrationEntity } from '../repository/entities/integration.entity';
 import { IntegrationChatLinkRepository } from '../repository/repositories/integration-chat-link.repository';
 import { IntegrationRepository } from '../repository/repositories/integration.repository';
 import { canReadEvent } from '../utils/can-read-event.util';
+import { mergeMemberships } from '../utils/merge-memberships.util';
 import { roleCoversSubject } from '../utils/role-covers-subject.util';
 import { webhookSubscribes } from '../utils/webhook-subscribes.util';
 import { IntegrationProviderRegistry } from './integration-provider.registry';
@@ -183,9 +184,11 @@ export class IntegrationDeliveryService {
             { populate: ['role'] }
         );
 
-        // `null` still lets the owner through, who may have no row.
-        return [...memberships, null].some(member =>
-            canReadEvent(event.type, member, workspace.owner.id, user.id)
+        return canReadEvent(
+            event.type,
+            mergeMemberships(memberships),
+            workspace.owner.id,
+            user.id
         );
     }
 

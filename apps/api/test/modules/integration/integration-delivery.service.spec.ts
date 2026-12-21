@@ -273,6 +273,49 @@ describe('IntegrationDeliveryService', () => {
             expect(sendAlert).toHaveBeenCalledTimes(1);
         });
 
+        describe('when a purchase needs two subjects from two roles', () => {
+            const purchase: IWorkspaceEvent = {
+                ...event,
+                type: ENUM_WORKSPACE_EVENT.PURCHASE_NEEDS_CONFIRMATION,
+            };
+
+            const orders = { isActive: true, role: role(SUBJECT.ORDER) };
+
+            const conversations = {
+                isActive: true,
+                role: role(SUBJECT.CONVERSATION),
+            };
+
+            it('sends when both roles are active', async () => {
+                const { service, sendAlert } = setup({
+                    members: [orders, conversations],
+                });
+
+                await service.deliver(purchase, CHAT);
+
+                expect(sendAlert).toHaveBeenCalledTimes(1);
+            });
+
+            it.each([
+                [
+                    'role',
+                    {
+                        ...conversations,
+                        role: { ...conversations.role, isActive: false },
+                    },
+                ],
+                ['member row', { ...conversations, isActive: false }],
+            ])('skips when one %s is inactive', async (_, inactive) => {
+                const { service, sendAlert } = setup({
+                    members: [orders, inactive],
+                });
+
+                await service.deliver(purchase, CHAT);
+
+                expect(sendAlert).not.toHaveBeenCalled();
+            });
+        });
+
         it.each([
             { status: ENUM_USER_STATUS.BLOCKED },
             { status: ENUM_USER_STATUS.INACTIVE },
@@ -435,6 +478,29 @@ describe('IntegrationDeliveryService', () => {
                     workspace: 'ws-1',
                 })
             );
+        });
+
+        it('tells a manager with several roles once, whichever one covers it', async () => {
+            const manager = user('manager');
+
+            const { service, sendAlert, notifications } = setup({
+                managers: [
+                    { user: manager, role: role(SUBJECT.CONVERSATION) },
+                    { user: manager, role: role(SUBJECT.INTEGRATION) },
+                    { user: manager, role: role(SUBJECT.INTEGRATION) },
+                ],
+            });
+
+            sendAlert.mockRejectedValue(
+                new IntegrationSendError('CREDENTIAL_INVALID', '401')
+            );
+
+            await service.deliver(event, CHAT);
+
+            expect(recipientsOf(notifications.create)).toEqual([
+                'owner',
+                'manager',
+            ]);
         });
 
         it('keeps the first failingSince when the credential is refused later', async () => {
