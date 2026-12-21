@@ -8,17 +8,20 @@ import { randomUUID } from 'crypto';
 import slugify from 'slugify';
 import { ENUM_ACCOUNT_STATUS, ENUM_ACCOUNT_TYPE } from '../enums/account.enum';
 import { AccountKakaoSkillResponseDto } from '../dtos/response/account.kakao-skill.response.dto';
+import { AccountWechatServerConfigResponseDto } from '../dtos/response/account.wechat-server-config.response.dto';
 import {
     AccountConfig,
     ApiChannelConfig,
     KakaoChannelConfig,
     WebsiteWidgetConfig,
+    WechatOaConfig,
     WidgetTheme,
 } from '../interfaces/account-config.interface';
 import { AccountEntity } from '../repository/entities/account.entity';
 import { AccountRepository } from '../repository/repositories/account.repository';
 import { ENUM_ACCOUNT_STATUS_CODE_ERROR } from '../enums/account.status-code.enum';
 import { AccountChannelQuotaService } from './account-channel-quota.service';
+import { AccountService } from './account.service';
 
 export interface ProvisionApiChannelInput {
     workspaceId: string;
@@ -48,6 +51,21 @@ export interface ProvisionWebsiteWidgetResult {
     widgetKey: string;
 }
 
+export interface ProvisionWechatInput {
+    workspaceId: string;
+    name: string;
+    appId: string;
+    appSecret: string;
+    encodingAesKey: string;
+    actionBy: string;
+}
+
+export interface ProvisionWechatResult {
+    account: AccountEntity;
+    /** Plaintext Token for the Official Account's server settings. */
+    token: string;
+}
+
 export interface ProvisionKakaoInput {
     workspaceId: string;
     name: string;
@@ -59,6 +77,7 @@ export interface ProvisionKakaoResult {
 }
 
 const SIGNING_SECRET_LENGTH = 48;
+const WECHAT_TOKEN_LENGTH = 32;
 const KAKAO_SKILL_SECRET_LENGTH = 32;
 
 /**
@@ -78,8 +97,67 @@ export class AccountProvisionService {
         private readonly helperStringService: HelperStringService,
         private readonly helperEncryption: HelperEncryptionService,
         private readonly channelQuota: AccountChannelQuotaService,
+        private readonly accountService: AccountService,
         private readonly config: ConfigService
     ) {}
+
+    /**
+     * WeChat is the shop's own Official Account, so it links like Telegram:
+     * `syncAccount` checks the AppID and AppSecret with WeChat (which also
+     * proves Ecbot's IPs are whitelisted) and stores the AppSecret. The safe
+     * mode keys go in `config`. A reconnect keeps the Token, so the server
+     * settings the shop already saved in WeChat stay valid.
+     */
+    async provisionWechat(
+        input: ProvisionWechatInput
+    ): Promise<ProvisionWechatResult> {
+        const linked = await this.accountService.syncAccount(
+            JSON.stringify({
+                appId: input.appId,
+                appSecret: input.appSecret,
+                name: input.name,
+            }),
+            ENUM_ACCOUNT_TYPE.WECHAT_OA,
+            input.workspaceId,
+            input.actionBy
+        );
+        const account = await this.accountRepository.findOne({
+            id: linked.id,
+        });
+
+        const previous = account.config as WechatOaConfig | undefined;
+        const token = previous?.token
+            ? this.helperEncryption.envelopeDecrypt(previous.token)
+            : this.helperStringService.random(WECHAT_TOKEN_LENGTH);
+        const config: WechatOaConfig = {
+            token: this.helperEncryption.envelopeEncrypt(token),
+            encodingAesKey: this.helperEncryption.envelopeEncrypt(
+                input.encodingAesKey
+            ),
+        };
+        account.config = config;
+        await this.accountRepository.save(account, {
+            actionBy: input.actionBy,
+        });
+
+        return { account, token };
+    }
+
+    wechatServerConfig(
+        account: AccountEntity
+    ): AccountWechatServerConfigResponseDto {
+        const config = account.config as WechatOaConfig;
+        return {
+            id: account.id,
+            serverUrl: `${this.webhookBaseUrl()}/wechat/${account.externalId}`,
+            token: this.helperEncryption.envelopeDecrypt(config.token),
+            egressIps: this.wechatEgressIps(),
+        };
+    }
+
+    wechatEgressIps(): string[] {
+        return this.config.get<string[]>('wechat.egressIps') ?? [];
+    }
 
     /**
      * Ecbot issues the KakaoTalk channel: the shop's chatbot in Kakao i Open

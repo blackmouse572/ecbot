@@ -1,6 +1,6 @@
 ---
 name: eccho-platform-adapters
-description: "Build or change an ecbot chat channel through the `apps/api` platform module (`PlatformAdapter`). Use for Messenger, Instagram, WhatsApp Business, Threads, Zalo OA, TikTok Shop, Shopee, Telegram, KakaoTalk, the API channel, or the website widget: inbound webhooks, signature verification, event parsing, operator replies, sender profiles, channel OAuth, or adding a new channel."
+description: "Build or change an ecbot chat channel through the `apps/api` platform module (`PlatformAdapter`). Use for Messenger, Instagram, WhatsApp Business, Threads, Zalo OA, TikTok Shop, Shopee, Telegram, WeChat, KakaoTalk, the API channel, or the website widget: inbound webhooks, signature verification, event parsing, operator replies, sender profiles, channel OAuth, or adding a new channel."
 metadata:
   internal: true
 ---
@@ -14,7 +14,8 @@ single NestJS class extending the abstract `PlatformAdapter`, registered in
 Ten channels are registered today, in two groups:
 
 - **Platform channels** — Messenger, Instagram, WhatsApp Business, Threads,
-  Zalo OA, TikTok Shop, Shopee, Telegram, KakaoTalk Channel. A third party pushes events to us and we call their API to reply.
+  Zalo OA, TikTok Shop, Shopee, Telegram, WeChat Official Account,
+  KakaoTalk Channel. A third party pushes events to us and we call their API to reply.
   Inbound arrives through the shared webhook controller.
 - **eccho-issued channels** — the API channel and the website widget. There is
   no third-party platform: ecbot issues the credential and owns both ends. They
@@ -116,10 +117,11 @@ it shows how the registry is consumed: `registry.get(account.type).sendMessage(.
   `AccountService.decryptToken(account.accessToken)` before use. See
   `TelegramPlatformAdapter.token()`.
 
-- **KakaoTalk has its own route** — `/webhooks/kakao/:accountKey/:secret`
-  answers `useCallback` within Kakao's 5 s. The reply is one POST to a
-  one-use callback URL, so the adapter sets `reply.singleMessage` and the
-  delivery joins every segment into one send. See `docs/platforms.md`.
+- **WeChat and KakaoTalk have their own routes** — `/webhooks/wechat/:appId`
+  (AES safe mode, answer `success`) and `/webhooks/kakao/:accountKey/:secret`
+  (answer `useCallback` within 5 s). Kakao's reply is one POST to a one-use
+  callback URL, so its adapter sets `reply.singleMessage` and the delivery
+  joins every segment into one send. See `docs/platforms.md`.
 
 - **Threads has no DMs** — inbound is the `replies` and `mentions` webhook
   fields, and the webhook carries no author id, so `senderId` is the author's
@@ -206,6 +208,7 @@ Then add the class to `PLATFORM_ADAPTERS` in `constants/platform-adapters.consta
 | WhatsApp Business     | `x-hub-signature-256` (same Meta app as Messenger) | `HMAC-SHA256(rawBody, appSecret)`                         | yes (`hub.challenge`) | `https://graph.facebook.com/<v>/<phone_number_id>/messages`                                                         |
 | Threads               | `x-hub-signature-256`                              | `HMAC-SHA256(rawBody, threadsAppSecret)`                  | yes (`hub.challenge`) | `https://graph.threads.net/v1.0/<user_id>/threads` + `/threads_publish`, `reply_to_id` = the customer's latest post |
 | Telegram              | `x-telegram-bot-api-secret-token`                  | shared secret, compared timing-safe                       | no                    | `https://api.telegram.org/bot<token>/sendMessage`                                                                   |
+| WeChat OA             | `msg_signature` query                              | `SHA1(sorted token, timestamp, nonce, Encrypt)`, AES body | yes (`echostr`)       | `https://api.weixin.qq.com/cgi-bin/message/custom/send`                                                             |
 | KakaoTalk Channel     | — (secret in the skill URL path)                   | secret compared timing-safe                               | no                    | the request's one-use `callbackUrl` (5 min)                                                                         |
 | API channel           | — (`ClientCredentialGuard` on `/client`)           | n/a — `verifySignature` returns false                     | no                    | the account's own `config.callbackUrl`                                                                              |
 | Website widget        | — (widget key + Turnstile on `/public`)            | n/a — `verifySignature` returns false                     | no                    | none; delivery is the visitor's poll                                                                                |

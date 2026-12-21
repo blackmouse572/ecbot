@@ -39,6 +39,9 @@
     "startHistoryImport": "Đang nhập tin nhắn cũ. Việc nhập chạy nền.",
     "batchRestore": "Đã khôi phục kênh. Hội thoại cũ không quay lại.",
     "channelQuota": "Đã tải số kênh của gói.",
+    "wechatSetup": "Thông tin cài đặt WeChat.",
+    "provisionWechat": "Đã kết nối WeChat Official Account. Lưu cấu hình máy chủ trong WeChat để bắt đầu nhận tin nhắn.",
+    "wechatServerConfig": "Cấu hình máy chủ WeChat.",
     "provisionKakao": "Đã tạo kênh KakaoTalk. Dán skill URL vào Kakao i Open Builder để bắt đầu.",
     "kakaoSkill": "Skill URL của KakaoTalk."
 }

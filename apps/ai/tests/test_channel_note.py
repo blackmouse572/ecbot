@@ -35,3 +35,11 @@ def test_no_note_without_a_limit_or_a_channel():
 
 def test_unknown_slug_shows_as_is():
     assert "fanpage" in render_channel(ReplyChannel(name="fanpage", audience="private", max_chars=100))
+
+
+def test_private_channel_with_a_part_cap_bounds_the_whole_answer():
+    note = render_channel(ReplyChannel(name="wechat", audience="private", max_chars=600, max_parts=3))
+    assert "WeChat" in note
+    assert "One message holds about 540 characters" in note
+    assert "at most 3 messages" in note
+    assert "whole answer under 1620 characters" in note

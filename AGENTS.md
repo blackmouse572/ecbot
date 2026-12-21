@@ -66,7 +66,7 @@ Invoke the `eccho-frontend` skill before writing code.
 Follow `DESIGN.md`: tokens, type scale, component rules, and the create (FocusModal) and edit (Drawer) patterns. `DESIGN.md` is authoritative for tokens, type, components and patterns; `eccho-frontend/references/design-system.md` stays the source for library picks and motion values. Where they disagree, `DESIGN.md` wins.
 </important>
 
-<important if="you are adding or changing a chat channel (Messenger, Instagram, WhatsApp, Threads, Zalo, TikTok, Shopee, Telegram, KakaoTalk, API channel, website widget)">
+<important if="you are adding or changing a chat channel (Messenger, Instagram, WhatsApp, Threads, Zalo, TikTok, Shopee, Telegram, WeChat, KakaoTalk, API channel, website widget)">
 Invoke the `eccho-platform-adapters` skill before writing code.
 </important>
 

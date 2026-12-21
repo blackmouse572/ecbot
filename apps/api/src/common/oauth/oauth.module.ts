@@ -6,6 +6,7 @@ import { ShopeeOAuthService } from '@app/common/shopee/services/shopee-oauth.ser
 import { TelegramOAuthService } from '@app/common/telegram/services/telegram-oauth.service';
 import { ThreadsOAuthService } from '@app/common/threads/services/threads-oauth.service';
 import { TikTokShopOAuthService } from '@app/common/tiktok-shop/services/tiktok-shop-oauth.service';
+import { WechatOAuthService } from '@app/common/wechat/services/wechat-oauth.service';
 import { WhatsAppOAuthService } from '@app/common/whatsapp/services/whatsapp-oauth.service';
 import { ZaloOAuthService } from '@app/common/zalo/services/zalo-oauth.service';
 import { HttpModule } from '@nestjs/axios';
@@ -24,6 +25,7 @@ import { ConfigModule } from '@nestjs/config';
         TelegramOAuthService,
         WhatsAppOAuthService,
         ThreadsOAuthService,
+        WechatOAuthService,
         OAuthPlatformFactory,
     ],
     exports: [

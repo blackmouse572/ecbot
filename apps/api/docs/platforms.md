@@ -162,6 +162,7 @@ All providers POST to the same controller, distinguished by slug:
 | `zalo`                         | `ZALO_PAGE`         | `ZaloPlatformAdapter` (stub)   |
 | `tiktok`                       | `TIKTOK_SHOP`       | `TiktokPlatformAdapter` (stub) |
 | `shopee`                       | `SHOPEE_SHOP`       | `ShopeePlatformAdapter` (stub) |
+| `wechat`                       | `WECHAT_OA`         | `WechatPlatformAdapter`        |
 | `kakao`                        | `KAKAO_CHANNEL`     | `KakaoPlatformAdapter`         |
 
 The map lives in `constants/platform-slug.constant.ts`.
@@ -188,6 +189,23 @@ Without the Worker, the same four slugs work against this API directly:
 Messenger and WhatsApp run on one Meta app; Instagram has its own app, and
 Threads runs on a separate Threads app. The `hub.verify_token` is the one shared
 value — `FACEBOOK_WEBHOOK_SECRET` for all four.
+
+### WeChat
+
+WeChat does not use the shared `/webhooks/:platform` route or the edge
+Worker: it must get `success` back (and its `echostr` on the GET check), so
+the adapter's `verifySignature` returns false and the shared route rejects it.
+Its own route is `/webhooks/wechat/<appId>`, in safe mode (AES).
+
+`POST /:workspace/account/provision/wechat` (AppID, AppSecret,
+EncodingAESKey) creates a `WECHAT_OA` account. The AppSecret is checked with
+`cgi-bin/stable_token`, which fails with 40164/61004 until the shop adds
+`WECHAT_EGRESS_IPS` to its IP whitelist, so the API needs a fixed outbound
+IP. The response gives the Server URL
+`https://<api-host>/api/v1/public/webhooks/wechat/<appId>` and a Token for the
+Official Account's server settings; a reconnect keeps the Token. Replies use
+the customer service API: 48 h after the customer's message, at most 5
+replies per message, so a bot reply uses at most 3 parts.
 
 ### KakaoTalk
 

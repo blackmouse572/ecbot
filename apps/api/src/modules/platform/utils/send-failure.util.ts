@@ -15,11 +15,16 @@ import {
 } from '../constants/channel-health.constant';
 
 /** Adapter refusals about one customer: nothing to send, or their reply
- *  window (a KakaoTalk callback) is closed. */
+ *  window (WeChat 48 hours, a KakaoTalk callback) is closed. */
 const RECIPIENT_LOCAL_KEYS = new Set([
     'platform.error.emptyMessage',
+    'wechat.error.windowClosed',
     'kakao.error.replyWindowClosed',
 ]);
+
+/** Adapter refusals the owner fixes: WeChat refused the AppSecret, or the
+ *  calling IP is not on the Official Account's whitelist. */
+const AUTH_LOCAL_KEYS = new Set(['wechat.error.credentials']);
 
 interface IUpstream {
     status?: number;
@@ -73,6 +78,9 @@ export function classifySendError(err: unknown): ENUM_SEND_FAILURE {
     }
     if (localKey && RECIPIENT_LOCAL_KEYS.has(localKey)) {
         return ENUM_SEND_FAILURE.RECIPIENT;
+    }
+    if (localKey && AUTH_LOCAL_KEYS.has(localKey)) {
+        return ENUM_SEND_FAILURE.AUTH;
     }
     if (networkCode && NETWORK_TRANSIENT_CODES.has(networkCode)) {
         return ENUM_SEND_FAILURE.TRANSIENT;

@@ -79,6 +79,12 @@ describe('classifySendError', () => {
             }),
         ],
         [
+            'WeChat 48 hour window closed',
+            new UnprocessableEntityException({
+                message: 'wechat.error.windowClosed',
+            }),
+        ],
+        [
             'KakaoTalk callback spent or expired',
             new UnprocessableEntityException({
                 message: 'kakao.error.replyWindowClosed',
@@ -112,5 +118,17 @@ describe('classifySendError', () => {
         ['plain error', new Error('boom')],
     ])('%s is a failure that is not retried', (_, err) => {
         expect(classifySendError(err)).toBe(ENUM_SEND_FAILURE.OTHER);
+    });
+});
+
+describe('classifySendError on WeChat credentials', () => {
+    it('sends the owner to fix a refused AppSecret or IP whitelist', () => {
+        expect(
+            classifySendError(
+                new UnprocessableEntityException({
+                    message: 'wechat.error.credentials',
+                })
+            )
+        ).toBe(ENUM_SEND_FAILURE.AUTH);
     });
 });
