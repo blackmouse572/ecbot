@@ -2677,6 +2677,7 @@
       "windowClosed": "Meta only allows replies within 24 hours of the customer's last message.",
       "windowClosedHint": "You can reply again once the customer messages you.",
       "kakaoWindowClosed": "KakaoTalk allows one reply within 5 minutes of each customer message.",
+      "kakaoTimeLeft": "{{time}} left to reply on KakaoTalk",
       "retry": "Retry",
       "failed": "Failed to send",
       "receiptSent": "Sent",

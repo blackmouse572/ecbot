@@ -2706,6 +2706,7 @@
       "windowClosed": "Meta chỉ cho phép trả lời trong vòng 24 giờ kể từ tin nhắn cuối của khách.",
       "windowClosedHint": "Bạn có thể trả lời lại khi khách nhắn tin tiếp.",
       "kakaoWindowClosed": "KakaoTalk chỉ cho trả lời một lần, trong 5 phút sau mỗi tin của khách.",
+      "kakaoTimeLeft": "Còn {{time}} để trả lời qua KakaoTalk",
       "retry": "Gửi lại",
       "failed": "Gửi thất bại",
       "receiptSent": "Đã gửi",

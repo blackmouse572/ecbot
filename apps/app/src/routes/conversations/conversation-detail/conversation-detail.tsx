@@ -44,6 +44,7 @@ import {
   isKakaoPlatform,
   isKakaoReplyWindowClosed,
 } from "./kakao-reply-window";
+import { ReplyCountdown } from "./reply-countdown";
 import { CustomerSheet } from "./customer-sheet";
 import { useBotToolSync } from "./use-bot-tool-sync";
 import { useConversationSidebar } from "./use-conversation-sidebar";
@@ -331,6 +332,12 @@ export function ConversationDetail() {
             : undefined
         }
       />
+      {isKakaoPlatform(accountType) &&
+        messagesTrusted &&
+        !kakaoWindowClosed &&
+        lastInbound !== undefined && (
+          <ReplyCountdown deadline={lastInbound + KAKAO_REPLY_WINDOW_MS} />
+        )}
       <MessageComposer
         isSending={send.isPending}
         onSubmit={onSend}
