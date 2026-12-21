@@ -48,8 +48,9 @@ if (debugConfigs.sentry.dsn) {
         // Keep lightweight error + trace reporting, drop profiling entirely.
         //
         // `integrations` as a function REPLACES the defaults (passing an
-        // array would just concat) — used here to swap out the two
-        // integrations that dump raw values to stdout (see
+        // array would just concat) — used here to keep request bodies (login
+        // passwords, bot tokens) from being read at all, and to swap out the
+        // two integrations that dump raw values to stdout (see
         // formatUnhandledError above). OnUncaughtException still reports to
         // Sentry; OnUnhandledRejection is replaced below by our own
         // process.on('unhandledRejection', ...) so console output stays
@@ -57,9 +58,12 @@ if (debugConfigs.sentry.dsn) {
         integrations: defaultIntegrations => [
             ...defaultIntegrations.filter(
                 integration =>
+                    integration.name !== 'Http' &&
                     integration.name !== 'OnUncaughtException' &&
                     integration.name !== 'OnUnhandledRejection'
             ),
+            // The SDK's default is this same integration without options.
+            Sentry.httpIntegration({ maxIncomingRequestBodySize: 'none' }),
             Sentry.onUncaughtExceptionIntegration({
                 onFatalError: error => {
                     unhandledLogger.error(formatUnhandledError(error));

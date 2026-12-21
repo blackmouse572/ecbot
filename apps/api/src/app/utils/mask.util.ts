@@ -6,8 +6,9 @@
 const TOKEN_LIKE = /[A-Za-z0-9_-]{40,}/g;
 // A Telegram bot token, `<digits>:<secret>`, whose URL form is
 // /bot<token>/method (the colon may arrive encoded). Its 35-character secret
-// is under TOKEN_LIKE's threshold and the colon splits the run.
-const TELEGRAM_BOT_TOKEN = /\d+(?::|%3A)[A-Za-z0-9_-]{35,}/gi;
+// is under TOKEN_LIKE's threshold and the colon splits the run. The digits are
+// bounded because `\d+` rescans a long run of them from every digit.
+const TELEGRAM_BOT_TOKEN = /\d{5,20}(?::|%3A)[A-Za-z0-9_-]{35,}/gi;
 // A credential in a query string or form body, whatever its length: Meta and
 // Zalo app secrets are 32 characters, under TOKEN_LIKE's threshold.
 const SECRET_PARAM =

@@ -5,12 +5,24 @@ import { maskKeys, maskText } from './mask.util';
 // SECRET_KEY: `code` and `status` stay, they group provider failures.
 const SECRET_KEY = /token|secret|password|authorization|api[-_]?key|cookie/i;
 
+// The only request headers kept. An allowlist, because any other may carry a
+// credential under a name no pattern knows.
+const SAFE_HEADERS = new Set([
+    'host',
+    'user-agent',
+    'content-type',
+    'content-length',
+    'accept',
+    'x-request-id',
+]);
+
 /**
  * Last line of defence before an event leaves the process: masks credentials
  * that a raw `Sentry.capture*` call, or a console breadcrumb recorded before
  * it, may carry in its message, exception text, extra data, contexts or
- * breadcrumbs. Provider errors should still go through
- * `captureProviderFailure`, which keeps only what is safe in the first place.
+ * breadcrumbs, and what the SDK attaches from the incoming request. Provider
+ * errors should still go through `captureProviderFailure`, which keeps only
+ * what is safe in the first place.
  */
 export function scrubSentryEvent(event: ErrorEvent): ErrorEvent {
     scrubCommon(event);
@@ -47,6 +59,37 @@ function scrubCommon(event: Event): void {
     for (const crumb of event.breadcrumbs ?? []) {
         if (crumb.message) crumb.message = maskText(crumb.message);
         if (crumb.data) crumb.data = scrub(crumb.data) as typeof crumb.data;
+    }
+    if (event.request) scrubRequest(event.request);
+}
+
+/**
+ * The body is dropped, not masked: it is one JSON string, where maskText would
+ * miss `"password":"..."`.
+ */
+function scrubRequest(request: NonNullable<Event['request']>): void {
+    delete request.data;
+    delete request.cookies;
+
+    if (request.headers) {
+        request.headers = scrub(
+            Object.fromEntries(
+                Object.entries(request.headers).filter(([name]) =>
+                    SAFE_HEADERS.has(name.toLowerCase())
+                )
+            )
+        ) as typeof request.headers;
+    }
+
+    if (request.url) request.url = maskText(request.url);
+
+    if (request.query_string) {
+        // The SDK sends a string, but its type allows an object and pairs too.
+        request.query_string = maskText(
+            typeof request.query_string === 'string'
+                ? request.query_string
+                : new URLSearchParams(request.query_string).toString()
+        );
     }
 }
 

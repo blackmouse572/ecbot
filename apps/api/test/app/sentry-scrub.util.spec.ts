@@ -1,4 +1,5 @@
 import type { ErrorEvent, Event } from '@sentry/nestjs';
+import { maskText } from '../../src/app/utils/mask.util';
 import {
     scrubSentryEvent,
     scrubSentryTransaction,
@@ -155,6 +156,17 @@ describe('Telegram bot tokens', () => {
         expect(event.message).toBe('bot***/x');
     });
 
+    it('reads a long run of digits quickly', () => {
+        // Every digit used to start a scan of all the digits after it.
+        const digits = '1'.repeat(200_000);
+        const started = performance.now();
+
+        const text = maskText(`${digits} ${BOT_TOKEN}`);
+
+        expect(performance.now() - started).toBeLessThan(500);
+        expect(text).toBe('*** ***');
+    });
+
     it('leaves times, id pairs and host:port alone', () => {
         const text =
             'at 12:30:45 id:123456789 localhost:3000 key:abcdefghijklmnopqrstuvwxyzabcdefghi 12345:short';
@@ -229,5 +241,82 @@ describe('scrubSentryTransaction', () => {
         } as Event);
 
         expect(event).toEqual({ type: 'transaction' });
+    });
+});
+
+describe('the incoming request', () => {
+    const SECRETS = {
+        body: BOT_TOKEN,
+        bearer: 'eyJhbGciOi.short-jwt.sig',
+        apiKey: 'fyFGb7ywyM37TqDY8nuhAmGW5:qbp7LmCxYUTHFwKvHnxGW1aTyjSNU6',
+        webhookSecret: 'per-bot-webhook-secret',
+        cookie: 'session-cookie-value',
+        referer: 'reset-link-value',
+        query: 'short-query-token',
+    };
+
+    const request = () => ({
+        method: 'POST',
+        url: `https://api.test/v1/connect?token=${SECRETS.query}&page=2`,
+        query_string: `token=${SECRETS.query}&page=2`,
+        data: JSON.stringify({ botToken: SECRETS.body, password: 'hunter2' }),
+        cookies: { session: SECRETS.cookie },
+        headers: {
+            Host: 'api.test',
+            'user-agent': 'curl/8',
+            'content-type': 'application/json',
+            'content-length': '42',
+            accept: '*/*',
+            'x-request-id': 'req-1',
+            authorization: `Bearer ${SECRETS.bearer}`,
+            'x-api-key': SECRETS.apiKey,
+            'x-telegram-bot-api-secret-token': SECRETS.webhookSecret,
+            cookie: `session=${SECRETS.cookie}`,
+            referer: `https://app.test/reset/${SECRETS.referer}`,
+        },
+    });
+
+    const scrubbed: [string, (event: Event) => Event][] = [
+        ['error', event => scrubSentryEvent(event as ErrorEvent)],
+        ['transaction', event => scrubSentryTransaction(event)],
+    ];
+
+    it.each(scrubbed)('keeps only harmless parts on an %s', (_, scrub) => {
+        const event = scrub({ request: request() } as Event);
+
+        expect(event.request).toEqual({
+            method: 'POST',
+            url: 'https://api.test/v1/connect?token=***&page=2',
+            query_string: 'token=***&page=2',
+            headers: {
+                Host: 'api.test',
+                'user-agent': 'curl/8',
+                'content-type': 'application/json',
+                'content-length': '42',
+                accept: '*/*',
+                'x-request-id': 'req-1',
+            },
+        });
+
+        const sent = JSON.stringify(event);
+        for (const secret of [...Object.values(SECRETS), 'hunter2']) {
+            expect(sent).not.toContain(secret);
+        }
+    });
+
+    it.each(scrubbed)('masks an unparsed query on an %s', (_, scrub) => {
+        for (const query_string of [
+            { token: SECRETS.query, page: '2' },
+            [
+                ['token', SECRETS.query],
+                ['page', '2'],
+            ] as [string, string][],
+        ]) {
+            const event = scrub({ request: { query_string } } as Event);
+
+            expect(event.request).toEqual({
+                query_string: 'token=***&page=2',
+            });
+        }
     });
 });
