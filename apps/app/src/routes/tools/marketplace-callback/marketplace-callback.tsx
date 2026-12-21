@@ -1,13 +1,15 @@
 import { useCompleteInstall, useEnableToolOnChatbot } from "@/hooks/api/tools";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
-import { installAgent, rememberInstallAgent } from "@/utils/origin-agent";
+import {
+  installAgent,
+  rememberInstallAgent,
+  COMPOSIO_RETURN_TO_KEY,
+} from "@/utils/origin-agent";
 import { Button, Container, Heading, Text, toast } from "@medusajs/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
-
-const PENDING_RETURN_TO_KEY = "composio-return-to";
 
 type CallbackState =
   | { kind: "idle" }
@@ -63,8 +65,8 @@ export const MarketplaceCallback = () => {
           toast.error(t("tools.create.attachError")),
         );
       }
-      const returnTo = sessionStorage.getItem(PENDING_RETURN_TO_KEY);
-      sessionStorage.removeItem(PENDING_RETURN_TO_KEY);
+      const returnTo = sessionStorage.getItem(COMPOSIO_RETURN_TO_KEY);
+      sessionStorage.removeItem(COMPOSIO_RETURN_TO_KEY);
       toast.success(t("tools.marketplace.installSuccessToast"));
       setState({ kind: "success" });
       if (returnTo) {

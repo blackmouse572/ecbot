@@ -1,3 +1,4 @@
+import { COMPOSIO_RETURN_TO_KEY } from "@/utils/origin-agent";
 import {
   Button,
   Container,
@@ -17,8 +18,6 @@ import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ActionMenu } from "@repo/ui/common-components";
 import { TOOL_STATUS_COLOR } from "../../constants";
 import { ToolLogo } from "../../components/tool-logo";
-
-const PENDING_RETURN_TO_KEY = "composio-return-to";
 
 type ToolGeneralSectionProps = {
   item: ToolResponseDto;
@@ -89,7 +88,7 @@ export const ToolGeneralSection = ({
       }
       // Store return-to for post-OAuth navigation
       // sessionId is already embedded in callbackUrl by the backend (?sessionId=...)
-      sessionStorage.setItem(PENDING_RETURN_TO_KEY, window.location.href);
+      sessionStorage.setItem(COMPOSIO_RETURN_TO_KEY, window.location.href);
       window.location.href = redirectUrl;
     } catch {
       toast.error(t("tools.marketplace.installErrorToast"));

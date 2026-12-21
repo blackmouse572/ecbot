@@ -6,6 +6,11 @@ import {
 } from "@/hooks/api/tools";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import {
+  COMPOSIO_RETURN_TO_KEY,
+  RETURN_TO_PARAM,
+  safeReturnTo,
+} from "@/utils/origin-agent";
+import {
   Badge,
   Button,
   Divider,
@@ -18,6 +23,7 @@ import {
 import uniqBy from "lodash/uniqBy";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import { useDebounceCallback } from "usehooks-ts";
 import { MarketplaceFooter } from "../../marketplace/components/marketplace-footer";
 import {
@@ -188,6 +194,7 @@ const ToolkitDetailView = ({
 }: ToolkitDetailViewProps) => {
   const { t } = useTranslation();
   const { workspaceSlug } = useWorkspaceParams();
+  const [searchParams] = useSearchParams();
 
   const { startInstall, isPending } = useStartInstall(workspaceSlug);
   const { toolkit, isLoading } = useGetToolkitDetail(workspaceSlug, slug, {
@@ -226,7 +233,10 @@ const ToolkitDetailView = ({
         return;
       }
 
-      // OAuth redirect — navigate away to provider
+      // OAuth redirect: navigate away to the provider. Opened from sign-up,
+      // the callback brings the user back there instead of the tool page.
+      const returnTo = safeReturnTo(searchParams.get(RETURN_TO_PARAM));
+      if (returnTo) sessionStorage.setItem(COMPOSIO_RETURN_TO_KEY, returnTo);
       toast.info(t("tools.marketplace.installingToast"));
       window.location.href = redirectUrl;
     } catch (error) {

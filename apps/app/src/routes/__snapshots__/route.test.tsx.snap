@@ -75,6 +75,7 @@ exports[`route map — public table > matches the path list captured from main b
   "/onboard",
   "/onboard/create",
   "/onboard/join",
+  "/onboard/orders",
   "/preview/:token",
   "/reset-password",
   "/settings/change-password",

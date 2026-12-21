@@ -22,9 +22,10 @@ import type { FC } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
-import { OTHER_BUSINESS_TYPE } from "../../constants";
+import { OTHER_BUSINESS_TYPE, SIGNUP_STEPS } from "../../constants";
 import { onboardWelcomeSchema, type OnboardWelcomeValues } from "../../schemas";
 import { suffixedWorkspaceSlug } from "../../utils/suffixed-workspace-slug";
+import { OnboardSteps } from "../onboard-steps/onboard-steps";
 
 type Props = {
   /** Called before the workspace is created, so the page stops redirecting
@@ -44,8 +45,9 @@ const BLOCK_ENTRANCE = clx(
 
 /**
  * The first screen after signup: the business name and type. The workspace is
- * created from the name (address generated, avatar later) and the owner lands
- * straight in the agent builder with that type's template.
+ * created from the name (address generated, avatar later), then the owner
+ * says where orders go (screen 2) and lands in the agent builder with that
+ * type's template.
  */
 export const OnboardWelcomeForm: FC<Props> = ({ onStart }) => {
   const { t } = useTranslation();
@@ -76,10 +78,11 @@ export const OnboardWelcomeForm: FC<Props> = ({ onStart }) => {
     try {
       const slug = await create(name);
       if (!slug) throw new Error("missing workspace slug");
-      const params = new URLSearchParams();
+      // Screen 2 asks where orders go, then passes the rest to the builder.
+      const params = new URLSearchParams({ workspace: slug });
       if (type && type !== OTHER_BUSINESS_TYPE) params.set("template", type);
       params.set("businessName", name);
-      navigate(`/${slug}/${ROUTES.Chatbot}/create?${params}`);
+      navigate(`/${ROUTES.Onboard}/${ROUTES.OnboardOrders}?${params}`);
     } catch (e) {
       toast.error(readApiError(e).message ?? t("onboard.create.toast.error"));
     }
@@ -111,6 +114,7 @@ export const OnboardWelcomeForm: FC<Props> = ({ onStart }) => {
             "flex flex-col items-center gap-4 text-center",
           )}
         >
+          <OnboardSteps step={1} total={SIGNUP_STEPS} />
           <LogoBox />
           <div>
             <Heading className="font-bold">

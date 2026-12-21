@@ -937,6 +937,10 @@ function getRouteMaps(): RouteObject[] {
               path: ROUTES.OnboardCreate,
               lazy: () => import("./onboard/onboard-create"),
             },
+            {
+              path: ROUTES.OnboardOrders,
+              lazy: () => import("./onboard/onboard-orders"),
+            },
           ],
         },
         {

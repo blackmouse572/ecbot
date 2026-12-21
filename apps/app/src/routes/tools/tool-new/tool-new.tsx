@@ -6,7 +6,8 @@ import { Button, toast } from "@medusajs/ui";
 import { useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router-dom";
+import { RETURN_TO_PARAM, safeReturnTo } from "@/utils/origin-agent";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { HttpCreateStep } from "./components/http-create-step";
 import { MarketplaceBrowseStep } from "./components/marketplace-browse-step";
 import { McpCreateStep } from "./components/mcp-create-step";
@@ -20,37 +21,68 @@ type Step =
   | { id: "marketplace" }
   | { id: "success"; toolId?: string };
 
+const FORM_IDS: Partial<Record<ToolType, string>> = {
+  http: "unified-create-http-tool",
+  mcp: "unified-create-mcp-tool",
+};
+
+const isToolType = (value: string | null): value is ToolType =>
+  value === "http" || value === "mcp" || value === "marketplace";
+
+/**
+ * Where the modal goes back to: the agent it was opened from, or a page
+ * outside the workspace (sign-up's order screen) passed as `returnTo`.
+ */
+const useBackPath = () => {
+  const [searchParams] = useSearchParams();
+  const { agentPath } = useOriginAgent();
+  const returnTo = safeReturnTo(searchParams.get(RETURN_TO_PARAM));
+
+  return { returnTo, back: agentPath ?? returnTo };
+};
+
 const ToolNewInner = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { workspaceSlug } = useWorkspaceParams();
   const { handleSuccess } = useRouteModal();
   const { agentId, agentPath } = useOriginAgent();
+  const { returnTo, back } = useBackPath();
+  // `?type=` opens one kind straight away, skipping the picker.
+  const [searchParams] = useSearchParams();
+  const startType = searchParams.get("type");
+  const initial = isToolType(startType) ? startType : undefined;
   const { enableToolOnChatbot } = useEnableToolOnChatbot(
     workspaceSlug,
     agentId ?? "",
   );
 
-  const [step, setStep] = useState<Step>({ id: "picker" });
+  const [step, setStep] = useState<Step>(
+    initial ? { id: initial } : { id: "picker" },
+  );
 
   // Submission loading state — lifted up so the header can show it.
   const [isPending, setIsPending] = useState(false);
   // The form id that the header submit button should target.
-  const [formId, setFormId] = useState<string | undefined>(undefined);
+  const [formId, setFormId] = useState<string | undefined>(
+    initial && FORM_IDS[initial],
+  );
 
-  const handleCancel = () => navigate(agentPath ?? `/${workspaceSlug}/tools`);
+  const handleCancel = () => navigate(back ?? `/${workspaceSlug}/tools`);
   const handleBack = () => setStep({ id: "picker" });
 
   const handleTypeSelect = (type: ToolType) => {
-    if (type === "http") setFormId("unified-create-http-tool");
-    else if (type === "mcp") setFormId("unified-create-mcp-tool");
-    else setFormId(undefined);
+    setFormId(FORM_IDS[type]);
     setStep({ id: type });
   };
 
   const handleCreated = async (toolId?: string) => {
     setFormId(undefined);
     setIsPending(false);
+    if (!agentId && returnTo) {
+      handleSuccess(returnTo);
+      return;
+    }
     if (!agentId || !toolId) {
       setStep({ id: "success", toolId });
       return;
@@ -214,9 +246,9 @@ const ToolNewInner = () => {
 
 export const ToolNew = () => {
   const { workspaceSlug } = useWorkspaceParams();
-  const { agentPath } = useOriginAgent();
+  const { back } = useBackPath();
   return (
-    <RouteFocusModal prev={agentPath ?? `/${workspaceSlug}/tools`}>
+    <RouteFocusModal prev={back ?? `/${workspaceSlug}/tools`}>
       <ToolNewInner />
     </RouteFocusModal>
   );

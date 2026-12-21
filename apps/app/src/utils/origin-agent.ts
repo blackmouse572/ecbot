@@ -21,3 +21,16 @@ export const rememberInstallAgent = (agentId: string | undefined) => {
 /** The agent remembered by `rememberInstallAgent`. */
 export const installAgent = (): string | undefined =>
   sessionStorage.getItem(INSTALL_AGENT_KEY) ?? undefined;
+
+/**
+ * Query param a create page reads to send the user back to a page outside
+ * the workspace (sign-up's order screen) once the item is made. Only paths
+ * inside the app count.
+ */
+export const RETURN_TO_PARAM = "returnTo";
+
+export const safeReturnTo = (value: string | null): string | undefined =>
+  value && value.startsWith("/") && !value.startsWith("//") ? value : undefined;
+
+/** Where a marketplace install goes after the provider's sign-in redirect. */
+export const COMPOSIO_RETURN_TO_KEY = "composio-return-to";

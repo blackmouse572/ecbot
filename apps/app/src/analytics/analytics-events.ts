@@ -9,6 +9,7 @@ import type { AccountGetDetailResponseDto } from "@repo/client";
 /** Onboarding screens, named after the real steps (agent builder groups). */
 export const ONBOARDING_STEPS = [
   "welcome",
+  "orders",
   "identity",
   "essence",
   "facts",

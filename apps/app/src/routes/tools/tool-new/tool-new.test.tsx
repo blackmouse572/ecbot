@@ -114,4 +114,23 @@ describe("ToolNew", () => {
     expect(api.enabled).toEqual([]);
     expect(api.handleSuccess).not.toHaveBeenCalled();
   });
+
+  it("opens one kind straight away and goes back to sign-up once it is made", async () => {
+    const back = "/onboard/orders?workspace=ws&mode=system";
+    renderAt(
+      `/ws/tools/new?${new URLSearchParams({ type: "http", returnTo: back })}`,
+    );
+    expect(api.prev).toBe(back);
+
+    fireEvent.click(screen.getByText("create-http"));
+
+    await waitFor(() => expect(api.handleSuccess).toHaveBeenCalledWith(back));
+    expect(api.enabled).toEqual([]);
+  });
+
+  it("ignores a returnTo that leaves the app", () => {
+    renderAt("/ws/tools/new?returnTo=%2F%2Fevil.example");
+
+    expect(api.prev).toBe("/ws/tools");
+  });
 });

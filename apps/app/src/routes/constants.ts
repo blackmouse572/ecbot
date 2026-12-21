@@ -50,6 +50,7 @@ export const ROUTES = {
   Onboard: "onboard",
   OnboardJoin: "join",
   OnboardCreate: "create",
+  OnboardOrders: "orders",
   Group: "group",
   Tools: "tools",
   Skills: "skills",
