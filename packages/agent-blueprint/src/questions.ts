@@ -15,6 +15,7 @@ import {
   PERSONAL_GOALS,
   PERSONALITY,
   PLACED_ORDERS,
+  CLOSE_ORDERS,
   REPLY_LENGTH,
   RULES,
   UNSURE,
@@ -92,6 +93,7 @@ const LIBRARIES = {
   unsure: UNSURE,
   handoffWhen: HANDOFF_WHEN,
   placedOrders: PLACED_ORDERS,
+  closeOrders: CLOSE_ORDERS,
   collect: COLLECT,
   personality: PERSONALITY,
   formality: FORMALITY,
@@ -226,6 +228,9 @@ export function buildQuestionGroups(profile: AgentProfile): QuestionGroup[] {
           ? [
               q("placedOrders", "single", {
                 choices: choicesOf("placedOrders"),
+              }),
+              q("closeOrders", "single", {
+                choices: choicesOf("closeOrders"),
               }),
             ]
           : []),
@@ -408,6 +413,7 @@ export function allTranslationKeys(): string[] {
     "afterHours",
     "openingHours",
     "placedOrders",
+    "closeOrders",
   ];
   const withExtras: Record<string, string[]> = {
     agentName: ["placeholder"],

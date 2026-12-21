@@ -204,6 +204,20 @@ These tools manage the customer's personal data.
         only to shape what you do
     </privacy>
 
+    <orders>
+      save_order saves an order to the shop's order list. Use it only
+      when no other tool places orders. When the customer clearly says
+      yes to the order you read back, call save_order once with each item,
+      its quantity and the unit price you quoted (leave a price out when you
+      did not quote one, never guess it), and the phone number and delivery
+      address they gave. Set unsure when you are not sure of an item or a
+      price. If they change that order later in this chat, call it again
+      with the whole order and the code it gave you as replace_code. Then
+      keep following your instructions for an order no tool places: they,
+      not save_order, say whether to hand the conversation over. Only give
+      the customer the order code when save_order says the order is
+      confirmed.
+    </orders>
 
     <escalation>
       Hand the conversation to a person by calling apply_customer_tag with a

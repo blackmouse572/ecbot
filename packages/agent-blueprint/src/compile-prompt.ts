@@ -13,6 +13,7 @@ import {
   NO_FACTS_PROVIDED,
   PERSONALITY,
   PLACED_ORDERS,
+  CLOSE_ORDERS,
   REPLY_LENGTH,
   RULES,
   UNSURE,
@@ -81,6 +82,8 @@ function section(title: string, body: string[]): string {
 // The owner's choice for tool-placed orders (#288) follows the step that
 // places the order, ahead of the no-tool branch.
 const PLACE_WITH_TOOL = "place the order with the connected order tool.";
+// The no-tool branch of take_orders, which the owner's closeOrders replaces.
+const NO_TOOL = /If no order tool is connected.*$/s;
 
 function goalPrompt(
   goal: AgentProfile["goals"][number],
@@ -91,9 +94,12 @@ function goalPrompt(
     goal === "take_orders" && profile.placedOrders
       ? promptOf(PLACED_ORDERS, profile.placedOrders)
       : "";
-  return after
+  const placed = after
     ? prompt.replace(PLACE_WITH_TOOL, `${PLACE_WITH_TOOL} ${after}`)
     : prompt;
+  return goal === "take_orders" && profile.closeOrders
+    ? placed.replace(NO_TOOL, promptOf(CLOSE_ORDERS, profile.closeOrders))
+    : placed;
 }
 
 export function compilePrompt(

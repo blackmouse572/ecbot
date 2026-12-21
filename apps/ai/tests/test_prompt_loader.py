@@ -82,3 +82,19 @@ def test_render_system_prompt_unset_matches_bundled_template(monkeypatch):
         expected = expected.replace(token, sanitize_config_value(value))
 
     assert render_system_prompt(stub) == expected
+
+
+# apps/api's "Quản lý đơn hàng trong Ecbot" switch: off, the model never hears
+# of save_order; on, the prompt is unchanged.
+def test_orders_off_leaves_out_save_order(monkeypatch):
+    monkeypatch.setattr(AppVars, "AGENT_PROMPT_PATH", None)
+    stub = _chatbot_stub()
+
+    on = render_system_prompt(stub)
+    off = render_system_prompt(stub, orders=False)
+
+    assert "save_order" in on
+    assert "save_order" not in off
+    assert "<orders>" not in off
+    assert "<escalation>" in off
+    assert render_system_prompt(stub, orders=True) == on

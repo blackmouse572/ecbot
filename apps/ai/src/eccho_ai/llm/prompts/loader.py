@@ -10,6 +10,7 @@ whether the app runs from source or an installed wheel. `AGENT_PROMPT_PATH`
 """
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 from importlib.resources import files
 from typing import TYPE_CHECKING
@@ -32,7 +33,12 @@ def sanitize_config_value(value: str) -> str:
     return value.replace("<", "‹").replace(">", "›")
 
 
-def render_system_prompt(chatbot: "Chatbots") -> str:
+# What the prompt says about save_order, left out while the workspace does not
+# manage orders in Ecbot (tests/test_prompt_loader.py checks nothing is left).
+_ORDERS_BLOCK = re.compile(r"\n[ \t]*<orders>.*?</orders>\n", re.DOTALL)
+
+
+def render_system_prompt(chatbot: "Chatbots", orders: bool = True) -> str:
     values = {
         "{general_knowledge}": chatbot.general_knowledge or "",
         "{prefer_language_code}": chatbot.primary_language or "vi",
@@ -44,4 +50,6 @@ def render_system_prompt(chatbot: "Chatbots") -> str:
     rendered = system_prompt_template()
     for token, value in values.items():
         rendered = rendered.replace(token, sanitize_config_value(value))
+    if not orders:
+        rendered = _ORDERS_BLOCK.sub("\n", rendered)
     return rendered

@@ -83,6 +83,7 @@ describe("buildQuestionGroups", () => {
       "collect",
       "handoffWhen",
       "placedOrders",
+      "closeOrders",
     ]);
   });
 
@@ -358,7 +359,7 @@ describe("newAgentQuestionGroups", () => {
         ],
       ],
       ["essence", ["greeting", "difference", "personality", "formality"]],
-      ["process", ["collect", "handoffWhen", "placedOrders"]],
+      ["process", ["collect", "handoffWhen", "placedOrders", "closeOrders"]],
       ["rules", ["rules", "unsure"]],
       [
         "interaction",
