@@ -25,6 +25,7 @@
     "@hookform/resolvers": "5.9.1",
     "@medusajs/icons": "^2.23.1",
     "@medusajs/ui": "^4.3.1",
+    "@number-flow/react": "^0.6.2",
     "@repo/agent-blueprint": "workspace:*",
     "@sentry/react": "^10.75.3",
     "@tabler/icons-react": "^3.53.0",
