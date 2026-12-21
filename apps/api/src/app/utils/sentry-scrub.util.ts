@@ -38,7 +38,6 @@ export function scrubSentryEvent(event: ErrorEvent): ErrorEvent {
  */
 export function scrubSentryTransaction<T extends Event>(event: T): T {
     scrubCommon(event);
-    if (event.transaction) event.transaction = maskText(event.transaction);
     for (const span of event.spans ?? []) {
         if (span.description) span.description = maskText(span.description);
         if (span.data) span.data = scrub(span.data) as typeof span.data;
@@ -49,6 +48,7 @@ export function scrubSentryTransaction<T extends Event>(event: T): T {
 
 function scrubCommon(event: Event): void {
     if (event.message) event.message = maskText(event.message);
+    if (event.transaction) event.transaction = maskText(event.transaction);
     for (const value of event.exception?.values ?? []) {
         if (value.value) value.value = maskText(value.value);
     }

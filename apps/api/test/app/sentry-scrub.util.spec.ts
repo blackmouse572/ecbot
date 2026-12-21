@@ -49,6 +49,15 @@ describe('scrubSentryEvent', () => {
         expect(event.exception?.values?.[0].value).toBe('bad token ***');
     });
 
+    it('masks the transaction name an error carries', () => {
+        const event = scrubSentryEvent({
+            type: undefined,
+            transaction: `POST ${BOT_URL}`,
+        } as ErrorEvent);
+
+        expect(event.transaction).toBe(`POST ${MASKED_URL}`);
+    });
+
     it('keeps ids and ordinary text', () => {
         const id = '0b9c6f0e-8a7d-4f6e-9b1a-2c3d4e5f6a7b';
         const event = scrubSentryEvent({
