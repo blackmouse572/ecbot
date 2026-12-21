@@ -94,6 +94,59 @@ describe('HelperEgressService', () => {
             }
         });
 
+        it.each([301, 307])(
+            'returns a %i as is when told not to follow it',
+            async status => {
+                const service = buildService();
+                const fetchSpy = jest.spyOn(global, 'fetch').mockResolvedValue(
+                    new Response('moved', {
+                        status,
+                        headers: { location: 'https://example.com/next' },
+                    })
+                );
+                try {
+                    const res = await service.fetch(
+                        'https://example.com/start',
+                        { method: 'POST', body: '{}' },
+                        { followRedirects: false }
+                    );
+                    expect(res.status).toBe(status);
+                    expect(fetchSpy).toHaveBeenCalledTimes(1);
+                } finally {
+                    fetchSpy.mockRestore();
+                }
+            }
+        );
+
+        it.each([undefined, {}, { maxBytes: 10 }])(
+            'follows a redirect by default (options %p)',
+            async options => {
+                const service = buildService();
+                const fetchSpy = jest
+                    .spyOn(global, 'fetch')
+                    .mockResolvedValueOnce(
+                        new Response(null, {
+                            status: 301,
+                            headers: { location: 'https://example.com/next' },
+                        })
+                    )
+                    .mockResolvedValueOnce(new Response('ok', { status: 200 }));
+                try {
+                    const res = await service.fetch(
+                        'https://example.com/start',
+                        {},
+                        options
+                    );
+                    expect(res.status).toBe(200);
+                    expect(String(fetchSpy.mock.calls[1][0])).toBe(
+                        'https://example.com/next'
+                    );
+                } finally {
+                    fetchSpy.mockRestore();
+                }
+            }
+        );
+
         it('rejects after exceeding the redirect hop cap', async () => {
             const service = buildService();
             const fetchSpy = jest.spyOn(global, 'fetch').mockImplementation(

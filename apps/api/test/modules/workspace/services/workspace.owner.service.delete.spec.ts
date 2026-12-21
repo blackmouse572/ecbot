@@ -1,5 +1,7 @@
 import { ConversationEntity } from '@app/modules/conversation/repository/entities/conversation.entity';
 import { MessageEntity } from '@app/modules/conversation/repository/entities/message.entity';
+import { IntegrationChatLinkEntity } from '@app/modules/integration/repository/entities/integration-chat-link.entity';
+import { IntegrationEntity } from '@app/modules/integration/repository/entities/integration.entity';
 import { KnowledgeItemChunkEntity } from '@app/modules/knowledge-base/repository/entities/knowledge-item-chunk.entity';
 import { KnowledgeItemEntity } from '@app/modules/knowledge-base/repository/entities/knowledge-item.entity';
 import { WorkspaceEntity } from '@app/modules/workspace/repository/entities/workspace.entity';
@@ -59,6 +61,21 @@ describe('WorkspaceOwnerService.delete', () => {
             deleted: true,
             deletedBy: 'u-1',
         });
+    });
+
+    it('soft deletes integrations and their chat links, so the bot can be connected elsewhere', async () => {
+        await service.delete({ id: 'ws-1' } as any, 'u-1');
+
+        expect(updateFor(IntegrationEntity)).toEqual([
+            IntegrationEntity,
+            { workspace: 'ws-1' },
+            expect.objectContaining({ deleted: true, deletedBy: 'u-1' }),
+        ]);
+        expect(updateFor(IntegrationChatLinkEntity)).toEqual([
+            IntegrationChatLinkEntity,
+            { integration: { workspace: 'ws-1' } },
+            expect.objectContaining({ deleted: true, deletedBy: 'u-1' }),
+        ]);
     });
 
     it('hard deletes the knowledge chunks, which have no soft delete columns', async () => {

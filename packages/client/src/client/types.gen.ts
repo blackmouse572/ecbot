@@ -1650,6 +1650,50 @@ export type MarketingPostTaskDto = {
     workspaceId?: string;
 };
 
+export type WorkspaceEventTaskDto = {
+    id: string;
+    type: 'conversation.handoff' | 'customer.tagged' | 'channel.failing' | 'channel.recovered' | 'knowledge.failed' | 'tokens.low' | 'plan.expiring' | 'plan.expired' | 'purchase.needs_confirmation' | 'platform.workspace_created' | 'platform.payment_succeeded' | 'platform.payment_failed' | 'platform.subscription_canceled' | 'platform.waitlist_joined' | 'platform.channel_outage';
+    /**
+     * Null for a platform event
+     */
+    workspaceId: string | null;
+    recipientIds: Array<string>;
+    title: string;
+    message: string;
+    actionUrl?: string;
+    actionText?: string;
+    /**
+     * Ids and enums only
+     */
+    data: {
+        [key: string]: string;
+    };
+    createdAt: string;
+};
+
+export type IntegrationEventTaskDto = {
+    jobName: 'fan-out' | 'deliver';
+    event: WorkspaceEventTaskDto;
+};
+
+export type IntegrationDestinationTaskDto = {
+    kind: 'WEBHOOK' | 'CHAT';
+    /**
+     * WEBHOOK: the integrations row
+     */
+    integrationId?: string;
+    /**
+     * CHAT: the integration_chat_links row
+     */
+    linkId?: string;
+};
+
+export type IntegrationDeliveryTaskDto = {
+    jobName: 'fan-out' | 'deliver';
+    event: WorkspaceEventTaskDto;
+    destination: IntegrationDestinationTaskDto;
+};
+
 export type ClientCredentialMcpWorkspaceResponseDto = {
     id: string;
     name: string;
@@ -14460,6 +14504,146 @@ export type MarketingPostTaskControllerHandleV1Responses = {
 };
 
 export type MarketingPostTaskControllerHandleV1Response = MarketingPostTaskControllerHandleV1Responses[keyof MarketingPostTaskControllerHandleV1Responses];
+
+export type IntegrationTaskControllerHandleEventV1Data = {
+    body: IntegrationEventTaskDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/system/tasks/integration-event';
+};
+
+export type IntegrationTaskControllerHandleEventV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type IntegrationTaskControllerHandleEventV1Error = IntegrationTaskControllerHandleEventV1Errors[keyof IntegrationTaskControllerHandleEventV1Errors];
+
+export type IntegrationTaskControllerHandleEventV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type IntegrationTaskControllerHandleEventV1Response = IntegrationTaskControllerHandleEventV1Responses[keyof IntegrationTaskControllerHandleEventV1Responses];
+
+export type IntegrationTaskControllerHandleDeliveryV1Data = {
+    body: IntegrationDeliveryTaskDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/system/tasks/integration-delivery';
+};
+
+export type IntegrationTaskControllerHandleDeliveryV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type IntegrationTaskControllerHandleDeliveryV1Error = IntegrationTaskControllerHandleDeliveryV1Errors[keyof IntegrationTaskControllerHandleDeliveryV1Errors];
+
+export type IntegrationTaskControllerHandleDeliveryV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type IntegrationTaskControllerHandleDeliveryV1Response = IntegrationTaskControllerHandleDeliveryV1Responses[keyof IntegrationTaskControllerHandleDeliveryV1Responses];
 
 export type ClientCredentialMcpUserControllerWorkspacesV1Data = {
     body?: never;

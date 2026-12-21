@@ -1,0 +1,17 @@
+export enum ENUM_WORKSPACE_EVENT {
+    CONVERSATION_HANDOFF = 'conversation.handoff',
+    CUSTOMER_TAGGED = 'customer.tagged',
+    CHANNEL_FAILING = 'channel.failing',
+    CHANNEL_RECOVERED = 'channel.recovered',
+    KNOWLEDGE_FAILED = 'knowledge.failed',
+    TOKENS_LOW = 'tokens.low',
+    PLAN_EXPIRING = 'plan.expiring',
+    PLAN_EXPIRED = 'plan.expired',
+    PURCHASE_NEEDS_CONFIRMATION = 'purchase.needs_confirmation',
+    PLATFORM_WORKSPACE_CREATED = 'platform.workspace_created',
+    PLATFORM_PAYMENT_SUCCEEDED = 'platform.payment_succeeded',
+    PLATFORM_PAYMENT_FAILED = 'platform.payment_failed',
+    PLATFORM_SUBSCRIPTION_CANCELED = 'platform.subscription_canceled',
+    PLATFORM_WAITLIST_JOINED = 'platform.waitlist_joined',
+    PLATFORM_CHANNEL_OUTAGE = 'platform.channel_outage',
+}

@@ -6,7 +6,10 @@ import appConfigFunction from 'src/configs/app.config';
 import { ENUM_APP_ENVIRONMENT } from 'src/app/enums/app.enum';
 import { HelperStringService } from 'src/common/helper/services/helper.string.service';
 import { LOGGER_EXCLUDED_ROUTES } from 'src/common/logger/constants/logger.constant';
-import { scrubSentryEvent } from 'src/app/utils/sentry-scrub.util';
+import {
+    scrubSentryEvent,
+    scrubSentryTransaction,
+} from 'src/app/utils/sentry-scrub.util';
 import 'dotenv/config';
 
 const appConfigs = appConfigFunction();
@@ -45,8 +48,9 @@ if (debugConfigs.sentry.dsn) {
         // Keep lightweight error + trace reporting, drop profiling entirely.
         //
         // `integrations` as a function REPLACES the defaults (passing an
-        // array would just concat) — used here to swap out the two
-        // integrations that dump raw values to stdout (see
+        // array would just concat) — used here to keep request bodies (login
+        // passwords, bot tokens) from being read at all, and to swap out the
+        // two integrations that dump raw values to stdout (see
         // formatUnhandledError above). OnUncaughtException still reports to
         // Sentry; OnUnhandledRejection is replaced below by our own
         // process.on('unhandledRejection', ...) so console output stays
@@ -54,9 +58,12 @@ if (debugConfigs.sentry.dsn) {
         integrations: defaultIntegrations => [
             ...defaultIntegrations.filter(
                 integration =>
+                    integration.name !== 'Http' &&
                     integration.name !== 'OnUncaughtException' &&
                     integration.name !== 'OnUnhandledRejection'
             ),
+            // The SDK's default is this same integration without options.
+            Sentry.httpIntegration({ maxIncomingRequestBodySize: 'none' }),
             Sentry.onUncaughtExceptionIntegration({
                 onFatalError: error => {
                     unhandledLogger.error(formatUnhandledError(error));
@@ -122,6 +129,7 @@ if (debugConfigs.sentry.dsn) {
 
             return scrubSentryEvent(event);
         },
+        beforeSendTransaction: scrubSentryTransaction,
         tracesSampler: samplingContext => {
             const transaction = samplingContext?.transactionContext;
 
