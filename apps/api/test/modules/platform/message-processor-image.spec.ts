@@ -99,7 +99,11 @@ describe('MessageProcessorService — inbound images', () => {
             lease as any,
             dedupe as any,
             messageMedia as any,
-            { scheduleCheck: jest.fn().mockResolvedValue(undefined) } as any
+            { scheduleCheck: jest.fn().mockResolvedValue(undefined) } as any,
+            {
+                get: jest.fn().mockResolvedValue(undefined),
+                remember: jest.fn(),
+            } as any
         );
         processor.onModuleInit();
         accountService.findOne.mockResolvedValue(buildAccount());

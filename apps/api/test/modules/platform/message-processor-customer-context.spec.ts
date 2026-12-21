@@ -112,7 +112,11 @@ describe('MessageProcessorService — threads customer_id + contact_point_id int
             lease as any,
             { claim: jest.fn().mockResolvedValue(true) } as any,
             {} as any,
-            { scheduleCheck: jest.fn().mockResolvedValue(undefined) } as any
+            { scheduleCheck: jest.fn().mockResolvedValue(undefined) } as any,
+            {
+                get: jest.fn().mockResolvedValue(undefined),
+                remember: jest.fn(),
+            } as any
         );
         processor.onModuleInit();
 

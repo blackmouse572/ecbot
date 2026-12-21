@@ -27,6 +27,7 @@ import { ApiKeyResetResponseDto } from 'src/modules/api-key/dtos/response/api-ke
 import { IApiKeyService } from 'src/modules/api-key/interfaces/api-key.service.interface';
 import { ApiKeyEntity } from 'src/modules/api-key/repository/entities/api-key.entity';
 import { ApiKeyRepository } from 'src/modules/api-key/repository/repositories/api-key.repository';
+import { ApiKeyCacheService } from 'src/modules/api-key/services/api-key-cache.service';
 
 @Injectable()
 export class ApiKeyService implements IApiKeyService {
@@ -37,7 +38,8 @@ export class ApiKeyService implements IApiKeyService {
         private readonly configService: ConfigService,
         private readonly helperHashService: HelperHashService,
         private readonly helperDateService: HelperDateService,
-        private readonly apiKeyRepository: ApiKeyRepository
+        private readonly apiKeyRepository: ApiKeyRepository,
+        private readonly apiKeyCache: ApiKeyCacheService
     ) {
         this.env = this.configService.get<string>('app.env');
     }
@@ -161,7 +163,7 @@ export class ApiKeyService implements IApiKeyService {
     ): Promise<ApiKeyEntity> {
         repository.isActive = true;
 
-        return this.apiKeyRepository.save(repository, options);
+        return this.saveAndForget(repository, options);
     }
 
     async inactive(
@@ -170,7 +172,7 @@ export class ApiKeyService implements IApiKeyService {
     ): Promise<ApiKeyEntity> {
         repository.isActive = false;
 
-        return this.apiKeyRepository.save(repository, options);
+        return this.saveAndForget(repository, options);
     }
 
     async update(
@@ -184,7 +186,7 @@ export class ApiKeyService implements IApiKeyService {
             repository.type = type;
         }
 
-        return this.apiKeyRepository.save(repository, options);
+        return this.saveAndForget(repository, options);
     }
 
     async updateDate(
@@ -199,7 +201,7 @@ export class ApiKeyService implements IApiKeyService {
             dayOf: ENUM_HELPER_DATE_DAY_OF.END,
         });
 
-        return this.apiKeyRepository.save(repository, options);
+        return this.saveAndForget(repository, options);
     }
 
     async reset(
@@ -214,7 +216,7 @@ export class ApiKeyService implements IApiKeyService {
 
         repository.hash = hash;
 
-        const updated = await this.apiKeyRepository.save(repository, options);
+        const updated = await this.saveAndForget(repository, options);
 
         return { id: updated.id, key: updated.key, secret };
     }
@@ -223,7 +225,12 @@ export class ApiKeyService implements IApiKeyService {
         repository: ApiKeyEntity,
         options?: IDatabaseSaveOptions
     ): Promise<ApiKeyEntity> {
-        return this.apiKeyRepository.softDelete(repository, options);
+        const deleted = await this.apiKeyRepository.softDelete(
+            repository,
+            options
+        );
+        await this.apiKeyCache.forget(repository.key);
+        return deleted;
     }
 
     async validateHashApiKey(
@@ -250,7 +257,11 @@ export class ApiKeyService implements IApiKeyService {
         find?: Record<string, any>,
         options?: IDatabaseDeleteManyOptions
     ): Promise<boolean> {
+        const removed = await this.apiKeyRepository.find(find, undefined);
         await this.apiKeyRepository.deleteMany(find, options);
+        await Promise.all(
+            removed.map(({ key }) => this.apiKeyCache.forget(key))
+        );
 
         return true;
     }
@@ -279,6 +290,19 @@ export class ApiKeyService implements IApiKeyService {
         );
 
         return true;
+    }
+
+    /**
+     * Saves a changed key and clears the guard's shared copy of it
+     * (ApiKeyCacheService), so the change applies within a minute.
+     */
+    private async saveAndForget(
+        repository: ApiKeyEntity,
+        options?: IDatabaseSaveOptions
+    ): Promise<ApiKeyEntity> {
+        const saved = await this.apiKeyRepository.save(repository, options);
+        await this.apiKeyCache.forget(repository.key);
+        return saved;
     }
 
     mapList(apiKeys: ApiKeyEntity[] | ApiKeyEntity[]): ApiKeyListResponseDto[] {

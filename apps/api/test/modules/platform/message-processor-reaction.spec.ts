@@ -11,6 +11,10 @@ describe('MessageProcessorService reaction handling', () => {
 
     function makeService(applyReaction: jest.Mock) {
         const svc = Object.create(MessageProcessorService.prototype) as any;
+        svc.accountSkips = {
+            get: jest.fn().mockResolvedValue(undefined),
+            remember: jest.fn(),
+        };
         svc.accountService = { findOne: jest.fn().mockResolvedValue(account) };
         svc.customerService = { resolveContactPoint: jest.fn() };
         svc.conversationService = {

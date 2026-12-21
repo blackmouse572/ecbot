@@ -95,7 +95,11 @@ describe('MessageProcessorService — typing indicator starts at intake', () => 
             lease as any,
             dedupe as any,
             {} as any,
-            { scheduleCheck: jest.fn().mockResolvedValue(undefined) } as any
+            { scheduleCheck: jest.fn().mockResolvedValue(undefined) } as any,
+            {
+                get: jest.fn().mockResolvedValue(undefined),
+                remember: jest.fn(),
+            } as any
         );
         processor.onModuleInit();
 

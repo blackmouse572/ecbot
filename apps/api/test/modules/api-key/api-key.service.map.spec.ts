@@ -7,6 +7,7 @@ const service = new ApiKeyService(
     { get: () => 'test' } as any,
     {} as any,
     {} as any,
+    {} as any,
     {} as any
 );
 

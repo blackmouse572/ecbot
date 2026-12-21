@@ -45,7 +45,8 @@ function serviceWithSave(save: jest.Mock) {
             create: jest.fn().mockReturnValue(new Date()),
             difference: jest.fn().mockReturnValue(0),
         } as never,
-        { save } as never
+        { save } as never,
+        { forget: jest.fn().mockResolvedValue(undefined) } as never
     );
 }
 

@@ -63,6 +63,7 @@ import {
 } from '../constants/inbound-drop.constant';
 import { logInboundSkip } from '../utils/inbound-skip.util';
 import { InboundDropReporterService } from './inbound-drop-reporter.service';
+import { InboundAccountSkipCacheService } from './inbound-account-skip-cache.service';
 
 @Injectable()
 export class MessageProcessorService implements OnModuleInit {
@@ -89,7 +90,8 @@ export class MessageProcessorService implements OnModuleInit {
         private readonly lease: GenerationLeaseService,
         private readonly dedupe: InboundEventDedupeService,
         private readonly messageMedia: MessageMediaService,
-        private readonly replyMisses: ReplyMissedAlertService
+        private readonly replyMisses: ReplyMissedAlertService,
+        private readonly accountSkips: InboundAccountSkipCacheService
     ) {}
 
     onModuleInit(): void {
@@ -1052,14 +1054,25 @@ export class MessageProcessorService implements OnModuleInit {
      * found too, on purpose: a deleted account keeps its row (soft delete), and
      * `skipDeletedAccount` turns its events into a normal skip. Filtering them
      * out here would file every event as a NO_ACCOUNT drop in Sentry instead.
+     *
+     * A channel that is only ever skipped (deleted, or no agent) is
+     * remembered, and its next events skip without reading the database
+     * (InboundAccountSkipCacheService); writing the account clears it.
      */
-    private findEventAccount(
+    private async findEventAccount(
         accountKey: string
     ): Promise<AccountEntity | null> {
-        return this.accountService.findOne(
+        const skipped = await this.accountSkips.get(accountKey);
+        if (skipped) return skipped;
+
+        const account = await this.accountService.findOne(
             { externalId: accountKey },
             { populate: ['chatbot', 'chatbot.workspace'] }
         );
+        if (account && (account.deletedAt || !account.chatbot)) {
+            await this.accountSkips.remember(accountKey, account);
+        }
+        return account;
     }
 
     /**

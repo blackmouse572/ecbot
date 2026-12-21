@@ -10,6 +10,10 @@ describe('MessageProcessorService receipt handling', () => {
 
     function makeService(found: any = account) {
         const svc = Object.create(MessageProcessorService.prototype) as any;
+        svc.accountSkips = {
+            get: jest.fn().mockResolvedValue(undefined),
+            remember: jest.fn(),
+        };
         svc.accountService = { findOne: jest.fn().mockResolvedValue(found) };
         svc.customerService = { resolveContactPoint: jest.fn() };
         svc.conversationService = {

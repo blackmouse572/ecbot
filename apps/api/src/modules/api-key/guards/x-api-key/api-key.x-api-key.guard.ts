@@ -14,13 +14,14 @@ import {
 import { HelperDateService } from 'src/common/helper/services/helper.date.service';
 import { IRequestApp } from 'src/common/request/interfaces/request.interface';
 import { ENUM_API_KEY_STATUS_CODE_ERROR } from 'src/modules/api-key/enums/api-key.status-code.enum';
-import { ApiKeyEntity } from 'src/modules/api-key/repository/entities/api-key.entity';
+import { IApiKeyCached } from 'src/modules/api-key/interfaces/api-key-cache.interface';
+import { ApiKeyCacheService } from 'src/modules/api-key/services/api-key-cache.service';
 import { ApiKeyService } from 'src/modules/api-key/services/api-key.service';
 
 @Injectable()
 export class ApiKeyXApiKeyGuard implements CanActivate {
     private readonly header: string;
-    private readonly cache = new TtlCache<ApiKeyEntity>(
+    private readonly cache = new TtlCache<IApiKeyCached>(
         API_KEY_CACHE_TTL_MS,
         API_KEY_CACHE_MAX_ENTRIES
     );
@@ -28,7 +29,8 @@ export class ApiKeyXApiKeyGuard implements CanActivate {
     constructor(
         private readonly configService: ConfigService,
         private readonly apiKeyService: ApiKeyService,
-        private readonly helperDateService: HelperDateService
+        private readonly helperDateService: HelperDateService,
+        private readonly apiKeyCache: ApiKeyCacheService
     ) {
         this.header = this.configService.get<string>('auth.xApiKey.header');
     }
@@ -57,7 +59,9 @@ export class ApiKeyXApiKeyGuard implements CanActivate {
         const secret = xApiKeyArr[1];
         const hashed = await this.apiKeyService.createHashApiKey(key, secret);
         const cached = this.cache.get(hashed);
-        const apiKey = cached ?? (await this.verify(hashed, key));
+        const { apiKey, fromDatabase } = cached
+            ? { apiKey: cached, fromDatabase: false }
+            : await this.verify(hashed, key);
 
         const today = this.helperDateService.create();
         if (apiKey.startDate && apiKey.endDate) {
@@ -79,6 +83,7 @@ export class ApiKeyXApiKeyGuard implements CanActivate {
         // Cached after the date check passes, so an expired key is never kept,
         // and only on a fresh read, so the entry still expires under load.
         if (!cached) this.cache.set(hashed, apiKey);
+        if (fromDatabase) await this.apiKeyCache.set(apiKey);
         request.apiKey = {
             id: apiKey.id,
             name: apiKey.name,
@@ -89,9 +94,18 @@ export class ApiKeyXApiKeyGuard implements CanActivate {
         return true;
     }
 
-    private async verify(hashed: string, key: string): Promise<ApiKeyEntity> {
-        const apiKey: ApiKeyEntity =
-            await this.apiKeyService.findOneByActiveKey(key);
+    /**
+     * Reads the key from the shared cache, or the database when it is not
+     * there, and checks it. The secret, the active flag and (in canActivate)
+     * the dates are checked either way.
+     */
+    private async verify(
+        hashed: string,
+        key: string
+    ): Promise<{ apiKey: IApiKeyCached; fromDatabase: boolean }> {
+        const shared = await this.apiKeyCache.get(key);
+        const apiKey: IApiKeyCached | null =
+            shared ?? (await this.apiKeyService.findOneByActiveKey(key));
 
         if (!apiKey) {
             throw new ForbiddenException({
@@ -114,6 +128,6 @@ export class ApiKeyXApiKeyGuard implements CanActivate {
             });
         }
 
-        return apiKey;
+        return { apiKey, fromDatabase: !shared };
     }
 }

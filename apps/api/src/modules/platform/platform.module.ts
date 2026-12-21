@@ -17,6 +17,8 @@ import { MessageProcessorService } from './services/message-processor.service';
 import { MessageDebounceService } from './services/message-debounce.service';
 import { GenerationLeaseService } from './services/generation-lease.service';
 import { InboundEventDedupeService } from './services/inbound-event-dedupe.service';
+import { InboundAccountSkipCacheService } from './services/inbound-account-skip-cache.service';
+import { InboundAccountSkipCacheSubscriber } from './services/inbound-account-skip-cache.subscriber';
 import { StreamingDelivery } from './services/streaming-delivery.service';
 import { ReplyGenerationService } from './services/reply-generation.service';
 import { TurnContextService } from './services/turn-context.service';
@@ -85,6 +87,8 @@ import { HistoryImportService } from './services/history-import.service';
         ReplyMissedAlertService,
         GenerationLeaseService,
         InboundEventDedupeService,
+        InboundAccountSkipCacheService,
+        InboundAccountSkipCacheSubscriber,
         StreamingDelivery,
         ReplyGenerationService,
         HandoffIntentService,

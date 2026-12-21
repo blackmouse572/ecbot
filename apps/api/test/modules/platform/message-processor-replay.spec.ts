@@ -90,7 +90,11 @@ describe('MessageProcessorService — replayed history', () => {
             lease as any,
             dedupe as any,
             {} as any,
-            replyMisses as any
+            replyMisses as any,
+            {
+                get: jest.fn().mockResolvedValue(undefined),
+                remember: jest.fn(),
+            } as any
         );
         processor.onModuleInit();
 

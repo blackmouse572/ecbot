@@ -23,7 +23,11 @@ describe('MessageProcessorService channel_admin', () => {
             unused,
             dedupe as any,
             unused,
-            unused
+            unused,
+            {
+                get: jest.fn().mockResolvedValue(undefined),
+                remember: jest.fn(),
+            } as any
         );
         const telegramChannels = { record: jest.fn() };
         processor['telegramChannels'] = telegramChannels as any;

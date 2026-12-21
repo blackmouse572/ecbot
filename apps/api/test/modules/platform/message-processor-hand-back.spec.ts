@@ -50,7 +50,11 @@ describe('MessageProcessorService.pickUpUnanswered', () => {
             {} as any,
             {} as any,
             {} as any,
-            {} as any
+            {} as any,
+            {
+                get: jest.fn().mockResolvedValue(undefined),
+                remember: jest.fn(),
+            } as any
         );
         processor.onModuleInit();
         conversationService.findOneById.mockResolvedValue({

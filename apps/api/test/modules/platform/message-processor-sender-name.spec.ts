@@ -108,7 +108,11 @@ describe('MessageProcessorService — sender name from the webhook', () => {
             lease as any,
             { claim: jest.fn().mockResolvedValue(true) } as any,
             {} as any,
-            { scheduleCheck: jest.fn().mockResolvedValue(undefined) } as any
+            { scheduleCheck: jest.fn().mockResolvedValue(undefined) } as any,
+            {
+                get: jest.fn().mockResolvedValue(undefined),
+                remember: jest.fn(),
+            } as any
         );
         processor.onModuleInit();
 
