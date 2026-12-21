@@ -14,6 +14,13 @@ import {
     ZALO_RECIPIENT_CODES,
 } from '../constants/channel-health.constant';
 
+/** Adapter refusals about one customer: nothing to send, or their reply
+ *  window (a KakaoTalk callback) is closed. */
+const RECIPIENT_LOCAL_KEYS = new Set([
+    'platform.error.emptyMessage',
+    'kakao.error.replyWindowClosed',
+]);
+
 interface IUpstream {
     status?: number;
     // Platform response bodies differ per provider.
@@ -64,7 +71,7 @@ export function classifySendError(err: unknown): ENUM_SEND_FAILURE {
             return ENUM_SEND_FAILURE.RECIPIENT;
         return ENUM_SEND_FAILURE.OTHER;
     }
-    if (localKey === 'platform.error.emptyMessage') {
+    if (localKey && RECIPIENT_LOCAL_KEYS.has(localKey)) {
         return ENUM_SEND_FAILURE.RECIPIENT;
     }
     if (networkCode && NETWORK_TRANSIENT_CODES.has(networkCode)) {

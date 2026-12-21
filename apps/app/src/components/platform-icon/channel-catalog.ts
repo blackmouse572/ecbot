@@ -45,6 +45,9 @@ const CHANNEL_OF_TYPE: Record<AccountType, ChannelKey> = {
   THREADS_ACCOUNT: "threads",
   WEBSITE_WIDGET: "website",
   API_CHANNEL: "api",
+  // Listed under API until their connect screens and logos land.
+  WECHAT_OA: "api",
+  KAKAO_CHANNEL: "api",
 };
 
 export type Channel = {

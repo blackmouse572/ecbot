@@ -31,7 +31,8 @@ function makeService(
         accountRepository as any,
         helperString as any,
         helperEncryption as any,
-        channelQuota as any
+        channelQuota as any,
+        { get: () => undefined } as any
     );
 
     return { service, accountRepository, created };

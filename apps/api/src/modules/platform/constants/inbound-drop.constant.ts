@@ -18,6 +18,11 @@ export enum ENUM_INBOUND_DROP {
     NO_ACCOUNT = 'no_account',
     /** Reconciliation found customer messages the webhook never delivered. */
     WEBHOOK_MISSED = 'webhook_missed',
+    /**
+     * A KakaoTalk skill call came without a callback: the shop's chatbot
+     * block has Callback off, so the bot cannot answer within Kakao's 5 s.
+     */
+    KAKAO_CALLBACK_OFF = 'kakao_callback_off',
 }
 
 /** Deliberate silences: working as configured, logged for lookup only. */

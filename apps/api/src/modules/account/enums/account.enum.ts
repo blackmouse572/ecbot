@@ -22,6 +22,8 @@ export enum ENUM_ACCOUNT_TYPE {
     WEBSITE_WIDGET = 'WEBSITE_WIDGET',
     WHATSAPP_BUSINESS = 'WHATSAPP_BUSINESS',
     THREADS_ACCOUNT = 'THREADS_ACCOUNT',
+    WECHAT_OA = 'WECHAT_OA',
+    KAKAO_CHANNEL = 'KAKAO_CHANNEL',
 }
 
 /** Why a link left an account unconnected. Absent: another workspace has it. */
