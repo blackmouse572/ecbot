@@ -126,7 +126,7 @@ export class KakaoPlatformAdapter extends PlatformAdapter {
 
     /** The call's callback URL, only when it is Kakao's own https host. */
     static callbackUrl(rawBody: string): string | undefined {
-        const url = readSkillRequest(rawBody)?.userRequest?.callbackUrl;
+        const url = KakaoPlatformAdapter.requestedCallbackUrl(rawBody);
         if (!url) return undefined;
         try {
             const { protocol, hostname } = new URL(url);
@@ -136,6 +136,12 @@ export class KakaoPlatformAdapter extends PlatformAdapter {
         } catch {
             return undefined;
         }
+    }
+
+    /** The callback the request carries, before any check: absent when the
+     *  block has Callback off. */
+    static requestedCallbackUrl(rawBody: string): string | undefined {
+        return readSkillRequest(rawBody)?.userRequest?.callbackUrl || undefined;
     }
 
     /** Keeps the newest open callback for this customer. A burst of
@@ -211,9 +217,11 @@ export class KakaoPlatformAdapter extends PlatformAdapter {
         } catch (error) {
             this.rethrowPlatformError(error, 'Kakao callback');
         }
+        // Kakao answers FAIL for a callback it no longer accepts (spent or
+        // past 5 minutes): about this customer, not the channel.
         if (res?.status !== 'SUCCESS') {
             throw new UnprocessableEntityException({
-                message: 'kakao.error.apiError',
+                message: 'kakao.error.replyWindowClosed',
                 description: `${res?.status}: ${res?.message}`,
             });
         }

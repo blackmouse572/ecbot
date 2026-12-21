@@ -162,7 +162,6 @@ All providers POST to the same controller, distinguished by slug:
 | `zalo`                         | `ZALO_PAGE`         | `ZaloPlatformAdapter` (stub)   |
 | `tiktok`                       | `TIKTOK_SHOP`       | `TiktokPlatformAdapter` (stub) |
 | `shopee`                       | `SHOPEE_SHOP`       | `ShopeePlatformAdapter` (stub) |
-| `kakao`                        | `KAKAO_CHANNEL`     | `KakaoPlatformAdapter`         |
 
 The map lives in `constants/platform-slug.constant.ts`.
 
@@ -188,21 +187,6 @@ Without the Worker, the same four slugs work against this API directly:
 Messenger and WhatsApp run on one Meta app; Instagram has its own app, and
 Threads runs on a separate Threads app. The `hub.verify_token` is the one shared
 value — `FACEBOOK_WEBHOOK_SECRET` for all four.
-
-### KakaoTalk
-
-KakaoTalk does not use the shared `/webhooks/:platform` route or the edge
-Worker: Kakao waits for a JSON answer to its skill call, so the adapter's
-`verifySignature` returns false and the shared route rejects it.
-
-`POST /:workspace/account/provision/kakao` creates a `KAKAO_CHANNEL` account
-and returns a skill URL
-`https://<api-host>/api/v1/public/webhooks/kakao/<key>/<secret>` that the shop
-pastes into Kakao i Open Builder, with Callback turned on for the block. The
-skill answers `useCallback` at once; the bot reply is one POST to the
-callback URL within 5 minutes, so the adapter sets `reply.singleMessage` and
-delivery joins every segment into that one send. There is no push: staff
-cannot write first or reply later.
 
 ### Deauthorize callback
 

@@ -1,6 +1,5 @@
 {
     "error": {
-        "replyWindowClosed": "KakaoTalk chỉ cho trả lời một lần trong 5 phút sau tin nhắn của khách, nên không gửi được tin này.",
-        "apiError": "KakaoTalk không nhận câu trả lời. Vui lòng thử lại."
+        "replyWindowClosed": "KakaoTalk chỉ cho trả lời một lần trong 5 phút sau tin nhắn của khách, nên không gửi được tin này."
     }
 }

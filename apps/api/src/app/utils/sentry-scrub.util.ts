@@ -14,6 +14,7 @@ const SECRET_KEY = /token|secret|password|authorization|api[-_]?key|cookie/i;
  */
 export function scrubSentryEvent(event: ErrorEvent): ErrorEvent {
     if (event.message) event.message = maskText(event.message);
+    if (event.request?.url) event.request.url = maskText(event.request.url);
     for (const value of event.exception?.values ?? []) {
         if (value.value) value.value = maskText(value.value);
     }

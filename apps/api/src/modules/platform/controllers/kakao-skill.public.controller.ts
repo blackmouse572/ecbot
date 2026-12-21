@@ -90,6 +90,7 @@ export class KakaoSkillPublicController {
             return;
         }
 
+        const requested = KakaoPlatformAdapter.requestedCallbackUrl(rawBody);
         const callbackUrl = KakaoPlatformAdapter.callbackUrl(rawBody);
         try {
             // Held before the turn is queued, so the reply finds it.
@@ -115,12 +116,25 @@ export class KakaoSkillPublicController {
         }
 
         if (!callbackUrl) {
-            await this.drops.report({
-                reason: ENUM_INBOUND_DROP.KAKAO_CALLBACK_OFF,
-                platform,
-                accountKey,
-                accountId: account.id,
-            });
+            // A callback outside https *.kakao.com is refused rather than
+            // called; if Kakao moves its callback host, this says so.
+            await this.drops.report(
+                requested
+                    ? {
+                          reason: ENUM_INBOUND_DROP.KAKAO_CALLBACK_INVALID,
+                          level: 'error',
+                          platform,
+                          accountKey,
+                          accountId: account.id,
+                          detail: callbackHost(requested),
+                      }
+                    : {
+                          reason: ENUM_INBOUND_DROP.KAKAO_CALLBACK_OFF,
+                          platform,
+                          accountKey,
+                          accountId: account.id,
+                      }
+            );
             res.status(200).json(KAKAO_NO_CALLBACK_REPLY);
             return;
         }
@@ -133,4 +147,13 @@ function sameSecret(given: string, expected: string): boolean {
     const a = createHash('sha256').update(given).digest();
     const b = createHash('sha256').update(expected).digest();
     return timingSafeEqual(a, b);
+}
+
+/** The callback's origin only: its path carries Kakao's one-use token. */
+function callbackHost(url: string): string {
+    try {
+        return new URL(url).origin;
+    } catch {
+        return 'unparseable callback URL';
+    }
 }

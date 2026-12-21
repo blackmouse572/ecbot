@@ -8,11 +8,21 @@ const TOKEN_LIKE = /[A-Za-z0-9_-]{40,}/g;
 // Zalo app secrets are 32 characters, under TOKEN_LIKE's threshold.
 const SECRET_PARAM =
     /([A-Za-z_-]*(?:token|secret|password|api[-_]?key)=)[^&\s"']+/gi;
+// A credential carried as a path segment: the last segment of a KakaoTalk
+// skill URL (/webhooks/kakao/<accountKey>/<secret>) is its only auth.
+const SECRET_PATH = /(\/webhooks\/kakao\/[^/\s?#"']+\/)[^/\s?#"']+/g;
 const MAX_DEPTH = 6;
+
+/** Masks credentials that a URL carries in its path. */
+export function maskUrl(url: string): string {
+    return url.replace(SECRET_PATH, '$1***');
+}
 
 /** Masks credentials inside free text: named parameters and token-like runs. */
 export function maskText(text: string): string {
-    return text.replace(SECRET_PARAM, '$1***').replace(TOKEN_LIKE, '***');
+    return maskUrl(text)
+        .replace(SECRET_PARAM, '$1***')
+        .replace(TOKEN_LIKE, '***');
 }
 
 export interface IMaskKeysOptions {

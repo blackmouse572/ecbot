@@ -23,6 +23,8 @@ export enum ENUM_INBOUND_DROP {
      * block has Callback off, so the bot cannot answer within Kakao's 5 s.
      */
     KAKAO_CALLBACK_OFF = 'kakao_callback_off',
+    /** A KakaoTalk callback that is not https on a kakao.com host: refused. */
+    KAKAO_CALLBACK_INVALID = 'kakao_callback_invalid',
 }
 
 /** Deliberate silences: working as configured, logged for lookup only. */
