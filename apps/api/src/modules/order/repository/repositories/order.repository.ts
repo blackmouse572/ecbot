@@ -16,6 +16,15 @@ export class OrderRepository extends DatabaseRepository<OrderEntity> {
         super(em, OrderEntity, ['customer', 'items', 'items.productGroup']);
     }
 
+    /** Orders waiting in Chờ chốt: the sidebar's Đơn hàng count. */
+    async countPendingByWorkspace(workspaceId: string): Promise<number> {
+        return this.getTotal({
+            workspace: workspaceId,
+            status: ENUM_ORDER_STATUS.PENDING,
+            deletedAt: null,
+        });
+    }
+
     /** Swap all items of an order; the caller saves the order. */
     async replaceItems(
         order: OrderEntity,

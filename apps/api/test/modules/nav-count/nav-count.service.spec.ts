@@ -22,6 +22,10 @@ describe('NavCountService', () => {
             countOpenByWorkspace:
                 overrides.gaps ?? jest.fn().mockResolvedValue(5),
         },
+        order: {
+            countPendingByWorkspace:
+                overrides.orders ?? jest.fn().mockResolvedValue(6),
+        },
     });
 
     const build = (r: ReturnType<typeof repos>) =>
@@ -30,7 +34,8 @@ describe('NavCountService', () => {
             r.account as any,
             r.tool as any,
             r.state as any,
-            r.gap as any
+            r.gap as any,
+            r.order as any
         );
 
     it('aggregates the workspace counts in one shape', async () => {
@@ -45,7 +50,9 @@ describe('NavCountService', () => {
             toolsNeedingAttention: 1,
             recentPriceAsks: 4,
             knowledgeGaps: 5,
+            pendingOrders: 6,
         });
+        expect(r.order.countPendingByWorkspace).toHaveBeenCalledWith('ws-1');
         expect(r.suggestion.countPendingByWorkspace).toHaveBeenCalledWith(
             'ws-1'
         );
@@ -72,6 +79,7 @@ describe('NavCountService', () => {
             toolsNeedingAttention: 1,
             recentPriceAsks: 4,
             knowledgeGaps: 0,
+            pendingOrders: 6,
         });
     });
 });

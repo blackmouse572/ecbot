@@ -6,6 +6,8 @@ import { CustomerMarketingStateRepository } from '@app/modules/customer/reposito
 import { ENUM_CUSTOMER_JOURNEY_STAGE } from '@app/modules/customer/enums/customer-marketing.enum';
 import { KnowledgeGapRepository } from '@app/modules/knowledge-base/repository/repositories/knowledge-gap.repository';
 import { ENUM_KNOWLEDGE_GAP_STATUS } from '@app/modules/knowledge-base/enums/knowledge-gap-status.enum';
+import { OrderRepository } from '@app/modules/order/repository/repositories/order.repository';
+import { ENUM_ORDER_STATUS } from '@app/modules/order/enums/order.enum';
 import { ToolRepository } from '@app/modules/tool/repository/repositories/tool.repository';
 import { ENUM_TOOL_STATUS } from '@app/modules/tool/enums/tool-status.enum';
 
@@ -92,6 +94,19 @@ describe('nav-count repository counters', () => {
             status: ENUM_KNOWLEDGE_GAP_STATUS.OPEN,
             deletedAt: null,
             chatbot: { deletedAt: null },
+        });
+    });
+
+    it('counts the orders waiting in Chờ chốt for the workspace', async () => {
+        const getTotal = jest.fn().mockResolvedValue(3);
+        const repo = Object.create(OrderRepository.prototype) as any;
+        repo.getTotal = getTotal;
+
+        await expect(repo.countPendingByWorkspace('ws-1')).resolves.toBe(3);
+        expect(getTotal).toHaveBeenCalledWith({
+            workspace: 'ws-1',
+            status: ENUM_ORDER_STATUS.PENDING,
+            deletedAt: null,
         });
     });
 });

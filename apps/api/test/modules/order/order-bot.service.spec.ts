@@ -68,7 +68,7 @@ describe('OrderBotService', () => {
 
         const data = orderService.create.mock.calls[0][1];
         expect(data.status).toBe(ENUM_ORDER_STATUS.PENDING);
-        expect(data.source).toBe(ENUM_ORDER_SOURCE.CHAT);
+        expect(data.source).toBe(ENUM_ORDER_SOURCE.BOT);
         expect(data.total).toBe(320000);
         expect(data.items[0].productGroupId).toBe('g1');
         expect(data.items[1].productGroupId).toBeNull();

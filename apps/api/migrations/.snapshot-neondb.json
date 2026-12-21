@@ -19281,7 +19281,8 @@
           "enumItems": [
             "CHAT",
             "MANUAL",
-            "IMPORT"
+            "IMPORT",
+            "BOT"
           ],
           "mappedType": "enum"
         },
