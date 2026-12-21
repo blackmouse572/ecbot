@@ -608,12 +608,30 @@ function getRouteMaps(): RouteObject[] {
                   ],
                 },
                 {
-                  // Đơn hàng became Nhóm hàng: Ecbot records purchases, it
-                  // does not take orders. Old links land on the new page.
-                  path: `${ROUTES.Orders}/*`,
-                  element: (
-                    <Navigate to={`../${ROUTES.ProductGroups}`} replace />
-                  ),
+                  path: ROUTES.Orders,
+                  handle: {
+                    private: true,
+                    breadcrumb: () => t("orders.title"),
+                  },
+                  ErrorBoundary: ErrorBoundary,
+                  children: [
+                    {
+                      path: "",
+                      lazy: () => import("./orders/order-list"),
+                      children: [
+                        {
+                          path: "import",
+                          ErrorBoundary: ErrorBoundary,
+                          lazy: () => import("./orders/order-import"),
+                        },
+                        {
+                          path: ":orderId",
+                          ErrorBoundary: ErrorBoundary,
+                          lazy: () => import("./orders/order-detail"),
+                        },
+                      ],
+                    },
+                  ],
                 },
                 {
                   path: ROUTES.ProductGroups,

@@ -15,10 +15,17 @@ export function getAvatarFallback(
     ? (letter: string) => letter.toUpperCase()
     : (letter: string) => letter.toLowerCase();
 
+  // The first letter of each word, by code point: charAt(0) would split an
+  // emoji's surrogate pair into a broken glyph. Words without a leading
+  // letter (emoji, symbols) are skipped.
   const initials = name
-    .split(" ")
+    .split(/\s+/)
+    .flatMap((word) => {
+      const first = Array.from(word)[0];
+
+      return first && /\p{L}/u.test(first) ? [applyCase(first)] : [];
+    })
     .slice(0, options?.letterAmount || 2) // keep only the first N words
-    .map((word) => applyCase(word.charAt(0)))
     .join("");
 
   return initials || "?";

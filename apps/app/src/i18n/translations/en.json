@@ -155,7 +155,8 @@
         "accounts": "Channels blocked or failing to send",
         "suggestions": "Duplicate customer pairs waiting for review",
         "conversations": "Conversations with the bot off, waiting for your team",
-        "tools": "Tools that lost their connection and need reconnecting"
+        "tools": "Tools that lost their connection and need reconnecting",
+        "orders": "Orders waiting for you to close"
       }
     },
     "search": {
@@ -4001,8 +4002,8 @@
   "orders": {
     "error": "Something went wrong, please try again.",
     "status": {
-      "PENDING": "Awaiting confirmation",
-      "CONFIRMED": "Confirmed",
+      "PENDING": "To close",
+      "CONFIRMED": "Closed",
       "CANCELLED": "Cancelled"
     },
     "groups": {
@@ -4049,7 +4050,7 @@
         "learned": "Ecbot learned",
         "yours": "You set"
       },
-      "description": "Ecbot notes which product group a customer bought and when, to remind them to buy again on time. Your orders stay in your own sales system."
+      "description": "Ecbot notes which product group a customer bought and when, to remind them to buy again on time."
     },
     "import": {
       "open": "Import purchases",
@@ -4141,6 +4142,89 @@
       },
       "partial_one": "The import stopped part way: {{count}} order was imported. Importing the file again skips orders whose code is already in.",
       "partial_other": "The import stopped part way: {{count}} orders were imported. Importing the file again skips orders whose code is already in."
+    },
+    "title": "Orders",
+    "importFile": "Import from file",
+    "source": {
+      "BOT": "Bot closed",
+      "CHAT": "Read from chat",
+      "MANUAL": "Added by staff",
+      "IMPORT": "Imported"
+    },
+    "delivery": {
+      "NOT_DELIVERED": "Not delivered",
+      "DELIVERED": "Delivered"
+    },
+    "tabs": {
+      "pending": "To close",
+      "closed": "Closed"
+    },
+    "columns": {
+      "customer": "Customer",
+      "items": "Items",
+      "order": "Order",
+      "total": "Amount",
+      "source": "Source",
+      "conversation": "Conversation",
+      "time": "Time",
+      "when": "When",
+      "address": "Deliver to",
+      "chat": "Chat"
+    },
+    "filters": {
+      "date": "Date",
+      "delivery": "Delivery",
+      "group": "Product group"
+    },
+    "list": {
+      "noConversation": "None",
+      "openConversation": "Open",
+      "noItems": "Items unclear",
+      "noPrice": "No price yet",
+      "none": "None yet",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "dayCount_one": "{{count}} order",
+      "dayCount_other": "{{count}} orders",
+      "closedEmptyTitle": "No closed orders yet",
+      "closedEmptyMessage": "Orders you or the bot close show here, today first.",
+      "pendingEmptyTitle": "Nothing to close",
+      "pendingEmptyMessage": "When the bot takes an order in a conversation, it waits here for you to close it."
+    },
+    "pending": {
+      "needsReview": "Needs a check",
+      "noPrice": "Bot closed it without a price",
+      "unsure": "The bot is not sure about this order",
+      "maybe": "Maybe bought",
+      "maybeHint": "Ecbot guessed from the conversation",
+      "from": {
+        "BOT": "Bot took order",
+        "MANUAL": "Added by staff",
+        "IMPORT": "Imported"
+      }
+    },
+    "actions": {
+      "confirm": "Close order",
+      "confirmed": "Closed order {{code}}",
+      "cancel": "Cancel",
+      "cancelOrder": "Cancel order",
+      "cancelled": "Cancelled order {{code}}",
+      "cancelTitle": "Cancel order {{code}}?",
+      "cancelDescription": "A cancelled order cannot be closed again. If the customer still buys, add a new order.",
+      "keep": "Keep order",
+      "notIt": "Not a purchase",
+      "dismissed": "Removed, not a purchase"
+    },
+    "detail": {
+      "description": "The order's items, delivery and conversation",
+      "notFoundTitle": "Order not found",
+      "notFoundMessage": "It may have been deleted. Go back to the order list.",
+      "openConversation": "Open conversation",
+      "total": "Total",
+      "delivery": "Delivery",
+      "recipient": "Recipient",
+      "note": "Note",
+      "quote": "What Ecbot read in the conversation"
     }
   },
   "customerMarketing": {

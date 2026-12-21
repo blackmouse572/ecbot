@@ -1,3 +1,5 @@
+import type { OrderGetResponseDto } from "@/hooks/api/orders";
+
 export const ORDER_CONSTANTS = {
   PAGE_SIZE: 20,
   /** The API's list maximum: enough for every group in a shop. */
@@ -7,6 +9,36 @@ export const ORDER_CONSTANTS = {
 } as const;
 
 export const PRODUCT_GROUP_QUERY_PARAMS = ["page", "search"];
+
+export const ORDER_QUERY_PARAMS = [
+  "tab",
+  "page",
+  "maybe_page",
+  "search",
+  "orderedAt",
+  "deliveryStatus",
+  "source",
+  "productGroup",
+];
+
+/** Chờ chốt and Đã chốt, the Đơn hàng page's two tabs. */
+export const ORDER_TABS = ["pending", "closed"] as const;
+
+export const ORDER_STATUS_COLOR = {
+  PENDING: "orange",
+  CONFIRMED: "green",
+  CANCELLED: "grey",
+} as const satisfies Record<OrderGetResponseDto["status"], string>;
+
+export const ORDER_SOURCES: OrderGetResponseDto["source"][] = [
+  "BOT",
+  "CHAT",
+  "MANUAL",
+  "IMPORT",
+];
+
+export const ORDER_DELIVERY_STATUSES: OrderGetResponseDto["deliveryStatus"][] =
+  ["NOT_DELIVERED", "DELIVERED"];
 
 /** The API stores an order in đồng unless it says otherwise. */
 export const ORDER_DEFAULT_CURRENCY = "VND";
