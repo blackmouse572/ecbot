@@ -86,7 +86,7 @@ export class OrderBotService {
             status: confirm
                 ? ENUM_ORDER_STATUS.CONFIRMED
                 : ENUM_ORDER_STATUS.PENDING,
-            source: ENUM_ORDER_SOURCE.CHAT,
+            source: ENUM_ORDER_SOURCE.BOT,
             conversationId: input.conversationId,
             phone: input.phone,
             address: input.address,
@@ -118,7 +118,7 @@ export class OrderBotService {
             workspace: workspaceId,
             code: input.replaceCode,
             conversationId: input.conversationId,
-            source: ENUM_ORDER_SOURCE.CHAT,
+            source: ENUM_ORDER_SOURCE.BOT,
             status: { $ne: ENUM_ORDER_STATUS.CANCELLED },
             deletedAt: null,
         });

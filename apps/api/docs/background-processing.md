@@ -49,6 +49,8 @@ A thrown handler returns 5xx and Cloud Tasks retries the task with the queue's r
 | `inbound-event`           | `InboundEventTaskController`          | Inbound Inbox, runs the Turn pipeline (ADR-0008)  |
 | `conversation-memory`     | `ConversationMemoryTaskController`    | folds history past the window into the summary    |
 | `reply-missed`            | `ReplyMissedTaskController`           | delayed check that a customer message got a reply |
+| `integration-event`       | `IntegrationTaskController`           | works out who hears about a workspace event       |
+| `integration-delivery`    | `IntegrationTaskController`           | one event to one chat or webhook, 5 attempts      |
 
 A new queue must also be created in each GCP environment and added to the emulator's `-initial-queue` list in `docker-compose.yml`. Always set the retry and dispatch limits: the Cloud Tasks defaults (100 attempts, up to 1h backoff, 1000 concurrent dispatches) retry a poison job for days and let a burst flood Postgres. For example, the inbound queue (ADR-0008):
 

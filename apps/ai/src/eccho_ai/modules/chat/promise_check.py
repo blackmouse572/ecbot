@@ -36,15 +36,25 @@ unbacked_staff: does the reply tell the customer that staff, a person, the \
 team or a manager has been told, will take over, will check, will call or will \
 get back to them, when no tool result shows a handover \
 ("triggeredHandoff":true)? Asking the customer for details so staff can help \
-later is not a claim. Saying staff are not available is not a claim.
+later is not a claim, and neither is saying staff will call or confirm while \
+the reply still asks for a detail they need, such as the phone number ("anh \
+cho em xin số điện thoại để nhà hàng gọi lại xác nhận ạ"). Saying staff are \
+not available is not a claim.
 
 unbacked_action: does the reply say something was done or is set to happen \
 (a booking made, held or confirmed, an order recorded, a reminder or follow-up \
 set, a message or file sent, a customer detail saved) when no successful tool \
 result this turn backs it? A result line starting with "failed:" backs \
-nothing. A staff claim counts only under unbacked_staff, never here. Asking for the last detail before doing it, or reading details back \
-for the customer to confirm, is not a claim. Facts about the business (prices, \
-hours, menu) are not claims.
+nothing. A staff claim counts only under unbacked_staff, never here.
+
+Only a statement that the action is done or already set up counts. These \
+are not claims: saying the customer's wish was heard or noted while still collecting \
+details ("em ghi nhận khung 19h00 tối mai, anh/chị muốn đặt chi nhánh nào?", \
+"noted, 7 pm tomorrow, how many guests?"), asking for the last detail before \
+doing it, reading details back for the customer to confirm, and saying what \
+will happen once the customer confirms. When the reply still asks for a detail \
+the action needs, that action is not claimed as done. Facts \
+about the business (prices, hours, menu) are not claims.
 
 correction: only when unbacked_action is true, one or two short sentences to \
 send next, in the same language as the reply and in the same voice: say \

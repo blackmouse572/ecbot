@@ -4971,7 +4971,8 @@
     "source": {
       "CHAT": "Ecbot đọc chat",
       "MANUAL": "Nhân viên ghi",
-      "IMPORT": "Nhập file"
+      "IMPORT": "Nhập file",
+      "BOT": "Bot chốt"
     },
     "maybe": {
       "badge": "Có thể đã mua",

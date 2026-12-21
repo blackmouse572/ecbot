@@ -1,0 +1,23 @@
+{
+    "task": {
+        "processed": "Đã xử lý tác vụ tích hợp."
+    },
+    "notice": {
+        "credentialInvalid": {
+            "title": "Bot {name} đã mất kết nối",
+            "message": "Telegram từ chối token của bot. Dán token bot mới để tiếp tục nhận thông báo."
+        },
+        "webhookDisabled": {
+            "title": "Webhook {name} đã tắt",
+            "message": "Webhook này lỗi liên tục trong 3 ngày. Kiểm tra địa chỉ rồi bật lại."
+        }
+    },
+    "error": {
+        "webhookNameInvalid": "Hãy nhập tên cho webhook này.",
+        "webhookUrlInvalid": "URL webhook phải là địa chỉ https:// hợp lệ.",
+        "webhookEventsInvalid": "Hãy chọn ít nhất một sự kiện. Sự kiện của nền tảng không dùng được cho webhook.",
+        "telegramTokenInvalid": "Token bot này không hợp lệ. Hãy sao chép đầy đủ token từ BotFather rồi thử lại.",
+        "telegramUnreachable": "Không kết nối được tới Telegram. Hãy thử lại sau ít phút.",
+        "webhookRejected": "Telegram từ chối kết nối bot này. Hãy thử lại."
+    }
+}

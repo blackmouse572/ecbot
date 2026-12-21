@@ -70,6 +70,8 @@ import { RequestEntity } from '@app/modules/requests/repository/entities/request
 import { UsageEventEntity } from '@app/modules/knowledge-base/repository/entities/usage-event.entity';
 import { WorkspaceUsageEntity } from '@app/modules/knowledge-base/repository/entities/workspace-usage.entity';
 import { NotificationEntity } from '@app/modules/notification/repository/entities/notification.entity';
+import { IntegrationChatLinkEntity } from '@app/modules/integration/repository/entities/integration-chat-link.entity';
+import { IntegrationEntity } from '@app/modules/integration/repository/entities/integration.entity';
 import { EntityName } from '@mikro-orm/core';
 import { ConversationEntity } from '@app/modules/conversation/repository/entities/conversation.entity';
 import { MessageEntity } from '@app/modules/conversation/repository/entities/message.entity';
@@ -591,6 +593,7 @@ export class WorkspaceOwnerService implements IWorkspaceOwnerService {
         UsageEventEntity,
         WorkspaceUsageEntity,
         NotificationEntity,
+        IntegrationEntity,
     ];
 
     async delete(workspace: WorkspaceEntity, userId: string): Promise<void> {
@@ -614,7 +617,8 @@ export class WorkspaceOwnerService implements IWorkspaceOwnerService {
             }
 
             // Rows that reach the workspace through a parent, not a
-            // `workspace` FK: chat history and knowledge content.
+            // `workspace` FK: chat history, knowledge content and the chats
+            // linked to an integration.
             const inWorkspace = { workspace: workspace.id };
             await session.nativeUpdate(
                 MessageEntity,
@@ -629,6 +633,11 @@ export class WorkspaceOwnerService implements IWorkspaceOwnerService {
             await session.nativeUpdate(
                 KnowledgeItemEntity,
                 { knowledgeBase: inWorkspace },
+                softDeleteData
+            );
+            await session.nativeUpdate(
+                IntegrationChatLinkEntity,
+                { integration: inWorkspace },
                 softDeleteData
             );
             // Chunks (text + embeddings) have no soft-delete columns, and a

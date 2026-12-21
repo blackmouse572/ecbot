@@ -65,6 +65,7 @@ describe("useNavCounts", () => {
       toolsNeedingAttention: 0,
       recentPriceAsks: 0,
       knowledgeGaps: 0,
+      pendingOrders: 0,
     });
   });
 });
