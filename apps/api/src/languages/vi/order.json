@@ -15,7 +15,8 @@
         "notFound": "Không tìm thấy đơn hàng.",
         "codeExists": "Mã đơn này đã được dùng cho một đơn khác.",
         "notPending": "Chỉ xác nhận được đơn đang chờ xác nhận.",
-        "cancelled": "Đơn hàng này đã bị huỷ."
+        "cancelled": "Đơn hàng này đã bị huỷ.",
+        "disabled": "Workspace này đang tắt quản lý đơn hàng."
     },
     "productGroup": {
         "workspace": {
@@ -32,5 +33,8 @@
             "duplicate": "Đã có nhóm hàng trùng tên.",
             "imageKeyInvalid": "Ảnh này không được tải lên cho nhóm hàng này."
         }
+    },
+    "system": {
+        "save": "Đã lưu đơn hàng."
     }
 }

@@ -1,4 +1,7 @@
-import { EntityManager } from '@mikro-orm/postgresql';
+import { EntityManager, RequestContext } from '@mikro-orm/postgresql';
+import request from 'supertest';
+import { ENUM_API_KEY_TYPE } from '@app/modules/api-key/enums/api-key.enum';
+import { ApiKeyService } from '@app/modules/api-key/services/api-key.service';
 import { CustomerMarketingStateEntity } from '@app/modules/customer/repository/entities/customer-marketing-state.entity';
 import { CustomerEntity } from '@app/modules/customer/repository/entities/customer.entity';
 import { WorkspaceEntity } from '@app/modules/workspace/repository/entities/workspace.entity';
@@ -513,5 +516,92 @@ describe('E2E — workspace orders and product groups', () => {
             .set(...auth(ownerToken))
             .send({ rows: rows.slice(0, 2) });
         expect(again.body.data).toMatchObject({ orders: 0, skipped: 1 });
+    });
+
+    it('lets the bot save chat orders: waiting, closed, replaced, marked for a check', async () => {
+        // The bot calls with a SYSTEM key; mint one for this run.
+        const system = await RequestContext.create(
+            ctx.app.get(EntityManager).fork(),
+            () =>
+                ctx.app.get(ApiKeyService).create({
+                    name: `e2e-system-${Date.now()}`,
+                    type: ENUM_API_KEY_TYPE.SYSTEM,
+                } as any)
+        );
+        const saveUrl = `${ctx.base}/system/customers/${customerId}/orders`;
+        const asBot = () =>
+            request(ctx.app.getHttpServer())
+                .post(saveUrl)
+                .set('x-api-key', `${system.key}:${system.secret}`);
+        const conversationId = '0b8f6f0e-6c1a-4d5e-9c43-2a7f3f1d9b11';
+        const serum = { name: 'Serum B5 30ml', quantity: 1, unitPrice: 150000 };
+
+        const denied = await http(ctx.app)
+            .post(saveUrl)
+            .send({ items: [serum], close: false });
+        // A DEFAULT key is refused by the key type guard.
+        expect(denied.status).toBeGreaterThanOrEqual(400);
+        expect(denied.status).toBeLessThan(500);
+
+        const waiting = await asBot().send({
+            conversationId,
+            items: [serum],
+            phone: '0901234567',
+            address: '12 Lê Lợi, Q1',
+            close: false,
+        });
+        expect(waiting.status).toBe(201);
+        expect(waiting.body.data).toMatchObject({
+            status: 'PENDING',
+            source: 'CHAT',
+            total: 150000,
+            phone: '0901234567',
+            needsReview: false,
+        });
+        expect(waiting.body.data.items[0].productGroupName).toBe('Serum');
+
+        const replaced = await asBot().send({
+            conversationId,
+            items: [{ ...serum, quantity: 2 }],
+            close: true,
+            replaceCode: waiting.body.data.code,
+        });
+        expect(replaced.body.data).toMatchObject({
+            id: waiting.body.data.id,
+            status: 'CONFIRMED',
+            total: 300000,
+            address: '12 Lê Lợi, Q1',
+        });
+
+        const unpriced = await asBot().send({
+            conversationId,
+            items: [{ name: 'Gội đầu dưỡng sinh', quantity: 1 }],
+            close: true,
+        });
+        expect(unpriced.body.data).toMatchObject({
+            status: 'PENDING',
+            needsReview: true,
+            total: 0,
+        });
+        expect(unpriced.body.data.id).not.toBe(waiting.body.data.id);
+
+        const review = await http(ctx.app)
+            .get(ordersUrl())
+            .query({ needsReview: 'true' })
+            .set(...auth(ownerToken));
+        expect(review.body.data.map((o: { id: string }) => o.id)).toEqual([
+            unpriced.body.data.id,
+        ]);
+
+        await http(ctx.app)
+            .patch(`${ordersUrl()}/settings`)
+            .set(...auth(ownerToken))
+            .send({ enabled: false });
+        const off = await asBot().send({ items: [serum], close: false });
+        expect(off.status).toBe(404);
+        await http(ctx.app)
+            .patch(`${ordersUrl()}/settings`)
+            .set(...auth(ownerToken))
+            .send({ enabled: true });
     });
 });

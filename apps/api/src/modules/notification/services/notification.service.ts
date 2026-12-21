@@ -735,6 +735,64 @@ export class NotificationService {
         });
     }
 
+    /**
+     * The bot saved an order from chat: one waiting for staff to close, one
+     * it closed itself, or one whose prices staff should check.
+     */
+    async createOrderNotice(
+        recipientId: string,
+        data: {
+            orderId: string;
+            workspaceId: string;
+            workspaceSlug: string;
+            kind: 'pending' | 'confirmed' | 'review';
+            customerName: string;
+            items: number;
+            total: number;
+            currency: string;
+            language?: string;
+        }
+    ): Promise<NotificationEntity> {
+        const { orderId, workspaceId, workspaceSlug, kind, language } = data;
+        const title = {
+            pending: 'notification.orderNotice.titlePending',
+            confirmed: 'notification.orderNotice.titleConfirmed',
+            review: 'notification.orderNotice.titleReview',
+        }[kind];
+        const total =
+            data.total > 0
+                ? ` · ${new Intl.NumberFormat(language === 'en' ? 'en-US' : 'vi-VN', { style: 'currency', currency: data.currency }).format(data.total)}`
+                : '';
+
+        return this.create({
+            title: this.messageService.setMessage(title, {
+                customLanguage: language,
+            }),
+            message: this.messageService.setMessage(
+                'notification.orderNotice.message',
+                {
+                    customLanguage: language,
+                    properties: {
+                        customer: data.customerName,
+                        items: data.items,
+                        total,
+                    },
+                }
+            ),
+            type: NotificationType.INFO,
+            priority: NotificationPriority.HIGH,
+            recipient: recipientId,
+            metadata: {
+                actionUrl: `/${workspaceSlug}/orders?order=${orderId}`,
+                actionText: this.messageService.setMessage(
+                    'notification.orderNotice.actionText',
+                    { customLanguage: language }
+                ),
+                data: { kind: 'order', workspaceId, orderId },
+            },
+        });
+    }
+
     /** A customer got a notify-only tag; the assistant keeps replying (#288). */
     async createTagNotice(
         recipientId: string,

@@ -116,5 +116,12 @@
     },
     "pushPublicKey": "Push settings loaded.",
     "pushSubscribe": "Notifications are on for this device.",
-    "pushUnsubscribe": "Notifications are off for this device."
+    "pushUnsubscribe": "Notifications are off for this device.",
+    "orderNotice": {
+        "titlePending": "New order waiting for you",
+        "titleConfirmed": "Your agent closed an order",
+        "titleReview": "New order to check",
+        "message": "{customer} · {items} item(s){total}",
+        "actionText": "View order"
+    }
 }

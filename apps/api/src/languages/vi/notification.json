@@ -116,5 +116,12 @@
     },
     "pushPublicKey": "Đã tải cài đặt thông báo đẩy.",
     "pushSubscribe": "Đã bật thông báo trên thiết bị này.",
-    "pushUnsubscribe": "Đã tắt thông báo trên thiết bị này."
+    "pushUnsubscribe": "Đã tắt thông báo trên thiết bị này.",
+    "orderNotice": {
+        "titlePending": "Đơn mới chờ bạn chốt",
+        "titleConfirmed": "Agent đã chốt đơn",
+        "titleReview": "Đơn mới cần kiểm tra",
+        "message": "{customer} · {items} món{total}",
+        "actionText": "Xem đơn"
+    }
 }

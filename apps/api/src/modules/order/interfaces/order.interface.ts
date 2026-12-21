@@ -124,3 +124,20 @@ export interface IOrderToolPurchase {
     /** When the tool call ran. */
     orderedAt: Date;
 }
+
+/** An order the bot saved from chat (save_order), before any order tool. */
+export interface IOrderBotSave {
+    items: { name: string; quantity: number; unitPrice?: number | null }[];
+    phone?: string;
+    address?: string;
+    note?: string;
+    conversationId?: string;
+    /** The agent closes orders itself ("Agent tự chốt đơn"). */
+    close: boolean;
+    /** The bot was not sure of the items or prices. */
+    unsure?: boolean;
+    /** Code of an order the bot saved earlier in this chat, to replace it. */
+    replaceCode?: string;
+    /** The agent's language, for the team's notification. */
+    language?: string;
+}
