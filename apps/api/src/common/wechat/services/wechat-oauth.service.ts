@@ -2,6 +2,7 @@ import {
     IOAuthPlatformService,
     IOAuthTokenResult,
 } from '@app/common/oauth/interfaces/oauth-platform.interface';
+import { WECHAT_IP_NOT_WHITELISTED_CODES } from '@app/modules/platform/adapters/wechat/wechat.types';
 import { HttpService } from '@nestjs/axios';
 import {
     Injectable,
@@ -76,10 +77,9 @@ export class WechatOAuthService implements IOAuthPlatformService {
         }
         if (!res.access_token) {
             throw new UnprocessableEntityException({
-                message:
-                    res.errcode === 40164 || res.errcode === 61004
-                        ? 'wechat.error.ipNotWhitelisted'
-                        : 'wechat.error.credentials',
+                message: WECHAT_IP_NOT_WHITELISTED_CODES.has(res.errcode ?? 0)
+                    ? 'wechat.error.ipNotWhitelisted'
+                    : 'wechat.error.credentials',
                 description: `${res.errcode}: ${res.errmsg}`,
             });
         }

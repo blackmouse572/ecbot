@@ -263,13 +263,54 @@ describe('WechatPlatformAdapter.sendMessage', () => {
             image: { media_id: 'MEDIA1' },
         });
     });
+
+    it('splits a long photo caption into byte-safe messages', async () => {
+        const { adapter, post, get, store } = makeAdapter();
+        store.set(`wechat-token:${APP_ID}`, 'AT');
+        get.mockResolvedValueOnce({
+            data: Buffer.from('jpeg-bytes'),
+            headers: { 'content-type': 'image/jpeg' },
+        });
+        post.mockResolvedValueOnce({ data: { media_id: 'MEDIA1' } });
+        post.mockResolvedValue({ data: { errcode: 0 } });
+
+        await adapter.sendMessage(account, 'oOPENID', {
+            content: {
+                kind: 'media',
+                mediaType: 'image',
+                url: 'https://cdn.example.com/menu.jpg',
+                size: 10,
+                mimeType: 'image/jpeg',
+                caption: '菜单'.repeat(800),
+            },
+            fallbackText: 'https://cdn.example.com/menu.jpg',
+        });
+
+        const texts = post.mock.calls
+            .slice(2)
+            .map(c => (c[1] as { text: { content: string } }).text.content);
+        expect(texts.length).toBeGreaterThan(1);
+        expect(texts.length).toBeLessThanOrEqual(2);
+        for (const t of texts)
+            expect(Buffer.byteLength(t, 'utf8')).toBeLessThanOrEqual(2048);
+    });
 });
 
 describe('WechatPlatformAdapter.token', () => {
-    it('says the credentials were refused when the IP is not whitelisted', async () => {
+    it('says the IP is not whitelisted, not that the AppSecret is wrong', async () => {
         const { adapter, post } = makeAdapter();
         post.mockResolvedValue({
             data: { errcode: 40164, errmsg: 'invalid ip 1.2.3.4' },
+        });
+        await expect(adapter.token(account)).rejects.toMatchObject({
+            response: { message: 'wechat.error.ipNotWhitelisted' },
+        });
+    });
+
+    it('says the credentials were refused on a bad AppSecret', async () => {
+        const { adapter, post } = makeAdapter();
+        post.mockResolvedValue({
+            data: { errcode: 40125, errmsg: 'invalid appsecret' },
         });
         await expect(adapter.token(account)).rejects.toMatchObject({
             response: { message: 'wechat.error.credentials' },

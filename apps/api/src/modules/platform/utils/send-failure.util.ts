@@ -24,7 +24,10 @@ const RECIPIENT_LOCAL_KEYS = new Set([
 
 /** Adapter refusals the owner fixes: WeChat refused the AppSecret, or the
  *  calling IP is not on the Official Account's whitelist. */
-const AUTH_LOCAL_KEYS = new Set(['wechat.error.credentials']);
+const AUTH_LOCAL_KEYS = new Set([
+    'wechat.error.credentials',
+    'wechat.error.ipNotWhitelisted',
+]);
 
 interface IUpstream {
     status?: number;

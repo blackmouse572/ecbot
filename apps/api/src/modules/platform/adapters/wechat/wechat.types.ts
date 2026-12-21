@@ -20,6 +20,8 @@ export const WECHAT_STALE_TOKEN_CODES = new Set([40001, 40014, 42001]);
  *  message are used up. */
 export const WECHAT_WINDOW_CLOSED_CODES = new Set([45015, 45047]);
 
-/** WeChat refused the app: bad AppID or AppSecret, or our IP is not on
- *  the Official Account's whitelist. */
-export const WECHAT_CREDENTIAL_CODES = new Set([40013, 40125, 40164, 61004]);
+/** WeChat refused the app: bad AppID or AppSecret. */
+export const WECHAT_CREDENTIAL_CODES = new Set([40013, 40125]);
+
+/** Our IP is not on the Official Account's whitelist. */
+export const WECHAT_IP_NOT_WHITELISTED_CODES = new Set([40164, 61004]);

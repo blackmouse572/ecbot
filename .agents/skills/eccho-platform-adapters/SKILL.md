@@ -11,12 +11,13 @@ Every channel ecbot talks on lives at `apps/api/src/modules/platform/` as a
 single NestJS class extending the abstract `PlatformAdapter`, registered in
 `PlatformAdapterRegistry` and keyed by `ENUM_ACCOUNT_TYPE`.
 
-Ten channels are registered today, in two groups:
+Twelve channels are registered today, in two groups:
 
 - **Platform channels** — Messenger, Instagram, WhatsApp Business, Threads,
   Zalo OA, TikTok Shop, Shopee, Telegram, WeChat Official Account,
   KakaoTalk Channel. A third party pushes events to us and we call their API to reply.
-  Inbound arrives through the shared webhook controller.
+  Inbound arrives through the shared webhook controller, except WeChat and
+  KakaoTalk, which have their own routes (see below).
 - **eccho-issued channels** — the API channel and the website widget. There is
   no third-party platform: ecbot issues the credential and owns both ends. They
   implement the same contract but their inbound arrives through their own

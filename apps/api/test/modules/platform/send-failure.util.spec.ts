@@ -131,4 +131,14 @@ describe('classifySendError on WeChat credentials', () => {
             )
         ).toBe(ENUM_SEND_FAILURE.AUTH);
     });
+
+    it('sends the owner to fix the IP whitelist', () => {
+        expect(
+            classifySendError(
+                new UnprocessableEntityException({
+                    message: 'wechat.error.ipNotWhitelisted',
+                })
+            )
+        ).toBe(ENUM_SEND_FAILURE.AUTH);
+    });
 });

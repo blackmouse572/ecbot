@@ -31,6 +31,7 @@ import { PlatformAdapter } from '../platform-adapter.base';
 import { parseWechatXml } from './wechat-xml.util';
 import {
     WECHAT_CREDENTIAL_CODES,
+    WECHAT_IP_NOT_WHITELISTED_CODES,
     WECHAT_STALE_TOKEN_CODES,
     WECHAT_WINDOW_CLOSED_CODES,
     WechatApiResponse,
@@ -212,7 +213,15 @@ export class WechatPlatformAdapter extends PlatformAdapter {
                 msgtype: 'image',
                 image: { media_id: mediaId },
             });
-            if (c.caption) await this.sendText(account, senderId, c.caption);
+            // The photo used one of the reply's messages.
+            const captions = splitReply(
+                c.caption ?? '',
+                MESSAGE_BYTE_LIMIT,
+                MAX_REPLY_PARTS - 1,
+                byteWeight
+            );
+            for (const part of captions)
+                await this.sendText(account, senderId, part);
             return { externalId: `wechat:${randomUUID()}` };
         }
 
@@ -313,9 +322,11 @@ export class WechatPlatformAdapter extends PlatformAdapter {
         throw new UnprocessableEntityException({
             message: WECHAT_WINDOW_CLOSED_CODES.has(code)
                 ? 'wechat.error.windowClosed'
-                : WECHAT_CREDENTIAL_CODES.has(code)
-                  ? 'wechat.error.credentials'
-                  : 'wechat.error.apiError',
+                : WECHAT_IP_NOT_WHITELISTED_CODES.has(code)
+                  ? 'wechat.error.ipNotWhitelisted'
+                  : WECHAT_CREDENTIAL_CODES.has(code)
+                    ? 'wechat.error.credentials'
+                    : 'wechat.error.apiError',
             description: `${res.errcode}: ${res.errmsg}`,
         });
     }
