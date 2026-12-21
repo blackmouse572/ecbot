@@ -6,6 +6,7 @@ import { ENUM_INTEGRATION_PROVIDER } from '../../../src/modules/integration/enum
 import { ENUM_WORKSPACE_EVENT } from '../../../src/modules/integration/enums/workspace-event.enum';
 import { IntegrationSendError } from '../../../src/modules/integration/errors/integration-send.error';
 import { IWorkspaceEvent } from '../../../src/modules/integration/interfaces/workspace-event.interface';
+import { TelegramIntegrationProvider } from '../../../src/modules/integration/providers/telegram.integration-provider';
 import { WebhookIntegrationProvider } from '../../../src/modules/integration/providers/webhook.integration-provider';
 import { IntegrationEntity } from '../../../src/modules/integration/repository/entities/integration.entity';
 import { IntegrationProviderRegistry } from '../../../src/modules/integration/services/integration-provider.registry';
@@ -223,11 +224,13 @@ describe('WebhookIntegrationProvider lifecycle and registry', () => {
 
     it('registry returns the webhook provider and rejects unknown types', () => {
         const { provider } = setup();
-        const registry = new IntegrationProviderRegistry(provider);
+        const registry = new IntegrationProviderRegistry(provider, {
+            type: ENUM_INTEGRATION_PROVIDER.TELEGRAM,
+        } as unknown as TelegramIntegrationProvider);
 
         expect(registry.get(ENUM_INTEGRATION_PROVIDER.WEBHOOK)).toBe(provider);
         expect(() =>
-            registry.get(ENUM_INTEGRATION_PROVIDER.TELEGRAM)
+            registry.get(ENUM_INTEGRATION_PROVIDER.ZALO_BOT)
         ).toThrow();
     });
 });
