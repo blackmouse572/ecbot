@@ -38,7 +38,11 @@ describe("MessageComposer", () => {
 
   it("disables the input under an explanation once the window has closed", () => {
     render(
-      <MessageComposer isSending={false} onSubmit={vi.fn()} windowClosed />,
+      <MessageComposer
+        isSending={false}
+        onSubmit={vi.fn()}
+        windowClosed="meta"
+      />,
     );
     expect(screen.getByRole("textbox", { hidden: true })).toBeDisabled();
     expect(
@@ -47,6 +51,25 @@ describe("MessageComposer", () => {
     expect(
       screen.getByRole("link", { name: "conversations.reactions.policyLink" }),
     ).toHaveAttribute("href", expect.stringContaining("facebook.com"));
+  });
+
+  it("explains KakaoTalk's one reply per customer message", () => {
+    render(
+      <MessageComposer
+        isSending={false}
+        onSubmit={vi.fn()}
+        windowClosed="kakao"
+      />,
+    );
+    expect(screen.getByRole("textbox", { hidden: true })).toBeDisabled();
+    expect(
+      screen.getByText("conversations.composer.kakaoWindowClosed"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", {
+        name: "conversations.reactions.policyLink",
+      }),
+    ).not.toBeInTheDocument();
   });
 
   describe("attachments", () => {

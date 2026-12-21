@@ -39,6 +39,11 @@ import {
   isReactionWindowClosed,
   lastInboundAt,
 } from "./reaction-window";
+import {
+  KAKAO_REPLY_WINDOW_MS,
+  isKakaoPlatform,
+  isKakaoReplyWindowClosed,
+} from "./kakao-reply-window";
 import { CustomerSheet } from "./customer-sheet";
 import { useBotToolSync } from "./use-bot-tool-sync";
 import { useConversationSidebar } from "./use-conversation-sidebar";
@@ -85,9 +90,13 @@ export function ConversationDetail() {
   const lastInbound = lastInboundAt(messages);
 
   const now = useNowAt(
-    isMetaPlatform(accountType) && lastInbound !== undefined
-      ? lastInbound + REACTION_WINDOW_MS + 1
-      : undefined,
+    lastInbound === undefined
+      ? undefined
+      : isMetaPlatform(accountType)
+        ? lastInbound + REACTION_WINDOW_MS + 1
+        : isKakaoPlatform(accountType)
+          ? lastInbound + KAKAO_REPLY_WINDOW_MS + 1
+          : undefined,
   );
 
   // A new newest message from the customer. Keyed on the newest id, so
@@ -268,11 +277,20 @@ export function ConversationDetail() {
   // The composer locks only when the loaded messages can be trusted: not while
   // loading or after a failed load, and not when the customer's last message
   // may sit on an older, unloaded page. Meta still enforces the rule.
-  const replyWindowClosed =
-    reactionWindowClosed &&
+  // KakaoTalk: one reply per customer message, within 5 minutes.
+  const kakaoWindowClosed =
+    isKakaoPlatform(accountType) && isKakaoReplyWindowClosed(messages, now);
+  const messagesTrusted =
     !isLoadingMessages &&
     !isMessagesError &&
     (lastInbound !== undefined || !hasNextPage);
+  const replyWindowClosed = !messagesTrusted
+    ? false
+    : reactionWindowClosed
+      ? ("meta" as const)
+      : kakaoWindowClosed
+        ? ("kakao" as const)
+        : false;
 
   const threadInner = (
     <>

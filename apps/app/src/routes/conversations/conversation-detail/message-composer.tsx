@@ -22,8 +22,9 @@ interface Props {
   isSending: boolean;
   /** Rejects when the files could not be stored, so the box keeps them. */
   onSubmit: (text: string, files: FileUIPart[]) => void | Promise<void>;
-  /** Meta's 24h messaging window has closed: Messenger/Instagram reject any reply. */
-  windowClosed?: boolean;
+  /** Why no reply can reach the customer now: Meta's 24h window closed, or
+   *  KakaoTalk's one reply per customer message is used up or expired. */
+  windowClosed?: false | "meta" | "kakao";
   /** What the customer's channel takes from the inbox; text only when absent. */
   uploads?: ConversationGetResponseDto["uploads"];
   /** The message the next reply quotes, picked by swipe or Reply. */
@@ -40,6 +41,7 @@ export const MessageComposer = ({
   onCancelReply,
 }: Props) => {
   const { t } = useTranslation();
+  const locked = !!windowClosed;
   const imageAccept = uploads?.image?.types.join(",");
   const fileAccept = uploads?.file?.types.join(",");
   const canAttach = !!(imageAccept || fileAccept);
@@ -57,14 +59,14 @@ export const MessageComposer = ({
 
   return (
     <div className="relative">
-      <div inert={windowClosed} aria-hidden={windowClosed || undefined}>
+      <div inert={locked} aria-hidden={locked || undefined}>
         {/* The provider holds the draft, so a refused upload keeps the text too. */}
         <PromptInputProvider>
           <PromptInput
             onSubmit={async ({ text, files }) => {
               // Rejecting, not returning, keeps the box as it is.
               if (uploadingRef.current) throw new Error("uploading");
-              if (windowClosed || (!text.trim() && !files.length)) return;
+              if (locked || (!text.trim() && !files.length)) return;
               uploadingRef.current = true;
               setUploading(true);
               try {
@@ -114,7 +116,7 @@ export const MessageComposer = ({
                 ref={textareaRef}
                 placeholder={t("conversations.composer.placeholder")}
                 maxLength={4097}
-                disabled={windowClosed}
+                disabled={locked}
                 onKeyDown={(e) => {
                   if (e.key === "Escape" && replyTo) onCancelReply?.();
                 }}
@@ -142,7 +144,7 @@ export const MessageComposer = ({
               <PromptInputSubmit
                 className="ml-auto bg-ui-bg-interactive text-ui-fg-on-color hover:bg-ui-bg-interactive/80"
                 status={isSending || uploading ? "submitted" : "idle"}
-                disabled={windowClosed || uploading}
+                disabled={locked || uploading}
                 aria-label={t("actions.send")}
               />
             </PromptInputFooter>
@@ -152,18 +154,25 @@ export const MessageComposer = ({
       {windowClosed && (
         <div className="bg-ui-bg-base/80 absolute inset-0 flex flex-col items-center justify-center gap-1 px-4 text-center backdrop-blur-[2px]">
           <p className="txt-compact-small-plus text-ui-fg-base">
-            {t("conversations.composer.windowClosed")}
+            {windowClosed === "kakao"
+              ? t("conversations.composer.kakaoWindowClosed")
+              : t("conversations.composer.windowClosed")}
           </p>
           <p className="txt-compact-small text-ui-fg-subtle">
-            {t("conversations.composer.windowClosedHint")}{" "}
-            <a
-              href={POLICY_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="text-ui-fg-interactive underline"
-            >
-              {t("conversations.reactions.policyLink")}
-            </a>
+            {t("conversations.composer.windowClosedHint")}
+            {windowClosed === "meta" && (
+              <>
+                {" "}
+                <a
+                  href={POLICY_URL}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-ui-fg-interactive underline"
+                >
+                  {t("conversations.reactions.policyLink")}
+                </a>
+              </>
+            )}
           </p>
         </div>
       )}
