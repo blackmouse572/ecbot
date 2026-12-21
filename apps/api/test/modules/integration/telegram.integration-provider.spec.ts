@@ -15,6 +15,7 @@ import { WebhookIntegrationProvider } from '../../../src/modules/integration/pro
 import { IntegrationEntity } from '../../../src/modules/integration/repository/entities/integration.entity';
 import { IntegrationProviderRegistry } from '../../../src/modules/integration/services/integration-provider.registry';
 import { TelegramBotApiService } from '../../../src/modules/integration/services/telegram-bot-api.service';
+import { stub } from './stub.util';
 
 const TOKEN = '123:abcdefghijklmnopqrstuvwxyzABCDEFGHIJ';
 const SECRET = 'per-bot-secret';
@@ -404,14 +405,72 @@ describe('TelegramIntegrationProvider.sendAlert', () => {
         ).rejects.toMatchObject({ kind: 'RETRY' });
     });
 
-    it('raises CREDENTIAL_INVALID when the stored credential cannot be read', async () => {
-        const { provider, post, envelopeDecrypt } = setup();
-        envelopeDecrypt.mockReturnValue('{"botToken": 5}');
+    it.each(['{"botToken": 5}', 'null', `{not json ${TOKEN}`])(
+        'raises CREDENTIAL_INVALID for a credential that decrypts to %s',
+        async plain => {
+            const { provider, post, envelopeDecrypt } = setup();
+            envelopeDecrypt.mockReturnValue(plain);
 
-        await expect(
-            provider.sendAlert(integration, '99', event)
-        ).rejects.toMatchObject({ kind: 'CREDENTIAL_INVALID' });
-        expect(post).not.toHaveBeenCalled();
+            const err = await provider
+                .sendAlert(integration, '99', event)
+                .catch((e: unknown) => e);
+
+            expect(err).toMatchObject({ kind: 'CREDENTIAL_INVALID' });
+            expect((err as Error).stack).not.toContain('123:abc');
+            expect(post).not.toHaveBeenCalled();
+        }
+    );
+
+    describe('when the encryption key is wrong', () => {
+        const keyed = (key?: string) =>
+            new HelperEncryptionService({
+                get: (name: string) =>
+                    name === 'oauth.tokenEncryptKey' ? key : undefined,
+            } as unknown as ConfigService);
+
+        const stored = keyed('a'.repeat(64)).envelopeEncrypt(
+            JSON.stringify({ botToken: TOKEN, webhookSecret: SECRET })
+        );
+
+        const sendWith = (key?: string) => {
+            const { post, api } = setup();
+            const provider = new TelegramIntegrationProvider(
+                api,
+                stub<ConfigService>({ get: () => undefined }),
+                keyed(key)
+            );
+
+            return {
+                post,
+                sending: provider.sendAlert(
+                    { ...integration, credential: stored } as IntegrationEntity,
+                    '99',
+                    event
+                ),
+            };
+        };
+
+        it.each([
+            ['another key', 'b'.repeat(64)],
+            ['no key', undefined],
+        ])('retries with %s, so the bot stays connected', async (_, key) => {
+            const { post, sending } = sendWith(key);
+            const err = await sending.catch((e: unknown) => e);
+
+            expect(err).toBeInstanceOf(IntegrationSendError);
+            expect(err).toMatchObject({ kind: 'RETRY' });
+            expect(err).not.toHaveProperty('cause');
+            expect((err as Error).stack).not.toContain('123:abc');
+            expect((err as Error).stack).not.toContain(stored);
+            expect(post).not.toHaveBeenCalled();
+        });
+
+        it('sends again once the key is back', async () => {
+            const { post, sending } = sendWith('a'.repeat(64));
+
+            await expect(sending).resolves.toBeUndefined();
+            expect(post).toHaveBeenCalledTimes(1);
+        });
     });
 
     it.each([

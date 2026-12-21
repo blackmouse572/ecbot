@@ -180,7 +180,12 @@ export class IntegrationDeliveryService {
         // Every active row, not `findByWorkspaceAndUser`: a person has one
         // row per role, and keeps the old inactive row when they join again.
         const memberships = await this.workspaceMemberRepository.find(
-            { workspace: workspace.id, user: user.id, isActive: true },
+            {
+                workspace: workspace.id,
+                user: user.id,
+                isActive: true,
+                deleted: false,
+            },
             { populate: ['role'] }
         );
 
@@ -200,7 +205,12 @@ export class IntegrationDeliveryService {
         const now = new Date();
 
         if (failure.kind === 'RECIPIENT_GONE') {
-            if (link) await this.chatLinkRepository.markInactive(link.id);
+            if (link) {
+                await this.chatLinkRepository.markInactive(
+                    link.id,
+                    link.externalChatId
+                );
+            }
 
             return;
         }
@@ -208,7 +218,7 @@ export class IntegrationDeliveryService {
         if (failure.kind === 'CREDENTIAL_INVALID') {
             const changed =
                 await this.integrationRepository.markCredentialInvalid(
-                    integration.id,
+                    integration,
                     failure.message,
                     now
                 );
@@ -223,7 +233,7 @@ export class IntegrationDeliveryService {
         if (integration.provider === ENUM_INTEGRATION_PROVIDER.WEBHOOK) {
             const disabled =
                 await this.integrationRepository.disableFailingWebhook(
-                    integration.id,
+                    integration,
                     failure.message,
                     new Date(
                         now.getTime() - INTEGRATION_WEBHOOK_DISABLE_AFTER_MS
@@ -239,7 +249,7 @@ export class IntegrationDeliveryService {
         }
 
         await this.integrationRepository.markFailing(
-            integration.id,
+            integration,
             failure.message,
             now
         );

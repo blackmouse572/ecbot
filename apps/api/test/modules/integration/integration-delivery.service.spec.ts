@@ -5,9 +5,13 @@ import {
     ENUM_INTEGRATION_STATUS as STATUS,
 } from '@app/modules/integration/enums/integration.enum';
 import { ENUM_WORKSPACE_EVENT } from '@app/modules/integration/enums/workspace-event.enum';
-import { IntegrationSendError } from '@app/modules/integration/errors/integration-send.error';
+import {
+    IntegrationSendError,
+    IntegrationSendErrorKind as ErrorKind,
+} from '@app/modules/integration/errors/integration-send.error';
 import { IDestination } from '@app/modules/integration/interfaces/integration-destination.interface';
 import { IWorkspaceEvent } from '@app/modules/integration/interfaces/workspace-event.interface';
+import { IntegrationChatLinkEntity } from '@app/modules/integration/repository/entities/integration-chat-link.entity';
 import { IntegrationEntity } from '@app/modules/integration/repository/entities/integration.entity';
 import { IntegrationChatLinkRepository } from '@app/modules/integration/repository/repositories/integration-chat-link.repository';
 import { IntegrationRepository } from '@app/modules/integration/repository/repositories/integration.repository';
@@ -20,7 +24,7 @@ import {
 } from '@app/modules/policy/enums/policy.enum';
 import { ENUM_USER_STATUS } from '@app/modules/user/enums/user.enum';
 import { WorkspaceMemberRepository } from '@app/modules/workspace/repository/repositories/workspace-member.repository';
-import { EntityManager } from '@mikro-orm/postgresql';
+import { EntityManager, RawQueryFragment } from '@mikro-orm/postgresql';
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { stub } from './stub.util';
@@ -66,17 +70,32 @@ const role = (...subjects: SUBJECT[]) => ({
     permissions: subjects.map(subject => ({ subject })),
 });
 
-/** The conditions these repositories use: equality, null and `$lte`. */
+/** The conditions these repositories use: equality, null, `$lte` and a JSON key. */
 function matches(row: Row, where: Row): boolean {
     return Object.entries(where).every(([key, expected]) => {
         const value = row[key] ?? null;
 
-        if (expected && typeof expected === 'object' && '$lte' in expected) {
-            return value instanceof Date && value <= (expected.$lte as unknown);
+        if (expected && typeof expected === 'object') {
+            return '$lte' in expected
+                ? value instanceof Date && value <= (expected.$lte as unknown)
+                : matches((value ?? {}) as Row, expected as Row);
         }
 
         return value === expected;
     });
+}
+
+/** What Postgres would store: a value, or the one SQL expression in use. */
+function applied(row: Row, data: Row): Row {
+    return Object.fromEntries(
+        Object.entries(data).map(([key, value]) => {
+            if (!(value instanceof RawQueryFragment)) return [key, value];
+
+            expect(value.sql).toBe('coalesce(failing_since, ?)');
+
+            return [key, row.failingSince ?? value.params[0]];
+        })
+    );
 }
 
 /**
@@ -96,6 +115,7 @@ function setup(
         id: 'int-1',
         provider: PROVIDER.TELEGRAM,
         name: 'Shop bot',
+        credential: 'stored-1',
         config: {},
         status: STATUS.ACTIVE,
         deleted: false,
@@ -131,7 +151,7 @@ function setup(
                 const row = rowOf(entity);
 
                 if (!matches(row, where)) return 0;
-                Object.assign(row, data);
+                Object.assign(row, applied(row, data));
 
                 return 1;
             }
@@ -139,13 +159,13 @@ function setup(
     };
 
     const members = {
-        find: jest
-            .fn()
-            .mockResolvedValue(
+        find: jest.fn(async (where: Row) =>
+            (
                 options.members ?? [
                     { isActive: true, role: role(SUBJECT.CONVERSATION) },
                 ]
-            ),
+            ).filter(member => where.deleted !== false || !member.deleted)
+        ),
         findActiveByWorkspace: jest
             .fn()
             .mockResolvedValue(options.managers ?? []),
@@ -237,9 +257,31 @@ describe('IntegrationDeliveryService', () => {
                 'https://app.example/shop/conversations/c-1'
             );
             expect(members.find).toHaveBeenCalledWith(
-                { workspace: 'ws-1', user: 'u-1', isActive: true },
-                expect.anything()
+                {
+                    workspace: 'ws-1',
+                    user: 'u-1',
+                    isActive: true,
+                    deleted: false,
+                },
+                { populate: ['role'] }
             );
+        });
+
+        it('skips a member whose rows were deleted with the workspace', async () => {
+            // Deleting a workspace leaves `isActive` true on its member rows.
+            const { service, sendAlert } = setup({
+                members: [
+                    {
+                        isActive: true,
+                        deleted: true,
+                        role: role(SUBJECT.CONVERSATION),
+                    },
+                ],
+            });
+
+            await expect(service.deliver(event, CHAT)).resolves.toBeUndefined();
+
+            expect(sendAlert).not.toHaveBeenCalled();
         });
 
         it('skips a member who was removed', async () => {
@@ -407,6 +449,142 @@ describe('IntegrationDeliveryService', () => {
         });
     });
 
+    describe('what it loads', () => {
+        // The fake ignores `populate`: a relation left out would only show as
+        // a crash on an unloaded reference in production.
+        it('loads the owner with a webhook', async () => {
+            const { service, em } = setup({ integration: webhook() });
+
+            await service.deliver(event, HOOK);
+
+            expect(em.findOne).toHaveBeenCalledWith(
+                IntegrationEntity,
+                expect.objectContaining({ id: 'int-1' }),
+                { populate: ['workspace.owner'] }
+            );
+        });
+
+        it('loads the owner and the role of the person with a chat', async () => {
+            const { service, em, members } = setup();
+
+            await service.deliver(event, CHAT);
+
+            expect(em.findOne).toHaveBeenCalledWith(
+                IntegrationChatLinkEntity,
+                expect.objectContaining({ id: 'link-1' }),
+                { populate: ['integration.workspace.owner', 'user.role'] }
+            );
+            expect(members.find).toHaveBeenCalledWith(expect.anything(), {
+                populate: ['role'],
+            });
+        });
+    });
+
+    describe('when it was repaired while the send was failing', () => {
+        const LATER: Row = { failingSince: null, lastError: null };
+
+        it('leaves a bot whose token was replaced alone', async () => {
+            const { service, sendAlert, integration, notifications } = setup();
+
+            sendAlert.mockImplementation(async () => {
+                Object.assign(integration, { ...LATER, credential: 'new' });
+                throw new IntegrationSendError('CREDENTIAL_INVALID', '401');
+            });
+
+            await service.deliver(event, CHAT);
+
+            expect(integration).toMatchObject({
+                ...LATER,
+                status: STATUS.ACTIVE,
+            });
+            expect(notifications.create).not.toHaveBeenCalled();
+        });
+
+        it('records no failure on a bot whose token was replaced', async () => {
+            const { service, sendAlert, integration } = setup();
+
+            sendAlert.mockImplementation(async () => {
+                Object.assign(integration, { ...LATER, credential: 'new' });
+                throw new IntegrationSendError('RETRY', 'Telegram HTTP 502');
+            });
+
+            await expect(service.deliver(event, CHAT)).rejects.toThrow(
+                'Telegram HTTP 502'
+            );
+
+            expect(integration).toMatchObject(LATER);
+        });
+
+        it.each([
+            ['address', { config: { url: 'https://new.example/hook' } }],
+            ['signing secret', { credential: 'new' }],
+        ])('keeps a webhook on when its %s changed', async (_, changed) => {
+            const since = new Date(NOW.getTime() - 4 * DAY);
+
+            const { service, sendAlert, integration, notifications } = setup({
+                integration: webhook({ failingSince: since }),
+            });
+
+            sendAlert.mockImplementation(async () => {
+                Object.assign(integration, changed);
+                throw new IntegrationSendError('RETRY', 'HTTP 500');
+            });
+
+            // Still a retry: the next try reads the new address.
+            await expect(service.deliver(event, HOOK)).rejects.toThrow(
+                'HTTP 500'
+            );
+
+            expect(integration.status).toBe(STATUS.ACTIVE);
+            expect(integration.lastError).toBeUndefined();
+            expect(notifications.create).not.toHaveBeenCalled();
+        });
+
+        it('still records a failure when only the events of a webhook changed', async () => {
+            const { service, sendAlert, integration } = setup({
+                integration: webhook(),
+            });
+
+            sendAlert.mockImplementation(async () => {
+                integration.config = {
+                    url: 'https://shop.example/hook',
+                    events: [ENUM_WORKSPACE_EVENT.TOKENS_LOW],
+                };
+                throw new IntegrationSendError('RETRY', 'HTTP 500');
+            });
+
+            await expect(service.deliver(event, HOOK)).rejects.toThrow();
+
+            expect(integration.lastError).toBe('HTTP 500');
+        });
+
+        it('does not tell managers about an integration removed meanwhile', async () => {
+            const { service, sendAlert, integration, notifications } = setup();
+
+            sendAlert.mockImplementation(async () => {
+                integration.deleted = true;
+                throw new IntegrationSendError('CREDENTIAL_INVALID', '401');
+            });
+
+            await service.deliver(event, CHAT);
+
+            expect(notifications.create).not.toHaveBeenCalled();
+        });
+
+        it('keeps a link that now points at another chat', async () => {
+            const { service, sendAlert, link } = setup();
+
+            sendAlert.mockImplementation(async () => {
+                link.externalChatId = 'chat-2';
+                throw new IntegrationSendError('RECIPIENT_GONE', 'blocked');
+            });
+
+            await service.deliver(event, CHAT);
+
+            expect(link.status).toBe(LINK_STATUS.ACTIVE);
+        });
+    });
+
     describe('when the send fails', () => {
         it('marks the link inactive on RECIPIENT_GONE and resolves', async () => {
             const { service, sendAlert, link, integration, notifications } =
@@ -502,6 +680,23 @@ describe('IntegrationDeliveryService', () => {
                 'manager',
             ]);
         });
+
+        it.each<[string, ErrorKind]>([
+            ['a refused credential', 'CREDENTIAL_INVALID'],
+            ['a failure', 'RETRY'],
+        ])(
+            'records %s in one update, so a success cannot land in between',
+            async (_, kind) => {
+                const { service, sendAlert, em } = setup();
+                sendAlert.mockRejectedValue(
+                    new IntegrationSendError(kind, 'failed')
+                );
+
+                await service.deliver(event, CHAT).catch(() => undefined);
+
+                expect(em.nativeUpdate).toHaveBeenCalledTimes(1);
+            }
+        );
 
         it('keeps the first failingSince when the credential is refused later', async () => {
             const since = new Date(NOW.getTime() - DAY);

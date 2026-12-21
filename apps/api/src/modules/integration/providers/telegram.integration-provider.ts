@@ -184,10 +184,12 @@ export class TelegramIntegrationProvider
     }
 
     private credentialOf(integration: IntegrationEntity): ITelegramCredential {
+        const plain = this.decrypt(integration);
+
         try {
             // SAFETY: shape is verified right below.
             const parsed = JSON.parse(
-                this.encryption.envelopeDecrypt(integration.credential)
+                plain
             ) as Partial<ITelegramCredential> | null;
 
             if (
@@ -207,6 +209,21 @@ export class TelegramIntegrationProvider
             'CREDENTIAL_INVALID',
             'Telegram credential is unreadable'
         );
+    }
+
+    /**
+     * A failure to decrypt is about our key, not the bot's token: retrying
+     * keeps every bot connected while a deploy has the wrong key.
+     */
+    private decrypt({ credential }: IntegrationEntity): string {
+        try {
+            return this.encryption.envelopeDecrypt(credential);
+        } catch {
+            throw new IntegrationSendError(
+                'RETRY',
+                'Telegram credential could not be decrypted'
+            );
+        }
     }
 
     private webhookUrl(integrationId: string): string {

@@ -22,9 +22,14 @@ export class IntegrationChatLinkRepository extends DatabaseRepository<Integratio
         });
     }
 
-    async markInactive(id: string): Promise<void> {
+    /** Only while the link still points at the chat that is gone. */
+    async markInactive(id: string, externalChatId: string): Promise<void> {
         await this.updateRaw(
-            { id, status: ENUM_INTEGRATION_CHAT_LINK_STATUS.ACTIVE },
+            {
+                id,
+                externalChatId,
+                status: ENUM_INTEGRATION_CHAT_LINK_STATUS.ACTIVE,
+            },
             { status: ENUM_INTEGRATION_CHAT_LINK_STATUS.INACTIVE }
         );
     }
