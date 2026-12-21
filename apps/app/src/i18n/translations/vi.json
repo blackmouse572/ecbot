@@ -155,7 +155,8 @@
         "accounts": "Kênh bị chặn hoặc gửi tin không thành công",
         "suggestions": "Cặp khách trùng chờ bạn xem",
         "conversations": "Hội thoại đang tắt bot, chờ nhân viên trả lời",
-        "tools": "Công cụ mất kết nối, cần kết nối lại"
+        "tools": "Công cụ mất kết nối, cần kết nối lại",
+        "orders": "Đơn chờ bạn chốt"
       }
     },
     "search": {
@@ -4014,8 +4015,8 @@
   "orders": {
     "error": "Có lỗi xảy ra, bạn thử lại nhé.",
     "status": {
-      "PENDING": "Chờ xác nhận",
-      "CONFIRMED": "Đã xác nhận",
+      "PENDING": "Chờ chốt",
+      "CONFIRMED": "Đã chốt",
       "CANCELLED": "Đã hủy"
     },
     "groups": {
@@ -4062,7 +4063,7 @@
         "learned": "Ecbot học",
         "yours": "Bạn đặt"
       },
-      "description": "Ecbot ghi khách mua nhóm hàng nào, lúc nào, để nhắc mua lại đúng hẹn. Đơn hàng vẫn ở hệ thống bán hàng của bạn."
+      "description": "Ecbot ghi khách mua nhóm hàng nào, lúc nào, để nhắc mua lại đúng hẹn."
     },
     "import": {
       "open": "Nhập lần mua từ file",
@@ -4154,6 +4155,88 @@
       },
       "partial_one": "Nhập dừng giữa chừng, đã nhập {{count}} đơn. Nhập lại file này sẽ bỏ qua các đơn có mã đã nhập.",
       "partial_other": "Nhập dừng giữa chừng, đã nhập {{count}} đơn. Nhập lại file này sẽ bỏ qua các đơn có mã đã nhập."
+    },
+    "title": "Đơn hàng",
+    "importFile": "Nhập từ file",
+    "source": {
+      "BOT": "Bot chốt",
+      "CHAT": "Ecbot đọc chat",
+      "MANUAL": "Nhân viên ghi",
+      "IMPORT": "Nhập file"
+    },
+    "delivery": {
+      "NOT_DELIVERED": "Chưa giao",
+      "DELIVERED": "Đã giao"
+    },
+    "tabs": {
+      "pending": "Chờ chốt",
+      "closed": "Đã chốt"
+    },
+    "columns": {
+      "customer": "Khách hàng",
+      "items": "Hàng",
+      "order": "Đơn",
+      "total": "Số tiền",
+      "source": "Nguồn",
+      "conversation": "Cuộc trò chuyện",
+      "time": "Giờ",
+      "when": "Lúc",
+      "address": "Giao đến"
+    },
+    "filters": {
+      "date": "Ngày",
+      "delivery": "Giao hàng",
+      "group": "Nhóm hàng"
+    },
+    "list": {
+      "noConversation": "Không có",
+      "openConversation": "Mở",
+      "noItems": "Chưa rõ món",
+      "noPrice": "Chưa có giá",
+      "none": "Chưa có",
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "dayCount_one": "{{count}} đơn",
+      "dayCount_other": "{{count}} đơn",
+      "closedEmptyTitle": "Chưa có đơn đã chốt",
+      "closedEmptyMessage": "Đơn bạn hoặc bot chốt sẽ hiện ở đây, đơn hôm nay ở trên cùng.",
+      "pendingEmptyTitle": "Không có đơn chờ chốt",
+      "pendingEmptyMessage": "Khi bot ghi đơn trong cuộc trò chuyện, đơn sẽ chờ bạn chốt ở đây."
+    },
+    "pending": {
+      "needsReview": "Cần kiểm tra",
+      "noPrice": "Bot tự chốt, chưa có giá",
+      "unsure": "Bot chưa chắc đơn này",
+      "maybe": "Có thể đã mua",
+      "maybeHint": "Ecbot đoán từ cuộc trò chuyện",
+      "from": {
+        "BOT": "Bot ghi đơn",
+        "MANUAL": "Nhân viên ghi",
+        "IMPORT": "Nhập file"
+      }
+    },
+    "actions": {
+      "confirm": "Chốt đơn",
+      "confirmed": "Đã chốt đơn {{code}}",
+      "cancel": "Hủy",
+      "cancelOrder": "Hủy đơn",
+      "cancelled": "Đã hủy đơn {{code}}",
+      "cancelTitle": "Hủy đơn {{code}}?",
+      "cancelDescription": "Đơn đã hủy không chốt lại được. Nếu khách vẫn mua, bạn tạo đơn mới.",
+      "keep": "Giữ đơn",
+      "notIt": "Không phải",
+      "dismissed": "Đã bỏ, đây không phải lần mua"
+    },
+    "detail": {
+      "description": "Hàng, giao hàng và cuộc trò chuyện của đơn",
+      "notFoundTitle": "Không tìm thấy đơn này",
+      "notFoundMessage": "Có thể đơn đã bị xóa. Bạn quay lại danh sách đơn hàng.",
+      "openConversation": "Mở cuộc trò chuyện",
+      "total": "Tổng",
+      "delivery": "Giao hàng",
+      "recipient": "Người nhận",
+      "note": "Ghi chú",
+      "quote": "Ecbot đọc được trong cuộc trò chuyện"
     }
   },
   "customerMarketing": {

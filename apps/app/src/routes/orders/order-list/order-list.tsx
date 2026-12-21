@@ -1,0 +1,90 @@
+import { useNavCounts } from "@/hooks/api/nav-counts";
+import { ArrowUpTray } from "@medusajs/icons";
+import { Badge, Button, Container, Heading, Tabs } from "@medusajs/ui";
+import { useQueryParams } from "@repo/ui/hooks";
+import { Helmet } from "react-helmet-async";
+import { useTranslation } from "react-i18next";
+import {
+  Link,
+  Navigate,
+  Outlet,
+  useLocation,
+  useSearchParams,
+} from "react-router-dom";
+import { ORDER_QUERY_PARAMS, ORDER_TABS } from "../constants";
+import { ClosedOrders } from "./closed-orders";
+import { PendingOrders } from "./pending-orders";
+
+type Tab = (typeof ORDER_TABS)[number];
+
+const isTab = (value: string): value is Tab =>
+  (ORDER_TABS as readonly string[]).includes(value);
+
+/**
+ * Đơn hàng: Chờ chốt (orders waiting for the shop) and Đã chốt (closed
+ * orders, today first). Opens on Chờ chốt while something waits there.
+ */
+export const OrderList = () => {
+  const { t } = useTranslation();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const raw = useQueryParams(ORDER_QUERY_PARAMS);
+  const { pendingOrders } = useNavCounts();
+
+  // A notification links to `?order=<id>`: open that order's drawer.
+  const linked = searchParams.get("order");
+  if (linked) {
+    return <Navigate to={linked} replace />;
+  }
+
+  const tab: Tab =
+    raw.tab && isTab(raw.tab)
+      ? raw.tab
+      : pendingOrders > 0
+        ? "pending"
+        : "closed";
+
+  // Filters belong to one tab, so switching starts the other one clean.
+  const changeTab = (value: string) => {
+    if (isTab(value)) setSearchParams({ tab: value });
+  };
+
+  return (
+    <div className="flex flex-col gap-y-3">
+      <Helmet>
+        <title>{t("orders.title")} - Ecbot</title>
+      </Helmet>
+      <Container className="divide-y p-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+          <Heading level="h1">{t("orders.title")}</Heading>
+          <Button size="small" variant="secondary" asChild>
+            <Link to={`import${location.search}`}>
+              <ArrowUpTray />
+              {t("orders.importFile")}
+            </Link>
+          </Button>
+        </div>
+        <Tabs value={tab} onValueChange={changeTab} className="px-6 py-2">
+          <Tabs.List>
+            {ORDER_TABS.map((option) => (
+              <Tabs.Trigger key={option} value={option}>
+                {t(`orders.tabs.${option}`)}
+                {option === "pending" && pendingOrders > 0 && (
+                  <Badge size="2xsmall" color="orange" className="ml-1.5">
+                    {pendingOrders}
+                  </Badge>
+                )}
+              </Tabs.Trigger>
+            ))}
+          </Tabs.List>
+        </Tabs>
+        {tab === "pending" ? (
+          <PendingOrders search={location.search} />
+        ) : (
+          <ClosedOrders query={raw} search={location.search} />
+        )}
+      </Container>
+      <Outlet />
+    </div>
+  );
+};

@@ -71,6 +71,14 @@ export interface DataTableRootProps<TData> {
    * through `navigateTo`.
    */
   renderCard?: (row: Row<TData>) => ReactNode;
+  /**
+   * A heading above a row that starts a group ("Hôm nay", "Có thể đã mua"),
+   * given the row before it; null when the row continues the group above.
+   */
+  renderGroupHeader?: (
+    row: Row<TData>,
+    previous: Row<TData> | undefined,
+  ) => ReactNode;
 }
 
 /**
@@ -98,6 +106,7 @@ export const DataTableRoot = <TData,>({
   noHeader = false,
   layout = "fit",
   renderCard,
+  renderGroupHeader,
 }: DataTableRootProps<TData>) => {
   const { t } = useTranslation();
   const isPhone = useMediaQuery(PHONE_QUERY);
@@ -152,26 +161,31 @@ export const DataTableRoot = <TData,>({
       >
         {!noResults && showCards ? (
           <ul className="bg-ui-bg-subtle flex flex-col gap-y-2 p-3">
-            {table.getRowModel().rows.map((row) => {
+            {table.getRowModel().rows.map((row, index, rows) => {
               const to = navigateTo?.(row);
               const card = renderCard(row);
+              const group = renderGroupHeader?.(row, rows[index - 1]);
 
               return (
-                <li
-                  key={row.id}
-                  className="bg-ui-bg-base shadow-elevation-card-rest rounded-lg"
-                >
-                  {to ? (
-                    <Link
-                      to={to}
-                      className="focus-visible:shadow-borders-focus block rounded-lg p-3 outline-none"
-                    >
-                      {card}
-                    </Link>
-                  ) : (
-                    <div className="p-3">{card}</div>
+                <Fragment key={row.id}>
+                  {group && (
+                    <li className="txt-compact-small text-ui-fg-subtle px-1 pt-2">
+                      {group}
+                    </li>
                   )}
-                </li>
+                  <li className="bg-ui-bg-base shadow-elevation-card-rest rounded-lg">
+                    {to ? (
+                      <Link
+                        to={to}
+                        className="focus-visible:shadow-borders-focus block rounded-lg p-3 outline-none"
+                      >
+                        {card}
+                      </Link>
+                    ) : (
+                      <div className="p-3">{card}</div>
+                    )}
+                  </li>
+                </Fragment>
               );
             })}
           </ul>
@@ -239,105 +253,117 @@ export const DataTableRoot = <TData,>({
               </Table.Header>
             )}
             <Table.Body className="border-b-0">
-              {table.getRowModel().rows.map((row) => {
+              {table.getRowModel().rows.map((row, rowIndex, rows) => {
                 const to = navigateTo ? navigateTo(row) : undefined;
                 const isOdd = row.depth % 2 !== 0;
 
                 const cells = row.getVisibleCells();
+                const group = renderGroupHeader?.(row, rows[rowIndex - 1]);
 
                 return (
-                  <Table.Row
-                    key={row.id}
-                    data-selected={row.getIsSelected()}
-                    className={clx(
-                      "min-h-12 transition-fg group/row group relative [&_td:last-of-type]:w-[1%] [&_td:last-of-type]:whitespace-nowrap",
-                      "has-[[data-row-link]:focus-visible]:bg-ui-bg-base-hover",
-                      {
-                        "bg-ui-bg-subtle hover:bg-ui-bg-subtle-hover": isOdd,
-                        "cursor-pointer": !!to,
-                        "bg-ui-bg-highlight hover:bg-ui-bg-highlight-hover":
-                          row.getIsSelected(),
-                      },
+                  <Fragment key={row.id}>
+                    {group && (
+                      <Table.Row className="bg-ui-bg-subtle hover:bg-ui-bg-subtle">
+                        <td colSpan={cells.length} className="px-6 py-2.5">
+                          {group}
+                        </td>
+                      </Table.Row>
                     )}
-                  >
-                    {cells.map((cell, index) => {
-                      const visibleCells = row.getVisibleCells();
-                      const isSelectCell = cell.column.id === "select";
+                    <Table.Row
+                      data-selected={row.getIsSelected()}
+                      className={clx(
+                        "min-h-12 transition-fg group/row group relative [&_td:last-of-type]:w-[1%] [&_td:last-of-type]:whitespace-nowrap",
+                        "has-[[data-row-link]:focus-visible]:bg-ui-bg-base-hover",
+                        {
+                          "bg-ui-bg-subtle hover:bg-ui-bg-subtle-hover": isOdd,
+                          "cursor-pointer": !!to,
+                          "bg-ui-bg-highlight hover:bg-ui-bg-highlight-hover":
+                            row.getIsSelected(),
+                        },
+                      )}
+                    >
+                      {cells.map((cell, index) => {
+                        const visibleCells = row.getVisibleCells();
+                        const isSelectCell = cell.column.id === "select";
 
-                      const firstCell = visibleCells.findIndex(
-                        (h) => h.column.id !== "select",
-                      );
-                      const isFirstCell =
-                        firstCell !== -1
-                          ? cell.column.id === visibleCells[firstCell].column.id
-                          : index === 0;
+                        const firstCell = visibleCells.findIndex(
+                          (h) => h.column.id !== "select",
+                        );
+                        const isFirstCell =
+                          firstCell !== -1
+                            ? cell.column.id ===
+                              visibleCells[firstCell].column.id
+                            : index === 0;
 
-                      const isStickyCell = isSelectCell || isFirstCell;
+                        const isStickyCell = isSelectCell || isFirstCell;
 
-                      /**
-                       * If the table has nested rows, we need to offset the cell padding
-                       * to indicate the depth of the row.
-                       */
-                      const depthOffset =
-                        row.depth > 0 && isFirstCell
-                          ? row.depth * 14 + 24
-                          : undefined;
+                        /**
+                         * If the table has nested rows, we need to offset the cell padding
+                         * to indicate the depth of the row.
+                         */
+                        const depthOffset =
+                          row.depth > 0 && isFirstCell
+                            ? row.depth * 14 + 24
+                            : undefined;
 
-                      const hasLeftOffset =
-                        isStickyCell && hasSelect && !isSelectCell;
+                        const hasLeftOffset =
+                          isStickyCell && hasSelect && !isSelectCell;
 
-                      const Inner = flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      );
+                        const Inner = flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        );
 
-                      const isTabableLink = isFirstCell && !!to;
-                      const shouldRenderAsLink = !!to && !isSelectCell;
+                        const isTabableLink = isFirstCell && !!to;
+                        const shouldRenderAsLink = !!to && !isSelectCell;
 
-                      return (
-                        <Table.Cell
-                          key={cell.id}
-                          className={clx("h-100%", {
-                            "!pl-0 !pr-0": shouldRenderAsLink,
-                            "bg-ui-bg-base group-data-[selected=true]/row:bg-ui-bg-highlight group-data-[selected=true]/row:group-hover/row:bg-ui-bg-highlight-hover group-hover/row:bg-ui-bg-base-hover transition-fg group-has-[[data-row-link]:focus-visible]:bg-ui-bg-base-hover sm:sticky sm:left-0 after:absolute after:inset-y-0 after:right-0 after:h-full after:w-px after:bg-transparent after:content-['']":
-                              isStickyCell,
-                            "bg-ui-bg-subtle group-hover/row:bg-ui-bg-subtle-hover":
-                              isOdd && isStickyCell,
-                            "sm:left-[68px]": hasLeftOffset,
-                            "after:bg-ui-border-base":
-                              showStickyBorder && isStickyCell && !isSelectCell,
-                          })}
-                          style={{
-                            paddingLeft: depthOffset
-                              ? `${depthOffset}px`
-                              : undefined,
-                          }}
-                        >
-                          {shouldRenderAsLink ? (
-                            <Link
-                              to={to}
-                              className="size-full outline-none"
-                              data-row-link
-                              tabIndex={isTabableLink ? 0 : -1}
-                            >
-                              <div
-                                className={clx(
-                                  "flex size-full items-center pr-6",
-                                  {
-                                    "pl-6": isTabableLink && !hasLeftOffset,
-                                  },
-                                )}
+                        return (
+                          <Table.Cell
+                            key={cell.id}
+                            className={clx("h-100%", {
+                              "!pl-0 !pr-0": shouldRenderAsLink,
+                              "bg-ui-bg-base group-data-[selected=true]/row:bg-ui-bg-highlight group-data-[selected=true]/row:group-hover/row:bg-ui-bg-highlight-hover group-hover/row:bg-ui-bg-base-hover transition-fg group-has-[[data-row-link]:focus-visible]:bg-ui-bg-base-hover sm:sticky sm:left-0 after:absolute after:inset-y-0 after:right-0 after:h-full after:w-px after:bg-transparent after:content-['']":
+                                isStickyCell,
+                              "bg-ui-bg-subtle group-hover/row:bg-ui-bg-subtle-hover":
+                                isOdd && isStickyCell,
+                              "sm:left-[68px]": hasLeftOffset,
+                              "after:bg-ui-border-base":
+                                showStickyBorder &&
+                                isStickyCell &&
+                                !isSelectCell,
+                            })}
+                            style={{
+                              paddingLeft: depthOffset
+                                ? `${depthOffset}px`
+                                : undefined,
+                            }}
+                          >
+                            {shouldRenderAsLink ? (
+                              <Link
+                                to={to}
+                                className="size-full outline-none"
+                                data-row-link
+                                tabIndex={isTabableLink ? 0 : -1}
                               >
-                                {Inner}
-                              </div>
-                            </Link>
-                          ) : (
-                            Inner
-                          )}
-                        </Table.Cell>
-                      );
-                    })}
-                  </Table.Row>
+                                <div
+                                  className={clx(
+                                    "flex size-full items-center pr-6",
+                                    {
+                                      "pl-6": isTabableLink && !hasLeftOffset,
+                                    },
+                                  )}
+                                >
+                                  {Inner}
+                                </div>
+                              </Link>
+                            ) : (
+                              Inner
+                            )}
+                          </Table.Cell>
+                        );
+                      })}
+                    </Table.Row>
+                  </Fragment>
                 );
               })}
             </Table.Body>

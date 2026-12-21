@@ -8,11 +8,15 @@ const flags = vi.hoisted(() => ({
   customerSources: true,
   marketing: true,
 }));
+const orderSettings = vi.hoisted(() => ({ enabled: true }));
 vi.mock("@/hooks/api/feature-flags", () => ({
   useFeatureFlags: () => ({ flags, isLoading: false, isError: false }),
 }));
 vi.mock("@/hooks/api/workspace", () => ({
   useWorkspace: () => ({ workspace: { slug: "lumi" } }),
+}));
+vi.mock("@/hooks/api/orders", () => ({
+  useOrderSettings: () => orderSettings,
 }));
 
 const paths = (items: { to: string }[]) => items.map((item) => item.to);
@@ -21,11 +25,12 @@ describe("flagged nav items", () => {
   afterEach(() => {
     flags.customerSources = true;
     flags.marketing = true;
+    orderSettings.enabled = true;
   });
 
-  it("lists Nhóm hàng, Tổng quan, Bài đăng, Đã gửi and Nguồn khách while their flags are on", () => {
+  it("lists Đơn hàng, Tổng quan, Bài đăng, Đã gửi and Nguồn khách while their flags are on", () => {
     expect(paths(renderHook(useCoreRoutes).result.current)).toContain(
-      "/lumi/product-groups",
+      "/lumi/orders",
     );
     expect(
       paths(
@@ -40,15 +45,23 @@ describe("flagged nav items", () => {
     ]);
   });
 
-  it("drops each one while its flag is off, and keeps Nhóm hàng", () => {
+  it("drops each one while its flag is off, and keeps Đơn hàng", () => {
     flags.customerSources = false;
     flags.marketing = false;
 
     expect(paths(renderHook(useCoreRoutes).result.current)).toContain(
-      "/lumi/product-groups",
+      "/lumi/orders",
     );
     expect(
       renderHook(useMarketingRoutes, { wrapper: MemoryRouter }).result.current,
     ).toEqual([]);
+  });
+
+  it("shows Nhóm hàng alone while the shop keeps orders outside Ecbot", () => {
+    orderSettings.enabled = false;
+
+    const shown = paths(renderHook(useCoreRoutes).result.current);
+    expect(shown).toContain("/lumi/product-groups");
+    expect(shown).not.toContain("/lumi/orders");
   });
 });

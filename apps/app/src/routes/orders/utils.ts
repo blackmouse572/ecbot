@@ -18,3 +18,31 @@ export const parseAmountInput = (text: string): number | null => {
 /** "Kem chống nắng × 2, Serum C × 1": an order's items on one line. */
 export const itemsSummary = (order: Pick<OrderGetResponseDto, "items">) =>
   order.items.map((item) => `${item.name} × ${item.quantity}`).join(", ");
+
+/** The local calendar day an order was placed on, "2026-12-20". */
+export const orderDay = (orderedAt: string) => {
+  const date = new Date(orderedAt);
+
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part) => String(part).padStart(2, "0"))
+    .join("-");
+};
+
+/** How many orders and how much money a day holds, among the given orders. */
+export const daySums = (
+  orders: Pick<OrderGetResponseDto, "orderedAt" | "total">[],
+  day: string,
+) =>
+  orders
+    .filter((order) => orderDay(order.orderedAt) === day)
+    .reduce(
+      (sums, order) => ({
+        count: sums.count + 1,
+        total: sums.total + order.total,
+      }),
+      { count: 0, total: 0 },
+    );
+
+/** A bot order with an item the bot had no price for. */
+export const lacksPrice = (order: Pick<OrderGetResponseDto, "items">) =>
+  order.items.some((item) => item.unitPrice == null);
