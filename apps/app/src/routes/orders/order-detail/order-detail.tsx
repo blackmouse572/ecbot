@@ -43,7 +43,9 @@ export const OrderDetail = () => {
 
   return (
     <RouteDrawer prev={{ pathname: "..", search: location.search }}>
-      <RouteDrawer.Header>
+      {/* The header column needs min-w-0, or a long code cannot truncate and
+          pushes the close button out. */}
+      <RouteDrawer.Header className="min-w-0">
         <div className="flex min-w-0 items-center gap-x-2">
           <RouteDrawer.Title asChild>
             <Heading className="truncate tabular-nums">
