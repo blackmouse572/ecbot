@@ -25,6 +25,7 @@ export const CHANNEL_CONNECT: Record<ChannelId, ChannelConnect> = {
     : { kind: "comingSoon" },
   tiktok: { kind: "comingSoon" },
   shopee: { kind: "comingSoon" },
+  wechat: { kind: "comingSoon" },
 };
 
 const ACCOUNT_TYPE_TO_CHANNEL: Record<AccountType, ChannelId | null> = {
@@ -38,11 +39,11 @@ const ACCOUNT_TYPE_TO_CHANNEL: Record<AccountType, ChannelId | null> = {
   INSTAGRAM_PAGE: "instagram",
   TIKTOK_SHOP: "tiktok",
   SHOPEE_SHOP: "shopee",
+  WECHAT_OA: "wechat",
   API_CHANNEL: null,
   // Linked from Accounts; the builder has no channel choice for them yet.
   WHATSAPP_BUSINESS: null,
   THREADS_ACCOUNT: null,
-  WECHAT_OA: null,
   KAKAO_CHANNEL: null,
 };
 

@@ -572,6 +572,7 @@ describe("AgentBuilder", () => {
       "instagram",
       "tiktok",
       "shopee",
+      "wechat",
     ]) {
       const card = screen
         .getByText(`agentBuilder.channels.${channel}`)

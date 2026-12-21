@@ -48,6 +48,7 @@ const GRID_CHANNELS: ChannelId[] = [
   "instagram",
   "tiktok",
   "shopee",
+  "wechat",
 ];
 const COMING_SOON_CHANNELS = GRID_CHANNELS.filter(
   (c) => CHANNEL_CONNECT[c].kind === "comingSoon",

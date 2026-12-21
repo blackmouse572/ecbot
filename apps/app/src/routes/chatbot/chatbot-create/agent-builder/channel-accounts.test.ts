@@ -49,6 +49,7 @@ describe("CHANNEL_CONNECT", () => {
   it("marks tiktok and shopee as coming soon", () => {
     expect(CHANNEL_CONNECT.tiktok).toEqual({ kind: "comingSoon" });
     expect(CHANNEL_CONNECT.shopee).toEqual({ kind: "comingSoon" });
+    expect(CHANNEL_CONNECT.wechat).toEqual({ kind: "comingSoon" });
   });
 
   it("has an entry for every channel id", () => {

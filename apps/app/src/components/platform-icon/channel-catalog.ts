@@ -8,6 +8,7 @@ type ChannelKey =
   | "zalo"
   | "tiktok"
   | "shopee"
+  | "wechat"
   | "telegram"
   | "whatsapp"
   | "threads"
@@ -22,6 +23,7 @@ export const PLATFORM_ICON_SRC = {
   zalo: "/icons/zalo.svg",
   tiktok: "/icons/tiktok.svg",
   shopee: "/icons/shopee.svg",
+  wechat: "/icons/wechat.svg",
   telegram: "/icons/telegram.svg",
   apiChannel: "/icons/api-channel.svg",
   websiteWidget: "/icons/website-widget.svg",
@@ -45,8 +47,8 @@ const CHANNEL_OF_TYPE: Record<AccountType, ChannelKey> = {
   THREADS_ACCOUNT: "threads",
   WEBSITE_WIDGET: "website",
   API_CHANNEL: "api",
-  // Listed under API until their connect screens and logos land.
-  WECHAT_OA: "api",
+  WECHAT_OA: "wechat",
+  // Listed under API until its connect screen and logo land.
   KAKAO_CHANNEL: "api",
 };
 
@@ -107,6 +109,14 @@ export const CHANNELS: Channel[] = [
     icon: PLATFORM_ICON_SRC.shopee,
     color: "#ea580c",
     connectAs: "SHOPEE_SHOP",
+    comingSoon: true,
+  },
+  {
+    key: "wechat",
+    label: "WeChat",
+    icon: PLATFORM_ICON_SRC.wechat,
+    color: "#65a30d",
+    connectAs: "WECHAT_OA",
     comingSoon: true,
   },
   {

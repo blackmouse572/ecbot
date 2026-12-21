@@ -283,6 +283,7 @@ export const CHANNELS = [
   { id: "zalo" },
   { id: "tiktok" },
   { id: "shopee" },
+  { id: "wechat" },
   { id: "website" },
   { id: "telegram" },
 ] as const;
