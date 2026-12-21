@@ -1532,6 +1532,11 @@ export type InboundEventTaskDto = {
     historyImportId?: string;
 };
 
+export type HistoryImportTaskDto = {
+    jobName: 'run-chunk';
+    historyImportId: string;
+};
+
 export type ConversationMemoryTaskDto = {
     jobName: 'summarize' | 'handoff_brief';
     conversationId: string;
@@ -13827,6 +13832,76 @@ export type InboundEventTaskControllerHandleV1Responses = {
 };
 
 export type InboundEventTaskControllerHandleV1Response = InboundEventTaskControllerHandleV1Responses[keyof InboundEventTaskControllerHandleV1Responses];
+
+export type HistoryImportTaskControllerHandleV1Data = {
+    body: HistoryImportTaskDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/system/tasks/history-import';
+};
+
+export type HistoryImportTaskControllerHandleV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type HistoryImportTaskControllerHandleV1Error = HistoryImportTaskControllerHandleV1Errors[keyof HistoryImportTaskControllerHandleV1Errors];
+
+export type HistoryImportTaskControllerHandleV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type HistoryImportTaskControllerHandleV1Response = HistoryImportTaskControllerHandleV1Responses[keyof HistoryImportTaskControllerHandleV1Responses];
 
 export type ConversationMemoryTaskControllerHandleV1Data = {
     body: ConversationMemoryTaskDto;

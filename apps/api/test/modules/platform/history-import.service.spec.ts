@@ -419,13 +419,26 @@ describe('HistoryImportService', () => {
             expect(job.startedAt).toBeInstanceOf(Date);
         });
 
-        it('does not ask for the slot again while it is running', async () => {
+        it('asks for the slot on every chunk, so a late task cannot run beside another import', async () => {
+            // RUNNING, but another channel took the slot after the stale window.
+            repository.claimWorkspaceSlot.mockImplementation(
+                async (late: { status: STATUS }) => {
+                    late.status = STATUS.QUEUED;
+                    return false;
+                }
+            );
+
             await service.runChunk('imp-1');
 
-            expect(repository.claimWorkspaceSlot).not.toHaveBeenCalled();
+            expect(repository.claimWorkspaceSlot).toHaveBeenCalledWith(
+                job,
+                WORKSPACE
+            );
+            expect(job.status).toBe(STATUS.QUEUED);
+            expect(adapter.listHistoryConversations).not.toHaveBeenCalled();
         });
 
-        it('keeps its slot while paused on a rate limit', async () => {
+        it('resumes a paused import through its slot', async () => {
             job = makeJob({ status: STATUS.PAUSED });
             adapter.listHistoryConversations.mockResolvedValue(
                 Array.from(
@@ -436,8 +449,27 @@ describe('HistoryImportService', () => {
 
             await service.runChunk('imp-1');
 
-            expect(repository.claimWorkspaceSlot).not.toHaveBeenCalled();
+            expect(repository.claimWorkspaceSlot).toHaveBeenCalledWith(
+                job,
+                WORKSPACE
+            );
             expect(job.status).toBe(STATUS.RUNNING);
+            expect(job.done).toBe(HISTORY_IMPORT_CHUNK_SIZE);
+        });
+
+        it('queues a paused import whose slot another channel has taken', async () => {
+            job = makeJob({ status: STATUS.PAUSED });
+            repository.claimWorkspaceSlot.mockImplementation(
+                async (late: { status: STATUS }) => {
+                    late.status = STATUS.QUEUED;
+                    return false;
+                }
+            );
+
+            await service.runChunk('imp-1');
+
+            expect(job.status).toBe(STATUS.QUEUED);
+            expect(adapter.listHistoryConversations).not.toHaveBeenCalled();
         });
 
         it('goes back to waiting for an agent when the agent is removed while queued', async () => {

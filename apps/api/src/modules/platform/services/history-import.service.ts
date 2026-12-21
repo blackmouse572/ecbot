@@ -167,21 +167,16 @@ export class HistoryImportService {
             return;
         }
 
-        if (
-            job.status === ENUM_ACCOUNT_HISTORY_IMPORT_STATUS.WAITING_AGENT ||
-            job.status === ENUM_ACCOUNT_HISTORY_IMPORT_STATUS.QUEUED
-        ) {
-            const claimed = await this.repository.claimWorkspaceSlot(
-                job,
-                chatbot.workspace.id
-            );
-            if (!claimed) {
-                await this.schedule(job.id, HISTORY_IMPORT_QUEUED_POLL_MS);
-                return;
-            }
-        } else if (job.status !== ENUM_ACCOUNT_HISTORY_IMPORT_STATUS.RUNNING) {
-            // Paused on a rate limit: it kept its slot and resumes.
-            job.status = ENUM_ACCOUNT_HISTORY_IMPORT_STATUS.RUNNING;
+        // Every chunk asks for the workspace's slot, not only the first: an
+        // import whose task arrives late (paused, retried) may have lost its
+        // slot to another channel after the stale window, and then it queues.
+        const claimed = await this.repository.claimWorkspaceSlot(
+            job,
+            chatbot.workspace.id
+        );
+        if (!claimed) {
+            await this.schedule(job.id, HISTORY_IMPORT_QUEUED_POLL_MS);
+            return;
         }
 
         try {
