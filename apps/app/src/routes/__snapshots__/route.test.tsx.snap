@@ -36,6 +36,8 @@ exports[`route map — public table > matches the path list captured from main b
   "/:workspaceSlug/marketing/sends/:sendId/edit",
   "/:workspaceSlug/marketing/settings",
   "/:workspaceSlug/orders/:orderId",
+  "/:workspaceSlug/orders/:orderId/edit",
+  "/:workspaceSlug/orders/create",
   "/:workspaceSlug/orders/import",
   "/:workspaceSlug/product-groups/:groupId/edit",
   "/:workspaceSlug/product-groups/create",

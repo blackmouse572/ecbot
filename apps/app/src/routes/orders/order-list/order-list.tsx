@@ -1,7 +1,8 @@
 import { navCountsQueryOptions } from "@/hooks/api/nav-counts";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpTray } from "@medusajs/icons";
+import { ArrowUpTray, Plus } from "@medusajs/icons";
+import { useAbility } from "@repo/auth";
 import { Badge, Button, Container, Heading, Tabs } from "@medusajs/ui";
 import { useQueryParams } from "@repo/ui/hooks";
 import { Helmet } from "react-helmet-async";
@@ -33,6 +34,7 @@ export const OrderList = () => {
   const raw = useQueryParams(ORDER_QUERY_PARAMS);
   const { workspaceSlug } = useWorkspaceParams();
   const counts = useQuery(navCountsQueryOptions(workspaceSlug));
+  const canCreate = useAbility().can("create", "ORDER");
   const pendingOrders = counts.data?.pendingOrders ?? 0;
 
   // A notification links to `?order=<id>`: open that order's drawer.
@@ -65,12 +67,22 @@ export const OrderList = () => {
       <Container className="divide-y p-0">
         <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
           <Heading level="h1">{t("orders.title")}</Heading>
-          <Button size="small" variant="secondary" asChild>
-            <Link to={`import${location.search}`}>
-              <ArrowUpTray />
-              {t("orders.importFile")}
-            </Link>
-          </Button>
+          {canCreate && (
+            <div className="flex items-center gap-x-2">
+              <Button size="small" variant="secondary" asChild>
+                <Link to={`import${location.search}`}>
+                  <ArrowUpTray />
+                  {t("orders.importFile")}
+                </Link>
+              </Button>
+              <Button size="small" asChild>
+                <Link to={`create${location.search}`}>
+                  <Plus />
+                  {t("orders.create")}
+                </Link>
+              </Button>
+            </div>
+          )}
         </div>
         <Tabs value={tab ?? ""} onValueChange={changeTab} className="px-6 py-2">
           <Tabs.List>

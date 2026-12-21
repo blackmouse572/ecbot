@@ -620,6 +620,11 @@ function getRouteMaps(): RouteObject[] {
                       lazy: () => import("./orders/order-list"),
                       children: [
                         {
+                          path: "create",
+                          ErrorBoundary: ErrorBoundary,
+                          lazy: () => import("./orders/order-create"),
+                        },
+                        {
                           path: "import",
                           ErrorBoundary: ErrorBoundary,
                           lazy: () => import("./orders/order-import"),
@@ -628,6 +633,11 @@ function getRouteMaps(): RouteObject[] {
                           path: ":orderId",
                           ErrorBoundary: ErrorBoundary,
                           lazy: () => import("./orders/order-detail"),
+                        },
+                        {
+                          path: ":orderId/edit",
+                          ErrorBoundary: ErrorBoundary,
+                          lazy: () => import("./orders/order-edit"),
                         },
                       ],
                     },
