@@ -218,8 +218,11 @@ export function ConversationDetail() {
       { text, attachments, previews: files, replyTo },
       {
         onSuccess: () => playSound("send"),
-        onError: () => {
-          toast.error(t("conversations.errors.sendFailed"));
+        // The API says why when it knows (a closed KakaoTalk reply window).
+        onError: (error) => {
+          toast.error(
+            readApiError(error).message ?? t("conversations.errors.sendFailed"),
+          );
         },
       },
     );
@@ -230,8 +233,11 @@ export function ConversationDetail() {
       { text, retryOfClientNonce: clientNonce },
       {
         onSuccess: () => playSound("send"),
-        onError: () => {
-          toast.error(t("conversations.errors.sendFailed"));
+        // The API says why when it knows (a closed KakaoTalk reply window).
+        onError: (error) => {
+          toast.error(
+            readApiError(error).message ?? t("conversations.errors.sendFailed"),
+          );
         },
       },
     );

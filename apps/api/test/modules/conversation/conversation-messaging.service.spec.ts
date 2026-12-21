@@ -199,6 +199,36 @@ describe('ConversationMessagingService', () => {
             ).not.toHaveBeenCalled();
         });
 
+        it('says why when the KakaoTalk reply window is closed', async () => {
+            mockConversationRepository.findOneByIdInWorkspace.mockResolvedValue(
+                conversation
+            );
+            mockMessageRepository.insertPendingOutbound.mockResolvedValue({
+                id: 'msg-1',
+                status: ENUM_MESSAGE_STATUS.PENDING,
+            });
+            mockAdapter.sendMessage.mockRejectedValue(
+                new UnprocessableEntityException({
+                    message: 'kakao.error.replyWindowClosed',
+                })
+            );
+
+            const err = await service
+                .sendOperatorReply(
+                    'conv-1',
+                    workspaceId,
+                    'operator-user-id',
+                    'Hi'
+                )
+                .catch(e => e);
+
+            expect(err).toBeInstanceOf(UnprocessableEntityException);
+            expect(err.getResponse().message).toBe(
+                'conversation.error.kakaoReplyWindowClosed'
+            );
+            expect(mockMessageRepository.markOutboundFailed).toHaveBeenCalled();
+        });
+
         it('should throw NotFoundException when the conversation does not exist', async () => {
             mockConversationRepository.findOneByIdInWorkspace.mockResolvedValue(
                 null

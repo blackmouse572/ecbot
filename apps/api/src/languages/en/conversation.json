@@ -1,7 +1,9 @@
 {
     "error": {
         "attachmentNotSupported": "This channel cannot take this file. Check the file type and size, then try again.",
-        "emptyMessage": "Write a message or attach a file."
+        "emptyMessage": "Write a message or attach a file.",
+        "messageSendFailed": "Couldn't send your message. Try again.",
+        "kakaoReplyWindowClosed": "KakaoTalk allows one reply within 5 minutes of each customer message. The last message was already answered or the 5 minutes passed, so wait for the customer to write again, then reply."
     },
     "attachment": "File uploaded."
 }
