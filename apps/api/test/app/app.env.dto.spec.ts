@@ -47,26 +47,3 @@ describe('AppEnvDto — EMAIL_SUPPORT', () => {
         expect(await errorsFor({ EMAIL_SUPPORT: 'help' })).toHaveLength(1);
     });
 });
-
-// Only the hosted edition has an admin app, and .env.example ships it empty.
-describe('AppEnvDto — HOME_ADMIN_URL', () => {
-    const errorsFor = async (env: Record<string, string>) =>
-        (await validate(plainToInstance(AppEnvDto, env))).filter(
-            e => e.property === 'HOME_ADMIN_URL'
-        );
-
-    it('accepts it unset or empty', async () => {
-        expect(await errorsFor({})).toHaveLength(0);
-        expect(await errorsFor({ HOME_ADMIN_URL: '' })).toHaveLength(0);
-    });
-
-    it('accepts a URL, localhost included', async () => {
-        expect(
-            await errorsFor({ HOME_ADMIN_URL: 'http://localhost:5174' })
-        ).toHaveLength(0);
-    });
-
-    it('rejects a value that is not a URL', async () => {
-        expect(await errorsFor({ HOME_ADMIN_URL: 'no url' })).toHaveLength(1);
-    });
-});

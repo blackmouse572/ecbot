@@ -354,7 +354,6 @@ Settings for the home/landing page:
 {
   name: process.env.HOME_NAME,                                     // Name for the home/landing page
   url: process.env.HOME_URL,                                       // URL for the home/landing page
-  adminUrl: process.env.HOME_ADMIN_URL,                            // URL of the admin app, for links in platform alerts
 }
 ```
 
@@ -467,7 +466,6 @@ Here's a comprehensive list of supported environment variables:
 
 - **`HOME_NAME`** (required): Display Name for the application
 - **`HOME_URL`** (required): URL for the home/landing page
-- **`HOME_ADMIN_URL`** (optional): URL of the admin app, for links in platform alerts
 
 ## Conclusion
 

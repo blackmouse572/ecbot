@@ -52,11 +52,6 @@ export class AppEnvDto {
     @IsString()
     HOME_URL: string;
 
-    // The admin app, linked from platform alerts. Empty means no link.
-    @ValidateIf((env: AppEnvDto) => !!env.HOME_ADMIN_URL)
-    @IsUrl({ require_tld: false })
-    HOME_ADMIN_URL?: string;
-
     // Public origin of this API (webhook URLs), not HOME_URL/AI_BACKEND_URL
     @IsNotEmpty()
     @IsUrl({ require_tld: false })

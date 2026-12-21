@@ -54,7 +54,7 @@ const platformEvent: IWorkspaceEvent = {
     type: ENUM_WORKSPACE_EVENT.PLATFORM_WAITLIST_JOINED,
     workspaceId: null,
     recipientIds: [],
-    actionUrl: '/waitlist',
+    actionUrl: 'https://admin.example/waitlist',
 };
 
 const user = (id: string, overrides: Row = {}) => ({
@@ -176,7 +176,6 @@ function setup(
 
     const config: Record<string, string> = options.config ?? {
         'home.url': 'https://app.example',
-        'home.adminUrl': 'https://admin.example',
     };
 
     const service = new IntegrationDeliveryService(
@@ -953,32 +952,27 @@ describe('IntegrationDeliveryService', () => {
             return (sendAlert.mock.calls[0] as unknown[])[3];
         };
 
-        it('builds the link from home.url, or home.adminUrl for platform events', async () => {
-            const both = {
-                'home.url': 'https://app.example/',
-                'home.adminUrl': 'https://admin.example',
-            };
+        const home = { 'home.url': 'https://app.example/' };
 
-            await expect(urlFor(event, both)).resolves.toBe(
+        it('builds the link of a workspace event from home.url', async () => {
+            await expect(urlFor(event, home)).resolves.toBe(
                 'https://app.example/shop/conversations/c-1'
             );
-            await expect(urlFor(platformEvent, both)).resolves.toBe(
+        });
+
+        it('sends the link of a platform event as it is', async () => {
+            await expect(urlFor(platformEvent, home)).resolves.toBe(
                 'https://admin.example/waitlist'
             );
         });
 
         it('has no link without a base url or an action', async () => {
+            await expect(urlFor(event, {})).resolves.toBeUndefined();
             await expect(
-                urlFor(platformEvent, { 'home.url': 'https://app.example' })
+                urlFor({ ...event, actionUrl: undefined }, home)
             ).resolves.toBeUndefined();
             await expect(
-                urlFor(platformEvent, { 'home.adminUrl': '' })
-            ).resolves.toBeUndefined();
-            await expect(
-                urlFor(
-                    { ...event, actionUrl: undefined },
-                    { 'home.url': 'https://app.example' }
-                )
+                urlFor({ ...platformEvent, actionUrl: undefined }, home)
             ).resolves.toBeUndefined();
         });
     });

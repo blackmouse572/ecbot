@@ -356,14 +356,17 @@ export class IntegrationDeliveryService {
         }
     }
 
-    /** Undefined when there is nothing to open, or no app to open it in. */
+    /**
+     * Undefined when there is nothing to open. A platform event already
+     * carries its full link: only whoever raises it knows the admin app.
+     */
     private eventUrl(event: IWorkspaceEvent): string | undefined {
-        const baseUrl = this.configService.get<string>(
-            event.workspaceId === null ? 'home.adminUrl' : 'home.url'
-        );
+        if (event.workspaceId === null) return event.actionUrl;
 
-        return baseUrl && event.actionUrl
-            ? `${baseUrl.replace(/\/+$/, '')}${event.actionUrl}`
+        const homeUrl = this.configService.get<string>('home.url');
+
+        return homeUrl && event.actionUrl
+            ? `${homeUrl.replace(/\/+$/, '')}${event.actionUrl}`
             : undefined;
     }
 

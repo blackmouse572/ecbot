@@ -10,7 +10,7 @@ export interface IWorkspaceEvent {
     recipientIds: string[];
     title: string;
     message: string;
-    /** Relative, as on the bell. */
+    /** Relative, as on the bell. A full URL for a platform event. */
     actionUrl?: string;
     actionText?: string;
     /** Ids and enums only, never customer message text. */
