@@ -128,9 +128,12 @@ describe("ToolNew", () => {
     expect(api.enabled).toEqual([]);
   });
 
-  it("ignores a returnTo that leaves the app", () => {
-    renderAt("/ws/tools/new?returnTo=%2F%2Fevil.example");
+  it.each(["//evil.example", "/\\evil.example"])(
+    "ignores a returnTo that leaves the app: %s",
+    (returnTo) => {
+      renderAt(`/ws/tools/new?${new URLSearchParams({ returnTo })}`);
 
-    expect(api.prev).toBe("/ws/tools");
-  });
+      expect(api.prev).toBe("/ws/tools");
+    },
+  );
 });

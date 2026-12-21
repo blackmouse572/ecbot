@@ -6,8 +6,8 @@ import {
 } from "@/hooks/api/tools";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import {
-  COMPOSIO_RETURN_TO_KEY,
   RETURN_TO_PARAM,
+  rememberReturnTo,
   safeReturnTo,
 } from "@/utils/origin-agent";
 import {
@@ -235,8 +235,7 @@ const ToolkitDetailView = ({
 
       // OAuth redirect: navigate away to the provider. Opened from sign-up,
       // the callback brings the user back there instead of the tool page.
-      const returnTo = safeReturnTo(searchParams.get(RETURN_TO_PARAM));
-      if (returnTo) sessionStorage.setItem(COMPOSIO_RETURN_TO_KEY, returnTo);
+      rememberReturnTo(safeReturnTo(searchParams.get(RETURN_TO_PARAM)));
       toast.info(t("tools.marketplace.installingToast"));
       window.location.href = redirectUrl;
     } catch (error) {

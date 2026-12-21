@@ -29,8 +29,30 @@ export const installAgent = (): string | undefined =>
  */
 export const RETURN_TO_PARAM = "returnTo";
 
-export const safeReturnTo = (value: string | null): string | undefined =>
-  value && value.startsWith("/") && !value.startsWith("//") ? value : undefined;
+/**
+ * The path, when `value` resolves inside this app's origin. Browsers read
+ * `\\` like `/`, so `/\\evil.example` is protocol-relative: comparing the
+ * resolved origin catches it along with `//host` and full URLs.
+ */
+export const safeReturnTo = (value: string | null): string | undefined => {
+  if (!value?.startsWith("/")) return undefined;
+
+  const { origin } = window.location;
+  const url = new URL(value, origin);
+
+  return url.origin === origin
+    ? `${url.pathname}${url.search}${url.hash}`
+    : undefined;
+};
 
 /** Where a marketplace install goes after the provider's sign-in redirect. */
 export const COMPOSIO_RETURN_TO_KEY = "composio-return-to";
+
+/**
+ * Keeps (or forgets) where to go after the provider's sign-in, so a value
+ * left by an abandoned install never redirects a later one.
+ */
+export const rememberReturnTo = (returnTo: string | undefined) => {
+  if (returnTo) sessionStorage.setItem(COMPOSIO_RETURN_TO_KEY, returnTo);
+  else sessionStorage.removeItem(COMPOSIO_RETURN_TO_KEY);
+};
