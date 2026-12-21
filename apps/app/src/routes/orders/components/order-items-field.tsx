@@ -132,7 +132,10 @@ export const OrderItemsField: FC<{
             <Text
               size="small"
               weight="plus"
-              className="flex h-8 items-center justify-end tabular-nums"
+              // A huge amount (9,999 × 99 million) truncates instead of
+              // running over the price; the full amount shows on hover.
+              className="h-8 min-w-0 truncate text-right leading-8 tabular-nums"
+              title={line === null ? undefined : money(line)}
             >
               {line === null ? "-" : money(line)}
             </Text>
