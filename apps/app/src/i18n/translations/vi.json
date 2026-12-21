@@ -4297,6 +4297,7 @@
         "quantity": "Số lượng từ 1 trở lên",
         "items": "Thêm ít nhất một sản phẩm, hoặc nhập tổng tiền",
         "orderedAt": "Chọn ngày đặt",
+        "code": "Nhập mã đơn",
         "codeTaken": "Mã đơn này đã có, bạn chọn mã khác nhé",
         "group": "Chưa tạo được nhóm hàng {{name}}, bạn thử lại nhé"
       },

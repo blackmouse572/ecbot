@@ -17,9 +17,10 @@ import { useTranslation } from "react-i18next";
 import { useLocation, useParams } from "react-router-dom";
 import { OrderFormFields } from "../components/order-form-fields";
 import { useOrderItemsRequest } from "../components/use-order-items-request";
+import { useSubmitOnce } from "../components/use-submit-once";
 import { itemsTotal } from "../utils";
 import { ORDER_CONSTANTS } from "../constants";
-import { orderFormSchema, type OrderFormData } from "../schemas";
+import { orderEditFormSchema, type OrderFormData } from "../schemas";
 
 /** Sửa đơn: frame 14c's form over the order, back to its drawer on close. */
 export const OrderEdit = () => {
@@ -94,40 +95,42 @@ const OrderEditForm: FC<{ order: OrderGetResponseDto }> = ({ order }) => {
   const toItems = useOrderItemsRequest();
 
   const form = useForm<OrderFormData>({
-    resolver: zodResolver(orderFormSchema),
+    resolver: zodResolver(orderEditFormSchema),
     defaultValues: toFormData(order),
   });
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    // Groups first, outside the order's try: their errors are not the order's.
-    const items = await toItems(data.items, groups);
+  const handleSubmit = useSubmitOnce(
+    form.handleSubmit(async (data) => {
+      // Groups first, outside the order's try: their errors are not the order's.
+      const items = await toItems(data.items, groups);
 
-    if (!items) return;
+      if (!items) return;
 
-    try {
-      await mutateAsync({
-        code: data.code || undefined,
-        items,
-        total: data.customTotal ?? itemsTotal(data.items),
-        orderedAt: data.orderedAt.toISOString(),
-        phone: data.phone || null,
-        address: data.address || null,
-        note: data.note || null,
-      });
-      toast.success(t("orders.form.saved"));
-      handleSuccess(`../${order.id}`);
-    } catch (error) {
-      const { status, message } = readApiError(error);
+      try {
+        await mutateAsync({
+          code: data.code,
+          items,
+          total: data.customTotal ?? itemsTotal(data.items),
+          orderedAt: data.orderedAt.toISOString(),
+          phone: data.phone || null,
+          address: data.address || null,
+          note: data.note || null,
+        });
+        toast.success(t("orders.form.saved"));
+        handleSuccess(`../${order.id}`);
+      } catch (error) {
+        const { status, message } = readApiError(error);
 
-      if (status === 409) {
-        form.setError("code", { message: t("orders.form.errors.codeTaken") });
+        if (status === 409) {
+          form.setError("code", { message: t("orders.form.errors.codeTaken") });
 
-        return;
+          return;
+        }
+
+        toast.error(message ?? t("orders.error"));
       }
-
-      toast.error(message ?? t("orders.error"));
-    }
-  });
+    }),
+  );
 
   return (
     <RouteFocusModal.Form form={form}>
@@ -169,7 +172,11 @@ const OrderEditForm: FC<{ order: OrderGetResponseDto }> = ({ order }) => {
                 {t("actions.cancel")}
               </Button>
             </RouteFocusModal.Close>
-            <Button size="small" type="submit" isLoading={isPending}>
+            <Button
+              size="small"
+              type="submit"
+              isLoading={isPending || form.formState.isSubmitting}
+            >
               {t("actions.save")}
             </Button>
           </div>

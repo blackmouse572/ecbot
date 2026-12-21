@@ -85,13 +85,17 @@ export const OrderFormFields: FC<{
           name="code"
           render={({ field }) => (
             <Form.Item>
-              <Form.Label optional>{t("orders.form.code")}</Form.Label>
+              {/* Only Thêm đơn (the form with a status) may leave the code
+                  blank for Ecbot to fill; Sửa keeps the order's code. */}
+              <Form.Label optional={withStatus}>
+                {t("orders.form.code")}
+              </Form.Label>
               <Form.Control>
                 <Input
                   {...field}
                   className="font-mono placeholder:font-sans"
                   placeholder={
-                    settings
+                    withStatus && settings
                       ? t("orders.form.codePlaceholder", {
                           code: settings.nextCode,
                         })

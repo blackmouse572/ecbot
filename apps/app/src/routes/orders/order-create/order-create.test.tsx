@@ -234,6 +234,19 @@ describe("OrderCreate", () => {
     expect(screen.queryByText(/order code is taken/)).toBeNull();
   });
 
+  it("sends one order when saved twice while the group is made", async () => {
+    renderCreate();
+    fillWithNewGroup();
+    const form = screen.getByLabelText("Product name").closest("form")!;
+    // ⌘+Enter skips the button, so the second save reaches the form.
+    fireEvent.keyDown(form, { key: "Enter", ctrlKey: true });
+    fireEvent.keyDown(form, { key: "Enter", ctrlKey: true });
+
+    await waitFor(() => expect(api.handleSuccess).toHaveBeenCalled());
+    expect(api.groups).toHaveLength(1);
+    expect(api.orders).toHaveLength(1);
+  });
+
   it("adds another product row", () => {
     renderCreate();
     fireEvent.click(screen.getByRole("button", { name: "Add item" }));

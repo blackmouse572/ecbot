@@ -13,6 +13,7 @@ import { useLocation, useSearchParams } from "react-router-dom";
 import { CustomerCombobox } from "../components/customer-combobox";
 import { OrderFormFields } from "../components/order-form-fields";
 import { useOrderItemsRequest } from "../components/use-order-items-request";
+import { useSubmitOnce } from "../components/use-submit-once";
 import { emptyOrderItem, itemsTotal } from "../utils";
 import { ORDER_CONSTANTS, ORDER_DEFAULT_CURRENCY } from "../constants";
 import {
@@ -66,38 +67,40 @@ const OrderCreateForm = () => {
     },
   });
 
-  const handleSubmit = form.handleSubmit(async (data) => {
-    // Groups first, outside the order's try: their errors are not the order's.
-    const items = await toItems(data.items, groups);
+  const handleSubmit = useSubmitOnce(
+    form.handleSubmit(async (data) => {
+      // Groups first, outside the order's try: their errors are not the order's.
+      const items = await toItems(data.items, groups);
 
-    if (!items) return;
+      if (!items) return;
 
-    try {
-      await mutateAsync({
-        customerId: data.customerId,
-        code: data.code || undefined,
-        items,
-        total: data.customTotal ?? itemsTotal(data.items),
-        status: data.status,
-        orderedAt: data.orderedAt.toISOString(),
-        phone: data.phone || undefined,
-        address: data.address || undefined,
-        note: data.note || undefined,
-      });
-      toast.success(t("orders.form.created"));
-      handleSuccess();
-    } catch (error) {
-      const { status, message } = readApiError(error);
+      try {
+        await mutateAsync({
+          customerId: data.customerId,
+          code: data.code || undefined,
+          items,
+          total: data.customTotal ?? itemsTotal(data.items),
+          status: data.status,
+          orderedAt: data.orderedAt.toISOString(),
+          phone: data.phone || undefined,
+          address: data.address || undefined,
+          note: data.note || undefined,
+        });
+        toast.success(t("orders.form.created"));
+        handleSuccess();
+      } catch (error) {
+        const { status, message } = readApiError(error);
 
-      if (status === 409) {
-        form.setError("code", { message: t("orders.form.errors.codeTaken") });
+        if (status === 409) {
+          form.setError("code", { message: t("orders.form.errors.codeTaken") });
 
-        return;
+          return;
+        }
+
+        toast.error(message ?? t("orders.error"));
       }
-
-      toast.error(message ?? t("orders.error"));
-    }
-  });
+    }),
+  );
 
   return (
     <RouteFocusModal.Form form={form}>
@@ -143,7 +146,11 @@ const OrderCreateForm = () => {
                 {t("actions.cancel")}
               </Button>
             </RouteFocusModal.Close>
-            <Button size="small" type="submit" isLoading={isPending}>
+            <Button
+              size="small"
+              type="submit"
+              isLoading={isPending || form.formState.isSubmitting}
+            >
               {t("orders.form.save")}
             </Button>
           </div>

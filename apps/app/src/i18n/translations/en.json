@@ -4284,6 +4284,7 @@
         "quantity": "Quantity of 1 or more",
         "items": "Add at least one item, or enter a total",
         "orderedAt": "Pick the order date",
+        "code": "Enter the order code",
         "codeTaken": "This order code is taken, please choose another",
         "group": "Could not create the product group {{name}}, please try again"
       },

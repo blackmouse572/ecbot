@@ -103,8 +103,10 @@ export const useOrder = (workspace: string, id: string) => {
  * "Quản lý đơn hàng trong Ecbot": off hides the Đơn hàng page. Read as on
  * until it loads, like the API's default.
  */
+const orderSettingsKeys = [...orderQueryKeys.all, "settings"] as const;
+
 const orderSettingsKey = (workspace: string) =>
-  [...orderQueryKeys.all, "settings", workspace] as const;
+  [...orderSettingsKeys, workspace] as const;
 
 export const useOrderSettings = (workspace: string) => {
   const { data, ...rest } = useQuery({
@@ -160,7 +162,8 @@ export const useCustomerOrderSummary = (
 
 /**
  * A confirmed or cancelled order changes the learned cycles, so groups
- * refresh too, and the sidebar's Chờ chốt count.
+ * refresh too, and the sidebar's Chờ chốt count. A new order may take a
+ * code, so the settings' next code refreshes too.
  */
 const useInvalidateOrders = () => {
   const queryClient = useQueryClient();
@@ -169,6 +172,7 @@ const useInvalidateOrders = () => {
     queryClient.invalidateQueries({ queryKey: orderQueryKeys.lists() });
     queryClient.invalidateQueries({ queryKey: productGroupQueryKeys.all });
     queryClient.invalidateQueries({ queryKey: navCountQueryKeys.all });
+    queryClient.invalidateQueries({ queryKey: orderSettingsKeys });
 
     if (id) {
       queryClient.invalidateQueries({ queryKey: orderQueryKeys.detail(id) });
@@ -278,6 +282,7 @@ export const useImportOrders = (workspace: string) => {
       queryClient.invalidateQueries({ queryKey: orderQueryKeys.lists() });
       queryClient.invalidateQueries({ queryKey: productGroupQueryKeys.all });
       queryClient.invalidateQueries({ queryKey: customerQueryKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: orderSettingsKeys });
     },
   });
 };

@@ -33,23 +33,38 @@ export const orderItemSchema = zod.object({
   unitPrice: zod.number().int().min(0).nullable(),
 });
 
+const orderFormFields = {
+  customerId: zod.string().min(1, t("orders.form.errors.customer")),
+  items: zod.array(orderItemSchema).max(100),
+  /** Set only when the shop typed a total other than the items' sum. */
+  customTotal: zod.number().int().min(0).nullable(),
+  code: zod.string().trim().max(64),
+  orderedAt: zod.date(t("orders.form.errors.orderedAt")),
+  status: zod.enum(ORDER_FORM_STATUSES),
+  phone: zod.string().trim().max(32),
+  address: zod.string().trim().max(500),
+  note: zod.string().trim().max(2000),
+};
+
+const hasItemsOrTotal = (value: {
+  items: unknown[];
+  customTotal?: number | null;
+}) => value.items.length > 0 || value.customTotal != null;
+
+const itemsError = { path: ["items"], message: t("orders.form.errors.items") };
+
+/** Thêm đơn: a blank code lets Ecbot make the next one. */
 export const orderFormSchema = zod
+  .object(orderFormFields)
+  .refine(hasItemsOrTotal, itemsError);
+
+/** Sửa: the order already has a code, so it cannot be blanked. */
+export const orderEditFormSchema = zod
   .object({
-    customerId: zod.string().min(1, t("orders.form.errors.customer")),
-    items: zod.array(orderItemSchema).max(100),
-    /** Set only when the shop typed a total other than the items' sum. */
-    customTotal: zod.number().int().min(0).nullable(),
-    code: zod.string().trim().max(64),
-    orderedAt: zod.date(t("orders.form.errors.orderedAt")),
-    status: zod.enum(ORDER_FORM_STATUSES),
-    phone: zod.string().trim().max(32),
-    address: zod.string().trim().max(500),
-    note: zod.string().trim().max(2000),
+    ...orderFormFields,
+    code: zod.string().trim().min(1, t("orders.form.errors.code")).max(64),
   })
-  .refine((value) => value.items.length > 0 || value.customTotal !== null, {
-    path: ["items"],
-    message: t("orders.form.errors.items"),
-  });
+  .refine(hasItemsOrTotal, itemsError);
 
 export type OrderItemFormData = zod.infer<typeof orderItemSchema>;
 
