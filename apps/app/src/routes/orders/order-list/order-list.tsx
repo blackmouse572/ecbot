@@ -1,4 +1,5 @@
 import { navCountsQueryOptions } from "@/hooks/api/nav-counts";
+import { useOrderSettings } from "@/hooks/api/orders";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpTray, Plus } from "@medusajs/icons";
@@ -14,6 +15,7 @@ import {
   useLocation,
   useSearchParams,
 } from "react-router-dom";
+import { ROUTES } from "@/routes/constants";
 import { ORDER_QUERY_PARAMS, ORDER_TABS } from "../constants";
 import { ClosedOrders } from "./closed-orders";
 import { PendingOrders } from "./pending-orders";
@@ -36,6 +38,14 @@ export const OrderList = () => {
   const counts = useQuery(navCountsQueryOptions(workspaceSlug));
   const canCreate = useAbility().can("create", "ORDER");
   const pendingOrders = counts.data?.pendingOrders ?? 0;
+  const { enabled } = useOrderSettings(workspaceSlug);
+
+  // "Quản lý đơn hàng trong Ecbot" off hides the page, old links included.
+  if (!enabled) {
+    return (
+      <Navigate to={`/${workspaceSlug}/${ROUTES.ProductGroups}`} replace />
+    );
+  }
 
   // A notification links to `?order=<id>`: open that order's drawer.
   const linked = searchParams.get("order");
