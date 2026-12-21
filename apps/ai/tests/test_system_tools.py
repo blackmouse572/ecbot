@@ -837,3 +837,50 @@ async def test_save_order_creates_the_customer_for_an_anonymous_visitor(monkeypa
 
     assert result["code"] == "DH-0004"
     assert calls[1][0] == "/system/customers/cust-new/orders"
+
+
+@pytest.mark.parametrize(
+    ("close_orders", "items", "status"),
+    [
+        ("self", [{"name": "Serum", "unit_price": 250000}], "confirmed"),
+        (None, [{"name": "Serum", "unit_price": 250000}], "waits_for_staff"),
+        ("self", [{"name": "Gội đầu dưỡng sinh"}], "waits_for_check"),
+    ],
+)
+async def test_save_order_in_test_chat_answers_like_a_live_chat_without_saving(
+    monkeypatch, close_orders, items, status
+):
+    _patch_runtime(monkeypatch, customer_id=None, session_id=None)
+    monkeypatch.setattr(system_tools_module, "_is_test_chat", lambda: True)
+    _patch_chatbot(monkeypatch, close_orders=close_orders)
+    calls = _stub_api_client(monkeypatch, response={})
+
+    result = await system_tools_module.save_order.ainvoke({"items": items})
+
+    assert result == {"saved": True, "preview": True, "code": "DH-0000", "status": status}
+    assert calls == []
+
+
+async def test_save_order_refused_body_asks_the_model_to_fix_the_call(monkeypatch):
+    _patch_runtime(monkeypatch, customer_id="cust-1")
+    _patch_chatbot(monkeypatch)
+
+    class _Refusing:
+        async def post(self, path, json):
+            raise system_tools_module.ApiClientError("bad", status_code=400)
+
+    monkeypatch.setattr(
+        system_tools_module.ApiClient, "get_instance", staticmethod(lambda: _Refusing())
+    )
+    result = await system_tools_module.save_order.ainvoke({"items": [{"name": "Serum"}]})
+    assert "Fix the call and save it again" in result["instruction"]
+    assert "do not hand over" in result["instruction"]
+
+
+def test_save_order_schema_mirrors_the_api_bounds():
+    schema = system_tools_module.save_order.args_schema.model_json_schema()
+    props = schema["properties"]
+    assert (props["items"]["minItems"], props["items"]["maxItems"]) == (1, 50)
+    line = schema["$defs"]["OrderLine"]["properties"]["name"]
+    assert (line["minLength"], line["maxLength"]) == (1, 255)
+    assert props["note"]["anyOf"][0]["maxLength"] == 1000
