@@ -1,0 +1,7 @@
+{
+    "error": {
+        "webhookNameInvalid": "Enter a name for this webhook.",
+        "webhookUrlInvalid": "The webhook URL must be a valid https:// address.",
+        "webhookEventsInvalid": "Choose at least one event. Platform events are not available for webhooks."
+    }
+}

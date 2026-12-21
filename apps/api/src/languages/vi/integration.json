@@ -1,0 +1,7 @@
+{
+    "error": {
+        "webhookNameInvalid": "Hãy nhập tên cho webhook này.",
+        "webhookUrlInvalid": "URL webhook phải là địa chỉ https:// hợp lệ.",
+        "webhookEventsInvalid": "Hãy chọn ít nhất một sự kiện. Sự kiện của nền tảng không dùng được cho webhook."
+    }
+}
