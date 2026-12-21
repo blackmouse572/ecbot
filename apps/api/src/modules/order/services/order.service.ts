@@ -10,13 +10,11 @@ import {
 } from '@nestjs/common';
 import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from 'src/common/pagination/enums/pagination.enum';
 import { plainToInstance } from 'class-transformer';
-import { randomInt } from 'node:crypto';
 import {
-    ORDER_CODE_ALPHABET,
     ORDER_CODE_ATTEMPTS,
+    ORDER_CODE_NUMBER_DIGITS,
     ORDER_CHAT_SALE_QUOTE_MAX,
     ORDER_CHAT_SALE_REPEAT_GUARD_DAYS,
-    ORDER_CODE_PREFIX,
     ORDER_DEFAULT_CURRENCY,
 } from '../constants/order.constant';
 import { OrderGetResponseDto } from '../dtos/response/order.get.response.dto';
@@ -31,6 +29,7 @@ import {
     IOrderUpdate,
 } from '../interfaces/order.interface';
 import { OrderEntity } from '../repository/entities/order.entity';
+import { OrderSettingsRepository } from '../repository/repositories/order-settings.repository';
 import { OrderRepository } from '../repository/repositories/order.repository';
 import { ProductGroupRepository } from '../repository/repositories/product-group.repository';
 import { ProductGroupService } from './product-group.service';
@@ -44,7 +43,8 @@ export class OrderService {
         private readonly productGroupRepository: ProductGroupRepository,
         private readonly customerRepository: CustomerRepository,
         private readonly productGroupService: ProductGroupService,
-        private readonly customerMarketingService: CustomerMarketingService
+        private readonly customerMarketingService: CustomerMarketingService,
+        private readonly orderSettingsRepository: OrderSettingsRepository
     ) {}
 
     findAll(
@@ -131,6 +131,8 @@ export class OrderService {
             orderedAt: input.orderedAt ?? new Date(),
             note: input.note,
             conversationId: input.conversationId,
+            phone: this.trimmed(input.phone) ?? undefined,
+            address: this.trimmed(input.address) ?? undefined,
             items: input.items.map(item => ({
                 name: item.name,
                 productGroup: (item.productGroupId ?? undefined) as any,
@@ -301,7 +303,14 @@ export class OrderService {
             );
         }
         if (input.orderedAt !== undefined) order.orderedAt = input.orderedAt;
-        if (input.note !== undefined) order.note = input.note ?? undefined;
+        if (input.note !== undefined) order.note = this.trimmed(input.note);
+        if (input.phone !== undefined) order.phone = this.trimmed(input.phone);
+        if (input.address !== undefined) {
+            order.address = this.trimmed(input.address);
+        }
+        if (input.deliveryStatus !== undefined) {
+            order.deliveryStatus = input.deliveryStatus;
+        }
 
         const groupsBefore = this.groupIds(order);
         if (input.items) {
@@ -490,13 +499,10 @@ export class OrderService {
     }
 
     private async generateCode(workspaceId: string): Promise<string> {
-        const date = new Date().toISOString().slice(2, 10).replace(/-/g, '');
         for (let attempt = 0; attempt < ORDER_CODE_ATTEMPTS; attempt++) {
-            const suffix = Array.from(
-                { length: 4 },
-                () => ORDER_CODE_ALPHABET[randomInt(ORDER_CODE_ALPHABET.length)]
-            ).join('');
-            const code = `${ORDER_CODE_PREFIX}-${date}-${suffix}`;
+            const { number, prefix } =
+                await this.orderSettingsRepository.takeCodeNumber(workspaceId);
+            const code = `${prefix}-${String(number).padStart(ORDER_CODE_NUMBER_DIGITS, '0')}`;
             const taken = await this.orderRepository.exists({
                 workspace: workspaceId,
                 code,
@@ -507,5 +513,11 @@ export class OrderService {
             message: 'order.error.codeExists',
             statusCode: 409,
         });
+    }
+
+    // null, not undefined: MikroORM leaves an undefined property out of the
+    // UPDATE, so a cleared field would keep its old value.
+    private trimmed(value: string | null | undefined): string | null {
+        return value?.trim() || null;
     }
 }

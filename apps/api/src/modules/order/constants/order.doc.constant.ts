@@ -1,4 +1,8 @@
-import { ENUM_ORDER_SOURCE, ENUM_ORDER_STATUS } from '../enums/order.enum';
+import {
+    ENUM_ORDER_DELIVERY_STATUS,
+    ENUM_ORDER_SOURCE,
+    ENUM_ORDER_STATUS,
+} from '../enums/order.enum';
 
 export const ORDER_PARAM = 'order';
 export const PRODUCT_GROUP_PARAM = 'productGroup';
@@ -53,6 +57,31 @@ export const OrderDocQueryFilters = [
         required: false,
         type: 'string',
         description: 'Only orders with an item in this product group',
+    },
+    {
+        name: 'deliveryStatus',
+        allowEmptyValue: true,
+        required: false,
+        type: 'string',
+        example: Object.values(ENUM_ORDER_DELIVERY_STATUS).join(','),
+        description: "Delivered or not, value with ',' delimiter",
+    },
+    {
+        name: 'needsReview',
+        allowEmptyValue: true,
+        required: false,
+        type: 'string',
+        example: 'true',
+        description: "Cần kiểm tra or not, value with ',' delimiter",
+    },
+    {
+        name: 'orderedAt',
+        allowEmptyValue: true,
+        required: false,
+        type: 'string',
+        example:
+            '{"$gte":"2026-12-01T00:00:00Z","$lte":"2026-12-20T23:59:59Z"}',
+        description: 'Order date range, a JSON object with $gte / $lte',
     },
 ];
 

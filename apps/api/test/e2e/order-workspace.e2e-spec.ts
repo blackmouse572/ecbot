@@ -95,7 +95,7 @@ describe('E2E — workspace orders and product groups', () => {
             expect(res.body.data.status).toBe('CONFIRMED');
             expect(res.body.data.source).toBe('MANUAL');
             expect(res.body.data.total).toBe(300000);
-            expect(res.body.data.code).toMatch(/^DH-\d{6}-[A-Z0-9]{4}$/);
+            expect(res.body.data.code).toMatch(/^DH-\d{4}$/);
         }
 
         // The counts are opt-in: the plain list backs the order form selects.
@@ -314,6 +314,123 @@ describe('E2E — workspace orders and product groups', () => {
             .set(...auth(ownerToken))
             .send({ customerId, code, items: [] });
         expect(second.status).toBe(409);
+    });
+
+    it('numbers orders with the workspace prefix and turns orders off', async () => {
+        const before = await http(ctx.app)
+            .get(`${ordersUrl()}/settings`)
+            .set(...auth(ownerToken));
+        expect(before.status).toBe(200);
+        expect(before.body.data.enabled).toBe(true);
+
+        const saved = await http(ctx.app)
+            .patch(`${ordersUrl()}/settings`)
+            .set(...auth(ownerToken))
+            .send({ codePrefix: 'lumi' });
+        expect(saved.status).toBe(200);
+        expect(saved.body.data.codePrefix).toBe('LUMI');
+
+        const first = await http(ctx.app)
+            .post(ordersUrl())
+            .set(...auth(ownerToken))
+            .send({ customerId, items: [{ name: 'Kem', quantity: 1 }] });
+        const second = await http(ctx.app)
+            .post(ordersUrl())
+            .set(...auth(ownerToken))
+            .send({ customerId, items: [{ name: 'Kem', quantity: 1 }] });
+        const n = Number(first.body.data.code.split('-')[1]);
+        expect(first.body.data.code).toMatch(/^LUMI-\d{4}$/);
+        expect(second.body.data.code).toBe(
+            `LUMI-${String(n + 1).padStart(4, '0')}`
+        );
+
+        const bad = await http(ctx.app)
+            .patch(`${ordersUrl()}/settings`)
+            .set(...auth(ownerToken))
+            .send({ codePrefix: 'LU-MI' });
+        expect(bad.status).toBe(422);
+
+        const off = await http(ctx.app)
+            .patch(`${ordersUrl()}/settings`)
+            .set(...auth(ownerToken))
+            .send({ enabled: false });
+        expect(off.body.data).toMatchObject({
+            enabled: false,
+            codePrefix: 'LUMI',
+        });
+        await http(ctx.app)
+            .patch(`${ordersUrl()}/settings`)
+            .set(...auth(ownerToken))
+            .send({ enabled: true });
+    });
+
+    it('filters by delivery, date and customer name or phone', async () => {
+        const created = await http(ctx.app)
+            .post(ordersUrl())
+            .set(...auth(ownerToken))
+            .send({
+                customerId,
+                items: [{ name: 'Son', quantity: 1, unitPrice: 90000 }],
+                phone: '0911222333',
+                address: '12 Lê Lợi, Q1',
+                orderedAt: '2026-12-01T03:00:00Z',
+            });
+        expect(created.body.data).toMatchObject({
+            phone: '0911222333',
+            address: '12 Lê Lợi, Q1',
+            deliveryStatus: 'NOT_DELIVERED',
+            needsReview: false,
+        });
+        const id = created.body.data.id;
+
+        const delivered = await http(ctx.app)
+            .patch(`${ordersUrl()}/${id}`)
+            .set(...auth(ownerToken))
+            .send({ deliveryStatus: 'DELIVERED' });
+        expect(delivered.body.data.deliveryStatus).toBe('DELIVERED');
+
+        const cleared = await http(ctx.app)
+            .patch(`${ordersUrl()}/${id}`)
+            .set(...auth(ownerToken))
+            .send({ address: null });
+        expect(cleared.status).toBe(200);
+        const reread = await http(ctx.app)
+            .get(`${ordersUrl()}/${id}`)
+            .set(...auth(ownerToken));
+        expect(reread.body.data).toMatchObject({
+            address: null,
+            phone: '0911222333',
+        });
+        const em = ctx.app.get(EntityManager).fork();
+        const row = await em
+            .getConnection()
+            .execute('select address, phone from orders where id = ?', [id]);
+        expect(row[0]).toEqual({ address: null, phone: '0911222333' });
+
+        const ids = async (query: Record<string, string>) => {
+            const res = await http(ctx.app)
+                .get(ordersUrl())
+                .query({ perPage: '100', ...query })
+                .set(...auth(ownerToken));
+            expect(res.status).toBe(200);
+            return res.body.data.map((o: { id: string }) => o.id);
+        };
+
+        expect(await ids({ deliveryStatus: 'DELIVERED' })).toEqual([id]);
+        expect(await ids({ deliveryStatus: 'NOT_DELIVERED' })).not.toContain(
+            id
+        );
+        expect(
+            await ids({
+                orderedAt: JSON.stringify({
+                    $gte: '2026-12-01T00:00:00Z',
+                    $lte: '2026-12-01T23:59:59Z',
+                }),
+            })
+        ).toEqual([id]);
+        expect(await ids({ search: '0911222' })).toEqual([id]);
+        expect(await ids({ search: 'Chị Lan' })).toContain(id);
+        expect(await ids({ needsReview: 'true' })).toEqual([]);
     });
 
     it('keeps other workspaces out', async () => {

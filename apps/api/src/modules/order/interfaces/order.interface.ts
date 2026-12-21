@@ -1,5 +1,9 @@
 import { ORDER_IMPORT_INVALID_REASONS } from '../constants/order.constant';
-import { ENUM_ORDER_SOURCE, ENUM_ORDER_STATUS } from '../enums/order.enum';
+import {
+    ENUM_ORDER_DELIVERY_STATUS,
+    ENUM_ORDER_SOURCE,
+    ENUM_ORDER_STATUS,
+} from '../enums/order.enum';
 
 export interface IOrderItemInput {
     name: string;
@@ -19,6 +23,8 @@ export interface IOrderCreate {
     orderedAt?: Date;
     note?: string;
     conversationId?: string;
+    phone?: string;
+    address?: string;
 }
 
 export interface IOrderUpdate {
@@ -27,6 +33,20 @@ export interface IOrderUpdate {
     total?: number;
     orderedAt?: Date;
     note?: string | null;
+    phone?: string | null;
+    address?: string | null;
+    deliveryStatus?: ENUM_ORDER_DELIVERY_STATUS;
+}
+
+/** A number taken for a generated order code, and the prefix it goes with. */
+export interface IOrderCodeNumber {
+    number: number;
+    prefix: string;
+}
+
+export interface IOrderSettingsUpdate {
+    enabled?: boolean;
+    codePrefix?: string;
 }
 
 export interface IProductGroupInput {

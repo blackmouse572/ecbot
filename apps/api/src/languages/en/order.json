@@ -7,7 +7,9 @@
         "update": "Order updated.",
         "confirm": "Order confirmed.",
         "cancel": "Order cancelled.",
-        "import": "Orders imported."
+        "import": "Orders imported.",
+        "settings": "Order settings retrieved successfully.",
+        "updateSettings": "Order settings saved."
     },
     "error": {
         "notFound": "Order not found.",
