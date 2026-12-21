@@ -140,6 +140,32 @@ describe("error tracking", () => {
   });
 });
 
+describe("ignored errors", () => {
+  // Messenger, Instagram and similar in-app browsers inject a script that posts
+  // to the native app through window.webkit.messageHandlers. When that bridge is
+  // missing it throws inside the injected script, which is not our code.
+  it("drops the in-app browser bridge error injected into the page", async () => {
+    vi.clearAllMocks();
+    startErrorTracking(DSN, "/w/kunmart", false);
+    await identifyForErrorTracking(undefined);
+
+    const { ignoreErrors } = sentry.init.mock.calls[0][0] as {
+      ignoreErrors: RegExp[];
+    };
+    const ignored = (message: string) =>
+      ignoreErrors.some((pattern) => pattern.test(message));
+
+    expect(
+      ignored(
+        "undefined is not an object (evaluating 'window.webkit.messageHandlers')",
+      ),
+    ).toBe(true);
+    expect(ignored("undefined is not an object (evaluating 'a.b')")).toBe(
+      false,
+    );
+  });
+});
+
 describe("Sentry tunnel", () => {
   async function initOptions(prod: boolean) {
     vi.resetModules();

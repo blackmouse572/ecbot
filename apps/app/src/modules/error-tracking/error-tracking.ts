@@ -36,6 +36,13 @@ const NEVER_REPORT = [
   /^\/impersonate(\/|$)/,
 ];
 
+/**
+ * In-app browsers (Messenger, Instagram and the like) inject a script that posts
+ * to the native app through `window.webkit.messageHandlers`. It throws when that
+ * bridge is missing, and the error lands on our page though the code is not ours.
+ */
+const IGNORED_ERRORS = [/window\.webkit\.messageHandlers/];
+
 function impersonating(): boolean {
   try {
     const raw = sessionStorage.getItem(IMPERSONATION_STORAGE_KEY);
@@ -94,6 +101,7 @@ export function startErrorTracking(
             // `pnpm dev` serves no worker, so dev keeps the direct DSN.
             tunnel: import.meta.env.PROD ? "/api/diagnostics" : undefined,
             environment: import.meta.env.VITE_SENTRY_ENVIRONMENT,
+            ignoreErrors: IGNORED_ERRORS,
             integrations: [
               Sentry.feedbackIntegration({
                 autoInject: false,
