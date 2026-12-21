@@ -105,19 +105,25 @@ const useColumns = () => {
         id: "customer",
         header: () => t("orders.columns.customer"),
         cell: ({ row }) => (
-          <CustomerNameCell
-            customer={{
-              name: row.original.customerName,
-              phone: row.original.phone || row.original.customerPhone,
-              channels: [],
-            }}
-          />
+          <div className="max-w-60">
+            <CustomerNameCell
+              customer={{
+                name: row.original.customerName,
+                phone: row.original.phone || row.original.customerPhone,
+                channels: [],
+              }}
+            />
+          </div>
         ),
       }),
       columnHelper.display({
         id: "items",
         header: () => t("orders.columns.items"),
-        cell: ({ row }) => <OrderItemsCell order={row.original} />,
+        cell: ({ row }) => (
+          <div className="w-72">
+            <OrderItemsCell order={row.original} />
+          </div>
+        ),
       }),
       columnHelper.display({
         id: "total",

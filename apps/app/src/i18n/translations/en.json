@@ -4168,7 +4168,8 @@
       "conversation": "Conversation",
       "time": "Time",
       "when": "When",
-      "address": "Deliver to"
+      "address": "Deliver to",
+      "chat": "Chat"
     },
     "filters": {
       "date": "Date",

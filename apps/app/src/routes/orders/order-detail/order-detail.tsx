@@ -16,6 +16,7 @@ import {
   StatusBadge,
   Switch,
   Text,
+  clx,
   toast,
 } from "@medusajs/ui";
 import { FormSkeleton, NoRecords } from "@repo/ui/common-components";
@@ -43,14 +44,17 @@ export const OrderDetail = () => {
   return (
     <RouteDrawer prev={{ pathname: "..", search: location.search }}>
       <RouteDrawer.Header>
-        <div className="flex items-center gap-x-2">
+        <div className="flex min-w-0 items-center gap-x-2">
           <RouteDrawer.Title asChild>
-            <Heading className="tabular-nums">
+            <Heading className="truncate tabular-nums">
               {order?.code ?? t("orders.title")}
             </Heading>
           </RouteDrawer.Title>
           {order && (
-            <StatusBadge color={ORDER_STATUS_COLOR[order.status]}>
+            <StatusBadge
+              color={ORDER_STATUS_COLOR[order.status]}
+              className="shrink-0"
+            >
               {t(`orders.status.${order.status}`)}
             </StatusBadge>
           )}
@@ -212,14 +216,25 @@ const Line: FC<{
     <Text
       size="small"
       weight={strong ? "plus" : "regular"}
-      className={muted ? "text-ui-fg-subtle shrink-0" : "min-w-0"}
+      className={
+        muted
+          ? "text-ui-fg-subtle shrink-0"
+          : "min-w-0 [overflow-wrap:anywhere]"
+      }
     >
       {label}
     </Text>
+    {/* A field's value is free text (an address can be long or span lines);
+        an item's value is its price, which never wraps. */}
     <Text
       size="small"
       weight={strong ? "plus" : "regular"}
-      className="text-right tabular-nums"
+      className={clx(
+        "text-right tabular-nums",
+        muted
+          ? "min-w-0 whitespace-pre-line [overflow-wrap:anywhere]"
+          : "shrink-0 whitespace-nowrap",
+      )}
     >
       {value}
     </Text>

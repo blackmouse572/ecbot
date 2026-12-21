@@ -4181,7 +4181,8 @@
       "conversation": "Cuộc trò chuyện",
       "time": "Giờ",
       "when": "Lúc",
-      "address": "Giao đến"
+      "address": "Giao đến",
+      "chat": "Hội thoại"
     },
     "filters": {
       "date": "Ngày",

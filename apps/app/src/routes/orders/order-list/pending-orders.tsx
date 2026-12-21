@@ -139,19 +139,25 @@ const useColumns = () => {
         id: "customer",
         header: () => t("orders.columns.customer"),
         cell: ({ row }) => (
-          <CustomerNameCell
-            customer={{
-              name: row.original.customerName,
-              phone: row.original.phone || row.original.customerPhone,
-              channels: [],
-            }}
-          />
+          <div className="max-w-52">
+            <CustomerNameCell
+              customer={{
+                name: row.original.customerName,
+                phone: row.original.phone || row.original.customerPhone,
+                channels: [],
+              }}
+            />
+          </div>
         ),
       }),
       columnHelper.display({
         id: "items",
         header: () => t("orders.columns.order"),
-        cell: ({ row }) => <OrderItemsCell order={row.original} />,
+        cell: ({ row }) => (
+          <div className="w-44">
+            <OrderItemsCell order={row.original} />
+          </div>
+        ),
       }),
       columnHelper.display({
         id: "total",
@@ -170,8 +176,8 @@ const useColumns = () => {
             size="small"
             className={
               row.original.address
-                ? "line-clamp-2 whitespace-normal"
-                : "text-ui-fg-muted"
+                ? "line-clamp-2 w-40 whitespace-normal [overflow-wrap:anywhere]"
+                : "text-ui-fg-muted whitespace-nowrap"
             }
           >
             {row.original.address || t("orders.list.none")}
@@ -186,9 +192,7 @@ const useColumns = () => {
       columnHelper.display({
         id: "conversation",
         header: () => (
-          <span className="whitespace-nowrap">
-            {t("orders.columns.conversation")}
-          </span>
+          <span className="whitespace-nowrap">{t("orders.columns.chat")}</span>
         ),
         cell: ({ row }) => (
           <ConversationLink conversationId={row.original.conversationId} />
