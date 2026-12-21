@@ -38,6 +38,11 @@ export enum ENUM_INBOUND_SKIP {
     /** The shop switched the bot off for the whole channel. */
     REPLIES_PAUSED = 'replies_paused',
     /**
+     * The platform gave no way to answer this message (a KakaoTalk skill
+     * request without a callback): stored for staff, no reply generated.
+     */
+    NO_REPLY_PATH = 'no_reply_path',
+    /**
      * The account was deleted in Ecbot but the platform still sends its
      * events (e.g. a Facebook Page deleted before unlink unsubscribed it).
      */

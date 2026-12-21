@@ -206,6 +206,7 @@ describe('KakaoSkillPublicController.receive', () => {
                 dedupeKey: expect.stringMatching(/^key-1:cb:/),
             })
         );
+        expect(inbox.accept.mock.calls[0][1].unanswerable).toBeUndefined();
         expect(res.json).toHaveBeenCalledWith({
             version: '2.0',
             useCallback: true,
@@ -232,7 +233,11 @@ describe('KakaoSkillPublicController.receive', () => {
             req(skillRequest({ callbackUrl: null })),
             res
         );
-        expect(inbox.accept).toHaveBeenCalled();
+        // Stored for staff, but no AI reply: nothing could carry it.
+        expect(inbox.accept).toHaveBeenCalledWith(
+            ENUM_ACCOUNT_TYPE.KAKAO_CHANNEL,
+            expect.objectContaining({ unanswerable: true })
+        );
         expect(drops.report).toHaveBeenCalledWith(
             expect.objectContaining({
                 reason: ENUM_INBOUND_DROP.KAKAO_CALLBACK_OFF,
@@ -254,7 +259,10 @@ describe('KakaoSkillPublicController.receive', () => {
             ),
             res
         );
-        expect(inbox.accept).toHaveBeenCalled();
+        expect(inbox.accept).toHaveBeenCalledWith(
+            ENUM_ACCOUNT_TYPE.KAKAO_CHANNEL,
+            expect.objectContaining({ unanswerable: true })
+        );
         expect(store.size).toBe(0);
         expect(drops.report).toHaveBeenCalledWith(
             expect.objectContaining({

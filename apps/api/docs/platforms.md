@@ -202,7 +202,9 @@ pastes into Kakao i Open Builder, with Callback turned on for the block. The
 skill answers `useCallback` at once; the bot reply is one POST to the
 callback URL within 5 minutes, so the adapter sets `reply.singleMessage` and
 delivery joins every segment into that one send. There is no push: staff
-cannot write first or reply later.
+cannot write first or reply later. A request without a valid callback gets a
+fixed apology in the skill answer; the message is still stored for staff but
+marked `unanswerable`, so no AI reply is generated (skip `no_reply_path`).
 
 ### Deauthorize callback
 

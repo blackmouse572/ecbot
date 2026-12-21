@@ -101,7 +101,12 @@ export class KakaoSkillPublicController {
                     callbackUrl
                 );
             }
-            await this.inbox.accept(platform, event);
+            // No callback, no way to answer (Kakao has no push): staff
+            // still see the message, but no AI reply is made or charged.
+            await this.inbox.accept(
+                platform,
+                callbackUrl ? event : { ...event, unanswerable: true }
+            );
         } catch (err) {
             await this.drops.report({
                 reason: ENUM_INBOUND_DROP.ENQUEUE_FAILED,
