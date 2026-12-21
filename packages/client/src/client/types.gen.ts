@@ -1466,6 +1466,71 @@ export type CustomerMarketingSystemPermissionRequestDto = {
     } | null;
 };
 
+export type OrderItemGetResponseDto = {
+    id: string;
+    name: string;
+    productGroupId?: string | null;
+    productGroupName?: string | null;
+    quantity: number;
+    unitPrice?: number | null;
+};
+
+export type OrderGetResponseDto = {
+    id: string;
+    code: string;
+    customerId: string;
+    customerName?: string | null;
+    customerPhone?: string | null;
+    /**
+     * Minor units
+     */
+    total: number;
+    currency: string;
+    status: 'PENDING' | 'CONFIRMED' | 'CANCELLED';
+    source: 'CHAT' | 'MANUAL' | 'IMPORT';
+    orderedAt: string;
+    confirmedAt?: string | null;
+    note?: string | null;
+    conversationId?: string | null;
+    phone?: string | null;
+    address?: string | null;
+    deliveryStatus: 'NOT_DELIVERED' | 'DELIVERED';
+    /**
+     * Cần kiểm tra: the bot was unsure or an item had no price
+     */
+    needsReview: boolean;
+    items: Array<OrderItemGetResponseDto>;
+    createdAt: string;
+    updatedAt?: string;
+};
+
+export type OrderSystemSaveItemRequestDto = {
+    name: string;
+    quantity: number;
+    /**
+     * Price of one unit in minor units, as the bot quoted it. Missing: the order needs a check.
+     */
+    unitPrice?: number | null;
+};
+
+export type OrderSystemSaveRequestDto = {
+    items: Array<OrderSystemSaveItemRequestDto>;
+    phone?: string;
+    address?: string;
+    note?: string;
+    conversationId?: string;
+    /**
+     * The agent closes orders itself: a priced, sure order is confirmed.
+     */
+    close: boolean;
+    unsure?: boolean;
+    /**
+     * Code of an order saved earlier in this chat, to replace it
+     */
+    replaceCode?: string;
+    language?: string;
+};
+
 export type FollowupScheduleRequestDto = {
     [key: string]: unknown;
 };
@@ -7573,44 +7638,6 @@ export type TrackedLinkUpdateRequestDto = {
     status?: 'ACTIVE' | 'STOPPED';
 };
 
-export type OrderItemGetResponseDto = {
-    id: string;
-    name: string;
-    productGroupId?: string | null;
-    productGroupName?: string | null;
-    quantity: number;
-    unitPrice?: number | null;
-};
-
-export type OrderGetResponseDto = {
-    id: string;
-    code: string;
-    customerId: string;
-    customerName?: string | null;
-    customerPhone?: string | null;
-    /**
-     * Minor units
-     */
-    total: number;
-    currency: string;
-    status: 'PENDING' | 'CONFIRMED' | 'CANCELLED';
-    source: 'CHAT' | 'MANUAL' | 'IMPORT';
-    orderedAt: string;
-    confirmedAt?: string | null;
-    note?: string | null;
-    conversationId?: string | null;
-    phone?: string | null;
-    address?: string | null;
-    deliveryStatus: 'NOT_DELIVERED' | 'DELIVERED';
-    /**
-     * Cần kiểm tra: the bot was unsure or an item had no price
-     */
-    needsReview: boolean;
-    items: Array<OrderItemGetResponseDto>;
-    createdAt: string;
-    updatedAt?: string;
-};
-
 export type OrderSummaryResponseDto = {
     confirmedOrders: number;
     /**
@@ -13524,6 +13551,79 @@ export type CustomerMarketingSystemControllerSetPermissionV1Data = {
 export type CustomerMarketingSystemControllerSetPermissionV1Responses = {
     200: unknown;
 };
+
+export type OrderSystemControllerSaveV1Data = {
+    body: OrderSystemSaveRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        customerId: string;
+    };
+    query?: never;
+    url: '/api/v1/system/customers/{customerId}/orders';
+};
+
+export type OrderSystemControllerSaveV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type OrderSystemControllerSaveV1Error = OrderSystemControllerSaveV1Errors[keyof OrderSystemControllerSaveV1Errors];
+
+export type OrderSystemControllerSaveV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: OrderGetResponseDto;
+    };
+};
+
+export type OrderSystemControllerSaveV1Response = OrderSystemControllerSaveV1Responses[keyof OrderSystemControllerSaveV1Responses];
 
 export type FollowupSystemControllerListV1Data = {
     body?: never;

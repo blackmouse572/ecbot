@@ -10,6 +10,12 @@ export class OrderSettingsRepository extends DatabaseRepository<OrderSettingsEnt
         super(em, OrderSettingsEntity);
     }
 
+    /** Whether the workspace manages orders in Ecbot; on until turned off. */
+    async isEnabled(workspaceId: string): Promise<boolean> {
+        const settings = await this.findOne({ workspace: workspaceId });
+        return settings?.enabled ?? true;
+    }
+
     /**
      * Takes the workspace's next order number in one statement, so two
      * orders saved at once never get the same one. Makes the row if the

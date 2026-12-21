@@ -1,3 +1,4 @@
+import { OrderRepositoryModule } from '@app/modules/order/repository/order.repository.module';
 import { AccountRepositoryModule } from '@app/modules/account/repository/account.repository.module';
 import { ChatbotRepositoryModule } from '@app/modules/chatbot/repository/chatbot.repository.module';
 import { ChatbotService } from '@app/modules/chatbot/services/chatbot.service';
@@ -30,6 +31,7 @@ import { MessageMediaService } from '@app/modules/conversation/services/message-
         ConfigModule,
         JwtModule,
         AwsModule,
+        OrderRepositoryModule,
     ],
     exports: [
         ChatbotService,
