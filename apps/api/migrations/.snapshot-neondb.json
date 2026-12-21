@@ -165,6 +165,7 @@
           "comment": null,
           "enumItems": [
             "WAITING_AGENT",
+            "QUEUED",
             "RUNNING",
             "PAUSED",
             "FULL",

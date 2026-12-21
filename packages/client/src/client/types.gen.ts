@@ -2497,7 +2497,7 @@ export type AccountChatbotSummary = {
 };
 
 export type AccountHistoryImportResponseDto = {
-    status: 'WAITING_AGENT' | 'RUNNING' | 'PAUSED' | 'FULL' | 'DONE' | 'FAILED';
+    status: 'WAITING_AGENT' | 'QUEUED' | 'RUNNING' | 'PAUSED' | 'FULL' | 'DONE' | 'FAILED';
     /**
      * How far back the import reaches, in days
      */

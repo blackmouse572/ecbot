@@ -33,6 +33,7 @@ export const HISTORY_IMPORT_POLL_MS: Record<
   RUNNING: 10_000,
   PAUSED: 60_000,
   WAITING_AGENT: 60_000,
+  QUEUED: 60_000,
   FULL: false,
   DONE: false,
   FAILED: false,

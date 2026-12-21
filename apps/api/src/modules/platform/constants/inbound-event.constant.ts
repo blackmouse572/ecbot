@@ -8,6 +8,9 @@ export const INBOUND_EVENT_QUEUE = 'inbound-event';
 
 export enum ENUM_INBOUND_EVENT_PROCESS {
     INGEST = 'ingest',
-    /** One chunk of a channel's old-message import (AccountHistoryImport). */
+    /**
+     * One chunk of a channel's old-message import. Now on the history-import
+     * queue; kept so chunks already queued here still run.
+     */
     HISTORY_IMPORT = 'history-import',
 }

@@ -37,6 +37,8 @@ export class InboundEventTaskController {
             case ENUM_INBOUND_EVENT_PROCESS.INGEST:
                 await this.messageProcessor.process(dto.event!);
                 break;
+            // Chunks queued here before imports got their own queue
+            // (history-import); drop this case once none are left.
             case ENUM_INBOUND_EVENT_PROCESS.HISTORY_IMPORT:
                 await this.historyImport.runChunk(dto.historyImportId!);
                 break;

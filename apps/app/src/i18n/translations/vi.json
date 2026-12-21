@@ -1082,6 +1082,7 @@
       "range_other": "{{count}} ngày gần nhất (từ {{since}})",
       "statuses": {
         "WAITING_AGENT": "Chờ agent",
+        "QUEUED": "Chờ đến lượt",
         "RUNNING": "Đang nhập",
         "PAUSED": "Tạm dừng",
         "FULL": "Dừng vì gói hết chỗ",

@@ -4,6 +4,7 @@ import {
   IconAlertCircleFilled,
   IconCircleCheckFilled,
   IconCircleDashed,
+  IconClock,
   IconClockPause,
   IconPercentage25,
   type Icon,
@@ -20,6 +21,7 @@ const STATUS_ICON: Record<Status, { icon: Icon; className: string }> = {
   FAILED: { icon: IconAlertCircleFilled, className: "text-ui-tag-red-icon" },
   PAUSED: { icon: IconClockPause, className: "text-ui-fg-muted" },
   WAITING_AGENT: { icon: IconCircleDashed, className: "text-ui-fg-muted" },
+  QUEUED: { icon: IconClock, className: "text-ui-fg-muted" },
 };
 
 type Props = {
