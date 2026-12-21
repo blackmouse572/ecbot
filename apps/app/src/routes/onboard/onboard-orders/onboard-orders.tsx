@@ -2,7 +2,7 @@ import { useTrackOnce } from "@/analytics/use-track-once";
 import { useUpdateOrderSettings } from "@/hooks/api/orders";
 import { useListTools } from "@/hooks/api/tools";
 import { readApiError } from "@/libs/api-error";
-import { ENTER_LIFT_180 } from "@/libs/motion";
+import { EASE_OUT, ENTER_LIFT_180 } from "@/libs/motion";
 import { ROUTES } from "@/routes/constants";
 import { RETURN_TO_PARAM } from "@/utils/origin-agent";
 import {
@@ -15,6 +15,7 @@ import {
 } from "@medusajs/icons";
 import { Button, Heading, RadioGroup, Text, clx, toast } from "@medusajs/ui";
 import { LogoBox } from "@repo/ui/common-components";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { FC, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -50,6 +51,7 @@ export const OnboardOrders = () => {
   useTrackOnce("onboarding_step_viewed", { step: "orders" }, "orders");
   const navigate = useNavigate();
   const location = useLocation();
+  const reduceMotion = useReducedMotion();
   const [searchParams, setSearchParams] = useSearchParams();
   const workspace = searchParams.get(ONBOARD_ORDERS_PARAMS.workspace) ?? "";
   // Kept in the link, so a tool flow brings the owner back to the same pick.
@@ -119,7 +121,7 @@ export const OnboardOrders = () => {
           className={clx(
             BLOCK_ENTRANCE,
             "[transition-delay:60ms]",
-            "flex w-full flex-col gap-6",
+            "flex w-full flex-col",
           )}
         >
           <RadioGroup
@@ -141,49 +143,71 @@ export const OnboardOrders = () => {
               description={t("onboard.orders.system.description")}
             />
           </RadioGroup>
-          {mode === "system" && (
-            <div className="flex flex-col gap-2">
-              <Text size="small" weight="plus">
-                {t("onboard.orders.connect.title")}{" "}
-                <span className="text-ui-fg-muted font-normal">
-                  {t("onboard.orders.connect.optional")}
-                </span>
-              </Text>
-              <div className="shadow-borders-base bg-ui-bg-base divide-y rounded-lg">
-                {CONNECT_ROWS.map((row) => (
-                  <div
-                    key={row.type}
-                    className="flex items-center gap-x-3 px-3 py-2"
-                  >
-                    <span className="bg-ui-bg-subtle text-ui-fg-subtle flex size-7 shrink-0 items-center justify-center rounded-md">
-                      {row.icon}
-                    </span>
-                    <Text size="small" weight="plus" className="flex-1">
-                      {t(`onboard.orders.connect.${row.type}.title`)}
+          <AnimatePresence initial={false}>
+            {mode === "system" && (
+              // Height opens and closes the rows in place. The negative margin
+              // and padding leave room for the list's border, which overflow
+              // would otherwise clip; pt-7 carries the gap above.
+              <motion.div
+                key="connect"
+                initial={
+                  reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }
+                }
+                animate={
+                  reduceMotion ? { opacity: 1 } : { height: "auto", opacity: 1 }
+                }
+                exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                transition={{ duration: 0.18, ease: EASE_OUT }}
+                className="-mx-1 -mb-1 overflow-hidden"
+              >
+                <div className="px-1 pt-7 pb-1">
+                  <div className="flex flex-col gap-2">
+                    <Text size="small" weight="plus">
+                      {t("onboard.orders.connect.title")}{" "}
+                      <span className="text-ui-fg-muted font-normal">
+                        {t("onboard.orders.connect.optional")}
+                      </span>
                     </Text>
-                    <Button size="small" variant="secondary" asChild>
-                      <Link to={toolPath(row.type)}>
-                        {t(`onboard.orders.connect.${row.type}.action`)}
-                      </Link>
-                    </Button>
+                    <div className="shadow-borders-base bg-ui-bg-base divide-y rounded-lg">
+                      {CONNECT_ROWS.map((row) => (
+                        <div
+                          key={row.type}
+                          className="flex items-center gap-x-3 px-3 py-2"
+                        >
+                          <span className="bg-ui-bg-subtle text-ui-fg-subtle flex size-7 shrink-0 items-center justify-center rounded-md">
+                            {row.icon}
+                          </span>
+                          <Text size="small" weight="plus" className="flex-1">
+                            {t(`onboard.orders.connect.${row.type}.title`)}
+                          </Text>
+                          <Button size="small" variant="secondary" asChild>
+                            <Link to={toolPath(row.type)}>
+                              {t(`onboard.orders.connect.${row.type}.action`)}
+                            </Link>
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                    {!!tools?.length && (
+                      <Text
+                        size="small"
+                        className="text-ui-fg-subtle flex items-start gap-x-1.5"
+                      >
+                        <CheckCircleSolid className="text-ui-fg-interactive mt-0.5 shrink-0" />
+                        <span className="min-w-0 [overflow-wrap:anywhere]">
+                          {t("onboard.orders.connect.connected", {
+                            names: tools
+                              .map((tool) => tool.displayName)
+                              .join(", "),
+                          })}
+                        </span>
+                      </Text>
+                    )}
                   </div>
-                ))}
-              </div>
-              {!!tools?.length && (
-                <Text
-                  size="small"
-                  className="text-ui-fg-subtle flex items-start gap-x-1.5"
-                >
-                  <CheckCircleSolid className="text-ui-fg-interactive mt-0.5 shrink-0" />
-                  <span className="min-w-0 [overflow-wrap:anywhere]">
-                    {t("onboard.orders.connect.connected", {
-                      names: tools.map((tool) => tool.displayName).join(", "),
-                    })}
-                  </span>
-                </Text>
-              )}
-            </div>
-          )}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
         <div
           className={clx(
