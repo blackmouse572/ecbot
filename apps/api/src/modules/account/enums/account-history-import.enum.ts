@@ -5,6 +5,11 @@
 export enum ENUM_ACCOUNT_HISTORY_IMPORT_STATUS {
     /** Chosen, but the channel has no agent yet: nothing is stored without one. */
     WAITING_AGENT = 'WAITING_AGENT',
+    /**
+     * Ready, but the workspace is importing another channel: one import runs
+     * at a time per workspace, and this one starts when that one ends.
+     */
+    QUEUED = 'QUEUED',
     RUNNING = 'RUNNING',
     /** The platform asked us to slow down; the import resumes by itself. */
     PAUSED = 'PAUSED',

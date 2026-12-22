@@ -3,13 +3,12 @@ import { ENUM_ACCOUNT_HISTORY_IMPORT_STATUS as STATUS } from '@app/modules/accou
 import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
 import { HistoryImportService } from '../../../src/modules/platform/services/history-import.service';
 import {
+    ENUM_HISTORY_IMPORT_PROCESS,
     HISTORY_IMPORT_CHUNK_SIZE,
     HISTORY_IMPORT_MAX_FAILURES,
+    HISTORY_IMPORT_QUEUE,
+    HISTORY_IMPORT_QUEUED_POLL_MS,
 } from '../../../src/modules/platform/constants/history-import.constant';
-import {
-    ENUM_INBOUND_EVENT_PROCESS,
-    INBOUND_EVENT_QUEUE,
-} from '../../../src/modules/platform/constants/inbound-event.constant';
 
 const WORKSPACE = 'ws-1';
 
@@ -87,6 +86,17 @@ describe('HistoryImportService', () => {
                 ...data,
             })),
             flush: jest.fn(async () => undefined),
+            // Free slot by default; the job takes it and starts running.
+            claimWorkspaceSlot: jest.fn(
+                async (claimed: {
+                    status: STATUS;
+                    startedAt?: Date | null;
+                }) => {
+                    claimed.status = STATUS.RUNNING;
+                    claimed.startedAt ??= new Date();
+                    return true;
+                }
+            ),
         };
         adapter = {
             listHistoryConversations: jest.fn(async () => ['c1', 'c2']),
@@ -145,6 +155,17 @@ describe('HistoryImportService', () => {
             });
         });
 
+        it('refuses while an import of the channel is queued behind another', async () => {
+            repository.findByAccount.mockResolvedValue(
+                makeJob({ status: STATUS.QUEUED })
+            );
+            await expect(
+                service.start(makeAccount() as any, 90)
+            ).rejects.toMatchObject({
+                response: { message: 'account.error.historyImportInProgress' },
+            });
+        });
+
         it('creates the import waiting for its first step and queues that step', async () => {
             const created = await service.start(makeAccount() as any, 30);
 
@@ -159,8 +180,8 @@ describe('HistoryImportService', () => {
                 -4
             );
             expect(cloudTasks.enqueue).toHaveBeenCalledWith(
-                INBOUND_EVENT_QUEUE,
-                ENUM_INBOUND_EVENT_PROCESS.HISTORY_IMPORT,
+                HISTORY_IMPORT_QUEUE,
+                ENUM_HISTORY_IMPORT_PROCESS.RUN_CHUNK,
                 { historyImportId: 'imp-new' },
                 {}
             );
@@ -271,8 +292,8 @@ describe('HistoryImportService', () => {
             expect(job.done).toBe(HISTORY_IMPORT_CHUNK_SIZE);
             expect(job.status).toBe(STATUS.RUNNING);
             expect(cloudTasks.enqueue).toHaveBeenCalledWith(
-                INBOUND_EVENT_QUEUE,
-                ENUM_INBOUND_EVENT_PROCESS.HISTORY_IMPORT,
+                HISTORY_IMPORT_QUEUE,
+                ENUM_HISTORY_IMPORT_PROCESS.RUN_CHUNK,
                 { historyImportId: 'imp-1' },
                 {}
             );
@@ -344,6 +365,123 @@ describe('HistoryImportService', () => {
 
             expect(job.failures).toBe(1);
             expect(cloudTasks.enqueue).toHaveBeenCalledTimes(1);
+        });
+
+        it('waits its turn when the workspace is already importing another channel', async () => {
+            job = makeJob({ status: STATUS.WAITING_AGENT });
+            repository.claimWorkspaceSlot.mockImplementation(
+                async (queued: { status: STATUS }) => {
+                    queued.status = STATUS.QUEUED;
+                    return false;
+                }
+            );
+
+            await service.runChunk('imp-1');
+
+            expect(repository.claimWorkspaceSlot).toHaveBeenCalledWith(
+                job,
+                WORKSPACE
+            );
+            expect(job.status).toBe(STATUS.QUEUED);
+            expect(adapter.listHistoryConversations).not.toHaveBeenCalled();
+            const [queue, , , options] = cloudTasks.enqueue.mock.calls[0];
+            expect(queue).toBe(HISTORY_IMPORT_QUEUE);
+            const delay = options.scheduleTime.getTime() - Date.now();
+            expect(delay).toBeGreaterThan(
+                HISTORY_IMPORT_QUEUED_POLL_MS - 10_000
+            );
+            expect(delay).toBeLessThanOrEqual(HISTORY_IMPORT_QUEUED_POLL_MS);
+        });
+
+        it('keeps waiting its turn without ever giving up', async () => {
+            job = makeJob({
+                status: STATUS.QUEUED,
+                createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
+            });
+            repository.claimWorkspaceSlot.mockResolvedValue(false);
+
+            await service.runChunk('imp-1');
+
+            expect(job.status).not.toBe(STATUS.FAILED);
+            expect(cloudTasks.enqueue).toHaveBeenCalledTimes(1);
+        });
+
+        it('starts a queued import once the workspace slot is free', async () => {
+            job = makeJob({ status: STATUS.QUEUED });
+
+            await service.runChunk('imp-1');
+
+            expect(repository.claimWorkspaceSlot).toHaveBeenCalledWith(
+                job,
+                WORKSPACE
+            );
+            expect(adapter.listHistoryConversations).toHaveBeenCalled();
+            expect(job.startedAt).toBeInstanceOf(Date);
+        });
+
+        it('asks for the slot on every chunk, so a late task cannot run beside another import', async () => {
+            // RUNNING, but another channel took the slot after the stale window.
+            repository.claimWorkspaceSlot.mockImplementation(
+                async (late: { status: STATUS }) => {
+                    late.status = STATUS.QUEUED;
+                    return false;
+                }
+            );
+
+            await service.runChunk('imp-1');
+
+            expect(repository.claimWorkspaceSlot).toHaveBeenCalledWith(
+                job,
+                WORKSPACE
+            );
+            expect(job.status).toBe(STATUS.QUEUED);
+            expect(adapter.listHistoryConversations).not.toHaveBeenCalled();
+        });
+
+        it('resumes a paused import through its slot', async () => {
+            job = makeJob({ status: STATUS.PAUSED });
+            adapter.listHistoryConversations.mockResolvedValue(
+                Array.from(
+                    { length: HISTORY_IMPORT_CHUNK_SIZE + 3 },
+                    (_, i) => `c${i}`
+                )
+            );
+
+            await service.runChunk('imp-1');
+
+            expect(repository.claimWorkspaceSlot).toHaveBeenCalledWith(
+                job,
+                WORKSPACE
+            );
+            expect(job.status).toBe(STATUS.RUNNING);
+            expect(job.done).toBe(HISTORY_IMPORT_CHUNK_SIZE);
+        });
+
+        it('queues a paused import whose slot another channel has taken', async () => {
+            job = makeJob({ status: STATUS.PAUSED });
+            repository.claimWorkspaceSlot.mockImplementation(
+                async (late: { status: STATUS }) => {
+                    late.status = STATUS.QUEUED;
+                    return false;
+                }
+            );
+
+            await service.runChunk('imp-1');
+
+            expect(job.status).toBe(STATUS.QUEUED);
+            expect(adapter.listHistoryConversations).not.toHaveBeenCalled();
+        });
+
+        it('goes back to waiting for an agent when the agent is removed while queued', async () => {
+            job = makeJob({
+                status: STATUS.QUEUED,
+                account: makeAccount(false),
+            });
+
+            await service.runChunk('imp-1');
+
+            expect(job.status).toBe(STATUS.WAITING_AGENT);
+            expect(repository.claimWorkspaceSlot).not.toHaveBeenCalled();
         });
 
         it('does nothing for an import that already ended', async () => {

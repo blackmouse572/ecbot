@@ -1103,6 +1103,7 @@
       "range_other": "Last {{count}} days (since {{since}})",
       "statuses": {
         "WAITING_AGENT": "Waiting for agent",
+        "QUEUED": "Waiting its turn",
         "RUNNING": "Importing",
         "PAUSED": "Paused",
         "FULL": "Stopped, plan full",
