@@ -719,6 +719,7 @@
       "skip": "Skip",
       "later": "Later",
       "footnote": "You can change how Ecbot records orders in Workspace settings.",
+      "learnMore": "Learn more",
       "error": "Couldn't save your choice. Please try again."
     }
   },

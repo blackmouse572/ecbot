@@ -1343,6 +1343,110 @@
       }
     }
   },
+  "orders-closed": {
+    "vi": {
+      "src": "/_docs/screenshots/vi/orders-closed.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "day": {
+          "x": 17.64,
+          "y": 32.28,
+          "w": 80,
+          "h": 2.76
+        },
+        "filters": {
+          "x": 17.5,
+          "y": 20.56,
+          "w": 7.01,
+          "h": 4
+        },
+        "create": {
+          "x": 90.3,
+          "y": 8.56,
+          "w": 7.48,
+          "h": 4
+        }
+      }
+    },
+    "en": {
+      "src": "/_docs/screenshots/en/orders-closed.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "day": {
+          "x": 17.64,
+          "y": 32.28,
+          "w": 80,
+          "h": 2.76
+        },
+        "filters": {
+          "x": 17.5,
+          "y": 20.56,
+          "w": 5.84,
+          "h": 4
+        },
+        "create": {
+          "x": 90.35,
+          "y": 8.56,
+          "w": 7.43,
+          "h": 4
+        }
+      }
+    }
+  },
+  "orders-pending": {
+    "en": {
+      "src": "/_docs/screenshots/en/orders-pending.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "review": {
+          "x": 62.71,
+          "y": 29.72,
+          "w": 7.99,
+          "h": 2.67
+        },
+        "confirm": {
+          "x": 89.64,
+          "y": 25.22,
+          "w": 8.13,
+          "h": 4
+        },
+        "maybe": {
+          "x": 55.59,
+          "y": 63.02,
+          "w": 10.17,
+          "h": 5.67
+        }
+      }
+    },
+    "vi": {
+      "src": "/_docs/screenshots/vi/orders-pending.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "review": {
+          "x": 63.57,
+          "y": 29.72,
+          "w": 7.1,
+          "h": 2.67
+        },
+        "confirm": {
+          "x": 90.71,
+          "y": 25.22,
+          "w": 7.07,
+          "h": 4
+        },
+        "maybe": {
+          "x": 56.4,
+          "y": 63.02,
+          "w": 10.6,
+          "h": 5.67
+        }
+      }
+    }
+  },
   "product-groups": {
     "en": {
       "src": "/_docs/screenshots/en/product-groups.png",
@@ -1390,6 +1494,58 @@
           "x": 88,
           "y": 8.56,
           "w": 9.78,
+          "h": 4
+        }
+      }
+    }
+  },
+  "purchases-panel": {
+    "en": {
+      "src": "/_docs/screenshots/en/purchases-panel.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "maybe": {
+          "x": 83.05,
+          "y": 40.05,
+          "w": 15.98,
+          "h": 25.11
+        },
+        "list": {
+          "x": 83.05,
+          "y": 66.05,
+          "w": 15.98,
+          "h": 22.53
+        },
+        "add": {
+          "x": 82.91,
+          "y": 89.24,
+          "w": 9.14,
+          "h": 4
+        }
+      }
+    },
+    "vi": {
+      "src": "/_docs/screenshots/vi/purchases-panel.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "maybe": {
+          "x": 83.05,
+          "y": 40.07,
+          "w": 15.98,
+          "h": 25.11
+        },
+        "list": {
+          "x": 83.05,
+          "y": 66.07,
+          "w": 15.98,
+          "h": 22.53
+        },
+        "add": {
+          "x": 82.91,
+          "y": 89.27,
+          "w": 9.21,
           "h": 4
         }
       }
@@ -1983,6 +2139,46 @@
       }
     }
   },
+  "workspace-orders": {
+    "en": {
+      "src": "/_docs/screenshots/en/workspace-orders.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "switch": {
+          "x": 63.33,
+          "y": 51.49,
+          "w": 2.78,
+          "h": 2.89
+        },
+        "prefix": {
+          "x": 17.64,
+          "y": 60.02,
+          "w": 10.65,
+          "h": 5.42
+        }
+      }
+    },
+    "vi": {
+      "src": "/_docs/screenshots/vi/workspace-orders.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "switch": {
+          "x": 63.33,
+          "y": 50.33,
+          "w": 2.78,
+          "h": 2.89
+        },
+        "prefix": {
+          "x": 17.64,
+          "y": 57.71,
+          "w": 9.4,
+          "h": 5.42
+        }
+      }
+    }
+  },
   "workspace-settings": {
     "en": {
       "src": "/_docs/screenshots/en/workspace-settings.png",
@@ -2031,58 +2227,6 @@
           "y": 41.18,
           "w": 51.39,
           "h": 16.4
-        }
-      }
-    }
-  },
-  "purchases-panel": {
-    "en": {
-      "src": "/_docs/screenshots/en/purchases-panel.png",
-      "width": 1440,
-      "height": 900,
-      "marks": {
-        "maybe": {
-          "x": 83.05,
-          "y": 40.05,
-          "w": 15.98,
-          "h": 25.11
-        },
-        "list": {
-          "x": 83.05,
-          "y": 66.05,
-          "w": 15.98,
-          "h": 22.53
-        },
-        "add": {
-          "x": 82.91,
-          "y": 89.24,
-          "w": 9.14,
-          "h": 4
-        }
-      }
-    },
-    "vi": {
-      "src": "/_docs/screenshots/vi/purchases-panel.png",
-      "width": 1440,
-      "height": 900,
-      "marks": {
-        "maybe": {
-          "x": 83.05,
-          "y": 40.07,
-          "w": 15.98,
-          "h": 25.11
-        },
-        "list": {
-          "x": 83.05,
-          "y": 66.07,
-          "w": 15.98,
-          "h": 22.53
-        },
-        "add": {
-          "x": 82.91,
-          "y": 89.27,
-          "w": 9.21,
-          "h": 4
         }
       }
     }

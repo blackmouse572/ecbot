@@ -1,22 +1,108 @@
 ---
-title: Purchases and product groups
-description: Ecbot doesn't take orders. It records when each customer bought, from chat or from a file, so it knows when they need to buy again.
+title: Orders and product groups
+description: The agent takes orders in chat, and you close them or let the agent close them. Ecbot also records purchases to know when customers will buy again.
 faq:
-  - q: Does Ecbot take or manage orders?
-    a: No. Orders stay in your own sales system (marketplace dashboard, POS, spreadsheet). Ecbot only records purchases, meaning who bought, when and from which product group, so Marketing knows who bought and who is due to buy again.
+  - q: Does Ecbot manage orders?
+    a: Yes, when **Manage orders in Ecbot** is on. The agent takes the order when a customer closes in chat, and the order shows on the **Orders** page for you to close, deliver and track. If your shop already has its own sales system, turn this off and Ecbot still records purchases for Marketing.
+  - q: Can the agent close orders by itself?
+    a: Yes. In the agent builder, at **What happens when a customer orders?**, choose **The agent closes the order and tells me**. Orders with a missing price, or where the agent isn't sure, stay in **To close** marked **Needs a check**.
+  - q: Who works out the order total?
+    a: Ecbot does, from the quantity and unit price the agent saves, not from a sum the agent adds up. Products with no price (such as spa services) can still be saved. Open the order, click **Edit** to add the price, then click **Close order**.
   - q: How does Ecbot know a customer bought?
-    a: After each conversation, Ecbot reads back whether the customer closed. A clear close (delivery details sent, paid by transfer, said the goods arrived) is recorded right away. An unclear one, such as a deal moved to Zalo or a call, shows as **Maybe bought** for you to confirm.
+    a: Orders the agent takes or you close count right away. On top of that, after each conversation Ecbot reads back whether the customer closed. An unclear one, such as a deal moved to Zalo or a call, shows as **Maybe bought** for you to confirm.
   - q: What about customers who buy by phone or in store?
-    a: Click **Add purchase** in the customer's Purchases section, or import many purchases at once from a CSV.
+    a: Click **Add order** on the Orders page, or import many orders at once from a CSV.
   - q: How does Ecbot learn a repurchase cycle?
     a: From the days between two purchases in the same group by one customer, taking the middle value once there are 5 or more repurchases. Until then it uses the number you set.
 ---
 
-Ecbot doesn't take orders: your orders stay in your own sales system. Ecbot only records **purchases**, meaning which customer bought, when and from which product group. A purchase moves the customer to **Bought once** or **Repeat buyer**, and product groups tell Ecbot when a customer is about to run out.
+When a customer closes in chat, the agent takes the order: customer, products, quantities and delivery address. The order shows on the **Orders** page for you to close, or the agent closes it and tells you. Every closed order is also a **purchase**, which moves the customer to **Bought once** or **Repeat buyer**, and product groups tell Ecbot when a customer is about to run out.
+
+## Turn order management on or off
+
+At sign-up, Ecbot asks whether your shop already has an order system. Choose **Ecbot records orders** and order management is on. Choose your own system and the switch is off, and you can connect an app, an MCP server or an API so the agent sends orders there.
+
+Change it any time in **Workspace settings**, card **Sales**:
+
+- **Manage orders in Ecbot**: when off, the Orders page is hidden and the agent doesn't save orders. Ecbot still records purchases for Marketing.
+- **Order codes start with**: the start of each order code, for example LUMI-0025. Changing it keeps the running number.
+
+<Screenshot
+  name="workspace-orders"
+  alt="The Sales card in Workspace settings, with the order management switch and order code"
+>
+  <Mark id="switch">Turns the Orders page and order taking on or off.</Mark>
+  <Mark id="prefix">The start of each order code.</Mark>
+</Screenshot>
+
+## What the agent does when a customer orders
+
+In the agent builder, **What happens when a customer orders?** has two choices:
+
+- **Save the order and pass it to me to close**: the agent reads the order back to the customer, saves it to **To close**, stops replying and tells your team. You open the order, check the conversation and click **Close order**.
+- **The agent closes the order and tells me**: the agent closes it and tells you. Orders with a missing price, or where the agent isn't sure the customer closed, still go to **To close** marked **Needs a check**.
+
+Ecbot works out the total from quantities and unit prices, not from a sum the agent adds up. This question only shows when order management is on.
+
+Each new order sends a notification (bell and push) to members who can see orders.
+
+## The Orders page
+
+Open **Orders** in the sidebar. The number next to it is how many orders wait to be closed.
+
+### To close
+
+Orders the agent took, waiting for you. Each row shows the customer, products, amount, delivery address and source. Click **Close order** once you've confirmed with the customer, or **Cancel** if they no longer want it.
+
+Below them is the **Maybe bought** group: Ecbot guessed from a conversation that the customer bought, but there's no order. Click **Close order** if it's right, or **Not a purchase** to dismiss it.
+
+<Screenshot
+  name="orders-pending"
+  alt="The To close tab of the Orders page, with orders the agent took and the Maybe bought group"
+>
+  <Mark id="review">
+    **Needs a check**: the agent closed it, but the order has no price or the
+    agent isn't sure.
+  </Mark>
+  <Mark id="confirm">
+    **Close order** once you've confirmed with the customer.
+  </Mark>
+  <Mark id="maybe">
+    **Maybe bought**: Ecbot guessed from the conversation and waits for you.
+  </Mark>
+</Screenshot>
+
+### Closed
+
+Closed orders, newest first, grouped by day (**Today**, **Yesterday**, then each date) with each day's order count and total. Filter by date, delivery, source or product group, and search by order code, customer name or phone.
+
+The **Source** column shows where an order came from: **Bot closed**, **Read from chat**, **Added by staff** or **Imported**.
+
+<Screenshot
+  name="orders-closed"
+  alt="The Closed tab of the Orders page, with orders grouped by day"
+>
+  <Mark id="day">Each day shows its order count and total.</Mark>
+  <Mark id="filters">Filter by date, delivery, source or product group.</Mark>
+  <Mark id="create">**Add order** for a sale made somewhere else.</Mark>
+</Screenshot>
+
+### Order details
+
+Click an order to see its products, delivery address, note and the chat lines the agent read back to the customer. From there you can:
+
+- Turn on **Delivered** once the customer has the goods.
+- Click **Open conversation** to read the whole chat.
+- Click **Edit** to change products, prices, address or order code.
+- Click **Cancel order** if the customer returns it. A cancelled order can't be closed again.
+
+## Add an order
+
+For customers who buy by phone, on Shopee or in store: click **Add order**, pick the customer, and add products, quantities and unit prices. Leave the order code blank and Ecbot uses the next one. With a product group, Ecbot reminds the customer to buy the right kind of product again.
 
 ## Each customer's purchases
 
-Open a conversation or a customer page, then open **Purchases** in the customer panel. It shows the number of purchases, the last purchase, the total spent, and each purchase with where Ecbot learned about it: **Ecbot read the chat**, **Added by staff** or **Imported file**.
+Open a conversation or a customer page, then open **Purchases** in the customer panel. Every closed order is a purchase. It shows the number of purchases, the last purchase, the total spent, and each purchase with where Ecbot learned about it: **Ecbot read the chat**, **Added by staff** or **Imported file**.
 
 <Screenshot
   name="purchases-panel"
@@ -43,7 +129,7 @@ For a customer who bought by phone, on Shopee or in store, click **Add purchase*
 
 ## Import past purchases
 
-If the shop sold before Ecbot, or sells by phone, on Shopee or in store, import an order file from your sales system so Ecbot knows who already bought and when. Open **Product groups** and click **Import purchases**.
+If the shop sold before Ecbot, or sells by phone, on Shopee or in store, import an order file from your sales system so Ecbot knows who already bought and when. On the **Orders** page, click **Import from file**, or open **Product groups** and click **Import purchases**.
 
 <Steps>
 <Step>

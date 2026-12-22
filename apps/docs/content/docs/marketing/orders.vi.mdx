@@ -1,22 +1,105 @@
 ---
-title: Lần mua và nhóm hàng
-description: Ecbot không nhận đơn. Ecbot ghi lại khách đã mua lúc nào, từ chat hoặc từ file, để biết khi nào khách cần mua lại.
+title: Đơn hàng và nhóm hàng
+description: Agent ghi đơn khi khách chốt trong chat, bạn chốt hoặc để agent tự chốt. Ecbot cũng ghi lần mua để biết khi nào khách cần mua lại.
 faq:
-  - q: Ecbot có nhận đơn hay quản lý đơn hàng không?
-    a: Không. Đơn hàng vẫn ở hệ thống bán hàng của bạn (trang quản lý sàn, phần mềm bán hàng, sổ sách). Ecbot chỉ ghi lại lần mua, tức là khách nào mua, lúc nào, nhóm hàng nào, để Tiếp thị biết ai đã mua và ai cần mua lại.
+  - q: Ecbot có quản lý đơn hàng không?
+    a: Có, nếu bật **Quản lý đơn hàng trong Ecbot**. Agent ghi đơn khi khách chốt trong chat, đơn hiện ở trang **Đơn hàng** để bạn chốt, giao và theo dõi. Shop đã có hệ thống bán hàng riêng thì tắt công tắc này, Ecbot vẫn ghi lần mua cho Tiếp thị.
+  - q: Agent có tự chốt đơn được không?
+    a: Được. Trong trình tạo agent, ở câu **Khi khách chốt đơn thì sao?**, chọn **Agent tự chốt đơn, báo tôi**. Đơn thiếu giá hoặc agent chưa chắc sẽ nằm ở **Chờ chốt** với nhãn **Cần kiểm tra**.
+  - q: Tổng tiền của đơn do ai tính?
+    a: Ecbot tính từ số lượng và đơn giá agent ghi, không lấy con số agent tự cộng. Sản phẩm chưa có giá (như dịch vụ spa) vẫn ghi được. Mở đơn, bấm **Sửa** để điền giá, rồi bấm **Chốt đơn**.
   - q: Ecbot biết khách đã mua bằng cách nào?
-    a: Sau mỗi cuộc trò chuyện, Ecbot đọc lại xem khách đã chốt chưa. Chốt rõ ràng (gửi thông tin giao hàng, chuyển khoản, báo đã nhận hàng) thì ghi luôn. Chưa rõ, như khách chuyển qua Zalo hay gọi điện, thì hiện **Có thể đã mua** để bạn xác nhận.
+    a: Đơn agent ghi hoặc bạn chốt được tính ngay. Ngoài ra, sau mỗi cuộc trò chuyện Ecbot đọc lại xem khách đã chốt chưa. Chưa rõ, như khách chuyển qua Zalo hay gọi điện, thì hiện **Có thể đã mua** để bạn xác nhận.
   - q: Khách mua qua điện thoại hay tại cửa hàng thì sao?
-    a: Bấm **Thêm lần mua** trong mục Lần mua của khách, hoặc nhập nhiều lần mua một lúc từ file CSV.
+    a: Bấm **Thêm đơn** trên trang Đơn hàng, hoặc nhập nhiều đơn một lúc từ file CSV.
   - q: Ecbot học chu kỳ mua lại thế nào?
     a: Từ số ngày giữa hai lần mua cùng nhóm của một khách, lấy số ở giữa khi có từ 5 lần mua lại trở lên. Chưa đủ thì dùng số bạn đặt.
 ---
 
-Ecbot không nhận đơn: đơn hàng vẫn ở hệ thống bán hàng của bạn. Ecbot chỉ ghi lại **lần mua**, tức là khách nào mua, lúc nào và nhóm hàng nào. Lần mua đưa khách sang **Đã mua 1 lần** hoặc **Mua lại**, còn nhóm hàng giúp Ecbot biết khi nào khách sắp dùng hết.
+Khi khách chốt trong chat, agent ghi lại đơn: khách, sản phẩm, số lượng, địa chỉ giao. Đơn hiện ở trang **Đơn hàng** để bạn chốt, hoặc agent tự chốt rồi báo bạn. Mỗi đơn đã chốt cũng là một **lần mua**, đưa khách sang **Đã mua 1 lần** hoặc **Mua lại**, còn nhóm hàng giúp Ecbot biết khi nào khách sắp dùng hết.
+
+## Bật hoặc tắt quản lý đơn hàng
+
+Khi đăng ký, Ecbot hỏi shop đã có hệ thống bán hàng chưa. Chọn **Ecbot tự ghi đơn** thì quản lý đơn hàng được bật. Chọn hệ thống của bạn thì công tắc tắt, và bạn có thể kết nối ứng dụng, MCP hoặc API để agent gửi đơn sang đó.
+
+Đổi lại bất cứ lúc nào trong **Cài đặt workspace**, thẻ **Bán hàng**:
+
+- **Quản lý đơn hàng trong Ecbot**: tắt thì trang Đơn hàng ẩn đi và agent không ghi đơn. Ecbot vẫn ghi lần mua cho Tiếp thị.
+- **Mã đơn bắt đầu bằng**: phần đầu của mã đơn, ví dụ LUMI-0025. Đổi phần đầu thì số thứ tự vẫn chạy tiếp.
+
+<Screenshot
+  name="workspace-orders"
+  alt="Thẻ Bán hàng trong Cài đặt workspace, với công tắc quản lý đơn hàng và mã đơn"
+>
+  <Mark id="switch">Bật hoặc tắt trang Đơn hàng và việc agent ghi đơn.</Mark>
+  <Mark id="prefix">Phần đầu của mã đơn.</Mark>
+</Screenshot>
+
+## Agent làm gì khi khách chốt đơn
+
+Trong trình tạo agent, câu **Khi khách chốt đơn thì sao?** có hai lựa chọn:
+
+- **Ghi đơn và chuyển cho tôi chốt**: agent đọc lại đơn cho khách, ghi đơn vào **Chờ chốt**, dừng trả lời và báo đội của bạn. Bạn mở đơn, xem lại cuộc trò chuyện rồi bấm **Chốt đơn**.
+- **Agent tự chốt đơn, báo tôi**: agent chốt luôn và báo bạn. Đơn thiếu giá, hoặc agent chưa chắc khách đã chốt, vẫn vào **Chờ chốt** với nhãn **Cần kiểm tra**.
+
+Tổng tiền do Ecbot tính từ số lượng và đơn giá, không lấy con số agent tự cộng. Câu hỏi này chỉ hiện khi quản lý đơn hàng đang bật.
+
+Mỗi đơn mới gửi thông báo (chuông và thông báo đẩy) tới thành viên có quyền xem đơn hàng.
+
+## Trang Đơn hàng
+
+Mở **Đơn hàng** ở thanh bên. Số bên cạnh là số đơn đang chờ chốt.
+
+### Chờ chốt
+
+Đơn agent ghi, đang chờ bạn. Mỗi dòng có khách, sản phẩm, số tiền, địa chỉ giao và nguồn. Bấm **Chốt đơn** khi đã xác nhận với khách, hoặc **Hủy** nếu khách không lấy nữa.
+
+Bên dưới là nhóm **Có thể đã mua**: Ecbot đoán khách đã mua từ cuộc trò chuyện, nhưng chưa có đơn. Bấm **Chốt đơn** nếu đúng, hoặc **Không phải** để bỏ qua.
+
+<Screenshot
+  name="orders-pending"
+  alt="Tab Chờ chốt của trang Đơn hàng, với đơn agent ghi và nhóm Có thể đã mua"
+>
+  <Mark id="review">
+    **Cần kiểm tra**: agent tự chốt nhưng đơn chưa có giá hoặc agent chưa chắc.
+  </Mark>
+  <Mark id="confirm">**Chốt đơn** khi đã xác nhận với khách.</Mark>
+  <Mark id="maybe">
+    **Có thể đã mua**: Ecbot đoán từ cuộc trò chuyện, chờ bạn xác nhận.
+  </Mark>
+</Screenshot>
+
+### Đã chốt
+
+Đơn đã chốt, mới nhất ở trên, gộp theo ngày (**Hôm nay**, **Hôm qua**, rồi từng ngày) kèm số đơn và tổng tiền mỗi ngày. Lọc theo ngày, giao hàng, nguồn hoặc nhóm hàng, và tìm theo mã đơn, tên hoặc số điện thoại khách.
+
+Cột **Nguồn** cho biết đơn đến từ đâu: **Bot chốt**, **Ecbot đọc chat**, **Nhân viên ghi** hoặc **Nhập file**.
+
+<Screenshot
+  name="orders-closed"
+  alt="Tab Đã chốt của trang Đơn hàng, đơn gộp theo ngày"
+>
+  <Mark id="day">Mỗi ngày có số đơn và tổng tiền.</Mark>
+  <Mark id="filters">Lọc theo ngày, giao hàng, nguồn hoặc nhóm hàng.</Mark>
+  <Mark id="create">**Thêm đơn** để ghi đơn bán ở nơi khác.</Mark>
+</Screenshot>
+
+### Chi tiết đơn
+
+Bấm vào một đơn để xem sản phẩm, địa chỉ giao, ghi chú và đoạn chat agent đã đọc lại cho khách. Từ đây bạn có thể:
+
+- Bật **Đã giao** khi hàng đã tới tay khách.
+- Bấm **Mở cuộc trò chuyện** để xem lại cả cuộc chat.
+- Bấm **Sửa** để chỉnh sản phẩm, giá, địa chỉ hoặc mã đơn.
+- Bấm **Hủy đơn** nếu khách trả hàng. Đơn đã hủy không chốt lại được.
+
+## Thêm đơn
+
+Khách mua qua điện thoại, Shopee hay tại cửa hàng: bấm **Thêm đơn**, chọn khách, thêm sản phẩm, số lượng và đơn giá. Để trống mã đơn thì Ecbot tự đặt mã tiếp theo. Có nhóm hàng thì Ecbot nhắc mua lại đúng loại sản phẩm.
 
 ## Lần mua của từng khách
 
-Mở một cuộc trò chuyện hoặc trang khách, rồi mở mục **Lần mua** trong khung thông tin khách. Mục này cho biết số lần mua, lần mua gần nhất, tổng chi, và từng lần mua kèm nơi Ecbot biết được: **Ecbot đọc chat**, **Nhân viên ghi** hoặc **Nhập file**.
+Mở một cuộc trò chuyện hoặc trang khách, rồi mở mục **Lần mua** trong khung thông tin khách. Mỗi đơn đã chốt là một lần mua. Mục này cho biết số lần mua, lần mua gần nhất, tổng chi, và từng lần mua kèm nơi Ecbot biết được: **Ecbot đọc chat**, **Nhân viên ghi** hoặc **Nhập file**.
 
 <Screenshot
   name="purchases-panel"
@@ -41,7 +124,7 @@ Khách mua qua điện thoại, Shopee hay tại cửa hàng: bấm **Thêm lầ
 
 ## Nhập lần mua cũ
 
-Nếu shop đã bán trước khi dùng Ecbot, hoặc bán qua điện thoại, Shopee hay tại cửa hàng, hãy nhập file đơn hàng từ hệ thống bán hàng của bạn để Ecbot biết ai đã mua và mua lúc nào. Mở **Nhóm hàng** rồi bấm **Nhập lần mua từ file**.
+Nếu shop đã bán trước khi dùng Ecbot, hoặc bán qua điện thoại, Shopee hay tại cửa hàng, hãy nhập file đơn hàng từ hệ thống bán hàng của bạn để Ecbot biết ai đã mua và mua lúc nào. Trên trang **Đơn hàng**, bấm **Nhập từ file**, hoặc mở **Nhóm hàng** rồi bấm **Nhập lần mua từ file**.
 
 <Steps>
 <Step>

@@ -1278,6 +1278,64 @@ export const shots = [
     ],
   },
   {
+    name: "orders-pending",
+    path: "/:ws/orders?tab=pending",
+    marks: [
+      {
+        id: "review",
+        target: "text=/^(Needs a check|Cần kiểm tra)$/ >> nth=0",
+        pad: 2,
+      },
+      {
+        id: "confirm",
+        target: "role=button[name=/^(Close order|Chốt đơn)$/] >> nth=0",
+        pad: 4,
+      },
+      {
+        id: "maybe",
+        target: "text=/^(Maybe bought|Có thể đã mua)$/ >> nth=0",
+        up: 1,
+        pad: 2,
+      },
+    ],
+  },
+  {
+    name: "orders-closed",
+    path: "/:ws/orders?tab=closed",
+    marks: [
+      {
+        id: "day",
+        target: "text=/^(Today|Hôm nay)/ >> nth=0",
+        up: 1,
+        pad: 2,
+      },
+      {
+        id: "filters",
+        target: "role=button[name=/^(Add [Ff]ilter|Thêm bộ lọc)$/]",
+        pad: 4,
+      },
+      {
+        id: "create",
+        target: "main >> text=/^(Add order|Thêm đơn)$/ >> nth=0",
+        pad: 4,
+      },
+    ],
+  },
+  {
+    name: "workspace-orders",
+    path: "/:ws/settings/workspace",
+    setup: async (page) => scrollToStart(page, /^(Sales|Bán hàng)$/),
+    marks: [
+      { id: "switch", target: "main >> role=switch >> nth=0", pad: 4 },
+      {
+        id: "prefix",
+        target: "text=/^(Order codes start with|Mã đơn bắt đầu bằng)$/",
+        up: 1,
+        pad: 2,
+      },
+    ],
+  },
+  {
     name: "marketing-post-channel",
     path: "/:ws/accounts",
     setup: async (page) => {
