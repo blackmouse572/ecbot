@@ -1,18 +1,20 @@
 ---
 title: Channels
-description: Connect your agent to Facebook Messenger, Zalo, Telegram, WhatsApp, Threads or a chat widget on your website so it replies where customers already message you.
+description: Connect your agent to Facebook Messenger, Zalo, KakaoTalk, Telegram, WhatsApp, Threads or a chat widget on your website so it replies where customers already message you.
 faq:
   - q: Can one agent reply on several channels?
     a: Yes. Connect as many channels as you need to the same agent. Each customer's profile and tags are shared across the channels they write from.
   - q: Is the website widget key a secret?
     a: No. The widget key is visible in your site's code by design. What protects it is the list of allowed websites, so only your own domains can load the widget.
   - q: Do Instagram, Shopee, TikTok Shop or WeChat work yet?
-    a: Not yet. They are marked Roadmap in the app. Today Ecbot supports Facebook Messenger, Zalo, Telegram, WhatsApp, Threads, the website widget and a REST API channel.
+    a: Not yet. They are marked Roadmap in the app. Today Ecbot supports Facebook Messenger, Zalo, KakaoTalk, Telegram, WhatsApp, Threads, the website widget and a REST API channel.
   - q: Can the agent read Threads direct messages?
     a: No. Threads has no direct messages for apps. The agent answers replies to your posts and posts that mention you, and its answers are public replies anyone can see.
+  - q: Why doesn't the agent send follow-ups or marketing messages on KakaoTalk?
+    a: KakaoTalk only allows one reply within 5 minutes of each customer message and does not let channels message first. Follow-ups, reminders and marketing messages all need to message first, so they can't go out on this channel.
 ---
 
-A channel is a chat app where your agent replies to customers. Ecbot connects to Facebook Messenger, Zalo, Telegram, WhatsApp, Threads, a chat widget for your website and a REST API channel for developers. One agent can reply on all of them, and each connected page or bot is called an account.
+A channel is a chat app where your agent replies to customers. Ecbot connects to Facebook Messenger, Zalo, KakaoTalk, Telegram, WhatsApp, Threads, a chat widget for your website and a REST API channel for developers. One agent can reply on all of them, and each connected page or bot is called an account.
 
 ## What works today
 
@@ -22,6 +24,7 @@ This table is the reference for channel status. Other pages link here instead of
 | -------------------------------------- | ----------------------------------------------------------- | -------------------------- |
 | Facebook Messenger                     | Replies to private messages to your Facebook Page           | Available                  |
 | Zalo OA                                | Replies to messages to your Zalo Official Account           | Available                  |
+| KakaoTalk                              | Replies to messages to your KakaoTalk Channel, within 5 min | Available                  |
 | Telegram                               | Replies to messages to your Telegram bot                    | Available                  |
 | WhatsApp                               | Replies to messages to your WhatsApp Business number        | Available                  |
 | Website                                | Replies in a chat widget on your own site                   | Available                  |
@@ -55,6 +58,25 @@ After connecting, open the agent's page and link the account so the agent answer
 3. Copy the embed code and paste it before `</body>` on your site.
 
 The widget only loads on the addresses you allowed.
+
+## KakaoTalk
+
+KakaoTalk connects through **Kakao i Open Builder**, where you build the bot for your KakaoTalk Channel. Before you start, you need:
+
+- a KakaoTalk Channel with a verified business,
+- a bot in [Kakao i Open Builder](https://chatbot.kakao.com) connected to that channel,
+- Kakao approving that bot as an AI bot. The agent can only reply after this, and Kakao usually approves within a few business days.
+
+Then:
+
+1. In Ecbot, choose **KakaoTalk**, name the channel and click **Create channel**.
+2. Copy the **Skill URL**. Keep it private: anyone with it can send messages into the channel.
+3. In Open Builder, follow the 5 steps shown under the Skill URL: connect the channel in **Settings (설정)**, request the AI bot in **AI 챗봇 관리**, create a **Skill (스킬)** with the URL you copied, use that skill in the **fallback block (폴백 블록)** with **Callback (콜백 설정)** turned on, then click **Deploy (배포)**.
+4. Link the channel to your agent.
+
+The channel page always shows the Skill URL and these 5 steps again, so you can redo them when needed.
+
+KakaoTalk only allows **one reply, within 5 minutes** of each customer message, and does not let channels message first. So the agent sends no follow-ups, reminders or marketing messages on KakaoTalk. When your team replies from Ecbot, the message box shows the time left.
 
 ## Telegram
 

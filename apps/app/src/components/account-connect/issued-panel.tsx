@@ -1,6 +1,7 @@
 import { CopyField } from "@/routes/accounts/account-create/components/account-create-form/copy-field";
 import { embedSnippet } from "./embed-snippet";
-import { Alert, Button, Heading, Text } from "@medusajs/ui";
+import { KakaoOpenBuilderSteps } from "./kakao-open-builder-steps";
+import { Alert, Button, Heading, Label, Text } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
 import type { Issued } from "./issued";
 
@@ -29,7 +30,9 @@ export function IssuedPanel({
               keep secret; only API channel credentials are shown once. */}
           {issued.kind === "API_CHANNEL"
             ? t("accounts.create.provision.issuedDescription")
-            : t("accounts.create.provision.websiteWidget.issuedDescription")}
+            : issued.kind === "KAKAO_CHANNEL"
+              ? t("accounts.kakao.issuedDescription")
+              : t("accounts.create.provision.websiteWidget.issuedDescription")}
         </Text>
       </div>
 
@@ -48,6 +51,20 @@ export function IssuedPanel({
             value={issued.signingSecret}
             hint={t("accounts.create.provision.apiChannel.secretHint")}
           />
+        </>
+      ) : issued.kind === "KAKAO_CHANNEL" ? (
+        <>
+          <CopyField
+            label={t("accounts.kakao.skillUrlLabel")}
+            value={issued.skillUrl}
+            hint={t("accounts.kakao.skillUrlHint")}
+          />
+          <div className="flex flex-col gap-y-2">
+            <Label size="xsmall" weight="plus">
+              {t("accounts.kakao.stepsTitle")}
+            </Label>
+            <KakaoOpenBuilderSteps />
+          </div>
         </>
       ) : (
         <>

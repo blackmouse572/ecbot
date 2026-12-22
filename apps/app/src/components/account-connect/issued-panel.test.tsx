@@ -76,4 +76,25 @@ describe("IssuedPanel", () => {
       screen.getByRole("button", { name: "Continue" }),
     ).toBeInTheDocument();
   });
+
+  it("shows a KakaoTalk skill URL to copy and the Open Builder steps", () => {
+    render(
+      <IssuedPanel
+        issued={{
+          kind: "KAKAO_CHANNEL",
+          skillUrl: "https://api.example.com/public/webhooks/kakao/k/s",
+        }}
+        onDone={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByDisplayValue(/webhooks\/kakao\/k\/s$/),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Steps in Open Builder")).toBeInTheDocument();
+    expect(screen.getAllByRole("listitem")).toHaveLength(5);
+    expect(
+      screen.getByRole("link", { name: "Kakao i Open Builder" }),
+    ).toHaveAttribute("href", "https://chatbot.kakao.com");
+  });
 });

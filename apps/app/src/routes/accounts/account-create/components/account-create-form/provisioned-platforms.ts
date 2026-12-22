@@ -1,5 +1,10 @@
-/** The two channels eccho issues itself, rather than authorizing against a platform. */
-export const PROVISIONED_PLATFORMS = ["API_CHANNEL", "WEBSITE_WIDGET"] as const;
+/** The channels eccho issues itself, rather than authorizing against a platform:
+ * the operator pastes what we mint into the other side. */
+export const PROVISIONED_PLATFORMS = [
+  "API_CHANNEL",
+  "WEBSITE_WIDGET",
+  "KAKAO_CHANNEL",
+] as const;
 
 export type ProvisionedPlatform = (typeof PROVISIONED_PLATFORMS)[number];
 

@@ -20,6 +20,8 @@ import {
   accountControllerChooseTelegramPostChatV1,
   accountControllerUpdateCallbackUrlV1,
   accountControllerUpdateRepliesPausedV1,
+  accountKakaoControllerKakaoSkillV1,
+  accountKakaoControllerProvisionKakaoV1,
   historyImportWorkspaceControllerStartV1,
   type AccountChannelQuotaResponseDto,
   type AccountControllerFindUnlinkedAccountsV1Data,
@@ -29,7 +31,9 @@ import {
   type AccountGetDetailResponseDto,
   type HistoryImportStartRequestDto,
   type AccountLinkRequestDto,
+  type AccountKakaoSkillResponseDto,
   type AccountProvisionApiChannelRequestDto,
+  type AccountProvisionKakaoRequestDto,
   type AccountProvisionApiChannelResponseDto,
   type AccountProvisionWebsiteWidgetRequestDto,
   type AccountProvisionWebsiteWidgetResponseDto,
@@ -66,6 +70,8 @@ export const accountQueryKeys = {
   // lists refreshes the count too.
   channelQuota: (workspaceId: string) =>
     [...accountBaseKeys.lists(), "channel-quota", workspaceId] as const,
+  kakaoSkillUrl: (accountId: string) =>
+    [...accountBaseKeys.details(), "kakao-skill-url", accountId] as const,
 };
 
 /**
@@ -446,6 +452,45 @@ export const useProvisionWebsiteWidget = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: accountQueryKeys.lists() });
     },
+  });
+};
+
+/**
+ * Create a KakaoTalk channel. The server mints the skill URL the owner pastes
+ * into their chatbot in Kakao i Open Builder; it carries a secret.
+ */
+export const useProvisionKakao = () => {
+  const { workspace } = useWorkspace();
+  const queryClient = useQueryClient();
+  return useMutation({
+    onMutate: () => {
+      analytics.capture("channel_connect_started", {
+        channel: "kakao_channel",
+      });
+    },
+    mutationFn: (data: AccountProvisionKakaoRequestDto) =>
+      accountKakaoControllerProvisionKakaoV1({
+        body: data,
+        path: { workspace: workspace?.id || "" },
+      }).then((res) => (res.data as A)?.data as AccountKakaoSkillResponseDto),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: accountQueryKeys.lists() });
+    },
+  });
+};
+
+/** A KakaoTalk channel's skill URL, read again from its detail page. */
+export const useKakaoSkillUrl = (accountId: string, enabled = true) => {
+  const { workspace } = useWorkspace();
+  const workspaceId = workspace?.id ?? "";
+  return useQuery({
+    queryKey: accountQueryKeys.kakaoSkillUrl(accountId),
+    queryFn: () =>
+      accountKakaoControllerKakaoSkillV1({
+        path: { workspace: workspaceId, accountId },
+        throwOnError: true,
+      }).then((res) => (res.data as A)?.data as AccountKakaoSkillResponseDto),
+    enabled: enabled && !!workspaceId && !!accountId,
   });
 };
 
