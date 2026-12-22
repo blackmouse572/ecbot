@@ -3,7 +3,11 @@ import {
   formatAmountInput,
   formatMoney,
   itemsSummary,
+  itemsTotal,
   parseAmountInput,
+  timeOf,
+  withDay,
+  withTime,
 } from "./utils";
 
 describe("itemsSummary", () => {
@@ -32,5 +36,26 @@ describe("order utils", () => {
     expect(parseAmountInput("345.000")).toBe(345000);
     expect(parseAmountInput("1,500,000đ")).toBe(1500000);
     expect(parseAmountInput("")).toBeNull();
+  });
+});
+
+describe("order form utils", () => {
+  it("adds up the items, a missing price as nothing", () => {
+    expect(
+      itemsTotal([
+        { name: "Serum", group: null, quantity: 2, unitPrice: 150_000 },
+        { name: "Tư vấn", group: null, quantity: 1, unitPrice: null },
+      ]),
+    ).toBe(300_000);
+  });
+
+  it("changes the day or the time without touching the other", () => {
+    const at = new Date(2026, 11, 20, 14, 5);
+
+    expect(timeOf(at)).toBe("14:05");
+    expect(withTime(at, "09:30")).toEqual(new Date(2026, 11, 20, 9, 30));
+    expect(withDay(at, new Date(2026, 11, 1))).toEqual(
+      new Date(2026, 11, 1, 14, 5),
+    );
   });
 });

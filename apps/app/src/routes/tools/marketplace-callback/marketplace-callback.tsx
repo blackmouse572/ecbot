@@ -1,13 +1,15 @@
 import { useCompleteInstall, useEnableToolOnChatbot } from "@/hooks/api/tools";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
-import { installAgent, rememberInstallAgent } from "@/utils/origin-agent";
+import {
+  installAgent,
+  rememberInstallAgent,
+  COMPOSIO_RETURN_TO_KEY,
+} from "@/utils/origin-agent";
 import { Button, Container, Heading, Text, toast } from "@medusajs/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
-
-const PENDING_RETURN_TO_KEY = "composio-return-to";
 
 type CallbackState =
   | { kind: "idle" }
@@ -25,6 +27,11 @@ export const MarketplaceCallback = () => {
   const { completeInstall } = useCompleteInstall(workspaceSlug);
   // The agent the install was started from, if any: the new tool goes on it.
   const [agentId] = useState(installAgent);
+  // Read once, then cleared below whatever the outcome, so a failed or
+  // abandoned install never sends a later one here. Retries keep it.
+  const [returnTo] = useState(() =>
+    sessionStorage.getItem(COMPOSIO_RETURN_TO_KEY),
+  );
   const { enableToolOnChatbot } = useEnableToolOnChatbot(
     workspaceSlug,
     agentId ?? "",
@@ -63,8 +70,6 @@ export const MarketplaceCallback = () => {
           toast.error(t("tools.create.attachError")),
         );
       }
-      const returnTo = sessionStorage.getItem(PENDING_RETURN_TO_KEY);
-      sessionStorage.removeItem(PENDING_RETURN_TO_KEY);
       toast.success(t("tools.marketplace.installSuccessToast"));
       setState({ kind: "success" });
       if (returnTo) {
@@ -96,6 +101,7 @@ export const MarketplaceCallback = () => {
     connectedAccountId,
     querySessionId,
     navigate,
+    returnTo,
     t,
     workspaceSlug,
   ]);
@@ -103,6 +109,7 @@ export const MarketplaceCallback = () => {
   useEffect(() => {
     if (hasRunRef.current) return;
     hasRunRef.current = true;
+    sessionStorage.removeItem(COMPOSIO_RETURN_TO_KEY);
     void run();
   }, [run]);
 

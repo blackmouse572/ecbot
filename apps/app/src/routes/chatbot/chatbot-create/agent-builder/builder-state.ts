@@ -11,6 +11,7 @@ import {
   type BusinessTypeId,
   type Question,
   type QuestionGroup,
+  type QuestionOptions,
 } from "@repo/agent-blueprint";
 import type { AccountGetDetailResponseDto } from "@repo/client";
 
@@ -47,6 +48,8 @@ export type BuilderState = {
   // derived synchronously right after a link/unlink, without waiting on a
   // query refetch.
   linkedAccounts: LinkedAccountRef[];
+  // Quản lý đơn hàng trong Ecbot: off leaves out who closes an order.
+  ordersEnabled: boolean;
 };
 
 export type BuilderAction =
@@ -78,7 +81,8 @@ export type BuilderAction =
   | { type: "recommended"; added: number }
   | { type: "uses"; uses: string }
   | { type: "accountsLinked"; accounts: LinkedAccountRef[] }
-  | { type: "accountsUnlinked"; ids: string[] };
+  | { type: "accountsUnlinked"; ids: string[] }
+  | { type: "ordersEnabled"; enabled: boolean };
 
 export type Step = { group: QuestionGroup; question: Question };
 
@@ -96,23 +100,29 @@ export const initialBuilderState: BuilderState = {
   recommended: null,
   uses: null,
   linkedAccounts: [],
+  ordersEnabled: true,
 };
 
 /** A new agent asks every question, with its channel turn last; reopening one uses the catalog order. */
 export function questionGroups(
   profile: AgentProfile,
   catalogOrder = false,
+  options: QuestionOptions = {},
 ): QuestionGroup[] {
   return catalogOrder
-    ? buildQuestionGroups(profile)
-    : newAgentQuestionGroups(profile);
+    ? buildQuestionGroups(profile, options)
+    : newAgentQuestionGroups(profile, options);
 }
 
 export const usesCatalogOrder = (state: BuilderState) =>
   state.source === "hydrate";
 
-export function steps(profile: AgentProfile, catalogOrder = false): Step[] {
-  return questionGroups(profile, catalogOrder).flatMap((group) =>
+export function steps(
+  profile: AgentProfile,
+  catalogOrder = false,
+  options: QuestionOptions = {},
+): Step[] {
+  return questionGroups(profile, catalogOrder, options).flatMap((group) =>
     group.questions.map((question) => ({ group, question })),
   );
 }
@@ -136,7 +146,7 @@ export function minutesLeft({
 
 export function currentStep(state: BuilderState): Step | null {
   if (!state.profile) return null;
-  const all = steps(state.profile, usesCatalogOrder(state));
+  const all = steps(state.profile, usesCatalogOrder(state), state);
   if (state.editing)
     return all.find((s) => s.question.id === state.editing) ?? null;
   return all.find((s) => !state.answered.includes(s.question.id)) ?? null;
@@ -151,8 +161,11 @@ export function isDraftReady(state: BuilderState): boolean {
 
 /** The question after which the builder asks whether to activate: the last
  * one a new agent is asked. */
-export function activationAnchor(profile: AgentProfile): string {
-  return steps(profile).at(-1)!.question.id;
+export function activationAnchor(
+  profile: AgentProfile,
+  options: QuestionOptions = {},
+): string {
+  return steps(profile, false, options).at(-1)!.question.id;
 }
 
 /** Whether the ask to activate shows in the thread. Not for a reopened
@@ -162,8 +175,9 @@ export function asksActivation(state: BuilderState): boolean {
     return false;
   // Every question answered, since a description can answer the last one first (#256).
   return (
-    steps(state.profile).every((s) => state.answered.includes(s.question.id)) &&
-    state.editing !== activationAnchor(state.profile)
+    steps(state.profile, false, state).every((s) =>
+      state.answered.includes(s.question.id),
+    ) && state.editing !== activationAnchor(state.profile, state)
   );
 }
 
@@ -231,6 +245,7 @@ export function builderReducer(
           : profile;
       return {
         ...initialBuilderState,
+        ordersEnabled: state.ordersEnabled,
         // Preserve an existing draft's id (and its linked accounts):
         // choosing a template (or a new description) after `restart`
         // updates that draft instead of creating a second one.
@@ -252,6 +267,7 @@ export function builderReducer(
     case "hydrate":
       return {
         ...initialBuilderState,
+        ordersEnabled: state.ordersEnabled,
         profile: action.profile,
         source: "hydrate",
         chatbotId: action.chatbotId,
@@ -336,6 +352,7 @@ export function builderReducer(
       // second one.
       return {
         ...initialBuilderState,
+        ordersEnabled: state.ordersEnabled,
         chatbotId: state.chatbotId,
         linkedAccounts: state.linkedAccounts,
       };
@@ -357,6 +374,8 @@ export function builderReducer(
         linkedAccounts: [...state.linkedAccounts, ...additions],
       };
     }
+    case "ordersEnabled":
+      return { ...state, ordersEnabled: action.enabled };
     case "accountsUnlinked":
       return {
         ...state,

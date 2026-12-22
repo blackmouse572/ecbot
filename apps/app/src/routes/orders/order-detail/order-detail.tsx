@@ -8,7 +8,8 @@ import { useDate } from "@/hooks/use-date";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { readApiError } from "@/libs/api-error";
 import { ROUTES } from "@/routes/constants";
-import { ChatBubbleLeftRight, CheckMini } from "@medusajs/icons";
+import { ChatBubbleLeftRight, CheckMini, PencilSquare } from "@medusajs/icons";
+import { useAbility } from "@repo/auth";
 import {
   Button,
   Heading,
@@ -93,6 +94,7 @@ const OrderBody: FC<{ order: OrderGetResponseDto }> = ({ order }) => {
     formatMoney(amount, order.currency, i18n.language);
   // Ecbot's guess keeps the customer's words in the note.
   const isGuess = order.source === "CHAT" && order.status === "PENDING";
+  const canUpdate = useAbility().can("update", "ORDER");
 
   return (
     <>
@@ -189,7 +191,9 @@ const OrderBody: FC<{ order: OrderGetResponseDto }> = ({ order }) => {
 
         {order.status === "CONFIRMED" && <DeliveredSwitch order={order} />}
       </RouteDrawer.Body>
-      {order.status !== "CANCELLED" && <OrderFooter order={order} />}
+      {order.status !== "CANCELLED" && canUpdate && (
+        <OrderFooter order={order} />
+      )}
     </>
   );
 };
@@ -276,6 +280,7 @@ const DeliveredSwitch: FC<{ order: OrderGetResponseDto }> = ({ order }) => {
 
 const OrderFooter: FC<{ order: OrderGetResponseDto }> = ({ order }) => {
   const { t } = useTranslation();
+  const location = useLocation();
   const { handleSuccess } = useRouteModal();
   const { confirm, cancel, isGuess, isConfirming, isCancelling } =
     useOrderActions(order);
@@ -298,17 +303,25 @@ const OrderFooter: FC<{ order: OrderGetResponseDto }> = ({ order }) => {
             ? t("orders.actions.notIt")
             : t("orders.actions.cancelOrder")}
         </Button>
-        {order.status === "PENDING" && (
-          <Button
-            size="small"
-            onClick={after(confirm)}
-            isLoading={isConfirming}
-            disabled={isCancelling}
-          >
-            <CheckMini />
-            {t("orders.actions.confirm")}
+        <div className="flex items-center gap-x-2">
+          <Button size="small" variant="secondary" asChild>
+            <Link to={`edit${location.search}`}>
+              <PencilSquare />
+              {t("orders.actions.edit")}
+            </Link>
           </Button>
-        )}
+          {order.status === "PENDING" && (
+            <Button
+              size="small"
+              onClick={after(confirm)}
+              isLoading={isConfirming}
+              disabled={isCancelling}
+            >
+              <CheckMini />
+              {t("orders.actions.confirm")}
+            </Button>
+          )}
+        </div>
       </div>
     </RouteDrawer.Footer>
   );

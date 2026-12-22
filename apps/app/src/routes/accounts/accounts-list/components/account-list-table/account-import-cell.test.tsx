@@ -54,4 +54,12 @@ describe("AccountImportCell", () => {
     });
     expect(screen.getByText("Waiting for agent")).toBeInTheDocument();
   });
+
+  it("labels an import waiting for the workspace's other import to end", () => {
+    renderCell({
+      type: "FACEBOOK_PAGE",
+      historyImport: { ...running, status: "QUEUED", total: 40 },
+    });
+    expect(screen.getByText("Waiting its turn")).toBeInTheDocument();
+  });
 });

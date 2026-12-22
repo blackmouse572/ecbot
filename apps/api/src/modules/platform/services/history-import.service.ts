@@ -15,8 +15,11 @@ import {
 } from '@nestjs/common';
 import {
     GRAPH_RATE_LIMIT_ERROR_CODES,
+    ENUM_HISTORY_IMPORT_PROCESS,
     HISTORY_IMPORT_CHUNK_SIZE,
     HISTORY_IMPORT_MAX_FAILURES,
+    HISTORY_IMPORT_QUEUE,
+    HISTORY_IMPORT_QUEUED_POLL_MS,
     HISTORY_IMPORT_RATE_LIMIT_DELAY_MS,
     HISTORY_IMPORT_RETRY_DELAY_MS,
     HISTORY_IMPORT_WAIT_FAST_FOR_MS,
@@ -24,10 +27,6 @@ import {
     HISTORY_IMPORT_WAIT_POLL_MS,
     HISTORY_IMPORT_WAIT_SLOW_POLL_MS,
 } from '../constants/history-import.constant';
-import {
-    ENUM_INBOUND_EVENT_PROCESS,
-    INBOUND_EVENT_QUEUE,
-} from '../constants/inbound-event.constant';
 import { PlatformAdapter } from '../adapters/platform-adapter.base';
 import { MessageProcessorService } from './message-processor.service';
 import { PlatformAdapterRegistry } from './platform-adapter.registry';
@@ -37,6 +36,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** Still going: a new import may not replace it. */
 const ACTIVE_STATUSES = new Set([
     ENUM_ACCOUNT_HISTORY_IMPORT_STATUS.WAITING_AGENT,
+    ENUM_ACCOUNT_HISTORY_IMPORT_STATUS.QUEUED,
     ENUM_ACCOUNT_HISTORY_IMPORT_STATUS.RUNNING,
     ENUM_ACCOUNT_HISTORY_IMPORT_STATUS.PAUSED,
 ]);
@@ -48,8 +48,10 @@ type HistoryAdapter = PlatformAdapter &
 
 /**
  * Imports a channel's old conversations, chosen when it is connected. Runs as
- * a chain of Cloud Tasks on the inbound-event queue, one chunk of
- * conversations each, with its progress on AccountHistoryImportEntity.
+ * a chain of Cloud Tasks on its own history-import queue, one chunk of
+ * conversations each, with its progress on AccountHistoryImportEntity. A
+ * workspace imports one channel at a time: the others wait as QUEUED, so
+ * connecting many Pages at once cannot flood Redis and Postgres.
  *
  * Every message goes through MessageProcessorService as replayed history
  * (ADR-0009): stored, dated by when it was said, never answered. Nothing is
@@ -165,9 +167,16 @@ export class HistoryImportService {
             return;
         }
 
-        if (job.status !== ENUM_ACCOUNT_HISTORY_IMPORT_STATUS.RUNNING) {
-            job.status = ENUM_ACCOUNT_HISTORY_IMPORT_STATUS.RUNNING;
-            job.startedAt ??= new Date();
+        // Every chunk asks for the workspace's slot, not only the first: an
+        // import whose task arrives late (paused, retried) may have lost its
+        // slot to another channel after the stale window, and then it queues.
+        const claimed = await this.repository.claimWorkspaceSlot(
+            job,
+            chatbot.workspace.id
+        );
+        if (!claimed) {
+            await this.schedule(job.id, HISTORY_IMPORT_QUEUED_POLL_MS);
+            return;
         }
 
         try {
@@ -352,8 +361,8 @@ export class HistoryImportService {
             return;
         }
         await this.cloudTasks.enqueue(
-            INBOUND_EVENT_QUEUE,
-            ENUM_INBOUND_EVENT_PROCESS.HISTORY_IMPORT,
+            HISTORY_IMPORT_QUEUE,
+            ENUM_HISTORY_IMPORT_PROCESS.RUN_CHUNK,
             { historyImportId: id },
             delayMs > 0 ? { scheduleTime: new Date(Date.now() + delayMs) } : {}
         );

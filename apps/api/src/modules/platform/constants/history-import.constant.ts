@@ -1,3 +1,16 @@
+/**
+ * The queue a channel's import runs on, also its callback route
+ * (`/api/v1/system/tasks/history-import`). Its own queue, with a low dispatch
+ * cap, so an import never competes with live customer messages on
+ * `inbound-event`.
+ */
+export const HISTORY_IMPORT_QUEUE = 'history-import';
+
+export enum ENUM_HISTORY_IMPORT_PROCESS {
+    /** One chunk of a channel's old-message import (AccountHistoryImport). */
+    RUN_CHUNK = 'run-chunk',
+}
+
 /** How far back a shop may import, in days. */
 export const HISTORY_IMPORT_DAY_OPTIONS = [30, 90, 180] as const;
 
@@ -14,6 +27,12 @@ export const HISTORY_IMPORT_WAIT_SLOW_POLL_MS = 15 * 60 * 1000;
 export const HISTORY_IMPORT_WAIT_FAST_FOR_MS = 60 * 60 * 1000;
 /** ...and stop looking after three days: the import stays waiting. */
 export const HISTORY_IMPORT_WAIT_GIVE_UP_MS = 3 * 24 * 60 * 60 * 1000;
+
+/**
+ * While another channel of the workspace is importing, look again this often.
+ * A queued import never gives up: it starts when the one ahead of it ends.
+ */
+export const HISTORY_IMPORT_QUEUED_POLL_MS = 2 * 60 * 1000;
 
 /** When the platform says slow down, try again after this long. */
 export const HISTORY_IMPORT_RATE_LIMIT_DELAY_MS = 15 * 60 * 1000;

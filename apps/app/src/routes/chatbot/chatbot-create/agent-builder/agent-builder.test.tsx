@@ -103,6 +103,9 @@ vi.mock("@/hooks/api", () => ({
     isPending: false,
   }),
 }));
+vi.mock("@/hooks/api/orders", () => ({
+  useOrderSettings: () => ({ enabled: true }),
+}));
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "ws" }),
 }));
