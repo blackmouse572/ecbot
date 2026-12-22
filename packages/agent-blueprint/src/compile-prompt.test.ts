@@ -444,6 +444,32 @@ describe("compilePrompt", () => {
     );
   });
 
+  it("saves an order no tool places, then hands it over or closes it as the owner chose", () => {
+    const base = {
+      ...sample("ecommerce", "en"),
+      goals: ["take_orders" as const],
+    };
+    const before = compilePrompt(base);
+    expect(before).not.toContain("save_order");
+
+    const handoff = compilePrompt({ ...base, closeOrders: "handoff" });
+    expect(handoff).toContain(
+      "the order is not placed yet: save it with save_order if you have it, then hand the conversation to a person",
+    );
+    expect(handoff.match(/If no order tool is connected/g)).toHaveLength(1);
+
+    const self = compilePrompt({ ...base, closeOrders: "self" });
+    expect(self).toContain(
+      "When save_order says the order is confirmed, tell the customer the order is received and give them its code",
+    );
+    expect(self).toContain("or you have no save_order tool");
+    expect(self).not.toContain("Without an order tool, never say");
+    // The tool-placed step stays ahead of it.
+    expect(
+      self.indexOf("After the order tool confirms the order"),
+    ).toBeLessThan(self.indexOf("save_order"));
+  });
+
   it("leaves the placed-order step out when the agent takes no orders", () => {
     const out = compilePrompt({
       ...sample("ecommerce", "en"),

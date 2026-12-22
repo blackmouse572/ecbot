@@ -1,3 +1,4 @@
+import { useOrderSettings } from "@/hooks/api/orders";
 import { useWorkspace } from "@/hooks/api/workspace";
 import {
   AcademicCap,
@@ -10,7 +11,6 @@ import {
   SquaresPlus,
   Users,
 } from "@medusajs/icons";
-import { Badge } from "@medusajs/ui";
 import type { INavItem } from "@repo/ui/layout";
 import { useTranslation } from "react-i18next";
 
@@ -19,6 +19,7 @@ import { ROUTES } from "@/routes";
 import { enterpriseNavItems } from "@/routes/enterprise.nav";
 import { BlockedAccountsBadge } from "./blocked-accounts-badge";
 import { PausedConversationsBadge } from "./paused-conversations-badge";
+import { PendingOrdersBadge } from "./pending-orders-badge";
 import { PendingSuggestionsBadge } from "./pending-suggestions-badge";
 import { ToolsAttentionBadge } from "./tools-attention-badge";
 
@@ -27,6 +28,7 @@ export const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
   const { t } = useTranslation();
   const { workspace } = useWorkspace();
   const baseUrl = `/${workspace?.slug}`;
+  const { enabled: ordersEnabled } = useOrderSettings(workspace?.slug ?? "");
 
   return [
     {
@@ -64,20 +66,38 @@ export const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
         },
       ],
     },
-    {
-      label: t("orders.groups.title"),
-      to: `${baseUrl}/${ROUTES.ProductGroups}`,
-      icon: <ShoppingBag />,
-      ability: {
-        action: "read",
-        subject: "ORDER",
-      },
-      badge: (
-        <Badge size="2xsmall" color="blue">
-          {t("app.nav.marketing.new")}
-        </Badge>
-      ),
-    },
+    // "Quản lý đơn hàng trong Ecbot" off: no Đơn hàng page, Nhóm hàng
+    // stands alone for the repurchase reminders.
+    ordersEnabled
+      ? {
+          label: t("orders.title"),
+          to: `${baseUrl}/${ROUTES.Orders}`,
+          icon: <ShoppingBag />,
+          ability: {
+            action: "read",
+            subject: "ORDER",
+          },
+          badge: <PendingOrdersBadge />,
+          items: [
+            {
+              label: t("orders.groups.title"),
+              to: `${baseUrl}/${ROUTES.ProductGroups}`,
+              ability: {
+                action: "read",
+                subject: "ORDER",
+              },
+            },
+          ],
+        }
+      : {
+          label: t("orders.groups.title"),
+          to: `${baseUrl}/${ROUTES.ProductGroups}`,
+          icon: <ShoppingBag />,
+          ability: {
+            action: "read",
+            subject: "ORDER",
+          },
+        },
     {
       label: t("conversations.title"),
       to: `${baseUrl}/${ROUTES.Conversations}`,

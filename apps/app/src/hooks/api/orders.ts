@@ -5,7 +5,9 @@ import {
   orderWorkspaceControllerGetV1,
   orderWorkspaceControllerImportV1,
   orderWorkspaceControllerListV1,
+  orderWorkspaceControllerSettingsV1,
   orderWorkspaceControllerSummaryV1,
+  orderWorkspaceControllerUpdateSettingsV1,
   orderWorkspaceControllerUpdateV1,
   type OrderCreateRequestDto,
   type OrderGetResponseDto,
@@ -13,6 +15,8 @@ import {
   type OrderImportRowRequestDto,
   type OrderItemGetResponseDto,
   type OrderItemRequestDto,
+  type OrderSettingsGetResponseDto,
+  type OrderSettingsUpdateRequestDto,
   type OrderSummaryResponseDto,
   type OrderUpdateRequestDto,
   type OrderWorkspaceControllerListV1Data,
@@ -24,6 +28,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { customerQueryKeys } from "./customers";
+import { navCountQueryKeys } from "./nav-counts";
 import { orderQueryKeys, productGroupQueryKeys } from "./order-query-keys";
 
 export type {
@@ -33,6 +38,8 @@ export type {
   OrderImportRowRequestDto,
   OrderItemGetResponseDto,
   OrderItemRequestDto,
+  OrderSettingsGetResponseDto,
+  OrderSettingsUpdateRequestDto,
   OrderSummaryResponseDto,
   OrderUpdateRequestDto,
 };
@@ -93,6 +100,46 @@ export const useOrder = (workspace: string, id: string) => {
 };
 
 /**
+ * "Quản lý đơn hàng trong Ecbot": off hides the Đơn hàng page. Read as on
+ * until it loads, like the API's default.
+ */
+const orderSettingsKeys = [...orderQueryKeys.all, "settings"] as const;
+
+const orderSettingsKey = (workspace: string) =>
+  [...orderSettingsKeys, workspace] as const;
+
+export const useOrderSettings = (workspace: string) => {
+  const { data, ...rest } = useQuery({
+    queryKey: orderSettingsKey(workspace),
+    queryFn: () =>
+      orderWorkspaceControllerSettingsV1({ path: { workspace } }).then(
+        (res) => res.data.data,
+      ),
+    enabled: !!workspace,
+    staleTime: 5 * 60_000,
+  });
+
+  return { ...rest, settings: data, enabled: data?.enabled ?? true };
+};
+
+/** Saves the switch or the code prefix; the nav and the page follow at once. */
+export const useUpdateOrderSettings = (workspace: string) => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: OrderSettingsUpdateRequestDto) =>
+      orderWorkspaceControllerUpdateSettingsV1({
+        path: { workspace },
+        body,
+      }).then((res) => res.data.data),
+    onSuccess: (data) => {
+      queryClient.setQueryData(orderSettingsKey(workspace), data);
+      queryClient.invalidateQueries({ queryKey: navCountQueryKeys.all });
+    },
+  });
+};
+
+/**
  * A customer's confirmed orders added up. Keyed under the lists, so every
  * order change refreshes it.
  */
@@ -113,13 +160,19 @@ export const useCustomerOrderSummary = (
   return { ...rest, summary: data };
 };
 
-/** A confirmed or cancelled order changes the learned cycles, so groups refresh too. */
+/**
+ * A confirmed or cancelled order changes the learned cycles, so groups
+ * refresh too, and the sidebar's Chờ chốt count. A new order may take a
+ * code, so the settings' next code refreshes too.
+ */
 const useInvalidateOrders = () => {
   const queryClient = useQueryClient();
 
   return (id?: string) => {
     queryClient.invalidateQueries({ queryKey: orderQueryKeys.lists() });
     queryClient.invalidateQueries({ queryKey: productGroupQueryKeys.all });
+    queryClient.invalidateQueries({ queryKey: navCountQueryKeys.all });
+    queryClient.invalidateQueries({ queryKey: orderSettingsKeys });
 
     if (id) {
       queryClient.invalidateQueries({ queryKey: orderQueryKeys.detail(id) });
@@ -229,6 +282,7 @@ export const useImportOrders = (workspace: string) => {
       queryClient.invalidateQueries({ queryKey: orderQueryKeys.lists() });
       queryClient.invalidateQueries({ queryKey: productGroupQueryKeys.all });
       queryClient.invalidateQueries({ queryKey: customerQueryKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: orderSettingsKeys });
     },
   });
 };

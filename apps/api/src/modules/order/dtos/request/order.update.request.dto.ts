@@ -4,6 +4,7 @@ import {
     ArrayMaxSize,
     IsArray,
     IsDateString,
+    IsEnum,
     IsInt,
     IsOptional,
     IsString,
@@ -11,6 +12,7 @@ import {
     Min,
     ValidateNested,
 } from 'class-validator';
+import { ENUM_ORDER_DELIVERY_STATUS } from '../../enums/order.enum';
 import { OrderItemRequestDto } from './order-item.request.dto';
 
 export class OrderUpdateRequestDto {
@@ -48,4 +50,21 @@ export class OrderUpdateRequestDto {
     @MaxLength(2000)
     @ApiProperty({ type: String, required: false, nullable: true })
     note?: string | null;
+
+    @IsOptional()
+    @IsString()
+    @MaxLength(32)
+    @ApiProperty({ type: String, required: false, nullable: true })
+    phone?: string | null;
+
+    @IsOptional()
+    @IsString()
+    @MaxLength(500)
+    @ApiProperty({ type: String, required: false, nullable: true })
+    address?: string | null;
+
+    @IsOptional()
+    @IsEnum(ENUM_ORDER_DELIVERY_STATUS)
+    @ApiProperty({ enum: ENUM_ORDER_DELIVERY_STATUS, required: false })
+    deliveryStatus?: ENUM_ORDER_DELIVERY_STATUS;
 }

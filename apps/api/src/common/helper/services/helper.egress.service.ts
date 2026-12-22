@@ -159,9 +159,14 @@ export class HelperEgressService implements IHelperEgressService {
     async fetch(
         url: string | URL,
         init: RequestInit = {},
-        options: { maxBytes?: number } = {}
+        options: { maxBytes?: number; followRedirects?: boolean } = {}
     ): Promise<Response> {
-        const res = await this.guardedFetch(new URL(url), init, 0);
+        const res = await this.guardedFetch(
+            new URL(url),
+            init,
+            0,
+            options.followRedirects ?? true
+        );
         return capResponseSize(
             res,
             options.maxBytes ?? this.maxResponseBytes()
@@ -177,7 +182,8 @@ export class HelperEgressService implements IHelperEgressService {
     private async guardedFetch(
         url: URL,
         init: RequestInit,
-        redirectCount: number
+        redirectCount: number,
+        followRedirects: boolean
     ): Promise<Response> {
         this.assertAllowedScheme(url);
         this.assertAllowedHost(url);
@@ -191,7 +197,7 @@ export class HelperEgressService implements IHelperEgressService {
         } as RequestInit);
 
         const location = res.headers.get('location');
-        if (REDIRECT_STATUSES.has(res.status) && location) {
+        if (followRedirects && REDIRECT_STATUSES.has(res.status) && location) {
             if (redirectCount >= MAX_REDIRECTS) {
                 throw new EgressBlockedError(
                     'Egress blocked: too many redirects'
@@ -209,7 +215,12 @@ export class HelperEgressService implements IHelperEgressService {
                 body: nextMethod === 'GET' ? undefined : init.body,
                 headers: stripHeaders(headers, crossOrigin),
             };
-            return this.guardedFetch(nextUrl, nextInit, redirectCount + 1);
+            return this.guardedFetch(
+                nextUrl,
+                nextInit,
+                redirectCount + 1,
+                followRedirects
+            );
         }
 
         return res;

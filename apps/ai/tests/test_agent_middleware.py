@@ -474,3 +474,45 @@ async def test_each_turn_records_its_own_calls(monkeypatch):
     await _run_turn(agent, next_turn, "Gắn tag lại giúp em nha.")
 
     assert executed == ["VIP", "VIP"]
+
+
+# ── Orders: save_order ───────────────────────────────────────────────────────
+
+
+async def _model_overrides(monkeypatch, *, orders_enabled, goals=("take_orders",)):
+    monkeypatch.setattr(mw, "build_chat_model", lambda **kw: MagicMock())
+    monkeypatch.setattr(mw, "_with_sticky_session", lambda model, _conversation_id: model)
+    monkeypatch.setattr(mw, "_with_provider_routing", lambda model, _sort: model)
+    monkeypatch.setattr(mw, "render_system_prompt", lambda chatbot, **kw: f"orders={kw.get('orders')}")
+    chatbot = MagicMock()
+    chatbot.agent_profile = {"goals": list(goals)}
+    ctx = AgentRequestContext(chatbot=chatbot, chatbot_id="x", orders_enabled=orders_enabled)
+    request = _CapturingRequest(ctx)
+    request.tools = [
+        StructuredTool.from_function(func=lambda: "", name="save_order", description="d"),
+        StructuredTool.from_function(func=lambda: "", name="apply_customer_tag", description="d"),
+    ]
+
+    async def _handler(req):
+        return req
+
+    await ChatbotConfigMiddleware().awrap_model_call(request, _handler)
+    return request.overrides
+
+
+async def test_orders_off_drops_save_order(monkeypatch):
+    overrides = await _model_overrides(monkeypatch, orders_enabled=False)
+    assert [t.name for t in overrides["tools"]] == ["apply_customer_tag"]
+    assert overrides["system_prompt"] == "orders=False"
+
+
+async def test_orders_on_keeps_save_order_for_an_agent_that_takes_orders(monkeypatch):
+    overrides = await _model_overrides(monkeypatch, orders_enabled=True)
+    assert [t.name for t in overrides["tools"]] == ["save_order", "apply_customer_tag"]
+    assert overrides["system_prompt"] == "orders=True"
+
+
+async def test_an_agent_that_takes_no_orders_gets_no_save_order(monkeypatch):
+    overrides = await _model_overrides(monkeypatch, orders_enabled=True, goals=("answer_questions",))
+    assert [t.name for t in overrides["tools"]] == ["apply_customer_tag"]
+    assert overrides["system_prompt"] == "orders=False"

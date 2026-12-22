@@ -45,6 +45,7 @@ export const _DataTable = <TData,>({
   noHeader = false,
   layout = "fit",
   renderCard,
+  renderGroupHeader,
   noRecords: noRecordsProps = {},
 }: DataTableProps<TData>) => {
   if (isLoading) {
@@ -108,6 +109,7 @@ export const _DataTable = <TData,>({
         noHeader={noHeader}
         layout={layout}
         renderCard={renderCard}
+        renderGroupHeader={renderGroupHeader}
       />
     </div>
   );

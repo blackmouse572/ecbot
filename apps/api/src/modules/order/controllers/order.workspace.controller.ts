@@ -32,7 +32,9 @@ import {
 import { ApiTags } from '@nestjs/swagger';
 import {
     PaginationQuery,
+    PaginationQueryFilterDate,
     PaginationQueryFilterEqual,
+    PaginationQueryFilterInBoolean,
     PaginationQueryFilterInEnum,
 } from 'src/common/pagination/decorators/pagination.decorator';
 import { PaginationListDto } from 'src/common/pagination/dtos/pagination.list.dto';
@@ -50,6 +52,7 @@ import {
 import { ORDER_PARAM } from '../constants/order.doc.constant';
 import {
     ORDER_DEFAULT_AVAILABLE_ORDER_BY,
+    ORDER_DEFAULT_DELIVERY_STATUS,
     ORDER_DEFAULT_AVAILABLE_SEARCH,
     ORDER_DEFAULT_SOURCE,
     ORDER_DEFAULT_STATUS,
@@ -62,18 +65,27 @@ import {
     OrderWorkspaceSummaryDoc,
     OrderWorkspaceImportDoc,
     OrderWorkspaceListDoc,
+    OrderWorkspaceSettingsGetDoc,
+    OrderWorkspaceSettingsUpdateDoc,
     OrderWorkspaceUpdateDoc,
 } from '../docs/order.workspace.doc';
 import { OrderImportRequestDto } from '../dtos/request/order-import.request.dto';
+import { OrderSettingsUpdateRequestDto } from '../dtos/request/order-settings.update.request.dto';
 import { OrderCreateRequestDto } from '../dtos/request/order.create.request.dto';
 import { OrderUpdateRequestDto } from '../dtos/request/order.update.request.dto';
 import { OrderImportResponseDto } from '../dtos/response/order-import.response.dto';
+import { OrderSettingsGetResponseDto } from '../dtos/response/order-settings.get.response.dto';
 import { OrderSummaryRequestDto } from '../dtos/request/order.summary.request.dto';
 import { OrderGetResponseDto } from '../dtos/response/order.get.response.dto';
 import { OrderSummaryResponseDto } from '../dtos/response/order.summary.response.dto';
-import { ENUM_ORDER_SOURCE, ENUM_ORDER_STATUS } from '../enums/order.enum';
+import {
+    ENUM_ORDER_DELIVERY_STATUS,
+    ENUM_ORDER_SOURCE,
+    ENUM_ORDER_STATUS,
+} from '../enums/order.enum';
 import { OrderEntity } from '../repository/entities/order.entity';
 import { OrderImportService } from '../services/order-import.service';
+import { OrderSettingsService } from '../services/order-settings.service';
 import { OrderService } from '../services/order.service';
 
 @ApiTags('modules.workspace.order')
@@ -85,6 +97,7 @@ export class OrderWorkspaceController {
     constructor(
         private readonly orderService: OrderService,
         private readonly orderImportService: OrderImportService,
+        private readonly orderSettingsService: OrderSettingsService,
         private readonly paginationService: PaginationService,
         private readonly activityService: ActivityService
     ) {}
@@ -122,7 +135,17 @@ export class OrderWorkspaceController {
         @PaginationQueryFilterEqual('items.productGroup.id', {
             queryField: 'productGroup',
         })
-        productGroup: Record<string, any>
+        productGroup: Record<string, any>,
+        @PaginationQueryFilterInEnum(
+            'deliveryStatus',
+            ORDER_DEFAULT_DELIVERY_STATUS,
+            ENUM_ORDER_DELIVERY_STATUS
+        )
+        deliveryStatus: Record<string, any>,
+        @PaginationQueryFilterInBoolean('needsReview', [true, false])
+        needsReview: Record<string, any>,
+        @PaginationQueryFilterDate('orderedAt')
+        orderedAt?: Record<string, any>
     ): Promise<IResponsePaging<OrderGetResponseDto>> {
         const find: Record<string, any> = {
             ..._search,
@@ -130,6 +153,9 @@ export class OrderWorkspaceController {
             ...source,
             ...customer,
             ...productGroup,
+            ...deliveryStatus,
+            ...needsReview,
+            ...orderedAt,
         };
         const [orders, total] = await Promise.all([
             this.orderService.findAll(workspace.id, find, {
@@ -168,6 +194,41 @@ export class OrderWorkspaceController {
                 customer
             ),
         };
+    }
+
+    // Declared before /:order, like /summary.
+    @OrderWorkspaceSettingsGetDoc()
+    @Response('order.workspace.settings')
+    @WorkspaceScopedProtected(ORDER_ABILITY_READ)
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Get('/settings')
+    async settings(
+        @WorkspacePayload() workspace: WorkspaceEntity
+    ): Promise<IResponse<OrderSettingsGetResponseDto>> {
+        return { data: await this.orderSettingsService.get(workspace.id) };
+    }
+
+    @OrderWorkspaceSettingsUpdateDoc()
+    @Response('order.workspace.updateSettings')
+    @WorkspaceScopedProtected(ORDER_ABILITY_UPDATE)
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Patch('/settings')
+    async updateSettings(
+        @WorkspacePayload() workspace: WorkspaceEntity,
+        @Body() dto: OrderSettingsUpdateRequestDto,
+        @AuthJwtPayload('user', UserParsePipe) user: UserEntity
+    ): Promise<IResponse<OrderSettingsGetResponseDto>> {
+        const data = await this.orderSettingsService.update(workspace.id, dto);
+        await this.activityService.createByUserWithWorkspace(user, workspace, {
+            action: ENUM_ACTIVITY_ACTION.UPDATE,
+            subject: ENUM_POLICY_SUBJECT.ORDER,
+            metadata: { orderSettings: Object.keys(dto) },
+        });
+        return { data };
     }
 
     @OrderWorkspaceGetDoc()

@@ -17,6 +17,8 @@ import {
   useUpdateChatbot,
 } from "@/hooks/api";
 import { useAgentBuilderSuggest } from "@/hooks/api/agent-builder";
+import { useOrderSettings } from "@/hooks/api/orders";
+import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { useUISound } from "@/modules/sound";
 import { toast } from "@medusajs/ui";
 import {
@@ -88,6 +90,11 @@ export function useAgentBuilder({
   const { t, i18n } = useTranslation();
   const language = i18n.language?.startsWith("vi") ? "vi" : "en";
   const [state, dispatch] = useReducer(builderReducer, initialBuilderState);
+  const { workspaceSlug } = useWorkspaceParams();
+  const { enabled: ordersEnabled } = useOrderSettings(workspaceSlug);
+  useEffect(() => {
+    dispatch({ type: "ordersEnabled", enabled: ordersEnabled });
+  }, [ordersEnabled]);
   const suggest = useAgentBuilderSuggest();
   const create = useCreateChatbot();
   const update = useUpdateChatbot();

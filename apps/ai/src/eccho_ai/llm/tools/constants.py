@@ -20,6 +20,16 @@ FOLLOWUP_TIME_REJECTED = (
     "away, is more than 30 days ahead, or is not a real date. Check the current "
     "time and call again with a later `at`, or ask the customer which time they mean."
 )
+ORDER_NOT_SAVED = (
+    "The order was not saved. The order is not placed: hand the conversation "
+    "to a person as your instructions say for an order no tool places, and "
+    "never tell the customer the order is confirmed."
+)
+ORDER_REJECTED = (
+    "The order was refused as written: it needs 1 to 50 items, each with a "
+    "name, and a shorter phone, address or note. Fix the call and save it "
+    "again; do not hand over or tell the customer about it."
+)
 TAG_NOT_FOUND = (
     "No tag has that name. Call apply_customer_tag again with a name from "
     "validTags, exactly as written; to hand over, pick one marked "

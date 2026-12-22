@@ -9,4 +9,12 @@ export enum ENUM_ORDER_SOURCE {
     CHAT = 'CHAT',
     MANUAL = 'MANUAL',
     IMPORT = 'IMPORT',
+    // The agent's save_order tool ("Bot ghi đơn" / "Bot chốt").
+    BOT = 'BOT',
+}
+
+// Whether the shop has handed a confirmed order over ("Đã giao").
+export enum ENUM_ORDER_DELIVERY_STATUS {
+    NOT_DELIVERED = 'NOT_DELIVERED',
+    DELIVERED = 'DELIVERED',
 }

@@ -312,6 +312,8 @@ services:
       - -initial-queue=projects/eccho-dev/locations/asia-southeast1/queues/history-import
       - -initial-queue=projects/eccho-dev/locations/asia-southeast1/queues/conversation-memory
       - -initial-queue=projects/eccho-dev/locations/asia-southeast1/queues/reply-missed
+      - -initial-queue=projects/eccho-dev/locations/asia-southeast1/queues/integration-event
+      - -initial-queue=projects/eccho-dev/locations/asia-southeast1/queues/integration-delivery
     # Tasks call API_BACKEND_URL. With the API running on the host, that is
     # http://host.docker.internal:8080, which Docker Desktop resolves but
     # Linux does not without this mapping.

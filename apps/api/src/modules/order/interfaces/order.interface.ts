@@ -1,5 +1,9 @@
 import { ORDER_IMPORT_INVALID_REASONS } from '../constants/order.constant';
-import { ENUM_ORDER_SOURCE, ENUM_ORDER_STATUS } from '../enums/order.enum';
+import {
+    ENUM_ORDER_DELIVERY_STATUS,
+    ENUM_ORDER_SOURCE,
+    ENUM_ORDER_STATUS,
+} from '../enums/order.enum';
 
 export interface IOrderItemInput {
     name: string;
@@ -19,6 +23,8 @@ export interface IOrderCreate {
     orderedAt?: Date;
     note?: string;
     conversationId?: string;
+    phone?: string;
+    address?: string;
 }
 
 export interface IOrderUpdate {
@@ -27,6 +33,20 @@ export interface IOrderUpdate {
     total?: number;
     orderedAt?: Date;
     note?: string | null;
+    phone?: string | null;
+    address?: string | null;
+    deliveryStatus?: ENUM_ORDER_DELIVERY_STATUS;
+}
+
+/** A number taken for a generated order code, and the prefix it goes with. */
+export interface IOrderCodeNumber {
+    number: number;
+    prefix: string;
+}
+
+export interface IOrderSettingsUpdate {
+    enabled?: boolean;
+    codePrefix?: string;
 }
 
 export interface IProductGroupInput {
@@ -103,4 +123,21 @@ export interface IOrderToolPurchase {
     summary: string;
     /** When the tool call ran. */
     orderedAt: Date;
+}
+
+/** An order the bot saved from chat (save_order), before any order tool. */
+export interface IOrderBotSave {
+    items: { name: string; quantity: number; unitPrice?: number | null }[];
+    phone?: string;
+    address?: string;
+    note?: string;
+    conversationId?: string;
+    /** The agent closes orders itself ("Agent tự chốt đơn"). */
+    close: boolean;
+    /** The bot was not sure of the items or prices. */
+    unsure?: boolean;
+    /** Code of an order the bot saved earlier in this chat, to replace it. */
+    replaceCode?: string;
+    /** The agent's language, for the team's notification. */
+    language?: string;
 }

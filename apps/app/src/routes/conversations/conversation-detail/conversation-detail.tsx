@@ -39,6 +39,11 @@ import {
   isReactionWindowClosed,
   lastInboundAt,
 } from "./reaction-window";
+import {
+  KAKAO_REPLY_WINDOW_MS,
+  isKakaoPlatform,
+  kakaoReplyWindow,
+} from "./kakao-reply-window";
 import { CustomerSheet } from "./customer-sheet";
 import { useBotToolSync } from "./use-bot-tool-sync";
 import { useConversationSidebar } from "./use-conversation-sidebar";
@@ -85,9 +90,13 @@ export function ConversationDetail() {
   const lastInbound = lastInboundAt(messages);
 
   const now = useNowAt(
-    isMetaPlatform(accountType) && lastInbound !== undefined
-      ? lastInbound + REACTION_WINDOW_MS + 1
-      : undefined,
+    lastInbound === undefined
+      ? undefined
+      : isMetaPlatform(accountType)
+        ? lastInbound + REACTION_WINDOW_MS + 1
+        : isKakaoPlatform(accountType)
+          ? lastInbound + KAKAO_REPLY_WINDOW_MS + 1
+          : undefined,
   );
 
   // A new newest message from the customer. Keyed on the newest id, so
@@ -218,8 +227,11 @@ export function ConversationDetail() {
       { text, attachments, previews: files, replyTo },
       {
         onSuccess: () => playSound("send"),
-        onError: () => {
-          toast.error(t("conversations.errors.sendFailed"));
+        // The API says why when it knows (a closed KakaoTalk reply window).
+        onError: (error) => {
+          toast.error(
+            readApiError(error).message ?? t("conversations.errors.sendFailed"),
+          );
         },
       },
     );
@@ -230,8 +242,11 @@ export function ConversationDetail() {
       { text, retryOfClientNonce: clientNonce },
       {
         onSuccess: () => playSound("send"),
-        onError: () => {
-          toast.error(t("conversations.errors.sendFailed"));
+        // The API says why when it knows (a closed KakaoTalk reply window).
+        onError: (error) => {
+          toast.error(
+            readApiError(error).message ?? t("conversations.errors.sendFailed"),
+          );
         },
       },
     );
@@ -262,11 +277,17 @@ export function ConversationDetail() {
   // The composer locks only when the loaded messages can be trusted: not while
   // loading or after a failed load, and not when the customer's last message
   // may sit on an older, unloaded page. Meta still enforces the rule.
-  const replyWindowClosed =
-    reactionWindowClosed &&
+  const messagesTrusted =
     !isLoadingMessages &&
     !isMessagesError &&
     (lastInbound !== undefined || !hasNextPage);
+  const replyWindowClosed = reactionWindowClosed && messagesTrusted;
+
+  // KakaoTalk: one reply per customer message, within 5 minutes.
+  const kakao =
+    isKakaoPlatform(accountType) && messagesTrusted
+      ? kakaoReplyWindow(messages, now)
+      : undefined;
 
   const threadInner = (
     <>
@@ -311,6 +332,7 @@ export function ConversationDetail() {
         isSending={send.isPending}
         onSubmit={onSend}
         windowClosed={replyWindowClosed}
+        kakao={kakao}
         uploads={conversation.uploads}
         replyTo={replyTarget}
         onCancelReply={() => setReplyToId(undefined)}

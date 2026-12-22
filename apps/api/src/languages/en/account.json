@@ -38,5 +38,7 @@
     "connectLink": "Connect link ready. Open it to sign in on the platform.",
     "startHistoryImport": "Importing old messages. It runs in the background.",
     "batchRestore": "Accounts restored. Their old conversations are not back.",
-    "channelQuota": "Channel quota loaded."
+    "channelQuota": "Channel quota loaded.",
+    "provisionKakao": "KakaoTalk channel created. Paste the skill URL into Kakao i Open Builder to go live.",
+    "kakaoSkill": "KakaoTalk skill URL."
 }

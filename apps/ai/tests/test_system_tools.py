@@ -8,6 +8,7 @@ We patch:
 """
 from __future__ import annotations
 
+from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
@@ -232,10 +233,11 @@ def _stub_api_client_all(monkeypatch, *, post=None, get=None, delete=None):
     return calls
 
 
-def test_thirteen_system_tools_registered():
-    assert len(SYSTEM_TOOLS) == 13
+def test_fourteen_system_tools_registered():
+    assert len(SYSTEM_TOOLS) == 14
     names = {t.name for t in SYSTEM_TOOLS}
     assert {
+        "save_order",
         "schedule_followup",
         "list_pending_followups",
         "cancel_followup",
@@ -719,3 +721,166 @@ async def test_parallel_saving_tools_create_the_customer_once(monkeypatch):
     )
 
     assert ensure_calls == 1
+
+
+# ─── Orders: save_order ──────────────────────────────────────────────────────
+
+
+def _patch_chatbot(monkeypatch, close_orders: str | None = None):
+    profile = {"goals": ["take_orders"], **({"closeOrders": close_orders} if close_orders else {})}
+    monkeypatch.setattr(
+        system_tools_module,
+        "_get_chatbot",
+        lambda: SimpleNamespace(agent_profile=profile, primary_language="vi"),
+    )
+
+
+async def test_save_order_posts_the_order_with_quoted_prices_for_the_conversation(monkeypatch):
+    _patch_runtime(monkeypatch, customer_id="cust-1", session_id=CONV_ID)
+    _patch_chatbot(monkeypatch)
+    calls = _stub_api_client(
+        monkeypatch,
+        response={"data": {"code": "DH-0001", "status": "PENDING", "needsReview": False}},
+    )
+
+    result = await system_tools_module.save_order.ainvoke(
+        {
+            "items": [
+                {"name": "Kem chống nắng SPF50", "quantity": 2, "unit_price": 150000},
+                {"name": "Túi quà"},
+            ],
+            "phone": "0901234567",
+            "address": "12 Lê Lợi, Q1",
+        }
+    )
+
+    assert result == {"saved": True, "code": "DH-0001", "status": "waits_for_staff"}
+    assert calls == [
+        (
+            "/system/customers/cust-1/orders",
+            {
+                "items": [
+                    {"name": "Kem chống nắng SPF50", "quantity": 2, "unitPrice": 150000},
+                    {"name": "Túi quà", "quantity": 1},
+                ],
+                "close": False,
+                "unsure": False,
+                "phone": "0901234567",
+                "address": "12 Lê Lợi, Q1",
+                "language": "vi",
+                "conversationId": CONV_ID,
+            },
+        )
+    ]
+
+
+async def test_save_order_closes_only_when_the_owner_chose_it(monkeypatch):
+    _patch_runtime(monkeypatch, customer_id="cust-1", session_id=CONV_ID)
+    _patch_chatbot(monkeypatch, close_orders="self")
+    calls = _stub_api_client(
+        monkeypatch,
+        response={"data": {"code": "DH-0002", "status": "CONFIRMED", "needsReview": False}},
+    )
+
+    result = await system_tools_module.save_order.ainvoke(
+        {"items": [{"name": "Serum", "unit_price": 250000}], "replace_code": "DH-0001"}
+    )
+
+    assert result == {"saved": True, "code": "DH-0002", "status": "confirmed"}
+    assert calls[0][1]["close"] is True
+    assert calls[0][1]["replaceCode"] == "DH-0001"
+
+
+async def test_save_order_reports_an_order_that_waits_for_a_check(monkeypatch):
+    _patch_runtime(monkeypatch, customer_id="cust-1", session_id=CONV_ID)
+    _patch_chatbot(monkeypatch, close_orders="self")
+    _stub_api_client(
+        monkeypatch,
+        response={"data": {"code": "DH-0003", "status": "PENDING", "needsReview": True}},
+    )
+
+    result = await system_tools_module.save_order.ainvoke(
+        {"items": [{"name": "Gội đầu dưỡng sinh"}], "unsure": True}
+    )
+
+    assert result["status"] == "waits_for_check"
+
+
+async def test_save_order_failure_tells_the_model_the_order_is_not_placed(monkeypatch):
+    _patch_runtime(monkeypatch, customer_id="cust-1")
+    _patch_chatbot(monkeypatch)
+
+    class _Failing:
+        async def post(self, path, json):
+            raise system_tools_module.ApiClientError("boom", status_code=404)
+
+    monkeypatch.setattr(
+        system_tools_module.ApiClient, "get_instance", staticmethod(lambda: _Failing())
+    )
+    result = await system_tools_module.save_order.ainvoke({"items": [{"name": "Serum"}]})
+    assert "not placed" in result["instruction"]
+    assert "never tell the customer the order is confirmed" in result["instruction"]
+
+
+async def test_save_order_creates_the_customer_for_an_anonymous_visitor(monkeypatch):
+    _patch_runtime(monkeypatch, customer_id=None, session_id=CONV_ID)
+    _patch_chatbot(monkeypatch)
+    calls = _stub_api_client_by_path(
+        monkeypatch,
+        {
+            f"/system/conversations/{CONV_ID}/customer": {"customerId": "cust-new"},
+            "/system/customers/cust-new/orders": {"data": {"code": "DH-0004", "status": "PENDING"}},
+        },
+    )
+
+    result = await system_tools_module.save_order.ainvoke({"items": [{"name": "Serum"}]})
+
+    assert result["code"] == "DH-0004"
+    assert calls[1][0] == "/system/customers/cust-new/orders"
+
+
+@pytest.mark.parametrize(
+    ("close_orders", "items", "status"),
+    [
+        ("self", [{"name": "Serum", "unit_price": 250000}], "confirmed"),
+        (None, [{"name": "Serum", "unit_price": 250000}], "waits_for_staff"),
+        ("self", [{"name": "Gội đầu dưỡng sinh"}], "waits_for_check"),
+    ],
+)
+async def test_save_order_in_test_chat_answers_like_a_live_chat_without_saving(
+    monkeypatch, close_orders, items, status
+):
+    _patch_runtime(monkeypatch, customer_id=None, session_id=None)
+    monkeypatch.setattr(system_tools_module, "_is_test_chat", lambda: True)
+    _patch_chatbot(monkeypatch, close_orders=close_orders)
+    calls = _stub_api_client(monkeypatch, response={})
+
+    result = await system_tools_module.save_order.ainvoke({"items": items})
+
+    assert result == {"saved": True, "preview": True, "code": "DH-0000", "status": status}
+    assert calls == []
+
+
+async def test_save_order_refused_body_asks_the_model_to_fix_the_call(monkeypatch):
+    _patch_runtime(monkeypatch, customer_id="cust-1")
+    _patch_chatbot(monkeypatch)
+
+    class _Refusing:
+        async def post(self, path, json):
+            raise system_tools_module.ApiClientError("bad", status_code=400)
+
+    monkeypatch.setattr(
+        system_tools_module.ApiClient, "get_instance", staticmethod(lambda: _Refusing())
+    )
+    result = await system_tools_module.save_order.ainvoke({"items": [{"name": "Serum"}]})
+    assert "Fix the call and save it again" in result["instruction"]
+    assert "do not hand over" in result["instruction"]
+
+
+def test_save_order_schema_mirrors_the_api_bounds():
+    schema = system_tools_module.save_order.args_schema.model_json_schema()
+    props = schema["properties"]
+    assert (props["items"]["minItems"], props["items"]["maxItems"]) == (1, 50)
+    line = schema["$defs"]["OrderLine"]["properties"]["name"]
+    assert (line["minLength"], line["maxLength"]) == (1, 255)
+    assert props["note"]["anyOf"][0]["maxLength"] == 1000

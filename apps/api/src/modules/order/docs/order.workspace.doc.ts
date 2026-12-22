@@ -13,9 +13,11 @@ import {
     OrderDocQueryFilters,
 } from '../constants/order.doc.constant';
 import { OrderImportRequestDto } from '../dtos/request/order-import.request.dto';
+import { OrderSettingsUpdateRequestDto } from '../dtos/request/order-settings.update.request.dto';
 import { OrderCreateRequestDto } from '../dtos/request/order.create.request.dto';
 import { OrderUpdateRequestDto } from '../dtos/request/order.update.request.dto';
 import { OrderImportResponseDto } from '../dtos/response/order-import.response.dto';
+import { OrderSettingsGetResponseDto } from '../dtos/response/order-settings.get.response.dto';
 import { OrderGetResponseDto } from '../dtos/response/order.get.response.dto';
 import { OrderSummaryResponseDto } from '../dtos/response/order.summary.response.dto';
 
@@ -135,5 +137,35 @@ export function OrderWorkspaceImportDoc(): MethodDecorator {
         DocResponse<OrderImportResponseDto>('order.workspace.import', {
             dto: OrderImportResponseDto,
         })
+    );
+}
+
+export function OrderWorkspaceSettingsGetDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({ summary: 'Get how the workspace takes orders' }),
+        DocRequest({ params: [...WorkspaceDocParamsId] }),
+        auth(),
+        DocResponse<OrderSettingsGetResponseDto>('order.workspace.settings', {
+            dto: OrderSettingsGetResponseDto,
+        })
+    );
+}
+
+export function OrderWorkspaceSettingsUpdateDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary:
+                'Turn order management on or off, or change the order code prefix',
+        }),
+        DocRequest({
+            params: [...WorkspaceDocParamsId],
+            dto: OrderSettingsUpdateRequestDto,
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+        }),
+        auth(),
+        DocResponse<OrderSettingsGetResponseDto>(
+            'order.workspace.updateSettings',
+            { dto: OrderSettingsGetResponseDto }
+        )
     );
 }

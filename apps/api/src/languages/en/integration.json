@@ -1,0 +1,23 @@
+{
+    "task": {
+        "processed": "Integration task processed."
+    },
+    "notice": {
+        "credentialInvalid": {
+            "title": "{name} is disconnected",
+            "message": "Telegram rejected this bot's token. Paste a new bot token to keep getting alerts."
+        },
+        "webhookDisabled": {
+            "title": "{name} was turned off",
+            "message": "This webhook failed for 3 days in a row. Check the address, then turn it back on."
+        }
+    },
+    "error": {
+        "webhookNameInvalid": "Enter a name for this webhook.",
+        "webhookUrlInvalid": "The webhook URL must be a valid https:// address.",
+        "webhookEventsInvalid": "Choose at least one event. Platform events are not available for webhooks.",
+        "telegramTokenInvalid": "This bot token is not valid. Copy the full token from BotFather and try again.",
+        "telegramUnreachable": "Could not reach Telegram. Please try again in a moment.",
+        "webhookRejected": "Telegram refused to connect this bot. Please try again."
+    }
+}

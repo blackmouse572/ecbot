@@ -1466,6 +1466,71 @@ export type CustomerMarketingSystemPermissionRequestDto = {
     } | null;
 };
 
+export type OrderItemGetResponseDto = {
+    id: string;
+    name: string;
+    productGroupId?: string | null;
+    productGroupName?: string | null;
+    quantity: number;
+    unitPrice?: number | null;
+};
+
+export type OrderGetResponseDto = {
+    id: string;
+    code: string;
+    customerId: string;
+    customerName?: string | null;
+    customerPhone?: string | null;
+    /**
+     * Minor units
+     */
+    total: number;
+    currency: string;
+    status: 'PENDING' | 'CONFIRMED' | 'CANCELLED';
+    source: 'CHAT' | 'MANUAL' | 'IMPORT' | 'BOT';
+    orderedAt: string;
+    confirmedAt?: string | null;
+    note?: string | null;
+    conversationId?: string | null;
+    phone?: string | null;
+    address?: string | null;
+    deliveryStatus: 'NOT_DELIVERED' | 'DELIVERED';
+    /**
+     * Cần kiểm tra: the bot was unsure or an item had no price
+     */
+    needsReview: boolean;
+    items: Array<OrderItemGetResponseDto>;
+    createdAt: string;
+    updatedAt?: string;
+};
+
+export type OrderSystemSaveItemRequestDto = {
+    name: string;
+    quantity: number;
+    /**
+     * Price of one unit in minor units, as the bot quoted it. Missing: the order needs a check.
+     */
+    unitPrice?: number | null;
+};
+
+export type OrderSystemSaveRequestDto = {
+    items: Array<OrderSystemSaveItemRequestDto>;
+    phone?: string;
+    address?: string;
+    note?: string;
+    conversationId?: string;
+    /**
+     * The agent closes orders itself: a priced, sure order is confirmed.
+     */
+    close: boolean;
+    unsure?: boolean;
+    /**
+     * Code of an order saved earlier in this chat, to replace it
+     */
+    replaceCode?: string;
+    language?: string;
+};
+
 export type FollowupScheduleRequestDto = {
     [key: string]: unknown;
 };
@@ -1588,6 +1653,50 @@ export type MarketingPostTaskDto = {
      * SUGGEST: the workspace
      */
     workspaceId?: string;
+};
+
+export type WorkspaceEventTaskDto = {
+    id: string;
+    type: 'conversation.handoff' | 'customer.tagged' | 'channel.failing' | 'channel.recovered' | 'knowledge.failed' | 'tokens.low' | 'plan.expiring' | 'plan.expired' | 'purchase.needs_confirmation' | 'platform.workspace_created' | 'platform.payment_succeeded' | 'platform.payment_failed' | 'platform.subscription_canceled' | 'platform.waitlist_joined' | 'platform.channel_outage';
+    /**
+     * Null for a platform event
+     */
+    workspaceId: string | null;
+    recipientIds: Array<string>;
+    title: string;
+    message: string;
+    actionUrl?: string;
+    actionText?: string;
+    /**
+     * Ids and enums only
+     */
+    data: {
+        [key: string]: string;
+    };
+    createdAt: string;
+};
+
+export type IntegrationEventTaskDto = {
+    jobName: 'fan-out' | 'deliver';
+    event: WorkspaceEventTaskDto;
+};
+
+export type IntegrationDestinationTaskDto = {
+    kind: 'WEBHOOK' | 'CHAT';
+    /**
+     * WEBHOOK: the integrations row
+     */
+    integrationId?: string;
+    /**
+     * CHAT: the integration_chat_links row
+     */
+    linkId?: string;
+};
+
+export type IntegrationDeliveryTaskDto = {
+    jobName: 'fan-out' | 'deliver';
+    event: WorkspaceEventTaskDto;
+    destination: IntegrationDestinationTaskDto;
 };
 
 export type ClientCredentialMcpWorkspaceResponseDto = {
@@ -2604,7 +2713,7 @@ export type AccountListResponseDto = {
     /**
      * Which platform this channel belongs to
      */
-    type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     /**
      * Workspace that owns the channel
      */
@@ -2712,7 +2821,7 @@ export type AccountGetDetailResponseDto = {
     /**
      * Which platform this channel belongs to
      */
-    type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     /**
      * Workspace that owns the channel
      */
@@ -2763,7 +2872,7 @@ export type AccountCreateRequestDto = {
     /**
      * Which platform this channel belongs to
      */
-    type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     /**
      * Avatar URL of the channel
      */
@@ -2806,7 +2915,7 @@ export type AccountUpdateRequestDto = {
     /**
      * Which platform this channel belongs to
      */
-    type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     /**
      * Avatar URL of the channel
      */
@@ -3962,7 +4071,7 @@ export type CustomerAdminListResponseDto = {
     /**
      * Distinct channel types the customer is reachable on
      */
-    channels: Array<'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT'>;
+    channels: Array<'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL'>;
     tags: Array<CustomerAdminTagResponseDto>;
     createdAt: string;
     updatedAt?: string;
@@ -3970,7 +4079,7 @@ export type CustomerAdminListResponseDto = {
 
 export type CustomerAdminContactPointResponseDto = {
     id: string;
-    platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     /**
      * Name the channel reports for the sender
      */
@@ -3997,7 +4106,7 @@ export type CustomerAdminGetResponseDto = {
     /**
      * Distinct channel types the customer is reachable on
      */
-    channels: Array<'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT'>;
+    channels: Array<'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL'>;
     tags: Array<CustomerAdminTagResponseDto>;
     createdAt: string;
     updatedAt?: string;
@@ -4092,7 +4201,7 @@ export type FollowupAdminListResponseDto = {
     /**
      * Channel the conversation is on
      */
-    channel: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    channel: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     /**
      * Message that triggered scheduling this follow-up
      */
@@ -4634,7 +4743,7 @@ export type AccountLinkSkippedPageResponseDto = {
     externalId: string;
     name: string;
     avatar?: string;
-    type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     /**
      * The workspace that already connected this account, so the dialog can name it
      */
@@ -4717,7 +4826,7 @@ export type AccountLinkResponseDto = {
     /**
      * Which platform this channel belongs to
      */
-    type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     /**
      * Workspace that owns the channel
      */
@@ -4771,6 +4880,24 @@ export type AccountLinkResponseDto = {
 export type AccountLinkRequestDto = {
     code: string;
     platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'ZALO_ACCOUNT' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+};
+
+export type AccountKakaoSkillResponseDto = {
+    /**
+     * Account id
+     */
+    id: string;
+    /**
+     * Skill server URL. It carries a secret, so share it only with Kakao.
+     */
+    skillUrl: string;
+};
+
+export type AccountProvisionKakaoRequestDto = {
+    /**
+     * Name shown for this channel in Ecbot
+     */
+    name: string;
 };
 
 export type ChatbotListResponseDto = {
@@ -6176,7 +6303,7 @@ export type AccountGetResponseDto = {
     /**
      * Which platform this channel belongs to
      */
-    type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     /**
      * Workspace that owns the channel
      */
@@ -6974,7 +7101,7 @@ export type CustomerMarketingFirstSourceResponseDto = {
      * The QR, KOL or other code of the source they used; null when they used the source link itself.
      */
     codeName: string | null;
-    channel: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    channel: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     /**
      * When they first arrived through it.
      */
@@ -7234,7 +7361,7 @@ export type ContactPointGetResponseDto = {
      * Delete by
      */
     deletedBy?: UserMetaResponseDto;
-    platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     externalSenderId: string;
     displaySenderName?: string | null;
     senderAvatar?: string | null;
@@ -7353,7 +7480,7 @@ export type MarketingEventGetResponseDto = {
 };
 
 export type CustomerMarketingFreeWindowResponseDto = {
-    channel: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    channel: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     /**
      * The customer's last message on it.
      */
@@ -7490,7 +7617,7 @@ export type CustomerMergeSuggestionConfirmRequestDto = {
 export type TrackedLinkAccountResponseDto = {
     id: string;
     name: string;
-    type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
 };
 
 export type TrackedLinkStatsResponseDto = {
@@ -7578,37 +7705,6 @@ export type TrackedLinkUpdateRequestDto = {
     status?: 'ACTIVE' | 'STOPPED';
 };
 
-export type OrderItemGetResponseDto = {
-    id: string;
-    name: string;
-    productGroupId?: string | null;
-    productGroupName?: string | null;
-    quantity: number;
-    unitPrice?: number | null;
-};
-
-export type OrderGetResponseDto = {
-    id: string;
-    code: string;
-    customerId: string;
-    customerName?: string | null;
-    customerPhone?: string | null;
-    /**
-     * Minor units
-     */
-    total: number;
-    currency: string;
-    status: 'PENDING' | 'CONFIRMED' | 'CANCELLED';
-    source: 'CHAT' | 'MANUAL' | 'IMPORT';
-    orderedAt: string;
-    confirmedAt?: string | null;
-    note?: string | null;
-    conversationId?: string | null;
-    items: Array<OrderItemGetResponseDto>;
-    createdAt: string;
-    updatedAt?: string;
-};
-
 export type OrderSummaryResponseDto = {
     confirmedOrders: number;
     /**
@@ -7616,6 +7712,26 @@ export type OrderSummaryResponseDto = {
      */
     totalSpent: number;
     lastOrderedAt?: string | null;
+};
+
+export type OrderSettingsGetResponseDto = {
+    /**
+     * Quản lý đơn hàng trong Ecbot. Off hides the order screens; tool orders are still recorded
+     */
+    enabled: boolean;
+    codePrefix: string;
+    /**
+     * The code the next generated order gets
+     */
+    nextCode: string;
+};
+
+export type OrderSettingsUpdateRequestDto = {
+    enabled?: boolean;
+    /**
+     * 1 to 8 letters or digits, saved in capitals
+     */
+    codePrefix?: string;
 };
 
 export type OrderItemRequestDto = {
@@ -7631,7 +7747,7 @@ export type OrderItemRequestDto = {
 export type OrderCreateRequestDto = {
     customerId: string;
     /**
-     * Generated as DH-YYMMDD-XXXX when left out
+     * Generated from the workspace's code prefix (DH-0001) when left out
      */
     code?: string;
     items: Array<OrderItemRequestDto>;
@@ -7646,6 +7762,14 @@ export type OrderCreateRequestDto = {
      */
     orderedAt?: string;
     note?: string;
+    /**
+     * Phone to deliver to, when it differs from the customer
+     */
+    phone?: string;
+    /**
+     * Delivery address
+     */
+    address?: string;
 };
 
 export type OrderImportInvalidRowResponseDto = {
@@ -7722,6 +7846,9 @@ export type OrderUpdateRequestDto = {
     total?: number;
     orderedAt?: string;
     note?: string | null;
+    phone?: string | null;
+    address?: string | null;
+    deliveryStatus?: 'NOT_DELIVERED' | 'DELIVERED';
 };
 
 export type ProductGroupGetResponseDto = {
@@ -7818,6 +7945,10 @@ export type NavCountGetResponseDto = {
      * Open questions the agents could not answer
      */
     knowledgeGaps: number;
+    /**
+     * Orders waiting in Chờ chốt (PENDING)
+     */
+    pendingOrders: number;
 };
 
 export type KnowledgeGapResponseDto = {
@@ -7867,7 +7998,7 @@ export type AnalyticsConversionDayDto = {
 };
 
 export type AnalyticsConversionChannelDto = {
-    platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     /**
      * Customers first seen in the period
      */
@@ -7911,7 +8042,7 @@ export type AnalyticsSentimentDayDto = {
 };
 
 export type AnalyticsSentimentChannelDto = {
-    platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     /**
      * Conversations with a customer message
      */
@@ -7930,7 +8061,7 @@ export type AnalyticsUnhappyCustomerDto = {
     customerId: string;
     conversationId?: string;
     name?: string;
-    platform?: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    platform?: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     tagName: string;
     emoji?: string;
     at: string;
@@ -8015,7 +8146,7 @@ export type AnalyticsCustomerDayDto = {
 };
 
 export type AnalyticsChannelCountDto = {
-    platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     count: number;
 };
 
@@ -8104,7 +8235,7 @@ export type MarketingAudienceExcludedDto = {
 };
 
 export type MarketingAudienceChannelDto = {
-    platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     count: number;
 };
 
@@ -8114,7 +8245,7 @@ export type MarketingAudiencePageDto = {
      */
     accountId: string;
     name: string;
-    platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     count: number;
 };
 
@@ -8167,7 +8298,7 @@ export type MarketingAudienceCustomersRequestDto = {
     /**
      * Only customers reachable on this channel
      */
-    platform?: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    platform?: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     /**
      * Only customers who wrote to this page (account id)
      */
@@ -8199,7 +8330,7 @@ export type MarketingOverviewFunnelDto = {
     /**
      * The channel the customers first wrote from
      */
-    platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     /**
      * Customers who reached each stage or a later one, in stage order
      */
@@ -8427,7 +8558,7 @@ export type MarketingSendStatsDto = {
 };
 
 export type MarketingSendChannelDto = {
-    channel: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    channel: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     sent: number;
     replied: number;
     ordered: number;
@@ -8656,7 +8787,7 @@ export type MarketingSendReplyResponseDto = {
 export type MarketingPostTargetResponseDto = {
     accountId: string;
     accountName: string;
-    accountType: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    accountType: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     accountAvatar?: string | null;
     status: 'PENDING' | 'PUBLISHED' | 'FAILED';
     /**
@@ -8893,7 +9024,7 @@ export type FollowupListResponseDto = {
     /**
      * Channel the conversation is on
      */
-    channel: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+    channel: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     /**
      * Message that triggered scheduling this follow-up
      */
@@ -11671,6 +11802,20 @@ export type PlatformWebhookPublicControllerReceiveTelegramV1Responses = {
     201: unknown;
 };
 
+export type KakaoSkillPublicControllerReceiveV1Data = {
+    body?: never;
+    path: {
+        accountKey: string;
+        secret: string;
+    };
+    query?: never;
+    url: '/api/v1/public/webhooks/kakao/{accountKey}/{secret}';
+};
+
+export type KakaoSkillPublicControllerReceiveV1Responses = {
+    201: unknown;
+};
+
 export type WidgetPublicControllerMetaV1Data = {
     body?: never;
     headers?: {
@@ -13492,6 +13637,79 @@ export type CustomerMarketingSystemControllerSetPermissionV1Responses = {
     200: unknown;
 };
 
+export type OrderSystemControllerSaveV1Data = {
+    body: OrderSystemSaveRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        customerId: string;
+    };
+    query?: never;
+    url: '/api/v1/system/customers/{customerId}/orders';
+};
+
+export type OrderSystemControllerSaveV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type OrderSystemControllerSaveV1Error = OrderSystemControllerSaveV1Errors[keyof OrderSystemControllerSaveV1Errors];
+
+export type OrderSystemControllerSaveV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: OrderGetResponseDto;
+    };
+};
+
+export type OrderSystemControllerSaveV1Response = OrderSystemControllerSaveV1Responses[keyof OrderSystemControllerSaveV1Responses];
+
 export type FollowupSystemControllerListV1Data = {
     body?: never;
     path?: never;
@@ -14393,6 +14611,146 @@ export type MarketingPostTaskControllerHandleV1Responses = {
 };
 
 export type MarketingPostTaskControllerHandleV1Response = MarketingPostTaskControllerHandleV1Responses[keyof MarketingPostTaskControllerHandleV1Responses];
+
+export type IntegrationTaskControllerHandleEventV1Data = {
+    body: IntegrationEventTaskDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/system/tasks/integration-event';
+};
+
+export type IntegrationTaskControllerHandleEventV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type IntegrationTaskControllerHandleEventV1Error = IntegrationTaskControllerHandleEventV1Errors[keyof IntegrationTaskControllerHandleEventV1Errors];
+
+export type IntegrationTaskControllerHandleEventV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type IntegrationTaskControllerHandleEventV1Response = IntegrationTaskControllerHandleEventV1Responses[keyof IntegrationTaskControllerHandleEventV1Responses];
+
+export type IntegrationTaskControllerHandleDeliveryV1Data = {
+    body: IntegrationDeliveryTaskDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/system/tasks/integration-delivery';
+};
+
+export type IntegrationTaskControllerHandleDeliveryV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type IntegrationTaskControllerHandleDeliveryV1Error = IntegrationTaskControllerHandleDeliveryV1Errors[keyof IntegrationTaskControllerHandleDeliveryV1Errors];
+
+export type IntegrationTaskControllerHandleDeliveryV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type IntegrationTaskControllerHandleDeliveryV1Response = IntegrationTaskControllerHandleDeliveryV1Responses[keyof IntegrationTaskControllerHandleDeliveryV1Responses];
 
 export type ClientCredentialMcpUserControllerWorkspacesV1Data = {
     body?: never;
@@ -19088,7 +19446,7 @@ export type AccountAdminControllerListV1Data = {
         /**
          * Keep only channels of this platform
          */
-        type?: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+        type?: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
         /**
          * Keep only the children of this parent account
          */
@@ -26148,7 +26506,7 @@ export type AccountControllerListV1Data = {
         /**
          * Keep only channels of this platform
          */
-        type?: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+        type?: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
         /**
          * Keep only the children of this parent account
          */
@@ -27297,6 +27655,166 @@ export type AccountControllerDeleteSyncV1Responses = {
 };
 
 export type AccountControllerDeleteSyncV1Response = AccountControllerDeleteSyncV1Responses[keyof AccountControllerDeleteSyncV1Responses];
+
+export type AccountKakaoControllerProvisionKakaoV1Data = {
+    body: AccountProvisionKakaoRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/shared/{workspace}/account/provision/kakao';
+};
+
+export type AccountKakaoControllerProvisionKakaoV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AccountKakaoControllerProvisionKakaoV1Error = AccountKakaoControllerProvisionKakaoV1Errors[keyof AccountKakaoControllerProvisionKakaoV1Errors];
+
+export type AccountKakaoControllerProvisionKakaoV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AccountKakaoSkillResponseDto;
+    };
+};
+
+export type AccountKakaoControllerProvisionKakaoV1Response = AccountKakaoControllerProvisionKakaoV1Responses[keyof AccountKakaoControllerProvisionKakaoV1Responses];
+
+export type AccountKakaoControllerKakaoSkillV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        accountId: string;
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/shared/{workspace}/account/{accountId}/kakao/skill-url';
+};
+
+export type AccountKakaoControllerKakaoSkillV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AccountKakaoControllerKakaoSkillV1Error = AccountKakaoControllerKakaoSkillV1Errors[keyof AccountKakaoControllerKakaoSkillV1Errors];
+
+export type AccountKakaoControllerKakaoSkillV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AccountKakaoSkillResponseDto;
+    };
+};
+
+export type AccountKakaoControllerKakaoSkillV1Response = AccountKakaoControllerKakaoSkillV1Responses[keyof AccountKakaoControllerKakaoSkillV1Responses];
 
 export type ChatbotControllerFindAllV1Data = {
     body?: never;
@@ -39356,6 +39874,18 @@ export type OrderWorkspaceControllerListV1Data = {
          */
         productGroup?: string;
         /**
+         * Delivered or not, value with ',' delimiter
+         */
+        deliveryStatus?: string;
+        /**
+         * Cần kiểm tra or not, value with ',' delimiter
+         */
+        needsReview?: string;
+        /**
+         * Order date range, a JSON object with $gte / $lte
+         */
+        orderedAt?: string;
+        /**
          * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
          */
         search?: string;
@@ -39588,6 +40118,157 @@ export type OrderWorkspaceControllerSummaryV1Responses = {
 };
 
 export type OrderWorkspaceControllerSummaryV1Response = OrderWorkspaceControllerSummaryV1Responses[keyof OrderWorkspaceControllerSummaryV1Responses];
+
+export type OrderWorkspaceControllerSettingsV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/orders/settings';
+};
+
+export type OrderWorkspaceControllerSettingsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type OrderWorkspaceControllerSettingsV1Error = OrderWorkspaceControllerSettingsV1Errors[keyof OrderWorkspaceControllerSettingsV1Errors];
+
+export type OrderWorkspaceControllerSettingsV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: OrderSettingsGetResponseDto;
+    };
+};
+
+export type OrderWorkspaceControllerSettingsV1Response = OrderWorkspaceControllerSettingsV1Responses[keyof OrderWorkspaceControllerSettingsV1Responses];
+
+export type OrderWorkspaceControllerUpdateSettingsV1Data = {
+    body: OrderSettingsUpdateRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/orders/settings';
+};
+
+export type OrderWorkspaceControllerUpdateSettingsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type OrderWorkspaceControllerUpdateSettingsV1Error = OrderWorkspaceControllerUpdateSettingsV1Errors[keyof OrderWorkspaceControllerUpdateSettingsV1Errors];
+
+export type OrderWorkspaceControllerUpdateSettingsV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: OrderSettingsGetResponseDto;
+    };
+};
+
+export type OrderWorkspaceControllerUpdateSettingsV1Response = OrderWorkspaceControllerUpdateSettingsV1Responses[keyof OrderWorkspaceControllerUpdateSettingsV1Responses];
 
 export type OrderWorkspaceControllerGetV1Data = {
     body?: never;
@@ -50625,7 +51306,7 @@ export type AccountClientControllerListV1Data = {
         /**
          * Keep only channels of this platform
          */
-        type?: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+        type?: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
         /**
          * Keep only the children of this parent account
          */

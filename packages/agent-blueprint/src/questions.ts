@@ -15,6 +15,7 @@ import {
   PERSONAL_GOALS,
   PERSONALITY,
   PLACED_ORDERS,
+  CLOSE_ORDERS,
   REPLY_LENGTH,
   RULES,
   UNSURE,
@@ -92,6 +93,7 @@ const LIBRARIES = {
   unsure: UNSURE,
   handoffWhen: HANDOFF_WHEN,
   placedOrders: PLACED_ORDERS,
+  closeOrders: CLOSE_ORDERS,
   collect: COLLECT,
   personality: PERSONALITY,
   formality: FORMALITY,
@@ -122,7 +124,16 @@ const q = (
   ...extra,
 });
 
-export function buildQuestionGroups(profile: AgentProfile): QuestionGroup[] {
+/** What the workspace has switched on that changes what the builder asks. */
+export type QuestionOptions = {
+  /** Quản lý đơn hàng trong Ecbot; off leaves out who closes an order. */
+  ordersEnabled?: boolean;
+};
+
+export function buildQuestionGroups(
+  profile: AgentProfile,
+  { ordersEnabled = true }: QuestionOptions = {},
+): QuestionGroup[] {
   const type = getBusinessType(profile.businessType);
   const personal = type.personal;
   const goalIds = personal
@@ -227,6 +238,13 @@ export function buildQuestionGroups(profile: AgentProfile): QuestionGroup[] {
               q("placedOrders", "single", {
                 choices: choicesOf("placedOrders"),
               }),
+              ...(ordersEnabled
+                ? [
+                    q("closeOrders", "single", {
+                      choices: choicesOf("closeOrders"),
+                    }),
+                  ]
+                : []),
             ]
           : []),
       ];
@@ -299,8 +317,11 @@ export function buildQuestionGroups(profile: AgentProfile): QuestionGroup[] {
  * it. The short set (agent v2) left out how the agent talks, which made new
  * agents reply badly, so it is gone.
  */
-export function newAgentQuestionGroups(profile: AgentProfile): QuestionGroup[] {
-  const all = buildQuestionGroups(profile);
+export function newAgentQuestionGroups(
+  profile: AgentProfile,
+  options: QuestionOptions = {},
+): QuestionGroup[] {
+  const all = buildQuestionGroups(profile, options);
   // Structured hours are the source of truth (#289): the picker takes the
   // place of the free-text hours fact, so the hours are asked once. Folding
   // moreFacts into facts keeps the merged list in its original order.
@@ -408,6 +429,7 @@ export function allTranslationKeys(): string[] {
     "afterHours",
     "openingHours",
     "placedOrders",
+    "closeOrders",
   ];
   const withExtras: Record<string, string[]> = {
     agentName: ["placeholder"],

@@ -91,8 +91,12 @@ def test_unsure_handoff_is_made_in_the_same_reply():
     assert "Never say you will check with, pass something to, or have the team confirm" in block
 
 
-def test_the_prompt_no_longer_offers_a_tool_to_note_orders():
-    # Sales closed in chat are read afterwards by the classifier
-    # (chat_purchase); the bot itself never notes them.
+def test_the_prompt_saves_orders_only_when_no_tool_places_them():
+    # record_order (a note for staff) is gone for good; save_order saves a
+    # real order for shops that manage orders in Ecbot, and the agent's own
+    # instructions still decide whether to hand over.
     assert "record_order" not in AGENT_MD
-    assert "<orders>" not in AGENT_MD
+    block = " ".join(AGENT_MD.split("<orders>")[1].split("</orders>")[0].split())
+    assert "Use it only when no other tool places orders" in block
+    assert "never guess it" in block
+    assert "not save_order, say whether to hand the conversation over" in block

@@ -8,6 +8,8 @@ import { CustomerMarketingStateEntity } from '@app/modules/customer/repository/e
 import { CustomerMarketingStateRepository } from '@app/modules/customer/repository/repositories/customer-marketing-state.repository';
 import { KnowledgeGapEntity } from '@app/modules/knowledge-base/repository/entities/knowledge-gap.entity';
 import { KnowledgeGapRepository } from '@app/modules/knowledge-base/repository/repositories/knowledge-gap.repository';
+import { OrderEntity } from '@app/modules/order/repository/entities/order.entity';
+import { OrderRepository } from '@app/modules/order/repository/repositories/order.repository';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { Module } from '@nestjs/common';
 import { NavCountService } from './services/nav-count.service';
@@ -23,6 +25,7 @@ import { NavCountService } from './services/nav-count.service';
             ToolEntity,
             CustomerMarketingStateEntity,
             KnowledgeGapEntity,
+            OrderEntity,
         ]),
     ],
     providers: [
@@ -31,6 +34,7 @@ import { NavCountService } from './services/nav-count.service';
         ToolRepository,
         CustomerMarketingStateRepository,
         KnowledgeGapRepository,
+        OrderRepository,
         NavCountService,
     ],
     exports: [NavCountService],

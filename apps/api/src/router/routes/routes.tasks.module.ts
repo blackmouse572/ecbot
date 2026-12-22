@@ -18,6 +18,8 @@ import { CustomerModule } from 'src/modules/customer/customer.module';
 import { MarketingSendTaskController } from 'src/modules/marketing/controllers/marketing-send.task.controller';
 import { MarketingPostTaskController } from 'src/modules/marketing/controllers/marketing-post.task.controller';
 import { MarketingModule } from 'src/modules/marketing/marketing.module';
+import { IntegrationTaskController } from 'src/modules/integration/controllers/integration.task.controller';
+import { IntegrationModule } from 'src/modules/integration/integration.module';
 import { AccountModule } from 'src/modules/account/account.module';
 
 /**
@@ -43,6 +45,7 @@ import { AccountModule } from 'src/modules/account/account.module';
         CustomerMarketingBackfillTaskController,
         MarketingSendTaskController,
         MarketingPostTaskController,
+        IntegrationTaskController,
     ],
     providers: [],
     exports: [],
@@ -55,6 +58,7 @@ import { AccountModule } from 'src/modules/account/account.module';
         CustomerModule,
         MarketingModule,
         AccountModule,
+        IntegrationModule,
     ],
 })
 export class RoutesTasksModule {}

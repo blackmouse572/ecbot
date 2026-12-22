@@ -7,13 +7,16 @@
         "update": "Order updated.",
         "confirm": "Order confirmed.",
         "cancel": "Order cancelled.",
-        "import": "Orders imported."
+        "import": "Orders imported.",
+        "settings": "Order settings retrieved successfully.",
+        "updateSettings": "Order settings saved."
     },
     "error": {
         "notFound": "Order not found.",
         "codeExists": "Another order already uses this code.",
         "notPending": "Only an order waiting for confirmation can be confirmed.",
-        "cancelled": "This order is cancelled."
+        "cancelled": "This order is cancelled.",
+        "disabled": "Orders are turned off in this workspace."
     },
     "productGroup": {
         "workspace": {
@@ -30,5 +33,8 @@
             "duplicate": "A product group with this name already exists.",
             "imageKeyInvalid": "This photo was not uploaded for this product group."
         }
+    },
+    "system": {
+        "save": "Order saved."
     }
 }

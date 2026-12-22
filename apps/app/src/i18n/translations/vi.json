@@ -155,7 +155,8 @@
         "accounts": "Kênh bị chặn hoặc gửi tin không thành công",
         "suggestions": "Cặp khách trùng chờ bạn xem",
         "conversations": "Hội thoại đang tắt bot, chờ nhân viên trả lời",
-        "tools": "Công cụ mất kết nối, cần kết nối lại"
+        "tools": "Công cụ mất kết nối, cần kết nối lại",
+        "orders": "Đơn chờ bạn chốt"
       }
     },
     "search": {
@@ -699,9 +700,44 @@
         "name": "Ví dụ: Tiệm bánh Mây"
       },
       "other": "Khác",
-      "submit": "Tạo agent đầu tiên",
+      "submit": "Tiếp tục",
       "invited": "Bạn có mã tham gia?",
       "joinLink": "Tham gia không gian làm việc"
+    },
+    "steps": "Bước {{step}}/{{total}}",
+    "orders": {
+      "title": "Bạn đang ghi đơn hàng ở đâu?",
+      "description": "Để Ecbot biết nên tự ghi đơn hay gửi đơn vào hệ thống của bạn.",
+      "self": {
+        "title": "Ecbot tự ghi đơn",
+        "description": "Shop chưa có hệ thống quản lý đơn"
+      },
+      "system": {
+        "title": "Gửi đơn vào hệ thống của tôi",
+        "description": "Shop đã có phần mềm bán hàng"
+      },
+      "connect": {
+        "title": "Kết nối để agent đặt đơn vào hệ thống",
+        "optional": "(Không bắt buộc)",
+        "marketplace": {
+          "title": "Ứng dụng có sẵn",
+          "action": "Chọn"
+        },
+        "mcp": {
+          "title": "MCP server",
+          "action": "Kết nối"
+        },
+        "http": {
+          "title": "API (HTTP)",
+          "action": "Thêm"
+        },
+        "connected": "Đã kết nối: {{names}}"
+      },
+      "continue": "Tiếp tục",
+      "skip": "Bỏ qua",
+      "later": "Để sau",
+      "footnote": "Bạn có thể đổi cách Ecbot ghi đơn trong Cài đặt workspace.",
+      "error": "Chưa lưu được lựa chọn, bạn thử lại nhé"
     }
   },
   "join": {
@@ -2182,6 +2218,18 @@
       "joined": "Bạn đã tham gia {{workspace}} với vai trò {{role}}",
       "declined": "Đã từ chối lời mời",
       "failed": "Có lỗi xảy ra. Hãy thử lại."
+    },
+    "orders": {
+      "title": "Bán hàng",
+      "enabled": "Quản lý đơn hàng trong Ecbot",
+      "enabledHint": "Tắt nếu bạn đã dùng hệ thống bán hàng riêng. Trang Đơn hàng sẽ ẩn, agent không ghi đơn.",
+      "turnedOn": "Đã bật quản lý đơn hàng",
+      "turnedOff": "Đã tắt quản lý đơn hàng",
+      "prefix": "Mã đơn bắt đầu bằng",
+      "prefixExample": "Ví dụ {{code}}",
+      "prefixInvalid": "Dùng 1 đến 8 chữ cái hoặc số, không dấu, không khoảng trắng.",
+      "prefixSaved": "Đã lưu mã đơn",
+      "error": "Chưa lưu được. Thử lại sau ít phút."
     }
   },
   "subscription": {
@@ -2706,6 +2754,9 @@
       "placeholder": "Trả lời với tư cách nhân viên…",
       "windowClosed": "Meta chỉ cho phép trả lời trong vòng 24 giờ kể từ tin nhắn cuối của khách.",
       "windowClosedHint": "Bạn có thể trả lời lại khi khách nhắn tin tiếp.",
+      "kakaoWindowClosed": "KakaoTalk chỉ cho trả lời 1 tin, trong 5 phút sau mỗi tin của khách.",
+      "kakaoPlaceholder": "Viết 1 tin trả lời đủ ý…",
+      "kakaoTimeLeft": "KakaoTalk: 1 tin, còn {{time}}",
       "retry": "Gửi lại",
       "failed": "Gửi thất bại",
       "receiptSent": "Đã gửi",
@@ -4015,8 +4066,8 @@
   "orders": {
     "error": "Có lỗi xảy ra, bạn thử lại nhé.",
     "status": {
-      "PENDING": "Chờ xác nhận",
-      "CONFIRMED": "Đã xác nhận",
+      "PENDING": "Chờ chốt",
+      "CONFIRMED": "Đã chốt",
       "CANCELLED": "Đã hủy"
     },
     "groups": {
@@ -4063,7 +4114,7 @@
         "learned": "Ecbot học",
         "yours": "Bạn đặt"
       },
-      "description": "Ecbot ghi khách mua nhóm hàng nào, lúc nào, để nhắc mua lại đúng hẹn. Đơn hàng vẫn ở hệ thống bán hàng của bạn."
+      "description": "Ecbot ghi khách mua nhóm hàng nào, lúc nào, để nhắc mua lại đúng hẹn."
     },
     "import": {
       "open": "Nhập lần mua từ file",
@@ -4155,6 +4206,143 @@
       },
       "partial_one": "Nhập dừng giữa chừng, đã nhập {{count}} đơn. Nhập lại file này sẽ bỏ qua các đơn có mã đã nhập.",
       "partial_other": "Nhập dừng giữa chừng, đã nhập {{count}} đơn. Nhập lại file này sẽ bỏ qua các đơn có mã đã nhập."
+    },
+    "title": "Đơn hàng",
+    "importFile": "Nhập từ file",
+    "source": {
+      "BOT": "Bot chốt",
+      "CHAT": "Ecbot đọc chat",
+      "MANUAL": "Nhân viên ghi",
+      "IMPORT": "Nhập file"
+    },
+    "delivery": {
+      "NOT_DELIVERED": "Chưa giao",
+      "DELIVERED": "Đã giao"
+    },
+    "tabs": {
+      "pending": "Chờ chốt",
+      "closed": "Đã chốt"
+    },
+    "columns": {
+      "customer": "Khách hàng",
+      "items": "Hàng",
+      "order": "Đơn",
+      "total": "Số tiền",
+      "source": "Nguồn",
+      "conversation": "Cuộc trò chuyện",
+      "time": "Giờ",
+      "when": "Lúc",
+      "address": "Giao đến",
+      "chat": "Hội thoại"
+    },
+    "filters": {
+      "date": "Ngày",
+      "delivery": "Giao hàng",
+      "group": "Nhóm hàng"
+    },
+    "list": {
+      "noConversation": "Không có",
+      "openConversation": "Mở",
+      "noItems": "Chưa rõ món",
+      "noPrice": "Chưa có giá",
+      "none": "Chưa có",
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua",
+      "dayCount_one": "{{count}} đơn",
+      "dayCount_other": "{{count}} đơn",
+      "closedEmptyTitle": "Chưa có đơn đã chốt",
+      "closedEmptyMessage": "Đơn bạn hoặc bot chốt sẽ hiện ở đây, đơn hôm nay ở trên cùng.",
+      "pendingEmptyTitle": "Không có đơn chờ chốt",
+      "pendingEmptyMessage": "Khi bot ghi đơn trong cuộc trò chuyện, đơn sẽ chờ bạn chốt ở đây."
+    },
+    "pending": {
+      "needsReview": "Cần kiểm tra",
+      "noPrice": "Bot tự chốt, chưa có giá",
+      "unsure": "Bot chưa chắc đơn này",
+      "maybe": "Có thể đã mua",
+      "maybeHint": "Ecbot đoán từ cuộc trò chuyện",
+      "from": {
+        "BOT": "Bot ghi đơn",
+        "MANUAL": "Nhân viên ghi",
+        "IMPORT": "Nhập file"
+      }
+    },
+    "actions": {
+      "confirm": "Chốt đơn",
+      "confirmed": "Đã chốt đơn {{code}}",
+      "cancel": "Hủy",
+      "cancelOrder": "Hủy đơn",
+      "cancelled": "Đã hủy đơn {{code}}",
+      "cancelTitle": "Hủy đơn {{code}}?",
+      "cancelDescription": "Đơn đã hủy không chốt lại được. Nếu khách vẫn mua, bạn tạo đơn mới.",
+      "keep": "Giữ đơn",
+      "notIt": "Không phải",
+      "dismissed": "Đã bỏ, đây không phải lần mua",
+      "edit": "Sửa"
+    },
+    "detail": {
+      "description": "Hàng, giao hàng và cuộc trò chuyện của đơn",
+      "notFoundTitle": "Không tìm thấy đơn này",
+      "notFoundMessage": "Có thể đơn đã bị xóa. Bạn quay lại danh sách đơn hàng.",
+      "openConversation": "Mở cuộc trò chuyện",
+      "total": "Tổng",
+      "delivery": "Giao hàng",
+      "recipient": "Người nhận",
+      "note": "Ghi chú",
+      "quote": "Ecbot đọc được trong cuộc trò chuyện"
+    },
+    "create": "Thêm đơn",
+    "form": {
+      "createTitle": "Thêm đơn",
+      "createDescription": "Ghi lại đơn khách đặt ngoài chat, ví dụ qua điện thoại, Shopee hay tại cửa hàng.",
+      "editTitle": "Sửa đơn",
+      "editDescription": "Sửa hàng, giá, địa chỉ giao và ngày đặt của đơn {{code}}.",
+      "customer": "Khách",
+      "customerPlaceholder": "Tìm khách",
+      "customerHint": "Tìm theo tên hoặc số điện thoại trong danh sách Khách hàng.",
+      "customerEmpty": "Không tìm thấy khách nào",
+      "items": "Sản phẩm",
+      "itemName": "Tên sản phẩm",
+      "itemNamePlaceholder": "Ví dụ: Serum vitamin C 30ml",
+      "group": "Nhóm hàng",
+      "groupPlaceholder": "Chọn nhóm",
+      "groupCreate": "Tạo nhóm “{{name}}”",
+      "quantity": "SL",
+      "unitPrice": "Đơn giá",
+      "lineTotal": "Thành tiền",
+      "removeItem": "Xóa sản phẩm",
+      "addItem": "Thêm sản phẩm",
+      "total": "Tổng tiền",
+      "customTotal": "Nhập tổng khác",
+      "itemsTotal": "Tính theo sản phẩm",
+      "groupHint": "Nhóm hàng giúp Ecbot biết khách hết hàng lúc nào để nhắc mua lại. Chưa có nhóm phù hợp thì gõ tên để tạo mới.",
+      "code": "Mã đơn",
+      "codePlaceholder": "Để trống, Ecbot tự tạo mã {{code}}",
+      "orderedAt": "Ngày đặt",
+      "orderedTime": "Giờ đặt",
+      "status": "Trạng thái",
+      "statusHint": {
+        "CONFIRMED": "Khách đã chốt, tính là đã mua ngay.",
+        "PENDING": "Còn chờ khách chuyển khoản hoặc kiểm hàng."
+      },
+      "note": "Ghi chú",
+      "notePlaceholder": "Ví dụ: giao giờ hành chính",
+      "save": "Lưu đơn",
+      "created": "Đã thêm đơn",
+      "saved": "Đã lưu đơn",
+      "errors": {
+        "customer": "Chọn khách đặt đơn này",
+        "itemName": "Nhập tên sản phẩm",
+        "quantity": "Số lượng từ 1 trở lên",
+        "items": "Thêm ít nhất một sản phẩm, hoặc nhập tổng tiền",
+        "orderedAt": "Chọn ngày đặt",
+        "code": "Nhập mã đơn",
+        "codeTaken": "Mã đơn này đã có, bạn chọn mã khác nhé",
+        "group": "Chưa tạo được nhóm hàng {{name}}, bạn thử lại nhé"
+      },
+      "phone": "Số điện thoại",
+      "address": "Địa chỉ giao",
+      "addressPlaceholder": "Số nhà, đường, phường, tỉnh"
     }
   },
   "customerMarketing": {
@@ -4969,7 +5157,8 @@
     "source": {
       "CHAT": "Ecbot đọc chat",
       "MANUAL": "Nhân viên ghi",
-      "IMPORT": "Nhập file"
+      "IMPORT": "Nhập file",
+      "BOT": "Bot chốt"
     },
     "maybe": {
       "badge": "Có thể đã mua",

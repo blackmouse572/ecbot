@@ -1,6 +1,10 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
-import { ENUM_ORDER_SOURCE, ENUM_ORDER_STATUS } from '../../enums/order.enum';
+import {
+    ENUM_ORDER_DELIVERY_STATUS,
+    ENUM_ORDER_SOURCE,
+    ENUM_ORDER_STATUS,
+} from '../../enums/order.enum';
 import { OrderItemGetResponseDto } from './order-item.get.response.dto';
 
 export class OrderGetResponseDto {
@@ -55,6 +59,24 @@ export class OrderGetResponseDto {
     @Expose()
     @ApiProperty({ type: String, required: false, nullable: true })
     conversationId?: string | null;
+
+    @Expose()
+    @ApiProperty({ type: String, required: false, nullable: true })
+    phone?: string | null;
+
+    @Expose()
+    @ApiProperty({ type: String, required: false, nullable: true })
+    address?: string | null;
+
+    @Expose()
+    @ApiProperty({ enum: ENUM_ORDER_DELIVERY_STATUS })
+    deliveryStatus: ENUM_ORDER_DELIVERY_STATUS;
+
+    @Expose()
+    @ApiProperty({
+        description: 'Cần kiểm tra: the bot was unsure or an item had no price',
+    })
+    needsReview: boolean;
 
     @Expose()
     @Type(() => OrderItemGetResponseDto)

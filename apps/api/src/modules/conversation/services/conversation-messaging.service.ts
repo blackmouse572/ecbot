@@ -11,6 +11,7 @@ import { ENUM_TOOL_KIND } from '@app/modules/tool/enums/tool-kind.enum';
 import { UserRepository } from '@app/modules/user/repository/repositories/user.repository';
 import {
     BadRequestException,
+    HttpException,
     Injectable,
     Logger,
     NotFoundException,
@@ -227,8 +228,16 @@ export class ConversationMessagingService {
             );
             await this.messageRepository.markOutboundFailed(clientNonce);
             message.status = ENUM_MESSAGE_STATUS.FAILED;
+            // KakaoTalk takes one reply per customer message, within 5
+            // minutes: say so, a retry can't help until they write again.
+            const windowClosed =
+                err instanceof HttpException &&
+                (err.getResponse() as { message?: unknown }).message ===
+                    'kakao.error.replyWindowClosed';
             throw new UnprocessableEntityException({
-                message: 'conversation.error.messageSendFailed',
+                message: windowClosed
+                    ? 'conversation.error.kakaoReplyWindowClosed'
+                    : 'conversation.error.messageSendFailed',
                 statusCode: 422,
             });
         }

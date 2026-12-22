@@ -4,4 +4,5 @@ export interface INavCounts {
     toolsNeedingAttention: number;
     recentPriceAsks: number;
     knowledgeGaps: number;
+    pendingOrders: number;
 }

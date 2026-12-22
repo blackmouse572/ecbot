@@ -15,6 +15,9 @@ describe('ChatbotAIService', () => {
     let service: ChatbotAIService;
     const post = jest.fn();
     const del = jest.fn();
+    const orderSettingsRepository = {
+        isEnabled: jest.fn().mockResolvedValue(true),
+    };
     const configService = {
         get: jest.fn((key: string) =>
             key === 'ai.internalToken' ? 'internal-token' : 'http://ai:8000'
@@ -31,7 +34,8 @@ describe('ChatbotAIService', () => {
             configService as any,
             new ChatbotTimezoneService({
                 get: () => 'Asia/Ho_Chi_Minh',
-            } as any)
+            } as any),
+            orderSettingsRepository as any
         );
     });
 
@@ -50,6 +54,20 @@ describe('ChatbotAIService', () => {
                 },
             })
         );
+    });
+
+    // Off: apps/ai leaves out save_order, so the bot saves no orders.
+    it('sends whether the workspace manages orders in Ecbot', async () => {
+        post.mockResolvedValue({ data: {} });
+        orderSettingsRepository.isEnabled.mockResolvedValueOnce(false);
+
+        await service.streamChat({
+            workspace_id: 'ws-1',
+            zones: { chatbot: {} },
+        } as any);
+
+        expect(orderSettingsRepository.isEnabled).toHaveBeenCalledWith('ws-1');
+        expect(post.mock.calls[0][1]).toMatchObject({ orders_enabled: false });
     });
 
     // #87: apps/ai binds X-Request-ID to its logs and Sentry scope, so one
@@ -96,6 +114,7 @@ describe('ChatbotAIService', () => {
             chatbot_id: 'bot-1',
             agent_timezone: 'Asia/Ho_Chi_Minh',
             customer_timezone: 'America/New_York',
+            orders_enabled: true,
         });
     });
 
@@ -153,6 +172,7 @@ describe('ChatbotAIService', () => {
                 new ChatbotTimezoneService({
                     get: () => 'Asia/Ho_Chi_Minh',
                 } as any),
+                orderSettingsRepository as any,
                 { providerSort }
             );
         const params = { workspace_id: 'ws-1', zones: { chatbot: {} } } as any;

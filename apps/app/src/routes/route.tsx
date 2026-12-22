@@ -608,12 +608,40 @@ function getRouteMaps(): RouteObject[] {
                   ],
                 },
                 {
-                  // Đơn hàng became Nhóm hàng: Ecbot records purchases, it
-                  // does not take orders. Old links land on the new page.
-                  path: `${ROUTES.Orders}/*`,
-                  element: (
-                    <Navigate to={`../${ROUTES.ProductGroups}`} replace />
-                  ),
+                  path: ROUTES.Orders,
+                  handle: {
+                    private: true,
+                    breadcrumb: () => t("orders.title"),
+                  },
+                  ErrorBoundary: ErrorBoundary,
+                  children: [
+                    {
+                      path: "",
+                      lazy: () => import("./orders/order-list"),
+                      children: [
+                        {
+                          path: "create",
+                          ErrorBoundary: ErrorBoundary,
+                          lazy: () => import("./orders/order-create"),
+                        },
+                        {
+                          path: "import",
+                          ErrorBoundary: ErrorBoundary,
+                          lazy: () => import("./orders/order-import"),
+                        },
+                        {
+                          path: ":orderId",
+                          ErrorBoundary: ErrorBoundary,
+                          lazy: () => import("./orders/order-detail"),
+                        },
+                        {
+                          path: ":orderId/edit",
+                          ErrorBoundary: ErrorBoundary,
+                          lazy: () => import("./orders/order-edit"),
+                        },
+                      ],
+                    },
+                  ],
                 },
                 {
                   path: ROUTES.ProductGroups,
@@ -908,6 +936,10 @@ function getRouteMaps(): RouteObject[] {
             {
               path: ROUTES.OnboardCreate,
               lazy: () => import("./onboard/onboard-create"),
+            },
+            {
+              path: ROUTES.OnboardOrders,
+              lazy: () => import("./onboard/onboard-orders"),
             },
           ],
         },

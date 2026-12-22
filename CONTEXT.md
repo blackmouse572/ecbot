@@ -152,6 +152,24 @@ _Avoid_: caption (the customer writes a caption; the AI writes a description).
 The claim a **Turn** holds on being the newest context for its **Conversation** — a per-conversation epoch in Redis. Every inbound message bumps the epoch; a reply generation captures it at the start and re-checks mid-stream and before send, aborting the AI stream and discarding instead of sending a stale reply when superseded. Aborting the stream drops the `api↔ai` connection so `apps/ai` stops generating (no wasted tokens).
 _Avoid_: lock, mutex, cancellation token.
 
+## Integrations
+
+**Integration**:
+A workspace's connection to an outside app that works in the background. It is not an **Account** (a customer-facing chat presence) and not a **Tool** (something the chatbot calls during a conversation).
+_Avoid_: channel, connection (when you mean the customer-facing presence, say **Account**).
+
+**Integration provider**:
+The code for one app: Telegram, Webhook, Zalo bot.
+
+**Capability**:
+What an **Integration provider** can do. This release has one, `alerts`.
+
+**Chat link**:
+One member's private chat, bound to one **Integration**.
+
+**Workspace event**:
+Something that happened once in a workspace, such as a handoff.
+
 ## Trust & secrets
 
 **Platform credential**:

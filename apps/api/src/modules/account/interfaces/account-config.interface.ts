@@ -4,8 +4,9 @@ import { ENUM_ACCOUNT_TYPE } from '../enums/account.enum';
 /**
  * Per-account channel settings, stored in the `accounts.config` jsonb column.
  *
- * The two eccho-issued channels keep their settings here, and a Telegram bot
- * keeps the channel it posts marketing posts in; OAuth platforms keep their
+ * The two eccho-issued channels keep their settings here, a Telegram bot
+ * keeps the channel it posts marketing posts in, and a KakaoTalk channel keeps
+ * the secret its skill URL is checked with; OAuth platforms keep their
  * state in `accessToken`/`externalId`. The shape is discriminated by
  * `account.type`, narrowed through the guards below; nothing reads `config`
  * polymorphically, so there is no schema registry. Validation happens where
@@ -53,8 +54,17 @@ export interface TelegramBotConfig {
     postChats?: TelegramPostChat[];
 }
 
+/** A KakaoTalk Channel's chatbot skill. Envelope-encrypted. */
+export interface KakaoChannelConfig {
+    /** The secret part of the skill URL the shop pastes into Kakao. */
+    skillSecret: string;
+}
+
 export type AccountConfig =
-    ApiChannelConfig | WebsiteWidgetConfig | TelegramBotConfig;
+    | ApiChannelConfig
+    | WebsiteWidgetConfig
+    | TelegramBotConfig
+    | KakaoChannelConfig;
 
 export function isApiChannelAccount(
     account: AccountEntity
@@ -79,4 +89,10 @@ export function isTelegramPostAccount(
         account.type === ENUM_ACCOUNT_TYPE.TELEGRAM_BOT &&
         !!(account.config as TelegramBotConfig | undefined)?.postChatId
     );
+}
+
+export function isKakaoAccount(
+    account: AccountEntity
+): account is AccountEntity & { config: KakaoChannelConfig } {
+    return account.type === ENUM_ACCOUNT_TYPE.KAKAO_CHANNEL && !!account.config;
 }

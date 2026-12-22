@@ -406,6 +406,14 @@ export class MessageProcessorService implements OnModuleInit {
             conversationId: conversation.id,
             externalMessageId: event.externalMessageId,
         };
+        if (event.unanswerable) {
+            logInboundSkip(this.logger, {
+                reason: ENUM_INBOUND_SKIP.NO_REPLY_PATH,
+                ...skipped,
+            });
+            return;
+        }
+
         if (isAgentSilenced(chatbot, chatbot.workspace)) {
             logInboundSkip(this.logger, {
                 reason: ENUM_INBOUND_SKIP.AGENT_SILENCED,

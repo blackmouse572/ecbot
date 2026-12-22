@@ -83,7 +83,28 @@ describe("buildQuestionGroups", () => {
       "collect",
       "handoffWhen",
       "placedOrders",
+      "closeOrders",
     ]);
+  });
+
+  // Quản lý đơn hàng off: Ecbot saves no orders, so nothing to ask about closing them.
+  it("leaves out who closes an order when the workspace turned orders off", () => {
+    const shop = {
+      ...createProfile("ecommerce", "en"),
+      goals: ["take_orders" as const],
+    };
+    const asked = (options?: { ordersEnabled?: boolean }) =>
+      buildQuestionGroups(shop, options).flatMap((g) =>
+        g.questions.map((q) => q.id),
+      );
+    expect(asked()).toContain("closeOrders");
+    expect(asked({ ordersEnabled: false })).not.toContain("closeOrders");
+    expect(asked({ ordersEnabled: false })).toContain("placedOrders");
+    expect(
+      newAgentQuestionGroups(shop, { ordersEnabled: false }).flatMap((g) =>
+        g.questions.map((q) => q.id),
+      ),
+    ).not.toContain("closeOrders");
   });
 
   // #256: the basics come first; everything after them has a preset default.
@@ -358,7 +379,7 @@ describe("newAgentQuestionGroups", () => {
         ],
       ],
       ["essence", ["greeting", "difference", "personality", "formality"]],
-      ["process", ["collect", "handoffWhen", "placedOrders"]],
+      ["process", ["collect", "handoffWhen", "placedOrders", "closeOrders"]],
       ["rules", ["rules", "unsure"]],
       [
         "interaction",

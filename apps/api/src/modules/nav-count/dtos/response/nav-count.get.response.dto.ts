@@ -31,4 +31,8 @@ export class NavCountGetResponseDto {
         description: 'Open questions the agents could not answer',
     })
     knowledgeGaps: number;
+
+    @Expose()
+    @ApiProperty({ description: 'Orders waiting in Chờ chốt (PENDING)' })
+    pendingOrders: number;
 }

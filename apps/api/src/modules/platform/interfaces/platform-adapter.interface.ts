@@ -130,6 +130,12 @@ export interface PlatformWebhookEvent {
      * window, and a reply would only fail after spending tokens (ADR-0009).
      */
     replayed?: boolean;
+    /**
+     * The platform gave no way to answer this message (KakaoTalk sent no
+     * callback, and it has no push). Stored for staff, but no reply is
+     * generated: it could only fail after spending tokens.
+     */
+    unanswerable?: boolean;
     externalMessageId?: string;
     text?: string;
     timestamp: Date;

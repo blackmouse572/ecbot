@@ -9,6 +9,7 @@ import type { AccountGetDetailResponseDto } from "@repo/client";
 /** Onboarding screens, named after the real steps (agent builder groups). */
 export const ONBOARDING_STEPS = [
   "welcome",
+  "orders",
   "identity",
   "essence",
   "facts",
@@ -54,6 +55,8 @@ const CHANNELS: Record<Lowercase<AccountType>, true> = {
   threads_account: true,
   website_widget: true,
   api_channel: true,
+  wechat_oa: true,
+  kakao_channel: true,
 };
 export type AnalyticsChannel = keyof typeof CHANNELS | "unknown";
 

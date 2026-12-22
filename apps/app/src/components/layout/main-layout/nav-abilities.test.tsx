@@ -14,6 +14,9 @@ vi.mock("@/hooks/api/feature-flags", () => ({
 vi.mock("@/hooks/api/workspace", () => ({
   useWorkspace: () => ({ workspace: { slug: "lumi" } }),
 }));
+vi.mock("@/hooks/api/orders", () => ({
+  useOrderSettings: () => ({ enabled: true }),
+}));
 
 type NavItem = {
   to: string;
@@ -49,6 +52,7 @@ describe("nav abilities", () => {
   it.each([
     ["/lumi/conversations", "CONVERSATION"],
     ["/lumi/followups", "CONVERSATION"],
+    ["/lumi/orders", "ORDER"],
     ["/lumi/product-groups", "ORDER"],
     ["/lumi/customers", "CUSTOMER"],
   ])("%s needs read %s", (to, subject) => {
@@ -71,6 +75,7 @@ describe("nav abilities", () => {
       expect.arrayContaining([
         "/lumi/conversations",
         "/lumi/followups",
+        "/lumi/orders",
         "/lumi/product-groups",
         "/lumi/customers",
       ]),
