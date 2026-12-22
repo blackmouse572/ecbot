@@ -1,4 +1,5 @@
 import type { ChannelId, Question } from "@repo/agent-blueprint";
+import { channelOf } from "@/components/platform-icon/channel-catalog";
 import { Message, MessageContent } from "@repo/ui/common-components";
 import { IconPencil } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
@@ -38,7 +39,7 @@ export function ChannelsAnswer({
     const channel = channelOfAccountType(account.type);
     const label = channel
       ? t(`agentBuilder.channels.${channel}`)
-      : account.type;
+      : channelOf(account.type).label;
     return `${account.name} (${label})`;
   });
   // Channel ids the profile answer carries but no linked account matches:

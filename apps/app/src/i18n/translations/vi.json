@@ -975,7 +975,10 @@
             "descriptionWithoutError": "Ecbot không gửi được câu trả lời tới callback URL. Khách chưa nhận được trả lời. Kiểm tra URL và server của bạn. Cảnh báo tự tắt khi có một câu trả lời gửi thành công.",
             "action": "Sửa callback URL"
           },
-          "since": "Gửi lỗi từ {{time}}"
+          "since": "Gửi lỗi từ {{time}}",
+          "kakao": {
+            "description": "Tin trả lời trên kênh này liên tục gửi thất bại, khách đang không nhận được câu trả lời. Kiểm tra Skill URL và bước bật Callback trong Open Builder ở trang này. Trạng thái tự hết khi một tin gửi thành công."
+          }
         },
         "paused": {
           "label": "Tạm dừng"
@@ -1033,6 +1036,10 @@
         "threadsAccount": {
           "label": "Threads",
           "description": "Một hồ sơ Threads. Bot trả lời các bình luận dưới bài viết và các bài viết nhắc đến hồ sơ."
+        },
+        "kakaoChannel": {
+          "label": "KakaoTalk Channel",
+          "description": "Một KakaoTalk Channel, trả lời qua bot trong Kakao i Open Builder."
         }
       },
       "apiChannel": {

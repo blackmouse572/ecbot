@@ -1,5 +1,5 @@
 import "@/i18n";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { AccountKakaoChannelSection } from "./account-kakao-channel-section";
 
@@ -29,13 +29,17 @@ describe("AccountKakaoChannelSection", () => {
   });
 
   it("offers a retry when the skill URL can't be loaded", () => {
-    skill.mockReturnValue({ data: undefined, isError: true, refetch: vi.fn() });
+    const refetch = vi.fn();
+    skill.mockReturnValue({ data: undefined, isError: true, refetch });
     render(<AccountKakaoChannelSection item={kakao} />);
 
     expect(
       screen.getByText("Couldn't load the Skill URL. Please try again."),
     ).toBeVisible();
     expect(screen.queryByRole("button", { name: "Copy URL" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Try Again" }));
+    expect(refetch).toHaveBeenCalledOnce();
   });
 
   it("renders nothing for other channels and doesn't fetch", () => {

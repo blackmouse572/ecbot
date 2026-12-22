@@ -958,7 +958,10 @@
             "descriptionWithoutError": "Ecbot could not deliver a reply to the callback URL. Your customer has not received the answer. Check the URL and your server. This clears by itself once a reply goes through.",
             "action": "Edit callback URL"
           },
-          "since": "Failing since {{time}}"
+          "since": "Failing since {{time}}",
+          "kakao": {
+            "description": "Replies on this channel keep failing to send, so customers are not getting answers. Check the Skill URL and the Callback step in Open Builder on this page. This clears by itself once a reply goes through."
+          }
         },
         "paused": {
           "label": "Paused"
@@ -1016,6 +1019,10 @@
         "threadsAccount": {
           "label": "Threads",
           "description": "A Threads profile. The bot answers replies to its posts and posts that mention it."
+        },
+        "kakaoChannel": {
+          "label": "KakaoTalk Channel",
+          "description": "A KakaoTalk Channel, answered through a bot in Kakao i Open Builder."
         }
       },
       "apiChannel": {

@@ -76,6 +76,20 @@ describe("AccountAlertSection", () => {
     expect(screen.queryByRole("link")).toBeNull();
   });
 
+  it("points a failing KakaoTalk channel at its Open Builder steps, without a reconnect", () => {
+    renderSection({
+      id: "acc-1",
+      type: "KAKAO_CHANNEL",
+      status: "ACTIVE",
+      sendFailingSince: "2026-11-29T11:46:00.000Z",
+    });
+
+    expect(
+      screen.getByText(/Check the Skill URL and the Callback step/),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
   it("says since when the channel has been failing", () => {
     renderSection({
       id: "acc-1",

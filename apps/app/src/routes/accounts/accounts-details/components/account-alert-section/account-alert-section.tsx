@@ -61,6 +61,18 @@ const FailingAlert = ({ item }: AccountAlertSectionProps) => {
 
   // Connecting a widget again provisions a second widget, it does not recover
   // this one, so the card only reports.
+  if (item.type === "KAKAO_CHANNEL") {
+    // Same for KakaoTalk: the fix is on Kakao's side (skill URL, callback),
+    // and the steps for it are on this page.
+    return (
+      <StatusAlertCard
+        icon={icon}
+        title={title}
+        description={t("accounts.details.statuses.failing.kakao.description")}
+      />
+    );
+  }
+
   if (item.type === "WEBSITE_WIDGET") {
     return (
       <StatusAlertCard

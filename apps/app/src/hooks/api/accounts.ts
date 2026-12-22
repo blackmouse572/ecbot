@@ -70,8 +70,10 @@ export const accountQueryKeys = {
   // lists refreshes the count too.
   channelQuota: (workspaceId: string) =>
     [...accountBaseKeys.lists(), "channel-quota", workspaceId] as const,
+  // The account id sits where detail keys keep it, so unlinking the channel
+  // (accountDetailFilter) also drops this secret-bearing URL from the cache.
   kakaoSkillUrl: (accountId: string) =>
-    [...accountBaseKeys.details(), "kakao-skill-url", accountId] as const,
+    [...accountBaseKeys.details(), accountId, "kakao-skill-url"] as const,
 };
 
 /**
