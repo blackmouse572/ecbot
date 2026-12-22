@@ -2,6 +2,7 @@ import { useTrackOnce } from "@/analytics/use-track-once";
 import { useUpdateOrderSettings } from "@/hooks/api/orders";
 import { useListTools } from "@/hooks/api/tools";
 import { readApiError } from "@/libs/api-error";
+import { docsUrl } from "@/libs/docs-url";
 import { EASE_OUT, ENTER_LIFT_180 } from "@/libs/motion";
 import { ROUTES } from "@/routes/constants";
 import { RETURN_TO_PARAM } from "@/utils/origin-agent";
@@ -47,7 +48,7 @@ const CONNECT_ROWS = [
  * on to the agent builder with the welcome screen's answers.
  */
 export const OnboardOrders = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   useTrackOnce("onboarding_step_viewed", { step: "orders" }, "orders");
   const navigate = useNavigate();
   const location = useLocation();
@@ -231,7 +232,15 @@ export const OnboardOrders = () => {
           </Button>
         </div>
         <Text size="small" className="text-ui-fg-subtle text-center">
-          {t("onboard.orders.footnote")}
+          {t("onboard.orders.footnote")}{" "}
+          <a
+            href={docsUrl("marketing/orders", i18n.language)}
+            target="_blank"
+            rel="noreferrer"
+            className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
+          >
+            {t("onboard.orders.learnMore")}
+          </a>
         </Text>
       </div>
     </OnboardLayout>

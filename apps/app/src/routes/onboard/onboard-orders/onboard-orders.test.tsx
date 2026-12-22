@@ -104,6 +104,14 @@ describe("OnboardOrders", () => {
     expect(params.get("returnTo")).toBe(`${START}&mode=system`);
   });
 
+  it("links the footnote to the orders docs", () => {
+    renderAt(START);
+
+    expect(
+      screen.getByRole("link", { name: "Learn more" }).getAttribute("href"),
+    ).toMatch(/\/en\/docs\/marketing\/orders$/);
+  });
+
   it("lists the tools already connected", () => {
     state.tools = [{ id: "t1", displayName: "KiotViet" }];
     renderAt(`${START}&mode=system`);
