@@ -7,6 +7,7 @@ import { TelegramPlatformAdapter } from '../adapters/telegram/telegram.platform-
 import { ThreadsPlatformAdapter } from '../adapters/threads/threads.platform-adapter';
 import { TiktokPlatformAdapter } from '../adapters/tiktok/tiktok.platform-adapter';
 import { WebsitePlatformAdapter } from '../adapters/website/website.platform-adapter';
+import { WechatPlatformAdapter } from '../adapters/wechat/wechat.platform-adapter';
 import { WhatsAppPlatformAdapter } from '../adapters/whatsapp/whatsapp.platform-adapter';
 import { ZaloPlatformAdapter } from '../adapters/zalo/zalo.platform-adapter';
 
@@ -23,6 +24,7 @@ export const PLATFORM_ADAPTERS = [
     TelegramPlatformAdapter,
     WhatsAppPlatformAdapter,
     ThreadsPlatformAdapter,
+    WechatPlatformAdapter,
     KakaoPlatformAdapter,
     ApiChannelPlatformAdapter,
     WebsitePlatformAdapter,

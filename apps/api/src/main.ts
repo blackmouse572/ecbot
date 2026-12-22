@@ -3,6 +3,7 @@ import './instrument';
 import { ConsoleLogger, Logger, VersioningType } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestApplication, NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { plainToInstance } from 'class-transformer';
 import { useContainer, validate } from 'class-validator';
 import compression from 'compression';
@@ -81,6 +82,12 @@ async function bootstrap() {
 
     // Cookie Parser
     app.use(cookieParser());
+
+    // WeChat posts XML; read it as text so `rawBody` carries it for the
+    // signature check (json and urlencoded are parsed by default).
+    (app as unknown as NestExpressApplication).useBodyParser('text', {
+        type: ['text/xml', 'application/xml'],
+    });
 
     // For Custom Validation
     useContainer(app.select(AppModule), { fallbackOnErrors: true });

@@ -4900,6 +4900,51 @@ export type AccountProvisionKakaoRequestDto = {
     name: string;
 };
 
+export type AccountWechatSetupResponseDto = {
+    /**
+     * Addresses to add to the IP whitelist (IP白名单) before connecting; empty when not configured
+     */
+    egressIps: Array<string>;
+};
+
+export type AccountWechatServerConfigResponseDto = {
+    /**
+     * Account id
+     */
+    id: string;
+    /**
+     * Server URL (服务器地址) WeChat sends messages to
+     */
+    serverUrl: string;
+    /**
+     * Token (令牌) for the server settings
+     */
+    token: string;
+    /**
+     * Addresses to add to the IP whitelist (IP白名单); empty when not configured
+     */
+    egressIps: Array<string>;
+};
+
+export type AccountProvisionWechatRequestDto = {
+    /**
+     * Name shown for this channel in Ecbot
+     */
+    name: string;
+    /**
+     * Developer ID (AppID) of the Official Account
+     */
+    appId: string;
+    /**
+     * Developer password (AppSecret) of the Official Account
+     */
+    appSecret: string;
+    /**
+     * EncodingAESKey from the server settings (43 letters and digits), used in safe mode
+     */
+    encodingAesKey: string;
+};
+
 export type ChatbotListResponseDto = {
     /**
      * Alias id of api key
@@ -11799,6 +11844,32 @@ export type PlatformWebhookPublicControllerReceiveTelegramV1Data = {
 };
 
 export type PlatformWebhookPublicControllerReceiveTelegramV1Responses = {
+    201: unknown;
+};
+
+export type WechatWebhookPublicControllerVerifyV1Data = {
+    body?: never;
+    path: {
+        appId: string;
+    };
+    query?: never;
+    url: '/api/v1/public/webhooks/wechat/{appId}';
+};
+
+export type WechatWebhookPublicControllerVerifyV1Responses = {
+    200: unknown;
+};
+
+export type WechatWebhookPublicControllerReceiveV1Data = {
+    body?: never;
+    path: {
+        appId: string;
+    };
+    query?: never;
+    url: '/api/v1/public/webhooks/wechat/{appId}';
+};
+
+export type WechatWebhookPublicControllerReceiveV1Responses = {
     201: unknown;
 };
 
@@ -27815,6 +27886,242 @@ export type AccountKakaoControllerKakaoSkillV1Responses = {
 };
 
 export type AccountKakaoControllerKakaoSkillV1Response = AccountKakaoControllerKakaoSkillV1Responses[keyof AccountKakaoControllerKakaoSkillV1Responses];
+
+export type AccountWechatControllerWechatSetupV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/shared/{workspace}/account/wechat/setup';
+};
+
+export type AccountWechatControllerWechatSetupV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AccountWechatControllerWechatSetupV1Error = AccountWechatControllerWechatSetupV1Errors[keyof AccountWechatControllerWechatSetupV1Errors];
+
+export type AccountWechatControllerWechatSetupV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AccountWechatSetupResponseDto;
+    };
+};
+
+export type AccountWechatControllerWechatSetupV1Response = AccountWechatControllerWechatSetupV1Responses[keyof AccountWechatControllerWechatSetupV1Responses];
+
+export type AccountWechatControllerProvisionWechatV1Data = {
+    body: AccountProvisionWechatRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/shared/{workspace}/account/provision/wechat';
+};
+
+export type AccountWechatControllerProvisionWechatV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AccountWechatControllerProvisionWechatV1Error = AccountWechatControllerProvisionWechatV1Errors[keyof AccountWechatControllerProvisionWechatV1Errors];
+
+export type AccountWechatControllerProvisionWechatV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AccountWechatServerConfigResponseDto;
+    };
+};
+
+export type AccountWechatControllerProvisionWechatV1Response = AccountWechatControllerProvisionWechatV1Responses[keyof AccountWechatControllerProvisionWechatV1Responses];
+
+export type AccountWechatControllerWechatServerConfigV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        accountId: string;
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/shared/{workspace}/account/{accountId}/wechat/server-config';
+};
+
+export type AccountWechatControllerWechatServerConfigV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AccountWechatControllerWechatServerConfigV1Error = AccountWechatControllerWechatServerConfigV1Errors[keyof AccountWechatControllerWechatServerConfigV1Errors];
+
+export type AccountWechatControllerWechatServerConfigV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AccountWechatServerConfigResponseDto;
+    };
+};
+
+export type AccountWechatControllerWechatServerConfigV1Response = AccountWechatControllerWechatServerConfigV1Responses[keyof AccountWechatControllerWechatServerConfigV1Responses];
 
 export type ChatbotControllerFindAllV1Data = {
     body?: never;

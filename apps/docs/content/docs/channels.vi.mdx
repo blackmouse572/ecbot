@@ -6,7 +6,7 @@ faq:
     a: Được. Bạn có thể kết nối bao nhiêu kênh tùy ý vào cùng một agent. Hồ sơ và nhãn của mỗi khách được dùng chung giữa các kênh mà khách nhắn tới.
   - q: Mã khóa của khung chat website có cần giữ bí mật không?
     a: Không. Mã khóa này vốn hiện trong mã nguồn trang web. Thứ bảo vệ nó là danh sách website được phép, nên chỉ tên miền của bạn mới tải được khung chat.
-  - q: Instagram, Shopee hay TikTok Shop đã dùng được chưa?
+  - q: Instagram, Shopee, TikTok Shop hay WeChat đã dùng được chưa?
     a: Chưa. Trong ứng dụng, các nền tảng này có nhãn Sắp có. Hiện Ecbot hỗ trợ Facebook Messenger, Zalo, Telegram, WhatsApp, Threads, khung chat website và kênh REST API.
   - q: Agent có đọc được tin nhắn riêng trên Threads không?
     a: Không. Threads không mở tin nhắn riêng cho ứng dụng. Agent trả lời bình luận dưới bài viết của bạn và các bài viết nhắc đến bạn, và câu trả lời là bình luận công khai mà ai cũng thấy.
@@ -18,16 +18,16 @@ Kênh là ứng dụng chat nơi agent trả lời khách. Ecbot kết nối đ�
 
 Bảng này là nơi tra cứu trạng thái các kênh. Các trang khác dẫn về đây thay vì tự liệt kê. Trạng thái trong bảng là của Ecbot do chúng tôi vận hành; bản [tự cài đặt](/docs/getting-started/installation) chỉ hiện Instagram và Threads khi đã điền app id của chúng (xem [Cấu hình](/docs/dev/configuration)).
 
-| Kênh                           | Agent làm gì ở đó                                                            | Trạng thái             |
-| ------------------------------ | ---------------------------------------------------------------------------- | ---------------------- |
-| Facebook Messenger             | Trả lời tin nhắn riêng gửi tới Facebook Page                                 | Dùng được              |
-| Zalo OA                        | Trả lời tin nhắn gửi tới Zalo Official Account                               | Dùng được              |
-| Telegram                       | Trả lời tin nhắn gửi tới bot Telegram                                        | Dùng được              |
-| WhatsApp                       | Trả lời tin nhắn gửi tới số WhatsApp Business                                | Dùng được              |
-| Website                        | Trả lời trong khung chat trên website của bạn                                | Dùng được              |
-| Threads                        | Trả lời công khai các bình luận và bài nhắc đến bạn, không có tin nhắn riêng | Dùng được              |
-| REST API                       | Ứng dụng của bạn gửi tin nhắn và nhận câu trả lời                            | Cho lập trình viên     |
-| Instagram, Shopee, TikTok Shop | Tin nhắn của khách trên các ứng dụng này                                     | Sắp có, chưa dùng được |
+| Kênh                                   | Agent làm gì ở đó                                                            | Trạng thái             |
+| -------------------------------------- | ---------------------------------------------------------------------------- | ---------------------- |
+| Facebook Messenger                     | Trả lời tin nhắn riêng gửi tới Facebook Page                                 | Dùng được              |
+| Zalo OA                                | Trả lời tin nhắn gửi tới Zalo Official Account                               | Dùng được              |
+| Telegram                               | Trả lời tin nhắn gửi tới bot Telegram                                        | Dùng được              |
+| WhatsApp                               | Trả lời tin nhắn gửi tới số WhatsApp Business                                | Dùng được              |
+| Website                                | Trả lời trong khung chat trên website của bạn                                | Dùng được              |
+| Threads                                | Trả lời công khai các bình luận và bài nhắc đến bạn, không có tin nhắn riêng | Dùng được              |
+| REST API                               | Ứng dụng của bạn gửi tin nhắn và nhận câu trả lời                            | Cho lập trình viên     |
+| Instagram, Shopee, TikTok Shop, WeChat | Tin nhắn của khách trên các ứng dụng này                                     | Sắp có, chưa dùng được |
 
 ## Kết nối một kênh
 

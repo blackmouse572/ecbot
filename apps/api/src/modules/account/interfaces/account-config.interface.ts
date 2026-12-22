@@ -5,8 +5,8 @@ import { ENUM_ACCOUNT_TYPE } from '../enums/account.enum';
  * Per-account channel settings, stored in the `accounts.config` jsonb column.
  *
  * The two eccho-issued channels keep their settings here, a Telegram bot
- * keeps the channel it posts marketing posts in, and a KakaoTalk channel keeps
- * the secret its skill URL is checked with; OAuth platforms keep their
+ * keeps the channel it posts marketing posts in, and WeChat and KakaoTalk keep
+ * the secrets their webhooks are checked with; OAuth platforms keep their
  * state in `accessToken`/`externalId`. The shape is discriminated by
  * `account.type`, narrowed through the guards below; nothing reads `config`
  * polymorphically, so there is no schema registry. Validation happens where
@@ -54,6 +54,14 @@ export interface TelegramBotConfig {
     postChats?: TelegramPostChat[];
 }
 
+/** A WeChat Official Account in safe mode. Both values envelope-encrypted. */
+export interface WechatOaConfig {
+    /** The Token in the Official Account's server settings; Ecbot makes it. */
+    token: string;
+    /** The EncodingAESKey the shop copied from the same settings. */
+    encodingAesKey: string;
+}
+
 /** A KakaoTalk Channel's chatbot skill. Envelope-encrypted. */
 export interface KakaoChannelConfig {
     /** The secret part of the skill URL the shop pastes into Kakao. */
@@ -64,6 +72,7 @@ export type AccountConfig =
     | ApiChannelConfig
     | WebsiteWidgetConfig
     | TelegramBotConfig
+    | WechatOaConfig
     | KakaoChannelConfig;
 
 export function isApiChannelAccount(
@@ -89,6 +98,12 @@ export function isTelegramPostAccount(
         account.type === ENUM_ACCOUNT_TYPE.TELEGRAM_BOT &&
         !!(account.config as TelegramBotConfig | undefined)?.postChatId
     );
+}
+
+export function isWechatAccount(
+    account: AccountEntity
+): account is AccountEntity & { config: WechatOaConfig } {
+    return account.type === ENUM_ACCOUNT_TYPE.WECHAT_OA && !!account.config;
 }
 
 export function isKakaoAccount(

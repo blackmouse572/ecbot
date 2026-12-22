@@ -34,6 +34,7 @@ function makeService(
         helperString as any,
         helperEncryption as any,
         channelQuota as any,
+        {} as any,
         {
             get: (key: string) =>
                 ({

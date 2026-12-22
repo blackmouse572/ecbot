@@ -10,6 +10,7 @@ import { ShopeeOAuthService } from '../../../src/common/shopee/services/shopee-o
 import { TelegramOAuthService } from '../../../src/common/telegram/services/telegram-oauth.service';
 import { ThreadsOAuthService } from '../../../src/common/threads/services/threads-oauth.service';
 import { WhatsAppOAuthService } from '../../../src/common/whatsapp/services/whatsapp-oauth.service';
+import { WechatOAuthService } from '../../../src/common/wechat/services/wechat-oauth.service';
 import { ENUM_ACCOUNT_TYPE } from '../../../src/modules/account/enums/account.enum';
 
 const mockFacebookAdapter = {
@@ -51,6 +52,11 @@ const mockThreadsService = {
     refreshCredentials: jest.fn(),
 };
 
+const mockWechatService = {
+    getTokenAndProfile: jest.fn(),
+    refreshCredentials: jest.fn(),
+};
+
 describe('OAuthPlatformFactory', () => {
     let factory: OAuthPlatformFactory;
 
@@ -88,6 +94,7 @@ describe('OAuthPlatformFactory', () => {
                     provide: ThreadsOAuthService,
                     useValue: mockThreadsService,
                 },
+                { provide: WechatOAuthService, useValue: mockWechatService },
             ],
         }).compile();
 
@@ -115,6 +122,12 @@ describe('OAuthPlatformFactory', () => {
     it('returns the Instagram service for INSTAGRAM_PAGE, so its token refreshes', () => {
         expect(factory.getService(ENUM_ACCOUNT_TYPE.INSTAGRAM_PAGE)).toBe(
             mockInstagramService
+        );
+    });
+
+    it('returns the WeChat service for WECHAT_OA', () => {
+        expect(factory.getService(ENUM_ACCOUNT_TYPE.WECHAT_OA)).toBe(
+            mockWechatService
         );
     });
 

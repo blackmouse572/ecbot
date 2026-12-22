@@ -22,6 +22,7 @@ NAMES = {
     "telegram": "Telegram",
     "tiktok": "TikTok",
     "shopee": "Shopee",
+    "wechat": "WeChat",
     "kakao": "KakaoTalk",
 }
 
@@ -54,6 +55,17 @@ def render_channel(channel: ReplyChannel | None) -> str:
             )
         elif limit:
             lines.append(f"Answer in one reply of at most {limit} characters.")
+    elif limit and channel.max_parts:
+        # WeChat and KakaoTalk send at most this many messages per customer
+        # message; anything past the last one is cut.
+        lines = [
+            (
+                f"You are replying on {name}, in a private chat. One message holds about {limit} "
+                f"characters and a reply goes out in at most {channel.max_parts} messages, so keep "
+                f"every paragraph under {limit} characters and the whole answer under "
+                f"{limit * channel.max_parts} characters."
+            )
+        ]
     elif limit:
         lines = [
             (

@@ -525,6 +525,17 @@ export class AppEnvDto {
     @IsString()
     TELEGRAM_WEBHOOK_URL?: string;
 
+    // WeChat Official Accounts. Default: 'https://api.weixin.qq.com'
+    @IsOptional()
+    @IsString()
+    WECHAT_API_URL?: string;
+
+    // Comma-separated fixed egress IPs a shop whitelists in its Official
+    // Account, shown in the connect guide. Empty: the guide shows none.
+    @IsOptional()
+    @IsString()
+    WECHAT_EGRESS_IPS?: string;
+
     // apps/ai service origin (not API_BACKEND_URL/HOME_URL)
     // Default: 'http://localhost:8000'
     @IsOptional()

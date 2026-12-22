@@ -33,7 +33,10 @@ import { AccountUpdateAllowedOriginsResponseDto } from '../dtos/response/account
 import { AccountGetDetailResponseDto } from '../dtos/response/account.detail.response.dto';
 import { AccountListResponseDto } from '../dtos/response/account.list.response.dto';
 import { ENUM_ACCOUNT_STATUS } from '../enums/account.enum';
+import { AccountProvisionWechatRequestDto } from '../dtos/request/account.provision-wechat.request.dto';
 import { AccountProvisionKakaoRequestDto } from '../dtos/request/account.provision-kakao.request.dto';
+import { AccountWechatServerConfigResponseDto } from '../dtos/response/account.wechat-server-config.response.dto';
+import { AccountWechatSetupResponseDto } from '../dtos/response/account.wechat-setup.response.dto';
 import { AccountKakaoSkillResponseDto } from '../dtos/response/account.kakao-skill.response.dto';
 
 // Both list endpoints are workspace-scoped and take the same filters.
@@ -279,6 +282,57 @@ export function AccountBatchDeleteSyncDoc(): MethodDecorator {
         DocGuard({ policy: true }),
         DocResponse<BatchResultResponseDto>('account.batchDeleteSync', {
             dto: BatchResultResponseDto,
+        })
+    );
+}
+
+export function AccountWechatSetupDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary:
+                'get what a WeChat Official Account needs before connecting',
+            description:
+                'The IP addresses the shop adds to its Official Account whitelist, without which the connect check fails.',
+        }),
+        DocRequest({ params: BasedAccountDocParams }),
+        DocAuth(AccountDocAuth),
+        DocGuard({ policy: true }),
+        DocResponse('account.wechatSetup', {
+            dto: AccountWechatSetupResponseDto,
+        })
+    );
+}
+
+export function AccountProvisionWechatDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'connect a WeChat Official Account',
+            description:
+                'Check the AppID and AppSecret with WeChat, store them, and return the server settings (URL, Token) the shop saves in the Official Account. Reconnecting the same AppID keeps its Token.',
+        }),
+        DocRequest({
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+            dto: AccountProvisionWechatRequestDto,
+            params: BasedAccountDocParams,
+        }),
+        DocAuth(AccountDocAuth),
+        DocGuard({ policy: true }),
+        DocResponse('account.provisionWechat', {
+            dto: AccountWechatServerConfigResponseDto,
+        })
+    );
+}
+
+export function AccountWechatServerConfigDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'get the server settings of a WeChat channel',
+        }),
+        DocRequest({ params: AccountDocParamsId }),
+        DocAuth(AccountDocAuth),
+        DocGuard({ policy: true }),
+        DocResponse('account.wechatServerConfig', {
+            dto: AccountWechatServerConfigResponseDto,
         })
     );
 }

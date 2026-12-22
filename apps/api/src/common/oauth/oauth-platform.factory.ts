@@ -6,6 +6,7 @@ import { ShopeeOAuthService } from '@app/common/shopee/services/shopee-oauth.ser
 import { TelegramOAuthService } from '@app/common/telegram/services/telegram-oauth.service';
 import { ThreadsOAuthService } from '@app/common/threads/services/threads-oauth.service';
 import { TikTokShopOAuthService } from '@app/common/tiktok-shop/services/tiktok-shop-oauth.service';
+import { WechatOAuthService } from '@app/common/wechat/services/wechat-oauth.service';
 import { WhatsAppOAuthService } from '@app/common/whatsapp/services/whatsapp-oauth.service';
 import { ZaloOAuthService } from '@app/common/zalo/services/zalo-oauth.service';
 import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
@@ -22,7 +23,8 @@ export class OAuthPlatformFactory {
         private readonly shopeeService: ShopeeOAuthService,
         private readonly telegramService: TelegramOAuthService,
         private readonly whatsAppService: WhatsAppOAuthService,
-        private readonly threadsService: ThreadsOAuthService
+        private readonly threadsService: ThreadsOAuthService,
+        private readonly wechatService: WechatOAuthService
     ) {}
 
     getService(platform: ENUM_ACCOUNT_TYPE): IOAuthPlatformService {
@@ -47,6 +49,8 @@ export class OAuthPlatformFactory {
                 return this.whatsAppService;
             case ENUM_ACCOUNT_TYPE.THREADS_ACCOUNT:
                 return this.threadsService;
+            case ENUM_ACCOUNT_TYPE.WECHAT_OA:
+                return this.wechatService;
             default:
                 throw new BadRequestException(
                     `Unsupported OAuth platform: ${platform}`

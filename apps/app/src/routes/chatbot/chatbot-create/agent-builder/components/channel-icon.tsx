@@ -8,6 +8,7 @@ const CHANNEL_ICON_SRC: Partial<Record<ChannelId, string>> = {
   zalo: PLATFORM_ICON_SRC.zalo,
   tiktok: PLATFORM_ICON_SRC.tiktok,
   shopee: PLATFORM_ICON_SRC.shopee,
+  wechat: PLATFORM_ICON_SRC.wechat,
   website: PLATFORM_ICON_SRC.websiteWidget,
   telegram: PLATFORM_ICON_SRC.telegram,
 };

@@ -1,6 +1,7 @@
 import { AccountModule } from '@app/modules/account/account.module';
 import { AccountController } from '@app/modules/account/controllers/account.controller';
 import { AccountKakaoController } from '@app/modules/account/controllers/account-kakao.controller';
+import { AccountWechatController } from '@app/modules/account/controllers/account-wechat.controller';
 import { ChatbotModule } from '@app/modules/chatbot/chatbot.module';
 import { ChatbotController } from '@app/modules/chatbot/controllers/chatbot.controller';
 import { ToolModule } from '@app/modules/tool/tool.module';
@@ -37,6 +38,7 @@ import { CloudTasksQueueModule } from 'src/worker/cloud-tasks-queue.module';
         ActivitySharedController,
         AccountController,
         AccountKakaoController,
+        AccountWechatController,
         ChatbotController,
     ],
     providers: [],

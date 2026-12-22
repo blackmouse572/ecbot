@@ -1,0 +1,9 @@
+{
+    "error": {
+        "unreachable": "Could not reach WeChat. Please try again.",
+        "credentials": "WeChat rejected the AppID or AppSecret. Check them in the Official Account's developer settings.",
+        "ipNotWhitelisted": "WeChat blocked Ecbot's server. Add the listed IP addresses to the Official Account's IP whitelist, then try again.",
+        "windowClosed": "WeChat only allows replies within 48 hours of the customer's last message, up to 5 replies each time.",
+        "apiError": "WeChat did not accept the message. Please try again."
+    }
+}

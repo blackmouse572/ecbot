@@ -1,0 +1,9 @@
+{
+    "error": {
+        "unreachable": "Không kết nối được tới WeChat. Vui lòng thử lại.",
+        "credentials": "WeChat từ chối AppID hoặc AppSecret. Hãy kiểm tra lại trong phần cài đặt nhà phát triển của Official Account.",
+        "ipNotWhitelisted": "WeChat chặn máy chủ của Ecbot. Thêm các địa chỉ IP được liệt kê vào danh sách IP trắng của Official Account rồi thử lại.",
+        "windowClosed": "WeChat chỉ cho trả lời trong 48 giờ kể từ tin nhắn cuối của khách, tối đa 5 tin mỗi lần.",
+        "apiError": "WeChat không nhận tin nhắn. Vui lòng thử lại."
+    }
+}

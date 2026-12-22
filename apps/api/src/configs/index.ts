@@ -16,6 +16,7 @@ import FeatureFlagConfig from 'src/configs/feature-flag.config';
 import HelperConfig from 'src/configs/helper.config';
 import OAuthConfig from 'src/configs/oauth.config';
 import TelegramConfig from 'src/configs/telegram.config';
+import WechatConfig from 'src/configs/wechat.config';
 import TurnstileConfig from 'src/configs/turnstile.config';
 import HomeConfig from 'src/configs/home.config';
 import MessageConfig from 'src/configs/message.config';
@@ -51,6 +52,7 @@ export default [
     FeatureFlagConfig,
     OAuthConfig,
     TelegramConfig,
+    WechatConfig,
     ComposioConfig,
     CloudTasksConfig,
     TurnstileConfig,

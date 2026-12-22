@@ -39,6 +39,9 @@
     "startHistoryImport": "Importing old messages. It runs in the background.",
     "batchRestore": "Accounts restored. Their old conversations are not back.",
     "channelQuota": "Channel quota loaded.",
+    "wechatSetup": "WeChat setup info.",
+    "provisionWechat": "WeChat Official Account connected. Save the server settings in WeChat to start receiving messages.",
+    "wechatServerConfig": "WeChat server settings.",
     "provisionKakao": "KakaoTalk channel created. Paste the skill URL into Kakao i Open Builder to go live.",
     "kakaoSkill": "KakaoTalk skill URL."
 }
