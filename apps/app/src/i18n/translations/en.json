@@ -682,9 +682,44 @@
         "name": "e.g. Cloud Bakery"
       },
       "other": "Other",
-      "submit": "Create my first agent",
+      "submit": "Continue",
       "invited": "Have a join code?",
       "joinLink": "Join a workspace"
+    },
+    "steps": "Step {{step}} of {{total}}",
+    "orders": {
+      "title": "Where do you keep your orders?",
+      "description": "So Ecbot knows whether to record orders itself or send them to your system.",
+      "self": {
+        "title": "Ecbot records orders",
+        "description": "No order system yet"
+      },
+      "system": {
+        "title": "Send orders to my system",
+        "description": "I already use sales software"
+      },
+      "connect": {
+        "title": "Connect so the agent can place orders in your system",
+        "optional": "(optional)",
+        "marketplace": {
+          "title": "Ready-made apps",
+          "action": "Choose"
+        },
+        "mcp": {
+          "title": "MCP server",
+          "action": "Connect"
+        },
+        "http": {
+          "title": "API (HTTP)",
+          "action": "Add"
+        },
+        "connected": "Connected: {{names}}"
+      },
+      "continue": "Continue",
+      "skip": "Skip",
+      "later": "Later",
+      "footnote": "You can change how Ecbot records orders in Workspace settings.",
+      "error": "Couldn't save your choice. Please try again."
     }
   },
   "join": {

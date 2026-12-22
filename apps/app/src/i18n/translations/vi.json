@@ -700,9 +700,44 @@
         "name": "Ví dụ: Tiệm bánh Mây"
       },
       "other": "Khác",
-      "submit": "Tạo agent đầu tiên",
+      "submit": "Tiếp tục",
       "invited": "Bạn có mã tham gia?",
       "joinLink": "Tham gia không gian làm việc"
+    },
+    "steps": "Bước {{step}}/{{total}}",
+    "orders": {
+      "title": "Bạn đang ghi đơn hàng ở đâu?",
+      "description": "Để Ecbot biết nên tự ghi đơn hay gửi đơn vào hệ thống của bạn.",
+      "self": {
+        "title": "Ecbot tự ghi đơn",
+        "description": "Shop chưa có hệ thống quản lý đơn"
+      },
+      "system": {
+        "title": "Gửi đơn vào hệ thống của tôi",
+        "description": "Shop đã có phần mềm bán hàng"
+      },
+      "connect": {
+        "title": "Kết nối để agent đặt đơn vào hệ thống",
+        "optional": "(Không bắt buộc)",
+        "marketplace": {
+          "title": "Ứng dụng có sẵn",
+          "action": "Chọn"
+        },
+        "mcp": {
+          "title": "MCP server",
+          "action": "Kết nối"
+        },
+        "http": {
+          "title": "API (HTTP)",
+          "action": "Thêm"
+        },
+        "connected": "Đã kết nối: {{names}}"
+      },
+      "continue": "Tiếp tục",
+      "skip": "Bỏ qua",
+      "later": "Để sau",
+      "footnote": "Bạn có thể đổi cách Ecbot ghi đơn trong Cài đặt workspace.",
+      "error": "Chưa lưu được lựa chọn, bạn thử lại nhé"
     }
   },
   "join": {

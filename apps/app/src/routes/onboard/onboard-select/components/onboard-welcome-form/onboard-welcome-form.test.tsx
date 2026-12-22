@@ -59,37 +59,33 @@ describe("OnboardWelcomeForm", () => {
     toast.error.mockReset();
   });
 
-  it("creates the workspace from the shop name and opens the builder on the picked type", async () => {
+  it("creates the workspace from the shop name and goes on to the order screen with the picked type", async () => {
     state.create = created("tiem-banh-may");
     renderForm();
 
     typeName("Tiệm bánh Mây");
     fireEvent.click(screen.getByRole("radio", { name: /Restaurant/ }));
-    fireEvent.click(
-      screen.getByRole("button", { name: /Create my first agent/ }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: /^Continue$/ }));
 
     await waitFor(() =>
       expect(state.navigated).toEqual([
-        "/tiem-banh-may/chatbot/create?template=restaurant&businessName=Ti%E1%BB%87m+b%C3%A1nh+M%C3%A2y",
+        "/onboard/orders?workspace=tiem-banh-may&template=restaurant&businessName=Ti%E1%BB%87m+b%C3%A1nh+M%C3%A2y",
       ]),
     );
     expect(state.bodies).toEqual([{ name: "Tiệm bánh Mây" }]);
   });
 
-  it("opens the builder's describe step when the type is Other", async () => {
+  it("leaves the template out when the type is Other", async () => {
     state.create = created("kunmart");
     renderForm();
 
     typeName("Kunmart");
     fireEvent.click(screen.getByRole("radio", { name: /Other/ }));
-    fireEvent.click(
-      screen.getByRole("button", { name: /Create my first agent/ }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: /^Continue$/ }));
 
     await waitFor(() =>
       expect(state.navigated).toEqual([
-        "/kunmart/chatbot/create?businessName=Kunmart",
+        "/onboard/orders?workspace=kunmart&businessName=Kunmart",
       ]),
     );
   });
@@ -102,23 +98,19 @@ describe("OnboardWelcomeForm", () => {
     renderForm();
 
     typeName("Kunmart");
-    fireEvent.click(
-      screen.getByRole("button", { name: /Create my first agent/ }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: /^Continue$/ }));
 
     await waitFor(() => expect(state.navigated).toHaveLength(1));
     expect(state.bodies[1].slug).toMatch(/^kunmart-[a-z0-9]{4}$/);
     expect(state.navigated[0]).toMatch(
-      /^\/kunmart-[a-z0-9]{4}\/chatbot\/create\?/,
+      /^\/onboard\/orders\?workspace=kunmart-[a-z0-9]{4}&/,
     );
   });
 
   it("asks for the shop name before creating anything", async () => {
     renderForm();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: /Create my first agent/ }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: /^Continue$/ }));
 
     expect(
       await screen.findByText("Please fill out this field"),
