@@ -830,7 +830,8 @@
           "WHATSAPP_BUSINESS": "WhatsApp Business (Cloud API)",
           "THREADS_ACCOUNT": "Trả lời bình luận & lượt nhắc",
           "WEBSITE_WIDGET": "Khung chat nhúng vào website",
-          "API_CHANNEL": "Tích hợp trực tiếp qua REST API"
+          "API_CHANNEL": "Tích hợp trực tiếp qua REST API",
+          "KAKAO_CHANNEL": "Trả lời khách trên KakaoTalk Channel"
         },
         "limitReached": "Gói hiện tại cho phép tối đa {{limit}} kênh. Hãy xóa bớt kênh hoặc nâng cấp gói để kết nối thêm.",
         "upgrade": "Nâng cấp gói"
@@ -974,7 +975,10 @@
             "descriptionWithoutError": "Ecbot không gửi được câu trả lời tới callback URL. Khách chưa nhận được trả lời. Kiểm tra URL và server của bạn. Cảnh báo tự tắt khi có một câu trả lời gửi thành công.",
             "action": "Sửa callback URL"
           },
-          "since": "Gửi lỗi từ {{time}}"
+          "since": "Gửi lỗi từ {{time}}",
+          "kakao": {
+            "description": "Tin trả lời trên kênh này liên tục gửi thất bại, khách đang không nhận được câu trả lời. Kiểm tra Skill URL và bước bật Callback trong Open Builder ở trang này. Trạng thái tự hết khi một tin gửi thành công."
+          }
         },
         "paused": {
           "label": "Tạm dừng"
@@ -1032,6 +1036,10 @@
         "threadsAccount": {
           "label": "Threads",
           "description": "Một hồ sơ Threads. Bot trả lời các bình luận dưới bài viết và các bài viết nhắc đến hồ sơ."
+        },
+        "kakaoChannel": {
+          "label": "KakaoTalk Channel",
+          "description": "Một KakaoTalk Channel, trả lời qua bot trong Kakao i Open Builder."
         }
       },
       "apiChannel": {
@@ -1139,6 +1147,35 @@
     },
     "columns": {
       "channel": "Kênh"
+    },
+    "kakao": {
+      "description": "Tạo kênh để nhận Skill URL, rồi dán URL đó vào bot của bạn trong Kakao i Open Builder.",
+      "notice": "KakaoTalk chỉ cho trả lời trong 5 phút sau mỗi tin của khách và không cho kênh nhắn trước. Agent không gửi được tin chăm sóc hay tin tiếp thị qua kênh này.",
+      "namePlaceholder": "vd. KakaoTalk cửa hàng",
+      "needs": {
+        "title": "Cần chuẩn bị gì bên Kakao",
+        "steps": {
+          "channel": "Một KakaoTalk Channel đã xác minh doanh nghiệp.",
+          "bot": "Một bot trong <builder>Kakao i Open Builder</builder>, đã kết nối với kênh đó.",
+          "approval": "Kakao duyệt bot thành bot AI. Cần bước này để agent trả lời được, Kakao thường duyệt trong vài ngày làm việc."
+        }
+      },
+      "issuedDescription": "Dán Skill URL vào bot trong Kakao i Open Builder theo các bước bên dưới. Bạn xem lại được URL này ở trang chi tiết kênh.",
+      "skillUrlLabel": "Skill URL",
+      "skillUrlHint": "Giữ kín URL này: ai có nó cũng gửi được tin vào kênh.",
+      "stepsTitle": "Các bước trong Open Builder",
+      "steps": {
+        "connect": "Mở bot của bạn trong <builder>Kakao i Open Builder</builder>, vào <b>Cài đặt (설정)</b> và kết nối KakaoTalk Channel.",
+        "aiChatbot": "Cũng trong Cài đặt, mở <b>Quản lý bot AI (AI 챗봇 관리)</b> và gửi yêu cầu chuyển thành bot AI.",
+        "skill": "Vào <b>Skill (스킬)</b>, tạo skill mới và dán Skill URL ở trên.",
+        "fallback": "Mở <b>khối dự phòng (폴백 블록)</b>, chọn skill vừa tạo và trả lời bằng <b>dữ liệu skill (스킬데이터)</b>. Trong menu ⋯ của khối, bật <b>Callback (콜백 설정)</b>.",
+        "deploy": "Nhấn <b>Triển khai (배포)</b>. Khi Kakao đã duyệt bot AI, agent bắt đầu trả lời khách."
+      },
+      "details": {
+        "hint": "Dán vào skill của bot trong Kakao i Open Builder. Giữ kín URL này.",
+        "copy": "Sao chép URL",
+        "loadFailed": "Chưa tải được Skill URL. Vui lòng thử lại."
+      }
     }
   },
   "activities": {

@@ -48,6 +48,7 @@ export const useAccountTableFilters = (): Filter[] => {
           t("accounts.details.types.whatsappBusiness.label"),
         ],
         ["THREADS_ACCOUNT", t("accounts.details.types.threadsAccount.label")],
+        ["KAKAO_CHANNEL", t("accounts.details.types.kakaoChannel.label")],
       ]),
     ],
     [t],

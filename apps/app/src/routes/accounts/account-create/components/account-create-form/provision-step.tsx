@@ -2,11 +2,14 @@ import {
   isHttpUrl,
   splitOrigins,
 } from "@/components/channel-connect/website-origins";
+import { KakaoNeedsGuide } from "@/components/channel-connect/kakao-needs-guide";
+import { PLATFORM_ICON_SRC } from "@/components/platform-icon/channel-catalog";
 import {
   useProvisionApiChannel,
+  useProvisionKakao,
   useProvisionWebsiteWidget,
 } from "@/hooks/api/accounts";
-import { Button, Heading, Input, Text, toast } from "@medusajs/ui";
+import { Alert, Button, Heading, Input, Text, toast } from "@medusajs/ui";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { Issued } from "@/components/account-connect/issued";
@@ -45,11 +48,15 @@ export function ProvisionStep({
 
   const provisionApiChannel = useProvisionApiChannel();
   const provisionWidget = useProvisionWebsiteWidget();
+  const provisionKakao = useProvisionKakao();
 
   const isApiChannel = platform === "API_CHANNEL";
+  const isKakao = platform === "KAKAO_CHANNEL";
   const isPending = isApiChannel
     ? provisionApiChannel.isPending
-    : provisionWidget.isPending;
+    : isKakao
+      ? provisionKakao.isPending
+      : provisionWidget.isPending;
 
   const form = useForm<FormValues>({
     defaultValues: { name: "", callbackUrl: "", allowedOrigins: "" },
@@ -70,6 +77,14 @@ export function ProvisionStep({
             signingSecret: res.signingSecret,
           },
           { id: res.id, type: "API_CHANNEL", name: values.name.trim() },
+        );
+      } else if (isKakao) {
+        const res = await provisionKakao.mutateAsync({
+          name: values.name.trim(),
+        });
+        onIssued(
+          { kind: "KAKAO_CHANNEL", skillUrl: res.skillUrl },
+          { id: res.id, type: "KAKAO_CHANNEL", name: values.name.trim() },
         );
       } else {
         const res = await provisionWidget.mutateAsync({
@@ -93,25 +108,50 @@ export function ProvisionStep({
 
   return (
     <div className="flex w-full max-w-[720px] flex-col gap-y-8">
-      <div>
-        <Heading>
-          {t(
-            isApiChannel
-              ? "accounts.create.provision.apiChannel.title"
-              : "accounts.create.provision.websiteWidget.title",
-          )}
-        </Heading>
-        <Text size="small" className="text-ui-fg-subtle">
-          {t(
-            isApiChannel
-              ? "accounts.create.provision.apiChannel.description"
-              : "accounts.create.provision.websiteWidget.description",
-          )}
-        </Text>
-      </div>
+      {isKakao ? (
+        // Laid out like the Telegram connect step: a platform the owner sets
+        // up elsewhere, so its logo leads.
+        <div className="flex items-center gap-x-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-ui-border-base bg-ui-bg-subtle">
+            <img
+              src={PLATFORM_ICON_SRC.kakaotalk}
+              alt="KakaoTalk"
+              className="size-8"
+            />
+          </div>
+          <div>
+            <Heading>
+              {t("accounts.create.connect.title", { platform: "KakaoTalk" })}
+            </Heading>
+            <Text size="small" className="text-ui-fg-subtle">
+              {t("accounts.kakao.description")}
+            </Text>
+          </div>
+        </div>
+      ) : (
+        <div>
+          <Heading>
+            {t(
+              isApiChannel
+                ? "accounts.create.provision.apiChannel.title"
+                : "accounts.create.provision.websiteWidget.title",
+            )}
+          </Heading>
+          <Text size="small" className="text-ui-fg-subtle">
+            {t(
+              isApiChannel
+                ? "accounts.create.provision.apiChannel.description"
+                : "accounts.create.provision.websiteWidget.description",
+            )}
+          </Text>
+        </div>
+      )}
 
       <Form {...form}>
         <div className="flex w-full flex-col gap-y-4">
+          {isKakao && (
+            <Alert variant="warning">{t("accounts.kakao.notice")}</Alert>
+          )}
           <Form.Field
             name="name"
             control={form.control}
@@ -126,7 +166,9 @@ export function ProvisionStep({
                     placeholder={t(
                       isApiChannel
                         ? "accounts.create.provision.apiChannel.namePlaceholder"
-                        : "accounts.create.provision.websiteWidget.namePlaceholder",
+                        : isKakao
+                          ? "accounts.kakao.namePlaceholder"
+                          : "accounts.create.provision.websiteWidget.namePlaceholder",
                     )}
                     {...field}
                   />
@@ -136,7 +178,9 @@ export function ProvisionStep({
             )}
           />
 
-          {isApiChannel ? (
+          {isKakao ? (
+            <KakaoNeedsGuide />
+          ) : isApiChannel ? (
             <Form.Field
               name="callbackUrl"
               control={form.control}

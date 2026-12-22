@@ -1,18 +1,20 @@
 ---
 title: Kênh
-description: Kết nối agent với Facebook Messenger, Zalo, Telegram, WhatsApp, Threads hoặc khung chat website để agent trả lời ngay tại nơi khách vẫn nhắn cho shop.
+description: Kết nối agent với Facebook Messenger, Zalo, KakaoTalk, Telegram, WhatsApp, Threads hoặc khung chat website để agent trả lời ngay tại nơi khách vẫn nhắn cho shop.
 faq:
   - q: Một agent có trả lời trên nhiều kênh được không?
     a: Được. Bạn có thể kết nối bao nhiêu kênh tùy ý vào cùng một agent. Hồ sơ và nhãn của mỗi khách được dùng chung giữa các kênh mà khách nhắn tới.
   - q: Mã khóa của khung chat website có cần giữ bí mật không?
     a: Không. Mã khóa này vốn hiện trong mã nguồn trang web. Thứ bảo vệ nó là danh sách website được phép, nên chỉ tên miền của bạn mới tải được khung chat.
   - q: Instagram, Shopee, TikTok Shop hay WeChat đã dùng được chưa?
-    a: Chưa. Trong ứng dụng, các nền tảng này có nhãn Sắp có. Hiện Ecbot hỗ trợ Facebook Messenger, Zalo, Telegram, WhatsApp, Threads, khung chat website và kênh REST API.
+    a: Chưa. Trong ứng dụng, các nền tảng này có nhãn Sắp có. Hiện Ecbot hỗ trợ Facebook Messenger, Zalo, KakaoTalk, Telegram, WhatsApp, Threads, khung chat website và kênh REST API.
   - q: Agent có đọc được tin nhắn riêng trên Threads không?
     a: Không. Threads không mở tin nhắn riêng cho ứng dụng. Agent trả lời bình luận dưới bài viết của bạn và các bài viết nhắc đến bạn, và câu trả lời là bình luận công khai mà ai cũng thấy.
+  - q: Vì sao agent không gửi tin chăm sóc hay tin tiếp thị qua KakaoTalk?
+    a: KakaoTalk chỉ cho trả lời một tin trong 5 phút sau mỗi tin của khách và không cho kênh nhắn trước. Tin chăm sóc, nhắc hẹn và tin tiếp thị cần nhắn trước, nên không gửi được qua kênh này.
 ---
 
-Kênh là ứng dụng chat nơi agent trả lời khách. Ecbot kết nối được với Facebook Messenger, Zalo, Telegram, WhatsApp, Threads, khung chat trên website và kênh REST API cho lập trình viên. Một agent có thể trả lời trên tất cả các kênh, và mỗi trang hay bot đã kết nối được gọi là một tài khoản.
+Kênh là ứng dụng chat nơi agent trả lời khách. Ecbot kết nối được với Facebook Messenger, Zalo, KakaoTalk, Telegram, WhatsApp, Threads, khung chat trên website và kênh REST API cho lập trình viên. Một agent có thể trả lời trên tất cả các kênh, và mỗi trang hay bot đã kết nối được gọi là một tài khoản.
 
 ## Kênh nào dùng được hôm nay
 
@@ -22,6 +24,7 @@ Bảng này là nơi tra cứu trạng thái các kênh. Các trang khác dẫn 
 | -------------------------------------- | ---------------------------------------------------------------------------- | ---------------------- |
 | Facebook Messenger                     | Trả lời tin nhắn riêng gửi tới Facebook Page                                 | Dùng được              |
 | Zalo OA                                | Trả lời tin nhắn gửi tới Zalo Official Account                               | Dùng được              |
+| KakaoTalk                              | Trả lời tin nhắn gửi tới KakaoTalk Channel, trong 5 phút sau mỗi tin         | Dùng được              |
 | Telegram                               | Trả lời tin nhắn gửi tới bot Telegram                                        | Dùng được              |
 | WhatsApp                               | Trả lời tin nhắn gửi tới số WhatsApp Business                                | Dùng được              |
 | Website                                | Trả lời trong khung chat trên website của bạn                                | Dùng được              |
@@ -35,7 +38,7 @@ Mở **Kênh** ở thanh bên và chọn **Liên kết tài khoản**. Chọn n�
 
 <Screenshot
   name="channel-platforms"
-  alt="Màn hình chọn nền tảng với Facebook, Zalo, Telegram, WhatsApp, Website và API"
+  alt="Màn hình chọn nền tảng với Facebook, Zalo, KakaoTalk, Telegram, WhatsApp, Website và API"
 >
   <Mark id="facebook">Các nền tảng dùng được sẽ mở một bước kết nối ngắn.</Mark>
   <Mark id="roadmap">
@@ -55,6 +58,25 @@ Sau khi kết nối, mở trang của agent và liên kết tài khoản đó đ
 3. Sao chép đoạn mã nhúng và dán vào trước thẻ `</body>` trên website của bạn.
 
 Khung chat chỉ tải được trên những địa chỉ bạn đã cho phép.
+
+## KakaoTalk
+
+KakaoTalk kết nối qua **Kakao i Open Builder**, nơi bạn tạo bot cho KakaoTalk Channel. Trước khi bắt đầu, bạn cần:
+
+- một KakaoTalk Channel đã xác minh doanh nghiệp,
+- một bot trong [Kakao i Open Builder](https://chatbot.kakao.com) đã kết nối với kênh đó,
+- Kakao duyệt bot đó thành bot AI. Agent chỉ trả lời được sau bước này, và Kakao thường duyệt trong vài ngày làm việc.
+
+Sau đó:
+
+1. Trong Ecbot, chọn **KakaoTalk**, đặt tên kênh và bấm **Tạo kênh**.
+2. Sao chép **Skill URL**. Giữ kín URL này: ai có nó cũng gửi được tin vào kênh.
+3. Trong Open Builder, làm 5 bước hiện ngay dưới Skill URL: kết nối kênh trong **Cài đặt (설정)**, gửi yêu cầu bot AI trong **AI 챗봇 관리**, tạo một **Skill (스킬)** với URL vừa chép, dùng skill đó ở **khối dự phòng (폴백 블록)** và bật **Callback (콜백 설정)**, rồi bấm **Triển khai (배포)**.
+4. Liên kết kênh với agent.
+
+Trang chi tiết kênh luôn hiện lại Skill URL và 5 bước này, để bạn làm lại khi cần.
+
+KakaoTalk chỉ cho trả lời **một tin, trong 5 phút** sau mỗi tin của khách, và không cho kênh nhắn trước. Vì vậy agent không gửi tin chăm sóc, nhắc hẹn hay tin tiếp thị qua KakaoTalk. Khi nhân viên trả lời từ Ecbot, khung soạn tin hiện thời gian còn lại.
 
 ## Telegram
 

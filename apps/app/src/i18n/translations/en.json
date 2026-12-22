@@ -811,7 +811,8 @@
           "WHATSAPP_BUSINESS": "WhatsApp Business (Cloud API)",
           "THREADS_ACCOUNT": "Replies & mentions",
           "WEBSITE_WIDGET": "Embeddable chat widget",
-          "API_CHANNEL": "Direct REST integration"
+          "API_CHANNEL": "Direct REST integration",
+          "KAKAO_CHANNEL": "Reply to customers on a KakaoTalk Channel"
         },
         "limitReached": "Your plan allows up to {{limit}} channels. Remove a channel or upgrade your plan to connect more.",
         "upgrade": "Upgrade plan"
@@ -957,7 +958,10 @@
             "descriptionWithoutError": "Ecbot could not deliver a reply to the callback URL. Your customer has not received the answer. Check the URL and your server. This clears by itself once a reply goes through.",
             "action": "Edit callback URL"
           },
-          "since": "Failing since {{time}}"
+          "since": "Failing since {{time}}",
+          "kakao": {
+            "description": "Replies on this channel keep failing to send, so customers are not getting answers. Check the Skill URL and the Callback step in Open Builder on this page. This clears by itself once a reply goes through."
+          }
         },
         "paused": {
           "label": "Paused"
@@ -1015,6 +1019,10 @@
         "threadsAccount": {
           "label": "Threads",
           "description": "A Threads profile. The bot answers replies to its posts and posts that mention it."
+        },
+        "kakaoChannel": {
+          "label": "KakaoTalk Channel",
+          "description": "A KakaoTalk Channel, answered through a bot in Kakao i Open Builder."
         }
       },
       "apiChannel": {
@@ -1124,6 +1132,35 @@
     },
     "columns": {
       "channel": "Channel"
+    },
+    "kakao": {
+      "description": "Create the channel to get a Skill URL, then paste it into your bot in Kakao i Open Builder.",
+      "notice": "KakaoTalk only allows a reply within 5 minutes of each customer message and does not let channels message first. The agent can't send follow-ups or marketing messages on this channel.",
+      "namePlaceholder": "e.g. Shop KakaoTalk",
+      "needs": {
+        "title": "What you need on Kakao",
+        "steps": {
+          "channel": "A KakaoTalk Channel with a verified business.",
+          "bot": "A bot in <builder>Kakao i Open Builder</builder>, connected to that channel.",
+          "approval": "Kakao approving it as an AI bot. The agent can only reply after this, and Kakao usually approves within a few business days."
+        }
+      },
+      "issuedDescription": "Paste the Skill URL into your bot in Kakao i Open Builder with the steps below. You can find this URL again on the channel page.",
+      "skillUrlLabel": "Skill URL",
+      "skillUrlHint": "Keep this URL private: anyone with it can send messages into the channel.",
+      "stepsTitle": "Steps in Open Builder",
+      "steps": {
+        "connect": "Open your bot in <builder>Kakao i Open Builder</builder>, go to <b>Settings (설정)</b> and connect your KakaoTalk Channel.",
+        "aiChatbot": "Still in Settings, open <b>AI bot management (AI 챗봇 관리)</b> and request the switch to an AI bot.",
+        "skill": "Go to <b>Skills (스킬)</b>, create a skill and paste the Skill URL above.",
+        "fallback": "Open the <b>fallback block (폴백 블록)</b>, pick the new skill and reply with <b>skill data (스킬데이터)</b>. In the block's ⋯ menu, turn on <b>Callback (콜백 설정)</b>.",
+        "deploy": "Click <b>Deploy (배포)</b>. Once Kakao approves the AI bot, the agent starts replying to customers."
+      },
+      "details": {
+        "hint": "Paste it into a skill of your bot in Kakao i Open Builder. Keep this URL private.",
+        "copy": "Copy URL",
+        "loadFailed": "Couldn't load the Skill URL. Please try again."
+      }
     }
   },
   "accounts-proxies": {

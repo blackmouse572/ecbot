@@ -6,6 +6,7 @@ import { AccountAlertSection } from "./components/account-alert-section/account-
 import { AccountApiChannelSection } from "./components/account-api-channel-section/account-api-channel-section";
 import { AccountChatbotSection } from "./components/account-chatbot-section/account-chatbot-section";
 import { AccountHistoryImportSection } from "./components/account-history-import-section";
+import { AccountKakaoChannelSection } from "./components/account-kakao-channel-section/account-kakao-channel-section";
 import { AccountGeneralSection } from "./components/account-general-section/account-general-section";
 import { AccountSummarySection } from "./components/account-summary-section/account-summary-section";
 import { AccountTelegramChannelSection } from "./components/account-telegram-channel-section/account-telegram-channel-section";
@@ -47,6 +48,7 @@ export function AccountDetails() {
         <TwoColumnPage.Main>
           <AccountGeneralSection item={account} />
           <AccountWebsiteWidgetSection item={account} />
+          <AccountKakaoChannelSection item={account} />
           <AccountSummarySection item={account} />
           <AccountApiChannelSection item={account} />
           <AccountTelegramChannelSection item={account} />
