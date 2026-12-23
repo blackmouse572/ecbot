@@ -39,7 +39,6 @@ export const ChatbotCardChannels: FC<Props> = ({ accounts }) => {
     );
   }
 
-  const failing = accounts.some(isFailing);
   const rest = accounts.length - SHOWN;
 
   return (
@@ -47,13 +46,25 @@ export const ChatbotCardChannels: FC<Props> = ({ accounts }) => {
       <Text size="small" className="text-ui-fg-subtle">
         {t("chatbot.details.general.summary", { count: accounts.length })}
       </Text>
-      {/* Room on the right for the dither, so it never sits under a name. */}
-      <ul className={clx("relative flex flex-col gap-y-2", failing && "pr-16")}>
-        {failing && (
-          <Dither tone="orange" origin="right" width={64} height={72} />
-        )}
+      <ul className="flex flex-col gap-y-2">
         {accounts.slice(0, SHOWN).map((account) => (
-          <li key={account.id} className="flex min-w-0 items-start gap-x-2">
+          <li
+            key={account.id}
+            className={clx(
+              "flex min-w-0 items-start gap-x-2",
+              isFailing(account) && "relative",
+            )}
+          >
+            {/* Centred on the failing channel, from the card's right edge. */}
+            {isFailing(account) && (
+              <Dither
+                tone="orange"
+                cy="50%"
+                rx={80}
+                ry={48}
+                className="-inset-y-12 -right-4"
+              />
+            )}
             <PlatformIcon size={20} type={account.type} />
             {/* A hint that doesn't fit beside the name goes under it, so the
                 name is never cut for it. */}

@@ -24,7 +24,19 @@ export const StatusAlertCard = ({
   action,
   tone,
 }: StatusAlertCardProps) => (
-  <Container className="relative grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-3 overflow-hidden sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+  <Container className="relative isolate grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+    {tone && (
+      <>
+        <Dither
+          tone={tone}
+          cy="100%"
+          rx={112}
+          ry={100}
+          className="max-sm:hidden"
+        />
+        <Dither tone={tone} cy="100%" rx={160} ry={44} className="sm:hidden" />
+      </>
+    )}
     <span className="py-1">{icon}</span>
     <div className="min-w-0">
       <Heading level="h3">{title}</Heading>
@@ -34,29 +46,9 @@ export const StatusAlertCard = ({
         </Text>
       )}
     </div>
-    {(action || tone) && (
-      <div
-        className={clx(
-          "relative col-start-2 self-stretch py-1 sm:col-start-3 sm:row-start-1",
-          !action && "h-8 sm:h-auto sm:w-24",
-        )}
-      >
+    {action && (
+      <div className="col-start-2 py-1 sm:col-start-3 sm:row-start-1">
         {action}
-        {tone && (
-          <div
-            className={clx(
-              "pointer-events-none absolute -bottom-4 -right-6 top-0 w-40 overflow-hidden sm:left-0 sm:w-auto",
-              action && "sm:top-10",
-            )}
-          >
-            <Dither
-              tone={tone}
-              origin="bottom-right"
-              width={160}
-              height={120}
-            />
-          </div>
-        )}
       </div>
     )}
   </Container>

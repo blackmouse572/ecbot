@@ -1,66 +1,90 @@
 import { clx } from "@medusajs/ui";
-import { useMemo, type FC } from "react";
-import { ditherDots, type DitherOrigin } from "./dither-dots";
+import { Fragment, useId, type FC } from "react";
+import { DITHER_LEVELS, DITHER_STEP } from "./dither-levels";
 
 export type DitherTone = "blue" | "green" | "purple" | "orange" | "red";
 
 const TONE: Record<DitherTone, string> = {
-  blue: "text-ui-tag-blue-icon",
+  blue: "text-ui-fg-interactive",
   green: "text-ui-tag-green-icon",
-  purple: "text-ui-tag-purple-icon",
+  // The design's violet-500: tag-purple-icon is too pale at this opacity.
+  purple: "text-[#8b5cf6]",
   orange: "text-ui-tag-orange-icon",
   red: "text-ui-tag-red-icon",
 };
 
-const PLACE: Record<DitherOrigin, string> = {
-  "top-right": "top-0",
-  right: "top-1/2 -translate-y-1/2",
-  "bottom-right": "bottom-0",
-};
-
 type Props = {
   tone: DitherTone;
-  origin?: DitherOrigin;
-  width?: number;
-  height?: number;
-  /** Position it in the card's empty space: it must never sit under text. */
+  /** Centre of the dither, where it is solid, in the card's box: "100%", "62%", "159px". */
+  cx?: string;
+  cy?: string;
+  /** How far the dots reach from the centre, in px. */
+  rx: number;
+  ry: number;
   className?: string;
 };
 
 /**
- * Static 2px Bayer dither in a state colour, fading out from one corner: the
- * mark for a card that needs the owner's eye. Decoration only, so it is
- * hidden from screen readers and lets clicks through.
+ * Static 2px Bayer dither in a state colour, the mark for a card that needs
+ * the owner's eye. It covers its positioned parent and follows its rounded
+ * corners. The card it marks needs `isolate`: the dots then paint above the
+ * card's background and under its content. Keep the centre in empty space, never under text.
+ * Decoration only, hidden from screen readers.
  */
 export const Dither: FC<Props> = ({
   tone,
-  origin = "top-right",
-  width = 240,
-  height = 96,
+  cx = "100%",
+  cy = "0",
+  rx,
+  ry,
   className,
 }) => {
-  const path = useMemo(
-    () =>
-      ditherDots({ width, height, origin })
-        .map(([x, y]) => `M${x} ${y}h2v2h-2z`)
-        .join(""),
-    [width, height, origin],
-  );
+  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
 
   return (
-    <svg
+    <div
       aria-hidden
-      width={width}
-      height={height}
-      viewBox={`0 0 ${width} ${height}`}
       className={clx(
-        "pointer-events-none absolute right-0 opacity-25",
-        PLACE[origin],
+        "pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit]",
         TONE[tone],
         className,
       )}
     >
-      <path d={path} fill="currentColor" />
-    </svg>
+      <svg className="size-full">
+        <defs>
+          {DITHER_LEVELS.map(([x, y], k) => (
+            <Fragment key={k}>
+              <pattern
+                id={`${id}p${k}`}
+                width="8"
+                height="8"
+                patternUnits="userSpaceOnUse"
+              >
+                <rect x={x} y={y} width="2" height="2" fill="currentColor" />
+              </pattern>
+              <clipPath id={`${id}c${k}`}>
+                <ellipse
+                  cx={cx}
+                  cy={cy}
+                  rx={Math.round(rx * DITHER_STEP ** k)}
+                  ry={Math.round(ry * DITHER_STEP ** k)}
+                />
+              </clipPath>
+            </Fragment>
+          ))}
+        </defs>
+        <g opacity="0.24">
+          {DITHER_LEVELS.map((_, k) => (
+            <rect
+              key={k}
+              width="100%"
+              height="100%"
+              fill={`url(#${id}p${k})`}
+              clipPath={`url(#${id}c${k})`}
+            />
+          ))}
+        </g>
+      </svg>
+    </div>
   );
 };

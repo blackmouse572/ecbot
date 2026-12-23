@@ -47,18 +47,29 @@ export const AttentionTile: FC<Props> = ({
 }) => (
   <section
     className={clx(
-      "bg-ui-bg-base relative flex flex-col items-start gap-y-2 overflow-hidden px-4 py-3",
+      "bg-ui-bg-base relative isolate flex flex-col items-start gap-y-2 px-4 py-3",
       className,
     )}
   >
     {dither && (
-      // Kept below the heading row: on a short tile the corner would
-      // otherwise reach up under the count.
-      <div className="pointer-events-none absolute inset-x-0 top-12 bottom-0 overflow-hidden">
-        <Dither tone={dither} origin="bottom-right" width={240} height={140} />
-      </div>
+      <>
+        <Dither
+          tone={dither}
+          cy="100%"
+          rx={300}
+          ry={120}
+          className="max-sm:hidden"
+        />
+        <Dither
+          tone={dither}
+          cy="100%"
+          rx={220}
+          ry={121}
+          className="sm:hidden"
+        />
+      </>
     )}
-    <div className="relative flex w-full items-center justify-between gap-x-2">
+    <div className="flex w-full items-center justify-between gap-x-2">
       <div className="flex min-w-0 items-center gap-x-2">
         <span
           className={clx(

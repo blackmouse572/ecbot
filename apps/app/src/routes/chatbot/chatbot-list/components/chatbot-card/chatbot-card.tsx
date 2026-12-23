@@ -52,7 +52,7 @@ export const ChatbotCard: FC<Props> = ({
   return (
     <article
       className={clx(
-        "bg-ui-bg-base shadow-elevation-card-rest hover:shadow-elevation-card-hover relative flex w-full flex-col rounded-lg transition-shadow",
+        "bg-ui-bg-base shadow-elevation-card-rest hover:shadow-elevation-card-hover relative isolate flex w-full flex-col rounded-lg transition-shadow",
         selected && "bg-ui-bg-highlight",
       )}
     >
