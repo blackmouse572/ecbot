@@ -1,9 +1,7 @@
-import { channelOf } from "@/components/platform-icon/channel-catalog";
+import { useFailingChannelFix } from "@/components/account-connect/use-failing-channel-fix";
 import { StatusAlertCard } from "@/components/common";
 import { useDate } from "@/hooks/use-date";
-import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import i18n from "@/i18n";
-import { ROUTES } from "@/routes/constants";
 import { CheckCircleSolid, ExclamationCircle, XCircle } from "@medusajs/icons";
 import { Button } from "@medusajs/ui";
 import type { AccountGetDetailResponseDto } from "@repo/client";
@@ -48,8 +46,8 @@ export const AccountAlertSection = ({ item }: AccountAlertSectionProps) => {
  */
 const FailingAlert = ({ item }: AccountAlertSectionProps) => {
   const { t } = useTranslation();
-  const { workspaceSlug } = useWorkspaceParams();
   const { getFullDate } = useDate();
+  const fix = useFailingChannelFix(item);
 
   const icon = <ExclamationCircle className="text-ui-tag-orange-icon" />;
   const title = t("accounts.details.statuses.failing.since", {
@@ -58,12 +56,16 @@ const FailingAlert = ({ item }: AccountAlertSectionProps) => {
       includeTime: true,
     }),
   });
+  const action = fix && (
+    <Button size="small" asChild>
+      <Link to={fix.to}>{fix.label}</Link>
+    </Button>
+  );
 
   // Connecting a widget again provisions a second widget, it does not recover
-  // this one, so the card only reports.
+  // this one; for KakaoTalk the fix is on Kakao's side (skill URL, callback),
+  // with the steps on this page. So those cards only report.
   if (item.type === "KAKAO_CHANNEL") {
-    // Same for KakaoTalk: the fix is on Kakao's side (skill URL, callback),
-    // and the steps for it are on this page.
     return (
       <StatusAlertCard
         icon={icon}
@@ -91,15 +93,7 @@ const FailingAlert = ({ item }: AccountAlertSectionProps) => {
         icon={icon}
         title={title}
         description={t("accounts.details.statuses.failing.description")}
-        action={
-          <Button size="small" asChild>
-            <Link
-              to={`/${workspaceSlug}/${ROUTES.Accounts}/create?platform=${channelOf(item.type).connectAs}`}
-            >
-              {t("accounts.details.statuses.failing.action")}
-            </Link>
-          </Button>
-        }
+        action={action}
       />
     );
   }
@@ -124,15 +118,7 @@ const FailingAlert = ({ item }: AccountAlertSectionProps) => {
             })
           : t("accounts.details.statuses.failing.api.descriptionWithoutError")
       }
-      action={
-        <Button size="small" asChild>
-          <Link
-            to={`/${workspaceSlug}/${ROUTES.Accounts}/${item.id}/callback-url/edit`}
-          >
-            {t("accounts.details.statuses.failing.api.action")}
-          </Link>
-        </Button>
-      }
+      action={action}
     />
   );
 };

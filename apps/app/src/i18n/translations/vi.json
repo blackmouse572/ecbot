@@ -1476,7 +1476,7 @@
     "chat": {
       "heading": "Chat thử",
       "refreshHint": "Làm mới sẽ xóa chat. Nhấn Xóa để bắt đầu lại.",
-      "liveOnlyNotice": "Chat thử: nhắc hẹn và chuyển cho nhân viên chỉ hoạt động trên kênh thật.",
+      "liveOnlyNotice": "Nhắc hẹn và chuyển cho nhân viên chỉ chạy trên kênh thật.",
       "clear": "Xóa",
       "restart": "Bắt đầu lại",
       "inputPlaceholder": "Nhập tin nhắn của bạn...",
@@ -1566,7 +1566,8 @@
         "copied": "Đã copy link.",
         "expiresAt": "Hết hạn {{date}}",
         "error": "Không tạo được link preview."
-      }
+      },
+      "fold": "Thu gọn Chat thử"
     },
     "preview": {
       "heading": "Xem trước cuộc trò chuyện",
@@ -1702,7 +1703,8 @@
       "general": {
         "channels": "Kênh đang trả lời",
         "updatedAt": "Sửa lần cuối {{date}}",
-        "summary_other": "Trả lời trên {{count}} kênh"
+        "summary_other": "Trả lời trên {{count}} kênh",
+        "linkChannel": "Kết nối kênh có sẵn"
       },
       "profile": {
         "title": "Hồ sơ agent",
@@ -1741,12 +1743,19 @@
       },
       "stats": {
         "conversations": "Hội thoại 7 ngày",
-        "botResolved": "Tự trả lời hết",
-        "handedOver": "Chuyển cho nhân viên"
+        "botResolved": "Bot tự xử lý",
+        "handedOver": "Chuyển cho bạn",
+        "firstReply": "Trả lời đầu tiên",
+        "unit_other": "cuộc",
+        "ofTotal": "trên {{total}} cuộc",
+        "lastWeekOf": "Tuần trước {{value}} trên {{total}}",
+        "lastWeekCount_other": "Tuần trước {{value}} cuộc",
+        "seconds_other": "giây",
+        "minutes_other": "phút",
+        "firstReplyHint": "Trong 7 ngày qua"
       },
       "nextSteps": {
         "title": "Việc nên làm tiếp",
-        "description": "Những việc giúp agent trả lời tốt hơn.",
         "steps": {
           "channel": {
             "title": "Kết nối kênh",
@@ -1757,14 +1766,17 @@
             "description": "Giá, chính sách và thông tin sản phẩm để agent đọc trước khi trả lời."
           },
           "skills": {
-            "title": "Thêm kỹ năng gợi ý",
-            "description": "Kỹ năng soạn sẵn cho những việc agent này làm."
+            "title": "Thêm quy trình gợi ý",
+            "description": "Quy trình soạn sẵn cho những việc agent này làm."
           },
           "welcome": {
             "title": "Đặt lời chào",
             "description": "Tin nhắn đầu tiên khách mới nhận được."
           }
         }
+      },
+      "channels": {
+        "failingSince": "Gửi lỗi từ {{time}}, khách chưa nhận được trả lời"
       }
     },
     "rag": {

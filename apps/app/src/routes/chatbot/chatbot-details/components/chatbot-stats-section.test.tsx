@@ -13,53 +13,69 @@ vi.mock("@/hooks/api/workspace-analytics", () => ({
 
 import { ChatbotStatsSection } from "./chatbot-stats-section";
 
+const row = (
+  conversations: number,
+  botResolvedRate: number,
+  handoffRate: number,
+  firstReplySeconds = 4,
+) => ({
+  id: "bot-1",
+  conversations,
+  botResolvedRate,
+  handoffRate,
+  firstReplySeconds,
+});
+
+/** The card a label heads, so each test reads one number at a time. */
+const card = (label: string) =>
+  screen.getByText(label).closest("[data-stat-card]") as HTMLElement;
+
 describe("ChatbotStatsSection", () => {
-  it("shows the agent's last 7 days", () => {
+  it("counts conversations instead of giving rates", () => {
     analytics.data = {
       bot: {
-        byChatbot: [
-          {
-            id: "bot-1",
-            conversations: 1284,
-            botResolvedRate: 86,
-            handoffRate: 9,
-          },
-        ],
+        byChatbot: [row(19, 84.2, 15.8)],
+        byChatbotPrevious: [row(15, 100, 0)],
       },
     };
     render(<ChatbotStatsSection chatbotId="bot-1" />);
 
-    expect(screen.getByText("1,284")).toBeInTheDocument();
-    expect(screen.getByText("86%")).toBeInTheDocument();
-    expect(screen.getByText("9%")).toBeInTheDocument();
+    expect(card("Conversations (7 days)")).toHaveTextContent(
+      "19conversations+4 vs last week",
+    );
+    expect(card("Answered without help")).toHaveTextContent(
+      "16of 19Last week 15 of 15",
+    );
+    expect(card("Handed to your team")).toHaveTextContent(
+      "3conversationsLast week 0",
+    );
+  });
+
+  it("fills a bar with the share the agent answered alone", () => {
+    analytics.data = { bot: { byChatbot: [row(19, 84.2, 15.8)] } };
+    render(<ChatbotStatsSection chatbotId="bot-1" />);
+
+    expect(screen.getByRole("meter")).toHaveAttribute("aria-valuenow", "16");
+  });
+
+  it("gives the first reply time in seconds, then minutes", () => {
+    analytics.data = { bot: { byChatbot: [row(19, 84.2, 15.8, 4)] } };
+    const { unmount } = render(<ChatbotStatsSection chatbotId="bot-1" />);
+    expect(card("First reply")).toHaveTextContent("4seconds");
+    unmount();
+
+    analytics.data = { bot: { byChatbot: [row(19, 84.2, 15.8, 150)] } };
+    render(<ChatbotStatsSection chatbotId="bot-1" />);
+    expect(card("First reply")).toHaveTextContent("3min");
   });
 
   it("counts an agent with no conversations as zero", () => {
     analytics.data = { bot: { byChatbot: [] } };
     render(<ChatbotStatsSection chatbotId="bot-1" />);
 
-    expect(screen.getByText("0")).toBeInTheDocument();
-    expect(screen.getAllByText("0%")).toHaveLength(2);
-  });
-
-  it("compares each number with the week before", () => {
-    const row = (conversations: number, resolved: number, handoff: number) => ({
-      id: "bot-1",
-      conversations,
-      botResolvedRate: resolved,
-      handoffRate: handoff,
-    });
-    analytics.data = {
-      bot: {
-        byChatbot: [row(1284, 86, 9)],
-        byChatbotPrevious: [row(1088, 82, 11)],
-      },
-    };
-    render(<ChatbotStatsSection chatbotId="bot-1" />);
-
-    // A count by its difference, a rate in points, never "+18%".
-    expect(screen.getByText("+196 vs last week")).toBeInTheDocument();
-    expect(screen.getByText("+4 pts")).toBeInTheDocument();
-    expect(screen.getByText("-2 pts")).toBeInTheDocument();
+    expect(card("Conversations (7 days)")).toHaveTextContent("0conversations");
+    expect(card("Answered without help")).toHaveTextContent("0of 0");
+    // No conversations, no reply to time.
+    expect(card("First reply")).toHaveTextContent("-");
   });
 });

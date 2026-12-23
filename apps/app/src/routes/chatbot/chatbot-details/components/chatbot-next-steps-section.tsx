@@ -113,9 +113,6 @@ export const ChatbotNextStepsSection: FC<Props> = ({
     <Container className="divide-y p-0">
       <div className="px-6 py-4">
         <Heading level="h2">{t("chatbot.details.nextSteps.title")}</Heading>
-        <Text size="small" className="text-ui-fg-subtle">
-          {t("chatbot.details.nextSteps.description")}
-        </Text>
       </div>
       <ol className="divide-y">
         {steps.map((step, i) => (

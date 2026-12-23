@@ -1474,7 +1474,8 @@
         "channels": "Channels it answers on",
         "updatedAt": "Last edited {{date}}",
         "summary_one": "Answers on {{count}} channel",
-        "summary_other": "Answers on {{count}} channels"
+        "summary_other": "Answers on {{count}} channels",
+        "linkChannel": "Connect an existing channel"
       },
       "profile": {
         "title": "Agent profile",
@@ -1516,11 +1517,22 @@
       "stats": {
         "conversations": "Conversations (7 days)",
         "botResolved": "Answered without help",
-        "handedOver": "Handed to your team"
+        "handedOver": "Handed to your team",
+        "firstReply": "First reply",
+        "unit_one": "conversation",
+        "unit_other": "conversations",
+        "ofTotal": "of {{total}}",
+        "lastWeekOf": "Last week {{value}} of {{total}}",
+        "lastWeekCount_one": "Last week {{value}}",
+        "lastWeekCount_other": "Last week {{value}}",
+        "seconds_one": "second",
+        "seconds_other": "seconds",
+        "minutes_one": "min",
+        "minutes_other": "min",
+        "firstReplyHint": "Over the last 7 days"
       },
       "nextSteps": {
         "title": "What to do next",
-        "description": "Things that would help this agent answer better.",
         "steps": {
           "channel": {
             "title": "Connect a channel",
@@ -1539,6 +1551,9 @@
             "description": "The first message a new customer gets."
           }
         }
+      },
+      "channels": {
+        "failingSince": "Failing since {{time}}, customers aren't getting replies"
       }
     },
     "edit": {
@@ -1560,7 +1575,7 @@
     "chat": {
       "heading": "Test Chat",
       "refreshHint": "Refresh clears chat. Use Clear to start over.",
-      "liveOnlyNotice": "Test chat: reminders and handoff to staff only work on live channels.",
+      "liveOnlyNotice": "Reminders and handoff to staff only work on live channels.",
       "clear": "Clear",
       "restart": "Restart Chat",
       "inputPlaceholder": "Type your message...",
@@ -1650,7 +1665,8 @@
         "copied": "Link copied.",
         "expiresAt": "Expires {{date}}",
         "error": "Could not create the preview link."
-      }
+      },
+      "fold": "Hide Test Chat"
     },
     "preview": {
       "heading": "Chat preview",

@@ -2,9 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-}));
+import "@/i18n";
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "ws" }),
 }));
@@ -27,7 +25,7 @@ describe("AccountList", () => {
     );
 
     expect(
-      screen.getByRole("link", { name: "actions.connectChannel" }),
+      screen.getByRole("link", { name: "Connect a channel" }),
     ).toHaveAttribute("href", "/ws/accounts/create");
   });
 
@@ -39,9 +37,60 @@ describe("AccountList", () => {
     );
 
     fireEvent.click(
-      screen.getByRole("button", { name: /actions.linkAccount/ }),
+      screen.getByRole("button", {
+        name: /Connect an existing channel/,
+      }),
     );
 
     expect(screen.getByText("link-drawer")).toBeInTheDocument();
+  });
+
+  const account = (patch: Record<string, unknown> = {}) =>
+    ({
+      id: "p1",
+      type: "ZALO_PAGE",
+      name: "Lumi Coffee OA",
+      status: "ACTIVE",
+      repliesPaused: false,
+      sendFailingSince: null,
+      ...patch,
+    }) as never;
+
+  it("shows each channel's real state, not a blanket Hoạt động", () => {
+    render(
+      <MemoryRouter>
+        <AccountList
+          item={{ id: "bot-1" } as never}
+          accounts={[
+            account({ id: "a" }),
+            account({ id: "b", repliesPaused: true }),
+          ]}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText("Active")).toBeInTheDocument();
+    expect(screen.getByText("Paused")).toBeInTheDocument();
+  });
+
+  it("lets the owner reconnect a failing channel from its row", () => {
+    render(
+      <MemoryRouter>
+        <AccountList
+          item={{ id: "bot-1" } as never}
+          accounts={[account({ sendFailingSince: "2026-12-22T13:30:00Z" })]}
+        />
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText("Failing")).toBeInTheDocument();
+    expect(
+      screen.getByText(/^Failing since .*, customers aren't getting replies$/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", {
+        name: "Reconnect",
+      }),
+    ).toHaveAttribute("href", "/ws/accounts/create?platform=ZALO_ACCOUNT");
   });
 });
