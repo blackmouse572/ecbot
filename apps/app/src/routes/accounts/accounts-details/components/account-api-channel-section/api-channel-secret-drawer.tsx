@@ -81,7 +81,7 @@ export const ApiChannelSecretDrawer: FC<ApiChannelSecretDrawerProps> = ({
               disabled={!saved}
               onClick={close}
             >
-              {t("settings.clientCredentials.reveal.done")}
+              {t("accounts.apiChannel.rotate.done")}
             </Button>
           </div>
         </Drawer.Footer>

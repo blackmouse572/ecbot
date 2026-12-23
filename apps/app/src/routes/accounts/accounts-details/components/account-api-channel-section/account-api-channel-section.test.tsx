@@ -34,8 +34,9 @@ vi.mock("@medusajs/ui", async (importOriginal) => ({
   usePrompt: () => state.prompt,
 }));
 vi.mock("../account-chatbot-section/agent-link-drawer", () => ({
-  AgentLinkDrawer: ({ isOpen }: { isOpen: boolean }) =>
-    isOpen ? <div>agent-link-drawer</div> : null,
+  AgentLinkDrawer: ({ isOpen }: { isOpen: boolean }) => (
+    <div>{isOpen ? "agent-link-drawer" : "agent-link-drawer-closed"}</div>
+  ),
 }));
 
 const renderSection = () =>
@@ -98,6 +99,8 @@ describe("AccountApiChannelSection", () => {
     state.chatbot = { id: "bot-1" };
     renderSection();
     expect(screen.queryByText("Link an agent")).not.toBeInTheDocument();
+    // Mounted, even closed, the drawer would load the agent list for nothing.
+    expect(screen.queryByText(/agent-link-drawer/)).not.toBeInTheDocument();
   });
 
   it("shows the new secret once, and closes only after it is saved", async () => {

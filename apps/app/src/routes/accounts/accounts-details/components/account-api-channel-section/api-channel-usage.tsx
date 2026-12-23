@@ -81,11 +81,14 @@ export const ApiChannelUsage: FC<ApiChannelUsageProps> = ({
           </button>
         </Text>
       )}
-      <AgentLinkDrawer
-        isOpen={linking}
-        onClose={() => setLinking(false)}
-        accountId={accountId}
-      />
+      {/* The drawer loads the agent list as soon as it mounts. */}
+      {(hasNoAgent || linking) && (
+        <AgentLinkDrawer
+          isOpen={linking}
+          onClose={() => setLinking(false)}
+          accountId={accountId}
+        />
+      )}
     </div>
   );
 };

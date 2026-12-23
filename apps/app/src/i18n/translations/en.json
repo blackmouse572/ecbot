@@ -1187,6 +1187,7 @@
         "testLabel": "Send a test message with the new secret",
         "saved": "I've saved this secret",
         "savedRequired": "Copy the secret or tick the box above to close.",
+        "done": "Done",
         "failed": "Rotating the secret failed."
       }
     }
