@@ -60,6 +60,14 @@ describe("TodayHeader", () => {
     expect(screen.getByText("Wednesday 23 Dec")).toBeTruthy();
   });
 
+  it("says good evening from 18:00", () => {
+    vi.setSystemTime(new Date(2026, 11, 23, 18, 0));
+    renderHeader();
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+      "Good evening",
+    );
+  });
+
   it("sums up the day: what the bot did and what is left for you", () => {
     state.tiles = [
       { key: "waiting", count: 6 },

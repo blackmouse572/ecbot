@@ -102,3 +102,11 @@ export const BROKEN_TOOL_QUERY = {
 /** Waiting customers fetched for Hôm nay: the one to answer first, plus the
  * faces shown on the "Khách chờ bạn" tile. */
 export const WAITING_PREVIEW = 3;
+
+/** Hôm nay's greeting by hour: sáng to 11:00, trưa to 13:00, chiều to 18:00,
+ * then tối. */
+export const GREETING_UNTIL = [
+  [11, "morning"],
+  [13, "noon"],
+  [18, "afternoon"],
+] as const;

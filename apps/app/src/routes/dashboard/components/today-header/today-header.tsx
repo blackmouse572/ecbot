@@ -8,9 +8,9 @@ import { Container, Heading, Text } from "@medusajs/ui";
 import { useAbility } from "@repo/auth";
 import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { GREETING_UNTIL } from "../../constants";
 import { useAttentionTiles } from "../../hooks/use-attention-tiles";
 import { todayStats } from "../today-numbers/today-stats";
-import { greetingKey } from "./greeting";
 import { ReplyFirstCard } from "./reply-first-card";
 
 type Props = {
@@ -32,6 +32,8 @@ export const TodayHeader: FC<Props> = ({ data, tabs }) => {
   const ability = useAbility();
   const tasks = useAttentionTiles().length;
   const now = new Date();
+  const greeting =
+    GREETING_UNTIL.find(([until]) => now.getHours() < until)?.[1] ?? "evening";
 
   const resolved =
     tabs.includes("bot") && data.bot
@@ -55,7 +57,7 @@ export const TodayHeader: FC<Props> = ({ data, tabs }) => {
             {formatDate(now, "EEEE d MMM")}
           </Text>
           <Heading level="h1" className="animate-text-rise text-2xl">
-            {t(`dashboard.today.greeting.${greetingKey(now.getHours())}`)}
+            {t(`dashboard.today.greeting.${greeting}`)}
           </Heading>
           <Text
             data-testid="today-summary"
