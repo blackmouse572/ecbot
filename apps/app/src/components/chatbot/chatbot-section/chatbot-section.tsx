@@ -1,20 +1,11 @@
 import { useChatbot } from "@/hooks/api";
-import { useDate } from "@/hooks/use-date";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
+import { ChatbotNameCell } from "@/routes/chatbot/chatbot-list/components/chatbot-list-table/chatbot-name-cell";
 import { ChatbotStatusCell } from "@/routes/chatbot/chatbot-list/components/chatbot-list-table/chatbot-status-cell";
 import { ChatbotTypeCell } from "@/routes/chatbot/chatbot-list/components/chatbot-list-table/chatbot-type-cell";
 import { ROUTES } from "@/routes/constants";
 import { ArrowUpRightOnBox } from "@medusajs/icons";
-import {
-  Container,
-  Divider,
-  Heading,
-  IconButton,
-  Skeleton,
-} from "@medusajs/ui";
-import type { ChatbotGetDetailResponseDto } from "@repo/client";
-import { Section, SectionRow } from "@repo/ui/common-components";
-import type { ReactNode } from "react";
+import { Container, Heading, IconButton, Skeleton } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation } from "react-router-dom";
 
@@ -23,80 +14,52 @@ type ChatbotSectionProps = {
   title?: string;
 };
 
-type SummaryRow = { title: string; value: ReactNode };
-
 /**
- * The rows of the card. Until the chatbot arrives every value is a skeleton,
- * so the card keeps its height instead of growing once the request settles.
+ * Read-only card naming one chatbot in a single row (face, name, type,
+ * status), with a jump to its page. Dates and the rest live on that page.
  */
-const useSummaryRows = (
-  chatbot?: ChatbotGetDetailResponseDto,
-): SummaryRow[] => {
-  const { t } = useTranslation();
-  const { getFullDate } = useDate();
-  const pending = <Skeleton className="h-8 w-full" />;
-
-  return [
-    { title: t("chatbot.edit.name"), value: chatbot?.name },
-    {
-      title: t("fields.status"),
-      value: chatbot && <ChatbotStatusCell item={chatbot} />,
-    },
-    {
-      title: t("fields.type"),
-      value: chatbot && <ChatbotTypeCell item={chatbot} />,
-    },
-    {
-      title: t("fields.createdAt"),
-      value: chatbot && getFullDate(new Date(chatbot.createdAt)),
-    },
-    {
-      title: t("fields.updatedAt"),
-      value: chatbot && getFullDate(new Date(chatbot.updatedAt)),
-    },
-  ].map((row) => ({ ...row, value: row.value ?? pending }));
-};
-
-/** Read-only card summarising one chatbot, with a jump to its detail page. */
 export const ChatbotSection = ({ chatbotId, title }: ChatbotSectionProps) => {
   const { t } = useTranslation();
   const workspace = useWorkspaceParams();
   const { pathname } = useLocation();
   const { chatbot, isLoading } = useChatbot(chatbotId);
-
-  const loaded: ChatbotGetDetailResponseDto | undefined = isLoading
-    ? undefined
-    : chatbot;
-  const rows = useSummaryRows(loaded);
-  const heading = title || t("chatbot.title");
+  const loaded = isLoading ? undefined : chatbot;
 
   return (
-    <Container className="p-0">
-      <div
-        className={
-          loaded
-            ? "flex items-center justify-between gap-y-1 p-6 py-4"
-            : "flex flex-col gap-y-1 p-6 py-4"
-        }
-      >
-        <Heading>{heading}</Heading>
+    <Container className="divide-y p-0">
+      <div className="flex items-center justify-between px-4 py-4 sm:px-6">
+        <Heading>{title || t("chatbot.title")}</Heading>
         {loaded && (
-          <Link
-            to={`/${workspace.workspaceSlug}/${ROUTES.Chatbot}/${loaded.id}`}
-            state={{ prev: pathname }}
-          >
-            <IconButton variant="transparent" size="small">
+          <IconButton variant="transparent" size="small" asChild>
+            <Link
+              to={`/${workspace.workspaceSlug}/${ROUTES.Chatbot}/${loaded.id}`}
+              state={{ prev: pathname }}
+              aria-label={t("accounts.details.openAgent")}
+            >
               <ArrowUpRightOnBox />
-            </IconButton>
-          </Link>
+            </Link>
+          </IconButton>
         )}
       </div>
-      <Divider variant="dashed" />
-      <Section variant="spaced">
-        {rows.map((row) => (
-          <SectionRow key={row.title} title={row.title} value={row.value} />
-        ))}
-      </Section>
+      {loaded ? (
+        <div className="flex items-center gap-x-2 px-4 py-3 sm:px-6">
+          <ChatbotNameCell
+            name={loaded.name}
+            size="small"
+            className="w-auto min-w-0 shrink"
+          />
+          <span className="shrink-0">
+            <ChatbotTypeCell item={loaded} />
+          </span>
+          <span className="ms-auto shrink-0">
+            <ChatbotStatusCell item={loaded} />
+          </span>
+        </div>
+      ) : (
+        <div className="px-4 py-3 sm:px-6">
+          <Skeleton className="h-7 w-full" />
+        </div>
+      )}
     </Container>
   );
 };

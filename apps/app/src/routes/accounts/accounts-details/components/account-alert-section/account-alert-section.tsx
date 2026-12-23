@@ -35,6 +35,7 @@ export const AccountAlertSection = ({ item }: AccountAlertSectionProps) => {
       icon={statusTerms.icon}
       title={statusTerms.title}
       description={statusTerms.description}
+      tone={item.status === "BLOCKED" ? "red" : undefined}
     />
   );
 };
@@ -46,16 +47,14 @@ export const AccountAlertSection = ({ item }: AccountAlertSectionProps) => {
  */
 const FailingAlert = ({ item }: AccountAlertSectionProps) => {
   const { t } = useTranslation();
-  const { getFullDate } = useDate();
+  const { getFullDate, getShortDate } = useDate();
   const fix = useFailingChannelFix(item);
 
   const icon = <ExclamationCircle className="text-ui-tag-orange-icon" />;
   const title = t("accounts.details.statuses.failing.since", {
-    time: getFullDate({
-      date: new Date(item.sendFailingSince!),
-      includeTime: true,
-    }),
+    time: getShortDate(item.sendFailingSince, { inSentence: true }),
   });
+
   const action = fix && (
     <Button size="small" asChild>
       <Link to={fix.to}>{fix.label}</Link>
@@ -70,6 +69,7 @@ const FailingAlert = ({ item }: AccountAlertSectionProps) => {
       <StatusAlertCard
         icon={icon}
         title={title}
+        tone="orange"
         description={t("accounts.details.statuses.failing.kakao.description")}
       />
     );
@@ -80,6 +80,7 @@ const FailingAlert = ({ item }: AccountAlertSectionProps) => {
       <StatusAlertCard
         icon={icon}
         title={title}
+        tone="orange"
         description={t(
           "accounts.details.statuses.failing.websiteWidget.description",
         )}
@@ -92,6 +93,7 @@ const FailingAlert = ({ item }: AccountAlertSectionProps) => {
       <StatusAlertCard
         icon={icon}
         title={title}
+        tone="orange"
         description={t("accounts.details.statuses.failing.description")}
         action={action}
       />
@@ -110,6 +112,7 @@ const FailingAlert = ({ item }: AccountAlertSectionProps) => {
     <StatusAlertCard
       icon={icon}
       title={title}
+      tone="orange"
       description={
         code && time
           ? t("accounts.details.statuses.failing.api.description", {

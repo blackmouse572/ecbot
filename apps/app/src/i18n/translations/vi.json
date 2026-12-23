@@ -1019,10 +1019,10 @@
         "failing": {
           "label": "Gửi lỗi",
           "title": "Đang gửi lỗi",
-          "description": "Tin trả lời trên kênh này liên tục gửi thất bại, khách đang không nhận được câu trả lời. Nếu kênh vừa đổi mật khẩu hoặc bị gỡ quyền, hãy kết nối lại. Trạng thái tự hết khi một tin gửi thành công.",
+          "description": "Khách đang không nhận được câu trả lời trên kênh này. Nếu kênh vừa đổi mật khẩu hoặc bị gỡ quyền, hãy kết nối lại. Cảnh báo tự tắt khi có một tin gửi thành công.",
           "action": "Kết nối lại",
           "websiteWidget": {
-            "description": "Tin trả lời trên kênh này liên tục gửi thất bại, khách đang không nhận được câu trả lời. Trạng thái tự hết khi một tin gửi thành công."
+            "description": "Khách đang không nhận được câu trả lời trên kênh này. Cảnh báo tự tắt khi có một tin gửi thành công."
           },
           "api": {
             "description": "Ecbot không gửi được câu trả lời tới callback URL (lỗi gần nhất: HTTP {{code}} lúc {{time}}). Khách chưa nhận được trả lời. Kiểm tra URL và server của bạn. Cảnh báo tự tắt khi có một câu trả lời gửi thành công.",
@@ -1031,7 +1031,7 @@
           },
           "since": "Gửi lỗi từ {{time}}",
           "kakao": {
-            "description": "Tin trả lời trên kênh này liên tục gửi thất bại, khách đang không nhận được câu trả lời. Kiểm tra Skill URL và bước bật Callback trong Open Builder ở trang này. Trạng thái tự hết khi một tin gửi thành công."
+            "description": "Khách đang không nhận được câu trả lời trên kênh này. Kiểm tra Skill URL và bước bật Callback trong Open Builder ở trang này. Cảnh báo tự tắt khi có một tin gửi thành công."
           }
         },
         "paused": {
@@ -1152,8 +1152,11 @@
         "saved": "Đã đổi kênh.",
         "failed": "Chưa đổi được kênh. Vui lòng thử lại."
       },
-      "repliesToggle": "Đang hoạt động",
-      "repliesToggleFailed": "Chưa đổi được trạng thái kênh. Vui lòng thử lại."
+      "repliesToggle": "Agent trả lời",
+      "repliesToggleFailed": "Chưa đổi được trạng thái kênh. Vui lòng thử lại.",
+      "connectedSince": "Kết nối từ {{date}}",
+      "viewConversations": "Xem hội thoại",
+      "openAgent": "Mở agent"
     },
     "imports": {
       "title": "Nhập danh sách tài khoản",
@@ -1685,11 +1688,6 @@
       "accountLinkFailed": "Liên kết tài khoản thất bại",
       "generalKnowledgeSaved": "Đã lưu kiến thức chung",
       "generalKnowledgeSaveFailed": "Lưu kiến thức chung thất bại",
-      "summary": {
-        "title": "Tổng quan",
-        "behaviorSection": "Hành vi",
-        "aiModelSection": "Mô hình AI"
-      },
       "linkedAccountsDescription": "Quản lý các tài khoản đã liên kết",
       "account": {
         "active": "Hoạt động"
@@ -2471,6 +2469,8 @@
     "typeToConfirm": "Nhập {val} để xác nhận:",
     "yesterdayAt": "Hôm qua {{time}}",
     "tomorrowAt": "Mai {{time}}",
+    "yesterdayAtInline": "{{time}} hôm qua",
+    "tomorrowAtInline": "{{time}} mai",
     "changePoints": "{{value}} điểm",
     "changeVsLastWeek": "{{value}} so với tuần trước",
     "changeVsPrevious": "{{value}} so với kỳ trước",

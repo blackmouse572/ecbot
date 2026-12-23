@@ -79,10 +79,11 @@ export function useDate() {
   /**
    * A list's "when", short: the time today, "Hôm qua 21:18" or "Mai 09:00",
    * the weekday within a week either way, then the day and month (and the
-   * year when it is not this one).
+   * year when it is not this one). Inside a sentence ("Gửi lỗi từ …") the
+   * day word follows the time: "20:30 hôm qua".
    */
   const getShortDate = useCallback(
-    (date: DateValue) => {
+    (date: DateValue, { inSentence = false } = {}) => {
       const actualDate = parseCellDate(date);
       if (!actualDate) return "-";
 
@@ -94,8 +95,16 @@ export function useDate() {
       const days = differenceInCalendarDays(now, actualDate);
 
       if (days === 0) return time;
-      if (days === 1) return t("general.yesterdayAt", { time });
-      if (days === -1) return t("general.tomorrowAt", { time });
+      if (days === 1)
+        return t(
+          inSentence ? "general.yesterdayAtInline" : "general.yesterdayAt",
+          { time },
+        );
+      if (days === -1)
+        return t(
+          inSentence ? "general.tomorrowAtInline" : "general.tomorrowAt",
+          { time },
+        );
       if (Math.abs(days) < 7)
         return `${format(actualDate, "EEE", { locale })} ${time}`;
 

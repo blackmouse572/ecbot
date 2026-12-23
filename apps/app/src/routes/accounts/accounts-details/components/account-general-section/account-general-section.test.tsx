@@ -35,6 +35,9 @@ vi.mock("@repo/ui/common-components", () => ({
   ),
 }));
 
+let phone = false;
+vi.mock("@/hooks/use-media-query", () => ({ useMediaQuery: () => phone }));
+
 vi.mock("@/hooks/api/accounts", () => ({
   useUnLinkAccount: () => ({ mutateAsync: unlink }),
   useUpdateRepliesPaused: () => ({ mutate: setPaused, isPending: false }),
@@ -105,7 +108,7 @@ describe("AccountGeneralSection", () => {
   it("switches the bot off on the channel", () => {
     renderSection({ repliesPaused: false });
 
-    const toggle = screen.getByRole("switch", { name: "Active" });
+    const toggle = screen.getByRole("switch", { name: "Agent replies" });
     expect(toggle).toBeChecked();
     fireEvent.click(toggle);
 
@@ -115,7 +118,53 @@ describe("AccountGeneralSection", () => {
   it("shows a paused channel switched off", () => {
     renderSection({ repliesPaused: true });
 
-    expect(screen.getByRole("switch", { name: "Active" })).not.toBeChecked();
+    expect(
+      screen.getByRole("switch", { name: "Agent replies" }),
+    ).not.toBeChecked();
+  });
+
+  it("names the platform and the day the channel was connected", () => {
+    const thisYear = new Date().getFullYear();
+    renderSection({
+      type: "ZALO_PAGE",
+      createdAt: new Date(thisYear, 0, 8, 10).toISOString(),
+    });
+
+    expect(screen.getByText("Zalo")).toBeInTheDocument();
+    expect(screen.getByText("· Connected since 8 Jan")).toBeInTheDocument();
+  });
+
+  it("shows the page link instead of the platform when there is one", () => {
+    const thisYear = new Date().getFullYear();
+    renderSection({
+      type: "FACEBOOK_PAGE",
+      link: "https://facebook.com/lumicoffee",
+      createdAt: new Date(thisYear, 0, 8, 10).toISOString(),
+    });
+
+    expect(screen.getByText("facebook.com/lumicoffee")).toBeInTheDocument();
+    expect(screen.queryByText("Facebook")).toBeNull();
+  });
+
+  it("opens the conversations of this channel", () => {
+    renderSection({});
+
+    expect(
+      screen.getByRole("link", { name: "View conversations" }),
+    ).toHaveAttribute("href", "/acme/conversations?conv_account=acc-1");
+  });
+
+  it("moves View conversations into the menu on a phone", () => {
+    phone = true;
+    renderSection({});
+    phone = false;
+
+    expect(
+      screen.queryByRole("link", { name: "View conversations" }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "View conversations" }),
+    ).toBeInTheDocument();
   });
 
   it("has no switch on a channel that is not connected", () => {

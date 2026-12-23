@@ -1010,10 +1010,10 @@
         "failing": {
           "label": "Failing",
           "title": "Replies are failing",
-          "description": "Replies on this channel keep failing to send, so customers are not getting answers. If the page password or permissions changed, reconnect the channel. This clears by itself once a reply goes through.",
+          "description": "Customers aren't getting replies on this channel. If the page password or permissions changed, reconnect the channel. This clears by itself once a reply goes through.",
           "action": "Reconnect",
           "websiteWidget": {
-            "description": "Replies on this channel keep failing to send, so customers are not getting answers. This clears by itself once a reply goes through."
+            "description": "Customers aren't getting replies on this channel. This clears by itself once a reply goes through."
           },
           "api": {
             "description": "Ecbot could not deliver a reply to the callback URL (last error: HTTP {{code}} at {{time}}). Your customer has not received the answer. Check the URL and your server. This clears by itself once a reply goes through.",
@@ -1022,7 +1022,7 @@
           },
           "since": "Failing since {{time}}",
           "kakao": {
-            "description": "Replies on this channel keep failing to send, so customers are not getting answers. Check the Skill URL and the Callback step in Open Builder on this page. This clears by itself once a reply goes through."
+            "description": "Customers aren't getting replies on this channel. Check the Skill URL and the Callback step in Open Builder on this page. This clears by itself once a reply goes through."
           }
         },
         "paused": {
@@ -1143,8 +1143,11 @@
         "saved": "Channel changed.",
         "failed": "Couldn't change the channel. Please try again."
       },
-      "repliesToggle": "Active",
-      "repliesToggleFailed": "Couldn't change the channel. Please try again."
+      "repliesToggle": "Agent replies",
+      "repliesToggleFailed": "Couldn't change the channel. Please try again.",
+      "connectedSince": "Connected since {{date}}",
+      "viewConversations": "View conversations",
+      "openAgent": "Open agent"
     },
     "imports": {
       "title": "Import account list",
@@ -1451,11 +1454,6 @@
     },
     "details": {
       "title": "Agent Details",
-      "summary": {
-        "title": "Summary",
-        "behaviorSection": "Behavior",
-        "aiModelSection": "AI Model"
-      },
       "linkedAccounts": "Linked Accounts",
       "addAccount": "Link account",
       "accountLinked": "Account linked successfully",
@@ -2464,6 +2462,8 @@
     "typeToConfirm": "Type {val} to confirm:",
     "yesterdayAt": "Yesterday {{time}}",
     "tomorrowAt": "Tomorrow {{time}}",
+    "yesterdayAtInline": "yesterday at {{time}}",
+    "tomorrowAtInline": "tomorrow at {{time}}",
     "changePoints": "{{value}} pts",
     "changeVsLastWeek": "{{value}} vs last week",
     "changeVsPrevious": "{{value}} vs previous period",

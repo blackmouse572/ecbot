@@ -50,8 +50,11 @@ describe("AccountAlertSection", () => {
       sendFailingSince: "2026-11-29T11:46:00.000Z",
     });
 
-    expect(screen.getByText(/page password/i)).toHaveTextContent(
-      /clears by itself once a reply goes through/i,
+    // The copy leads with what customers see, then the fix.
+    expect(
+      screen.getByText(/^Customers aren't getting replies on this channel\./),
+    ).toHaveTextContent(
+      /page password.*clears by itself once a reply goes through/i,
     );
     expect(screen.getByRole("link", { name: "Reconnect" })).toHaveAttribute(
       "href",
@@ -68,7 +71,7 @@ describe("AccountAlertSection", () => {
     });
 
     const description = screen.getByText(
-      /^Replies on this channel keep failing to send/,
+      /^Customers aren't getting replies on this channel/,
     );
 
     expect(description).toHaveTextContent(/clears by itself/i);
@@ -99,7 +102,7 @@ describe("AccountAlertSection", () => {
     });
 
     expect(screen.getByText(/^Failing since/)).toHaveTextContent(
-      /\d{1,2}:\d{2}/,
+      /^Failing since 29 Nov$/,
     );
   });
 });

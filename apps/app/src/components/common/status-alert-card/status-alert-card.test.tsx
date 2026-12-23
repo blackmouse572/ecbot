@@ -20,4 +20,16 @@ describe("StatusAlertCard", () => {
     render(<StatusAlertCard title="Connected" />);
     expect(screen.queryByRole("link")).toBeNull();
   });
+
+  it("marks the card with a dither in its state colour", () => {
+    const { container } = render(
+      <StatusAlertCard title="Failing" tone="orange" />,
+    );
+    expect(container.querySelector("svg[aria-hidden]")).not.toBeNull();
+  });
+
+  it("has no dither on a plain status card", () => {
+    const { container } = render(<StatusAlertCard title="Connected" />);
+    expect(container.querySelector("svg[aria-hidden]")).toBeNull();
+  });
 });
