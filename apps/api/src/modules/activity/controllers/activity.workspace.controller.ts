@@ -4,7 +4,7 @@ import {
     WorkspacePayload,
 } from '@app/modules/workspace/decorators/workspace.decorator';
 import { WorkspaceEntity } from '@app/modules/workspace/repository/entities/workspace.entity';
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import {
     PaginationQuery,
@@ -19,6 +19,7 @@ import { IResponsePaging } from 'src/common/response/interfaces/response.interfa
 import { ActivityListResponseDto } from 'src/modules/activity/dtos/response/activity.list.response.dto';
 import { IActivityDoc } from 'src/modules/activity/interfaces/activity.interface';
 import { ActivityService } from 'src/modules/activity/services/activity.service';
+import { ActivityByFilterPipe } from 'src/modules/activity/pipes/activity.by-filter.pipe';
 import { ApiKeyProtected } from 'src/modules/api-key/decorators/api-key.decorator';
 import {
     AuthJwtAccessProtected,
@@ -59,11 +60,11 @@ export class ActivityWorkspaceController {
         @PaginationQueryFilterInEnum('subject', undefined, ENUM_POLICY_SUBJECT)
         _subject?: Record<string, any>,
         @PaginationQueryFilterEqual('user') _user?: Record<string, any>,
-        @PaginationQueryFilterEqual('by') _by?: Record<string, any>
+        @Query('by', ActivityByFilterPipe) _by?: Record<string, any>
     ): Promise<IResponsePaging<ActivityListResponseDto>> {
-        // `_user` and `_by` arrive as `{ [field]: { $eq: value } }` from
-        // the equal pipe; spread them in rather than nesting each under its
-        // own key.
+        // `_user` arrives as `{ user: { $eq: value } }` from the equal pipe
+        // and `_by` as `{ by: id | null }`; spread them in rather than
+        // nesting each under its own key.
         const find: Record<string, any> = {
             ..._search,
             ..._action,

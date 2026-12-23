@@ -30276,6 +30276,9 @@ export type ActivityWorkspaceControllerListV1Data = {
         action?: string;
         subject?: string;
         user?: string;
+        /**
+         * A member user id, or "bot" for what no member did
+         */
         by?: string;
         /**
          * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive

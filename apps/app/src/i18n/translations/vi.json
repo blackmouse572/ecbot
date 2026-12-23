@@ -1282,7 +1282,28 @@
   "activities": {
     "title": "Hoạt động",
     "filters": {
-      "all": "Tất cả hoạt động"
+      "by": "Người làm",
+      "subject": "Loại",
+      "subjects": {
+        "CHATBOT": "Agent",
+        "CONVERSATION": "Hội thoại",
+        "CUSTOMER": "Khách hàng",
+        "KNOWLEDGE_BASE": "Kiến thức",
+        "TOOL": "Công cụ",
+        "SKILL": "Quy trình",
+        "ACCOUNT": "Kênh",
+        "MEMBER": "Đội ngũ",
+        "ORDER": "Đơn hàng",
+        "MARKETING": "Tiếp thị"
+      }
+    },
+    "groups": {
+      "today": "Hôm nay",
+      "yesterday": "Hôm qua"
+    },
+    "empty": {
+      "title": "Chưa có hoạt động nào",
+      "message": "Việc bạn, đội ngũ và bot làm trong workspace sẽ hiện ở đây."
     },
     "list": {
       "noRecordsMessage": "Chưa có hoạt động nào."
@@ -1305,26 +1326,26 @@
       "clone": "đã nhân bản agent <link/>"
     },
     "member": {
-      "invite": "đã gửi lời mời tham gia không gian làm việc",
-      "declineInvitation": "đã từ chối lời mời tham gia không gian làm việc",
+      "invite": "đã gửi lời mời tham gia workspace",
+      "declineInvitation": "đã từ chối lời mời tham gia workspace",
       "remove": "đã xóa thành viên <link/>",
       "approve": "đã duyệt thành viên <link/>"
     },
     "skill": {
-      "create": "đã tạo kỹ năng <link/>",
-      "update": "đã cập nhật kỹ năng <link/>",
-      "delete": "đã xóa kỹ năng {{name}}",
-      "enable": "đã bật kỹ năng {{name}} cho agent",
-      "disable": "đã tắt kỹ năng {{name}} cho agent"
+      "create": "đã tạo quy trình <link/>",
+      "update": "đã cập nhật quy trình <link/>",
+      "delete": "đã xóa quy trình {{name}}",
+      "enable": "đã bật quy trình {{name}} cho agent",
+      "disable": "đã tắt quy trình {{name}} cho agent"
     },
     "knowledgeBase": {
-      "create": "đã tải lên tài liệu <link/>",
-      "update": "đã cập nhật tài liệu <link/>",
-      "delete": "đã xóa tài liệu {{name}}"
+      "create": "đã thêm kiến thức <link/>",
+      "update": "đã cập nhật kiến thức <link/>",
+      "delete": "đã xóa kiến thức {{name}}"
     },
     "tool": {
-      "startInstall": "đã bắt đầu cài đặt công cụ <link/>",
-      "completeInstall": "đã cài đặt công cụ <link/>",
+      "startInstall": "đã bắt đầu cài công cụ <link/>",
+      "completeInstall": "đã cài công cụ <link/>",
       "enable": "đã bật công cụ <link/> cho agent",
       "disable": "đã tắt công cụ <link/> cho agent"
     },
@@ -1369,10 +1390,10 @@
     "unknown": "đã thực hiện một thao tác",
     "you": "Bạn",
     "workspace": {
-      "create": "đã tạo không gian làm việc <link/>",
-      "update": "đã cập nhật không gian làm việc <link/>",
-      "join": "đã tham gia không gian làm việc <link/>",
-      "leave": "đã rời không gian làm việc <link/>"
+      "create": "đã tạo workspace <link/>",
+      "update": "đã cập nhật workspace <link/>",
+      "join": "đã tham gia workspace <link/>",
+      "leave": "đã rời workspace <link/>"
     },
     "bot": "Bot"
   },
@@ -1844,7 +1865,7 @@
     "tabs": {
       "upcoming": "Sắp gửi",
       "sent": "Đã gửi",
-      "cancelled": "Đã hủy"
+      "cancelled": "Không gửi"
     },
     "groups": {
       "today": "Hôm nay",
@@ -1860,8 +1881,8 @@
         "message": "Nhắc hẹn bot đã gửi cho khách sẽ hiện ở đây."
       },
       "cancelled": {
-        "title": "Không có nhắc hẹn bị hủy",
-        "message": "Nhắc hẹn bạn hủy hoặc bot bỏ qua sẽ hiện ở đây."
+        "title": "Không có nhắc hẹn nào bị hủy hay bỏ qua",
+        "message": "Nhắc hẹn bạn hủy, hoặc bot không gửi vì khách đã nhắn trước hay đã dừng nhận tin, sẽ hiện ở đây."
       }
     },
     "showMore": "Xem thêm",
@@ -1880,7 +1901,7 @@
         "scheduled": "Đã lên lịch",
         "completed": "Đã gửi",
         "skipped": "Đã bỏ qua",
-        "failed": "Thất bại",
+        "failed": "Gửi lỗi",
         "cancelled": "Đã hủy"
       },
       "skipReason": {

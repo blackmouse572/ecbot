@@ -6,3 +6,6 @@ export const ACTIVITY_ADMIN_AVAILABLE_SEARCH = [
     'user.name',
     'user.email',
 ];
+
+// `?by=bot` on the workspace list: rows no member made (`by` is empty).
+export const ACTIVITY_BY_BOT = 'bot';

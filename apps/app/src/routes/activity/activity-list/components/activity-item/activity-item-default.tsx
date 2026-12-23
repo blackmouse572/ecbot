@@ -21,8 +21,10 @@ import {
 
 export interface Props {
   item: ActivityListResponseDto;
+  /** The list already shows the day above, so show the time only. */
+  timeOnly?: boolean;
 }
-export function ActivityItemDefault({ item }: Props) {
+export function ActivityItemDefault({ item, timeOnly }: Props) {
   const { workspaceSlug } = useWorkspaceParams();
   const { t } = useTranslation();
 
@@ -143,8 +145,13 @@ export function ActivityItemDefault({ item }: Props) {
   return (
     <ActivityItem>
       <ActivityItem.ByAvatar
+        variant="squared"
+        // 09b: 32px on a computer, 28px on a phone.
+        className="max-sm:size-7"
         src={(item.by as A)?.photo?.url}
-        fallback={getAvatarFallback(item.by?.name ?? t("activities.bot"))}
+        fallback={getAvatarFallback(
+          item.by?.name ?? t("activities.bot"),
+        ).toUpperCase()}
       />
       <ActivityItem.Body>
         <ActivityItem.Title>
@@ -166,7 +173,7 @@ export function ActivityItemDefault({ item }: Props) {
             </HoverCard>
           ) : (
             // No member did it: the bot raised a handoff.
-            <span className="txt-compact-small text-ui-fg-base">
+            <span className="txt-compact-small-plus text-ui-fg-base">
               {t("activities.bot")}
             </span>
           )}
@@ -180,7 +187,10 @@ export function ActivityItemDefault({ item }: Props) {
             components={getComponents()}
           />
         </ActivityItem.Title>
-        <ActivityItem.Date>{new Date(item.createdAt) as A}</ActivityItem.Date>
+        <ActivityItem.Time
+          date={new Date(item.createdAt)}
+          timeOnly={timeOnly}
+        />
       </ActivityItem.Body>
     </ActivityItem>
   );

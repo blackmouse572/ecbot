@@ -31,9 +31,13 @@ export function FollowupsList() {
       <Helmet>
         <title>{t("followups.title")} - Ecbot</title>
       </Helmet>
-      <Container className="divide-y p-0">
-        <div className="flex flex-col gap-y-4 px-4 py-4 sm:px-6">
-          <Heading level="h1">{t("followups.title")}</Heading>
+      {/* A phone drops the card: the top bar names the page, tabs and groups
+          sit on the page (Doop 09c). */}
+      <Container className="p-0 max-sm:bg-transparent max-sm:shadow-none sm:divide-y">
+        <div className="flex flex-col gap-y-4 sm:px-6 sm:py-4">
+          <Heading level="h1" className="max-sm:sr-only">
+            {t("followups.title")}
+          </Heading>
           <Tabs value={tab.key} onValueChange={setTab}>
             <Tabs.List>
               {FOLLOWUP_TABS.map((option) => (

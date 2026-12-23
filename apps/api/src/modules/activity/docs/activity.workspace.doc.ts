@@ -35,6 +35,8 @@ export function ActivityWorkspaceListDoc(): MethodDecorator {
                     name: 'by',
                     type: String,
                     required: false,
+                    description:
+                        'A member user id, or "bot" for what no member did',
                 },
             ],
         }),

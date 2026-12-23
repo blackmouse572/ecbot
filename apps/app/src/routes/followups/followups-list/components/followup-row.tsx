@@ -1,4 +1,5 @@
 import { CustomerAvatar } from "@/components/common/customer-avatar";
+import { Dither } from "@/components/common/dither/dither";
 import type { FollowupListResponseDto } from "@/hooks/api/followups";
 import { channelOf } from "@/components/platform-icon/channel-catalog";
 import {
@@ -8,6 +9,7 @@ import {
 import { useDate } from "@/hooks/use-date";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
+import { ChatbotNameCell } from "@/routes/chatbot/chatbot-list/components/chatbot-list-table/chatbot-name-cell";
 import { senderLabel } from "@/routes/conversations/sender-label";
 import { formatRelativeTime } from "@/utils/formatters";
 import { Button, Text, clx } from "@medusajs/ui";
@@ -24,10 +26,12 @@ type Props = {
   /** A reminder still to go out: its send time and a countdown. Otherwise
    * the time it ran and what happened. */
   upcoming: boolean;
+  /** Name the agent that sends it: only worth a column with 2+ agents. */
+  showAgent?: boolean;
 };
 
 /** One reminder: when, who, what the bot will say, and a way into the chat. */
-export const FollowupRow: FC<Props> = ({ item, upcoming }) => {
+export const FollowupRow: FC<Props> = ({ item, upcoming, showAgent }) => {
   const { t, i18n } = useTranslation();
   const { getShortDate } = useDate();
   const { workspaceSlug } = useWorkspaceParams();
@@ -43,8 +47,29 @@ export const FollowupRow: FC<Props> = ({ item, upcoming }) => {
 
   const channel = item.channel ? channelOf(item.channel as AccountType) : null;
 
+  const failed = item.status === "FAILED";
+
   return (
-    <li className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 sm:grid-cols-[6rem_13rem_minmax(0,1fr)_minmax(9rem,16rem)_auto] sm:px-6">
+    <li
+      className={clx(
+        // Phone (Doop 09c): time | customer | Mở chat, then the message,
+        // the agent with the countdown, and a send error, under the name.
+        "relative isolate grid grid-cols-[4rem_minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1.5 px-3 py-2.5 max-sm:first:rounded-t-lg max-sm:last:rounded-b-lg sm:gap-x-4 sm:gap-y-1 sm:px-6 sm:py-3",
+        showAgent
+          ? "sm:grid-cols-[6rem_13rem_minmax(0,1fr)_10rem_minmax(9rem,14rem)_auto]"
+          : "sm:grid-cols-[6rem_13rem_minmax(0,1fr)_minmax(9rem,16rem)_auto]",
+      )}
+    >
+      {failed && (
+        <Dither
+          tone="red"
+          cx="0"
+          cy="100%"
+          rx={76}
+          ry={72}
+          className="sm:hidden"
+        />
+      )}
       <Text size="small" weight="plus" className="tabular-nums">
         {getShortDate(
           upcoming ? item.scheduledAt : (item.firedAt ?? item.scheduledAt),
@@ -89,37 +114,54 @@ export const FollowupRow: FC<Props> = ({ item, upcoming }) => {
 
       <Text
         size="small"
-        className="text-ui-fg-subtle order-4 col-span-full truncate sm:order-none sm:col-span-1"
+        className="text-ui-fg-subtle col-span-2 col-start-2 line-clamp-2 max-sm:order-4 sm:col-span-1 sm:col-start-auto sm:truncate"
         title={item.reason}
       >
         {item.prompt || item.reason}
       </Text>
 
-      <div className="order-5 col-span-full flex min-w-0 items-center gap-x-2 sm:order-none sm:col-span-1">
-        {upcoming && item.status === "SCHEDULED" ? (
-          <Text
+      {/* One line on a phone (agent left, state right, the reason below);
+          two columns on a computer. */}
+      <div className="col-span-2 col-start-2 flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 max-sm:order-5 sm:contents">
+        {showAgent && (
+          <ChatbotNameCell
+            name={item.chatbot.name}
+            avatar={item.chatbot.avatar}
             size="small"
-            className={clx(
-              item.firesInMinutes < 60
-                ? "text-ui-tag-orange-text"
-                : "text-ui-fg-muted",
-            )}
-          >
-            {formatRelativeTime(item.scheduledAt, i18n.language)}
-          </Text>
-        ) : item.status !== "COMPLETED" ? (
-          <>
-            <span data-status className="shrink-0 whitespace-nowrap">
-              <FollowupStatusBadge status={item.status} />
-            </span>
-            {item.outcomeReason && (
-              <FollowupOutcome reason={item.outcomeReason} />
-            )}
-          </>
-        ) : null}
+            className="min-w-0"
+          />
+        )}
+        <div className="flex min-w-0 flex-col items-start gap-y-0.5 max-sm:contents">
+          {upcoming && item.status === "SCHEDULED" ? (
+            <Text
+              size="small"
+              className={clx(
+                "whitespace-nowrap",
+                item.firesInMinutes < 60
+                  ? "text-ui-tag-orange-text"
+                  : "text-ui-fg-muted",
+              )}
+            >
+              {formatRelativeTime(item.scheduledAt, i18n.language)}
+            </Text>
+          ) : item.status !== "COMPLETED" ? (
+            <>
+              <span data-status className="shrink-0 whitespace-nowrap">
+                <FollowupStatusBadge status={item.status} />
+              </span>
+              {item.outcomeReason && (
+                <FollowupOutcome
+                  reason={item.outcomeReason}
+                  failed={failed}
+                  className="max-sm:order-last max-sm:w-full"
+                />
+              )}
+            </>
+          ) : null}
+        </div>
       </div>
 
-      <div className="order-3 flex items-center gap-x-1 sm:order-none">
+      <div className="flex items-center gap-x-1 max-sm:order-3 max-sm:col-start-3 max-sm:row-start-1">
         <Button variant="transparent" size="small" asChild>
           <Link
             to={`/${workspaceSlug}/${ROUTES.Conversations}/${item.conversationId}`}
