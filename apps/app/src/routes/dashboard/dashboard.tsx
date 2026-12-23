@@ -43,7 +43,7 @@ export function Dashboard() {
         <Alert key={index} />
       ))}
       <GettingStarted />
-      <TodayHeader data={week.data} tabs={tabs} />
+      <TodayHeader data={week.data} tabs={tabs} isLoading={week.isLoading} />
       {!week.isError && (
         <TodayNumbers data={week.data} tabs={tabs} isLoading={week.isLoading} />
       )}

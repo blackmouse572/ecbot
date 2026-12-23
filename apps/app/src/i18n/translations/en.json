@@ -557,7 +557,10 @@
         "toolExpired": "Sign-in expired",
         "toolRevoked": "Access was revoked",
         "signIn": "Sign in again",
-        "seeAll": "See all {{count}} connections"
+        "moreChannels_one": "See {{count}} more failing channel",
+        "moreChannels_other": "See {{count}} more failing channels",
+        "moreTools_one": "See {{count}} more tool to sign in to",
+        "moreTools_other": "See {{count}} more tools to sign in to"
       },
       "orders": {
         "title": "Orders to confirm",
@@ -575,6 +578,8 @@
       },
       "summary": {
         "done": "Today the bot handled <b>{{resolved}}</b> chats on its own and logged <b>{{orders}}</b> orders.",
+        "doneBot": "Today the bot handled <b>{{resolved}}</b> chats on its own.",
+        "doneOrders": "Today brought <b>{{orders}}</b> new orders.",
         "tasks_one": "<b>{{count}} task</b> is waiting for you.",
         "tasks_other": "<b>{{count}} tasks</b> are waiting for you.",
         "noTasks": "Nothing is waiting for you."

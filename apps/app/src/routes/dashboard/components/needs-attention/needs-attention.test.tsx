@@ -1,4 +1,5 @@
 import "@/i18n";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -20,21 +21,36 @@ const state = {
   accounts: [] as Record<string, unknown>[],
   tools: [] as Record<string, unknown>[],
   gaps: [] as Record<string, unknown>[],
+  accountsLoading: false,
+  accountsError: false,
 };
 const denied = new Set<string>();
 
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "w" }),
 }));
+// The counts' own queries only say whether they are still loading: idle here.
+const idle = vi.hoisted(() => (key: string) => () => ({
+  queryKey: [key],
+  enabled: false,
+}));
+
 vi.mock("@/hooks/api/conversations", () => ({
+  pausedCountQueryOptions: idle("paused-count"),
   usePausedConversationsCount: () => state.waiting,
   useWaitingConversations: () => ({ data: state.waitingRows }),
 }));
 vi.mock("@/hooks/api/nav-counts", () => ({
+  navCountsQueryOptions: idle("nav-counts"),
   useNavCounts: () => ({ pendingSuggestions: 0, ...state.counts }),
 }));
 vi.mock("@/hooks/api/accounts", () => ({
-  useAccounts: () => ({ accounts: state.accounts }),
+  useAccounts: () => ({
+    accounts:
+      state.accountsLoading || state.accountsError ? undefined : state.accounts,
+    isLoading: state.accountsLoading,
+    isError: state.accountsError,
+  }),
 }));
 vi.mock("@/hooks/api/tools", () => ({
   useListTools: () => ({ tools: state.tools }),
@@ -52,9 +68,11 @@ vi.mock("@repo/auth", () => ({
 
 const renderSection = () =>
   render(
-    <MemoryRouter>
-      <NeedsAttention />
-    </MemoryRouter>,
+    <QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter>
+        <NeedsAttention />
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 
 const tile = (title: string) =>
@@ -88,6 +106,8 @@ describe("NeedsAttention (Cần bạn xử lý)", () => {
     state.accounts = [];
     state.tools = [];
     state.gaps = [];
+    state.accountsLoading = false;
+    state.accountsError = false;
     denied.clear();
   });
 
@@ -152,7 +172,7 @@ describe("NeedsAttention (Cần bạn xử lý)", () => {
     expect(
       section.getByRole("link", { name: "Sign in again" }).getAttribute("href"),
     ).toBe("/w/tools/t1");
-    expect(section.queryByText(/See all/)).toBeNull();
+    expect(section.queryByText(/^See /)).toBeNull();
   });
 
   it("shows three rows and links to the rest when more are broken", () => {
@@ -168,7 +188,53 @@ describe("NeedsAttention (Cần bạn xử lý)", () => {
     expect(section.getAllByRole("link", { name: "Reconnect" })).toHaveLength(3);
     expect(
       section
-        .getByRole("link", { name: "See all 5 connections" })
+        .getByRole("link", { name: "See 2 more failing channels" })
+        .getAttribute("href"),
+    ).toBe("/w/accounts");
+  });
+
+  it("links the tools left out to Công cụ, not to Kênh", () => {
+    Object.assign(state.counts, {
+      accountsNeedingAttention: 3,
+      toolsNeedingAttention: 1,
+    });
+    state.accounts = [1, 2, 3].map((n) => ({
+      ...failingZalo,
+      id: `a${n}`,
+      name: `Channel ${n}`,
+    }));
+    state.tools = [expiredSheet];
+    renderSection();
+
+    const section = within(tile("Connection problems"));
+    expect(section.queryByText("Google Sheets đơn hàng")).toBeNull();
+    expect(
+      section
+        .getByRole("link", { name: "See 1 more tool to sign in to" })
+        .getAttribute("href"),
+    ).toBe("/w/tools");
+    expect(section.queryByRole("link", { name: /failing channel/ })).toBeNull();
+  });
+
+  it("holds the rows' place while the list loads", () => {
+    state.counts.accountsNeedingAttention = 1;
+    state.accountsLoading = true;
+    renderSection();
+
+    const section = within(tile("Connection problems"));
+    expect(section.getByRole("list", { busy: true })).toBeTruthy();
+    expect(section.queryByRole("link", { name: /^See / })).toBeNull();
+  });
+
+  it("still links to the broken channels when their list fails to load", () => {
+    state.counts.accountsNeedingAttention = 2;
+    state.accountsError = true;
+    renderSection();
+
+    const section = within(tile("Connection problems"));
+    expect(
+      section
+        .getByRole("link", { name: "See 2 more failing channels" })
         .getAttribute("href"),
     ).toBe("/w/accounts");
   });

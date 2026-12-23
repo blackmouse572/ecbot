@@ -22,6 +22,7 @@ import {
 } from "@repo/client";
 import type { InfiniteData } from "@tanstack/react-query";
 import {
+  queryOptions,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -764,11 +765,10 @@ export const useMarkConversationRead = (id: string | undefined) => {
   });
 };
 
-export const usePausedConversationsCount = () => {
-  const { workspace } = useWorkspace();
-  const slug = workspace?.slug;
-
-  const { data } = useQuery({
+/** Conversations a human is handling (bot off), counted. Shared so Hôm nay
+ * can tell a count still loading from a zero. */
+export const pausedCountQueryOptions = (slug: string | undefined) =>
+  queryOptions({
     queryKey: conversationQueryKeys.pausedCount(slug),
     enabled: !!slug,
     refetchInterval: (query) =>
@@ -786,6 +786,10 @@ export const usePausedConversationsCount = () => {
         } as A,
       }).then((res) => res.data as A),
   });
+
+export const usePausedConversationsCount = () => {
+  const { workspace } = useWorkspace();
+  const { data } = useQuery(pausedCountQueryOptions(workspace?.slug));
 
   return ((data as A)?._metadata?.pagination?.total as number | undefined) ?? 0;
 };

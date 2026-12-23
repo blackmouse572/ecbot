@@ -17,7 +17,7 @@ import { WaitingTile } from "./waiting-tile";
  */
 export const NeedsAttention: FC = () => {
   const { t } = useTranslation();
-  const tiles = useAttentionTiles();
+  const { tiles } = useAttentionTiles();
 
   if (tiles.length === 0) return null;
 

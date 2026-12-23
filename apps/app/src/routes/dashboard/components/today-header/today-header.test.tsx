@@ -8,6 +8,7 @@ import { TodayHeader } from "./today-header";
 const state = {
   tiles: [] as { key: string; count: number }[],
   waiting: [] as Record<string, unknown>[],
+  countsLoading: false,
 };
 const denied = new Set<string>();
 
@@ -15,7 +16,10 @@ vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "w" }),
 }));
 vi.mock("../../hooks/use-attention-tiles", () => ({
-  useAttentionTiles: () => state.tiles,
+  useAttentionTiles: () => ({
+    tiles: state.tiles,
+    isLoading: state.countsLoading,
+  }),
 }));
 vi.mock("@/hooks/api/conversations", () => ({
   useWaitingConversations: () => ({ data: state.waiting }),
@@ -35,10 +39,11 @@ const day = (botResolved: number, handedOver: number, orders: number) => ({
 const renderHeader = (
   data: WorkspaceAnalytics = day(12, 3, 2) as unknown as WorkspaceAnalytics,
   tabs: ("conversion" | "bot")[] = ["conversion", "bot"],
+  isLoading = false,
 ) =>
   render(
     <MemoryRouter>
-      <TodayHeader data={data} tabs={tabs} />
+      <TodayHeader data={data} tabs={tabs} isLoading={isLoading} />
     </MemoryRouter>,
   );
 
@@ -48,6 +53,7 @@ describe("TodayHeader", () => {
     vi.setSystemTime(new Date(2026, 11, 23, 8, 15));
     state.tiles = [];
     state.waiting = [];
+    state.countsLoading = false;
     denied.clear();
   });
   afterEach(() => vi.useRealTimers());
@@ -90,6 +96,25 @@ describe("TodayHeader", () => {
     renderHeader(day(0, 0, 0) as unknown as WorkspaceAnalytics);
     expect(screen.getByTestId("today-summary").textContent).toBe(
       "Nothing is waiting for you.",
+    );
+  });
+
+  it("waits for the numbers before saying nothing waits", () => {
+    state.countsLoading = true;
+    renderHeader();
+    expect(screen.queryByText(/Nothing is waiting/)).toBeNull();
+    expect(screen.getByTestId("today-summary-loading")).toBeTruthy();
+  });
+
+  it("waits for today's analytics too", () => {
+    renderHeader(undefined, undefined, true);
+    expect(screen.queryByTestId("today-summary")).toBeNull();
+  });
+
+  it("tells a member who sees the bot but not orders what the bot did", () => {
+    renderHeader(day(12, 3, 2) as unknown as WorkspaceAnalytics, ["bot"]);
+    expect(screen.getByTestId("today-summary").textContent).toBe(
+      "Today the bot handled 12 chats on its own. Nothing is waiting for you.",
     );
   });
 

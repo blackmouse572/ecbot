@@ -574,7 +574,8 @@
         "toolExpired": "Hết hạn đăng nhập",
         "toolRevoked": "Bị thu hồi quyền truy cập",
         "signIn": "Đăng nhập lại",
-        "seeAll": "Xem cả {{count}} kết nối"
+        "moreChannels_other": "Xem thêm {{count}} kênh lỗi",
+        "moreTools_other": "Xem thêm {{count}} công cụ cần đăng nhập lại"
       },
       "orders": {
         "title": "Đơn chờ chốt",
@@ -591,6 +592,8 @@
       },
       "summary": {
         "done": "Hôm nay bot đã tự xử lý <b>{{resolved}} cuộc</b> và ghi <b>{{orders}} đơn</b>.",
+        "doneBot": "Hôm nay bot đã tự xử lý <b>{{resolved}} cuộc</b>.",
+        "doneOrders": "Hôm nay có <b>{{orders}} đơn</b> mới.",
         "tasks_other": "Còn <b>{{count}} việc</b> chờ bạn.",
         "noTasks": "Không có việc nào chờ bạn."
       },
