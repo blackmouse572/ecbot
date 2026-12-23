@@ -7,9 +7,9 @@ import type { ChatbotFormInput } from "../../schemas";
 import { ChatbotModelCombobox } from "./chatbot-model-combobox";
 
 /**
- * The settings people change most (model, handoff keywords, follow-ups) up
- * top, then reply behavior and guardrails. Tuning numbers (temperature,
- * output tokens, handoff threshold) stay folded away under Advanced.
+ * The model, then the safety filter and its options. Tuning numbers
+ * (temperature, output tokens, handoff threshold) stay folded away under
+ * Advanced. Handoff and follow-up rules have their own drawer.
  */
 export function ChatbotSettingsFields() {
   const { t } = useTranslation();
@@ -38,80 +38,6 @@ export function ChatbotSettingsFields() {
           </Form.Item>
         )}
       />
-
-      <Form.Field
-        name="handoffKeywords"
-        control={control}
-        render={({ field }) => (
-          <Form.Item>
-            <Form.Label optional>
-              {t("chatbot.create.handoffKeywords")}
-            </Form.Label>
-            <Form.Hint>{t("chatbot.create.handoffKeywordsHint")}</Form.Hint>
-            <Form.Control>
-              <Input
-                value={(field.value ?? []).join(", ")}
-                onChange={(e) =>
-                  field.onChange(
-                    e.target.value
-                      .split(",")
-                      .map((s) => s.trim())
-                      .filter(Boolean),
-                  )
-                }
-                placeholder={t("chatbot.create.handoffKeywordsPlaceholder")}
-                className="w-full"
-              />
-            </Form.Control>
-            <Form.ErrorMessage />
-          </Form.Item>
-        )}
-      />
-
-      <Form.Field
-        name="followupRules"
-        control={control}
-        render={({ field }) => (
-          <Form.Item>
-            <Form.Label optional>
-              {t("chatbot.create.followupRules")}
-            </Form.Label>
-            <Form.Hint>{t("chatbot.create.followupRulesHint")}</Form.Hint>
-            <Form.Control>
-              <TipTapEditor
-                value={field.value ?? ""}
-                onChange={field.onChange}
-                placeholder={t("chatbot.create.followupRulesPlaceholder")}
-                className="w-full"
-              />
-            </Form.Control>
-            <Form.ErrorMessage />
-          </Form.Item>
-        )}
-      />
-      <SwitchBox
-        label={t("chatbot.create.abandonedIntentFollowup.label")}
-        description={t("chatbot.create.abandonedIntentFollowup.description")}
-        control={control}
-        name="abandonedIntentFollowup"
-      />
-
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <SwitchBox
-          description={t("chatbot.create.typingIndicator.description")}
-          label={t("chatbot.create.typingIndicator.label")}
-          control={control}
-          name="typingIndicator"
-          className="h-full"
-        />
-        <SwitchBox
-          description={t("chatbot.create.autoRead.description")}
-          label={t("chatbot.create.autoRead.label")}
-          control={control}
-          name="autoRead"
-          className="h-full"
-        />
-      </div>
 
       <SwitchBox
         label={t("chatbot.create.guardrailEnabled")}

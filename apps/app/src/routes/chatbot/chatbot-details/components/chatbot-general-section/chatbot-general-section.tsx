@@ -53,7 +53,7 @@ export const ChatbotGeneralSection = ({
   // Tabs stay on one line and scroll sideways when they don't fit; the
   // padding keeps the active tab's shadow from being clipped.
   const tabs = children && (
-    <div className="overflow-x-auto px-6 py-3 max-sm:px-4 [&_[role=tab]]:whitespace-nowrap [&_[role=tablist]]:w-max">
+    <div className="overflow-x-auto scroll-px-6 px-6 py-3 max-sm:scroll-px-4 max-sm:px-4 [&_[role=tab]]:whitespace-nowrap [&_[role=tablist]]:w-max">
       {children}
     </div>
   );

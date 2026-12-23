@@ -14,46 +14,18 @@ vi.mock("@/hooks/api/chatbot", () => ({
       { id: "deepseek/deepseek-v4.1-flash", name: "DeepSeek V4.1 Flash" },
     ],
   }),
+  useUpdateChatbot: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
 import { ChatbotSettingsSection } from "./chatbot-settings-section";
 
 const item = {
   id: "bot-1",
-  typingIndicator: true,
-  autoRead: true,
-  guardrailEnabled: true,
-  abandonedIntentFollowup: true,
-  handoffKeywords: ["gặp chủ"],
+  guardrailEnabled: false,
   modelTextName: "deepseek/deepseek-v4.1-flash",
 } as unknown as ChatbotGetDetailResponseDto;
 
 describe("ChatbotSettingsSection", () => {
-  // A read-only card reads as text; Edit changes it (DESIGN.md S9).
-  it("shows each flag as On or Off, not as a switch", () => {
-    render(<ChatbotSettingsSection item={{ ...item, autoRead: false }} />, {
-      wrapper: MemoryRouter,
-    });
-
-    expect(screen.queryByRole("switch")).not.toBeInTheDocument();
-    expect(screen.getAllByText("general.on")).toHaveLength(3);
-    expect(screen.getByText("general.off")).toBeInTheDocument();
-  });
-
-  it("reads out the asked-price nudge switch", () => {
-    render(
-      <ChatbotSettingsSection
-        item={{ ...item, abandonedIntentFollowup: false }}
-      />,
-      { wrapper: MemoryRouter },
-    );
-
-    expect(
-      screen.getByText("chatbot.create.abandonedIntentFollowup.label"),
-    ).toBeInTheDocument();
-    expect(screen.getByText("general.off")).toBeInTheDocument();
-  });
-
   it("names the model instead of showing its id", () => {
     render(<ChatbotSettingsSection item={item} />, { wrapper: MemoryRouter });
 
@@ -63,10 +35,14 @@ describe("ChatbotSettingsSection", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("edits the settings in their own drawer", () => {
+  // The safety filter turns on from the card; its options and the model are
+  // edited in the drawer.
+  it("switches the safety filter on the card and edits the model in its drawer", () => {
     render(<ChatbotSettingsSection item={item} />, { wrapper: MemoryRouter });
 
-    expect(screen.getByText("gặp chủ")).toBeInTheDocument();
+    expect(
+      screen.getByRole("switch", { name: "chatbot.create.guardrailEnabled" }),
+    ).toHaveAttribute("aria-checked", "false");
     expect(screen.getByRole("link", { name: "actions.edit" })).toHaveAttribute(
       "href",
       "/edit/settings",

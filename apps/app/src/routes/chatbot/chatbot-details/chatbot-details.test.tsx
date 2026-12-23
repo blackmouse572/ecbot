@@ -23,7 +23,9 @@ vi.mock("./components", () => {
   return {
     AccountList: Nothing,
     ChatbotCapabilitiesSection: Nothing,
+    ChatbotChannelSection: Nothing,
     ChatbotGeneralKnowledgeSection: Nothing,
+    ChatbotHandoffSection: Nothing,
     ChatbotLanguageSection: Nothing,
     ChatbotMessagesSection: Nothing,
     ChatbotNextStepsSection: Nothing,

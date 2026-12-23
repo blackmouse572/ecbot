@@ -11,14 +11,16 @@ import { ChatBubbleLeftRight } from "@medusajs/icons";
 import { Button, IconButton, Tabs, clx } from "@medusajs/ui";
 import { IconLayoutSidebarRightCollapse } from "@tabler/icons-react";
 import { useAtom } from "jotai";
-import { useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { useLoaderData, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   AccountList,
   ChatbotCapabilitiesSection,
+  ChatbotChannelSection,
   ChatbotGeneralKnowledgeSection,
   ChatbotGeneralSection,
+  ChatbotHandoffSection,
   ChatbotLanguageSection,
   ChatbotMessagesSection,
   ChatbotNextStepsSection,
@@ -42,6 +44,14 @@ import { testChatOpenAtom } from "./state";
 export function ChatbotDetails() {
   const { t } = useTranslation();
   const [tab, openTab] = useDetailTab();
+  // On a phone the tabs scroll sideways; bring the open one into view, also
+  // when the page opens on a later tab. Keyed on the tab so it runs on change.
+  const showOpenTab = useCallback(
+    (trigger: HTMLButtonElement | null) =>
+      trigger?.scrollIntoView?.({ block: "nearest", inline: "nearest" }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [tab],
+  );
 
   const initialData = useLoaderData() as Awaited<
     ReturnType<typeof chatbotDetailsLoader>
@@ -104,8 +114,9 @@ export function ChatbotDetails() {
     behaviour: (
       <>
         <ChatbotProfileSection item={chatbot} />
-        <ChatbotGeneralKnowledgeSection item={chatbot} />
         <ChatbotMessagesSection item={chatbot} />
+        <ChatbotHandoffSection item={chatbot} />
+        <ChatbotGeneralKnowledgeSection item={chatbot} />
       </>
     ),
     knowledge: (
@@ -114,6 +125,7 @@ export function ChatbotDetails() {
     advanced: (
       <>
         <ChatbotLanguageSection item={chatbot} />
+        <ChatbotChannelSection item={chatbot} />
         <ChatbotSettingsSection item={chatbot} />
       </>
     ),
@@ -178,7 +190,11 @@ export function ChatbotDetails() {
         >
           <Tabs.List>
             {CHATBOT_DETAIL_TABS.map((value) => (
-              <Tabs.Trigger key={value} value={value}>
+              <Tabs.Trigger
+                key={value}
+                value={value}
+                ref={value === tab ? showOpenTab : undefined}
+              >
                 {t(`chatbot.details.tabs.${value}`)}
               </Tabs.Trigger>
             ))}

@@ -1453,7 +1453,7 @@
       "handoffFallbackThreshold": "Ngưỡng chuyển tiếp tự động",
       "handoffFallbackThresholdHint": "Số lần agent không trả lời được liên tiếp trước khi tự động chuyển sang nhân viên hỗ trợ.",
       "guardrailSettings": "Cài đặt Guardrail",
-      "guardrailEnabled": "Bật Guardrail",
+      "guardrailEnabled": "Bộ lọc an toàn",
       "guardrailEnabledHint": "Kiểm tra tin nhắn đến và phản hồi của bot để phát hiện tấn công, rò rỉ thông tin và vi phạm chính sách.",
       "guardrailModelEnabled": "Bộ phân loại AI tích hợp",
       "guardrailModelEnabledHint": "Chạy Gemini Flash trên mỗi tin nhắn để sàng lọc sâu hơn. Tăng nhẹ độ trễ.",
@@ -1722,8 +1722,9 @@
         "handoffWhen": "Khi cuộc trò chuyện được chuyển cho nhân viên"
       },
       "settings": {
-        "title": "Cài đặt",
-        "editTitle": "Sửa cài đặt"
+        "title": "Mô hình AI và bộ lọc",
+        "editTitle": "Sửa mô hình AI và bộ lọc",
+        "guardrailHint": "Chặn tin lừa agent, lộ thông tin và nội dung vi phạm"
       },
       "capabilities": {
         "title": "Năng lực",
@@ -1777,6 +1778,15 @@
       },
       "channels": {
         "failingSince": "Gửi lỗi từ {{time}}, khách chưa nhận được trả lời"
+      },
+      "handoff": {
+        "title": "Chuyển cho bạn và nhắc khách",
+        "editTitle": "Sửa quy tắc chuyển và nhắc khách"
+      },
+      "channel": {
+        "title": "Trên kênh chat",
+        "typingHint": "Khách thấy \"đang nhập...\" khi agent đang soạn tin",
+        "autoReadHint": "Tin của khách hiện Đã xem khi agent đọc"
       }
     },
     "rag": {

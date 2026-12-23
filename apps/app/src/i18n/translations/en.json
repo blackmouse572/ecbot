@@ -1431,7 +1431,7 @@
       "handoffFallbackThreshold": "Fallback Handoff Threshold",
       "handoffFallbackThresholdHint": "Number of consecutive unanswered messages before automatically handing off to a human agent.",
       "guardrailSettings": "Guardrail Settings",
-      "guardrailEnabled": "Enable Guardrails",
+      "guardrailEnabled": "Safety filter",
       "guardrailEnabledHint": "Screen inbound messages and bot replies for attacks, leaks, and policy violations.",
       "guardrailModelEnabled": "Built-in AI Classifier",
       "guardrailModelEnabledHint": "Run Gemini Flash on every message for deeper screening. Adds slight latency.",
@@ -1494,8 +1494,9 @@
         "handoffWhen": "When the conversation goes to a person"
       },
       "settings": {
-        "title": "Settings",
-        "editTitle": "Edit settings"
+        "title": "AI model and filter",
+        "editTitle": "Edit AI model and filter",
+        "guardrailHint": "Blocks attempts to trick the agent, leaks and harmful content"
       },
       "capabilities": {
         "title": "Capabilities",
@@ -1554,6 +1555,15 @@
       },
       "channels": {
         "failingSince": "Failing since {{time}}, customers aren't getting replies"
+      },
+      "handoff": {
+        "title": "Handoff and follow-ups",
+        "editTitle": "Edit handoff and follow-ups"
+      },
+      "channel": {
+        "title": "On chat channels",
+        "typingHint": "Customers see \"typing...\" while the agent writes",
+        "autoReadHint": "Customer messages show as Seen when the agent reads them"
       }
     },
     "edit": {

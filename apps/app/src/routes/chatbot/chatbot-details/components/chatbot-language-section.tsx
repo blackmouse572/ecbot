@@ -1,5 +1,5 @@
 import { languageName } from "@/libs/language-name";
-import { Container } from "@medusajs/ui";
+import { Container, Text } from "@medusajs/ui";
 import type { ChatbotGetDetailResponseDto } from "@repo/client";
 import { SectionRow } from "@repo/ui/common-components";
 import type { FC } from "react";
@@ -30,7 +30,13 @@ export const ChatbotLanguageSection: FC<Props> = ({ item }) => {
       <SectionRow
         title={t("chatbot.create.deferedLanguage")}
         value={
-          item.deferedLanguage ? languageLabel(item.deferedLanguage) : null
+          item.deferedLanguage ? (
+            languageLabel(item.deferedLanguage)
+          ) : (
+            <Text size="small" leading="compact" className="text-ui-fg-muted">
+              {t("chatbot.details.messages.notSet")}
+            </Text>
+          )
         }
       />
       <SectionRow
