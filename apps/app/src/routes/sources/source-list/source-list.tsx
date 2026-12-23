@@ -7,9 +7,11 @@ import {
   type TrackedLinkGetResponseDto,
 } from "@/hooks/api/tracked-links";
 import { useDataTable } from "@/hooks/use-data-table";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { PHONE_QUERY } from "@/components/table/data-table/constants";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { PlusMini } from "@medusajs/icons";
-import { Button, Container, Heading, StatusBadge, Text } from "@medusajs/ui";
+import { Button, Container, Heading, Text } from "@medusajs/ui";
 import { useQueryParams } from "@repo/ui/hooks";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useMemo } from "react";
@@ -20,10 +22,11 @@ import {
   SOURCE_ACCOUNT_TYPES,
   SOURCE_CONSTANTS,
   SOURCE_QUERY_PARAMS,
-  SOURCE_STATUS_COLOR,
 } from "../constants";
+import { SourceActiveSwitch } from "../components/source-active-switch";
 import { SourceCloseRate } from "../components/source-close-rate";
 import { closeRatePercent } from "../utils";
+import { SourceCard } from "./source-card";
 import { SourceRowActions } from "./source-row-actions";
 
 const columnHelper = createColumnHelper<TrackedLinkGetResponseDto>();
@@ -44,7 +47,8 @@ export const SourceList = () => {
     },
   );
 
-  const columns = useColumns(links);
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const { columns, bestRate, number } = useColumns(links);
   const filters = useFilters();
 
   const { table } = useDataTable({
@@ -66,17 +70,18 @@ export const SourceList = () => {
         <title>{t("customerSources.title")} - Ecbot</title>
       </Helmet>
       <Container className="divide-y p-0">
-        <div className="flex flex-wrap items-start justify-between gap-3 px-6 py-4">
+        <div className="flex items-start justify-between gap-3 px-6 py-4">
           <div className="min-w-0">
             <Heading level="h1">{t("customerSources.title")}</Heading>
-            <Text size="small" className="text-ui-fg-subtle">
+            <Text size="small" className="text-ui-fg-subtle max-sm:hidden">
               {t("customerSources.description")}
             </Text>
           </div>
           <Button size="small" asChild>
             <Link to="create">
               <PlusMini />
-              {t("customerSources.create")}
+              {/* A phone header has room for the short word only. */}
+              {t(isPhone ? "actions.create" : "customerSources.create")}
             </Link>
           </Button>
         </div>
@@ -91,6 +96,9 @@ export const SourceList = () => {
           isLoading={isLoading}
           queryObject={raw}
           navigateTo={(row) => row.original.id}
+          renderCard={(row) => (
+            <SourceCard link={row.original} barMax={bestRate} number={number} />
+          )}
           noRecords={{
             title: t("customerSources.list.noRecordsTitle"),
             message: t("customerSources.list.noRecordsMessage"),
@@ -115,7 +123,7 @@ const useColumns = (links: TrackedLinkGetResponseDto[]) => {
     [i18n.language],
   );
 
-  return useMemo(
+  const columns = useMemo(
     () => [
       columnHelper.display({
         id: "name",
@@ -172,14 +180,7 @@ const useColumns = (links: TrackedLinkGetResponseDto[]) => {
       columnHelper.display({
         id: "status",
         header: () => t("customerSources.columns.status"),
-        cell: ({ row }) => (
-          <StatusBadge
-            color={SOURCE_STATUS_COLOR[row.original.status]}
-            className="whitespace-nowrap"
-          >
-            {t(`customerSources.status.${row.original.status}`)}
-          </StatusBadge>
-        ),
+        cell: ({ row }) => <SourceActiveSwitch link={row.original} />,
       }),
       columnHelper.display({
         id: "actions",
@@ -188,6 +189,8 @@ const useColumns = (links: TrackedLinkGetResponseDto[]) => {
     ],
     [t, number, bestRate],
   );
+
+  return { columns, bestRate, number };
 };
 
 const useFilters = (): Filter[] => {

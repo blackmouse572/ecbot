@@ -4206,7 +4206,11 @@
       "description": "Liên kết cùng các mã QR và link KOL của nó sẽ ngừng được theo dõi.",
       "deleted": "Đã xóa nguồn khách"
     },
-    "error": "Có lỗi xảy ra. Bạn thử lại nhé."
+    "error": "Có lỗi xảy ra. Bạn thử lại nhé.",
+    "card": {
+      "counts": "{{newCustomers}} khách mới · {{potential}} tiềm năng · {{orders}} đơn",
+      "noCustomers": "Chưa có khách"
+    }
   },
   "orders": {
     "error": "Có lỗi xảy ra, bạn thử lại nhé.",
@@ -4793,7 +4797,6 @@
       "title": "Bài đăng",
       "tabs": {
         "SUGGESTED": "Gợi ý",
-        "all": "Tất cả",
         "SCHEDULED": "Lên lịch",
         "PUBLISHED": "Đã đăng",
         "DRAFT": "Bản nháp",
@@ -4873,7 +4876,9 @@
         "moveFailed": "Chưa dời được bài, bài vẫn ở giờ cũ. Vui lòng thử lại.",
         "movePast": "Không dời bài về thời điểm đã qua.",
         "dayEmpty": "Ngày này chưa có bài."
-      }
+      },
+      "waiting_one": "{{count}} gợi ý chờ duyệt",
+      "waiting_other": "{{count}} gợi ý chờ duyệt"
     },
     "sends": {
       "navTitle": "Chiến dịch",
@@ -4993,6 +4998,9 @@
       "modes": {
         "AUTO": "Tự động mỗi ngày",
         "ONCE": "Một lần"
+      },
+      "card": {
+        "results": "Đã gửi {{sent}} · Trả lời {{replied}}"
       }
     },
     "custom": {

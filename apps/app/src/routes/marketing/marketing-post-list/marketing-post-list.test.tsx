@@ -156,7 +156,14 @@ describe("MarketingPostList", () => {
     expect(state.params.at(-1)?.status).toBe(
       "DRAFT,SCHEDULED,PUBLISHING,PUBLISHED,FAILED",
     );
-    expect(screen.getByRole("tab", { name: /Tất cả\s*23/ })).toBeTruthy();
+    // No Tất cả tab: with none picked, every post shows.
+    expect(screen.queryByRole("tab", { name: /Tất cả/ })).toBeNull();
+    expect(
+      screen
+        .getAllByRole("tab")
+        .filter((tab) => tab.getAttribute("aria-selected") === "true")
+        .map((tab) => tab.textContent),
+    ).toEqual(["Danh sách"]);
     expect(screen.getByRole("tab", { name: /Lỗi\s*1/ })).toBeTruthy();
     expect(
       screen.getByText("Hộp quà Tết 3 món, đặt trước giảm 15%"),
@@ -182,6 +189,30 @@ describe("MarketingPostList", () => {
     expect(state.params.at(-1)?.status).toBe(
       "DRAFT,SCHEDULED,PUBLISHING,PUBLISHED,FAILED",
     );
+  });
+
+  it("tapping the open tab again shows every post", async () => {
+    renderIt("/lumi/marketing/posts?view=list&tab=FAILED");
+    expect(state.params.at(-1)?.status).toBe("FAILED");
+
+    fireEvent.mouseDown(screen.getByRole("tab", { name: /Lỗi/ }));
+
+    await waitFor(() =>
+      expect(state.params.at(-1)?.status).toBe(
+        "DRAFT,SCHEDULED,PUBLISHING,PUBLISHED,FAILED",
+      ),
+    );
+  });
+
+  it("the calendar counts suggestions waiting and opens them", async () => {
+    renderIt("/lumi/marketing/posts");
+
+    fireEvent.click(screen.getByRole("link", { name: "3 gợi ý chờ duyệt" }));
+
+    await waitFor(() => expect(state.params.at(-1)?.status).toBe("SUGGESTED"));
+    expect(
+      screen.getAllByRole("button", { name: "Bỏ qua" }).length,
+    ).toBeGreaterThan(0);
   });
 
   it("opens each account's result: Bật đăng bài where posting is off, Xem bài where it went out, and Thử lại", async () => {

@@ -14,10 +14,16 @@ import { Button, Container, Heading, Tabs } from "@medusajs/ui";
 import { useQueryParams } from "@repo/ui/hooks";
 import { IconSparkles } from "@tabler/icons-react";
 import { createColumnHelper } from "@tanstack/react-table";
-import { useMemo } from "react";
+import { useMemo, type SyntheticEvent } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { Link, Outlet, useNavigate, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  Outlet,
+  useNavigate,
+  useSearchParams,
+  type To,
+} from "react-router-dom";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import {
   MARKETING_POST_TABS,
@@ -41,6 +47,12 @@ import { isEditable, postTime } from "./utils";
 
 const columnHelper = createColumnHelper<MarketingPostGetResponseDto>();
 
+// Every tab but "all": no tab picked lists every post.
+// SAFETY: Object.keys of a const object lists exactly its own keys.
+const LIST_TABS = (
+  Object.keys(MARKETING_POST_TABS) as MarketingPostTab[]
+).filter((key) => key !== "all");
+
 // Own keys only, so ?tab=toString cannot pick a prototype function.
 const isTab = (tab?: string): tab is MarketingPostTab =>
   !!tab && Object.hasOwn(MARKETING_POST_TABS, tab);
@@ -53,7 +65,7 @@ export const MarketingPostList = () => {
   const { t } = useTranslation();
   const { workspaceSlug } = useWorkspaceParams();
   const raw = useQueryParams(MARKETING_POSTS_QUERY_PARAMS);
-  const [, setSearchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const calendar = useCalendarParams();
   const { restore } = calendar;
@@ -106,6 +118,23 @@ export const MarketingPostList = () => {
       else params.set("tab", next);
       return params;
     });
+  // Tapping the open tab again clears it, so every post shows (no Tất cả).
+  const clearIfOpen = (key: MarketingPostTab) => (event: SyntheticEvent) => {
+    if (key !== tab) return;
+    // Stops the tab from opening itself again.
+    event.preventDefault();
+    selectTab("all");
+  };
+  const waiting = counts?.SUGGESTED ?? 0;
+  const suggestions: To = {
+    search: (() => {
+      const params = new URLSearchParams(searchParams);
+      params.delete("page");
+      params.set("view", "list");
+      params.set("tab", "SUGGESTED");
+      return params.toString();
+    })(),
+  };
   const tabCount = (key: MarketingPostTab) =>
     counts
       ? MARKETING_POST_TABS[key].reduce(
@@ -141,16 +170,24 @@ export const MarketingPostList = () => {
             {view === "list" ? (
               <Tabs value={tab} onValueChange={selectTab}>
                 <Tabs.List>
-                  {(Object.keys(MARKETING_POST_TABS) as MarketingPostTab[]).map(
-                    (key) => (
-                      <Tabs.Trigger key={key} value={key} className="gap-x-1.5">
-                        {t(`marketing.posts.tabs.${key}`)}
-                        <span className="text-ui-fg-muted tabular-nums">
-                          {tabCount(key)}
-                        </span>
-                      </Tabs.Trigger>
-                    ),
-                  )}
+                  {LIST_TABS.map((key) => (
+                    <Tabs.Trigger
+                      key={key}
+                      value={key}
+                      className="gap-x-1.5"
+                      onMouseDown={clearIfOpen(key)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          clearIfOpen(key)(event);
+                        }
+                      }}
+                    >
+                      {t(`marketing.posts.tabs.${key}`)}
+                      <span className="text-ui-fg-muted tabular-nums">
+                        {tabCount(key)}
+                      </span>
+                    </Tabs.Trigger>
+                  ))}
                 </Tabs.List>
               </Tabs>
             ) : (
@@ -162,19 +199,34 @@ export const MarketingPostList = () => {
                 onToday={calendar.today}
               />
             )}
-            <Tabs
-              value={view}
-              // SAFETY: the triggers below are the only values, all PostView.
-              onValueChange={(next) => calendar.setView(next as PostView)}
-            >
-              <Tabs.List>
-                {views.map((key) => (
-                  <Tabs.Trigger key={key} value={key}>
-                    {t(`marketing.posts.calendar.views.${key}`)}
-                  </Tabs.Trigger>
-                ))}
-              </Tabs.List>
-            </Tabs>
+            <div className="flex flex-wrap items-center gap-2">
+              {view !== "list" && waiting > 0 && (
+                <Button
+                  size="small"
+                  variant="secondary"
+                  className="text-ui-tag-purple-text"
+                  asChild
+                >
+                  <Link to={suggestions}>
+                    <IconSparkles className="text-ui-tag-purple-icon size-4" />
+                    {t("marketing.posts.waiting", { count: waiting })}
+                  </Link>
+                </Button>
+              )}
+              <Tabs
+                value={view}
+                // SAFETY: the triggers below are the only values, all PostView.
+                onValueChange={(next) => calendar.setView(next as PostView)}
+              >
+                <Tabs.List>
+                  {views.map((key) => (
+                    <Tabs.Trigger key={key} value={key}>
+                      {t(`marketing.posts.calendar.views.${key}`)}
+                    </Tabs.Trigger>
+                  ))}
+                </Tabs.List>
+              </Tabs>
+            </div>
           </div>
         </div>
         {view !== "list" ? (

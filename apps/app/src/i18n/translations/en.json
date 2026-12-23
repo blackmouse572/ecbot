@@ -4207,7 +4207,11 @@
       "description": "The link and its QR and KOL codes stop being tracked.",
       "deleted": "Customer source deleted"
     },
-    "error": "Something went wrong. Try again."
+    "error": "Something went wrong. Try again.",
+    "card": {
+      "counts": "{{newCustomers}} new · {{potential}} potential · {{orders}} orders",
+      "noCustomers": "No customers yet"
+    }
   },
   "orders": {
     "error": "Something went wrong, please try again.",
@@ -4798,7 +4802,6 @@
       "title": "Posts",
       "tabs": {
         "SUGGESTED": "Suggested",
-        "all": "All",
         "SCHEDULED": "Scheduled",
         "PUBLISHED": "Published",
         "DRAFT": "Drafts",
@@ -4882,7 +4885,9 @@
         "moveFailed": "Couldn't move the post, it keeps its old time. Please try again.",
         "movePast": "A post can't be moved to a time that has passed.",
         "dayEmpty": "No posts this day."
-      }
+      },
+      "waiting_one": "{{count}} suggestion to review",
+      "waiting_other": "{{count}} suggestions to review"
     },
     "sends": {
       "navTitle": "Campaigns",
@@ -5002,6 +5007,9 @@
       "modes": {
         "AUTO": "Automatically every day",
         "ONCE": "Once"
+      },
+      "card": {
+        "results": "Sent {{sent}} · Replied {{replied}}"
       }
     },
     "custom": {
