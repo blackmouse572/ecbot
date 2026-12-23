@@ -84,3 +84,21 @@ export const LOADING_ANALYTICS: Required<WorkspaceAnalytics> = {
     byChannel: [],
   },
 };
+
+/** "Cần bạn xử lý" shows one tile per kind of work, at most this many. */
+export const ATTENTION_MAX_TILES = 4;
+
+/** Broken channels and tools listed in their tile; the rest sit behind a link. */
+export const BROKEN_CONNECTION_ROWS = 3;
+
+/** Tool states that need the owner to sign in again (the nav count's set). */
+export const BROKEN_TOOL_QUERY = {
+  perPage: BROKEN_CONNECTION_ROWS,
+  // SAFETY: the API's status filter takes a comma list (PaginationQueryFilterInEnum);
+  // the generated params type only allows one value.
+  status: "NEEDS_REAUTH,EXPIRED,REVOKED" as "NEEDS_REAUTH",
+};
+
+/** Waiting customers fetched for Hôm nay: the one to answer first, plus the
+ * faces shown on the "Khách chờ bạn" tile. */
+export const WAITING_PREVIEW = 3;

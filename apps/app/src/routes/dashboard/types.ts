@@ -11,3 +11,8 @@ export type GettingStartedStep = {
   to: string;
   done: boolean;
 };
+
+export type AttentionKey =
+  "connections" | "waiting" | "orders" | "knowledgeGaps" | "priceAsks";
+
+export type AttentionTile = { key: AttentionKey; count: number };

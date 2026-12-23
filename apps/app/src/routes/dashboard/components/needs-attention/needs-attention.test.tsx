@@ -1,26 +1,47 @@
 import "@/i18n";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NeedsAttention } from "./needs-attention";
 
-const counts = { waiting: 0, recentPriceAsks: 0, knowledgeGaps: 0 };
+const minutesAgo = (minutes: number) =>
+  new Date(Date.now() - minutes * 60_000).toISOString();
+
+const state = {
+  waiting: 0,
+  counts: {
+    accountsNeedingAttention: 0,
+    toolsNeedingAttention: 0,
+    recentPriceAsks: 0,
+    knowledgeGaps: 0,
+    pendingOrders: 0,
+  },
+  waitingRows: [] as Record<string, unknown>[],
+  accounts: [] as Record<string, unknown>[],
+  tools: [] as Record<string, unknown>[],
+  gaps: [] as Record<string, unknown>[],
+};
 const denied = new Set<string>();
 
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "w" }),
 }));
 vi.mock("@/hooks/api/conversations", () => ({
-  usePausedConversationsCount: () => counts.waiting,
+  usePausedConversationsCount: () => state.waiting,
+  useWaitingConversations: () => ({ data: state.waitingRows }),
 }));
 vi.mock("@/hooks/api/nav-counts", () => ({
-  useNavCounts: () => ({
-    pendingSuggestions: 0,
-    accountsNeedingAttention: 0,
-    toolsNeedingAttention: 0,
-    recentPriceAsks: counts.recentPriceAsks,
-    knowledgeGaps: counts.knowledgeGaps,
-  }),
+  useNavCounts: () => ({ pendingSuggestions: 0, ...state.counts }),
+}));
+vi.mock("@/hooks/api/accounts", () => ({
+  useAccounts: () => ({ accounts: state.accounts }),
+}));
+vi.mock("@/hooks/api/tools", () => ({
+  useListTools: () => ({ tools: state.tools }),
+  useToolLogo: () => ({ logo: undefined, isLoading: false }),
+}));
+vi.mock("@/hooks/api/knowledge-gaps", () => ({
+  useKnowledgeGaps: () => ({ data: state.gaps }),
 }));
 vi.mock("@repo/auth", () => ({
   useAbility: () => ({
@@ -36,9 +57,37 @@ const renderSection = () =>
     </MemoryRouter>,
   );
 
+const tile = (title: string) =>
+  screen.getByRole("heading", { name: title }).closest("section")!;
+
+const failingZalo = {
+  id: "a1",
+  name: "Lumi Coffee OA",
+  type: "ZALO_PAGE",
+  status: "ACTIVE",
+  sendFailingSince: minutesAgo(90),
+};
+const expiredSheet = {
+  id: "t1",
+  displayName: "Google Sheets đơn hàng",
+  name: "sheets",
+  status: "EXPIRED",
+};
+
 describe("NeedsAttention (Cần bạn xử lý)", () => {
   beforeEach(() => {
-    Object.assign(counts, { waiting: 0, recentPriceAsks: 0, knowledgeGaps: 0 });
+    state.waiting = 0;
+    state.counts = {
+      accountsNeedingAttention: 0,
+      toolsNeedingAttention: 0,
+      recentPriceAsks: 0,
+      knowledgeGaps: 0,
+      pendingOrders: 0,
+    };
+    state.waitingRows = [];
+    state.accounts = [];
+    state.tools = [];
+    state.gaps = [];
     denied.clear();
   });
 
@@ -47,53 +96,164 @@ describe("NeedsAttention (Cần bạn xử lý)", () => {
     expect(container.innerHTML).toBe("");
   });
 
-  it("shows one tile per kind of work, each with its count and link", () => {
-    Object.assign(counts, { waiting: 3, recentPriceAsks: 4, knowledgeGaps: 2 });
+  it("shows one tile per kind of work, at most four, most urgent first", () => {
+    state.waiting = 6;
+    Object.assign(state.counts, {
+      accountsNeedingAttention: 1,
+      pendingOrders: 3,
+      knowledgeGaps: 2,
+      recentPriceAsks: 4,
+    });
     renderSection();
 
-    expect(screen.getByText("3 tasks")).toBeTruthy();
     expect(
-      screen.getByText("3 customers are waiting for your reply"),
-    ).toBeTruthy();
+      screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent),
+    ).toEqual([
+      "Connection problems",
+      "Customers waiting for you",
+      "Orders to confirm",
+      "Missing knowledge",
+    ]);
+    expect(screen.getByText("4 tasks")).toBeTruthy();
+  });
+
+  it("brings in the price asks when there is room", () => {
+    state.counts.recentPriceAsks = 4;
+    renderSection();
+
     expect(
       screen.getByText("In the last 24h, 4 customers asked for a price"),
     ).toBeTruthy();
     expect(
-      screen.getByText("2 questions the bot could not answer"),
-    ).toBeTruthy();
+      screen.getByRole("link", { name: "View customers" }).getAttribute("href"),
+    ).toBe("/w/customers?stage=ASKED_PRICE");
+  });
+
+  it("merges broken channels and tools, each row with its own fix", () => {
+    Object.assign(state.counts, {
+      accountsNeedingAttention: 1,
+      toolsNeedingAttention: 1,
+    });
+    state.accounts = [
+      failingZalo,
+      { id: "a2", name: "Fine", type: "TELEGRAM_BOT", status: "ACTIVE" },
+    ];
+    state.tools = [expiredSheet];
+    renderSection();
+
+    const section = within(tile("Connection problems"));
+    expect(section.getByText("2")).toBeTruthy();
+    expect(section.getByText("Lumi Coffee OA")).toBeTruthy();
+    expect(section.queryByText("Fine")).toBeNull();
     expect(
-      screen
+      section.getByRole("link", { name: "Reconnect" }).getAttribute("href"),
+    ).toBe("/w/accounts/a1");
+    expect(section.getByText("Sign-in expired")).toBeTruthy();
+    expect(
+      section.getByRole("link", { name: "Sign in again" }).getAttribute("href"),
+    ).toBe("/w/tools/t1");
+    expect(section.queryByText(/See all/)).toBeNull();
+  });
+
+  it("shows three rows and links to the rest when more are broken", () => {
+    state.counts.accountsNeedingAttention = 5;
+    state.accounts = [1, 2, 3, 4, 5].map((n) => ({
+      ...failingZalo,
+      id: `a${n}`,
+      name: `Channel ${n}`,
+    }));
+    renderSection();
+
+    const section = within(tile("Connection problems"));
+    expect(section.getAllByRole("link", { name: "Reconnect" })).toHaveLength(3);
+    expect(
+      section
+        .getByRole("link", { name: "See all 5 connections" })
+        .getAttribute("href"),
+    ).toBe("/w/accounts");
+  });
+
+  it("leaves out channels and tools the member cannot see", () => {
+    denied.add("read ACCOUNT");
+    Object.assign(state.counts, {
+      accountsNeedingAttention: 1,
+      toolsNeedingAttention: 1,
+    });
+    state.accounts = [failingZalo];
+    state.tools = [expiredSheet];
+    renderSection();
+
+    const section = within(tile("Connection problems"));
+    expect(section.getByText("1")).toBeTruthy();
+    expect(section.queryByText("Lumi Coffee OA")).toBeNull();
+    expect(section.getByText("Google Sheets đơn hàng")).toBeTruthy();
+  });
+
+  it("shows who waits longest and how many more are waiting", () => {
+    state.waiting = 6;
+    state.waitingRows = [
+      {
+        id: "c1",
+        senderId: "1",
+        senderName: "Võ Thanh Tâm",
+        lastMessageAt: minutesAgo(32),
+      },
+      {
+        id: "c2",
+        senderId: "2",
+        senderName: "Lan",
+        lastMessageAt: minutesAgo(10),
+      },
+      {
+        id: "c3",
+        senderId: "3",
+        senderName: "Minh",
+        lastMessageAt: minutesAgo(5),
+      },
+    ];
+    renderSection();
+
+    const section = within(tile("Customers waiting for you"));
+    expect(section.getByText("6")).toBeTruthy();
+    expect(section.getByText("+3")).toBeTruthy();
+    expect(section.getByText("Longest wait 32 min")).toBeTruthy();
+    expect(
+      section
         .getByRole("link", { name: "Reply to customers" })
         .getAttribute("href"),
     ).toBe("/w/conversations?conv_waiting=1");
+  });
+
+  it("quotes the first question the bot could not answer", () => {
+    state.counts.knowledgeGaps = 3;
+    state.gaps = [
+      { id: "g1", question: "Shop có xuất hóa đơn VAT không?" },
+      { id: "g2", question: "Mấy giờ đóng cửa?" },
+      { id: "g3", question: "Có giao hàng không?" },
+    ];
+    renderSection();
+
+    const section = within(tile("Missing knowledge"));
+    expect(section.getByText(/Shop có xuất hóa đơn VAT không\?/)).toBeTruthy();
+    expect(section.getByText(/and 2 more/)).toBeTruthy();
     expect(
-      screen.getByRole("link", { name: "View customers" }).getAttribute("href"),
-    ).toBe("/w/customers?stage=ASKED_PRICE");
-    expect(
-      screen.getByRole("link", { name: "Add knowledge" }).getAttribute("href"),
+      section.getByRole("link", { name: "Add knowledge" }).getAttribute("href"),
     ).toBe("/w/dashboard/knowledge-gaps");
   });
 
-  it("leaves out tiles with no work", () => {
-    counts.knowledgeGaps = 1;
-    renderSection();
-
-    expect(screen.getByText("1 task")).toBeTruthy();
-    expect(screen.queryByText("Customers waiting for you")).toBeNull();
-    expect(screen.queryByText("Asked for a price, not closed")).toBeNull();
+  it("links pending orders to Đơn hàng, only for members who see orders", () => {
+    state.counts.pendingOrders = 3;
+    const { unmount } = renderSection();
     expect(
-      screen.getByText("1 question the bot could not answer"),
+      screen.getByText("3 orders logged by the bot, waiting for you"),
     ).toBeTruthy();
-  });
+    expect(
+      screen.getByRole("link", { name: "View orders" }).getAttribute("href"),
+    ).toBe("/w/orders");
+    unmount();
 
-  it("leaves out work the member cannot do", () => {
-    Object.assign(counts, { waiting: 3, recentPriceAsks: 4, knowledgeGaps: 2 });
-    denied.add("manage KNOWLEDGE_BASE");
-    denied.add("read CUSTOMER");
-    renderSection();
-
-    expect(screen.getByText("1 task")).toBeTruthy();
-    expect(screen.queryByText("Missing knowledge")).toBeNull();
-    expect(screen.queryByText("Asked for a price, not closed")).toBeNull();
+    denied.add("read ORDER");
+    const { container } = renderSection();
+    expect(container.innerHTML).toBe("");
   });
 });

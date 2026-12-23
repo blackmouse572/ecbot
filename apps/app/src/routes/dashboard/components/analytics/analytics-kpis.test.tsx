@@ -25,6 +25,24 @@ describe("AnalyticsKpis", () => {
     expect(screen.queryByText("Conversion rate")).toBeNull();
   });
 
+  it("shows each rate as a ring with its value and last period's", () => {
+    render(
+      <AnalyticsKpis
+        data={data}
+        tabs={["conversion", "marketing", "bot"]}
+        isLoading={false}
+      />,
+    );
+    const card = screen
+      .getByText("Conversion rate")
+      .closest("[data-rate-card]") as HTMLElement;
+    expect(card.textContent).toContain("18.4%");
+    expect(card.textContent).toContain("Previous period: 15.1%");
+    const arc = card.querySelector("[data-rate-ring] path");
+    expect(arc?.getAttribute("d")).toMatch(/^M/);
+    expect(document.querySelectorAll("[data-rate-card]")).toHaveLength(3);
+  });
+
   it("renders nothing when no tab is allowed", () => {
     const { container } = render(
       <AnalyticsKpis data={data} tabs={[]} isLoading={false} />,

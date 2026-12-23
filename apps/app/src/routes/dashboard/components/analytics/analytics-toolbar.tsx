@@ -1,5 +1,6 @@
 import type { AnalyticsRange } from "@/hooks/api/workspace-analytics";
 import { ANALYTICS_RANGES } from "@/hooks/api/workspace-analytics";
+import { useDate } from "@/hooks/use-date";
 import { ArrowPath } from "@medusajs/icons";
 import { Heading, IconButton, Select, Text, Tooltip } from "@medusajs/ui";
 import type { FC } from "react";
@@ -13,7 +14,7 @@ type AnalyticsToolbarProps = {
   isRefreshing: boolean;
 };
 
-/** Page title, the period picker, and when the numbers were counted. */
+/** "Kết quả" with its period picker, and when the numbers were counted. */
 export const AnalyticsToolbar: FC<AnalyticsToolbarProps> = ({
   range,
   onRangeChange,
@@ -21,18 +22,16 @@ export const AnalyticsToolbar: FC<AnalyticsToolbarProps> = ({
   onRefresh,
   isRefreshing,
 }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const { formatDate } = useDate();
   const time = generatedAt
-    ? new Intl.DateTimeFormat(i18n.language, {
-        hour: "2-digit",
-        minute: "2-digit",
-      }).format(new Date(generatedAt))
+    ? formatDate(new Date(generatedAt), "HH:mm")
     : undefined;
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <Heading level="h1">{t("app.nav.dashboard.header")}</Heading>
+        <Heading level="h2">{t("dashboard.analytics.title")}</Heading>
         {time && (
           <Text size="small" className="text-ui-fg-subtle">
             {t("dashboard.analytics.updatedAt", { time })}

@@ -2,9 +2,9 @@ import type {
   AnalyticsTab,
   WorkspaceAnalytics,
 } from "@/hooks/api/workspace-analytics";
-import { StatCard } from "@repo/ui/charts";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
+import { RateCard } from "./rate-card";
 import { useAnalyticsFormat } from "./use-analytics-format";
 
 type AnalyticsKpisProps = {
@@ -15,12 +15,12 @@ type AnalyticsKpisProps = {
 };
 
 const GRID_COLS: Record<number, string> = {
-  1: "lg:grid-cols-1",
-  2: "lg:grid-cols-2",
-  3: "lg:grid-cols-3",
+  1: "md:grid-cols-1",
+  2: "md:grid-cols-2",
+  3: "md:grid-cols-3",
 };
 
-/** One headline number per tab, each against the period before. */
+/** One headline rate per tab as a ring, each against the period before. */
 export const AnalyticsKpis: FC<AnalyticsKpisProps> = ({
   data,
   tabs,
@@ -33,40 +33,40 @@ export const AnalyticsKpis: FC<AnalyticsKpisProps> = ({
       key: "conversionRate",
       tab: "conversion",
       value: data?.conversion?.conversionRate,
-      lowerIsBetter: false,
+      tone: "blue",
     },
     {
       key: "positiveRate",
       tab: "marketing",
       value: data?.marketing?.positiveRate,
-      lowerIsBetter: false,
+      tone: "green",
     },
     {
       key: "handoffRate",
       tab: "bot",
       value: data?.bot?.handoffRate,
-      lowerIsBetter: true,
+      tone: "orange",
     },
-  ].filter(
+  ] as const;
+  const shown = cards.filter(
     (card) =>
       tabs.includes(card.tab as AnalyticsTab) &&
       (isLoading || card.value !== undefined),
   );
 
-  if (cards.length === 0) {
+  if (shown.length === 0) {
     return null;
   }
 
   return (
-    <div className={`grid grid-cols-2 gap-3 ${GRID_COLS[cards.length]}`}>
-      {cards.map((card) => (
-        <StatCard
+    <div className={`grid grid-cols-1 gap-3 ${GRID_COLS[shown.length]}`}>
+      {shown.map((card) => (
+        <RateCard
           key={card.key}
           label={t(`dashboard.analytics.kpi.${card.key}`)}
-          current={card.value?.current}
-          previous={card.value?.previous}
+          tone={card.tone}
+          value={card.value?.current}
           format={f.percent}
-          lowerIsBetter={card.lowerIsBetter}
           isLoading={isLoading}
           hint={t("dashboard.analytics.kpi.previous", {
             value: card.value ? f.percent(card.value.previous) : "–",

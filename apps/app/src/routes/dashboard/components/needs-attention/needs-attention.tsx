@@ -1,108 +1,104 @@
-import { usePausedConversationsCount } from "@/hooks/api/conversations";
-import { useNavCounts } from "@/hooks/api/nav-counts";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
-import { Button, Container, Heading, Text, clx } from "@medusajs/ui";
-import { useAbility } from "@repo/auth";
-import {
-  IconBook2,
-  IconMessageCircleUser,
-  IconTag,
-  type Icon,
-} from "@tabler/icons-react";
+import { Badge, Container, Heading, Text, clx } from "@medusajs/ui";
+import { IconReceipt, IconTag } from "@tabler/icons-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
-
-interface Tile {
-  key: "waiting" | "priceAsks" | "knowledgeGaps";
-  count: number;
-  to: string;
-  icon: Icon;
-  tone: string;
-}
+import { useAttentionTiles } from "../../hooks/use-attention-tiles";
+import type { AttentionKey } from "../../types";
+import { AttentionTile } from "./attention-tile";
+import { BrokenConnectionsTile } from "./broken-connections-tile";
+import { KnowledgeGapsTile } from "./knowledge-gaps-tile";
+import { WaitingTile } from "./waiting-tile";
 
 /**
  * "Cần bạn xử lý": one tile per kind of work waiting for the owner, each
- * with its count and one button. Tiles with no work, or work the member
- * cannot do, are left out; the section hides when none is left.
+ * with its count and the button to go do it. Hidden when nothing is left.
  */
 export const NeedsAttention: FC = () => {
   const { t } = useTranslation();
-  const { workspaceSlug } = useWorkspaceParams();
-  const ability = useAbility();
-  const waiting = usePausedConversationsCount();
-  const { recentPriceAsks, knowledgeGaps } = useNavCounts();
-
-  const candidates: (Tile | false)[] = [
-    ability.can("read", "CONVERSATION") && {
-      key: "waiting",
-      count: waiting,
-      // Hội thoại with its "Chờ bạn" filter on (conversation-list-filters).
-      to: `/${workspaceSlug}/${ROUTES.Conversations}?conv_waiting=1`,
-      icon: IconMessageCircleUser,
-      tone: "bg-ui-tag-orange-bg text-ui-tag-orange-icon",
-    },
-    ability.can("read", "CUSTOMER") && {
-      key: "priceAsks",
-      count: recentPriceAsks,
-      to: `/${workspaceSlug}/${ROUTES.Customers}?stage=ASKED_PRICE`,
-      icon: IconTag,
-      tone: "bg-ui-tag-purple-bg text-ui-tag-purple-icon",
-    },
-    // Same gate as the Kiến thức sidebar entry: answering creates or edits the
-    // agent's FAQ item, which needs the full knowledge permission set.
-    ability.can("manage", "KNOWLEDGE_BASE") && {
-      key: "knowledgeGaps",
-      count: knowledgeGaps,
-      to: `/${workspaceSlug}/${ROUTES.Dashboard}/${ROUTES.KnowledgeGaps}`,
-      icon: IconBook2,
-      tone: "bg-ui-tag-blue-bg text-ui-tag-blue-icon",
-    },
-  ];
-
-  const tiles = candidates.filter(
-    (tile): tile is Tile => !!tile && tile.count > 0,
-  );
+  const tiles = useAttentionTiles();
 
   if (tiles.length === 0) return null;
 
   return (
-    <Container className="p-0">
-      <div className="flex items-center justify-between px-4 py-3">
+    <Container className="overflow-hidden p-0">
+      <div className="flex items-center gap-x-2 px-4 py-3">
         <Heading level="h2">{t("dashboard.needsAttention.title")}</Heading>
-        <Text size="xsmall" className="text-ui-fg-muted tabular-nums">
-          {t("dashboard.needsAttention.tasks", { count: tiles.length })}
-        </Text>
+        <Badge size="2xsmall" rounded="full" className="tabular-nums">
+          <span aria-hidden>{tiles.length}</span>
+          <span className="sr-only">
+            {t("dashboard.needsAttention.tasks", { count: tiles.length })}
+          </span>
+        </Badge>
       </div>
-      <div className="grid grid-cols-1 border-t md:grid-cols-3">
-        {tiles.map(({ key, count, to, icon: TileIcon, tone }) => (
-          <div
+      <div className="bg-ui-border-base grid grid-cols-1 gap-px border-t md:grid-cols-2">
+        {tiles.map(({ key, count }, index) => (
+          <Tile
             key={key}
-            className="flex flex-col items-start gap-y-1.5 border-b px-4 py-3 last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0"
-          >
-            <div className="flex items-center gap-x-2">
-              <span
-                className={clx(
-                  "flex size-6 shrink-0 items-center justify-center rounded-md",
-                  tone,
-                )}
-              >
-                <TileIcon size={16} stroke={1.5} aria-hidden />
-              </span>
-              <Text size="small" weight="plus">
-                {t(`dashboard.needsAttention.${key}.title`)}
-              </Text>
-            </div>
-            <Text size="xsmall" className="text-ui-fg-subtle mb-1 tabular-nums">
-              {t(`dashboard.needsAttention.${key}.count`, { count })}
-            </Text>
-            <Button size="small" variant="secondary" asChild>
-              <Link to={to}>{t(`dashboard.needsAttention.${key}.action`)}</Link>
-            </Button>
-          </div>
+            kind={key}
+            count={count}
+            // An odd tile out spans the row, so no empty cell shows.
+            className={clx(
+              tiles.length % 2 === 1 &&
+                index === tiles.length - 1 &&
+                "md:col-span-2",
+            )}
+          />
         ))}
       </div>
     </Container>
   );
+};
+
+type TileProps = { kind: AttentionKey; count: number; className?: string };
+
+const Tile: FC<TileProps> = ({ kind, count, className }) => {
+  const { t } = useTranslation();
+  const { workspaceSlug } = useWorkspaceParams();
+
+  switch (kind) {
+    case "connections":
+      return <BrokenConnectionsTile count={count} className={className} />;
+    case "waiting":
+      return <WaitingTile count={count} className={className} />;
+    case "knowledgeGaps":
+      return <KnowledgeGapsTile count={count} className={className} />;
+    case "orders":
+      return (
+        <AttentionTile
+          icon={IconReceipt}
+          tone="green"
+          title={t("dashboard.needsAttention.orders.title")}
+          count={count}
+          action={{
+            label: t("dashboard.needsAttention.orders.action"),
+            to: `/${workspaceSlug}/${ROUTES.Orders}`,
+          }}
+          className={className}
+        >
+          <Text size="small" className="text-ui-fg-subtle tabular-nums">
+            {t("dashboard.needsAttention.orders.count", { count })}
+          </Text>
+        </AttentionTile>
+      );
+    case "priceAsks":
+      return (
+        <AttentionTile
+          icon={IconTag}
+          tone="purple"
+          title={t("dashboard.needsAttention.priceAsks.title")}
+          count={count}
+          action={{
+            label: t("dashboard.needsAttention.priceAsks.action"),
+            to: `/${workspaceSlug}/${ROUTES.Customers}?stage=ASKED_PRICE`,
+          }}
+          className={className}
+        >
+          <Text size="small" className="text-ui-fg-subtle tabular-nums">
+            {t("dashboard.needsAttention.priceAsks.count", { count })}
+          </Text>
+        </AttentionTile>
+      );
+  }
 };
