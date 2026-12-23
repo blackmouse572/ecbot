@@ -34,6 +34,8 @@ export const ROUTES = {
   CustomerSuggestions: "customers/suggestions",
   CustomerSources: "sources",
   Marketing: "marketing",
+  /** Thêm, the phone tab with every page the other tabs leave out. */
+  More: "more",
   // Old Đơn hàng page, redirects to Nhóm hàng.
   Orders: "orders",
   ProductGroups: "product-groups",

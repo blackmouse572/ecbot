@@ -27,7 +27,7 @@
         "description": "Bạn có chắc muốn xóa {{count}} skill? Hành động này không thể hoàn tác."
       }
     },
-    "title": "Skills",
+    "title": "Quy trình",
     "subtitle": "Quy trình hướng dẫn agent làm từng bước cho một việc.",
     "builtin": "Có sẵn",
     "tabs": {
@@ -132,7 +132,7 @@
         "header": "Kênh"
       },
       "dashboard": {
-        "header": "Bảng điều khiển",
+        "header": "Hôm nay",
         "description": "Xem số liệu và hoạt động gần đây"
       },
       "activity": {
@@ -151,11 +151,11 @@
         "title": "Tiếp thị",
         "new": "Mới"
       },
+      "setup": "Thiết lập",
+      "more": "Thêm",
       "badges": {
         "accounts": "Kênh bị chặn hoặc gửi tin không thành công",
-        "suggestions": "Cặp khách trùng chờ bạn xem",
         "conversations": "Hội thoại đang tắt bot, chờ nhân viên trả lời",
-        "tools": "Công cụ mất kết nối, cần kết nối lại",
         "orders": "Đơn chờ bạn chốt"
       }
     },
@@ -401,7 +401,7 @@
     }
   },
   "dashboard": {
-    "title": "Bảng điều khiển",
+    "title": "Hôm nay",
     "subtitle": "Xin chào, đây là tình hình hôm nay",
     "welcome": "Chào mừng quay trở lại",
     "overview": {
@@ -3850,9 +3850,6 @@
   },
   "agents": {
     "title": "Agent"
-  },
-  "recentAgents": {
-    "title": "Agent gần đây"
   },
   "sessions": {
     "domain": "Phiên đăng nhập",

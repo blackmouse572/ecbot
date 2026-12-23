@@ -28,21 +28,30 @@ describe("flagged nav items", () => {
     orderSettings.enabled = true;
   });
 
-  it("lists Đơn hàng, Tổng quan, Bài đăng, Đã gửi and Nguồn khách while their flags are on", () => {
+  it("lists Đơn hàng, and Tiếp thị with Bài đăng, Chiến dịch and Nguồn khách, while their flags are on", () => {
     expect(paths(renderHook(useCoreRoutes).result.current)).toContain(
       "/lumi/orders",
     );
+    const marketing = renderHook(useMarketingRoutes, {
+      wrapper: MemoryRouter,
+    }).result.current;
+    expect(paths(marketing)).toEqual(["/lumi/marketing"]);
+    expect(paths(marketing[0].items ?? [])).toEqual([
+      "/lumi/marketing/posts",
+      "/lumi/marketing/sends",
+      "/lumi/sources",
+    ]);
+  });
+
+  it("keeps Nguồn khách on its own while marketing is off", () => {
+    flags.marketing = false;
+
     expect(
       paths(
         renderHook(useMarketingRoutes, { wrapper: MemoryRouter }).result
           .current,
       ),
-    ).toEqual([
-      "/lumi/marketing",
-      "/lumi/marketing/posts",
-      "/lumi/marketing/sends",
-      "/lumi/sources",
-    ]);
+    ).toEqual(["/lumi/sources"]);
   });
 
   it("drops each one while its flag is off, and keeps Đơn hàng", () => {

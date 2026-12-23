@@ -107,6 +107,61 @@ describe("NavItem", () => {
     vi.useRealTimers();
   });
 
+  describe("foldItems", () => {
+    const items = [
+      { label: "Tags", to: "/customer-tags" },
+      { label: "Duplicates", to: "/customers/suggestions" },
+    ];
+    // Folded sub-items stay mounted so they can slide open, but leave the
+    // tab order and the accessibility tree.
+    const folded = (name: string) =>
+      screen.getByRole("link", { name, hidden: true }).closest("[inert]") !==
+      null;
+
+    it("folds a section's sub-items away while another page is open", () => {
+      render(
+        <MemoryRouter initialEntries={["/conversations"]}>
+          <NavItem label="Customers" to="/customers" items={items} foldItems />
+        </MemoryRouter>,
+      );
+
+      expect(folded("Tags")).toBe(true);
+      expect(folded("Duplicates")).toBe(true);
+      expect(
+        screen.getAllByRole("link", { name: "Customers" })[0],
+      ).not.toHaveClass("max-lg:hidden");
+    });
+
+    it.each(["/customers", "/customers/123", "/customer-tags"])(
+      "opens them on %s, a page of the section",
+      (path) => {
+        render(
+          <MemoryRouter initialEntries={[path]}>
+            <NavItem
+              label="Customers"
+              to="/customers"
+              items={items}
+              foldItems
+            />
+          </MemoryRouter>,
+        );
+
+        expect(folded("Tags")).toBe(false);
+        expect(folded("Duplicates")).toBe(false);
+      },
+    );
+
+    it("keeps them open everywhere without foldItems", () => {
+      render(
+        <MemoryRouter initialEntries={["/conversations"]}>
+          <NavItem label="Customers" to="/customers" items={items} />
+        </MemoryRouter>,
+      );
+
+      expect(folded("Tags")).toBe(false);
+    });
+  });
+
   describe("without a NavAccessProvider", () => {
     it("renders every item, including ones that declare an ability (allow-all default)", () => {
       render(

@@ -7,9 +7,8 @@ import {
 } from "@medusajs/icons";
 import { GuideMoments } from "@/components/guide";
 import { GettingStartedNav } from "@/routes/dashboard/components/getting-started-nav/getting-started-nav";
-import { RecentAgentsSection } from "./recent-agents-section";
 import { ScrollEdgeBlur } from "./scroll-edge-blur";
-import { Badge, Divider, DropdownMenu, Text, clx } from "@medusajs/ui";
+import { Divider, DropdownMenu, Text, clx } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
 
 import { LogoBoxSpinner } from "@repo/ui/common-components";
@@ -30,6 +29,8 @@ import {
 } from "../command-palette";
 import { useCoreRoutes } from "./use-core-routes";
 import { useMarketingRoutes } from "./use-marketing-routes";
+import { useSetupRoutes } from "./use-setup-routes";
+import { MobileTabBar } from "./mobile-tab-bar";
 import { useSetAtom } from "jotai";
 import { TopbarActions } from "../topbar-actions/topbar-actions";
 
@@ -106,6 +107,7 @@ export const MainLayout = () => {
           description: t("app.nav.accessibility.description"),
         }}
         topbarActions={<TopbarActions />}
+        mobileTabBar={<MobileTabBar />}
       >
         <MainSidebar workspaces={workspaces} currentWorkspace={workspace} />
       </Shell>
@@ -152,7 +154,7 @@ const MainSidebar = ({ workspaces, currentWorkspace }: MainSidebarProps) => {
           </div>
           <div className="flex flex-1 flex-col justify-between">
             <div className="flex flex-1 flex-col">
-              <CoreRouteSection />
+              <MainNav />
             </div>
             <UtilitySection />
           </div>
@@ -239,10 +241,10 @@ const DashboardItem = () => {
   );
 };
 
-const MarketingRouteSection = () => {
+const SetupRouteSection = () => {
   const { t } = useTranslation();
   const can = useNavAccess();
-  const routes = useMarketingRoutes().filter(
+  const routes = useSetupRoutes().filter(
     (route) => !route.ability || can(route.ability),
   );
 
@@ -251,24 +253,16 @@ const MarketingRouteSection = () => {
   return (
     <>
       <Divider orientation="horizontal" variant="dashed" />
-      <nav
-        aria-labelledby="nav-marketing"
-        className="flex flex-col gap-y-1 py-3"
-      >
-        <div className="flex items-center gap-x-1.5 px-4 pb-1">
-          <Text
-            id="nav-marketing"
-            size="xsmall"
-            weight="plus"
-            leading="compact"
-            className="text-ui-fg-muted"
-          >
-            {t("app.nav.marketing.title")}
-          </Text>
-          <Badge size="2xsmall" color="blue">
-            {t("app.nav.marketing.new")}
-          </Badge>
-        </div>
+      <nav aria-labelledby="nav-setup" className="flex flex-col gap-y-1 py-3">
+        <Text
+          id="nav-setup"
+          size="xsmall"
+          weight="plus"
+          leading="compact"
+          className="text-ui-fg-muted px-4 pb-1"
+        >
+          {t("app.nav.setup")}
+        </Text>
         {routes.map((route) => (
           <NavItem key={route.to} {...route} />
         ))}
@@ -277,8 +271,10 @@ const MarketingRouteSection = () => {
   );
 };
 
-const CoreRouteSection = () => {
+/** Hôm nay and the daily pages, then the Thiết lập group. */
+export const MainNav = () => {
   const coreRoutes = useCoreRoutes();
+  const marketingRoutes = useMarketingRoutes();
 
   return (
     <div className="flex flex-col">
@@ -286,13 +282,11 @@ const CoreRouteSection = () => {
       <nav className="flex flex-col gap-y-1 py-3">
         <Searchbar />
         <DashboardItem />
-        {coreRoutes.map((route) => {
-          return <NavItem key={route.to} {...route} />;
-        })}
+        {[...coreRoutes, ...marketingRoutes].map((route) => (
+          <NavItem key={route.to} {...route} />
+        ))}
       </nav>
-      <MarketingRouteSection />
-      <Divider orientation="horizontal" variant="dashed" />
-      <RecentAgentsSection />
+      <SetupRouteSection />
     </div>
   );
 };

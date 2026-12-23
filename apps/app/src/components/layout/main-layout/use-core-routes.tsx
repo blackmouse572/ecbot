@@ -1,14 +1,9 @@
 import { useOrderSettings } from "@/hooks/api/orders";
 import { useWorkspace } from "@/hooks/api/workspace";
 import {
-  AcademicCap,
   BellAlert,
   ChatBubbleLeftRight,
-  FolderOpen,
-  Puzzle,
   ShoppingBag,
-  Sparkles,
-  SquaresPlus,
   Users,
 } from "@medusajs/icons";
 import type { INavItem } from "@repo/ui/layout";
@@ -16,14 +11,11 @@ import { useTranslation } from "react-i18next";
 
 import { LazyFeatureHint } from "@/components/guide";
 import { ROUTES } from "@/routes";
-import { enterpriseNavItems } from "@/routes/enterprise.nav";
-import { BlockedAccountsBadge } from "./blocked-accounts-badge";
 import { PausedConversationsBadge } from "./paused-conversations-badge";
 import { PendingOrdersBadge } from "./pending-orders-badge";
-import { PendingSuggestionsBadge } from "./pending-suggestions-badge";
-import { ToolsAttentionBadge } from "./tools-attention-badge";
 
-/** The workspace's main nav entries, shared by the sidebar and the command palette. */
+/** The pages an owner opens every day, shared by the sidebar, the phone tabs
+ * and the command palette. Agent and Kênh are in useSetupRoutes. */
 export const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
   const { t } = useTranslation();
   const { workspace } = useWorkspace();
@@ -32,15 +24,34 @@ export const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
 
   return [
     {
-      label: t("channels.title"),
-      to: `${baseUrl}/${ROUTES.Accounts}`,
-      icon: <SquaresPlus />,
+      label: t("conversations.title"),
+      to: `${baseUrl}/${ROUTES.Conversations}`,
+      icon: <ChatBubbleLeftRight />,
       ability: {
-        action: "manage",
-        subject: "ACCOUNT",
+        action: "read",
+        subject: "CONVERSATION",
       },
-      hint: <LazyFeatureHint feature="accounts" icon={<SquaresPlus />} />,
-      badge: <BlockedAccountsBadge />,
+      hint: (
+        <LazyFeatureHint
+          feature="conversations"
+          icon={<ChatBubbleLeftRight />}
+        />
+      ),
+      badge: <PausedConversationsBadge />,
+      foldItems: true,
+      // Follow-ups are conversation work, so they sit here rather than under
+      // Agents, which Sales and Marketing cannot open.
+      items: [
+        {
+          label: t("followups.title"),
+          to: `${baseUrl}/${ROUTES.Followups}`,
+          icon: <BellAlert />,
+          ability: {
+            action: "read",
+            subject: "CONVERSATION",
+          },
+        },
+      ],
     },
     {
       label: t("customers.title"),
@@ -50,6 +61,7 @@ export const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
         action: "read",
         subject: "CUSTOMER",
       },
+      foldItems: true,
       items: [
         {
           label: t("settings.customerTags.title"),
@@ -62,7 +74,6 @@ export const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
             action: "manage",
             subject: "CUSTOMER",
           },
-          badge: <PendingSuggestionsBadge />,
         },
       ],
     },
@@ -78,6 +89,7 @@ export const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
             subject: "ORDER",
           },
           badge: <PendingOrdersBadge />,
+          foldItems: true,
           items: [
             {
               label: t("orders.groups.title"),
@@ -98,78 +110,5 @@ export const useCoreRoutes = (): Omit<INavItem, "pathname">[] => {
             subject: "ORDER",
           },
         },
-    {
-      label: t("conversations.title"),
-      to: `${baseUrl}/${ROUTES.Conversations}`,
-      icon: <ChatBubbleLeftRight />,
-      ability: {
-        action: "read",
-        subject: "CONVERSATION",
-      },
-      hint: (
-        <LazyFeatureHint
-          feature="conversations"
-          icon={<ChatBubbleLeftRight />}
-        />
-      ),
-      badge: <PausedConversationsBadge />,
-      // Follow-ups are conversation work, so they sit here rather than under
-      // Agents, which Sales and Marketing cannot open.
-      items: [
-        {
-          label: t("followups.title"),
-          to: `${baseUrl}/${ROUTES.Followups}`,
-          icon: <BellAlert />,
-          ability: {
-            action: "read",
-            subject: "CONVERSATION",
-          },
-        },
-      ],
-    },
-    {
-      label: t("agents.title"),
-      to: `${baseUrl}/${ROUTES.Chatbot}`,
-      icon: <Sparkles />,
-      ability: {
-        action: "manage",
-        subject: "CHATBOT",
-      },
-      hint: <LazyFeatureHint feature="chatbot" icon={<Sparkles />} />,
-      items: [
-        {
-          label: t("knowledgeBase.title"),
-          to: `${baseUrl}/${ROUTES.KnowledgeBase}`,
-          icon: <FolderOpen />,
-          ability: {
-            action: "manage",
-            subject: "KNOWLEDGE_BASE",
-          },
-          hint: <LazyFeatureHint feature="knowledge" icon={<FolderOpen />} />,
-        },
-        {
-          label: t("tools.title"),
-          to: `${baseUrl}/${ROUTES.Tools}`,
-          icon: <Puzzle />,
-          ability: {
-            action: "manage",
-            subject: "TOOL",
-          },
-          hint: <LazyFeatureHint feature="tools" icon={<Puzzle />} />,
-          badge: <ToolsAttentionBadge />,
-        },
-        {
-          label: t("skills.title"),
-          to: `${baseUrl}/${ROUTES.Skills}`,
-          icon: <AcademicCap />,
-          ability: {
-            action: "read",
-            subject: "SKILL",
-          },
-          hint: <LazyFeatureHint feature="skills" icon={<AcademicCap />} />,
-        },
-        ...enterpriseNavItems({ t, baseUrl }),
-      ],
-    },
   ];
 };

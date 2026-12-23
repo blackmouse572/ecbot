@@ -24,6 +24,9 @@ vi.mock("../main-layout/use-core-routes", () => ({
 vi.mock("../main-layout/use-marketing-routes", () => ({
   useMarketingRoutes: () => [],
 }));
+vi.mock("../main-layout/use-setup-routes", () => ({
+  useSetupRoutes: () => [],
+}));
 vi.mock("@/hooks/api/chatbot", () => ({
   useChatbots: (query: { search?: string }, options: { enabled: boolean }) => {
     if (!options.enabled) return { chatbots: [], isFetching: false };

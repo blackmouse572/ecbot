@@ -3,6 +3,7 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import { useCoreRoutes } from "./use-core-routes";
 import { useMarketingRoutes } from "./use-marketing-routes";
+import { useSetupRoutes } from "./use-setup-routes";
 
 vi.mock("@/hooks/api/feature-flags", () => ({
   useFeatureFlags: () => ({
@@ -44,7 +45,11 @@ const readOnly =
 // customers, and Sales has no marketing, so each entry asks for read on the
 // area's own permission.
 describe("nav abilities", () => {
-  const core = () => renderHook(useCoreRoutes).result.current as NavItem[];
+  const core = () =>
+    [
+      ...renderHook(useCoreRoutes).result.current,
+      ...renderHook(useSetupRoutes).result.current,
+    ] as NavItem[];
   const marketing = () =>
     renderHook(useMarketingRoutes, { wrapper: MemoryRouter }).result
       .current as NavItem[];

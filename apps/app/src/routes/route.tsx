@@ -119,6 +119,13 @@ function getRouteMaps(): RouteObject[] {
                   ],
                 },
                 {
+                  path: ROUTES.More,
+                  handle: {
+                    breadcrumb: () => t("app.nav.more"),
+                  },
+                  lazy: () => import("./more"),
+                },
+                {
                   path: ROUTES.Activities,
                   handle: {
                     breadcrumb: () => t("app.nav.activity.header"),
@@ -200,6 +207,8 @@ function getRouteMaps(): RouteObject[] {
                     },
                     {
                       path: ":id",
+                      // The composer needs the bottom of a phone screen.
+                      handle: { hideTabBar: true },
                       ErrorBoundary: ErrorBoundary,
                       lazy: () => import("./conversations/conversation-detail"),
                     },

@@ -10,15 +10,13 @@ import vi_ from "@/i18n/translations/vi.json";
 import { BlockedAccountsBadge } from "./blocked-accounts-badge";
 import { NavCountBadge } from "./nav-count-badge";
 import { PausedConversationsBadge } from "./paused-conversations-badge";
-import { PendingSuggestionsBadge } from "./pending-suggestions-badge";
-import { ToolsAttentionBadge } from "./tools-attention-badge";
+import { PendingOrdersBadge } from "./pending-orders-badge";
 
 // A distinct count per badge, so each one is found by its own number.
 vi.mock("@/hooks/api/nav-counts", () => ({
   useNavCounts: () => ({
     accountsNeedingAttention: 1,
-    pendingSuggestions: 2,
-    toolsNeedingAttention: 4,
+    pendingOrders: 2,
   }),
 }));
 vi.mock("@/hooks/api/conversations", () => ({
@@ -27,9 +25,8 @@ vi.mock("@/hooks/api/conversations", () => ({
 
 const BADGES: [FC, number, keyof typeof en.app.nav.badges][] = [
   [BlockedAccountsBadge, 1, "accounts"],
-  [PendingSuggestionsBadge, 2, "suggestions"],
+  [PendingOrdersBadge, 2, "orders"],
   [PausedConversationsBadge, 3, "conversations"],
-  [ToolsAttentionBadge, 4, "tools"],
 ];
 
 describe("NavCountBadge", () => {
@@ -73,5 +70,22 @@ describe("NavCountBadge", () => {
       screen.getByLabelText(`${count}, ${en.app.nav.badges[key]}`),
     ).toBeTruthy();
     expect(vi_.app.nav.badges[key]).toBeTruthy();
+  });
+
+  // A to-do is not an alarm: red is kept for what is broken.
+  it.each([
+    [BlockedAccountsBadge, 1, "red"],
+    [PendingOrdersBadge, 2, "neutral"],
+    [PausedConversationsBadge, 3, "neutral"],
+  ] as const)("%o is %s", (Badge, count, colour) => {
+    render(
+      <TooltipProvider>
+        <Badge />
+      </TooltipProvider>,
+    );
+
+    expect(screen.getByText(String(count)).className).toContain(
+      `bg-ui-tag-${colour}-bg`,
+    );
   });
 });

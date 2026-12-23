@@ -43,7 +43,7 @@ export function ConversationsShell() {
       <div
         ref={containerRef}
         data-full-bleed
-        className="h-[calc(100dvh-57px)] w-full overflow-hidden"
+        className="h-[calc(100dvh-57px-var(--tab-bar-h,0px))] w-full overflow-hidden"
       >
         {isSmallScreen ? (
           // Small screens stack like a mobile app: the list, or the open thread.
