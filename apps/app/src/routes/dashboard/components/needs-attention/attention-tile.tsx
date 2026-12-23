@@ -1,4 +1,5 @@
-import { Dither, SubtleNumber, type DitherTone } from "@/components/common";
+import { Dither, type DitherTone } from "@/components/common/dither/dither";
+import { SubtleNumber } from "@/components/common/subtle-number/subtle-number";
 import { Button, Heading, clx } from "@medusajs/ui";
 import type { Icon } from "@tabler/icons-react";
 import type { FC, ReactNode } from "react";

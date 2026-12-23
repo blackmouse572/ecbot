@@ -1,4 +1,5 @@
-import { Dither, SubtleNumber } from "@/components/common";
+import { Dither } from "@/components/common/dither/dither";
+import { SubtleNumber } from "@/components/common/subtle-number/subtle-number";
 import { useElementWidth } from "@/hooks/use-element-width";
 import { Skeleton, Text } from "@medusajs/ui";
 import { useRef, type FC } from "react";

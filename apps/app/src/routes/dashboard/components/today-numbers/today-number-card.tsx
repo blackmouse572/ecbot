@@ -1,4 +1,4 @@
-import { SubtleNumber } from "@/components/common";
+import { SubtleNumber } from "@/components/common/subtle-number/subtle-number";
 import { Badge, Container, Skeleton, Text, clx } from "@medusajs/ui";
 import {
   IconCaretDownFilled,
