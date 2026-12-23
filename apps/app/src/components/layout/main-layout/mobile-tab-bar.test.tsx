@@ -31,10 +31,7 @@ const renderAt = (path: string, can = () => true) => {
           { path: "dashboard" },
           { path: "orders" },
           { path: "followups" },
-          {
-            path: "conversations",
-            children: [{ path: ":id", handle: { hideTabBar: true } }],
-          },
+          { path: "conversations" },
         ],
       },
     ],
@@ -84,7 +81,7 @@ describe("MobileTabBar", () => {
     expect(tab("Today")).not.toHaveAttribute("aria-current");
   });
 
-  it("drops the tabs a member may not open", () => {
+  it("drops the tabs a member may not open, and the rest share the bar", () => {
     renderAt(
       "/lumi/dashboard",
       ((ability: { subject: string }) =>
@@ -92,6 +89,9 @@ describe("MobileTabBar", () => {
     );
 
     expect(screen.queryByRole("link", { name: "Customers" })).toBeNull();
+    const links = screen.getAllByRole("link");
+    expect(links).toHaveLength(3);
+    for (const link of links) expect(link).toHaveClass("flex-1");
   });
 
   it("marks Thêm with a red dot while a channel fails", () => {
@@ -99,11 +99,5 @@ describe("MobileTabBar", () => {
     renderAt("/lumi/dashboard");
 
     expect(tab(/More/)).toHaveAccessibleName(/Channels blocked/);
-  });
-
-  it("leaves the screen to an open conversation and its composer", () => {
-    renderAt("/lumi/conversations/c1");
-
-    expect(screen.queryByRole("navigation")).toBeNull();
   });
 });

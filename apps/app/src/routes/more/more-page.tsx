@@ -51,11 +51,11 @@ export const MorePage = () => {
         ...marketingRoutes,
       ]),
     },
-    { label: t("app.nav.setup"), rows: rowsOf(setupRoutes) },
     ...allowed(coreRoutes.filter(isTab)).map((route) => ({
       label: route.label,
       rows: subRows(route).map((row) => ({ ...row, nested: false })),
     })),
+    { label: t("app.nav.setup"), rows: rowsOf(setupRoutes) },
     {
       rows: [
         {

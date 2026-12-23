@@ -15,7 +15,7 @@ export type ShellProps = {
   mobileNavLabels: MobileNavLabels;
   topbarActions?: ReactNode;
   /** Bottom tabs for phones. They replace the sidebar drawer, so the menu
-   * button leaves the topbar. */
+   * button leaves the topbar, except on a route with `handle.hideTabBar`. */
   mobileTabBar?: ReactNode;
 };
 
@@ -28,11 +28,20 @@ export const Shell = ({
   const navigation = useNavigation();
 
   const loading = navigation.state === "loading";
+  const matches = useMatches();
+  const handles = matches.map(
+    (match) =>
+      match.handle as { private?: boolean; hideTabBar?: boolean } | undefined,
+  );
   // A route with `handle: { private: true }` shows customer data: tag the
   // page (breadcrumbs included) so analytics tools can mask it.
-  const isPrivate = useMatches().some(
-    (match) => (match.handle as { private?: boolean } | undefined)?.private,
-  );
+  const isPrivate = handles.some((handle) => handle?.private);
+  // A route with `handle: { hideTabBar: true }` (an open conversation) needs
+  // the bottom of the screen; the topbar menu comes back so every other page
+  // stays one tap away.
+  const tabBar = handles.some((handle) => handle?.hideTabBar)
+    ? undefined
+    : mobileTabBar;
 
   return (
     <div className="relative flex h-screen flex-col items-start overflow-hidden lg:flex-row">
@@ -44,10 +53,15 @@ export const Shell = ({
         <DesktopSidebarContainer>{children}</DesktopSidebarContainer>
       </div>
       <div
-        className="flex h-screen w-full flex-col overflow-auto"
+        className={clx(
+          "flex h-screen w-full flex-col overflow-auto",
+          // Pages sized to the screen subtract it: h-[calc(...-var(--tab-bar-h,0px))].
+          tabBar &&
+            "max-lg:[--tab-bar-h:calc(3.75rem_+_env(safe-area-inset-bottom))]",
+        )}
         data-private={isPrivate || undefined}
       >
-        <Topbar topbarActions={topbarActions} mobileMenu={!mobileTabBar} />
+        <Topbar topbarActions={topbarActions} mobileMenu={!tabBar} />
         <main
           className={clx(
             "flex h-full w-full flex-col items-center overflow-y-auto transition-opacity delay-200 duration-200",
@@ -60,7 +74,9 @@ export const Shell = ({
             <Outlet />
           </Gutter>
         </main>
-        {mobileTabBar && <div className="lg:hidden">{mobileTabBar}</div>}
+        {tabBar && (
+          <div className="h-(--tab-bar-h) shrink-0 lg:hidden">{tabBar}</div>
+        )}
       </div>
     </div>
   );
