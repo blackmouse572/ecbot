@@ -105,4 +105,26 @@ Vì mọi câu trả lời đều công khai, hãy dặn agent không chia sẻ 
 
 ## REST API
 
-Kênh API cho phép ứng dụng riêng của bạn gửi tin nhắn của khách đến agent và nhận câu trả lời. Kênh này dành cho lập trình viên, và trang của kênh hiển thị mã khóa cùng địa chỉ endpoint.
+Kênh API cho phép ứng dụng riêng của bạn gửi tin nhắn của khách đến agent và nhận câu trả lời. Kênh này dành cho lập trình viên.
+
+Khi kết nối, bạn nhập một **callback URL** dùng HTTPS, rồi Ecbot cấp cho bạn endpoint, **account key** và **signing secret**. Secret chỉ hiển thị một lần, nên hãy lưu lại trước khi đóng hộp thoại. Bạn không cần tạo API key của workspace.
+
+Gửi một tin nhắn của khách từ máy chủ của bạn:
+
+```bash
+curl https://YOUR-ECBOT-API/api/v1/client/channels/api/messages \
+  -H "Authorization: Bearer SIGNING_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "accountKey": "ACCOUNT_KEY",
+    "senderId": "user-42",
+    "text": "Shop có giao hàng tới Đà Nẵng không?",
+    "messageId": "msg-000123"
+  }'
+```
+
+Hãy sao chép endpoint chính xác từ trang của kênh. `senderId` là mã khách trong hệ thống của bạn. `messageId` không bắt buộc: gửi lại cùng một mã trên kênh này sẽ không tạo tin mới, nên bạn có thể gửi lại an toàn.
+
+Câu trả lời của agent được POST tới callback URL. Để kiểm tra câu trả lời đến từ Ecbot, hãy tính HMAC-SHA256 của `<x-eccho-timestamp>.<raw body>` bằng signing secret rồi so với header `x-eccho-signature`.
+
+Hãy giữ signing secret trên máy chủ, không đặt trong trang web hay ứng dụng di động. Ai có secret đều gửi được tin nhắn vào kênh này. Mỗi kênh nhận tối đa 120 tin nhắn mỗi phút.

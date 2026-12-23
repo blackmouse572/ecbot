@@ -1,3 +1,4 @@
+import { apiChannelEndpoint } from "@/components/account-connect/api-channel-endpoint";
 import { CopyField } from "@/routes/accounts/account-create/components/account-create-form/copy-field";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
@@ -12,7 +13,7 @@ type AccountApiChannelSectionProps = {
   item: AccountGetDetailResponseDto;
 };
 
-/** API_CHANNEL only — the fields a partner integration needs: account key and callback URL. */
+/** API_CHANNEL only — the fields a partner integration needs: endpoint, account key and callback URL. */
 export const AccountApiChannelSection = ({
   item,
 }: AccountApiChannelSectionProps) => {
@@ -58,7 +59,12 @@ export const AccountApiChannelSection = ({
         />
       </Section>
       {item.accountKey && (
-        <div className="px-6 py-4">
+        <div className="flex flex-col gap-y-4 px-6 py-4">
+          <CopyField
+            label={t("accounts.create.provision.apiChannel.endpointLabel")}
+            value={apiChannelEndpoint()}
+            hint={t("accounts.create.provision.apiChannel.endpointHint")}
+          />
           <CopyField
             label={t("accounts.details.apiChannel.accountKeyLabel")}
             value={item.accountKey}

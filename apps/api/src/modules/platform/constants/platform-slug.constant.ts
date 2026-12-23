@@ -15,7 +15,7 @@ export const PLATFORM_SLUG_TO_TYPE: Record<string, ENUM_ACCOUNT_TYPE> = {
     // Registered so the channel is addressable, but neither eccho-issued channel
     // is reachable through the unauthenticated `POST /public/webhooks/:platform`
     // route: both adapters return false from verifySignature, so that route
-    // always 403s. Their real ingress is /client (API channel, ClientCredential)
+    // always 403s. Their real ingress is /client (API channel, its own secret)
     // and /public/widget (website widget, widget key + Turnstile).
     api: ENUM_ACCOUNT_TYPE.API_CHANNEL,
     website: ENUM_ACCOUNT_TYPE.WEBSITE_WIDGET,

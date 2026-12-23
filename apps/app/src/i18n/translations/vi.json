@@ -849,10 +849,12 @@
           "callbackLabel": "Callback URL",
           "callbackHint": "Phải là HTTPS. Phản hồi được ký bằng x-eccho-signature để bạn xác thực.",
           "callbackInvalid": "Nhập URL HTTPS hợp lệ",
+          "endpointLabel": "Endpoint",
+          "endpointHint": "POST tin nhắn của khách tới đây, kèm header Authorization: Bearer <secret>. Không cần API key.",
           "accountKeyLabel": "Account key",
           "accountKeyHint": "Gửi giá trị này dưới dạng accountKey khi gửi tin nhắn.",
           "secretLabel": "Signing secret",
-          "secretHint": "Xác thực x-eccho-signature bằng key này.",
+          "secretHint": "Gửi trong header Authorization: Bearer <secret>, và dùng để xác thực x-eccho-signature của phản hồi.",
           "secretWarning": "Signing secret chỉ hiển thị một lần và không thể lấy lại. Hãy sao chép ngay. Nếu mất, hãy xoay để tạo secret mới."
         },
         "websiteWidget": {

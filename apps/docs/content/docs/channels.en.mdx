@@ -105,4 +105,26 @@ Because every answer is public, tell your agent not to share order details, phon
 
 ## REST API
 
-The API channel lets your own app send customer messages to the agent and receive replies. It is meant for developers; the channel page shows the keys and endpoint.
+The API channel lets your own app send customer messages to the agent and receive replies. It is meant for developers.
+
+When you connect it, enter an HTTPS **callback URL** and Ecbot gives you an endpoint, an **account key** and a **signing secret**. The secret is shown once, so save it before you close the dialog. You don't need a workspace API key.
+
+Send a customer message from your server:
+
+```bash
+curl https://YOUR-ECBOT-API/api/v1/client/channels/api/messages \
+  -H "Authorization: Bearer SIGNING_SECRET" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "accountKey": "ACCOUNT_KEY",
+    "senderId": "user-42",
+    "text": "Do you ship to Da Nang?",
+    "messageId": "msg-000123"
+  }'
+```
+
+Copy the exact endpoint from the channel page. `senderId` is your own id for the customer. `messageId` is optional: sending the same one again on this channel does nothing, so retries are safe.
+
+The agent's reply is POSTed to your callback URL. To check that it came from Ecbot, compute an HMAC-SHA256 of `<x-eccho-timestamp>.<raw body>` with the signing secret and compare it to the `x-eccho-signature` header.
+
+Keep the signing secret on your server, never in a web page or a mobile app. Anyone who has it can send messages to this channel. Each channel accepts up to 120 messages a minute.
