@@ -19,6 +19,8 @@ function ModelPickerInModalDialog() {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Portal>
+        {/* The overlay carries the dialog's scroll lock, as in Medusa's Drawer. */}
+        <Dialog.Overlay />
         <Dialog.Content aria-describedby={undefined}>
           <Dialog.Title>Settings</Dialog.Title>
           <output data-testid="picked">{value}</output>
@@ -78,5 +80,22 @@ describe("Combobox", () => {
       expect(screen.getByTestId("picked").textContent).toBe("GPT-5.1"),
     );
     expect(screen.getByTestId("dialog-state").textContent).toBe("open");
+  });
+
+  it("lets the list scroll by wheel and touch inside a modal drawer", async () => {
+    render(<ModelPickerInModalDialog />);
+
+    // The modal dialog's scroll lock listens on document and cancels wheel and
+    // touchmove from anything outside its own content, the portaled list
+    // included. fireEvent returns false when the event was cancelled.
+    const option = await screen.findByRole("option", { name: "GPT-5.1" });
+    await waitFor(() => expect(document.body.style.pointerEvents).toBe("none"));
+
+    expect(fireEvent.wheel(option, { deltaY: 100 })).toBe(true);
+    expect(
+      fireEvent.touchMove(option, {
+        changedTouches: [{ clientX: 0, clientY: 0 }],
+      }),
+    ).toBe(true);
   });
 });

@@ -63,6 +63,9 @@ function ComboboxInput({
 // so it cannot be hovered, clicked or scrolled. Inline style (not a utility
 // class) so the escape does not depend on the Tailwind build and can be
 // asserted in tests.
+//
+// The same dialog's scroll lock listens on document and cancels wheel and
+// touchmove from outside its content, so those two stop at the popup.
 function ComboboxContent({
   className,
   style,
@@ -95,6 +98,8 @@ function ComboboxContent({
             className,
           )}
           style={{ pointerEvents: "auto", ...style }}
+          onWheel={(e) => e.stopPropagation()}
+          onTouchMove={(e) => e.stopPropagation()}
           {...props}
         />
       </ComboboxPrimitive.Positioner>
