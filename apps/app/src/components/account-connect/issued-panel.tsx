@@ -1,4 +1,5 @@
 import { CopyField } from "@/routes/accounts/account-create/components/account-create-form/copy-field";
+import { apiChannelEndpoint } from "./api-channel-endpoint";
 import { embedSnippet } from "./embed-snippet";
 import { KakaoOpenBuilderSteps } from "./kakao-open-builder-steps";
 import { Alert, Button, Heading, Label, Text } from "@medusajs/ui";
@@ -41,6 +42,11 @@ export function IssuedPanel({
           <Alert variant="warning">
             {t("accounts.create.provision.apiChannel.secretWarning")}
           </Alert>
+          <CopyField
+            label={t("accounts.create.provision.apiChannel.endpointLabel")}
+            value={apiChannelEndpoint()}
+            hint={t("accounts.create.provision.apiChannel.endpointHint")}
+          />
           <CopyField
             label={t("accounts.create.provision.apiChannel.accountKeyLabel")}
             value={issued.accountKey}

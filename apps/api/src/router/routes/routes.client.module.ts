@@ -41,6 +41,7 @@ import { Module } from '@nestjs/common';
 
 // 3rd-party surface — every controller here authenticates via x-api-key
 // (ClientCredential) and derives its workspace from the credential. See ADR-0012.
+// The API channel also takes the channel's own secret (ADR-0027).
 @Module({
     controllers: [
         ClientCredentialClientController,
