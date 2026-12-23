@@ -89,7 +89,7 @@ export const useFilterOptions = () => {
             label: t("accounts.details.statuses.blocked.label"),
             color: "red",
           }
-        : account.sendFailingSince
+        : account.status === "ACTIVE" && account.sendFailingSince
           ? {
               label: t("accounts.details.statuses.failing.label"),
               color: "orange",
