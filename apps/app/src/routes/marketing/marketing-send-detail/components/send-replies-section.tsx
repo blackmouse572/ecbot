@@ -1,3 +1,4 @@
+import { CustomerAvatar } from "@/components/common/customer-avatar";
 import {
   useMarketingSendReplies,
   type MarketingSendReplyResponseDto,
@@ -6,14 +7,7 @@ import { useDate } from "@/hooks/use-date";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
 import { getAvatarFallback } from "@/components/utils/avatar-fallback";
-import {
-  Avatar,
-  Container,
-  Heading,
-  StatusBadge,
-  Table,
-  Text,
-} from "@medusajs/ui";
+import { Container, Heading, StatusBadge, Table, Text } from "@medusajs/ui";
 import { useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -102,7 +96,8 @@ const ReplyRow: FC<{
 
   const body = (
     <div className="flex items-center gap-x-3 px-6 py-3">
-      <Avatar
+      <CustomerAvatar
+        seed={reply.customerId}
         variant="rounded"
         size="small"
         fallback={getAvatarFallback(name, { upperCase: true })}

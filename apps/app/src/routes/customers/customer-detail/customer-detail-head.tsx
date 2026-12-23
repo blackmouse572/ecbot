@@ -1,3 +1,4 @@
+import { CustomerAvatar } from "@/components/common/customer-avatar";
 import { MarketingStageBadge } from "@/components/customer-marketing";
 import { channelOf } from "@/components/platform-icon/channel-catalog";
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
@@ -11,14 +12,7 @@ import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
 import { CustomerActions } from "@/routes/conversations/customer-side-panel/components/customer-actions";
 import { ChatBubble } from "@medusajs/icons";
-import {
-  Avatar,
-  Button,
-  Container,
-  DropdownMenu,
-  Heading,
-  Text,
-} from "@medusajs/ui";
+import { Button, Container, DropdownMenu, Heading, Text } from "@medusajs/ui";
 import { useAbility } from "@repo/auth";
 import type { FC, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -64,7 +58,9 @@ export const CustomerDetailHead: FC<Props> = ({
     <Container className="flex flex-col gap-y-4 px-6 pb-3 pt-4">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-x-3">
-          <Avatar
+          <CustomerAvatar
+            photo={contactPoints.find((cp) => cp.senderAvatar)?.senderAvatar}
+            seed={customer.id}
             size="large"
             variant="rounded"
             fallback={name.slice(0, 1).toUpperCase()}

@@ -1,3 +1,4 @@
+import { CustomerAvatar } from "@/components/common/customer-avatar";
 import type { FollowupListResponseDto } from "@/hooks/api/followups";
 import { channelOf } from "@/components/platform-icon/channel-catalog";
 import {
@@ -9,7 +10,7 @@ import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
 import { senderLabel } from "@/routes/conversations/sender-label";
 import { formatRelativeTime } from "@/utils/formatters";
-import { Avatar, Button, Text, clx } from "@medusajs/ui";
+import { Button, Text, clx } from "@medusajs/ui";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -52,10 +53,11 @@ export const FollowupRow: FC<Props> = ({ item, upcoming }) => {
 
       <div className="flex min-w-0 items-center gap-x-3">
         <div className="relative shrink-0">
-          <Avatar
+          <CustomerAvatar
             variant="rounded"
             size="small"
-            src={item.senderAvatar ?? undefined}
+            photo={item.senderAvatar}
+            seed={item.conversationId}
             fallback={nameInitials(name)}
           />
           <PlatformIcon
