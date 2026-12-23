@@ -123,7 +123,7 @@ curl https://YOUR-ECBOT-API/api/v1/client/channels/api/messages \
   }'
 ```
 
-Hãy sao chép endpoint chính xác từ trang của kênh. `senderId` là mã khách trong hệ thống của bạn. `messageId` không bắt buộc: gửi lại cùng một mã trên kênh này sẽ không tạo tin mới, nên bạn có thể gửi lại an toàn.
+Trang của kênh có sẵn lệnh này với endpoint và account key của bạn. Nếu mất secret, chọn **Đổi secret** ở đó: secret cũ ngừng hoạt động ngay. `senderId` là mã khách trong hệ thống của bạn. `messageId` không bắt buộc: gửi lại cùng một mã trên kênh này sẽ không tạo tin mới, nên bạn có thể gửi lại an toàn.
 
 Câu trả lời của agent được POST tới callback URL. Để kiểm tra câu trả lời đến từ Ecbot, hãy tính HMAC-SHA256 của `<x-eccho-timestamp>.<raw body>` bằng signing secret rồi so với header `x-eccho-signature`.
 
