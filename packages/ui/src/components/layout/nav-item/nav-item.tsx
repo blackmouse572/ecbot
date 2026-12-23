@@ -29,6 +29,8 @@ export type INavItem = {
   /** Explains the page in a card beside the link once the pointer rests on
    * it. Rendered only while open, so a lazy component loads on first use. */
   hint?: ReactNode;
+  /** Shows the sub-items only while a page of this section is open. */
+  foldItems?: boolean;
 };
 
 const BASE_NAV_LINK_CLASSES =
@@ -49,6 +51,7 @@ export const NavItem = ({
   ability,
   badge,
   hint,
+  foldItems = false,
 }: INavItem) => {
   const { pathname } = useLocation();
   const canAccess = useNavAccess();
@@ -64,6 +67,12 @@ export const NavItem = ({
   );
 
   const [open, setOpen] = useState(true);
+
+  const unfolded =
+    !foldItems ||
+    [to, ...(items ?? []).map((item) => item.to)].some(
+      (path) => pathname === path || pathname.startsWith(path + "/"),
+    );
 
   const navLinkClassNames = useCallback(
     ({
@@ -122,7 +131,7 @@ export const NavItem = ({
               return clx(
                 navLinkClassNames({ isActive, isSetting, to, exact: end }),
                 {
-                  "max-lg:hidden": !!items?.length,
+                  "max-lg:hidden": !!items?.length && unfolded,
                 },
               );
             }}
@@ -139,97 +148,116 @@ export const NavItem = ({
           </NavLink>
         </NavHintTrigger>
         {items && items.length > 0 && (
-          <RadixCollapsible.Root open={open} onOpenChange={setOpen}>
-            <RadixCollapsible.Trigger
+          // transitions.dev "Accordion expand": the grid row grows from 0fr
+          // to 1fr, so the height animates without measuring. Folded items
+          // stay mounted, so entering the section slides them open.
+          <div
+            inert={!unfolded}
+            className={clx(
+              "grid transition-[grid-template-rows] duration-[250ms] ease-out motion-reduce:transition-none",
+              unfolded ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
+            )}
+          >
+            <div
               className={clx(
-                "text-ui-fg-subtle hover:text-ui-fg-base transition-fg hover:bg-ui-bg-subtle-hover flex w-full items-center gap-x-2 rounded-md py-0.5 pl-0.5 pr-2 outline-none lg:hidden",
-                { "pl-2": isSetting },
+                "min-h-0 overflow-hidden transition-[opacity,filter] duration-[250ms] ease-out motion-reduce:transition-opacity",
+                unfolded ? "opacity-100" : "opacity-0 blur-[2px]",
               )}
             >
-              <div className="flex size-6 items-center justify-center">
-                <Icon icon={icon} type={type} />
-              </div>
-              <Text size="small" weight="plus" leading="compact">
-                {label}
-              </Text>
-            </RadixCollapsible.Trigger>
-            <RadixCollapsible.Content>
-              <div className="flex flex-col gap-y-0.5 pb-2 pt-0.5">
-                <ul className="lg:hidden">
-                  <li className="flex w-full items-center gap-x-1">
-                    <NavLink
-                      to={to}
-                      end
-                      className={({ isActive }) => {
-                        return clx(
-                          navLinkClassNames({
-                            to,
-                            isActive,
-                            isSetting,
-                            isNested: true,
-                          }),
-                        );
-                      }}
-                    >
-                      <Text size="small" weight="plus" leading="compact">
-                        {label}
-                      </Text>
-                    </NavLink>
-                  </li>
-                </ul>
-                <div className="relative">
-                  {/* rows are h-7 (28px) + gap-y-0.5 (2px), so the last row's center sits at (n - 1) * 30 + 14 */}
-                  <div
-                    aria-hidden="true"
-                    className="border-ui-border-base pointer-events-none absolute left-3.5 top-0 w-4 rounded-bl-md border-b border-l"
-                    style={{ height: (items.length - 1) * 30 + 14 }}
-                  />
-                  <ul className="flex flex-col gap-y-0.5">
-                    {items.map((item) => {
-                      return (
-                        <li key={item.to} className="flex h-7 items-center">
-                          <NavHintTrigger hint={item.hint}>
-                            <NavLink
-                              to={item.to}
-                              end
-                              className={({ isActive }) => {
-                                return clx(
-                                  navLinkClassNames({
-                                    to: item.to,
-                                    isActive,
-                                    isSetting,
-                                    isNested: true,
-                                  }),
-                                );
-                              }}
-                            >
-                              <span className="flex items-center gap-x-1.5">
-                                {item.icon && (
-                                  <div className="flex size-4 items-center justify-center [&>svg]:size-3">
-                                    <Icon icon={item.icon} type={type} />
-                                  </div>
-                                )}
-                                <Text
-                                  size="small"
-                                  weight="plus"
-                                  leading="compact"
+              <RadixCollapsible.Root open={open} onOpenChange={setOpen}>
+                <RadixCollapsible.Trigger
+                  className={clx(
+                    "text-ui-fg-subtle hover:text-ui-fg-base transition-fg hover:bg-ui-bg-subtle-hover flex w-full items-center gap-x-2 rounded-md py-0.5 pl-0.5 pr-2 outline-none lg:hidden",
+                    { "pl-2": isSetting },
+                  )}
+                >
+                  <div className="flex size-6 items-center justify-center">
+                    <Icon icon={icon} type={type} />
+                  </div>
+                  <Text size="small" weight="plus" leading="compact">
+                    {label}
+                  </Text>
+                </RadixCollapsible.Trigger>
+                <RadixCollapsible.Content>
+                  {/* pt-1 keeps the first link's focus ring inside the clip. */}
+                  <div className="flex flex-col gap-y-0.5 pb-2 pt-1">
+                    <ul className="lg:hidden">
+                      <li className="flex w-full items-center gap-x-1">
+                        <NavLink
+                          to={to}
+                          end
+                          className={({ isActive }) => {
+                            return clx(
+                              navLinkClassNames({
+                                to,
+                                isActive,
+                                isSetting,
+                                isNested: true,
+                              }),
+                            );
+                          }}
+                        >
+                          <Text size="small" weight="plus" leading="compact">
+                            {label}
+                          </Text>
+                        </NavLink>
+                      </li>
+                    </ul>
+                    <div className="relative">
+                      {/* rows are h-7 (28px) + gap-y-0.5 (2px), so the last row's center sits at (n - 1) * 30 + 14 */}
+                      <div
+                        aria-hidden="true"
+                        className="border-ui-border-base pointer-events-none absolute left-3.5 top-0 w-4 rounded-bl-md border-b border-l"
+                        style={{ height: (items.length - 1) * 30 + 14 }}
+                      />
+                      <ul className="flex flex-col gap-y-0.5">
+                        {items.map((item) => {
+                          return (
+                            <li key={item.to} className="flex h-7 items-center">
+                              <NavHintTrigger hint={item.hint}>
+                                <NavLink
+                                  to={item.to}
+                                  end
+                                  className={({ isActive }) => {
+                                    return clx(
+                                      navLinkClassNames({
+                                        to: item.to,
+                                        isActive,
+                                        isSetting,
+                                        isNested: true,
+                                      }),
+                                    );
+                                  }}
                                 >
-                                  {item.label}
-                                </Text>
-                              </span>
-                              {item.badge && (
-                                <NavBadgeSlot>{item.badge}</NavBadgeSlot>
-                              )}
-                            </NavLink>
-                          </NavHintTrigger>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              </div>
-            </RadixCollapsible.Content>
-          </RadixCollapsible.Root>
+                                  <span className="flex items-center gap-x-1.5">
+                                    {item.icon && (
+                                      <div className="flex size-4 items-center justify-center [&>svg]:size-3">
+                                        <Icon icon={item.icon} type={type} />
+                                      </div>
+                                    )}
+                                    <Text
+                                      size="small"
+                                      weight="plus"
+                                      leading="compact"
+                                    >
+                                      {item.label}
+                                    </Text>
+                                  </span>
+                                  {item.badge && (
+                                    <NavBadgeSlot>{item.badge}</NavBadgeSlot>
+                                  )}
+                                </NavLink>
+                              </NavHintTrigger>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
+                  </div>
+                </RadixCollapsible.Content>
+              </RadixCollapsible.Root>
+            </div>
+          </div>
         )}
       </div>
     </Wrapper>

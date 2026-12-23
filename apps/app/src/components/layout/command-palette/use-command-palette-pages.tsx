@@ -14,6 +14,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useCoreRoutes } from "../main-layout/use-core-routes";
 import { useMarketingRoutes } from "../main-layout/use-marketing-routes";
+import { useSetupRoutes } from "../main-layout/use-setup-routes";
 import type { CommandPaletteItem } from "./types";
 
 /** Every page the sidebars link to, minus the ones the member may not open. */
@@ -22,6 +23,7 @@ export const useCommandPalettePages = (): CommandPaletteItem[] => {
   const { workspaceSlug } = useWorkspaceParams();
   const navRoutes = useCoreRoutes();
   const marketingRoutes = useMarketingRoutes();
+  const setupRoutes = useSetupRoutes();
   const can = useNavAccess();
 
   return useMemo(() => {
@@ -29,7 +31,8 @@ export const useCommandPalettePages = (): CommandPaletteItem[] => {
     const settingsBase = `${base}/${ROUTES.Settings}`;
     const settingsHint = t("app.nav.main.storeSettings");
 
-    const core = [...navRoutes, ...marketingRoutes].flatMap((route) => {
+    const routes = [...navRoutes, ...marketingRoutes, ...setupRoutes];
+    const core = routes.flatMap((route) => {
       if (route.ability && !can(route.ability)) return [];
       const children = (route.items ?? [])
         .filter((item) => !item.ability || can(item.ability))
@@ -90,5 +93,5 @@ export const useCommandPalettePages = (): CommandPaletteItem[] => {
         to: `/${ROUTES.Settings}/${ROUTES.Profile}`,
       },
     ];
-  }, [t, workspaceSlug, navRoutes, marketingRoutes, can]);
+  }, [t, workspaceSlug, navRoutes, marketingRoutes, setupRoutes, can]);
 };

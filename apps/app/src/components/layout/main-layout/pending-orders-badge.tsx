@@ -9,7 +9,7 @@ export const PendingOrdersBadge = () => {
   return (
     <NavCountBadge
       count={count}
-      color="orange"
+      color="grey"
       tooltip={t("app.nav.badges.orders")}
     />
   );

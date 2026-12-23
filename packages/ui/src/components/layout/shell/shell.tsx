@@ -14,12 +14,16 @@ export type ShellProps = {
   children: ReactNode;
   mobileNavLabels: MobileNavLabels;
   topbarActions?: ReactNode;
+  /** Bottom tabs for phones. They replace the sidebar drawer, so the menu
+   * button leaves the topbar. */
+  mobileTabBar?: ReactNode;
 };
 
 export const Shell = ({
   children,
   mobileNavLabels,
   topbarActions,
+  mobileTabBar,
 }: ShellProps) => {
   const navigation = useNavigation();
 
@@ -43,7 +47,7 @@ export const Shell = ({
         className="flex h-screen w-full flex-col overflow-auto"
         data-private={isPrivate || undefined}
       >
-        <Topbar topbarActions={topbarActions} />
+        <Topbar topbarActions={topbarActions} mobileMenu={!mobileTabBar} />
         <main
           className={clx(
             "flex h-full w-full flex-col items-center overflow-y-auto transition-opacity delay-200 duration-200",
@@ -56,6 +60,7 @@ export const Shell = ({
             <Outlet />
           </Gutter>
         </main>
+        {mobileTabBar && <div className="lg:hidden">{mobileTabBar}</div>}
       </div>
     </div>
   );

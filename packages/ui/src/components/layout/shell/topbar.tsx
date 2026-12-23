@@ -4,11 +4,18 @@ import { type ReactNode } from "react";
 import { useSidebar } from "../sidebar";
 import { Breadcrumbs } from "./breadcrumbs";
 
-export const Topbar = ({ topbarActions }: { topbarActions?: ReactNode }) => {
+export const Topbar = ({
+  topbarActions,
+  mobileMenu = true,
+}: {
+  topbarActions?: ReactNode;
+  /** Shows the button that opens the sidebar drawer on phones. */
+  mobileMenu?: boolean;
+}) => {
   return (
     <div className="grid w-full grid-cols-2 border-b p-3">
       <div className="flex items-center gap-x-1.5">
-        <ToggleSidebar />
+        <ToggleSidebar mobileMenu={mobileMenu} />
         <Breadcrumbs />
       </div>
       <div className="flex items-center justify-end gap-x-3">
@@ -18,7 +25,7 @@ export const Topbar = ({ topbarActions }: { topbarActions?: ReactNode }) => {
   );
 };
 
-const ToggleSidebar = () => {
+const ToggleSidebar = ({ mobileMenu }: { mobileMenu: boolean }) => {
   const { toggle } = useSidebar();
 
   return (
@@ -32,15 +39,17 @@ const ToggleSidebar = () => {
       >
         <SidebarLeft className="text-ui-fg-muted" />
       </IconButton>
-      <IconButton
-        className="hidden max-lg:flex"
-        variant="transparent"
-        onClick={() => toggle("mobile")}
-        data-sidebar-toggle
-        size="small"
-      >
-        <SidebarLeft className="text-ui-fg-muted" />
-      </IconButton>
+      {mobileMenu && (
+        <IconButton
+          className="hidden max-lg:flex"
+          variant="transparent"
+          onClick={() => toggle("mobile")}
+          data-sidebar-toggle
+          size="small"
+        >
+          <SidebarLeft className="text-ui-fg-muted" />
+        </IconButton>
+      )}
     </div>
   );
 };

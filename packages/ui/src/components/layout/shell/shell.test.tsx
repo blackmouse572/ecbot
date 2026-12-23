@@ -267,3 +267,41 @@ describe("Shell private pages", () => {
     ).toBeNull();
   });
 });
+
+describe("Shell mobileTabBar", () => {
+  const renderWithTabBar = () => {
+    const router = createMemoryRouter(
+      [
+        {
+          path: "/",
+          element: (
+            <SidebarProvider>
+              <Shell
+                mobileNavLabels={mobileNavLabels}
+                mobileTabBar={<nav aria-label="Tabs">tab bar</nav>}
+              >
+                <div>sidebar content</div>
+              </Shell>
+            </SidebarProvider>
+          ),
+        },
+      ],
+      { initialEntries: ["/"] },
+    );
+    return render(<RouterProvider router={router} />);
+  };
+
+  it("puts the tab bar under the page on phones only", () => {
+    renderWithTabBar();
+
+    const tabBar = screen.getByRole("navigation", { name: "Tabs" });
+    expect(tabBar.parentElement).toHaveClass("lg:hidden");
+  });
+
+  it("drops the phone menu button, since the tabs replace the drawer", () => {
+    renderWithTabBar();
+
+    expect(getMobileToggleButton()).toBeUndefined();
+    expect(getDesktopToggleButton()).toBeDefined();
+  });
+});

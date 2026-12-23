@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { TOUR_STEPS } from "./constants";
 import { FeatureArt } from "./feature-art";
 import "./onboarding-tour.css";
+import { findLink, findStepTarget } from "./tour-targets";
 
 interface OnboardingTourProps {
   onClose: () => void;
@@ -16,15 +17,8 @@ interface OnboardingTourProps {
 const MENU_WAIT_MS = 1000;
 const MENU_POLL_MS = 50;
 
-// The sidebar link of a step's page, when a sidebar is on screen. The
-// desktop sidebar stays in the DOM, hidden, while the mobile sheet is open.
-const findLink = (route: string) =>
-  [
-    ...document.querySelectorAll<HTMLElement>(`aside a[href$="/${route}"]`),
-  ].find((link) => link.getBoundingClientRect().width > 0);
-
-// The button that opens the sidebar when it is folded away (a phone, or a
-// collapsed desktop sidebar).
+// The button that opens the sidebar when it is folded away (a collapsed
+// desktop sidebar; phones have tabs instead).
 const findMenuButton = () =>
   [...document.querySelectorAll<HTMLElement>("[data-sidebar-toggle]")].find(
     (button) => button.getBoundingClientRect().width > 0,
@@ -153,7 +147,7 @@ export const OnboardingTour: FC<OnboardingTourProps> = ({ onClose }) => {
         // A tap on a link inside the phone sheet would close it mid-tour.
         disableActiveInteraction: inMenu,
         steps: TOUR_STEPS.map((step) => ({
-          element: findLink(step.route),
+          element: findStepTarget(step.route),
           popover: {
             title: t(`guide.features.${step.feature}.title`),
             description: t(`guide.features.${step.feature}.body`),

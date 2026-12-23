@@ -132,7 +132,7 @@
         "header": "Channels"
       },
       "dashboard": {
-        "header": "Dashboard",
+        "header": "Today",
         "description": "View dashboard statistics and recent activity."
       },
       "activity": {
@@ -151,11 +151,11 @@
         "title": "Marketing",
         "new": "New"
       },
+      "setup": "Setup",
+      "more": "More",
       "badges": {
         "accounts": "Channels blocked or failing to send",
-        "suggestions": "Duplicate customer pairs waiting for review",
         "conversations": "Conversations with the bot off, waiting for your team",
-        "tools": "Tools that lost their connection and need reconnecting",
         "orders": "Orders waiting for you to close"
       }
     },
@@ -401,7 +401,7 @@
     }
   },
   "dashboard": {
-    "title": "Dashboard",
+    "title": "Today",
     "recentActivities": "Recent Activity",
     "analytics": {
       "empty": "No data yet",
@@ -3806,9 +3806,6 @@
   },
   "agents": {
     "title": "Agents"
-  },
-  "recentAgents": {
-    "title": "Recent agents"
   },
   "sessions": {
     "domain": "Sessions",
