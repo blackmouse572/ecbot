@@ -46,6 +46,7 @@ vi.mock("./components/purchases-section", () => ({
 }));
 vi.mock("@/hooks/api/orders", () => ({
   useOrders: () => ({ orders: [], count: 0 }),
+  useOrderSettings: () => ({ enabled: true }),
 }));
 
 vi.mock("@/hooks/api/followups", () => ({

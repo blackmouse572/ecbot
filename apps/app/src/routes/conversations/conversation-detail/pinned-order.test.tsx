@@ -8,6 +8,7 @@ const api = vi.hoisted(() => ({
   confirm: vi.fn(),
   pending: [] as unknown[],
   canUpdate: true,
+  ordersOn: true,
 }));
 
 const order = (overrides = {}) => ({
@@ -26,11 +27,15 @@ const order = (overrides = {}) => ({
 vi.mock("@repo/auth", () => ({
   useAbility: () => ({
     can: (action: string, subject: string) =>
-      action === "update" && subject === "ORDER" && api.canUpdate,
+      subject === "ORDER" && (action === "read" || api.canUpdate),
   }),
 }));
 vi.mock("@/hooks/api/orders", () => ({
-  useOrders: () => ({ orders: api.pending, count: api.pending.length }),
+  useOrderSettings: () => ({ enabled: api.ordersOn }),
+  useOrders: (_w: string, _q: unknown, options?: { enabled?: boolean }) =>
+    options?.enabled === false
+      ? { orders: [], count: 0 }
+      : { orders: api.pending, count: api.pending.length },
   useConfirmOrder: () => ({ mutateAsync: api.confirm, isPending: false }),
   useCancelOrder: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
@@ -54,9 +59,18 @@ describe("PinnedOrder", () => {
     api.confirm.mockReset();
     api.pending = [];
     api.canUpdate = true;
+    api.ordersOn = true;
   });
 
   it("shows nothing while no order waits", () => {
+    const { container } = renderPin();
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("shows nothing while the shop has orders turned off", () => {
+    api.pending = [order()];
+    api.ordersOn = false;
     const { container } = renderPin();
 
     expect(container).toBeEmptyDOMElement();

@@ -10,12 +10,14 @@ const api = vi.hoisted(() => ({
   cancel: vi.fn(),
   pending: [] as unknown[],
   canUpdate: true,
+  ordersOn: true,
+  query: undefined as Record<string, unknown> | undefined,
 }));
 
 vi.mock("@repo/auth", () => ({
   useAbility: () => ({
     can: (action: string, subject: string) =>
-      action === "update" && subject === "ORDER" && api.canUpdate,
+      subject === "ORDER" && (action === "read" || api.canUpdate),
   }),
 }));
 
@@ -44,11 +46,20 @@ const order = (overrides = {}) => ({
 });
 
 vi.mock("@/hooks/api/orders", () => ({
-  useOrders: (_workspace: string, query: { status: string }) => ({
-    orders: query.status === "PENDING" ? api.pending : [],
-    count: query.status === "PENDING" ? api.pending.length : 0,
-    isLoading: false,
-  }),
+  useOrderSettings: () => ({ enabled: api.ordersOn }),
+  useOrders: (
+    _workspace: string,
+    query: { status: string },
+    options?: { enabled?: boolean },
+  ) => {
+    api.query = query;
+    const on = options?.enabled !== false && query.status === "PENDING";
+    return {
+      orders: on ? api.pending : [],
+      count: on ? api.pending.length : 0,
+      isLoading: false,
+    };
+  },
   useConfirmOrder: () => ({ mutateAsync: api.confirm, isPending: false }),
   useCancelOrder: () => ({ mutateAsync: api.cancel, isPending: false }),
 }));
@@ -75,6 +86,7 @@ describe("PendingOrdersSection", () => {
     api.cancel.mockReset();
     api.pending = [];
     api.canUpdate = true;
+    api.ordersOn = true;
   });
 
   it("shows nothing while no order waits", () => {
@@ -104,6 +116,16 @@ describe("PendingOrdersSection", () => {
     // Ecbot's guess keeps its own card, to confirm or dismiss.
     expect(within(section).getByText("Maybe bought")).toBeTruthy();
     expect(within(section).getByText("ok chị lấy 2 hộp")).toBeTruthy();
+    // The whole list, not the API's first page of 20.
+    expect(api.query).toMatchObject({ perPage: 100 });
+  });
+
+  it("stays hidden while the shop has orders turned off", () => {
+    api.pending = [order()];
+    api.ordersOn = false;
+    const { container } = renderSection();
+
+    expect(container).toBeEmptyDOMElement();
   });
 
   it("confirms a bot order, opens it to edit, and cancels from the menu", async () => {
@@ -126,11 +148,14 @@ describe("PendingOrdersSection", () => {
   });
 
   it("shows the order without actions to a member who can't change orders", () => {
-    api.pending = [order()];
+    api.pending = [order(), order({ id: "o-chat", source: "CHAT" })];
     api.canUpdate = false;
     renderSection();
 
     expect(screen.getByText("DH-0042")).toBeTruthy();
+    expect(screen.getByText("Maybe bought")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Confirm" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Not a purchase" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Close order" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Edit" })).toBeNull();
     expect(screen.queryByRole("button", { name: "More actions" })).toBeNull();

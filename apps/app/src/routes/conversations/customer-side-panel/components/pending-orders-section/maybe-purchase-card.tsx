@@ -8,12 +8,14 @@ import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { readApiError } from "@/libs/api-error";
 import { CheckMini } from "@medusajs/icons";
 import { Button, StatusBadge, Text, toast } from "@medusajs/ui";
+import { useAbility } from "@repo/auth";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
 /**
  * "Có thể đã mua": a sale Ecbot read in the chat but is unsure of. Xác nhận
- * counts it as a purchase, Không phải drops it.
+ * counts it as a purchase, Không phải drops it (for members who can change
+ * orders).
  */
 export const MaybePurchaseCard: FC<{ purchase: OrderGetResponseDto }> = ({
   purchase,
@@ -21,6 +23,7 @@ export const MaybePurchaseCard: FC<{ purchase: OrderGetResponseDto }> = ({
   const { t } = useTranslation();
   const { getShortDate } = useDate();
   const { workspaceSlug } = useWorkspaceParams();
+  const canUpdate = useAbility().can("update", "ORDER");
   const confirm = useConfirmOrder(workspaceSlug, purchase.id);
   const dismiss = useCancelOrder(workspaceSlug, purchase.id);
   const summary = purchase.items[0]?.name;
@@ -66,26 +69,28 @@ export const MaybePurchaseCard: FC<{ purchase: OrderGetResponseDto }> = ({
             {t("purchases.maybe.group", { group })}
           </Text>
         )}
-        <div className="ml-auto flex items-center gap-x-1.5 whitespace-nowrap">
-          <Button
-            size="small"
-            variant="secondary"
-            onClick={() => run(dismiss, t("purchases.maybe.dismissed"))}
-            isLoading={dismiss.isPending}
-            disabled={confirm.isPending}
-          >
-            {t("purchases.maybe.dismiss")}
-          </Button>
-          <Button
-            size="small"
-            onClick={() => run(confirm, t("purchases.maybe.confirmed"))}
-            isLoading={confirm.isPending}
-            disabled={dismiss.isPending}
-          >
-            <CheckMini />
-            {t("purchases.maybe.confirm")}
-          </Button>
-        </div>
+        {canUpdate && (
+          <div className="ml-auto flex items-center gap-x-1.5 whitespace-nowrap">
+            <Button
+              size="small"
+              variant="secondary"
+              onClick={() => run(dismiss, t("purchases.maybe.dismissed"))}
+              isLoading={dismiss.isPending}
+              disabled={confirm.isPending}
+            >
+              {t("purchases.maybe.dismiss")}
+            </Button>
+            <Button
+              size="small"
+              onClick={() => run(confirm, t("purchases.maybe.confirmed"))}
+              isLoading={confirm.isPending}
+              disabled={dismiss.isPending}
+            >
+              <CheckMini />
+              {t("purchases.maybe.confirm")}
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );
