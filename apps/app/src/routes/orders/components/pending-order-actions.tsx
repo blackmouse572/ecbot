@@ -28,7 +28,12 @@ export const PendingOrderActions: FC<Props> = ({ order, fill }) => {
     };
 
   return (
-    <div className={clx("flex items-center gap-x-1.5", fill && "w-full")}>
+    <div
+      className={clx(
+        "flex items-center gap-x-1.5",
+        fill ? "w-full" : "ms-auto",
+      )}
+    >
       <Button
         size="small"
         variant="secondary"

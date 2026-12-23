@@ -2476,7 +2476,9 @@
     "changeVsPrevious": "{{value}} so với kỳ trước",
     "on": "Bật",
     "off": "Tắt",
-    "selectMany": "Chọn nhiều"
+    "selectMany": "Chọn nhiều",
+    "range": "{{from}} đến {{to}} trong {{count}} kết quả",
+    "pageOf": "{{page}} trên {{pages}} trang"
   },
   "actions": {
     "edit": "Chỉnh sửa",
@@ -4237,7 +4239,6 @@
       "fromPairs_other": "từ {{count}} lần mua lại",
       "needPairs_one": "Cần thêm {{count}} lần mua lại",
       "needPairs_other": "Cần thêm {{count}} lần mua lại",
-      "howLearned": "Ecbot học chu kỳ từ số ngày giữa hai lần mua cùng nhóm của một khách, lấy số ở giữa khi có từ 5 lần mua lại trở lên. Chưa đủ thì dùng số bạn đặt. Lần \"Có thể đã mua\" chưa được tính cho đến khi bạn xác nhận.",
       "delete": {
         "deletedNamed": "Đã xóa nhóm hàng \"{{name}}\""
       },
@@ -4249,7 +4250,7 @@
         "namePlaceholder": "Ví dụ: Kem chống nắng",
         "nameHint": "Sản phẩm có tên chứa tên nhóm sẽ tự vào nhóm này khi Ecbot ghi lần mua.",
         "days": "Chu kỳ mua lại (ngày)",
-        "daysHint": "Số ngày khách thường dùng hết. Ecbot dùng số này cho tới khi tự học được từ các lần mua.",
+        "daysHint": "Số ngày khách thường dùng hết. Khi có từ 5 lần mua lại trở lên, Ecbot tự học từ số ngày giữa hai lần mua của cùng một khách. Lần \"Có thể đã mua\" chỉ được tính khi bạn xác nhận.",
         "created": "Đã tạo nhóm hàng",
         "saved": "Đã lưu nhóm hàng",
         "errors": {
@@ -4263,7 +4264,10 @@
         "learned": "Ecbot học",
         "yours": "Bạn đặt"
       },
-      "description": "Ecbot ghi khách mua nhóm hàng nào, lúc nào, để nhắc mua lại đúng hẹn."
+      "description": "Ecbot ghi khách mua nhóm hàng nào, lúc nào, để nhắc mua lại đúng hẹn.",
+      "card": {
+        "counts": "{{orders}} lần mua · {{customers}} khách đã mua"
+      }
     },
     "import": {
       "open": "Nhập lần mua từ file",
