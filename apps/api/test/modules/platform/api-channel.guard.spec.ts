@@ -17,7 +17,12 @@ function setup(accountOverrides: Record<string, unknown> | null = {}) {
         ...accountOverrides,
     };
     const accountService = {
-        findOne: jest.fn().mockResolvedValue(account),
+        // Like the repository: the workspace is a bare reference unless asked for.
+        findOne: jest.fn(async (_find: unknown, options?: any) =>
+            account && !options?.populate?.includes('workspace')
+                ? { ...account, workspace: { id: 'ws-1' } }
+                : account
+        ),
         decryptToken: jest.fn().mockReturnValue(SECRET),
     };
     const credentials = {
@@ -54,11 +59,14 @@ describe('ApiChannelGuard', () => {
 
         await expect(result).resolves.toBe(true);
         expect(request.__workspace).toBe(workspace);
-        expect(accountService.findOne).toHaveBeenCalledWith({
-            externalId: 'k',
-            type: ENUM_ACCOUNT_TYPE.API_CHANNEL,
-            deletedAt: null,
-        });
+        expect(accountService.findOne).toHaveBeenCalledWith(
+            {
+                externalId: 'k',
+                type: ENUM_ACCOUNT_TYPE.API_CHANNEL,
+                deletedAt: null,
+            },
+            { populate: ['workspace'] }
+        );
         expect(credentials.findOneByActiveKey).not.toHaveBeenCalled();
     });
 

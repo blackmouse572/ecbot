@@ -55,11 +55,16 @@ export class ApiChannelGuard extends ClientCredentialGuard {
         const accountKey: unknown = request.body?.accountKey;
         const account =
             secret && typeof accountKey === 'string' && accountKey
-                ? await this.accountService.findOne({
-                      externalId: accountKey,
-                      type: ENUM_ACCOUNT_TYPE.API_CHANNEL,
-                      deletedAt: null,
-                  })
+                ? await this.accountService.findOne(
+                      {
+                          externalId: accountKey,
+                          type: ENUM_ACCOUNT_TYPE.API_CHANNEL,
+                          deletedAt: null,
+                      },
+                      // An unloaded workspace has no status, so a suspended
+                      // one would pass the check below.
+                      { populate: ['workspace'] }
+                  )
                 : null;
 
         // One answer for an unknown channel and a wrong secret, so the
