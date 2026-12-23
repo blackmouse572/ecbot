@@ -2623,11 +2623,11 @@
       "MEDIA": "Media"
     },
     "status": {
-      "DRAFT": "Draft",
-      "READY": "Ready",
-      "PROCESSING": "Processing",
-      "COMPLETED": "Ready",
-      "FAILED": "Failed"
+      "DRAFT": "Not learned",
+      "READY": "Not learned",
+      "PROCESSING": "Learning",
+      "COMPLETED": "Learned",
+      "FAILED": "Couldn't learn"
     },
     "folder": {
       "title": "Folders",
@@ -2710,6 +2710,24 @@
     "unlink": {
       "title": "Unlink Item",
       "description": "Are you sure you want to unlink this knowledge item? This action cannot be undone."
+    },
+    "overview": {
+      "eyebrow_one": "Knowledge base · {{count}} item",
+      "eyebrow_other": "Knowledge base · {{count}} items",
+      "learned": "Your agent has learned {{done}} of {{total}} items",
+      "processing_one": "{{count}} item is being learned.",
+      "processing_other": "{{count}} items are being learned.",
+      "failed_one": "{{count}} item couldn't be learned and needs you.",
+      "failed_other": "{{count}} items couldn't be learned and need you.",
+      "add": "Add knowledge",
+      "tiles": {
+        "FILE": "File",
+        "URL": "Web page",
+        "TEXT": "Text",
+        "MEDIA": "Photos to send"
+      },
+      "attention": "Needs you",
+      "seeAll": "See all"
     }
   },
   "knowledge_item": {

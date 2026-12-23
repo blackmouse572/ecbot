@@ -2639,11 +2639,11 @@
       "MEDIA": "Media"
     },
     "status": {
-      "DRAFT": "Bản nháp",
-      "READY": "Sẵn sàng",
-      "PROCESSING": "Đang xử lý",
-      "COMPLETED": "Sẵn sàng",
-      "FAILED": "Thất bại"
+      "DRAFT": "Chưa học",
+      "READY": "Chưa học",
+      "PROCESSING": "Đang học",
+      "COMPLETED": "Đã học",
+      "FAILED": "Không học được"
     },
     "folder": {
       "title": "Thư mục",
@@ -2726,6 +2726,21 @@
     "unlink": {
       "title": "Bỏ liên kết mục",
       "description": "Bạn có chắc muốn bỏ liên kết mục kiến thức này? Không thể hoàn tác thao tác này."
+    },
+    "overview": {
+      "eyebrow_other": "Cơ sở kiến thức · {{count}} mục",
+      "learned": "Agent đã học {{done}} trên {{total}} mục",
+      "processing_other": "{{count}} mục đang học.",
+      "failed_other": "{{count}} mục không học được, cần bạn xử lý.",
+      "add": "Thêm kiến thức",
+      "tiles": {
+        "FILE": "Tệp",
+        "URL": "Trang web",
+        "TEXT": "Văn bản",
+        "MEDIA": "Ảnh gửi khách"
+      },
+      "attention": "Cần bạn xử lý",
+      "seeAll": "Xem tất cả"
     }
   },
   "knowledge_item": {

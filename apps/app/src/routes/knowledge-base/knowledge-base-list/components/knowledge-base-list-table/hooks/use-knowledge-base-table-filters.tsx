@@ -49,25 +49,29 @@ export function useKnowledgeBaseTableFilters({
         key: "status",
         label: t("fields.status"),
         type: "select",
-        options: Object.keys(KB_STATUS_CONFIG).map((statusKey) => ({
-          label: KB_STATUS_CONFIG[statusKey].label,
-          value: statusKey,
-          renderItem: () => {
-            const IconComponent =
-              KB_STATUS_ICON_COMPONENTS[
-                KB_STATUS_CONFIG[statusKey]
-                  .icon as keyof typeof KB_STATUS_ICON_COMPONENTS
-              ];
-            return (
-              <div className="flex gap-2 items-center">
-                <IconComponent
-                  className={`size-4 text-ui-tag-${KB_STATUS_CONFIG[statusKey].color}-icon`}
-                />
-                <span>{KB_STATUS_CONFIG[statusKey].label}</span>
-              </div>
-            );
-          },
-        })),
+        // Ready and draft read the same (Chưa học); ready lasts only until
+        // processing starts, so the filter offers the draft one.
+        options: Object.keys(KB_STATUS_CONFIG)
+          .filter((statusKey) => statusKey !== "READY")
+          .map((statusKey) => ({
+            label: KB_STATUS_CONFIG[statusKey].label,
+            value: statusKey,
+            renderItem: () => {
+              const IconComponent =
+                KB_STATUS_ICON_COMPONENTS[
+                  KB_STATUS_CONFIG[statusKey]
+                    .icon as keyof typeof KB_STATUS_ICON_COMPONENTS
+                ];
+              return (
+                <div className="flex gap-2 items-center">
+                  <IconComponent
+                    className={`size-4 text-ui-tag-${KB_STATUS_CONFIG[statusKey].color}-icon`}
+                  />
+                  <span>{KB_STATUS_CONFIG[statusKey].label}</span>
+                </div>
+              );
+            },
+          })),
         multiple: true,
         searchable: true,
       },
