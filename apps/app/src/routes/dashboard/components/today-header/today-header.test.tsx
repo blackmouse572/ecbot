@@ -111,6 +111,24 @@ describe("TodayHeader", () => {
     expect(screen.queryByTestId("today-summary")).toBeNull();
   });
 
+  it("groups the thousands of a busy day", () => {
+    renderHeader(day(12480, 3, 1200) as unknown as WorkspaceAnalytics);
+    expect(screen.getByTestId("today-summary").textContent).toContain(
+      "handled 12,480 chats on its own and logged 1,200 orders",
+    );
+  });
+
+  it("dithers the greeting on a phone too, in the corner above the summary", () => {
+    const { container } = renderHeader();
+    const dithers = [...container.querySelectorAll("svg[aria-hidden]")];
+    expect(dithers.map((d) => d.getAttribute("class"))).toEqual([
+      expect.stringContaining("max-md:hidden"),
+      expect.stringContaining("md:hidden"),
+    ]);
+    // Small enough on a phone to fade out before the greeting and the summary.
+    expect(dithers[1].getAttribute("height")).toBe("72");
+  });
+
   it("tells a member who sees the bot but not orders what the bot did", () => {
     renderHeader(day(12, 3, 2) as unknown as WorkspaceAnalytics, ["bot"]);
     expect(screen.getByTestId("today-summary").textContent).toBe(

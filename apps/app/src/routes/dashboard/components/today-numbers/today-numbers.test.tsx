@@ -76,6 +76,40 @@ describe("TodayNumbers", () => {
     expect(screen.getByText("80% of today's chats")).toBeTruthy();
   });
 
+  it("keeps a busy day's number readable on a phone card", () => {
+    const busy: WorkspaceAnalytics = {
+      ...data,
+      bot: {
+        ...data.bot!,
+        daily: days.map((day, i) => ({
+          day,
+          botResolved: i === 6 ? 12480 : 1150,
+          handedOver: 20,
+        })),
+      },
+    };
+    render(
+      <TodayNumbers
+        data={busy}
+        tabs={["conversion", "bot"]}
+        isLoading={false}
+      />,
+    );
+    const bot = card("Handled by the bot");
+    const number = bot.querySelector('[role="img"]') as HTMLElement;
+    expect(number.getAttribute("aria-label")).toBe("12,480");
+    // A long number steps down a size on a narrow card, so it and its unit
+    // stay on one line; a wide card keeps the big size.
+    expect(number.className).toContain("text-2xl");
+    expect(number.className).toContain("@min-[12rem]:text-3xl");
+    expect(bot.textContent).toContain("Yesterday: 1,150");
+    expect(bot.textContent).toContain("11,330 more than yesterday");
+    // The share and the change move as one group, never one under the other.
+    expect(
+      screen.getByText("100% of today's chats").closest("[data-number-extras]"),
+    ).toBe(bot.querySelector("[data-number-extras]"));
+  });
+
   it("draws the last seven days under each number", () => {
     render(
       <TodayNumbers

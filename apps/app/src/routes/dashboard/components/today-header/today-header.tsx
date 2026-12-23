@@ -6,7 +6,7 @@ import type {
 import { useDate } from "@/hooks/use-date";
 import { Container, Heading, Skeleton, Text } from "@medusajs/ui";
 import { useAbility } from "@repo/auth";
-import type { FC } from "react";
+import { useMemo, type FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { GREETING_UNTIL } from "../../constants";
 import { useAttentionTiles } from "../../hooks/use-attention-tiles";
@@ -29,8 +29,12 @@ const strong = <span className="text-ui-fg-base font-medium tabular-nums" />;
  * first.
  */
 export const TodayHeader: FC<Props> = ({ data, tabs, isLoading }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { formatDate } = useDate();
+  const number = useMemo(
+    () => new Intl.NumberFormat(i18n.language),
+    [i18n.language],
+  );
   const ability = useAbility();
   const attention = useAttentionTiles();
   const tasks = attention.tiles.length;
@@ -61,6 +65,9 @@ export const TodayHeader: FC<Props> = ({ data, tabs, isLoading }) => {
   return (
     <Container className="relative overflow-hidden px-6 py-5">
       <Dither tone="blue" width={360} height={132} className="max-md:hidden" />
+      {/* On a phone the text spans the card, so the dither keeps to the
+          corner right of the date and fades out before the greeting. */}
+      <Dither tone="blue" width={160} height={72} className="md:hidden" />
       <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex min-w-0 flex-col gap-y-1">
           <Text size="small" className="text-ui-fg-subtle">
@@ -84,7 +91,10 @@ export const TodayHeader: FC<Props> = ({ data, tabs, isLoading }) => {
                 <>
                   <Trans
                     i18nKey={`dashboard.today.summary.${done}`}
-                    values={{ resolved, orders }}
+                    values={{
+                      resolved: number.format(resolved ?? 0),
+                      orders: number.format(orders ?? 0),
+                    }}
                     components={{ b: strong }}
                   />{" "}
                 </>

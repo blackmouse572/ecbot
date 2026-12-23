@@ -5,7 +5,7 @@ import {
   IconCaretUpFilled,
   type Icon,
 } from "@tabler/icons-react";
-import type { FC } from "react";
+import { useMemo, type FC } from "react";
 import { useTranslation } from "react-i18next";
 import { Sparkline } from "./sparkline";
 
@@ -56,12 +56,23 @@ export const TodayNumberCard: FC<Props> = ({
   share,
   isLoading,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const number = useMemo(
+    () => new Intl.NumberFormat(i18n.language),
+    [i18n.language],
+  );
   const change = today - yesterday;
   const Caret = change > 0 ? IconCaretUpFilled : IconCaretDownFilled;
+  // A phone card is about 9rem wide: a long number steps down a size there so
+  // it and its unit stay on one line. Wider cards keep the big size.
+  const digits = number.format(today).length;
+  const size = digits > 6 ? "text-xl" : digits > 5 ? "text-2xl" : "text-3xl";
 
   return (
-    <Container data-today-number className="flex flex-col gap-y-2 p-4">
+    <Container
+      data-today-number
+      className="@container flex flex-col gap-y-2 p-4"
+    >
       <div className="flex items-center gap-x-2">
         <span
           className={clx(
@@ -83,41 +94,56 @@ export const TodayNumberCard: FC<Props> = ({
         </div>
       ) : (
         <div className="animate-reveal flex flex-col gap-y-1">
+          {/* When the share and the change don't fit beside the number, they
+              wrap as one group to the right of the next line. */}
           <div className="flex flex-wrap items-baseline gap-x-1.5">
             <SubtleNumber
               value={today}
-              className="text-ui-fg-base text-3xl font-medium"
+              format={number.format}
+              className={clx(
+                "text-ui-fg-base font-medium @min-[12rem]:text-3xl",
+                size,
+              )}
             />
             {unit && (
               <Text size="small" className="text-ui-fg-subtle">
                 {unit}
               </Text>
             )}
-            {share !== undefined && (
-              <Badge size="2xsmall" className="tabular-nums">
-                <span aria-hidden>{share}%</span>
-                <span className="sr-only">
-                  {t("dashboard.today.numbers.share", { value: share })}
-                </span>
-              </Badge>
-            )}
-            {change !== 0 && (
-              <span className="txt-compact-xsmall-plus text-ui-fg-subtle flex items-center tabular-nums">
-                <Caret size={12} aria-hidden />
-                <span aria-hidden>{Math.abs(change)}</span>
-                <span className="sr-only">
-                  {t(
-                    change > 0
-                      ? "dashboard.today.numbers.up"
-                      : "dashboard.today.numbers.down",
-                    { value: Math.abs(change) },
-                  )}
-                </span>
+            {(share !== undefined || change !== 0) && (
+              <span
+                data-number-extras
+                className="ml-auto flex items-center gap-x-1.5"
+              >
+                {share !== undefined && (
+                  <Badge size="2xsmall" className="tabular-nums">
+                    <span aria-hidden>{share}%</span>
+                    <span className="sr-only">
+                      {t("dashboard.today.numbers.share", { value: share })}
+                    </span>
+                  </Badge>
+                )}
+                {change !== 0 && (
+                  <span className="txt-compact-xsmall-plus text-ui-fg-subtle flex items-center tabular-nums">
+                    <Caret size={12} aria-hidden />
+                    <span aria-hidden>{number.format(Math.abs(change))}</span>
+                    <span className="sr-only">
+                      {t(
+                        change > 0
+                          ? "dashboard.today.numbers.up"
+                          : "dashboard.today.numbers.down",
+                        { value: number.format(Math.abs(change)) },
+                      )}
+                    </span>
+                  </span>
+                )}
               </span>
             )}
           </div>
           <Text size="xsmall" className="text-ui-fg-muted tabular-nums">
-            {t("dashboard.today.numbers.yesterday", { value: yesterday })}
+            {t("dashboard.today.numbers.yesterday", {
+              value: number.format(yesterday),
+            })}
           </Text>
           <Sparkline values={week} className={clx("mt-1", TONE[tone].line)} />
         </div>
