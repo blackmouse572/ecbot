@@ -1728,5 +1728,23 @@ describe('ConversationService', () => {
                 ],
             });
         });
+
+        it('keeps the same order whatever order the database returns rows in', async () => {
+            mockConversationRepository.countWaitingByChannel.mockResolvedValue([
+                { accountId: 'acc-2', chatbotId: 'bot-2', count: 1 },
+                { accountId: 'acc-1', chatbotId: 'bot-1', count: 2 },
+            ]);
+
+            const counts = await service.countWaiting('ws-1');
+
+            expect(counts.accounts.map(({ id }) => id)).toEqual([
+                'acc-1',
+                'acc-2',
+            ]);
+            expect(counts.chatbots.map(({ id }) => id)).toEqual([
+                'bot-1',
+                'bot-2',
+            ]);
+        });
     });
 });

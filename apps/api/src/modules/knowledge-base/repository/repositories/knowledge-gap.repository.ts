@@ -59,35 +59,31 @@ export class KnowledgeGapRepository extends DatabaseRepository<KnowledgeGapEntit
         );
     }
 
-    /**
-     * Open questions of the workspace's live agents; with a conversation, only
-     * the ones it asked.
-     */
-    private openFilter(workspaceId: string, conversationId?: string) {
+    /** Open questions of the workspace's live agents, within the list's
+     * filters (`find`), which never widen the workspace or status. */
+    private openFilter(workspaceId: string, find: Record<string, any> = {}) {
         return {
+            ...find,
             workspace: workspaceId,
             status: ENUM_KNOWLEDGE_GAP_STATUS.OPEN,
             deletedAt: null,
             chatbot: { deletedAt: null },
-            ...(conversationId && {
-                askedConversationIds: { $contains: [conversationId] },
-            }),
         };
     }
 
     async findOpenByWorkspace(
         workspaceId: string,
-        options?: IDatabaseFindAllOptions,
-        conversationId?: string
+        find?: Record<string, any>,
+        options?: IDatabaseFindAllOptions
     ): Promise<KnowledgeGapEntity[]> {
-        return this.find(this.openFilter(workspaceId, conversationId), options);
+        return this.find(this.openFilter(workspaceId, find), options);
     }
 
     async countOpenByWorkspace(
         workspaceId: string,
-        conversationId?: string
+        find?: Record<string, any>
     ): Promise<number> {
-        return this.getTotal(this.openFilter(workspaceId, conversationId));
+        return this.getTotal(this.openFilter(workspaceId, find));
     }
 
     /**

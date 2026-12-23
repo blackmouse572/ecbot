@@ -279,7 +279,12 @@ export class ConversationService implements IConversationService {
             for (const row of rows) {
                 totals.set(row[key], (totals.get(row[key]) ?? 0) + row.count);
             }
-            return Array.from(totals, ([id, waiting]) => ({ id, waiting }));
+            // By id, so the arrays keep one order whatever order the rows
+            // come back in.
+            return Array.from(totals, ([id, waiting]) => ({
+                id,
+                waiting,
+            })).sort((a, b) => a.id.localeCompare(b.id));
         };
         return {
             waiting: rows.reduce((total, row) => total + row.count, 0),
