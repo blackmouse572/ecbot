@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
 import { PlatformIconStack } from "@/components/platform-icon/platform-icon-stack";
+import { ChatbotNameCell } from "@/routes/chatbot/chatbot-list/components/chatbot-list-table/chatbot-name-cell";
 import { ChannelSheet } from "./channel-sheet";
 import { useConversationFilterParams } from "./use-conversation-filter-params";
 import { useFilterOptions, type SourceOption } from "./use-filter-options";
@@ -29,20 +30,32 @@ export const PhoneFilters: FC<{ className?: string }> = ({ className }) => {
           size="small"
           variant="secondary"
           aria-haspopup="dialog"
+          // The agent's face carries a letter; the name alone labels the pill.
+          aria-label={picked?.label ?? t("channels.title")}
           onClick={() => setSheetOpen(true)}
           className="rounded-full pl-1"
         >
-          {/* The logos repeat the label for screen readers. */}
-          <span aria-hidden className="flex">
-            {picked?.type ? (
-              <PlatformIcon type={picked.type} size={20} />
-            ) : (
-              <PlatformIconStack types={types} />
-            )}
-          </span>
-          <span className="max-w-[140px] truncate">
-            {picked?.label ?? t("channels.title")}
-          </span>
+          {picked?.source.kind === "chatbot" ? (
+            <ChatbotNameCell
+              name={picked.label}
+              size="small"
+              className="max-w-[160px]"
+            />
+          ) : (
+            <>
+              {/* The logos repeat the label for screen readers. */}
+              <span aria-hidden className="flex">
+                {picked?.type ? (
+                  <PlatformIcon type={picked.type} size={20} />
+                ) : (
+                  <PlatformIconStack types={types} />
+                )}
+              </span>
+              <span className="max-w-[140px] truncate">
+                {picked?.label ?? t("channels.title")}
+              </span>
+            </>
+          )}
           <ChevronDownMini className="text-ui-fg-muted" />
         </Button>
       )}

@@ -46,6 +46,14 @@ vi.mock("@/hooks/api/accounts", () => ({
     accounts: [
       { id: "fb", name: "Lumi Coffee", type: "FACEBOOK", status: "ACTIVE" },
       { id: "oa", name: "Lumi OA", type: "ZALO_OA", status: "BLOCKED" },
+      // Turned off: the Kênh page shows it as off, not as failing.
+      {
+        id: "ig",
+        name: "Lumi IG",
+        type: "INSTAGRAM",
+        status: "INACTIVE",
+        sendFailingSince: "2026-12-22T13:30:00.000Z",
+      },
     ],
   }),
 }));
@@ -91,6 +99,7 @@ describe("FilterColumn", () => {
     expect(channels.map((item) => item.textContent)).toEqual([
       "Lumi Coffee4",
       "Lumi OABlocked",
+      "Lumi IG",
     ]);
     expect(screen.getByRole("link", { name: /follow-ups/i })).toHaveAttribute(
       "href",
@@ -210,5 +219,16 @@ describe("PhoneFilters", () => {
       "aria-haspopup",
       "dialog",
     );
+  });
+
+  it("shows a picked agent by its face, not by the channel logos", () => {
+    state.chatbots = [
+      { id: "b1", name: "Lumi bán hàng" },
+      { id: "b2", name: "Lumi Instagram" },
+    ];
+    renderAt(<PhoneFilters />, "?conv_chatbot=b2");
+
+    const pill = screen.getByRole("button", { name: "Lumi Instagram" });
+    expect(pill.querySelector("img")).toBeNull();
   });
 });
