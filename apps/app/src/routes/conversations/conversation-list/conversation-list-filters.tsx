@@ -1,5 +1,5 @@
 import { Input } from "@medusajs/ui";
-import { useMemo, type ReactNode } from "react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { CUSTOMER_STAGES } from "@/components/customer-marketing";
 import { useCustomerTagList } from "@/hooks/api/customer-tags";
@@ -10,34 +10,28 @@ import {
   type Filter,
 } from "@/components/table/data-table/data-table-filter/data-table-filter";
 
-export type GroupBy = "none" | "account" | "chatbot";
-
 export const CONVERSATION_FILTER_PREFIX = "conv";
 
-/** Chờ bạn, a quick filter outside the filter menu. */
-export const CONVERSATION_WAITING_PARAM = "waiting";
-
-interface Option {
-  id: string;
-  name?: string;
-}
+/** The list's filters (the "conv_" params) from a URL's search, to carry them
+ * from the list into a chat and back, so the column's pick stays put. */
+export const listSearch = (search: string) => {
+  const params = new URLSearchParams(search);
+  for (const key of [...params.keys()]) {
+    if (!key.startsWith(`${CONVERSATION_FILTER_PREFIX}_`)) params.delete(key);
+  }
+  const kept = params.toString();
+  return kept ? `?${kept}` : "";
+};
 
 interface Props {
   search: string;
   onSearchChange: (value: string) => void;
-  chatbots: Option[];
-  accounts: Option[];
-  /** Quick filters next to the filter button, e.g. Chờ bạn. */
-  quickFilters?: ReactNode;
 }
 
-export const ConversationListFilters = ({
-  search,
-  onSearchChange,
-  chatbots,
-  accounts,
-  quickFilters,
-}: Props) => {
+/** Search and the filter menu. Channel, agent and Lọc nhanh are picked in the
+ * second column (or the phone chips), so the menu keeps only Trạng thái and
+ * the customer labels. */
+export const ConversationListFilters = ({ search, onSearchChange }: Props) => {
   const { t } = useTranslation();
   const { flags } = useFeatureFlags();
   // Tags and stages are customer labels: the API asks for read CUSTOMER.
@@ -57,20 +51,6 @@ export const ConversationListFilters = ({
             value: "RESOLVED",
           },
         ],
-      },
-      {
-        key: "chatbot",
-        label: t("conversations.list.filter.chatbot"),
-        type: "select",
-        searchable: true,
-        options: chatbots.map((c) => ({ label: c.name ?? c.id, value: c.id })),
-      },
-      {
-        key: "account",
-        label: t("conversations.list.filter.account"),
-        type: "select",
-        searchable: true,
-        options: accounts.map((a) => ({ label: a.name ?? a.id, value: a.id })),
       },
       ...(canReadCustomers
         ? [
@@ -102,12 +82,12 @@ export const ConversationListFilters = ({
           ]
         : []),
     ],
-    [t, chatbots, accounts, tags, canReadCustomers, flags.marketing],
+    [t, tags, canReadCustomers, flags.marketing],
   );
 
   return (
     // Search and the filter button share one row; picked filters wrap below.
-    <div className="border-ui-border-base flex flex-wrap items-center gap-2 border-b px-4 pb-3 pt-2">
+    <div className="flex flex-wrap items-center gap-2">
       <div className="min-w-[160px] flex-1">
         <Input
           type="search"
@@ -117,7 +97,6 @@ export const ConversationListFilters = ({
           onChange={(e) => onSearchChange(e.target.value)}
         />
       </div>
-      {quickFilters}
       <DataTableFilter
         filters={filters}
         prefix={CONVERSATION_FILTER_PREFIX}

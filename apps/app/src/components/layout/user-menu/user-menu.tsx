@@ -15,7 +15,9 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "../../../providers/theme-provider";
 
-export const UserMenu = () => {
+/** `compact`: only the avatar, for the icon rail; the menu opens beside it
+ * and the plan card waits for the full sidebar. */
+export const UserMenu = ({ compact = false }: { compact?: boolean }) => {
   const { t } = useTranslation();
   const location = useLocation();
   // Enterprise sections are workspace-scoped — the subscription badge reads the
@@ -28,12 +30,22 @@ export const UserMenu = () => {
   return (
     <div>
       {workspace &&
+        !compact &&
         enterpriseUserSection().map((Section, index) => (
           <Section key={index} />
         ))}
       <DropdownMenu open={openMenu} onOpenChange={setOpenMenu}>
-        <UserBadge />
-        <DropdownMenu.Content className="z-50 min-w-[var(--radix-dropdown-menu-trigger-width)] max-w-[var(--radix-dropdown-menu-trigger-width)]">
+        <UserBadge compact={compact} />
+        <DropdownMenu.Content
+          side={compact ? "right" : undefined}
+          align="end"
+          className={clx(
+            "z-50",
+            compact
+              ? "w-[220px]"
+              : "min-w-[var(--radix-dropdown-menu-trigger-width)] max-w-[var(--radix-dropdown-menu-trigger-width)]",
+          )}
+        >
           <UserItem />
           <DropdownMenu.Separator />
           <DropdownMenu.Item asChild>
@@ -52,7 +64,7 @@ export const UserMenu = () => {
   );
 };
 
-const UserBadge = () => {
+const UserBadge = ({ compact }: { compact: boolean }) => {
   const { user, isPending, isError, error } = useMe();
 
   const name = user?.name;
@@ -74,11 +86,15 @@ const UserBadge = () => {
   }
 
   return (
-    <div className="p-3">
+    <div className={clx("p-3", compact && "flex justify-center")}>
       <DropdownMenu.Trigger
         disabled={!user}
+        aria-label={compact ? (displayName ?? undefined) : undefined}
         className={clx(
-          "bg-ui-bg-subtle grid w-full cursor-pointer grid-cols-[24px_1fr_15px] items-center gap-2 rounded-md py-1 pl-0.5 pr-2 outline-none",
+          "bg-ui-bg-subtle cursor-pointer rounded-md py-1 pl-0.5 outline-none",
+          compact
+            ? "pr-0.5"
+            : "grid w-full grid-cols-[24px_1fr_15px] items-center gap-2 pr-2",
           "hover:bg-ui-bg-subtle-hover",
           "data-[state=open]:bg-ui-bg-subtle-hover",
           "focus-visible:shadow-borders-focus",
@@ -95,21 +111,23 @@ const UserBadge = () => {
             <Skeleton className="h-6 w-6 rounded-full" />
           )}
         </div>
-        <div className="flex items-center overflow-hidden">
-          {displayName ? (
-            <Text
-              size="xsmall"
-              weight="plus"
-              leading="compact"
-              className="truncate"
-            >
-              {displayName}
-            </Text>
-          ) : (
-            <Skeleton className="h-[9px] w-[70px]" />
-          )}
-        </div>
-        <EllipsisHorizontal className="text-ui-fg-muted" />
+        {!compact && (
+          <div className="flex items-center overflow-hidden">
+            {displayName ? (
+              <Text
+                size="xsmall"
+                weight="plus"
+                leading="compact"
+                className="truncate"
+              >
+                {displayName}
+              </Text>
+            ) : (
+              <Skeleton className="h-[9px] w-[70px]" />
+            )}
+          </div>
+        )}
+        {!compact && <EllipsisHorizontal className="text-ui-fg-muted" />}
       </DropdownMenu.Trigger>
     </div>
   );

@@ -1,7 +1,8 @@
 import { CustomerAvatar } from "@/components/common/customer-avatar";
 import { Text, Tooltip, clx } from "@medusajs/ui";
 import { Link as LinkIcon } from "@medusajs/icons";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { listSearch } from "./conversation-list-filters";
 import { useTranslation } from "react-i18next";
 import type { ConversationGetResponseDto } from "@/hooks/api/conversations";
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
@@ -56,6 +57,9 @@ export const ConversationListItem = ({
 }: Props) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const { search } = useLocation();
+  const open = () =>
+    navigate(`${basePath}/${conversation.id}${listSearch(search)}`);
   const { workspaceSlug } = useWorkspaceParams();
   const senderName = senderLabel(conversation as A, t);
   const senderAvatar = (conversation as A).senderAvatar as string | undefined;
@@ -73,10 +77,9 @@ export const ConversationListItem = ({
     <div
       role="link"
       tabIndex={0}
-      onClick={() => navigate(`${basePath}/${conversation.id}`)}
+      onClick={open}
       onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ")
-          navigate(`${basePath}/${conversation.id}`);
+        if (e.key === "Enter" || e.key === " ") open();
       }}
       className={clx(
         "border-ui-border-base flex items-start gap-x-3 border-b px-4 py-3.5 transition-colors",

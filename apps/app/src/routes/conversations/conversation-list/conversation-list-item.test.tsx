@@ -2,7 +2,7 @@ import "@/i18n";
 import { TooltipProvider } from "@medusajs/ui";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { ConversationListItem } from "./conversation-list-item";
 
@@ -102,6 +102,57 @@ describe("ConversationListItem", () => {
     await userEvent.hover(label);
     await waitFor(() =>
       expect(screen.getAllByText(reason).length).toBeGreaterThan(1),
+    );
+  });
+});
+
+describe("ConversationListItem opening", () => {
+  it("keeps the list's filters when it opens the chat, and nothing else", async () => {
+    const user = userEvent.setup();
+    let path = "";
+    const Spy = () => {
+      const location = useLocation();
+      path = location.pathname + location.search;
+      return null;
+    };
+    render(
+      <TooltipProvider>
+        <MemoryRouter
+          initialEntries={[
+            "/acme/conversations?conv_pendingOrder=1&conv_account=a1&panel=customer",
+          ]}
+        >
+          <Routes>
+            <Route
+              path=":workspaceSlug/*"
+              element={
+                <ConversationListItem
+                  conversation={
+                    {
+                      id: "conv-1",
+                      senderName: "Alice",
+                      account: { id: "a1", name: "Kunmart", type: "TELEGRAM" },
+                      status: "OPEN",
+                      botEnabled: true,
+                    } as never
+                  }
+                  basePath="/acme/conversations"
+                  isActive={false}
+                  hasNewHandoff={false}
+                  showChatbot={false}
+                />
+              }
+            />
+          </Routes>
+          <Spy />
+        </MemoryRouter>
+      </TooltipProvider>,
+    );
+
+    await user.click(screen.getByRole("link", { name: /alice/i }));
+
+    expect(path).toBe(
+      "/acme/conversations/conv-1?conv_pendingOrder=1&conv_account=a1",
     );
   });
 });

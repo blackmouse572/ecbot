@@ -7,3 +7,10 @@ export const conversationSidebarOpenAtom = atomWithStorage<boolean>(
   "conversations.customerSidebarOpen",
   true,
 );
+
+// Whether Hội thoại's second column (Lọc nhanh, Kênh, Agent) is open on
+// desktop. Persisted, like the customer panel.
+export const filterColumnOpenAtom = atomWithStorage<boolean>(
+  "conversations.filterColumnOpen",
+  true,
+);

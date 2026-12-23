@@ -1,7 +1,8 @@
 import { toast } from "@medusajs/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { listSearch } from "../conversation-list/conversation-list-filters";
 import {
   useConversation,
   useConversationMessages,
@@ -52,6 +53,7 @@ export function ConversationDetail() {
   const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { search } = useLocation();
   const { workspaceSlug } = useWorkspaceParams();
 
   const {
@@ -295,7 +297,10 @@ export function ConversationDetail() {
         conversation={conversation}
         onBack={
           isMobile
-            ? () => navigate(`/${workspaceSlug}/${ROUTES.Conversations}`)
+            ? () =>
+                navigate(
+                  `/${workspaceSlug}/${ROUTES.Conversations}${listSearch(search)}`,
+                )
             : undefined
         }
         onOpenCustomer={isMobile ? toggleSidebar : undefined}

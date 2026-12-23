@@ -1,5 +1,5 @@
 import { clx } from "@medusajs/ui";
-import { type ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { Outlet, useMatches, useNavigation } from "react-router-dom";
 import { DesktopSidebarContainer } from "./desktop-sidebar-container";
 import { Gutter } from "./gutter";
@@ -31,7 +31,9 @@ export const Shell = ({
   const matches = useMatches();
   const handles = matches.map(
     (match) =>
-      match.handle as { private?: boolean; hideTabBar?: boolean } | undefined,
+      match.handle as
+        | { private?: boolean; hideTabBar?: boolean; railSidebar?: boolean }
+        | undefined,
   );
   // A route with `handle: { private: true }` shows customer data: tag the
   // page (breadcrumbs included) so analytics tools can mask it.
@@ -42,6 +44,12 @@ export const Shell = ({
   const tabBar = handles.some((handle) => handle?.hideTabBar)
     ? undefined
     : mobileTabBar;
+  // A route with `handle: { railSidebar: true }` (Hội thoại, with its own
+  // second column) folds the desktop sidebar to icons each time it opens; the
+  // topbar button opens it in full until the user leaves.
+  const railRoute = handles.some((handle) => handle?.railSidebar);
+  const [railOpen, setRailOpen] = useState(false);
+  if (!railRoute && railOpen) setRailOpen(false);
 
   return (
     <div className="relative flex h-screen flex-col items-start overflow-hidden lg:flex-row">
@@ -50,7 +58,12 @@ export const Shell = ({
         <MobileSidebarContainer mobileNavLabels={mobileNavLabels}>
           {children}
         </MobileSidebarContainer>
-        <DesktopSidebarContainer>{children}</DesktopSidebarContainer>
+        <DesktopSidebarContainer
+          railRoute={railRoute}
+          rail={railRoute && !railOpen}
+        >
+          {children}
+        </DesktopSidebarContainer>
       </div>
       <div
         className={clx(
@@ -61,7 +74,13 @@ export const Shell = ({
         )}
         data-private={isPrivate || undefined}
       >
-        <Topbar topbarActions={topbarActions} mobileMenu={!tabBar} />
+        <Topbar
+          topbarActions={topbarActions}
+          mobileMenu={!tabBar}
+          onDesktopToggle={
+            railRoute ? () => setRailOpen((open) => !open) : undefined
+          }
+        />
         <main
           className={clx(
             "flex h-full w-full flex-col items-center overflow-y-auto transition-opacity delay-200 duration-200",

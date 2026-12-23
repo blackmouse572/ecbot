@@ -196,6 +196,9 @@ function getRouteMaps(): RouteObject[] {
                   path: ROUTES.Conversations,
                   handle: {
                     private: true,
+                    // Its own second column (Lọc nhanh, Kênh) takes the
+                    // room, so the main sidebar folds to icons.
+                    railSidebar: true,
                     breadcrumb: () => t("conversations.title"),
                   },
                   ErrorBoundary: ErrorBoundary,
