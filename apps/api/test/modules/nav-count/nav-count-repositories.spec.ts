@@ -97,6 +97,29 @@ describe('nav-count repository counters', () => {
         });
     });
 
+    it("pages a workspace's open questions with the list's filters, such as one conversation's", async () => {
+        const find = jest.fn().mockResolvedValue([]);
+        const repo = Object.create(KnowledgeGapRepository.prototype) as any;
+        repo.find = find;
+        const conversation = {
+            askedConversationIds: { $contains: ['conv-1'] },
+        };
+        const options = { paging: { limit: 5, offset: 0 } };
+
+        await repo.findOpenByWorkspace('ws-1', conversation, options);
+
+        expect(find).toHaveBeenCalledWith(
+            {
+                askedConversationIds: { $contains: ['conv-1'] },
+                workspace: 'ws-1',
+                status: ENUM_KNOWLEDGE_GAP_STATUS.OPEN,
+                deletedAt: null,
+                chatbot: { deletedAt: null },
+            },
+            options
+        );
+    });
+
     it('counts the orders waiting in Chờ chốt for the workspace', async () => {
         const getTotal = jest.fn().mockResolvedValue(3);
         const repo = Object.create(OrderRepository.prototype) as any;

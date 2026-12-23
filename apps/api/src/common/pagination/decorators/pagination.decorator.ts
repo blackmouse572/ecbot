@@ -16,6 +16,7 @@ import { PaginationFilterNinEnumPipe } from 'src/common/pagination/pipes/paginat
 import { PaginationFilterNotEqualPipe } from 'src/common/pagination/pipes/pagination.filter-not-equal.pipe';
 import { PaginationFilterNotNullPipe } from 'src/common/pagination/pipes/pagination.filter-not-null.pipe';
 import { PaginationFilterStringContainPipe } from 'src/common/pagination/pipes/pagination.filter-string-contain.pipe';
+import { PaginationFilterUuidInArrayPipe } from 'src/common/pagination/pipes/pagination.filter-uuid-in-array.pipe';
 import { PaginationOrderPipe } from 'src/common/pagination/pipes/pagination.order.pipe';
 import { PaginationPagingPipe } from 'src/common/pagination/pipes/pagination.paging.pipe';
 import { PaginationSearchPipe } from 'src/common/pagination/pipes/pagination.search.pipe';
@@ -143,5 +144,16 @@ export function PaginationQueryFilterContainInArray(
     return Query(
         options?.queryField ?? field,
         PaginationFilterContainInArrayPipe(field, defaultValue, options)
+    );
+}
+
+/** Narrows to the rows whose uuid[] column holds the given id. */
+export function PaginationQueryFilterUuidInArray(
+    field: string,
+    options?: IPaginationFilterOptions
+): ParameterDecorator {
+    return Query(
+        options?.queryField ?? field,
+        PaginationFilterUuidInArrayPipe(field)
     );
 }
