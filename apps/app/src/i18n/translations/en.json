@@ -800,13 +800,6 @@
     }
   },
   "accounts": {
-    "batch": {
-      "unlink": {
-        "label": "Unlink",
-        "title": "Unlink account(s)",
-        "description": "Unlinking {{count}} channel(s) also deletes all of their conversations and messages. Customer profiles are kept. This cannot be undone."
-      }
-    },
     "title": "Accounts",
     "list": {
       "noRecordsMessage": "Connect a Facebook page, Zalo OA, or another channel so your agents can reply to customers there.",
@@ -814,13 +807,18 @@
         "viewProfile": "View Profile",
         "unlink": "Unlink Account"
       },
-      "noRecordsTitle": "No channels connected yet"
+      "noRecordsTitle": "No channels connected yet",
+      "card": {
+        "since": "since {{time}}",
+        "failingWhy": "Customers aren't getting replies.",
+        "noAgent": "No agent is answering customers yet.",
+        "select": "Select {{name}}"
+      }
     },
     "unlink": {
       "confirm": {
         "title": "Unlink Account",
         "description": "Are you sure you want to unlink this account? This action cannot be undone.",
-        "deleteChannelDescription": "Unlinking this channel also deletes all of its conversations and messages. Customer profiles are kept. This cannot be undone.",
         "confirmButton": "Unlink"
       },
       "success": "Account unlinked successfully",
@@ -1256,6 +1254,17 @@
         "done": "Done",
         "failed": "Rotating the secret failed."
       }
+    },
+    "delete": {
+      "label": "Delete channel",
+      "title": "Delete channel",
+      "description": "Deleting this channel also deletes all of its conversations and messages. Customer profiles are kept. This cannot be undone.",
+      "batchTitle_one": "Delete {{count}} channel",
+      "batchTitle_other": "Delete {{count}} channels",
+      "batchDescription_one": "Deleting {{count}} channel also deletes all of its conversations and messages. Customer profiles are kept. This cannot be undone.",
+      "batchDescription_other": "Deleting {{count}} channels also deletes all of their conversations and messages. Customer profiles are kept. This cannot be undone.",
+      "success": "Channel deleted",
+      "error": "Could not delete the channel. Try again."
     }
   },
   "accounts-proxies": {
@@ -3927,7 +3936,9 @@
     }
   },
   "channels": {
-    "title": "Channels"
+    "title": "Channels",
+    "count_one": "{{count}} channel",
+    "count_other": "{{count}} channels"
   },
   "agents": {
     "title": "Agents"

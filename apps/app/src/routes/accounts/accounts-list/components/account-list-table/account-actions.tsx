@@ -24,10 +24,10 @@ export const AccountActions = ({
 
   const handleUnlink = async (id: string) => {
     const confirmed = await prompt({
-      title: t("accounts.unlink.confirm.title"),
-      description: t("accounts.unlink.confirm.deleteChannelDescription"),
+      title: t("accounts.delete.title"),
+      description: t("accounts.delete.description"),
       variant: "danger",
-      confirmText: t("accounts.unlink.confirm.confirmButton"),
+      confirmText: t("accounts.delete.label"),
       cancelText: t("actions.cancel"),
     });
 
@@ -35,11 +35,11 @@ export const AccountActions = ({
 
     try {
       await unlinkAccount.mutateAsync(id);
-      toast.success(t("accounts.unlink.success"));
+      toast.success(t("accounts.delete.success"));
       onUnlinked?.();
     } catch (error) {
       console.error("Failed to unlink account:", error);
-      toast.error(t("accounts.unlink.error"));
+      toast.error(t("accounts.delete.error"));
     }
   };
 
@@ -68,7 +68,7 @@ export const AccountActions = ({
           actions: [
             {
               icon: <Trash />,
-              label: t("accounts.list.action.unlink"),
+              label: t("accounts.delete.label"),
               onClick: () => handleUnlink(item.id),
             },
           ],

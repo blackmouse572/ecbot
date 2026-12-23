@@ -73,7 +73,7 @@ describe("AccountGeneralSection", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Unlink Account" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delete channel" }));
 
     await waitFor(() =>
       expect(screen.getByText("channel-list")).toBeInTheDocument(),

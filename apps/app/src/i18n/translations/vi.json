@@ -810,13 +810,6 @@
     }
   },
   "accounts": {
-    "batch": {
-      "unlink": {
-        "label": "Hủy liên kết",
-        "title": "Hủy liên kết tài khoản",
-        "description": "Hủy liên kết {{count}} kênh sẽ xóa luôn toàn bộ hội thoại và tin nhắn của các kênh này. Thông tin khách hàng vẫn được giữ lại. Hành động này không thể hoàn tác."
-      }
-    },
     "title": "Tài khoản",
     "list": {
       "noRecordsMessage": "Liên kết Fanpage Facebook, Zalo OA hoặc kênh khác để agent trả lời khách hàng trên đó.",
@@ -825,13 +818,18 @@
         "viewAddedUser": "Xem người dùng đã thêm",
         "unlink": "Hủy liên kết tài khoản"
       },
-      "noRecordsTitle": "Chưa kết nối kênh nào"
+      "noRecordsTitle": "Chưa kết nối kênh nào",
+      "card": {
+        "since": "từ {{time}}",
+        "failingWhy": "Khách chưa nhận được câu trả lời.",
+        "noAgent": "Chưa có agent trả lời khách.",
+        "select": "Chọn {{name}}"
+      }
     },
     "unlink": {
       "confirm": {
         "title": "Hủy liên kết tài khoản",
         "description": "Bạn có chắc muốn hủy liên kết tài khoản này? Hành động này không thể hoàn tác.",
-        "deleteChannelDescription": "Hủy liên kết kênh này sẽ xóa luôn toàn bộ hội thoại và tin nhắn của kênh. Thông tin khách hàng vẫn được giữ lại. Hành động này không thể hoàn tác.",
         "confirmButton": "Hủy liên kết"
       },
       "success": "Đã hủy liên kết tài khoản",
@@ -1263,6 +1261,15 @@
         "done": "Xong",
         "failed": "Đổi secret thất bại."
       }
+    },
+    "delete": {
+      "label": "Xóa kênh",
+      "title": "Xóa kênh",
+      "description": "Xóa kênh này sẽ xóa luôn toàn bộ hội thoại và tin nhắn của kênh. Thông tin khách hàng vẫn được giữ lại. Hành động này không thể hoàn tác.",
+      "batchTitle_other": "Xóa {{count}} kênh",
+      "batchDescription_other": "Xóa {{count}} kênh sẽ xóa luôn toàn bộ hội thoại và tin nhắn của các kênh này. Thông tin khách hàng vẫn được giữ lại. Hành động này không thể hoàn tác.",
+      "success": "Đã xóa kênh",
+      "error": "Không xóa được kênh. Hãy thử lại nhé!"
     }
   },
   "activities": {
@@ -3928,7 +3935,8 @@
     }
   },
   "channels": {
-    "title": "Kênh"
+    "title": "Kênh",
+    "count_other": "{{count}} kênh"
   },
   "agents": {
     "title": "Agent"
