@@ -10,10 +10,7 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
 type Props = {
-  customer: Pick<CustomerGetResponseDto, "name" | "phone" | "channels"> & {
-    /** Fixes the generated face. */
-    id?: string;
-  };
+  customer: Pick<CustomerGetResponseDto, "id" | "name" | "phone" | "channels">;
 };
 
 /** Tên: avatar with the first channel's logo, the name, the phone under it. */

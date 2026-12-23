@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { customerAvatarSrc } from "./customer-avatar";
 
 const generated = (seed: string) =>
-  `https://api.dicebear.com/10.x/notionists-neutral/svg?seed=${seed}&backgroundColor=dbeafe,ede9fe,d1fae5,ffedd5,ffe4e6`;
+  `https://api.dicebear.com/10.x/notionists-neutral/svg?seed=${seed}&backgroundColor=dbeafe,ede9fe,d1fae5,ffedd5,fce7f3`;
 
 describe("customer avatar", () => {
   it("keeps the photo the channel gave us", () => {
