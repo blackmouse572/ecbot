@@ -95,6 +95,7 @@ Values come from `@medusajs/ui-preset`; the full list (90 colours) is in `src/th
 - **Colour is for state, not for category.** A business type, an agent, a channel or a role is a neutral chip with an icon, never a coloured pill. The same thing has the same colour on every screen.
 - **Count badges are neutral** (sidebar, tabs). Red only when the count is of failures.
 - **Empty states use the page's own icon**, never a "!" error icon: nothing has gone wrong.
+- **Dither** (`Dither` from `@/components/common`) is the one decoration in colour: static 2px dots on a 4×4 Bayer pattern, fading out from one corner at 25% opacity, in a tag ramp's `-icon` colour. Every error card or error row-card gets one in its state colour (red failed, orange sending failure or waiting); Hôm nay's header and the Kết quả rate cards use blue, green or purple. It sits in empty space only, never under text: put it in a box that holds no text (`overflow-hidden`), so a narrow card cuts it short. Plain table rows have none. Never use a gradient tint for emphasis.
 - A chart that splits by tag uses each tag's own colour.
 
 - **Charts** use `--chart-1` to `--chart-5` from `apps/app/src/index.css` (`chart-1` follows `bg-interactive`). No per-channel chart colours exist yet; add them to `index.css` as tokens before a chart needs one, never inline.
@@ -110,6 +111,7 @@ Dark is the `.dark` class on `<html>`, set by `ThemeProvider` (`@custom-variant 
 - `txt-compact-*` (20px line) is for single-line UI: cells, buttons, labels. `txt-*` (taller line) is for anything that wraps: descriptions, help text, chat bubbles.
 - Weights stop at 500 (`-plus`). No bold body text, no italic emphasis (diacritics suffer).
 - Numbers that line up (stats, quotas, prices in tables) take `tabular-nums`.
+- Hôm nay's big numbers (`text-3xl` for today's numbers, `text-2xl` for a task count) are the one place set larger than `h1-core`. Use `SubtleNumber` so a changed digit slides instead of jumping.
 
 | Class                       | Size / line | Weight    | Use                                                   |
 | --------------------------- | ----------- | --------- | ----------------------------------------------------- |
@@ -175,6 +177,7 @@ Any z-indexed region inside the app shell gets `isolate` (its own stacking conte
 - `motion/react` for springs, layout and exit animation; CSS transitions for hover and fade.
 - Easing tokens only (`apps/app/src/index.css`): `ease-out` `cubic-bezier(0.23, 1, 0.32, 1)` to enter and exit, `ease-in-out` `cubic-bezier(0.77, 0, 0.175, 1)` for movement on screen, `ease-drawer` `cubic-bezier(0.32, 0.72, 0, 1)` for drawers. Never `ease-in` on UI.
 - UI motion stays under 300ms. Under `prefers-reduced-motion`, keep fades and drop movement.
+- Recipes from transitions.dev are ported as `index.css` utilities on our easing tokens: `animate-subtle-in` / `-out` (a changed digit, through `SubtleNumber`), `animate-reveal` (content replacing its skeleton), `animate-text-rise` then `animate-text-rise-late` (a heading, then its line), `animate-draw` (a ring with `pathLength="1"`) and `animate-wipe` (a sparkline). They run once and keep the recipe's length (up to 500ms). Never paste transitions.dev's `:root` block: its `--ease-*` names clash with ours.
 
 ## 8. Components
 
@@ -337,6 +340,8 @@ A field's reader decides its component. The app lint (`no-restricted-imports` in
 
 - Every sidebar item fits at 1440×900; the setup checklist never pushes items below the fold.
 - No section repeats another list (no "Agent gần đây" over the Agent list).
+- The daily pages come first (Hôm nay, Hội thoại, Khách hàng, Đơn hàng, Tiếp thị), then Agent and Kênh under "Thiết lập". A section's sub-pages show only while one of its pages is open (`NavItem` `foldItems`).
+- On a phone, four bottom tabs (Hôm nay, Hội thoại, Khách hàng, Thêm) replace the sidebar drawer. Thêm lists every other page from the same route lists as the sidebar. The tabs leave the screen to an open conversation (route `handle.hideTabBar`).
 - A "Mới" badge disappears after the first visit or after 14 days.
 - A first visit shows one guide: the onboarding modal or the tour, not both. The tour starts again from the Help menu.
 - "Có gì mới" (`components/changelog`) opens once when something shipped since the user last looked, never on a new account's first visit or over another guide. Each update is one markdown file in `components/changelog/entries/`, written in the feature's PR with the `changelog-entry` skill, so review the copy with the code. An optional 2:1 cover picture goes next to it under the same name.

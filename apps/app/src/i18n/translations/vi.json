@@ -514,7 +514,8 @@
         "description": "Các hội thoại gần đây kết thúc không vui. Mở để chăm sóc lại.",
         "empty": "Không có khách chưa hài lòng",
         "emptyMessage": "Khách được bot đánh dấu là chưa hài lòng sẽ hiện ở đây để bạn chăm sóc lại."
-      }
+      },
+      "title": "Kết quả"
     },
     "recentActivities": "Hoạt động gần đây",
     "gettingStarted": {
@@ -550,7 +551,9 @@
       "waiting": {
         "title": "Khách chờ bạn",
         "count_other": "{{count}} khách đang chờ bạn trả lời",
-        "action": "Trả lời khách"
+        "action": "Trả lời khách",
+        "longest": "Lâu nhất {{duration}}",
+        "more": "+{{count}}"
       },
       "priceAsks": {
         "title": "Khách hỏi giá, chưa chốt",
@@ -560,7 +563,61 @@
       "knowledgeGaps": {
         "title": "Thiếu kiến thức",
         "count_other": "{{count}} câu hỏi bot chưa trả lời được",
-        "action": "Bổ sung kiến thức"
+        "action": "Bổ sung kiến thức",
+        "first": "“{{question}}”",
+        "others_other": "và {{count}} câu khác"
+      },
+      "connections": {
+        "title": "Kết nối bị lỗi",
+        "blocked": "Nền tảng đã chặn kênh này",
+        "reconnect": "Kết nối lại",
+        "toolExpired": "Hết hạn đăng nhập",
+        "toolRevoked": "Bị thu hồi quyền truy cập",
+        "signIn": "Đăng nhập lại",
+        "moreChannels_other": "Xem thêm {{count}} kênh lỗi",
+        "moreTools_other": "Xem thêm {{count}} công cụ cần đăng nhập lại"
+      },
+      "orders": {
+        "title": "Đơn chờ chốt",
+        "count_other": "{{count}} đơn bot ghi, chờ bạn xác nhận",
+        "action": "Xem đơn"
+      }
+    },
+    "today": {
+      "greeting": {
+        "morning": "Chào buổi sáng",
+        "noon": "Chào buổi trưa",
+        "afternoon": "Chào buổi chiều",
+        "evening": "Chào buổi tối"
+      },
+      "summary": {
+        "done": "Hôm nay bot đã tự xử lý <b>{{resolved}} cuộc</b> và ghi <b>{{orders}} đơn</b>.",
+        "doneBot": "Hôm nay bot đã tự xử lý <b>{{resolved}} cuộc</b>.",
+        "doneOrders": "Hôm nay có <b>{{orders}} đơn</b> mới.",
+        "tasks_other": "Còn <b>{{count}} việc</b> chờ bạn.",
+        "noTasks": "Không có việc nào chờ bạn."
+      },
+      "replyFirst": {
+        "title": "Nên trả lời trước",
+        "waited": "Chờ {{duration}}",
+        "action": "Trả lời"
+      },
+      "duration": {
+        "minutes_other": "{{count}} phút",
+        "hours_other": "{{count}} giờ",
+        "hoursMinutes": "{{hours}} giờ {{minutes}} phút",
+        "days_other": "{{count}} ngày"
+      },
+      "numbers": {
+        "newCustomers": "Khách mới",
+        "botResolved": "Bot tự xử lý",
+        "handedOver": "Chuyển cho bạn",
+        "orders": "Đơn mới",
+        "chats": "cuộc",
+        "yesterday": "Hôm qua: {{value}}",
+        "share": "{{value}}% số cuộc hôm nay",
+        "up": "Hơn hôm qua {{value}}",
+        "down": "Ít hơn hôm qua {{value}}"
       }
     },
     "knowledgeGaps": {

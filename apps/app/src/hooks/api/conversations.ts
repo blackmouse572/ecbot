@@ -22,6 +22,7 @@ import {
 } from "@repo/client";
 import type { InfiniteData } from "@tanstack/react-query";
 import {
+  queryOptions,
   useInfiniteQuery,
   useMutation,
   useQuery,
@@ -75,6 +76,16 @@ export const conversationQueryKeys = {
       CONVERSATION_QUERY_KEY,
       "paused-count",
       ...(workspace ? [workspace] : []),
+    ] as const,
+  /** Under the paused-count prefix, so whatever refreshes the count (bot on
+   * or off) refreshes this list too. */
+  waiting: (workspace: string, perPage: number) =>
+    [
+      CONVERSATION_QUERY_KEY,
+      "paused-count",
+      workspace,
+      "oldest",
+      perPage,
     ] as const,
 };
 
@@ -754,11 +765,10 @@ export const useMarkConversationRead = (id: string | undefined) => {
   });
 };
 
-export const usePausedConversationsCount = () => {
-  const { workspace } = useWorkspace();
-  const slug = workspace?.slug;
-
-  const { data } = useQuery({
+/** Conversations a human is handling (bot off), counted. Shared so Hôm nay
+ * can tell a count still loading from a zero. */
+export const pausedCountQueryOptions = (slug: string | undefined) =>
+  queryOptions({
     queryKey: conversationQueryKeys.pausedCount(slug),
     enabled: !!slug,
     refetchInterval: (query) =>
@@ -777,7 +787,41 @@ export const usePausedConversationsCount = () => {
       }).then((res) => res.data as A),
   });
 
+export const usePausedConversationsCount = () => {
+  const { workspace } = useWorkspace();
+  const { data } = useQuery(pausedCountQueryOptions(workspace?.slug));
+
   return ((data as A)?._metadata?.pagination?.total as number | undefined) ?? 0;
+};
+
+/** The Chờ bạn conversations that went quiet longest ago first: who to answer
+ * next, for Hôm nay. */
+export const useWaitingConversations = (perPage: number) => {
+  const { workspace } = useWorkspace();
+  const slug = workspace?.slug;
+
+  return useQuery({
+    queryKey: conversationQueryKeys.waiting(slug ?? "", perPage),
+    enabled: !!slug,
+    refetchInterval: (query) =>
+      query.state.status === "error" ? false : PAUSED_COUNT_REFETCH_MS,
+    refetchIntervalInBackground: false,
+    // SAFETY: as in usePausedConversationsCount, the list takes botEnabled and
+    // returns the paged envelope, neither of which the generated types declare.
+    queryFn: () =>
+      conversationWorkspaceControllerListV1({
+        path: { workspace: slug! },
+        query: {
+          page: 1,
+          perPage,
+          botEnabled: "false",
+          orderBy: "lastMessageAt",
+          orderDirection: "ASC",
+        } as A,
+      }).then(
+        (res) => ((res.data as A)?.data ?? []) as ConversationGetResponseDto[],
+      ),
+  });
 };
 
 function cryptoRandomId(): string {

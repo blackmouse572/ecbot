@@ -9,6 +9,8 @@ import {
   NeedsAttention,
   RecentActivityListTable,
 } from "./components";
+import { TodayHeader } from "./components/today-header/today-header";
+import { TodayNumbers } from "./components/today-numbers/today-numbers";
 import {
   AnalyticsKpis,
   AnalyticsTabs,
@@ -25,6 +27,9 @@ export function Dashboard() {
   const tabs = useAnalyticsTabs();
   const { range, setRange, tab, setTab } = useAnalyticsParams(tabs);
   const analytics = useWorkspaceAnalytics(range, tabs);
+  // Hôm nay's own numbers always read the last 7 days, whatever "Kết quả"
+  // shows; at 7 days both share one query.
+  const week = useWorkspaceAnalytics("7d", tabs);
   const data = analytics.data;
   const loadingTab = (tab: (typeof tabs)[number]) =>
     analytics.isLoading && tabs.includes(tab);
@@ -38,27 +43,31 @@ export function Dashboard() {
         <Alert key={index} />
       ))}
       <GettingStarted />
-      <AnalyticsToolbar
-        range={range}
-        onRangeChange={setRange}
-        generatedAt={analytics.generatedAt}
-        onRefresh={() => analytics.refetch()}
-        isRefreshing={analytics.isFetching}
-      />
-      {analytics.isError ? (
-        <Container>
+      <TodayHeader data={week.data} tabs={tabs} isLoading={week.isLoading} />
+      {!week.isError && (
+        <TodayNumbers data={week.data} tabs={tabs} isLoading={week.isLoading} />
+      )}
+      <NeedsAttention />
+      <Container className="flex flex-col gap-y-4">
+        <AnalyticsToolbar
+          range={range}
+          onRangeChange={setRange}
+          generatedAt={analytics.generatedAt}
+          onRefresh={() => analytics.refetch()}
+          isRefreshing={analytics.isFetching}
+        />
+        {analytics.isError ? (
           <Text size="small" className="text-ui-fg-error">
             {t("dashboard.analytics.error")}
           </Text>
-        </Container>
-      ) : (
-        <AnalyticsKpis
-          data={data}
-          tabs={tabs}
-          isLoading={analytics.isLoading}
-        />
-      )}
-      <NeedsAttention />
+        ) : (
+          <AnalyticsKpis
+            data={data}
+            tabs={tabs}
+            isLoading={analytics.isLoading}
+          />
+        )}
+      </Container>
       <AnalyticsTabs
         data={data}
         tabs={tabs}

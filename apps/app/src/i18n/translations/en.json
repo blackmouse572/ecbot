@@ -493,7 +493,8 @@
         "description": "Recent conversations that ended badly. Open one to follow up.",
         "empty": "No unhappy customers",
         "emptyMessage": "Customers the bot marks as unhappy show up here so you can follow up."
-      }
+      },
+      "title": "Results"
     },
     "gettingStarted": {
       "title": "Get your agent live",
@@ -530,7 +531,9 @@
         "title": "Customers waiting for you",
         "count_one": "{{count}} customer is waiting for your reply",
         "count_other": "{{count}} customers are waiting for your reply",
-        "action": "Reply to customers"
+        "action": "Reply to customers",
+        "longest": "Longest wait {{duration}}",
+        "more": "+{{count}}"
       },
       "priceAsks": {
         "title": "Asked for a price, not closed",
@@ -542,7 +545,69 @@
         "title": "Missing knowledge",
         "count_one": "{{count}} question the bot could not answer",
         "count_other": "{{count}} questions the bot could not answer",
-        "action": "Add knowledge"
+        "action": "Add knowledge",
+        "first": "“{{question}}”",
+        "others_one": "and {{count}} more",
+        "others_other": "and {{count}} more"
+      },
+      "connections": {
+        "title": "Connection problems",
+        "blocked": "The platform blocked this channel",
+        "reconnect": "Reconnect",
+        "toolExpired": "Sign-in expired",
+        "toolRevoked": "Access was revoked",
+        "signIn": "Sign in again",
+        "moreChannels_one": "See {{count}} more failing channel",
+        "moreChannels_other": "See {{count}} more failing channels",
+        "moreTools_one": "See {{count}} more tool to sign in to",
+        "moreTools_other": "See {{count}} more tools to sign in to"
+      },
+      "orders": {
+        "title": "Orders to confirm",
+        "count_one": "{{count}} order logged by the bot, waiting for you",
+        "count_other": "{{count}} orders logged by the bot, waiting for you",
+        "action": "View orders"
+      }
+    },
+    "today": {
+      "greeting": {
+        "morning": "Good morning",
+        "noon": "Good afternoon",
+        "afternoon": "Good afternoon",
+        "evening": "Good evening"
+      },
+      "summary": {
+        "done": "Today the bot handled <b>{{resolved}}</b> chats on its own and logged <b>{{orders}}</b> orders.",
+        "doneBot": "Today the bot handled <b>{{resolved}}</b> chats on its own.",
+        "doneOrders": "Today brought <b>{{orders}}</b> new orders.",
+        "tasks_one": "<b>{{count}} task</b> is waiting for you.",
+        "tasks_other": "<b>{{count}} tasks</b> are waiting for you.",
+        "noTasks": "Nothing is waiting for you."
+      },
+      "replyFirst": {
+        "title": "Reply first",
+        "waited": "Waiting {{duration}}",
+        "action": "Reply"
+      },
+      "duration": {
+        "minutes_one": "{{count}} min",
+        "minutes_other": "{{count}} min",
+        "hours_one": "{{count}} h",
+        "hours_other": "{{count}} h",
+        "hoursMinutes": "{{hours}} h {{minutes}} min",
+        "days_one": "{{count}} day",
+        "days_other": "{{count}} days"
+      },
+      "numbers": {
+        "newCustomers": "New customers",
+        "botResolved": "Handled by the bot",
+        "handedOver": "Passed to you",
+        "orders": "New orders",
+        "chats": "chats",
+        "yesterday": "Yesterday: {{value}}",
+        "share": "{{value}}% of today's chats",
+        "up": "{{value}} more than yesterday",
+        "down": "{{value}} fewer than yesterday"
       }
     },
     "knowledgeGaps": {

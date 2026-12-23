@@ -69,3 +69,103 @@
 @utility animate-item-flash {
   animation: item-flash 1.2s var(--ease-out);
 }
+
+/* Motion recipes from transitions.dev, ported onto ecbot's easing tokens.
+   Reduced motion keeps each fade and drops the movement and blur. */
+/* Number subtle change: a changed digit swaps in place (SubtleNumber). */
+@keyframes subtle-in {
+  from {
+    transform: translateY(calc(0.14em * var(--subtle-dir, 1)));
+    opacity: 0;
+    filter: blur(0.042em);
+  }
+}
+@keyframes subtle-out {
+  to {
+    transform: translateY(calc(-0.14em * var(--subtle-dir, 1)));
+    opacity: 0;
+    filter: blur(0.042em);
+  }
+}
+/* Skeleton reveal: content takes its placeholder's place with a soft blur. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+  }
+}
+/* Texts reveal: a headline and the line under it rise in, 40ms apart. */
+@keyframes text-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(3px);
+  }
+}
+/* A ring draws itself once; its path sets pathLength="1". */
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+/* A sparkline sweeps in from the left (its stroke does not scale, so a
+   dash-drawn line would break up). */
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes subtle-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes subtle-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes text-rise {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes draw {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes wipe {
+    from {
+      opacity: 0;
+    }
+  }
+}
+@utility animate-subtle-in {
+  animation: subtle-in 455ms var(--ease-out) both;
+}
+@utility animate-subtle-out {
+  animation: subtle-out 455ms var(--ease-out) both;
+}
+@utility animate-reveal {
+  animation: reveal 400ms var(--ease-out) both;
+}
+@utility animate-text-rise {
+  animation: text-rise 500ms var(--ease-out) both;
+}
+@utility animate-text-rise-late {
+  animation: text-rise 500ms var(--ease-out) 40ms both;
+}
+@utility animate-draw {
+  stroke-dasharray: 1;
+  animation: draw 300ms var(--ease-out) both;
+}
+@utility animate-wipe {
+  animation: wipe 300ms var(--ease-out) both;
+}
