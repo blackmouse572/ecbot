@@ -89,9 +89,9 @@ describe("MorePage", () => {
     const groups = screen.getAllByRole("list");
     expect(groups.map(hrefs)).toEqual([
       ["/lumi/orders", "/lumi/product-groups", "/lumi/marketing"],
-      ["/lumi/chatbot", "/lumi/accounts"],
       ["/lumi/followups"],
       ["/lumi/customer-tags", "/lumi/customers/suggestions"],
+      ["/lumi/chatbot", "/lumi/accounts"],
       ["/lumi/activities", "/lumi/settings"],
     ]);
     expect(screen.getByText("Setup")).toBeInTheDocument();

@@ -269,7 +269,7 @@ describe("Shell private pages", () => {
 });
 
 describe("Shell mobileTabBar", () => {
-  const renderWithTabBar = () => {
+  const renderWithTabBar = (initialEntry = "/") => {
     const router = createMemoryRouter(
       [
         {
@@ -284,9 +284,16 @@ describe("Shell mobileTabBar", () => {
               </Shell>
             </SidebarProvider>
           ),
+          children: [
+            {
+              path: "chat",
+              handle: { hideTabBar: true },
+              element: <p>chat</p>,
+            },
+          ],
         },
       ],
-      { initialEntries: ["/"] },
+      { initialEntries: [initialEntry] },
     );
     return render(<RouterProvider router={router} />);
   };
@@ -303,5 +310,12 @@ describe("Shell mobileTabBar", () => {
 
     expect(getMobileToggleButton()).toBeUndefined();
     expect(getDesktopToggleButton()).toBeDefined();
+  });
+
+  it("hides the tabs on a hideTabBar route and brings the menu back", () => {
+    renderWithTabBar("/chat");
+
+    expect(screen.queryByRole("navigation", { name: "Tabs" })).toBeNull();
+    expect(getMobileToggleButton()).toBeDefined();
   });
 });

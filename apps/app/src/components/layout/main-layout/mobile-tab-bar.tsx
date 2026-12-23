@@ -3,7 +3,7 @@ import { Text, clx } from "@medusajs/ui";
 import { useNavAccess } from "@repo/ui/layout";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation, useMatches } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 import { useNavCounts } from "@/hooks/api/nav-counts";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
@@ -24,7 +24,8 @@ const under = (pathname: string, path: string) =>
   pathname === path || pathname.startsWith(path + "/");
 
 /** The phone's bottom tabs, in place of the sidebar drawer: Hôm nay, Hội
- * thoại, Khách hàng, and Thêm for every other page. */
+ * thoại, Khách hàng, and Thêm for every other page. `Shell` hides it on
+ * routes with `handle.hideTabBar`. */
 export const MobileTabBar = () => {
   const { t } = useTranslation();
   const { pathname } = useLocation();
@@ -32,12 +33,6 @@ export const MobileTabBar = () => {
   const can = useNavAccess();
   const coreRoutes = useCoreRoutes();
   const { accountsNeedingAttention } = useNavCounts();
-  // An open conversation needs the bottom of the screen for its composer.
-  const hidden = useMatches().some(
-    (match) =>
-      (match.handle as { hideTabBar?: boolean } | undefined)?.hideTabBar,
-  );
-  if (hidden) return null;
 
   const base = `/${workspaceSlug}`;
   const today = `${base}/${ROUTES.Dashboard}`;
@@ -89,7 +84,7 @@ export const MobileTabBar = () => {
     <nav
       aria-label={t("app.nav.accessibility.title")}
       data-tab-bar
-      className="bg-ui-bg-base grid grid-cols-4 border-t pb-[env(safe-area-inset-bottom)]"
+      className="bg-ui-bg-base flex h-full border-t pb-[env(safe-area-inset-bottom)]"
     >
       {[...tabs, more].map((tab) => {
         const active =
@@ -102,7 +97,8 @@ export const MobileTabBar = () => {
             to={tab.to}
             aria-current={active ? "page" : undefined}
             className={clx(
-              "transition-fg flex flex-col items-center gap-y-0.5 pb-1.5 pt-2 outline-none",
+              // Tabs a member may not open drop out; the rest share the bar.
+              "transition-fg flex flex-1 flex-col items-center justify-center gap-y-0.5 outline-none",
               "focus-visible:shadow-borders-focus",
               active ? "text-ui-fg-base" : "text-ui-fg-muted",
             )}
