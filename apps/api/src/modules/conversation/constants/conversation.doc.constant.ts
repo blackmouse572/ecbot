@@ -85,3 +85,25 @@ export const ConversationDocQueryCustomerFilters = [
             "Customer tag ids, with ',' delimiter: conversations whose customer has any of them.",
     },
 ];
+
+/** Hội thoại's Lọc nhanh, beside Chờ bạn (`botEnabled=false`). */
+export const ConversationDocQueryQuickFilters = [
+    {
+        name: 'pendingOrder',
+        allowEmptyValue: true,
+        required: false,
+        type: 'boolean',
+        example: true,
+        description:
+            'Đơn chờ chốt: true for only conversations whose customer has an order waiting to be confirmed. Needs reading orders.',
+    },
+    {
+        name: 'openGap',
+        allowEmptyValue: true,
+        required: false,
+        type: 'boolean',
+        example: true,
+        description:
+            "Thiếu kiến thức: true for only conversations that asked a question the agent couldn't answer. Needs reading knowledge.",
+    },
+];

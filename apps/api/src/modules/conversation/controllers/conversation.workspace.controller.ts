@@ -66,6 +66,10 @@ import { ConversationUpdateBotRequestDto } from '../dtos/request/conversation.up
 import { ConversationUpdateTimezoneRequestDto } from '../dtos/request/conversation.update-timezone.request.dto';
 import { ConversationUpdateStatusRequestDto } from '../dtos/request/conversation.update-status.request.dto';
 import { ConversationGetResponseDto } from '../dtos/response/conversation.get.response.dto';
+import { ConversationCountsResponseDto } from '../dtos/response/conversation-counts.response.dto';
+import { OrderService } from '@app/modules/order/services/order.service';
+import { KnowledgeGapService } from '@app/modules/knowledge-base/services/knowledge-gap.service';
+import { plainToInstance } from 'class-transformer';
 import { MessageGetResponseDto } from '../dtos/response/message.get.response.dto';
 import { ENUM_CONVERSATION_STATUS } from '../enums/conversation.enum';
 import { ConversationMessagingService } from '../services/conversation-messaging.service';
@@ -77,6 +81,7 @@ import { CustomerTagAssignmentService } from '@app/modules/customer/services/cus
 import { WorkspaceAbilityService } from '@app/modules/workspace/services/workspace-ability.service';
 import { ENUM_POLICY_STATUS_CODE_ERROR } from '@app/modules/policy/enums/policy.status-code.enum';
 import {
+    ConversationWorkspaceCountsDoc,
     ConversationWorkspaceGetDoc,
     ConversationWorkspaceListDoc,
     ConversationWorkspaceListMessagesDoc,
@@ -109,7 +114,9 @@ export class ConversationWorkspaceController {
         private readonly activityService: ActivityService,
         private readonly marketingService: CustomerMarketingService,
         private readonly tagAssignmentService: CustomerTagAssignmentService,
-        private readonly abilityService: WorkspaceAbilityService
+        private readonly abilityService: WorkspaceAbilityService,
+        private readonly orderService: OrderService,
+        private readonly knowledgeGapService: KnowledgeGapService
     ) {}
 
     @ConversationWorkspaceListDoc()
@@ -170,29 +177,36 @@ export class ConversationWorkspaceController {
         // A filter fragment like the ones above, so it stays out of the OpenAPI
         // contract the app casts (see the custom filters in useConversations).
         @PaginationQueryFilterNotNull('handoffAt', { queryField: 'needsStaff' })
-        needsStaff?: Record<string, any>
+        needsStaff?: Record<string, any>,
+        // Lọc nhanh flags: '?pendingOrder=true' and '?openGap=true'. The
+        // fragments only say the flag is on; the sub-queries come below.
+        @PaginationQueryFilterNotNull('pendingOrder')
+        pendingOrder?: Record<string, any>,
+        @PaginationQueryFilterNotNull('openGap')
+        openGap?: Record<string, any>
     ): Promise<IResponsePaging<ConversationGetResponseDto>> {
         const { stages, tagIds } = conversationCustomerFilterFromQuery(
             stage,
             tag
         );
+        const reader = { id: operatorId, type: userType };
         // Tags and stages are customer labels: filtering on them needs the
-        // customer read ability, not only the conversations one.
-        if (
-            (stages?.length || tagIds?.length) &&
-            !(await this.abilityService.can(
-                workspace,
-                { id: operatorId, type: userType },
-                {
-                    subject: ENUM_POLICY_SUBJECT.CUSTOMER,
-                    action: [ENUM_POLICY_ACTION.READ],
-                }
-            ))
-        ) {
-            throw new ForbiddenException({
-                statusCode: ENUM_POLICY_STATUS_CODE_ERROR.ABILITY_FORBIDDEN,
-                message: 'policy.error.abilityForbidden',
-            });
+        // customer read ability, not only the conversations one. Đơn chờ chốt
+        // needs orders, Thiếu kiến thức the knowledge base.
+        for (const [needed, subject] of [
+            [
+                !!(stages?.length || tagIds?.length),
+                ENUM_POLICY_SUBJECT.CUSTOMER,
+            ],
+            [!!pendingOrder, ENUM_POLICY_SUBJECT.ORDER],
+            [!!openGap, ENUM_POLICY_SUBJECT.KNOWLEDGE_BASE],
+        ] as const) {
+            if (needed && !(await this.canRead(workspace, reader, subject))) {
+                throw new ForbiddenException({
+                    statusCode: ENUM_POLICY_STATUS_CODE_ERROR.ABILITY_FORBIDDEN,
+                    message: 'policy.error.abilityForbidden',
+                });
+            }
         }
         const customerConditions = [
             ...(stages?.length
@@ -211,15 +225,11 @@ export class ConversationWorkspaceController {
             ...botEnabled,
             ...customer,
             ...needsStaff,
-            // $and keeps this apart from the `customer` filter's contactPoint key.
-            ...(customerConditions.length && {
-                $and: [
-                    {
-                        contactPoint: {
-                            customer: { $and: customerConditions },
-                        },
-                    },
-                ],
+            // $and keeps these apart from the `customer` filter's contactPoint key.
+            ...this.quickFilterFind(workspace.id, {
+                customerConditions,
+                pendingOrder: !!pendingOrder,
+                openGap: !!openGap,
             }),
         };
 
@@ -243,6 +253,46 @@ export class ConversationWorkspaceController {
         return {
             _pagination: { total, totalPage },
             data: this.conversationService.mapList(conversations, unreadCounts),
+        };
+    }
+
+    @ConversationWorkspaceCountsDoc()
+    @Response('conversation.workspace.counts')
+    @WorkspaceScopedProtected({
+        subject: ENUM_POLICY_SUBJECT.CONVERSATION,
+        action: [ENUM_POLICY_ACTION.READ],
+    })
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Get('/counts')
+    async counts(
+        @WorkspacePayload() workspace: WorkspaceEntity,
+        @AuthJwtPayload('user') operatorId: string,
+        @AuthJwtPayload('type') userType?: ENUM_POLICY_ROLE_TYPE
+    ): Promise<IResponse<ConversationCountsResponseDto>> {
+        const reader = { id: operatorId, type: userType };
+        const [canOrders, canKnowledge] = await Promise.all([
+            this.canRead(workspace, reader, ENUM_POLICY_SUBJECT.ORDER),
+            this.canRead(workspace, reader, ENUM_POLICY_SUBJECT.KNOWLEDGE_BASE),
+        ]);
+        const countWhere = (pendingOrder: boolean, openGap: boolean) =>
+            this.conversationService.countByWorkspace(
+                workspace.id,
+                this.quickFilterFind(workspace.id, { pendingOrder, openGap })
+            );
+        const [waiting, pendingOrder, openGap] = await Promise.all([
+            this.conversationService.countWaiting(workspace.id),
+            canOrders ? countWhere(true, false) : 0,
+            canKnowledge ? countWhere(false, true) : 0,
+        ]);
+
+        return {
+            data: plainToInstance(
+                ConversationCountsResponseDto,
+                { ...waiting, pendingOrder, openGap },
+                { excludeExtraneousValues: true }
+            ),
         };
     }
 
@@ -662,5 +712,58 @@ export class ConversationWorkspaceController {
         });
 
         return { data: message };
+    }
+
+    private canRead(
+        workspace: WorkspaceEntity,
+        reader: { id: string; type: ENUM_POLICY_ROLE_TYPE },
+        subject: ENUM_POLICY_SUBJECT
+    ): Promise<boolean> {
+        return this.abilityService.can(workspace, reader, {
+            subject,
+            action: [ENUM_POLICY_ACTION.READ],
+        });
+    }
+
+    /**
+     * The list's sub-query filters, under one `$and`: customer labels and
+     * Đơn chờ chốt through the contact point's customer, Thiếu kiến thức on
+     * the conversation itself.
+     */
+    private quickFilterFind(
+        workspaceId: string,
+        filters: {
+            customerConditions?: Record<string, any>[];
+            pendingOrder: boolean;
+            openGap: boolean;
+        }
+    ): Record<string, any> {
+        const conditions = [
+            ...(filters.customerConditions?.length
+                ? [
+                      {
+                          contactPoint: {
+                              customer: { $and: filters.customerConditions },
+                          },
+                      },
+                  ]
+                : []),
+            ...(filters.pendingOrder
+                ? [
+                      {
+                          contactPoint: {
+                              customer:
+                                  this.orderService.pendingCustomerFilter(
+                                      workspaceId
+                                  ),
+                          },
+                      },
+                  ]
+                : []),
+            ...(filters.openGap
+                ? [this.knowledgeGapService.openConversationFilter(workspaceId)]
+                : []),
+        ];
+        return conditions.length ? { $and: conditions } : {};
     }
 }

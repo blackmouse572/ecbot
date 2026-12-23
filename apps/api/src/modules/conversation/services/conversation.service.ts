@@ -28,6 +28,7 @@ import {
     IConversationService,
     IHandoffKeywordMatch,
 } from '../interfaces/conversation.service.interface';
+import { IConversationWaitingCounts } from '../interfaces/conversation.interface';
 import { ConversationGetResponseDto } from '../dtos/response/conversation.get.response.dto';
 import { ConversationEntity } from '../repository/entities/conversation.entity';
 import { ConversationRepository } from '../repository/repositories/conversation.repository';
@@ -264,6 +265,27 @@ export class ConversationService implements IConversationService {
         find?: Record<string, any>
     ): Promise<number> {
         return this.conversationRepository.countByWorkspace(workspaceId, find);
+    }
+
+    async countWaiting(
+        workspaceId: string
+    ): Promise<IConversationWaitingCounts> {
+        const rows =
+            await this.conversationRepository.countWaitingByChannel(
+                workspaceId
+            );
+        const sum = (key: 'accountId' | 'chatbotId') => {
+            const totals = new Map<string, number>();
+            for (const row of rows) {
+                totals.set(row[key], (totals.get(row[key]) ?? 0) + row.count);
+            }
+            return Array.from(totals, ([id, waiting]) => ({ id, waiting }));
+        };
+        return {
+            waiting: rows.reduce((total, row) => total + row.count, 0),
+            accounts: sum('accountId'),
+            chatbots: sum('chatbotId'),
+        };
     }
 
     async updateStatus(

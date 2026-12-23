@@ -9,7 +9,10 @@ import { Injectable } from '@nestjs/common';
 import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
 import { ENUM_CONVERSATION_STATUS } from '../../enums/conversation.enum';
 import { ENUM_MESSAGE_DIRECTION } from '../../enums/message.enum';
-import { IConversationCustomerSummary } from '../../interfaces/conversation.interface';
+import {
+    IConversationCustomerSummary,
+    IConversationWaitingCount,
+} from '../../interfaces/conversation.interface';
 import { IHandoffBrief } from '../../interfaces/handoff-brief.interface';
 import { ConversationEntity } from '../entities/conversation.entity';
 
@@ -211,6 +214,37 @@ export class ConversationRepository extends DatabaseRepository<ConversationEntit
             [since, since]
         );
         return rows.map(row => row.id);
+    }
+
+    /**
+     * Chờ bạn (the bot is off, a person answers) per channel and agent pair,
+     * counted like the list: live conversations of the workspace's chatbots.
+     */
+    async countWaitingByChannel(
+        workspaceId: string
+    ): Promise<IConversationWaitingCount[]> {
+        const rows: {
+            account_id: string;
+            chatbot_id: string;
+            count: string;
+        }[] = await this.em.getConnection().execute(
+            `
+            SELECT conv.account_id, conv.chatbot_id, COUNT(*) AS count
+            FROM conversations conv
+            JOIN chatbots cb ON cb.id = conv.chatbot_id
+            WHERE cb.workspace_id = ?::uuid
+                AND conv.deleted_at IS NULL
+                AND conv.bot_enabled = false
+            GROUP BY conv.account_id, conv.chatbot_id
+            `,
+            [workspaceId]
+        );
+
+        return rows.map(row => ({
+            accountId: row.account_id,
+            chatbotId: row.chatbot_id,
+            count: Number(row.count),
+        }));
     }
 
     /**

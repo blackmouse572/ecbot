@@ -31,6 +31,7 @@ import {
     Get,
     Param,
     ParseUUIDPipe,
+    Query,
     Post,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
@@ -69,7 +70,10 @@ export class KnowledgeGapWorkspaceController {
             defaultOrderBy: 'askCount',
             defaultOrderDirection: ENUM_PAGINATION_ORDER_DIRECTION_TYPE.DESC,
         })
-        { _limit, _offset, _order }: PaginationListDto
+        { _limit, _offset, _order }: PaginationListDto,
+        // Hội thoại's Dạy bot card: only what this conversation asked.
+        @Query('conversation', new ParseUUIDPipe({ optional: true }))
+        conversationId?: string
     ): Promise<IResponsePaging<KnowledgeGapResponseDto>> {
         const [data, total] = await this.knowledgeGapService.listOpen(
             workspace.id,
@@ -90,7 +94,8 @@ export class KnowledgeGapWorkspaceController {
                           }),
                     id: ENUM_PAGINATION_ORDER_DIRECTION_TYPE.ASC,
                 },
-            }
+            },
+            conversationId
         );
 
         return {

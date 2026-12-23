@@ -4,7 +4,11 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import { ENUM_KNOWLEDGE_GAP_STATUS } from '../../enums/knowledge-gap-status.enum';
 import { knowledgeGapKey } from '../../utils/knowledge-gap-key.util';
-import { KnowledgeGapEntity } from '../entities/knowledge-gap.entity';
+import { ChatbotTableName } from '@app/modules/chatbot/repository/entities/chatbot.entity';
+import {
+    KnowledgeGapEntity,
+    KnowledgeGapTableName,
+} from '../entities/knowledge-gap.entity';
 
 @Injectable()
 export class KnowledgeGapRepository extends DatabaseRepository<KnowledgeGapEntity> {
@@ -55,25 +59,52 @@ export class KnowledgeGapRepository extends DatabaseRepository<KnowledgeGapEntit
         );
     }
 
-    /** Open questions of the workspace's live agents. */
-    private openFilter(workspaceId: string) {
+    /**
+     * Open questions of the workspace's live agents; with a conversation, only
+     * the ones it asked.
+     */
+    private openFilter(workspaceId: string, conversationId?: string) {
         return {
             workspace: workspaceId,
             status: ENUM_KNOWLEDGE_GAP_STATUS.OPEN,
             deletedAt: null,
             chatbot: { deletedAt: null },
+            ...(conversationId && {
+                askedConversationIds: { $contains: [conversationId] },
+            }),
         };
     }
 
     async findOpenByWorkspace(
         workspaceId: string,
-        options?: IDatabaseFindAllOptions
+        options?: IDatabaseFindAllOptions,
+        conversationId?: string
     ): Promise<KnowledgeGapEntity[]> {
-        return this.find(this.openFilter(workspaceId), options);
+        return this.find(this.openFilter(workspaceId, conversationId), options);
     }
 
-    async countOpenByWorkspace(workspaceId: string): Promise<number> {
-        return this.getTotal(this.openFilter(workspaceId));
+    async countOpenByWorkspace(
+        workspaceId: string,
+        conversationId?: string
+    ): Promise<number> {
+        return this.getTotal(this.openFilter(workspaceId, conversationId));
+    }
+
+    /**
+     * A `find` fragment on conversations that asked an open question of a
+     * live agent (Hội thoại's Thiếu kiến thức), as a plain sub-query value so
+     * one fragment serves both a page and its count.
+     */
+    openConversationFilter(workspaceId: string): Record<string, any> {
+        const knex = this.em.getKnex();
+        const conversationIds = knex(`${KnowledgeGapTableName} as g`)
+            .join(`${ChatbotTableName} as c`, 'c.id', 'g.chatbot_id')
+            .select(knex.raw('unnest(??)::uuid', ['g.asked_conversation_ids']))
+            .where('g.workspace_id', workspaceId)
+            .andWhere('g.status', ENUM_KNOWLEDGE_GAP_STATUS.OPEN)
+            .whereNull('g.deleted_at')
+            .whereNull('c.deleted_at');
+        return { id: { $in: conversationIds } };
     }
 
     async findOpenInWorkspace(

@@ -136,3 +136,14 @@ export const KnowledgeGapDocParamsGap = [
         example: '2b1e6f4c-7a0d-4c8e-9f51-3c2d7e9a1b60',
     },
 ];
+
+export const KnowledgeGapDocQueryConversation = [
+    {
+        name: 'conversation',
+        required: false,
+        type: 'string',
+        format: 'uuid',
+        description:
+            "Only the questions this conversation asked, for Hội thoại's Dạy bot card",
+    },
+];

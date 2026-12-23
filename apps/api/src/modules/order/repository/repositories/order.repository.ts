@@ -7,13 +7,30 @@ import {
     IOrderItemInput,
 } from '../../interfaces/order.interface';
 import { OrderItemEntity } from '../entities/order-item.entity';
-import { OrderEntity } from '../entities/order.entity';
+import { OrderEntity, OrderTableName } from '../entities/order.entity';
 import { ProductGroupEntity } from '../entities/product-group.entity';
 
 @Injectable()
 export class OrderRepository extends DatabaseRepository<OrderEntity> {
     constructor(em: EntityManager) {
         super(em, OrderEntity, ['customer', 'items', 'items.productGroup']);
+    }
+
+    /**
+     * A `find` fragment on customers with a live order waiting in Chờ chốt
+     * (Hội thoại's Đơn chờ chốt). The sub-query is a plain value, so one
+     * fragment serves both a page and its count.
+     */
+    pendingCustomerFilter(workspaceId: string): Record<string, any> {
+        const customerIds = this.em
+            .getKnex()(OrderTableName)
+            .select('customer_id')
+            .where({
+                workspace_id: workspaceId,
+                status: ENUM_ORDER_STATUS.PENDING,
+            })
+            .whereNull('deleted_at');
+        return { id: { $in: customerIds } };
     }
 
     /** Orders waiting in Chờ chốt: the sidebar's Đơn hàng count. */

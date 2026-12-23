@@ -47,6 +47,11 @@ export class OrderService {
         private readonly orderSettingsRepository: OrderSettingsRepository
     ) {}
 
+    /** Customers with an order waiting in Chờ chốt, as a customer `find` fragment. */
+    pendingCustomerFilter(workspaceId: string): Record<string, any> {
+        return this.orderRepository.pendingCustomerFilter(workspaceId);
+    }
+
     findAll(
         workspaceId: string,
         find: Record<string, any>,

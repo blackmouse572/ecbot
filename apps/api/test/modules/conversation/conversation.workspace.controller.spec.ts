@@ -27,6 +27,7 @@ const mockConversationService = {
     mapList: jest.fn(),
     getUnreadCounts: jest.fn(),
     markConversationRead: jest.fn(),
+    countWaiting: jest.fn(),
 };
 
 const mockPaginationService = {
@@ -60,6 +61,14 @@ const mockAbilityService = {
     can: jest.fn(),
 };
 
+const mockOrderService = {
+    pendingCustomerFilter: jest.fn(),
+};
+
+const mockKnowledgeGapService = {
+    openConversationFilter: jest.fn(),
+};
+
 function buildController(): ConversationWorkspaceController {
     return new ConversationWorkspaceController(
         mockConversationService as any,
@@ -68,7 +77,9 @@ function buildController(): ConversationWorkspaceController {
         mockActivityService as any,
         mockMarketingService as any,
         mockTagAssignmentService as any,
-        mockAbilityService as any
+        mockAbilityService as any,
+        mockOrderService as any,
+        mockKnowledgeGapService as any
     );
 }
 
@@ -530,6 +541,102 @@ describe('ConversationWorkspaceController', () => {
             ).not.toHaveBeenCalled();
         });
 
+        it('narrows to Đơn chờ chốt and Thiếu kiến thức through the order and question sub-queries', async () => {
+            const pendingCustomers = { id: { $in: 'pending-order-subquery' } };
+            const askedIn = { id: { $in: 'open-gap-subquery' } };
+            mockOrderService.pendingCustomerFilter.mockReturnValue(
+                pendingCustomers
+            );
+            mockKnowledgeGapService.openConversationFilter.mockReturnValue(
+                askedIn
+            );
+            mockConversationService.findByWorkspace.mockResolvedValue([]);
+            mockConversationService.countByWorkspace.mockResolvedValue(0);
+
+            await controller.list(
+                workspace,
+                operatorId,
+                basePagination as any,
+                {},
+                {},
+                {},
+                {},
+                {},
+                {},
+                undefined,
+                undefined,
+                ENUM_POLICY_ROLE_TYPE.USER,
+                undefined,
+                { pendingOrder: { $ne: null } },
+                { openGap: { $ne: null } }
+            );
+
+            expect(mockOrderService.pendingCustomerFilter).toHaveBeenCalledWith(
+                workspaceId
+            );
+            expect(
+                mockKnowledgeGapService.openConversationFilter
+            ).toHaveBeenCalledWith(workspaceId);
+            const expected = {
+                $and: [
+                    { contactPoint: { customer: pendingCustomers } },
+                    askedIn,
+                ],
+            };
+            expect(
+                mockConversationService.findByWorkspace
+            ).toHaveBeenCalledWith(workspaceId, expected, expect.anything());
+            expect(
+                mockConversationService.countByWorkspace
+            ).toHaveBeenCalledWith(workspaceId, expected);
+        });
+
+        it('refuses Đơn chờ chốt without reading orders, and Thiếu kiến thức without reading knowledge', async () => {
+            mockAbilityService.can.mockResolvedValue(false);
+
+            for (const [pendingOrder, openGap, subject] of [
+                [
+                    { pendingOrder: { $ne: null } },
+                    undefined,
+                    ENUM_POLICY_SUBJECT.ORDER,
+                ],
+                [
+                    undefined,
+                    { openGap: { $ne: null } },
+                    ENUM_POLICY_SUBJECT.KNOWLEDGE_BASE,
+                ],
+            ] as const) {
+                mockAbilityService.can.mockClear();
+                await expect(
+                    controller.list(
+                        workspace,
+                        operatorId,
+                        basePagination as any,
+                        {},
+                        {},
+                        {},
+                        {},
+                        {},
+                        {},
+                        undefined,
+                        undefined,
+                        ENUM_POLICY_ROLE_TYPE.USER,
+                        undefined,
+                        pendingOrder,
+                        openGap
+                    )
+                ).rejects.toBeInstanceOf(ForbiddenException);
+                expect(mockAbilityService.can).toHaveBeenCalledWith(
+                    workspace,
+                    { id: operatorId, type: ENUM_POLICY_ROLE_TYPE.USER },
+                    { subject, action: [ENUM_POLICY_ACTION.READ] }
+                );
+            }
+            expect(
+                mockConversationService.findByWorkspace
+            ).not.toHaveBeenCalled();
+        });
+
         it('rejects a tag that is not an id', async () => {
             await expect(
                 controller.list(
@@ -681,6 +788,72 @@ describe('ConversationWorkspaceController', () => {
                 unreadCounts
             );
             expect(result.data).toHaveLength(2);
+        });
+    });
+
+    describe('counts', () => {
+        const waiting = {
+            waiting: 6,
+            accounts: [{ id: 'account-1', waiting: 6 }],
+            chatbots: [{ id: 'chatbot-1', waiting: 6 }],
+        };
+
+        it('counts Chờ bạn per channel and agent, and the chats with an order to confirm or an open question', async () => {
+            const pendingCustomers = { id: { $in: 'pending-order-subquery' } };
+            const askedIn = { id: { $in: 'open-gap-subquery' } };
+            mockOrderService.pendingCustomerFilter.mockReturnValue(
+                pendingCustomers
+            );
+            mockKnowledgeGapService.openConversationFilter.mockReturnValue(
+                askedIn
+            );
+            mockConversationService.countWaiting.mockResolvedValue(waiting);
+            mockConversationService.countByWorkspace
+                .mockResolvedValueOnce(3)
+                .mockResolvedValueOnce(2);
+
+            const res = await controller.counts(
+                workspace,
+                operatorId,
+                ENUM_POLICY_ROLE_TYPE.USER
+            );
+
+            expect(res.data).toEqual({
+                ...waiting,
+                pendingOrder: 3,
+                openGap: 2,
+            });
+            expect(mockConversationService.countWaiting).toHaveBeenCalledWith(
+                workspaceId
+            );
+            expect(
+                mockConversationService.countByWorkspace
+            ).toHaveBeenNthCalledWith(1, workspaceId, {
+                $and: [{ contactPoint: { customer: pendingCustomers } }],
+            });
+            expect(
+                mockConversationService.countByWorkspace
+            ).toHaveBeenNthCalledWith(2, workspaceId, { $and: [askedIn] });
+        });
+
+        it('leaves the order and question counts at 0 for a member who cannot read them', async () => {
+            mockAbilityService.can.mockResolvedValue(false);
+            mockConversationService.countWaiting.mockResolvedValue(waiting);
+
+            const res = await controller.counts(
+                workspace,
+                operatorId,
+                ENUM_POLICY_ROLE_TYPE.USER
+            );
+
+            expect(res.data).toEqual({
+                ...waiting,
+                pendingOrder: 0,
+                openGap: 0,
+            });
+            expect(
+                mockConversationService.countByWorkspace
+            ).not.toHaveBeenCalled();
         });
     });
 
