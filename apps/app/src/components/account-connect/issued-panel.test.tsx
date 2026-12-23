@@ -53,6 +53,21 @@ describe("IssuedPanel", () => {
     expect(screen.getByText(/somewhere safe/)).toBeInTheDocument();
   });
 
+  it("shows where to send API channel messages and which secret to send", () => {
+    render(
+      <IssuedPanel
+        issued={{ kind: "API_CHANNEL", accountKey: "ak", signingSecret: "s" }}
+        onDone={vi.fn()}
+      />,
+    );
+    expect(
+      screen.getByDisplayValue(/\/api\/v1\/client\/channels\/api\/messages$/),
+    ).toBeInTheDocument();
+    expect(screen.getAllByText(/Authorization: Bearer <secret>/)).toHaveLength(
+      2,
+    );
+  });
+
   it("says kênh, not channel, in Vietnamese", async () => {
     await i18n.changeLanguage("vi");
     render(

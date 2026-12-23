@@ -1592,6 +1592,30 @@ describe('ConversationService', () => {
             expect(result).toHaveLength(0);
         });
 
+        it('carries the customer id the list query loaded, like mapGet', () => {
+            const loaded = <T extends object>(value: T) => ({
+                ...value,
+                isInitialized: () => true,
+            });
+            const [linked, anonymous] = service.mapList([
+                {
+                    id: 'conv-1',
+                    senderId: 's',
+                    status: ENUM_CONVERSATION_STATUS.OPEN,
+                    fallbackCount: 0,
+                    contactPoint: loaded({ customer: loaded({ id: 'cus-1' }) }),
+                },
+                {
+                    id: 'conv-2',
+                    senderId: 's',
+                    status: ENUM_CONVERSATION_STATUS.OPEN,
+                    fallbackCount: 0,
+                },
+            ] as any);
+            expect(linked.customerId).toBe('cus-1');
+            expect(anonymous.customerId).toBeUndefined();
+        });
+
         const buildConversation = (id: string) =>
             ({
                 id,

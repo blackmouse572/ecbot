@@ -1,6 +1,7 @@
+import { CustomerAvatar } from "@/components/common/customer-avatar";
 import { ArrowLeft } from "@medusajs/icons";
 import { IconUserCircle } from "@tabler/icons-react";
-import { Avatar, IconButton, Text } from "@medusajs/ui";
+import { IconButton, Text } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
 import type { ConversationGetResponseDto } from "@/hooks/api/conversations";
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
@@ -37,10 +38,11 @@ export const ConversationHeader = ({
   const identity = (
     <>
       <div className="relative shrink-0">
-        <Avatar
+        <CustomerAvatar
           variant="rounded"
           size="small"
-          src={senderAvatar ?? undefined}
+          photo={senderAvatar}
+          seed={conversation.customerId ?? conversation.id}
           fallback={fallbackInitials(senderName)}
         />
         <PlatformIcon

@@ -10,7 +10,6 @@ import {
     type RawBodyRequest,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-import { createHash, timingSafeEqual } from 'crypto';
 import type {
     Request as ExpressRequest,
     Response as ExpressResponse,
@@ -24,6 +23,7 @@ import { ENUM_INBOUND_DROP } from '../constants/inbound-drop.constant';
 import { InboundDropReporterService } from '../services/inbound-drop-reporter.service';
 import { InboundInboxService } from '../services/inbound-inbox.service';
 import { PlatformAdapterRegistry } from '../services/platform-adapter.registry';
+import { sameSecret } from '../utils/same-secret.util';
 
 /**
  * Skill URL of a KakaoTalk Channel's chatbot:
@@ -145,13 +145,6 @@ export class KakaoSkillPublicController {
         }
         res.status(200).json(KAKAO_USE_CALLBACK);
     }
-}
-
-function sameSecret(given: string, expected: string): boolean {
-    if (!given || !expected) return false;
-    const a = createHash('sha256').update(given).digest();
-    const b = createHash('sha256').update(expected).digest();
-    return timingSafeEqual(a, b);
 }
 
 /** The callback's origin only: its path carries Kakao's one-use token. */

@@ -40,8 +40,8 @@ interface ApiChannelInboundBody {
 
 /**
  * The API channel — a third party talks to a chatbot over plain REST instead of
- * a chat platform. Inbound is authenticated by ClientCredentialGuard on the
- * `/client` surface (ADR-0012), not by a platform HMAC; outbound POSTs the
+ * a chat platform. Inbound is authenticated by ApiChannelGuard on the
+ * `/client` surface (ADR-0027), not by a platform HMAC; outbound POSTs the
  * reply to the account's own callback URL, signed so the receiver can verify it.
  */
 @Injectable()
@@ -100,7 +100,7 @@ export class ApiChannelPlatformAdapter extends PlatformAdapter {
      * The `api` slug is registered so the channel is addressable, which also
      * exposes `POST /public/webhooks/api`. That route is unauthenticated by
      * design (platforms authenticate with their own signatures) and this channel
-     * has no such signature: its callers authenticate with a ClientCredential on
+     * has no such signature: its callers authenticate through ApiChannelGuard on
      * `/client`. Returning true here would turn the public webhook into an
      * unauthenticated message-injection endpoint, so it always rejects.
      */
@@ -132,6 +132,9 @@ export class ApiChannelPlatformAdapter extends PlatformAdapter {
                 senderId: body.senderId,
                 recipientId: body.accountKey,
                 externalMessageId,
+                // Callers number their own messages, so the same id from two
+                // channels is two messages.
+                dedupeKey: `${body.accountKey}:${externalMessageId}`,
                 text: body.text,
                 timestamp: body.timestamp
                     ? new Date(body.timestamp)

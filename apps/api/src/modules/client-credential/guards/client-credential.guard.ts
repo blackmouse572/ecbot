@@ -18,7 +18,7 @@ import { ENUM_WORKSPACE_STATUS_CODE_ERROR } from 'src/modules/workspace/enums/wo
 // itself — there is no :workspace URL param. See ADR-0012.
 @Injectable()
 export class ClientCredentialGuard implements CanActivate {
-    private readonly header: string;
+    protected readonly header: string;
 
     constructor(
         private readonly configService: ConfigService,

@@ -1,7 +1,8 @@
+import { CustomerAvatar } from "@/components/common/customer-avatar";
 import { channelOf } from "@/components/platform-icon/channel-catalog";
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
 import { useConversation } from "@/hooks/api/conversations";
-import { Avatar, Heading, Text } from "@medusajs/ui";
+import { Heading, Text } from "@medusajs/ui";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { senderLabel } from "../../../sender-label";
@@ -53,8 +54,10 @@ export const NoCustomerSection: FC<{ conversationId?: string }> = ({
         {conversation && (
           <div className="shadow-borders-base bg-ui-bg-base flex items-center gap-x-2.5 rounded-md px-3 py-2.5">
             <div className="relative">
-              <Avatar
+              <CustomerAvatar
                 size="small"
+                photo={conversation.senderAvatar}
+                seed={conversation.id}
                 fallback={(name ?? "?").slice(0, 1).toUpperCase()}
               />
               <PlatformIcon

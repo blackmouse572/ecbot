@@ -895,10 +895,12 @@
           "callbackLabel": "Callback URL",
           "callbackHint": "Must be HTTPS. Replies are signed with x-eccho-signature so you can verify them.",
           "callbackInvalid": "Enter an HTTPS URL",
+          "endpointLabel": "Endpoint",
+          "endpointHint": "POST customer messages here with the header Authorization: Bearer <secret>. No API key needed.",
           "accountKeyLabel": "Account key",
           "accountKeyHint": "Send this as accountKey when you post a message.",
           "secretLabel": "Signing secret",
-          "secretHint": "Verify x-eccho-signature with this key.",
+          "secretHint": "Send it as Authorization: Bearer <secret>, and use it to verify x-eccho-signature on replies.",
           "secretWarning": "The signing secret is shown once and cannot be retrieved again. Copy it now. If you lose it, rotate for a new one."
         },
         "websiteWidget": {

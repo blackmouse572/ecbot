@@ -1,4 +1,5 @@
-import { Avatar, Text, Tooltip, clx } from "@medusajs/ui";
+import { CustomerAvatar } from "@/components/common/customer-avatar";
+import { Text, Tooltip, clx } from "@medusajs/ui";
 import { Link as LinkIcon } from "@medusajs/icons";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -86,10 +87,11 @@ export const ConversationListItem = ({
       )}
     >
       <div className="relative shrink-0">
-        <Avatar
+        <CustomerAvatar
           variant="rounded"
           size="small"
-          src={senderAvatar ?? undefined}
+          photo={senderAvatar}
+          seed={conversation.customerId ?? conversation.id}
           fallback={fallbackInitials(senderName)}
         />
         {hasNewHandoff && (

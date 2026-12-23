@@ -2,6 +2,7 @@ import { createHmac } from 'crypto';
 import { Logger } from '@nestjs/common';
 import { ENUM_ACCOUNT_TYPE } from '../../../src/modules/account/enums/account.enum';
 import { ApiChannelPlatformAdapter } from '../../../src/modules/platform/adapters/api-channel/api-channel.platform-adapter';
+import { inboundDedupeKey } from '../../../src/modules/platform/utils/inbound-dedupe-key.util';
 import { OutboundMessage } from '../../../src/modules/platform/interfaces/message-model';
 import { EgressBlockedError } from '../../../src/common/helper/services/helper.egress.service';
 
@@ -50,7 +51,7 @@ const textMsg = (text: string): OutboundMessage => ({
 describe('ApiChannelPlatformAdapter inbound', () => {
     it('never accepts the generic /public/webhooks/:platform ingress', () => {
         // The slug IS registered so `api` resolves, but this channel authenticates
-        // via ClientCredentialGuard on /client — the unauthenticated webhook route
+        // via ApiChannelGuard on /client — the unauthenticated webhook route
         // must always 403 rather than become a message-injection hole.
         const { adapter } = makeAdapter();
         expect(adapter.verifySignature('{}', {})).toBe(false);
@@ -88,6 +89,23 @@ describe('ApiChannelPlatformAdapter inbound', () => {
         expect(events[0].timestamp).toEqual(
             new Date('2026-09-04T10:00:00.000Z')
         );
+    });
+
+    it('keeps the same messageId on two channels apart', () => {
+        const { adapter } = makeAdapter();
+        const [a, b] = ['channel-a', 'channel-b'].map(
+            accountKey =>
+                adapter.parse(
+                    JSON.stringify({
+                        accountKey,
+                        senderId: 'user-9',
+                        text: 'hello',
+                        messageId: 'm-1',
+                    })
+                )[0]
+        );
+        expect(a.externalMessageId).toBe(b.externalMessageId);
+        expect(inboundDedupeKey(a)).not.toBe(inboundDedupeKey(b));
     });
 
     it('mints a messageId when the caller omits one', () => {

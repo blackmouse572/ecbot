@@ -687,10 +687,6 @@ export class ConversationService implements IConversationService {
 
     mapGet(conversation: ConversationEntity): ConversationGetResponseDto {
         const dto = this.toDto(conversation);
-        // The detail endpoint populates `contactPoint.customer`, so the
-        // detail response surfaces customerId; list responses leave it out.
-        const customer = this.loadedCustomer(conversation);
-        if (customer) dto.customerId = customer.id;
         Object.assign(dto, this.resolveReactions(conversation));
         dto.canReplyTo = this.resolveCanReplyTo(conversation);
         dto.uploads = this.resolveUploads(conversation);
@@ -723,7 +719,10 @@ export class ConversationService implements IConversationService {
         const dto = plainToInstance(ConversationGetResponseDto, conversation, {
             excludeExtraneousValues: true,
         });
-        dto.senderName ||= this.loadedCustomer(conversation)?.name ?? undefined;
+        // Detail and list queries both populate `contactPoint.customer`.
+        const customer = this.loadedCustomer(conversation);
+        dto.senderName ||= customer?.name ?? undefined;
+        if (customer) dto.customerId = customer.id;
         return dto;
     }
 

@@ -1,3 +1,4 @@
+import { CustomerAvatar } from "@/components/common/customer-avatar";
 import {
   type AccountType,
   PlatformIcon,
@@ -5,7 +6,7 @@ import {
 import { channelOf } from "@/components/platform-icon/channel-catalog";
 import { getAvatarFallback } from "@/components/utils/avatar-fallback";
 import type { CustomerMergeSuggestionCustomerSummaryDto } from "@/hooks/api/customer-merge-suggestions";
-import { Avatar, Text } from "@medusajs/ui";
+import { Text } from "@medusajs/ui";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -40,7 +41,8 @@ export const CustomerChip: FC<Props> = ({ customer, channelOnly }) => {
   return (
     <div className="flex min-w-0 items-center gap-x-3">
       <div className="relative shrink-0">
-        <Avatar
+        <CustomerAvatar
+          seed={customer.id}
           size="base"
           fallback={getAvatarFallback(customer.name ?? name, {
             upperCase: true,
