@@ -11,38 +11,16 @@ import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import { useDebounceCallback } from "usehooks-ts";
 
-type MarketplaceProvider = "composio" | "eccho";
-
 export function MarketplaceToolbar() {
   const { t } = useTranslation();
   const { workspaceSlug } = useWorkspaceParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get("search") ?? "";
-  const provider = (searchParams.get("provider") ??
-    "composio") as MarketplaceProvider;
-
-  const { categories } = useMarketplaceCategories(workspaceSlug, {
-    enabled: provider === "composio",
-  });
+  const { categories } = useMarketplaceCategories(workspaceSlug);
 
   const filterDefs = useMemo<Filter[]>(() => {
-    const defs: Filter[] = [
-      {
-        key: "provider",
-        label: t("tools.marketplace.filters.provider"),
-        type: "select",
-        options: [
-          {
-            label: t("tools.marketplace.providerTab.composio"),
-            value: "composio",
-          },
-          {
-            label: `${t("tools.marketplace.providerTab.eccho")} · ${t("tools.marketplace.providerTab.ecchoComingSoon")}`,
-            value: "eccho",
-          },
-        ],
-      },
-    ];
+    // Only the app store has apps today, so there is no provider to pick.
+    const defs: Filter[] = [];
     if (categories.length > 0) {
       defs.push({
         key: "category",

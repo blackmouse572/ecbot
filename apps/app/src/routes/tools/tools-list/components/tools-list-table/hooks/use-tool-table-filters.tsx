@@ -7,13 +7,14 @@ export function useToolTableFilters(): Filter[] {
 
   return useMemo<Filter[]>(
     () => [
+      // Where a tool comes from, in owner words: the store or set up by hand.
       {
-        key: "kind",
-        label: t("tools.list.filters.kind"),
+        key: "source",
+        label: t("tools.list.filters.source"),
         type: "select",
         options: [
-          { label: "HTTP", value: "HTTP" },
-          { label: "MCP", value: "MCP" },
+          { label: t("tools.list.source.ready"), value: "READY" },
+          { label: t("tools.list.source.custom"), value: "CUSTOM" },
         ],
         multiple: false,
         searchable: false,
@@ -39,18 +40,6 @@ export function useToolTableFilters(): Filter[] {
             label: t("tools.list.filters.statusOptions.revoked"),
             value: "REVOKED",
           },
-        ],
-        multiple: false,
-        searchable: false,
-      },
-      {
-        key: "mcpProvider",
-        label: t("tools.list.filters.mcpProvider"),
-        type: "select",
-        options: [
-          { label: "COMPOSIO", value: "COMPOSIO" },
-          { label: "Ecbot", value: "ECCHO" },
-          { label: "OPERATOR", value: "OPERATOR" },
         ],
         multiple: false,
         searchable: false,

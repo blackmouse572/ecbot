@@ -17,12 +17,9 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FeatureArt } from "@/components/guide";
 import { Link, Outlet } from "react-router-dom";
-import {
-  useSkillTableColumns,
-  useSkillTableFilters,
-  useSkillTableQuery,
-} from "./hooks";
+import { useSkillTableColumns, useSkillTableQuery } from "./hooks";
 import { SkillActions } from "./skill-actions";
+import { SkillCard } from "./skill-card";
 
 export const SkillsListTable = () => {
   const { t } = useTranslation();
@@ -31,7 +28,6 @@ export const SkillsListTable = () => {
   const { searchParams, raw } = useSkillTableQuery({
     pageSize: SKILL_CONSTANTS.PAGE_SIZE,
   });
-  const filters = useSkillTableFilters();
 
   const { skills, count, isLoading, isError, error } = useListSkills(
     workspaceSlug,
@@ -64,10 +60,10 @@ export const SkillsListTable = () => {
       <div className="flex items-center justify-between px-6 py-4">
         <Heading level="h2">{t("skills.title")}</Heading>
         <div className="flex items-center gap-x-2">
-          <Button size="small" variant="secondary" asChild>
+          <Button size="small" variant="primary" asChild>
             <Link to="create">
               <PlusMini />
-              {t("actions.create")}
+              {t("skills.list.createFirst")}
             </Link>
           </Button>
         </div>
@@ -75,7 +71,6 @@ export const SkillsListTable = () => {
       <_DataTable
         table={table}
         commands={commands}
-        filters={filters}
         columns={columns as A}
         count={count}
         pageSize={SKILL_CONSTANTS.PAGE_SIZE}
@@ -84,6 +79,7 @@ export const SkillsListTable = () => {
         isLoading={isLoading}
         queryObject={raw}
         navigateTo={(row) => `${row.original.id}`}
+        renderCard={(row) => <SkillCard skill={row.original} />}
         orderBy={[
           { key: "name", label: t("fields.name") },
           { key: "createdAt", label: t("fields.createdAt") },

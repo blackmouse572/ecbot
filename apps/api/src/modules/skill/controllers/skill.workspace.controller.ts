@@ -111,13 +111,20 @@ export class SkillWorkspaceController {
             }),
             this.skillService.getTotalByWorkspace(workspace.id, find, scope),
         ]);
+        const chatbotCounts = await this.skillService.countChatbotsBySkills(
+            skills.map(skill => skill.id)
+        );
         const totalPage: number = this.paginationService.totalPage(
             total,
             _limit
         );
         return {
             _pagination: { total, totalPage },
-            data: this.skillService.mapList(skills, request.__language),
+            data: this.skillService.mapList(
+                skills,
+                request.__language,
+                chatbotCounts
+            ),
         };
     }
 

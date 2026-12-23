@@ -43,4 +43,13 @@ export class SkillListResponseDto extends DatabaseDto {
     })
     @Expose()
     workspaceName?: string;
+
+    @ApiProperty({
+        required: false,
+        description:
+            'How many agents have this skill turned on. Only the workspace list fills it.',
+        example: 2,
+    })
+    @Expose()
+    chatbotCount?: number;
 }

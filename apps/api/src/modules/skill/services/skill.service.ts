@@ -379,8 +379,18 @@ export class SkillService {
         return `${base}-${Date.now()}`;
     }
 
-    // `language` translates builtin templates for the app's reader.
-    mapList(skills: SkillEntity[], language?: string): SkillListResponseDto[] {
+    /** How many live agents have each skill turned on. */
+    countChatbotsBySkills(skillIds: string[]): Promise<Map<string, number>> {
+        return this.chatbotSkillRepository.countChatbotsBySkills(skillIds);
+    }
+
+    // `language` translates builtin templates for the app's reader. With
+    // `chatbotCounts`, each skill says how many agents use it (0 when none).
+    mapList(
+        skills: SkillEntity[],
+        language?: string,
+        chatbotCounts?: Map<string, number>
+    ): SkillListResponseDto[] {
         return skills.map(skill => {
             const obj = wrap(skill).toObject() as any;
             const localized = localizeBuiltinSkill(skill, language);
@@ -395,6 +405,9 @@ export class SkillService {
                     isBuiltin: !skill.workspace,
                     workspaceId: obj.workspace?.id,
                     workspaceName: obj.workspace?.name,
+                    chatbotCount: chatbotCounts
+                        ? (chatbotCounts.get(skill.id) ?? 0)
+                        : undefined,
                 },
                 { excludeExtraneousValues: true }
             );

@@ -21,6 +21,8 @@ import { Outlet, useNavigate } from "react-router-dom";
 import { TOOL_CONSTANTS } from "../../../constants";
 import { ToolActions } from "./tool-actions";
 import { ToolAddMenu } from "./tool-add-menu";
+import { ToolCard } from "./tool-card";
+import { ToolReauthButton } from "./tool-reauth-button";
 import {
   useToolTableColumns,
   useToolTableFilters,
@@ -89,6 +91,7 @@ export const ToolsListTable = () => {
         isLoading={isLoading}
         queryObject={raw}
         navigateTo={(row) => `${row.original.id}`}
+        renderCard={(row) => <ToolCard tool={row.original} />}
         orderBy={[
           { key: "name", label: t("fields.name") },
           { key: "createdAt", label: t("fields.createdAt") },
@@ -154,7 +157,14 @@ const useColumns = () => {
       ...base,
       columnHelper.display({
         id: "actions",
-        cell: ({ row }) => <ToolActions item={row.original} />,
+        cell: ({ row }) => (
+          <div className="flex w-full items-center justify-end gap-x-1.5">
+            {row.original.status === "NEEDS_REAUTH" && (
+              <ToolReauthButton toolId={row.original.id} />
+            )}
+            <ToolActions item={row.original} />
+          </div>
+        ),
       }),
     ],
     [base],
