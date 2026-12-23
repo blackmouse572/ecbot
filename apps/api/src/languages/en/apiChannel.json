@@ -3,6 +3,8 @@
     "error": {
         "accountNotFound": "We couldn't find an API channel with that accountKey in this workspace.",
         "unprocessableMessage": "This message couldn't be processed. Check accountKey, senderId and text.",
-        "rateLimited": "Too many messages for this channel. Please slow down and retry shortly."
+        "rateLimited": "Too many messages for this channel. Please slow down and retry shortly.",
+        "secretRequired": "Send the channel's secret in the Authorization header: Bearer <secret>.",
+        "secretInvalid": "This accountKey and secret don't match. Check both, or rotate the channel's secret if you lost it."
     }
 }

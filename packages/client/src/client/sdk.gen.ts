@@ -6901,7 +6901,7 @@ export const clientCredentialClientControllerMeV1 = <ThrowOnError extends boolea
 /**
  * send an end-user message to an API channel chatbot
  *
- * Accepts the message for processing and returns immediately. The bot's reply is POSTed to the account's callback URL, signed with `x-eccho-signature` (HMAC-SHA256 over `<timestamp>.<body>`).
+ * Authenticate with the channel's own secret: `Authorization: Bearer <signingSecret>`. A workspace API key in `x-api-key` also works. Accepts the message for processing and returns immediately. The bot's reply is POSTed to the account's callback URL, signed with `x-eccho-signature` (HMAC-SHA256 over `<timestamp>.<body>`).
  */
 export const apiChannelClientControllerSendMessageV1 = <ThrowOnError extends boolean = false>(options: Options<ApiChannelClientControllerSendMessageV1Data, ThrowOnError>): RequestResult<ApiChannelClientControllerSendMessageV1Responses, ApiChannelClientControllerSendMessageV1Errors, ThrowOnError> => (options.client ?? client).post<ApiChannelClientControllerSendMessageV1Responses, ApiChannelClientControllerSendMessageV1Errors, ThrowOnError>({
     responseType: 'json',

@@ -3,6 +3,8 @@
     "error": {
         "accountNotFound": "Không tìm thấy API channel với accountKey này trong workspace.",
         "unprocessableMessage": "Không xử lý được tin nhắn này. Hãy kiểm tra accountKey, senderId và text.",
-        "rateLimited": "Gửi quá nhiều tin nhắn cho kênh này. Vui lòng chậm lại và thử lại sau."
+        "rateLimited": "Gửi quá nhiều tin nhắn cho kênh này. Vui lòng chậm lại và thử lại sau.",
+        "secretRequired": "Hãy gửi secret của kênh trong header Authorization: Bearer <secret>.",
+        "secretInvalid": "accountKey và secret không khớp. Hãy kiểm tra lại cả hai, hoặc tạo secret mới cho kênh nếu bạn làm mất."
     }
 }

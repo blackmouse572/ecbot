@@ -32,5 +32,6 @@ Engine decisions live here. Decisions about the hosted product (billing, hosting
 | 0024 | Open core: eccho-ee pins this repo as `core`                                                          | eccho-ee |
 | 0025 | Production on Cloud Run, Neon and Upstash                                                             | eccho-ee |
 | 0026 | PostHog for product analytics, in the overlay only                                                    | eccho-ee |
+| 0027 | [The API channel authenticates with its own secret](./0027-api-channel-own-secret.md)                 | here     |
 
 0016 was eccho-ee's second 0006; 0008 and 0009 were `apps/api/docs/adr/` 0008 and 0009 (eccho-ee's 0008 and 0009, agent archetypes and templates, were replaced by 0017).

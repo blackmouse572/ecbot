@@ -14,7 +14,7 @@ export function ApiChannelSendMessageDoc(): MethodDecorator {
         Doc({
             summary: 'send an end-user message to an API channel chatbot',
             description:
-                "Accepts the message for processing and returns immediately. The bot's reply is POSTed to the account's callback URL, signed with `x-eccho-signature` (HMAC-SHA256 over `<timestamp>.<body>`).",
+                "Authenticate with the channel's own secret: `Authorization: Bearer <signingSecret>`. A workspace API key in `x-api-key` also works. Accepts the message for processing and returns immediately. The bot's reply is POSTed to the account's callback URL, signed with `x-eccho-signature` (HMAC-SHA256 over `<timestamp>.<body>`).",
         }),
         DocRequest({
             dto: ApiChannelSendMessageRequestDto,

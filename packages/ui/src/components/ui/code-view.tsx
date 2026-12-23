@@ -1,5 +1,11 @@
 import { clx } from "@medusajs/ui";
-import { type ComponentProps, type FC, useMemo } from "react";
+import {
+  type ComponentProps,
+  type FC,
+  Fragment,
+  type ReactNode,
+  useMemo,
+} from "react";
 import { type CodeLanguage, codeHighlighter } from "./code-highlighter";
 import { codeTokenClass } from "./code-token-class";
 
@@ -8,6 +14,23 @@ export type { CodeLanguage } from "./code-highlighter";
 type CodeViewProps = Omit<ComponentProps<"pre">, "children"> & {
   code: string;
   lang: CodeLanguage;
+  /** Text to stand out in the code: a secret, or a placeholder to replace. */
+  mark?: string;
+};
+
+/** The token's text, with every `mark` in it highlighted. */
+const withMark = (value: string, mark: string | undefined): ReactNode => {
+  if (!mark || !value.includes(mark)) return value;
+  return value.split(mark).map((part, i) => (
+    <Fragment key={i}>
+      {i > 0 && (
+        <mark className="bg-ui-tag-orange-bg text-ui-tag-orange-text rounded px-0.5 font-medium">
+          {mark}
+        </mark>
+      )}
+      {part}
+    </Fragment>
+  ));
 };
 
 /**
@@ -17,6 +40,7 @@ type CodeViewProps = Omit<ComponentProps<"pre">, "children"> & {
 export const CodeView: FC<CodeViewProps> = ({
   code,
   lang,
+  mark,
   className,
   ...props
 }) => {
@@ -38,10 +62,10 @@ export const CodeView: FC<CodeViewProps> = ({
         {tokens.map((token, i) =>
           token.className ? (
             <span key={i} className={codeTokenClass[token.className]}>
-              {token.value}
+              {withMark(token.value, mark)}
             </span>
           ) : (
-            token.value
+            withMark(token.value, mark)
           ),
         )}
       </code>

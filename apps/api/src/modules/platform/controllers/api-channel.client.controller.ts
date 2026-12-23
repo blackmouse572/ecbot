@@ -2,7 +2,6 @@ import { Response } from '@app/common/response/decorators/response.decorator';
 import { IResponse } from '@app/common/response/interfaces/response.interface';
 import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
 import { AccountService } from '@app/modules/account/services/account.service';
-import { ClientCredentialProtected } from '@app/modules/client-credential/decorators/client-credential.decorator';
 import { WorkspacePayload } from '@app/modules/workspace/decorators/workspace.decorator';
 import { WorkspaceEntity } from '@app/modules/workspace/repository/entities/workspace.entity';
 import {
@@ -13,26 +12,29 @@ import {
     Logger,
     NotFoundException,
     Post,
+    UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { PlatformAdapterRegistry } from '../services/platform-adapter.registry';
 import { ChannelRateLimitService } from '../services/channel-rate-limit.service';
 import { InboundInboxService } from '../services/inbound-inbox.service';
+import { ApiChannelGuard } from '../guards/api-channel.guard';
 import { ApiChannelSendMessageRequestDto } from '../dtos/request/api-channel.send-message.request.dto';
 import { ApiChannelSendMessageResponseDto } from '../dtos/response/api-channel.send-message.response.dto';
 import { ApiChannelSendMessageDoc } from '../docs/api-channel.client.doc';
 import { ENUM_API_CHANNEL_STATUS_CODE_ERROR } from '../enums/api-channel.status-code.enum';
 
-/** Per-credential ceiling. Generous for a chat integration, ruinous for a loop. */
+/** Per-channel ceiling. Generous for a chat integration, ruinous for a loop. */
 const RATE_LIMIT_PER_MINUTE = 120;
 const RATE_LIMIT_WINDOW_SECONDS = 60;
 
 /**
  * Inbound entry point for the API channel.
  *
- * Lives on `/client` (ADR-0012): the caller authenticates with a workspace-owned
- * ClientCredential and the tenant comes from that credential, never from the
- * URL — so an `accountKey` naming another workspace's account simply isn't found.
+ * Lives on `/client`: the caller authenticates with the channel's own secret,
+ * or with a workspace ClientCredential (ADR-0027). The tenant comes from
+ * whichever it sent, never from the URL — so with a ClientCredential, an
+ * `accountKey` naming another workspace's account simply isn't found.
  * The reply is not returned here; it is POSTed to the account's callback URL
  * once the chatbot has generated it.
  */
@@ -50,7 +52,7 @@ export class ApiChannelClientController {
 
     @ApiChannelSendMessageDoc()
     @Response('apiChannel.sendMessage')
-    @ClientCredentialProtected()
+    @UseGuards(ApiChannelGuard)
     @Post('/messages')
     async sendMessage(
         @WorkspacePayload() workspace: WorkspaceEntity,

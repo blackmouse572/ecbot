@@ -155,18 +155,17 @@ it shows how the registry is consumed: `registry.get(account.type).sendMessage(.
 
 Two channels have no external platform behind them, so parts of the contract
 are inert by design, and they authenticate differently on purpose: the **API
-channel** is a third party's server holding a workspace-scoped
-`ClientCredential` (hash-only secret shown once at create/rotate, revoke =
-soft-delete) on the `/client` prefix; the **website widget** is a public
+channel** is a third party's server holding the channel's own signing secret
+(shown once at create/rotate, ADR-0027) on the `/client` prefix; the **website widget** is a public
 surface (`/public/widget/:key`, the key is `account.externalId` and ships in
 the embed snippet) whose domain allowlist is enforced by the Worker's CSP
 `frame-ancestors`, with Turnstile plus a per-visitor Redis budget for abuse
 control. Keep the two contracts distinct.
 
 - **API channel** (`ENUM_ACCOUNT_TYPE.API_CHANNEL`, slug `api`). Inbound is
-  `POST /v1/client/channels/api/messages`, authenticated by `ClientCredentialGuard`
-  (`x-api-key: key:secret`); the workspace comes from the credential, never the
-  URL. Outbound POSTs the reply to `account.config.callbackUrl`, HMAC-signed
+  `POST /v1/client/channels/api/messages`, authenticated by `ApiChannelGuard`
+  (`Authorization: Bearer <signingSecret>`, or a workspace `ClientCredential` in
+  `x-api-key`); the workspace comes from whichever was sent, never the URL. Outbound POSTs the reply to `account.config.callbackUrl`, HMAC-signed
   with `x-eccho-signature`, retried through `API_CHANNEL_CALLBACK_QUEUE`.
 
 - **Website widget** (`ENUM_ACCOUNT_TYPE.WEBSITE_WIDGET`, slug `website`).
@@ -211,7 +210,7 @@ Then add the class to `PLATFORM_ADAPTERS` in `constants/platform-adapters.consta
 | Telegram              | `x-telegram-bot-api-secret-token`                  | shared secret, compared timing-safe                       | no                    | `https://api.telegram.org/bot<token>/sendMessage`                                                                   |
 | WeChat OA             | `msg_signature` query                              | `SHA1(sorted token, timestamp, nonce, Encrypt)`, AES body | yes (`echostr`)       | `https://api.weixin.qq.com/cgi-bin/message/custom/send`                                                             |
 | KakaoTalk Channel     | — (secret in the skill URL path)                   | secret compared timing-safe                               | no                    | the request's one-use `callbackUrl` (5 min)                                                                         |
-| API channel           | — (`ClientCredentialGuard` on `/client`)           | n/a — `verifySignature` returns false                     | no                    | the account's own `config.callbackUrl`                                                                              |
+| API channel           | — (`ApiChannelGuard` on `/client`)                 | n/a — `verifySignature` returns false                     | no                    | the account's own `config.callbackUrl`                                                                              |
 | Website widget        | — (widget key + Turnstile on `/public`)            | n/a — `verifySignature` returns false                     | no                    | none; delivery is the visitor's poll                                                                                |
 
 ## What's intentionally out of scope for adapters
