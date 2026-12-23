@@ -214,6 +214,13 @@ function getRouteMaps(): RouteObject[] {
                       handle: { hideTabBar: true },
                       ErrorBoundary: ErrorBoundary,
                       lazy: () => import("./conversations/conversation-detail"),
+                      children: [
+                        {
+                          // Dạy bot: this chat's questions, to answer.
+                          path: ROUTES.KnowledgeGaps,
+                          lazy: () => import("./dashboard/knowledge-gaps"),
+                        },
+                      ],
                     },
                   ],
                 },

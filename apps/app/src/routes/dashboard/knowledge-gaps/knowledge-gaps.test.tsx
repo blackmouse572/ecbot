@@ -2,7 +2,7 @@ import "@/i18n";
 import { Form } from "@repo/ui/common-components";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({
@@ -11,6 +11,7 @@ const api = vi.hoisted(() => ({
   dismissed: [] as string[],
   failWith: null as unknown,
   handleSuccess: vi.fn(),
+  conversation: "none" as string | undefined,
 }));
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
 
@@ -20,16 +21,19 @@ vi.mock("@medusajs/ui", async () => ({
 }));
 
 vi.mock("@/hooks/api/knowledge-gaps", () => ({
-  useKnowledgeGaps: () => ({
-    // The list refetches after each answer: handled questions leave it.
-    data: api.gaps.filter(
-      (gap) =>
-        !api.answered.some((a) => a.gap === gap.id) &&
-        !api.dismissed.includes(gap.id),
-    ),
-    isLoading: false,
-    isError: false,
-  }),
+  useKnowledgeGaps: (conversation?: string) => {
+    api.conversation = conversation;
+    return {
+      // The list refetches after each answer: handled questions leave it.
+      data: api.gaps.filter(
+        (gap) =>
+          !api.answered.some((a) => a.gap === gap.id) &&
+          !api.dismissed.includes(gap.id),
+      ),
+      isLoading: false,
+      isError: false,
+    };
+  },
   useAnswerKnowledgeGap: () => ({
     mutateAsync: async (input: { gap: string; answer?: string }) => {
       if (api.failWith) throw api.failWith;
@@ -94,6 +98,25 @@ const answer = (text: string) =>
   });
 
 describe("KnowledgeGaps (Bổ sung kiến thức)", () => {
+  it("asks every open question from Hôm nay, and only the chat's from a chat", () => {
+    renderForm();
+    expect(api.conversation).toBeUndefined();
+
+    render(
+      <MemoryRouter
+        initialEntries={["/ws/conversations/conv-1/knowledge-gaps"]}
+      >
+        <Routes>
+          <Route
+            path="/:workspaceSlug/conversations/:id/knowledge-gaps"
+            element={<KnowledgeGaps />}
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(api.conversation).toBe("conv-1");
+  });
+
   beforeEach(() => {
     api.gaps = [
       { id: "g1", question: "Shop có giao ra Phú Quốc không?" },

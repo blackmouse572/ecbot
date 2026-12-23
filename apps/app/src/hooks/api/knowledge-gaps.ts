@@ -18,18 +18,24 @@ export const knowledgeGapQueryKeys = queryKeysFactory(KNOWLEDGE_GAP_QUERY_KEY);
 /** The most a person works through in one sitting; the API caps a page at 100. */
 const KNOWLEDGE_GAP_PAGE_SIZE = 100;
 
-/** Questions the bot could not answer, most asked first. */
-export const useKnowledgeGaps = () => {
+/**
+ * Questions the bot could not answer, most asked first. With a conversation,
+ * only the ones that chat asked (Hội thoại's Dạy bot card).
+ */
+export const useKnowledgeGaps = (
+  conversation?: string,
+  options?: { enabled?: boolean },
+) => {
   const { workspace } = useWorkspace();
   const slug = workspace?.slug;
 
   return useQuery({
-    queryKey: knowledgeGapQueryKeys.list({ workspace: slug }),
-    enabled: !!slug,
+    queryKey: knowledgeGapQueryKeys.list({ workspace: slug, conversation }),
+    enabled: !!slug && options?.enabled !== false,
     queryFn: () =>
       knowledgeGapWorkspaceControllerListV1({
         path: { workspace: slug! },
-        query: { page: 1, perPage: KNOWLEDGE_GAP_PAGE_SIZE },
+        query: { page: 1, perPage: KNOWLEDGE_GAP_PAGE_SIZE, conversation },
       }).then(
         // SAFETY: the paged envelope is untyped in the generated client; the
         // API serializes each row with KnowledgeGapResponseDto.

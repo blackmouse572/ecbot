@@ -2844,6 +2844,10 @@
       "waiting_one": "Not answered: {{count}} message waiting {{duration}}",
       "waiting_other": "Not answered: {{count}} messages waiting {{duration}}"
     },
+    "teachBot": {
+      "title": "The bot couldn't answer",
+      "action": "Teach the bot"
+    },
     "detail": {
       "empty": {
         "title": "Select a conversation",

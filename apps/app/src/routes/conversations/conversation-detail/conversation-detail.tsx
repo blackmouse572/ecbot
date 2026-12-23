@@ -1,7 +1,7 @@
-import { toast } from "@medusajs/ui";
+import { clx, toast } from "@medusajs/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
 import { listSearch } from "../conversation-list/conversation-list-filters";
 import {
   useConversation,
@@ -33,6 +33,7 @@ import { resolveState } from "../components/status-pill";
 import { ConversationHeader } from "./conversation-header";
 import { MessageComposer } from "./message-composer";
 import { MessageList } from "./message-list";
+import { PinnedOrder } from "./pinned-order";
 import type { ReplyTarget } from "./reply-bar";
 import {
   REACTION_WINDOW_MS,
@@ -333,6 +334,7 @@ export function ConversationDetail() {
             : undefined
         }
       />
+      {isMobile && customerId && <PinnedOrder customerId={customerId} />}
       <MessageComposer
         isSending={send.isPending}
         onSubmit={onSend}
@@ -342,6 +344,8 @@ export function ConversationDetail() {
         replyTo={replyTarget}
         onCancelReply={() => setReplyToId(undefined)}
       />
+      {/* Child routes: Dạy bot's Bổ sung kiến thức form, as a modal. */}
+      <Outlet />
     </>
   );
 
@@ -391,6 +395,11 @@ export function ConversationDetail() {
     );
   }
 
+  // Desktop: the chat and the customer column are two white sheets on the
+  // grey ground (Doop 03d), split by a gap rather than a line.
+  const sheet =
+    "bg-ui-bg-base shadow-elevation-card-rest flex h-full min-w-0 flex-col overflow-hidden rounded-lg";
+
   return (
     <div className="flex flex-1 overflow-hidden">
       {sidebarOpen ? (
@@ -402,11 +411,12 @@ export function ConversationDetail() {
           className="isolate"
         >
           <ResizablePanel id="thread" order={1} defaultSize={72} minSize={45}>
-            <div className="flex h-full min-w-0 flex-col overflow-hidden">
-              {threadInner}
-            </div>
+            <div className={sheet}>{threadInner}</div>
           </ResizablePanel>
-          <ResizableHandle withHandle />
+          <ResizableHandle
+            withHandle
+            className="w-2 bg-transparent hover:bg-transparent data-[resize-handle-state=drag]:bg-transparent"
+          />
           <ResizablePanel
             id="customer"
             order={2}
@@ -414,15 +424,13 @@ export function ConversationDetail() {
             minSize={20}
             maxSize={45}
           >
-            {sidebar}
+            <div className={sheet}>{sidebar}</div>
           </ResizablePanel>
         </ResizablePanelGroup>
       ) : (
         // Collapsed: thread fills the space beside the thin customer rail.
         <>
-          <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-            {threadInner}
-          </div>
+          <div className={clx(sheet, "flex-1")}>{threadInner}</div>
           {sidebar}
         </>
       )}

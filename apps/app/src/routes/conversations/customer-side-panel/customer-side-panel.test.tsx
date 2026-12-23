@@ -48,9 +48,9 @@ vi.mock("@/hooks/api/feature-flags", () => ({
 vi.mock("./components/purchases-section", () => ({
   PurchasesSection: () => "purchases-section",
 }));
-const pendingPurchases = vi.hoisted(() => ({ count: 0 }));
-vi.mock("@/hooks/api/orders", () => ({
-  useOrders: () => pendingPurchases,
+// Đơn chờ chốt has its own test (components/pending-orders-section).
+vi.mock("./components/pending-orders-section", () => ({
+  PendingOrdersSection: () => "pending-orders-section",
 }));
 
 vi.mock("@/hooks/api/customers", () => ({
@@ -257,8 +257,7 @@ describe("CustomerSidePanel", () => {
     expect(await screen.findByText("purchases-section")).toBeInTheDocument();
   });
 
-  it("opens Lần mua with a count while a maybe purchase waits", async () => {
-    pendingPurchases.count = 1;
+  it("puts the orders waiting for staff on top, above Thông tin", async () => {
     useCustomerMock.mockReturnValue({
       customer: customerFixture,
       isLoading: false,
@@ -271,11 +270,19 @@ describe("CustomerSidePanel", () => {
       wrapper: Providers,
     });
 
+    const orders = await screen.findByText("pending-orders-section");
+    const details = screen.getByRole("heading", {
+      name: "conversations.customer.panel.details",
+    });
     expect(
-      await screen.findByRole("button", { name: "purchases.title 1" }),
+      orders.compareDocumentPosition(details) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    // Lần mua stays folded: nothing waits there any more.
+    expect(
+      screen.getByRole("button", { name: "purchases.title" }),
     ).toBeInTheDocument();
-    expect(await screen.findByText("purchases-section")).toBeInTheDocument();
-    pendingPurchases.count = 0;
+    expect(screen.queryByText("purchases-section")).not.toBeInTheDocument();
   });
 
   it("shows the customer's details as text, with the form one click away", async () => {
@@ -399,7 +406,7 @@ describe("CustomerSidePanel", () => {
     expect(screen.getByText("followups-section")).toBeInTheDocument();
   });
 
-  it("keeps a folded reminder folded when a maybe purchase turns up", async () => {
+  it("keeps a folded reminder folded when another one turns up", async () => {
     useCustomerMock.mockReturnValue({
       customer: customerFixture,
       isLoading: false,
@@ -423,37 +430,17 @@ describe("CustomerSidePanel", () => {
     );
     expect(screen.queryByText("followups-section")).not.toBeInTheDocument();
 
-    pendingPurchases.count = 1;
+    useConversationFollowupsMock.mockReturnValue({
+      followups: [{ followupId: "f-1" }, { followupId: "f-2" }],
+    } as unknown as UseConversationFollowupsReturn);
     rerender(<CustomerSidePanel customerId="cust-1" conversationId="conv-1" />);
 
-    expect(await screen.findByText("purchases-section")).toBeInTheDocument();
+    expect(
+      await screen.findByRole("button", {
+        name: "conversations.customer.panel.followups.title 2",
+      }),
+    ).toBeInTheDocument();
     expect(screen.queryByText("followups-section")).not.toBeInTheDocument();
-    pendingPurchases.count = 0;
-  });
-
-  it("folds Lần mua that was remembered open while a maybe purchase waits", async () => {
-    localStorage.setItem(
-      "conversations.customerPanel.openSections",
-      JSON.stringify(["purchases"]),
-    );
-    pendingPurchases.count = 1;
-    useCustomerMock.mockReturnValue({
-      customer: customerFixture,
-      isLoading: false,
-    } as unknown as UseCustomerReturn);
-    useContactPointsMock.mockReturnValue({
-      contactPoints: [],
-    } as unknown as UseContactPointsReturn);
-
-    const user = userEvent.setup();
-    render(<CustomerSidePanel customerId="cust-1" conversationId="conv-1" />, {
-      wrapper: Providers,
-    });
-    expect(await screen.findByText("purchases-section")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "purchases.title 1" }));
-
-    expect(screen.queryByText("purchases-section")).not.toBeInTheDocument();
-    pendingPurchases.count = 0;
   });
 
   it("opens reminders when the operator asks to see one", () => {

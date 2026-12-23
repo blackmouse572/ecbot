@@ -4,12 +4,14 @@ import { Text } from "@medusajs/ui";
 import { FormSkeleton } from "@repo/ui/common-components";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useParams } from "react-router-dom";
 import { KnowledgeGapStep } from "./components/knowledge-gap-step";
 
 /**
  * "Bổ sung kiến thức", opened from "Cần bạn xử lý": the questions the bot
  * could not answer, one at a time, most asked first. Each answer joins the
- * agent's "Câu hỏi thường gặp" knowledge item.
+ * agent's "Câu hỏi thường gặp" knowledge item. Opened from a chat's Dạy bot
+ * card, it asks only that chat's questions.
  */
 export function KnowledgeGaps() {
   const { t } = useTranslation();
@@ -27,7 +29,9 @@ export function KnowledgeGaps() {
 function KnowledgeGapSteps() {
   const { t } = useTranslation();
   const { handleSuccess } = useRouteModal();
-  const { data, isLoading, isError } = useKnowledgeGaps();
+  // Under a conversation route, `id` is the chat the questions came from.
+  const { id: conversationId } = useParams();
+  const { data, isLoading, isError } = useKnowledgeGaps(conversationId);
   // Handled in this sitting, so the counter stays "Câu 2 / 4" while the
   // list refetches without them.
   const [handled, setHandled] = useState<string[]>([]);

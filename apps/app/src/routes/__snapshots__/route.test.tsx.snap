@@ -17,7 +17,7 @@ exports[`route map — public table > matches the path list captured from main b
   "/:workspaceSlug/chatbot/:id/edit/:section?",
   "/:workspaceSlug/chatbot/create",
   "/:workspaceSlug/conversations",
-  "/:workspaceSlug/conversations/:id",
+  "/:workspaceSlug/conversations/:id/knowledge-gaps",
   "/:workspaceSlug/customer-tags",
   "/:workspaceSlug/customers",
   "/:workspaceSlug/customers/:customerId",

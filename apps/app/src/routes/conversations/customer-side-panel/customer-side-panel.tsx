@@ -1,7 +1,6 @@
 import { useContactPointsByCustomer } from "@/hooks/api/contact-points";
 import { useCustomer } from "@/hooks/api/customers";
 import { useConversationFollowups } from "@/hooks/api/followups";
-import { useOrders } from "@/hooks/api/orders";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
 import { ContactPointsList } from "./components/contact-points-list";
@@ -16,6 +15,7 @@ import { FollowupsSection } from "./components/followups-section";
 import { MarketingSection } from "./components/marketing-section";
 import { MergeNotice } from "./components/merge-notice";
 import { NoCustomerSection } from "./components/no-customer-section";
+import { PendingOrdersSection } from "./components/pending-orders-section";
 import { PurchasesSection } from "./components/purchases-section";
 import { SavedFieldsSection } from "./components/saved-fields-section";
 import { TagsSection } from "./components/tags-section";
@@ -88,30 +88,19 @@ export function CustomerSidePanel({
   const { followups } = useConversationFollowups(conversationId ?? "");
   const pendingFollowups = conversationId ? followups.length : 0;
 
-  // Purchases Ecbot is unsure of wait on the Lần mua section.
-  const showPurchases = !!customerId;
-  const { count: pendingPurchases } = useOrders(
-    workspaceSlug,
-    { customer: customerId ?? "", status: "PENDING" },
-    { enabled: showPurchases },
-  );
-
-  // Pending reminders, or one the operator asked to see, and purchases to
-  // confirm open their section for this visit only. They are added on top
-  // of the remembered sections and never stored, so the remembered choice
-  // stays as the operator left it.
+  // Pending reminders, or one the operator asked to see, open their section
+  // for this visit only. It is added on top of the remembered sections and
+  // never stored, so the remembered choice stays as the operator left it.
   const showFollowups = pendingFollowups > 0 || !!focusFollowup;
-  const purchasesWaiting = showPurchases && pendingPurchases > 0;
   // Sections the operator folded stay folded for the rest of the visit,
   // whatever else starts or stops waiting meanwhile.
   const [folded, setFolded] = useState<string[]>([]);
   useEffect(() => {
     setFolded([]);
   }, [conversationId, focusFollowup]);
-  const autoOpen = [
-    ...(showFollowups ? ["followups"] : []),
-    ...(purchasesWaiting ? ["purchases"] : []),
-  ].filter((section) => !folded.includes(section));
+  const autoOpen = (showFollowups ? ["followups"] : []).filter(
+    (section) => !folded.includes(section),
+  );
 
   const autoOpened = autoOpen.filter(
     (section) => !openSections.includes(section),
@@ -136,7 +125,8 @@ export function CustomerSidePanel({
 
   if (!isOpen) {
     return (
-      <aside className="border-ui-border-base bg-ui-bg-subtle flex w-10 shrink-0 flex-col items-center border-l py-3">
+      // Folded: a thin rail on the grey ground beside the chat sheet.
+      <aside className="flex w-10 shrink-0 flex-col items-center py-3">
         <IconButton
           size="small"
           variant="transparent"
@@ -152,8 +142,9 @@ export function CustomerSidePanel({
   return (
     <aside
       className={clx(
-        "bg-ui-bg-subtle flex w-full flex-col",
-        !inSheet && "border-ui-border-base h-full overflow-y-auto border-l",
+        "flex w-full flex-col",
+        // On desktop it fills its white sheet; the phone sheet keeps grey.
+        inSheet ? "bg-ui-bg-subtle" : "bg-ui-bg-base h-full overflow-y-auto",
       )}
     >
       <div className="border-ui-border-base border-b px-4 py-3 flex items-center justify-between">
@@ -218,6 +209,7 @@ export function CustomerSidePanel({
         </div>
       ) : (
         <>
+          <PendingOrdersSection customerId={customerId} />
           <div className="flex flex-col gap-y-2.5 px-4 py-4">
             <MergeNotice customerId={customerId} />
             <div className="flex items-center justify-between gap-x-2">
@@ -331,20 +323,8 @@ export function CustomerSidePanel({
               highlight={focusFollowup}
             />
           </FoldedSection>
-          {showPurchases && customerId && (
-            <FoldedSection
-              value="purchases"
-              title={
-                <span className="flex items-center gap-x-2">
-                  {t("purchases.title")}{" "}
-                  {pendingPurchases > 0 && (
-                    <Badge size="2xsmall" color="orange" rounded="full">
-                      {pendingPurchases}
-                    </Badge>
-                  )}
-                </span>
-              }
-            >
+          {customerId && (
+            <FoldedSection value="purchases" title={t("purchases.title")}>
               <PurchasesSection customerId={customerId} />
             </FoldedSection>
           )}
