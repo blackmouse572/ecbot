@@ -1,4 +1,4 @@
-import { CommandBar, Table, clx } from "@medusajs/ui";
+import { Table, clx } from "@medusajs/ui";
 import { NoResults } from "@repo/ui/common-components";
 import {
   type ColumnDef,
@@ -9,7 +9,6 @@ import {
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { PHONE_QUERY } from "../constants";
 import {
-  type ComponentPropsWithoutRef,
   Fragment,
   type ReactNode,
   type UIEvent,
@@ -17,17 +16,12 @@ import {
   useRef,
   useState,
 } from "react";
-import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-
-type BulkCommand = {
-  label: string;
-  shortcut: string;
-  action: (selection: Record<string, boolean>) => Promise<void>;
-  /** Shown but not usable, with `title` saying why. */
-  disabled?: boolean;
-  title?: string;
-};
+import {
+  type BulkCommand,
+  DataTableCommandBar,
+} from "./data-table-command-bar";
+import { DataTablePagination } from "./data-table-pagination";
 
 export interface DataTableRootProps<TData> {
   /**
@@ -108,7 +102,6 @@ export const DataTableRoot = <TData,>({
   renderCard,
   renderGroupHeader,
 }: DataTableRootProps<TData>) => {
-  const { t } = useTranslation();
   const isPhone = useMediaQuery(PHONE_QUERY);
   const showCards = !!renderCard && isPhone;
   const [showStickyBorder, setShowStickyBorder] = useState(false);
@@ -119,7 +112,6 @@ export const DataTableRoot = <TData,>({
   const hasActions = columns.find((c) => c.id === "actions");
   const hasCommandBar = commands && commands.length > 0;
 
-  const rowSelection = table.getState().rowSelection;
   const { pageIndex, pageSize } = table.getState().pagination;
 
   const colCount = columns.length - (hasSelect ? 1 : 0) - (hasActions ? 1 : 0);
@@ -133,12 +125,6 @@ export const DataTableRoot = <TData,>({
     } else {
       setShowStickyBorder(false);
     }
-  };
-
-  const handleAction = async (action: BulkCommand["action"]) => {
-    await action(rowSelection).then(() => {
-      table.resetRowSelection();
-    });
   };
 
   useEffect(() => {
@@ -376,7 +362,7 @@ export const DataTableRoot = <TData,>({
       </div>
       {pagination && (
         <div className={clx({ "border-t": layout === "fill" })}>
-          <Pagination
+          <DataTablePagination
             canNextPage={table.getCanNextPage()}
             canPreviousPage={table.getCanPreviousPage()}
             nextPage={table.nextPage}
@@ -389,69 +375,8 @@ export const DataTableRoot = <TData,>({
         </div>
       )}
       {hasCommandBar && (
-        <CommandBar open={!!Object.keys(rowSelection).length}>
-          <CommandBar.Bar>
-            <CommandBar.Value>
-              {t("general.countSelected", {
-                count: Object.keys(rowSelection).length,
-              })}
-            </CommandBar.Value>
-            <CommandBar.Seperator />
-            {commands?.map((command, index) => {
-              return (
-                <Fragment key={index}>
-                  <CommandBar.Command
-                    label={command.label}
-                    shortcut={command.shortcut}
-                    // CommandBar only turns the shortcut off for `disabled`,
-                    // so the button stays focusable and shows its title.
-                    action={() =>
-                      command.disabled
-                        ? undefined
-                        : handleAction(command.action)
-                    }
-                    disabled={command.disabled}
-                    aria-disabled={command.disabled}
-                    title={command.title}
-                    className={clx(
-                      command.disabled &&
-                        "text-ui-contrast-fg-secondary hover:bg-ui-contrast-bg-base cursor-not-allowed",
-                    )}
-                  />
-                  {index < commands.length - 1 && <CommandBar.Seperator />}
-                </Fragment>
-              );
-            })}
-          </CommandBar.Bar>
-        </CommandBar>
+        <DataTableCommandBar table={table} commands={commands} />
       )}
     </div>
-  );
-};
-
-type PaginationProps = Omit<
-  ComponentPropsWithoutRef<typeof Table.Pagination>,
-  "translations"
->;
-
-const Pagination = (props: PaginationProps) => {
-  const { t } = useTranslation();
-
-  const translations = {
-    of: t("general.of"),
-    results: t("general.results"),
-    pages: t("general.pages"),
-    prev: t("general.prev"),
-    next: t("general.next"),
-  };
-
-  return (
-    <>
-      <Table.Pagination
-        className="flex-shrink-0 [&_p]:whitespace-nowrap max-sm:flex-col max-sm:items-start max-sm:gap-y-1"
-        {...props}
-        translations={translations}
-      />
-    </>
   );
 };

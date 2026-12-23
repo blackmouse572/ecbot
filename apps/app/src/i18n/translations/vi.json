@@ -1628,9 +1628,6 @@
           "inactive": "Không hoạt động",
           "archived": "Đã lưu trữ"
         },
-        "channels": "Kênh",
-        "conversations7d": "Hội thoại 7 ngày",
-        "accountCount_other": "{{count}} tài khoản",
         "connectChannel": "Kết nối kênh để bật"
       },
       "filters": {
@@ -1655,7 +1652,15 @@
           "label": "Tìm kiếm",
           "placeholder": "Tìm kiếm theo tên hoặc người thêm..."
         }
-      }
+      },
+      "card": {
+        "conversations_other": "hội thoại trong 7 ngày",
+        "moreChannels": "+ {{count}} kênh",
+        "updatedAt": "Cập nhật {{date}}",
+        "createdAt": "Tạo {{date}}",
+        "select": "Chọn {{name}}"
+      },
+      "count_other": "{{count}} agent"
     },
     "edit": {
       "title": "Chỉnh sửa agent",
@@ -2453,7 +2458,8 @@
     "changeVsLastWeek": "{{value}} so với tuần trước",
     "changeVsPrevious": "{{value}} so với kỳ trước",
     "on": "Bật",
-    "off": "Tắt"
+    "off": "Tắt",
+    "selectMany": "Chọn nhiều"
   },
   "actions": {
     "edit": "Chỉnh sửa",
