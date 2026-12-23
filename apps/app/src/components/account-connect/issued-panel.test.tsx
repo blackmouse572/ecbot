@@ -41,31 +41,33 @@ describe("IssuedPanel", () => {
     expect(screen.getByText(/change data-color/)).toBeTruthy();
   });
 
-  it("still warns to keep API channel credentials safe", () => {
+  it("walks through using a new API channel: save, send, receive", () => {
     render(
       <IssuedPanel
-        issued={
-          { kind: "API_CHANNEL", accountKey: "ak", signingSecret: "s" } as never
-        }
+        issued={{
+          kind: "API_CHANNEL",
+          accountKey: "ak",
+          signingSecret: "s3cret",
+          callbackUrl: "https://partner.example.com/replies",
+        }}
         onDone={vi.fn()}
       />,
     );
-    expect(screen.getByText(/somewhere safe/)).toBeInTheDocument();
-  });
 
-  it("shows where to send API channel messages and which secret to send", () => {
-    render(
-      <IssuedPanel
-        issued={{ kind: "API_CHANNEL", accountKey: "ak", signingSecret: "s" }}
-        onDone={vi.fn()}
-      />,
-    );
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
     expect(
-      screen.getByDisplayValue(/\/api\/v1\/client\/channels\/api\/messages$/),
-    ).toBeInTheDocument();
-    expect(screen.getAllByText(/Authorization: Bearer <secret>/)).toHaveLength(
-      2,
-    );
+      screen.getByText("Copy it now. You won't see it again."),
+    ).toBeVisible();
+    expect(screen.getByDisplayValue("s3cret")).toBeVisible();
+    const command =
+      document.querySelector('pre[data-language="shell"]')?.textContent ?? "";
+    expect(command).toContain("/api/v1/client/channels/api/messages");
+    expect(command).toContain("Bearer s3cret");
+    expect(command).toContain('"accountKey": "ak"');
+    expect(screen.getByText("s3cret").tagName).toBe("MARK");
+    expect(
+      screen.getByText("https://partner.example.com/replies"),
+    ).toBeVisible();
   });
 
   it("says kênh, not channel, in Vietnamese", async () => {

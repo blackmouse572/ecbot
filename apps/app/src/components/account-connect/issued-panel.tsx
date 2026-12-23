@@ -1,8 +1,8 @@
 import { CopyField } from "@/routes/accounts/account-create/components/account-create-form/copy-field";
-import { apiChannelEndpoint } from "./api-channel-endpoint";
+import { ApiChannelSteps } from "./api-channel-steps";
 import { embedSnippet } from "./embed-snippet";
 import { KakaoOpenBuilderSteps } from "./kakao-open-builder-steps";
-import { Alert, Button, Heading, Label, Text } from "@medusajs/ui";
+import { Button, Heading, Label, Text } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
 import type { Issued } from "./issued";
 
@@ -25,39 +25,23 @@ export function IssuedPanel({
   return (
     <div className="flex w-full max-w-[720px] flex-col gap-y-6">
       <div>
-        <Heading>{t("accounts.create.provision.issuedTitle")}</Heading>
-        <Text size="small" className="text-ui-fg-subtle">
-          {/* A widget key sits in the page source, so there is nothing to
-              keep secret; only API channel credentials are shown once. */}
+        <Heading>
           {issued.kind === "API_CHANNEL"
-            ? t("accounts.create.provision.issuedDescription")
-            : issued.kind === "KAKAO_CHANNEL"
+            ? t("accounts.apiChannel.usage.readyTitle")
+            : t("accounts.create.provision.issuedTitle")}
+        </Heading>
+        {/* The API channel's steps below already say what to do. */}
+        {issued.kind !== "API_CHANNEL" && (
+          <Text size="small" className="text-ui-fg-subtle">
+            {issued.kind === "KAKAO_CHANNEL"
               ? t("accounts.kakao.issuedDescription")
               : t("accounts.create.provision.websiteWidget.issuedDescription")}
-        </Text>
+          </Text>
+        )}
       </div>
 
       {issued.kind === "API_CHANNEL" ? (
-        <>
-          <Alert variant="warning">
-            {t("accounts.create.provision.apiChannel.secretWarning")}
-          </Alert>
-          <CopyField
-            label={t("accounts.create.provision.apiChannel.endpointLabel")}
-            value={apiChannelEndpoint()}
-            hint={t("accounts.create.provision.apiChannel.endpointHint")}
-          />
-          <CopyField
-            label={t("accounts.create.provision.apiChannel.accountKeyLabel")}
-            value={issued.accountKey}
-            hint={t("accounts.create.provision.apiChannel.accountKeyHint")}
-          />
-          <CopyField
-            label={t("accounts.create.provision.apiChannel.secretLabel")}
-            value={issued.signingSecret}
-            hint={t("accounts.create.provision.apiChannel.secretHint")}
-          />
-        </>
+        <ApiChannelSteps issued={issued} />
       ) : issued.kind === "KAKAO_CHANNEL" ? (
         <>
           <CopyField

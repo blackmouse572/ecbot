@@ -887,7 +887,6 @@
         "cta": "Create channel",
         "nameLabel": "Name",
         "issuedTitle": "Channel created",
-        "issuedDescription": "Keep these values somewhere safe before you close this window.",
         "apiChannel": {
           "namePlaceholder": "e.g. Partner CRM",
           "title": "Connect an API channel",
@@ -899,9 +898,7 @@
           "endpointHint": "POST customer messages here with the header Authorization: Bearer <secret>. No API key needed.",
           "accountKeyLabel": "Account key",
           "accountKeyHint": "Send this as accountKey when you post a message.",
-          "secretLabel": "Signing secret",
-          "secretHint": "Send it as Authorization: Bearer <secret>, and use it to verify x-eccho-signature on replies.",
-          "secretWarning": "The signing secret is shown once and cannot be retrieved again. Copy it now. If you lose it, rotate for a new one."
+          "secretLabel": "Signing secret"
         },
         "websiteWidget": {
           "namePlaceholder": "e.g. Shop website",
@@ -1227,6 +1224,36 @@
         "hint": "Paste it into a skill of your bot in Kakao i Open Builder. Keep this URL private.",
         "copy": "Copy URL",
         "loadFailed": "Couldn't load the Skill URL. Please try again."
+      }
+    },
+    "apiChannel": {
+      "secretOnce": "Copy it now. You won't see it again.",
+      "usage": {
+        "readyTitle": "Your API channel is ready",
+        "saveTitle": "Save the secret",
+        "sendTitle": "Send a test message",
+        "sendHint": "The secret and account key are filled in. Paste this into a terminal, or send it to your developer.",
+        "receiveTitle": "Receive the reply",
+        "replyTarget": "Once the agent answers, Ecbot sends the reply to <url/>",
+        "agentNext": "No reply comes back until an agent is linked. Link one in the next step.",
+        "guide": "View guide",
+        "replaceSecret": "Replace <secret/> with the signing secret you saved.",
+        "lostSecret": "Lost it?",
+        "noAgent": "No reply comes back until an agent is linked.",
+        "linkAgent": "Link an agent",
+        "sampleMessage": "Do you deliver to Da Nang?",
+        "sampleReply": "Yes, we deliver to Da Nang in 2 days."
+      },
+      "rotate": {
+        "action": "Rotate secret",
+        "title": "Secret rotated",
+        "confirmTitle": "Rotate this secret?",
+        "confirmBody": "The current secret stops working right away. Your system can't send messages to this channel until it switches to the new one.",
+        "testLabel": "Send a test message with the new secret",
+        "saved": "I've saved this secret",
+        "savedRequired": "Copy the secret or tick the box above to close.",
+        "done": "Done",
+        "failed": "Rotating the secret failed."
       }
     }
   },

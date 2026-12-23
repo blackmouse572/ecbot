@@ -898,7 +898,6 @@
         "cta": "Tạo kênh",
         "nameLabel": "Tên",
         "issuedTitle": "Đã tạo kênh",
-        "issuedDescription": "Hãy lưu lại các giá trị này ở nơi an toàn trước khi đóng cửa sổ.",
         "apiChannel": {
           "namePlaceholder": "vd. Partner CRM",
           "title": "Kết nối API channel",
@@ -910,9 +909,7 @@
           "endpointHint": "POST tin nhắn của khách tới đây, kèm header Authorization: Bearer <secret>. Không cần API key.",
           "accountKeyLabel": "Account key",
           "accountKeyHint": "Gửi giá trị này dưới dạng accountKey khi gửi tin nhắn.",
-          "secretLabel": "Signing secret",
-          "secretHint": "Gửi trong header Authorization: Bearer <secret>, và dùng để xác thực x-eccho-signature của phản hồi.",
-          "secretWarning": "Signing secret chỉ hiển thị một lần và không thể lấy lại. Hãy sao chép ngay. Nếu mất, hãy xoay để tạo secret mới."
+          "secretLabel": "Signing secret"
         },
         "websiteWidget": {
           "namePlaceholder": "vd. Website cửa hàng",
@@ -1234,6 +1231,36 @@
         "hint": "Dán vào skill của bot trong Kakao i Open Builder. Giữ kín URL này.",
         "copy": "Sao chép URL",
         "loadFailed": "Chưa tải được Skill URL. Vui lòng thử lại."
+      }
+    },
+    "apiChannel": {
+      "secretOnce": "Hãy sao chép ngay. Bạn sẽ không xem lại được.",
+      "usage": {
+        "readyTitle": "Kênh API đã sẵn sàng",
+        "saveTitle": "Lưu secret",
+        "sendTitle": "Gửi tin nhắn thử",
+        "sendHint": "Secret và account key đã điền sẵn. Dán vào Terminal, hoặc gửi cho lập trình viên của bạn.",
+        "receiveTitle": "Nhận câu trả lời",
+        "replyTarget": "Agent trả lời xong, Ecbot gửi câu trả lời tới <url/>",
+        "agentNext": "Chưa có agent thì chưa có câu trả lời. Gắn agent ở bước tiếp theo.",
+        "guide": "Xem hướng dẫn",
+        "replaceSecret": "Thay <secret/> bằng signing secret bạn đã lưu.",
+        "lostSecret": "Mất secret?",
+        "noAgent": "Chưa có agent thì chưa có câu trả lời.",
+        "linkAgent": "Gắn agent",
+        "sampleMessage": "Shop có giao hàng tới Đà Nẵng không?",
+        "sampleReply": "Dạ có ạ, shop giao tới Đà Nẵng trong 2 ngày."
+      },
+      "rotate": {
+        "action": "Đổi secret",
+        "title": "Đã đổi secret",
+        "confirmTitle": "Đổi secret này?",
+        "confirmBody": "Secret hiện tại sẽ ngừng hoạt động ngay. Hệ thống của bạn không gửi được tin nhắn vào kênh này cho đến khi chuyển sang secret mới.",
+        "testLabel": "Gửi tin nhắn thử với secret mới",
+        "saved": "Tôi đã lưu secret này",
+        "savedRequired": "Sao chép secret hoặc đánh dấu ô ở trên để đóng.",
+        "done": "Xong",
+        "failed": "Đổi secret thất bại."
       }
     }
   },
