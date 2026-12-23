@@ -1202,6 +1202,7 @@
         "testLabel": "Gửi tin nhắn thử với secret mới",
         "saved": "Tôi đã lưu secret này",
         "savedRequired": "Sao chép secret hoặc đánh dấu ô ở trên để đóng.",
+        "done": "Xong",
         "failed": "Đổi secret thất bại."
       }
     }
