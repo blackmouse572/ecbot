@@ -3,6 +3,7 @@ import { useConversations } from "@/hooks/api/conversations";
 import { useCustomer } from "@/hooks/api/customers";
 import { useOrders } from "@/hooks/api/orders";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
+import { languageName } from "@/libs/language-name";
 import { ROUTES } from "@/routes/constants";
 import { ContactPointsList } from "@/routes/conversations/customer-side-panel/components/contact-points-list";
 import { ConversationsSection } from "@/routes/conversations/customer-side-panel/components/conversations-section";
@@ -14,7 +15,7 @@ import { PurchasesSection } from "@/routes/conversations/customer-side-panel/com
 import { SavedFieldsSection } from "@/routes/conversations/customer-side-panel/components/saved-fields-section";
 import { TagsSection } from "@/routes/conversations/customer-side-panel/components/tags-section";
 import { PencilSquare, Sparkles } from "@medusajs/icons";
-import { Button, Container, Heading, Tabs, Text } from "@medusajs/ui";
+import { Container, Heading, IconButton, Tabs, Text } from "@medusajs/ui";
 import { Can, useAbility } from "@repo/auth";
 import { TwoColumnPageSkeleton } from "@repo/ui/common-components";
 import { SingleColumnPage, TwoColumnPage } from "@repo/ui/layout";
@@ -35,7 +36,7 @@ const PANEL = "conversations.customer.panel";
  * who they are on the right, in the same blocks as the conversation panel.
  */
 export function CustomerDetail() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const ability = useAbility();
   const [tab, openTab] = useCustomerTab();
@@ -166,14 +167,14 @@ export function CustomerDetail() {
                 title={t(`${PANEL}.details`)}
                 action={
                   <Can I="update" a="CUSTOMER">
-                    <Button
+                    <IconButton
                       size="small"
-                      variant="secondary"
+                      variant="transparent"
                       onClick={() => setEditing(true)}
+                      aria-label={t("actions.edit")}
                     >
                       <PencilSquare />
-                      {t("actions.edit")}
-                    </Button>
+                    </IconButton>
                   </Can>
                 }
               >
@@ -192,7 +193,10 @@ export function CustomerDetail() {
                   />
                   <DetailRow
                     label={t(`${PANEL}.fields.language`)}
-                    value={customer.language}
+                    value={
+                      customer.language &&
+                      languageName(customer.language, i18n.language)
+                    }
                   />
                   <SavedFieldsSection fields={customer.metadata} />
                   <DetailRow

@@ -32,6 +32,7 @@ import { Badge, Heading, IconButton, Tooltip, clx } from "@medusajs/ui";
 import { Skeleton } from "@repo/ui/common-components";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { languageName } from "@/libs/language-name";
 import { Link } from "react-router-dom";
 
 // Which folded sections the operator keeps open, remembered per browser.
@@ -79,7 +80,7 @@ export function CustomerSidePanel({
   inSheet = false,
   onCustomerErased,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { workspaceSlug } = useWorkspaceParams();
   const { customer, isLoading } = useCustomer(customerId);
   const { contactPoints } = useContactPointsByCustomer(customerId);
@@ -239,7 +240,10 @@ export function CustomerSidePanel({
             />
             <DetailRow
               label={t("conversations.customer.panel.fields.language")}
-              value={customer?.language}
+              value={
+                customer?.language &&
+                languageName(customer.language, i18n.language)
+              }
             />
             <SavedFieldsSection fields={customer?.metadata} />
             <DetailRow

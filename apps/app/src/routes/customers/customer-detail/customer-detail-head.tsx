@@ -12,11 +12,11 @@ import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
 import { CustomerActions } from "@/routes/conversations/customer-side-panel/components/customer-actions";
 import { ChatBubble } from "@medusajs/icons";
-import { Button, Container, DropdownMenu, Heading, Text } from "@medusajs/ui";
+import { Button, Container, Heading, Text } from "@medusajs/ui";
 import { useAbility } from "@repo/auth";
 import type { FC, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { MoreSources } from "./components/more-sources";
 import { useCustomerDisplayName } from "./use-customer-display-name";
 
@@ -38,7 +38,6 @@ export const CustomerDetailHead: FC<Props> = ({
   children,
 }) => {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const { flags } = useFeatureFlags();
   const ability = useAbility();
   const { getFullDate } = useDate();
@@ -47,7 +46,7 @@ export const CustomerDetailHead: FC<Props> = ({
 
   const name = useCustomerDisplayName(customer.id);
   const channels = [...new Set(contactPoints.map((cp) => cp.platform))];
-  // Both actions need their permission; on a phone they fold into ⋯.
+  // Trò chuyện needs its permission.
   const latest = ability.can("read", "CONVERSATION") ? conversations[0] : null;
   const chatHref = latest
     ? `/${workspaceSlug}/${ROUTES.Conversations}/${latest.id}`
@@ -56,8 +55,10 @@ export const CustomerDetailHead: FC<Props> = ({
 
   return (
     <Container className="flex flex-col gap-y-4 px-6 pb-3 pt-4">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-x-3">
+      {/* One grid so Trò chuyện is one link: beside ⋯ on a computer, a wide
+          button under the name on a phone (Doop 04c), never inside ⋯. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+        <div className="col-start-1 row-start-1 flex min-w-0 items-center gap-x-3">
           <CustomerAvatar
             photo={contactPoints.find((cp) => cp.senderAvatar)?.senderAvatar}
             seed={customer.id}
@@ -114,38 +115,26 @@ export const CustomerDetailHead: FC<Props> = ({
             </Text>
           </div>
         </div>
-        <div className="flex shrink-0 items-center gap-x-2">
-          {chatHref && (
-            <Button
-              size="small"
-              variant="primary"
-              className="hidden sm:inline-flex"
-              asChild
-            >
-              <Link to={chatHref}>
-                <ChatBubble />
-                {t("customers.detail.openConversation")}
-              </Link>
-            </Button>
-          )}
-          {/* The ⋯ menu always comes last; on a phone it holds both actions. */}
+        {chatHref && (
+          <Button
+            size="small"
+            variant="primary"
+            className="col-span-full row-start-2 w-full sm:col-span-1 sm:col-start-2 sm:row-start-1 sm:w-fit"
+            asChild
+          >
+            <Link to={chatHref}>
+              <ChatBubble />
+              {t("customers.detail.openConversation")}
+            </Link>
+          </Button>
+        )}
+        {/* The ⋯ menu always comes last. */}
+        <div className="col-start-2 row-start-1 sm:col-start-3">
           <CustomerActions
             customerId={customer.id}
             customerName={customer.name}
             onErased={onErased}
-          >
-            {chatHref && (
-              <>
-                <DropdownMenu.Item
-                  className="sm:hidden"
-                  onClick={() => navigate(chatHref)}
-                >
-                  {t("customers.detail.openConversation")}
-                </DropdownMenu.Item>
-                <DropdownMenu.Separator className="sm:hidden" />
-              </>
-            )}
-          </CustomerActions>
+          />
         </div>
       </div>
       {children}

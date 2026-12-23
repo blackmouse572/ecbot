@@ -2990,13 +2990,11 @@
         },
         "tags": {
           "title": "Nhãn",
-          "empty": "Chưa có nhãn",
           "add": "Thêm nhãn",
           "searchPlaceholder": "Tìm nhãn…",
           "noResults": "Không tìm thấy nhãn",
           "create": "Tạo nhãn \"{{query}}\"",
           "remove": "Xóa",
-          "emptyHint": "Chọn nhãn bên dưới để phân nhóm khách hàng này.",
           "failed": "Không lưu được nhãn. Thử lại sau nhé."
         },
         "actions": {
@@ -3124,8 +3122,7 @@
         "open": "Thông tin khách",
         "facts": {
           "title": "Ghi nhớ",
-          "empty": "Chưa có điều thú vị nào về khách",
-          "emptyHint": "Agent sẽ ghi lại những điều đáng nhớ khi khách chia sẻ: sở thích, dị ứng, đi cùng ai, dịp đặc biệt.",
+          "emptyHint": "Agent sẽ ghi lại khi khách kể sở thích, dị ứng, dịp đặc biệt.",
           "loadFailed": "Không tải được ghi nhớ.",
           "kind": {
             "ALLERGY_DIET": "Dị ứng, ăn kiêng",
@@ -3318,11 +3315,10 @@
       "openConversation": "Trò chuyện",
       "profileSummary": "Tóm tắt từ AI",
       "stats": {
-        "spent": "Đã chi",
+        "purchases": "Mua hàng",
+        "notBought": "Chưa mua",
+        "boughtHint_other": "{{count}} đơn, gần nhất {{date}}",
         "lastActive": "Nhắn gần nhất",
-        "spentHint_other": "{{count}} đơn đã xác nhận",
-        "lastOrder": "Mua gần nhất",
-        "noOrders": "Chưa có đơn",
         "windowOpen": "Còn nhắn miễn phí {{time}}",
         "windowClosed": "Hết hạn nhắn miễn phí",
         "consent": "Nhận ưu đãi",
@@ -3349,10 +3345,8 @@
       },
       "activity": {
         "title": "Hoạt động",
+        "count_other": "{{count}} hoạt động",
         "filters": {
-          "all": "Tất cả",
-          "message": "Tin nhắn",
-          "order": "Đơn hàng",
           "marketing": "Tiếp thị"
         },
         "firstMessage": "Tin nhắn đầu tiên",

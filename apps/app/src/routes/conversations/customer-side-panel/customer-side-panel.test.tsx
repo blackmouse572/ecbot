@@ -119,7 +119,10 @@ vi.mock("./components/merge-notice", () => ({ MergeNotice: () => null }));
 
 // react-i18next — return the key as the translated string so we can assert on labels.
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string) => key,
+    i18n: { language: "en" },
+  }),
 }));
 
 // Medusa UI's toast posts to a portal that needs a root; stub to no-op.
@@ -303,6 +306,8 @@ describe("CustomerSidePanel", () => {
     expect(await screen.findByText("Alice Nguyen")).toBeInTheDocument();
     expect(screen.getByText("+84 909 111 222")).toBeInTheDocument();
     expect(screen.getByText("VIP customer")).toBeInTheDocument();
+    // The language by its name, never the code.
+    expect(screen.getByText("Vietnamese")).toBeInTheDocument();
     expect(screen.queryByDisplayValue("Alice Nguyen")).not.toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "actions.edit" }));

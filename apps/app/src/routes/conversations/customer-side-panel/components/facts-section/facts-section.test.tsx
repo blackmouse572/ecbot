@@ -138,11 +138,16 @@ describe("FactsSection", () => {
     expect(screen.queryByLabelText("Thêm ghi nhớ")).toBeNull();
   });
 
-  it("shows the empty hint with an add button", () => {
+  it("says in one line what lands here, with an add button", () => {
     api.facts = [];
     render(<FactsSection customerId="c1" />);
 
-    expect(screen.getByText(/Chưa có điều thú vị nào về khách/)).toBeTruthy();
+    expect(screen.queryByText(/Chưa có điều thú vị nào về khách/)).toBeNull();
+    expect(
+      screen.getByText(
+        "Agent sẽ ghi lại khi khách kể sở thích, dị ứng, dịp đặc biệt.",
+      ),
+    ).toBeTruthy();
     expect(screen.getByLabelText("Thêm ghi nhớ")).toBeTruthy();
   });
 

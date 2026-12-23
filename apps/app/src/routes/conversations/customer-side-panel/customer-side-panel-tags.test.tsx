@@ -108,7 +108,10 @@ vi.mock("./components/merge-notice", () => ({ MergeNotice: () => null }));
 Element.prototype.scrollIntoView = vi.fn();
 
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string) => key,
+    i18n: { language: "en" },
+  }),
 }));
 
 vi.mock("@medusajs/ui", async () => {
@@ -251,7 +254,7 @@ describe("CustomerSidePanel — tags section", () => {
     expect(screen.getAllByText("🔥").length).toBeGreaterThan(0);
   });
 
-  it("renders the empty-state copy when no tags are applied", () => {
+  it("shows only the add button when no tags are applied", () => {
     useTagAssignmentsMock.mockReturnValue({
       assignments: [],
     } as unknown as UseTagAssignmentsReturn);
@@ -265,10 +268,12 @@ describe("CustomerSidePanel — tags section", () => {
     });
 
     expect(
-      screen.getByText("conversations.customer.panel.tags.empty"),
-    ).toBeInTheDocument();
+      screen.queryByText("conversations.customer.panel.tags.empty"),
+    ).not.toBeInTheDocument();
     expect(
-      screen.getByText("conversations.customer.panel.tags.emptyHint"),
+      screen.getByRole("button", {
+        name: "conversations.customer.panel.tags.add",
+      }),
     ).toBeInTheDocument();
   });
 

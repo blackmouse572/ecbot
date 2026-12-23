@@ -11,8 +11,6 @@ import {
 import { XMarkMini } from "@medusajs/icons";
 import { isTempId } from "@/libs/optimistic";
 import { Badge, Text, toast } from "@medusajs/ui";
-import { NoRecords } from "@repo/ui/common-components";
-import { IconTag } from "@tabler/icons-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
@@ -61,14 +59,7 @@ export function TagsSection({ customerId }: { customerId: string }) {
         <Text size="small" className="text-ui-fg-error">
           {t("general.loadFailed")}
         </Text>
-      ) : assignments.length === 0 ? (
-        <NoRecords
-          size="small"
-          title={t("conversations.customer.panel.tags.empty")}
-          message={t("conversations.customer.panel.tags.emptyHint")}
-          icon={<IconTag />}
-        />
-      ) : (
+      ) : assignments.length === 0 ? null : (
         <ul className="flex flex-wrap items-center gap-1.5">
           <AnimatePresence initial={false}>
             {assignments.map((assignment) =>
