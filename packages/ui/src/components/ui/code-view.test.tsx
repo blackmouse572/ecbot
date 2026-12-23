@@ -23,6 +23,23 @@ describe("CodeView", () => {
     );
   });
 
+  it("highlights the marked text without changing the code", () => {
+    const code =
+      'curl https://lumi.vn \\\n  -H "Authorization: Bearer <SECRET>"';
+
+    render(
+      <CodeView
+        code={code}
+        lang="shell"
+        mark="<SECRET>"
+        data-testid="marked"
+      />,
+    );
+
+    expect(screen.getByText("<SECRET>").tagName).toBe("MARK");
+    expect(screen.getByTestId("marked").textContent).toBe(code);
+  });
+
   it("shows plain text for a language it does not know", () => {
     render(<CodeView code="Không tìm thấy đơn" lang="plaintext" />);
 

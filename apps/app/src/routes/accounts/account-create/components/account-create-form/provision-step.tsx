@@ -75,6 +75,7 @@ export function ProvisionStep({
             kind: "API_CHANNEL",
             accountKey: res.accountKey,
             signingSecret: res.signingSecret,
+            callbackUrl: res.callbackUrl,
           },
           { id: res.id, type: "API_CHANNEL", name: values.name.trim() },
         );
