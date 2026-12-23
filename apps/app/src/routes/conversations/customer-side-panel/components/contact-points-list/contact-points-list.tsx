@@ -1,3 +1,4 @@
+import { CustomerAvatar } from "@/components/common/customer-avatar";
 import type { ContactPointGetResponseDto } from "@/hooks/api/contact-points";
 import { useFreeWindowLeft } from "@/components/customer-marketing";
 import { channelOf } from "@/components/platform-icon/channel-catalog";
@@ -7,7 +8,7 @@ import { useCustomerMarketing } from "@/hooks/api/customer-marketing";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
 import { ChevronRight } from "@medusajs/icons";
-import { Avatar, Text, clx } from "@medusajs/ui";
+import { Text, clx } from "@medusajs/ui";
 import { NoRecords } from "@repo/ui/common-components";
 import { IconAddressBook } from "@tabler/icons-react";
 import type { FC } from "react";
@@ -91,9 +92,10 @@ export const ContactPointsList: FC<Props> = ({ customerId, contactPoints }) => {
           const content = (
             <>
               <div className="relative row-span-2 @[20rem]:row-span-1">
-                <Avatar
+                <CustomerAvatar
                   size="small"
-                  src={cp.senderAvatar ?? undefined}
+                  photo={cp.senderAvatar}
+                  seed={customerId}
                   fallback={name.slice(0, 1).toUpperCase()}
                 />
                 <PlatformIcon

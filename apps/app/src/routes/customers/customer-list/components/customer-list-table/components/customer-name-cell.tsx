@@ -1,15 +1,19 @@
+import { CustomerAvatar } from "@/components/common/customer-avatar";
 import { getAvatarFallback } from "@/components/utils/avatar-fallback";
 import {
   PlatformIcon,
   type AccountType,
 } from "@/components/platform-icon/platform-icon";
 import type { CustomerGetResponseDto } from "@/hooks/api";
-import { Avatar, Text } from "@medusajs/ui";
+import { Text } from "@medusajs/ui";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
 type Props = {
-  customer: Pick<CustomerGetResponseDto, "name" | "phone" | "channels">;
+  customer: Pick<CustomerGetResponseDto, "name" | "phone" | "channels"> & {
+    /** Fixes the generated face. */
+    id?: string;
+  };
 };
 
 /** Tên: avatar with the first channel's logo, the name, the phone under it. */
@@ -22,7 +26,8 @@ export const CustomerNameCell: FC<Props> = ({ customer }) => {
   return (
     <div className="flex min-w-0 items-center gap-x-3">
       <div className="relative shrink-0">
-        <Avatar
+        <CustomerAvatar
+          seed={customer.id}
           variant="rounded"
           size="small"
           fallback={getAvatarFallback(customer.name ?? undefined, {

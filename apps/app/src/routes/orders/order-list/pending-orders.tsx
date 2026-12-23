@@ -142,6 +142,7 @@ const useColumns = () => {
           <div className="max-w-52">
             <CustomerNameCell
               customer={{
+                id: row.original.customerId,
                 name: row.original.customerName,
                 phone: row.original.phone || row.original.customerPhone,
                 channels: [],
