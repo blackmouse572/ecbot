@@ -27,4 +27,11 @@ export class ChatbotToolListResponseDto {
     @Expose()
     @ApiProperty({ type: [String], nullable: true })
     enabledActions!: string[] | null;
+
+    @Expose()
+    @ApiPropertyOptional({
+        description:
+            'Marketplace toolkit slug, for the logo. Only on marketplace tools.',
+    })
+    toolkit?: string;
 }

@@ -1,12 +1,29 @@
+import { Dither } from "@/components/common/dither/dither";
 import {
   useDisableToolOnChatbot,
   useGetTool,
   useListChatbotTools,
+  useToolLogo,
   useUpdateEnabledActions,
   type ChatbotToolListItem,
 } from "@/hooks/api/tools";
-import { Badge, Button, Checkbox, IconButton, Text, toast } from "@medusajs/ui";
-import { NoRecords } from "@repo/ui/common-components";
+import { PHONE_QUERY } from "@/components/table/data-table/constants";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { ToolLogo } from "@/routes/tools/components/tool-logo";
+import { TOOL_STATUS_COLOR } from "@/routes/tools/constants";
+import { useRetryToolAuth } from "@/routes/tools/hooks/use-retry-tool-auth";
+import { ChatbotSectionHeader } from "../chatbot-details/components/chatbot-section-header";
+import {
+  Badge,
+  Button,
+  Checkbox,
+  Container,
+  IconButton,
+  StatusBadge,
+  Text,
+  toast,
+} from "@medusajs/ui";
+import { ActionMenu, NoRecords } from "@repo/ui/common-components";
 import { Accordion } from "@repo/ui/components";
 import { IconTool, IconTrash } from "@tabler/icons-react";
 import { useEffect, useMemo, useState } from "react";
@@ -27,11 +44,15 @@ import { ListSkeleton } from "@repo/ui/common-components";
 type ChatbotToolsTabProps = {
   chatbotId: string;
   workspace: string;
+  /** Opens the agent's recent tool runs. */
+  onOpenInvocations: () => void;
 };
 
+/** The tools this agent can use, each with its logo, state and fix. */
 export function ChatbotToolsTab({
   chatbotId,
   workspace,
+  onOpenInvocations,
 }: ChatbotToolsTabProps) {
   const { t } = useTranslation();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -40,61 +61,80 @@ export function ChatbotToolsTab({
     chatbotId,
   );
 
-  let toolsList: React.ReactNode;
+  let body: React.ReactNode;
   if (isError) {
-    toolsList = (
-      <div>
-        <SectionHeader onAdd={() => setDrawerOpen(true)} />
-        <div className="px-6 py-10 text-center">
-          <Text size="small" className="text-ui-fg-subtle">
-            {t("tools.chatbotTab.loadError")}
-          </Text>
-        </div>
+    body = (
+      <div className="px-6 py-10 text-center">
+        <Text size="small" className="text-ui-fg-subtle">
+          {t("tools.chatbotTab.loadError")}
+        </Text>
       </div>
     );
   } else if (isLoading) {
-    toolsList = (
-      <div>
-        <SectionHeader onAdd={() => setDrawerOpen(true)} />
-        <ListSkeleton label={t("general.loading")} className="px-6 py-4" />
-      </div>
-    );
+    body = <ListSkeleton label={t("general.loading")} className="px-6 py-4" />;
   } else if (!tools || tools.length === 0) {
-    toolsList = (
-      <div>
-        <SectionHeader onAdd={() => setDrawerOpen(true)} />
-        <NoRecords
-          title={t("tools.chatbotTab.empty.title")}
-          message={t("tools.chatbotTab.empty.description")}
-          action={{
-            to: withOriginAgent(`/${workspace}/${ROUTES.Tools}/new`, chatbotId),
-            label: t("actions.createNew"),
-          }}
-          icon={<IconTool />}
-        />
-      </div>
+    body = (
+      <NoRecords
+        title={t("tools.chatbotTab.empty.title")}
+        message={t("tools.chatbotTab.empty.description")}
+        action={{
+          to: withOriginAgent(`/${workspace}/${ROUTES.Tools}/new`, chatbotId),
+          label: t("actions.createNew"),
+        }}
+        icon={<IconTool />}
+      />
     );
   } else {
-    toolsList = (
-      <div>
-        <SectionHeader onAdd={() => setDrawerOpen(true)} />
-        <div className="divide-y">
-          {tools.map((tool) => (
-            <ChatbotToolRow
-              key={tool.id}
-              tool={tool}
-              chatbotId={chatbotId}
-              workspace={workspace}
-            />
-          ))}
-        </div>
-      </div>
+    body = (
+      <ul className="divide-y">
+        {tools.map((tool) => (
+          <ChatbotToolRow
+            key={tool.id}
+            tool={tool}
+            chatbotId={chatbotId}
+            workspace={workspace}
+          />
+        ))}
+      </ul>
     );
   }
 
   return (
-    <>
-      {toolsList}
+    <Container className="divide-y p-0">
+      <ChatbotSectionHeader
+        title={
+          <>
+            {t("tools.chatbotTab.title")}{" "}
+            {!isLoading && (
+              <span className="text-ui-fg-muted tabular-nums">
+                {tools.length}
+              </span>
+            )}
+          </>
+        }
+        actions={
+          <>
+            {tools.length > 0 && (
+              <Button
+                size="small"
+                variant="transparent"
+                onClick={onOpenInvocations}
+              >
+                {t("tools.invocations.title")}
+              </Button>
+            )}
+            <Button
+              size="small"
+              variant="secondary"
+              onClick={() => setDrawerOpen(true)}
+            >
+              <PlusMini />
+              {t("actions.add")}
+            </Button>
+          </>
+        }
+      />
+      {body}
       <ChatbotToolAddDrawer
         isOpen={drawerOpen}
         onClose={() => setDrawerOpen(false)}
@@ -102,22 +142,7 @@ export function ChatbotToolsTab({
         workspace={workspace}
         enabledToolIds={tools.map((tool) => tool.id)}
       />
-    </>
-  );
-}
-
-function SectionHeader({ onAdd }: { onAdd: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <div className="px-6 py-3 border-b flex items-center justify-between gap-4">
-      <Text size="small" className="text-ui-fg-subtle">
-        {t("tools.chatbotTab.subtitle")}
-      </Text>
-      <Button size="small" variant="secondary" onClick={onAdd}>
-        <PlusMini />
-        {t("actions.add")}
-      </Button>
-    </div>
+    </Container>
   );
 }
 
@@ -129,9 +154,16 @@ type ChatbotToolRowProps = {
 
 function ChatbotToolRow({ tool, chatbotId, workspace }: ChatbotToolRowProps) {
   const { t } = useTranslation();
-
   const { disableToolOnChatbot, isPending: isDisabling } =
     useDisableToolOnChatbot(workspace, chatbotId);
+  const { logo, isLoading: isLogoLoading } = useToolLogo(workspace, {
+    source: tool.toolkit ? { toolkit: tool.toolkit } : undefined,
+  });
+  const { retry, isPending: isRetrying } = useRetryToolAuth();
+  const needsAuth = tool.status === "NEEDS_REAUTH";
+  // A phone puts the state under the name (in place of the description),
+  // folds Remove into ⋯ and puts the sign-in fix on its own line (Doop 02f).
+  const isPhone = useMediaQuery(PHONE_QUERY);
 
   const handleRemove = async () => {
     try {
@@ -143,76 +175,155 @@ function ChatbotToolRow({ tool, chatbotId, workspace }: ChatbotToolRowProps) {
   };
 
   const isMcp = tool.kind === "MCP";
+  const statusKey = tool.status.toLowerCase().replace(/_/g, "");
+
+  const statusBadge = (
+    <StatusBadge
+      color={TOOL_STATUS_COLOR[tool.status] ?? "grey"}
+      className="w-fit whitespace-nowrap"
+    >
+      {t(`tools.list.filters.statusOptions.${statusKey}`)}
+    </StatusBadge>
+  );
 
   const rowContent = (
-    <div className="flex items-center gap-3 min-w-0 flex-1">
-      <Badge size="2xsmall" color={tool.kind === "MCP" ? "purple" : "blue"}>
-        {tool.kind}
-      </Badge>
+    <>
+      <ToolLogo name={tool.name} logo={logo} isLoading={isLogoLoading} />
       <div className="min-w-0">
-        <Link
-          to={`/${workspace}/tools/${tool.id}`}
-          className="hover:underline"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <Text weight="plus" className="truncate">
-            {tool.name}
-          </Text>
-        </Link>
-        {tool.description && (
-          <Text size="small" className="text-ui-fg-subtle truncate">
-            {tool.description}
-          </Text>
+        <div className="flex min-w-0 items-center gap-x-2">
+          <Link
+            to={`/${workspace}/tools/${tool.id}`}
+            className="min-w-0 hover:underline"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Text size="small" weight="plus" className="truncate">
+              {tool.name}
+            </Text>
+          </Link>
+          <Badge size="2xsmall" color={isMcp ? "purple" : "blue"}>
+            {tool.kind}
+          </Badge>
+        </div>
+        {isPhone
+          ? statusBadge
+          : tool.description && (
+              <Text size="xsmall" className="text-ui-fg-subtle truncate">
+                {tool.description}
+              </Text>
+            )}
+      </div>
+      {/* The space between the name and the controls: an orange dither
+          marks a tool that needs signing in again, away from any text. */}
+      <div className="relative min-w-0 flex-1 self-stretch max-sm:hidden">
+        {needsAuth && (
+          <Dither tone="orange" origin="right" width={140} height={44} />
         )}
       </div>
+    </>
+  );
+
+  const reauthButton = needsAuth && (
+    <Button
+      size="small"
+      variant="secondary"
+      isLoading={isRetrying}
+      onClick={(e) => {
+        e.stopPropagation();
+        retry(tool.id);
+      }}
+    >
+      {t("tools.chatbotTab.reauth")}
+    </Button>
+  );
+
+  const controls = (
+    <div className="relative flex shrink-0 items-center gap-x-2">
+      {!isPhone && reauthButton}
+      {!isPhone && statusBadge}
+      {isPhone ? (
+        <ActionMenu
+          groups={[
+            {
+              actions: [
+                {
+                  icon: <IconTrash size={16} />,
+                  label: t("actions.unlink"),
+                  onClick: handleRemove,
+                },
+              ],
+            },
+          ]}
+        />
+      ) : (
+        <IconButton
+          variant="transparent"
+          size="small"
+          aria-label={t("actions.unlink")}
+          onClick={(e) => {
+            e.stopPropagation();
+            handleRemove();
+          }}
+          isLoading={isDisabling}
+          disabled={isDisabling}
+        >
+          <IconTrash size={16} />
+        </IconButton>
+      )}
     </div>
   );
 
-  const removeButton = (
-    <IconButton
-      variant="transparent"
-      size="small"
-      onClick={handleRemove}
-      isLoading={isDisabling}
-      disabled={isDisabling}
-    >
-      <IconTrash size={16} />
-    </IconButton>
+  const phoneFix = isPhone && needsAuth && (
+    <div className="relative px-4 pb-3 pl-14">
+      <Dither tone="orange" origin="bottom-right" width={120} height={44} />
+      <div className="relative">{reauthButton}</div>
+    </div>
   );
 
   if (isMcp) {
     return (
-      <Accordion type="single" collapsible>
-        <Accordion.Item value={tool.id} className="border-b-0">
-          <Accordion.Header
-            className="py-4"
-            trigger={
-              <IconButton variant="transparent">
-                <ChevronDown className="transform transition-transform group-data-[state=open]:rotate-180" />
-              </IconButton>
-            }
-          >
-            {rowContent}
-            {removeButton}
-          </Accordion.Header>
-          <Accordion.Content className="!pl-6 !pr-6 pb-4">
-            <McpActionsList
-              toolId={tool.id}
-              chatbotId={chatbotId}
-              workspace={workspace}
-              initialEnabledActions={tool.enabledActions}
-            />
-          </Accordion.Content>
-        </Accordion.Item>
-      </Accordion>
+      <li>
+        <Accordion type="single" collapsible>
+          <Accordion.Item value={tool.id} className="border-b-0">
+            <Accordion.Header
+              className="py-3 max-sm:gap-2 max-sm:px-4"
+              trigger={
+                <IconButton
+                  variant="transparent"
+                  size="small"
+                  aria-label={t("tools.chatbotTab.expandActions")}
+                >
+                  <ChevronDown className="transform transition-transform group-data-[state=open]:rotate-180" />
+                </IconButton>
+              }
+            >
+              <div className="flex min-w-0 flex-1 items-center gap-3">
+                {rowContent}
+              </div>
+              {controls}
+            </Accordion.Header>
+            {phoneFix}
+            <Accordion.Content className="!pl-6 !pr-6 pb-4">
+              <McpActionsList
+                toolId={tool.id}
+                chatbotId={chatbotId}
+                workspace={workspace}
+                initialEnabledActions={tool.enabledActions}
+              />
+            </Accordion.Content>
+          </Accordion.Item>
+        </Accordion>
+      </li>
     );
   }
 
   return (
-    <div className="px-6 py-4 flex items-center justify-between gap-4">
-      {rowContent}
-      {removeButton}
-    </div>
+    <li>
+      <div className="flex items-center gap-3 px-6 py-3 max-sm:px-4">
+        {rowContent}
+        {controls}
+      </div>
+      {phoneFix}
+    </li>
   );
 }
 

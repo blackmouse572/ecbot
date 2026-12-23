@@ -48,8 +48,6 @@
       "createFirst": "Tạo skill"
     },
     "chatbotTab": {
-      "title": "Skills",
-      "subtitle": "Các quy trình agent này làm theo từng bước khi gặp việc phù hợp.",
       "addTitle": "Gắn skill",
       "selectLabel": "Chọn skill",
       "noAvailable": "Không còn skill workspace để gắn.",
@@ -1727,9 +1725,6 @@
         "guardrailHint": "Chặn tin lừa agent, lộ thông tin và nội dung vi phạm"
       },
       "capabilities": {
-        "title": "Năng lực",
-        "description": "Những gì agent tra cứu và làm được ngoài trò chuyện.",
-        "knowledgeDescription": "Tài liệu và trang agent đọc để trả lời.",
         "sharedWith_other": "Dùng chung với {{count}} agent khác"
       },
       "tabs": {
@@ -2638,7 +2633,7 @@
       "DRAFT": "Bản nháp",
       "READY": "Sẵn sàng",
       "PROCESSING": "Đang xử lý",
-      "COMPLETED": "Hoàn thành",
+      "COMPLETED": "Sẵn sàng",
       "FAILED": "Thất bại"
     },
     "folder": {
@@ -3859,7 +3854,6 @@
     },
     "chatbotTab": {
       "title": "Công cụ",
-      "subtitle": "Bật/tắt các công cụ của workspace cho agent này. Công cụ MCP hỗ trợ chọn từng action.",
       "enabled": "Đang bật",
       "disabled": "Đang tắt",
       "enableSuccess": "Đã bật công cụ.",
@@ -3877,7 +3871,8 @@
         "title": "Chưa có công cụ nào được bật",
         "description": "Kết nối công cụ trong workspace để agent có thể tra cứu hoặc thực hiện thao tác cho khách hàng."
       },
-      "actionsEmptyTitle": "Chưa có action nào"
+      "actionsEmptyTitle": "Chưa có action nào",
+      "reauth": "Xác thực lại"
     },
     "addDrawer": {
       "title": "Thêm công cụ",

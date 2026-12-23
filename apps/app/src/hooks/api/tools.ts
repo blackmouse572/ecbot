@@ -37,6 +37,7 @@ import {
   type MarketplaceWorkspaceControllerGetToolkitBySlugV1Response,
   marketplaceWorkspaceControllerGetToolkitAccessV1,
   type ComposioToolkitAccessResponseDto,
+  type ChatbotToolListResponseDto,
 } from "@repo/client";
 
 export type {
@@ -741,18 +742,8 @@ export const useInfiniteToolRuns = (
 // Chatbot tool list (per-chatbot enabled tools)
 // -------------------------------------------------------------------------
 
-/**
- * Mirrors apps/api ChatbotToolListResponseDto. Kept inline until the generated
- * @repo/client picks it up via `pnpm generate:client`.
- */
-export interface ChatbotToolListItem {
-  id: string;
-  kind: "HTTP" | "MCP";
-  name: string;
-  description?: string;
-  status: string;
-  enabledActions: string[] | null;
-}
+/** A tool switched on for one agent, with its state and marketplace toolkit. */
+export type ChatbotToolListItem = ChatbotToolListResponseDto;
 
 async function fetchChatbotTools(
   workspace: string,

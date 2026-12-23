@@ -48,8 +48,6 @@
       "createFirst": "Create skill"
     },
     "chatbotTab": {
-      "title": "Skills",
-      "subtitle": "Procedures this agent follows step by step when a task comes up.",
       "addTitle": "Attach a skill",
       "selectLabel": "Select a skill",
       "noAvailable": "No more workspace skills to attach.",
@@ -1499,9 +1497,6 @@
         "guardrailHint": "Blocks attempts to trick the agent, leaks and harmful content"
       },
       "capabilities": {
-        "title": "Capabilities",
-        "description": "What the agent can look up and do besides chatting.",
-        "knowledgeDescription": "Documents and pages the agent reads to answer.",
         "sharedWith_one": "Shared with {{count}} other agent",
         "sharedWith_other": "Shared with {{count}} other agents"
       },
@@ -2620,7 +2615,7 @@
       "DRAFT": "Draft",
       "READY": "Ready",
       "PROCESSING": "Processing",
-      "COMPLETED": "Completed",
+      "COMPLETED": "Ready",
       "FAILED": "Failed"
     },
     "folder": {
@@ -3857,7 +3852,6 @@
     },
     "chatbotTab": {
       "title": "Tools",
-      "subtitle": "Enable workspace tools on this agent. MCP tools support per-action toggles.",
       "enabled": "Enabled",
       "disabled": "Disabled",
       "enableSuccess": "Tool enabled.",
@@ -3875,7 +3869,8 @@
         "title": "No tools enabled",
         "description": "Connect a workspace tool so this agent can look things up or take actions for customers."
       },
-      "actionsEmptyTitle": "No actions yet"
+      "actionsEmptyTitle": "No actions yet",
+      "reauth": "Sign in again"
     },
     "addDrawer": {
       "title": "Add Tool",

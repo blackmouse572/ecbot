@@ -6,7 +6,7 @@ import {
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
 import { withOriginAgent } from "@/utils/origin-agent";
-import { clx, toast, usePrompt } from "@medusajs/ui";
+import { toast, usePrompt } from "@medusajs/ui";
 import type {
   ChatbotGetDetailResponseDto,
   KnowledgeItemResponseDto,
@@ -25,10 +25,10 @@ const ChatbotRAGSectionPreviewDialog = lazy(
 
 type ChatbotRAGSectionProps = {
   item: ChatbotGetDetailResponseDto;
-  className?: string;
 };
 
-export function ChatbotRAGSection({ item, className }: ChatbotRAGSectionProps) {
+/** The knowledge this agent reads to answer, one row per item. */
+export function ChatbotRAGSection({ item }: ChatbotRAGSectionProps) {
   const { t } = useTranslation();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [previewItem, setPreviewItem] =
@@ -85,14 +85,17 @@ export function ChatbotRAGSection({ item, className }: ChatbotRAGSectionProps) {
   };
 
   if (isLoading) {
-    return <ListSkeleton label={t("general.loading")} className="px-6 py-4" />;
+    return (
+      <ChatbotRAGSectionContainer>
+        <ListSkeleton label={t("general.loading")} className="px-6 py-4" />
+      </ChatbotRAGSectionContainer>
+    );
   }
 
   if (items?.length === 0) {
     return (
       <ChatbotRAGSectionContainer
-        item={item}
-        className={clx("divide-y p-0", className)}
+        count={0}
         onAddClick={() => setIsDrawerOpen(true)}
       >
         <NoRecords
@@ -127,11 +130,10 @@ export function ChatbotRAGSection({ item, className }: ChatbotRAGSectionProps) {
   return (
     <>
       <ChatbotRAGSectionContainer
-        item={item}
-        className={clx("divide-y p-0", className)}
+        count={items?.length}
         onAddClick={() => setIsDrawerOpen(true)}
       >
-        <section className="grid grid-cols-1 gap-4 p-4 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="divide-y">
           {items?.map((item) => (
             <ChatbotRAGSectionItem
               key={item.id}
@@ -141,7 +143,7 @@ export function ChatbotRAGSection({ item, className }: ChatbotRAGSectionProps) {
               isUnlinking={unlinkMutation.isPending}
             />
           ))}
-        </section>
+        </ul>
       </ChatbotRAGSectionContainer>
       <ChatbotRAGSectionAddDrawer
         isOpen={isDrawerOpen}
