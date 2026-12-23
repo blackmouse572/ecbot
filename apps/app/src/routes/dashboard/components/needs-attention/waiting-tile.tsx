@@ -1,8 +1,9 @@
+import { CustomerAvatar } from "@/components/common/customer-avatar";
 import { useWaitingConversations } from "@/hooks/api/conversations";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
 import { senderLabel } from "@/routes/conversations/sender-label";
-import { Avatar, Text } from "@medusajs/ui";
+import { Text } from "@medusajs/ui";
 import { IconMessageCircleUser } from "@tabler/icons-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
@@ -45,11 +46,12 @@ export const WaitingTile: FC<{ count: number; className?: string }> = ({
         <div className="flex items-center gap-x-2">
           <div className="flex -space-x-1.5">
             {rows.map((row) => (
-              <Avatar
+              <CustomerAvatar
                 key={row.id}
                 size="xsmall"
                 variant="rounded"
-                src={row.senderAvatar || undefined}
+                photo={row.senderAvatar}
+                seed={row.customerId ?? row.id}
                 fallback={initial(senderLabel(row, t))}
                 className="ring-ui-bg-base ring-2"
               />

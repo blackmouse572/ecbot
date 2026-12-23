@@ -1,10 +1,11 @@
+import { CustomerAvatar } from "@/components/common/customer-avatar";
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
 import { useWaitingConversations } from "@/hooks/api/conversations";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
 import { handoffReasonLabel } from "@/routes/conversations/handoff-reason-label";
 import { senderLabel } from "@/routes/conversations/sender-label";
-import { Avatar, Button, Text } from "@medusajs/ui";
+import { Button, Text } from "@medusajs/ui";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -38,10 +39,11 @@ export const ReplyFirstCard: FC = () => {
       </Text>
       <div className="flex items-center gap-x-3">
         <div className="relative shrink-0">
-          <Avatar
+          <CustomerAvatar
             size="small"
             variant="rounded"
-            src={first.senderAvatar || undefined}
+            photo={first.senderAvatar}
+            seed={first.customerId ?? first.id}
             fallback={initial(name)}
           />
           <PlatformIcon

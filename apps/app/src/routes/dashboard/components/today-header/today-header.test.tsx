@@ -24,6 +24,15 @@ vi.mock("../../hooks/use-attention-tiles", () => ({
 vi.mock("@/hooks/api/conversations", () => ({
   useWaitingConversations: () => ({ data: state.waiting }),
 }));
+vi.mock("@/components/common/customer-avatar", () => ({
+  CustomerAvatar: (p: { photo?: string | null; seed?: string | null }) => (
+    <span
+      data-testid="customer-avatar"
+      data-photo={p.photo ?? ""}
+      data-seed={p.seed ?? ""}
+    />
+  ),
+}));
 vi.mock("@repo/auth", () => ({
   useAbility: () => ({
     can: (action: string, subject: string) =>
@@ -141,6 +150,20 @@ describe("TodayHeader", () => {
     expect(screen.getByTestId("today-summary").textContent).toBe(
       "Nothing is waiting for you.",
     );
+  });
+
+  it("shows the first customer's face, the same one as in the inbox", () => {
+    state.waiting = [
+      {
+        id: "c1",
+        senderId: "1",
+        customerId: "cust-1",
+        senderName: "Võ Thanh Tâm",
+        lastMessageAt: new Date(2026, 11, 23, 7, 43).toISOString(),
+      },
+    ];
+    renderHeader();
+    expect(screen.getByTestId("customer-avatar").dataset.seed).toBe("cust-1");
   });
 
   it("puts the customer who has waited longest up front", () => {

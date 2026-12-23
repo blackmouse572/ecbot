@@ -40,6 +40,15 @@ vi.mock("@/hooks/api/conversations", () => ({
   usePausedConversationsCount: () => state.waiting,
   useWaitingConversations: () => ({ data: state.waitingRows }),
 }));
+vi.mock("@/components/common/customer-avatar", () => ({
+  CustomerAvatar: (p: { photo?: string | null; seed?: string | null }) => (
+    <span
+      data-testid="customer-avatar"
+      data-photo={p.photo ?? ""}
+      data-seed={p.seed ?? ""}
+    />
+  ),
+}));
 vi.mock("@/hooks/api/nav-counts", () => ({
   navCountsQueryOptions: idle("nav-counts"),
   useNavCounts: () => ({ pendingSuggestions: 0, ...state.counts }),
@@ -288,6 +297,38 @@ describe("NeedsAttention (Cần bạn xử lý)", () => {
         .getByRole("link", { name: "Reply to customers" })
         .getAttribute("href"),
     ).toBe("/w/conversations?conv_waiting=1");
+  });
+
+  it("gives each waiting customer their own face", () => {
+    state.waiting = 3;
+    state.waitingRows = [
+      {
+        id: "c1",
+        senderId: "1",
+        customerId: "cust-1",
+        lastMessageAt: minutesAgo(32),
+      },
+      { id: "c2", senderId: "2", lastMessageAt: minutesAgo(10) },
+      {
+        id: "c3",
+        senderId: "3",
+        customerId: "cust-3",
+        senderAvatar: "https://cdn/p.jpg",
+        lastMessageAt: minutesAgo(5),
+      },
+    ];
+    renderSection();
+
+    const faces = within(tile("Customers waiting for you")).getAllByTestId(
+      "customer-avatar",
+    );
+    // Seeded like the inbox: the customer, else the conversation.
+    expect(faces.map((f) => f.dataset.seed)).toEqual([
+      "cust-1",
+      "c2",
+      "cust-3",
+    ]);
+    expect(faces[2].dataset.photo).toBe("https://cdn/p.jpg");
   });
 
   it("quotes the first question the bot could not answer", () => {
