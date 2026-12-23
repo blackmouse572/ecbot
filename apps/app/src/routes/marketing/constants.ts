@@ -30,6 +30,16 @@ export const STAGE_TONE: Record<StageKey, StageTone> = {
   DORMANT: "grey",
 };
 
+/** A stage's share of the stage bar on Tổng quan tiếp thị. Mua lại takes
+ * the darker green so it reads apart from Đã mua 1 lần beside it. */
+export const STAGE_BAR_CLASS: Record<JourneyStage, string> = {
+  NEW: "bg-ui-tag-blue-icon",
+  INTERESTED: "bg-ui-tag-purple-icon",
+  ASKED_PRICE: "bg-ui-tag-orange-icon",
+  BOUGHT_ONCE: "bg-ui-tag-green-icon",
+  BOUGHT_REPEAT: "bg-ui-tag-green-text",
+};
+
 /** The icon takes the stage colour; its box stays the plain avatar. */
 export const STAGE_ICON_CLASS: Record<StageTone, string> = {
   blue: "text-ui-tag-blue-icon",

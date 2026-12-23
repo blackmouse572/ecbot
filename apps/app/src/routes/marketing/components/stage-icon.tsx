@@ -21,8 +21,11 @@ const ICONS: Record<StageKey, ReactNode> = {
   DORMANT: <IconMoon />,
 };
 
-export const StageIcon: FC<{ stage: StageKey }> = ({ stage }) => (
-  <IconAvatar size="large">
+export const StageIcon: FC<{
+  stage: StageKey;
+  size?: "small" | "large";
+}> = ({ stage, size = "large" }) => (
+  <IconAvatar size={size}>
     <div
       className={clx(
         "flex size-full items-center justify-center [&>svg]:size-4",
