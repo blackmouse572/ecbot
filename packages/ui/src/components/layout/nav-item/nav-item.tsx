@@ -160,7 +160,8 @@ export const NavItem = ({
           >
             <div
               className={clx(
-                "min-h-0 overflow-hidden transition-[opacity,filter] duration-[250ms] ease-out motion-reduce:transition-opacity",
+                // -mx/px: the clip runs 2px wider, so the picked page's ring shows.
+                "-mx-0.5 min-h-0 overflow-hidden px-0.5 transition-[opacity,filter] duration-[250ms] ease-out motion-reduce:transition-opacity",
                 unfolded ? "opacity-100" : "opacity-0 blur-[2px]",
               )}
             >

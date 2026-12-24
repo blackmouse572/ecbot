@@ -27,10 +27,11 @@ export const ScrollShadowRow: FC<{ children: ReactNode }> = ({ children }) => {
   }, [measure]);
 
   return (
-    // `isolate` keeps the z-10 blur bands from painting over a modal.
-    <div className="relative isolate min-w-0">
+    // `isolate` keeps the z-10 blur bands from painting over a modal. -m/p:
+    // the scroll area runs 2px wider, so the children's rings fit inside it.
+    <div className="relative isolate -m-0.5 min-w-0">
       <ScrollArea viewportRef={viewportRef} onViewportScroll={measure}>
-        {children}
+        <div className="w-max min-w-full p-0.5">{children}</div>
       </ScrollArea>
       <ScrollEdgeBlur
         side="left"

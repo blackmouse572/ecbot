@@ -78,10 +78,16 @@ export const _DataTable = <TData,>({
   }
 
   return (
+    // Last in its card, it hands the card's round bottom corners down to the
+    // rows, which would otherwise paint square over them (DESIGN.md §5, Cut edges).
     <div
-      className={clx("divide-y", "[&_[data-slot='no-result']]:min-h-[400px]", {
-        "flex h-full flex-col overflow-hidden": layout === "fill",
-      })}
+      className={clx(
+        "divide-y last:rounded-b-[inherit]",
+        "[&_[data-slot='no-result']]:min-h-[400px]",
+        {
+          "flex h-full flex-col overflow-hidden": layout === "fill",
+        },
+      )}
     >
       <MemoizedDataTableQuery
         search={search}

@@ -32,7 +32,8 @@ export function ConversationsShell() {
     <main
       className={clx(
         "flex h-full flex-col overflow-hidden",
-        !isSmallScreen && "py-2 pr-2",
+        // pl-0.5: room for the sheet's left ring inside the clip.
+        !isSmallScreen && "py-2 pl-0.5 pr-2",
       )}
     >
       <Suspense fallback={<ConversationDetailSkeleton />}>

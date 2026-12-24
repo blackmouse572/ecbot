@@ -63,11 +63,12 @@ export const test = base.extend<E2EFixtures>({
     const workspaceSlug: string = wsData.slug;
 
     // 3. Inject the access token so the browser is authenticated without the login
-    //    UI. atomWithStorage(TOKEN_STORAGE_KEY='auth-token') reads localStorage on
+    //    UI. atomWithStorage(TOKEN_STORAGE_KEY='eccho:access-token') reads localStorage on
     //    boot; addInitScript runs before app scripts on every navigation. A fresh
     //    token won't 401, so no refresh-cookie dependency in the browser.
     await page.addInitScript(
-      (token) => localStorage.setItem("auth-token", JSON.stringify(token)),
+      (token) =>
+        localStorage.setItem("eccho:access-token", JSON.stringify(token)),
       accessToken,
     );
 

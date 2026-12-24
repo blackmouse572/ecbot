@@ -100,7 +100,8 @@ export function CustomerDetail() {
             navigate(`/${workspaceSlug}/${ROUTES.Customers}`, { replace: true })
           }
         >
-          <Tabs.List className="overflow-x-auto">
+          {/* -m/p: room for the picked tab's ring inside the scroller. */}
+          <Tabs.List className="-m-0.5 overflow-x-auto p-0.5">
             {tabs.map((value) => (
               <Tabs.Trigger
                 key={value}

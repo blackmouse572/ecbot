@@ -37,6 +37,7 @@
     "db:generate-entities": "turbo run generate-entities --filter api",
     "e2e": "pnpm --filter @repo/e2e test",
     "e2e:smoke": "pnpm --filter @repo/e2e test:smoke",
+    "e2e:edges": "pnpm --filter @repo/e2e exec playwright test --project=regression cut-edges",
     "e2e:ui": "pnpm --filter @repo/e2e test:ui",
     "e2e:record:up": "docker-compose -f docker-compose.yml -f docker-compose.e2e.yml -f docker-compose.e2e.record.yml up -d --build --wait",
     "e2e:record:down": "docker-compose -f docker-compose.yml -f docker-compose.e2e.yml -f docker-compose.e2e.record.yml down -v"
