@@ -137,6 +137,8 @@ describe("API keys page", () => {
     ];
     renderPage();
 
+    const used = screen.getByText("Claude Desktop").closest("tr")!;
+    expect(within(used).getByText(/3 Nov/)).toBeTruthy();
     expect(screen.getByText("Never used")).toBeTruthy();
     expect(screen.getByText("Inactive")).toBeTruthy();
   });
