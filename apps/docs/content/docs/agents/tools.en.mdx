@@ -5,7 +5,7 @@ faq:
   - q: What is the difference between a tool and a skill?
     a: A tool does something, such as looking up stock in your system. A skill is text that explains how to handle a kind of request. A skill can tell the agent which tools to use.
   - q: Which marketplace apps can I connect?
-    a: The marketplace lists hosted apps such as Gmail, Google Sheets and KiotViet that connect with one sign-in. Each app shows the actions it offers, and you choose which ones the agent may use.
+    a: The marketplace lists hosted apps such as Gmail, Google Sheets, KiotViet, Sapo, Pancake POS and Haravan that connect with one sign-in. Each app shows the actions it offers, and you choose which ones the agent may use.
   - q: Is it safe to give the agent access to my accounts?
     a: Turn on only the actions the agent needs to serve customers. A customer can ask the agent anything, so avoid enabling actions that read private files or change data unrelated to the agent's job.
 ---
@@ -108,6 +108,24 @@ Pick an app, check what it asks for, then choose **Install**:
 </Screenshot>
 
 There is nothing else to fill in: the sign-in connects your account.
+
+#### Sales software
+
+Sapo, Pancake POS and Haravan have no sign-in page. When you choose
+**Install**, a page asks for the shop's API key and says where to find it:
+
+| Software    | What you paste                                         |
+| ----------- | ------------------------------------------------------ |
+| Sapo        | Store name, and a private app's API Key and API Secret |
+| Pancake POS | Shop ID and an API Key (Settings > Apps)               |
+| Haravan     | A private app's Access Token                           |
+
+All three have the same actions: search products, check stock per branch, find
+customers, look up an order by its code or the customer's phone, add a
+customer and create an order. Orders the agent creates always wait for the
+shop to confirm them (a draft order on Sapo, a "Mới" order on Pancake), and the
+agent never takes payment, cancels an order or changes a price. To disconnect,
+delete the API key in the sales software.
 
 ### Built-in actions
 

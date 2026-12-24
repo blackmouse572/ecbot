@@ -5,7 +5,7 @@ faq:
   - q: Công cụ và kỹ năng khác nhau thế nào?
     a: Công cụ làm một việc cụ thể, ví dụ tra tồn kho trong hệ thống của bạn. Kỹ năng là đoạn văn bản hướng dẫn cách xử lý một loại yêu cầu, và có thể chỉ cho agent biết nên dùng công cụ nào.
   - q: Tôi kết nối được những ứng dụng nào trong kho công cụ?
-    a: Kho công cụ có các ứng dụng như Gmail, Google Sheets và KiotViet, kết nối chỉ bằng một lần đăng nhập. Mỗi ứng dụng liệt kê các thao tác nó hỗ trợ, và bạn chọn thao tác nào agent được phép dùng.
+    a: Kho công cụ có các ứng dụng như Gmail, Google Sheets, KiotViet, Sapo, Pancake POS và Haravan, kết nối chỉ bằng một lần đăng nhập. Mỗi ứng dụng liệt kê các thao tác nó hỗ trợ, và bạn chọn thao tác nào agent được phép dùng.
   - q: Cho agent truy cập tài khoản của tôi có an toàn không?
     a: Chỉ bật những thao tác agent cần để phục vụ khách. Khách có thể hỏi agent bất cứ điều gì, nên tránh bật các thao tác đọc tệp riêng tư hoặc thay đổi dữ liệu không liên quan đến công việc của agent.
 ---
@@ -107,6 +107,23 @@ Chọn một ứng dụng, xem nó cần những gì, rồi chọn **Cài đặt
 </Screenshot>
 
 Không cần điền gì thêm: lần đăng nhập đó kết nối tài khoản của bạn.
+
+#### Phần mềm bán hàng
+
+Sapo, Pancake POS và Haravan không có trang đăng nhập. Khi bạn chọn **Cài đặt**,
+một trang hỏi khoá API của shop, kèm hướng dẫn lấy khoá ở đâu:
+
+| Phần mềm    | Bạn cần dán                                                |
+| ----------- | ---------------------------------------------------------- |
+| Sapo        | Tên cửa hàng, API Key và API Secret của một ứng dụng riêng |
+| Pancake POS | Mã cửa hàng (Shop ID) và API Key (Cấu hình > Ứng dụng)     |
+| Haravan     | Access Token của một ứng dụng riêng                        |
+
+Ba phần mềm có cùng bộ thao tác: tìm sản phẩm, xem tồn kho theo chi nhánh, tìm
+khách, tra đơn theo mã hoặc số điện thoại, thêm khách và tạo đơn. Đơn agent tạo
+luôn chờ shop xác nhận (đơn nháp trên Sapo, đơn "Mới" trên Pancake), agent
+không thu tiền, huỷ đơn hay đổi giá. Muốn ngắt kết nối, xoá khoá API trong phần
+mềm bán hàng.
 
 ### Thao tác có sẵn
 

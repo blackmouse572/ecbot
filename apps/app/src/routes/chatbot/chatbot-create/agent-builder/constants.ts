@@ -5,6 +5,7 @@ export const USES_CHOICES = [
   "KiotViet",
   "Sapo",
   "Haravan",
+  "Pancake",
   "Google Calendar",
   USES_NONE,
 ] as const;
