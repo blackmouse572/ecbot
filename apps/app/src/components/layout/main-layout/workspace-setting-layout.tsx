@@ -152,13 +152,12 @@ const WorkspaceSettingsSidebar = () => {
           >
             {t("app.nav.main.storeSettings")}
           </Text>
-          <SidebarCollapsibleSection label={t("workspace.title")}>
-            <nav className="flex flex-col gap-y-0.5">
-              {workspaceRoutes.map((setting) => (
-                <NavItem key={setting.to} type="setting" {...setting} />
-              ))}
-            </nav>
-          </SidebarCollapsibleSection>
+          {/* One heading: "Cài đặt workspace" above already names this group. */}
+          <nav className="flex flex-col gap-y-0.5 py-3">
+            {workspaceRoutes.map((setting) => (
+              <NavItem key={setting.to} type="setting" {...setting} />
+            ))}
+          </nav>
           <div className="flex items-center justify-center px-3">
             <Divider variant="dashed" />
           </div>

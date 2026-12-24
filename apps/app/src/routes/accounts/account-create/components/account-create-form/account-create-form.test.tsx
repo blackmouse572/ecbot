@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -171,6 +171,28 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
+// Doop 05c: only channels that connect get a card; the rest wait in one row.
+describe("AccountCreateForm: platform list", () => {
+  it("puts channels that are not ready yet in one row, not on cards", () => {
+    render(<AccountCreateForm />);
+
+    const soon = screen.getByRole("list", {
+      name: "accounts.create.platform.roadmap",
+    });
+    expect(within(soon).getByText("Shopee")).toBeInTheDocument();
+    expect(within(soon).queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getAllByText("Shopee")).toHaveLength(1);
+  });
+
+  it("has no line under the title", () => {
+    render(<AccountCreateForm />);
+
+    expect(
+      screen.queryByText("accounts.create.platform.description"),
+    ).not.toBeInTheDocument();
+  });
+});
+
 describe("AccountCreateForm — link failure toast", () => {
   it("surfaces the real error message in the toast when linking fails", async () => {
     linkMutateAsync.mockRejectedValue(new Error("Invalid bot token"));
@@ -245,8 +267,11 @@ describe("AccountCreateForm — Instagram", () => {
     const { AccountCreateForm: Fresh } = await import("./account-create-form");
     render(<Fresh />);
 
-    const card = screen.getByText("Instagram").closest("button");
-    expect(card?.disabled).toBe(true);
+    const soon = screen.getByRole("list", {
+      name: "accounts.create.platform.roadmap",
+    });
+    expect(within(soon).getByText("Instagram")).toBeInTheDocument();
+    expect(screen.getByText("Instagram").closest("button")).toBeNull();
     vi.stubEnv("VITE_INSTAGRAM_APP_ID", "IG_APP");
   });
 

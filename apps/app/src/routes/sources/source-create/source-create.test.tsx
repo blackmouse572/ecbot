@@ -138,7 +138,7 @@ describe("SourceCreate", () => {
     toast.error.mockReset();
   });
 
-  it("offers only channels a link can open, with Zalo OA coming soon", () => {
+  it("offers only channels a link can open", () => {
     renderCreate();
 
     expect(screen.getByRole("radio", { name: /Lumi Skincare/ })).toHaveProperty(
@@ -149,10 +149,8 @@ describe("SourceCreate", () => {
       "disabled",
       false,
     );
-    expect(screen.getByRole("radio", { name: /Lumi OA/ })).toHaveProperty(
-      "disabled",
-      true,
-    );
+    // Zalo OA links can't open a chat yet, so it is left out, not greyed.
+    expect(screen.queryByRole("radio", { name: /Lumi OA/ })).toBeNull();
     expect(screen.queryByRole("radio", { name: /POS/ })).toBeNull();
   });
 

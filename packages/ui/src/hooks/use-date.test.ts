@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { createTestI18n } from "../../test/i18n";
 import { useDate } from "./use-date";
 
-// Local-time construction: `PP`/`PPpp` format in the runner's timezone, so a
+// Local-time construction: `PP`/`PPp` format in the runner's timezone, so a
 // UTC literal would shift the day in some zones and make assertions flaky.
 const JULY_7 = new Date(2026, 6, 7, 10, 0, 0);
 
@@ -40,6 +40,19 @@ describe("useDate", () => {
 
     expect(withTime).not.toBe(dateOnly);
     expect(withTime).toContain(dateOnly);
+  });
+
+  // A table's date with its time reads "20:30", never "20:30:15".
+  it("leaves the seconds out of the time", () => {
+    const { result } = renderUseDate("vi");
+
+    const withTime = result.current.getFullDate({
+      date: new Date(2026, 6, 7, 20, 30, 15),
+      includeTime: true,
+    });
+
+    expect(withTime).toContain("20:30");
+    expect(withTime).not.toContain(":15");
   });
 
   it("falls back to the platform format for an unmapped language", () => {

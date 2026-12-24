@@ -38,7 +38,7 @@ export function useDate() {
           : actualDate.toLocaleDateString();
       }
 
-      return format(actualDate, includeTime ? "PPpp" : "PP", { locale });
+      return format(actualDate, includeTime ? "PPp" : "PP", { locale });
     },
     [i18n.language],
   );
@@ -65,7 +65,7 @@ export function useDate() {
       const now = new Date();
       const diff = now.getTime() - date.getTime();
       if (diff > maxTime) {
-        return format(date, includeTime ? "PPpp" : "PP", { locale });
+        return format(date, includeTime ? "PPp" : "PP", { locale });
       }
       return formatDistanceToNow(date, { locale, includeSeconds: includeTime });
     },

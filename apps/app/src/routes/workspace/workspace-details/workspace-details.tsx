@@ -1,11 +1,11 @@
-import { DateCell } from "@repo/ui/table";
 import {
   useDeleteWorkspace,
   useWorkspace,
   workspaceQueryKeys,
 } from "@/hooks/api/workspace";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
-import { isSystemWorkspaceAvatar } from "@/libs/workspace-avatar";
+import { Dither } from "@/components/common/dither/dither";
+import { useDate } from "@/hooks/use-date";
 import { ROUTES } from "@/routes/constants";
 import { PencilSquare, Trash } from "@medusajs/icons";
 import {
@@ -18,8 +18,8 @@ import {
   toast,
   usePrompt,
 } from "@medusajs/ui";
-import { TwoColumnPageSkeleton } from "@repo/ui/common-components";
-import { TwoColumnPage } from "@repo/ui/layout";
+import { SingleColumnPageSkeleton } from "@repo/ui/common-components";
+import { SingleColumnPage } from "@repo/ui/layout";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
@@ -33,6 +33,7 @@ export const WorkspaceDetails = () => {
   const queryClient = useQueryClient();
   const dialog = usePrompt();
   const deleteWorkspace = useDeleteWorkspace();
+  const { getFullDate } = useDate();
 
   const handleDelete = async () => {
     if (!workspace) return;
@@ -62,7 +63,7 @@ export const WorkspaceDetails = () => {
   };
 
   if (isLoading) {
-    return <TwoColumnPageSkeleton mainSections={2} sidebarSections={1} />;
+    return <SingleColumnPageSkeleton sections={3} />;
   }
 
   if (isError) {
@@ -78,113 +79,64 @@ export const WorkspaceDetails = () => {
   }
 
   return (
-    <TwoColumnPage hasOutlet>
-      <TwoColumnPage.Main>
-        <Container className="flex flex-col gap-y-8">
-          <div className="flex items-start justify-between">
-            <div className="flex items-start gap-x-4">
-              <Avatar
-                src={workspace.avatar}
-                fallback={workspace.name.charAt(0).toUpperCase()}
-                size="xlarge"
-              />
-              <div className="flex flex-col gap-y-2">
-                <div className="flex items-center gap-x-2">
-                  <Heading level="h1" className="text-2xl font-bold">
-                    {workspace.name}
-                  </Heading>
-                </div>
-                <Badge size="small">/{workspace.slug}</Badge>
-              </div>
-            </div>
-
-            <Button asChild variant="secondary" size="small">
-              <Link
-                to={`/${workspaceSlug}/${ROUTES.Settings}/${ROUTES.Workspace}/edit`}
-              >
-                <PencilSquare className="w-4 h-4" />
-                {t("actions.edit")}
-              </Link>
-            </Button>
-          </div>
-
-          <div className="space-y-4 cursor-default">
-            <div>
-              <Text size="small" className="text-ui-fg-muted font-medium">
-                {t("fields.name")}
-              </Text>
-              <Text className="text-ui-fg-base">{workspace.name}</Text>
-            </div>
-
-            <div>
-              <Text size="small" className="text-ui-fg-muted font-medium">
-                {t("fields.slug")}
-              </Text>
-              <Text className="text-ui-fg-base">{workspace.slug}</Text>
-            </div>
-
-            <div>
-              <Text size="small" className="text-ui-fg-muted font-medium">
-                {t("fields.createdAt")}
-              </Text>
-              <Text className="text-ui-fg-base">
-                <DateCell date={workspace.createdAt} />
-              </Text>
-            </div>
-          </div>
-        </Container>
-
-        <OrderSettingsCard workspace={workspaceSlug} />
-
-        <Container className="flex flex-col gap-y-4 border-rose-500/40 border">
-          <div className="flex flex-col gap-y-1">
-            <Heading level="h2" className="text-ui-fg-base">
-              {t("workspace.delete.dangerZone.title")}
+    <SingleColumnPage hasOutlet>
+      <Container className="relative isolate flex flex-wrap items-center justify-between gap-4 p-6">
+        <Dither tone="blue" rx={420} ry={130} />
+        <div className="flex min-w-0 items-center gap-x-4">
+          <Avatar
+            src={workspace.avatar}
+            fallback={workspace.name.charAt(0).toUpperCase()}
+            size="xlarge"
+          />
+          <div className="flex min-w-0 flex-col gap-y-1.5">
+            <Heading level="h1" className="truncate">
+              {workspace.name}
             </Heading>
-            <Text size="small" className="text-ui-fg-subtle">
-              {t("workspace.delete.dangerZone.description")}
-            </Text>
-          </div>
-          <div>
-            <Button
-              variant="danger"
-              size="small"
-              onClick={handleDelete}
-              isLoading={deleteWorkspace.isPending}
-            >
-              <Trash className="w-4 h-4" />
-              {t("workspace.delete.dangerZone.action")}
-            </Button>
-          </div>
-        </Container>
-      </TwoColumnPage.Main>
-
-      <TwoColumnPage.Sidebar>
-        <Container className="p-6">
-          <div className="space-y-4">
-            <div>
-              <Text size="small" className="text-ui-fg-muted font-medium">
-                {t("workspace.fields.avatar")}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <Badge size="small">/{workspace.slug}</Badge>
+              <Text size="small" className="text-ui-fg-subtle">
+                {t("workspace.details.createdOn", {
+                  date: getFullDate(workspace.createdAt),
+                })}
               </Text>
-              <div className="flex items-center gap-x-2 mt-2">
-                <Avatar
-                  src={workspace.avatar}
-                  fallback={workspace.name.charAt(0).toUpperCase()}
-                  className="size-8"
-                />
-                <Text className="text-ui-fg-base text-sm">
-                  {!workspace.avatar
-                    ? t("workspace.avatar.default")
-                    : isSystemWorkspaceAvatar(workspace.avatar)
-                      ? t("workspace.avatar.system")
-                      : t("workspace.avatar.custom")}
-                </Text>
-              </div>
             </div>
           </div>
-        </Container>
-      </TwoColumnPage.Sidebar>
-    </TwoColumnPage>
+        </div>
+
+        <Button asChild variant="secondary" size="small">
+          <Link
+            to={`/${workspaceSlug}/${ROUTES.Settings}/${ROUTES.Workspace}/edit`}
+          >
+            <PencilSquare className="h-4 w-4" />
+            {t("actions.edit")}
+          </Link>
+        </Button>
+      </Container>
+
+      <OrderSettingsCard workspace={workspaceSlug} />
+
+      <Container className="flex flex-col gap-y-4 border border-rose-500/40">
+        <div className="flex flex-col gap-y-1">
+          <Heading level="h2" className="text-ui-fg-base">
+            {t("workspace.delete.dangerZone.title")}
+          </Heading>
+          <Text size="small" className="text-ui-fg-subtle">
+            {t("workspace.delete.dangerZone.description")}
+          </Text>
+        </div>
+        <div>
+          <Button
+            variant="danger"
+            size="small"
+            onClick={handleDelete}
+            isLoading={deleteWorkspace.isPending}
+          >
+            <Trash className="h-4 w-4" />
+            {t("workspace.delete.dangerZone.action")}
+          </Button>
+        </div>
+      </Container>
+    </SingleColumnPage>
   );
 };
 

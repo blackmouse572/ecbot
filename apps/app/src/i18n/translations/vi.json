@@ -23,15 +23,15 @@
     "batch": {
       "delete": {
         "label": "Xóa",
-        "title": "Xóa skill",
-        "description": "Bạn có chắc muốn xóa {{count}} skill? Hành động này không thể hoàn tác."
+        "title": "Xóa quy trình",
+        "description": "Bạn có chắc muốn xóa {{count}} quy trình? Hành động này không thể hoàn tác."
       }
     },
     "title": "Quy trình",
     "subtitle": "Quy trình hướng dẫn agent làm từng bước cho một việc.",
     "builtin": "Có sẵn",
     "tabs": {
-      "mySkills": "Skill của tôi",
+      "mySkills": "Quy trình của tôi",
       "templates": "Mẫu"
     },
     "status": {
@@ -39,9 +39,9 @@
       "inactive": "Tắt"
     },
     "list": {
-      "noRecordsMessage": "Mỗi skill là một quy trình: các bước agent làm theo để xử lý một việc, như hoàn tiền hay đặt lịch. Hãy tạo mới, hoặc bắt đầu từ một mẫu có sẵn.",
+      "noRecordsMessage": "Mỗi quy trình là các bước agent làm theo để xử lý một việc, như hoàn tiền hay đặt lịch. Hãy tạo mới, hoặc bắt đầu từ một mẫu có sẵn.",
       "noTemplates": "Chưa có mẫu nào.",
-      "noRecordsTitle": "Chưa có skill nào",
+      "noRecordsTitle": "Chưa có quy trình nào",
       "createFirst": "Tạo quy trình",
       "usedBy_other": "{{count}} agent",
       "notUsed": "Chưa dùng",
@@ -49,38 +49,38 @@
       "inUse": "Đang dùng"
     },
     "chatbotTab": {
-      "addTitle": "Gắn skill",
-      "selectLabel": "Chọn skill",
-      "noAvailable": "Không còn skill workspace để gắn.",
-      "attachSuccess": "Đã gắn skill",
-      "attachError": "Gắn skill thất bại",
-      "detachSuccess": "Đã gỡ skill",
-      "detachError": "Gỡ skill thất bại",
-      "updateError": "Cập nhật skill thất bại",
-      "loadError": "Tải skill thất bại",
-      "empty": "Gắn skill để agent này biết các bước cần làm cho từng việc.",
-      "emptyTitle": "Chưa gắn skill nào"
+      "addTitle": "Gắn quy trình",
+      "selectLabel": "Chọn quy trình",
+      "noAvailable": "Không còn quy trình nào trong workspace để gắn.",
+      "attachSuccess": "Đã gắn quy trình",
+      "attachError": "Gắn quy trình thất bại",
+      "detachSuccess": "Đã gỡ quy trình",
+      "detachError": "Gỡ quy trình thất bại",
+      "updateError": "Cập nhật quy trình thất bại",
+      "loadError": "Tải quy trình thất bại",
+      "empty": "Gắn quy trình để agent này biết các bước cần làm cho từng việc.",
+      "emptyTitle": "Chưa gắn quy trình nào"
     },
     "create": {
-      "title": "Tạo skill",
-      "subtitle": "Viết một quy trình: các bước agent làm theo khi skill này phù hợp.",
-      "success": "Đã tạo skill",
-      "error": "Tạo skill thất bại",
-      "attachedSuccess": "Đã tạo skill và thêm vào agent",
-      "attachError": "Đã tạo skill nhưng chưa thêm được vào agent. Hãy thêm từ mục Skills của agent."
+      "title": "Tạo quy trình",
+      "subtitle": "Viết các bước agent làm theo khi gặp đúng việc này.",
+      "success": "Đã tạo quy trình",
+      "error": "Tạo quy trình thất bại",
+      "attachedSuccess": "Đã tạo quy trình và thêm vào agent",
+      "attachError": "Đã tạo quy trình nhưng chưa thêm được vào agent. Hãy thêm từ tab Kiến thức của agent."
     },
     "edit": {
-      "title": "Sửa skill",
-      "subtitle": "Cập nhật các bước agent làm theo khi skill này phù hợp.",
-      "success": "Đã cập nhật skill",
-      "error": "Cập nhật skill thất bại"
+      "title": "Sửa quy trình",
+      "subtitle": "Cập nhật các bước agent làm theo khi gặp đúng việc này.",
+      "success": "Đã cập nhật quy trình",
+      "error": "Cập nhật quy trình thất bại"
     },
     "delete": {
-      "success": "Đã xóa skill",
-      "error": "Xóa skill thất bại",
+      "success": "Đã xóa quy trình",
+      "error": "Xóa quy trình thất bại",
       "confirm": {
-        "title": "Xóa skill?",
-        "description": "Thao tác này xóa vĩnh viễn skill và hướng dẫn của nó."
+        "title": "Xóa quy trình?",
+        "description": "Thao tác này xóa vĩnh viễn quy trình và các bước của nó."
       }
     },
     "detail": {
@@ -100,7 +100,7 @@
     },
     "usage": {
       "usedBy": "Được dùng bởi",
-      "notAttached": "Chưa có agent nào dùng skill này.",
+      "notAttached": "Chưa có agent nào dùng quy trình này.",
       "missingTool": "Agent này chưa có {{tool}}, nên bước đó sẽ không chạy được.",
       "uses": "Sử dụng"
     },
@@ -379,7 +379,7 @@
   },
   "commandPalette": {
     "title": "Tìm kiếm",
-    "description": "Tìm trang, agent, khách hàng, kiến thức, skill và công cụ.",
+    "description": "Tìm trang, agent, khách hàng, kiến thức, quy trình và công cụ.",
     "placeholder": "Tìm trang, agent, khách hàng...",
     "searching": "Đang tìm...",
     "empty": "Không tìm thấy kết quả cho \"{{query}}\"",
@@ -396,13 +396,13 @@
       "agents": "Agent",
       "customers": "Khách hàng",
       "knowledge": "Kiến thức",
-      "skills": "Skill",
+      "skills": "Quy trình",
       "tools": "Công cụ"
     },
     "actions": {
       "createAgent": "Tạo agent",
       "addKnowledge": "Thêm mục kiến thức",
-      "createSkill": "Tạo skill"
+      "createSkill": "Tạo quy trình"
     }
   },
   "dashboard": {
@@ -673,7 +673,7 @@
       },
       "skills": {
         "title": "Chỉ agent cách xử lý một việc",
-        "body": "Skill là hướng dẫn ngắn cho một việc cụ thể, như đổi size hay nhận đặt lịch. Agent làm theo từng bước.",
+        "body": "Quy trình là các bước ngắn cho một việc cụ thể, như đổi size hay nhận đặt lịch. Agent làm theo từng bước.",
         "customer": "Mình muốn đổi size lớn hơn",
         "agent": "Dạ, bạn gửi giúp mã đơn nhé."
       }
@@ -843,7 +843,7 @@
       "error": "Không thể hủy liên kết tài khoản. Hãy thử lại nhé!"
     },
     "link": {
-      "title": "Liên kết tài khoản",
+      "title": "Kết nối kênh",
       "description": "Kết nối tài khoản và trang Facebook của bạn, rồi chọn các trang muốn quản lý.",
       "acceptTerms": "Khi liên kết tài khoản, bạn đồng ý với <terms>Điều khoản dịch vụ</terms> và <privacy>Chính sách quyền riêng tư</privacy> của chúng tôi.",
       "error": "Đã xảy ra lỗi khi liên kết tài khoản của bạn. {{error}}",
@@ -877,7 +877,6 @@
       },
       "platform": {
         "title": "Chọn nền tảng",
-        "description": "Chọn nền tảng bạn muốn kết nối với workspace của mình.",
         "roadmap": "Sắp có",
         "options": {
           "FACEBOOK_ACCOUNT": "Trang & Messenger",
@@ -1489,16 +1488,16 @@
       "handoffKeywordsPlaceholder": "Ví dụ: nhân viên, hỗ trợ, người thật",
       "handoffFallbackThreshold": "Ngưỡng chuyển tiếp tự động",
       "handoffFallbackThresholdHint": "Số lần agent không trả lời được liên tiếp trước khi tự động chuyển sang nhân viên hỗ trợ.",
-      "guardrailSettings": "Cài đặt Guardrail",
+      "guardrailSettings": "Cài đặt bộ lọc an toàn",
       "guardrailEnabled": "Bộ lọc an toàn",
       "guardrailEnabledHint": "Kiểm tra tin nhắn đến và phản hồi của bot để phát hiện tấn công, rò rỉ thông tin và vi phạm chính sách.",
       "guardrailModelEnabled": "Bộ phân loại AI tích hợp",
-      "guardrailModelEnabledHint": "Chạy Gemini Flash trên mỗi tin nhắn để sàng lọc sâu hơn. Tăng nhẹ độ trễ.",
-      "guardrailCustomInstruction": "Hướng dẫn Guardrail tùy chỉnh",
+      "guardrailModelEnabledHint": "Thêm một bước AI kiểm tra kỹ hơn trên mỗi tin nhắn. Agent trả lời chậm hơn một chút.",
+      "guardrailCustomInstruction": "Điều bộ lọc cần chặn thêm",
       "guardrailCustomInstructionHint": "Mô tả những gì AI nên chặn bằng ngôn ngữ thông thường. Áp dụng cho cả tin nhắn đến và phản hồi.",
       "guardrailCustomInstructionPlaceholder": "Ví dụ: Chặn mọi tin nhắn đề cập đến giá của đối thủ cạnh tranh hoặc yêu cầu hoàn tiền",
-      "guardrailEscalateOnBlock": "Leo thang khi bị chặn",
-      "guardrailEscalateOnBlockHint": "Chuyển đến người vận hành khi guardrail chặn tin nhắn. Tắt để chỉ chặn âm thầm.",
+      "guardrailEscalateOnBlock": "Chuyển cho nhân viên khi chặn tin",
+      "guardrailEscalateOnBlockHint": "Khi bộ lọc an toàn chặn một tin, cuộc trò chuyện chuyển cho nhân viên. Tắt thì bộ lọc chỉ chặn.",
       "followupRules": "Quy tắc nhắc hẹn",
       "followupRulesHint": "Hướng dẫn tự do cho việc khi nào bot nên chủ động nhắc hẹn lại khách hàng",
       "followupRulesPlaceholder": "Ví dụ: Nhắc hẹn lại sau 24 giờ nếu khách hàng chưa phản hồi",
@@ -1531,13 +1530,13 @@
         "tools_one": "{{count}} công cụ",
         "tools_other": "{{count}} công cụ",
         "failed": "{{count}} lỗi",
-        "loadedSkill": "đã tải skill",
+        "loadedSkill": "đã tải quy trình",
         "searchedKnowledge": "đã tìm trong cơ sở kiến thức",
         "handedOver": "đã chuyển cho nhân viên",
         "calling": "Đang gọi",
         "called": "Đã gọi",
-        "loadingSkill": "Đang tải skill",
-        "loadedSkillStep": "Đã tải skill",
+        "loadingSkill": "Đang tải quy trình",
+        "loadedSkillStep": "Đã tải quy trình",
         "stopped": "Cuộc trò chuyện dừng trước khi công cụ trả lời.",
         "failedStep": "Lỗi",
         "handedOverStep": "Đã chuyển cho nhân viên",
@@ -1553,7 +1552,7 @@
         "kind": {
           "http": "HTTP",
           "mcp": "MCP",
-          "skill": "skill",
+          "skill": "quy trình",
           "customer": "khách hàng",
           "tag": "nhãn",
           "handoff": "chuyển nhân viên",
@@ -1567,8 +1566,8 @@
           "list_customer_fields": "Xem các thông tin đã lưu của khách",
           "set_customer_field": "Lưu thông tin khách",
           "update_customer_profile": "Cập nhật hồ sơ khách",
-          "apply_customer_tag": "Gắn tag {{name}}",
-          "remove_customer_tag": "Gỡ tag {{name}}",
+          "apply_customer_tag": "Gắn nhãn {{name}}",
+          "remove_customer_tag": "Gỡ nhãn {{name}}",
           "set_marketing_permission": "Cập nhật đồng ý nhận tin",
           "schedule_followup": "Hẹn nhắn lại",
           "list_pending_followups": "Xem lịch nhắn lại",
@@ -1708,7 +1707,7 @@
       "type": "Loại",
       "generalKnowledge": "Kiến thức chung",
       "generalKnowledgePlaceholder": "Agent nên biết gì về cửa hàng của bạn?",
-      "linkAccounts": "Liên kết tài khoản",
+      "linkAccounts": "Kết nối kênh",
       "select": "Chọn",
       "noAccountsAvailable": "Chưa có tài khoản nào",
       "save": "Lưu",
@@ -1719,9 +1718,9 @@
     },
     "details": {
       "linkedAccounts": "Tài khoản liên kết",
-      "addAccount": "Liên kết tài khoản",
-      "accountLinked": "Liên kết tài khoản thành công",
-      "accountLinkFailed": "Liên kết tài khoản thất bại",
+      "addAccount": "Kết nối kênh có sẵn",
+      "accountLinked": "Đã kết nối kênh với agent",
+      "accountLinkFailed": "Chưa kết nối được kênh với agent. Hãy thử lại.",
       "generalKnowledgeSaved": "Đã lưu kiến thức chung",
       "generalKnowledgeSaveFailed": "Lưu kiến thức chung thất bại",
       "linkedAccountsDescription": "Quản lý các tài khoản đã liên kết",
@@ -1825,7 +1824,7 @@
       "status": {
         "pending": "Đang chờ xử lý",
         "processing": "Đang xử lý",
-        "completed": "Hoàn thành",
+        "completed": "Đã học",
         "failed": "Thất bại"
       },
       "selectFile": "Chọn tệp",
@@ -2052,7 +2051,7 @@
       "rag": "RAG",
       "knowledgeBase": "Cơ sở kiến thức",
       "customer": "Khách hàng",
-      "skill": "Skills",
+      "skill": "Quy trình",
       "tool": "Công cụ",
       "customerData": "Dữ liệu khách hàng",
       "member": "Đội ngũ",
@@ -2124,7 +2123,7 @@
       },
       "developer": {
         "name": "Developer",
-        "description": "Xây agent, kiến thức, công cụ, skills và API key. Xem hội thoại và khách hàng để kiểm tra câu trả lời."
+        "description": "Xây agent, kiến thức, công cụ, quy trình và API key. Xem hội thoại và khách hàng để kiểm tra câu trả lời."
       }
     },
     "detail": {
@@ -2329,30 +2328,31 @@
   "workspace": {
     "title": "Không gian làm việc",
     "error": {
-      "notFound": "Không tìm thấy không gian làm việc"
+      "notFound": "Không tìm thấy workspace"
     },
     "details": {
-      "title": "Chi tiết không gian làm việc",
-      "description": "Xem thông tin và cài đặt không gian làm việc"
+      "title": "Chung",
+      "description": "Xem thông tin và cài đặt workspace",
+      "createdOn": "Tạo ngày {{date}}"
     },
     "edit": {
-      "title": "Chỉnh sửa không gian làm việc",
-      "description": "Chỉnh sửa thông tin và cài đặt không gian làm việc",
-      "success": "Cập nhật không gian làm việc thành công",
-      "error": "Không thể cập nhật không gian làm việc",
+      "title": "Sửa workspace",
+      "description": "Sửa tên, địa chỉ web và ảnh của workspace",
+      "success": "Đã cập nhật workspace",
+      "error": "Chưa cập nhật được workspace. Hãy thử lại.",
       "updating": "Đang cập nhật..."
     },
     "delete": {
-      "success": "Xóa không gian làm việc thành công",
-      "error": "Không thể xóa không gian làm việc",
+      "success": "Đã xóa workspace",
+      "error": "Chưa xóa được workspace. Hãy thử lại.",
       "dangerZone": {
-        "title": "Vùng nguy hiểm",
-        "description": "Xóa không gian làm việc này sẽ xóa vĩnh viễn toàn bộ dữ liệu (thành viên, khách hàng, agent và nhiều hơn nữa). Hành động này không thể hoàn tác.",
-        "action": "Xóa không gian làm việc"
+        "title": "Xóa workspace",
+        "description": "Xóa workspace này sẽ xóa vĩnh viễn toàn bộ dữ liệu (thành viên, khách hàng, agent và nhiều hơn nữa). Không thể hoàn tác.",
+        "action": "Xóa workspace"
       },
       "confirm": {
-        "title": "Xóa không gian làm việc",
-        "description": "Thao tác này sẽ xóa không gian làm việc và toàn bộ dữ liệu của nó. Nhập địa chỉ web của không gian làm việc để xác nhận.",
+        "title": "Xóa workspace",
+        "description": "Thao tác này xóa workspace và toàn bộ dữ liệu của nó. Nhập địa chỉ web của workspace để xác nhận.",
         "confirm": "Xóa"
       }
     },
@@ -2360,13 +2360,10 @@
       "avatar": "Ảnh đại diện"
     },
     "placeholders": {
-      "name": "Nhập tên không gian làm việc",
+      "name": "Nhập tên workspace",
       "slug": "Nhập địa chỉ web"
     },
     "avatar": {
-      "custom": "Ảnh đại diện tùy chỉnh",
-      "default": "Ảnh đại diện mặc định",
-      "system": "Ảnh đại diện hệ thống",
       "preview": "Xem trước ảnh đại diện",
       "upload": "Tải ảnh lên",
       "hint": "JPG, PNG hoặc WebP, tối đa 5 MB.",
@@ -2379,8 +2376,8 @@
       "goTo": "Chuyển đến {{name}}"
     },
     "suspended": {
-      "title": "Workspace này đã bị tạm khoá",
-      "description": "Quản trị viên đã tạm khoá workspace này, nên agent ngừng trả lời và bạn chưa thể mở workspace. Dữ liệu vẫn được giữ nguyên. Liên hệ bộ phận hỗ trợ để mở lại.",
+      "title": "Workspace này đã bị tạm khóa",
+      "description": "Quản trị viên đã tạm khóa workspace này, nên agent ngừng trả lời và bạn chưa thể mở workspace. Dữ liệu vẫn được giữ nguyên. Liên hệ bộ phận hỗ trợ để mở lại.",
       "goTo": "Chuyển đến {{name}}"
     },
     "switcher": {
@@ -2467,7 +2464,7 @@
     "emojiLoading": "Đang tải…",
     "is": "bằng",
     "noResultsTitle": "Không có kết quả",
-    "noResultsMessage": "Thử từ khoá hoặc bộ lọc khác.",
+    "noResultsMessage": "Thử từ khóa hoặc bộ lọc khác.",
     "noResults": "Không có kết quả",
     "of": "của",
     "results": "kết quả",
@@ -2528,7 +2525,7 @@
     "create": "Tạo mới",
     "clearAll": "Xóa tất cả",
     "continued": "Tiếp tục",
-    "linkAccount": "Liên kết tài khoản có sẵn",
+    "linkAccount": "Kết nối kênh có sẵn",
     "tryAgain": "Thử lại",
     "enable": "Bật",
     "disable": "Tắt",
@@ -2978,7 +2975,7 @@
       "cancel": "Hủy",
       "pauseConfirmTitle": "Tạm dừng trả lời tự động?",
       "pauseConfirmDescription": "Bot sẽ dừng trả lời. Nhân viên cần trực tiếp trả lời.",
-      "pauseReasonLabel": "Lý do (tuỳ chọn)",
+      "pauseReasonLabel": "Lý do (tùy chọn)",
       "pauseReasonPlaceholder": "VD: Khách hàng yêu cầu hỗ trợ trực tiếp",
       "resolveConfirmTitle": "Đánh dấu hội thoại đã xử lý?",
       "resolveConfirmDescription": "Bot tiếp tục trả lời khách và không bàn giao lại việc nhóm đã xử lý. Bạn vẫn gửi tin nhắn được.",
@@ -4035,7 +4032,7 @@
       "title": "Theo kênh",
       "column": "Kênh",
       "preview": "Chat thử",
-      "TAG_CLASSIFIER": "Gắn tag khách hàng",
+      "TAG_CLASSIFIER": "Gắn nhãn khách hàng",
       "CONVERSATION_MEMORY": "Ghi nhớ hội thoại",
       "AGENT_BUILDER": "Tạo agent",
       "KNOWLEDGE_INGEST": "Xử lý kiến thức",
@@ -4106,7 +4103,6 @@
     "title": "Nguồn khách",
     "description": "Mỗi liên kết hoặc mã QR cho biết khách đến từ bài đăng, quầy hay KOL nào.",
     "create": "Tạo liên kết",
-    "comingSoon": "Sắp có",
     "list": {
       "noRecordsTitle": "Chưa có nguồn khách nào",
       "noRecordsMessage": "Tạo liên kết theo dõi hoặc mã QR, rồi đặt lên tờ rơi, bài đăng hay bio của KOL."
@@ -4827,8 +4823,8 @@
       "restFor": "tin liền không trả lời, nghỉ",
       "restDays": "Số ngày nghỉ",
       "days": "ngày",
-      "keywords": "Từ khoá dừng nhận tin",
-      "keywordsPlaceholder": "Thêm từ khoá...",
+      "keywords": "Từ khóa dừng nhận tin",
+      "keywordsPlaceholder": "Thêm từ khóa...",
       "stopReply": "Gửi lời xác nhận khi khách dừng nhận tin",
       "stopReplyHint": "Tắt thì Ecbot vẫn ghi nhận khách dừng, chỉ không nhắn lại.",
       "stopReplyText": "Lời xác nhận",
@@ -5054,7 +5050,7 @@
       }
     },
     "custom": {
-      "title": "Tạo tuỳ chỉnh",
+      "title": "Tạo tùy chỉnh",
       "steps": {
         "audience": "Gửi cho ai",
         "message": "Tin nhắn",
@@ -5318,16 +5314,16 @@
     }
   },
   "skillRecommendations": {
-    "intro": "Mình gợi ý thêm các kỹ năng này để agent biết cách xử lý từng tình huống. Bỏ chọn cái bạn không cần nhé.",
-    "skills": "Kỹ năng",
+    "intro": "Mình gợi ý thêm các quy trình này để agent biết cách xử lý từng tình huống. Bỏ chọn cái bạn không cần nhé.",
+    "skills": "Quy trình",
     "connect": "Kết nối",
-    "add_one": "Thêm {{count}} kỹ năng",
-    "add_other": "Thêm {{count}} kỹ năng",
-    "added_one": "Đã thêm {{count}} kỹ năng",
-    "added_other": "Đã thêm {{count}} kỹ năng",
-    "addFailed": "Chưa thêm được một số kỹ năng. Bạn thử lại ở tab Kỹ năng của agent nhé.",
-    "answerAdded_one": "Đã thêm {{count}} kỹ năng",
-    "answerAdded_other": "Đã thêm {{count}} kỹ năng",
+    "add_one": "Thêm {{count}} quy trình",
+    "add_other": "Thêm {{count}} quy trình",
+    "added_one": "Đã thêm {{count}} quy trình",
+    "added_other": "Đã thêm {{count}} quy trình",
+    "addFailed": "Chưa thêm được một số quy trình. Bạn thử lại ở tab Kiến thức của agent nhé.",
+    "answerAdded_one": "Đã thêm {{count}} quy trình",
+    "answerAdded_other": "Đã thêm {{count}} quy trình",
     "answerSkipped": "Bỏ qua",
     "tools": {
       "title": "Công cụ, không bắt buộc",

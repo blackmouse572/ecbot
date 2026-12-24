@@ -16,6 +16,20 @@ describe("useDate", () => {
     },
   );
 
+  // Alert and detail times read "20:30", never "20:30:00".
+  it("leaves the seconds out of a date with its time", () => {
+    void i18n.changeLanguage("vi");
+    const { result } = renderHook(() => useDate());
+
+    const text = result.current.getFullDate({
+      date: new Date(2026, 11, 7, 20, 30, 15),
+      includeTime: true,
+    });
+
+    expect(text).toContain("20:30");
+    expect(text).not.toContain(":15");
+  });
+
   it("formats a real date", () => {
     const { result } = renderHook(() => useDate());
 
@@ -61,6 +75,7 @@ describe("useDate", () => {
     it.each([
       [new Date(2026, 11, 6, 20, 30), "20:30 hôm qua"],
       [new Date(2026, 11, 8, 9, 0), "09:00 mai"],
+      [new Date(2026, 11, 1, 9, 30), "09:30 thứ 3"],
       [new Date(2026, 11, 7, 13, 42), "13:42"],
     ])("shows %s inside a sentence as %s", (date, expected) => {
       const { result } = renderHook(() => useDate());

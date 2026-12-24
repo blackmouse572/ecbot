@@ -125,7 +125,7 @@ describe("MarketingSettings", () => {
   it("saves no keywords as the built-in words", async () => {
     renderIt();
 
-    const keywords = screen.getByLabelText("Từ khoá dừng nhận tin");
+    const keywords = screen.getByLabelText("Từ khóa dừng nhận tin");
     fireEvent.keyDown(keywords, { key: "Backspace" });
     fireEvent.keyDown(keywords, { key: "Backspace" });
     fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
