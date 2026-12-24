@@ -3526,7 +3526,6 @@
         }
       },
       "emptyTitle": "Chưa có API key nào",
-      "subtitle": "Kết nối {{workspace}} với hệ thống của bạn hoặc một AI client (MCP). Key chỉ dùng được trong workspace này và có quyền giống người đã tạo key.",
       "namePlaceholder": "Ví dụ: Claude Desktop, Zapier",
       "nameHelp": "Giúp bạn nhận ra key này đang được dùng ở đâu.",
       "noPermission": "Bạn không thể tạo API key trong workspace này. Hãy nhờ chủ workspace hoặc admin.",

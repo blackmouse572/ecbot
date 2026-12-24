@@ -3533,7 +3533,6 @@
         }
       },
       "emptyTitle": "No API keys yet",
-      "subtitle": "Connect {{workspace}} to your own systems or an AI client (MCP). A key works only in this workspace and acts with the permissions of the person who created it.",
       "namePlaceholder": "e.g. Claude Desktop, Zapier",
       "nameHelp": "Helps you recognise where this key is used.",
       "noPermission": "You can't create API keys in this workspace. Ask the owner or an admin.",

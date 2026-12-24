@@ -81,14 +81,15 @@ describe("API keys page", () => {
     current.credentials = null;
   });
 
-  it("explains keys and shows the MCP quick start", () => {
+  // 10e: the title stands alone, with no line under it.
+  it("shows the title alone and the MCP quick start", () => {
     current.actions = ["manage"];
     renderPage();
 
     expect(screen.getByRole("heading", { name: "API keys" })).toBeTruthy();
     expect(
-      screen.getByText(/Connect Kunmart to your own systems/),
-    ).toBeTruthy();
+      screen.queryByText(/Connect Kunmart to your own systems/),
+    ).toBeNull();
     expect(screen.getByText("https://mcp.ecbot.dev/mcp")).toBeTruthy();
     expect(screen.getByText("x-api-key: <your key>")).toBeTruthy();
     expect(
