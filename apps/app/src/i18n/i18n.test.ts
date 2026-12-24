@@ -5,6 +5,25 @@ const en = resources.en.translation;
 const vi = resources.vi.translation;
 
 describe("i18n", () => {
+  // NoRecords and NoResults (@repo/ui) read these from this app's bundles, and
+  // a missing key renders as the raw key text: the funnel's empty state showed
+  // "general.noRecordsMessage".
+  it.each([
+    ["en", resources.en.translation],
+    ["vi", resources.vi.translation],
+  ])("%s has the keys the shared empty states fall back to", (_, messages) => {
+    const { general } = messages as { general: Record<string, string> };
+
+    for (const key of [
+      "noRecordsTitle",
+      "noRecordsMessage",
+      "noResultsTitle",
+      "noResultsMessage",
+    ]) {
+      expect(general[key], `general.${key}`).toBeTruthy();
+    }
+  });
+
   it("does not HTML-escape interpolated values (React escapes them)", () => {
     expect(
       i18n.t("agentBuilder.ui.templateAnswer", {

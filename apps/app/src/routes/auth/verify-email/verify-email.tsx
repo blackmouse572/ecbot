@@ -12,7 +12,8 @@ import {
   RESEND_TOO_SOON_STATUS_CODE,
   TOO_MANY_REQUESTS_STATUS,
 } from "../constants";
-import { Button, toast } from "@medusajs/ui";
+import { ENTER_BLOCK } from "@/libs/motion";
+import { Button, clx, toast } from "@medusajs/ui";
 import { VerifyEmailForm } from "@repo/auth/components";
 import { LinkButton } from "@repo/ui/common-components";
 import { useEffect, useRef } from "react";
@@ -109,47 +110,77 @@ const VerifyEmailPage = () => {
   };
 
   return (
-    <div className="flex flex-col gap-y-6 w-[400px] items-center">
-      <h3 className="text-lg font-medium">{t("title")}</h3>
-      <span className="text-sm flex flex-col items-center">
-        <span>{t("description", { digit: OTP_DIGIT_LENGTH })}</span>
-        <span className="text-ui-fg-muted font-medium">{email}</span>
-      </span>
-      <VerifyEmailForm
-        ref={verifyEmailFormRef}
-        length={OTP_DIGIT_LENGTH}
-        email={email}
-        onVerify={onVerify}
-      />
-      <Button
-        className="w-full"
-        disabled={isLoading}
-        isLoading={isLoading}
-        onClick={() => {
-          const formValue = verifyEmailFormRef.current?.submit() ?? { otp: "" };
-          onVerify(formValue.otp);
-        }}
+    <div className="flex w-[280px] flex-col gap-y-4">
+      <div
+        className={clx(
+          ENTER_BLOCK,
+          "[transition-delay:0ms]",
+          "flex flex-col items-center gap-y-1 text-center",
+        )}
       >
-        {t("actions.verifyButton")}
-      </Button>
-      <div className="text-xs text-ui-fg-muted">
-        <Trans
-          i18nKey={`${I18N_PREFIX}.actions.${countdown.secondsLeft > 0 ? "resendOtpIn" : "resendOtp"}`}
-          values={{ seconds: countdown.secondsLeft }}
-          components={[
-            <LinkButton
-              className="cursor-pointer tabular-nums disabled:cursor-default disabled:text-ui-fg-disabled"
-              disabled={
-                countdown.secondsLeft > 0 ||
-                isLoading ||
-                isResending ||
-                !email ||
-                !userId
-              }
-              onClick={resendOTP}
-            />,
-          ]}
+        <h1 className="text-ui-fg-base text-base leading-normal font-medium">
+          {t("title")}
+        </h1>
+        <p className="txt-compact-xsmall-plus text-ui-fg-muted">
+          {t("description", { digit: OTP_DIGIT_LENGTH })}
+        </p>
+        <p className="txt-compact-xsmall-plus text-ui-fg-base break-all">
+          {email}
+        </p>
+      </div>
+      <div
+        className={clx(
+          ENTER_BLOCK,
+          "[transition-delay:60ms]",
+          "flex justify-center",
+        )}
+      >
+        <VerifyEmailForm
+          ref={verifyEmailFormRef}
+          length={OTP_DIGIT_LENGTH}
+          email={email}
+          onVerify={onVerify}
         />
+      </div>
+      <div
+        className={clx(
+          ENTER_BLOCK,
+          "[transition-delay:120ms]",
+          "flex flex-col gap-y-4",
+        )}
+      >
+        <Button
+          className="w-full"
+          disabled={isLoading}
+          isLoading={isLoading}
+          onClick={() => {
+            const formValue = verifyEmailFormRef.current?.submit() ?? {
+              otp: "",
+            };
+            onVerify(formValue.otp);
+          }}
+        >
+          {t("actions.verifyButton")}
+        </Button>
+        <div className="txt-compact-small text-ui-fg-muted text-center">
+          <Trans
+            i18nKey={`${I18N_PREFIX}.actions.${countdown.secondsLeft > 0 ? "resendOtpIn" : "resendOtp"}`}
+            values={{ seconds: countdown.secondsLeft }}
+            components={[
+              <LinkButton
+                className="cursor-pointer tabular-nums disabled:cursor-default disabled:text-ui-fg-disabled"
+                disabled={
+                  countdown.secondsLeft > 0 ||
+                  isLoading ||
+                  isResending ||
+                  !email ||
+                  !userId
+                }
+                onClick={resendOTP}
+              />,
+            ]}
+          />
+        </div>
       </div>
     </div>
   );

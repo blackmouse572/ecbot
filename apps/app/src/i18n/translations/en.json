@@ -197,7 +197,7 @@
         "title": "Notifications",
         "empty": "You're all caught up",
         "markAllAsRead": "Mark all as read",
-        "emptyHint": "New updates from your workspaces show up here, like a customer who needs a person or a new join request.",
+        "emptyHint": "New updates from your workspaces show up here.",
         "unreadLabel": "Notifications, {{count}} unread",
         "newMany": "{{count}} new notifications",
         "view": "View"
@@ -276,12 +276,11 @@
         "title": "Getting started",
         "description": "Create new account on platform",
         "fields": {
-          "name": "Full Name",
           "email": "Email",
           "password": "Password",
           "confirm-password": "Confirm Password",
           "country": "Country",
-          "acceptTerms": "I agree to the <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>"
+          "acceptTerms": "By creating an account, you agree to the <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
         },
         "actions": {
           "registerButton": "Create new account",
@@ -296,8 +295,7 @@
           "invalidForm": "Some details are missing or invalid. Check the form and try again.",
           "emailExists": "Email already registered. Please sign in.",
           "passwordMismatch": "Passwords do not match.",
-          "signUpFailed": "Registration failed. Please try again.",
-          "acceptTermsRequired": "Please agree to the Terms of Service and Privacy Policy to continue."
+          "signUpFailed": "Registration failed. Please try again."
         },
         "success": {
           "message": "Account created. Enter the code we emailed you."
@@ -2271,7 +2269,19 @@
       "upload": "Upload an image",
       "hint": "JPG, PNG or WebP, up to 5 MB.",
       "presets": "Or pick a generated avatar",
-      "preset": "Avatar {{index}}"
+      "preset": "Avatar {{index}}",
+      "color": "Colour",
+      "colors": {
+        "grey": "Grey",
+        "blue": "Blue",
+        "red": "Red",
+        "orange": "Orange",
+        "green": "Green",
+        "cyan": "Cyan",
+        "purple": "Purple",
+        "yellow": "Yellow",
+        "pink": "Pink"
+      }
     },
     "notFound": {
       "title": "Workspace not found",
@@ -2380,6 +2390,7 @@
     "back": "Go Back",
     "close": "Close",
     "copy": "Copy",
+    "copied": "Copied",
     "previous": "Previous",
     "next": "Next",
     "skip": "Skip",
@@ -2407,6 +2418,7 @@
     "prev": "Previous",
     "next": "Next",
     "noRecordsTitle": "No Records Found",
+    "noRecordsMessage": "There is nothing to show here yet.",
     "search": "Search",
     "ascending": "Ascending",
     "descending": "Descending",

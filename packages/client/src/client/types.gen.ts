@@ -428,6 +428,10 @@ export type WorkSpaceCreateRequestDto = {
      * Seed of a system-generated avatar preset. Ignored when an image is uploaded.
      */
     avatarSeed?: string;
+    /**
+     * Background colour of the system-generated avatar. Ignored when an image is uploaded.
+     */
+    avatarColor?: 'grey' | 'blue' | 'red' | 'orange' | 'green' | 'cyan' | 'purple' | 'yellow' | 'pink';
 };
 
 export type WorkSpaceUpdateRequestDto = {
@@ -444,6 +448,10 @@ export type WorkSpaceUpdateRequestDto = {
      * Seed of a system-generated avatar preset. Ignored when an image is uploaded.
      */
     avatarSeed?: string;
+    /**
+     * Background colour of the system-generated avatar. Ignored when an image is uploaded.
+     */
+    avatarColor?: 'grey' | 'blue' | 'red' | 'orange' | 'green' | 'cyan' | 'purple' | 'yellow' | 'pink';
 };
 
 export type WorkSpaceInviteMemberRequestDto = {

@@ -1,9 +1,9 @@
 import { useDate } from "@/hooks/use-date";
 import { PencilSquare } from "@medusajs/icons";
-import { Container, Heading, Text } from "@medusajs/ui";
+import { Button, Container, Heading, Text } from "@medusajs/ui";
 import type { UserProfileResponseDto } from "@repo/client";
-import { ActionMenu } from "@repo/ui/common-components";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { UserStatusBadge } from "./user-status-badge";
 
 export type ProfileGeneralSectionProps = {
@@ -25,19 +25,12 @@ export const ProfileGeneralSection = ({ user }: ProfileGeneralSectionProps) => {
             {t("profile.manageYourProfileDetails")}
           </Text>
         </div>
-        <ActionMenu
-          groups={[
-            {
-              actions: [
-                {
-                  label: t("actions.edit"),
-                  to: "edit",
-                  icon: <PencilSquare />,
-                },
-              ],
-            },
-          ]}
-        />
+        <Button asChild variant="secondary" size="small">
+          <Link to="edit">
+            <PencilSquare />
+            {t("actions.edit")}
+          </Link>
+        </Button>
       </div>
       <div className="text-ui-fg-subtle grid grid-cols-2 items-center px-6 py-4">
         <Text size="small" leading="compact" weight="plus">

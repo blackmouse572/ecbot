@@ -2,7 +2,7 @@ import { useTrackOnce } from "@/analytics/use-track-once";
 import { useLogout } from "@/hooks/api";
 import { useCreateWorkspace } from "@/hooks/api/workspace";
 import { readApiError } from "@/libs/api-error";
-import { ENTER_LIFT_180 } from "@/libs/motion";
+import { ENTER_BLOCK as BLOCK_ENTRANCE } from "@/libs/motion";
 import { ROUTES } from "@/routes/constants";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { businessTypeIcon } from "@/routes/chatbot/chatbot-create/agent-builder/components/business-type-icon";
@@ -35,13 +35,6 @@ type Props = {
 
 const slugOf = (res: unknown) =>
   (res as { data?: { data?: { slug?: string } } })?.data?.data?.slug;
-
-// The onboarding blocks add a reduced-motion delay reset on top of the shared
-// entrance so the 60ms stagger disappears under reduced motion.
-const BLOCK_ENTRANCE = clx(
-  ENTER_LIFT_180,
-  "motion-reduce:[transition-delay:0ms]",
-);
 
 /**
  * The first screen after signup: the business name and type. The workspace is

@@ -34,6 +34,16 @@ const renderSection = (user: object) =>
   );
 
 describe("ProfileGeneralSection", () => {
+  it("edits with a direct button, not a menu", () => {
+    renderSection({ name: "Lan" });
+
+    expect(screen.getByRole("link", { name: "actions.edit" })).toHaveAttribute(
+      "href",
+      "/edit",
+    );
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
   it("shows the username in parentheses after the name", () => {
     renderSection({ name: "Nguyễn Văn Chủ", username: "chu" });
 

@@ -4,14 +4,12 @@ import { describe, expect, it } from "vitest";
 
 const MESSAGES = {
   emailPlaceholder: "Email",
-  namePlaceholder: "Name",
   countryPlaceholder: "Country",
   passwordPlaceholder: "Password",
   confirmPassword: {
     placeholder: "Confirm password",
     error: { notMatchPassword: "Passwords do not match" },
   },
-  acceptTerms: { label: "I agree", required: "Please agree" },
 };
 
 describe("RegisterForm server errors", () => {
@@ -31,13 +29,11 @@ describe("RegisterForm server errors", () => {
         target: { value },
       });
     type("Email", "name+shop@gmail.com");
-    type("Name", "Lan");
     type("Password", "sup3rsecret");
     type("Confirm password", "sup3rsecret");
     fireEvent.change(container.querySelector("select")!, {
       target: { value: "vn" },
     });
-    fireEvent.click(screen.getByRole("checkbox", { name: "I agree" }));
     fireEvent.submit(container.querySelector("form")!);
 
     expect(

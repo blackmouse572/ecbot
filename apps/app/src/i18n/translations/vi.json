@@ -197,7 +197,7 @@
         "title": "Thông báo",
         "empty": "Bạn đã xem hết thông báo",
         "markAllAsRead": "Đánh dấu đã đọc tất cả",
-        "emptyHint": "Các cập nhật mới từ workspace sẽ hiện ở đây, ví dụ khách hàng cần người hỗ trợ hoặc có yêu cầu tham gia mới.",
+        "emptyHint": "Các cập nhật mới từ workspace sẽ hiện ở đây.",
         "unreadLabel": "Thông báo, {{count}} chưa đọc",
         "newMany": "{{count}} thông báo mới",
         "view": "Xem"
@@ -276,12 +276,11 @@
         "title": "Bắt đầu nào",
         "description": "Tạo tài khoản mới trên nền tảng",
         "fields": {
-          "name": "Tên",
           "email": "Email",
           "password": "Mật khẩu",
           "confirm-password": "Xác nhận mật khẩu",
           "country": "Quốc gia",
-          "acceptTerms": "Tôi đồng ý với <terms>Điều khoản dịch vụ</terms> và <privacy>Chính sách quyền riêng tư</privacy>"
+          "acceptTerms": "Khi tạo tài khoản, bạn đồng ý với <terms>Điều khoản dịch vụ</terms> và <privacy>Chính sách quyền riêng tư</privacy>."
         },
         "actions": {
           "registerButton": "Tạo tài khoản mới",
@@ -296,8 +295,7 @@
           "invalidForm": "Còn thông tin bị thiếu hoặc chưa hợp lệ. Hãy kiểm tra lại biểu mẫu rồi thử lại.",
           "emailExists": "Đã có tài khoản với email này.",
           "passwordMismatch": "Mật khẩu không khớp.",
-          "signUpFailed": "Đăng ký không thành công. Vui lòng thử lại.",
-          "acceptTermsRequired": "Vui lòng đồng ý với Điều khoản dịch vụ và Chính sách quyền riêng tư để tiếp tục."
+          "signUpFailed": "Đăng ký không thành công. Vui lòng thử lại."
         },
         "success": {
           "message": "Tài khoản đã được tạo. Hãy nhập mã chúng tôi vừa gửi qua email."
@@ -2315,7 +2313,19 @@
       "upload": "Tải ảnh lên",
       "hint": "JPG, PNG hoặc WebP, tối đa 5 MB.",
       "presets": "Hoặc chọn ảnh tạo sẵn",
-      "preset": "Ảnh đại diện {{index}}"
+      "preset": "Ảnh đại diện {{index}}",
+      "color": "Màu",
+      "colors": {
+        "grey": "Xám",
+        "blue": "Xanh dương",
+        "red": "Đỏ",
+        "orange": "Cam",
+        "green": "Xanh lá",
+        "cyan": "Xanh ngọc",
+        "purple": "Tím",
+        "yellow": "Vàng",
+        "pink": "Hồng"
+      }
     },
     "notFound": {
       "title": "Không tìm thấy workspace",
@@ -2419,6 +2429,7 @@
     "prev": "Trước",
     "next": "Tiếp",
     "noRecordsTitle": "Không tìm thấy bản ghi",
+    "noRecordsMessage": "Chưa có gì để hiển thị ở đây.",
     "search": "Tìm kiếm",
     "ascending": "Tăng dần",
     "loadMore": "Xem thêm",
@@ -2476,6 +2487,7 @@
     "back": "Quay lại",
     "close": "Đóng",
     "copy": "Sao chép",
+    "copied": "Đã sao chép",
     "previous": "Trước",
     "next": "Tiếp theo",
     "skip": "Bỏ qua",

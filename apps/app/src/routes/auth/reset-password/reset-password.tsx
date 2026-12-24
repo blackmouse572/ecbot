@@ -2,7 +2,8 @@ import { LinkButton } from "@/components/common";
 import { useResetPassword, useResetPasswordToken } from "@/hooks/api";
 import { ROUTES } from "@/routes/constants";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button, toast } from "@medusajs/ui";
+import { ENTER_BLOCK } from "@/libs/motion";
+import { Button, clx, toast } from "@medusajs/ui";
 import {
   CircularLoading,
   Form,
@@ -44,7 +45,13 @@ function ResetPasswordPage() {
   if (!token || isTokenInvalid) {
     return (
       <div className="flex w-[280px] flex-col items-center gap-y-4 text-center">
-        <div className="flex flex-col gap-y-1">
+        <div
+          className={clx(
+            ENTER_BLOCK,
+            "[transition-delay:0ms]",
+            "flex flex-col gap-y-1",
+          )}
+        >
           <h1 className="text-ui-fg-base text-base font-medium leading-normal">
             {t("expired.title")}
           </h1>
@@ -52,7 +59,11 @@ function ResetPasswordPage() {
             {t("expired.description")}
           </p>
         </div>
-        <Button variant="primary" className="w-full" asChild>
+        <Button
+          variant="primary"
+          className={clx(ENTER_BLOCK, "[transition-delay:60ms]", "w-full")}
+          asChild
+        >
           <Link to={`/${ROUTES.ForgotPassword}`}>
             {t("actions.requestNew")}
           </Link>
@@ -67,7 +78,13 @@ function ResetPasswordPage() {
 
   return (
     <div className="flex w-[280px] flex-col items-center gap-y-4">
-      <div className="flex flex-col items-center gap-y-1 text-center">
+      <div
+        className={clx(
+          ENTER_BLOCK,
+          "[transition-delay:0ms]",
+          "flex flex-col items-center gap-y-1 text-center",
+        )}
+      >
         <h1 className="text-ui-fg-base text-base font-medium leading-normal">
           {t("title")}
         </h1>
@@ -83,7 +100,11 @@ function ResetPasswordPage() {
       <Form {...form}>
         <form
           onSubmit={onReset}
-          className="relative flex w-full flex-col gap-y-4"
+          className={clx(
+            ENTER_BLOCK,
+            "[transition-delay:60ms]",
+            "relative flex w-full flex-col gap-y-4",
+          )}
         >
           <div className="flex flex-col gap-y-3">
             <Form.Field
@@ -144,7 +165,13 @@ function ResetPasswordPage() {
         </form>
       </Form>
 
-      <p className="txt-compact-small text-ui-fg-muted">
+      <p
+        className={clx(
+          ENTER_BLOCK,
+          "[transition-delay:120ms]",
+          "txt-compact-small text-ui-fg-muted",
+        )}
+      >
         <LinkButton to={`/${ROUTES.Login}`}>
           {t("actions.backToLogin")}
         </LinkButton>

@@ -7,14 +7,15 @@ import {
   withRedirect,
 } from "@/modules/auth/login-redirect";
 import { ROUTES } from "@/routes/constants";
-import { Button, toast } from "@medusajs/ui";
+import { ENTER_BLOCK } from "@/libs/motion";
+import { Button, clx, toast } from "@medusajs/ui";
 import { RegisterForm } from "@repo/auth/components";
 import { CircularLoading } from "@repo/ui/common-components";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { SocialLogin } from "../components/social-login";
-import { signupDefaultCountryId } from "../utils";
+import { nameFromEmail, signupDefaultCountryId } from "../utils";
 
 const REGISTER_FORM_ID = "register-form";
 
@@ -47,15 +48,15 @@ function SignUpPage() {
   const onSubmit: React.ComponentProps<
     typeof RegisterForm
   >["onSubmit"] = async (data) => {
-    const { email, password, name, country, acceptTerms, turnstileToken } =
-      data;
+    const { email, password, country, acceptTerms, turnstileToken } = data;
 
     let userId: string | undefined;
     try {
       userId = await signUp({
         email,
         password,
-        name,
+        // Not asked at sign-up; they can set a real name in their profile.
+        name: nameFromEmail(email),
         country,
         acceptTerms,
         turnstileToken,
@@ -93,7 +94,13 @@ function SignUpPage() {
   }
   return (
     <div className="flex w-[280px] flex-col gap-y-4">
-      <div className="flex flex-col items-center gap-y-1 text-center">
+      <div
+        className={clx(
+          ENTER_BLOCK,
+          "[transition-delay:0ms]",
+          "flex flex-col items-center gap-y-1 text-center",
+        )}
+      >
         <h1 className="text-ui-fg-base text-base font-medium leading-normal">
           {t("title")}
         </h1>
@@ -102,69 +109,87 @@ function SignUpPage() {
         </p>
       </div>
 
-      <SocialLogin />
-
-      <RegisterForm
-        id={REGISTER_FORM_ID}
-        locale={locale === "vi" ? "vi" : "en"}
-        onSubmittingChange={setIsSubmitting}
-        countries={countryList}
-        defaultEmail={invitedEmailFromRedirect(redirect)}
-        defaultCountry={signupDefaultCountryId(countries ?? [], locale)}
-        messages={{
-          emailPlaceholder: t("fields.email"),
-          namePlaceholder: t("fields.name"),
-          countryPlaceholder: t("fields.country"),
-          passwordPlaceholder: t("fields.password"),
-          confirmPassword: {
-            placeholder: t("fields.confirm-password"),
-            error: {
-              notMatchPassword: t("errors.passwordMismatch"),
-            },
-          },
-          acceptTerms: {
-            label: <LegalText i18nKey={`${I18N_PREFIX}.fields.acceptTerms`} />,
-            required: t("errors.acceptTermsRequired"),
-          },
-          invalid: t("errors.invalidForm"),
-        }}
-        turnstile={
-          TURNSTILE_SITE_KEY
-            ? {
-                siteKey: TURNSTILE_SITE_KEY,
-                messages: {
-                  required: t("errors.turnstileRequired"),
-                  failed: t("errors.turnstileFailed"),
-                  verifying: t("errors.turnstileVerifying"),
-                  unavailable: t("errors.turnstileUnavailable"),
-                  retry: t("errors.turnstileRetry"),
-                },
-              }
-            : undefined
-        }
-        onSubmit={onSubmit}
-      />
-
-      <Button
-        variant="primary"
-        className="w-full"
-        type="submit"
-        form={REGISTER_FORM_ID}
-        isLoading={isBusy}
+      <div
+        className={clx(
+          ENTER_BLOCK,
+          "[transition-delay:60ms]",
+          "flex flex-col gap-y-4",
+        )}
       >
-        {t("actions.registerButton")}
-      </Button>
+        <SocialLogin />
 
-      <p className="txt-compact-small text-ui-fg-muted text-center">
-        <Trans
-          i18nKey={`${I18N_PREFIX}.actions.loginRedirect`}
-          components={[
-            <LinkButton
-              to={withRedirect(`/${ROUTES.Login}`, redirect)}
-            ></LinkButton>,
-          ]}
+        <RegisterForm
+          id={REGISTER_FORM_ID}
+          locale={locale === "vi" ? "vi" : "en"}
+          onSubmittingChange={setIsSubmitting}
+          countries={countryList}
+          defaultEmail={invitedEmailFromRedirect(redirect)}
+          defaultCountry={signupDefaultCountryId(countries ?? [], locale)}
+          messages={{
+            emailPlaceholder: t("fields.email"),
+            countryPlaceholder: t("fields.country"),
+            passwordPlaceholder: t("fields.password"),
+            confirmPassword: {
+              placeholder: t("fields.confirm-password"),
+              error: {
+                notMatchPassword: t("errors.passwordMismatch"),
+              },
+            },
+            invalid: t("errors.invalidForm"),
+          }}
+          turnstile={
+            TURNSTILE_SITE_KEY
+              ? {
+                  siteKey: TURNSTILE_SITE_KEY,
+                  messages: {
+                    required: t("errors.turnstileRequired"),
+                    failed: t("errors.turnstileFailed"),
+                    verifying: t("errors.turnstileVerifying"),
+                    unavailable: t("errors.turnstileUnavailable"),
+                    retry: t("errors.turnstileRetry"),
+                  },
+                }
+              : undefined
+          }
+          onSubmit={onSubmit}
         />
-      </p>
+      </div>
+
+      <div
+        className={clx(
+          ENTER_BLOCK,
+          "[transition-delay:120ms]",
+          "flex flex-col gap-y-4",
+        )}
+      >
+        {/* The agreement sits on the button it belongs to, so the login link
+          below is the only text under it. */}
+        <div className="flex flex-col gap-y-2">
+          <p className="txt-compact-xsmall text-ui-fg-muted text-center">
+            <LegalText i18nKey={`${I18N_PREFIX}.fields.acceptTerms`} />
+          </p>
+          <Button
+            variant="primary"
+            className="w-full"
+            type="submit"
+            form={REGISTER_FORM_ID}
+            isLoading={isBusy}
+          >
+            {t("actions.registerButton")}
+          </Button>
+        </div>
+
+        <p className="txt-compact-small text-ui-fg-muted text-center">
+          <Trans
+            i18nKey={`${I18N_PREFIX}.actions.loginRedirect`}
+            components={[
+              <LinkButton
+                to={withRedirect(`/${ROUTES.Login}`, redirect)}
+              ></LinkButton>,
+            ]}
+          />
+        </p>
+      </div>
     </div>
   );
 }

@@ -1,8 +1,9 @@
 import { embedSnippet } from "@/components/account-connect/embed-snippet";
+import { CopyButton } from "@/components/copy-button";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
-import { PencilSquare, SquareTwoStack } from "@medusajs/icons";
-import { Button, Container, Heading, Text, toast } from "@medusajs/ui";
+import { PencilSquare } from "@medusajs/icons";
+import { Container, Heading, Text } from "@medusajs/ui";
 import type { AccountGetDetailResponseDto } from "@repo/client";
 import { ActionMenu, Section, SectionRow } from "@repo/ui/common-components";
 import { CodeView } from "@repo/ui/components";
@@ -28,12 +29,6 @@ export const AccountWebsiteWidgetSection = ({
 
   const snippet = item.accountKey ? embedSnippet(item.accountKey) : null;
 
-  const copySnippet = async () => {
-    if (!snippet) return;
-    await navigator.clipboard.writeText(snippet);
-    toast.success(t("accounts.create.provision.copied"));
-  };
-
   return (
     <Container className="divide-y p-0">
       {snippet && (
@@ -47,15 +42,13 @@ export const AccountWebsiteWidgetSection = ({
                 {t("accounts.details.websiteWidget.embedHint")}
               </Text>
             </div>
-            <Button
+            <CopyButton
               size="small"
               variant="primary"
               className="shrink-0"
-              onClick={copySnippet}
-            >
-              <SquareTwoStack />
-              {t("accounts.details.websiteWidget.copyCode")}
-            </Button>
+              value={snippet}
+              label={t("accounts.details.websiteWidget.copyCode")}
+            />
           </div>
           <CodeView code={snippet} lang="html" data-testid="embed-snippet" />
         </div>

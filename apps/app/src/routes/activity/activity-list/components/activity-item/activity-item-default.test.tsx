@@ -1,6 +1,6 @@
 import i18n from "@/i18n";
 import type { ActivityListResponseDto } from "@repo/client";
-import { render } from "@testing-library/react";
+import { render, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
@@ -34,6 +34,42 @@ const renderItem = (item: ActivityListResponseDto) =>
   ).container.textContent;
 
 describe("ActivityItemDefault", () => {
+  it("shows the avatar of the member who did it", async () => {
+    // Radix only mounts the <img> once the browser reports it loaded.
+    const RealImage = window.Image;
+    window.Image = class extends EventTarget {
+      complete = false;
+      naturalWidth = 0;
+      set src(_value: string) {
+        queueMicrotask(() => {
+          this.complete = true;
+          this.naturalWidth = 32;
+          this.dispatchEvent(new Event("load"));
+        });
+      }
+    } as unknown as typeof Image;
+
+    try {
+      const item = activity("WORKSPACE", "create", { id: "w1", name: "K" });
+      (item as { by: { avatar?: string } }).by.avatar =
+        "https://cdn.example/lan.png";
+      const { container } = render(
+        <MemoryRouter>
+          <ActivityItemDefault item={item} />
+        </MemoryRouter>,
+      );
+
+      await waitFor(() =>
+        expect(container.querySelector("img")).toHaveAttribute(
+          "src",
+          "https://cdn.example/lan.png",
+        ),
+      );
+    } finally {
+      window.Image = RealImage;
+    }
+  });
+
   it("names the workspace that was created", () => {
     expect(
       renderItem(

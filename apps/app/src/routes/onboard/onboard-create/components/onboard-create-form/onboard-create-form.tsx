@@ -77,6 +77,7 @@ export const OnboardCreateForm = () => {
           avatarSeed: data.avatar?.file
             ? undefined
             : (data.avatar?.seed ?? defaultAvatarSeed),
+          avatarColor: data.avatar?.file ? undefined : data.avatar?.color,
           image: data.avatar?.file,
         });
         toast.success(t("onboard.create.toast.success"));

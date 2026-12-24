@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { Checkbox, Select } from "@medusajs/ui";
+import { Select } from "@medusajs/ui";
 import {
   CircularLoading,
   Form,
@@ -42,7 +42,6 @@ interface IRegisterFormProps extends Omit<
   onSubmittingChange?: (isSubmitting: boolean) => void;
   messages: {
     emailPlaceholder: string;
-    namePlaceholder: string;
     countryPlaceholder: string;
     passwordPlaceholder: string;
     confirmPassword: {
@@ -50,12 +49,6 @@ interface IRegisterFormProps extends Omit<
       error: {
         notMatchPassword: string;
       };
-    };
-    /** Required agreement to the Terms of Service and Privacy Policy. */
-    acceptTerms: {
-      /** Usually a sentence with links to both policies. */
-      label: React.ReactNode;
-      required: string;
     };
     /**
      * Shown under the form when a submit fails validation, so a field whose
@@ -68,19 +61,14 @@ interface IRegisterFormProps extends Omit<
 
 const RegisterSchema = z.object({
   email: z.email(),
-  name: z.string(),
   country: z.string(),
   password: z.string().min(8),
   confirmPassword: z.string().min(8),
-  acceptTerms: z.boolean(),
 });
 
 type TRegisterSchema = z.infer<typeof RegisterSchema>;
-type TRegisterForm = Omit<
-  TRegisterSchema,
-  "confirmPassword" | "acceptTerms"
-> & {
-  /** Always true: the form does not submit until the user agrees. */
+type TRegisterForm = Omit<TRegisterSchema, "confirmPassword"> & {
+  /** Always true: the page tells people that signing up means agreeing. */
   acceptTerms: true;
   turnstileToken?: string;
 };
@@ -106,9 +94,13 @@ const RegisterForm: React.FC<IRegisterFormProps> = (
       email: defaultEmail ?? "",
       password: "",
       country: defaultCountry,
-      acceptTerms: false,
     },
   });
+
+  // A country that is already chosen needs no picker: it is still sent.
+  const hasPreselectedCountry = Boolean(
+    defaultCountry && countries?.some((c) => c.value === defaultCountry),
+  );
 
   const honeypot = useHoneypot();
   const turnstile = useTurnstile(turnstileConfig, "sign-up");
@@ -128,27 +120,13 @@ const RegisterForm: React.FC<IRegisterFormProps> = (
   }, [form.formState.isSubmitting, onSubmittingChange]);
 
   const handleSubmit = form.handleSubmit(
-    async ({
-      email,
-      name,
-      password,
-      confirmPassword,
-      country,
-      acceptTerms,
-    }) => {
+    async ({ email, password, confirmPassword, country }) => {
       setIsInvalid(false);
       if (honeypot.isTrapped()) return;
       if (password !== confirmPassword) {
         form.setError("confirmPassword", {
           type: "manual",
           message: messages.confirmPassword.error.notMatchPassword,
-        });
-        return;
-      }
-      if (!acceptTerms) {
-        form.setError("acceptTerms", {
-          type: "manual",
-          message: messages.acceptTerms.required,
         });
         return;
       }
@@ -160,10 +138,9 @@ const RegisterForm: React.FC<IRegisterFormProps> = (
       try {
         const fieldErrors = await onSubmit({
           email,
-          name,
           password,
           country,
-          acceptTerms,
+          acceptTerms: true,
           turnstileToken,
         });
         for (const [field, message] of Object.entries(
@@ -215,26 +192,7 @@ const RegisterForm: React.FC<IRegisterFormProps> = (
             );
           }}
         />
-        <Form.Field
-          control={form.control}
-          name="name"
-          render={({ field, fieldState }) => {
-            return (
-              <Form.Item>
-                <Form.Control>
-                  <Input
-                    autoComplete="name"
-                    errorMessage={fieldState.error?.message}
-                    {...field}
-                    className="bg-ui-bg-field-component"
-                    placeholder={messages.namePlaceholder}
-                  />
-                </Form.Control>
-              </Form.Item>
-            );
-          }}
-        />
-        {countries && countries.length > 0 && (
+        {countries && countries.length > 0 && !hasPreselectedCountry && (
           <Form.Field
             control={form.control}
             name="country"
@@ -302,33 +260,6 @@ const RegisterForm: React.FC<IRegisterFormProps> = (
                     placeholder={messages.confirmPassword.placeholder}
                   />
                 </Form.Control>
-              </Form.Item>
-            );
-          }}
-        />
-        <Form.Field
-          control={form.control}
-          name="acceptTerms"
-          render={({ field: { value, onChange, ref } }) => {
-            return (
-              <Form.Item>
-                <div className="flex items-start gap-x-2">
-                  <Form.Control>
-                    <Checkbox
-                      ref={ref}
-                      checked={value}
-                      onCheckedChange={(checked) => {
-                        onChange(checked === true);
-                        if (checked === true) form.clearErrors("acceptTerms");
-                      }}
-                      className="mt-0.5"
-                    />
-                  </Form.Control>
-                  <Form.Label className="txt-compact-small text-ui-fg-subtle font-normal">
-                    {messages.acceptTerms.label}
-                  </Form.Label>
-                </div>
-                <Form.ErrorMessage />
               </Form.Item>
             );
           }}

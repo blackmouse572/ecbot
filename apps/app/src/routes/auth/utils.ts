@@ -9,3 +9,9 @@ export function signupDefaultCountryId(
   if (locale !== "vi") return undefined;
   return countries.find((c) => c.alpha2Code === VIETNAM_ALPHA2_CODE)?.id;
 }
+
+/** A display name for an account that was not asked for one: the email's local part without a +tag. */
+export function nameFromEmail(email: string): string {
+  const name = email.split("@")[0].split("+")[0].trim();
+  return name || email;
+}

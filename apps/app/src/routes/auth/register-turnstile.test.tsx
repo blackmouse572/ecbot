@@ -33,16 +33,11 @@ vi.mock("@marsidev/react-turnstile", () => ({
 
 const MESSAGES = {
   emailPlaceholder: "Email",
-  namePlaceholder: "Name",
   countryPlaceholder: "Country",
   passwordPlaceholder: "Password",
   confirmPassword: {
     placeholder: "Confirm password",
     error: { notMatchPassword: "Passwords do not match" },
-  },
-  acceptTerms: {
-    label: "I agree to the terms",
-    required: "Please accept the terms to continue.",
   },
   invalid: "Some details are missing or invalid.",
 };
@@ -78,14 +73,10 @@ const renderAndFill = ({
       target: { value },
     });
   type("Email", "lan@shop.vn");
-  type("Name", "Lan");
   type("Password", "sup3rsecret");
   type("Confirm password", "sup3rsecret");
   const select = container.querySelector("select");
   if (select) fireEvent.change(select, { target: { value: "vn" } });
-  fireEvent.click(
-    screen.getByRole("checkbox", { name: MESSAGES.acceptTerms.label }),
-  );
   return { onSubmit, form: container.querySelector("form")! };
 };
 
@@ -183,8 +174,8 @@ describe("RegisterForm never swallows a submit", () => {
     fireEvent.submit(form);
     await screen.findByText(MESSAGES.invalid);
 
-    fireEvent.change(screen.getByPlaceholderText("Name"), {
-      target: { value: "Lan Anh" },
+    fireEvent.change(screen.getByPlaceholderText("Email"), {
+      target: { value: "lan.anh@shop.vn" },
     });
     await waitFor(() =>
       expect(screen.queryByText(MESSAGES.invalid)).toBeNull(),
