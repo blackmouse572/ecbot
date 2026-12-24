@@ -13,7 +13,12 @@ vi.mock("@/hooks/api/workspace-roles", () => ({
 }));
 
 vi.mock("@/components/table/data-table", () => ({
-  _DataTable: () => <div>roles-table</div>,
+  _DataTable: ({ search }: { search?: boolean }) => (
+    <div>
+      roles-table
+      {search && <input aria-label="search" />}
+    </div>
+  ),
 }));
 
 const translation = vi.hoisted(() => ({
@@ -59,6 +64,27 @@ describe("RoleListTable", () => {
     });
   });
 
+  it("gives the owner one main button to make a role", () => {
+    mockRoles({});
+
+    renderTable();
+
+    expect(
+      screen.getByRole("button", { name: "roles.list.createFirst" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps search away until there are more than 10 roles", () => {
+    mockRoles({ totals: 6 });
+    const { unmount } = renderTable();
+    expect(screen.queryByLabelText("search")).not.toBeInTheDocument();
+    unmount();
+
+    mockRoles({ totals: 11 });
+    renderTable();
+    expect(screen.getByLabelText("search")).toBeInTheDocument();
+  });
+
   it("tells a member they can't view roles, without asking the API", () => {
     owner.isOwner = false;
     mockRoles({});
@@ -68,7 +94,7 @@ describe("RoleListTable", () => {
     expect(screen.getByText("roles.list.noReadPermission")).toBeInTheDocument();
     expect(screen.queryByText("roles-table")).not.toBeInTheDocument();
     expect(
-      screen.queryByRole("button", { name: "actions.create" }),
+      screen.queryByRole("button", { name: "roles.list.createFirst" }),
     ).not.toBeInTheDocument();
     expect(vi.mocked(useWorkspaceRoles).mock.lastCall?.[1]).toEqual({
       enabled: false,
