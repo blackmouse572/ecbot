@@ -42,6 +42,10 @@ import { fallbackReplyText } from '../utils/fallback-reply.util';
 import { shouldHandOff } from '../utils/handoff-decision.util';
 import type { ReplyMedia } from '../interfaces/message-model';
 import type { PlatformReferral } from '../interfaces/platform-adapter.interface';
+import { ENUM_CUSTOMER_ARRIVAL_KIND } from '@app/modules/customer/enums/customer-arrival.enum';
+import { CustomerArrivalService } from '@app/modules/customer/services/customer-arrival.service';
+import { ICustomerArrivalVisit } from '@app/modules/customer/interfaces/customer-arrival.interface';
+import { websiteArrival } from '@app/modules/customer/utils/customer-arrival.util';
 
 export interface IWidgetTurn {
     /** WEBSITE_WIDGET account with `chatbot` and `workspace` populated. */
@@ -55,6 +59,8 @@ export interface IWidgetTurn {
     attachments?: { key: string; name?: string }[];
     /** The tracked link the visitor arrived through (`ecb_src`). */
     referral?: PlatformReferral;
+    /** The visitor's first page of the visit, as the loader saw it. */
+    visit?: ICustomerArrivalVisit;
 }
 
 /**
@@ -94,7 +100,9 @@ export class WidgetChatService {
         @Inject(AI_USAGE_METER)
         private readonly meter?: AiUsageMeter,
         @Optional()
-        private readonly briefs?: HandoffBriefService
+        private readonly briefs?: HandoffBriefService,
+        @Optional()
+        private readonly arrivals?: CustomerArrivalService
     ) {}
 
     async handleTurn(res: ExpressResponse, turn: IWidgetTurn): Promise<void> {
@@ -219,6 +227,23 @@ export class WidgetChatService {
                     )
                 );
         }
+
+        // "Khách đến từ": the page they chat on and the site that sent them
+        // (never throws).
+        await this.arrivals?.record({
+            workspaceId: account.workspace.id,
+            conversationId: conversation.id,
+            accountId: account.id,
+            messageId: inbound.id,
+            signal: websiteArrival(turn.visit),
+            // An older cached widget.js sends no visit: still the website.
+            fallback: {
+                kind: ENUM_CUSTOMER_ARRIVAL_KIND.WEBSITE,
+                key: `direct:${account.id}`,
+                detail: { from: 'direct' },
+            },
+            conversationCreatedAt: conversation.createdAt,
+        });
 
         // Handoff: an operator has taken over, so the visitor's message is
         // recorded for the inbox but the bot stays quiet. Their poll picks up

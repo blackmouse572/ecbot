@@ -1,3 +1,4 @@
+import { ENUM_CUSTOMER_ARRIVAL_KIND } from '@app/modules/customer/enums/customer-arrival.enum';
 import { optOutReplyText } from 'src/modules/customer/utils/customer-marketing-opt-out.util';
 import { memoryStub } from '../../helpers/memory-stub';
 import { TurnContextService } from '@app/modules/platform/services/turn-context.service';
@@ -97,6 +98,7 @@ function setup(overrides: Record<string, any> = {}) {
     );
 
     const briefs = { queue: jest.fn().mockResolvedValue(undefined) };
+    const arrivals = { record: jest.fn().mockResolvedValue(null) };
     const service = new WidgetChatService(
         customerService as any,
         conversationService as any,
@@ -110,7 +112,8 @@ function setup(overrides: Record<string, any> = {}) {
         customerMarketing as any,
         attribution as any,
         meter as any,
-        briefs as any
+        briefs as any,
+        arrivals as any
     );
 
     /** No meter at all — the public build, where metering is absent. */
@@ -144,6 +147,7 @@ function setup(overrides: Record<string, any> = {}) {
         messageMedia,
         customerMarketing,
         attribution,
+        arrivals,
     };
 }
 
@@ -205,6 +209,46 @@ describe('WidgetChatService.handleTurn', () => {
 
         expect(customerService.resolveContactPoint).toHaveBeenCalledWith(
             expect.objectContaining({ createAnonymous: true })
+        );
+    });
+
+    it('records the page the visitor chats on and the site that sent them', async () => {
+        const { service, arrivals } = setup();
+
+        await service.handleTurn(res, {
+            ...turn,
+            visit: {
+                host: 'lumicoffee.vn',
+                page: '/banh-quy',
+                referrer: 'www.google.com',
+            },
+        });
+
+        expect(arrivals.record).toHaveBeenCalledWith(
+            expect.objectContaining({
+                workspaceId: 'ws-1',
+                conversationId: 'conv-1',
+                messageId: 'msg-in',
+                signal: expect.objectContaining({
+                    kind: ENUM_CUSTOMER_ARRIVAL_KIND.WEBSITE,
+                    key: 'google:lumicoffee.vn/banh-quy',
+                }),
+            })
+        );
+    });
+
+    it('counts a chat from an older widget.js with no visit as the website', async () => {
+        const { service, arrivals } = setup();
+
+        await service.handleTurn(res, turn);
+
+        expect(arrivals.record).toHaveBeenCalledWith(
+            expect.objectContaining({
+                signal: undefined,
+                fallback: expect.objectContaining({
+                    kind: ENUM_CUSTOMER_ARRIVAL_KIND.WEBSITE,
+                }),
+            })
         );
     });
 

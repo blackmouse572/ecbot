@@ -338,7 +338,11 @@ export class TelegramPlatformAdapter extends PlatformAdapter {
             // Telegram numbers messages per chat: two chats both have #42.
             dedupeKey: `chat:${msg.chat.id}:${msg.message_id}`,
             text: start ? '/start' : (msg.text ?? msg.caption),
-            ...(code && { referral: { code, source: 'link' as const } }),
+            ...(start && {
+                referral: code
+                    ? { code, source: 'link' as const }
+                    : { ref: start, source: 'link' as const },
+            }),
             timestamp: new Date(msg.date * 1000),
             raw: msg,
             attachments,

@@ -28,7 +28,17 @@ export interface WhatsAppInboundMessage {
     /** Set on a reply that quotes an earlier message (`id`). */
     context?: { from?: string; id?: string; forwarded?: boolean };
     /** Set on the first message from a click-to-WhatsApp ad. */
-    referral?: { source_id?: string; source_type?: string };
+    referral?: {
+        source_id?: string;
+        /** ad | post */
+        source_type?: string;
+        source_url?: string;
+        headline?: string;
+        body?: string;
+        image_url?: string;
+        video_url?: string;
+        thumbnail_url?: string;
+    };
 }
 
 export interface WhatsAppStatus {

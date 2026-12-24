@@ -23,6 +23,7 @@ import { CustomerAdminService } from './services/customer.admin.service';
 import { CustomerTagAdminService } from './services/customer-tag.admin.service';
 import { CustomerMarketingService } from './services/customer-marketing.service';
 import { CustomerFactService } from './services/customer-fact.service';
+import { CustomerArrivalService } from './services/customer-arrival.service';
 import { CustomerProductMarketingService } from './services/customer-product-marketing.service';
 import { TrackedLinkAttributionService } from './services/tracked-link-attribution.service';
 import { CustomerMarketingSignalService } from './services/customer-marketing-signal.service';
@@ -59,6 +60,7 @@ import { TrackedLinkService } from './services/tracked-link.service';
         CustomerMarketingService,
         CustomerProductMarketingService,
         CustomerFactService,
+        CustomerArrivalService,
         CustomerMarketingSignalService,
         CustomerMarketingBackfillService,
         TrackedLinkService,
@@ -80,6 +82,7 @@ import { TrackedLinkService } from './services/tracked-link.service';
         CustomerMarketingService,
         CustomerProductMarketingService,
         CustomerFactService,
+        CustomerArrivalService,
         CustomerMarketingBackfillService,
         TrackedLinkService,
         TrackedLinkAttributionService,

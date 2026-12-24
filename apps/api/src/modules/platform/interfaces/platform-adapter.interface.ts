@@ -91,12 +91,32 @@ export interface PlatformReceipt {
     externalMessageIds?: string[];
 }
 
-/** How the customer came in: the code of a tracked link, or a Meta ad. */
+/** How the customer came in: a link's code, or a click-to-chat ad. */
 export interface PlatformReferral {
     /** The tracked link code (m.me / ig.me `ref`, Telegram start payload, ...). */
     code?: string;
-    source: 'link' | 'ad';
+    /** Any other `ref` or start payload, as sent: shown as a plain label. */
+    ref?: string;
+    source: 'link' | 'ad' | 'post';
     adId?: string;
+    /** What the ad showed, when the platform says. */
+    ad?: PlatformAdContext;
+    /** The shop's post the customer tapped through from (WhatsApp `post`). */
+    post?: { id: string; title?: string; url?: string };
+}
+
+/** A click-to-chat ad as the platform describes it on the first message
+ *  (Meta `ads_context_data`, WhatsApp `referral`). */
+export interface PlatformAdContext {
+    title?: string;
+    photoUrl?: string;
+    videoUrl?: string;
+    /** The post the ad promotes. */
+    postId?: string;
+    /** The catalog product the ad shows. */
+    productId?: string;
+    /** WhatsApp: the ad or post link. */
+    url?: string;
 }
 
 export interface PlatformWebhookEvent {

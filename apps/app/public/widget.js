@@ -56,6 +56,45 @@
     // Storage is blocked (private mode, some iframes): keep this page's code.
   }
 
+  // Where the visitor came from, read on their first page of the visit and
+  // kept for it: the page, the site that sent them, UTM tags, and which ad
+  // platform's click id was there. Host names and a path only, never a full
+  // URL, so no other query parameter leaves the page.
+  var visit = null;
+  try {
+    visit = JSON.parse(sessionStorage.getItem("ecb_visit") || "null");
+  } catch (e) {
+    visit = null;
+  }
+  if (!visit) {
+    var params = new URLSearchParams(location.search);
+    var referrer = "";
+    try {
+      referrer = document.referrer ? new URL(document.referrer).hostname : "";
+    } catch (e) {
+      referrer = "";
+    }
+    visit = { host: location.hostname, page: location.pathname.slice(0, 500) };
+    if (referrer && referrer !== location.hostname) visit.referrer = referrer;
+    var utm = {
+      utm_source: "utmSource",
+      utm_medium: "utmMedium",
+      utm_campaign: "utmCampaign",
+    };
+    Object.keys(utm).forEach(function (name) {
+      var value = params.get(name);
+      if (value) visit[utm[name]] = value.slice(0, 100);
+    });
+    if (params.get("gclid")) visit.click = "google";
+    else if (params.get("fbclid")) visit.click = "facebook";
+    else if (params.get("ttclid")) visit.click = "tiktok";
+    try {
+      sessionStorage.setItem("ecb_visit", JSON.stringify(visit));
+    } catch (e) {
+      // Storage is blocked: this page's visit still goes with the chat.
+    }
+  }
+
   var open = false;
   var unread = 0;
 
@@ -112,7 +151,9 @@
     encodeURIComponent(widgetKey) +
     "?theme=" +
     encodeURIComponent(theme) +
-    (source ? "&ecb_src=" + encodeURIComponent(source) : "");
+    (source ? "&ecb_src=" + encodeURIComponent(source) : "") +
+    "&ecb_visit=" +
+    encodeURIComponent(JSON.stringify(visit));
   frame.allow = "clipboard-write";
   applyStyles(frame, {
     position: "fixed",

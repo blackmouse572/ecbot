@@ -19,6 +19,7 @@ import {
   chatbotPreviewPublicControllerUploadAttachmentV1,
   client,
   widgetPublicControllerUploadAttachmentV1,
+  type WidgetVisitRequestDto,
 } from "@repo/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { DefaultChatTransport, type UIMessage } from "ai";
@@ -345,6 +346,8 @@ export function widgetChatTransport(
   getTurnstileToken?: () => string | undefined,
   /** The tracked link code (`ecb_src`) the visitor arrived with. */
   source?: string,
+  /** The visitor's first page of the visit, from widget.js (`ecb_visit`). */
+  visit?: WidgetVisitRequestDto,
 ): ChatTransportConfig {
   return {
     path: `/api/v1/public/widget/${encodeURIComponent(widgetKey)}/messages`,
@@ -357,6 +360,7 @@ export function widgetChatTransport(
       parentOrigin,
       turnstileToken: getTurnstileToken?.(),
       ...(source && { source }),
+      ...(visit && { visit }),
     }),
     // The widget keys its session by visitor, so it sends no session id.
     messageBody: (text) => ({ text }),

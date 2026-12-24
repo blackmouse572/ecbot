@@ -111,13 +111,16 @@ describe('TelegramPlatformAdapter.parse', () => {
         });
     });
 
-    it('lowercases the /start code and drops one that is not ours', () => {
+    it('lowercases the /start code and keeps one that is not ours as typed', () => {
         expect(a.parse(msg({ text: '/start To-Roi-Tet' }))[0].referral).toEqual(
             { code: 'to-roi-tet', source: 'link' }
         );
         const [other] = a.parse(msg({ text: '/start deep_link_1' }));
         expect(other.text).toBe('/start');
-        expect(other.referral).toBeUndefined();
+        expect(other.referral).toEqual({
+            ref: 'deep_link_1',
+            source: 'link',
+        });
     });
 
     it('leaves a plain /start and other text without a referral', () => {

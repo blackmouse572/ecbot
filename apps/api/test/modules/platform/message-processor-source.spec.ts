@@ -10,6 +10,8 @@ import { HandoffIntentService } from '../../../src/modules/platform/services/han
 import { ReplyGenerationService } from '../../../src/modules/platform/services/reply-generation.service';
 import { CustomerMarketingService } from '../../../src/modules/customer/services/customer-marketing.service';
 import { TrackedLinkAttributionService } from '../../../src/modules/customer/services/tracked-link-attribution.service';
+import { CustomerArrivalService } from '../../../src/modules/customer/services/customer-arrival.service';
+import { ENUM_CUSTOMER_ARRIVAL_KIND } from '../../../src/modules/customer/enums/customer-arrival.enum';
 
 // #503 part 3: a customer arriving through a tracked link gets the source's
 // greeting; a message that only opened the chat gets nothing else.
@@ -70,6 +72,7 @@ describe('MessageProcessorService tracked link arrival', () => {
     };
     const customerMarketing = { recordInbound: jest.fn() };
     const attribution = { recordArrival: jest.fn() };
+    const arrivals = { record: jest.fn() };
     const handoffIntent = { wantsPerson: jest.fn() };
 
     const GREETING = 'Chào bạn, shop tặng mã giảm 10%.';
@@ -102,6 +105,7 @@ describe('MessageProcessorService tracked link arrival', () => {
 
     const conversationFixture = {
         id: 'conv-1',
+        createdAt: new Date('2026-06-15T12:00:00Z'),
         status: 'OPEN',
         botEnabled: true,
         senderProfileFetchedAt: new Date(),
@@ -119,7 +123,9 @@ describe('MessageProcessorService tracked link arrival', () => {
                         ? customerMarketing
                         : token === TrackedLinkAttributionService
                           ? attribution
-                          : conversationService
+                          : token === CustomerArrivalService
+                            ? arrivals
+                            : conversationService
             ),
         };
         processor = new MessageProcessorService(
@@ -253,5 +259,61 @@ describe('MessageProcessorService tracked link arrival', () => {
         });
 
         expect(attribution.recordArrival).not.toHaveBeenCalled();
+    });
+
+    it('records where the customer came from with the message that said so', async () => {
+        await processor.process({ ...baseEvent, text: 'hi' });
+
+        expect(arrivals.record).toHaveBeenCalledWith({
+            workspaceId: 'workspace-1',
+            conversationId: 'conv-1',
+            accountId: 'account-1',
+            messageId: 'm-1',
+            signal: {
+                kind: ENUM_CUSTOMER_ARRIVAL_KIND.LINK,
+                key: 'to-roi-tet',
+                label: 'to-roi-tet',
+            },
+            conversationCreatedAt: conversationFixture.createdAt,
+        });
+    });
+
+    it('records an ad tapped on an existing chat, without reopening it', async () => {
+        await processor.process({
+            ...baseEvent,
+            kind: 'referral',
+            text: undefined,
+            externalMessageId: 'referral:sender-fb-1:2',
+            referral: {
+                source: 'ad',
+                adId: '6045',
+                ad: { title: 'Hộp quà Tết 2027' },
+            },
+        });
+
+        expect(arrivals.record).toHaveBeenCalledWith(
+            expect.objectContaining({
+                messageId: undefined,
+                signal: expect.objectContaining({
+                    kind: ENUM_CUSTOMER_ARRIVAL_KIND.AD,
+                    key: '6045',
+                    label: 'Hộp quà Tết 2027',
+                }),
+            })
+        );
+        expect(conversationService.reopenIfResolved).not.toHaveBeenCalled();
+        expect(customerMarketing.recordInbound).not.toHaveBeenCalled();
+        expect(messageDebounceService.schedule).not.toHaveBeenCalled();
+    });
+
+    it('answers normally when recording the arrival fails', async () => {
+        arrivals.record.mockRejectedValueOnce(new Error('db down'));
+
+        await processor.process({
+            ...baseEvent,
+            text: 'hộp quà giá bao nhiêu',
+        });
+
+        expect(messageDebounceService.schedule).toHaveBeenCalled();
     });
 });

@@ -57,6 +57,8 @@ import { HandoffBriefService } from '@app/modules/conversation/services/handoff-
 import { MessageEntity } from '@app/modules/conversation/repository/entities/message.entity';
 import { ConversationEntity } from '@app/modules/conversation/repository/entities/conversation.entity';
 import { opensChatOnly } from '../utils/referral.util';
+import { arrivalSignal } from '../utils/arrival-signal.util';
+import { CustomerArrivalService } from '@app/modules/customer/services/customer-arrival.service';
 import {
     ENUM_INBOUND_DROP,
     ENUM_INBOUND_SKIP,
@@ -133,8 +135,8 @@ export class MessageProcessorService implements OnModuleInit {
         }
 
         // Allow action events (postback/quick_reply) through even when kind
-        // != 'message', and a reopened chat that only carries a tracked link.
-        const isReferral = event.kind === 'referral' && !!event.referral?.code;
+        // != 'message', and a reopened chat that only carries a link or an ad.
+        const isReferral = event.kind === 'referral' && !!event.referral;
         const isFollow = event.kind === 'follow' || event.kind === 'unfollow';
         if (
             event.kind !== 'message' &&
@@ -255,10 +257,13 @@ export class MessageProcessorService implements OnModuleInit {
             lastMessageAt: replayedAt(event),
         });
 
-        // A reopened chat (m.me / ig.me link on an existing thread) has no
-        // message to save or answer: reopen the thread, count it as the
-        // customer coming back, log the source and send its greeting.
+        // A reopened chat (m.me / ig.me link or an ad on an existing thread)
+        // has no message to save or answer. It is where the customer came
+        // from; a tracked link also reopens the thread, counts the customer
+        // coming back and sends its greeting.
         if (event.kind === 'referral') {
+            await this.recordSource(event, account, conversation);
+            if (!event.referral?.code) return;
             await this.conversationService.reopenIfResolved(conversation);
             await this.recordMarketingInbound({
                 customerId,
@@ -395,6 +400,7 @@ export class MessageProcessorService implements OnModuleInit {
             conversation.id,
             inbound?.id
         );
+        await this.recordSource(event, account, conversation, inbound?.id);
 
         // A turned-off agent (a builder draft not activated yet, or one the
         // owner deactivated) or one in a suspended workspace keeps its inbox,
@@ -737,6 +743,32 @@ export class MessageProcessorService implements OnModuleInit {
                 `Tracked link arrival failed for ${conversationId}: ${(err as Error)?.message}`
             );
             return null;
+        }
+    }
+
+    /** "Khách đến từ": where the customer came from, or Nhắn thẳng for a
+     *  new chat. Never throws: a failure must not cost the customer a reply. */
+    private async recordSource(
+        event: PlatformWebhookEvent,
+        account: AccountEntity,
+        conversation: ConversationEntity,
+        messageId?: string
+    ): Promise<void> {
+        try {
+            await this.moduleRef
+                .get(CustomerArrivalService, { strict: false })
+                .record({
+                    workspaceId: account.chatbot.workspace.id,
+                    conversationId: conversation.id,
+                    accountId: account.id,
+                    messageId,
+                    signal: arrivalSignal(event),
+                    conversationCreatedAt: conversation.createdAt,
+                });
+        } catch (err: unknown) {
+            this.logger.warn(
+                `Arrival not recorded for ${conversation.id}: ${(err as Error)?.message}`
+            );
         }
     }
 

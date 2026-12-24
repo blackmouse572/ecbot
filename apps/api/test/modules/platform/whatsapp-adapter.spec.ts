@@ -133,6 +133,54 @@ describe('WhatsAppPlatformAdapter.parse', () => {
         expect(e.referral).toEqual({ source: 'ad', adId: '1203' });
     });
 
+    it('reads what a click-to-WhatsApp ad showed', () => {
+        const [e] = makeAdapter().parse(
+            inbound({
+                type: 'text',
+                text: { body: 'Tôi muốn hỏi giá' },
+                referral: {
+                    source_type: 'ad',
+                    source_id: '1203',
+                    source_url: 'https://fb.me/ad',
+                    headline: 'Hộp quà Tết 2027',
+                    image_url: 'https://cdn/ad.jpg',
+                },
+            })
+        );
+        expect(e.referral).toEqual({
+            source: 'ad',
+            adId: '1203',
+            ad: {
+                title: 'Hộp quà Tết 2027',
+                photoUrl: 'https://cdn/ad.jpg',
+                url: 'https://fb.me/ad',
+            },
+        });
+    });
+
+    it("reads a click from one of the shop's posts", () => {
+        const [e] = makeAdapter().parse(
+            inbound({
+                type: 'text',
+                text: { body: 'Còn hàng không shop' },
+                referral: {
+                    source_type: 'post',
+                    source_id: '99',
+                    source_url: 'https://fb.com/p/99',
+                    headline: 'Bánh quy bơ',
+                },
+            })
+        );
+        expect(e.referral).toEqual({
+            source: 'post',
+            post: {
+                id: '99',
+                title: 'Bánh quy bơ',
+                url: 'https://fb.com/p/99',
+            },
+        });
+    });
+
     it('has no referral on an ordinary message', () => {
         const [e] = makeAdapter().parse(
             inbound({ type: 'text', text: { body: 'hi' } })

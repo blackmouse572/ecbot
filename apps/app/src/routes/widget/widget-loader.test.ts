@@ -104,3 +104,63 @@ describe("widget.js tracked link code", () => {
     expect(frameSource()).toBeNull();
   });
 });
+
+// Khách đến từ: the loader reads the visitor's first page of the visit (host,
+// path, the site that sent them, UTM tags) and keeps it for the visit.
+describe("widget.js visit", () => {
+  const frameVisit = () =>
+    JSON.parse(
+      new URL(document.querySelector("iframe")!.src).searchParams.get(
+        "ecb_visit",
+      ) ?? "null",
+    );
+
+  afterEach(() => {
+    document.body.innerHTML = "";
+    sessionStorage.clear();
+    window.history.replaceState(null, "", "/");
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  it("passes the landing page, its referrer host and UTM tags", () => {
+    vi.spyOn(document, "referrer", "get").mockReturnValue(
+      "https://www.google.com/search?q=hop+qua+tet",
+    );
+    window.history.replaceState(
+      null,
+      "",
+      "/hop-qua-tet?utm_source=google&utm_medium=cpc&utm_campaign=tet-2027&gclid=abc&email=a@b.c",
+    );
+    embed({}, false);
+    expect(frameVisit()).toEqual({
+      host: window.location.hostname,
+      page: "/hop-qua-tet",
+      referrer: "www.google.com",
+      utmSource: "google",
+      utmMedium: "cpc",
+      utmCampaign: "tet-2027",
+      click: "google",
+    });
+  });
+
+  it("keeps the first page for the rest of the visit", () => {
+    window.history.replaceState(null, "", "/hop-qua-tet?utm_campaign=tet");
+    embed({}, false);
+    document.body.innerHTML = "";
+    window.history.replaceState(null, "", "/gio-hang");
+    embed({}, false);
+    expect(frameVisit()).toMatchObject({
+      page: "/hop-qua-tet",
+      utmCampaign: "tet",
+    });
+  });
+
+  it("drops a referrer from the shop's own site", () => {
+    vi.spyOn(document, "referrer", "get").mockReturnValue(
+      `${window.location.origin}/san-pham`,
+    );
+    embed({}, false);
+    expect(frameVisit().referrer).toBeUndefined();
+  });
+});
