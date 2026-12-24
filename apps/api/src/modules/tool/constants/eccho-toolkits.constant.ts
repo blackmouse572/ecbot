@@ -10,8 +10,8 @@ export interface EcchoToolkitDef {
 }
 
 /**
- * apps/commerce-mcp serves one platform per path. Empty when the worker
- * isn't configured, which keeps its toolkits off the marketplace.
+ * The commerce-mcp Worker (github.com/blackmouse572/commerce-mcp) serves
+ * one platform per path. Empty when the Worker isn't configured, which keeps its toolkits off the marketplace.
  */
 export const commerceUrl = (path: string): string => {
     const base = (process.env['ECCHO_COMMERCE_MCP_URL'] ?? '').replace(
