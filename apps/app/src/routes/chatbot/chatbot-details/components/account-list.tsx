@@ -1,11 +1,18 @@
+import { useFailingChannelFix } from "@/components/account-connect/use-failing-channel-fix";
+import { Dither } from "@/components/common/dither/dither";
+import { PHONE_QUERY } from "@/components/table/data-table/constants";
 import { useUnlinkChatbotAccount } from "@/hooks/api/chatbot";
+import { useDate } from "@/hooks/use-date";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
+import { AccountStatusCell } from "@/routes/accounts/accounts-list/components/account-list-table/account-status-cell";
 import { ROUTES } from "@/routes/constants";
 import { ArrowUpRightOnBox, PlusMini, XMarkMini } from "@medusajs/icons";
 import {
   Button,
+  Container,
+  Heading,
   IconButton,
-  StatusBadge,
   Text,
   toast,
   usePrompt,
@@ -35,38 +42,102 @@ type LinkedAccountRowProps = {
   onUnlink: () => void;
 };
 
-/** One linked channel: platform mark, name, state, and a hover-only unlink. */
+/**
+ * One linked channel with its real state, as the Kênh list shows it. A
+ * channel whose replies keep failing says since when, and carries the fix
+ * (Kết nối lại) right on the row; on a phone the fix goes under the line.
+ */
 const LinkedAccountRow = ({
   account,
   busy,
   onUnlink,
 }: LinkedAccountRowProps) => {
   const { t } = useTranslation();
+  const { getShortDate } = useDate();
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const failing = account.status === "ACTIVE" && !!account.sendFailingSince;
+  const fix = useFailingChannelFix(account);
+  const fixButton = failing && fix && (
+    <Button size="small" variant="secondary" asChild>
+      <Link to={fix.to}>{fix.label}</Link>
+    </Button>
+  );
+
+  const status = (
+    <AccountStatusCell
+      status={account.status}
+      failing={failing}
+      repliesPaused={account.repliesPaused}
+    />
+  );
+  const unlinkButton = (
+    <IconButton
+      variant="transparent"
+      size="small"
+      className="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+      aria-label={t("accounts.list.action.unlink")}
+      onClick={onUnlink}
+      disabled={busy}
+    >
+      <XMarkMini />
+    </IconButton>
+  );
+  const failingLine = failing && (
+    <Text size="xsmall" className="text-ui-tag-orange-text">
+      {t("chatbot.details.channels.failingSince", {
+        time: getShortDate(account.sendFailingSince),
+      })}
+    </Text>
+  );
+
+  // A phone stacks the row: name and state, the failing line, then the fix,
+  // with the dither in the corner below the line (Doop 02f).
+  if (isPhone) {
+    return (
+      <li className="group relative flex items-start gap-x-3 overflow-hidden px-4 py-3">
+        {failing && (
+          <Dither tone="orange" origin="bottom-right" width={120} height={48} />
+        )}
+        <PlatformIcon size={24} type={account.type} className="shrink-0" />
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-y-1">
+          <div className="flex w-full items-center justify-between gap-x-2">
+            <Text size="small" className="min-w-0 truncate">
+              {account.name}
+            </Text>
+            <div className="flex shrink-0 items-center">
+              {status}
+              {unlinkButton}
+            </div>
+          </div>
+          {failingLine}
+          {fixButton}
+        </div>
+      </li>
+    );
+  }
 
   return (
-    <div className="group flex items-center justify-between">
-      <div className="flex items-center gap-2 min-w-0">
-        <PlatformIcon size={24} type={account.type} />
-        <Text className="truncate" size="small">
+    <li className="group relative flex items-center gap-x-3 overflow-hidden px-6 py-3">
+      <PlatformIcon size={24} type={account.type} className="shrink-0" />
+      <div className="flex min-w-0 flex-col items-start gap-y-1">
+        <Text size="small" className="max-w-full truncate">
           {account.name}
         </Text>
+        {failingLine}
       </div>
-      <div className="flex items-center gap-4 ml-4 flex-shrink-0">
-        <StatusBadge color="green">
-          {t("chatbot.details.account.active")}
-        </StatusBadge>
-        <IconButton
-          variant="transparent"
-          size="small"
-          className="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
-          aria-label={t("accounts.list.action.unlink")}
-          onClick={onUnlink}
-          disabled={busy}
-        >
-          <XMarkMini />
-        </IconButton>
+      {/* The space between the name and the controls: the dither lives here,
+          away from any text. */}
+      <div className="relative min-w-0 flex-1 self-stretch">
+        {failing && (
+          <Dither tone="orange" origin="right" width={140} height={48} />
+        )}
       </div>
-    </div>
+      <div className="relative flex shrink-0 items-center gap-x-2">
+        {fixButton}
+        {status}
+        {unlinkButton}
+      </div>
+    </li>
   );
 };
 
@@ -75,16 +146,18 @@ interface AccountListProps {
   accounts: LinkedAccount[];
 }
 
-/** The channels the agent answers on, as a block inside the general card. */
+/** "Kênh đang trả lời": the channels the agent answers on, as its own card. */
 export function AccountList({ item, accounts }: AccountListProps) {
   const { t } = useTranslation();
   const { pathname } = useLocation();
   const { workspaceSlug: slug } = useWorkspaceParams();
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const accountsHref = useLinkedAccountsHref(item.id);
   const prompt = usePrompt();
   const unlink = useUnlinkChatbotAccount(item.id);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [unlinkingId, setUnlinkingId] = useState<string | null>(null);
+  const linkLabel = t("chatbot.details.general.linkChannel");
 
   const confirmUnlink = async (account: LinkedAccount) => {
     const confirmed = await prompt({
@@ -109,17 +182,22 @@ export function AccountList({ item, accounts }: AccountListProps) {
   };
 
   return (
-    <>
-      <div className="flex flex-col gap-y-3 px-6 py-4">
-        <div className="flex items-center justify-between gap-x-2">
-          <Text
-            size="small"
-            weight="plus"
-            className="min-w-0 text-ui-fg-subtle"
-          >
-            {t("chatbot.details.general.channels")}
-          </Text>
-          <div className="flex shrink-0 items-center gap-x-1">
+    <Container className="divide-y p-0">
+      <div className="flex items-center justify-between gap-x-2 px-6 py-4">
+        <Heading level="h2" className="min-w-0 truncate">
+          {t("chatbot.details.general.channels")}
+        </Heading>
+        <div className="flex shrink-0 items-center gap-x-1">
+          {isPhone ? (
+            <IconButton
+              variant="transparent"
+              size="small"
+              aria-label={linkLabel}
+              onClick={() => setDrawerOpen(true)}
+            >
+              <PlusMini />
+            </IconButton>
+          ) : (
             <Button
               size="small"
               variant="transparent"
@@ -127,31 +205,33 @@ export function AccountList({ item, accounts }: AccountListProps) {
               onClick={() => setDrawerOpen(true)}
             >
               <PlusMini />
-              {t("actions.linkAccount")}
+              {linkLabel}
             </Button>
-            <Link to={accountsHref} state={{ prev: pathname }}>
-              <IconButton
-                variant="transparent"
-                size="small"
-                aria-label={t("accounts.title")}
-              >
-                <ArrowUpRightOnBox />
-              </IconButton>
-            </Link>
-          </div>
+          )}
+          <Link to={accountsHref} state={{ prev: pathname }}>
+            <IconButton
+              variant="transparent"
+              size="small"
+              aria-label={t("accounts.title")}
+            >
+              <ArrowUpRightOnBox />
+            </IconButton>
+          </Link>
         </div>
-        {accounts.length > 0 ? (
-          <div className="flex flex-col gap-y-3">
-            {accounts.map((account) => (
-              <LinkedAccountRow
-                key={account.id}
-                account={account}
-                busy={unlinkingId === account.id}
-                onUnlink={() => confirmUnlink(account)}
-              />
-            ))}
-          </div>
-        ) : (
+      </div>
+      {accounts.length > 0 ? (
+        <ul className="divide-y">
+          {accounts.map((account) => (
+            <LinkedAccountRow
+              key={account.id}
+              account={account}
+              busy={unlinkingId === account.id}
+              onUnlink={() => confirmUnlink(account)}
+            />
+          ))}
+        </ul>
+      ) : (
+        <div className="px-6 py-4">
           <NoRecords
             size="small"
             title={t("chatbot.details.noAccounts")}
@@ -162,14 +242,14 @@ export function AccountList({ item, accounts }: AccountListProps) {
             }}
             icon={<IconPlugConnected />}
           />
-        )}
-      </div>
+        </div>
+      )}
 
       <AccountLinkDrawer
         isOpen={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         chatbotId={item.id}
       />
-    </>
+    </Container>
   );
 }

@@ -259,7 +259,7 @@ function getRouteMaps(): RouteObject[] {
                       },
                       children: [
                         {
-                          // `edit`, `edit/messages` or `edit/settings`: one
+                          // `edit`, `edit/messages`, `edit/handoff` or `edit/settings`: one
                           // drawer per card on the detail page.
                           path: "edit/:section?",
                           lazy: () => import("./chatbot/chatbot-edit"),

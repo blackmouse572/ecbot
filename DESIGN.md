@@ -111,7 +111,7 @@ Dark is the `.dark` class on `<html>`, set by `ThemeProvider` (`@custom-variant 
 - `txt-compact-*` (20px line) is for single-line UI: cells, buttons, labels. `txt-*` (taller line) is for anything that wraps: descriptions, help text, chat bubbles.
 - Weights stop at 500 (`-plus`). No bold body text, no italic emphasis (diacritics suffer).
 - Numbers that line up (stats, quotas, prices in tables) take `tabular-nums`.
-- Hôm nay's big numbers (`text-3xl` for today's numbers, `text-2xl` for a task count) and an agent card's conversations this week (`text-2xl`) are the only places set larger than `h1-core`. Use `SubtleNumber` so a changed digit slides instead of jumping.
+- Hôm nay's big numbers (`text-3xl` for today's numbers, `text-2xl` for a task count) and the agent list and agent page counts (`text-2xl`) are the only places set larger than `h1-core`. Use `SubtleNumber` so a changed digit slides instead of jumping.
 
 | Class                       | Size / line | Weight    | Use                                                   |
 | --------------------------- | ----------- | --------- | ----------------------------------------------------- |

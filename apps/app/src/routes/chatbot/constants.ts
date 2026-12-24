@@ -268,20 +268,26 @@ export const CHATBOT_MESSAGE_FIELDS = [
   "handoffMessage",
 ] as const satisfies readonly (keyof ChatbotFormData)[];
 
-export const CHATBOT_SETTINGS_FIELDS = [
-  "typingIndicator",
-  "autoRead",
+/** The shop's handoff and follow-up rules, on the Cách trả lời tab. */
+export const CHATBOT_HANDOFF_FIELDS = [
   "handoffKeywords",
-  "handoffFallbackThreshold",
+  "followupRules",
+  "abandonedIntentFollowup",
+] as const satisfies readonly (keyof ChatbotFormData)[];
+
+/**
+ * The model and the safety filter's options, on the Nâng cao tab. The typing
+ * and read switches save from their card, so no drawer holds them.
+ */
+export const CHATBOT_SETTINGS_FIELDS = [
+  "modelTextName",
   "guardrailEnabled",
   "guardrailModelEnabled",
   "guardrailCustomInstruction",
   "guardrailEscalateOnBlock",
-  "followupRules",
-  "abandonedIntentFollowup",
-  "modelTextName",
   "modelTemperature",
   "maxTokens",
+  "handoffFallbackThreshold",
 ] as const satisfies readonly (keyof ChatbotFormData)[];
 
 /** The hint under each message on the messages card: when it goes out. */
@@ -305,6 +311,11 @@ export const CHATBOT_EDIT_SECTIONS = {
     path: "edit/messages",
     titleKey: "chatbot.details.messages.editTitle",
     fields: CHATBOT_MESSAGE_FIELDS,
+  },
+  handoff: {
+    path: "edit/handoff",
+    titleKey: "chatbot.details.handoff.editTitle",
+    fields: CHATBOT_HANDOFF_FIELDS,
   },
   settings: {
     path: "edit/settings",

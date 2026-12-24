@@ -277,6 +277,8 @@ export type AIChatCardProps = {
    * and no session for a workspace-scoped action to use.
    */
   renderHeaderActions?: ReactNode;
+  /** The header's last control, in the corner after Bắt đầu lại (fold the card away). */
+  renderHeaderEnd?: ReactNode;
   heading?: string;
   /** Secondary line under the heading (e.g. how long a share link lasts). */
   subheading?: ReactNode;
@@ -308,6 +310,7 @@ export function AIChatCard(props: AIChatCardProps) {
     onRestart,
     renderInput,
     renderHeaderActions,
+    renderHeaderEnd,
     heading,
     subheading,
     className,
@@ -331,7 +334,7 @@ export function AIChatCard(props: AIChatCardProps) {
         )}
       >
         {heading && (
-          <Header actions={renderHeaderActions}>
+          <Header actions={renderHeaderActions} end={renderHeaderEnd}>
             <div className="flex min-w-0 flex-col gap-y-0.5">
               <Heading className="truncate" title={heading}>
                 {heading}
@@ -367,8 +370,9 @@ function Header({
   className,
   children,
   actions,
+  end,
   ...props
-}: React.ComponentProps<"div"> & { actions?: ReactNode }) {
+}: React.ComponentProps<"div"> & { actions?: ReactNode; end?: ReactNode }) {
   const { messages, onRestart } = useAIChat();
   const { t } = useTranslation();
   return (
@@ -388,6 +392,7 @@ function Header({
             {t("chatbot.chat.restart")}
           </Button>
         )}
+        {end}
       </div>
     </div>
   );

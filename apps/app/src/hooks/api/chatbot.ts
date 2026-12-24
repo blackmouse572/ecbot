@@ -238,14 +238,17 @@ export const useUpdateChatbot = () => {
         path: { workspace: workspace!.slug, id: data.id },
         body: data.body,
       }),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: chatbotQueryKeys.detail(variables.id),
-      });
-      queryClient.invalidateQueries({
-        queryKey: chatbotQueryKeys.lists(),
-      });
-    },
+    // Returned, so the update stays pending until the agent is read again:
+    // a switch that shows the value it is saving never jumps back.
+    onSuccess: (_, variables) =>
+      Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: chatbotQueryKeys.detail(variables.id),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: chatbotQueryKeys.lists(),
+        }),
+      ]),
     onError: (error) => {
       console.error("Failed to update chatbot:", error);
     },

@@ -1,7 +1,9 @@
 export { AccountList } from "./account-list";
 export { ChatbotCapabilitiesSection } from "./chatbot-capabilities-section";
+export { ChatbotChannelSection } from "./chatbot-channel-section";
 export { ChatbotGeneralKnowledgeSection } from "./chatbot-general-knowledge/chatbot-general-knowledge";
 export { ChatbotGeneralSection } from "./chatbot-general-section";
+export { ChatbotHandoffSection } from "./chatbot-handoff-section";
 export { ChatbotLanguageSection } from "./chatbot-language-section";
 export { ChatbotMessagesSection } from "./chatbot-messages-section";
 export { ChatbotNextStepsSection } from "./chatbot-next-steps-section";

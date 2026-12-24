@@ -99,16 +99,6 @@ describe("ChatbotSettingsFields", () => {
       isLoading: false,
     } as A);
 
-  it("offers the asked-price nudge as a switch, on for a new agent", () => {
-    twoModels();
-    renderForm();
-
-    expect(
-      screen.getByTestId("switch-box-abandonedIntentFollowup"),
-    ).toBeInTheDocument();
-    expect(CHATBOT_FORM_DEFAULTS.abandonedIntentFollowup).toBe(true);
-  });
-
   it("lists models in one group per provider", async () => {
     twoModels();
     const user = userEvent.setup({ pointerEventsCheck: 0 });
@@ -221,7 +211,7 @@ describe("ChatbotSettingsFields", () => {
     expect(await screen.findByText("Loading models...")).toBeInTheDocument();
   });
 
-  it("shows the model, handoff keywords and follow-up rules before Advanced", () => {
+  it("shows the model and the safety filter before Advanced, and leaves handoff rules to their own drawer", () => {
     mockedUseChatbotModels.mockReturnValue({
       models: [],
       isLoading: false,
@@ -229,10 +219,12 @@ describe("ChatbotSettingsFields", () => {
     renderForm();
 
     const advanced = screen.getByText("Advanced Settings");
-    for (const key of ["AI Model", "Handoff Keywords", "Follow-up rules"]) {
-      const label = screen.getByText(key);
+    for (const node of [
+      screen.getByText("AI Model"),
+      screen.getByTestId("switch-box-guardrailEnabled"),
+    ]) {
       expect(
-        label.compareDocumentPosition(advanced) &
+        node.compareDocumentPosition(advanced) &
           Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
     }
@@ -241,5 +233,9 @@ describe("ChatbotSettingsFields", () => {
       advanced.compareDocumentPosition(maxTokens) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+    expect(screen.queryByText("Handoff Keywords")).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("switch-box-typingIndicator"),
+    ).not.toBeInTheDocument();
   });
 });
