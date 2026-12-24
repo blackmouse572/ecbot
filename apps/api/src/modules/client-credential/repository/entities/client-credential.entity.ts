@@ -33,4 +33,8 @@ export class ClientCredentialEntity extends DatabaseEntityBase {
 
     @Property({ type: 'timestamptz', nullable: true })
     endDate?: Date;
+
+    // Last authenticated call, kept to the minute by markUsed.
+    @Property({ type: 'timestamptz', nullable: true })
+    lastUsedAt?: Date;
 }

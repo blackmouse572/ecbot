@@ -19,6 +19,7 @@ describe('RequestController', () => {
         mapList: jest.fn(),
         create: jest.fn(),
         approve: jest.fn(),
+        reject: jest.fn(),
     };
     const mockUserService = { findOneById: jest.fn() };
 
@@ -66,6 +67,20 @@ describe('RequestController', () => {
                 _pagination: { total: 0, totalPage: 1 },
                 data: [],
             });
+        });
+    });
+
+    describe('rejectRequest', () => {
+        it('rejects the request in the workspace as the signed-in owner', async () => {
+            const owner = { id: 'owner-1' } as any;
+
+            await controller.rejectRequest('req-1', workspace, owner);
+
+            expect(mockRequestService.reject).toHaveBeenCalledWith(
+                'req-1',
+                workspace,
+                owner
+            );
         });
     });
 });

@@ -18,6 +18,7 @@ describe('ClientCredentialGuard', () => {
         findOneByActiveKey: jest.fn(),
         createHash: jest.fn(),
         validateHash: jest.fn(),
+        markUsed: jest.fn(),
     };
     const now = new Date('2026-06-15T00:00:00Z');
     const mockDate = { create: jest.fn().mockReturnValue(now) };
@@ -119,5 +120,37 @@ describe('ClientCredentialGuard', () => {
         expect(mockService.findOneByActiveKey).toHaveBeenCalledWith('k', {
             populate: ['workspace'],
         });
+        expect(mockService.markUsed).toHaveBeenCalledWith(credential, now);
+    });
+
+    // "Dùng lần cuối" is a hint for the owner, never a reason to refuse a call.
+    it('still accepts the call when recording the last use fails', async () => {
+        mockService.findOneByActiveKey.mockResolvedValue({
+            isActive: true,
+            hash: 'H',
+            workspace,
+        });
+        mockService.createHash.mockResolvedValue('HASHED');
+        mockService.validateHash.mockResolvedValue(true);
+        mockService.markUsed.mockRejectedValue(new Error('db down'));
+
+        await expect(
+            guard.canActivate(ctx({ 'x-api-key': 'k:s' }))
+        ).resolves.toBe(true);
+    });
+
+    it('records no use for a refused key', async () => {
+        mockService.findOneByActiveKey.mockResolvedValue({
+            isActive: true,
+            hash: 'H',
+            workspace,
+        });
+        mockService.createHash.mockResolvedValue('HASHED');
+        mockService.validateHash.mockResolvedValue(false);
+
+        await expect(
+            guard.canActivate(ctx({ 'x-api-key': 'k:s' }))
+        ).rejects.toBeInstanceOf(UnauthorizedException);
+        expect(mockService.markUsed).not.toHaveBeenCalled();
     });
 });

@@ -33,7 +33,9 @@ export const MemberRoleSection: FC<MemberRoleSectionProps> = ({ member }) => {
   const description = isOwnerRole
     ? t("roles.access.full")
     : roleLabel(role).description;
-  const areas = permissions && summarizePermissions(permissions);
+  const areas = permissions
+    ? summarizePermissions(permissions).filter((a) => a.level !== "none")
+    : undefined;
 
   const accessLabel = (area: AreaAccess) =>
     area.level === "custom"
@@ -74,7 +76,7 @@ export const MemberRoleSection: FC<MemberRoleSectionProps> = ({ member }) => {
         <Section>
           {areas.map((area) => (
             <SectionRow
-              key={area.subject}
+              key={area.key}
               title={t(area.labelKey)}
               value={accessLabel(area)}
             />

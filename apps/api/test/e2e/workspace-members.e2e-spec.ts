@@ -110,6 +110,53 @@ describe('E2E — workspace members', () => {
         expect(seats).toBe(1);
     });
 
+    it('counts active members per role, in this workspace only', async () => {
+        const { WorkspaceMemberRepository } =
+            await import('@app/modules/workspace/repository/repositories/workspace-member.repository');
+        const em = ctx.app.get(MikroORM).em.fork() as EntityManager;
+        const conn = em.getConnection();
+        // A fresh shop and a second one, so earlier tests' rows don't count.
+        const shop = await createWorkspace(
+            ctx.app,
+            ctx.base,
+            ownerToken,
+            `cnt-${Date.now()}`
+        );
+        const otherShop = await createWorkspace(
+            ctx.app,
+            ctx.base,
+            ownerToken,
+            `cnt-other-${Date.now()}`
+        );
+        const users: { id: string; email: string }[] = await conn.execute(
+            `select id, email from users where email in (?)`,
+            [[SEED_USERS.business, SEED_USERS.premium, SEED_USERS.admin]]
+        );
+        const id = (email: string) => users.find(u => u.email === email)!.id;
+        const add = (
+            ws: string,
+            user: string,
+            isActive = true,
+            deleted = false
+        ) =>
+            conn.execute(
+                `insert into workspace_members (workspace_id, user_id, role_id, is_active, deleted)
+                 values (?, ?, ?, ?, ?)`,
+                [ws, user, roleId, isActive, deleted]
+            );
+        await add(shop, id(SEED_USERS.business)); // active: counts
+        await add(shop, id(SEED_USERS.premium), false); // inactive
+        await add(shop, id(SEED_USERS.admin), true, true); // deleted
+        await add(otherShop, id(SEED_USERS.premium)); // another shop
+
+        const counts = await new WorkspaceMemberRepository(em).countByRoles(
+            shop,
+            [roleId]
+        );
+
+        expect(counts.get(roleId)).toBe(1);
+    });
+
     it('returns 404 for a non-existent member', async () => {
         const res = await http(ctx.app)
             .get(

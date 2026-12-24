@@ -63,10 +63,6 @@ export function presetSeedFromAvatarUrl(url?: string): string | undefined {
   }
 }
 
-export function isSystemWorkspaceAvatar(url?: string): boolean {
-  return !!url?.startsWith(WORKSPACE_AVATAR_BASE_URL);
-}
-
 /**
  * The avatar field on the create and edit forms. The file is the only part
  * that goes to the API as binary; a preset goes as its seed, and leaving the

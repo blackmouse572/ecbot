@@ -13,13 +13,12 @@ import { useDataTable } from "@/hooks/use-data-table";
 import type { RoleListResponseDto } from "@repo/client";
 import { createColumnHelper } from "@tanstack/react-table";
 import { RoleActions } from "./role-actions";
-import {
-  useRoleTableColumns,
-  useRoleTableFilters,
-  useRoleTableQuery,
-} from "./hooks";
+import { hasListQuery } from "@/components/table/data-table/has-list-query";
+import { useRoleTableColumns, useRoleTableQuery } from "./hooks";
 
 const PAGE_SIZE = 20;
+/** Six built-in roles plus a few of the shop's own read at a glance. */
+const FEW_ROLES = 10;
 
 export const RoleListTable = () => {
   const { t } = useTranslation();
@@ -34,7 +33,7 @@ export const RoleListTable = () => {
   );
 
   const columns = useColumns();
-  const roleFilters = useRoleTableFilters();
+  const showSearch = (totals ?? 0) > FEW_ROLES || hasListQuery(raw);
 
   const { table } = useDataTable({
     data: roles,
@@ -59,14 +58,8 @@ export const RoleListTable = () => {
       <div className="flex items-center justify-between px-6 py-4">
         <Heading level="h2">{t("app.nav.roles.header")}</Heading>
         {isOwner && !denied && (
-          <Button
-            variant="secondary"
-            size="small"
-            onClick={() => {
-              navigate(`create`);
-            }}
-          >
-            {t("actions.create")}
+          <Button size="small" onClick={() => navigate("create")}>
+            {t("roles.list.createFirst")}
           </Button>
         )}
       </div>
@@ -82,8 +75,7 @@ export const RoleListTable = () => {
           columns={columns}
           count={totals}
           pageSize={PAGE_SIZE}
-          filters={roleFilters}
-          search
+          search={showSearch}
           pagination
           isLoading={isCheckingOwner || isLoading}
           queryObject={raw}

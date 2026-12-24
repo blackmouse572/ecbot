@@ -13,6 +13,9 @@
     "approve": {
         "success": "Request approved successfully"
     },
+    "reject": {
+        "success": "Request declined"
+    },
     "list": {
         "success": "Join requests retrieved successfully"
     },

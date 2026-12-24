@@ -37,6 +37,20 @@ describe("namedToolkits", () => {
     expect(namedToolkits("shop online, chưa dùng gì", catalog)).toEqual([]);
   });
 
+  it("finds Sapo, Pancake and Haravan, Sapo despite its short name", () => {
+    const shops = [
+      ...catalog,
+      { slug: "sapo", name: "Sapo" },
+      { slug: "pancake", name: "Pancake POS" },
+      { slug: "haravan", name: "Haravan" },
+    ];
+    expect(namedToolkits("Bán trên SAPO, kho ở pancake pos", shops)).toEqual([
+      "pancake",
+      "sapo",
+    ]);
+    expect(namedToolkits("web Haravan", shops)).toEqual(["haravan"]);
+  });
+
   it("only names toolkits the catalog has", () => {
     expect(namedToolkits("Sapo và Haravan", catalog)).toEqual([]);
   });

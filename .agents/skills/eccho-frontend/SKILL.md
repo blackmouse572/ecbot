@@ -72,6 +72,7 @@ Zod schema in `routes/<feature>/schemas.ts` + `zodResolver` + the `@repo/ui` `Fo
 
 - Reach for `@repo/ui` first, then `@medusajs/ui`. Style with `ui-` design tokens (`bg-ui-bg-base`, `text-ui-fg-subtle`, ...) and `clx` from `@medusajs/ui`.
 - Items sit inside their Group (`SelectItem` in `SelectGroup`, ...); custom triggers use `asChild` (Radix) or `render` (Base UI); every modal has a `Title` (`sr-only` is fine); `Button` shows pending state by composing `Spinner` + `disabled`.
+- Nothing may cut a border or ring: a clipping parent needs room for its children's rings, and a child reaching a card's rounded corner inherits the radius (DESIGN.md §5, "Cut edges"). After a layout change, run `pnpm e2e:edges` with the app running.
 - Read [references/ui.md](references/ui.md) and [rules/composition.md](rules/composition.md).
 </important>
 

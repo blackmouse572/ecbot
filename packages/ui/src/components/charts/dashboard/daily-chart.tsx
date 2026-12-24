@@ -112,6 +112,8 @@ export function DailyChart<T extends { day: string }>({
             tickFormatter={(day: string) => day.slice(5)}
           />
           <EvilBarChart.YAxis
+            // Counts tick in whole numbers; a percent view runs 0 to 1.
+            allowDecimals={view.stackType === "percent"}
             tickFormatter={(v: number) =>
               view.stackType === "percent"
                 ? `${Math.round(v * 100)}%`

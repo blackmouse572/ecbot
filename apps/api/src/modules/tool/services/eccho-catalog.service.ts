@@ -20,7 +20,10 @@ export type MergedEcchoToolkit = EcchoToolkitDef & {
 export class EcchoCatalogService {
     constructor(private readonly overrides: ToolkitOverrideRepository) {}
 
-    /** What workspaces see: admin edits applied, disabled toolkits left out. */
+    /**
+     * What workspaces see: admin edits applied, disabled toolkits and ones
+     * with no server URL (nowhere to install from) left out.
+     */
     async getToolkits(params: {
         category?: string;
         search?: string;
@@ -28,7 +31,7 @@ export class EcchoCatalogService {
         offset: number;
     }): Promise<ComposioToolkitPage> {
         let items = (await this.listMerged())
-            .filter(t => !t.disabled)
+            .filter(t => !t.disabled && !!t.baseUrl)
             .map(EcchoCatalogService.toComposioToolkit);
 
         if (params.category) {
@@ -81,7 +84,9 @@ export class EcchoCatalogService {
     async getCategories(): Promise<{ id: string; name: string }[]> {
         const seen = new Set<string>();
         const result: { id: string; name: string }[] = [];
-        for (const t of (await this.listMerged()).filter(t => !t.disabled)) {
+        for (const t of (await this.listMerged()).filter(
+            t => !t.disabled && !!t.baseUrl
+        )) {
             for (const c of t.categories) {
                 if (!seen.has(c.id)) {
                     seen.add(c.id);

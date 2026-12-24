@@ -10,24 +10,27 @@ const renderField = (value: object[]) => {
 };
 
 describe("PermissionsField", () => {
-  it("lists every area a custom role can be given", () => {
+  it("lists the areas by the app's names, in the order of a shop's day", () => {
     renderField([]);
 
-    for (const area of [
+    expect(
+      screen
+        .getAllByRole("radiogroup")
+        .map((g) => g.getAttribute("aria-label")),
+    ).toEqual([
+      "Conversations",
+      "Customers",
+      "Orders",
+      "Marketing",
       "Agent",
-      "Knowledge Base",
-      "Customer",
-      "Customer data",
+      "Knowledge",
       "Skills",
       "Tools",
+      "Export and delete customer data",
       "Team",
       "API keys",
       "Workspace settings",
-    ]) {
-      expect(
-        screen.getByRole("radiogroup", { name: area }),
-      ).toBeInTheDocument();
-    }
+    ]);
   });
 
   it("grants read only when View is picked", () => {
@@ -37,6 +40,57 @@ describe("PermissionsField", () => {
 
     expect(onChange).toHaveBeenCalledWith([
       { subject: "SKILL", action: ["read"] },
+    ]);
+  });
+
+  // Knowledge stands for the knowledge bases and their files (RAG) alike.
+  it("saves Knowledge on both of its parts", () => {
+    const onChange = renderField([]);
+
+    fireEvent.click(
+      screen.getByRole("radio", { name: "Knowledge: Full access" }),
+    );
+
+    expect(onChange).toHaveBeenCalledWith([
+      { subject: "KNOWLEDGE_BASE", action: ["manage"] },
+      { subject: "RAG", action: ["manage"] },
+    ]);
+  });
+
+  it("reads Knowledge from its parts", () => {
+    renderField([
+      { subject: "KNOWLEDGE_BASE", action: ["read"] },
+      { subject: "RAG", action: ["read"] },
+    ]);
+
+    expect(
+      screen
+        .getByRole("radio", { name: "Knowledge: View" })
+        .getAttribute("data-state"),
+    ).toBe("checked");
+  });
+
+  // The old form set the two apart; the role page calls that custom, so no
+  // level is picked until the owner chooses one for both.
+  it("picks no level for Knowledge when its parts differ", () => {
+    const onChange = renderField([
+      { subject: "KNOWLEDGE_BASE", action: ["read"] },
+      { subject: "RAG", action: ["manage"] },
+    ]);
+
+    for (const name of ["No access", "View", "Full access"]) {
+      expect(
+        screen
+          .getByRole("radio", { name: `Knowledge: ${name}` })
+          .getAttribute("data-state"),
+      ).toBe("unchecked");
+    }
+
+    fireEvent.click(screen.getByRole("radio", { name: "Knowledge: View" }));
+
+    expect(onChange).toHaveBeenCalledWith([
+      { subject: "KNOWLEDGE_BASE", action: ["read"] },
+      { subject: "RAG", action: ["read"] },
     ]);
   });
 

@@ -120,4 +120,19 @@ describe("member cells", () => {
       );
     }
   });
+
+  it("marks the signed-in user's own row", () => {
+    render(
+      <MembersNameCell
+        isSelf
+        member={
+          {
+            user: { name: "Lan", email: "lan@lumi.vn" },
+            role: { name: "Sales", type: "WORKSPACE_MEMBER" },
+          } as never
+        }
+      />,
+    );
+    expect(screen.getByText("You")).toBeInTheDocument();
+  });
 });

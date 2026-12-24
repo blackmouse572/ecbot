@@ -3,9 +3,9 @@
     "addGuardrail": "Thêm quy tắc",
     "guardrailPlaceholder": "vd: Không hứa hoàn tiền trước khi kiểm tra đơn hàng",
     "guardrails": "Quy tắc",
-    "guardrailsHint": "Những quy tắc agent luôn giữ khi dùng skill này.",
+    "guardrailsHint": "Những quy tắc agent luôn giữ khi làm theo quy trình này.",
     "instructions": "Hướng dẫn",
-    "instructionsHint": "Các bước agent làm theo, đúng thứ tự, khi skill này phù hợp.",
+    "instructionsHint": "Các bước agent làm theo, đúng thứ tự, khi gặp đúng việc này.",
     "namePlaceholder": "vd: Chính sách hoàn tiền",
     "removeGuardrail": "Xóa quy tắc",
     "stepsHint": "Agent làm theo các bước này theo thứ tự. Dùng menu của mỗi bước để di chuyển hoặc xóa.",
@@ -17,7 +17,7 @@
       "action": "Chuyển sang dạng văn bản"
     },
     "whenToUse": "Khi nào dùng",
-    "whenToUseHint": "Cho agent biết khi nào nạp skill này. Nêu những yêu cầu của khách mà skill xử lý.",
+    "whenToUseHint": "Cho agent biết khi nào dùng quy trình này. Nêu những yêu cầu của khách mà nó xử lý.",
     "whenToUsePlaceholder": "vd: Khi khách muốn đổi trả hoặc hoàn tiền đơn hàng"
   },
   "steps": {
@@ -32,8 +32,8 @@
     "builtin": {
       "handoff": "Chuyển cho nhân viên",
       "notify_team": "Báo cho đội ngũ",
-      "add_tag": "Gắn tag",
-      "remove_tag": "Gỡ tag",
+      "add_tag": "Gắn nhãn",
+      "remove_tag": "Gỡ nhãn",
       "schedule_followup": "Hẹn nhắn lại",
       "save_customer_field": "Lưu thông tin khách"
     },
@@ -56,10 +56,10 @@
       "if": "Điều kiện, vd: Không tìm thấy đơn hàng",
       "tool": "Chọn công cụ",
       "action": "Chọn thao tác",
-      "tag": "Chọn tag",
+      "tag": "Chọn nhãn",
       "field": "Tên thông tin, vd: ngân sách",
       "how": "Cách dùng (không bắt buộc)",
-      "tagName": "Tên tag, vd: VIP"
+      "tagName": "Tên nhãn, vd: VIP"
     },
     "groups": {
       "builtin": "Thao tác có sẵn",
@@ -76,7 +76,7 @@
       "branch_empty": "Thêm một bước vào nhánh này.",
       "tool_required": "Chọn một công cụ.",
       "tool_unknown": "Công cụ này không còn nữa, hãy chọn công cụ khác.",
-      "action_required": "Chọn tag hoặc nhập tên thông tin."
+      "action_required": "Chọn nhãn hoặc nhập tên thông tin."
     }
   }
 }

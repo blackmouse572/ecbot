@@ -1,6 +1,5 @@
 import i18n from "@/i18n";
-import { Badge } from "@medusajs/ui";
-import type { RoleGetResponseDto, RoleListResponseDto } from "@repo/client";
+import type { RoleGetResponseDto } from "@repo/client";
 import type { IconProps } from "@tabler/icons-react";
 import {
   IconUser as BasicUserIcon,
@@ -30,18 +29,4 @@ export const ROLE_TYPES: Record<RoleType, RoleTypeMeta> = {
     icon: WorkspaceOwnerIcon,
     label: i18n.t("roles.types.workspaceOwner"),
   },
-};
-
-type RoleTypeCellProps = React.ComponentPropsWithoutRef<typeof Badge> &
-  Pick<RoleListResponseDto, "type">;
-
-export const RoleTypeCell = ({ type, ...rest }: RoleTypeCellProps) => {
-  const { icon: RoleIcon, label } = ROLE_TYPES[type];
-
-  return (
-    <Badge color="grey" {...rest}>
-      <RoleIcon size={14} className="mr-1" />
-      {label}
-    </Badge>
-  );
 };

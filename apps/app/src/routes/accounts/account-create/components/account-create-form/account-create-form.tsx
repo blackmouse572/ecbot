@@ -38,7 +38,7 @@ import type {
 } from "@repo/client";
 import { Form } from "@repo/ui/common-components";
 import { isPersonalAccountType } from "@/routes/chatbot/chatbot-create/agent-builder/channel-accounts";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useForm, useFormContext, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { ProvisionStep } from "./provision-step";
@@ -338,48 +338,72 @@ function PlatformStep({
   fullAt: number | null;
 }) {
   const { t } = useTranslation();
+  const soonId = useId();
+  const ready = PLATFORMS.filter((p) => !p.comingSoon);
+  const soon = CHANNELS.filter((c) => c.comingSoon);
   return (
-    <div className="flex w-full max-w-[720px] flex-col gap-y-8">
-      <div>
-        <Heading>{t("accounts.create.platform.title")}</Heading>
-        <Text size="small" className="text-ui-fg-subtle">
-          {t("accounts.create.platform.description")}
-        </Text>
-      </div>
+    <div className="flex w-full max-w-[720px] flex-col gap-y-6">
+      <Heading>{t("accounts.create.platform.title")}</Heading>
       {fullAt !== null && <ChannelLimitAlert limit={fullAt} />}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {PLATFORMS.map((p) => (
-          <button
-            key={p.value}
-            type="button"
-            disabled={p.comingSoon || fullAt !== null}
-            onClick={() => onSelect(p.value)}
-            className={
-              p.comingSoon || fullAt !== null
-                ? "flex cursor-not-allowed items-center gap-x-3 rounded-lg border border-ui-border-base bg-ui-bg-disabled p-4 text-left opacity-60"
-                : "flex items-center gap-x-3 rounded-lg border border-ui-border-base bg-ui-bg-base p-4 text-left transition-colors hover:bg-ui-bg-base-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-border-interactive"
-            }
-          >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-ui-border-base bg-ui-bg-subtle">
-              {p.icon}
-            </div>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <div className="flex flex-col gap-y-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {ready.map((p) => (
+            <button
+              key={p.value}
+              type="button"
+              disabled={fullAt !== null}
+              onClick={() => onSelect(p.value)}
+              className={
+                fullAt !== null
+                  ? "flex cursor-not-allowed items-center gap-x-3 rounded-lg border border-ui-border-base bg-ui-bg-disabled p-4 text-left opacity-60"
+                  : "flex items-center gap-x-3 rounded-lg border border-ui-border-base bg-ui-bg-base p-4 text-left transition-colors hover:bg-ui-bg-base-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ui-border-interactive"
+              }
+            >
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-ui-border-base bg-ui-bg-subtle">
+                {p.icon}
+              </div>
+              <div className="min-w-0">
                 <Text size="small" weight="plus">
                   {p.label}
                 </Text>
-                {p.comingSoon && (
-                  <StatusBadge color="grey">
-                    {t("accounts.create.platform.roadmap")}
-                  </StatusBadge>
-                )}
+                <Text size="xsmall" className="text-ui-fg-subtle">
+                  {t(`accounts.create.platform.options.${p.value}`)}
+                </Text>
               </div>
-              <Text size="xsmall" className="text-ui-fg-subtle">
-                {t(`accounts.create.platform.options.${p.value}`)}
-              </Text>
-            </div>
-          </button>
-        ))}
+            </button>
+          ))}
+        </div>
+        {/* Not connectable yet: one quiet row of logos, never a card to tap. */}
+        {soon.length > 0 && (
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-ui-border-base bg-ui-bg-subtle px-4 py-3">
+            <Text
+              id={soonId}
+              size="small"
+              weight="plus"
+              className="text-ui-fg-subtle"
+            >
+              {t("accounts.create.platform.roadmap")}
+            </Text>
+            <ul
+              aria-labelledby={soonId}
+              className="flex flex-wrap items-center gap-x-4 gap-y-2"
+            >
+              {soon.map((c) => (
+                <li
+                  key={c.key}
+                  className="flex items-center gap-x-1.5 text-ui-fg-muted"
+                >
+                  <img
+                    src={c.icon}
+                    alt=""
+                    className="size-[18px] opacity-70 grayscale"
+                  />
+                  <Text size="small">{c.label}</Text>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
     </div>
   );

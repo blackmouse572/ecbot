@@ -22,7 +22,10 @@ export const NotFound = () => {
   }
 
   return (
-    <div className="flex size-full min-h-[calc(100vh-57px-24px)] items-center justify-center">
+    <div
+      data-page-error="notFound"
+      className="flex size-full min-h-[calc(100vh-57px-24px)] items-center justify-center"
+    >
       <div className="flex flex-col gap-y-6">
         <div className="text-ui-fg-subtle flex flex-col items-center gap-y-3">
           <IconError404 size={125} />

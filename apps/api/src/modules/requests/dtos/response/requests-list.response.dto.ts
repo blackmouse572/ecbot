@@ -19,6 +19,14 @@ export class RequestUserResponseDto {
     @ApiProperty({ example: 'Delphia37@yahoo.com', required: true })
     @Expose()
     email: string;
+
+    // The owner sees the face of who asks to join, as on the member list.
+    @ApiProperty({
+        example: 'https://api.dicebear.com/10.x/thumbs/svg?seed=aurora',
+        required: false,
+    })
+    @Expose()
+    avatar?: string;
 }
 
 export class RequestListResponseDto {

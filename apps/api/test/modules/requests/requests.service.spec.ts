@@ -9,7 +9,12 @@ import { WorkspaceEntity } from '../../../src/modules/workspace/repository/entit
 describe('RequestService', () => {
     let service: RequestService;
 
-    const mockRepo = { find: jest.fn(), findOne: jest.fn(), count: jest.fn() };
+    const mockRepo = {
+        find: jest.fn(),
+        findOne: jest.fn(),
+        count: jest.fn(),
+        save: jest.fn(),
+    };
     const mockUserService = { findOneById: jest.fn() };
     const mockWorkspaceRequestService = {};
     const mockMessageService = {};
@@ -74,6 +79,49 @@ describe('RequestService', () => {
         });
     });
 
+    describe('reject', () => {
+        const owner = { id: 'owner-1' } as any;
+
+        it('looks up the request scoped to the workspace and 404s when absent', async () => {
+            mockRepo.findOne.mockResolvedValue(null);
+
+            await expect(
+                service.reject('req-1', workspace, owner)
+            ).rejects.toThrow('requests.error.notFound');
+
+            expect(mockRepo.findOne).toHaveBeenCalledWith({
+                id: 'req-1',
+                workspace: workspace.id,
+                type: REQUEST_TYPE.JOIN_WORKSPACE,
+            });
+        });
+
+        it('refuses a request that is no longer pending', async () => {
+            mockRepo.findOne.mockResolvedValue({
+                id: 'req-1',
+                status: REQUEST_STATUS.APPROVED,
+            });
+
+            await expect(
+                service.reject('req-1', workspace, owner)
+            ).rejects.toThrow('requests.workspace.isNotInPending');
+            expect(mockRepo.save).not.toHaveBeenCalled();
+        });
+
+        it('marks a pending request rejected by the owner', async () => {
+            const request = { id: 'req-1', status: REQUEST_STATUS.PENDING };
+            mockRepo.findOne.mockResolvedValue(request);
+
+            await service.reject('req-1', workspace, owner);
+
+            expect(request).toMatchObject({
+                status: REQUEST_STATUS.REJECTED,
+                processedBy: owner,
+            });
+            expect(mockRepo.save).toHaveBeenCalledWith(request);
+        });
+    });
+
     describe('mapList', () => {
         it('exposes only the whitelisted request + requester fields', () => {
             const createdAt = new Date('2026-01-01T00:00:00.000Z');
@@ -88,6 +136,7 @@ describe('RequestService', () => {
                     id: 'u1',
                     name: 'Alice',
                     email: 'alice@mail.com',
+                    avatar: 'https://cdn.example/alice.png',
                     password: 'hashed',
                 },
             } as unknown as RequestEntity;
@@ -103,6 +152,7 @@ describe('RequestService', () => {
                     id: 'u1',
                     name: 'Alice',
                     email: 'alice@mail.com',
+                    avatar: 'https://cdn.example/alice.png',
                 },
             });
             expect((dto as any).payload).toBeUndefined();

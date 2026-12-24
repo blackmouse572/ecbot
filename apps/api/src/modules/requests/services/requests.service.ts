@@ -159,4 +159,36 @@ export class RequestService {
             message: 'requests.error.unsupportedType',
         });
     }
+
+    /** The owner turns down a pending join request; the asker stays out. */
+    async reject(
+        requestId: string,
+        workspace: WorkspaceEntity,
+        owner: UserEntity
+    ): Promise<void> {
+        const request = await this.requestRepository.findOne({
+            id: requestId,
+            workspace: workspace.id,
+            type: REQUEST_TYPE.JOIN_WORKSPACE,
+        });
+
+        if (!request) {
+            throw new NotFoundException({
+                statusCode: ENUM_REQUEST_STATUS_CODE_ERROR.NOT_FOUND,
+                message: 'requests.error.notFound',
+            });
+        }
+
+        if (request.status !== REQUEST_STATUS.PENDING) {
+            throw new ConflictException({
+                statusCode:
+                    ENUM_REQUEST_STATUS_CODE_ERROR.REQUEST_REJECT_FAILED,
+                message: 'requests.workspace.isNotInPending',
+            });
+        }
+
+        request.status = REQUEST_STATUS.REJECTED;
+        request.processedBy = owner;
+        await this.requestRepository.save(request);
+    }
 }

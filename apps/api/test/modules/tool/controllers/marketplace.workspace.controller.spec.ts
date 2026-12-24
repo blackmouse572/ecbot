@@ -37,13 +37,14 @@ describe('MarketplaceWorkspaceController reauth', () => {
 });
 
 // A hidden Ecbot toolkit must not fall through to the Composio installer.
-describe('MarketplaceWorkspaceController hidden Ecbot toolkit', () => {
+describe.each([
+    ['turned off', { slug: 'kiotviet', disabled: true, baseUrl: 'https://kv' }],
+    ['with no server URL', { slug: 'sapo', baseUrl: '' }],
+])('MarketplaceWorkspaceController Ecbot toolkit %s', (_, toolkit) => {
     const build = () => {
         const registry: any = { get: jest.fn() };
         const ecchoCatalog: any = {
-            findMergedBySlug: jest
-                .fn()
-                .mockResolvedValue({ slug: 'kiotviet', disabled: true }),
+            findMergedBySlug: jest.fn().mockResolvedValue(toolkit),
         };
         const catalog: any = { getToolkitAccess: jest.fn() };
         const controller = new MarketplaceWorkspaceController(
@@ -64,7 +65,7 @@ describe('MarketplaceWorkspaceController hidden Ecbot toolkit', () => {
         await expect(
             controller.startInstall(
                 { id: 'ws-1' } as any,
-                { toolkitSlug: 'kiotviet' } as any,
+                { toolkitSlug: toolkit.slug } as any,
                 {} as any
             )
         ).rejects.toBeInstanceOf(NotFoundException);
@@ -75,7 +76,7 @@ describe('MarketplaceWorkspaceController hidden Ecbot toolkit', () => {
         const { controller, catalog } = build();
 
         await expect(
-            controller.getToolkitAccess('kiotviet')
+            controller.getToolkitAccess(toolkit.slug)
         ).rejects.toBeInstanceOf(NotFoundException);
         expect(catalog.getToolkitAccess).not.toHaveBeenCalled();
     });

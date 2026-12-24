@@ -51,6 +51,9 @@ export function AIChatInput() {
         )
       }
       className="[&>div]:rounded-none"
+      // Docked to the card's bottom: the card's edge is its frame, so the
+      // card cutting its own ring is meant (DESIGN.md §5, Cut edges).
+      data-clips-edges
       accept={canAttach ? CHAT_ATTACH_ACCEPT : undefined}
       multiple={canAttach}
       maxFiles={canAttach ? CHAT_ATTACH_MAX_IMAGES + 1 : 0}

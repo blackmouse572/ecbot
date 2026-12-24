@@ -5,7 +5,7 @@ import {
 } from "@/components/table/table-cells/common/text-cell";
 import { useDate } from "@/hooks/use-date";
 import type { SessionStatus } from "@/modules/sessions";
-import { Badge } from "@medusajs/ui";
+import { StatusBadge } from "@medusajs/ui";
 import type { SessionListResponseDto } from "@repo/client";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useMemo } from "react";
@@ -74,9 +74,9 @@ export const useSessionTableColumns = () => {
         cell: ({ row }) => {
           const status = row.original.status;
           return (
-            <Badge size="2xsmall" color={STATUS_COLOR[status] ?? "grey"}>
+            <StatusBadge color={STATUS_COLOR[status] ?? "grey"}>
               {t(`sessions.status.${status}`)}
-            </Badge>
+            </StatusBadge>
           );
         },
       }),

@@ -1,4 +1,3 @@
-import { useWorkspaceMembers } from "@/hooks/api/workspace-member";
 import { useDeleteWorkspaceRole } from "@/hooks/api/workspace-roles";
 import { useDate } from "@/hooks/use-date";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
@@ -6,7 +5,6 @@ import { readApiError } from "@/libs/api-error";
 import { ROUTES } from "@/routes/constants";
 import { Trash } from "@medusajs/icons";
 import {
-  Badge,
   Button,
   Container,
   Heading,
@@ -16,10 +14,11 @@ import {
 } from "@medusajs/ui";
 import type { RoleGetResponseDto } from "@repo/client";
 import { ActionMenu } from "@repo/ui/common-components";
-import { IconStar } from "@tabler/icons-react";
 import type { FC, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
+import { RoleHolders } from "../components/role-holders";
+import { RoleKindBadge } from "../components/role-kind-badge";
 import { useRoleLabel } from "../hooks/use-role-label";
 
 const Fact: FC<{ label: string; value: ReactNode; testId?: string }> = ({
@@ -38,7 +37,7 @@ const Fact: FC<{ label: string; value: ReactNode; testId?: string }> = ({
   </Text>
 );
 
-/** Name, built-in chip, description, members and dates; edit for custom roles. */
+/** Name, who made it, description, who holds it and dates; edit for shop roles. */
 export const RoleHeaderSection: FC<{ role: RoleGetResponseDto }> = ({
   role,
 }) => {
@@ -48,7 +47,6 @@ export const RoleHeaderSection: FC<{ role: RoleGetResponseDto }> = ({
   const { workspaceSlug } = useWorkspaceParams();
   const { getFullDate } = useDate();
   const { label, description } = useRoleLabel()(role);
-  const { count } = useWorkspaceMembers({ role: role.id, perPage: 1 });
   const deleteRole = useDeleteWorkspaceRole();
   // Built-in roles carry permissions the form cannot show, so only custom
   // roles can be edited or deleted.
@@ -81,12 +79,7 @@ export const RoleHeaderSection: FC<{ role: RoleGetResponseDto }> = ({
         <div className="flex min-w-0 flex-col gap-y-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <Heading>{label}</Heading>
-            {!custom && (
-              <Badge size="2xsmall" rounded="full" className="gap-x-1">
-                <IconStar className="size-3" />
-                {t("roles.detail.builtIn")}
-              </Badge>
-            )}
+            <RoleKindBadge type={role.type} />
           </div>
           {description && (
             <Text size="small" className="text-ui-fg-subtle">
@@ -118,7 +111,10 @@ export const RoleHeaderSection: FC<{ role: RoleGetResponseDto }> = ({
         )}
       </div>
       <div className="flex flex-wrap gap-x-8 gap-y-1">
-        <Fact label={t("roles.detail.members")} value={count ?? "-"} />
+        <Fact
+          label={t("roles.holders.title")}
+          value={<RoleHolders roleId={role.id} count={role.memberCount} />}
+        />
         <Fact
           label={t("roles.detail.createdAt")}
           value={getFullDate(role.createdAt)}

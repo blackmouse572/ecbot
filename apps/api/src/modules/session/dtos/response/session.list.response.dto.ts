@@ -109,4 +109,11 @@ export class SessionListResponseDto extends DatabaseDto {
         example: new Date('2026-08-30T11:34:33.869Z'),
     })
     lastActiveAt?: Date;
+
+    @ApiProperty({
+        required: true,
+        description: 'The session making this request (this device)',
+        example: false,
+    })
+    isCurrent: boolean;
 }

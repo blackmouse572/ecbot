@@ -1,6 +1,6 @@
 // e2e/fixtures/chatbot.fixture.ts
 import { APIRequestContext } from "@playwright/test";
-import { API_URL } from "../config";
+import { API_KEY, API_URL } from "../config";
 
 export async function createChatbot(
   api: APIRequestContext,
@@ -11,9 +11,11 @@ export async function createChatbot(
   const res = await api.post(
     `${API_URL}/api/v1/shared/${workspaceId}/chatbots`,
     {
-      headers: { Authorization: `Bearer ${accessToken}` },
+      headers: { "x-api-key": API_KEY, Authorization: `Bearer ${accessToken}` },
       data: {
         name,
+        type: "fashion",
+        primaryLanguage: "vi",
         // Pin DeepSeek so recorded cassettes replay against the same
         // provider endpoint. Send only keys the create DTO declares: the
         // API rejects any other with 422.
@@ -35,7 +37,10 @@ export async function deleteChatbot(
   await api.delete(
     `${API_URL}/api/v1/shared/${workspaceId}/chatbots/${chatbotId}`,
     {
-      headers: { Authorization: `Bearer ${accessToken}` },
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "x-api-key": API_KEY,
+      },
     },
   );
 }

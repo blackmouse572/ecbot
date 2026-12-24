@@ -59,6 +59,13 @@ export class CustomerTagService {
         );
     }
 
+    /** Live customers carrying each tag, for the tag list page. */
+    countCustomersByTags(tagIds: string[]): Promise<Map<string, number>> {
+        return this.customerTagAssignmentRepository.countCustomersByTags(
+            tagIds
+        );
+    }
+
     async findOne(
         id: string,
         options?: IDatabaseFindOneOptions
@@ -207,7 +214,17 @@ export class CustomerTagService {
         });
     }
 
-    mapList(tags: CustomerTagEntity[]): CustomerTagGetResponseDto[] {
-        return tags.map(t => this.mapGet(t));
+    /** customerCounts (by tag id) is given only by the workspace tag list. */
+    mapList(
+        tags: CustomerTagEntity[],
+        customerCounts?: Map<string, number>
+    ): CustomerTagGetResponseDto[] {
+        return tags.map(t => {
+            const dto = this.mapGet(t);
+            if (customerCounts) {
+                dto.customerCount = customerCounts.get(t.id) ?? 0;
+            }
+            return dto;
+        });
     }
 }

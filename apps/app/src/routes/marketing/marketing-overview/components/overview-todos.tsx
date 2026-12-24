@@ -189,8 +189,9 @@ export const OverviewTodos: FC<OverviewTodosProps> = ({
         )}
       </div>
       {/* Cells wrap and stretch to fill each row; each draws its own top and
-          left border, and the -1px shift hides the ones on the outer edge. */}
-      <div className="overflow-hidden border-t">
+          left border, and the -1px shift hides the ones on the outer edge
+          (data-clips-edges tells the e2e edge check this cut is meant). */}
+      <div data-clips-edges className="overflow-hidden border-t">
         <div className="-ml-px -mt-px flex flex-wrap">
           {isLoading || !overview
             ? Array.from({ length: 3 }, (_, i) => (

@@ -32,15 +32,18 @@ Related: library and motion picks in [`.agents/skills/eccho-frontend/references/
 
 One idea, one word, one spelling. `apps/app/src/i18n/i18n.test.ts` ("vi glossary") fails the build on the spellings it knows.
 
-| Use            | Not                         | Note                                                                      |
-| -------------- | --------------------------- | ------------------------------------------------------------------------- |
-| Nhãn           | Thẻ                         | Any tag: customer, knowledge item. "thẻ" stays for an HTML tag or a card. |
-| Hủy, Xóa       | Huỷ, Xoá                    | Old-style tone placement, everywhere.                                     |
-| Tỷ lệ          | Tỉ lệ                       |                                                                           |
-| Kết nối kênh   | Liên kết kênh               | "Hủy liên kết" stays for unlinking.                                       |
-| Đang hoạt động | Hoạt động (as a state)      | "Hoạt động" alone is the activity log.                                    |
-| Tài liệu       | RAG                         |                                                                           |
-| Agent          | chatbot, trợ lý (as a name) | See `CONTEXT.md`.                                                         |
+| Use             | Not                               | Note                                                                      |
+| --------------- | --------------------------------- | ------------------------------------------------------------------------- |
+| Nhãn            | Thẻ, tag                          | Any tag: customer, knowledge item. "thẻ" stays for an HTML tag or a card. |
+| Hủy, Xóa        | Huỷ, Xoá                          | Old-style tone placement, everywhere.                                     |
+| Tùy, Khỏe, Khóa | Tuỳ, Khoẻ, Khoá                   | Same tone placement as Hủy, Xóa.                                          |
+| Tỷ lệ           | Tỉ lệ                             |                                                                           |
+| Kết nối kênh    | Liên kết kênh, Liên kết tài khoản | "Hủy liên kết" stays for unlinking.                                       |
+| Quy trình       | Skill                             | "Skill URL" stays in the KakaoTalk steps, Open Builder's own word.        |
+| Bộ lọc an toàn  | Guardrail                         |                                                                           |
+| Đang hoạt động  | Hoạt động (as a state)            | "Hoạt động" alone is the activity log.                                    |
+| Tài liệu        | RAG                               |                                                                           |
+| Agent           | chatbot, trợ lý (as a name)       | See `CONTEXT.md`.                                                         |
 
 Vietnamese screens carry no English copy: role descriptions, marketplace cards and sign-in panels are translated too.
 
@@ -161,7 +164,14 @@ Lay out siblings with flex or grid and `gap`, not margins.
 | `shadow-elevation-tooltip`                   | Tooltip.                                     |
 | `shadow-elevation-modal`                     | Drawer, FocusModal, Prompt.                  |
 
-**Scroll containers clip shadows.** `overflow-x-auto`, `overflow-y-auto`, `overflow-hidden` and `ScrollArea` cut everything outside their box, and Medusa borders are shadows, so cards, chips and focus rings at the edge lose a side. Give the scroller padding at least as wide as the child's shadow or ring and pull it back with an equal negative margin (`p-1 -m-1`, plus `scroll-p-1` when it snaps), or put the padding on the scroller's own content. Check every edge of a scrolling row in the screenshot.
+**Cut edges.** Medusa borders are shadows, and two things cut them off:
+
+- **A parent that clips.** `overflow-x-auto`, `overflow-y-auto`, `overflow-hidden`, `ScrollArea` and fold animations cut everything outside their box, so cards, chips, tabs, a picked nav link and focus rings at the edge lose a side. Give the clipping box padding at least as wide as the child's ring or shadow and pull it back with an equal negative margin (`p-0.5 -m-0.5` for a ring, `p-1 -m-1` for a card, plus `scroll-p-1` when it snaps), or put the padding on the scroller's own content.
+- **A child's background in a rounded corner.** A list, a table's last row or a grey strip that reaches the bottom of a `Container` paints its square corners over the card's round ones. Hand the radius down and clip there: `rounded-b-[inherit]` on each box down to one with `overflow-hidden`, as `_DataTable` does when it is last in its card.
+
+Where hiding an edge is the point (a divider grid that hides its outer cell borders, a composer docked to a card's bottom), put `data-clips-edges` on that part, with a comment saying why.
+
+`pnpm e2e:edges` checks both: it walks the main pages of a new workspace at 1440 and 390 wide and fails on any cut edge, naming the element and what cuts it. Run it after a layout change, with the app and API running and `E2E_API_KEY` set (`e2e/.env.example`). Any e2e spec can call `expectNoCutEdges(page)` from `e2e/helpers/cut-edges.ts`.
 
 Any z-indexed region inside the app shell gets `isolate` (its own stacking context) instead of a higher z-index, because Medusa overlays have no z-index.
 
@@ -388,5 +398,5 @@ A field's reader decides its component. The app lint (`no-restricted-imports` in
 - [ ] Unavailable options are hidden, not greyed out as "Sắp có".
 - [ ] A list page follows the §9 list shell: title equals nav label, one primary create button, at most six columns.
 - [ ] Errors say why and how to fix; restorable deletes offer "Hoàn tác".
-- [ ] No card, chip or focus ring is clipped by a scroll or `overflow-hidden` parent (§5).
+- [ ] No card, chip or focus ring is clipped by a scroll or `overflow-hidden` parent, and no child paints over a rounded corner: `pnpm e2e:edges` passes (§5, Cut edges).
 - [ ] Screenshots attached to the PR.
