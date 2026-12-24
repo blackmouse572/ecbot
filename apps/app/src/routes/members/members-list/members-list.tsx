@@ -2,6 +2,7 @@ import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { enterprisePageAlerts } from "../../enterprise.page-alert";
 import { MemberListTable } from "./components/account-list-table";
+import { PendingCard } from "./components/pending-card";
 
 const MembersPageHead = () => {
   const { t } = useTranslation();
@@ -14,6 +15,7 @@ export const MembersListPage = () => (
     {enterprisePageAlerts("members").map((Alert, index) => (
       <Alert key={index} />
     ))}
+    <PendingCard />
     <MemberListTable />
   </div>
 );

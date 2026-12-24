@@ -26,10 +26,6 @@ export const MemberInfoSection: FC<MemberInfoSectionProps> = ({ member }) => {
           title={t("fields.joinedAt")}
           value={getFullDate({ date: new Date(member.joinedAt) })}
         />
-        <SectionRow
-          title={t("fields.updatedAt")}
-          value={getFullDate({ date: new Date(member.updatedAt) })}
-        />
       </Section>
     </Container>
   );

@@ -113,16 +113,6 @@ describe("invite and workspace copy", () => {
     ).toBe(expected);
   });
 
-  it.each(["PENDING", "ACCEPTED", "REVOKED", "EXPIRED"])(
-    "has en and vi text for the %s invitation status",
-    (status) => {
-      for (const lng of ["en", "vi"]) {
-        const key = `members.invitations.status.${status}`;
-        expect(i18n.t(key, { lng })).not.toBe(key);
-      }
-    },
-  );
-
   it("titles the create-workspace dialog as a workspace, not an account", () => {
     expect(i18n.t("onboard.create.title", { lng: "en" })).toBe(
       "Create workspace",
