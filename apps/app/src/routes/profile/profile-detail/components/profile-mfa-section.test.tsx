@@ -10,13 +10,20 @@ const { startSetup, enable, disable, regenerate } = vi.hoisted(() => ({
   regenerate: vi.fn(),
 }));
 
+const pending = vi.hoisted(() => ({
+  setup: false,
+  enable: false,
+  disable: false,
+  regenerate: false,
+}));
+
 vi.mock("@/hooks/api/mfa", () => ({
-  useMfaSetup: () => ({ mutateAsync: startSetup, isPending: false }),
-  useMfaEnable: () => ({ mutateAsync: enable, isPending: false }),
-  useMfaDisable: () => ({ mutateAsync: disable, isPending: false }),
+  useMfaSetup: () => ({ mutateAsync: startSetup, isPending: pending.setup }),
+  useMfaEnable: () => ({ mutateAsync: enable, isPending: pending.enable }),
+  useMfaDisable: () => ({ mutateAsync: disable, isPending: pending.disable }),
   useMfaRegenerateRecoveryCodes: () => ({
     mutateAsync: regenerate,
-    isPending: false,
+    isPending: pending.regenerate,
   }),
 }));
 
@@ -40,7 +47,29 @@ const typePassword = (value: string) =>
 describe("ProfileMfaSection", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    Object.assign(pending, {
+      setup: false,
+      enable: false,
+      disable: false,
+      regenerate: false,
+    });
   });
+
+  // Cancelling mid-request would let it finish anyway: an enable would go
+  // through with its recovery codes never shown.
+  it.each(["setup", "enable", "disable", "regenerate"] as const)(
+    "keeps the switch still while the %s request runs",
+    (request) => {
+      pending[request] = true;
+      renderSection(request === "disable" || request === "regenerate");
+
+      expect(
+        screen
+          .getByRole("switch", { name: "Two-step verification" })
+          .hasAttribute("disabled"),
+      ).toBe(true);
+    },
+  );
 
   it("asks for the password before setup, then shows a QR code and the setup key", async () => {
     startSetup.mockResolvedValue({

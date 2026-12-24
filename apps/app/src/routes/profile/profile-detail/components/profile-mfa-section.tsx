@@ -1,5 +1,6 @@
 import {
   useMfaDisable,
+  useMfaEnable,
   useMfaRegenerateRecoveryCodes,
   useMfaSetup,
   type AuthMfaSetupResponseDto,
@@ -23,6 +24,7 @@ type Step =
 export const ProfileMfaSection: FC<ProfileGeneralSectionProps> = ({ user }) => {
   const { t } = useTranslation(undefined, { keyPrefix: "profile.mfa" });
   const setup = useMfaSetup();
+  const enableMfa = useMfaEnable();
   const regenerate = useMfaRegenerateRecoveryCodes();
   const disable = useMfaDisable();
   const [step, setStep] = useState<Step>({ name: "idle" });
@@ -33,6 +35,14 @@ export const ProfileMfaSection: FC<ProfileGeneralSectionProps> = ({ user }) => {
   const checked = enabled
     ? step.name !== "disable"
     : step.name === "confirm-password" || step.name === "setup";
+  // No cancelling while a request runs: it would finish anyway, and an enable
+  // would go through with its recovery codes never shown.
+  const busy =
+    setup.isPending ||
+    enableMfa.isPending ||
+    regenerate.isPending ||
+    disable.isPending;
+
   const onToggle = () => {
     if (step.name !== "idle") return toIdle();
     setStep(enabled ? { name: "disable" } : { name: "confirm-password" });
@@ -60,7 +70,7 @@ export const ProfileMfaSection: FC<ProfileGeneralSectionProps> = ({ user }) => {
           <Switch
             aria-labelledby="mfa-heading"
             checked={checked}
-            disabled={step.name === "recovery"}
+            disabled={busy || step.name === "recovery"}
             onCheckedChange={onToggle}
           />
         </div>
@@ -85,6 +95,7 @@ export const ProfileMfaSection: FC<ProfileGeneralSectionProps> = ({ user }) => {
         <MfaSetupPanel
           setup={step.setup}
           password={step.password}
+          enable={enableMfa}
           onEnabled={(codes) => setStep({ name: "recovery", codes })}
           onCancel={toIdle}
         />

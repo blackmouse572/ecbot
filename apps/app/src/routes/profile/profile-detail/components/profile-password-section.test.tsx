@@ -3,8 +3,9 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 const changePassword = vi.hoisted(() => vi.fn());
+const state = vi.hoisted(() => ({ isLoading: false }));
 vi.mock("@/hooks/api", () => ({
-  useChangePassword: () => ({ changePassword, isLoading: false }),
+  useChangePassword: () => ({ changePassword, isLoading: state.isLoading }),
 }));
 
 import { ProfilePasswordSection } from "./profile-password-section";
@@ -50,5 +51,19 @@ describe("ProfilePasswordSection", () => {
     fireEvent.click(screen.getByRole("button", { name: "Hủy" }));
 
     expect(screen.queryByLabelText("Mật khẩu hiện tại")).toBeNull();
+  });
+
+  // Cancelling mid-request would fold the form while the password still
+  // changes.
+  it("keeps Hủy off while the password is being changed", () => {
+    state.isLoading = true;
+    render(<ProfilePasswordSection />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Đổi mật khẩu" }));
+
+    expect(
+      screen.getByRole("button", { name: "Hủy" }).hasAttribute("disabled"),
+    ).toBe(true);
+    state.isLoading = false;
   });
 });

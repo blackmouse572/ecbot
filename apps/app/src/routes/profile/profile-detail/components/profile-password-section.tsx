@@ -151,6 +151,7 @@ export const ProfilePasswordSection = () => {
                 size="small"
                 variant="secondary"
                 type="button"
+                disabled={isLoading}
                 onClick={() => {
                   form.reset();
                   setOpen(false);
