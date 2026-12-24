@@ -2865,6 +2865,10 @@
       "waiting_one": "Chưa trả lời: {{count}} tin chờ {{duration}}",
       "waiting_other": "Chưa trả lời: {{count}} tin chờ {{duration}}"
     },
+    "teachBot": {
+      "title": "Bot chưa biết trả lời",
+      "action": "Dạy bot"
+    },
     "detail": {
       "empty": {
         "title": "Chọn một hội thoại",

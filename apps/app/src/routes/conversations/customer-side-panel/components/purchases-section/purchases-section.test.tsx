@@ -107,22 +107,13 @@ describe("PurchasesSection", () => {
     expect(screen.getByText("Added by staff")).toBeTruthy();
   });
 
-  it("shows the chat line of a maybe purchase, to confirm or dismiss", async () => {
+  it("leaves purchases still waiting to the Đơn chờ chốt block on top", () => {
     renderSection();
 
-    expect(screen.getByText("Maybe bought")).toBeTruthy();
+    expect(screen.queryByText("Maybe bought")).toBeNull();
     expect(
-      screen.getByText("ok chị lấy 2 hộp, chuyển khoản qua Zalo"),
-    ).toBeTruthy();
-    expect(
-      screen.getByText("Ecbot read the chat: 2 hộp kem chống nắng"),
-    ).toBeTruthy();
-
-    fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
-    await waitFor(() => expect(api.confirm).toHaveBeenCalled());
-
-    fireEvent.click(screen.getByRole("button", { name: "Not a purchase" }));
-    await waitFor(() => expect(api.dismiss).toHaveBeenCalled());
+      screen.queryByText("ok chị lấy 2 hộp, chuyển khoản qua Zalo"),
+    ).toBeNull();
   });
 
   it("adds a purchase dated today, with no group or amount needed", async () => {

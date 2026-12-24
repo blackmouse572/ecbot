@@ -19,6 +19,7 @@ import { useConversationFollowups } from "@/hooks/api/followups";
 import { MessageBubble } from "./message-bubble";
 import { SystemNote } from "./system-note";
 import { HandoffBriefCard } from "./handoff-brief-card";
+import { TeachBotCard } from "./teach-bot-card";
 import { UnansweredMarker } from "./unanswered-marker";
 import { briefAnchorId, unansweredMessages } from "./handoff-placement";
 import { IconMessage } from "@tabler/icons-react";
@@ -96,12 +97,19 @@ export const MessageList = ({
   const briefAfterId = handoff?.brief
     ? briefAnchorId(messages, handoff.at)
     : undefined;
+  // Dạy bot sits under the brief, or under the newest message without one.
+  const teach = conversationId && (
+    <TeachBotCard conversationId={conversationId} />
+  );
   const brief = handoff?.brief && (
-    <HandoffBriefCard
-      brief={handoff.brief}
-      handoffAt={handoff.at}
-      reasonLabel={handoff.reasonLabel}
-    />
+    <>
+      <HandoffBriefCard
+        brief={handoff.brief}
+        handoffAt={handoff.at}
+        reasonLabel={handoff.reasonLabel}
+      />
+      {teach}
+    </>
   );
   // Flagged while staff are away, so questions after the handover stand out.
   const waiting = handoff ? unansweredMessages(messages) : [];
@@ -178,6 +186,7 @@ export const MessageList = ({
                     />
                   )}
                   {m.id === briefAfterId && brief}
+                  {!brief && m.id === newestMessageId && teach}
                 </MessageScrollerItem>
               ))}
             </>

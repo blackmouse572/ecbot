@@ -1,3 +1,4 @@
+import { clx } from "@medusajs/ui";
 import { useAtomValue } from "jotai";
 import { Suspense, useRef } from "react";
 import { Helmet } from "react-helmet-async";
@@ -26,7 +27,14 @@ export function ConversationsShell() {
   const columnOpen = useAtomValue(filterColumnOpenAtom);
 
   const thread = (
-    <main className="flex h-full flex-col overflow-hidden">
+    // Desktop: the chat (and the customer column) float as white sheets on
+    // the grey ground, an 8px gap from each edge (Doop 03d).
+    <main
+      className={clx(
+        "flex h-full flex-col overflow-hidden",
+        !isSmallScreen && "py-2 pr-2",
+      )}
+    >
       <Suspense fallback={<ConversationDetailSkeleton />}>
         <Outlet />
       </Suspense>
@@ -34,7 +42,7 @@ export function ConversationsShell() {
   );
 
   const list = (
-    <aside className="bg-ui-bg-subtle border-ui-border-base flex h-full flex-col border-r">
+    <aside className="bg-ui-bg-subtle flex h-full flex-col">
       <ConversationList />
     </aside>
   );
@@ -46,12 +54,12 @@ export function ConversationsShell() {
       </Helmet>
       <div
         data-full-bleed
-        className="flex h-[calc(100dvh-57px-var(--tab-bar-h,0px))] w-full overflow-hidden"
+        className="bg-ui-bg-subtle flex h-[calc(100dvh-57px-var(--tab-bar-h,0px))] w-full overflow-hidden"
       >
         {/* Lọc nhanh, Kênh and Agent from lg up; narrower windows pick the
             same from the list's chips. */}
         {!isSmallScreen && columnOpen && (
-          <div className="bg-ui-bg-subtle border-ui-border-base hidden border-r lg:flex">
+          <div className="border-ui-border-base hidden border-r lg:flex">
             <FilterColumn />
           </div>
         )}
@@ -79,7 +87,11 @@ export function ConversationsShell() {
               >
                 {list}
               </ResizablePanel>
-              <ResizableHandle withHandle />
+              <ResizableHandle
+                withHandle
+                // A gap of ground before the chat sheet, not a line.
+                className="w-2 bg-transparent hover:bg-transparent data-[resize-handle-state=drag]:bg-transparent"
+              />
               <ResizablePanel id="conversation-main" order={2} defaultSize={76}>
                 {thread}
               </ResizablePanel>

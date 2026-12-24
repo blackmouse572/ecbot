@@ -59,7 +59,10 @@ vi.mock("@/hooks/api/feature-flags", () => ({
 vi.mock("./components/purchases-section", () => ({
   PurchasesSection: () => null,
 }));
-vi.mock("@/hooks/api/orders", () => ({ useOrders: () => ({ count: 0 }) }));
+vi.mock("@/hooks/api/orders", () => ({
+  useOrders: () => ({ orders: [], count: 0 }),
+  useOrderSettings: () => ({ enabled: true }),
+}));
 
 vi.mock("@/hooks/api/followups", () => ({
   useConversationFollowups: () => ({ followups: [] }),

@@ -8,7 +8,6 @@ import { Text } from "@medusajs/ui";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { AddPurchasePopover } from "./add-purchase-popover";
-import { MaybePurchaseCard } from "./maybe-purchase-card";
 import { PurchaseRow } from "./purchase-row";
 
 const LATEST = 5;
@@ -24,10 +23,6 @@ export const PurchasesSection: FC<{ customerId: string }> = ({
   const { getShortDate } = useDate();
   const { workspaceSlug } = useWorkspaceParams();
   const { summary } = useCustomerOrderSummary(workspaceSlug, customerId);
-  const maybe = useOrders(workspaceSlug, {
-    customer: customerId,
-    status: "PENDING",
-  });
   const bought = useOrders(workspaceSlug, {
     customer: customerId,
     status: "CONFIRMED",
@@ -35,8 +30,8 @@ export const PurchasesSection: FC<{ customerId: string }> = ({
   });
 
   const currency = bought.orders[0]?.currency ?? ORDER_DEFAULT_CURRENCY;
-  const empty =
-    summary?.confirmedOrders === 0 && !maybe.isLoading && !maybe.count;
+  // Purchases still waiting sit in Đơn chờ chốt, at the top of the column.
+  const empty = summary?.confirmedOrders === 0;
 
   return (
     <div className="flex flex-col gap-y-3">
@@ -76,10 +71,6 @@ export const PurchasesSection: FC<{ customerId: string }> = ({
           ))}
         </dl>
       )}
-
-      {maybe.orders.map((purchase) => (
-        <MaybePurchaseCard key={purchase.id} purchase={purchase} />
-      ))}
 
       {bought.orders.length > 0 && (
         <ul className="shadow-borders-base divide-ui-border-base bg-ui-bg-base divide-y rounded-lg">
