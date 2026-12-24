@@ -1,36 +1,37 @@
 ---
 title: Channels
-description: Connect your agent to Facebook Messenger, Zalo, KakaoTalk, Telegram, WhatsApp, Threads or a chat widget on your website so it replies where customers already message you.
+description: Connect your agent to Messenger, Instagram, Zalo, KakaoTalk, Telegram, WhatsApp, Threads or a website chat widget, so it replies where customers message you.
 faq:
   - q: Can one agent reply on several channels?
     a: Yes. Connect as many channels as you need to the same agent. Each customer's profile and tags are shared across the channels they write from.
   - q: Is the website widget key a secret?
     a: No. The widget key is visible in your site's code by design. What protects it is the list of allowed websites, so only your own domains can load the widget.
-  - q: Do Instagram, Shopee, TikTok Shop or WeChat work yet?
-    a: Not yet. They are marked Roadmap in the app. Today Ecbot supports Facebook Messenger, Zalo, KakaoTalk, Telegram, WhatsApp, Threads, the website widget and a REST API channel.
+  - q: Do Shopee, TikTok Shop or WeChat work yet?
+    a: Not yet. They are marked Roadmap in the app. Today Ecbot supports Facebook Messenger, Instagram, Zalo, KakaoTalk, Telegram, WhatsApp, Threads, the website widget and a REST API channel.
   - q: Can the agent read Threads direct messages?
     a: No. Threads has no direct messages for apps. The agent answers replies to your posts and posts that mention you, and its answers are public replies anyone can see.
   - q: Why doesn't the agent send follow-ups or marketing messages on KakaoTalk?
     a: KakaoTalk only allows one reply within 5 minutes of each customer message and does not let channels message first. Follow-ups, reminders and marketing messages all need to message first, so they can't go out on this channel.
 ---
 
-A channel is a chat app where your agent replies to customers. Ecbot connects to Facebook Messenger, Zalo, KakaoTalk, Telegram, WhatsApp, Threads, a chat widget for your website and a REST API channel for developers. One agent can reply on all of them, and each connected page or bot is called an account.
+A channel is a chat app where your agent replies to customers. Ecbot connects to Facebook Messenger, Instagram, Zalo, KakaoTalk, Telegram, WhatsApp, Threads, a chat widget for your website and a REST API channel for developers. One agent can reply on all of them, and each connected page or bot is called an account.
 
 ## What works today
 
-This table is the reference for channel status. Other pages link here instead of keeping their own list. Statuses describe Ecbot as hosted by us; a [self-hosted](/docs/getting-started/installation) build shows Instagram and Threads only once their app ids are set (see [Configuration](/docs/dev/configuration)).
+This table is the reference for channel status. Other pages link here instead of keeping their own list. Statuses describe Ecbot as hosted by us; a [self-hosted](/docs/getting-started/installation) build marks Instagram and Threads as Roadmap until their app ids are set (see [Configuration](/docs/dev/configuration)).
 
-| Channel                                | What the agent does there                                   | Status                     |
-| -------------------------------------- | ----------------------------------------------------------- | -------------------------- |
-| Facebook Messenger                     | Replies to private messages to your Facebook Page           | Available                  |
-| Zalo OA                                | Replies to messages to your Zalo Official Account           | Available                  |
-| KakaoTalk                              | Replies to messages to your KakaoTalk Channel, within 5 min | Available                  |
-| Telegram                               | Replies to messages to your Telegram bot                    | Available                  |
-| WhatsApp                               | Replies to messages to your WhatsApp Business number        | Available                  |
-| Website                                | Replies in a chat widget on your own site                   | Available                  |
-| Threads                                | Public replies to replies and mentions, no private messages | Available                  |
-| REST API                               | Your own app sends messages and gets replies                | For developers             |
-| Instagram, Shopee, TikTok Shop, WeChat | Customer messages on these apps                             | Roadmap, not available yet |
+| Channel                     | What the agent does there                                      | Status                     |
+| --------------------------- | -------------------------------------------------------------- | -------------------------- |
+| Facebook Messenger          | Replies to private messages to your Facebook Page              | Available                  |
+| Instagram                   | Replies to private messages to your Instagram business account | Available                  |
+| Zalo OA                     | Replies to messages to your Zalo Official Account              | Available                  |
+| KakaoTalk                   | Replies to messages to your KakaoTalk Channel, within 5 min    | Available                  |
+| Telegram                    | Replies to messages to your Telegram bot                       | Available                  |
+| WhatsApp                    | Replies to messages to your WhatsApp Business number           | Available                  |
+| Website                     | Replies in a chat widget on your own site                      | Available                  |
+| Threads                     | Public replies to replies and mentions, no private messages    | Available                  |
+| REST API                    | Your own app sends messages and gets replies                   | For developers             |
+| Shopee, TikTok Shop, WeChat | Customer messages on these apps                                | Roadmap, not available yet |
 
 ## Connect a channel
 
@@ -38,7 +39,7 @@ Open **Channels** in the sidebar and choose **Connect account**. Pick a platform
 
 <Screenshot
   name="channel-platforms"
-  alt="The platform picker with Facebook, Zalo, KakaoTalk, Telegram, WhatsApp, Website and API"
+  alt="The platform picker with Facebook, Instagram, Zalo, KakaoTalk, Telegram, WhatsApp, Threads, Website and API"
 >
   <Mark id="facebook">Available platforms open a short connect step.</Mark>
   <Mark id="roadmap">
