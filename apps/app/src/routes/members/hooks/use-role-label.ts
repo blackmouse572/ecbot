@@ -18,7 +18,10 @@ export function useRoleLabel() {
   return useCallback(
     (role: LabelledRole): { label: string; description?: string } => {
       if (role.type === "WORKSPACE_OWNER")
-        return { label: t("roles.types.workspaceOwner") };
+        return {
+          label: t("roles.types.workspaceOwner"),
+          description: t("roles.builtIn.owner.description"),
+        };
       const builtIn =
         role.type === "WORKSPACE_MEMBER"
           ? BUILT_IN_ROLE_LABELS[role.name]

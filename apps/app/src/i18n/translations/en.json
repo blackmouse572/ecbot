@@ -2023,19 +2023,18 @@
   },
   "roles": {
     "subjects": {
+      "conversation": "Conversations",
+      "customer": "Customers",
+      "order": "Orders",
+      "marketing": "Marketing",
       "chatbot": "Agent",
-      "rag": "RAG",
-      "knowledgeBase": "Knowledge Base",
-      "customer": "Customer",
+      "knowledge": "Knowledge",
       "skill": "Skills",
       "tool": "Tools",
-      "customerData": "Customer data",
+      "customerData": "Export and delete customer data",
       "member": "Team",
       "clientCredential": "API keys",
-      "workspace": "Workspace settings",
-      "conversation": "Conversations",
-      "order": "Orders",
-      "marketing": "Marketing"
+      "workspace": "Workspace settings"
     },
     "title": "Roles",
     "description": "Manage roles and permissions for members",
@@ -2100,14 +2099,25 @@
       "developer": {
         "name": "Developer",
         "description": "Builds agents, knowledge, tools, skills and API keys. Views conversations and customers to check replies."
+      },
+      "owner": {
+        "description": "Full access to the workspace."
       }
     },
     "detail": {
-      "builtIn": "Default role",
-      "members": "Members",
       "createdAt": "Created",
       "updatedAt": "Last edited",
       "permissions": "Permissions"
+    },
+    "kind": {
+      "builtIn": "Built-in",
+      "shop": "Custom"
+    },
+    "holders": {
+      "title": "Held by",
+      "none": "No one",
+      "count_one": "{{count}} person",
+      "count_other": "{{count}} people"
     }
   },
   "profile": {

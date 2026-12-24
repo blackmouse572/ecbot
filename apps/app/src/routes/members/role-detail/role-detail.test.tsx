@@ -1,14 +1,11 @@
 import i18n from "@/i18n";
 import { TooltipProvider } from "@medusajs/ui";
 import type { RoleGetResponseDto } from "@repo/client";
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-const state = vi.hoisted(() => ({
-  role: undefined as unknown,
-  memberQuery: undefined as unknown,
-}));
+const state = vi.hoisted(() => ({ role: undefined as unknown }));
 
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "lumi" }),
@@ -16,12 +13,6 @@ vi.mock("@/hooks/use-workspace-params", () => ({
 vi.mock("@/hooks/api/workspace-roles", () => ({
   useWorkspaceRole: () => ({ role: state.role, isLoading: false }),
   useDeleteWorkspaceRole: () => ({ mutateAsync: vi.fn() }),
-}));
-vi.mock("@/hooks/api/workspace-member", () => ({
-  useWorkspaceMembers: (query: unknown) => {
-    state.memberQuery = query;
-    return { count: 4, members: [], isLoading: false };
-  },
 }));
 
 import { RoleDetail } from "./role-detail";
@@ -33,9 +24,10 @@ const role = (over: Partial<RoleGetResponseDto>) =>
     description: "Chats with customers.",
     type: "WORKSPACE_MEMBER",
     isActive: true,
+    memberCount: 4,
     permissions: [
-      { subject: "CONVERSATION", action: ["manage"] },
-      { subject: "CHATBOT", action: ["read"] },
+      { subject: "CONVERSATION", action: ["read"] },
+      { subject: "ORDER", action: ["manage"] },
     ],
     createdAt: "2026-11-14T00:00:00Z",
     updatedAt: "2026-11-14T00:00:00Z",
@@ -53,55 +45,68 @@ const renderIt = (value: RoleGetResponseDto) => {
   );
 };
 
+const accessCard = () => screen.getByRole("list", { name: "Quyền" });
+
 describe("RoleDetail", () => {
   beforeAll(() => i18n.changeLanguage("vi"));
 
-  it("heads a built-in role in Vietnamese, with its members and no raw type", () => {
+  it("heads a built-in role in Vietnamese, with who holds it", () => {
     renderIt(role({}));
 
     expect(screen.getByRole("heading", { name: "Bán hàng" })).toBeTruthy();
-    expect(screen.getByText("Vai trò mặc định")).toBeTruthy();
+    expect(screen.getByText("Mặc định")).toBeTruthy();
     expect(screen.queryByText("WORKSPACE_MEMBER")).toBeNull();
-    expect(state.memberQuery).toMatchObject({ role: "r1" });
-    expect(screen.getByText("4")).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "4 người" }).getAttribute("href"),
+    ).toBe("/lumi/settings/members?role=r1");
     // Never edited since it was made.
     expect(screen.getByTestId("role-updated-at").textContent).toBe("-");
     // Built-in roles hold permissions the form cannot show.
     expect(screen.queryByRole("link", { name: "Chỉnh sửa" })).toBeNull();
-    expect(screen.queryByRole("switch")).toBeNull();
   });
 
-  it("shows the permissions as the create form's matrix, read-only", () => {
-    renderIt(role({}));
+  it("says no one holds a role nobody has", () => {
+    renderIt(role({ memberCount: 0 }));
 
-    const full = screen.getByRole("radio", {
-      name: "Hội thoại: Toàn quyền",
-    }) as HTMLButtonElement;
-    expect(full.getAttribute("data-state")).toBe("checked");
-    expect(full.disabled).toBe(true);
-    expect(
-      screen
-        .getByRole("radio", { name: "Agent: Chỉ xem" })
-        .getAttribute("data-state"),
-    ).toBe("checked");
-    expect(
-      screen
-        .getByRole("radio", { name: "Tiếp thị: Không có quyền" })
-        .getAttribute("data-state"),
-    ).toBe("checked");
+    expect(screen.getByText("Chưa ai")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: /người/ })).toBeNull();
+  });
+
+  it("reads the permissions as one line per area, then what is left out", () => {
+    renderIt(role({}));
+    const card = within(accessCard());
+
+    const rows = card.getAllByRole("listitem").map((row) => row.textContent);
+    expect(rows).toEqual([
+      "Hội thoạiChỉ xem",
+      "Đơn hàngToàn quyền",
+      "Không có quyềnKhách hàng, Tiếp thị, Agent, Kiến thức, Quy trình, Công cụ, Xuất và xóa dữ liệu khách, Đội ngũ, API key, Cài đặt workspace",
+    ]);
+  });
+
+  it("gives the owner full access everywhere", () => {
+    renderIt(
+      role({ name: "Owner - Lumi", type: "WORKSPACE_OWNER", permissions: [] }),
+    );
+    const card = within(accessCard());
+
+    expect(card.getAllByText("Toàn quyền")).toHaveLength(12);
+    expect(card.queryByText("Không có quyền")).toBeNull();
   });
 
   it("lets a custom role be edited, keeping its own name", () => {
     renderIt(
       role({
-        name: "Chăm sóc VIP",
+        name: "Thu ngân ca tối",
         type: "USER",
         updatedAt: "2026-11-20T08:00:00Z",
       }),
     );
 
-    expect(screen.getByRole("heading", { name: "Chăm sóc VIP" })).toBeTruthy();
-    expect(screen.queryByText("Vai trò mặc định")).toBeNull();
+    expect(
+      screen.getByRole("heading", { name: "Thu ngân ca tối" }),
+    ).toBeTruthy();
+    expect(screen.getByText("Của shop")).toBeTruthy();
     expect(
       screen.getByRole("link", { name: "Chỉnh sửa" }).getAttribute("href"),
     ).toBe("/lumi/settings/roles/r1/edit");
