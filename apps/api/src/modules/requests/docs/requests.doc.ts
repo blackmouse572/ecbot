@@ -76,3 +76,29 @@ export function ApproveRequestDoc(): MethodDecorator {
         DocResponse('requests.approve.success')
     );
 }
+
+export function RejectRequestDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'Reject a pending join request',
+        }),
+        DocAuth({
+            jwtAccessToken: true,
+        }),
+        DocGuard({
+            role: true,
+        }),
+        DocRequest({
+            params: [
+                ...BasedRequestsDocParams,
+                {
+                    name: 'id',
+                    type: 'string',
+                    description: 'The ID of the request to reject.',
+                    example: '099110af-9613-4d16-873d-dd0b0610175a',
+                },
+            ],
+        }),
+        DocResponse('requests.reject.success')
+    );
+}

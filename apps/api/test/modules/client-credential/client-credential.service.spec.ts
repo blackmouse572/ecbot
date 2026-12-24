@@ -13,6 +13,7 @@ describe('ClientCredentialService', () => {
         find: jest.fn(),
         getTotal: jest.fn(),
         findOne: jest.fn(),
+        updateRaw: jest.fn(),
     };
 
     beforeEach(() => {
@@ -112,6 +113,46 @@ describe('ClientCredentialService', () => {
             expect(mockRepo.findOne).toHaveBeenCalledWith(
                 { key: 'test_k', isActive: true },
                 undefined
+            );
+        });
+    });
+
+    describe('markUsed', () => {
+        const now = new Date('2026-12-24T08:00:00Z');
+
+        it('records the first use of a key', async () => {
+            await service.markUsed({ id: 'c1' } as any, now);
+
+            expect(mockRepo.updateRaw).toHaveBeenCalledWith(
+                { id: 'c1' },
+                { lastUsedAt: now }
+            );
+        });
+
+        it('skips the write while the last use is under five minutes old', async () => {
+            await service.markUsed(
+                {
+                    id: 'c1',
+                    lastUsedAt: new Date('2026-12-24T07:57:00Z'),
+                } as any,
+                now
+            );
+
+            expect(mockRepo.updateRaw).not.toHaveBeenCalled();
+        });
+
+        it('moves an older last use forward', async () => {
+            await service.markUsed(
+                {
+                    id: 'c1',
+                    lastUsedAt: new Date('2026-12-24T07:50:00Z'),
+                } as any,
+                now
+            );
+
+            expect(mockRepo.updateRaw).toHaveBeenCalledWith(
+                { id: 'c1' },
+                { lastUsedAt: now }
             );
         });
     });

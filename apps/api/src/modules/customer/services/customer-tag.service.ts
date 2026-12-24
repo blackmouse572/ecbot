@@ -59,6 +59,13 @@ export class CustomerTagService {
         );
     }
 
+    /** Live customers carrying each tag, for the tag list page. */
+    countCustomersByTags(tagIds: string[]): Promise<Map<string, number>> {
+        return this.customerTagAssignmentRepository.countCustomersByTags(
+            tagIds
+        );
+    }
+
     async findOne(
         id: string,
         options?: IDatabaseFindOneOptions

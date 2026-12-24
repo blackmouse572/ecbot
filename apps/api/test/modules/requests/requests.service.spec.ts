@@ -9,7 +9,13 @@ import { WorkspaceEntity } from '../../../src/modules/workspace/repository/entit
 describe('RequestService', () => {
     let service: RequestService;
 
-    const mockRepo = { find: jest.fn(), findOne: jest.fn(), count: jest.fn() };
+    const mockEm = { persistAndFlush: jest.fn() };
+    const mockRepo = {
+        find: jest.fn(),
+        findOne: jest.fn(),
+        count: jest.fn(),
+        getEntityManager: () => mockEm,
+    };
     const mockUserService = { findOneById: jest.fn() };
     const mockWorkspaceRequestService = {};
     const mockMessageService = {};
@@ -71,6 +77,49 @@ describe('RequestService', () => {
                 id: 'req-1',
                 workspace: workspace.id,
             });
+        });
+    });
+
+    describe('reject', () => {
+        const owner = { id: 'owner-1' } as any;
+
+        it('looks up the request scoped to the workspace and 404s when absent', async () => {
+            mockRepo.findOne.mockResolvedValue(null);
+
+            await expect(
+                service.reject('req-1', workspace, owner)
+            ).rejects.toThrow('requests.error.notFound');
+
+            expect(mockRepo.findOne).toHaveBeenCalledWith({
+                id: 'req-1',
+                workspace: workspace.id,
+                type: REQUEST_TYPE.JOIN_WORKSPACE,
+            });
+        });
+
+        it('refuses a request that is no longer pending', async () => {
+            mockRepo.findOne.mockResolvedValue({
+                id: 'req-1',
+                status: REQUEST_STATUS.APPROVED,
+            });
+
+            await expect(
+                service.reject('req-1', workspace, owner)
+            ).rejects.toThrow('requests.workspace.isNotInPending');
+            expect(mockEm.persistAndFlush).not.toHaveBeenCalled();
+        });
+
+        it('marks a pending request rejected by the owner', async () => {
+            const request = { id: 'req-1', status: REQUEST_STATUS.PENDING };
+            mockRepo.findOne.mockResolvedValue(request);
+
+            await service.reject('req-1', workspace, owner);
+
+            expect(request).toMatchObject({
+                status: REQUEST_STATUS.REJECTED,
+                processedBy: owner,
+            });
+            expect(mockEm.persistAndFlush).toHaveBeenCalledWith(request);
         });
     });
 

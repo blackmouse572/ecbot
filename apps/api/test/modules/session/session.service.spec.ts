@@ -772,6 +772,21 @@ describe('SessionService (geo + activity additions)', () => {
         });
     });
 
+    describe('mapList with currentSessionId', () => {
+        it('marks the signed-in device and no other', () => {
+            const service = build();
+            const result = service.mapList(
+                [
+                    { id: 'sess-1', status: ENUM_SESSION_STATUS.ACTIVE },
+                    { id: 'sess-2', status: ENUM_SESSION_STATUS.ACTIVE },
+                ] as any,
+                'sess-2'
+            );
+
+            expect(result.map(row => row.isCurrent)).toEqual([false, true]);
+        });
+    });
+
     describe('mapAdminList with currentSessionId', () => {
         it('marks the row whose id matches the current session as isCurrent', () => {
             const service = build();

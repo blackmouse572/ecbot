@@ -48,4 +48,15 @@ export class ClientCredentialGetResponseDto extends DatabaseDto {
     })
     @Expose()
     endDate?: Date;
+
+    @ApiProperty({
+        description:
+            'Last call made with the key, to within five minutes; empty when never used',
+        example: new Date('2026-12-24T08:40:00.000Z'),
+        required: false,
+        nullable: true,
+        type: Date,
+    })
+    @Expose()
+    lastUsedAt?: Date | null;
 }

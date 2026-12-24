@@ -107,6 +107,10 @@ export type RoleGetResponseDto = {
      */
     type: 'SUPER_ADMIN' | 'ADMIN' | 'USER' | 'WORKSPACE_OWNER' | 'WORKSPACE_MEMBER';
     permissions: Array<RolePermissionDto>;
+    /**
+     * Active members holding the role; set on the workspace role list and role page only
+     */
+    memberCount?: number;
 };
 
 export type CountryShortResponseDto = {
@@ -536,6 +540,10 @@ export type RoleListResponseDto = {
      */
     name: string;
     /**
+     * Description of role
+     */
+    description?: string;
+    /**
      * Active flag of role
      */
     isActive: boolean;
@@ -543,6 +551,10 @@ export type RoleListResponseDto = {
      * Representative for role type
      */
     type: 'SUPER_ADMIN' | 'ADMIN' | 'USER' | 'WORKSPACE_OWNER' | 'WORKSPACE_MEMBER';
+    /**
+     * Active members holding the role; set on the workspace role list and role page only
+     */
+    memberCount?: number;
     /**
      * count of permissions
      */
@@ -1233,9 +1245,17 @@ export type RoleShortResponseDto = {
      */
     name: string;
     /**
+     * Description of role
+     */
+    description?: string;
+    /**
      * Representative for role type
      */
     type: 'SUPER_ADMIN' | 'ADMIN' | 'USER' | 'WORKSPACE_OWNER' | 'WORKSPACE_MEMBER';
+    /**
+     * Active members holding the role; set on the workspace role list and role page only
+     */
+    memberCount?: number;
 };
 
 export type UserUpdateMobileNumberRequestDto = {
@@ -2366,6 +2386,10 @@ export type SessionListResponseDto = {
      * Last time this session made an authenticated request
      */
     lastActiveAt?: string;
+    /**
+     * The session making this request (this device)
+     */
+    isCurrent: boolean;
 };
 
 export type SessionAdminListResponseDto = {
@@ -2431,11 +2455,11 @@ export type SessionAdminListResponseDto = {
      * Last time this session made an authenticated request
      */
     lastActiveAt?: string;
-    user: UserMetaResponseDto;
     /**
      * Whether this row is the session the requesting admin is currently using
      */
     isCurrent: boolean;
+    user: UserMetaResponseDto;
 };
 
 export type PasswordHistoryListResponseDto = {
@@ -7468,6 +7492,10 @@ export type CustomerTagGetResponseDto = {
     notifiesTeam: boolean;
     createdAt: string;
     updatedAt?: string;
+    /**
+     * Live customers carrying the tag; set on the workspace tag list only
+     */
+    customerCount?: number;
 };
 
 export type CustomerTagCreateRequestDto = {
@@ -9207,6 +9235,10 @@ export type ClientCredentialGetResponseDto = {
      * End date the credential expires
      */
     endDate?: string;
+    /**
+     * Last call made with the key, to within five minutes; empty when never used
+     */
+    lastUsedAt?: string | null;
 };
 
 export type ClientCredentialCreateResponseDto = {
@@ -52367,3 +52399,67 @@ export type RequestControllerApproveRequestV1Responses = {
 };
 
 export type RequestControllerApproveRequestV1Response = RequestControllerApproveRequestV1Responses[keyof RequestControllerApproveRequestV1Responses];
+
+export type RequestControllerRejectRequestV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID of the request to reject.
+         */
+        id: string;
+        workspaceId: string;
+    };
+    query?: never;
+    url: '/api/v1/{workspaceId}/requests/reject/{id}';
+};
+
+export type RequestControllerRejectRequestV1Errors = {
+    /**
+     * 401
+     */
+    401: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type RequestControllerRejectRequestV1Error = RequestControllerRejectRequestV1Errors[keyof RequestControllerRejectRequestV1Errors];
+
+export type RequestControllerRejectRequestV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type RequestControllerRejectRequestV1Response = RequestControllerRejectRequestV1Responses[keyof RequestControllerRejectRequestV1Responses];

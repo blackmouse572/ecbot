@@ -15,6 +15,7 @@ const mockCustomerTagService = {
     delete: jest.fn(),
     mapGet: jest.fn(),
     mapList: jest.fn(),
+    countCustomersByTags: jest.fn(),
 };
 
 const mockActivityService = {
@@ -49,6 +50,9 @@ describe('CustomerTagWorkspaceController', () => {
         mockCustomerTagService.mapList.mockImplementation((tags: any[]) =>
             tags.map(t => ({ ...t }))
         );
+        mockCustomerTagService.countCustomersByTags.mockResolvedValue(
+            new Map()
+        );
     });
 
     describe('GET /:workspace/customer-tags', () => {
@@ -66,6 +70,24 @@ describe('CustomerTagWorkspaceController', () => {
             ).toHaveBeenCalledWith('ws-1');
             expect(mockCustomerTagService.mapList).toHaveBeenCalledWith(tags);
             expect(result.data).toHaveLength(2);
+        });
+
+        it('says how many customers carry each tag', async () => {
+            const tags = [
+                tagEntity,
+                { ...tagEntity, id: 'tag-2', name: 'Hot lead' },
+            ];
+            mockCustomerTagService.findAllByWorkspace.mockResolvedValue(tags);
+            mockCustomerTagService.countCustomersByTags.mockResolvedValue(
+                new Map([['tag-1', 24]])
+            );
+
+            const result = await controller.list(workspace);
+
+            expect(
+                mockCustomerTagService.countCustomersByTags
+            ).toHaveBeenCalledWith(['tag-1', 'tag-2']);
+            expect(result.data.map(tag => tag.customerCount)).toEqual([24, 0]);
         });
     });
 

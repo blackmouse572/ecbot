@@ -30,6 +30,8 @@ describe('RoleWorkspaceController', () => {
         findAll: jest.fn(),
         getTotal: jest.fn(),
         mapList: jest.fn(),
+        mapGet: jest.fn(),
+        findOneById: jest.fn(),
         existByNameAndWorkspace: jest.fn(),
         createWithWorkspace: jest.fn(),
         update: jest.fn(),
@@ -40,6 +42,7 @@ describe('RoleWorkspaceController', () => {
     };
     const mockPaginationService = { totalPage: jest.fn().mockReturnValue(1) };
     const mockActivityService = { createByUserWithWorkspace: jest.fn() };
+    const mockWorkspaceMemberService = { countByRoles: jest.fn() };
 
     const workspace = { id: randomUUID() } as any;
     const user = { id: 'user-1', email: 'op@acme.test' } as any;
@@ -49,8 +52,10 @@ describe('RoleWorkspaceController', () => {
         controller = new RoleWorkspaceController(
             mockPaginationService as any,
             mockRoleService as any,
-            mockActivityService as any
+            mockActivityService as any,
+            mockWorkspaceMemberService as any
         );
+        mockWorkspaceMemberService.countByRoles.mockResolvedValue(new Map());
     });
 
     const validPermissions = [
@@ -77,8 +82,47 @@ describe('RoleWorkspaceController', () => {
                 expect.objectContaining({ workspace: workspace.id }),
                 expect.any(Object)
             );
-            expect(result.data).toBe(roles);
+            expect(result.data).toEqual([{ id: 'r1', memberCount: 0 }]);
             expect(result._pagination.total).toBe(1);
+        });
+
+        it('says how many members hold each role on the page', async () => {
+            const roles = [{ id: 'r1' }, { id: 'r2' }];
+            mockRoleService.findAll.mockResolvedValue(roles);
+            mockRoleService.getTotal.mockResolvedValue(2);
+            mockRoleService.mapList.mockReturnValue(roles);
+            mockWorkspaceMemberService.countByRoles.mockResolvedValue(
+                new Map([['r1', 3]])
+            );
+
+            const result = await controller.list(
+                workspace,
+                { _search: {}, _limit: 10, _offset: 0, _order: {} } as any,
+                {} as any
+            );
+
+            expect(
+                mockWorkspaceMemberService.countByRoles
+            ).toHaveBeenCalledWith(workspace.id, ['r1', 'r2']);
+            expect(result.data).toEqual([
+                { id: 'r1', memberCount: 3 },
+                { id: 'r2', memberCount: 0 },
+            ]);
+        });
+    });
+
+    describe('get', () => {
+        it('says how many members hold the role', async () => {
+            const role = { id: 'r1', workspace: { id: workspace.id } };
+            mockRoleService.findOneById.mockResolvedValue(role);
+            mockRoleService.mapGet.mockReturnValue({ id: 'r1' });
+            mockWorkspaceMemberService.countByRoles.mockResolvedValue(
+                new Map([['r1', 2]])
+            );
+
+            const result = await controller.get(workspace, 'r1');
+
+            expect(result.data).toEqual({ id: 'r1', memberCount: 2 });
         });
     });
 
