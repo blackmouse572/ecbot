@@ -17,6 +17,7 @@ import { type INavItem, NavItem, Shell } from "@repo/ui/layout";
 import { UserMenu } from "../user-menu";
 import { TopbarActions } from "../topbar-actions/topbar-actions";
 import { WorkspaceSwitcher } from "../workspace-switcher";
+import { PendingTeamBadge } from "./pending-team-badge";
 import { WorkspaceLoadFailed } from "./workspace-load-failed";
 import { WorkspaceNotFound } from "./workspace-not-found";
 import { WorkspaceSuspended } from "./workspace-suspended";
@@ -92,16 +93,8 @@ const useWorkspaceSettingsRoutes = (): INavItem[] => {
       {
         label: t("app.nav.members.header"),
         to: `${base}/${ROUTES.WorkspaceMember}`,
-        items: [
-          {
-            label: t("members.invitations.title"),
-            to: `${base}/${ROUTES.WorkspaceMember}/${ROUTES.Invitations}`,
-          },
-          {
-            label: t("members.joinRequests.title"),
-            to: `${base}/${ROUTES.WorkspaceMember}/${ROUTES.JoinRequests}`,
-          },
-        ],
+        // Invitations and join requests now sit on top of the Đội ngũ page.
+        badge: <PendingTeamBadge />,
       },
       {
         label: t("app.nav.roles.header"),

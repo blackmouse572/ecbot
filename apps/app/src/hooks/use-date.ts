@@ -121,6 +121,34 @@ export function useDate() {
     [i18n.language, t],
   );
 
+  /**
+   * A day with no time, inside a sentence ("gửi hôm qua, hết hạn 28 thg 12"):
+   * hôm nay, hôm qua, ngày mai, then the day and month (and the year when it
+   * is not this one).
+   */
+  const getDay = useCallback(
+    (date: DateValue) => {
+      const actualDate = parseCellDate(date);
+      if (!actualDate) return "-";
+
+      const now = new Date();
+      const days = differenceInCalendarDays(now, actualDate);
+      if (days === 0) return t("general.todayInline");
+      if (days === 1) return t("general.yesterdayInline");
+      if (days === -1) return t("general.tomorrowInline");
+
+      return format(
+        actualDate,
+        actualDate.getFullYear() === now.getFullYear() ? "d MMM" : "d MMM yyyy",
+        {
+          locale: languages.find((lang) => lang.code === i18n.language)
+            ?.date_locale,
+        },
+      );
+    },
+    [i18n.language, t],
+  );
+
   /** A date in a date-fns pattern ("EEE d/M", "HH:mm") in the app language. */
   const formatDate = useCallback(
     (date: Date, pattern: string) =>
@@ -133,6 +161,7 @@ export function useDate() {
 
   return {
     formatDate,
+    getDay,
     getFullDate,
     getShortDate,
     getRelativeDate,

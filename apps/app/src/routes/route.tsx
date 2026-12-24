@@ -32,22 +32,10 @@ const workspaceMemberChildren: RouteObject[] = [
       loadMembersList().then((res) => res.membersLoader(params)),
     lazy: loadMembersList,
   },
-  {
-    path: ROUTES.Invitations,
-    handle: {
-      breadcrumb: () => t("members.invitations.title"),
-    },
-    ErrorBoundary: ErrorBoundary,
-    lazy: () => import("./members/invitations"),
-  },
-  {
-    path: ROUTES.JoinRequests,
-    handle: {
-      breadcrumb: () => t("members.joinRequests.title"),
-    },
-    ErrorBoundary: ErrorBoundary,
-    lazy: () => import("./members/join-requests"),
-  },
+  // Old links (emails, bookmarks): invitations and join requests now sit on
+  // top of the Đội ngũ page.
+  { path: ROUTES.Invitations, element: <Navigate to=".." replace /> },
+  { path: ROUTES.JoinRequests, element: <Navigate to=".." replace /> },
   {
     path: ":id",
     ErrorBoundary: ErrorBoundary,

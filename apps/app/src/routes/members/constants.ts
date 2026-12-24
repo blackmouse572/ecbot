@@ -1,4 +1,3 @@
-import type { InvitationListResponseDto } from "@repo/client";
 import type { ParseKeys } from "i18next";
 
 /** Built-in role the API grants when an invitation carries no role. */
@@ -34,16 +33,3 @@ export const BUILT_IN_ROLE_LABELS: Record<
 };
 
 export const ROLE_OPTIONS_PER_PAGE = 100;
-
-type InvitationStatus = InvitationListResponseDto["status"];
-
-export const INVITATION_STATUS_COLOR: Record<
-  InvitationStatus,
-  "orange" | "green" | "grey" | "red"
-> = {
-  PENDING: "orange",
-  ACCEPTED: "green",
-  REVOKED: "grey",
-  DECLINED: "grey",
-  EXPIRED: "red",
-};

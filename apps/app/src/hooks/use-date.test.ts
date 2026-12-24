@@ -85,4 +85,29 @@ describe("useDate", () => {
       );
     });
   });
+
+  // "Lời mời · gửi hôm qua, hết hạn 28 thg 12": a day with no time, mid-sentence.
+  describe("getDay", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date(2026, 11, 7, 15, 0));
+      void i18n.changeLanguage("vi");
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+      void i18n.changeLanguage("en");
+    });
+
+    it.each([
+      [new Date(2026, 11, 7, 8, 0), "hôm nay"],
+      [new Date(2026, 11, 6, 21, 18), "hôm qua"],
+      [new Date(2026, 11, 8, 9, 0), "ngày mai"],
+      [new Date(2026, 11, 14, 9, 0), "14 thg 12"],
+      [new Date(2025, 9, 2, 8, 0), "2 thg 10 2025"],
+    ])("shows %s as %s", (date, expected) => {
+      const { result } = renderHook(() => useDate());
+
+      expect(result.current.getDay(date)).toBe(expected);
+    });
+  });
 });

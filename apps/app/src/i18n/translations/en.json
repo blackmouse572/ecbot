@@ -1948,7 +1948,8 @@
       "sent_one": "Sent {{count}} invite",
       "sent_other": "Sent {{count}} invites",
       "removeEmail": "Remove {{email}}",
-      "success": "Invitation sent to {{email}}."
+      "success": "Invitation sent to {{email}}.",
+      "short": "Invite"
     },
     "assignRole": {
       "title": "Assign Role to Member",
@@ -1962,34 +1963,22 @@
       "error": "Failed to assign role."
     },
     "invitations": {
-      "title": "Invitations",
-      "empty": "Invitations you send from the Members page wait here until they are accepted.",
-      "emptyTitle": "No pending invitations",
-      "noReadPermission": "You can't view invitations in this workspace. Ask the workspace owner.",
-      "defaultRole": "Sales (default)",
-      "status": {
-        "PENDING": "Pending",
-        "ACCEPTED": "Accepted",
-        "REVOKED": "Revoked",
-        "DECLINED": "Declined",
-        "EXPIRED": "Expired"
-      }
+      "defaultRole": "Sales (default)"
     },
     "joinRequests": {
-      "title": "Join requests",
-      "empty": "When someone asks to join your workspace, you can approve them here.",
       "approve": {
         "action": "Approve",
         "loading": "Approving request...",
         "success": "Request approved. Welcome aboard!"
-      },
-      "emptyTitle": "No pending join requests",
-      "noReadPermission": "You can't view join requests in this workspace. Ask the workspace owner."
+      }
     },
     "list": {
       "noRecordsTitle": "No members yet",
       "noRecordsMessage": "Invite your teammates to manage conversations and agents together.",
-      "lastActiveAt": "Last active"
+      "lastActiveAt": "Last active",
+      "you": "You",
+      "activeOn": "Active {{date}}",
+      "title": "Members"
     },
     "detail": {
       "changeRole": "Change role",
@@ -2010,6 +1999,25 @@
       "updateRole": {
         "loading": "Updating role…",
         "success": "Role updated."
+      }
+    },
+    "pending": {
+      "title": "Pending",
+      "badge": "Invitations and join requests waiting",
+      "invitation": "Invitation · sent {{sent}}, expires {{expires}}",
+      "invitationShort": "{{role}} · expires {{expires}}",
+      "joinRequest": "{{email}} · asked to join {{date}}",
+      "joinRequestShort": "Asked to join {{date}}",
+      "copyLink": "Copy invite link",
+      "linkCopied": "Invite link copied",
+      "revoke": "Cancel invitation",
+      "invitationActions": "Invitation options for {{email}}",
+      "reject": {
+        "action": "Decline",
+        "title": "Decline {{name}}'s request?",
+        "description": "{{name}} won't join this workspace. They can still ask again later.",
+        "loading": "Declining the request...",
+        "success": "Request declined"
       }
     }
   },
@@ -2501,6 +2509,9 @@
     "tomorrowAt": "Tomorrow {{time}}",
     "yesterdayAtInline": "yesterday at {{time}}",
     "tomorrowAtInline": "tomorrow at {{time}}",
+    "todayInline": "today",
+    "yesterdayInline": "yesterday",
+    "tomorrowInline": "tomorrow",
     "changePoints": "{{value}} pts",
     "changeVsLastWeek": "{{value}} vs last week",
     "changeVsPrevious": "{{value}} vs previous period",

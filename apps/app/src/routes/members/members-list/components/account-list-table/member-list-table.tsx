@@ -1,8 +1,11 @@
-import { IconUserPlus } from "@tabler/icons-react";
+import { IconPlus, IconUserPlus } from "@tabler/icons-react";
 import { _DataTable } from "@/components/table/data-table";
-import { useWorkspaceMembers } from "@/hooks/api";
+import { PHONE_QUERY } from "@/components/table/data-table/constants";
+import { hasListQuery } from "@/components/table/data-table/has-list-query";
+import { useMe, useWorkspaceMembers } from "@/hooks/api";
 import { useDataTable } from "@/hooks/use-data-table";
-import { Button, Container, Heading } from "@medusajs/ui";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { Badge, Button, Container, Heading } from "@medusajs/ui";
 import type { WorkspaceMemberListResponseDto } from "@repo/client";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
@@ -15,7 +18,11 @@ import {
   useMemberTableFilters,
   useMemberTableQuery,
 } from "./hooks";
+import { MemberCard } from "./member-card";
 import { MemberRowActions } from "./member-row-actions";
+
+/** A team this small reads at a glance: no search, no filter (Doop 10b). */
+const SMALL_TEAM = 10;
 
 const column = createColumnHelper<WorkspaceMemberListResponseDto>();
 
@@ -37,6 +44,8 @@ const useColumnsWithActions = () => {
 
 export const MemberListTable = () => {
   const { t } = useTranslation();
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const { user } = useMe();
   const [isInviteOpen, setInviteOpen] = useState(false);
   const { raw: urlParams, searchParams } = useMemberTableQuery();
   const {
@@ -61,28 +70,46 @@ export const MemberListTable = () => {
   if (isError) throw error;
 
   const title = t("app.nav.members.header");
+  // Keep them while a filter is on (the role page links here with ?role=),
+  // or its chip could not be cleared.
+  const showQuery = (total ?? 0) > SMALL_TEAM || hasListQuery(urlParams);
 
   return (
     <Container className="divide-y p-0">
-      <div className="flex items-center justify-between px-6 py-4">
-        <Heading level="h2">{title}</Heading>
-        <div className="flex items-center justify-center gap-x-2">
-          <Button size="small" onClick={() => setInviteOpen(true)}>
-            {t("members.inviteMember.action")}
-          </Button>
-        </div>
+      <div className="flex items-center justify-between px-6 py-4 max-sm:px-4">
+        {/* Phones: the top bar already says Đội ngũ, so the card names who is in it. */}
+        <Heading level="h2" className="flex items-center gap-x-2">
+          {isPhone ? t("members.list.title") : title}
+          {isPhone && !!total && (
+            <Badge size="2xsmall" rounded="full">
+              {total}
+            </Badge>
+          )}
+        </Heading>
+        <Button size="small" onClick={() => setInviteOpen(true)}>
+          {isPhone && <IconPlus size={15} />}
+          {isPhone
+            ? t("members.inviteMember.short")
+            : t("members.inviteMember.action")}
+        </Button>
       </div>
       <_DataTable
         table={dataTable.table}
         columns={memberColumns}
         count={total}
         pageSize={MEMBERS_PAGE_SIZE}
-        filters={tableFilters}
-        search
+        filters={showQuery ? tableFilters : undefined}
+        search={showQuery}
         pagination
         isLoading={isLoading}
         queryObject={urlParams}
         navigateTo={(row) => `${row.original.id}`}
+        renderCard={(row) => (
+          <MemberCard
+            member={row.original}
+            isSelf={row.original.user.id === user?.id}
+          />
+        )}
         noRecords={{
           title: t("members.list.noRecordsTitle"),
           message: t("members.list.noRecordsMessage"),

@@ -1,4 +1,5 @@
 import { headerLabel } from "@/components/table/columns";
+import { useMe } from "@/hooks/api";
 import { useDate } from "@/hooks/use-date";
 import type { WorkspaceMemberListResponseDto } from "@repo/client";
 import { createColumnHelper } from "@tanstack/react-table";
@@ -12,13 +13,20 @@ const column = createColumnHelper<WorkspaceMemberListResponseDto>();
 export const useMemberColumns = () => {
   const { t } = useTranslation();
   const date = useDate();
+  const { user } = useMe();
+  const selfId = user?.id;
 
   const columns = useMemo(
     () => [
       column.display({
         id: "name",
         header: () => headerLabel(t("fields.name")),
-        cell: ({ row }) => <MembersNameCell member={row.original} />,
+        cell: ({ row }) => (
+          <MembersNameCell
+            member={row.original}
+            isSelf={row.original.user.id === selfId}
+          />
+        ),
       }),
       column.display({
         id: "role",
@@ -37,7 +45,7 @@ export const useMemberColumns = () => {
         ),
       }),
     ],
-    [date, t],
+    [date, selfId, t],
   );
 
   return columns;

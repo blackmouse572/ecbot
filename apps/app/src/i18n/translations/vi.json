@@ -1980,7 +1980,8 @@
       "send_one": "Gửi {{count}} lời mời",
       "send_other": "Gửi {{count}} lời mời",
       "sent_one": "Đã gửi {{count}} lời mời",
-      "sent_other": "Đã gửi {{count}} lời mời"
+      "sent_other": "Đã gửi {{count}} lời mời",
+      "short": "Mời"
     },
     "assignRole": {
       "title": "Gán vai trò cho thành viên",
@@ -1994,34 +1995,22 @@
       "error": "Không thể gán vai trò."
     },
     "invitations": {
-      "title": "Lời mời",
-      "empty": "Lời mời bạn gửi từ trang Thành viên sẽ nằm ở đây cho tới khi được chấp nhận.",
-      "emptyTitle": "Không có lời mời đang chờ",
-      "noReadPermission": "Bạn không thể xem lời mời trong workspace này. Hãy nhờ chủ workspace.",
-      "defaultRole": "Bán hàng (mặc định)",
-      "status": {
-        "PENDING": "Đang chờ",
-        "ACCEPTED": "Đã chấp nhận",
-        "REVOKED": "Đã hủy",
-        "DECLINED": "Đã từ chối",
-        "EXPIRED": "Hết hạn"
-      }
+      "defaultRole": "Bán hàng (mặc định)"
     },
     "joinRequests": {
-      "title": "Yêu cầu tham gia",
-      "empty": "Khi có người xin tham gia workspace, bạn có thể duyệt họ tại đây.",
       "approve": {
         "action": "Phê duyệt",
         "loading": "Đang phê duyệt yêu cầu...",
         "success": "Đã phê duyệt yêu cầu. Chào mừng thành viên mới!"
-      },
-      "emptyTitle": "Không có yêu cầu tham gia đang chờ",
-      "noReadPermission": "Bạn không thể xem yêu cầu tham gia trong workspace này. Hãy nhờ chủ workspace."
+      }
     },
     "list": {
       "noRecordsTitle": "Chưa có thành viên nào",
       "noRecordsMessage": "Mời đồng nghiệp để cùng quản lý hội thoại và agent.",
-      "lastActiveAt": "Lần hoạt động cuối"
+      "lastActiveAt": "Hoạt động gần nhất",
+      "you": "Bạn",
+      "activeOn": "Hoạt động {{date}}",
+      "title": "Thành viên"
     },
     "detail": {
       "changeRole": "Đổi vai trò",
@@ -2042,6 +2031,25 @@
       "updateRole": {
         "loading": "Đang cập nhật vai trò…",
         "success": "Đã cập nhật vai trò."
+      }
+    },
+    "pending": {
+      "title": "Đang chờ",
+      "badge": "Lời mời và yêu cầu tham gia đang chờ",
+      "invitation": "Lời mời · gửi {{sent}}, hết hạn {{expires}}",
+      "invitationShort": "{{role}} · hết hạn {{expires}}",
+      "joinRequest": "{{email}} · xin tham gia {{date}}",
+      "joinRequestShort": "Xin tham gia {{date}}",
+      "copyLink": "Sao chép link mời",
+      "linkCopied": "Đã sao chép link mời",
+      "revoke": "Hủy lời mời",
+      "invitationActions": "Tùy chọn lời mời cho {{email}}",
+      "reject": {
+        "action": "Từ chối",
+        "title": "Từ chối yêu cầu của {{name}}?",
+        "description": "{{name}} sẽ không vào workspace này. Họ vẫn có thể xin lại sau.",
+        "loading": "Đang từ chối yêu cầu...",
+        "success": "Đã từ chối yêu cầu"
       }
     }
   },
@@ -2504,6 +2512,9 @@
     "tomorrowAt": "Mai {{time}}",
     "yesterdayAtInline": "{{time}} hôm qua",
     "tomorrowAtInline": "{{time}} mai",
+    "todayInline": "hôm nay",
+    "yesterdayInline": "hôm qua",
+    "tomorrowInline": "ngày mai",
     "changePoints": "{{value}} điểm",
     "changeVsLastWeek": "{{value}} so với tuần trước",
     "changeVsPrevious": "{{value}} so với kỳ trước",
