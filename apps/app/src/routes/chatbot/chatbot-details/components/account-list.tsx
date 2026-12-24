@@ -85,7 +85,7 @@ const LinkedAccountRow = ({
   const failingLine = failing && (
     <Text size="xsmall" className="text-ui-tag-orange-text">
       {t("chatbot.details.channels.failingSince", {
-        time: getShortDate(account.sendFailingSince),
+        time: getShortDate(account.sendFailingSince, { inSentence: true }),
       })}
     </Text>
   );

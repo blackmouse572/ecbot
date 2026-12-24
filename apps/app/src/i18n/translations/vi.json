@@ -1019,10 +1019,10 @@
         "failing": {
           "label": "Gửi lỗi",
           "title": "Đang gửi lỗi",
-          "description": "Tin trả lời trên kênh này liên tục gửi thất bại, khách đang không nhận được câu trả lời. Nếu kênh vừa đổi mật khẩu hoặc bị gỡ quyền, hãy kết nối lại. Trạng thái tự hết khi một tin gửi thành công.",
+          "description": "Khách đang không nhận được câu trả lời trên kênh này. Nếu kênh vừa đổi mật khẩu hoặc bị gỡ quyền, hãy kết nối lại. Cảnh báo tự tắt khi có một tin gửi thành công.",
           "action": "Kết nối lại",
           "websiteWidget": {
-            "description": "Tin trả lời trên kênh này liên tục gửi thất bại, khách đang không nhận được câu trả lời. Trạng thái tự hết khi một tin gửi thành công."
+            "description": "Khách đang không nhận được câu trả lời trên kênh này. Cảnh báo tự tắt khi có một tin gửi thành công."
           },
           "api": {
             "description": "Ecbot không gửi được câu trả lời tới callback URL (lỗi gần nhất: HTTP {{code}} lúc {{time}}). Khách chưa nhận được trả lời. Kiểm tra URL và server của bạn. Cảnh báo tự tắt khi có một câu trả lời gửi thành công.",
@@ -1031,7 +1031,7 @@
           },
           "since": "Gửi lỗi từ {{time}}",
           "kakao": {
-            "description": "Tin trả lời trên kênh này liên tục gửi thất bại, khách đang không nhận được câu trả lời. Kiểm tra Skill URL và bước bật Callback trong Open Builder ở trang này. Trạng thái tự hết khi một tin gửi thành công."
+            "description": "Khách đang không nhận được câu trả lời trên kênh này. Kiểm tra Skill URL và bước bật Callback trong Open Builder ở trang này. Cảnh báo tự tắt khi có một tin gửi thành công."
           }
         },
         "paused": {
@@ -1152,8 +1152,11 @@
         "saved": "Đã đổi kênh.",
         "failed": "Chưa đổi được kênh. Vui lòng thử lại."
       },
-      "repliesToggle": "Đang hoạt động",
-      "repliesToggleFailed": "Chưa đổi được trạng thái kênh. Vui lòng thử lại."
+      "repliesToggle": "Agent trả lời",
+      "repliesToggleFailed": "Chưa đổi được trạng thái kênh. Vui lòng thử lại.",
+      "connectedSince": "Kết nối từ {{date}}",
+      "viewConversations": "Xem hội thoại",
+      "openAgent": "Mở agent"
     },
     "imports": {
       "title": "Nhập danh sách tài khoản",
@@ -1685,11 +1688,6 @@
       "accountLinkFailed": "Liên kết tài khoản thất bại",
       "generalKnowledgeSaved": "Đã lưu kiến thức chung",
       "generalKnowledgeSaveFailed": "Lưu kiến thức chung thất bại",
-      "summary": {
-        "title": "Tổng quan",
-        "behaviorSection": "Hành vi",
-        "aiModelSection": "Mô hình AI"
-      },
       "linkedAccountsDescription": "Quản lý các tài khoản đã liên kết",
       "account": {
         "active": "Hoạt động"
@@ -2471,6 +2469,8 @@
     "typeToConfirm": "Nhập {val} để xác nhận:",
     "yesterdayAt": "Hôm qua {{time}}",
     "tomorrowAt": "Mai {{time}}",
+    "yesterdayAtInline": "{{time}} hôm qua",
+    "tomorrowAtInline": "{{time}} mai",
     "changePoints": "{{value}} điểm",
     "changeVsLastWeek": "{{value}} so với tuần trước",
     "changeVsPrevious": "{{value}} so với kỳ trước",
@@ -2990,13 +2990,11 @@
         },
         "tags": {
           "title": "Nhãn",
-          "empty": "Chưa có nhãn",
           "add": "Thêm nhãn",
           "searchPlaceholder": "Tìm nhãn…",
           "noResults": "Không tìm thấy nhãn",
           "create": "Tạo nhãn \"{{query}}\"",
           "remove": "Xóa",
-          "emptyHint": "Chọn nhãn bên dưới để phân nhóm khách hàng này.",
           "failed": "Không lưu được nhãn. Thử lại sau nhé."
         },
         "actions": {
@@ -3124,8 +3122,7 @@
         "open": "Thông tin khách",
         "facts": {
           "title": "Ghi nhớ",
-          "empty": "Chưa có điều thú vị nào về khách",
-          "emptyHint": "Agent sẽ ghi lại những điều đáng nhớ khi khách chia sẻ: sở thích, dị ứng, đi cùng ai, dịp đặc biệt.",
+          "emptyHint": "Agent sẽ ghi lại khi khách kể sở thích, dị ứng, dịp đặc biệt.",
           "loadFailed": "Không tải được ghi nhớ.",
           "kind": {
             "ALLERGY_DIET": "Dị ứng, ăn kiêng",
@@ -3318,11 +3315,10 @@
       "openConversation": "Trò chuyện",
       "profileSummary": "Tóm tắt từ AI",
       "stats": {
-        "spent": "Đã chi",
+        "purchases": "Mua hàng",
+        "notBought": "Chưa mua",
+        "boughtHint_other": "{{count}} đơn, gần nhất {{date}}",
         "lastActive": "Nhắn gần nhất",
-        "spentHint_other": "{{count}} đơn đã xác nhận",
-        "lastOrder": "Mua gần nhất",
-        "noOrders": "Chưa có đơn",
         "windowOpen": "Còn nhắn miễn phí {{time}}",
         "windowClosed": "Hết hạn nhắn miễn phí",
         "consent": "Nhận ưu đãi",
@@ -3349,10 +3345,8 @@
       },
       "activity": {
         "title": "Hoạt động",
+        "count_other": "{{count}} hoạt động",
         "filters": {
-          "all": "Tất cả",
-          "message": "Tin nhắn",
-          "order": "Đơn hàng",
           "marketing": "Tiếp thị"
         },
         "firstMessage": "Tin nhắn đầu tiên",

@@ -9,8 +9,7 @@ import { isTempId, rowKey } from "@/libs/optimistic";
 import { useAbility } from "@repo/auth";
 import { Plus } from "@medusajs/icons";
 import { Heading, IconButton, Text, toast, usePrompt } from "@medusajs/ui";
-import { NoRecords, Skeleton } from "@repo/ui/common-components";
-import { IconBrain } from "@tabler/icons-react";
+import { Skeleton } from "@repo/ui/common-components";
 import { AnimatePresence } from "motion/react";
 import { useMemo, useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
@@ -122,12 +121,10 @@ export const FactsSection: FC<Props> = ({
           </button>
         </div>
       ) : sorted.length === 0 ? (
-        <NoRecords
-          size="small"
-          title={t(`${KEY}.empty`)}
-          message={t(`${KEY}.emptyHint`)}
-          icon={<IconBrain />}
-        />
+        // One line: what lands here, not a full empty state.
+        <Text size="small" className="text-ui-fg-muted">
+          {t(`${KEY}.emptyHint`)}
+        </Text>
       ) : (
         <ul className="bg-ui-bg-base shadow-borders-base divide-ui-border-base divide-y overflow-hidden rounded-lg">
           <AnimatePresence initial={false}>

@@ -6,9 +6,10 @@ import {
 import { useConversations } from "@/hooks/api/conversations";
 import { useCustomerMarketing } from "@/hooks/api/customer-marketing";
 import { useCustomerOrderSummary, useOrders } from "@/hooks/api/orders";
+import { useDate } from "@/hooks/use-date";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ORDER_DEFAULT_CURRENCY } from "@/routes/orders/constants";
-import { formatMoney, itemsSummary } from "@/routes/orders/utils";
+import { formatMoney } from "@/routes/orders/utils";
 import { StatusBadge } from "@medusajs/ui";
 import { useAbility } from "@repo/auth";
 import type { FC } from "react";
@@ -17,12 +18,17 @@ import { StatTile } from "./stat-tile";
 
 const KEY = "customers.detail.stats";
 
-/** What the customer spent, when they last bought and wrote, and whether offers may go out. */
+/**
+ * What the customer bought (total, how many, when last), when they last
+ * wrote, and whether offers may go out: three tiles in a row, one card of
+ * three on a phone (Doop 04b, 04c).
+ */
 export const CustomerStats: FC<{ customerId: string }> = ({ customerId }) => {
   const { t, i18n } = useTranslation();
   const ability = useAbility();
   const { workspaceSlug } = useWorkspaceParams();
   const formatDate = useMarketingDate();
+  const { formatDate: formatDay } = useDate();
   const toText = useMarketingEventText();
   const windowLeft = useFreeWindowLeft();
   const canReadOrders = ability.can("read", "ORDER");
@@ -70,34 +76,31 @@ export const CustomerStats: FC<{ customerId: string }> = ({ customerId }) => {
   const consentEvent = marketing?.permissionEvent;
   const consentReason = consentEvent ? toText(consentEvent).reason : null;
 
+  const bought = summary?.confirmedOrders ?? 0;
+
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <div className="shadow-elevation-card-rest bg-ui-bg-base flex divide-x overflow-hidden rounded-lg sm:gap-3 sm:divide-x-0 sm:overflow-visible sm:bg-transparent sm:shadow-none">
       {canReadOrders && (
-        <>
-          <StatTile
-            label={t(`${KEY}.spent`)}
-            value={formatMoney(
-              summary?.totalSpent ?? 0,
-              ORDER_DEFAULT_CURRENCY,
-              i18n.language,
-            )}
-            hint={t(`${KEY}.spentHint`, {
-              count: summary?.confirmedOrders ?? 0,
-            })}
-          />
-          <StatTile
-            label={t(`${KEY}.lastOrder`)}
-            value={
-              lastOrder
-                ? new Intl.DateTimeFormat(i18n.language, {
-                    day: "numeric",
-                    month: "numeric",
-                  }).format(new Date(lastOrder.orderedAt))
-                : "–"
-            }
-            hint={lastOrder ? itemsSummary(lastOrder) : t(`${KEY}.noOrders`)}
-          />
-        </>
+        <StatTile
+          label={t(`${KEY}.purchases`)}
+          value={
+            bought > 0
+              ? formatMoney(
+                  summary?.totalSpent ?? 0,
+                  ORDER_DEFAULT_CURRENCY,
+                  i18n.language,
+                )
+              : t(`${KEY}.notBought`)
+          }
+          hint={
+            bought > 0 &&
+            lastOrder &&
+            t(`${KEY}.boughtHint`, {
+              count: bought,
+              date: formatDay(new Date(lastOrder.orderedAt), "dd/MM"),
+            })
+          }
+        />
       )}
       <StatTile
         label={t(`${KEY}.lastActive`)}

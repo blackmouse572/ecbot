@@ -2,6 +2,12 @@ import "@/i18n";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+const orders = vi.hoisted(() => ({
+  canRead: false,
+  summary: undefined as Record<string, number> | undefined,
+  list: [] as Record<string, unknown>[],
+}));
+
 const marketing = vi.hoisted(() => ({
   value: {
     permission: "GRANTED",
@@ -11,13 +17,15 @@ const marketing = vi.hoisted(() => ({
   } as Record<string, unknown>,
 }));
 
-vi.mock("@repo/auth", () => ({ useAbility: () => ({ can: () => false }) }));
+vi.mock("@repo/auth", () => ({
+  useAbility: () => ({ can: () => orders.canRead }),
+}));
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "acme" }),
 }));
 vi.mock("@/hooks/api/orders", () => ({
-  useCustomerOrderSummary: () => ({ summary: undefined }),
-  useOrders: () => ({ orders: [] }),
+  useCustomerOrderSummary: () => ({ summary: orders.summary }),
+  useOrders: () => ({ orders: orders.list }),
 }));
 vi.mock("@/hooks/api/conversations", () => ({
   useConversations: () => ({ conversations: [] }),
@@ -45,5 +53,31 @@ describe("CustomerStats", () => {
     render(<CustomerStats customerId="c1" />);
 
     expect(screen.getByText("Agreed")).toBeInTheDocument();
+  });
+
+  it("sums what they bought in one tile: the total, how many and when last", () => {
+    orders.canRead = true;
+    orders.summary = { totalSpent: 1200000, confirmedOrders: 1 };
+    orders.list = [
+      { status: "CONFIRMED", orderedAt: "2026-12-02T05:00:00.000Z" },
+      { status: "PENDING", orderedAt: "2026-12-20T05:00:00.000Z" },
+    ];
+    render(<CustomerStats customerId="c1" />);
+
+    expect(screen.getByText("Purchases")).toBeInTheDocument();
+    expect(screen.getByText(/1,200,000/)).toBeInTheDocument();
+    expect(screen.getByText("1 order, latest 02/12")).toBeInTheDocument();
+    expect(screen.queryByText("Spent")).not.toBeInTheDocument();
+    expect(screen.queryByText("Last order")).not.toBeInTheDocument();
+  });
+
+  it("says plainly when they have not bought yet", () => {
+    orders.canRead = true;
+    orders.summary = { totalSpent: 0, confirmedOrders: 0 };
+    orders.list = [];
+    render(<CustomerStats customerId="c1" />);
+
+    expect(screen.getByText("Not bought yet")).toBeInTheDocument();
+    expect(screen.queryByText(/₫|VND/)).not.toBeInTheDocument();
   });
 });

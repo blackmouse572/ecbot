@@ -1,6 +1,6 @@
 import { useUnLinkAccount } from "@/hooks/api";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
-import { Link as LinkIcon, Trash } from "@medusajs/icons";
+import { ChatBubbleLeftRight, Link as LinkIcon, Trash } from "@medusajs/icons";
 import { toast, usePrompt } from "@medusajs/ui";
 import type { AccountListResponseDto } from "@repo/client";
 import { ActionMenu } from "@repo/ui/common-components";
@@ -8,9 +8,12 @@ import { useTranslation } from "react-i18next";
 
 export const AccountActions = ({
   item,
+  conversationsTo,
   onUnlinked,
 }: {
   item: Pick<AccountListResponseDto, "id" | "link">;
+  /** Adds "View conversations" first, e.g. on a phone where the page has no room for its button. */
+  conversationsTo?: string;
   /** Runs after a successful unlink, e.g. to leave the deleted channel's page. */
   onUnlinked?: () => void;
 }) => {
@@ -45,6 +48,15 @@ export const AccountActions = ({
       groups={[
         {
           actions: [
+            ...(conversationsTo
+              ? [
+                  {
+                    icon: <ChatBubbleLeftRight />,
+                    label: t("accounts.details.viewConversations"),
+                    to: conversationsTo,
+                  },
+                ]
+              : []),
             {
               icon: <LinkIcon />,
               label: t("accounts.list.action.viewProfile"),

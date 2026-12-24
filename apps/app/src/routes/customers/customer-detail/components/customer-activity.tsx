@@ -7,10 +7,7 @@ import { useAbility } from "@repo/auth";
 import { useMemo, useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
 import { buildActivity } from "../build-activity";
-import {
-  CUSTOMER_ACTIVITY_FILTERS,
-  CUSTOMER_ACTIVITY_PAGE,
-} from "../constants";
+import { CUSTOMER_ACTIVITY_PAGE } from "../constants";
 import type { CustomerActivityFilter } from "../types";
 import { ActivityRow } from "./activity-row";
 
@@ -18,7 +15,8 @@ const KEY = "customers.detail.activity";
 
 /**
  * Everything that happened with the customer, newest first, in one list.
- * `only` pins one kind, for a tab, and drops the filter buttons.
+ * The page's tabs split messages, purchases and marketing, so the list has
+ * no filter of its own; `only` pins one kind, for a tab.
  */
 export const CustomerActivity: FC<{
   customerId: string;
@@ -27,8 +25,7 @@ export const CustomerActivity: FC<{
   const { t } = useTranslation();
   const ability = useAbility();
   const { workspaceSlug } = useWorkspaceParams();
-  const [picked, setFilter] = useState<CustomerActivityFilter>("all");
-  const filter = only ?? picked;
+  const filter = only ?? "all";
   const [shown, setShown] = useState(CUSTOMER_ACTIVITY_PAGE);
 
   const canReadOrders = ability.can("read", "ORDER");
@@ -54,33 +51,17 @@ export const CustomerActivity: FC<{
       ),
     [conversations, orders, events, filter, canReadOrders],
   );
-  const filters = CUSTOMER_ACTIVITY_FILTERS.filter(
-    (value) => value !== "order" || canReadOrders,
-  );
 
   return (
     <Container className="flex flex-col gap-y-4 px-6 py-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2">
         <Heading level="h2">
           {only ? t(`${KEY}.filters.${only}`) : t(`${KEY}.title`)}
         </Heading>
-        {!only && (
-          <div className="flex flex-wrap gap-1">
-            {filters.map((value) => (
-              <Button
-                key={value}
-                size="small"
-                variant={filter === value ? "secondary" : "transparent"}
-                aria-pressed={filter === value}
-                onClick={() => {
-                  setFilter(value);
-                  setShown(CUSTOMER_ACTIVITY_PAGE);
-                }}
-              >
-                {t(`${KEY}.filters.${value}`)}
-              </Button>
-            ))}
-          </div>
+        {items.length > 0 && (
+          <Text size="small" className="text-ui-fg-muted tabular-nums">
+            {t(`${KEY}.count`, { count: items.length })}
+          </Text>
         )}
       </div>
 

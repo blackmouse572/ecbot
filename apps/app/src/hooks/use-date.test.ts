@@ -55,5 +55,19 @@ describe("useDate", () => {
 
       expect(result.current.getShortDate(null)).toBe("-");
     });
+
+    // Inside a sentence ("Gửi lỗi từ …") the day word follows the time and
+    // starts lower case.
+    it.each([
+      [new Date(2026, 11, 6, 20, 30), "20:30 hôm qua"],
+      [new Date(2026, 11, 8, 9, 0), "09:00 mai"],
+      [new Date(2026, 11, 7, 13, 42), "13:42"],
+    ])("shows %s inside a sentence as %s", (date, expected) => {
+      const { result } = renderHook(() => useDate());
+
+      expect(result.current.getShortDate(date, { inSentence: true })).toBe(
+        expected,
+      );
+    });
   });
 });

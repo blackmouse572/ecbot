@@ -165,6 +165,7 @@ describe("CustomerDetail", () => {
       id: "c-1",
       name: "Võ Thanh Tâm",
       phone: "0908 412 118",
+      language: "vi",
       createdAt: "2026-11-02T00:00:00Z",
       profileSummary: "Da dầu, đang hỏi giá kem chống nắng.",
       mergedIntoCustomerId: null,
@@ -242,6 +243,7 @@ describe("CustomerDetail", () => {
       screen.getByText("Da dầu, đang hỏi giá kem chống nắng."),
     ).toBeInTheDocument();
     expect(screen.getByText("0908 412 118")).toBeInTheDocument();
+    expect(screen.getByText("Vietnamese")).toBeInTheDocument();
     expect(screen.queryByText("edit drawer")).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole("button", { name: "Edit" }));
