@@ -177,8 +177,9 @@ describe("vi glossary", () => {
     ["Hủy, not Huỷ", /huỷ/i],
     ["Xóa, not Xoá", /xoá/i],
     ["Tỷ lệ, not Tỉ lệ", /tỉ lệ/i],
-    ["Kết nối kênh, not Liên kết kênh", /^Liên kết kênh/],
-    ["Kết nối kênh, not Liên kết tài khoản", /^Liên kết tài khoản/],
+    // Anywhere in a sentence; "Hủy liên kết" stays for unlinking.
+    ["Kết nối kênh, not Liên kết kênh", /(?<!hủy )liên kết kênh/i],
+    ["Kết nối kênh, not Liên kết tài khoản", /(?<!hủy )liên kết tài khoản/i],
     ["Tùy, not Tuỳ", /tuỳ/i],
     ["Khỏe, not Khoẻ", /khoẻ/i],
     ["Khóa, not Khoá", /khoá/i],

@@ -189,8 +189,6 @@ export class RequestService {
 
         request.status = REQUEST_STATUS.REJECTED;
         request.processedBy = owner;
-        await this.requestRepository
-            .getEntityManager()
-            .persistAndFlush(request);
+        await this.requestRepository.save(request);
     }
 }

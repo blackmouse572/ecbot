@@ -9,12 +9,11 @@ import { WorkspaceEntity } from '../../../src/modules/workspace/repository/entit
 describe('RequestService', () => {
     let service: RequestService;
 
-    const mockEm = { persistAndFlush: jest.fn() };
     const mockRepo = {
         find: jest.fn(),
         findOne: jest.fn(),
         count: jest.fn(),
-        getEntityManager: () => mockEm,
+        save: jest.fn(),
     };
     const mockUserService = { findOneById: jest.fn() };
     const mockWorkspaceRequestService = {};
@@ -106,7 +105,7 @@ describe('RequestService', () => {
             await expect(
                 service.reject('req-1', workspace, owner)
             ).rejects.toThrow('requests.workspace.isNotInPending');
-            expect(mockEm.persistAndFlush).not.toHaveBeenCalled();
+            expect(mockRepo.save).not.toHaveBeenCalled();
         });
 
         it('marks a pending request rejected by the owner', async () => {
@@ -119,7 +118,7 @@ describe('RequestService', () => {
                 status: REQUEST_STATUS.REJECTED,
                 processedBy: owner,
             });
-            expect(mockEm.persistAndFlush).toHaveBeenCalledWith(request);
+            expect(mockRepo.save).toHaveBeenCalledWith(request);
         });
     });
 

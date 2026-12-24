@@ -32,7 +32,31 @@ describe("summarizePermissions", () => {
       ])?.level,
     ).toBe("full");
     expect(
-      knowledge([{ subject: "KNOWLEDGE_BASE", action: ["read"] }])?.level,
+      knowledge([
+        { subject: "KNOWLEDGE_BASE", action: ["read"] },
+        { subject: "RAG", action: ["read"] },
+      ])?.level,
     ).toBe("view");
+  });
+
+  // The old form set the two apart; manage on one must not lift the area.
+  it("reads an old role that set the knowledge parts apart as custom", () => {
+    const knowledge = (permissions: object[]) =>
+      summarizePermissions(permissions as never).find(
+        (a) => a.key === "knowledge",
+      );
+
+    expect(
+      knowledge([
+        { subject: "KNOWLEDGE_BASE", action: ["read"] },
+        { subject: "RAG", action: ["manage"] },
+      ]),
+    ).toMatchObject({ level: "custom", actions: ["read", "manage"] });
+    expect(
+      knowledge([{ subject: "KNOWLEDGE_BASE", action: ["read"] }])?.level,
+    ).toBe("custom");
+    expect(knowledge([{ subject: "RAG", action: ["manage"] }])?.level).toBe(
+      "custom",
+    );
   });
 });
