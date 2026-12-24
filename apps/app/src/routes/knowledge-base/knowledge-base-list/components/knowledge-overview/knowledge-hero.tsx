@@ -1,6 +1,6 @@
 import { Dither } from "@/components/common/dither/dither";
 import { KB_STATUS_CONFIG } from "@/routes/knowledge-base/constants";
-import { Heading, Text, clx } from "@medusajs/ui";
+import { Heading, Skeleton, Text, clx } from "@medusajs/ui";
 import {
   IconFileText,
   IconLink,
@@ -15,6 +15,8 @@ import type { KnowledgeCounts } from "./use-knowledge-counts";
 type Props = {
   knowledgeBaseId: string;
   counts: KnowledgeCounts;
+  /** The counts are on their way: zeros that don't mean empty yet. */
+  isLoading?: boolean;
 };
 
 /** One tile per item type; each opens the add form on that type. */
@@ -45,7 +47,11 @@ const TILES = [
  * The Kiến thức header, like Hôm nay's (Doop 08a): how many items the agent
  * has learned, a bar of where the rest are, and a tile per type to add more.
  */
-export const KnowledgeHero: FC<Props> = ({ knowledgeBaseId, counts }) => {
+export const KnowledgeHero: FC<Props> = ({
+  knowledgeBaseId,
+  counts,
+  isLoading,
+}) => {
   const { t } = useTranslation();
   const { total, done, processing, failed } = counts;
   const waiting = Math.max(total - done - processing - failed, 0);
@@ -68,23 +74,32 @@ export const KnowledgeHero: FC<Props> = ({ knowledgeBaseId, counts }) => {
     <section className="bg-ui-bg-base shadow-elevation-card-rest relative isolate flex flex-col rounded-lg px-6 py-5 max-sm:px-4">
       <Dither tone="blue" rx={300} ry={120} className="max-sm:hidden" />
       <Dither tone="blue" rx={110} ry={44} className="sm:hidden" />
-      <Text size="xsmall" className="text-ui-fg-subtle">
-        {t("knowledgeBase.overview.eyebrow", { count: total })}
-      </Text>
-      <Heading
-        level="h1"
-        className="mt-1.5 text-xl font-semibold tracking-tight sm:text-2xl"
-      >
-        {total > 0
-          ? t("knowledgeBase.overview.learned", { done, total })
-          : t("knowledgeBase.list.emptyTitle")}
-      </Heading>
-      {(total === 0 || summary.length > 0) && (
-        <Text size="small" className="text-ui-fg-subtle mt-0.5">
-          {total === 0 ? t("knowledgeBase.list.empty") : summary.join(" ")}
-        </Text>
+      {isLoading ? (
+        <div className="flex flex-col gap-y-2.5 py-0.5">
+          <Skeleton className="h-3 w-32" />
+          <Skeleton className="h-7 w-72 max-w-full" />
+        </div>
+      ) : (
+        <>
+          <Text size="xsmall" className="text-ui-fg-subtle">
+            {t("knowledgeBase.overview.eyebrow", { count: total })}
+          </Text>
+          <Heading
+            level="h1"
+            className="mt-1.5 text-xl font-semibold tracking-tight sm:text-2xl"
+          >
+            {total > 0
+              ? t("knowledgeBase.overview.learned", { done, total })
+              : t("knowledgeBase.list.emptyTitle")}
+          </Heading>
+          {(total === 0 || summary.length > 0) && (
+            <Text size="small" className="text-ui-fg-subtle mt-0.5">
+              {total === 0 ? t("knowledgeBase.list.empty") : summary.join(" ")}
+            </Text>
+          )}
+        </>
       )}
-      {total > 0 && (
+      {!isLoading && total > 0 && (
         <>
           <div className="mt-3.5 flex h-2 max-w-[420px] gap-0.5 overflow-hidden rounded">
             {shown.map((part) => (

@@ -38,11 +38,14 @@ export const AccountCardAgent: FC<Props> = ({ accountId, chatbot }) => {
         <PlusMini />
         {t("accounts.details.noChatbot.drawerTitle")}
       </Button>
-      <AgentLinkDrawer
-        isOpen={picking}
-        onClose={() => setPicking(false)}
-        accountId={accountId}
-      />
+      {/* Mounted on demand: it loads the agent list, once per card. */}
+      {picking && (
+        <AgentLinkDrawer
+          isOpen
+          onClose={() => setPicking(false)}
+          accountId={accountId}
+        />
+      )}
     </>
   );
 };

@@ -16,6 +16,8 @@ export const ACTIVITY_SUBJECTS: Record<string, string[]> = {
   SKILL: ["SKILL"],
   ACCOUNT: ["ACCOUNT"],
   MEMBER: ["MEMBER", "INVITATION", "ROLE"],
+  // Settings, joins and member removals are logged on the workspace itself.
+  WORKSPACE: ["WORKSPACE"],
 };
 
 /** The Người làm choice for what no member did. */

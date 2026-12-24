@@ -82,4 +82,17 @@ describe("ToolCard", () => {
     expect(click.defaultPrevented).toBe(true);
     expect(retry).toHaveBeenCalledWith("tool-1");
   });
+
+  // Review on #924: the list wrapped the whole card in a link, so the
+  // button sat inside it. The card now brings its own link, on the name.
+  it("opens the tool from its name and keeps Sign in again out of the link", () => {
+    renderCard(tool({ status: "NEEDS_REAUTH" }));
+
+    expect(
+      screen.getByRole("link", { name: "Google Calendar" }),
+    ).toHaveAttribute("href", "/tool-1");
+    expect(
+      screen.getByRole("button", { name: /Sign in again/ }).closest("a"),
+    ).toBeNull();
+  });
 });

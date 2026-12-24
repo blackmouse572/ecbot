@@ -1,5 +1,6 @@
 import { IconTool } from "@tabler/icons-react";
 import { createSelectColumn } from "@/components/table/columns";
+import { PHONE_QUERY } from "@/components/table/data-table/constants";
 import { _DataTable } from "@/components/table/data-table";
 import {
   useBatchDeleteTools,
@@ -8,6 +9,7 @@ import {
 } from "@/hooks/api/tools";
 import { useBatchResultToast } from "@/hooks/use-batch-result-toast";
 import { useDataTable } from "@/hooks/use-data-table";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { Container, Heading, Text, usePrompt } from "@medusajs/ui";
 import {
@@ -31,6 +33,7 @@ import {
 
 export const ToolsListTable = () => {
   const { t } = useTranslation();
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const navigate = useNavigate();
   const { workspaceSlug } = useWorkspaceParams();
 
@@ -90,7 +93,9 @@ export const ToolsListTable = () => {
         pagination
         isLoading={isLoading}
         queryObject={raw}
-        navigateTo={(row) => `${row.original.id}`}
+        // A phone card links itself (ToolCard), so its button isn't nested
+        // in a link.
+        navigateTo={isPhone ? undefined : (row) => `${row.original.id}`}
         renderCard={(row) => <ToolCard tool={row.original} />}
         orderBy={[
           { key: "name", label: t("fields.name") },

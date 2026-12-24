@@ -10,6 +10,8 @@ import { Link } from "react-router-dom";
 
 // Six cards on a computer, four rows on a phone (Doop 08f, 08h).
 const SHOWN = { desktop: 6, phone: 4 };
+// Ecbot's own templates (about 20), in the API's largest page, so Xem thêm
+// shows the rest without loading again.
 const ALL = 100;
 
 /**
@@ -24,7 +26,7 @@ export const SkillTemplatesSection = () => {
   const { skills = [], count } = useListSkills(workspaceSlug, {
     source: "template",
     page: 1,
-    perPage: all ? ALL : SHOWN.desktop,
+    perPage: ALL,
   });
 
   if (skills.length === 0) return null;
@@ -82,13 +84,16 @@ export const SkillTemplatesSection = () => {
             </li>
           ))}
         </ul>
-        {!all && count > shown.length && (
+        {/* Counted from what loaded, so it never offers what it can't show. */}
+        {!all && skills.length > shown.length && (
           <button
             type="button"
             onClick={() => setAll(true)}
             className="txt-compact-small-plus text-ui-fg-interactive hover:text-ui-fg-interactive-hover self-start px-1 max-sm:border-ui-border-base max-sm:w-full max-sm:border-t max-sm:px-3 max-sm:py-2.5 max-sm:text-left"
           >
-            {t("skills.templates.more", { count: count - shown.length })}
+            {t("skills.templates.more", {
+              count: skills.length - shown.length,
+            })}
           </button>
         )}
       </div>

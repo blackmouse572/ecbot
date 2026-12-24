@@ -4,6 +4,7 @@ import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { StatusBadge, Text } from "@medusajs/ui";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import { TOOL_STATUS_COLOR } from "../../../constants";
 import { ToolLogo } from "../../../components/tool-logo";
 import { ToolReauthButton } from "./tool-reauth-button";
@@ -14,7 +15,8 @@ type Props = { tool: ToolListResponseDto };
 /**
  * One tool on a phone (Doop 08h): logo, name and how many agents use it, then
  * where it comes from. A tool that needs a sign-in shows its state and
- * Xác thực lại over an orange dither instead.
+ * Xác thực lại over an orange dither instead. The card brings its own
+ * link, so the list must not wrap it in one.
  */
 export const ToolCard: FC<Props> = ({ tool }) => {
   const { t } = useTranslation();
@@ -44,9 +46,14 @@ export const ToolCard: FC<Props> = ({ tool }) => {
       {needsAuth && <Dither tone="orange" cx="0" cy="100%" rx={50} ry={42} />}
       <div className="flex min-w-0 items-center gap-x-2">
         <ToolLogo name={name} logo={logo} isLoading={isLoading} size="small" />
-        <span className="txt-compact-small-plus min-w-0 flex-1 truncate">
+        {/* The card's own link, stretched over it: Xác thực lại sits above
+            it, never inside it. */}
+        <Link
+          to={tool.id}
+          className="txt-compact-small-plus min-w-0 flex-1 truncate outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:shadow-borders-focus"
+        >
           {name}
-        </span>
+        </Link>
         {tool.status === "ACTIVE" ? (
           <Text
             size="xsmall"
@@ -67,7 +74,11 @@ export const ToolCard: FC<Props> = ({ tool }) => {
       </div>
       <div className="text-ui-fg-subtle txt-compact-xsmall flex min-w-0 items-center justify-between gap-x-2 pl-9">
         <span className="truncate">{source}</span>
-        {needsAuth && <ToolReauthButton toolId={tool.id} />}
+        {needsAuth && (
+          <div className="relative z-10 shrink-0">
+            <ToolReauthButton toolId={tool.id} />
+          </div>
+        )}
       </div>
     </div>
   );
