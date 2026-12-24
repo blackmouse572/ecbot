@@ -1,11 +1,7 @@
 import { useTrackOnce } from "@/analytics/use-track-once";
 import { KB_STATUS_CONFIG } from "@/routes/knowledge-base/constants";
-import { Badge, StatusBadge, Tooltip } from "@medusajs/ui";
+import { StatusBadge, Tooltip } from "@medusajs/ui";
 import type { KnowledgeItemResponseDto } from "@repo/client";
-import {
-  IconAlertTriangleFilled,
-  IconCircleCheckFilled,
-} from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useDate } from "../../../../../hooks/use-date";
 import { localizeIngestError } from "../../../utils/localize-ingest-error";
@@ -31,47 +27,28 @@ export function KnowledgeItemStatusCell({
     KB_STATUS_CONFIG[status as keyof typeof KB_STATUS_CONFIG] ||
     KB_STATUS_CONFIG.DRAFT;
 
-  if (status === "FAILED" && errorMessage) {
-    return (
-      <Tooltip content={localizeIngestError(errorMessage, t)}>
-        <div className="flex items-center gap-1 w-fit cursor-default">
-          <Badge
-            color={statusConfig.color}
-            size="2xsmall"
-            className="whitespace-nowrap"
-          >
-            <IconAlertTriangleFilled className="size-3 mr-1" />
-            {statusConfig.label}
-          </Badge>
-        </div>
-      </Tooltip>
-    );
-  }
+  const badge = (
+    <StatusBadge color={statusConfig.color} className="whitespace-nowrap">
+      {statusConfig.label}
+    </StatusBadge>
+  );
 
-  if (status === "COMPLETED" && processedAt) {
-    return (
-      <Tooltip
-        content={getFullDate({
-          date: new Date(processedAt),
-          includeTime: true,
-        })}
-      >
-        <Badge
-          color={statusConfig.color}
-          size="2xsmall"
-          className="whitespace-nowrap"
-        >
-          <IconCircleCheckFilled className="size-3 mr-1" />
-          {statusConfig.label}
-        </Badge>
-      </Tooltip>
-    );
+  // A failed item says why on hover; a ready one says when it was read.
+  const tooltip =
+    status === "FAILED" && errorMessage
+      ? localizeIngestError(errorMessage, t)
+      : status === "COMPLETED" && processedAt
+        ? getFullDate({ date: new Date(processedAt), includeTime: true })
+        : null;
+
+  if (!tooltip) {
+    return <div className="flex items-center gap-1">{badge}</div>;
   }
   return (
-    <div className="flex items-center gap-1">
-      <StatusBadge color={statusConfig.color} className="whitespace-nowrap">
-        {statusConfig.label}
-      </StatusBadge>
-    </div>
+    <Tooltip content={tooltip}>
+      <div className="flex w-fit cursor-default items-center gap-1">
+        {badge}
+      </div>
+    </Tooltip>
   );
 }

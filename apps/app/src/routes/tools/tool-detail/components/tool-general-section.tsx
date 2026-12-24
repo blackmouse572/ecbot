@@ -1,4 +1,3 @@
-import { COMPOSIO_RETURN_TO_KEY } from "@/utils/origin-agent";
 import {
   Button,
   Container,
@@ -11,13 +10,14 @@ import {
 import { SquareTwoStack, Trash } from "@medusajs/icons";
 import { IconApi } from "@tabler/icons-react";
 import type { ToolResponseDto } from "@repo/client";
-import { useDeleteTool, useReauth, useToolLogo } from "@/hooks/api/tools";
+import { useDeleteTool, useToolLogo } from "@/hooks/api/tools";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ActionMenu } from "@repo/ui/common-components";
 import { TOOL_STATUS_COLOR } from "../../constants";
 import { ToolLogo } from "../../components/tool-logo";
+import { useRetryToolAuth } from "../../hooks/use-retry-tool-auth";
 
 type ToolGeneralSectionProps = {
   item: ToolResponseDto;
@@ -35,7 +35,7 @@ export const ToolGeneralSection = ({
   const prompt = usePrompt();
   const { workspaceSlug } = useWorkspaceParams();
   const { deleteTool, isPending: isDeleting } = useDeleteTool(workspaceSlug);
-  const { reauth, isPending: isRetrying } = useReauth(workspaceSlug);
+  const { retry: retryAuth, isPending: isRetrying } = useRetryToolAuth();
   const { logo, isLoading: isLogoLoading } = useToolLogo(workspaceSlug, item);
 
   const statusColor = TOOL_STATUS_COLOR[item.status] ?? "grey";
@@ -72,26 +72,6 @@ export const ToolGeneralSection = ({
       } else {
         toast.error(t("tools.delete.error"));
       }
-    }
-  };
-
-  const handleRetryAuth = async () => {
-    try {
-      const callbackUrl = `${window.location.origin}/${workspaceSlug}/tools/marketplace/callback`;
-      const res = await reauth({ toolId: item.id, callbackUrl });
-      const data = (res?.data as { data?: { redirectUrl?: string } })?.data;
-      const redirectUrl = data?.redirectUrl;
-      if (!redirectUrl) {
-        // No-auth toolkit: install completed inline
-        toast.success(t("tools.marketplace.installSuccessToast"));
-        return;
-      }
-      // Store return-to for post-OAuth navigation
-      // sessionId is already embedded in callbackUrl by the backend (?sessionId=...)
-      sessionStorage.setItem(COMPOSIO_RETURN_TO_KEY, window.location.href);
-      window.location.href = redirectUrl;
-    } catch {
-      toast.error(t("tools.marketplace.installErrorToast"));
     }
   };
 
@@ -185,7 +165,7 @@ export const ToolGeneralSection = ({
               <Button
                 variant="primary"
                 size="small"
-                onClick={handleRetryAuth}
+                onClick={() => retryAuth(item.id)}
                 isLoading={isRetrying}
                 disabled={isDeleting}
               >

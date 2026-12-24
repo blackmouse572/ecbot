@@ -82,6 +82,35 @@ describe('ChatbotToolService', () => {
                 },
             ]);
         });
+
+        // The agent page shows a marketplace tool's logo, so the list names
+        // its toolkit; the rest of the source (account ids) stays out.
+        it('names the toolkit of a marketplace tool, and nothing else of its source', async () => {
+            mockChatbotToolRepo.findEnabledByChatbotIdAnyWorkspace.mockResolvedValue(
+                [
+                    {
+                        enabledActions: null,
+                        tool: {
+                            id: 't-2',
+                            kind: 'MCP',
+                            displayName: 'Google Sheets',
+                            status: ENUM_TOOL_STATUS.NEEDS_REAUTH,
+                            source: {
+                                kind: 'COMPOSIO',
+                                toolkit: 'googlesheets',
+                                connectedAccountId: 'ca-1',
+                                authConfigId: 'ac-1',
+                            },
+                        },
+                    },
+                ]
+            );
+
+            const [row] = await svc.listByChatbotAnyWorkspace('cb-1');
+
+            expect(row.toolkit).toBe('googlesheets');
+            expect(JSON.stringify(row)).not.toContain('ca-1');
+        });
     });
 
     describe('enable', () => {

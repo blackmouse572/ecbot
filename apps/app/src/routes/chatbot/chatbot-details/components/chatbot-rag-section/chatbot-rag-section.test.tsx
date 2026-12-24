@@ -141,3 +141,26 @@ describe("ChatbotRAGSection empty state", () => {
     ).toBeGreaterThan(0);
   });
 });
+
+// Doop 02d: the Kiến thức tab is one level, each part a card titled with
+// its count and its own Add button.
+describe("ChatbotRAGSection header", () => {
+  it("titles the card with how many items the agent reads", () => {
+    kb.items = linkedItems;
+    kb.bases = [{ id: "kb-1" }];
+    render(
+      <MemoryRouter>
+        <TooltipProvider>
+          <ChatbotRAGSection
+            item={{ id: "bot-1" } as ChatbotGetDetailResponseDto}
+          />
+        </TooltipProvider>
+      </MemoryRouter>,
+    );
+
+    const heading = screen.getByRole("heading", { level: 2 });
+    expect(heading).toHaveTextContent("knowledgeBase.title");
+    expect(heading).toHaveTextContent("1");
+    expect(screen.getByRole("listitem")).toHaveTextContent("Return policy");
+  });
+});

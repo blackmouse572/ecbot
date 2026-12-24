@@ -64,9 +64,11 @@ describe("ChatbotRAGSectionItem", () => {
   it("says how many other agents share the item", () => {
     renderItem("COMPLETED", { chatbotCount: 3 });
 
+    // On the type line, after the type: "Văn bản · Dùng chung với 2 agent khác".
     expect(
       screen.getByText(
         i18n.t("chatbot.details.capabilities.sharedWith", { count: 2 }),
+        { exact: false },
       ),
     ).toBeInTheDocument();
   });

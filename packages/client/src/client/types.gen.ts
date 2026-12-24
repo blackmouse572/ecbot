@@ -3770,6 +3770,10 @@ export type ChatbotToolListResponseDto = {
     description?: string;
     status: 'ACTIVE' | 'NEEDS_REAUTH' | 'EXPIRED' | 'REVOKED';
     enabledActions: Array<string> | null;
+    /**
+     * Marketplace toolkit slug, for the logo. Only on marketplace tools.
+     */
+    toolkit?: string;
 };
 
 export type ToolkitAdminCategoryResponseDto = {

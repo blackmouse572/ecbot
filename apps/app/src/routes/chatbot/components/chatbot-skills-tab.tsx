@@ -4,13 +4,23 @@ import {
   useToggleSkillOnChatbot,
 } from "@/hooks/api/skills";
 import { PlusMini, Trash } from "@medusajs/icons";
-import { Button, IconButton, Switch, Text, toast } from "@medusajs/ui";
-import { NoRecords } from "@repo/ui/common-components";
+import {
+  Button,
+  Container,
+  IconButton,
+  Switch,
+  Text,
+  toast,
+} from "@medusajs/ui";
+import { ActionMenu, NoRecords } from "@repo/ui/common-components";
 import { IconSparkles } from "@tabler/icons-react";
+import { PHONE_QUERY } from "@/components/table/data-table/constants";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { ROUTES } from "@/routes/constants";
 import { withOriginAgent } from "@/utils/origin-agent";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ChatbotSectionHeader } from "../chatbot-details/components/chatbot-section-header";
 import { ChatbotSkillAddDrawer } from "./chatbot-skill-add-drawer";
 import { ListSkeleton } from "@repo/ui/common-components";
 
@@ -19,9 +29,12 @@ type Props = {
   workspace: string;
 };
 
+/** The ready-made steps (Quy trình) this agent follows, each with a switch. */
 export function ChatbotSkillsTab({ chatbotId, workspace }: Props) {
   const { t } = useTranslation();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  // A phone folds Remove into ⋯ beside the switch.
+  const isPhone = useMediaQuery(PHONE_QUERY);
 
   const { chatbotSkills, isLoading, isError } = useChatbotSkills(
     workspace,
@@ -54,20 +67,29 @@ export function ChatbotSkillsTab({ chatbotId, workspace }: Props) {
   };
 
   return (
-    <div>
-      <div className="px-6 py-3 border-b flex items-center justify-between gap-4">
-        <Text size="small" className="min-w-0 text-ui-fg-subtle">
-          {t("skills.chatbotTab.subtitle")}
-        </Text>
-        <Button
-          size="small"
-          variant="secondary"
-          onClick={() => setDrawerOpen(true)}
-        >
-          <PlusMini />
-          {t("actions.add")}
-        </Button>
-      </div>
+    <Container className="divide-y p-0">
+      <ChatbotSectionHeader
+        title={
+          <>
+            {t("skills.title")}{" "}
+            {!isLoading && (
+              <span className="text-ui-fg-muted tabular-nums">
+                {chatbotSkills.length}
+              </span>
+            )}
+          </>
+        }
+        actions={
+          <Button
+            size="small"
+            variant="secondary"
+            onClick={() => setDrawerOpen(true)}
+          >
+            <PlusMini />
+            {t("actions.add")}
+          </Button>
+        }
+      />
 
       {isError ? (
         <div className="px-6 py-10 text-center">
@@ -91,34 +113,55 @@ export function ChatbotSkillsTab({ chatbotId, workspace }: Props) {
           icon={<IconSparkles />}
         />
       ) : (
-        <ul className="divide-y divide-ui-border-base">
+        <ul className="divide-y">
           {chatbotSkills.map((skill) => (
             <li
               key={skill.id}
-              className="flex items-center justify-between gap-3 px-6 py-3"
+              className="flex items-center justify-between gap-3 px-6 py-3 max-sm:px-4"
             >
               <div className="min-w-0">
-                <span className="txt-compact-small font-medium">
+                <Text size="small" weight="plus" className="truncate">
                   {skill.name}
-                </span>
+                </Text>
                 {skill.description && (
-                  <span className="block txt-compact-xsmall text-ui-fg-subtle line-clamp-1">
+                  <Text
+                    size="xsmall"
+                    className="text-ui-fg-subtle line-clamp-1"
+                  >
                     {skill.description}
-                  </span>
+                  </Text>
                 )}
               </div>
               <div className="flex items-center gap-3">
                 <Switch
+                  aria-label={skill.name}
                   checked={skill.enabled}
                   onCheckedChange={(v) => handleToggle(skill.id, v)}
                 />
-                <IconButton
-                  size="small"
-                  variant="transparent"
-                  onClick={() => handleDetach(skill.id)}
-                >
-                  <Trash />
-                </IconButton>
+                {isPhone ? (
+                  <ActionMenu
+                    groups={[
+                      {
+                        actions: [
+                          {
+                            icon: <Trash />,
+                            label: t("actions.unlink"),
+                            onClick: () => handleDetach(skill.id),
+                          },
+                        ],
+                      },
+                    ]}
+                  />
+                ) : (
+                  <IconButton
+                    size="small"
+                    variant="transparent"
+                    aria-label={t("actions.unlink")}
+                    onClick={() => handleDetach(skill.id)}
+                  >
+                    <Trash />
+                  </IconButton>
+                )}
               </div>
             </li>
           ))}
@@ -132,6 +175,6 @@ export function ChatbotSkillsTab({ chatbotId, workspace }: Props) {
         workspace={workspace}
         attachedSkillIds={chatbotSkills.map((s) => s.id)}
       />
-    </div>
+    </Container>
   );
 }
