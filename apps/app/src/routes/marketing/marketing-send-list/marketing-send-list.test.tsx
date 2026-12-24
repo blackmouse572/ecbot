@@ -12,6 +12,18 @@ Element.prototype.scroll = vi.fn();
 const state = vi.hoisted(() => ({
   params: [] as unknown[],
   batch: vi.fn(),
+  update: vi.fn(),
+  prompt: vi.fn(),
+  phone: false,
+}));
+
+vi.mock("@medusajs/ui", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@medusajs/ui")>()),
+  usePrompt: () => state.prompt,
+}));
+
+vi.mock("@/hooks/use-media-query", () => ({
+  useMediaQuery: () => state.phone,
 }));
 
 vi.mock("@/hooks/use-workspace-params", () => ({
@@ -20,7 +32,9 @@ vi.mock("@/hooks/use-workspace-params", () => ({
 
 vi.mock("@/hooks/api/marketing-sends", () => ({
   useBatchSetMarketingSendsActive: () => ({ mutateAsync: state.batch }),
-  useUpdateMarketingSend: () => ({ mutateAsync: vi.fn() }),
+  useUpdateMarketingSend: (_workspace: string, id: string) => ({
+    mutateAsync: (body: unknown) => state.update(id, body),
+  }),
   useMarketingSends: (_workspace: string, params: { page: number }) => {
     state.params.push(params);
     // Page 2 holds one more auto-send, already off.
@@ -119,6 +133,27 @@ vi.mock("@/hooks/api/marketing-sends", () => ({
             lastSentAt: "2026-11-04T09:05:00.000Z",
           },
         },
+        {
+          id: "s5",
+          name: "Nhắc khách hỏi giá",
+          mode: "AUTO",
+          active: true,
+          text: "",
+          imageUrl: null,
+          preset: "ASKED_PRICE",
+          createdAt: "2026-11-05T09:00:00.000Z",
+          stats: {
+            queued: 0,
+            sent: 46,
+            failed: 0,
+            skipped: 0,
+            replied: 19,
+            ordered: 0,
+            revenue: 0,
+            optedOut: 0,
+            lastSentAt: null,
+          },
+        },
       ],
       count: 21,
       isLoading: false,
@@ -166,14 +201,17 @@ describe("MarketingSendList", () => {
 
   beforeEach(() => {
     state.params = [];
+    state.phone = false;
     state.batch.mockReset().mockResolvedValue({ succeeded: [], failed: [] });
+    state.update.mockReset().mockResolvedValue({});
+    state.prompt.mockReset().mockResolvedValue(true);
   });
 
   it("lists each send with who it is for, how it goes out and its state", () => {
     renderIt();
 
     expect(screen.getByText("Chào khách mới")).toBeTruthy();
-    expect(screen.getByText("Tự động mỗi ngày")).toBeTruthy();
+    expect(screen.getAllByText("Tự động mỗi ngày")).toHaveLength(2);
     expect(screen.getByText("Đã dừng")).toBeTruthy();
     expect(screen.getByText("25%")).toBeTruthy();
     // Still going out: sent so far against all it will send.
@@ -254,6 +292,56 @@ describe("MarketingSendList", () => {
       await screen.findByRole("button", { name: /Bật lại tự gửi/ }),
     ).toBeTruthy();
     expect(screen.queryByRole("button", { name: /^Tắt tự gửi/ })).toBeNull();
+  });
+
+  it("turns an auto-send back on from its switch at once", async () => {
+    renderIt();
+
+    fireEvent.click(screen.getByRole("switch", { name: "Đã dừng" }));
+
+    await waitFor(() =>
+      expect(state.update).toHaveBeenCalledWith("s1", { active: true }),
+    );
+    expect(state.prompt).not.toHaveBeenCalled();
+  });
+
+  it("asks before an auto-send stops from its switch", async () => {
+    state.prompt.mockResolvedValueOnce(false);
+    renderIt();
+
+    const running = screen.getByRole("switch", { name: "Đang chạy" });
+    fireEvent.click(running);
+    await waitFor(() => expect(state.prompt).toHaveBeenCalledTimes(1));
+    expect(state.update).not.toHaveBeenCalled();
+
+    fireEvent.click(running);
+    await waitFor(() =>
+      expect(state.update).toHaveBeenCalledWith("s5", { active: false }),
+    );
+  });
+
+  it("gives a one-off send its state instead of a switch", () => {
+    renderIt();
+
+    // s1 and s5 are the only auto-sends.
+    expect(screen.getAllByRole("switch")).toHaveLength(2);
+    expect(screen.getByText("Lỗi 2 tin")).toBeTruthy();
+  });
+
+  it("shows a card per send on a phone", () => {
+    state.phone = true;
+    renderIt();
+
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.getByText("Đã gửi 8 · Trả lời 25%")).toBeTruthy();
+    // Still going out: sent so far against all it will send.
+    expect(screen.getByText("Đã gửi 4 / 7 · Trả lời 0%")).toBeTruthy();
+    expect(
+      screen
+        .getByRole("link", { name: /Nhắc khách hỏi giá/ })
+        .getAttribute("href"),
+    ).toBe("/lumi/marketing/sends/s5");
+    expect(screen.getAllByRole("switch")).toHaveLength(2);
   });
 
   it("sorts by the order in the URL", () => {

@@ -1,5 +1,6 @@
 import { TooltipProvider } from "@medusajs/ui";
 import { render, screen, within } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { HelmetProvider } from "react-helmet-async";
 import { MemoryRouter } from "react-router-dom";
 import "@/i18n";
@@ -57,6 +58,10 @@ const overview = {
   },
 } as unknown as MarketingOverviewResponseDto;
 
+vi.mock("@repo/auth", () => ({
+  Can: ({ children }: { children: ReactNode }) => <>{children}</>,
+  useAbility: () => ({ can: () => true }),
+}));
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "lumi" }),
 }));
@@ -85,22 +90,58 @@ const renderPage = (url = "/") =>
 describe("MarketingOverview", () => {
   beforeAll(() => i18n.changeLanguage("vi"));
 
-  it("shows each Việc nên làm row with its count and who was left out", () => {
+  it("sums up who to message this week and what the sends brought", () => {
+    renderPage();
+
+    expect(
+      screen.getByRole("heading", { name: "49 khách nên nhắn tuần này" }),
+    ).toBeTruthy();
+    expect(screen.getByTestId("overview-summary")).toHaveTextContent(
+      "Đã bỏ 6 khách không nên nhắn. Tin gửi 7 ngày qua: 6,1% khách trả lời, mang về 94 đơn.",
+    );
+  });
+
+  it("puts the first thing to do next to the summary", () => {
+    renderPage();
+
+    const first = within(screen.getByTestId("do-first"));
+    expect(first.getByText("1 khách nhắn tin lần đầu tuần này")).toBeTruthy();
+    expect(
+      first.getByRole("link", { name: "Chào khách mới" }).getAttribute("href"),
+    ).toBe("/send/NEW");
+    expect(
+      screen.getByRole("link", { name: "Tạo chiến dịch" }).getAttribute("href"),
+    ).toBe("/custom");
+  });
+
+  it("shows the stages as one bar, each with its count and change", () => {
+    renderPage();
+
+    const bar = within(screen.getByTestId("stage-bar"));
+    expect(bar.getByText("18 khách, theo giai đoạn")).toBeTruthy();
+    expect(bar.getByText("Mới biết")).toBeTruthy();
+    expect(bar.getByText("12")).toBeTruthy();
+    expect(bar.getByText("+2")).toBeTruthy();
+  });
+
+  it("gives each stage with customers to message a tile, and the rest one line", () => {
     renderPage();
 
     const price = within(screen.getByTestId("todo-ASKED_PRICE"));
+    expect(price.getByText("48")).toBeTruthy();
     expect(
-      price.getByText("48 khách hỏi giá 7 ngày qua nhưng chưa mua"),
+      price.getByText("khách hỏi giá 7 ngày qua nhưng chưa mua"),
     ).toBeTruthy();
     expect(price.getByText(/Đã bỏ 6 khách không nên nhắn/)).toBeTruthy();
-    expect(
-      within(screen.getByTestId("todo-INTERESTED")).getByText(
-        "Chưa có khách nào cần nhắn ở giai đoạn này.",
-      ),
-    ).toBeTruthy();
+    expect(screen.queryByTestId("todo-INTERESTED")).toBeNull();
+
+    const rest = within(screen.getByTestId("not-needed"));
+    expect(rest.getByText("Chưa cần nhắn")).toBeTruthy();
+    expect(rest.getByText("Quan tâm")).toBeTruthy();
+    expect(rest.getByText("3 khách")).toBeTruthy();
   });
 
-  it("puts each stage's customers and their change on its row, once", () => {
+  it("puts each stage's customers and their change on its tile, once", () => {
     renderPage();
 
     const fresh = within(screen.getByTestId("todo-NEW"));
@@ -110,9 +151,6 @@ describe("MarketingOverview", () => {
     expect(
       within(screen.getByTestId("todo-ASKED_PRICE")).queryByText("+1"),
     ).toBeNull();
-    expect(
-      within(screen.getByTestId("todo-WIN_BACK")).getByText("3 khách"),
-    ).toBeTruthy();
     expect(screen.queryByText(/tổng số khách/)).toBeNull();
   });
 
@@ -126,14 +164,18 @@ describe("MarketingOverview", () => {
   it("compares a rate in points and a count by its difference", () => {
     renderPage();
 
-    expect(screen.getByText("1.963")).toBeTruthy();
-    expect(screen.getByText("+241")).toBeTruthy();
-    expect(screen.getByText("6,1%")).toBeTruthy();
-    expect(screen.getByText("-2,9 điểm")).toBeTruthy();
-    expect(screen.getByText("+9")).toBeTruthy();
+    const results = within(screen.getByTestId("overview-results"));
+    // The big number, then the range before and the range itself as bars.
+    expect(results.getAllByText("1.963")).toHaveLength(2);
+    expect(results.getByText("1.722")).toBeTruthy();
+    expect(results.getByText("+241")).toBeTruthy();
+    expect(results.getAllByText("6,1%").length).toBeGreaterThan(0);
+    expect(results.getByText("-2,9 điểm")).toBeTruthy();
+    expect(results.getByText("+9")).toBeTruthy();
+    expect(results.getByText("2 khách đang tạm ngưng nhận tin")).toBeTruthy();
   });
 
-  it("opens the customer list filtered by the stage a row or move is about", () => {
+  it("opens the customer list filtered by the stage a tile, line or move is about", () => {
     renderPage();
 
     const hrefs = screen
@@ -157,15 +199,15 @@ describe("MarketingOverview", () => {
   it("words the comparisons by the range the numbers cover", () => {
     renderPage("/?range=30d");
 
-    expect(
-      screen.getAllByText("30 ngày qua, so với 30 ngày trước").length,
-    ).toBeGreaterThan(0);
+    const results = within(screen.getByTestId("overview-results"));
+    expect(results.getAllByText("30 ngày trước").length).toBeGreaterThan(0);
+    expect(results.getAllByText("30 ngày qua").length).toBeGreaterThan(0);
     expect(
       screen.getByText("Khách chuyển giai đoạn trong 30 ngày qua"),
     ).toBeTruthy();
   });
 
-  it("keeps all six Việc nên làm rows in place while loading", () => {
+  it("keeps the Việc nên làm tiles in place while loading", () => {
     useMarketingOverview.mockReturnValueOnce({
       overview: undefined,
       isLoading: true,
@@ -174,7 +216,7 @@ describe("MarketingOverview", () => {
     });
     renderPage();
 
-    expect(screen.getAllByTestId("todo-skeleton")).toHaveLength(6);
+    expect(screen.getAllByTestId("todo-skeleton")).toHaveLength(3);
   });
 
   it("shows the bot's nudges to customers who asked the price", () => {
@@ -207,9 +249,37 @@ describe("MarketingOverview", () => {
     expect(nudges.getByText("Không cần nhắc nữa")).toBeTruthy();
   });
 
+  it("says in one line when the bot has not nudged anyone yet", () => {
+    useMarketingOverview.mockReturnValueOnce({
+      overview: {
+        ...overview,
+        nudges: {
+          sent: 0,
+          sentPrevious: 0,
+          replied: 0,
+          repliedPrevious: 0,
+          orders: 0,
+          ordersPrevious: 0,
+          notNeeded: 0,
+          notNeededPrevious: 0,
+        },
+      },
+      isLoading: false,
+      isError: false,
+      error: null,
+    });
+    renderPage();
+
+    expect(screen.queryByTestId("overview-nudges")).toBeNull();
+    expect(screen.getByTestId("nudges-line")).toHaveTextContent(
+      "Bot tự nhắc khách hỏi giá: chưa nhắc khách nào trong 7 ngày qua.",
+    );
+  });
+
   it("hides the nudges when no agent has them on", () => {
     renderPage();
 
     expect(screen.queryByTestId("overview-nudges")).toBeNull();
+    expect(screen.queryByTestId("nudges-line")).toBeNull();
   });
 });

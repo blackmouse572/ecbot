@@ -8,17 +8,12 @@ import {
 import { useBatchResultToast } from "@/hooks/use-batch-result-toast";
 import { useDataTable } from "@/hooks/use-data-table";
 import { useDate } from "@/hooks/use-date";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
+import { PHONE_QUERY } from "@/components/table/data-table/constants";
 import { ROUTES } from "@/routes/constants";
-import { IconAdjustmentsHorizontal } from "@tabler/icons-react";
-import {
-  Badge,
-  Button,
-  Container,
-  Heading,
-  StatusBadge,
-  usePrompt,
-} from "@medusajs/ui";
+import { PlusMini } from "@medusajs/icons";
+import { Button, Container, Heading, usePrompt } from "@medusajs/ui";
 import { Can } from "@repo/auth";
 import { useQueryParams } from "@repo/ui/hooks";
 import {
@@ -30,16 +25,17 @@ import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import { Link, Outlet, useNavigate } from "react-router-dom";
 import { useStageLabel } from "../components/stage-label";
-import { StageTag } from "../components/stage-tag";
 import {
   MARKETING_SEND_MODES,
-  MARKETING_SEND_STATE_COLOR,
   MARKETING_SENDS_PAGE_SIZE,
   MARKETING_SENDS_QUERY_PARAMS,
   TODO_STAGE,
 } from "../constants";
-import { copySendPath, rate, sendState } from "../utils";
+import { copySendPath, rate } from "../utils";
+import { SendAudience } from "./send-audience";
+import { SendCard } from "./send-card";
 import { SendRowActions } from "./send-row-actions";
+import { SendStatus } from "./send-status";
 
 const columnHelper = createColumnHelper<MarketingSendListResponseDto>();
 
@@ -78,7 +74,8 @@ export const MarketingSendList = () => {
     },
   );
 
-  const columns = useColumns();
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const { columns, number, percent } = useColumns();
   const filters = useFilters();
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const { table } = useDataTable({
@@ -125,7 +122,9 @@ export const MarketingSendList = () => {
           <Can I="create" a="MARKETING">
             <Button size="small" asChild>
               <Link to={`/${workspaceSlug}/${ROUTES.Marketing}/custom`}>
-                {t("marketing.sends.create")}
+                {/* A phone header has room for the short word only. */}
+                {isPhone && <PlusMini />}
+                {t(isPhone ? "actions.create" : "marketing.sends.create")}
               </Link>
             </Button>
           </Can>
@@ -158,6 +157,9 @@ export const MarketingSendList = () => {
             },
           ]}
           navigateTo={(row) => row.original.id}
+          renderCard={(row) => (
+            <SendCard send={row.original} number={number} percent={percent} />
+          )}
           noRecords={{
             title: t("marketing.sends.noRecordsTitle"),
             message: t("marketing.sends.noRecordsMessage"),
@@ -310,7 +312,7 @@ const useColumns = () => {
     [i18n.language],
   );
 
-  return useMemo(() => {
+  const columns = useMemo(() => {
     const right = (text: string) => (
       <div className="txt-compact-small flex w-full justify-end tabular-nums">
         {text}
@@ -331,20 +333,7 @@ const useColumns = () => {
       columnHelper.display({
         id: "audience",
         header: () => t("marketing.sends.columns.audience"),
-        cell: ({ row }) =>
-          row.original.preset ? (
-            <StageTag stage={TODO_STAGE[row.original.preset]} />
-          ) : (
-            <Badge
-              size="2xsmall"
-              rounded="full"
-              color="grey"
-              className="gap-x-1 whitespace-nowrap"
-            >
-              <IconAdjustmentsHorizontal className="size-3" />
-              {t("marketing.sends.audienceCustom")}
-            </Badge>
-          ),
+        cell: ({ row }) => <SendAudience preset={row.original.preset} />,
       }),
       columnHelper.display({
         id: "mode",
@@ -363,19 +352,7 @@ const useColumns = () => {
       columnHelper.display({
         id: "state",
         header: () => t("marketing.sends.columns.state"),
-        cell: ({ row }) => {
-          const state = sendState(row.original);
-          return (
-            <StatusBadge
-              color={MARKETING_SEND_STATE_COLOR[state]}
-              className="whitespace-nowrap"
-            >
-              {t(`marketing.sends.state.${state}`, {
-                count: row.original.stats.failed,
-              })}
-            </StatusBadge>
-          );
-        },
+        cell: ({ row }) => <SendStatus send={row.original} />,
       }),
       columnHelper.display({
         id: "sent",
@@ -406,4 +383,6 @@ const useColumns = () => {
       }),
     ];
   }, [t, number, percent, getShortDate]);
+
+  return { columns, number, percent };
 };

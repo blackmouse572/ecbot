@@ -4207,7 +4207,11 @@
       "description": "The link and its QR and KOL codes stop being tracked.",
       "deleted": "Customer source deleted"
     },
-    "error": "Something went wrong. Try again."
+    "error": "Something went wrong. Try again.",
+    "card": {
+      "counts": "{{newCustomers}} new · {{potential}} potential · {{orders}} orders",
+      "noCustomers": "No customers yet"
+    }
   },
   "orders": {
     "error": "Something went wrong, please try again.",
@@ -4554,33 +4558,44 @@
       "customers_other": "{{value}} customers",
       "todos": {
         "title": "To do this week",
-        "total": "customers to message, {{value}} left out",
         "excluded": "{{value}} customers left out.",
-        "none": "No customers to message at this stage yet.",
         "NEW": {
           "title_one": "{{value}} customer wrote for the first time this week",
-          "title_other": "{{value}} customers wrote for the first time this week"
+          "title_other": "{{value}} customers wrote for the first time this week",
+          "what_one": "customer wrote for the first time this week",
+          "what_other": "customers wrote for the first time this week"
         },
         "INTERESTED": {
           "title_one": "{{value}} customer looked at products but did not ask the price",
-          "title_other": "{{value}} customers looked at products but did not ask the price"
+          "title_other": "{{value}} customers looked at products but did not ask the price",
+          "what_one": "customer looked at products but did not ask the price",
+          "what_other": "customers looked at products but did not ask the price"
         },
         "ASKED_PRICE": {
           "title_one": "{{value}} customer asked the price in the last 7 days and did not buy",
-          "title_other": "{{value}} customers asked the price in the last 7 days and did not buy"
+          "title_other": "{{value}} customers asked the price in the last 7 days and did not buy",
+          "what_one": "customer asked the price in the last 7 days and did not buy",
+          "what_other": "customers asked the price in the last 7 days and did not buy"
         },
         "CROSS_SELL": {
           "title_one": "{{value}} customer bought for the first time 15 to 30 days ago",
-          "title_other": "{{value}} customers bought for the first time 15 to 30 days ago"
+          "title_other": "{{value}} customers bought for the first time 15 to 30 days ago",
+          "what_one": "customer bought for the first time 15 to 30 days ago",
+          "what_other": "customers bought for the first time 15 to 30 days ago"
         },
         "REPURCHASE": {
           "title_one": "{{value}} customer is about to run out",
-          "title_other": "{{value}} customers are about to run out"
+          "title_other": "{{value}} customers are about to run out",
+          "what_one": "customer is about to run out",
+          "what_other": "customers are about to run out"
         },
         "WIN_BACK": {
           "title_one": "{{value}} customer bought but has not come back in 31 to 90 days",
-          "title_other": "{{value}} customers bought but have not come back in 31 to 90 days"
-        }
+          "title_other": "{{value}} customers bought but have not come back in 31 to 90 days",
+          "what_one": "customer bought but has not come back in 31 to 90 days",
+          "what_other": "customers bought but have not come back in 31 to 90 days"
+        },
+        "notNeeded": "Nothing to send yet"
       },
       "funnel": {
         "title": "Customers who reached each stage",
@@ -4594,7 +4609,6 @@
         "view": "View customers"
       },
       "health": {
-        "title": "Is the list healthy",
         "sent": "Offers sent",
         "replyRate": "Reply rate",
         "orders": "Orders after an offer",
@@ -4608,7 +4622,24 @@
         "replied": "Replied within 24 hours",
         "orders": "Orders or bookings after a nudge",
         "notNeeded": "No longer needed",
-        "notNeededHint": "The customer wrote first or the bot saw no need"
+        "notNeededHint": "The customer wrote first or the bot saw no need",
+        "none": "<b>Bot nudges after a price question</b>: none sent in the last {{days}} days."
+      },
+      "hero": {
+        "eyebrow": "Marketing · since {{date}}",
+        "since": "Since {{date}}",
+        "title_one": "{{value}} customer to message this week",
+        "title_other": "{{value}} customers to message this week",
+        "excluded": "Left out <b>{{value}}</b> who should not get a message.",
+        "results": "Messages from the last {{days}} days: <b>{{rate}}</b> of customers replied and brought <b>{{orders}}</b> orders.",
+        "noSends": "No messages sent in the last {{days}} days.",
+        "stages": "{{value}} customers by stage",
+        "doFirst": "Do this first"
+      },
+      "results": {
+        "before": "Previous {{days}} days",
+        "now": "Last {{days}} days",
+        "paused": "{{value}} customers paused for now"
       }
     },
     "exclusion": {
@@ -4771,7 +4802,6 @@
       "title": "Posts",
       "tabs": {
         "SUGGESTED": "Suggested",
-        "all": "All",
         "SCHEDULED": "Scheduled",
         "PUBLISHED": "Published",
         "DRAFT": "Drafts",
@@ -4855,7 +4885,9 @@
         "moveFailed": "Couldn't move the post, it keeps its old time. Please try again.",
         "movePast": "A post can't be moved to a time that has passed.",
         "dayEmpty": "No posts this day."
-      }
+      },
+      "waiting_one": "{{count}} suggestion to review",
+      "waiting_other": "{{count}} suggestions to review"
     },
     "sends": {
       "navTitle": "Campaigns",
@@ -4975,10 +5007,12 @@
       "modes": {
         "AUTO": "Automatically every day",
         "ONCE": "Once"
+      },
+      "card": {
+        "results": "Sent {{sent}} · Replied {{replied}}"
       }
     },
     "custom": {
-      "open": "Custom send",
       "title": "Custom send",
       "steps": {
         "audience": "Who to send to",

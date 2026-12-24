@@ -468,17 +468,19 @@ function getRouteMaps(): RouteObject[] {
                 },
                 {
                   path: ROUTES.Marketing,
-                  handle: {
-                    breadcrumb: featureBreadcrumb("marketing", () =>
-                      t("marketing.overview.navTitle"),
-                    ),
-                  },
                   loader: featureRouteLoader,
                   ErrorBoundary: ErrorBoundary,
                   element: <FeatureRoute flag="marketing" />,
                   children: [
                     {
                       path: "",
+                      // Only the overview says Tổng quan: Bài đăng and Chiến
+                      // dịch have their own sidebar items, so they stand alone.
+                      handle: {
+                        breadcrumb: featureBreadcrumb("marketing", () =>
+                          t("marketing.overview.navTitle"),
+                        ),
+                      },
                       lazy: () => import("./marketing/marketing-overview"),
                       children: [
                         {
