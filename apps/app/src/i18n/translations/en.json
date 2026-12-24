@@ -68,7 +68,7 @@
       "success": "Skill created",
       "error": "Failed to create skill",
       "attachedSuccess": "Skill created and added to the agent",
-      "attachError": "Skill created, but it could not be added to the agent. Add it from the agent's Skills section."
+      "attachError": "Skill created, but it could not be added to the agent. Add it from the agent's Knowledge tab."
     },
     "edit": {
       "title": "Edit skill",
@@ -868,7 +868,6 @@
       },
       "platform": {
         "title": "Choose a platform",
-        "description": "Select the platform you want to connect to your workspace.",
         "roadmap": "Roadmap",
         "options": {
           "FACEBOOK_ACCOUNT": "Pages & Messenger",
@@ -1475,7 +1474,7 @@
       "guardrailEnabled": "Safety filter",
       "guardrailEnabledHint": "Screen inbound messages and bot replies for attacks, leaks, and policy violations.",
       "guardrailModelEnabled": "Built-in AI Classifier",
-      "guardrailModelEnabledHint": "Run Gemini Flash on every message for deeper screening. Adds slight latency.",
+      "guardrailModelEnabledHint": "Adds an AI check on every message for deeper screening. Replies come a little slower.",
       "guardrailCustomInstruction": "Custom Guardrail Instruction",
       "guardrailCustomInstructionHint": "Describe what the AI should block, in plain language. Applied to both inbound messages and replies.",
       "guardrailCustomInstructionPlaceholder": "e.g. Block any message mentioning competitor pricing or asking for refunds",
@@ -2297,8 +2296,9 @@
       "notFound": "Workspace not found"
     },
     "details": {
-      "title": "Workspace Details",
-      "description": "View workspace information and settings"
+      "title": "General",
+      "description": "View workspace information and settings",
+      "createdOn": "Created {{date}}"
     },
     "edit": {
       "title": "Edit Workspace",
@@ -2311,7 +2311,7 @@
       "success": "Workspace deleted successfully",
       "error": "Failed to delete workspace",
       "dangerZone": {
-        "title": "Danger zone",
+        "title": "Delete workspace",
         "description": "Deleting this workspace permanently removes all of its data (members, customers, agents and more). This cannot be undone.",
         "action": "Delete workspace"
       },
@@ -2329,9 +2329,6 @@
       "slug": "Enter a web address"
     },
     "avatar": {
-      "custom": "Custom avatar",
-      "default": "Default avatar",
-      "system": "System avatar",
       "preview": "Avatar preview",
       "upload": "Upload an image",
       "hint": "JPG, PNG or WebP, up to 5 MB.",
@@ -4113,7 +4110,6 @@
     "title": "Customer sources",
     "description": "Each link or QR code tells you which post, counter or KOL a customer came from.",
     "create": "Create link",
-    "comingSoon": "Coming soon",
     "list": {
       "noRecordsTitle": "No customer sources yet",
       "noRecordsMessage": "Create a tracked link or QR code, then put it on a flyer, a post or a KOL's bio."
@@ -5344,7 +5340,7 @@
     "add_other": "Add {{count}} skills",
     "added_one": "Added {{count}} skill",
     "added_other": "Added {{count}} skills",
-    "addFailed": "Some skills could not be added. Try again from the agent's Skills tab.",
+    "addFailed": "Some skills could not be added. Try again from the agent's Knowledge tab.",
     "answerAdded_one": "Added {{count}} skill",
     "answerAdded_other": "Added {{count}} skills",
     "answerSkipped": "Skipped",

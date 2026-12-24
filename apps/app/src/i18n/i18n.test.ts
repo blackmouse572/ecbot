@@ -187,7 +187,13 @@ describe("vi glossary", () => {
     ["Hủy, not Huỷ", /huỷ/i],
     ["Xóa, not Xoá", /xoá/i],
     ["Tỷ lệ, not Tỉ lệ", /tỉ lệ/i],
-    ["Kết nối kênh, not Liên kết kênh", /^Liên kết kênh/],
+    // Anywhere in a sentence; "Hủy liên kết" stays for unlinking.
+    ["Kết nối kênh, not Liên kết kênh", /(?<!hủy )liên kết kênh/i],
+    ["Kết nối kênh, not Liên kết tài khoản", /(?<!hủy )liên kết tài khoản/i],
+    ["Tùy, not Tuỳ", /tuỳ/i],
+    ["Khỏe, not Khoẻ", /khoẻ/i],
+    ["Khóa, not Khoá", /khoá/i],
+    ["Bộ lọc an toàn, not Guardrail", /guardrail/i],
   ])("spells it %s", (_, pattern) => {
     const offenders = leaves(vi)
       .filter(([, value]) => pattern.test(value))
@@ -204,9 +210,28 @@ describe("vi glossary", () => {
     "customerSources.child.qrPlaceholder",
   ]);
 
-  it("calls a tag nhãn, not thẻ", () => {
+  // A skill is a "quy trình" (Jaden, 17 Nov 2026). "Skill" stays only in
+  // KakaoTalk's own setup steps, where Open Builder names its webhook a skill.
+  const kakaoSkill = /^accounts\.(kakao|details\.statuses\.failing\.kakao)\./;
+
+  it("calls a skill quy trình", () => {
     const offenders = leaves(vi)
-      .filter(([key, value]) => !notTags.has(key) && /thẻ/i.test(value))
+      .filter(
+        ([key, value]) =>
+          !kakaoSkill.test(key) && /\bskills?\b|kỹ năng/i.test(value),
+      )
+      .map(([key]) => key);
+
+    expect(offenders).toEqual([]);
+  });
+
+  it("calls a tag nhãn, not thẻ or tag", () => {
+    const offenders = leaves(vi)
+      .filter(
+        ([key, value]) =>
+          !notTags.has(key) &&
+          /thẻ|\btags?\b/i.test(value.replace(/\{\{\w+\}\}/g, "")),
+      )
       .map(([key]) => key);
 
     expect(offenders).toEqual([]);

@@ -157,7 +157,7 @@ describe("SkillCreate", () => {
 
     await waitFor(() => expect(api.handleSuccess).toHaveBeenCalled());
     expect(toast.error).toHaveBeenCalledWith(
-      "Skill created, but it could not be added to the agent. Add it from the agent's Skills section.",
+      "Skill created, but it could not be added to the agent. Add it from the agent's Knowledge tab.",
     );
   });
 

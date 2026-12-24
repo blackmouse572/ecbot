@@ -1,58 +1,58 @@
 {
     "list": {
-        "success": "Đã lấy danh sách skill"
+        "success": "Đã lấy danh sách quy trình"
     },
     "get": {
-        "success": "Đã lấy skill",
+        "success": "Đã lấy quy trình",
         "error": {
-            "notFound": "Không tìm thấy skill"
+            "notFound": "Không tìm thấy quy trình"
         }
     },
     "create": {
-        "success": "Tạo skill thành công"
+        "success": "Đã tạo quy trình"
     },
     "clone": {
-        "success": "Đã sao chép template về workspace"
+        "success": "Đã sao chép mẫu về workspace"
     },
     "update": {
-        "success": "Đã cập nhật skill"
+        "success": "Đã cập nhật quy trình"
     },
     "delete": {
-        "success": "Đã xóa skill"
+        "success": "Đã xóa quy trình"
     },
     "attach": {
-        "success": "Đã gắn skill vào chatbot",
+        "success": "Đã gắn quy trình vào agent",
         "error": {
-            "notAttached": "Skill chưa được gắn vào chatbot này"
+            "notAttached": "Quy trình chưa được gắn vào agent này"
         }
     },
     "toggle": {
-        "success": "Đã cập nhật skill trên chatbot"
+        "success": "Đã cập nhật quy trình trên agent"
     },
     "detach": {
-        "success": "Đã gỡ skill khỏi chatbot"
+        "success": "Đã gỡ quy trình khỏi agent"
     },
     "chatbot": {
         "list": {
-            "success": "Đã lấy danh sách skill của chatbot"
+            "success": "Đã lấy danh sách quy trình của agent"
         }
     },
     "batchDelete": {
-        "success": "Đã xóa các skill."
+        "success": "Đã xóa các quy trình."
     },
     "batchStatus": {
-        "success": "Đã cập nhật trạng thái các skill."
+        "success": "Đã cập nhật trạng thái các quy trình."
     },
     "error": {
         "invalidSteps": "Một số bước chưa hoàn chỉnh. Hãy sửa các bước được đánh dấu rồi lưu lại.",
-        "instructionsRequired": "Hãy viết hướng dẫn cho kỹ năng.",
-        "tooLong": "Kỹ năng này quá dài để bot đọc. Hãy rút gọn rồi lưu lại.",
-        "formatMismatch": "Chỉ gửi nội dung hoặc các bước, đúng với cách kỹ năng này được viết. Muốn đổi cách viết, hãy gửi kèm định dạng mới."
+        "instructionsRequired": "Hãy viết hướng dẫn cho quy trình.",
+        "tooLong": "Quy trình này quá dài để bot đọc. Hãy rút gọn rồi lưu lại.",
+        "formatMismatch": "Chỉ gửi nội dung hoặc các bước, đúng với cách quy trình này được viết. Muốn đổi cách viết, hãy gửi kèm định dạng mới."
     },
     "usage": {
-        "success": "Đã lấy nơi dùng skill"
+        "success": "Đã lấy nơi dùng quy trình"
     },
     "chatbotSkill": {
-        "list": "Lấy danh sách skill của agent thành công."
+        "list": "Đã lấy danh sách quy trình của agent."
     }
 }
