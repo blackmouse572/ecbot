@@ -78,6 +78,10 @@ export interface IWorkspaceMemberService {
         _id: string,
         options?: IDatabaseOptions
     ): Promise<WorkspaceMemberEntity>;
+    countByRoles(
+        workspaceId: string,
+        roleIds: string[]
+    ): Promise<Map<string, number>>;
     findOne(
         find: Record<string, any>,
         options?: IDatabaseOptions

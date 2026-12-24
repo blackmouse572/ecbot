@@ -1,5 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
 import { CustomerTagWorkspaceController } from '../../../src/modules/customer/controllers/customer-tag.workspace.controller';
+import { CustomerTagGetResponseDto } from '../../../src/modules/customer/dtos/response/customer-tag.get.response.dto';
+import { CustomerTagService } from '../../../src/modules/customer/services/customer-tag.service';
 
 // Unit-level controller spec. Cross-workspace tenant isolation, 401/403, and
 // param validation are enforced by Nest guards/pipes — see the workspace guard
@@ -68,7 +70,10 @@ describe('CustomerTagWorkspaceController', () => {
             expect(
                 mockCustomerTagService.findAllByWorkspace
             ).toHaveBeenCalledWith('ws-1');
-            expect(mockCustomerTagService.mapList).toHaveBeenCalledWith(tags);
+            expect(mockCustomerTagService.mapList).toHaveBeenCalledWith(
+                tags,
+                expect.any(Map)
+            );
             expect(result.data).toHaveLength(2);
         });
 
@@ -77,17 +82,45 @@ describe('CustomerTagWorkspaceController', () => {
                 tagEntity,
                 { ...tagEntity, id: 'tag-2', name: 'Hot lead' },
             ];
+            const counts = new Map([['tag-1', 24]]);
             mockCustomerTagService.findAllByWorkspace.mockResolvedValue(tags);
             mockCustomerTagService.countCustomersByTags.mockResolvedValue(
-                new Map([['tag-1', 24]])
+                counts
             );
 
-            const result = await controller.list(workspace);
+            await controller.list(workspace);
 
             expect(
                 mockCustomerTagService.countCustomersByTags
             ).toHaveBeenCalledWith(['tag-1', 'tag-2']);
-            expect(result.data.map(tag => tag.customerCount)).toEqual([24, 0]);
+            expect(mockCustomerTagService.mapList).toHaveBeenCalledWith(
+                tags,
+                counts
+            );
+        });
+    });
+
+    // The mapper builds the DTOs, count included, so the controller never
+    // spreads a DTO into a plain object.
+    describe('CustomerTagService.mapList', () => {
+        const service = Object.create(
+            CustomerTagService.prototype
+        ) as CustomerTagService;
+        const tags = [tagEntity, { ...tagEntity, id: 'tag-2' }] as any[];
+
+        it('puts the customer count on each tag', () => {
+            const [vip, other] = service.mapList(
+                tags,
+                new Map([['tag-1', 24]])
+            );
+
+            expect(vip).toBeInstanceOf(CustomerTagGetResponseDto);
+            expect(vip.customerCount).toBe(24);
+            expect(other.customerCount).toBe(0);
+        });
+
+        it('leaves the count out when none was asked for', () => {
+            expect(service.mapList(tags)[0].customerCount).toBeUndefined();
         });
     });
 

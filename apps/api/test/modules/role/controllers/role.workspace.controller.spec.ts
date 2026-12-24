@@ -16,6 +16,8 @@ import {
     ENUM_POLICY_SUBJECT,
 } from '../../../../src/modules/policy/enums/policy.enum';
 import { RoleWorkspaceController } from '../../../../src/modules/role/controllers/role.workspace.controller';
+import { RoleListResponseDto } from '../../../../src/modules/role/dtos/response/role.list.response.dto';
+import { RoleService } from '../../../../src/modules/role/services/role.service';
 
 // Unit-level tests for the controller's own branching. The guard stack
 // (@WorkspaceOwnerProtected/@UserProtected/@AuthJwtAccessProtected/@ApiKeyProtected)
@@ -70,7 +72,9 @@ describe('RoleWorkspaceController', () => {
             const roles = [{ id: 'r1' }];
             mockRoleService.findAll.mockResolvedValue(roles);
             mockRoleService.getTotal.mockResolvedValue(1);
-            mockRoleService.mapList.mockReturnValue(roles);
+            mockRoleService.mapList.mockReturnValue([
+                { id: 'r1', memberCount: 0 },
+            ]);
 
             const result = await controller.list(
                 workspace,
@@ -88,12 +92,15 @@ describe('RoleWorkspaceController', () => {
 
         it('says how many members hold each role on the page', async () => {
             const roles = [{ id: 'r1' }, { id: 'r2' }];
+            const counts = new Map([['r1', 3]]);
+            const mapped = [
+                { id: 'r1', memberCount: 3 },
+                { id: 'r2', memberCount: 0 },
+            ];
             mockRoleService.findAll.mockResolvedValue(roles);
             mockRoleService.getTotal.mockResolvedValue(2);
-            mockRoleService.mapList.mockReturnValue(roles);
-            mockWorkspaceMemberService.countByRoles.mockResolvedValue(
-                new Map([['r1', 3]])
-            );
+            mockRoleService.mapList.mockReturnValue(mapped);
+            mockWorkspaceMemberService.countByRoles.mockResolvedValue(counts);
 
             const result = await controller.list(
                 workspace,
@@ -104,10 +111,8 @@ describe('RoleWorkspaceController', () => {
             expect(
                 mockWorkspaceMemberService.countByRoles
             ).toHaveBeenCalledWith(workspace.id, ['r1', 'r2']);
-            expect(result.data).toEqual([
-                { id: 'r1', memberCount: 3 },
-                { id: 'r2', memberCount: 0 },
-            ]);
+            expect(mockRoleService.mapList).toHaveBeenCalledWith(roles, counts);
+            expect(result.data).toBe(mapped);
         });
     });
 
@@ -115,14 +120,49 @@ describe('RoleWorkspaceController', () => {
         it('says how many members hold the role', async () => {
             const role = { id: 'r1', workspace: { id: workspace.id } };
             mockRoleService.findOneById.mockResolvedValue(role);
-            mockRoleService.mapGet.mockReturnValue({ id: 'r1' });
+            mockRoleService.mapGet.mockReturnValue({
+                id: 'r1',
+                memberCount: 2,
+            });
             mockWorkspaceMemberService.countByRoles.mockResolvedValue(
                 new Map([['r1', 2]])
             );
 
             const result = await controller.get(workspace, 'r1');
 
+            expect(mockRoleService.mapGet).toHaveBeenCalledWith(role, 2);
             expect(result.data).toEqual({ id: 'r1', memberCount: 2 });
+        });
+    });
+
+    // The mappers build the DTOs, counts included, so the controller never
+    // spreads a DTO into a plain object.
+    describe('RoleService mappers', () => {
+        const service = Object.create(RoleService.prototype) as RoleService;
+        const role = {
+            id: 'r1',
+            name: 'Thu ngân',
+            type: ENUM_POLICY_ROLE_TYPE.USER,
+            permissions: [],
+        } as any;
+
+        it('puts the member count on each listed role', () => {
+            const [listed, other] = service.mapList(
+                [role, { ...role, id: 'r2' }],
+                new Map([['r1', 3]])
+            );
+
+            expect(listed).toBeInstanceOf(RoleListResponseDto);
+            expect(listed.memberCount).toBe(3);
+            expect(other.memberCount).toBe(0);
+        });
+
+        it('leaves the count out when none was asked for', () => {
+            expect(service.mapList([role])[0].memberCount).toBeUndefined();
+        });
+
+        it('puts the member count on the role page', () => {
+            expect(service.mapGet(role, 2).memberCount).toBe(2);
         });
     });
 

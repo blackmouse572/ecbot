@@ -350,16 +350,29 @@ export class RoleService implements IRoleService {
         return true;
     }
 
-    mapList(roles: RoleEntity[]): RoleListResponseDto[] {
-        return plainToInstance(RoleListResponseDto, roles, {
+    /** memberCounts (by role id) is given only by the workspace role list. */
+    mapList(
+        roles: RoleEntity[],
+        memberCounts?: Map<string, number>
+    ): RoleListResponseDto[] {
+        const dtos = plainToInstance(RoleListResponseDto, roles, {
             excludeExtraneousValues: true,
         });
+        if (memberCounts) {
+            dtos.forEach((dto, i) => {
+                dto.memberCount = memberCounts.get(roles[i].id) ?? 0;
+            });
+        }
+        return dtos;
     }
 
-    mapGet(role: RoleEntity): RoleGetResponseDto {
-        return plainToInstance(RoleGetResponseDto, role, {
+    /** memberCount is given only by the workspace role page. */
+    mapGet(role: RoleEntity, memberCount?: number): RoleGetResponseDto {
+        const dto = plainToInstance(RoleGetResponseDto, role, {
             excludeExtraneousValues: true,
         });
+        if (memberCount !== undefined) dto.memberCount = memberCount;
+        return dto;
     }
 
     mapShort(roles: RoleEntity[]): RoleShortResponseDto[] {
