@@ -49,7 +49,11 @@ describe("ProfileMfaSection", () => {
     });
     renderSection(false);
 
-    fireEvent.click(screen.getByRole("button", { name: "Turn on" }));
+    // A switch, not a status badge plus a Turn on button (10h).
+    expect(screen.queryByText("Off")).toBeNull();
+    fireEvent.click(
+      screen.getByRole("switch", { name: "Two-step verification" }),
+    );
     typePassword("pass");
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
 
@@ -80,5 +84,28 @@ describe("ProfileMfaSection", () => {
       }),
     );
     expect(await screen.findByText("aaaa-bbbb-cccc-dddd")).toBeInTheDocument();
+  });
+
+  it("asks for the password and a code when the switch is turned off", async () => {
+    disable.mockResolvedValue({});
+    renderSection(true);
+
+    const toggle = screen.getByRole("switch", {
+      name: "Two-step verification",
+    });
+    expect(toggle).toBeChecked();
+    fireEvent.click(toggle);
+    typePassword("pass");
+    fireEvent.change(screen.getByLabelText("Authenticator or recovery code"), {
+      target: { value: "123456" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Turn off" }));
+
+    await waitFor(() =>
+      expect(disable).toHaveBeenCalledWith({
+        password: "pass",
+        code: "123456",
+      }),
+    );
   });
 });

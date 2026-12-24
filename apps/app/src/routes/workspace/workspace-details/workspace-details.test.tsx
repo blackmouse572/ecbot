@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import i18n from "@/i18n";
 import { WorkspaceDetails } from "./workspace-details";
 
@@ -61,4 +61,27 @@ describe("WorkspaceDetails", () => {
       screen.getByRole("button", { name: "Xóa workspace" }),
     ).toBeInTheDocument();
   });
+
+  // 10i: on a phone, Chỉnh sửa is a pencil on the header card, so the card
+  // keeps one row.
+  it("shows Chỉnh sửa as a pencil on a phone", () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+    renderPage();
+
+    const edit = screen.getByRole("link", { name: "Chỉnh sửa" });
+    expect(edit).toHaveAttribute(
+      "href",
+      "/lumi-coffee/settings/workspace/edit",
+    );
+    expect(edit).not.toHaveTextContent("Chỉnh sửa");
+  });
+
+  afterEach(() => vi.unstubAllGlobals());
 });

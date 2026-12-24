@@ -2146,10 +2146,6 @@
     "mfa": {
       "domain": "Two-step verification",
       "description": "Ask for a code from your authenticator app each time you sign in.",
-      "status": {
-        "on": "On",
-        "off": "Off"
-      },
       "actions": {
         "enable": "Turn on",
         "disable": "Turn off",
@@ -2204,11 +2200,6 @@
       "success": "Profile updated",
       "error": "Could not update your profile"
     },
-    "status": {
-      "ACTIVE": "Active",
-      "INACTIVE": "Inactive",
-      "BLOCKED": "Blocked"
-    },
     "avatar": {
       "preview": "Avatar preview",
       "upload": "Upload a photo",
@@ -2230,6 +2221,7 @@
     }
   },
   "changePassword": {
+    "title": "Password",
     "domain": "Change Password",
     "fields": {
       "currentPassword": "Current Password",
@@ -4045,7 +4037,8 @@
     "toast": {
       "revoked": "Session revoked",
       "revokeFailed": "Could not revoke this session"
-    }
+    },
+    "thisDevice": "This device"
   },
   "usage": {
     "domain": "Usage",

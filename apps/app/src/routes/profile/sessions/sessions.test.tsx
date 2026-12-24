@@ -33,6 +33,7 @@ const session = (over: Partial<A> = {}): A => ({
   userAgent: "Chrome on macOS",
   country: "VN",
   lastActiveAt: "2026-08-02T10:00:00.000Z",
+  isCurrent: false,
   ...over,
 });
 
@@ -86,6 +87,28 @@ describe("SessionsTable", () => {
 
     expect(screen.getByText("sessions.status.REVOKED")).toBeInTheDocument();
     expect(screen.queryByText("sessions.revoke.label")).toBeNull();
+  });
+
+  // 10h: the API refuses to revoke the session in use, so say which one it is
+  // and offer no Thu hồi there.
+  it("marks this device and offers no revoke on it", () => {
+    vi.mocked(useSessions).mockReturnValue({
+      sessions: [
+        session({ id: "here", userAgent: "Safari on iPhone", isCurrent: true }),
+        session({ id: "other" }),
+      ],
+      count: 2,
+      isLoading: false,
+      isError: false,
+    } as A);
+
+    renderTable();
+
+    const [, here, other] = screen.getAllByRole("row");
+    expect(here).toHaveTextContent("sessions.thisDevice");
+    expect(here).not.toHaveTextContent("sessions.revoke.label");
+    expect(other).not.toHaveTextContent("sessions.thisDevice");
+    expect(other).toHaveTextContent("sessions.revoke.label");
   });
 
   it("renders the empty state when the user has no sessions", () => {

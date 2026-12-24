@@ -2177,10 +2177,6 @@
     "mfa": {
       "domain": "Xác minh hai bước",
       "description": "Mỗi lần đăng nhập, bạn sẽ nhập thêm mã từ ứng dụng xác thực.",
-      "status": {
-        "on": "Đang bật",
-        "off": "Đang tắt"
-      },
       "actions": {
         "enable": "Bật",
         "disable": "Tắt",
@@ -2235,11 +2231,6 @@
       "success": "Đã cập nhật hồ sơ",
       "error": "Không thể cập nhật hồ sơ của bạn"
     },
-    "status": {
-      "ACTIVE": "Đang hoạt động",
-      "INACTIVE": "Ngừng hoạt động",
-      "BLOCKED": "Bị khóa"
-    },
     "avatar": {
       "preview": "Xem trước ảnh đại diện",
       "upload": "Tải ảnh lên",
@@ -2261,6 +2252,7 @@
     }
   },
   "changePassword": {
+    "title": "Mật khẩu",
     "domain": "Đổi mật khẩu",
     "fields": {
       "currentPassword": "Mật khẩu hiện tại",
@@ -4036,7 +4028,8 @@
     "toast": {
       "revoked": "Đã thu hồi phiên",
       "revokeFailed": "Không thể thu hồi phiên này"
-    }
+    },
+    "thisDevice": "Thiết bị này"
   },
   "usage": {
     "domain": "Mức sử dụng",
