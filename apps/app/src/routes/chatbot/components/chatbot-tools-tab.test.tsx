@@ -4,6 +4,8 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const retry = vi.fn();
+const phone = vi.hoisted(() => ({ on: false }));
+const list = vi.hoisted(() => ({ isError: false, empty: false }));
 const tools = [
   {
     id: "t-1",
@@ -27,8 +29,14 @@ vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
+vi.mock("@/hooks/use-media-query", () => ({ useMediaQuery: () => phone.on }));
+
 vi.mock("@/hooks/api/tools", () => ({
-  useListChatbotTools: () => ({ tools, isLoading: false, isError: false }),
+  useListChatbotTools: () => ({
+    tools: list.isError || list.empty ? [] : tools,
+    isLoading: false,
+    isError: list.isError,
+  }),
   useDisableToolOnChatbot: () => ({
     disableToolOnChatbot: vi.fn(),
     isPending: false,
@@ -63,7 +71,12 @@ const renderTab = (onOpenInvocations = vi.fn()) =>
   );
 
 describe("ChatbotToolsTab", () => {
-  beforeEach(() => retry.mockReset());
+  beforeEach(() => {
+    retry.mockReset();
+    phone.on = false;
+    list.isError = false;
+    list.empty = false;
+  });
 
   it("titles the card with the tool count and opens recent runs from it", async () => {
     const onOpenInvocations = vi.fn();
@@ -94,5 +107,58 @@ describe("ChatbotToolsTab", () => {
     expect(buttons).toHaveLength(1);
     await userEvent.click(buttons[0]);
     expect(retry).toHaveBeenCalledWith("t-2");
+  });
+
+  // Review on #917: runs are kept per agent, so they stay reachable once the
+  // last tool is removed, and a list that failed shows no count.
+  it("keeps recent runs reachable with no tools linked", () => {
+    list.empty = true;
+    renderTab();
+
+    expect(
+      screen.getByRole("button", { name: "tools.invocations.title" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows no count when the tools couldn't load", () => {
+    list.isError = true;
+    renderTab();
+
+    expect(screen.getByRole("heading", { level: 2 })).not.toHaveTextContent(
+      "0",
+    );
+    expect(
+      screen.getByRole("button", { name: "tools.invocations.title" }),
+    ).toBeInTheDocument();
+  });
+
+  it("puts each state under the name and Remove in ⋯ on a phone", () => {
+    phone.on = true;
+    renderTab();
+
+    expect(screen.queryByRole("button", { name: "actions.unlink" })).toBeNull();
+    expect(
+      screen.getByText("tools.list.filters.statusOptions.needsreauth"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "tools.chatbotTab.reauth" }),
+    ).toBeInTheDocument();
+  });
+
+  // Review on #921: the dither marks the row, so opening the actions list
+  // must not move it down to the list's bottom.
+  it("keeps a tool's dither on its row, outside the actions list", async () => {
+    const { container } = renderTab();
+    await userEvent.click(
+      screen.getByRole("button", { name: "tools.chatbotTab.expandActions" }),
+    );
+
+    const actions = container.querySelector("[role=region]");
+    expect(actions).not.toBeNull();
+    const dithers = container.querySelectorAll("div[aria-hidden]:has(> svg)");
+    expect(dithers.length).toBeGreaterThan(0);
+    for (const dither of dithers) {
+      expect(dither.parentElement?.contains(actions)).toBe(false);
+    }
   });
 });

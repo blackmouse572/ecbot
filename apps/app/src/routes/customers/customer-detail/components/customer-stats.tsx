@@ -5,7 +5,7 @@ import {
 } from "@/components/customer-marketing";
 import { useConversations } from "@/hooks/api/conversations";
 import { useCustomerMarketing } from "@/hooks/api/customer-marketing";
-import { useCustomerOrderSummary, useOrders } from "@/hooks/api/orders";
+import { useCustomerOrderSummary } from "@/hooks/api/orders";
 import { useDate } from "@/hooks/use-date";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ORDER_DEFAULT_CURRENCY } from "@/routes/orders/constants";
@@ -37,12 +37,6 @@ export const CustomerStats: FC<{ customerId: string }> = ({ customerId }) => {
     workspaceSlug,
     canReadOrders ? customerId : "",
   );
-  // Same query as the Hoạt động card, so it comes from the cache.
-  const { orders } = useOrders(
-    workspaceSlug,
-    { customer: customerId, perPage: 100 },
-    { enabled: canReadOrders },
-  );
   const { conversations } = useConversations({
     customer: customerId,
     perPage: 100,
@@ -51,12 +45,6 @@ export const CustomerStats: FC<{ customerId: string }> = ({ customerId }) => {
   });
   const { marketing } = useCustomerMarketing(customerId);
 
-  const lastOrder = orders
-    .filter((order) => order.status === "CONFIRMED")
-    .sort(
-      (a, b) =>
-        new Date(b.orderedAt).getTime() - new Date(a.orderedAt).getTime(),
-    )[0];
   const latest = conversations[0];
   const lastMessageAt = latest?.lastMessageAt;
   const window = marketing?.freeWindows.find(
@@ -76,28 +64,32 @@ export const CustomerStats: FC<{ customerId: string }> = ({ customerId }) => {
   const consentEvent = marketing?.permissionEvent;
   const consentReason = consentEvent ? toText(consentEvent).reason : null;
 
+  // Until the summary is in (or when it failed), the tile shows a dash.
   const bought = summary?.confirmedOrders ?? 0;
+
+  const purchases = () => {
+    if (!summary) return "–";
+    if (bought === 0) return t(`${KEY}.notBought`);
+
+    return formatMoney(
+      summary.totalSpent ?? 0,
+      ORDER_DEFAULT_CURRENCY,
+      i18n.language,
+    );
+  };
 
   return (
     <div className="shadow-elevation-card-rest bg-ui-bg-base flex divide-x overflow-hidden rounded-lg sm:gap-3 sm:divide-x-0 sm:overflow-visible sm:bg-transparent sm:shadow-none">
       {canReadOrders && (
         <StatTile
           label={t(`${KEY}.purchases`)}
-          value={
-            bought > 0
-              ? formatMoney(
-                  summary?.totalSpent ?? 0,
-                  ORDER_DEFAULT_CURRENCY,
-                  i18n.language,
-                )
-              : t(`${KEY}.notBought`)
-          }
+          value={purchases()}
           hint={
             bought > 0 &&
-            lastOrder &&
+            summary?.lastOrderedAt &&
             t(`${KEY}.boughtHint`, {
               count: bought,
-              date: formatDay(new Date(lastOrder.orderedAt), "dd/MM"),
+              date: formatDay(new Date(summary.lastOrderedAt), "dd/MM"),
             })
           }
         />

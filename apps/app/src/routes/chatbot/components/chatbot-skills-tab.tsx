@@ -72,7 +72,7 @@ export function ChatbotSkillsTab({ chatbotId, workspace }: Props) {
         title={
           <>
             {t("skills.title")}{" "}
-            {!isLoading && (
+            {!isLoading && !isError && (
               <span className="text-ui-fg-muted tabular-nums">
                 {chatbotSkills.length}
               </span>

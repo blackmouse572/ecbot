@@ -31,6 +31,17 @@ const card = (label: string) =>
   screen.getByText(label).closest("[data-stat-card]") as HTMLElement;
 
 describe("ChatbotStatsSection", () => {
+  // Review on #916: a dash means "no data", so it must not flash while the
+  // numbers load.
+  it("shows no dash while the numbers load", () => {
+    analytics.data = {};
+    analytics.isLoading = true;
+    render(<ChatbotStatsSection chatbotId="bot-1" />);
+    analytics.isLoading = false;
+
+    expect(screen.queryByText("-")).toBeNull();
+  });
+
   it("counts conversations instead of giving rates", () => {
     analytics.data = {
       bot: {

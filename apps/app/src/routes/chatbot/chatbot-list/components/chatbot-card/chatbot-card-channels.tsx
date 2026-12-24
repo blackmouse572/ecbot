@@ -40,6 +40,11 @@ export const ChatbotCardChannels: FC<Props> = ({ accounts }) => {
   }
 
   const rest = accounts.length - SHOWN;
+  // A failing channel goes first, so "+ N more" never hides it.
+  const shown = [
+    ...accounts.filter(isFailing),
+    ...accounts.filter((account) => !isFailing(account)),
+  ].slice(0, SHOWN);
 
   return (
     <div className="flex flex-col gap-y-2">
@@ -47,12 +52,14 @@ export const ChatbotCardChannels: FC<Props> = ({ accounts }) => {
         {t("chatbot.details.general.summary", { count: accounts.length })}
       </Text>
       <ul className="flex flex-col gap-y-2">
-        {accounts.slice(0, SHOWN).map((account) => (
+        {shown.map((account) => (
           <li
             key={account.id}
             className={clx(
               "flex min-w-0 items-start gap-x-2",
-              isFailing(account) && "relative",
+              // Positioned for the dither, so it lets clicks through to
+              // the card's link; the channel link takes its own.
+              isFailing(account) && "pointer-events-none relative",
             )}
           >
             {/* Centred on the failing channel, from the card's right edge. */}
@@ -71,7 +78,7 @@ export const ChatbotCardChannels: FC<Props> = ({ accounts }) => {
             <div className="flex min-h-5 min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
               <Link
                 to={`/${workspaceSlug}/${ROUTES.Accounts}/${account.id}`}
-                className="txt-compact-small text-ui-fg-base hover:text-ui-fg-interactive relative z-10 max-w-full truncate"
+                className="txt-compact-small text-ui-fg-base hover:text-ui-fg-interactive pointer-events-auto relative z-10 max-w-full truncate"
               >
                 {account.name}
               </Link>

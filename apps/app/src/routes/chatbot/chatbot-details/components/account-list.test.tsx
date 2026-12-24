@@ -3,6 +3,10 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 
 import "@/i18n";
+const screenSize = vi.hoisted(() => ({ phone: false }));
+vi.mock("@/hooks/use-media-query", () => ({
+  useMediaQuery: () => screenSize.phone,
+}));
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "ws" }),
 }));
@@ -92,5 +96,21 @@ describe("AccountList", () => {
         name: "Reconnect",
       }),
     ).toHaveAttribute("href", "/ws/accounts/create?platform=ZALO_ACCOUNT");
+  });
+
+  // Review on #916: a phone has no hover, so the unlink button can't hide
+  // until hover there.
+  it("keeps the unlink button visible on a phone", () => {
+    screenSize.phone = true;
+    render(
+      <MemoryRouter>
+        <AccountList item={{ id: "bot-1" } as never} accounts={[account()]} />
+      </MemoryRouter>,
+    );
+    screenSize.phone = false;
+
+    expect(
+      screen.getByRole("button", { name: "Unlink Account" }).className,
+    ).not.toMatch(/opacity-0/);
   });
 });

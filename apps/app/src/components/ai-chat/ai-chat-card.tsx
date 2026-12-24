@@ -19,7 +19,7 @@ import type { SourceUrlUIPart } from "ai";
 import type { ReactNode } from "react";
 import type React from "react";
 import { useTranslation } from "react-i18next";
-import { AIChatProvider, useAIChat } from "./ai-chat-provider";
+import { AIChatProvider, useAIChat, useHasAIChat } from "./ai-chat-provider";
 import { AIChatSources } from "./ai-chat-sources";
 import { metadataSources } from "./message-sources";
 import type { RagSource } from "@/types/chat-message";
@@ -320,6 +320,50 @@ export function AIChatCard(props: AIChatCardProps) {
     suggestedReplies,
   } = props;
 
+  // A page that must keep the conversation when the card unmounts (folded,
+  // or a phone sheet closed) holds the chat in a provider above it.
+  const hasChat = useHasAIChat();
+  const card = (
+    <Container
+      className={clx(
+        "p-0 relative flex size-full flex-col divide-y overflow-hidden h-[600px]",
+        className,
+      )}
+    >
+      {heading && (
+        <Header actions={renderHeaderActions} end={renderHeaderEnd}>
+          <div className="flex min-w-0 flex-col gap-y-0.5">
+            <Heading className="truncate" title={heading}>
+              {heading}
+            </Heading>
+            {subheading}
+          </div>
+        </Header>
+      )}
+      <MessageScroller>
+        <MessageScrollerViewport>
+          <MessageScrollerContent>
+            <AIChatMessages
+              audience={audience}
+              showKnowledgeSources={showKnowledgeSources}
+              greeting={greeting}
+            />
+          </MessageScrollerContent>
+        </MessageScrollerViewport>
+        <MessageScrollerButton />
+      </MessageScroller>
+      {greeting && !!suggestedReplies?.length && (
+        <ChatSuggestedReplies
+          replies={suggestedReplies}
+          enterClassName={BUBBLE_ENTER}
+        />
+      )}
+      {renderInput}
+    </Container>
+  );
+
+  if (hasChat) return card;
+
   return (
     <AIChatProvider
       chatbotId={chatbotId}
@@ -327,42 +371,7 @@ export function AIChatCard(props: AIChatCardProps) {
       canSubmit={canSubmit}
       onRestart={onRestart}
     >
-      <Container
-        className={clx(
-          "p-0 relative flex size-full flex-col divide-y overflow-hidden h-[600px]",
-          className,
-        )}
-      >
-        {heading && (
-          <Header actions={renderHeaderActions} end={renderHeaderEnd}>
-            <div className="flex min-w-0 flex-col gap-y-0.5">
-              <Heading className="truncate" title={heading}>
-                {heading}
-              </Heading>
-              {subheading}
-            </div>
-          </Header>
-        )}
-        <MessageScroller>
-          <MessageScrollerViewport>
-            <MessageScrollerContent>
-              <AIChatMessages
-                audience={audience}
-                showKnowledgeSources={showKnowledgeSources}
-                greeting={greeting}
-              />
-            </MessageScrollerContent>
-          </MessageScrollerViewport>
-          <MessageScrollerButton />
-        </MessageScroller>
-        {greeting && !!suggestedReplies?.length && (
-          <ChatSuggestedReplies
-            replies={suggestedReplies}
-            enterClassName={BUBBLE_ENTER}
-          />
-        )}
-        {renderInput}
-      </Container>
+      {card}
     </AIChatProvider>
   );
 }

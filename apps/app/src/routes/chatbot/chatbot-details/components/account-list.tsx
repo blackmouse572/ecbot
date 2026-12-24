@@ -10,6 +10,7 @@ import { ROUTES } from "@/routes/constants";
 import { ArrowUpRightOnBox, PlusMini, XMarkMini } from "@medusajs/icons";
 import {
   Button,
+  clx,
   Container,
   Heading,
   IconButton,
@@ -74,7 +75,11 @@ const LinkedAccountRow = ({
     <IconButton
       variant="transparent"
       size="small"
-      className="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+      // A phone has no hover, so it shows there all the time.
+      className={clx(
+        !isPhone &&
+          "opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100",
+      )}
       aria-label={t("accounts.list.action.unlink")}
       onClick={onUnlink}
       disabled={busy}

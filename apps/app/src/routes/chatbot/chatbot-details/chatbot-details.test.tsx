@@ -54,6 +54,10 @@ vi.mock("../../../components/ai-chat/ai-chat-card", () => ({
     <section aria-label="test chat">{renderHeaderEnd}</section>
   ),
 }));
+// The page holds the chat session; the stubbed card doesn't use it.
+vi.mock("../../../components/ai-chat/ai-chat-provider", () => ({
+  AIChatProvider: ({ children }: { children: ReactNode }) => children,
+}));
 vi.mock("react-router-dom", async () => ({
   ...(await vi.importActual<typeof import("react-router-dom")>(
     "react-router-dom",

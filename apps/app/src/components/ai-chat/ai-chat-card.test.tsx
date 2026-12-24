@@ -3,12 +3,19 @@ import { TooltipProvider } from "@medusajs/ui";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { AIChatCard } from "./ai-chat-card";
+import { AIChatProvider } from "./ai-chat-provider";
 import type { ChatTransportConfig } from "./use-ai-chat-stream";
 
 const chat = vi.hoisted(() => ({
   messages: [] as unknown[],
   status: "ready" as string,
   sendMessage: vi.fn(),
+  // Chat sessions started (one per mounted provider).
+  sessions: 0,
+}));
+
+const { useState: useStateForMock } = await vi.hoisted(async () => ({
+  useState: (await import("react")).useState,
 }));
 
 vi.mock("./use-ai-chat-stream", async () => ({
@@ -16,6 +23,7 @@ vi.mock("./use-ai-chat-stream", async () => ({
     "./use-ai-chat-stream",
   )),
   useAiChat: () => ({
+    _session: useStateForMock(() => (chat.sessions += 1))[0],
     messages: chat.messages,
     status: chat.status,
     error: undefined,
@@ -30,6 +38,24 @@ const transport: ChatTransportConfig = {
   includeCredentials: true,
   invalidateToolInvocations: false,
 };
+
+describe("AIChatCard session", () => {
+  // Review on #916: folding Chat thử, or closing it on a phone, unmounts
+  // the card. A provider above it keeps the conversation.
+  it("uses the chat of a provider above it, so the conversation outlives the card", () => {
+    chat.sessions = 0;
+    const page = (shown: boolean) => (
+      <AIChatProvider chatbotId="bot-1" transport={transport}>
+        {shown && <AIChatCard chatbotId="bot-1" transport={transport} />}
+      </AIChatProvider>
+    );
+    const { rerender } = render(page(true));
+    rerender(page(false));
+    rerender(page(true));
+
+    expect(chat.sessions).toBe(1);
+  });
+});
 
 describe("AIChatCard heading", () => {
   it("truncates a long heading and keeps the full text available as a title, without letting the row squeeze the actions", () => {

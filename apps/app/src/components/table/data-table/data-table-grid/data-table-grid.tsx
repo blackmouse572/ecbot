@@ -11,7 +11,6 @@ type Props<TData> = {
   table: ReactTable<TData>;
   /** All the rows the query matched, across pages. */
   count: number;
-  pageSize: number;
   /** The card brings its own link, switch and menu. */
   renderCard: (row: Row<TData>) => ReactNode;
   commands?: BulkCommand[];
@@ -27,12 +26,11 @@ type Props<TData> = {
 export const DataTableGrid = <TData,>({
   table,
   count,
-  pageSize,
   renderCard,
   commands,
   noResults = false,
 }: Props<TData>) => {
-  const { pageIndex } = table.getState().pagination;
+  const { pageIndex, pageSize } = table.getState().pagination;
   const pageCount = table.getPageCount();
 
   if (noResults) {
@@ -49,7 +47,8 @@ export const DataTableGrid = <TData,>({
           </li>
         ))}
       </ul>
-      {pageCount > 1 && (
+      {/* Also past the last page (a stale ?page= link), so there's a way back. */}
+      {(pageCount > 1 || pageIndex > 0) && (
         <DataTablePagination
           canNextPage={table.getCanNextPage()}
           canPreviousPage={table.getCanPreviousPage()}

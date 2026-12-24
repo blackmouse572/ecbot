@@ -27,11 +27,13 @@ const Grid = ({
   count = data.length,
   selected = {},
   noResults = false,
+  pageIndex = 0,
 }: {
   data: Item[];
   count?: number;
   selected?: Record<string, boolean>;
   noResults?: boolean;
+  pageIndex?: number;
 }) => {
   const table = useReactTable({
     data,
@@ -42,7 +44,7 @@ const Grid = ({
     manualPagination: true,
     pageCount: Math.ceil(count / 2),
     state: {
-      pagination: { pageIndex: 0, pageSize: 2 },
+      pagination: { pageIndex, pageSize: 2 },
       rowSelection: selected,
     },
     enableRowSelection: true,
@@ -52,7 +54,6 @@ const Grid = ({
     <DataTableGrid
       table={table}
       count={count}
-      pageSize={2}
       noResults={noResults}
       renderCard={(row) => <p>{row.original.name}</p>}
       commands={[
@@ -80,6 +81,18 @@ describe("DataTableGrid", () => {
     render(<Grid data={items(2)} count={5} />, { wrapper: MemoryRouter });
 
     expect(screen.getByText("general.next")).toBeInTheDocument();
+  });
+
+  // Review on #920: a stale ?page=2 after the list shrank needs a way back.
+  it("keeps the pager on a page past the last one", () => {
+    render(<Grid data={[]} count={2} pageIndex={1} />, {
+      wrapper: MemoryRouter,
+    });
+
+    expect(screen.getByText("general.prev")).toBeInTheDocument();
+    // Review on #927: no "3 đến 2 trong 2" or "2 / 1" on that page.
+    expect(screen.queryByText(/general\.range/)).toBeNull();
+    expect(screen.queryByText(/general\.pageOf/)).toBeNull();
   });
 
   it("says nothing matched instead of an empty grid", () => {

@@ -42,7 +42,7 @@ const weekOf = (
  */
 export const ChatbotStatsSection: FC<Props> = ({ chatbotId }) => {
   const { t } = useTranslation();
-  const { data } = useWorkspaceAnalytics("7d", BOT_TAB);
+  const { data, isLoading } = useWorkspaceAnalytics("7d", BOT_TAB);
   const f = useAnalyticsFormat();
 
   const now = weekOf(data.bot?.byChatbot, chatbotId);
@@ -61,6 +61,7 @@ export const ChatbotStatsSection: FC<Props> = ({ chatbotId }) => {
     <div className="@container">
       <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-4">
         <ChatbotStatCard
+          isLoading={isLoading}
           label={t("chatbot.details.stats.conversations")}
           value={now && f.number(now.conversations)}
           unit={now && conversationsUnit(now.conversations)}
@@ -76,6 +77,7 @@ export const ChatbotStatsSection: FC<Props> = ({ chatbotId }) => {
           )}
         </ChatbotStatCard>
         <ChatbotStatCard
+          isLoading={isLoading}
           label={t("chatbot.details.stats.botResolved")}
           value={now && f.number(now.resolved)}
           unit={
@@ -100,6 +102,7 @@ export const ChatbotStatsSection: FC<Props> = ({ chatbotId }) => {
             })}
         </ChatbotStatCard>
         <ChatbotStatCard
+          isLoading={isLoading}
           label={t("chatbot.details.stats.handedOver")}
           value={now && f.number(now.handedOver)}
           unit={now && conversationsUnit(now.handedOver)}
@@ -110,14 +113,20 @@ export const ChatbotStatsSection: FC<Props> = ({ chatbotId }) => {
               count: before.handedOver,
             })}
         </ChatbotStatCard>
-        <FirstReplyCard seconds={now?.conversations ? firstReply : undefined} />
+        <FirstReplyCard
+          isLoading={isLoading}
+          seconds={now?.conversations ? firstReply : undefined}
+        />
       </div>
     </div>
   );
 };
 
 /** Median seconds to the first bot reply: seconds under a minute, then minutes. */
-const FirstReplyCard: FC<{ seconds?: number }> = ({ seconds }) => {
+const FirstReplyCard: FC<{ seconds?: number; isLoading?: boolean }> = ({
+  seconds,
+  isLoading,
+}) => {
   const { t } = useTranslation();
   const f = useAnalyticsFormat();
   const minutes = seconds !== undefined && seconds >= 60;
@@ -130,6 +139,7 @@ const FirstReplyCard: FC<{ seconds?: number }> = ({ seconds }) => {
 
   return (
     <ChatbotStatCard
+      isLoading={isLoading}
       label={t("chatbot.details.stats.firstReply")}
       value={value === undefined ? undefined : f.number(value)}
       unit={t(

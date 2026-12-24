@@ -143,7 +143,6 @@ export const ChatbotListTable = () => {
           <DataTableGrid
             table={table}
             count={count}
-            pageSize={CHATBOT_CONSTANTS.PAGE_SIZE}
             noResults={count === 0}
             commands={commands}
             renderCard={(row) => (

@@ -1,11 +1,15 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import "@/i18n";
 import {
   AccountAlertSection,
   type AccountAlertSectionProps,
 } from "./account-alert-section";
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 const renderSection = (item: AccountAlertSectionProps["item"]) =>
   render(
@@ -93,7 +97,11 @@ describe("AccountAlertSection", () => {
     expect(screen.queryByRole("link")).toBeNull();
   });
 
+  // The short date drops the year only within this year, and turns into a
+  // weekday within a week, so the clock is pinned.
   it("says since when the channel has been failing", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-23T05:00:00.000Z"));
     renderSection({
       id: "acc-1",
       type: "ZALO_PAGE",
@@ -101,8 +109,8 @@ describe("AccountAlertSection", () => {
       sendFailingSince: "2026-11-29T11:46:00.000Z",
     });
 
-    expect(screen.getByText(/^Failing since/)).toHaveTextContent(
-      /^Failing since 29 Nov$/,
+    expect(screen.getByText(/^Failing since/).textContent).toBe(
+      "Failing since 29 Nov",
     );
   });
 });

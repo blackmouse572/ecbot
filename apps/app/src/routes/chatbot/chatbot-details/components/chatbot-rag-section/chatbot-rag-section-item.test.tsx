@@ -2,12 +2,16 @@ import i18n from "@/i18n";
 import { TooltipProvider } from "@medusajs/ui";
 import type { ChatbotKnowledgeItemResponseDto } from "@repo/client";
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   KB_STATUS_CONFIG,
   KB_TYPE_CONFIG,
 } from "@/routes/knowledge-base/constants";
 import { ChatbotRAGSectionItem } from "./chatbot-rag-section-item";
+
+const phone = vi.hoisted(() => ({ on: false }));
+
+vi.mock("@/hooks/use-media-query", () => ({ useMediaQuery: () => phone.on }));
 
 const renderItem = (status: string, extra: Record<string, unknown> = {}) =>
   render(
@@ -32,6 +36,28 @@ const renderItem = (status: string, extra: Record<string, unknown> = {}) =>
 // The card reads like a row of the Knowledge Base list: same type label and
 // status badge, so an item looks the same on both pages.
 describe("ChatbotRAGSectionItem", () => {
+  beforeEach(() => {
+    phone.on = false;
+  });
+
+  it("folds Preview and Remove into ⋯ on a phone", () => {
+    phone.on = true;
+    renderItem("COMPLETED");
+
+    expect(
+      screen.queryByRole("button", { name: i18n.t("actions.preview") }),
+    ).toBeNull();
+    expect(screen.getByText("Return policy")).toBeInTheDocument();
+  });
+
+  it("shows Preview and Remove on the row on a computer", () => {
+    renderItem("COMPLETED");
+
+    expect(
+      screen.getByRole("button", { name: i18n.t("actions.preview") }),
+    ).toBeInTheDocument();
+  });
+
   it("labels the type the way the knowledge list does", () => {
     renderItem("COMPLETED");
 

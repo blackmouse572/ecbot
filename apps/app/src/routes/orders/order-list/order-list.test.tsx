@@ -22,6 +22,7 @@ const lists = vi.hoisted(() => ({
   // Totals past one page, by source; the default is the rows given.
   totals: {} as Record<string, number>,
   closed: [] as unknown[],
+  pages: [] as { source?: string; page?: number }[],
 }));
 
 vi.mock("@/hooks/api/nav-counts", () => ({
@@ -57,7 +58,11 @@ vi.mock("@repo/ui/common-components", () => ({
   ),
 }));
 vi.mock("@/hooks/api/orders", () => ({
-  useOrders: (_ws: string, query: { status: string; source?: string }) => {
+  useOrders: (
+    _ws: string,
+    query: { status: string; source?: string; page?: number },
+  ) => {
+    lists.pages.push({ source: query.source, page: query.page });
     const orders =
       query.status === "CONFIRMED"
         ? lists.closed
@@ -124,6 +129,7 @@ describe("OrderList", () => {
     lists.bySource = {};
     lists.totals = {};
     lists.closed = [];
+    lists.pages = [];
     counts.pendingOrders = 2;
     settings.enabled = true;
     screenSize.phone = false;
@@ -170,6 +176,23 @@ describe("OrderList", () => {
     expect(
       screen.getAllByRole("columnheader", { name: "orders.columns.customer" }),
     ).toHaveLength(1);
+  });
+
+  // Review on #920: a ?page=2 left from when the list was longer would load
+  // an empty page into the shared table, with no pager to go back.
+  it("starts both lists from page 1 once they share one table", async () => {
+    lists.bySource = {
+      "BOT,MANUAL,IMPORT": [order({ id: "o1", customerName: "Ngô An" })],
+      CHAT: [order({ id: "o2", source: "CHAT", customerName: "Hà My" })],
+    };
+
+    renderAt("/lumi/orders?page=2&maybe_page=3");
+    await screen.findByText("Hà My");
+
+    const last = (source: string) =>
+      lists.pages.filter((query) => query.source === source).at(-1);
+    expect(last("BOT,MANUAL,IMPORT")?.page).toBe(1);
+    expect(last("CHAT")?.page).toBe(1);
   });
 
   it("pages each list on its own once one runs past a page", async () => {

@@ -4,8 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 
 const orders = vi.hoisted(() => ({
   canRead: false,
-  summary: undefined as Record<string, number> | undefined,
-  list: [] as Record<string, unknown>[],
+  summary: undefined as Record<string, number | string> | undefined,
 }));
 
 const marketing = vi.hoisted(() => ({
@@ -25,7 +24,6 @@ vi.mock("@/hooks/use-workspace-params", () => ({
 }));
 vi.mock("@/hooks/api/orders", () => ({
   useCustomerOrderSummary: () => ({ summary: orders.summary }),
-  useOrders: () => ({ orders: orders.list }),
 }));
 vi.mock("@/hooks/api/conversations", () => ({
   useConversations: () => ({ conversations: [] }),
@@ -57,11 +55,12 @@ describe("CustomerStats", () => {
 
   it("sums what they bought in one tile: the total, how many and when last", () => {
     orders.canRead = true;
-    orders.summary = { totalSpent: 1200000, confirmedOrders: 1 };
-    orders.list = [
-      { status: "CONFIRMED", orderedAt: "2026-12-02T05:00:00.000Z" },
-      { status: "PENDING", orderedAt: "2026-12-20T05:00:00.000Z" },
-    ];
+    // Count, total and date come from one summary, so they always agree.
+    orders.summary = {
+      totalSpent: 1200000,
+      confirmedOrders: 1,
+      lastOrderedAt: "2026-12-02T05:00:00.000Z",
+    };
     render(<CustomerStats customerId="c1" />);
 
     expect(screen.getByText("Purchases")).toBeInTheDocument();
@@ -74,10 +73,19 @@ describe("CustomerStats", () => {
   it("says plainly when they have not bought yet", () => {
     orders.canRead = true;
     orders.summary = { totalSpent: 0, confirmedOrders: 0 };
-    orders.list = [];
     render(<CustomerStats customerId="c1" />);
 
     expect(screen.getByText("Not bought yet")).toBeInTheDocument();
     expect(screen.queryByText(/₫|VND/)).not.toBeInTheDocument();
+  });
+
+  // Review on #918: a summary on its way (or failed) is not "no purchases".
+  it("shows a dash, not Not bought yet, until the summary is in", () => {
+    orders.canRead = true;
+    orders.summary = undefined;
+    render(<CustomerStats customerId="c1" />);
+
+    expect(screen.queryByText("Not bought yet")).not.toBeInTheDocument();
+    expect(screen.getAllByText("–").length).toBeGreaterThan(0);
   });
 });
