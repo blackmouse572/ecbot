@@ -761,4 +761,28 @@ describe('SkillService', () => {
             expect(instructions).toBe('Source');
         });
     });
+    // Quy trình list: each shop skill shows how many agents use it.
+    describe('agent counts', () => {
+        // Outside an EntityManager, wrap() hands back the object itself.
+        const skill = (id: string) =>
+            ({ id, name: id, toObject: () => ({ id, name: id }) }) as any;
+
+        it('puts each count on its skill, zero when no agent uses it', () => {
+            const skills = [skill('s-1'), skill('s-2')];
+
+            const list = service.mapList(
+                skills,
+                undefined,
+                new Map([['s-1', 2]])
+            );
+
+            expect(list.map(skill => skill.chatbotCount)).toEqual([2, 0]);
+        });
+
+        it('leaves the count out when none was read', () => {
+            const skills = [skill('s-1')];
+
+            expect(service.mapList(skills)[0].chatbotCount).toBeUndefined();
+        });
+    });
 });

@@ -85,7 +85,8 @@ export type ToolListParams = {
   orderDirection?: "ASC" | "DESC";
   kind?: "HTTP" | "MCP";
   status?: "ACTIVE" | "NEEDS_REAUTH" | "EXPIRED" | "REVOKED";
-  mcpProvider?: "COMPOSIO" | "ECCHO" | "OPERATOR";
+  /** READY: from the app store; CUSTOM: an HTTP call or own MCP server. */
+  source?: "READY" | "CUSTOM";
 };
 
 export const toolListQueryOptions = (
@@ -97,7 +98,7 @@ export const toolListQueryOptions = (
     queryFn: () =>
       toolWorkspaceControllerListV1({
         path: { workspace } as never,
-        // Cast: generated client doesn't yet know about kind/status/mcpProvider.
+        // Cast: generated client doesn't yet know about kind/status/source.
         // Re-run `pnpm generate:client` after the API change to update types.
         query: params as A,
       }).then((res) => res.data as A as ToolWorkspaceControllerListV1Response),

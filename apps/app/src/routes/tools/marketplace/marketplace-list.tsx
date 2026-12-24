@@ -12,8 +12,6 @@ import { MarketplaceHeader } from "./components/marketplace-header";
 import { MarketplaceToolbar } from "./components/marketplace-toolbar";
 import type { ToolkitCardData } from "./components/toolkit-card";
 
-type MarketplaceProvider = "composio" | "eccho";
-
 const DEFAULT_PER_PAGE = 24;
 
 export const MarketplaceList = () => {
@@ -25,8 +23,6 @@ export const MarketplaceList = () => {
   const perPage = Number(
     searchParams.get("perPage") ?? String(DEFAULT_PER_PAGE),
   );
-  const provider = (searchParams.get("provider") ??
-    "composio") as MarketplaceProvider;
   const search = searchParams.get("search") ?? "";
   const category = searchParams.get("category") ?? "";
 
@@ -47,7 +43,6 @@ export const MarketplaceList = () => {
   const { catalog, total, totalPage, isLoading } = useMarketplaceCatalog(
     workspaceSlug,
     { search, category, page, perPage },
-    { enabled: provider === "composio" },
   );
 
   const toolkits: ToolkitCardData[] = useMemo(

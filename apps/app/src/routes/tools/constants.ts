@@ -19,9 +19,8 @@ export const TOOL_QUERY_PARAMS = [
   "perPage",
   "search",
   "order",
-  "kind",
   "status",
-  "mcpProvider",
+  "source",
   "sourceToolkit",
 ] as const;
 

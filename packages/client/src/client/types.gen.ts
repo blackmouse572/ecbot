@@ -3495,6 +3495,10 @@ export type SkillListResponseDto = {
      * Owning workspace name (absent for builtin skills)
      */
     workspaceName?: string;
+    /**
+     * How many agents have this skill turned on. Only the workspace list fills it.
+     */
+    chatbotCount?: number;
 };
 
 export type SkillGetResponseDto = {
@@ -3546,6 +3550,10 @@ export type SkillGetResponseDto = {
      * Owning workspace name (absent for builtin skills)
      */
     workspaceName?: string;
+    /**
+     * How many agents have this skill turned on. Only the workspace list fills it.
+     */
+    chatbotCount?: number;
     /**
      * CONTENT: the markdown the owner wrote. STEPS: the compiled body the agent loads.
      */

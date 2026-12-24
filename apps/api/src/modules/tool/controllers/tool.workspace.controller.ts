@@ -8,6 +8,7 @@ import {
     Param,
     Patch,
     Post,
+    Query,
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { ApiTags } from '@nestjs/swagger';
@@ -77,6 +78,7 @@ import { ToolService } from 'src/modules/tool/services/tool.service';
 import { UserEntity } from 'src/modules/user/repository/entities/user.entity';
 import { UserProtected } from 'src/modules/user/decorators/user.decorator';
 import { UserParsePipe } from 'src/modules/user/pipes/user.parse.pipe';
+import { ToolSourceFilterPipe } from 'src/modules/tool/pipes/tool.source-filter.pipe';
 import {
     WorkspacePayload,
     WorkspacePolicyAbilityProtected,
@@ -131,12 +133,15 @@ export class ToolWorkspaceController {
                 queryField: 'status',
             }
         )
-        status: Record<string, any>
+        status: Record<string, any>,
+        @Query('source', ToolSourceFilterPipe)
+        source: Record<string, any> | undefined
     ): Promise<IResponsePaging<ToolListResponseDto>> {
         const find: Record<string, any> = {
             ..._search,
             ...kind,
             ...status,
+            ...source,
         };
         const [tools, total] = await Promise.all([
             this.toolService.findAllByWorkspace(workspace.id, find, {

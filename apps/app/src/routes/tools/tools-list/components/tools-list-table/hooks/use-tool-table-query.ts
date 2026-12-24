@@ -12,15 +12,14 @@ export const useToolTableQuery = ({
   pageSize = 20,
 }: UseToolTableQueryProps) => {
   const queryObject = useQueryParams([...TOOL_QUERY_PARAMS], prefix);
-  const { search, page, kind, status, mcpProvider } = queryObject;
+  const { search, page, status, source } = queryObject;
 
   const searchParams: ToolListParams = {
     perPage: pageSize,
     page: page ? Number(page) : 1,
     search: search || undefined,
-    kind: (kind || undefined) as ToolListParams["kind"],
     status: (status || undefined) as ToolListParams["status"],
-    mcpProvider: (mcpProvider || undefined) as ToolListParams["mcpProvider"],
+    source: (source || undefined) as ToolListParams["source"],
   };
 
   return { searchParams, raw: queryObject };

@@ -1,6 +1,6 @@
 import "@/i18n";
 import i18n from "@/i18n";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -11,7 +11,13 @@ const catalog = vi.hoisted(() => ({
   args: undefined as unknown,
 }));
 
+// SAFETY: the installed check only reads each tool's source toolkit.
+const installed = vi.hoisted(() => ({ tools: [] as unknown[] }));
+
 vi.mock("@/hooks/api/tools", () => ({
+  getToolkitSlug: (item?: { source?: { toolkit?: unknown } }) =>
+    typeof item?.source?.toolkit === "string" ? item.source.toolkit : undefined,
+  useListTools: () => installed,
   useMarketplaceCatalog: (_ws: string, filters: unknown) => {
     catalog.args = filters;
     return catalog;
@@ -22,6 +28,7 @@ vi.mock("@/hooks/use-workspace-params", () => ({
 }));
 
 import { ToolAddMenu } from "./tools-list-table/tool-add-menu";
+import { useToolTableFilters } from "./tools-list-table/hooks/use-tool-table-filters";
 import { ToolInUseCell } from "./tools-list-table/tool-in-use-cell";
 import { ToolsPopularSection } from "./tools-popular-section";
 
@@ -91,9 +98,42 @@ describe("ToolsPopularSection", () => {
     );
   });
 
+  it("marks the apps the shop already installed", () => {
+    catalog.catalog = [
+      { slug: "googlesheets", name: "Google Sheets" },
+      { slug: "shopify", name: "Shopify" },
+    ];
+    installed.tools = [{ id: "t1", source: { toolkit: "googlesheets" } }];
+    inRouter(<ToolsPopularSection />);
+
+    expect(screen.getByText("Google Sheets").closest("a")).toHaveTextContent(
+      "Installed",
+    );
+    expect(screen.getByText("Shopify").closest("a")).not.toHaveTextContent(
+      "Installed",
+    );
+    installed.tools = [];
+  });
+
   it("hides itself when the store has nothing", () => {
     catalog.catalog = [];
     const { container } = inRouter(<ToolsPopularSection />);
     expect(container).toBeEmptyDOMElement();
+  });
+});
+
+describe("useToolTableFilters", () => {
+  it("filters by where a tool comes from and its state, in owner words", () => {
+    const { result } = renderHook(() => useToolTableFilters());
+
+    expect(result.current.map((filter) => filter.key)).toEqual([
+      "source",
+      "status",
+    ]);
+    const source = result.current[0] as { options: { label: string }[] };
+    expect(source.options.map((option) => option.label)).toEqual([
+      "Ready-made",
+      "Set up yourself",
+    ]);
   });
 });

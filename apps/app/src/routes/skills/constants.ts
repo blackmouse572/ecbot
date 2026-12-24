@@ -7,4 +7,4 @@ export const SKILL_STATUS_COLOR: Record<string, "green" | "grey"> = {
   INACTIVE: "grey",
 };
 
-export const SKILL_QUERY_PARAMS = ["page", "perPage", "search", "source"];
+export const SKILL_QUERY_PARAMS = ["page", "perPage", "search"];

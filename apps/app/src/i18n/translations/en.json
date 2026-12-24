@@ -41,11 +41,13 @@
     "list": {
       "noRecordsMessage": "A skill is a procedure: the steps your agent follows to handle a task, like a refund or a booking. Create one, or start from a template.",
       "noTemplates": "No templates available.",
-      "filters": {
-        "source": "Source"
-      },
       "noRecordsTitle": "No skills yet",
-      "createFirst": "Create skill"
+      "createFirst": "Create skill",
+      "usedBy_one": "{{count}} agent",
+      "usedBy_other": "{{count}} agents",
+      "notUsed": "Not used yet",
+      "whenToUse": "When to use",
+      "inUse": "In use"
     },
     "chatbotTab": {
       "addTitle": "Attach a skill",
@@ -102,6 +104,13 @@
       "notAttached": "No agent uses this skill yet.",
       "missingTool": "This agent does not have {{tool}}, so that step will not work.",
       "uses": "Uses"
+    },
+    "templates": {
+      "title": "Ready-made templates",
+      "count_one": "{{count}} template",
+      "count_other": "{{count}} templates",
+      "use": "Use template",
+      "more": "See {{count}} more"
     }
   },
   "app": {
@@ -3558,9 +3567,8 @@
         "inUse": "In use"
       },
       "filters": {
-        "kind": "Kind",
+        "source": "Source",
         "status": "Status",
-        "mcpProvider": "MCP Provider",
         "statusOptions": {
           "active": "Active",
           "needsreauth": "Needs Reauth",
@@ -3812,13 +3820,7 @@
       "noResults": "No apps found.",
       "pagination": "Page {{page}} of {{totalPage}}",
       "filters": {
-        "provider": "Provider",
         "category": "Category"
-      },
-      "providerTab": {
-        "composio": "Composio",
-        "eccho": "Ecbot",
-        "ecchoComingSoon": "Coming soon: first-party tools land in a follow-up."
       },
       "access": {
         "actionsTitle": "What it can do ({{count}})",
@@ -3843,7 +3845,8 @@
       "custom": {
         "message": "Can't find the app you use? A developer can set it up with an HTTP API or an MCP server.",
         "action": "Set up yourself"
-      }
+      },
+      "installed": "Installed"
     },
     "mcp": {
       "create": {

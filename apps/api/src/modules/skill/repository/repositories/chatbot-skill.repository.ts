@@ -55,6 +55,32 @@ export class ChatbotSkillRepository extends EntityRepository<ChatbotSkillEntity>
     }
 
     /** Every chatbot the skill is attached to, in any workspace, enabled or not. */
+    /** How many live agents have each skill turned on. */
+    async countChatbotsBySkills(
+        skillIds: string[]
+    ): Promise<Map<string, number>> {
+        if (skillIds.length === 0) return new Map();
+
+        const rows: { id: string; chatbot_count: string }[] = await this.em
+            .getConnection()
+            .execute(
+                `
+                SELECT link.skill_id AS id,
+                       COUNT(DISTINCT link.chatbot_id) AS chatbot_count
+                FROM chatbot_skills link
+                JOIN chatbots ON chatbots.id = link.chatbot_id
+                WHERE link.skill_id IN (?)
+                  AND link.enabled
+                  AND NOT link.deleted
+                  AND chatbots.deleted_at IS NULL
+                GROUP BY link.skill_id
+                `,
+                [skillIds]
+            );
+
+        return new Map(rows.map(row => [row.id, Number(row.chatbot_count)]));
+    }
+
     async findChatbotIdsBySkillId(skillId: string): Promise<string[]> {
         const rows = await this.find({
             skill: { id: skillId },

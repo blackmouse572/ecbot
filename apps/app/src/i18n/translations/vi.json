@@ -41,11 +41,12 @@
     "list": {
       "noRecordsMessage": "Mỗi skill là một quy trình: các bước agent làm theo để xử lý một việc, như hoàn tiền hay đặt lịch. Hãy tạo mới, hoặc bắt đầu từ một mẫu có sẵn.",
       "noTemplates": "Chưa có mẫu nào.",
-      "filters": {
-        "source": "Nguồn"
-      },
       "noRecordsTitle": "Chưa có skill nào",
-      "createFirst": "Tạo skill"
+      "createFirst": "Tạo quy trình",
+      "usedBy_other": "{{count}} agent",
+      "notUsed": "Chưa dùng",
+      "whenToUse": "Khi nào dùng",
+      "inUse": "Đang dùng"
     },
     "chatbotTab": {
       "addTitle": "Gắn skill",
@@ -102,6 +103,12 @@
       "notAttached": "Chưa có agent nào dùng skill này.",
       "missingTool": "Agent này chưa có {{tool}}, nên bước đó sẽ không chạy được.",
       "uses": "Sử dụng"
+    },
+    "templates": {
+      "title": "Mẫu có sẵn",
+      "count_other": "{{count}} mẫu",
+      "use": "Dùng mẫu",
+      "more": "Xem thêm {{count}} mẫu"
     }
   },
   "app": {
@@ -3555,9 +3562,8 @@
         "inUse": "Đang dùng"
       },
       "filters": {
-        "kind": "Loại",
+        "source": "Nguồn",
         "status": "Trạng thái",
-        "mcpProvider": "Nhà cung cấp MCP",
         "statusOptions": {
           "active": "Hoạt động",
           "needsreauth": "Cần xác thực lại",
@@ -3808,13 +3814,7 @@
       "noResults": "Không tìm thấy ứng dụng nào.",
       "pagination": "Trang {{page}} / {{totalPage}}",
       "filters": {
-        "provider": "Nhà cung cấp",
         "category": "Danh mục"
-      },
-      "providerTab": {
-        "composio": "Composio",
-        "eccho": "Ecbot",
-        "ecchoComingSoon": "Sắp ra mắt: công cụ nội bộ sẽ có trong bản cập nhật tới."
       },
       "access": {
         "actionsTitle": "Công cụ này làm được gì ({{count}})",
@@ -3839,7 +3839,8 @@
       "custom": {
         "message": "Không thấy ứng dụng cần dùng? Lập trình viên có thể tự cấu hình bằng HTTP API hoặc máy chủ MCP.",
         "action": "Tự cấu hình"
-      }
+      },
+      "installed": "Đã cài"
     },
     "mcp": {
       "create": {

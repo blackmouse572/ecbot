@@ -2,6 +2,7 @@ import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { Text } from "@medusajs/ui";
 import { type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useInstalledToolkits } from "../../hooks/use-installed-toolkits";
 import { ToolkitCard, type ToolkitCardData } from "./toolkit-card";
 import { ListSkeleton } from "@repo/ui/common-components";
 
@@ -18,6 +19,7 @@ export function MarketplaceBody({
 }: MarketplaceBodyProps) {
   const { t } = useTranslation();
   const { workspaceSlug } = useWorkspaceParams();
+  const installed = useInstalledToolkits();
 
   return (
     <div className="px-6 py-4">
@@ -39,6 +41,7 @@ export function MarketplaceBody({
                 key={toolkit.slug}
                 toolkit={toolkit}
                 to={`/${workspaceSlug}/tools/marketplace/${encodeURIComponent(toolkit.slug)}`}
+                installed={installed.has(toolkit.slug)}
               />
             ),
           )}

@@ -1,5 +1,5 @@
-import { CreatedAtCell } from "@repo/ui/table";
-import { Badge } from "@medusajs/ui";
+import { DateCell } from "@repo/ui/table";
+import { Text } from "@medusajs/ui";
 import type { SkillListResponseDto } from "@repo/client";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useMemo } from "react";
@@ -16,21 +16,14 @@ export const useSkillTableColumns = () => {
         id: "name",
         header: () => t("fields.name"),
         cell: ({ row }) => (
-          <div className="flex items-center gap-x-2">
-            <span className="txt-compact-small font-medium">
-              {row.original.name}
-            </span>
-            {row.original.isBuiltin && (
-              <Badge size="2xsmall" color="purple" className="shrink-0">
-                {t("skills.builtin")}
-              </Badge>
-            )}
-          </div>
+          <span className="txt-compact-small font-medium">
+            {row.original.name}
+          </span>
         ),
       }),
       columnHelper.display({
         id: "description",
-        header: () => t("fields.description"),
+        header: () => t("skills.list.whenToUse"),
         cell: ({ row }) => (
           <span className="txt-compact-small line-clamp-1 text-ui-fg-subtle">
             {row.original.description ?? ""}
@@ -38,9 +31,29 @@ export const useSkillTableColumns = () => {
         ),
       }),
       columnHelper.display({
+        id: "inUse",
+        header: () => t("skills.list.inUse"),
+        cell: ({ row }) => {
+          const count = row.original.chatbotCount ?? 0;
+
+          return count > 0 ? (
+            <Text size="small" className="text-ui-fg-subtle">
+              {t("skills.list.usedBy", { count })}
+            </Text>
+          ) : (
+            <Text size="small" className="text-ui-fg-muted">
+              {t("skills.list.notUsed")}
+            </Text>
+          );
+        },
+      }),
+      columnHelper.display({
         id: "updatedAt",
         header: () => t("fields.updatedAt"),
-        cell: ({ row }) => <CreatedAtCell date={row.original.updatedAt} />,
+        // A skill never edited since it was made was last changed then.
+        cell: ({ row }) => (
+          <DateCell date={row.original.updatedAt ?? row.original.createdAt} />
+        ),
       }),
     ],
     [t],
