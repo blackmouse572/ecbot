@@ -12,6 +12,7 @@ const current = vi.hoisted(() => ({
   actions: ["manage"] as string[],
   listError: null as unknown,
   listEnabled: undefined as boolean | undefined,
+  credentials: null as unknown[] | null,
 }));
 
 vi.mock("@repo/auth", async (importOriginal) => ({
@@ -31,13 +32,14 @@ vi.mock("@/hooks/api/client-credentials", () => ({
     return {
       isError: enabled && !!current.listError,
       error: current.listError,
-      credentials: [
+      credentials: current.credentials ?? [
         {
           id: "c1",
           name: "Claude Desktop",
           key: "pk_123",
           isActive: true,
           createdAt: "2026-11-01T00:00:00Z",
+          lastUsedAt: null,
           createdBy: { id: "u1", name: "Ada", email: "ada@example.com" },
         },
       ],
@@ -76,6 +78,7 @@ describe("API keys page", () => {
   beforeEach(() => {
     current.actions = ["manage"];
     current.listError = null;
+    current.credentials = null;
   });
 
   it("explains keys and shows the MCP quick start", () => {
@@ -100,16 +103,69 @@ describe("API keys page", () => {
     const headers = screen
       .getAllByRole("columnheader")
       .map((th) => th.textContent);
-    expect(headers.slice(0, 5)).toEqual([
+    expect(headers.slice(0, 6)).toEqual([
       "Name",
       "Key ID",
       "Created by",
       "Status",
+      "Last used",
       "Created",
     ]);
     expect(screen.getByRole("link", { name: /Ada/ }).getAttribute("href")).toBe(
       "/kunmart/settings/members/u1",
     );
+  });
+
+  it("says when a key was last used, or that it never was", () => {
+    current.credentials = [
+      {
+        id: "c1",
+        name: "Claude Desktop",
+        key: "pk_123",
+        isActive: true,
+        createdAt: "2026-11-01T00:00:00Z",
+        lastUsedAt: "2026-11-03T08:40:00Z",
+      },
+      {
+        id: "c2",
+        name: "Zapier test",
+        key: "pk_456",
+        isActive: false,
+        createdAt: "2026-11-02T00:00:00Z",
+        lastUsedAt: null,
+      },
+    ];
+    renderPage();
+
+    expect(screen.getByText("Never used")).toBeTruthy();
+    expect(screen.getByText("Inactive")).toBeTruthy();
+  });
+
+  // The list comes first; how to connect an MCP client sits in its own card
+  // below it, and stays when there is no key yet.
+  it("puts the MCP card after the key list, even with no keys", () => {
+    renderPage();
+    const list = screen.getByRole("heading", { name: "API keys" });
+    const mcp = screen.getByRole("heading", {
+      name: "Connect an AI client with MCP",
+    });
+    expect(
+      list.compareDocumentPosition(mcp) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      screen.getByText("Claude Desktop").compareDocumentPosition(mcp) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("keeps the MCP card when there is no key yet", () => {
+    current.credentials = [];
+    renderPage();
+
+    expect(screen.getByText("No API keys yet")).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: "Connect an AI client with MCP" }),
+    ).toBeTruthy();
   });
 
   it("tells members without permission who can create keys", () => {
@@ -195,7 +251,7 @@ describe("API keys page", () => {
     renderPage();
 
     expect(await openRowMenu()).toBeNull();
-    expect(screen.getAllByRole("columnheader")).toHaveLength(5);
+    expect(screen.getAllByRole("columnheader")).toHaveLength(6);
   });
 
   it("explains the key ID column", () => {

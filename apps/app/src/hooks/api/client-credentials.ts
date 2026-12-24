@@ -19,6 +19,8 @@ export type ClientCredentialGetResponseDto = {
   endDate?: string | null;
   createdAt: string;
   updatedAt?: string;
+  /** Last call made with the key, to within five minutes; null when never. */
+  lastUsedAt?: string | null;
   // The list populates the creator (DatabaseRepository default populate).
   createdBy?: { id: string; name: string; email: string } | null;
 };

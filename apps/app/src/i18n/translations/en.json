@@ -3435,7 +3435,6 @@
   "settings": {
     "customerTags": {
       "title": "Customer tags",
-      "description": "Manage the catalog of tags that can be applied to customers in this workspace.",
       "actions": {
         "create": "Create tag",
         "edit": "Edit",
@@ -3446,12 +3445,7 @@
         "namePlaceholder": "e.g. VIP",
         "emoji": "Emoji",
         "description": "Description",
-        "descriptionPlaceholder": "What is this tag used for?",
-        "triggersHandoff": "Triggers handoff",
-        "triggersHandoffHelp": "When this tag is applied, automatically hand the conversation off to a human operator.",
-        "notifiesTeam": "Notify the team",
-        "notifiesTeamHelp": "When the agent applies this tag, notify the team in the app and by email. The agent keeps replying.",
-        "notifiesTeamByHandoff": "A handoff already notifies the team."
+        "descriptionPlaceholder": "What is this tag used for?"
       },
       "toast": {
         "created": "Tag created.",
@@ -3464,12 +3458,30 @@
       "errors": {
         "nameTaken": "A tag with this name already exists."
       },
-      "handoff": {
-        "yes": "Yes",
-        "no": "No"
-      },
       "emptyTitle": "No tags yet",
-      "empty": "Tags help you group customers, for example VIP or wholesale."
+      "empty": "Tags help you group customers, for example VIP or wholesale.",
+      "agentAction": {
+        "column": "When the agent tags",
+        "formLabel": "When the agent applies this tag",
+        "tag": {
+          "label": "Just tag",
+          "hint": "The agent keeps replying and tells no one."
+        },
+        "notify": {
+          "label": "Notify the team",
+          "hint": "In the app and by email. The agent keeps replying."
+        },
+        "handoff": {
+          "label": "Hand off to staff",
+          "hint": "The agent stops and staff reply. The team is notified."
+        }
+      },
+      "customers": {
+        "column": "Customers",
+        "count_one": "{{count}} customer",
+        "count_other": "{{count}} customers",
+        "none": "None yet"
+      }
     },
     "clientCredentials": {
       "title": "API keys",
@@ -3480,9 +3492,10 @@
       "fields": {
         "name": "Name",
         "key": "Key ID",
+        "createdBy": "Created by",
         "status": "Status",
-        "createdAt": "Created",
-        "createdBy": "Created by"
+        "lastUsedAt": "Last used",
+        "createdAt": "Created"
       },
       "status": {
         "active": "Active",
@@ -3532,14 +3545,15 @@
       "nameHelp": "Helps you recognise where this key is used.",
       "noPermission": "You can't create API keys in this workspace. Ask the owner or an admin.",
       "quickStart": {
-        "title": "Quick start",
+        "title": "Connect an AI client with MCP",
         "serverUrl": "MCP server URL",
         "header": "Header",
         "headerValue": "x-api-key: <your key>",
         "guide": "MCP setup guide"
       },
       "keyIdHint": "Public ID only. The full key is shown once, when you create it.",
-      "noReadPermission": "You can't view API keys in this workspace. Ask the owner or an admin."
+      "noReadPermission": "You can't view API keys in this workspace. Ask the owner or an admin.",
+      "neverUsed": "Never used"
     },
     "general": "General",
     "developers": "Developers",

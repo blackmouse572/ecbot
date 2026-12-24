@@ -42,6 +42,10 @@ vi.mock("@/hooks/use-undoable-delete", () => ({
 }));
 const promptFn = vi.fn();
 
+vi.mock("@/hooks/use-workspace-params", () => ({
+  useWorkspaceParams: () => ({ workspaceSlug: "lumi" }),
+}));
+
 vi.mock("@/hooks/api/customer-tags", () => ({
   useCustomerTagList: vi.fn(),
   useCreateCustomerTag: vi.fn(() => ({
@@ -59,7 +63,10 @@ vi.mock("@/hooks/api/customer-tags", () => ({
 }));
 
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, opts?: { count?: number }) =>
+      opts?.count === undefined ? key : `${key}:${opts.count}`,
+  }),
 }));
 
 vi.mock("@medusajs/ui", async () => {
@@ -144,6 +151,7 @@ const vipTag = {
   description: "High value",
   triggersHandoff: false,
   notifiesTeam: false,
+  customerCount: 8,
 };
 const angryTag = {
   id: "tag-angry",
@@ -152,6 +160,7 @@ const angryTag = {
   description: "upset",
   triggersHandoff: true,
   notifiesTeam: false,
+  customerCount: 0,
 };
 const orderPlacedTag = {
   id: "tag-order",
@@ -204,9 +213,33 @@ describe("CustomerTags settings page", () => {
     expect(screen.getByText("upset")).toBeInTheDocument();
   });
 
-  // "Active"/"Inactive" under "Hand off to staff" read like the tag's own
-  // state (#190); the column answers a yes/no question.
-  it("says yes or no in the handoff column", () => {
+  // 10g: one column says what happens, instead of two Yes/No columns.
+  it("says in one column what happens when the agent applies each tag", () => {
+    useListMock.mockReturnValue({
+      tags: [vipTag, angryTag, orderPlacedTag],
+      isLoading: false,
+    } as unknown as UseListReturn);
+
+    render(<CustomerTags />);
+
+    expect(
+      screen.getByRole("columnheader", {
+        name: "settings.customerTags.agentAction.column",
+      }),
+    ).toBeInTheDocument();
+    const [, vip, angry, order] = screen.getAllByRole("row");
+    expect(vip).toHaveTextContent(
+      "settings.customerTags.agentAction.tag.label",
+    );
+    expect(angry).toHaveTextContent(
+      "settings.customerTags.agentAction.handoff.label",
+    );
+    expect(order).toHaveTextContent(
+      "settings.customerTags.agentAction.notify.label",
+    );
+  });
+
+  it("links the customer count to the customer list filtered by the tag", () => {
     useListMock.mockReturnValue({
       tags: [vipTag, angryTag],
       isLoading: false,
@@ -214,15 +247,57 @@ describe("CustomerTags settings page", () => {
 
     render(<CustomerTags />);
 
-    // Angry hands off; neither tag notifies the team on its own.
     expect(
-      screen.getAllByText("settings.customerTags.handoff.yes"),
-    ).toHaveLength(1);
+      screen.getByRole("link", {
+        name: "settings.customerTags.customers.count:8",
+      }),
+    ).toHaveAttribute("href", "/lumi/customers?tag=tag-vip");
+    // Nobody carries Angry: plain text, no link.
     expect(
-      screen.getAllByText("settings.customerTags.handoff.no"),
-    ).toHaveLength(3);
+      screen.getByText("settings.customerTags.customers.none"),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+  });
+
+  it("shows each tag as a card with its choice and count on a phone", () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+    useListMock.mockReturnValue({
+      tags: [angryTag, orderPlacedTag],
+      isLoading: false,
+    } as unknown as UseListReturn);
+
+    render(<CustomerTags />);
+
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    const [angry, order] = screen.getAllByRole("listitem");
+    expect(angry).toHaveTextContent("Angry");
+    expect(angry).toHaveTextContent(
+      "settings.customerTags.agentAction.handoff.label",
+    );
+    expect(angry).toHaveTextContent("settings.customerTags.customers.none");
+    expect(order).toHaveTextContent(
+      "settings.customerTags.agentAction.notify.label",
+    );
+    vi.unstubAllGlobals();
+  });
+
+  it("has no description under the page title", () => {
+    useListMock.mockReturnValue({
+      tags: [vipTag],
+      isLoading: false,
+    } as unknown as UseListReturn);
+
+    render(<CustomerTags />);
+
     expect(
-      screen.queryByText("accounts.details.statuses.active.label"),
+      screen.queryByText("settings.customerTags.description"),
     ).not.toBeInTheDocument();
   });
 
@@ -350,41 +425,47 @@ describe("CustomerTags settings page", () => {
   );
 
   // #288: a tag can tell the team without handing the conversation over.
-  it("sends notifiesTeam when the owner turns on Notify the team", async () => {
-    useListMock.mockReturnValue({
-      tags: [],
-      isLoading: false,
-    } as unknown as UseListReturn);
-    const user = userEvent.setup();
+  it.each([
+    { pick: "notify", triggersHandoff: false, notifiesTeam: true },
+    { pick: "handoff", triggersHandoff: true, notifiesTeam: false },
+  ])(
+    "saves the $pick choice as the two flags",
+    async ({ pick, triggersHandoff, notifiesTeam }) => {
+      useListMock.mockReturnValue({
+        tags: [],
+        isLoading: false,
+      } as unknown as UseListReturn);
+      const user = userEvent.setup();
 
-    render(<CustomerTags />);
+      render(<CustomerTags />);
 
-    await user.click(
-      screen.getAllByRole("button", {
-        name: "settings.customerTags.actions.create",
-      })[0],
-    );
-    await user.type(
-      await screen.findByLabelText("settings.customerTags.fields.name"),
-      "Order placed",
-    );
-    await user.click(
-      screen.getByRole("switch", {
-        name: "settings.customerTags.fields.notifiesTeam",
-      }),
-    );
-    const submit = screen
-      .getAllByRole("button", { name: "actions.create" })
-      .find((b) => b.getAttribute("type") === "submit");
-    await user.click(submit!);
+      await user.click(
+        screen.getAllByRole("button", {
+          name: "settings.customerTags.actions.create",
+        })[0],
+      );
+      await user.type(
+        await screen.findByLabelText("settings.customerTags.fields.name"),
+        "Order placed",
+      );
+      await user.click(
+        screen.getByRole("radio", {
+          name: new RegExp(`agentAction\\.${pick}\\.label`),
+        }),
+      );
+      await user.click(
+        screen
+          .getAllByRole("button", { name: "actions.create" })
+          .find((b) => b.getAttribute("type") === "submit")!,
+      );
 
-    const payload = createMutateAsync.mock.calls[0][0];
-    expect(payload.notifiesTeam).toBe(true);
-    expect(payload.triggersHandoff).toBe(false);
-  });
+      const payload = createMutateAsync.mock.calls[0][0];
+      expect(payload.triggersHandoff).toBe(triggersHandoff);
+      expect(payload.notifiesTeam).toBe(notifiesTeam);
+    },
+  );
 
-  // #288 review: with a handoff on, the notify switch would do nothing.
-  it("locks Notify the team on while the tag hands off", async () => {
+  it("opens the edit drawer on the tag's current choice", async () => {
     useListMock.mockReturnValue({
       tags: [angryTag],
       isLoading: false,
@@ -394,36 +475,12 @@ describe("CustomerTags settings page", () => {
     render(<CustomerTags />);
     await user.click(screen.getByRole("button", { name: "actions.edit" }));
 
-    const notify = await screen.findByRole("switch", {
-      name: "settings.customerTags.fields.notifiesTeam",
-    });
-    expect(notify).toBeDisabled();
-    expect(notify).toBeChecked();
     expect(
-      screen.getByText("settings.customerTags.fields.notifiesTeamByHandoff"),
-    ).toBeInTheDocument();
-  });
-
-  it("shows whether each tag notifies the team in its own column", () => {
-    useListMock.mockReturnValue({
-      tags: [orderPlacedTag],
-      isLoading: false,
-    } as unknown as UseListReturn);
-
-    render(<CustomerTags />);
-
+      await screen.findByRole("radio", { name: /agentAction\.handoff\.label/ }),
+    ).toBeChecked();
     expect(
-      screen.getByRole("columnheader", {
-        name: "settings.customerTags.fields.notifiesTeam",
-      }),
-    ).toBeInTheDocument();
-    // Order placed: no handoff, notifies the team.
-    expect(
-      screen.getByText("settings.customerTags.handoff.no"),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText("settings.customerTags.handoff.yes"),
-    ).toBeInTheDocument();
+      screen.getByRole("radio", { name: /agentAction\.tag\.label/ }),
+    ).not.toBeChecked();
   });
 
   it("Edit (from the row's ActionMenu) opens the Drawer pre-filled and submit calls useUpdateCustomerTag", async () => {

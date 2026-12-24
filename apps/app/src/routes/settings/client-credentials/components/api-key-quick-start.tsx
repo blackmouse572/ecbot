@@ -1,5 +1,5 @@
 import { ArrowUpRightOnBox } from "@medusajs/icons";
-import { Heading } from "@medusajs/ui";
+import { Container, Heading } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
 
 import { docsUrl } from "@/libs/docs-url";
@@ -11,9 +11,9 @@ export const ApiKeyQuickStart = () => {
   const { t, i18n } = useTranslation();
 
   return (
-    <section className="flex flex-col gap-y-4 px-6 py-4">
+    <Container className="flex flex-col gap-y-4 px-6 py-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <Heading level="h3">
+        <Heading level="h2">
           {t("settings.clientCredentials.quickStart.title")}
         </Heading>
         <a
@@ -36,6 +36,6 @@ export const ApiKeyQuickStart = () => {
           value={t("settings.clientCredentials.quickStart.headerValue")}
         />
       </div>
-    </section>
+    </Container>
   );
 };

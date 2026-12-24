@@ -10,6 +10,7 @@ import {
   type ClientCredentialGetResponseDto,
 } from "@/hooks/api/client-credentials";
 import { useDataTable } from "@/hooks/use-data-table";
+import { useDate } from "@/hooks/use-date";
 import { NoPermissionState } from "@/components/common/no-permission-state";
 import { UserLink } from "@/components/common/user-link/user-link";
 import { PlaceholderCell } from "@/components/table/table-cells/common/placeholder-cell";
@@ -17,12 +18,12 @@ import { readListAccess } from "@/libs/permission-error";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowPath, InformationCircleSolid, Trash } from "@medusajs/icons";
 import {
-  Badge,
   Button,
   Container,
   Drawer,
   Heading,
   Input,
+  StatusBadge,
   Text,
   toast,
   Tooltip,
@@ -120,27 +121,24 @@ export const ClientCredentials = () => {
           )}
         </div>
         {canView ? (
-          <>
-            <ApiKeyQuickStart />
-            <_DataTable
-              table={table}
-              columns={columns}
-              count={credentials.length}
-              pageSize={PAGE_SIZE}
-              isLoading={isLoading}
-              noRecords={{
-                title: t("settings.clientCredentials.emptyTitle"),
-                message: t("settings.clientCredentials.empty"),
-                action: canCreate
-                  ? {
-                      onClick: () => setCreating(true),
-                      label: t("settings.clientCredentials.actions.create"),
-                    }
-                  : undefined,
-                icon: <IconKey />,
-              }}
-            />
-          </>
+          <_DataTable
+            table={table}
+            columns={columns}
+            count={credentials.length}
+            pageSize={PAGE_SIZE}
+            isLoading={isLoading}
+            noRecords={{
+              title: t("settings.clientCredentials.emptyTitle"),
+              message: t("settings.clientCredentials.empty"),
+              action: canCreate
+                ? {
+                    onClick: () => setCreating(true),
+                    label: t("settings.clientCredentials.actions.create"),
+                  }
+                : undefined,
+              icon: <IconKey />,
+            }}
+          />
         ) : (
           <NoPermissionState
             icon={<IconKey />}
@@ -149,6 +147,8 @@ export const ClientCredentials = () => {
           />
         )}
       </Container>
+      {/* How to connect, below the list (Doop 10e); there with no key too. */}
+      {canView && <ApiKeyQuickStart />}
 
       {canCreate && (
         <CreateApiKeyDrawer
@@ -168,7 +168,8 @@ const useColumns = ({
   canRotate: boolean;
   canDelete: boolean;
 }) => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const { getShortDate, getFullDate } = useDate();
 
   return useMemo(
     () => [
@@ -208,20 +209,35 @@ const useColumns = ({
         header: () => t("settings.clientCredentials.fields.status"),
         cell: ({ row }) =>
           row.original.isActive ? (
-            <Badge size="small" color="green">
+            <StatusBadge color="green">
               {t("settings.clientCredentials.status.active")}
-            </Badge>
+            </StatusBadge>
           ) : (
-            <Badge size="small" color="grey">
+            <StatusBadge color="grey">
               {t("settings.clientCredentials.status.inactive")}
-            </Badge>
+            </StatusBadge>
+          ),
+      }),
+      // Which keys still run, before one is rotated or deleted.
+      columnHelper.display({
+        id: "lastUsedAt",
+        header: () => t("settings.clientCredentials.fields.lastUsedAt"),
+        cell: ({ row }) =>
+          row.original.lastUsedAt ? (
+            <span className="tabular-nums">
+              {getShortDate(row.original.lastUsedAt)}
+            </span>
+          ) : (
+            <span className="text-ui-fg-muted">
+              {t("settings.clientCredentials.neverUsed")}
+            </span>
           ),
       }),
       columnHelper.accessor("createdAt", {
         header: () => t("settings.clientCredentials.fields.createdAt"),
         cell: ({ getValue }) => (
-          <span className="text-ui-fg-subtle">
-            {new Date(getValue()).toLocaleDateString(i18n.language)}
+          <span className="text-ui-fg-subtle tabular-nums">
+            {getFullDate(getValue())}
           </span>
         ),
       }),
@@ -241,7 +257,7 @@ const useColumns = ({
           ]
         : []),
     ],
-    [t, i18n.language, canRotate, canDelete],
+    [t, getShortDate, getFullDate, canRotate, canDelete],
   );
 };
 
