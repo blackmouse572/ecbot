@@ -30,6 +30,9 @@ const MIN_NAME_LENGTH = 5;
  */
 const SHOP_TOOLS = [
   "kiotviet",
+  "sapo",
+  "pancake",
+  "haravan",
   "googlesheets",
   "googlecalendar",
   "gmail",
@@ -77,6 +80,8 @@ const ALIASES: Record<string, string[]> = {
   googlesheet: ["googlesheets"],
   ggsheet: ["googlesheets"],
   lichgoogle: ["googlecalendar"],
+  // Shorter than MIN_NAME_LENGTH, but no common word contains it.
+  sapo: ["sapo"],
 };
 
 /** Lower case, no accents, letters and digits only. */

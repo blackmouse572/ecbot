@@ -35,7 +35,7 @@ Only describe what the app does today. Write for shop owners, with the labels th
 </Screenshot>
 ```
 
-Shots and the positions of their marks are defined in `screenshots.config.mjs`. To capture them, run the API and app locally with a demo workspace, then:
+Shots and the positions of their marks are defined in `screenshots.config.mjs`. To capture them, set `VITE_INSTAGRAM_APP_ID` and `VITE_THREADS_APP_ID` to any value in `apps/app/.env` (without them the platform picker marks both as Roadmap), run the API and app locally with a demo workspace, then:
 
 ```bash
 SHOTS_WORKSPACE=<workspace-slug> SHOTS_AGENT=<agent-id> pnpm --filter docs shots [name...]
