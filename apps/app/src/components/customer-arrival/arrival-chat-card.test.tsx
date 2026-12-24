@@ -55,6 +55,28 @@ describe("ArrivalChatCard", () => {
     expect(screen.getByText("lumicoffee.vn/hop-qua-tet")).toBeInTheDocument();
   });
 
+  it.each(["constructor", "__proto__", "toString"])(
+    "shows a site named %s as written",
+    (from) => {
+      render(
+        <ArrivalChatCard
+          arrival={{
+            ...base,
+            kind: "WEBSITE",
+            label: "lumicoffee.vn/",
+            detail: { host: "lumicoffee.vn", page: "/", from },
+          }}
+        />,
+      );
+
+      expect(
+        screen.getByText(
+          new RegExp(`^Opened the chat on your website, from ${from} · `),
+        ),
+      ).toBeInTheDocument();
+    },
+  );
+
   it("links only to a web address", () => {
     render(
       <ArrivalChatCard

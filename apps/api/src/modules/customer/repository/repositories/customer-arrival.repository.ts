@@ -12,8 +12,9 @@ import { CustomerArrivalEntity } from '../entities/customer-arrival.entity';
 
 /**
  * Each arrival with the customer it belongs to now: the conversation's
- * contact point's customer, or the one it was merged into. A chat with no
- * customer yet (a widget visitor) stands for itself.
+ * contact point's customer, or the one it was merged into (a merged customer
+ * is soft-deleted, so it is joined anyway). A chat with no customer yet (a
+ * widget visitor) stands for itself.
  */
 const ARRIVALS_SQL = `
     SELECT ar.kind, ar.key, ar.label, ar.detail, ar.created_at,
@@ -22,7 +23,8 @@ const ARRIVALS_SQL = `
     FROM customer_arrivals ar
     JOIN conversations c ON c.id = ar.conversation_id AND c.deleted_at IS NULL
     LEFT JOIN contact_points cp ON cp.id = c.contact_point_id
-    LEFT JOIN customers cu ON cu.id = cp.customer_id AND cu.deleted_at IS NULL
+    LEFT JOIN customers cu ON cu.id = cp.customer_id
+        AND (cu.deleted_at IS NULL OR cu.merged_into_customer_id IS NOT NULL)
     WHERE ar.workspace_id = ? AND ar.deleted_at IS NULL`;
 
 /** Each customer's first arrival ever. */

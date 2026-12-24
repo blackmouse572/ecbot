@@ -19,7 +19,9 @@ export const useArrivalText = () => {
       const page = `${detail.host ?? ""}${detail.page ?? ""}`;
       const from =
         detail.from && detail.from !== "direct"
-          ? (ARRIVAL_REFERRER_NAMES[detail.from] ?? detail.from)
+          ? Object.hasOwn(ARRIVAL_REFERRER_NAMES, detail.from)
+            ? ARRIVAL_REFERRER_NAMES[detail.from]
+            : detail.from
           : undefined;
       const story = detail.story === "mention" ? "mention" : "reply";
 
