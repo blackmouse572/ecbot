@@ -14,7 +14,8 @@ type PaginationProps = {
 
 /**
  * "1 đến 20 trong 128 kết quả", the page and Trước / Tiếp. The lists show it
- * only past one page.
+ * only past one page, or on a page past the last (a stale link, a list that
+ * shrank), where only Trước is left to say.
  */
 export const DataTablePagination = ({
   count,
@@ -30,23 +31,27 @@ export const DataTablePagination = ({
   const number = (value: number) => value.toLocaleString(i18n.language);
   const from = count === 0 ? 0 : pageIndex * pageSize + 1;
   const to = Math.min(count, (pageIndex + 1) * pageSize);
+  const pastLast = pageIndex >= Math.max(pageCount, 1);
 
   return (
     <div className="txt-compact-small-plus text-ui-fg-subtle flex w-full flex-shrink-0 items-center justify-between px-3 py-4 tabular-nums max-sm:flex-col max-sm:items-start max-sm:gap-y-1 [&_p]:whitespace-nowrap">
       <p className="px-3 py-[5px]">
-        {t("general.range", {
-          from: number(from),
-          to: number(to),
-          count: number(count),
-        })}
+        {!pastLast &&
+          t("general.range", {
+            from: number(from),
+            to: number(to),
+            count: number(count),
+          })}
       </p>
       <div className="flex items-center gap-x-2">
-        <p className="px-3 py-[5px]">
-          {t("general.pageOf", {
-            page: number(pageIndex + 1),
-            pages: number(Math.max(pageCount, 1)),
-          })}
-        </p>
+        {!pastLast && (
+          <p className="px-3 py-[5px]">
+            {t("general.pageOf", {
+              page: number(pageIndex + 1),
+              pages: number(Math.max(pageCount, 1)),
+            })}
+          </p>
+        )}
         <Button
           type="button"
           variant="transparent"
