@@ -3166,11 +3166,6 @@
             "title": "Product groups",
             "paused": "{{group}} paused until {{date}}",
             "othersStillSend": "Offers for other product groups can still go out."
-          },
-          "firstSource": {
-            "title": "First source",
-            "viaCode": "Through {{code}}, {{date}}",
-            "viaSource": "Through the source link, {{date}}"
           }
         },
         "noCustomer": {
@@ -3391,9 +3386,6 @@
         "consentHostile": "Upset, stopped"
       },
       "cameFrom": "Came from",
-      "moreSources_one": "Came through {{count}} more source",
-      "moreSources_other": "Came through {{count}} more sources",
-      "firstArrival": "{{date}}, first",
       "tabs": {
         "overview": "Overview",
         "conversations": "Conversations",
@@ -4624,10 +4616,7 @@
       "followOn": "Followed the Zalo OA",
       "followOff": "Unfollowed the Zalo OA"
     },
-    "viewMessage": "View message",
-    "firstSource": {
-      "direct": "Messaged the page directly"
-    }
+    "viewMessage": "View message"
   },
   "marketing": {
     "overview": {
@@ -5450,5 +5439,53 @@
       "noGroup": "None",
       "saved": "Purchase saved"
     }
+  },
+  "customerArrival": {
+    "kind": {
+      "AD": "Ad",
+      "WEBSITE": "Website",
+      "POST": "Post",
+      "STORY": "Story",
+      "LINK": "Code link",
+      "DIRECT": "Direct message"
+    },
+    "kindFrom": "{{kind}}, from {{from}}",
+    "title": {
+      "ad": "One of your ads",
+      "website": "Your website",
+      "post": "One of your posts",
+      "story": {
+        "reply": "Your story",
+        "mention": "Mentioned you in a story"
+      },
+      "link": "Code {{code}}",
+      "direct": "Messaged the page directly"
+    },
+    "event": {
+      "AD": "Tapped your ad",
+      "WEBSITE": "Opened the chat on your website",
+      "WEBSITE_FROM": "Opened the chat on your website, from {{from}}",
+      "POST": "Came from your post",
+      "STORY": {
+        "reply": "Replied to your story",
+        "mention": "Mentioned you in a story"
+      },
+      "LINK": "Came through a link",
+      "DIRECT": "Messaged the page directly"
+    },
+    "viewAd": "View the ad",
+    "viewPost": "View the post",
+    "block": {
+      "title": "Came from",
+      "times_one": "{{count}} time",
+      "times_other": "{{count}} times",
+      "showEarlier_one": "Show {{count}} earlier",
+      "showEarlier_other": "Show {{count}} earlier",
+      "hideEarlier_one": "Hide {{count}} earlier",
+      "hideEarlier_other": "Hide {{count}} earlier",
+      "loadFailed": "Couldn't load where the customer came from."
+    },
+    "more_one": "Came {{count}} more time",
+    "more_other": "Came {{count}} more times"
   }
 }

@@ -3170,11 +3170,6 @@
             "title": "Với nhóm hàng",
             "paused": "Tạm hoãn {{group}} đến {{date}}",
             "othersStillSend": "Ưu đãi nhóm hàng khác vẫn gửi được."
-          },
-          "firstSource": {
-            "title": "Nguồn đầu tiên",
-            "viaCode": "Qua link {{code}}, {{date}}",
-            "viaSource": "Qua link nguồn, {{date}}"
           }
         },
         "noCustomer": {
@@ -3387,9 +3382,6 @@
         "consentHostile": "Khó chịu, đã dừng"
       },
       "cameFrom": "Đến từ",
-      "moreSources_one": "Đến qua thêm {{count}} nguồn",
-      "moreSources_other": "Đến qua thêm {{count}} nguồn",
-      "firstArrival": "{{date}}, lần đầu",
       "tabs": {
         "overview": "Tổng quan",
         "conversations": "Hội thoại",
@@ -4613,10 +4605,7 @@
       "followOn": "Quan tâm Zalo OA",
       "followOff": "Bỏ quan tâm Zalo OA"
     },
-    "viewMessage": "Xem tin nhắn",
-    "firstSource": {
-      "direct": "Nhắn thẳng vào trang"
-    }
+    "viewMessage": "Xem tin nhắn"
   },
   "marketing": {
     "overview": {
@@ -5429,5 +5418,53 @@
       "noGroup": "Không chọn",
       "saved": "Đã ghi lần mua"
     }
+  },
+  "customerArrival": {
+    "kind": {
+      "AD": "Quảng cáo",
+      "WEBSITE": "Website",
+      "POST": "Bài đăng",
+      "STORY": "Story",
+      "LINK": "Link có mã",
+      "DIRECT": "Nhắn thẳng"
+    },
+    "kindFrom": "{{kind}}, từ {{from}}",
+    "title": {
+      "ad": "Một quảng cáo của bạn",
+      "website": "Website của bạn",
+      "post": "Một bài đăng của bạn",
+      "story": {
+        "reply": "Story của bạn",
+        "mention": "Khách nhắc bạn trong story"
+      },
+      "link": "Mã {{code}}",
+      "direct": "Nhắn thẳng vào trang"
+    },
+    "event": {
+      "AD": "Khách bấm quảng cáo",
+      "WEBSITE": "Khách mở chat trên website",
+      "WEBSITE_FROM": "Khách mở chat trên website, từ {{from}}",
+      "POST": "Khách đến từ bài đăng",
+      "STORY": {
+        "reply": "Khách trả lời story",
+        "mention": "Khách nhắc bạn trong story"
+      },
+      "LINK": "Khách vào qua link",
+      "DIRECT": "Khách nhắn thẳng vào trang"
+    },
+    "viewAd": "Xem bài quảng cáo",
+    "viewPost": "Xem bài đăng",
+    "block": {
+      "title": "Khách đến từ",
+      "times_one": "{{count}} lần",
+      "times_other": "{{count}} lần",
+      "showEarlier_one": "Xem {{count}} lần trước",
+      "showEarlier_other": "Xem {{count}} lần trước",
+      "hideEarlier_one": "Ẩn {{count}} lần trước",
+      "hideEarlier_other": "Ẩn {{count}} lần trước",
+      "loadFailed": "Không tải được nơi khách đến từ."
+    },
+    "more_one": "Đến thêm {{count}} lần",
+    "more_other": "Đến thêm {{count}} lần"
   }
 }

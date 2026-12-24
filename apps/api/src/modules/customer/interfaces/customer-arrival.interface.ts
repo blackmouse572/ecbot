@@ -58,3 +58,31 @@ export interface ICustomerArrivalVisit {
     /** The ad platform whose click id was on the landing page. */
     click?: string;
 }
+
+/** One row of the Khách đến từ report. */
+export interface ICustomerArrivalReportRow {
+    kind: ENUM_CUSTOMER_ARRIVAL_KIND;
+    key: string;
+    label: string | null;
+    detail: ICustomerArrivalDetail;
+    /** Customers whose first arrival ever is this one, within the range. */
+    newCustomers: number;
+    /** Arrivals within the range. */
+    conversations: number;
+    /** Customers with a confirmed order in the range, credited to their
+     *  latest arrival before it. */
+    purchased: number;
+    lastAt: Date;
+}
+
+export interface ICustomerArrivalKindTotal {
+    kind: ENUM_CUSTOMER_ARRIVAL_KIND;
+    newCustomers: number;
+    /** The same count over the range just before, for the change. */
+    previousNewCustomers: number;
+}
+
+export interface ICustomerArrivalReport {
+    kinds: ICustomerArrivalKindTotal[];
+    rows: ICustomerArrivalReportRow[];
+}

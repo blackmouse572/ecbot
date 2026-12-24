@@ -75,6 +75,7 @@ import { KnowledgeBaseServicesModule } from '../../modules/knowledge-base/servic
 import { CustomerMarketingWorkspaceController } from '@app/modules/customer/controllers/customer-marketing.workspace.controller';
 import { CustomerMarketingBackfillWorkspaceController } from '@app/modules/customer/controllers/customer-marketing-backfill.workspace.controller';
 import { CustomerFactWorkspaceController } from '@app/modules/customer/controllers/customer-fact.workspace.controller';
+import { CustomerArrivalWorkspaceController } from '@app/modules/customer/controllers/customer-arrival.workspace.controller';
 import { CustomerProductReactionWorkspaceController } from '@app/modules/customer/controllers/customer-product-reaction.workspace.controller';
 @Module({
     controllers: [
@@ -102,6 +103,7 @@ import { CustomerProductReactionWorkspaceController } from '@app/modules/custome
         CustomerMarketingWorkspaceController,
         CustomerProductReactionWorkspaceController,
         CustomerFactWorkspaceController,
+        CustomerArrivalWorkspaceController,
         CustomerTagAssignmentWorkspaceController,
         CustomerMergeSuggestionWorkspaceController,
         TrackedLinkWorkspaceController,

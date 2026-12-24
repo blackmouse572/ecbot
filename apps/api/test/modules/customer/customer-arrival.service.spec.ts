@@ -7,6 +7,9 @@ describe('CustomerArrivalService', () => {
         create: jest.fn(async (data: object) => ({ id: 'arrival-1', ...data })),
         find: jest.fn(),
         postText: jest.fn(),
+        findByCustomer: jest.fn(),
+        report: jest.fn(),
+        kindTotals: jest.fn(),
     };
     const service = new CustomerArrivalService(repository as any);
     const base = {
@@ -126,5 +129,46 @@ describe('CustomerArrivalService', () => {
         );
         repository.find.mockResolvedValue([]);
         expect(await service.botNote('conv-1')).toBe('');
+    });
+
+    it("lists a customer's arrivals for the customer page", async () => {
+        repository.findByCustomer.mockResolvedValue([
+            {
+                ...ad,
+                id: 'arrival-1',
+                conversation: { id: 'conv-1' },
+                account: { id: 'acc-1' },
+                messageId: null,
+                createdAt: new Date('2026-12-24T01:00:00Z'),
+            },
+        ]);
+        const [row] = await service.listForCustomer('ws-1', 'cust-1');
+        expect(repository.findByCustomer).toHaveBeenCalledWith(
+            'ws-1',
+            'cust-1',
+            50
+        );
+        expect(row).toMatchObject({
+            kind: ENUM_CUSTOMER_ARRIVAL_KIND.AD,
+            label: 'Hộp quà Tết 2027',
+            conversationId: 'conv-1',
+            accountId: 'acc-1',
+        });
+    });
+
+    it('reports the range the shop picked, by kind and by source', async () => {
+        repository.kindTotals.mockResolvedValue([
+            {
+                kind: ENUM_CUSTOMER_ARRIVAL_KIND.AD,
+                newCustomers: 3,
+                previousNewCustomers: 1,
+            },
+        ]);
+        repository.report.mockResolvedValue([]);
+        const report = await service.report('ws-1', 30);
+        const [, from, to] = repository.report.mock.calls[0];
+        expect(to.getTime() - from.getTime()).toBe(30 * 24 * 60 * 60 * 1000);
+        expect(report.kinds[0]).toMatchObject({ newCustomers: 3 });
+        expect(report.rows).toEqual([]);
     });
 });

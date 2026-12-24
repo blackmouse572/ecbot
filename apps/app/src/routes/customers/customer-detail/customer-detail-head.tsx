@@ -1,4 +1,7 @@
 import { CustomerAvatar } from "@/components/common/customer-avatar";
+import { ArrivalIcon } from "@/components/customer-arrival/arrival-icon";
+import { useArrivalText } from "@/components/customer-arrival/use-arrival-text";
+import { useCustomerArrivals } from "@/hooks/api/customer-arrivals";
 import { MarketingStageBadge } from "@/components/customer-marketing";
 import { channelOf } from "@/components/platform-icon/channel-catalog";
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
@@ -6,7 +9,6 @@ import type { ContactPointGetResponseDto } from "@/hooks/api/contact-points";
 import type { ConversationGetResponseDto } from "@/hooks/api/conversations";
 import { useCustomerMarketing } from "@/hooks/api/customer-marketing";
 import type { CustomerGetResponseDto } from "@/hooks/api/customers";
-import { useFeatureFlags } from "@/hooks/api/feature-flags";
 import { useDate } from "@/hooks/use-date";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
@@ -17,7 +19,7 @@ import { useAbility } from "@repo/auth";
 import type { FC, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { MoreSources } from "./components/more-sources";
+import { MoreArrivals } from "./components/more-arrivals";
 import { useCustomerDisplayName } from "./use-customer-display-name";
 
 type Props = {
@@ -38,7 +40,6 @@ export const CustomerDetailHead: FC<Props> = ({
   children,
 }) => {
   const { t } = useTranslation();
-  const { flags } = useFeatureFlags();
   const ability = useAbility();
   const { getFullDate } = useDate();
   const { workspaceSlug } = useWorkspaceParams();
@@ -51,7 +52,10 @@ export const CustomerDetailHead: FC<Props> = ({
   const chatHref = latest
     ? `/${workspaceSlug}/${ROUTES.Conversations}/${latest.id}`
     : null;
-  const source = flags.customerSources ? marketing?.firstSource : null;
+
+  const { arrivals } = useCustomerArrivals(customer.id);
+  const arrivalText = useArrivalText();
+  const latestArrival = arrivals[0];
 
   return (
     <Container className="flex flex-col gap-y-4 px-6 pb-3 pt-4">
@@ -97,19 +101,21 @@ export const CustomerDetailHead: FC<Props> = ({
                   date: getFullDate(new Date(customer.createdAt)),
                 })}
               </span>
-              {source && (
+              {latestArrival && (
                 <>
                   <span aria-hidden>·</span>
-                  <span className="whitespace-nowrap">
-                    {t("customers.detail.cameFrom")}{" "}
-                    <Link
-                      to={`/${workspaceSlug}/${ROUTES.CustomerSources}/${source.sourceId}`}
-                      className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
-                    >
-                      {source.sourceName}
-                    </Link>
+                  <span className="flex min-w-0 items-center gap-x-1">
+                    {t("customers.detail.cameFrom")}
+                    <ArrivalIcon
+                      kind={latestArrival.kind}
+                      photoUrl={latestArrival.detail.photoUrl}
+                      size="small"
+                    />
+                    <span className="text-ui-fg-base max-w-60 truncate">
+                      {arrivalText(latestArrival).title}
+                    </span>
                   </span>
-                  <MoreSources sources={marketing?.sources ?? []} />
+                  <MoreArrivals arrivals={arrivals} />
                 </>
               )}
             </Text>
