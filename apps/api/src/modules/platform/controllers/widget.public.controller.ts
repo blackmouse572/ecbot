@@ -146,6 +146,7 @@ export class WidgetPublicController {
             messageId: dto.messageId,
             attachments: dto.attachments,
             referral: widgetReferral(dto.source),
+            visit: dto.visit,
         });
     }
 

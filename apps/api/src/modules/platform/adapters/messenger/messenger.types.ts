@@ -32,6 +32,14 @@ export interface MessengerReferral {
     /** SHORTLINK (m.me), SHORTLINKS (ig.me), ADS, MESSENGER_CODE, ... */
     source?: string;
     type?: string;
+    /** Click-to-Messenger / Instagram ads: what the ad showed. */
+    ads_context_data?: {
+        ad_title?: string;
+        photo_url?: string;
+        video_url?: string;
+        post_id?: string;
+        product_id?: string;
+    };
 }
 
 export interface MessengerMessagePayload {

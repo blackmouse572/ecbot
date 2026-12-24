@@ -4,7 +4,10 @@ import { widgetChatTransport } from "@/components/ai-chat/use-ai-chat-stream";
 import { ExclamationCircle } from "@medusajs/icons";
 import { Heading, Text } from "@medusajs/ui";
 import { TurnstileField, useTurnstile } from "@repo/auth/components";
-import { widgetPublicControllerMetaV1 } from "@repo/client";
+import {
+  widgetPublicControllerMetaV1,
+  type WidgetVisitRequestDto,
+} from "@repo/client";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -90,6 +93,19 @@ export function Widget() {
   const turnstileTokenRef = useRef<string | undefined>(undefined);
   turnstileTokenRef.current = turnstile.token;
 
+  // Set by widget.js: the visitor's first page of the visit (Khách đến từ).
+  const visit = useMemo(() => {
+    try {
+      const raw = new URLSearchParams(window.location.search).get("ecb_visit");
+      const parsed: unknown = raw ? JSON.parse(raw) : undefined;
+      return parsed && typeof parsed === "object"
+        ? (parsed as WidgetVisitRequestDto)
+        : undefined;
+    } catch {
+      return undefined;
+    }
+  }, []);
+
   const transport = useMemo(
     () =>
       widgetChatTransport(
@@ -98,8 +114,9 @@ export function Widget() {
         parentOrigin,
         () => turnstileTokenRef.current,
         source,
+        visit,
       ),
-    [key, visitorId, parentOrigin, source],
+    [key, visitorId, parentOrigin, source, visit],
   );
 
   // Tell the loader the frame is alive so it can stop showing a spinner.

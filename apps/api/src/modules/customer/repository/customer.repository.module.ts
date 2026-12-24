@@ -3,6 +3,8 @@ import { Module } from '@nestjs/common';
 import { ContactPointEntity } from './entities/contact-point.entity';
 import { CustomerMarketingStateEntity } from './entities/customer-marketing-state.entity';
 import { CustomerFactEntity } from './entities/customer-fact.entity';
+import { CustomerArrivalEntity } from './entities/customer-arrival.entity';
+import { CustomerArrivalRepository } from './repositories/customer-arrival.repository';
 import { CustomerProductReactionEntity } from './entities/customer-product-reaction.entity';
 import { MarketingEventEntity } from './entities/marketing-event.entity';
 import { MarketingBackfillRunEntity } from './entities/marketing-backfill-run.entity';
@@ -38,6 +40,7 @@ import { TrackedLinkRepository } from './repositories/tracked-link.repository';
             MarketingEventEntity,
             CustomerProductReactionEntity,
             CustomerFactEntity,
+            CustomerArrivalEntity,
             MarketingBackfillRunEntity,
             TrackedLinkEntity,
         ]),
@@ -53,6 +56,7 @@ import { TrackedLinkRepository } from './repositories/tracked-link.repository';
         MarketingEventRepository,
         CustomerProductReactionRepository,
         CustomerFactRepository,
+        CustomerArrivalRepository,
         MarketingBackfillRunRepository,
         TrackedLinkRepository,
     ],
@@ -67,6 +71,7 @@ import { TrackedLinkRepository } from './repositories/tracked-link.repository';
         MarketingEventRepository,
         CustomerProductReactionRepository,
         CustomerFactRepository,
+        CustomerArrivalRepository,
         MarketingBackfillRunRepository,
         TrackedLinkRepository,
     ],

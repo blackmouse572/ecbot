@@ -1,4 +1,5 @@
 import {
+    PlatformAdContext,
     PlatformAttachment,
     PlatformReceipt,
     PlatformReferral,
@@ -7,6 +8,7 @@ import {
 import {
     MessengerMessagePayload,
     MessengerMessagingEvent,
+    MessengerReferral,
 } from '../messenger/messenger.types';
 import { trackedLinkCode } from '../../utils/referral.util';
 
@@ -70,14 +72,33 @@ export function metaReferral(
     if (!r) return undefined;
 
     const code = trackedLinkCode(r.ref);
+    const ref = !code ? r.ref?.trim() : undefined;
     const isAd = !!r.ad_id || r.source === 'ADS';
-    if (!code && !isAd) return undefined;
+    if (!code && !ref && !isAd) return undefined;
 
+    const ad = isAd ? metaAdContext(r.ads_context_data) : undefined;
     return {
         code,
+        ...(ref && { ref }),
         source: isAd ? 'ad' : 'link',
         ...(r.ad_id && { adId: String(r.ad_id) }),
+        ...(ad && { ad }),
     };
+}
+
+/** What a click-to-chat ad showed, from Meta's `ads_context_data`. */
+function metaAdContext(
+    data: MessengerReferral['ads_context_data']
+): PlatformAdContext | undefined {
+    if (!data) return undefined;
+    const ad: PlatformAdContext = {
+        ...(data.ad_title && { title: data.ad_title }),
+        ...(data.photo_url && { photoUrl: data.photo_url }),
+        ...(data.video_url && { videoUrl: data.video_url }),
+        ...(data.post_id && { postId: String(data.post_id) }),
+        ...(data.product_id && { productId: String(data.product_id) }),
+    };
+    return Object.keys(ad).length ? ad : undefined;
 }
 
 /** A delivery or read receipt: Meta's watermark (ms, everything sent before

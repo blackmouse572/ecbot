@@ -863,6 +863,22 @@ export type ChatAttachmentRequestDto = {
     name?: string;
 };
 
+export type WidgetVisitRequestDto = {
+    host?: string;
+    page?: string;
+    /**
+     * The host of the site that sent the visitor.
+     */
+    referrer?: string;
+    utmSource?: string;
+    utmMedium?: string;
+    utmCampaign?: string;
+    /**
+     * The ad platform whose click id was on the landing page.
+     */
+    click?: 'google' | 'facebook' | 'tiktok';
+};
+
 export type WidgetSendMessageRequestDto = {
     /**
      * Anonymous visitor id the widget persists in localStorage. Becomes the conversation sender.
@@ -888,6 +904,10 @@ export type WidgetSendMessageRequestDto = {
      * The tracked link code (ecb_src) the visitor arrived with. An unknown or malformed code is ignored.
      */
     source?: string;
+    /**
+     * The visitor's first page of the visit, read by widget.js on the shop's page: where the chat came from (Khách đến từ).
+     */
+    visit?: WidgetVisitRequestDto;
     /**
      * Turnstile token. Required once per visitor session.
      */

@@ -413,7 +413,38 @@ describe('MessengerPlatformAdapter.parse', () => {
             expect(e.referral).toEqual({ source: 'ad', adId: '6045' });
         });
 
-        it('lowercases a hand-typed ref and drops one that is not our code', () => {
+        it('reads what a click-to-Messenger ad showed', () => {
+            const [e] = makeAdapter().parse(
+                wrap({
+                    ...from,
+                    message: {
+                        mid: 'm6',
+                        text: 'giá sao shop',
+                        referral: {
+                            ad_id: '6045',
+                            source: 'ADS',
+                            type: 'OPEN_THREAD',
+                            ads_context_data: {
+                                ad_title: 'Hộp quà Tết 2027',
+                                photo_url: 'https://cdn/ad.jpg',
+                                post_id: '111_222',
+                            },
+                        },
+                    },
+                })
+            );
+            expect(e.referral).toEqual({
+                source: 'ad',
+                adId: '6045',
+                ad: {
+                    title: 'Hộp quà Tết 2027',
+                    photoUrl: 'https://cdn/ad.jpg',
+                    postId: '111_222',
+                },
+            });
+        });
+
+        it('lowercases a hand-typed ref and keeps one that is not our code as typed', () => {
             const ref = (value: string) =>
                 makeAdapter().parse(
                     wrap({
@@ -430,7 +461,10 @@ describe('MessengerPlatformAdapter.parse', () => {
                 code: 'to-roi-tet',
                 source: 'link',
             });
-            expect(ref('summer sale!')).toBeUndefined();
+            expect(ref('summer sale!')).toEqual({
+                ref: 'summer sale!',
+                source: 'link',
+            });
         });
 
         it('has no referral on an ordinary message', () => {

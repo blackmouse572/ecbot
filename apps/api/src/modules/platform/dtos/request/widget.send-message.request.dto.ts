@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { CHAT_UPLOAD_MAX_FILES } from '@app/modules/conversation/constants/message-media.constant';
 import { ChatAttachmentRequestDto } from '@app/modules/conversation/dtos/request/chat-attachment.request.dto';
+import { WidgetVisitRequestDto } from './widget.visit.request.dto';
 import { Type } from 'class-transformer';
 import {
     ArrayMaxSize,
@@ -79,6 +80,16 @@ export class WidgetSendMessageRequestDto {
     @IsString()
     @MaxLength(255)
     source?: string;
+
+    @ApiPropertyOptional({
+        type: WidgetVisitRequestDto,
+        description:
+            "The visitor's first page of the visit, read by widget.js on the shop's page: where the chat came from (Khách đến từ).",
+    })
+    @IsOptional()
+    @ValidateNested()
+    @Type(() => WidgetVisitRequestDto)
+    visit?: WidgetVisitRequestDto;
 
     @ApiPropertyOptional({
         description: 'Turnstile token. Required once per visitor session.',

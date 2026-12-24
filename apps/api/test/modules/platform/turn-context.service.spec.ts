@@ -8,7 +8,11 @@ const USAGE = { inputTokens: 900, outputTokens: 60, totalTokens: 960 };
  * `https://s3/<key>`; apps/ai describes each image as `seen <url>` unless
  * `describeImages` is replaced.
  */
-function contextOver(rows: object[], describeImages?: jest.Mock) {
+function contextOver(
+    rows: object[],
+    describeImages?: jest.Mock,
+    arrivalNote = ''
+) {
     const updateAttachments = jest.fn().mockResolvedValue(undefined);
     const ai = {
         describeImages:
@@ -41,12 +45,29 @@ function contextOver(rows: object[], describeImages?: jest.Mock) {
         ai as any,
         {
             window: jest.fn(async () => ({ summary: 'earlier', rows })),
-        } as any
+        } as any,
+        { botNote: jest.fn(async () => arrivalNote) } as any
     );
     return { service, updateAttachments, ai };
 }
 
 describe('TurnContextService', () => {
+    it('tells the bot where the customer came from, before their message', async () => {
+        const { service } = contextOver(
+            [{ id: 'm-1', text: 'giá sao shop', direction: 'INBOUND' }],
+            undefined,
+            '[The customer opened this chat from your ad "Hộp quà Tết 2027"]'
+        );
+        const context = await service.build(
+            'c',
+            { texts: ['giá sao shop'], messageIds: ['m-1'] },
+            'bot'
+        );
+        expect(context.message).toBe(
+            '[The customer opened this chat from your ad "Hộp quà Tết 2027"]\ngiá sao shop'
+        );
+    });
+
     it('sends the memory window before the burst as history, with the summary', async () => {
         const { service } = contextOver([
             { id: 'm-1', text: 'hi', direction: 'INBOUND' },

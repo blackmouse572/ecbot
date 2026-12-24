@@ -17,7 +17,8 @@ import {
     replyNote,
     withDescriptions,
 } from '@app/modules/conversation/utils/message-attachment';
-import { Injectable, Logger } from '@nestjs/common';
+import { CustomerArrivalService } from '@app/modules/customer/services/customer-arrival.service';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import {
     imageDescriptionNote,
     UNVIEWABLE_IMAGE_NOTE,
@@ -69,7 +70,9 @@ export class TurnContextService {
         private readonly messageRepository: MessageRepository,
         private readonly messageMedia: MessageMediaService,
         private readonly chatbotAIService: ChatbotAIService,
-        private readonly memory: ConversationMemoryService
+        private readonly memory: ConversationMemoryService,
+        @Optional()
+        private readonly arrivals?: CustomerArrivalService
     ) {}
 
     /** `burst`: the customer messages this Turn answers (none for a
@@ -145,11 +148,13 @@ export class TurnContextService {
                 .map(a => attachmentNote(a))
         );
         const quotes = rows.map(m => replyNote(m.replyTo));
+        const arrival = await this.arrivalNote(conversationId);
 
         return {
             summary,
             history,
             message: [
+                arrival,
                 ...quotes,
                 withoutToolNoteLabel(texts.join('\n')),
                 ...notes,
@@ -160,6 +165,19 @@ export class TurnContextService {
             usage: described?.usage,
             usageModel: described?.model,
         };
+    }
+
+    /** Where the customer came from (an ad, a page), so the bot answers
+     *  about that. A failure leaves it out: the Turn goes on. */
+    private async arrivalNote(conversationId: string): Promise<string> {
+        try {
+            return (await this.arrivals?.botNote(conversationId)) ?? '';
+        } catch (err) {
+            this.logger.warn(
+                `Arrival note failed for ${conversationId}: ${(err as Error).message}`
+            );
+            return '';
+        }
     }
 
     private burstRows(
