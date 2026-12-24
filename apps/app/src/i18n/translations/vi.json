@@ -845,13 +845,13 @@
     "link": {
       "title": "Kết nối kênh",
       "description": "Kết nối tài khoản và trang Facebook của bạn, rồi chọn các trang muốn quản lý.",
-      "acceptTerms": "Khi liên kết tài khoản, bạn đồng ý với <terms>Điều khoản dịch vụ</terms> và <privacy>Chính sách quyền riêng tư</privacy> của chúng tôi.",
-      "error": "Đã xảy ra lỗi khi liên kết tài khoản của bạn. {{error}}",
-      "invalidState": "Không thể xác minh yêu cầu liên kết này. Vui lòng thử liên kết tài khoản lại nhé!",
+      "acceptTerms": "Khi kết nối kênh, bạn đồng ý với <terms>Điều khoản dịch vụ</terms> và <privacy>Chính sách quyền riêng tư</privacy> của chúng tôi.",
+      "error": "Không kết nối được kênh. {{error}}",
+      "invalidState": "Không xác minh được yêu cầu kết nối này. Bạn thử kết nối kênh lại nhé!",
       "callbackDone": "Bạn có thể đóng cửa sổ này và quay lại Ecbot.",
       "success": {
-        "title": "Đã liên kết tài khoản",
-        "description": "Tài khoản của bạn đã được liên kết thành công.",
+        "title": "Đã kết nối kênh",
+        "description": "Kênh của bạn đã được kết nối.",
         "emptyPages": "Không có trang nào được liên kết. Hãy thêm một vài trang để bắt đầu!",
         "failed": "Không kết nối được",
         "linkedElsewhere": "Tài khoản này đã được kết nối ở một không gian làm việc khác. Hãy hủy liên kết ở đó trước, rồi kết nối lại tại đây.",
@@ -1309,7 +1309,7 @@
       "noRecordsMessage": "Chưa có hoạt động nào."
     },
     "account": {
-      "create": "đã liên kết tài khoản {{name}}",
+      "create": "đã kết nối kênh {{name}}",
       "update": "đã cập nhật tài khoản {{name}}",
       "delete": "đã xóa tài khoản {{name}}"
     },
@@ -1317,7 +1317,7 @@
       "create": "đã tạo agent <link/>",
       "update": "đã cập nhật agent <link/>",
       "delete": "đã xóa agent <link/>",
-      "linkAccount": "đã liên kết tài khoản <account/> với agent <link/>",
+      "linkAccount": "đã kết nối kênh <account/> với agent <link/>",
       "unlinkAccount": "đã hủy liên kết tài khoản <account/> khỏi agent <link/>",
       "active": "đã bật agent <link/>",
       "inactive": "đã tắt agent <link/>",
@@ -1727,7 +1727,7 @@
       "account": {
         "active": "Hoạt động"
       },
-      "noAccounts": "Chưa liên kết tài khoản nào",
+      "noAccounts": "Chưa kết nối kênh nào",
       "noAccountsDescription": "Liên kết Fanpage Facebook, Zalo OA hoặc kênh khác để agent này bắt đầu trả lời khách hàng.",
       "title": "Chi tiết agent",
       "generalKnowledge": "Kiến thức chung",
@@ -2043,6 +2043,7 @@
       "copyLink": "Sao chép link mời",
       "linkCopied": "Đã sao chép link mời",
       "revoke": "Hủy lời mời",
+      "invitationActions": "Tùy chọn lời mời cho {{email}}",
       "reject": {
         "action": "Từ chối",
         "title": "Từ chối yêu cầu của {{name}}?",
