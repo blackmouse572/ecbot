@@ -65,7 +65,8 @@ export interface ISessionService {
         options?: IDatabaseCreateOptions
     ): Promise<SessionEntity>;
     mapList(
-        userLogins: SessionEntity[] | SessionEntity[]
+        userLogins: SessionEntity[],
+        currentSessionId?: string
     ): SessionListResponseDto[];
     mapAdminList(
         sessions: SessionEntity[],

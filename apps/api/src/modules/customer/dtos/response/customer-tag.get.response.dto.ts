@@ -33,4 +33,13 @@ export class CustomerTagGetResponseDto {
     @Expose()
     @ApiProperty({ required: false })
     updatedAt?: Date;
+
+    @Expose()
+    @ApiProperty({
+        required: false,
+        description:
+            'Live customers carrying the tag; set on the workspace tag list only',
+        example: 24,
+    })
+    customerCount?: number;
 }

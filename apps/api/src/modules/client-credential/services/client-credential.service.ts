@@ -17,6 +17,7 @@ import { ClientCredentialGetResponseDto } from 'src/modules/client-credential/dt
 import { ClientCredentialEntity } from 'src/modules/client-credential/repository/entities/client-credential.entity';
 import { ClientCredentialRepository } from 'src/modules/client-credential/repository/repositories/client-credential.repository';
 import { WorkspaceEntity } from 'src/modules/workspace/repository/entities/workspace.entity';
+import { CLIENT_CREDENTIAL_LAST_USED_STEP_MS } from '../constants/client-credential.constant';
 
 @Injectable()
 export class ClientCredentialService {
@@ -115,6 +116,24 @@ export class ClientCredentialService {
         });
 
         return { id: updated.id, key: updated.key, secret };
+    }
+
+    /**
+     * Records a call made with the key. A raw update, so nothing else the
+     * request loaded gets flushed; skipped while the last use is recent.
+     */
+    async markUsed(
+        credential: ClientCredentialEntity,
+        now: Date
+    ): Promise<void> {
+        const last = credential.lastUsedAt?.getTime();
+        if (last && now.getTime() - last < CLIENT_CREDENTIAL_LAST_USED_STEP_MS)
+            return;
+
+        await this.clientCredentialRepository.updateRaw(
+            { id: credential.id },
+            { lastUsedAt: now }
+        );
     }
 
     async createKey(): Promise<string> {

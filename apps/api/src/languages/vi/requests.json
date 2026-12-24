@@ -13,6 +13,9 @@
     "approve": {
         "success": "Yêu cầu đã được phê duyệt thành công"
     },
+    "reject": {
+        "success": "Đã từ chối yêu cầu"
+    },
     "list": {
         "success": "Lấy danh sách yêu cầu tham gia thành công"
     },

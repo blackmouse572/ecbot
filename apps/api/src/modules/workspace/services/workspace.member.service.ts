@@ -83,6 +83,15 @@ export class WorkspaceMemberService implements IWorkspaceMemberService {
     findOneById(_id: string, options?: IDatabaseOptions) {
         return this.workspaceMemberRepository.findOneById(_id, options);
     }
+    countByRoles(
+        workspaceId: string,
+        roleIds: string[]
+    ): Promise<Map<string, number>> {
+        return this.workspaceMemberRepository.countByRoles(
+            workspaceId,
+            roleIds
+        );
+    }
     findOne(find: Record<string, any>, options?: IDatabaseOptions) {
         return this.workspaceMemberRepository.findOne(find, options);
     }

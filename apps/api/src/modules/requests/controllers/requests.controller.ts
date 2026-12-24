@@ -22,6 +22,7 @@ import { ApiTags } from '@nestjs/swagger';
 import {
     ApproveRequestDoc,
     CreateRequestsDoc,
+    RejectRequestDoc,
     RequestListDoc,
 } from '../docs/requests.doc';
 import { RequestCreateDto } from '../dtos/request/requests.create.request';
@@ -84,5 +85,20 @@ export class RequestController {
         @WorkspacePayload() workspace: WorkspaceEntity
     ) {
         return this.requestService.approve(requestId, workspace);
+    }
+
+    @RejectRequestDoc()
+    @Response('requests.reject.success')
+    @WorkspaceOwnerProtected()
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @Post('/reject/:id')
+    async rejectRequest(
+        @Param('id') requestId: string,
+        @WorkspacePayload() workspace: WorkspaceEntity,
+        @AuthJwtPayload<IAuthJwtAccessTokenPayload>('user', UserParsePipe)
+        owner: UserEntity
+    ): Promise<void> {
+        return this.requestService.reject(requestId, workspace, owner);
     }
 }
