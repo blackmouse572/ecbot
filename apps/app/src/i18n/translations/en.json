@@ -2654,7 +2654,7 @@
     },
     "status": {
       "DRAFT": "Not learned",
-      "READY": "Not learned",
+      "READY": "Waiting to learn",
       "PROCESSING": "Learning",
       "COMPLETED": "Learned",
       "FAILED": "Couldn't learn"

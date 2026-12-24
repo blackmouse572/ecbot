@@ -2668,7 +2668,7 @@
     },
     "status": {
       "DRAFT": "Chưa học",
-      "READY": "Chưa học",
+      "READY": "Chờ học",
       "PROCESSING": "Đang học",
       "COMPLETED": "Đã học",
       "FAILED": "Không học được"

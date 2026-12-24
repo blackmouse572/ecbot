@@ -360,8 +360,9 @@ export const DataTableRoot = <TData,>({
           </div>
         )}
       </div>
-      {/* No pager while every row fits on one page. */}
-      {pagination && table.getPageCount() > 1 && (
+      {/* No pager while every row fits on one page, unless the page is past
+          the last one (a stale ?page= link) and needs a way back. */}
+      {pagination && (table.getPageCount() > 1 || pageIndex > 0) && (
         <div className={clx({ "border-t": layout === "fill" })}>
           <DataTablePagination
             canNextPage={table.getCanNextPage()}

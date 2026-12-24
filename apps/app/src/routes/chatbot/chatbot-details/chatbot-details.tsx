@@ -33,6 +33,7 @@ import { CHATBOT_DETAIL_TABS, type ChatbotDetailTab } from "../constants";
 import { useDetailTab } from "./hooks/use-detail-tab";
 import type { chatbotDetailsLoader } from "./loader";
 import { AIChatCard } from "../../../components/ai-chat/ai-chat-card";
+import { AIChatProvider } from "../../../components/ai-chat/ai-chat-provider";
 import { TestChatNotice } from "../../../components/ai-chat/test-chat-notice";
 import { AIChatInput } from "../../../components/ai-chat/ai-chat-input";
 import { workspaceChatTransport } from "../../../components/ai-chat/use-ai-chat-stream";
@@ -164,64 +165,72 @@ export function ChatbotDetails() {
   );
 
   return (
-    // SingleColumnPage renders the Outlet for each card's edit drawer.
-    <SingleColumnPage>
-      <Tabs
-        value={tab}
-        onValueChange={openTab}
-        className="flex flex-col gap-y-3"
-      >
-        <ChatbotGeneralSection
-          item={chatbot}
-          chatButton={
-            !chatSide && (
-              <Button
-                size="small"
-                variant="secondary"
-                onClick={() =>
-                  isPhone ? setChatSheetOpen(true) : setChatOpen(true)
-                }
-              >
-                <ChatBubbleLeftRight />
-                {t("chatbot.chat.heading")}
-              </Button>
-            )
-          }
+    // The chat lives above the card, so folding Chat thử or closing the
+    // phone sheet keeps the conversation (only Bắt đầu lại clears it).
+    <AIChatProvider
+      chatbotId={chatbot.id}
+      transport={chatTransport}
+      canSubmit={!!token}
+    >
+      {/* SingleColumnPage renders the Outlet for each card's edit drawer. */}
+      <SingleColumnPage>
+        <Tabs
+          value={tab}
+          onValueChange={openTab}
+          className="flex flex-col gap-y-3"
         >
-          <Tabs.List>
-            {CHATBOT_DETAIL_TABS.map((value) => (
-              <Tabs.Trigger
-                key={value}
-                value={value}
-                ref={value === tab ? showOpenTab : undefined}
-              >
-                {t(`chatbot.details.tabs.${value}`)}
-              </Tabs.Trigger>
-            ))}
-          </Tabs.List>
-        </ChatbotGeneralSection>
-        {/* Trying the agent out stays beside every tab, in a narrow column
-            (Doop 02b); below xl it drops under the tab. */}
-        <div
-          className={clx(
-            "flex w-full flex-col items-start gap-3",
-            chatSide && "xl:grid xl:grid-cols-[minmax(0,_1fr)_340px]",
-          )}
-        >
-          <AnimatedTabsContent
-            value={tab}
-            className="flex w-full min-w-0 flex-col gap-y-3"
+          <ChatbotGeneralSection
+            item={chatbot}
+            chatButton={
+              !chatSide && (
+                <Button
+                  size="small"
+                  variant="secondary"
+                  onClick={() =>
+                    isPhone ? setChatSheetOpen(true) : setChatOpen(true)
+                  }
+                >
+                  <ChatBubbleLeftRight />
+                  {t("chatbot.chat.heading")}
+                </Button>
+              )
+            }
           >
-            {content[tab]}
-          </AnimatedTabsContent>
-          {chatSide && <div className="w-full">{chat}</div>}
-        </div>
-      </Tabs>
-      {isPhone && (
-        <TestChatSheet open={chatSheetOpen} onOpenChange={setChatSheetOpen}>
-          {chat}
-        </TestChatSheet>
-      )}
-    </SingleColumnPage>
+            <Tabs.List>
+              {CHATBOT_DETAIL_TABS.map((value) => (
+                <Tabs.Trigger
+                  key={value}
+                  value={value}
+                  ref={value === tab ? showOpenTab : undefined}
+                >
+                  {t(`chatbot.details.tabs.${value}`)}
+                </Tabs.Trigger>
+              ))}
+            </Tabs.List>
+          </ChatbotGeneralSection>
+          {/* Trying the agent out stays beside every tab, in a narrow column
+            (Doop 02b); below xl it drops under the tab. */}
+          <div
+            className={clx(
+              "flex w-full flex-col items-start gap-3",
+              chatSide && "xl:grid xl:grid-cols-[minmax(0,_1fr)_340px]",
+            )}
+          >
+            <AnimatedTabsContent
+              value={tab}
+              className="flex w-full min-w-0 flex-col gap-y-3"
+            >
+              {content[tab]}
+            </AnimatedTabsContent>
+            {chatSide && <div className="w-full">{chat}</div>}
+          </div>
+        </Tabs>
+        {isPhone && (
+          <TestChatSheet open={chatSheetOpen} onOpenChange={setChatSheetOpen}>
+            {chat}
+          </TestChatSheet>
+        )}
+      </SingleColumnPage>
+    </AIChatProvider>
   );
 }

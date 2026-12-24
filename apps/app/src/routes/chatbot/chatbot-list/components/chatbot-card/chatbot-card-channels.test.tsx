@@ -64,6 +64,21 @@ describe("ChatbotCardChannels", () => {
     expect(screen.getByText("+ 2 more")).toBeInTheDocument();
   });
 
+  // Review on #915: the failing channel must not hide behind "+ N more".
+  it("lists a failing channel first, even past the third", () => {
+    renderChannels([
+      ...["a", "b", "c"].map((id) => account({ id, name: `Page ${id}` })),
+      account({
+        id: "z",
+        name: "Zalo shop",
+        sendFailingSince: new Date().toISOString(),
+      }),
+    ]);
+
+    expect(screen.getAllByRole("link")[0]).toHaveTextContent("Zalo shop");
+    expect(screen.getByText("+ 1 more")).toBeInTheDocument();
+  });
+
   it("offers to connect a channel when the agent has none", () => {
     renderChannels([]);
 

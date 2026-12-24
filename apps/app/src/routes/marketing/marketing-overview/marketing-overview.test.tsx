@@ -175,6 +175,14 @@ describe("MarketingOverview", () => {
     expect(results.getByText("2 khách đang tạm ngưng nhận tin")).toBeTruthy();
   });
 
+  // Review on #919: Dừng nhận tin had no before/now bars.
+  it("compares every result card with the range before, opt-outs too", () => {
+    renderPage();
+
+    const results = screen.getByTestId("overview-results");
+    expect(results.querySelectorAll("dl")).toHaveLength(4);
+  });
+
   it("opens the customer list filtered by the stage a tile, line or move is about", () => {
     renderPage();
 

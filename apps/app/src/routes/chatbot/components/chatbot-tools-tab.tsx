@@ -106,7 +106,7 @@ export function ChatbotToolsTab({
         title={
           <>
             {t("tools.chatbotTab.title")}{" "}
-            {!isLoading && (
+            {!isLoading && !isError && (
               <span className="text-ui-fg-muted tabular-nums">
                 {tools.length}
               </span>
@@ -115,15 +115,14 @@ export function ChatbotToolsTab({
         }
         actions={
           <>
-            {tools.length > 0 && (
-              <Button
-                size="small"
-                variant="transparent"
-                onClick={onOpenInvocations}
-              >
-                {t("tools.invocations.title")}
-              </Button>
-            )}
+            {/* Runs are kept per agent, so they outlive the tools linked now. */}
+            <Button
+              size="small"
+              variant="transparent"
+              onClick={onOpenInvocations}
+            >
+              {t("tools.invocations.title")}
+            </Button>
             <Button
               size="small"
               variant="secondary"
@@ -267,51 +266,50 @@ function ChatbotToolRow({ tool, chatbotId, workspace }: ChatbotToolRowProps) {
     </div>
   );
 
+  const dither = needsAuth && (
+    <>
+      <Dither
+        tone="orange"
+        cx="42%"
+        rx={74}
+        ry={24}
+        className="max-sm:hidden"
+      />
+      <Dither tone="orange" cy="100%" rx={170} ry={36} className="sm:hidden" />
+    </>
+  );
+
   const phoneFix = isPhone && needsAuth && (
     <div className="px-4 pb-3 pl-14">{reauthButton}</div>
   );
 
   if (isMcp) {
     return (
-      <li className={clx(needsAuth && "relative isolate")}>
-        {needsAuth && (
-          <>
-            <Dither
-              tone="orange"
-              cx="42%"
-              rx={74}
-              ry={24}
-              className="max-sm:hidden"
-            />
-            <Dither
-              tone="orange"
-              cy="100%"
-              rx={170}
-              ry={36}
-              className="sm:hidden"
-            />
-          </>
-        )}
+      <li>
         <Accordion type="single" collapsible>
           <Accordion.Item value={tool.id} className="border-b-0">
-            <Accordion.Header
-              className="py-3 max-sm:gap-2 max-sm:px-4"
-              trigger={
-                <IconButton
-                  variant="transparent"
-                  size="small"
-                  aria-label={t("tools.chatbotTab.expandActions")}
-                >
-                  <ChevronDown className="transform transition-transform group-data-[state=open]:rotate-180" />
-                </IconButton>
-              }
-            >
-              <div className="flex min-w-0 flex-1 items-center gap-3">
-                {rowContent}
-              </div>
-              {controls}
-            </Accordion.Header>
-            {phoneFix}
+            {/* The dither marks the row: kept off the actions list below. */}
+            <div className={clx(needsAuth && "relative isolate")}>
+              {dither}
+              <Accordion.Header
+                className="py-3 max-sm:gap-2 max-sm:px-4"
+                trigger={
+                  <IconButton
+                    variant="transparent"
+                    size="small"
+                    aria-label={t("tools.chatbotTab.expandActions")}
+                  >
+                    <ChevronDown className="transform transition-transform group-data-[state=open]:rotate-180" />
+                  </IconButton>
+                }
+              >
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                  {rowContent}
+                </div>
+                {controls}
+              </Accordion.Header>
+              {phoneFix}
+            </div>
             <Accordion.Content className="!pl-6 !pr-6 pb-4">
               <McpActionsList
                 toolId={tool.id}
@@ -328,24 +326,7 @@ function ChatbotToolRow({ tool, chatbotId, workspace }: ChatbotToolRowProps) {
 
   return (
     <li className={clx(needsAuth && "relative isolate")}>
-      {needsAuth && (
-        <>
-          <Dither
-            tone="orange"
-            cx="42%"
-            rx={74}
-            ry={24}
-            className="max-sm:hidden"
-          />
-          <Dither
-            tone="orange"
-            cy="100%"
-            rx={170}
-            ry={36}
-            className="sm:hidden"
-          />
-        </>
-      )}
+      {dither}
       <div className="flex items-center gap-3 px-6 py-3 max-sm:px-4">
         {rowContent}
         {controls}

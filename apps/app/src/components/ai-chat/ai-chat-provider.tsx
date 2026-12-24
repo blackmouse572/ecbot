@@ -166,6 +166,10 @@ export const AIChatProvider = (
   );
 };
 
+/** Whether a provider above already holds the chat (a page that keeps it). */
+// eslint-disable-next-line react-refresh/only-export-components
+export const useHasAIChat = () => useContext(AIChatContext) !== null;
+
 // eslint-disable-next-line react-refresh/only-export-components
 export const useAIChat = () => {
   const context = useContext(AIChatContext);

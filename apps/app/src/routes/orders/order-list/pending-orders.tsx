@@ -7,8 +7,9 @@ import { CustomerNameCell } from "@/routes/customers/customer-list/components/cu
 import { Text } from "@medusajs/ui";
 import { createColumnHelper, type Row } from "@tanstack/react-table";
 import { useQueryParams } from "@repo/ui/hooks";
-import { useMemo, type FC, type ReactNode } from "react";
+import { useEffect, useMemo, type FC, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useSearchParams } from "react-router-dom";
 import { ConversationLink } from "../components/conversation-link";
 import { OrderAmount } from "../components/order-amount";
 import { OrderItemsCell } from "../components/order-items-cell";
@@ -52,11 +53,35 @@ export const PendingOrders: FC<Props> = ({ search }) => {
     source: "CHAT",
   });
 
+  const size = ORDER_CONSTANTS.PAGE_SIZE;
+  const shared = waiting.count <= size && guesses.count <= size;
+  // A page left in the URL from when a list was longer would load an empty
+  // page into the shared table, which has no pager: start both from page 1.
+  const stalePage =
+    shared &&
+    !waiting.isLoading &&
+    !guesses.isLoading &&
+    (Number(raw.page) > 1 || Number(raw.maybe_page) > 1);
+  const [, setSearchParams] = useSearchParams();
+
+  useEffect(() => {
+    if (!stalePage) return;
+
+    setSearchParams(
+      (params) => {
+        params.delete("page");
+        params.delete("maybe_page");
+
+        return params;
+      },
+      { replace: true },
+    );
+  }, [stalePage, setSearchParams]);
+
   if (waiting.isError) throw waiting.error;
 
   if (guesses.isError) throw guesses.error;
 
-  const size = ORDER_CONSTANTS.PAGE_SIZE;
   const noRecords = {
     title: t("orders.list.pendingEmptyTitle"),
     message: t("orders.list.pendingEmptyMessage"),
@@ -74,7 +99,7 @@ export const PendingOrders: FC<Props> = ({ search }) => {
   // While both lists fit on one page they share one table, the guesses under
   // a "Có thể đã mua" row, so their columns line up. Past a page, each list
   // pages on its own.
-  if (waiting.count <= size && guesses.count <= size) {
+  if (shared) {
     return (
       <PendingTable
         list={{
@@ -149,7 +174,7 @@ const PendingTable: FC<PendingTableProps> = ({
       table={table}
       columns={columns}
       count={list.count}
-      pageSize={ORDER_CONSTANTS.PAGE_SIZE}
+      pageSize={pageSize}
       prefix={prefix}
       isLoading={list.isLoading}
       navigateTo={(row) => `${row.original.id}${search}`}

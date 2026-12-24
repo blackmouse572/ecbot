@@ -1,4 +1,4 @@
-import { Container, Text } from "@medusajs/ui";
+import { Container, Skeleton, Text } from "@medusajs/ui";
 import { Meter } from "@repo/ui/components";
 import type { FC, ReactNode } from "react";
 
@@ -12,6 +12,8 @@ type Props = {
   bar?: { value: number; max: number; label: string };
   /** The line under it: the change, or last week's number in words. */
   children?: ReactNode;
+  /** The numbers are on their way: a placeholder, not the "no data" dash. */
+  isLoading?: boolean;
 };
 
 /** One of the agent page's 7-day numbers, said as a count with its unit. */
@@ -21,15 +23,20 @@ export const ChatbotStatCard: FC<Props> = ({
   unit,
   bar,
   children,
+  isLoading,
 }) => (
   <Container data-stat-card className="flex flex-col gap-y-1 px-4 py-3">
     <Text size="small" className="text-ui-fg-subtle">
       {label}
     </Text>
     <p className="flex flex-wrap items-baseline gap-x-1">
-      <span className="text-ui-fg-base text-2xl font-medium tabular-nums">
-        {value ?? "-"}
-      </span>
+      {isLoading ? (
+        <Skeleton className="h-8 w-16" />
+      ) : (
+        <span className="text-ui-fg-base text-2xl font-medium tabular-nums">
+          {value ?? "-"}
+        </span>
+      )}
       {value !== undefined && unit && (
         <Text as="span" size="small" className="text-ui-fg-subtle">
           {unit}

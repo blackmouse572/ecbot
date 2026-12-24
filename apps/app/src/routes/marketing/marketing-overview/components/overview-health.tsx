@@ -110,6 +110,7 @@ export const OverviewHealth: FC<OverviewHealthProps> = ({
         label={t("marketing.overview.health.optOuts")}
         value={h && f.number(h.optOuts)}
         {...count(h?.optOuts, h?.optOutsPrevious, true)}
+        compare={h && pair(h.optOutsPrevious, h.optOuts)}
         footer={
           h && (
             <div>

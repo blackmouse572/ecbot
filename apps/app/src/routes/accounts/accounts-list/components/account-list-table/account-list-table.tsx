@@ -154,7 +154,6 @@ export const AccountListTable = () => {
           <DataTableGrid
             table={table}
             count={count}
-            pageSize={ACCOUNTS_PAGE_SIZE}
             noResults={count === 0}
             commands={commands}
             renderCard={(row) => (

@@ -69,10 +69,11 @@ export const KB_STATUS_CONFIG: Record<
     color: "grey",
     icon: "IconClock",
   },
+  // Queued to learn (set again on Xử lý lại), so it reads as waiting.
   READY: {
     label: i18n.t("knowledgeBase.status.READY"),
-    color: "green",
-    icon: "IconCheck",
+    color: "blue",
+    icon: "IconClock",
   },
   PROCESSING: {
     label: i18n.t("knowledgeBase.status.PROCESSING"),

@@ -20,7 +20,8 @@ const KEY = "customers.detail.activity";
  */
 export const CustomerActivity: FC<{
   customerId: string;
-  only?: CustomerActivityFilter;
+  /** The Tiếp thị tab; the other kinds have no label of their own now. */
+  only?: Extract<CustomerActivityFilter, "marketing">;
 }> = ({ customerId, only }) => {
   const { t } = useTranslation();
   const ability = useAbility();
