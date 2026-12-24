@@ -1,5 +1,11 @@
 import "@/i18n";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  renderHook,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -8,6 +14,16 @@ const pending = vi.hoisted(() => ({
   invitations: [] as unknown[],
   joinRequests: [] as unknown[],
   count: 0,
+}));
+const owner = vi.hoisted(() => ({ isOwner: true }));
+const phone = vi.hoisted(() => ({ on: false }));
+const lists = vi.hoisted(() => ({
+  useInvitations: vi.fn((_query?: unknown, _options?: unknown) => ({
+    invitations: [{ id: "i1" }],
+  })),
+  useJoinRequests: vi.fn((_options?: unknown) => ({
+    joinRequests: [{ id: "q1" }],
+  })),
 }));
 const api = vi.hoisted(() => ({
   updateRole: vi.fn(async () => undefined),
@@ -19,11 +35,19 @@ const api = vi.hoisted(() => ({
 vi.mock("../../../hooks/use-pending-team", () => ({
   usePendingTeam: () => pending,
 }));
+vi.mock("@/hooks/use-is-workspace-owner", () => ({
+  useIsWorkspaceOwner: () => owner,
+}));
+vi.mock("@/hooks/use-media-query", () => ({
+  useMediaQuery: () => phone.on,
+}));
 vi.mock("@/hooks/api/invitations", () => ({
+  useInvitations: lists.useInvitations,
   useUpdateInvitationRole: () => ({ mutateAsync: api.updateRole }),
   useRevokeInvitation: () => ({ mutateAsync: api.revoke }),
 }));
 vi.mock("@/hooks/api/join-requests", () => ({
+  useJoinRequests: lists.useJoinRequests,
   useApproveJoinRequest: () => ({ mutateAsync: api.approve }),
   useRejectJoinRequest: () => ({ mutateAsync: api.reject }),
 }));
@@ -90,6 +114,7 @@ const renderCard = () =>
 describe("PendingCard", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    phone.on = false;
     Object.assign(pending, {
       invitations: [invitation],
       joinRequests: [request],
@@ -174,5 +199,61 @@ describe("PendingCard", () => {
 
     await waitFor(() => expect(prompt).toHaveBeenCalled());
     expect(api.reject).not.toHaveBeenCalled();
+  });
+
+  it("names the invitation menu on a phone", () => {
+    phone.on = true;
+    renderCard();
+
+    expect(
+      screen.getByRole("button", {
+        name: "Invitation options for lan@mail.com",
+      }),
+    ).toBeInTheDocument();
+  });
+});
+
+// The card above gets the hook mocked; this is the real hook and its gate.
+describe("usePendingTeam", () => {
+  const realHook = async () =>
+    (
+      await vi.importActual<typeof import("../../../hooks/use-pending-team")>(
+        "../../../hooks/use-pending-team",
+      )
+    ).usePendingTeam;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    owner.isOwner = true;
+  });
+
+  it("lists invitations and join requests for the owner, counted together", async () => {
+    const usePendingTeam = await realHook();
+
+    const { result } = renderHook(() => usePendingTeam());
+
+    expect(lists.useInvitations).toHaveBeenCalledWith(expect.anything(), {
+      enabled: true,
+    });
+    expect(lists.useJoinRequests).toHaveBeenCalledWith({ enabled: true });
+    expect(result.current.count).toBe(2);
+  });
+
+  // Both lists are owner-only in the API, and a cached list must not show.
+  it("asks for nothing and shows nobody to a member", async () => {
+    owner.isOwner = false;
+    const usePendingTeam = await realHook();
+
+    const { result } = renderHook(() => usePendingTeam());
+
+    expect(lists.useInvitations).toHaveBeenCalledWith(expect.anything(), {
+      enabled: false,
+    });
+    expect(lists.useJoinRequests).toHaveBeenCalledWith({ enabled: false });
+    expect(result.current).toEqual({
+      invitations: [],
+      joinRequests: [],
+      count: 0,
+    });
   });
 });

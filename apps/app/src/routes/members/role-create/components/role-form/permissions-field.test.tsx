@@ -70,6 +70,30 @@ describe("PermissionsField", () => {
     ).toBe("checked");
   });
 
+  // The old form set the two apart; the role page calls that custom, so no
+  // level is picked until the owner chooses one for both.
+  it("picks no level for Knowledge when its parts differ", () => {
+    const onChange = renderField([
+      { subject: "KNOWLEDGE_BASE", action: ["read"] },
+      { subject: "RAG", action: ["manage"] },
+    ]);
+
+    for (const name of ["No access", "View", "Full access"]) {
+      expect(
+        screen
+          .getByRole("radio", { name: `Knowledge: ${name}` })
+          .getAttribute("data-state"),
+      ).toBe("unchecked");
+    }
+
+    fireEvent.click(screen.getByRole("radio", { name: "Knowledge: View" }));
+
+    expect(onChange).toHaveBeenCalledWith([
+      { subject: "KNOWLEDGE_BASE", action: ["read"] },
+      { subject: "RAG", action: ["read"] },
+    ]);
+  });
+
   it("switches an area to full access", () => {
     const onChange = renderField([{ subject: "TOOL", action: ["read"] }]);
 

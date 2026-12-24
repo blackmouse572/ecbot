@@ -75,12 +75,7 @@ export class CustomerTagWorkspaceController {
         const counts = await this.customerTagService.countCustomersByTags(
             tags.map(tag => tag.id)
         );
-        return {
-            data: this.customerTagService.mapList(tags).map(tag => ({
-                ...tag,
-                customerCount: counts.get(tag.id) ?? 0,
-            })),
-        };
+        return { data: this.customerTagService.mapList(tags, counts) };
     }
 
     @CustomerTagWorkspaceGetDoc()
