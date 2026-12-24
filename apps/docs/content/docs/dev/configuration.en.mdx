@@ -44,12 +44,12 @@ Filled for you: the JWT signing keys (written to `apps/api/keys`) and key ids, C
 
 ## Web app (apps/app/.env)
 
-| Variable                                                                                          | Purpose                                                                                                                                    |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `VITE_API_URL`                                                                                    | API origin, for example `http://localhost:8080`.                                                                                           |
-| `VITE_API_KEY`, `VITE_API_KEY_SECRET`                                                             | The API key pair the app sends with every request.                                                                                         |
-| `VITE_TURNSTILE_SITE_KEY`                                                                         | Bot protection widget.                                                                                                                     |
-| `VITE_FACEBOOK_*`, `VITE_INSTAGRAM_*`, `VITE_THREADS_*`, `VITE_WHATSAPP_CONFIG_ID`, `VITE_ZALO_*` | Sign-in popups for connecting channels. Instagram and Threads stay hidden until `VITE_INSTAGRAM_APP_ID` and `VITE_THREADS_APP_ID` are set. |
+| Variable                                                                                          | Purpose                                                                                                                                                                  |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `VITE_API_URL`                                                                                    | API origin, for example `http://localhost:8080`.                                                                                                                         |
+| `VITE_API_KEY`, `VITE_API_KEY_SECRET`                                                             | The API key pair the app sends with every request.                                                                                                                       |
+| `VITE_TURNSTILE_SITE_KEY`                                                                         | Bot protection widget.                                                                                                                                                   |
+| `VITE_FACEBOOK_*`, `VITE_INSTAGRAM_*`, `VITE_THREADS_*`, `VITE_WHATSAPP_CONFIG_ID`, `VITE_ZALO_*` | Sign-in popups for connecting channels. Instagram and Threads are marked Roadmap and can't be connected until `VITE_INSTAGRAM_APP_ID` and `VITE_THREADS_APP_ID` are set. |
 
 ## AI service (apps/ai/.env)
 

@@ -231,7 +231,7 @@ export const shots = [
     path: "/:ws/accounts/create",
     marks: [
       { id: "facebook", target: "text=/^Facebook$/", up: 2, pad: 2 },
-      { id: "roadmap", target: "text=/^Instagram$/", up: 2, pad: 2 },
+      { id: "roadmap", target: "text=/^TikTok Shop$/", up: 2, pad: 2 },
       { id: "website", target: "text=/^Website$/", up: 2, pad: 2 },
     ],
   },
