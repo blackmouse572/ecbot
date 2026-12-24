@@ -411,11 +411,12 @@ export class MarketplaceWorkspaceController {
 
     /**
      * The Ecbot toolkit for a slug, undefined when the slug is not one of ours.
-     * A hidden one is refused here, so it never falls through to Composio.
+     * A hidden one (turned off, or with no server URL) is refused here, so it
+     * never falls through to Composio or starts an install with no server.
      */
     private async visibleEcchoToolkit(slug: string) {
         const toolkit = await this.ecchoCatalog.findMergedBySlug(slug);
-        if (toolkit?.disabled) {
+        if (toolkit && (toolkit.disabled || !toolkit.baseUrl)) {
             throw new NotFoundException(
                 'tool.marketplace.toolkit.error.notFound'
             );
