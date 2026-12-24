@@ -1,6 +1,5 @@
 import { IconKey } from "@tabler/icons-react";
 import { _DataTable } from "@/components/table/data-table";
-import { useWorkspace } from "@/hooks/api";
 import {
   useClientCredentialList,
   useCreateClientCredential,
@@ -62,7 +61,6 @@ const useApiKeyAbilities = () => {
 
 export const ClientCredentials = () => {
   const { t } = useTranslation();
-  const { workspace } = useWorkspace();
   const { canRead, canCreate, canRotate, canDelete } = useApiKeyAbilities();
   const { credentials, isLoading, isError, error } = useClientCredentialList({
     enabled: canRead,
@@ -90,15 +88,8 @@ export const ClientCredentials = () => {
   return (
     <div className="flex flex-col gap-y-3">
       <Container className="divide-y p-0">
-        <div className="flex flex-wrap items-start justify-between gap-4 px-6 py-4">
-          <div className="flex min-w-0 max-w-2xl flex-col gap-y-1">
-            <Heading>{t("settings.clientCredentials.title")}</Heading>
-            <Text size="small" className="text-ui-fg-subtle">
-              {t("settings.clientCredentials.subtitle", {
-                workspace: workspace?.name ?? "",
-              })}
-            </Text>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-4 px-6 py-4">
+          <Heading>{t("settings.clientCredentials.title")}</Heading>
           {canView && canCreate && (
             <Button
               type="button"
