@@ -2043,6 +2043,7 @@
       "copyLink": "Sao chép link mời",
       "linkCopied": "Đã sao chép link mời",
       "revoke": "Hủy lời mời",
+      "invitationActions": "Tùy chọn lời mời cho {{email}}",
       "reject": {
         "action": "Từ chối",
         "title": "Từ chối yêu cầu của {{name}}?",

@@ -2011,6 +2011,7 @@
       "copyLink": "Copy invite link",
       "linkCopied": "Invite link copied",
       "revoke": "Cancel invitation",
+      "invitationActions": "Invitation options for {{email}}",
       "reject": {
         "action": "Decline",
         "title": "Decline {{name}}'s request?",

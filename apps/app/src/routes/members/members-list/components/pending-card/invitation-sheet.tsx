@@ -47,7 +47,13 @@ export const InvitationSheet: FC<{ invitation: InvitationListResponseDto }> = ({
   return (
     <Drawer.Root open={open} onOpenChange={setOpen}>
       <Drawer.Trigger asChild>
-        <IconButton size="small" variant="transparent">
+        <IconButton
+          size="small"
+          variant="transparent"
+          aria-label={t("members.pending.invitationActions", {
+            email: invitation.inviteeEmail,
+          })}
+        >
           <EllipsisHorizontal />
         </IconButton>
       </Drawer.Trigger>
