@@ -13,7 +13,10 @@ import {
   vi,
 } from "vitest";
 
-const state = vi.hoisted(() => ({ queries: [] as Record<string, unknown>[] }));
+const state = vi.hoisted(() => ({
+  queries: [] as Record<string, unknown>[],
+  agents: 1,
+}));
 
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "lumi" }),
@@ -68,6 +71,10 @@ vi.mock("@/hooks/api/followups", () => ({
   },
 }));
 
+vi.mock("@/hooks/api/chatbot", () => ({
+  useChatbots: () => ({ count: state.agents }),
+}));
+
 import { FollowupsList } from "./followups-list";
 
 const renderIt = (url = "/lumi/followups") =>
@@ -90,6 +97,7 @@ describe("FollowupsList", () => {
   afterAll(() => vi.useRealTimers());
   beforeEach(() => {
     state.queries = [];
+    state.agents = 1;
   });
 
   it("lists only reminders, in tabs with their counts", () => {
@@ -97,7 +105,8 @@ describe("FollowupsList", () => {
 
     expect(screen.getByRole("tab", { name: /Sắp gửi\s*7/ })).toBeTruthy();
     expect(screen.getByRole("tab", { name: /Đã gửi\s*124/ })).toBeTruthy();
-    expect(screen.getByRole("tab", { name: /Đã hủy\s*3/ })).toBeTruthy();
+    // Cancelled and skipped reminders share one tab: neither went out.
+    expect(screen.getByRole("tab", { name: /Không gửi\s*3/ })).toBeTruthy();
     expect(screen.queryByText("Đang chờ nhân viên")).toBeNull();
   });
 
@@ -115,6 +124,15 @@ describe("FollowupsList", () => {
     expect(
       later.getByRole("link", { name: "Mở chat" }).getAttribute("href"),
     ).toBe("/lumi/conversations/conv1");
+  });
+
+  it("names the agent only when the shop has two or more", () => {
+    renderIt();
+    expect(screen.queryByText("Lumi")).toBeNull();
+
+    state.agents = 2;
+    renderIt();
+    expect(screen.getAllByText("Lumi")).toHaveLength(2);
   });
 
   it("switches tabs through the link", () => {

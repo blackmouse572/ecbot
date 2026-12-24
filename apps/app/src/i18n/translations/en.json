@@ -1285,7 +1285,28 @@
   "activities": {
     "title": "Activities",
     "filters": {
-      "all": "All Activities"
+      "by": "Done by",
+      "subject": "Type",
+      "subjects": {
+        "CHATBOT": "Agent",
+        "CONVERSATION": "Conversations",
+        "CUSTOMER": "Customers",
+        "KNOWLEDGE_BASE": "Knowledge",
+        "TOOL": "Tools",
+        "SKILL": "Skills",
+        "ACCOUNT": "Channels",
+        "MEMBER": "Team",
+        "ORDER": "Orders",
+        "MARKETING": "Marketing"
+      }
+    },
+    "groups": {
+      "today": "Today",
+      "yesterday": "Yesterday"
+    },
+    "empty": {
+      "title": "No activity yet",
+      "message": "What you, your team and the bot do in the workspace shows up here."
     },
     "list": {
       "noRecordsMessage": "No activities found"
@@ -1321,9 +1342,9 @@
       "disable": "disabled skill {{name}} for an agent"
     },
     "knowledgeBase": {
-      "create": "uploaded document <link/>",
-      "update": "updated document <link/>",
-      "delete": "deleted document {{name}}"
+      "create": "added <link/> to knowledge",
+      "update": "updated <link/> in knowledge",
+      "delete": "deleted {{name}} from knowledge"
     },
     "tool": {
       "startInstall": "started installing tool <link/>",
@@ -1833,7 +1854,7 @@
     "tabs": {
       "upcoming": "Upcoming",
       "sent": "Sent",
-      "cancelled": "Cancelled"
+      "cancelled": "Not sent"
     },
     "groups": {
       "today": "Today",
@@ -1849,8 +1870,8 @@
         "message": "Reminders the bot has sent to customers show up here."
       },
       "cancelled": {
-        "title": "No cancelled reminders",
-        "message": "Reminders you cancel or the bot skips show up here."
+        "title": "No cancelled or skipped reminders",
+        "message": "Reminders you cancelled, or that the bot didn't send because the customer wrote first or stopped messages, show up here."
       }
     },
     "showMore": "Show more",
@@ -1869,7 +1890,7 @@
         "scheduled": "Scheduled",
         "completed": "Completed",
         "skipped": "Skipped",
-        "failed": "Failed",
+        "failed": "Couldn't send",
         "cancelled": "Cancelled"
       },
       "skipReason": {

@@ -1,5 +1,6 @@
+import { useChatbots } from "@/hooks/api/chatbot";
 import { useFollowups } from "@/hooks/api/followups";
-import { Button, Skeleton, Text } from "@medusajs/ui";
+import { Button, Skeleton, Text, clx } from "@medusajs/ui";
 import { NoRecords } from "@repo/ui/common-components";
 import { IconCalendarTime } from "@tabler/icons-react";
 import { differenceInCalendarDays } from "date-fns";
@@ -8,6 +9,10 @@ import { useTranslation } from "react-i18next";
 import { FOLLOWUP_CONSTANTS } from "../../constants";
 import type { FollowupTab } from "../../types";
 import { FollowupRow } from "./followup-row";
+
+// A phone puts each group's rows on a card of their own (Doop 09c).
+const LIST =
+  "divide-y max-sm:bg-ui-bg-base max-sm:shadow-elevation-card-rest max-sm:rounded-lg";
 
 type Group = {
   key: "today" | "later";
@@ -23,6 +28,9 @@ export const FollowupsTabList: FC<{ tab: FollowupTab }> = ({ tab }) => {
     perPage,
   });
   const upcoming = tab.key === "upcoming";
+  // Which agent sends it only matters when there is more than one.
+  const { count: agents } = useChatbots({ perPage: 1 });
+  const showAgent = agents > 1;
 
   if (isError) throw error;
 
@@ -74,26 +82,36 @@ export const FollowupsTabList: FC<{ tab: FollowupTab }> = ({ tab }) => {
           <section key={group.key} data-testid={`group-${group.key}`}>
             <Text
               size="small"
-              className="bg-ui-bg-subtle text-ui-fg-subtle border-ui-border-base border-b px-4 py-2 sm:px-6"
+              className="text-ui-fg-subtle max-sm:txt-compact-xsmall-plus sm:bg-ui-bg-subtle sm:border-ui-border-base px-1 pb-1.5 pt-3 sm:border-b sm:px-6 sm:py-2"
             >
               {t(`followups.groups.${group.key}`)}
             </Text>
-            <ul className="divide-y">
+            <ul className={LIST}>
               {group.rows.map((item) => (
-                <FollowupRow key={item.followupId} item={item} upcoming />
+                <FollowupRow
+                  key={item.followupId}
+                  item={item}
+                  upcoming
+                  showAgent={showAgent}
+                />
               ))}
             </ul>
           </section>
         ))
       ) : (
-        <ul className="divide-y">
+        <ul className={clx(LIST, "max-sm:mt-3")}>
           {followups.map((item) => (
-            <FollowupRow key={item.followupId} item={item} upcoming={false} />
+            <FollowupRow
+              key={item.followupId}
+              item={item}
+              upcoming={false}
+              showAgent={showAgent}
+            />
           ))}
         </ul>
       )}
       {followups.length < count && (
-        <div className="border-ui-border-base flex justify-center border-t px-6 py-3">
+        <div className="sm:border-ui-border-base flex justify-center px-6 py-3 sm:border-t">
           <Button
             variant="secondary"
             size="small"

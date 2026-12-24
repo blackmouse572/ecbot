@@ -12,7 +12,10 @@ const Root = ({
   ...props
 }: React.ComponentProps<"div">) => {
   return (
-    <div {...props} className={clx("flex gap-8 cursor-default", className)}>
+    <div
+      {...props}
+      className={clx("flex cursor-default gap-3 sm:gap-6", className)}
+    >
       {children}
     </div>
   );
@@ -24,7 +27,7 @@ const Body = ({
   ...props
 }: React.ComponentProps<"div">) => {
   return (
-    <div {...props} className={clx("flex flex-col gap-1", className)}>
+    <div {...props} className={clx("flex min-w-0 flex-col", className)}>
       {children}
     </div>
   );
@@ -36,7 +39,7 @@ const Title = ({
   ...props
 }: React.ComponentProps<"h3">) => {
   return (
-    <h3 {...props} className={clx("text-sm text-ui-fg-subtle", className)}>
+    <h3 {...props} className={clx("txt-small text-ui-fg-subtle", className)}>
       {children}
     </h3>
   );
@@ -53,7 +56,7 @@ const Name = ({
   return (
     <span
       {...props}
-      className={clx("txt-compact-small text-ui-fg-base", className)}
+      className={clx("txt-compact-small-plus text-ui-fg-base", className)}
     >
       {me?.id === user.id ? t("activities.you") : user.name || user.email}
     </span>
@@ -86,17 +89,26 @@ const Description = ({
   );
 };
 
-const Date = ({
-  children,
+/** When it happened. Under a day heading (Doop 09b) the time is enough. */
+const Time = ({
+  date,
+  timeOnly,
   className,
   ...props
-}: React.ComponentProps<"p"> & {
-  children: Date;
+}: Omit<React.ComponentProps<"p">, "children"> & {
+  date: Date;
+  timeOnly?: boolean;
 }) => {
-  const { getRelativeDateOrFullDate } = useDate();
+  const { formatDate, getRelativeDateOrFullDate } = useDate();
   return (
-    <p {...props} className={clx("text-ui-fg-subtle text-xs", className)}>
-      {getRelativeDateOrFullDate(children as Date)}
+    <p
+      {...props}
+      className={clx(
+        "text-ui-fg-subtle txt-compact-xsmall tabular-nums",
+        className,
+      )}
+    >
+      {timeOnly ? formatDate(date, "HH:mm") : getRelativeDateOrFullDate(date)}
     </p>
   );
 };
@@ -119,7 +131,7 @@ const ActivityItem = Object.assign(Root, {
   Title,
   Link,
   Description,
-  Date,
+  Time,
   ByAvatar,
   Action,
   Body,

@@ -48,10 +48,32 @@ describe("ActivityItemDefault", () => {
     expect(renderItem(item)).toContain("You\u00a0created workspace Kunmart");
 
     await i18n.changeLanguage("vi");
-    expect(renderItem(item)).toContain(
-      "Bạn\u00a0đã tạo không gian làm việc Kunmart",
-    );
+    expect(renderItem(item)).toContain("Bạn\u00a0đã tạo workspace Kunmart");
     await i18n.changeLanguage("en");
+  });
+
+  // 09b: the log uses the sidebar's words, Quy trình and Kiến thức.
+  it("calls skills and documents by their sidebar names in Vietnamese", async () => {
+    await i18n.changeLanguage("vi");
+    expect(
+      renderItem(activity("SKILL", "delete", { id: "s1", name: "Đặt bàn" })),
+    ).toContain("Lan\u00a0đã xóa quy trình Đặt bàn");
+    expect(
+      renderItem(
+        activity("KNOWLEDGE_BASE", "delete", { id: "k1", name: "Menu.pdf" }),
+      ),
+    ).toContain("Lan\u00a0đã xóa kiến thức Menu.pdf");
+    await i18n.changeLanguage("en");
+  });
+
+  it("shows only the time when the list already shows the day", () => {
+    const item = activity("WORKSPACE", "create", { id: "w1", name: "Kunmart" });
+    const text = render(
+      <MemoryRouter>
+        <ActivityItemDefault item={item} timeOnly />
+      </MemoryRouter>,
+    ).container.textContent;
+    expect(text).toMatch(/\d{2}:\d{2}$/);
   });
 
   it("names the object in the generic create message", () => {
@@ -75,7 +97,7 @@ describe("ActivityItemDefault", () => {
 
     await i18n.changeLanguage("vi");
     expect(renderItem(item)).toContain(
-      "Lan\u00a0đã gửi lời mời tham gia không gian làm việc",
+      "Lan\u00a0đã gửi lời mời tham gia workspace",
     );
     await i18n.changeLanguage("en");
   });
@@ -89,7 +111,7 @@ describe("ActivityItemDefault", () => {
 
     await i18n.changeLanguage("vi");
     expect(renderItem(item)).toContain(
-      "Lan\u00a0đã từ chối lời mời tham gia không gian làm việc",
+      "Lan\u00a0đã từ chối lời mời tham gia workspace",
     );
     await i18n.changeLanguage("en");
   });
