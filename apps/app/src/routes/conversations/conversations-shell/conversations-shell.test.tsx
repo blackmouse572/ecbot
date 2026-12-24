@@ -12,6 +12,9 @@ vi.mock("@/hooks/use-media-query", () => ({
 vi.mock("../conversation-list/conversation-list", () => ({
   ConversationList: () => <div>conversation-list</div>,
 }));
+vi.mock("../conversation-filters/filter-column", () => ({
+  FilterColumn: () => <div>filter-column</div>,
+}));
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
@@ -54,5 +57,23 @@ describe("ConversationsShell", () => {
     renderAt("/conversations/abc");
     expect(screen.getByText("thread")).toBeInTheDocument();
     expect(screen.getByText("conversation-list")).toBeInTheDocument();
+  });
+
+  it("on desktop opens the second column before the list, until it is folded", () => {
+    mockUseMediaQuery.mockReturnValue(false);
+    localStorage.setItem("conversations.filterColumnOpen", "true");
+    const { unmount } = renderAt("/conversations");
+    expect(screen.getByText("filter-column")).toBeInTheDocument();
+    unmount();
+
+    localStorage.setItem("conversations.filterColumnOpen", "false");
+    renderAt("/conversations");
+    expect(screen.queryByText("filter-column")).not.toBeInTheDocument();
+  });
+
+  it("on small screens leaves the second column to the list's chips", () => {
+    mockUseMediaQuery.mockReturnValue(true);
+    renderAt("/conversations");
+    expect(screen.queryByText("filter-column")).not.toBeInTheDocument();
   });
 });

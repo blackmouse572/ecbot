@@ -2798,21 +2798,9 @@
       },
       "filter": {
         "status": "Trạng thái",
-        "all": "Tất cả trạng thái",
-        "chatbot": "Agent",
-        "allChatbots": "Tất cả agent",
-        "account": "Tài khoản",
-        "allAccounts": "Tất cả tài khoản",
         "tag": "Nhãn khách hàng",
         "stage": "Giai đoạn",
-        "groupBy": "Nhóm theo",
         "waiting": "Chờ bạn"
-      },
-      "groupBy": {
-        "none": "Không nhóm",
-        "account": "Theo tài khoản",
-        "chatbot": "Theo agent",
-        "unassigned": "Chưa gán"
       },
       "row": {
         "mergeSuggestionBadge": "Có gợi ý gộp đang chờ",
@@ -2823,7 +2811,21 @@
           "promised_staff": "Bot đã hẹn nhân viên hỗ trợ"
         }
       },
-      "emptyMessage": "Hội thoại sẽ hiện ở đây khi khách hàng nhắn tin tới một kênh đã liên kết."
+      "emptyMessage": "Hội thoại sẽ hiện ở đây khi khách hàng nhắn tin tới một kênh đã liên kết.",
+      "quick": {
+        "title": "Lọc nhanh",
+        "pendingOrder": "Đơn chờ chốt",
+        "openGap": "Thiếu kiến thức"
+      },
+      "column": {
+        "label": "Lọc hội thoại",
+        "hide": "Ẩn cột lọc",
+        "show": "Hiện cột lọc",
+        "clearSource": "Bỏ lọc theo {{name}}"
+      },
+      "channelSheet": {
+        "title": "Chọn kênh"
+      }
     },
     "status": {
       "botActive": "Bot trả lời",

@@ -44,14 +44,7 @@ vi.mock("react-i18next", () => ({
 }));
 
 const renderFilters = () =>
-  render(
-    <ConversationListFilters
-      search=""
-      onSearchChange={() => {}}
-      chatbots={[]}
-      accounts={[]}
-    />,
-  );
+  render(<ConversationListFilters search="" onSearchChange={() => {}} />);
 
 const byKey = (key: string) => state.filters.find((f) => f.key === key);
 
@@ -60,6 +53,12 @@ describe("ConversationListFilters", () => {
     state.marketing = false;
     state.canReadCustomers = true;
     state.filters = [];
+  });
+
+  it("keeps only Trạng thái and the customer labels: channel and agent are in the second column", () => {
+    state.marketing = true;
+    renderFilters();
+    expect(state.filters.map((f) => f.key)).toEqual(["status", "tag", "stage"]);
   });
 
   it("offers the customer tags, several at once", () => {

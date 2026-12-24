@@ -1,4 +1,5 @@
-import { Button, Select, Text } from "@medusajs/ui";
+import { Button, IconButton, Text } from "@medusajs/ui";
+import { useAtom } from "jotai";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FeatureArt } from "@/components/guide";
@@ -12,26 +13,24 @@ import {
 import { useChatbots } from "@/hooks/api/chatbot";
 import { useFeatureFlags } from "@/hooks/api/feature-flags";
 import { useAbility } from "@repo/auth";
-import { useAccounts } from "@/hooks/api/accounts";
 import { usePendingMergeCustomerIds } from "@/hooks/api/customer-merge-suggestions";
 import { useWorkspace } from "@/hooks/api/workspace";
 import { ROUTES } from "@/routes";
 import {
   CONVERSATION_FILTER_PREFIX,
-  CONVERSATION_WAITING_PARAM,
   ConversationListFilters,
-  type GroupBy,
 } from "./conversation-list-filters";
 import { ConversationListItem } from "./conversation-list-item";
 import { ConversationListSkeleton } from "./conversation-list-skeleton";
-import { WaitingChip } from "./waiting-chip";
-import { ArrowPath } from "@medusajs/icons";
+import { PhoneFilters } from "../conversation-filters/phone-filters";
+import { useConversationFilterParams } from "../conversation-filters/use-conversation-filter-params";
+import { useFilterOptions } from "../conversation-filters/use-filter-options";
+import { filterColumnOpenAtom } from "../state";
+import { ArrowPath, SidebarLeft, XMarkMini } from "@medusajs/icons";
 import { NoRecords, NoResults } from "@repo/ui/common-components";
 import { IconMessages } from "@tabler/icons-react";
 
 const LAST_VIEWED_KEY = "conversations.lastViewedAt";
-const GROUP_BY_KEY = "conversations.groupBy";
-const GROUP_OPTIONS: GroupBy[] = ["none", "account", "chatbot"];
 
 // The list unmounts on small screens while a thread is open; keep where the
 // reader was so going back lands on the same row.
@@ -46,31 +45,15 @@ const readLastViewed = (id: string): number => {
   }
 };
 
-const readGroupBy = (): GroupBy => {
-  try {
-    const raw = localStorage.getItem(GROUP_BY_KEY);
-    return raw === "account" || raw === "chatbot" ? raw : "none";
-  } catch {
-    return "none";
-  }
-};
-
 export const ConversationList = () => {
   const { t } = useTranslation();
   const { workspace } = useWorkspace();
   const { id: activeId } = useParams<{ id: string }>();
   const [searchParams] = useSearchParams();
   const [search, setSearch] = useState("");
-  const [groupBy, setGroupBy] = useState<GroupBy>(readGroupBy);
-
-  const handleGroupByChange = (value: GroupBy) => {
-    setGroupBy(value);
-    try {
-      localStorage.setItem(GROUP_BY_KEY, value);
-    } catch {
-      /* ignore persistence failures */
-    }
-  };
+  const [columnOpen, setColumnOpen] = useAtom(filterColumnOpenAtom);
+  const filterParams = useConversationFilterParams();
+  const filterOptions = useFilterOptions();
 
   const p = CONVERSATION_FILTER_PREFIX;
   const statusFilter =
@@ -78,8 +61,11 @@ export const ConversationList = () => {
   const chatbotFilter = searchParams.get(`${p}_chatbot`) ?? undefined;
   const accountFilter = searchParams.get(`${p}_account`) ?? undefined;
   // Chờ bạn: the bot is off and a person has to answer.
-  const waitingFilter =
-    searchParams.get(`${p}_${CONVERSATION_WAITING_PARAM}`) === "1";
+  const waitingFilter = searchParams.get(`${p}_waiting`) === "1";
+  // Đơn chờ chốt and Thiếu kiến thức (the API checks the member may read
+  // orders and the agent's knowledge).
+  const pendingOrderFilter = searchParams.get(`${p}_pendingOrder`) === "1";
+  const openGapFilter = searchParams.get(`${p}_openGap`) === "1";
   // Tag and stage in the URL are ignored while their filters are hidden: both
   // need read CUSTOMER, and stage also the Marketing flag.
   const canReadCustomers = useAbility().can("read", "CUSTOMER");
@@ -99,6 +85,8 @@ export const ConversationList = () => {
       chatbot: chatbotFilter || undefined,
       account: accountFilter || undefined,
       botEnabled: waitingFilter ? false : undefined,
+      pendingOrder: pendingOrderFilter || undefined,
+      openGap: openGapFilter || undefined,
       tag: tagFilter,
       stage: stageFilter,
     }),
@@ -108,6 +96,8 @@ export const ConversationList = () => {
       chatbotFilter,
       accountFilter,
       waitingFilter,
+      pendingOrderFilter,
+      openGapFilter,
       tagFilter,
       stageFilter,
     ],
@@ -123,9 +113,9 @@ export const ConversationList = () => {
     hasNextPage,
     isFetchingNextPage,
     collapseToNewestPage,
+    count,
   } = useInfiniteConversations(query);
   const { chatbots } = useChatbots({ perPage: 100 } as never);
-  const { accounts } = useAccounts({ perPage: 100 } as never);
   const { customerIds: pendingMergeCustomerIds } = usePendingMergeCustomerIds();
   const basePath = `/${workspace?.slug}/${ROUTES.Conversations}`;
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -139,34 +129,33 @@ export const ConversationList = () => {
     }
   }, [isLoading, basePath]);
 
-  // One chatbot answers everywhere in most shops: its name on every row is noise.
-  const showChatbot = groupBy !== "chatbot" && (chatbots?.length ?? 0) > 1;
+  // One chatbot answers everywhere in most shops: its name on every row is
+  // noise, and so is it while the list shows one agent.
+  const showChatbot = !chatbotFilter && (chatbots?.length ?? 0) > 1;
   const isFiltered = !!(
     search ||
     statusFilter ||
     chatbotFilter ||
     accountFilter ||
     waitingFilter ||
+    pendingOrderFilter ||
+    openGapFilter ||
     tagFilter ||
     stageFilter
   );
 
-  const groups = useMemo(() => {
-    if (groupBy === "none") return null;
-    const map = new Map<
-      string,
-      { label: string; items: ConversationGetResponseDto[] }
-    >();
-    for (const c of conversations) {
-      const entity = (groupBy === "chatbot" ? c.chatbot : c.account) as
-        { id?: string; name?: string } | undefined;
-      const key = entity?.id ?? "__none__";
-      const label = entity?.name ?? t("conversations.list.groupBy.unassigned");
-      if (!map.has(key)) map.set(key, { label, items: [] });
-      map.get(key)!.items.push(c);
-    }
-    return Array.from(map.values());
-  }, [conversations, groupBy, t]);
+  // The header names the list: the picked Lọc nhanh, else Hội thoại.
+  const title =
+    filterOptions.quick.find((option) => option.id === filterParams.quick)
+      ?.label ?? t("conversations.title");
+  const pickedSource = [
+    ...filterOptions.channels,
+    ...filterOptions.agents,
+  ].find(
+    ({ source }) =>
+      filterParams.source?.kind === source.kind &&
+      filterParams.source.id === source.id,
+  );
 
   const renderItem = (c: ConversationGetResponseDto) => {
     const handoffMs = (c as A).handoffAt
@@ -195,36 +184,54 @@ export const ConversationList = () => {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4">
-        <Text size="large" weight="plus">
-          {t("conversations.title")}
-        </Text>
-        <Select
-          size="small"
-          value={groupBy}
-          onValueChange={(v) => handleGroupByChange(v as GroupBy)}
-        >
-          <Select.Trigger className="w-auto min-w-[130px]">
-            <Select.Value
-              placeholder={t("conversations.list.filter.groupBy")}
-            />
-          </Select.Trigger>
-          <Select.Content>
-            {GROUP_OPTIONS.map((opt) => (
-              <Select.Item key={opt} value={opt}>
-                {t(`conversations.list.groupBy.${opt}`)}
-              </Select.Item>
-            ))}
-          </Select.Content>
-        </Select>
+      <div className="border-ui-border-base flex flex-col gap-y-2 border-b px-4 pb-3 pt-3">
+        <div className="flex min-h-8 items-center gap-x-1.5">
+          {/* The second column shows from lg up (see ConversationsShell). */}
+          <IconButton
+            size="small"
+            variant="transparent"
+            className="text-ui-fg-muted -ml-1.5 hidden lg:inline-flex"
+            aria-label={t(
+              columnOpen
+                ? "conversations.list.column.hide"
+                : "conversations.list.column.show",
+            )}
+            aria-expanded={columnOpen}
+            onClick={() => setColumnOpen(!columnOpen)}
+          >
+            <SidebarLeft />
+          </IconButton>
+          <Text size="large" weight="plus" className="truncate">
+            {title}
+          </Text>
+          {!isLoading && count > 0 && (
+            <Text size="large" className="text-ui-fg-muted tabular-nums">
+              {count}
+            </Text>
+          )}
+        </div>
+        {/* Folded column: the picked channel or agent stays in sight. */}
+        {!columnOpen && pickedSource && (
+          <div className="hidden lg:flex">
+            <span className="bg-ui-bg-base shadow-borders-base txt-compact-small flex max-w-full items-center gap-x-1 rounded-full py-0.5 pl-2.5 pr-1">
+              <span className="truncate">{pickedSource.label}</span>
+              <IconButton
+                size="2xsmall"
+                variant="transparent"
+                className="rounded-full"
+                aria-label={t("conversations.list.column.clearSource", {
+                  name: pickedSource.label,
+                })}
+                onClick={() => filterParams.toggleSource(null)}
+              >
+                <XMarkMini />
+              </IconButton>
+            </span>
+          </div>
+        )}
+        <ConversationListFilters search={search} onSearchChange={setSearch} />
+        <PhoneFilters className="lg:hidden" />
       </div>
-      <ConversationListFilters
-        search={search}
-        onSearchChange={setSearch}
-        chatbots={chatbots ?? []}
-        accounts={accounts ?? []}
-        quickFilters={<WaitingChip />}
-      />
       <div
         ref={scrollRef}
         className="flex-1 overflow-y-auto"
@@ -280,20 +287,6 @@ export const ConversationList = () => {
               <FeatureArt feature="conversations" icon={<IconMessages />} />
             }
           />
-        ) : groups ? (
-          groups.map((group) => (
-            <div key={group.label}>
-              <div className="bg-ui-bg-base border-ui-border-base sticky top-0 flex items-center justify-between border-b px-4 py-1.5">
-                <Text size="xsmall" weight="plus" className="text-ui-fg-subtle">
-                  {group.label}
-                </Text>
-                <Text size="xsmall" className="text-ui-fg-muted">
-                  {group.items.length}
-                </Text>
-              </div>
-              <ul className="flex flex-col">{group.items.map(renderItem)}</ul>
-            </div>
-          ))
         ) : (
           <ul className="flex flex-col">{conversations.map(renderItem)}</ul>
         )}

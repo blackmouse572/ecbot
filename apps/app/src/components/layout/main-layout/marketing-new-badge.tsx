@@ -3,6 +3,7 @@ import { useAtom } from "jotai";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
+import { useSidebarRail } from "@repo/ui/layout";
 
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes";
@@ -19,6 +20,7 @@ export const MarketingNewBadge = () => {
   const { workspaceSlug } = useWorkspaceParams();
   const [seen, setSeen] = useAtom(marketingNewAtom);
   const [now] = useState(Date.now);
+  const rail = useSidebarRail();
 
   const visiting = [ROUTES.Marketing, ROUTES.CustomerSources].some((route) =>
     pathname.startsWith(`/${workspaceSlug}/${route}`),
@@ -37,6 +39,17 @@ export const MarketingNewBadge = () => {
     seen.firstShownAt !== null &&
     now - seen.firstShownAt > MARKETING_NEW_DAYS * DAY_MS;
   if (seen.visited || visiting || expired) return null;
+
+  // The icon rail has no room for the word beside the icon.
+  if (rail) {
+    return (
+      <span
+        role="img"
+        aria-label={t("app.nav.marketing.new")}
+        className="bg-ui-tag-blue-icon ring-ui-bg-subtle block size-2 rounded-full ring-2"
+      />
+    );
+  }
 
   return (
     <Badge size="2xsmall" color="blue">

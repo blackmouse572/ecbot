@@ -2,6 +2,7 @@ import { readApiError } from "@/libs/api-error";
 import { queryKeysFactory } from "@/libs/query-factory";
 import { toast } from "@medusajs/ui";
 import {
+  conversationWorkspaceControllerCountsV1,
   conversationWorkspaceControllerGetV1,
   conversationWorkspaceControllerListMessagesV1,
   conversationWorkspaceControllerListV1,
@@ -13,6 +14,7 @@ import {
   conversationWorkspaceControllerUpdateTimezoneV1,
   conversationWorkspaceControllerUpdateStatusV1,
   type ChatAttachmentResponseDto,
+  type ConversationCountsResponseDto,
   type ConversationGetResponseDto,
   type ConversationHandoffBriefResponseDto,
   type ConversationSendMessageRequestDto,
@@ -56,6 +58,10 @@ export type ConversationListQuery = {
   tag?: string;
   /** Customer journey stages, comma separated. */
   stage?: string;
+  /** Đơn chờ chốt: the customer has an order waiting to be confirmed. */
+  pendingOrder?: boolean;
+  /** Thiếu kiến thức: the chat asked a question the agent couldn't answer. */
+  openGap?: boolean;
   orderBy?: string;
   orderDirection?: "ASC" | "DESC";
   /** Cache key only, never sent: keeps each workspace's rows apart. */
@@ -77,6 +83,10 @@ export const conversationQueryKeys = {
       "paused-count",
       ...(workspace ? [workspace] : []),
     ] as const,
+  /** Lọc nhanh and Chờ bạn per channel and agent. Under the paused-count
+   * prefix, so turning the bot on or off refreshes them. */
+  counts: (workspace: string) =>
+    [CONVERSATION_QUERY_KEY, "paused-count", workspace, "counts"] as const,
   /** Under the paused-count prefix, so whatever refreshes the count (bot on
    * or off) refreshes this list too. */
   waiting: (workspace: string, perPage: number) =>
@@ -124,6 +134,8 @@ const fetchConversationList = (
       ...(query.botEnabled !== undefined && {
         botEnabled: String(query.botEnabled),
       }),
+      ...(query.pendingOrder && { pendingOrder: "true" }),
+      ...(query.openGap && { openGap: "true" }),
     } as A,
   }).then((res) => res.data as A);
 
@@ -792,6 +804,28 @@ export const usePausedConversationsCount = () => {
   const { data } = useQuery(pausedCountQueryOptions(workspace?.slug));
 
   return ((data as A)?._metadata?.pagination?.total as number | undefined) ?? 0;
+};
+
+export type { ConversationCountsResponseDto };
+
+/** Counts for the second column: Lọc nhanh, and Chờ bạn per channel and
+ * agent. The API counts orders and open questions only for members who can
+ * read them (0 otherwise). */
+export const useConversationCounts = () => {
+  const { workspace } = useWorkspace();
+  const slug = workspace?.slug;
+
+  return useQuery({
+    queryKey: conversationQueryKeys.counts(slug ?? ""),
+    enabled: !!slug,
+    refetchInterval: (query) =>
+      query.state.status === "error" ? false : PAUSED_COUNT_REFETCH_MS,
+    refetchIntervalInBackground: false,
+    queryFn: () =>
+      conversationWorkspaceControllerCountsV1({
+        path: { workspace: slug! },
+      }).then((res) => res.data?.data ?? null),
+  });
 };
 
 /** The Chờ bạn conversations that went quiet longest ago first: who to answer

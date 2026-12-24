@@ -20,6 +20,8 @@ import { useWorkspaceRoleLabel } from "./use-workspace-role-label";
 interface WorkspaceSwitcherProps {
   workspace: WorkSpaceGetResponseDto;
   workspaces: WorkSpaceGetResponseDto[];
+  /** Only the avatar, for the icon rail; the menu opens beside it. */
+  compact?: boolean;
 }
 
 const initials = (name: string) => name.substring(0, 2).toUpperCase();
@@ -32,6 +34,7 @@ const initials = (name: string) => name.substring(0, 2).toUpperCase();
 export const WorkspaceSwitcher = ({
   workspace,
   workspaces,
+  compact = false,
 }: WorkspaceSwitcherProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -60,11 +63,14 @@ export const WorkspaceSwitcher = ({
   ];
 
   return (
-    <div className="w-full p-3">
+    <div className={clx("p-3", compact ? "flex justify-center" : "w-full")}>
       <DropdownMenu>
         <DropdownMenu.Trigger
+          aria-label={compact ? workspace.name : undefined}
           className={clx(
-            "bg-ui-bg-subtle transition-fg grid w-full grid-cols-[24px_1fr_15px] items-center gap-x-3 rounded-md p-0.5 pr-2 text-left outline-none",
+            "bg-ui-bg-subtle transition-fg rounded-md p-0.5 text-left outline-none",
+            !compact &&
+              "grid w-full grid-cols-[24px_1fr_15px] items-center gap-x-3 pr-2",
             "hover:bg-ui-bg-subtle-hover",
             "data-[state=open]:bg-ui-bg-subtle-hover",
             "focus-visible:shadow-borders-focus",
@@ -76,34 +82,45 @@ export const WorkspaceSwitcher = ({
             fallback={initials(workspace.name)}
             src={workspace.avatar}
           />
-          <div className="flex flex-col overflow-hidden">
-            {workspace.name ? (
-              <Text
-                size="small"
-                weight="plus"
-                leading="compact"
-                className="truncate"
-              >
-                {workspace.name}
-              </Text>
-            ) : (
-              <Skeleton className="h-[9px] w-[120px]" />
-            )}
-            {roleLabel && (
-              <Text
-                size="xsmall"
-                leading="compact"
-                className="text-ui-fg-subtle truncate"
-              >
-                {roleLabel}
-              </Text>
-            )}
-          </div>
-          <ChevronUpDown className="text-ui-fg-muted" />
+          {!compact && (
+            <div className="flex flex-col overflow-hidden">
+              {workspace.name ? (
+                <Text
+                  size="small"
+                  weight="plus"
+                  leading="compact"
+                  className="truncate"
+                >
+                  {workspace.name}
+                </Text>
+              ) : (
+                <Skeleton className="h-[9px] w-[120px]" />
+              )}
+              {roleLabel && (
+                <Text
+                  size="xsmall"
+                  leading="compact"
+                  className="text-ui-fg-subtle truncate"
+                >
+                  {roleLabel}
+                </Text>
+              )}
+            </div>
+          )}
+          {!compact && <ChevronUpDown className="text-ui-fg-muted" />}
         </DropdownMenu.Trigger>
 
         {/* z-50 keeps the menu above the sidebar's sticky z-10 blocks. */}
-        <DropdownMenu.Content className="z-50 w-[var(--radix-dropdown-menu-trigger-width)] min-w-0">
+        <DropdownMenu.Content
+          side={compact ? "right" : undefined}
+          align="start"
+          className={clx(
+            "z-50 min-w-0",
+            compact
+              ? "w-[220px]"
+              : "w-[var(--radix-dropdown-menu-trigger-width)]",
+          )}
+        >
           {/* The current workspace is a label, not a link. */}
           <div
             className="flex items-center gap-x-2 px-2 py-1.5"

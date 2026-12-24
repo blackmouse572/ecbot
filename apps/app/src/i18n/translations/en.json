@@ -2777,21 +2777,9 @@
       },
       "filter": {
         "status": "Status",
-        "all": "All statuses",
-        "chatbot": "Agent",
-        "allChatbots": "All agents",
-        "account": "Account",
-        "allAccounts": "All accounts",
         "tag": "Customer tag",
         "stage": "Stage",
-        "groupBy": "Group by",
         "waiting": "Waiting for you"
-      },
-      "groupBy": {
-        "none": "No grouping",
-        "account": "By account",
-        "chatbot": "By agent",
-        "unassigned": "Unassigned"
       },
       "row": {
         "mergeSuggestionBadge": "Pending merge suggestion",
@@ -2802,7 +2790,21 @@
           "promised_staff": "Bot promised staff help"
         }
       },
-      "emptyMessage": "Conversations show up here when customers message one of your connected channels."
+      "emptyMessage": "Conversations show up here when customers message one of your connected channels.",
+      "quick": {
+        "title": "Quick filters",
+        "pendingOrder": "Orders to confirm",
+        "openGap": "Missing knowledge"
+      },
+      "column": {
+        "label": "Filter conversations",
+        "hide": "Hide the filter column",
+        "show": "Show the filter column",
+        "clearSource": "Stop filtering by {{name}}"
+      },
+      "channelSheet": {
+        "title": "Pick a channel"
+      }
     },
     "status": {
       "botActive": "Bot active",

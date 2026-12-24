@@ -19,6 +19,7 @@ import {
   NavItem,
   Shell,
   useNavAccess,
+  useSidebarRail,
   type INavItem,
 } from "@repo/ui/layout";
 import { UserMenu } from "../user-menu";
@@ -30,6 +31,7 @@ import {
 import { useCoreRoutes } from "./use-core-routes";
 import { useMarketingRoutes } from "./use-marketing-routes";
 import { useSetupRoutes } from "./use-setup-routes";
+import { MainRail } from "./main-rail";
 import { MobileTabBar } from "./mobile-tab-bar";
 import { useSetAtom } from "jotai";
 import { TopbarActions } from "../topbar-actions/topbar-actions";
@@ -125,6 +127,13 @@ interface MainSidebarProps {
 
 const MainSidebar = ({ workspaces, currentWorkspace }: MainSidebarProps) => {
   const edges = useScrollEdges(currentWorkspace.id);
+  // Pages with their own second column (Hội thoại) fold it to icons.
+  const rail = useSidebarRail();
+  if (rail) {
+    return (
+      <MainRail workspaces={workspaces} currentWorkspace={currentWorkspace} />
+    );
+  }
   return (
     // `min-h-0`: in the mobile drawer (a flex column) the aside would
     // otherwise grow to its content and push the nav past the screen, so the

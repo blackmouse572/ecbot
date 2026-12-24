@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, Link, RouterProvider } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
-import { SidebarProvider } from "../sidebar";
+import { SidebarProvider, useSidebarRail } from "../sidebar";
 import { Shell } from "./shell";
 
 const mobileNavLabels = {
@@ -317,5 +317,93 @@ describe("Shell mobileTabBar", () => {
 
     expect(screen.queryByRole("navigation", { name: "Tabs" })).toBeNull();
     expect(getMobileToggleButton()).toBeDefined();
+  });
+});
+
+describe("Shell railSidebar", () => {
+  const SidebarBody = () => (
+    <div>{useSidebarRail() ? "icons only" : "full nav"}</div>
+  );
+
+  const renderWithRail = () => {
+    const router = createMemoryRouter(
+      [
+        {
+          path: "/",
+          element: (
+            <SidebarProvider>
+              <Shell mobileNavLabels={mobileNavLabels}>
+                <SidebarBody />
+              </Shell>
+            </SidebarProvider>
+          ),
+          children: [
+            {
+              path: "home",
+              element: <Link to="/inbox">to inbox</Link>,
+            },
+            {
+              path: "inbox",
+              handle: { railSidebar: true },
+              element: <Link to="/home">to home</Link>,
+            },
+          ],
+        },
+      ],
+      { initialEntries: ["/inbox"] },
+    );
+    return render(<RouterProvider router={router} />);
+  };
+
+  const desktopSidebar = (container: HTMLElement) =>
+    container.querySelector("[data-desktop-sidebar]")!;
+
+  it("folds the desktop sidebar to an icon rail, and the topbar button opens it in full", async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithRail();
+
+    expect(desktopSidebar(container)).toHaveClass("w-14");
+    expect(screen.getByText("icons only")).toBeInTheDocument();
+
+    await user.click(getDesktopToggleButton());
+
+    expect(desktopSidebar(container)).toHaveClass("w-[220px]");
+    expect(screen.queryByText("icons only")).toBeNull();
+  });
+
+  it("keeps the full nav in the phone drawer", async () => {
+    const user = userEvent.setup();
+    renderWithRail();
+
+    await user.click(getMobileToggleButton());
+
+    expect(
+      within(screen.getByRole("dialog")).getByText("full nav"),
+    ).toBeInTheDocument();
+  });
+
+  it("leaves other pages as the user left the sidebar, and folds again on the way back", async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithRail();
+
+    await user.click(getDesktopToggleButton());
+    await user.click(screen.getByText("to home"));
+    expect(desktopSidebar(container)).toHaveClass("w-[220px]");
+    expect(screen.queryByText("icons only")).toBeNull();
+
+    await user.click(screen.getByText("to inbox"));
+    expect(desktopSidebar(container)).toHaveClass("w-14");
+  });
+
+  it("shows the rail even when the sidebar was hidden on other pages", async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithRail();
+
+    await user.click(screen.getByText("to home"));
+    await user.click(getDesktopToggleButton());
+    expect(desktopSidebar(container)).not.toHaveClass("lg:flex");
+
+    await user.click(screen.getByText("to inbox"));
+    expect(desktopSidebar(container)).toHaveClass("lg:flex", "w-14");
   });
 });
