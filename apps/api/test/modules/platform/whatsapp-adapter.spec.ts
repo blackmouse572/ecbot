@@ -158,6 +158,29 @@ describe('WhatsAppPlatformAdapter.parse', () => {
         });
     });
 
+    it("reads a click from one of the shop's posts", () => {
+        const [e] = makeAdapter().parse(
+            inbound({
+                type: 'text',
+                text: { body: 'Còn hàng không shop' },
+                referral: {
+                    source_type: 'post',
+                    source_id: '99',
+                    source_url: 'https://fb.com/p/99',
+                    headline: 'Bánh quy bơ',
+                },
+            })
+        );
+        expect(e.referral).toEqual({
+            source: 'post',
+            post: {
+                id: '99',
+                title: 'Bánh quy bơ',
+                url: 'https://fb.com/p/99',
+            },
+        });
+    });
+
     it('has no referral on an ordinary message', () => {
         const [e] = makeAdapter().parse(
             inbound({ type: 'text', text: { body: 'hi' } })

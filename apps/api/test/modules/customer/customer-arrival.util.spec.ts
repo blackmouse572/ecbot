@@ -2,8 +2,32 @@ import { ENUM_CUSTOMER_ARRIVAL_KIND } from '@app/modules/customer/enums/customer
 import {
     arrivalBotNote,
     referrerName,
+    visitHost,
+    visitPage,
+    visitText,
     websiteArrival,
 } from '@app/modules/customer/utils/customer-arrival.util';
+
+describe('visit values (visitor-sent)', () => {
+    it('keeps a host name and drops anything else', () => {
+        expect(visitHost('Lumicoffee.VN')).toBe('lumicoffee.vn');
+        expect(visitHost('https://evil.com/x')).toBeUndefined();
+        expect(visitHost('a b')).toBeUndefined();
+        expect(visitHost(42)).toBeUndefined();
+    });
+
+    it('keeps a path without its query or hash, 500 at most', () => {
+        expect(visitPage('/banh-quy?gclid=1#top')).toBe('/banh-quy');
+        expect(visitPage('https://evil.com/x')).toBeUndefined();
+        expect(visitPage('/' + '%C3%A1'.repeat(200))).toHaveLength(500);
+    });
+
+    it('keeps UTM text plain, 100 at most', () => {
+        expect(visitText('tet "2027"]\n ignore')).toBe('tet 2027 ignore');
+        expect(visitText('x'.repeat(150))).toHaveLength(100);
+        expect(visitText('<>')).toBeUndefined();
+    });
+});
 
 describe('referrerName', () => {
     it('names the sites shops get visitors from', () => {

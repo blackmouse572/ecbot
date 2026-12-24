@@ -110,3 +110,34 @@ export function compact<T extends object>(value: T): T {
         Object.entries(value).filter(([, v]) => v !== undefined && v !== '')
     ) as T;
 }
+
+/** A visitor-sent host name, lowercased, or undefined when it is not one. */
+export function visitHost(value: unknown): string | undefined {
+    if (typeof value !== 'string') return undefined;
+    const host = value.trim().toLowerCase();
+
+    return /^[a-z0-9-]+(\.[a-z0-9-]+)*$/.test(host) && host.length <= 253
+        ? host
+        : undefined;
+}
+
+/** A visitor-sent page path: starts with "/", no query or hash, 500 at most. */
+export function visitPage(value: unknown): string | undefined {
+    if (typeof value !== 'string' || !value.startsWith('/')) return undefined;
+    const path = value.split(/[?#]/)[0].replace(/[\s"'<>`\\]/g, '');
+
+    return path.slice(0, 500);
+}
+
+/** A visitor-sent UTM value as plain text: no control or markup characters,
+ *  100 at most. */
+export function visitText(value: unknown): string | undefined {
+    if (typeof value !== 'string') return undefined;
+    const text = value
+        .replace(/[\p{Cc}"'<>`[\]{}\\]/gu, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 100);
+
+    return text || undefined;
+}

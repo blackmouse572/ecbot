@@ -97,10 +97,12 @@ export interface PlatformReferral {
     code?: string;
     /** Any other `ref` or start payload, as sent: shown as a plain label. */
     ref?: string;
-    source: 'link' | 'ad';
+    source: 'link' | 'ad' | 'post';
     adId?: string;
     /** What the ad showed, when the platform says. */
     ad?: PlatformAdContext;
+    /** The shop's post the customer tapped through from (WhatsApp `post`). */
+    post?: { id: string; title?: string; url?: string };
 }
 
 /** A click-to-chat ad as the platform describes it on the first message

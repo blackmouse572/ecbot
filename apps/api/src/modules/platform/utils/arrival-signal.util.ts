@@ -25,6 +25,16 @@ export function arrivalSignal(
             label: ref,
         };
 
+    if (referral?.post) {
+        const { id, title, url } = referral.post;
+        return {
+            kind: ENUM_CUSTOMER_ARRIVAL_KIND.POST,
+            key: id,
+            label: title,
+            detail: compact({ postId: id, url }),
+        };
+    }
+
     const replyTo = event.replyTo;
     if (replyTo?.kind === 'post') {
         const postId = replyTo.rootExternalId ?? replyTo.externalMessageId;

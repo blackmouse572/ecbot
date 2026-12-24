@@ -66,7 +66,8 @@ export class CustomerArrivalService {
         }
     }
 
-    /** Nhắn thẳng, only for a chat that just started with no arrival. */
+    /** Nhắn thẳng (or the caller's fallback), only for a chat that just
+     *  started with no arrival. */
     private async direct(
         input: ICustomerArrivalRecord
     ): Promise<ICustomerArrivalSignal | undefined> {
@@ -75,9 +76,13 @@ export class CustomerArrivalService {
         const started = await this.repository.exists({
             conversation: input.conversationId,
         });
-        return started
-            ? undefined
-            : { kind: ENUM_CUSTOMER_ARRIVAL_KIND.DIRECT, key: input.accountId };
+        if (started) return undefined;
+        return (
+            input.fallback ?? {
+                kind: ENUM_CUSTOMER_ARRIVAL_KIND.DIRECT,
+                key: input.accountId,
+            }
+        );
     }
 
     /** A post reply is labelled with the Bài đăng post it sits under. */
@@ -85,8 +90,7 @@ export class CustomerArrivalService {
         workspaceId: string,
         signal: ICustomerArrivalSignal
     ): Promise<Pick<ICustomerArrivalSignal, 'label' | 'detail'>> {
-        if (signal.kind !== ENUM_CUSTOMER_ARRIVAL_KIND.POST || signal.label)
-            return signal;
+        if (signal.kind !== ENUM_CUSTOMER_ARRIVAL_KIND.POST) return signal;
         const post = await this.repository.postText(workspaceId, signal.key);
         if (!post) return signal;
         return {

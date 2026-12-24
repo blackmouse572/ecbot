@@ -237,6 +237,21 @@ describe('WidgetChatService.handleTurn', () => {
         );
     });
 
+    it('counts a chat from an older widget.js with no visit as the website', async () => {
+        const { service, arrivals } = setup();
+
+        await service.handleTurn(res, turn);
+
+        expect(arrivals.record).toHaveBeenCalledWith(
+            expect.objectContaining({
+                signal: undefined,
+                fallback: expect.objectContaining({
+                    kind: ENUM_CUSTOMER_ARRIVAL_KIND.WEBSITE,
+                }),
+            })
+        );
+    });
+
     it('persists the conversation keyed on chatbot, account and visitor', async () => {
         const { service, conversationService } = setup();
 

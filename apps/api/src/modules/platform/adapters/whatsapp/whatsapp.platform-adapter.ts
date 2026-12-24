@@ -213,7 +213,7 @@ export class WhatsAppPlatformAdapter extends PlatformAdapter {
     }
 
     /** WhatsApp has no ref field: a tracked link's code rides in the text it
-     *  prefills, and an ad says so on the message. */
+     *  prefills, and an ad or a post says so on the message. */
     private referral(
         msg: WhatsAppInboundMessage
     ): PlatformWebhookEvent['referral'] {
@@ -234,8 +234,19 @@ export class WhatsAppPlatformAdapter extends PlatformAdapter {
             };
         }
         const code = msg.text?.body.match(TRACKED_LINK_WHATSAPP_CODE)?.[1];
-
-        return code ? { code, source: 'link' } : undefined;
+        if (code) return { code, source: 'link' };
+        if (r?.source_type === 'post' && r.source_id)
+            return {
+                source: 'post',
+                post: {
+                    id: r.source_id,
+                    ...((r.headline || r.body) && {
+                        title: r.headline || r.body,
+                    }),
+                    ...(r.source_url && { url: r.source_url }),
+                },
+            };
+        return undefined;
     }
 
     private normalizeMessage(

@@ -74,7 +74,7 @@
     } catch (e) {
       referrer = "";
     }
-    visit = { host: location.hostname, page: location.pathname };
+    visit = { host: location.hostname, page: location.pathname.slice(0, 500) };
     if (referrer && referrer !== location.hostname) visit.referrer = referrer;
     var utm = {
       utm_source: "utmSource",

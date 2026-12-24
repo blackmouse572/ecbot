@@ -14,6 +14,28 @@ const event = (extra: Partial<PlatformWebhookEvent>): PlatformWebhookEvent => ({
 });
 
 describe('arrivalSignal', () => {
+    it("reads a click through from one of the shop's posts", () => {
+        expect(
+            arrivalSignal(
+                event({
+                    referral: {
+                        source: 'post',
+                        post: {
+                            id: '99',
+                            title: 'Bánh quy bơ',
+                            url: 'https://fb.com/p/99',
+                        },
+                    },
+                })
+            )
+        ).toEqual({
+            kind: ENUM_CUSTOMER_ARRIVAL_KIND.POST,
+            key: '99',
+            label: 'Bánh quy bơ',
+            detail: { postId: '99', url: 'https://fb.com/p/99' },
+        });
+    });
+
     it('reads a click-to-chat ad with what it showed', () => {
         expect(
             arrivalSignal(

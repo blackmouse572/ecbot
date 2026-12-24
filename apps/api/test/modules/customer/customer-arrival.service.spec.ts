@@ -66,6 +66,22 @@ describe('CustomerArrivalService', () => {
         );
     });
 
+    it("records a new chat with no signal as the caller's fallback", async () => {
+        await service.record({
+            ...base,
+            fallback: {
+                kind: ENUM_CUSTOMER_ARRIVAL_KIND.WEBSITE,
+                key: 'direct:acc-1',
+            },
+        });
+        expect(repository.create).toHaveBeenCalledWith(
+            expect.objectContaining({
+                kind: ENUM_CUSTOMER_ARRIVAL_KIND.WEBSITE,
+                key: 'direct:acc-1',
+            })
+        );
+    });
+
     it('leaves an old chat with no signal alone: nobody knows how it started', async () => {
         await service.record({
             ...base,

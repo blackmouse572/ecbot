@@ -42,6 +42,7 @@ import { fallbackReplyText } from '../utils/fallback-reply.util';
 import { shouldHandOff } from '../utils/handoff-decision.util';
 import type { ReplyMedia } from '../interfaces/message-model';
 import type { PlatformReferral } from '../interfaces/platform-adapter.interface';
+import { ENUM_CUSTOMER_ARRIVAL_KIND } from '@app/modules/customer/enums/customer-arrival.enum';
 import { CustomerArrivalService } from '@app/modules/customer/services/customer-arrival.service';
 import { ICustomerArrivalVisit } from '@app/modules/customer/interfaces/customer-arrival.interface';
 import { websiteArrival } from '@app/modules/customer/utils/customer-arrival.util';
@@ -235,6 +236,12 @@ export class WidgetChatService {
             accountId: account.id,
             messageId: inbound.id,
             signal: websiteArrival(turn.visit),
+            // An older cached widget.js sends no visit: still the website.
+            fallback: {
+                kind: ENUM_CUSTOMER_ARRIVAL_KIND.WEBSITE,
+                key: `direct:${account.id}`,
+                detail: { from: 'direct' },
+            },
             conversationCreatedAt: conversation.createdAt,
         });
 

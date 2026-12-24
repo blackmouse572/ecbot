@@ -39,8 +39,10 @@ export interface ICustomerArrivalRecord {
     accountId: string;
     /** The message that carried the signal; none for a reopened chat. */
     messageId?: string;
-    /** None: a chat with no signal, recorded as DIRECT when it is new. */
+    /** None: a chat with no signal, recorded as `fallback` when it is new. */
     signal?: ICustomerArrivalSignal;
+    /** What a new chat with no signal counts as. Default Nhắn thẳng. */
+    fallback?: ICustomerArrivalSignal;
     /** When the conversation was created, to tell a new chat from an old one. */
     conversationCreatedAt: Date;
 }
