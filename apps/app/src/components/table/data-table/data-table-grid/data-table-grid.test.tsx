@@ -90,6 +90,9 @@ describe("DataTableGrid", () => {
     });
 
     expect(screen.getByText("general.prev")).toBeInTheDocument();
+    // Review on #927: no "3 đến 2 trong 2" or "2 / 1" on that page.
+    expect(screen.queryByText(/general\.range/)).toBeNull();
+    expect(screen.queryByText(/general\.pageOf/)).toBeNull();
   });
 
   it("says nothing matched instead of an empty grid", () => {
