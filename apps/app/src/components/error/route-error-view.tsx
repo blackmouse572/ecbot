@@ -31,7 +31,10 @@ export const RouteErrorView: FC<RouteErrorViewProps> = ({ status, code }) => {
   const canGoBack = (window.history.state?.idx ?? 0) > 0;
 
   return (
-    <div className="flex size-full min-h-[60vh] items-center justify-center px-6 py-10">
+    <div
+      data-page-error={kind}
+      className="flex size-full min-h-[60vh] items-center justify-center px-6 py-10"
+    >
       <div className="flex max-w-md flex-col items-center gap-y-4 text-center">
         <div className="bg-ui-bg-base shadow-borders-base text-ui-fg-subtle flex size-12 items-center justify-center rounded-xl">
           {kind === "notFound" ? (

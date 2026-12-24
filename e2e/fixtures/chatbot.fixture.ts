@@ -37,7 +37,10 @@ export async function deleteChatbot(
   await api.delete(
     `${API_URL}/api/v1/shared/${workspaceId}/chatbots/${chatbotId}`,
     {
-      headers: { Authorization: `Bearer ${accessToken}` },
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "x-api-key": API_KEY,
+      },
     },
   );
 }
