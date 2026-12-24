@@ -118,18 +118,18 @@ export class RoleWorkspaceController {
             total,
             _limit
         );
-        const mapRoles: RoleListResponseDto[] = this.roleService.mapList(roles);
         const memberCounts = await this.workspaceMemberService.countByRoles(
             workspace.id,
             roles.map(role => role.id)
         );
+        const mapRoles: RoleListResponseDto[] = this.roleService.mapList(
+            roles,
+            memberCounts
+        );
 
         return {
             _pagination: { total, totalPage },
-            data: mapRoles.map(role => ({
-                ...role,
-                memberCount: memberCounts.get(role.id) ?? 0,
-            })),
+            data: mapRoles,
         };
     }
 
@@ -195,15 +195,16 @@ export class RoleWorkspaceController {
             });
         }
 
-        const mapRole: RoleGetResponseDto = this.roleService.mapGet(role);
         const memberCounts = await this.workspaceMemberService.countByRoles(
             workspace.id,
             [role.id]
         );
+        const mapRole: RoleGetResponseDto = this.roleService.mapGet(
+            role,
+            memberCounts.get(role.id) ?? 0
+        );
 
-        return {
-            data: { ...mapRole, memberCount: memberCounts.get(role.id) ?? 0 },
-        };
+        return { data: mapRole };
     }
 
     @RoleWorkspaceCreateDoc()
