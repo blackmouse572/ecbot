@@ -51,6 +51,25 @@ describe('KnowledgeGapService ("Thiếu kiến thức" on the dashboard)', () =>
         );
     });
 
+    it('pages and counts the open questions with the same filters, for the Dạy bot card', async () => {
+        gapRepository.findOpenByWorkspace.mockResolvedValue([]);
+        gapRepository.countOpenByWorkspace.mockResolvedValue(0);
+        const find = { askedConversationIds: { $contains: ['conv-1'] } };
+        const options = { paging: { limit: 5, offset: 0 } };
+
+        await service.listOpen('ws-1', find, options);
+
+        expect(gapRepository.findOpenByWorkspace).toHaveBeenCalledWith(
+            'ws-1',
+            find,
+            options
+        );
+        expect(gapRepository.countOpenByWorkspace).toHaveBeenCalledWith(
+            'ws-1',
+            find
+        );
+    });
+
     it("creates the agent's FAQ item on the first answer, links and processes it", async () => {
         await service.answer(
             'ws-1',

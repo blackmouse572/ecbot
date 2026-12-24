@@ -1,4 +1,7 @@
-import { PaginationQuery } from '@app/common/pagination/decorators/pagination.decorator';
+import {
+    PaginationQuery,
+    PaginationQueryFilterUuidInArray,
+} from '@app/common/pagination/decorators/pagination.decorator';
 import { PaginationListDto } from '@app/common/pagination/dtos/pagination.list.dto';
 import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from '@app/common/pagination/enums/pagination.enum';
 import { PaginationService } from '@app/common/pagination/services/pagination.service';
@@ -69,10 +72,17 @@ export class KnowledgeGapWorkspaceController {
             defaultOrderBy: 'askCount',
             defaultOrderDirection: ENUM_PAGINATION_ORDER_DIRECTION_TYPE.DESC,
         })
-        { _limit, _offset, _order }: PaginationListDto
+        { _limit, _offset, _order }: PaginationListDto,
+        // Hội thoại's Dạy bot card: only what this conversation asked.
+        @PaginationQueryFilterUuidInArray('askedConversationIds', {
+            queryField: 'conversation',
+        })
+        conversation?: Record<string, any>
     ): Promise<IResponsePaging<KnowledgeGapResponseDto>> {
+        const find: Record<string, any> = { ...conversation };
         const [data, total] = await this.knowledgeGapService.listOpen(
             workspace.id,
+            find,
             {
                 paging: { limit: _limit, offset: _offset },
                 // Ties break on the other column, then id, so pages are stable

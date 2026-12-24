@@ -9,7 +9,11 @@ import {
 } from '@app/common/doc/decorators/doc.decorator';
 import { ENUM_DOC_REQUEST_BODY_TYPE } from '@app/common/doc/enums/doc.enum';
 import { WorkspaceDocParamsId } from '@app/modules/workspace/constants/workspace.doc.constant';
-import { ConversationDocQueryCustomerFilters } from '../constants/conversation.doc.constant';
+import {
+    ConversationDocQueryCustomerFilters,
+    ConversationDocQueryQuickFilters,
+} from '../constants/conversation.doc.constant';
+import { ConversationCountsResponseDto } from '../dtos/response/conversation-counts.response.dto';
 import { applyDecorators } from '@nestjs/common';
 import { ConversationReactToMessageRequestDto } from '../dtos/request/conversation.react-to-message.request.dto';
 import { ConversationWorkspaceSendMessageRequestDto } from '../dtos/request/conversation.workspace.send-message.request.dto';
@@ -26,7 +30,10 @@ export function ConversationWorkspaceListDoc(): MethodDecorator {
         }),
         DocRequest({
             params: [...WorkspaceDocParamsId],
-            queries: ConversationDocQueryCustomerFilters,
+            queries: [
+                ...ConversationDocQueryCustomerFilters,
+                ...ConversationDocQueryQuickFilters,
+            ],
         }),
         DocAuth({
             xApiKey: true,
@@ -37,6 +44,26 @@ export function ConversationWorkspaceListDoc(): MethodDecorator {
             {
                 dto: ConversationGetResponseDto,
             }
+        )
+    );
+}
+
+export function ConversationWorkspaceCountsDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary:
+                "Count Hội thoại's Lọc nhanh, and Chờ bạn per channel and agent",
+        }),
+        DocRequest({
+            params: [...WorkspaceDocParamsId],
+        }),
+        DocAuth({
+            xApiKey: true,
+            jwtAccessToken: true,
+        }),
+        DocResponse<ConversationCountsResponseDto>(
+            'conversation.workspace.counts',
+            { dto: ConversationCountsResponseDto }
         )
     );
 }

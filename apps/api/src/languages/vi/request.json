@@ -51,5 +51,6 @@
         "localPartDot": "Phần local của {property} không được bắt đầu hoặc kết thúc bằng dấu chấm.",
         "consecutiveDots": "Phần local của {property} không được chứa các dấu chấm liên tiếp.",
         "invalidChars": "Phần local của {property} không được chứa ký tự không hợp lệ."
-    }
+    },
+    "invalidId": "Mã này không hợp lệ."
 }

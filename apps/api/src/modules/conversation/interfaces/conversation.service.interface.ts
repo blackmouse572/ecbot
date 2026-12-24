@@ -1,3 +1,4 @@
+import { IConversationWaitingCounts } from './conversation.interface';
 import {
     IDatabaseFindAllOptions,
     IDatabaseFindOneOptions,
@@ -39,6 +40,7 @@ export interface IConversationService {
         workspaceId: string,
         find?: Record<string, any>
     ): Promise<number>;
+    countWaiting(workspaceId: string): Promise<IConversationWaitingCounts>;
     updateStatus(
         conversationId: string,
         status: ENUM_CONVERSATION_STATUS,

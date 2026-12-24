@@ -6463,6 +6463,40 @@ export type ConversationGetResponseDto = {
     uploads?: ConversationUploadsResponseDto;
 };
 
+export type ConversationWaitingCountResponseDto = {
+    /**
+     * The channel (account) or agent (chatbot) id
+     */
+    id: string;
+    /**
+     * Conversations with the bot off, waiting for a person
+     */
+    waiting: number;
+};
+
+export type ConversationCountsResponseDto = {
+    /**
+     * Chờ bạn: conversations with the bot off
+     */
+    waiting: number;
+    /**
+     * Đơn chờ chốt: conversations whose customer has an order waiting to be confirmed. 0 without reading orders.
+     */
+    pendingOrder: number;
+    /**
+     * Thiếu kiến thức: conversations that asked a question the agent couldn't answer. 0 without reading knowledge.
+     */
+    openGap: number;
+    /**
+     * Chờ bạn per channel, channels with none left out
+     */
+    accounts: Array<ConversationWaitingCountResponseDto>;
+    /**
+     * Chờ bạn per agent, agents with none left out
+     */
+    chatbots: Array<ConversationWaitingCountResponseDto>;
+};
+
 export type ConversationUpdateStatusRequestDto = {
     /**
      * Target lifecycle status for the conversation
@@ -33420,6 +33454,14 @@ export type ConversationWorkspaceControllerListV1Data = {
          */
         tag?: string;
         /**
+         * Đơn chờ chốt: true for only conversations whose customer has an order waiting to be confirmed. Needs reading orders.
+         */
+        pendingOrder?: boolean;
+        /**
+         * Thiếu kiến thức: true for only conversations that asked a question the agent couldn't answer. Needs reading knowledge.
+         */
+        openGap?: boolean;
+        /**
          * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
          */
         search?: string;
@@ -33496,6 +33538,78 @@ export type ConversationWorkspaceControllerListV1Responses = {
 };
 
 export type ConversationWorkspaceControllerListV1Response = ConversationWorkspaceControllerListV1Responses[keyof ConversationWorkspaceControllerListV1Responses];
+
+export type ConversationWorkspaceControllerCountsV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/conversations/counts';
+};
+
+export type ConversationWorkspaceControllerCountsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type ConversationWorkspaceControllerCountsV1Error = ConversationWorkspaceControllerCountsV1Errors[keyof ConversationWorkspaceControllerCountsV1Errors];
+
+export type ConversationWorkspaceControllerCountsV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: ConversationCountsResponseDto;
+    };
+};
+
+export type ConversationWorkspaceControllerCountsV1Response = ConversationWorkspaceControllerCountsV1Responses[keyof ConversationWorkspaceControllerCountsV1Responses];
 
 export type ConversationWorkspaceControllerMarkReadV1Data = {
     body?: never;
@@ -41630,6 +41744,10 @@ export type KnowledgeGapWorkspaceControllerListV1Data = {
         workspace: string;
     };
     query?: {
+        /**
+         * Only the questions this conversation asked, for Hội thoại's Dạy bot card
+         */
+        conversation?: string;
         /**
          * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
          */

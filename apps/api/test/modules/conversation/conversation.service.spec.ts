@@ -17,6 +17,7 @@ describe('ConversationService', () => {
         countByWorkspace: jest.fn(),
         updateEntity: jest.fn(),
         getTotal: jest.fn(),
+        countWaitingByChannel: jest.fn(),
     };
 
     const mockWorkspaceMemberRepository = {
@@ -1699,6 +1700,51 @@ describe('ConversationService', () => {
                 },
             ]);
             expect(dtos[0].senderName).toBeUndefined();
+        });
+    });
+
+    describe('countWaiting', () => {
+        it('adds up Chờ bạn per channel and per agent for the second sidebar', async () => {
+            mockConversationRepository.countWaitingByChannel.mockResolvedValue([
+                { accountId: 'acc-1', chatbotId: 'bot-1', count: 3 },
+                { accountId: 'acc-2', chatbotId: 'bot-1', count: 1 },
+                { accountId: 'acc-1', chatbotId: 'bot-2', count: 2 },
+            ]);
+
+            const counts = await service.countWaiting('ws-1');
+
+            expect(
+                mockConversationRepository.countWaitingByChannel
+            ).toHaveBeenCalledWith('ws-1');
+            expect(counts).toEqual({
+                waiting: 6,
+                accounts: [
+                    { id: 'acc-1', waiting: 5 },
+                    { id: 'acc-2', waiting: 1 },
+                ],
+                chatbots: [
+                    { id: 'bot-1', waiting: 4 },
+                    { id: 'bot-2', waiting: 2 },
+                ],
+            });
+        });
+
+        it('keeps the same order whatever order the database returns rows in', async () => {
+            mockConversationRepository.countWaitingByChannel.mockResolvedValue([
+                { accountId: 'acc-2', chatbotId: 'bot-2', count: 1 },
+                { accountId: 'acc-1', chatbotId: 'bot-1', count: 2 },
+            ]);
+
+            const counts = await service.countWaiting('ws-1');
+
+            expect(counts.accounts.map(({ id }) => id)).toEqual([
+                'acc-1',
+                'acc-2',
+            ]);
+            expect(counts.chatbots.map(({ id }) => id)).toEqual([
+                'bot-1',
+                'bot-2',
+            ]);
         });
     });
 });

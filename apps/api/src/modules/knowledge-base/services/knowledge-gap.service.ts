@@ -40,15 +40,22 @@ export class KnowledgeGapService {
         private readonly messageService: MessageService
     ) {}
 
+    /** Open questions within the list's filters (`find`), paged and counted. */
     async listOpen(
         workspaceId: string,
+        find?: Record<string, any>,
         options?: IDatabaseFindAllOptions
     ): Promise<[KnowledgeGapResponseDto[], number]> {
         const [gaps, total] = await Promise.all([
-            this.gapRepository.findOpenByWorkspace(workspaceId, options),
-            this.gapRepository.countOpenByWorkspace(workspaceId),
+            this.gapRepository.findOpenByWorkspace(workspaceId, find, options),
+            this.gapRepository.countOpenByWorkspace(workspaceId, find),
         ]);
         return [this.mapList(gaps), total];
+    }
+
+    /** Conversations that asked an open question, as a conversation `find` fragment. */
+    openConversationFilter(workspaceId: string): Record<string, any> {
+        return this.gapRepository.openConversationFilter(workspaceId);
     }
 
     async answer(
