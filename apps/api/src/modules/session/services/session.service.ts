@@ -258,9 +258,16 @@ export class SessionService implements ISessionService {
     }
 
     mapList(
-        userLogins: SessionEntity[] | SessionEntity[]
+        userLogins: SessionEntity[],
+        currentSessionId?: string
     ): SessionListResponseDto[] {
-        return plainToInstance(SessionListResponseDto, userLogins);
+        return userLogins.map(session => {
+            const dto = plainToInstance(SessionListResponseDto, session);
+            // The user's own list marks this device, which can't be revoked.
+            dto.isCurrent =
+                !!currentSessionId && session.id === currentSessionId;
+            return dto;
+        });
     }
 
     // Cross-user admin list. The populated `user` relation is a full UserEntity,

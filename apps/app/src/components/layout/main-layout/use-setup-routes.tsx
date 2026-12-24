@@ -63,7 +63,6 @@ export const useSetupRoutes = (): Omit<INavItem, "pathname">[] => {
           },
           hint: <LazyFeatureHint feature="skills" icon={<AcademicCap />} />,
         },
-        ...enterpriseNavItems({ t, baseUrl }),
       ],
     },
     {
@@ -78,5 +77,7 @@ export const useSetupRoutes = (): Omit<INavItem, "pathname">[] => {
       // Red: the one count in the sidebar that is a failure, not a to-do.
       badge: <BlockedAccountsBadge />,
     },
+    // Top level: the Agents section folds away outside its own pages.
+    ...enterpriseNavItems({ t, baseUrl }),
   ];
 };

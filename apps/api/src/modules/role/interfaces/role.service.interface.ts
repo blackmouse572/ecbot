@@ -108,7 +108,10 @@ export interface IRoleService {
         data: RoleCreateRequestDto[],
         options?: IDatabaseCreateManyOptions
     ): Promise<boolean>;
-    mapList(roles: RoleEntity[] | RoleEntity[]): RoleListResponseDto[];
-    mapGet(role: RoleEntity | RoleEntity): RoleGetResponseDto;
+    mapList(
+        roles: RoleEntity[],
+        memberCounts?: Map<string, number>
+    ): RoleListResponseDto[];
+    mapGet(role: RoleEntity, memberCount?: number): RoleGetResponseDto;
     mapShort(roles: RoleEntity[] | RoleEntity[]): RoleShortResponseDto[];
 }

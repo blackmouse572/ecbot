@@ -1,15 +1,11 @@
-import { ApiHideProperty, ApiProperty, OmitType } from '@nestjs/swagger';
-import { Exclude, Expose, Transform } from 'class-transformer';
+import { ApiProperty, OmitType } from '@nestjs/swagger';
+import { Expose, Transform } from 'class-transformer';
 import { RoleGetResponseDto } from 'src/modules/role/dtos/response/role.get.response.dto';
 
+// Keeps the description: the role list shows it under each shop role's name.
 export class RoleListResponseDto extends OmitType(RoleGetResponseDto, [
     'permissions',
-    'description',
 ] as const) {
-    @ApiHideProperty()
-    @Exclude()
-    description?: string;
-
     @ApiProperty({
         description: 'count of permissions',
         required: true,

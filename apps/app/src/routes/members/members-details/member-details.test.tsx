@@ -19,6 +19,7 @@ const member = {
     id: "u2",
     name: "Trần Quốc Bảo",
     email: "bao@lumi.vn",
+    avatar: "https://cdn.example/bao.png",
     country: { name: "Việt Nam" },
   },
   role: { id: "r1", name: "Sales", type: "WORKSPACE_MEMBER", isActive: true },
@@ -36,6 +37,16 @@ vi.mock("@/hooks/api", () => ({
   }),
   useDeleteWorkspaceMember: () => ({ mutateAsync: vi.fn() }),
 }));
+// Radix only draws the photo once it loads, which jsdom never does.
+vi.mock("@medusajs/ui", async () => {
+  const actual =
+    await vi.importActual<typeof import("@medusajs/ui")>("@medusajs/ui");
+  return {
+    ...actual,
+    Avatar: ({ src }: { src?: string }) =>
+      src ? <img src={src} alt="" /> : <span />,
+  };
+});
 vi.mock("@/hooks/api/workspace-roles", () => ({
   useWorkspaceRole: () => ({
     role: { permissions: [{ subject: "CONVERSATION", action: ["manage"] }] },
@@ -111,5 +122,14 @@ describe("MemberDetails", () => {
     expect(screen.queryByRole("button", { name: "Change role" })).toBeNull();
     expect(screen.getByText("View")).toBeVisible();
     expect(state.activityQuery).toMatchObject({ by: "u2" });
+  });
+
+  it("shows the member's photo and no last-updated row", () => {
+    const { container } = renderPage();
+    expect(
+      container.querySelector('img[src="https://cdn.example/bao.png"]'),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Updated At")).not.toBeInTheDocument();
+    expect(screen.getByText("Joined At")).toBeInTheDocument();
   });
 });

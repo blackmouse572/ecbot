@@ -17,6 +17,7 @@ import { type INavItem, NavItem, Shell } from "@repo/ui/layout";
 import { UserMenu } from "../user-menu";
 import { TopbarActions } from "../topbar-actions/topbar-actions";
 import { WorkspaceSwitcher } from "../workspace-switcher";
+import { PendingTeamBadge } from "./pending-team-badge";
 import { WorkspaceLoadFailed } from "./workspace-load-failed";
 import { WorkspaceNotFound } from "./workspace-not-found";
 import { WorkspaceSuspended } from "./workspace-suspended";
@@ -92,16 +93,8 @@ const useWorkspaceSettingsRoutes = (): INavItem[] => {
       {
         label: t("app.nav.members.header"),
         to: `${base}/${ROUTES.WorkspaceMember}`,
-        items: [
-          {
-            label: t("members.invitations.title"),
-            to: `${base}/${ROUTES.WorkspaceMember}/${ROUTES.Invitations}`,
-          },
-          {
-            label: t("members.joinRequests.title"),
-            to: `${base}/${ROUTES.WorkspaceMember}/${ROUTES.JoinRequests}`,
-          },
-        ],
+        // Invitations and join requests now sit on top of the Đội ngũ page.
+        badge: <PendingTeamBadge />,
       },
       {
         label: t("app.nav.roles.header"),
@@ -152,13 +145,12 @@ const WorkspaceSettingsSidebar = () => {
           >
             {t("app.nav.main.storeSettings")}
           </Text>
-          <SidebarCollapsibleSection label={t("workspace.title")}>
-            <nav className="flex flex-col gap-y-0.5">
-              {workspaceRoutes.map((setting) => (
-                <NavItem key={setting.to} type="setting" {...setting} />
-              ))}
-            </nav>
-          </SidebarCollapsibleSection>
+          {/* One heading: "Cài đặt workspace" above already names this group. */}
+          <nav className="flex flex-col gap-y-0.5 py-3">
+            {workspaceRoutes.map((setting) => (
+              <NavItem key={setting.to} type="setting" {...setting} />
+            ))}
+          </nav>
           <div className="flex items-center justify-center px-3">
             <Divider variant="dashed" />
           </div>

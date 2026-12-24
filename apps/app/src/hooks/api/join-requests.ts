@@ -2,6 +2,7 @@ import { queryKeysFactory } from "@/libs/query-factory";
 import {
   requestControllerApproveRequestV1,
   requestControllerGetRequestsV1,
+  requestControllerRejectRequestV1,
   type RequestListResponseDto,
   type ResponsePagingDto,
 } from "@repo/client";
@@ -13,6 +14,7 @@ import {
   type MutationOptions,
 } from "@tanstack/react-query";
 import { useWorkspaceParams } from "../use-workspace-params";
+import { workspaceMemberKeys } from "./workspace-member";
 
 export const joinRequestQueryKey = queryKeysFactory("join-requests");
 
@@ -65,7 +67,26 @@ export function useApproveJoinRequest(options?: MutationOptions<A, A, string>) {
         queryKey: joinRequestQueryKey.all,
         exact: false,
       });
+      // The approved person joins the Đội ngũ list below.
+      queryClient.invalidateQueries({ queryKey: workspaceMemberKeys.all });
       options?.onSuccess?.(...args);
     },
+  });
+}
+
+export function useRejectJoinRequest() {
+  const { workspaceSlug } = useWorkspaceParams();
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: string) =>
+      requestControllerRejectRequestV1({
+        path: { workspaceId: workspaceSlug, id },
+      }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: joinRequestQueryKey.all,
+        exact: false,
+      }),
   });
 }

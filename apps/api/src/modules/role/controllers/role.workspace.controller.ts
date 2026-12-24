@@ -70,6 +70,7 @@ import {
     RoleWorkspaceUpdateDoc,
 } from '../docs/role.workspace.doc';
 import { WorkspaceEntity } from '@app/modules/workspace/repository/entities/workspace.entity';
+import { WorkspaceMemberService } from '@app/modules/workspace/services/workspace.member.service';
 
 @ApiTags('modules.workspace.role')
 @Controller({
@@ -80,7 +81,8 @@ export class RoleWorkspaceController {
     constructor(
         private readonly paginationService: PaginationService,
         private readonly roleService: RoleService,
-        private readonly activityService: ActivityService
+        private readonly activityService: ActivityService,
+        private readonly workspaceMemberService: WorkspaceMemberService
     ) {}
 
     @RoleWorkspaceListDoc()
@@ -116,7 +118,14 @@ export class RoleWorkspaceController {
             total,
             _limit
         );
-        const mapRoles: RoleListResponseDto[] = this.roleService.mapList(roles);
+        const memberCounts = await this.workspaceMemberService.countByRoles(
+            workspace.id,
+            roles.map(role => role.id)
+        );
+        const mapRoles: RoleListResponseDto[] = this.roleService.mapList(
+            roles,
+            memberCounts
+        );
 
         return {
             _pagination: { total, totalPage },
@@ -178,7 +187,6 @@ export class RoleWorkspaceController {
         const role = await this.roleService.findOneById(_role, {
             populate: ['workspace', 'permissions'],
         });
-        console.log('Role service details:', role);
         // Verify role belongs to workspace
         if (role.workspace?.id !== workspace.id) {
             throw new ConflictException({
@@ -187,9 +195,14 @@ export class RoleWorkspaceController {
             });
         }
 
-        const mapRole: RoleGetResponseDto = this.roleService.mapGet(role);
-        console.log('Mapped role:', JSON.stringify(mapRole, null, 2));
-        console.log('Mapped role keys:', Object.keys(mapRole));
+        const memberCounts = await this.workspaceMemberService.countByRoles(
+            workspace.id,
+            [role.id]
+        );
+        const mapRole: RoleGetResponseDto = this.roleService.mapGet(
+            role,
+            memberCounts.get(role.id) ?? 0
+        );
 
         return { data: mapRole };
     }

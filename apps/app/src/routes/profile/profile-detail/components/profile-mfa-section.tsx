@@ -1,10 +1,11 @@
 import {
   useMfaDisable,
+  useMfaEnable,
   useMfaRegenerateRecoveryCodes,
   useMfaSetup,
   type AuthMfaSetupResponseDto,
 } from "@/hooks/api/mfa";
-import { Badge, Button, Container, Heading, Text, toast } from "@medusajs/ui";
+import { Button, Container, Heading, Switch, Text, toast } from "@medusajs/ui";
 import { useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
 import { MfaCredentialsForm } from "./mfa-credentials-form";
@@ -23,50 +24,56 @@ type Step =
 export const ProfileMfaSection: FC<ProfileGeneralSectionProps> = ({ user }) => {
   const { t } = useTranslation(undefined, { keyPrefix: "profile.mfa" });
   const setup = useMfaSetup();
+  const enableMfa = useMfaEnable();
   const regenerate = useMfaRegenerateRecoveryCodes();
   const disable = useMfaDisable();
   const [step, setStep] = useState<Step>({ name: "idle" });
   const enabled = user.mfaEnabled;
   const toIdle = () => setStep({ name: "idle" });
 
+  // The switch shows where the open step leads; flipping it again cancels.
+  const checked = enabled
+    ? step.name !== "disable"
+    : step.name === "confirm-password" || step.name === "setup";
+  // No cancelling while a request runs: it would finish anyway, and an enable
+  // would go through with its recovery codes never shown.
+  const busy =
+    setup.isPending ||
+    enableMfa.isPending ||
+    regenerate.isPending ||
+    disable.isPending;
+
+  const onToggle = () => {
+    if (step.name !== "idle") return toIdle();
+    setStep(enabled ? { name: "disable" } : { name: "confirm-password" });
+  };
+
   return (
     <Container className="divide-y p-0">
-      <div className="flex items-center justify-between gap-x-4 px-6 py-4">
+      <div className="flex items-center justify-between gap-x-4 px-6 py-4 max-sm:px-4">
         <div>
-          <div className="flex items-center gap-x-2">
-            <Heading>{t("domain")}</Heading>
-            <Badge size="2xsmall" color={enabled ? "green" : "grey"}>
-              {enabled ? t("status.on") : t("status.off")}
-            </Badge>
-          </div>
+          <Heading id="mfa-heading">{t("domain")}</Heading>
           <Text className="text-ui-fg-subtle" size="small">
             {t("description")}
           </Text>
         </div>
-        {step.name === "idle" &&
-          (enabled ? (
-            <div className="flex gap-x-2">
-              <Button
-                variant="secondary"
-                onClick={() => setStep({ name: "regenerate" })}
-              >
-                {t("actions.regenerate")}
-              </Button>
-              <Button
-                variant="secondary"
-                onClick={() => setStep({ name: "disable" })}
-              >
-                {t("actions.disable")}
-              </Button>
-            </div>
-          ) : (
+        <div className="flex shrink-0 items-center gap-x-3">
+          {enabled && step.name === "idle" && (
             <Button
               variant="secondary"
-              onClick={() => setStep({ name: "confirm-password" })}
+              size="small"
+              onClick={() => setStep({ name: "regenerate" })}
             >
-              {t("actions.enable")}
+              {t("actions.regenerate")}
             </Button>
-          ))}
+          )}
+          <Switch
+            aria-labelledby="mfa-heading"
+            checked={checked}
+            disabled={busy || step.name === "recovery"}
+            onCheckedChange={onToggle}
+          />
+        </div>
       </div>
 
       {step.name === "confirm-password" && (
@@ -88,6 +95,7 @@ export const ProfileMfaSection: FC<ProfileGeneralSectionProps> = ({ user }) => {
         <MfaSetupPanel
           setup={step.setup}
           password={step.password}
+          enable={enableMfa}
           onEnabled={(codes) => setStep({ name: "recovery", codes })}
           onCancel={toIdle}
         />

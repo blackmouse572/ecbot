@@ -1,4 +1,4 @@
-import { useMfaEnable, type AuthMfaSetupResponseDto } from "@/hooks/api/mfa";
+import type { AuthMfaSetupResponseDto, useMfaEnable } from "@/hooks/api/mfa";
 import { readApiError } from "@/libs/api-error";
 import { LOGIN_MFA_CODE_LENGTH } from "@/routes/auth/constants";
 import { Button, Text, toast } from "@medusajs/ui";
@@ -12,6 +12,8 @@ type MfaSetupPanelProps = {
   setup: AuthMfaSetupResponseDto;
   /** The password confirmed before setup; enabling asks for it again. */
   password: string;
+  /** Owned by the section, so its switch knows while enabling runs. */
+  enable: Pick<ReturnType<typeof useMfaEnable>, "mutateAsync" | "isPending">;
   onEnabled: (recoveryCodes: string[]) => void;
   onCancel: () => void;
 };
@@ -19,11 +21,12 @@ type MfaSetupPanelProps = {
 export const MfaSetupPanel: FC<MfaSetupPanelProps> = ({
   setup,
   password,
+  enable,
   onEnabled,
   onCancel,
 }) => {
   const { t } = useTranslation(undefined, { keyPrefix: "profile.mfa" });
-  const { mutateAsync, isPending } = useMfaEnable();
+  const { mutateAsync, isPending } = enable;
   const [code, setCode] = useState("");
 
   const confirm = async (value: string) => {

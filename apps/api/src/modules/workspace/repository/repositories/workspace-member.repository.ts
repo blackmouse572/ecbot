@@ -40,4 +40,29 @@ export class WorkspaceMemberRepository extends DatabaseRepository<WorkspaceMembe
             .where({ workspace: workspaceId, isActive: true, deleted: false })
             .getCount('user', true);
     }
+
+    /** Active members holding each role, for a page of roles in one query. */
+    async countByRoles(
+        workspaceId: string,
+        roleIds: string[]
+    ): Promise<Map<string, number>> {
+        if (roleIds.length === 0) return new Map();
+
+        const rows: { role: string; count: string }[] = await this.em
+            .getConnection()
+            .execute(
+                `
+                SELECT m.role_id AS role, COUNT(DISTINCT m.user_id) AS count
+                FROM workspace_members m
+                WHERE m.workspace_id = ?
+                    AND m.role_id IN (?)
+                    AND m.is_active = true
+                    AND m.deleted = false
+                GROUP BY m.role_id
+                `,
+                [workspaceId, roleIds]
+            );
+
+        return new Map(rows.map(row => [row.role, Number(row.count)]));
+    }
 }

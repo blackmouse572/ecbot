@@ -51,4 +51,13 @@ export class RoleGetResponseDto extends DatabaseDto {
     @Expose()
     @Type(() => RolePermissionDto)
     permissions: RolePermissionDto[];
+
+    @ApiProperty({
+        description:
+            'Active members holding the role; set on the workspace role list and role page only',
+        example: 3,
+        required: false,
+    })
+    @Expose()
+    memberCount?: number;
 }

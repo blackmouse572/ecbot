@@ -72,7 +72,10 @@ export class CustomerTagWorkspaceController {
         const tags = await this.customerTagService.findAllByWorkspace(
             workspace.id
         );
-        return { data: this.customerTagService.mapList(tags) };
+        const counts = await this.customerTagService.countCustomersByTags(
+            tags.map(tag => tag.id)
+        );
+        return { data: this.customerTagService.mapList(tags, counts) };
     }
 
     @CustomerTagWorkspaceGetDoc()

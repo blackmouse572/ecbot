@@ -4,6 +4,7 @@ import { useRevokeSession, useSessions } from "@/hooks/api";
 import { useDataTable } from "@/hooks/use-data-table";
 import { canRevoke } from "@/modules/sessions";
 import {
+  Badge,
   Button,
   Container,
   Heading,
@@ -114,6 +115,7 @@ const RevokeButton = ({ item }: { item: SessionListResponseDto }) => {
 
 const columnHelper = createColumnHelper<SessionListResponseDto>();
 const useColumns = () => {
+  const { t } = useTranslation();
   const base = useSessionTableColumns();
 
   return useMemo(
@@ -122,13 +124,20 @@ const useColumns = () => {
       columnHelper.display({
         id: "actions",
         cell: ({ row }) =>
-          canRevoke(row.original.status) ? (
+          // The API refuses to revoke the session in use: say which it is.
+          row.original.isCurrent ? (
+            <div className="flex justify-end">
+              <Badge size="2xsmall" color="blue">
+                {t("sessions.thisDevice")}
+              </Badge>
+            </div>
+          ) : canRevoke(row.original.status) ? (
             <div className="flex justify-end">
               <RevokeButton item={row.original} />
             </div>
           ) : null,
       }),
     ],
-    [base],
+    [base, t],
   );
 };

@@ -18,9 +18,6 @@ export const SOURCE_ACCOUNT_TYPES: AccountType[] = [
   "WEBSITE_WIDGET",
 ];
 
-/** Shown in the channel picker as "Coming soon". */
-export const SOURCE_SOON_ACCOUNT_TYPES: AccountType[] = ["ZALO_PAGE"];
-
 export const SOURCE_STATUS_COLOR = {
   ACTIVE: "green",
   STOPPED: "grey",

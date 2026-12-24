@@ -55,6 +55,7 @@ export class SessionSharedController {
     @Get('/list')
     async list(
         @AuthJwtPayload('user') user: string,
+        @AuthJwtPayload('session') currentSession: string,
         @PaginationQuery({
             defaultOrderDirection: ENUM_PAGINATION_ORDER_DIRECTION_TYPE.DESC,
         })
@@ -88,7 +89,7 @@ export class SessionSharedController {
             _limit
         );
 
-        const mapped = this.sessionService.mapList(sessions);
+        const mapped = this.sessionService.mapList(sessions, currentSession);
 
         return {
             _pagination: { total, totalPage },

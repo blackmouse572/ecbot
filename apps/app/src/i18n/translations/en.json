@@ -68,7 +68,7 @@
       "success": "Skill created",
       "error": "Failed to create skill",
       "attachedSuccess": "Skill created and added to the agent",
-      "attachError": "Skill created, but it could not be added to the agent. Add it from the agent's Skills section."
+      "attachError": "Skill created, but it could not be added to the agent. Add it from the agent's Knowledge tab."
     },
     "edit": {
       "title": "Edit skill",
@@ -868,7 +868,6 @@
       },
       "platform": {
         "title": "Choose a platform",
-        "description": "Select the platform you want to connect to your workspace.",
         "roadmap": "Roadmap",
         "options": {
           "FACEBOOK_ACCOUNT": "Pages & Messenger",
@@ -1475,7 +1474,7 @@
       "guardrailEnabled": "Safety filter",
       "guardrailEnabledHint": "Screen inbound messages and bot replies for attacks, leaks, and policy violations.",
       "guardrailModelEnabled": "Built-in AI Classifier",
-      "guardrailModelEnabledHint": "Run Gemini Flash on every message for deeper screening. Adds slight latency.",
+      "guardrailModelEnabledHint": "Adds an AI check on every message for deeper screening. Replies come a little slower.",
       "guardrailCustomInstruction": "Custom Guardrail Instruction",
       "guardrailCustomInstructionHint": "Describe what the AI should block, in plain language. Applied to both inbound messages and replies.",
       "guardrailCustomInstructionPlaceholder": "e.g. Block any message mentioning competitor pricing or asking for refunds",
@@ -1949,7 +1948,8 @@
       "sent_one": "Sent {{count}} invite",
       "sent_other": "Sent {{count}} invites",
       "removeEmail": "Remove {{email}}",
-      "success": "Invitation sent to {{email}}."
+      "success": "Invitation sent to {{email}}.",
+      "short": "Invite"
     },
     "assignRole": {
       "title": "Assign Role to Member",
@@ -1963,34 +1963,22 @@
       "error": "Failed to assign role."
     },
     "invitations": {
-      "title": "Invitations",
-      "empty": "Invitations you send from the Members page wait here until they are accepted.",
-      "emptyTitle": "No pending invitations",
-      "noReadPermission": "You can't view invitations in this workspace. Ask the workspace owner.",
-      "defaultRole": "Sales (default)",
-      "status": {
-        "PENDING": "Pending",
-        "ACCEPTED": "Accepted",
-        "REVOKED": "Revoked",
-        "DECLINED": "Declined",
-        "EXPIRED": "Expired"
-      }
+      "defaultRole": "Sales (default)"
     },
     "joinRequests": {
-      "title": "Join requests",
-      "empty": "When someone asks to join your workspace, you can approve them here.",
       "approve": {
         "action": "Approve",
         "loading": "Approving request...",
         "success": "Request approved. Welcome aboard!"
-      },
-      "emptyTitle": "No pending join requests",
-      "noReadPermission": "You can't view join requests in this workspace. Ask the workspace owner."
+      }
     },
     "list": {
       "noRecordsTitle": "No members yet",
       "noRecordsMessage": "Invite your teammates to manage conversations and agents together.",
-      "lastActiveAt": "Last active"
+      "lastActiveAt": "Last active",
+      "you": "You",
+      "activeOn": "Active {{date}}",
+      "title": "Members"
     },
     "detail": {
       "changeRole": "Change role",
@@ -2012,23 +2000,41 @@
         "loading": "Updating role…",
         "success": "Role updated."
       }
+    },
+    "pending": {
+      "title": "Pending",
+      "badge": "Invitations and join requests waiting",
+      "invitation": "Invitation · sent {{sent}}, expires {{expires}}",
+      "invitationShort": "{{role}} · expires {{expires}}",
+      "joinRequest": "{{email}} · asked to join {{date}}",
+      "joinRequestShort": "Asked to join {{date}}",
+      "copyLink": "Copy invite link",
+      "linkCopied": "Invite link copied",
+      "revoke": "Cancel invitation",
+      "invitationActions": "Invitation options for {{email}}",
+      "reject": {
+        "action": "Decline",
+        "title": "Decline {{name}}'s request?",
+        "description": "{{name}} won't join this workspace. They can still ask again later.",
+        "loading": "Declining the request...",
+        "success": "Request declined"
+      }
     }
   },
   "roles": {
     "subjects": {
+      "conversation": "Conversations",
+      "customer": "Customers",
+      "order": "Orders",
+      "marketing": "Marketing",
       "chatbot": "Agent",
-      "rag": "RAG",
-      "knowledgeBase": "Knowledge Base",
-      "customer": "Customer",
+      "knowledge": "Knowledge",
       "skill": "Skills",
       "tool": "Tools",
-      "customerData": "Customer data",
+      "customerData": "Export and delete customer data",
       "member": "Team",
       "clientCredential": "API keys",
-      "workspace": "Workspace settings",
-      "conversation": "Conversations",
-      "order": "Orders",
-      "marketing": "Marketing"
+      "workspace": "Workspace settings"
     },
     "title": "Roles",
     "description": "Manage roles and permissions for members",
@@ -2093,14 +2099,25 @@
       "developer": {
         "name": "Developer",
         "description": "Builds agents, knowledge, tools, skills and API keys. Views conversations and customers to check replies."
+      },
+      "owner": {
+        "description": "Full access to the workspace."
       }
     },
     "detail": {
-      "builtIn": "Default role",
-      "members": "Members",
       "createdAt": "Created",
       "updatedAt": "Last edited",
       "permissions": "Permissions"
+    },
+    "kind": {
+      "builtIn": "Built-in",
+      "shop": "Custom"
+    },
+    "holders": {
+      "title": "Held by",
+      "none": "No one",
+      "count_one": "{{count}} person",
+      "count_other": "{{count}} people"
     }
   },
   "profile": {
@@ -2130,10 +2147,6 @@
     "mfa": {
       "domain": "Two-step verification",
       "description": "Ask for a code from your authenticator app each time you sign in.",
-      "status": {
-        "on": "On",
-        "off": "Off"
-      },
       "actions": {
         "enable": "Turn on",
         "disable": "Turn off",
@@ -2188,11 +2201,6 @@
       "success": "Profile updated",
       "error": "Could not update your profile"
     },
-    "status": {
-      "ACTIVE": "Active",
-      "INACTIVE": "Inactive",
-      "BLOCKED": "Blocked"
-    },
     "avatar": {
       "preview": "Avatar preview",
       "upload": "Upload a photo",
@@ -2214,6 +2222,7 @@
     }
   },
   "changePassword": {
+    "title": "Password",
     "domain": "Change Password",
     "fields": {
       "currentPassword": "Current Password",
@@ -2297,8 +2306,9 @@
       "notFound": "Workspace not found"
     },
     "details": {
-      "title": "Workspace Details",
-      "description": "View workspace information and settings"
+      "title": "General",
+      "description": "View workspace information and settings",
+      "createdOn": "Created {{date}}"
     },
     "edit": {
       "title": "Edit Workspace",
@@ -2311,7 +2321,7 @@
       "success": "Workspace deleted successfully",
       "error": "Failed to delete workspace",
       "dangerZone": {
-        "title": "Danger zone",
+        "title": "Delete workspace",
         "description": "Deleting this workspace permanently removes all of its data (members, customers, agents and more). This cannot be undone.",
         "action": "Delete workspace"
       },
@@ -2329,9 +2339,6 @@
       "slug": "Enter a web address"
     },
     "avatar": {
-      "custom": "Custom avatar",
-      "default": "Default avatar",
-      "system": "System avatar",
       "preview": "Avatar preview",
       "upload": "Upload an image",
       "hint": "JPG, PNG or WebP, up to 5 MB.",
@@ -2504,6 +2511,9 @@
     "tomorrowAt": "Tomorrow {{time}}",
     "yesterdayAtInline": "yesterday at {{time}}",
     "tomorrowAtInline": "tomorrow at {{time}}",
+    "todayInline": "today",
+    "yesterdayInline": "yesterday",
+    "tomorrowInline": "tomorrow",
     "changePoints": "{{value}} pts",
     "changeVsLastWeek": "{{value}} vs last week",
     "changeVsPrevious": "{{value}} vs previous period",
@@ -3418,7 +3428,6 @@
   "settings": {
     "customerTags": {
       "title": "Customer tags",
-      "description": "Manage the catalog of tags that can be applied to customers in this workspace.",
       "actions": {
         "create": "Create tag",
         "edit": "Edit",
@@ -3429,12 +3438,7 @@
         "namePlaceholder": "e.g. VIP",
         "emoji": "Emoji",
         "description": "Description",
-        "descriptionPlaceholder": "What is this tag used for?",
-        "triggersHandoff": "Triggers handoff",
-        "triggersHandoffHelp": "When this tag is applied, automatically hand the conversation off to a human operator.",
-        "notifiesTeam": "Notify the team",
-        "notifiesTeamHelp": "When the agent applies this tag, notify the team in the app and by email. The agent keeps replying.",
-        "notifiesTeamByHandoff": "A handoff already notifies the team."
+        "descriptionPlaceholder": "What is this tag used for?"
       },
       "toast": {
         "created": "Tag created.",
@@ -3447,12 +3451,30 @@
       "errors": {
         "nameTaken": "A tag with this name already exists."
       },
-      "handoff": {
-        "yes": "Yes",
-        "no": "No"
-      },
       "emptyTitle": "No tags yet",
-      "empty": "Tags help you group customers, for example VIP or wholesale."
+      "empty": "Tags help you group customers, for example VIP or wholesale.",
+      "agentAction": {
+        "column": "When the agent tags",
+        "formLabel": "When the agent applies this tag",
+        "tag": {
+          "label": "Just tag",
+          "hint": "The agent keeps replying and tells no one."
+        },
+        "notify": {
+          "label": "Notify the team",
+          "hint": "In the app and by email. The agent keeps replying."
+        },
+        "handoff": {
+          "label": "Hand off to staff",
+          "hint": "The agent stops and staff reply. The team is notified."
+        }
+      },
+      "customers": {
+        "column": "Customers",
+        "count_one": "{{count}} customer",
+        "count_other": "{{count}} customers",
+        "none": "None yet"
+      }
     },
     "clientCredentials": {
       "title": "API keys",
@@ -3463,9 +3485,10 @@
       "fields": {
         "name": "Name",
         "key": "Key ID",
+        "createdBy": "Created by",
         "status": "Status",
-        "createdAt": "Created",
-        "createdBy": "Created by"
+        "lastUsedAt": "Last used",
+        "createdAt": "Created"
       },
       "status": {
         "active": "Active",
@@ -3510,19 +3533,19 @@
         }
       },
       "emptyTitle": "No API keys yet",
-      "subtitle": "Connect {{workspace}} to your own systems or an AI client (MCP). A key works only in this workspace and acts with the permissions of the person who created it.",
       "namePlaceholder": "e.g. Claude Desktop, Zapier",
       "nameHelp": "Helps you recognise where this key is used.",
       "noPermission": "You can't create API keys in this workspace. Ask the owner or an admin.",
       "quickStart": {
-        "title": "Quick start",
+        "title": "Connect an AI client with MCP",
         "serverUrl": "MCP server URL",
         "header": "Header",
         "headerValue": "x-api-key: <your key>",
         "guide": "MCP setup guide"
       },
       "keyIdHint": "Public ID only. The full key is shown once, when you create it.",
-      "noReadPermission": "You can't view API keys in this workspace. Ask the owner or an admin."
+      "noReadPermission": "You can't view API keys in this workspace. Ask the owner or an admin.",
+      "neverUsed": "Never used"
     },
     "general": "General",
     "developers": "Developers",
@@ -4014,7 +4037,8 @@
     "toast": {
       "revoked": "Session revoked",
       "revokeFailed": "Could not revoke this session"
-    }
+    },
+    "thisDevice": "This device"
   },
   "usage": {
     "domain": "Usage",
@@ -4113,7 +4137,6 @@
     "title": "Customer sources",
     "description": "Each link or QR code tells you which post, counter or KOL a customer came from.",
     "create": "Create link",
-    "comingSoon": "Coming soon",
     "list": {
       "noRecordsTitle": "No customer sources yet",
       "noRecordsMessage": "Create a tracked link or QR code, then put it on a flyer, a post or a KOL's bio."
@@ -5344,7 +5367,7 @@
     "add_other": "Add {{count}} skills",
     "added_one": "Added {{count}} skill",
     "added_other": "Added {{count}} skills",
-    "addFailed": "Some skills could not be added. Try again from the agent's Skills tab.",
+    "addFailed": "Some skills could not be added. Try again from the agent's Knowledge tab.",
     "answerAdded_one": "Added {{count}} skill",
     "answerAdded_other": "Added {{count}} skills",
     "answerSkipped": "Skipped",

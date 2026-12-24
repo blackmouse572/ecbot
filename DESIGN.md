@@ -32,15 +32,18 @@ Related: library and motion picks in [`.agents/skills/eccho-frontend/references/
 
 One idea, one word, one spelling. `apps/app/src/i18n/i18n.test.ts` ("vi glossary") fails the build on the spellings it knows.
 
-| Use            | Not                         | Note                                                                      |
-| -------------- | --------------------------- | ------------------------------------------------------------------------- |
-| Nhãn           | Thẻ                         | Any tag: customer, knowledge item. "thẻ" stays for an HTML tag or a card. |
-| Hủy, Xóa       | Huỷ, Xoá                    | Old-style tone placement, everywhere.                                     |
-| Tỷ lệ          | Tỉ lệ                       |                                                                           |
-| Kết nối kênh   | Liên kết kênh               | "Hủy liên kết" stays for unlinking.                                       |
-| Đang hoạt động | Hoạt động (as a state)      | "Hoạt động" alone is the activity log.                                    |
-| Tài liệu       | RAG                         |                                                                           |
-| Agent          | chatbot, trợ lý (as a name) | See `CONTEXT.md`.                                                         |
+| Use             | Not                               | Note                                                                      |
+| --------------- | --------------------------------- | ------------------------------------------------------------------------- |
+| Nhãn            | Thẻ, tag                          | Any tag: customer, knowledge item. "thẻ" stays for an HTML tag or a card. |
+| Hủy, Xóa        | Huỷ, Xoá                          | Old-style tone placement, everywhere.                                     |
+| Tùy, Khỏe, Khóa | Tuỳ, Khoẻ, Khoá                   | Same tone placement as Hủy, Xóa.                                          |
+| Tỷ lệ           | Tỉ lệ                             |                                                                           |
+| Kết nối kênh    | Liên kết kênh, Liên kết tài khoản | "Hủy liên kết" stays for unlinking.                                       |
+| Quy trình       | Skill                             | "Skill URL" stays in the KakaoTalk steps, Open Builder's own word.        |
+| Bộ lọc an toàn  | Guardrail                         |                                                                           |
+| Đang hoạt động  | Hoạt động (as a state)            | "Hoạt động" alone is the activity log.                                    |
+| Tài liệu        | RAG                               |                                                                           |
+| Agent           | chatbot, trợ lý (as a name)       | See `CONTEXT.md`.                                                         |
 
 Vietnamese screens carry no English copy: role descriptions, marketplace cards and sign-in panels are translated too.
 

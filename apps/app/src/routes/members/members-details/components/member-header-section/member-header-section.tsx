@@ -31,7 +31,11 @@ export const MemberHeaderSection: FC<MemberHeaderSectionProps> = ({
   return (
     <Container className="flex items-center justify-between gap-x-4 px-6 py-4">
       <div className="flex min-w-0 items-center gap-x-3">
-        <Avatar size="large" fallback={getAvatarFallback(member.user.name)} />
+        <Avatar
+          size="large"
+          src={member.user.avatar}
+          fallback={getAvatarFallback(member.user.name)}
+        />
         <div className="flex min-w-0 flex-col">
           <Heading level="h1" className="truncate">
             {member.user.name}

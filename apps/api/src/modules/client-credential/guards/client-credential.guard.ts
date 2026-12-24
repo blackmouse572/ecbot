@@ -112,6 +112,13 @@ export class ClientCredentialGuard implements CanActivate {
             });
         }
 
+        // A failed write must not refuse the call: it only feeds "Dùng lần cuối".
+        try {
+            await this.clientCredentialService.markUsed(credential, today);
+        } catch {
+            // Ignored on purpose, see above.
+        }
+
         // Derive tenant from the credential — downstream reads via @WorkspacePayload().
         request.__workspace = credential.workspace;
         // Read via @ClientCredentialPayload(), e.g. to act as its creator.

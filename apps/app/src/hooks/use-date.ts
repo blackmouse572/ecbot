@@ -38,7 +38,7 @@ export function useDate() {
           : actualDate.toLocaleDateString(i18n.language);
       }
 
-      return format(actualDate, includeTime ? "PPpp" : "PP", { locale });
+      return format(actualDate, includeTime ? "PPp" : "PP", { locale });
     },
     [i18n.language],
   );
@@ -69,7 +69,7 @@ export function useDate() {
       const now = new Date();
       const diff = now.getTime() - date.getTime();
       if (diff > maxTime) {
-        return format(date, includeTime ? "PPpp" : "PP", { locale });
+        return format(date, includeTime ? "PPp" : "PP", { locale });
       }
       return formatDistanceToNow(date, { locale, includeSeconds: includeTime });
     },
@@ -80,7 +80,7 @@ export function useDate() {
    * A list's "when", short: the time today, "Hôm qua 21:18" or "Mai 09:00",
    * the weekday within a week either way, then the day and month (and the
    * year when it is not this one). Inside a sentence ("Gửi lỗi từ …") the
-   * day word follows the time: "20:30 hôm qua".
+   * day word follows the time: "20:30 hôm qua", "20:30 thứ 3".
    */
   const getShortDate = useCallback(
     (date: DateValue, { inSentence = false } = {}) => {
@@ -105,13 +105,45 @@ export function useDate() {
           inSentence ? "general.tomorrowAtInline" : "general.tomorrowAt",
           { time },
         );
-      if (Math.abs(days) < 7)
-        return `${format(actualDate, "EEE", { locale })} ${time}`;
+      if (Math.abs(days) < 7) {
+        const day = format(actualDate, "EEE", { locale });
+        if (!inSentence) return `${day} ${time}`;
+        // Mid-sentence Vietnamese writes the weekday lower case: "từ 20:30 thứ 3".
+        return `${time} ${i18n.language === "vi" ? day.toLowerCase() : day}`;
+      }
 
       return format(
         actualDate,
         actualDate.getFullYear() === now.getFullYear() ? "d MMM" : "d MMM yyyy",
         { locale },
+      );
+    },
+    [i18n.language, t],
+  );
+
+  /**
+   * A day with no time, inside a sentence ("gửi hôm qua, hết hạn 28 thg 12"):
+   * hôm nay, hôm qua, ngày mai, then the day and month (and the year when it
+   * is not this one).
+   */
+  const getDay = useCallback(
+    (date: DateValue) => {
+      const actualDate = parseCellDate(date);
+      if (!actualDate) return "-";
+
+      const now = new Date();
+      const days = differenceInCalendarDays(now, actualDate);
+      if (days === 0) return t("general.todayInline");
+      if (days === 1) return t("general.yesterdayInline");
+      if (days === -1) return t("general.tomorrowInline");
+
+      return format(
+        actualDate,
+        actualDate.getFullYear() === now.getFullYear() ? "d MMM" : "d MMM yyyy",
+        {
+          locale: languages.find((lang) => lang.code === i18n.language)
+            ?.date_locale,
+        },
       );
     },
     [i18n.language, t],
@@ -129,6 +161,7 @@ export function useDate() {
 
   return {
     formatDate,
+    getDay,
     getFullDate,
     getShortDate,
     getRelativeDate,

@@ -21,6 +21,8 @@ export type CustomerTagGetResponseDto = {
   notifiesTeam?: boolean;
   createdAt: string;
   updatedAt?: string;
+  /** Live customers carrying the tag; set on the list only. */
+  customerCount?: number;
 };
 
 export type CustomerTagCreateRequestDto = {
