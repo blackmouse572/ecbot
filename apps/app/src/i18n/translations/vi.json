@@ -3430,7 +3430,6 @@
   "settings": {
     "customerTags": {
       "title": "Nhãn khách hàng",
-      "description": "Quản lý danh mục nhãn có thể gắn cho khách hàng trong workspace này.",
       "actions": {
         "create": "Tạo nhãn",
         "edit": "Sửa",
@@ -3441,12 +3440,7 @@
         "namePlaceholder": "VD: VIP",
         "emoji": "Biểu tượng",
         "description": "Mô tả",
-        "descriptionPlaceholder": "Nhãn này dùng để làm gì?",
-        "triggersHandoff": "Chuyển cho nhân viên",
-        "triggersHandoffHelp": "Khi nhãn này được gắn, tự động chuyển hội thoại cho nhân viên trực tiếp xử lý.",
-        "notifiesTeam": "Báo cho đội ngũ",
-        "notifiesTeamHelp": "Khi agent gắn nhãn này, báo cho đội ngũ trong ứng dụng và qua email. Agent vẫn tiếp tục trả lời.",
-        "notifiesTeamByHandoff": "Khi chuyển cho nhân viên, đội ngũ đã được báo."
+        "descriptionPlaceholder": "Nhãn này dùng để làm gì?"
       },
       "toast": {
         "created": "Đã tạo nhãn.",
@@ -3459,12 +3453,29 @@
       "errors": {
         "nameTaken": "Đã tồn tại nhãn với tên này."
       },
-      "handoff": {
-        "yes": "Có",
-        "no": "Không"
-      },
       "emptyTitle": "Chưa có nhãn nào",
-      "empty": "Nhãn giúp bạn phân nhóm khách hàng, ví dụ VIP hoặc khách sỉ."
+      "empty": "Nhãn giúp bạn phân nhóm khách hàng, ví dụ VIP hoặc khách sỉ.",
+      "agentAction": {
+        "column": "Khi agent gắn nhãn",
+        "formLabel": "Khi agent gắn nhãn này",
+        "tag": {
+          "label": "Chỉ gắn nhãn",
+          "hint": "Agent vẫn trả lời, không báo ai."
+        },
+        "notify": {
+          "label": "Báo cho đội ngũ",
+          "hint": "Báo trong ứng dụng và qua email. Agent vẫn trả lời."
+        },
+        "handoff": {
+          "label": "Chuyển cho nhân viên",
+          "hint": "Agent dừng, nhân viên trả lời tiếp. Đội ngũ được báo."
+        }
+      },
+      "customers": {
+        "column": "Khách",
+        "count_other": "{{count}} khách",
+        "none": "Chưa có"
+      }
     },
     "clientCredentials": {
       "title": "API key",
@@ -3475,9 +3486,10 @@
       "fields": {
         "name": "Tên",
         "key": "Mã khóa",
+        "createdBy": "Người tạo",
         "status": "Trạng thái",
-        "createdAt": "Ngày tạo",
-        "createdBy": "Người tạo"
+        "lastUsedAt": "Dùng lần cuối",
+        "createdAt": "Ngày tạo"
       },
       "status": {
         "active": "Hoạt động",
@@ -3522,19 +3534,19 @@
         }
       },
       "emptyTitle": "Chưa có API key nào",
-      "subtitle": "Kết nối {{workspace}} với hệ thống của bạn hoặc một AI client (MCP). Key chỉ dùng được trong workspace này và có quyền giống người đã tạo key.",
       "namePlaceholder": "Ví dụ: Claude Desktop, Zapier",
       "nameHelp": "Giúp bạn nhận ra key này đang được dùng ở đâu.",
       "noPermission": "Bạn không thể tạo API key trong workspace này. Hãy nhờ chủ workspace hoặc admin.",
       "quickStart": {
-        "title": "Bắt đầu nhanh",
+        "title": "Kết nối AI client qua MCP",
         "serverUrl": "Địa chỉ MCP server",
         "header": "Header",
         "headerValue": "x-api-key: <key của bạn>",
         "guide": "Hướng dẫn cài đặt MCP"
       },
       "keyIdHint": "Đây chỉ là mã công khai. Key đầy đủ chỉ hiện một lần, lúc bạn tạo key.",
-      "noReadPermission": "Bạn không thể xem API key trong workspace này. Hãy nhờ chủ workspace hoặc admin."
+      "noReadPermission": "Bạn không thể xem API key trong workspace này. Hãy nhờ chủ workspace hoặc admin.",
+      "neverUsed": "Chưa dùng"
     },
     "general": "Chung",
     "developers": "Nhà phát triển",
