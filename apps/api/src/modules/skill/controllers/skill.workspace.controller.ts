@@ -111,10 +111,10 @@ export class SkillWorkspaceController {
             }),
             this.skillService.getTotalByWorkspace(workspace.id, find, scope),
         ]);
-        // Builtin templates are copied when added, never attached, so only
-        // the workspace's own list says how many agents use each skill.
+        // Builtin templates are copied when added, never attached, so the
+        // template list skips the count; `all` holds the workspace's own too.
         const chatbotCounts =
-            scope === 'workspace'
+            scope !== 'template'
                 ? await this.skillService.countChatbotsBySkills(
                       workspace.id,
                       skills.map(skill => skill.id)

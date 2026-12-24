@@ -2,7 +2,8 @@ import { WorkspaceEntity } from '../../../../src/modules/workspace/repository/en
 import { SkillWorkspaceController } from '../../../../src/modules/skill/controllers/skill.workspace.controller';
 
 // The list says how many of the workspace's agents use each skill. Builtin
-// templates can't be attached (adding one copies it), so they get no count.
+// templates can't be attached (adding one copies it), so the template list
+// gets no count.
 
 const mockSkillService = {
     findAllByWorkspace: jest.fn().mockResolvedValue([{ id: 's1' }]),
@@ -29,28 +30,27 @@ describe('SkillWorkspaceController.list', () => {
         );
     });
 
-    it("counts the workspace's agents per skill on its own list", async () => {
-        await controller.list(workspace, paging, request);
-
-        expect(mockSkillService.countChatbotsBySkills).toHaveBeenCalledWith(
-            'workspace-1',
-            ['s1']
-        );
-    });
-
-    it.each(['template', 'all'])(
-        'skips the count for source=%s',
+    // source=all holds the workspace's own skills too (review on #928).
+    it.each([undefined, 'all'])(
+        "counts the workspace's agents per skill for source=%s",
         async source => {
             await controller.list(workspace, paging, request, source);
 
-            expect(
-                mockSkillService.countChatbotsBySkills
-            ).not.toHaveBeenCalled();
-            expect(mockSkillService.mapList).toHaveBeenCalledWith(
-                [{ id: 's1' }],
-                'vi',
-                undefined
+            expect(mockSkillService.countChatbotsBySkills).toHaveBeenCalledWith(
+                'workspace-1',
+                ['s1']
             );
         }
     );
+
+    it('skips the count for source=template', async () => {
+        await controller.list(workspace, paging, request, 'template');
+
+        expect(mockSkillService.countChatbotsBySkills).not.toHaveBeenCalled();
+        expect(mockSkillService.mapList).toHaveBeenCalledWith(
+            [{ id: 's1' }],
+            'vi',
+            undefined
+        );
+    });
 });
