@@ -1,50 +1,81 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { Dither } from "./dither";
-import { ditherDots } from "./dither-dots";
+import { DITHER_LEVELS } from "./dither-levels";
 
-describe("ditherDots", () => {
-  it("places 2px dots on the 2px grid, only inside the falloff", () => {
-    const dots = ditherDots({ width: 64, height: 32, origin: "top-right" });
-    expect(dots.length).toBeGreaterThan(0);
-    for (const [x, y] of dots) {
+describe("DITHER_LEVELS", () => {
+  it("puts one 2px dot per level on its own spot of the 8px tile", () => {
+    expect(DITHER_LEVELS).toHaveLength(16);
+    const spots = new Set(DITHER_LEVELS.map(([x, y]) => `${x},${y}`));
+    expect(spots.size).toBe(16);
+    for (const [x, y] of DITHER_LEVELS) {
       expect(x % 2).toBe(0);
       expect(y % 2).toBe(0);
-      // The dot's centre is inside the ellipse around the top-right corner.
-      expect(((x + 1 - 64) / 64) ** 2 + ((y + 1) / 32) ** 2).toBeLessThan(1);
+      expect(x).toBeLessThan(8);
+      expect(y).toBeLessThan(8);
     }
-  });
-
-  it("is densest at its origin and thins out away from it", () => {
-    const dots = ditherDots({ width: 64, height: 64, origin: "bottom-right" });
-    const near = dots.filter(([x, y]) => x >= 48 && y >= 48).length;
-    const far = dots.filter(([x, y]) => x < 32 && y < 32).length;
-    expect(near).toBeGreaterThan(far);
-  });
-
-  it("never fills a tile solid, so it reads as pixels and not a block", () => {
-    const dots = ditherDots({ width: 8, height: 8, origin: "top-right" });
-    // An 8px tile holds 16 dot slots.
-    expect(dots.length).toBeLessThan(16);
-  });
-
-  it("starts from the middle of the right edge for origin right", () => {
-    const dots = ditherDots({ width: 64, height: 32, origin: "right" });
-    expect(dots.some(([x, y]) => x >= 60 && Math.abs(y - 16) <= 2)).toBe(true);
-    // Nothing reaches the far corners at the left edge.
-    expect(dots.some(([x, y]) => x < 8 && (y < 4 || y > 26))).toBe(false);
   });
 });
 
 describe("Dither", () => {
-  it("is decoration only: hidden from screen readers and clicks", () => {
-    const { container } = render(<Dither tone="red" />);
-    const svg = container.querySelector("svg")!;
-    expect(svg.getAttribute("aria-hidden")).toBe("true");
-    expect(svg.getAttribute("class")).toContain("pointer-events-none");
-    expect(svg.getAttribute("class")).toContain("text-ui-tag-red-icon");
-    expect(svg.querySelector("path")?.getAttribute("d")).toMatch(
-      /^M\d+ \d+h2v2h-2z/,
+  const ellipses = (svg: SVGElement) =>
+    [...svg.querySelectorAll("ellipse")].map((e) => ({
+      cx: e.getAttribute("cx"),
+      cy: e.getAttribute("cy"),
+      rx: Number(e.getAttribute("rx")),
+      ry: Number(e.getAttribute("ry")),
+    }));
+
+  it("fills the card and is decoration only", () => {
+    const { container } = render(<Dither tone="red" rx={300} ry={120} />);
+    const box = container.firstElementChild!;
+    expect(box.getAttribute("aria-hidden")).toBe("true");
+    const cls = box.getAttribute("class");
+    expect(cls).toContain("pointer-events-none");
+    expect(cls).toContain("inset-0");
+    expect(cls).toContain("-z-10");
+    expect(cls).toContain("text-ui-tag-red-icon");
+  });
+
+  it("stacks 16 levels that shrink by the design's step, densest at the centre", () => {
+    const { container } = render(
+      <Dither tone="blue" cy="100%" rx={300} ry={120} />,
     );
+    const svg = container.querySelector("svg")!;
+    const levels = ellipses(svg);
+    expect(levels).toHaveLength(16);
+    expect(levels[0]).toEqual({ cx: "100%", cy: "100%", rx: 300, ry: 120 });
+    levels.forEach((level, k) => {
+      expect(level.rx).toBe(Math.round(300 * 0.857 ** k));
+      expect(level.ry).toBe(Math.round(120 * 0.857 ** k));
+    });
+    expect(svg.querySelector("g")?.getAttribute("opacity")).toBe("0.24");
+    expect(svg.querySelectorAll("pattern rect")).toHaveLength(16);
+    expect(svg.querySelector("pattern")?.getAttribute("width")).toBe("8");
+  });
+
+  it("starts at the top-right corner unless told otherwise", () => {
+    const { container } = render(<Dither tone="orange" rx={80} ry={48} />);
+    const [first] = ellipses(container.querySelector("svg")!);
+    expect(first).toMatchObject({ cx: "100%", cy: "0" });
+  });
+
+  it("gives each dither its own pattern ids, so two on a page never mix", () => {
+    const { container } = render(
+      <>
+        <Dither tone="blue" rx={100} ry={40} />
+        <Dither tone="green" rx={200} ry={80} />
+      </>,
+    );
+    const [a, b] = [...container.querySelectorAll("svg")];
+    const firstId = (svg: Element) => svg.querySelector("pattern")!.id;
+    expect(firstId(a)).not.toBe(firstId(b));
+    // Every fill points at a pattern inside its own svg.
+    for (const svg of [a, b]) {
+      for (const rect of svg.querySelectorAll("g rect")) {
+        const id = rect.getAttribute("fill")!.slice(5, -1);
+        expect(svg.querySelector(`[id="${id}"]`)).not.toBeNull();
+      }
+    }
   });
 });

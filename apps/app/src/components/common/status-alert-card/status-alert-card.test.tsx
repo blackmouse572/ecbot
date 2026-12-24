@@ -25,11 +25,14 @@ describe("StatusAlertCard", () => {
     const { container } = render(
       <StatusAlertCard title="Failing" tone="orange" />,
     );
-    expect(container.querySelector("svg[aria-hidden]")).not.toBeNull();
+    // From the bottom-right corner, as Doop 05b (desktop) and 05d (phone).
+    const dither = container.querySelector("[aria-hidden] ellipse");
+    expect(dither?.getAttribute("cy")).toBe("100%");
+    expect(dither?.getAttribute("rx")).toBe("112");
   });
 
   it("has no dither on a plain status card", () => {
     const { container } = render(<StatusAlertCard title="Connected" />);
-    expect(container.querySelector("svg[aria-hidden]")).toBeNull();
+    expect(container.querySelector("[aria-hidden] ellipse")).toBeNull();
   });
 });

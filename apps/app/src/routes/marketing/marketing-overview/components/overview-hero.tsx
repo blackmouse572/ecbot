@@ -79,10 +79,10 @@ export const OverviewHero: FC<Props> = ({
   );
 
   return (
-    <Container className="relative overflow-hidden px-6 py-5 max-sm:px-4">
-      <Dither tone="blue" width={360} height={132} className="max-md:hidden" />
-      <Dither tone="blue" width={160} height={40} className="md:hidden" />
-      <div className="relative flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
+    <Container className="relative isolate px-6 py-5 max-sm:px-4">
+      <Dither tone="blue" rx={440} ry={170} className="max-md:hidden" />
+      <Dither tone="blue" rx={190} ry={46} className="md:hidden" />
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
         <div className="flex min-w-0 flex-1 flex-col gap-y-1">
           <div className="flex items-center justify-between gap-x-2">
             <Text size="small" className="text-ui-fg-subtle">

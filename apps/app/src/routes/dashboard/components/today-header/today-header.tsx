@@ -63,12 +63,12 @@ export const TodayHeader: FC<Props> = ({ data, tabs, isLoading }) => {
           : "done";
 
   return (
-    <Container className="relative overflow-hidden px-6 py-5">
-      <Dither tone="blue" width={360} height={132} className="max-md:hidden" />
+    <Container className="relative isolate px-6 py-5">
+      <Dither tone="blue" rx={500} ry={180} className="max-md:hidden" />
       {/* On a phone the text spans the card, so the dither keeps to the
           corner right of the date and fades out before the greeting. */}
-      <Dither tone="blue" width={160} height={72} className="md:hidden" />
-      <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <Dither tone="blue" rx={190} ry={65} className="md:hidden" />
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex min-w-0 flex-col gap-y-1">
           <Text size="small" className="text-ui-fg-subtle">
             {formatDate(now, "EEEE d MMM")}

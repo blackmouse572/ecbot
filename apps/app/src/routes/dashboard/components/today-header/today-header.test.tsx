@@ -129,13 +129,17 @@ describe("TodayHeader", () => {
 
   it("dithers the greeting on a phone too, in the corner above the summary", () => {
     const { container } = renderHeader();
-    const dithers = [...container.querySelectorAll("svg[aria-hidden]")];
+    const dithers = [...container.querySelectorAll("div[aria-hidden]")];
     expect(dithers.map((d) => d.getAttribute("class"))).toEqual([
       expect.stringContaining("max-md:hidden"),
       expect.stringContaining("md:hidden"),
     ]);
-    // Small enough on a phone to fade out before the greeting and the summary.
-    expect(dithers[1].getAttribute("height")).toBe("72");
+    // The design's sizes (Doop 01a, 01b): small enough on a phone to fade
+    // out before the greeting and the summary.
+    const size = (d: Element) =>
+      ["rx", "ry"].map((a) => d.querySelector("ellipse")?.getAttribute(a));
+    expect(size(dithers[0])).toEqual(["500", "180"]);
+    expect(size(dithers[1])).toEqual(["190", "65"]);
   });
 
   it("tells a member who sees the bot but not orders what the bot did", () => {

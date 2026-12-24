@@ -1,3 +1,4 @@
+import { Dither } from "@/components/common/dither/dither";
 import { Text } from "@medusajs/ui";
 import { IconMessage2 } from "@tabler/icons-react";
 import type { FC, ReactNode } from "react";
@@ -46,7 +47,9 @@ export const HandoffBriefCard: FC<Props> = ({
       className="border-ui-border-base bg-ui-bg-base shadow-borders-base my-2 overflow-hidden rounded-lg"
       aria-label={t("conversations.handoffBrief.title")}
     >
-      <header className="border-ui-border-base flex flex-wrap items-center justify-between gap-2 border-b px-3.5 py-2.5">
+      {/* Title over the handoff line, so the dither's corner stays empty. */}
+      <header className="border-ui-border-base relative isolate flex flex-col items-start gap-y-0.5 border-b px-3.5 py-2.5">
+        <Dither tone="blue" rx={200} ry={56} />
         <div className="flex items-center gap-x-2">
           <IconMessage2 size={16} stroke={1.75} className="text-ui-fg-subtle" />
           <Text size="small" leading="compact" weight="plus">

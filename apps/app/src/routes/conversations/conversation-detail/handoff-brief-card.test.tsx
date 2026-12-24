@@ -42,4 +42,16 @@ describe("HandoffBriefCard", () => {
       screen.queryByText("conversations.handoffBrief.given"),
     ).not.toBeInTheDocument();
   });
+
+  it("marks the header with a blue dither from its top-right corner", () => {
+    const { container } = render(
+      <HandoffBriefCard brief={brief} handoffAt="2026-12-14T06:58:00.000Z" />,
+    );
+
+    const header = container.querySelector("header")!;
+    expect(header.className).toContain("isolate");
+    const dither = header.querySelector('[aria-hidden="true"]')!;
+    expect(dither.className).toContain("text-ui-fg-interactive");
+    expect(dither.querySelector("ellipse")?.getAttribute("rx")).toBe("200");
+  });
 });

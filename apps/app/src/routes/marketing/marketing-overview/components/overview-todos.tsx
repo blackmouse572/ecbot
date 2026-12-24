@@ -107,10 +107,25 @@ export const OverviewTodos: FC<OverviewTodosProps> = ({
       <div
         key={todo.key}
         data-testid={`todo-${todo.key}`}
-        className={clx(CELL, "relative flex flex-col gap-y-1 overflow-hidden")}
+        className={clx(CELL, "relative isolate flex flex-col gap-y-1")}
       >
         {tone !== "grey" && (
-          <Dither tone={tone} origin="bottom-right" width={160} height={48} />
+          <>
+            <Dither
+              tone={tone}
+              cy="100%"
+              rx={190}
+              ry={78}
+              className="max-sm:hidden"
+            />
+            <Dither
+              tone={tone}
+              cy="100%"
+              rx={120}
+              ry={46}
+              className="sm:hidden"
+            />
+          </>
         )}
         <div className="flex items-center justify-between gap-x-3">
           {stageLink(stage, "plus")}
@@ -154,13 +169,15 @@ export const OverviewTodos: FC<OverviewTodosProps> = ({
 
   return (
     <Container className="overflow-hidden p-0">
-      <div className="relative flex items-center gap-x-2 px-6 py-4 max-sm:px-4">
+      <div className="relative isolate flex items-center gap-x-2 px-6 py-4 max-sm:px-4">
         <Dither
-          tone="purple"
-          width={360}
-          height={56}
+          tone="green"
+          cx="62%"
+          rx={300}
+          ry={56}
           className="max-sm:hidden"
         />
+        <Dither tone="purple" rx={320} ry={56} className="max-sm:hidden" />
         <Heading level="h2">{t("marketing.overview.todos.title")}</Heading>
         {total > 0 && (
           <Badge size="2xsmall" color="grey" className="tabular-nums">

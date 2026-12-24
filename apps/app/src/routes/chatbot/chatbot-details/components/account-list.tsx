@@ -94,10 +94,8 @@ const LinkedAccountRow = ({
   // with the dither in the corner below the line (Doop 02f).
   if (isPhone) {
     return (
-      <li className="group relative flex items-start gap-x-3 overflow-hidden px-4 py-3">
-        {failing && (
-          <Dither tone="orange" origin="bottom-right" width={120} height={48} />
-        )}
+      <li className="group relative isolate flex items-start gap-x-3 px-4 py-3">
+        {failing && <Dither tone="orange" cy="100%" rx={170} ry={36} />}
         <PlatformIcon size={24} type={account.type} className="shrink-0" />
         <div className="flex min-w-0 flex-1 flex-col items-start gap-y-1">
           <div className="flex w-full items-center justify-between gap-x-2">
@@ -117,7 +115,8 @@ const LinkedAccountRow = ({
   }
 
   return (
-    <li className="group relative flex items-center gap-x-3 overflow-hidden px-6 py-3">
+    <li className="group relative isolate flex items-center gap-x-3 px-6 py-3">
+      {failing && <Dither tone="orange" cx="61%" cy="50%" rx={72} ry={40} />}
       <PlatformIcon size={24} type={account.type} className="shrink-0" />
       <div className="flex min-w-0 flex-col items-start gap-y-1">
         <Text size="small" className="max-w-full truncate">
@@ -125,14 +124,8 @@ const LinkedAccountRow = ({
         </Text>
         {failingLine}
       </div>
-      {/* The space between the name and the controls: the dither lives here,
-          away from any text. */}
-      <div className="relative min-w-0 flex-1 self-stretch">
-        {failing && (
-          <Dither tone="orange" origin="right" width={140} height={48} />
-        )}
-      </div>
-      <div className="relative flex shrink-0 items-center gap-x-2">
+      <div className="min-w-0 flex-1" />
+      <div className="flex shrink-0 items-center gap-x-2">
         {fixButton}
         {status}
         {unlinkButton}

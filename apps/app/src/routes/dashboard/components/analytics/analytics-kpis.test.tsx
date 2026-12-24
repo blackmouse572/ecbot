@@ -45,17 +45,13 @@ describe("AnalyticsKpis", () => {
     expect(document.querySelectorAll("[data-rate-card]")).toHaveLength(3);
   });
 
-  it("dithers the whole space right of the text, top to bottom", () => {
-    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
-      width: 150,
-    } as DOMRect);
+  it("dithers in from the middle of the right edge, as the design", () => {
     render(<AnalyticsKpis data={data} tabs={["bot"]} isLoading={false} />);
-    const dither = document.querySelector(
-      "[data-rate-card] svg:not([data-rate-ring])",
-    );
-    expect(dither?.getAttribute("width")).toBe("150");
-    // Twice the card's height, centred, so the dots run past both edges.
-    expect(dither?.getAttribute("height")).toBe("140");
+    const dither = document.querySelector("[data-rate-card] ellipse");
+    // Doop 01a: centre at 100%, 50%, reaching 130px in and 60px up and down.
+    expect(
+      ["cx", "cy", "rx", "ry"].map((a) => dither?.getAttribute(a)),
+    ).toEqual(["100%", "50%", "130", "60"]);
   });
 
   it("renders nothing when no tab is allowed", () => {
