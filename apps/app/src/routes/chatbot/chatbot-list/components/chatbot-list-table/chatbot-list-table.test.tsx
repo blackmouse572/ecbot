@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import "@/i18n";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -35,8 +35,11 @@ vi.mock("@/hooks/api", () => ({
   useBatchDeleteChatbots: () => ({ mutateAsync: vi.fn() }),
   useBatchToggleChatbotActive: () => ({ mutateAsync: vi.fn() }),
   useDeleteChatbot: () => ({ mutateAsync: vi.fn() }),
+  useToggleChatbotActivate: () => ({ mutate: vi.fn(), isPending: false }),
   useAccounts: () => ({ accounts: [], count: 0, isLoading: false }),
 }));
+
+vi.mock("@/modules/sound", () => ({ useUISound: () => vi.fn() }));
 
 vi.mock("@/hooks/api/workspace-analytics", () => ({
   useWorkspaceAnalytics: () => ({ data: {} }),
@@ -77,35 +80,28 @@ describe("ChatbotListTable", () => {
     );
   });
 
-  it("renders a select checkbox in the header and in every row", () => {
-    render(
-      <MemoryRouter initialEntries={["/acme/chatbot"]}>
-        <Routes>
-          <Route
-            path="/:workspaceSlug/chatbot"
-            element={<ChatbotListTable />}
-          />
-        </Routes>
-      </MemoryRouter>,
-    );
+  it("shows the agents as cards, counted beside the title", () => {
+    renderTable();
 
-    expect(screen.getByText("Alpha")).toBeDefined();
-
-    const checkboxes = screen.queryAllByRole("checkbox");
-    expect(checkboxes.length).toBe(chatbots.length + 1);
+    expect(screen.getAllByRole("article")).toHaveLength(chatbots.length);
+    expect(screen.getByText("4 agents")).toBeInTheDocument();
   });
 
-  it("renders rows for a new business type and an unknown type", () => {
-    render(
-      <MemoryRouter initialEntries={["/acme/chatbot"]}>
-        <Routes>
-          <Route
-            path="/:workspaceSlug/chatbot"
-            element={<ChatbotListTable />}
-          />
-        </Routes>
-      </MemoryRouter>,
+  it("shows checkboxes only once Select is on", () => {
+    renderTable();
+    expect(screen.queryAllByRole("checkbox")).toHaveLength(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "Select" }));
+
+    expect(screen.getAllByRole("checkbox")).toHaveLength(chatbots.length);
+    expect(screen.getByRole("button", { name: "Select" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
     );
+  });
+
+  it("renders cards for a new business type and an unknown type", () => {
+    renderTable();
 
     expect(screen.getByText("Gamma")).toBeDefined();
     expect(screen.getByText("Delta")).toBeDefined();

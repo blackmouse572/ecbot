@@ -111,7 +111,7 @@ Dark is the `.dark` class on `<html>`, set by `ThemeProvider` (`@custom-variant 
 - `txt-compact-*` (20px line) is for single-line UI: cells, buttons, labels. `txt-*` (taller line) is for anything that wraps: descriptions, help text, chat bubbles.
 - Weights stop at 500 (`-plus`). No bold body text, no italic emphasis (diacritics suffer).
 - Numbers that line up (stats, quotas, prices in tables) take `tabular-nums`.
-- Hôm nay's big numbers (`text-3xl` for today's numbers, `text-2xl` for a task count) are the one place set larger than `h1-core`. Use `SubtleNumber` so a changed digit slides instead of jumping.
+- Hôm nay's big numbers (`text-3xl` for today's numbers, `text-2xl` for a task count) and an agent card's conversations this week (`text-2xl`) are the only places set larger than `h1-core`. Use `SubtleNumber` so a changed digit slides instead of jumping.
 
 | Class                       | Size / line | Weight    | Use                                                   |
 | --------------------------- | ----------- | --------- | ----------------------------------------------------- |
@@ -221,6 +221,7 @@ Every list page has the same shell:
 - At most six columns at 1440px. Hide a column that is empty or the same on every row. Long text truncates with a tooltip.
 - Row actions sit in a ⋯ `ActionMenu` in the last column, on every row.
 - No pagination bar when there is one page.
+- A short list of things with a face and a state (Agent, Kênh) may be a card grid (`DataTableGrid`) instead of rows. The header card keeps the title, filters, search and sort; the cards sit on the page ground, each with its own link, ⋯ menu and switch. Checkboxes show only after "Chọn nhiều" (`DataTableSelectToggle`).
 
 ### Dates and times
 

@@ -7,6 +7,7 @@ import {
 import { memo } from "react";
 import { DataTableQuery, type DataTableQueryProps } from "./data-table-query";
 import { DataTableRoot, type DataTableRootProps } from "./data-table-root";
+import { hasListQuery } from "./has-list-query";
 
 interface DataTableProps<TData>
   extends
@@ -61,17 +62,7 @@ export const _DataTable = <TData,>({
     );
   }
 
-  // Pagination and sorting are not filters: a leftover `?page=2` on an empty
-  // list must still show the "create your first" state, not "no results".
-  const noQuery = Object.entries(queryObject).every(
-    ([key, value]) =>
-      key === "page" ||
-      key === "perPage" ||
-      key === "order" ||
-      key === "orderBy" ||
-      key === "orderDirection" ||
-      !value,
-  );
+  const noQuery = !hasListQuery(queryObject);
   const noResults = !isLoading && count === 0 && !noQuery;
   const noRecords = !isLoading && count === 0 && noQuery;
 

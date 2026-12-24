@@ -1712,10 +1712,6 @@
           "inactive": "Inactive",
           "archived": "Archived"
         },
-        "channels": "Channels",
-        "conversations7d": "Conversations (7 days)",
-        "accountCount_one": "{{count}} account",
-        "accountCount_other": "{{count}} accounts",
         "connectChannel": "Connect a channel to enable this agent"
       },
       "filters": {
@@ -1740,7 +1736,17 @@
           "label": "Search",
           "placeholder": "Search by name or added by..."
         }
-      }
+      },
+      "card": {
+        "conversations_one": "conversation in 7 days",
+        "conversations_other": "conversations in 7 days",
+        "moreChannels": "+ {{count}} more",
+        "updatedAt": "Updated {{date}}",
+        "createdAt": "Created {{date}}",
+        "select": "Select {{name}}"
+      },
+      "count_one": "{{count}} agent",
+      "count_other": "{{count}} agents"
     },
     "rag": {
       "title": "Knowledge Base",
@@ -2441,7 +2447,8 @@
     "changeVsLastWeek": "{{value}} vs last week",
     "changeVsPrevious": "{{value}} vs previous period",
     "on": "On",
-    "off": "Off"
+    "off": "Off",
+    "selectMany": "Select"
   },
   "fields": {
     "name": "Name",

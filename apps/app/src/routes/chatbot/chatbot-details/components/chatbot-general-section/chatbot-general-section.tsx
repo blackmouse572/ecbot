@@ -1,15 +1,12 @@
-import {
-  useToggleChatbotActivate,
-  type ChatbotGetDetailResponseDto,
-} from "@/hooks/api";
+import type { ChatbotGetDetailResponseDto } from "@/hooks/api";
 import { useDate } from "@/hooks/use-date";
 import { ChatbotActions } from "@/routes/chatbot/chatbot-list/components/chatbot-list-table/chatbot-actions";
 import { ChatbotNameCell } from "@/routes/chatbot/chatbot-list/components/chatbot-list-table/chatbot-name-cell";
 import { ChatbotTypeCell } from "@/routes/chatbot/chatbot-list/components/chatbot-list-table/chatbot-type-cell";
-import { useUISound } from "@/modules/sound";
-import { Container, Label, Switch, Text } from "@medusajs/ui";
+import { Container, Text } from "@medusajs/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { ChatbotActiveSwitch } from "../../../components/chatbot-active-switch";
 import { ChatbotSectionEditButton } from "../chatbot-section-edit-button";
 
 type ChatbotGeneralSectionProps = {
@@ -25,12 +22,6 @@ export const ChatbotGeneralSection = ({
 }: ChatbotGeneralSectionProps) => {
   const { t } = useTranslation();
   const { getFullDate } = useDate();
-  const toggle = useToggleChatbotActivate();
-  const playSound = useUISound();
-  // Only an active agent runs; an archived one is not running either, so the
-  // switch reads OFF for it instead of ON (#AGT-C15).
-  const isOn = item.status === "active";
-  const switchId = `chatbot-active-${item.id}`;
 
   return (
     <Container className="divide-y p-0">
@@ -60,26 +51,9 @@ export const ChatbotGeneralSection = ({
           </Text>
         </div>
         <div className="flex shrink-0 items-center gap-x-2">
-          {/* Labelled so the switch says what it turns on (DESIGN.md S9). */}
-          <Switch
-            id={switchId}
-            checked={isOn}
-            disabled={toggle.isPending}
-            onCheckedChange={() =>
-              toggle.mutate(
-                { id: item.id, active: !isOn },
-                { onSuccess: () => !isOn && playSound("toggle-on") },
-              )
-            }
-          />
-          {/* Says the state the switch is in, so an off agent never reads as active. */}
-          <Label htmlFor={switchId} size="small" className="mr-2">
-            {t(
-              isOn
-                ? "chatbot.list.columns.statusOptions.active"
-                : "chatbot.list.columns.statusOptions.inactive",
-            )}
-          </Label>
+          <div className="mr-2">
+            <ChatbotActiveSwitch item={item} />
+          </div>
           <ChatbotSectionEditButton to="edit" />
           <ChatbotActions item={item} showEdit={false} />
         </div>

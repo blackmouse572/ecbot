@@ -1,4 +1,5 @@
 import type { Filter } from "..";
+import type { ReactNode } from "react";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { PHONE_QUERY } from "../constants";
 import { DataTableFilter } from "../data-table-filter";
@@ -16,6 +17,8 @@ export interface DataTableQueryProps<TData> {
   orderBy?: DataTableOrderByKey<TData>[];
   filters?: Filter[];
   prefix?: string;
+  /** Buttons that act on the list itself ("Chọn nhiều"), before the search. */
+  actions?: ReactNode;
 }
 
 export const DataTableQuery = <TData,>({
@@ -23,13 +26,14 @@ export const DataTableQuery = <TData,>({
   orderBy,
   filters,
   prefix,
+  actions,
 }: DataTableQueryProps<TData>) => {
   // On a phone the filter is an icon next to the search box.
   const isPhone = useMediaQuery(PHONE_QUERY);
 
   if (isPhone) {
     return (
-      (search || orderBy || filters || prefix) && (
+      (search || orderBy || filters || prefix || actions) && (
         <div className="flex items-center gap-x-2 px-4 py-3">
           {search && (
             <div className="min-w-0 flex-1 [&_input]:w-full">
@@ -43,13 +47,14 @@ export const DataTableQuery = <TData,>({
             <DataTableFilter filters={filters} prefix={prefix} iconTrigger />
           )}
           {orderBy && <DataTableOrderBy keys={orderBy} prefix={prefix} />}
+          {actions}
         </div>
       )
     );
   }
 
   return (
-    (search || orderBy || filters || prefix) && (
+    (search || orderBy || filters || prefix || actions) && (
       <div className="flex flex-wrap items-start justify-between gap-4 px-6 py-4">
         <div className="min-w-0 sm:w-full sm:max-w-[60%]">
           {filters && filters.length > 0 && (
@@ -57,6 +62,7 @@ export const DataTableQuery = <TData,>({
           )}
         </div>
         <div className="flex shrink-0 items-center gap-x-2">
+          {actions}
           {search && (
             <DataTableSearch
               prefix={prefix}

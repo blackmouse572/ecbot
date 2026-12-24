@@ -1,34 +1,47 @@
 import { IconRobot } from "@tabler/icons-react";
-import { createSelectColumn } from "@/components/table/columns";
-import { _DataTable } from "@/components/table/data-table";
+import { DataTableQuery } from "@/components/table/data-table/data-table-query";
+import { DataTableGrid } from "@/components/table/data-table/data-table-grid";
+import { DataTableSelectToggle } from "@/components/table/data-table/data-table-select-toggle";
+import { hasListQuery } from "@/components/table/data-table/has-list-query";
 import {
   useBatchDeleteChatbots,
   useBatchToggleChatbotActive,
   useChatbots,
-  type ChatbotListResponseDto,
 } from "@/hooks/api";
 import { useBatchResultToast } from "@/hooks/use-batch-result-toast";
 import { useDataTable } from "@/hooks/use-data-table";
 import { PlusMini } from "@medusajs/icons";
-import { Button, Container, Heading, usePrompt } from "@medusajs/ui";
 import {
-  createColumnHelper,
-  type RowSelectionState,
-} from "@tanstack/react-table";
+  Button,
+  Container,
+  Heading,
+  Skeleton,
+  Text,
+  usePrompt,
+} from "@medusajs/ui";
+import { NoRecords } from "@repo/ui/common-components";
+import type { RowSelectionState } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FeatureArt } from "@/components/guide";
-import { Link, Outlet, useLoaderData } from "react-router-dom";
+import { Link, useLoaderData } from "react-router-dom";
 import { CHATBOT_CONSTANTS } from "../../../constants";
 import { chatbotLoader } from "../../loader";
-import { ChatbotActions } from "./chatbot-actions";
+import { ChatbotCard } from "../chatbot-card";
 import {
   useChatbotConversationCounts,
-  useChatbotTableColumns,
   useChatbotTableFilters,
   useChatbotTableQuery,
 } from "./hooks";
 
+/** The grid needs rows, not cells: every card draws its own agent. */
+const NO_COLUMNS: never[] = [];
+
+/**
+ * The agent list: a header card with the search and filters, then one card
+ * per agent on the page ground (Doop 02a). Picking several for the bulk bar
+ * starts from "Chọn nhiều", so the cards don't carry checkboxes by default.
+ */
 export const ChatbotListTable = () => {
   const { t } = useTranslation();
 
@@ -42,13 +55,14 @@ export const ChatbotListTable = () => {
     { ...searchParams },
     { initialData },
   );
-  const columns = useColumns();
+  const conversations = useChatbotConversationCounts();
 
+  const [selecting, setSelecting] = useState(false);
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
   const { table } = useDataTable({
     data: chatbots ?? [],
-    columns: columns as A,
+    columns: NO_COLUMNS,
     count,
     enablePagination: true,
     pageSize: CHATBOT_CONSTANTS.PAGE_SIZE,
@@ -63,11 +77,26 @@ export const ChatbotListTable = () => {
     throw error;
   }
 
+  const filtered = hasListQuery(raw);
+  const noRecords = !isLoading && count === 0 && !filtered;
+
+  const toggleSelecting = (on: boolean) => {
+    setSelecting(on);
+    if (!on) setRowSelection({});
+  };
+
   return (
-    <Container className="divide-y p-0">
-      <div className="flex items-center justify-between px-6 py-4">
-        <Heading level="h2">{t("chatbot.title")}</Heading>
-        <div className="flex items-center justify-center gap-x-2">
+    <>
+      <Container className="divide-y p-0">
+        <div className="flex items-center justify-between px-6 py-4">
+          <div className="flex min-w-0 items-baseline gap-x-2">
+            <Heading level="h2">{t("chatbot.title")}</Heading>
+            {count > 0 && (
+              <Text size="small" className="text-ui-fg-muted">
+                {t("chatbot.list.count", { count })}
+              </Text>
+            )}
+          </div>
           <Button size="small" variant="secondary" asChild>
             <Link to="create">
               <PlusMini />
@@ -75,34 +104,65 @@ export const ChatbotListTable = () => {
             </Link>
           </Button>
         </div>
-      </div>
-      <_DataTable
-        table={table}
-        commands={commands}
-        filters={facets}
-        columns={columns as A}
-        count={count}
-        pageSize={CHATBOT_CONSTANTS.PAGE_SIZE}
-        search
-        pagination
-        isLoading={isLoading}
-        queryObject={raw}
-        navigateTo={(row) => `${row.original.id}`}
-        orderBy={[
-          { key: "name", label: t("fields.name") },
-          { key: "type", label: t("fields.type") },
-          { key: "status", label: t("fields.status") },
-          { key: "updatedAt", label: t("fields.updatedAt") },
-        ]}
-        noRecords={{
-          title: t("chatbot.list.noRecordsTitle"),
-          message: t("chatbot.list.noRecordsMessage"),
-          action: { to: "create", label: t("chatbot.list.createFirst") },
-          illustration: <FeatureArt feature="chatbot" icon={<IconRobot />} />,
-        }}
-      />
-      <Outlet />
-    </Container>
+        {noRecords ? (
+          <NoRecords
+            title={t("chatbot.list.noRecordsTitle")}
+            message={t("chatbot.list.noRecordsMessage")}
+            action={{ to: "create", label: t("chatbot.list.createFirst") }}
+            illustration={<FeatureArt feature="chatbot" icon={<IconRobot />} />}
+          />
+        ) : (
+          <DataTableQuery
+            search
+            filters={facets}
+            orderBy={[
+              { key: "name", label: t("fields.name") },
+              { key: "type", label: t("fields.type") },
+              { key: "status", label: t("fields.status") },
+              { key: "updatedAt", label: t("fields.updatedAt") },
+            ]}
+            actions={
+              count > 0 && (
+                <DataTableSelectToggle
+                  pressed={selecting}
+                  onPressedChange={toggleSelecting}
+                />
+              )
+            }
+          />
+        )}
+      </Container>
+      {isLoading ? (
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 3 }, (_, i) => (
+            <Skeleton key={i} className="h-56 rounded-lg" />
+          ))}
+        </div>
+      ) : (
+        !noRecords && (
+          <DataTableGrid
+            table={table}
+            count={count}
+            pageSize={CHATBOT_CONSTANTS.PAGE_SIZE}
+            noResults={count === 0}
+            commands={commands}
+            renderCard={(row) => (
+              <ChatbotCard
+                item={row.original}
+                // Undefined until the analytics load; an agent missing from
+                // them had no conversations this week.
+                conversations={
+                  conversations && (conversations.get(row.original.id) ?? 0)
+                }
+                selecting={selecting}
+                selected={row.getIsSelected()}
+                onSelectedChange={row.toggleSelected}
+              />
+            )}
+          />
+        )
+      )}
+    </>
   );
 };
 
@@ -164,25 +224,4 @@ const useCommands = () => {
     ],
     [t, prompt, notifyBatchResult, batchDelete, batchToggleActive],
   );
-};
-
-const columnHelper = createColumnHelper<ChatbotListResponseDto>();
-const useColumns = () => {
-  const base = useChatbotTableColumns(useChatbotConversationCounts());
-
-  const columns = useMemo(
-    () => [
-      createSelectColumn<ChatbotListResponseDto>(),
-      ...base,
-      columnHelper.display({
-        id: "actions",
-        cell: ({ row }) => {
-          return <ChatbotActions item={row.original} />;
-        },
-      }),
-    ],
-    [base],
-  );
-
-  return columns;
 };
