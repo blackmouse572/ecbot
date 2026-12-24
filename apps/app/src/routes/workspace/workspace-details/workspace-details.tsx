@@ -5,6 +5,8 @@ import {
 } from "@/hooks/api/workspace";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { Dither } from "@/components/common/dither/dither";
+import { PHONE_QUERY } from "@/components/table/data-table/constants";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { useDate } from "@/hooks/use-date";
 import { ROUTES } from "@/routes/constants";
 import { PencilSquare, Trash } from "@medusajs/icons";
@@ -14,6 +16,7 @@ import {
   Button,
   Container,
   Heading,
+  IconButton,
   Text,
   toast,
   usePrompt,
@@ -34,6 +37,7 @@ export const WorkspaceDetails = () => {
   const dialog = usePrompt();
   const deleteWorkspace = useDeleteWorkspace();
   const { getFullDate } = useDate();
+  const isPhone = useMediaQuery(PHONE_QUERY);
 
   const handleDelete = async () => {
     if (!workspace) return;
@@ -62,6 +66,8 @@ export const WorkspaceDetails = () => {
     }
   };
 
+  const editTo = `/${workspaceSlug}/${ROUTES.Settings}/${ROUTES.Workspace}/edit`;
+
   if (isLoading) {
     return <SingleColumnPageSkeleton sections={3} />;
   }
@@ -80,8 +86,8 @@ export const WorkspaceDetails = () => {
 
   return (
     <SingleColumnPage hasOutlet>
-      <Container className="relative isolate flex flex-wrap items-center justify-between gap-4 p-6">
-        <Dither tone="blue" rx={420} ry={130} />
+      <Container className="relative isolate flex flex-wrap items-center justify-between gap-4 p-6 max-sm:flex-nowrap max-sm:items-start max-sm:p-4">
+        <Dither tone="blue" rx={isPhone ? 96 : 420} ry={isPhone ? 48 : 130} />
         <div className="flex min-w-0 items-center gap-x-4">
           <Avatar
             src={workspace.avatar}
@@ -103,14 +109,20 @@ export const WorkspaceDetails = () => {
           </div>
         </div>
 
-        <Button asChild variant="secondary" size="small">
-          <Link
-            to={`/${workspaceSlug}/${ROUTES.Settings}/${ROUTES.Workspace}/edit`}
-          >
-            <PencilSquare className="h-4 w-4" />
-            {t("actions.edit")}
-          </Link>
-        </Button>
+        {isPhone ? (
+          <IconButton asChild size="small" className="shrink-0">
+            <Link to={editTo} aria-label={t("actions.edit")}>
+              <PencilSquare />
+            </Link>
+          </IconButton>
+        ) : (
+          <Button asChild variant="secondary" size="small">
+            <Link to={editTo}>
+              <PencilSquare className="h-4 w-4" />
+              {t("actions.edit")}
+            </Link>
+          </Button>
+        )}
       </Container>
 
       <OrderSettingsCard workspace={workspaceSlug} />

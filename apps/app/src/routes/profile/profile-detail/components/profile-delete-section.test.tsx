@@ -35,4 +35,21 @@ describe("ProfileDeleteSection", () => {
       }),
     );
   });
+
+  // 10i: a long danger button wraps on a phone, so it says just "Xóa".
+  it("uses a short Xóa on a phone and still asks first", () => {
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn(() => ({
+        matches: true,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+    render(<ProfileDeleteSection user={{ email: "a@b.c" } as never} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "actions.delete" }));
+    expect(prompt).toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
 });
