@@ -137,6 +137,7 @@ describe('RequestService', () => {
                     id: 'u1',
                     name: 'Alice',
                     email: 'alice@mail.com',
+                    avatar: 'https://cdn.example/alice.png',
                     password: 'hashed',
                 },
             } as unknown as RequestEntity;
@@ -152,6 +153,7 @@ describe('RequestService', () => {
                     id: 'u1',
                     name: 'Alice',
                     email: 'alice@mail.com',
+                    avatar: 'https://cdn.example/alice.png',
                 },
             });
             expect((dto as any).payload).toBeUndefined();

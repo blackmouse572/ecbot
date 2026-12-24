@@ -9543,6 +9543,7 @@ export type RequestUserResponseDto = {
     id: string;
     name: string;
     email: string;
+    avatar?: string;
 };
 
 export type RequestListResponseDto = {
