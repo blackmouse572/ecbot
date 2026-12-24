@@ -44,12 +44,12 @@ Mỗi ứng dụng trong repo đọc cấu hình từ tệp `.env` riêng: `apps
 
 ## Ứng dụng web (apps/app/.env)
 
-| Biến                                                                                              | Mục đích                                                                                                                      |
-| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `VITE_API_URL`                                                                                    | Origin của API, ví dụ `http://localhost:8080`.                                                                                |
-| `VITE_API_KEY`, `VITE_API_KEY_SECRET`                                                             | Cặp khóa API ứng dụng gửi kèm mọi yêu cầu.                                                                                    |
-| `VITE_TURNSTILE_SITE_KEY`                                                                         | Tiện ích chống bot.                                                                                                           |
-| `VITE_FACEBOOK_*`, `VITE_INSTAGRAM_*`, `VITE_THREADS_*`, `VITE_WHATSAPP_CONFIG_ID`, `VITE_ZALO_*` | Cửa sổ đăng nhập khi kết nối kênh. Instagram và Threads chỉ hiện khi đã đặt `VITE_INSTAGRAM_APP_ID` và `VITE_THREADS_APP_ID`. |
+| Biến                                                                                              | Mục đích                                                                                                                                                          |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_API_URL`                                                                                    | Origin của API, ví dụ `http://localhost:8080`.                                                                                                                    |
+| `VITE_API_KEY`, `VITE_API_KEY_SECRET`                                                             | Cặp khóa API ứng dụng gửi kèm mọi yêu cầu.                                                                                                                        |
+| `VITE_TURNSTILE_SITE_KEY`                                                                         | Tiện ích chống bot.                                                                                                                                               |
+| `VITE_FACEBOOK_*`, `VITE_INSTAGRAM_*`, `VITE_THREADS_*`, `VITE_WHATSAPP_CONFIG_ID`, `VITE_ZALO_*` | Cửa sổ đăng nhập khi kết nối kênh. Instagram và Threads có nhãn Sắp có và chưa kết nối được cho tới khi bạn đặt `VITE_INSTAGRAM_APP_ID` và `VITE_THREADS_APP_ID`. |
 
 ## Dịch vụ AI (apps/ai/.env)
 
