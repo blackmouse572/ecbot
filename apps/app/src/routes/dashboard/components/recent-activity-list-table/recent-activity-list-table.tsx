@@ -42,7 +42,8 @@ export const RecentActivityListTable = () => {
           orientation="vertical"
           className="absolute top-2 left-8 z-0 "
         />
-        <div className="space-y-8 relative max-h-[400px] overflow-y-auto">
+        {/* -m/p: room for the avatars' rings inside the scroller. */}
+        <div className="relative -m-0.5 max-h-[400px] space-y-8 overflow-y-auto p-0.5">
           {activities?.map((item) => renderItemDynamic(item))}
         </div>
       </div>

@@ -24,7 +24,10 @@ export const WorkspaceNotFound: FC<WorkspaceNotFoundProps> = ({
   const own = workspaces.find((w) => w.slug === slug);
 
   return (
-    <div className="bg-ui-bg-subtle flex min-h-dvh items-center justify-center p-6">
+    <div
+      data-page-error="notFound"
+      className="bg-ui-bg-subtle flex min-h-dvh items-center justify-center p-6"
+    >
       <div className="flex max-w-md flex-col items-center gap-y-4 text-center">
         <div className="bg-ui-bg-component text-ui-fg-subtle flex size-12 items-center justify-center rounded-full">
           <ExclamationCircle />

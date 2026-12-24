@@ -45,7 +45,8 @@ export const SidebarCollapsibleSection = ({
       {/* Height is driven by Base UI's --collapsible-panel-height; a transition
           (not keyframes) keeps a fast re-toggle interruptible. */}
       <Collapsible.Panel className="h-[var(--collapsible-panel-height)] overflow-hidden transition-[height] duration-200 ease-out data-[ending-style]:h-0 data-[starting-style]:h-0 motion-reduce:transition-none">
-        <div className="pt-0.5">{children}</div>
+        {/* Room for the first and last link's ring inside the clip. */}
+        <div className="py-0.5">{children}</div>
       </Collapsible.Panel>
     </Collapsible.Root>
   );

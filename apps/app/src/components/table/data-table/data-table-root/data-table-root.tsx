@@ -133,9 +133,12 @@ export const DataTableRoot = <TData,>({
 
   return (
     <div
-      className={clx("flex w-full flex-col overflow-hidden", {
-        "flex flex-1 flex-col": layout === "fill",
-      })}
+      className={clx(
+        "flex w-full flex-col overflow-hidden rounded-b-[inherit]",
+        {
+          "flex flex-1 flex-col": layout === "fill",
+        },
+      )}
     >
       <div
         ref={scrollableRef}

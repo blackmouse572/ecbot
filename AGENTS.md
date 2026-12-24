@@ -37,6 +37,7 @@ Run from the repo root. The full list lives in the root `package.json` scripts.
 | `pnpm test:api`                                                | API unit tests (Jest)                                       |
 | `pnpm check-types`                                             | Typecheck all workspaces                                    |
 | `pnpm e2e` / `pnpm e2e:smoke`                                  | Playwright end-to-end tests (full / smoke)                  |
+| `pnpm e2e:edges`                                               | Find cut borders and rings on the main pages (DESIGN.md §5) |
 | `pnpm db:migrate:create\|up\|down`                             | MikroORM migrations (api)                                   |
 | `pnpm db:seed`                                                 | Seed the database                                           |
 | `pnpm generate:client`                                         | Regenerate `@repo/client` after any API DTO or route change |
