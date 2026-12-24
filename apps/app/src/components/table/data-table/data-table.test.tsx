@@ -4,10 +4,16 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("react-i18next", () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, options?: Record<string, unknown>) =>
+      options ? `${key} ${JSON.stringify(options)}` : key,
+    i18n: { language: "vi" },
+  }),
 }));
 
+import { useDataTable } from "@/hooks/use-data-table";
 import { _DataTable } from "./data-table";
+import { DataTableQuery } from "./data-table-query";
 
 const EmptyTable = ({
   queryObject,
@@ -112,5 +118,77 @@ describe("_DataTable on a phone", () => {
 
     expect(screen.getByRole("table")).toBeInTheDocument();
     expect(screen.queryByText("card Lan")).toBeNull();
+  });
+});
+
+const PagedTable = ({ count }: { count: number }) => {
+  const rows = Array.from({ length: Math.min(count, 10) }, (_, index) => ({
+    id: String(index),
+    name: `Khách ${index}`,
+  }));
+  const columns = [
+    {
+      id: "name",
+      header: "Name",
+      cell: ({ row }: { row: { original: Row } }) => row.original.name,
+    },
+  ];
+  const { table } = useDataTable({
+    data: rows,
+    columns,
+    count,
+    enablePagination: true,
+    pageSize: 10,
+    getRowId: (row) => row.id,
+  });
+
+  return (
+    <_DataTable
+      table={table}
+      columns={columns}
+      count={count}
+      pageSize={10}
+      pagination
+    />
+  );
+};
+
+describe("_DataTable pager", () => {
+  beforeAll(() => {
+    Element.prototype.scroll = vi.fn();
+    window.matchMedia = vi.fn().mockReturnValue({
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }) as never;
+  });
+
+  it("has no pager when every row fits on one page", () => {
+    render(<PagedTable count={4} />, { wrapper: MemoryRouter });
+
+    expect(screen.getByText("Khách 3")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "general.next" })).toBeNull();
+  });
+
+  it("counts the rows in words, without a dash", () => {
+    render(<PagedTable count={21} />, { wrapper: MemoryRouter });
+
+    expect(
+      screen.getByText('general.range {"from":"1","to":"10","count":"21"}'),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText('general.pageOf {"page":"1","pages":"3"}'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "general.next" })).toBeEnabled();
+  });
+});
+
+describe("DataTableQuery", () => {
+  it("draws no bar when the list has nothing to search, sort or filter", () => {
+    const { container } = render(<DataTableQuery prefix="maybe" />, {
+      wrapper: MemoryRouter,
+    });
+
+    expect(container).toBeEmptyDOMElement();
   });
 });

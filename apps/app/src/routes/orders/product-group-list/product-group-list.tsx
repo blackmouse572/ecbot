@@ -1,13 +1,16 @@
 import { _DataTable } from "@/components/table/data-table";
+import { PHONE_QUERY } from "@/components/table/data-table/constants";
 import {
   useProductGroups,
   type ProductGroupGetResponseDto,
 } from "@/hooks/api/product-groups";
 import { useDataTable } from "@/hooks/use-data-table";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { useUndoableDelete } from "@/hooks/use-undoable-delete";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
-import { ArrowUpTray, InformationCircleSolid, PlusMini } from "@medusajs/icons";
+import { ArrowUpTray, PlusMini } from "@medusajs/icons";
 import { Button, Container, Heading, Text } from "@medusajs/ui";
+import { ActionMenu } from "@repo/ui/common-components";
 import { useQueryParams } from "@repo/ui/hooks";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useMemo } from "react";
@@ -16,6 +19,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Outlet } from "react-router-dom";
 import { ORDER_CONSTANTS, PRODUCT_GROUP_QUERY_PARAMS } from "../constants";
 import { CycleCell } from "./cycle-cell";
+import { ProductGroupCard } from "./product-group-card";
 import { ProductGroupRowActions } from "./product-group-row-actions";
 
 const columnHelper = createColumnHelper<ProductGroupGetResponseDto>();
@@ -44,7 +48,8 @@ export const ProductGroupList = () => {
     withStats: true,
   });
 
-  const columns = useColumns();
+  const { columns, number } = useColumns();
+  const isPhone = useMediaQuery(PHONE_QUERY);
 
   const { table } = useDataTable({
     data: visible(allGroups),
@@ -73,18 +78,36 @@ export const ProductGroupList = () => {
             </Text>
           </div>
           <div className="flex items-center gap-x-2">
-            <Button size="small" variant="secondary" asChild>
-              <Link to="import">
-                <ArrowUpTray />
-                {t("orders.import.open")}
-              </Link>
-            </Button>
+            {!isPhone && (
+              <Button size="small" variant="secondary" asChild>
+                <Link to="import">
+                  <ArrowUpTray />
+                  {t("orders.import.open")}
+                </Link>
+              </Button>
+            )}
             <Button size="small" asChild>
               <Link to="create">
                 <PlusMini />
                 {t("orders.groups.create")}
               </Link>
             </Button>
+            {/* On a phone the second action waits in ⋯. */}
+            {isPhone && (
+              <ActionMenu
+                groups={[
+                  {
+                    actions: [
+                      {
+                        icon: <ArrowUpTray />,
+                        label: t("orders.import.open"),
+                        to: "import",
+                      },
+                    ],
+                  },
+                ]}
+              />
+            )}
           </div>
         </div>
         <_DataTable
@@ -96,19 +119,15 @@ export const ProductGroupList = () => {
           pagination
           isLoading={isLoading}
           queryObject={raw}
+          renderCard={(row) => (
+            <ProductGroupCard group={row.original} number={number} />
+          )}
           noRecords={{
             title: t("orders.groups.noRecordsTitle"),
             message: t("orders.groups.noRecordsMessage"),
             action: { to: "create", label: t("orders.groups.create") },
           }}
         />
-        <Text
-          size="small"
-          className="text-ui-fg-subtle bg-ui-bg-subtle flex items-start gap-x-2 rounded-b-lg px-6 py-3"
-        >
-          <InformationCircleSolid className="text-ui-fg-muted mt-0.5 shrink-0" />
-          {t("orders.groups.howLearned")}
-        </Text>
       </Container>
       <Outlet />
     </div>
@@ -117,8 +136,12 @@ export const ProductGroupList = () => {
 
 const useColumns = () => {
   const { t, i18n } = useTranslation();
+  const number = useMemo(
+    () => new Intl.NumberFormat(i18n.language),
+    [i18n.language],
+  );
 
-  return useMemo(
+  const columns = useMemo(
     () => [
       columnHelper.display({
         id: "name",
@@ -141,7 +164,7 @@ const useColumns = () => {
         ),
         cell: ({ row }) => (
           <span className="txt-compact-small block text-right tabular-nums">
-            {(row.original.confirmedOrders ?? 0).toLocaleString(i18n.language)}
+            {number.format(row.original.confirmedOrders ?? 0)}
           </span>
         ),
       }),
@@ -154,7 +177,7 @@ const useColumns = () => {
         ),
         cell: ({ row }) => (
           <span className="txt-compact-small block text-right tabular-nums">
-            {(row.original.customers ?? 0).toLocaleString(i18n.language)}
+            {number.format(row.original.customers ?? 0)}
           </span>
         ),
       }),
@@ -163,6 +186,8 @@ const useColumns = () => {
         cell: ({ row }) => <ProductGroupRowActions group={row.original} />,
       }),
     ],
-    [t, i18n.language],
+    [t, number],
   );
+
+  return { columns, number };
 };

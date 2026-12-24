@@ -30,10 +30,12 @@ export const DataTableQuery = <TData,>({
 }: DataTableQueryProps<TData>) => {
   // On a phone the filter is an icon next to the search box.
   const isPhone = useMediaQuery(PHONE_QUERY);
+  // A prefix alone (a second list on the page) draws no empty bar.
+  const hasBar = !!(search || orderBy || filters?.length || actions);
 
   if (isPhone) {
     return (
-      (search || orderBy || filters || prefix || actions) && (
+      hasBar && (
         <div className="flex items-center gap-x-2 px-4 py-3">
           {search && (
             <div className="min-w-0 flex-1 [&_input]:w-full">
@@ -54,7 +56,7 @@ export const DataTableQuery = <TData,>({
   }
 
   return (
-    (search || orderBy || filters || prefix || actions) && (
+    hasBar && (
       <div className="flex flex-wrap items-start justify-between gap-4 px-6 py-4">
         <div className="min-w-0 sm:w-full sm:max-w-[60%]">
           {filters && filters.length > 0 && (

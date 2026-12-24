@@ -1,29 +1,69 @@
-import { Table } from "@medusajs/ui";
-import type { ComponentPropsWithoutRef } from "react";
+import { Button } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
 
-type PaginationProps = Omit<
-  ComponentPropsWithoutRef<typeof Table.Pagination>,
-  "translations"
->;
+type PaginationProps = {
+  count: number;
+  pageSize: number;
+  pageCount: number;
+  pageIndex: number;
+  canPreviousPage: boolean;
+  canNextPage: boolean;
+  previousPage: () => void;
+  nextPage: () => void;
+};
 
-/** Medusa's table pagination with the app's words. */
-export const DataTablePagination = (props: PaginationProps) => {
-  const { t } = useTranslation();
-
-  const translations = {
-    of: t("general.of"),
-    results: t("general.results"),
-    pages: t("general.pages"),
-    prev: t("general.prev"),
-    next: t("general.next"),
-  };
+/**
+ * "1 đến 20 trong 128 kết quả", the page and Trước / Tiếp. The lists show it
+ * only past one page.
+ */
+export const DataTablePagination = ({
+  count,
+  pageSize,
+  pageCount,
+  pageIndex,
+  canPreviousPage,
+  canNextPage,
+  previousPage,
+  nextPage,
+}: PaginationProps) => {
+  const { t, i18n } = useTranslation();
+  const number = (value: number) => value.toLocaleString(i18n.language);
+  const from = count === 0 ? 0 : pageIndex * pageSize + 1;
+  const to = Math.min(count, (pageIndex + 1) * pageSize);
 
   return (
-    <Table.Pagination
-      className="flex-shrink-0 [&_p]:whitespace-nowrap max-sm:flex-col max-sm:items-start max-sm:gap-y-1"
-      {...props}
-      translations={translations}
-    />
+    <div className="txt-compact-small-plus text-ui-fg-subtle flex w-full flex-shrink-0 items-center justify-between px-3 py-4 tabular-nums max-sm:flex-col max-sm:items-start max-sm:gap-y-1 [&_p]:whitespace-nowrap">
+      <p className="px-3 py-[5px]">
+        {t("general.range", {
+          from: number(from),
+          to: number(to),
+          count: number(count),
+        })}
+      </p>
+      <div className="flex items-center gap-x-2">
+        <p className="px-3 py-[5px]">
+          {t("general.pageOf", {
+            page: number(pageIndex + 1),
+            pages: number(Math.max(pageCount, 1)),
+          })}
+        </p>
+        <Button
+          type="button"
+          variant="transparent"
+          onClick={previousPage}
+          disabled={!canPreviousPage}
+        >
+          {t("general.prev")}
+        </Button>
+        <Button
+          type="button"
+          variant="transparent"
+          onClick={nextPage}
+          disabled={!canNextPage}
+        >
+          {t("general.next")}
+        </Button>
+      </div>
+    </div>
   );
 };

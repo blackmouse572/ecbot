@@ -2469,7 +2469,9 @@
     "changeVsPrevious": "{{value}} vs previous period",
     "on": "On",
     "off": "Off",
-    "selectMany": "Select"
+    "selectMany": "Select",
+    "range": "{{from}} to {{to}} of {{count}} results",
+    "pageOf": "Page {{page}} of {{pages}}"
   },
   "fields": {
     "name": "Name",
@@ -4238,7 +4240,6 @@
       "fromPairs_other": "from {{count}} repurchases",
       "needPairs_one": "{{count}} more repurchase needed",
       "needPairs_other": "{{count}} more repurchases needed",
-      "howLearned": "Ecbot learns the cycle from the days between two purchases in the same group by one customer, taking the middle value once there are 5 or more repurchases. Until then it uses the number you set. A \"Maybe bought\" purchase counts only after you confirm it.",
       "delete": {
         "deletedNamed": "Deleted product group \"{{name}}\""
       },
@@ -4250,7 +4251,7 @@
         "namePlaceholder": "For example: Sunscreen",
         "nameHint": "Products whose name contains the group name join this group when Ecbot records a purchase.",
         "days": "Repurchase cycle (days)",
-        "daysHint": "How many days a customer usually takes to run out. Ecbot uses this until it learns from purchases.",
+        "daysHint": "How many days a customer usually takes to run out. Once there are 5 or more repurchases, Ecbot learns it from the days between two purchases by the same customer. A \"Maybe bought\" purchase counts only after you confirm it.",
         "created": "Product group created",
         "saved": "Product group saved",
         "errors": {
@@ -4264,7 +4265,10 @@
         "learned": "Ecbot learned",
         "yours": "You set"
       },
-      "description": "Ecbot notes which product group a customer bought and when, to remind them to buy again on time."
+      "description": "Ecbot notes which product group a customer bought and when, to remind them to buy again on time.",
+      "card": {
+        "counts": "{{orders}} purchases · {{customers}} customers"
+      }
     },
     "import": {
       "open": "Import purchases",

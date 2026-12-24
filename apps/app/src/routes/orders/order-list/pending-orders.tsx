@@ -5,9 +5,9 @@ import { useDate } from "@/hooks/use-date";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { CustomerNameCell } from "@/routes/customers/customer-list/components/customer-list-table/components/customer-name-cell";
 import { Text } from "@medusajs/ui";
-import { createColumnHelper } from "@tanstack/react-table";
+import { createColumnHelper, type Row } from "@tanstack/react-table";
 import { useQueryParams } from "@repo/ui/hooks";
-import { useMemo, type FC } from "react";
+import { useMemo, type FC, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ConversationLink } from "../components/conversation-link";
 import { OrderAmount } from "../components/order-amount";
@@ -56,31 +56,50 @@ export const PendingOrders: FC<Props> = ({ search }) => {
 
   if (guesses.isError) throw guesses.error;
 
-  const onlyGuesses = !waiting.isLoading && !waiting.count && guesses.count > 0;
+  const size = ORDER_CONSTANTS.PAGE_SIZE;
+  const noRecords = {
+    title: t("orders.list.pendingEmptyTitle"),
+    message: t("orders.list.pendingEmptyMessage"),
+  };
+  const maybeLabel = (
+    <Text size="small" weight="plus">
+      {t("orders.pending.maybe")}
+      <span className="text-ui-fg-subtle font-normal">
+        {" "}
+        · {t("orders.pending.maybeHint")}
+      </span>
+    </Text>
+  );
+
+  // While both lists fit on one page they share one table, the guesses under
+  // a "Có thể đã mua" row, so their columns line up. Past a page, each list
+  // pages on its own.
+  if (waiting.count <= size && guesses.count <= size) {
+    return (
+      <PendingTable
+        list={{
+          orders: [...waiting.orders, ...guesses.orders],
+          count: waiting.count + guesses.count,
+          isLoading: waiting.isLoading || guesses.isLoading,
+        }}
+        search={search}
+        pageSize={size * 2}
+        renderGroupHeader={(row, previous) =>
+          isGuess(row) && !(previous && isGuess(previous)) ? maybeLabel : null
+        }
+        noRecords={noRecords}
+      />
+    );
+  }
 
   return (
     <>
-      {!onlyGuesses && (
-        <PendingTable
-          list={waiting}
-          search={search}
-          noRecords={{
-            title: t("orders.list.pendingEmptyTitle"),
-            message: t("orders.list.pendingEmptyMessage"),
-          }}
-        />
+      {waiting.count > 0 && (
+        <PendingTable list={waiting} search={search} noRecords={noRecords} />
       )}
       {guesses.count > 0 && (
         <>
-          <div className="bg-ui-bg-subtle px-6 py-2.5">
-            <Text size="small" weight="plus">
-              {t("orders.pending.maybe")}
-              <span className="text-ui-fg-subtle font-normal">
-                {" "}
-                · {t("orders.pending.maybeHint")}
-              </span>
-            </Text>
-          </div>
+          <div className="bg-ui-bg-subtle px-6 py-2.5">{maybeLabel}</div>
           <PendingTable list={guesses} search={search} prefix="maybe" />
         </>
       )}
@@ -88,11 +107,20 @@ export const PendingOrders: FC<Props> = ({ search }) => {
   );
 };
 
+const isGuess = (row: Row<OrderGetResponseDto>) =>
+  row.original.source === "CHAT";
+
 type PendingTableProps = {
-  list: ReturnType<typeof useOrders>;
+  list: Pick<ReturnType<typeof useOrders>, "orders" | "count" | "isLoading">;
   search: string;
   /** Namespaces this list's page in the URL, next to the other list's. */
   prefix?: string;
+  /** Rows per page, when two lists share the table. */
+  pageSize?: number;
+  renderGroupHeader?: (
+    row: Row<OrderGetResponseDto>,
+    previous: Row<OrderGetResponseDto> | undefined,
+  ) => ReactNode;
   noRecords?: { title: string; message: string };
 };
 
@@ -100,6 +128,8 @@ const PendingTable: FC<PendingTableProps> = ({
   list,
   search,
   prefix,
+  pageSize = ORDER_CONSTANTS.PAGE_SIZE,
+  renderGroupHeader,
   noRecords,
 }) => {
   const columns = useColumns();
@@ -109,7 +139,7 @@ const PendingTable: FC<PendingTableProps> = ({
     columns,
     count: list.count,
     enablePagination: true,
-    pageSize: ORDER_CONSTANTS.PAGE_SIZE,
+    pageSize,
     prefix,
     getRowId: (row) => row.id,
   });
@@ -124,6 +154,7 @@ const PendingTable: FC<PendingTableProps> = ({
       isLoading={list.isLoading}
       navigateTo={(row) => `${row.original.id}${search}`}
       renderCard={(row) => <OrderCard order={row.original} />}
+      renderGroupHeader={renderGroupHeader}
       noRecords={noRecords}
     />
   );

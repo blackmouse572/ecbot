@@ -97,7 +97,7 @@ export const ChatbotListTable = () => {
               </Text>
             )}
           </div>
-          <Button size="small" variant="secondary" asChild>
+          <Button size="small" asChild>
             <Link to="create">
               <PlusMini />
               {t("actions.create")}

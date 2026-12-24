@@ -16,8 +16,11 @@ const confirm = vi.fn();
 const cancel = vi.fn();
 const counts = vi.hoisted(() => ({ pendingOrders: 2 }));
 const settings = vi.hoisted(() => ({ enabled: true }));
+const screenSize = vi.hoisted(() => ({ phone: false }));
 const lists = vi.hoisted(() => ({
   bySource: {} as Record<string, unknown[]>,
+  // Totals past one page, by source; the default is the rows given.
+  totals: {} as Record<string, number>,
   closed: [] as unknown[],
 }));
 
@@ -33,6 +36,26 @@ vi.mock("@/hooks/api/product-groups", () => ({
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "lumi" }),
 }));
+vi.mock("@repo/auth", () => ({
+  useAbility: () => ({ can: () => true }),
+}));
+vi.mock("@/hooks/use-media-query", () => ({
+  useMediaQuery: () => screenSize.phone,
+}));
+// The real menu opens in a portal; a flat list is enough to see its items.
+vi.mock("@repo/ui/common-components", () => ({
+  ActionMenu: ({ groups }: { groups: { actions: { label: string }[] }[] }) => (
+    <div role="menu">
+      {groups
+        .flatMap((group) => group.actions)
+        .map((action) => (
+          <span key={action.label} role="menuitem">
+            {action.label}
+          </span>
+        ))}
+    </div>
+  ),
+}));
 vi.mock("@/hooks/api/orders", () => ({
   useOrders: (_ws: string, query: { status: string; source?: string }) => {
     const orders =
@@ -40,7 +63,9 @@ vi.mock("@/hooks/api/orders", () => ({
         ? lists.closed
         : (lists.bySource[query.source ?? ""] ?? []);
 
-    return { orders, count: orders.length, isLoading: false, isError: false };
+    const count = lists.totals[query.source ?? ""] ?? orders.length;
+
+    return { orders, count, isLoading: false, isError: false };
   },
   useOrderSettings: () => ({ enabled: settings.enabled }),
   // Waiting orders and guesses page on their own.
@@ -97,9 +122,11 @@ const renderAt = (path: string) =>
 describe("OrderList", () => {
   afterEach(() => {
     lists.bySource = {};
+    lists.totals = {};
     lists.closed = [];
     counts.pendingOrders = 2;
     settings.enabled = true;
+    screenSize.phone = false;
     vi.clearAllMocks();
   });
 
@@ -129,6 +156,58 @@ describe("OrderList", () => {
     expect(confirm).toHaveBeenCalled();
     // Chốt đơn works in place: the row's link does not open the drawer.
     expect(screen.queryByText("drawer")).toBeNull();
+  });
+
+  it("lines Ecbot's guesses up under the bot's orders, without a second header", async () => {
+    lists.bySource = {
+      "BOT,MANUAL,IMPORT": [order({ id: "o1", customerName: "Ngô An" })],
+      CHAT: [order({ id: "o2", source: "CHAT", customerName: "Hà My" })],
+    };
+
+    renderAt("/lumi/orders");
+    await screen.findByText("Hà My");
+
+    expect(
+      screen.getAllByRole("columnheader", { name: "orders.columns.customer" }),
+    ).toHaveLength(1);
+  });
+
+  it("pages each list on its own once one runs past a page", async () => {
+    lists.bySource = {
+      "BOT,MANUAL,IMPORT": [order({ id: "o1", customerName: "Ngô An" })],
+      CHAT: [order({ id: "o2", source: "CHAT", customerName: "Hà My" })],
+    };
+    lists.totals = { "BOT,MANUAL,IMPORT": 25 };
+
+    renderAt("/lumi/orders");
+    await screen.findByText("Hà My");
+
+    expect(
+      screen.getAllByRole("columnheader", { name: "orders.columns.customer" }),
+    ).toHaveLength(2);
+    expect(
+      screen.getAllByRole("button", { name: "general.next" }),
+    ).toHaveLength(1);
+  });
+
+  it("keeps Thêm đơn on a phone and moves Nhập từ file into ⋯", async () => {
+    screenSize.phone = true;
+    lists.bySource = {
+      "BOT,MANUAL,IMPORT": [order({ id: "o1", customerName: "Ngô An" })],
+    };
+
+    renderAt("/lumi/orders");
+    await screen.findByText("Ngô An");
+
+    expect(
+      screen.getByRole("link", { name: /orders.create/ }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /orders.importFile/ }),
+    ).toBeNull();
+    expect(
+      screen.getByRole("menuitem", { name: "orders.importFile" }),
+    ).toBeInTheDocument();
   });
 
   it("opens on Đã chốt when nothing waits, grouping orders by day", async () => {

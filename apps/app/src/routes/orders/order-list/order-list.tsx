@@ -1,10 +1,13 @@
+import { PHONE_QUERY } from "@/components/table/data-table/constants";
 import { navCountsQueryOptions } from "@/hooks/api/nav-counts";
 import { useOrderSettings } from "@/hooks/api/orders";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpTray, Plus } from "@medusajs/icons";
 import { useAbility } from "@repo/auth";
 import { Badge, Button, Container, Heading, Tabs } from "@medusajs/ui";
+import { ActionMenu } from "@repo/ui/common-components";
 import { useQueryParams } from "@repo/ui/hooks";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
@@ -39,6 +42,7 @@ export const OrderList = () => {
   const canCreate = useAbility().can("create", "ORDER");
   const pendingOrders = counts.data?.pendingOrders ?? 0;
   const { enabled } = useOrderSettings(workspaceSlug);
+  const isPhone = useMediaQuery(PHONE_QUERY);
 
   // "Quản lý đơn hàng trong Ecbot" off hides the page, old links included.
   if (!enabled) {
@@ -79,18 +83,36 @@ export const OrderList = () => {
           <Heading level="h1">{t("orders.title")}</Heading>
           {canCreate && (
             <div className="flex items-center gap-x-2">
-              <Button size="small" variant="secondary" asChild>
-                <Link to={`import${location.search}`}>
-                  <ArrowUpTray />
-                  {t("orders.importFile")}
-                </Link>
-              </Button>
+              {!isPhone && (
+                <Button size="small" variant="secondary" asChild>
+                  <Link to={`import${location.search}`}>
+                    <ArrowUpTray />
+                    {t("orders.importFile")}
+                  </Link>
+                </Button>
+              )}
               <Button size="small" asChild>
                 <Link to={`create${location.search}`}>
                   <Plus />
                   {t("orders.create")}
                 </Link>
               </Button>
+              {/* On a phone the second action waits in ⋯. */}
+              {isPhone && (
+                <ActionMenu
+                  groups={[
+                    {
+                      actions: [
+                        {
+                          icon: <ArrowUpTray />,
+                          label: t("orders.importFile"),
+                          to: `import${location.search}`,
+                        },
+                      ],
+                    },
+                  ]}
+                />
+              )}
             </div>
           )}
         </div>
