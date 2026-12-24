@@ -379,9 +379,15 @@ export class SkillService {
         return `${base}-${Date.now()}`;
     }
 
-    /** How many live agents have each skill turned on. */
-    countChatbotsBySkills(skillIds: string[]): Promise<Map<string, number>> {
-        return this.chatbotSkillRepository.countChatbotsBySkills(skillIds);
+    /** How many of the workspace's live agents have each skill turned on. */
+    countChatbotsBySkills(
+        workspaceId: string,
+        skillIds: string[]
+    ): Promise<Map<string, number>> {
+        return this.chatbotSkillRepository.countChatbotsBySkills(
+            workspaceId,
+            skillIds
+        );
     }
 
     // `language` translates builtin templates for the app's reader. With

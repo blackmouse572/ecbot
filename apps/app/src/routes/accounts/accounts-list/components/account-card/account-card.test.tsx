@@ -7,11 +7,15 @@ vi.mock("@/hooks/api", () => ({
   useUnLinkAccount: () => ({ mutateAsync: vi.fn() }),
 }));
 
+const drawer = vi.hoisted(() => ({ mounted: 0 }));
+
 vi.mock(
   "@/routes/accounts/accounts-details/components/account-chatbot-section/agent-link-drawer",
   () => ({
-    AgentLinkDrawer: ({ isOpen }: { isOpen: boolean }) =>
-      isOpen ? <p>agent drawer</p> : null,
+    AgentLinkDrawer: ({ isOpen }: { isOpen: boolean }) => {
+      drawer.mounted += 1;
+      return isOpen ? <p>agent drawer</p> : null;
+    },
   }),
 );
 
@@ -132,6 +136,35 @@ describe("AccountCard", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Choose an agent" }));
     expect(screen.getByText("agent drawer")).toBeInTheDocument();
+  });
+
+  // Review on #922: each card's drawer queried the agent list on mount.
+  it("mounts the agent picker only once Choose an agent is pressed", () => {
+    drawer.mounted = 0;
+    renderCard({ item: item({ chatbot: null }) });
+
+    expect(drawer.mounted).toBe(0);
+    fireEvent.click(screen.getByRole("button", { name: "Choose an agent" }));
+    expect(screen.getByText("agent drawer")).toBeInTheDocument();
+  });
+
+  // The card's name link stretches over the card; the import status has a
+  // tooltip, so it sits above that link.
+  it("keeps the old-message import above the card's link", () => {
+    renderCard({
+      item: item({
+        type: "FACEBOOK_PAGE",
+        historyImport: {
+          status: "RUNNING",
+          done: 0,
+          total: null,
+          messages: 0,
+          newCustomers: 0,
+        } as unknown as Item["historyImport"],
+      }),
+    });
+
+    expect(screen.getByText("Importing").closest(".z-10")).not.toBeNull();
   });
 
   it("shows a checkbox only while picking several", () => {

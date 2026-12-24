@@ -141,10 +141,13 @@ export const AccountCard: FC<Props> = ({
           </Text>
         )}
         {item.historyImport && canImportHistory(item.type) && (
-          <AccountImportCell
-            type={item.type}
-            historyImport={item.historyImport}
-          />
+          // Above the card's stretched link, so its tooltip opens on hover.
+          <div className="relative z-10">
+            <AccountImportCell
+              type={item.type}
+              historyImport={item.historyImport}
+            />
+          </div>
         )}
         {failing && fix && (
           <Button

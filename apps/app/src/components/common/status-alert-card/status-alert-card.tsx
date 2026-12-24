@@ -1,4 +1,4 @@
-import { Container, Heading, Text, clx } from "@medusajs/ui";
+import { Container, Heading, Text } from "@medusajs/ui";
 import type { ReactNode } from "react";
 import { Dither, type DitherTone } from "../dither/dither";
 
@@ -14,8 +14,9 @@ type StatusAlertCardProps = {
 
 /**
  * An icon, a heading and a muted line, used for account and usage status.
- * The action sits in its own column (a row under the text on a phone), and
- * the dither fills that column's empty space, so it never runs under text.
+ * The action sits in its own column (a row under the text on a phone). The
+ * dither covers the card from its bottom-right corner, centred in the empty
+ * space by the action, where its dots are thinnest under the text.
  */
 export const StatusAlertCard = ({
   icon,

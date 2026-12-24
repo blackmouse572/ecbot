@@ -1297,7 +1297,8 @@
         "ACCOUNT": "Channels",
         "MEMBER": "Team",
         "ORDER": "Orders",
-        "MARKETING": "Marketing"
+        "MARKETING": "Marketing",
+        "WORKSPACE": "Workspace"
       }
     },
     "groups": {

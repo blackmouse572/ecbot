@@ -62,16 +62,31 @@ describe("SkillTemplatesSection", () => {
     );
   });
 
-  it("shows six, then the rest on See more", () => {
-    list.skills = Array.from({ length: 6 }, (_, i) => template(i + 1));
+  // Review on #924: See more used to refetch with a bigger page, so the
+  // section blinked out while it loaded. It now loads them all at once.
+  it("shows six, then the rest on See more, without loading again", () => {
+    list.skills = Array.from({ length: 20 }, (_, i) => template(i + 1));
     list.count = 20;
+    list.params = [];
     renderSection();
 
     expect(screen.getAllByRole("link", { name: "Use template" })).toHaveLength(
       6,
     );
     fireEvent.click(screen.getByRole("button", { name: "See 14 more" }));
+    expect(screen.getAllByRole("link", { name: "Use template" })).toHaveLength(
+      20,
+    );
+    expect(new Set(list.params.map((p) => JSON.stringify(p))).size).toBe(1);
     expect(list.params.at(-1)).toMatchObject({ perPage: 100 });
+  });
+
+  it("offers See more only for templates it has", () => {
+    list.skills = Array.from({ length: 6 }, (_, i) => template(i + 1));
+    list.count = 120;
+    renderSection();
+
+    expect(screen.queryByRole("button", { name: /See .* more/ })).toBeNull();
   });
 
   it("hides itself when there are no templates", () => {

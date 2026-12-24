@@ -104,6 +104,10 @@ export const KnowledgeBaseListTable = () => {
     throw error;
   }
 
+  if (overview.error) {
+    throw overview.error;
+  }
+
   const isLoading = kbsLoading || itemsLoading;
 
   // With nothing added yet, the header's tiles are the whole page.
@@ -120,6 +124,7 @@ export const KnowledgeBaseListTable = () => {
             <KnowledgeHero
               knowledgeBaseId={firstKB.id}
               counts={overview.counts}
+              isLoading={overview.isLoading}
             />
           </div>
           <KnowledgeAttentionCard

@@ -1294,7 +1294,8 @@
         "ACCOUNT": "Kênh",
         "MEMBER": "Đội ngũ",
         "ORDER": "Đơn hàng",
-        "MARKETING": "Tiếp thị"
+        "MARKETING": "Tiếp thị",
+        "WORKSPACE": "Workspace"
       }
     },
     "groups": {

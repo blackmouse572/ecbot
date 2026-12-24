@@ -9,7 +9,10 @@ describe('ChatbotSkillRepository.countChatbotsBySkills', () => {
     it('returns an empty map for no skills without hitting the DB', async () => {
         const execute = jest.fn();
 
-        const counts = await buildRepo(execute).countChatbotsBySkills([]);
+        const counts = await buildRepo(execute).countChatbotsBySkills(
+            'ws-1',
+            []
+        );
 
         expect(counts.size).toBe(0);
         expect(execute).not.toHaveBeenCalled();
@@ -18,7 +21,7 @@ describe('ChatbotSkillRepository.countChatbotsBySkills', () => {
     it('counts only live agents with the skill turned on', async () => {
         const execute = jest.fn().mockResolvedValue([]);
 
-        await buildRepo(execute).countChatbotsBySkills(['s1', 's2']);
+        await buildRepo(execute).countChatbotsBySkills('ws-1', ['s1', 's2']);
 
         const [sql, bindings] = execute.mock.calls[0];
         expect(sql).toContain('COUNT(DISTINCT link.chatbot_id)');
@@ -28,7 +31,19 @@ describe('ChatbotSkillRepository.countChatbotsBySkills', () => {
         expect(sql).toContain('AND NOT link.deleted');
         expect(sql).toContain('AND chatbots.deleted_at IS NULL');
         expect(sql).toContain('GROUP BY link.skill_id');
-        expect(bindings).toEqual([['s1', 's2']]);
+        expect(bindings).toEqual([['s1', 's2'], 'ws-1']);
+    });
+
+    // The detail page's usage list (findBySkillId) is scoped to the
+    // workspace, so the list's count must be too.
+    it("counts only the workspace's own agents", async () => {
+        const execute = jest.fn().mockResolvedValue([]);
+
+        await buildRepo(execute).countChatbotsBySkills('ws-1', ['s1']);
+
+        const [sql, bindings] = execute.mock.calls[0];
+        expect(sql).toContain('AND chatbots.workspace_id = ?');
+        expect(bindings[1]).toBe('ws-1');
     });
 
     it('turns the string counts Postgres returns into numbers', async () => {
@@ -36,7 +51,7 @@ describe('ChatbotSkillRepository.countChatbotsBySkills', () => {
             .fn()
             .mockResolvedValue([{ id: 's1', chatbot_count: '2' }]);
 
-        const counts = await buildRepo(execute).countChatbotsBySkills([
+        const counts = await buildRepo(execute).countChatbotsBySkills('ws-1', [
             's1',
             's2',
         ]);

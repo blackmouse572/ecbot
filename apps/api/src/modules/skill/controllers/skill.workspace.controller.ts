@@ -111,9 +111,15 @@ export class SkillWorkspaceController {
             }),
             this.skillService.getTotalByWorkspace(workspace.id, find, scope),
         ]);
-        const chatbotCounts = await this.skillService.countChatbotsBySkills(
-            skills.map(skill => skill.id)
-        );
+        // Builtin templates are copied when added, never attached, so the
+        // template list skips the count; `all` holds the workspace's own too.
+        const chatbotCounts =
+            scope !== 'template'
+                ? await this.skillService.countChatbotsBySkills(
+                      workspace.id,
+                      skills.map(skill => skill.id)
+                  )
+                : undefined;
         const totalPage: number = this.paginationService.totalPage(
             total,
             _limit

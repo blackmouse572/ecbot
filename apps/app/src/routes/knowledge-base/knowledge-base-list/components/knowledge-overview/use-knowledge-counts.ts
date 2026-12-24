@@ -39,8 +39,12 @@ export const useKnowledgeCounts = (knowledgeBaseId: string | undefined) => {
     enabled,
   );
 
+  const queries = [all, done, processing, failed];
+
   return {
-    isLoading: [all, done, processing, failed].some((q) => q.isLoading),
+    isLoading: queries.some((q) => q.isLoading),
+    // A failed count would read as zero (no attention card, wrong totals).
+    error: queries.find((q) => q.isError)?.error,
     counts: {
       total: all.count,
       done: done.count,

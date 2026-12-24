@@ -4,19 +4,34 @@ import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { KnowledgeHero } from "./knowledge-hero";
 
-const renderHero = (counts: {
-  total: number;
-  done: number;
-  processing: number;
-  failed: number;
-}) =>
+const renderHero = (
+  counts: {
+    total: number;
+    done: number;
+    processing: number;
+    failed: number;
+  },
+  isLoading = false,
+) =>
   render(
     <MemoryRouter>
-      <KnowledgeHero knowledgeBaseId="kb-1" counts={counts} />
+      <KnowledgeHero
+        knowledgeBaseId="kb-1"
+        counts={counts}
+        isLoading={isLoading}
+      />
     </MemoryRouter>,
   );
 
 describe("KnowledgeHero", () => {
+  // Review on #923: zeros while the counts load must not read as empty.
+  it("says nothing about an empty knowledge base while counts load", () => {
+    renderHero({ total: 0, done: 0, processing: 0, failed: 0 }, true);
+
+    expect(screen.queryByText("Knowledge base · 0 items")).toBeNull();
+    expect(screen.queryByRole("heading")).toBeNull();
+  });
+
   it("says how many items the agent has learned, and what is left", () => {
     renderHero({ total: 10, done: 8, processing: 1, failed: 1 });
 
