@@ -1,9 +1,9 @@
 import { Label, RadioGroup } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
+import { accessLevelOf } from "../../../members-details/permission-summary";
 import { ROLE_ACCESS_LEVELS, ROLE_AREAS } from "../../constants";
 import type { RoleFormData } from "../../schemas";
 
-type Permission = RoleFormData["permissions"][number];
 type AccessLevel = (typeof ROLE_ACCESS_LEVELS)[number]["value"];
 type Area = (typeof ROLE_AREAS)[number];
 
@@ -11,13 +11,6 @@ interface PermissionsFieldProps {
   value: RoleFormData["permissions"];
   onChange?: (value: RoleFormData["permissions"]) => void;
 }
-
-// An area's subjects are saved at one level, so its first one tells it.
-const accessOf = (value: Permission[], area: Area): AccessLevel => {
-  const permission = value.find((p) => p.subject === area.subjects[0]);
-  if (!permission) return "none";
-  return permission.action.includes("manage") ? "full" : "view";
-};
 
 /** One row per area: no access, view only, or full access. */
 export function PermissionsField({
@@ -58,7 +51,8 @@ export function PermissionsField({
             </Label>
             <RadioGroup
               aria-label={label}
-              value={accessOf(value, area)}
+              // "custom" (an old mix) matches no option: none is picked.
+              value={accessLevelOf(value, area.subjects)}
               onValueChange={(level) => setAccess(area, level as AccessLevel)}
               className="flex flex-wrap gap-x-4 gap-y-2"
             >
