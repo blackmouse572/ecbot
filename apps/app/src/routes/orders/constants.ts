@@ -192,7 +192,7 @@ export const ORDER_IMPORT_TEMPLATES = {
       [
         "DH001",
         "0901234567",
-        "Nguyen Thu Ha",
+        "Emma Clarke",
         "Vitamin C serum",
         "Serum",
         "1",
@@ -204,7 +204,7 @@ export const ORDER_IMPORT_TEMPLATES = {
       [
         "DH001",
         "0901234567",
-        "Nguyen Thu Ha",
+        "Emma Clarke",
         "Makeup remover",
         "Makeup remover",
         "2",
@@ -216,7 +216,7 @@ export const ORDER_IMPORT_TEMPLATES = {
       [
         "DH002",
         "0912345678",
-        "Tran Minh Anh",
+        "Daniel Park",
         "Sunscreen",
         "Sunscreen",
         "1",
