@@ -67,6 +67,10 @@ async function login() {
   return body.data.accessToken;
 }
 
+/** The user id (`sub`) in the access token. */
+const userIdOf = (token) =>
+  JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString()).sub;
+
 const only = process.argv.slice(2);
 const selected = only.length
   ? shots.filter((s) => only.includes(s.name))
@@ -145,9 +149,13 @@ for (const lang of LANGS) {
     await context.addCookies([
       { name: "medusa_admin_language", value: lang, url: appUrl },
     ]);
+    // The "What's new" dialog would cover the page, so mark it as read.
     await context.addInitScript(
-      (t) => localStorage.setItem("eccho:access-token", JSON.stringify(t)),
-      token,
+      ({ t, userId }) => {
+        localStorage.setItem("eccho:access-token", JSON.stringify(t));
+        localStorage.setItem(`ecbot.changelog.seen.${userId}`, "9999-12-31");
+      },
+      { t: token, userId: userIdOf(token) },
     );
     const page = await context.newPage();
     const label = `${shot.name} (${lang})`;

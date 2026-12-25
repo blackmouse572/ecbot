@@ -547,6 +547,58 @@
       }
     }
   },
+  "customer-arrivals": {
+    "en": {
+      "src": "/_docs/screenshots/en/customer-arrivals.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "summary": {
+          "x": 15.69,
+          "y": 6.56,
+          "w": 83.89,
+          "h": 21.6
+        },
+        "kinds": {
+          "x": 17.5,
+          "y": 30.16,
+          "w": 45.68,
+          "h": 4
+        },
+        "stats": {
+          "x": 61.27,
+          "y": 35.38,
+          "w": 27.43,
+          "h": 5.78
+        }
+      }
+    },
+    "vi": {
+      "src": "/_docs/screenshots/vi/customer-arrivals.png",
+      "width": 1440,
+      "height": 900,
+      "marks": {
+        "summary": {
+          "x": 15.69,
+          "y": 6.56,
+          "w": 83.89,
+          "h": 21.6
+        },
+        "kinds": {
+          "x": 17.5,
+          "y": 30.16,
+          "w": 49.88,
+          "h": 4
+        },
+        "stats": {
+          "x": 61.65,
+          "y": 35.38,
+          "w": 26.62,
+          "h": 5.78
+        }
+      }
+    }
+  },
   "customer-facts": {
     "en": {
       "src": "/_docs/screenshots/en/customer-facts.png",
@@ -582,58 +634,6 @@
           "x": 96.67,
           "y": 28.89,
           "w": 2.5,
-          "h": 4
-        }
-      }
-    }
-  },
-  "customer-sources": {
-    "en": {
-      "src": "/_docs/screenshots/en/customer-sources.png",
-      "width": 1440,
-      "height": 900,
-      "marks": {
-        "create": {
-          "x": 90.03,
-          "y": 8.56,
-          "w": 7.74,
-          "h": 4
-        },
-        "stats": {
-          "x": 40.27,
-          "y": 22.87,
-          "w": 39.8,
-          "h": 5.78
-        },
-        "share": {
-          "x": 89.65,
-          "y": 29.09,
-          "w": 5.63,
-          "h": 4
-        }
-      }
-    },
-    "vi": {
-      "src": "/_docs/screenshots/vi/customer-sources.png",
-      "width": 1440,
-      "height": 900,
-      "marks": {
-        "create": {
-          "x": 89.74,
-          "y": 8.56,
-          "w": 8.04,
-          "h": 4
-        },
-        "stats": {
-          "x": 40.34,
-          "y": 22.87,
-          "w": 38.59,
-          "h": 5.78
-        },
-        "share": {
-          "x": 88.95,
-          "y": 29.09,
-          "w": 6.33,
           "h": 4
         }
       }

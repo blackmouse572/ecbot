@@ -1,75 +1,74 @@
 ---
-title: Nguồn khách
-description: Nguồn khách là liên kết theo dõi và mã QR cho biết tờ rơi, bài đăng, quầy hay KOL nào mang khách và đơn hàng về.
+title: Khách đến từ
+description: Khách đến từ cho biết mỗi khách tìm tới shop từ đâu, như quảng cáo, website, bài đăng hay story. Ecbot tự ghi khi khách nhắn, bạn không cần tạo gì.
 faq:
-  - q: Liên kết theo dõi mở được những kênh nào?
-    a: Các kênh đã kết nối và mở chat được bằng liên kết, như Messenger, Instagram, Telegram, WhatsApp và khung chat website. Threads và kênh API thì không.
-  - q: Khách mở hai liên kết thì nguồn nào được tính?
-    a: Nguồn đầu tiên. Mỗi khách giữ liên kết theo dõi đầu tiên làm Nguồn đầu tiên, và đơn hàng được tính cho nguồn đó.
-  - q: Khách có thấy tên nguồn không?
-    a: Không. Chỉ bạn và nhân viên thấy. Khách chỉ thấy lời chào agent gửi.
-  - q: Ngừng dùng một nguồn thì sao?
-    a: Liên kết ngừng được theo dõi. Dùng lại để bật lại, còn Xóa sẽ xóa nguồn cùng các mã QR và link KOL của nó.
+  - q: Tôi có phải tạo liên kết hay mã QR không?
+    a: Không. Ecbot tự đọc nơi khách đến từ khi khách nhắn. Chỉ khi muốn tách tờ rơi hay KOL, bạn mới thêm một mã vào link chat, xem phần Link có mã.
+  - q: Khách đến nhiều lần, từ nhiều nơi thì sao?
+    a: Mỗi lần được ghi riêng trong mục Khách đến từ của khách. Cột Khách mới chỉ tính nơi đầu tiên đưa khách tới, còn đơn hàng được tính cho nơi khách đến gần nhất trước khi mua.
+  - q: Vì sao quảng cáo của tôi không hiện?
+    a: Chỉ quảng cáo nhắn tin, tức là khách bấm quảng cáo để mở chat trên Messenger, Instagram hoặc WhatsApp, mới gửi kèm thông tin quảng cáo. Khách thấy quảng cáo rồi tự tìm trang để nhắn sẽ hiện là Nhắn thẳng.
+  - q: Khách có thấy không?
+    a: Không. Chỉ bạn và nhân viên thấy nơi khách đến từ.
 ---
 
-Nguồn khách là các liên kết theo dõi và mã QR. Mỗi khách mở liên kết sẽ được ghi nguồn, nên bạn biết tờ rơi, bài đăng, quầy hay KOL nào mang khách và đơn hàng về. Mở **Nguồn khách** trong nhóm **Tiếp thị** ở thanh bên.
+Khách đến từ cho biết mỗi khách tìm tới shop từ đâu. Khi khách nhắn, Ecbot tự đọc nơi họ đến từ, như một quảng cáo, website của bạn, một bài đăng hay một story, rồi ghi lại cho khách đó. Bạn không cần tạo liên kết hay mã QR. Mở **Khách đến từ** trong nhóm **Tiếp thị** ở thanh bên.
 
-## Ví dụ: chương trình Tết
+## Ecbot nhận ra những nơi nào
 
-Shop ra mắt kem chống nắng mới dịp Tết. Bạn đặt mã QR ở quầy, đăng bài trên Facebook và hợp tác với hai KOL. Nơi nào mang về khách chịu mua?
+| Loại           | Khi nào                                                                                             |
+| -------------- | --------------------------------------------------------------------------------------------------- |
+| **Quảng cáo**  | Khách bấm một quảng cáo nhắn tin để mở chat trên Messenger, Instagram hoặc WhatsApp.                |
+| **Website**    | Khách nhắn qua khung chat Ecbot trên website của bạn. Ecbot ghi trang khách mở và trang đưa họ tới. |
+| **Bài đăng**   | Khách trả lời dưới một bài bạn đăng qua [Bài đăng](/docs/marketing/posts).                          |
+| **Story**      | Khách trả lời story Instagram của bạn, hoặc nhắc bạn trong story của họ.                            |
+| **Link có mã** | Khách mở link chat có mã bạn tự thêm, xem phần dưới.                                                |
+| **Nhắn thẳng** | Khách tự tìm tới trang và nhắn, không có dấu hiệu nào khác.                                         |
 
-| Khách thấy ở đâu  | Bạn tạo gì                                  |
-| ----------------- | ------------------------------------------- |
-| Bài đăng Facebook | Nguồn "Kem chống nắng Tết" với liên kết gốc |
-| Quầy cửa hàng     | Một mã QR trong nguồn đó, tên "Quầy"        |
-| KOL Linh          | Một link KOL trong nguồn đó, tên "Linh"     |
-| KOL Minh          | Một link KOL trong nguồn đó, tên "Minh"     |
-
-Sau một tuần, danh sách cho biết khách mới, khách tiềm năng, đơn hàng và tỉ lệ chốt của từng mã, nên bạn thấy nơi nào, người nào bán tốt nhất.
-
-**Nguồn** là chiến dịch hay hoạt động, ví dụ "Kem chống nắng Tết". Mỗi **liên kết hoặc mã QR** trong nguồn là một nơi hay một người bạn đưa mã cho. Chúng dùng chung lời chào và nhãn của nguồn, và mỗi mã được đếm riêng.
-
-<Screenshot
-  name="customer-sources"
-  alt="Danh sách Nguồn khách với kết quả của từng nguồn"
->
-  <Mark id="create">**Tạo liên kết** để tạo liên kết theo dõi và mã QR.</Mark>
-  <Mark id="stats">
-    Khách mới, khách tiềm năng, đơn hàng và tỉ lệ chốt của từng nguồn.
-  </Mark>
-  <Mark id="share">**Chia sẻ** để sao chép liên kết hoặc tải mã QR.</Mark>
-</Screenshot>
-
-## Tạo liên kết theo dõi
-
-<Callout title="Những kênh dùng được">
-  Liên kết theo dõi mở chat trên Messenger, Instagram, Telegram, WhatsApp hoặc
-  khung chat website. Threads và kênh API không mở chat bằng liên kết được, nên
-  không có liên kết theo dõi.
-</Callout>
-
-1. Bấm **Tạo liên kết**.
-2. Nhập **Tên nguồn** chỉ nhân viên thấy, ví dụ "Tờ rơi trong hộp quà Tết".
-3. Chọn kênh khách sẽ nhắn. Với khung chat website, nhập trang có khung chat của bạn.
-4. Có thể viết **Lời chào đầu tiên**. Agent gửi câu này khi khách mở liên kết, rồi trò chuyện như bình thường.
-5. Có thể chọn nhãn. Khách đến từ liên kết sẽ được gắn các nhãn này.
-6. Bấm **Tạo liên kết**, rồi sao chép liên kết hoặc tải mã QR (PNG để in, SVG cho người thiết kế).
-
-## Mỗi nơi, mỗi người một mã
-
-Trong một nguồn, thêm mã QR cho từng nơi như quầy hay thẻ để bàn, và một link cho từng KOL. Chúng dùng chung lời chào và nhãn với liên kết gốc, và mỗi mã được đếm riêng.
+Agent cũng biết khách vừa đến từ đâu. Khách nhắn từ quảng cáo hộp quà Tết thì agent trả lời đúng về hộp quà đó, không hỏi lại khách muốn gì.
 
 ## Xem kết quả
 
-| Cột            | Cho bạn biết                                                                    |
-| -------------- | ------------------------------------------------------------------------------- |
-| **Khách mới**  | Liên kết mang về bao nhiêu khách: những khách mở liên kết này đầu tiên.         |
-| **Tiềm năng**  | Bao nhiêu khách trong số đó có ý mua: đã hỏi giá hoặc đã đặt đơn.               |
-| **Đơn hàng**   | Số lần mua của những khách đó sau khi mở liên kết.                              |
-| **Tỉ lệ chốt** | Số đơn trên mỗi khách mới: liên kết biến người xem thành người mua tốt đến đâu. |
+Trang **Khách đến từ** cho biết bao nhiêu khách mới tới trong khoảng thời gian bạn chọn, và nơi nào mang khách nhiều nhất. Bấm một loại để chỉ xem loại đó.
 
-Lần Có thể đã mua chưa được tính cho tới khi bạn xác nhận, xem [Đơn hàng và nhóm hàng](/docs/marketing/orders).
+<Screenshot
+  name="customer-arrivals"
+  alt="Trang Khách đến từ với số khách mới của từng nguồn"
+>
+  <Mark id="summary">Số khách mới và nơi mang khách nhiều nhất.</Mark>
+  <Mark id="kinds">
+    Bấm một loại để chỉ xem loại đó, bấm lần nữa để bỏ lọc.
+  </Mark>
+  <Mark id="stats">
+    Khách mới, hội thoại và số khách đã mua của từng nguồn.
+  </Mark>
+</Screenshot>
 
-### Chỉ tính nguồn đầu tiên
+| Cột           | Cho bạn biết                                                           |
+| ------------- | ---------------------------------------------------------------------- |
+| **Khách mới** | Những khách mà nơi này là nơi đầu tiên đưa họ tới.                     |
+| **Hội thoại** | Bao nhiêu cuộc trò chuyện bắt đầu hoặc quay lại từ nơi này.            |
+| **Đã mua**    | Bao nhiêu khách đã mua, tính cho nơi khách đến gần nhất trước lần mua. |
+| **Lần cuối**  | Lần gần nhất có khách đến từ nơi này.                                  |
 
-Mỗi khách giữ liên kết theo dõi **đầu tiên** họ mở, hiện ở **Nguồn đầu tiên** trong khung thông tin khách. Nếu sau đó khách mở liên kết thứ hai, nguồn đầu tiên và kết quả của nó không đổi. Vì vậy khách đến lần đầu từ mã QR ở quầy, sau đó mở link KOL, vẫn được tính cho quầy.
+Chỉ đơn đã chốt mới được tính. Lần Có thể đã mua chưa được tính cho tới khi bạn xác nhận, xem [Đơn hàng và nhóm hàng](/docs/marketing/orders).
+
+Ngoài trang này, nơi khách đến từ còn hiện ở:
+
+- thẻ **Khách đến từ** trên [Tổng quan tiếp thị](/docs/marketing);
+- đầu cuộc trò chuyện, với link mở quảng cáo hoặc bài đăng khách bấm vào;
+- trang của khách, ở dòng **Đến từ** và mục **Khách đến từ** liệt kê từng lần khách đến;
+- danh sách Khách hàng, với bộ lọc **Đến từ** (theo loại) và **Đến qua** (theo một nguồn).
+
+## Link có mã
+
+Muốn biết tờ rơi, quầy hay KOL nào mang khách về, thêm một mã vào link chat bạn đưa ra. Mã gồm chữ thường không dấu, số và dấu "-", ví dụ `to-roi-tet` hay `kol-linh-dan`.
+
+| Kênh      | Link                                               |
+| --------- | -------------------------------------------------- |
+| Messenger | `m.me/<trang của bạn>?ref=to-roi-tet`              |
+| Instagram | `ig.me/m/<tài khoản>?ref=to-roi-tet`               |
+| Telegram  | `t.me/<bot của bạn>?start=to-roi-tet`              |
+| WhatsApp  | `wa.me/<số>?text=Tư vấn giúp mình (mã to-roi-tet)` |
+
+Khách mở link sẽ hiện là **Link có mã** với tên `to-roi-tet`. In link thành mã QR bằng bất kỳ công cụ tạo QR nào nếu cần.
