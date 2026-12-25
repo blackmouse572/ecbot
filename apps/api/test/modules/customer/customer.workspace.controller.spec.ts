@@ -83,7 +83,6 @@ function buildController(): CustomerWorkspaceController {
     );
 }
 
-const SOURCE_ID = '0193a5d2-7c1e-7b3a-9f1e-2b8c4d6e8f10';
 const TAG_VIP = '0193a5d2-7c1e-7b3a-9f1e-2b8c4d6e8f11';
 const TAG_CALL = '0193a5d2-7c1e-7b3a-9f1e-2b8c4d6e8f12';
 
@@ -217,8 +216,7 @@ describe('CustomerWorkspaceController', () => {
                 { _search: search, _limit: 20, _offset: 0, _order: {} } as any,
                 { stage: { $in: ['NEW', 'ASKED_PRICE'] } },
                 { permission: { $in: ['STOPPED'] } },
-                { dormant: { $in: [true] } },
-                { source: SOURCE_ID }
+                { dormant: { $in: [true] } }
             );
 
             expect(
@@ -227,7 +225,6 @@ describe('CustomerWorkspaceController', () => {
                 stages: ['NEW', 'ASKED_PRICE'],
                 permissions: ['STOPPED'],
                 dormant: true,
-                sourceId: SOURCE_ID,
             });
             const find = { ...search, ...labelFind };
             expect(mockCustomerService.findByWorkspace).toHaveBeenCalledWith(
@@ -301,7 +298,6 @@ describe('CustomerWorkspaceController', () => {
                 { stage: { $in: ['NEW'] } },
                 undefined,
                 undefined,
-                undefined,
                 { tag: `${TAG_VIP}, ${TAG_CALL}` }
             );
 
@@ -345,7 +341,6 @@ describe('CustomerWorkspaceController', () => {
                 undefined,
                 undefined,
                 undefined,
-                undefined,
                 { arrival: { $in: ['AD', 'WEBSITE'] } }
             );
             expect(
@@ -363,7 +358,6 @@ describe('CustomerWorkspaceController', () => {
             await controller.list(
                 { id: 'ws-1' } as any,
                 paging,
-                undefined,
                 undefined,
                 undefined,
                 undefined,
@@ -388,7 +382,6 @@ describe('CustomerWorkspaceController', () => {
                 controller.list(
                     { id: 'ws-1' } as any,
                     { _search: {}, _limit: 20, _offset: 0, _order: {} } as any,
-                    undefined,
                     undefined,
                     undefined,
                     undefined,
@@ -429,7 +422,6 @@ describe('CustomerWorkspaceController', () => {
                     undefined,
                     undefined,
                     undefined,
-                    undefined,
                     { tag: value }
                 )
             ).rejects.toBeInstanceOf(BadRequestException);
@@ -458,24 +450,7 @@ describe('CustomerWorkspaceController', () => {
                 stages: undefined,
                 permissions: undefined,
                 dormant: undefined,
-                sourceId: undefined,
             });
-        });
-        it.each([
-            ['a repeated source', [SOURCE_ID, SOURCE_ID]],
-            ['a source that is not an id', 'not-a-uuid'],
-        ])('rejects %s', async (_case, value) => {
-            await expect(
-                controller.list(
-                    { id: 'ws-1' } as any,
-                    { _search: {}, _limit: 20, _offset: 0, _order: {} } as any,
-                    undefined,
-                    undefined,
-                    undefined,
-                    { source: value }
-                )
-            ).rejects.toBeInstanceOf(BadRequestException);
-            expect(mockCustomerService.findByWorkspace).not.toHaveBeenCalled();
         });
     });
 

@@ -76,8 +76,6 @@ export interface ICustomerMarketingListFilter {
     stages?: ENUM_CUSTOMER_JOURNEY_STAGE[];
     permissions?: ENUM_CUSTOMER_MARKETING_PERMISSION[];
     dormant?: boolean;
-    /** Arrived through this source or one of its codes, at any time. */
-    sourceId?: string;
 }
 
 /** What a merge changed on the survivor's "Tạm hoãn" rows. */
