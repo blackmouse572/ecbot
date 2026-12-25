@@ -42,9 +42,12 @@ export const CustomerSplit: FC<Props> = ({
   const panelRef = useRef<ComponentRef<typeof ResizablePanel>>(null);
   const reduceMotion = useReducedMotion();
   const [dragging, setDragging] = useState(false);
-  // While it slides, the column keeps its open content at a fixed width, so
-  // the text is clipped rather than squeezed into new lines.
+  // While it slides, the column keeps its open content at the width it had
+  // open, so the text is clipped rather than squeezed into new lines.
   const [sliding, setSliding] = useState(false);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const splitRef = useRef<HTMLDivElement>(null);
+  const openWidthRef = useRef(0);
   // The first paint takes the remembered state without a slide.
   const [ready, setReady] = useState(false);
 
@@ -56,6 +59,15 @@ export const CustomerSplit: FC<Props> = ({
   useEffect(() => {
     const handle = panelRef.current;
     if (!handle || handle.isExpanded() === open) return;
+    if (!open && contentRef.current) {
+      openWidthRef.current = contentRef.current.getBoundingClientRect().width;
+    } else if (open && !openWidthRef.current && splitRef.current) {
+      // Never measured open: aim for the width it opens to.
+      openWidthRef.current =
+        (splitRef.current.getBoundingClientRect().width *
+          CUSTOMER_PANEL_DEFAULT_SIZE) /
+        100;
+    }
     setSliding(true);
     if (open) handle.expand(CUSTOMER_PANEL_DEFAULT_SIZE);
     else handle.collapse();
@@ -73,7 +85,7 @@ export const CustomerSplit: FC<Props> = ({
   const showPanel = open || sliding;
 
   return (
-    <div className="flex flex-1 overflow-hidden">
+    <div ref={splitRef} className="flex flex-1 overflow-hidden">
       <ResizablePanelGroup
         direction="horizontal"
         autoSaveId="conversations:detail"
@@ -114,7 +126,10 @@ export const CustomerSplit: FC<Props> = ({
         >
           {showPanel && (
             <div
-              className={clx("h-full", sliding && "min-w-[280px]")}
+              ref={contentRef}
+              className="h-full"
+              // A measured width, so no class can hold it.
+              style={sliding ? { width: openWidthRef.current } : undefined}
               aria-hidden={!open || undefined}
             >
               {panel}

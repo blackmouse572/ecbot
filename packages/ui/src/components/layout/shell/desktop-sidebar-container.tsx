@@ -19,14 +19,19 @@ export const DesktopSidebarContainer = ({
       // stack inside it, never above a modal opened over the page.
       className={clx(
         "isolate hidden h-screen overflow-hidden border-r lg:flex",
-        // Folding slides the width; the nav swaps to icons at once.
+        // Folding slides the width and the nav swaps to icons at once; the
+        // full nav keeps its own width, so the slide clips it, never wraps it.
         "ease-drawer transition-[width] duration-200 motion-reduce:transition-none",
         rail ? "w-14" : "w-[220px]",
       )}
     >
-      <SidebarRailContext.Provider value={rail}>
-        {children}
-      </SidebarRailContext.Provider>
+      <div
+        className={clx("flex h-full shrink-0", rail ? "w-full" : "w-[219px]")}
+      >
+        <SidebarRailContext.Provider value={rail}>
+          {children}
+        </SidebarRailContext.Provider>
+      </div>
     </div>
   );
 };
