@@ -19,6 +19,15 @@ export const HANDOFF_REASON_CODES = [
 // then thread, then customer details, one screen at a time.
 export const SMALL_SCREEN_QUERY = "(max-width: 768px)";
 
+// The second column's width (FilterColumn is w-[200px]) plus its border, for
+// its open and fold slide.
+export const FILTER_COLUMN_WIDTH_PX = 201;
+
+// The customer column's share of the chat area when it opens (percent), and
+// how long its fold slide runs (a little over its 200ms transition).
+export const CUSTOMER_PANEL_DEFAULT_SIZE = 28;
+export const CUSTOMER_PANEL_SLIDE_MS = 240;
+
 // Search param holding the stacked customer details screen on small screens.
 export const PANEL_PARAM = "panel";
 export const CUSTOMER_PANEL = "customer";

@@ -1,5 +1,6 @@
 import { BellAlert } from "@medusajs/icons";
 import { Divider, Text, clx } from "@medusajs/ui";
+import { IconInbox } from "@tabler/icons-react";
 import type { FC, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -8,6 +9,7 @@ import { useFollowups } from "@/hooks/api/followups";
 import { useWorkspace } from "@/hooks/api/workspace";
 import { ROUTES } from "@/routes/constants";
 import { QUICK_FILTER_ICONS } from "../constants";
+import { AllLabel } from "./all-label";
 import { FilterItem } from "./filter-item";
 import { SourceLabel } from "./source-label";
 import { useConversationFilterParams } from "./use-conversation-filter-params";
@@ -44,8 +46,19 @@ export const FilterColumn = () => {
   const isPicked = ({ source }: SourceOption) =>
     params.source?.kind === source.kind && params.source.id === source.id;
 
-  const sourceItems = (options: SourceOption[]) =>
-    options.map((option) => (
+  const sourceItems = (
+    kind: SourceOption["source"]["kind"],
+    allLabel: string,
+    options: SourceOption[],
+  ) => [
+    <FilterItem
+      key="all"
+      active={params.source?.kind !== kind}
+      onClick={() => params.clearSource(kind)}
+    >
+      <AllLabel label={allLabel} />
+    </FilterItem>,
+    ...options.map((option) => (
       <FilterItem
         key={option.source.id}
         active={isPicked(option)}
@@ -54,7 +67,8 @@ export const FilterColumn = () => {
       >
         <SourceLabel option={option} />
       </FilterItem>
-    ));
+    )),
+  ];
 
   return (
     // Padded scroller, so the picked item's shadow is not clipped.
@@ -63,6 +77,14 @@ export const FilterColumn = () => {
       className="flex h-full w-[200px] shrink-0 flex-col overflow-y-auto p-2"
     >
       <Section title={t("conversations.list.quick.title")}>
+        <FilterItem active={!params.quick} onClick={params.clearQuick}>
+          <span className="grid size-5 shrink-0 place-items-center rounded text-ui-fg-muted">
+            <IconInbox size={14} stroke={1.75} />
+          </span>
+          <Text size="small" leading="compact" className="truncate">
+            {t("conversations.list.quick.all")}
+          </Text>
+        </FilterItem>
         {quick.map((option) => {
           const { Icon, tone } = QUICK_FILTER_ICONS[option.id];
           return (
@@ -90,13 +112,25 @@ export const FilterColumn = () => {
       {channels.length > 0 && (
         <>
           <Divider variant="dashed" />
-          <Section title={t("channels.title")}>{sourceItems(channels)}</Section>
+          <Section title={t("channels.title")}>
+            {sourceItems(
+              "account",
+              t("conversations.list.column.allChannels"),
+              channels,
+            )}
+          </Section>
         </>
       )}
       {agents.length > 0 && (
         <>
           <Divider variant="dashed" />
-          <Section title={t("agents.title")}>{sourceItems(agents)}</Section>
+          <Section title={t("agents.title")}>
+            {sourceItems(
+              "chatbot",
+              t("conversations.list.column.allAgents"),
+              agents,
+            )}
+          </Section>
         </>
       )}
       <div className="flex-1" />

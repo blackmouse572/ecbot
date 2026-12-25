@@ -1,4 +1,4 @@
-import { clx, toast } from "@medusajs/ui";
+import { toast } from "@medusajs/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
@@ -19,11 +19,6 @@ import { useNowAt } from "@/hooks/use-now-at";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { useSoundOnChange, useUISound } from "@/modules/sound";
 import { ROUTES } from "@/routes";
-import {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-} from "@repo/ui/components";
 import { CustomerSidePanel } from "../customer-side-panel";
 import type { FollowupHighlight } from "../types";
 import { ConversationDetailSkeleton } from "./conversation-detail-skeleton";
@@ -47,6 +42,7 @@ import {
   kakaoReplyWindow,
 } from "./kakao-reply-window";
 import { CustomerSheet } from "./customer-sheet";
+import { CustomerSplit } from "./customer-split";
 import { useBotToolSync } from "./use-bot-tool-sync";
 import { useConversationSidebar } from "./use-conversation-sidebar";
 
@@ -359,7 +355,6 @@ export function ConversationDetail() {
       key={customerId ?? "none"}
       customerId={customerId}
       conversationId={id}
-      isOpen={sidebarOpen}
       onToggle={toggleSidebar}
       onViewMessage={scrollToMessage}
       hasMessage={hasMessage}
@@ -401,39 +396,20 @@ export function ConversationDetail() {
     "bg-ui-bg-base shadow-elevation-card-rest flex h-full min-w-0 flex-col overflow-hidden rounded-lg";
 
   return (
-    <div className="flex flex-1 overflow-hidden">
-      {sidebarOpen ? (
-        // Open: thread and customer panel share a resizable split (persisted).
-        <ResizablePanelGroup
-          direction="horizontal"
-          autoSaveId="conversations:detail"
-          // The handle is z-indexed; isolate it so drawers and their scrim cover it.
-          className="isolate"
-        >
-          <ResizablePanel id="thread" order={1} defaultSize={72} minSize={45}>
-            <div className={sheet}>{threadInner}</div>
-          </ResizablePanel>
-          <ResizableHandle
-            withHandle
-            className="w-2 bg-transparent hover:bg-transparent data-[resize-handle-state=drag]:bg-transparent"
-          />
-          <ResizablePanel
-            id="customer"
-            order={2}
-            defaultSize={28}
-            minSize={20}
-            maxSize={45}
-          >
-            <div className={sheet}>{sidebar}</div>
-          </ResizablePanel>
-        </ResizablePanelGroup>
-      ) : (
-        // Collapsed: thread fills the space beside the thin customer rail.
-        <>
-          <div className={clx(sheet, "flex-1")}>{threadInner}</div>
-          {sidebar}
-        </>
-      )}
-    </div>
+    <CustomerSplit
+      open={sidebarOpen}
+      onToggle={toggleSidebar}
+      thread={<div className={sheet}>{threadInner}</div>}
+      panel={<div className={sheet}>{sidebar}</div>}
+      // Folded: a thin rail on the grey ground beside the chat sheet.
+      rail={
+        <CustomerSidePanel
+          customerId={customerId}
+          conversationId={id}
+          isOpen={false}
+          onToggle={toggleSidebar}
+        />
+      }
+    />
   );
 }

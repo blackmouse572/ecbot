@@ -3,6 +3,7 @@ import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { Drawer } from "vaul";
 
+import { AllLabel } from "./all-label";
 import { FilterItem } from "./filter-item";
 import { SourceLabel } from "./source-label";
 import type { SourceOption } from "./use-filter-options";
@@ -14,14 +15,19 @@ type ChannelSheetProps = {
   agents: SourceOption[];
   isPicked: (option: SourceOption) => boolean;
   onPick: (option: SourceOption) => void;
+  /** Tất cả kênh / Tất cả agent: drop that kind's pick. */
+  onClear: (kind: SourceOption["source"]["kind"]) => void;
 };
 
 const Group: FC<{
   title: string;
+  allLabel: string;
+  allPicked: boolean;
   options: SourceOption[];
   isPicked: ChannelSheetProps["isPicked"];
   onPick: ChannelSheetProps["onPick"];
-}> = ({ title, options, isPicked, onPick }) => (
+  onClear: () => void;
+}> = ({ title, allLabel, allPicked, options, isPicked, onPick, onClear }) => (
   <div role="group" aria-label={title} className="flex flex-col gap-y-1">
     <Text
       size="xsmall"
@@ -31,6 +37,9 @@ const Group: FC<{
     >
       {title}
     </Text>
+    <FilterItem active={allPicked} onClick={onClear}>
+      <AllLabel label={allLabel} large />
+    </FilterItem>
     {options.map((option) => (
       <FilterItem
         key={option.source.id}
@@ -52,8 +61,10 @@ export const ChannelSheet: FC<ChannelSheetProps> = ({
   agents,
   isPicked,
   onPick,
+  onClear,
 }) => {
   const { t } = useTranslation();
+  const picked = [...channels, ...agents].find(isPicked);
 
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange}>
@@ -77,17 +88,23 @@ export const ChannelSheet: FC<ChannelSheetProps> = ({
             {channels.length > 0 && (
               <Group
                 title={t("channels.title")}
+                allLabel={t("conversations.list.column.allChannels")}
+                allPicked={picked?.source.kind !== "account"}
                 options={channels}
                 isPicked={isPicked}
                 onPick={onPick}
+                onClear={() => onClear("account")}
               />
             )}
             {agents.length > 0 && (
               <Group
                 title={t("agents.title")}
+                allLabel={t("conversations.list.column.allAgents")}
+                allPicked={picked?.source.kind !== "chatbot"}
                 options={agents}
                 isPicked={isPicked}
                 onPick={onPick}
+                onClear={() => onClear("chatbot")}
               />
             )}
           </div>

@@ -1,6 +1,7 @@
 import { clx } from "@medusajs/ui";
 import { type ReactNode, useState } from "react";
 import { Outlet, useMatches, useNavigation } from "react-router-dom";
+import { useSidebar } from "../sidebar";
 import { DesktopSidebarContainer } from "./desktop-sidebar-container";
 import { Gutter } from "./gutter";
 import {
@@ -44,12 +45,15 @@ export const Shell = ({
   const tabBar = handles.some((handle) => handle?.hideTabBar)
     ? undefined
     : mobileTabBar;
-  // A route with `handle: { railSidebar: true }` (Hội thoại, with its own
-  // second column) folds the desktop sidebar to icons each time it opens; the
-  // topbar button opens it in full until the user leaves.
+  // The topbar button folds the desktop sidebar to icons on every page, and
+  // never hides it. A route with `handle: { railSidebar: true }` (Hội thoại,
+  // with its own second column) folds it each time it opens; there the button
+  // opens it in full until the user leaves.
+  const { desktop } = useSidebar();
   const railRoute = handles.some((handle) => handle?.railSidebar);
   const [railOpen, setRailOpen] = useState(false);
   if (!railRoute && railOpen) setRailOpen(false);
+  const rail = railRoute ? !railOpen : !desktop;
 
   return (
     <div className="relative flex h-screen flex-col items-start overflow-hidden lg:flex-row">
@@ -58,10 +62,7 @@ export const Shell = ({
         <MobileSidebarContainer mobileNavLabels={mobileNavLabels}>
           {children}
         </MobileSidebarContainer>
-        <DesktopSidebarContainer
-          railRoute={railRoute}
-          rail={railRoute && !railOpen}
-        >
+        <DesktopSidebarContainer rail={rail}>
           {children}
         </DesktopSidebarContainer>
       </div>

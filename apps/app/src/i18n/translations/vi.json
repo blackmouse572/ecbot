@@ -2903,6 +2903,7 @@
       "emptyMessage": "Hội thoại sẽ hiện ở đây khi khách hàng nhắn tin tới một kênh đã liên kết.",
       "quick": {
         "title": "Lọc nhanh",
+        "all": "Tất cả hội thoại",
         "pendingOrder": "Đơn chờ chốt",
         "openGap": "Thiếu kiến thức"
       },
@@ -2910,7 +2911,9 @@
         "label": "Lọc hội thoại",
         "hide": "Ẩn cột lọc",
         "show": "Hiện cột lọc",
-        "clearSource": "Bỏ lọc theo {{name}}"
+        "clearSource": "Bỏ lọc theo {{name}}",
+        "allChannels": "Tất cả kênh",
+        "allAgents": "Tất cả agent"
       },
       "channelSheet": {
         "title": "Chọn kênh"
