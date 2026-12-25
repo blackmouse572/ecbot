@@ -430,6 +430,22 @@ describe('MarketingPostSuggestService.writeForOccasion', () => {
         expect(t.ai.write).not.toHaveBeenCalled();
     });
 
+    it('refuses a date that has passed, before any AI call', async () => {
+        const t = setup();
+
+        await expect(
+            t.service.writeForOccasion(
+                'ws',
+                'Lumi',
+                { date: '2026-12-01', name: 'Đã qua' },
+                MONDAY_7AM
+            )
+        ).rejects.toMatchObject({
+            response: { message: 'marketingPost.error.occasionPast' },
+        });
+        expect(t.ai.write).not.toHaveBeenCalled();
+    });
+
     it('says so when the AI answer has no post in it', async () => {
         const t = setup();
         t.ai.write.mockResolvedValue({

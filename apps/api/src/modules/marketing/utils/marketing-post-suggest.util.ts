@@ -204,27 +204,29 @@ export function suggestPrompt(
 }
 
 /**
- * When a Dịp sắp tới post goes out: that day at Gợi ý's time, or an hour
- * from now when that has already passed (the date is today).
+ * When a Dịp sắp tới post goes out: that day at Gợi ý's time, or the first
+ * whole hour past the lead time when that has already passed (the date is
+ * today). Null for a day that has passed or doesn't exist.
  */
 export function occasionSlot(
     date: string,
     time: string,
     now: Date,
     timeZone: string
-): Date {
+): Date | null {
+    const day = DateTime.fromISO(date, { zone: timeZone });
+    const today = DateTime.fromJSDate(now, { zone: timeZone }).startOf('day');
+    if (!day.isValid || day < today) return null;
+
     const [hour, minute] = time.split(':').map(Number);
-    const slot = DateTime.fromISO(date, { zone: timeZone })
-        .set({ hour, minute })
-        .toJSDate();
-    const earliest = DateTime.fromMillis(
+    const slot = day.set({ hour, minute });
+    const lead = DateTime.fromMillis(
         now.getTime() + MARKETING_POST_SUGGEST_LEAD_MS,
         { zone: timeZone }
-    )
-        .plus({ hours: 1 })
-        .startOf('hour')
-        .toJSDate();
-    return slot.getTime() >= now.getTime() + MARKETING_POST_SUGGEST_LEAD_MS
-        ? slot
-        : earliest;
+    );
+    if (slot >= lead) return slot.toJSDate();
+    const hourStart = lead.startOf('hour');
+    return (
+        hourStart < lead ? hourStart.plus({ hours: 1 }) : hourStart
+    ).toJSDate();
 }

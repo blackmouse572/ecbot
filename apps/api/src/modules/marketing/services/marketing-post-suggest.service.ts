@@ -280,6 +280,18 @@ export class MarketingPostSuggestService {
                 message: 'marketingPost.error.occasionNoAccounts',
             });
         }
+        const scheduledAt = occasionSlot(
+            occasion.date,
+            settings.time,
+            now,
+            this.timeZone()
+        );
+        if (!scheduledAt) {
+            throw new BadRequestException({
+                statusCode: 400,
+                message: 'marketingPost.error.occasionPast',
+            });
+        }
         const budget = (await this.meter?.check(workspaceId)) ?? {
             allowed: true,
         };
@@ -291,7 +303,7 @@ export class MarketingPostSuggestService {
             });
         }
 
-        const { ctx, neverMention } = await this.context(
+        const { ctx, factsSaved } = await this.context(
             workspaceId,
             shopName,
             settings.sources,
@@ -311,7 +323,7 @@ export class MarketingPostSuggestService {
             { ...ctx, shoppingDays: [label], occasion: label },
             1,
             [...new Set([...settings.sources, SRC.HOLIDAYS])],
-            neverMention ? null : settings.avoid,
+            factsSaved ? null : settings.avoid,
             maxText
         );
         const written = await this.write(workspaceId, instructions, state);
@@ -331,12 +343,7 @@ export class MarketingPostSuggestService {
             workspaceId,
             {
                 ...suggestion,
-                scheduledAt: occasionSlot(
-                    occasion.date,
-                    settings.time,
-                    now,
-                    this.timeZone()
-                ),
+                scheduledAt,
             },
             accounts
         );

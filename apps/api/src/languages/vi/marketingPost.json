@@ -28,7 +28,8 @@
         "imageNotSupported": "Chỉ thêm được ảnh JPEG tối đa 8 MB vào bài đăng.",
         "imageLimit": "Mỗi ngày bạn thêm được tối đa {max} ảnh. Hãy thử lại vào ngày mai.",
         "occasionNoAccounts": "Chọn kênh đăng bài trong Cài đặt gợi ý trước, rồi nhờ AI viết bài.",
-        "occasionFailed": "AI chưa viết được bài cho dịp này. Thử lại sau ít phút."
+        "occasionFailed": "AI chưa viết được bài cho dịp này. Thử lại sau ít phút.",
+        "occasionPast": "Ngày này đã qua. Hãy chọn hôm nay hoặc một ngày sắp tới."
     },
     "suggestSettings": {
         "get": "Đã lấy cài đặt gợi ý.",
