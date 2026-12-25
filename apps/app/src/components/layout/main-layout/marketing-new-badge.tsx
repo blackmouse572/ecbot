@@ -22,7 +22,9 @@ export const MarketingNewBadge = () => {
   const [now] = useState(Date.now);
   const rail = useSidebarRail();
 
-  const visiting = pathname.startsWith(`/${workspaceSlug}/${ROUTES.Marketing}`);
+  const visiting = [ROUTES.Marketing, ROUTES.CustomerSources].some((route) =>
+    pathname.startsWith(`/${workspaceSlug}/${route}`),
+  );
 
   // From the stored value, not this render's: the atom reads storage once
   // mounted, so `seen` can still be the default here.
