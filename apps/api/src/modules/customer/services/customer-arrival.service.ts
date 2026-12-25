@@ -150,15 +150,22 @@ export class CustomerArrivalService {
         );
     }
 
-    /** The customers list's Đến từ filter, as a `find` fragment. */
+    /**
+     * The customers list's Đến từ (kinds) and Đến qua (one source) filters,
+     * as a `find` fragment. Each narrows the list on its own arrival, so a
+     * customer who came once by Website and once by an ad matches both.
+     */
     customerListFilter(
         workspaceId: string,
         filter: ICustomerArrivalListFilter
     ): Record<string, any> {
-        if (!filter.kinds?.length && !filter.source) return {};
-        return {
-            id: { $in: this.repository.customerIds(workspaceId, filter) },
-        };
+        const conditions = [
+            ...(filter.kinds?.length ? [{ kinds: filter.kinds }] : []),
+            ...(filter.source ? [{ source: filter.source }] : []),
+        ].map(one => ({
+            id: { $in: this.repository.customerIds(workspaceId, one) },
+        }));
+        return conditions.length ? { $and: conditions } : {};
     }
 
     /** What the bot is told about how the customer reached this chat: the

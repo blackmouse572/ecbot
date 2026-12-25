@@ -123,7 +123,9 @@ describe("MarketingArrivals", () => {
     expect(
       screen.getAllByRole("link").map((link) => link.getAttribute("href")),
     ).toContain(
-      `/lumi/customers?arrivalSource=${encodeURIComponent("WEBSITE:shop.vn/a:b")}`,
+      `/lumi/customers?arrivalSource=${encodeURIComponent(
+        `WEBSITE:${encodeURIComponent("shop.vn/a:b")}`,
+      )}`,
     );
   });
 });

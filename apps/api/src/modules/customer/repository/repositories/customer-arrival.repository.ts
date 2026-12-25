@@ -73,7 +73,8 @@ export class CustomerArrivalRepository extends DatabaseRepository<CustomerArriva
     /**
      * The customers (merged ones as the customer they went into) with an
      * arrival of these kinds, or of this one source, as a subquery for the
-     * customers list.
+     * customers list. Pass one of the two: both would have to match the same
+     * arrival.
      */
     customerIds(workspaceId: string, filter: ICustomerArrivalListFilter) {
         const knex = this.em.getKnex();
@@ -169,7 +170,7 @@ export class CustomerArrivalRepository extends DatabaseRepository<CustomerArriva
                 GROUP BY kind, key
             ),
             chans AS (
-                SELECT kind, key, array_agg(DISTINCT platform) AS platforms
+                SELECT kind, key, array_agg(DISTINCT platform ORDER BY platform) AS platforms
                 FROM a WHERE platform IS NOT NULL GROUP BY kind, key
             ),
             -- New customers per day of the range, as {day index: count}.

@@ -1,4 +1,5 @@
 import { ArrivalIcon } from "@/components/customer-arrival/arrival-icon";
+import { arrivalSourceParam } from "@/components/customer-arrival/arrival-source-param";
 import { ARRIVAL_KIND_STYLE } from "@/components/customer-arrival/constants";
 import { useArrivalText } from "@/components/customer-arrival/use-arrival-text";
 import { useCustomerArrivalReport } from "@/hooks/api/customer-arrivals";
@@ -156,7 +157,7 @@ export const OverviewArrivals: FC<Props> = ({ range, days }) => {
                   <li key={`${row.kind}:${row.key}`}>
                     <Link
                       to={`/${workspaceSlug}/${ROUTES.Customers}?arrivalSource=${encodeURIComponent(
-                        `${row.kind}:${row.key}`,
+                        arrivalSourceParam(row),
                       )}`}
                       className="hover:bg-ui-bg-subtle-hover -mx-2 grid grid-cols-[minmax(0,1fr)_4.5rem_auto_auto] items-center gap-x-4 rounded-md px-2 py-2.5 outline-none focus-visible:shadow-borders-focus"
                     >

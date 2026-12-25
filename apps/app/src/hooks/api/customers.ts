@@ -58,6 +58,10 @@ export type CustomerListQuery = {
   dormant?: boolean;
   // A source id: its own customers and those of its codes.
   source?: string;
+  // Đến từ: comma-separated arrival kinds, any arrival ever.
+  arrival?: string;
+  // Đến qua: one Khách đến từ row as KIND:key.
+  arrivalSource?: string;
 };
 
 export const customerQueryKeys = {

@@ -1,4 +1,5 @@
 import { ArrivalIcon } from "@/components/customer-arrival/arrival-icon";
+import { arrivalSourceParam } from "@/components/customer-arrival/arrival-source-param";
 import {
   ARRIVAL_KIND_STYLE,
   ARRIVAL_KINDS,
@@ -39,8 +40,8 @@ const columnHelper = createColumnHelper<Row>();
 /**
  * Every ad, page, post and code that brought a customer in the range. Kind
  * chips filter it (tap the picked one again to clear), search matches the
- * name and the sort button orders it, all in the browser since the report
- * holds every row. A row opens Khách hàng filtered to that source.
+ * name and the sort button orders it, all in the browser over the report's
+ * rows (its top 500 sources by new customers). A row opens Khách hàng filtered to that source.
  */
 export const ArrivalsTable: FC<Props> = ({ rows, isLoading }) => {
   const { t } = useTranslation();
@@ -155,7 +156,7 @@ export const ArrivalsTable: FC<Props> = ({ rows, isLoading }) => {
         queryObject={raw}
         navigateTo={(row) =>
           `/${workspaceSlug}/${ROUTES.Customers}?arrivalSource=${encodeURIComponent(
-            `${row.original.kind}:${row.original.key}`,
+            arrivalSourceParam(row.original),
           )}`
         }
         renderCard={(row) => <ArrivalsCard row={row.original} />}

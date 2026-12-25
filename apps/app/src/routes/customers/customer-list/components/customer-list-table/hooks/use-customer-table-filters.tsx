@@ -2,6 +2,7 @@ import {
   CUSTOMER_PERMISSIONS,
   CUSTOMER_STAGES,
 } from "@/components/customer-marketing";
+import { arrivalSourceParam } from "@/components/customer-arrival/arrival-source-param";
 import { ARRIVAL_KINDS } from "@/components/customer-arrival/constants";
 import { useArrivalText } from "@/components/customer-arrival/use-arrival-text";
 import type { Filter } from "@/components/table/data-table";
@@ -130,7 +131,7 @@ export const useCustomerTableFilters = (): Filter[] => {
                   value: arrivalSource,
                   label: (() => {
                     const row = arrivalRows?.find(
-                      (r) => `${r.kind}:${r.key}` === arrivalSource,
+                      (r) => arrivalSourceParam(r) === arrivalSource,
                     );
                     return row ? arrivalText(row).title : arrivalSource;
                   })(),

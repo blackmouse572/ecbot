@@ -149,7 +149,7 @@ vi.mock("@/hooks/api/customer-arrivals", () => ({
           rows: [
             {
               kind: "AD",
-              key: "6045",
+              key: "6045,tết",
               label: "Tết gift box",
               detail: {},
             },
@@ -306,9 +306,14 @@ describe("CustomerListTable", () => {
   });
 
   it("filters by the Khách đến từ row that opened the list, named", () => {
-    renderTable("/acme/customers?arrivalSource=AD%3A6045");
+    // The key's comma stays escaped, so the filter keeps one value.
+    renderTable(
+      `/acme/customers?arrivalSource=${encodeURIComponent(
+        `AD:${encodeURIComponent("6045,tết")}`,
+      )}`,
+    );
 
-    expect(state.lastQuery).toMatchObject({ arrivalSource: "AD:6045" });
+    expect(state.lastQuery).toMatchObject({ arrivalSource: "AD:6045,tết" });
     expect(screen.getByText("Tết gift box")).toBeInTheDocument();
   });
 

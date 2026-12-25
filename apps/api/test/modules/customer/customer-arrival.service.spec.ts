@@ -16,6 +16,7 @@ describe('CustomerArrivalService', () => {
         findByCustomer: jest.fn(),
         report: jest.fn(),
         kindTotals: jest.fn(),
+        customerIds: jest.fn((_ws: string, filter: object) => filter),
     };
     const service = new CustomerArrivalService(repository as any);
     const base = {
@@ -160,6 +161,25 @@ describe('CustomerArrivalService', () => {
             conversationId: 'conv-1',
             accountId: 'acc-1',
         });
+    });
+
+    it('narrows the customers list by Đến từ and Đến qua separately', () => {
+        const source = { kind: 'AD', key: '6045' };
+
+        // Each filter is its own arrival: a customer with a Website arrival
+        // and an AD:6045 arrival matches both.
+        expect(
+            service.customerListFilter('ws-1', {
+                kinds: ['WEBSITE'] as any,
+                source: source as any,
+            })
+        ).toEqual({
+            $and: [
+                { id: { $in: { kinds: ['WEBSITE'] } } },
+                { id: { $in: { source } } },
+            ],
+        });
+        expect(service.customerListFilter('ws-1', {})).toEqual({});
     });
 
     it('reports the range the shop picked, by kind and by source', async () => {
