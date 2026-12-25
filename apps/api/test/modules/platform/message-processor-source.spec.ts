@@ -9,13 +9,12 @@ jest.mock('../../../src/common/utils/fetch-as-base64.util', () => ({
 import { HandoffIntentService } from '../../../src/modules/platform/services/handoff-intent.service';
 import { ReplyGenerationService } from '../../../src/modules/platform/services/reply-generation.service';
 import { CustomerMarketingService } from '../../../src/modules/customer/services/customer-marketing.service';
-import { TrackedLinkAttributionService } from '../../../src/modules/customer/services/tracked-link-attribution.service';
 import { CustomerArrivalService } from '../../../src/modules/customer/services/customer-arrival.service';
 import { ENUM_CUSTOMER_ARRIVAL_KIND } from '../../../src/modules/customer/enums/customer-arrival.enum';
 
-// #503 part 3: a customer arriving through a tracked link gets the source's
-// greeting; a message that only opened the chat gets nothing else.
-describe('MessageProcessorService tracked link arrival', () => {
+// Khách đến từ: where the customer came from is recorded; a link code is only
+// a label (no greeting, no reopening).
+describe('MessageProcessorService arrival', () => {
     let processor: MessageProcessorService;
 
     const accountService = { findOne: jest.fn() };
@@ -68,14 +67,10 @@ describe('MessageProcessorService tracked link arrival', () => {
     const replyGeneration = {
         sendHandoffReply: jest.fn(),
         sendOptOutReply: jest.fn(),
-        sendGreeting: jest.fn(),
     };
     const customerMarketing = { recordInbound: jest.fn() };
-    const attribution = { recordArrival: jest.fn() };
     const arrivals = { record: jest.fn() };
     const handoffIntent = { wantsPerson: jest.fn() };
-
-    const GREETING = 'Chào bạn, shop tặng mã giảm 10%.';
 
     const baseEvent: PlatformWebhookEvent = {
         kind: 'message',
@@ -121,11 +116,9 @@ describe('MessageProcessorService tracked link arrival', () => {
                       ? handoffIntent
                       : token === CustomerMarketingService
                         ? customerMarketing
-                        : token === TrackedLinkAttributionService
-                          ? attribution
-                          : token === CustomerArrivalService
-                            ? arrivals
-                            : conversationService
+                        : token === CustomerArrivalService
+                          ? arrivals
+                          : conversationService
             ),
         };
         processor = new MessageProcessorService(
@@ -157,40 +150,15 @@ describe('MessageProcessorService tracked link arrival', () => {
         conversationService.detectHandoffKeywords.mockReturnValue(null);
         customerMarketing.recordInbound.mockResolvedValue({ optedOut: false });
         messageRepository.upsertByExternalId.mockResolvedValue({ id: 'm-1' });
-        attribution.recordArrival.mockResolvedValue({ greeting: GREETING });
     });
 
-    it('greets a customer whose message only opened the chat, without an agent reply', async () => {
+    it('lets the agent answer a message that came with a link code', async () => {
         await processor.process(baseEvent);
 
-        expect(attribution.recordArrival).toHaveBeenCalledWith({
-            customerId: 'cust-1',
-            workspaceId: 'workspace-1',
-            code: 'to-roi-tet',
-            conversationId: 'conv-1',
-            messageId: 'm-1',
-        });
-        expect(replyGeneration.sendGreeting).toHaveBeenCalledWith(
-            accountFixture.chatbot,
-            accountFixture,
-            'sender-fb-1',
-            'conv-1',
-            GREETING
-        );
-        expect(messageDebounceService.schedule).not.toHaveBeenCalled();
-    });
-
-    it('greets and then lets the agent answer a real question', async () => {
-        await processor.process({
-            ...baseEvent,
-            text: 'hộp quà giá bao nhiêu',
-        });
-
-        expect(replyGeneration.sendGreeting).toHaveBeenCalled();
         expect(messageDebounceService.schedule).toHaveBeenCalled();
     });
 
-    it('logs a reopened chat with no message and greets it', async () => {
+    it('records a chat reopened through a link code, without reopening or answering it', async () => {
         await processor.process({
             ...baseEvent,
             kind: 'referral',
@@ -199,66 +167,18 @@ describe('MessageProcessorService tracked link arrival', () => {
         });
 
         expect(messageRepository.upsertByExternalId).not.toHaveBeenCalled();
-        expect(attribution.recordArrival).toHaveBeenCalledWith(
+        expect(arrivals.record).toHaveBeenCalledWith(
             expect.objectContaining({
-                code: 'to-roi-tet',
                 messageId: undefined,
+                signal: expect.objectContaining({
+                    kind: ENUM_CUSTOMER_ARRIVAL_KIND.LINK,
+                    key: 'to-roi-tet',
+                }),
             })
         );
-        expect(replyGeneration.sendGreeting).toHaveBeenCalled();
+        expect(conversationService.reopenIfResolved).not.toHaveBeenCalled();
+        expect(customerMarketing.recordInbound).not.toHaveBeenCalled();
         expect(messageDebounceService.schedule).not.toHaveBeenCalled();
-        // Coming back counts: a closed thread reopens and the customer is
-        // no longer dormant.
-        expect(conversationService.reopenIfResolved).toHaveBeenCalled();
-        expect(customerMarketing.recordInbound).toHaveBeenCalledWith(
-            expect.objectContaining({
-                text: '',
-                conversationId: expect.any(String),
-            })
-        );
-    });
-
-    it('lets the agent answer as usual when the source has no greeting', async () => {
-        attribution.recordArrival.mockResolvedValue({ greeting: null });
-
-        await processor.process(baseEvent);
-
-        expect(replyGeneration.sendGreeting).not.toHaveBeenCalled();
-        expect(messageDebounceService.schedule).toHaveBeenCalled();
-    });
-
-    it('records the source but stays quiet while staff have the conversation', async () => {
-        conversationService.findOrCreate.mockResolvedValue({
-            ...conversationFixture,
-            botEnabled: false,
-        });
-
-        await processor.process(baseEvent);
-
-        expect(attribution.recordArrival).toHaveBeenCalled();
-        expect(replyGeneration.sendGreeting).not.toHaveBeenCalled();
-    });
-
-    it('answers normally when recording the source fails', async () => {
-        attribution.recordArrival.mockRejectedValue(new Error('db down'));
-
-        await processor.process({
-            ...baseEvent,
-            text: 'hộp quà giá bao nhiêu',
-        });
-
-        expect(replyGeneration.sendGreeting).not.toHaveBeenCalled();
-        expect(messageDebounceService.schedule).toHaveBeenCalled();
-    });
-
-    it('never looks up a message without a code', async () => {
-        await processor.process({
-            ...baseEvent,
-            text: 'hi',
-            referral: undefined,
-        });
-
-        expect(attribution.recordArrival).not.toHaveBeenCalled();
     });
 
     it('records where the customer came from with the message that said so', async () => {

@@ -10,7 +10,7 @@ import {
     MessengerMessagingEvent,
     MessengerReferral,
 } from '../messenger/messenger.types';
-import { trackedLinkCode } from '../../utils/referral.util';
+import { referralCode } from '../../utils/referral.util';
 
 // Shared by Messenger and Instagram, which send the same message shape.
 
@@ -71,7 +71,7 @@ export function metaReferral(
         event.referral ?? event.message?.referral ?? event.postback?.referral;
     if (!r) return undefined;
 
-    const code = trackedLinkCode(r.ref);
+    const code = referralCode(r.ref);
     const ref = !code ? r.ref?.trim() : undefined;
     const isAd = !!r.ad_id || r.source === 'ADS';
     if (!code && !ref && !isAd) return undefined;

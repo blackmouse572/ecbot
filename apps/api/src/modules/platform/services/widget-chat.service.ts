@@ -36,12 +36,10 @@ import { MessageMediaService } from '@app/modules/conversation/services/message-
 import { HandoffIntentService } from './handoff-intent.service';
 import { handoffReplyText } from '../utils/handoff-reply.util';
 import { CustomerMarketingService } from '@app/modules/customer/services/customer-marketing.service';
-import { TrackedLinkAttributionService } from '@app/modules/customer/services/tracked-link-attribution.service';
 import { isMarketingOptOutMessage } from '@app/modules/customer/utils/customer-marketing-opt-out.util';
 import { fallbackReplyText } from '../utils/fallback-reply.util';
 import { shouldHandOff } from '../utils/handoff-decision.util';
 import type { ReplyMedia } from '../interfaces/message-model';
-import type { PlatformReferral } from '../interfaces/platform-adapter.interface';
 import { ENUM_CUSTOMER_ARRIVAL_KIND } from '@app/modules/customer/enums/customer-arrival.enum';
 import { CustomerArrivalService } from '@app/modules/customer/services/customer-arrival.service';
 import { ICustomerArrivalVisit } from '@app/modules/customer/interfaces/customer-arrival.interface';
@@ -57,8 +55,6 @@ export interface IWidgetTurn {
     messageId: string;
     /** Uploads staged for this message (WidgetSessionService.mediaFolder). */
     attachments?: { key: string; name?: string }[];
-    /** The tracked link the visitor arrived through (`ecb_src`). */
-    referral?: PlatformReferral;
     /** The visitor's first page of the visit, as the loader saw it. */
     visit?: ICustomerArrivalVisit;
 }
@@ -95,7 +91,6 @@ export class WidgetChatService {
         private readonly messageMedia: MessageMediaService,
         private readonly sessionService: WidgetSessionService,
         private readonly customerMarketing: CustomerMarketingService,
-        private readonly attribution: TrackedLinkAttributionService,
         @Optional()
         @Inject(AI_USAGE_METER)
         private readonly meter?: AiUsageMeter,
@@ -122,16 +117,9 @@ export class WidgetChatService {
         }
 
         // A visitor is recorded once there is something to keep: the opt-out
-        // word (so offers stay stopped) or a live tracked link (their
-        // source). Otherwise the agent's customer tools record them when
-        // they share a name, phone or order.
-        const createAnonymous =
-            isMarketingOptOutMessage(text) ||
-            (!!turn.referral?.code &&
-                (await this.attribution.isLive(
-                    account.workspace.id,
-                    turn.referral.code
-                )));
+        // word (so offers stay stopped). Otherwise the agent's customer tools
+        // record them when they share a name, phone or order.
+        const createAnonymous = isMarketingOptOutMessage(text);
         const { contactPoint, customerId } =
             await this.customerService.resolveContactPoint({
                 workspaceId: account.workspace.id,
@@ -209,24 +197,6 @@ export class WidgetChatService {
                       return false;
                   })
             : false;
-
-        // The tracked link the visitor arrived through becomes their source.
-        // The widget's own welcome already greeted them, so no source greeting.
-        if (customerId && turn.referral?.code) {
-            await this.attribution
-                .recordArrival({
-                    customerId,
-                    workspaceId: account.workspace.id,
-                    code: turn.referral.code,
-                    conversationId: conversation.id,
-                    messageId: inbound.id,
-                })
-                .catch((err: unknown) =>
-                    this.logger.warn(
-                        `Tracked link arrival failed for ${conversation.id}: ${(err as Error)?.message}`
-                    )
-                );
-        }
 
         // "Khách đến từ": the page they chat on and the site that sent them
         // (never throws).

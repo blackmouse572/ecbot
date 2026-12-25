@@ -93,7 +93,7 @@ export interface PlatformReceipt {
 
 /** How the customer came in: a link's code, or a click-to-chat ad. */
 export interface PlatformReferral {
-    /** The tracked link code (m.me / ig.me `ref`, Telegram start payload, ...). */
+    /** A link code (m.me / ig.me `ref`, Telegram start payload, ...). */
     code?: string;
     /** Any other `ref` or start payload, as sent: shown as a plain label. */
     ref?: string;

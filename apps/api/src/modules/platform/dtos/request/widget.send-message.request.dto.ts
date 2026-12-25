@@ -73,7 +73,7 @@ export class WidgetSendMessageRequestDto {
 
     @ApiPropertyOptional({
         description:
-            'The tracked link code (ecb_src) the visitor arrived with. An unknown or malformed code is ignored.',
+            'Ignored. Older widget.js versions send the ecb_src code here.',
         example: 'trang-khuyen-mai',
     })
     @IsOptional()

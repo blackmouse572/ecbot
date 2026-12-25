@@ -4,7 +4,7 @@ import { AccountEntity } from '@app/modules/account/repository/entities/account.
 import { AccountService } from '@app/modules/account/services/account.service';
 import { IMessageMedia } from '@app/modules/conversation/interfaces/message-media.interface';
 import { MESSAGE_MEDIA_MAX_BYTES } from '@app/modules/conversation/constants/message-media.constant';
-import { TRACKED_LINK_WHATSAPP_CODE } from '@app/modules/customer/constants/tracked-link.constant';
+import { WHATSAPP_REFERRAL_CODE } from '../../constants/referral.constant';
 import { HttpService } from '@nestjs/axios';
 import { Injectable, UnprocessableEntityException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -212,7 +212,7 @@ export class WhatsAppPlatformAdapter extends PlatformAdapter {
         return [...messages, ...statuses];
     }
 
-    /** WhatsApp has no ref field: a tracked link's code rides in the text it
+    /** WhatsApp has no ref field: a link's code rides in the text it
      *  prefills, and an ad or a post says so on the message. */
     private referral(
         msg: WhatsAppInboundMessage
@@ -233,7 +233,7 @@ export class WhatsAppPlatformAdapter extends PlatformAdapter {
                 ...(Object.keys(ad).length && { ad }),
             };
         }
-        const code = msg.text?.body.match(TRACKED_LINK_WHATSAPP_CODE)?.[1];
+        const code = msg.text?.body.match(WHATSAPP_REFERRAL_CODE)?.[1];
         if (code) return { code, source: 'link' };
         if (r?.source_type === 'post' && r.source_id)
             return {

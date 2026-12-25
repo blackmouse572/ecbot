@@ -100,14 +100,3 @@ export interface ICustomerMarketingMergeUndo {
     createdReactionIds?: string[];
     replacedReactions?: ICustomerProductReactionBefore[];
 }
-
-/** A customer arriving through a tracked link (`link` is the code they used). */
-export interface ICustomerMarketingArrival {
-    customerId: string;
-    workspaceId: string;
-    trackedLinkId: string;
-    /** The source's "promises an offer" flag: opts a PENDING customer in. */
-    promisesOffer: boolean;
-    conversationId?: string;
-    messageId?: string;
-}
