@@ -4,7 +4,6 @@ import {
     MARKETING_POST_SUGGEST_LEAD_MS,
     MARKETING_POST_SUGGEST_LOOKAHEAD_DAYS,
     MARKETING_POST_SUGGEST_REASON_MAX,
-    MARKETING_SHOPPING_DAYS,
 } from '../constants/marketing-post.constant';
 import { ENUM_MARKETING_POST_SUGGEST_SOURCE as SRC } from '../enums/marketing-post.enum';
 import { IMarketingProfileShopDate } from '../interfaces/marketing-profile.interface';

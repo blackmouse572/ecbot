@@ -104,7 +104,7 @@ export function marketingProfilePrompt(profile: IMarketingProfile): string {
         }
     }
 
-    const wins = profile.competitors.flatMap(c =>
+    const wins = kept(profile.competitors).flatMap(c =>
         c.gaps
             .filter(g => g.label === ENUM_MARKETING_PROFILE_GAP.WIN)
             .map(g => g.text)

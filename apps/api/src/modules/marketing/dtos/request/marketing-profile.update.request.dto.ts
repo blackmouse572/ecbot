@@ -150,7 +150,7 @@ export class MarketingProfileFactsRequestDto {
     })
     @IsOptional()
     @IsString()
-    @MaxLength(L.line)
+    @MaxLength(L.sentence)
     neverMention: string | null;
 }
 

@@ -208,7 +208,7 @@ export class MarketingPostSuggestService {
         };
         if (!budget.allowed) return 0;
 
-        const { ctx, neverMention } = await this.context(
+        const { ctx, factsSaved } = await this.context(
             workspaceId,
             saved.workspace.name,
             settings.sources,
@@ -229,8 +229,8 @@ export class MarketingPostSuggestService {
             slots.length,
             settings.sources,
             // Không nhắc đến now lives in the profile (its block says it); the
-            // old setting stays in force until the shop fills that one in.
-            neverMention ? null : settings.avoid,
+            // old setting stays in force until the shop first saves those facts.
+            factsSaved ? null : settings.avoid,
             maxText
         );
         if (!state) return 0;
@@ -377,7 +377,7 @@ export class MarketingPostSuggestService {
         now: Date
     ): Promise<{
         ctx: IMarketingPostSuggestContext;
-        neverMention: string | null;
+        factsSaved: boolean;
     }> {
         const on = (s: SRC) => sources.includes(s);
         const [profile, posts, knowledge, offers, questions] =
@@ -427,7 +427,7 @@ export class MarketingPostSuggestService {
             pillars: pillars.map(p => p.name),
             missingPillar: missingPillar(pillars, posts),
         };
-        return { ctx, neverMention: profile.facts?.neverMention || null };
+        return { ctx, factsSaved: profile.facts != null };
     }
 
     /**

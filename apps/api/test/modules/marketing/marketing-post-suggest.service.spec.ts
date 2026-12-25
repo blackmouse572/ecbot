@@ -183,6 +183,33 @@ describe('MarketingPostSuggestService.suggest', () => {
         );
     });
 
+    it('drops the old Cài đặt gợi ý avoid once the shop has saved its facts, even empty', async () => {
+        const t = setup();
+        t.profileService.read.mockResolvedValueOnce({
+            messages: [],
+            pillars: [],
+            voice: null,
+            facts: {
+                hotline: null,
+                link: null,
+                address: null,
+                neverMention: null,
+            },
+            competitors: [],
+            shopDates: [],
+        } as any);
+        t.ai.write.mockResolvedValueOnce({
+            text: JSON.stringify([{ reason: 'r', text: 'Bài 1' }]),
+            usage: undefined,
+            model: 'm',
+        } as any);
+
+        await t.service.suggest('ws', MONDAY_7AM);
+
+        const [instructions] = t.ai.write.mock.calls[0] as any;
+        expect(instructions).not.toContain('giá shop khác');
+    });
+
     it('keeps every suggestion within the shortest limit of the chosen channels', async () => {
         const t = setup();
         t.accountRepository.find.mockResolvedValueOnce([
