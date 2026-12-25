@@ -17,3 +17,10 @@ export enum ENUM_MARKETING_PROFILE_GAP {
     /** Bỏ qua: not for this shop. */
     SKIP = 'SKIP',
 }
+
+/** Where the first-run draft (AI soạn hồ sơ) is. */
+export enum ENUM_MARKETING_PROFILE_DRAFT_STATUS {
+    RUNNING = 'RUNNING',
+    DONE = 'DONE',
+    FAILED = 'FAILED',
+}

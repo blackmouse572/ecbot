@@ -10,13 +10,15 @@ import { MARKETING_POST_QUEUE } from '../constants/marketing-post.constant';
 import { MarketingPostTaskHandleDoc } from '../docs/marketing-post.task.doc';
 import { MarketingPostTaskDto } from '../dtos/marketing-post.task.dto';
 import { MarketingPostPublishService } from '../services/marketing-post-publish.service';
+import { MarketingProfileDraftService } from '../services/marketing-profile-draft.service';
 
 @ApiTags('modules.tasks.marketing-post')
 @Controller({ version: '1', path: '/tasks' })
 export class MarketingPostTaskController {
     constructor(
         private readonly publishService: MarketingPostPublishService,
-        private readonly suggestService: MarketingPostSuggestService
+        private readonly suggestService: MarketingPostSuggestService,
+        private readonly draftService: MarketingProfileDraftService
     ) {}
 
     @MarketingPostTaskHandleDoc()
@@ -27,6 +29,8 @@ export class MarketingPostTaskController {
     async handle(@Body() dto: MarketingPostTaskDto): Promise<IResponse> {
         if (dto.jobName === ENUM_MARKETING_POST_PROCESS.SUGGEST) {
             await this.suggestService.suggest(dto.workspaceId);
+        } else if (dto.jobName === ENUM_MARKETING_POST_PROCESS.PROFILE_DRAFT) {
+            await this.draftService.run(dto.workspaceId);
         } else {
             await this.publishService.publish(dto.postId);
         }

@@ -17643,6 +17643,22 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "json"
+        },
+        "draft": {
+          "name": "draft",
+          "type": "jsonb",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "json"
         }
       },
       "name": "marketing_profiles",

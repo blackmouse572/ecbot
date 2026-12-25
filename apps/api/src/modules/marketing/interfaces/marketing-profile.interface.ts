@@ -1,4 +1,5 @@
 import {
+    ENUM_MARKETING_PROFILE_DRAFT_STATUS,
     ENUM_MARKETING_PROFILE_GAP,
     ENUM_MARKETING_PROFILE_SOURCE,
 } from '../enums/marketing-profile.enum';
@@ -90,4 +91,42 @@ export interface IMarketingOccasion {
     shop: boolean;
     /** Posts set to go out (or gone out) that day, suggestions left out. */
     posts: number;
+}
+
+/** Shop material the first-run draft (K0) reads. */
+export interface IMarketingProfileDraftContext {
+    shopName: string;
+    website: { url: string; text: string } | null;
+    knowledge: string[];
+    questions: string[];
+    offers: string[];
+    posts: string[];
+    competitors: { url: string; text: string }[];
+}
+
+/** What the first-run draft wrote, before it is merged into the profile. */
+export interface IMarketingProfileDraftResult {
+    messages: string[];
+    pillars: { name: string; target: number }[];
+    competitors: Omit<IMarketingProfileCompetitor, 'source' | 'readAt'>[];
+}
+
+/** The first-run draft's run, kept on the profile for the page to follow. */
+export interface IMarketingProfileDraft {
+    status: ENUM_MARKETING_PROFILE_DRAFT_STATUS;
+    startedAt: Date;
+    finishedAt: Date | null;
+    /** The member who started it, told when it is done. */
+    by: string;
+    shopName: string;
+    /** For the link in the done notification. */
+    slug: string;
+    website: string | null;
+    competitors: string[];
+    /** Items the AI filled in, per part; null until done. */
+    filled: {
+        messages: number;
+        pillars: number;
+        competitors: number;
+    } | null;
 }

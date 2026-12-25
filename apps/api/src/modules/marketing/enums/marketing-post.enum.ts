@@ -36,6 +36,8 @@ export enum ENUM_MARKETING_POST_PROCESS {
     PUBLISH = 'marketing-post.publish',
     /** Write a workspace's Gợi ý for the week. */
     SUGGEST = 'marketing-post.suggest',
+    /** Draft a workspace's content profile on first run (AI soạn hồ sơ). */
+    PROFILE_DRAFT = 'marketing-post.profile-draft',
 }
 
 /** Why an account did not get the post, so the app can offer the right fix. */

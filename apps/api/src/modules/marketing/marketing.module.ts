@@ -44,6 +44,8 @@ import { MarketingSavedAudienceRepository } from './repository/repositories/mark
 import { MarketingSettingsRepository } from './repository/repositories/marketing-settings.repository';
 import { MarketingAudienceService } from './services/marketing-audience.service';
 import { MarketingOverviewService } from './services/marketing-overview.service';
+import { MarketingProfileDraftService } from './services/marketing-profile-draft.service';
+import { NotificationModule } from '@app/modules/notification/notification.module';
 import { MarketingSavedAudienceService } from './services/marketing-saved-audience.service';
 import { MarketingDraftService } from './services/marketing-draft.service';
 import { MarketingSendService } from './services/marketing-send.service';
@@ -78,10 +80,12 @@ import { MarketingJourneyService } from './services/marketing-journey.service';
         AccountModule,
         AwsModule,
         HttpModule.register({ timeout: 1000 * 30 }),
+        NotificationModule,
     ],
     providers: [
         MarketingOverviewRepository,
         MarketingOverviewService,
+        MarketingProfileDraftService,
         MarketingAudienceRepository,
         MarketingAudienceService,
         MarketingSavedAudienceRepository,
@@ -125,6 +129,7 @@ import { MarketingJourneyService } from './services/marketing-journey.service';
         },
     ],
     exports: [
+        MarketingProfileDraftService,
         MarketingOverviewService,
         MarketingAudienceService,
         MarketingSavedAudienceService,

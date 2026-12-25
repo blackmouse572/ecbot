@@ -35,3 +35,19 @@ export const MARKETING_PROFILE_ADDRESS_WORDS: Record<
     shop_ban: { self: 'shop', customer: 'bạn' },
     toi_quykhach: { self: 'tôi', customer: 'quý khách' },
 };
+
+/** AI soạn hồ sơ: how much of the shop's material one draft reads. */
+export const MARKETING_PROFILE_DRAFT = {
+    /** Characters kept from each web page. */
+    pageText: 4000,
+    /** Bytes read from each web page. */
+    pageBytes: 1_000_000,
+    pageTimeoutMs: 15_000,
+    knowledge: 30,
+    snippet: 400,
+    questions: 60,
+    offers: 10,
+    posts: 10,
+    /** A run older than this is taken as dead, so a new one may start. */
+    staleMs: 15 * 60 * 1000,
+} as const;

@@ -1,5 +1,20 @@
 {
     "get": "Content profile loaded.",
     "update": "Content profile saved.",
-    "occasions": "Upcoming dates loaded."
+    "occasions": "Upcoming dates loaded.",
+    "draft": "The AI is drafting your content profile. You can leave the page; you will get a notification when it is done.",
+    "error": {
+        "draftRunning": "The AI is already drafting your profile. Wait for it to finish, then try again."
+    },
+    "notification": {
+        "draftDone": {
+            "title": "Your content profile is drafted",
+            "message": "The AI filled in the empty parts. Items it guessed are tagged, so check and edit them."
+        },
+        "draftFailed": {
+            "title": "The AI couldn't draft your content profile",
+            "message": "Something went wrong while reading your shop's data. Try again in a few minutes."
+        },
+        "actionText": "View profile"
+    }
 }

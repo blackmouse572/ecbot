@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
 import {
+    ENUM_MARKETING_PROFILE_DRAFT_STATUS,
     ENUM_MARKETING_PROFILE_GAP,
     ENUM_MARKETING_PROFILE_SOURCE,
 } from '../../enums/marketing-profile.enum';
@@ -160,6 +161,52 @@ export class MarketingProfileShopDateResponseDto {
     year: number | null;
 }
 
+export class MarketingProfileDraftFilledResponseDto {
+    @Expose()
+    @ApiProperty()
+    messages: number;
+
+    @Expose()
+    @ApiProperty()
+    pillars: number;
+
+    @Expose()
+    @ApiProperty()
+    competitors: number;
+}
+
+/** The last AI soạn hồ sơ run, for the page to follow. */
+export class MarketingProfileDraftResponseDto {
+    @Expose()
+    @ApiProperty({ enum: ENUM_MARKETING_PROFILE_DRAFT_STATUS })
+    status: ENUM_MARKETING_PROFILE_DRAFT_STATUS;
+
+    @Expose()
+    @ApiProperty()
+    startedAt: Date;
+
+    @Expose()
+    @ApiPropertyOptional({ nullable: true, type: Date })
+    finishedAt: Date | null;
+
+    @Expose()
+    @ApiPropertyOptional({ nullable: true, type: String })
+    website: string | null;
+
+    @Expose()
+    @ApiProperty({ type: [String] })
+    competitors: string[];
+
+    @Expose()
+    @Type(() => MarketingProfileDraftFilledResponseDto)
+    @ApiPropertyOptional({
+        nullable: true,
+        type: MarketingProfileDraftFilledResponseDto,
+        description: 'Items the AI filled in, per part; null until done',
+    })
+    filled: MarketingProfileDraftFilledResponseDto | null;
+}
+
 /** The content profile the Bài đăng tabs edit. */
 export class MarketingProfileGetResponseDto {
     @Expose()
@@ -207,4 +254,13 @@ export class MarketingProfileGetResponseDto {
     @Type(() => MarketingProfileShopDateResponseDto)
     @ApiProperty({ type: [MarketingProfileShopDateResponseDto] })
     shopDates: MarketingProfileShopDateResponseDto[];
+
+    @Expose()
+    @Type(() => MarketingProfileDraftResponseDto)
+    @ApiPropertyOptional({
+        nullable: true,
+        type: MarketingProfileDraftResponseDto,
+        description: 'The last AI soạn hồ sơ run; null when none ran',
+    })
+    draft: MarketingProfileDraftResponseDto | null;
 }

@@ -96,6 +96,22 @@ export class MarketingPostRepository extends DatabaseRepository<MarketingPostEnt
         );
     }
 
+    /** AI soạn hồ sơ: the newest posts that went out, as the shop wrote them. */
+    async recentPublishedTexts(
+        workspaceId: string,
+        limit: number,
+        snippet: number
+    ): Promise<string[]> {
+        const rows: { text: string }[] = await this.em.getConnection().execute(
+            `SELECT left(text, ?) AS text FROM marketing_posts
+                 WHERE workspace_id = ? AND deleted_at IS NULL AND status = ?
+                 ORDER BY published_at DESC NULLS LAST
+                 LIMIT ?`,
+            [snippet, workspaceId, S.PUBLISHED, limit]
+        );
+        return rows.map(r => r.text);
+    }
+
     /** Gợi ý, Tiếp thị: offers the shop sent in the last 30 days. */
     async suggestOffers(
         workspaceId: string,

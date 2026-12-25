@@ -1684,13 +1684,13 @@ export type MarketingSendTaskDto = {
 };
 
 export type MarketingPostTaskDto = {
-    jobName: 'marketing-post.publish' | 'marketing-post.suggest';
+    jobName: 'marketing-post.publish' | 'marketing-post.suggest' | 'marketing-post.profile-draft';
     /**
      * PUBLISH: the marketing_posts row
      */
     postId?: string;
     /**
-     * SUGGEST: the workspace
+     * SUGGEST and PROFILE_DRAFT: the workspace
      */
     workspaceId?: string;
 };
@@ -9345,6 +9345,24 @@ export type MarketingProfileShopDateResponseDto = {
     year?: number | null;
 };
 
+export type MarketingProfileDraftFilledResponseDto = {
+    messages: number;
+    pillars: number;
+    competitors: number;
+};
+
+export type MarketingProfileDraftResponseDto = {
+    status: 'RUNNING' | 'DONE' | 'FAILED';
+    startedAt: string;
+    finishedAt?: string | null;
+    website?: string | null;
+    competitors: Array<string>;
+    /**
+     * Items the AI filled in, per part; null until done
+     */
+    filled?: MarketingProfileDraftFilledResponseDto | null;
+};
+
 export type MarketingProfileGetResponseDto = {
     messages: Array<MarketingProfileMessageResponseDto>;
     pillars: Array<MarketingProfilePillarResponseDto>;
@@ -9359,6 +9377,10 @@ export type MarketingProfileGetResponseDto = {
     facts?: MarketingProfileFactsResponseDto | null;
     competitors: Array<MarketingProfileCompetitorResponseDto>;
     shopDates: Array<MarketingProfileShopDateResponseDto>;
+    /**
+     * The last AI soạn hồ sơ run; null when none ran
+     */
+    draft?: MarketingProfileDraftResponseDto | null;
 };
 
 export type MarketingProfileMessageRequestDto = {
@@ -9449,6 +9471,17 @@ export type MarketingOccasionResponseDto = {
      * Gợi ý waiting for that day
      */
     suggested: number;
+};
+
+export type MarketingProfileDraftRequestDto = {
+    /**
+     * The shop's web page or Facebook page
+     */
+    website?: string;
+    /**
+     * Competitors' pages, read once for Đối thủ
+     */
+    competitors?: Array<string>;
 };
 
 export type FollowupListResponseDto = {
@@ -45422,6 +45455,85 @@ export type MarketingProfileWorkspaceControllerOccasionsV1Responses = {
 };
 
 export type MarketingProfileWorkspaceControllerOccasionsV1Response = MarketingProfileWorkspaceControllerOccasionsV1Responses[keyof MarketingProfileWorkspaceControllerOccasionsV1Responses];
+
+export type MarketingProfileWorkspaceControllerDraftV1Data = {
+    body: MarketingProfileDraftRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/marketing/profile/draft';
+};
+
+export type MarketingProfileWorkspaceControllerDraftV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingProfileWorkspaceControllerDraftV1Error = MarketingProfileWorkspaceControllerDraftV1Errors[keyof MarketingProfileWorkspaceControllerDraftV1Errors];
+
+export type MarketingProfileWorkspaceControllerDraftV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingProfileGetResponseDto;
+    };
+};
+
+export type MarketingProfileWorkspaceControllerDraftV1Response = MarketingProfileWorkspaceControllerDraftV1Responses[keyof MarketingProfileWorkspaceControllerDraftV1Responses];
 
 export type FollowupWorkspaceControllerListV1Data = {
     body?: never;

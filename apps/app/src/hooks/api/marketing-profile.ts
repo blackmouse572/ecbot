@@ -2,10 +2,12 @@ import { queryKeysFactory } from "@/libs/query-factory";
 import {
   marketingPostWorkspaceControllerOccasionV1,
   type MarketingPostOccasionRequestDto,
+  marketingProfileWorkspaceControllerDraftV1,
   marketingProfileWorkspaceControllerGetV1,
   marketingProfileWorkspaceControllerOccasionsV1,
   marketingProfileWorkspaceControllerUpdateV1,
   type MarketingOccasionResponseDto,
+  type MarketingProfileDraftRequestDto,
   type MarketingProfileGetResponseDto,
   type MarketingProfileUpdateRequestDto,
 } from "@repo/client";
@@ -14,6 +16,7 @@ import { marketingPostKeys } from "./marketing-posts";
 
 export type {
   MarketingOccasionResponseDto,
+  MarketingProfileDraftRequestDto,
   MarketingProfileCompetitorResponseDto,
   MarketingProfileGetResponseDto,
   MarketingProfileUpdateRequestDto,
@@ -24,6 +27,8 @@ export type MarketingProfileSource =
   MarketingProfileGetResponseDto["messages"][number]["source"];
 
 export const marketingProfileKeys = queryKeysFactory("marketing-profile");
+
+const PROFILE_DRAFT_POLL_MS = 3000;
 
 const occasionsKey = (workspace: string) =>
   [...marketingProfileKeys.all, "occasions", workspace] as const;
@@ -38,8 +43,24 @@ export const useMarketingProfile = (workspace: string) => {
         (res) => res.data.data as MarketingProfileGetResponseDto,
       ),
     enabled: !!workspace,
+    // AI soạn hồ sơ runs in the background: follow it until it is done.
+    refetchInterval: (query) =>
+      query.state.data?.draft?.status === "RUNNING"
+        ? PROFILE_DRAFT_POLL_MS
+        : false,
   });
   return { ...rest, profile: data };
+};
+
+/** AI soạn hồ sơ: starts the background draft of the empty parts. */
+export const useStartProfileDraft = (workspace: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: MarketingProfileDraftRequestDto) =>
+      marketingProfileWorkspaceControllerDraftV1({ path: { workspace }, body }),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: marketingProfileKeys.all }),
+  });
 };
 
 /** Saves the parts sent; each replaces the saved one whole. */

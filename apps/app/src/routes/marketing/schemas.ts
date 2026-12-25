@@ -413,3 +413,42 @@ export const profileDatesSchema = zod.object({
     .max(PL.shopDates),
 });
 export type ProfileDatesFormData = zod.infer<typeof profileDatesSchema>;
+
+/** "lumi.vn" reads as "https://lumi.vn"; blank or any other scheme stays. */
+const withScheme = (value: string) => {
+  const url = value.trim();
+  return !url || /^[a-z][a-z\d+.-]*:\/\//i.test(url) ? url : `https://${url}`;
+};
+
+const isUrl = (value: string) => {
+  try {
+    const { protocol, hostname } = new URL(value);
+    return /^https?:$/.test(protocol) && hostname.includes(".");
+  } catch {
+    return false;
+  }
+};
+
+/** AI soạn hồ sơ: the shop's page and up to five competitors' pages. */
+export const profileDraftSchema = zod.object({
+  website: zod
+    .string()
+    .max(PL.url)
+    .transform(withScheme)
+    .refine((v) => !v || isUrl(v), {
+      error: () => t("marketing.profile.draft.errors.url"),
+    }),
+  competitors: zod
+    .array(zod.string().transform(withScheme))
+    .max(PL.competitors, {
+      error: () =>
+        t("marketing.profile.draft.errors.competitors", {
+          count: PL.competitors,
+        }),
+    })
+    .refine((list) => list.every(isUrl), {
+      error: () => t("marketing.profile.draft.errors.url"),
+    }),
+});
+export type ProfileDraftFormInput = zod.input<typeof profileDraftSchema>;
+export type ProfileDraftFormData = zod.output<typeof profileDraftSchema>;

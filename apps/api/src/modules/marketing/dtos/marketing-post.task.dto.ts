@@ -16,10 +16,13 @@ export class MarketingPostTaskDto {
     @IsUUID()
     postId?: string;
 
-    @ApiPropertyOptional({ description: 'SUGGEST: the workspace' })
+    @ApiPropertyOptional({
+        description: 'SUGGEST and PROFILE_DRAFT: the workspace',
+    })
     @ValidateIf(
         (dto: MarketingPostTaskDto) =>
-            dto.jobName === ENUM_MARKETING_POST_PROCESS.SUGGEST
+            dto.jobName === ENUM_MARKETING_POST_PROCESS.SUGGEST ||
+            dto.jobName === ENUM_MARKETING_POST_PROCESS.PROFILE_DRAFT
     )
     @IsUUID()
     workspaceId?: string;

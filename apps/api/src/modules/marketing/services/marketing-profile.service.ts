@@ -63,6 +63,7 @@ export class MarketingProfileService {
                 })),
                 voice: saved?.voice ?? (agent && this.agentVoice(agent)),
                 voiceFromAgent: agent?.name ?? null,
+                draft: saved?.draft ?? null,
             },
             { excludeExtraneousValues: true }
         );
