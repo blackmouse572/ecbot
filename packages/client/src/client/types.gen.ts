@@ -8648,6 +8648,22 @@ export type MarketingOverviewHealthDto = {
      */
     sentPrevious: number;
     /**
+     * Offers sent within the range that got a reply
+     */
+    replied: number;
+    /**
+     * Offers sent in the range before that got a reply
+     */
+    repliedPrevious: number;
+    /**
+     * Posts published within the range
+     */
+    posts: number;
+    /**
+     * Posts published in the range before
+     */
+    postsPrevious: number;
+    /**
      * Percent of the offers sent within the range that got a reply; null when none went out
      */
     replyRate: number | null;

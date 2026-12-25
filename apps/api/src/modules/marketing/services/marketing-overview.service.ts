@@ -47,16 +47,25 @@ export class MarketingOverviewService {
             ),
             rules,
         };
-        const [stageRows, moves, funnelRows, counts, optOuts, results, nudges] =
-            await Promise.all([
-                this.repository.stageCounts(w),
-                this.repository.moves(w),
-                this.repository.funnel(w),
-                this.repository.now(w),
-                this.repository.optOuts(w),
-                this.repository.results(w),
-                this.repository.nudges(w),
-            ]);
+        const [
+            stageRows,
+            moves,
+            funnelRows,
+            counts,
+            optOuts,
+            results,
+            nudges,
+            published,
+        ] = await Promise.all([
+            this.repository.stageCounts(w),
+            this.repository.moves(w),
+            this.repository.funnel(w),
+            this.repository.now(w),
+            this.repository.optOuts(w),
+            this.repository.results(w),
+            this.repository.nudges(w),
+            this.repository.published(w),
+        ]);
         const stages = CUSTOMER_JOURNEY_STAGE_ORDER.map(stage => {
             const row = stageRows.find(r => r.stage === stage);
             return {
@@ -94,8 +103,12 @@ export class MarketingOverviewService {
                         results.replied.previous,
                         results.sent.previous
                     ),
+                    replied: results.replied.current,
+                    repliedPrevious: results.replied.previous,
                     orders: results.orders.current,
                     ordersPrevious: results.orders.previous,
+                    posts: published.current,
+                    postsPrevious: published.previous,
                 },
                 nudges: nudges.enabled
                     ? {

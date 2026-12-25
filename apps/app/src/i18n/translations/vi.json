@@ -4618,45 +4618,30 @@
       "customers_one": "{{value}} khách",
       "customers_other": "{{value}} khách",
       "todos": {
-        "title": "Việc nên làm tuần này",
-        "excluded": "Đã bỏ {{value}} khách không nên nhắn.",
         "NEW": {
           "title_one": "{{value}} khách nhắn tin lần đầu tuần này",
-          "title_other": "{{value}} khách nhắn tin lần đầu tuần này",
-          "what_one": "khách nhắn tin lần đầu tuần này",
-          "what_other": "khách nhắn tin lần đầu tuần này"
+          "title_other": "{{value}} khách nhắn tin lần đầu tuần này"
         },
         "INTERESTED": {
           "title_one": "{{value}} khách xem sản phẩm nhưng chưa hỏi giá",
-          "title_other": "{{value}} khách xem sản phẩm nhưng chưa hỏi giá",
-          "what_one": "khách xem sản phẩm nhưng chưa hỏi giá",
-          "what_other": "khách xem sản phẩm nhưng chưa hỏi giá"
+          "title_other": "{{value}} khách xem sản phẩm nhưng chưa hỏi giá"
         },
         "ASKED_PRICE": {
           "title_one": "{{value}} khách hỏi giá 7 ngày qua nhưng chưa mua",
-          "title_other": "{{value}} khách hỏi giá 7 ngày qua nhưng chưa mua",
-          "what_one": "khách hỏi giá 7 ngày qua nhưng chưa mua",
-          "what_other": "khách hỏi giá 7 ngày qua nhưng chưa mua"
+          "title_other": "{{value}} khách hỏi giá 7 ngày qua nhưng chưa mua"
         },
         "CROSS_SELL": {
           "title_one": "{{value}} khách mua lần đầu được 15 đến 30 ngày",
-          "title_other": "{{value}} khách mua lần đầu được 15 đến 30 ngày",
-          "what_one": "khách mua lần đầu được 15 đến 30 ngày",
-          "what_other": "khách mua lần đầu được 15 đến 30 ngày"
+          "title_other": "{{value}} khách mua lần đầu được 15 đến 30 ngày"
         },
         "REPURCHASE": {
           "title_one": "{{value}} khách sắp dùng hết hàng đã mua",
-          "title_other": "{{value}} khách sắp dùng hết hàng đã mua",
-          "what_one": "khách sắp dùng hết hàng đã mua",
-          "what_other": "khách sắp dùng hết hàng đã mua"
+          "title_other": "{{value}} khách sắp dùng hết hàng đã mua"
         },
         "WIN_BACK": {
           "title_one": "{{value}} khách đã mua nhưng 31 đến 90 ngày chưa quay lại",
-          "title_other": "{{value}} khách đã mua nhưng 31 đến 90 ngày chưa quay lại",
-          "what_one": "khách đã mua nhưng 31 đến 90 ngày chưa quay lại",
-          "what_other": "khách đã mua nhưng 31 đến 90 ngày chưa quay lại"
-        },
-        "notNeeded": "Chưa cần nhắn"
+          "title_other": "{{value}} khách đã mua nhưng 31 đến 90 ngày chưa quay lại"
+        }
       },
       "funnel": {
         "title": "Khách đã đi qua mỗi giai đoạn",
@@ -4671,11 +4656,9 @@
       },
       "health": {
         "sent": "Tin đã gửi",
-        "replyRate": "Tỷ lệ trả lời",
         "orders": "Đơn sau tin",
-        "optOuts": "Dừng nhận tin",
-        "paused": "Đang tạm ngưng",
-        "pausedHint": "Tự nhận tin lại khi hết hạn"
+        "replied": "Lượt trả lời",
+        "posts": "Bài đã đăng"
       },
       "nudges": {
         "title": "Bot tự nhắc khách hỏi giá",
@@ -4687,21 +4670,28 @@
         "none": "<b>Bot tự nhắc khách hỏi giá</b>: chưa nhắc khách nào trong {{days}} ngày qua."
       },
       "hero": {
-        "eyebrow": "Tiếp thị · từ {{date}}",
-        "since": "Từ {{date}}",
-        "title_one": "{{value}} khách nên nhắn tuần này",
-        "title_other": "{{value}} khách nên nhắn tuần này",
-        "excluded": "Đã bỏ <b>{{value}}</b> khách không nên nhắn.",
-        "results": "Tin gửi {{days}} ngày qua: <b>{{rate}}</b> khách trả lời, mang về <b>{{orders}}</b> đơn.",
+        "eyebrow": "Tiếp thị · {{date}}",
+        "title_other": "Tuần này làm {{count}} việc là đủ",
+        "results": "Tin gửi {{days}} ngày qua có <b>{{replied}} lượt trả lời</b> và mang về <b>{{orders}} đơn</b>.",
         "noSends": "Chưa gửi tin nào trong {{days}} ngày qua.",
-        "stages": "{{value}} khách, theo giai đoạn",
-        "doFirst": "Nên làm trước"
+        "done": "Tuần này xong rồi"
       },
       "results": {
         "before": "{{days}} ngày trước",
-        "now": "{{days}} ngày qua",
-        "paused": "{{value}} khách đang tạm ngưng nhận tin"
-      }
+        "now": "{{days}} ngày qua"
+      },
+      "jobs": {
+        "sendHint": "AI viết sẵn tin. Bạn đọc lại rồi gửi.",
+        "review_other": "Duyệt {{count}} bài AI viết sẵn",
+        "reviewHint": "Bài chỉ lên kênh sau khi bạn duyệt.",
+        "reviewFor": "Có bài cho {{name}} ngày {{date}}.",
+        "reviewAction_other": "Xem {{count}} bài",
+        "occasion": "Chưa có bài cho {{name}} ({{date}})",
+        "occasionHint": "AI viết một bài cho dịp này, bạn duyệt rồi mới đăng.",
+        "scheduled_other": "{{count}} bài đã hẹn giờ đăng"
+      },
+      "customersCard": "Khách của bạn",
+      "resultsTitle": "Kết quả"
     },
     "exclusion": {
       "STOPPED": "đã dừng nhận tin",

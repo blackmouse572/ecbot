@@ -1,11 +1,19 @@
+import userEvent from "@testing-library/user-event";
 import { TooltipProvider } from "@medusajs/ui";
-import { render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { format } from "date-fns";
 import type { ReactNode } from "react";
 import { HelmetProvider } from "react-helmet-async";
 import { MemoryRouter } from "react-router-dom";
 import "@/i18n";
 import i18n from "@/i18n";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MarketingOverviewResponseDto } from "@/hooks/api/marketing-overview";
 
 class ResizeObserverMock {
@@ -55,6 +63,10 @@ const overview = {
     replyRatePrevious: 9,
     orders: 94,
     ordersPrevious: 85,
+    replied: 120,
+    repliedPrevious: 155,
+    posts: 4,
+    postsPrevious: 1,
   },
 } as unknown as MarketingOverviewResponseDto;
 
@@ -74,6 +86,28 @@ useMarketingOverview.mockImplementation(() => ({
   error: null,
 }));
 
+const posts = vi.hoisted(() => ({
+  counts: { SUGGESTED: 2, SCHEDULED: 1 } as Record<string, number>,
+  occasions: [] as unknown[],
+  write: vi.fn(),
+}));
+vi.mock("@/hooks/api/marketing-posts", () => ({
+  useMarketingPostCounts: () => ({ counts: posts.counts, isLoading: false }),
+}));
+vi.mock("@/hooks/api/marketing-profile", () => ({
+  useMarketingOccasions: () => ({
+    occasions: posts.occasions,
+    isLoading: false,
+  }),
+  useWriteOccasionPost: () => ({ mutateAsync: posts.write, isPending: false }),
+}));
+
+/** yyyy-MM-dd, `days` from today. */
+const inDays = (days: number) => {
+  const day = new Date();
+  day.setDate(day.getDate() + days);
+  return format(day, "yyyy-MM-dd");
+};
 const arrivalRow = (
   kind: string,
   key: string,
@@ -132,68 +166,122 @@ const renderPage = (url = "/") =>
 describe("MarketingOverview", () => {
   beforeAll(() => i18n.changeLanguage("vi"));
 
-  it("sums up who to message this week and what the sends brought", () => {
+  beforeEach(() => {
+    posts.counts = { SUGGESTED: 2, SCHEDULED: 1 };
+    posts.occasions = [];
+    posts.write.mockReset().mockResolvedValue({});
+  });
+
+  it("says how many jobs this week and what the sends brought", () => {
     renderPage();
 
     expect(
-      screen.getByRole("heading", { name: "49 khách nên nhắn tuần này" }),
+      screen.getByRole("heading", { name: "Tuần này làm 3 việc là đủ" }),
     ).toBeTruthy();
     expect(screen.getByTestId("overview-summary")).toHaveTextContent(
-      "Đã bỏ 6 khách không nên nhắn. Tin gửi 7 ngày qua: 6,1% khách trả lời, mang về 94 đơn.",
+      "Tin gửi 7 ngày qua có 120 lượt trả lời và mang về 94 đơn.",
     );
   });
 
-  it("puts the first thing to do next to the summary", () => {
+  it("lists at most three jobs, the first send, the Gợi ý waiting, then the next send", () => {
     renderPage();
 
-    const first = within(screen.getByTestId("do-first"));
-    expect(first.getByText("1 khách nhắn tin lần đầu tuần này")).toBeTruthy();
+    const jobs = screen.getAllByTestId("overview-job");
+    expect(jobs).toHaveLength(3);
+    const [send, review, next] = jobs.map((job) => within(job));
+    expect(send.getByText("1 khách nhắn tin lần đầu tuần này")).toBeTruthy();
     expect(
-      first.getByRole("link", { name: "Chào khách mới" }).getAttribute("href"),
+      send.getByRole("link", { name: "Chào khách mới" }).getAttribute("href"),
     ).toBe("/send/NEW");
+    expect(review.getByText("Duyệt 2 bài AI viết sẵn")).toBeTruthy();
     expect(
-      screen.getByRole("link", { name: "Tạo chiến dịch" }).getAttribute("href"),
-    ).toBe("/custom");
+      review.getByRole("link", { name: "Xem 2 bài" }).getAttribute("href"),
+    ).toBe("/posts?view=list&tab=SUGGESTED");
+    expect(
+      next.getByRole("link", { name: "Nhắc kèm ưu đãi" }).getAttribute("href"),
+    ).toBe("/send/ASKED_PRICE");
+    expect(screen.getByText("1 bài đã hẹn giờ đăng")).toBeTruthy();
   });
 
-  it("shows the stages as one bar, each with its count and change", () => {
+  it("asks the AI for a post when a date close by has none", async () => {
+    posts.occasions = [
+      { date: inDays(30), name: "Xa quá", shop: false, posts: 0, suggested: 0 },
+      {
+        date: inDays(5),
+        name: "Tết Dương lịch",
+        shop: false,
+        posts: 0,
+        suggested: 0,
+      },
+    ];
+    posts.counts = { SUGGESTED: 0, SCHEDULED: 0 };
     renderPage();
 
-    const bar = within(screen.getByTestId("stage-bar"));
-    expect(bar.getByText("18 khách, theo giai đoạn")).toBeTruthy();
-    expect(bar.getByText("Mới biết")).toBeTruthy();
-    expect(bar.getByText("12")).toBeTruthy();
-    expect(bar.getByText("+2")).toBeTruthy();
+    const job = within(screen.getAllByTestId("overview-job")[1]);
+    expect(job.getByText(/Chưa có bài cho Tết Dương lịch/)).toBeTruthy();
+    fireEvent.click(job.getByRole("button", { name: "Nhờ AI viết bài" }));
+
+    await waitFor(() =>
+      expect(posts.write).toHaveBeenCalledWith({
+        name: "Tết Dương lịch",
+        date: inDays(5),
+      }),
+    );
   });
 
-  it("gives each stage with customers to message a tile, and the rest one line", () => {
+  it("says the week is done when there is nothing to do", () => {
+    useMarketingOverview.mockReturnValueOnce({
+      overview: {
+        ...overview,
+        todos: overview.todos.map((todo) => ({ ...todo, count: 0 })),
+      },
+      isLoading: false,
+      isError: false,
+      error: null,
+    });
+    posts.counts = { SUGGESTED: 0, SCHEDULED: 0 };
     renderPage();
 
-    const price = within(screen.getByTestId("todo-ASKED_PRICE"));
-    expect(price.getByText("48")).toBeTruthy();
     expect(
-      price.getByText("khách hỏi giá 7 ngày qua nhưng chưa mua"),
+      screen.getByRole("heading", { name: "Tuần này xong rồi" }),
     ).toBeTruthy();
-    expect(price.getByText(/Đã bỏ 6 khách không nên nhắn/)).toBeTruthy();
-    expect(screen.queryByTestId("todo-INTERESTED")).toBeNull();
-
-    const rest = within(screen.getByTestId("not-needed"));
-    expect(rest.getByText("Chưa cần nhắn")).toBeTruthy();
-    expect(rest.getByText("Quan tâm")).toBeTruthy();
-    expect(rest.getByText("3 khách")).toBeTruthy();
+    expect(screen.queryByTestId("overview-job")).toBeNull();
   });
 
-  it("puts each stage's customers and their change on its tile, once", () => {
+  it("keeps Tạo chiến dịch and Cài đặt gửi tin out of sight, in ⋯", async () => {
     renderPage();
 
-    const fresh = within(screen.getByTestId("todo-NEW"));
-    expect(fresh.getByText("12 khách")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Tạo chiến dịch" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Cài đặt gửi tin" })).toBeNull();
+
+    const more = screen
+      .getAllByRole("button")
+      .find((b) => b.getAttribute("aria-haspopup") === "menu");
+    await userEvent.setup().click(more!);
+
+    expect(
+      (
+        await screen.findByRole("menuitem", { name: "Tạo chiến dịch" })
+      ).getAttribute("href"),
+    ).toBe("/custom");
+    expect(
+      screen
+        .getByRole("menuitem", { name: "Cài đặt gửi tin" })
+        .getAttribute("href"),
+    ).toBe("/settings");
+  });
+
+  it("lists the customers by stage, each row opening them, with its change", () => {
+    renderPage();
+
+    expect(screen.getByTestId("stage-bar")).toBeTruthy();
+    const fresh = within(screen.getByRole("link", { name: /Mới biết/ }));
+    expect(fresh.getByText("12")).toBeTruthy();
     expect(fresh.getByText("+2")).toBeTruthy();
     // Under 5 customers last time, a change says nothing.
     expect(
-      within(screen.getByTestId("todo-ASKED_PRICE")).queryByText("+1"),
+      within(screen.getByRole("link", { name: /Hỏi giá/ })).queryByText("+1"),
     ).toBeNull();
-    expect(screen.queryByText(/tổng số khách/)).toBeNull();
   });
 
   it("names the funnel for what it counts", () => {
@@ -203,7 +291,7 @@ describe("MarketingOverview", () => {
     expect(screen.getByText("Cộng dồn từ trước đến nay")).toBeTruthy();
   });
 
-  it("compares a rate in points and a count by its difference", () => {
+  it("counts what marketing did against the range before", () => {
     renderPage();
 
     const results = within(screen.getByTestId("overview-results"));
@@ -211,21 +299,15 @@ describe("MarketingOverview", () => {
     expect(results.getAllByText("1.963")).toHaveLength(2);
     expect(results.getByText("1.722")).toBeTruthy();
     expect(results.getByText("+241")).toBeTruthy();
-    expect(results.getAllByText("6,1%").length).toBeGreaterThan(0);
-    expect(results.getByText("-2,9 điểm")).toBeTruthy();
-    expect(results.getByText("+9")).toBeTruthy();
-    expect(results.getByText("2 khách đang tạm ngưng nhận tin")).toBeTruthy();
+    expect(results.getByText("Lượt trả lời")).toBeTruthy();
+    expect(results.getByText("-35")).toBeTruthy();
+    expect(results.getByText("Bài đã đăng")).toBeTruthy();
+    expect(
+      screen.getByTestId("overview-results").querySelectorAll("dl"),
+    ).toHaveLength(4);
   });
 
-  // Review on #919: Dừng nhận tin had no before/now bars.
-  it("compares every result card with the range before, opt-outs too", () => {
-    renderPage();
-
-    const results = screen.getByTestId("overview-results");
-    expect(results.querySelectorAll("dl")).toHaveLength(4);
-  });
-
-  it("opens the customer list filtered by the stage a tile, line or move is about", () => {
+  it("opens the customer list filtered by the stage a row or move is about", () => {
     renderPage();
 
     const hrefs = screen
@@ -257,7 +339,7 @@ describe("MarketingOverview", () => {
     ).toBeTruthy();
   });
 
-  it("keeps the Việc nên làm tiles in place while loading", () => {
+  it("holds the place of the jobs while loading", () => {
     useMarketingOverview.mockReturnValueOnce({
       overview: undefined,
       isLoading: true,
@@ -266,7 +348,8 @@ describe("MarketingOverview", () => {
     });
     renderPage();
 
-    expect(screen.getAllByTestId("todo-skeleton")).toHaveLength(3);
+    expect(screen.queryByTestId("overview-job")).toBeNull();
+    expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
   });
 
   it("shows the bot's nudges to customers who asked the price", () => {

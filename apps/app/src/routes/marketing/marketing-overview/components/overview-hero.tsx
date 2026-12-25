@@ -1,125 +1,64 @@
 import { Dither } from "@/components/common/dither/dither";
-import { PHONE_QUERY } from "@/components/table/data-table/constants";
 import type { MarketingOverviewResponseDto } from "@/hooks/api/marketing-overview";
-import {
-  ANALYTICS_RANGES,
-  type AnalyticsRange,
-} from "@/hooks/api/workspace-analytics";
 import { useDate } from "@/hooks/use-date";
-import { useMediaQuery } from "@/hooks/use-media-query";
 import { useAnalyticsFormat } from "@/routes/dashboard/components/analytics/use-analytics-format";
 import { CogSixTooth, Plus } from "@medusajs/icons";
-import {
-  Button,
-  Container,
-  Heading,
-  IconButton,
-  Select,
-  Skeleton,
-  Text,
-} from "@medusajs/ui";
-import { Can } from "@repo/auth";
+import { Container, Heading, Skeleton, Text } from "@medusajs/ui";
+import { useAbility } from "@repo/auth";
 import { ActionMenu } from "@repo/ui/common-components";
+import { IconCircleCheckFilled } from "@tabler/icons-react";
 import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
-import { OverviewDoFirst } from "./overview-do-first";
-import { OverviewStageBar } from "./overview-stage-bar";
+import { useOverviewJobs } from "../use-overview-jobs";
+import { OverviewJobRow } from "./overview-job-row";
 
 type Props = {
   overview?: MarketingOverviewResponseDto;
-  isLoading: boolean;
-  range: AnalyticsRange;
   days: number;
-  setRange: (range: AnalyticsRange) => void;
 };
 
 const strong = <span className="text-ui-fg-base font-medium tabular-nums" />;
 
 /**
- * The top of Tổng quan tiếp thị, laid out like Hôm nay: how many customers
- * to message this week, one sentence on what the sends brought, every
- * customer by stage, and the one send to do first. A phone keeps the range
- * and the two actions (Cài đặt gửi tin inside ⋯) on the first line and
- * leaves Nên làm trước to the tiles below.
+ * The top of Tổng quan tiếp thị: how many jobs this week, one sentence on
+ * what the sends brought, then the jobs, each with one button. Tạo chiến
+ * dịch and Cài đặt gửi tin wait in ⋯, so the jobs are the only buttons.
  */
-export const OverviewHero: FC<Props> = ({
-  overview,
-  isLoading,
-  range,
-  days,
-  setRange,
-}) => {
+export const OverviewHero: FC<Props> = ({ overview, days }) => {
   const { t } = useTranslation();
   const f = useAnalyticsFormat();
   const { formatDate } = useDate();
-  const isPhone = useMediaQuery(PHONE_QUERY);
+  const ability = useAbility();
+  const { jobs, scheduled, isLoading } = useOverviewJobs(overview);
   const h = overview?.health;
 
-  const rangeSelect = (
-    <Select
-      size="small"
-      value={range}
-      onValueChange={(value) => setRange(value as AnalyticsRange)}
-    >
-      <Select.Trigger
-        className="w-[136px] sm:w-[160px]"
-        aria-label={t("marketing.overview.range")}
-      >
-        <Select.Value />
-      </Select.Trigger>
-      <Select.Content>
-        {ANALYTICS_RANGES.map((value) => (
-          <Select.Item key={value} value={value}>
-            {t(`dashboard.analytics.range.${value}`)}
-          </Select.Item>
-        ))}
-      </Select.Content>
-    </Select>
-  );
+  const menu = [
+    ...(ability.can("create", "MARKETING")
+      ? [{ icon: <Plus />, label: t("marketing.sends.create"), to: "custom" }]
+      : []),
+    ...(ability.can("update", "MARKETING")
+      ? [
+          {
+            icon: <CogSixTooth />,
+            label: t("marketing.settings.title"),
+            to: "settings",
+          },
+        ]
+      : []),
+  ];
 
   return (
     <Container className="relative isolate px-6 py-5 max-sm:px-4">
       <Dither tone="blue" rx={440} ry={170} className="max-md:hidden" />
       <Dither tone="blue" rx={190} ry={46} className="md:hidden" />
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
-        <div className="flex min-w-0 flex-1 flex-col gap-y-1">
-          <div className="flex items-center justify-between gap-x-2">
-            <Text size="small" className="text-ui-fg-subtle">
-              {overview &&
-                t(`marketing.overview.hero.${isPhone ? "since" : "eyebrow"}`, {
-                  date: formatDate(new Date(overview.since), "d MMM"),
-                })}
-            </Text>
-            {isPhone && (
-              <div className="flex items-center gap-x-1.5">
-                {rangeSelect}
-                <Can I="create" a="MARKETING">
-                  <IconButton size="small" asChild>
-                    <Link to="custom" aria-label={t("marketing.sends.create")}>
-                      <Plus />
-                    </Link>
-                  </IconButton>
-                </Can>
-                <Can I="update" a="MARKETING">
-                  <ActionMenu
-                    groups={[
-                      {
-                        actions: [
-                          {
-                            icon: <CogSixTooth />,
-                            label: t("marketing.settings.title"),
-                            to: "settings",
-                          },
-                        ],
-                      },
-                    ]}
-                  />
-                </Can>
-              </div>
-            )}
-          </div>
-          {isLoading || !overview || !h ? (
+      <div className="flex items-start justify-between gap-x-4">
+        <div className="flex min-w-0 flex-col gap-y-1">
+          <Text size="small" className="text-ui-fg-subtle">
+            {t("marketing.overview.hero.eyebrow", {
+              date: formatDate(new Date(), "EEEE dd/MM"),
+            })}
+          </Text>
+          {isLoading || !h ? (
             <>
               <Skeleton className="h-8 w-64" />
               <Skeleton className="my-1 h-4 w-full max-w-md" />
@@ -127,30 +66,20 @@ export const OverviewHero: FC<Props> = ({
           ) : (
             <>
               <Heading level="h1" className="animate-text-rise text-2xl">
-                {t("marketing.overview.hero.title", {
-                  count: overview.todoTotal.count,
-                  value: f.number(overview.todoTotal.count),
-                })}
+                {jobs.length
+                  ? t("marketing.overview.hero.title", { count: jobs.length })
+                  : t("marketing.overview.hero.done")}
               </Heading>
               <Text
                 data-testid="overview-summary"
                 className="text-ui-fg-subtle animate-text-rise-late max-w-xl"
               >
-                {overview.todoTotal.excluded > 0 && (
-                  <>
-                    <Trans
-                      i18nKey="marketing.overview.hero.excluded"
-                      values={{ value: f.number(overview.todoTotal.excluded) }}
-                      components={{ b: strong }}
-                    />{" "}
-                  </>
-                )}
-                {h.sent > 0 && h.replyRate !== null ? (
+                {h.sent > 0 ? (
                   <Trans
                     i18nKey="marketing.overview.hero.results"
                     values={{
                       days,
-                      rate: f.percent(h.replyRate),
+                      replied: f.number(h.replied),
                       orders: f.number(h.orders),
                     }}
                     components={{ b: strong }}
@@ -159,37 +88,33 @@ export const OverviewHero: FC<Props> = ({
                   t("marketing.overview.hero.noSends", { days })
                 )}
               </Text>
-              <div className="mt-3 max-w-xl">
-                <OverviewStageBar stages={overview.stages} />
-              </div>
             </>
           )}
         </div>
-        {!isPhone && (
-          <div className="flex w-full shrink-0 flex-col gap-y-3 lg:max-w-md lg:items-end">
-            <div className="flex items-center gap-x-2">
-              {rangeSelect}
-              <Can I="update" a="MARKETING">
-                <Button size="small" variant="secondary" asChild>
-                  <Link to="settings">
-                    <CogSixTooth />
-                    {t("marketing.settings.title")}
-                  </Link>
-                </Button>
-              </Can>
-              <Can I="create" a="MARKETING">
-                <Button size="small" variant="secondary" asChild>
-                  <Link to="custom">
-                    <Plus />
-                    {t("marketing.sends.create")}
-                  </Link>
-                </Button>
-              </Can>
-            </div>
-            {overview && <OverviewDoFirst todos={overview.todos} />}
-          </div>
-        )}
+        {menu.length > 0 && <ActionMenu groups={[{ actions: menu }]} />}
       </div>
+      {!isLoading && (jobs.length > 0 || scheduled > 0) && (
+        <ol className="divide-ui-border-base mt-4 flex flex-col divide-y border-t">
+          {jobs.map((job, index) => (
+            <OverviewJobRow
+              key={job.kind === "send" ? job.key : job.kind}
+              job={job}
+              index={index}
+            />
+          ))}
+          {scheduled > 0 && (
+            <li className="flex items-center gap-x-4 py-4">
+              <IconCircleCheckFilled
+                aria-hidden
+                className="text-ui-tag-green-icon size-6 shrink-0"
+              />
+              <Text size="small" className="text-ui-fg-subtle">
+                {t("marketing.overview.jobs.scheduled", { count: scheduled })}
+              </Text>
+            </li>
+          )}
+        </ol>
+      )}
     </Container>
   );
 };
