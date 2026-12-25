@@ -29,8 +29,12 @@ export const PendingOrderCard: FC<{ order: OrderGetResponseDto }> = ({
 
   return (
     <div className="bg-ui-bg-base shadow-borders-base flex flex-col gap-y-2 rounded-lg px-3 py-2.5">
-      <div className="flex items-center justify-between gap-x-2">
-        <Text size="small" weight="plus" className="truncate tabular-nums">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <Text
+          size="small"
+          weight="plus"
+          className="min-w-0 truncate tabular-nums"
+        >
           {order.code}
         </Text>
         <PendingOrderBadge order={order} />
@@ -43,7 +47,7 @@ export const PendingOrderCard: FC<{ order: OrderGetResponseDto }> = ({
         <OrderAmount order={order} />
       </div>
       {canUpdate && (
-        <div className="flex items-center justify-end gap-x-1.5">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <Button size="small" variant="secondary" asChild>
             <Link to={`/${workspaceSlug}/${ROUTES.Orders}/${order.id}/edit`}>
               {t("orders.actions.edit")}
