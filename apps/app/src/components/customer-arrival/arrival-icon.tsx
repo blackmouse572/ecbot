@@ -7,15 +7,14 @@ type Props = {
   kind: ArrivalKind;
   /** The ad's picture, shown instead of the icon when there is one. */
   photoUrl?: string;
-  size?: "small" | "large";
 };
 
 /** The kind's icon in its tag colour, or the ad's picture, in an icon box. */
-export const ArrivalIcon: FC<Props> = ({ kind, photoUrl, size = "large" }) => {
+export const ArrivalIcon: FC<Props> = ({ kind, photoUrl }) => {
   const { icon: Icon, className } = ARRIVAL_KIND_STYLE[kind];
 
   return (
-    <IconAvatar size={size} className="overflow-hidden">
+    <IconAvatar size="large" className="overflow-hidden">
       {photoUrl ? (
         <img
           src={photoUrl}
@@ -31,7 +30,7 @@ export const ArrivalIcon: FC<Props> = ({ kind, photoUrl, size = "large" }) => {
             className,
           )}
         >
-          <Icon size={size === "small" ? 14 : 16} stroke={1.75} />
+          <Icon size={16} stroke={1.75} />
         </div>
       )}
     </IconAvatar>
