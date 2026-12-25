@@ -1204,24 +1204,20 @@ export const shots = [
     ],
   },
   {
-    name: "customer-sources",
-    path: "/:ws/sources",
+    name: "customer-arrivals",
+    path: "/:ws/marketing/arrivals",
     marks: [
+      { id: "summary", target: "main h1 >> nth=0", up: 1, pad: 6 },
       {
-        id: "create",
-        target: "main >> text=/^(Create link|Tạo liên kết)$/ >> nth=0",
+        id: "kinds",
+        target: "role=group[name=/^(Filter by kind|Lọc theo loại)$/]",
         pad: 4,
       },
       {
         id: "stats",
         target: "role=columnheader[name=/^(New customers|Khách mới)$/]",
-        to: "role=columnheader[name=/^(Close rate|Tỉ lệ chốt)$/]",
+        to: "role=columnheader[name=/^(Bought|Đã mua)$/]",
         pad: 2,
-      },
-      {
-        id: "share",
-        target: "role=button[name=/^(Share|Chia sẻ)$/] >> nth=0",
-        pad: 4,
       },
     ],
   },
