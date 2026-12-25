@@ -28,7 +28,8 @@
         "imageNotSupported": "Only a JPEG photo up to 8 MB can be added to a post.",
         "imageLimit": "You can add up to {max} photos a day. Try again tomorrow.",
         "occasionNoAccounts": "Pick the channels to post to in Suggestion settings first, then ask the AI to write.",
-        "occasionFailed": "The AI couldn't write a post for this date. Try again in a few minutes."
+        "occasionFailed": "The AI couldn't write a post for this date. Try again in a few minutes.",
+        "occasionPast": "This date has passed. Pick today or a day ahead."
     },
     "suggestSettings": {
         "get": "Suggestion settings retrieved.",

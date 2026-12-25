@@ -37,7 +37,7 @@ export const CompetitorsPart: FC<Props> = ({ profile }) => {
     profile.competitors.map((competitor, index) => ({
       ...competitor,
       index,
-      id: competitorKey(competitor),
+      id: competitorKey(index),
     })),
   );
   const gaps = competitors.flatMap((competitor) =>
@@ -103,7 +103,7 @@ export const CompetitorsPart: FC<Props> = ({ profile }) => {
                   </th>
                   {competitors.map((competitor) => (
                     <th
-                      key={competitor.name}
+                      key={competitor.index}
                       className="text-ui-fg-base px-3 py-2 text-left font-medium"
                     >
                       <div className="flex items-center gap-x-1">
@@ -136,7 +136,7 @@ export const CompetitorsPart: FC<Props> = ({ profile }) => {
                     </th>
                     {competitors.map((competitor) => (
                       <td
-                        key={competitor.name}
+                        key={competitor.index}
                         className="text-ui-fg-base px-3 py-3 align-top break-words"
                       >
                         {competitor[field] || "-"}

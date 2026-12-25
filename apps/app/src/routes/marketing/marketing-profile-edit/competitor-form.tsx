@@ -79,8 +79,8 @@ export const CompetitorForm: FC<Props> = ({ profile, index }) => {
   });
 
   const handleDelete = () => {
-    if (!saved) return;
-    const id = competitorKey(saved);
+    if (!saved || index === undefined) return;
+    const id = competitorKey(index);
     removeLater({
       id,
       message: t("marketing.profile.competitor.deleted", { name: saved.name }),
@@ -93,9 +93,7 @@ export const CompetitorForm: FC<Props> = ({ profile, index }) => {
             marketingProfileKeys.detail(workspaceSlug),
           ) ?? profile;
         return update.mutateAsync({
-          competitors: latest.competitors.filter(
-            (c) => competitorKey(c) !== id,
-          ),
+          competitors: latest.competitors.filter((_, i) => i !== index),
         });
       },
     });

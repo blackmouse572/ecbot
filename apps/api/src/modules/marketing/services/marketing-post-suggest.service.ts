@@ -208,7 +208,7 @@ export class MarketingPostSuggestService {
         };
         if (!budget.allowed) return 0;
 
-        const { ctx, neverMention } = await this.context(
+        const { ctx, factsSaved } = await this.context(
             workspaceId,
             saved.workspace.name,
             settings.sources,
@@ -229,8 +229,8 @@ export class MarketingPostSuggestService {
             slots.length,
             settings.sources,
             // Không nhắc đến now lives in the profile (its block says it); the
-            // old setting stays in force until the shop fills that one in.
-            neverMention ? null : settings.avoid,
+            // old setting stays in force until the shop first saves those facts.
+            factsSaved ? null : settings.avoid,
             maxText
         );
         if (!state) return 0;
@@ -280,6 +280,18 @@ export class MarketingPostSuggestService {
                 message: 'marketingPost.error.occasionNoAccounts',
             });
         }
+        const scheduledAt = occasionSlot(
+            occasion.date,
+            settings.time,
+            now,
+            this.timeZone()
+        );
+        if (!scheduledAt) {
+            throw new BadRequestException({
+                statusCode: 400,
+                message: 'marketingPost.error.occasionPast',
+            });
+        }
         const budget = (await this.meter?.check(workspaceId)) ?? {
             allowed: true,
         };
@@ -291,7 +303,7 @@ export class MarketingPostSuggestService {
             });
         }
 
-        const { ctx, neverMention } = await this.context(
+        const { ctx, factsSaved } = await this.context(
             workspaceId,
             shopName,
             settings.sources,
@@ -311,7 +323,7 @@ export class MarketingPostSuggestService {
             { ...ctx, shoppingDays: [label], occasion: label },
             1,
             [...new Set([...settings.sources, SRC.HOLIDAYS])],
-            neverMention ? null : settings.avoid,
+            factsSaved ? null : settings.avoid,
             maxText
         );
         const written = await this.write(workspaceId, instructions, state);
@@ -331,12 +343,7 @@ export class MarketingPostSuggestService {
             workspaceId,
             {
                 ...suggestion,
-                scheduledAt: occasionSlot(
-                    occasion.date,
-                    settings.time,
-                    now,
-                    this.timeZone()
-                ),
+                scheduledAt,
             },
             accounts
         );
@@ -377,7 +384,7 @@ export class MarketingPostSuggestService {
         now: Date
     ): Promise<{
         ctx: IMarketingPostSuggestContext;
-        neverMention: string | null;
+        factsSaved: boolean;
     }> {
         const on = (s: SRC) => sources.includes(s);
         const [profile, posts, knowledge, offers, questions] =
@@ -427,7 +434,7 @@ export class MarketingPostSuggestService {
             pillars: pillars.map(p => p.name),
             missingPillar: missingPillar(pillars, posts),
         };
-        return { ctx, neverMention: profile.facts?.neverMention || null };
+        return { ctx, factsSaved: profile.facts != null };
     }
 
     /**

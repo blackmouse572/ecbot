@@ -209,6 +209,18 @@ describe('occasionSlot', () => {
             local('2026-12-25T12:00:00')
         );
     });
+
+    it('takes the next whole hour when the lead time ends right on one', () => {
+        const onTheHour = local('2026-12-25T10:00:00');
+        expect(occasionSlot('2026-12-25', '09:00', onTheHour, TZ)).toEqual(
+            local('2026-12-25T11:00:00')
+        );
+    });
+
+    it('has no slot for a day that has passed or does not exist', () => {
+        expect(occasionSlot('2026-12-24', '20:00', now, TZ)).toBeNull();
+        expect(occasionSlot('2027-02-31', '20:00', now, TZ)).toBeNull();
+    });
 });
 
 describe('suggestPrompt occasion', () => {
