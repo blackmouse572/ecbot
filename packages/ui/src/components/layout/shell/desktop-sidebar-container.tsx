@@ -6,11 +6,14 @@ type DesktopSidebarContainerProps = PropsWithChildren<{
   /** Icons only: folded by the topbar button, or by the page
    * (route `handle.railSidebar`). */
   rail?: boolean;
+  /** Hidden by the topbar button, for a sidebar with no icon rail. */
+  hidden?: boolean;
 }>;
 
 export const DesktopSidebarContainer = ({
   children,
   rail = false,
+  hidden = false,
 }: DesktopSidebarContainerProps) => {
   return (
     <div
@@ -18,7 +21,8 @@ export const DesktopSidebarContainer = ({
       // `isolate`: the sidebar's own layers (its pinned header and footer)
       // stack inside it, never above a modal opened over the page.
       className={clx(
-        "isolate hidden h-screen overflow-hidden border-r lg:flex",
+        "isolate hidden h-screen overflow-hidden border-r",
+        !hidden && "lg:flex",
         // Folding slides the width and the nav swaps to icons at once; the
         // full nav keeps its own width, so the slide clips it, never wraps it.
         "ease-drawer transition-[width] duration-200 motion-reduce:transition-none",

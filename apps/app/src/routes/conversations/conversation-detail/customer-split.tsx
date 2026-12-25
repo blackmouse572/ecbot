@@ -120,8 +120,8 @@ export const CustomerSplit: FC<Props> = ({
           collapsible
           collapsedSize={0}
           // Dragged below its smallest size: it folds, and the choice is kept.
-          onCollapse={() => open && !sliding && onToggle()}
-          onExpand={() => !open && !sliding && onToggle()}
+          onCollapse={() => open && onToggle()}
+          onExpand={() => !open && onToggle()}
           className={clx(slide)}
         >
           {showPanel && (

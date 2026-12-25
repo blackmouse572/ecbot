@@ -113,16 +113,14 @@ describe("Shell", () => {
     expect(getDesktopRail(container)).toHaveClass("isolate");
   });
 
-  it("folds the desktop sidebar to icons after toggling it, never hiding it", async () => {
+  it("hides a sidebar with no icon rail after toggling it closed", async () => {
     const user = userEvent.setup();
     const { container } = renderShell();
 
     const rail = getDesktopRail(container);
+    expect(rail).toHaveClass("lg:flex");
     await user.click(getDesktopToggleButton());
-
-    expect(rail).toHaveClass("lg:flex", "w-14");
-    await user.click(getDesktopToggleButton());
-    expect(rail).toHaveClass("lg:flex", "w-[220px]");
+    expect(rail).not.toHaveClass("lg:flex");
   });
 
   it("uses mobileNavLabels for the mobile drawer's sr-only Dialog.Title/Description", async () => {
@@ -332,7 +330,7 @@ describe("Shell railSidebar", () => {
           path: "/",
           element: (
             <SidebarProvider>
-              <Shell mobileNavLabels={mobileNavLabels}>
+              <Shell mobileNavLabels={mobileNavLabels} foldsToRail>
                 <SidebarBody />
               </Shell>
             </SidebarProvider>
@@ -393,6 +391,19 @@ describe("Shell railSidebar", () => {
 
     await user.click(screen.getByText("to inbox"));
     expect(desktopSidebar(container)).toHaveClass("w-14");
+  });
+
+  it("folds the sidebar to icons on any page, never hiding it", async () => {
+    const user = userEvent.setup();
+    const { container } = renderWithRail();
+
+    await user.click(screen.getByText("to home"));
+    await user.click(getDesktopToggleButton());
+    expect(desktopSidebar(container)).toHaveClass("lg:flex", "w-14");
+    expect(screen.getByText("icons only")).toBeInTheDocument();
+
+    await user.click(getDesktopToggleButton());
+    expect(desktopSidebar(container)).toHaveClass("lg:flex", "w-[220px]");
   });
 
   it("folds other pages to the same rail, and keeps it folded on the way back", async () => {

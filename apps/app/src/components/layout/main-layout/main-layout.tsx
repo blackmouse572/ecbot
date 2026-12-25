@@ -110,6 +110,7 @@ export const MainLayout = () => {
         }}
         topbarActions={<TopbarActions />}
         mobileTabBar={<MobileTabBar />}
+        foldsToRail
       >
         <MainSidebar workspaces={workspaces} currentWorkspace={workspace} />
       </Shell>

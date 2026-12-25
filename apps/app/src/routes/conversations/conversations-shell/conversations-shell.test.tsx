@@ -120,6 +120,18 @@ describe("ConversationsShell", () => {
       ).toBe("?conv_openGap=1");
     });
 
+    it("keeps the remembered filters when a link opens a chat without any", () => {
+      localStorage.setItem(
+        "conversations.filters.lumi",
+        JSON.stringify("?conv_waiting=1"),
+      );
+      renderAt("/lumi/conversations/abc");
+      expect(seen.search).toBe("?conv_waiting=1");
+      expect(
+        JSON.parse(localStorage.getItem("conversations.filters.lumi")!),
+      ).toBe("?conv_waiting=1");
+    });
+
     it("keeps each workspace's filters apart", () => {
       localStorage.setItem(
         "conversations.filters.other",
