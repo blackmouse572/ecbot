@@ -42,7 +42,9 @@ export const MarketingSection: FC<Props> = ({
   const { t } = useTranslation();
   const { marketing, isPending, isError } = useCustomerMarketing(customerId);
   const timeline = useCustomerMarketingEvents(customerId);
-  const arrivals = useCustomerArrivals(customerId);
+  // The chat shows its own arrival cards, so only the customer page lists them.
+  const showArrivals = !conversationId;
+  const arrivals = useCustomerArrivals(showArrivals ? customerId : null);
   const [editOpen, setEditOpen] = useState(false);
   const [timelineOpen, setTimelineOpen] = useState(false);
 
@@ -111,11 +113,13 @@ export const MarketingSection: FC<Props> = ({
             </MarketingLayerRow>
           </div>
 
-          <ArrivalBlock
-            arrivals={arrivals.arrivals}
-            isPending={arrivals.isPending}
-            isError={arrivals.isError}
-          />
+          {showArrivals && (
+            <ArrivalBlock
+              arrivals={arrivals.arrivals}
+              isPending={arrivals.isPending}
+              isError={arrivals.isError}
+            />
+          )}
 
           {showTimeline && (
             <div className="flex flex-col gap-y-2">

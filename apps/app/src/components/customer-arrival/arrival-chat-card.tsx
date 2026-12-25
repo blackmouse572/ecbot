@@ -1,5 +1,4 @@
 import { Dither } from "@/components/common/dither/dither";
-import { useDate } from "@/hooks/use-date";
 import type { CustomerArrivalGetResponseDto } from "@repo/client";
 import { clx, Text } from "@medusajs/ui";
 import type { FC } from "react";
@@ -21,7 +20,6 @@ const CARD =
 export const ArrivalChatCard: FC<Props> = ({ arrival }) => {
   const { t } = useTranslation();
   const text = useArrivalText()(arrival);
-  const { getShortDate } = useDate();
   const { icon: KindIcon, tone } = ARRIVAL_KIND_STYLE[arrival.kind];
   const url =
     (arrival.kind === "AD" || arrival.kind === "POST") &&
@@ -40,7 +38,7 @@ export const ArrivalChatCard: FC<Props> = ({ arrival }) => {
           className="text-ui-fg-subtle flex items-center gap-x-1"
         >
           <KindIcon size={12} aria-hidden />
-          {text.event} · {getShortDate(arrival.createdAt)}
+          {text.event}
         </Text>
         <Text size="small" weight="plus" className="line-clamp-2">
           {text.title}

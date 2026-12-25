@@ -89,7 +89,10 @@ const event = (overrides: Record<string, unknown>) => ({
 
 const NOW = new Date("2026-02-13T06:00:00Z").getTime();
 
-const renderSection = (onViewMessage = vi.fn()) => {
+const renderSection = (
+  onViewMessage = vi.fn(),
+  conversationId: string | null = "conv-1",
+) => {
   render(
     <MemoryRouter initialEntries={["/lumi"]}>
       <Routes>
@@ -100,7 +103,7 @@ const renderSection = (onViewMessage = vi.fn()) => {
               <MarketingSection
                 customerId="c-1"
                 customerName="Võ Thanh Tâm"
-                conversationId="conv-1"
+                conversationId={conversationId ?? undefined}
                 onViewMessage={onViewMessage}
               />
             </TooltipProvider>
@@ -282,7 +285,7 @@ describe("MarketingSection", () => {
     expect(screen.queryByText("Product groups")).not.toBeInTheDocument();
   });
 
-  it("shows where the customer came from last, the earlier times folded", async () => {
+  it("shows where the customer came from last on the customer page, the earlier times folded", async () => {
     state.arrivals = [
       arrival({
         kind: "AD",
@@ -297,7 +300,7 @@ describe("MarketingSection", () => {
         detail: { host: "lumicoffee.vn", page: "/banh-quy", from: "google" },
       }),
     ];
-    renderSection();
+    renderSection(vi.fn(), null);
 
     expect(screen.getByText("Came from")).toBeInTheDocument();
     expect(screen.getByText("Hộp quà Tết 2027")).toBeInTheDocument();
@@ -315,6 +318,13 @@ describe("MarketingSection", () => {
 
   it("leaves out Came from before any arrival is known", () => {
     state.arrivals = [];
+    renderSection(vi.fn(), null);
+
+    expect(screen.queryByText("Came from")).not.toBeInTheDocument();
+  });
+
+  it("leaves out Came from in a chat, which shows its own arrival cards", () => {
+    state.arrivals = [arrival({ kind: "AD", key: "6045", label: "Hộp quà" })];
     renderSection();
 
     expect(screen.queryByText("Came from")).not.toBeInTheDocument();
