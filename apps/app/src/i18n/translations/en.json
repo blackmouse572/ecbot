@@ -5462,16 +5462,16 @@
       "direct": "Messaged the page directly"
     },
     "event": {
-      "AD": "Tapped your ad",
-      "WEBSITE": "Opened the chat on your website",
-      "WEBSITE_FROM": "Opened the chat on your website, from {{from}}",
-      "POST": "Came from your post",
+      "AD": "From an ad",
+      "WEBSITE": "From your website",
+      "WEBSITE_FROM": "Website, from {{from}}",
+      "POST": "From a post",
       "STORY": {
-        "reply": "Replied to your story",
+        "reply": "Replied to a story",
         "mention": "Mentioned you in a story"
       },
-      "LINK": "Came through a link",
-      "DIRECT": "Messaged the page directly"
+      "LINK": "Through a code link",
+      "DIRECT": "Messaged directly"
     },
     "viewAd": "View the ad",
     "viewPost": "View the post",

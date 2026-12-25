@@ -25,7 +25,7 @@ describe("ArrivalChatCard", () => {
       />,
     );
 
-    expect(screen.getByText(/^Tapped your ad · /)).toBeInTheDocument();
+    expect(screen.getByText(/^From an ad · /)).toBeInTheDocument();
     expect(screen.getByText("Hộp quà Tết 2027")).toBeInTheDocument();
     // The whole card is the link.
     const link = screen.getByRole("link");
@@ -50,9 +50,7 @@ describe("ArrivalChatCard", () => {
       />,
     );
 
-    expect(
-      screen.getByText(/^Opened the chat on your website, from Google · /),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/^Website, from Google · /)).toBeInTheDocument();
     expect(screen.getByText("lumicoffee.vn/hop-qua-tet")).toBeInTheDocument();
   });
 
@@ -71,9 +69,7 @@ describe("ArrivalChatCard", () => {
       );
 
       expect(
-        screen.getByText(
-          new RegExp(`^Opened the chat on your website, from ${from} · `),
-        ),
+        screen.getByText(new RegExp(`^Website, from ${from} · `)),
       ).toBeInTheDocument();
     },
   );

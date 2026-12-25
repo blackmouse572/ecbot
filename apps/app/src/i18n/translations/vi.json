@@ -5441,16 +5441,16 @@
       "direct": "Nhắn thẳng vào trang"
     },
     "event": {
-      "AD": "Khách bấm quảng cáo",
-      "WEBSITE": "Khách mở chat trên website",
-      "WEBSITE_FROM": "Khách mở chat trên website, từ {{from}}",
-      "POST": "Khách đến từ bài đăng",
+      "AD": "Từ quảng cáo",
+      "WEBSITE": "Từ website",
+      "WEBSITE_FROM": "Website, từ {{from}}",
+      "POST": "Từ bài đăng",
       "STORY": {
-        "reply": "Khách trả lời story",
-        "mention": "Khách nhắc bạn trong story"
+        "reply": "Trả lời story",
+        "mention": "Nhắc bạn trong story"
       },
-      "LINK": "Khách vào qua link",
-      "DIRECT": "Khách nhắn thẳng vào trang"
+      "LINK": "Qua link có mã",
+      "DIRECT": "Nhắn thẳng"
     },
     "viewAd": "Xem bài quảng cáo",
     "viewPost": "Xem bài đăng",
