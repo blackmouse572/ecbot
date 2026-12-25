@@ -18,7 +18,7 @@ const isOn = (params: URLSearchParams, quick: QuickFilter) => {
 
 /** Lọc nhanh and the picked channel or agent, kept in the list's URL so a
  * link (Hôm nay's Chờ bạn) or a reload opens the same list. Each is a single
- * pick: tapping the picked item again clears it. */
+ * pick: tapping the picked item again clears it, and so does Tất cả. */
 export const useConversationFilterParams = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -62,5 +62,16 @@ export const useConversationFilterParams = () => {
       if (picked && !wasOn) next.set(SOURCE_PARAMS[picked.kind], picked.id);
     });
 
-  return { quick, source, toggleQuick, toggleSource };
+  // Tất cả: drop the section's pick, leaving the other filters as they are.
+  const clearQuick = () =>
+    update((next) => {
+      for (const q of QUICK_FILTERS) {
+        if (isOn(next, q)) next.delete(param(QUICK_FILTER_PARAMS[q].key));
+      }
+    });
+
+  const clearSource = (kind: FilterSource["kind"]) =>
+    update((next) => next.delete(SOURCE_PARAMS[kind]));
+
+  return { quick, source, toggleQuick, toggleSource, clearQuick, clearSource };
 };

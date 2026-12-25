@@ -6,11 +6,16 @@ import { atomWithStorage } from "jotai/utils";
 export const conversationSidebarOpenAtom = atomWithStorage<boolean>(
   "conversations.customerSidebarOpen",
   true,
+  undefined,
+  { getOnInit: true },
 );
 
 // Whether Hội thoại's second column (Lọc nhanh, Kênh, Agent) is open on
 // desktop. Persisted, like the customer panel.
+// Read on first render, so a folded column doesn't open and slide shut on load.
 export const filterColumnOpenAtom = atomWithStorage<boolean>(
   "conversations.filterColumnOpen",
   true,
+  undefined,
+  { getOnInit: true },
 );

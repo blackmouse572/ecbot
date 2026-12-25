@@ -90,6 +90,7 @@ describe("FilterColumn", () => {
 
     const quick = within(group("Quick filters")).getAllByRole("button");
     expect(quick.map((item) => item.textContent)).toEqual([
+      "All conversations",
       "Waiting for you6",
       "Orders to confirm3",
       "Missing knowledge1",
@@ -97,6 +98,7 @@ describe("FilterColumn", () => {
     ]);
     const channels = within(group("Channels")).getAllByRole("button");
     expect(channels.map((item) => item.textContent)).toEqual([
+      "All channels",
       "Lumi Coffee4",
       "Lumi OABlocked",
       "Lumi IG",
@@ -115,7 +117,7 @@ describe("FilterColumn", () => {
       within(group("Quick filters"))
         .getAllByRole("button")
         .map((item) => item.textContent),
-    ).toEqual(["Waiting for you6", "Resolved"]);
+    ).toEqual(["All conversations", "Waiting for you6", "Resolved"]);
   });
 
   it("shows agents only when the shop has 2 or more", () => {
@@ -147,6 +149,56 @@ describe("FilterColumn", () => {
     const channel = screen.getByRole("button", { name: /lumi coffee/i });
     await user.click(channel);
     expect(state.search).toBe("?conv_account=fb");
+  });
+});
+
+describe("FilterColumn All items", () => {
+  beforeEach(() => {
+    state.abilities = ["read ORDER", "read KNOWLEDGE_BASE"];
+    state.ordersEnabled = true;
+    state.chatbots = [
+      { id: "b1", name: "Lumi bán hàng" },
+      { id: "b2", name: "Lumi Instagram" },
+    ];
+  });
+
+  const pressedIn = (groupName: string, name: string) =>
+    within(group(groupName))
+      .getByRole("button", { name })
+      .getAttribute("aria-pressed");
+
+  it("shows each All as picked while nothing in its section is", () => {
+    renderAt(<FilterColumn />, "?conv_waiting=1");
+    expect(pressedIn("Quick filters", "All conversations")).toBe("false");
+    expect(pressedIn("Channels", "All channels")).toBe("true");
+    expect(pressedIn("Agents", "All agents")).toBe("true");
+  });
+
+  it("clears only its own section", async () => {
+    const user = userEvent.setup();
+    renderAt(<FilterColumn />, "?conv_waiting=1&conv_account=fb&conv_tag=t1");
+
+    await user.click(
+      within(group("Channels")).getByRole("button", { name: "All channels" }),
+    );
+    expect(state.search).toBe("?conv_waiting=1&conv_tag=t1");
+
+    await user.click(
+      within(group("Quick filters")).getByRole("button", {
+        name: "All conversations",
+      }),
+    );
+    expect(state.search).toBe("?conv_tag=t1");
+  });
+
+  it("keeps All picked on a second tap", async () => {
+    const user = userEvent.setup();
+    renderAt(<FilterColumn />);
+    await user.click(
+      within(group("Agents")).getByRole("button", { name: "All agents" }),
+    );
+    expect(state.search).toBe("");
+    expect(pressedIn("Agents", "All agents")).toBe("true");
   });
 });
 
@@ -219,6 +271,24 @@ describe("PhoneFilters", () => {
       "aria-haspopup",
       "dialog",
     );
+  });
+
+  it("offers All first: a chip for the jobs and a row for the channels", async () => {
+    const user = userEvent.setup();
+    renderAt(<PhoneFilters />, "?conv_openGap=1&conv_account=oa");
+
+    const all = screen.getByRole("button", { name: "All conversations" });
+    expect(all).toHaveAttribute("aria-pressed", "false");
+    await user.click(all);
+    expect(state.search).toBe("?conv_account=oa");
+    expect(all).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(screen.getByRole("button", { name: "Lumi OA" }));
+    const sheet = await screen.findByRole("dialog", { name: "Pick a channel" });
+    await user.click(
+      within(sheet).getByRole("button", { name: "All channels" }),
+    );
+    expect(state.search).toBe("");
   });
 
   it("shows a picked agent by its face, not by the channel logos", () => {

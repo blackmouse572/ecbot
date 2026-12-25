@@ -1,14 +1,17 @@
 import { clx } from "@medusajs/ui";
 import { useAtomValue } from "jotai";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Suspense, useRef } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
-import { Outlet, useParams } from "react-router-dom";
+import { Navigate, Outlet, useParams } from "react-router-dom";
 import { useElementWidth } from "@/hooks/use-element-width";
+import { EASE_DRAWER } from "@/libs/motion";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { ConversationList } from "../conversation-list/conversation-list";
-import { SMALL_SCREEN_QUERY } from "../constants";
+import { FILTER_COLUMN_WIDTH_PX, SMALL_SCREEN_QUERY } from "../constants";
 import { FilterColumn } from "../conversation-filters/filter-column";
+import { useRememberedFilters } from "../conversation-filters/use-remembered-filters";
 import { filterColumnOpenAtom } from "../state";
 import { ConversationDetailSkeleton } from "../conversation-detail/conversation-detail-skeleton";
 import {
@@ -25,6 +28,13 @@ export function ConversationsShell() {
   const containerRef = useRef<HTMLDivElement>(null);
   const minSize = listMinSize(useElementWidth(containerRef));
   const columnOpen = useAtomValue(filterColumnOpenAtom);
+  const restoreSearch = useRememberedFilters();
+  const reduceMotion = useReducedMotion();
+
+  // Last visit's filters go into the URL before the list reads it.
+  if (restoreSearch !== null) {
+    return <Navigate replace to={{ search: restoreSearch }} />;
+  }
 
   const thread = (
     // Desktop: the chat (and the customer column) float as white sheets on
@@ -59,11 +69,28 @@ export function ConversationsShell() {
       >
         {/* Lọc nhanh, Kênh and Agent from lg up; narrower windows pick the
             same from the list's chips. */}
-        {!isSmallScreen && columnOpen && (
-          <div className="border-ui-border-base hidden border-r lg:flex">
-            <FilterColumn />
-          </div>
-        )}
+        <AnimatePresence initial={false}>
+          {!isSmallScreen && columnOpen && (
+            // Opens and folds by sliding its width; the list follows.
+            <motion.div
+              key="filter-column"
+              className="border-ui-border-base hidden shrink-0 overflow-hidden border-r lg:flex"
+              initial={reduceMotion ? { opacity: 0 } : { width: 0 }}
+              animate={
+                reduceMotion
+                  ? { opacity: 1 }
+                  : { width: FILTER_COLUMN_WIDTH_PX }
+              }
+              exit={reduceMotion ? { opacity: 0 } : { width: 0 }}
+              transition={{
+                duration: reduceMotion ? 0.12 : 0.22,
+                ease: EASE_DRAWER,
+              }}
+            >
+              <FilterColumn />
+            </motion.div>
+          )}
+        </AnimatePresence>
         <div ref={containerRef} className="h-full min-w-0 flex-1">
           {isSmallScreen ? (
             // Small screens stack like a mobile app: the list, or the open thread.

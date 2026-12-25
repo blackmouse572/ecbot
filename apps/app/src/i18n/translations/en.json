@@ -2891,6 +2891,7 @@
       "emptyMessage": "Conversations show up here when customers message one of your connected channels.",
       "quick": {
         "title": "Quick filters",
+        "all": "All conversations",
         "pendingOrder": "Orders to confirm",
         "openGap": "Missing knowledge"
       },
@@ -2898,7 +2899,9 @@
         "label": "Filter conversations",
         "hide": "Hide the filter column",
         "show": "Show the filter column",
-        "clearSource": "Stop filtering by {{name}}"
+        "clearSource": "Stop filtering by {{name}}",
+        "allChannels": "All channels",
+        "allAgents": "All agents"
       },
       "channelSheet": {
         "title": "Pick a channel"

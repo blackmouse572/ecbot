@@ -1,6 +1,7 @@
 import { clx } from "@medusajs/ui";
 import { type ReactNode, useState } from "react";
 import { Outlet, useMatches, useNavigation } from "react-router-dom";
+import { useSidebar } from "../sidebar";
 import { DesktopSidebarContainer } from "./desktop-sidebar-container";
 import { Gutter } from "./gutter";
 import {
@@ -17,6 +18,9 @@ export type ShellProps = {
   /** Bottom tabs for phones. They replace the sidebar drawer, so the menu
    * button leaves the topbar, except on a route with `handle.hideTabBar`. */
   mobileTabBar?: ReactNode;
+  /** The sidebar draws an icon rail (`useSidebarRail`): the topbar button
+   * folds it to icons instead of hiding it. */
+  foldsToRail?: boolean;
 };
 
 export const Shell = ({
@@ -24,6 +28,7 @@ export const Shell = ({
   mobileNavLabels,
   topbarActions,
   mobileTabBar,
+  foldsToRail = false,
 }: ShellProps) => {
   const navigation = useNavigation();
 
@@ -44,12 +49,17 @@ export const Shell = ({
   const tabBar = handles.some((handle) => handle?.hideTabBar)
     ? undefined
     : mobileTabBar;
-  // A route with `handle: { railSidebar: true }` (Hội thoại, with its own
-  // second column) folds the desktop sidebar to icons each time it opens; the
-  // topbar button opens it in full until the user leaves.
+  // With `foldsToRail`, the topbar button folds the desktop sidebar to icons
+  // on every page instead of hiding it; sidebars with no rail (settings) still
+  // hide. A route with `handle: { railSidebar: true }` (Hội thoại, with its own
+  // second column) folds it each time it opens; there the button opens it in
+  // full until the user leaves.
+  const { desktop } = useSidebar();
   const railRoute = handles.some((handle) => handle?.railSidebar);
   const [railOpen, setRailOpen] = useState(false);
   if (!railRoute && railOpen) setRailOpen(false);
+  const rail = railRoute ? !railOpen : foldsToRail && !desktop;
+  const hidden = !railRoute && !foldsToRail && !desktop;
 
   return (
     <div className="relative flex h-screen flex-col items-start overflow-hidden lg:flex-row">
@@ -58,10 +68,7 @@ export const Shell = ({
         <MobileSidebarContainer mobileNavLabels={mobileNavLabels}>
           {children}
         </MobileSidebarContainer>
-        <DesktopSidebarContainer
-          railRoute={railRoute}
-          rail={railRoute && !railOpen}
-        >
+        <DesktopSidebarContainer rail={rail} hidden={hidden}>
           {children}
         </DesktopSidebarContainer>
       </div>

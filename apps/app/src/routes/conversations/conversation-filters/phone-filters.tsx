@@ -59,6 +59,16 @@ export const PhoneFilters: FC<{ className?: string }> = ({ className }) => {
           <ChevronDownMini className="text-ui-fg-muted" />
         </Button>
       )}
+      <Button
+        type="button"
+        size="small"
+        variant={params.quick ? "secondary" : "primary"}
+        aria-pressed={!params.quick}
+        onClick={params.clearQuick}
+        className="rounded-full"
+      >
+        {t("conversations.list.quick.all")}
+      </Button>
       {quick.map((option) => {
         const active = params.quick === option.id;
         return (
@@ -86,6 +96,10 @@ export const PhoneFilters: FC<{ className?: string }> = ({ className }) => {
         isPicked={isPicked}
         onPick={(option) => {
           params.toggleSource(option.source);
+          setSheetOpen(false);
+        }}
+        onClear={(kind) => {
+          params.clearSource(kind);
           setSheetOpen(false);
         }}
       />
