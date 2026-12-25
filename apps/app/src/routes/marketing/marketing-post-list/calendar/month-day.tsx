@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { CalendarPost } from "./calendar-post";
 import { DROP_TARGET, MONTH_DAY_POSTS, PAST_HATCH } from "./constants";
 import { MorePostsPopover } from "./more-posts-popover";
+import { OccasionLabel } from "./occasion-label";
 import { dayKey } from "./utils";
 
 type Props = {
@@ -15,6 +16,8 @@ type Props = {
   /** The month on screen: days from the weeks around it are faded. */
   month: Date;
   posts: MarketingPostGetResponseDto[];
+  /** Dịp sắp tới names by day (yyyy-MM-dd). */
+  occasions: Map<string, string>;
   now: Date;
   enter: Map<string, number> | null;
   settledId: string | null;
@@ -28,6 +31,7 @@ type Props = {
 export const MonthDay: FC<Props> = ({
   day,
   month,
+  occasions,
   posts,
   now,
   enter,
@@ -89,6 +93,11 @@ export const MonthDay: FC<Props> = ({
       >
         {formatDate(day, "d")}
       </span>
+      {occasions.has(dayKey(day)) && (
+        <span className="relative flex min-w-0">
+          <OccasionLabel name={occasions.get(dayKey(day)) ?? ""} />
+        </span>
+      )}
       {shown.map((post) => (
         <div key={post.id} className="relative">
           <CalendarPost

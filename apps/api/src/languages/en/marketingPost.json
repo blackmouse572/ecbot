@@ -26,11 +26,15 @@
         "variantsInvalid": "Each channel version needs text within that channel's limit.",
         "variantsFailed": "The versions could not be written right now. Please try again.",
         "imageNotSupported": "Only a JPEG photo up to 8 MB can be added to a post.",
-        "imageLimit": "You can add up to {max} photos a day. Try again tomorrow."
+        "imageLimit": "You can add up to {max} photos a day. Try again tomorrow.",
+        "occasionNoAccounts": "Pick the channels to post to in Suggestion settings first, then ask the AI to write.",
+        "occasionFailed": "The AI couldn't write a post for this date. Try again in a few minutes.",
+        "occasionPast": "This date has passed. Pick today or a day ahead."
     },
     "suggestSettings": {
         "get": "Suggestion settings retrieved.",
         "update": "Suggestion settings saved."
     },
-    "image": "Picture uploaded."
+    "image": "Picture uploaded.",
+    "occasion": "The AI wrote a post for this date. It is waiting in Suggestions for your review."
 }

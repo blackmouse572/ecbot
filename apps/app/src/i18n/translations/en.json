@@ -1338,12 +1338,8 @@
       "create": "created skill <link/>",
       "update": "updated skill <link/>",
       "delete": "deleted skill {{name}}",
-      "enable": "enabled skill <link/> for an agent",
-      "disable": "disabled skill <link/> for an agent",
-      "enableFor": "enabled skill <link/> for agent {{agent}}",
-      "disableFor": "disabled skill <link/> for agent {{agent}}",
-      "enableUnnamed": "enabled a skill for an agent",
-      "disableUnnamed": "disabled a skill for an agent"
+      "enable": "enabled skill {{name}} for an agent",
+      "disable": "disabled skill {{name}} for an agent"
     },
     "knowledgeBase": {
       "create": "added <link/> to knowledge",
@@ -5384,7 +5380,8 @@
         "samples": "Sample posts",
         "facts": "Fixed details",
         "competitorEdit": "Edit competitor",
-        "description": "Edit part of what the AI uses when writing posts."
+        "description": "Edit part of what the AI uses when writing posts.",
+        "dates": "Shop dates"
       },
       "messages": {
         "title": "Key messages",
@@ -5505,7 +5502,40 @@
         "errors": {
           "name": "Enter the competitor's shop name."
         }
+      },
+      "dates": {
+        "hint": "Your shop's own dates, like its birthday or a launch. Upcoming dates and Suggestions remind you to post before the day.",
+        "name": "Date name",
+        "namePlaceholder": "For example: Shop's 3rd birthday",
+        "date": "Date",
+        "yearly": "Repeats every year",
+        "add": "Add date",
+        "errors": {
+          "date": "Pick a date."
+        }
       }
+    },
+    "occasions": {
+      "title": "Upcoming dates",
+      "range": "Next 30 days",
+      "close": "Close upcoming dates",
+      "open": "Open upcoming dates",
+      "empty": "No holidays in the next 30 days. Add your shop's own dates below.",
+      "add": "Add a shop date",
+      "when": "{{date}} · {{away}}",
+      "today": "today",
+      "tomorrow": "tomorrow",
+      "away_one": "in {{count}} day",
+      "away_other": "in {{count}} days",
+      "shop": "Shop date",
+      "posts_one": "{{count}} post scheduled",
+      "posts_other": "{{count}} posts scheduled",
+      "suggested_one": "{{count}} suggested post waiting for you",
+      "suggested_other": "{{count}} suggested posts waiting for you",
+      "none": "No post for this date yet.",
+      "write": "Ask AI to write a post",
+      "written": "Done. The post is waiting in Suggestions for your review.",
+      "writeError": "The AI couldn't write a post. Try again in a few minutes."
     }
   },
   "skillRecommendations": {

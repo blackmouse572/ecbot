@@ -15,6 +15,7 @@ const state = vi.hoisted(() => ({
   rangePosts: [] as unknown[],
   retry: vi.fn(),
   oauth: [] as { platform: string; publish?: boolean }[],
+  occasions: [] as unknown[],
 }));
 
 vi.mock("@/hooks/use-workspace-params", () => ({
@@ -43,6 +44,15 @@ const target = (over: Record<string, unknown>) => ({
   publishedAt: null,
   ...over,
 });
+
+vi.mock("@/hooks/api/marketing-profile", () => ({
+  useMarketingOccasions: () => ({
+    occasions: state.occasions,
+    isLoading: false,
+    isError: false,
+  }),
+  useWriteOccasionPost: () => ({ mutateAsync: vi.fn(), isPending: false }),
+}));
 
 vi.mock("@/hooks/api/marketing-posts", () => ({
   useMarketingPostCounts: () => ({
@@ -146,6 +156,7 @@ describe("MarketingPostList", () => {
     state.params = [];
     state.ranges = [];
     state.rangePosts = [];
+    state.occasions = [];
     state.oauth = [];
     state.retry.mockReset().mockResolvedValue({});
   });
@@ -311,6 +322,25 @@ describe("MarketingPostList", () => {
 
       expect(screen.getAllByTestId("calendar-post")).toHaveLength(3);
       expect(screen.getByRole("button", { name: "+2 bài nữa" })).toBeTruthy();
+    });
+
+    it("Dịp sắp tới sits beside the calendar and labels its day", () => {
+      state.occasions = [
+        {
+          date: dateParam,
+          name: "Ngày ship",
+          shop: true,
+          posts: 0,
+          suggested: 0,
+        },
+      ];
+      renderIt(`/lumi/marketing/posts?view=month&date=${dateParam}`);
+
+      expect(
+        screen.getByRole("complementary", { name: "Dịp sắp tới" }),
+      ).toBeTruthy();
+      // Once on its calendar day, once in the rail.
+      expect(screen.getAllByText("Ngày ship")).toHaveLength(2);
     });
   });
 });

@@ -133,36 +133,43 @@ export class MarketingPostRepository extends DatabaseRepository<MarketingPostEnt
     }
 
     /**
-     * Dịp sắp tới: posts going out (or gone out) per day of the shop's
-     * calendar, from `from` up to `to`. Suggestions and drafts don't count.
+     * Dịp sắp tới: per day of the shop's calendar, from `from` up to `to`,
+     * the posts going out (or gone out) and the Gợi ý waiting. Drafts don't
+     * count.
      */
     async countByDay(
         workspaceId: string,
         from: Date,
         to: Date,
         timeZone: string
-    ): Promise<Record<string, number>> {
-        const rows: { day: string; count: string }[] = await this.em
-            .getConnection()
-            .execute(
+    ): Promise<Record<string, { posts: number; suggested: number }>> {
+        const rows: { day: string; posts: string; suggested: string }[] =
+            await this.em.getConnection().execute(
                 `SELECT to_char(coalesce(published_at, scheduled_at) AT TIME ZONE ?, 'YYYY-MM-DD') AS day,
-                    count(*) AS count
+                    count(*) FILTER (WHERE status <> ?) AS posts,
+                    count(*) FILTER (WHERE status = ?) AS suggested
                  FROM marketing_posts
                  WHERE workspace_id = ? AND deleted_at IS NULL
-                    AND status NOT IN (?, ?)
+                    AND status <> ?
                     AND coalesce(published_at, scheduled_at) >= ?
                     AND coalesce(published_at, scheduled_at) < ?
                  GROUP BY day`,
                 [
                     timeZone,
-                    workspaceId,
                     S.SUGGESTED,
+                    S.SUGGESTED,
+                    workspaceId,
                     S.DRAFT,
                     from.toISOString(),
                     to.toISOString(),
                 ]
             );
-        return Object.fromEntries(rows.map(r => [r.day, Number(r.count)]));
+        return Object.fromEntries(
+            rows.map(r => [
+                r.day,
+                { posts: Number(r.posts), suggested: Number(r.suggested) },
+            ])
+        );
     }
 
     /** Trụ cột nội dung, 30 ngày qua: posts per pillar Gợi ý filed them under. */

@@ -8,6 +8,8 @@ type Props = {
   days: Date[];
   month: Date;
   byDay: Map<string, MarketingPostGetResponseDto[]>;
+  /** Dịp sắp tới names by day (yyyy-MM-dd). */
+  occasions: Map<string, string>;
   now: Date;
   enter: Map<string, number> | null;
   settledId: string | null;

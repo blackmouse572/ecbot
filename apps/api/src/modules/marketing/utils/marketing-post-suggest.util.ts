@@ -154,6 +154,9 @@ export function suggestPrompt(
     const instructions = [
         `Bạn viết bài đăng mạng xã hội cho shop "${ctx.shopName}".`,
         `Viết đúng ${count} bài khác nhau, mỗi bài dựa trên một ý trong tư liệu bên dưới.`,
+        ctx.occasion
+            ? `Bài này viết cho dịp ${ctx.occasion}: nói rõ dịp này và vì sao khách nên ghé shop trước ngày đó.`
+            : '',
         'Mỗi bài 2 đến 4 câu tiếng Việt tự nhiên, thân thiện, có lời mời nhắn tin hoặc ghé shop. Không dùng dấu gạch ngang dài, không hashtag dồn cục.',
         `Mỗi bài không quá ${maxText} ký tự.`,
         'Chỉ nói điều có trong tư liệu: không bịa giá, ưu đãi hay công dụng.',
@@ -198,4 +201,32 @@ export function suggestPrompt(
         );
     }
     return { instructions, state: parts.join('\n\n') };
+}
+
+/**
+ * When a Dịp sắp tới post goes out: that day at Gợi ý's time, or the first
+ * whole hour past the lead time when that has already passed (the date is
+ * today). Null for a day that has passed or doesn't exist.
+ */
+export function occasionSlot(
+    date: string,
+    time: string,
+    now: Date,
+    timeZone: string
+): Date | null {
+    const day = DateTime.fromISO(date, { zone: timeZone });
+    const today = DateTime.fromJSDate(now, { zone: timeZone }).startOf('day');
+    if (!day.isValid || day < today) return null;
+
+    const [hour, minute] = time.split(':').map(Number);
+    const slot = day.set({ hour, minute });
+    const lead = DateTime.fromMillis(
+        now.getTime() + MARKETING_POST_SUGGEST_LEAD_MS,
+        { zone: timeZone }
+    );
+    if (slot >= lead) return slot.toJSDate();
+    const hourStart = lead.startOf('hour');
+    return (
+        hourStart < lead ? hourStart.plus({ hours: 1 }) : hourStart
+    ).toJSDate();
 }

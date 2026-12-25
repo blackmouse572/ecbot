@@ -136,7 +136,11 @@ export class MarketingProfileService {
         );
         return plainToInstance(
             MarketingOccasionResponseDto,
-            days.map(d => ({ ...d, posts: posts[d.date] ?? 0 })),
+            days.map(d => ({
+                ...d,
+                posts: posts[d.date]?.posts ?? 0,
+                suggested: posts[d.date]?.suggested ?? 0,
+            })),
             { excludeExtraneousValues: true }
         );
     }

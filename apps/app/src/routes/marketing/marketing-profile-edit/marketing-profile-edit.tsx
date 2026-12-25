@@ -8,6 +8,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { MARKETING_PROFILE_SECTIONS } from "../constants";
 import type { ProfileSection } from "../types";
 import { CompetitorForm } from "./competitor-form";
+import { DatesForm } from "./dates-form";
 import { FactsForm } from "./facts-form";
 import { MessagesForm } from "./messages-form";
 import { PillarsForm } from "./pillars-form";
@@ -69,6 +70,8 @@ export const MarketingProfileEdit = () => {
         <SamplesForm profile={profile} />
       ) : section === "facts" ? (
         <FactsForm profile={profile} />
+      ) : section === "dates" ? (
+        <DatesForm profile={profile} />
       ) : (
         <CompetitorForm
           profile={profile}

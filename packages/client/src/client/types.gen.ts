@@ -9150,6 +9150,14 @@ export type MarketingPostVariantsRequestDto = {
     language?: 'vi' | 'en';
 };
 
+export type MarketingPostOccasionRequestDto = {
+    /**
+     * Shop time
+     */
+    date: string;
+    name: string;
+};
+
 export type MarketingPostSuggestSettingsResponseDto = {
     enabled: boolean;
     perWeek: number;
@@ -9421,6 +9429,10 @@ export type MarketingOccasionResponseDto = {
      * Posts going out that day
      */
     posts: number;
+    /**
+     * Gợi ý waiting for that day
+     */
+    suggested: number;
 };
 
 export type FollowupListResponseDto = {
@@ -44408,6 +44420,85 @@ export type MarketingPostWorkspaceControllerVariantsV1Responses = {
 };
 
 export type MarketingPostWorkspaceControllerVariantsV1Response = MarketingPostWorkspaceControllerVariantsV1Responses[keyof MarketingPostWorkspaceControllerVariantsV1Responses];
+
+export type MarketingPostWorkspaceControllerOccasionV1Data = {
+    body: MarketingPostOccasionRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/marketing/posts/occasion';
+};
+
+export type MarketingPostWorkspaceControllerOccasionV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingPostWorkspaceControllerOccasionV1Error = MarketingPostWorkspaceControllerOccasionV1Errors[keyof MarketingPostWorkspaceControllerOccasionV1Errors];
+
+export type MarketingPostWorkspaceControllerOccasionV1Responses = {
+    /**
+     * 201
+     */
+    201: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingPostGetResponseDto;
+    };
+};
+
+export type MarketingPostWorkspaceControllerOccasionV1Response = MarketingPostWorkspaceControllerOccasionV1Responses[keyof MarketingPostWorkspaceControllerOccasionV1Responses];
 
 export type MarketingPostWorkspaceControllerGetSuggestSettingsV1Data = {
     body?: never;

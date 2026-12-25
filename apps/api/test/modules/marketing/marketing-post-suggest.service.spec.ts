@@ -385,3 +385,80 @@ describe('MarketingPostSuggestService.updateSettings', () => {
         });
     });
 });
+
+describe('MarketingPostSuggestService.writeForOccasion', () => {
+    const occasion = { date: '2026-12-31', name: 'Tất niên' };
+
+    it("writes one post for the date, at Gợi ý's time, and keeps the week's other suggestions", async () => {
+        const t = setup();
+        t.postService.createSuggestion.mockResolvedValue({ id: 'p1' });
+
+        const post = await t.service.writeForOccasion(
+            'ws',
+            'Lumi',
+            occasion,
+            MONDAY_7AM
+        );
+
+        expect(post).toEqual({ id: 'p1' });
+        const [instructions, state] = t.ai.write.mock.calls[0] as any;
+        expect(instructions).toContain('đúng 1 bài');
+        expect(instructions).toContain('dịp Tất niên (31/12)');
+        // Ngày lễ is read even when the shop left it unticked.
+        expect(state).toContain('- Tất niên (31/12)');
+        expect(t.meter.record).toHaveBeenCalled();
+        expect(t.postRepository.deleteSuggestions).not.toHaveBeenCalled();
+        const [, suggestion, accounts] =
+            t.postService.createSuggestion.mock.calls[0];
+        expect(suggestion).toEqual({
+            reason: '12 khách hỏi kem chống nắng',
+            text: 'Bài 1',
+            pillar: null,
+            scheduledAt: local('2026-12-31T20:00:00'),
+        });
+        expect(accounts.map((a: any) => a.id)).toEqual(['fb', 'tg']);
+    });
+
+    it('asks for channels first when Cài đặt gợi ý has none', async () => {
+        const t = setup({ ...on, accountIds: [] });
+
+        await expect(
+            t.service.writeForOccasion('ws', 'Lumi', occasion, MONDAY_7AM)
+        ).rejects.toMatchObject({
+            response: { message: 'marketingPost.error.occasionNoAccounts' },
+        });
+        expect(t.ai.write).not.toHaveBeenCalled();
+    });
+
+    it('refuses a date that has passed, before any AI call', async () => {
+        const t = setup();
+
+        await expect(
+            t.service.writeForOccasion(
+                'ws',
+                'Lumi',
+                { date: '2026-12-01', name: 'Đã qua' },
+                MONDAY_7AM
+            )
+        ).rejects.toMatchObject({
+            response: { message: 'marketingPost.error.occasionPast' },
+        });
+        expect(t.ai.write).not.toHaveBeenCalled();
+    });
+
+    it('says so when the AI answer has no post in it', async () => {
+        const t = setup();
+        t.ai.write.mockResolvedValue({
+            text: 'xin lỗi',
+            usage: undefined,
+            model: 'm',
+        } as any);
+
+        await expect(
+            t.service.writeForOccasion('ws', 'Lumi', occasion, MONDAY_7AM)
+        ).rejects.toMatchObject({
+            response: { message: 'marketingPost.error.occasionFailed' },
+        });
+        expect(t.postService.createSuggestion).not.toHaveBeenCalled();
+    });
+});

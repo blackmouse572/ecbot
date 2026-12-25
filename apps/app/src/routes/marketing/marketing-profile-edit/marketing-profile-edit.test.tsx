@@ -106,6 +106,7 @@ describe("MarketingProfileEdit", () => {
     update.mockReset().mockResolvedValue({});
     suggestSettings.avoid = "giá sỉ";
     profile.facts = null;
+    (profile as { shopDates: unknown[] }).shopDates = [];
     profile.pillars = [
       { name: "Sản phẩm", target: 60, posts: 3, source: "USER" },
       { name: "Mẹo dùng", target: 40, posts: 1, source: "USER" },
@@ -239,6 +240,44 @@ describe("MarketingProfileEdit", () => {
             source: "USER",
           }),
         ],
+      }),
+    );
+  });
+
+  it("saves a shop date, once a year unless unticked, and drops blank rows", async () => {
+    open("/profile/dates");
+
+    fireEvent.change(screen.getByLabelText("Tên dịp"), {
+      target: { value: "Sinh nhật Lumi" },
+    });
+    fireEvent.change(screen.getByLabelText("Ngày"), {
+      target: { value: "2027-01-08" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Thêm dịp" }));
+    fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith({
+        shopDates: [{ name: "Sinh nhật Lumi", month: 1, day: 8, year: null }],
+      }),
+    );
+  });
+
+  it("saves at the 20-date cap without adding a blank row", async () => {
+    (profile as { shopDates: unknown[] }).shopDates = Array.from(
+      { length: 20 },
+      (_, i) => ({ name: `Dịp ${i + 1}`, month: 1, day: i + 1, year: null }),
+    );
+    open("/profile/dates");
+
+    expect(screen.getAllByLabelText("Tên dịp")).toHaveLength(20);
+    fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith({
+        shopDates: expect.arrayContaining([
+          expect.objectContaining({ name: "Dịp 20" }),
+        ]),
       }),
     );
   });

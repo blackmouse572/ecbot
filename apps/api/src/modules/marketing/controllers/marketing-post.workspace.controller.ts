@@ -68,10 +68,12 @@ import {
     MarketingPostSuggestSettingsGetDoc,
     MarketingPostSuggestSettingsUpdateDoc,
     MarketingPostUpdateDoc,
+    MarketingPostOccasionDoc,
     MarketingPostVariantsDoc,
 } from '../docs/marketing-post.workspace.doc';
 import { MarketingPostSaveRequestDto } from '../dtos/request/marketing-post.save.request.dto';
 import { MarketingPostSuggestSettingsRequestDto } from '../dtos/request/marketing-post.suggest-settings.request.dto';
+import { MarketingPostOccasionRequestDto } from '../dtos/request/marketing-post.occasion.request.dto';
 import { MarketingPostVariantsRequestDto } from '../dtos/request/marketing-post.variants.request.dto';
 import { MarketingPostSuggestSettingsResponseDto } from '../dtos/response/marketing-post.suggest-settings.response.dto';
 import {
@@ -182,6 +184,28 @@ export class MarketingPostWorkspaceController {
                 body
             ),
         };
+    }
+
+    @MarketingPostOccasionDoc()
+    @Response('marketingPost.occasion')
+    @WorkspacePolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.MARKETING,
+        action: [ENUM_POLICY_ACTION.CREATE],
+    })
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Post('/occasion')
+    async occasion(
+        @WorkspacePayload() workspace: WorkspaceEntity,
+        @Body() body: MarketingPostOccasionRequestDto
+    ): Promise<IResponse<MarketingPostGetResponseDto>> {
+        const post = await this.suggestService.writeForOccasion(
+            workspace.id,
+            workspace.name,
+            body
+        );
+        return { data: await this.postService.mapGet(post) };
     }
 
     @MarketingPostSuggestSettingsGetDoc()

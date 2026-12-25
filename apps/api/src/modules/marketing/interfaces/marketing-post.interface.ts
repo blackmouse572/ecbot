@@ -89,4 +89,6 @@ export interface IMarketingPostSuggestContext {
     /** Trụ cột nội dung names, and the one furthest under its target. */
     pillars: string[];
     missingPillar: string | null;
+    /** One Dịp sắp tới the post is for, as "Tết Dương lịch (1/1)". */
+    occasion?: string | null;
 }
