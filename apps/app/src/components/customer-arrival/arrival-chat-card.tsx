@@ -1,6 +1,6 @@
 import { useDate } from "@/hooks/use-date";
 import type { CustomerArrivalGetResponseDto } from "@repo/client";
-import { Text } from "@medusajs/ui";
+import { Container, Text } from "@medusajs/ui";
 import { IconExternalLink } from "@tabler/icons-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
@@ -22,7 +22,7 @@ export const ArrivalChatCard: FC<Props> = ({ arrival }) => {
     : undefined;
 
   return (
-    <div className="bg-ui-bg-base shadow-borders-base mx-auto my-2 flex w-full max-w-sm items-center gap-x-3 rounded-lg px-3 py-2.5">
+    <Container className="mx-auto my-2 flex max-w-sm items-center gap-x-3 px-3 py-2.5">
       <ArrivalIcon kind={arrival.kind} photoUrl={arrival.detail.photoUrl} />
       <div className="flex min-w-0 flex-col">
         <Text
@@ -51,6 +51,6 @@ export const ArrivalChatCard: FC<Props> = ({ arrival }) => {
           </a>
         )}
       </div>
-    </div>
+    </Container>
   );
 };
