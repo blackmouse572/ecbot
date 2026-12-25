@@ -110,7 +110,7 @@ Components are typed `FC<Props>`. Reserve `any` for genuinely dynamic payloads, 
 
 <important if="you are adding animation, UI polish, or a new frontend library">
 
-- Read [references/design-system.md](references/design-system.md): ecbot's library picks, motion values, easing tokens and `ui-` color tokens. It overrides the generic values in the upstream craft skills (`emil-design-eng`, `make-interfaces-feel-better`, the `*-animations` skills, `pick-ui-library`), which you still use for the craft itself.
+- Read [references/design-system.md](references/design-system.md): ecbot's library picks, motion values, easing tokens and `ui-` color tokens. It overrides the generic values in the upstream craft skills (`emil-design-eng`, `make-interfaces-feel-better`, the `*-animations` skills, `pick-ui-library`, `transitions-dev`), which you still use for the craft itself.
 </important>
 
 ## References

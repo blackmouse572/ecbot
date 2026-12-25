@@ -72,7 +72,7 @@ Invoke the `eccho-platform-adapters` skill before writing code.
 </important>
 
 <important if="you are adding, planning or reviewing animation, motion or UI polish, or picking a frontend library">
-ecbot's library picks, motion values and design tokens are in `.agents/skills/eccho-frontend/references/design-system.md`. They override the generic values in `emil-design-eng`, `make-interfaces-feel-better`, `pick-ui-library` and the `*-animations` skills.
+ecbot's library picks, motion values and design tokens are in `.agents/skills/eccho-frontend/references/design-system.md`. They override the generic values in `emil-design-eng`, `make-interfaces-feel-better`, `pick-ui-library`, `transitions-dev` and the `*-animations` skills.
 </important>
 
 <important if="you are working under apps/ai">
