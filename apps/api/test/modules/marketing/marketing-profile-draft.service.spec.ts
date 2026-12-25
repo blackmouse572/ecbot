@@ -14,8 +14,6 @@ const ANSWER = JSON.stringify({
         { name: 'Sản phẩm', target: 60 },
         { name: 'Mẹo dùng', target: 40 },
     ],
-    use: ['xinh'],
-    avoid: ['rẻ nhất'],
     competitors: [
         { url: 'https://may.vn', name: 'Shop Mây', promise: 'Rẻ nhất' },
     ],
@@ -26,6 +24,9 @@ function setup(saved: any = null, allowed = true) {
         findOne: jest.fn(async () => saved),
         save: jest.fn(async (s: unknown) => s),
         create: jest.fn(async (s: unknown) => s),
+        claimDraft: jest.fn(async () => true),
+        releaseDraft: jest.fn(async () => undefined),
+        reload: jest.fn(async (s: unknown) => s),
         getEntityManager: () => ({
             getReference: (_: unknown, id: string) => ({ id }),
         }),
@@ -123,15 +124,15 @@ describe('MarketingProfileDraftService', () => {
                 NOW
             );
 
-            expect(profileRepository.create).toHaveBeenCalledWith(
+            expect(profileRepository.claimDraft).toHaveBeenCalledWith(
+                expect.anything(),
                 expect.objectContaining({
-                    draft: expect.objectContaining({
-                        status: STATUS.RUNNING,
-                        by: 'u1',
-                        slug: 'gom-lumi',
-                        competitors: ['https://may.vn'],
-                    }),
-                })
+                    status: STATUS.RUNNING,
+                    by: 'u1',
+                    slug: 'gom-lumi',
+                    competitors: ['https://may.vn'],
+                }),
+                new Date(NOW.getTime() - 15 * 60 * 1000)
             );
             expect(tasks.enqueue).toHaveBeenCalledWith(
                 'marketing-post',
@@ -142,7 +143,8 @@ describe('MarketingProfileDraftService', () => {
         });
 
         it('refuses a second run while one is going', async () => {
-            const { service, tasks } = setup(profile());
+            const { service, tasks, profileRepository } = setup(profile());
+            profileRepository.claimDraft.mockResolvedValueOnce(false);
 
             await expect(
                 service.start(WORKSPACE, 'u1', {}, NOW)
@@ -150,17 +152,6 @@ describe('MarketingProfileDraftService', () => {
                 response: { message: 'marketingProfile.error.draftRunning' },
             });
             expect(tasks.enqueue).not.toHaveBeenCalled();
-        });
-
-        it('lets a new run start once the old one is long dead', async () => {
-            const old = new Date(NOW.getTime() - 60 * 60 * 1000);
-            const { service, tasks } = setup(
-                profile({ draft: running({ startedAt: old }) })
-            );
-
-            await service.start(WORKSPACE, 'u1', {}, NOW);
-
-            expect(tasks.enqueue).toHaveBeenCalled();
         });
 
         it('stops when the token quota is used up', async () => {
@@ -186,9 +177,10 @@ describe('MarketingProfileDraftService', () => {
             await expect(
                 service.start(WORKSPACE, 'u1', {}, NOW)
             ).rejects.toThrow('queue down');
-            expect(saved.draft).toBe(last);
-            expect(profileRepository.save).toHaveBeenLastCalledWith(
-                expect.objectContaining({ draft: last })
+            expect(profileRepository.releaseDraft).toHaveBeenCalledWith(
+                expect.anything(),
+                NOW,
+                last
             );
         });
     });
@@ -213,10 +205,8 @@ describe('MarketingProfileDraftService', () => {
                 { text: 'Giao trong ngày', source: SRC.AI },
             ]);
             expect(saved.pillars).toHaveLength(2);
-            expect(saved.voice).toMatchObject({
-                use: ['xinh'],
-                avoid: ['rẻ nhất'],
-            });
+            // Voice words wait for AI proposals (phase 2): nothing unmarked.
+            expect(saved.voice).toBeNull();
             expect(saved.competitors).toEqual([
                 expect.objectContaining({
                     name: 'Shop Mây',
@@ -228,7 +218,7 @@ describe('MarketingProfileDraftService', () => {
             expect(saved.facts).toMatchObject({ link: 'https://lumi.vn' });
             expect(saved.draft).toMatchObject({
                 status: STATUS.DONE,
-                filled: { messages: 2, pillars: 2, voice: 2, competitors: 1 },
+                filled: { messages: 2, pillars: 2, competitors: 1 },
             });
             expect(notifications.create).toHaveBeenCalledWith(
                 expect.objectContaining({
@@ -251,6 +241,38 @@ describe('MarketingProfileDraftService', () => {
             expect(saved.draft).toMatchObject({
                 filled: expect.objectContaining({ messages: 0 }),
             });
+        });
+
+        it('keeps what the shop saved while the run was going', async () => {
+            const saved = profile();
+            const { service, profileRepository } = setup(saved);
+            const mine = [{ text: 'Shop vừa viết', source: SRC.USER }];
+            profileRepository.reload.mockImplementationOnce(async (s: any) => {
+                s.messages = mine;
+                return s;
+            });
+
+            await service.run('ws', NOW);
+
+            expect(saved.messages).toEqual(mine);
+            expect(saved.draft).toMatchObject({ status: STATUS.DONE });
+        });
+
+        it('drops its result when a newer run has taken over', async () => {
+            const saved = profile();
+            const { service, profileRepository, notifications } = setup(saved);
+            const newer = running({ startedAt: new Date(NOW.getTime() + 1) });
+            profileRepository.reload.mockImplementationOnce(async (s: any) => {
+                s.draft = newer;
+                return s;
+            });
+
+            await service.run('ws', NOW);
+
+            expect(saved.draft).toBe(newer);
+            expect(saved.messages).toEqual([]);
+            expect(profileRepository.save).not.toHaveBeenCalled();
+            expect(notifications.create).not.toHaveBeenCalled();
         });
 
         it('marks the run failed when the AI gives no profile', async () => {

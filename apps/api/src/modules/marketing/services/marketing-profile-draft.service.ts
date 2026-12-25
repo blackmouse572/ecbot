@@ -35,7 +35,6 @@ import {
 import {
     IMarketingProfileDraft,
     IMarketingProfileDraftResult,
-    IMarketingProfileVoice,
 } from '../interfaces/marketing-profile.interface';
 import { MarketingProfileEntity } from '../repository/entities/marketing-profile.entity';
 import { MarketingPostRepository } from '../repository/repositories/marketing-post.repository';
@@ -49,19 +48,6 @@ import { MarketingProfileService } from './marketing-profile.service';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const AI = ENUM_MARKETING_PROFILE_SOURCE.AI;
-const EMPTY_VOICE: IMarketingProfileVoice = {
-    personality: [],
-    formality: null,
-    addressSelf: null,
-    addressCustomer: null,
-    emoji: false,
-    use: [],
-    avoid: [],
-    right: null,
-    wrong: null,
-    samples: [],
-};
-
 /**
  * AI soạn hồ sơ (K0): on the shop's word, one AI call reads its web page,
  * competitors' pages and what it already has in ecbot, and fills the empty
@@ -92,17 +78,6 @@ export class MarketingProfileDraftService {
         dto: MarketingProfileDraftRequestDto,
         now: Date = new Date()
     ): Promise<MarketingProfileGetResponseDto> {
-        const saved = await this.find(workspace.id);
-        const running = saved?.draft;
-        if (
-            running?.status === STATUS.RUNNING &&
-            now.getTime() - new Date(running.startedAt).getTime() < D.staleMs
-        ) {
-            throw new ConflictException({
-                statusCode: 409,
-                message: 'marketingProfile.error.draftRunning',
-            });
-        }
         const budget = (await this.meter?.check(workspace.id)) ?? {
             allowed: true,
         };
@@ -125,8 +100,21 @@ export class MarketingProfileDraftService {
             competitors: [...new Set(dto.competitors ?? [])],
             filled: null,
         };
-        const last = saved?.draft ?? null;
-        const entity = await this.save(workspace.id, saved, { draft });
+        const entity =
+            (await this.find(workspace.id)) ??
+            (await this.save(workspace.id, null, {}));
+        const last = entity.draft ?? null;
+        const claimed = await this.profileRepository.claimDraft(
+            entity,
+            draft,
+            new Date(now.getTime() - D.staleMs)
+        );
+        if (!claimed) {
+            throw new ConflictException({
+                statusCode: 409,
+                message: 'marketingProfile.error.draftRunning',
+            });
+        }
         try {
             await this.cloudTasksClient.enqueue(
                 MARKETING_POST_QUEUE,
@@ -139,7 +127,7 @@ export class MarketingProfileDraftService {
         } catch (error: unknown) {
             // Not queued: put the last result back so the page doesn't wait
             // 15 minutes on a run that never started.
-            await this.save(workspace.id, entity, { draft: last });
+            await this.profileRepository.releaseDraft(entity, now, last);
             throw error;
         }
         return this.profileService.get(workspace.id);
@@ -147,16 +135,17 @@ export class MarketingProfileDraftService {
 
     /** The background half: read, write, merge, tell the member. */
     async run(workspaceId: string, now: Date = new Date()): Promise<void> {
-        const saved = await this.find(workspaceId);
-        const draft = saved?.draft;
-        if (!saved || draft?.status !== STATUS.RUNNING) return;
+        const found = await this.find(workspaceId);
+        const draft = found?.draft;
+        if (!found || draft?.status !== STATUS.RUNNING) return;
 
         try {
             const result = await this.write(workspaceId, draft, now);
-            // With no saved voice the writers use the agent's; the AI's words
-            // are kept on top of it.
-            const { voice } = await this.profileService.read(workspaceId);
-            const filled = this.merge(saved, voice, draft, result, now);
+            // The AI call takes a while: merge into the profile as it is now,
+            // so edits made meanwhile stay, and stop if a newer run took over.
+            const saved = await this.profileRepository.reload(found);
+            if (!this.isSameRun(saved.draft, draft)) return;
+            const filled = this.merge(saved, draft, result, now);
             saved.draft = {
                 ...draft,
                 status: STATUS.DONE,
@@ -167,6 +156,8 @@ export class MarketingProfileDraftService {
             await this.notify(draft, true);
         } catch (err: unknown) {
             this.logger.warn(`profile draft failed for ${workspaceId}: ${err}`);
+            const saved = await this.profileRepository.reload(found);
+            if (!this.isSameRun(saved.draft, draft)) return;
             saved.draft = {
                 ...draft,
                 status: STATUS.FAILED,
@@ -175,6 +166,17 @@ export class MarketingProfileDraftService {
             await this.profileRepository.save(saved);
             await this.notify(draft, false);
         }
+    }
+
+    private isSameRun(
+        current: IMarketingProfileDraft | null | undefined,
+        run: IMarketingProfileDraft
+    ): boolean {
+        return (
+            current?.status === STATUS.RUNNING &&
+            new Date(current.startedAt).getTime() ===
+                new Date(run.startedAt).getTime()
+        );
     }
 
     private async write(
@@ -265,12 +267,11 @@ export class MarketingProfileDraftService {
     /** Fills only the empty parts; returns how many items the AI added. */
     private merge(
         saved: MarketingProfileEntity,
-        voice: IMarketingProfileVoice | null,
         draft: IMarketingProfileDraft,
         result: IMarketingProfileDraftResult,
         now: Date
     ): NonNullable<IMarketingProfileDraft['filled']> {
-        const filled = { messages: 0, pillars: 0, voice: 0, competitors: 0 };
+        const filled = { messages: 0, pillars: 0, competitors: 0 };
         if (!saved.messages.length && result.messages.length) {
             saved.messages = result.messages.map(text => ({
                 text,
@@ -282,13 +283,6 @@ export class MarketingProfileDraftService {
             saved.pillars = result.pillars.map(p => ({ ...p, source: AI }));
             filled.pillars = result.pillars.length;
         }
-        const base = saved.voice ?? voice ?? EMPTY_VOICE;
-        const use = base.use.length ? base.use : result.use;
-        const avoid = base.avoid.length ? base.avoid : result.avoid;
-        filled.voice =
-            (base.use.length ? 0 : use.length) +
-            (base.avoid.length ? 0 : avoid.length);
-        if (filled.voice) saved.voice = { ...base, use, avoid };
         const known = new Set(saved.competitors.map(c => c.url));
         const added = result.competitors
             .filter(c => !known.has(c.url))

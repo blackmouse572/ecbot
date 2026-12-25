@@ -33,7 +33,7 @@ const draft = (over: object) => ({
   finishedAt: "2026-12-25T07:01:00.000Z",
   website: "https://lumi.vn",
   competitors: ["https://may.vn"],
-  filled: { messages: 3, pillars: 4, voice: 0, competitors: 1 },
+  filled: { messages: 3, pillars: 4, competitors: 1 },
   ...over,
 });
 
@@ -116,5 +116,27 @@ describe("ProfileDraft", () => {
         competitors: ["https://may.vn"],
       }),
     );
+  });
+
+  it("brings the form back when a failed draft is closed on an empty profile", () => {
+    show({ ...EMPTY, draft: draft({ status: "FAILED", filled: null }) });
+
+    fireEvent.click(screen.getByRole("button", { name: "Đóng" }));
+
+    expect(screen.getByRole("button", { name: "Soạn hồ sơ" })).toBeTruthy();
+  });
+
+  it("asks for a real web link", async () => {
+    show(EMPTY);
+
+    fireEvent.change(screen.getByLabelText(/Trang web hoặc trang Facebook/), {
+      target: { value: "ftp://lumi.vn" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Soạn hồ sơ" }));
+
+    expect(
+      await screen.findByText("Link chưa đúng. Ví dụ: lumi.vn"),
+    ).toBeTruthy();
+    expect(start).not.toHaveBeenCalled();
   });
 });

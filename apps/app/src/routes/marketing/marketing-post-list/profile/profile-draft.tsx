@@ -22,7 +22,7 @@ import { profileDraftSeenAtom } from "./profile-draft-state";
 
 type Props = { profile: MarketingProfileGetResponseDto };
 
-const PARTS = ["messages", "pillars", "voice", "competitors"] as const;
+const PARTS = ["messages", "pillars", "competitors"] as const;
 
 /**
  * AI soạn hồ sơ above the content tabs: the start form while the profile is
@@ -41,7 +41,10 @@ export const ProfileDraft: FC<Props> = ({ profile }) => {
     !profile.competitors.length;
   const doneKey = draft?.finishedAt && `${workspaceSlug}:${draft.finishedAt}`;
 
-  if (!draft) {
+  // A closed result counts as no draft, so an empty profile gets the form
+  // back (after a failed run, or one that found nothing to fill).
+  const closed = !!doneKey && seen === doneKey;
+  if (!draft || closed) {
     return empty ? (
       <Container className="p-0">
         <ProfileDraftForm />
@@ -67,8 +70,6 @@ export const ProfileDraft: FC<Props> = ({ profile }) => {
       </Container>
     );
   }
-
-  if (seen === doneKey) return null;
 
   const retry = async () => {
     try {

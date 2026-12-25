@@ -34,14 +34,13 @@ export function draftPrompt(ctx: IMarketingProfileDraftContext): {
     state: string;
 } {
     const instructions = [
-        `Bạn giúp shop "${ctx.shopName}" soạn hồ sơ nội dung: điều shop muốn khách nhớ, các trụ cột bài đăng, từ nên dùng và nên tránh, và đối thủ.`,
+        `Bạn giúp shop "${ctx.shopName}" soạn hồ sơ nội dung: điều shop muốn khách nhớ, các trụ cột bài đăng và đối thủ.`,
         'Chỉ dựa vào tư liệu bên dưới. Phần nào tư liệu không đủ thì để trống, không bịa giá, ưu đãi hay số liệu.',
         `messages: 2 hoặc ${MARKETING_PROFILE_LIMIT.messages} thông điệp, mỗi thông điệp một câu ngắn (dưới 15 chữ) nói một điều khách nên nhớ về shop. Mỗi câu một ý riêng, không viết lời chào hay lời cảm ơn.`,
         'pillars: 3 hoặc 4 trụ cột bài đăng, mỗi trụ cột một tên ngắn và target là phần trăm số bài, các target cộng lại đúng 100.',
-        'use và avoid: từ hoặc cụm từ ngắn shop hay dùng và nên tránh khi viết.',
         'competitors: mỗi trang đối thủ trong tư liệu một mục, giữ đúng url; promise là điều họ hứa với khách, audience, price, delivery nếu trang có nói; gaps là điểm khác với shop, label WIN khi shop hơn, LEARN khi nên học họ, SKIP khi không cần theo.',
         'Viết tiếng Việt tự nhiên, không dùng dấu gạch ngang dài.',
-        'Trả về một object JSON, không gì khác: {"messages": [""], "pillars": [{"name": "", "target": 0}], "use": [""], "avoid": [""], "competitors": [{"url": "", "name": "", "promise": "", "audience": "", "price": "", "delivery": "", "gaps": [{"label": "WIN", "text": ""}]}]}.',
+        'Trả về một object JSON, không gì khác: {"messages": [""], "pillars": [{"name": "", "target": 0}], "competitors": [{"url": "", "name": "", "promise": "", "audience": "", "price": "", "delivery": "", "gaps": [{"label": "WIN", "text": ""}]}]}.',
     ].join('\n');
 
     const state = [
@@ -117,8 +116,6 @@ export function parseDraft(
     return {
         messages: strings(field(parsed, 'messages'), L.messages, L.line),
         pillars: total === 100 ? pillars : [],
-        use: strings(field(parsed, 'use'), L.words, L.word),
-        avoid: strings(field(parsed, 'avoid'), L.words, L.word),
         competitors: (Array.isArray(field(parsed, 'competitors'))
             ? (field(parsed, 'competitors') as unknown[])
             : []

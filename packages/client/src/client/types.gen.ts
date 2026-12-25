@@ -9227,10 +9227,6 @@ export type MarketingProfileShopDateResponseDto = {
 export type MarketingProfileDraftFilledResponseDto = {
     messages: number;
     pillars: number;
-    /**
-     * Words to use and avoid
-     */
-    voice: number;
     competitors: number;
 };
 

@@ -108,8 +108,6 @@ export interface IMarketingProfileDraftContext {
 export interface IMarketingProfileDraftResult {
     messages: string[];
     pillars: { name: string; target: number }[];
-    use: string[];
-    avoid: string[];
     competitors: Omit<IMarketingProfileCompetitor, 'source' | 'readAt'>[];
 }
 
@@ -129,7 +127,6 @@ export interface IMarketingProfileDraft {
     filled: {
         messages: number;
         pillars: number;
-        voice: number;
         competitors: number;
     } | null;
 }

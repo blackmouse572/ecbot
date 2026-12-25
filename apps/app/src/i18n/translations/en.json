@@ -5519,7 +5519,7 @@
       },
       "draft": {
         "title": "Let the AI draft your content profile",
-        "hint": "The AI drafts your messages, post pillars, words to use and competitors. You can edit each one.",
+        "hint": "The AI drafts your messages, post pillars and competitors. You can edit each one.",
         "website": "Your shop's website or Facebook page",
         "competitors": "Competitors' pages",
         "competitorsHint": "Up to 5 pages. Press Enter after each link.",
@@ -5536,7 +5536,6 @@
         "filled": {
           "messages": "Messages: {{count}}",
           "pillars": "Pillars: {{count}}",
-          "voice": "Words to use and avoid: {{count}}",
           "competitors": "Competitors: {{count}}"
         },
         "errors": {

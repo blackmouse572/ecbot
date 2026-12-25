@@ -5494,7 +5494,7 @@
       },
       "draft": {
         "title": "Để AI soạn hồ sơ nội dung",
-        "hint": "AI soạn sẵn thông điệp, trụ cột bài đăng, từ nên dùng và đối thủ. Bạn sửa được từng mục.",
+        "hint": "AI soạn sẵn thông điệp, trụ cột bài đăng và đối thủ. Bạn sửa được từng mục.",
         "website": "Trang web hoặc trang Facebook của shop",
         "competitors": "Trang của đối thủ",
         "competitorsHint": "Tối đa 5 trang. Bấm Enter sau mỗi link.",
@@ -5509,7 +5509,6 @@
         "filled": {
           "messages": "Thông điệp: {{count}}",
           "pillars": "Trụ cột: {{count}}",
-          "voice": "Từ nên dùng và tránh: {{count}}",
           "competitors": "Đối thủ: {{count}}"
         },
         "errors": {

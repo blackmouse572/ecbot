@@ -8,7 +8,7 @@ route: marketing
 
 ### AI soạn sẵn hồ sơ nội dung cho shop
 
-Ở mục Thông điệp trong Bài đăng, bấm Soạn hồ sơ: AI đọc trang web, Kiến thức và tin khách nhắn để soạn thông điệp, trụ cột bài đăng, từ nên dùng và đối thủ. Mục nào bạn đã ghi thì AI giữ nguyên, phần AI soạn có nhãn AI đoán để bạn xem lại.
+Ở mục Thông điệp trong Bài đăng, bấm Soạn hồ sơ: AI đọc trang web, Kiến thức và tin khách nhắn để soạn thông điệp, trụ cột bài đăng và đối thủ. Mục nào bạn đã ghi thì AI giữ nguyên, phần AI soạn có nhãn AI đoán để bạn xem lại.
 
 [Mở Tiếp thị]
 
@@ -16,6 +16,6 @@ route: marketing
 
 ### Let the AI draft your shop's content profile
 
-In Posts, open Messages and press Draft profile: the AI reads your website, Knowledge and customer messages to draft messages, post pillars, words to use and competitors. Anything you already wrote stays as it is, and what the AI adds is marked AI guess so you can review it.
+In Posts, open Messages and press Draft profile: the AI reads your website, Knowledge and customer messages to draft messages, post pillars and competitors. Anything you already wrote stays as it is, and what the AI adds is marked AI guess so you can review it.
 
 [Open Marketing]

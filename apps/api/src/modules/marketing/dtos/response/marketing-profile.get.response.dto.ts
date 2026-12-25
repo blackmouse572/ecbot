@@ -171,10 +171,6 @@ export class MarketingProfileDraftFilledResponseDto {
     pillars: number;
 
     @Expose()
-    @ApiProperty({ description: 'Words to use and avoid' })
-    voice: number;
-
-    @Expose()
     @ApiProperty()
     competitors: number;
 }

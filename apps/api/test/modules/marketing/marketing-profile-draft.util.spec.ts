@@ -42,8 +42,6 @@ describe('marketing profile draft util', () => {
                     { name: 'Mẹo dùng', target: 30 },
                     { name: 'Khách', target: 20 },
                 ],
-                use: ['xinh', 'làm tay'],
-                avoid: ['rẻ nhất'],
                 competitors: [
                     {
                         url: 'https://may.vn',

@@ -414,15 +414,16 @@ export const profileDatesSchema = zod.object({
 });
 export type ProfileDatesFormData = zod.infer<typeof profileDatesSchema>;
 
-/** "lumi.vn" reads as "https://lumi.vn"; blank stays blank. */
+/** "lumi.vn" reads as "https://lumi.vn"; blank or any other scheme stays. */
 const withScheme = (value: string) => {
   const url = value.trim();
-  return !url || /^https?:\/\//i.test(url) ? url : `https://${url}`;
+  return !url || /^[a-z][a-z\d+.-]*:\/\//i.test(url) ? url : `https://${url}`;
 };
 
 const isUrl = (value: string) => {
   try {
-    return /^https?:$/.test(new URL(value).protocol) && value.includes(".");
+    const { protocol, hostname } = new URL(value);
+    return /^https?:$/.test(protocol) && hostname.includes(".");
   } catch {
     return false;
   }
