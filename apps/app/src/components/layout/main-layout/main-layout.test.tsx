@@ -8,7 +8,7 @@ import { MainNav, UtilitySection } from "./main-layout";
 
 vi.mock("@/hooks/api/feature-flags", () => ({
   useFeatureFlags: () => ({
-    flags: { customerSources: true, marketing: true },
+    flags: { marketing: true },
     isLoading: false,
     isError: false,
   }),

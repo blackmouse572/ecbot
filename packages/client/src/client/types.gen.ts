@@ -7226,23 +7226,6 @@ export type AttachSkillRequestDto = {
     enabled?: boolean;
 };
 
-export type CustomerMarketingFirstSourceResponseDto = {
-    /**
-     * The source (a top-level tracked link).
-     */
-    sourceId: string;
-    sourceName: string;
-    /**
-     * The QR, KOL or other code of the source they used; null when they used the source link itself.
-     */
-    codeName: string | null;
-    channel: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
-    /**
-     * When they first arrived through it.
-     */
-    at: string;
-};
-
 export type CustomerMarketingSummaryResponseDto = {
     stage: 'NEW' | 'INTERESTED' | 'ASKED_PRICE' | 'BOUGHT_ONCE' | 'BOUGHT_REPEAT';
     permission: 'PENDING' | 'GRANTED' | 'PAUSED' | 'STOPPED';
@@ -7255,10 +7238,6 @@ export type CustomerMarketingSummaryResponseDto = {
      * Lâu không nhắn: no message and no order for 120 days.
      */
     dormant: boolean;
-    /**
-     * Nguồn đầu tiên; null when they wrote in directly.
-     */
-    firstSource: CustomerMarketingFirstSourceResponseDto | null;
 };
 
 export type CustomerGetResponseDto = {
@@ -7612,10 +7591,6 @@ export type MarketingEventGetResponseDto = {
     productGroupId?: {
         [key: string]: unknown;
     } | null;
-    /**
-     * SOURCE events: the tracked link the customer arrived through. Null when the link was deleted.
-     */
-    source?: CustomerMarketingFirstSourceResponseDto | null;
 };
 
 export type CustomerMarketingFreeWindowResponseDto = {
@@ -7649,15 +7624,7 @@ export type CustomerMarketingStateGetResponseDto = {
      * Lâu không nhắn: no message and no order for 120 days.
      */
     dormant: boolean;
-    /**
-     * Nguồn đầu tiên; null when they wrote in directly.
-     */
-    firstSource: CustomerMarketingFirstSourceResponseDto | null;
     consentAskedAt?: string | null;
-    /**
-     * Every tracked link the customer arrived through, with the first time, oldest first.
-     */
-    sources: Array<CustomerMarketingFirstSourceResponseDto>;
     lastInboundAt?: string | null;
     /**
      * The latest stage change: why the customer is here.
@@ -8145,10 +8112,6 @@ export type KnowledgeGapAnswerRequestDto = {
 };
 
 export type FeatureFlagGetResponseDto = {
-    /**
-     * Nguồn khách: tracked links and first source
-     */
-    customerSources: boolean;
     /**
      * Tiếp thị v2: Tổng quan, sending by stage
      */

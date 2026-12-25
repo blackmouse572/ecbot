@@ -11,9 +11,6 @@ const isFlagOn = (value?: string): boolean => value === 'true';
 export default registerAs(
     'featureFlag',
     (): Record<ENUM_FEATURE_FLAG, boolean> => ({
-        [ENUM_FEATURE_FLAG.CUSTOMER_SOURCES]: isFlagOn(
-            process.env.FEATURE_CUSTOMER_SOURCES_ENABLE
-        ),
         [ENUM_FEATURE_FLAG.MARKETING]: isFlagOn(
             process.env.FEATURE_MARKETING_ENABLE
         ),

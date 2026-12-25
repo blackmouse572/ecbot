@@ -140,19 +140,6 @@ export class CustomerMarketingStateRepository extends DatabaseRepository<Custome
         return conditions.length ? { $and: conditions } : {};
     }
 
-    /** Loads Nguồn đầu tiên: the link, its source and its channel. */
-    async populateFirstSource(
-        states: CustomerMarketingStateEntity[]
-    ): Promise<void> {
-        const withSource = states.filter(s => s.firstTrackedLink);
-
-        if (withSource.length === 0) return;
-        await this.em.populate(withSource, [
-            'firstTrackedLink.parent',
-            'firstTrackedLink.account',
-        ]);
-    }
-
     /** Customers whose row matches, plus those without a row when the default matches. */
     private withMissing(
         where: QBFilterQuery<CustomerMarketingStateEntity>,

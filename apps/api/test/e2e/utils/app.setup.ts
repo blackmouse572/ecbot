@@ -45,10 +45,9 @@ export async function bootstrapE2E(): Promise<E2EContext> {
     // independent of that.
     process.env.WORK_SPACE_INVITATION_TOKEN_EXPIRED = '7d';
     process.env.WORK_SPACE_INVITATION_TOKEN_SECRET_KEY ??= 'super_23';
-    // The e2e covers flagged features (tracked links, marketing): keep them on
-    // unless a spec (or your shell) sets one first. An exported
+    // The e2e covers flagged features (marketing): keep them on unless a
+    // spec (or your shell) sets one first. An exported
     // FEATURE_*_ENABLE=false turns that feature's routes into 404s.
-    process.env.FEATURE_CUSTOMER_SOURCES_ENABLE ??= 'true';
     process.env.FEATURE_MARKETING_ENABLE ??= 'true';
 
     const { Test } = await import('@nestjs/testing');

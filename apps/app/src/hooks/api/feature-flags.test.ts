@@ -32,15 +32,13 @@ describe("feature flags", () => {
 
   it("loads the flags into the cache for breadcrumbs to read", async () => {
     api.get.mockResolvedValue({
-      data: { data: { marketing: true, customerSources: false } },
+      data: { data: { marketing: true } },
     });
 
     await expect(loadFeatureFlags("lumi")).resolves.toEqual({
       marketing: true,
-      customerSources: false,
     });
     expect(isFeatureOn("lumi", "marketing")).toBe(true);
-    expect(isFeatureOn("lumi", "customerSources")).toBe(false);
   });
 
   it("reads every flag as off once the load has failed after its retries", async () => {
@@ -51,7 +49,6 @@ describe("feature flags", () => {
     await vi.runAllTimersAsync();
 
     await expect(flags).resolves.toEqual({
-      customerSources: false,
       marketing: false,
     });
     expect(api.get).toHaveBeenCalledTimes(3);

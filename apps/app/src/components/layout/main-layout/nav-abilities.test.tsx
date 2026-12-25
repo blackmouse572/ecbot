@@ -7,7 +7,7 @@ import { useSetupRoutes } from "./use-setup-routes";
 
 vi.mock("@/hooks/api/feature-flags", () => ({
   useFeatureFlags: () => ({
-    flags: { customerSources: true, marketing: true },
+    flags: { marketing: true },
     isLoading: false,
     isError: false,
   }),

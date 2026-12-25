@@ -10,7 +10,6 @@ import { CustomerMarketingStateEntity } from '../../../src/modules/customer/repo
 import { CustomerMarketingService } from '../../../src/modules/customer/services/customer-marketing.service';
 import { ConversationRepository } from '../../../src/modules/conversation/repository/repositories/conversation.repository';
 import { PlatformAdapterRegistry } from '../../../src/modules/platform/services/platform-adapter.registry';
-import { ENUM_TRACKED_LINK_KIND } from '../../../src/modules/customer/enums/tracked-link.enum';
 import { customerMarketingFreeWindows } from '../../../src/modules/customer/utils/customer-marketing-free-window.util';
 
 // What the app reads about a Customer's marketing labels: the "why" behind
@@ -33,8 +32,6 @@ function makeHarness(opts: {
     lastInbound?: { channel: ENUM_ACCOUNT_TYPE; lastInboundAt: Date }[];
     states?: CustomerMarketingStateEntity[];
     reactions?: any[];
-    arrivals?: { link: any; at: Date }[];
-    links?: any[];
 }) {
     const em: any = {
         getReference: jest.fn((_e: any, id: string) => ({ id })),
@@ -46,20 +43,10 @@ function makeHarness(opts: {
         findByCustomer: jest.fn(async () => opts.state ?? null),
         find: jest.fn(async () => opts.states ?? []),
         customerListFilter: jest.fn(() => ({ marker: true })),
-        populateFirstSource: jest.fn(async () => undefined),
     };
     const eventRepository = {
         findOne: jest.fn(
             async (where: any) => opts.events?.[where.kind] ?? null
-        ),
-        findArrivals: jest.fn(async () => opts.arrivals ?? []),
-        findLinks: jest.fn(
-            async (ids: string[]) =>
-                new Map(
-                    (opts.links ?? [])
-                        .filter(l => ids.includes(l.id))
-                        .map(l => [l.id, l])
-                )
         ),
     };
     const customerRepository = {
@@ -106,14 +93,6 @@ function makeHarness(opts: {
         reactionRepository,
     };
 }
-
-const KOL_CODE = {
-    id: 'k1',
-    name: 'KOL Minh Thư',
-    kind: ENUM_TRACKED_LINK_KIND.KOL,
-    parent: { id: 's1', name: 'Tờ rơi Tết' },
-    account: { type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE },
-} as any;
 
 describe('CustomerMarketingService.getDetail', () => {
     it('returns the latest event behind stage and permission', async () => {
@@ -333,7 +312,7 @@ describe('CustomerMarketingService.getDetail', () => {
     });
 });
 
-describe('CustomerMarketingService.getDetail, Với nhóm hàng and Nguồn đầu tiên', () => {
+describe('CustomerMarketingService.getDetail, Với nhóm hàng', () => {
     it('lists the active "Tạm hoãn" reactions', async () => {
         const until = new Date('2026-12-15T16:59:59Z');
 
@@ -362,126 +341,6 @@ describe('CustomerMarketingService.getDetail, Với nhóm hàng and Nguồn đ�
             },
         ]);
     });
-
-    it('names the first source and the code the customer came through', async () => {
-        const at = new Date('2026-11-10T12:42:00Z');
-
-        const { service, stateRepository } = makeHarness({
-            state: state({ firstTrackedLink: KOL_CODE, firstSourceAt: at }),
-        });
-
-        const detail = await service.getDetail('c1', 'w1');
-
-        expect(stateRepository.populateFirstSource).toHaveBeenCalled();
-        expect(detail.firstSource).toEqual({
-            sourceId: 's1',
-            sourceName: 'Tờ rơi Tết',
-            codeName: 'KOL Minh Thư',
-            channel: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
-            at,
-        });
-    });
-
-    it('gives a source without codes no code name, and none without a source', async () => {
-        const link = {
-            id: 's2',
-            name: 'Trang sản phẩm',
-            kind: ENUM_TRACKED_LINK_KIND.LINK,
-            parent: null,
-            account: { type: ENUM_ACCOUNT_TYPE.ZALO_PAGE },
-        } as any;
-
-        const at = new Date('2026-11-01T00:00:00Z');
-
-        const withLink = makeHarness({
-            state: state({ firstTrackedLink: link, firstSourceAt: at }),
-        });
-
-        expect(
-            (await withLink.service.getDetail('c1', 'w1')).firstSource
-        ).toEqual({
-            sourceId: 's2',
-            sourceName: 'Trang sản phẩm',
-            codeName: null,
-            channel: ENUM_ACCOUNT_TYPE.ZALO_PAGE,
-            at,
-        });
-
-        const direct = makeHarness({ state: state() });
-        expect(
-            (await direct.service.getDetail('c1', 'w1')).firstSource
-        ).toBeNull();
-    });
-});
-
-describe('CustomerMarketingService sources', () => {
-    const ADS = {
-        id: 's3',
-        name: 'Quảng cáo kem chống nắng',
-        parent: null,
-        account: { type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE },
-    } as any;
-
-    it('lists every link the customer arrived through, oldest first', async () => {
-        const first = new Date('2026-11-20T00:00:00Z');
-        const later = new Date('2026-11-25T00:00:00Z');
-        const { service, eventRepository } = makeHarness({
-            state: state(),
-            arrivals: [
-                { link: KOL_CODE, at: first },
-                { link: ADS, at: later },
-            ],
-        });
-
-        const detail = await service.getDetail('c1', 'w1');
-
-        expect(eventRepository.findArrivals).toHaveBeenCalledWith('c1', 'w1');
-        expect(detail.sources).toEqual([
-            {
-                sourceId: 's1',
-                sourceName: 'Tờ rơi Tết',
-                codeName: 'KOL Minh Thư',
-                channel: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
-                at: first,
-            },
-            {
-                sourceId: 's3',
-                sourceName: 'Quảng cáo kem chống nắng',
-                codeName: null,
-                channel: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
-                at: later,
-            },
-        ]);
-    });
-
-    it('names the link on a SOURCE event only, and nothing for a deleted link', async () => {
-        const at = new Date('2026-11-25T09:12:00Z');
-        const { service } = makeHarness({ links: [ADS] });
-
-        const events = await service.mapEvents([
-            { id: 'e1', kind: KIND.SOURCE, trackedLinkId: 's3', createdAt: at },
-            {
-                id: 'e2',
-                kind: KIND.SOURCE,
-                trackedLinkId: 'gone',
-                createdAt: at,
-            },
-            // The STAGE row of an arrival carries its link too.
-            { id: 'e3', kind: KIND.STAGE, trackedLinkId: 's3', createdAt: at },
-        ] as any);
-
-        expect(events.map(e => e.source)).toEqual([
-            {
-                sourceId: 's3',
-                sourceName: 'Quảng cáo kem chống nắng',
-                codeName: null,
-                channel: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
-                at,
-            },
-            null,
-            null,
-        ]);
-    });
 });
 
 describe('CustomerMarketingService.summarize', () => {
@@ -503,7 +362,6 @@ describe('CustomerMarketingService.summarize', () => {
         expect(stateRepository.find).toHaveBeenCalledWith({
             customer: { $in: ['c1', 'c2'] },
         });
-        expect(stateRepository.populateFirstSource).toHaveBeenCalled();
         expect(summaries.get('c1')).toEqual(
             expect.objectContaining({
                 stage: STAGE.BOUGHT_ONCE,
@@ -519,27 +377,6 @@ describe('CustomerMarketingService.summarize', () => {
                 dormant: false,
             })
         );
-    });
-
-    it('gives each row its first source', async () => {
-        const at = new Date('2026-11-10T12:42:00Z');
-
-        const { service } = makeHarness({
-            states: [
-                state({
-                    customer: { id: 'c1' } as any,
-                    firstTrackedLink: KOL_CODE,
-                    firstSourceAt: at,
-                }),
-            ],
-        });
-
-        const summaries = await service.summarize(['c1', 'c2']);
-
-        expect(summaries.get('c1')?.firstSource).toEqual(
-            expect.objectContaining({ sourceName: 'Tờ rơi Tết', at })
-        );
-        expect(summaries.get('c2')?.firstSource).toBeNull();
     });
 
     it('skips the query for an empty page', async () => {

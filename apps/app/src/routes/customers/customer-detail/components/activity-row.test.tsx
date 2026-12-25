@@ -48,28 +48,8 @@ describe("ActivityRow", () => {
     expect(screen.getByText("Unfollowed the Zalo OA")).toBeInTheDocument();
   });
 
-  it("names the link a customer came through, as plain text", () => {
-    renderRow(
-      marketing({
-        kind: "SOURCE",
-        source: {
-          sourceId: "s-2",
-          sourceName: "Tờ rơi Tết",
-          codeName: "KOL Minh Thư",
-          channel: "FACEBOOK_PAGE",
-          at: "2026-11-20T08:00:00Z",
-        },
-      }),
-    );
-
-    expect(
-      screen.getByText("Came through Tờ rơi Tết (KOL Minh Thư)"),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("link")).not.toBeInTheDocument();
-  });
-
-  it("keeps the plain line when the link was deleted", () => {
-    renderRow(marketing({ kind: "SOURCE", source: null }));
+  it("shows an old source link arrival as a plain line", () => {
+    renderRow(marketing({ kind: "SOURCE" }));
 
     expect(screen.getByText("Came through a source link")).toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
