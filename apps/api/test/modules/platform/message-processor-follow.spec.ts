@@ -9,7 +9,6 @@ jest.mock('../../../src/common/utils/fetch-as-base64.util', () => ({
 import { HandoffIntentService } from '../../../src/modules/platform/services/handoff-intent.service';
 import { ReplyGenerationService } from '../../../src/modules/platform/services/reply-generation.service';
 import { CustomerMarketingService } from '../../../src/modules/customer/services/customer-marketing.service';
-import { TrackedLinkAttributionService } from '../../../src/modules/customer/services/tracked-link-attribution.service';
 
 // A Zalo OA follow or unfollow goes on the timeline of a customer the shop
 // already has. It creates no customer, opens no conversation, sends nothing
@@ -68,13 +67,11 @@ describe('MessageProcessorService follow and unfollow', () => {
     const replyGeneration = {
         sendHandoffReply: jest.fn(),
         sendOptOutReply: jest.fn(),
-        sendGreeting: jest.fn(),
     };
     const customerMarketing = {
         recordInbound: jest.fn(),
         recordFollow: jest.fn(),
     };
-    const attribution = { recordArrival: jest.fn() };
     const handoffIntent = { wantsPerson: jest.fn() };
 
     const baseEvent: PlatformWebhookEvent = {
@@ -118,9 +115,7 @@ describe('MessageProcessorService follow and unfollow', () => {
                       ? handoffIntent
                       : token === CustomerMarketingService
                         ? customerMarketing
-                        : token === TrackedLinkAttributionService
-                          ? attribution
-                          : conversationService
+                        : conversationService
             ),
         };
         processor = new MessageProcessorService(

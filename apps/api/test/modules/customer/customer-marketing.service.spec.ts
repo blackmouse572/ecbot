@@ -246,83 +246,6 @@ describe('CustomerMarketingService', () => {
         });
     });
 
-    describe('recordSource', () => {
-        const arrival = {
-            customerId: 'c1',
-            workspaceId: 'w1',
-            trackedLinkId: 'link-tet',
-            promisesOffer: false,
-            conversationId: 'conv-1',
-            messageId: 'msg-1',
-        };
-
-        it('keeps the first source and logs every arrival', async () => {
-            const { service, states, events } = makeHarness();
-            await service.recordInbound({
-                customerId: 'c1',
-                workspaceId: 'w1',
-            });
-
-            expect(await service.recordSource(arrival)).toBe(states.get('c1'));
-            const first = states.get('c1')!;
-            expect(first.firstTrackedLink).toEqual({ id: 'link-tet' });
-            expect(first.firstSourceAt).toBeInstanceOf(Date);
-
-            await service.recordSource({
-                ...arrival,
-                trackedLinkId: 'link-kol',
-                conversationId: 'conv-2',
-            });
-            expect(states.get('c1')!.firstTrackedLink).toEqual({
-                id: 'link-tet',
-            });
-            expect(
-                events
-                    .filter(e => e.kind === KIND.SOURCE)
-                    .map(e => [e.trackedLinkId, e.actor, e.messageId ?? null])
-            ).toEqual([
-                ['link-tet', ACTOR.RULE, 'msg-1'],
-                ['link-kol', ACTOR.RULE, 'msg-1'],
-            ]);
-        });
-
-        it('counts the same link once per conversation', async () => {
-            const { service, events } = makeHarness();
-            await service.recordSource(arrival);
-
-            expect(await service.recordSource(arrival)).toBeNull();
-            expect(events.filter(e => e.kind === KIND.SOURCE)).toHaveLength(1);
-        });
-
-        it('opts a pending customer in when the link promises an offer', async () => {
-            const { service, states, events } = makeHarness();
-            await service.recordSource({ ...arrival, promisesOffer: true });
-
-            expect(states.get('c1')!.permission).toBe(PERMISSION.GRANTED);
-            expect(events).toContainEqual(
-                expect.objectContaining({
-                    kind: KIND.PERMISSION,
-                    actor: ACTOR.RULE,
-                    newValue: PERMISSION.GRANTED,
-                    reason: 'tracked_link',
-                    trackedLinkId: 'link-tet',
-                })
-            );
-        });
-
-        it('never reopens a customer who said stop', async () => {
-            const { service, states } = makeHarness();
-            await service.recordInbound({
-                customerId: 'c1',
-                workspaceId: 'w1',
-                text: 'dừng',
-            });
-
-            await service.recordSource({ ...arrival, promisesOffer: true });
-            expect(states.get('c1')!.permission).toBe(PERMISSION.STOPPED);
-        });
-    });
-
     describe('setStage', () => {
         it('moves forward for the bot, never back', async () => {
             const { service, states } = makeHarness({ c1: 'w1' });
@@ -485,21 +408,22 @@ describe('CustomerMarketingService', () => {
 
         it('keeps the earlier first source', async () => {
             const { service, states, em } = makeHarness();
-            const arrival = {
-                workspaceId: 'w1',
-                promisesOffer: false,
-            };
-            await service.recordSource({
-                ...arrival,
+            await service.recordInbound({
                 customerId: 'zalo',
-                trackedLinkId: 'link-early',
+                workspaceId: 'w1',
             });
-            await service.recordSource({
-                ...arrival,
+            await service.recordInbound({
                 customerId: 'messenger',
-                trackedLinkId: 'link-late',
+                workspaceId: 'w1',
             });
-            states.get('zalo')!.firstSourceAt = new Date('2026-01-01');
+            Object.assign(states.get('zalo')!, {
+                firstTrackedLink: { id: 'link-early' },
+                firstSourceAt: new Date('2026-01-01'),
+            });
+            Object.assign(states.get('messenger')!, {
+                firstTrackedLink: { id: 'link-late' },
+                firstSourceAt: new Date('2026-02-01'),
+            });
 
             await service.mergeInto('zalo', 'messenger', 'w1', em);
             expect(states.get('messenger')?.firstTrackedLink).toEqual({

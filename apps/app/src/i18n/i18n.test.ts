@@ -193,11 +193,9 @@ describe("vi glossary", () => {
   });
 
   // A tag is a "nhãn" everywhere. "thẻ" stays only where it is not a tag:
-  // an HTML tag and a table tent card.
+  // an HTML tag.
   const notTags = new Set([
     "accounts.create.provision.websiteWidget.snippetHint",
-    "customerSources.share.qrHint",
-    "customerSources.child.qrPlaceholder",
   ]);
 
   // A skill is a "quy trình" (Jaden, 17 Nov 2026). "Skill" stays only in

@@ -23,7 +23,6 @@ import { shouldHandOff } from '../utils/handoff-decision.util';
 import { CustomerMarketingService } from '@app/modules/customer/services/customer-marketing.service';
 import { MARKETING_FOLLOW_ACTION_ID } from '@app/modules/marketing/constants/marketing-send.constant';
 import { MarketingSendService } from '@app/modules/marketing/services/marketing-send.service';
-import { TrackedLinkAttributionService } from '@app/modules/customer/services/tracked-link-attribution.service';
 import { ReplyGenerationService } from './reply-generation.service';
 import { ConversationService } from '@app/modules/conversation/services/conversation.service';
 import { MessageMediaService } from '@app/modules/conversation/services/message-media.service';
@@ -56,7 +55,6 @@ import { HAND_BACK_PICKUP_WINDOW_MS } from '../constants/handoff.constant';
 import { HandoffBriefService } from '@app/modules/conversation/services/handoff-brief.service';
 import { MessageEntity } from '@app/modules/conversation/repository/entities/message.entity';
 import { ConversationEntity } from '@app/modules/conversation/repository/entities/conversation.entity';
-import { opensChatOnly } from '../utils/referral.util';
 import { arrivalSignal } from '../utils/arrival-signal.util';
 import { CustomerArrivalService } from '@app/modules/customer/services/customer-arrival.service';
 import {
@@ -258,36 +256,9 @@ export class MessageProcessorService implements OnModuleInit {
         });
 
         // A reopened chat (m.me / ig.me link or an ad on an existing thread)
-        // has no message to save or answer. It is where the customer came
-        // from; a tracked link also reopens the thread, counts the customer
-        // coming back and sends its greeting.
+        // has no message to save or answer, only where the customer came from.
         if (event.kind === 'referral') {
             await this.recordSource(event, account, conversation);
-            if (!event.referral?.code) return;
-            await this.conversationService.reopenIfResolved(conversation);
-            await this.recordMarketingInbound({
-                customerId,
-                workspaceId,
-                text: '',
-                conversationId: conversation.id,
-            });
-            const greeting = await this.recordArrival(
-                event,
-                customerId,
-                workspaceId,
-                conversation.id
-            );
-            if (greeting && this.botMayReply(account, conversation)) {
-                await this.moduleRef
-                    .get(ReplyGenerationService)
-                    .sendGreeting(
-                        chatbot,
-                        account,
-                        event.senderId,
-                        conversation.id,
-                        greeting
-                    );
-            }
             return;
         }
 
@@ -393,13 +364,6 @@ export class MessageProcessorService implements OnModuleInit {
             conversationId: conversation.id,
             messageId: inbound?.id,
         });
-        const greeting = await this.recordArrival(
-            event,
-            customerId,
-            workspaceId,
-            conversation.id,
-            inbound?.id
-        );
         await this.recordSource(event, account, conversation, inbound?.id);
 
         // A turned-off agent (a builder draft not activated yet, or one the
@@ -490,26 +454,11 @@ export class MessageProcessorService implements OnModuleInit {
             return;
         }
 
-        // The source's greeting, then the agent, unless the message only
-        // carried the link (Get Started, /start): the greeting is the reply.
-        if (greeting) {
-            await this.moduleRef
-                .get(ReplyGenerationService)
-                .sendGreeting(
-                    chatbot,
-                    account,
-                    event.senderId,
-                    conversation.id,
-                    greeting
-                );
-            if (opensChatOnly(event)) return;
-        }
-
         // Backstop for a Turn that never runs or dies before sending: check
         // this message five minutes from now. Deliberate silences (bot off,
-        // resolved, silenced agent, opt-out, greeting-only) returned above.
-        // Non-fatal: retrying the whole inbound Turn here would resend a
-        // greeting or opt-out reply the customer already got.
+        // resolved, silenced agent, opt-out) returned above.
+        // Non-fatal: retrying the whole inbound Turn here would resend an
+        // opt-out reply the customer already got.
         if (inbound?.id) {
             this.replyMisses
                 .scheduleCheck(inbound.id)
@@ -710,37 +659,6 @@ export class MessageProcessorService implements OnModuleInit {
         } catch (err: unknown) {
             this.logger.warn(
                 `Marketing follow button failed for ${conversationId}: ${(err as Error)?.message}`
-            );
-            return null;
-        }
-    }
-
-    /** #503: the tracked link code the customer arrived with becomes their
-     *  source. Returns the greeting to send for a new visit. Never throws: a
-     *  failure here must not cost the customer a reply. */
-    private async recordArrival(
-        event: PlatformWebhookEvent,
-        customerId: string | undefined,
-        workspaceId: string,
-        conversationId: string,
-        messageId?: string
-    ): Promise<string | null> {
-        const code = event.referral?.code;
-        if (!code || !customerId) return null;
-        try {
-            const arrival = await this.moduleRef
-                .get(TrackedLinkAttributionService, { strict: false })
-                .recordArrival({
-                    customerId,
-                    workspaceId,
-                    code,
-                    conversationId,
-                    messageId,
-                });
-            return arrival?.greeting ?? null;
-        } catch (err: unknown) {
-            this.logger.warn(
-                `Tracked link arrival failed for ${conversationId}: ${(err as Error)?.message}`
             );
             return null;
         }

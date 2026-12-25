@@ -48,7 +48,7 @@ describe("ActivityRow", () => {
     expect(screen.getByText("Unfollowed the Zalo OA")).toBeInTheDocument();
   });
 
-  it("names the link a customer came through and opens its source", () => {
+  it("names the link a customer came through, as plain text", () => {
     renderRow(
       marketing({
         kind: "SOURCE",
@@ -63,10 +63,9 @@ describe("ActivityRow", () => {
     );
 
     expect(
-      screen.getByRole("link", {
-        name: "Came through Tờ rơi Tết (KOL Minh Thư)",
-      }),
-    ).toHaveAttribute("href", "/acme/sources/s-2");
+      screen.getByText("Came through Tờ rơi Tết (KOL Minh Thư)"),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 
   it("keeps the plain line when the link was deleted", () => {

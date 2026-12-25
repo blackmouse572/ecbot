@@ -27,7 +27,7 @@ import {
     PlatformWebhookEvent,
 } from '../../interfaces/platform-adapter.interface';
 import { PlatformAdapter } from '../platform-adapter.base';
-import { trackedLinkCode } from '../../utils/referral.util';
+import { referralCode } from '../../utils/referral.util';
 
 // ─── Telegram Bot API types ───────────────────────────────────────────────────
 
@@ -327,7 +327,7 @@ export class TelegramPlatformAdapter extends PlatformAdapter {
         // The bot gets a plain /start, as when the chat opens with no link;
         // the code is the referral.
         const start = msg.text?.match(START_WITH_CODE)?.[1];
-        const code = trackedLinkCode(start);
+        const code = referralCode(start);
 
         return {
             kind: isEdit ? 'unknown' : 'message',

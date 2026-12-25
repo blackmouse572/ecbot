@@ -25,7 +25,6 @@ import { CustomerMarketingService } from './services/customer-marketing.service'
 import { CustomerFactService } from './services/customer-fact.service';
 import { CustomerArrivalService } from './services/customer-arrival.service';
 import { CustomerProductMarketingService } from './services/customer-product-marketing.service';
-import { TrackedLinkAttributionService } from './services/tracked-link-attribution.service';
 import { CustomerMarketingSignalService } from './services/customer-marketing-signal.service';
 import { CustomerMarketingBackfillService } from './services/customer-marketing-backfill.service';
 import { OrderRepositoryModule } from '@app/modules/order/repository/order.repository.module';
@@ -64,7 +63,6 @@ import { TrackedLinkService } from './services/tracked-link.service';
         CustomerMarketingSignalService,
         CustomerMarketingBackfillService,
         TrackedLinkService,
-        TrackedLinkAttributionService,
         // Read by the classifier; ToolModule itself is not imported here.
         ToolInvocationRepository,
     ],
@@ -85,7 +83,6 @@ import { TrackedLinkService } from './services/tracked-link.service';
         CustomerArrivalService,
         CustomerMarketingBackfillService,
         TrackedLinkService,
-        TrackedLinkAttributionService,
         CustomerRepositoryModule,
     ],
 })

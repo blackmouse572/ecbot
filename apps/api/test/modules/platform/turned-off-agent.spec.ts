@@ -234,8 +234,7 @@ describe('WidgetChatService — agent turned off', () => {
             {} as any, // sessionService
             {
                 recordInbound: jest.fn(async () => ({ optedOut: false })),
-            } as any,
-            { recordArrival: jest.fn(async () => null) } as any
+            } as any
         );
         const turn = {
             account: {
@@ -311,8 +310,7 @@ describe('WidgetChatService — workspace suspended', () => {
             {} as any, // sessionService
             {
                 recordInbound: jest.fn(async () => ({ optedOut: false })),
-            } as any,
-            { recordArrival: jest.fn(async () => null) } as any
+            } as any
         );
 
         await service.handleTurn(res as any, {

@@ -8,65 +8,22 @@ import { useArrivalText } from "@/components/customer-arrival/use-arrival-text";
 import type { Filter } from "@/components/table/data-table";
 import { useCustomerArrivalReport } from "@/hooks/api/customer-arrivals";
 import { useCustomerTagList } from "@/hooks/api/customer-tags";
-import { useFeatureFlags } from "@/hooks/api/feature-flags";
-import {
-  trackedLinkListQueryOptions,
-  useTrackedLink,
-  type TrackedLinkGetResponseDto,
-} from "@/hooks/api/tracked-links";
-import { useWorkspaceParams } from "@/hooks/use-workspace-params";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
-import { useDebounceCallback } from "usehooks-ts";
 
-const SOURCE_SEARCH_DELAY_MS = 300;
-
-/** Nhãn, Giai đoạn, Nhận ưu đãi, Lâu không nhắn, Đến từ and Nguồn facets
+/** Nhãn, Giai đoạn, Nhận ưu đãi, Lâu không nhắn and Đến từ facets
  * above the customer table. Đến qua (one Khách đến từ row) shows only while a
  * row opened the list, so it can be cleared. */
 export const useCustomerTableFilters = (): Filter[] => {
   const { t } = useTranslation();
-  const { workspaceSlug } = useWorkspaceParams();
   const [searchParams] = useSearchParams();
-  const { flags } = useFeatureFlags();
   const { tags } = useCustomerTagList();
-  const [sourceSearch, setSourceSearch] = useState("");
-  const onSourceSearch = useDebounceCallback(
-    setSourceSearch,
-    SOURCE_SEARCH_DELAY_MS,
-  );
-  // The server searches every source by name and code; the API's largest
-  // page holds the matches. The last matches stay while the next load.
-  const { data } = useQuery({
-    ...trackedLinkListQueryOptions(workspaceSlug, {
-      perPage: 100,
-      search: sourceSearch || undefined,
-    }),
-    enabled: !!workspaceSlug && flags.customerSources,
-    placeholderData: keepPreviousData,
-  });
-  // ResponsePagingDto types `data` as loose records; narrow to the link shape.
-  const matches: TrackedLinkGetResponseDto[] = data?.data ?? [];
-
-  // The picked source may not be among the matches; fetch it for its name.
-  const pickedId = searchParams.get("source") ?? "";
-  const pickedMissing = !!pickedId && !matches.some((l) => l.id === pickedId);
-  const { link: picked } = useTrackedLink(
-    workspaceSlug,
-    pickedMissing && flags.customerSources ? pickedId : "",
-  );
   // A Khách đến từ row names its source from the longest report.
   const arrivalSource = searchParams.get("arrivalSource") ?? "";
   const arrivalText = useArrivalText();
   const { report } = useCustomerArrivalReport("90d", !!arrivalSource);
   const arrivalRows = report?.rows;
-
-  const sources = useMemo(
-    () => (pickedMissing && picked ? [picked, ...matches] : matches),
-    [pickedMissing, picked, matches],
-  );
 
   return useMemo<Filter[]>(
     () => [
@@ -140,31 +97,7 @@ export const useCustomerTableFilters = (): Filter[] => {
             },
           ]
         : []),
-      ...(flags.customerSources
-        ? [
-            {
-              key: "source",
-              label: t("customers.list.source"),
-              type: "select" as const,
-              searchable: true,
-              onSearchChange: onSourceSearch,
-              options: sources.map((link) => ({
-                value: link.id,
-                label: link.name,
-              })),
-            },
-          ]
-        : []),
     ],
-    [
-      t,
-      tags,
-      sources,
-      onSourceSearch,
-      flags.customerSources,
-      arrivalSource,
-      arrivalRows,
-      arrivalText,
-    ],
+    [t, tags, arrivalSource, arrivalRows, arrivalText],
   );
 };

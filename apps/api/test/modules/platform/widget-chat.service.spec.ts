@@ -80,10 +80,6 @@ function setup(overrides: Record<string, any> = {}) {
             optOutReplyText(chatbot)
         ),
     };
-    const attribution = {
-        recordArrival: jest.fn(async () => ({ greeting: null })),
-        isLive: jest.fn(async () => true),
-    };
     const meter = {
         check: jest.fn().mockResolvedValue({ allowed: true }),
         record: jest.fn().mockResolvedValue(undefined),
@@ -110,7 +106,6 @@ function setup(overrides: Record<string, any> = {}) {
         messageMedia as any,
         sessionService as any,
         customerMarketing as any,
-        attribution as any,
         meter as any,
         briefs as any,
         arrivals as any
@@ -127,8 +122,7 @@ function setup(overrides: Record<string, any> = {}) {
         handoffIntent as any,
         messageMedia as any,
         sessionService as any,
-        customerMarketing as any,
-        attribution as any
+        customerMarketing as any
     );
 
     return {
@@ -146,7 +140,6 @@ function setup(overrides: Record<string, any> = {}) {
         turnContext,
         messageMedia,
         customerMarketing,
-        attribution,
         arrivals,
     };
 }
@@ -172,34 +165,6 @@ describe('WidgetChatService.handleTurn', () => {
             externalSenderId: 'visitor-7',
             createAnonymous: false,
         });
-    });
-
-    it('records the visitor as a customer when they arrive through a tracked link', async () => {
-        const { service, customerService } = setup();
-
-        await service.handleTurn(res, {
-            ...turn,
-            referral: { code: 'trang-khuyen-mai', source: 'link' },
-        });
-
-        expect(customerService.resolveContactPoint).toHaveBeenCalledWith(
-            expect.objectContaining({ createAnonymous: true })
-        );
-    });
-
-    it('does not record a visitor for a code that is not a live link', async () => {
-        const { service, customerService, attribution } = setup();
-        attribution.isLive.mockResolvedValueOnce(false);
-
-        await service.handleTurn(res, {
-            ...turn,
-            referral: { code: 'khong-co', source: 'link' },
-        });
-
-        expect(attribution.isLive).toHaveBeenCalledWith('ws-1', 'khong-co');
-        expect(customerService.resolveContactPoint).toHaveBeenCalledWith(
-            expect.objectContaining({ createAnonymous: false })
-        );
     });
 
     it('records the visitor who types the opt-out word, so it is kept', async () => {
@@ -827,38 +792,6 @@ describe('WidgetChatService attachments', () => {
             expect(
                 messageRepository.insertPendingOutbound
             ).not.toHaveBeenCalled();
-        });
-
-        it('logs the tracked link the visitor arrived through, then answers', async () => {
-            const { service, attribution, chatbotAIService } = setup();
-
-            await service.handleTurn(res, {
-                ...turn,
-                referral: { code: 'trang-khuyen-mai', source: 'link' },
-            });
-
-            expect(attribution.recordArrival).toHaveBeenCalledWith({
-                customerId: 'cust-1',
-                workspaceId: 'ws-1',
-                code: 'trang-khuyen-mai',
-                conversationId: 'conv-1',
-                messageId: 'msg-in',
-            });
-            expect(chatbotAIService.streamChat).toHaveBeenCalled();
-        });
-
-        it('answers when logging the source fails', async () => {
-            const { service, attribution, chatbotAIService } = setup();
-            attribution.recordArrival.mockRejectedValueOnce(
-                new Error('db down')
-            );
-
-            await service.handleTurn(res, {
-                ...turn,
-                referral: { code: 'trang-khuyen-mai', source: 'link' },
-            });
-
-            expect(chatbotAIService.streamChat).toHaveBeenCalled();
         });
 
         it('still answers when recording fails', async () => {
