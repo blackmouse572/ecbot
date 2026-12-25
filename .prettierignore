@@ -14,6 +14,8 @@ apps/api/migrations/.snapshot-*.json
 .agents/skills/pick-ui-library/
 .agents/skills/retro/
 .agents/skills/review-animations/
+.agents/skills/transitions-dev/
+.agents/skills/review-animations/
 .agents/skills/vercel-composition-patterns/
 .agents/skills/web-design-guidelines/
 .agents/skills/writing-for-agents/
