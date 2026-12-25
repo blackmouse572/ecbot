@@ -1,5 +1,7 @@
 import { queryKeysFactory } from "@/libs/query-factory";
 import {
+  marketingPostWorkspaceControllerOccasionV1,
+  type MarketingPostOccasionRequestDto,
   marketingProfileWorkspaceControllerGetV1,
   marketingProfileWorkspaceControllerOccasionsV1,
   marketingProfileWorkspaceControllerUpdateV1,
@@ -8,6 +10,7 @@ import {
   type MarketingProfileUpdateRequestDto,
 } from "@repo/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { marketingPostKeys } from "./marketing-posts";
 
 export type {
   MarketingOccasionResponseDto,
@@ -65,4 +68,21 @@ export const useMarketingOccasions = (workspace: string, enabled = true) => {
     enabled: !!workspace && enabled,
   });
   return { ...rest, occasions: data ?? [] };
+};
+
+/**
+ * Nhờ AI viết bài: one post for a Dịp sắp tới date, waiting in Gợi ý.
+ * The calendar and the rail's counts both change.
+ */
+export const useWriteOccasionPost = (workspace: string) => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: MarketingPostOccasionRequestDto) =>
+      marketingPostWorkspaceControllerOccasionV1({ path: { workspace }, body }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: marketingPostKeys.all }),
+        queryClient.invalidateQueries({ queryKey: marketingProfileKeys.all }),
+      ]),
+  });
 };

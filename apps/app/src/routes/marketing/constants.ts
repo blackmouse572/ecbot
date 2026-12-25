@@ -397,6 +397,7 @@ export const MARKETING_PROFILE_SECTIONS: ProfileSection[] = [
   "samples",
   "facts",
   "competitor",
+  "dates",
 ];
 
 /** The API's caps on the content profile (MARKETING_PROFILE_LIMIT). */
@@ -414,6 +415,7 @@ export const MARKETING_PROFILE_LIMITS = {
   sample: 2200,
   name: 80,
   url: 500,
+  shopDates: 20,
 } as const;
 
 /** Cách nói choices, the agent profile's ids (`@repo/agent-blueprint`). */
@@ -462,3 +464,6 @@ export const MARKETING_PROFILE_GAP_COLOR = {
   LEARN: "blue",
   SKIP: "grey",
 } as const;
+
+/** Dịp sắp tới: the rail's open state, kept per browser. */
+export const MARKETING_OCCASIONS_RAIL_KEY = "ecbot:marketing-occasions-rail";

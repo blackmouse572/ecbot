@@ -19,6 +19,7 @@ import {
 } from '../constants/marketing-post.doc.constant';
 import { MarketingPostSaveRequestDto } from '../dtos/request/marketing-post.save.request.dto';
 import { MarketingPostVariantsRequestDto } from '../dtos/request/marketing-post.variants.request.dto';
+import { MarketingPostOccasionRequestDto } from '../dtos/request/marketing-post.occasion.request.dto';
 import {
     MarketingPostCountsResponseDto,
     MarketingPostGetResponseDto,
@@ -212,5 +213,26 @@ export function MarketingPostSuggestSettingsUpdateDoc(
             'marketingPost.suggestSettings.update',
             { dto: MarketingPostSuggestSettingsResponseDto }
         )
+    );
+}
+
+export function MarketingPostOccasionDoc(
+    surface: MarketingDocSurface = 'workspace'
+): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary:
+                'AI writes one post for a Dịp sắp tới date, waiting in Gợi ý',
+        }),
+        DocRequest({
+            params: marketingDocParams(surface),
+            dto: MarketingPostOccasionRequestDto,
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+        }),
+        marketingDocAuth(surface),
+        DocResponse<MarketingPostGetResponseDto>('marketingPost.occasion', {
+            dto: MarketingPostGetResponseDto,
+            httpStatus: HttpStatus.CREATED,
+        })
     );
 }

@@ -1,4 +1,5 @@
 import { useMarketingPostRange } from "@/hooks/api/marketing-posts";
+import { useMarketingOccasions } from "@/hooks/api/marketing-profile";
 import { useUndoableDelete } from "@/hooks/use-undoable-delete";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { EASE_OUT } from "@/libs/motion";
@@ -72,6 +73,16 @@ export const PostCalendar: FC<Props> = ({ view, date, phone, onCompose }) => {
   const { visible } = useUndoableDelete();
   const posts = visible(all);
   const byDay = useMemo(() => groupByDay(posts), [posts]);
+  // Dịp sắp tới names on their days (the next 30 days only).
+  const { occasions: upcoming } = useMarketingOccasions(workspaceSlug, !phone);
+  const occasions = useMemo(() => {
+    const names = new Map<string, string>();
+    upcoming.forEach((o) => {
+      const before = names.get(o.date);
+      names.set(o.date, before ? `${before}, ${o.name}` : o.name);
+    });
+    return names;
+  }, [upcoming]);
 
   // Posts fade up once, when the page first has them; not on refetch or ‹ ›.
   const entered = useRef(false);
@@ -121,7 +132,7 @@ export const PostCalendar: FC<Props> = ({ view, date, phone, onCompose }) => {
 
   if (phone) return <PhoneWeek days={days} byDay={byDay} now={now} />;
 
-  const grid = { days, byDay, now, enter, settledId, onCompose };
+  const grid = { days, byDay, occasions, now, enter, settledId, onCompose };
   const offset = reduce ? 0 : STEP_SLIDE.x;
 
   return (

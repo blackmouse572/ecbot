@@ -22,7 +22,9 @@ function makeService(saved: Record<string, unknown> | null = null) {
     };
     const postRepository = {
         countByPillar: jest.fn(async () => ({ 'Món mới': 3 })),
-        countByDay: jest.fn(async () => ({ '2027-01-01': 2 })),
+        countByDay: jest.fn(async () => ({
+            '2027-01-01': { posts: 2, suggested: 1 },
+        })),
     };
     const chatbotRepository = { find: jest.fn(async () => [AGENT]) };
     const configService = { get: () => 'Asia/Ho_Chi_Minh' };
@@ -121,7 +123,7 @@ describe('MarketingProfileService', () => {
         expect(block).toContain('xưng "em", gọi khách là "anh chị"');
     });
 
-    it('lists the next 30 days of occasions with the posts going out', async () => {
+    it('lists the next 30 days of occasions with the posts going out and Gợi ý waiting', async () => {
         const { service, postRepository } = makeService();
         const days = await service.occasions(
             'ws1',
@@ -133,6 +135,7 @@ describe('MarketingProfileService', () => {
                 name: 'Tết Dương lịch',
                 shop: false,
                 posts: 2,
+                suggested: 1,
             },
         ]);
         const [, from, to, zone] = postRepository.countByDay.mock

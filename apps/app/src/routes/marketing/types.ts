@@ -59,4 +59,10 @@ export type PostPart = "calendar" | "messages" | "voice" | "competitors";
 
 /** One drawer of the content profile (posts/profile/:section). */
 export type ProfileSection =
-  "messages" | "pillars" | "voice" | "samples" | "facts" | "competitor";
+  | "messages"
+  | "pillars"
+  | "voice"
+  | "samples"
+  | "facts"
+  | "competitor"
+  | "dates";

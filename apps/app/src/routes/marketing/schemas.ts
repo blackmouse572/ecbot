@@ -394,3 +394,21 @@ export const profileCompetitorSchema = zod.object({
 export type ProfileCompetitorFormData = zod.infer<
   typeof profileCompetitorSchema
 >;
+
+/** Dịp của shop: yearly dates, or one-offs with a year. */
+export const profileDatesSchema = zod.object({
+  dates: zod
+    .array(
+      zod.object({
+        // A row left without a name is dropped on save.
+        name: zod.string().trim().max(PL.name),
+        // yyyy-MM-dd from the date input.
+        date: zod.string().regex(/^\d{4}-\d{2}-\d{2}$/, {
+          error: () => t("marketing.profile.dates.errors.date"),
+        }),
+        yearly: zod.boolean(),
+      }),
+    )
+    .max(PL.shopDates),
+});
+export type ProfileDatesFormData = zod.infer<typeof profileDatesSchema>;

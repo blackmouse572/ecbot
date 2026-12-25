@@ -155,6 +155,9 @@ export function suggestPrompt(
     const instructions = [
         `Bạn viết bài đăng mạng xã hội cho shop "${ctx.shopName}".`,
         `Viết đúng ${count} bài khác nhau, mỗi bài dựa trên một ý trong tư liệu bên dưới.`,
+        ctx.occasion
+            ? `Bài này viết cho dịp ${ctx.occasion}: nói rõ dịp này và vì sao khách nên ghé shop trước ngày đó.`
+            : '',
         'Mỗi bài 2 đến 4 câu tiếng Việt tự nhiên, thân thiện, có lời mời nhắn tin hoặc ghé shop. Không dùng dấu gạch ngang dài, không hashtag dồn cục.',
         `Mỗi bài không quá ${maxText} ký tự.`,
         'Chỉ nói điều có trong tư liệu: không bịa giá, ưu đãi hay công dụng.',
@@ -199,4 +202,30 @@ export function suggestPrompt(
         );
     }
     return { instructions, state: parts.join('\n\n') };
+}
+
+/**
+ * When a Dịp sắp tới post goes out: that day at Gợi ý's time, or an hour
+ * from now when that has already passed (the date is today).
+ */
+export function occasionSlot(
+    date: string,
+    time: string,
+    now: Date,
+    timeZone: string
+): Date {
+    const [hour, minute] = time.split(':').map(Number);
+    const slot = DateTime.fromISO(date, { zone: timeZone })
+        .set({ hour, minute })
+        .toJSDate();
+    const earliest = DateTime.fromMillis(
+        now.getTime() + MARKETING_POST_SUGGEST_LEAD_MS,
+        { zone: timeZone }
+    )
+        .plus({ hours: 1 })
+        .startOf('hour')
+        .toJSDate();
+    return slot.getTime() >= now.getTime() + MARKETING_POST_SUGGEST_LEAD_MS
+        ? slot
+        : earliest;
 }

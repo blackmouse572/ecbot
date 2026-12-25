@@ -10,9 +10,17 @@ import {
 import { useDataTable } from "@/hooks/use-data-table";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { CogSixTooth } from "@medusajs/icons";
-import { Button, Container, Heading, Tabs } from "@medusajs/ui";
+import {
+  Button,
+  Container,
+  Heading,
+  IconButton,
+  Tabs,
+  Tooltip,
+} from "@medusajs/ui";
 import { useQueryParams } from "@repo/ui/hooks";
-import { IconSparkles } from "@tabler/icons-react";
+import { IconConfetti, IconSparkles } from "@tabler/icons-react";
+import { useAtom } from "jotai";
 import { createColumnHelper } from "@tanstack/react-table";
 import { useMemo, type SyntheticEvent } from "react";
 import { Helmet } from "react-helmet-async";
@@ -43,6 +51,8 @@ import type { PostPart, PostView } from "../types";
 import { PostPartTabs } from "./profile/post-part-tabs";
 import { ProfilePart } from "./profile/profile-part";
 import { UpcomingStrip } from "./calendar/upcoming-strip";
+import { OccasionsRail } from "./calendar/occasions-rail";
+import { occasionsRailAtom } from "./calendar/state";
 import { useCalendarParams } from "./calendar/use-calendar-params";
 import { calendarDays } from "./calendar/utils";
 import { PHONE_QUERY } from "./calendar/constants";
@@ -83,6 +93,9 @@ export const MarketingPostList = () => {
   const view: PostView =
     phone && calendar.view === "month" ? "week" : calendar.view;
   const tab: MarketingPostTab = isTab(raw.tab) ? raw.tab : "all";
+  // Dịp sắp tới sits beside the Tuần and Tháng grid on wider screens.
+  const [railOpen, setRailOpen] = useAtom(occasionsRailAtom);
+  const railFits = !phone && view !== "list";
   const partParam = searchParams.get("part");
   const part: PostPart = isPart(partParam) ? partParam : "calendar";
   const selectPart = (next: PostPart) =>
@@ -230,6 +243,18 @@ export const MarketingPostList = () => {
                     </Link>
                   </Button>
                 )}
+                {railFits && !railOpen && (
+                  <Tooltip content={t("marketing.occasions.open")}>
+                    <IconButton
+                      size="small"
+                      variant="primary"
+                      aria-label={t("marketing.occasions.open")}
+                      onClick={() => setRailOpen(true)}
+                    >
+                      <IconConfetti className="text-ui-tag-orange-icon size-4" />
+                    </IconButton>
+                  </Tooltip>
+                )}
                 <Tabs
                   value={view}
                   // SAFETY: the triggers below are the only values, all PostView.
@@ -250,16 +275,21 @@ export const MarketingPostList = () => {
         {part !== "calendar" ? null : view !== "list" ? (
           <>
             <UpcomingStrip />
-            <PostCalendar
-              view={view}
-              date={calendar.date}
-              phone={phone}
-              onCompose={(at) =>
-                navigate(`new?at=${encodeURIComponent(at.toISOString())}`, {
-                  state: restore,
-                })
-              }
-            />
+            <div className="flex">
+              <div className="min-w-0 flex-1">
+                <PostCalendar
+                  view={view}
+                  date={calendar.date}
+                  phone={phone}
+                  onCompose={(at) =>
+                    navigate(`new?at=${encodeURIComponent(at.toISOString())}`, {
+                      state: restore,
+                    })
+                  }
+                />
+              </div>
+              {railFits && railOpen && <OccasionsRail />}
+            </div>
           </>
         ) : tab === "SUGGESTED" ? (
           <SuggestionList posts={posts} isLoading={isLoading} />

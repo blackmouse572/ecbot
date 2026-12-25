@@ -18,4 +18,8 @@ export class MarketingOccasionResponseDto {
     @Expose()
     @ApiProperty({ description: 'Posts going out that day' })
     posts: number;
+
+    @Expose()
+    @ApiProperty({ description: 'Gợi ý waiting for that day' })
+    suggested: number;
 }

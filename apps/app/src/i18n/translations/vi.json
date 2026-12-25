@@ -5368,7 +5368,8 @@
         "samples": "Bài mẫu",
         "facts": "Thông tin cố định",
         "competitorEdit": "Sửa đối thủ",
-        "description": "Sửa một phần nội dung AI dùng khi viết bài."
+        "description": "Sửa một phần nội dung AI dùng khi viết bài.",
+        "dates": "Dịp của shop"
       },
       "messages": {
         "title": "Thông điệp chính",
@@ -5489,7 +5490,37 @@
         "errors": {
           "name": "Nhập tên shop đối thủ."
         }
+      },
+      "dates": {
+        "hint": "Ngày riêng của shop như sinh nhật shop hay ngày ra mắt. Dịp sắp tới và Gợi ý sẽ nhắc bạn lên bài trước ngày đó.",
+        "name": "Tên dịp",
+        "namePlaceholder": "Ví dụ: Sinh nhật shop 3 tuổi",
+        "date": "Ngày",
+        "yearly": "Lặp lại mỗi năm",
+        "add": "Thêm dịp",
+        "errors": {
+          "date": "Chọn ngày cho dịp này."
+        }
       }
+    },
+    "occasions": {
+      "title": "Dịp sắp tới",
+      "range": "30 ngày tới",
+      "close": "Đóng Dịp sắp tới",
+      "open": "Mở Dịp sắp tới",
+      "empty": "30 ngày tới không có ngày lễ nào. Thêm dịp riêng của shop bên dưới.",
+      "add": "Thêm dịp của shop",
+      "when": "{{date}} · {{away}}",
+      "today": "hôm nay",
+      "tomorrow": "mai",
+      "away_other": "{{count}} ngày nữa",
+      "shop": "Dịp của shop",
+      "posts_other": "{{count}} bài đã hẹn giờ",
+      "suggested_other": "{{count}} bài gợi ý chờ bạn duyệt",
+      "none": "Chưa có bài cho dịp này.",
+      "write": "Nhờ AI viết bài",
+      "written": "AI đã viết xong. Bài nằm trong Gợi ý, chờ bạn duyệt.",
+      "writeError": "AI chưa viết được bài. Thử lại sau ít phút."
     }
   },
   "skillRecommendations": {

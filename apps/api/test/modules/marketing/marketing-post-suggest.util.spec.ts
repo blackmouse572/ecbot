@@ -1,6 +1,7 @@
 import { ENUM_MARKETING_POST_SUGGEST_SOURCE } from 'src/modules/marketing/enums/marketing-post.enum';
 import {
     missingPillar,
+    occasionSlot,
     parseSuggestions,
     suggestPrompt,
     suggestSlots,
@@ -191,5 +192,43 @@ describe('upcomingShoppingDays with shop dates', () => {
             [{ name: 'Sinh nhật quán', month: 1, day: 5, year: null }]
         );
         expect(days).toEqual(['1/1 (Tết Dương lịch)', '5/1 (Sinh nhật quán)']);
+    });
+});
+
+describe('occasionSlot', () => {
+    const now = local('2026-12-25T10:30:00');
+
+    it("puts the post on the date at Gợi ý's time", () => {
+        expect(occasionSlot('2026-12-31', '20:00', now, TZ)).toEqual(
+            local('2026-12-31T20:00:00')
+        );
+    });
+
+    it('moves it past the hour of lead time when that time is too soon', () => {
+        expect(occasionSlot('2026-12-25', '09:00', now, TZ)).toEqual(
+            local('2026-12-25T12:00:00')
+        );
+    });
+});
+
+describe('suggestPrompt occasion', () => {
+    it('names the date the post is for', () => {
+        const { instructions } = suggestPrompt(
+            {
+                shopName: 'Lumi',
+                knowledge: [],
+                offers: [],
+                questions: [],
+                shoppingDays: ['Tất niên (31/12)'],
+                profile: '',
+                pillars: [],
+                missingPillar: null,
+                occasion: 'Tất niên (31/12)',
+            },
+            1,
+            [ENUM_MARKETING_POST_SUGGEST_SOURCE.HOLIDAYS],
+            null
+        );
+        expect(instructions).toContain('viết cho dịp Tất niên (31/12)');
     });
 });

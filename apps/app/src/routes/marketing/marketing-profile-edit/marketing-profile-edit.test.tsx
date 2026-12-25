@@ -162,4 +162,23 @@ describe("MarketingProfileEdit", () => {
       }),
     );
   });
+
+  it("saves a shop date, once a year unless unticked, and drops blank rows", async () => {
+    open("/profile/dates");
+
+    fireEvent.change(screen.getByLabelText("Tên dịp"), {
+      target: { value: "Sinh nhật Lumi" },
+    });
+    fireEvent.change(screen.getByLabelText("Ngày"), {
+      target: { value: "2027-01-08" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Thêm dịp" }));
+    fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith({
+        shopDates: [{ name: "Sinh nhật Lumi", month: 1, day: 8, year: null }],
+      }),
+    );
+  });
 });

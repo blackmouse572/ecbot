@@ -1,3 +1,4 @@
+import { ENUM_AI_USAGE_STATUS_CODE_ERROR } from '@app/app/enums/ai-usage.status-code.enum';
 import { CloudTasksQueueClient } from '@app/worker/cloud-tasks-queue.client';
 import { ENUM_ACCOUNT_STATUS } from '@app/modules/account/enums/account.enum';
 import { AccountEntity } from '@app/modules/account/repository/entities/account.entity';
@@ -9,8 +10,11 @@ import {
     Inject,
     Injectable,
     Logger,
+    HttpStatus,
     NotFoundException,
     Optional,
+    ServiceUnavailableException,
+    UnprocessableEntityException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { plainToInstance } from 'class-transformer';
@@ -44,12 +48,14 @@ import {
     IMarketingPostSuggestContext,
     IMarketingPostSuggestSettings,
 } from '../interfaces/marketing-post.interface';
+import { MarketingPostEntity } from '../repository/entities/marketing-post.entity';
 import { MarketingPostRepository } from '../repository/repositories/marketing-post.repository';
 import { MarketingSettingsRepository } from '../repository/repositories/marketing-settings.repository';
 import {
     missingPillar,
     parseSuggestions,
     suggestPrompt,
+    occasionSlot,
     suggestSlots,
     upcomingShoppingDays,
 } from '../utils/marketing-post-suggest.util';
@@ -229,25 +235,7 @@ export class MarketingPostSuggestService {
         );
         if (!state) return 0;
 
-        const written = await this.ai.write(
-            instructions,
-            state,
-            MARKETING_POST_WRITE_TIMEOUT_MS
-        );
-        if (written.usage) {
-            await this.meter
-                ?.record({
-                    workspaceId,
-                    usage: written.usage,
-                    source: ENUM_AI_USAGE_SOURCE.MARKETING_DRAFT,
-                    model: written.model,
-                })
-                .catch((err: unknown) =>
-                    this.logger.warn(
-                        `post suggestion usage not recorded: ${err}`
-                    )
-                );
-        }
+        const written = await this.write(workspaceId, instructions, state);
         const suggestions = parseSuggestions(
             written.text,
             slots.length,
@@ -268,6 +256,118 @@ export class MarketingPostSuggestService {
             );
         }
         return suggestions.length;
+    }
+
+    /**
+     * Nhờ AI viết bài on a Dịp sắp tới date: one suggestion for that day,
+     * to the accounts Cài đặt gợi ý posts to, waiting in Gợi ý like the
+     * weekly ones. The week's other suggestions stay.
+     */
+    async writeForOccasion(
+        workspaceId: string,
+        shopName: string,
+        occasion: { date: string; name: string },
+        now: Date = new Date()
+    ): Promise<MarketingPostEntity> {
+        const saved = await this.settingsRepository.findOne({
+            workspace: { id: workspaceId },
+        });
+        const settings = saved?.postSuggest ?? MARKETING_POST_SUGGEST_DEFAULT;
+        const accounts = await this.textOnlyAccounts(workspaceId, settings);
+        if (!accounts.length) {
+            throw new BadRequestException({
+                statusCode: 400,
+                message: 'marketingPost.error.occasionNoAccounts',
+            });
+        }
+        const budget = (await this.meter?.check(workspaceId)) ?? {
+            allowed: true,
+        };
+        if (!budget.allowed) {
+            throw new UnprocessableEntityException({
+                statusCode: ENUM_AI_USAGE_STATUS_CODE_ERROR.QUOTA_EXHAUSTED,
+                message: 'tokenUsage.error.quotaExhausted',
+                errors: { reason: budget.reason },
+            });
+        }
+
+        const { ctx, neverMention } = await this.context(
+            workspaceId,
+            shopName,
+            settings.sources,
+            now
+        );
+        const [, month, day] = occasion.date.split('-').map(Number);
+        const label = `${occasion.name} (${day}/${month})`;
+        const maxText = Math.min(
+            ...accounts.map(
+                a =>
+                    MARKETING_POST_PLATFORM_LIMIT[
+                        MARKETING_POST_ACCOUNT_PLATFORM[a.type]
+                    ].maxText
+            )
+        );
+        const { instructions, state } = suggestPrompt(
+            { ...ctx, shoppingDays: [label], occasion: label },
+            1,
+            [...new Set([...settings.sources, SRC.HOLIDAYS])],
+            neverMention ? null : settings.avoid,
+            maxText
+        );
+        const written = await this.write(workspaceId, instructions, state);
+        const [suggestion] = parseSuggestions(
+            written.text,
+            1,
+            maxText,
+            ctx.pillars
+        );
+        if (!suggestion) {
+            throw new ServiceUnavailableException({
+                statusCode: HttpStatus.SERVICE_UNAVAILABLE,
+                message: 'marketingPost.error.occasionFailed',
+            });
+        }
+        return this.postService.createSuggestion(
+            workspaceId,
+            {
+                ...suggestion,
+                scheduledAt: occasionSlot(
+                    occasion.date,
+                    settings.time,
+                    now,
+                    this.timeZone()
+                ),
+            },
+            accounts
+        );
+    }
+
+    /** One AI call for Gợi ý, its tokens metered to the workspace. */
+    private async write(
+        workspaceId: string,
+        instructions: string,
+        state: string
+    ) {
+        const written = await this.ai.write(
+            instructions,
+            state,
+            MARKETING_POST_WRITE_TIMEOUT_MS
+        );
+        if (written.usage) {
+            await this.meter
+                ?.record({
+                    workspaceId,
+                    usage: written.usage,
+                    source: ENUM_AI_USAGE_SOURCE.MARKETING_DRAFT,
+                    model: written.model,
+                })
+                .catch((err: unknown) =>
+                    this.logger.warn(
+                        `post suggestion usage not recorded: ${err}`
+                    )
+                );
+        }
+        return written;
     }
 
     private async context(

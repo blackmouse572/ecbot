@@ -4,12 +4,15 @@ import { clx } from "@medusajs/ui";
 import { isSameDay } from "date-fns";
 import { useEffect, useRef, type FC } from "react";
 import { FIRST_SHOWN_HOUR, HOUR_HEIGHT } from "./constants";
+import { OccasionLabel } from "./occasion-label";
 import { WeekSlot } from "./week-slot";
 import { dayKey, slotPosts } from "./utils";
 
 type Props = {
   days: Date[];
   byDay: Map<string, MarketingPostGetResponseDto[]>;
+  /** Dịp sắp tới names by day (yyyy-MM-dd). */
+  occasions: Map<string, string>;
   now: Date;
   enter: Map<string, number> | null;
   settledId: string | null;
@@ -25,6 +28,7 @@ const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 export const WeekGrid: FC<Props> = ({
   days,
   byDay,
+  occasions,
   now,
   enter,
   settledId,
@@ -48,7 +52,7 @@ export const WeekGrid: FC<Props> = ({
           return (
             <div
               key={dayKey(day)}
-              className="border-ui-border-base flex items-baseline gap-x-1.5 border-l px-2 py-2"
+              className="border-ui-border-base flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-1 border-l px-2 py-2"
             >
               <span className="txt-compact-xsmall text-ui-fg-subtle capitalize">
                 {formatDate(day, "EEE")}
@@ -63,6 +67,9 @@ export const WeekGrid: FC<Props> = ({
               >
                 {formatDate(day, "d")}
               </span>
+              {occasions.has(dayKey(day)) && (
+                <OccasionLabel name={occasions.get(dayKey(day)) ?? ""} />
+              )}
             </div>
           );
         })}
