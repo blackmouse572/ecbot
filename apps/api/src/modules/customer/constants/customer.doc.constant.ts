@@ -3,6 +3,7 @@ import {
     ENUM_CUSTOMER_JOURNEY_STAGE,
     ENUM_CUSTOMER_MARKETING_PERMISSION,
 } from '../enums/customer-marketing.enum';
+import { ENUM_CUSTOMER_ARRIVAL_KIND } from '../enums/customer-arrival.enum';
 
 export const CustomerDocParamsId = [
     {
@@ -113,5 +114,27 @@ export const CustomerDocQueryTag = [
         type: 'string',
         description:
             "Customer tag ids, with ',' delimiter: customers who have any of them.",
+    },
+];
+
+export const CustomerDocQueryArrival = [
+    {
+        name: 'arrival',
+        required: false,
+        type: 'string',
+        example: [
+            ENUM_CUSTOMER_ARRIVAL_KIND.AD,
+            ENUM_CUSTOMER_ARRIVAL_KIND.WEBSITE,
+        ].join(','),
+        description:
+            "Đến từ: arrival kinds, with ',' delimiter: customers who ever arrived through any of them.",
+    },
+    {
+        name: 'arrivalSource',
+        required: false,
+        type: 'string',
+        example: `${ENUM_CUSTOMER_ARRIVAL_KIND.WEBSITE}:shop.vn/`,
+        description:
+            'One Khách đến từ row as KIND:key: customers who ever arrived through it.',
     },
 ];

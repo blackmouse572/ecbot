@@ -16,7 +16,7 @@ This tutorial shows how to turn a plain description of how your business handles
 
 We use one example: a spa owner explains how bookings work.
 
-> When someone wants to book, find out which service and when they want to come. We open 9:00 to 18:00. Packages over 1,000,000đ need a 100,000đ deposit, so send our bank details for those. Tag new bookings "New booking" so the front desk sees them. If they want to cancel less than 24 hours before, a staff member has to handle it. Never promise a discount.
+> When someone wants to book, find out which service and when they want to come. We open 9:00 to 18:00. Packages over $100 need a $20 deposit, so send our bank details for those. Tag new bookings "New booking" so the front desk sees them. If they want to cancel less than 24 hours before, a staff member has to handle it. Never promise a discount.
 
 Copy your own requirement into a note, then go through the questions below. Each answer becomes part of the skill.
 
@@ -48,7 +48,7 @@ Facts the customer needs become **Tell** steps, in the agent's own words. Senten
 
 Words like "if", "only", "over" and "unless" mark a decision. Each one is an **If** step, with **Else if** or **Else** for the other cases.
 
-- "Packages over 1,000,000đ need a deposit" → **If** the service is a package over 1,000,000đ: **Say** the bank details.
+- "Packages over $100 need a deposit" → **If** the service is a package over $100: **Say** the bank details.
 - "We open 9:00 to 18:00" → **If** the time is outside opening hours: **Tell** the hours and **Ask** for another time.
 
 ## 5. What should happen in the system?
@@ -76,8 +76,8 @@ Order the steps the way a good staff member would handle the chat:
    2. **Ask**: another time.
 4. **Ask**: their name and phone number.
 5. **Tell**: a summary of the booking to confirm.
-6. **If** the service is a package over 1,000,000đ:
-   1. **Say**: "Please transfer a 100,000đ deposit to account 0123456789, Spa Hoa Xinh. Your booking is held once we receive it."
+6. **If** the service is a package over $100:
+   1. **Say**: "Please transfer a $20 deposit to account 0123456789, Willow Spa. Your booking is held once we receive it."
 7. **Tool**: Add tag, tag "New booking".
 
 Here is the skill in the form, with **When to use** and the rule filled in above the steps:

@@ -491,6 +491,14 @@ function getRouteMaps(): RouteObject[] {
                       ],
                     },
                     {
+                      path: "arrivals",
+                      handle: {
+                        breadcrumb: () => t("customerArrival.report.navTitle"),
+                      },
+                      ErrorBoundary: ErrorBoundary,
+                      lazy: () => import("./marketing/marketing-arrivals"),
+                    },
+                    {
                       path: "posts",
                       handle: {
                         breadcrumb: () => t("marketing.posts.navTitle"),

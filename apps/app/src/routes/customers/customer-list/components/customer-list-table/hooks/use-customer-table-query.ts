@@ -1,3 +1,4 @@
+import { arrivalSourceFromParam } from "@/components/customer-arrival/arrival-source-param";
 import { useFeatureFlags } from "@/hooks/api/feature-flags";
 import { useQueryParams } from "@repo/ui/hooks";
 import { CUSTOMER_LIST_PAGE_SIZE } from "../../../../constants";
@@ -11,6 +12,8 @@ const CUSTOMER_TABLE_PARAMS = [
   "permission",
   "dormant",
   "source",
+  "arrival",
+  "arrivalSource",
   "order",
 ];
 
@@ -42,6 +45,10 @@ export const useCustomerTableQuery = (pageSize = CUSTOMER_LIST_PAGE_SIZE) => {
       permission: raw.permission || undefined,
       dormant: raw.dormant ? raw.dormant === "true" : undefined,
       source: (flags.customerSources && raw.source) || undefined,
+      arrival: raw.arrival || undefined,
+      arrivalSource: raw.arrivalSource
+        ? arrivalSourceFromParam(raw.arrivalSource)
+        : undefined,
       ...toOrder(raw.order),
     },
   };
