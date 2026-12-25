@@ -47,11 +47,14 @@ export class ChatbotSkillRepository extends EntityRepository<ChatbotSkillEntity>
         skillId: string,
         workspaceId: string
     ): Promise<ChatbotSkillEntity | null> {
-        return this.findOne({
-            chatbot: { id: chatbotId, workspace: { id: workspaceId } },
-            skill: { id: skillId },
-            deleted: false,
-        });
+        return this.findOne(
+            {
+                chatbot: { id: chatbotId, workspace: { id: workspaceId } },
+                skill: { id: skillId },
+                deleted: false,
+            },
+            { populate: ['chatbot', 'skill'] }
+        );
     }
 
     /** How many of the workspace's live agents have each skill turned on. */

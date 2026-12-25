@@ -577,58 +577,13 @@ function getRouteMaps(): RouteObject[] {
                     },
                   ],
                 },
+                // Old Nguồn khách links (and its source pages) open Khách
+                // đến từ, which replaced it.
                 {
-                  path: ROUTES.CustomerSources,
-                  handle: {
-                    breadcrumb: featureBreadcrumb("customerSources", () =>
-                      t("customerSources.title"),
-                    ),
-                  },
-                  loader: featureRouteLoader,
-                  ErrorBoundary: ErrorBoundary,
-                  element: <FeatureRoute flag="customerSources" />,
-                  children: [
-                    {
-                      path: "",
-                      lazy: () => import("./sources/source-list"),
-                      children: [
-                        {
-                          path: "create",
-                          ErrorBoundary: ErrorBoundary,
-                          lazy: () => import("./sources/source-create"),
-                        },
-                      ],
-                    },
-                    {
-                      path: ":sourceId",
-                      ErrorBoundary: ErrorBoundary,
-                      lazy: async function () {
-                        const { loader, Breadcrumb, Component } =
-                          await import("./sources/source-detail");
-                        return {
-                          Component,
-                          loader,
-                          handle: {
-                            breadcrumb: (match: UIMatch) => (
-                              <Breadcrumb {...match} />
-                            ),
-                          },
-                        };
-                      },
-                      children: [
-                        {
-                          path: "edit",
-                          ErrorBoundary: ErrorBoundary,
-                          lazy: () => import("./sources/source-edit"),
-                        },
-                        {
-                          path: "share",
-                          ErrorBoundary: ErrorBoundary,
-                          lazy: () => import("./sources/source-share"),
-                        },
-                      ],
-                    },
-                  ],
+                  path: `${ROUTES.CustomerSources}/*`,
+                  element: (
+                    <Navigate to={`../${ROUTES.Marketing}/arrivals`} replace />
+                  ),
                 },
                 {
                   path: ROUTES.Orders,

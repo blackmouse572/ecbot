@@ -31,6 +31,7 @@ import {
 import { AttachSkillRequestDto } from 'src/modules/skill/dtos/request/attach-skill.request.dto';
 import { ChatbotSkillListResponseDto } from 'src/modules/skill/dtos/response/chatbot-skill.list.response.dto';
 import { ChatbotSkillService } from 'src/modules/skill/services/chatbot-skill.service';
+import { skillLinkActivityMetadata } from 'src/modules/skill/utils/skill-link-activity.util';
 import { UserProtected } from 'src/modules/user/decorators/user.decorator';
 import { UserParsePipe } from 'src/modules/user/pipes/user.parse.pipe';
 import { UserEntity } from 'src/modules/user/repository/entities/user.entity';
@@ -90,7 +91,7 @@ export class ChatbotSkillWorkspaceController {
         await this.activityService.createByUserWithWorkspace(user, ws, {
             action: ENUM_ACTIVITY_ACTION.CHATBOT_SKILL_ENABLE,
             subject: ENUM_POLICY_SUBJECT.SKILL,
-            metadata: { chatbotId, skillId },
+            metadata: skillLinkActivityMetadata(row, chatbotId, skillId),
         });
         return { data: { id: row.id } };
     }
@@ -124,7 +125,10 @@ export class ChatbotSkillWorkspaceController {
                 ? ENUM_ACTIVITY_ACTION.CHATBOT_SKILL_ENABLE
                 : ENUM_ACTIVITY_ACTION.CHATBOT_SKILL_DISABLE,
             subject: ENUM_POLICY_SUBJECT.SKILL,
-            metadata: { chatbotId, skillId, enabled },
+            metadata: {
+                ...skillLinkActivityMetadata(row, chatbotId, skillId),
+                enabled,
+            },
         });
         return { data: { id: row.id } };
     }
@@ -145,11 +149,11 @@ export class ChatbotSkillWorkspaceController {
         @Param('chatbotId') chatbotId: string,
         @Param('skillId') skillId: string
     ): Promise<IResponse<DatabaseIdResponseDto>> {
-        await this.svc.detach(ws.id, chatbotId, skillId);
+        const row = await this.svc.detach(ws.id, chatbotId, skillId);
         await this.activityService.createByUserWithWorkspace(user, ws, {
             action: ENUM_ACTIVITY_ACTION.CHATBOT_SKILL_DISABLE,
             subject: ENUM_POLICY_SUBJECT.SKILL,
-            metadata: { chatbotId, skillId },
+            metadata: skillLinkActivityMetadata(row, chatbotId, skillId),
         });
         return { data: { id: skillId } };
     }

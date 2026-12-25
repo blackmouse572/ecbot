@@ -75,7 +75,11 @@ describe('ChatbotSkillClientController', () => {
     });
 
     it('attaches a skill to a chatbot and logs it as the creator', async () => {
-        mockChatbotSkillService.attach.mockResolvedValue({ id: 'cs-1' });
+        mockChatbotSkillService.attach.mockResolvedValue({
+            id: 'cs-1',
+            chatbot: { name: 'Mộc' },
+            skill: { name: 'Đặt bàn' },
+        });
 
         const result = await controller.attach(
             workspace,
@@ -96,12 +100,23 @@ describe('ChatbotSkillClientController', () => {
         ).toHaveBeenCalledWith(credential.createdBy, workspace, {
             action: 'chatbot_skill_enable',
             subject: ENUM_POLICY_SUBJECT.SKILL,
-            metadata: { chatbotId: 'bot-1', skillId: 's-1' },
+            metadata: {
+                id: 's-1',
+                name: 'Đặt bàn',
+                skillId: 's-1',
+                chatbotId: 'bot-1',
+                chatbotName: 'Mộc',
+            },
         });
         expect(result).toEqual({ data: { id: 'cs-1' } });
     });
 
     it('detaches a skill from a chatbot and logs it as the creator', async () => {
+        mockChatbotSkillService.detach.mockResolvedValue({
+            chatbot: { name: 'Mộc' },
+            skill: { name: 'Đặt bàn' },
+        });
+
         const result = await controller.detach(
             workspace,
             credential,
@@ -119,7 +134,13 @@ describe('ChatbotSkillClientController', () => {
         ).toHaveBeenCalledWith(credential.createdBy, workspace, {
             action: 'chatbot_skill_disable',
             subject: ENUM_POLICY_SUBJECT.SKILL,
-            metadata: { chatbotId: 'bot-1', skillId: 's-1' },
+            metadata: {
+                id: 's-1',
+                name: 'Đặt bàn',
+                skillId: 's-1',
+                chatbotId: 'bot-1',
+                chatbotName: 'Mộc',
+            },
         });
         expect(result).toEqual({ data: { id: 's-1' } });
     });
