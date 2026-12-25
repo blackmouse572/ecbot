@@ -38,6 +38,45 @@ vi.mock("@/hooks/api/conversations", () => ({
     conversations: [{ id: "conv-new" }, { id: "conv-old" }],
   }),
 }));
+vi.mock("@/hooks/api/customer-arrivals", () => ({
+  useCustomerArrivals: () => ({
+    arrivals: [
+      {
+        id: "ar-3",
+        kind: "AD",
+        key: "6045",
+        label: "Quảng cáo kem chống nắng",
+        detail: {},
+        conversationId: "conv-new",
+        accountId: "acc-1",
+        messageId: "m-1",
+        createdAt: "2026-11-25T00:00:00Z",
+      },
+      {
+        id: "ar-2",
+        kind: "POST",
+        key: "p-1",
+        label: "Bài ghim Black Friday",
+        detail: {},
+        conversationId: "conv-new",
+        accountId: "acc-1",
+        messageId: null,
+        createdAt: "2026-11-23T00:00:00Z",
+      },
+      {
+        id: "ar-1",
+        kind: "DIRECT",
+        key: "acc-1",
+        label: null,
+        detail: {},
+        conversationId: "conv-old",
+        accountId: "acc-1",
+        messageId: null,
+        createdAt: "2026-11-02T00:00:00Z",
+      },
+    ],
+  }),
+}));
 vi.mock("@/hooks/api/orders", () => ({
   useOrders: () => ({ orders: [], count: 2 }),
 }));
@@ -46,31 +85,6 @@ vi.mock("@/hooks/api/customer-marketing", () => ({
     marketing: {
       stage: "ASKED_PRICE",
       dormant: false,
-      firstSource: {
-        sourceId: "src-1",
-        sourceName: "Tờ rơi Tết",
-        at: "2026-11-02T00:00:00Z",
-      },
-      sources: [
-        {
-          sourceId: "src-1",
-          sourceName: "Tờ rơi Tết",
-          codeName: null,
-          at: "2026-11-02T00:00:00Z",
-        },
-        {
-          sourceId: "src-2",
-          sourceName: "Bài ghim Black Friday",
-          codeName: null,
-          at: "2026-11-23T00:00:00Z",
-        },
-        {
-          sourceId: "src-3",
-          sourceName: "Quảng cáo kem chống nắng",
-          codeName: null,
-          at: "2026-11-25T00:00:00Z",
-        },
-      ],
     },
   }),
 }));
@@ -179,12 +193,9 @@ describe("CustomerDetail", () => {
       screen.getByRole("heading", { name: "Võ Thanh Tâm" }),
     ).toBeInTheDocument();
     expect(screen.getByText("Asked price")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Tờ rơi Tết" })).toHaveAttribute(
-      "href",
-      "/lumi/sources/src-1",
-    );
+    expect(screen.getByText("Quảng cáo kem chống nắng")).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Came through 2 more sources" }),
+      screen.getByRole("button", { name: "Came 2 more times" }),
     ).toHaveTextContent("+2");
     expect(screen.getByRole("link", { name: /^Chat$/ })).toHaveAttribute(
       "href",

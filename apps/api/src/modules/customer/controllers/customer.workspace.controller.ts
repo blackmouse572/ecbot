@@ -73,7 +73,10 @@ import { CustomerMarketingService } from '../services/customer-marketing.service
 import { CustomerService } from '../services/customer.service';
 import { CustomerTagAssignmentService } from '../services/customer-tag-assignment.service';
 import { customerTagIdsFromQuery } from '../utils/customer-tag-list-filter.util';
+import { customerArrivalListFilterFromQuery } from '../utils/customer-arrival.util';
 import { customerMarketingListFilterFromQuery } from '../utils/customer-marketing-list-filter.util';
+import { CustomerArrivalService } from '../services/customer-arrival.service';
+import { ENUM_CUSTOMER_ARRIVAL_KIND } from '../enums/customer-arrival.enum';
 
 @ApiTags('modules.workspace.customer')
 @Controller({
@@ -88,7 +91,8 @@ export class CustomerWorkspaceController {
         private readonly paginationService: PaginationService,
         private readonly erasureService: CustomerErasureService,
         private readonly marketingService: CustomerMarketingService,
-        private readonly tagAssignmentService: CustomerTagAssignmentService
+        private readonly tagAssignmentService: CustomerTagAssignmentService,
+        private readonly arrivalService: CustomerArrivalService
     ) {}
 
     @CustomerWorkspaceListDoc()
@@ -129,7 +133,15 @@ export class CustomerWorkspaceController {
         @PaginationQueryFilterEqual('source', { raw: true })
         source?: Record<string, any>,
         @PaginationQueryFilterEqual('tag', { raw: true })
-        tag?: Record<string, any>
+        tag?: Record<string, any>,
+        @PaginationQueryFilterInEnum(
+            'arrival',
+            undefined,
+            ENUM_CUSTOMER_ARRIVAL_KIND
+        )
+        arrival?: Record<string, any>,
+        @PaginationQueryFilterEqual('arrivalSource', { raw: true })
+        arrivalSource?: Record<string, any>
     ): Promise<IResponsePaging<CustomerGetResponseDto>> {
         const labelFind = this.marketingService.customerListFilter(
             customerMarketingListFilterFromQuery(
@@ -140,17 +152,28 @@ export class CustomerWorkspaceController {
             )
         );
         const tagIds = customerTagIdsFromQuery(tag);
+        const arrivalFilter = customerArrivalListFilterFromQuery(
+            arrival,
+            arrivalSource
+        );
+        const others = [
+            ...(tagIds
+                ? [this.tagAssignmentService.customerListFilter(tagIds)]
+                : []),
+            ...(arrivalFilter.kinds?.length || arrivalFilter.source
+                ? [
+                      this.arrivalService.customerListFilter(
+                          workspace.id,
+                          arrivalFilter
+                      ),
+                  ]
+                : []),
+        ];
         const find: Record<string, any> = {
             ..._search,
-            // $and keeps the tag filter apart from the labels' own keys.
-            ...(tagIds
-                ? {
-                      $and: [
-                          labelFind,
-                          this.tagAssignmentService.customerListFilter(tagIds),
-                      ],
-                  }
-                : labelFind),
+            // $and keeps the tag and arrival filters apart from the labels'
+            // own keys.
+            ...(others.length ? { $and: [labelFind, ...others] } : labelFind),
         };
 
         const [customers, total] = await Promise.all([

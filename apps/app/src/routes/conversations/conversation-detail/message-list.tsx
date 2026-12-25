@@ -16,12 +16,15 @@ import type {
   ReactToMessageAction,
 } from "@/hooks/api/conversations";
 import { useConversationFollowups } from "@/hooks/api/followups";
+import { useConversationArrivals } from "@/hooks/api/customer-arrivals";
+import { ArrivalChatCard } from "@/components/customer-arrival/arrival-chat-card";
 import { MessageBubble } from "./message-bubble";
 import { SystemNote } from "./system-note";
 import { HandoffBriefCard } from "./handoff-brief-card";
 import { TeachBotCard } from "./teach-bot-card";
 import { UnansweredMarker } from "./unanswered-marker";
 import { briefAnchorId, unansweredMessages } from "./handoff-placement";
+import { arrivalsByMessage } from "./arrival-placement";
 import { IconMessage } from "@tabler/icons-react";
 
 interface Props {
@@ -74,6 +77,11 @@ export const MessageList = ({
 }: Props) => {
   const { t } = useTranslation();
   const { followups } = useConversationFollowups(conversationId ?? "");
+  const { arrivals } = useConversationArrivals(conversationId);
+  const arrivalByMessage = useMemo(
+    () => arrivalsByMessage(arrivals, messages),
+    [arrivals, messages],
+  );
   // The soonest reminder each message set up (the list comes soonest first).
   // The receipt sits under the newest message we sent, as in Messenger,
   // even after the customer replies. A failed send never left, so skip it.
@@ -156,6 +164,9 @@ export const MessageList = ({
                   messageId={m.id}
                   scrollAnchor={m.direction === "OUTBOUND"}
                 >
+                  {arrivalByMessage.get(m.id)?.map((arrival) => (
+                    <ArrivalChatCard key={arrival.id} arrival={arrival} />
+                  ))}
                   {m.authorType === "SYSTEM" ? (
                     <SystemNote />
                   ) : (

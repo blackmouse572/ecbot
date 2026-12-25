@@ -1,4 +1,5 @@
-import { useFeatureFlags } from "@/hooks/api/feature-flags";
+import { ArrivalBlock } from "@/components/customer-arrival/arrival-block";
+import { useCustomerArrivals } from "@/hooks/api/customer-arrivals";
 import {
   MarketingPermissionLabel,
   MarketingStageBadge,
@@ -15,7 +16,6 @@ import { useTranslation } from "react-i18next";
 import { EVENT_LIST_CLASS, LATEST_EVENT_COUNT } from "./constants";
 import { MarketingEditDrawer } from "./marketing-edit-drawer";
 import { MarketingEventItem } from "./marketing-event-item";
-import { MarketingFirstSource } from "./marketing-first-source";
 import { MarketingLayerRow } from "./marketing-layer-row";
 import { MarketingProductReactions } from "./marketing-product-reactions";
 import { MarketingTimelineDrawer } from "./marketing-timeline-drawer";
@@ -40,9 +40,11 @@ export const MarketingSection: FC<Props> = ({
   showTimeline = true,
 }) => {
   const { t } = useTranslation();
-  const { flags } = useFeatureFlags();
   const { marketing, isPending, isError } = useCustomerMarketing(customerId);
   const timeline = useCustomerMarketingEvents(customerId);
+  // The chat shows its own arrival cards, so only the customer page lists them.
+  const showArrivals = !conversationId;
+  const arrivals = useCustomerArrivals(showArrivals ? customerId : null);
   const [editOpen, setEditOpen] = useState(false);
   const [timelineOpen, setTimelineOpen] = useState(false);
 
@@ -111,13 +113,12 @@ export const MarketingSection: FC<Props> = ({
             </MarketingLayerRow>
           </div>
 
-          {flags.customerSources && (
-            <div className="flex flex-col gap-y-1">
-              <Text size="small" weight="plus">
-                {t(`${KEY}.firstSource.title`)}
-              </Text>
-              <MarketingFirstSource source={marketing.firstSource} />
-            </div>
+          {showArrivals && (
+            <ArrivalBlock
+              arrivals={arrivals.arrivals}
+              isPending={arrivals.isPending}
+              isError={arrivals.isError}
+            />
           )}
 
           {showTimeline && (
