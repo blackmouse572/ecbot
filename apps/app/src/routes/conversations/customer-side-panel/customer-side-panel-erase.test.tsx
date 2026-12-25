@@ -45,9 +45,7 @@ const eraseMutateAsync = vi.fn();
 const downloadJson = vi.fn();
 
 // Purchases have their own test (components/purchases-section).
-const featureFlags = vi.hoisted(() => ({
-  customerSources: true,
-}));
+const featureFlags = vi.hoisted(() => ({}));
 vi.mock("@/hooks/api/feature-flags", () => ({
   useFeatureFlags: () => ({
     flags: featureFlags,

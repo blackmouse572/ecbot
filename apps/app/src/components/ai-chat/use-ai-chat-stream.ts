@@ -344,8 +344,6 @@ export function widgetChatTransport(
   visitorId: string,
   parentOrigin: string | undefined,
   getTurnstileToken?: () => string | undefined,
-  /** The tracked link code (`ecb_src`) the visitor arrived with. */
-  source?: string,
   /** The visitor's first page of the visit, from widget.js (`ecb_visit`). */
   visit?: WidgetVisitRequestDto,
 ): ChatTransportConfig {
@@ -359,7 +357,6 @@ export function widgetChatTransport(
       messageId: crypto.randomUUID(),
       parentOrigin,
       turnstileToken: getTurnstileToken?.(),
-      ...(source && { source }),
       ...(visit && { visit }),
     }),
     // The widget keys its session by visitor, so it sends no session id.

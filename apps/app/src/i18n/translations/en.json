@@ -4439,8 +4439,7 @@
       "first_message": "Customer's first message",
       "customer_merge": "Customer profiles merged",
       "hostile": "Customer was upset",
-      "order_confirmed": "Order confirmed",
-      "tracked_link": "Came through an offer link"
+      "order_confirmed": "Order confirmed"
     },
     "event": {
       "stageChanged": "Stage: {{from}} to {{to}}",
@@ -4453,7 +4452,6 @@
       "reactionSet": "Paused a product group until {{date}}",
       "reactionEnded": "Product group pause ended",
       "intent": "Product group interest: {{to}}",
-      "source": "Came through a source link",
       "followOn": "Followed the Zalo OA",
       "followOff": "Unfollowed the Zalo OA"
     },

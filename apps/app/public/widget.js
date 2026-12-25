@@ -46,16 +46,6 @@
         : "light";
   }
 
-  // A tracked link opens this site with ?ecb_src=<code>. Kept for the visit,
-  // so a chat started on a later page still knows where the visitor came from.
-  var source = new URLSearchParams(location.search).get("ecb_src");
-  try {
-    if (source) sessionStorage.setItem("ecb_src", source);
-    else source = sessionStorage.getItem("ecb_src");
-  } catch (e) {
-    // Storage is blocked (private mode, some iframes): keep this page's code.
-  }
-
   // Where the visitor came from, read on their first page of the visit and
   // kept for it: the page, the site that sent them, UTM tags, and which ad
   // platform's click id was there. Host names and a path only, never a full
@@ -151,7 +141,6 @@
     encodeURIComponent(widgetKey) +
     "?theme=" +
     encodeURIComponent(theme) +
-    (source ? "&ecb_src=" + encodeURIComponent(source) : "") +
     "&ecb_visit=" +
     encodeURIComponent(JSON.stringify(visit));
   frame.allow = "clipboard-write";

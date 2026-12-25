@@ -48,13 +48,6 @@ describe("ActivityRow", () => {
     expect(screen.getByText("Unfollowed the Zalo OA")).toBeInTheDocument();
   });
 
-  it("shows an old source link arrival as a plain line", () => {
-    renderRow(marketing({ kind: "SOURCE" }));
-
-    expect(screen.getByText("Came through a source link")).toBeInTheDocument();
-    expect(screen.queryByRole("link")).not.toBeInTheDocument();
-  });
-
   it("shows an order as text: there is no order page", () => {
     renderRow({
       kind: "order",

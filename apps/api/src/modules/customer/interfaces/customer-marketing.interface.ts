@@ -14,8 +14,6 @@ export interface ICustomerMarketingChangeContext {
     messageId?: string | null;
     /** The member, for OPERATOR and CLIENT changes. */
     userId?: string;
-    /** The tracked link behind a SOURCE event or an offer opt-in. */
-    trackedLinkId?: string;
 }
 
 /** What an event links to, besides the conversation and message. */

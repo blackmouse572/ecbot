@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import LOADER from "../../../public/widget.js?raw";
 
 /** Runs the embed loader as a site would, with the given data-* attributes. */
@@ -49,62 +49,6 @@ describe("widget.js theme", () => {
   });
 });
 
-// #503: a tracked link opens the shop's page with ?ecb_src=<code>; the loader
-// hands the code to the widget, even after the visitor moves to another page.
-describe("widget.js tracked link code", () => {
-  const frameSource = () =>
-    new URL(document.querySelector("iframe")!.src).searchParams.get("ecb_src");
-
-  afterEach(() => {
-    document.body.innerHTML = "";
-    sessionStorage.clear();
-    window.history.replaceState(null, "", "/");
-    vi.unstubAllGlobals();
-    vi.restoreAllMocks();
-  });
-
-  it("passes the page's ecb_src to the widget frame", () => {
-    window.history.replaceState(
-      null,
-      "",
-      "/khuyen-mai?ecb_src=trang-khuyen-mai",
-    );
-    embed({}, false);
-    expect(frameSource()).toBe("trang-khuyen-mai");
-  });
-
-  it("keeps the code for the rest of the visit", () => {
-    window.history.replaceState(
-      null,
-      "",
-      "/khuyen-mai?ecb_src=trang-khuyen-mai",
-    );
-    embed({}, false);
-    document.body.innerHTML = "";
-    window.history.replaceState(null, "", "/san-pham");
-    embed({}, false);
-    expect(frameSource()).toBe("trang-khuyen-mai");
-  });
-
-  it("keeps the page's code when storage is blocked", () => {
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new DOMException("quota", "QuotaExceededError");
-    });
-    window.history.replaceState(
-      null,
-      "",
-      "/khuyen-mai?ecb_src=trang-khuyen-mai",
-    );
-    embed({}, false);
-    expect(frameSource()).toBe("trang-khuyen-mai");
-  });
-
-  it("adds nothing when the visit has no code", () => {
-    embed({}, false);
-    expect(frameSource()).toBeNull();
-  });
-});
-
 // Khách đến từ: the loader reads the visitor's first page of the visit (host,
 // path, the site that sent them, UTM tags) and keeps it for the visit.
 describe("widget.js visit", () => {
@@ -114,6 +58,9 @@ describe("widget.js visit", () => {
         "ecb_visit",
       ) ?? "null",
     );
+
+  // The theme tests above embed on "/" and leave that visit stored.
+  beforeEach(() => sessionStorage.clear());
 
   afterEach(() => {
     document.body.innerHTML = "";

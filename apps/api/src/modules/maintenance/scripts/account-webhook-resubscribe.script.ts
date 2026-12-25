@@ -24,7 +24,7 @@ import {
 /**
  * A Page, Instagram account or Telegram bot keeps the webhook fields it was
  * subscribed with when it was connected. Run this after adding a field
- * (messaging_referrals for tracked links, my_chat_member for the channel a
+ * (messaging_referrals for link codes and ads, my_chat_member for the channel a
  * Telegram bot posts in) so accounts connected earlier get it too. Safe to
  * repeat.
  */

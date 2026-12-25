@@ -20,7 +20,6 @@ const DOT_CLASS: Record<MarketingEventGetResponseDto["kind"], string> = {
   HOSTILE: "shadow-[0_0_0_1.5px_var(--tag-red-icon)]",
   REACTION: "shadow-[0_0_0_1.5px_var(--tag-purple-icon)]",
   INTENT: "shadow-[0_0_0_1.5px_var(--tag-orange-icon)]",
-  SOURCE: "shadow-[0_0_0_1.5px_var(--tag-neutral-icon)]",
   FOLLOW: "shadow-[0_0_0_1.5px_var(--tag-blue-icon)]",
 };
 

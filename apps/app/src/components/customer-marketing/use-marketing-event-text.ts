@@ -57,7 +57,6 @@ export const useMarketingEventText = () => {
             t("customerMarketing.event.intent", {
               to: t(`customerMarketing.stage.${event.newValue}`),
             }),
-          SOURCE: () => t("customerMarketing.event.source"),
           FOLLOW: () =>
             event.newValue === "true"
               ? t("customerMarketing.event.followOn")

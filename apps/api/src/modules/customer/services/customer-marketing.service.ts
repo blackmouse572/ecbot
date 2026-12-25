@@ -777,7 +777,6 @@ export class CustomerMarketingService {
             );
         }
         if (context.at) event.createdAt = context.at;
-        event.trackedLinkId = context.trackedLinkId ?? null;
         if (context.userId) {
             event.createdBy = em.getReference(UserEntity, context.userId);
         }
@@ -877,15 +876,6 @@ export class CustomerMarketingService {
             survivor.lastOrderAt,
             loser.lastOrderAt
         );
-        if (
-            loser.firstTrackedLink &&
-            (!survivor.firstSourceAt ||
-                (loser.firstSourceAt &&
-                    loser.firstSourceAt < survivor.firstSourceAt))
-        ) {
-            survivor.firstTrackedLink = loser.firstTrackedLink;
-            survivor.firstSourceAt = loser.firstSourceAt;
-        }
     }
 
     /**
