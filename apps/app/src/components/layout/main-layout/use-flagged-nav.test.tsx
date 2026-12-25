@@ -28,7 +28,7 @@ describe("flagged nav items", () => {
     orderSettings.enabled = true;
   });
 
-  it("lists Đơn hàng, and Tiếp thị with Bài đăng, Chiến dịch and Nguồn khách, while their flags are on", () => {
+  it("lists Đơn hàng, and Tiếp thị with Bài đăng, Chiến dịch, Khách đến từ and Nguồn khách, while their flags are on", () => {
     expect(paths(renderHook(useCoreRoutes).result.current)).toContain(
       "/lumi/orders",
     );
@@ -39,6 +39,7 @@ describe("flagged nav items", () => {
     expect(paths(marketing[0].items ?? [])).toEqual([
       "/lumi/marketing/posts",
       "/lumi/marketing/sends",
+      "/lumi/marketing/arrivals",
       "/lumi/sources",
     ]);
   });

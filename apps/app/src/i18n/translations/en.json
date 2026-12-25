@@ -649,7 +649,7 @@
         "title": "Customer messages land here",
         "body": "Every chat from a connected channel shows up in Conversations. Read what the agent replied and step in yourself when needed.",
         "customer": "Is the birthday cake available?",
-        "agent": "Yes, it's 250,000đ each!"
+        "agent": "Yes, it's $12 each!"
       },
       "knowledge": {
         "title": "Teach the agent about your shop",
@@ -1248,8 +1248,8 @@
         "lostSecret": "Lost it?",
         "noAgent": "No reply comes back until an agent is linked.",
         "linkAgent": "Link an agent",
-        "sampleMessage": "Do you deliver to Da Nang?",
-        "sampleReply": "Yes, we deliver to Da Nang in 2 days."
+        "sampleMessage": "Do you deliver to Riverside?",
+        "sampleReply": "Yes, we deliver to Riverside in 2 days."
       },
       "rotate": {
         "action": "Rotate secret",
@@ -3155,7 +3155,7 @@
             "hostile": "Customer is upset",
             "hostileHint": "No offers, and the bot won't ask again. Only you can turn it off, not the bot.",
             "reason": "Reason",
-            "reasonPlaceholder": "The customer called and will buy after Tết",
+            "reasonPlaceholder": "The customer called and will buy after the holidays",
             "reasonHint": "Required. It shows under the label and in the timeline.",
             "reasonRequired": "Enter a reason for the change.",
             "save": "Save labels",
@@ -3166,11 +3166,6 @@
             "title": "Product groups",
             "paused": "{{group}} paused until {{date}}",
             "othersStillSend": "Offers for other product groups can still go out."
-          },
-          "firstSource": {
-            "title": "First source",
-            "viaCode": "Through {{code}}, {{date}}",
-            "viaSource": "Through the source link, {{date}}"
           }
         },
         "noCustomer": {
@@ -3371,7 +3366,9 @@
       "phone": "Phone",
       "conversations": "Conversations",
       "conversationCount_one": "{{count}} conversation",
-      "conversationCount_other": "{{count}} conversations"
+      "conversationCount_other": "{{count}} conversations",
+      "arrival": "Came from",
+      "arrivalSource": "Came through"
     },
     "detail": {
       "open": "View customer profile",
@@ -3391,9 +3388,6 @@
         "consentHostile": "Upset, stopped"
       },
       "cameFrom": "Came from",
-      "moreSources_one": "Came through {{count}} more source",
-      "moreSources_other": "Came through {{count}} more sources",
-      "firstArrival": "{{date}}, first",
       "tabs": {
         "overview": "Overview",
         "conversations": "Conversations",
@@ -4181,7 +4175,7 @@
       "title": "Create a tracked link",
       "description": "Every customer who opens this link or scans its QR code is recorded with this source, so you know which flyer, post or ad brings orders.",
       "name": "Source name",
-      "namePlaceholder": "Flyer in the Tết gift box",
+      "namePlaceholder": "Flyer in the holiday gift box",
       "nameHint": "Only you and your team see this name.",
       "channel": "Customers will chat on",
       "channelHint": "Only connected channels that can open a chat from a link (not Threads or API).",
@@ -4196,7 +4190,7 @@
         "targetUrl": "Enter the full page address, starting with https://"
       },
       "greeting": "First greeting",
-      "greetingPlaceholder": "Hi, thanks for buying the Lumi Tết gift box. Here is 10% off your next order.",
+      "greetingPlaceholder": "Hi, thanks for buying the Lumi holiday gift box. Here is 10% off your next order.",
       "greetingHint": "The agent sends this when the customer opens the link, then chats as usual.",
       "tags": "Tag the customer",
       "tagsPlaceholder": "Add tags",
@@ -4254,7 +4248,7 @@
     },
     "child": {
       "kolName": "KOL name",
-      "kolPlaceholder": "Linh Đan",
+      "kolPlaceholder": "Ella Brooks",
       "kolDescription": "Each KOL gets their own link. Customers who come through it are recorded under that KOL's name.",
       "qrName": "Where it goes",
       "qrPlaceholder": "Standee at the counter",
@@ -4624,10 +4618,7 @@
       "followOn": "Followed the Zalo OA",
       "followOff": "Unfollowed the Zalo OA"
     },
-    "viewMessage": "View message",
-    "firstSource": {
-      "direct": "Messaged the page directly"
-    }
+    "viewMessage": "View message"
   },
   "marketing": {
     "overview": {
@@ -5236,7 +5227,7 @@
         "addButton": "Add button",
         "removeButton": "Remove button",
         "preview": "Preview",
-        "previewName": "Ngọc Anh",
+        "previewName": "Emma",
         "previewProduct": "Vitamin C serum",
         "zaloLabel": "Zalo OA",
         "zalo": "Buttons don't show. Link buttons become links under the message; reply buttons can't be sent."
@@ -5253,7 +5244,7 @@
       "editTitle": "Edit post",
       "description": "Write it once and Ecbot posts it to the Pages and accounts you pick. Each channel can have its own version.",
       "text": "Post",
-      "textPlaceholder": "Tet gift box, 3 items, 15% off when you pre-order...",
+      "textPlaceholder": "Holiday gift box, 3 items, 15% off when you pre-order...",
       "textHint": "Channels post plain text, without bold or italics.",
       "images": {
         "label": "Photos",
@@ -5345,7 +5336,7 @@
         "KNOWLEDGE": "Products and photos in your knowledge",
         "OFFERS": "Offers running in Marketing",
         "QUESTIONS": "What customers asked most this week",
-        "HOLIDAYS": "Holidays and sale days (12/12, Tet, 8/3)"
+        "HOLIDAYS": "Holidays and sale days (12/12, Lunar New Year, 8/3)"
       },
       "avoid": "The bot must not mention",
       "avoidPlaceholder": "For example: wholesale prices, competitor names",
@@ -5449,6 +5440,94 @@
       "optional": "(optional)",
       "noGroup": "None",
       "saved": "Purchase saved"
+    }
+  },
+  "customerArrival": {
+    "kind": {
+      "AD": "Ad",
+      "WEBSITE": "Website",
+      "POST": "Post",
+      "STORY": "Story",
+      "LINK": "Code link",
+      "DIRECT": "Direct message"
+    },
+    "kindFrom": "{{kind}}, from {{from}}",
+    "title": {
+      "ad": "One of your ads",
+      "website": "Your website",
+      "post": "One of your posts",
+      "story": {
+        "reply": "Your story",
+        "mention": "Mentioned you in a story"
+      },
+      "link": "Code {{code}}",
+      "direct": "Messaged the page directly"
+    },
+    "event": {
+      "AD": "From an ad",
+      "WEBSITE": "From your website",
+      "WEBSITE_FROM": "Website, from {{from}}",
+      "POST": "From a post",
+      "STORY": {
+        "reply": "Replied to a story",
+        "mention": "Mentioned you in a story"
+      },
+      "LINK": "Through a code link",
+      "DIRECT": "Messaged directly"
+    },
+    "viewAd": "View the ad",
+    "viewPost": "View the post",
+    "block": {
+      "title": "Came from",
+      "times_one": "{{count}} time",
+      "times_other": "{{count}} times",
+      "showEarlier_one": "Show {{count}} earlier",
+      "showEarlier_other": "Show {{count}} earlier",
+      "hideEarlier_one": "Hide {{count}} earlier",
+      "hideEarlier_other": "Hide {{count}} earlier",
+      "loadFailed": "Couldn't load where the customer came from."
+    },
+    "more_one": "Came {{count}} more time",
+    "more_other": "Came {{count}} more times",
+    "report": {
+      "navTitle": "Came from",
+      "eyebrow": "Last {{days}} days, since {{date}}",
+      "title_one": "{{value}} new customer",
+      "title_other": "{{value}} new customers",
+      "titleTop": "{{value}} new customers, {{top}} {{from}}",
+      "titleNone": "No new customers yet",
+      "from": {
+        "AD": "from ads",
+        "WEBSITE": "from your website",
+        "POST": "from posts",
+        "STORY": "from stories",
+        "LINK": "through code links",
+        "DIRECT": "messaged directly"
+      },
+      "topSource": "<b>{{title}}</b> brought the most: {{customers}} customers, <b>{{bought}} bought</b>.",
+      "empty": "When customers message you from an ad, your website, a post or a code link, Ecbot lists it here.",
+      "noRecordsTitle": "No sources in this range",
+      "kinds": "Filter by kind",
+      "columns": {
+        "source": "Source",
+        "platforms": "Channel",
+        "newCustomers": "New customers",
+        "conversations": "Conversations",
+        "purchased": "Bought",
+        "lastAt": "Last"
+      },
+      "cardNew": "{{value}} new",
+      "cardBought": "{{value}} bought"
+    },
+    "overview": {
+      "subtitle": "New customers in the last {{days}} days, against the {{days}} days before",
+      "all": "View all",
+      "newCustomers_one": "new customer",
+      "newCustomers_other": "new customers",
+      "top": "Brought the most",
+      "newShort": "new",
+      "boughtShort": "bought",
+      "loadFailed": "Couldn't load where customers came from."
     }
   }
 }
