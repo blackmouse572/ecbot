@@ -8,6 +8,7 @@ import { Heading, Select } from "@medusajs/ui";
 import { SingleColumnPage } from "@repo/ui/layout";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
+import { OverviewArrivals } from "./components/overview-arrivals";
 import { OverviewCustomers } from "./components/overview-customers";
 import { OverviewFunnel } from "./components/overview-funnel";
 import { OverviewHealth } from "./components/overview-health";
@@ -18,8 +19,8 @@ import { useOverviewRange } from "./use-overview-range";
 
 /**
  * Tổng quan tiếp thị for an owner who is not a marketer: this week's jobs
- * (at most three, one button each), what marketing did, then the customers
- * by stage and how they moved. Everything below the jobs is to read.
+ * (at most three, one button each), what marketing did and where new
+ * customers came from, then the customers by stage and how they moved. Everything below the jobs is to read.
  */
 export const MarketingOverview = () => {
   const { t } = useTranslation();
@@ -67,6 +68,7 @@ export const MarketingOverview = () => {
           </Select>
         </div>
         <OverviewHealth {...ranged} />
+        <OverviewArrivals range={range} days={days} />
       </div>
       <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <OverviewCustomers {...props} />

@@ -2,7 +2,11 @@ import {
   CUSTOMER_PERMISSIONS,
   CUSTOMER_STAGES,
 } from "@/components/customer-marketing";
+import { arrivalSourceParam } from "@/components/customer-arrival/arrival-source-param";
+import { ARRIVAL_KINDS } from "@/components/customer-arrival/constants";
+import { useArrivalText } from "@/components/customer-arrival/use-arrival-text";
 import type { Filter } from "@/components/table/data-table";
+import { useCustomerArrivalReport } from "@/hooks/api/customer-arrivals";
 import { useCustomerTagList } from "@/hooks/api/customer-tags";
 import { useFeatureFlags } from "@/hooks/api/feature-flags";
 import {
@@ -19,7 +23,9 @@ import { useDebounceCallback } from "usehooks-ts";
 
 const SOURCE_SEARCH_DELAY_MS = 300;
 
-/** Nhãn, Giai đoạn, Nhận ưu đãi, Lâu không nhắn and Nguồn facets above the customer table. */
+/** Nhãn, Giai đoạn, Nhận ưu đãi, Lâu không nhắn, Đến từ and Nguồn facets
+ * above the customer table. Đến qua (one Khách đến từ row) shows only while a
+ * row opened the list, so it can be cleared. */
 export const useCustomerTableFilters = (): Filter[] => {
   const { t } = useTranslation();
   const { workspaceSlug } = useWorkspaceParams();
@@ -51,6 +57,12 @@ export const useCustomerTableFilters = (): Filter[] => {
     workspaceSlug,
     pickedMissing && flags.customerSources ? pickedId : "",
   );
+  // A Khách đến từ row names its source from the longest report.
+  const arrivalSource = searchParams.get("arrivalSource") ?? "";
+  const arrivalText = useArrivalText();
+  const { report } = useCustomerArrivalReport("90d", !!arrivalSource);
+  const arrivalRows = report?.rows;
+
   const sources = useMemo(
     () => (pickedMissing && picked ? [picked, ...matches] : matches),
     [pickedMissing, picked, matches],
@@ -98,6 +110,36 @@ export const useCustomerTableFilters = (): Filter[] => {
           label: t(`customers.list.dormantOptions.${value}`),
         })),
       },
+      {
+        key: "arrival",
+        label: t("customers.list.arrival"),
+        type: "select",
+        multiple: true,
+        options: ARRIVAL_KINDS.map((value) => ({
+          value,
+          label: t(`customerArrival.kind.${value}`),
+        })),
+      },
+      ...(arrivalSource
+        ? [
+            {
+              key: "arrivalSource",
+              label: t("customers.list.arrivalSource"),
+              type: "select" as const,
+              options: [
+                {
+                  value: arrivalSource,
+                  label: (() => {
+                    const row = arrivalRows?.find(
+                      (r) => arrivalSourceParam(r) === arrivalSource,
+                    );
+                    return row ? arrivalText(row).title : arrivalSource;
+                  })(),
+                },
+              ],
+            },
+          ]
+        : []),
       ...(flags.customerSources
         ? [
             {
@@ -114,6 +156,15 @@ export const useCustomerTableFilters = (): Filter[] => {
           ]
         : []),
     ],
-    [t, tags, sources, onSourceSearch, flags.customerSources],
+    [
+      t,
+      tags,
+      sources,
+      onSourceSearch,
+      flags.customerSources,
+      arrivalSource,
+      arrivalRows,
+      arrivalText,
+    ],
   );
 };

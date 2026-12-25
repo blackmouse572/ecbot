@@ -20,5 +20,9 @@
             "limit": "Mỗi khách chỉ lưu tối đa {max} ghi nhớ. Hãy xóa bớt một ghi nhớ trước.",
             "notFound": "Không tìm thấy ghi nhớ."
         }
+    },
+    "arrival": {
+        "list": "Đã lấy danh sách khách đến từ.",
+        "report": "Đã lấy báo cáo khách đến từ."
     }
 }

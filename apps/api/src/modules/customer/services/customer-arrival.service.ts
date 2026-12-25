@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { plainToInstance } from 'class-transformer';
 import {
     CUSTOMER_ARRIVAL_BOT_NOTE_MS,
     CUSTOMER_ARRIVAL_DIRECT_MS,
@@ -6,16 +7,22 @@ import {
     CUSTOMER_ARRIVAL_LABEL_MAX,
     CUSTOMER_ARRIVAL_REPEAT_MS,
 } from '../constants/customer-arrival.constant';
+import { CustomerArrivalReportResponseDto } from '../dtos/response/customer-arrival.report.response.dto';
+import { CustomerArrivalGetResponseDto } from '../dtos/response/customer-arrival.get.response.dto';
 import { ENUM_CUSTOMER_ARRIVAL_KIND } from '../enums/customer-arrival.enum';
 import {
     ICustomerArrivalRecord,
+    ICustomerArrivalListFilter,
     ICustomerArrivalSignal,
 } from '../interfaces/customer-arrival.interface';
 import { CustomerArrivalEntity } from '../repository/entities/customer-arrival.entity';
 import { CustomerArrivalRepository } from '../repository/repositories/customer-arrival.repository';
 import { arrivalBotNote } from '../utils/customer-arrival.util';
 
-/** "Khách đến từ": records where each chat came from. */
+/** Arrivals a customer's page and chat panel show. */
+const CUSTOMER_ARRIVAL_LIST_MAX = 50;
+
+/** "Khách đến từ": records where each chat came from, and reads it back. */
 @Injectable()
 export class CustomerArrivalService {
     private readonly logger = new Logger(CustomerArrivalService.name);
@@ -102,6 +109,65 @@ export class CustomerArrivalService {
         };
     }
 
+    async listForCustomer(
+        workspaceId: string,
+        customerId: string
+    ): Promise<CustomerArrivalGetResponseDto[]> {
+        const arrivals = await this.repository.findByCustomer(
+            workspaceId,
+            customerId,
+            CUSTOMER_ARRIVAL_LIST_MAX
+        );
+        return this.mapList(arrivals);
+    }
+
+    async listForConversation(
+        workspaceId: string,
+        conversationId: string
+    ): Promise<CustomerArrivalGetResponseDto[]> {
+        const arrivals = await this.repository.find(
+            { workspace: workspaceId, conversation: conversationId },
+            { orderBy: { createdAt: 'DESC' }, limit: CUSTOMER_ARRIVAL_LIST_MAX }
+        );
+        return this.mapList(arrivals);
+    }
+
+    /** The Khách đến từ report for the last `days` days. */
+    async report(
+        workspaceId: string,
+        days: number
+    ): Promise<CustomerArrivalReportResponseDto> {
+        const to = new Date();
+        const from = new Date(to.getTime() - days * 24 * 60 * 60 * 1000);
+        const [kinds, rows] = await Promise.all([
+            this.repository.kindTotals(workspaceId, from, to),
+            this.repository.report(workspaceId, from, to),
+        ]);
+        return plainToInstance(
+            CustomerArrivalReportResponseDto,
+            { from, to, kinds, rows },
+            { excludeExtraneousValues: true }
+        );
+    }
+
+    /**
+     * The customers list's Đến từ (kinds) and Đến qua (one source) filters,
+     * as a `find` fragment. Each narrows the list on its own arrival, so a
+     * customer who came once by Website and once by an ad matches both.
+     */
+    customerListFilter(
+        workspaceId: string,
+        filter: ICustomerArrivalListFilter
+    ): Record<string, any> {
+        const conditions = [
+            ...(filter.kinds?.length ? [{ kinds: filter.kinds }] : []),
+            ...(filter.source ? [{ source: filter.source }] : []),
+        ].map(one => ({
+            id: { $in: this.repository.customerIds(workspaceId, one) },
+        }));
+        return conditions.length ? { $and: conditions } : {};
+    }
+
     /** What the bot is told about how the customer reached this chat: the
      *  newest arrival with a signal from the last day. Empty when none. */
     async botNote(conversationId: string): Promise<string> {
@@ -116,5 +182,25 @@ export class CustomerArrivalService {
             { orderBy: { createdAt: 'DESC' }, limit: 1 }
         );
         return latest ? arrivalBotNote(latest) : '';
+    }
+
+    mapList(
+        arrivals: CustomerArrivalEntity[]
+    ): CustomerArrivalGetResponseDto[] {
+        return plainToInstance(
+            CustomerArrivalGetResponseDto,
+            arrivals.map(a => ({
+                id: a.id,
+                kind: a.kind,
+                key: a.key,
+                label: a.label ?? null,
+                detail: a.detail ?? {},
+                conversationId: a.conversation.id,
+                accountId: a.account.id,
+                messageId: a.messageId ?? null,
+                createdAt: a.createdAt,
+            })),
+            { excludeExtraneousValues: true }
+        );
     }
 }
