@@ -24,14 +24,19 @@ import { MarketingPostVariantsResponseDto } from '../dtos/response/marketing-pos
 import { ENUM_MARKETING_POST_PLATFORM } from '../enums/marketing-post.enum';
 import { IMarketingPostVariants } from '../interfaces/marketing-post.interface';
 import { marketingPostVariantPrompt } from '../utils/marketing-post-variant-prompt.util';
+import { MarketingProfileService } from './marketing-profile.service';
 
-/** Soạn bài: writes the shop's post once per channel, metered as its tokens. */
+/**
+ * Soạn bài: writes the shop's post once per channel, in the shop's voice
+ * (content profile), metered as its tokens.
+ */
 @Injectable()
 export class MarketingPostVariantService {
     private readonly logger = new Logger(MarketingPostVariantService.name);
 
     constructor(
         private readonly ai: AiDecisionService,
+        private readonly profileService: MarketingProfileService,
         @Optional()
         @Inject(AI_USAGE_METER)
         private readonly meter?: AiUsageMeter
@@ -55,9 +60,10 @@ export class MarketingPostVariantService {
         }
 
         const platforms = [...new Set(dto.platforms)];
+        const profile = await this.profileService.prompt(workspaceId);
         const written = await Promise.all(
             platforms.map(platform =>
-                this.writeOne(workspaceId, shopName, platform, dto)
+                this.writeOne(workspaceId, shopName, platform, dto, profile)
             )
         );
         const variants: IMarketingPostVariants = {};
@@ -81,12 +87,14 @@ export class MarketingPostVariantService {
         workspaceId: string,
         shopName: string,
         platform: ENUM_MARKETING_POST_PLATFORM,
-        dto: MarketingPostVariantsRequestDto
+        dto: MarketingPostVariantsRequestDto,
+        profile: string
     ): Promise<string> {
         const { instructions, state } = marketingPostVariantPrompt(
             shopName,
             platform,
-            dto
+            dto,
+            profile
         );
         const written = await this.ai
             .write(instructions, state, MARKETING_POST_WRITE_TIMEOUT_MS)

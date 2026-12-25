@@ -9138,6 +9138,170 @@ export type MarketingSettingsUpdateRequestDto = {
     stopReplyEnabled?: boolean;
 };
 
+export type MarketingProfileMessageResponseDto = {
+    text: string;
+    source: 'USER' | 'DATA' | 'AI';
+};
+
+export type MarketingProfilePillarResponseDto = {
+    name: string;
+    /**
+     * Mục tiêu, percent
+     */
+    target: number;
+    /**
+     * 30 ngày qua: posts filed under it
+     */
+    posts: number;
+    source: 'USER' | 'DATA' | 'AI';
+};
+
+export type MarketingProfileVoiceResponseDto = {
+    personality: Array<string>;
+    formality?: string | null;
+    addressSelf?: string | null;
+    addressCustomer?: string | null;
+    emoji: boolean;
+    use: Array<string>;
+    avoid: Array<string>;
+    right?: string | null;
+    wrong?: string | null;
+    samples: Array<string>;
+};
+
+export type MarketingProfileFactsResponseDto = {
+    hotline?: string | null;
+    link?: string | null;
+    address?: string | null;
+    neverMention?: string | null;
+};
+
+export type MarketingProfileGapResponseDto = {
+    label: 'WIN' | 'LEARN' | 'SKIP';
+    text: string;
+};
+
+export type MarketingProfileCompetitorResponseDto = {
+    name: string;
+    url?: string | null;
+    promise?: string | null;
+    audience?: string | null;
+    price?: string | null;
+    delivery?: string | null;
+    readAt?: string | null;
+    gaps: Array<MarketingProfileGapResponseDto>;
+    source: 'USER' | 'DATA' | 'AI';
+};
+
+export type MarketingProfileShopDateResponseDto = {
+    name: string;
+    month: number;
+    day: number;
+    year?: number | null;
+};
+
+export type MarketingProfileGetResponseDto = {
+    messages: Array<MarketingProfileMessageResponseDto>;
+    pillars: Array<MarketingProfilePillarResponseDto>;
+    /**
+     * Saved voice, else read from the agent (voiceFromAgent), else null
+     */
+    voice?: MarketingProfileVoiceResponseDto | null;
+    /**
+     * The agent whose voice fills in until the shop saves one
+     */
+    voiceFromAgent?: string | null;
+    facts?: MarketingProfileFactsResponseDto | null;
+    competitors: Array<MarketingProfileCompetitorResponseDto>;
+    shopDates: Array<MarketingProfileShopDateResponseDto>;
+};
+
+export type MarketingProfileMessageRequestDto = {
+    text: string;
+    source: 'USER' | 'DATA' | 'AI';
+};
+
+export type MarketingProfilePillarRequestDto = {
+    name: string;
+    /**
+     * Share of posts, in percent
+     */
+    target: number;
+    source: 'USER' | 'DATA' | 'AI';
+};
+
+export type MarketingProfileVoiceRequestDto = {
+    personality: Array<string>;
+    formality?: 'casual' | 'balanced' | 'formal';
+    addressSelf?: string | null;
+    addressCustomer?: string | null;
+    emoji: boolean;
+    use: Array<string>;
+    avoid: Array<string>;
+    right?: string | null;
+    wrong?: string | null;
+    samples: Array<string>;
+};
+
+export type MarketingProfileFactsRequestDto = {
+    hotline?: string | null;
+    link?: string | null;
+    address?: string | null;
+    neverMention?: string | null;
+};
+
+export type MarketingProfileGapRequestDto = {
+    label: 'WIN' | 'LEARN' | 'SKIP';
+    text: string;
+};
+
+export type MarketingProfileCompetitorRequestDto = {
+    name: string;
+    url?: string | null;
+    promise?: string | null;
+    audience?: string | null;
+    price?: string | null;
+    delivery?: string | null;
+    readAt?: string | null;
+    gaps: Array<MarketingProfileGapRequestDto>;
+    source: 'USER' | 'DATA' | 'AI';
+};
+
+export type MarketingProfileShopDateRequestDto = {
+    name: string;
+    month: number;
+    day: number;
+    /**
+     * Set for a one-off date; null repeats every year
+     */
+    year?: number | null;
+};
+
+export type MarketingProfileUpdateRequestDto = {
+    messages?: Array<MarketingProfileMessageRequestDto>;
+    pillars?: Array<MarketingProfilePillarRequestDto>;
+    voice?: MarketingProfileVoiceRequestDto;
+    facts?: MarketingProfileFactsRequestDto;
+    competitors?: Array<MarketingProfileCompetitorRequestDto>;
+    shopDates?: Array<MarketingProfileShopDateRequestDto>;
+};
+
+export type MarketingOccasionResponseDto = {
+    /**
+     * Shop time
+     */
+    date: string;
+    name: string;
+    /**
+     * The shop's own date (Dịp của shop)
+     */
+    shop: boolean;
+    /**
+     * Posts going out that day
+     */
+    posts: number;
+};
+
 export type FollowupListResponseDto = {
     /**
      * Follow-up job ID
@@ -44576,6 +44740,229 @@ export type MarketingSettingsWorkspaceControllerUpdateV1Responses = {
 };
 
 export type MarketingSettingsWorkspaceControllerUpdateV1Response = MarketingSettingsWorkspaceControllerUpdateV1Responses[keyof MarketingSettingsWorkspaceControllerUpdateV1Responses];
+
+export type MarketingProfileWorkspaceControllerGetV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/marketing/profile';
+};
+
+export type MarketingProfileWorkspaceControllerGetV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingProfileWorkspaceControllerGetV1Error = MarketingProfileWorkspaceControllerGetV1Errors[keyof MarketingProfileWorkspaceControllerGetV1Errors];
+
+export type MarketingProfileWorkspaceControllerGetV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingProfileGetResponseDto;
+    };
+};
+
+export type MarketingProfileWorkspaceControllerGetV1Response = MarketingProfileWorkspaceControllerGetV1Responses[keyof MarketingProfileWorkspaceControllerGetV1Responses];
+
+export type MarketingProfileWorkspaceControllerUpdateV1Data = {
+    body: MarketingProfileUpdateRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/marketing/profile';
+};
+
+export type MarketingProfileWorkspaceControllerUpdateV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingProfileWorkspaceControllerUpdateV1Error = MarketingProfileWorkspaceControllerUpdateV1Errors[keyof MarketingProfileWorkspaceControllerUpdateV1Errors];
+
+export type MarketingProfileWorkspaceControllerUpdateV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: MarketingProfileGetResponseDto;
+    };
+};
+
+export type MarketingProfileWorkspaceControllerUpdateV1Response = MarketingProfileWorkspaceControllerUpdateV1Responses[keyof MarketingProfileWorkspaceControllerUpdateV1Responses];
+
+export type MarketingProfileWorkspaceControllerOccasionsV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/marketing/profile/occasions';
+};
+
+export type MarketingProfileWorkspaceControllerOccasionsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type MarketingProfileWorkspaceControllerOccasionsV1Error = MarketingProfileWorkspaceControllerOccasionsV1Errors[keyof MarketingProfileWorkspaceControllerOccasionsV1Errors];
+
+export type MarketingProfileWorkspaceControllerOccasionsV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: Array<MarketingOccasionResponseDto>;
+    };
+};
+
+export type MarketingProfileWorkspaceControllerOccasionsV1Response = MarketingProfileWorkspaceControllerOccasionsV1Responses[keyof MarketingProfileWorkspaceControllerOccasionsV1Responses];
 
 export type FollowupWorkspaceControllerListV1Data = {
     body?: never;

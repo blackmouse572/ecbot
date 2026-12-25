@@ -7,6 +7,8 @@ import {
     MARKETING_SHOPPING_DAYS,
 } from '../constants/marketing-post.constant';
 import { ENUM_MARKETING_POST_SUGGEST_SOURCE as SRC } from '../enums/marketing-post.enum';
+import { IMarketingProfileShopDate } from '../interfaces/marketing-profile.interface';
+import { upcomingOccasions } from './marketing-profile.util';
 import {
     IMarketingPostSuggestContext,
     IMarketingPostSuggestion,
@@ -43,30 +45,55 @@ export function suggestSlots(
         .slice(0, perWeek);
 }
 
-/** Vietnamese shopping days coming up soon, as "d/M (name)", for the prompt. */
-export function upcomingShoppingDays(now: Date, timeZone: string): string[] {
-    const today = DateTime.fromJSDate(now, { zone: timeZone }).startOf('day');
-    const until = today.plus({ days: MARKETING_POST_SUGGEST_LOOKAHEAD_DAYS });
+/**
+ * Shopping days and the shop's own dates coming up soon, as "d/M (name)",
+ * for the prompt.
+ */
+export function upcomingShoppingDays(
+    now: Date,
+    timeZone: string,
+    shopDates: IMarketingProfileShopDate[] = []
+): string[] {
+    return upcomingOccasions(
+        now,
+        timeZone,
+        shopDates,
+        MARKETING_POST_SUGGEST_LOOKAHEAD_DAYS
+    ).map(o => {
+        const [, month, day] = o.date.split('-').map(Number);
+        return `${day}/${month} (${o.name})`;
+    });
+}
 
-    return MARKETING_SHOPPING_DAYS.flatMap(({ month, day, year, name }) =>
-        (year ? [year] : [today.year, today.year + 1])
-            .map(y =>
-                DateTime.fromObject({ year: y, month, day }, { zone: timeZone })
-            )
-            .filter(date => date >= today && date <= until)
-            .map(date => `${date.day}/${date.month} (${name})`)
-    );
+/**
+ * The pillar furthest under its target share of the last 30 days' posts,
+ * so the week fills the gap. Null without pillars or when none is short.
+ */
+export function missingPillar(
+    pillars: { name: string; target: number }[],
+    posts: Record<string, number>
+): string | null {
+    const total = pillars.reduce((sum, p) => sum + (posts[p.name] ?? 0), 0);
+    let best: { name: string; gap: number } | null = null;
+    for (const p of pillars) {
+        const share = total ? ((posts[p.name] ?? 0) / total) * 100 : 0;
+        const gap = p.target - share;
+        if (gap > 0 && (!best || gap > best.gap)) best = { name: p.name, gap };
+    }
+    return best?.name ?? null;
 }
 
 /**
  * Reads the model's answer: a JSON list of `{reason, text}`, maybe in a code
  * fence. Drops empty entries and em dashes, keeps at most `count`, and cuts a
- * text over `maxText` at a word, so every chosen channel can take it.
+ * text over `maxText` at a word, so every chosen channel can take it. A
+ * `pillar` is kept only when it names one of the shop's `pillars`.
  */
 export function parseSuggestions(
     answer: string,
     count: number,
-    maxText: number = MARKETING_POST_MAX_TEXT_LENGTH
+    maxText: number = MARKETING_POST_MAX_TEXT_LENGTH,
+    pillars: string[] = []
 ): IMarketingPostSuggestion[] {
     const start = answer.indexOf('[');
     const end = answer.lastIndexOf(']');
@@ -102,7 +129,14 @@ export function parseSuggestions(
                 field(item, 'reason'),
                 MARKETING_POST_SUGGEST_REASON_MAX
             );
-            return text ? [{ reason, text }] : [];
+            const named = field(item, 'pillar');
+            const pillar =
+                typeof named === 'string'
+                    ? (pillars.find(
+                          p => p.toLowerCase() === named.trim().toLowerCase()
+                      ) ?? null)
+                    : null;
+            return text ? [{ reason, text, pillar }] : [];
         })
         .slice(0, count);
 }
@@ -125,7 +159,16 @@ export function suggestPrompt(
         `Mỗi bài không quá ${maxText} ký tự.`,
         'Chỉ nói điều có trong tư liệu: không bịa giá, ưu đãi hay công dụng.',
         avoid ? `Không được nhắc đến: ${avoid}.` : '',
-        'Trả về một mảng JSON, không gì khác: [{"reason": "vì sao nên đăng bài này, một câu ngắn cho chủ shop", "text": "nội dung bài"}].',
+        ctx.profile,
+        ctx.pillars.length
+            ? `Mỗi bài thuộc đúng một trụ cột: ${ctx.pillars.join(', ')}.` +
+              (ctx.missingPillar
+                  ? ` Tuần này ưu tiên trụ cột "${ctx.missingPillar}", vì 30 ngày qua còn ít bài.`
+                  : '')
+            : '',
+        ctx.pillars.length
+            ? 'Trả về một mảng JSON, không gì khác: [{"reason": "vì sao nên đăng bài này, một câu ngắn cho chủ shop", "text": "nội dung bài", "pillar": "tên trụ cột"}].'
+            : 'Trả về một mảng JSON, không gì khác: [{"reason": "vì sao nên đăng bài này, một câu ngắn cho chủ shop", "text": "nội dung bài"}].',
     ]
         .filter(Boolean)
         .join('\n');

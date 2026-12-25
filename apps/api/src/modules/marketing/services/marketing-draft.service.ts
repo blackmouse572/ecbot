@@ -20,6 +20,7 @@ import { MarketingSendDraftRequestDto } from '../dtos/request/marketing-send.dra
 import { MarketingSendDraftResponseDto } from '../dtos/response/marketing-send.draft.response.dto';
 import { marketingDraftPrompt } from '../utils/marketing-draft-prompt.util';
 import { MarketingAudienceService } from './marketing-audience.service';
+import { MarketingProfileService } from './marketing-profile.service';
 
 /** "AI soạn giúp" (#506): drafts a send's text, metered as the shop's tokens. */
 @Injectable()
@@ -29,6 +30,7 @@ export class MarketingDraftService {
     constructor(
         private readonly ai: AiDecisionService,
         private readonly audienceService: MarketingAudienceService,
+        private readonly profileService: MarketingProfileService,
         @Optional()
         @Inject(AI_USAGE_METER)
         private readonly meter?: AiUsageMeter
@@ -55,14 +57,18 @@ export class MarketingDraftService {
             });
         }
 
-        const { instructions, state } = marketingDraftPrompt(shopName, {
-            preset,
-            offer: dto.offer,
-            previous: dto.previous,
-            rewrite: dto.rewrite,
-            tone: dto.tone,
-            language: dto.language,
-        });
+        const { instructions, state } = marketingDraftPrompt(
+            shopName,
+            {
+                preset,
+                offer: dto.offer,
+                previous: dto.previous,
+                rewrite: dto.rewrite,
+                tone: dto.tone,
+                language: dto.language,
+            },
+            await this.profileService.prompt(workspaceId)
+        );
         const written = await this.ai
             .write(instructions, state)
             .catch((err: unknown) => {

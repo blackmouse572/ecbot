@@ -73,6 +73,8 @@ export interface IMarketingPostSuggestSettings {
 export interface IMarketingPostSuggestion {
     reason: string;
     text: string;
+    /** The content pillar it was written for; null when the shop has none. */
+    pillar?: string | null;
 }
 
 /** What the bot read to write this week's Gợi ý. */
@@ -82,4 +84,9 @@ export interface IMarketingPostSuggestContext {
     offers: { name: string; text: string }[];
     questions: string[];
     shoppingDays: string[];
+    /** The shop's content profile block; '' when it has none. */
+    profile: string;
+    /** Trụ cột nội dung names, and the one furthest under its target. */
+    pillars: string[];
+    missingPillar: string | null;
 }

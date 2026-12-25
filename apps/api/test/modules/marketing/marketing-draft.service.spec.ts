@@ -37,10 +37,12 @@ function makeService(
             }
         ),
     };
+    const profileService = { prompt: jest.fn(async () => '') };
     return {
         service: new MarketingDraftService(
             ai as any,
             audience as any,
+            profileService as any,
             meter as any
         ),
         ai,

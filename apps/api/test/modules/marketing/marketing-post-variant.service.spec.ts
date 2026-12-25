@@ -9,7 +9,8 @@ const USAGE = { promptTokens: 200, completionTokens: 80, totalTokens: 280 };
 
 function makeService(
     write: (instructions: string) => string,
-    budget: { allowed: boolean; reason?: string } = { allowed: true }
+    budget: { allowed: boolean; reason?: string } = { allowed: true },
+    profile = ''
 ) {
     const ai = {
         write: jest.fn(async (instructions: string) => ({
@@ -23,7 +24,11 @@ function makeService(
         record: jest.fn(async () => undefined),
     };
     return {
-        service: new MarketingPostVariantService(ai as any, meter as any),
+        service: new MarketingPostVariantService(
+            ai as any,
+            { prompt: jest.fn(async () => profile) } as any,
+            meter as any
+        ),
         ai,
         meter,
     };
@@ -100,5 +105,21 @@ describe('MarketingPostVariantService', () => {
             service.write('ws1', 'Lumi', { text: 'a', platforms: [P.FACEBOOK] })
         ).rejects.toBeInstanceOf(UnprocessableEntityException);
         expect(ai.write).not.toHaveBeenCalled();
+    });
+
+    it("writes in the shop's voice from the content profile", async () => {
+        const { service, ai } = makeService(
+            () => 'Bản Facebook',
+            { allowed: true },
+            'Hồ sơ nội dung của shop:\nTuyệt đối không dùng các từ: quý khách.'
+        );
+        await service.write('ws1', 'Lumi', {
+            text: 'Hộp quà Tết',
+            platforms: [P.FACEBOOK],
+        });
+        const [instructions] = ai.write.mock.calls[0] as unknown as [string];
+        expect(instructions).toContain(
+            'Tuyệt đối không dùng các từ: quý khách.'
+        );
     });
 });

@@ -47,12 +47,17 @@ import {
 import { MarketingPostRepository } from '../repository/repositories/marketing-post.repository';
 import { MarketingSettingsRepository } from '../repository/repositories/marketing-settings.repository';
 import {
+    missingPillar,
     parseSuggestions,
     suggestPrompt,
     suggestSlots,
     upcomingShoppingDays,
 } from '../utils/marketing-post-suggest.util';
+import { ENUM_MARKETING_PROFILE_SOURCE } from '../enums/marketing-profile.enum';
+import { marketingProfilePrompt } from '../utils/marketing-profile.util';
 import { MarketingPostService } from './marketing-post.service';
+import { MarketingProfileService } from './marketing-profile.service';
+import { MARKETING_PROFILE_PILLAR_DAYS } from '../constants/marketing-profile.constant';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -68,6 +73,7 @@ export class MarketingPostSuggestService {
         private readonly settingsRepository: MarketingSettingsRepository,
         private readonly postRepository: MarketingPostRepository,
         private readonly postService: MarketingPostService,
+        private readonly profileService: MarketingProfileService,
         private readonly accountRepository: AccountRepository,
         private readonly ai: AiDecisionService,
         private readonly cloudTasksClient: CloudTasksQueueClient,
@@ -196,7 +202,7 @@ export class MarketingPostSuggestService {
         };
         if (!budget.allowed) return 0;
 
-        const ctx = await this.context(
+        const { ctx, neverMention } = await this.context(
             workspaceId,
             saved.workspace.name,
             settings.sources,
@@ -216,7 +222,9 @@ export class MarketingPostSuggestService {
             ctx,
             slots.length,
             settings.sources,
-            settings.avoid,
+            // Không nhắc đến now lives in the profile (its block says it); the
+            // old setting stays in force until the shop fills that one in.
+            neverMention ? null : settings.avoid,
             maxText
         );
         if (!state) return 0;
@@ -243,7 +251,8 @@ export class MarketingPostSuggestService {
         const suggestions = parseSuggestions(
             written.text,
             slots.length,
-            maxText
+            maxText,
+            ctx.pillars
         );
         if (!suggestions.length) {
             this.logger.warn(`no post suggestions parsed for ${workspaceId}`);
@@ -266,41 +275,59 @@ export class MarketingPostSuggestService {
         shopName: string,
         sources: SRC[],
         now: Date
-    ): Promise<IMarketingPostSuggestContext> {
+    ): Promise<{
+        ctx: IMarketingPostSuggestContext;
+        neverMention: string | null;
+    }> {
         const on = (s: SRC) => sources.includes(s);
-        const [knowledge, offers, questions] = await Promise.all([
-            on(SRC.KNOWLEDGE)
-                ? this.postRepository.suggestKnowledge(
-                      workspaceId,
-                      MARKETING_POST_SUGGEST_KNOWLEDGE_ITEMS,
-                      MARKETING_POST_SUGGEST_SNIPPET
-                  )
-                : [],
-            on(SRC.OFFERS)
-                ? this.postRepository.suggestOffers(
-                      workspaceId,
-                      new Date(now.getTime() - 30 * DAY_MS),
-                      MARKETING_POST_SUGGEST_OFFERS,
-                      MARKETING_POST_SUGGEST_SNIPPET
-                  )
-                : [],
-            on(SRC.QUESTIONS)
-                ? this.postRepository.suggestQuestions(
-                      workspaceId,
-                      new Date(now.getTime() - 7 * DAY_MS),
-                      MARKETING_POST_SUGGEST_QUESTIONS
-                  )
-                : [],
-        ]);
-        return {
+        const [profile, posts, knowledge, offers, questions] =
+            await Promise.all([
+                this.profileService.read(workspaceId),
+                this.postRepository.countByPillar(
+                    workspaceId,
+                    new Date(
+                        now.getTime() - MARKETING_PROFILE_PILLAR_DAYS * DAY_MS
+                    )
+                ),
+                on(SRC.KNOWLEDGE)
+                    ? this.postRepository.suggestKnowledge(
+                          workspaceId,
+                          MARKETING_POST_SUGGEST_KNOWLEDGE_ITEMS,
+                          MARKETING_POST_SUGGEST_SNIPPET
+                      )
+                    : [],
+                on(SRC.OFFERS)
+                    ? this.postRepository.suggestOffers(
+                          workspaceId,
+                          new Date(now.getTime() - 30 * DAY_MS),
+                          MARKETING_POST_SUGGEST_OFFERS,
+                          MARKETING_POST_SUGGEST_SNIPPET
+                      )
+                    : [],
+                on(SRC.QUESTIONS)
+                    ? this.postRepository.suggestQuestions(
+                          workspaceId,
+                          new Date(now.getTime() - 7 * DAY_MS),
+                          MARKETING_POST_SUGGEST_QUESTIONS
+                      )
+                    : [],
+            ]);
+        const pillars = profile.pillars.filter(
+            p => p.source !== ENUM_MARKETING_PROFILE_SOURCE.AI
+        );
+        const ctx: IMarketingPostSuggestContext = {
             shopName,
             knowledge,
             offers,
             questions,
             shoppingDays: on(SRC.HOLIDAYS)
-                ? upcomingShoppingDays(now, this.timeZone())
+                ? upcomingShoppingDays(now, this.timeZone(), profile.shopDates)
                 : [],
+            profile: marketingProfilePrompt(profile),
+            pillars: pillars.map(p => p.name),
+            missingPillar: missingPillar(pillars, posts),
         };
+        return { ctx, neverMention: profile.facts?.neverMention || null };
     }
 
     /**
