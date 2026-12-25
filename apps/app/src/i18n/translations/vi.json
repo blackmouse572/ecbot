@@ -4666,7 +4666,7 @@
       "health": {
         "sent": "Tin đã gửi",
         "orders": "Đơn sau tin",
-        "replied": "Khách trả lời",
+        "replied": "Lượt trả lời",
         "posts": "Bài đã đăng"
       },
       "nudges": {
@@ -4681,7 +4681,7 @@
       "hero": {
         "eyebrow": "Tiếp thị · {{date}}",
         "title_other": "Tuần này làm {{count}} việc là đủ",
-        "results": "Tin gửi {{days}} ngày qua có <b>{{replied}} khách</b> trả lời và mang về <b>{{orders}} đơn</b>.",
+        "results": "Tin gửi {{days}} ngày qua có <b>{{replied}} lượt trả lời</b> và mang về <b>{{orders}} đơn</b>.",
         "noSends": "Chưa gửi tin nào trong {{days}} ngày qua.",
         "done": "Tuần này xong rồi"
       },

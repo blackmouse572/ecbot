@@ -1,3 +1,4 @@
+import userEvent from "@testing-library/user-event";
 import { TooltipProvider } from "@medusajs/ui";
 import {
   fireEvent,
@@ -137,7 +138,7 @@ describe("MarketingOverview", () => {
       screen.getByRole("heading", { name: "Tuần này làm 3 việc là đủ" }),
     ).toBeTruthy();
     expect(screen.getByTestId("overview-summary")).toHaveTextContent(
-      "Tin gửi 7 ngày qua có 120 khách trả lời và mang về 94 đơn.",
+      "Tin gửi 7 ngày qua có 120 lượt trả lời và mang về 94 đơn.",
     );
   });
 
@@ -154,7 +155,7 @@ describe("MarketingOverview", () => {
     expect(review.getByText("Duyệt 2 bài AI viết sẵn")).toBeTruthy();
     expect(
       review.getByRole("link", { name: "Xem 2 bài" }).getAttribute("href"),
-    ).toBe("/posts?tab=SUGGESTED");
+    ).toBe("/posts?view=list&tab=SUGGESTED");
     expect(
       next.getByRole("link", { name: "Nhắc kèm ưu đãi" }).getAttribute("href"),
     ).toBe("/send/ASKED_PRICE");
@@ -206,11 +207,27 @@ describe("MarketingOverview", () => {
     expect(screen.queryByTestId("overview-job")).toBeNull();
   });
 
-  it("keeps Tạo chiến dịch and Cài đặt gửi tin out of sight, in ⋯", () => {
+  it("keeps Tạo chiến dịch and Cài đặt gửi tin out of sight, in ⋯", async () => {
     renderPage();
 
     expect(screen.queryByRole("link", { name: "Tạo chiến dịch" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Cài đặt gửi tin" })).toBeNull();
+
+    const more = screen
+      .getAllByRole("button")
+      .find((b) => b.getAttribute("aria-haspopup") === "menu");
+    await userEvent.setup().click(more!);
+
+    expect(
+      (
+        await screen.findByRole("menuitem", { name: "Tạo chiến dịch" })
+      ).getAttribute("href"),
+    ).toBe("/custom");
+    expect(
+      screen
+        .getByRole("menuitem", { name: "Cài đặt gửi tin" })
+        .getAttribute("href"),
+    ).toBe("/settings");
   });
 
   it("lists the customers by stage, each row opening them, with its change", () => {
@@ -241,7 +258,7 @@ describe("MarketingOverview", () => {
     expect(results.getAllByText("1.963")).toHaveLength(2);
     expect(results.getByText("1.722")).toBeTruthy();
     expect(results.getByText("+241")).toBeTruthy();
-    expect(results.getByText("Khách trả lời")).toBeTruthy();
+    expect(results.getByText("Lượt trả lời")).toBeTruthy();
     expect(results.getByText("-35")).toBeTruthy();
     expect(results.getByText("Bài đã đăng")).toBeTruthy();
     expect(
