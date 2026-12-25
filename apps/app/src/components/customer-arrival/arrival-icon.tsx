@@ -9,12 +9,18 @@ type Props = {
   photoUrl?: string;
 };
 
-/** The kind's icon in its tag colour, or the ad's picture, in an icon box. */
+/** The kind's icon on its tag colour, or the ad's picture, in an icon box. */
 export const ArrivalIcon: FC<Props> = ({ kind, photoUrl }) => {
-  const { icon: Icon, className } = ARRIVAL_KIND_STYLE[kind];
+  const { icon: Icon, className, box } = ARRIVAL_KIND_STYLE[kind];
 
   return (
-    <IconAvatar size="large" className="overflow-hidden">
+    <IconAvatar
+      size="large"
+      className={clx(
+        "bg-ui-bg-base overflow-hidden p-1 [&>div]:size-full",
+        !photoUrl && box,
+      )}
+    >
       {photoUrl ? (
         <img
           src={photoUrl}

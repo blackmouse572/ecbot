@@ -27,10 +27,11 @@ describe("ArrivalChatCard", () => {
 
     expect(screen.getByText(/^Tapped your ad · /)).toBeInTheDocument();
     expect(screen.getByText("Hộp quà Tết 2027")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /View the ad/ })).toHaveAttribute(
-      "href",
-      "https://fb.me/ad",
-    );
+    // The whole card is the link.
+    const link = screen.getByRole("link");
+    expect(link).toHaveAttribute("href", "https://fb.me/ad");
+    expect(link).toHaveAttribute("title", "View the ad");
+    expect(link).toHaveTextContent("Hộp quà Tết 2027");
   });
 
   it("names the page and the site the visitor came from", () => {
