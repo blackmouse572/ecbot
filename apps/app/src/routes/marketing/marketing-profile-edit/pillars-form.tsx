@@ -41,8 +41,9 @@ export const PillarsForm: FC<Props> = ({ profile }) => {
 
   const handleSubmit = form.handleSubmit((data) =>
     save({
-      pillars: data.pillars.map((pillar, index) => {
-        const saved = profile.pillars[index];
+      // Rows shift when one is deleted, so match the saved pillar by name.
+      pillars: data.pillars.map((pillar) => {
+        const saved = profile.pillars.find((p) => p.name === pillar.name);
         const same =
           saved?.name === pillar.name && saved.target === pillar.target;
         return { ...pillar, source: same ? pillar.source : "USER" };

@@ -10,6 +10,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const update = vi.hoisted(() => vi.fn());
+const suggestSettings = vi.hoisted(() => ({ avoid: "giá sỉ" }));
 const profile = vi.hoisted(() => ({
   messages: [{ text: "Đồ handmade", source: "AI" }],
   pillars: [
@@ -35,9 +36,28 @@ vi.mock("@/hooks/api/marketing-profile", () => ({
 
 vi.mock("@/hooks/api/marketing-posts", () => ({
   useMarketingPostSuggestSettings: () => ({
-    settings: { avoid: "giá sỉ" },
+    settings: suggestSettings,
   }),
   useMarketingPosts: () => ({ posts: [] }),
+}));
+
+vi.mock("@/components/common/tiptap-editor", () => ({
+  TipTapEditor: ({
+    value,
+    onChange,
+    className: _className,
+    ...rest
+  }: {
+    value: string;
+    onChange: (value: string) => void;
+    className?: string;
+  }) => (
+    <textarea
+      {...rest}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    />
+  ),
 }));
 
 vi.mock("@/components/modals", () => {
@@ -84,6 +104,13 @@ describe("MarketingProfileEdit", () => {
 
   beforeEach(() => {
     update.mockReset().mockResolvedValue({});
+    suggestSettings.avoid = "giá sỉ";
+    profile.facts = null;
+    (profile as { shopDates: unknown[] }).shopDates = [];
+    profile.pillars = [
+      { name: "Sản phẩm", target: 60, posts: 3, source: "USER" },
+      { name: "Mẹo dùng", target: 40, posts: 1, source: "USER" },
+    ];
   });
 
   it("marks a rewritten message as the shop's own and drops empty lines", async () => {
@@ -113,6 +140,60 @@ describe("MarketingProfileEdit", () => {
       await screen.findByText("Tổng các trụ cột phải đúng 100%."),
     ).toBeTruthy();
     expect(update).not.toHaveBeenCalled();
+  });
+
+  it("keeps the line breaks of the old Cài đặt gợi ý text", async () => {
+    suggestSettings.avoid = "giá sỉ\ncam kết trị khỏi mụn";
+    open("/profile/facts");
+
+    fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith({
+        facts: expect.objectContaining({
+          neverMention: "giá sỉ\ncam kết trị khỏi mụn",
+        }),
+      }),
+    );
+  });
+
+  it("keeps Không nhắc đến empty once the shop has cleared it", async () => {
+    (profile as { facts: unknown }).facts = {
+      hotline: null,
+      link: null,
+      address: null,
+      neverMention: null,
+    };
+    open("/profile/facts");
+
+    fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith({
+        facts: expect.objectContaining({ neverMention: null }),
+      }),
+    );
+  });
+
+  it("keeps an AI pillar's tag after an earlier pillar is deleted", async () => {
+    (profile as { pillars: unknown[] }).pillars = [
+      { name: "Hậu trường", target: 0, posts: 0, source: "USER" },
+      { name: "Sản phẩm", target: 60, posts: 3, source: "AI" },
+      { name: "Mẹo dùng", target: 40, posts: 1, source: "USER" },
+    ];
+    open("/profile/pillars");
+
+    fireEvent.click(screen.getAllByRole("button", { name: /Xóa/ })[0]);
+    fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith({
+        pillars: [
+          expect.objectContaining({ name: "Sản phẩm", source: "AI" }),
+          expect.objectContaining({ name: "Mẹo dùng", source: "USER" }),
+        ],
+      }),
+    );
   });
 
   it("fills Không nhắc đến from the old Cài đặt gợi ý text", async () => {
@@ -178,6 +259,25 @@ describe("MarketingProfileEdit", () => {
     await waitFor(() =>
       expect(update).toHaveBeenCalledWith({
         shopDates: [{ name: "Sinh nhật Lumi", month: 1, day: 8, year: null }],
+      }),
+    );
+  });
+
+  it("saves at the 20-date cap without adding a blank row", async () => {
+    (profile as { shopDates: unknown[] }).shopDates = Array.from(
+      { length: 20 },
+      (_, i) => ({ name: `Dịp ${i + 1}`, month: 1, day: i + 1, year: null }),
+    );
+    open("/profile/dates");
+
+    expect(screen.getAllByLabelText("Tên dịp")).toHaveLength(20);
+    fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
+
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith({
+        shopDates: expect.arrayContaining([
+          expect.objectContaining({ name: "Dịp 20" }),
+        ]),
       }),
     );
   });

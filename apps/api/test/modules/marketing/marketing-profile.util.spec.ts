@@ -62,6 +62,17 @@ describe('marketingProfilePrompt', () => {
                     ],
                     source: SRC.USER,
                 },
+                {
+                    name: 'Shop đoán',
+                    url: null,
+                    promise: null,
+                    audience: null,
+                    price: null,
+                    delivery: null,
+                    readAt: null,
+                    gaps: [{ label: GAP.WIN, text: 'Giao nhanh hơn' }],
+                    source: SRC.AI,
+                },
             ],
             shopDates: [],
         });
@@ -77,6 +88,7 @@ describe('marketingProfilePrompt', () => {
         expect(text).toContain('Không được nhắc đến: giá shop khác.');
         expect(text).toContain('- Nướng tại chỗ mỗi sáng');
         expect(text).not.toContain('Bán cà phê');
+        expect(text).not.toContain('Giao nhanh hơn');
         expect(text).not.toContain('Tiệm Mộc');
         expect(text).not.toContain('—');
     });

@@ -76,7 +76,7 @@ export const OverviewJobRow: FC<Props> = ({ job, index }) => {
       : t("marketing.overview.jobs.reviewHint");
     action = (
       <Button size="small" variant={variant} asChild>
-        <Link to="posts?tab=SUGGESTED">
+        <Link to="posts?view=list&tab=SUGGESTED">
           {t("marketing.overview.jobs.reviewAction", { count: job.count })}
         </Link>
       </Button>

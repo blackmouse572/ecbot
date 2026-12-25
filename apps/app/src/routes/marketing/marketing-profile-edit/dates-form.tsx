@@ -32,8 +32,11 @@ export const DatesForm: FC<Props> = ({ profile }) => {
           date: `${d.year ?? thisYear}-${pad(d.month)}-${pad(d.day)}`,
           yearly: !d.year,
         })),
-        // Opened from "Thêm dịp của shop": a blank row is ready to fill.
-        { name: "", date: format(new Date(), "yyyy-MM-dd"), yearly: true },
+        // Opened from "Thêm dịp của shop": a blank row is ready to fill,
+        // unless the list is already full.
+        ...(profile.shopDates.length < MARKETING_PROFILE_LIMITS.shopDates
+          ? [{ name: "", date: format(new Date(), "yyyy-MM-dd"), yearly: true }]
+          : []),
       ],
     },
   });
