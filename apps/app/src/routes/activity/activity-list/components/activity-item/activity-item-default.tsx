@@ -1,4 +1,5 @@
 import { getAvatarFallback } from "@/components/utils/avatar-fallback";
+import { useGetSkill } from "@/hooks/api/skills";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
 import type { ActivityListResponseDto } from "@repo/client";
@@ -24,7 +25,32 @@ export interface Props {
   /** The list already shows the day above, so show the time only. */
   timeOnly?: boolean;
 }
-export function ActivityItemDefault({ item, timeOnly }: Props) {
+export function ActivityItemDefault(props: Props) {
+  const metadata = (props.item.metadata as A) || {};
+  // Older skill on and off rows stored ids only.
+  return props.item.subject === "SKILL" &&
+    metadata.skillId &&
+    !metadata.name ? (
+    <UnnamedSkillItem {...props} />
+  ) : (
+    <ActivityRow {...props} />
+  );
+}
+
+/** Fills in the skill's name. A deleted skill stays unnamed. */
+function UnnamedSkillItem({ item, timeOnly }: Props) {
+  const { workspaceSlug } = useWorkspaceParams();
+  const metadata = (item.metadata as A) || {};
+  const { skill } = useGetSkill(workspaceSlug!, metadata.skillId, {
+    retry: false,
+  });
+  const named = skill
+    ? { ...item, metadata: { ...metadata, id: skill.id, name: skill.name } }
+    : item;
+  return <ActivityRow item={named as typeof item} timeOnly={timeOnly} />;
+}
+
+function ActivityRow({ item, timeOnly }: Props) {
   const { workspaceSlug } = useWorkspaceParams();
   const { t } = useTranslation();
 
@@ -136,6 +162,17 @@ export function ActivityItemDefault({ item, timeOnly }: Props) {
     if (metadata.kind === "tag_remove") return "activities.customerTag.remove";
     if (metadata.kind === "tag_delete") return "activities.customerTag.delete";
 
+    if (
+      item.subject === "SKILL" &&
+      (item.action === "chatbot_skill_enable" ||
+        item.action === "chatbot_skill_disable")
+    ) {
+      const state =
+        item.action === "chatbot_skill_enable" ? "enable" : "disable";
+      if (!metadata.name) return `activities.skill.${state}Unnamed`;
+      if (metadata.chatbotName) return `activities.skill.${state}For`;
+    }
+
     const bySubject =
       ACTIVITY_SUBJECT_MESSAGE_MAP[`${item.subject}:${item.action}`];
     const byAction = ACTIVITY_MESSAGE_MAP[item.action];
@@ -183,6 +220,7 @@ export function ActivityItemDefault({ item, timeOnly }: Props) {
             values={{
               name: getDisplayName(),
               tag: (item.metadata as A)?.tagName,
+              agent: (item.metadata as A)?.chatbotName,
             }}
             components={getComponents()}
           />
