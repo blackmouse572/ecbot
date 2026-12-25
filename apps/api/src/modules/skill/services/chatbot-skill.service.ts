@@ -2,12 +2,11 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { IPaginationOrder } from 'src/common/pagination/interfaces/pagination.interface';
-import { ChatbotEntity } from 'src/modules/chatbot/repository/entities/chatbot.entity';
+import { ChatbotRepository } from 'src/modules/chatbot/repository/repositories/chatbot.repository';
 import { AttachSkillRequestDto } from 'src/modules/skill/dtos/request/attach-skill.request.dto';
 import { ChatbotSkillAdminListResponseDto } from 'src/modules/skill/dtos/response/chatbot-skill.admin-list.response.dto';
 import { ChatbotSkillListResponseDto } from 'src/modules/skill/dtos/response/chatbot-skill.list.response.dto';
 import { ChatbotSkillEntity } from 'src/modules/skill/repository/entities/chatbot-skill.entity';
-import { SkillEntity } from 'src/modules/skill/repository/entities/skill.entity';
 import { ChatbotSkillRepository } from 'src/modules/skill/repository/repositories/chatbot-skill.repository';
 import { SkillRepository } from 'src/modules/skill/repository/repositories/skill.repository';
 import { ChatbotCacheService } from 'src/modules/ai-cache/services/chatbot-cache.service';
@@ -28,7 +27,8 @@ export class ChatbotSkillService {
         private readonly em: EntityManager,
         private readonly chatbotCacheService: ChatbotCacheService,
         private readonly chatbotToolRepo: ChatbotToolRepository,
-        private readonly toolRepo: ToolRepository
+        private readonly toolRepo: ToolRepository,
+        private readonly chatbotRepo: ChatbotRepository
     ) {}
 
     async attach(
@@ -42,6 +42,13 @@ export class ChatbotSkillService {
         const skill = await this.skillRepo.findOneOwned(skillId, workspaceId);
         if (!skill) throw new NotFoundException('skill.get.error.notFound');
 
+        const chatbot = await this.chatbotRepo.findOne({
+            id: chatbotId,
+            workspace: workspaceId,
+            deletedAt: null,
+        });
+        if (!chatbot) throw new NotFoundException('chatbot.error.notFound');
+
         const existing = await this.chatbotSkillRepo.findOneByChatbotAndSkill(
             chatbotId,
             skillId,
@@ -54,8 +61,8 @@ export class ChatbotSkillService {
             return existing;
         }
         const row = this.chatbotSkillRepo.create({
-            chatbot: this.em.getReference(ChatbotEntity, chatbotId),
-            skill: this.em.getReference(SkillEntity, skillId),
+            chatbot,
+            skill,
             enabled: dto.enabled ?? true,
         });
         await this.em.persistAndFlush(row);
@@ -88,7 +95,7 @@ export class ChatbotSkillService {
         workspaceId: string,
         chatbotId: string,
         skillId: string
-    ): Promise<void> {
+    ): Promise<ChatbotSkillEntity> {
         const row = await this.chatbotSkillRepo.findOneByChatbotAndSkill(
             chatbotId,
             skillId,
@@ -97,6 +104,7 @@ export class ChatbotSkillService {
         if (!row) throw new NotFoundException('skill.attach.error.notAttached');
         await this.em.removeAndFlush(row);
         await this.chatbotCacheService.invalidate(chatbotId);
+        return row;
     }
 
     async listByChatbot(

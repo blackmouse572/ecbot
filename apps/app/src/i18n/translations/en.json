@@ -1338,8 +1338,12 @@
       "create": "created skill <link/>",
       "update": "updated skill <link/>",
       "delete": "deleted skill {{name}}",
-      "enable": "enabled skill {{name}} for an agent",
-      "disable": "disabled skill {{name}} for an agent"
+      "enable": "enabled skill <link/> for an agent",
+      "disable": "disabled skill <link/> for an agent",
+      "enableFor": "enabled skill <link/> for agent {{agent}}",
+      "disableFor": "disabled skill <link/> for agent {{agent}}",
+      "enableUnnamed": "enabled a skill for an agent",
+      "disableUnnamed": "disabled a skill for an agent"
     },
     "knowledgeBase": {
       "create": "added <link/> to knowledge",
