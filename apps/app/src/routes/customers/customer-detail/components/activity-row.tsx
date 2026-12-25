@@ -13,7 +13,6 @@ import {
   ChatBubble,
   CheckCircle,
   ExclamationCircle,
-  Link as LinkIcon,
   PauseSolid,
   ShoppingBag,
   UserMini,
@@ -37,7 +36,6 @@ const EVENT_LOOK: Record<
   CONSENT_ASKED: { tone: "blue", icon: <BellAlert /> },
   HOSTILE: { tone: "red", icon: <ExclamationCircle /> },
   REACTION: { tone: "red", icon: <PauseSolid /> },
-  SOURCE: { tone: "grey", icon: <LinkIcon /> },
   FOLLOW: { tone: "blue", icon: <UserMini /> },
 };
 

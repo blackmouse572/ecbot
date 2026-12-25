@@ -37,5 +37,4 @@ export const MARKETING_REASON_CODES = [
   "customer_merge",
   "hostile",
   "order_confirmed",
-  "tracked_link",
 ] as const;

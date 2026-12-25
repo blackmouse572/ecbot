@@ -54,13 +54,6 @@ export function Widget() {
     }
   }, []);
 
-  // Set by widget.js when the visitor came through a tracked link.
-  const source = useMemo(
-    () =>
-      new URLSearchParams(window.location.search).get("ecb_src") ?? undefined,
-    [],
-  );
-
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["widget-meta", key],
     queryFn: async () => {
@@ -113,10 +106,9 @@ export function Widget() {
         visitorId,
         parentOrigin,
         () => turnstileTokenRef.current,
-        source,
         visit,
       ),
-    [key, visitorId, parentOrigin, source, visit],
+    [key, visitorId, parentOrigin, visit],
   );
 
   // Tell the loader the frame is alive so it can stop showing a spinner.

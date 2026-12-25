@@ -223,12 +223,11 @@ describe("MarketingSection", () => {
     expect(screen.getByRole("button", { name: "View all" })).toBeVisible();
   });
 
-  it("words product group and source events too", () => {
+  it("words product group events too", () => {
     state.events = [
       event({ kind: "REACTION", oldValue: null, newValue: "2026-04-15" }),
       event({ kind: "REACTION", oldValue: "2026-04-15", newValue: null }),
       event({ kind: "INTENT", newValue: "ASKED_PRICE" }),
-      event({ kind: "SOURCE", actor: "RULE" }),
     ];
     renderSection();
 
@@ -239,7 +238,6 @@ describe("MarketingSection", () => {
     expect(
       screen.getByText("Product group interest: Asked price"),
     ).toBeInTheDocument();
-    expect(screen.getByText("Came through a source link")).toBeInTheDocument();
   });
 
   it("words a Zalo OA follow and unfollow", () => {

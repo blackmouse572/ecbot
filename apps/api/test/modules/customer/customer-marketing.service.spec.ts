@@ -53,7 +53,6 @@ function makeHarness(
     };
     const stateRepository = {
         findByCustomer: jest.fn(async (id: string) => states.get(id) ?? null),
-        populateFirstSource: jest.fn(async () => undefined),
     };
     const eventRepository = {
         findWithPaging: jest.fn(),
@@ -63,7 +62,6 @@ function makeHarness(
                     e =>
                         e.customer.id === where.customer &&
                         e.kind === where.kind &&
-                        e.trackedLinkId === where.trackedLinkId &&
                         (e.conversationId ?? null) ===
                             (where.conversationId ?? null)
                 ).length
@@ -404,31 +402,6 @@ describe('CustomerMarketingService', () => {
             );
             // The loser keeps its own row, so an unmerge gets it back.
             expect(states.get('zalo')?.permission).toBe(PERMISSION.STOPPED);
-        });
-
-        it('keeps the earlier first source', async () => {
-            const { service, states, em } = makeHarness();
-            await service.recordInbound({
-                customerId: 'zalo',
-                workspaceId: 'w1',
-            });
-            await service.recordInbound({
-                customerId: 'messenger',
-                workspaceId: 'w1',
-            });
-            Object.assign(states.get('zalo')!, {
-                firstTrackedLink: { id: 'link-early' },
-                firstSourceAt: new Date('2026-01-01'),
-            });
-            Object.assign(states.get('messenger')!, {
-                firstTrackedLink: { id: 'link-late' },
-                firstSourceAt: new Date('2026-02-01'),
-            });
-
-            await service.mergeInto('zalo', 'messenger', 'w1', em);
-            expect(states.get('messenger')?.firstTrackedLink).toEqual({
-                id: 'link-early',
-            });
         });
 
         it('gives the survivor the loser state when it has none', async () => {

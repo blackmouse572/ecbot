@@ -4430,8 +4430,7 @@
       "first_message": "Khách nhắn lần đầu",
       "customer_merge": "Gộp hồ sơ khách",
       "hostile": "Khách khó chịu",
-      "order_confirmed": "Đơn đã xác nhận",
-      "tracked_link": "Khách đến qua link ưu đãi"
+      "order_confirmed": "Đơn đã xác nhận"
     },
     "event": {
       "stageChanged": "Giai đoạn: {{from}} sang {{to}}",
@@ -4444,7 +4443,6 @@
       "reactionSet": "Tạm hoãn một nhóm hàng đến {{date}}",
       "reactionEnded": "Hết tạm hoãn một nhóm hàng",
       "intent": "Quan tâm theo nhóm hàng: {{to}}",
-      "source": "Đến qua link nguồn",
       "followOn": "Quan tâm Zalo OA",
       "followOff": "Bỏ quan tâm Zalo OA"
     },

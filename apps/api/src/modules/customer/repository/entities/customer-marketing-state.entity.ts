@@ -13,7 +13,6 @@ import {
     ENUM_CUSTOMER_MARKETING_PERMISSION,
 } from '../../enums/customer-marketing.enum';
 import { CustomerEntity } from './customer.entity';
-import { TrackedLinkEntity } from './tracked-link.entity';
 
 export const CustomerMarketingStateTableName = 'customer_marketing_states';
 
@@ -26,10 +25,6 @@ export const CustomerMarketingStateTableName = 'customer_marketing_states';
 @Unique({ properties: ['customer'] })
 @Index({ properties: ['workspace', 'stage'] })
 @Index({ properties: ['workspace', 'permission'] })
-@Index({
-    name: 'customer_marketing_states_first_source_index',
-    properties: ['workspace', 'firstTrackedLink'],
-})
 export class CustomerMarketingStateEntity extends DatabaseEntityBase {
     @ManyToOne(() => WorkspaceEntity)
     workspace: WorkspaceEntity;
@@ -70,14 +65,4 @@ export class CustomerMarketingStateEntity extends DatabaseEntityBase {
     // The latest confirmed order, also for "Ngủ đông".
     @Property({ type: 'timestamptz', nullable: true })
     lastOrderAt?: Date | null;
-    // Nguồn đầu tiên: the tracked link (a source, or one of its QR or KOL
-    // codes) the customer first arrived through. Set once.
-    @ManyToOne(() => TrackedLinkEntity, {
-        nullable: true,
-        deleteRule: 'set null',
-    })
-    firstTrackedLink?: TrackedLinkEntity | null;
-
-    @Property({ type: 'timestamptz', nullable: true })
-    firstSourceAt?: Date | null;
 }

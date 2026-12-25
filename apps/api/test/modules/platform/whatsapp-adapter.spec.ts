@@ -109,7 +109,7 @@ describe('WhatsAppPlatformAdapter.parse', () => {
         });
     });
 
-    it('finds the tracked link code in the prefilled text', () => {
+    it('finds the link code in the prefilled text', () => {
         const [e] = makeAdapter().parse(
             inbound({
                 type: 'text',
