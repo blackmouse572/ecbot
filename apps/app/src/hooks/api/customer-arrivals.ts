@@ -2,12 +2,20 @@ import { queryKeysFactory } from "@/libs/query-factory";
 import {
   customerArrivalWorkspaceControllerListForConversationV1,
   customerArrivalWorkspaceControllerListForCustomerV1,
+  customerArrivalWorkspaceControllerReportV1,
   type CustomerArrivalGetResponseDto,
+  type CustomerArrivalReportResponseDto,
+  type CustomerArrivalReportRowResponseDto,
 } from "@repo/client";
+import type { AnalyticsRange } from "./workspace-analytics";
 import { useQuery } from "@tanstack/react-query";
 import { useWorkspace } from "./workspace";
 
-export type { CustomerArrivalGetResponseDto };
+export type {
+  CustomerArrivalGetResponseDto,
+  CustomerArrivalReportResponseDto,
+  CustomerArrivalReportRowResponseDto,
+};
 
 export const customerArrivalQueryKeys = queryKeysFactory("customer-arrivals");
 
@@ -51,4 +59,27 @@ export const useConversationArrivals = (
   });
 
   return { ...rest, arrivals: data ?? [] };
+};
+
+/** Khách đến từ: new customers by kind against the range before, and each
+ *  ad, page, post or code with its counts. */
+export const useCustomerArrivalReport = (
+  range: AnalyticsRange,
+  enabled = true,
+) => {
+  const { workspace } = useWorkspace();
+  const slug = workspace?.slug;
+
+  const { data, ...rest } = useQuery({
+    queryKey: customerArrivalQueryKeys.list({ report: range }),
+    enabled: !!slug && enabled,
+    queryFn: () =>
+      customerArrivalWorkspaceControllerReportV1({
+        path: { workspace: slug! },
+        query: { range },
+        throwOnError: true,
+      }).then((res) => res.data.data),
+  });
+
+  return { ...rest, report: data };
 };

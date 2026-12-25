@@ -1,3 +1,4 @@
+import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
 import { ApiProperty } from '@nestjs/swagger';
 import { Expose, Type } from 'class-transformer';
 import { ENUM_CUSTOMER_ARRIVAL_KIND } from '../../enums/customer-arrival.enum';
@@ -56,6 +57,22 @@ export class CustomerArrivalReportRowResponseDto {
     @Expose()
     @ApiProperty({ description: 'Lần cuối: the newest arrival.' })
     lastAt: Date;
+
+    @Expose()
+    @ApiProperty({
+        enum: ENUM_ACCOUNT_TYPE,
+        isArray: true,
+        description: 'Kênh: the channels its arrivals came in on.',
+    })
+    platforms: ENUM_ACCOUNT_TYPE[];
+
+    @Expose()
+    @ApiProperty({
+        type: Number,
+        isArray: true,
+        description: 'New customers per day of the range, oldest first.',
+    })
+    trend: number[];
 }
 
 export class CustomerArrivalReportResponseDto {

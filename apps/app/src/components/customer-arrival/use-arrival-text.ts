@@ -14,7 +14,12 @@ export const useArrivalText = () => {
   const { t } = useTranslation();
 
   return useCallback(
-    (arrival: CustomerArrivalGetResponseDto) => {
+    (
+      arrival: Pick<
+        CustomerArrivalGetResponseDto,
+        "kind" | "key" | "label" | "detail"
+      >,
+    ) => {
       const { kind, label, detail } = arrival;
       const page = `${detail.host ?? ""}${detail.page ?? ""}`;
       const from =

@@ -3363,7 +3363,9 @@
       "lastMessage": "Lần nhắn cuối",
       "phone": "Số điện thoại",
       "conversations": "Hội thoại",
-      "conversationCount_other": "{{count}} hội thoại"
+      "conversationCount_other": "{{count}} hội thoại",
+      "arrival": "Đến từ",
+      "arrivalSource": "Đến qua"
     },
     "detail": {
       "open": "Xem hồ sơ khách",
@@ -5465,6 +5467,44 @@
       "loadFailed": "Không tải được nơi khách đến từ."
     },
     "more_one": "Đến thêm {{count}} lần",
-    "more_other": "Đến thêm {{count}} lần"
+    "more_other": "Đến thêm {{count}} lần",
+    "report": {
+      "navTitle": "Khách đến từ",
+      "eyebrow": "{{days}} ngày qua, từ {{date}}",
+      "title_other": "{{value}} khách mới",
+      "titleTop": "{{value}} khách mới, {{top}} {{from}}",
+      "titleNone": "Chưa có khách mới",
+      "from": {
+        "AD": "từ quảng cáo",
+        "WEBSITE": "từ website",
+        "POST": "từ bài đăng",
+        "STORY": "từ story",
+        "LINK": "qua link có mã",
+        "DIRECT": "nhắn thẳng"
+      },
+      "topSource": "<b>{{title}}</b> mang nhiều khách nhất: {{customers}} khách, <b>{{bought}} đã mua</b>.",
+      "empty": "Khi khách nhắn tới từ quảng cáo, website, bài đăng hay link có mã, Ecbot ghi lại ở đây.",
+      "noRecordsTitle": "Chưa có nguồn nào trong khoảng này",
+      "kinds": "Lọc theo loại",
+      "columns": {
+        "source": "Nguồn",
+        "platforms": "Kênh",
+        "newCustomers": "Khách mới",
+        "conversations": "Hội thoại",
+        "purchased": "Đã mua",
+        "lastAt": "Lần cuối"
+      },
+      "cardNew": "{{value}} khách mới",
+      "cardBought": "{{value}} đã mua"
+    },
+    "overview": {
+      "subtitle": "Khách mới trong {{days}} ngày qua, so với {{days}} ngày trước",
+      "all": "Xem tất cả",
+      "newCustomers_other": "khách mới",
+      "top": "Mang khách nhiều nhất",
+      "newShort": "khách mới",
+      "boughtShort": "đã mua",
+      "loadFailed": "Không tải được nơi khách đến từ."
+    }
   }
 }

@@ -60,6 +60,10 @@ const mockTagAssignmentService = {
     tagIdsByCustomer: jest.fn(async () => new Map()),
 };
 
+const mockArrivalService = {
+    customerListFilter: jest.fn(),
+};
+
 const mockPaginationService = {
     totalPage: jest.fn((total: number, limit: number) =>
         Math.ceil(total / limit)
@@ -74,7 +78,8 @@ function buildController(): CustomerWorkspaceController {
         mockPaginationService as any,
         mockErasureService as any,
         mockMarketingService as any,
-        mockTagAssignmentService as any
+        mockTagAssignmentService as any,
+        mockArrivalService as any
     );
 }
 
@@ -313,6 +318,85 @@ describe('CustomerWorkspaceController', () => {
                 'ws-1',
                 find
             );
+        });
+
+        it('filters on Đến từ: the kinds asked, or one source from Khách đến từ', async () => {
+            const labelFind = { $and: [{ id: { $in: ['label'] } }] };
+            const arrivalFind = { id: { $in: ['arrivals'] } };
+            mockMarketingService.customerListFilter.mockReturnValue(labelFind);
+            mockArrivalService.customerListFilter.mockReturnValue(arrivalFind);
+            mockCustomerService.findByWorkspace.mockResolvedValue([]);
+            mockCustomerService.countByWorkspace.mockResolvedValue(0);
+            mockCustomerService.summarizeConversations.mockResolvedValue(
+                new Map()
+            );
+            mockCustomerService.mapList.mockReturnValue([]);
+            const paging = {
+                _search: {},
+                _limit: 20,
+                _offset: 0,
+                _order: {},
+            } as any;
+
+            await controller.list(
+                { id: 'ws-1' } as any,
+                paging,
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+                { arrival: { $in: ['AD', 'WEBSITE'] } }
+            );
+            expect(
+                mockArrivalService.customerListFilter
+            ).toHaveBeenLastCalledWith('ws-1', {
+                kinds: ['AD', 'WEBSITE'],
+                source: undefined,
+            });
+            expect(mockCustomerService.countByWorkspace).toHaveBeenCalledWith(
+                'ws-1',
+                { $and: [labelFind, arrivalFind] }
+            );
+
+            // The key keeps any colon after the kind.
+            await controller.list(
+                { id: 'ws-1' } as any,
+                paging,
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+                { arrivalSource: 'WEBSITE:shop.vn/a:b' }
+            );
+            expect(
+                mockArrivalService.customerListFilter
+            ).toHaveBeenLastCalledWith('ws-1', {
+                kinds: undefined,
+                source: { kind: 'WEBSITE', key: 'shop.vn/a:b' },
+            });
+        });
+
+        it.each([
+            ['an unknown kind', 'SHOPEE:abc'],
+            ['no key', 'AD:'],
+            ['a repeated source', ['AD:1', 'AD:2']],
+        ])('rejects a Đến từ source with %s', async (_case, value) => {
+            await expect(
+                controller.list(
+                    { id: 'ws-1' } as any,
+                    { _search: {}, _limit: 20, _offset: 0, _order: {} } as any,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    undefined,
+                    { arrivalSource: value }
+                )
+            ).rejects.toBeInstanceOf(BadRequestException);
         });
 
         it('does not filter on tags when none are asked', async () => {
