@@ -913,7 +913,7 @@ export type WidgetSendMessageRequestDto = {
      */
     parentOrigin?: string;
     /**
-     * The tracked link code (ecb_src) the visitor arrived with. An unknown or malformed code is ignored.
+     * Ignored. Older widget.js versions send the ecb_src code here.
      */
     source?: string;
     /**
