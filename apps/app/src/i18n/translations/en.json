@@ -649,7 +649,7 @@
         "title": "Customer messages land here",
         "body": "Every chat from a connected channel shows up in Conversations. Read what the agent replied and step in yourself when needed.",
         "customer": "Is the birthday cake available?",
-        "agent": "Yes, it's 250,000đ each!"
+        "agent": "Yes, it's $12 each!"
       },
       "knowledge": {
         "title": "Teach the agent about your shop",
@@ -1248,8 +1248,8 @@
         "lostSecret": "Lost it?",
         "noAgent": "No reply comes back until an agent is linked.",
         "linkAgent": "Link an agent",
-        "sampleMessage": "Do you deliver to Da Nang?",
-        "sampleReply": "Yes, we deliver to Da Nang in 2 days."
+        "sampleMessage": "Do you deliver to Riverside?",
+        "sampleReply": "Yes, we deliver to Riverside in 2 days."
       },
       "rotate": {
         "action": "Rotate secret",
@@ -3155,7 +3155,7 @@
             "hostile": "Customer is upset",
             "hostileHint": "No offers, and the bot won't ask again. Only you can turn it off, not the bot.",
             "reason": "Reason",
-            "reasonPlaceholder": "The customer called and will buy after Tết",
+            "reasonPlaceholder": "The customer called and will buy after the holidays",
             "reasonHint": "Required. It shows under the label and in the timeline.",
             "reasonRequired": "Enter a reason for the change.",
             "save": "Save labels",
@@ -4181,7 +4181,7 @@
       "title": "Create a tracked link",
       "description": "Every customer who opens this link or scans its QR code is recorded with this source, so you know which flyer, post or ad brings orders.",
       "name": "Source name",
-      "namePlaceholder": "Flyer in the Tết gift box",
+      "namePlaceholder": "Flyer in the holiday gift box",
       "nameHint": "Only you and your team see this name.",
       "channel": "Customers will chat on",
       "channelHint": "Only connected channels that can open a chat from a link (not Threads or API).",
@@ -4196,7 +4196,7 @@
         "targetUrl": "Enter the full page address, starting with https://"
       },
       "greeting": "First greeting",
-      "greetingPlaceholder": "Hi, thanks for buying the Lumi Tết gift box. Here is 10% off your next order.",
+      "greetingPlaceholder": "Hi, thanks for buying the Lumi holiday gift box. Here is 10% off your next order.",
       "greetingHint": "The agent sends this when the customer opens the link, then chats as usual.",
       "tags": "Tag the customer",
       "tagsPlaceholder": "Add tags",
@@ -4254,7 +4254,7 @@
     },
     "child": {
       "kolName": "KOL name",
-      "kolPlaceholder": "Linh Đan",
+      "kolPlaceholder": "Ella Brooks",
       "kolDescription": "Each KOL gets their own link. Customers who come through it are recorded under that KOL's name.",
       "qrName": "Where it goes",
       "qrPlaceholder": "Standee at the counter",
@@ -5236,7 +5236,7 @@
         "addButton": "Add button",
         "removeButton": "Remove button",
         "preview": "Preview",
-        "previewName": "Ngọc Anh",
+        "previewName": "Emma",
         "previewProduct": "Vitamin C serum",
         "zaloLabel": "Zalo OA",
         "zalo": "Buttons don't show. Link buttons become links under the message; reply buttons can't be sent."
@@ -5253,7 +5253,7 @@
       "editTitle": "Edit post",
       "description": "Write it once and Ecbot posts it to the Pages and accounts you pick. Each channel can have its own version.",
       "text": "Post",
-      "textPlaceholder": "Tet gift box, 3 items, 15% off when you pre-order...",
+      "textPlaceholder": "Holiday gift box, 3 items, 15% off when you pre-order...",
       "textHint": "Channels post plain text, without bold or italics.",
       "images": {
         "label": "Photos",
@@ -5345,7 +5345,7 @@
         "KNOWLEDGE": "Products and photos in your knowledge",
         "OFFERS": "Offers running in Marketing",
         "QUESTIONS": "What customers asked most this week",
-        "HOLIDAYS": "Holidays and sale days (12/12, Tet, 8/3)"
+        "HOLIDAYS": "Holidays and sale days (12/12, Lunar New Year, 8/3)"
       },
       "avoid": "The bot must not mention",
       "avoidPlaceholder": "For example: wholesale prices, competitor names",
