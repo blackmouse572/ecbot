@@ -1,3 +1,4 @@
+import { TipTapEditor } from "@/components/common/tiptap-editor";
 import { RouteDrawer } from "@/components/modals";
 import { KeyboundForm } from "@/components/utils/keybound-form";
 import type { MarketingProfileGetResponseDto } from "@/hooks/api/marketing-profile";
@@ -22,16 +23,18 @@ export const FactsForm: FC<Props> = ({ profile }) => {
   const { t } = useTranslation();
   const { workspaceSlug } = useWorkspaceParams();
   const { save, isPending } = useSaveProfile();
-  // Không nhắc đến used to live in Cài đặt gợi ý; its old text fills in.
+  // Không nhắc đến used to live in Cài đặt gợi ý; its old text fills in
+  // until these facts are first saved, so clearing it sticks.
   const { settings } = useMarketingPostSuggestSettings(workspaceSlug);
   const facts = profile.facts;
+  const legacyAvoid = facts ? "" : (settings?.avoid ?? "");
   const form = useForm<ProfileFactsFormData>({
     resolver: zodResolver(profileFactsSchema),
     values: {
       hotline: facts?.hotline ?? "",
       link: facts?.link ?? "",
       address: facts?.address ?? "",
-      neverMention: facts?.neverMention ?? settings?.avoid ?? "",
+      neverMention: facts?.neverMention ?? legacyAvoid,
     },
     resetOptions: { keepDirtyValues: true },
   });
@@ -73,13 +76,24 @@ export const FactsForm: FC<Props> = ({ profile }) => {
                     </Form.Hint>
                   )}
                   <Form.Control>
-                    <Input
-                      {...field}
-                      type={name === "link" ? "url" : "text"}
-                      placeholder={t(
-                        `marketing.profile.facts.${name}Placeholder`,
-                      )}
-                    />
+                    {name === "neverMention" ? (
+                      <TipTapEditor
+                        value={field.value}
+                        onChange={field.onChange}
+                        placeholder={t(
+                          "marketing.profile.facts.neverMentionPlaceholder",
+                        )}
+                        className="w-full"
+                      />
+                    ) : (
+                      <Input
+                        {...field}
+                        type={name === "link" ? "url" : "text"}
+                        placeholder={t(
+                          `marketing.profile.facts.${name}Placeholder`,
+                        )}
+                      />
+                    )}
                   </Form.Control>
                   <Form.ErrorMessage />
                 </Form.Item>

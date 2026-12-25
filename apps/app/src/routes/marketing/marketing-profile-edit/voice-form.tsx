@@ -1,5 +1,5 @@
 import { RouteDrawer } from "@/components/modals";
-import { NoteTextarea } from "@/components/common/note-textarea";
+import { TipTapEditor } from "@/components/common/tiptap-editor";
 import { KeyboundForm } from "@/components/utils/keybound-form";
 import type { MarketingProfileGetResponseDto } from "@/hooks/api/marketing-profile";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -257,12 +257,13 @@ export const VoiceForm: FC<Props> = ({ profile }) => {
                       {t(`marketing.profile.voice.${name}`)}
                     </Form.Label>
                     <Form.Control>
-                      <NoteTextarea
-                        {...field}
-                        rows={2}
+                      <TipTapEditor
+                        value={field.value}
+                        onChange={field.onChange}
                         placeholder={t(
                           `marketing.profile.voice.${name}Placeholder`,
                         )}
+                        className="w-full"
                       />
                     </Form.Control>
                     <Form.ErrorMessage />

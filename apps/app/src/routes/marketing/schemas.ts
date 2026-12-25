@@ -366,7 +366,8 @@ export const profileFactsSchema = zod.object({
   hotline: optionalText(PL.name),
   link: optionalText(PL.url),
   address: optionalText(PL.line),
-  neverMention: optionalText(PL.line),
+  // As long as the old Cài đặt gợi ý text it replaces.
+  neverMention: optionalText(PL.sentence),
 });
 export type ProfileFactsFormData = zod.infer<typeof profileFactsSchema>;
 
