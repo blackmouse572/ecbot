@@ -14,7 +14,6 @@ import { MarketingSettingsClientController } from '../../../src/modules/marketin
 import { MarketingSavedAudienceClientController } from '../../../src/modules/marketing/controllers/marketing-saved-audience.client.controller';
 import { CustomerMarketingBackfillWorkspaceController } from '../../../src/modules/customer/controllers/customer-marketing-backfill.workspace.controller';
 import { AnalyticsWorkspaceController } from '../../../src/modules/analytics/controllers/analytics.workspace.controller';
-import { TrackedLinkWorkspaceController } from '../../../src/modules/customer/controllers/tracked-link.workspace.controller';
 
 // The global setup swaps these decorators for no-ops; record what each route
 // asks for instead, under the key the real decorators use.
@@ -100,20 +99,14 @@ describe('workspace route subjects', () => {
         }
     });
 
-    // Sales picks or adds product groups on orders and filters customers by
-    // source, so those stay open to them; changing either is marketing work.
+    // Sales picks or adds product groups on orders, so those stay open to
+    // them; changing them is marketing work.
     it.each([
         [
             'product groups',
             ws(ProductGroupWorkspaceController),
             ENUM_POLICY_SUBJECT.ORDER,
             ['read', 'create'],
-        ],
-        [
-            'customer sources',
-            ws(TrackedLinkWorkspaceController),
-            ENUM_POLICY_SUBJECT.CUSTOMER,
-            ['read'],
         ],
     ])(
         '%s use %s for %j, MARKETING for the rest',

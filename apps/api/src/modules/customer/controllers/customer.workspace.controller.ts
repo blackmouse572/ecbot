@@ -130,8 +130,6 @@ export class CustomerWorkspaceController {
         permission?: Record<string, any>,
         @PaginationQueryFilterInBoolean('dormant', [true, false])
         dormant?: Record<string, any>,
-        @PaginationQueryFilterEqual('source', { raw: true })
-        source?: Record<string, any>,
         @PaginationQueryFilterEqual('tag', { raw: true })
         tag?: Record<string, any>,
         @PaginationQueryFilterInEnum(
@@ -144,12 +142,7 @@ export class CustomerWorkspaceController {
         arrivalSource?: Record<string, any>
     ): Promise<IResponsePaging<CustomerGetResponseDto>> {
         const labelFind = this.marketingService.customerListFilter(
-            customerMarketingListFilterFromQuery(
-                stage,
-                permission,
-                dormant,
-                source
-            )
+            customerMarketingListFilterFromQuery(stage, permission, dormant)
         );
         const tagIds = customerTagIdsFromQuery(tag);
         const arrivalFilter = customerArrivalListFilterFromQuery(

@@ -47,15 +47,16 @@ describe("MarketingNewBadge", () => {
     expect(screen.getByText("New")).toBeInTheDocument();
   });
 
-  it.each(["/lumi/marketing", "/lumi/marketing/posts", "/lumi/sources"])(
-    "goes for good once %s is opened",
-    (path) => {
-      renderAt(path).unmount();
-      renderAt("/lumi/dashboard");
+  it.each([
+    "/lumi/marketing",
+    "/lumi/marketing/posts",
+    "/lumi/marketing/arrivals",
+  ])("goes for good once %s is opened", (path) => {
+    renderAt(path).unmount();
+    renderAt("/lumi/dashboard");
 
-      expect(screen.queryByText("New")).toBeNull();
-    },
-  );
+    expect(screen.queryByText("New")).toBeNull();
+  });
 
   it("goes 14 days after it first showed, opened or not", () => {
     localStorage.setItem(
