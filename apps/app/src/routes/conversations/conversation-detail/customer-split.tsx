@@ -14,10 +14,15 @@ import {
   type ReactNode,
 } from "react";
 
+import { useElementWidth } from "@/hooks/use-element-width";
 import {
   CUSTOMER_PANEL_DEFAULT_SIZE,
   CUSTOMER_PANEL_SLIDE_MS,
 } from "../constants";
+import {
+  CUSTOMER_PANEL_MAX_SIZE,
+  customerPanelMinSize,
+} from "./customer-panel-size";
 
 type Props = {
   open: boolean;
@@ -47,6 +52,11 @@ export const CustomerSplit: FC<Props> = ({
   const [sliding, setSliding] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
   const splitRef = useRef<HTMLDivElement>(null);
+  // Below 280px its cards and rows overflow, so the floor follows the width
+  // the two panels share (the split minus the 8px gap between them).
+  const splitWidth = useElementWidth(splitRef);
+  const minSize = customerPanelMinSize(Math.max(0, splitWidth - 8));
+  const openSize = Math.max(CUSTOMER_PANEL_DEFAULT_SIZE, minSize);
   const openWidthRef = useRef(0);
   // The first paint takes the remembered state without a slide.
   const [ready, setReady] = useState(false);
@@ -64,16 +74,14 @@ export const CustomerSplit: FC<Props> = ({
     } else if (open && !openWidthRef.current && splitRef.current) {
       // Never measured open: aim for the width it opens to.
       openWidthRef.current =
-        (splitRef.current.getBoundingClientRect().width *
-          CUSTOMER_PANEL_DEFAULT_SIZE) /
-        100;
+        (splitRef.current.getBoundingClientRect().width * openSize) / 100;
     }
     setSliding(true);
-    if (open) handle.expand(CUSTOMER_PANEL_DEFAULT_SIZE);
+    if (open) handle.expand(openSize);
     else handle.collapse();
     const timer = setTimeout(() => setSliding(false), CUSTOMER_PANEL_SLIDE_MS);
     return () => clearTimeout(timer);
-  }, [open]);
+  }, [open, openSize]);
 
   // Sliding is a flex-grow transition: off while dragging, so the gap follows
   // the pointer.
@@ -95,7 +103,7 @@ export const CustomerSplit: FC<Props> = ({
         <ResizablePanel
           id="thread"
           order={1}
-          defaultSize={open ? 100 - CUSTOMER_PANEL_DEFAULT_SIZE : 100}
+          defaultSize={open ? 100 - openSize : 100}
           minSize={45}
           className={clx(slide)}
         >
@@ -114,9 +122,9 @@ export const CustomerSplit: FC<Props> = ({
           id="customer"
           order={2}
           ref={panelRef}
-          defaultSize={open ? CUSTOMER_PANEL_DEFAULT_SIZE : 0}
-          minSize={20}
-          maxSize={45}
+          defaultSize={open ? openSize : 0}
+          minSize={minSize}
+          maxSize={CUSTOMER_PANEL_MAX_SIZE}
           collapsible
           collapsedSize={0}
           // Dragged below its smallest size: it folds, and the choice is kept.
