@@ -3,6 +3,7 @@ import { DatabaseEntityBase } from 'src/common/database/bases/database.entity';
 import { WorkspaceEntity } from 'src/modules/workspace/repository/entities/workspace.entity';
 import {
     IMarketingProfileCompetitor,
+    IMarketingProfileDraft,
     IMarketingProfileFacts,
     IMarketingProfileMessage,
     IMarketingProfilePillar,
@@ -41,4 +42,8 @@ export class MarketingProfileEntity extends DatabaseEntityBase {
 
     @Property({ type: 'jsonb', default: '[]' })
     shopDates: IMarketingProfileShopDate[] = [];
+
+    /** The last AI soạn hồ sơ run; null until a shop starts one. */
+    @Property({ type: 'jsonb', nullable: true })
+    draft?: IMarketingProfileDraft | null;
 }

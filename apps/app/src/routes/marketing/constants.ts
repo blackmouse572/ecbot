@@ -473,3 +473,7 @@ export const OVERVIEW_JOBS_MAX = 3;
 
 /** A date with no post this close gets a job on Tổng quan. */
 export const OVERVIEW_OCCASION_DAYS = 14;
+
+/** AI soạn hồ sơ: the last finished run the shop closed the card for. */
+export const MARKETING_PROFILE_DRAFT_SEEN_KEY =
+  "ecbot:marketing-profile-draft-seen";

@@ -412,3 +412,41 @@ export const profileDatesSchema = zod.object({
     .max(PL.shopDates),
 });
 export type ProfileDatesFormData = zod.infer<typeof profileDatesSchema>;
+
+/** "lumi.vn" reads as "https://lumi.vn"; blank stays blank. */
+const withScheme = (value: string) => {
+  const url = value.trim();
+  return !url || /^https?:\/\//i.test(url) ? url : `https://${url}`;
+};
+
+const isUrl = (value: string) => {
+  try {
+    return /^https?:$/.test(new URL(value).protocol) && value.includes(".");
+  } catch {
+    return false;
+  }
+};
+
+/** AI soạn hồ sơ: the shop's page and up to five competitors' pages. */
+export const profileDraftSchema = zod.object({
+  website: zod
+    .string()
+    .max(PL.url)
+    .transform(withScheme)
+    .refine((v) => !v || isUrl(v), {
+      error: () => t("marketing.profile.draft.errors.url"),
+    }),
+  competitors: zod
+    .array(zod.string().transform(withScheme))
+    .max(PL.competitors, {
+      error: () =>
+        t("marketing.profile.draft.errors.competitors", {
+          count: PL.competitors,
+        }),
+    })
+    .refine((list) => list.every(isUrl), {
+      error: () => t("marketing.profile.draft.errors.url"),
+    }),
+});
+export type ProfileDraftFormInput = zod.input<typeof profileDraftSchema>;
+export type ProfileDraftFormData = zod.output<typeof profileDraftSchema>;

@@ -5491,6 +5491,33 @@
         "errors": {
           "date": "Chọn ngày cho dịp này."
         }
+      },
+      "draft": {
+        "title": "Để AI soạn hồ sơ nội dung",
+        "hint": "AI soạn sẵn thông điệp, trụ cột bài đăng, từ nên dùng và đối thủ. Bạn sửa được từng mục.",
+        "website": "Trang web hoặc trang Facebook của shop",
+        "competitors": "Trang của đối thủ",
+        "competitorsHint": "Tối đa 5 trang. Bấm Enter sau mỗi link.",
+        "competitorsPlaceholder": "Dán link trang đối thủ",
+        "reads": "AI cũng đọc Kiến thức, agent, tin khách nhắn 30 ngày qua, ưu đãi đã gửi và bài đã đăng của shop.",
+        "start": "Soạn hồ sơ",
+        "time": "Khoảng 1 phút. Bạn có thể rời trang, xong sẽ có thông báo.",
+        "running": "AI đang soạn hồ sơ",
+        "runningHint": "Đang đọc trang web và dữ liệu của shop. Xong sẽ có thông báo, bạn có thể rời trang.",
+        "failed": "AI chưa soạn được hồ sơ. Thử lại sau ít phút.",
+        "retry": "Thử lại",
+        "filled": {
+          "messages": "Thông điệp: {{count}}",
+          "pillars": "Trụ cột: {{count}}",
+          "voice": "Từ nên dùng và tránh: {{count}}",
+          "competitors": "Đối thủ: {{count}}"
+        },
+        "errors": {
+          "url": "Link chưa đúng. Ví dụ: lumi.vn",
+          "competitors": "Tối đa {{count}} trang đối thủ."
+        },
+        "done_one": "Hồ sơ nháp đã xong: {{count}} mục AI đoán, bạn nên xem lại",
+        "done_other": "Hồ sơ nháp đã xong: {{count}} mục AI đoán, bạn nên xem lại"
       }
     },
     "occasions": {

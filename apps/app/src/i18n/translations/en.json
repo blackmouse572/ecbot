@@ -5516,6 +5516,33 @@
         "errors": {
           "date": "Pick a date."
         }
+      },
+      "draft": {
+        "title": "Let the AI draft your content profile",
+        "hint": "The AI drafts your messages, post pillars, words to use and competitors. You can edit each one.",
+        "website": "Your shop's website or Facebook page",
+        "competitors": "Competitors' pages",
+        "competitorsHint": "Up to 5 pages. Press Enter after each link.",
+        "competitorsPlaceholder": "Paste a competitor's link",
+        "reads": "The AI also reads your Knowledge, agent, customer messages from the last 30 days, offers sent and posts published.",
+        "start": "Draft profile",
+        "time": "About a minute. You can leave the page; you'll get a notification when it's done.",
+        "running": "The AI is drafting your profile",
+        "runningHint": "Reading your website and shop data. You'll get a notification when it's done, so feel free to leave.",
+        "done_one": "Draft done: {{count}} item the AI guessed, worth a look",
+        "done_other": "Draft done: {{count}} items the AI guessed, worth a look",
+        "failed": "The AI couldn't draft your profile. Try again in a few minutes.",
+        "retry": "Try again",
+        "filled": {
+          "messages": "Messages: {{count}}",
+          "pillars": "Pillars: {{count}}",
+          "voice": "Words to use and avoid: {{count}}",
+          "competitors": "Competitors: {{count}}"
+        },
+        "errors": {
+          "url": "That link doesn't look right. For example: lumi.vn",
+          "competitors": "Up to {{count}} competitor pages."
+        }
       }
     },
     "occasions": {

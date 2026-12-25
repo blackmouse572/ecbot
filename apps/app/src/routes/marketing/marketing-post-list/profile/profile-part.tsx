@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import type { PostPart } from "../../types";
 import { CompetitorsPart } from "./competitors-part";
 import { MessagesPart } from "./messages-part";
+import { ProfileDraft } from "./profile-draft";
 import { VoicePart } from "./voice-part";
 
 type Props = { part: Exclude<PostPart, "calendar"> };
@@ -23,7 +24,16 @@ export const ProfilePart: FC<Props> = ({ part }) => {
   if (isLoading || !profile) {
     return <FormSkeleton label={t("general.loading")} />;
   }
-  if (part === "messages") return <MessagesPart profile={profile} />;
-  if (part === "voice") return <VoicePart profile={profile} />;
-  return <CompetitorsPart profile={profile} />;
+  const Part =
+    part === "messages"
+      ? MessagesPart
+      : part === "voice"
+        ? VoicePart
+        : CompetitorsPart;
+  return (
+    <>
+      <ProfileDraft profile={profile} />
+      <Part profile={profile} />
+    </>
+  );
 };

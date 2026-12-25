@@ -37,7 +37,10 @@ const profile = vi.hoisted(() => ({
     },
   ],
   shopDates: [],
+  draft: null as unknown,
 }));
+
+const start = vi.hoisted(() => vi.fn());
 
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "lumi" }),
@@ -45,6 +48,7 @@ vi.mock("@/hooks/use-workspace-params", () => ({
 
 vi.mock("@/hooks/api/marketing-profile", () => ({
   useMarketingProfile: () => ({ profile, isLoading: false, isError: false }),
+  useStartProfileDraft: () => ({ mutateAsync: start, isPending: false }),
 }));
 
 import { ProfilePart } from "./profile-part";

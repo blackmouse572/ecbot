@@ -19,18 +19,21 @@ import {
     WorkspacePolicyAbilityProtected,
 } from '@app/modules/workspace/decorators/workspace.decorator';
 import { WorkspaceEntity } from '@app/modules/workspace/repository/entities/workspace.entity';
-import { Body, Controller, Get, Patch } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Response } from 'src/common/response/decorators/response.decorator';
 import { IResponse } from 'src/common/response/interfaces/response.interface';
 import {
+    MarketingProfileDraftDoc,
     MarketingProfileGetDoc,
     MarketingProfileOccasionsDoc,
     MarketingProfileUpdateDoc,
 } from '../docs/marketing-profile.doc';
+import { MarketingProfileDraftRequestDto } from '../dtos/request/marketing-profile.draft.request.dto';
 import { MarketingProfileUpdateRequestDto } from '../dtos/request/marketing-profile.update.request.dto';
 import { MarketingOccasionResponseDto } from '../dtos/response/marketing-occasion.response.dto';
 import { MarketingProfileGetResponseDto } from '../dtos/response/marketing-profile.get.response.dto';
+import { MarketingProfileDraftService } from '../services/marketing-profile-draft.service';
 import { MarketingProfileService } from '../services/marketing-profile.service';
 
 @ApiTags('modules.workspace.marketingProfile')
@@ -39,6 +42,7 @@ import { MarketingProfileService } from '../services/marketing-profile.service';
 export class MarketingProfileWorkspaceController {
     constructor(
         private readonly profileService: MarketingProfileService,
+        private readonly draftService: MarketingProfileDraftService,
         private readonly activityService: ActivityService
     ) {}
 
@@ -96,5 +100,25 @@ export class MarketingProfileWorkspaceController {
         @WorkspacePayload() workspace: WorkspaceEntity
     ): Promise<IResponse<MarketingOccasionResponseDto[]>> {
         return { data: await this.profileService.occasions(workspace.id) };
+    }
+
+    @MarketingProfileDraftDoc()
+    @Response('marketingProfile.draft')
+    @WorkspacePolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.MARKETING,
+        action: [ENUM_POLICY_ACTION.UPDATE],
+    })
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Post('/draft')
+    async draft(
+        @WorkspacePayload() workspace: WorkspaceEntity,
+        @AuthJwtPayload('user', UserParsePipe) user: UserEntity,
+        @Body() body: MarketingProfileDraftRequestDto
+    ): Promise<IResponse<MarketingProfileGetResponseDto>> {
+        return {
+            data: await this.draftService.start(workspace, user.id, body),
+        };
     }
 }

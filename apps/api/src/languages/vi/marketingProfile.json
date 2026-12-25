@@ -1,5 +1,20 @@
 {
     "get": "Đã tải hồ sơ nội dung.",
     "update": "Đã lưu hồ sơ nội dung.",
-    "occasions": "Đã tải các dịp sắp tới."
+    "occasions": "Đã tải các dịp sắp tới.",
+    "draft": "AI đang soạn hồ sơ nội dung. Bạn có thể rời trang, xong sẽ có thông báo.",
+    "error": {
+        "draftRunning": "AI đang soạn hồ sơ rồi. Đợi lần này xong rồi thử lại."
+    },
+    "notification": {
+        "draftDone": {
+            "title": "Hồ sơ nội dung đã soạn xong",
+            "message": "AI đã điền các mục còn trống. Mục AI đoán có nhãn riêng, bạn xem và sửa nếu cần."
+        },
+        "draftFailed": {
+            "title": "AI chưa soạn được hồ sơ nội dung",
+            "message": "Có lỗi khi AI đọc dữ liệu của shop. Thử lại sau ít phút."
+        },
+        "actionText": "Xem hồ sơ"
+    }
 }

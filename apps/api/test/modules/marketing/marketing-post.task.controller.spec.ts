@@ -9,11 +9,13 @@ const ID = '7c1e2b4a-1d2f-4c3b-9a8e-0f1e2d3c4b5a';
 function setup() {
     const publish = { publish: jest.fn() };
     const suggest = { suggest: jest.fn() };
+    const draft = { run: jest.fn() };
     const controller = new MarketingPostTaskController(
         publish as any,
-        suggest as any
+        suggest as any,
+        draft as any
     );
-    return { publish, suggest, controller };
+    return { publish, suggest, draft, controller };
 }
 
 const errors = (body: object) =>
@@ -36,7 +38,16 @@ describe('MarketingPostTaskController', () => {
         expect(suggest.suggest).not.toHaveBeenCalled();
     });
 
+    it('a profile draft task drafts its workspace profile', async () => {
+        const { publish, suggest, draft, controller } = setup();
+        await controller.handle({ jobName: P.PROFILE_DRAFT, workspaceId: ID });
+        expect(draft.run).toHaveBeenCalledWith(ID);
+        expect(suggest.suggest).not.toHaveBeenCalled();
+        expect(publish.publish).not.toHaveBeenCalled();
+    });
+
     it('each task needs its own id', () => {
+        expect(errors({ jobName: P.PROFILE_DRAFT })).toEqual(['workspaceId']);
         expect(errors({ jobName: P.PUBLISH, postId: ID })).toEqual([]);
         expect(errors({ jobName: P.SUGGEST, workspaceId: ID })).toEqual([]);
         expect(errors({ jobName: P.PUBLISH, workspaceId: ID })).toEqual([
