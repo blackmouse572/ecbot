@@ -64,15 +64,16 @@ describe("nav abilities", () => {
     expect(abilityOf(core(), to)).toEqual({ action: "read", subject });
   });
 
-  it.each(["/lumi/marketing", "/lumi/marketing/sends", "/lumi/sources"])(
-    "%s needs read MARKETING",
-    (to) => {
-      expect(abilityOf(marketing(), to)).toEqual({
-        action: "read",
-        subject: "MARKETING",
-      });
-    },
-  );
+  it.each([
+    "/lumi/marketing",
+    "/lumi/marketing/sends",
+    "/lumi/marketing/arrivals",
+  ])("%s needs read MARKETING", (to) => {
+    expect(abilityOf(marketing(), to)).toEqual({
+      action: "read",
+      subject: "MARKETING",
+    });
+  });
 
   it("Sales reaches conversations, follow-ups, orders and customers", () => {
     const sales = readOnly("CONVERSATION", "CUSTOMER", "ORDER", "CHATBOT");

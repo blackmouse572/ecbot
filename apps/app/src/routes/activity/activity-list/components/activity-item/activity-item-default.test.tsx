@@ -10,6 +10,11 @@ vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "kunmart" }),
 }));
 
+const getSkill = vi.fn();
+vi.mock("@/hooks/api/skills", () => ({
+  useGetSkill: (...args: unknown[]) => getSkill(...args),
+}));
+
 import { ActivityItemDefault } from "./activity-item-default";
 
 const activity = (
@@ -50,6 +55,70 @@ describe("ActivityItemDefault", () => {
     await i18n.changeLanguage("vi");
     expect(renderItem(item)).toContain("Bạn\u00a0đã tạo workspace Kunmart");
     await i18n.changeLanguage("en");
+  });
+
+  it("names the skill and agent when a skill is turned on or off", async () => {
+    const metadata = {
+      id: "s1",
+      name: "Booking",
+      skillId: "s1",
+      chatbotId: "c1",
+      chatbotName: "Moc",
+    };
+    const { container } = render(
+      <MemoryRouter>
+        <ActivityItemDefault
+          item={activity("SKILL", "chatbot_skill_enable", metadata)}
+        />
+      </MemoryRouter>,
+    );
+    expect(container.textContent).toContain(
+      "Lan\u00a0enabled skill Booking for agent Moc",
+    );
+    expect(
+      container.querySelector('a[href="/kunmart/skills/s1"]'),
+    ).not.toBeNull();
+
+    await i18n.changeLanguage("vi");
+    expect(
+      renderItem(activity("SKILL", "chatbot_skill_disable", metadata)),
+    ).toContain("Lan\u00a0đã tắt quy trình Booking cho agent Moc");
+    await i18n.changeLanguage("en");
+    expect(getSkill).not.toHaveBeenCalled();
+  });
+
+  // Older on and off rows stored ids only.
+  it("looks up the skill name for an older on or off row", () => {
+    getSkill.mockReturnValue({ skill: { id: "s1", name: "Booking" } });
+    const { container } = render(
+      <MemoryRouter>
+        <ActivityItemDefault
+          item={activity("SKILL", "chatbot_skill_enable", {
+            skillId: "s1",
+            chatbotId: "c1",
+          })}
+        />
+      </MemoryRouter>,
+    );
+    expect(getSkill).toHaveBeenCalledWith("kunmart", "s1", { retry: false });
+    expect(container.textContent).toContain(
+      "Lan\u00a0enabled skill Booking for an agent",
+    );
+    expect(
+      container.querySelector('a[href="/kunmart/skills/s1"]'),
+    ).not.toBeNull();
+  });
+
+  it("says a skill when an older row's skill is gone", () => {
+    getSkill.mockReturnValue({ skill: undefined });
+    expect(
+      renderItem(
+        activity("SKILL", "chatbot_skill_disable", {
+          skillId: "s1",
+          chatbotId: "c1",
+        }),
+      ),
+    ).toContain("Lan\u00a0disabled a skill for an agent");
   });
 
   // 09b: the log uses the sidebar's words, Quy trình and Kiến thức.

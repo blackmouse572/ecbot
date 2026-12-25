@@ -1,6 +1,6 @@
 # ecbot design system: libraries, motion and tokens
 
-ecbot's picks for `apps/app/**` and `packages/ui/**`. They override the generic advice in the upstream craft skills (`emil-design-eng`, `make-interfaces-feel-better`, `find-animation-opportunities`, `improve-animations`, `review-animations`, `pick-ui-library`). Use those skills for the craft (when and why to animate, how fast, what feels right) and this file for which library, token and value to use here. The upstream skills are kept as unedited copies so `npx skills update` can refresh them, which is why ecbot specifics live in this file.
+ecbot's picks for `apps/app/**` and `packages/ui/**`. They override the generic advice in the upstream craft skills (`emil-design-eng`, `make-interfaces-feel-better`, `find-animation-opportunities`, `improve-animations`, `review-animations`, `pick-ui-library`, `transitions-dev`). Use those skills for the craft (when and why to animate, how fast, what feels right) and this file for which library, token and value to use here. The upstream skills are kept as unedited copies so `npx skills update` can refresh them, which is why ecbot specifics live in this file.
 
 ## Libraries
 
@@ -47,6 +47,7 @@ Each of these is a new dependency, so follow `.github/instructions/monorepo.inst
 - Use `motion` only for springs, layout and exit animations, or gesture-driven values. A hover or fade is a CSS transition and doesn't need it.
 - Easing comes from the tokens in `apps/app/src/index.css` `@theme`: `--ease-out` (enter and exit), `--ease-in-out` (movement on screen), `--ease-drawer` (drawers and sheets). Tailwind exposes them as `ease-out`, `ease-in-out` and `ease-drawer`. Don't hardcode a cubic-bezier in a component; if a new curve is really needed, add a token there first so every component shares it. Don't use `ease-in` on UI: it delays the visible start, so the interface feels slow.
 - Durations and springs follow `emil-design-eng` ("How fast should it be?" and "Spring Animations"). Defaults: UI under 300ms, `{ type: "spring", duration: 0.5, bounce: 0.2 }` for gestures, `{ type: "spring", duration: 0.3, bounce: 0 }` for icon swaps.
+- Recipes from `transitions-dev` (transitions.dev): port the keyframes into `apps/app/src/index.css` next to the ones already there (Number subtle change, Skeleton reveal, Texts reveal) and swap the recipe's curves for the easing tokens above. Don't paste a recipe's `:root` block: its `--ease-out` and `--ease-in-out` clash with ours. Keep the recipe's reduced-motion guard.
 - Reduced motion: `useReducedMotion()` or `@media (prefers-reduced-motion: reduce)`. Make it gentler rather than off: keep opacity and color changes, drop movement.
 - Gate hover effects with `@media (hover: hover) and (pointer: fine)` so touch devices don't get stuck hover states.
 

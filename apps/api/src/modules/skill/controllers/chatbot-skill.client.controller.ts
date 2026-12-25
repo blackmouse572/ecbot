@@ -24,6 +24,7 @@ import {
 import { AttachSkillRequestDto } from '../dtos/request/attach-skill.request.dto';
 import { ChatbotSkillListResponseDto } from '../dtos/response/chatbot-skill.list.response.dto';
 import { ChatbotSkillService } from '../services/chatbot-skill.service';
+import { skillLinkActivityMetadata } from '../utils/skill-link-activity.util';
 
 // 3rd-party surface: authenticated by x-api-key (ClientCredential), tenant
 // derived from the credential (no :workspace param). See ADR-0012. Writes
@@ -83,7 +84,7 @@ export class ChatbotSkillClientController {
             {
                 action: ENUM_ACTIVITY_ACTION.CHATBOT_SKILL_ENABLE,
                 subject: ENUM_POLICY_SUBJECT.SKILL,
-                metadata: { chatbotId, skillId },
+                metadata: skillLinkActivityMetadata(row, chatbotId, skillId),
             }
         );
 
@@ -103,14 +104,18 @@ export class ChatbotSkillClientController {
         @Param('chatbotId') chatbotId: string,
         @Param('skillId') skillId: string
     ): Promise<IResponse<DatabaseIdResponseDto>> {
-        await this.chatbotSkillService.detach(workspace.id, chatbotId, skillId);
+        const row = await this.chatbotSkillService.detach(
+            workspace.id,
+            chatbotId,
+            skillId
+        );
         await this.activityService.createByUserWithWorkspace(
             credential.createdBy,
             workspace,
             {
                 action: ENUM_ACTIVITY_ACTION.CHATBOT_SKILL_DISABLE,
                 subject: ENUM_POLICY_SUBJECT.SKILL,
-                metadata: { chatbotId, skillId },
+                metadata: skillLinkActivityMetadata(row, chatbotId, skillId),
             }
         );
 
