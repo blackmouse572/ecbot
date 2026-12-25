@@ -26,6 +26,7 @@ import {
 } from "react-router-dom";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import {
+  MARKETING_POST_PARTS,
   MARKETING_POST_TABS,
   MARKETING_POSTS_PAGE_SIZE,
   MARKETING_POSTS_QUERY_PARAMS,
@@ -38,7 +39,9 @@ import { PostTitleCell } from "./components/post-title-cell";
 import { SuggestionList } from "./components/suggestion-list";
 import { CalendarNav } from "./calendar/calendar-nav";
 import { PostCalendar } from "./calendar/post-calendar";
-import type { PostView } from "../types";
+import type { PostPart, PostView } from "../types";
+import { PostPartTabs } from "./profile/post-part-tabs";
+import { ProfilePart } from "./profile/profile-part";
 import { UpcomingStrip } from "./calendar/upcoming-strip";
 import { useCalendarParams } from "./calendar/use-calendar-params";
 import { calendarDays } from "./calendar/utils";
@@ -57,9 +60,13 @@ const LIST_TABS = (
 const isTab = (tab?: string): tab is MarketingPostTab =>
   !!tab && Object.hasOwn(MARKETING_POST_TABS, tab);
 
+const isPart = (part: string | null): part is PostPart =>
+  MARKETING_POST_PARTS.some((key) => key === part);
+
 /**
  * Bài đăng: a week or month calendar of every post (Tuần, Tháng), or the
- * table of posts with each account's result (Danh sách).
+ * table of posts with each account's result (Danh sách). The other top tabs
+ * (?part=) show what the AI writes from: Thông điệp, Giọng, Đối thủ.
  */
 export const MarketingPostList = () => {
   const { t } = useTranslation();
@@ -76,6 +83,14 @@ export const MarketingPostList = () => {
   const view: PostView =
     phone && calendar.view === "month" ? "week" : calendar.view;
   const tab: MarketingPostTab = isTab(raw.tab) ? raw.tab : "all";
+  const partParam = searchParams.get("part");
+  const part: PostPart = isPart(partParam) ? partParam : "calendar";
+  const selectPart = (next: PostPart) =>
+    setSearchParams((params) => {
+      if (next === "calendar") params.delete("part");
+      else params.set("part", next);
+      return params;
+    });
 
   const { visible } = useUndoableDelete();
   const {
@@ -92,7 +107,7 @@ export const MarketingPostList = () => {
       search: raw.search || undefined,
       status: MARKETING_POST_TABS[tab].join(","),
     },
-    view === "list",
+    part === "calendar" && view === "list",
   );
   const posts = visible(allPosts);
   const { counts } = useMarketingPostCounts(workspaceSlug);
@@ -166,70 +181,73 @@ export const MarketingPostList = () => {
               </Button>
             </div>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            {view === "list" ? (
-              <Tabs value={tab} onValueChange={selectTab}>
-                <Tabs.List>
-                  {LIST_TABS.map((key) => (
-                    <Tabs.Trigger
-                      key={key}
-                      value={key}
-                      className="gap-x-1.5"
-                      onMouseDown={clearIfOpen(key)}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          clearIfOpen(key)(event);
-                        }
-                      }}
-                    >
-                      {t(`marketing.posts.tabs.${key}`)}
-                      <span className="text-ui-fg-muted tabular-nums">
-                        {tabCount(key)}
-                      </span>
-                    </Tabs.Trigger>
-                  ))}
-                </Tabs.List>
-              </Tabs>
-            ) : (
-              <CalendarNav
-                view={view}
-                days={calendarDays(view, calendar.date)}
-                date={calendar.date}
-                onStep={calendar.step}
-                onToday={calendar.today}
-              />
-            )}
-            <div className="flex flex-wrap items-center gap-2">
-              {view !== "list" && waiting > 0 && (
-                <Button
-                  size="small"
-                  variant="secondary"
-                  className="text-ui-tag-purple-text"
-                  asChild
-                >
-                  <Link to={suggestions}>
-                    <IconSparkles className="text-ui-tag-purple-icon size-4" />
-                    {t("marketing.posts.waiting", { count: waiting })}
-                  </Link>
-                </Button>
+          <PostPartTabs part={part} onChange={selectPart} />
+          {part === "calendar" && (
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              {view === "list" ? (
+                <Tabs value={tab} onValueChange={selectTab}>
+                  <Tabs.List>
+                    {LIST_TABS.map((key) => (
+                      <Tabs.Trigger
+                        key={key}
+                        value={key}
+                        className="gap-x-1.5"
+                        onMouseDown={clearIfOpen(key)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            clearIfOpen(key)(event);
+                          }
+                        }}
+                      >
+                        {t(`marketing.posts.tabs.${key}`)}
+                        <span className="text-ui-fg-muted tabular-nums">
+                          {tabCount(key)}
+                        </span>
+                      </Tabs.Trigger>
+                    ))}
+                  </Tabs.List>
+                </Tabs>
+              ) : (
+                <CalendarNav
+                  view={view}
+                  days={calendarDays(view, calendar.date)}
+                  date={calendar.date}
+                  onStep={calendar.step}
+                  onToday={calendar.today}
+                />
               )}
-              <Tabs
-                value={view}
-                // SAFETY: the triggers below are the only values, all PostView.
-                onValueChange={(next) => calendar.setView(next as PostView)}
-              >
-                <Tabs.List>
-                  {views.map((key) => (
-                    <Tabs.Trigger key={key} value={key}>
-                      {t(`marketing.posts.calendar.views.${key}`)}
-                    </Tabs.Trigger>
-                  ))}
-                </Tabs.List>
-              </Tabs>
+              <div className="flex flex-wrap items-center gap-2">
+                {view !== "list" && waiting > 0 && (
+                  <Button
+                    size="small"
+                    variant="secondary"
+                    className="text-ui-tag-purple-text"
+                    asChild
+                  >
+                    <Link to={suggestions}>
+                      <IconSparkles className="text-ui-tag-purple-icon size-4" />
+                      {t("marketing.posts.waiting", { count: waiting })}
+                    </Link>
+                  </Button>
+                )}
+                <Tabs
+                  value={view}
+                  // SAFETY: the triggers below are the only values, all PostView.
+                  onValueChange={(next) => calendar.setView(next as PostView)}
+                >
+                  <Tabs.List>
+                    {views.map((key) => (
+                      <Tabs.Trigger key={key} value={key}>
+                        {t(`marketing.posts.calendar.views.${key}`)}
+                      </Tabs.Trigger>
+                    ))}
+                  </Tabs.List>
+                </Tabs>
+              </div>
             </div>
-          </div>
+          )}
         </div>
-        {view !== "list" ? (
+        {part !== "calendar" ? null : view !== "list" ? (
           <>
             <UpcomingStrip />
             <PostCalendar
@@ -265,6 +283,7 @@ export const MarketingPostList = () => {
           />
         )}
       </Container>
+      {part !== "calendar" && <ProfilePart part={part} />}
       <Outlet />
     </div>
   );

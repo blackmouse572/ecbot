@@ -1,4 +1,3 @@
-import { NoteTextarea } from "@/components/common/note-textarea";
 import { RouteDrawer, useRouteModal } from "@/components/modals";
 import { KeyboundForm } from "@/components/utils/keybound-form";
 import { useAccounts } from "@/hooks/api/accounts";
@@ -51,14 +50,15 @@ export const SuggestSettingsForm: FC<Props> = ({ settings }) => {
       days: settings.days,
       accountIds: settings.accountIds,
       sources: settings.sources,
-      avoid: settings.avoid ?? "",
     },
   });
   const days = useWatch({ control: form.control, name: "days" });
 
   const handleSubmit = form.handleSubmit(async (data) => {
     try {
-      await update.mutateAsync({ ...data, avoid: data.avoid || null });
+      // Không nhắc đến moved to Giọng thương hiệu; the old value rides
+      // along unchanged until the shop sets it there.
+      await update.mutateAsync({ ...data, avoid: settings.avoid ?? null });
       toast.success(t("marketing.suggestSettings.saved"));
       handleSuccess();
     } catch (error) {
@@ -225,27 +225,6 @@ export const SuggestSettingsForm: FC<Props> = ({ settings }) => {
                     </div>
                   ))}
                 </div>
-              </Form.Item>
-            )}
-          />
-          <Form.Field
-            control={form.control}
-            name="avoid"
-            render={({ field }) => (
-              <Form.Item>
-                <Form.Label optional>
-                  {t("marketing.suggestSettings.avoid")}
-                </Form.Label>
-                <Form.Control>
-                  <NoteTextarea
-                    {...field}
-                    rows={3}
-                    placeholder={t(
-                      "marketing.suggestSettings.avoidPlaceholder",
-                    )}
-                  />
-                </Form.Control>
-                <Form.ErrorMessage />
               </Form.Item>
             )}
           />

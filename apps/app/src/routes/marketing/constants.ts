@@ -6,6 +6,8 @@ import type {
   AudienceMatch,
   AudienceOperator,
   JourneyStage,
+  PostPart,
+  ProfileSection,
   StageKey,
 } from "./types";
 
@@ -364,7 +366,6 @@ export const MARKETING_POST_IMAGE_MAX_WIDTH = 1440;
 /** Ngày đăng: 1 Monday (T2) to 7 Sunday (CN). */
 export const MARKETING_POST_WEEKDAYS = [1, 2, 3, 4, 5, 6, 7] as const;
 export const MARKETING_POST_SUGGEST_MAX_PER_WEEK = 7;
-export const MARKETING_POST_SUGGEST_AVOID_MAX = 500;
 export const MARKETING_POST_SUGGEST_SOURCES = [
   "KNOWLEDGE",
   "OFFERS",
@@ -378,4 +379,86 @@ export const MARKETING_POST_PLATFORM_LABEL = {
   INSTAGRAM: "Instagram",
   THREADS: "Threads",
   TELEGRAM: "Telegram",
+} as const;
+
+/** Bài đăng's top tabs, in order; `calendar` is the page with no ?part. */
+export const MARKETING_POST_PARTS: PostPart[] = [
+  "calendar",
+  "messages",
+  "voice",
+  "competitors",
+];
+
+/** The content profile drawers (posts/profile/:section). */
+export const MARKETING_PROFILE_SECTIONS: ProfileSection[] = [
+  "messages",
+  "pillars",
+  "voice",
+  "samples",
+  "facts",
+  "competitor",
+];
+
+/** The API's caps on the content profile (MARKETING_PROFILE_LIMIT). */
+export const MARKETING_PROFILE_LIMITS = {
+  messages: 3,
+  pillars: 6,
+  personality: 2,
+  words: 20,
+  word: 40,
+  samples: 3,
+  competitors: 5,
+  gaps: 6,
+  line: 300,
+  sentence: 500,
+  sample: 2200,
+  name: 80,
+  url: 500,
+} as const;
+
+/** Cách nói choices, the agent profile's ids (`@repo/agent-blueprint`). */
+export const MARKETING_PROFILE_FORMALITY = [
+  "casual",
+  "balanced",
+  "formal",
+] as const;
+export const MARKETING_PROFILE_PERSONALITY = [
+  "warm",
+  "expert",
+  "playful",
+  "premium",
+  "energetic",
+  "calm",
+] as const;
+
+/** Xưng hô pairs offered in Cách nói; the shop can type its own. */
+export const MARKETING_PROFILE_ADDRESS = [
+  { self: "em", customer: "anh chị" },
+  { self: "mình", customer: "bạn" },
+  { self: "shop", customer: "bạn" },
+  { self: "tôi", customer: "quý khách" },
+] as const;
+
+/** Pillar colours, in order, so Mục tiêu and 30 ngày qua line up. */
+export const MARKETING_PILLAR_BAR_CLASS = [
+  "bg-ui-tag-blue-icon",
+  "bg-ui-tag-purple-icon",
+  "bg-ui-tag-orange-icon",
+  "bg-ui-tag-green-icon",
+  "bg-ui-tag-red-icon",
+  "bg-ui-tag-neutral-icon",
+] as const;
+
+/** The source tag on a profile line: who stands behind it. */
+export const MARKETING_PROFILE_SOURCE_COLOR = {
+  USER: "grey",
+  DATA: "green",
+  AI: "orange",
+} as const;
+
+/** A gap's fixed label and its colour. */
+export const MARKETING_PROFILE_GAP_COLOR = {
+  WIN: "green",
+  LEARN: "blue",
+  SKIP: "grey",
 } as const;

@@ -530,6 +530,12 @@ function getRouteMaps(): RouteObject[] {
                             ).MarketingPostSuggestSettings,
                           }),
                         },
+                        {
+                          path: "profile/:section",
+                          ErrorBoundary: ErrorBoundary,
+                          lazy: () =>
+                            import("./marketing/marketing-profile-edit"),
+                        },
                       ],
                     },
                     {

@@ -5342,8 +5342,6 @@
         "QUESTIONS": "What customers asked most this week",
         "HOLIDAYS": "Holidays and sale days (12/12, Lunar New Year, 8/3)"
       },
-      "avoid": "The bot must not mention",
-      "avoidPlaceholder": "For example: wholesale prices, competitor names",
       "saved": "Suggestion settings saved.",
       "error": "Couldn't save. Try again.",
       "errors": {
@@ -5351,6 +5349,162 @@
         "perWeekDays": "Posts a week can't be more than the days you picked.",
         "days": "Pick at least one day.",
         "accounts": "Pick at least one account to get suggestions for."
+      }
+    },
+    "profile": {
+      "parts": {
+        "calendar": "Calendar",
+        "messages": "Messages",
+        "voice": "Brand voice",
+        "competitors": "Competitors"
+      },
+      "intro": {
+        "messages": "What the shop wants customers to remember, and how much each topic should come up in posts.",
+        "voice": "How posts talk to customers: how to address them, words, sample posts and facts that stay exact.",
+        "competitors": "What other shops tell customers, and where your shop can stand out."
+      },
+      "usedBy": "Used when writing:",
+      "writers": {
+        "suggest": "Post suggestions",
+        "compose": "Write post",
+        "send": "Messages to customers"
+      },
+      "source": {
+        "USER": "You added",
+        "DATA": "From your data",
+        "AI": "AI guess"
+      },
+      "edit": "Edit {{title}}",
+      "saved": "Saved. Posts the AI writes from now on follow this.",
+      "error": "Couldn't save. Try again in a few minutes.",
+      "drawer": {
+        "messages": "Key messages",
+        "pillars": "Content pillars",
+        "voice": "Brand voice",
+        "samples": "Sample posts",
+        "facts": "Fixed details",
+        "competitorEdit": "Edit competitor",
+        "description": "Edit part of what the AI uses when writing posts."
+      },
+      "messages": {
+        "title": "Key messages",
+        "empty": "No messages yet. Add 1 to 3 things you want customers to remember about the shop.",
+        "hint": "One thing per line that customers should remember. The AI weaves it into posts instead of copying it word for word.",
+        "line": "Message {{n}}",
+        "placeholder": "For example: Handmade, made to order in 3 days"
+      },
+      "pillars": {
+        "title": "Content pillars",
+        "empty": "No pillars yet. Add the topics posts should rotate through, such as New products, Tips, Behind the scenes.",
+        "hint": "The topics posts rotate through, and how big a share each gets. They must add up to 100%.",
+        "target": "Goal",
+        "posted": "Last 30 days",
+        "noPosts": "No posts were filed under a pillar in the last 30 days.",
+        "share": "{{target}}% goal, {{posted}}% posted",
+        "name": "Pillar name",
+        "namePlaceholder": "For example: Tips",
+        "add": "Add pillar",
+        "total": "Total: {{total}}%",
+        "errors": {
+          "name": "Enter a pillar name.",
+          "total": "Pillars must add up to exactly 100%."
+        }
+      },
+      "voice": {
+        "fromAgent": "Using the voice of agent {{agent}}. Edit it here to give posts their own voice.",
+        "howTitle": "How it sounds",
+        "empty": "No voice yet. Pick how to address customers and how casual to be, so posts sound like the shop.",
+        "address": "Addressing",
+        "addressValue": "Shop says \"{{self}}\", calls customers \"{{customer}}\"",
+        "addressSelf": "Shop calls itself",
+        "addressCustomer": "Calls customers",
+        "formality": "How casual",
+        "formalityHint": {
+          "casual": "Like chatting with a regular.",
+          "balanced": "Friendly but polite.",
+          "formal": "Polite and formal."
+        },
+        "personality": "Personality",
+        "personalityHint": "Pick up to {{count}}.",
+        "emoji": "Use emoji",
+        "emojiHint": "Turn on to let the AI add a few emoji to posts.",
+        "emojiValue": {
+          "yes": "Yes",
+          "no": "No"
+        },
+        "wordsTitle": "Words",
+        "use": "Use",
+        "avoid": "Never use",
+        "usePlaceholder": "Type a word and press Enter",
+        "avoidPlaceholder": "For example: cheapest, 100% guaranteed",
+        "pairTitle": "Right and wrong voice",
+        "pairEmpty": "No examples yet. Add one sentence in the shop's voice and one it should never write.",
+        "right": "Right voice",
+        "wrong": "Wrong voice",
+        "rightPlaceholder": "For example: This one looks lovely at work or on a night out.",
+        "wrongPlaceholder": "For example: CRAZY SALE!!! BUY NOW!!!",
+        "errors": {
+          "personality": "Pick up to 2 personality words."
+        }
+      },
+      "samples": {
+        "title": "Sample posts",
+        "empty": "No sample posts yet. Add posts you like so the AI can learn the voice.",
+        "hint": "Up to 3 posts that sound like the shop. The AI learns the style, it doesn't copy them.",
+        "line": "Sample post {{n}}",
+        "placeholder": "Paste the text of a post",
+        "pick": "Pick from published posts",
+        "use": "Use this post"
+      },
+      "facts": {
+        "title": "Fixed details",
+        "empty": "None yet. Add a hotline, link or address so the AI writes them correctly.",
+        "hint": "The AI writes these exactly as typed and never changes them.",
+        "hotline": "Hotline",
+        "hotlinePlaceholder": "For example: 0901 234 567",
+        "link": "Order link",
+        "linkPlaceholder": "https://",
+        "address": "Address",
+        "addressPlaceholder": "For example: 12 Le Loi, District 1",
+        "neverMention": "Never mention",
+        "neverMentionPlaceholder": "For example: wholesale prices, competitor names",
+        "neverMentionHint": "The AI won't write about these in any post."
+      },
+      "gaps": {
+        "title": "Gaps",
+        "empty": "None yet. When you add a competitor, note where the shop does better or could learn.",
+        "hint": "One point per line against this competitor. Only \"Shop is better\" lines go into posts, and the competitor is never named.",
+        "label": "Type",
+        "text": "Point",
+        "textPlaceholder": "For example: They ship in 3 to 5 days, we ship same day",
+        "add": "Add line",
+        "labels": {
+          "WIN": "Shop is better",
+          "LEARN": "Worth learning",
+          "SKIP": "Ignore"
+        }
+      },
+      "competitor": {
+        "compare": "Compare",
+        "add": "Add competitor",
+        "field": "Field",
+        "empty": "No competitors yet. Add up to 5 shops customers compare you with.",
+        "hint": "Write down what their page says. The AI doesn't read other shops' pages.",
+        "name": "Shop name",
+        "url": "Their page",
+        "urlPlaceholder": "https://",
+        "promise": "Promise",
+        "promisePlaceholder": "For example: Cheapest in town",
+        "audience": "Who they sell to",
+        "audiencePlaceholder": "For example: Students",
+        "price": "Price",
+        "pricePlaceholder": "For example: 150,000đ to 300,000đ",
+        "delivery": "Delivery",
+        "deliveryPlaceholder": "For example: 3 to 5 days",
+        "deleted": "Deleted competitor \"{{name}}\"",
+        "errors": {
+          "name": "Enter the competitor's shop name."
+        }
       }
     }
   },

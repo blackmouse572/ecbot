@@ -53,3 +53,10 @@ export type CustomerPick = {
 export type CalendarView = "week" | "month";
 
 export type PostView = CalendarView | "list";
+
+/** Bài đăng's top tabs: the calendar, then what the AI writes from. */
+export type PostPart = "calendar" | "messages" | "voice" | "competitors";
+
+/** One drawer of the content profile (posts/profile/:section). */
+export type ProfileSection =
+  "messages" | "pillars" | "voice" | "samples" | "facts" | "competitor";
