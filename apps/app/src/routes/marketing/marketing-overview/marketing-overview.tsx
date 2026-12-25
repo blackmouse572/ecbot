@@ -3,6 +3,7 @@ import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { SingleColumnPage } from "@repo/ui/layout";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
+import { OverviewArrivals } from "./components/overview-arrivals";
 import { OverviewFunnel } from "./components/overview-funnel";
 import { OverviewHealth } from "./components/overview-health";
 import { OverviewHero } from "./components/overview-hero";
@@ -13,8 +14,8 @@ import { useOverviewRange } from "./use-overview-range";
 
 /**
  * Tổng quan tiếp thị (#502), laid out like Hôm nay: the summary, what the
- * sends did, the week's sends as tiles, then the funnel beside the stage
- * moves. A phone puts the tiles before the results.
+ * sends did, the week's sends as tiles, where new customers came from, then
+ * the funnel beside the stage moves. A phone puts the tiles before the results.
  */
 export const MarketingOverview = () => {
   const { t } = useTranslation();
@@ -44,6 +45,7 @@ export const MarketingOverview = () => {
         </div>
         <OverviewTodos {...props} />
       </div>
+      <OverviewArrivals range={range} days={days} />
       <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <OverviewFunnel {...props} />
         <div className="flex flex-col gap-y-3">

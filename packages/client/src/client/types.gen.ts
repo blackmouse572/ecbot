@@ -7726,6 +7726,127 @@ export type CustomerFactUpdateRequestDto = {
     text?: string;
 };
 
+export type CustomerArrivalKindTotalResponseDto = {
+    kind: 'AD' | 'WEBSITE' | 'POST' | 'STORY' | 'LINK' | 'DIRECT';
+    /**
+     * Customers whose first arrival ever is in the range.
+     */
+    newCustomers: number;
+    /**
+     * The same count over the range before.
+     */
+    previousNewCustomers: number;
+};
+
+export type CustomerArrivalDetailResponseDto = {
+    /**
+     * AD: the Meta ad id.
+     */
+    adId?: string;
+    /**
+     * AD: the ad's picture.
+     */
+    photoUrl?: string;
+    /**
+     * AD: the ad's video.
+     */
+    videoUrl?: string;
+    /**
+     * AD: the catalog product it shows.
+     */
+    productId?: string;
+    /**
+     * AD: the post the ad promotes. POST: the post replied under.
+     */
+    postId?: string;
+    /**
+     * AD or POST: a link to it.
+     */
+    url?: string;
+    /**
+     * WEBSITE: the shop's site.
+     */
+    host?: string;
+    /**
+     * WEBSITE: the page path.
+     */
+    page?: string;
+    /**
+     * WEBSITE: who sent the visitor: google, facebook, instagram, tiktok, shopee, lazada, zalo, youtube, threads, bing, coccoc, another host, or direct.
+     */
+    from?: string;
+    /**
+     * WEBSITE: a paid click.
+     */
+    paid?: boolean;
+    utmSource?: string;
+    utmMedium?: string;
+    utmCampaign?: string;
+    story?: 'reply' | 'mention';
+};
+
+export type CustomerArrivalReportRowResponseDto = {
+    kind: 'AD' | 'WEBSITE' | 'POST' | 'STORY' | 'LINK' | 'DIRECT';
+    key: string;
+    label: string | null;
+    detail: CustomerArrivalDetailResponseDto;
+    /**
+     * Khách mới: first arrivals in the range.
+     */
+    newCustomers: number;
+    /**
+     * Hội thoại: arrivals in the range.
+     */
+    conversations: number;
+    /**
+     * Đã mua: customers with a confirmed order in the range, credited to their latest arrival before it.
+     */
+    purchased: number;
+    /**
+     * Lần cuối: the newest arrival.
+     */
+    lastAt: string;
+    /**
+     * Kênh: the channels its arrivals came in on.
+     */
+    platforms: Array<'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL'>;
+    /**
+     * New customers per day of the range, oldest first.
+     */
+    trend: Array<number>;
+};
+
+export type CustomerArrivalReportResponseDto = {
+    from: string;
+    to: string;
+    kinds: Array<CustomerArrivalKindTotalResponseDto>;
+    rows: Array<CustomerArrivalReportRowResponseDto>;
+};
+
+export type CustomerArrivalGetResponseDto = {
+    id: string;
+    kind: 'AD' | 'WEBSITE' | 'POST' | 'STORY' | 'LINK' | 'DIRECT';
+    /**
+     * Groups arrivals into one report row: the ad id, website page, post id or link code. The channel id for DIRECT.
+     */
+    key: string;
+    /**
+     * The ad title, page, post text or code as typed.
+     */
+    label: string | null;
+    detail: CustomerArrivalDetailResponseDto;
+    conversationId: string;
+    /**
+     * The channel the chat is on.
+     */
+    accountId: string;
+    /**
+     * The message that carried the signal; none for a reopened chat.
+     */
+    messageId: string | null;
+    createdAt: string;
+};
+
 export type CustomerTagAssignmentGetResponseDto = {
     id: string;
     tag: CustomerTagGetResponseDto;
@@ -37705,6 +37826,14 @@ export type CustomerWorkspaceControllerListV1Data = {
          */
         tag?: string;
         /**
+         * Đến từ: arrival kinds, with ',' delimiter: customers who ever arrived through any of them.
+         */
+        arrival?: string;
+        /**
+         * One Khách đến từ row as KIND:key: customers who ever arrived through it.
+         */
+        arrivalSource?: string;
+        /**
          * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
          */
         search?: string;
@@ -39476,6 +39605,229 @@ export type CustomerFactWorkspaceControllerUpdateV1Responses = {
 };
 
 export type CustomerFactWorkspaceControllerUpdateV1Response = CustomerFactWorkspaceControllerUpdateV1Responses[keyof CustomerFactWorkspaceControllerUpdateV1Responses];
+
+export type CustomerArrivalWorkspaceControllerReportV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: {
+        /**
+         * The days the report covers, up to now.
+         */
+        range?: '7d' | '30d' | '90d';
+    };
+    url: '/api/v1/workspace/{workspace}/customer-arrivals/report';
+};
+
+export type CustomerArrivalWorkspaceControllerReportV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type CustomerArrivalWorkspaceControllerReportV1Error = CustomerArrivalWorkspaceControllerReportV1Errors[keyof CustomerArrivalWorkspaceControllerReportV1Errors];
+
+export type CustomerArrivalWorkspaceControllerReportV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: CustomerArrivalReportResponseDto;
+    };
+};
+
+export type CustomerArrivalWorkspaceControllerReportV1Response = CustomerArrivalWorkspaceControllerReportV1Responses[keyof CustomerArrivalWorkspaceControllerReportV1Responses];
+
+export type CustomerArrivalWorkspaceControllerListForCustomerV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        id: string;
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/customer-arrivals/customers/{id}';
+};
+
+export type CustomerArrivalWorkspaceControllerListForCustomerV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type CustomerArrivalWorkspaceControllerListForCustomerV1Error = CustomerArrivalWorkspaceControllerListForCustomerV1Errors[keyof CustomerArrivalWorkspaceControllerListForCustomerV1Errors];
+
+export type CustomerArrivalWorkspaceControllerListForCustomerV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: Array<CustomerArrivalGetResponseDto>;
+    };
+};
+
+export type CustomerArrivalWorkspaceControllerListForCustomerV1Response = CustomerArrivalWorkspaceControllerListForCustomerV1Responses[keyof CustomerArrivalWorkspaceControllerListForCustomerV1Responses];
+
+export type CustomerArrivalWorkspaceControllerListForConversationV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        id: string;
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/customer-arrivals/conversations/{id}';
+};
+
+export type CustomerArrivalWorkspaceControllerListForConversationV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type CustomerArrivalWorkspaceControllerListForConversationV1Error = CustomerArrivalWorkspaceControllerListForConversationV1Errors[keyof CustomerArrivalWorkspaceControllerListForConversationV1Errors];
+
+export type CustomerArrivalWorkspaceControllerListForConversationV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: Array<CustomerArrivalGetResponseDto>;
+    };
+};
+
+export type CustomerArrivalWorkspaceControllerListForConversationV1Response = CustomerArrivalWorkspaceControllerListForConversationV1Responses[keyof CustomerArrivalWorkspaceControllerListForConversationV1Responses];
 
 export type CustomerTagAssignmentWorkspaceControllerListV1Data = {
     body?: never;

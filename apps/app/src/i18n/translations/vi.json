@@ -3170,11 +3170,6 @@
             "title": "Với nhóm hàng",
             "paused": "Tạm hoãn {{group}} đến {{date}}",
             "othersStillSend": "Ưu đãi nhóm hàng khác vẫn gửi được."
-          },
-          "firstSource": {
-            "title": "Nguồn đầu tiên",
-            "viaCode": "Qua link {{code}}, {{date}}",
-            "viaSource": "Qua link nguồn, {{date}}"
           }
         },
         "noCustomer": {
@@ -3368,7 +3363,9 @@
       "lastMessage": "Lần nhắn cuối",
       "phone": "Số điện thoại",
       "conversations": "Hội thoại",
-      "conversationCount_other": "{{count}} hội thoại"
+      "conversationCount_other": "{{count}} hội thoại",
+      "arrival": "Đến từ",
+      "arrivalSource": "Đến qua"
     },
     "detail": {
       "open": "Xem hồ sơ khách",
@@ -3387,9 +3384,6 @@
         "consentHostile": "Khó chịu, đã dừng"
       },
       "cameFrom": "Đến từ",
-      "moreSources_one": "Đến qua thêm {{count}} nguồn",
-      "moreSources_other": "Đến qua thêm {{count}} nguồn",
-      "firstArrival": "{{date}}, lần đầu",
       "tabs": {
         "overview": "Tổng quan",
         "conversations": "Hội thoại",
@@ -4613,10 +4607,7 @@
       "followOn": "Quan tâm Zalo OA",
       "followOff": "Bỏ quan tâm Zalo OA"
     },
-    "viewMessage": "Xem tin nhắn",
-    "firstSource": {
-      "direct": "Nhắn thẳng vào trang"
-    }
+    "viewMessage": "Xem tin nhắn"
   },
   "marketing": {
     "overview": {
@@ -5613,6 +5604,92 @@
       "optional": "(không bắt buộc)",
       "noGroup": "Không chọn",
       "saved": "Đã ghi lần mua"
+    }
+  },
+  "customerArrival": {
+    "kind": {
+      "AD": "Quảng cáo",
+      "WEBSITE": "Website",
+      "POST": "Bài đăng",
+      "STORY": "Story",
+      "LINK": "Link có mã",
+      "DIRECT": "Nhắn thẳng"
+    },
+    "kindFrom": "{{kind}}, từ {{from}}",
+    "title": {
+      "ad": "Một quảng cáo của bạn",
+      "website": "Website của bạn",
+      "post": "Một bài đăng của bạn",
+      "story": {
+        "reply": "Story của bạn",
+        "mention": "Khách nhắc bạn trong story"
+      },
+      "link": "Mã {{code}}",
+      "direct": "Nhắn thẳng vào trang"
+    },
+    "event": {
+      "AD": "Từ quảng cáo",
+      "WEBSITE": "Từ website",
+      "WEBSITE_FROM": "Website, từ {{from}}",
+      "POST": "Từ bài đăng",
+      "STORY": {
+        "reply": "Trả lời story",
+        "mention": "Nhắc bạn trong story"
+      },
+      "LINK": "Qua link có mã",
+      "DIRECT": "Nhắn thẳng"
+    },
+    "viewAd": "Xem bài quảng cáo",
+    "viewPost": "Xem bài đăng",
+    "block": {
+      "title": "Khách đến từ",
+      "times_one": "{{count}} lần",
+      "times_other": "{{count}} lần",
+      "showEarlier_one": "Xem {{count}} lần trước",
+      "showEarlier_other": "Xem {{count}} lần trước",
+      "hideEarlier_one": "Ẩn {{count}} lần trước",
+      "hideEarlier_other": "Ẩn {{count}} lần trước",
+      "loadFailed": "Không tải được nơi khách đến từ."
+    },
+    "more_one": "Đến thêm {{count}} lần",
+    "more_other": "Đến thêm {{count}} lần",
+    "report": {
+      "navTitle": "Khách đến từ",
+      "eyebrow": "{{days}} ngày qua, từ {{date}}",
+      "title_other": "{{value}} khách mới",
+      "titleTop": "{{value}} khách mới, {{top}} {{from}}",
+      "titleNone": "Chưa có khách mới",
+      "from": {
+        "AD": "từ quảng cáo",
+        "WEBSITE": "từ website",
+        "POST": "từ bài đăng",
+        "STORY": "từ story",
+        "LINK": "qua link có mã",
+        "DIRECT": "nhắn thẳng"
+      },
+      "topSource": "<b>{{title}}</b> mang nhiều khách nhất: {{customers}} khách, <b>{{bought}} đã mua</b>.",
+      "empty": "Khi khách nhắn tới từ quảng cáo, website, bài đăng hay link có mã, Ecbot ghi lại ở đây.",
+      "noRecordsTitle": "Chưa có nguồn nào trong khoảng này",
+      "kinds": "Lọc theo loại",
+      "columns": {
+        "source": "Nguồn",
+        "platforms": "Kênh",
+        "newCustomers": "Khách mới",
+        "conversations": "Hội thoại",
+        "purchased": "Đã mua",
+        "lastAt": "Lần cuối"
+      },
+      "cardNew": "{{value}} khách mới",
+      "cardBought": "{{value}} đã mua"
+    },
+    "overview": {
+      "subtitle": "Khách mới trong {{days}} ngày qua, so với {{days}} ngày trước",
+      "all": "Xem tất cả",
+      "newCustomers_other": "khách mới",
+      "top": "Mang khách nhiều nhất",
+      "newShort": "khách mới",
+      "boughtShort": "đã mua",
+      "loadFailed": "Không tải được nơi khách đến từ."
     }
   }
 }

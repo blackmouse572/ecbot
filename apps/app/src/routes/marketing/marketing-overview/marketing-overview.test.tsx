@@ -74,6 +74,48 @@ useMarketingOverview.mockImplementation(() => ({
   error: null,
 }));
 
+const arrivalRow = (
+  kind: string,
+  key: string,
+  label: string | null,
+  newCustomers: number,
+  purchased: number,
+) => ({
+  kind,
+  key,
+  label,
+  detail: {},
+  newCustomers,
+  conversations: newCustomers + 1,
+  purchased,
+  lastAt: "2026-12-24T09:40:00.000Z",
+  platforms: ["FACEBOOK_PAGE"],
+  trend: [0, 1, 0, 2, 1, 0, 1],
+});
+const arrivalReport = {
+  from: "2026-12-18T00:00:00.000Z",
+  to: "2026-12-25T00:00:00.000Z",
+  kinds: [
+    { kind: "AD", newCustomers: 7, previousNewCustomers: 2 },
+    { kind: "DIRECT", newCustomers: 3, previousNewCustomers: 3 },
+    { kind: "STORY", newCustomers: 0, previousNewCustomers: 1 },
+  ],
+  rows: [
+    arrivalRow("AD", "6045", "Hộp quà Tết 2027", 5, 2),
+    arrivalRow("DIRECT", "page-1", null, 3, 1),
+    arrivalRow("WEBSITE", "shop.vn/", "shop.vn/", 1, 0),
+    arrivalRow("LINK", "tet", "tet", 1, 0),
+    arrivalRow("POST", "1801", "Bánh Tết", 0, 1),
+  ],
+};
+const useCustomerArrivalReport = vi.hoisted(() => vi.fn());
+vi.mock("@/hooks/api/customer-arrivals", () => ({ useCustomerArrivalReport }));
+useCustomerArrivalReport.mockImplementation(() => ({
+  report: arrivalReport,
+  isLoading: false,
+  isError: false,
+}));
+
 import { MarketingOverview } from "./marketing-overview";
 
 const renderPage = (url = "/") =>
@@ -289,5 +331,38 @@ describe("MarketingOverview", () => {
 
     expect(screen.queryByTestId("overview-nudges")).toBeNull();
     expect(screen.queryByTestId("nudges-line")).toBeNull();
+  });
+
+  it("shows new customers by kind and the three sources that brought most", () => {
+    renderPage();
+    const card = screen.getByTestId("overview-arrivals");
+
+    expect(useCustomerArrivalReport).toHaveBeenCalledWith("7d");
+    expect(card).toHaveTextContent("10khách mới");
+    // Kinds with no new customer in the range stay out.
+    expect(within(card).queryByText("Story")).toBeNull();
+    const top = within(card).getAllByRole("link", { name: /đã mua/ });
+    expect(top).toHaveLength(3);
+    expect(top[0]).toHaveTextContent("Hộp quà Tết 2027");
+    expect(top[0]).toHaveAttribute(
+      "href",
+      "/lumi/customers?arrivalSource=AD%3A6045",
+    );
+    expect(
+      within(card).getByRole("link", { name: "Xem tất cả" }),
+    ).toHaveAttribute("href", "/arrivals");
+  });
+
+  it("says where customers will show when none came in the range", () => {
+    useCustomerArrivalReport.mockReturnValueOnce({
+      report: { ...arrivalReport, kinds: [], rows: [] },
+      isLoading: false,
+      isError: false,
+    });
+    renderPage();
+
+    expect(screen.getByTestId("overview-arrivals")).toHaveTextContent(
+      "Khi khách nhắn tới từ quảng cáo",
+    );
   });
 });
