@@ -12,6 +12,7 @@ import { CustomerArrivalGetResponseDto } from '../dtos/response/customer-arrival
 import { ENUM_CUSTOMER_ARRIVAL_KIND } from '../enums/customer-arrival.enum';
 import {
     ICustomerArrivalRecord,
+    ICustomerArrivalListFilter,
     ICustomerArrivalSignal,
 } from '../interfaces/customer-arrival.interface';
 import { CustomerArrivalEntity } from '../repository/entities/customer-arrival.entity';
@@ -147,6 +148,17 @@ export class CustomerArrivalService {
             { from, to, kinds, rows },
             { excludeExtraneousValues: true }
         );
+    }
+
+    /** The customers list's Đến từ filter, as a `find` fragment. */
+    customerListFilter(
+        workspaceId: string,
+        filter: ICustomerArrivalListFilter
+    ): Record<string, any> {
+        if (!filter.kinds?.length && !filter.source) return {};
+        return {
+            id: { $in: this.repository.customerIds(workspaceId, filter) },
+        };
     }
 
     /** What the bot is told about how the customer reached this chat: the

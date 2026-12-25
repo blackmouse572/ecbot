@@ -142,6 +142,23 @@ vi.mock("@/hooks/api/customer-tags", () => ({
   }),
 }));
 
+vi.mock("@/hooks/api/customer-arrivals", () => ({
+  useCustomerArrivalReport: (_range: string, enabled: boolean) => ({
+    report: enabled
+      ? {
+          rows: [
+            {
+              kind: "AD",
+              key: "6045",
+              label: "Tết gift box",
+              detail: {},
+            },
+          ],
+        }
+      : undefined,
+  }),
+}));
+
 import { CustomerListTable } from "./customer-list-table";
 
 const renderTable = (url = "/acme/customers") =>
@@ -280,6 +297,19 @@ describe("CustomerListTable", () => {
 
     await waitFor(() => expect(state.sourceSearches).toEqual([undefined]));
     expect(screen.getByText("Hội chợ")).toBeInTheDocument();
+  });
+
+  it("filters by the kinds customers came from", () => {
+    renderTable("/acme/customers?arrival=AD,WEBSITE");
+
+    expect(state.lastQuery).toMatchObject({ arrival: "AD,WEBSITE" });
+  });
+
+  it("filters by the Khách đến từ row that opened the list, named", () => {
+    renderTable("/acme/customers?arrivalSource=AD%3A6045");
+
+    expect(state.lastQuery).toMatchObject({ arrivalSource: "AD:6045" });
+    expect(screen.getByText("Tết gift box")).toBeInTheDocument();
   });
 
   it("shows each customer's first tag and counts the rest", () => {

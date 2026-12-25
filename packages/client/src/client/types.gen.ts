@@ -7806,6 +7806,14 @@ export type CustomerArrivalReportRowResponseDto = {
      * Lần cuối: the newest arrival.
      */
     lastAt: string;
+    /**
+     * Kênh: the channels its arrivals came in on.
+     */
+    platforms: Array<'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL'>;
+    /**
+     * New customers per day of the range, oldest first.
+     */
+    trend: Array<number>;
 };
 
 export type CustomerArrivalReportResponseDto = {
@@ -37641,6 +37649,14 @@ export type CustomerWorkspaceControllerListV1Data = {
          * Customer tag ids, with ',' delimiter: customers who have any of them.
          */
         tag?: string;
+        /**
+         * Đến từ: arrival kinds, with ',' delimiter: customers who ever arrived through any of them.
+         */
+        arrival?: string;
+        /**
+         * One Khách đến từ row as KIND:key: customers who ever arrived through it.
+         */
+        arrivalSource?: string;
         /**
          * Search will base on _metadata.pagination._availableSearch with rule contains, and case insensitive
          */

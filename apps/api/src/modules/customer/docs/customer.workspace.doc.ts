@@ -10,6 +10,7 @@ import { WorkspaceDocParamsId } from '@app/modules/workspace/constants/workspace
 import { applyDecorators } from '@nestjs/common';
 import {
     CustomerDocQueryMarketingFilters,
+    CustomerDocQueryArrival,
     CustomerDocQueryTag,
 } from '../constants/customer.doc.constant';
 import { CustomerUpdateRequestDto } from '../dtos/request/customer.update.request.dto';
@@ -26,6 +27,7 @@ export function CustomerWorkspaceListDoc(): MethodDecorator {
             queries: [
                 ...CustomerDocQueryMarketingFilters,
                 ...CustomerDocQueryTag,
+                ...CustomerDocQueryArrival,
             ],
         }),
         DocAuth({ xApiKey: true, jwtAccessToken: true }),

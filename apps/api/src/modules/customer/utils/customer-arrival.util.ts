@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import {
     CUSTOMER_ARRIVAL_PAID_MEDIUMS,
     CUSTOMER_ARRIVAL_REFERRERS,
@@ -5,6 +6,7 @@ import {
 import { ENUM_CUSTOMER_ARRIVAL_KIND } from '../enums/customer-arrival.enum';
 import {
     ICustomerArrivalDetail,
+    ICustomerArrivalListFilter,
     ICustomerArrivalSignal,
     ICustomerArrivalVisit,
 } from '../interfaces/customer-arrival.interface';
@@ -140,4 +142,38 @@ export function visitText(value: unknown): string | undefined {
         .slice(0, 100);
 
     return text || undefined;
+}
+
+/**
+ * The customers list's `arrival` (kinds) and `arrivalSource` ("KIND:key", one
+ * row of Khách đến từ) query fragments as an arrival filter. The key keeps any
+ * colon after the kind.
+ */
+export function customerArrivalListFilterFromQuery(
+    arrival?: Record<string, any>,
+    arrivalSource?: Record<string, any>
+): ICustomerArrivalListFilter {
+    const kinds: ENUM_CUSTOMER_ARRIVAL_KIND[] | undefined =
+        arrival?.arrival?.$in;
+    const value: unknown = arrivalSource?.arrivalSource;
+    if (value === undefined) return { kinds, source: undefined };
+
+    // A repeated param comes as an array: not a source.
+    const text = typeof value === 'string' ? value : '';
+    const at = text.indexOf(':');
+    const kind = at > 0 ? text.slice(0, at) : '';
+    const key = at > 0 ? text.slice(at + 1) : '';
+    if (
+        !key ||
+        !Object.values<string>(ENUM_CUSTOMER_ARRIVAL_KIND).includes(kind)
+    ) {
+        throw new BadRequestException({
+            statusCode: 400,
+            message: 'request.validation',
+        });
+    }
+    return {
+        kinds,
+        source: { kind: kind as ENUM_CUSTOMER_ARRIVAL_KIND, key },
+    };
 }

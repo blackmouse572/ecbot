@@ -11,6 +11,8 @@ const CUSTOMER_TABLE_PARAMS = [
   "permission",
   "dormant",
   "source",
+  "arrival",
+  "arrivalSource",
   "order",
 ];
 
@@ -42,6 +44,8 @@ export const useCustomerTableQuery = (pageSize = CUSTOMER_LIST_PAGE_SIZE) => {
       permission: raw.permission || undefined,
       dormant: raw.dormant ? raw.dormant === "true" : undefined,
       source: (flags.customerSources && raw.source) || undefined,
+      arrival: raw.arrival || undefined,
+      arrivalSource: raw.arrivalSource || undefined,
       ...toOrder(raw.order),
     },
   };

@@ -215,6 +215,7 @@ describe('CustomerArrivalRepository report SQL', () => {
         await db.raw(SCHEMA);
         await seed(db);
         repo = new CustomerArrivalRepository({
+            getKnex: () => db,
             getConnection: () => ({
                 execute: async (sql: string, params: unknown[]) =>
                     (await db!.raw(sql, params as any[])).rows,
@@ -262,10 +263,12 @@ describe('CustomerArrivalRepository report SQL', () => {
             id: id(n),
             workspace_id: workspace,
             conversation_id: id(conversation),
+            account_id: id(41),
             kind,
             key,
             created_at: at(day),
         });
+        await k('accounts').insert([{ id: id(41), type: 'MESSENGER' }]);
         await k('customer_arrivals').insert([
             arrival(31, 21, 'AD', 'ad:1', '12-05'),
             arrival(32, 22, 'DIRECT', 'direct', '12-10'),
@@ -312,6 +315,31 @@ describe('CustomerArrivalRepository report SQL', () => {
             // No chat in the range, but an order in it.
             ['WEBSITE', 0, 0, 1],
         ]);
+        const ad = rows[0];
+        expect(ad.platforms).toEqual(['MESSENGER']);
+        // 30 days from 1 Dec; the new customer came on day 4.
+        expect(ad.trend).toHaveLength(30);
+        expect(ad.trend[4]).toBe(1);
+        expect(ad.trend.reduce((sum, n) => sum + n, 0)).toBe(1);
+    });
+
+    it('lists the customers who arrived through a kind or one source', async () => {
+        if (!db) return;
+
+        const ids = async (filter: object) =>
+            (await repo.customerIds(WS, filter)).map(
+                (r: Record<string, string>) => Object.values(r)[0]
+            );
+
+        // A's ad chat counts for B, the customer A went into.
+        expect(await ids({ kinds: ['AD'] })).toEqual([id(2)]);
+        expect((await ids({ kinds: ['AD', 'WEBSITE'] })).sort()).toEqual([
+            id(2),
+            id(3),
+        ]);
+        expect(
+            await ids({ source: { kind: 'WEBSITE', key: 'shop.vn/' } })
+        ).toEqual([id(3)]);
     });
 
     it('counts new customers per kind against the range before', async () => {
@@ -336,8 +364,9 @@ const SCHEMA = `
     CREATE TABLE contact_points (id uuid PRIMARY KEY, customer_id uuid);
     CREATE TABLE conversations (id uuid PRIMARY KEY, contact_point_id uuid,
         deleted_at timestamptz);
+    CREATE TABLE accounts (id uuid PRIMARY KEY, type text);
     CREATE TABLE customer_arrivals (id uuid PRIMARY KEY, workspace_id uuid,
-        conversation_id uuid, kind text, key text, label text, detail jsonb,
+        conversation_id uuid, account_id uuid, kind text, key text, label text, detail jsonb,
         created_at timestamptz, deleted_at timestamptz);
     CREATE TABLE orders (id varchar(20) PRIMARY KEY, workspace_id uuid,
         customer_id uuid, status text, ordered_at timestamptz,
