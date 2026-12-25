@@ -95,3 +95,7 @@ export const pickedOf = (
   picked === undefined || picked === total
     ? format(total)
     : `${format(picked)}/${format(total)}`;
+
+/** The pending-delete id of a competitor, so its column hides at once. */
+export const competitorKey = (competitor: { name: string }) =>
+  `marketing-competitor-${competitor.name}`;

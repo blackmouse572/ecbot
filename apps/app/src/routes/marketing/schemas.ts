@@ -15,9 +15,11 @@ import {
   MARKETING_FOLLOW_UPS_MAX,
   MARKETING_POST_MAX_ACCOUNTS,
   MARKETING_POST_MAX_TEXT,
-  MARKETING_POST_SUGGEST_AVOID_MAX,
   MARKETING_POST_SUGGEST_MAX_PER_WEEK,
   MARKETING_POST_SUGGEST_SOURCES,
+  MARKETING_PROFILE_FORMALITY,
+  MARKETING_PROFILE_LIMITS as PL,
+  MARKETING_PROFILE_PERSONALITY,
   MARKETING_SEND_EXCLUDED_MAX,
   MARKETING_SEND_MODES,
   MARKETING_SEND_NAME_MAX,
@@ -279,7 +281,6 @@ export const marketingPostSuggestSchema = zod
       .min(1, t("marketing.suggestSettings.errors.days")),
     accountIds: zod.array(zod.string()).max(MARKETING_POST_MAX_ACCOUNTS),
     sources: zod.array(zod.enum(MARKETING_POST_SUGGEST_SOURCES)),
-    avoid: zod.string().trim().max(MARKETING_POST_SUGGEST_AVOID_MAX),
   })
   .refine((data) => data.perWeek <= data.days.length, {
     path: ["perWeek"],
@@ -292,4 +293,104 @@ export const marketingPostSuggestSchema = zod
 
 export type MarketingPostSuggestFormData = zod.infer<
   typeof marketingPostSuggestSchema
+>;
+
+const SOURCE = zod.enum(["USER", "DATA", "AI"]);
+const optionalText = (max: number) => zod.string().trim().max(max);
+
+/** Thông điệp chính: up to 3 lines, empty rows dropped on save. */
+export const profileMessagesSchema = zod.object({
+  messages: zod
+    .array(zod.object({ text: optionalText(PL.line), source: SOURCE }))
+    .max(PL.messages),
+});
+export type ProfileMessagesFormData = zod.infer<typeof profileMessagesSchema>;
+
+/** Trụ cột nội dung: shares that add up to 100%. */
+export const profilePillarsSchema = zod
+  .object({
+    pillars: zod
+      .array(
+        zod.object({
+          name: zod
+            .string()
+            .trim()
+            .min(1, { error: () => t("marketing.profile.pillars.errors.name") })
+            .max(PL.name),
+          target: zod.number().int().min(0).max(100),
+          source: SOURCE,
+        }),
+      )
+      .max(PL.pillars),
+  })
+  .refine(
+    (data) =>
+      !data.pillars.length ||
+      data.pillars.reduce((sum, p) => sum + p.target, 0) === 100,
+    {
+      path: ["pillars"],
+      // Read when the check fails, in the language the shop has now.
+      error: () => t("marketing.profile.pillars.errors.total"),
+    },
+  );
+export type ProfilePillarsFormData = zod.infer<typeof profilePillarsSchema>;
+
+/** Giọng thương hiệu: Cách nói, Từ ngữ, Đúng giọng và sai giọng. */
+export const profileVoiceSchema = zod.object({
+  addressSelf: optionalText(PL.word),
+  addressCustomer: optionalText(PL.word),
+  formality: zod.enum(MARKETING_PROFILE_FORMALITY),
+  personality: zod
+    .array(zod.enum(MARKETING_PROFILE_PERSONALITY))
+    .max(PL.personality, {
+      error: () => t("marketing.profile.voice.errors.personality"),
+    }),
+  emoji: zod.boolean(),
+  use: zod.array(zod.string().trim().max(PL.word)).max(PL.words),
+  avoid: zod.array(zod.string().trim().max(PL.word)).max(PL.words),
+  right: optionalText(PL.sentence),
+  wrong: optionalText(PL.sentence),
+});
+export type ProfileVoiceFormData = zod.infer<typeof profileVoiceSchema>;
+
+/** Bài mẫu: up to 3 posts the shop likes the sound of. */
+export const profileSamplesSchema = zod.object({
+  samples: zod
+    .array(zod.object({ text: optionalText(PL.sample) }))
+    .max(PL.samples),
+});
+export type ProfileSamplesFormData = zod.infer<typeof profileSamplesSchema>;
+
+/** Thông tin cố định, written exactly as the shop gives it. */
+export const profileFactsSchema = zod.object({
+  hotline: optionalText(PL.name),
+  link: optionalText(PL.url),
+  address: optionalText(PL.line),
+  neverMention: optionalText(PL.line),
+});
+export type ProfileFactsFormData = zod.infer<typeof profileFactsSchema>;
+
+/** One competitor: its page, what it says, and what the shop takes from it. */
+export const profileCompetitorSchema = zod.object({
+  name: zod
+    .string()
+    .trim()
+    .min(1, { error: () => t("marketing.profile.competitor.errors.name") })
+    .max(PL.name),
+  url: optionalText(PL.url),
+  promise: optionalText(PL.line),
+  audience: optionalText(PL.line),
+  price: optionalText(PL.line),
+  delivery: optionalText(PL.line),
+  gaps: zod
+    .array(
+      zod.object({
+        label: zod.enum(["WIN", "LEARN", "SKIP"]),
+        text: optionalText(PL.line),
+      }),
+    )
+    .max(PL.gaps),
+});
+export type ProfileCompetitorFormData = zod.infer<
+  typeof profileCompetitorSchema
 >;

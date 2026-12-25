@@ -156,14 +156,15 @@ describe("MarketingPostList", () => {
     expect(state.params.at(-1)?.status).toBe(
       "DRAFT,SCHEDULED,PUBLISHING,PUBLISHED,FAILED",
     );
-    // No Tất cả tab: with none picked, every post shows.
+    // No Tất cả tab: with none picked, every post shows. Lịch is the open
+    // part tab above them.
     expect(screen.queryByRole("tab", { name: /Tất cả/ })).toBeNull();
     expect(
       screen
         .getAllByRole("tab")
         .filter((tab) => tab.getAttribute("aria-selected") === "true")
         .map((tab) => tab.textContent),
-    ).toEqual(["Danh sách"]);
+    ).toEqual(["Lịch", "Danh sách"]);
     expect(screen.getByRole("tab", { name: /Lỗi\s*1/ })).toBeTruthy();
     expect(
       screen.getByText("Hộp quà Tết 3 món, đặt trước giảm 15%"),

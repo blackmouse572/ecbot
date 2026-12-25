@@ -5326,8 +5326,6 @@
         "QUESTIONS": "Câu khách hỏi nhiều trong tuần",
         "HOLIDAYS": "Ngày lễ và ngày sale (12/12, Tết, 8/3)"
       },
-      "avoid": "Bot không được nhắc đến",
-      "avoidPlaceholder": "Ví dụ: giá sỉ, tên đối thủ",
       "saved": "Đã lưu cài đặt gợi ý.",
       "error": "Chưa lưu được, bạn thử lại nhé.",
       "errors": {
@@ -5335,6 +5333,162 @@
         "perWeekDays": "Số bài không được nhiều hơn số ngày đăng.",
         "days": "Chọn ít nhất một ngày đăng.",
         "accounts": "Chọn ít nhất một tài khoản để nhận gợi ý."
+      }
+    },
+    "profile": {
+      "parts": {
+        "calendar": "Lịch",
+        "messages": "Thông điệp",
+        "voice": "Giọng thương hiệu",
+        "competitors": "Đối thủ"
+      },
+      "intro": {
+        "messages": "Điều shop muốn khách nhớ, và bài đăng nên nói về chủ đề gì bao nhiêu phần.",
+        "voice": "Bài đăng nói chuyện với khách thế nào: xưng hô, từ ngữ, bài mẫu và thông tin luôn giữ đúng.",
+        "competitors": "Đối thủ nói gì với khách, và chỗ shop có thể làm khác để nổi bật hơn."
+      },
+      "usedBy": "Dùng khi viết:",
+      "writers": {
+        "suggest": "Gợi ý bài",
+        "compose": "Soạn bài",
+        "send": "Tin gửi khách"
+      },
+      "source": {
+        "USER": "Bạn nhập",
+        "DATA": "Từ dữ liệu",
+        "AI": "AI đoán"
+      },
+      "edit": "Sửa {{title}}",
+      "saved": "Đã lưu. Bài AI viết từ giờ sẽ theo nội dung này.",
+      "error": "Chưa lưu được. Thử lại sau ít phút.",
+      "drawer": {
+        "messages": "Thông điệp chính",
+        "pillars": "Trụ cột nội dung",
+        "voice": "Giọng thương hiệu",
+        "samples": "Bài mẫu",
+        "facts": "Thông tin cố định",
+        "competitorEdit": "Sửa đối thủ",
+        "description": "Sửa một phần nội dung AI dùng khi viết bài."
+      },
+      "messages": {
+        "title": "Thông điệp chính",
+        "empty": "Chưa có thông điệp. Thêm 1 đến 3 câu bạn muốn khách nhớ về shop.",
+        "hint": "Mỗi dòng là một điều bạn muốn khách nhớ. AI sẽ lồng ghép vào bài, không chép nguyên câu.",
+        "line": "Thông điệp {{n}}",
+        "placeholder": "Ví dụ: Đồ handmade, làm theo đơn trong 3 ngày"
+      },
+      "pillars": {
+        "title": "Trụ cột nội dung",
+        "empty": "Chưa có trụ cột. Thêm các chủ đề bài đăng nên xoay quanh, ví dụ Sản phẩm mới, Mẹo dùng, Hậu trường.",
+        "hint": "Các chủ đề bài đăng xoay quanh, và mỗi chủ đề chiếm bao nhiêu phần. Tổng phải đủ 100%.",
+        "target": "Mục tiêu",
+        "posted": "30 ngày qua",
+        "noPosts": "Chưa có bài nào được xếp vào trụ cột trong 30 ngày qua.",
+        "share": "{{target}}% mục tiêu, {{posted}}% đã đăng",
+        "name": "Tên trụ cột",
+        "namePlaceholder": "Ví dụ: Mẹo dùng",
+        "add": "Thêm trụ cột",
+        "total": "Tổng: {{total}}%",
+        "errors": {
+          "name": "Nhập tên trụ cột.",
+          "total": "Tổng các trụ cột phải đúng 100%."
+        }
+      },
+      "voice": {
+        "fromAgent": "Đang dùng giọng của agent {{agent}}. Sửa ở đây nếu muốn bài đăng có giọng riêng.",
+        "howTitle": "Cách nói",
+        "empty": "Chưa có giọng. Chọn cách xưng hô và độ thân mật để bài đăng nghe giống shop.",
+        "address": "Xưng hô",
+        "addressValue": "Xưng \"{{self}}\", gọi khách \"{{customer}}\"",
+        "addressSelf": "Shop xưng là",
+        "addressCustomer": "Gọi khách là",
+        "formality": "Độ thân mật",
+        "formalityHint": {
+          "casual": "Như nói chuyện với khách quen.",
+          "balanced": "Thân thiện nhưng lịch sự.",
+          "formal": "Lịch sự, trang trọng."
+        },
+        "personality": "Tính cách",
+        "personalityHint": "Chọn tối đa {{count}}.",
+        "emoji": "Dùng biểu tượng cảm xúc",
+        "emojiHint": "Bật để AI thêm vài biểu tượng cảm xúc vào bài.",
+        "emojiValue": {
+          "yes": "Có",
+          "no": "Không"
+        },
+        "wordsTitle": "Từ ngữ",
+        "use": "Nên dùng",
+        "avoid": "Không dùng",
+        "usePlaceholder": "Gõ một từ rồi nhấn Enter",
+        "avoidPlaceholder": "Ví dụ: rẻ nhất, cam kết 100%",
+        "pairTitle": "Đúng giọng và sai giọng",
+        "pairEmpty": "Chưa có câu mẫu. Thêm một câu đúng giọng shop và một câu không nên viết.",
+        "right": "Đúng giọng",
+        "wrong": "Sai giọng",
+        "rightPlaceholder": "Ví dụ: Chị ơi, mẫu này mặc đi làm hay đi chơi đều xinh lắm ạ.",
+        "wrongPlaceholder": "Ví dụ: SALE SỐC!!! MUA NGAY KẺO HẾT!!!",
+        "errors": {
+          "personality": "Chọn tối đa 2 tính cách."
+        }
+      },
+      "samples": {
+        "title": "Bài mẫu",
+        "empty": "Chưa có bài mẫu. Thêm bài bạn thấy viết hay để AI học theo giọng.",
+        "hint": "Tối đa 3 bài bạn thấy viết đúng giọng shop. AI học cách viết, không chép lại.",
+        "line": "Bài mẫu {{n}}",
+        "placeholder": "Dán nội dung một bài đăng",
+        "pick": "Lấy từ bài đã đăng",
+        "use": "Dùng bài này"
+      },
+      "facts": {
+        "title": "Thông tin cố định",
+        "empty": "Chưa có. Thêm hotline, link hoặc địa chỉ để AI ghi đúng trong bài.",
+        "hint": "AI ghi đúng nguyên văn những thông tin này, không tự đổi.",
+        "hotline": "Hotline",
+        "hotlinePlaceholder": "Ví dụ: 0901 234 567",
+        "link": "Link đặt hàng",
+        "linkPlaceholder": "https://",
+        "address": "Địa chỉ",
+        "addressPlaceholder": "Ví dụ: 12 Lê Lợi, Quận 1",
+        "neverMention": "Không nhắc đến",
+        "neverMentionPlaceholder": "Ví dụ: giá sỉ, tên đối thủ",
+        "neverMentionHint": "AI sẽ không viết về những điều này trong mọi bài."
+      },
+      "gaps": {
+        "title": "Khoảng trống",
+        "empty": "Chưa có. Khi thêm đối thủ, ghi lại chỗ shop làm tốt hơn hoặc nên học theo.",
+        "hint": "Mỗi dòng là một điểm so với đối thủ này. Chỉ dòng \"Shop hơn\" được đưa vào bài, và không nêu tên đối thủ.",
+        "label": "Loại",
+        "text": "Nội dung",
+        "textPlaceholder": "Ví dụ: Họ giao 3 đến 5 ngày, shop giao trong ngày",
+        "add": "Thêm dòng",
+        "labels": {
+          "WIN": "Shop hơn",
+          "LEARN": "Nên học",
+          "SKIP": "Bỏ qua"
+        }
+      },
+      "competitor": {
+        "compare": "So sánh",
+        "add": "Thêm đối thủ",
+        "field": "Mục",
+        "empty": "Chưa có đối thủ. Thêm tối đa 5 shop bạn hay bị khách so sánh.",
+        "hint": "Ghi theo những gì trang của họ nói. AI không tự đọc trang của shop khác.",
+        "name": "Tên shop",
+        "url": "Trang của họ",
+        "urlPlaceholder": "https://",
+        "promise": "Lời hứa",
+        "promisePlaceholder": "Ví dụ: Rẻ nhất thị trường",
+        "audience": "Khách hướng tới",
+        "audiencePlaceholder": "Ví dụ: Sinh viên",
+        "price": "Giá",
+        "pricePlaceholder": "Ví dụ: 150.000đ đến 300.000đ",
+        "delivery": "Giao hàng",
+        "deliveryPlaceholder": "Ví dụ: 3 đến 5 ngày",
+        "deleted": "Đã xóa đối thủ \"{{name}}\"",
+        "errors": {
+          "name": "Nhập tên shop đối thủ."
+        }
       }
     }
   },
