@@ -25,17 +25,6 @@ if (!HTMLElement.prototype.scroll) {
 Element.prototype.scrollIntoView = vi.fn();
 
 // jsdom has no layout, so the real virtualizer measures zero rows.
-const featureFlags = vi.hoisted(() => ({
-  customerSources: true,
-}));
-vi.mock("@/hooks/api/feature-flags", () => ({
-  useFeatureFlags: () => ({
-    flags: featureFlags,
-    isLoading: false,
-    isError: false,
-  }),
-}));
-
 vi.mock("@tanstack/react-virtual", () => ({
   useVirtualizer: ({ count }: { count: number }) => ({
     getTotalSize: () => count * 32,
@@ -51,12 +40,7 @@ vi.mock("@tanstack/react-virtual", () => ({
 const state = vi.hoisted(() => ({
   empty: false,
   lastQuery: undefined as unknown,
-  sourceSearches: [] as Array<string | undefined>,
 }));
-
-const tet = { id: "src-1", name: "Tờ rơi Tết", code: "tet" };
-// Past the first page of sources, found by its code.
-const fair = { id: "src-9", name: "Hội chợ", code: "hc26" };
 
 const customers = [
   {
@@ -113,25 +97,6 @@ vi.mock("@/hooks/api", () => ({
   },
 }));
 
-vi.mock("@/hooks/api/tracked-links", () => ({
-  trackedLinkListQueryOptions: (
-    workspace: string,
-    params: { search?: string },
-  ) => ({
-    queryKey: ["tracked-links", workspace, params],
-    queryFn: () => {
-      state.sourceSearches.push(params.search);
-
-      return Promise.resolve({
-        data: params.search === fair.code ? [fair] : [tet],
-      });
-    },
-  }),
-  useTrackedLink: (_workspace: string, id: string) => ({
-    link: id === fair.id ? fair : undefined,
-  }),
-}));
-
 vi.mock("@/hooks/api/customer-tags", () => ({
   useCustomerTagList: () => ({
     tags: [
@@ -180,27 +145,6 @@ const renderTable = (url = "/acme/customers") =>
 describe("CustomerListTable", () => {
   afterEach(() => {
     state.empty = false;
-    state.sourceSearches = [];
-    featureFlags.customerSources = true;
-  });
-
-  it("hides the first source column and never loads sources while the flag is off", () => {
-    featureFlags.customerSources = false;
-    renderTable();
-
-    expect(screen.getByText("Lan Anh")).toBeInTheDocument();
-    expect(screen.queryByText("First source")).not.toBeInTheDocument();
-    expect(
-      screen.queryByText("Tờ rơi Tết, KOL Minh Thư"),
-    ).not.toBeInTheDocument();
-    expect(state.sourceSearches).toEqual([]);
-  });
-
-  it("ignores a source in the URL while the flag is off", () => {
-    featureFlags.customerSources = false;
-    renderTable("/acme/customers?source=src-1");
-
-    expect(state.lastQuery).toMatchObject({ source: undefined });
   });
 
   it("lists the customers the bot collected, with their contact details", () => {
@@ -273,30 +217,10 @@ describe("CustomerListTable", () => {
     });
   });
 
-  it("filters by first source from the URL", () => {
+  it("ignores an old Nguồn source in the URL", () => {
     renderTable("/acme/customers?source=src-1");
 
-    expect(state.lastQuery).toMatchObject({ source: "src-1" });
-  });
-
-  it("searches every source on the server from the Nguồn picker", async () => {
-    renderTable("/acme/customers?source=src-1");
-
-    await userEvent.click(await screen.findByText("Tờ rơi Tết"));
-    // Hidden to queries: jsdom has no layout, so Radix sees it detached.
-    const picker = await screen.findByRole("dialog", { hidden: true });
-    await userEvent.type(within(picker).getByPlaceholderText("Search"), "hc26");
-
-    // The name does not contain the code, so only the server could match it.
-    expect(await screen.findByText("Hội chợ")).toBeInTheDocument();
-    expect(state.sourceSearches).toContain("hc26");
-  });
-
-  it("names a picked source that is not on the first page", async () => {
-    renderTable("/acme/customers?source=src-9");
-
-    await waitFor(() => expect(state.sourceSearches).toEqual([undefined]));
-    expect(screen.getByText("Hội chợ")).toBeInTheDocument();
+    expect(state.lastQuery).not.toHaveProperty("source");
   });
 
   it("filters by the kinds customers came from", () => {
