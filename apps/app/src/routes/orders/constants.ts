@@ -191,7 +191,7 @@ export const ORDER_IMPORT_TEMPLATES = {
     rows: [
       [
         "DH001",
-        "0901234567",
+        "555 0123",
         "Emma Clarke",
         "Vitamin C serum",
         "Serum",
@@ -203,7 +203,7 @@ export const ORDER_IMPORT_TEMPLATES = {
       ],
       [
         "DH001",
-        "0901234567",
+        "555 0123",
         "Emma Clarke",
         "Makeup remover",
         "Makeup remover",
@@ -215,7 +215,7 @@ export const ORDER_IMPORT_TEMPLATES = {
       ],
       [
         "DH002",
-        "0912345678",
+        "555 0456",
         "Daniel Park",
         "Sunscreen",
         "Sunscreen",

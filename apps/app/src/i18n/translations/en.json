@@ -5253,7 +5253,7 @@
       "editTitle": "Edit post",
       "description": "Write it once and Ecbot posts it to the Pages and accounts you pick. Each channel can have its own version.",
       "text": "Post",
-      "textPlaceholder": "Tet gift box, 3 items, 15% off when you pre-order...",
+      "textPlaceholder": "Holiday gift box, 3 items, 15% off when you pre-order...",
       "textHint": "Channels post plain text, without bold or italics.",
       "images": {
         "label": "Photos",
@@ -5345,7 +5345,7 @@
         "KNOWLEDGE": "Products and photos in your knowledge",
         "OFFERS": "Offers running in Marketing",
         "QUESTIONS": "What customers asked most this week",
-        "HOLIDAYS": "Holidays and sale days (12/12, Tet, 8/3)"
+        "HOLIDAYS": "Holidays and sale days (12/12, Lunar New Year, 8/3)"
       },
       "avoid": "The bot must not mention",
       "avoidPlaceholder": "For example: wholesale prices, competitor names",
