@@ -1,4 +1,5 @@
 import { clx } from "@medusajs/ui";
+import { IconAvatar } from "@repo/ui/common-components";
 import type { FC } from "react";
 import { ARRIVAL_KIND_STYLE, type ArrivalKind } from "./constants";
 
@@ -6,35 +7,33 @@ type Props = {
   kind: ArrivalKind;
   /** The ad's picture, shown instead of the icon when there is one. */
   photoUrl?: string;
-  size?: "small" | "base";
+  size?: "small" | "large";
 };
 
-/** The kind's icon on its tag colour, or the ad's picture. */
-export const ArrivalIcon: FC<Props> = ({ kind, photoUrl, size = "base" }) => {
+/** The kind's icon in its tag colour, or the ad's picture, in an icon box. */
+export const ArrivalIcon: FC<Props> = ({ kind, photoUrl, size = "large" }) => {
   const { icon: Icon, className } = ARRIVAL_KIND_STYLE[kind];
-  const box = size === "small" ? "size-5 rounded" : "size-9 rounded-md";
-
-  if (photoUrl) {
-    return (
-      <img
-        src={photoUrl}
-        alt=""
-        className={clx(box, "shrink-0 object-cover")}
-        loading="lazy"
-      />
-    );
-  }
 
   return (
-    <span
-      aria-hidden
-      className={clx(
-        box,
-        className,
-        "flex shrink-0 items-center justify-center",
+    <IconAvatar size={size} className="overflow-hidden">
+      {photoUrl ? (
+        <img
+          src={photoUrl}
+          alt=""
+          className="size-full object-cover"
+          loading="lazy"
+        />
+      ) : (
+        <div
+          aria-hidden
+          className={clx(
+            "flex size-full items-center justify-center",
+            className,
+          )}
+        >
+          <Icon size={size === "small" ? 14 : 16} stroke={1.75} />
+        </div>
       )}
-    >
-      <Icon size={size === "small" ? 12 : 16} stroke={1.75} />
-    </span>
+    </IconAvatar>
   );
 };

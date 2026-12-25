@@ -18,27 +18,27 @@ export const ARRIVAL_KIND_STYLE: Record<
 > = {
   AD: {
     icon: IconSpeakerphone,
-    className: "bg-ui-tag-orange-bg text-ui-tag-orange-icon",
+    className: "text-ui-tag-orange-icon",
   },
   WEBSITE: {
     icon: IconWorld,
-    className: "bg-ui-tag-blue-bg text-ui-tag-blue-icon",
+    className: "text-ui-tag-blue-icon",
   },
   POST: {
     icon: IconNews,
-    className: "bg-ui-tag-purple-bg text-ui-tag-purple-icon",
+    className: "text-ui-tag-purple-icon",
   },
   STORY: {
     icon: IconCircleDashed,
-    className: "bg-ui-tag-green-bg text-ui-tag-green-icon",
+    className: "text-ui-tag-green-icon",
   },
   LINK: {
     icon: IconLink,
-    className: "bg-ui-tag-neutral-bg text-ui-tag-neutral-icon",
+    className: "text-ui-tag-neutral-icon",
   },
   DIRECT: {
     icon: IconMessageCircle,
-    className: "bg-ui-tag-neutral-bg text-ui-tag-neutral-icon",
+    className: "text-ui-tag-neutral-icon",
   },
 };
 
