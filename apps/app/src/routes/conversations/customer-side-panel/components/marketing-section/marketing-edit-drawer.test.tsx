@@ -36,7 +36,6 @@ const marketing: CustomerMarketingStateGetResponseDto = {
   hostileEvent: null,
   freeWindows: [],
   reactions: [],
-  firstSource: null,
 };
 
 const renderDrawer = () => {

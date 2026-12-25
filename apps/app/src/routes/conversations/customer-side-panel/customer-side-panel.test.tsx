@@ -33,9 +33,7 @@ vi.mock("@/hooks/api/customer-marketing", () => ({
 
 const updateMutate = vi.fn();
 
-const featureFlags = vi.hoisted(() => ({
-  customerSources: true,
-}));
+const featureFlags = vi.hoisted(() => ({}));
 vi.mock("@/hooks/api/feature-flags", () => ({
   useFeatureFlags: () => ({
     flags: featureFlags,

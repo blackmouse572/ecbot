@@ -4445,7 +4445,6 @@
       "reactionEnded": "Hết tạm hoãn một nhóm hàng",
       "intent": "Quan tâm theo nhóm hàng: {{to}}",
       "source": "Đến qua link nguồn",
-      "sourceNamed": "Đến qua {{name}}",
       "followOn": "Quan tâm Zalo OA",
       "followOff": "Bỏ quan tâm Zalo OA"
     },

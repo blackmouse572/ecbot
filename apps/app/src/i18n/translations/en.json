@@ -4454,7 +4454,6 @@
       "reactionEnded": "Product group pause ended",
       "intent": "Product group interest: {{to}}",
       "source": "Came through a source link",
-      "sourceNamed": "Came through {{name}}",
       "followOn": "Followed the Zalo OA",
       "followOff": "Unfollowed the Zalo OA"
     },

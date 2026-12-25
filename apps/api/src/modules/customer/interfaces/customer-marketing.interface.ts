@@ -1,4 +1,3 @@
-import { TrackedLinkEntity } from '../repository/entities/tracked-link.entity';
 import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
 import type { CustomerProductReactionEntity } from '../repository/entities/customer-product-reaction.entity';
 import {
@@ -54,21 +53,6 @@ export interface ICustomerMarketingFreeWindow {
     lastInboundAt: Date;
     /** Null: no limit (Telegram). */
     openUntil: Date | null;
-}
-
-/** Nguồn đầu tiên, as the panel and list rows show it. */
-export interface ICustomerMarketingFirstSource {
-    sourceId: string;
-    sourceName: string;
-    codeName: string | null;
-    channel: ENUM_ACCOUNT_TYPE;
-    at: Date;
-}
-
-/** A tracked link a customer arrived through, and when. */
-export interface ICustomerMarketingArrivalAt {
-    link: TrackedLinkEntity;
-    at: Date;
 }
 
 /** Customers list filters on the marketing labels. */

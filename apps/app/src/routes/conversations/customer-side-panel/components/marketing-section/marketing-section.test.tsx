@@ -23,9 +23,7 @@ const state = vi.hoisted(() => ({
   arrivals: [] as unknown[],
 }));
 
-const featureFlags = vi.hoisted(() => ({
-  customerSources: true,
-}));
+const featureFlags = vi.hoisted(() => ({}));
 vi.mock("@/hooks/api/feature-flags", () => ({
   useFeatureFlags: () => ({
     flags: featureFlags,
@@ -118,7 +116,6 @@ const renderSection = (
 
 describe("MarketingSection", () => {
   beforeEach(() => {
-    featureFlags.customerSources = true;
     state.arrivals = [];
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
     state.marketing = {
@@ -150,7 +147,6 @@ describe("MarketingSection", () => {
         },
       ],
       reactions: [],
-      firstSource: null,
     };
     state.events = [];
   });

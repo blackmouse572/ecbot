@@ -56,13 +56,6 @@ const customers = [
       permissionUntil: null,
       hostile: false,
       dormant: false,
-      firstSource: {
-        sourceId: "src-1",
-        sourceName: "Tờ rơi Tết",
-        codeName: "KOL Minh Thư",
-        channel: "FACEBOOK_PAGE",
-        at: "2026-09-20T08:00:00Z",
-      },
     },
   },
   {
@@ -78,7 +71,6 @@ const customers = [
       permissionUntil: null,
       hostile: true,
       dormant: true,
-      firstSource: null,
     },
   },
 ];

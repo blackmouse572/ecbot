@@ -9,7 +9,7 @@ import { RailNav } from "./main-rail";
 
 vi.mock("@/hooks/api/feature-flags", () => ({
   useFeatureFlags: () => ({
-    flags: { customerSources: true, marketing: true },
+    flags: { marketing: true },
     isLoading: false,
     isError: false,
   }),

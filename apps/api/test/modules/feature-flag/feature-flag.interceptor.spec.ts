@@ -58,7 +58,7 @@ describe('FeatureFlagInterceptor', () => {
 
     it('404s a flagged route with no workspace resolved', async () => {
         reflector.getAllAndOverride.mockReturnValue(
-            ENUM_FEATURE_FLAG.CUSTOMER_SOURCES
+            ENUM_FEATURE_FLAG.MARKETING
         );
 
         await expect(

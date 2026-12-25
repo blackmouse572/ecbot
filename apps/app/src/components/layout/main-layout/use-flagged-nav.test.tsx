@@ -5,7 +5,6 @@ import { useCoreRoutes } from "./use-core-routes";
 import { useMarketingRoutes } from "./use-marketing-routes";
 
 const flags = vi.hoisted(() => ({
-  customerSources: true,
   marketing: true,
 }));
 const orderSettings = vi.hoisted(() => ({ enabled: true }));
@@ -23,7 +22,6 @@ const paths = (items: { to: string }[]) => items.map((item) => item.to);
 
 describe("flagged nav items", () => {
   afterEach(() => {
-    flags.customerSources = true;
     flags.marketing = true;
     orderSettings.enabled = true;
   });
@@ -44,7 +42,6 @@ describe("flagged nav items", () => {
   });
 
   it("drops each one while its flag is off, and keeps Đơn hàng", () => {
-    flags.customerSources = false;
     flags.marketing = false;
 
     expect(paths(renderHook(useCoreRoutes).result.current)).toContain(

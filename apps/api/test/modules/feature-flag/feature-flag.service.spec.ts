@@ -18,14 +18,10 @@ describe('FeatureFlagService', () => {
     describe('without a provider (open edition)', () => {
         it('reads the env switches', async () => {
             const service = new FeatureFlagService(
-                config({
-                    'featureFlag.customer-sources': false,
-                    'featureFlag.marketing': true,
-                }) as any
+                config({ 'featureFlag.marketing': true }) as any
             );
 
             await expect(service.forWorkspace('w1')).resolves.toEqual({
-                customerSources: false,
                 marketing: true,
             });
         });
