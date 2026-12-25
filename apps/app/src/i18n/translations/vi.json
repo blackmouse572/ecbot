@@ -1335,8 +1335,12 @@
       "create": "đã tạo quy trình <link/>",
       "update": "đã cập nhật quy trình <link/>",
       "delete": "đã xóa quy trình {{name}}",
-      "enable": "đã bật quy trình {{name}} cho agent",
-      "disable": "đã tắt quy trình {{name}} cho agent"
+      "enable": "đã bật quy trình <link/> cho agent",
+      "disable": "đã tắt quy trình <link/> cho agent",
+      "enableFor": "đã bật quy trình <link/> cho agent {{agent}}",
+      "disableFor": "đã tắt quy trình <link/> cho agent {{agent}}",
+      "enableUnnamed": "đã bật một quy trình cho agent",
+      "disableUnnamed": "đã tắt một quy trình cho agent"
     },
     "knowledgeBase": {
       "create": "đã thêm kiến thức <link/>",
