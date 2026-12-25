@@ -20,6 +20,7 @@ class ResizeObserverMock {
 const state = vi.hoisted(() => ({
   marketing: undefined as unknown,
   events: [] as unknown[],
+  arrivals: [] as unknown[],
 }));
 
 const featureFlags = vi.hoisted(() => ({
@@ -49,7 +50,28 @@ vi.mock("@/hooks/api/customer-marketing", () => ({
   useUpdateCustomerMarketing: () => ({ mutateAsync: vi.fn() }),
 }));
 
+vi.mock("@/hooks/api/customer-arrivals", () => ({
+  useCustomerArrivals: () => ({
+    arrivals: state.arrivals,
+    isPending: false,
+    isError: false,
+  }),
+}));
+
 import { MarketingSection } from "./marketing-section";
+
+const arrival = (overrides: Record<string, unknown>) => ({
+  id: crypto.randomUUID(),
+  kind: "DIRECT",
+  key: "acc-1",
+  label: null,
+  detail: {},
+  conversationId: "conv-1",
+  accountId: "acc-1",
+  messageId: null,
+  createdAt: "2026-02-12T12:42:00Z",
+  ...overrides,
+});
 
 const event = (overrides: Record<string, unknown>) => ({
   id: crypto.randomUUID(),
@@ -67,7 +89,10 @@ const event = (overrides: Record<string, unknown>) => ({
 
 const NOW = new Date("2026-02-13T06:00:00Z").getTime();
 
-const renderSection = (onViewMessage = vi.fn()) => {
+const renderSection = (
+  onViewMessage = vi.fn(),
+  conversationId: string | null = "conv-1",
+) => {
   render(
     <MemoryRouter initialEntries={["/lumi"]}>
       <Routes>
@@ -78,7 +103,7 @@ const renderSection = (onViewMessage = vi.fn()) => {
               <MarketingSection
                 customerId="c-1"
                 customerName="Võ Thanh Tâm"
-                conversationId="conv-1"
+                conversationId={conversationId ?? undefined}
                 onViewMessage={onViewMessage}
               />
             </TooltipProvider>
@@ -94,6 +119,7 @@ const renderSection = (onViewMessage = vi.fn()) => {
 describe("MarketingSection", () => {
   beforeEach(() => {
     featureFlags.customerSources = true;
+    state.arrivals = [];
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
     state.marketing = {
       stage: "ASKED_PRICE",
@@ -259,36 +285,48 @@ describe("MarketingSection", () => {
     expect(screen.queryByText("Product groups")).not.toBeInTheDocument();
   });
 
-  it("links the first source and names the code the customer came through", () => {
-    state.marketing = {
-      ...(state.marketing as object),
-      firstSource: {
-        sourceId: "src-1",
-        sourceName: "Tờ rơi trong hộp quà Tết",
-        codeName: "KOL Minh Thư",
-        channel: "FACEBOOK_PAGE",
-        at: "2026-02-12T12:42:00Z",
-      },
-    };
-    renderSection();
+  it("shows where the customer came from last on the customer page, the earlier times folded", async () => {
+    state.arrivals = [
+      arrival({
+        kind: "AD",
+        key: "6045",
+        label: "Hộp quà Tết 2027",
+        createdAt: "2026-02-13T02:40:00Z",
+      }),
+      arrival({
+        kind: "WEBSITE",
+        key: "google:lumicoffee.vn/banh-quy",
+        label: "lumicoffee.vn/banh-quy",
+        detail: { host: "lumicoffee.vn", page: "/banh-quy", from: "google" },
+      }),
+    ];
+    renderSection(vi.fn(), null);
 
+    expect(screen.getByText("Came from")).toBeInTheDocument();
+    expect(screen.getByText("Hộp quà Tết 2027")).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Tờ rơi trong hộp quà Tết" }),
-    ).toHaveAttribute("href", "/lumi/sources/src-1");
-    expect(screen.getByText(/^Through KOL Minh Thư, /)).toBeInTheDocument();
+      screen.queryByText("lumicoffee.vn/banh-quy"),
+    ).not.toBeInTheDocument();
+
+    await userEvent.click(
+      screen.getByRole("button", { name: /Show 1 earlier/ }),
+    );
+
+    expect(screen.getByText("lumicoffee.vn/banh-quy")).toBeInTheDocument();
+    expect(screen.getByText(/^Website, from Google · /)).toBeInTheDocument();
   });
 
-  it("leaves out the first source while the flag is off", () => {
-    featureFlags.customerSources = false;
-    renderSection();
+  it("leaves out Came from before any arrival is known", () => {
+    state.arrivals = [];
+    renderSection(vi.fn(), null);
 
-    expect(screen.queryByText("First source")).not.toBeInTheDocument();
+    expect(screen.queryByText("Came from")).not.toBeInTheDocument();
   });
 
-  it("says the customer wrote in directly when there is no source", () => {
+  it("leaves out Came from in a chat, which shows its own arrival cards", () => {
+    state.arrivals = [arrival({ kind: "AD", key: "6045", label: "Hộp quà" })];
     renderSection();
 
-    expect(screen.getByText("First source")).toBeInTheDocument();
-    expect(screen.getByText("Messaged the page directly")).toBeInTheDocument();
+    expect(screen.queryByText("Came from")).not.toBeInTheDocument();
   });
 });

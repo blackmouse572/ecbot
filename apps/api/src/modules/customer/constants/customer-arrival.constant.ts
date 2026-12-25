@@ -15,6 +15,9 @@ export const CUSTOMER_ARRIVAL_BOT_NOTE_MS = 24 * 60 * 60 * 1000;
 export const CUSTOMER_ARRIVAL_LABEL_MAX = 200;
 export const CUSTOMER_ARRIVAL_KEY_MAX = 255;
 
+/** Most rows the Khách đến từ report returns. */
+export const CUSTOMER_ARRIVAL_REPORT_MAX = 100;
+
 /**
  * Referring sites grouped by name, so the shop sees "Google", not a URL.
  * The first pattern that matches the host wins.

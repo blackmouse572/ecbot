@@ -20,5 +20,9 @@
             "limit": "A customer can have at most {max} remembered facts. Remove one first.",
             "notFound": "Fact not found."
         }
+    },
+    "arrival": {
+        "list": "Customer arrivals listed.",
+        "report": "Customer arrival report ready."
     }
 }
