@@ -14,6 +14,7 @@ import { MARKETING_OVERVIEW_MAX_MOVES } from '../../constants/marketing-overview
 import { MARKETING_ORDER_WINDOW_DAYS } from '../../constants/marketing-send.constant';
 import { ENUM_MARKETING_MESSAGE_STATUS } from '../../enums/marketing-send.enum';
 import { ENUM_MARKETING_TODO } from '../../enums/marketing-overview.enum';
+import { ENUM_MARKETING_POST_STATUS } from '../../enums/marketing-post.enum';
 import {
     IMarketingOverviewFunnelRow,
     IMarketingOverviewMoveRow,
@@ -273,6 +274,30 @@ export class MarketingOverviewRepository extends DatabaseRepository<CustomerEnti
                 AND e.created_at >= w.now - make_interval(days => w.days * 2)
                 AND e.created_at <= w.now
                 AND c.deleted_at IS NULL`,
+            windowParams(w)
+        );
+        return { current: num(row?.current), previous: num(row?.previous) };
+    }
+
+    /** Bài đã đăng: posts that went out within the range, and the range before. */
+    async published(
+        w: IMarketingOverviewWindow
+    ): Promise<IMarketingOverviewOptOutRow> {
+        const [row] = await this.run(
+            `WITH ${WINDOW}
+            SELECT COUNT(*) FILTER (
+                       WHERE p.published_at >= ${PERIOD_START}
+                   ) AS current,
+                   COUNT(*) FILTER (
+                       WHERE p.published_at < ${PERIOD_START}
+                   ) AS previous
+            FROM marketing_posts p
+            CROSS JOIN w
+            WHERE p.workspace_id = w.ws
+                AND p.status = '${ENUM_MARKETING_POST_STATUS.PUBLISHED}'
+                AND p.deleted_at IS NULL
+                AND p.published_at >= w.now - make_interval(days => w.days * 2)
+                AND p.published_at <= w.now`,
             windowParams(w)
         );
         return { current: num(row?.current), previous: num(row?.previous) };

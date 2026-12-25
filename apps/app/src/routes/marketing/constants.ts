@@ -467,3 +467,9 @@ export const MARKETING_PROFILE_GAP_COLOR = {
 
 /** Dịp sắp tới: the rail's open state, kept per browser. */
 export const MARKETING_OCCASIONS_RAIL_KEY = "ecbot:marketing-occasions-rail";
+
+/** Tổng quan asks for at most this many jobs a week (Jaden, 2026-12-24). */
+export const OVERVIEW_JOBS_MAX = 3;
+
+/** A date with no post this close gets a job on Tổng quan. */
+export const OVERVIEW_OCCASION_DAYS = 14;

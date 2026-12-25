@@ -24,6 +24,7 @@ describe('MarketingOverviewService', () => {
         optOuts: jest.fn(),
         results: jest.fn(),
         nudges: jest.fn(),
+        published: jest.fn(),
     };
     const settings = { rules: jest.fn() };
     // The shop's day, as HelperDateService gives it in the app timezone (UTC).
@@ -79,6 +80,7 @@ describe('MarketingOverviewService', () => {
             todoTotal: todo(6, 1),
         });
         repository.optOuts.mockResolvedValue({ current: 2, previous: 1 });
+        repository.published.mockResolvedValue({ current: 2, previous: 5 });
         repository.results.mockResolvedValue({
             sent: { current: 200, previous: 160 },
             replied: { current: 12, previous: 16 },
@@ -199,6 +201,17 @@ describe('MarketingOverviewService', () => {
             replyRatePrevious: 10,
             orders: 9,
             ordersPrevious: 0,
+        });
+    });
+
+    it('counts the customers who replied and the posts that went out, for Tổng quan', async () => {
+        const overview = await service.get('ws1', 7, now);
+
+        expect(overview.health).toMatchObject({
+            replied: 12,
+            repliedPrevious: 16,
+            posts: 2,
+            postsPrevious: 5,
         });
     });
 

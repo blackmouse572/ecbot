@@ -1,4 +1,7 @@
-import type { AccountGetDetailResponseDto } from "@repo/client";
+import type {
+  MarketingOverviewTodoDto,
+  AccountGetDetailResponseDto,
+} from "@repo/client";
 import type { CustomerTagGetResponseDto } from "@/hooks/api/customer-tags";
 import type { StepFormData } from "./marketing-send-custom/steps";
 import type { MarketingOverviewStageDto } from "@/hooks/api/marketing-overview";
@@ -66,3 +69,9 @@ export type ProfileSection =
   | "facts"
   | "competitor"
   | "dates";
+
+/** One row of the Tổng quan to-do list: one job, one button. */
+export type OverviewJob =
+  | { kind: "send"; key: MarketingOverviewTodoDto["key"]; count: number }
+  | { kind: "review"; count: number; occasion?: { name: string; date: string } }
+  | { kind: "occasion"; name: string; date: string };

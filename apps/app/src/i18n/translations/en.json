@@ -4638,45 +4638,30 @@
       "customers_one": "{{value}} customer",
       "customers_other": "{{value}} customers",
       "todos": {
-        "title": "To do this week",
-        "excluded": "{{value}} customers left out.",
         "NEW": {
           "title_one": "{{value}} customer wrote for the first time this week",
-          "title_other": "{{value}} customers wrote for the first time this week",
-          "what_one": "customer wrote for the first time this week",
-          "what_other": "customers wrote for the first time this week"
+          "title_other": "{{value}} customers wrote for the first time this week"
         },
         "INTERESTED": {
           "title_one": "{{value}} customer looked at products but did not ask the price",
-          "title_other": "{{value}} customers looked at products but did not ask the price",
-          "what_one": "customer looked at products but did not ask the price",
-          "what_other": "customers looked at products but did not ask the price"
+          "title_other": "{{value}} customers looked at products but did not ask the price"
         },
         "ASKED_PRICE": {
           "title_one": "{{value}} customer asked the price in the last 7 days and did not buy",
-          "title_other": "{{value}} customers asked the price in the last 7 days and did not buy",
-          "what_one": "customer asked the price in the last 7 days and did not buy",
-          "what_other": "customers asked the price in the last 7 days and did not buy"
+          "title_other": "{{value}} customers asked the price in the last 7 days and did not buy"
         },
         "CROSS_SELL": {
           "title_one": "{{value}} customer bought for the first time 15 to 30 days ago",
-          "title_other": "{{value}} customers bought for the first time 15 to 30 days ago",
-          "what_one": "customer bought for the first time 15 to 30 days ago",
-          "what_other": "customers bought for the first time 15 to 30 days ago"
+          "title_other": "{{value}} customers bought for the first time 15 to 30 days ago"
         },
         "REPURCHASE": {
           "title_one": "{{value}} customer is about to run out",
-          "title_other": "{{value}} customers are about to run out",
-          "what_one": "customer is about to run out",
-          "what_other": "customers are about to run out"
+          "title_other": "{{value}} customers are about to run out"
         },
         "WIN_BACK": {
           "title_one": "{{value}} customer bought but has not come back in 31 to 90 days",
-          "title_other": "{{value}} customers bought but have not come back in 31 to 90 days",
-          "what_one": "customer bought but has not come back in 31 to 90 days",
-          "what_other": "customers bought but have not come back in 31 to 90 days"
-        },
-        "notNeeded": "Nothing to send yet"
+          "title_other": "{{value}} customers bought but have not come back in 31 to 90 days"
+        }
       },
       "funnel": {
         "title": "Customers who reached each stage",
@@ -4691,11 +4676,9 @@
       },
       "health": {
         "sent": "Offers sent",
-        "replyRate": "Reply rate",
         "orders": "Orders after an offer",
-        "optOuts": "Opted out",
-        "paused": "Paused",
-        "pausedHint": "They receive offers again when the pause ends"
+        "replied": "Customers replied",
+        "posts": "Posts published"
       },
       "nudges": {
         "title": "Bot nudges to customers who asked the price",
@@ -4707,21 +4690,32 @@
         "none": "<b>Bot nudges after a price question</b>: none sent in the last {{days}} days."
       },
       "hero": {
-        "eyebrow": "Marketing · since {{date}}",
-        "since": "Since {{date}}",
-        "title_one": "{{value}} customer to message this week",
-        "title_other": "{{value}} customers to message this week",
-        "excluded": "Left out <b>{{value}}</b> who should not get a message.",
-        "results": "Messages from the last {{days}} days: <b>{{rate}}</b> of customers replied and brought <b>{{orders}}</b> orders.",
+        "eyebrow": "Marketing · {{date}}",
+        "title_one": "Just 1 thing to do this week",
+        "title_other": "{{count}} things to do this week",
+        "results": "Messages sent in the last {{days}} days got <b>{{replied}} replies</b> and <b>{{orders}} orders</b>.",
         "noSends": "No messages sent in the last {{days}} days.",
-        "stages": "{{value}} customers by stage",
-        "doFirst": "Do this first"
+        "done": "All done for this week"
       },
       "results": {
         "before": "Previous {{days}} days",
-        "now": "Last {{days}} days",
-        "paused": "{{value}} customers paused for now"
-      }
+        "now": "Last {{days}} days"
+      },
+      "jobs": {
+        "sendHint": "The AI writes the message. Read it, then send.",
+        "review_one": "Review 1 post the AI wrote",
+        "review_other": "Review {{count}} posts the AI wrote",
+        "reviewHint": "Posts go out only after you approve them.",
+        "reviewFor": "One is for {{name}} on {{date}}.",
+        "reviewAction_one": "See post",
+        "reviewAction_other": "See {{count}} posts",
+        "occasion": "No post for {{name}} ({{date}}) yet",
+        "occasionHint": "The AI writes one for this date. Nothing goes out until you approve it.",
+        "scheduled_one": "1 post scheduled",
+        "scheduled_other": "{{count}} posts scheduled"
+      },
+      "customersCard": "Your customers",
+      "resultsTitle": "Results"
     },
     "exclusion": {
       "STOPPED": "stopped offers",

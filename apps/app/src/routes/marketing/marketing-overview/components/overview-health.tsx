@@ -1,10 +1,8 @@
 import type { MarketingOverviewResponseDto } from "@/hooks/api/marketing-overview";
-import { RateRing } from "@/routes/dashboard/components/analytics/rate-ring";
 import { useAnalyticsFormat } from "@/routes/dashboard/components/analytics/use-analytics-format";
-import { Text } from "@medusajs/ui";
 import { statChange } from "@repo/ui/charts";
 import {
-  IconBellOff,
+  IconFileText,
   IconMessageReply,
   IconSend,
   IconShoppingBag,
@@ -21,9 +19,10 @@ type OverviewHealthProps = {
 };
 
 /**
- * What the sends did over the range against the range before: four big
- * numbers, each with its change and two short bars. Dừng nhận tin also says
- * how many customers have paused offers for now.
+ * What marketing did over the range against the range before: offers
+ * sent, customers who replied, orders after an offer and posts published,
+ * each with its change and two short bars. Dừng nhận tin stays on Chiến
+ * dịch.
  */
 export const OverviewHealth: FC<OverviewHealthProps> = ({
   overview,
@@ -34,24 +33,14 @@ export const OverviewHealth: FC<OverviewHealthProps> = ({
   const f = useAnalyticsFormat();
   const h = overview?.health;
 
-  const count = (
-    current?: number,
-    previous?: number,
-    lowerIsBetter = false,
-  ) => {
+  const count = (current?: number, previous?: number) => {
     const change = statChange(current, previous);
-    return change
-      ? {
-          change: f.signed(change),
-          better: lowerIsBetter ? change < 0 : change > 0,
-        }
-      : {};
+    return change ? { change: f.signed(change), better: change > 0 } : {};
   };
   const pair = (previous: number, current: number, format = f.number) => ({
     before: [previous, format(previous)] as [number, string],
     now: [current, format(current)] as [number, string],
   });
-  const rateChange = h && statChange(h.replyRate, h.replyRatePrevious, true);
 
   return (
     <div
@@ -69,30 +58,10 @@ export const OverviewHealth: FC<OverviewHealthProps> = ({
       />
       <ResultCard
         icon={<IconMessageReply />}
-        label={t("marketing.overview.health.replyRate")}
-        value={h && (h.replyRate === null ? "-" : f.percent(h.replyRate))}
-        change={
-          rateChange
-            ? t("general.changePoints", { value: f.signed(rateChange) })
-            : undefined
-        }
-        better={!!rateChange && rateChange > 0}
-        compare={
-          h && h.replyRate !== null && h.replyRatePrevious !== null
-            ? {
-                before: [h.replyRatePrevious, f.percent(h.replyRatePrevious)],
-                now: [h.replyRate, f.percent(h.replyRate)],
-              }
-            : undefined
-        }
-        aside={
-          h?.replyRate != null && (
-            <RateRing
-              percent={h.replyRate}
-              className="text-ui-tag-green-icon -my-1"
-            />
-          )
-        }
+        label={t("marketing.overview.health.replied")}
+        value={h && f.number(h.replied)}
+        {...count(h?.replied, h?.repliedPrevious)}
+        compare={h && pair(h.repliedPrevious, h.replied)}
         days={days}
         isLoading={isLoading}
       />
@@ -106,25 +75,11 @@ export const OverviewHealth: FC<OverviewHealthProps> = ({
         isLoading={isLoading}
       />
       <ResultCard
-        icon={<IconBellOff />}
-        label={t("marketing.overview.health.optOuts")}
-        value={h && f.number(h.optOuts)}
-        {...count(h?.optOuts, h?.optOutsPrevious, true)}
-        compare={h && pair(h.optOutsPrevious, h.optOuts)}
-        footer={
-          h && (
-            <div>
-              <Text size="xsmall" className="text-ui-fg-subtle">
-                {t("marketing.overview.results.paused", {
-                  value: f.number(h.paused),
-                })}
-              </Text>
-              <Text size="xsmall" className="text-ui-fg-muted max-sm:hidden">
-                {t("marketing.overview.health.pausedHint")}
-              </Text>
-            </div>
-          )
-        }
+        icon={<IconFileText />}
+        label={t("marketing.overview.health.posts")}
+        value={h && f.number(h.posts)}
+        {...count(h?.posts, h?.postsPrevious)}
+        compare={h && pair(h.postsPrevious, h.posts)}
         days={days}
         isLoading={isLoading}
       />

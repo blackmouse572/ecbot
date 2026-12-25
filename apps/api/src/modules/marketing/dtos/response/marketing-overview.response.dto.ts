@@ -116,6 +116,34 @@ export class MarketingOverviewHealthDto {
 
     @Expose()
     @ApiProperty({
+        example: 105,
+        description: 'Offers sent within the range that got a reply',
+    })
+    replied: number;
+
+    @Expose()
+    @ApiProperty({
+        example: 98,
+        description: 'Offers sent in the range before that got a reply',
+    })
+    repliedPrevious: number;
+
+    @Expose()
+    @ApiProperty({
+        example: 6,
+        description: 'Posts published within the range',
+    })
+    posts: number;
+
+    @Expose()
+    @ApiProperty({
+        example: 4,
+        description: 'Posts published in the range before',
+    })
+    postsPrevious: number;
+
+    @Expose()
+    @ApiProperty({
         example: 6.1,
         nullable: true,
         type: Number,
