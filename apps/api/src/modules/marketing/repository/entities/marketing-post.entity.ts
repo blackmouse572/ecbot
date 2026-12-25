@@ -61,6 +61,10 @@ export class MarketingPostEntity extends DatabaseEntityBase {
     @Property({ type: 'varchar', length: 200, nullable: true })
     reason?: string | null;
 
+    /** Gợi ý: the content pillar (Trụ cột nội dung) the bot wrote it for. */
+    @Property({ type: 'varchar', length: 80, nullable: true })
+    pillar?: string | null;
+
     /** When it goes out; null for a draft. */
     @Property({ type: 'timestamptz', nullable: true })
     scheduledAt?: Date | null;

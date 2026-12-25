@@ -37,14 +37,17 @@ function makeService(
             }
         ),
     };
+    const profileService = { prompt: jest.fn(async () => '') };
     return {
         service: new MarketingDraftService(
             ai as any,
             audience as any,
+            profileService as any,
             meter as any
         ),
         ai,
         meter,
+        profileService,
     };
 }
 
@@ -77,6 +80,21 @@ describe('MarketingDraftService', () => {
             source: ENUM_AI_USAGE_SOURCE.MARKETING_DRAFT,
             model: 'm1',
         });
+    });
+
+    it('adds the content profile to the instructions', async () => {
+        const { service, ai, profileService } = makeService('Chào {name}.');
+        profileService.prompt.mockResolvedValueOnce(
+            'Thông điệp chính của shop:\n- Gốm làm tay'
+        );
+
+        await service.draft('ws1', 'Lumi', {
+            preset: ENUM_MARKETING_TODO.ASKED_PRICE,
+        });
+
+        const [instructions] = ai.write.mock.calls[0] as unknown as [string];
+        expect(profileService.prompt).toHaveBeenCalledWith('ws1');
+        expect(instructions).toContain('- Gốm làm tay');
     });
 
     it('asks for a different text than the last one, in the language asked', async () => {

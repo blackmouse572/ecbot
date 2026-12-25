@@ -1,5 +1,6 @@
 import { ENUM_MARKETING_POST_SUGGEST_SOURCE } from 'src/modules/marketing/enums/marketing-post.enum';
 import {
+    missingPillar,
     parseSuggestions,
     suggestPrompt,
     suggestSlots,
@@ -62,7 +63,11 @@ describe('parseSuggestions', () => {
             3
         );
         expect(out).toEqual([
-            { reason: '12 khách hỏi kem chống nắng', text: 'Da dầu, đi nắng?' },
+            {
+                reason: '12 khách hỏi kem chống nắng',
+                text: 'Da dầu, đi nắng?',
+                pillar: null,
+            },
         ]);
     });
 
@@ -95,6 +100,9 @@ describe('suggestPrompt', () => {
         offers: [{ name: 'Tết', text: 'Giảm 15%' }],
         questions: ['Da dầu dùng được không?'],
         shoppingDays: ['12/12 (sale 12/12)'],
+        profile: '',
+        pillars: [],
+        missingPillar: null,
     };
 
     it('reads only the sources the shop ticked, and says what to avoid', () => {
@@ -110,5 +118,78 @@ describe('suggestPrompt', () => {
         expect(state).not.toContain('Giảm 15%');
         expect(state).not.toContain('Da dầu');
         expect(state).not.toContain('12/12');
+    });
+
+    it('adds the content profile and asks for a pillar per post', () => {
+        const { instructions } = suggestPrompt(
+            {
+                ...ctx,
+                profile: 'Hồ sơ nội dung của shop:\nTừ ngữ nên dùng: nóng hổi.',
+                pillars: ['Món mới', 'Hậu trường'],
+                missingPillar: 'Hậu trường',
+            },
+            2,
+            [ENUM_MARKETING_POST_SUGGEST_SOURCE.KNOWLEDGE],
+            null
+        );
+        expect(instructions).toContain('Từ ngữ nên dùng: nóng hổi.');
+        expect(instructions).toContain(
+            'Mỗi bài thuộc đúng một trụ cột: Món mới, Hậu trường.'
+        );
+        expect(instructions).toContain('ưu tiên trụ cột "Hậu trường"');
+        expect(instructions).toContain('"pillar": "tên trụ cột"');
+    });
+});
+
+describe('parseSuggestions pillar', () => {
+    it("keeps a pillar only when it names one of the shop's", () => {
+        const list = parseSuggestions(
+            JSON.stringify([
+                { reason: 'r', text: 'a', pillar: 'món mới ' },
+                { reason: 'r', text: 'b', pillar: 'Khác' },
+                { reason: 'r', text: 'c' },
+            ]),
+            3,
+            500,
+            ['Món mới']
+        );
+        expect(list.map(s => s.pillar)).toEqual(['Món mới', null, null]);
+    });
+});
+
+describe('missingPillar', () => {
+    const pillars = [
+        { name: 'Món mới', target: 40 },
+        { name: 'Hậu trường', target: 20 },
+        { name: 'Ưu đãi', target: 40 },
+    ];
+
+    it('picks the pillar furthest under its target share', () => {
+        expect(
+            missingPillar(pillars, {
+                'Món mới': 6,
+                'Hậu trường': 0,
+                'Ưu đãi': 4,
+            })
+        ).toBe('Hậu trường');
+    });
+
+    it('picks the biggest target when nothing was posted yet', () => {
+        expect(missingPillar(pillars, {})).toBe('Món mới');
+    });
+
+    it('is null without pillars', () => {
+        expect(missingPillar([], { x: 1 })).toBeNull();
+    });
+});
+
+describe('upcomingShoppingDays with shop dates', () => {
+    it("adds the shop's own dates in the window", () => {
+        const days = upcomingShoppingDays(
+            new Date('2026-12-25T03:00:00Z'),
+            'Asia/Ho_Chi_Minh',
+            [{ name: 'Sinh nhật quán', month: 1, day: 5, year: null }]
+        );
+        expect(days).toEqual(['1/1 (Tết Dương lịch)', '5/1 (Sinh nhật quán)']);
     });
 });

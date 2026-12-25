@@ -13,10 +13,14 @@ import {
 } from '../enums/marketing-draft.enum';
 import { IMarketingDraftInput } from '../interfaces/marketing-draft.interface';
 
-/** The instructions and state apps/ai writes a marketing offer from. */
+/**
+ * The instructions and state apps/ai writes a marketing offer from.
+ * `profile` is the shop's content profile block (Hồ sơ nội dung), if any.
+ */
 export function marketingDraftPrompt(
     shopName: string,
-    input: IMarketingDraftInput
+    input: IMarketingDraftInput,
+    profile = ''
 ): { instructions: string; state: string } {
     const audience = input.preset
         ? MARKETING_DRAFT_STAGE[input.preset]
@@ -34,6 +38,8 @@ export function marketingDraftPrompt(
         rewrite,
         MARKETING_DRAFT_TONE[input.tone ?? ENUM_MARKETING_DRAFT_TONE.FRIENDLY],
         ...MARKETING_DRAFT_RULES,
+        // The shop's own voice and facts win over the generic tone above.
+        ...(profile ? [profile] : []),
     ];
     const offer = input.offer?.trim() || 'none';
     return {

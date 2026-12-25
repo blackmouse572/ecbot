@@ -131,4 +131,56 @@ export class MarketingPostRepository extends DatabaseRepository<MarketingPostEnt
         );
         return rows.map(r => r.text);
     }
+
+    /**
+     * Dịp sắp tới: posts going out (or gone out) per day of the shop's
+     * calendar, from `from` up to `to`. Suggestions and drafts don't count.
+     */
+    async countByDay(
+        workspaceId: string,
+        from: Date,
+        to: Date,
+        timeZone: string
+    ): Promise<Record<string, number>> {
+        const rows: { day: string; count: string }[] = await this.em
+            .getConnection()
+            .execute(
+                `SELECT to_char(coalesce(published_at, scheduled_at) AT TIME ZONE ?, 'YYYY-MM-DD') AS day,
+                    count(*) AS count
+                 FROM marketing_posts
+                 WHERE workspace_id = ? AND deleted_at IS NULL
+                    AND status NOT IN (?, ?)
+                    AND coalesce(published_at, scheduled_at) >= ?
+                    AND coalesce(published_at, scheduled_at) < ?
+                 GROUP BY day`,
+                [
+                    timeZone,
+                    workspaceId,
+                    S.SUGGESTED,
+                    S.DRAFT,
+                    from.toISOString(),
+                    to.toISOString(),
+                ]
+            );
+        return Object.fromEntries(rows.map(r => [r.day, Number(r.count)]));
+    }
+
+    /** Trụ cột nội dung, 30 ngày qua: posts per pillar Gợi ý filed them under. */
+    async countByPillar(
+        workspaceId: string,
+        since: Date
+    ): Promise<Record<string, number>> {
+        const rows: { pillar: string; count: string }[] = await this.em
+            .getConnection()
+            .execute(
+                `SELECT pillar, count(*) AS count FROM marketing_posts
+                 WHERE workspace_id = ? AND deleted_at IS NULL
+                    AND pillar IS NOT NULL
+                    AND status NOT IN (?, ?)
+                    AND coalesce(published_at, scheduled_at) >= ?
+                 GROUP BY pillar`,
+                [workspaceId, S.SUGGESTED, S.DRAFT, since.toISOString()]
+            );
+        return Object.fromEntries(rows.map(r => [r.pillar, Number(r.count)]));
+    }
 }

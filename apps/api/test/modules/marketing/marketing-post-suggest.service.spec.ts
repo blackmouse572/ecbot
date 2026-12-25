@@ -1,3 +1,4 @@
+import { ENUM_MARKETING_PROFILE_SOURCE as PSRC } from 'src/modules/marketing/enums/marketing-profile.enum';
 import { ENUM_ACCOUNT_TYPE } from 'src/modules/account/enums/account.enum';
 import { MARKETING_POST_WRITE_TIMEOUT_MS } from 'src/modules/marketing/constants/marketing-post.constant';
 import {
@@ -40,6 +41,17 @@ function setup(postSuggest: object | null = on) {
         ]),
         suggestOffers: jest.fn(async () => []),
         suggestQuestions: jest.fn(async () => ['Da dầu dùng được không?']),
+        countByPillar: jest.fn(async () => ({})),
+    };
+    const profileService = {
+        read: jest.fn(async () => ({
+            messages: [],
+            pillars: [],
+            voice: null,
+            facts: null,
+            competitors: [],
+            shopDates: [],
+        })),
     };
     const postService = { createSuggestion: jest.fn() };
     const accounts = [
@@ -68,6 +80,7 @@ function setup(postSuggest: object | null = on) {
         settingsRepository as any,
         postRepository as any,
         postService as any,
+        profileService as any,
         accountRepository as any,
         ai as any,
         cloudTasks as any,
@@ -79,6 +92,7 @@ function setup(postSuggest: object | null = on) {
         settingsRepository,
         postRepository,
         postService,
+        profileService,
         accountRepository,
         ai,
         cloudTasks,
@@ -116,11 +130,57 @@ describe('MarketingPostSuggestService.suggest', () => {
         expect(calls[0][1]).toEqual({
             reason: '12 khách hỏi kem chống nắng',
             text: 'Bài 1',
+            pillar: null,
             scheduledAt: local('2026-12-08T20:00:00'),
         });
         expect(calls[1][1].scheduledAt).toEqual(local('2026-12-10T20:00:00'));
         // Instagram needs a picture; a suggestion has none yet.
         expect(calls[0][2].map((a: any) => a.id)).toEqual(['fb', 'tg']);
+    });
+
+    it("writes in the shop's voice, fills the short pillar and files each post under one", async () => {
+        const t = setup();
+        t.profileService.read.mockResolvedValueOnce({
+            messages: [],
+            pillars: [
+                { name: 'Món mới', target: 60, source: PSRC.USER },
+                { name: 'Hậu trường', target: 40, source: PSRC.USER },
+                { name: 'AI nghĩ', target: 10, source: PSRC.AI },
+            ],
+            voice: null,
+            facts: {
+                hotline: null,
+                link: null,
+                address: null,
+                neverMention: 'đối thủ',
+            },
+            competitors: [],
+            shopDates: [],
+        } as any);
+        t.postRepository.countByPillar.mockResolvedValueOnce({
+            'Món mới': 5,
+        } as any);
+        t.ai.write.mockResolvedValueOnce({
+            text: JSON.stringify([
+                { reason: 'r', text: 'Bài 1', pillar: 'Hậu trường' },
+            ]),
+            usage: undefined,
+            model: 'm',
+        } as any);
+
+        await t.service.suggest('ws', MONDAY_7AM);
+
+        const [instructions] = t.ai.write.mock.calls[0] as any;
+        expect(instructions).toContain('Không được nhắc đến: đối thủ.');
+        // The profile's Không nhắc đến replaces the old Cài đặt gợi ý one.
+        expect(instructions).not.toContain('giá shop khác');
+        expect(instructions).toContain(
+            'Mỗi bài thuộc đúng một trụ cột: Món mới, Hậu trường.'
+        );
+        expect(instructions).toContain('ưu tiên trụ cột "Hậu trường"');
+        expect(t.postService.createSuggestion.mock.calls[0][1].pillar).toBe(
+            'Hậu trường'
+        );
     });
 
     it('keeps every suggestion within the shortest limit of the chosen channels', async () => {

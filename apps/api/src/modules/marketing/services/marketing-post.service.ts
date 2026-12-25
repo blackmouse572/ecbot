@@ -75,7 +75,12 @@ export class MarketingPostService {
      */
     async createSuggestion(
         workspaceId: string,
-        suggestion: { text: string; reason: string; scheduledAt: Date },
+        suggestion: {
+            text: string;
+            reason: string;
+            pillar?: string | null;
+            scheduledAt: Date;
+        },
         accounts: AccountEntity[]
     ): Promise<MarketingPostEntity> {
         const em = this.postRepository.getEntityManager();
@@ -83,6 +88,7 @@ export class MarketingPostService {
             workspace: em.getReference(WorkspaceEntity, workspaceId),
             text: suggestion.text,
             reason: suggestion.reason || null,
+            pillar: suggestion.pillar ?? null,
             status: S.SUGGESTED,
             source: ENUM_MARKETING_POST_SOURCE.SUGGESTION,
             scheduledAt: suggestion.scheduledAt,

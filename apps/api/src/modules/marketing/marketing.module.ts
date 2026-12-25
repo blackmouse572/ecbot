@@ -32,6 +32,9 @@ import { MarketingMessageEntity } from './repository/entities/marketing-message.
 import { MarketingSendEntity } from './repository/entities/marketing-send.entity';
 import { MarketingSavedAudienceEntity } from './repository/entities/marketing-saved-audience.entity';
 import { MarketingSettingsEntity } from './repository/entities/marketing-settings.entity';
+import { MarketingProfileEntity } from './repository/entities/marketing-profile.entity';
+import { MarketingProfileRepository } from './repository/repositories/marketing-profile.repository';
+import { MarketingProfileService } from './services/marketing-profile.service';
 import { MarketingAudienceRepository } from './repository/repositories/marketing-audience.repository';
 import { MarketingJourneyRepository } from './repository/repositories/marketing-journey.repository';
 import { MarketingMessageRepository } from './repository/repositories/marketing-message.repository';
@@ -58,6 +61,7 @@ import { MarketingJourneyService } from './services/marketing-journey.service';
             CustomerEntity,
             MarketingSavedAudienceEntity,
             MarketingSettingsEntity,
+            MarketingProfileEntity,
             MarketingMessageEntity,
             MarketingSendEntity,
             MarketingJourneyEntity,
@@ -84,6 +88,8 @@ import { MarketingJourneyService } from './services/marketing-journey.service';
         MarketingSavedAudienceService,
         MarketingSettingsRepository,
         MarketingSettingsService,
+        MarketingProfileRepository,
+        MarketingProfileService,
         MarketingSendRepository,
         MarketingMessageRepository,
         MarketingSendService,
@@ -123,6 +129,7 @@ import { MarketingJourneyService } from './services/marketing-journey.service';
         MarketingAudienceService,
         MarketingSavedAudienceService,
         MarketingSettingsService,
+        MarketingProfileService,
         MarketingSendService,
         MarketingDraftService,
         MarketingPostService,
