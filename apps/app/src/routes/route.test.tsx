@@ -27,3 +27,19 @@ describe("route map — public table", () => {
     expect(paths).toMatchSnapshot();
   });
 });
+
+describe("route map — Nguồn khách", () => {
+  it("sends old Nguồn khách links to Khách đến từ", () => {
+    const find = (routes: RouteObject[]): RouteObject | undefined =>
+      routes
+        .map((route) =>
+          route.path === "sources/*" ? route : find(route.children ?? []),
+        )
+        .find(Boolean);
+    const route = find(getRouteMaps());
+
+    expect(route?.element).toMatchObject({
+      props: { to: "../marketing/arrivals", replace: true },
+    });
+  });
+});

@@ -12,6 +12,7 @@ describe('ChatbotSkillService admin', () => {
         {} as any,
         {} as any,
         {} as any,
+        {} as any,
         {} as any
     );
 

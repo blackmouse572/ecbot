@@ -8,6 +8,7 @@ import { ChatbotSkillService } from '../../../../src/modules/skill/services/chat
 import { ChatbotCacheService } from '../../../../src/modules/ai-cache/services/chatbot-cache.service';
 import { ChatbotToolRepository } from '../../../../src/modules/tool/repository/repositories/chatbot-tool.repository';
 import { ToolRepository } from '../../../../src/modules/tool/repository/repositories/tool.repository';
+import { ChatbotRepository } from '../../../../src/modules/chatbot/repository/repositories/chatbot.repository';
 import { ENUM_TOOL_STATUS } from '../../../../src/modules/tool/enums/tool-status.enum';
 
 describe('ChatbotSkillService', () => {
@@ -27,6 +28,8 @@ describe('ChatbotSkillService', () => {
         findOneOwned: jest.fn(),
         findOneReadable: jest.fn(),
     };
+
+    const mockChatbotRepo = { findOne: jest.fn() };
 
     const mockEntityManager = {
         flush: jest.fn().mockResolvedValue(undefined),
@@ -53,6 +56,7 @@ describe('ChatbotSkillService', () => {
                     useValue: mockChatbotToolRepo,
                 },
                 { provide: ToolRepository, useValue: mockToolRepo },
+                { provide: ChatbotRepository, useValue: mockChatbotRepo },
                 { provide: EntityManager, useValue: mockEntityManager },
                 {
                     provide: ChatbotCacheService,
@@ -68,6 +72,13 @@ describe('ChatbotSkillService', () => {
         jest.clearAllMocks();
     });
 
+    beforeEach(() => {
+        mockChatbotRepo.findOne.mockResolvedValue({
+            id: chatbotId,
+            name: 'Mộc',
+        });
+    });
+
     describe('attach', () => {
         it('throws when the skill is not owned by the workspace', async () => {
             mockSkillRepo.findOneOwned.mockResolvedValue(null);
@@ -75,6 +86,40 @@ describe('ChatbotSkillService', () => {
             await expect(
                 service.attach(workspaceId, chatbotId, skillId, {} as any)
             ).rejects.toThrow(NotFoundException);
+        });
+
+        it('refuses a chatbot outside the workspace', async () => {
+            mockSkillRepo.findOneOwned.mockResolvedValue({ id: skillId });
+            mockChatbotRepo.findOne.mockResolvedValue(null);
+
+            await expect(
+                service.attach(workspaceId, chatbotId, skillId, {} as any)
+            ).rejects.toThrow(NotFoundException);
+            expect(mockChatbotRepo.findOne).toHaveBeenCalledWith({
+                id: chatbotId,
+                workspace: workspaceId,
+                deletedAt: null,
+            });
+            expect(mockEntityManager.persistAndFlush).not.toHaveBeenCalled();
+        });
+
+        it('creates the row with the loaded skill and chatbot, so both have names', async () => {
+            const skill = { id: skillId, name: 'Đặt bàn' };
+            mockSkillRepo.findOneOwned.mockResolvedValue(skill);
+            mockChatbotSkillRepo.findOneByChatbotAndSkill.mockResolvedValue(
+                null
+            );
+            mockChatbotSkillRepo.create.mockImplementation(data => data);
+
+            const row = await service.attach(
+                workspaceId,
+                chatbotId,
+                skillId,
+                {} as any
+            );
+
+            expect(row.skill.name).toBe('Đặt bàn');
+            expect(row.chatbot.name).toBe('Mộc');
         });
 
         it('scopes the chatbot-skill lookup to the workspace (cross-tenant guard)', async () => {

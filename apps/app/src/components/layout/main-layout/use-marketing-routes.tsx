@@ -1,6 +1,6 @@
 import { useFeatureFlags } from "@/hooks/api/feature-flags";
 import { useWorkspace } from "@/hooks/api/workspace";
-import { ArrowDownLeft, DocumentText, Link, PaperPlane } from "@medusajs/icons";
+import { ArrowDownLeft, DocumentText, PaperPlane } from "@medusajs/icons";
 import type { INavItem } from "@repo/ui/layout";
 import { IconSpeakerphone } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
@@ -10,8 +10,7 @@ import { ROUTES } from "@/routes";
 import { MarketingNewBadge } from "./marketing-new-badge";
 
 /** Tiếp thị: tools for shops to market to their customers. One link that
- * opens the overview, with Bài đăng, Chiến dịch, Khách đến từ and Nguồn khách
- * under it. */
+ * opens the overview, with Bài đăng, Chiến dịch and Khách đến từ under it. */
 export const useMarketingRoutes = (): Omit<INavItem, "pathname">[] => {
   const { t } = useTranslation();
   const { workspace } = useWorkspace();
@@ -24,16 +23,7 @@ export const useMarketingRoutes = (): Omit<INavItem, "pathname">[] => {
   const arrivalsUrl = `${marketingUrl}/arrivals`;
   const ability = { action: "read", subject: "MARKETING" } as const;
 
-  const sources = flags.customerSources
-    ? {
-        label: t("customerSources.title"),
-        to: `${baseUrl}/${ROUTES.CustomerSources}`,
-        icon: <Link />,
-        ability,
-      }
-    : undefined;
-
-  if (!flags.marketing) return sources ? [sources] : [];
+  if (!flags.marketing) return [];
 
   return [
     {
@@ -67,7 +57,6 @@ export const useMarketingRoutes = (): Omit<INavItem, "pathname">[] => {
           icon: <ArrowDownLeft />,
           ability,
         },
-        ...(sources ? [sources] : []),
       ],
     },
   ];

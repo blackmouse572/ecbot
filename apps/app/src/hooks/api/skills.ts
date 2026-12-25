@@ -104,7 +104,7 @@ export const useListSkills = (
 export const useGetSkill = (
   workspace: string,
   skillId: string,
-  options?: { enabled?: boolean },
+  options?: { enabled?: boolean; retry?: boolean },
 ) => {
   const { data, isError, error, ...rest } = useQuery({
     ...skillDetailQueryOptions(workspace, skillId),
