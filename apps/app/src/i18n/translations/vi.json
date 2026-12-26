@@ -5549,5 +5549,12 @@
       "boughtShort": "đã mua",
       "loadFailed": "Không tải được nơi khách đến từ."
     }
+  },
+  "pushAsk": {
+    "title": "Bật thông báo?",
+    "description": "Máy này sẽ báo khi khách đang chờ bạn hoặc kênh bị lỗi, kể cả khi đã đóng Ecbot.",
+    "accept": "Bật thông báo",
+    "later": "Để sau",
+    "success": "Đã bật thông báo trên máy này"
   }
 }

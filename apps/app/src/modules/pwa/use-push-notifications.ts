@@ -4,6 +4,7 @@ import {
   usePushPublicKey,
 } from "@/hooks/api/notifications";
 import { useEffect, useState } from "react";
+import { writePushChoice } from "./push-ask-store";
 import { getPushSupport, type PushSupport } from "./push-support";
 import { getBrowserPushSubscription, subscribeBrowser } from "./service-worker";
 
@@ -28,13 +29,12 @@ export function usePushNotifications() {
     if (!publicKey) return;
     setPending(true);
     try {
-      const subscription = await subscribeBrowser(publicKey);
-      if (!subscription) {
+      writePushChoice("asked");
+      if (!(await turnOnPush(publicKey))) {
         // The user said no in the browser's dialog (or closed it).
         setSupport(getPushSupport());
         return;
       }
-      await savePushSubscription(subscription);
       setEnabled(true);
     } finally {
       setPending(false);
@@ -44,6 +44,7 @@ export function usePushNotifications() {
   const disable = async () => {
     setPending(true);
     try {
+      writePushChoice("off");
       await removeThisDeviceFromPush();
       setEnabled(false);
     } finally {
@@ -58,6 +59,17 @@ export function usePushNotifications() {
     enable,
     disable,
   } as const;
+}
+
+/**
+ * Subscribes this browser and saves it for the signed-in user; false when the
+ * user says no. Call from a click unless permission is already granted.
+ */
+export async function turnOnPush(publicKey: string): Promise<boolean> {
+  const subscription = await subscribeBrowser(publicKey);
+  if (!subscription) return false;
+  await savePushSubscription(subscription);
+  return true;
 }
 
 /** Stops push on this browser, here and on the server. Used on sign-out. */
