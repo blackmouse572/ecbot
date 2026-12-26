@@ -5,6 +5,7 @@ import {
   STATS_COUNT_QUERY,
 } from "@/routes/dashboard/constants";
 import { ChangelogMoment } from "@/components/changelog";
+import { PushAsk } from "@/components/push-ask/push-ask";
 import { Can } from "@repo/auth";
 import type { FC } from "react";
 import { useLocation } from "react-router-dom";
@@ -36,19 +37,20 @@ const Moments: FC = () => {
   // While the counts load, a tour may still be about to open. A failed
   // count opens no tour, so it does not hold back What's new.
   if (active.isLoading || conversations.isLoading) return null;
-  return <ChangelogMoment />;
+  return <ChangelogMoment next={<PushAsk />} />;
 };
 
 /** One moment at a time. For whoever sets up agents: the tour after the first
  * agent goes live and the note when the first conversation arrives come
- * first. Everyone gets What's new when something shipped since they looked. */
+ * first. Everyone gets What's new when something shipped since they looked,
+ * and on a visit with nothing else, is asked once to allow notifications. */
 export const GuideMoments: FC = () => (
   <>
     <Can I="manage" a="CHATBOT">
       <Moments />
     </Can>
     <Can not I="manage" a="CHATBOT">
-      <ChangelogMoment />
+      <ChangelogMoment next={<PushAsk />} />
     </Can>
   </>
 );

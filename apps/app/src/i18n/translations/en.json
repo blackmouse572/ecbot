@@ -5577,5 +5577,12 @@
       "boughtShort": "bought",
       "loadFailed": "Couldn't load where customers came from."
     }
+  },
+  "pushAsk": {
+    "title": "Turn on notifications?",
+    "description": "This device will tell you when a customer is waiting for you or a channel breaks, even when Ecbot is closed.",
+    "accept": "Turn on notifications",
+    "later": "Not now",
+    "success": "Notifications are on for this device"
   }
 }

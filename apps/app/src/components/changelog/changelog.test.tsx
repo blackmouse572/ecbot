@@ -54,6 +54,22 @@ describe("Changelog", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("shows the next popup only when nothing is new", async () => {
+    const next = <p>next popup</p>;
+    const view = render(<ChangelogMoment next={next} />, {
+      wrapper: MemoryRouter,
+    });
+    expect(screen.queryByText("next popup")).not.toBeInTheDocument();
+
+    // Not right after closing either: one popup per visit.
+    await userEvent.click(screen.getByRole("button", { name: "Got it" }));
+    expect(screen.queryByText("next popup")).not.toBeInTheDocument();
+
+    view.unmount();
+    render(<ChangelogMoment next={next} />, { wrapper: MemoryRouter });
+    expect(screen.getByText("next popup")).toBeInTheDocument();
+  });
+
   it("scrolls the list in the shared scroll area with edge fades", () => {
     renderMoment();
 
