@@ -25,5 +25,6 @@ export function useChangelog() {
     if (userId && CHANGELOG[0]) writeSeen(userId, CHANGELOG[0].date);
   }, [userId]);
 
-  return { entries: CHANGELOG, unread, markSeen };
+  // Until the user loads, an empty `unread` does not mean nothing is new.
+  return { entries: CHANGELOG, unread, markSeen, isReady: !!user };
 }

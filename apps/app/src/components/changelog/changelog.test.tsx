@@ -5,7 +5,8 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const me = vi.hoisted(() => ({
-  user: { id: "u1", createdAt: "2026-01-01T00:00:00.000Z" },
+  user: { id: "u1", createdAt: "2026-01-01T00:00:00.000Z" } as
+    { id: string; createdAt: string } | undefined,
 }));
 
 vi.mock("@/hooks/api/users", () => ({ useMe: () => ({ user: me.user }) }));
@@ -68,6 +69,15 @@ describe("Changelog", () => {
     view.unmount();
     render(<ChangelogMoment next={next} />, { wrapper: MemoryRouter });
     expect(screen.getByText("next popup")).toBeInTheDocument();
+  });
+
+  it("holds the next popup back until the user has loaded", () => {
+    me.user = undefined;
+    render(<ChangelogMoment next={<p>next popup</p>} />, {
+      wrapper: MemoryRouter,
+    });
+
+    expect(screen.queryByText("next popup")).not.toBeInTheDocument();
   });
 
   it("scrolls the list in the shared scroll area with edge fades", () => {
