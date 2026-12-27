@@ -24,6 +24,8 @@ import { WorkspaceAdminController } from '@app/modules/workspace/controllers/wor
 import { Module } from '@nestjs/common';
 import { MaintenanceAdminController } from 'src/modules/maintenance/controllers/maintenance.admin.controller';
 import { MaintenanceModule } from 'src/modules/maintenance/maintenance.module';
+import { AiProviderAdminController } from 'src/modules/ai-provider/controllers/ai-provider.admin.controller';
+import { AiProviderModule } from 'src/modules/ai-provider/ai-provider.module';
 import { InstanceAdminController } from 'src/modules/instance/controllers/instance.admin.controller';
 import { InstanceModule } from 'src/modules/instance/instance.module';
 import { SystemSettingAdminController } from 'src/modules/system-setting/controllers/system-setting.admin.controller';
@@ -81,6 +83,7 @@ import { CloudTasksQueueModule } from 'src/worker/cloud-tasks-queue.module';
         KnowledgeItemAdminController,
         MaintenanceAdminController,
         SystemSettingAdminController,
+        AiProviderAdminController,
         InstanceAdminController,
     ],
     providers: [],
@@ -111,6 +114,7 @@ import { CloudTasksQueueModule } from 'src/worker/cloud-tasks-queue.module';
         PlatformModule,
         MaintenanceModule,
         SystemSettingModule,
+        AiProviderModule,
         InstanceModule,
     ],
 })

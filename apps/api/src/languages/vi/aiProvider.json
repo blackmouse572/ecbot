@@ -1,0 +1,20 @@
+{
+    "admin": {
+        "list": "Đã lấy danh sách nhà cung cấp AI.",
+        "test": "Kết nối được.",
+        "create": "Đã thêm nhà cung cấp AI.",
+        "update": "Đã lưu nhà cung cấp AI.",
+        "delete": "Đã xóa nhà cung cấp AI."
+    },
+    "system": {
+        "list": "Đã lấy danh sách nhà cung cấp AI."
+    },
+    "error": {
+        "keyRejected": "Nhà cung cấp từ chối khóa này. Kiểm tra đã dán đủ khóa và khóa còn hoạt động.",
+        "unreachable": "Không kết nối được nhà cung cấp. Kiểm tra địa chỉ, tài khoản hoặc vùng, rồi thử lại.",
+        "noModels": "Nhà cung cấp có trả lời nhưng không có mô hình nào cho khóa này.",
+        "secretKeyMissing": "Cần đặt SECRET_KEY trên máy chủ trước khi lưu khóa nhà cung cấp.",
+        "missingField": "Điền đủ các ô nhà cung cấp này cần.",
+        "notFound": "Nhà cung cấp AI này không còn nữa."
+    }
+}

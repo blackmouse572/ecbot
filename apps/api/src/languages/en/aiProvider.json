@@ -1,0 +1,20 @@
+{
+    "admin": {
+        "list": "AI providers retrieved successfully.",
+        "test": "Connection works.",
+        "create": "AI provider added.",
+        "update": "AI provider saved.",
+        "delete": "AI provider removed."
+    },
+    "system": {
+        "list": "AI providers retrieved successfully."
+    },
+    "error": {
+        "keyRejected": "The provider refused this key. Check that it is copied in full and still active.",
+        "unreachable": "Could not reach the provider. Check the address, account or region, then try again.",
+        "noModels": "The provider answered but lists no models for this key.",
+        "secretKeyMissing": "Set SECRET_KEY on the server before saving a provider key.",
+        "missingField": "Fill in every field this provider needs.",
+        "notFound": "This AI provider no longer exists."
+    }
+}

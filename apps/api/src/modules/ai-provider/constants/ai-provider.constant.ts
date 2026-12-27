@@ -1,9 +1,22 @@
-import { ENUM_SYSTEM_SETTING_KEY } from 'src/modules/system-setting/enums/system-setting.enum';
+import { SYSTEM_SETTINGS } from 'src/modules/system-setting/constants/system-setting.constant';
+import {
+    ENUM_SYSTEM_SETTING_KEY,
+    ENUM_SYSTEM_SETTING_TYPE,
+} from 'src/modules/system-setting/enums/system-setting.enum';
 import { ENUM_AI_PROVIDER_KIND } from '../enums/ai-provider.enum';
 import { IAiProviderKindDefinition } from '../interfaces/ai-provider.interface';
 
-/** Jobs every kind can do: text in, text out. */
-const TEXT_JOBS: ENUM_SYSTEM_SETTING_KEY[] = [
+/** Every model setting: the jobs a provider can be given. */
+export const AI_PROVIDER_JOBS: ENUM_SYSTEM_SETTING_KEY[] =
+    SYSTEM_SETTINGS.filter(
+        setting => setting.type === ENUM_SYSTEM_SETTING_TYPE.MODEL
+    ).map(setting => setting.key);
+
+/**
+ * Jobs every kind can do: text in, text out. AI is ready once each has a
+ * working provider; decisions and photos have a fallback or can stay off.
+ */
+export const AI_PROVIDER_TEXT_JOBS: ENUM_SYSTEM_SETTING_KEY[] = [
     ENUM_SYSTEM_SETTING_KEY.CHAT_MODEL,
     ENUM_SYSTEM_SETTING_KEY.CLASSIFIER_MODEL,
     ENUM_SYSTEM_SETTING_KEY.CLASSIFIER_FALLBACK_MODEL,
@@ -35,7 +48,7 @@ export const AI_PROVIDER_KINDS: Record<
         kind: ENUM_AI_PROVIDER_KIND.OPENROUTER,
         defaultName: 'OpenRouter',
         jobs: [
-            ...TEXT_JOBS,
+            ...AI_PROVIDER_TEXT_JOBS,
             ENUM_SYSTEM_SETTING_KEY.VISION_MODEL,
             ENUM_SYSTEM_SETTING_KEY.DECISION_MODEL,
         ],
@@ -43,29 +56,29 @@ export const AI_PROVIDER_KINDS: Record<
     [ENUM_AI_PROVIDER_KIND.ANTHROPIC]: kind({
         kind: ENUM_AI_PROVIDER_KIND.ANTHROPIC,
         defaultName: 'Claude',
-        jobs: [...TEXT_JOBS, ENUM_SYSTEM_SETTING_KEY.VISION_MODEL],
+        jobs: [...AI_PROVIDER_TEXT_JOBS, ENUM_SYSTEM_SETTING_KEY.VISION_MODEL],
     }),
     [ENUM_AI_PROVIDER_KIND.OPENAI]: kind({
         kind: ENUM_AI_PROVIDER_KIND.OPENAI,
         defaultName: 'OpenAI',
-        jobs: [...TEXT_JOBS, ENUM_SYSTEM_SETTING_KEY.VISION_MODEL],
+        jobs: [...AI_PROVIDER_TEXT_JOBS, ENUM_SYSTEM_SETTING_KEY.VISION_MODEL],
     }),
     [ENUM_AI_PROVIDER_KIND.GOOGLE]: kind({
         kind: ENUM_AI_PROVIDER_KIND.GOOGLE,
         defaultName: 'Google AI',
-        jobs: [...TEXT_JOBS, ENUM_SYSTEM_SETTING_KEY.VISION_MODEL],
+        jobs: [...AI_PROVIDER_TEXT_JOBS, ENUM_SYSTEM_SETTING_KEY.VISION_MODEL],
     }),
     [ENUM_AI_PROVIDER_KIND.WORKERS_AI]: kind({
         kind: ENUM_AI_PROVIDER_KIND.WORKERS_AI,
         defaultName: 'Cloudflare AI',
         needsAccountId: true,
-        jobs: [...TEXT_JOBS, ENUM_SYSTEM_SETTING_KEY.VISION_MODEL],
+        jobs: [...AI_PROVIDER_TEXT_JOBS, ENUM_SYSTEM_SETTING_KEY.VISION_MODEL],
     }),
     [ENUM_AI_PROVIDER_KIND.BEDROCK]: kind({
         kind: ENUM_AI_PROVIDER_KIND.BEDROCK,
         defaultName: 'AWS Bedrock',
         needsRegion: true,
-        jobs: [...TEXT_JOBS, ENUM_SYSTEM_SETTING_KEY.VISION_MODEL],
+        jobs: [...AI_PROVIDER_TEXT_JOBS, ENUM_SYSTEM_SETTING_KEY.VISION_MODEL],
     }),
     // Unknown models: text jobs only, and the key is optional (a local Ollama has none).
     [ENUM_AI_PROVIDER_KIND.OPENAI_COMPATIBLE]: kind({
@@ -73,7 +86,7 @@ export const AI_PROVIDER_KINDS: Record<
         defaultName: 'Dịch vụ khác',
         keyRequired: false,
         needsBaseUrl: true,
-        jobs: TEXT_JOBS,
+        jobs: AI_PROVIDER_TEXT_JOBS,
     }),
 };
 
