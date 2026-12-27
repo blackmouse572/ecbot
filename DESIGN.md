@@ -184,6 +184,7 @@ Any z-indexed region inside the app shell gets `isolate` (its own stacking conte
 
 ## 7. Motion
 
+- Motion ships with the screen: a new or changed screen gets its entrance (`animate-text-rise` on a page or hero heading, `animate-reveal` on content that loads in) and its state changes (layout, enter and exit) in the same PR. `find-animation-opportunities` picks the moments; what it rejects (frequent, keyboard-driven or dense data) stays still.
 - `motion/react` for springs, layout and exit animation; CSS transitions for hover and fade.
 - Easing tokens only (`apps/app/src/index.css`): `ease-out` `cubic-bezier(0.23, 1, 0.32, 1)` to enter and exit, `ease-in-out` `cubic-bezier(0.77, 0, 0.175, 1)` for movement on screen, `ease-drawer` `cubic-bezier(0.32, 0.72, 0, 1)` for drawers. Never `ease-in` on UI.
 - UI motion stays under 300ms. Under `prefers-reduced-motion`, keep fades and drop movement.
