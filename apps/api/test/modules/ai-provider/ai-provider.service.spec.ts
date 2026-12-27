@@ -343,6 +343,34 @@ describe('AiProviderService', () => {
         });
     });
 
+    describe('slugs', () => {
+        it('never takes the env slug, even before env has a key', async () => {
+            const { service } = build();
+            const { provider } = await service.create(
+                { kind: ENUM_AI_PROVIDER_KIND.OPENROUTER, apiKey: 'sk-or-1' },
+                admin
+            );
+
+            expect(provider.slug).toBe('openrouter-2');
+        });
+
+        it('leaves no provider behind when its jobs cannot be saved', async () => {
+            const { service, settingService } = build();
+            settingService.update.mockRejectedValueOnce(
+                new BadRequestException({})
+            );
+
+            await expect(
+                service.create(
+                    { kind: ENUM_AI_PROVIDER_KIND.ANTHROPIC, apiKey: 'sk-1' },
+                    admin
+                )
+            ).rejects.toThrow(BadRequestException);
+            expect(rows).toEqual([]);
+            expect(settings.size).toBe(0);
+        });
+    });
+
     describe('list', () => {
         it('is not ready with no provider', async () => {
             await expect(build().service.list()).resolves.toMatchObject({
@@ -369,6 +397,21 @@ describe('AiProviderService', () => {
                 source: 'DATABASE',
             });
             expect(JSON.stringify(list)).not.toContain('sealed');
+        });
+
+        it('is not ready while a provider took no text job', async () => {
+            // No chat model in its list: saved, but nothing can reply.
+            listModels.mockResolvedValue(['text-embedding-3-small']);
+            const { service } = build();
+            const { jobs } = await service.create(
+                { kind: ENUM_AI_PROVIDER_KIND.OPENAI, apiKey: 'sk-1' },
+                admin
+            );
+
+            expect(jobs).toEqual([]);
+            await expect(service.list()).resolves.toMatchObject({
+                ready: false,
+            });
         });
 
         it('shows the env OpenRouter key first, as a fixed provider', async () => {
@@ -428,6 +471,27 @@ describe('AiProviderService', () => {
             expect(rows[0]).toMatchObject({
                 apiKey: 'sealed(sk-ant-new8)',
                 keyLast4: 'new8',
+            });
+        });
+    });
+
+    describe('update fills', () => {
+        it('gives a fixed provider the jobs nobody has', async () => {
+            listModels.mockResolvedValueOnce(['text-embedding-3-small']);
+            const { service } = build();
+            const { provider, jobs } = await service.create(
+                { kind: ENUM_AI_PROVIDER_KIND.OPENAI, apiKey: 'sk-1' },
+                admin
+            );
+            expect(jobs).toEqual([]);
+
+            await service.update(provider.id!, { apiKey: 'sk-2' }, admin);
+
+            expect(settings.get(JOB.CHAT_MODEL)?.value).toBe(
+                'openai:gpt-6.2-sol'
+            );
+            await expect(service.list()).resolves.toMatchObject({
+                ready: true,
             });
         });
     });

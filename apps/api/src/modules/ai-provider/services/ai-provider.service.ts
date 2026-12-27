@@ -9,11 +9,13 @@ import { HelperEncryptionService } from 'src/common/helper/services/helper.encry
 import { ENUM_ACTIVITY_ACTION } from 'src/modules/activity/enums/activity.enum';
 import { ActivityService } from 'src/modules/activity/services/activity.service';
 import { ENUM_POLICY_SUBJECT } from 'src/modules/policy/enums/policy.enum';
+import { ENUM_SYSTEM_SETTING_KEY } from 'src/modules/system-setting/enums/system-setting.enum';
 import { UserEntity } from 'src/modules/user/repository/entities/user.entity';
 import {
     AI_PROVIDER_ENV_SLUG,
     AI_PROVIDER_KINDS,
     AI_PROVIDER_SLUG_MAX_LENGTH,
+    AI_PROVIDER_TEXT_JOBS,
 } from '../constants/ai-provider.constant';
 import { AiProviderCreateRequestDto } from '../dtos/request/ai-provider.create.request.dto';
 import { AiProviderUpdateRequestDto } from '../dtos/request/ai-provider.update.request.dto';
@@ -57,9 +59,12 @@ export class AiProviderService {
             providers.unshift(this.envProvider());
         }
 
+        const gaps = await this.jobService.gaps();
+        const ready = AI_PROVIDER_TEXT_JOBS.every(job => !gaps.includes(job));
+
         return plainToInstance(
             AiProviderListResponseDto,
-            { providers, ready: providers.length > 0 },
+            { providers, ready },
             { excludeExtraneousValues: true }
         );
     }
@@ -109,7 +114,20 @@ export class AiProviderService {
             updatedBy: user.id,
         });
 
-        const jobs = await this.jobService.fill(provider, models, gaps, user);
+        let jobs: ENUM_SYSTEM_SETTING_KEY[];
+
+        try {
+            jobs = await this.jobService.fill(provider, models, gaps, user);
+        } catch (error: unknown) {
+            // A refused job save must not leave a half-added provider: a
+            // retry would then add "<slug>-2".
+            await this.jobService.release(provider.slug, user);
+            await this.aiProviderRepository.delete(
+                { id: provider.id },
+                { actionBy: user.id }
+            );
+            throw error;
+        }
 
         await this.log(user, ENUM_ACTIVITY_ACTION.CREATE, provider);
 
@@ -126,6 +144,7 @@ export class AiProviderService {
         user: UserEntity
     ): Promise<AiProviderResponseDto> {
         const provider = await this.find(id);
+        let models: string[] | undefined;
 
         const changesAccess =
             dto.apiKey !== undefined ||
@@ -144,7 +163,7 @@ export class AiProviderService {
                 region: dto.region ?? provider.settings?.region,
             });
 
-            await this.clientService.listModels(credentials);
+            models = await this.clientService.listModels(credentials);
             Object.assign(provider, this.sealed(credentials));
         }
 
@@ -157,6 +176,15 @@ export class AiProviderService {
         });
 
         await this.log(user, ENUM_ACTIVITY_ACTION.UPDATE, saved);
+
+        // Working again (or for the first time): it takes the jobs nobody has.
+        if (models) {
+            const gaps = await this.jobService.gaps();
+
+            if (gaps.length > 0) {
+                await this.jobService.fill(saved, models, gaps, user);
+            }
+        }
 
         return this.map(saved);
     }
@@ -328,9 +356,9 @@ export class AiProviderService {
         const base = fromName || kind.toLowerCase().replace(/_/g, '-');
         const taken = new Set(await this.aiProviderRepository.slugsLike(base));
 
-        if (this.envOpenRouterKey()) {
-            taken.add(AI_PROVIDER_ENV_SLUG);
-        }
+        // Kept for the env key even while env has none: one set later must
+        // not clash with a saved provider.
+        taken.add(AI_PROVIDER_ENV_SLUG);
 
         let slug = base;
 

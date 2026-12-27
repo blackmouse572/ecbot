@@ -4530,7 +4530,7 @@ export type AiProviderResponseDto = {
 export type AiProviderListResponseDto = {
     providers: Array<AiProviderResponseDto>;
     /**
-     * True when at least one provider is set up, so the AI can reply. The first-run setup waits for this.
+     * True when every text job (replies, tags, guardrail, drafts) has a working provider, so the AI can reply. The first-run setup waits for this.
      */
     ready: boolean;
 };

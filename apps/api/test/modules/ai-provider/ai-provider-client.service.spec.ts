@@ -212,6 +212,22 @@ describe('AiProviderClientService', () => {
         );
     });
 
+    it('keeps the failure as the cause for Sentry, but not for a refused key', async () => {
+        const down = new Error('ECONNREFUSED');
+        http.get.mockReturnValueOnce(throwError(() => down));
+        const unreachable = await build()
+            .listModels({ kind: ENUM_AI_PROVIDER_KIND.OPENAI, apiKey: 'sk' })
+            .catch(e => e);
+
+        http.get.mockReturnValueOnce(throwError(() => httpError(401)));
+        const refused = await build()
+            .listModels({ kind: ENUM_AI_PROVIDER_KIND.OPENAI, apiKey: 'bad' })
+            .catch(e => e);
+
+        expect(unreachable.cause).toBe(down);
+        expect(refused.cause).toBeUndefined();
+    });
+
     it('says so when the provider lists no models', async () => {
         http.get.mockReturnValue(of({ data: { data: [] } }));
 

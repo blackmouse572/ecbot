@@ -8,15 +8,10 @@ import {
 } from '../constants/ai-provider.constant';
 import { ENUM_AI_PROVIDER_KIND } from '../enums/ai-provider.enum';
 import { ENUM_AI_PROVIDER_STATUS_CODE_ERROR } from '../enums/ai-provider.status-code.enum';
-import { IAiProviderCredentials } from '../interfaces/ai-provider.interface';
-
-interface IModelListRequest {
-    url: string;
-    headers: Record<string, string>;
-    params?: Record<string, string | number>;
-    /** Model ids from the response body, newest first where the provider says. */
-    read: (body: any) => string[];
-}
+import {
+    IAiProviderCredentials,
+    IAiProviderModelListRequest,
+} from '../interfaces/ai-provider.interface';
 
 /**
  * Talks to an AI provider before it is saved: listing its models proves the
@@ -49,7 +44,9 @@ export class AiProviderClientService {
         return models.slice(0, AI_PROVIDER_TEST_MAX_MODELS);
     }
 
-    private request(credentials: IAiProviderCredentials): IModelListRequest {
+    private request(
+        credentials: IAiProviderCredentials
+    ): IAiProviderModelListRequest {
         const ids = (body: any): string[] =>
             (body?.data ?? []).map((model: { id: string }) => model.id);
 
@@ -123,7 +120,7 @@ export class AiProviderClientService {
 
     private async get(
         credentials: IAiProviderCredentials,
-        { url, headers, params, read }: IModelListRequest
+        { url, headers, params, read }: IAiProviderModelListRequest
     ): Promise<string[]> {
         try {
             const response = await firstValueFrom(
@@ -152,9 +149,12 @@ export class AiProviderClientService {
                       ENUM_AI_PROVIDER_STATUS_CODE_ERROR.KEY_REJECTED,
                       'aiProvider.error.keyRejected'
                   )
-                : this.error(
+                : // The cause lets the HTTP filter report a provider failure to
+                  // Sentry; a refused key is the owner's to fix, so it has none.
+                  this.error(
                       ENUM_AI_PROVIDER_STATUS_CODE_ERROR.UNREACHABLE,
-                      'aiProvider.error.unreachable'
+                      'aiProvider.error.unreachable',
+                      error
                   );
         }
     }
@@ -165,8 +165,12 @@ export class AiProviderClientService {
 
     private error(
         statusCode: ENUM_AI_PROVIDER_STATUS_CODE_ERROR,
-        message: string
+        message: string,
+        cause?: unknown
     ): BadRequestException {
-        return new BadRequestException({ statusCode, message });
+        return new BadRequestException(
+            { statusCode, message },
+            cause === undefined ? undefined : { cause }
+        );
     }
 }

@@ -1,18 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import {
-    SYSTEM_SETTINGS,
-    SYSTEM_SETTING_PROVIDER_MODEL_PATTERN,
-} from 'src/modules/system-setting/constants/system-setting.constant';
-import {
-    ENUM_SYSTEM_SETTING_KEY,
-    ENUM_SYSTEM_SETTING_TYPE,
-} from 'src/modules/system-setting/enums/system-setting.enum';
+import { SYSTEM_SETTING_PROVIDER_MODEL_PATTERN } from 'src/modules/system-setting/constants/system-setting.constant';
+import { ENUM_SYSTEM_SETTING_KEY } from 'src/modules/system-setting/enums/system-setting.enum';
 import { SystemSettingRepository } from 'src/modules/system-setting/repository/repositories/system-setting.repository';
 import { SystemSettingService } from 'src/modules/system-setting/services/system-setting.service';
 import { UserEntity } from 'src/modules/user/repository/entities/user.entity';
 import {
     AI_PROVIDER_CHAT_JOBS,
+    AI_PROVIDER_JOBS,
     AI_PROVIDER_KINDS,
 } from '../constants/ai-provider.constant';
 import { ENUM_AI_PROVIDER_KIND } from '../enums/ai-provider.enum';
@@ -20,11 +15,6 @@ import { IAiProviderModelChoice } from '../interfaces/ai-provider.interface';
 import { AiProviderEntity } from '../repository/entities/ai-provider.entity';
 import { AiProviderRepository } from '../repository/repositories/ai-provider.repository';
 import { AiProviderModelPickerService } from './ai-provider-model-picker.service';
-
-/** Every model setting: the jobs a provider can be given. */
-const JOBS = SYSTEM_SETTINGS.filter(
-    setting => setting.type === ENUM_SYSTEM_SETTING_TYPE.MODEL
-).map(setting => setting.key);
 
 /**
  * Gives AI jobs (model settings) to providers. The first provider added takes
@@ -119,7 +109,7 @@ export class AiProviderJobService {
                 row => row.kind === ENUM_AI_PROVIDER_KIND.OPENROUTER
             );
 
-        return JOBS.filter(job => {
+        return AI_PROVIDER_JOBS.filter(job => {
             const slug = this.slugOf(values.get(job));
 
             if (slug) {

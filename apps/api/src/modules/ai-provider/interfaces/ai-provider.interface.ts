@@ -39,3 +39,15 @@ export interface IAiProviderModelChoice {
     /** Reading photos; absent when none of its models can. */
     vision?: string;
 }
+
+/** One provider's "list models" call. */
+export interface IAiProviderModelListRequest {
+    url: string;
+    headers: Record<string, string>;
+    params?: Record<string, string | number>;
+    /**
+     * Model ids from the response body, newest first where the provider says.
+     * `any`: each provider answers its own JSON shape, read defensively.
+     */
+    read: (body: any) => string[];
+}
