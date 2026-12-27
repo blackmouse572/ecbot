@@ -243,6 +243,11 @@ export class AppEnvDto {
 
     @IsOptional()
     @IsString()
+    // Address browsers reach both buckets on (self-host: SITE_URL).
+    STORAGE_URL?: string;
+
+    @IsOptional()
+    @IsString()
     AWS_S3_PRIVATE_CREDENTIAL_KEY?: string;
 
     @IsOptional()

@@ -223,6 +223,17 @@ if (
   report.filled.push("WORK_SPACE_INVITATION_TOKEN_EXPIRED = 7d");
 }
 
+// Keys for the Compose file's bundled storage (the `storage` service), which
+// docker-compose.yml also hands to the API and AI containers.
+if (env.compose) {
+  for (const key of ["STORAGE_ACCESS_KEY", "STORAGE_SECRET_KEY"]) {
+    if (isPlaceholder(env.compose.get(key))) {
+      env.compose.set(key, hex(20));
+      report.filled.push(`${key} in .env (random)`);
+    }
+  }
+}
+
 // Compose Postgres password, shared with apps/api's DATABASE_URL.
 if (env.compose) {
   const before = env.api.get("DATABASE_URL");
