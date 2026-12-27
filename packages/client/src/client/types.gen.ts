@@ -1583,6 +1583,15 @@ export type PocReplyDto = {
     [key: string]: unknown;
 };
 
+export type AiProviderInternalResponseDto = {
+    slug: string;
+    kind: 'OPENROUTER' | 'ANTHROPIC' | 'OPENAI' | 'GOOGLE' | 'WORKERS_AI' | 'BEDROCK' | 'OPENAI_COMPATIBLE';
+    apiKey?: string;
+    baseUrl?: string;
+    accountId?: string;
+    region?: string;
+};
+
 export type EmailSendDto = {
     name: string;
     email: string;
@@ -4493,6 +4502,103 @@ export type SystemSettingUpdateRequestDto = {
      * A model id for MODEL settings, a number of seconds for SECONDS settings. Checked against the setting by the service.
      */
     value: string | number;
+};
+
+export type AiProviderResponseDto = {
+    /**
+     * Absent for the env provider, which cannot be edited.
+     */
+    id?: string;
+    /**
+     * Short id used in model names (`<slug>:<model>`). Never changes.
+     */
+    slug: string;
+    name: string;
+    kind: 'OPENROUTER' | 'ANTHROPIC' | 'OPENAI' | 'GOOGLE' | 'WORKERS_AI' | 'BEDROCK' | 'OPENAI_COMPATIBLE';
+    source: 'DATABASE' | 'ENV';
+    /**
+     * Last 4 characters of the key.
+     */
+    keyLast4?: string;
+    baseUrl?: string;
+    accountId?: string;
+    region?: string;
+    createdAt?: string;
+    updatedAt?: string;
+};
+
+export type AiProviderListResponseDto = {
+    providers: Array<AiProviderResponseDto>;
+    /**
+     * True when at least one provider is set up, so the AI can reply. The first-run setup waits for this.
+     */
+    ready: boolean;
+};
+
+export type AiProviderTestResponseDto = {
+    /**
+     * Model ids the provider lists, newest first where it says.
+     */
+    models: Array<string>;
+    /**
+     * The jobs it would take on if saved now.
+     */
+    jobs: Array<'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS'>;
+};
+
+export type AiProviderCreateRequestDto = {
+    kind: 'OPENROUTER' | 'ANTHROPIC' | 'OPENAI' | 'GOOGLE' | 'WORKERS_AI' | 'BEDROCK' | 'OPENAI_COMPATIBLE';
+    /**
+     * Shown in the app. Defaults to the kind's name ("Claude", "OpenAI 2" for a second one). Required for OPENAI_COMPATIBLE.
+     */
+    name?: string;
+    /**
+     * The provider API key. Required for every kind but OPENAI_COMPATIBLE. Saved encrypted, never returned.
+     */
+    apiKey?: string;
+    /**
+     * OPENAI_COMPATIBLE only: the base URL its chat API lives under, e.g. https://api.deepseek.com/v1.
+     */
+    baseUrl?: string;
+    /**
+     * WORKERS_AI only: Cloudflare account ID.
+     */
+    accountId?: string;
+    /**
+     * BEDROCK only: AWS region.
+     */
+    region?: string;
+};
+
+export type AiProviderSavedResponseDto = {
+    provider: AiProviderResponseDto;
+    /**
+     * The jobs (model settings) this provider took on.
+     */
+    jobs: Array<'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS'>;
+};
+
+export type AiProviderUpdateRequestDto = {
+    /**
+     * Shown in the app. Defaults to the kind's name ("Claude", "OpenAI 2" for a second one). Required for OPENAI_COMPATIBLE.
+     */
+    name?: string;
+    /**
+     * The provider API key. Required for every kind but OPENAI_COMPATIBLE. Saved encrypted, never returned.
+     */
+    apiKey?: string;
+    /**
+     * OPENAI_COMPATIBLE only: the base URL its chat API lives under, e.g. https://api.deepseek.com/v1.
+     */
+    baseUrl?: string;
+    /**
+     * WORKERS_AI only: Cloudflare account ID.
+     */
+    accountId?: string;
+    /**
+     * BEDROCK only: AWS region.
+     */
+    region?: string;
 };
 
 export type UserUpdateProfileRequestDto = {
@@ -14158,6 +14264,70 @@ export type PocSystemControllerReplyV1Data = {
 export type PocSystemControllerReplyV1Responses = {
     201: unknown;
 };
+
+export type AiProviderSystemControllerListV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/system/internal/ai-providers';
+};
+
+export type AiProviderSystemControllerListV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AiProviderSystemControllerListV1Error = AiProviderSystemControllerListV1Errors[keyof AiProviderSystemControllerListV1Errors];
+
+export type AiProviderSystemControllerListV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: Array<AiProviderInternalResponseDto>;
+    };
+};
+
+export type AiProviderSystemControllerListV1Response = AiProviderSystemControllerListV1Responses[keyof AiProviderSystemControllerListV1Responses];
 
 export type EmailTaskControllerHandleV1Data = {
     body: EmailTaskDto;
@@ -25321,6 +25491,415 @@ export type SystemSettingAdminControllerUpdateV1Responses = {
 };
 
 export type SystemSettingAdminControllerUpdateV1Response = SystemSettingAdminControllerUpdateV1Responses[keyof SystemSettingAdminControllerUpdateV1Responses];
+
+export type AiProviderAdminControllerListV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/ai-providers';
+};
+
+export type AiProviderAdminControllerListV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AiProviderAdminControllerListV1Error = AiProviderAdminControllerListV1Errors[keyof AiProviderAdminControllerListV1Errors];
+
+export type AiProviderAdminControllerListV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AiProviderListResponseDto;
+    };
+};
+
+export type AiProviderAdminControllerListV1Response = AiProviderAdminControllerListV1Responses[keyof AiProviderAdminControllerListV1Responses];
+
+export type AiProviderAdminControllerCreateV1Data = {
+    body: AiProviderCreateRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/ai-providers';
+};
+
+export type AiProviderAdminControllerCreateV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AiProviderAdminControllerCreateV1Error = AiProviderAdminControllerCreateV1Errors[keyof AiProviderAdminControllerCreateV1Errors];
+
+export type AiProviderAdminControllerCreateV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AiProviderSavedResponseDto;
+    };
+};
+
+export type AiProviderAdminControllerCreateV1Response = AiProviderAdminControllerCreateV1Responses[keyof AiProviderAdminControllerCreateV1Responses];
+
+export type AiProviderAdminControllerTestV1Data = {
+    body: AiProviderCreateRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/ai-providers/test';
+};
+
+export type AiProviderAdminControllerTestV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AiProviderAdminControllerTestV1Error = AiProviderAdminControllerTestV1Errors[keyof AiProviderAdminControllerTestV1Errors];
+
+export type AiProviderAdminControllerTestV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AiProviderTestResponseDto;
+    };
+};
+
+export type AiProviderAdminControllerTestV1Response = AiProviderAdminControllerTestV1Responses[keyof AiProviderAdminControllerTestV1Responses];
+
+export type AiProviderAdminControllerRemoveV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        aiProvider: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/ai-providers/{aiProvider}';
+};
+
+export type AiProviderAdminControllerRemoveV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AiProviderAdminControllerRemoveV1Error = AiProviderAdminControllerRemoveV1Errors[keyof AiProviderAdminControllerRemoveV1Errors];
+
+export type AiProviderAdminControllerRemoveV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AiProviderAdminControllerRemoveV1Response = AiProviderAdminControllerRemoveV1Responses[keyof AiProviderAdminControllerRemoveV1Responses];
+
+export type AiProviderAdminControllerUpdateV1Data = {
+    body: AiProviderUpdateRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        aiProvider: string;
+    };
+    query?: never;
+    url: '/api/v1/admin/ai-providers/{aiProvider}';
+};
+
+export type AiProviderAdminControllerUpdateV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AiProviderAdminControllerUpdateV1Error = AiProviderAdminControllerUpdateV1Errors[keyof AiProviderAdminControllerUpdateV1Errors];
+
+export type AiProviderAdminControllerUpdateV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AiProviderResponseDto;
+    };
+};
+
+export type AiProviderAdminControllerUpdateV1Response = AiProviderAdminControllerUpdateV1Responses[keyof AiProviderAdminControllerUpdateV1Responses];
 
 export type UserSharedControllerProfileV1Data = {
     body?: never;

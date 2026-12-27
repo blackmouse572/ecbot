@@ -7,6 +7,8 @@ import { CustomerModule } from '@app/modules/customer/customer.module';
 import { OrderSystemController } from '@app/modules/order/controllers/order.system.controller';
 import { OrderModule } from '@app/modules/order/order.module';
 import { Module } from '@nestjs/common';
+import { AiProviderSystemController } from 'src/modules/ai-provider/controllers/ai-provider.system.controller';
+import { AiProviderModule } from 'src/modules/ai-provider/ai-provider.module';
 import { ApiKeyModule } from 'src/modules/api-key/api-key.module';
 import { CountrySystemController } from 'src/modules/country/controllers/country.system.controller';
 import { CountryModule } from 'src/modules/country/country.module';
@@ -44,10 +46,12 @@ import { CustomerMarketingSystemController } from 'src/modules/customer/controll
         OrderSystemController,
         FollowupSystemController,
         PocSystemController,
+        AiProviderSystemController,
     ],
     providers: [],
     exports: [],
     imports: [
+        AiProviderModule,
         HealthModule,
         SettingModule,
         CountryModule,
