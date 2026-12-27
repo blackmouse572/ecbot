@@ -4,8 +4,8 @@ import {
   useDeleteAiProvider,
 } from "@/hooks/api/ai-providers";
 import { readApiError } from "@/libs/api-error";
-import { PencilSquare, Trash } from "@medusajs/icons";
-import { StatusBadge, Text, toast, usePrompt } from "@medusajs/ui";
+import { EllipsisHorizontal, PencilSquare, Trash } from "@medusajs/icons";
+import { IconButton, StatusBadge, Text, toast, usePrompt } from "@medusajs/ui";
 import { ActionMenu } from "@repo/ui/common-components";
 import { AnimatePresence } from "motion/react";
 import type { FC } from "react";
@@ -93,7 +93,17 @@ export const AiProviderList: FC<Props> = ({ providers, onEdit }) => {
                       ],
                     },
                   ]}
-                />
+                >
+                  <IconButton
+                    size="small"
+                    variant="transparent"
+                    aria-label={t("app.setup.ai.list.actions", {
+                      name: provider.name,
+                    })}
+                  >
+                    <EllipsisHorizontal />
+                  </IconButton>
+                </ActionMenu>
               )}
             </div>
           </AnimatedItem>

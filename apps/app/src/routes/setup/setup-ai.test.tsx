@@ -5,19 +5,29 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "@/i18n";
 import type { AiProviderResponseDto } from "@/hooks/api/ai-providers";
 
-const { state, create, update } = vi.hoisted(() => ({
+const { state, create, update, remove, refetch, confirm } = vi.hoisted(() => ({
   state: {
     providers: [] as AiProviderResponseDto[],
     ready: false,
     applies: true,
+    isError: false,
   },
   create: vi.fn(async (_body: unknown) => undefined),
   update: vi.fn(async (_input: unknown) => undefined),
+  remove: vi.fn(async (_id: string) => undefined),
+  refetch: vi.fn(),
+  confirm: vi.fn(async () => true),
+}));
+
+vi.mock("@medusajs/ui", async () => ({
+  ...(await vi.importActual<typeof import("@medusajs/ui")>("@medusajs/ui")),
+  usePrompt: () => confirm,
 }));
 
 vi.mock("@/hooks/api/ai-providers", () => ({
@@ -25,11 +35,12 @@ vi.mock("@/hooks/api/ai-providers", () => ({
     providers: state.providers,
     ready: state.ready,
     isLoading: false,
-    isError: false,
+    isError: state.isError,
+    refetch,
   }),
   useCreateAiProvider: () => ({ mutateAsync: create, isPending: false }),
   useUpdateAiProvider: () => ({ mutateAsync: update, isPending: false }),
-  useDeleteAiProvider: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useDeleteAiProvider: () => ({ mutateAsync: remove, isPending: false }),
 }));
 
 vi.mock("@/hooks/use-ai-setup-required", () => ({
@@ -71,8 +82,13 @@ describe("SetupAiPage", () => {
     state.providers = [];
     state.ready = false;
     state.applies = true;
+    state.isError = false;
     create.mockReset();
     update.mockReset();
+    remove.mockReset();
+    refetch.mockReset();
+    confirm.mockReset();
+    confirm.mockResolvedValue(true);
   });
 
   it("keeps Tiếp tục locked until the AI can reply", () => {
@@ -212,5 +228,112 @@ describe("SetupAiPage", () => {
     renderPage();
 
     expect(screen.getByText("home page")).toBeInTheDocument();
+  });
+
+  it("says the list didn't load and offers Thử lại, instead of an empty list", () => {
+    state.isError = true;
+    renderPage();
+
+    expect(
+      screen.queryByText("Chưa có nhà cung cấp nào"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText("Chưa tải được danh sách nhà cung cấp."),
+    ).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
+    expect(refetch).toHaveBeenCalled();
+  });
+
+  it("takes names up to 80 characters and only http or https addresses, like the API", async () => {
+    renderPage();
+    openDialog();
+
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: /Dịch vụ khác/ }),
+    );
+    fireEvent.change(await within(dialog).findByLabelText("Tên"), {
+      target: { value: "a".repeat(80) },
+    });
+    fireEvent.change(within(dialog).getByLabelText("Địa chỉ API"), {
+      target: { value: "ftp://models.example.com" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Lưu" }));
+
+    expect(
+      await within(dialog).findByText(
+        "Nhập địa chỉ bắt đầu bằng https:// hoặc http://.",
+      ),
+    ).toBeInTheDocument();
+    expect(within(dialog).queryByText(/Tên tối đa/)).not.toBeInTheDocument();
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("changes a saved key: opens on the form and sends the key without the kind", async () => {
+    state.providers = [claude];
+    state.ready = true;
+    renderPage();
+
+    const user = userEvent.setup();
+    await user.click(
+      screen.getByRole("button", { name: "Thao tác với Claude" }),
+    );
+    await user.click(await screen.findByRole("menuitem", { name: "Sửa khóa" }));
+
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("Sửa khóa Claude")).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText(/Khóa API/), {
+      target: { value: "sk-ant-new" },
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Lưu" }));
+
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith({
+        id: "p1",
+        body: { apiKey: "sk-ant-new" },
+      }),
+    );
+  });
+
+  it("deletes a provider only after the owner confirms", async () => {
+    state.providers = [claude];
+    state.ready = true;
+    renderPage();
+
+    const user = userEvent.setup();
+    const openMenu = async () => {
+      await user.click(
+        screen.getByRole("button", { name: "Thao tác với Claude" }),
+      );
+      await user.click(await screen.findByRole("menuitem", { name: "Xóa" }));
+    };
+
+    confirm.mockResolvedValueOnce(false);
+    await openMenu();
+    await waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
+    expect(remove).not.toHaveBeenCalled();
+
+    await openMenu();
+    await waitFor(() => expect(remove).toHaveBeenCalledWith("p1"));
+  });
+
+  // jsdom runs no CSS animations, so the exit itself is checked in the browser.
+  it("starts on the kinds each time the dialog opens", async () => {
+    renderPage();
+    openDialog();
+
+    let dialog = await screen.findByRole("dialog");
+    fireEvent.click(within(dialog).getByRole("button", { name: /^Claude/ }));
+    await within(dialog).findByLabelText(/Khóa API/);
+    fireEvent.click(within(dialog).getByRole("button", { name: "Đóng" }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    openDialog();
+    dialog = await screen.findByRole("dialog");
+    expect(
+      within(dialog).getByText("Chọn nơi bạn có khóa API."),
+    ).toBeInTheDocument();
   });
 });

@@ -29,22 +29,34 @@ export const AddAiProviderDialog: FC<Props> = ({
   open,
   onOpenChange,
   provider,
-}) => (
-  <Dialog.Root open={open} onOpenChange={onOpenChange}>
-    <Dialog.Portal>
-      <Dialog.Overlay className="bg-ui-bg-overlay data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fixed inset-0 z-50 duration-200 ease-out" />
-      <Dialog.Content
-        aria-describedby={undefined}
-        className="bg-ui-bg-base shadow-elevation-modal data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 motion-reduce:data-[state=open]:zoom-in-100 motion-reduce:data-[state=closed]:zoom-out-100 fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-32px)] w-[calc(100vw-32px)] max-w-[560px] -translate-1/2 flex-col overflow-hidden rounded-xl duration-200 ease-out outline-none"
-      >
-        {/* Mounted only while open, so each opening starts on step 1. */}
-        {open && (
-          <Steps provider={provider} onClose={() => onOpenChange(false)} />
-        )}
-      </Dialog.Content>
-    </Dialog.Portal>
-  </Dialog.Root>
-);
+}) => {
+  // Each opening starts fresh on step 1, but the content stays mounted while
+  // the dialog animates closed (no empty box on the way out).
+  const [opening, setOpening] = useState(0);
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setOpening((count) => count + 1);
+  }
+
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="bg-ui-bg-overlay data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 fixed inset-0 z-50 duration-200 ease-out" />
+        <Dialog.Content
+          aria-describedby={undefined}
+          className="bg-ui-bg-base shadow-elevation-modal data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 motion-reduce:data-[state=open]:zoom-in-100 motion-reduce:data-[state=closed]:zoom-out-100 fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-32px)] w-[calc(100vw-32px)] max-w-[560px] -translate-1/2 flex-col overflow-hidden rounded-xl duration-200 ease-out outline-none"
+        >
+          <Steps
+            key={opening}
+            provider={provider}
+            onClose={() => onOpenChange(false)}
+          />
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+};
 
 const Steps: FC<{ provider?: AiProviderResponseDto; onClose: () => void }> = ({
   provider,

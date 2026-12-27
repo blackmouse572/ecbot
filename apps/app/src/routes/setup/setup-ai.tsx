@@ -21,9 +21,12 @@ import { SETUP_AI_PANEL_ROWS } from "./constants";
  */
 function SetupAiPage() {
   const { t } = useTranslation(undefined, { keyPrefix: "app.setup.ai" });
+  const { t: tRoot } = useTranslation();
   const navigate = useNavigate();
   const { applies, isLoading: checking } = useAiSetupRequired();
-  const { providers, ready, isLoading } = useAiProviders({ enabled: applies });
+  const { providers, ready, isLoading, isError, refetch } = useAiProviders({
+    enabled: applies,
+  });
   const [dialog, setDialog] = useState<{
     open: boolean;
     provider?: AiProviderResponseDto;
@@ -61,7 +64,21 @@ function SetupAiPage() {
           className="bg-ui-bg-base shadow-elevation-card-rest animate-reveal overflow-hidden rounded-lg"
           style={{ animationDelay: "80ms" }}
         >
-          {providers.length ? (
+          {isError ? (
+            <div className="flex flex-col items-center gap-y-2 px-4 py-6 text-center">
+              <Text size="small" className="text-ui-fg-subtle">
+                {t("list.loadError")}
+              </Text>
+              <Button
+                type="button"
+                size="small"
+                variant="secondary"
+                onClick={() => void refetch()}
+              >
+                {tRoot("actions.tryAgain")}
+              </Button>
+            </div>
+          ) : providers.length ? (
             <AiProviderList
               providers={providers}
               onEdit={(provider) => setDialog({ open: true, provider })}

@@ -32,7 +32,7 @@ export const aiProviderSchema = z
     ]),
     // Editing a saved provider: an empty key keeps the saved one.
     editing: z.boolean(),
-    name: z.string().trim().max(60, { error: "tooLong" }),
+    name: z.string().trim().max(80, { error: "tooLong" }),
     apiKey: z.string().trim(),
     baseUrl: z.string().trim(),
     accountId: z.string().trim(),
@@ -49,7 +49,9 @@ export const aiProviderSchema = z
 
     if (!values.apiKey && !compatible && !values.editing) required("apiKey");
     if (compatible && !values.name) required("name");
-    if (compatible && !z.url().safeParse(values.baseUrl).success) {
+    // Same as the API: http or https only.
+    const url = z.url({ protocol: /^https?$/ }).safeParse(values.baseUrl);
+    if (compatible && !url.success) {
       ctx.addIssue({ code: "custom", path: ["baseUrl"], message: "url" });
     }
     if (values.kind === "WORKERS_AI" && !values.accountId)

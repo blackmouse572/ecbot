@@ -437,7 +437,9 @@
             "title": "Delete {{name}}?",
             "description": "Your bot stops using this provider's models. You can add it again at any time.",
             "error": "Couldn't delete it. Try again in a few minutes."
-          }
+          },
+          "actions": "Actions for {{name}}",
+          "loadError": "Couldn't load the providers."
         },
         "dialog": {
           "title": "Add an AI provider",
@@ -507,7 +509,7 @@
             "accountIdRequired": "Enter the Account ID.",
             "regionRequired": "Enter the AWS region.",
             "url": "Enter an address starting with https:// or http://.",
-            "tooLong": "Names are up to 60 characters.",
+            "tooLong": "Names are up to 80 characters.",
             "failed": "Couldn't save it. Try again in a few minutes."
           }
         },

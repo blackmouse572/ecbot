@@ -435,7 +435,9 @@
             "title": "Xóa {{name}}?",
             "description": "Bot thôi dùng các mô hình của nhà cung cấp này. Bạn thêm lại được bất cứ lúc nào.",
             "error": "Chưa xóa được. Thử lại sau ít phút."
-          }
+          },
+          "actions": "Thao tác với {{name}}",
+          "loadError": "Chưa tải được danh sách nhà cung cấp."
         },
         "dialog": {
           "title": "Thêm nhà cung cấp AI",
@@ -505,7 +507,7 @@
             "accountIdRequired": "Nhập Account ID.",
             "regionRequired": "Nhập vùng AWS.",
             "url": "Nhập địa chỉ bắt đầu bằng https:// hoặc http://.",
-            "tooLong": "Tên tối đa 60 ký tự.",
+            "tooLong": "Tên tối đa 80 ký tự.",
             "failed": "Chưa lưu được. Thử lại sau ít phút."
           }
         },
