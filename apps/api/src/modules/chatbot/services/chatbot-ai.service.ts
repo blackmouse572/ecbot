@@ -219,14 +219,15 @@ export class ChatbotAIService {
     async describeImages(
         params: AIDescribeImagesParams
     ): Promise<AIDescribedImages> {
-        const headers = await getInternalAuthHeader(this.aiBackendUrl);
         const response = await this.httpService.axiosRef.post<{
             data: {
                 images: AIDescribedImages['images'];
                 usage?: unknown;
                 model?: string;
             };
-        }>(`${this.aiBackendUrl}/api/chat/describe`, params, { headers });
+        }>(`${this.aiBackendUrl}/api/chat/describe`, params, {
+            headers: await this.buildHeaders(),
+        });
         const { images, usage, model } = response.data.data;
         return {
             images,
