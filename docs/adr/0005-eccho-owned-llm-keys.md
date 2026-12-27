@@ -10,6 +10,6 @@ LLM access uses **Eccho-owned provider keys** (held by the AI service as platfor
 ## Consequences
 
 - Requires **token metering**, per-chatbot **budget caps**, low-balance alerts, and **graceful degradation** (fallback messages) when a workspace's balance is exhausted.
-- Provider keys are **Eccho platform secrets** (host environment, never tenant data, never in the model context).
+- Provider keys are **Eccho platform secrets** (host environment, never tenant data, never in the model context). Since ADR-0028 a super admin can also save them on the instance, encrypted in the database; they stay instance-level, never per workspace.
 - Pricing must cover provider cost plus margin; model choice is an Eccho lever, not a tenant one.
 - Metering sits on the hot path, so it must be **contention-safe** (atomic decrement / reserve model) under high-volume accounts.

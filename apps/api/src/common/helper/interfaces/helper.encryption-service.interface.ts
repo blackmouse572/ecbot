@@ -36,5 +36,9 @@ export interface IHelperEncryptionService {
      * so KMS rollout can be an additive branch without data migration.
      */
     envelopeDecrypt(stored: string): string;
+    /** Secrets saved in the database (AI provider keys), sealed with SECRET_KEY. */
+    hasSecretKey(): boolean;
+    secretEncrypt(plaintext: string): string;
+    secretDecrypt(stored: string): string;
     aes256Compare(aes1: string, aes2: string): boolean;
 }
