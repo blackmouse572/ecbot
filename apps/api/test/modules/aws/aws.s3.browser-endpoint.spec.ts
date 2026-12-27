@@ -9,7 +9,7 @@ const bucket = (browserEndpoint?: string) => ({
     credential: { key: 'k', secret: 's' },
     bucket: 'ecbot-private',
     region: 'us-east-1',
-    endpoint: 'http://storage:8333',
+    endpoint: 'http://storage:7070',
     browserEndpoint,
     baseUrl: 'https://chat.example.com/ecbot-private',
 });

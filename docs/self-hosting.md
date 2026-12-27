@@ -71,7 +71,7 @@ Only Caddy (the `app` service) listens on the network, on ports 80 and 443. It s
 
 Uploads (photos in chats, knowledge files, avatars) go to the `storage` service, an S3-compatible gateway ([VersityGW](https://github.com/versity/versitygw)) that keeps them as plain files in the `storage_data` volume, one folder per bucket. Private files are served only through short-lived signed links.
 
-To use your own S3, R2 or MinIO instead, delete the `AWS_S3_*` lines from the `apis` service in `docker-compose.yml`, the `MINIO_*` lines from the `ai` service, and set the same variables in `apps/api/.env` and `apps/ai/.env` (see their `.env.example`).
+To use your own S3, R2 or MinIO instead, set the same `AWS_S3_*` and `MINIO_*` variables in a `docker-compose.override.yml`, as shown under [Upgrade](#upgrade). `apps/api/.env.example` and `apps/ai/.env.example` describe them.
 
 ## Channels and webhooks
 
@@ -85,6 +85,23 @@ docker compose --profile full up -d --build
 ```
 
 `migrate` applies the new migrations before the new API starts. Back up first.
+
+Upgrading an install that already uses its own S3 or R2 bucket from `apps/api/.env`: `docker-compose.yml` now points the API and the AI service at the bundled storage, and its values win over `.env`. Before you pull, put your own values in a `docker-compose.override.yml` next to it (Compose reads it on its own, and its values win over the main file):
+
+```yaml
+services:
+  apis:
+    environment:
+      AWS_S3_PUBLIC_BUCKET: your-public-bucket
+      AWS_S3_PUBLIC_ENDPOINT: https://<account>.r2.cloudflarestorage.com
+      AWS_S3_PUBLIC_BROWSER_ENDPOINT: ""
+      # ...every AWS_S3_* line the main file sets, for both buckets
+  ai:
+    environment:
+      MINIO_ENDPOINT: <account>.r2.cloudflarestorage.com
+      MINIO_SECURE: "true"
+      # ...and MINIO_ACCESS_KEY, MINIO_SECRET_KEY
+```
 
 ## Backup and restore
 

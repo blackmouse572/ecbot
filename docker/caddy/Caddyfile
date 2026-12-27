@@ -17,6 +17,17 @@ handle /api/* {
 # File storage (the `storage` service), path-style: /<bucket>/<key>. Public
 # files are plain reads from the shared volume; uploads and private files are
 # presigned S3 requests, which the gateway checks against this Host header.
+#
+# Uploads are user content served on the app's origin, so none may run as a
+# page: nosniff stops type guessing, and the sandbox CSP opens anything loaded
+# directly (an .html "photo") in an opaque origin with no scripts, cut off
+# from the app's session. Images and video still embed normally.
+@files path /ecbot-public/* /ecbot-private/*
+header @files {
+	defer
+	X-Content-Type-Options nosniff
+	Content-Security-Policy "sandbox; default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'"
+}
 @publicFile {
 	method GET HEAD
 	path /ecbot-public/*
@@ -28,8 +39,7 @@ handle @publicFile {
 		hide .sgwtmp
 	}
 }
-@storage path /ecbot-public/* /ecbot-private/*
-handle @storage {
+handle @files {
 	reverse_proxy storage:7070
 }
 

@@ -17,7 +17,7 @@ export const buildS3BaseUrl = (
 
 // `browserEndpoint` is the address browsers and the model provider reach the
 // bucket on, when it differs from the one the API calls: the self-host
-// Compose file runs storage on the internal network (storage:8333) and Caddy
+// Compose file runs storage on the internal network (storage:7070) and Caddy
 // serves it on SITE_URL. Links and presigned URLs are signed for that host.
 export default registerAs('aws', (): Record<string, any> => {
     const publicBucket = process.env.AWS_S3_PUBLIC_BUCKET ?? 'bucketPublic';
@@ -56,7 +56,8 @@ export default registerAs('aws', (): Record<string, any> => {
                     region: process.env.AWS_S3_PRIVATE_REGION,
                     endpoint: process.env.AWS_S3_PRIVATE_ENDPOINT,
                     browserEndpoint:
-                        process.env.AWS_S3_PRIVATE_BROWSER_ENDPOINT || undefined,
+                        process.env.AWS_S3_PRIVATE_BROWSER_ENDPOINT ||
+                        undefined,
                     baseUrl: buildS3BaseUrl(
                         privateBucket,
                         process.env.AWS_S3_PRIVATE_REGION,

@@ -58,8 +58,9 @@ services:
       CLOUD_TASKS_EMULATOR_HOST: cloud-tasks-emulator:8123
       CLOUD_TASKS_TARGET_URL: http://apis:8080
       # Photos, files and avatars go to the bundled `storage` service, which
-      # `app` serves on SITE_URL. To use your own S3 or R2 bucket instead,
-      # delete these lines and set the AWS_S3_* values in apps/api/.env.
+      # `app` serves on SITE_URL. These win over apps/api/.env: to use your
+      # own S3 or R2 bucket, set them in docker-compose.override.yml
+      # (docs/self-hosting.md, "Upgrade").
       AWS_S3_PUBLIC_BUCKET: ecbot-public
       AWS_S3_PUBLIC_ENDPOINT: http://storage:7070
       AWS_S3_PUBLIC_BROWSER_ENDPOINT: ${SITE_URL:-http://localhost}
