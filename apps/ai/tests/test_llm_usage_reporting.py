@@ -7,6 +7,7 @@ import json
 from types import SimpleNamespace
 from typing import Any
 
+import pytest
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableLambda
@@ -17,6 +18,16 @@ from eccho_ai.llm.usage import sum_usage
 from eccho_ai.modules.customer import routers as customer_router_module
 from eccho_ai.modules.customer.models import ClassifyResponse
 from eccho_ai.modules.decision import routers as decision_router_module
+
+
+@pytest.fixture(autouse=True)
+def _openrouter_key(monkeypatch):
+    """system-one asks OpenRouter's Decisions API only when a key is set;
+    without one it falls back to the extract model."""
+    from pydantic import SecretStr
+
+    monkeypatch.setattr(AppVars, "OPENROUTER_API_KEY", SecretStr("sk-or-test"))
+
 
 USAGE = {"input_tokens": 120, "output_tokens": 30, "total_tokens": 150}
 # What apps/ai reports for USAGE: no prompt cache was hit or written.

@@ -13,13 +13,15 @@ from httpx import HTTPStatusError
 from langchain_core.callbacks import get_usage_metadata_callback
 from pydantic import BaseModel, Field, create_model
 
+from eccho_ai.core.ai_providers import ai_providers
 from eccho_ai.core.security import require_internal_token
-from eccho_ai.core.sentry import report_model_failure
+from eccho_ai.core.sentry import report_ai_fallback, report_model_failure
 from eccho_ai.core.variables import AppVars
 from eccho_ai.llm.providers.chat_model import build_chat_model
 from eccho_ai.llm.usage import sum_usage
 from eccho_ai.models.app_models import AppResponse
 from eccho_ai.modules.decision.constants import (
+    DECIDE_SYSTEM_PROMPT,
     EXTRACT_SYSTEM_PROMPT,
     TEXT_ANSWER_MAX,
     WRITE_MAX_TOKENS,
@@ -71,6 +73,61 @@ def _as_dict(value: Any) -> dict[str, Any]:
     return value.model_dump() if isinstance(value, BaseModel) else dict(value)
 
 
+def _question_model(questions: dict[str, DecisionQuestion]) -> type[BaseModel]:
+    """Structured output for typed questions, named q0, q1, ... like
+    `_field_model`. Every field is optional: one unanswered question must
+    not void the others."""
+    schema: dict[str, Any] = {}
+    for index, question in enumerate(questions.values()):
+        name = f"q{index}"
+        if question.type == "choice":
+            schema[name] = (str | None, None)
+            schema[f"{name}_confidence"] = (float | None, Field(default=None, ge=0, le=1))
+        else:
+            schema[name] = (float | None, Field(default=None, ge=0, le=1))
+    return create_model("Decisions", **schema)
+
+
+def _format_questions(questions: dict[str, DecisionQuestion]) -> str:
+    lines: list[str] = []
+    for index, question in enumerate(questions.values()):
+        if question.type == "choice":
+            lines.append(f"- q{index} (choice): {question.instructions}")
+            lines.extend(f"    {cid}: {text}" for cid, text in (question.criteria or {}).items())
+        else:
+            lines.append(f"- q{index} (likelihood): {question.instructions}")
+    return "\n".join(lines)
+
+
+async def _decide_with_chat_model(
+    state: str, questions: dict[str, DecisionQuestion]
+) -> dict[str, Any]:
+    """The extract model answers in the Decisions response shape, so
+    `answers_from_decisions` checks it the same way (an option id it made
+    up is dropped)."""
+    llm = build_chat_model(model_text_name=AppVars.EXTRACT_MODEL, temperature=0.0)
+    structured = llm.with_structured_output(_question_model(questions))
+    result = _as_dict(
+        await structured.ainvoke(
+            [
+                {"role": "system", "content": DECIDE_SYSTEM_PROMPT},
+                {"role": "user", "content": f"State:\n{state}\n\nQuestions:\n{_format_questions(questions)}"},
+            ]
+        )
+    )
+    answers: dict[str, dict[str, Any]] = {}
+    for index, (qid, question) in enumerate(questions.items()):
+        if question.type == "choice":
+            answers[qid] = {
+                "type": "choice",
+                "choice": result.get(f"q{index}"),
+                "confidence": result.get(f"q{index}_confidence"),
+            }
+        else:
+            answers[qid] = {"type": "noul", "noul": result.get(f"q{index}")}
+    return {"answers": answers}
+
+
 @router.post("/system-one", response_model=AppResponse[DecisionResponse])
 async def system_one(req: DecisionRequest) -> AppResponse[DecisionResponse]:
     if not req.questions:
@@ -82,6 +139,22 @@ async def system_one(req: DecisionRequest) -> AppResponse[DecisionResponse]:
     typed = {qid: q for qid, q in req.questions.items() if q.type != "text"}
     if not typed:
         return AppResponse(data=DecisionResponse(model=AppVars.DECISION_MODEL))
+
+    key, _ = ai_providers.openrouter_route(AppVars.DECISION_MODEL)
+    if not key:
+        report_ai_fallback("decisions", "no_openrouter")
+        with get_usage_metadata_callback() as usage_cb:
+            try:
+                answers = answers_from_decisions(await _decide_with_chat_model(req.state, typed), typed)
+            except Exception as exc:  # noqa: BLE001 - the builder must work without suggestions
+                logger.warning("decision.system_one fallback failed err=%s", exc)
+                report_model_failure(exc, AppVars.EXTRACT_MODEL)
+                answers = {}
+        return AppResponse(
+            data=DecisionResponse(
+                answers=answers, usage=sum_usage(usage_cb.usage_metadata), model=AppVars.EXTRACT_MODEL
+            )
+        )
 
     # `DECISION_MODEL` must be a decisions model: they all use the native
     # endpoint, and none accept chat/completions. Any failure (request,

@@ -21,6 +21,60 @@ BODY = {
 }
 
 
+@pytest.fixture(autouse=True)
+def _openrouter_key(monkeypatch):
+    """The Decisions API is OpenRouter's: these tests run with a key."""
+    from pydantic import SecretStr
+
+    monkeypatch.setattr(AppVars, "OPENROUTER_API_KEY", SecretStr("sk-or-test"))
+
+
+async def test_without_openrouter_the_extract_model_answers(async_client, monkeypatch):
+    """No OpenRouter key (an install with only Claude, say): the extract model
+    answers the same questions as structured output, in the same shape."""
+    from pydantic import SecretStr
+
+    monkeypatch.setattr(AppVars, "OPENROUTER_API_KEY", SecretStr(""))
+    monkeypatch.setattr(AppVars, "EXTRACT_MODEL", "claude:claude-haiku-4-5")
+
+    async def _never(_payload):
+        raise AssertionError("the Decisions API needs OpenRouter")
+
+    monkeypatch.setattr(decision_router_module, "request_decisions", _never)
+    seen: dict[str, Any] = {}
+
+    class _Structured:
+        async def ainvoke(self, messages):
+            seen["messages"] = messages
+            # q0 is the choice, q1 the likelihood; a made-up option is dropped.
+            return seen["schema"](q0="beauty", q0_confidence=0.9, q1=0.8)
+
+    class _Model:
+        def with_structured_output(self, schema):
+            seen["schema"] = schema
+            return _Structured()
+
+    def _build(**kwargs):
+        seen["build"] = kwargs
+        return _Model()
+
+    monkeypatch.setattr(decision_router_module, "build_chat_model", _build)
+
+    resp = await async_client.post("/api/decision/system-one", json=BODY)
+
+    assert resp.status_code == 200
+    data = resp.json()["data"]
+    assert data["answers"] == {
+        "business_type": {"type": "choice", "choice": "beauty", "confidence": 0.9},
+        "goal__book_appointments": {"type": "noul", "noul": 0.8},
+    }
+    assert data["model"] == "claude:claude-haiku-4-5"
+    assert seen["build"]["model_text_name"] == "claude:claude-haiku-4-5"
+    prompt = seen["messages"][-1]["content"]
+    assert "beauty: A beauty salon or spa" in prompt
+    assert "Should it book appointments?" in prompt
+
+
 async def test_answers_in_system_one_shape_with_the_configured_model(async_client, monkeypatch):
     monkeypatch.setattr(AppVars, "DECISION_MODEL", "~typesafe/jev-latest")
     seen: dict[str, Any] = {}
