@@ -33,16 +33,19 @@ import { UserEntity } from 'src/modules/user/repository/entities/user.entity';
 import {
     AiProviderAdminCreateDoc,
     AiProviderAdminDeleteDoc,
+    AiProviderAdminFeaturesDoc,
     AiProviderAdminListDoc,
     AiProviderAdminTestDoc,
     AiProviderAdminUpdateDoc,
 } from '../docs/ai-provider.admin.doc';
 import { AiProviderCreateRequestDto } from '../dtos/request/ai-provider.create.request.dto';
 import { AiProviderUpdateRequestDto } from '../dtos/request/ai-provider.update.request.dto';
+import { AiProviderFeatureListResponseDto } from '../dtos/response/ai-provider.feature-list.response.dto';
 import { AiProviderListResponseDto } from '../dtos/response/ai-provider.list.response.dto';
 import { AiProviderResponseDto } from '../dtos/response/ai-provider.response.dto';
 import { AiProviderSavedResponseDto } from '../dtos/response/ai-provider.saved.response.dto';
 import { AiProviderTestResponseDto } from '../dtos/response/ai-provider.test.response.dto';
+import { AiProviderFeatureService } from '../services/ai-provider-feature.service';
 import { AiProviderService } from '../services/ai-provider.service';
 
 /** The AI providers of the whole instance: super admin only. */
@@ -52,7 +55,10 @@ import { AiProviderService } from '../services/ai-provider.service';
     path: '/ai-providers',
 })
 export class AiProviderAdminController {
-    constructor(private readonly aiProviderService: AiProviderService) {}
+    constructor(
+        private readonly aiProviderService: AiProviderService,
+        private readonly aiProviderFeatureService: AiProviderFeatureService
+    ) {}
 
     @AiProviderAdminListDoc()
     @Response('aiProvider.admin.list')
@@ -67,6 +73,23 @@ export class AiProviderAdminController {
     @Get('/')
     async list(): Promise<IResponse<AiProviderListResponseDto>> {
         return { data: await this.aiProviderService.list() };
+    }
+
+    @AiProviderAdminFeaturesDoc()
+    @Response('aiProvider.admin.features')
+    @PolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.UTILITIES,
+        action: [ENUM_POLICY_ACTION.READ],
+    })
+    @PolicyRoleProtected(ENUM_POLICY_ROLE_TYPE.SUPER_ADMIN)
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Get('/features')
+    async features(): Promise<IResponse<AiProviderFeatureListResponseDto>> {
+        return {
+            data: { features: await this.aiProviderFeatureService.list() },
+        };
     }
 
     @AiProviderAdminTestDoc()
