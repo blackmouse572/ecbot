@@ -5,6 +5,8 @@
  * env vars of the service that reads them, which keeps env as the fallback.
  */
 export enum ENUM_SYSTEM_SETTING_KEY {
+    /** Default reply model for new agents, and for an agent whose own model's provider is gone. */
+    CHAT_MODEL = 'CHAT_MODEL',
     CLASSIFIER_MODEL = 'CLASSIFIER_MODEL',
     CLASSIFIER_FALLBACK_MODEL = 'CLASSIFIER_FALLBACK_MODEL',
     GUARDRAIL_MODEL = 'GUARDRAIL_MODEL',
@@ -22,7 +24,11 @@ export enum ENUM_SYSTEM_SETTING_GROUP {
 }
 
 export enum ENUM_SYSTEM_SETTING_TYPE {
-    /** An OpenRouter model id, e.g. `z-ai/glm-5.3-flash` or `~deepseek/deepseek-flash-latest`. */
+    /**
+     * A model id: `<provider slug>:<model>` for an added AI provider (e.g.
+     * `claude:claude-haiku-5-5`), or a bare OpenRouter id (e.g.
+     * `z-ai/glm-5.3-flash`), which runs on the default OpenRouter provider.
+     */
     MODEL = 'MODEL',
     SECONDS = 'SECONDS',
 }

@@ -64,6 +64,7 @@ Only Caddy (the `app` service) listens on the network, on ports 80 and 443. It s
 | `POSTGRES_PASSWORD`                        | root `.env`     | Postgres reads it only when the volume is first created. To change it later, run `ALTER USER postgres PASSWORD '...'` too, and use only letters and digits: it goes into a URL unencoded. |
 | `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY` | root `.env`     | Keys of the bundled file storage. `pnpm setup:local` fills them; the API and the AI service get them from Compose.                                                                        |
 | `OPENROUTER_API_KEY`                       | `apps/ai/.env`  | Required.                                                                                                                                                                                 |
+| `SECRET_KEY`                               | `apps/api/.env` | Encrypts the AI provider keys saved in the database. `pnpm setup:local` generates it. Never change it once keys are saved.                                                                |
 | Channel credentials                        | `apps/api/.env` | Facebook, Instagram and Zalo need your own approved app. Telegram, the website widget and the REST API channel need nothing.                                                              |
 | OAuth redirect URIs                        | set by Compose  | `${SITE_URL}/auth/facebook/callback`, `/auth/instagram/callback` and `/auth/zalo/callback`. Add them to each platform app.                                                                |
 
@@ -116,7 +117,7 @@ Copy the uploaded files from the storage volume too:
 docker compose cp storage:/data ./storage-$(date +%F)
 ```
 
-Also keep a copy of `apps/api/keys/` and the three `.env` files. Without `OAUTH_TOKEN_ENCRYPT_KEY`, saved channel credentials can't be decrypted.
+Also keep a copy of `apps/api/keys/` and the three `.env` files. Without `OAUTH_TOKEN_ENCRYPT_KEY`, saved channel credentials can't be decrypted, and without `SECRET_KEY`, saved AI provider keys can't.
 
 ## Known limits
 

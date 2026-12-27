@@ -184,6 +184,13 @@ for (const [key, make] of [
   }
 }
 
+// The one master key that encrypts secrets saved in the database (AI provider
+// keys). Generated once; never replaced, or saved keys can't be opened.
+if (!env.api.get("SECRET_KEY")) {
+  env.api.set("SECRET_KEY", hex(32));
+  report.filled.push("SECRET_KEY (random)");
+}
+
 // Web Push needs a matching VAPID pair (P-256, base64url): the public key is
 // the raw uncompressed point, the private key the scalar.
 if (

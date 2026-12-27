@@ -108,8 +108,9 @@ One concern per file, colocated in the feature folder. A component or hook file 
 Components are typed `FC<Props>`. Reserve `any` for genuinely dynamic payloads, with a comment saying why.
 </important>
 
-<important if="you are adding animation, UI polish, or a new frontend library">
+<important if="you are building or changing a screen or component, adding animation or UI polish, or picking a new frontend library">
 
+- Motion ships by default: a new or changed screen gets its entrance and state-change motion in the same PR (DESIGN.md §7). Run `find-animation-opportunities` on the screen and build what passes its gate.
 - Read [references/design-system.md](references/design-system.md): ecbot's library picks, motion values, easing tokens and `ui-` color tokens. It overrides the generic values in the upstream craft skills (`emil-design-eng`, `make-interfaces-feel-better`, the `*-animations` skills, `pick-ui-library`, `transitions-dev`), which you still use for the craft itself.
 </important>
 

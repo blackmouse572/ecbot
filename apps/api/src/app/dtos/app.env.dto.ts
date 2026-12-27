@@ -3,6 +3,7 @@ import {
     IsEmail,
     IsBoolean,
     IsEnum,
+    IsHexadecimal,
     IsInt,
     IsNotEmpty,
     IsNumber,
@@ -10,6 +11,7 @@ import {
     IsOptional,
     IsString,
     IsUrl,
+    Length,
     Min,
     MinLength,
     ValidateIf,
@@ -416,6 +418,13 @@ export class AppEnvDto {
     @IsOptional()
     @IsUrl({ require_tld: false })
     FACEBOOK_DATA_DELETION_STATUS_URL?: string;
+
+    // Master key for secrets saved in the database (AI provider keys): 64 hex
+    // characters. Unset: the AI settings refuse to save a key.
+    @ValidateIf(env => !!env.SECRET_KEY)
+    @IsHexadecimal()
+    @Length(64, 64)
+    SECRET_KEY?: string;
 
     // OAuth token encryption (required for all platform account connections)
     @IsNotEmpty()
