@@ -528,7 +528,8 @@
               "description": "Thêm, xóa nhà cung cấp hay chọn mô hình cho từng việc trong Cài đặt › Máy chủ này › AI."
             }
           }
-        }
+        },
+        "signOut": "Đăng xuất"
       }
     }
   },

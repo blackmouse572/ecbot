@@ -530,7 +530,8 @@
               "description": "Add or remove providers and pick a model for each job in Settings › This server › AI."
             }
           }
-        }
+        },
+        "signOut": "Sign out"
       }
     }
   },

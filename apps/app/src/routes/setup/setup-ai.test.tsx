@@ -24,6 +24,8 @@ const { state, create, update, remove, refetch, confirm } = vi.hoisted(() => ({
   refetch: vi.fn(),
   confirm: vi.fn(async () => true),
 }));
+const logout = vi.hoisted(() => vi.fn());
+vi.mock("@/hooks/api/auth", () => ({ useLogout: () => logout }));
 
 vi.mock("@medusajs/ui", async () => ({
   ...(await vi.importActual<typeof import("@medusajs/ui")>("@medusajs/ui")),
@@ -335,5 +337,12 @@ describe("SetupAiPage", () => {
     expect(
       within(dialog).getByText("Chọn nơi bạn có khóa API."),
     ).toBeInTheDocument();
+  });
+
+  it("lets an owner with no key at hand sign out", () => {
+    renderPage();
+
+    fireEvent.click(screen.getByRole("button", { name: "Đăng xuất" }));
+    expect(logout).toHaveBeenCalled();
   });
 });

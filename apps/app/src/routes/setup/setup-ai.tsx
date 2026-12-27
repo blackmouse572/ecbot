@@ -1,3 +1,4 @@
+import { useLogout } from "@/hooks/api/auth";
 import {
   type AiProviderResponseDto,
   useAiProviders,
@@ -23,6 +24,7 @@ function SetupAiPage() {
   const { t } = useTranslation(undefined, { keyPrefix: "app.setup.ai" });
   const { t: tRoot } = useTranslation();
   const navigate = useNavigate();
+  const logout = useLogout();
   const { applies, isLoading: checking } = useAiSetupRequired();
   const { providers, ready, isLoading, isError, refetch } = useAiProviders({
     enabled: applies,
@@ -121,6 +123,18 @@ function SetupAiPage() {
             {t("notReady")}
           </Text>
         )}
+        {/* The step can't be skipped, but an owner without a key at hand
+            shouldn't be stuck in the tab. */}
+        <Button
+          type="button"
+          size="small"
+          variant="transparent"
+          className="text-ui-fg-muted animate-reveal self-center"
+          style={{ animationDelay: "200ms" }}
+          onClick={() => void logout()}
+        >
+          {t("signOut")}
+        </Button>
       </div>
       <AddAiProviderDialog
         open={dialog.open}
