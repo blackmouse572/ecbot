@@ -8,6 +8,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from eccho_ai.core.app_logger import get_logger
 from eccho_ai.core.postgres import PostgresRepo
+from eccho_ai.core.ai_providers import ai_providers
 from eccho_ai.core.system_settings import system_settings
 
 logger = get_logger(__name__)
@@ -39,6 +40,8 @@ class RequestLogicMiddleware(BaseHTTPMiddleware):
         # Admin-saved AI models and timeouts; reads the table at most once a
         # minute and never raises.
         await system_settings.refresh_if_stale()
+        # Added AI providers and their keys, from apps/api, same pace.
+        await ai_providers.refresh_if_stale()
 
         # Log the request details. Bodies (full prompt + history) can be tens of
         # KB, so log a bounded preview + the true size rather than the whole thing.

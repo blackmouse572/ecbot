@@ -12,6 +12,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import TYPE_CHECKING
 
+from eccho_ai.core.ai_providers import ai_providers
 from eccho_ai.core.variables import AppVars
 
 if TYPE_CHECKING:
@@ -42,7 +43,7 @@ def _build_client(*, model: str, dimensions: int) -> "OpenAIEmbeddings":
     return _client_class()(
         model=model,
         base_url=AppVars.OPENROUTER_BASE_URL,
-        api_key=AppVars.OPENROUTER_API_KEY.get_secret_value(),
+        api_key=ai_providers.openrouter_key(),
         dimensions=dimensions,
         chunk_size=AppVars.EMBEDDING_BATCH_SIZE,  # texts per request in embed_documents
         timeout=AppVars.EMBEDDING_TIMEOUT_SECONDS,
