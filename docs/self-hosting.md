@@ -63,6 +63,7 @@ Only Caddy (the `app` service) listens on the network, on ports 80 and 443. It s
 | `SITE_URL`           | root `.env`     | Public URL. Compose passes it to the API as `HOME_URL`, `API_BACKEND_URL` and CORS origin.                                                                                                |
 | `POSTGRES_PASSWORD`  | root `.env`     | Postgres reads it only when the volume is first created. To change it later, run `ALTER USER postgres PASSWORD '...'` too, and use only letters and digits: it goes into a URL unencoded. |
 | `OPENROUTER_API_KEY` | `apps/ai/.env`  | Required.                                                                                                                                                                                 |
+| `SECRET_KEY`         | `apps/api/.env` | Encrypts the AI provider keys saved in the database. `pnpm setup:local` generates it. Never change it once keys are saved.                                                                |
 | Channel credentials  | `apps/api/.env` | Facebook, Instagram and Zalo need your own approved app. Telegram, the website widget and the REST API channel need nothing.                                                              |
 | OAuth redirect URIs  | set by Compose  | `${SITE_URL}/auth/facebook/callback`, `/auth/instagram/callback` and `/auth/zalo/callback`. Add them to each platform app.                                                                |
 
@@ -86,7 +87,7 @@ docker compose exec database pg_dump -U postgres -Fc eccho > ecbot-$(date +%F).d
 docker compose exec -T database pg_restore -U postgres -d eccho --clean < ecbot-2026-10-26.dump
 ```
 
-Also keep a copy of `apps/api/keys/` and the three `.env` files. Without `OAUTH_TOKEN_ENCRYPT_KEY`, saved channel credentials can't be decrypted.
+Also keep a copy of `apps/api/keys/` and the three `.env` files. Without `OAUTH_TOKEN_ENCRYPT_KEY`, saved channel credentials can't be decrypted, and without `SECRET_KEY`, saved AI provider keys can't.
 
 ## Known limits
 

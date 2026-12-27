@@ -227,3 +227,56 @@ describe('HelperEncryptionService envelope encryption', () => {
         });
     });
 });
+
+describe('HelperEncryptionService secret encryption (SECRET_KEY)', () => {
+    const values: Record<string, any> = {};
+    const build = () =>
+        new HelperEncryptionService({
+            get: jest.fn((key: string) => values[key]),
+        } as unknown as ConfigService);
+
+    beforeEach(() => {
+        values['app.secretKey'] = 'b'.repeat(64);
+        values['oauth.tokenEncryptKeys'] = { v1: 'a'.repeat(64) };
+    });
+
+    it('round-trips with its own key id and a fresh IV each time', () => {
+        const service = build();
+        const first = service.secretEncrypt('sk-ant-123');
+        const second = service.secretEncrypt('sk-ant-123');
+
+        expect(first).toMatch(/^v1:secret:[^:]+:[^:]+:[^:]+$/);
+        expect(first).not.toBe(second);
+        expect(service.secretDecrypt(first)).toBe('sk-ant-123');
+    });
+
+    it('cannot be opened with the OAuth token key', () => {
+        const service = build();
+        const sealed = service.secretEncrypt('sk-ant-123');
+
+        expect(() => service.envelopeDecrypt(sealed)).toThrow();
+    });
+
+    it('fails with another SECRET_KEY', () => {
+        const sealed = build().secretEncrypt('sk-ant-123');
+        values['app.secretKey'] = 'c'.repeat(64);
+
+        expect(() => build().secretDecrypt(sealed)).toThrow(
+            TokenEncryptionError
+        );
+    });
+
+    it('says whether SECRET_KEY is set and refuses to seal without it', () => {
+        values['app.secretKey'] = undefined;
+        const service = build();
+
+        expect(service.hasSecretKey()).toBe(false);
+        expect(() => service.secretEncrypt('x')).toThrow(TokenEncryptionError);
+    });
+
+    it('refuses a key that is not 32 bytes', () => {
+        values['app.secretKey'] = 'abcd';
+
+        expect(() => build().secretEncrypt('x')).toThrow(TokenEncryptionError);
+    });
+});

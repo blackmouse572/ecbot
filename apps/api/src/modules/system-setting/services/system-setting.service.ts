@@ -1,5 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
+import { AI_PROVIDER_KINDS } from 'src/modules/ai-provider/constants/ai-provider.constant';
+import { AiProviderRepository } from 'src/modules/ai-provider/repository/repositories/ai-provider.repository';
 import { ChatbotModelResponseDto } from 'src/modules/chatbot/dtos/response/chatbot.model.response.dto';
 import { ChatbotModelCatalogService } from 'src/modules/chatbot/services/chatbot-model-catalog.service';
 import { ENUM_ACTIVITY_ACTION } from 'src/modules/activity/enums/activity.enum';
@@ -11,6 +13,7 @@ import {
     SYSTEM_SETTING_MODEL_FILTERS,
     SYSTEM_SETTING_MODEL_MAX_LENGTH,
     SYSTEM_SETTING_MODEL_PATTERN,
+    SYSTEM_SETTING_PROVIDER_MODEL_PATTERN,
 } from '../constants/system-setting.constant';
 import { SystemSettingResponseDto } from '../dtos/response/system-setting.response.dto';
 import {
@@ -36,7 +39,8 @@ export class SystemSettingService {
     constructor(
         private readonly systemSettingRepository: SystemSettingRepository,
         private readonly activityService: ActivityService,
-        private readonly modelCatalogService: ChatbotModelCatalogService
+        private readonly modelCatalogService: ChatbotModelCatalogService,
+        private readonly aiProviderRepository: AiProviderRepository
     ) {}
 
     async list(): Promise<SystemSettingResponseDto[]> {
@@ -69,7 +73,7 @@ export class SystemSettingService {
         user: UserEntity
     ): Promise<SystemSettingResponseDto> {
         const definition = this.definition(key);
-        const clean = this.validate(definition, value);
+        const clean = await this.validate(definition, value);
         const existing = await this.systemSettingRepository.findByKey(key);
         const from = existing?.value ?? null;
 
@@ -126,18 +130,44 @@ export class SystemSettingService {
         return SYSTEM_SETTINGS.find(definition => definition.key === key)!;
     }
 
-    private validate(
+    private async validate(
         definition: ISystemSettingDefinition,
         value: SystemSettingValue
-    ): SystemSettingValue {
+    ): Promise<SystemSettingValue> {
         if (definition.type === ENUM_SYSTEM_SETTING_TYPE.MODEL) {
             const model = typeof value === 'string' ? value.trim() : '';
 
             if (
-                model.length > 0 &&
-                model.length <= SYSTEM_SETTING_MODEL_MAX_LENGTH &&
-                SYSTEM_SETTING_MODEL_PATTERN.test(model)
+                model.length === 0 ||
+                model.length > SYSTEM_SETTING_MODEL_MAX_LENGTH
             ) {
+                throw this.invalid('systemSetting.error.invalidModel');
+            }
+
+            const onProvider =
+                SYSTEM_SETTING_PROVIDER_MODEL_PATTERN.exec(model);
+
+            if (onProvider) {
+                const provider = await this.aiProviderRepository.findBySlug(
+                    onProvider[1]
+                );
+
+                if (!provider) {
+                    throw this.invalid('systemSetting.error.unknownProvider');
+                }
+
+                if (
+                    !AI_PROVIDER_KINDS[provider.kind].jobs.includes(
+                        definition.key
+                    )
+                ) {
+                    throw this.invalid('systemSetting.error.providerCannot');
+                }
+
+                return model;
+            }
+
+            if (SYSTEM_SETTING_MODEL_PATTERN.test(model)) {
                 return model;
             }
 

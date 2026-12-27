@@ -39,6 +39,9 @@ export default registerAs('app', (): Record<string, any> => {
         // (e.g. https://eccho.onrender.com). Used to build absolute URLs for
         // provider-registered webhooks. Distinct from home.url (the frontend).
         backendUrl: process.env.API_BACKEND_URL,
+        // The one master key (64 hex chars) that encrypts secrets saved in the
+        // database, such as AI provider keys. Unset: saving one is refused.
+        secretKey: process.env.SECRET_KEY,
 
         http: {
             host: process.env.HTTP_HOST,
