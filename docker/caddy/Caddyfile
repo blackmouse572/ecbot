@@ -14,6 +14,25 @@ handle /api/* {
 	}
 }
 
+# File storage (the `storage` service), path-style: /<bucket>/<key>. Public
+# files are plain reads from the shared volume; uploads and private files are
+# presigned S3 requests, which the gateway checks against this Host header.
+@publicFile {
+	method GET HEAD
+	path /ecbot-public/*
+	not query X-Amz-Signature=*
+}
+handle @publicFile {
+	root * /storage
+	file_server {
+		hide .sgwtmp
+	}
+}
+@storage path /ecbot-public/* /ecbot-private/*
+handle @storage {
+	reverse_proxy storage:7070
+}
+
 handle {
 	root * /srv
 	header {

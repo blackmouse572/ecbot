@@ -241,6 +241,10 @@ export class AppEnvDto {
 
     @IsOptional()
     @IsString()
+    AWS_S3_PUBLIC_BROWSER_ENDPOINT?: string;
+
+    @IsOptional()
+    @IsString()
     AWS_S3_PRIVATE_CREDENTIAL_KEY?: string;
 
     @IsOptional()
@@ -259,6 +263,10 @@ export class AppEnvDto {
     @IsOptional()
     @IsString()
     AWS_S3_PRIVATE_ENDPOINT?: string;
+
+    @IsOptional()
+    @IsString()
+    AWS_S3_PRIVATE_BROWSER_ENDPOINT?: string;
 
     @IsOptional()
     @IsString()

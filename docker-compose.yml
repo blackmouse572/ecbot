@@ -57,6 +57,23 @@ services:
       # network rather than through the public SITE_URL.
       CLOUD_TASKS_EMULATOR_HOST: cloud-tasks-emulator:8123
       CLOUD_TASKS_TARGET_URL: http://apis:8080
+      # Photos, files and avatars go to the bundled `storage` service, which
+      # `app` serves on SITE_URL. To use your own S3 or R2 bucket instead,
+      # delete these lines and set the AWS_S3_* values in apps/api/.env.
+      AWS_S3_PUBLIC_BUCKET: ecbot-public
+      AWS_S3_PUBLIC_ENDPOINT: http://storage:7070
+      AWS_S3_PUBLIC_BROWSER_ENDPOINT: ${SITE_URL:-http://localhost}
+      AWS_S3_PUBLIC_REGION: us-east-1
+      AWS_S3_PUBLIC_CREDENTIAL_KEY: ${STORAGE_ACCESS_KEY:-}
+      AWS_S3_PUBLIC_CREDENTIAL_SECRET: ${STORAGE_SECRET_KEY:-}
+      AWS_S3_PUBLIC_CDN: ""
+      AWS_S3_PRIVATE_BUCKET: ecbot-private
+      AWS_S3_PRIVATE_ENDPOINT: http://storage:7070
+      AWS_S3_PRIVATE_BROWSER_ENDPOINT: ${SITE_URL:-http://localhost}
+      AWS_S3_PRIVATE_REGION: us-east-1
+      AWS_S3_PRIVATE_CREDENTIAL_KEY: ${STORAGE_ACCESS_KEY:-}
+      AWS_S3_PRIVATE_CREDENTIAL_SECRET: ${STORAGE_SECRET_KEY:-}
+      AWS_S3_PRIVATE_CDN: ""
     networks:
       - app-network
     # ai is intentionally NOT a hard dependency — apis must still boot under
@@ -71,6 +88,8 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+      storage:
+        condition: service_started
     deploy:
       resources:
         limits:
@@ -130,6 +149,8 @@ services:
     volumes:
       - caddy_data:/data
       - caddy_config:/config
+      # Public files (avatars, product photos) are served straight from disk.
+      - storage_data:/storage:ro
     restart: unless-stopped
     networks:
       - app-network
@@ -159,6 +180,11 @@ services:
     environment:
       POSTGRES_URL: postgresql+asyncpg://postgres:${POSTGRES_PASSWORD}@db:5432/eccho
       API_BASE_URL: http://apis:8080
+      # Reads knowledge files and skills from the bundled storage (see apis).
+      MINIO_ENDPOINT: storage:7070
+      MINIO_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-}
+      MINIO_SECRET_KEY: ${STORAGE_SECRET_KEY:-}
+      MINIO_SECURE: "false"
     networks:
       - app-network
     restart: unless-stopped
@@ -189,6 +215,42 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
+
+  # File storage: an S3-compatible gateway (Versity, Apache-2.0) over plain
+  # files in the storage_data volume, one directory per bucket. The API and AI
+  # call it on this network; browsers reach it through `app` on SITE_URL,
+  # which also serves the public bucket straight from disk. Back up the
+  # volume with the database.
+  storage:
+    profiles: [app, full]
+    image: versity/versitygw:v1.12.0
+    hostname: storage
+    # Fails with a clear message instead of starting without keys.
+    entrypoint:
+      - sh
+      - -c
+      - |
+        [ -n "$$ROOT_ACCESS_KEY" ] && [ -n "$$ROOT_SECRET_KEY" ] || {
+          echo "STORAGE_ACCESS_KEY and STORAGE_SECRET_KEY are missing from .env. Run pnpm setup:local, then start Compose again."
+          exit 1
+        }
+        mkdir -p /data/ecbot-public /data/ecbot-private
+        exec versitygw --port :7070 posix /data
+    environment:
+      ROOT_ACCESS_KEY: ${STORAGE_ACCESS_KEY:-}
+      ROOT_SECRET_KEY: ${STORAGE_SECRET_KEY:-}
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:7070:7070"
+    volumes:
+      - storage_data:/data
+    networks:
+      - app-network
+    deploy:
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 256M
 
   # Database (PostgreSQL + pgvector). Relational data and embeddings share one
   # database (apps/ai queries the same instance), so the plain `postgres` image
@@ -333,6 +395,7 @@ services:
 volumes:
   redis_data:
   pgdata:
+  storage_data:
   caddy_data:
   caddy_config:
 

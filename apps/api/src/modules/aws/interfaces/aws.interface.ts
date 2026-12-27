@@ -52,9 +52,13 @@ export interface IAwsS3ConfigBucket {
     bucket: string;
     region: string;
     endpoint?: string;
+    /** Host links and presigned URLs are signed for, if not `endpoint`. */
+    browserEndpoint?: string;
     baseUrl: string;
     cdnUrl?: string;
     client?: S3Client;
+    /** Signs browser links; set only when `browserEndpoint` is. */
+    presignClient?: S3Client;
 }
 
 export interface IAwsS3Config {

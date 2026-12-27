@@ -40,6 +40,20 @@ describe('AwsS3Service ACL defaults', () => {
         expect(send.mock.calls[0][0].input.ACL).toBe('private');
     });
 
+    // S3 and R2 encrypt at rest on their own; asking for it in a header
+    // breaks S3-compatible stores that refuse SSE (the self-host storage).
+    it('stores a private object without an encryption header', async () => {
+        const options = { access: ENUM_AWS_S3_ACCESSIBILITY.PRIVATE };
+        const item = { key: 'a/b.txt', file: Buffer.from('x'), size: 1 };
+        await service.putItem(item, options);
+        await service.putItemWithAcl(item, options);
+        await service.copyItem('a/b.txt', 'a/c.txt', options);
+
+        for (const [command] of send.mock.calls) {
+            expect(command.input.ServerSideEncryption).toBeUndefined();
+        }
+    });
+
     it('resolves the accessibility of a stored object from its bucket', () => {
         expect(service.getAccessByBucket('priv')).toBe(
             ENUM_AWS_S3_ACCESSIBILITY.PRIVATE

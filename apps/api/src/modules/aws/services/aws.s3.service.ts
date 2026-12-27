@@ -92,40 +92,42 @@ export class AwsS3Service implements OnModuleInit, IAwsS3Service {
     }
 
     onModuleInit(): void {
-        // A custom endpoint (e.g. Cloudflare R2, MinIO) needs path-style
-        // addressing; without it the AWS SDK builds AWS virtual-host URLs.
-        // Checksums only when S3 requires one: by default the SDK signs a
-        // presigned PUT with the checksum of an empty body, so S3 rejects
-        // the real upload.
-        this.config.public.client = new S3Client({
-            requestChecksumCalculation: 'WHEN_REQUIRED',
-            credentials: {
-                accessKeyId: this.config.public.credential.key,
-                secretAccessKey: this.config.public.credential.secret,
-            },
-            region: this.config.public.region,
-            ...(this.config.public.endpoint
-                ? {
-                      endpoint: this.config.public.endpoint,
-                      forcePathStyle: true,
-                  }
-                : {}),
-        });
+        for (const bucket of [this.config.public, this.config.private]) {
+            bucket.client = this.buildClient(bucket, bucket.endpoint);
+            if (bucket.browserEndpoint) {
+                bucket.presignClient = this.buildClient(
+                    bucket,
+                    bucket.browserEndpoint
+                );
+            }
+        }
+    }
 
-        this.config.private.client = new S3Client({
+    /**
+     * A custom endpoint (e.g. Cloudflare R2, MinIO, SeaweedFS) needs
+     * path-style addressing; without it the AWS SDK builds AWS virtual-host
+     * URLs. Checksums only when S3 requires one: by default the SDK signs a
+     * presigned PUT with the checksum of an empty body, so S3 rejects the
+     * real upload.
+     */
+    private buildClient(
+        bucket: IAwsS3ConfigBucket,
+        endpoint?: string
+    ): S3Client {
+        return new S3Client({
             requestChecksumCalculation: 'WHEN_REQUIRED',
             credentials: {
-                accessKeyId: this.config.private.credential.key,
-                secretAccessKey: this.config.private.credential.secret,
+                accessKeyId: bucket.credential.key,
+                secretAccessKey: bucket.credential.secret,
             },
-            region: this.config.private.region,
-            ...(this.config.private.endpoint
-                ? {
-                      endpoint: this.config.private.endpoint,
-                      forcePathStyle: true,
-                  }
-                : {}),
+            region: bucket.region,
+            ...(endpoint ? { endpoint, forcePathStyle: true } : {}),
         });
+    }
+
+    /** The client a link handed to a browser or the model is signed with. */
+    private signer(bucket: IAwsS3ConfigBucket): S3Client {
+        return bucket.presignClient ?? bucket.client;
     }
 
     getConfig(options?: IAwsS3Options): IAwsS3ConfigBucket {
@@ -385,7 +387,7 @@ export class AwsS3Service implements OnModuleInit, IAwsS3Service {
         });
         const expiresIn = options?.expired ?? this.presignExpired;
 
-        const presignUrl = await getSignedUrl(config.client, command, {
+        const presignUrl = await getSignedUrl(this.signer(config), command, {
             expiresIn,
         });
 
@@ -412,7 +414,7 @@ export class AwsS3Service implements OnModuleInit, IAwsS3Service {
         }
         const config = this.getConfig(options);
         return getSignedUrl(
-            config.client,
+            this.signer(config),
             new GetObjectCommand({ Bucket: config.bucket, Key: key }),
             {
                 expiresIn: options?.expired ?? this.presignExpired,
@@ -438,13 +440,14 @@ export class AwsS3Service implements OnModuleInit, IAwsS3Service {
             file.key
         );
         const content: Buffer = file.file;
-        const isPrivate = options?.access === ENUM_AWS_S3_ACCESSIBILITY.PRIVATE;
+        // No ServerSideEncryption header: S3 and R2 encrypt at rest by
+        // default, and S3-compatible stores such as the self-host storage
+        // refuse the header.
         const command: PutObjectCommand = new PutObjectCommand({
             Bucket: config.bucket,
             Key: file.key,
             Body: content,
             ContentType: file.mime,
-            ...(isPrivate && { ServerSideEncryption: 'AES256' }),
         });
 
         await config.client.send<PutObjectCommandInput, PutObjectCommandOutput>(
@@ -471,13 +474,11 @@ export class AwsS3Service implements OnModuleInit, IAwsS3Service {
         options?: IAwsS3Options
     ): Promise<void> {
         const config = this.getConfig(options);
-        const isPrivate = options?.access === ENUM_AWS_S3_ACCESSIBILITY.PRIVATE;
         await config.client.send(
             new CopyObjectCommand({
                 Bucket: config.bucket,
                 CopySource: `${config.bucket}/${encodeURI(sourceKey)}`,
                 Key: destinationKey,
-                ...(isPrivate && { ServerSideEncryption: 'AES256' }),
             })
         );
     }
@@ -497,13 +498,11 @@ export class AwsS3Service implements OnModuleInit, IAwsS3Service {
             file.key
         );
         const content: Buffer = file.file;
-        const isPrivate = options?.access === ENUM_AWS_S3_ACCESSIBILITY.PRIVATE;
         const command: PutObjectCommand = new PutObjectCommand({
             Bucket: config.bucket,
             Key: file.key,
             Body: content,
             ACL: options?.acl ?? ObjectCannedACL.private,
-            ...(isPrivate && { ServerSideEncryption: 'AES256' }),
         });
 
         await config.client.send<PutObjectCommandInput, PutObjectCommandOutput>(
@@ -847,7 +846,7 @@ export class AwsS3Service implements OnModuleInit, IAwsS3Service {
         });
         const expiresIn = options?.expired ?? this.presignExpired;
 
-        const presignUrl = await getSignedUrl(config.client, command, {
+        const presignUrl = await getSignedUrl(this.signer(config), command, {
             expiresIn,
         });
 
@@ -902,7 +901,7 @@ export class AwsS3Service implements OnModuleInit, IAwsS3Service {
         const { extension, mime } = this.getFileInfo(key);
         const expiresIn = options?.expired ?? this.presignExpired;
         const presignUrl = await getSignedUrl(
-            config.client,
+            this.signer(config),
             uploadPartCommand,
             {
                 expiresIn,

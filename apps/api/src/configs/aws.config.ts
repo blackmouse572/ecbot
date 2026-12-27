@@ -15,6 +15,10 @@ export const buildS3BaseUrl = (
         ? `${endpoint.replace(/\/+$/, '')}/${bucket}`
         : `https://${bucket}.s3.${region}.amazonaws.com`;
 
+// `browserEndpoint` is the address browsers and the model provider reach the
+// bucket on, when it differs from the one the API calls: the self-host
+// Compose file runs storage on the internal network (storage:8333) and Caddy
+// serves it on SITE_URL. Links and presigned URLs are signed for that host.
 export default registerAs('aws', (): Record<string, any> => {
     const publicBucket = process.env.AWS_S3_PUBLIC_BUCKET ?? 'bucketPublic';
     const privateBucket = process.env.AWS_S3_PRIVATE_BUCKET ?? 'bucketPrivate';
@@ -31,10 +35,13 @@ export default registerAs('aws', (): Record<string, any> => {
                     bucket: publicBucket,
                     region: process.env.AWS_S3_PUBLIC_REGION,
                     endpoint: process.env.AWS_S3_PUBLIC_ENDPOINT,
+                    browserEndpoint:
+                        process.env.AWS_S3_PUBLIC_BROWSER_ENDPOINT || undefined,
                     baseUrl: buildS3BaseUrl(
                         publicBucket,
                         process.env.AWS_S3_PUBLIC_REGION,
-                        process.env.AWS_S3_PUBLIC_ENDPOINT
+                        process.env.AWS_S3_PUBLIC_BROWSER_ENDPOINT ||
+                            process.env.AWS_S3_PUBLIC_ENDPOINT
                     ),
                     cdnUrl: process.env.AWS_S3_PUBLIC_CDN
                         ? `https://${process.env.AWS_S3_PUBLIC_CDN}`
@@ -48,10 +55,13 @@ export default registerAs('aws', (): Record<string, any> => {
                     bucket: privateBucket,
                     region: process.env.AWS_S3_PRIVATE_REGION,
                     endpoint: process.env.AWS_S3_PRIVATE_ENDPOINT,
+                    browserEndpoint:
+                        process.env.AWS_S3_PRIVATE_BROWSER_ENDPOINT || undefined,
                     baseUrl: buildS3BaseUrl(
                         privateBucket,
                         process.env.AWS_S3_PRIVATE_REGION,
-                        process.env.AWS_S3_PRIVATE_ENDPOINT
+                        process.env.AWS_S3_PRIVATE_BROWSER_ENDPOINT ||
+                            process.env.AWS_S3_PRIVATE_ENDPOINT
                     ),
                     cdnUrl: process.env.AWS_S3_PRIVATE_CDN
                         ? `https://${process.env.AWS_S3_PRIVATE_CDN}`

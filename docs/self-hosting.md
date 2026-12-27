@@ -1,6 +1,6 @@
 # Self-hosting Ecbot
 
-Run the whole platform on one server with Docker Compose: Postgres with pgvector, Redis, the API, the AI service, and Caddy serving the app with automatic HTTPS.
+Run the whole platform on one server with Docker Compose: Postgres with pgvector, Redis, file storage, the API, the AI service, and Caddy serving the app with automatic HTTPS.
 
 ## Requirements
 
@@ -19,7 +19,7 @@ pnpm install
 pnpm setup:local
 ```
 
-`pnpm setup:local` writes the `.env` files, generates the JWT keys, and creates a random `POSTGRES_PASSWORD` in the root `.env`. It prompts for `OPENROUTER_API_KEY` and, if you say yes to the optional integrations, for email and channel credentials. [Installation](../apps/api/docs/installation.md) lists everything it sets.
+`pnpm setup:local` writes the `.env` files, generates the JWT keys, and creates a random `POSTGRES_PASSWORD` and storage keys in the root `.env`. It prompts for `OPENROUTER_API_KEY` and, if you say yes to the optional integrations, for email and channel credentials. [Installation](../apps/api/docs/installation.md) lists everything it sets.
 
 Then set your public URL in the root `.env`:
 
@@ -56,15 +56,22 @@ To try it on your own machine first, keep `SITE_URL=http://localhost`. Caddy the
 
 ## What runs where
 
-Only Caddy (the `app` service) listens on the network, on ports 80 and 443. It serves the app and proxies `/api` to the API, so the app, the API and platform webhooks share one origin. Postgres, Redis, the API, the AI service, the JWKS server and the Cloud Tasks emulator are bound to `127.0.0.1`, so only the server itself can reach them.
+Only Caddy (the `app` service) listens on the network, on ports 80 and 443. It serves the app, proxies `/api` to the API and `/ecbot-public` and `/ecbot-private` to file storage, so the app, the API, uploads and platform webhooks share one origin. Postgres, Redis, storage, the API, the AI service, the JWKS server and the Cloud Tasks emulator are bound to `127.0.0.1`, so only the server itself can reach them.
 
-| Variable             | Where           | Notes                                                                                                                                                                                     |
-| -------------------- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SITE_URL`           | root `.env`     | Public URL. Compose passes it to the API as `HOME_URL`, `API_BACKEND_URL` and CORS origin.                                                                                                |
-| `POSTGRES_PASSWORD`  | root `.env`     | Postgres reads it only when the volume is first created. To change it later, run `ALTER USER postgres PASSWORD '...'` too, and use only letters and digits: it goes into a URL unencoded. |
-| `OPENROUTER_API_KEY` | `apps/ai/.env`  | Required.                                                                                                                                                                                 |
-| Channel credentials  | `apps/api/.env` | Facebook, Instagram and Zalo need your own approved app. Telegram, the website widget and the REST API channel need nothing.                                                              |
-| OAuth redirect URIs  | set by Compose  | `${SITE_URL}/auth/facebook/callback`, `/auth/instagram/callback` and `/auth/zalo/callback`. Add them to each platform app.                                                                |
+| Variable                                   | Where           | Notes                                                                                                                                                                                     |
+| ------------------------------------------ | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SITE_URL`                                 | root `.env`     | Public URL. Compose passes it to the API as `HOME_URL`, `API_BACKEND_URL` and CORS origin.                                                                                                |
+| `POSTGRES_PASSWORD`                        | root `.env`     | Postgres reads it only when the volume is first created. To change it later, run `ALTER USER postgres PASSWORD '...'` too, and use only letters and digits: it goes into a URL unencoded. |
+| `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY` | root `.env`     | Keys of the bundled file storage. `pnpm setup:local` fills them; the API and the AI service get them from Compose.                                                                        |
+| `OPENROUTER_API_KEY`                       | `apps/ai/.env`  | Required.                                                                                                                                                                                 |
+| Channel credentials                        | `apps/api/.env` | Facebook, Instagram and Zalo need your own approved app. Telegram, the website widget and the REST API channel need nothing.                                                              |
+| OAuth redirect URIs                        | set by Compose  | `${SITE_URL}/auth/facebook/callback`, `/auth/instagram/callback` and `/auth/zalo/callback`. Add them to each platform app.                                                                |
+
+## File storage
+
+Uploads (photos in chats, knowledge files, avatars) go to the `storage` service, an S3-compatible gateway ([VersityGW](https://github.com/versity/versitygw)) that keeps them as plain files in the `storage_data` volume, one folder per bucket. Private files are served only through short-lived signed links.
+
+To use your own S3, R2 or MinIO instead, delete the `AWS_S3_*` lines from the `apis` service in `docker-compose.yml`, the `MINIO_*` lines from the `ai` service, and set the same variables in `apps/api/.env` and `apps/ai/.env` (see their `.env.example`).
 
 ## Channels and webhooks
 
@@ -86,9 +93,16 @@ docker compose exec database pg_dump -U postgres -Fc eccho > ecbot-$(date +%F).d
 docker compose exec -T database pg_restore -U postgres -d eccho --clean < ecbot-2026-10-26.dump
 ```
 
+Copy the uploaded files from the storage volume too:
+
+```bash
+docker compose cp storage:/data ./storage-$(date +%F)
+```
+
 Also keep a copy of `apps/api/keys/` and the three `.env` files. Without `OAUTH_TOKEN_ENCRYPT_KEY`, saved channel credentials can't be decrypted.
 
 ## Known limits
 
 - Background jobs (incoming messages, follow-ups, knowledge processing) run through the Cloud Tasks emulator, which keeps its queue in memory. Jobs still waiting when it restarts are lost.
+- With `SITE_URL=http://localhost`, the AI service can't open photos customers send, because it fetches them by the public URL. It works once `SITE_URL` is a real domain.
 - The website widget's allowed sites are checked by the API, but this setup doesn't send the `frame-ancestors` header that makes the browser refuse to show the widget on other sites. The hosted version sends it from a Cloudflare Worker.
