@@ -1,4 +1,4 @@
-import { ForbiddenException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import { isEnterpriseEdition } from 'src/app/enterprise.loader';
 import { ENUM_INSTANCE_STATUS_CODE_ERROR } from 'src/modules/instance/enums/instance.status-code.enum';
 import { InstanceService } from 'src/modules/instance/services/instance.service';
@@ -101,7 +101,19 @@ describe('InstanceService', () => {
     });
 
     describe('assertSignUpAllowed', () => {
+        it('refuses public sign-up while the server still needs its first account', async () => {
+            const error = await build()
+                .assertSignUpAllowed('a@b.vn')
+                .catch(e => e);
+
+            expect(error).toBeInstanceOf(ForbiddenException);
+            expect(error.getResponse()).toMatchObject({
+                statusCode: ENUM_INSTANCE_STATUS_CODE_ERROR.SIGN_UP_CLOSED,
+            });
+        });
+
         it('lets anyone sign up while sign-up is open', async () => {
+            users = 1;
             await expect(
                 build().assertSignUpAllowed('a@b.vn')
             ).resolves.toBeUndefined();
@@ -111,6 +123,7 @@ describe('InstanceService', () => {
         });
 
         it('lets an invited email sign up while sign-up is closed', async () => {
+            users = 1;
             rows.set('SIGN_UP_OPEN', { key: 'SIGN_UP_OPEN', value: false });
             pending = [{ id: 'inv1' }];
 
@@ -123,6 +136,7 @@ describe('InstanceService', () => {
         });
 
         it('refuses anyone else while sign-up is closed', async () => {
+            users = 1;
             rows.set('SIGN_UP_OPEN', { key: 'SIGN_UP_OPEN', value: false });
 
             const error = await build()
@@ -134,6 +148,32 @@ describe('InstanceService', () => {
                 statusCode: ENUM_INSTANCE_STATUS_CODE_ERROR.SIGN_UP_CLOSED,
                 message: 'instance.error.signUpClosed',
             });
+        });
+    });
+
+    describe('hosted edition', () => {
+        beforeEach(() => {
+            (isEnterpriseEdition as jest.Mock).mockReturnValue(true);
+            users = 1;
+        });
+
+        it('keeps public sign-up open whatever is saved', async () => {
+            rows.set('SIGN_UP_OPEN', { key: 'SIGN_UP_OPEN', value: false });
+
+            await expect(
+                build().assertSignUpAllowed('a@b.vn')
+            ).resolves.toBeUndefined();
+            expect((await build().get()).signUpOpen).toBe(true);
+        });
+
+        it('refuses the server settings, which are self-hosted only', async () => {
+            await expect(build().getAdmin()).rejects.toBeInstanceOf(
+                NotFoundException
+            );
+            await expect(
+                build().updateSignUp(false, admin)
+            ).rejects.toBeInstanceOf(NotFoundException);
+            expect(repository.create).not.toHaveBeenCalled();
         });
     });
 

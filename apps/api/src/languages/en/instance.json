@@ -7,6 +7,7 @@
     },
     "error": {
         "setupDone": "This server is already set up. Sign in instead.",
-        "signUpClosed": "Only invited people can create an account on this server. Ask an admin to invite you."
+        "signUpClosed": "Only invited people can create an account on this server. Ask an admin to invite you.",
+        "selfHostedOnly": "These settings are only on self-hosted servers."
     }
 }
