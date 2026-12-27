@@ -26,6 +26,8 @@ import { EmailModule } from 'src/modules/email/email.module';
 import { HealthBuildInfoPublicController } from 'src/modules/health/controllers/health.build-info.public.controller';
 import { HealthPublicController } from 'src/modules/health/controllers/health.public.controller';
 import { HealthModule } from 'src/modules/health/health.module';
+import { InstancePublicController } from 'src/modules/instance/controllers/instance.public.controller';
+import { InstanceModule } from 'src/modules/instance/instance.module';
 import { HelloPublicController } from 'src/modules/hello/controllers/hello.public.controller';
 import { PasswordHistoryModule } from 'src/modules/password-history/password-history.module';
 import { ResetPasswordPublicController } from 'src/modules/reset-password/controllers/reset-password.public.controller';
@@ -53,6 +55,7 @@ import { CloudTasksQueueModule } from 'src/worker/cloud-tasks-queue.module';
         HealthPublicController,
         HealthBuildInfoPublicController,
         WaitlistPublicController,
+        InstancePublicController,
         ChatbotPreviewPublicController,
         AccountDataDeletionPublicController,
         AccountDeauthorizationPublicController,
@@ -82,6 +85,7 @@ import { CloudTasksQueueModule } from 'src/worker/cloud-tasks-queue.module';
         ConversationModule,
         AccountModule,
         WaitlistModule,
+        InstanceModule,
         ChatbotModule,
         CloudTasksQueueModule,
     ],

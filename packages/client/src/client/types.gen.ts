@@ -1039,6 +1039,34 @@ export type WaitlistJoinRequestDto = {
     turnstileToken?: string;
 };
 
+export type InstanceResponseDto = {
+    /**
+     * Self-hosted server with no account yet: the app sends everyone to /setup
+     */
+    setupRequired: boolean;
+    /**
+     * Anyone can create an account (false: invited people only)
+     */
+    signUpOpen: boolean;
+    /**
+     * The server can send email (verification codes, password resets)
+     */
+    emailEnabled: boolean;
+};
+
+export type InstanceSetupRequestDto = {
+    email: string;
+    name: string;
+    /**
+     * string password
+     */
+    password: string;
+    /**
+     * Let anyone create an account, or only invited people
+     */
+    signUpOpen: boolean;
+};
+
 export type ChatbotPreviewMetaResponseDto = {
     name: string;
     avatar?: string;
@@ -4493,6 +4521,29 @@ export type SystemSettingUpdateRequestDto = {
      * A model id for MODEL settings, a number of seconds for SECONDS settings. Checked against the setting by the service.
      */
     value: string | number;
+};
+
+export type InstanceAdminResponseDto = {
+    signUpOpen: boolean;
+    /**
+     * File storage is configured
+     */
+    storageEnabled: boolean;
+    /**
+     * Email sending is configured
+     */
+    emailEnabled: boolean;
+    /**
+     * Cloudflare Turnstile protects sign-up
+     */
+    turnstileEnabled: boolean;
+};
+
+export type InstanceSignUpRequestDto = {
+    /**
+     * Let anyone create an account, or only invited people
+     */
+    open: boolean;
 };
 
 export type UserUpdateProfileRequestDto = {
@@ -12657,6 +12708,140 @@ export type WaitlistPublicControllerJoinV1Responses = {
 };
 
 export type WaitlistPublicControllerJoinV1Response = WaitlistPublicControllerJoinV1Responses[keyof WaitlistPublicControllerJoinV1Responses];
+
+export type InstancePublicControllerGetV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/public/instance';
+};
+
+export type InstancePublicControllerGetV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type InstancePublicControllerGetV1Error = InstancePublicControllerGetV1Errors[keyof InstancePublicControllerGetV1Errors];
+
+export type InstancePublicControllerGetV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: InstanceResponseDto;
+    };
+};
+
+export type InstancePublicControllerGetV1Response = InstancePublicControllerGetV1Responses[keyof InstancePublicControllerGetV1Responses];
+
+export type InstancePublicControllerSetupV1Data = {
+    body: InstanceSetupRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/public/instance/setup';
+};
+
+export type InstancePublicControllerSetupV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type InstancePublicControllerSetupV1Error = InstancePublicControllerSetupV1Errors[keyof InstancePublicControllerSetupV1Errors];
+
+export type InstancePublicControllerSetupV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type InstancePublicControllerSetupV1Response = InstancePublicControllerSetupV1Responses[keyof InstancePublicControllerSetupV1Responses];
 
 export type ChatbotPreviewPublicControllerMetaV1Data = {
     body?: never;
@@ -25321,6 +25506,167 @@ export type SystemSettingAdminControllerUpdateV1Responses = {
 };
 
 export type SystemSettingAdminControllerUpdateV1Response = SystemSettingAdminControllerUpdateV1Responses[keyof SystemSettingAdminControllerUpdateV1Responses];
+
+export type InstanceAdminControllerGetV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/instance';
+};
+
+export type InstanceAdminControllerGetV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type InstanceAdminControllerGetV1Error = InstanceAdminControllerGetV1Errors[keyof InstanceAdminControllerGetV1Errors];
+
+export type InstanceAdminControllerGetV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: InstanceAdminResponseDto;
+    };
+};
+
+export type InstanceAdminControllerGetV1Response = InstanceAdminControllerGetV1Responses[keyof InstanceAdminControllerGetV1Responses];
+
+export type InstanceAdminControllerUpdateSignUpV1Data = {
+    body: InstanceSignUpRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/admin/instance/sign-up';
+};
+
+export type InstanceAdminControllerUpdateSignUpV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type InstanceAdminControllerUpdateSignUpV1Error = InstanceAdminControllerUpdateSignUpV1Errors[keyof InstanceAdminControllerUpdateSignUpV1Errors];
+
+export type InstanceAdminControllerUpdateSignUpV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: InstanceAdminResponseDto;
+    };
+};
+
+export type InstanceAdminControllerUpdateSignUpV1Response = InstanceAdminControllerUpdateSignUpV1Responses[keyof InstanceAdminControllerUpdateSignUpV1Responses];
 
 export type UserSharedControllerProfileV1Data = {
     body?: never;

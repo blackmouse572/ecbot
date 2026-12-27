@@ -1,0 +1,13 @@
+{
+    "get": "Đã lấy thông tin máy chủ.",
+    "setup": "Tài khoản của bạn đã sẵn sàng.",
+    "admin": {
+        "get": "Đã lấy cài đặt máy chủ.",
+        "updateSignUp": "Đã lưu cài đặt đăng ký."
+    },
+    "error": {
+        "setupDone": "Máy chủ này đã được cài đặt. Hãy đăng nhập.",
+        "signUpClosed": "Chỉ người được mời mới tạo được tài khoản trên máy chủ này. Hãy nhờ quản trị viên mời bạn.",
+        "selfHostedOnly": "Cài đặt này chỉ có trên máy chủ tự cài đặt."
+    }
+}

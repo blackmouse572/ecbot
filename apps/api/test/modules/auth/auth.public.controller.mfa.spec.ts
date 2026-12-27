@@ -14,6 +14,7 @@ import { SessionService } from '@app/modules/session/services/session.service';
 import { ActivityService } from '@app/modules/activity/services/activity.service';
 import { MessageService } from '@app/common/message/services/message.service';
 import { TurnstileService } from '@app/common/turnstile/services/turnstile.service';
+import { InstanceService } from 'src/modules/instance/services/instance.service';
 import { ApiKeyService } from '@app/modules/api-key/services/api-key.service';
 import { HelperDateService } from '@app/common/helper/services/helper.date.service';
 import { CloudTasksQueueClient } from '@app/worker/cloud-tasks-queue.client';
@@ -116,6 +117,7 @@ describe('AuthPublicController MFA login', () => {
                     useValue: { verify: jest.fn() },
                 },
                 { provide: ImpersonationService, useValue: {} },
+                { provide: InstanceService, useValue: {} },
             ],
         }).compile();
 
