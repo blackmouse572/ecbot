@@ -210,12 +210,22 @@ export class HelperEncryptionService implements IHelperEncryptionService {
             );
         }
 
+        const iv = Buffer.from(ivB64, 'base64');
+        const authTag = Buffer.from(authTagB64, 'base64');
+
+        if (iv.length !== 12 || authTag.length !== 16) {
+            throw new TokenEncryptionError(
+                'invalid_format',
+                'Invalid secret envelope IV or auth tag length'
+            );
+        }
+
         const decipher = createDecipheriv(
             'aes-256-gcm',
             this.getSecretKey(),
-            Buffer.from(ivB64, 'base64')
+            iv
         );
-        decipher.setAuthTag(Buffer.from(authTagB64, 'base64'));
+        decipher.setAuthTag(authTag);
 
         try {
             return Buffer.concat([

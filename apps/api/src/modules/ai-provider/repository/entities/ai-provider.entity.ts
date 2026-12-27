@@ -20,7 +20,7 @@ export class AiProviderEntity extends DatabaseEntityBase {
     @Property({ type: 'varchar', length: 80 })
     name!: string;
 
-    @Enum({ items: () => ENUM_AI_PROVIDER_KIND, type: 'varchar', length: 30 })
+    @Enum({ items: () => ENUM_AI_PROVIDER_KIND })
     kind!: ENUM_AI_PROVIDER_KIND;
 
     /** The key sealed with SECRET_KEY (HelperEncryptionService.secretEncrypt). Never leaves the API except to the AI service. */

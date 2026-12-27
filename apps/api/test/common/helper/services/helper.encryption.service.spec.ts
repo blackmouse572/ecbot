@@ -266,6 +266,22 @@ describe('HelperEncryptionService secret encryption (SECRET_KEY)', () => {
         );
     });
 
+    it('reports a cut IV or auth tag as invalid_format', () => {
+        const service = build();
+        const [v, id, iv, tag, ct] = service
+            .secretEncrypt('sk-ant-123')
+            .split(':');
+
+        for (const broken of [
+            [v, id, iv.slice(0, 4), tag, ct],
+            [v, id, iv, tag.slice(0, 4), ct],
+        ]) {
+            expect(() => service.secretDecrypt(broken.join(':'))).toThrow(
+                expect.objectContaining({ reason: 'invalid_format' })
+            );
+        }
+    });
+
     it('says whether SECRET_KEY is set and refuses to seal without it', () => {
         values['app.secretKey'] = undefined;
         const service = build();
