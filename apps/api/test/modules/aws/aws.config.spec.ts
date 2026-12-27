@@ -27,8 +27,7 @@ describe('aws config browser endpoint', () => {
     it('builds links on the browser endpoint when one is set', () => {
         process.env.AWS_S3_PRIVATE_BUCKET = 'ecbot-private';
         process.env.AWS_S3_PRIVATE_ENDPOINT = 'http://storage:7070';
-        process.env.AWS_S3_PRIVATE_BROWSER_ENDPOINT =
-            'https://chat.example.com';
+        process.env.STORAGE_URL = 'https://chat.example.com';
         const config = awsConfig();
 
         expect(config.s3.config.private.endpoint).toBe('http://storage:7070');
@@ -43,7 +42,7 @@ describe('aws config browser endpoint', () => {
     it('keeps links on the endpoint when no browser endpoint is set', () => {
         process.env.AWS_S3_PUBLIC_BUCKET = 'pub';
         process.env.AWS_S3_PUBLIC_ENDPOINT = 'https://r2.example.com';
-        delete process.env.AWS_S3_PUBLIC_BROWSER_ENDPOINT;
+        delete process.env.STORAGE_URL;
         const config = awsConfig();
 
         expect(config.s3.config.public.browserEndpoint).toBeUndefined();

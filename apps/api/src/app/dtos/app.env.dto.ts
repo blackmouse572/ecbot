@@ -241,7 +241,8 @@ export class AppEnvDto {
 
     @IsOptional()
     @IsString()
-    AWS_S3_PUBLIC_BROWSER_ENDPOINT?: string;
+    // Address browsers reach both buckets on (self-host: SITE_URL).
+    STORAGE_URL?: string;
 
     @IsOptional()
     @IsString()
@@ -263,10 +264,6 @@ export class AppEnvDto {
     @IsOptional()
     @IsString()
     AWS_S3_PRIVATE_ENDPOINT?: string;
-
-    @IsOptional()
-    @IsString()
-    AWS_S3_PRIVATE_BROWSER_ENDPOINT?: string;
 
     @IsOptional()
     @IsString()

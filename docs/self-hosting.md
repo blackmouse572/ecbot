@@ -94,7 +94,7 @@ services:
     environment:
       AWS_S3_PUBLIC_BUCKET: your-public-bucket
       AWS_S3_PUBLIC_ENDPOINT: https://<account>.r2.cloudflarestorage.com
-      AWS_S3_PUBLIC_BROWSER_ENDPOINT: ""
+      STORAGE_URL: ""
       # ...every AWS_S3_* line the main file sets, for both buckets
   ai:
     environment:

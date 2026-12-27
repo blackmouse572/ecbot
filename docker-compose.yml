@@ -61,16 +61,15 @@ services:
       # `app` serves on SITE_URL. These win over apps/api/.env: to use your
       # own S3 or R2 bucket, set them in docker-compose.override.yml
       # (docs/self-hosting.md, "Upgrade").
+      STORAGE_URL: ${SITE_URL:-http://localhost}
       AWS_S3_PUBLIC_BUCKET: ecbot-public
       AWS_S3_PUBLIC_ENDPOINT: http://storage:7070
-      AWS_S3_PUBLIC_BROWSER_ENDPOINT: ${SITE_URL:-http://localhost}
       AWS_S3_PUBLIC_REGION: us-east-1
       AWS_S3_PUBLIC_CREDENTIAL_KEY: ${STORAGE_ACCESS_KEY:-}
       AWS_S3_PUBLIC_CREDENTIAL_SECRET: ${STORAGE_SECRET_KEY:-}
       AWS_S3_PUBLIC_CDN: ""
       AWS_S3_PRIVATE_BUCKET: ecbot-private
       AWS_S3_PRIVATE_ENDPOINT: http://storage:7070
-      AWS_S3_PRIVATE_BROWSER_ENDPOINT: ${SITE_URL:-http://localhost}
       AWS_S3_PRIVATE_REGION: us-east-1
       AWS_S3_PRIVATE_CREDENTIAL_KEY: ${STORAGE_ACCESS_KEY:-}
       AWS_S3_PRIVATE_CREDENTIAL_SECRET: ${STORAGE_SECRET_KEY:-}
