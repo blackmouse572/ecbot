@@ -10,6 +10,7 @@ import { Link, Navigate, useLocation } from "react-router-dom";
 
 import { useEnsureWorkspace, useWorkspaceList } from "@/hooks/api/workspace";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
+import { useWorkspaceAbilities } from "@/modules/auth";
 import { ROUTES } from "@/routes";
 import { enterpriseSettingsNavItems } from "@/routes/enterprise.settings";
 
@@ -122,10 +123,36 @@ const useApiKeyRoutes = (): INavItem[] => {
   );
 };
 
+/**
+ * Máy chủ này: settings for the whole self-hosted server, so superadmins
+ * only, and never on hosted Ecbot (its admin app owns these).
+ */
+const useServerRoutes = (): INavItem[] => {
+  const { t } = useTranslation();
+  const { workspaceSlug } = useWorkspaceParams();
+  const { isSuperAdmin } = useWorkspaceAbilities();
+  const base = `/${workspaceSlug}/${ROUTES.Settings}`;
+  const isOpenEdition = import.meta.env.VITE_ECCHO_EDITION !== "enterprise";
+
+  return useMemo(
+    () =>
+      isOpenEdition && isSuperAdmin
+        ? [
+            {
+              label: t("settings.server.access.title"),
+              to: `${base}/${ROUTES.ServerAccess}`,
+            },
+          ]
+        : [],
+    [t, base, isOpenEdition, isSuperAdmin],
+  );
+};
+
 const WorkspaceSettingsSidebar = () => {
   const { t } = useTranslation();
   const workspaceRoutes = useWorkspaceSettingsRoutes();
   const apiKeyRoutes = useApiKeyRoutes();
+  const serverRoutes = useServerRoutes();
 
   return (
     <aside className="relative flex flex-1 flex-col justify-between overflow-y-auto">
@@ -161,6 +188,20 @@ const WorkspaceSettingsSidebar = () => {
               ))}
             </nav>
           </SidebarCollapsibleSection>
+          {serverRoutes.length > 0 && (
+            <>
+              <div className="flex items-center justify-center px-3">
+                <Divider variant="dashed" />
+              </div>
+              <SidebarCollapsibleSection label={t("settings.server.section")}>
+                <nav className="flex flex-col gap-y-0.5">
+                  {serverRoutes.map((setting) => (
+                    <NavItem key={setting.to} type="setting" {...setting} />
+                  ))}
+                </nav>
+              </SidebarCollapsibleSection>
+            </>
+          )}
         </div>
         <div className="bg-ui-bg-subtle sticky bottom-0">
           <UserSection />

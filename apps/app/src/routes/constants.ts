@@ -17,6 +17,8 @@ export const ROUTES = {
   VerifyEmail: "verify-email",
   ForgotPassword: "forgot-password",
   ResetPassword: "reset-password",
+  // First run of a self-hosted server: create the admin account.
+  Setup: "setup",
   // Public, login-free chatbot preview behind a signed share link.
   SharedPreview: "preview/:token",
   // Login-free bootstrap that exchanges an impersonation code, then redirects.
@@ -30,6 +32,8 @@ export const ROUTES = {
   Sessions: "sessions",
   CustomerTags: "customer-tags",
   ClientCredentials: "client-credentials",
+  /** Settings › Máy chủ này (self-hosted servers, superadmin). */
+  ServerAccess: "server-access",
   Customers: "customers",
   CustomerSuggestions: "customers/suggestions",
   CustomerSources: "sources",

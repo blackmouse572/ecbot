@@ -377,6 +377,48 @@
           "resendOtp": "Verification code sent."
         }
       }
+    },
+    "setup": {
+      "title": "Set up Ecbot",
+      "description": "Create the admin account for this server. Then invite your team.",
+      "fields": {
+        "name": "Full name",
+        "email": "Email",
+        "password": "Password",
+        "passwordHint": "At least 8 characters, with a number, a lowercase and an uppercase letter.",
+        "signUpOpen": "Let others sign up",
+        "signUpOpenHint": "When off, only people you invite can join."
+      },
+      "actions": {
+        "continue": "Continue"
+      },
+      "errors": {
+        "required": "Enter your name.",
+        "invalidEmail": "Enter a valid email.",
+        "weak": "Use at least 8 characters, with a number, a lowercase and an uppercase letter.",
+        "failed": "Couldn't create the account. Try again in a few minutes."
+      },
+      "panel": {
+        "title": "Everything on this page",
+        "description": "No .env files to edit, no commands to run.",
+        "now": "Now",
+        "ready": "Set up",
+        "later": "Later",
+        "rows": {
+          "account": {
+            "title": "Admin account",
+            "description": "You run the server and invite your team"
+          },
+          "email": {
+            "title": "Email",
+            "description": "To invite your team and reset passwords"
+          },
+          "channels": {
+            "title": "Facebook, Instagram, Zalo",
+            "description": "Need your own app. Telegram and website chat work right away."
+          }
+        }
+      }
     }
   },
   "commandPalette": {
@@ -3545,7 +3587,39 @@
     },
     "general": "General",
     "developers": "Developers",
-    "back": "Back"
+    "back": "Back",
+    "server": {
+      "section": "This server",
+      "access": {
+        "title": "Sign-up and access",
+        "description": "Applies to the whole server, every workspace on it.",
+        "signUp": {
+          "label": "Let others sign up",
+          "description": "When off, only invited people can create an account."
+        },
+        "saved": "Sign-up setting saved.",
+        "saveFailed": "Couldn't save. Try again in a few minutes.",
+        "status": {
+          "title": "Server status",
+          "ready": "Set up",
+          "missing": "Not set up",
+          "rows": {
+            "storage": {
+              "title": "Photos and files",
+              "description": "Customer photos, knowledge files"
+            },
+            "email": {
+              "title": "Email",
+              "description": "Invites, password resets, sign-up codes"
+            },
+            "turnstile": {
+              "title": "Bot check on sign-up",
+              "description": "Cloudflare Turnstile. Worth setting up if sign-up is open."
+            }
+          }
+        }
+      }
+    }
   },
   "tools": {
     "destructiveAction": "Can delete data",

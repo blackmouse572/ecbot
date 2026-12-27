@@ -1,3 +1,4 @@
+import { useInstance } from "@/hooks/api/instance";
 import { loginRedirectTarget, useAuthToken } from "@/modules/auth";
 import { ROUTES } from "@/routes/constants";
 import {
@@ -12,6 +13,7 @@ function AuthLayout() {
   const token = useAuthToken();
   const { pathname } = useLocation();
   const [search] = useSearchParams();
+  const { instance } = useInstance();
 
   // Login sets the token and navigates to the redirect itself, but this
   // guard re-renders after that navigation and would win, so it must send
@@ -20,6 +22,11 @@ function AuthLayout() {
     return (
       <Navigate to={loginRedirectTarget(search.get("redirect"))} replace />
     );
+  }
+
+  // A self-hosted server with no account yet: create the admin first.
+  if (instance.setupRequired) {
+    return <Navigate to={`/${ROUTES.Setup}`} replace />;
   }
 
   const heroVariant = pathname.includes(ROUTES.SignUp) ? "signup" : "login";

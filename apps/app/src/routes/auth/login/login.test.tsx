@@ -93,6 +93,13 @@ vi.mock("@/hooks/api/auth", () => ({
   USER_EMAIL_NOT_VERIFIED_STATUS_CODE: 5167,
 }));
 
+const { instance } = vi.hoisted(() => ({
+  instance: { setupRequired: false, signUpOpen: true, emailEnabled: true },
+}));
+vi.mock("@/hooks/api/instance", () => ({
+  useInstance: () => ({ instance, isLoading: false }),
+}));
+
 import { LoginPage } from "./login";
 
 describe("LoginPage", () => {
@@ -106,6 +113,42 @@ describe("LoginPage", () => {
 
   afterEach(() => {
     vi.clearAllMocks();
+    Object.assign(instance, { signUpOpen: true, emailEnabled: true });
+  });
+
+  it("hides the sign-up link while this server only takes invited people", () => {
+    instance.signUpOpen = false;
+    render(<LoginPage />);
+
+    expect(
+      screen.queryByText("app.auth.login.actions.signUpRedirect"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps the sign-up link for someone holding an invite link", () => {
+    instance.signUpOpen = false;
+    rtlRender(
+      <MemoryRouter
+        initialEntries={[
+          `/login?redirect=${encodeURIComponent("/join?tokens=a.b.c")}`,
+        ]}
+      >
+        <LoginPage />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByText("app.auth.login.actions.signUpRedirect"),
+    ).toBeInTheDocument();
+  });
+
+  it("hides the reset link when the server cannot send email", () => {
+    instance.emailEnabled = false;
+    render(<LoginPage />);
+
+    expect(
+      screen.queryByText("actions.forgotPassword"),
+    ).not.toBeInTheDocument();
   });
 
   it("shows an alert modal (usePrompt) when login fails because the user is banned", async () => {

@@ -7,9 +7,16 @@ import { AuthLayout } from "./auth-layout";
 
 vi.mock("./auth-hero", () => ({ AuthHero: () => null }));
 
-function renderSignedIn(url: string) {
+const { instance } = vi.hoisted(() => ({
+  instance: { setupRequired: false, signUpOpen: true, emailEnabled: true },
+}));
+vi.mock("@/hooks/api/instance", () => ({
+  useInstance: () => ({ instance, isLoading: false }),
+}));
+
+function renderSignedIn(url: string, token: string | null = "token") {
   const store = createStore();
-  store.set(tokenAtom, "token");
+  store.set(tokenAtom, token);
   render(
     <Provider store={store}>
       <MemoryRouter initialEntries={[url]}>
@@ -19,6 +26,7 @@ function renderSignedIn(url: string) {
           </Route>
           <Route path="/" element={<p>home page</p>} />
           <Route path="/join" element={<p>join page</p>} />
+          <Route path="/setup" element={<p>setup page</p>} />
         </Routes>
       </MemoryRouter>
     </Provider>,
@@ -42,5 +50,13 @@ describe("AuthLayout", () => {
     renderSignedIn("/login?redirect=%2F%2Fevil.example");
 
     expect(screen.getByText("home page")).toBeInTheDocument();
+  });
+
+  it("sends visitors to setup while a self-hosted server has no account", () => {
+    instance.setupRequired = true;
+    renderSignedIn("/login", null);
+    instance.setupRequired = false;
+
+    expect(screen.getByText("setup page")).toBeInTheDocument();
   });
 });

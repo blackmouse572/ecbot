@@ -35,6 +35,19 @@ export function withRedirect(path: string, redirect: string | null): string {
 }
 
 /**
+ * True when `redirect` is an invite link (`/join?tokens=...`): its owner may
+ * create an account even while this server only takes invited people.
+ */
+export function isInviteRedirect(redirect: string | null): boolean {
+  if (!redirect?.startsWith("/")) return false;
+  const url = new URL(redirect, window.location.origin);
+  return (
+    url.pathname.replace(/\/+$/, "") === `/${ROUTES.OnboardJoin}` &&
+    url.searchParams.has("tokens")
+  );
+}
+
+/**
  * The email an invite link was sent to, read from its token, to prefill the
  * sign-up form. Only a hint: the API still checks the token when joining.
  */

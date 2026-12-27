@@ -827,6 +827,14 @@ function getRouteMaps(): RouteObject[] {
                   ErrorBoundary: ErrorBoundary,
                   lazy: () => import("./settings/client-credentials"),
                 },
+                {
+                  path: ROUTES.ServerAccess,
+                  handle: {
+                    breadcrumb: () => t("settings.server.access.title"),
+                  },
+                  ErrorBoundary: ErrorBoundary,
+                  lazy: () => import("./settings/server-access"),
+                },
                 ...enterpriseSettingsRoutes(),
               ],
             },
@@ -958,6 +966,12 @@ function getRouteMaps(): RouteObject[] {
           lazy: () => import("./auth/reset-password"),
         },
       ],
+    },
+    // Outside AuthLayout, which sends visitors here while setup is open.
+    {
+      path: ROUTES.Setup,
+      ErrorBoundary: ErrorBoundary,
+      lazy: () => import("./setup"),
     },
     // Outside ProtectedRoute (no session) and outside AuthLayout (which
     // redirects signed-in users away — an operator must be able to open the
