@@ -6,8 +6,10 @@
         "models": "Đã lấy danh sách model AI."
     },
     "error": {
-        "invalidModel": "Nhập mã model của OpenRouter, ví dụ z-ai/glm-5.3-flash.",
+        "invalidModel": "Nhập mã mô hình, ví dụ z-ai/glm-5.3-flash hoặc claude:claude-haiku-5-5.",
         "invalidSeconds": "Nhập số giây từ {min} đến {max}.",
-        "notModel": "Chỉ cài đặt model AI mới có danh sách model."
+        "notModel": "Chỉ cài đặt model AI mới có danh sách model.",
+        "unknownProvider": "Nhà cung cấp của mô hình này chưa được thêm. Thêm ở trang cài đặt AI trước.",
+        "providerCannot": "Nhà cung cấp này không làm được việc này. Chọn mô hình của nhà cung cấp khác."
     }
 }

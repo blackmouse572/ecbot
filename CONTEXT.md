@@ -174,7 +174,10 @@ Something that happened once in a workspace, such as a handoff.
 
 **Platform credential**:
 The OAuth access/refresh token Ecbot holds for a connected **Account** (Facebook Page token, Zalo OA token, etc.). Owned by the **Operator** who connected the account; Ecbot is custodian and must protect it at rest. Distinct from the deployment's own platform secrets (LLM keys, payment-provider keys) and from tool credentials.
-_Note_: LLM access has two modes. **Self-hosted** — the deployment supplies its own provider key (`OPENROUTER_API_KEY`) and pays the provider directly. **Ecbot Cloud** — Ecbot-owned keys, metered; that metering lives outside this repository.
+_Note_: LLM access has two modes. **Self-hosted** — the deployment supplies its own provider keys (as **AI providers**, or `OPENROUTER_API_KEY`) and pays the providers directly. **Ecbot Cloud** — Ecbot-owned keys, metered; that metering lives outside this repository.
+
+**AI provider**:
+A model service the whole instance runs on (OpenRouter, Claude, OpenAI, Google AI, Cloudflare Workers AI, AWS Bedrock, or another OpenAI-compatible service), added by a super admin with its key. One kind can be added more than once; each has a slug that model settings use as `<slug>:<model>`. Its key is encrypted with `SECRET_KEY` and never returned. Never per **Workspace**: workspaces don't bring their own keys.
 
 **Client credential**:
 A workspace-owned key that lets a third-party client (a website chat widget, an MCP client, a chat adapter) call Ecbot on behalf of the **Workspace**. Created, named, and revoked by an **Operator**, with an optional expiry; authenticated by an `x-api-key` header, and the **Workspace** it acts for is derived from the credential itself, not from the URL. The secret is shown once at creation (and again only on rotation) and is never recoverable afterward; revoking it stops it working immediately. Scoped to the whole **Workspace** — it does not bind to a single **Chatbot**. Distinct from a **Platform credential** (an OAuth token Ecbot holds _for_ a connected **Account**) and from Ecbot's own system/global API key.

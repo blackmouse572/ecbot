@@ -8,6 +8,9 @@ import { IHelperEncryptionService } from 'src/common/helper/interfaces/helper.en
 /** Prefix every envelope-encrypted value at rest carries. */
 export const ENVELOPE_TOKEN_PREFIX = 'v1:';
 
+/** Key id written into values sealed with SECRET_KEY (see secretEncrypt). */
+export const SECRET_KEY_ID = 'secret';
+
 @Injectable()
 export class HelperEncryptionService implements IHelperEncryptionService {
     constructor(private readonly configService: ConfigService) {}
@@ -163,6 +166,100 @@ export class HelperEncryptionService implements IHelperEncryptionService {
         const key = this.configService.get<string>('oauth.tokenEncryptKey');
         const iv = this.configService.get<string>('oauth.tokenEncryptIv');
         return this.aes256Decrypt<string>(stored, key, iv);
+    }
+
+    /** True when SECRET_KEY is set, so secretEncrypt can run. */
+    hasSecretKey(): boolean {
+        return !!this.configService.get<string>('app.secretKey');
+    }
+
+    /**
+     * Seals a secret saved in the database (an AI provider key) with the
+     * instance's one master key, SECRET_KEY. Same v1 AES-256-GCM envelope as
+     * envelopeEncrypt, with its own key id, so the two keys never mix.
+     */
+    secretEncrypt(plaintext: string): string {
+        const key = this.getSecretKey();
+        const iv = randomBytes(12);
+        const cipher = createCipheriv('aes-256-gcm', key, iv);
+        const ciphertext = Buffer.concat([
+            cipher.update(plaintext, 'utf8'),
+            cipher.final(),
+        ]);
+
+        return `v1:${SECRET_KEY_ID}:${iv.toString('base64')}:${cipher
+            .getAuthTag()
+            .toString('base64')}:${ciphertext.toString('base64')}`;
+    }
+
+    secretDecrypt(stored: string): string {
+        const [version, keyId, ivB64, authTagB64, ciphertextB64, ...extra] =
+            stored.split(':');
+
+        if (
+            version !== 'v1' ||
+            keyId !== SECRET_KEY_ID ||
+            !ivB64 ||
+            !authTagB64 ||
+            !ciphertextB64 ||
+            extra.length
+        ) {
+            throw new TokenEncryptionError(
+                'invalid_format',
+                'Invalid secret envelope format'
+            );
+        }
+
+        const iv = Buffer.from(ivB64, 'base64');
+        const authTag = Buffer.from(authTagB64, 'base64');
+
+        if (iv.length !== 12 || authTag.length !== 16) {
+            throw new TokenEncryptionError(
+                'invalid_format',
+                'Invalid secret envelope IV or auth tag length'
+            );
+        }
+
+        const decipher = createDecipheriv(
+            'aes-256-gcm',
+            this.getSecretKey(),
+            iv
+        );
+        decipher.setAuthTag(authTag);
+
+        try {
+            return Buffer.concat([
+                decipher.update(Buffer.from(ciphertextB64, 'base64')),
+                decipher.final(),
+            ]).toString('utf8');
+        } catch (error) {
+            throw new TokenEncryptionError(
+                'auth_failed',
+                'Secret envelope authentication failed',
+                { cause: error }
+            );
+        }
+    }
+
+    private getSecretKey(): Buffer {
+        const raw = this.configService.get<string>('app.secretKey');
+
+        if (!raw) {
+            throw new TokenEncryptionError(
+                'key_not_found',
+                'SECRET_KEY is not set'
+            );
+        }
+
+        const key = Buffer.from(raw, 'hex');
+        if (key.length !== 32) {
+            throw new TokenEncryptionError(
+                'key_length',
+                'SECRET_KEY must be 64 hex characters (32 bytes)'
+            );
+        }
+
+        return key;
     }
 
     private getEnvelopeKey(keyId: string): Buffer {

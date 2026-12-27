@@ -19,6 +19,7 @@ const model = (
 
 /** Every editable setting, in the order the admin app shows them. */
 export const SYSTEM_SETTINGS: ISystemSettingDefinition[] = [
+    model(ENUM_SYSTEM_SETTING_KEY.CHAT_MODEL),
     model(ENUM_SYSTEM_SETTING_KEY.CLASSIFIER_MODEL),
     model(ENUM_SYSTEM_SETTING_KEY.CLASSIFIER_FALLBACK_MODEL),
     model(ENUM_SYSTEM_SETTING_KEY.GUARDRAIL_MODEL),
@@ -52,7 +53,16 @@ export const SYSTEM_SETTINGS: ISystemSettingDefinition[] = [
 export const SYSTEM_SETTING_MODEL_PATTERN =
     /^~?[a-z0-9][a-z0-9._-]*\/[a-z0-9][a-z0-9._:-]*$/i;
 
-export const SYSTEM_SETTING_MODEL_MAX_LENGTH = 120;
+/**
+ * A model on an added AI provider: `<slug>:<model>`. The slug has no `/`, so a
+ * bare OpenRouter id (which always has one before any `:`) never matches.
+ * The model part is the provider's own id and may hold `:` or `/` (Bedrock
+ * `...-v1:0`, Workers AI `@cf/meta/...`).
+ */
+export const SYSTEM_SETTING_PROVIDER_MODEL_PATTERN =
+    /^([a-z0-9][a-z0-9-]*):(\S+)$/;
+
+export const SYSTEM_SETTING_MODEL_MAX_LENGTH = 160;
 
 /** The OpenRouter models each kind of model setting may pick from. */
 export const SYSTEM_SETTING_MODEL_FILTERS: Record<

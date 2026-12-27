@@ -136,6 +136,28 @@ describe('ChatbotAIService', () => {
         expect(out.model).toBe('google/gemini-2.5-flash');
     });
 
+    // apps/ai /api/chat/* rejects a call without X-Internal-Token (401), and
+    // the bot then reads every customer photo as one it could not view.
+    it('sends both the GCP ID token and the internal token header on describeImages', async () => {
+        post.mockResolvedValue({ data: { data: { images: [] } } });
+
+        await service.describeImages({
+            chatbot_id: 'cb1',
+            images: [{ id: '0', url: 'https://s3/a.jpg' }],
+        });
+
+        expect(post).toHaveBeenCalledWith(
+            'http://ai:8000/api/chat/describe',
+            expect.anything(),
+            {
+                headers: {
+                    Authorization: 'Bearer gcp-id-token',
+                    'X-Internal-Token': 'internal-token',
+                },
+            }
+        );
+    });
+
     it('sends both the GCP ID token and the internal token header on deleteSession', async () => {
         del.mockResolvedValue({});
 

@@ -22,12 +22,14 @@ describe('SystemSettingService', () => {
 
     let activityService: { createByUser: jest.Mock };
     let catalog: { list: jest.Mock };
+    let providers: { findBySlug: jest.Mock };
 
     const build = () =>
         new SystemSettingService(
             repository as any,
             activityService as any,
-            catalog as any
+            catalog as any,
+            providers as any
         );
 
     beforeEach(() => {
@@ -56,6 +58,11 @@ describe('SystemSettingService', () => {
         };
         activityService = { createByUser: jest.fn() };
         catalog = { list: jest.fn(async () => []) };
+        providers = {
+            findBySlug: jest.fn(async (slug: string) =>
+                slug === 'claude' ? { slug, kind: 'ANTHROPIC' } : null
+            ),
+        };
     });
 
     describe('list', () => {
@@ -160,6 +167,38 @@ describe('SystemSettingService', () => {
                 source: ENUM_SYSTEM_SETTING_SOURCE.DATABASE,
                 updatedBy: { id: 'u1', name: 'Jaden' },
             });
+        });
+
+        it('saves a model on an added provider as <slug>:<model>', async () => {
+            const result = await build().update(
+                ENUM_SYSTEM_SETTING_KEY.CLASSIFIER_MODEL,
+                'claude:claude-haiku-5-5',
+                admin
+            );
+
+            expect(providers.findBySlug).toHaveBeenCalledWith('claude');
+            expect(result.value).toBe('claude:claude-haiku-5-5');
+        });
+
+        it('refuses a model on a provider that is not added', async () => {
+            await expect(
+                build().update(
+                    ENUM_SYSTEM_SETTING_KEY.CLASSIFIER_MODEL,
+                    'gone:some-model',
+                    admin
+                )
+            ).rejects.toThrow(BadRequestException);
+            expect(repository.create).not.toHaveBeenCalled();
+        });
+
+        it('refuses a job the provider cannot do', async () => {
+            await expect(
+                build().update(
+                    ENUM_SYSTEM_SETTING_KEY.DECISION_MODEL,
+                    'claude:claude-haiku-5-5',
+                    admin
+                )
+            ).rejects.toThrow(BadRequestException);
         });
 
         it('updates the saved row in place when one exists', async () => {
