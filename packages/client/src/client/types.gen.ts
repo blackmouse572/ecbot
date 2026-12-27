@@ -4476,7 +4476,7 @@ export type SystemSettingUpdatedByResponseDto = {
 };
 
 export type SystemSettingResponseDto = {
-    key: 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
+    key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
     group: 'AI_MODEL' | 'AI_TIMEOUT';
     type: 'MODEL' | 'SECONDS';
     /**
@@ -25272,7 +25272,7 @@ export type SystemSettingAdminControllerModelsV1Data = {
         'x-custom-lang'?: string;
     };
     path: {
-        key: 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
+        key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
     };
     query?: never;
     url: '/api/v1/admin/system-settings/{key}/models';
@@ -25351,7 +25351,7 @@ export type SystemSettingAdminControllerResetV1Data = {
         'x-custom-lang'?: string;
     };
     path: {
-        key: 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
+        key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
     };
     query?: never;
     url: '/api/v1/admin/system-settings/{key}';
@@ -25430,7 +25430,7 @@ export type SystemSettingAdminControllerUpdateV1Data = {
         'x-custom-lang'?: string;
     };
     path: {
-        key: 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
+        key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
     };
     query?: never;
     url: '/api/v1/admin/system-settings/{key}';
