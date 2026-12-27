@@ -113,10 +113,16 @@ class AiProviders:
         if by_slug == self._by_slug:
             return
         self._by_slug = by_slug
-        # Cached chat models hold the old key or base URL.
+        # Cached clients hold the old key or base URL.
         from eccho_ai.llm.providers.chat_model import build_chat_model
+        from eccho_ai.llm.retrievers.embeddings import (
+            get_chunking_embeddings_client,
+            get_embeddings_client,
+        )
 
         build_chat_model.cache_clear()
+        get_embeddings_client.cache_clear()
+        get_chunking_embeddings_client.cache_clear()
         logger.info("ai_providers.applied", slugs=sorted(by_slug))
 
 

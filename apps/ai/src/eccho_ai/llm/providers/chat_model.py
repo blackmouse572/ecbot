@@ -148,7 +148,8 @@ def _provider_model(
         return ChatAnthropic(
             model=model,
             api_key=provider.api_key,
-            temperature=temperature,
+            # Anthropic takes 0 to 1; the shared settings allow up to 2.
+            temperature=min(temperature, 1.0),
             max_tokens=max_tokens,
             max_retries=max_retries,
             timeout=timeout,

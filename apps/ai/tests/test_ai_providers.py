@@ -176,3 +176,61 @@ def test_decisions_use_an_added_openrouter_by_its_slug(providers):
     )
     assert providers.openrouter_route("~typesafe/jev-latest") == ("sk-or-row", "~typesafe/jev-latest")
     assert providers.openrouter_route("openai:gpt-4.1-mini") == ("", "gpt-4.1-mini")
+
+
+def test_a_changed_openrouter_key_reaches_the_cached_embedding_clients(providers):
+    from eccho_ai.llm.retrievers.embeddings import (
+        get_chunking_embeddings_client,
+        get_embeddings_client,
+    )
+
+    get_embeddings_client.cache_clear()
+    get_chunking_embeddings_client.cache_clear()
+    assert get_embeddings_client().openai_api_key.get_secret_value() == "sk-or-row"
+
+    providers._apply([{"slug": "openrouter-2", "kind": "OPENROUTER", "apiKey": "sk-or-new"}])
+
+    assert get_embeddings_client().openai_api_key.get_secret_value() == "sk-or-new"
+    assert get_chunking_embeddings_client().openai_api_key.get_secret_value() == "sk-or-new"
+
+
+def test_claude_never_gets_a_temperature_above_one(providers):
+    llm = build_chat_model("claude:claude-haiku-4-5", temperature=1.6)
+    assert llm.temperature == 1.0
+
+
+def test_the_custom_guardrail_uses_chat_model_for_a_removed_provider(providers, monkeypatch):
+    from unittest.mock import MagicMock
+
+    import eccho_ai.llm.guardrails.content as g
+    from eccho_ai.models.chat import Chatbots
+
+    monkeypatch.setattr(cv.AppVars, "CHAT_MODEL", "openai:gpt-5-mini")
+    bot = MagicMock(spec=Chatbots, model_text_name="removed:some-model", model_temperature=0.7)
+
+    llm = g._build_custom_llm(bot)
+
+    assert llm.model_name == "gpt-5-mini"
+
+
+async def test_the_job_heartbeat_refreshes_providers_before_each_tick(monkeypatch):
+    import asyncio
+
+    from eccho_ai.jobs import main as jobs_main
+
+    order: list[str] = []
+
+    async def refresh():
+        if order:  # second tick: stop the endless loop
+            raise asyncio.CancelledError
+        order.append("refresh")
+
+    class Job:
+        async def run(self) -> int:
+            order.append("run")
+            return 0
+
+    monkeypatch.setattr(jobs_main.ai_providers, "refresh_if_stale", refresh)
+    with pytest.raises(asyncio.CancelledError):
+        await jobs_main.heartbeat([Job()], interval=0)
+    assert order == ["refresh", "run"]

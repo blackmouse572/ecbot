@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from eccho_ai.core.app_logger import get_logger
 from eccho_ai.core.sentry import report_model_failure
 from eccho_ai.core.variables import AppVars
-from eccho_ai.llm.providers.chat_model import build_chat_model
+from eccho_ai.llm.providers.chat_model import build_chat_model, usable_chat_model
 
 if TYPE_CHECKING:
     from eccho_ai.models.chat import Chatbots
@@ -167,7 +167,7 @@ async def custom_check(text: str, direction: str, instruction: str, llm) -> str 
 def _build_custom_llm(chatbot: "Chatbots"):
     """The custom tier runs the chatbot's OWN model with the operator instruction."""
     return build_chat_model(
-        model_text_name=chatbot.model_text_name,
+        model_text_name=usable_chat_model(chatbot.model_text_name),
         temperature=chatbot.model_temperature,
     )
 

@@ -5,10 +5,11 @@ import asyncio
 import logging
 
 import sentry_sdk
-from eccho_ai.jobs.constants import DEFAULT_HEARTBEAT_INTERVAL
-from eccho_ai.jobs.base import BaseJob
-from eccho_ai.jobs.logic.chunking import ChunkingJob
 
+from eccho_ai.core.ai_providers import ai_providers
+from eccho_ai.jobs.base import BaseJob
+from eccho_ai.jobs.constants import DEFAULT_HEARTBEAT_INTERVAL
+from eccho_ai.jobs.logic.chunking import ChunkingJob
 
 logger = logging.getLogger(__name__)
 
@@ -31,6 +32,9 @@ async def heartbeat(
     logger.info(f"heartbeat started — jobs={job_names} interval={interval}s")
 
     while True:
+        # Jobs run outside any HTTP request, so the provider keys (the
+        # embeddings' OpenRouter key) are refreshed here too.
+        await ai_providers.refresh_if_stale()
         results = await asyncio.gather(
             *[job.run() for job in jobs],
             return_exceptions=True,
