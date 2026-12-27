@@ -4567,7 +4567,7 @@ export type AiProviderFeatureResponseDto = {
     /**
      * A model setting, or a feature with no setting of its own
      */
-    job: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS' | 'KNOWLEDGE_SEARCH';
+    job: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'KNOWLEDGE_SEARCH';
     /**
      * The saved model; left out while the default applies
      */

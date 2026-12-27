@@ -46,7 +46,7 @@ async def test_without_openrouter_the_extract_model_answers(async_client, monkey
     class _Structured:
         async def ainvoke(self, messages):
             seen["messages"] = messages
-            # q0 is the choice, q1 the likelihood; a made-up option is dropped.
+            # q0 is the choice, q1 the likelihood.
             return seen["schema"](q0="beauty", q0_confidence=0.9, q1=0.8)
 
     class _Model:
@@ -73,6 +73,49 @@ async def test_without_openrouter_the_extract_model_answers(async_client, monkey
     prompt = seen["messages"][-1]["content"]
     assert "beauty: A beauty salon or spa" in prompt
     assert "Should it book appointments?" in prompt
+
+
+def _no_openrouter(monkeypatch, structured_result):
+    """No OpenRouter key; the extract model answers with `structured_result`
+    (a function of the schema), or raises it when it is an exception."""
+    from pydantic import SecretStr
+
+    monkeypatch.setattr(AppVars, "OPENROUTER_API_KEY", SecretStr(""))
+    monkeypatch.setattr(AppVars, "EXTRACT_MODEL", "claude:claude-haiku-4-5")
+
+    class _Model:
+        def with_structured_output(self, schema):
+            class _Structured:
+                async def ainvoke(self, _messages):
+                    if isinstance(structured_result, Exception):
+                        raise structured_result
+                    return structured_result(schema)
+
+            return _Structured()
+
+    monkeypatch.setattr(decision_router_module, "build_chat_model", lambda **_: _Model())
+
+
+async def test_the_fallback_drops_an_option_the_question_does_not_have(async_client, monkeypatch):
+    _no_openrouter(monkeypatch, lambda schema: schema(q0="unknown", q0_confidence=0.9, q1=0.8))
+
+    resp = await async_client.post("/api/decision/system-one", json=BODY)
+
+    assert resp.status_code == 200
+    assert resp.json()["data"]["answers"] == {
+        "goal__book_appointments": {"type": "noul", "noul": 0.8},
+    }
+
+
+async def test_a_failed_fallback_answers_nothing_instead_of_failing(async_client, monkeypatch):
+    _no_openrouter(monkeypatch, RuntimeError("provider down"))
+
+    resp = await async_client.post("/api/decision/system-one", json=BODY)
+
+    assert resp.status_code == 200
+    data = resp.json()["data"]
+    assert data["answers"] == {}
+    assert not data.get("usage")
 
 
 async def test_answers_in_system_one_shape_with_the_configured_model(async_client, monkeypatch):

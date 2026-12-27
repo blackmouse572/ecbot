@@ -1,5 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Expose } from 'class-transformer';
+import { AI_PROVIDER_JOBS } from '../../constants/ai-provider.constant';
 import {
     ENUM_AI_PROVIDER_FEATURE,
     ENUM_AI_PROVIDER_FEATURE_REASON,
@@ -11,10 +12,7 @@ import { ENUM_SYSTEM_SETTING_KEY } from 'src/modules/system-setting/enums/system
 export class AiProviderFeatureResponseDto {
     @ApiProperty({
         description: 'A model setting, or a feature with no setting of its own',
-        enum: [
-            ...Object.values(ENUM_SYSTEM_SETTING_KEY),
-            ...Object.values(ENUM_AI_PROVIDER_FEATURE),
-        ],
+        enum: [...AI_PROVIDER_JOBS, ...Object.values(ENUM_AI_PROVIDER_FEATURE)],
         required: true,
     })
     @Expose()
