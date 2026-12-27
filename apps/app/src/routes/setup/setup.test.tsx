@@ -126,6 +126,9 @@ describe("SetupPage", () => {
     expect(screen.getByRole("heading", { level: 2 })).toHaveClass(
       "animate-text-rise",
     );
+    for (const row of screen.getAllByRole("listitem")) {
+      expect(row).toHaveClass("animate-reveal");
+    }
   });
 
   it("sends people to sign-in once the server has an account", () => {

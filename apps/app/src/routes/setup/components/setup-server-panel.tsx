@@ -48,8 +48,13 @@ export const SetupServerPanel: FC<SetupServerPanelProps> = ({
           </p>
         </div>
         <ul className="flex flex-col divide-y divide-white/10 border-t border-white/10">
-          {SETUP_PANEL_ROWS.map(({ key, Icon }) => (
-            <li key={key} className="flex items-center gap-x-3 py-4">
+          {SETUP_PANEL_ROWS.map(({ key, Icon }, index) => (
+            <li
+              key={key}
+              className="animate-reveal flex items-center gap-x-3 py-4"
+              // After the heading has risen, one row at a time.
+              style={{ animationDelay: `${120 + index * 60}ms` }}
+            >
               <Icon
                 size={18}
                 stroke={1.5}
