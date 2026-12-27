@@ -50,7 +50,7 @@ Whenever you are given a task, execute it using the following sequence:
 
 **Prebuilt providers & infra:**
 
-- `build_chat_model` (`llm/providers/chat_model.py`): build a LangChain chat model (OpenRouter) from config — stateless, cached.
+- `build_chat_model` (`llm/providers/chat_model.py`): build a LangChain chat model from config — stateless, cached. A bare model id goes through OpenRouter; `<slug>:<model>` goes to an AI provider added on the instance (ADR 0028): Claude through `langchain-anthropic`, OpenAI, Google AI, Workers AI, Bedrock and OpenAI-compatible servers through their OpenAI-compatible endpoints. The providers and their opened keys come from apps/api `GET /system/internal/ai-providers`, read at most once a minute (`core/ai_providers.py`).
 - `get_google_provider()` (`llm/providers/google.py`): cached image-generation client (OpenRouter `/images`).
 - `get_embeddings_client()` (`llm/retrievers/embeddings.py`): cached embeddings client (OpenRouter `/embeddings`), shared by RAG ingest/retrieval and the chunking job.
 - `PostgresRepo` (`core/postgres.py`): common DB access with generic typing.
@@ -196,7 +196,7 @@ CHATBOT_CACHE_TTL_SECONDS=60
 - `EMBEDDING_CACHE_*` — memoizes RAG query embeddings by normalized query text.
 - `CHATBOT_CACHE_TTL_SECONDS` — TTL for the per-request chatbot config read. It is only a backstop: apps/api invalidates explicitly via `DELETE /api/chat/chatbot-cache/{chatbot_id}` whenever a chatbot's config, tools or skills change. `0` bypasses the cache.
 
-Prompt caching is handled at the gateway: `build_chat_model` sets OpenRouter's top-level `cache_control` for `anthropic/*` models (other providers cache implicitly), and `ChatbotConfigMiddleware` pins each conversation to one provider endpoint with `session_id` so the cache can actually be hit.
+Prompt caching is handled at the gateway: `build_chat_model` sets OpenRouter's top-level `cache_control` for `anthropic/*` models (other providers cache implicitly), and `ChatbotConfigMiddleware` pins each conversation to one provider endpoint with `session_id` so the cache can actually be hit. A model on another provider gets none of these OpenRouter body fields; Claude on its own API gets the same top-level `cache_control`.
 
 `POSTGRES_URL` can continue to point to the app/chatbot database. RAG ingest and retrieval use `RAG_POSTGRES_URL` first, then fall back to `POSTGRES_URL` only when `RAG_POSTGRES_URL` is not set.
 

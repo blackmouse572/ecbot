@@ -14,6 +14,7 @@ from typing import Any
 import httpx
 from PIL import Image
 
+from eccho_ai.core.ai_providers import ai_providers
 from eccho_ai.core.variables import AppVars
 
 
@@ -32,7 +33,7 @@ class GoogleProvider:
         image-conditioned generation is not supported here yet.
         """
         headers = {
-            "Authorization": f"Bearer {AppVars.OPENROUTER_API_KEY.get_secret_value()}",
+            "Authorization": f"Bearer {ai_providers.openrouter_key()}",
             "Content-Type": "application/json",
         }
         payload: dict[str, Any] = {"model": AppVars.IMAGE_MODEL, "prompt": prompt}

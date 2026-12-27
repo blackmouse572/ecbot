@@ -119,6 +119,9 @@ class _AppVars(BaseSettings):
         '''Construct the full URL for the API tool execution command'''
         return f"{self.API_BASE_URL}/api/v1/system/internal/tool/execute"
 
+    # Reply model for an agent whose model names an AI provider that was
+    # removed (admin "Trả lời khách (Mặc định)"). Empty: no stand-in.
+    CHAT_MODEL: str = ""
     # Auxiliary OpenRouter chat models (guardrail model-tier + customer classifier/summary).
     GUARDRAIL_MODEL: str = "~deepseek/deepseek-flash-latest"
     CLASSIFIER_MODEL: str = "~deepseek/deepseek-flash-latest"

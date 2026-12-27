@@ -11,6 +11,7 @@ from typing import Any
 
 import httpx
 
+from eccho_ai.core.ai_providers import ai_providers
 from eccho_ai.core.variables import AppVars
 from eccho_ai.llm.usage import TokenUsage
 from eccho_ai.modules.decision.models import DecisionQuestion
@@ -56,12 +57,12 @@ def build_request(
 
 async def request_decisions(payload: dict[str, Any]) -> dict[str, Any]:
     """POST a prepared request and return the decoded Decisions response."""
-    api_key = AppVars.OPENROUTER_API_KEY.get_secret_value()
+    api_key, model = ai_providers.openrouter_route(payload.get("model") or "")
     if not api_key:
         raise ValueError("OPENROUTER_API_KEY is not configured.")
     response = await _get_client().post(
         AppVars.OPENROUTER_DECISIONS_URL,
-        json=payload,
+        json={**payload, "model": model},
         headers={"Authorization": f"Bearer {api_key}"},
         # Per request, so an admin-saved timeout applies to the pooled client.
         timeout=AppVars.CHAT_MODEL_TIMEOUT_SECONDS,

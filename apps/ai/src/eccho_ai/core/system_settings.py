@@ -32,6 +32,7 @@ _LOAD_TIMEOUT_SECONDS = 2.0
 
 # Same keys as ENUM_SYSTEM_SETTING_KEY in apps/api, with the type each holds.
 EDITABLE_SETTINGS: dict[str, type] = {
+    "CHAT_MODEL": str,
     "CLASSIFIER_MODEL": str,
     "CLASSIFIER_FALLBACK_MODEL": str,
     "GUARDRAIL_MODEL": str,

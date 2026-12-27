@@ -96,6 +96,7 @@ async def test_middleware_passthrough_without_chatbot():
 # ── OpenRouter sticky routing (#318) ─────────────────────────────────────────
 
 
+_OPENROUTER = "https://openrouter.ai/api/v1"
 _FILTERS = {
     "require_parameters": True,
     "quantizations": ["fp6", "fp8", "fp16", "bf16", "fp32", "unknown"],
@@ -141,6 +142,7 @@ async def test_sticky_session_id_preserves_cache_control(monkeypatch):
     base = ChatOpenAI(
         model="anthropic/claude-sonnet-4.5",
         api_key="sk-test",
+        base_url=_OPENROUTER,
         extra_body={"cache_control": {"type": "ephemeral"}},
     )
     model = await _run_middleware(monkeypatch, base, conversation_id="conv-1")
@@ -158,7 +160,7 @@ async def test_sticky_session_id_preserves_cache_control(monkeypatch):
 async def test_no_session_id_without_conversation(monkeypatch):
     from langchain_openai import ChatOpenAI
 
-    base = ChatOpenAI(model="google/gemini-2.5-flash", api_key="sk-test")
+    base = ChatOpenAI(model="google/gemini-2.5-flash", api_key="sk-test", base_url=_OPENROUTER)
     model = await _run_middleware(monkeypatch, base, conversation_id=None)
     assert "session_id" not in model.extra_body
     assert base.extra_body is None
@@ -170,7 +172,7 @@ async def test_provider_sort_reaches_openrouter_beside_the_session(monkeypatch):
     to 4.1 s). Merged like session_id, never replacing extra_body."""
     from langchain_openai import ChatOpenAI
 
-    base = ChatOpenAI(model="deepseek/deepseek-v4.1-flash", api_key="sk-test")
+    base = ChatOpenAI(model="deepseek/deepseek-v4.1-flash", api_key="sk-test", base_url=_OPENROUTER)
     model = await _run_middleware(monkeypatch, base, conversation_id="conv-1", provider_sort="throughput")
 
     assert isinstance(model, ChatOpenAI)
@@ -185,9 +187,19 @@ async def test_every_reply_skips_weak_or_data_keeping_providers(monkeypatch):
     """No sort keeps OpenRouter's own ranking, among the same providers."""
     from langchain_openai import ChatOpenAI
 
-    base = ChatOpenAI(model="deepseek/deepseek-v4.1-flash", api_key="sk-test")
+    base = ChatOpenAI(model="deepseek/deepseek-v4.1-flash", api_key="sk-test", base_url=_OPENROUTER)
     model = await _run_middleware(monkeypatch, base, conversation_id=None)
     assert model.extra_body == {"provider": _FILTERS}
+
+
+async def test_another_provider_gets_no_openrouter_extras(monkeypatch):
+    """OpenAI, Google and the rest refuse OpenRouter's `provider` and
+    `session_id` body fields, so a client for them goes out as built."""
+    from langchain_openai import ChatOpenAI
+
+    base = ChatOpenAI(model="gpt-5-mini", api_key="sk-test", base_url="https://api.openai.com/v1")
+    model = await _run_middleware(monkeypatch, base, conversation_id="conv-1", provider_sort="throughput")
+    assert model.extra_body is None
 
 
 async def test_a_model_no_provider_passes_still_replies_unfiltered(monkeypatch):
