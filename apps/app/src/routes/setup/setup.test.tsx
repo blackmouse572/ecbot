@@ -126,6 +126,18 @@ describe("SetupPage", () => {
     expect(screen.getByRole("heading", { level: 2 })).toHaveClass(
       "animate-text-rise",
     );
+    for (const label of ["Họ và tên", "Email", "Mật khẩu"]) {
+      expect(
+        screen
+          .getByLabelText(label, { exact: true })
+          .closest(".animate-text-rise"),
+      ).not.toBeNull();
+    }
+    expect(
+      screen
+        .getByRole("button", { name: "Tiếp tục" })
+        .closest(".animate-text-rise"),
+    ).not.toBeNull();
     for (const row of screen.getAllByRole("listitem")) {
       expect(row).toHaveClass("animate-reveal");
     }
