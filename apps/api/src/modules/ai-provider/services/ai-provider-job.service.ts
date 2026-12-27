@@ -127,7 +127,9 @@ export class AiProviderJobService {
     }
 
     /** The provider slug of a saved model (`<slug>:<model>`); none for a bare OpenRouter id. */
-    private slugOf(value: string | number | undefined): string | undefined {
+    private slugOf(
+        value: string | number | boolean | undefined
+    ): string | undefined {
         return SYSTEM_SETTING_PROVIDER_MODEL_PATTERN.exec(
             String(value ?? '')
         )?.[1];

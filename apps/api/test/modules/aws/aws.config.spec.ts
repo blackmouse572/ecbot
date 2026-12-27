@@ -1,4 +1,4 @@
-import { buildS3BaseUrl } from '../../../src/configs/aws.config';
+import awsConfig, { buildS3BaseUrl } from '../../../src/configs/aws.config';
 
 describe('buildS3BaseUrl', () => {
     it('uses path-style URLs for a custom endpoint such as R2', () => {
@@ -14,6 +14,40 @@ describe('buildS3BaseUrl', () => {
     it('keeps the AWS virtual-host host when no endpoint is set', () => {
         expect(buildS3BaseUrl('bucket', 'ap-southeast-1')).toBe(
             'https://bucket.s3.ap-southeast-1.amazonaws.com'
+        );
+    });
+});
+
+describe('aws config browser endpoint', () => {
+    const env = { ...process.env };
+    afterEach(() => {
+        process.env = { ...env };
+    });
+
+    it('builds links on the browser endpoint when one is set', () => {
+        process.env.AWS_S3_PRIVATE_BUCKET = 'ecbot-private';
+        process.env.AWS_S3_PRIVATE_ENDPOINT = 'http://storage:7070';
+        process.env.STORAGE_URL = 'https://chat.example.com';
+        const config = awsConfig();
+
+        expect(config.s3.config.private.endpoint).toBe('http://storage:7070');
+        expect(config.s3.config.private.browserEndpoint).toBe(
+            'https://chat.example.com'
+        );
+        expect(config.s3.config.private.baseUrl).toBe(
+            'https://chat.example.com/ecbot-private'
+        );
+    });
+
+    it('keeps links on the endpoint when no browser endpoint is set', () => {
+        process.env.AWS_S3_PUBLIC_BUCKET = 'pub';
+        process.env.AWS_S3_PUBLIC_ENDPOINT = 'https://r2.example.com';
+        delete process.env.STORAGE_URL;
+        const config = awsConfig();
+
+        expect(config.s3.config.public.browserEndpoint).toBeUndefined();
+        expect(config.s3.config.public.baseUrl).toBe(
+            'https://r2.example.com/pub'
         );
     });
 });

@@ -31,6 +31,7 @@ import { IRequestApp } from 'src/common/request/interfaces/request.interface';
 import { Response } from 'src/common/response/decorators/response.decorator';
 import { ENUM_TURNSTILE_ACTION } from 'src/common/turnstile/enums/turnstile.action.enum';
 import { TurnstileService } from 'src/common/turnstile/services/turnstile.service';
+import { InstanceService } from 'src/modules/instance/services/instance.service';
 import { IResponse } from 'src/common/response/interfaces/response.interface';
 import { ActivityService } from 'src/modules/activity/services/activity.service';
 import { ApiKeyProtected } from 'src/modules/api-key/decorators/api-key.decorator';
@@ -102,7 +103,8 @@ export class AuthPublicController {
         private readonly turnstileService: TurnstileService,
         private readonly impersonationService: ImpersonationService,
         private readonly mfaService: MfaService,
-        private readonly authLoginSessionService: AuthLoginSessionService
+        private readonly authLoginSessionService: AuthLoginSessionService,
+        private readonly instanceService: InstanceService
     ) {}
 
     @AuthPublicImpersonateExchangeDoc()
@@ -557,6 +559,7 @@ export class AuthPublicController {
             turnstileToken,
             ENUM_TURNSTILE_ACTION.SIGN_UP
         );
+        await this.instanceService.assertSignUpAllowed(email);
 
         const promises: Promise<any>[] = [
             this.roleService.findOneByName('individual'),

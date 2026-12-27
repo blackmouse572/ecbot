@@ -375,6 +375,48 @@
           "resendOtp": "Mã xác minh đã được gửi lại thành công. Vui lòng kiểm tra email của bạn."
         }
       }
+    },
+    "setup": {
+      "title": "Thiết lập Ecbot",
+      "description": "Tạo tài khoản quản trị cho máy chủ này. Sau đó bạn mời đồng đội vào.",
+      "fields": {
+        "name": "Họ và tên",
+        "email": "Email",
+        "password": "Mật khẩu",
+        "signUpOpen": "Cho người khác tự đăng ký",
+        "signUpOpenHint": "Tắt thì chỉ người bạn mời mới vào được."
+      },
+      "actions": {
+        "continue": "Tiếp tục"
+      },
+      "errors": {
+        "required": "Nhập họ và tên.",
+        "invalidEmail": "Nhập email hợp lệ.",
+        "weak": "Mật khẩu cần ít nhất 8 ký tự, gồm chữ số, chữ thường và chữ hoa.",
+        "failed": "Chưa tạo được tài khoản. Thử lại sau ít phút.",
+        "tooLong": "Họ và tên tối đa 100 ký tự."
+      },
+      "panel": {
+        "title": "Mọi thứ ngay trên trang này",
+        "description": "Không cần sửa tệp .env hay gõ lệnh.",
+        "now": "Bây giờ",
+        "ready": "Đã cài",
+        "later": "Thêm sau",
+        "rows": {
+          "account": {
+            "title": "Tài khoản quản trị",
+            "description": "Bạn quản lý máy chủ và mời đồng đội"
+          },
+          "email": {
+            "title": "Gửi email",
+            "description": "Để mời đồng đội và đặt lại mật khẩu"
+          },
+          "channels": {
+            "title": "Facebook, Instagram, Zalo",
+            "description": "Cần ứng dụng của riêng bạn. Telegram và chat trên web dùng được ngay."
+          }
+        }
+      }
     }
   },
   "commandPalette": {
@@ -3538,7 +3580,39 @@
     },
     "general": "Chung",
     "developers": "Nhà phát triển",
-    "back": "Quay lại"
+    "back": "Quay lại",
+    "server": {
+      "section": "Máy chủ này",
+      "access": {
+        "title": "Đăng ký và truy cập",
+        "description": "Áp dụng cho cả máy chủ, mọi workspace trên đó.",
+        "signUp": {
+          "label": "Cho người khác tự đăng ký",
+          "description": "Tắt thì chỉ người được mời mới tạo được tài khoản."
+        },
+        "saved": "Đã lưu cài đặt đăng ký.",
+        "saveFailed": "Chưa lưu được. Thử lại sau ít phút.",
+        "status": {
+          "title": "Trạng thái máy chủ",
+          "ready": "Đã cài",
+          "missing": "Chưa cài",
+          "rows": {
+            "storage": {
+              "title": "Lưu ảnh và tệp",
+              "description": "Ảnh khách gửi, tệp kiến thức"
+            },
+            "email": {
+              "title": "Gửi email",
+              "description": "Lời mời, đặt lại mật khẩu, mã đăng ký"
+            },
+            "turnstile": {
+              "title": "Chống bot khi đăng ký",
+              "description": "Cloudflare Turnstile. Nên cài nếu bật tự đăng ký."
+            }
+          }
+        }
+      }
+    }
   },
   "tools": {
     "destructiveAction": "Có thể xóa dữ liệu",

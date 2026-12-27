@@ -71,8 +71,8 @@ Follow `DESIGN.md`: tokens, type scale, component rules, and the create (FocusMo
 Invoke the `eccho-platform-adapters` skill before writing code.
 </important>
 
-<important if="you are adding, planning or reviewing animation, motion or UI polish, or picking a frontend library">
-ecbot's library picks, motion values and design tokens are in `.agents/skills/eccho-frontend/references/design-system.md`. They override the generic values in `emil-design-eng`, `make-interfaces-feel-better`, `pick-ui-library`, `transitions-dev` and the `*-animations` skills.
+<important if="you are building or changing a screen or component in apps/app or packages/ui, reviewing motion, or picking a frontend library">
+Motion ships by default: every new or changed screen gets the motion DESIGN.md §7 asks for, in the same PR, without being asked. ecbot's library picks, motion values and design tokens are in `.agents/skills/eccho-frontend/references/design-system.md`. They override the generic values in `emil-design-eng`, `make-interfaces-feel-better`, `pick-ui-library`, `transitions-dev` and the `*-animations` skills.
 </important>
 
 <important if="you are working under apps/ai">

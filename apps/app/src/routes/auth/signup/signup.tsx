@@ -1,9 +1,11 @@
 import { LegalText, LinkButton } from "@/components/common";
 import { useAllCountriesShare } from "@/hooks/api";
 import { useSignUpWithEmailPass } from "@/hooks/api/auth";
+import { useInstance } from "@/hooks/api/instance";
 import { readApiError } from "@/libs/api-error";
 import {
   invitedEmailFromRedirect,
+  isInviteRedirect,
   withRedirect,
 } from "@/modules/auth/login-redirect";
 import { ROUTES } from "@/routes/constants";
@@ -12,7 +14,7 @@ import { RegisterForm } from "@repo/auth/components";
 import { CircularLoading } from "@repo/ui/common-components";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { SocialLogin } from "../components/social-login";
 import { signupDefaultCountryId } from "../utils";
 
@@ -33,6 +35,7 @@ function SignUpPage() {
   const redirect = useSearchParams()[0].get("redirect");
   const { countries, isError, error, isFetching } = useAllCountriesShare();
   const { signUp, isLoading } = useSignUpWithEmailPass();
+  const { instance } = useInstance();
   // Covers the turnstile wait too — isLoading alone only turns on once the
   // network call starts, leaving a gap where a fast double-click still fires.
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -86,6 +89,11 @@ function SignUpPage() {
 
   if (isError) {
     console.log("Error fetching countries:", error);
+  }
+
+  // This server only takes invited people, and this visitor has no invite.
+  if (!instance.signUpOpen && !isInviteRedirect(redirect)) {
+    return <Navigate to={`/${ROUTES.Login}`} replace />;
   }
 
   if (isFetching) {

@@ -4,9 +4,11 @@ import {
   USER_EMAIL_NOT_VERIFIED_STATUS_CODE,
   useSignInWithEmailPass,
 } from "@/hooks/api/auth";
+import { useInstance } from "@/hooks/api/instance";
 import { isMfaChallenge } from "@/hooks/api/mfa";
 import { useAuth } from "@/modules/auth";
 import {
+  isInviteRedirect,
   loginRedirectTarget,
   withRedirect,
 } from "@/modules/auth/login-redirect";
@@ -40,6 +42,10 @@ function LoginPage() {
   const [remember, setRemember] = useState(false);
 
   const { mutateAsync, isPending } = useSignInWithEmailPass();
+  const { instance } = useInstance();
+  // Closed sign-up still takes people holding an invite link.
+  const canSignUp =
+    instance.signUpOpen || isInviteRedirect(search.get("redirect"));
   const [_, setAuth] = useAuth();
   const prompt = usePrompt();
   // isPending alone only turns on once the network call starts, leaving a
@@ -161,14 +167,17 @@ function LoginPage() {
               {t("actions.remember")}
             </Label>
           </div>
-          <LinkButton
-            to={`/${ROUTES.ForgotPassword}`}
-            variant="primary"
-            className="text-ui-fg-muted hover:text-ui-fg-subtle"
-            disabled={isBusy}
-          >
-            {t("actions.forgotPassword")}
-          </LinkButton>
+          {/* The reset link goes out by email. */}
+          {instance.emailEnabled && (
+            <LinkButton
+              to={`/${ROUTES.ForgotPassword}`}
+              variant="primary"
+              className="text-ui-fg-muted hover:text-ui-fg-subtle"
+              disabled={isBusy}
+            >
+              {t("actions.forgotPassword")}
+            </LinkButton>
+          )}
         </div>
       </div>
 
@@ -182,17 +191,19 @@ function LoginPage() {
         >
           {t("actions.loginButton")}
         </Button>
-        <p className="txt-compact-small text-ui-fg-muted">
-          <Trans
-            i18nKey={`${I18N_PREFIX}.actions.signUpRedirect`}
-            components={[
-              <LinkButton
-                to={withRedirect(`/${ROUTES.SignUp}`, search.get("redirect"))}
-                disabled={isBusy}
-              />,
-            ]}
-          />
-        </p>
+        {canSignUp && (
+          <p className="txt-compact-small text-ui-fg-muted">
+            <Trans
+              i18nKey={`${I18N_PREFIX}.actions.signUpRedirect`}
+              components={[
+                <LinkButton
+                  to={withRedirect(`/${ROUTES.SignUp}`, search.get("redirect"))}
+                  disabled={isBusy}
+                />,
+              ]}
+            />
+          </p>
+        )}
       </div>
 
       {DevQuickLogin && (

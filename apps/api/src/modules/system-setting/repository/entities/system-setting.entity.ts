@@ -15,5 +15,5 @@ export class SystemSettingEntity extends DatabaseEntityBase {
     key!: string;
 
     @Property({ type: 'jsonb' })
-    value!: string | number;
+    value!: string | number | boolean;
 }

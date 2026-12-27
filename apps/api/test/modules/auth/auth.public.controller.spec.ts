@@ -14,6 +14,7 @@ import { SessionService } from '@app/modules/session/services/session.service';
 import { ActivityService } from '@app/modules/activity/services/activity.service';
 import { MessageService } from '@app/common/message/services/message.service';
 import { TurnstileService } from '@app/common/turnstile/services/turnstile.service';
+import { InstanceService } from 'src/modules/instance/services/instance.service';
 import { ApiKeyService } from '@app/modules/api-key/services/api-key.service';
 import { HelperDateService } from '@app/common/helper/services/helper.date.service';
 import { CloudTasksQueueClient } from '@app/worker/cloud-tasks-queue.client';
@@ -40,6 +41,7 @@ describe('AuthPublicController.signUp', () => {
     const rollback = jest.fn();
     const fork = jest.fn(() => ({ begin, commit, rollback }));
     const verifyTurnstile = jest.fn();
+    const assertSignUpAllowed = jest.fn();
 
     const user = { id: 'user-1' };
     const verification = {
@@ -64,6 +66,7 @@ describe('AuthPublicController.signUp', () => {
         rollback.mockReset();
         fork.mockClear();
         verifyTurnstile.mockReset();
+        assertSignUpAllowed.mockReset();
 
         const module: TestingModule = await Test.createTestingModule({
             controllers: [AuthPublicController],
@@ -100,6 +103,10 @@ describe('AuthPublicController.signUp', () => {
                 },
                 { provide: ImpersonationService, useValue: {} },
                 { provide: MfaService, useValue: {} },
+                {
+                    provide: InstanceService,
+                    useValue: { assertSignUpAllowed },
+                },
                 AuthLoginSessionService,
             ],
         }).compile();
@@ -264,6 +271,22 @@ describe('AuthPublicController.signUp', () => {
         expect(existByEmail).not.toHaveBeenCalled();
         expect(signUp).not.toHaveBeenCalled();
     });
+
+    it('rejects sign-up without creating a user when this server only takes invited people', async () => {
+        assertSignUpAllowed.mockRejectedValue(new ForbiddenException());
+
+        await expect(
+            controller.signUp({
+                email: 'stranger@user.com',
+                name: 'Stranger',
+                password: 'Passw0rd!',
+                country: 'country-1',
+            } as any)
+        ).rejects.toThrow(ForbiddenException);
+
+        expect(assertSignUpAllowed).toHaveBeenCalledWith('stranger@user.com');
+        expect(signUp).not.toHaveBeenCalled();
+    });
 });
 
 describe('AuthPublicController.loginWithCredential', () => {
@@ -376,6 +399,7 @@ describe('AuthPublicController.loginWithCredential', () => {
                 },
                 { provide: ImpersonationService, useValue: {} },
                 { provide: MfaService, useValue: {} },
+                { provide: InstanceService, useValue: {} },
                 AuthLoginSessionService,
             ],
         }).compile();

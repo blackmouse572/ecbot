@@ -9,6 +9,11 @@ import { ConfigFactory } from '@nestjs/config';
 // to dist/ee, the compiled output of src/ee.
 const EE_DIR = join(__dirname, '..', 'ee');
 
+/** True when the enterprise overlay (hosted Ecbot) is built in. */
+export function isEnterpriseEdition(): boolean {
+    return existsSync(EE_DIR);
+}
+
 export function loadEnterpriseModules(): DynamicModule[] {
     if (!existsSync(EE_DIR)) {
         if (process.env.ECCHO_EDITION === 'enterprise') {

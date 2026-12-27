@@ -26,6 +26,8 @@ import { MaintenanceAdminController } from 'src/modules/maintenance/controllers/
 import { MaintenanceModule } from 'src/modules/maintenance/maintenance.module';
 import { AiProviderAdminController } from 'src/modules/ai-provider/controllers/ai-provider.admin.controller';
 import { AiProviderModule } from 'src/modules/ai-provider/ai-provider.module';
+import { InstanceAdminController } from 'src/modules/instance/controllers/instance.admin.controller';
+import { InstanceModule } from 'src/modules/instance/instance.module';
 import { SystemSettingAdminController } from 'src/modules/system-setting/controllers/system-setting.admin.controller';
 import { SystemSettingModule } from 'src/modules/system-setting/system-setting.module';
 import { ActivityModule } from 'src/modules/activity/activity.module';
@@ -82,6 +84,7 @@ import { CloudTasksQueueModule } from 'src/worker/cloud-tasks-queue.module';
         MaintenanceAdminController,
         SystemSettingAdminController,
         AiProviderAdminController,
+        InstanceAdminController,
     ],
     providers: [],
     exports: [],
@@ -112,6 +115,7 @@ import { CloudTasksQueueModule } from 'src/worker/cloud-tasks-queue.module';
         MaintenanceModule,
         SystemSettingModule,
         AiProviderModule,
+        InstanceModule,
     ],
 })
 export class RoutesAdminModule {}
