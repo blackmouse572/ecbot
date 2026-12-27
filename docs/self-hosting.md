@@ -8,7 +8,7 @@ Run the whole platform on one server with Docker Compose: Postgres with pgvector
 - Node 20+ and pnpm 9 on the machine where you run `pnpm setup:local` (it can be the server).
 - A domain whose DNS points at the server, with ports 80 and 443 open. Caddy gets a Let's Encrypt certificate for it on first start.
 - An [OpenRouter](https://openrouter.ai/keys) key. Ecbot cannot reply without one.
-- A [Resend](https://resend.com) key and a verified sender, for invitations, password resets and sign-up codes. You can create your own first account without it (see below).
+- A [Resend](https://resend.com) key and a verified sender, for invitations, password resets and sign-up codes. The setup page creates your own first account without it (see below).
 
 ## Install
 
@@ -44,13 +44,9 @@ docker compose --profile full up -d --build
 
 The `migrate` service creates the schema and adds the countries, roles and API keys the API needs, then the API starts. Its log prints a few generated API keys once; nothing needs them later, so you can ignore them.
 
-Create your first account, already verified and with the superadmin role:
+Open your `SITE_URL`. A new server shows a setup page: enter your name, email and password to create the first account (verified, with the superadmin role), and choose whether other people may sign up. The page closes as soon as that account exists, so open it right after the stack starts. With sign-up off, only people you invite can create an account; change it later in Settings › Máy chủ này.
 
-```bash
-docker compose --profile full run --rm migrate nestjs-command user:create --email you@example.com
-```
-
-It prints a generated password (pass `--password` to choose one). Sign in at your `SITE_URL`. Leave `pnpm db:seed` out of a public install: it creates demo accounts with well-known passwords.
+From the command line instead, `docker compose --profile full run --rm migrate nestjs-command user:create --email you@example.com` creates the same account and prints a generated password. Leave `pnpm db:seed` out of a public install: it creates demo accounts with well-known passwords.
 
 To try it on your own machine first, keep `SITE_URL=http://localhost`. Caddy then serves plain HTTP on port 80.
 

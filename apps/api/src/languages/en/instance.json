@@ -1,0 +1,12 @@
+{
+    "get": "Server details retrieved successfully.",
+    "setup": "Your account is ready.",
+    "admin": {
+        "get": "Server settings retrieved successfully.",
+        "updateSignUp": "Sign-up setting saved."
+    },
+    "error": {
+        "setupDone": "This server is already set up. Sign in instead.",
+        "signUpClosed": "Only invited people can create an account on this server. Ask an admin to invite you."
+    }
+}
