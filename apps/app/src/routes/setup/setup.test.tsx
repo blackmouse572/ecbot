@@ -106,6 +106,28 @@ describe("SetupPage", () => {
     expect(setup).not.toHaveBeenCalled();
   });
 
+  it("rates the password with the shared strength meter as it is typed", () => {
+    renderPage();
+
+    expect(screen.queryByRole("progressbar")).not.toBeInTheDocument();
+    fill("Mật khẩu", "Abcdef12");
+    expect(screen.getByRole("progressbar")).toHaveAttribute(
+      "aria-valuenow",
+      "4",
+    );
+  });
+
+  it("brings the headings in with the shared text-rise motion", () => {
+    renderPage();
+
+    expect(screen.getByRole("heading", { level: 1 })).toHaveClass(
+      "animate-text-rise",
+    );
+    expect(screen.getByRole("heading", { level: 2 })).toHaveClass(
+      "animate-text-rise",
+    );
+  });
+
   it("sends people to sign-in once the server has an account", () => {
     state.instance = {
       setupRequired: false,

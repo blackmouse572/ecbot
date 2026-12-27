@@ -385,7 +385,6 @@
         "name": "Full name",
         "email": "Email",
         "password": "Password",
-        "passwordHint": "At least 8 characters, with a number, a lowercase and an uppercase letter.",
         "signUpOpen": "Let others sign up",
         "signUpOpenHint": "When off, only people you invite can join."
       },

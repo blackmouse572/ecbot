@@ -383,7 +383,6 @@
         "name": "Họ và tên",
         "email": "Email",
         "password": "Mật khẩu",
-        "passwordHint": "Ít nhất 8 ký tự, gồm chữ số, chữ thường và chữ hoa.",
         "signUpOpen": "Cho người khác tự đăng ký",
         "signUpOpenHint": "Tắt thì chỉ người bạn mời mới vào được."
       },

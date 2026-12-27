@@ -40,10 +40,12 @@ export const SetupServerPanel: FC<SetupServerPanelProps> = ({
       />
       <div className="relative flex flex-col gap-y-6">
         <div className="flex flex-col gap-y-2">
-          <h2 className="text-ui-fg-on-color text-[28px] leading-[1.3] font-medium tracking-tight">
+          <h2 className="text-ui-fg-on-color animate-text-rise text-[28px] leading-[1.3] font-medium tracking-tight">
             {t("title")}
           </h2>
-          <p className="txt-small text-ui-fg-on-color/70">{t("description")}</p>
+          <p className="txt-small text-ui-fg-on-color/70 animate-text-rise-late">
+            {t("description")}
+          </p>
         </div>
         <ul className="flex flex-col divide-y divide-white/10 border-t border-white/10">
           {SETUP_PANEL_ROWS.map(({ key, Icon }) => (

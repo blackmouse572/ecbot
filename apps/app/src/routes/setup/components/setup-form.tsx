@@ -1,6 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Input } from "@medusajs/ui";
-import { Form, PasswordInput, SwitchBox } from "@repo/ui/common-components";
+import {
+  Form,
+  PasswordInput,
+  PasswordStrength,
+  SwitchBox,
+} from "@repo/ui/common-components";
 import type { FC } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
@@ -72,8 +77,8 @@ export const SetupForm: FC<SetupFormProps> = ({ isBusy, onSubmit }) => {
                   {...field}
                 />
               </Form.Control>
-              {!fieldState.error && (
-                <Form.Hint>{t("fields.passwordHint")}</Form.Hint>
+              {field.value && (
+                <PasswordStrength password={field.value} className="mt-3" />
               )}
             </Form.Item>
           )}

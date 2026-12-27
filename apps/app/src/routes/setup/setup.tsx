@@ -70,10 +70,10 @@ function SetupPage() {
               />
             </div>
             <div className="flex flex-col gap-y-1">
-              <h1 className="text-ui-fg-base text-base font-medium leading-normal">
+              <h1 className="text-ui-fg-base animate-text-rise text-base font-medium leading-normal">
                 {t("title")}
               </h1>
-              <p className="txt-compact-xsmall-plus text-ui-fg-muted">
+              <p className="txt-compact-xsmall-plus text-ui-fg-muted animate-text-rise-late">
                 {t("description")}
               </p>
             </div>
