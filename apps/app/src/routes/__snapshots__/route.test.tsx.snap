@@ -85,6 +85,7 @@ exports[`route map — public table > matches the path list captured from main b
   "/settings/profile/edit",
   "/settings/sessions",
   "/setup",
+  "/setup/ai",
   "/signup",
   "/verify-email",
   "/widget/:key",

@@ -416,6 +416,117 @@
             "description": "Cần ứng dụng của riêng bạn. Telegram và chat trên web dùng được ngay."
           }
         }
+      },
+      "step": "Bước {{step}} trên {{total}}",
+      "ai": {
+        "title": "Kết nối AI",
+        "description": "Cần ít nhất một nhà cung cấp để bot trả lời khách.",
+        "add": "Thêm nhà cung cấp",
+        "continue": "Tiếp tục",
+        "notReady": "Nhà cung cấp này chưa làm được hết các việc bot cần. Thêm một nhà cung cấp khác.",
+        "list": {
+          "empty": "Chưa có nhà cung cấp nào",
+          "usable": "Dùng được",
+          "editKey": "Sửa khóa",
+          "fromEnv": "Đặt trong tệp .env của máy chủ",
+          "noKey": "Không có khóa",
+          "compatible": "tương thích OpenAI",
+          "delete": {
+            "title": "Xóa {{name}}?",
+            "description": "Bot thôi dùng các mô hình của nhà cung cấp này. Bạn thêm lại được bất cứ lúc nào.",
+            "error": "Chưa xóa được. Thử lại sau ít phút."
+          }
+        },
+        "dialog": {
+          "title": "Thêm nhà cung cấp AI",
+          "description": "Chọn nơi bạn có khóa API.",
+          "editTitle": "Sửa khóa {{name}}",
+          "close": "Đóng"
+        },
+        "kinds": {
+          "OPENROUTER": {
+            "name": "OpenRouter",
+            "description": "Một khóa dùng được nhiều mô hình",
+            "title": "OpenRouter"
+          },
+          "ANTHROPIC": {
+            "name": "Claude",
+            "description": "Mô hình Claude của Anthropic",
+            "title": "Claude"
+          },
+          "OPENAI": {
+            "name": "OpenAI",
+            "description": "Mô hình GPT của OpenAI",
+            "title": "OpenAI"
+          },
+          "GOOGLE": {
+            "name": "Google AI",
+            "description": "Mô hình Gemini của Google",
+            "title": "Google AI"
+          },
+          "WORKERS_AI": {
+            "name": "Cloudflare AI",
+            "description": "Mô hình mở chạy trên Cloudflare",
+            "title": "Cloudflare AI"
+          },
+          "BEDROCK": {
+            "name": "AWS Bedrock",
+            "description": "Nhiều mô hình qua tài khoản AWS",
+            "title": "AWS Bedrock"
+          },
+          "OPENAI_COMPATIBLE": {
+            "name": "Dịch vụ khác",
+            "description": "DeepSeek, Groq, Ollama và dịch vụ khác dùng chuẩn OpenAI",
+            "title": "Dịch vụ khác (tương thích OpenAI)"
+          }
+        },
+        "form": {
+          "fields": {
+            "name": "Tên",
+            "baseUrl": "Địa chỉ API",
+            "apiKey": "Khóa API",
+            "accountId": "Account ID",
+            "region": "Vùng AWS"
+          },
+          "placeholders": {
+            "name": "DeepSeek",
+            "baseUrl": "https://api.deepseek.com/v1",
+            "accountId": "a1b2c3d4e5f6",
+            "region": "us-east-1",
+            "savedKey": "Để trống để giữ khóa …{{last4}}"
+          },
+          "getKey": "Lấy khóa API",
+          "back": "Quay lại",
+          "cancel": "Hủy",
+          "save": "Lưu",
+          "errors": {
+            "nameRequired": "Nhập tên.",
+            "apiKeyRequired": "Nhập khóa API.",
+            "accountIdRequired": "Nhập Account ID.",
+            "regionRequired": "Nhập vùng AWS.",
+            "url": "Nhập địa chỉ bắt đầu bằng https:// hoặc http://.",
+            "tooLong": "Tên tối đa 60 ký tự.",
+            "failed": "Chưa lưu được. Thử lại sau ít phút."
+          }
+        },
+        "panel": {
+          "title": "Khóa của bạn được giữ kín",
+          "description": "Ecbot lưu khóa đã mã hóa trên máy chủ của bạn và không gửi đi đâu khác.",
+          "rows": {
+            "encrypted": {
+              "title": "Mã hóa trong cơ sở dữ liệu",
+              "description": "Sau khi lưu chỉ hiện 4 ký tự cuối, không ai đọc lại được, kể cả bạn."
+            },
+            "anyProvider": {
+              "title": "Nhà cung cấp nào cũng được",
+              "description": "Có sẵn các nhà cung cấp lớn. Dịch vụ khác dùng chuẩn OpenAI thì nhập địa chỉ API của nó."
+            },
+            "later": {
+              "title": "Đổi hoặc thêm sau",
+              "description": "Thêm, xóa nhà cung cấp hay chọn mô hình cho từng việc trong Cài đặt › Máy chủ này › AI."
+            }
+          }
+        }
       }
     }
   },

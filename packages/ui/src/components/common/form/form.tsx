@@ -190,7 +190,9 @@ const ErrorMessage = forwardRef<
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, children, ...props }, ref) => {
   const { error, formErrorMessageId } = useFormField();
-  const msg = error ? String(error?.message) : children;
+  // Children carry the translated text of a schema error code; without
+  // them the error's own message shows.
+  const msg = error ? (children ?? String(error?.message)) : children;
 
   if (!msg || msg === "undefined") {
     return null;

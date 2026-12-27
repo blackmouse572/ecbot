@@ -418,6 +418,117 @@
             "description": "Need your own app. Telegram and website chat work right away."
           }
         }
+      },
+      "step": "Step {{step}} of {{total}}",
+      "ai": {
+        "title": "Connect AI",
+        "description": "Your bot needs at least one provider to reply to customers.",
+        "add": "Add provider",
+        "continue": "Continue",
+        "notReady": "This provider can't do every job the bot needs. Add another provider.",
+        "list": {
+          "empty": "No providers yet",
+          "usable": "Ready",
+          "editKey": "Change key",
+          "fromEnv": "Set in the server's .env file",
+          "noKey": "No key",
+          "compatible": "OpenAI-compatible",
+          "delete": {
+            "title": "Delete {{name}}?",
+            "description": "Your bot stops using this provider's models. You can add it again at any time.",
+            "error": "Couldn't delete it. Try again in a few minutes."
+          }
+        },
+        "dialog": {
+          "title": "Add an AI provider",
+          "description": "Pick where you have an API key.",
+          "editTitle": "Change the {{name}} key",
+          "close": "Close"
+        },
+        "kinds": {
+          "OPENROUTER": {
+            "name": "OpenRouter",
+            "description": "One key for many models",
+            "title": "OpenRouter"
+          },
+          "ANTHROPIC": {
+            "name": "Claude",
+            "description": "Anthropic's Claude models",
+            "title": "Claude"
+          },
+          "OPENAI": {
+            "name": "OpenAI",
+            "description": "OpenAI's GPT models",
+            "title": "OpenAI"
+          },
+          "GOOGLE": {
+            "name": "Google AI",
+            "description": "Google's Gemini models",
+            "title": "Google AI"
+          },
+          "WORKERS_AI": {
+            "name": "Cloudflare AI",
+            "description": "Open models running on Cloudflare",
+            "title": "Cloudflare AI"
+          },
+          "BEDROCK": {
+            "name": "AWS Bedrock",
+            "description": "Many models through your AWS account",
+            "title": "AWS Bedrock"
+          },
+          "OPENAI_COMPATIBLE": {
+            "name": "Other service",
+            "description": "DeepSeek, Groq, Ollama and other services that follow the OpenAI standard",
+            "title": "Other service (OpenAI-compatible)"
+          }
+        },
+        "form": {
+          "fields": {
+            "name": "Name",
+            "baseUrl": "API address",
+            "apiKey": "API key",
+            "accountId": "Account ID",
+            "region": "AWS region"
+          },
+          "placeholders": {
+            "name": "DeepSeek",
+            "baseUrl": "https://api.deepseek.com/v1",
+            "accountId": "a1b2c3d4e5f6",
+            "region": "us-east-1",
+            "savedKey": "Leave empty to keep the key ending …{{last4}}"
+          },
+          "getKey": "Get an API key",
+          "back": "Back",
+          "cancel": "Cancel",
+          "save": "Save",
+          "errors": {
+            "nameRequired": "Enter a name.",
+            "apiKeyRequired": "Enter the API key.",
+            "accountIdRequired": "Enter the Account ID.",
+            "regionRequired": "Enter the AWS region.",
+            "url": "Enter an address starting with https:// or http://.",
+            "tooLong": "Names are up to 60 characters.",
+            "failed": "Couldn't save it. Try again in a few minutes."
+          }
+        },
+        "panel": {
+          "title": "Your keys stay private",
+          "description": "Ecbot keeps your keys encrypted on your server and sends them nowhere else.",
+          "rows": {
+            "encrypted": {
+              "title": "Encrypted in the database",
+              "description": "Once saved, only the last 4 characters show. Nobody can read it back, you included."
+            },
+            "anyProvider": {
+              "title": "Any provider works",
+              "description": "The big providers are built in. For another service that follows the OpenAI standard, enter its API address."
+            },
+            "later": {
+              "title": "Change or add later",
+              "description": "Add or remove providers and pick a model for each job in Settings › This server › AI."
+            }
+          }
+        }
       }
     }
   },

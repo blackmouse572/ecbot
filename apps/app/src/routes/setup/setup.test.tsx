@@ -41,6 +41,7 @@ const renderPage = () =>
         <Route path="/setup" element={<SetupPage />} />
         <Route path="/login" element={<p>login page</p>} />
         <Route path="/" element={<p>home page</p>} />
+        <Route path="/setup/ai" element={<p>ai step</p>} />
       </Routes>
     </MemoryRouter>,
   );
@@ -88,6 +89,19 @@ describe("SetupPage", () => {
       }),
     );
     expect(setAuth).toHaveBeenCalledWith("token-1");
+    // Step 2: connect the AI.
+    expect(await screen.findByText("ai step")).toBeInTheDocument();
+  });
+
+  it("says in words what is missing, not the schema's code", async () => {
+    renderPage();
+
+    fill("Email", "lan");
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+
+    expect(await screen.findByText("Nhập họ và tên.")).toBeInTheDocument();
+    expect(screen.getByText("Nhập email hợp lệ.")).toBeInTheDocument();
+    expect(screen.queryByText("required")).not.toBeInTheDocument();
   });
 
   it("refuses a weak password before calling the server", async () => {
