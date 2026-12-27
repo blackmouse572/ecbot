@@ -394,7 +394,8 @@
         "required": "Nhập họ và tên.",
         "invalidEmail": "Nhập email hợp lệ.",
         "weak": "Mật khẩu cần ít nhất 8 ký tự, gồm chữ số, chữ thường và chữ hoa.",
-        "failed": "Chưa tạo được tài khoản. Thử lại sau ít phút."
+        "failed": "Chưa tạo được tài khoản. Thử lại sau ít phút.",
+        "tooLong": "Họ và tên tối đa 100 ký tự."
       },
       "panel": {
         "title": "Mọi thứ ngay trên trang này",

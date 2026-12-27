@@ -55,8 +55,18 @@ export const useInstanceSetup = () => {
     mutationFn: async (body: InstanceSetupRequestDto) => {
       await instancePublicControllerSetupV1({ body, throwOnError: true });
     },
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: instanceQueryKeys.all }),
+    // Set at once: a refetch could fail or land after the next navigation,
+    // and a stale setupRequired sends sign-in straight back to /setup.
+    onSuccess: (_data, { signUpOpen }) => {
+      queryClient.setQueryData<InstanceResponseDto>(
+        instanceQueryKeys.detail("public"),
+        (old) => ({
+          ...(old ?? INSTANCE_FALLBACK),
+          setupRequired: false,
+          signUpOpen,
+        }),
+      );
+    },
   });
 };
 

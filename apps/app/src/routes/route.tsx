@@ -827,14 +827,19 @@ function getRouteMaps(): RouteObject[] {
                   ErrorBoundary: ErrorBoundary,
                   lazy: () => import("./settings/client-credentials"),
                 },
-                {
-                  path: ROUTES.ServerAccess,
-                  handle: {
-                    breadcrumb: () => t("settings.server.access.title"),
-                  },
-                  ErrorBoundary: ErrorBoundary,
-                  lazy: () => import("./settings/server-access"),
-                },
+                // Self-hosted only: hosted Ecbot runs these from its admin app.
+                ...(import.meta.env.VITE_ECCHO_EDITION === "enterprise"
+                  ? []
+                  : [
+                      {
+                        path: ROUTES.ServerAccess,
+                        handle: {
+                          breadcrumb: () => t("settings.server.access.title"),
+                        },
+                        ErrorBoundary: ErrorBoundary,
+                        lazy: () => import("./settings/server-access"),
+                      },
+                    ]),
                 ...enterpriseSettingsRoutes(),
               ],
             },
