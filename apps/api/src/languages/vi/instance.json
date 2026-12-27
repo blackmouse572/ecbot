@@ -7,6 +7,7 @@
     },
     "error": {
         "setupDone": "Máy chủ này đã được cài đặt. Hãy đăng nhập.",
-        "signUpClosed": "Chỉ người được mời mới tạo được tài khoản trên máy chủ này. Hãy nhờ quản trị viên mời bạn."
+        "signUpClosed": "Chỉ người được mời mới tạo được tài khoản trên máy chủ này. Hãy nhờ quản trị viên mời bạn.",
+        "selfHostedOnly": "Cài đặt này chỉ có trên máy chủ tự cài đặt."
     }
 }

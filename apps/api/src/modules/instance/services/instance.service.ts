@@ -1,4 +1,8 @@
-import { ForbiddenException, Injectable } from '@nestjs/common';
+import {
+    ForbiddenException,
+    Injectable,
+    NotFoundException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { isEnterpriseEdition } from 'src/app/enterprise.loader';
 import { ENUM_ACTIVITY_ACTION } from 'src/modules/activity/enums/activity.enum';
@@ -41,6 +45,8 @@ export class InstanceService {
     }
 
     async getAdmin(): Promise<InstanceAdminResponseDto> {
+        this.assertSelfHosted();
+
         return {
             signUpOpen: await this.isSignUpOpen(),
             storageEnabled: this.isConfigured(
@@ -60,8 +66,12 @@ export class InstanceService {
         return (await this.userService.getTotal()) === 0;
     }
 
-    /** No saved row means open, so hosted Ecbot keeps public sign-up. */
+    /** Always open on hosted Ecbot; on a self-hosted server no row means open. */
     async isSignUpOpen(): Promise<boolean> {
+        if (isEnterpriseEdition()) {
+            return true;
+        }
+
         const row = await this.systemSettingRepository.findByKey(
             INSTANCE_SIGN_UP_OPEN_KEY
         );
@@ -69,8 +79,16 @@ export class InstanceService {
         return row?.value !== false;
     }
 
-    /** Closed sign-up still lets invited people create their account. */
+    /**
+     * Until the first account exists only /setup may create one, so nobody
+     * can take the server before its owner. After that, closed sign-up still
+     * lets invited people create their account.
+     */
     async assertSignUpAllowed(email: string): Promise<void> {
+        if (await this.isSetupRequired()) {
+            throw this.signUpClosed();
+        }
+
         if (await this.isSignUpOpen()) {
             return;
         }
@@ -78,10 +96,7 @@ export class InstanceService {
         const invitations =
             await this.invitationService.findPendingForEmail(email);
         if (invitations.length === 0) {
-            throw new ForbiddenException({
-                statusCode: ENUM_INSTANCE_STATUS_CODE_ERROR.SIGN_UP_CLOSED,
-                message: 'instance.error.signUpClosed',
-            });
+            throw this.signUpClosed();
         }
     }
 
@@ -89,6 +104,8 @@ export class InstanceService {
         open: boolean,
         user: UserEntity
     ): Promise<InstanceAdminResponseDto> {
+        this.assertSelfHosted();
+
         const from = await this.isSignUpOpen();
         const existing = await this.systemSettingRepository.findByKey(
             INSTANCE_SIGN_UP_OPEN_KEY
@@ -115,6 +132,23 @@ export class InstanceService {
         });
 
         return this.getAdmin();
+    }
+
+    /** Hosted Ecbot runs these settings from its own admin app. */
+    private assertSelfHosted(): void {
+        if (isEnterpriseEdition()) {
+            throw new NotFoundException({
+                statusCode: ENUM_INSTANCE_STATUS_CODE_ERROR.SELF_HOSTED_ONLY,
+                message: 'instance.error.selfHostedOnly',
+            });
+        }
+    }
+
+    private signUpClosed(): ForbiddenException {
+        return new ForbiddenException({
+            statusCode: ENUM_INSTANCE_STATUS_CODE_ERROR.SIGN_UP_CLOSED,
+            message: 'instance.error.signUpClosed',
+        });
     }
 
     private isConfigured(path: string): boolean {
