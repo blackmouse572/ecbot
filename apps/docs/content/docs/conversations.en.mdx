@@ -1,0 +1,127 @@
+---
+title: Conversations
+description: Read every chat in one place, sort by what needs you or by channel, reply to customers, confirm orders and see when the agent hands a chat to your team.
+faq:
+  - q: Does the agent keep replying after a handoff?
+    a: No. The agent stops replying in that conversation and your team gets a notification with a brief. Reply from the conversation, then choose Resolve when you are done and want the agent to continue.
+  - q: How do I take over a chat myself?
+    a: Choose Pause bot in the conversation header. The agent stays quiet until a staff member chooses Resolve or switches the bot back on.
+  - q: Why does the list open with filters I didn't pick?
+    a: Conversations remembers your last filters in each workspace. Pick All conversations, All channels and All agents to see everything again.
+  - q: Why can't I react to an old message?
+    a: Meta lets a shop react to a Messenger or Instagram message only within 24 hours of the customer's last message, so the reaction buttons turn off after that.
+---
+
+**Conversations** holds every chat your customers start on your connected channels. You read what the agent replied, step in when it hands a chat to you, confirm the orders it logged and teach it the answers it was missing, all from one screen.
+
+<Screenshot
+  name="conversations"
+  alt="Conversations with quick filters, the conversation list, a chat with a brief for staff and the customer column"
+>
+  <Mark id="quick">
+    **Quick filters** by job, then every channel and agent, each with its
+    waiting count.
+  </Mark>
+  <Mark id="brief">
+    **Brief for staff**: what the customer needs, without reading the whole
+    chat.
+  </Mark>
+  <Mark id="teach">
+    **Teach the bot** answers a question the agent couldn't.
+  </Mark>
+  <Mark id="resolve">**Resolve** hands the chat back to the agent.</Mark>
+  <Mark id="order">An order the agent logged, ready to confirm.</Mark>
+</Screenshot>
+
+## Find a conversation
+
+On a computer the main menu folds to icons, so a column of filters fits beside the list:
+
+- **Quick filters**: **All conversations**, **Waiting for you** (handed to your team), **Orders to confirm** (the customer has an order waiting), **Missing knowledge** (the chat has a question the agent couldn't answer) and **Resolved**.
+- **Channels**: **All channels**, then each connected channel.
+- **Agents**: **All agents**, then each agent, when you have two or more.
+- **Follow-ups** at the bottom opens the [follow-ups](/docs/agents/followups) the agents have scheduled.
+
+Each item shows how many customers are waiting there. You pick one item at a time; tap it again to clear it. The list header names your pick and counts it. Use the search box for a name or message, and the filter button for **Status**, **Customer tag** or **Stage**.
+
+Conversations remembers your filters in each workspace and restores them next time. Opening a chat, or going back on a phone, keeps them too. The filter column and the customer column slide open and shut, and the menu button at the top opens the full main menu again.
+
+On a phone the same picks show as chips above the list, with **Pick a channel** for the channel list. Opening a chat hides the bottom tabs so the reply box fits.
+
+Each row shows the customer, the channel and agent, the time of the last message and the unread count. A chat waiting for your team shows **Needs you** and why it was handed over, for example **Customer asked for staff** or **Bot could not answer**.
+
+## Conversation statuses [#conversation-statuses]
+
+Each conversation shows one status in its header. Hover it in the app to see what it means.
+
+| Status              | Meaning                                                                                                                                |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **Bot active**      | The agent is replying to the customer.                                                                                                 |
+| **Needs you**       | The agent handed the chat to your staff and stopped replying. Someone on your team should answer.                                      |
+| **You're handling** | A staff member paused the agent and is replying. The agent stays quiet until it is switched back on.                                   |
+| **Resolved**        | Staff handled what was handed over. The agent answers again and does not hand the same matter over again. You can still send messages. |
+
+<ConversationStatusDiagram />
+
+How a conversation moves between them:
+
+- **Bot active** becomes **Needs you** when the agent hands over (see below).
+- **Bot active** becomes **You're handling** when a staff member chooses **Pause bot**.
+- **Needs you** or **You're handling** becomes **Resolved** when a staff member chooses **Resolve**.
+- **Resolved** becomes **Bot active** again when the customer sends a new message.
+- A new request that needs staff, such as an order change, hands over again even after **Resolved**.
+- Resolving also removes the customer's handoff tags (Needs staff, New order, New booking, Complaint, Angry, and any of your own tags set to trigger a handoff), unless another of their conversations is still waiting for staff. The tag history keeps them. Other tags stay.
+
+## When the agent hands over [#handoff]
+
+The agent hands a conversation to your staff when:
+
+- the customer asks for a person, using words such as "staff", "nhân viên" or "tư vấn viên", or the keywords you add in the agent's **Handoff and follow-ups** settings;
+- the agent fails to reply several times in a row (3 by default);
+- the customer gets a tag that triggers a handoff, see [Customer tags](/docs/customers/tags);
+- a guardrail blocks a message and the agent is set to escalate blocked messages;
+- the agent tells the customer it passed them to staff when it did not. Ecbot checks each reply after it is sent and turns that promise into a real handoff, with the reason **Bot promised staff help**.
+
+Ecbot also checks the other things the agent says it did, such as holding a table or booking a slot. If no tool really did it, the agent sends the customer a correction right away.
+
+On handoff the agent tells the customer when staff will reply, from the agent's opening hours: today while you are open, or from your next opening time while you are closed (for example "from 10:00 tomorrow morning"). If the agent has no opening hours, it promises no time. Then the agent stops replying in that conversation, the chat moves to **Waiting for you**, and your team gets a notification. Ecbot asks you once to allow notifications in your browser or installed app; you can change it later in [Preferences](/docs/account/preferences).
+
+## Brief for staff [#handover-brief]
+
+When a conversation is handed to staff, AI writes a **Brief for staff** card in the conversation, right after the last message before the handoff, so you don't have to read the whole chat:
+
+- **The customer needs**: what the customer wants.
+- **Already given**: details the customer shared, such as name, phone, date and time.
+- **The bot promised**: what the agent promised the customer.
+- **Not answered yet**: the customer's questions nobody answered, numbered.
+
+The header shows when and why the chat was handed over, and the footer when the brief was last updated. The brief is rewritten each time the customer writes again while waiting, and it goes away when you choose **Resolve**. Under the customer's newest message, an orange **Not answered** line shows how many messages are waiting and for how long. The handoff email includes the brief too.
+
+## Teach the bot [#teach-the-bot]
+
+When the chat has a question the agent couldn't answer, a **The bot couldn't answer** card sits under the messages with the question. Choose **Teach the bot** to answer it. The answer goes into the agent's knowledge and the form closes back to this chat. See [Add knowledge](/docs/needs-attention). The card shows only to people who can edit the knowledge base.
+
+## Reply and hand back
+
+Type in the reply box at the bottom (**Reply as operator**) and press send. Your message goes out on the customer's channel under your shop's name. You can react to a customer's message with an emoji; on Messenger and Instagram that works only within 24 hours of their last message.
+
+- **Pause bot** (while the agent is replying): take the chat over yourself. You can add a reason.
+- **Resolve** (while the chat needs you or you're handling it): you're done, and the agent continues. It does not hand over again what your team already handled.
+
+While the bot is off, the header offers only **Resolve**: the agent treats the matter as closed and only replies when the customer writes again. This is on purpose. Your team may have settled things outside the chat (a call, another app), so the agent doesn't go back and answer old messages. If the bot is switched back on without resolving, for example through the [Ecbot MCP Server](/docs/dev/mcp) or the REST API, and the customer still has messages nobody answered, the agent answers them right away. It skips messages older than 24 hours, because most chat apps don't let a shop reply after that.
+
+### Delivered and Seen
+
+Under the newest message you or the agent sent, the conversation shows **Sent**, **Delivered** (it reached the customer's device) or **Seen** (the customer read it). Messenger, Instagram, WhatsApp and Zalo report this. Telegram, Threads, the REST API and the website widget don't, so they show **Sent** only.
+
+## The customer column
+
+The column on the right shows who you're talking to:
+
+- **Orders to confirm** comes first when the customer has an order waiting: the code, how it was taken (for example **Bot took order**), the items and the total. Choose **Close order** to confirm it, **Edit** to fix it, or **Cancel order** from the ⋯ menu. See [Orders](/docs/marketing/orders).
+- **Details**: name, phone, email, language and notes.
+- **Remembered**, contact points, tags, the customer's stage and follow-ups.
+
+The open button at the top of the column opens the full customer page. See [Customers](/docs/customers) for profiles, Remembered facts and merging duplicates.
+
+To see how a support agent knows when to [hand the chat to your team](/en/solutions/customer-support), read the customer support page.
