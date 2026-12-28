@@ -12,6 +12,7 @@ import {
     RAG_INGEST_URL_HTTP_TIMEOUT_MS,
     KNOWLEDGE_URL_MAX_PAGES,
     ENUM_KNOWLEDGE_FAILURE_KIND,
+    KNOWLEDGE_LINK_STORAGE_FULL_ERROR,
 } from '@app/modules/knowledge-base/constants/knowledge-ingest.constant';
 import { ENUM_KNOWLEDGE_BASE_ITEM_TYPE } from '@app/modules/knowledge-base/enums/knowledge-base-item-type.enum';
 import { ENUM_KNOWLEDGE_BASE_ITEM_STATUS } from '@app/modules/knowledge-base/enums/knowledge-base-item-status.enum';
@@ -453,6 +454,7 @@ describe('KnowledgeIngestTaskService', () => {
             content: 'https://docs.google.com/spreadsheets/d/abc/edit',
             title: 'Bảng giá',
             metadata: { link, contentHash: 'h1', chunkCount: 4, ...metadata },
+            knowledgeBase: { id: 'kb-1', workspace: { id: 'ws-1' } },
         });
         const update = (retryCount = 0) =>
             service.handle(
@@ -566,6 +568,53 @@ describe('KnowledgeIngestTaskService', () => {
                 expect.objectContaining({ linkFailures: 3, linkPaused: true })
             );
             expect(notifyFailed).not.toHaveBeenCalled();
+        });
+
+        it('keeps the copy the agent has when storage is already full', async () => {
+            findOneById.mockResolvedValue(linkItem());
+            isOverLimit.mockResolvedValue(true);
+
+            await update();
+
+            expect(httpPost).not.toHaveBeenCalled();
+            expect(httpDelete).not.toHaveBeenCalled();
+            const [, payload] = updateStatus.mock.calls[0];
+            expect(payload.status).toBe(
+                ENUM_KNOWLEDGE_BASE_ITEM_STATUS.COMPLETED
+            );
+            expect(payload.metadata).toEqual(
+                expect.objectContaining({
+                    contentHash: 'h1',
+                    linkFailures: 1,
+                    linkError: KNOWLEDGE_LINK_STORAGE_FULL_ERROR,
+                })
+            );
+        });
+
+        it('keeps a new copy that went over storage, and says so', async () => {
+            findOneById.mockResolvedValue(linkItem());
+            isOverLimit
+                .mockResolvedValueOnce(false)
+                .mockResolvedValueOnce(true);
+            httpPost.mockReturnValue(
+                of({
+                    data: {
+                        data: { chunk_count: 9, link, content_hash: 'h2' },
+                    },
+                })
+            );
+
+            await update();
+
+            expect(httpDelete).not.toHaveBeenCalled();
+            const last = updateStatus.mock.calls.at(-1)[1];
+            expect(last.status).toBe(ENUM_KNOWLEDGE_BASE_ITEM_STATUS.COMPLETED);
+            expect(last.metadata).toEqual(
+                expect.objectContaining({
+                    contentHash: 'h2',
+                    linkError: KNOWLEDGE_LINK_STORAGE_FULL_ERROR,
+                })
+            );
         });
 
         it('retries a passing outage before counting it', async () => {

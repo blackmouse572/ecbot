@@ -66,13 +66,28 @@ describe('KnowledgeLinkUpdateService', () => {
             status: ENUM_KNOWLEDGE_BASE_ITEM_STATUS.COMPLETED,
             metadata: { link: { provider: 'google_sheets' }, linkFailures: 3 },
         });
-        expect(enqueueLinkUpdate).toHaveBeenCalledWith('item-1');
+        expect(enqueueLinkUpdate).toHaveBeenCalledWith(
+            'item-1',
+            expect.stringMatching(/^kb-link-update-item-1-\d{12}$/)
+        );
+    });
+
+    it('queues one update for a double tap', async () => {
+        jest.useFakeTimers().setSystemTime(new Date('2026-12-28T08:30:10Z'));
+        await service.request(sharedFile());
+        jest.setSystemTime(new Date('2026-12-28T08:30:40Z'));
+        await service.request(sharedFile());
+        jest.useRealTimers();
+
+        const [first, second] = enqueueLinkUpdate.mock.calls.map(c => c[1]);
+        expect(first).toBe('kb-link-update-item-1-202612280830');
+        expect(second).toBe(first);
     });
 
     it('just queues a file whose updates are running', async () => {
         await service.request(sharedFile());
 
         expect(updateStatus).not.toHaveBeenCalled();
-        expect(enqueueLinkUpdate).toHaveBeenCalledWith('item-1');
+        expect(enqueueLinkUpdate).toHaveBeenCalledTimes(1);
     });
 });

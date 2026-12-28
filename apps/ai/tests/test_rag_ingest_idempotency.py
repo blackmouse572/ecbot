@@ -58,13 +58,15 @@ async def test_delete_by_knowledge_item_removes_only_that_item(pg_store_factory)
 
 
 @pytest.mark.asyncio
-async def test_delete_by_knowledge_item_can_keep_the_new_copy(pg_store_factory):
+async def test_an_update_deletes_exactly_the_documents_it_listed(pg_store_factory):
     store: PgVectorStore = pg_store_factory()
-    await _seed_document(store, knowledge_item_id="item-A", chatbot_ids=["c1"])
+    old_id = await _seed_document(store, knowledge_item_id="item-A", chatbot_ids=["c1"])
+    listed = await store.document_ids_for_item("item-A")
     new_id = await _seed_document(store, knowledge_item_id="item-A", chatbot_ids=["c1"])
 
-    removed = await store.delete_by_knowledge_item("item-A", keep_document_id=new_id)
+    removed = await store.delete_documents(listed)
 
+    assert listed == [old_id]
     assert removed == 1
     remaining = await store.list_documents(limit=10)
     assert [str(d["id"]) for d in remaining] == [str(new_id)]

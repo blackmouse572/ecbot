@@ -55,6 +55,13 @@ export const RAG_INGEST_STORAGE_FULL_ERROR =
     "This website has more text than your plan's knowledge storage has room for. Delete some knowledge or upgrade your plan, then process it again.";
 
 /**
+ * Stored on a shared file whose update the plan's knowledge storage has no
+ * room for; the agent keeps the copy it has. apps/app matches this string.
+ */
+export const KNOWLEDGE_LINK_STORAGE_FULL_ERROR =
+    "This file has more text than your plan's knowledge storage has room for. Delete some knowledge or upgrade your plan, then update it again.";
+
+/**
  * Pages one website item may read: the owner picks up to this many, and
  * apps/ai follows same-site links until it has them.
  */

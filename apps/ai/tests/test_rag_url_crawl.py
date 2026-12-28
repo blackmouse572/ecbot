@@ -16,6 +16,13 @@ class _Store:
     async def delete_by_knowledge_item(self, _id, **_kwargs):
         return None
 
+    async def document_ids_for_item(self, _id):
+        return ["old-doc"]
+
+    async def delete_documents(self, ids):
+        self.deleted = [*getattr(self, "deleted", []), *ids]
+        return len(ids)
+
     async def mark_failed(self, **_kwargs):
         return None
 
@@ -206,11 +213,11 @@ async def test_an_unchanged_google_file_keeps_its_copy(monkeypatch, service):
             documents=[Document(page_content=text, metadata={})],
         )
 
-    async def no_delete(_id):
+    async def no_delete(*_a, **_k):
         pytest.fail("an unchanged file must keep its indexed copy")
 
     monkeypatch.setattr("eccho_ai.modules.rag.services.read_link", read_link)
-    monkeypatch.setattr(service.store, "delete_by_knowledge_item", no_delete)
+    monkeypatch.setattr(service.store, "delete_documents", no_delete)
     monkeypatch.setattr(service, "_embed_documents", lambda _t: pytest.fail("nothing to embed"))
 
     result = await service.ingest_url(
@@ -238,12 +245,8 @@ async def test_a_failed_update_keeps_the_old_copy(monkeypatch, service):
     async def embedding_down(_texts):
         raise RuntimeError("embedding provider down")
 
-    async def no_delete(*_a, **_k):
-        pytest.fail("the old copy must stay until the new one is indexed")
-
     monkeypatch.setattr("eccho_ai.modules.rag.services.read_link", read_link)
     monkeypatch.setattr(service, "_embed_documents", embedding_down)
-    monkeypatch.setattr(service.store, "delete_by_knowledge_item", no_delete)
 
     with pytest.raises(RuntimeError):
         await service.ingest_url(
@@ -251,3 +254,30 @@ async def test_a_failed_update_keeps_the_old_copy(monkeypatch, service):
             knowledge_item_id="item-1",
             previous_hash="old",
         )
+
+    # Only the half-made new copy goes, never the old one.
+    assert "old-doc" not in service.store.deleted
+    assert len(service.store.deleted) == 1
+
+
+async def test_an_update_drops_only_the_copies_it_saw_before(monkeypatch, service):
+    from langchain_core.documents import Document
+
+    from eccho_ai.modules.rag.links import LinkContent
+
+    async def read_link(url, *, chunk_size):
+        return LinkContent(
+            provider="google_sheets", title="Bảng giá", text="Tên: Áo thun",
+            documents=[Document(page_content="Tên: Áo thun", metadata={})],
+        )
+
+    monkeypatch.setattr("eccho_ai.modules.rag.services.read_link", read_link)
+
+    result = await service.ingest_url(
+        url="https://docs.google.com/spreadsheets/d/1Kq8vR2mXo7d/edit",
+        knowledge_item_id="item-1",
+        previous_hash="old",
+    )
+
+    assert service.store.deleted == ["old-doc"]
+    assert result.document_id not in service.store.deleted

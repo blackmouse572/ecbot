@@ -237,30 +237,41 @@ class PgVectorStore:
                 error_message,
             )
 
-    async def delete_by_knowledge_item(
-        self, knowledge_item_id: str, *, keep_document_id: UUID | None = None
-    ) -> int:
+    async def delete_by_knowledge_item(self, knowledge_item_id: str) -> int:
         """Delete all documents whose metadata.knowledge_item_id matches.
 
-        `keep_document_id` spares the copy just indexed, so an update can
-        index the new copy before it drops the old one.
         Chunks are removed via ON DELETE CASCADE.
         Returns the number of document rows deleted.
         """
         pool = await get_pool()
         async with pool.acquire() as conn:
-            if keep_document_id is None:
-                result = await conn.execute(
-                    "DELETE FROM rag.rag_documents WHERE metadata->>'knowledge_item_id' = $1",
-                    knowledge_item_id,
-                )
-            else:
-                result = await conn.execute(
-                    "DELETE FROM rag.rag_documents WHERE metadata->>'knowledge_item_id' = $1 AND id <> $2",
-                    knowledge_item_id,
-                    keep_document_id,
-                )
+            result = await conn.execute(
+                "DELETE FROM rag.rag_documents WHERE metadata->>'knowledge_item_id' = $1",
+                knowledge_item_id,
+            )
             # asyncpg returns e.g. "DELETE 1"
+            return int(result.split()[-1]) if result else 0
+
+    async def document_ids_for_item(self, knowledge_item_id: str) -> list[UUID]:
+        """Ids of the documents an item has now, so an update can drop exactly these."""
+        pool = await get_pool()
+        async with pool.acquire() as conn:
+            rows = await conn.fetch(
+                "SELECT id FROM rag.rag_documents WHERE metadata->>'knowledge_item_id' = $1",
+                knowledge_item_id,
+            )
+        return [row["id"] for row in rows]
+
+    async def delete_documents(self, document_ids: list[UUID]) -> int:
+        """Delete these documents (chunks cascade). Returns the rows deleted."""
+        if not document_ids:
+            return 0
+        pool = await get_pool()
+        async with pool.acquire() as conn:
+            result = await conn.execute(
+                "DELETE FROM rag.rag_documents WHERE id = ANY($1::uuid[])",
+                document_ids,
+            )
             return int(result.split()[-1]) if result else 0
 
     async def update_chatbot_links(self, knowledge_item_id: str, chatbot_ids: list[str]) -> int:

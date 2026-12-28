@@ -307,18 +307,26 @@ class RAGIngestService:
             "title": title or link.title,
         }
         # Index the new copy first and drop the old one after, so a failed
-        # update leaves the agent the last good copy.
-        chunk_count, usage = await self._ingest_document(
-            document_id=document_id,
-            document=link.documents,
-            source_filename=source_filename,
-            stored_path=str(stored_path),
-            mime_type="text/plain",
-            chunk_size=chunk_size,
-            chunk_overlap=chunk_overlap,
-            metadata=merged_metadata,
-        )
-        await self.store.delete_by_knowledge_item(knowledge_item_id, keep_document_id=document_id)
+        # update leaves the agent the last good copy. Only the copies seen
+        # before indexing are dropped: an update running at the same time
+        # never deletes the other's new copy.
+        previous_ids = await self.store.document_ids_for_item(knowledge_item_id)
+        try:
+            chunk_count, usage = await self._ingest_document(
+                document_id=document_id,
+                document=link.documents,
+                source_filename=source_filename,
+                stored_path=str(stored_path),
+                mime_type="text/plain",
+                chunk_size=chunk_size,
+                chunk_overlap=chunk_overlap,
+                metadata=merged_metadata,
+            )
+        except Exception:
+            # A half-made copy must not count toward the workspace's storage.
+            await self.store.delete_documents([document_id])
+            raise
+        await self.store.delete_documents(previous_ids)
         return RAGIngestResponse(
             document_id=document_id,
             filename=source_filename,

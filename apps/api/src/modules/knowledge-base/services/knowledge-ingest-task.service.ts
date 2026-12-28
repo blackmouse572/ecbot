@@ -31,6 +31,7 @@ import {
     KNOWLEDGE_CRAWL_TOKENS_PER_PAGE,
     KNOWLEDGE_URL_MAX_PAGES,
     KNOWLEDGE_LINK_MAX_FAILURES,
+    KNOWLEDGE_LINK_STORAGE_FULL_ERROR,
 } from '../constants/knowledge-ingest.constant';
 import { KnowledgeIngestTaskDto } from '../dtos/knowledge-ingest.task.dto';
 import { isSharedFileUrl } from '../utils/shared-file-url.util';
@@ -414,6 +415,15 @@ export class KnowledgeIngestTaskService {
             if (budget && !budget.allowed) {
                 throw new PermanentIngestError(RAG_INGEST_NO_TOKENS_ERROR);
             }
+            // No room left: keep the copy the agent has rather than replace it.
+            if (
+                workspaceId &&
+                (await this.storageQuota.isOverLimit(workspaceId))
+            ) {
+                throw new PermanentIngestError(
+                    KNOWLEDGE_LINK_STORAGE_FULL_ERROR
+                );
+            }
             data = await this.ingestUrl(
                 item,
                 await this.chatbotIdsFor(knowledgeItemId),
@@ -451,25 +461,28 @@ export class KnowledgeIngestTaskService {
                 model: data?.embedding_model,
             });
         }
-        if (workspaceId && (await this.storageQuota.isOverLimit(workspaceId))) {
-            await this.deleteIndexed(knowledgeItemId);
-            await this.markFailed(
-                knowledgeItemId,
-                RAG_INGEST_STORAGE_FULL_ERROR
-            );
-            return;
-        }
+        const state = {
+            ...metadata,
+            chunkCount: data?.chunk_count ?? 0,
+            pageTitle: data?.page_title,
+            preview: data?.preview,
+            ...linkState(data),
+        };
         await this.knowledgeItemService.updateStatus(knowledgeItemId, {
             status: ENUM_KNOWLEDGE_BASE_ITEM_STATUS.COMPLETED,
             processedAt: new Date(),
-            metadata: {
-                ...metadata,
-                chunkCount: data?.chunk_count ?? 0,
-                pageTitle: data?.page_title,
-                preview: data?.preview,
-                ...linkState(data),
-            },
+            metadata: state,
         });
+        // The file grew past the plan's storage: the agent keeps this copy,
+        // and the owner is told before the next update tries again.
+        if (workspaceId && (await this.storageQuota.isOverLimit(workspaceId))) {
+            await this.recordLinkFailure(
+                knowledgeItemId,
+                state,
+                KNOWLEDGE_LINK_STORAGE_FULL_ERROR
+            );
+            return;
+        }
         this.logger.log(
             `link update done item=${knowledgeItemId} chunks=${data?.chunk_count ?? 0}`
         );

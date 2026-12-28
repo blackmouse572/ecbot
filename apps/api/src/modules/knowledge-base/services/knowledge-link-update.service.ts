@@ -40,7 +40,13 @@ export class KnowledgeLinkUpdateService {
                 metadata,
             });
         }
-        await this.knowledgeIngestService.enqueueLinkUpdate(item.id);
+        // Named per item and minute: a double tap queues one update, so two
+        // updates of the same file never run side by side.
+        const minute = new Date().toISOString().slice(0, 16).replace(/\D/g, '');
+        await this.knowledgeIngestService.enqueueLinkUpdate(
+            item.id,
+            `kb-link-update-${item.id}-${minute}`
+        );
     }
 
     /** Queues every shared file not read for a week, except paused ones. */
