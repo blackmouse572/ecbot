@@ -22,7 +22,7 @@ Each app in the repository reads its settings from its own `.env` file: `apps/ap
 | `--origin <url>`      | Adds another origin the API accepts, for example a second frontend. Repeatable.                 |
 | `--client-env <path>` | Writes the default API key pair into another frontend's `.env` too.                             |
 
-Filled for you: the JWT signing keys (written to `apps/api/keys`) and key ids, CORS origins, the API key pair shared by the API and the web app, the key pair between the API and the AI service, internal secrets, `SECRET_KEY`, and the Postgres password and storage keys in the root `.env`. The only key it asks for every time is `OPENROUTER_API_KEY`: press Enter to skip it if you will add another AI provider in the app.
+Filled for you: the JWT signing keys (written to `apps/api/keys`) and key ids, CORS origins, the API key pair shared by the API and the web app, the key pair between the API and the AI service, internal secrets, `SECRET_KEY`, and the Postgres password and storage keys in the root `.env`. The only key it asks for every time is `OPENROUTER_API_KEY`: press Enter to skip it if you will add another AI provider in the app. If you skip it, `--check` still reports it as missing and exits with an error.
 
 ## Root (.env)
 
@@ -51,7 +51,6 @@ Read by Docker Compose when you run the server setup (`docker compose --profile 
 | Background jobs | `CLOUD_TASKS_*`                                                                       | Cloud Tasks project, queues, and `CLOUD_TASKS_EMULATOR_HOST` for local runs.                                                                                                                                                                                                  |
 | Marketplace     | `COMPOSIO_*`                                                                          | Marketplace tools.                                                                                                                                                                                                                                                            |
 | Security        | `TURNSTILE_SECRET_KEY`, `OAUTH_TOKEN_ENCRYPT_KEY`, `SECRET_KEY`                       | Bot protection on sign-up, encryption of stored channel tokens, and encryption of the AI provider keys saved in the database. Never change `SECRET_KEY` once keys are saved: they can't be read without it.                                                                   |
-| AI              | `CHAT_MODEL`                                                                          | The reply model for new agents, and the stand-in when an agent's provider is removed. Usually set in the app under **Settings**, **This server**, **AI**.                                                                                                                     |
 
 ## Web app (apps/app/.env)
 
@@ -67,6 +66,7 @@ Read by Docker Compose when you run the server setup (`docker compose --profile 
 | Variable                                                                            | Purpose                                                                                                                                                                               |
 | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL`                                         | An OpenRouter key set by the server. Optional: you can add OpenRouter or any other provider in the app instead. Embeddings (knowledge search by meaning) still go through OpenRouter. |
+| `CHAT_MODEL`                                                                        | The reply model for new agents, and the stand-in when an agent's provider is removed. Usually set in the app under **Settings**, **This server**, **AI**.                             |
 | `POSTGRES_URL`, `RAG_POSTGRES_URL`                                                  | Database and vector store for the knowledge base.                                                                                                                                     |
 | `API_BASE_URL`, `AI_SERVICE_API_KEY`, `AI_SERVICE_API_SECRET`, `API_INTERNAL_TOKEN` | Calls back to the API. Must match the API's values.                                                                                                                                   |
 | `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS`, `CHUNK_SIZE`, `CHUNK_OVERLAP`            | How documents are split and embedded.                                                                                                                                                 |

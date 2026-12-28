@@ -22,7 +22,7 @@ Mỗi ứng dụng trong repo đọc cấu hình từ tệp `.env` riêng: `apps
 | `--origin <url>`      | Thêm một origin khác mà API chấp nhận, ví dụ một frontend thứ hai. Dùng được nhiều lần. |
 | `--client-env <path>` | Ghi cặp khóa API mặc định vào tệp `.env` của một frontend khác.                         |
 
-Được điền sẵn: khóa ký JWT (ghi vào `apps/api/keys`) và mã khóa, các CORS origin, cặp khóa API dùng chung giữa API và ứng dụng web, cặp khóa giữa API và dịch vụ AI, các bí mật nội bộ, `SECRET_KEY`, cùng mật khẩu Postgres và khóa kho lưu tệp trong `.env` ở thư mục gốc. Khóa duy nhất lệnh hỏi mỗi lần chạy là `OPENROUTER_API_KEY`: bấm Enter để bỏ qua nếu bạn sẽ thêm nhà cung cấp AI khác trong ứng dụng.
+Được điền sẵn: khóa ký JWT (ghi vào `apps/api/keys`) và mã khóa, các CORS origin, cặp khóa API dùng chung giữa API và ứng dụng web, cặp khóa giữa API và dịch vụ AI, các bí mật nội bộ, `SECRET_KEY`, cùng mật khẩu Postgres và khóa kho lưu tệp trong `.env` ở thư mục gốc. Khóa duy nhất lệnh hỏi mỗi lần chạy là `OPENROUTER_API_KEY`: bấm Enter để bỏ qua nếu bạn sẽ thêm nhà cung cấp AI khác trong ứng dụng. Nếu bỏ qua, `--check` vẫn báo thiếu khóa này và thoát với lỗi.
 
 ## Thư mục gốc (.env)
 
@@ -51,7 +51,6 @@ Docker Compose đọc tệp này khi bạn cài trên máy chủ (`docker compos
 | Tác vụ nền        | `CLOUD_TASKS_*`                                                                       | Dự án và hàng đợi Cloud Tasks, cùng `CLOUD_TASKS_EMULATOR_HOST` khi chạy trên máy.                                                                                                                                                                                                    |
 | Kho công cụ       | `COMPOSIO_*`                                                                          | Các công cụ trong kho công cụ.                                                                                                                                                                                                                                                        |
 | Bảo mật           | `TURNSTILE_SECRET_KEY`, `OAUTH_TOKEN_ENCRYPT_KEY`, `SECRET_KEY`                       | Chống bot khi đăng ký, mã hóa token kênh được lưu, và mã hóa khóa của các nhà cung cấp AI lưu trong cơ sở dữ liệu. Đừng đổi `SECRET_KEY` sau khi đã lưu khóa: thiếu nó thì không đọc lại được khóa.                                                                                   |
-| AI                | `CHAT_MODEL`                                                                          | Mô hình trả lời cho agent mới, và mô hình thay thế khi nhà cung cấp của một agent bị xóa. Thường được chọn trong ứng dụng ở **Cài đặt**, **Máy chủ này**, **AI**.                                                                                                                     |
 
 ## Ứng dụng web (apps/app/.env)
 
@@ -67,6 +66,7 @@ Docker Compose đọc tệp này khi bạn cài trên máy chủ (`docker compos
 | Biến                                                                                | Mục đích                                                                                                                                                                               |
 | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL`                                         | Khóa OpenRouter đặt sẵn trên máy chủ. Không bắt buộc: bạn có thể thêm OpenRouter hoặc nhà cung cấp khác trong ứng dụng. Phần nhúng (tìm kiến thức theo nghĩa) vẫn chạy qua OpenRouter. |
+| `CHAT_MODEL`                                                                        | Mô hình trả lời cho agent mới, và mô hình thay thế khi nhà cung cấp của một agent bị xóa. Thường được chọn trong ứng dụng ở **Cài đặt**, **Máy chủ này**, **AI**.                      |
 | `POSTGRES_URL`, `RAG_POSTGRES_URL`                                                  | Cơ sở dữ liệu và kho vector cho cơ sở kiến thức.                                                                                                                                       |
 | `API_BASE_URL`, `AI_SERVICE_API_KEY`, `AI_SERVICE_API_SECRET`, `API_INTERNAL_TOKEN` | Gọi ngược về API. Phải khớp với giá trị bên API.                                                                                                                                       |
 | `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS`, `CHUNK_SIZE`, `CHUNK_OVERLAP`            | Cách chia nhỏ và nhúng tài liệu.                                                                                                                                                       |
