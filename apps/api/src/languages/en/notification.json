@@ -45,7 +45,8 @@
     },
     "tokenCredited": {
         "title": "Tokens added",
-        "message": "{amount} tokens were added to workspace \"{workspaceName}\".",
+        "message": "{amount} tokens were added to workspace \"{workspaceName}\".{note}",
+        "note": " Note from our team: {note}",
         "actionText": "View usage"
     },
     "subscriptionPlanChanged": {

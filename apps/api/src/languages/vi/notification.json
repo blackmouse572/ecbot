@@ -45,7 +45,8 @@
     },
     "tokenCredited": {
         "title": "Đã cộng token",
-        "message": "Không gian làm việc \"{workspaceName}\" vừa được cộng {amount} token.",
+        "message": "Không gian làm việc \"{workspaceName}\" vừa được cộng {amount} token.{note}",
+        "note": " Ghi chú từ đội ngũ của chúng tôi: {note}",
         "actionText": "Xem mức sử dụng"
     },
     "subscriptionPlanChanged": {

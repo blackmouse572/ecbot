@@ -62,6 +62,11 @@ vi.mock("@/hooks/api/notifications", () => ({
   useMarkAllNotificationsAsRead: () => ({ mutate: vi.fn() }),
 }));
 
+// NumberFlow needs a real browser's custom elements.
+vi.mock("@number-flow/react", () => ({
+  default: ({ value }: { value: number }) => <span>{value}</span>,
+}));
+
 import { NotificationMenu } from "./notification-menu";
 
 // jsdom has no layout: set the scroll box, then fire the scroll event.
@@ -179,6 +184,31 @@ describe("NotificationMenu", () => {
     expect(
       screen.getByRole("button", { name: "Notifications, 3 unread" }),
     ).toBeInTheDocument();
+  });
+
+  it("opens a top-up's note in a dialog instead of leaving the page", async () => {
+    api.notifications = [
+      item({
+        id: "credit",
+        title: "Tokens added",
+        message: "5,000,000 tokens were added.",
+        type: "success",
+        metadata: {
+          actionUrl: "/kunmart/settings/usage",
+          data: {
+            kind: "TOKEN_CREDITED",
+            amount: 5_000_000,
+            note: "Bù **2 ngày** lỗi.",
+          },
+        },
+      }),
+    ];
+    open();
+
+    fireEvent.click(await screen.findByText("Tokens added"));
+    const dialog = await screen.findByRole("dialog", { name: "Tokens added" });
+    expect(dialog).toHaveTextContent("Bù 2 ngày lỗi.");
+    expect(screen.getByTestId("location")).toHaveTextContent(/^\/$/);
   });
 
   it("explains the empty state", async () => {
