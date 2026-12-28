@@ -81,6 +81,29 @@ describe("useNewNotificationToast", () => {
     expect(result.current.flashKey).toBe(1);
   });
 
+  it("toasts a token top-up in the reader's language, digits grouped", () => {
+    const { rerender } = setup();
+    act(() =>
+      rerender({
+        notifications: [
+          item({
+            id: "credit",
+            title: "Tokens added",
+            message: "5000000 tokens were added.",
+            metadata: { data: { kind: "TOKEN_CREDITED", amount: 5_000_000 } },
+          }),
+          item({ id: "old" }),
+        ],
+        count: 2,
+      }),
+    );
+
+    expect(toastMock.info).toHaveBeenCalledExactlyOnceWith(
+      "Tokens added",
+      expect.objectContaining({ description: "5,000,000 tokens were added." }),
+    );
+  });
+
   it("keeps a handoff toast on screen until dismissed", () => {
     const { rerender } = setup();
     rerender({

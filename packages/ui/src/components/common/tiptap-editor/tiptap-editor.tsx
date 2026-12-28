@@ -42,7 +42,7 @@ interface TipTapEditorProps {
   placeholder?: string;
   className?: string;
   format?: "html" | "markdown";
-  /** Leave a block out and the editor can't make it, not even by typing "## ". */
+  /** Leave a tool out and the editor can't make it, not even by typing "## " or Ctrl+B. */
   tools?: TipTapEditorTool[];
 }
 
@@ -110,10 +110,14 @@ export function TipTapEditor({
 
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({
-        ...(tools.includes("heading") ? {} : { heading: false }),
-        ...(tools.includes("blockquote") ? {} : { blockquote: false }),
-      }),
+      // Each tool left out is switched off, shortcuts and input rules too.
+      StarterKit.configure(
+        Object.fromEntries(
+          ALL_TOOLS.flatMap((tool) =>
+            tools.includes(tool) ? [] : [[tool, false] as const],
+          ),
+        ),
+      ),
       ...(format === "markdown" ? [Markdown] : []),
       Placeholder.configure({
         placeholder: placeholder || "",

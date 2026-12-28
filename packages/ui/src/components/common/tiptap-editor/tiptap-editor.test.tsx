@@ -25,4 +25,19 @@ describe("TipTapEditor", () => {
     expect(screen.queryByTitle("Quote")).not.toBeInTheDocument();
     expect(screen.getByTitle("Undo")).toBeInTheDocument();
   });
+
+  it("can't make a block or mark it leaves out, not even from Markdown", async () => {
+    const { container } = renderWithProviders(
+      <TipTapEditor
+        value={"- item\n\n**bold** and *slanted*"}
+        onChange={() => {}}
+        tools={["italic"]}
+      />,
+    );
+    await screen.findByTitle("Italic");
+    const editor = container.querySelector(".ProseMirror") as HTMLElement;
+    expect(editor.querySelector("ul")).toBeNull();
+    expect(editor.querySelector("strong")).toBeNull();
+    expect(editor.querySelector("em")).toHaveTextContent("slanted");
+  });
 });
