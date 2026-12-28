@@ -48,7 +48,7 @@ import { AiProviderListResponseDto } from '../dtos/response/ai-provider.list.res
 import { AiProviderModelGroupListResponseDto } from '../dtos/response/ai-provider.model-group-list.response.dto';
 import { AiProviderResponseDto } from '../dtos/response/ai-provider.response.dto';
 import { AiProviderSavedResponseDto } from '../dtos/response/ai-provider.saved.response.dto';
-import { AiProviderTestResponseDto } from '../dtos/response/ai-provider.test.response.dto';
+import { AiProviderTestResponseDto } from '../dtos/response/ai-provider-test.response.dto';
 import { AiProviderFeatureService } from '../services/ai-provider-feature.service';
 import { AiProviderService } from '../services/ai-provider.service';
 
