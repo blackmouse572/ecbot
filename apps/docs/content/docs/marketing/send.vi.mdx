@@ -1,63 +1,27 @@
 ---
-title: Gửi ưu đãi
-description: Gửi ưu đãi cho một dòng Việc nên làm trên Tổng quan tiếp thị. Ecbot chọn khách và soạn sẵn tin, bạn chỉ cần đọc lại rồi gửi.
+title: Gửi tin và chiến dịch
+description: Gửi tin soạn sẵn cho một nhóm khách từ Tổng quan tiếp thị, hoặc tạo chiến dịch với điều kiện và các bước riêng, trong giới hạn an toàn.
 faq:
-  - q: Mọi khách trong dòng đều nhận tin à?
-    a: Chỉ những khách Ecbot được phép nhắn. Ecbot bỏ ra khách đã dừng nhận tin, đang khó chịu, đang tạm ngưng, đang tạm nghỉ hoặc đã có ưu đãi khác trong ngày, và bạn bỏ chọn được thêm bất kỳ ai.
+  - q: Mọi khách trong nhóm đều nhận tin à?
+    a: Chỉ những khách Ecbot được phép nhắn hôm nay. Ecbot bỏ ra khách đã dừng nhận tin, đang khó chịu, đang tạm ngưng, đang tạm nghỉ hoặc đã có ưu đãi khác trong ngày, và bạn bỏ chọn được thêm bất kỳ ai.
   - q: Khách đã hết khung nhắn miễn phí thì sao?
-    a: Ecbot không trả phí để nhắn. Ưu đãi chỉ gửi trong khung nhắn miễn phí của từng kênh, nên khách đó sẽ được bỏ qua.
+    a: Ecbot không trả phí để nhắn. Tin chỉ gửi trong khung nhắn miễn phí của từng kênh, nên khách đó sẽ được bỏ qua.
   - q: Khách dừng nhận ưu đãi bằng cách nào?
-    a: Khách bấm Không nhận nữa dưới tin, hoặc nhắn một từ khoá dừng như "dừng". Ưu đãi sẽ dừng trên mọi kênh.
+    a: Khách bấm Không nhận nữa dưới tin, hoặc nhắn một từ khóa dừng như "dừng". Ưu đãi sẽ dừng trên mọi kênh.
   - q: Tự gửi mỗi ngày khác Chỉ gửi 1 lần thế nào?
-    a: Chỉ gửi 1 lần nhắn cho những khách đang trong dòng, ngay bây giờ. Tự gửi mỗi ngày còn nhắn cho khách mới vào dòng ở những ngày sau.
+    a: Chỉ gửi 1 lần nhắn cho những khách đang trong nhóm, ngay bây giờ. Tự gửi mỗi ngày còn nhắn cho khách mới vào nhóm ở những ngày sau, tới khi bạn tắt ở trang Chiến dịch.
 ---
 
-Mỗi dòng **Việc nên làm tuần này** trên [Tổng quan tiếp thị](/docs/marketing) có một nút gửi. Ecbot chọn khách trong dòng đó, soạn sẵn tin cho họ, bạn đọc lại rồi gửi. Tin được agent gửi đi, trong đúng cuộc trò chuyện của từng khách.
+Có hai cách nhắn khách từ Tiếp thị:
 
-<Screenshot
-  name="marketing-todos"
-  alt="Danh sách Việc nên làm tuần này với nút gửi ở mỗi dòng"
->
-  <Mark id="range">Khoảng ngày cho các biểu đồ bên dưới.</Mark>
-  <Mark id="total">Số khách nên nhắn tuần này, và số khách đã bỏ ra.</Mark>
-  <Mark id="rows">Mỗi nhóm khách nên nhắn một dòng.</Mark>
-  <Mark id="send">
-    Nút gửi. Tên nút cho biết tin dùng để làm gì, ví dụ **Nhắc kèm ưu đãi**.
-  </Mark>
-  <Mark id="settings">
-    **Cài đặt gửi tin**: giờ gửi, giới hạn và từ khoá dừng cho mọi lần gửi.
-  </Mark>
-</Screenshot>
+- **Gửi cho một nhóm**: Tổng quan tiếp thị gợi ý một nhóm, như khách hỏi giá chưa mua. Ecbot chọn khách và soạn tin, bạn đọc lại rồi gửi.
+- **Tạo chiến dịch**: bạn chọn khách bằng điều kiện của mình, viết một hoặc nhiều tin, và đặt các bước, như "chờ 24 giờ, nếu khách chưa trả lời thì gửi tin 2".
 
-| Dòng         | Nút                    |
-| ------------ | ---------------------- |
-| Mới biết     | **Chào khách mới**     |
-| Quan tâm     | **Gửi ưu đãi lần đầu** |
-| Hỏi giá      | **Nhắc kèm ưu đãi**    |
-| Đã mua 1 lần | **Gợi ý món kèm**      |
-| Mua lại      | **Nhắc mua lại**       |
-| Mời quay lại | **Mời quay lại**       |
+Tin được agent gửi đi, trong cuộc trò chuyện khách nhắn gần nhất, và mọi lần gửi đều theo cùng các [giới hạn](#limits-that-protect-your-customers).
 
-## Gửi một ưu đãi
+## Gửi cho một nhóm [#send-to-a-group]
 
-Bấm nút của một dòng. Một khung mở ra với ba bước.
-
-<Screenshot
-  name="marketing-send"
-  alt="Khung gửi tin với Gửi cho ai, Tin nhắn và Cách gửi"
->
-  <Mark id="audience">
-    Bao nhiêu khách nhận tin, theo từng kênh. Bấm một kênh để xem danh sách
-    khách.
-  </Mark>
-  <Mark id="offer">
-    Không bắt buộc. Ecbot viết tin dựa trên ưu đãi của bạn.
-  </Mark>
-  <Mark id="message">
-    Tin Ecbot soạn sẵn. Sửa trực tiếp, hoặc dùng Viết lại, Dài hơn, Ngắn hơn.
-  </Mark>
-  <Mark id="mode">Tự gửi mỗi ngày, hoặc chỉ gửi 1 lần.</Mark>
-</Screenshot>
+Trên [Tổng quan tiếp thị](/docs/marketing), việc đầu tiên thường là một nhóm khách nên nhắn, với một nút như **Nhắc kèm ưu đãi**. Bấm nút, một khung mở ra với ba bước.
 
 <Steps>
 <Step>
@@ -92,10 +56,111 @@ Ecbot soạn sẵn tin ngay khi khung mở ra.
 
 ### Cách gửi
 
-- **Tự gửi mỗi ngày (nên chọn)**: gửi những khách này ngay, rồi mỗi ngày tự gửi cho khách mới vào dòng.
+- **Tự gửi mỗi ngày (nên chọn)**: gửi những khách này ngay, rồi mỗi ngày tự gửi cho khách mới vào nhóm.
 - **Chỉ gửi 1 lần**: chỉ những khách này, ngay bây giờ.
 
-Bấm **Gửi và bật tự gửi** hoặc **Gửi ngay**.
+Bấm **Gửi và bật tự gửi** hoặc **Gửi ngay**. Lần gửi sẽ hiện ở trang [Chiến dịch](#the-campaigns-page).
+
+</Step>
+</Steps>
+
+## Trang Chiến dịch [#the-campaigns-page]
+
+Mở **Tiếp thị › Chiến dịch** ở thanh bên. Mỗi lần gửi và mỗi chiến dịch có một dòng, với nhóm hoặc đối tượng, cách gửi, trạng thái, và bao nhiêu khách đã nhận và trả lời.
+
+<Screenshot
+  name="marketing-campaigns"
+  alt="Trang Chiến dịch với từng lần gửi, cách gửi và kết quả"
+>
+  <Mark id="list">Mỗi lần gửi, với đối tượng, cách gửi và tỷ lệ trả lời.</Mark>
+  <Mark id="status">
+    Tắt hoặc bật lại lần tự gửi mỗi ngày. Kết quả cũ vẫn giữ.
+  </Mark>
+  <Mark id="create">
+    **Tạo chiến dịch** để tạo một chiến dịch với điều kiện riêng.
+  </Mark>
+</Screenshot>
+
+Bấm một chiến dịch để mở:
+
+<Screenshot
+  name="marketing-campaign"
+  alt="Trang một chiến dịch với kết quả, khách trả lời, kênh và khách không gửi được"
+>
+  <Mark id="actions">
+    **Nhân bản** để sao chép, **Sửa tin nhắn** đổi nội dung cho các tin chưa
+    gửi, **Tắt tự gửi** để khách mới không nhận nữa.
+  </Mark>
+  <Mark id="stats">
+    Bao nhiêu khách đã nhận, trả lời, đặt đơn trong 7 ngày, và dừng nhận tin.
+  </Mark>
+  <Mark id="channels">Cùng các kết quả đó, chia theo kênh.</Mark>
+  <Mark id="notsent">Bao nhiêu khách không gửi được tin, và vì sao.</Mark>
+</Screenshot>
+
+**Khách đã trả lời** liệt kê tin đầu tiên của từng khách sau ưu đãi, và khách đã đặt đơn, đã dừng nhận, đang chờ nhân viên hay đang nói với bot. Bấm một khách để mở hội thoại.
+
+## Tạo chiến dịch
+
+Dùng chiến dịch khi các nhóm gợi ý không vừa ý, ví dụ để nhắn mọi khách đã mua kem chống nắng hơn 60 ngày trước. Mở menu **⋯** trên thẻ việc cần làm của Tổng quan tiếp thị, hoặc trang Chiến dịch, rồi chọn **Tạo chiến dịch**.
+
+<Steps>
+<Step>
+
+### Gửi cho ai
+
+Bắt đầu từ một mẫu (**Hỏi giá chưa mua**, **Đã mua 1 lần, chưa quay lại**, **Tất cả khách đã mua**, **Lâu không nhắn**) hoặc một tệp khách đã lưu, rồi đổi điều kiện. Khách cần khớp **Tất cả** hoặc **Bất kỳ** điều kiện nào.
+
+<Screenshot
+  name="marketing-custom"
+  alt="Chọn ai nhận chiến dịch, với điều kiện và số khách khớp"
+>
+  <Mark id="templates">Bắt đầu từ một mẫu hoặc một tệp khách đã lưu.</Mark>
+  <Mark id="conditions">
+    Điều kiện khách phải khớp, như giai đoạn hoặc món đã mua.
+  </Mark>
+  <Mark id="count">
+    Bao nhiêu khách đang khớp, theo kênh, và bao nhiêu khách đã bỏ ra.
+  </Mark>
+</Screenshot>
+
+Điều kiện có thể dùng giai đoạn, nhóm hàng khách đã hỏi hoặc đã mua, lần nhắn cuối, khách có đặt đơn sau lần hỏi giá không, số đơn, tổng tiền đã mua, nhãn và kênh. Bỏ chọn một kênh để không gửi qua kênh đó. Bật **Lưu thành tệp khách** để dùng lại điều kiện lần sau.
+
+Khách đã dừng nhận tin, đang tạm nghỉ, hoặc đã nhận đủ tin ưu đãi trong 30 ngày luôn được bỏ ra, và điều kiện này không tắt được.
+
+</Step>
+<Step>
+
+### Tin nhắn
+
+Viết tin, hoặc để Ecbot soạn dựa trên ưu đãi của bạn, giống như gửi cho một nhóm. **Thêm tin** thêm một tin khác để các bước gửi sau. Mỗi tin có tối đa 3 nút để gửi tin tiếp hoặc mở link. Phần xem trước cho thấy tin trên từng kênh. Zalo không hiện nút: nút mở link thành đường link dưới tin.
+
+</Step>
+<Step>
+
+### Cách gửi
+
+Chọn **Chỉ gửi 1 lần** cho những khách đang khớp, hoặc **Tự gửi khi có khách mới khớp** để mỗi khách mới khớp điều kiện đi qua các bước.
+
+<Screenshot
+  name="marketing-custom-flow"
+  alt="Cách gửi một chiến dịch, với các bước: gửi tin, chờ, và kiểm tra khách trả lời"
+>
+  <Mark id="mode">Chỉ gửi 1 lần, hoặc tự gửi khi có khách mới khớp.</Mark>
+  <Mark id="flow">Các bước mỗi khách đi qua, từ trên xuống.</Mark>
+</Screenshot>
+
+Các bước bắt đầu khi khách khớp điều kiện. Thêm tối đa 20 bước:
+
+| Bước                     | Làm gì                                                      |
+| ------------------------ | ----------------------------------------------------------- |
+| **Gửi tin**              | Gửi một trong các tin của bạn.                              |
+| **Chờ**                  | Chờ 1 đến 720 giờ rồi mới sang bước sau.                    |
+| **Nếu khách đã trả lời** | Chia hai nhánh **Có** và **Chưa**, mỗi nhánh có bước riêng. |
+| **Gắn nhãn**             | Gắn một nhãn cho khách.                                     |
+| **Chuyển cho nhân viên** | Chuyển cuộc trò chuyện cho nhân viên.                       |
+
+Ở **Dừng các bước khi**, chọn có dừng khi khách đặt đơn hay khi khách trả lời không. Khách nhắn "dừng" luôn rời chiến dịch. Đặt tên cho chiến dịch, rồi bấm **Bật tự gửi** hoặc **Gửi ngay**.
 
 </Step>
 </Steps>
@@ -106,12 +171,7 @@ Bấm **Gửi và bật tự gửi** hoặc **Gửi ngay**.
 - Ứng dụng chat có nút trả lời nhanh, như Messenger, sẽ có nút **Không nhận nữa** dưới tin. Trên ứng dụng chat không có nút trả lời nhanh, như Zalo, Telegram và Threads, dòng cuối của tin cho biết nhắn từ gì để dừng.
 - Khách trả lời trong 72 giờ, hoặc đặt đơn trong 7 ngày, được tính cho ưu đãi đó.
 
-<Callout title="Sắp có">
-  Trang **Đã gửi**, với kết quả từng lần gửi và nút tắt tự gửi mỗi ngày, sẽ có ở
-  bản sau.
-</Callout>
-
-## Giới hạn để bảo vệ khách
+## Giới hạn để bảo vệ khách [#limits-that-protect-your-customers]
 
 Ecbot kiểm tra lại từng khách ngay trước khi gửi, và bỏ qua khách chưa nên nhận tin lúc đó:
 
@@ -124,7 +184,7 @@ Ecbot kiểm tra lại từng khách ngay trước khi gửi, và bỏ qua khác
 
 ## Cài đặt gửi tin [#send-settings]
 
-Bấm **Cài đặt gửi tin** ở góc trên bên phải Tổng quan tiếp thị. Cài đặt áp dụng cho mọi lần gửi và tự gửi.
+Mở menu **⋯** trên thẻ việc cần làm của Tổng quan tiếp thị và chọn **Cài đặt gửi tin**. Cài đặt áp dụng cho mọi lần gửi và mọi chiến dịch.
 
 <Screenshot name="marketing-settings" alt="Khung Cài đặt gửi tin">
   <Mark id="hours">Khung giờ được gửi ưu đãi, theo giờ của shop.</Mark>
@@ -139,5 +199,5 @@ Bấm **Cài đặt gửi tin** ở góc trên bên phải Tổng quan tiếp th
 - **Giờ được gửi tin ưu đãi**: giờ bắt đầu và giờ kết thúc.
 - **Số tin ưu đãi tối đa cho mỗi khách**: số tin trong 30 ngày, tối đa 10. Không bao giờ quá 1 tin mỗi ngày.
 - **Cho khách tạm nghỉ khi không trả lời**: sau bao nhiêu tin không được trả lời, và nghỉ bao nhiêu ngày.
-- **Từ khoá dừng nhận tin**: khách nhắn một trong các từ này sẽ không nhận ưu đãi trên mọi kênh. Để trống thì Ecbot dùng "dừng", "dung" và "stop".
+- **Từ khóa dừng nhận tin**: khách nhắn một trong các từ này sẽ không nhận ưu đãi trên mọi kênh. Để trống thì Ecbot dùng "dừng", "dung" và "stop".
 - **Gửi lời xác nhận khi khách dừng nhận tin**: khi bật, Ecbot trả lời bằng lời xác nhận của bạn, hoặc lời có sẵn theo ngôn ngữ của agent nếu bạn để trống. Khi tắt, Ecbot vẫn ghi nhận khách dừng.
