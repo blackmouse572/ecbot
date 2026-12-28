@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { KB_LINK_MAX_ROWS, type KbLinkProvider } from "../constants";
 import { LinkSourceAlert } from "./link-source-alert";
 import { LinkSourceCard } from "./link-source-card";
+import { LinkStateSwap } from "./link-motion";
 
 type Props = {
   /** The app the link opens in, known from the link before the check ends. */
@@ -21,20 +22,21 @@ export const LinkCheckResult: FC<Props> = ({ provider, check }) => {
   const { t, i18n } = useTranslation();
   const { data, isFetching, isError } = check;
 
-  if (isFetching || (!data && !isError)) {
-    return <LinkSourceCard provider={provider} reading />;
-  }
-
-  const error = isError ? "unreadable" : data?.error;
+  const reading = isFetching || (!data && !isError);
+  const error = reading ? undefined : isError ? "unreadable" : data?.error;
   if (!error) {
+    // One card from reading to readable: its words and badge swap in place.
     return (
-      <LinkSourceCard
-        provider={(data?.provider as KbLinkProvider) ?? provider}
-        title={data?.title}
-        parts={data?.parts}
-        rows={data?.rows}
-        words={data?.words}
-      />
+      <LinkStateSwap stateKey="card">
+        <LinkSourceCard
+          provider={(data?.provider as KbLinkProvider) ?? provider}
+          reading={reading}
+          title={data?.title}
+          parts={data?.parts}
+          rows={data?.rows}
+          words={data?.words}
+        />
+      </LinkStateSwap>
     );
   }
 
@@ -58,21 +60,23 @@ export const LinkCheckResult: FC<Props> = ({ provider, check }) => {
           ];
 
   return (
-    <LinkSourceAlert
-      provider={provider}
-      variant="error"
-      title={title}
-      description={description}
-      action={
-        <Button
-          type="button"
-          size="small"
-          variant="secondary"
-          onClick={() => check.refetch()}
-        >
-          {t("knowledge_item.link.check.again")}
-        </Button>
-      }
-    />
+    <LinkStateSwap stateKey={`error-${error}`}>
+      <LinkSourceAlert
+        provider={provider}
+        variant="error"
+        title={title}
+        description={description}
+        action={
+          <Button
+            type="button"
+            size="small"
+            variant="secondary"
+            onClick={() => check.refetch()}
+          >
+            {t("knowledge_item.link.check.again")}
+          </Button>
+        }
+      />
+    </LinkStateSwap>
   );
 };

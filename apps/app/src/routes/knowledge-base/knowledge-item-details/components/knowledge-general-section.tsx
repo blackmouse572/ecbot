@@ -6,6 +6,8 @@ import { KnowledgeBaseActions } from "../../knowledge-base-list/components/knowl
 import { LinkSourceAlert } from "../../components/link-source-alert";
 import { LinkSourceLogo } from "../../components/link-source-logo";
 import { LinkUpdateButton } from "../../components/link-update-button";
+import { LinkReveal } from "../../components/link-motion";
+import { TextSwap } from "@/components/ai-chat/text-swap";
 import { linkReasonKey, readLinkSource } from "../../utils/link-source";
 
 type KnowledgeGeneralSectionProps = {
@@ -30,10 +32,13 @@ export const KnowledgeGeneralSection = ({
           <div className="flex min-w-0 flex-col gap-y-1">
             <Heading className="truncate">{item.title}</Heading>
             {link?.checkedAt && !link.error && (
-              <Text size="small" className="text-ui-fg-subtle">
-                {t("knowledge_item.link.checkedAt", {
-                  when: getShortDate(link.checkedAt, { inSentence: true }),
-                })}
+              // A finished update slides the new time in.
+              <Text size="small" className="text-ui-fg-subtle flex">
+                <TextSwap
+                  text={t("knowledge_item.link.checkedAt", {
+                    when: getShortDate(link.checkedAt, { inSentence: true }),
+                  })}
+                />
               </Text>
             )}
           </div>
@@ -48,19 +53,21 @@ export const KnowledgeGeneralSection = ({
           />
         </div>
       </div>
-      {link?.error && (
-        <div className="px-6 py-4">
-          <LinkSourceAlert
-            provider={link.provider}
-            variant="warning"
-            title={t(linkReasonKey(link.error))}
-            description={t("knowledge_item.link.keepsCopy", {
-              day: getDay(item.processedAt),
-            })}
-            action={<LinkUpdateButton item={item} label="retry" />}
-          />
-        </div>
-      )}
+      <LinkReveal show={!!link?.error}>
+        {link?.error && (
+          <div className="px-6 py-4">
+            <LinkSourceAlert
+              provider={link.provider}
+              variant="warning"
+              title={t(linkReasonKey(link.error))}
+              description={t("knowledge_item.link.keepsCopy", {
+                day: getDay(item.processedAt),
+              })}
+              action={<LinkUpdateButton item={item} label="retry" />}
+            />
+          </div>
+        )}
+      </LinkReveal>
     </Container>
   );
 };

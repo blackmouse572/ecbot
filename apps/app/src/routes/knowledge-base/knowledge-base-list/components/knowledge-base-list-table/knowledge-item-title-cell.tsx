@@ -1,6 +1,7 @@
 import type { KbLinkProvider } from "@/routes/knowledge-base/constants";
 import { LinkSourceLogo } from "@/routes/knowledge-base/components/link-source-logo";
 import { KnowledgeItemTypeIcon } from "./knowledge-item-type-icon";
+import { LinkReveal } from "@/routes/knowledge-base/components/link-motion";
 
 export function KnowledgeItemTitleCell({
   title,
@@ -35,11 +36,12 @@ export function KnowledgeItemTitleCell({
             {reason}
           </span>
         ) : (
-          warning && (
-            <span className="text-ui-tag-orange-text txt-compact-xsmall truncate">
+          // Appears, or goes once Thử lại works, without the row jumping.
+          <LinkReveal show={!!warning}>
+            <span className="text-ui-tag-orange-text txt-compact-xsmall block truncate">
               {warning}
             </span>
-          )
+          </LinkReveal>
         )}
       </div>
     </div>

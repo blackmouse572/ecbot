@@ -6,6 +6,7 @@ import type { UseFormReturn } from "react-hook-form";
 import type { KnowledgeItemCreateFormValues } from "../schema";
 import { KB_URL_MAX_PAGES } from "../../../constants";
 import { Input } from "@medusajs/ui";
+import { LinkReveal } from "../../../components/link-motion";
 
 interface UrlFormProps {
   form: UseFormReturn<KnowledgeItemCreateFormValues>;
@@ -37,10 +38,10 @@ export const UrlForm: FC<UrlFormProps> = ({ form, linkResult }) => {
           </Form.Item>
         )}
       />
-      {linkResult}
+      <LinkReveal show={!!linkResult}>{linkResult}</LinkReveal>
 
       {/* How many pages of the site to read; a shared file has none. */}
-      {!linkResult && (
+      <LinkReveal show={!linkResult}>
         <Form.Field
           control={form.control}
           name="metadata.maxPages"
@@ -73,7 +74,7 @@ export const UrlForm: FC<UrlFormProps> = ({ form, linkResult }) => {
             </Form.Item>
           )}
         />
-      )}
+      </LinkReveal>
 
       {/* Description/Notes */}
       <Form.Field

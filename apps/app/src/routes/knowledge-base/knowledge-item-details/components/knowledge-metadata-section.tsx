@@ -9,6 +9,7 @@ import { KnowledgeItemStatusCell } from "../../knowledge-base-list/components/kn
 import { UserLink } from "../../../../components/common";
 import { localizeIngestError } from "../../utils/localize-ingest-error";
 import { KnowledgeSendSwitch } from "./knowledge-send-switch";
+import { TextSwap } from "@/components/ai-chat/text-swap";
 import { linkSourceMeta } from "../../components/link-source-meta";
 import { nextLinkUpdate, readLinkSource } from "../../utils/link-source";
 import { KnowledgeItemTagListCell } from "../../knowledge-base-list/components/knowledge-base-list-table/knowledge-item-tag-list-cell";
@@ -59,9 +60,12 @@ export const KnowledgeMetadataSection = ({
                   {t("knowledge_item.link.paused")}
                 </StatusBadge>
               ) : (
-                t("knowledge_item.link.nextUpdate", {
-                  day: getDay(nextLinkUpdate(link.checkedAt)),
-                })
+                <TextSwap
+                  wrap
+                  text={t("knowledge_item.link.nextUpdate", {
+                    day: getDay(nextLinkUpdate(link.checkedAt)),
+                  })}
+                />
               )
             }
           />

@@ -26,7 +26,7 @@ export const LinkSourceAlert: FC<Props> = ({
   <Alert
     variant={variant}
     data-testid={`link-source-alert-${variant}`}
-    className="animate-reveal grid-cols-1 [&>svg]:hidden"
+    className="grid-cols-1 [&>svg]:hidden"
   >
     <div className="flex items-center gap-x-3">
       <LinkSourceLogo provider={provider} size="small" badge={variant} />
