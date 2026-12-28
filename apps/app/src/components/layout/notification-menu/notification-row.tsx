@@ -3,6 +3,7 @@ import type { FC, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
+import { tokenCreditText } from "@/components/token-credit";
 import type { NotificationItem } from "@/hooks/api/notifications";
 import { formatRelativeTime } from "@/utils/formatters";
 
@@ -27,7 +28,8 @@ export const NotificationRow: FC<NotificationRowProps> = ({
   actions,
   opensInPlace = false,
 }) => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const text = tokenCreditText(notification, t, i18n.language) ?? notification;
   const actionUrl = opensInPlace ? undefined : notification.metadata?.actionUrl;
 
   const content = (
@@ -45,7 +47,7 @@ export const NotificationRow: FC<NotificationRowProps> = ({
             leading="compact"
             className="flex-1 truncate"
           >
-            {notification.title}
+            {text.title}
           </Text>
           {isNew && (
             <span className="bg-ui-fg-interactive mt-1.5 size-1.5 shrink-0 rounded-full" />
@@ -56,7 +58,7 @@ export const NotificationRow: FC<NotificationRowProps> = ({
           leading="compact"
           className="text-ui-fg-subtle line-clamp-2"
         >
-          {notification.message}
+          {text.message}
         </Text>
         <Text size="xsmall" leading="compact" className="text-ui-fg-muted">
           {formatRelativeTime(notification.createdAt, i18n.language)}

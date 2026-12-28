@@ -38,3 +38,4 @@ export * from "./combobox";
 export * from "./emoji-picker";
 export * from "./reaction-picker";
 export * from "./ai";
+export * from "./tiptap-editor";

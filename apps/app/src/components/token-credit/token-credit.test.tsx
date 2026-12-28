@@ -32,7 +32,9 @@ vi.mock("@/hooks/api/notifications", () => ({
 }));
 
 import { ChangelogMoment } from "@/components/changelog/changelog-moment";
+import i18n from "@/i18n";
 import { isTokenCreditNote } from "./is-token-credit-note";
+import { tokenCreditText } from "./token-credit-text";
 import { TokenCreditDialog } from "./token-credit-dialog";
 import { usePendingTokenCredit } from "./use-pending-token-credit";
 
@@ -63,6 +65,28 @@ describe("token credit note", () => {
     const other = credit("n1");
     other.metadata!.data!.kind = "SUBSCRIPTION_PLAN_CHANGED";
     expect(isTokenCreditNote(other)).toBe(false);
+  });
+
+  it("writes the bell text in the reader's language, digits grouped", () => {
+    const vi = tokenCreditText(credit("n1"), i18n.getFixedT("vi"), "vi");
+    expect(vi?.title).toBe("Đã cộng token");
+    expect(vi?.message).toContain("5.000.000");
+    expect(vi?.message).not.toContain("5000000");
+    const en = tokenCreditText(credit("n1", ""), i18n.getFixedT("en"), "en");
+    expect(en?.message).toBe("5,000,000 tokens were added.");
+    const other = credit("n1");
+    other.metadata!.data!.kind = "OTHER";
+    expect(tokenCreditText(other, i18n.getFixedT("en"), "en")).toBeNull();
+  });
+
+  it("marks the amount with a green dither", () => {
+    render(
+      <MemoryRouter>
+        <TokenCreditDialog notification={credit("n1")} onClose={() => {}} />
+      </MemoryRouter>,
+    );
+    const dither = document.querySelector(".text-ui-tag-green-icon");
+    expect(dither?.getAttribute("aria-hidden")).toBe("true");
   });
 
   it("shows the note as safe rich text, links in a new tab", async () => {

@@ -5833,6 +5833,8 @@
     "unit": "tokens",
     "noteLabel": "Note from the Ecbot team",
     "viewUsage": "View usage",
-    "done": "Got it"
+    "done": "Got it",
+    "rowMessage": "{{amount}} tokens were added.",
+    "rowNote": "Open it to read the note from the Ecbot team."
   }
 }
