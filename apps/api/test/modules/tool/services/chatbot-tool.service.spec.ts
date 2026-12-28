@@ -124,6 +124,33 @@ describe('ChatbotToolService', () => {
             expect(allSafe.promptTokens).toBeLessThan(one.promptTokens * 3.5);
         });
 
+        it('counts nothing for a tool an admin revoked, which the agent no longer gets', async () => {
+            mockChatbotToolRepo.findEnabledByChatbotIdAnyWorkspace.mockResolvedValue(
+                [
+                    {
+                        enabledActions: null,
+                        tool: {
+                            id: 't-5',
+                            kind: 'MCP',
+                            displayName: 'Gmail',
+                            status: ENUM_TOOL_STATUS.REVOKED,
+                            discoveredActions: [
+                                {
+                                    name: 'GMAIL_SEND_EMAIL',
+                                    description: 'x'.repeat(400),
+                                    inputSchema: {},
+                                },
+                            ],
+                        },
+                    },
+                ]
+            );
+
+            const [row] = await svc.listByChatbotAnyWorkspace('cb-1');
+
+            expect(row.promptTokens).toBe(0);
+        });
+
         it('counts an HTTP tool by its own description and input schema', async () => {
             mockChatbotToolRepo.findEnabledByChatbotIdAnyWorkspace.mockResolvedValue(
                 [

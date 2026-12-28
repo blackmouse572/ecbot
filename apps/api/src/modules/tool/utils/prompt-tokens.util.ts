@@ -1,5 +1,6 @@
 import type { ToolEntity } from 'src/modules/tool/repository/entities/tool.entity';
 import { ENUM_TOOL_KIND } from 'src/modules/tool/enums/tool-kind.enum';
+import { ENUM_TOOL_STATUS } from 'src/modules/tool/enums/tool-status.enum';
 
 /**
  * Rough tokens a tool adds to every model call for one agent: the AI service
@@ -17,6 +18,7 @@ export const chatbotToolPromptTokens = (
     tool: Pick<
         ToolEntity,
         | 'kind'
+        | 'status'
         | 'slug'
         | 'description'
         | 'httpInputSchema'
@@ -24,6 +26,9 @@ export const chatbotToolPromptTokens = (
     >,
     enabledActions: string[] | null | undefined
 ): number => {
+    // REVOKED is the admin off switch: the AI service sends none of it.
+    if (tool.status === ENUM_TOOL_STATUS.REVOKED) return 0;
+
     if (tool.kind === ENUM_TOOL_KIND.HTTP) {
         return estimate({
             name: tool.slug,
