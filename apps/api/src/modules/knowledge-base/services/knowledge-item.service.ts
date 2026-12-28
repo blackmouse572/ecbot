@@ -14,6 +14,7 @@ import {
 } from '@mikro-orm/postgresql';
 import {
     BadRequestException,
+    ConflictException,
     HttpStatus,
     Injectable,
     Logger,
@@ -33,6 +34,13 @@ import { KnowledgeBaseEntity } from '../repository/entities/knowledge-base.entit
 import { KnowledgeItemTagService } from './knowledge-item-tag.service';
 import { KnowledgeItemShortResponseDto } from '../dtos/response/knowledge-item-short.response.dto';
 import { KnowledgeIngestService } from './knowledge-ingest.service';
+import {
+    assertCanSend,
+    isSendable,
+    sendFields,
+    withoutSendFields,
+} from '../utils/knowledge-upload.util';
+import { ENUM_APP_STATUS_CODE_ERROR } from 'src/app/enums/app.status-code.enum';
 import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from 'src/common/pagination/enums/pagination.enum';
 import { RagSyncService } from './rag-sync.service';
 import { KnowledgeStorageQuotaService } from './knowledge-storage-quota.service';
@@ -227,10 +235,13 @@ export class KnowledgeItemService {
             errorMessage?: string | null;
             processedAt?: Date;
             tags?: string[];
+            /** A PDF File the agent may also send to customers. */
+            sendable?: boolean;
         },
         options?: IDatabaseUpdateOptions
     ): Promise<KnowledgeItemEntity> {
         const em = options?.em ?? this.em;
+        let reprocess = false;
 
         const item = await em.transactional(async transactionalEm => {
             const item = await transactionalEm.findOneOrFail(
@@ -256,8 +267,14 @@ export class KnowledgeItemService {
             if (payload.content !== undefined) {
                 item.content = payload.content;
             }
+            // The send switch and its public copy change only through
+            // `sendable` below, never through a metadata edit.
+            const send = sendFields(item.metadata);
             if (payload.metadata !== undefined) {
-                item.metadata = payload.metadata;
+                item.metadata = {
+                    ...withoutSendFields(payload.metadata),
+                    ...send,
+                };
             }
             if (payload.status !== undefined) {
                 item.status = payload.status;
@@ -274,6 +291,31 @@ export class KnowledgeItemService {
             }
             if (payload.processedAt !== undefined) {
                 item.processedAt = payload.processedAt;
+            }
+            if (
+                payload.sendable !== undefined &&
+                payload.sendable !== isSendable(item)
+            ) {
+                assertCanSend(item.type);
+                // A running ingest writes back the metadata it started with,
+                // which would undo the switch: wait for it to finish.
+                if (
+                    item.status === ENUM_KNOWLEDGE_BASE_ITEM_STATUS.PROCESSING
+                ) {
+                    throw new ConflictException({
+                        statusCode: ENUM_APP_STATUS_CODE_ERROR.UNKNOWN,
+                        message: 'knowledgeItem.error.processing',
+                    });
+                }
+                // The public copy stays listed until the next ingest takes it
+                // away, so turning sending off can still find it.
+                item.metadata = {
+                    ...(item.metadata ?? {}),
+                    sendable: payload.sendable,
+                };
+                item.status = ENUM_KNOWLEDGE_BASE_ITEM_STATUS.READY;
+                item.errorMessage = null;
+                reprocess = true;
             }
 
             item.updatedBy = options?.actionBy;
@@ -304,7 +346,10 @@ export class KnowledgeItemService {
             return item;
         });
 
-        if (payload.status === ENUM_KNOWLEDGE_BASE_ITEM_STATUS.READY) {
+        if (
+            reprocess ||
+            payload.status === ENUM_KNOWLEDGE_BASE_ITEM_STATUS.READY
+        ) {
             await this.knowledgeIngestService.enqueue(item.id);
         }
 

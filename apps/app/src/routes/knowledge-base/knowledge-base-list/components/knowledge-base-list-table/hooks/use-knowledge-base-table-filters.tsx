@@ -1,5 +1,6 @@
 import type { Filter } from "@/components/table/data-table";
 import {
+  KB_FILTER_TYPES,
   KB_TYPE_CONFIG,
   KB_STATUS_CONFIG,
   KB_TYPE_ICON_COMPONENTS,
@@ -23,7 +24,7 @@ export function useKnowledgeBaseTableFilters({
         key: "type",
         label: t("fields.type"),
         type: "select",
-        options: Object.keys(KB_TYPE_CONFIG).map((typeKey) => ({
+        options: KB_FILTER_TYPES.map((typeKey) => ({
           label: KB_TYPE_CONFIG[typeKey].label,
           value: typeKey,
           renderItem: () => {

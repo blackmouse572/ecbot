@@ -1,3 +1,4 @@
+import { assertCanSend } from '../utils/knowledge-upload.util';
 import { ENUM_APP_STATUS_CODE_ERROR } from '@app/app/enums/app.status-code.enum';
 import { ENUM_REQUEST_STATUS_CODE_ERROR } from '@app/common/request/enums/request.status-code.enum';
 import {
@@ -297,18 +298,23 @@ export class KnowledgeItemClientController {
             });
         }
 
-        const stored = takesFile
+        const file = takesFile
+            ? fileKey
+                ? await this.knowledgeItemUploadService.readUpload(
+                      workspace.id,
+                      knowledgeBaseId,
+                      fileKey
+                  )
+                : await this.knowledgeItemUploadService.download(fileUrl)
+            : undefined;
+        // Before storing, so a refused file leaves nothing behind.
+        if (dto.sendable !== undefined) assertCanSend(dto.type);
+        const stored = file
             ? await this.knowledgeItemUploadService.store(
                   workspace.id,
                   knowledgeBaseId,
                   dto.type,
-                  fileKey
-                      ? await this.knowledgeItemUploadService.readUpload(
-                            workspace.id,
-                            knowledgeBaseId,
-                            fileKey
-                        )
-                      : await this.knowledgeItemUploadService.download(fileUrl)
+                  file
               )
             : undefined;
 
@@ -316,6 +322,13 @@ export class KnowledgeItemClientController {
             {
                 ...dto,
                 ...stored,
+                ...(stored &&
+                    dto.sendable !== undefined && {
+                        metadata: {
+                            ...stored.metadata,
+                            sendable: dto.sendable,
+                        },
+                    }),
                 folder,
                 knowledgeBase: knowledgeBaseId,
                 workspace: workspace.id,

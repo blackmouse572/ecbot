@@ -1,12 +1,7 @@
 import { Dither } from "@/components/common/dither/dither";
 import { KB_STATUS_CONFIG } from "@/routes/knowledge-base/constants";
 import { Heading, Skeleton, Text, clx } from "@medusajs/ui";
-import {
-  IconFileText,
-  IconLink,
-  IconPhoto,
-  IconTextPlus,
-} from "@tabler/icons-react";
+import { IconFileText, IconLink, IconTextPlus } from "@tabler/icons-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -19,7 +14,7 @@ type Props = {
   isLoading?: boolean;
 };
 
-/** One tile per item type; each opens the add form on that type. */
+/** One tile per item type; each opens the add form on it. Images go in Tệp. */
 const TILES = [
   {
     type: "FILE",
@@ -35,11 +30,6 @@ const TILES = [
     type: "TEXT",
     Icon: IconTextPlus,
     tint: "bg-ui-tag-purple-bg text-ui-tag-purple-icon",
-  },
-  {
-    type: "MEDIA",
-    Icon: IconPhoto,
-    tint: "bg-ui-tag-orange-bg text-ui-tag-orange-icon",
   },
 ] as const;
 
@@ -127,7 +117,7 @@ export const KnowledgeHero: FC<Props> = ({
       <Text size="xsmall" weight="plus" className="text-ui-fg-subtle mt-4">
         {t("knowledgeBase.overview.add")}
       </Text>
-      <div className="mt-1.5 grid grid-cols-2 gap-1.5 sm:grid-cols-4 sm:gap-2">
+      <div className="mt-1.5 grid grid-cols-3 gap-1.5 sm:gap-2">
         {TILES.map(({ type, Icon, tint }) => (
           <Link
             key={type}

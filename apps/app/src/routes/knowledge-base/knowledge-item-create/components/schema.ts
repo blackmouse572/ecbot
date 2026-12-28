@@ -1,9 +1,10 @@
 import i18n from "@/i18n";
 import z from "zod";
 import {
-  KB_MEDIA_IMAGE_MAX_BYTES,
-  KB_MEDIA_IMAGE_MIMES,
-  KB_MEDIA_MAX_FILES,
+  KB_DOCUMENT_MIMES,
+  KB_FILE_MAX_BYTES,
+  KB_IMAGE_MIMES,
+  KB_MAX_FILES,
   KB_URL_MAX_PAGES,
 } from "../../constants";
 
@@ -14,27 +15,29 @@ const baseSchema = z.object({
   tags: z.array(z.string()).optional(),
 });
 
+const isKnowledgeFile = (file: File) =>
+  [...KB_DOCUMENT_MIMES, ...KB_IMAGE_MIMES].includes(file.type) &&
+  file.size <= KB_FILE_MAX_BYTES;
+
+// Each picked file becomes its own item named after it, so there is no title.
 const createFileSchema = () =>
-  baseSchema.extend({
-    file: z.object(
-      {
-        url: z.string(),
-        file: z
-          .file()
-          .mime([
-            "application/pdf",
-            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-            "text/plain",
-            "text/markdown",
-            "text/html",
-          ])
-          .max(5 * 1024 * 1024),
-        id: z.string(),
-      },
-      {
-        error: i18n.t("errors.uploadFile"),
-      },
-    ),
+  z.object({
+    tags: z.array(z.string()).optional(),
+    files: z
+      .array(z.object({ id: z.string(), url: z.string(), file: z.file() }), {
+        error: i18n.t("knowledge_item.media.required"),
+      })
+      .min(1, { error: i18n.t("knowledge_item.media.required") })
+      .max(KB_MAX_FILES, {
+        error: i18n.t("knowledge_item.media.too_many", {
+          count: KB_MAX_FILES,
+        }),
+      })
+      .refine((files) => files.every(({ file }) => isKnowledgeFile(file)), {
+        error: i18n.t("knowledge_item.media.invalid"),
+      }),
+    // Whether the agent may send these files to customers.
+    sendable: z.boolean().optional(),
   });
 
 type FileSchema = z.infer<ReturnType<typeof createFileSchema>>;
@@ -56,31 +59,6 @@ type UrlSchema = z.infer<ReturnType<typeof createUrlSchema>>;
 
 const createTextSchema = () => baseSchema;
 
-const isMediaFile = (file: File) =>
-  KB_MEDIA_IMAGE_MIMES.includes(file.type) &&
-  file.size <= KB_MEDIA_IMAGE_MAX_BYTES;
-
-// Each picked file becomes its own item named after it, so there is no title.
-const createMediaSchema = () =>
-  z.object({
-    tags: z.array(z.string()).optional(),
-    files: z
-      .array(z.object({ id: z.string(), url: z.string(), file: z.file() }), {
-        error: i18n.t("knowledge_item.media.required"),
-      })
-      .min(1, { error: i18n.t("knowledge_item.media.required") })
-      .max(KB_MEDIA_MAX_FILES, {
-        error: i18n.t("knowledge_item.media.too_many", {
-          count: KB_MEDIA_MAX_FILES,
-        }),
-      })
-      .refine((files) => files.every(({ file }) => isMediaFile(file)), {
-        error: i18n.t("knowledge_item.media.invalid"),
-      }),
-  });
-
-type MediaSchema = z.infer<ReturnType<typeof createMediaSchema>>;
-
 type TextSchema = z.infer<ReturnType<typeof createTextSchema>>;
 
 /**
@@ -89,28 +67,21 @@ type TextSchema = z.infer<ReturnType<typeof createTextSchema>>;
  * here and validated by whichever schema is live.
  */
 type KnowledgeItemCreateFormValues = TextSchema &
-  Partial<Pick<FileSchema, "file">> &
-  Partial<Pick<UrlSchema, "metadata">> &
-  Partial<Pick<MediaSchema, "files">> & {
-    type: "FILE" | "URL" | "TEXT" | "MEDIA";
+  Partial<Pick<FileSchema, "files" | "sendable">> &
+  Partial<Pick<UrlSchema, "metadata">> & {
+    type: "FILE" | "URL" | "TEXT";
   };
 
-export {
-  createFileSchema,
-  createUrlSchema,
-  createTextSchema,
-  createMediaSchema,
-};
+export { createFileSchema, createUrlSchema, createTextSchema };
 export type {
   FileSchema,
-  MediaSchema,
   UrlSchema,
   TextSchema,
   KnowledgeItemCreateFormValues,
 };
 
-/** Where one Media file is in its upload. */
-export type MediaUpload = {
+/** Where one picked file is in its upload. */
+export type FileUpload = {
   status: "uploading" | "done" | "failed";
   progress: number;
 };

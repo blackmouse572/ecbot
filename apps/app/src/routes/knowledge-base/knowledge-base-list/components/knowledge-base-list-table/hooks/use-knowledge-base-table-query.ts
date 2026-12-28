@@ -1,5 +1,6 @@
 import { useQueryParamsWithSort } from "@repo/ui/hooks";
 import { KB_QUERY_PARAMS } from "../../../../constants";
+import { kbTypeFilter } from "../../../../utils/kb-type-filter";
 
 type UseKnowledgeBaseTableQueryProps = {
   prefix?: string;
@@ -18,7 +19,7 @@ export const useKnowledgeBaseTableQuery = (
   const searchParams = {
     perPage: pageSize,
     page: page ? Number.parseInt(page) : undefined,
-    type: type,
+    type: type ? kbTypeFilter(type.split(",")).join(",") : undefined,
     status: status,
     tags: tags,
     search: search,

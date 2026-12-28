@@ -5,6 +5,7 @@ import {
     IsObject,
     IsArray,
     IsEnum,
+    IsBoolean,
 } from 'class-validator';
 import { ENUM_KNOWLEDGE_BASE_ITEM_STATUS } from '../../enums/knowledge-base-item-status.enum';
 
@@ -49,4 +50,13 @@ export class KnowledgeItemUpdateRequestDto {
     @IsOptional()
     @IsObject()
     metadata?: Record<string, any>;
+
+    @ApiPropertyOptional({
+        description:
+            'For a FILE or MEDIA item: whether the agent may send it to customers. Changing it processes the item again.',
+        example: true,
+    })
+    @IsOptional()
+    @IsBoolean()
+    sendable?: boolean;
 }

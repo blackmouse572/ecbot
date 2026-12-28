@@ -76,9 +76,8 @@ describe("KnowledgeHero", () => {
       "href",
       "/kb-1/item/create?t=TEXT",
     );
-    expect(
-      screen.getByRole("link", { name: "Photos to send" }),
-    ).toHaveAttribute("href", "/kb-1/item/create?t=MEDIA");
+    // Images go in with files: no tile of their own.
+    expect(screen.getAllByRole("link")).toHaveLength(3);
   });
 
   it("marks the card with a blue dither from its top-right corner", () => {
