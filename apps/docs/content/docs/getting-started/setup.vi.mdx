@@ -1,18 +1,18 @@
 ---
-title: Tạo agent đầu tiên
-description: Tạo không gian làm việc Ecbot, mô tả việc kinh doanh trong trình tạo agent, thêm kiến thức, chạy thử và kết nối kênh đầu tiên.
+title: Đăng ký và tạo agent đầu tiên
+description: Tạo tài khoản Ecbot, trả lời ba câu hỏi ngắn khi đăng ký, vào trang Hôm nay và tạo agent đầu tiên từ danh sách Đưa agent vào hoạt động.
 faq:
-  - q: Tôi có phải trả lời hết các câu hỏi của trình tạo agent không?
-    a: Không. Chỉ phần cơ bản là bắt buộc. Các câu còn lại đã có sẵn giá trị mặc định theo ngành của bạn, nên bạn có thể kích hoạt agent trước và quay lại sau.
+  - q: Tôi có phải trả lời hết các câu hỏi khi đăng ký không?
+    a: Chỉ cần tên cửa hàng và loại hình kinh doanh. Câu hỏi về đội có thể bỏ qua, còn màn hình đơn hàng có nút Để sau. Bạn đổi cách Ecbot ghi đơn bất cứ lúc nào trong Cài đặt workspace.
+  - q: Sao đăng ký xong không mở trình tạo agent nữa?
+    a: Đăng ký giờ kết thúc ở trang Hôm nay để bạn xem không gian làm việc trước. Khi sẵn sàng, bấm Tạo agent đầu tiên trong danh sách. Trình tạo agent bắt đầu theo loại hình và tên cửa hàng bạn đã nhập khi đăng ký.
   - q: Tôi có thể thử agent trước khi khách dùng không?
     a: Có. Mỗi agent có khung chat thử ngay trên trang của nó. Tin nhắn gửi ở đó không đi ra kênh nào, nên bạn có thể thử giá, chính sách và các câu hỏi khó một cách an toàn.
-  - q: Nên kết nối kênh nào trước?
-    a: Kênh mà khách nhắn cho bạn nhiều nhất, thường là Facebook Page hoặc Zalo OA. Bạn có thể thêm kênh khác cho cùng agent sau.
   - q: Nhân viên của tôi có dùng chung không gian làm việc được không?
-    a: Được. Bạn mời nhân viên trong Cài đặt workspace, mục Đội ngũ. Mỗi người đăng nhập bằng tài khoản riêng. Xem trang Đội ngũ và lời mời.
+    a: Được. Bạn mời nhân viên trong Cài đặt workspace, mục Đội ngũ. Mỗi người đăng nhập bằng tài khoản riêng. Nếu đồng nghiệp gửi bạn mã tham gia, hãy chọn Tham gia không gian làm việc ở màn hình chào mừng.
 ---
 
-Trang này đưa bạn từ tài khoản mới đến một agent trả lời khách. Bạn mô tả việc kinh doanh, đưa thông tin cho agent, chat thử riêng và kết nối một kênh. Bạn không cần kỹ năng, công cụ hay lập trình cho phần này, và dừng ở cuối trang là bạn đã có agent chạy được.
+Trang này đưa bạn từ tài khoản mới đến một agent trả lời khách. Khi đăng ký, Ecbot hỏi ba câu ngắn rồi mở trang **Hôm nay**. Từ đó, danh sách năm bước dẫn bạn tạo agent, kết nối kênh và nhận cuộc hội thoại đầu tiên. Bạn không cần lập trình.
 
 ## Bạn cần chuẩn bị
 
@@ -20,65 +20,70 @@ Trang này đưa bạn từ tài khoản mới đến một agent trả lời kh
 - Thông tin của shop: bảng giá, giờ mở cửa, chính sách và những câu khách hay hỏi. Tệp, trang web hay ghi chú đơn giản đều được.
 - Quyền quản trị kênh bạn sẽ kết nối, ví dụ Facebook Page hoặc Zalo OA bạn quản lý, hoặc website mà bạn dán được một đoạn mã ngắn.
 
-## Thiết lập agent
+## Đăng ký
 
 <Steps>
 <Step>
 
-### Tạo tài khoản và không gian làm việc
+### Tạo tài khoản
 
-Đăng ký bằng email và mật khẩu, sau đó nhập mã 6 số mà chúng tôi gửi qua email. Ở màn hình **Chào mừng đến với Ecbot**, nhập tên cửa hàng và bạn kinh doanh gì, rồi chọn **Tạo agent đầu tiên**. Bước này tạo không gian làm việc của bạn: nơi chứa agent, tài liệu và nhân viên. Muốn mời nhân viên sau, xem [Đội ngũ và lời mời](/docs/workspace/team).
-
-</Step>
-<Step>
-
-### Mô tả việc kinh doanh
-
-Trình tạo agent sẽ mở ra:
-
-<Screenshot
-  name="builder-start"
-  alt="Màn hình bắt đầu của trình tạo agent với ô mô tả và các mẫu theo ngành"
->
-  <Mark id="describe">
-    Mô tả shop của bạn trong một hai câu. Trình tạo agent sẽ tự điền những câu
-    trả lời nó hiểu được.
-  </Mark>
-  <Mark id="templates">Hoặc bắt đầu từ một mẫu có sẵn theo ngành của bạn.</Mark>
-</Screenshot>
-
-Viết shop bán gì, ở đâu và bạn muốn agent lo việc gì, như khi dặn một nhân viên mới. Sau đó trình tạo agent hỏi từng câu một và tự điền những câu trả lời nó đọc được từ phần mô tả. Hãy xem lại và sửa chỗ nào chưa đúng. Xem trang [Trình tạo agent](/docs/agents) để hiểu từng câu hỏi.
+Đăng ký bằng email và mật khẩu, sau đó nhập mã 6 số mà chúng tôi gửi qua email.
 
 </Step>
 <Step>
 
-### Đưa thông tin của shop cho agent
+### Chào mừng đến với Ecbot
 
-Thêm bảng giá, chính sách và câu hỏi thường gặp vào [cơ sở kiến thức](/docs/agents/knowledge-base), rồi liên kết chúng với agent. Những thông tin ngắn như phí giao hàng cũng có thể điền ở các câu hỏi tùy chọn của trình tạo agent.
-
-</Step>
-<Step>
-
-### Chat thử
-
-Khung **Chat thử** nằm cạnh trình tạo agent và trên trang của agent. Hỏi agent những câu khách hay hỏi nhất. Tin nhắn ở đây không đến khách nào. Nếu agent trả lời sai, bổ sung thông tin còn thiếu rồi hỏi lại. Trang [Chạy thử và đưa agent vào hoạt động](/docs/getting-started/launch) có danh sách câu hỏi nên thử.
+Nhập **Tên cửa hàng**, chọn **Bạn kinh doanh gì?**, rồi bấm **Tiếp tục**. Bước này tạo không gian làm việc của bạn: nơi chứa agent, khách hàng, đơn hàng và nhân viên. Có mã tham gia từ đồng nghiệp? Hãy chọn **Tham gia không gian làm việc**.
 
 </Step>
 <Step>
 
-### Kết nối một kênh và kích hoạt
+### Một chút về đội của bạn
 
-Bắt đầu với kênh mà khách nhắn cho bạn nhiều nhất. Bạn kết nối ngay ở bước chọn kênh của trình tạo agent, hoặc sau đó ở mục **Kênh** trên thanh bên. Sau đó kiểm tra agent đã được gắn vào tài khoản kênh đó và đã bật. Xem trang [Kênh](/docs/channels) để biết các bước cho từng nền tảng.
+Chọn **Shop có mấy người trả lời tin nhắn?** và **Bạn biết Ecbot từ đâu?**, rồi bấm **Tiếp tục**. Ecbot dùng số người để gợi ý cách chia tin cho nhân viên. Bạn có thể bấm **Bỏ qua**.
+
+</Step>
+<Step>
+
+### Bạn đang ghi đơn hàng ở đâu?
+
+- **Ecbot tự ghi đơn**: shop chưa có hệ thống quản lý đơn. Agent ghi từng đơn vào [Đơn hàng](/docs/marketing/orders) để nhân viên xác nhận.
+- **Gửi đơn vào hệ thống của tôi**: shop đã có phần mềm bán hàng. Bạn có thể kết nối ngay tại đây (không bắt buộc) bằng **Ứng dụng có sẵn**, **MCP server** hoặc **API (HTTP)**, để agent đặt đơn vào hệ thống đó. Xem [Công cụ](/docs/agents/tools).
+
+Bấm **Tiếp tục**, hoặc **Để sau** nếu muốn quyết định sau. Bạn đổi lại được trong Cài đặt workspace.
 
 </Step>
 </Steps>
 
+## Tạo agent đầu tiên từ trang Hôm nay
+
+Đăng ký xong, bạn vào [Hôm nay](/docs/today), trang chính của bạn. Khi không gian làm việc chưa có agent, trang mở với danh sách **Đưa agent vào hoạt động** và một thẻ chỉ vào bước đầu tiên:
+
+<Screenshot
+  name="today-new"
+  alt="Trang Hôm nay của không gian làm việc mới với danh sách Đưa agent vào hoạt động và thẻ Bắt đầu từ đây"
+>
+  <Mark id="checklist">Năm bước. Xong bước nào, bước đó tự đánh dấu.</Mark>
+  <Mark id="start">**Tạo agent** mở trình tạo agent.</Mark>
+</Screenshot>
+
+Năm bước gồm:
+
+1. **Tạo agent đầu tiên.** Trình tạo agent bắt đầu theo loại hình và tên cửa hàng bạn nhập khi đăng ký, bạn chỉ cần trả lời vài câu về shop. Xem [Trợ lý AI](/docs/agents).
+2. **Kết nối kênh.** Website, Telegram, Messenger hoặc Zalo. Xem [Kênh](/docs/channels).
+3. **Gắn agent vào kênh.** Chọn agent trả lời trên kênh đó. Chưa gắn thì kênh sẽ im lặng.
+4. **Kích hoạt agent.** Bật agent để bắt đầu trả lời. Bạn vẫn chỉnh sửa được sau đó.
+5. **Nhận cuộc hội thoại đầu tiên.** Nhắn thử từ website hoặc kênh đã kết nối, hoặc chờ khách hàng đầu tiên.
+
+Trước khi bật agent, hãy thêm bảng giá, chính sách và câu hỏi thường gặp vào [cơ sở kiến thức](/docs/agents/knowledge-base), rồi thử agent trong khung chat thử. Trang [Chạy thử và đưa agent vào hoạt động](/docs/getting-started/launch) có danh sách câu hỏi nên thử.
+
 ## Agent đã hoạt động
 
-Agent giờ trả lời khách trên kênh đó dựa trên thông tin của shop. Cuộc trò chuyện mới hiện trong mục **Hội thoại**, và agent chuyển cho nhân viên khi khách muốn gặp người thật. Thẻ **Đưa agent vào hoạt động** trên trang tổng quan đánh dấu từng bước khi bạn làm xong.
+Agent giờ trả lời khách trên kênh đó. Cuộc trò chuyện mới hiện trong [Hội thoại](/docs/conversations), và agent chuyển cho nhân viên khi khách muốn gặp người thật. Khi xong danh sách, trang Hôm nay cho bạn thấy ngày làm việc: khách mới, số cuộc bot tự xử lý, số cuộc chuyển cho bạn và đơn mới.
 
-## Bước tiếp theo
+## Tiếp theo
 
-- [Chạy thử và đưa agent vào hoạt động](/docs/getting-started/launch): danh sách cần kiểm tra trước và sau khi agent hoạt động.
-- [Ghi nhận khách tiềm năng](/docs/cookbook/use-cases/capture-lead): kỹ năng đầu tiên, chỉ dùng các hành động có sẵn.
-- [Công cụ](/docs/agents/tools): nối các ứng dụng của bạn để agent kiểm tra đơn hay đặt lịch.
+- [Chạy thử và đưa agent vào hoạt động](/docs/getting-started/launch): những câu nên thử trước và sau khi chạy thật.
+- [Hôm nay](/docs/today): trang chính cho thấy gì và việc nào chờ bạn.
+- [Ghi nhận khách tiềm năng](/docs/cookbook/use-cases/capture-lead): quy trình đầu tiên, chỉ dùng hành động có sẵn.

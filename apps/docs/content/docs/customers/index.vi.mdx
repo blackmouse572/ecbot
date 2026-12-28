@@ -1,6 +1,6 @@
 ---
-title: Khách hàng và cuộc trò chuyện
-description: Mỗi khách có một hồ sơ dùng chung trên mọi kênh. Agent ghi nhớ điều đáng nhớ, gộp hồ sơ trùng và bàn giao cho nhân viên kèm tóm tắt.
+title: Khách hàng
+description: Mỗi khách có một hồ sơ dùng chung trên mọi kênh. Agent ghi nhớ điều đáng nhớ, và Ecbot gợi ý gộp các hồ sơ bị trùng cho bạn.
 faq:
   - q: Xem thông tin của khách ở đâu?
     a: Mở cuộc trò chuyện trong mục Hội thoại. Khung thông tin khách bên cạnh hiện tên, số điện thoại, email, ngôn ngữ, ghi chú, Ghi nhớ, kênh liên hệ, nhãn và nhắc hẹn của khách.
@@ -8,8 +8,6 @@ faq:
     a: Những điều lâu dài khách kể, như dị ứng, sở thích, hay đi cùng ai. Chúng nằm ở mục Ghi nhớ trong khung thông tin khách, tối đa 10 điều mỗi khách, và bạn thêm, sửa hoặc xóa được.
   - q: Nếu hai hồ sơ có cùng số điện thoại thì sao?
     a: Ecbot tạo một gợi ý trong mục Gợi ý. Bạn chọn giữ hồ sơ nào và dùng thông tin nào, hoặc bỏ qua. Việc gộp có thể hoàn tác bằng Tách gộp.
-  - q: Sau khi chuyển cho nhân viên, agent còn trả lời không?
-    a: Không. Agent tạm dừng trong cuộc trò chuyện đó và nhân viên nhận thông báo kèm tóm tắt. Hãy trả lời trong cuộc trò chuyện, rồi chọn Đã xử lý khi xong việc và muốn agent tiếp tục.
 ---
 
 Mỗi người nhắn tin cho agent trở thành một khách hàng trong Ecbot. Hồ sơ lưu tên, thông tin liên hệ, ghi chú và nhãn, và được dùng chung trên các kênh, nên khách nhắn qua Messenger rồi sau đó qua Zalo vẫn có thể được xem là một người. Bạn xem và sửa hồ sơ ngay bên cạnh mỗi cuộc trò chuyện.
@@ -69,61 +67,6 @@ Khi hai hồ sơ trong không gian làm việc có cùng số điện thoại ho
 
 Chọn **Xem xét** ở một gợi ý, chọn khách hàng giữ lại và giữ tên, số điện thoại, email, ngôn ngữ, ghi chú của hồ sơ nào, rồi bấm **Xác nhận gộp**. Các cuộc trò chuyện và kênh liên hệ sẽ chuyển sang hồ sơ được giữ. Chọn **Bỏ qua** nếu đó là hai người khác nhau. Nếu lỡ gộp nhầm, mở khung thông tin khách và chọn **Tách gộp**.
 
-## Hội thoại và chuyển cho nhân viên
+## Hội thoại [#conversation-statuses]
 
-Mở **Hội thoại** để đọc mọi cuộc trò chuyện.
-
-### Trạng thái hội thoại [#conversation-statuses]
-
-Mỗi cuộc trò chuyện có một trạng thái. Di chuột lên trạng thái trong ứng dụng để xem ý nghĩa.
-
-| Trạng thái         | Ý nghĩa                                                                                                             |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| **Bot trả lời**    | Agent đang trả lời khách.                                                                                           |
-| **Chờ bạn**        | Agent đã chuyển cuộc trò chuyện cho nhân viên và ngừng trả lời. Nhân viên cần trả lời khách.                        |
-| **Bạn đang xử lý** | Nhân viên đã tạm dừng agent và đang tự trả lời. Agent im lặng cho tới khi được bật lại.                             |
-| **Đã xử lý**       | Nhân viên đã xử lý xong việc được chuyển. Agent trả lời lại và không chuyển lại việc đó. Bạn vẫn gửi tin nhắn được. |
-
-<ConversationStatusDiagram />
-
-Cách cuộc trò chuyện chuyển giữa các trạng thái:
-
-- **Bot trả lời** thành **Chờ bạn** khi agent chuyển cho nhân viên (xem bên dưới).
-- **Bot trả lời** thành **Bạn đang xử lý** khi nhân viên chọn **Tạm dừng bot**.
-- **Chờ bạn** hoặc **Bạn đang xử lý** thành **Đã xử lý** khi nhân viên chọn **Đã xử lý**, hoặc thành **Bot trả lời** khi nhân viên bật bot lại.
-- **Đã xử lý** trở lại **Bot trả lời** khi khách nhắn tin mới.
-- Một yêu cầu mới cần nhân viên, ví dụ đổi đơn, vẫn được chuyển lại kể cả sau khi **Đã xử lý**.
-- Khi chọn **Đã xử lý** hoặc bật bot lại, các nhãn chuyển cho nhân viên của khách (Cần nhân viên, Đơn hàng mới, Lịch hẹn mới, Khiếu nại, Bực tức, và các nhãn bạn tự tạo có bật chuyển cho nhân viên) cũng được gỡ, trừ khi khách còn một cuộc trò chuyện khác đang chờ nhân viên. Lịch sử nhãn vẫn ghi lại. Các nhãn khác vẫn giữ nguyên.
-
-Agent chuyển cuộc trò chuyện cho nhân viên khi:
-
-- khách muốn gặp người thật, với các từ như "nhân viên", "tư vấn viên" hoặc các từ khóa bạn thêm trong **Cài đặt chuyển tiếp cho nhân sự** của agent;
-- agent trả lời thất bại nhiều lần liên tiếp (mặc định 3 lần);
-- khách được gắn một nhãn có bật chuyển cho nhân viên, xem trang [Nhãn khách hàng](/docs/customers/tags);
-- guardrail chặn một tin nhắn và agent được cài để chuyển khi bị chặn;
-- agent nói với khách là đã chuyển cho nhân viên mà chưa thật sự chuyển. Ecbot kiểm tra từng câu trả lời sau khi gửi, và biến lời hứa đó thành một lần chuyển thật, với lý do **Bot đã hẹn nhân viên hỗ trợ**.
-
-Ecbot cũng kiểm tra những việc khác agent nói đã làm, như đã giữ bàn hay đã đặt lịch. Nếu không công cụ nào thật sự làm việc đó, agent gửi ngay một tin đính chính cho khách.
-
-Khi chuyển, agent báo khách khi nào nhân viên trả lời, dựa trên giờ mở cửa của agent: trong giờ mở cửa thì nói trong hôm nay, ngoài giờ thì nói từ giờ mở cửa tiếp theo (ví dụ "từ 10:00 sáng mai"). Agent chưa có giờ mở cửa thì không hứa giờ nào. Sau đó agent ngừng trả lời trong cuộc trò chuyện đó và mọi người trong không gian làm việc nhận thông báo. Bạn trả lời ngay trong cuộc trò chuyện, dùng **Tạm dừng bot** để tự tiếp quản, hoặc **Đã xử lý** khi xong việc (agent trả lời lại và không chuyển lại việc đó).
-
-### Tóm tắt cho nhân viên [#handover-brief]
-
-Khi cuộc trò chuyện được chuyển cho nhân viên, AI viết một thẻ **Tóm tắt cho nhân viên** ngay trong cuộc trò chuyện, sau tin nhắn cuối trước lúc chuyển, để bạn không phải đọc lại cả đoạn chat:
-
-- **Khách cần**: khách muốn gì.
-- **Khách đã cho biết**: thông tin khách đã đưa, như tên, số điện thoại, ngày giờ.
-- **Bot đã hứa**: những gì agent đã hứa với khách.
-- **Chưa ai trả lời**: các câu hỏi của khách chưa ai trả lời, đánh số.
-
-Đầu thẻ ghi giờ và lý do chuyển, cuối thẻ ghi giờ cập nhật. Tóm tắt được viết lại mỗi khi khách nhắn thêm trong lúc chờ, và biến mất khi bạn chọn **Đã xử lý** hoặc khi bot được bật lại. Dưới tin mới nhất của khách, dòng **Chưa trả lời** màu cam cho biết có bao nhiêu tin đang chờ và đã chờ bao lâu. Email báo chuyển cho nhân viên cũng kèm phần tóm tắt này.
-
-### Khi bật lại bot qua MCP hoặc API
-
-Trong app, khi bot đang tắt, đầu cuộc trò chuyện chỉ có nút **Đã xử lý**: agent coi việc đã xong và chỉ trả lời khi khách nhắn tiếp. Đây là chủ ý. Khi bot tắt, nhân viên là người trả lời khách, và có thể đã giải quyết bên ngoài chat (gọi điện, nhắn Zalo), nên agent không tự trả lời lại các tin cũ. Nếu bot được bật lại mà không chọn Đã xử lý, ví dụ qua [Máy chủ MCP Ecbot](/docs/dev/mcp) hoặc REST API, và khách còn tin chưa ai trả lời, agent trả lời ngay những tin đó, không bắt khách nhắn lại. Agent bỏ qua khi tin chưa trả lời đã quá 24 giờ, vì phần lớn ứng dụng chat không cho shop nhắn lại sau khoảng đó.
-
-### Đã nhận và Đã xem
-
-Dưới tin mới nhất bạn hoặc agent gửi, cuộc trò chuyện hiện **Đã gửi**, **Đã nhận** (tin đã tới máy khách) hoặc **Đã xem** (khách đã đọc). Messenger, Instagram, WhatsApp và Zalo gửi thông tin này về. Telegram, Threads, REST API và khung chat website không gửi, nên chỉ hiện **Đã gửi**.
-
-Để xem một agent chăm sóc khách hàng biết lúc nào nên [chuyển cuộc chat cho nhân viên](/vi/solutions/customer-support), hãy đọc trang dành cho chăm sóc khách hàng.
+Cuộc trò chuyện, chuyển cho nhân viên, trạng thái hội thoại và tóm tắt cho nhân viên giờ có trang riêng: xem [Hội thoại](/docs/conversations#conversation-statuses).

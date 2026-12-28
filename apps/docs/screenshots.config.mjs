@@ -1185,19 +1185,188 @@ export const shots = [
     ],
   },
   {
-    name: "needs-attention",
+    name: "today",
     path: "/:ws/dashboard",
     marks: [
+      { id: "summary", target: "main h1 >> nth=0", up: 1, pad: 4 },
       {
-        id: "section",
+        id: "numbers",
+        target: "text=/^(New customers|Khách mới)$/ >> nth=0",
+        up: 3,
+        pad: 4,
+      },
+      {
+        id: "needs",
         target: "text=/^(Needs you|Cần bạn xử lý)$/",
         up: 2,
         pad: 4,
       },
       {
-        id: "gaps",
-        target: "text=/^(Add knowledge|Bổ sung kiến thức)$/ >> nth=0",
+        id: "results",
+        target: "role=heading[name=/^(Results|Kết quả)$/]",
         pad: 4,
+      },
+    ],
+  },
+  {
+    name: "today-new",
+    path: "/:ws/dashboard",
+    setup: async (page) => {
+      // A workspace that just signed up: no agent, channel, chat or numbers.
+      const list = {
+        _metadata: {
+          pagination: { page: 1, perPage: 20, total: 0, totalPage: 1 },
+        },
+        data: [],
+      };
+      const rate = { current: 0, previous: 0 };
+      const at = new Date().toISOString();
+      const analytics = {
+        conversion: {
+          generatedAt: at,
+          conversionRate: rate,
+          daily: [],
+          byChannel: [],
+          medianHoursToOrder: 0,
+        },
+        marketing: {
+          generatedAt: at,
+          positiveRate: rate,
+          daily: [],
+          byChannel: [],
+          unhappy: [],
+        },
+        bot: {
+          generatedAt: at,
+          handoffRate: rate,
+          daily: [],
+          reasons: [],
+          byChatbot: [],
+          byChatbotPrevious: [],
+        },
+        customers: {
+          generatedAt: at,
+          tags: [],
+          total: 0,
+          untagged: 0,
+          daily: [],
+          byChannel: [],
+        },
+      };
+      await page.route(
+        /\/(chatbots|account|conversations|orders|knowledge-gaps)(\?|$)/,
+        (route) =>
+          route.request().method() === "GET"
+            ? route.fulfill({ json: { statusCode: 200, ...list } })
+            : route.fallback(),
+      );
+      await page.route(
+        /\/analytics\/(conversion|marketing|bot|customers)(\?|$)/,
+        (route) => {
+          const section = new URL(route.request().url()).pathname
+            .split("/")
+            .pop();
+          return route.fulfill({
+            json: { statusCode: 200, data: analytics[section] },
+          });
+        },
+      );
+      await page.route(/\/nav-counts(\?|$)/, (route) =>
+        route.fulfill({
+          json: {
+            statusCode: 200,
+            data: {
+              pendingSuggestions: 0,
+              accountsNeedingAttention: 0,
+              toolsNeedingAttention: 0,
+              recentPriceAsks: 0,
+              knowledgeGaps: 0,
+              pendingOrders: 0,
+            },
+          },
+        }),
+      );
+      // Reload so every number comes through the routes, then freeze motion
+      // again (the capture's own freeze style goes with the reload).
+      await page.reload({ waitUntil: "load" });
+      await page.addStyleTag({
+        content:
+          "*,*::before,*::after{animation:none!important;transition:none!important}" +
+          "[data-agentation-portal],agentation-toolbar,.tsqd-parent-container{display:none!important}",
+      });
+      await page
+        .getByText(/^(Start here|Bắt đầu từ đây)$/)
+        .waitFor({ timeout: 10000 });
+    },
+    marks: [
+      {
+        id: "checklist",
+        target: "text=/^(Get your agent live|Đưa agent vào hoạt động)$/",
+        up: 2,
+        pad: 4,
+      },
+      {
+        id: "start",
+        target: "role=button[name=/^(Create agent|Tạo agent)$/]",
+        pad: 4,
+      },
+    ],
+  },
+  {
+    name: "knowledge-gaps",
+    path: "/:ws/dashboard/knowledge-gaps",
+    marks: [
+      {
+        id: "question",
+        target: "text=/^(Question|Câu hỏi)$/",
+        up: 1,
+        pad: 4,
+      },
+      {
+        id: "answer",
+        target: "text=/^(Answer|Câu trả lời)$/",
+        to: "[contenteditable=true]",
+        pad: 4,
+      },
+      {
+        id: "save",
+        target: "role=button[name=/^(Skip|Bỏ qua)$/]",
+        to: "role=button[name=/^(Save and continue|Lưu và tiếp tục)$/]",
+        pad: 4,
+      },
+    ],
+  },
+  {
+    name: "conversations",
+    path: "/:ws/conversations/conv2",
+    marks: [
+      {
+        id: "quick",
+        target: "text=/^(Quick filters|Lọc nhanh)$/",
+        up: 1,
+        pad: 4,
+      },
+      {
+        id: "brief",
+        target: "text=/^(Brief for staff|Tóm tắt cho nhân viên)$/",
+        up: 3,
+        pad: 2,
+      },
+      {
+        id: "teach",
+        target: "role=link[name=/^(Teach the bot|Dạy bot)$/]",
+        pad: 4,
+      },
+      {
+        id: "resolve",
+        target: "role=button[name=/^(Resolve|Đã xử lý)$/] >> nth=-1",
+        pad: 4,
+      },
+      {
+        id: "order",
+        target: "text=/^(Orders to confirm|Đơn chờ chốt)$/ >> nth=-1",
+        up: 2,
+        pad: 2,
       },
     ],
   },
