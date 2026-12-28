@@ -4,6 +4,7 @@ import {
     PaginationQueryFilterContainInArray,
     PaginationQueryFilterInEnum,
 } from '@app/common/pagination/decorators/pagination.decorator';
+import { RequestTimeout } from '@app/common/request/decorators/request.decorator';
 import { BatchIdsRequestDto } from '@app/common/batch/dtos/batch.request.dto';
 import { BatchResultResponseDto } from '@app/common/batch/dtos/batch.response.dto';
 import { runBatch } from '@app/common/batch/utils/run-batch.util';
@@ -307,6 +308,9 @@ export class KnowledgeItemWorkspaceController {
     @UserProtected()
     @AuthJwtAccessProtected()
     @ApiKeyProtected()
+    // Longer than KNOWLEDGE_LINK_CHECK_HTTP_TIMEOUT_MS, so a sleeping AI
+    // service can wake up before the route gives up.
+    @RequestTimeout('120s')
     @Post('/link-check')
     async linkCheck(
         @Param('knowledgeBaseId') knowledgeBaseId: string,

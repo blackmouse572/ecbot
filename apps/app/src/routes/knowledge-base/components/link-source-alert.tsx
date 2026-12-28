@@ -10,6 +10,8 @@ type Props = {
   description: ReactNode;
   /** The fix, on the right: Kiểm tra lại, Thử lại. */
   action?: ReactNode;
+  /** Match the card this alert replaces, so the logo keeps its size. */
+  logoSize?: "small" | "large";
 };
 
 /**
@@ -22,6 +24,7 @@ export const LinkSourceAlert: FC<Props> = ({
   title,
   description,
   action,
+  logoSize = "small",
 }) => (
   <Alert
     variant={variant}
@@ -29,7 +32,7 @@ export const LinkSourceAlert: FC<Props> = ({
     className="grid-cols-1 [&>svg]:hidden"
   >
     <div className="flex items-center gap-x-3">
-      <LinkSourceLogo provider={provider} size="small" badge={variant} />
+      <LinkSourceLogo provider={provider} size={logoSize} badge={variant} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Text size="small" weight="plus">
           {title}
