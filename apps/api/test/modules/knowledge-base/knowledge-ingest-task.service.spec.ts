@@ -1281,6 +1281,30 @@ describe('KnowledgeIngestTaskService', () => {
                 );
             });
 
+            it('reads a shared Google file with tokens for less than one page, since it is not crawled', async () => {
+                findOneById.mockResolvedValue({
+                    id: 'item-1',
+                    type: ENUM_KNOWLEDGE_BASE_ITEM_TYPE.URL,
+                    content:
+                        'https://docs.google.com/spreadsheets/d/1Kq8vR2mXo7d/edit',
+                    title: 'Bảng giá',
+                    metadata: {},
+                    knowledgeBase: { id: 'kb-1', workspace: { id: 'ws-1' } },
+                });
+                meter.check.mockResolvedValue({
+                    allowed: true,
+                    remaining: 5_000,
+                });
+
+                await service.handle(ingestDto, 0);
+
+                expect(httpPost).toHaveBeenCalledWith(
+                    expect.stringContaining('/api/rag/ingest/url'),
+                    expect.anything(),
+                    expect.anything()
+                );
+            });
+
             it('fails the item when the tokens left cannot pay for one page', async () => {
                 meter.check.mockResolvedValue({
                     allowed: true,

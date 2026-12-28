@@ -53,8 +53,8 @@ describe('KnowledgeLinkCheckService', () => {
             provider: 'google_sheets',
             parts: [{ name: 'Bánh kem', rows: 120 }],
             rows: 120,
-            error: null,
         });
+        expect(result.error).toBeUndefined();
     });
 
     it('passes on why a known file cannot be added', async () => {
