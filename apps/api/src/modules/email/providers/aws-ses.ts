@@ -21,6 +21,7 @@ import { EmailLowTokenBalanceDto } from '../dtos/email.low-token-balance.dto';
 import { EmailHandoffDto } from '../dtos/email.handoff.dto';
 import { EmailMemberJoinedDto } from '../dtos/email.member-joined.dto';
 import { EmailMfaChangedDto } from '../dtos/email.mfa-changed.dto';
+import { EmailOnboardedDto } from '../dtos/email.onboarded.dto';
 import { EmailPaymentFailedDto } from '../dtos/email.payment-failed.dto';
 import { EmailPlanRenewalReminderDto } from '../dtos/email.plan-renewal-reminder.dto';
 import { ENUM_MESSAGE_LANGUAGE } from 'src/common/message/enums/message.enum';
@@ -173,6 +174,37 @@ export class AwsSESProvider implements IEmailService {
         } catch (err: unknown) {
             this.logger.error(err);
 
+            return false;
+        }
+    }
+
+    async sendOnboarded(
+        { name, email }: EmailSendDto,
+        { workspaceName, dashboardUrl, language }: EmailOnboardedDto
+    ): Promise<boolean> {
+        // The SES template has only these two branches, as the Resend copy.
+        const lang =
+            language === ENUM_MESSAGE_LANGUAGE.VI
+                ? ENUM_MESSAGE_LANGUAGE.VI
+                : ENUM_MESSAGE_LANGUAGE.EN;
+        try {
+            await this.awsSESService.send({
+                templateName: ENUM_SEND_EMAIL_PROCESS.ONBOARDED,
+                recipients: [email],
+                sender: this.fromEmail,
+                templateData: {
+                    homeName: this.homeName,
+                    name: title(name),
+                    supportEmail: this.supportEmail ?? '',
+                    homeUrl: this.homeUrl,
+                    workspaceName,
+                    dashboardUrl: `${this.homeUrl}${dashboardUrl}`,
+                    language: lang,
+                },
+            });
+            return true;
+        } catch (err: unknown) {
+            this.logger.error(err);
             return false;
         }
     }

@@ -30,6 +30,7 @@ export async function renderTemplate<P extends object>(
         TempPasswordEmail,
         VerificationEmail,
         WelcomeEmail,
+        OnboardedEmail,
     } = await import('@app/modules/email/email-template-components');
 
     const templates: {
@@ -39,6 +40,7 @@ export async function renderTemplate<P extends object>(
     } = {
         [EmailSubject.ChangePassword]: ChangePasswordEmail,
         [EmailSubject.Welcome]: WelcomeEmail,
+        [EmailSubject.Onboarded]: OnboardedEmail,
         [EmailSubject.CreateAccount]: CreateEmail,
         [EmailSubject.ResetPassword]: ResetPasswordEmail,
         [EmailSubject.TempPassword]: TempPasswordEmail,

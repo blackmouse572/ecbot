@@ -82,6 +82,7 @@ import { WorkspaceMemberService } from '../services/workspace.member.service';
 import { WorkspaceOwnerService } from '../services/workspace.owner.service';
 import { WorkSpaceGetResponseDto } from '../dtos/response/workspace.get.response';
 
+import { OnboardedEmailService } from '@app/modules/workspace/services/onboarded-email.service';
 @ApiTags('modules.owner.workspace')
 @Controller({
     version: '1',
@@ -99,7 +100,8 @@ export class WorkspaceController {
         private readonly activityService: ActivityService,
         private readonly notificationService: NotificationService,
         private readonly awsS3Service: AwsS3Service,
-        private readonly configService: ConfigService
+        private readonly configService: ConfigService,
+        private readonly onboardedEmail: OnboardedEmailService
     ) {
         // Same pattern as reset-password.service.ts: the emailed invite link
         // must come from configured home.url, not the caller-controlled
@@ -319,6 +321,8 @@ export class WorkspaceController {
                 },
             }
         );
+
+        await this.onboardedEmail.send(user, newWorkspace);
 
         return { data: this.workSpaceService.mapGet(newWorkspace) };
     }

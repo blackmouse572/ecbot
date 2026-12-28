@@ -24,6 +24,7 @@ import { CustomerModule } from '../customer/customer.module';
 import { UserRepositoryModule } from '../user/repository/user.repository.module';
 import { CloudTasksQueueModule } from '@app/worker/cloud-tasks-queue.module';
 import { MemberJoinedEmailService } from './services/member-joined-email.service';
+import { OnboardedEmailService } from './services/onboarded-email.service';
 import { WorkspaceSeatQuotaService } from './services/workspace-seat-quota.service';
 import { WorkspaceInvitationAcceptService } from './services/workspace-invitation-accept.service';
 import { WorkspaceAbilityService } from './services/workspace-ability.service';
@@ -55,6 +56,7 @@ import { WorkspaceAbilityService } from './services/workspace-ability.service';
         AwsS3Service,
         WorkspacePolicyGuard,
         MemberJoinedEmailService,
+        OnboardedEmailService,
         WorkspaceSeatQuotaService,
         WorkspaceInvitationAcceptService,
         WorkspaceAbilityService,
@@ -67,6 +69,7 @@ import { WorkspaceAbilityService } from './services/workspace-ability.service';
         WorkspaceMemberService,
         WorkspaceRequestService,
         WorkspaceSeatQuotaService,
+        OnboardedEmailService,
     ],
 })
 export class WorkSpaceModule {}
