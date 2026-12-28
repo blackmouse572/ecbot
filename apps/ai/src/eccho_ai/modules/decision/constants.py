@@ -8,6 +8,15 @@ says in its own words and language, or give an empty string when the state does
 not say. Judge only from the state. Do not explain.
 """
 
+# For an install without OpenRouter: its Decisions API is OpenRouter's only,
+# so the extract model answers the same typed questions as structured output.
+DECIDE_SYSTEM_PROMPT = """\
+You answer questions about a piece of state. For a choice question, give the
+id of the option that fits best and how sure you are, from 0 to 1. For a
+likelihood question, give the probability from 0 to 1 that the answer is yes.
+Judge only from the state. Do not explain.
+"""
+
 # Matches the profile's longest text field (PROFILE_LIMITS.longText).
 TEXT_ANSWER_MAX = 1000
 

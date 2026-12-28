@@ -12,7 +12,9 @@ from functools import lru_cache
 from async_lru import alru_cache
 from tenacity import retry
 
+from eccho_ai.core.ai_providers import ai_providers
 from eccho_ai.core.app_logger import get_logger
+from eccho_ai.core.sentry import report_ai_fallback
 from eccho_ai.core.variables import AppVars
 from eccho_ai.llm.retrievers.embeddings import get_embeddings_client
 from eccho_ai.llm.retrievers.retry import _RETRY
@@ -109,6 +111,14 @@ RETRIEVAL_NO_QUERY = "no_query"
 # The chatbot's whole knowledge fit RAG_FULL_KNOWLEDGE_MAX_CHARS and was sent
 # as is, without a search.
 RETRIEVAL_FULL = "full"
+
+
+async def _no_rows() -> list[dict[str, Any]]:
+    return []
+
+
+async def _no_media() -> list[Any]:
+    return []
 
 
 class RetrievalStageError(Exception):
@@ -260,9 +270,18 @@ class RAGRetrievalService:
             )
         except Exception as exc:
             raise RetrievalStageError("store_failed") from exc
+        can_embed = self._can_embed()
+        if not can_embed:
+            # Embeddings are OpenRouter's (phase 1): without its key, search by
+            # keywords only and skip image search (ADR 0028).
+            report_ai_fallback("knowledge_search", "no_openrouter")
         if full:
             # The embedding only serves search: a bot without images skips it.
-            media = await self._search_media(await self._embed(clean_query), chatbot_id) if has_media else []
+            media = (
+                await self._search_media(await self._embed(clean_query), chatbot_id)
+                if has_media and can_embed
+                else []
+            )
             return RAGRetrievalResult(
                 query=clean_query,
                 chunks=full,
@@ -279,8 +298,10 @@ class RAGRetrievalService:
                 status=RETRIEVAL_NO_DOCUMENTS,
             )
 
-        query_embedding = await self._embed(clean_query)
-        media_search = asyncio.ensure_future(self._search_media(query_embedding, chatbot_id))
+        query_embedding = await self._embed(clean_query) if can_embed else None
+        media_search = asyncio.ensure_future(
+            self._search_media(query_embedding, chatbot_id) if query_embedding else _no_media()
+        )
         if document_count == 0:
             return RAGRetrievalResult(
                 query=clean_query,
@@ -295,7 +316,9 @@ class RAGRetrievalService:
                     embedding=query_embedding,
                     chatbot_id=chatbot_id,
                     limit=AppVars.RAG_RETRIEVAL_CANDIDATE_LIMIT,
-                ),
+                )
+                if query_embedding
+                else _no_rows(),
                 self.store.full_text_search_chunks(
                     query=clean_query,
                     chatbot_id=chatbot_id,
@@ -361,6 +384,9 @@ class RAGRetrievalService:
 
     def format_context(self, chunks: list[RetrievedChunk]) -> str:
         return format_context(chunks)
+
+    def _can_embed(self) -> bool:
+        return self._embedder is not None or bool(ai_providers.openrouter_key())
 
     async def _embed(self, query: str) -> list[float]:
         try:

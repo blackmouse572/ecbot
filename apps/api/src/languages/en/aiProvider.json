@@ -1,6 +1,7 @@
 {
     "admin": {
         "list": "AI providers retrieved successfully.",
+        "features": "AI features retrieved successfully.",
         "test": "Connection works.",
         "create": "AI provider added.",
         "update": "AI provider saved.",

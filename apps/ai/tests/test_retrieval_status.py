@@ -267,3 +267,26 @@ def test_blocked_turn_still_reports_retrieval(client, monkeypatch):
     metadata = res.json()["data"]["metadata"]
     assert metadata["guardrail_block"] is True
     assert metadata["retrieval"] == {"status": "no_documents"}
+
+
+async def test_without_an_embedding_key_search_uses_keywords_only(monkeypatch):
+    """No OpenRouter key (embeddings are OpenRouter's in phase 1): the query
+    is not embedded, and full-text search alone answers (ADR 0028)."""
+    from pydantic import SecretStr
+
+    from eccho_ai.core.ai_providers import ai_providers
+
+    monkeypatch.setattr(AppVars, "OPENROUTER_API_KEY", SecretStr(""))
+    monkeypatch.setattr(ai_providers, "_by_slug", {})
+
+    class _KeywordStore(_Store):
+        async def similarity_search_chunks(self, **_kw):
+            raise AssertionError("no embedding, no similarity search")
+
+        async def full_text_search_chunks(self, **_kw):
+            return [{**_row("c-2", 1.0), "fts_rank": 0.8}]
+
+    result = await RAGRetrievalService(store=_KeywordStore()).retrieve(chatbot_id="bot", query="menu?")
+
+    assert result.status == "ok"
+    assert [c.chunk_id for c in result.chunks] == ["c-2"]

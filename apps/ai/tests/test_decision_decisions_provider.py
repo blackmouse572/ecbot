@@ -23,6 +23,16 @@ from eccho_ai.modules.decision.decisions import (
 )
 from eccho_ai.modules.decision.models import DecisionQuestion
 
+
+@pytest.fixture(autouse=True)
+def _openrouter_key(monkeypatch):
+    """system-one asks OpenRouter's Decisions API only when a key is set;
+    without one it falls back to the extract model."""
+    from pydantic import SecretStr
+
+    monkeypatch.setattr(AppVars, "OPENROUTER_API_KEY", SecretStr("sk-or-test"))
+
+
 JEV = "~typesafe/jev-latest"
 
 

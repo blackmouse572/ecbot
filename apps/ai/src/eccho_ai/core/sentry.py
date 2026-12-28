@@ -63,3 +63,18 @@ def report_model_failure(exc: BaseException, model: str) -> None:
         scope.set_tag("model", model)
         scope.fingerprint = ["model-failure", model]
         sentry_sdk.capture_exception(exc)
+
+
+_FALLBACKS_REPORTED: set[tuple[str, str]] = set()
+
+
+def report_ai_fallback(feature: str, reason: str) -> None:
+    """One Sentry event per process when a feature runs on its fallback or
+    is off because no AI provider can do it (ADR 0028)."""
+    if (feature, reason) in _FALLBACKS_REPORTED:
+        return
+    _FALLBACKS_REPORTED.add((feature, reason))
+    with sentry_sdk.new_scope() as scope:
+        scope.set_tag("ai_feature", feature)
+        scope.fingerprint = ["ai-fallback", feature, reason]
+        sentry_sdk.capture_message(f"AI feature {feature} on fallback: {reason}", level="warning")
