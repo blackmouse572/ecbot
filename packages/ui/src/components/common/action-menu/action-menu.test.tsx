@@ -67,4 +67,33 @@ describe("ActionMenu", () => {
       await screen.findByRole("menuitem", { name: "View profile" }),
     ).toHaveAttribute("href", "https://www.facebook.com/1");
   });
+
+  it("sits above the popover or sheet it opens from", async () => {
+    const router = createMemoryRouter([
+      {
+        path: "/",
+        element: (
+          <ActionMenu
+            groups={[
+              {
+                actions: [
+                  {
+                    label: "Delete",
+                    onClick: () => {},
+                    icon: <PencilSquare />,
+                  },
+                ],
+              },
+            ]}
+          />
+        ),
+      },
+    ]);
+    render(<RouterProvider router={router} />);
+
+    await userEvent.setup().click(screen.getByRole("button"));
+
+    // Radix copies this onto the portaled wrapper; popovers are z-50.
+    expect(await screen.findByRole("menu")).toHaveClass("z-50");
+  });
 });

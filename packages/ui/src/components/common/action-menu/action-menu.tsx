@@ -47,7 +47,9 @@ export const ActionMenu: FC<ActionMenuProps> = ({
   return (
     <DropdownMenu>
       <DropdownMenu.Trigger asChild>{inner}</DropdownMenu.Trigger>
-      <DropdownMenu.Content>
+      {/* The menu is portaled with no z-index of its own, so it would open
+          behind a z-50 popover or sheet. */}
+      <DropdownMenu.Content className="z-50">
         {groups.map((group, index) => {
           if (!group.actions.length) {
             return null;

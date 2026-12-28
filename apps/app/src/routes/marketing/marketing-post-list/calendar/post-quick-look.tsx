@@ -37,7 +37,7 @@ export const PostQuickLook: FC<Props> = ({ post, children }) => {
               <Drawer.Title className="sr-only">
                 {postTitle(post.text)}
               </Drawer.Title>
-              <div className="min-h-0 flex-1 overflow-y-auto">
+              <div className="flex min-h-0 flex-col">
                 <PostQuickLookBody post={post} />
               </div>
             </Drawer.Content>
@@ -56,7 +56,7 @@ export const PostQuickLook: FC<Props> = ({ post, children }) => {
           side="right"
           sideOffset={6}
           collisionPadding={12}
-          className="bg-ui-bg-base text-ui-fg-base shadow-elevation-flyout data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 z-50 w-80 overflow-hidden rounded-lg ease-out outline-none duration-150"
+          className="bg-ui-bg-base text-ui-fg-base shadow-elevation-flyout data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 z-50 flex max-h-[min(32rem,var(--radix-popover-content-available-height))] w-80 flex-col overflow-hidden rounded-lg ease-out outline-none duration-150"
         >
           <PostQuickLookBody post={post} />
         </RadixPopover.Content>

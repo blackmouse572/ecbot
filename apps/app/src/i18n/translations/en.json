@@ -5421,7 +5421,9 @@
         "now": "Post now",
         "later": "Schedule",
         "at": "Date and time",
-        "time": "Time"
+        "time": "Time",
+        "pick": "Pick date and time",
+        "dayFirst": "Pick a day first"
       },
       "preview": {
         "title": "Preview",

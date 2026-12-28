@@ -14,16 +14,7 @@ import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { readApiError } from "@/libs/api-error";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Sparkles } from "@medusajs/icons";
-import { I18nProvider } from "@/providers/i18n/i18n-provider";
-import {
-  Button,
-  clx,
-  DatePicker,
-  Heading,
-  Input,
-  Text,
-  toast,
-} from "@medusajs/ui";
+import { Button, clx, Heading, Text, toast } from "@medusajs/ui";
 import { Form } from "@repo/ui/common-components";
 import { useMemo, type FC } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -39,6 +30,7 @@ import {
 import { PostAccountPicker } from "./post-account-picker";
 import { PostImages } from "./post-images";
 import { PostPreview } from "./post-preview";
+import { PostTimePicker } from "./post-time-picker";
 import {
   fromPost,
   isPostAccount,
@@ -46,8 +38,6 @@ import {
   postProblems,
   toLocalInput,
   toPostBody,
-  withPostDay,
-  withPostTime,
 } from "./utils";
 
 type PostComposeFormProps = {
@@ -334,39 +324,16 @@ export const PostComposeForm: FC<PostComposeFormProps> = ({ post }) => {
                         ))}
                       </div>
                       {values.when === "later" && (
-                        // The picker writes the date the way the UI language
-                        // does; the time sits in its own field.
-                        <div className="grid w-72 grid-cols-[1fr_6.5rem] gap-x-2">
-                          <I18nProvider>
-                            <Form.Control>
-                              <DatePicker
-                                aria-label={t("marketing.compose.when.at")}
-                                minValue={new Date()}
-                                value={
-                                  field.value ? new Date(field.value) : null
-                                }
-                                onChange={(day) => {
-                                  if (!day) return;
-                                  form.clearErrors("publishAt");
-                                  field.onChange(withPostDay(field.value, day));
-                                }}
-                              />
-                            </Form.Control>
-                          </I18nProvider>
-                          <Input
-                            type="time"
-                            aria-label={t("marketing.compose.when.time")}
-                            className="tabular-nums"
-                            disabled={!field.value}
-                            value={field.value.slice(11, 16)}
-                            onChange={(event) =>
-                              event.target.value &&
-                              field.onChange(
-                                withPostTime(field.value, event.target.value),
-                              )
-                            }
+                        <Form.Control>
+                          <PostTimePicker
+                            className="w-64"
+                            value={field.value}
+                            onChange={(next) => {
+                              form.clearErrors("publishAt");
+                              field.onChange(next);
+                            }}
                           />
-                        </div>
+                        </Form.Control>
                       )}
                     </div>
                     <Form.ErrorMessage />

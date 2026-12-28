@@ -1,6 +1,7 @@
 import type { MarketingPostGetResponseDto } from "@/hooks/api/marketing-posts";
 import { useDate } from "@/hooks/use-date";
 import { clx } from "@medusajs/ui";
+import { ScrollArea } from "@repo/ui/components";
 import { isSameDay } from "date-fns";
 import { useEffect, useRef, type FC } from "react";
 import { FIRST_SHOWN_HOUR, HOUR_HEIGHT } from "./constants";
@@ -74,9 +75,10 @@ export const WeekGrid: FC<Props> = ({
           );
         })}
       </div>
-      <div
-        ref={scroller}
-        className="h-[min(640px,calc(100dvh-320px))] min-h-80 overflow-y-auto"
+      {/* The overlay bar takes no width, so the columns stay under their day. */}
+      <ScrollArea
+        viewportRef={scroller}
+        className="h-[min(640px,calc(100dvh-320px))] min-h-80"
       >
         <div className="grid grid-cols-[56px_repeat(7,minmax(0,1fr))]">
           <div>
@@ -132,7 +134,7 @@ export const WeekGrid: FC<Props> = ({
             );
           })}
         </div>
-      </div>
+      </ScrollArea>
     </div>
   );
 };
