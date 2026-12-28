@@ -118,6 +118,7 @@ class RAGIngestService:
         parsers: list[str] | None = None,
         title: str | None = None,
         max_pages: int = 1,
+        previous_hash: str | None = None,
     ) -> RAGIngestResponse:
         normalized_url = self._normalize_url(url)
         # Checked here, before the scraper: it failed on a private URL with a
@@ -147,6 +148,7 @@ class RAGIngestService:
                 chunk_overlap=chunk_overlap,
                 metadata=metadata,
                 title=title,
+                previous_hash=previous_hash,
             )
 
         api_key = AppVars.FIRECRAWL_API_KEY.get_secret_value()
@@ -271,9 +273,25 @@ class RAGIngestService:
         chunk_overlap: int,
         metadata: dict | None,
         title: str | None,
+        previous_hash: str | None = None,
     ) -> RAGIngestResponse:
         if not link.text:
             raise ValueError("No extractable text found in scraped URL")
+        content_hash = hashlib.sha256(link.text.encode("utf-8")).hexdigest()
+        if previous_hash and previous_hash == content_hash:
+            # Same file as last time: keep the indexed copy, embed nothing.
+            return RAGIngestResponse(
+                filename="",
+                stored_path="",
+                chunk_size=chunk_size,
+                chunk_overlap=chunk_overlap,
+                embedding_model=self.embedding_model,
+                embedding_dimension=self.embedding_dimension,
+                page_title=link.title,
+                link=link.summary(),
+                content_hash=content_hash,
+                unchanged=True,
+            )
         document_id = uuid4()
         source_filename = f"{self._safe_filename(link.title or self._url_source_filename(url))}.txt"
         stored_path = self._save_text_document(link.text, document_id=document_id, filename=source_filename)
@@ -288,7 +306,8 @@ class RAGIngestService:
             "provider": link.provider,
             "title": title or link.title,
         }
-        await self.store.delete_by_knowledge_item(knowledge_item_id)  # idempotent upsert
+        # Index the new copy first and drop the old one after, so a failed
+        # update leaves the agent the last good copy.
         chunk_count, usage = await self._ingest_document(
             document_id=document_id,
             document=link.documents,
@@ -299,6 +318,7 @@ class RAGIngestService:
             chunk_overlap=chunk_overlap,
             metadata=merged_metadata,
         )
+        await self.store.delete_by_knowledge_item(knowledge_item_id, keep_document_id=document_id)
         return RAGIngestResponse(
             document_id=document_id,
             filename=source_filename,
@@ -314,7 +334,7 @@ class RAGIngestService:
             page_title=link.title,
             preview=link.text[:URL_PREVIEW_CHARS],
             link=link.summary(),
-            content_hash=hashlib.sha256(link.text.encode("utf-8")).hexdigest(),
+            content_hash=content_hash,
         )
 
     async def ingest_text(

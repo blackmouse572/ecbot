@@ -88,6 +88,19 @@ describe('KnowledgeFailureNotifierService', () => {
         );
     });
 
+    it('says a shared file was not updated and the last copy is kept', async () => {
+        const { service, notificationService } = setup(item({ id: 'user-1' }));
+
+        await service.notifyFailed(
+            'item-1',
+            ENUM_KNOWLEDGE_FAILURE_KIND.LINK_UPDATE
+        );
+
+        expect(notificationService.create.mock.calls[0][0].title).toBe(
+            'knowledgeItem.notification.linkUpdateFailed.title'
+        );
+    });
+
     it('does nothing for an item that no longer exists', async () => {
         const { service, notificationService } = setup(null);
         await service.notifyFailed(

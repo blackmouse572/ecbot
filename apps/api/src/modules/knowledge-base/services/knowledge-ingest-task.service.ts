@@ -30,6 +30,7 @@ import {
     RAG_INGEST_URL_HTTP_TIMEOUT_MS,
     KNOWLEDGE_CRAWL_TOKENS_PER_PAGE,
     KNOWLEDGE_URL_MAX_PAGES,
+    KNOWLEDGE_LINK_MAX_FAILURES,
 } from '../constants/knowledge-ingest.constant';
 import { KnowledgeIngestTaskDto } from '../dtos/knowledge-ingest.task.dto';
 import { PermanentIngestError } from '../errors/permanent-ingest.error';
@@ -67,6 +68,21 @@ export function extractIngestErrorMessage(err: any): string {
         return msg;
     }
     return (err as Error)?.message ?? String(err);
+}
+
+/**
+ * What a shared file's item keeps after a good read: what it held, its hash,
+ * when it was checked, and no failure left from an earlier update.
+ */
+function linkState(data: any): Record<string, any> {
+    return {
+        link: data.link,
+        contentHash: data.content_hash,
+        linkCheckedAt: new Date().toISOString(),
+        linkFailures: undefined,
+        linkError: undefined,
+        linkPaused: undefined,
+    };
 }
 
 /** The owner's page limit for a website item, kept within 1..max. */
@@ -133,6 +149,8 @@ export class KnowledgeIngestTaskService {
                 }
                 throw err;
             }
+        } else if (dto.jobName === ENUM_RAG_INGEST_PROCESS.UPDATE_LINK) {
+            await this.updateLink(knowledgeItemId, retryCount);
         } else if (dto.jobName === ENUM_RAG_INGEST_PROCESS.REINDEX_LINKS) {
             try {
                 await firstValueFrom(
@@ -352,15 +370,133 @@ export class KnowledgeIngestTaskService {
                 }),
                 // A shared Google file: provider, tabs and size for the owner,
                 // and a hash so an update can skip a file that didn't change.
-                ...(data?.link && {
-                    link: data.link,
-                    contentHash: data.content_hash,
-                }),
+                ...(data?.link && linkState(data)),
             },
         });
         this.logger.log(
             `ingest done item=${knowledgeItemId} chunks=${data?.chunk_count ?? 0}`
         );
+    }
+
+    /**
+     * Reads a shared file again. The agent keeps the copy it has until the new
+     * one is indexed, so the item never shows as processing; a failure keeps
+     * that copy, says why on the item and tells the owner on the first one.
+     */
+    private async updateLink(
+        knowledgeItemId: string,
+        retryCount: number
+    ): Promise<void> {
+        const item = await this.knowledgeItemService.findOneById(
+            knowledgeItemId,
+            { populate: ['knowledgeBase'] }
+        );
+        if (
+            !item ||
+            item.type !== ENUM_KNOWLEDGE_BASE_ITEM_TYPE.URL ||
+            item.status !== ENUM_KNOWLEDGE_BASE_ITEM_STATUS.COMPLETED ||
+            !item.metadata?.link
+        ) {
+            return;
+        }
+        const metadata: Record<string, any> = { ...item.metadata };
+        const workspaceId: string | undefined =
+            item.knowledgeBase?.workspace?.id;
+
+        let data: any;
+        try {
+            const budget = workspaceId
+                ? await this.meter?.check(workspaceId)
+                : undefined;
+            if (budget && !budget.allowed) {
+                throw new PermanentIngestError(RAG_INGEST_NO_TOKENS_ERROR);
+            }
+            data = await this.ingestUrl(
+                item,
+                await this.chatbotIdsFor(knowledgeItemId),
+                undefined,
+                metadata.contentHash
+            );
+        } catch (err) {
+            const kind = classifyIngestError(err);
+            const message = extractIngestErrorMessage(err);
+            this.logger.error(
+                `link update failed item=${knowledgeItemId} kind=${kind} attempt=${retryCount + 1}/${RAG_INGEST_MAX_ATTEMPTS}: ${message}`
+            );
+            if (
+                kind === 'transient' &&
+                retryCount + 1 < RAG_INGEST_MAX_ATTEMPTS
+            ) {
+                throw err;
+            }
+            await this.recordLinkFailure(knowledgeItemId, metadata, message);
+            return;
+        }
+
+        if (data?.unchanged) {
+            await this.knowledgeItemService.updateStatus(knowledgeItemId, {
+                status: ENUM_KNOWLEDGE_BASE_ITEM_STATUS.COMPLETED,
+                metadata: { ...metadata, ...linkState(data) },
+            });
+            return;
+        }
+
+        const usage = parseWireTokenUsage(data?.usage);
+        if (workspaceId && usage) {
+            await this.recordUsage(workspaceId, knowledgeItemId, {
+                usage,
+                model: data?.embedding_model,
+            });
+        }
+        if (workspaceId && (await this.storageQuota.isOverLimit(workspaceId))) {
+            await this.deleteIndexed(knowledgeItemId);
+            await this.markFailed(
+                knowledgeItemId,
+                RAG_INGEST_STORAGE_FULL_ERROR
+            );
+            return;
+        }
+        await this.knowledgeItemService.updateStatus(knowledgeItemId, {
+            status: ENUM_KNOWLEDGE_BASE_ITEM_STATUS.COMPLETED,
+            processedAt: new Date(),
+            metadata: {
+                ...metadata,
+                chunkCount: data?.chunk_count ?? 0,
+                pageTitle: data?.page_title,
+                preview: data?.preview,
+                ...linkState(data),
+            },
+        });
+        this.logger.log(
+            `link update done item=${knowledgeItemId} chunks=${data?.chunk_count ?? 0}`
+        );
+    }
+
+    private async recordLinkFailure(
+        knowledgeItemId: string,
+        metadata: Record<string, any>,
+        message: string
+    ): Promise<void> {
+        const failures = Number(metadata.linkFailures ?? 0) + 1;
+        await this.knowledgeItemService.updateStatus(knowledgeItemId, {
+            status: ENUM_KNOWLEDGE_BASE_ITEM_STATUS.COMPLETED,
+            metadata: {
+                ...metadata,
+                linkCheckedAt: new Date().toISOString(),
+                linkFailures: failures,
+                linkError: message,
+                ...(failures >= KNOWLEDGE_LINK_MAX_FAILURES && {
+                    linkPaused: true,
+                }),
+            },
+        });
+        // One notification per failing item, not one a week.
+        if (failures === 1) {
+            await this.failureNotifier.notifyFailed(
+                knowledgeItemId,
+                ENUM_KNOWLEDGE_FAILURE_KIND.LINK_UPDATE
+            );
+        }
     }
 
     private async recordUsage(
@@ -536,7 +672,8 @@ export class KnowledgeIngestTaskService {
     private async ingestUrl(
         item: any,
         chatbotIds: string[],
-        affordablePages?: number
+        affordablePages?: number,
+        previousHash?: string
     ): Promise<any> {
         const maxPages = urlMaxPages(item.metadata?.maxPages);
         const resp = await firstValueFrom(
@@ -549,6 +686,7 @@ export class KnowledgeIngestTaskService {
                     knowledge_base_id: item.knowledgeBase?.id,
                     title: item.title,
                     max_pages: Math.min(maxPages, affordablePages ?? maxPages),
+                    ...(previousHash && { previous_hash: previousHash }),
                 },
                 {
                     timeout: RAG_INGEST_URL_HTTP_TIMEOUT_MS,

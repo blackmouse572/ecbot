@@ -71,11 +71,13 @@ import {
     KnowledgeItemWorkspaceGetDoc,
     KnowledgeItemWorkspaceListDoc,
     KnowledgeItemWorkspaceUpdateDoc,
+    KnowledgeItemWorkspaceUpdateLinkDoc,
 } from '../docs/knowledge-item.workspace.doc';
 import { KnowledgeItemCreateRequestDto } from '../dtos/request/knowledge-item.create.request.dto';
 import { KnowledgeItemLinkCheckRequestDto } from '../dtos/request/knowledge-item.link-check.request.dto';
 import { KnowledgeItemLinkCheckResponseDto } from '../dtos/response/knowledge-item.link-check.response.dto';
 import { KnowledgeLinkCheckService } from '../services/knowledge-link-check.service';
+import { KnowledgeLinkUpdateService } from '../services/knowledge-link-update.service';
 import { KnowledgeItemUpdateRequestDto } from '../dtos/request/knowledge-item.update.request.dto';
 import { KnowledgeItemResponseDto } from '../dtos/response/knowledge-item.response.dto';
 import {
@@ -124,7 +126,8 @@ export class KnowledgeItemWorkspaceController {
         private readonly knowledgeIngestService: KnowledgeIngestService,
         private readonly knowledgeItemUploadService: KnowledgeItemUploadService,
         private readonly chatbotKnowledgeItemService: ChatbotKnowledgeItemService,
-        private readonly knowledgeLinkCheckService: KnowledgeLinkCheckService
+        private readonly knowledgeLinkCheckService: KnowledgeLinkCheckService,
+        private readonly knowledgeLinkUpdateService: KnowledgeLinkUpdateService
     ) {}
 
     private readonly logger = new Logger(KnowledgeItemWorkspaceController.name);
@@ -312,6 +315,32 @@ export class KnowledgeItemWorkspaceController {
     ): Promise<IResponse<KnowledgeItemLinkCheckResponseDto>> {
         await this.findKnowledgeBaseOrFail(workspace, knowledgeBaseId);
         return { data: await this.knowledgeLinkCheckService.check(dto.url) };
+    }
+
+    @KnowledgeItemWorkspaceUpdateLinkDoc()
+    @Response('knowledgeItem.updateLink')
+    @WorkspacePolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.KNOWLEDGE_BASE,
+        action: [ENUM_POLICY_ACTION.UPDATE],
+    })
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Post('/:id/update-link')
+    async updateLink(
+        @WorkspacePayload() workspace: WorkspaceEntity,
+        @Param('knowledgeBaseId') knowledgeBaseId: string,
+        @Param('id') id: string
+    ): Promise<void> {
+        await this.findKnowledgeBaseOrFail(workspace, knowledgeBaseId);
+        const item = await this.findItemOrFail(knowledgeBaseId, id);
+        if (!this.knowledgeLinkUpdateService.canUpdate(item)) {
+            throw new ConflictException({
+                statusCode: ENUM_APP_STATUS_CODE_ERROR.UNKNOWN,
+                message: 'knowledgeItem.error.notSharedFile',
+            });
+        }
+        await this.knowledgeLinkUpdateService.request(item);
     }
 
     @KnowledgeItemWorkspaceCreateDoc()

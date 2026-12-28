@@ -1696,7 +1696,7 @@ export type ReplyMissedTaskDto = {
 };
 
 export type KnowledgeIngestTaskDto = {
-    jobName: 'ingest' | 'reindex-links' | 'delete';
+    jobName: 'ingest' | 'reindex-links' | 'delete' | 'update-link';
     knowledgeItemId: string;
     chatbotIds?: Array<string>;
 };
@@ -33501,6 +33501,86 @@ export type KnowledgeItemWorkspaceControllerLinkCheckV1Responses = {
 };
 
 export type KnowledgeItemWorkspaceControllerLinkCheckV1Response = KnowledgeItemWorkspaceControllerLinkCheckV1Responses[keyof KnowledgeItemWorkspaceControllerLinkCheckV1Responses];
+
+export type KnowledgeItemWorkspaceControllerUpdateLinkV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        knowledgeBaseId: string;
+        id: string;
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/knowledge-bases/{knowledgeBaseId}/items/{id}/update-link';
+};
+
+export type KnowledgeItemWorkspaceControllerUpdateLinkV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type KnowledgeItemWorkspaceControllerUpdateLinkV1Error = KnowledgeItemWorkspaceControllerUpdateLinkV1Errors[keyof KnowledgeItemWorkspaceControllerUpdateLinkV1Errors];
+
+export type KnowledgeItemWorkspaceControllerUpdateLinkV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type KnowledgeItemWorkspaceControllerUpdateLinkV1Response = KnowledgeItemWorkspaceControllerUpdateLinkV1Responses[keyof KnowledgeItemWorkspaceControllerUpdateLinkV1Responses];
 
 export type KnowledgeItemWorkspaceControllerCreateV1Data = {
     body: KnowledgeItemCreateRequestDto;

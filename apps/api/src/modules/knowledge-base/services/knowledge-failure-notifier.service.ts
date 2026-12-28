@@ -9,6 +9,15 @@ import { WorkspaceMemberRepository } from '@app/modules/workspace/repository/rep
 import { ENUM_KNOWLEDGE_FAILURE_KIND } from '../constants/knowledge-ingest.constant';
 import { KnowledgeItemService } from './knowledge-item.service';
 
+const NOTIFICATION_KEYS: Record<ENUM_KNOWLEDGE_FAILURE_KIND, string> = {
+    [ENUM_KNOWLEDGE_FAILURE_KIND.INGEST]:
+        'knowledgeItem.notification.ingestFailed',
+    [ENUM_KNOWLEDGE_FAILURE_KIND.LINK_SYNC]:
+        'knowledgeItem.notification.linkSyncFailed',
+    [ENUM_KNOWLEDGE_FAILURE_KIND.LINK_UPDATE]:
+        'knowledgeItem.notification.linkUpdateFailed',
+};
+
 /**
  * Tells the owner in-app when a knowledge item fails to process or to sync its
  * chatbot links, so a broken item (the agent silently answering without it,
@@ -49,10 +58,7 @@ export class KnowledgeFailureNotifierService {
                 item.createdBy?.id,
                 workspace?.id
             );
-            const key =
-                kind === ENUM_KNOWLEDGE_FAILURE_KIND.LINK_SYNC
-                    ? 'knowledgeItem.notification.linkSyncFailed'
-                    : 'knowledgeItem.notification.ingestFailed';
+            const key = NOTIFICATION_KEYS[kind];
 
             await Promise.all(
                 recipients.map(recipient =>

@@ -12,7 +12,6 @@ from eccho_ai.modules.rag.constants import LINK_NOT_SHARED, LINK_TOO_MANY_ROWS
 from eccho_ai.modules.rag.links import detect_link, read_link
 from eccho_ai.modules.rag.links.google import rows_to_lines
 
-
 SHEET_URL = "https://docs.google.com/spreadsheets/d/1Kq8vR2mXo7dLumi/edit#gid=0"
 DOC_URL = "https://docs.google.com/document/d/1fT9cLumiDoc/edit?usp=sharing"
 SLIDES_URL = "https://docs.google.com/presentation/d/1SlLumi/edit"

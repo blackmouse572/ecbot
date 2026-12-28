@@ -65,6 +65,7 @@ async def ingest_url(request: RAGUrlIngestRequest):
             parsers=request.parsers,
             title=request.title,
             max_pages=request.max_pages,
+            previous_hash=request.previous_hash,
             metadata={"knowledge_base_id": request.knowledge_base_id} if request.knowledge_base_id else {},
         )
         return AppResponse(data=result)

@@ -7,9 +7,9 @@ from __future__ import annotations
 
 import io
 import re
+from collections.abc import Iterable
 from datetime import date, datetime, time
 from email.message import Message
-from typing import Iterable
 
 import httpx
 from langchain_core.documents import Document
@@ -17,7 +17,12 @@ from langchain_core.documents import Document
 from eccho_ai.llm.retrievers.safe_fetch import safe_get
 from eccho_ai.llm.retrievers.text_processing import normalize_text
 from eccho_ai.modules.rag.constants import LINK_MAX_ROWS, LINK_NOT_SHARED
-from eccho_ai.modules.rag.links.content import LinkContent, LinkNotSharedError, LinkPart, LinkTooManyRowsError
+from eccho_ai.modules.rag.links.content import (
+    LinkContent,
+    LinkNotSharedError,
+    LinkPart,
+    LinkTooManyRowsError,
+)
 
 _LINK = re.compile(
     r"^https?://docs\.google\.com/(spreadsheets|document|presentation)/d/([A-Za-z0-9_-]{6,})"

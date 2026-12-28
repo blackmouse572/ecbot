@@ -14,6 +14,8 @@ import { RagSyncService } from './rag-sync.service';
 import { KnowledgeIngestService } from './knowledge-ingest.service';
 import { KnowledgeIngestTaskService } from './knowledge-ingest-task.service';
 import { KnowledgeLinkCheckService } from './knowledge-link-check.service';
+import { KnowledgeLinkUpdateService } from './knowledge-link-update.service';
+import { KnowledgeLinkUpdateScheduler } from '../schedulers/knowledge-link-update.scheduler';
 import { KnowledgeFailureNotifierService } from './knowledge-failure-notifier.service';
 import { KnowledgeStorageQuotaService } from './knowledge-storage-quota.service';
 import { KnowledgeItemUploadService } from './knowledge-item-upload.service';
@@ -48,6 +50,8 @@ import { WorkspaceRepositoryModule } from '@app/modules/workspace/repository/wor
         KnowledgeItemUploadService,
         KnowledgeGapService,
         KnowledgeLinkCheckService,
+        KnowledgeLinkUpdateService,
+        KnowledgeLinkUpdateScheduler,
     ],
     exports: [
         KnowledgeBaseService,
@@ -65,6 +69,7 @@ import { WorkspaceRepositoryModule } from '@app/modules/workspace/repository/wor
         KnowledgeItemUploadService,
         KnowledgeGapService,
         KnowledgeLinkCheckService,
+        KnowledgeLinkUpdateService,
     ],
 })
 export class KnowledgeBaseServicesModule {}

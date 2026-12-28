@@ -2,6 +2,7 @@
     "list": "Danh sách các mục kiến thức được lấy thành công.",
     "get": "Mục kiến thức được lấy thành công.",
     "linkCheck": "Đã kiểm tra liên kết.",
+    "updateLink": "Đã đưa tệp chia sẻ vào hàng đợi cập nhật.",
     "create": "Mục kiến thức được tạo thành công.",
     "update": "Mục kiến thức được cập nhật thành công.",
     "delete": "Mục kiến thức được xóa thành công.",
@@ -27,7 +28,8 @@
         "uploadNotFound": "Không tìm thấy tệp đã tải lên cho fileKey này. Hãy tải tệp lên đường dẫn trước, hoặc tạo đường dẫn mới.",
         "fileDownloadFailed": "Không tải được tệp từ đường dẫn này. Hãy dùng đường dẫn http hoặc https công khai trỏ thẳng đến tệp.",
         "uploadFailed": "Không lưu được tệp. Hãy thử lại.",
-        "contentRequired": "Mục văn bản hoặc trang web cần có nội dung: chính đoạn văn bản, hoặc đường dẫn trang."
+        "contentRequired": "Mục văn bản hoặc trang web cần có nội dung: chính đoạn văn bản, hoặc đường dẫn trang.",
+        "notSharedFile": "Chỉ cập nhật được tệp chia sẻ đã đọc xong. Hãy xử lý mục này trước."
     },
     "notification": {
         "ingestFailed": {
@@ -37,6 +39,10 @@
         "linkSyncFailed": {
             "title": "Chatbot chưa dùng được kiến thức",
             "message": "Không kết nối được \"{title}\" với chatbot, nên chatbot sẽ không tìm thấy nội dung này. Hãy gỡ mục khỏi chatbot rồi thêm lại."
+        },
+        "linkUpdateFailed": {
+            "title": "Không cập nhật được tệp chia sẻ",
+            "message": "Không đọc lại được \"{title}\", nên agent vẫn dùng bản trước đó. Mở mục để xem lý do rồi thử lại."
         },
         "actionText": "Mở mục"
     }

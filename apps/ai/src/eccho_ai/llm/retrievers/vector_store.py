@@ -237,18 +237,29 @@ class PgVectorStore:
                 error_message,
             )
 
-    async def delete_by_knowledge_item(self, knowledge_item_id: str) -> int:
+    async def delete_by_knowledge_item(
+        self, knowledge_item_id: str, *, keep_document_id: UUID | None = None
+    ) -> int:
         """Delete all documents whose metadata.knowledge_item_id matches.
 
+        `keep_document_id` spares the copy just indexed, so an update can
+        index the new copy before it drops the old one.
         Chunks are removed via ON DELETE CASCADE.
         Returns the number of document rows deleted.
         """
         pool = await get_pool()
         async with pool.acquire() as conn:
-            result = await conn.execute(
-                "DELETE FROM rag.rag_documents WHERE metadata->>'knowledge_item_id' = $1",
-                knowledge_item_id,
-            )
+            if keep_document_id is None:
+                result = await conn.execute(
+                    "DELETE FROM rag.rag_documents WHERE metadata->>'knowledge_item_id' = $1",
+                    knowledge_item_id,
+                )
+            else:
+                result = await conn.execute(
+                    "DELETE FROM rag.rag_documents WHERE metadata->>'knowledge_item_id' = $1 AND id <> $2",
+                    knowledge_item_id,
+                    keep_document_id,
+                )
             # asyncpg returns e.g. "DELETE 1"
             return int(result.split()[-1]) if result else 0
 

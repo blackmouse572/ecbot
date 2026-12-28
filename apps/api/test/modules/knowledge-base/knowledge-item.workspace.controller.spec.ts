@@ -43,7 +43,8 @@ describe('KnowledgeItemWorkspaceController.create', () => {
                 {} as any
             ),
             {} as any,
-            { check: jest.fn() } as any
+            { check: jest.fn() } as any,
+            {} as any
         );
     });
 
@@ -159,7 +160,8 @@ describe('KnowledgeItemWorkspaceController.create (MEDIA)', () => {
                 {} as any
             ),
             {} as any,
-            { check: jest.fn() } as any
+            { check: jest.fn() } as any,
+            {} as any
         );
     });
 
@@ -345,7 +347,8 @@ describe('KnowledgeItemWorkspaceController.batchTag', () => {
             {} as any,
             {} as any,
             {} as any,
-            { check: jest.fn() } as any
+            { check: jest.fn() } as any,
+            {} as any
         );
 
         const { data } = await controller.batchTag(
@@ -380,7 +383,8 @@ describe('KnowledgeItemWorkspaceController.list', () => {
             {} as any,
             {} as any,
             {} as any,
-            { check: jest.fn() } as any
+            { check: jest.fn() } as any,
+            {} as any
         );
 
         await expect(
@@ -422,7 +426,8 @@ describe('KnowledgeItemWorkspaceController.list', () => {
             {} as any,
             {} as any,
             chatbotKnowledgeItemService as any,
-            { check: jest.fn() } as any
+            { check: jest.fn() } as any,
+            {} as any
         );
 
         await controller.list(
@@ -441,5 +446,47 @@ describe('KnowledgeItemWorkspaceController.list', () => {
             items,
             counts
         );
+    });
+});
+
+describe('KnowledgeItemWorkspaceController.updateLink', () => {
+    const request = jest.fn().mockResolvedValue(undefined);
+    const canUpdate = jest.fn();
+    const item = { id: 'item-1', metadata: { link: {} } };
+    const controller = () =>
+        new KnowledgeItemWorkspaceController(
+            {} as any,
+            { findOne: jest.fn().mockResolvedValue(item) } as any,
+            { findOne: jest.fn().mockResolvedValue({ id: 'kb-1' }) } as any,
+            {} as any,
+            {} as any,
+            {} as any,
+            {} as any,
+            {} as any,
+            {} as any,
+            {} as any,
+            {} as any,
+            { canUpdate, request } as any
+        );
+
+    beforeEach(() => jest.clearAllMocks());
+
+    it('reads a shared file again when the owner asks', async () => {
+        canUpdate.mockReturnValue(true);
+
+        await controller().updateLink({ id: 'ws-1' } as any, 'kb-1', 'item-1');
+
+        expect(request).toHaveBeenCalledWith(item);
+    });
+
+    it('refuses an item that is not a ready shared file', async () => {
+        canUpdate.mockReturnValue(false);
+
+        await expect(
+            controller().updateLink({ id: 'ws-1' } as any, 'kb-1', 'item-1')
+        ).rejects.toMatchObject({
+            response: { message: 'knowledgeItem.error.notSharedFile' },
+        });
+        expect(request).not.toHaveBeenCalled();
     });
 });

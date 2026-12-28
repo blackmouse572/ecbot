@@ -17,6 +17,22 @@ export class KnowledgeIngestService {
     }
 
     /**
+     * Queue a fresh read of a shared file. Pass `taskName` to make a repeat
+     * enqueue of the same name a no-op (Cloud Tasks rejects it).
+     */
+    async enqueueLinkUpdate(
+        knowledgeItemId: string,
+        taskName = `kb-link-update-${randomUUID()}`
+    ): Promise<void> {
+        await this.cloudTasksClient.enqueue(
+            RAG_INGEST_QUEUE,
+            ENUM_RAG_INGEST_PROCESS.UPDATE_LINK,
+            { knowledgeItemId },
+            { taskName }
+        );
+    }
+
+    /**
      * Enqueue an ingest task per id, replacing any task already queued for the
      * same item. Lists the queue once for the whole batch — `enqueue` in a loop
      * would scan the entire queue per id.
