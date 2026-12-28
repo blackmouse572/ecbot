@@ -66,7 +66,7 @@ async def read(
     title = _filename_title(response.headers.get("content-disposition"))
     source = {"source": url, "source_type": "url", "title": title}
     if kind == "google_sheets":
-        return _sheet_content(response.content, title=title, source=source, chunk_size=chunk_size)
+        return sheet_content(response.content, title=title, source=source, chunk_size=chunk_size)
 
     text = normalize_text(response.content.decode("utf-8-sig", errors="replace"))
     return LinkContent(
@@ -103,7 +103,15 @@ def rows_to_lines(rows: Iterable[Iterable], *, limit: int | None = None) -> list
     return lines
 
 
-def _sheet_content(data: bytes, *, title: str | None, source: dict, chunk_size: int) -> LinkContent:
+def sheet_content(
+    data: bytes,
+    *,
+    title: str | None,
+    source: dict,
+    chunk_size: int,
+    provider: str = "google_sheets",
+) -> LinkContent:
+    """An XLSX workbook as one labelled line per row, tab by tab (Sheets, OneDrive Excel)."""
     from openpyxl import load_workbook
 
     book = load_workbook(io.BytesIO(data), read_only=True, data_only=True)
@@ -131,7 +139,7 @@ def _sheet_content(data: bytes, *, title: str | None, source: dict, chunk_size: 
     finally:
         book.close()
     return LinkContent(
-        provider="google_sheets",
+        provider=provider,
         title=title,
         text="\n\n".join(texts),
         documents=documents,

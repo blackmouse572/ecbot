@@ -3082,6 +3082,7 @@
         "notSharedFix": "Chia sẻ cho Bất kỳ ai có đường liên kết.",
         "notSharedFixNotion": "Bật Publish (chia sẻ lên web) cho trang này.",
         "notSharedFixAirtable": "Bật chia sẻ bằng đường liên kết cho chế độ xem này.",
+        "notSharedFixOneDrive": "Chia sẻ tệp cho Bất kỳ ai có liên kết.",
         "tooManyRowsTitle": "File có hơn {{max}} dòng",
         "tooManyRowsFix": "Tách thành nhiều file nhỏ hơn.",
         "unreadableTitle": "Không đọc được file",

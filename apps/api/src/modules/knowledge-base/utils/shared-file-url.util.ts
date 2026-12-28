@@ -1,6 +1,7 @@
 /**
  * A shared link apps/ai reads directly (Google Sheets, Docs, Slides through
- * their export links, Notion pages through Notion's page API, Airtable shared views), not by
+ * their export links, Notion pages through Notion's page API, Airtable shared views, OneDrive
+ * Word and Excel files through a guest token), not by
  * crawling. Keep in step with apps/ai `links/`.
  */
 const SHARED_FILE_URL =
@@ -11,6 +12,10 @@ const NOTION_URL =
 const AIRTABLE_URL =
     /^https?:\/\/(www\.)?airtable\.com\/(embed\/)?(app[A-Za-z0-9]{14}\/)?shr[A-Za-z0-9]{14}([/?#]|$)/;
 
+// The letter says what opens the file: w Word, x Excel.
+const ONEDRIVE_URL =
+    /^https?:\/\/(1drv\.ms\/[wx]\/|onedrive\.live\.com\/:[wx]:\/)\S+/;
+
 export function isSharedFileUrl(url: unknown): boolean {
     if (typeof url !== 'string') {
         return false;
@@ -19,6 +24,7 @@ export function isSharedFileUrl(url: unknown): boolean {
     return (
         SHARED_FILE_URL.test(link) ||
         NOTION_URL.test(link) ||
-        AIRTABLE_URL.test(link)
+        AIRTABLE_URL.test(link) ||
+        ONEDRIVE_URL.test(link)
     );
 }
