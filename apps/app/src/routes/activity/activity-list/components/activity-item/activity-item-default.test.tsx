@@ -3,7 +3,7 @@ import type { ActivityListResponseDto } from "@repo/client";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/hooks/api", () => ({ useMe: () => ({ user: { id: "me" } }) }));
 
@@ -420,6 +420,8 @@ describe("ActivityItemDefault", () => {
 });
 
 describe("ActivityItemDefault avatar", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   // jsdom never loads images, so Radix would only show the initial.
   class LoadedImage extends EventTarget {
     complete = true;
@@ -442,7 +444,6 @@ describe("ActivityItemDefault avatar", () => {
       </MemoryRouter>,
     );
     expect(container.querySelector(`img[src="${avatarUrl}"]`)).not.toBeNull();
-    vi.unstubAllGlobals();
   });
 
   it("opens the member's details when the avatar is hovered", async () => {

@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { UserLink } from "./user-link";
 
@@ -14,6 +14,8 @@ const renderLink = (props: Parameters<typeof UserLink>[0]) =>
   );
 
 describe("UserLink", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   it("shows the user's name rather than their email", () => {
     renderLink({ id: "u1", name: "Lan Nguyen", email: "lan@shop.vn" });
 
@@ -54,6 +56,5 @@ describe("UserLink", () => {
     });
 
     expect(container.querySelector(`img[src="${avatar}"]`)).not.toBeNull();
-    vi.unstubAllGlobals();
   });
 });
