@@ -20,6 +20,8 @@ import {
     KnowledgeBaseDocQueryItemType,
 } from '../constants/knowledge-base.doc.constant';
 import { KnowledgeItemCreateRequestDto } from '../dtos/request/knowledge-item.create.request.dto';
+import { KnowledgeItemLinkCheckRequestDto } from '../dtos/request/knowledge-item.link-check.request.dto';
+import { KnowledgeItemLinkCheckResponseDto } from '../dtos/response/knowledge-item.link-check.response.dto';
 import { KnowledgeItemUpdateRequestDto } from '../dtos/request/knowledge-item.update.request.dto';
 import { KnowledgeItemResponseDto } from '../dtos/response/knowledge-item.response.dto';
 import { WorkspaceDocParamsId } from '../../workspace/constants/workspace.doc.constant';
@@ -223,5 +225,33 @@ export function KnowledgeItemWorkspaceBatchTagDoc(): MethodDecorator {
             dto: BatchResultResponseDto,
             httpStatus: HttpStatus.OK,
         })
+    );
+}
+
+export function KnowledgeItemWorkspaceLinkCheckDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary:
+                'check a pasted link: a shared Google Sheets, Docs or Slides file is read directly',
+        }),
+        DocRequest({
+            params: [
+                ...WorkspaceDocParamsId,
+                ...KnowledgeBaseDocParamsKnowledgeBaseId,
+            ],
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+            dto: KnowledgeItemLinkCheckRequestDto,
+        }),
+        DocAuth({
+            xApiKey: true,
+            jwtAccessToken: true,
+        }),
+        DocGuard({ policy: true }),
+        DocResponse<KnowledgeItemLinkCheckResponseDto>(
+            'knowledgeItem.linkCheck',
+            {
+                dto: KnowledgeItemLinkCheckResponseDto,
+            }
+        )
     );
 }

@@ -23,6 +23,7 @@ from eccho_ai.llm.retrievers.safe_fetch import (
 )
 from eccho_ai.llm.retrievers.retry import _RETRY, _retryable  # noqa: F401 (re-exported for tests)
 from eccho_ai.modules.rag.constants import URL_NOT_PUBLIC
+from eccho_ai.modules.rag.links import LinkContent, read_link
 from eccho_ai.modules.rag.models import RAGDocumentResponse, RAGIngestResponse
 from eccho_ai.llm.retrievers.text_processing import load_document, normalize_text
 from eccho_ai.llm.retrievers.vector_store import PgVectorStore
@@ -129,13 +130,28 @@ class RAGIngestService:
         except EgressBlockedError as exc:
             raise ValueError(URL_NOT_PUBLIC) from exc
 
-        api_key = AppVars.FIRECRAWL_API_KEY.get_secret_value()
-        if not api_key:
-            raise ValueError("FIRECRAWL_API_KEY is not configured")
-
         chunk_size = chunk_size or AppVars.RAG_CHUNK_SIZE
         chunk_overlap = chunk_overlap if chunk_overlap is not None else AppVars.RAG_CHUNK_OVERLAP
         self._validate_chunking(chunk_size, chunk_overlap)
+
+        # A shared Google file is read from its export, like an uploaded
+        # file: no scraper, and no pages to charge.
+        link = await read_link(normalized_url, chunk_size=chunk_size)
+        if link is not None:
+            return await self._ingest_link(
+                link,
+                url=normalized_url,
+                knowledge_item_id=knowledge_item_id,
+                chatbot_ids=chatbot_ids,
+                chunk_size=chunk_size,
+                chunk_overlap=chunk_overlap,
+                metadata=metadata,
+                title=title,
+            )
+
+        api_key = AppVars.FIRECRAWL_API_KEY.get_secret_value()
+        if not api_key:
+            raise ValueError("FIRECRAWL_API_KEY is not configured")
 
         if max_pages > 1:
             firecrawl_documents = await asyncio.to_thread(
@@ -242,6 +258,63 @@ class RAGIngestService:
             pages_crawled=len(pages),
             page_title=page_title,
             preview=text[:URL_PREVIEW_CHARS],
+        )
+
+    async def _ingest_link(
+        self,
+        link: LinkContent,
+        *,
+        url: str,
+        knowledge_item_id: str,
+        chatbot_ids: list[str] | None,
+        chunk_size: int,
+        chunk_overlap: int,
+        metadata: dict | None,
+        title: str | None,
+    ) -> RAGIngestResponse:
+        if not link.text:
+            raise ValueError("No extractable text found in scraped URL")
+        document_id = uuid4()
+        source_filename = f"{self._safe_filename(link.title or self._url_source_filename(url))}.txt"
+        stored_path = self._save_text_document(link.text, document_id=document_id, filename=source_filename)
+        for document in link.documents:
+            document.metadata["local_path"] = str(stored_path)
+        merged_metadata = {
+            **(metadata or {}),
+            "knowledge_item_id": knowledge_item_id,
+            "chatbot_ids": chatbot_ids or [],
+            "source_type": "url",
+            "source_url": url,
+            "provider": link.provider,
+            "title": title or link.title,
+        }
+        await self.store.delete_by_knowledge_item(knowledge_item_id)  # idempotent upsert
+        chunk_count, usage = await self._ingest_document(
+            document_id=document_id,
+            document=link.documents,
+            source_filename=source_filename,
+            stored_path=str(stored_path),
+            mime_type="text/plain",
+            chunk_size=chunk_size,
+            chunk_overlap=chunk_overlap,
+            metadata=merged_metadata,
+        )
+        return RAGIngestResponse(
+            document_id=document_id,
+            filename=source_filename,
+            stored_path=str(stored_path),
+            mime_type="text/plain",
+            content_chars=len(link.text),
+            chunk_count=chunk_count,
+            chunk_size=chunk_size,
+            chunk_overlap=chunk_overlap,
+            embedding_model=self.embedding_model,
+            embedding_dimension=self.embedding_dimension,
+            usage=usage,
+            page_title=link.title,
+            preview=link.text[:URL_PREVIEW_CHARS],
+            link=link.summary(),
+            content_hash=hashlib.sha256(link.text.encode("utf-8")).hexdigest(),
         )
 
     async def ingest_text(

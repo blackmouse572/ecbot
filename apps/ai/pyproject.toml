@@ -32,6 +32,7 @@ dependencies = [
     "tzdata>=2026.4",
     "sentry-sdk[fastapi]>=2.0.0",
     "langchain-anthropic>=1.0.0,<2.0.0",
+    "openpyxl>=3.1.5",
 ]
 
 [project.scripts]

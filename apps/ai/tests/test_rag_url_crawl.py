@@ -151,3 +151,38 @@ async def test_crawled_links_to_private_addresses_are_dropped(monkeypatch, servi
 
     assert result.pages_crawled == 1
     assert "secret-token" not in result.preview
+
+
+async def test_a_google_link_is_read_from_its_export_not_scraped(monkeypatch, service):
+    from langchain_core.documents import Document
+
+    from eccho_ai.modules.rag.links import LinkContent, LinkPart
+
+    async def read_link(url, *, chunk_size):
+        assert url.startswith("https://docs.google.com/spreadsheets/d/")
+        return LinkContent(
+            provider="google_sheets",
+            title="Bảng giá",
+            text="Trang tính: Menu\nTên: Bánh kem | Giá: 320000",
+            documents=[Document(page_content="Trang tính: Menu\nTên: Bánh kem | Giá: 320000", metadata={"sheet": "Menu"})],
+            parts=[LinkPart(name="Menu", rows=1)],
+        )
+
+    monkeypatch.setattr("eccho_ai.modules.rag.services.read_link", read_link)
+    monkeypatch.setattr(service, "_scrape_url", lambda **_: pytest.fail("must not scrape a Google link"))
+
+    result = await service.ingest_url(
+        url="https://docs.google.com/spreadsheets/d/1Kq8vR2mXo7d/edit", knowledge_item_id="item-1"
+    )
+
+    assert result.pages_crawled == 0  # read like a file: no pages to charge
+    assert result.page_title == "Bảng giá"
+    assert result.link == {
+        "provider": "google_sheets",
+        "title": "Bảng giá",
+        "parts": [{"name": "Menu", "rows": 1}],
+        "rows": 1,
+        "words": 9,
+    }
+    assert result.content_hash
+    assert service.store.chunk_metadatas[0]["sheet"] == "Menu"

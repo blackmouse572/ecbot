@@ -1,6 +1,7 @@
 {
     "list": "List of knowledge items retrieved successfully.",
     "get": "Knowledge item retrieved successfully.",
+    "linkCheck": "Link checked.",
     "create": "Knowledge item created successfully.",
     "update": "Knowledge item updated successfully.",
     "delete": "Knowledge item deleted successfully.",
