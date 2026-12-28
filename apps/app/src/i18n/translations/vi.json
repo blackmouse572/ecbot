@@ -5391,7 +5391,9 @@
         "now": "Đăng ngay",
         "later": "Lên lịch",
         "at": "Ngày giờ đăng",
-        "time": "Giờ"
+        "time": "Giờ",
+        "pick": "Chọn ngày và giờ",
+        "dayFirst": "Chọn ngày trước"
       },
       "preview": {
         "title": "Xem trước",

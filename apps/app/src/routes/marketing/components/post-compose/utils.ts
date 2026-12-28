@@ -84,7 +84,27 @@ export const toLocalInput = (date: Date) =>
 export const withPostDay = (value: string, day: Date) =>
   `${toLocalInput(day).slice(0, 10)}T${value.slice(11, 16) || "09:00"}`;
 
-/** "HH:mm" picked on the time field, keeping the day. */
+/** Every half hour still ahead on the picked day, plus an off-grid value. */
+export const timeSlots = (value: string, now = new Date()) => {
+  const day = value.slice(0, 10);
+  const grid = Array.from(
+    { length: 48 },
+    (_, i) => `${pad(Math.floor(i / 2))}:${i % 2 ? "30" : "00"}`,
+  );
+  return [...new Set([...grid, value.slice(11, 16)])]
+    .sort()
+    .filter((time) => new Date(`${day}T${time}`) > now);
+};
+
+/** A day picked on the calendar; a time already past moves to the next slot. */
+export const withPostDaySlot = (value: string, day: Date) => {
+  const next = withPostDay(value, day);
+  if (new Date(next) > new Date()) return next;
+  const [first] = timeSlots(`${next.slice(0, 10)}T00:00`);
+  return first ? withPostTime(next, first) : next;
+};
+
+/** "HH:mm" picked from the time slots, keeping the day. */
 export const withPostTime = (value: string, time: string) =>
   `${value.slice(0, 10)}T${time}`;
 
