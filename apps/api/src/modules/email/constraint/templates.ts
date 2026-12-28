@@ -25,6 +25,7 @@ export async function renderTemplate<P extends object>(
         MfaChangedEmail,
         PaymentFailedEmail,
         PlanRenewalReminderEmail,
+        MarketingPostFailedEmail,
         MobileNumberVerifiedEmail,
         ResetPasswordEmail,
         TempPasswordEmail,
@@ -56,6 +57,7 @@ export async function renderTemplate<P extends object>(
         [EmailSubject.MfaChanged]: MfaChangedEmail,
         [EmailSubject.PaymentFailed]: PaymentFailedEmail,
         [EmailSubject.PlanRenewalReminder]: PlanRenewalReminderEmail,
+        [EmailSubject.MarketingPostFailed]: MarketingPostFailedEmail,
     };
 
     return renderEmail(templates[subject], props);

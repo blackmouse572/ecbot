@@ -36,5 +36,12 @@
         "update": "Suggestion settings saved."
     },
     "image": "Picture uploaded.",
-    "occasion": "The AI wrote a post for this date. It is waiting in Suggestions for your review."
+    "occasion": "The AI wrote a post for this date. It is waiting in Suggestions for your review.",
+    "notification": {
+        "failed": {
+            "title": "A post didn't go out",
+            "message": "It couldn't be posted to {accounts}. Open Posts to see why and try again.",
+            "actionText": "View failed posts"
+        }
+    }
 }

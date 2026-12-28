@@ -16,4 +16,5 @@ export { default as MemberJoinedEmail } from './MemberJoinedEmail';
 export { default as MfaChangedEmail } from './MfaChangedEmail';
 export { default as PaymentFailedEmail } from './PaymentFailedEmail';
 export { default as PlanRenewalReminderEmail } from './PlanRenewalReminderEmail';
+export { default as MarketingPostFailedEmail } from './MarketingPostFailedEmail';
 export * from './render-teamplates';

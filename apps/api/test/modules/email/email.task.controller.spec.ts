@@ -12,6 +12,7 @@ describe('EmailTaskController.handle', () => {
     const sendVerification = jest.fn();
     const sendPaymentFailed = jest.fn();
     const sendPlanRenewalReminder = jest.fn();
+    const sendMarketingPostFailed = jest.fn();
     const hasChannelInUserWorkspaces = jest.fn();
 
     beforeEach(async () => {
@@ -21,6 +22,7 @@ describe('EmailTaskController.handle', () => {
         sendVerification.mockReset();
         sendPaymentFailed.mockReset();
         sendPlanRenewalReminder.mockReset();
+        sendMarketingPostFailed.mockReset();
         const module: TestingModule = await Test.createTestingModule({
             controllers: [EmailTaskController],
             providers: [
@@ -32,6 +34,7 @@ describe('EmailTaskController.handle', () => {
                         sendVerification,
                         sendPaymentFailed,
                         sendPlanRenewalReminder,
+                        sendMarketingPostFailed,
                     },
                 },
                 {
@@ -140,6 +143,23 @@ describe('EmailTaskController.handle', () => {
             data,
         } as any);
         expect(sendPlanRenewalReminder).toHaveBeenCalledWith(
+            { email: 'a@b.com', name: 'A' },
+            data
+        );
+    });
+
+    it('dispatches MARKETING_POST_FAILED to EmailService.sendMarketingPostFailed', async () => {
+        const data = {
+            accounts: 'Lumi Threads',
+            postText: 'Hộp quà Tết giảm 15%',
+            postsUrl: '/lumi/marketing/posts?view=list&tab=FAILED',
+        };
+        await controller.handle({
+            jobName: ENUM_SEND_EMAIL_PROCESS.MARKETING_POST_FAILED,
+            send: { email: 'a@b.com', name: 'A' },
+            data,
+        } as any);
+        expect(sendMarketingPostFailed).toHaveBeenCalledWith(
             { email: 'a@b.com', name: 'A' },
             data
         );

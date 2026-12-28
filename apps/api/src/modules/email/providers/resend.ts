@@ -42,6 +42,8 @@ import { EmailMemberJoinedDto } from '../dtos/email.member-joined.dto';
 import { EmailMfaChangedDto } from '../dtos/email.mfa-changed.dto';
 import { EmailPaymentFailedDto } from '../dtos/email.payment-failed.dto';
 import { EmailPlanRenewalReminderDto } from '../dtos/email.plan-renewal-reminder.dto';
+import { EmailMarketingPostFailedDto } from '../dtos/email.marketing-post-failed.dto';
+import { marketingPostFailedEmailCopy } from '../email-template-components/marketing-post-failed-email.copy';
 import { planRenewalReminderEmailCopy } from '../email-template-components/plan-renewal-reminder-email.copy';
 import { EmailAccountBlockedDto } from '../dtos/email.account-blocked.dto';
 import { EmailInvitationToWorkspaceDto } from '../dtos/email.invite-to-workspace.dto';
@@ -583,6 +585,28 @@ export class ResendProvider implements IEmailService {
                 language,
             },
             copy.subject(planName, workspaceName, endsAt)
+        );
+    }
+
+    async sendMarketingPostFailed(
+        { name, email }: EmailSendDto,
+        { accounts, postText, postsUrl, language }: EmailMarketingPostFailedDto
+    ): Promise<boolean> {
+        const copy = marketingPostFailedEmailCopy(language, this.homeName);
+        return this.sendEmailTemplate(
+            email,
+            EmailSubject.MarketingPostFailed,
+            {
+                name,
+                accounts,
+                postText,
+                postsUrl: `${this.homeUrl}${postsUrl}`,
+                supportEmail: this.supportEmail,
+                homeUrl: this.homeUrl,
+                homeName: this.homeName,
+                language,
+            },
+            copy.subject(accounts)
         );
     }
 }
