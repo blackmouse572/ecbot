@@ -7,7 +7,11 @@ import { useAbility } from "@repo/auth";
 import { useMemo, useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
 import { buildActivity } from "../build-activity";
-import { CUSTOMER_ACTIVITY_PAGE } from "../constants";
+import {
+  ACTIVITY_STAGGER_MAX,
+  ACTIVITY_STAGGER_MS,
+  CUSTOMER_ACTIVITY_PAGE,
+} from "../constants";
 import type { CustomerActivityFilter } from "../types";
 import { ActivityRow } from "./activity-row";
 
@@ -28,6 +32,8 @@ export const CustomerActivity: FC<{
   const { workspaceSlug } = useWorkspaceParams();
   const filter = only ?? "all";
   const [shown, setShown] = useState(CUSTOMER_ACTIVITY_PAGE);
+  // Lines from this index on stagger in: 0 on load, the old end after Xem thêm.
+  const [revealFrom, setRevealFrom] = useState(0);
 
   const canReadOrders = ability.can("read", "ORDER");
   // Same query as the conversations list and the contact card.
@@ -72,8 +78,17 @@ export const CustomerActivity: FC<{
         </Text>
       ) : (
         <ul className="flex flex-col">
-          {items.slice(0, shown).map((item) => (
-            <ActivityRow key={`${item.kind}:${item.id}`} item={item} />
+          {items.slice(0, shown).map((item, index) => (
+            <ActivityRow
+              key={`${item.kind}:${item.id}`}
+              item={item}
+              delay={
+                Math.min(
+                  Math.max(index - revealFrom, 0),
+                  ACTIVITY_STAGGER_MAX,
+                ) * ACTIVITY_STAGGER_MS
+              }
+            />
           ))}
         </ul>
       )}
@@ -83,7 +98,10 @@ export const CustomerActivity: FC<{
           size="small"
           variant="transparent"
           className="self-center"
-          onClick={() => setShown((count) => count + CUSTOMER_ACTIVITY_PAGE)}
+          onClick={() => {
+            setRevealFrom(shown);
+            setShown(shown + CUSTOMER_ACTIVITY_PAGE);
+          }}
         >
           {t(`${KEY}.more`)}
         </Button>

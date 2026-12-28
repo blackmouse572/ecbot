@@ -3,6 +3,8 @@ import { useConversations } from "@/hooks/api/conversations";
 import { useCustomer } from "@/hooks/api/customers";
 import { useOrders } from "@/hooks/api/orders";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
+import { SubtleNumber } from "@/components/common/subtle-number/subtle-number";
+import { ENTER_LIFT_180 } from "@/libs/motion";
 import { languageName } from "@/libs/language-name";
 import { ROUTES } from "@/routes/constants";
 import { ContactPointsList } from "@/routes/conversations/customer-side-panel/components/contact-points-list";
@@ -15,7 +17,7 @@ import { PurchasesSection } from "@/routes/conversations/customer-side-panel/com
 import { SavedFieldsSection } from "@/routes/conversations/customer-side-panel/components/saved-fields-section";
 import { TagsSection } from "@/routes/conversations/customer-side-panel/components/tags-section";
 import { PencilSquare, Sparkles } from "@medusajs/icons";
-import { Container, Heading, IconButton, Tabs, Text } from "@medusajs/ui";
+import { clx, Container, Heading, IconButton, Tabs, Text } from "@medusajs/ui";
 import { Can, useAbility } from "@repo/auth";
 import { TwoColumnPageSkeleton } from "@repo/ui/common-components";
 import { SingleColumnPage, TwoColumnPage } from "@repo/ui/layout";
@@ -110,8 +112,8 @@ export function CustomerDetail() {
               >
                 {t(`customers.detail.tabs.${value}`)}
                 {!!counts[value] && (
-                  <span className="text-ui-fg-muted ml-1.5 tabular-nums">
-                    {counts[value]}
+                  <span className="text-ui-fg-muted animate-reveal ml-1.5 tabular-nums">
+                    <SubtleNumber value={counts[value]} />
                   </span>
                 )}
               </Tabs.Trigger>
@@ -121,31 +123,39 @@ export function CustomerDetail() {
 
         <TwoColumnPage hasOutlet={false}>
           <TwoColumnPage.Main>
-            <Tabs.Content value="overview" className="flex flex-col gap-y-3">
+            {/* Each tab's content lifts in as it shows. */}
+            <Tabs.Content
+              value="overview"
+              className={clx("flex flex-col gap-y-3", ENTER_LIFT_180)}
+            >
               <CustomerStats customerId={customerId} />
               <CustomerUpcoming customerId={customerId} />
               <CustomerActivity customerId={customerId} />
             </Tabs.Content>
-            <Tabs.Content value="conversations">
+            <Tabs.Content value="conversations" className={ENTER_LIFT_180}>
               <Container className="px-6 py-4">
                 <ConversationsSection customerId={customerId} />
               </Container>
             </Tabs.Content>
             {showOrders && (
-              <Tabs.Content value="orders">
+              <Tabs.Content value="orders" className={ENTER_LIFT_180}>
                 <Container className="px-6 py-4">
                   <PurchasesSection customerId={customerId} />
                 </Container>
               </Tabs.Content>
             )}
-            <Tabs.Content value="marketing">
+            <Tabs.Content value="marketing" className={ENTER_LIFT_180}>
               <CustomerActivity customerId={customerId} only="marketing" />
             </Tabs.Content>
           </TwoColumnPage.Main>
 
           {/* The conversation panel's blocks, in one card, beside every tab. */}
           <TwoColumnPage.Sidebar>
-            <Container className="divide-y p-0">
+            {/* Takes the skeleton's place a beat after the main column. */}
+            <Container
+              className="animate-reveal divide-y p-0"
+              style={{ animationDelay: "60ms" }}
+            >
               {customer.profileSummary && (
                 <Section
                   title={

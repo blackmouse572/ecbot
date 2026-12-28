@@ -73,19 +73,25 @@ export const CustomerDetailHead: FC<Props> = ({
           />
           <div className="flex min-w-0 flex-col gap-y-1">
             <div className="flex min-w-0 flex-wrap items-center gap-x-2">
-              <Heading level="h1" className="min-w-0 break-words">
+              <Heading
+                level="h1"
+                className="animate-text-rise min-w-0 break-words"
+              >
                 {name}
               </Heading>
+              {/* Loads after the name: it fades in rather than pops. */}
               {marketing && (
-                <MarketingStageBadge
-                  stage={marketing.stage}
-                  dormant={marketing.dormant}
-                />
+                <span className="animate-reveal flex">
+                  <MarketingStageBadge
+                    stage={marketing.stage}
+                    dormant={marketing.dormant}
+                  />
+                </span>
               )}
             </div>
             <Text
               size="small"
-              className="text-ui-fg-subtle flex flex-wrap items-center gap-x-1.5"
+              className="text-ui-fg-subtle animate-text-rise-late flex flex-wrap items-center gap-x-1.5"
             >
               {channels.map((platform) => (
                 <span
@@ -103,7 +109,7 @@ export const CustomerDetailHead: FC<Props> = ({
                 })}
               </span>
               {latestArrival && (
-                <>
+                <span className="animate-reveal flex min-w-0 items-center gap-x-1.5">
                   <span aria-hidden>·</span>
                   <span className="flex min-w-0 items-center gap-x-1">
                     {t("customers.detail.cameFrom")}
@@ -119,7 +125,7 @@ export const CustomerDetailHead: FC<Props> = ({
                     </span>
                   </span>
                   <MoreArrivals arrivals={arrivals} />
-                </>
+                </span>
               )}
             </Text>
           </div>
