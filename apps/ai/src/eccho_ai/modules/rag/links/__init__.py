@@ -6,6 +6,7 @@ and goes to the website scraper.
 """
 from __future__ import annotations
 
+import asyncio
 from datetime import UTC, date, datetime
 
 import httpx
@@ -56,10 +57,12 @@ async def read_link(
     size = chunk_size or AppVars.RAG_CHUNK_SIZE
     if client is None:
         async with httpx.AsyncClient(timeout=timeout) as own:
-            return await read_link(url, client=own, chunk_size=size)
+            return await read_link(url, client=own, chunk_size=size, timeout=timeout)
     for reader in _READERS:
         try:
-            content = await reader.read(url, client=client, chunk_size=size)
+            # One deadline for the whole read: a reader can make many requests.
+            async with asyncio.timeout(timeout):
+                content = await reader.read(url, client=client, chunk_size=size)
         except (LinkNotSharedError, LinkTooManyRowsError):
             raise
         except Exception as exc:
