@@ -1,3 +1,5 @@
+import { NOTIFICATION_KIND_TOKEN_CREDITED } from 'src/modules/notification/constants/notification.kind.constant';
+import { markdownToPlainText } from 'src/modules/notification/utils/markdown-to-plain-text.util';
 import {
     IDatabaseCreateOptions,
     IDatabaseFindAllOptions,
@@ -351,6 +353,18 @@ export class NotificationService {
             note?: string;
         }
     ): Promise<NotificationEntity> {
+        // The note is Markdown for the app's dialog; the bell row and push
+        // alert get it as plain text in the template's `{note}` slot.
+        // A blank note is no note: the app opens no dialog for one either.
+        const markdown = data.note?.trim() || undefined;
+        const note = markdown
+            ? this.messageService.setMessage(
+                  'notification.tokenCredited.note',
+                  {
+                      properties: { note: markdownToPlainText(markdown) },
+                  }
+              )
+            : '';
         return this.create({
             title: this.messageService.setMessage(
                 'notification.tokenCredited.title'
@@ -364,6 +378,7 @@ export class NotificationService {
                     properties: {
                         workspaceName: data.workspaceName,
                         amount: data.amount,
+                        note,
                     },
                 }
             ),
@@ -376,7 +391,11 @@ export class NotificationService {
                 actionText: this.messageService.setMessage(
                     'notification.tokenCredited.actionText'
                 ),
-                data: { amount: data.amount, note: data.note },
+                data: {
+                    kind: NOTIFICATION_KIND_TOKEN_CREDITED,
+                    amount: data.amount,
+                    note: markdown,
+                },
             },
         });
     }

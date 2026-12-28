@@ -5827,5 +5827,12 @@
     "accept": "Turn on notifications",
     "later": "Not now",
     "success": "Notifications are on for this device"
+  },
+  "tokenCredit": {
+    "title": "Tokens added",
+    "unit": "tokens",
+    "noteLabel": "Note from the Ecbot team",
+    "viewUsage": "View usage",
+    "done": "Got it"
   }
 }

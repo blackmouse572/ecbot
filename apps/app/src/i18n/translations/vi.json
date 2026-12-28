@@ -5799,5 +5799,12 @@
     "accept": "Bật thông báo",
     "later": "Để sau",
     "success": "Đã bật thông báo trên máy này"
+  },
+  "tokenCredit": {
+    "title": "Đã cộng token",
+    "unit": "token",
+    "noteLabel": "Ghi chú từ đội ngũ Ecbot",
+    "viewUsage": "Xem mức sử dụng",
+    "done": "Đã hiểu"
   }
 }

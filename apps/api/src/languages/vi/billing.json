@@ -69,5 +69,8 @@
         "update": "Cập nhật mã ưu đãi thành công.",
         "redemptions": "Lấy danh sách lượt dùng mã thành công.",
         "batchStatus": "Đã cập nhật các mã ưu đãi."
+    },
+    "tokenCredit": {
+        "list": "Đã lấy danh sách token được cộng."
     }
 }

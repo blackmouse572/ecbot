@@ -1,5 +1,5 @@
 import { XMark } from "@medusajs/icons";
-import { Button, Heading, IconButton } from "@medusajs/ui";
+import { Button, Heading, IconButton, clx } from "@medusajs/ui";
 import { Dialog } from "radix-ui";
 import { type FC, useRef } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,9 +8,12 @@ import { PHONE_QUERY } from "@/components/table/data-table/constants";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { ChangelogList } from "./changelog-list";
 import { ChangelogScroll } from "./changelog-scroll";
+import { PUSHED_BACK, PUSHED_BACK_MOTION } from "./constants";
 
 interface ChangelogDialogProps {
   open: boolean;
+  /** Another dialog is stacked on top: step back behind it. */
+  pushedBack?: boolean;
   /** Called once it closes, however it closed. */
   onClose: () => void;
 }
@@ -18,6 +21,7 @@ interface ChangelogDialogProps {
 /** What's new: a centred dialog, or a bottom sheet on phones. */
 export const ChangelogDialog: FC<ChangelogDialogProps> = ({
   open,
+  pushedBack = false,
   onClose,
 }) => {
   const { t } = useTranslation();
@@ -42,7 +46,11 @@ export const ChangelogDialog: FC<ChangelogDialogProps> = ({
           <Drawer.Overlay className="bg-ui-bg-overlay fixed inset-0 z-50" />
           <Drawer.Content
             aria-describedby={undefined}
-            className="bg-ui-bg-base fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-xl outline-none"
+            className={clx(
+              "bg-ui-bg-base fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-xl outline-none",
+              PUSHED_BACK_MOTION,
+              pushedBack && PUSHED_BACK,
+            )}
           >
             <Drawer.Handle className="bg-ui-border-strong! mt-2 shrink-0" />
             <Drawer.Title asChild>
@@ -75,7 +83,11 @@ export const ChangelogDialog: FC<ChangelogDialogProps> = ({
             event.preventDefault();
             doneRef.current?.focus({ preventScroll: true });
           }}
-          className="bg-ui-bg-base shadow-elevation-modal fixed top-24 left-1/2 z-50 flex max-h-[calc(100dvh-12rem)] w-[min(520px,calc(100vw-2rem))] -translate-x-1/2 flex-col rounded-2xl outline-none"
+          className={clx(
+            "bg-ui-bg-base shadow-elevation-modal fixed top-24 left-1/2 z-50 flex max-h-[calc(100dvh-12rem)] w-[min(520px,calc(100vw-2rem))] -translate-x-1/2 flex-col rounded-2xl outline-none",
+            PUSHED_BACK_MOTION,
+            pushedBack && PUSHED_BACK,
+          )}
         >
           <div className="border-ui-border-base flex items-center justify-between border-b px-5 py-4">
             <Dialog.Title asChild>
