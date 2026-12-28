@@ -69,11 +69,20 @@ export class WorkspaceEntity extends DatabaseEntityBase {
     lowBalanceNotifiedAt?: Date;
 
     /** Sign-up answer: how many people reply to customers. */
-    @Enum({ items: () => ENUM_WORKSPACE_TEAM_SIZE, nullable: true })
+    @Enum({
+        items: () => ENUM_WORKSPACE_TEAM_SIZE,
+        nullable: true,
+        // Kept out of API responses, e.g. workspace details.
+        hidden: true,
+    })
     teamSize?: ENUM_WORKSPACE_TEAM_SIZE | null;
 
     /** Sign-up answer: where the owner heard about Ecbot. */
-    @Enum({ items: () => ENUM_WORKSPACE_ACQUISITION_SOURCE, nullable: true })
+    @Enum({
+        items: () => ENUM_WORKSPACE_ACQUISITION_SOURCE,
+        nullable: true,
+        hidden: true,
+    })
     acquisitionSource?: ENUM_WORKSPACE_ACQUISITION_SOURCE | null;
 
     /** Sign-up answer: the business type (an @repo/agent-blueprint id), so
