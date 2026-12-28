@@ -64,4 +64,42 @@ describe("PostImages", () => {
     expect(error).toHaveBeenCalledTimes(1);
     expect(error.mock.calls[0][0]).toContain("a.jpg");
   });
+
+  it("adds photos pasted with Ctrl+V and ignores a text paste", async () => {
+    upload.mockReset();
+    upload.mockResolvedValue("https://cdn.test/pasted.jpg");
+    const onChange = vi.fn();
+    render(<PostImages value={[]} onChange={onChange} />);
+
+    fireEvent.paste(document, {
+      clipboardData: { files: [], getData: () => "Hộp quà Tết" },
+    });
+    expect(upload).not.toHaveBeenCalled();
+
+    fireEvent.paste(document, {
+      clipboardData: { files: [photo("screenshot.png")], getData: () => "" },
+    });
+
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith(["https://cdn.test/pasted.jpg"]),
+    );
+  });
+
+  it("adds photos dropped anywhere on the page and shows where they go while dragging", async () => {
+    upload.mockReset();
+    upload.mockResolvedValue("https://cdn.test/dropped.jpg");
+    const onChange = vi.fn();
+    render(<PostImages value={[]} onChange={onChange} />);
+    const dataTransfer = { types: ["Files"], files: [photo("a.jpg")] };
+
+    fireEvent.dragEnter(document, { dataTransfer });
+    expect(screen.getByText("Drop photos here")).toBeInTheDocument();
+
+    fireEvent.drop(document, { dataTransfer });
+
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith(["https://cdn.test/dropped.jpg"]),
+    );
+    expect(screen.queryByText("Drop photos here")).not.toBeInTheDocument();
+  });
 });
