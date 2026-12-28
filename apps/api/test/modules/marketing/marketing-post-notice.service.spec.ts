@@ -72,6 +72,17 @@ describe('MarketingPostNoticeService', () => {
         });
     });
 
+    it('tells a member once even when two of their roles cover Tiếp thị', async () => {
+        workspaceMemberRepository.findActiveByWorkspace.mockResolvedValue([
+            member('owner', { type: ENUM_POLICY_ROLE_TYPE.WORKSPACE_OWNER }),
+            member('owner', {
+                permissions: [{ subject: ENUM_POLICY_SUBJECT.MARKETING }],
+            }),
+        ]);
+        await service.failed(post);
+        expect(notificationService.create).toHaveBeenCalledTimes(1);
+    });
+
     it('never throws, so a failed notice cannot undo the post result', async () => {
         workspaceMemberRepository.findActiveByWorkspace.mockRejectedValue(
             new Error('db down')

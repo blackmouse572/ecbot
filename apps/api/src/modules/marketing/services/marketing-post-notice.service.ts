@@ -25,11 +25,19 @@ export class MarketingPostNoticeService {
                 .filter(t => t.status === T.FAILED)
                 .map(t => t.account.name)
                 .join(', ');
-            const members = (
-                await this.workspaceMemberRepository.findActiveByWorkspace(
-                    post.workspace.id
-                )
-            ).filter(canSeeMarketing);
+            // One row per role: a member with two roles covering Tiếp thị
+            // would hear twice.
+            const members = [
+                ...new Map(
+                    (
+                        await this.workspaceMemberRepository.findActiveByWorkspace(
+                            post.workspace.id
+                        )
+                    )
+                        .filter(canSeeMarketing)
+                        .map(member => [member.user.id, member])
+                ).values(),
+            ];
             await Promise.all(
                 members.map(member =>
                     this.notificationService
