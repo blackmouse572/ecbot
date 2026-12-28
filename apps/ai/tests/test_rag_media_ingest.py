@@ -301,3 +301,19 @@ async def test_vision_failures_while_ingesting_media_are_reported_to_sentry(monk
         assert await media._read_page_batch([b"page"]) == (None, None)
     # Both calls fail on the same model: one report, not one per call.
     assert captured.call_count == 1
+
+
+async def test_an_image_turned_back_on_drops_its_old_text_chunks(monkeypatch):
+    # Off then on: the description chunked while it was only read must go.
+    service, store, _ = _service()
+    service._ingest_text = AsyncMock()
+    monkeypatch.setattr(media, "describe_media_image", AsyncMock(return_value=("A banner.", None)))
+
+    await service.ingest(
+        content=PNG, mime_type="image/png", knowledge_item_id="item-5",
+        chatbot_ids=[], title="Banner", url="https://cdn/b.png", description=None,
+    )
+
+    service._ingest_text.assert_not_awaited()
+    store.delete_by_knowledge_item.assert_awaited_once_with("item-5")
+    store.upsert_media.assert_awaited_once()

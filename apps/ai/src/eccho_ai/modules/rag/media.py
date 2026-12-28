@@ -238,6 +238,9 @@ class MediaIngestService:
             )
             usage = _add(usage, chunked.usage)
             chunk_count = chunked.chunk_count
+        else:
+            # Text chunked when the item was last read but not sent.
+            await self.store.delete_by_knowledge_item(knowledge_item_id)
         if embedding is None:
             await self.store.delete_media_by_knowledge_item(knowledge_item_id)
         else:
