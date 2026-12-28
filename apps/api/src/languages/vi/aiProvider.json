@@ -2,6 +2,7 @@
     "admin": {
         "list": "Đã lấy danh sách nhà cung cấp AI.",
         "features": "Đã lấy trạng thái các tính năng AI.",
+        "models": "Đã lấy danh sách mô hình AI.",
         "test": "Kết nối được.",
         "create": "Đã thêm nhà cung cấp AI.",
         "update": "Đã lưu nhà cung cấp AI.",

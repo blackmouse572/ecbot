@@ -10,10 +10,13 @@ import { ENUM_ACTIVITY_ACTION } from 'src/modules/activity/enums/activity.enum';
 import { ActivityService } from 'src/modules/activity/services/activity.service';
 import { ENUM_POLICY_SUBJECT } from 'src/modules/policy/enums/policy.enum';
 import { ENUM_SYSTEM_SETTING_KEY } from 'src/modules/system-setting/enums/system-setting.enum';
+import { SystemSettingService } from 'src/modules/system-setting/services/system-setting.service';
 import { UserEntity } from 'src/modules/user/repository/entities/user.entity';
 import {
     AI_PROVIDER_ENV_SLUG,
+    AI_PROVIDER_JOBS,
     AI_PROVIDER_KINDS,
+    AI_PROVIDER_NON_CHAT_MODEL,
     AI_PROVIDER_SLUG_MAX_LENGTH,
     AI_PROVIDER_TEXT_JOBS,
 } from '../constants/ai-provider.constant';
@@ -21,6 +24,7 @@ import { AiProviderCreateRequestDto } from '../dtos/request/ai-provider.create.r
 import { AiProviderUpdateRequestDto } from '../dtos/request/ai-provider.update.request.dto';
 import { AiProviderInternalResponseDto } from '../dtos/response/ai-provider.internal.response.dto';
 import { AiProviderListResponseDto } from '../dtos/response/ai-provider.list.response.dto';
+import { AiProviderModelGroupListResponseDto } from '../dtos/response/ai-provider.model-group-list.response.dto';
 import { AiProviderResponseDto } from '../dtos/response/ai-provider.response.dto';
 import { AiProviderSavedResponseDto } from '../dtos/response/ai-provider.saved.response.dto';
 import { AiProviderTestResponseDto } from '../dtos/response/ai-provider.test.response.dto';
@@ -48,7 +52,8 @@ export class AiProviderService {
         private readonly jobService: AiProviderJobService,
         private readonly encryptionService: HelperEncryptionService,
         private readonly activityService: ActivityService,
-        private readonly configService: ConfigService
+        private readonly configService: ConfigService,
+        private readonly systemSettingService: SystemSettingService
     ) {}
 
     async list(): Promise<AiProviderListResponseDto> {
@@ -220,6 +225,71 @@ export class AiProviderService {
                 // Unreachable or refused now: its jobs stay off until it is fixed.
             }
         }
+    }
+
+    /**
+     * The models each provider offers for a job, for the model picker: the
+     * OpenRouter catalog (bare ids), then every other provider whose kind can
+     * do the job, from its live list (free). A provider whose list fails is
+     * left out rather than failing the picker. A key that is no job (the
+     * timeouts) has no models.
+     */
+    async models(
+        job: ENUM_SYSTEM_SETTING_KEY
+    ): Promise<AiProviderModelGroupListResponseDto> {
+        if (!AI_PROVIDER_JOBS.includes(job)) {
+            return plainToInstance(AiProviderModelGroupListResponseDto, {
+                groups: [],
+            });
+        }
+
+        const rows = await this.aiProviderRepository.findAllWithKeys();
+        const openRouter = this.envOpenRouterKey()
+            ? this.envProvider()
+            : rows.find(row => row.kind === ENUM_AI_PROVIDER_KIND.OPENROUTER);
+        const others = rows.filter(
+            row =>
+                row.kind !== ENUM_AI_PROVIDER_KIND.OPENROUTER &&
+                AI_PROVIDER_KINDS[row.kind].jobs.includes(job)
+        );
+
+        const groups = await Promise.all([
+            openRouter
+                ? this.systemSettingService
+                      .models(job)
+                      .then(models => ({
+                          slug: openRouter.slug,
+                          name: openRouter.name,
+                          kind: ENUM_AI_PROVIDER_KIND.OPENROUTER,
+                          models: models.map(({ id, name }) => ({ id, name })),
+                      }))
+                      .catch(() => null)
+                : null,
+            ...others.map(row =>
+                this.clientService
+                    .listModels(this.storedCredentials(row))
+                    .then(models => ({
+                        slug: row.slug,
+                        name: row.name,
+                        kind: row.kind,
+                        models: models
+                            .filter(
+                                model => !AI_PROVIDER_NON_CHAT_MODEL.test(model)
+                            )
+                            .map(model => ({
+                                id: `${row.slug}:${model}`,
+                                name: model,
+                            })),
+                    }))
+                    .catch(() => null)
+            ),
+        ]);
+
+        return plainToInstance(
+            AiProviderModelGroupListResponseDto,
+            { groups: groups.filter(group => group !== null) },
+            { excludeExtraneousValues: true }
+        );
     }
 
     /** Every provider with its key opened, for the AI service. */

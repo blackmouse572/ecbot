@@ -4584,6 +4584,28 @@ export type AiProviderFeatureListResponseDto = {
     features: Array<AiProviderFeatureResponseDto>;
 };
 
+export type AiProviderModelResponseDto = {
+    /**
+     * The value a model setting saves: a bare OpenRouter id, or `<slug>:<model>`.
+     */
+    id: string;
+    name: string;
+};
+
+export type AiProviderModelGroupResponseDto = {
+    slug: string;
+    name: string;
+    kind: 'OPENROUTER' | 'ANTHROPIC' | 'OPENAI' | 'GOOGLE' | 'WORKERS_AI' | 'BEDROCK' | 'OPENAI_COMPATIBLE';
+    /**
+     * OpenRouter models keep their bare id; other providers send `<slug>:<model>`, the value a model setting saves.
+     */
+    models: Array<AiProviderModelResponseDto>;
+};
+
+export type AiProviderModelGroupListResponseDto = {
+    groups: Array<AiProviderModelGroupResponseDto>;
+};
+
 export type AiProviderTestResponseDto = {
     /**
      * Model ids the provider lists, newest first where it says.
@@ -25935,6 +25957,85 @@ export type AiProviderAdminControllerFeaturesV1Responses = {
 };
 
 export type AiProviderAdminControllerFeaturesV1Response = AiProviderAdminControllerFeaturesV1Responses[keyof AiProviderAdminControllerFeaturesV1Responses];
+
+export type AiProviderAdminControllerModelsV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
+    };
+    query?: never;
+    url: '/api/v1/admin/ai-providers/models/{key}';
+};
+
+export type AiProviderAdminControllerModelsV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AiProviderAdminControllerModelsV1Error = AiProviderAdminControllerModelsV1Errors[keyof AiProviderAdminControllerModelsV1Errors];
+
+export type AiProviderAdminControllerModelsV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AiProviderModelGroupListResponseDto;
+    };
+};
+
+export type AiProviderAdminControllerModelsV1Response = AiProviderAdminControllerModelsV1Responses[keyof AiProviderAdminControllerModelsV1Responses];
 
 export type AiProviderAdminControllerTestV1Data = {
     body: AiProviderCreateRequestDto;

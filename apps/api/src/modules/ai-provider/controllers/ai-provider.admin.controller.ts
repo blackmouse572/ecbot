@@ -6,6 +6,7 @@ import {
     HttpCode,
     HttpStatus,
     Param,
+    ParseEnumPipe,
     ParseUUIDPipe,
     Patch,
     Post,
@@ -29,12 +30,14 @@ import {
 } from 'src/modules/policy/enums/policy.enum';
 import { UserProtected } from 'src/modules/user/decorators/user.decorator';
 import { UserParsePipe } from 'src/modules/user/pipes/user.parse.pipe';
+import { ENUM_SYSTEM_SETTING_KEY } from 'src/modules/system-setting/enums/system-setting.enum';
 import { UserEntity } from 'src/modules/user/repository/entities/user.entity';
 import {
     AiProviderAdminCreateDoc,
     AiProviderAdminDeleteDoc,
     AiProviderAdminFeaturesDoc,
     AiProviderAdminListDoc,
+    AiProviderAdminModelsDoc,
     AiProviderAdminTestDoc,
     AiProviderAdminUpdateDoc,
 } from '../docs/ai-provider.admin.doc';
@@ -42,6 +45,7 @@ import { AiProviderCreateRequestDto } from '../dtos/request/ai-provider.create.r
 import { AiProviderUpdateRequestDto } from '../dtos/request/ai-provider.update.request.dto';
 import { AiProviderFeatureListResponseDto } from '../dtos/response/ai-provider.feature-list.response.dto';
 import { AiProviderListResponseDto } from '../dtos/response/ai-provider.list.response.dto';
+import { AiProviderModelGroupListResponseDto } from '../dtos/response/ai-provider.model-group-list.response.dto';
 import { AiProviderResponseDto } from '../dtos/response/ai-provider.response.dto';
 import { AiProviderSavedResponseDto } from '../dtos/response/ai-provider.saved.response.dto';
 import { AiProviderTestResponseDto } from '../dtos/response/ai-provider.test.response.dto';
@@ -89,6 +93,30 @@ export class AiProviderAdminController {
     async features(): Promise<IResponse<AiProviderFeatureListResponseDto>> {
         return {
             data: { features: await this.aiProviderFeatureService.list() },
+        };
+    }
+
+    @AiProviderAdminModelsDoc()
+    @Response('aiProvider.admin.models')
+    @PolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.UTILITIES,
+        action: [ENUM_POLICY_ACTION.READ],
+    })
+    @PolicyRoleProtected(ENUM_POLICY_ROLE_TYPE.SUPER_ADMIN)
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Get('/models/:key')
+    async models(
+        // Annotated `string`, not the enum: an enum-typed param fails the
+        // global ValidationPipe (see system-setting.admin.controller.ts).
+        @Param('key', new ParseEnumPipe(ENUM_SYSTEM_SETTING_KEY)) key: string
+    ): Promise<IResponse<AiProviderModelGroupListResponseDto>> {
+        return {
+            data: await this.aiProviderService.models(
+                // SAFETY: ParseEnumPipe above only lets enum values through.
+                key as ENUM_SYSTEM_SETTING_KEY
+            ),
         };
     }
 

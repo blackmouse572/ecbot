@@ -3725,6 +3725,49 @@
             }
           }
         }
+      },
+      "ai": {
+        "title": "AI",
+        "providers": {
+          "title": "Nhà cung cấp",
+          "add": "Thêm nhà cung cấp",
+          "empty": "Chưa có nhà cung cấp nào. Thêm một nhà cung cấp để AI trả lời được khách.",
+          "loadError": "Chưa tải được danh sách nhà cung cấp."
+        },
+        "features": {
+          "title": "Tính năng",
+          "loadError": "Chưa tải được trạng thái các tính năng.",
+          "default": "(Mặc định)",
+          "rows": {
+            "CHAT_MODEL": "Trả lời khách",
+            "CLASSIFIER_MODEL": "Gắn nhãn và tóm tắt",
+            "VISION_MODEL": "Đọc ảnh khách gửi",
+            "DECISION_MODEL": "Tạo agent, chuyển cho nhân viên",
+            "KNOWLEDGE_SEARCH": "Tìm trong kho kiến thức"
+          },
+          "state": {
+            "ON": "Bật",
+            "FALLBACK": "Dự phòng",
+            "OFF": "Tắt"
+          },
+          "reason": {
+            "NO_PROVIDER": "Chưa có nhà cung cấp nào làm được việc này.",
+            "DECISION_MODEL": "Cần OpenRouter. Đang dùng mô hình đọc thông tin thay thế.",
+            "KNOWLEDGE_SEARCH": "Cần OpenRouter để tìm theo nghĩa. Đang tìm theo từ khóa."
+          },
+          "noModel": "Không có mô hình",
+          "serverDefault": "Mặc định của máy chủ",
+          "searchByMeaning": "Tìm theo nghĩa",
+          "searchByKeyword": "Tìm theo từ khóa",
+          "model": {
+            "search": "Tìm mô hình",
+            "open": "Mở danh sách mô hình",
+            "loading": "Đang tải mô hình...",
+            "empty": "Không có mô hình nào"
+          },
+          "saved": "Đã đổi mô hình.",
+          "saveFailed": "Chưa đổi được mô hình. Thử lại sau ít phút."
+        }
       }
     }
   },

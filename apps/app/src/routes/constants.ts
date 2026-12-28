@@ -35,6 +35,8 @@ export const ROUTES = {
   ClientCredentials: "client-credentials",
   /** Settings › Máy chủ này (self-hosted servers, superadmin). */
   ServerAccess: "server-access",
+  /** Settings › Máy chủ này › AI: providers and how each AI feature runs. */
+  ServerAi: "server-ai",
   Customers: "customers",
   CustomerSuggestions: "customers/suggestions",
   CustomerSources: "sources",

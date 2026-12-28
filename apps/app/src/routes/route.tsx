@@ -847,6 +847,14 @@ function getRouteMaps(): RouteObject[] {
                         ErrorBoundary: ErrorBoundary,
                         lazy: () => import("./settings/server-access"),
                       },
+                      {
+                        path: ROUTES.ServerAi,
+                        handle: {
+                          breadcrumb: () => t("settings.server.ai.title"),
+                        },
+                        ErrorBoundary: ErrorBoundary,
+                        lazy: () => import("./settings/server-ai"),
+                      },
                     ]),
                 ...enterpriseSettingsRoutes(),
               ],
