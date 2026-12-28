@@ -3915,6 +3915,7 @@
         "actionMore": "Show more",
         "actionLess": "Show less",
         "mcpServerUrlCopied": "Server URL copied",
+        "mcpServerUrlCopyFailed": "Couldn't copy. Select the URL and copy it yourself.",
         "discoveredActionsEmptyHint": "Actions show up here once the MCP server connects."
       },
       "runs": {

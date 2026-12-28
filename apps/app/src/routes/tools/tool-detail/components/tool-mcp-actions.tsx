@@ -1,14 +1,12 @@
 import { Badge, Button, Input, Text, clx } from "@medusajs/ui";
 import { NoRecords } from "@repo/ui/common-components";
 import { IconFunctionFilled } from "@tabler/icons-react";
-import { useState, type FC } from "react";
+import { useLayoutEffect, useRef, useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
 import type { McpAction } from "../../mcp-actions";
 
 /** A toolkit can list 50 actions and more: the card opens on the first few. */
 const SHOWN = 10;
-/** Longer than this, a description is cut to three lines until asked for. */
-const LONG_DESCRIPTION = 160;
 
 const ActionRow: FC<{ action: McpAction; revealed: boolean }> = ({
   action,
@@ -17,7 +15,20 @@ const ActionRow: FC<{ action: McpAction; revealed: boolean }> = ({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const description = action.description ?? "";
-  const long = description.length > LONG_DESCRIPTION;
+  const textRef = useRef<HTMLParagraphElement>(null);
+  // Whether three lines hide some of it, which depends on the card's width.
+  const [clipped, setClipped] = useState(false);
+
+  useLayoutEffect(() => {
+    const el = textRef.current;
+    if (!el || open) return;
+    const measure = () => setClipped(el.scrollHeight > el.clientHeight);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [description, open]);
 
   return (
     <li
@@ -36,15 +47,16 @@ const ActionRow: FC<{ action: McpAction; revealed: boolean }> = ({
       </Text>
       <div className="min-w-0">
         <Text
+          ref={textRef}
           size="small"
           className={clx(
             "text-ui-fg-subtle wrap-anywhere",
-            long && !open && "line-clamp-3",
+            !open && "line-clamp-3",
           )}
         >
           {description}
         </Text>
-        {long && (
+        {(clipped || open) && (
           <button
             type="button"
             aria-expanded={open}

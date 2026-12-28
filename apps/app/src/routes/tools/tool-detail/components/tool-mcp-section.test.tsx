@@ -83,10 +83,32 @@ describe("ToolMcpSection with a long action list", () => {
   });
 
   it("cuts a long description until asked", () => {
+    // jsdom lays nothing out: pretend the text is taller than its three lines.
+    const height = vi
+      .spyOn(HTMLElement.prototype, "scrollHeight", "get")
+      .mockImplementation(function (this: HTMLElement) {
+        return (this.textContent?.length ?? 0) > 100 ? 200 : 0;
+      });
+    render(<ToolMcpSection item={many} />);
+    const description = screen.getByText("x".repeat(400));
+    const more = screen.getByRole("button", { name: /show more/i });
+    expect(description.className).toContain("line-clamp-3");
+    expect(more.getAttribute("aria-expanded")).toBe("false");
+
+    fireEvent.click(more);
+
+    expect(description.className).not.toContain("line-clamp-3");
+    expect(
+      screen
+        .getByRole("button", { name: /show less/i })
+        .getAttribute("aria-expanded"),
+    ).toBe("true");
+    height.mockRestore();
+  });
+
+  it("offers no fold for a description that already fits", () => {
     render(<ToolMcpSection item={many} />);
 
-    fireEvent.click(screen.getByRole("button", { name: /show more/i }));
-
-    expect(screen.getByRole("button", { name: /show less/i })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /show more/i })).toBeNull();
   });
 });

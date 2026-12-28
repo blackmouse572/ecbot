@@ -36,8 +36,13 @@ export const ToolMcpSection = ({ item, toolkit }: ToolMcpSectionProps) => {
   const toolkitDescription = toolkit?.meta.description;
 
   const copyUrl = async () => {
-    await navigator.clipboard.writeText(item.mcpServerUrl ?? "");
-    toast.success(t("tools.details.fields.mcpServerUrlCopied"));
+    try {
+      await navigator.clipboard.writeText(item.mcpServerUrl ?? "");
+      toast.success(t("tools.details.fields.mcpServerUrlCopied"));
+    } catch {
+      // Denied, or a page not served over HTTPS.
+      toast.error(t("tools.details.fields.mcpServerUrlCopyFailed"));
+    }
   };
 
   const handleRediscover = async () => {

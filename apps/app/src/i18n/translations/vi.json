@@ -3907,6 +3907,7 @@
         "actionMore": "Xem thêm",
         "actionLess": "Thu gọn",
         "mcpServerUrlCopied": "Đã sao chép URL máy chủ",
+        "mcpServerUrlCopyFailed": "Không sao chép được. Hãy bôi đen URL rồi sao chép.",
         "discoveredActionsEmptyHint": "Các action sẽ hiện ở đây khi máy chủ MCP kết nối thành công."
       },
       "runs": {
