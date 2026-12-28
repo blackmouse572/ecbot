@@ -7,7 +7,7 @@ faq:
   - q: Can I edit a scheduled follow-up?
     a: No. You can cancel a scheduled follow-up from the Follow-ups page or from the customer column in the conversation. The agent can schedule a new one.
   - q: Why wasn't a follow-up sent?
-    a: Look in the Not sent tab. Each row says why, for example the conversation was resolved, the agent was turned off, or the customer stopped messages. A follow-up that Couldn't send shows the chat app's own error in red.
+    a: Look in the Not sent tab. Each row says why, for example the conversation was resolved, the agent was turned off, or the customer stopped messages. A follow-up that Couldn't send stays in the Upcoming tab, waiting for a retry, with the chat app's own error in red.
 ---
 
 A follow-up is a message your agent schedules to send a customer later, on the same channel as the conversation. A customer can ask for one ("remind me tomorrow to transfer the money"), or you can tell the agent when to schedule them. When the time comes, the agent rereads the conversation and writes a fresh message instead of sending a fixed text.
@@ -77,7 +77,7 @@ A follow-up is skipped when, at send time:
 
 - **The customer wrote first** after a price nudge was planned, so the agent answers them in the chat instead;
 - the conversation was resolved or no longer exists, the agent was turned off or disconnected, or replies are paused on the channel;
-- **The customer stopped messages** (offers are Stopped for good, see [Customer stages and offers](/docs/marketing/stages)), **Customer is upset**, or the customer paused messages;
+- **The customer stopped messages** (offers are Stopped for good, see [Customer stages and offers](/docs/marketing/stages)), or **Customer is upset**, and for price nudges only, the customer paused offers;
 - **We messaged the customer in the last 20 hours** (price nudges only);
 - the workspace ran out of tokens.
 
