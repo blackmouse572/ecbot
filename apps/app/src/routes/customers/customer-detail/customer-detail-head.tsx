@@ -109,7 +109,7 @@ export const CustomerDetailHead: FC<Props> = ({
                 })}
               </span>
               {latestArrival && (
-                <span className="animate-reveal flex min-w-0 items-center gap-x-1.5">
+                <span className="animate-reveal flex min-w-0 flex-wrap items-center gap-x-1.5">
                   <span aria-hidden>·</span>
                   <span className="flex min-w-0 items-center gap-x-1">
                     {t("customers.detail.cameFrom")}

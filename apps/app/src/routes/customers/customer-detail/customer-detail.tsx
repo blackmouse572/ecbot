@@ -4,7 +4,7 @@ import { useCustomer } from "@/hooks/api/customers";
 import { useOrders } from "@/hooks/api/orders";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { SubtleNumber } from "@/components/common/subtle-number/subtle-number";
-import { ENTER_LIFT_180 } from "@/libs/motion";
+import { AnimatedTabsContent } from "@/components/animated-tabs-content";
 import { languageName } from "@/libs/language-name";
 import { ROUTES } from "@/routes/constants";
 import { ContactPointsList } from "@/routes/conversations/customer-side-panel/components/contact-points-list";
@@ -17,7 +17,7 @@ import { PurchasesSection } from "@/routes/conversations/customer-side-panel/com
 import { SavedFieldsSection } from "@/routes/conversations/customer-side-panel/components/saved-fields-section";
 import { TagsSection } from "@/routes/conversations/customer-side-panel/components/tags-section";
 import { PencilSquare, Sparkles } from "@medusajs/icons";
-import { clx, Container, Heading, IconButton, Tabs, Text } from "@medusajs/ui";
+import { Container, Heading, IconButton, Tabs, Text } from "@medusajs/ui";
 import { Can, useAbility } from "@repo/auth";
 import { TwoColumnPageSkeleton } from "@repo/ui/common-components";
 import { SingleColumnPage, TwoColumnPage } from "@repo/ui/layout";
@@ -123,30 +123,29 @@ export function CustomerDetail() {
 
         <TwoColumnPage hasOutlet={false}>
           <TwoColumnPage.Main>
-            {/* Each tab's content lifts in as it shows. */}
-            <Tabs.Content
+            <AnimatedTabsContent
               value="overview"
-              className={clx("flex flex-col gap-y-3", ENTER_LIFT_180)}
+              className="flex flex-col gap-y-3"
             >
               <CustomerStats customerId={customerId} />
               <CustomerUpcoming customerId={customerId} />
               <CustomerActivity customerId={customerId} />
-            </Tabs.Content>
-            <Tabs.Content value="conversations" className={ENTER_LIFT_180}>
+            </AnimatedTabsContent>
+            <AnimatedTabsContent value="conversations">
               <Container className="px-6 py-4">
                 <ConversationsSection customerId={customerId} />
               </Container>
-            </Tabs.Content>
+            </AnimatedTabsContent>
             {showOrders && (
-              <Tabs.Content value="orders" className={ENTER_LIFT_180}>
+              <AnimatedTabsContent value="orders">
                 <Container className="px-6 py-4">
                   <PurchasesSection customerId={customerId} />
                 </Container>
-              </Tabs.Content>
+              </AnimatedTabsContent>
             )}
-            <Tabs.Content value="marketing" className={ENTER_LIFT_180}>
+            <AnimatedTabsContent value="marketing">
               <CustomerActivity customerId={customerId} only="marketing" />
-            </Tabs.Content>
+            </AnimatedTabsContent>
           </TwoColumnPage.Main>
 
           {/* The conversation panel's blocks, in one card, beside every tab. */}
