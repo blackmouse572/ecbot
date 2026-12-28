@@ -3732,6 +3732,49 @@
             }
           }
         }
+      },
+      "ai": {
+        "title": "AI",
+        "providers": {
+          "title": "Providers",
+          "add": "Add provider",
+          "empty": "No providers yet. Add one so the AI can reply to customers.",
+          "loadError": "Couldn't load the providers."
+        },
+        "features": {
+          "title": "Features",
+          "loadError": "Couldn't load how the features run.",
+          "default": "(Default)",
+          "rows": {
+            "CHAT_MODEL": "Reply to customers",
+            "CLASSIFIER_MODEL": "Tags and summaries",
+            "VISION_MODEL": "Read customer photos",
+            "DECISION_MODEL": "Build agents, hand off to staff",
+            "KNOWLEDGE_SEARCH": "Search the knowledge base"
+          },
+          "state": {
+            "ON": "On",
+            "FALLBACK": "Fallback",
+            "OFF": "Off"
+          },
+          "reason": {
+            "NO_PROVIDER": "No provider can do this yet.",
+            "DECISION_MODEL": "Needs OpenRouter. Using the extraction model instead.",
+            "KNOWLEDGE_SEARCH": "Needs OpenRouter to search by meaning. Searching by keyword instead."
+          },
+          "noModel": "No model",
+          "serverDefault": "Server default",
+          "searchByMeaning": "Search by meaning",
+          "searchByKeyword": "Search by keyword",
+          "model": {
+            "search": "Search models",
+            "open": "Open the model list",
+            "loading": "Loading models...",
+            "empty": "No models"
+          },
+          "saved": "Model changed.",
+          "saveFailed": "Couldn't change the model. Try again in a few minutes."
+        }
       }
     }
   },

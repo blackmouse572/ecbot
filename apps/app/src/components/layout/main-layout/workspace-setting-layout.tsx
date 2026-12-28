@@ -142,6 +142,10 @@ const useServerRoutes = (): INavItem[] => {
               label: t("settings.server.access.title"),
               to: `${base}/${ROUTES.ServerAccess}`,
             },
+            {
+              label: t("settings.server.ai.title"),
+              to: `${base}/${ROUTES.ServerAi}`,
+            },
           ]
         : [],
     [t, base, isOpenEdition, isSuperAdmin],

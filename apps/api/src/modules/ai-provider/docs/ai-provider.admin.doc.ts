@@ -15,6 +15,8 @@ import { AiProviderListResponseDto } from '../dtos/response/ai-provider.list.res
 import { AiProviderResponseDto } from '../dtos/response/ai-provider.response.dto';
 import { AiProviderSavedResponseDto } from '../dtos/response/ai-provider.saved.response.dto';
 import { AiProviderTestResponseDto } from '../dtos/response/ai-provider.test.response.dto';
+import { SystemSettingDocParamsKey } from 'src/modules/system-setting/constants/system-setting.doc.constant';
+import { AiProviderModelGroupListResponseDto } from '../dtos/response/ai-provider.model-group-list.response.dto';
 
 const guarded = () => [
     DocAuth({ xApiKey: true, jwtAccessToken: true }),
@@ -44,6 +46,21 @@ export function AiProviderAdminFeaturesDoc(): MethodDecorator {
         DocResponse<AiProviderFeatureListResponseDto>(
             'aiProvider.admin.features',
             { dto: AiProviderFeatureListResponseDto }
+        )
+    );
+}
+
+export function AiProviderAdminModelsDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary:
+                'the models each provider offers for one model setting, grouped by provider (costs nothing)',
+        }),
+        DocRequest({ params: SystemSettingDocParamsKey }),
+        ...guarded(),
+        DocResponse<AiProviderModelGroupListResponseDto>(
+            'aiProvider.admin.models',
+            { dto: AiProviderModelGroupListResponseDto }
         )
     );
 }

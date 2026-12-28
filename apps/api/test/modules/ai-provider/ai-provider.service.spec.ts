@@ -8,6 +8,14 @@ import { ENUM_SYSTEM_SETTING_KEY as JOB } from 'src/modules/system-setting/enums
 
 const CLAUDE_MODELS = ['claude-sonnet-5-6', 'claude-haiku-5-5'];
 const OPENAI_MODELS = ['gpt-6.2-sol', 'gpt-5.4-mini'];
+const OPENROUTER_CATALOG = [
+    {
+        id: 'deepseek/deepseek-v4',
+        name: 'DeepSeek V4',
+        provider: 'deepseek',
+        contextLength: 128000,
+    },
+];
 
 describe('AiProviderService', () => {
     const admin = { id: 'u1', name: 'Jaden' } as any;
@@ -58,6 +66,7 @@ describe('AiProviderService', () => {
             reset: jest.fn(async (key: string) => {
                 settings.delete(key);
             }),
+            models: jest.fn(async () => OPENROUTER_CATALOG),
         };
         const jobs = new AiProviderJobService(
             providerRepository as any,
@@ -80,7 +89,8 @@ describe('AiProviderService', () => {
                 jobs,
                 encryption as any,
                 activity as any,
-                configService as any
+                configService as any,
+                settingService as any
             ),
             providerRepository,
             settingService,
@@ -368,6 +378,65 @@ describe('AiProviderService', () => {
             ).rejects.toThrow(BadRequestException);
             expect(rows).toEqual([]);
             expect(settings.size).toBe(0);
+        });
+    });
+
+    describe('models', () => {
+        it("lists the OpenRouter catalog, then each added provider's chat models as slug:model", async () => {
+            config['ai.openRouterApiKey'] = 'sk-or-env';
+            const { service, settingService } = build();
+            await service.create(
+                { kind: ENUM_AI_PROVIDER_KIND.ANTHROPIC, apiKey: 'sk-ant-1' },
+                admin
+            );
+            listModels.mockResolvedValueOnce([
+                ...CLAUDE_MODELS,
+                'claude-embed-1',
+            ]);
+
+            const { groups } = await service.models(JOB.CHAT_MODEL);
+
+            expect(settingService.models).toHaveBeenCalledWith(JOB.CHAT_MODEL);
+            expect(groups).toEqual([
+                {
+                    slug: 'openrouter',
+                    name: 'OpenRouter',
+                    kind: ENUM_AI_PROVIDER_KIND.OPENROUTER,
+                    models: [
+                        { id: 'deepseek/deepseek-v4', name: 'DeepSeek V4' },
+                    ],
+                },
+                {
+                    slug: 'claude',
+                    name: 'Claude',
+                    kind: ENUM_AI_PROVIDER_KIND.ANTHROPIC,
+                    models: CLAUDE_MODELS.map(model => ({
+                        id: `claude:${model}`,
+                        name: model,
+                    })),
+                },
+            ]);
+        });
+
+        it('leaves out providers that cannot do the job, or whose list fails', async () => {
+            const { service } = build();
+            await service.create(
+                { kind: ENUM_AI_PROVIDER_KIND.ANTHROPIC, apiKey: 'sk-ant-1' },
+                admin
+            );
+            await service.create(
+                { kind: ENUM_AI_PROVIDER_KIND.OPENAI, apiKey: 'sk-1' },
+                admin
+            );
+
+            await expect(service.models(JOB.DECISION_MODEL)).resolves.toEqual({
+                groups: [],
+            });
+
+            listModels.mockRejectedValueOnce(new BadRequestException({}));
+            const { groups } = await service.models(JOB.CHAT_MODEL);
+
+            expect(groups.map(group => group.slug)).toEqual(['openai']);
         });
     });
 
