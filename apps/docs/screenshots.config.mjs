@@ -945,20 +945,15 @@ export const shots = [
     path: "/:ws/marketing",
     marks: [
       {
-        id: "range",
-        target: "role=combobox[name=/^(Date range|Khoảng ngày)$/]",
+        id: "summary",
+        target: "[data-testid=overview-summary]",
         pad: 4,
       },
       {
-        id: "total",
-        target: "text=/(customers to message|khách nên nhắn)/",
-        up: 1,
-        pad: 4,
-      },
-      {
-        id: "rows",
-        target: "[data-testid=todo-NEW]",
-        to: "[data-testid=todo-WIN_BACK]",
+        id: "jobs",
+        target: "[data-testid=overview-job] >> nth=0",
+        to: "[data-testid=overview-job] >> nth=-1",
+        pad: 2,
       },
       {
         id: "send",
@@ -966,12 +961,33 @@ export const shots = [
         pad: 4,
       },
       {
-        id: "settings",
-        target: "main >> text=/^(Send settings|Cài đặt gửi tin)$/",
-        pad: 6,
+        id: "occasion",
+        target:
+          "main >> text=/^(Ask AI to write a post|Nhờ AI viết bài)$/ >> nth=0",
+        pad: 4,
+      },
+      {
+        id: "menu",
+        target: "main button[aria-haspopup=menu] >> nth=0",
+        pad: 4,
       },
     ],
   },
+  {
+    name: "marketing-results",
+    path: "/:ws/marketing",
+    setup: async (page) => scrollToStart(page, /^(Results|Kết quả)$/),
+    marks: [
+      {
+        id: "range",
+        target: "role=combobox[name=/^(Date range|Khoảng ngày)$/]",
+        pad: 4,
+      },
+      { id: "cards", target: "[data-testid=overview-results]", pad: 2 },
+      { id: "arrivals", target: "[data-testid=overview-arrivals]", pad: 2 },
+    ],
+  },
+
   {
     name: "marketing-send",
     path: "/:ws/marketing/send/ASKED_PRICE",
@@ -986,14 +1002,14 @@ export const shots = [
       {
         id: "audience",
         target: "[role=dialog] >> text=/^(Who gets it|Gửi cho ai)$/",
-        up: 1,
-        pad: 2,
+        to: "[role=dialog] >> text=/^(Ecbot left out|Ecbot đã bỏ)/",
+        pad: 6,
       },
       {
         id: "offer",
-        target: "[role=dialog] >> text=/^(Offer|Ưu đãi)$/",
-        up: 1,
-        pad: 2,
+        target: "[role=dialog] >> text=/^(Offer|Ưu đãi)/ >> nth=0",
+        to: "[role=dialog] >> role=textbox >> nth=0",
+        pad: 6,
       },
       {
         id: "message",
@@ -1002,9 +1018,8 @@ export const shots = [
       },
       {
         id: "mode",
-        target: "[role=dialog] >> text=/^(How to send|Cách gửi)$/",
-        up: 1,
-        pad: 2,
+        target: "[role=dialog] >> role=radiogroup >> nth=0",
+        pad: 4,
       },
     ],
   },
@@ -1039,8 +1054,137 @@ export const shots = [
       {
         id: "unticked",
         target:
-          "[role=dialog] >> nth=-1 >> text=/(customers? unticked|Đã bỏ chọn)/",
+          "[role=dialog] >> nth=-1 >> text=/(customers, except|khách, trừ)/",
         pad: 4,
+      },
+    ],
+  },
+  {
+    name: "marketing-campaigns",
+    path: "/:ws/marketing/sends",
+    marks: [
+      { id: "list", target: "main >> role=table", pad: 2 },
+      {
+        id: "status",
+        target: "main >> role=switch >> nth=0",
+        pad: 4,
+      },
+      {
+        id: "create",
+        target: "main >> text=/^(Create campaign|Tạo chiến dịch)$/ >> nth=0",
+        pad: 4,
+      },
+    ],
+  },
+  {
+    name: "marketing-campaign",
+    path: "/:ws/marketing/sends/s1",
+    marks: [
+      {
+        id: "stats",
+        target: "main >> text=/^(Sent|Đã gửi)$/ >> nth=0",
+        up: 2,
+        pad: 2,
+      },
+      {
+        id: "channels",
+        target: "main >> text=/^(Results by channel|Kết quả theo kênh)$/",
+        up: 2,
+        pad: 2,
+      },
+      {
+        id: "notsent",
+        target: "main >> text=/^(Not sent|Không gửi được)$/ >> nth=0",
+        up: 2,
+        pad: 2,
+      },
+      {
+        id: "actions",
+        target: "main >> text=/^(Duplicate|Nhân bản)$/",
+        to: "main >> text=/^(Turn off auto-send|Tắt tự gửi)$/",
+        pad: 6,
+      },
+    ],
+  },
+  {
+    name: "marketing-custom",
+    path: "/:ws/marketing/custom",
+    setup: async (page) => {
+      await page
+        .getByRole("dialog")
+        .getByRole("button", {
+          name: /^(Asked price, didn't buy|Hỏi giá chưa mua)$/,
+        })
+        .click();
+      await page.waitForTimeout(1200);
+    },
+    marks: [
+      {
+        id: "templates",
+        target:
+          "[role=dialog] >> text=/^(Start from a template|Bắt đầu nhanh từ mẫu)$/",
+        up: 1,
+        pad: 4,
+      },
+      {
+        id: "conditions",
+        target: "[role=dialog] >> text=/^(Customers match|Khách khớp)/",
+        to: "[role=dialog] >> role=button[name=/^(Remove condition|Bỏ điều kiện)$/] >> nth=-1",
+        pad: 8,
+      },
+      {
+        id: "count",
+        target: "[role=dialog] >> text=/^(Will send to|Sẽ gửi cho)$/",
+        up: 2,
+        pad: 2,
+      },
+    ],
+  },
+  {
+    name: "marketing-custom-flow",
+    path: "/:ws/marketing/custom",
+    setup: async (page) => {
+      const d = page.getByRole("dialog");
+      await d
+        .getByRole("button", {
+          name: /^(Asked price, didn't buy|Hỏi giá chưa mua)$/,
+        })
+        .click();
+      await page.waitForTimeout(1000);
+      const next = d.getByRole("button", {
+        name: /^(Continue|Next|Tiếp tục|Tiếp theo)$/,
+      });
+      await next.click();
+      await d
+        .getByText(/^(Add message|Thêm tin)$/)
+        .first()
+        .click();
+      await page.waitForTimeout(800);
+      await d.locator("[contenteditable=true]").first().click();
+      await page.keyboard.type(
+        (await page.getByText(/^Tiếp thị$/).count()) > 0
+          ? "Chị ơi, ưu đãi tặng mặt nạ còn tới Chủ nhật này thôi ạ."
+          : "Just a reminder: the free mask offer ends this Sunday.",
+      );
+      await page.waitForTimeout(500);
+      await next.click();
+      await d
+        .getByText(/^(Steps|Các bước)$/)
+        .first()
+        .waitFor();
+      await page.waitForTimeout(800);
+    },
+    marks: [
+      {
+        id: "mode",
+        target: "[role=dialog] >> role=radiogroup >> nth=0",
+        pad: 4,
+      },
+      {
+        id: "flow",
+        target: "[role=dialog] >> text=/^(Steps|Các bước)$/",
+        up: 1,
+        pad: 2,
       },
     ],
   },
@@ -1076,64 +1220,59 @@ export const shots = [
       {
         id: "keywords",
         target:
-          "[role=dialog] >> text=/^(Stop keywords|Từ khoá dừng nhận tin)$/",
-        up: 1,
+          "[role=dialog] >> text=/^(Stop keywords|Từ khóa dừng nhận tin)$/",
+        up: 2,
         pad: 2,
+      },
+    ],
+  },
+
+  {
+    name: "marketing-customers",
+    path: "/:ws/marketing",
+    setup: async (page) =>
+      scrollToStart(page, /^(Your customers|Khách của bạn)/),
+    marks: [
+      {
+        id: "stages",
+        target: "role=heading[name=/^(Your customers|Khách của bạn)/]",
+        up: 2,
+        pad: 2,
+      },
+      {
+        id: "moves",
+        target: "role=heading[name=/^(Stage moves|Khách chuyển giai đoạn)/]",
+        up: 2,
+        pad: 2,
+      },
+      {
+        id: "nudges",
+        target:
+          "role=heading[name=/^(Bot nudges to customers who asked the price|Bot tự nhắc khách hỏi giá)$/]",
+        to: "text=/^(The customer wrote first or the bot saw no need|Khách nhắn trước hoặc bot thấy không cần nhắn)$/",
+        pad: 6,
       },
     ],
   },
   {
     name: "marketing-funnel",
     path: "/:ws/marketing",
-    setup: async (page) => {
-      await scrollToStart(
+    setup: async (page) =>
+      scrollToStart(
         page,
-        /^(Which stage customers are at|Khách đang ở giai đoạn nào)$/,
-      );
-    },
+        /^(Customers who reached each stage|Khách đã đi qua mỗi giai đoạn)$/,
+      ),
     marks: [
       {
         id: "funnel",
         target:
-          "role=heading[name=/^(Which stage customers are at|Khách đang ở giai đoạn nào)$/]",
+          "role=heading[name=/^(Customers who reached each stage|Khách đã đi qua mỗi giai đoạn)$/]",
         up: 2,
         pad: 2,
       },
-      {
-        id: "stages",
-        target: "main a >> text=/^(New|Mới biết)$/",
-        up: 3,
-        to: "main >> text=/^(Inactive|Lâu không nhắn)$/ >> nth=-1",
-        pad: 6,
-      },
     ],
   },
-  {
-    name: "marketing-moves",
-    path: "/:ws/marketing",
-    setup: async (page) => {
-      await scrollToStart(page, /^(Stage moves|Khách chuyển giai đoạn)/);
-    },
-    marks: [
-      {
-        id: "moves",
-        target: "role=heading[name=/^(Stage moves|Khách chuyển giai đoạn)/]",
-        pad: 6,
-      },
-      {
-        id: "view",
-        target: "role=link[name=/^(View customers|Xem khách)$/] >> nth=0",
-        pad: 4,
-      },
-      {
-        id: "health",
-        target:
-          "role=heading[name=/^(Is the list healthy|Danh sách có khoẻ không)$/]",
-        up: 2,
-        pad: 4,
-      },
-    ],
-  },
+
   {
     name: "marketing-panel",
     path: "/:ws/conversations/conv1",
@@ -1143,7 +1282,7 @@ export const shots = [
     marks: [
       {
         id: "edit",
-        target: "role=button[name=/^(Edit labels|Sửa nhãn)$/]",
+        target: "role=button[name=/^(Change stage|Đổi giai đoạn)$/]",
         pad: 4,
       },
       {
@@ -1154,7 +1293,7 @@ export const shots = [
       },
       {
         id: "reaction",
-        target: "text=/^(Product groups|Với nhóm hàng)$/",
+        target: "text=/^(Product groups|Nhóm hàng|Với nhóm hàng)$/ >> nth=-1",
         up: 1,
         pad: 2,
       },
@@ -1165,7 +1304,7 @@ export const shots = [
     path: "/:ws/conversations/conv1",
     setup: async (page) => {
       await page
-        .getByRole("button", { name: /^(Edit labels|Sửa nhãn)$/ })
+        .getByRole("button", { name: /^(Change stage|Đổi giai đoạn)$/ })
         .click();
       await page.waitForTimeout(800);
     },
@@ -1528,13 +1667,8 @@ export const shots = [
   },
   {
     name: "marketing-post-channel",
-    path: "/:ws/accounts",
+    path: "/:ws/accounts/a4",
     setup: async (page) => {
-      await page
-        .getByRole("row")
-        .filter({ hasText: /Telegram/ })
-        .first()
-        .click();
       await scrollToStart(page, /^(Posting channel|Kênh đăng bài)$/);
     },
     marks: [
