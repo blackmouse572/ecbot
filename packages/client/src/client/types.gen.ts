@@ -3884,6 +3884,10 @@ export type ChatbotToolListResponseDto = {
      * Marketplace toolkit slug, for the logo. Only on marketplace tools.
      */
     toolkit?: string;
+    /**
+     * Rough tokens the actions this agent has on add to every message. Many tokens slow replies.
+     */
+    promptTokens: number;
 };
 
 export type ToolkitAdminCategoryResponseDto = {

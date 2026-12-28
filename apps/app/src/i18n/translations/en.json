@@ -3818,7 +3818,7 @@
     "destructiveAction": "Can delete data",
     "actionCost": {
       "normal": "Adds about {{count}} tokens to every message.",
-      "heavy": "Adds about {{count}} tokens to every message, so replies cost more. Turn off the actions this agent does not need."
+      "heavy": "Adds about {{count}} tokens to every message, so the agent answers slower and each reply costs more. Turn off the actions this agent does not need."
     },
     "batch": {
       "delete": {
@@ -4212,7 +4212,9 @@
         "description": "Connect a workspace tool so this agent can look things up or take actions for customers."
       },
       "actionsEmptyTitle": "No actions yet",
-      "reauth": "Sign in again"
+      "reauth": "Sign in again",
+      "slow": "Slow replies",
+      "slowAll": "This agent's tools add about {{count}} tokens to every message, so it answers slower and each reply costs more. Open a tool to turn off the actions this agent does not need."
     },
     "addDrawer": {
       "title": "Add Tool",
