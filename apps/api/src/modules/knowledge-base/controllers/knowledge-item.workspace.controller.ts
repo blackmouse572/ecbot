@@ -97,7 +97,10 @@ import {
     KNOWLEDGE_MEDIA_IMAGE_MIMES,
     KNOWLEDGE_UPLOAD_MAX_BYTES,
 } from '../constants/knowledge-upload.constant';
-import { assertKnowledgeUpload } from '../utils/knowledge-upload.util';
+import {
+    assertCanSend,
+    assertKnowledgeUpload,
+} from '../utils/knowledge-upload.util';
 import { ENUM_AWS_S3_ACCESSIBILITY } from '../../aws/enums/aws.enum';
 
 @ApiTags('modules.workspace.knowledge-item')
@@ -323,6 +326,7 @@ export class KnowledgeItemWorkspaceController {
         file?: Express.Multer.File
     ): Promise<IResponse<DatabaseIdResponseDto>> {
         assertKnowledgeUpload(dto.type, file);
+        if (dto.sendable) assertCanSend(dto.type, file?.mimetype);
 
         const session = this.em.fork();
         await session.begin();
@@ -368,7 +372,12 @@ export class KnowledgeItemWorkspaceController {
             const item = await this.knowledgeItemService.create(
                 {
                     ...dto,
-                    metadata: stored?.metadata ?? dto.metadata ?? {},
+                    metadata: stored
+                        ? {
+                              ...stored.metadata,
+                              ...(dto.sendable && { sendable: true }),
+                          }
+                        : (dto.metadata ?? {}),
                     attachment: stored?.attachment,
                     folder,
                     knowledgeBase: knowledgeBaseId,

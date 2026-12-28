@@ -2834,7 +2834,7 @@
       "FILE": "Tệp",
       "URL": "URL",
       "TEXT": "Văn bản",
-      "MEDIA": "Media"
+      "MEDIA": "Ảnh gửi khách"
     },
     "status": {
       "DRAFT": "Chưa học",
@@ -2970,13 +2970,13 @@
     "type": {
       "type": "Loại",
       "file": "Tệp",
-      "file_desc": "Tài liệu agent đọc, không gửi cho khách",
+      "file_desc": "Tài liệu agent đọc. Tệp PDF có thể bật gửi cho khách",
       "url": "URL",
       "url_desc": "Liên kết đến một trang web",
       "text": "Văn bản",
       "text_desc": "Viết nội dung văn bản tùy chỉnh",
-      "media": "Media",
-      "media_desc": "Ảnh agent gửi cho khách"
+      "media": "Ảnh gửi khách",
+      "media_desc": "Ảnh sản phẩm, banner agent gửi cho khách"
     },
     "status": "Trạng thái",
     "created_at": "Tạo vào",
@@ -3017,7 +3017,7 @@
       "formats": "Ảnh JPG, PNG, WEBP tối đa 5MB, tối đa 50 tệp mỗi lần",
       "required": "Hãy thêm ít nhất một tệp",
       "too_many": "Mỗi lần thêm tối đa {{count}} tệp",
-      "invalid": "Chỉ nhận ảnh JPG, PNG, WEBP tối đa 5MB. Tệp PDF có thể thêm dưới dạng Tệp để agent đọc, nhưng không được gửi cho khách.",
+      "invalid": "Chỉ nhận ảnh JPG, PNG, WEBP tối đa 5MB. Muốn agent gửi tệp PDF (menu, bảng giá), hãy thêm dưới dạng Tệp và bật Gửi cho khách.",
       "create_success_one": "Đã thêm {{count}} media",
       "create_success_other": "Đã thêm {{count}} media",
       "create_partial": "Đã thêm {{added}}/{{count}} tệp. {{failed}} tệp chưa tải lên được, hãy thử lại.",
@@ -3032,6 +3032,13 @@
       "failed_at": "Lỗi ở {{progress}}%",
       "upload_total_one": "{{count}} tệp, tổng {{size}}",
       "upload_total_other": "{{count}} tệp, tổng {{size}}"
+    },
+    "send": {
+      "label": "Gửi cho khách",
+      "hint": "Agent vẫn đọc tệp này, và gửi tệp cho khách khi khách hỏi. Hợp với menu, bảng giá, catalog.",
+      "on": "Agent sẽ gửi được tệp này sau khi xử lý xong.",
+      "off": "Agent sẽ không gửi tệp này cho khách nữa.",
+      "error": "Không đổi được cài đặt gửi cho khách. Vui lòng thử lại."
     }
   },
   "conversations": {

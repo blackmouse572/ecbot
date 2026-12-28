@@ -268,6 +268,50 @@ describe("KnowledgeItemCreateForm", () => {
     );
   });
 
+  describe("send to customers", () => {
+    const pick = (container: HTMLElement, file: File) =>
+      fireEvent.change(container.querySelector('input[type="file"]')!, {
+        target: { files: [file] },
+      });
+
+    it("offers sending for a PDF and sends the choice with the item", async () => {
+      const { container } = renderFileForm();
+      pick(
+        container,
+        new File(["q"], "thuc-don.pdf", { type: "application/pdf" }),
+      );
+
+      fireEvent.click(
+        await screen.findByRole("switch", { name: "Send to customers" }),
+      );
+      await waitFor(() =>
+        expect(
+          container.querySelector<HTMLInputElement>('input[name="title"]')!
+            .value,
+        ).toBe("thuc-don"),
+      );
+      fireEvent.submit(container.querySelector("form")!);
+
+      await waitFor(() => expect(api.created).toHaveLength(1));
+      expect(api.created[0]).toMatchObject({ type: "FILE", sendable: true });
+    });
+
+    it("does not offer sending for a document that is not a PDF", async () => {
+      const { container } = renderFileForm();
+      pick(container, new File(["q"], "notes.txt", { type: "text/plain" }));
+
+      await waitFor(() =>
+        expect(
+          container.querySelector<HTMLInputElement>('input[name="title"]')!
+            .value,
+        ).toBe("notes"),
+      );
+      expect(
+        screen.queryByRole("switch", { name: "Send to customers" }),
+      ).not.toBeInTheDocument();
+    });
+  });
+
   it("gives the tag picker a placeholder", () => {
     renderFileForm();
     expect(

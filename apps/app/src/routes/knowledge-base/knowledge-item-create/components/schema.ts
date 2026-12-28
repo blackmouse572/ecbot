@@ -35,6 +35,8 @@ const createFileSchema = () =>
         error: i18n.t("errors.uploadFile"),
       },
     ),
+    // A PDF the agent may also send to customers.
+    sendable: z.boolean().optional(),
   });
 
 type FileSchema = z.infer<ReturnType<typeof createFileSchema>>;
@@ -89,7 +91,7 @@ type TextSchema = z.infer<ReturnType<typeof createTextSchema>>;
  * here and validated by whichever schema is live.
  */
 type KnowledgeItemCreateFormValues = TextSchema &
-  Partial<Pick<FileSchema, "file">> &
+  Partial<Pick<FileSchema, "file" | "sendable">> &
   Partial<Pick<UrlSchema, "metadata">> &
   Partial<Pick<MediaSchema, "files">> & {
     type: "FILE" | "URL" | "TEXT" | "MEDIA";

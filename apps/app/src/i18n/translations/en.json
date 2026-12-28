@@ -2821,7 +2821,7 @@
       "FILE": "File",
       "URL": "URL",
       "TEXT": "Text",
-      "MEDIA": "Media"
+      "MEDIA": "Photos to send"
     },
     "status": {
       "DRAFT": "Not learned",
@@ -2959,13 +2959,13 @@
     "type": {
       "type": "Type",
       "file": "File",
-      "file_desc": "Documents your agent reads, never sends",
+      "file_desc": "Documents your agent reads. A PDF can also be sent",
       "url": "URL",
       "url_desc": "Link to a web page",
       "text": "Text",
       "text_desc": "Write custom text content",
-      "media": "Media",
-      "media_desc": "Images your agent sends to customers"
+      "media": "Photos to send",
+      "media_desc": "Product photos and banners your agent sends"
     },
     "status": "Status",
     "created_at": "Created At",
@@ -3009,7 +3009,7 @@
       "formats": "JPG, PNG, WEBP up to 5MB, up to 50 files at a time",
       "required": "Add at least one file",
       "too_many": "Add up to {{count}} files at a time",
-      "invalid": "Use JPG, PNG, WEBP images up to 5MB. A PDF can be added as a File item for the agent to read, but it is not sent to customers.",
+      "invalid": "Use JPG, PNG, WEBP images up to 5MB. To let the agent send a PDF (a menu, a price list), add it as a File and turn on Send to customers.",
       "create_success_one": "{{count}} media item added",
       "create_success_other": "{{count}} media items added",
       "create_partial": "{{added}} of {{count}} files added. {{failed}} could not be uploaded, try them again.",
@@ -3024,6 +3024,13 @@
       "failed_at": "Failed at {{progress}}%",
       "upload_total_one": "{{count}} file, {{size}}",
       "upload_total_other": "{{count}} files, {{size}} in total"
+    },
+    "send": {
+      "label": "Send to customers",
+      "hint": "Your agent still reads this file, and sends it when a customer asks for it. Good for menus, price lists and catalogs.",
+      "on": "Your agent can send this file once processing is done.",
+      "off": "Your agent will no longer send this file to customers.",
+      "error": "Couldn't change Send to customers. Please try again."
     }
   },
   "conversations": {

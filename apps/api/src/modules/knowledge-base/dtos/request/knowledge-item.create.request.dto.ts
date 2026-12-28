@@ -6,6 +6,7 @@ import {
     IsObject,
     IsArray,
     IsEnum,
+    IsBoolean,
 } from 'class-validator';
 import { ENUM_KNOWLEDGE_BASE_ITEM_TYPE } from '../../enums/knowledge-base-item-type.enum';
 import { Transform } from 'class-transformer';
@@ -84,4 +85,17 @@ export class KnowledgeItemCreateRequestDto {
     })
     @IsObject()
     metadata?: Record<string, any>;
+
+    @ApiPropertyOptional({
+        description:
+            'For a PDF FILE: the agent may also send the file to customers (a menu, a price list).',
+        example: true,
+    })
+    @IsOptional()
+    // multipart/form-data delivers booleans as strings
+    @Transform(({ value }) =>
+        value === 'true' ? true : value === 'false' ? false : value
+    )
+    @IsBoolean()
+    sendable?: boolean;
 }

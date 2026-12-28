@@ -196,6 +196,43 @@ describe('KnowledgeItemWorkspaceController.create (MEDIA)', () => {
         });
     });
 
+    it('lets the agent send a PDF File when the owner asks', async () => {
+        await controller.create(
+            user,
+            workspace,
+            'kb-1',
+            {
+                type: ENUM_KNOWLEDGE_BASE_ITEM_TYPE.FILE,
+                title: 'Thực đơn',
+                sendable: true,
+            } as any,
+            file('application/pdf')
+        );
+
+        expect(
+            knowledgeItemService.create.mock.calls[0][0].metadata
+        ).toMatchObject({ sendable: true });
+    });
+
+    it('refuses sending for a File that is not a PDF', async () => {
+        const result = controller.create(
+            user,
+            workspace,
+            'kb-1',
+            {
+                type: ENUM_KNOWLEDGE_BASE_ITEM_TYPE.FILE,
+                title: 'Ghi chú',
+                sendable: true,
+            } as any,
+            { ...file('text/plain'), buffer: Buffer.from('hello') }
+        );
+
+        await expect(result).rejects.toMatchObject({
+            response: { message: 'knowledgeItem.error.sendPdfOnly' },
+        });
+        expect(knowledgeItemService.create).not.toHaveBeenCalled();
+    });
+
     it('ignores a file sent with a TEXT or URL item', async () => {
         await create(ENUM_KNOWLEDGE_BASE_ITEM_TYPE.TEXT, file('image/png'));
 

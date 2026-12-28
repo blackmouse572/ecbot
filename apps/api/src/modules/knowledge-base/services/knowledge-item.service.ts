@@ -1,3 +1,4 @@
+import { assertCanSend } from '../utils/knowledge-upload.util';
 import {
     IDatabaseCreateOptions,
     IDatabaseDeleteOptions,
@@ -227,10 +228,13 @@ export class KnowledgeItemService {
             errorMessage?: string | null;
             processedAt?: Date;
             tags?: string[];
+            /** A PDF File the agent may also send to customers. */
+            sendable?: boolean;
         },
         options?: IDatabaseUpdateOptions
     ): Promise<KnowledgeItemEntity> {
         const em = options?.em ?? this.em;
+        let reprocess = false;
 
         const item = await em.transactional(async transactionalEm => {
             const item = await transactionalEm.findOneOrFail(
@@ -275,6 +279,21 @@ export class KnowledgeItemService {
             if (payload.processedAt !== undefined) {
                 item.processedAt = payload.processedAt;
             }
+            if (
+                payload.sendable !== undefined &&
+                payload.sendable !== (item.metadata?.sendable === true)
+            ) {
+                assertCanSend(item.type, item.attachment?.mime);
+                // The public copy stays listed until the next ingest takes it
+                // away, so turning sending off can still find it.
+                item.metadata = {
+                    ...(item.metadata ?? {}),
+                    sendable: payload.sendable,
+                };
+                item.status = ENUM_KNOWLEDGE_BASE_ITEM_STATUS.READY;
+                item.errorMessage = null;
+                reprocess = true;
+            }
 
             item.updatedBy = options?.actionBy;
             item.updatedAt = new Date();
@@ -304,7 +323,10 @@ export class KnowledgeItemService {
             return item;
         });
 
-        if (payload.status === ENUM_KNOWLEDGE_BASE_ITEM_STATUS.READY) {
+        if (
+            reprocess ||
+            payload.status === ENUM_KNOWLEDGE_BASE_ITEM_STATUS.READY
+        ) {
             await this.knowledgeIngestService.enqueue(item.id);
         }
 

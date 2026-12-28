@@ -1,0 +1,68 @@
+import { useUpdateKnowledgeItem } from "@/hooks/api/knowledge-base";
+import { useWorkspaceParams } from "@/hooks/use-workspace-params";
+import { Switch, Text, toast } from "@medusajs/ui";
+import type { KnowledgeItemResponseDto } from "@repo/client";
+import type { FC } from "react";
+import { useTranslation } from "react-i18next";
+
+interface KnowledgeSendSwitchProps {
+  item: KnowledgeItemResponseDto;
+}
+
+/**
+ * Lets the agent send a PDF File to customers (a menu, a price list) on top
+ * of reading it. Other items render nothing: only a PDF File can be sent.
+ */
+export const KnowledgeSendSwitch: FC<KnowledgeSendSwitchProps> = ({ item }) => {
+  const { t } = useTranslation();
+  const { workspaceSlug } = useWorkspaceParams();
+  const update = useUpdateKnowledgeItem(
+    workspaceSlug!,
+    item.knowledgeBaseId,
+    item.id,
+  );
+
+  if (item.type !== "FILE" || item.attachment?.mime !== "application/pdf") {
+    return null;
+  }
+
+  const sendable = item.metadata?.sendable === true;
+  const onCheckedChange = async (next: boolean) => {
+    try {
+      await update.mutateAsync({ sendable: next });
+      toast.success(
+        t(next ? "knowledge_item.send.on" : "knowledge_item.send.off"),
+      );
+    } catch {
+      toast.error(t("knowledge_item.send.error"));
+    }
+  };
+
+  return (
+    <div className="flex items-start gap-x-3 px-6 py-4">
+      <Switch
+        id="knowledge-item-sendable"
+        checked={sendable}
+        disabled={update.isPending}
+        onCheckedChange={onCheckedChange}
+        aria-describedby="knowledge-item-sendable-hint"
+        className="mt-0.5 shrink-0"
+      />
+      <div className="flex flex-col gap-y-1">
+        <label
+          htmlFor="knowledge-item-sendable"
+          className="txt-compact-small-plus text-ui-fg-base"
+        >
+          {t("knowledge_item.send.label")}
+        </label>
+        <Text
+          id="knowledge-item-sendable-hint"
+          size="small"
+          className="text-ui-fg-subtle"
+        >
+          {t("knowledge_item.send.hint")}
+        </Text>
+      </div>
+    </div>
+  );
+};

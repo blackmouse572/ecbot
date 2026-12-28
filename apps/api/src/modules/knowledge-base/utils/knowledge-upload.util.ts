@@ -1,4 +1,5 @@
 import { UnprocessableEntityException } from '@nestjs/common';
+import { ENUM_FILE_MIME_DOCUMENT } from '@app/common/file/enums/file.enum';
 import { ENUM_REQUEST_STATUS_CODE_ERROR } from '@app/common/request/enums/request.status-code.enum';
 import {
     KNOWLEDGE_FILE_MAX_BYTES,
@@ -37,4 +38,39 @@ export function assertKnowledgeUpload(
         ? KNOWLEDGE_FILE_MAX_BYTES
         : KNOWLEDGE_MEDIA_IMAGE_MAX_BYTES;
     if (file.size > maxBytes) throw refuse('fileTooLarge');
+}
+
+/**
+ * A File the agent may also send to customers: a PDF (a menu, a price list)
+ * whose owner turned sending on. Other documents are only read.
+ */
+export function isSendableFile(item: {
+    type: ENUM_KNOWLEDGE_BASE_ITEM_TYPE;
+    metadata?: Record<string, any> | null;
+    attachment?: { mime?: string } | null;
+}): boolean {
+    return (
+        item.type === ENUM_KNOWLEDGE_BASE_ITEM_TYPE.FILE &&
+        item.metadata?.sendable === true &&
+        canSendFile(item.type, item.attachment?.mime)
+    );
+}
+
+/** Only a PDF File can be sent: the channels take PDFs, not DOCX or text. */
+export function canSendFile(
+    type: ENUM_KNOWLEDGE_BASE_ITEM_TYPE,
+    mime?: string
+): boolean {
+    return (
+        type === ENUM_KNOWLEDGE_BASE_ITEM_TYPE.FILE &&
+        mime?.toLowerCase() === ENUM_FILE_MIME_DOCUMENT.PDF
+    );
+}
+
+/** Refuses the send switch on anything but a PDF File. */
+export function assertCanSend(
+    type: ENUM_KNOWLEDGE_BASE_ITEM_TYPE,
+    mime?: string
+): void {
+    if (!canSendFile(type, mime)) throw refuse('sendPdfOnly');
 }

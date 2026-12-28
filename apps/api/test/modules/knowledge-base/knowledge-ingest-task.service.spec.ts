@@ -33,6 +33,8 @@ describe('KnowledgeIngestTaskService', () => {
     const httpPatch = jest.fn();
     const httpDelete = jest.fn();
     const getItemBuffer = jest.fn();
+    const putItem = jest.fn();
+    const deleteItem = jest.fn().mockResolvedValue(undefined);
     const notifyFailed = jest.fn().mockResolvedValue(undefined);
     const isOverLimit = jest.fn().mockResolvedValue(false);
     const configService = {
@@ -68,7 +70,7 @@ describe('KnowledgeIngestTaskService', () => {
         service = new KnowledgeIngestTaskService(
             { findOneById, updateStatus } as any,
             { findByKnowledgeItem } as any,
-            { getItemBuffer } as any,
+            { getItemBuffer, putItem, deleteItem } as any,
             { post: httpPost, patch: httpPatch, delete: httpDelete } as any,
             configService as any,
             { notifyFailed } as any,
@@ -519,6 +521,139 @@ describe('KnowledgeIngestTaskService', () => {
             const form = httpPost.mock.calls[0][1];
             expect(form.getBuffer().toString()).toContain(
                 'name="description"\r\n\r\nÁo thun trắng'
+            );
+        });
+    });
+
+    // A PDF File the owner lets the agent send (a menu, a price list).
+    describe('sendable PDF FILE items', () => {
+        const pdf = (metadata: Record<string, unknown> = {}) => ({
+            id: 'item-1',
+            type: ENUM_KNOWLEDGE_BASE_ITEM_TYPE.FILE,
+            title: 'Thực đơn',
+            content: 'Menu quán, có giá',
+            attachment: {
+                key: 'knowledge-items/ws-1/kb-1/1700000000000-thuc-don.pdf',
+                mime: 'application/pdf',
+            },
+            metadata: { fileName: 'thuc-don.pdf', ...metadata },
+            knowledgeBase: { id: 'kb-1', workspace: { id: 'ws-1' } },
+        });
+        const ingest = () =>
+            service.handle(
+                {
+                    jobName: ENUM_RAG_INGEST_PROCESS.INGEST,
+                    knowledgeItemId: 'item-1',
+                } as any,
+                0
+            );
+
+        beforeEach(() => {
+            putItem.mockResolvedValue({
+                key: 'knowledge-media/ws-1/kb-1/uuid/thuc-don.pdf',
+                completedUrl: 'https://s3/thuc-don.pdf',
+                cdnUrl: 'https://cdn/thuc-don.pdf',
+            });
+            httpPost.mockReturnValue(
+                of({ data: { data: { description: 'Menu', chunk_count: 3 } } })
+            );
+        });
+
+        it('puts a public copy and sends it to the media index', async () => {
+            findOneById.mockResolvedValue(pdf({ sendable: true }));
+
+            await ingest();
+
+            const [file, options] = putItem.mock.calls[0];
+            expect(file.key).toMatch(
+                /^knowledge-media\/ws-1\/kb-1\/[^/]+\/thuc-don\.pdf$/
+            );
+            expect(file.mime).toBe('application/pdf');
+            expect(options).toEqual({
+                access: ENUM_AWS_S3_ACCESSIBILITY.PUBLIC,
+            });
+            const [url, form] = httpPost.mock.calls[0];
+            expect(url).toBe('http://ai.example.test/api/rag/ingest/media');
+            const body = form.getBuffer().toString();
+            expect(body).toContain(
+                'name="url"\r\n\r\nhttps://cdn/thuc-don.pdf'
+            );
+            expect(body).toContain(
+                'name="description"\r\n\r\nMenu quán, có giá'
+            );
+        });
+
+        it('keeps the copy on the item and leaves its description alone', async () => {
+            findOneById.mockResolvedValue(pdf({ sendable: true }));
+
+            await ingest();
+
+            const done = updateStatus.mock.calls.at(-1)[1];
+            expect(done.status).toBe(ENUM_KNOWLEDGE_BASE_ITEM_STATUS.COMPLETED);
+            expect(done.content).toBeUndefined();
+            expect(done.metadata).toEqual(
+                expect.objectContaining({
+                    sendable: true,
+                    sendKey: 'knowledge-media/ws-1/kb-1/uuid/thuc-don.pdf',
+                    sendUrl: 'https://cdn/thuc-don.pdf',
+                    chunkCount: 3,
+                })
+            );
+        });
+
+        it('reuses the public copy it already made', async () => {
+            findOneById.mockResolvedValue(
+                pdf({
+                    sendable: true,
+                    sendKey: 'knowledge-media/old/thuc-don.pdf',
+                    sendUrl: 'https://cdn/old/thuc-don.pdf',
+                })
+            );
+
+            await ingest();
+
+            expect(putItem).not.toHaveBeenCalled();
+            expect(httpPost.mock.calls[0][1].getBuffer().toString()).toContain(
+                'name="url"\r\n\r\nhttps://cdn/old/thuc-don.pdf'
+            );
+        });
+
+        it('takes the copy and its media row away once sending is off', async () => {
+            findOneById.mockResolvedValue(
+                pdf({
+                    sendable: false,
+                    sendKey: 'knowledge-media/old/thuc-don.pdf',
+                    sendUrl: 'https://cdn/old/thuc-don.pdf',
+                })
+            );
+
+            await ingest();
+
+            expect(deleteItem).toHaveBeenCalledWith(
+                'knowledge-media/old/thuc-don.pdf',
+                { access: ENUM_AWS_S3_ACCESSIBILITY.PUBLIC }
+            );
+            expect(httpDelete).toHaveBeenCalledWith(
+                'http://ai.example.test/api/rag/documents/by-item/item-1',
+                expect.any(Object)
+            );
+            expect(httpPost.mock.calls[0][0]).toBe(
+                'http://ai.example.test/api/rag/ingest/upload'
+            );
+            const done = updateStatus.mock.calls.at(-1)[1];
+            expect(done.metadata.sendKey).toBeUndefined();
+            expect(done.metadata.sendUrl).toBeUndefined();
+        });
+
+        it('reads a File that was never sendable as before', async () => {
+            findOneById.mockResolvedValue(pdf());
+
+            await ingest();
+
+            expect(putItem).not.toHaveBeenCalled();
+            expect(httpDelete).not.toHaveBeenCalled();
+            expect(httpPost.mock.calls[0][0]).toBe(
+                'http://ai.example.test/api/rag/ingest/upload'
             );
         });
     });

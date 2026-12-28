@@ -5,6 +5,7 @@ import {
   FilePreview,
   FileUpload,
   Form,
+  SwitchBox,
   type FileType,
 } from "@repo/ui/common-components";
 import type { FC } from "react";
@@ -25,6 +26,8 @@ export const FileForm: FC<FileFormProps> = ({
   uploadProgress = 0,
 }) => {
   const { t } = useTranslation();
+  // Only a PDF can be sent to customers (a menu, a price list).
+  const isPdf = form.watch("file")?.file?.type === "application/pdf";
   const handleUploaded = (
     files: FileType[],
     onChange: (file: FileType | undefined) => void,
@@ -83,6 +86,17 @@ export const FileForm: FC<FileFormProps> = ({
           </Form.Item>
         )}
       />
+
+      {isPdf && (
+        <SwitchBox
+          control={form.control}
+          name="sendable"
+          label={t("knowledge_item.send.label")}
+          description={t("knowledge_item.send.hint")}
+          shouldUnregister
+          className="animate-reveal"
+        />
+      )}
 
       {/* Description/Notes */}
       <Form.Field

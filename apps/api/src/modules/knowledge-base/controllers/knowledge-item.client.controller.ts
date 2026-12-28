@@ -1,3 +1,4 @@
+import { assertCanSend } from '../utils/knowledge-upload.util';
 import { ENUM_APP_STATUS_CODE_ERROR } from '@app/app/enums/app.status-code.enum';
 import { ENUM_REQUEST_STATUS_CODE_ERROR } from '@app/common/request/enums/request.status-code.enum';
 import {
@@ -312,10 +313,16 @@ export class KnowledgeItemClientController {
               )
             : undefined;
 
+        if (dto.sendable) assertCanSend(dto.type, stored?.attachment?.mime);
+
         const item = await this.knowledgeItemService.create(
             {
                 ...dto,
                 ...stored,
+                ...(stored &&
+                    dto.sendable && {
+                        metadata: { ...stored.metadata, sendable: true },
+                    }),
                 folder,
                 knowledgeBase: knowledgeBaseId,
                 workspace: workspace.id,

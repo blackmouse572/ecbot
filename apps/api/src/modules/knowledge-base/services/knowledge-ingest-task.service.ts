@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import * as Sentry from '@sentry/nestjs';
 import { firstValueFrom } from 'rxjs';
 import FormData from 'form-data';
+import { randomUUID } from 'crypto';
 import { AwsS3Service } from '@app/modules/aws/services/aws.s3.service';
 import { getInternalAuthHeader } from '@app/common/utils/gcp-id-token.util';
 import { getInternalTokenHeader } from '@app/common/utils/ai-internal-headers.util';
@@ -32,6 +33,7 @@ import {
 } from '../constants/knowledge-ingest.constant';
 import { KnowledgeIngestTaskDto } from '../dtos/knowledge-ingest.task.dto';
 import { PermanentIngestError } from '../errors/permanent-ingest.error';
+import { isSendableFile } from '../utils/knowledge-upload.util';
 import { KnowledgeItemService } from './knowledge-item.service';
 import { ChatbotKnowledgeItemService } from './chatbot-knowledge-item.service';
 import { KnowledgeFailureNotifierService } from './knowledge-failure-notifier.service';
@@ -266,9 +268,22 @@ export class KnowledgeIngestTaskService {
         });
 
         const chatbotIds = await this.chatbotIdsFor(knowledgeItemId);
+        // Written back on completion: a sendable File's public copy is kept
+        // here, and dropped once the owner turns sending off.
+        let metadata: Record<string, any> = { ...(item.metadata ?? {}) };
         let data: any;
         if (item.type === ENUM_KNOWLEDGE_BASE_ITEM_TYPE.FILE) {
-            data = await this.ingestFile(item, chatbotIds);
+            if (isSendableFile(item)) {
+                metadata = await this.ensureSendCopy(item, metadata);
+                data = await this.ingestMedia(
+                    item,
+                    chatbotIds,
+                    metadata.sendUrl
+                );
+            } else {
+                if (metadata.sendKey) metadata = await this.dropSendCopy(item);
+                data = await this.ingestFile(item, chatbotIds);
+            }
         } else if (item.type === ENUM_KNOWLEDGE_BASE_ITEM_TYPE.MEDIA) {
             data = await this.ingestMedia(item, chatbotIds);
         } else if (item.type === ENUM_KNOWLEDGE_BASE_ITEM_TYPE.URL) {
@@ -327,7 +342,7 @@ export class KnowledgeIngestTaskService {
                 content: data?.description ?? '',
             }),
             metadata: {
-                ...(item.metadata ?? {}),
+                ...metadata,
                 chunkCount: data?.chunk_count ?? 0,
                 // What a website item read, so the owner can check it.
                 ...(item.type === ENUM_KNOWLEDGE_BASE_ITEM_TYPE.URL && {
@@ -399,7 +414,75 @@ export class KnowledgeIngestTaskService {
         return (resp.data as any)?.data;
     }
 
-    private async ingestMedia(item: any, chatbotIds: string[]): Promise<any> {
+    /**
+     * A sendable File lives in the private bucket, so the channels get a
+     * public copy to fetch, made once and kept on the item's metadata.
+     */
+    private async ensureSendCopy(
+        item: any,
+        metadata: Record<string, any>
+    ): Promise<Record<string, any>> {
+        if (metadata.sendKey && metadata.sendUrl) return metadata;
+        const buffer = await this.awsS3Service.getItemBuffer(
+            item.attachment.key,
+            { access: ENUM_AWS_S3_ACCESSIBILITY.PRIVATE }
+        );
+        // The stored name minus its upload timestamp: the link ends in it,
+        // which Messenger and Telegram show.
+        const fileName = String(item.attachment.key.split('/').pop()).replace(
+            /^\d+-/,
+            ''
+        );
+        const workspaceId = item.knowledgeBase?.workspace?.id;
+        const copy = await this.awsS3Service.putItem(
+            {
+                key: `knowledge-media/${workspaceId}/${item.knowledgeBase?.id}/${randomUUID()}/${fileName}`,
+                file: buffer,
+                size: buffer.length,
+                mime: item.attachment.mime,
+            },
+            { access: ENUM_AWS_S3_ACCESSIBILITY.PUBLIC }
+        );
+        const next = {
+            ...metadata,
+            sendKey: copy.key,
+            sendUrl: copy.cdnUrl || copy.completedUrl,
+        };
+        // Saved now, so a retry reuses the copy rather than making another.
+        await this.knowledgeItemService.updateStatus(item.id, {
+            status: ENUM_KNOWLEDGE_BASE_ITEM_STATUS.PROCESSING,
+            metadata: next,
+        });
+        return next;
+    }
+
+    /** Sending turned off: the public copy and the media row go. */
+    private async dropSendCopy(item: any): Promise<Record<string, any>> {
+        const rest: Record<string, any> = { ...(item.metadata ?? {}) };
+        const sendKey: string = rest.sendKey;
+        delete rest.sendKey;
+        delete rest.sendUrl;
+        await this.awsS3Service
+            .deleteItem(sendKey, { access: ENUM_AWS_S3_ACCESSIBILITY.PUBLIC })
+            .catch((err: unknown) =>
+                this.logger.warn(
+                    `send copy ${sendKey} of item ${item.id} not deleted: ${(err as Error)?.message}`
+                )
+            );
+        // The chunks go too; the file ingest right after writes them again.
+        await this.deleteIndexed(item.id);
+        return rest;
+    }
+
+    /**
+     * Indexes a MEDIA item, or a sendable File (`sendUrl` set: its public
+     * copy) so the agent can both read it and send it.
+     */
+    private async ingestMedia(
+        item: any,
+        chatbotIds: string[],
+        sendUrl?: string
+    ): Promise<any> {
         if (!item.attachment?.key) {
             throw new PermanentIngestError(
                 'Knowledge item has no attachment, cannot ingest media'
@@ -407,7 +490,11 @@ export class KnowledgeIngestTaskService {
         }
         const buffer = await this.awsS3Service.getItemBuffer(
             item.attachment.key,
-            { access: ENUM_AWS_S3_ACCESSIBILITY.PUBLIC }
+            {
+                access: sendUrl
+                    ? ENUM_AWS_S3_ACCESSIBILITY.PRIVATE
+                    : ENUM_AWS_S3_ACCESSIBILITY.PUBLIC,
+            }
         );
         const form = new FormData();
         form.append('file', buffer, {
@@ -419,7 +506,7 @@ export class KnowledgeIngestTaskService {
         form.append('title', item.title);
         form.append(
             'url',
-            item.attachment.cdnUrl || item.attachment.completedUrl
+            sendUrl || item.attachment.cdnUrl || item.attachment.completedUrl
         );
         // The owner's own words win; without them apps/ai describes the file.
         if (item.content?.trim()) form.append('description', item.content);

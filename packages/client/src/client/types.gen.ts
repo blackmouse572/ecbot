@@ -6336,6 +6336,10 @@ export type KnowledgeItemCreateRequestDto = {
     metadata?: {
         [key: string]: unknown;
     };
+    /**
+     * For a PDF FILE: the agent may also send the file to customers (a menu, a price list).
+     */
+    sendable?: boolean;
 };
 
 export type KnowledgeItemUpdateRequestDto = {
@@ -6361,6 +6365,10 @@ export type KnowledgeItemUpdateRequestDto = {
     metadata?: {
         [key: string]: unknown;
     };
+    /**
+     * For a PDF FILE: whether the agent may also send it to customers. Changing it processes the item again.
+     */
+    sendable?: boolean;
 };
 
 export type KnowledgeItemBatchTagRequestDto = {
@@ -9946,6 +9954,10 @@ export type KnowledgeItemClientCreateRequestDto = {
     metadata?: {
         [key: string]: unknown;
     };
+    /**
+     * For a PDF FILE: the agent may also send the file to customers (a menu, a price list).
+     */
+    sendable?: boolean;
     /**
      * For FILE or MEDIA: the `fileKey` from POST upload-url, after the file was PUT to its `uploadUrl`.
      */
