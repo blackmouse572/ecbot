@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 
+import { tokenCreditText } from "@/components/token-credit";
 import type { NotificationItem } from "@/hooks/api/notifications";
 
 import { NOTIFICATION_PAGE_SIZE } from "./constants";
@@ -29,7 +30,7 @@ export const useNewNotificationToast = ({
   enabled,
   refetch,
 }: Options) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [flashKey, setFlashKey] = useState(0);
   const knownIds = useRef<Set<string> | null>(null);
@@ -60,6 +61,7 @@ export const useNewNotificationToast = ({
     if (fresh.length === 0) return;
 
     const [first] = fresh;
+    const firstText = tokenCreditText(first, t, i18n.language) ?? first;
     const urgent = fresh.some(
       (notification) =>
         isHandoffNotification(notification) || notification.type === "error",
@@ -74,11 +76,11 @@ export const useNewNotificationToast = ({
 
     toast[variant](
       fresh.length === 1
-        ? first.title
+        ? firstText.title
         : t("app.menus.notifications.newMany", { count: fresh.length }),
       {
         position: "top-right",
-        description: fresh.length === 1 ? first.message : undefined,
+        description: fresh.length === 1 ? firstText.message : undefined,
         duration: urgent ? Infinity : TOAST_DURATION,
         dismissable: true,
         action: actionUrl
@@ -92,7 +94,7 @@ export const useNewNotificationToast = ({
       },
     );
     setFlashKey((key) => key + 1);
-  }, [notifications, enabled, navigate, t]);
+  }, [notifications, enabled, navigate, t, i18n.language]);
 
   return { flashKey };
 };

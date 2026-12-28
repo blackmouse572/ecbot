@@ -5836,6 +5836,8 @@
     "unit": "token",
     "noteLabel": "Ghi chú từ đội ngũ Ecbot",
     "viewUsage": "Xem mức sử dụng",
-    "done": "Đã hiểu"
+    "done": "Đã hiểu",
+    "rowMessage": "Vừa được cộng {{amount}} token.",
+    "rowNote": "Bấm để đọc ghi chú từ đội ngũ Ecbot."
   }
 }

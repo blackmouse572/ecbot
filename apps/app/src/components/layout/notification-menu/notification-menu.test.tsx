@@ -211,6 +211,28 @@ describe("NotificationMenu", () => {
     expect(screen.getByTestId("location")).toHaveTextContent(/^\/$/);
   });
 
+  it("writes a top-up's row in the reader's language, digits grouped", async () => {
+    api.notifications = [
+      item({
+        id: "credit",
+        title: "Tokens added",
+        message: '5000000 tokens were added to "Kunmart".',
+        type: "success",
+        metadata: {
+          data: { kind: "TOKEN_CREDITED", amount: 5_000_000, note: "Hi" },
+        },
+      }),
+    ];
+    open();
+
+    expect(
+      await screen.findByText(
+        "5,000,000 tokens were added. Open it to read the note from the Ecbot team.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/5000000/)).not.toBeInTheDocument();
+  });
+
   it("explains the empty state", async () => {
     open();
 

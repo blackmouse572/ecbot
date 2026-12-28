@@ -19,6 +19,18 @@ import { MemoryRouter } from "react-router-dom";
  * fails loudly if the lookup silently falls through.
  */
 export const uiTestI18nResources = {
+  editor: {
+    toolbar: {
+      bold: "Bold",
+      italic: "Italic",
+      heading2: "Heading 2",
+      bulletList: "Bullet list",
+      numberedList: "Numbered list",
+      quote: "Quote",
+      undo: "Undo",
+      redo: "Redo",
+    },
+  },
   actions: {
     clearAll: "Clear all",
     cancel: "Cancel",

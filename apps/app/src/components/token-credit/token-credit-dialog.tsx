@@ -5,6 +5,7 @@ import { Dialog } from "radix-ui";
 import { useContext, useRef, type FC } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { Dither } from "@/components/common/dither/dither";
 import { ChangelogOpenContext } from "@/components/changelog/changelog-open-context";
 import { Confetti } from "@/components/guide/confetti";
 import type { NotificationItem } from "@/hooks/api/notifications";
@@ -72,10 +73,15 @@ export const TokenCreditDialog: FC<TokenCreditDialogProps> = ({
               </Dialog.Close>
             </div>
             <div className="flex min-h-0 flex-col gap-y-5 overflow-y-auto px-5 pt-6 pb-5">
-              <div className="py-4">
+              {/* Edge to edge, header line to divider, so the dots end on a
+                  line, never in white space. Corners only: the number sits
+                  centred between them. */}
+              <div className="border-ui-border-base relative isolate -mx-5 -mt-6 border-b px-5 pt-10 pb-8">
+                <Dither tone="green" cx="100%" cy="0" rx={220} ry={90} />
+                <Dither tone="green" cx="0" cy="100%" rx={160} ry={64} />
                 <TokenCreditAmount amount={amount} />
               </div>
-              <div className="border-ui-border-base flex flex-col gap-y-2 border-t pt-4">
+              <div className="flex flex-col gap-y-2">
                 <span className="txt-compact-xsmall-plus text-ui-fg-muted">
                   {t("tokenCredit.noteLabel")}
                 </span>
