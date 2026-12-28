@@ -6337,7 +6337,7 @@ export type KnowledgeItemCreateRequestDto = {
         [key: string]: unknown;
     };
     /**
-     * For a PDF FILE: the agent may also send the file to customers (a menu, a price list).
+     * For a FILE or MEDIA item: whether the agent may send it to customers (a menu, a price list, a product photo). A FILE is not sent unless true; a MEDIA image is sent unless false. A channel that cannot take the file gets its link.
      */
     sendable?: boolean;
 };
@@ -6366,7 +6366,7 @@ export type KnowledgeItemUpdateRequestDto = {
         [key: string]: unknown;
     };
     /**
-     * For a PDF FILE: whether the agent may also send it to customers. Changing it processes the item again.
+     * For a FILE or MEDIA item: whether the agent may send it to customers. Changing it processes the item again.
      */
     sendable?: boolean;
 };
@@ -9955,7 +9955,7 @@ export type KnowledgeItemClientCreateRequestDto = {
         [key: string]: unknown;
     };
     /**
-     * For a PDF FILE: the agent may also send the file to customers (a menu, a price list).
+     * For a FILE or MEDIA item: whether the agent may send it to customers (a menu, a price list, a product photo). A FILE is not sent unless true; a MEDIA image is sent unless false. A channel that cannot take the file gets its link.
      */
     sendable?: boolean;
     /**

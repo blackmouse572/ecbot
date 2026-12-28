@@ -12,10 +12,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const FILE_ENUM_PATH = "apps/api/src/common/file/enums/file.enum.ts";
 const API_ALLOWLIST_PATH =
   "apps/api/src/modules/knowledge-base/constants/knowledge-upload.constant.ts";
-const FE_SCHEMA_PATH =
-  "apps/app/src/routes/knowledge-base/knowledge-item-create/components/schema.ts";
-const FE_FILE_FORM_PATH =
-  "apps/app/src/routes/knowledge-base/knowledge-item-create/components/forms/file-form.tsx";
+// One list feeds both the File form's schema and its upload input's `accept`.
+const FE_CONSTANTS_PATH = "apps/app/src/routes/knowledge-base/constants.ts";
 const AI_TEXT_PROCESSING_PATH =
   "apps/ai/src/eccho_ai/llm/retrievers/text_processing.py";
 
@@ -97,15 +95,16 @@ const apiExtensions = new Set(
   ),
 );
 
-// ── 3. apps/app (FE) — createFileSchema's z.file().mime([...]) allowlist ──
+// ── 3. apps/app (FE) — KB_DOCUMENT_MIMES, the documents the File form takes ──
+// (images go in as MEDIA items and are separate) ──
 
-const feSource = read(FE_SCHEMA_PATH);
-const mimeCallMatch = feSource.match(/\.mime\(\[([\s\S]*?)\]\)/);
-if (!mimeCallMatch) {
-  fail(`Could not find .mime([...]) allowlist in ${FE_SCHEMA_PATH}`);
+const feSource = read(FE_CONSTANTS_PATH);
+const feListMatch = feSource.match(/KB_DOCUMENT_MIMES\s*=\s*\[([\s\S]*?)\]/);
+if (!feListMatch) {
+  fail(`Could not find KB_DOCUMENT_MIMES in ${FE_CONSTANTS_PATH}`);
   process.exit(1);
 }
-const feMimes = [...mimeCallMatch[1].matchAll(/"([^"]+)"|'([^']+)'/g)].map(
+const feMimes = [...feListMatch[1].matchAll(/"([^"]+)"|'([^']+)'/g)].map(
   (m) => m[1] || m[2],
 );
 const feExtensions = new Set(
@@ -113,30 +112,7 @@ const feExtensions = new Set(
     const ext = mimeToExtension.get(mime);
     if (!ext)
       fail(
-        `Mime "${mime}" in ${FE_SCHEMA_PATH} is not a known ENUM_FILE_MIME_DOCUMENT value`,
-      );
-    return ext;
-  }),
-);
-
-// ── 3b. apps/app (FE) — FileForm's formats={[...]} allowlist (second, ──
-// independent FE list feeding the same upload input's `accept` attribute) ──
-
-const fileFormSource = read(FE_FILE_FORM_PATH);
-const formatsCallMatch = fileFormSource.match(/formats=\{\[([\s\S]*?)\]\}/);
-if (!formatsCallMatch) {
-  fail(`Could not find formats={[...]} allowlist in ${FE_FILE_FORM_PATH}`);
-  process.exit(1);
-}
-const fileFormMimes = [
-  ...formatsCallMatch[1].matchAll(/"([^"]+)"|'([^']+)'/g),
-].map((m) => m[1] || m[2]);
-const fileFormExtensions = new Set(
-  fileFormMimes.map((mime) => {
-    const ext = mimeToExtension.get(mime);
-    if (!ext)
-      fail(
-        `Mime "${mime}" in ${FE_FILE_FORM_PATH} is not a known ENUM_FILE_MIME_DOCUMENT value`,
+        `Mime "${mime}" in ${FE_CONSTANTS_PATH} is not a known ENUM_FILE_MIME_DOCUMENT value`,
       );
     return ext;
   }),
@@ -162,8 +138,7 @@ if (process.exitCode) process.exit(1);
 
 const layers = [
   { name: "apps/api (KNOWLEDGE_FILE_MIMES)", set: apiExtensions },
-  { name: "apps/app (FE schema.ts)", set: feExtensions },
-  { name: "apps/app (FE file-form.tsx)", set: fileFormExtensions },
+  { name: "apps/app (FE KB_DOCUMENT_MIMES)", set: feExtensions },
   {
     name: "apps/ai (SUPPORTED_EXTENSIONS)",
     set: normalizeExtensions(aiExtensions),
