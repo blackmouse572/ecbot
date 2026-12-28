@@ -1,9 +1,11 @@
+import { AnimatedItem } from "@/components/animated-list";
 import { useConversations } from "@/hooks/api/conversations";
 import { useCustomerMarketingEvents } from "@/hooks/api/customer-marketing";
 import { useOrders } from "@/hooks/api/orders";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { Button, Container, Heading, Text } from "@medusajs/ui";
 import { useAbility } from "@repo/auth";
+import { AnimatePresence } from "motion/react";
 import { useMemo, useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
 import { buildActivity } from "../build-activity";
@@ -71,10 +73,20 @@ export const CustomerActivity: FC<{
           {t(`${KEY}.empty`)}
         </Text>
       ) : (
+        // Lines added later (Xem thêm, a new message) open in, like the
+        // conversation panel's lists; the first load stays still.
         <ul className="flex flex-col">
-          {items.slice(0, shown).map((item) => (
-            <ActivityRow key={`${item.kind}:${item.id}`} item={item} />
-          ))}
+          <AnimatePresence initial={false}>
+            {items.slice(0, shown).map((item) => (
+              <AnimatedItem
+                key={`${item.kind}:${item.id}`}
+                variant="row"
+                className="group"
+              >
+                <ActivityRow item={item} />
+              </AnimatedItem>
+            ))}
+          </AnimatePresence>
         </ul>
       )}
 

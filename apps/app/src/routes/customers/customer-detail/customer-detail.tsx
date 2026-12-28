@@ -3,6 +3,8 @@ import { useConversations } from "@/hooks/api/conversations";
 import { useCustomer } from "@/hooks/api/customers";
 import { useOrders } from "@/hooks/api/orders";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
+import { SubtleNumber } from "@/components/common/subtle-number/subtle-number";
+import { AnimatedTabsContent } from "@/components/animated-tabs-content";
 import { languageName } from "@/libs/language-name";
 import { ROUTES } from "@/routes/constants";
 import { ContactPointsList } from "@/routes/conversations/customer-side-panel/components/contact-points-list";
@@ -110,8 +112,8 @@ export function CustomerDetail() {
               >
                 {t(`customers.detail.tabs.${value}`)}
                 {!!counts[value] && (
-                  <span className="text-ui-fg-muted ml-1.5 tabular-nums">
-                    {counts[value]}
+                  <span className="text-ui-fg-muted animate-reveal ml-1.5 tabular-nums">
+                    <SubtleNumber value={counts[value]} />
                   </span>
                 )}
               </Tabs.Trigger>
@@ -121,31 +123,38 @@ export function CustomerDetail() {
 
         <TwoColumnPage hasOutlet={false}>
           <TwoColumnPage.Main>
-            <Tabs.Content value="overview" className="flex flex-col gap-y-3">
+            <AnimatedTabsContent
+              value="overview"
+              className="flex flex-col gap-y-3"
+            >
               <CustomerStats customerId={customerId} />
               <CustomerUpcoming customerId={customerId} />
               <CustomerActivity customerId={customerId} />
-            </Tabs.Content>
-            <Tabs.Content value="conversations">
+            </AnimatedTabsContent>
+            <AnimatedTabsContent value="conversations">
               <Container className="px-6 py-4">
                 <ConversationsSection customerId={customerId} />
               </Container>
-            </Tabs.Content>
+            </AnimatedTabsContent>
             {showOrders && (
-              <Tabs.Content value="orders">
+              <AnimatedTabsContent value="orders">
                 <Container className="px-6 py-4">
                   <PurchasesSection customerId={customerId} />
                 </Container>
-              </Tabs.Content>
+              </AnimatedTabsContent>
             )}
-            <Tabs.Content value="marketing">
+            <AnimatedTabsContent value="marketing">
               <CustomerActivity customerId={customerId} only="marketing" />
-            </Tabs.Content>
+            </AnimatedTabsContent>
           </TwoColumnPage.Main>
 
           {/* The conversation panel's blocks, in one card, beside every tab. */}
           <TwoColumnPage.Sidebar>
-            <Container className="divide-y p-0">
+            {/* Takes the skeleton's place a beat after the main column. */}
+            <Container
+              className="animate-reveal divide-y p-0"
+              style={{ animationDelay: "60ms" }}
+            >
               {customer.profileSummary && (
                 <Section
                   title={

@@ -103,7 +103,8 @@ const Row: FC<{
   title: ReactNode;
   meta: (string | null | undefined)[];
 }> = ({ tone, icon, title, meta }) => (
-  <li className="group flex gap-x-3">
+  // The list item around it (AnimatedItem) carries `group` for the rail.
+  <div className="flex gap-x-3">
     {/* The rail: each icon joins the next with a line, the last ends it. */}
     <div className="flex flex-none flex-col items-center">
       <ToneIcon tone={tone}>{icon}</ToneIcon>
@@ -120,5 +121,5 @@ const Row: FC<{
         {meta.filter(Boolean).join(" · ")}
       </Text>
     </div>
-  </li>
+  </div>
 );

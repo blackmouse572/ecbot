@@ -23,7 +23,7 @@ vi.mock("@/hooks/api/customer-marketing", () => ({
   useCustomerMarketingEvents: () => ({ events: [] }),
 }));
 vi.mock("./activity-row", () => ({
-  ActivityRow: ({ item }: { item: { id: string } }) => <li>{item.id}</li>,
+  ActivityRow: ({ item }: { item: { id: string } }) => <span>{item.id}</span>,
 }));
 
 import { CustomerActivity } from "./customer-activity";

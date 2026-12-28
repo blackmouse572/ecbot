@@ -76,11 +76,14 @@ export const CustomerDetailHead: FC<Props> = ({
               <Heading level="h1" className="min-w-0 break-words">
                 {name}
               </Heading>
+              {/* Loads after the name: it fades in rather than pops. */}
               {marketing && (
-                <MarketingStageBadge
-                  stage={marketing.stage}
-                  dormant={marketing.dormant}
-                />
+                <span className="animate-reveal flex">
+                  <MarketingStageBadge
+                    stage={marketing.stage}
+                    dormant={marketing.dormant}
+                  />
+                </span>
               )}
             </div>
             <Text
@@ -103,7 +106,7 @@ export const CustomerDetailHead: FC<Props> = ({
                 })}
               </span>
               {latestArrival && (
-                <>
+                <span className="animate-reveal flex min-w-0 flex-wrap items-center gap-x-1.5">
                   <span aria-hidden>·</span>
                   <span className="flex min-w-0 items-center gap-x-1">
                     {t("customers.detail.cameFrom")}
@@ -119,7 +122,7 @@ export const CustomerDetailHead: FC<Props> = ({
                     </span>
                   </span>
                   <MoreArrivals arrivals={arrivals} />
-                </>
+                </span>
               )}
             </Text>
           </div>
