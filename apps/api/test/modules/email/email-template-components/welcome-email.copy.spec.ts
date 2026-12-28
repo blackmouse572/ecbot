@@ -28,6 +28,12 @@ describe('welcomeEmailCopy', () => {
         expect(welcomeEmailCopy('en', 'Ecbot').greeting()).toBe('Hi,');
     });
 
+    // The welcome email after sign-up already thanks them.
+    it('does not thank them again', () => {
+        expect(welcomeEmailCopy('vi', 'Ecbot').intro).not.toMatch(/Cảm ơn/);
+        expect(welcomeEmailCopy('en', 'Ecbot').intro).not.toMatch(/Thanks/);
+    });
+
     // Marketing rule: no setup-time numbers until a timed recording backs one.
     it('promises no setup time', () => {
         for (const language of ['vi', 'en']) {

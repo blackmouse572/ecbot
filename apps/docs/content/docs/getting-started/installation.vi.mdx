@@ -1,28 +1,37 @@
 ---
 title: Tự cài đặt Ecbot
-description: Chạy Ecbot trên máy hoặc máy chủ của bạn. Cài công cụ, điền tệp env bằng một lệnh, khởi động dịch vụ Docker và chạy các ứng dụng.
+description: Chạy Ecbot trên máy để phát triển, hoặc trên máy chủ cho cả đội. Một lệnh điền tệp env, phần còn lại hoàn tất ngay trên trình duyệt.
 faq:
   - q: Tôi có cần cài đặt Ecbot để sử dụng không?
     a: Không. Bản Ecbot chạy sẵn tại ecbot.dev không cần cài đặt. Bạn chỉ tự cài khi muốn phát triển Ecbot hoặc chạy trên máy chủ riêng.
-  - q: Tôi cần những khóa nào?
-    a: Chỉ khóa API của OpenRouter là bắt buộc để có câu trả lời. Khóa email (Resend), Facebook, Zalo, Firecrawl và Composio là tùy chọn, chỉ cần khi dùng các tính năng đó.
+  - q: Tôi cần nhà cung cấp AI nào?
+    a: Một khóa API của OpenRouter, Claude, OpenAI, Google AI, Cloudflare AI, AWS Bedrock hoặc bất kỳ dịch vụ nào dùng chuẩn OpenAI. OpenRouter dễ nhất, vì nó lo luôn việc tìm kiến thức theo nghĩa. Với nhà cung cấp khác, bot tìm theo từ khóa.
+  - q: Tôi cần thêm những khóa nào?
+    a: Để bắt đầu thì không cần. Muốn mời người khác và đặt lại mật khẩu thì cần email (Resend). Facebook, Instagram và Zalo cần ứng dụng đã được duyệt của riêng bạn. Telegram, khung chat trên website và kênh REST API dùng được ngay, không cần khóa.
   - q: Tôi đăng nhập bằng tài khoản nào khi chạy trên máy?
-    a: Dữ liệu mẫu tạo sẵn các tài khoản thử như admin@mail.com và business@mail.com. Mật khẩu nằm trong apps/api/src/migration/seeds/migration.user.seed.ts.
+    a: Dữ liệu mẫu tạo sẵn các tài khoản thử như admin@mail.com và business@mail.com. Mật khẩu nằm trong apps/api/src/migration/seeds/migration.user.seed.ts. Đừng chạy dữ liệu mẫu trên máy chủ công khai.
 ---
 
-Ecbot là mã nguồn mở, nên bạn có thể tự chạy toàn bộ hệ thống: API, ứng dụng web và dịch vụ AI, cùng Postgres, Redis và trình giả lập Cloud Tasks chạy trong Docker. Một lệnh thiết lập điền sẵn cấu hình, nên chỉ mất khoảng 15 phút để chạy được. Nếu chỉ muốn dùng Ecbot, hãy [tạo agent đầu tiên](/docs/getting-started/setup) trên bản chạy sẵn.
+Ecbot là mã nguồn mở, nên bạn có thể tự chạy toàn bộ hệ thống: API, ứng dụng web và dịch vụ AI, cùng Postgres, Redis và kho lưu tệp chạy trong Docker. Có hai cách chạy:
+
+- **Trên máy của bạn**, để phát triển Ecbot. Các ứng dụng tự tải lại khi sửa mã, và dữ liệu mẫu có sẵn tài khoản thử.
+- **Trên máy chủ**, cho cả đội dùng. Mọi thứ chạy trong Docker phía sau Caddy với HTTPS, và bạn tạo tài khoản đầu tiên ngay trên trình duyệt.
+
+Nếu chỉ muốn dùng Ecbot, hãy [tạo agent đầu tiên](/docs/getting-started/setup) trên bản chạy sẵn.
 
 ## Yêu cầu
 
 - Node.js 22 và pnpm 9 (`corepack enable`).
 - Docker kèm Docker Compose.
-- Python 3.12 trở lên và [uv](https://docs.astral.sh/uv/), cho dịch vụ AI.
-- Khóa API của [OpenRouter](https://openrouter.ai).
+- Khóa API của một nhà cung cấp AI: OpenRouter, Claude, OpenAI, Google AI, Cloudflare AI, AWS Bedrock, hoặc dịch vụ dùng chuẩn OpenAI như DeepSeek, Groq hay Ollama.
+- Chỉ khi chạy trên máy: Python 3.12 trở lên và [uv](https://docs.astral.sh/uv/), cho dịch vụ AI.
+
+## Chạy trên máy của bạn
 
 <Steps>
 <Step>
 
-### Tải mã nguồn và cài đặt
+### Lấy mã nguồn và cài đặt
 
 ```bash
 git clone https://github.com/blackmouse572/ecbot.git
@@ -39,7 +48,7 @@ pnpm install
 pnpm setup:local
 ```
 
-Lệnh này tạo tệp `.env` cho API, ứng dụng web và dịch vụ AI từ các tệp `.env.example`. Nó tự sinh khóa JWT, các bí mật nội bộ và các cặp khóa API khớp nhau, và chỉ hỏi những giá trị bạn phải tự cung cấp, như khóa OpenRouter. Lệnh không bao giờ ghi đè giá trị bạn đã đặt, nên chạy lại nhiều lần vẫn an toàn. Dùng `pnpm setup:local --check` để xem còn thiếu gì. Xem trang [Cấu hình](/docs/dev/configuration) để biết mọi biến.
+Lệnh này tạo `.env` cho API, ứng dụng web và dịch vụ AI từ các tệp `.env.example`. Nó tự tạo khóa JWT, các mã bí mật nội bộ, `SECRET_KEY` và các cặp khóa API khớp nhau, và chỉ hỏi những giá trị bạn phải tự cung cấp. Đầu tiên nó hỏi khóa OpenRouter: dán khóa vào, hoặc bấm Enter để bỏ qua nếu bạn dùng nhà cung cấp khác. Lệnh không bao giờ ghi đè giá trị bạn đã đặt, nên chạy lại bao nhiêu lần cũng được. `pnpm setup:local --check` liệt kê những gì còn thiếu. Trang [Cấu hình](/docs/dev/configuration) giải thích từng biến.
 
 </Step>
 <Step>
@@ -50,7 +59,7 @@ Lệnh này tạo tệp `.env` cho API, ứng dụng web và dịch vụ AI từ
 docker compose up -d
 ```
 
-Lệnh này khởi động Postgres có pgvector (5432), Redis (6379), máy chủ JWKS (3011), Bull board (3010) và trình giả lập Cloud Tasks (8123).
+Lệnh này chạy Postgres kèm pgvector (5432), Redis (6379), máy chủ JWKS (3011) và trình giả lập Cloud Tasks (8123).
 
 </Step>
 <Step>
@@ -68,19 +77,95 @@ pnpm db:seed
 ### Chạy các ứng dụng
 
 ```bash
-pnpm dev:app                     # API ở :8080 và ứng dụng web ở :5173
-cd apps/ai && uv sync && pnpm dev   # dịch vụ AI ở :8000
+pnpm dev:app                        # API ở :8080 và ứng dụng web ở :5173
+cd apps/ai && uv sync && pnpm dev   # Dịch vụ AI ở :8000
 ```
 
-Mở http://localhost:5173 và đăng nhập bằng một tài khoản mẫu.
+Mở http://localhost:5173 và đăng nhập bằng một tài khoản mẫu. Nếu đã bỏ qua khóa OpenRouter, hãy thêm nhà cung cấp của bạn như mục [Chọn nhà cung cấp AI](#chọn-nhà-cung-cấp-ai).
 
 </Step>
 </Steps>
 
-## Tác vụ chạy nền
+### Tác vụ chạy nền
 
-Xử lý cơ sở kiến thức, gửi email và nhắc hẹn chạy bằng Cloud Tasks. Để chạy trên máy, hãy bỏ dấu chú thích dòng `CLOUD_TASKS_EMULATOR_HOST=localhost:8123` trong `apps/api/.env`. Trình giả lập chạy trong Docker và gọi ngược về API qua `API_BACKEND_URL`, nên địa chỉ này phải truy cập được từ bên trong container (trên Linux, hãy dùng địa chỉ Docker bridge thay vì `localhost`).
+Xử lý kiến thức, gửi email và nhắc hẹn chạy dưới dạng Cloud Tasks. Để chạy chúng trên máy, bỏ dấu chú thích ở dòng `CLOUD_TASKS_EMULATOR_HOST=localhost:8123` trong `apps/api/.env`. Trình giả lập chạy trong Docker và gọi lại API qua `API_BACKEND_URL`, nên địa chỉ này phải truy cập được từ bên trong container. Trên Linux, hãy dùng địa chỉ Docker bridge thay cho `localhost`.
 
-## Chạy tất cả trong Docker
+### Tải tệp lên
 
-Tệp compose còn có các profile chạy ứng dụng trong container: `docker compose --profile app up -d` thêm API và ứng dụng web, còn `--profile full` thêm cả dịch vụ AI. Khi đó ứng dụng web chạy ở http://localhost và schema được tạo tự động. Để chạy Ecbot trên máy chủ của bạn với HTTPS, xem [hướng dẫn tự host](https://github.com/blackmouse572/ecbot/blob/main/docs/self-hosting.md) (tiếng Anh).
+`docker compose up -d` không chạy kho lưu tệp. Muốn tải ảnh và tệp kiến thức lên khi phát triển, hãy trỏ các biến `AWS_S3_*` trong `apps/api/.env` và các biến `MINIO_*` trong `apps/ai/.env` tới một bucket tương thích S3, như Cloudflare R2 hoặc MinIO. Cách cài trên máy chủ bên dưới đã có sẵn kho lưu tệp.
+
+## Chạy trên máy chủ
+
+Trên một máy chủ Linux có 2 CPU, ít nhất 4 GB RAM, và một tên miền đã trỏ DNS về máy chủ đó, hãy chạy:
+
+```bash
+git clone https://github.com/blackmouse572/ecbot.git
+cd ecbot
+pnpm install
+pnpm setup:local
+```
+
+Đặt `SITE_URL=https://chat.example.com` trong tệp `.env` ở thư mục gốc và `APP_ENV=production` trong `apps/api/.env`, rồi khởi động tất cả:
+
+```bash
+docker compose --profile full up -d --build
+```
+
+Compose chạy API, dịch vụ AI, ứng dụng web, Postgres, Redis và kho lưu tệp. Caddy phục vụ tất cả trên tên miền của bạn và tự lấy chứng chỉ HTTPS ở lần chạy đầu. Dịch vụ `migrate` tạo cấu trúc cơ sở dữ liệu trước khi API khởi động.
+
+<Steps>
+<Step>
+
+### Tạo tài khoản quản trị
+
+Mở `SITE_URL` của bạn. Máy chủ mới hiện trang **Thiết lập Ecbot**: nhập họ tên, email và mật khẩu để tạo tài khoản quản trị cho máy chủ này. **Cho người khác tự đăng ký** quyết định ai được vào. Khi tắt, chỉ người bạn mời mới tạo được tài khoản. Hãy mở trang này ngay sau khi hệ thống chạy, vì nó đóng lại khi tài khoản đầu tiên được tạo.
+
+</Step>
+<Step>
+
+### Kết nối AI
+
+Tiếp theo, **Kết nối AI** cần ít nhất một nhà cung cấp. Chọn **Thêm nhà cung cấp**, chọn nơi bạn có khóa API rồi dán khóa vào. **Lưu** sẽ kiểm tra khóa trước khi giữ lại. **Tiếp tục** mở khi các nhà cung cấp của bạn làm được mọi việc bot cần, như trả lời, gắn nhãn và tóm tắt. Nếu một nhà cung cấp chưa làm được hết, hãy thêm một nhà cung cấp nữa.
+
+</Step>
+<Step>
+
+### Mời đồng đội
+
+Bạn vào ứng dụng. Tạo workspace và agent như trang [Tạo agent đầu tiên](/docs/getting-started/setup), rồi mời đồng đội trong **Cài đặt workspace**. Để gửi lời mời qua email, cần khóa Resend và một địa chỉ gửi đã xác minh trong `apps/api/.env` (`RESEND_API_KEY` và `EMAIL_FROM`).
+
+</Step>
+</Steps>
+
+[Hướng dẫn tự cài trên máy chủ](https://github.com/blackmouse572/ecbot/blob/main/docs/self-hosting.md) trong kho mã có phần còn lại: dịch vụ nào chạy ở đâu, dùng bucket S3 hoặc R2 riêng, nâng cấp, sao lưu và các giới hạn đã biết.
+
+## Chọn nhà cung cấp AI
+
+Ecbot dùng được với các nhà cung cấp dưới đây, và bạn thêm được nhiều hơn một:
+
+| Nhà cung cấp  | Bạn cần nhập                                                                      |
+| ------------- | --------------------------------------------------------------------------------- |
+| OpenRouter    | Khóa API. Một khóa dùng được nhiều mô hình.                                       |
+| Claude        | Khóa API của Anthropic.                                                           |
+| OpenAI        | Khóa API của OpenAI.                                                              |
+| Google AI     | Khóa API Gemini.                                                                  |
+| Cloudflare AI | API token và Account ID của tài khoản Cloudflare.                                 |
+| AWS Bedrock   | Khóa API Bedrock và vùng AWS.                                                     |
+| Dịch vụ khác  | Địa chỉ API và khóa của dịch vụ dùng chuẩn OpenAI, như DeepSeek, Groq hay Ollama. |
+
+Khóa được mã hóa bằng `SECRET_KEY` rồi lưu trong cơ sở dữ liệu. Sau khi lưu, chỉ hiện 4 ký tự cuối. Biến `OPENROUTER_API_KEY` trong `apps/ai/.env` cũng hiện thành một nhà cung cấp, ghi **Đặt trong tệp .env của máy chủ**.
+
+Nhà cung cấp đầu tiên nhận mọi việc nó làm được. Nhà cung cấp thêm sau chỉ nhận những việc chưa có ai làm. Muốn đổi mô hình cho từng việc, mở **Cài đặt**, rồi **AI** trong nhóm **Máy chủ này**:
+
+- **Nhà cung cấp** liệt kê mọi nhà cung cấp. Thêm, sửa khóa hoặc xóa ở đây.
+- **Tính năng** có một dòng cho mỗi việc: trả lời khách, gắn nhãn và tóm tắt, đọc ảnh khách gửi, tạo agent và chuyển cho nhân viên, tìm trong kho kiến thức. Chọn mô hình cho từng việc từ mọi nhà cung cấp làm được việc đó.
+
+Mỗi tính năng hiện **Bật**, **Dự phòng** hoặc **Tắt**, và rê chuột vào sẽ thấy lý do. Không có OpenRouter thì hai tính năng chạy dự phòng: tạo agent và chuyển cho nhân viên dùng mô hình đọc thông tin, còn tìm kiến thức thì tìm theo từ khóa thay vì theo nghĩa. Tính năng **Tắt** khi chưa nhà cung cấp nào bạn thêm làm được việc đó.
+
+## Cài đặt máy chủ
+
+Quản trị viên hệ thống thấy nhóm **Máy chủ này** trong **Cài đặt**:
+
+- **Đăng ký và truy cập**: công tắc **Cho người khác tự đăng ký**. Người đang có lời mời vẫn tạo được tài khoản khi công tắc tắt.
+- **Trạng thái máy chủ**: đã cài lưu ảnh và tệp, gửi email, và chống bot khi đăng ký (Cloudflare Turnstile) hay chưa. Nên cài Turnstile nếu bật tự đăng ký.
+- **AI**: nhà cung cấp và tính năng, như trên.

@@ -8,6 +8,7 @@ import { AccountService } from '../../../src/modules/account/services/account.se
 describe('EmailTaskController.handle', () => {
     let controller: EmailTaskController;
     const sendWelcome = jest.fn();
+    const sendOnboarded = jest.fn();
     const sendVerification = jest.fn();
     const sendPaymentFailed = jest.fn();
     const sendPlanRenewalReminder = jest.fn();
@@ -16,6 +17,7 @@ describe('EmailTaskController.handle', () => {
     beforeEach(async () => {
         hasChannelInUserWorkspaces.mockReset().mockResolvedValue(false);
         sendWelcome.mockReset();
+        sendOnboarded.mockReset();
         sendVerification.mockReset();
         sendPaymentFailed.mockReset();
         sendPlanRenewalReminder.mockReset();
@@ -26,6 +28,7 @@ describe('EmailTaskController.handle', () => {
                     provide: EmailService,
                     useValue: {
                         sendWelcome,
+                        sendOnboarded,
                         sendVerification,
                         sendPaymentFailed,
                         sendPlanRenewalReminder,
@@ -74,6 +77,23 @@ describe('EmailTaskController.handle', () => {
         });
         expect(sendWelcome).not.toHaveBeenCalled();
         expect(res).toEqual({});
+    });
+
+    it('dispatches ONBOARDED to EmailService.sendOnboarded', async () => {
+        const data = {
+            workspaceName: 'Spa Hoa Xinh',
+            dashboardUrl: '/spa-hoa-xinh/dashboard',
+            language: 'vi',
+        };
+        await controller.handle({
+            jobName: ENUM_SEND_EMAIL_PROCESS.ONBOARDED,
+            send: { email: 'a@b.com', name: 'A' },
+            data,
+        });
+        expect(sendOnboarded).toHaveBeenCalledWith(
+            { email: 'a@b.com', name: 'A' },
+            data
+        );
     });
 
     it('dispatches VERIFICATION to EmailService.sendVerification with send + data', async () => {

@@ -3,14 +3,14 @@ title: Configuration
 description: Every Ecbot app reads its settings from a .env file. This page lists the files, the variables that matter, and what pnpm setup:local fills in for you.
 faq:
   - q: Which variables must I set by hand?
-    a: Only OPENROUTER_API_KEY is required for replies. Email, channel, crawling and marketplace keys are optional and enable those features. pnpm setup:local fills everything that only needs to match between apps.
+    a: None by hand, beyond an AI provider. Paste an OpenRouter key when pnpm setup:local asks, or skip it and add any provider in the app. Email, channel, crawling and marketplace keys are optional and turn on those features. pnpm setup:local fills everything that only needs to match between apps.
   - q: How do I check my configuration?
     a: Run pnpm setup:local --check. It lists missing or inconsistent values without changing anything.
   - q: Why does Telegram say the webhook URL is invalid?
     a: API_BACKEND_URL must be a public HTTPS address that reaches your API. Use a tunnel such as cloudflared when you run locally.
 ---
 
-Each app in the repository reads its settings from its own `.env` file: `apps/api/.env`, `apps/app/.env` and `apps/ai/.env`. Each has a commented `.env.example` next to it. Run `pnpm setup:local` to create the files and fill every value that only has to be consistent between apps; you then add the keys only you can get.
+Each app in the repository reads its settings from its own `.env` file: `apps/api/.env`, `apps/app/.env` and `apps/ai/.env`. Docker Compose also reads a `.env` at the repository root. Each has a commented `.env.example` next to it. Run `pnpm setup:local` to create the files and fill every value that only has to be consistent between apps; you then add the keys only you can get.
 
 ## pnpm setup:local
 
@@ -22,7 +22,17 @@ Each app in the repository reads its settings from its own `.env` file: `apps/ap
 | `--origin <url>`      | Adds another origin the API accepts, for example a second frontend. Repeatable.                 |
 | `--client-env <path>` | Writes the default API key pair into another frontend's `.env` too.                             |
 
-Filled for you: the JWT signing keys (written to `apps/api/keys`) and key ids, CORS origins, the API key pair shared by the API and the web app, the key pair between the API and the AI service, and internal secrets.
+Filled for you: the JWT signing keys (written to `apps/api/keys`) and key ids, CORS origins, the API key pair shared by the API and the web app, the key pair between the API and the AI service, internal secrets, `SECRET_KEY`, and the Postgres password and storage keys in the root `.env`. The only key it asks for every time is `OPENROUTER_API_KEY`: press Enter to skip it if you will add another AI provider in the app. If you skip it, `--check` still reports it as missing and exits with an error.
+
+## Root (.env)
+
+Read by Docker Compose when you run the server setup (`docker compose --profile full up -d`).
+
+| Variable                                   | Purpose                                                                                                                                                                                                                      |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SITE_URL`                                 | Your public address, such as `https://chat.example.com`. Caddy serves the app, the API and uploads on it, and gets its HTTPS certificate. Compose passes it to the API as `HOME_URL`, `API_BACKEND_URL` and the CORS origin. |
+| `POSTGRES_PASSWORD`                        | Read only when the database volume is first created.                                                                                                                                                                         |
+| `STORAGE_ACCESS_KEY`, `STORAGE_SECRET_KEY` | Keys of the bundled file storage. Compose hands them to the API and the AI service.                                                                                                                                          |
 
 ## API (apps/api/.env)
 
@@ -34,13 +44,13 @@ Filled for you: the JWT signing keys (written to `apps/api/keys`) and key ids, C
 | Database        | `DATABASE_URL`                                                                        | Postgres with the pgvector extension.                                                                                                                                                                                                                                         |
 | Auth            | `AUTH_JWT_*`                                                                          | JWKS URL, key ids and key paths.                                                                                                                                                                                                                                              |
 | Redis           | `REDIS_*`                                                                             | Cache and queues.                                                                                                                                                                                                                                                             |
-| Storage         | `AWS_S3_PUBLIC_*`, `AWS_S3_PRIVATE_*`                                                 | Buckets for uploads, knowledge files and skills.                                                                                                                                                                                                                              |
+| Storage         | `AWS_S3_PUBLIC_*`, `AWS_S3_PRIVATE_*`, `STORAGE_URL`                                  | Buckets for uploads, knowledge files and skills. Set `*_ENDPOINT` for any S3-compatible store, such as R2. `STORAGE_URL` is the address browsers reach both buckets on, when it differs from the one the API uses. Compose fills these for the bundled storage.               |
 | Email           | `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NOTIFICATION`, `EMAIL_SUPPORT`            | Sign-up codes, invitations and alerts. `EMAIL_FROM` sends sign-up and invitation emails, `EMAIL_FROM_NOTIFICATION` sends alerts and billing (empty: `EMAIL_FROM`; Resend only). `EMAIL_SUPPORT` is the support address shown in emails; leave it empty to leave the line out. |
 | Channels        | `FACEBOOK_*`, `INSTAGRAM_*`, `THREADS_*`, `ZALO_*`, `TELEGRAM_WEBHOOK_SECRET_TOKEN`   | Channel apps and webhook verification.                                                                                                                                                                                                                                        |
 | AI service      | `AI_BACKEND_URL`, `AI_SERVICE_API_KEY`, `AI_SERVICE_API_SECRET`, `API_INTERNAL_TOKEN` | Calls between the API and the AI service.                                                                                                                                                                                                                                     |
 | Background jobs | `CLOUD_TASKS_*`                                                                       | Cloud Tasks project, queues, and `CLOUD_TASKS_EMULATOR_HOST` for local runs.                                                                                                                                                                                                  |
 | Marketplace     | `COMPOSIO_*`                                                                          | Marketplace tools.                                                                                                                                                                                                                                                            |
-| Security        | `TURNSTILE_SECRET_KEY`, `OAUTH_TOKEN_ENCRYPT_KEY`                                     | Bot protection on sign-up, and encryption of stored channel tokens.                                                                                                                                                                                                           |
+| Security        | `TURNSTILE_SECRET_KEY`, `OAUTH_TOKEN_ENCRYPT_KEY`, `SECRET_KEY`                       | Bot protection on sign-up, encryption of stored channel tokens, and encryption of the AI provider keys saved in the database. Never change `SECRET_KEY` once keys are saved: they can't be read without it.                                                                   |
 
 ## Web app (apps/app/.env)
 
@@ -53,23 +63,26 @@ Filled for you: the JWT signing keys (written to `apps/api/keys`) and key ids, C
 
 ## AI service (apps/ai/.env)
 
-| Variable                                                                            | Purpose                                             |
-| ----------------------------------------------------------------------------------- | --------------------------------------------------- |
-| `OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL`                                         | The language models. Required.                      |
-| `POSTGRES_URL`, `RAG_POSTGRES_URL`                                                  | Database and vector store for the knowledge base.   |
-| `API_BASE_URL`, `AI_SERVICE_API_KEY`, `AI_SERVICE_API_SECRET`, `API_INTERNAL_TOKEN` | Calls back to the API. Must match the API's values. |
-| `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS`, `CHUNK_SIZE`, `CHUNK_OVERLAP`            | How documents are split and embedded.               |
-| `FIRECRAWL_API_KEY`                                                                 | Reading web pages added as URL items.               |
-| `ENV`, `LOG_LEVEL`, `LANGSMITH_*`                                                   | Environment, logging and optional tracing.          |
+| Variable                                                                            | Purpose                                                                                                                                                                               |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL`                                         | An OpenRouter key set by the server. Optional: you can add OpenRouter or any other provider in the app instead. Embeddings (knowledge search by meaning) still go through OpenRouter. |
+| `CHAT_MODEL`                                                                        | The reply model for new agents, and the stand-in when an agent's provider is removed. Usually set in the app under **Settings**, **This server**, **AI**.                             |
+| `POSTGRES_URL`, `RAG_POSTGRES_URL`                                                  | Database and vector store for the knowledge base.                                                                                                                                     |
+| `API_BASE_URL`, `AI_SERVICE_API_KEY`, `AI_SERVICE_API_SECRET`, `API_INTERNAL_TOKEN` | Calls back to the API. Must match the API's values.                                                                                                                                   |
+| `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS`, `CHUNK_SIZE`, `CHUNK_OVERLAP`            | How documents are split and embedded.                                                                                                                                                 |
+| `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_SECURE`            | The file storage the AI service reads knowledge files and photos from. Compose fills these for the bundled storage.                                                                   |
+| `FIRECRAWL_API_KEY`                                                                 | Reading web pages added as URL items.                                                                                                                                                 |
+| `ENV`, `LOG_LEVEL`, `LANGSMITH_*`                                                   | Environment, logging and optional tracing.                                                                                                                                            |
 
 ## Ports
 
-| Service                  | Port        |
-| ------------------------ | ----------- |
-| API                      | 8080        |
-| Web app                  | 5173        |
-| AI service               | 8000        |
-| Docs                     | 5175        |
-| Postgres / Redis         | 5432 / 6379 |
-| Cloud Tasks emulator     | 8123        |
-| JWKS server / Bull board | 3011 / 3010 |
+| Service                     | Port        |
+| --------------------------- | ----------- |
+| API                         | 8080        |
+| Web app                     | 5173        |
+| AI service                  | 8000        |
+| Docs                        | 5175        |
+| Postgres / Redis            | 5432 / 6379 |
+| Cloud Tasks emulator        | 8123        |
+| JWKS server                 | 3011        |
+| File storage (server setup) | 7070        |

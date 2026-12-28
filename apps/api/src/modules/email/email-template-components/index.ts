@@ -1,4 +1,5 @@
 export { default as WelcomeEmail } from './WelcomeEmail';
+export { default as OnboardedEmail } from './OnboardedEmail';
 export { default as VerificationEmail } from './VerificationEmail';
 export { default as ResetPasswordEmail } from './ResetPasswordEmail';
 export { default as ChangePasswordEmail } from './ChangePasswordEmail';

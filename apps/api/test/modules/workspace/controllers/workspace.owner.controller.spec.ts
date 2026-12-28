@@ -57,7 +57,8 @@ describe('WorkspaceController — inviteMemberToWorkSpace', () => {
             mockActivityService as any,
             mockNotificationService as any,
             mockAwsS3Service as any,
-            mockConfigService as any
+            mockConfigService as any,
+            { send: jest.fn() } as any
         );
         mockWorkSpaceService.generateInvitationLinkWithDetails.mockResolvedValue(
             {
@@ -232,6 +233,7 @@ describe('WorkspaceController — avatar upload key shape (Task 14)', () => {
     const mockActivityService = { createByUserWithWorkspace: jest.fn() };
     const mockNotificationService = { createWorkspaceInvitation: jest.fn() };
     const mockAwsS3Service = { putItem: jest.fn() };
+    const mockOnboardedEmail = { send: jest.fn() };
     const mockConfigService = {
         get: jest.fn((key: string) =>
             key === 'home.url' ? 'https://ecbot.example.com' : undefined
@@ -256,7 +258,8 @@ describe('WorkspaceController — avatar upload key shape (Task 14)', () => {
             mockActivityService as any,
             mockNotificationService as any,
             mockAwsS3Service as any,
-            mockConfigService as any
+            mockConfigService as any,
+            mockOnboardedEmail as any
         );
         mockUserService.findOneById.mockResolvedValue({ id: 'owner-1' });
         mockAwsS3Service.putItem.mockResolvedValue({
@@ -295,6 +298,23 @@ describe('WorkspaceController — avatar upload key shape (Task 14)', () => {
             undefined,
             'vi'
         );
+    });
+
+    it('createWorkSpace welcomes the owner by email once the workspace exists', async () => {
+        const owner = { id: 'owner-1', email: 'lan@b.com' };
+        const created = {
+            id: 'ws-1',
+            name: 'Spa Hoa Xinh',
+            slug: 'spa-hoa-xinh',
+        };
+        mockUserService.findOneById.mockResolvedValue(owner);
+        mockWorkSpaceService.create.mockResolvedValue(created);
+
+        await controller.createWorkSpace('owner-1', {
+            name: 'Spa Hoa Xinh',
+        } as any);
+
+        expect(mockOnboardedEmail.send).toHaveBeenCalledWith(owner, created);
     });
 
     it('createWorkSpace still creates the workspace, with the default avatar, when the optional avatar upload fails', async () => {

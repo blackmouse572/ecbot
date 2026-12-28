@@ -731,7 +731,8 @@ export const shots = [
       { id: "nav", target: "role=link[name=/^API keys?$/]", pad: 4 },
       {
         id: "quickstart",
-        target: "main >> text=/^(Quick start|Bắt đầu nhanh)$/",
+        target:
+          "main >> text=/^(Connect an AI client with MCP|Kết nối AI client qua MCP)$/",
         up: 2,
         pad: 2,
       },
