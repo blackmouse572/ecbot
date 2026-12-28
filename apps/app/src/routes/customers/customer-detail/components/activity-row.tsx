@@ -40,11 +40,7 @@ const EVENT_LOOK: Record<
 };
 
 /** One line of the Hoạt động timeline, coloured by what kind of thing happened. */
-export const ActivityRow: FC<{
-  item: CustomerActivityItem;
-  /** How long the line waits before it fades in, in ms. */
-  delay?: number;
-}> = ({ item, delay = 0 }) => {
+export const ActivityRow: FC<{ item: CustomerActivityItem }> = ({ item }) => {
   const { t, i18n } = useTranslation();
   const { workspaceSlug } = useWorkspaceParams();
   const formatDate = useMarketingDate();
@@ -56,7 +52,6 @@ export const ActivityRow: FC<{
 
     return (
       <Row
-        delay={delay}
         tone="blue"
         icon={<ChatBubble />}
         title={
@@ -77,7 +72,6 @@ export const ActivityRow: FC<{
 
     return (
       <Row
-        delay={delay}
         tone={order.status === "CANCELLED" ? "red" : "green"}
         icon={<ShoppingBag />}
         title={t(`${KEY}.order`, {
@@ -95,7 +89,6 @@ export const ActivityRow: FC<{
 
   return (
     <Row
-      delay={delay}
       tone={look.tone}
       icon={look.icon}
       title={title}
@@ -105,17 +98,13 @@ export const ActivityRow: FC<{
 };
 
 const Row: FC<{
-  delay: number;
   tone: Tone;
   icon: ReactNode;
   title: ReactNode;
   meta: (string | null | undefined)[];
-}> = ({ delay, tone, icon, title, meta }) => (
-  // Fades in once, when it first shows; later renders leave it still.
-  <li
-    className="animate-reveal group flex gap-x-3"
-    style={{ animationDelay: `${delay}ms` }}
-  >
+}> = ({ tone, icon, title, meta }) => (
+  // The list item around it (AnimatedItem) carries `group` for the rail.
+  <div className="flex gap-x-3">
     {/* The rail: each icon joins the next with a line, the last ends it. */}
     <div className="flex flex-none flex-col items-center">
       <ToneIcon tone={tone}>{icon}</ToneIcon>
@@ -132,5 +121,5 @@ const Row: FC<{
         {meta.filter(Boolean).join(" · ")}
       </Text>
     </div>
-  </li>
+  </div>
 );

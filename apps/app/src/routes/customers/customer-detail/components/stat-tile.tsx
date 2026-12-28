@@ -16,11 +16,7 @@ export const StatTile: FC<{
       {label}
     </Text>
     {/* xlarge-plus on a computer, a step down on a phone's third width. */}
-    {/* Keyed by its text: when "–" turns into the real value, it fades in. */}
-    <span
-      key={typeof value === "string" ? value : undefined}
-      className="text-ui-fg-base animate-reveal truncate text-[15px] font-medium leading-6 tabular-nums sm:text-lg sm:leading-7"
-    >
+    <span className="text-ui-fg-base truncate text-[15px] font-medium leading-6 tabular-nums sm:text-lg sm:leading-7">
       {value}
     </span>
     {hint && (

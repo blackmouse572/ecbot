@@ -1,17 +1,15 @@
+import { AnimatedItem } from "@/components/animated-list";
 import { useConversations } from "@/hooks/api/conversations";
 import { useCustomerMarketingEvents } from "@/hooks/api/customer-marketing";
 import { useOrders } from "@/hooks/api/orders";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { Button, Container, Heading, Text } from "@medusajs/ui";
 import { useAbility } from "@repo/auth";
+import { AnimatePresence } from "motion/react";
 import { useMemo, useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
 import { buildActivity } from "../build-activity";
-import {
-  ACTIVITY_STAGGER_MAX,
-  ACTIVITY_STAGGER_MS,
-  CUSTOMER_ACTIVITY_PAGE,
-} from "../constants";
+import { CUSTOMER_ACTIVITY_PAGE } from "../constants";
 import type { CustomerActivityFilter } from "../types";
 import { ActivityRow } from "./activity-row";
 
@@ -32,8 +30,6 @@ export const CustomerActivity: FC<{
   const { workspaceSlug } = useWorkspaceParams();
   const filter = only ?? "all";
   const [shown, setShown] = useState(CUSTOMER_ACTIVITY_PAGE);
-  // Lines from this index on stagger in: 0 on load, the old end after Xem thêm.
-  const [revealFrom, setRevealFrom] = useState(0);
 
   const canReadOrders = ability.can("read", "ORDER");
   // Same query as the conversations list and the contact card.
@@ -77,19 +73,20 @@ export const CustomerActivity: FC<{
           {t(`${KEY}.empty`)}
         </Text>
       ) : (
+        // Lines added later (Xem thêm, a new message) open in, like the
+        // conversation panel's lists; the first load stays still.
         <ul className="flex flex-col">
-          {items.slice(0, shown).map((item, index) => (
-            <ActivityRow
-              key={`${item.kind}:${item.id}`}
-              item={item}
-              delay={
-                Math.min(
-                  Math.max(index - revealFrom, 0),
-                  ACTIVITY_STAGGER_MAX,
-                ) * ACTIVITY_STAGGER_MS
-              }
-            />
-          ))}
+          <AnimatePresence initial={false}>
+            {items.slice(0, shown).map((item) => (
+              <AnimatedItem
+                key={`${item.kind}:${item.id}`}
+                variant="row"
+                className="group"
+              >
+                <ActivityRow item={item} />
+              </AnimatedItem>
+            ))}
+          </AnimatePresence>
         </ul>
       )}
 
@@ -98,10 +95,7 @@ export const CustomerActivity: FC<{
           size="small"
           variant="transparent"
           className="self-center"
-          onClick={() => {
-            setRevealFrom(shown);
-            setShown(shown + CUSTOMER_ACTIVITY_PAGE);
-          }}
+          onClick={() => setShown((count) => count + CUSTOMER_ACTIVITY_PAGE)}
         >
           {t(`${KEY}.more`)}
         </Button>
