@@ -48,7 +48,9 @@ export const LinkCheckResult: FC<Props> = ({ provider, check }) => {
             ? t("knowledge_item.link.check.notSharedFixNotion")
             : provider === "airtable"
               ? t("knowledge_item.link.check.notSharedFixAirtable")
-              : t("knowledge_item.link.check.notSharedFix"),
+              : provider === "onedrive_excel" || provider === "onedrive_word"
+                ? t("knowledge_item.link.check.notSharedFixOneDrive")
+                : t("knowledge_item.link.check.notSharedFix"),
         ]
       : error === "too_many_rows"
         ? [

@@ -22,7 +22,7 @@ export class KnowledgeItemLinkCheckResponseDto {
 
     @ApiPropertyOptional({
         description:
-            'google_sheets, google_docs, google_slides, notion or airtable',
+            'google_sheets, google_docs, google_slides, notion, airtable, onedrive_word or onedrive_excel',
         example: 'google_sheets',
     })
     @Expose()

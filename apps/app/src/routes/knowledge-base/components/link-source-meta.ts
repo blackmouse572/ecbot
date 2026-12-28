@@ -24,7 +24,8 @@ export function linkSourceMeta(
   const size =
     source.provider === "airtable"
       ? rows
-      : source.provider === "google_sheets"
+      : source.provider === "google_sheets" ||
+          source.provider === "onedrive_excel"
         ? t("knowledge_item.link.sheetSize", {
             tabs: t("knowledge_item.link.tabs", {
               count: source.parts?.length ?? 0,

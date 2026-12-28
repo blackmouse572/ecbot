@@ -32,6 +32,20 @@ describe("linkSourceMeta", () => {
         "vi",
       ),
     ).toBe("Google Sheets · 1 trang tính, 3 dòng");
+    expect(
+      linkSourceMeta(
+        {
+          provider: "onedrive_excel",
+          parts: [{ name: "Quận 1", rows: 430 }],
+          rows: 430,
+        },
+        t,
+        "vi",
+      ),
+    ).toBe("Excel · 1 trang tính, 430 dòng");
+    expect(
+      linkSourceMeta({ provider: "onedrive_word", words: 4100 }, t, "vi"),
+    ).toBe("Word · 4.100 chữ");
     expect(linkSourceMeta({ provider: "notion", words: 1240 }, t, "vi")).toBe(
       "Notion · 1.240 chữ",
     );

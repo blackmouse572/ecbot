@@ -3077,6 +3077,7 @@
         "notSharedFix": "Share it with Anyone with the link.",
         "notSharedFixNotion": "Turn on Publish for this page.",
         "notSharedFixAirtable": "Turn on link sharing for this view.",
+        "notSharedFixOneDrive": "Share the file with Anyone with the link.",
         "tooManyRowsTitle": "This file has more than {{max}} rows",
         "tooManyRowsFix": "Split it into smaller files.",
         "unreadableTitle": "Couldn't read this file",

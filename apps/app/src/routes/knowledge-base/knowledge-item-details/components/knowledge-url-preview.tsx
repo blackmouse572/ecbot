@@ -59,7 +59,8 @@ export const KnowledgeUrlPreview: FC<KnowledgeUrlPreviewProps> = ({ item }) => {
                 rows: number(link.rows),
                 sections,
               })
-            : link.provider === "google_sheets"
+            : link.provider === "google_sheets" ||
+                link.provider === "onedrive_excel"
               ? t("knowledge_item.link.learnedRows", {
                   count: link.rows,
                   rows: number(link.rows),

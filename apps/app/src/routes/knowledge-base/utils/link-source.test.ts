@@ -115,6 +115,21 @@ describe("providerFromUrl", () => {
     ).toBeUndefined();
   });
 
+  it("knows OneDrive Word and Excel links by their letter", () => {
+    expect(
+      providerFromUrl("https://1drv.ms/w/c/a1b2c3d4e5f60718/IQBMenu?e=abc"),
+    ).toBe("onedrive_word");
+    expect(
+      providerFromUrl("https://onedrive.live.com/:x:/g/personal/A1B2/IQBP?e=1"),
+    ).toBe("onedrive_excel");
+    expect(
+      providerFromUrl("https://1drv.ms/p/c/a1b2/IQBSlides"),
+    ).toBeUndefined();
+    expect(
+      providerFromUrl("https://1drv.ms/f/c/a1b2/IgBFolder"),
+    ).toBeUndefined();
+  });
+
   it("knows published Notion pages, not look-alike hosts", () => {
     expect(
       providerFromUrl(

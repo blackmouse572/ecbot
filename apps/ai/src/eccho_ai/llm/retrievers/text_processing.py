@@ -1,13 +1,13 @@
-from pathlib import Path
+import io
 import re
 import unicodedata
+from pathlib import Path
 
 from docx import Document as DocxDocument
 from langchain_core.documents import Document
 from pypdf import PdfReader
 
 from eccho_ai.llm.retrievers.html_text import extract_readable_text
-
 
 SUPPORTED_EXTENSIONS = {".pdf", ".docx", ".txt", ".md", ".html", ".htm"}
 
@@ -72,7 +72,12 @@ def _read_pdf(path: Path) -> str:
 
 
 def _read_docx(path: Path) -> str:
-    document = DocxDocument(str(path))
+    return docx_text(path.read_bytes())
+
+
+def docx_text(data: bytes) -> str:
+    """Paragraphs in order, then each table row as cells joined by " | "."""
+    document = DocxDocument(io.BytesIO(data))
     parts: list[str] = []
 
     for paragraph in document.paragraphs:

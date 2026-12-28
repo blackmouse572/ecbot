@@ -18,6 +18,10 @@ const NOTION_URL =
 const AIRTABLE_URL =
   /^https?:\/\/(www\.)?airtable\.com\/(embed\/)?(app[A-Za-z0-9]{14}\/)?shr[A-Za-z0-9]{14}([/?#]|$)/;
 
+// The letter says what opens the file: w Word, x Excel.
+const ONEDRIVE_URL =
+  /^https?:\/\/(1drv\.ms\/([wx])\/|onedrive\.live\.com\/:([wx]):\/)\S+/;
+
 export function isSharedFileUrl(url: unknown): boolean {
   return typeof url === "string" && providerFromUrl(url) !== undefined;
 }
@@ -99,6 +103,11 @@ export function providerFromUrl(url: string): KbLinkProvider | undefined {
   const link = url.trim();
   if (NOTION_URL.test(link)) return "notion";
   if (AIRTABLE_URL.test(link)) return "airtable";
+  const onedrive = ONEDRIVE_URL.exec(link);
+  if (onedrive)
+    return (onedrive[2] ?? onedrive[3]) === "x"
+      ? "onedrive_excel"
+      : "onedrive_word";
   const match = SHARED_FILE_URL.exec(link);
   return match ? URL_PROVIDERS[match[1]] : undefined;
 }
