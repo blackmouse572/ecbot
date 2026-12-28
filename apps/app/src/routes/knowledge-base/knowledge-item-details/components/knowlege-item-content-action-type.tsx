@@ -2,7 +2,6 @@ import type { KnowledgeItemResponseDto } from "@repo/client";
 
 import { ArrowDownTray, Eye } from "@medusajs/icons";
 import { Button } from "@medusajs/ui";
-import type { KnowledgeItemType } from "../../knowledge-item-create/components/knowledge-item-type-selector";
 import { useTranslation } from "react-i18next";
 
 export function KnowledgeItemContentActionType(props: {
@@ -10,7 +9,7 @@ export function KnowledgeItemContentActionType(props: {
 }) {
   const { t } = useTranslation();
   const { item } = props;
-  const type = props.item.type as KnowledgeItemType;
+  const { type } = props.item;
 
   if (type === "URL") {
     return (

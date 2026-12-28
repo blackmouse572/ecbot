@@ -47,7 +47,7 @@ describe("KnowledgeSendSwitch", () => {
     toast.success.mockReset();
   });
 
-  it("turns sending on for a PDF and says when it takes effect", async () => {
+  it("turns sending on for a document and says when it takes effect", async () => {
     render(<KnowledgeSendSwitch item={item()} />);
 
     const toggle = screen.getByRole("switch", { name: "Send to customers" });
@@ -82,10 +82,27 @@ describe("KnowledgeSendSwitch", () => {
     ).toBeDisabled();
   });
 
-  it("is hidden for a file that cannot be sent", () => {
+  it("shows an image as sent until it is turned off", async () => {
+    render(
+      <KnowledgeSendSwitch
+        item={item({
+          type: "MEDIA",
+          attachment: { key: "k", mime: "image/png" },
+        } as never)}
+      />,
+    );
+
+    const toggle = screen.getByRole("switch", { name: "Send to customers" });
+    expect(toggle).toBeChecked();
+    fireEvent.click(toggle);
+
+    await waitFor(() => expect(updates).toEqual([{ sendable: false }]));
+  });
+
+  it("is hidden for text, which has no file to send", () => {
     const { container } = render(
       <KnowledgeSendSwitch
-        item={item({ attachment: { key: "k", mime: "text/plain" } } as never)}
+        item={item({ type: "TEXT", attachment: null } as never)}
       />,
     );
 

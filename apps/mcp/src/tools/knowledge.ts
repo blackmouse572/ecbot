@@ -184,7 +184,7 @@ function registerCreateTools(server: McpServer, api: ApiOptions) {
         type: z
           .enum(["TEXT", "URL", "FILE", "MEDIA"])
           .describe(
-            "TEXT for written content, URL for a web page to read, FILE for a document read for its text (a PDF can also be sent, see `sendable`), MEDIA for an image the chatbot sends to customers.",
+            "TEXT for written content, URL for a web page to read, FILE for a document read for its text, MEDIA for an image the chatbot sends to customers.",
           ),
         title: z.string().min(1),
         content: z
@@ -215,12 +215,6 @@ function registerCreateTools(server: McpServer, api: ApiOptions) {
           .optional()
           .describe(
             "URL: how many pages of the site to read. 1 (the default) reads only this page; more also reads linked pages on the same site. Each page read counts toward the workspace's plan.",
-          ),
-        sendable: z
-          .boolean()
-          .optional()
-          .describe(
-            "FILE with a PDF: true lets the chatbot also send the file to customers (a menu, a price list). Other files can't be sent.",
           ),
         tags: z.array(z.string()).optional(),
       }),
@@ -308,19 +302,13 @@ function registerUpdateTools(server: McpServer, api: ApiOptions) {
     {
       title: "Update knowledge item",
       description:
-        "Change a knowledge item's title, content or tags, or whether the chatbot may send a PDF FILE to customers. Tags replace the old ones. After changing the content, call process_knowledge_item so chatbots answer from the new version. Changing `sendable` processes the item again by itself.",
+        "Change a knowledge item's title, content or tags. Tags replace the old ones. After changing the content, call process_knowledge_item so chatbots answer from the new version.",
       inputSchema: z.object({
         knowledgeBaseId: z.string(),
         itemId: z.string(),
         title: z.string().min(1).optional(),
         content: z.string().min(1).optional(),
         tags: z.array(z.string()).optional(),
-        sendable: z
-          .boolean()
-          .optional()
-          .describe(
-            "FILE with a PDF: true lets the chatbot also send the file to customers, false stops it.",
-          ),
       }),
       annotations: OVERWRITES,
     },

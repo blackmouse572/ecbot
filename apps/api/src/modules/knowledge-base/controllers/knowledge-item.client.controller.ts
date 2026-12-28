@@ -308,7 +308,7 @@ export class KnowledgeItemClientController {
                 : await this.knowledgeItemUploadService.download(fileUrl)
             : undefined;
         // Before storing, so a refused file leaves nothing behind.
-        if (dto.sendable) assertCanSend(dto.type, file?.mimetype);
+        if (dto.sendable !== undefined) assertCanSend(dto.type);
         const stored = file
             ? await this.knowledgeItemUploadService.store(
                   workspace.id,
@@ -323,8 +323,11 @@ export class KnowledgeItemClientController {
                 ...dto,
                 ...stored,
                 ...(stored &&
-                    dto.sendable && {
-                        metadata: { ...stored.metadata, sendable: true },
+                    dto.sendable !== undefined && {
+                        metadata: {
+                            ...stored.metadata,
+                            sendable: dto.sendable,
+                        },
                     }),
                 folder,
                 knowledgeBase: knowledgeBaseId,

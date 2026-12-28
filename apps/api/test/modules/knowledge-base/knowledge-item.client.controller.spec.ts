@@ -489,30 +489,21 @@ describe('KnowledgeItemClientController', () => {
                 ).toEqual({ fileName: 'menu.pdf', sendable: true });
             });
 
-            it('refuses sending for a file item that is not a PDF', async () => {
+            it('refuses sending for an item that is not an upload', async () => {
                 mockKnowledgeBaseService.findOne.mockResolvedValue({
                     id: 'kb-1',
-                });
-                mockUploadService.download.mockResolvedValue({
-                    mimetype: 'text/plain',
-                });
-                mockUploadService.store.mockResolvedValue({
-                    attachment: { mime: 'text/plain' },
-                    metadata: {},
                 });
 
                 await expect(
                     controller.create(workspace, credential, 'kb-1', {
-                        type: 'FILE',
+                        type: 'TEXT',
                         title: 'Notes',
-                        fileUrl: 'https://shop.test/notes.txt',
+                        content: 'Open 9am',
                         sendable: true,
                     } as any)
                 ).rejects.toMatchObject({
-                    response: { message: 'knowledgeItem.error.sendPdfOnly' },
+                    response: { message: 'knowledgeItem.error.sendFileOnly' },
                 });
-                // Refused before anything is stored, so no orphan is left.
-                expect(mockUploadService.store).not.toHaveBeenCalled();
                 expect(mockKnowledgeItemService.create).not.toHaveBeenCalled();
             });
 

@@ -36,6 +36,7 @@ import { KnowledgeItemShortResponseDto } from '../dtos/response/knowledge-item-s
 import { KnowledgeIngestService } from './knowledge-ingest.service';
 import {
     assertCanSend,
+    isSendable,
     sendFields,
     withoutSendFields,
 } from '../utils/knowledge-upload.util';
@@ -293,9 +294,9 @@ export class KnowledgeItemService {
             }
             if (
                 payload.sendable !== undefined &&
-                payload.sendable !== (send.sendable === true)
+                payload.sendable !== isSendable(item)
             ) {
-                assertCanSend(item.type, item.attachment?.mime);
+                assertCanSend(item.type);
                 // A running ingest writes back the metadata it started with,
                 // which would undo the switch: wait for it to finish.
                 if (

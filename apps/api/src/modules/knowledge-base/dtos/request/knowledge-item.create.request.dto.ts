@@ -88,7 +88,7 @@ export class KnowledgeItemCreateRequestDto {
 
     @ApiPropertyOptional({
         description:
-            'For a PDF FILE: the agent may also send the file to customers (a menu, a price list).',
+            'For a FILE or MEDIA item: whether the agent may send it to customers (a menu, a price list, a product photo). A FILE is not sent unless true; a MEDIA image is sent unless false. A channel that cannot take the file gets its link.',
         example: true,
     })
     @IsOptional()

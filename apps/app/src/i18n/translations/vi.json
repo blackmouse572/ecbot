@@ -2834,7 +2834,7 @@
       "FILE": "Tệp",
       "URL": "URL",
       "TEXT": "Văn bản",
-      "MEDIA": "Ảnh gửi khách"
+      "MEDIA": "Tệp"
     },
     "status": {
       "DRAFT": "Chưa học",
@@ -2934,8 +2934,7 @@
       "tiles": {
         "FILE": "Tệp",
         "URL": "Trang web",
-        "TEXT": "Văn bản",
-        "MEDIA": "Ảnh gửi khách"
+        "TEXT": "Văn bản"
       },
       "attention": "Cần bạn xử lý",
       "seeAll": "Xem tất cả"
@@ -2959,24 +2958,19 @@
     "title_placeholder": "Nhập tiêu đề mục",
     "description": "Mô tả",
     "description_placeholder": "Nhập mô tả (tùy chọn)",
-    "file_description_placeholder": "Tệp này nói về điều gì?",
     "content": "Nội dung",
     "content_placeholder": "Nhập nội dung",
     "content_hint": "Bạn có thể định dạng nội dung bằng markdown",
-    "file": "Tệp",
-    "file_hint": "Định dạng hỗ trợ: PDF, DOCX, TXT, HTML, MD",
     "url": "URL",
     "url_hint": "Nhập URL trang web hợp lệ",
     "type": {
       "type": "Loại",
       "file": "Tệp",
-      "file_desc": "Tài liệu agent đọc. Tệp PDF có thể bật gửi cho khách",
+      "file_desc": "Tài liệu, menu, ảnh sản phẩm. Agent đọc, và gửi cho khách nếu bạn bật",
       "url": "URL",
       "url_desc": "Liên kết đến một trang web",
       "text": "Văn bản",
-      "text_desc": "Viết nội dung văn bản tùy chỉnh",
-      "media": "Ảnh gửi khách",
-      "media_desc": "Ảnh sản phẩm, banner agent gửi cho khách"
+      "text_desc": "Viết nội dung văn bản tùy chỉnh"
     },
     "status": "Trạng thái",
     "created_at": "Tạo vào",
@@ -3012,20 +3006,20 @@
     "link_after_create_error_other": "Đã tạo mục, nhưng không liên kết được {{count}} agent. Hãy liên kết trong phần Nền tảng kiến thức của từng agent.",
     "media": {
       "files": "Tệp",
-      "files_hint": "Ảnh sản phẩm, banner, menu. Mỗi tệp thành một mục riêng, lấy tên theo tên tệp, nên hãy đặt tên tệp rõ ràng.",
+      "files_hint": "Tài liệu (PDF, DOCX, TXT, MD, HTML) hoặc ảnh (JPG, PNG, WEBP). Mỗi tệp thành một mục riêng, lấy tên theo tên tệp, nên hãy đặt tên tệp rõ ràng.",
       "pick": "Chọn hoặc kéo thả tệp",
-      "formats": "Ảnh JPG, PNG, WEBP tối đa 5MB, tối đa 50 tệp mỗi lần",
+      "formats": "Tối đa 5MB mỗi tệp, 50 tệp mỗi lần",
       "required": "Hãy thêm ít nhất một tệp",
       "too_many": "Mỗi lần thêm tối đa {{count}} tệp",
-      "invalid": "Chỉ nhận ảnh JPG, PNG, WEBP tối đa 5MB. Muốn agent gửi tệp PDF (menu, bảng giá), hãy thêm dưới dạng Tệp và bật Gửi cho khách.",
-      "create_success_one": "Đã thêm {{count}} media",
-      "create_success_other": "Đã thêm {{count}} media",
+      "invalid": "Chỉ nhận PDF, DOCX, TXT, MD, HTML hoặc ảnh JPG, PNG, WEBP, tối đa 5MB mỗi tệp.",
+      "create_success_one": "Đã thêm {{count}} tệp",
+      "create_success_other": "Đã thêm {{count}} tệp",
       "create_partial": "Đã thêm {{added}}/{{count}} tệp. {{failed}} tệp chưa tải lên được, hãy thử lại.",
       "description": "Mô tả để agent tìm kiếm",
       "description_pending": "Agent sẽ tự mô tả tệp này sau khi xử lý xong.",
       "open_pdf": "Mở PDF",
       "description_hint": "Agent tìm tệp này theo tên và mô tả này. Để trống nếu muốn agent tự mô tả lại.",
-      "cost_hint": "Xử lý bằng AI vision: khoảng 2.000 token mỗi ảnh.",
+      "cost_hint": "Ảnh được AI đọc: khoảng 2.000 token mỗi ảnh.",
       "upload_summary": "Đã tải lên {{done}}/{{count}} tệp",
       "upload_summary_failed": "Đã tải lên {{done}}/{{count}} tệp, {{failed}} lỗi",
       "uploaded": "Đã tải lên",
@@ -3035,7 +3029,7 @@
     },
     "send": {
       "label": "Gửi cho khách",
-      "hint": "Agent vẫn đọc tệp này, và gửi tệp cho khách khi khách hỏi. Hợp với menu, bảng giá, catalog.",
+      "hint": "Agent gửi tệp cho khách khi khách hỏi, hợp với menu, bảng giá, ảnh sản phẩm. Kênh nào không nhận tệp thì khách nhận đường link. Tắt thì agent chỉ đọc.",
       "on": "Agent sẽ gửi được tệp này sau khi xử lý xong.",
       "off": "Agent sẽ không gửi tệp này cho khách nữa.",
       "error": "Không đổi được cài đặt gửi cho khách. Vui lòng thử lại."

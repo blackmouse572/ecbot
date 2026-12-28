@@ -424,7 +424,7 @@ describe('KnowledgeItemService send switch', () => {
     it('keeps the send fields out of a plain metadata edit', async () => {
         const item = {
             ...pdfItem({ sendKey: 'k' }),
-            attachment: { mime: 'text/plain' },
+            type: ENUM_KNOWLEDGE_BASE_ITEM_TYPE.TEXT,
         };
         tx.findOneOrFail.mockResolvedValue(item);
 
@@ -434,7 +434,7 @@ describe('KnowledgeItemService send switch', () => {
                 sendable: true,
             })
         ).rejects.toMatchObject({
-            response: { message: 'knowledgeItem.error.sendPdfOnly' },
+            response: { message: 'knowledgeItem.error.sendFileOnly' },
         });
     });
 
@@ -450,19 +450,37 @@ describe('KnowledgeItemService send switch', () => {
         expect(enqueue).not.toHaveBeenCalled();
     });
 
-    it('refuses sending for a file that is not a PDF', async () => {
-        tx.findOneOrFail.mockResolvedValue({
+    it('lets any File be sent, a DOCX included', async () => {
+        const item = {
             ...pdfItem(),
             attachment: {
                 mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
             },
-        });
+        };
+        tx.findOneOrFail.mockResolvedValue(item);
 
-        await expect(
-            service.update('item-1', { sendable: true })
-        ).rejects.toMatchObject({
-            response: { message: 'knowledgeItem.error.sendPdfOnly' },
+        await service.update('item-1', { sendable: true });
+
+        expect(item.metadata.sendable).toBe(true);
+        expect(enqueue).toHaveBeenCalledWith('item-1');
+    });
+
+    it('sends an image until the owner turns it off', async () => {
+        const image = () => ({
+            ...pdfItem(),
+            type: ENUM_KNOWLEDGE_BASE_ITEM_TYPE.MEDIA,
+            attachment: { mime: 'image/png' },
         });
+        const sent = image();
+        tx.findOneOrFail.mockResolvedValue(sent);
+        await service.update('item-1', { sendable: true });
         expect(enqueue).not.toHaveBeenCalled();
+
+        const item = image();
+        tx.findOneOrFail.mockResolvedValue(item);
+        await service.update('item-1', { sendable: false });
+
+        expect(item.metadata.sendable).toBe(false);
+        expect(enqueue).toHaveBeenCalledWith('item-1');
     });
 });

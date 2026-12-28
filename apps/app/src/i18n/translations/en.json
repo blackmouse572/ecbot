@@ -2821,7 +2821,7 @@
       "FILE": "File",
       "URL": "URL",
       "TEXT": "Text",
-      "MEDIA": "Photos to send"
+      "MEDIA": "File"
     },
     "status": {
       "DRAFT": "Not learned",
@@ -2924,8 +2924,7 @@
       "tiles": {
         "FILE": "File",
         "URL": "Web page",
-        "TEXT": "Text",
-        "MEDIA": "Photos to send"
+        "TEXT": "Text"
       },
       "attention": "Needs you",
       "seeAll": "See all"
@@ -2948,24 +2947,19 @@
     "title_placeholder": "Enter item title",
     "description": "Description",
     "description_placeholder": "Enter description (optional)",
-    "file_description_placeholder": "What is this file about?",
     "content": "Content",
     "content_placeholder": "Enter content",
     "content_hint": "You can format your content using markdown",
-    "file": "File",
-    "file_hint": "Supported formats: PDF, DOCX, TXT, HTML, MD",
     "url": "URL",
     "url_hint": "Enter a valid web page URL",
     "type": {
       "type": "Type",
       "file": "File",
-      "file_desc": "Documents your agent reads. A PDF can also be sent",
+      "file_desc": "Documents, menus, product photos. Your agent reads them, and sends them if you let it",
       "url": "URL",
       "url_desc": "Link to a web page",
       "text": "Text",
-      "text_desc": "Write custom text content",
-      "media": "Photos to send",
-      "media_desc": "Product photos and banners your agent sends"
+      "text_desc": "Write custom text content"
     },
     "status": "Status",
     "created_at": "Created At",
@@ -3004,20 +2998,20 @@
     "link_after_create_error_other": "Item created, but {{count}} agents could not be linked. Link them from each agent's Knowledge Base section.",
     "media": {
       "files": "Files",
-      "files_hint": "Product photos, banners, menus. Each file becomes its own item, named after the file, so give files clear names.",
+      "files_hint": "Documents (PDF, DOCX, TXT, MD, HTML) or images (JPG, PNG, WEBP). Each file becomes its own item, named after the file, so give files clear names.",
       "pick": "Choose or drop files",
-      "formats": "JPG, PNG, WEBP up to 5MB, up to 50 files at a time",
+      "formats": "Up to 5MB each, 50 files at a time",
       "required": "Add at least one file",
       "too_many": "Add up to {{count}} files at a time",
-      "invalid": "Use JPG, PNG, WEBP images up to 5MB. To let the agent send a PDF (a menu, a price list), add it as a File and turn on Send to customers.",
-      "create_success_one": "{{count}} media item added",
-      "create_success_other": "{{count}} media items added",
+      "invalid": "Use PDF, DOCX, TXT, MD, HTML or JPG, PNG, WEBP images, up to 5MB each.",
+      "create_success_one": "{{count}} file added",
+      "create_success_other": "{{count}} files added",
       "create_partial": "{{added}} of {{count}} files added. {{failed}} could not be uploaded, try them again.",
       "description": "What your agent searches by",
       "description_pending": "Your agent will describe this file once it is processed.",
       "open_pdf": "Open PDF",
       "description_hint": "Your agent finds this file by its title and this description. Leave it empty to let the agent describe it again.",
-      "cost_hint": "Processed by vision AI: about 2,000 tokens per image.",
+      "cost_hint": "Images are read by vision AI: about 2,000 tokens each.",
       "upload_summary": "{{done}} of {{count}} uploaded",
       "upload_summary_failed": "{{done}} of {{count}} uploaded, {{failed}} failed",
       "uploaded": "Uploaded",
@@ -3027,7 +3021,7 @@
     },
     "send": {
       "label": "Send to customers",
-      "hint": "Your agent still reads this file, and sends it when a customer asks for it. Good for menus, price lists and catalogs.",
+      "hint": "Your agent sends this when a customer asks for it. Good for menus, price lists and product photos. Channels that can't take the file get a link. Off: your agent only reads it.",
       "on": "Your agent can send this file once processing is done.",
       "off": "Your agent will no longer send this file to customers.",
       "error": "Couldn't change Send to customers. Please try again."

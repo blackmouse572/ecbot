@@ -53,7 +53,7 @@ export class KnowledgeItemUpdateRequestDto {
 
     @ApiPropertyOptional({
         description:
-            'For a PDF FILE: whether the agent may also send it to customers. Changing it processes the item again.',
+            'For a FILE or MEDIA item: whether the agent may send it to customers. Changing it processes the item again.',
         example: true,
     })
     @IsOptional()

@@ -497,6 +497,20 @@ describe('KnowledgeIngestTaskService', () => {
             expect(body).toContain('name="url"\r\n\r\nhttps://cdn/b.png');
             expect(body).toContain('name="chatbot_ids"\r\n\r\ncb-1');
             expect(body).not.toContain('name="description"');
+            expect(body).toContain('name="sendable"\r\n\r\ntrue');
+        });
+
+        it('only reads an image whose owner turned sending off', async () => {
+            findOneById.mockResolvedValue(
+                media({ metadata: { sendable: false } })
+            );
+
+            await ingest();
+
+            const form = httpPost.mock.calls[0][1];
+            expect(form.getBuffer().toString()).toContain(
+                'name="sendable"\r\n\r\nfalse'
+            );
         });
 
         it('keeps the description apps/ai wrote on the item', async () => {
@@ -526,7 +540,7 @@ describe('KnowledgeIngestTaskService', () => {
     });
 
     // A PDF File the owner lets the agent send (a menu, a price list).
-    describe('sendable PDF FILE items', () => {
+    describe('sendable FILE items', () => {
         const pdf = (metadata: Record<string, unknown> = {}) => ({
             id: 'item-1',
             type: ENUM_KNOWLEDGE_BASE_ITEM_TYPE.FILE,

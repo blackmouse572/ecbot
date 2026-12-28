@@ -33,7 +33,7 @@ import {
 } from '../constants/knowledge-ingest.constant';
 import { KnowledgeIngestTaskDto } from '../dtos/knowledge-ingest.task.dto';
 import { PermanentIngestError } from '../errors/permanent-ingest.error';
-import { isSendableFile } from '../utils/knowledge-upload.util';
+import { isSendable } from '../utils/knowledge-upload.util';
 import { KnowledgeItemService } from './knowledge-item.service';
 import { ChatbotKnowledgeItemService } from './chatbot-knowledge-item.service';
 import { KnowledgeFailureNotifierService } from './knowledge-failure-notifier.service';
@@ -273,7 +273,7 @@ export class KnowledgeIngestTaskService {
         let metadata: Record<string, any> = { ...(item.metadata ?? {}) };
         let data: any;
         if (item.type === ENUM_KNOWLEDGE_BASE_ITEM_TYPE.FILE) {
-            if (isSendableFile(item)) {
+            if (isSendable(item)) {
                 metadata = await this.ensureSendCopy(item, metadata);
                 data = await this.ingestMedia(
                     item,
@@ -510,6 +510,8 @@ export class KnowledgeIngestTaskService {
         );
         // The owner's own words win; without them apps/ai describes the file.
         if (item.content?.trim()) form.append('description', item.content);
+        // An image whose owner turned sending off is only read.
+        form.append('sendable', String(isSendable(item)));
 
         const resp = await firstValueFrom(
             this.httpService.post(

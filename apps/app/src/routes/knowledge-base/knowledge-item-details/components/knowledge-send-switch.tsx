@@ -13,8 +13,10 @@ interface KnowledgeSendSwitchProps {
 }
 
 /**
- * Lets the agent send a PDF File to customers (a menu, a price list) on top
- * of reading it. Other items render nothing: only a PDF File can be sent.
+ * Whether the agent may send an uploaded file or image to customers (a menu,
+ * a price list, a product photo) on top of reading it. An image is sent until
+ * turned off; a document only once turned on. Text and web pages render
+ * nothing: there is no file to send.
  */
 export const KnowledgeSendSwitch: FC<KnowledgeSendSwitchProps> = ({ item }) => {
   const { t } = useTranslation();
@@ -25,11 +27,12 @@ export const KnowledgeSendSwitch: FC<KnowledgeSendSwitchProps> = ({ item }) => {
     item.id,
   );
 
-  if (item.type !== "FILE" || item.attachment?.mime !== "application/pdf") {
-    return null;
-  }
+  if (item.type !== "FILE" && item.type !== "MEDIA") return null;
 
-  const sendable = item.metadata?.sendable === true;
+  const sendable =
+    item.type === "MEDIA"
+      ? item.metadata?.sendable !== false
+      : item.metadata?.sendable === true;
   const onCheckedChange = async (next: boolean) => {
     try {
       await update.mutateAsync({ sendable: next });

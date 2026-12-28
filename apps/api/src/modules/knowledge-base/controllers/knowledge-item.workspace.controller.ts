@@ -326,7 +326,7 @@ export class KnowledgeItemWorkspaceController {
         file?: Express.Multer.File
     ): Promise<IResponse<DatabaseIdResponseDto>> {
         assertKnowledgeUpload(dto.type, file);
-        if (dto.sendable) assertCanSend(dto.type, file?.mimetype);
+        if (dto.sendable !== undefined) assertCanSend(dto.type);
 
         const session = this.em.fork();
         await session.begin();
@@ -375,7 +375,9 @@ export class KnowledgeItemWorkspaceController {
                     metadata: stored
                         ? {
                               ...stored.metadata,
-                              ...(dto.sendable && { sendable: true }),
+                              ...(dto.sendable !== undefined && {
+                                  sendable: dto.sendable,
+                              }),
                           }
                         : (dto.metadata ?? {}),
                     attachment: stored?.attachment,
