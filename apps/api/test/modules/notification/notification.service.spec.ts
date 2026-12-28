@@ -120,6 +120,22 @@ describe('NotificationService subscription notifications', () => {
                 }
             );
         });
+
+        it('treats a blank note as no note', async () => {
+            await service.createTokenCredited('user-1', 'ws-1', {
+                workspaceName: 'Acme',
+                workspaceSlug: 'acme',
+                amount: 1000000,
+                note: '   \n ',
+            });
+
+            expect(messageService.setMessage).toHaveBeenCalledWith(
+                'notification.tokenCredited.message',
+                expect.objectContaining({
+                    properties: expect.objectContaining({ note: '' }),
+                })
+            );
+        });
     });
 
     describe('createSubscriptionPlanChanged', () => {

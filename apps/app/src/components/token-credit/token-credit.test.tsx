@@ -12,6 +12,7 @@ const me = vi.hoisted(() => ({
 const inbox = vi.hoisted(() => ({
   unread: [] as unknown[],
   markAsRead: vi.fn(),
+  query: undefined as unknown,
 }));
 
 // NumberFlow needs a real browser's custom elements.
@@ -23,7 +24,10 @@ vi.mock("@/hooks/api/workspace", () => ({
   useResolvedWorkspaceSlug: () => ({ slug: "kunmart", isLoading: false }),
 }));
 vi.mock("@/hooks/api/notifications", () => ({
-  useUnreadNotifications: () => ({ notifications: inbox.unread }),
+  useUnreadNotifications: (query: unknown) => {
+    inbox.query = query;
+    return { notifications: inbox.unread };
+  },
   useMarkNotificationAsRead: () => ({ mutate: inbox.markAsRead }),
 }));
 
@@ -94,6 +98,8 @@ describe("token credit note", () => {
     inbox.unread = [credit("new"), credit("plain", ""), credit("old")];
     const { result } = renderHook(() => usePendingTokenCredit());
     expect(result.current.credit?.id).toBe("old");
+    // Handoffs stay unread, so look past the default page of 20.
+    expect(inbox.query).toEqual({ perPage: 100 });
 
     act(() => result.current.close());
     expect(inbox.markAsRead).toHaveBeenCalledWith("old");

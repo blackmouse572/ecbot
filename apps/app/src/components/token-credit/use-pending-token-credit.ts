@@ -3,6 +3,7 @@ import {
   useMarkNotificationAsRead,
   useUnreadNotifications,
 } from "@/hooks/api/notifications";
+import { UNREAD_SCAN_SIZE } from "./constants";
 import { isTokenCreditNote } from "./is-token-credit-note";
 
 /**
@@ -11,7 +12,11 @@ import { isTokenCreditNote } from "./is-token-credit-note";
  * every device.
  */
 export function usePendingTokenCredit() {
-  const { notifications } = useUnreadNotifications();
+  // Handoffs and invitations stay unread until acted on, so a top-up can sit
+  // past the default first page of 20: ask for the largest page the API allows.
+  const { notifications } = useUnreadNotifications({
+    perPage: UNREAD_SCAN_SIZE,
+  });
   const markAsRead = useMarkNotificationAsRead();
   const [closed, setClosed] = useState<Set<string>>(() => new Set());
 

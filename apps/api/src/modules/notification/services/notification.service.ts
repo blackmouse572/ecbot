@@ -355,11 +355,13 @@ export class NotificationService {
     ): Promise<NotificationEntity> {
         // The note is Markdown for the app's dialog; the bell row and push
         // alert get it as plain text in the template's `{note}` slot.
-        const note = data.note
+        // A blank note is no note: the app opens no dialog for one either.
+        const markdown = data.note?.trim() || undefined;
+        const note = markdown
             ? this.messageService.setMessage(
                   'notification.tokenCredited.note',
                   {
-                      properties: { note: markdownToPlainText(data.note) },
+                      properties: { note: markdownToPlainText(markdown) },
                   }
               )
             : '';
@@ -392,7 +394,7 @@ export class NotificationService {
                 data: {
                     kind: NOTIFICATION_KIND_TOKEN_CREDITED,
                     amount: data.amount,
-                    note: data.note,
+                    note: markdown,
                 },
             },
         });
