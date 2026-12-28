@@ -68,6 +68,7 @@ export const GettingStarted: FC = () => {
               ) : (
                 <Link
                   to={step.to}
+                  data-tour-step={step.key}
                   className="hover:bg-ui-bg-base-hover flex items-start gap-x-3 px-6 py-4 transition-colors"
                 >
                   {content}

@@ -17,3 +17,9 @@ export const findLink = (route: string) =>
  * to it, Agent while its sub-pages are folded or Thêm on a phone. */
 export const findStepTarget = (route: string) =>
   findLink(route) ?? findLink(ROUTES.Chatbot) ?? findLink(ROUTES.More);
+
+/** The dashboard checklist's "Tạo agent đầu tiên" row, when on screen. */
+export const findFirstAgentStep = () =>
+  [
+    ...document.querySelectorAll<HTMLElement>('[data-tour-step="chatbot"]'),
+  ].find(shown);

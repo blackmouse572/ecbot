@@ -846,6 +846,11 @@
         "body": "Bấm vào đây, mình chỉ bạn ba mục hay dùng nhất."
       }
     },
+    "firstAgent": {
+      "title": "Bắt đầu từ đây",
+      "body": "Tạo agent đầu tiên của bạn. Ecbot soạn sẵn theo loại hình shop bạn vừa chọn, bạn chỉ cần trả lời vài câu.",
+      "start": "Tạo agent"
+    },
     "firstConversation": {
       "title": "Cuộc hội thoại đầu tiên đã tới!",
       "body": "Một khách vừa nhắn vào kênh của bạn. Mở ra xem agent đã trả lời thế nào.",

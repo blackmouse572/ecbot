@@ -838,6 +838,11 @@
         "body": "Tap here and we will show you the three pages you will use most."
       }
     },
+    "firstAgent": {
+      "title": "Start here",
+      "body": "Create your first agent. Ecbot drafts it for the business type you just picked, so you only answer a few questions.",
+      "start": "Create agent"
+    },
     "firstConversation": {
       "title": "Your first conversation is here!",
       "body": "A customer just messaged one of your channels. Open it to see how your agent answered.",
