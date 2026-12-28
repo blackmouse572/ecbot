@@ -1,5 +1,6 @@
 import { TooltipProvider } from "@medusajs/ui";
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import i18n from "@/i18n";
 
@@ -116,6 +117,21 @@ describe("ServerAi", () => {
     expect(row("Đọc ảnh khách gửi")).toHaveTextContent("Không có mô hình");
     expect(row("Tìm trong kho kiến thức")).toHaveTextContent(
       "Tìm theo từ khóa",
+    );
+  });
+
+  it("never claims a fallback runs on a row that is off", async () => {
+    state.features = state.features.map((row) =>
+      row.job === "DECISION_MODEL" ? { ...row, state: "OFF" } : row,
+    );
+    renderPage();
+
+    await userEvent.hover(
+      within(row("Tạo agent, chuyển cho nhân viên")).getByText("Tắt"),
+    );
+
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Chưa có nhà cung cấp nào làm được việc này.",
     );
   });
 });

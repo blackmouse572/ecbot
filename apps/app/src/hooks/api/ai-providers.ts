@@ -161,7 +161,16 @@ export const useUpdateAiJobModel = () => {
         throwOnError: true,
       });
     },
+    // The providers and the features change; each provider's model list does
+    // not, so it keeps its 5-minute cache instead of asking every provider again.
     onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: aiProviderQueryKeys.all }),
+      Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: aiProviderQueryKeys.lists(),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: [...aiProviderQueryKeys.details(), "features"],
+        }),
+      ]),
   });
 };

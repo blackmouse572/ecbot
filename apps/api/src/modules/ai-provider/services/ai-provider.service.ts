@@ -14,6 +14,7 @@ import { SystemSettingService } from 'src/modules/system-setting/services/system
 import { UserEntity } from 'src/modules/user/repository/entities/user.entity';
 import {
     AI_PROVIDER_ENV_SLUG,
+    AI_PROVIDER_JOBS,
     AI_PROVIDER_KINDS,
     AI_PROVIDER_NON_CHAT_MODEL,
     AI_PROVIDER_SLUG_MAX_LENGTH,
@@ -226,16 +227,22 @@ export class AiProviderService {
         }
     }
 
-    /** Every provider with its key opened, for the AI service. */
     /**
      * The models each provider offers for a job, for the model picker: the
      * OpenRouter catalog (bare ids), then every other provider whose kind can
      * do the job, from its live list (free). A provider whose list fails is
-     * left out rather than failing the picker.
+     * left out rather than failing the picker. A key that is no job (the
+     * timeouts) has no models.
      */
     async models(
         job: ENUM_SYSTEM_SETTING_KEY
     ): Promise<AiProviderModelGroupListResponseDto> {
+        if (!AI_PROVIDER_JOBS.includes(job)) {
+            return plainToInstance(AiProviderModelGroupListResponseDto, {
+                groups: [],
+            });
+        }
+
         const rows = await this.aiProviderRepository.findAllWithKeys();
         const openRouter = this.envOpenRouterKey()
             ? this.envProvider()
@@ -248,12 +255,15 @@ export class AiProviderService {
 
         const groups = await Promise.all([
             openRouter
-                ? this.systemSettingService.models(job).then(models => ({
-                      slug: openRouter.slug,
-                      name: openRouter.name,
-                      kind: ENUM_AI_PROVIDER_KIND.OPENROUTER,
-                      models: models.map(({ id, name }) => ({ id, name })),
-                  }))
+                ? this.systemSettingService
+                      .models(job)
+                      .then(models => ({
+                          slug: openRouter.slug,
+                          name: openRouter.name,
+                          kind: ENUM_AI_PROVIDER_KIND.OPENROUTER,
+                          models: models.map(({ id, name }) => ({ id, name })),
+                      }))
+                      .catch(() => null)
                 : null,
             ...others.map(row =>
                 this.clientService
@@ -282,6 +292,7 @@ export class AiProviderService {
         );
     }
 
+    /** Every provider with its key opened, for the AI service. */
     async internalList(): Promise<AiProviderInternalResponseDto[]> {
         const rows = await this.aiProviderRepository.findAllWithKeys();
 

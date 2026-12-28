@@ -55,6 +55,7 @@ exports[`route map — public table > matches the path list captured from main b
   "/:workspaceSlug/settings/roles/:id/edit",
   "/:workspaceSlug/settings/roles/create",
   "/:workspaceSlug/settings/server-access",
+  "/:workspaceSlug/settings/server-ai",
   "/:workspaceSlug/settings/workspace/edit",
   "/:workspaceSlug/skills",
   "/:workspaceSlug/skills/:skillId/edit",

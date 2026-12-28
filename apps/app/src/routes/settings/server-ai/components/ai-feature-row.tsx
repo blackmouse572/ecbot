@@ -48,10 +48,14 @@ export const AiFeatureRow: FC<Props> = ({
     }
   };
 
+  // The "using X instead" copy only while the fallback runs; a row that is
+  // off says nothing can do it, whatever the API's reason code.
   const reason =
-    feature?.reason === "NO_OPENROUTER"
-      ? t(`reason.${job === "KNOWLEDGE_SEARCH" ? job : "DECISION_MODEL"}`)
-      : feature?.reason && t(`reason.${feature.reason}`);
+    state === "OFF"
+      ? t("reason.NO_PROVIDER")
+      : state === "FALLBACK" && feature?.reason === "NO_OPENROUTER"
+        ? t(`reason.${job === "KNOWLEDGE_SEARCH" ? job : "DECISION_MODEL"}`)
+        : undefined;
 
   return (
     <li className="flex flex-wrap items-center gap-x-3 gap-y-2 px-6 py-3">

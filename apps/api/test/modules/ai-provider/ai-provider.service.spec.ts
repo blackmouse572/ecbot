@@ -438,6 +438,31 @@ describe('AiProviderService', () => {
 
             expect(groups.map(group => group.slug)).toEqual(['openai']);
         });
+
+        it('keeps the other providers when the OpenRouter catalog fails', async () => {
+            config['ai.openRouterApiKey'] = 'sk-or-env';
+            const { service, settingService } = build();
+            await service.create(
+                { kind: ENUM_AI_PROVIDER_KIND.ANTHROPIC, apiKey: 'sk-ant-1' },
+                admin
+            );
+            settingService.models.mockRejectedValueOnce(new Error('down'));
+            listModels.mockResolvedValueOnce(CLAUDE_MODELS);
+
+            const { groups } = await service.models(JOB.CHAT_MODEL);
+
+            expect(groups.map(group => group.slug)).toEqual(['claude']);
+        });
+
+        it('has no models for a key that is no job', async () => {
+            config['ai.openRouterApiKey'] = 'sk-or-env';
+            const { service, settingService } = build();
+
+            await expect(
+                service.models(JOB.CHAT_MODEL_TIMEOUT_SECONDS)
+            ).resolves.toEqual({ groups: [] });
+            expect(settingService.models).not.toHaveBeenCalled();
+        });
     });
 
     describe('list', () => {
