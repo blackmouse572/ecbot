@@ -80,5 +80,8 @@ export const KNOWLEDGE_CRAWL_TOKENS_PER_PAGE = 7000;
 /** Crawling up to `KNOWLEDGE_URL_MAX_PAGES` pages takes minutes, not seconds. */
 export const RAG_INGEST_URL_HTTP_TIMEOUT_MS = 300 * 1000;
 
-/** The paste card waits on this: one export download, well under a minute. */
-export const KNOWLEDGE_LINK_CHECK_HTTP_TIMEOUT_MS = 30 * 1000;
+/**
+ * The paste card waits on this. The read itself stops at 25 s, but the AI
+ * service sleeps when idle and can take longer than that to wake up.
+ */
+export const KNOWLEDGE_LINK_CHECK_HTTP_TIMEOUT_MS = 90 * 1000;
