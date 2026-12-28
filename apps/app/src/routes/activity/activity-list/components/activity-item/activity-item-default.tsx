@@ -1,14 +1,10 @@
+import { UserHoverCard } from "@/components/common";
 import { getAvatarFallback } from "@/components/utils/avatar-fallback";
 import { useGetSkill } from "@/hooks/api/skills";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { ROUTES } from "@/routes/constants";
 import type { ActivityListResponseDto } from "@repo/client";
-import { LinkButton, Section, SectionRow } from "@repo/ui/common-components";
-import {
-  HoverCard,
-  HoverCardContent,
-  HoverCardTrigger,
-} from "@repo/ui/components";
+import { LinkButton } from "@repo/ui/common-components";
 import { type ParseKeys } from "i18next";
 import type React from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -179,35 +175,44 @@ function ActivityRow({ item, timeOnly }: Props) {
     return bySubject ?? byAction ?? "activities.unknown";
   };
 
+  const memberPath = item.by
+    ? `/${workspaceSlug}/${ROUTES.Settings}/${ROUTES.WorkspaceMember}/${item.by.id}`
+    : undefined;
+  const avatar = (
+    <ActivityItem.ByAvatar
+      // 09b: 32px on a computer, 28px on a phone.
+      className="max-sm:size-7"
+      src={item.by?.avatar}
+      fallback={getAvatarFallback(
+        item.by?.name || item.by?.email || t("activities.bot"),
+      ).toUpperCase()}
+    />
+  );
+
   return (
     <ActivityItem>
-      <ActivityItem.ByAvatar
-        variant="squared"
-        // 09b: 32px on a computer, 28px on a phone.
-        className="max-sm:size-7"
-        src={(item.by as A)?.photo?.url}
-        fallback={getAvatarFallback(
-          item.by?.name ?? t("activities.bot"),
-        ).toUpperCase()}
-      />
+      {item.by && memberPath ? (
+        <UserHoverCard user={item.by}>
+          <Link
+            to={memberPath}
+            tabIndex={-1}
+            aria-hidden
+            className="h-fit shrink-0 rounded-full"
+          >
+            {avatar}
+          </Link>
+        </UserHoverCard>
+      ) : (
+        avatar
+      )}
       <ActivityItem.Body>
         <ActivityItem.Title>
-          {item.by ? (
-            <HoverCard>
-              <HoverCardTrigger asChild>
-                <Link
-                  to={`/${workspaceSlug}/${ROUTES.Settings}/${ROUTES.WorkspaceMember}/${item.by.id}`}
-                >
-                  <ActivityItem.Name user={item.by} />
-                </Link>
-              </HoverCardTrigger>
-              <HoverCardContent>
-                <Section variant="spaced">
-                  <SectionRow title={t("fields.name")} value={item.by.name} />
-                  <SectionRow title={t("fields.email")} value={item.by.email} />
-                </Section>
-              </HoverCardContent>
-            </HoverCard>
+          {item.by && memberPath ? (
+            <UserHoverCard user={item.by}>
+              <Link to={memberPath} className="hover:underline">
+                <ActivityItem.Name user={item.by} />
+              </Link>
+            </UserHoverCard>
           ) : (
             // No member did it: the bot raised a handoff.
             <span className="txt-compact-small-plus text-ui-fg-base">

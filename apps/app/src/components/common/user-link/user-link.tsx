@@ -9,6 +9,7 @@ type UserLinkProps = {
   first_name?: string | null;
   last_name?: string | null;
   email: string;
+  avatar?: string | null;
   type?: "customer" | "user";
 };
 
@@ -23,6 +24,7 @@ export const UserLink = ({
   first_name,
   last_name,
   email,
+  avatar,
   type = "user",
 }: UserLinkProps) => {
   const { workspaceSlug } = useWorkspaceParams();
@@ -39,7 +41,11 @@ export const UserLink = ({
       onClick={(event) => event.stopPropagation()}
       className="flex items-center gap-x-2 w-fit transition-fg hover:text-ui-fg-subtle outline-none focus-visible:shadow-borders-focus rounded-md"
     >
-      <Avatar size="2xsmall" fallback={fallback.toUpperCase()} />
+      <Avatar
+        size="2xsmall"
+        src={avatar ?? undefined}
+        fallback={fallback.toUpperCase()}
+      />
       <Text size="small" leading="compact" weight="regular">
         {name || email}
       </Text>
