@@ -48,6 +48,9 @@ export const knowledgeBaseQueryKeys = {
   itemList: (filters?: Record<string, A>) =>
     ["knowledge-base-items", "list", filters] as const,
   itemDetail: (id: string) => ["knowledge-base-items", "detail", id] as const,
+  // Outside items(): refreshing item lists must not check pasted links again.
+  linkCheck: (workspace: string, knowledgeBaseId: string, url: string) =>
+    ["knowledge-base-link-check", workspace, knowledgeBaseId, url] as const,
 };
 
 // Knowledge Base Queries
@@ -617,7 +620,11 @@ export type { KnowledgeItemLinkCheckResponseDto };
 export function useKnowledgeLinkCheck(knowledgeBaseId: string, url: string) {
   const { workspace } = useWorkspace();
   return useQuery({
-    queryKey: [...knowledgeBaseQueryKeys.items(), "link-check", url],
+    queryKey: knowledgeBaseQueryKeys.linkCheck(
+      workspace?.slug ?? "",
+      knowledgeBaseId,
+      url,
+    ),
     queryFn: async () => {
       const res = await knowledgeItemWorkspaceControllerLinkCheckV1({
         path: { workspace: workspace!.slug, knowledgeBaseId },

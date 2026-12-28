@@ -184,6 +184,10 @@ export const KB_LINK_PROVIDERS = {
 export type KbLinkProvider = keyof typeof KB_LINK_PROVIDERS;
 /** Days between a shared file's automatic updates (the API's weekly run). */
 export const KB_LINK_UPDATE_DAYS = 7;
+/** How long Cập nhật ngay waits for the new copy before it lets go. */
+export const KB_LINK_UPDATE_WAIT_MS = 2 * 60_000;
+/** How often it looks for the new copy meanwhile. */
+export const KB_LINK_UPDATE_POLL_MS = 3_000;
 /** Rows one shared file may have; the API refuses more. */
 export const KB_LINK_MAX_ROWS = 5000;
 /** Wait after typing before a pasted link is checked. */

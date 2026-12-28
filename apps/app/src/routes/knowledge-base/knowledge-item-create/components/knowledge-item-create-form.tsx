@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Input, toast } from "@medusajs/ui";
 import { ChipGroup, Form, type FileType } from "@repo/ui/common-components";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { useEffect, useMemo, useState, type FC } from "react";
+import { useEffect, useMemo, useRef, useState, type FC } from "react";
 import { useForm, useWatch, type Resolver } from "react-hook-form";
 import { useDebounceValue } from "usehooks-ts";
 import { useTranslation } from "react-i18next";
@@ -102,13 +102,21 @@ export const KnowledgeItemCreateForm: FC<KnowledgeItemCreateFormProps> = ({
       linkCheck.isFetching ||
       linkCheck.isError ||
       !!linkCheck.data?.error);
-  const linkTitle = linkCheck.data?.title;
+  const linkTitle = linkProvider ? linkCheck.data?.title : undefined;
+  // The title this form last filled in from a file. It follows the link
+  // (a second file, or back to a web page) until the owner types their own.
+  const autoTitle = useRef("");
   useEffect(() => {
-    // Name the item after the file unless the owner already named it.
-    if (linkTitle && !form.getValues("title")) {
+    const title = form.getValues("title") ?? "";
+    if (title !== "" && title !== autoTitle.current) return;
+    if (linkTitle) {
+      autoTitle.current = linkTitle;
       form.setValue("title", linkTitle, { shouldValidate: true });
+    } else if (!linkProvider && autoTitle.current) {
+      autoTitle.current = "";
+      form.setValue("title", "");
     }
-  }, [linkTitle, form]);
+  }, [linkTitle, linkProvider, form]);
 
   const { mutateAsync } = useCreateKnowledgeItem(knowledgeBaseId);
   const { mutateAsync: processItem } = useProcessKnowledgeItem();

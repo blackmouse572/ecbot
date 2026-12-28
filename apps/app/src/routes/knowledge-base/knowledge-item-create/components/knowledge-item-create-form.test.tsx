@@ -537,6 +537,41 @@ describe("KnowledgeItemCreateForm", () => {
       expect(screen.getByRole("button", { name: "Create" })).toBeDisabled();
     });
 
+    it("names the item after the latest file until the owner types a title", async () => {
+      api.linkCheck = {
+        found: true,
+        provider: "google_sheets",
+        title: "Bảng A",
+      };
+      const { container } = renderUrlForm();
+      const title = () =>
+        (container.querySelector('input[name="title"]') as HTMLInputElement)
+          .value;
+
+      paste(container, SHEET);
+      await waitFor(() => expect(title()).toBe("Bảng A"), { timeout: 2000 });
+
+      api.linkCheck = {
+        found: true,
+        provider: "google_sheets",
+        title: "Bảng B",
+      };
+      paste(container, SHEET.replace("1AbCdEfGhIjK", "1ZyXwVuTsRqP"));
+      await waitFor(() => expect(title()).toBe("Bảng B"), { timeout: 2000 });
+
+      // Back to a web page: the file's name goes with it.
+      paste(container, "https://shop.example.com/menu");
+      await waitFor(() => expect(title()).toBe(""), { timeout: 2000 });
+
+      // A title the owner typed stays.
+      fireEvent.change(container.querySelector('input[name="title"]')!, {
+        target: { value: "Giá sỉ" },
+      });
+      paste(container, SHEET);
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      expect(title()).toBe("Giá sỉ");
+    });
+
     it("leaves an ordinary web page to the website reader", () => {
       const { container } = renderUrlForm();
       paste(container, "https://shop.example.com/menu");
