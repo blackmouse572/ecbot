@@ -1,6 +1,6 @@
 ---
 title: Posts
-description: Write a post once and Ecbot publishes it to Facebook, Instagram, Threads and Telegram, now or later. The bot can also suggest posts for the week.
+description: Plan posts on a calendar, let the AI suggest posts for holidays and your shop's dates, and teach it your messages, brand voice and competitors.
 faq:
   - q: Which channels can Ecbot post to?
     a: Facebook Pages, Instagram business accounts, Threads and Telegram channels. Zalo OA and TikTok are not supported yet.
@@ -12,13 +12,43 @@ faq:
     a: Instagram only takes JPEG photos, so Ecbot converts every photo before it uploads it. A transparent PNG gets a white background.
   - q: How many photos can I upload?
     a: Up to 10 photos in a post, 8 MB each, and 100 photos a day per workspace. Photos you upload but never use in a post are removed after 7 days.
+  - q: What does the content profile change?
+    a: Everything the AI writes for Marketing. Post suggestions, posts you ask it to write, and messages to customers all follow your key messages, brand voice and fixed details.
 ---
 
-**Posts** is in the **Marketing** group of the app's sidebar. Write a post once, pick the Pages and accounts, and Ecbot publishes it to each of them, now or at the time you choose. Each channel can have its own version, written by you or by AI.
+**Posts** is in **Marketing** in the sidebar. Write a post once, pick the Pages and accounts, and Ecbot publishes it to each of them, now or at the time you choose. The page has four tabs: **Calendar** for your posts, and **Messages**, **Brand voice** and **Competitors**, which teach the AI how to write for your shop.
+
+## The calendar
+
+<Screenshot
+  name="marketing-calendar"
+  alt="The Posts calendar with Up next, the week view and Upcoming dates"
+>
+  <Mark id="parts">
+    The calendar, and the three parts of your content profile.
+  </Mark>
+  <Mark id="views">See posts by week, by month, or as a list.</Mark>
+  <Mark id="upnext">The next posts going out.</Mark>
+  <Mark id="rail">
+    Holidays and your shop's dates in the next 30 days, and whether each has a
+    post.
+  </Mark>
+  <Mark id="write">**Write a post** opens the editor.</Mark>
+</Screenshot>
+
+- **Week** and **Month** show scheduled and published posts on their day and time. Drag a post to another time to move it, or click an empty slot to write a post for that time.
+- **List** shows posts in tabs: **Suggested**, **Scheduled**, **Published**, **Drafts** and **Failed**.
+- **Up next** shows the next posts going out, with the channels each goes to.
+
+### Upcoming dates
+
+The panel beside the calendar lists holidays and your shop's own dates in the next 30 days. Each date says whether a post is scheduled, a suggestion is waiting, or there is no post yet. For a date with no post, click **Ask AI to write a post**: the AI writes one and puts it in **Suggested** for you to review.
+
+Click **Add a shop date** to add your own dates, such as the shop's birthday or a launch, and tick **Repeats every year** if it comes back. The Marketing overview reminds you when one is 14 days away with no post.
 
 ## Write a post
 
-1. Open **Marketing › Posts** and click **Write a post**.
+1. Open **Marketing › Posts** and click **Write a post**, or click an empty slot on the calendar.
 2. Write the post and add photos if you want them.
 3. Under **Post to**, pick the Pages and accounts.
 4. Check the preview for each channel. A channel with a problem is flagged, for example Instagram without a photo or Threads over 500 characters. Click **Edit this version** to give that channel its own text, or let AI write a version for each channel.
@@ -35,9 +65,94 @@ Each post in the list shows a result per account. Open it to see **View post** w
 
 ## Suggested posts
 
-Ecbot can write next week's posts for you. Click **Suggestion settings** to turn it on and pick how many posts a week, the days and time, the accounts, where ideas come from (your products, running offers, what customers asked, holidays and sale days) and anything the bot must not mention.
+Ecbot can write next week's posts for you. Click **Suggestion settings** to turn it on.
 
-New suggestions arrive every Monday morning in the **Suggested** tab. Each card says why the bot wrote it, where it goes and when. **Approve and schedule** sets it for its time, **Edit** opens it to change, and **Skip** drops it. Suggestions are text only, so they skip Instagram.
+<Screenshot
+  name="marketing-suggest-settings"
+  alt="The Suggestion settings panel"
+>
+  <Mark id="switch">Turns weekly suggestions on or off.</Mark>
+  <Mark id="when">How many posts a week, the time, and which days.</Mark>
+  <Mark id="ideas">Where the AI takes ideas from.</Mark>
+</Screenshot>
+
+Pick how many posts a week, the time and days, the accounts to post to, where ideas come from (your products and photos in Knowledge, offers running in Marketing, what customers asked most this week, holidays and sale days) and anything the AI must not mention.
+
+New suggestions arrive every Monday morning in the **Suggested** tab, and the calendar shows how many wait for you.
+
+<Screenshot
+  name="marketing-suggestions"
+  alt="Suggested posts, each with the reason the AI wrote it"
+>
+  <Mark id="card">
+    Each suggestion says why the AI wrote it, where it goes, and when.
+  </Mark>
+  <Mark id="approve">**Approve and schedule** sets it for its time.</Mark>
+  <Mark id="settings">
+    **Suggestion settings** for how many posts, when and where.
+  </Mark>
+</Screenshot>
+
+**Edit** opens a suggestion to change, and **Skip** drops it. Suggestions are text only, so they skip Instagram until you add a photo.
+
+## Teach the AI about your shop [#teach-the-ai-about-your-shop]
+
+The **Messages**, **Brand voice** and **Competitors** tabs make up your content profile. Each tab says where it is used: **Post suggestions**, **Write post** and **Messages to customers**. Click the pencil on a card to edit it.
+
+The first time you open one of these tabs, Ecbot offers to **Draft profile**: give it your shop's website or Facebook page and up to 5 competitors' pages. The AI also reads your Knowledge, agent, the last 30 days of customer messages, offers sent and posts published. It takes about a minute, and you get a notification when it's done. Each item shows where it came from: **AI guess**, **You added** or **From your data**. Check the AI guesses first.
+
+### Messages
+
+<Screenshot
+  name="marketing-profile"
+  alt="The Messages tab with key messages and content pillars"
+>
+  <Mark id="used">Where the AI uses this tab.</Mark>
+  <Mark id="messages">
+    1 to 3 things customers should remember about your shop.
+  </Mark>
+  <Mark id="pillars">
+    The topics posts rotate through, with the goal and what was actually posted.
+  </Mark>
+</Screenshot>
+
+- **Key messages**: one thing per line, such as "Free advice for your skin type, in chat". The AI weaves them into posts instead of copying them word for word.
+- **Content pillars**: the topics posts rotate through, such as Tips, Products and offers, and Customer reviews, with a share for each that adds up to 100%. The bars compare the goal with the last 30 days of posts.
+
+### Brand voice
+
+<Screenshot
+  name="marketing-voice"
+  alt="The Brand voice tab with how posts sound, words, and right and wrong voice"
+>
+  <Mark id="how">
+    How the shop addresses customers, how casual it is, its personality, and
+    emoji.
+  </Mark>
+  <Mark id="words">Words to use, and words never to use.</Mark>
+  <Mark id="pair">
+    One sentence in your voice, and one you would never write.
+  </Mark>
+</Screenshot>
+
+Below these, **Sample posts** holds posts you like, so the AI can learn your voice, and **Fixed details** holds your hotline, order link, address and anything never to mention. The AI writes fixed details exactly as typed. Until you set a voice here, posts use your agent's voice.
+
+### Competitors
+
+<Screenshot
+  name="marketing-competitors"
+  alt="The Competitors tab with gaps and a comparison table"
+>
+  <Mark id="gaps">
+    Where your shop does better, and what is worth learning from them.
+  </Mark>
+  <Mark id="compare">
+    What each competitor promises, who they sell to, their price and delivery.
+  </Mark>
+  <Mark id="add">**Add competitor** adds up to 5 shops.</Mark>
+</Screenshot>
+
+The AI uses the gaps to make your posts stand out, for example by stressing free skin advice if competitors don't offer it.
 
 ## Turn on posting for Facebook and Instagram
 
