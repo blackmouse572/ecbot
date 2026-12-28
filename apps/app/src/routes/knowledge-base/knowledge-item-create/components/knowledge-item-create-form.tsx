@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Input, toast } from "@medusajs/ui";
 import { ChipGroup, Form, type FileType } from "@repo/ui/common-components";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { useMemo, useRef, useState, type FC } from "react";
+import { useMemo, useState, type FC } from "react";
 import { useForm, type Resolver } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod/v4";
@@ -15,20 +15,18 @@ import {
   useProcessKnowledgeItem,
 } from "../../../../hooks/api";
 import { FileForm, TextForm, UrlForm } from "./forms";
-import { MediaForm } from "./forms/media-form";
 import { fileTitle } from "./forms/file-title";
 import { KnowledgeItemTypeSelector } from "./knowledge-item-type-selector/index";
 import { KnowledgeItemTypeEnum } from "./knowledge-item-type-selector/knowledge-item-type-selector";
 import {
   createFileSchema,
-  createMediaSchema,
   createTextSchema,
   createUrlSchema,
+  type FileUpload,
   type KnowledgeItemCreateFormValues,
-  type MediaUpload,
 } from "./schema";
 import { runWithLimit } from "./run-with-limit";
-import { KB_MEDIA_UPLOAD_CONCURRENCY } from "../../constants";
+import { KB_IMAGE_MIMES, KB_UPLOAD_CONCURRENCY } from "../../constants";
 import { KnowledgeItemEditTag } from "../../knowledge-item-edit/components/knowledge-item-edit-tags";
 
 interface KnowledgeItemCreateFormProps {
@@ -49,9 +47,8 @@ export const KnowledgeItemCreateForm: FC<KnowledgeItemCreateFormProps> = ({
     parseAsStringLiteral(KnowledgeItemTypeEnum).withDefault("FILE"),
   );
   const [isLoading, setIsLoading] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
-  // Media upload state per picked file, by its id.
-  const [uploads, setUploads] = useState<Record<string, MediaUpload>>({});
+  // Upload state per picked file, by its id.
+  const [uploads, setUploads] = useState<Record<string, FileUpload>>({});
 
   // Dynamic schema based on type
   const schema = useMemo(() => {
@@ -62,14 +59,11 @@ export const KnowledgeItemCreateForm: FC<KnowledgeItemCreateFormProps> = ({
         return createUrlSchema();
       case "TEXT":
         return createTextSchema();
-      case "MEDIA":
-        return createMediaSchema();
       default:
-        return z.object({ type: z.enum(["FILE", "URL", "TEXT", "MEDIA"]) });
+        return z.object({ type: z.enum(["FILE", "URL", "TEXT"]) });
     }
   }, [selectedType]);
 
-  const keepTitleSelection = useRef(false);
   const form = useForm<KnowledgeItemCreateFormValues>({
     // The schema swaps with the selected type, so it can't be tied to the
     // form's static shape — this is the one place that gap is bridged.
@@ -83,11 +77,7 @@ export const KnowledgeItemCreateForm: FC<KnowledgeItemCreateFormProps> = ({
     },
   });
 
-  const { mutateAsync } = useCreateKnowledgeItem(knowledgeBaseId, {
-    onUploadProgress: (progress) => {
-      setUploadProgress(progress);
-    },
-  });
+  const { mutateAsync } = useCreateKnowledgeItem(knowledgeBaseId);
   const { mutateAsync: processItem } = useProcessKnowledgeItem();
   const { mutateAsync: linkAgents } = useLinkKnowledgeItemToChatbots();
 
@@ -105,29 +95,31 @@ export const KnowledgeItemCreateForm: FC<KnowledgeItemCreateFormProps> = ({
     return linkFailed;
   };
 
-  // Each media file becomes its own item named after it; a few upload at
-  // once, and one failing upload does not stop the rest. Rows show each
-  // file's progress; a failed file can be retried on its own.
-  const uploadMedia = async (
+  // Each file becomes its own item named after it: an image a MEDIA item, a
+  // document a FILE. A few upload at once, and one failing upload does not
+  // stop the rest. Rows show each file's progress; a failed file can be
+  // retried on its own.
+  const uploadFiles = async (
     data: KnowledgeItemCreateFormValues,
     targets: FileType[],
   ) => {
     let linkFailed = 0;
     let processFailed = 0;
-    const setUpload = (id: string, upload: MediaUpload) =>
+    const setUpload = (id: string, upload: FileUpload) =>
       setUploads((current) => ({ ...current, [id]: upload }));
     const { failed } = await runWithLimit(
       targets,
-      KB_MEDIA_UPLOAD_CONCURRENCY,
+      KB_UPLOAD_CONCURRENCY,
       async ({ id, file }) => {
         let progress = 0;
         setUpload(id, { status: "uploading", progress });
         let created;
         try {
           created = await mutateAsync({
-            type: "MEDIA",
+            type: KB_IMAGE_MIMES.includes(file.type) ? "MEDIA" : "FILE",
             title: fileTitle(file.name),
             tags: data.tags,
+            sendable: !!data.sendable,
             file,
             onUploadProgress: (value) => {
               progress = value;
@@ -146,7 +138,7 @@ export const KnowledgeItemCreateForm: FC<KnowledgeItemCreateFormProps> = ({
         try {
           linkFailed += await linkAndProcess(createdId);
         } catch (processError) {
-          console.error("Error auto-processing media item:", processError);
+          console.error("Error auto-processing knowledge item:", processError);
           processFailed += 1;
         }
       },
@@ -163,7 +155,7 @@ export const KnowledgeItemCreateForm: FC<KnowledgeItemCreateFormProps> = ({
   };
 
   // Uploads the files not uploaded yet; closes once every file is in.
-  const createMedia = async (
+  const createFiles = async (
     data: KnowledgeItemCreateFormValues,
     only?: FileType,
   ) => {
@@ -171,7 +163,7 @@ export const KnowledgeItemCreateForm: FC<KnowledgeItemCreateFormProps> = ({
     const targets = only
       ? [only]
       : files.filter(({ id }) => uploads[id]?.status !== "done");
-    const failed = await uploadMedia(data, targets);
+    const failed = await uploadFiles(data, targets);
     if (failed === 0 && !only) {
       toast.success(
         t("knowledge_item.media.create_success", { count: files.length }),
@@ -182,20 +174,20 @@ export const KnowledgeItemCreateForm: FC<KnowledgeItemCreateFormProps> = ({
     }
   };
 
-  const retryMedia = async (file: FileType) => {
+  const retryFile = async (file: FileType) => {
     setIsLoading(true);
     try {
-      await createMedia(form.getValues(), file);
+      await createFiles(form.getValues(), file);
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleSubmit = form.handleSubmit(async (data) => {
-    if (selectedType === "MEDIA") {
+    if (selectedType === "FILE") {
       setIsLoading(true);
       try {
-        await createMedia(data);
+        await createFiles(data);
       } finally {
         setIsLoading(false);
       }
@@ -203,17 +195,7 @@ export const KnowledgeItemCreateForm: FC<KnowledgeItemCreateFormProps> = ({
     }
     try {
       setIsLoading(true);
-      setUploadProgress(0);
-
-      // Extract file from data for FILE type
-      const fileData = selectedType === "FILE" ? data.file : undefined;
-      const formData = {
-        ...data,
-        type: selectedType,
-        ...(fileData && { file: fileData.file }), // Extract actual File object
-      };
-
-      const created = await mutateAsync(formData);
+      const created = await mutateAsync({ ...data, type: selectedType });
 
       // Item exists now — report success and leave the form regardless of
       // what happens next, so a processing hiccup can't look like a failed
@@ -255,7 +237,6 @@ export const KnowledgeItemCreateForm: FC<KnowledgeItemCreateFormProps> = ({
       );
     } finally {
       setIsLoading(false);
-      setUploadProgress(0);
     }
   });
 
@@ -314,7 +295,7 @@ export const KnowledgeItemCreateForm: FC<KnowledgeItemCreateFormProps> = ({
               {selectedType && (
                 <div className="border-t pt-6 space-y-4">
                   {/* Title */}
-                  {selectedType !== "MEDIA" && (
+                  {selectedType !== "FILE" && (
                     <Form.Field
                       control={form.control}
                       name="title"
@@ -324,25 +305,6 @@ export const KnowledgeItemCreateForm: FC<KnowledgeItemCreateFormProps> = ({
                           <Form.Control>
                             <Input
                               {...field}
-                              onFocus={(e) => {
-                                // A title filled in from the file name is a
-                                // suggestion: select it so typing replaces it.
-                                const file = form.getValues("file");
-                                if (
-                                  file &&
-                                  field.value === fileTitle(file.file.name)
-                                ) {
-                                  e.currentTarget.select();
-                                  keepTitleSelection.current = true;
-                                }
-                              }}
-                              onMouseUp={(e) => {
-                                // The click that focused the field would
-                                // otherwise drop the caret and undo the select.
-                                if (keepTitleSelection.current)
-                                  e.preventDefault();
-                                keepTitleSelection.current = false;
-                              }}
                               placeholder={t(
                                 "knowledge_item.title_placeholder",
                               )}
@@ -399,18 +361,11 @@ export const KnowledgeItemCreateForm: FC<KnowledgeItemCreateFormProps> = ({
                     <FileForm
                       form={form}
                       isLoading={isLoading}
-                      uploadProgress={uploadProgress}
+                      uploads={uploads}
+                      onRetry={retryFile}
                     />
                   )}
                   {selectedType === "URL" && <UrlForm form={form} />}
-                  {selectedType === "MEDIA" && (
-                    <MediaForm
-                      form={form}
-                      isLoading={isLoading}
-                      uploads={uploads}
-                      onRetry={retryMedia}
-                    />
-                  )}
                   {selectedType === "TEXT" && <TextForm form={form} />}
                 </div>
               )}

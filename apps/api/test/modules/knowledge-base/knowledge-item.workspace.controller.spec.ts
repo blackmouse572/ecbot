@@ -196,6 +196,62 @@ describe('KnowledgeItemWorkspaceController.create (MEDIA)', () => {
         });
     });
 
+    it('lets the agent send a File when the owner asks', async () => {
+        await controller.create(
+            user,
+            workspace,
+            'kb-1',
+            {
+                type: ENUM_KNOWLEDGE_BASE_ITEM_TYPE.FILE,
+                title: 'Thực đơn',
+                sendable: true,
+            } as any,
+            file('application/pdf')
+        );
+
+        expect(
+            knowledgeItemService.create.mock.calls[0][0].metadata
+        ).toMatchObject({ sendable: true });
+    });
+
+    it('keeps an image the owner does not want sent', async () => {
+        await controller.create(
+            user,
+            workspace,
+            'kb-1',
+            {
+                type: ENUM_KNOWLEDGE_BASE_ITEM_TYPE.MEDIA,
+                title: 'Bảng giá',
+                sendable: false,
+            } as any,
+            file('image/png')
+        );
+
+        expect(
+            knowledgeItemService.create.mock.calls[0][0].metadata
+        ).toMatchObject({ sendable: false });
+    });
+
+    it('refuses sending for an item that is not an upload', async () => {
+        const result = controller.create(
+            user,
+            workspace,
+            'kb-1',
+            {
+                type: ENUM_KNOWLEDGE_BASE_ITEM_TYPE.TEXT,
+                title: 'Ghi chú',
+                content: 'Mở cửa 9h',
+                sendable: true,
+            } as any,
+            undefined
+        );
+
+        await expect(result).rejects.toMatchObject({
+            response: { message: 'knowledgeItem.error.sendFileOnly' },
+        });
+        expect(knowledgeItemService.create).not.toHaveBeenCalled();
+    });
+
     it('ignores a file sent with a TEXT or URL item', async () => {
         await create(ENUM_KNOWLEDGE_BASE_ITEM_TYPE.TEXT, file('image/png'));
 

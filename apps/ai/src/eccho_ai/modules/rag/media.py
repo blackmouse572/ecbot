@@ -1,15 +1,19 @@
-"""Media items: images and PDFs a business uploads for its agent to send.
+"""Media items: images and documents a business uploads for its agent to send.
 
 Each item is one row in `rag.rag_media`, embedded from its title and a short
 description, and searched on its own: media never takes one of the knowledge
 chunks' places in retrieval. The description is the owner's when they wrote
-one, otherwise the vision model's (images) or the start of the text (PDFs).
+one, otherwise the vision model's (images) or the start of the text
+(documents). An image the owner does not want sent is only read: its
+description goes to the knowledge chunks and it gets no media row.
 """
 from __future__ import annotations
 
 import asyncio
 import base64
+import tempfile
 from collections.abc import Awaitable, Callable
+from pathlib import Path
 
 import pymupdf
 from langchain_core.messages import HumanMessage
@@ -23,8 +27,10 @@ from eccho_ai.llm.retrievers.embeddings import (
     aembed_documents_with_usage,
     get_embeddings_client,
 )
+from eccho_ai.llm.retrievers.text_processing import load_document
 from eccho_ai.llm.retrievers.vector_store import PgVectorStore
 from eccho_ai.llm.usage import TokenUsage, add_usage, usage_from_metadata
+from eccho_ai.modules.rag.constants import MEDIA_DOC_TYPES
 from eccho_ai.modules.rag.models import RAGIngestResponse
 from eccho_ai.modules.rag.services import RAGIngestService
 
@@ -160,6 +166,14 @@ async def read_pdf(content: bytes) -> tuple[str, TokenUsage | None]:
     return "\n\n".join(part for part in parts if part), usage
 
 
+def read_document(content: bytes, mime_type: str) -> str:
+    """The text of a DOCX, text, Markdown or HTML file, read like a File item."""
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / f"file{MEDIA_DOC_TYPES[mime_type]}"
+        path.write_bytes(content)
+        return load_document(path, source_filename=path.name, mime_type=mime_type).page_content
+
+
 class MediaIngestService:
     def __init__(
         self,
@@ -171,8 +185,8 @@ class MediaIngestService:
         self.embedding_model = AppVars.RAG_EMBEDDING_MODEL
         self.store = store or PgVectorStore(embedding_dimension=self.embedding_dimension)
         self._embed = embed or (lambda texts: aembed_documents_with_usage(get_embeddings_client(), texts))
-        # A PDF's whole text is also chunked like a text item, so the agent can
-        # answer from a 30-page menu whose description holds only its start.
+        # A document's whole text is also chunked like a text item, so the agent
+        # can answer from a 30-page menu whose description holds only its start.
         self._ingest_text = ingest_text or RAGIngestService(store=self.store).ingest_text
 
     async def ingest(
@@ -185,46 +199,60 @@ class MediaIngestService:
         title: str,
         url: str,
         description: str | None,
+        sendable: bool = True,
     ) -> MediaIngestResponse:
         mime_type = (mime_type or "").lower()
-        if mime_type not in MEDIA_IMAGE_TYPES and mime_type != MEDIA_PDF_TYPE:
+        if mime_type not in MEDIA_IMAGE_TYPES and mime_type not in MEDIA_DOC_TYPES:
             raise ValueError(f"Unsupported media type: {mime_type}")
 
         vision_usage: TokenUsage | None = None
-        pdf_text = ""
+        doc_text = ""
         if mime_type == MEDIA_PDF_TYPE:
-            pdf_text, vision_usage = await read_pdf(content)
+            doc_text, vision_usage = await read_pdf(content)
+        elif mime_type in MEDIA_DOC_TYPES:
+            doc_text = await asyncio.to_thread(read_document, content, mime_type)
         if not (description and description.strip()):
-            if mime_type == MEDIA_PDF_TYPE:
-                description = pdf_text
+            if mime_type in MEDIA_DOC_TYPES:
+                description = doc_text
             else:
                 description, vision_usage = await describe_media_image(content, mime_type, title)
         description = (description or "").strip()[:MEDIA_DESCRIPTION_MAX_CHARS]
 
         text = f"{title}\n{description}" if description else title
-        embeddings, embed_usage = await self._embed([text])
-        if len(embeddings) != 1 or len(embeddings[0]) != self.embedding_dimension:
-            raise ValueError("Embedding dimension mismatch for media item")
+        usage: TokenUsage | None = None
+        embedding: list[float] | None = None
+        if sendable:
+            embeddings, usage = await self._embed([text])
+            if len(embeddings) != 1 or len(embeddings[0]) != self.embedding_dimension:
+                raise ValueError("Embedding dimension mismatch for media item")
+            embedding = embeddings[0]
 
-        usage = embed_usage
         # Chunk first: if it fails, the item is marked failed and must leave
-        # no media row behind for retrieval to find.
+        # no media row behind for retrieval to find. A document's whole text
+        # is chunked; an image only when it is read and not sent.
+        chunk_text = doc_text or ("" if sendable else text)
         chunk_count = 0
-        if pdf_text:
+        if chunk_text:
             chunked = await self._ingest_text(
-                knowledge_item_id=knowledge_item_id, text=pdf_text, title=title, chatbot_ids=chatbot_ids,
+                knowledge_item_id=knowledge_item_id, text=chunk_text, title=title, chatbot_ids=chatbot_ids,
             )
             usage = _add(usage, chunked.usage)
             chunk_count = chunked.chunk_count
-        await self.store.upsert_media(
-            knowledge_item_id=knowledge_item_id,
-            chatbot_ids=chatbot_ids,
-            title=title,
-            description=description,
-            url=url,
-            mime_type=mime_type,
-            embedding=embeddings[0],
-        )
+        else:
+            # Text chunked when the item was last read but not sent.
+            await self.store.delete_by_knowledge_item(knowledge_item_id)
+        if embedding is None:
+            await self.store.delete_media_by_knowledge_item(knowledge_item_id)
+        else:
+            await self.store.upsert_media(
+                knowledge_item_id=knowledge_item_id,
+                chatbot_ids=chatbot_ids,
+                title=title,
+                description=description,
+                url=url,
+                mime_type=mime_type,
+                embedding=embedding,
+            )
         return MediaIngestResponse(
             description=description,
             embedding_model=self.embedding_model,

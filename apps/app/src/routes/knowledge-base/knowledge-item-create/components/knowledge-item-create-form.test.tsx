@@ -222,25 +222,6 @@ describe("KnowledgeItemCreateForm", () => {
       </NuqsTestingAdapter>,
     );
 
-  it("selects the whole auto-filled title so typing replaces it", async () => {
-    const { container } = renderFileForm();
-    fireEvent.change(container.querySelector('input[type="file"]')!, {
-      target: {
-        files: [
-          new File(["q"], "kunmart-faq.pdf", { type: "application/pdf" }),
-        ],
-      },
-    });
-    const title = container.querySelector<HTMLInputElement>(
-      'input[name="title"]',
-    )!;
-    await waitFor(() => expect(title.value).toBe("kunmart-faq"));
-
-    fireEvent.focus(title);
-
-    expect([title.selectionStart, title.selectionEnd]).toEqual([0, 11]);
-  });
-
   // #167: a new FILE item must start processing like URL and TEXT do,
   // not wait in Draft for the "Process" action.
   it("starts processing a new FILE item right away, once", async () => {
@@ -252,20 +233,77 @@ describe("KnowledgeItemCreateForm", () => {
         ],
       },
     });
-    await waitFor(() =>
-      expect(
-        container.querySelector<HTMLInputElement>('input[name="title"]')!.value,
-      ).toBe("kunmart-faq"),
-    );
     fireEvent.submit(container.querySelector("form")!);
 
-    await waitFor(() => expect(api.created).toHaveLength(1));
-    expect(api.created[0]).toMatchObject({ type: "FILE" });
     await waitFor(() =>
       expect(api.processed).toEqual([
         { knowledgeBaseId: "kb-1", id: "item-1" },
       ]),
     );
+    expect(api.created).toEqual([
+      expect.objectContaining({
+        type: "FILE",
+        title: "kunmart-faq",
+        sendable: false,
+      }),
+    ]);
+  });
+
+  // One Tệp card for documents and images, with one switch for sending.
+  describe("send to customers", () => {
+    const pick = (container: HTMLElement, files: File[]) =>
+      fireEvent.change(container.querySelector('input[type="file"]')!, {
+        target: { files },
+      });
+    const pdf = new File(["q"], "thuc-don.pdf", { type: "application/pdf" });
+    const png = new File(["x"], "ao-thun.png", { type: "image/png" });
+    const toggle = () =>
+      screen.findByRole("switch", { name: "Send to customers" });
+
+    beforeEach(() => {
+      URL.createObjectURL = vi.fn(() => "blob:preview");
+    });
+
+    it("starts on for photos and off for documents", async () => {
+      const photos = renderFileForm();
+      pick(photos.container, [png]);
+      expect(await toggle()).toBeChecked();
+      photos.unmount();
+
+      const documents = renderFileForm();
+      pick(documents.container, [png, pdf]);
+      expect(await toggle()).not.toBeChecked();
+    });
+
+    it("sends the owner's choice with every file", async () => {
+      const { container } = renderFileForm();
+      pick(container, [pdf, png]);
+      fireEvent.click(await toggle());
+      fireEvent.submit(container.querySelector("form")!);
+
+      await waitFor(() => expect(api.processed).toHaveLength(2));
+      expect(api.created).toEqual([
+        expect.objectContaining({
+          type: "FILE",
+          title: "thuc-don",
+          sendable: true,
+        }),
+        expect.objectContaining({
+          type: "MEDIA",
+          title: "ao-thun",
+          sendable: true,
+        }),
+      ]);
+    });
+
+    it("keeps the owner's choice when more files are picked", async () => {
+      const { container } = renderFileForm();
+      pick(container, [png]);
+      fireEvent.click(await toggle());
+      pick(container, [png]);
+
+      expect(await toggle()).not.toBeChecked();
+    });
   });
 
   it("gives the tag picker a placeholder", () => {
@@ -275,9 +313,9 @@ describe("KnowledgeItemCreateForm", () => {
     ).toBeInTheDocument();
   });
 
-  // Media: many images at once, each becoming its own item named
-  // after its file, linked and processed like any other item.
-  describe("media", () => {
+  // Many files at once, each becoming its own item named after its file,
+  // linked and processed like any other item.
+  describe("many files", () => {
     const pick = (container: HTMLElement, files: File[]) =>
       fireEvent.change(container.querySelector('input[type="file"]')!, {
         target: { files },
@@ -291,7 +329,7 @@ describe("KnowledgeItemCreateForm", () => {
 
     it("creates one MEDIA item per file, named after the file", async () => {
       const { container } = render(
-        <NuqsTestingAdapter searchParams="?t=MEDIA">
+        <NuqsTestingAdapter searchParams="?t=FILE">
           <KnowledgeItemCreateForm
             workspaceSlug="ws"
             knowledgeBaseId="kb-1"
@@ -315,7 +353,7 @@ describe("KnowledgeItemCreateForm", () => {
 
     it("lists each picked file with its type icon and size", () => {
       const { container } = render(
-        <NuqsTestingAdapter searchParams="?t=MEDIA">
+        <NuqsTestingAdapter searchParams="?t=FILE">
           <KnowledgeItemCreateForm workspaceSlug="ws" knowledgeBaseId="kb-1" />
         </NuqsTestingAdapter>,
       );
@@ -331,35 +369,36 @@ describe("KnowledgeItemCreateForm", () => {
       ).not.toBeNull();
     });
 
-    it("says media is processed by vision AI and what it costs", () => {
+    it("says images are read by vision AI and what it costs", () => {
       render(
-        <NuqsTestingAdapter searchParams="?t=MEDIA">
+        <NuqsTestingAdapter searchParams="?t=FILE">
           <KnowledgeItemCreateForm workspaceSlug="ws" knowledgeBaseId="kb-1" />
         </NuqsTestingAdapter>,
       );
       expect(
-        screen.getByText(/vision AI.*2,000 tokens per image\.$/),
+        screen.getByText(/vision AI.*2,000 tokens each\.$/),
       ).toBeInTheDocument();
     });
 
-    it.each([
-      ["a PDF", new File(["%PDF"], "menu.pdf", { type: "application/pdf" })],
-      ["a text file", new File(["x"], "notes.txt", { type: "text/plain" })],
-    ])("refuses %s, taking images only", async (_, file) => {
+    it("refuses a file that is neither a document nor an image", async () => {
       const { container } = render(
-        <NuqsTestingAdapter searchParams="?t=MEDIA">
+        <NuqsTestingAdapter searchParams="?t=FILE">
           <KnowledgeItemCreateForm workspaceSlug="ws" knowledgeBaseId="kb-1" />
         </NuqsTestingAdapter>,
       );
-      expect(
-        container.querySelector('input[type="file"]')!.getAttribute("accept"),
-      ).not.toContain("pdf");
+      const accept = container
+        .querySelector('input[type="file"]')!
+        .getAttribute("accept");
+      expect(accept).toContain("pdf");
+      expect(accept).toContain("image/png");
 
-      pick(container, [file]);
+      pick(container, [
+        new File(["x"], "data.zip", { type: "application/zip" }),
+      ]);
       fireEvent.submit(container.querySelector("form")!);
 
       await waitFor(() =>
-        expect(screen.getByText(/JPG, PNG, WEBP/)).toBeInTheDocument(),
+        expect(screen.getByText(/PDF, DOCX, TXT/)).toBeInTheDocument(),
       );
       expect(api.created).toHaveLength(0);
     });
@@ -368,7 +407,7 @@ describe("KnowledgeItemCreateForm", () => {
       let calls = 0;
       api.createError = null;
       const { container } = render(
-        <NuqsTestingAdapter searchParams="?t=MEDIA">
+        <NuqsTestingAdapter searchParams="?t=FILE">
           <KnowledgeItemCreateForm workspaceSlug="ws" knowledgeBaseId="kb-1" />
         </NuqsTestingAdapter>,
       );

@@ -3,7 +3,7 @@ title: Knowledge base
 description: Add files, web pages and notes to the knowledge base so your agent answers from your own prices, policies and product details.
 faq:
   - q: Which file types can I upload?
-    a: File items take PDF, Word (DOCX), plain text, HTML and Markdown, up to 5 MB. Media items take JPG, PNG and WEBP images up to 5 MB, up to 50 files at a time. For a web page, add its public URL. For short facts, add a text note.
+    a: File items take PDF, Word (DOCX), plain text, HTML, Markdown and JPG, PNG or WEBP images, up to 5 MB each and 50 files at a time. For a web page, add its public URL. For short facts, add a text note.
   - q: Why does my item still say Draft?
     a: An item is only used after it is processed. Open the item's menu and choose Process, then wait until the status shows Completed.
   - q: Do customers see my file names?
@@ -35,26 +35,25 @@ Choose what kind of item to add:
 
 <Screenshot
   name="knowledge-base-create"
-  alt="The create item form with the Media type selected"
+  alt="The create item form with the File type selected"
 >
   <Mark id="type">
-    Pick the item type: **File**, **URL**, **Text** or **Media**. **Media** is
-    selected here.
+    Pick the item type: **File**, **URL** or **Text**. **File** is selected
+    here.
   </Mark>
   <Mark id="formats">
-    **Media** takes JPG, PNG and WEBP images up to 5 MB, up to 50 files at a
-    time.
+    **File** takes documents and JPG, PNG or WEBP images, up to 5 MB each and 50
+    files at a time.
   </Mark>
 </Screenshot>
 
-| Type      | Use it for                                                                                | Limits                                                          |
-| --------- | ----------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| **File**  | Documents your agent answers from and never sends: price lists, policies, product sheets. | PDF, DOCX, TXT, HTML or MD, up to 5 MB.                         |
-| **URL**   | A public web page your agent reads, and the pages it links to on the same site.           | Up to 50 pages per item. The page must open without signing in. |
-| **Text**  | A short note you type.                                                                    | Text only.                                                      |
-| **Media** | Images your agent sends to customers: product photos, banners, a menu photo.              | JPG, PNG or WEBP up to 5 MB, up to 50 files at a time.          |
+| Type     | Use it for                                                                                                   | Limits                                                                                   |
+| -------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| **File** | Documents and photos: price lists, policies, menus, product photos. Your agent reads them and can send them. | PDF, DOCX, TXT, HTML, MD, or JPG, PNG, WEBP images; up to 5 MB each, 50 files at a time. |
+| **URL**  | A public web page your agent reads, and the pages it links to on the same site.                              | Up to 50 pages per item. The page must open without signing in.                          |
+| **Text** | A short note you type.                                                                                       | Text only.                                                                               |
 
-Media items are made for sending: each uploaded file becomes its own item, named after the file, and your agent sends it as its own message when a customer asks to see it, as a photo. A PDF can be added as a File item for your agent to read, but it is not sent to customers: send a photo of your menu or brochure instead. Processing a Media item uses vision AI: about 2,000 tokens per image. That counts toward your plan's AI quota, see [Usage](/docs/agents/usage).
+Each uploaded file becomes its own item, named after the file. Turn on **Send to customers** to let your agent send the files when a customer asks for them, as their own message: a menu, a price list, a product photo. It starts on when you pick only photos and off when you pick documents, and you can change it later on the item's page. Your agent reads the files either way. A channel that can't receive the file type gets a link to it instead. Photos are read with vision AI: about 2,000 tokens per image. That counts toward your plan's AI quota, see [Usage](/docs/agents/usage).
 
 A URL must be publicly reachable; pages behind a login or on your own computer cannot be read. Use **Folders** and **Tags** to keep a large knowledge base in order.
 

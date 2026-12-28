@@ -28,6 +28,7 @@ export type UserMetaResponseDto = {
     name: string;
     username: string;
     email: string;
+    avatar?: string;
 };
 
 export type AwsS3ResponseDto = {
@@ -6356,6 +6357,10 @@ export type KnowledgeItemCreateRequestDto = {
     metadata?: {
         [key: string]: unknown;
     };
+    /**
+     * For a FILE or MEDIA item: whether the agent may send it to customers (a menu, a price list, a product photo). A FILE is not sent unless true; a MEDIA image is sent unless false. A channel that cannot take the file gets its link.
+     */
+    sendable?: boolean;
 };
 
 export type KnowledgeItemUpdateRequestDto = {
@@ -6381,6 +6386,10 @@ export type KnowledgeItemUpdateRequestDto = {
     metadata?: {
         [key: string]: unknown;
     };
+    /**
+     * For a FILE or MEDIA item: whether the agent may send it to customers. Changing it processes the item again.
+     */
+    sendable?: boolean;
 };
 
 export type KnowledgeItemBatchTagRequestDto = {
@@ -9966,6 +9975,10 @@ export type KnowledgeItemClientCreateRequestDto = {
     metadata?: {
         [key: string]: unknown;
     };
+    /**
+     * For a FILE or MEDIA item: whether the agent may send it to customers (a menu, a price list, a product photo). A FILE is not sent unless true; a MEDIA image is sent unless false. A channel that cannot take the file gets its link.
+     */
+    sendable?: boolean;
     /**
      * For FILE or MEDIA: the `fileKey` from POST upload-url, after the file was PUT to its `uploadUrl`.
      */

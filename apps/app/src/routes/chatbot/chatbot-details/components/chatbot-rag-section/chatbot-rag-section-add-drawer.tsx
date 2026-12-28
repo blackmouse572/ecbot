@@ -31,9 +31,11 @@ import type {
 } from "@repo/client";
 import {
   KB_BATCH_FILTER_MAX,
+  KB_FILTER_TYPES,
   KB_STATUS_CONFIG,
   KB_TYPE_CONFIG,
 } from "../../../../knowledge-base/constants";
+import { kbTypeFilter } from "../../../../knowledge-base/utils/kb-type-filter";
 import { KnowledgeItemStatusCell } from "../../../../knowledge-base/knowledge-base-list/components/knowledge-base-list-table/knowledge-item-status-cell";
 import { KnowledgeItemTagListCell } from "../../../../knowledge-base/knowledge-base-list/components/knowledge-base-list-table/knowledge-item-tag-list-cell";
 import { KnowledgeItemTitleCell } from "../../../../knowledge-base/knowledge-base-list/components/knowledge-base-list-table/knowledge-item-title-cell";
@@ -88,7 +90,15 @@ export function ChatbotRAGSectionAddDrawer({
   const asList = (value: unknown) =>
     Array.isArray(value) && value.length ? value.join(",") : undefined;
   const tagsParam = asList(filtering.tags);
-  const typeParam = asList(filtering.type);
+  // Images are saved as MEDIA but filtered as files.
+  const types = useMemo(
+    () =>
+      Array.isArray(filtering.type)
+        ? kbTypeFilter(filtering.type as string[])
+        : undefined,
+    [filtering.type],
+  );
+  const typeParam = asList(types);
   const statusParam = asList(filtering.status);
   const filters = useMemo(
     () => ({
@@ -104,11 +114,11 @@ export function ChatbotRAGSectionAddDrawer({
   const filterBody = useMemo(
     (): KnowledgeItemFilterRequestDto => ({
       search: search || undefined,
-      type: filtering.type as KnowledgeItemFilterRequestDto["type"],
+      type: types as KnowledgeItemFilterRequestDto["type"],
       status: filtering.status as KnowledgeItemFilterRequestDto["status"],
       tags: filtering.tags as string[] | undefined,
     }),
-    [search, filtering],
+    [search, filtering.status, filtering.tags, types],
   );
 
   const { items, count, isLoading } = useKnowledgeItems(
@@ -182,8 +192,8 @@ export function ChatbotRAGSectionAddDrawer({
       filterHelper.accessor("type", {
         label: t("fields.type"),
         type: "multiselect",
-        options: Object.entries(KB_TYPE_CONFIG).map(([value, { label }]) => ({
-          label,
+        options: KB_FILTER_TYPES.map((value) => ({
+          label: KB_TYPE_CONFIG[value].label,
           value,
         })),
       }),

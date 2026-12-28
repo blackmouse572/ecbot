@@ -464,6 +464,49 @@ describe('KnowledgeItemClientController', () => {
                 expect(mockUploadService.discardUpload).not.toHaveBeenCalled();
             });
 
+            it('lets the agent send a PDF file item when asked', async () => {
+                mockKnowledgeBaseService.findOne.mockResolvedValue({
+                    id: 'kb-1',
+                });
+                mockUploadService.download.mockResolvedValue({
+                    mimetype: 'application/pdf',
+                });
+                mockUploadService.store.mockResolvedValue({
+                    attachment: { mime: 'application/pdf' },
+                    metadata: { fileName: 'menu.pdf' },
+                });
+                mockKnowledgeItemService.create.mockResolvedValue(item);
+
+                await controller.create(workspace, credential, 'kb-1', {
+                    type: 'FILE',
+                    title: 'Menu',
+                    fileUrl: 'https://shop.test/menu.pdf',
+                    sendable: true,
+                } as any);
+
+                expect(
+                    mockKnowledgeItemService.create.mock.calls[0][0].metadata
+                ).toEqual({ fileName: 'menu.pdf', sendable: true });
+            });
+
+            it('refuses sending for an item that is not an upload', async () => {
+                mockKnowledgeBaseService.findOne.mockResolvedValue({
+                    id: 'kb-1',
+                });
+
+                await expect(
+                    controller.create(workspace, credential, 'kb-1', {
+                        type: 'TEXT',
+                        title: 'Notes',
+                        content: 'Open 9am',
+                        sendable: true,
+                    } as any)
+                ).rejects.toMatchObject({
+                    response: { message: 'knowledgeItem.error.sendFileOnly' },
+                });
+                expect(mockKnowledgeItemService.create).not.toHaveBeenCalled();
+            });
+
             it('404s a knowledge base outside the credential workspace', async () => {
                 mockKnowledgeBaseService.findOne.mockResolvedValue(null);
 

@@ -35,6 +35,10 @@ vi.mock("@repo/auth", () => ({
 vi.mock("@/components/changelog", () => ({
   ChangelogMoment: () => <div data-testid="changelog" />,
 }));
+vi.mock("@/components/token-credit", () => ({
+  usePendingTokenCredit: () => ({ credit: undefined, close: vi.fn() }),
+  TokenCreditDialog: () => null,
+}));
 vi.mock("@medusajs/ui", async (original) => ({
   ...(await original<typeof import("@medusajs/ui")>()),
   toast: { info: vi.fn() },

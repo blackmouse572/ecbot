@@ -16,6 +16,8 @@ type NotificationRowProps = {
   // Menu items under the row (Accept and Decline on an invitation). They sit
   // beside the row's own item, never inside it, so each stays one menuitem.
   actions?: ReactNode;
+  /** Opens something in place (a dialog) instead of following actionUrl. */
+  opensInPlace?: boolean;
 };
 
 export const NotificationRow: FC<NotificationRowProps> = ({
@@ -23,9 +25,10 @@ export const NotificationRow: FC<NotificationRowProps> = ({
   isNew,
   onClick,
   actions,
+  opensInPlace = false,
 }) => {
   const { i18n } = useTranslation();
-  const actionUrl = notification.metadata?.actionUrl;
+  const actionUrl = opensInPlace ? undefined : notification.metadata?.actionUrl;
 
   const content = (
     <div

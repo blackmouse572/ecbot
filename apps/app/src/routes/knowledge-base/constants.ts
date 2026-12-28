@@ -3,7 +3,6 @@ import {
   IconFileText,
   IconLink,
   IconTextPlus,
-  IconPhoto,
   IconClock,
   IconCheck,
   IconAlertCircle,
@@ -49,12 +48,16 @@ export const KB_TYPE_CONFIG: Record<
     color: "purple",
     icon: "IconTextPlus",
   },
+  // Images are stored apart but shown as files: one kind of upload.
   MEDIA: {
-    label: i18n.t("knowledgeBase.type.MEDIA"),
-    color: "orange",
-    icon: "IconPhoto",
+    label: i18n.t("knowledgeBase.type.FILE"),
+    color: "blue",
+    icon: "IconFileText",
   },
 };
+
+/** The types the filters offer; FILE also finds MEDIA (see kbTypeFilter). */
+export const KB_FILTER_TYPES = ["FILE", "URL", "TEXT"];
 
 export const KB_STATUS_CONFIG: Record<
   string,
@@ -96,7 +99,6 @@ export const KB_TYPE_ICON_COMPONENTS = {
   IconFileText,
   IconLink,
   IconTextPlus,
-  IconPhoto,
 };
 
 export const KB_STATUS_ICON_COMPONENTS = {
@@ -131,16 +133,24 @@ export const KB_INGEST_ERROR_KEYS: Record<string, string> = {
     "knowledge_item.ingestErrors.storageFull",
 };
 
-/** What a MEDIA item takes: images the agent sends as photos. */
-export const KB_MEDIA_IMAGE_MIMES = ["image/jpeg", "image/png", "image/webp"];
-export const KB_MEDIA_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+/** Images: each is saved as a MEDIA item, read by the vision model. */
+export const KB_IMAGE_MIMES = ["image/jpeg", "image/png", "image/webp"];
+/** Documents: each is saved as a FILE item, read for its text. */
+export const KB_DOCUMENT_MIMES = [
+  "application/pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "text/plain",
+  "text/markdown",
+  "text/html",
+];
+export const KB_FILE_MAX_BYTES = 5 * 1024 * 1024;
 /** Files picked in one go; each becomes its own item. */
-export const KB_MEDIA_MAX_FILES = 50;
+export const KB_MAX_FILES = 50;
 
 /** Most pages one website item may read; matches the API's limit. */
 export const KB_URL_MAX_PAGES = 50;
 /** Uploads running at once, so a big batch does not flood the API. */
-export const KB_MEDIA_UPLOAD_CONCURRENCY = 3;
+export const KB_UPLOAD_CONCURRENCY = 3;
 
 // Most items one "select all matching" request links; the API cuts off the rest.
 export const KB_BATCH_FILTER_MAX = 2000;

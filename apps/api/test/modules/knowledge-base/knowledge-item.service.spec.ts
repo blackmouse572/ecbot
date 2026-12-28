@@ -333,3 +333,154 @@ describe('KnowledgeItemService.mapList', () => {
         expect(service.mapList(items)[0].chatbotCount).toBeUndefined();
     });
 });
+
+describe('KnowledgeItemService send switch', () => {
+    const flush = jest.fn().mockResolvedValue(undefined);
+    const tx = {
+        persist: jest.fn(() => ({ flush })),
+        flush,
+        findOneOrFail: jest.fn(),
+    };
+    const em = {
+        transactional: jest.fn(callback => callback(tx)),
+    } as unknown as EntityManager;
+    const enqueue = jest.fn().mockResolvedValue(undefined);
+    type Ctor = ConstructorParameters<typeof KnowledgeItemService>;
+    const service = new KnowledgeItemService(
+        em,
+        undefined as unknown as Ctor[1],
+        undefined as unknown as Ctor[2],
+        undefined as unknown as Ctor[3],
+        undefined as unknown as Ctor[4],
+        { enqueue } as unknown as Ctor[5],
+        undefined as unknown as Ctor[6],
+        undefined as unknown as Ctor[7]
+    );
+    const pdfItem = (metadata: Record<string, unknown> = {}) => ({
+        id: 'item-1',
+        type: ENUM_KNOWLEDGE_BASE_ITEM_TYPE.FILE,
+        status: ENUM_KNOWLEDGE_BASE_ITEM_STATUS.COMPLETED,
+        attachment: { mime: 'application/pdf' },
+        metadata: { fileName: 'menu.pdf', ...metadata } as Record<
+            string,
+            unknown
+        >,
+        knowledgeBase: { workspace: { id: 'ws-1' } },
+    });
+
+    beforeEach(() => {
+        jest.clearAllMocks();
+    });
+
+    it('turns sending on and processes the PDF again', async () => {
+        const item = pdfItem();
+        tx.findOneOrFail.mockResolvedValue(item);
+
+        await service.update('item-1', { sendable: true });
+
+        expect(item.metadata).toEqual({ fileName: 'menu.pdf', sendable: true });
+        expect(item.status).toBe(ENUM_KNOWLEDGE_BASE_ITEM_STATUS.READY);
+        expect(enqueue).toHaveBeenCalledWith('item-1');
+    });
+
+    it('turns sending off and processes it again, keeping the copy for cleanup', async () => {
+        const item = pdfItem({ sendable: true, sendKey: 'k', sendUrl: 'u' });
+        tx.findOneOrFail.mockResolvedValue(item);
+
+        await service.update('item-1', { sendable: false });
+
+        expect(item.metadata).toEqual(
+            expect.objectContaining({ sendable: false, sendKey: 'k' })
+        );
+        expect(enqueue).toHaveBeenCalledWith('item-1');
+    });
+
+    it('does nothing when the switch does not change', async () => {
+        const item = pdfItem({ sendable: true });
+        tx.findOneOrFail.mockResolvedValue(item);
+
+        await service.update('item-1', { sendable: true });
+
+        expect(item.status).toBe(ENUM_KNOWLEDGE_BASE_ITEM_STATUS.COMPLETED);
+        expect(enqueue).not.toHaveBeenCalled();
+    });
+
+    it('refuses the switch while the file is being processed', async () => {
+        const item = {
+            ...pdfItem({ sendable: true }),
+            status: ENUM_KNOWLEDGE_BASE_ITEM_STATUS.PROCESSING,
+        };
+        tx.findOneOrFail.mockResolvedValue(item);
+
+        await expect(
+            service.update('item-1', { sendable: false })
+        ).rejects.toMatchObject({
+            response: { message: 'knowledgeItem.error.processing' },
+        });
+        expect(item.metadata.sendable).toBe(true);
+        expect(enqueue).not.toHaveBeenCalled();
+    });
+
+    it('keeps the send fields out of a plain metadata edit', async () => {
+        const item = {
+            ...pdfItem({ sendKey: 'k' }),
+            type: ENUM_KNOWLEDGE_BASE_ITEM_TYPE.TEXT,
+        };
+        tx.findOneOrFail.mockResolvedValue(item);
+
+        await expect(
+            service.update('item-1', {
+                metadata: { sendable: true, sendKey: 'x' },
+                sendable: true,
+            })
+        ).rejects.toMatchObject({
+            response: { message: 'knowledgeItem.error.sendFileOnly' },
+        });
+    });
+
+    it('ignores send fields passed inside metadata', async () => {
+        const item = pdfItem({ sendKey: 'k' });
+        tx.findOneOrFail.mockResolvedValue(item);
+
+        await service.update('item-1', {
+            metadata: { fileName: 'menu.pdf', sendable: true, sendKey: 'x' },
+        });
+
+        expect(item.metadata).toEqual({ fileName: 'menu.pdf', sendKey: 'k' });
+        expect(enqueue).not.toHaveBeenCalled();
+    });
+
+    it('lets any File be sent, a DOCX included', async () => {
+        const item = {
+            ...pdfItem(),
+            attachment: {
+                mime: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            },
+        };
+        tx.findOneOrFail.mockResolvedValue(item);
+
+        await service.update('item-1', { sendable: true });
+
+        expect(item.metadata.sendable).toBe(true);
+        expect(enqueue).toHaveBeenCalledWith('item-1');
+    });
+
+    it('sends an image until the owner turns it off', async () => {
+        const image = () => ({
+            ...pdfItem(),
+            type: ENUM_KNOWLEDGE_BASE_ITEM_TYPE.MEDIA,
+            attachment: { mime: 'image/png' },
+        });
+        const sent = image();
+        tx.findOneOrFail.mockResolvedValue(sent);
+        await service.update('item-1', { sendable: true });
+        expect(enqueue).not.toHaveBeenCalled();
+
+        const item = image();
+        tx.findOneOrFail.mockResolvedValue(item);
+        await service.update('item-1', { sendable: false });
+
+        expect(item.metadata.sendable).toBe(false);
+        expect(enqueue).toHaveBeenCalledWith('item-1');
+    });
+});

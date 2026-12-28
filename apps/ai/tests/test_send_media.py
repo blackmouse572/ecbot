@@ -136,6 +136,14 @@ def test_the_library_goes_ahead_of_the_message_with_ids_and_no_urls():
     assert message.index("</media_library>") < message.index("send me the menu")
 
 
+def test_a_document_is_listed_as_a_file():
+    retrieval = RAGRetrievalResult(query="hi", chunks=[], context="", status="below_threshold", media=[
+        RetrievedMedia(id="item-docx", title="Bang gia", description="Cat toc 100.000",
+                       mime_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
+    ])
+    assert "- id=item-docx | file | Bang gia | Cat toc 100.000" in _build_rag_message("hi", retrieval)
+
+
 def test_no_media_leaves_the_message_as_before():
     retrieval = RAGRetrievalResult(query="hi", chunks=[], context="", status="below_threshold")
     assert "media_library" not in _build_rag_message("hi", retrieval)
@@ -153,6 +161,17 @@ async def test_send_media_returns_the_file_with_a_readable_name(monkeypatch):
         "ok": True, "url": "https://cdn/menu.pdf", "media_type": "application/pdf",
         "filename": "Menu Mộc Đà Nẵng.pdf", "size": 14010986,
     }
+
+
+async def test_send_media_names_a_document_by_its_type(monkeypatch):
+    row = {**MENU_ROW, "url": "https://cdn/menu.docx", "title": "Menu",
+           "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
+    monkeypatch.setattr(st, "_get_chatbot", lambda: BOT)
+    monkeypatch.setattr(st, "_lookup_media", AsyncMock(return_value=row))
+
+    out = await st.send_media.ainvoke({"id": "item-menu"})
+
+    assert out["filename"] == "Menu.docx"
 
 
 async def test_send_media_rejects_an_id_that_is_not_the_bots(monkeypatch):

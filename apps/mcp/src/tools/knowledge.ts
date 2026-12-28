@@ -151,7 +151,7 @@ function registerCreateTools(server: McpServer, api: ApiOptions) {
         type: z
           .enum(["FILE", "MEDIA"])
           .describe(
-            "FILE for a document read for its text (PDF, DOCX, TXT, Markdown, HTML; up to 5MB). MEDIA for an image the chatbot sends to customers (JPG, PNG, WEBP up to 5MB).",
+            "FILE for a document read for its text (PDF, DOCX, TXT, Markdown, HTML; up to 5MB). MEDIA for an image (JPG, PNG, WEBP up to 5MB), described and sent to customers unless `sendable` is false.",
           ),
         fileName: z
           .string()
@@ -184,7 +184,7 @@ function registerCreateTools(server: McpServer, api: ApiOptions) {
         type: z
           .enum(["TEXT", "URL", "FILE", "MEDIA"])
           .describe(
-            "TEXT for written content, URL for a web page to read, FILE for a document read for its text, MEDIA for an image the chatbot sends to customers.",
+            "TEXT for written content, URL for a web page to read, FILE for a document read for its text (it can also be sent, see `sendable`), MEDIA for an image (sent to customers unless `sendable` is false).",
           ),
         title: z.string().min(1),
         content: z
@@ -215,6 +215,12 @@ function registerCreateTools(server: McpServer, api: ApiOptions) {
           .optional()
           .describe(
             "URL: how many pages of the site to read. 1 (the default) reads only this page; more also reads linked pages on the same site. Each page read counts toward the workspace's plan.",
+          ),
+        sendable: z
+          .boolean()
+          .optional()
+          .describe(
+            "FILE or MEDIA: whether the chatbot may send it to customers (a menu, a price list, a product photo). A FILE is sent only when true; a MEDIA image unless false. A channel that can't take the file gets its link.",
           ),
         tags: z.array(z.string()).optional(),
       }),
@@ -302,13 +308,19 @@ function registerUpdateTools(server: McpServer, api: ApiOptions) {
     {
       title: "Update knowledge item",
       description:
-        "Change a knowledge item's title, content or tags. Tags replace the old ones. After changing the content, call process_knowledge_item so chatbots answer from the new version.",
+        "Change a knowledge item's title, content or tags, or whether the chatbot may send a FILE or MEDIA item to customers. Tags replace the old ones. After changing the content, call process_knowledge_item so chatbots answer from the new version. Changing `sendable` processes the item again by itself.",
       inputSchema: z.object({
         knowledgeBaseId: z.string(),
         itemId: z.string(),
         title: z.string().min(1).optional(),
         content: z.string().min(1).optional(),
         tags: z.array(z.string()).optional(),
+        sendable: z
+          .boolean()
+          .optional()
+          .describe(
+            "FILE or MEDIA: true lets the chatbot send it to customers, false stops it (the chatbot still reads it).",
+          ),
       }),
       annotations: OVERWRITES,
     },
