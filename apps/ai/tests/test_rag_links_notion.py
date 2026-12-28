@@ -67,6 +67,25 @@ PAGES = {
 }
 
 
+# Sent with the page by loadPageChunk; queryCollection does not send views.
+VIEWS = {
+    "view-1": {
+        "value": {
+            "type": "table",
+            "format": {
+                "table_properties": [
+                    {"property": "price", "visible": True},
+                    {"property": "secret", "visible": False},
+                    {"property": "stock", "visible": True},
+                    {"property": "who", "visible": True},
+                    {"property": "title", "visible": True},
+                ]
+            },
+        }
+    }
+}
+
+
 def _rows(count: int) -> dict:
     blocks = {
         f"row-{i}": {
@@ -77,6 +96,7 @@ def _rows(count: int) -> dict:
                     "price": [["150000"]],
                     "stock": [["Yes"]],
                     "who": [["‣", [["u", "user-id"]]]],
+                    "secret": [["90000"]],
                 },
             }
         }
@@ -99,21 +119,7 @@ def _rows(count: int) -> dict:
                             "price": {"name": "Giá", "type": "number"},
                             "stock": {"name": "Còn hàng", "type": "checkbox"},
                             "who": {"name": "Người tạo", "type": "person"},
-                        },
-                    }
-                }
-            },
-            "collection_view": {
-                "view-1": {
-                    "value": {
-                        "type": "table",
-                        "format": {
-                            "table_properties": [
-                                {"property": "price", "visible": True},
-                                {"property": "stock", "visible": True},
-                                {"property": "who", "visible": True},
-                                {"property": "title", "visible": True},
-                            ]
+                            "secret": {"name": "Giá vốn", "type": "number"},
                         },
                     }
                 }
@@ -122,7 +128,9 @@ def _rows(count: int) -> dict:
     }
 
 
-def _client(pages=PAGES, rows: int = 2, calls: list | None = None) -> httpx.AsyncClient:
+def _client(
+    pages=PAGES, rows: int = 2, calls: list | None = None, refused: set | None = None
+) -> httpx.AsyncClient:
     def handler(request: httpx.Request) -> httpx.Response:
         assert request.url.host == "www.notion.so"
         body = json.loads(request.content)
@@ -130,10 +138,13 @@ def _client(pages=PAGES, rows: int = 2, calls: list | None = None) -> httpx.Asyn
             calls.append((request.url.path, body))
         if request.url.path.endswith("/loadPageChunk"):
             blocks = pages.get(body["pageId"])
-            if blocks is None:
+            if blocks is None or body["pageId"] in (refused or set()):
                 return httpx.Response(400, json={"isNotionError": True})
-            return httpx.Response(200, json={"cursor": {"stack": []}, "recordMap": {"block": blocks}})
+            record_map = {"block": blocks, "collection_view": VIEWS if body["pageId"] == ROOT else {}}
+            return httpx.Response(200, json={"cursor": {"stack": []}, "recordMap": record_map})
         if request.url.path.endswith("/queryCollection"):
+            if "queryCollection" in (refused or set()):
+                return httpx.Response(403)
             return httpx.Response(200, json=_rows(rows))
         return httpx.Response(404)
 
@@ -171,6 +182,8 @@ async def test_reads_the_page_its_subpages_and_databases():
     # The title comes first, then the view's order; people are left out.
     assert "Tên: Áo 0 | Giá: 150000 | Còn hàng: Có" in text
     assert "Người tạo" not in text
+    # A field hidden in the view stays out.
+    assert "Giá vốn" not in text
     assert "Đã xóa" not in text
     assert {doc.metadata.get("sheet") for doc in content.documents} >= {"Sản phẩm"}
 
@@ -224,3 +237,27 @@ async def test_a_broken_reader_alerts_once_a_day(monkeypatch):
             with pytest.raises(httpx.HTTPStatusError):
                 await read_link(URL, client=broken)
     assert len(sent) == 1
+
+
+async def test_a_refused_subpage_or_database_fails_instead_of_dropping_it():
+    for refused in ({SUB}, {"queryCollection"}):
+        async with _client(refused=refused) as client:
+            with pytest.raises(httpx.HTTPStatusError):
+                await read_link(URL, client=client)
+
+
+async def test_the_whole_read_has_one_deadline(monkeypatch):
+    import asyncio
+
+    from eccho_ai.modules.rag import links
+
+    monkeypatch.setattr(links, "_REPORTED", {})
+    monkeypatch.setattr(links.sentry_sdk, "capture_exception", lambda _exc: None)
+
+    async def slow(_request):
+        await asyncio.sleep(0.05)
+        return httpx.Response(200, json={"cursor": {"stack": ["more"]}, "recordMap": {"block": PAGES[ROOT]}})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(slow)) as client:
+        with pytest.raises(TimeoutError):
+            await read_link(URL, client=client, timeout=0.2)

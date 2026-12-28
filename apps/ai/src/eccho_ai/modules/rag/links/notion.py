@@ -69,7 +69,7 @@ async def read(url: str, *, client: httpx.AsyncClient, chunk_size: int) -> LinkC
         return None
     root_id = found[1]
     reader = _Reader(client)
-    blocks = await reader.page(root_id)
+    blocks = await reader.page(root_id, root=True)
     root = blocks.get(root_id)
     if not root or not root.get("type"):
         raise LinkNotSharedError(LINK_NOT_SHARED)
@@ -133,17 +133,26 @@ class _Reader:
     def __init__(self, client: httpx.AsyncClient):
         self._client = client
         self._gate = asyncio.Semaphore(_PARALLEL)
+        self.views: dict[str, dict] = {}
 
-    async def _post(self, path: str, body: dict) -> dict | None:
+    async def _post(self, path: str, body: dict, *, root: bool = False) -> dict | None:
+        """Notion's answer; None only when the linked page itself is not public.
+
+        A refused subpage or database is an error, not an empty part, so an
+        update fails and keeps the last good copy instead of dropping it.
+        """
         async with self._gate:
             response = await self._client.post(f"{_API}/{path}", json=body)
-        if response.status_code in (400, 401, 403, 404):
+        if root and response.status_code in (400, 401, 403, 404):
             return None
         response.raise_for_status()
         return response.json()
 
-    async def page(self, page_id: str) -> dict[str, dict]:
-        """Every block of one page, keyed by id; blocks it can't see are left out."""
+    async def page(self, page_id: str, *, root: bool = False) -> dict[str, dict]:
+        """Every block of one page, keyed by id; blocks it can't see are left out.
+
+        Database views on the page are kept too: queryCollection does not send them.
+        """
         blocks: dict[str, dict] = {}
         cursor: dict = {"stack": []}
         for chunk in range(_MAX_CHUNKS):
@@ -156,10 +165,13 @@ class _Reader:
                     "chunkNumber": chunk,
                     "verticalColumns": False,
                 },
+                root=root,
             )
             if data is None:
                 break
-            blocks.update(_records(data.get("recordMap", {}).get("block", {})))
+            record_map = data.get("recordMap", {})
+            blocks.update(_records(record_map.get("block", {})))
+            self.views.update(_records(record_map.get("collection_view", {})))
             cursor = data.get("cursor") or {"stack": []}
             if not cursor.get("stack"):
                 break
@@ -187,7 +199,9 @@ class _Reader:
             return "", []
         record_map = data.get("recordMap", {})
         collection = _records(record_map.get("collection", {})).get(collection_id, {})
-        view = _records(record_map.get("collection_view", {})).get(view_id, {})
+        view = (
+            _records(record_map.get("collection_view", {})).get(view_id) or self.views.get(view_id, {})
+        )
         rows = _records(record_map.get("block", {}))
         result = (
             data.get("result", {}).get("reducerResults", {}).get("collection_group_results", {})
