@@ -458,11 +458,86 @@ export const shots = [
     ],
   },
   {
+    name: "customer-list",
+    path: "/:ws/customers",
+    marks: [
+      {
+        id: "filter",
+        target: "role=button[name=/^(Add Filter|Thêm bộ lọc)$/]",
+        pad: 4,
+      },
+      {
+        id: "stage",
+        target: "role=columnheader[name=/^(Stage|Giai đoạn)$/]",
+        pad: 2,
+      },
+      { id: "row", target: "main tbody tr >> nth=0", pad: 2 },
+    ],
+  },
+  {
+    name: "customer-page",
+    path: "/:ws/customers/c2",
+    marks: [
+      { id: "head", target: "main h1 >> nth=0", up: 3, pad: 4 },
+      { id: "tabs", target: "role=tablist", pad: 4 },
+      {
+        id: "stats",
+        target: "text=/^(Purchases|Mua hàng)$/ >> nth=0",
+        up: 3,
+        pad: 4,
+      },
+      {
+        id: "upcoming",
+        target: "h2 >> text=/^(Coming up|Sắp tới)$/",
+        up: 2,
+        pad: 4,
+      },
+      {
+        id: "profile",
+        target: "text=/^(Details|Thông tin)$/ >> nth=0",
+        up: 3,
+        pad: 4,
+      },
+    ],
+  },
+  {
     name: "customer-suggestions",
     path: "/:ws/customers/suggestions",
     marks: [
-      { id: "nav", target: "role=link[name=/^(Suggestion|Gợi ý)/]", pad: 4 },
-      { id: "status", target: "text=/^(Pending|Chờ xử lý)$/", pad: 6 },
+      {
+        id: "nav",
+        target: "role=link[name=/^(Duplicates|Hồ sơ trùng)/]",
+        pad: 4,
+      },
+      { id: "status", target: "role=tablist", pad: 4 },
+      {
+        id: "review",
+        target: "text=/^(Review and merge|Xem và gộp)$/ >> nth=0",
+        pad: 4,
+      },
+    ],
+  },
+  {
+    name: "customer-merge",
+    path: "/:ws/customers/suggestions/ms1",
+    marks: [
+      {
+        id: "choose",
+        target: "h3 >> text=/^(Pick what to keep|Chọn thông tin giữ lại)$/",
+        up: 2,
+        pad: 6,
+      },
+      {
+        id: "after",
+        target: "text=/^(After the merge|Sau khi gộp)/",
+        up: 1,
+        pad: 6,
+      },
+      {
+        id: "merge",
+        target: "role=button[name=/^(Merge into|Gộp vào)/]",
+        pad: 4,
+      },
     ],
   },
   {
