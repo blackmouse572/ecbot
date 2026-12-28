@@ -196,20 +196,22 @@ export const shots = [
           body: JSON.stringify({ statusCode: 200, data: models }),
         }),
       );
-      await navigate(page, "/edit/settings");
-      const rules = page.locator("textarea[name=followupRules]");
+      await navigate(page, "/edit/handoff");
+      const rules = page
+        .getByRole("dialog")
+        .locator("[contenteditable=true]")
+        .first();
       await rules.waitFor();
-      const cookies = await page.context().cookies();
-
-      if (
-        !cookies.some(
-          (c) => c.name === "medusa_admin_language" && c.value === "vi",
-        )
-      ) {
-        await rules.fill(
-          "- If the customer asks for a reminder, set it for that time.\n" +
-            "- If a booking has no deposit yet, remind after 24 hours.\n" +
-            "- Never remind twice about the same thing.",
+      if (!(await rules.innerText()).trim()) {
+        const vi = await page
+          .getByText(/^Quy tắc nhắc hẹn/)
+          .count()
+          .then((n) => n > 0);
+        await rules.click();
+        await page.keyboard.type(
+          vi
+            ? "- Khách nhờ nhắc thì hẹn đúng giờ khách muốn.\nĐặt lịch mà chưa cọc thì nhắc sau 24 giờ.\nKhông nhắc hai lần cho cùng một việc."
+            : "- If the customer asks for a reminder, set it for that time.\nIf a booking has no deposit yet, remind after 24 hours.\nNever remind twice about the same thing.",
         );
       }
     },
@@ -217,9 +219,33 @@ export const shots = [
       {
         id: "rules",
         target: "[role=dialog] >> text=/^(Follow-up rules|Quy tắc nhắc hẹn)/",
-        up: 1,
-        to: "textarea[name=followupRules]",
+        to: "[role=dialog] [contenteditable=true] >> nth=0",
         pad: 6,
+      },
+      {
+        id: "nudge",
+        target:
+          "[role=dialog] >> text=/^(Nudge customers who asked the price|Nhắc khách hỏi giá chưa mua)$/",
+        up: 3,
+        pad: 4,
+      },
+    ],
+  },
+  {
+    name: "followups",
+    path: "/:ws/followups",
+    marks: [
+      { id: "tabs", target: "role=tablist", pad: 4 },
+      {
+        id: "failed",
+        target: "text=/^(Couldn't send|Gửi lỗi)$/",
+        up: 2,
+        pad: 4,
+      },
+      {
+        id: "open",
+        target: "role=link[name=/^(Open chat|Mở chat)$/] >> nth=0",
+        pad: 4,
       },
     ],
   },
@@ -418,10 +444,16 @@ export const shots = [
         pad: 4,
       },
       {
-        id: "handoff",
-        target: "th >> text=/^(Triggers handoff|Chuyển cho nhân viên)$/",
-        up: 1,
-        pad: 2,
+        id: "action",
+        target: "th >> text=/^(When the agent tags|Khi agent gắn nhãn)$/",
+        to: "text=/^(Hand off to staff|Chuyển cho nhân viên)$/ >> nth=-1",
+        pad: 4,
+      },
+      {
+        id: "customers",
+        target: "th >> text=/^(Customers|Khách)$/",
+        to: "role=link[name=/^\\d+ (customers?|khách)$/] >> nth=-1",
+        pad: 4,
       },
     ],
   },
@@ -699,7 +731,8 @@ export const shots = [
       { id: "nav", target: "role=link[name=/^API keys?$/]", pad: 4 },
       {
         id: "quickstart",
-        target: "main >> text=/^(Quick start|Bắt đầu nhanh)$/",
+        target:
+          "main >> text=/^(Connect an AI client with MCP|Kết nối AI client qua MCP)$/",
         up: 2,
         pad: 2,
       },
@@ -1323,19 +1356,188 @@ export const shots = [
     ],
   },
   {
-    name: "needs-attention",
+    name: "today",
     path: "/:ws/dashboard",
     marks: [
+      { id: "summary", target: "main h1 >> nth=0", up: 1, pad: 4 },
       {
-        id: "section",
+        id: "numbers",
+        target: "text=/^(New customers|Khách mới)$/ >> nth=0",
+        up: 3,
+        pad: 4,
+      },
+      {
+        id: "needs",
         target: "text=/^(Needs you|Cần bạn xử lý)$/",
         up: 2,
         pad: 4,
       },
       {
-        id: "gaps",
-        target: "text=/^(Add knowledge|Bổ sung kiến thức)$/ >> nth=0",
+        id: "results",
+        target: "role=heading[name=/^(Results|Kết quả)$/]",
         pad: 4,
+      },
+    ],
+  },
+  {
+    name: "today-new",
+    path: "/:ws/dashboard",
+    setup: async (page) => {
+      // A workspace that just signed up: no agent, channel, chat or numbers.
+      const list = {
+        _metadata: {
+          pagination: { page: 1, perPage: 20, total: 0, totalPage: 1 },
+        },
+        data: [],
+      };
+      const rate = { current: 0, previous: 0 };
+      const at = new Date().toISOString();
+      const analytics = {
+        conversion: {
+          generatedAt: at,
+          conversionRate: rate,
+          daily: [],
+          byChannel: [],
+          medianHoursToOrder: 0,
+        },
+        marketing: {
+          generatedAt: at,
+          positiveRate: rate,
+          daily: [],
+          byChannel: [],
+          unhappy: [],
+        },
+        bot: {
+          generatedAt: at,
+          handoffRate: rate,
+          daily: [],
+          reasons: [],
+          byChatbot: [],
+          byChatbotPrevious: [],
+        },
+        customers: {
+          generatedAt: at,
+          tags: [],
+          total: 0,
+          untagged: 0,
+          daily: [],
+          byChannel: [],
+        },
+      };
+      await page.route(
+        /\/(chatbots|account|conversations|orders|knowledge-gaps)(\?|$)/,
+        (route) =>
+          route.request().method() === "GET"
+            ? route.fulfill({ json: { statusCode: 200, ...list } })
+            : route.fallback(),
+      );
+      await page.route(
+        /\/analytics\/(conversion|marketing|bot|customers)(\?|$)/,
+        (route) => {
+          const section = new URL(route.request().url()).pathname
+            .split("/")
+            .pop();
+          return route.fulfill({
+            json: { statusCode: 200, data: analytics[section] },
+          });
+        },
+      );
+      await page.route(/\/nav-counts(\?|$)/, (route) =>
+        route.fulfill({
+          json: {
+            statusCode: 200,
+            data: {
+              pendingSuggestions: 0,
+              accountsNeedingAttention: 0,
+              toolsNeedingAttention: 0,
+              recentPriceAsks: 0,
+              knowledgeGaps: 0,
+              pendingOrders: 0,
+            },
+          },
+        }),
+      );
+      // Reload so every number comes through the routes, then freeze motion
+      // again (the capture's own freeze style goes with the reload).
+      await page.reload({ waitUntil: "load" });
+      await page.addStyleTag({
+        content:
+          "*,*::before,*::after{animation:none!important;transition:none!important}" +
+          "[data-agentation-portal],agentation-toolbar,.tsqd-parent-container{display:none!important}",
+      });
+      await page
+        .getByText(/^(Start here|Bắt đầu từ đây)$/)
+        .waitFor({ timeout: 10000 });
+    },
+    marks: [
+      {
+        id: "checklist",
+        target: "text=/^(Get your agent live|Đưa agent vào hoạt động)$/",
+        up: 2,
+        pad: 4,
+      },
+      {
+        id: "start",
+        target: "role=button[name=/^(Create agent|Tạo agent)$/]",
+        pad: 4,
+      },
+    ],
+  },
+  {
+    name: "knowledge-gaps",
+    path: "/:ws/dashboard/knowledge-gaps",
+    marks: [
+      {
+        id: "question",
+        target: "text=/^(Question|Câu hỏi)$/",
+        up: 1,
+        pad: 4,
+      },
+      {
+        id: "answer",
+        target: "text=/^(Answer|Câu trả lời)$/",
+        to: "[contenteditable=true]",
+        pad: 4,
+      },
+      {
+        id: "save",
+        target: "role=button[name=/^(Skip|Bỏ qua)$/]",
+        to: "role=button[name=/^(Save and continue|Lưu và tiếp tục)$/]",
+        pad: 4,
+      },
+    ],
+  },
+  {
+    name: "conversations",
+    path: "/:ws/conversations/conv2",
+    marks: [
+      {
+        id: "quick",
+        target: "text=/^(Quick filters|Lọc nhanh)$/",
+        up: 1,
+        pad: 4,
+      },
+      {
+        id: "brief",
+        target: "text=/^(Brief for staff|Tóm tắt cho nhân viên)$/",
+        up: 3,
+        pad: 2,
+      },
+      {
+        id: "teach",
+        target: "role=link[name=/^(Teach the bot|Dạy bot)$/]",
+        pad: 4,
+      },
+      {
+        id: "resolve",
+        target: "role=button[name=/^(Resolve|Đã xử lý)$/] >> nth=-1",
+        pad: 4,
+      },
+      {
+        id: "order",
+        target: "text=/^(Orders to confirm|Đơn chờ chốt)$/ >> nth=-1",
+        up: 2,
+        pad: 2,
       },
     ],
   },
@@ -1361,19 +1563,15 @@ export const shots = [
     name: "purchases-panel",
     path: "/:ws/conversations/conv1",
     setup: async (page) => {
-      await page
+      const head = page
         .getByRole("button", { name: /^(Purchases|Lần mua)/ })
-        .first()
-        .evaluate((el) => el.scrollIntoView({ block: "start" }));
+        .first();
+      await head.click();
+      await page.waitForTimeout(500);
+      await head.evaluate((el) => el.scrollIntoView({ block: "start" }));
       await page.waitForTimeout(500);
     },
     marks: [
-      {
-        id: "maybe",
-        target: "text=/^(Maybe bought|Có thể đã mua)$/ >> nth=0",
-        up: 2,
-        pad: 2,
-      },
       {
         id: "list",
         target: "aside ul >> nth=-1",
@@ -1437,7 +1635,7 @@ export const shots = [
     marks: [
       {
         id: "day",
-        target: "text=/^(Today|Hôm nay)/ >> nth=0",
+        target: "main >> text=/^(Today|Hôm nay) · / >> nth=0",
         up: 1,
         pad: 2,
       },

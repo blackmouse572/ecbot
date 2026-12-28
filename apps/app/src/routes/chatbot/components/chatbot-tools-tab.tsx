@@ -14,6 +14,7 @@ import { TOOL_STATUS_COLOR } from "@/routes/tools/constants";
 import { useRetryToolAuth } from "@/routes/tools/hooks/use-retry-tool-auth";
 import { ChatbotSectionHeader } from "../chatbot-details/components/chatbot-section-header";
 import {
+  Alert,
   Badge,
   Button,
   Checkbox,
@@ -41,6 +42,7 @@ import {
   isActionEnabled,
 } from "./mcp-action-state";
 import { ListSkeleton } from "@repo/ui/common-components";
+import { MCP_HEAVY_PROMPT_TOKENS } from "../constants";
 
 type ChatbotToolsTabProps = {
   chatbotId: string;
@@ -55,12 +57,14 @@ export function ChatbotToolsTab({
   workspace,
   onOpenInvocations,
 }: ChatbotToolsTabProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const { tools, isLoading, isError } = useListChatbotTools(
     workspace,
     chatbotId,
   );
+  // Every action the agent has on is sent with each message: many slow its answers.
+  const promptTokens = tools.reduce((sum, tool) => sum + tool.promptTokens, 0);
 
   let body: React.ReactNode;
   if (isError) {
@@ -87,16 +91,27 @@ export function ChatbotToolsTab({
     );
   } else {
     body = (
-      <ul className="divide-y">
-        {tools.map((tool) => (
-          <ChatbotToolRow
-            key={tool.id}
-            tool={tool}
-            chatbotId={chatbotId}
-            workspace={workspace}
-          />
-        ))}
-      </ul>
+      <>
+        {promptTokens > MCP_HEAVY_PROMPT_TOKENS && (
+          <div className="animate-reveal px-6 py-4 max-sm:px-4">
+            <Alert variant="warning">
+              {t("tools.chatbotTab.slowAll", {
+                count: promptTokens.toLocaleString(i18n.language),
+              })}
+            </Alert>
+          </div>
+        )}
+        <ul className="divide-y">
+          {tools.map((tool) => (
+            <ChatbotToolRow
+              key={tool.id}
+              tool={tool}
+              chatbotId={chatbotId}
+              workspace={workspace}
+            />
+          ))}
+        </ul>
+      </>
     );
   }
 
@@ -203,6 +218,15 @@ function ChatbotToolRow({ tool, chatbotId, workspace }: ChatbotToolRowProps) {
           <Badge size="2xsmall" color={isMcp ? "purple" : "blue"}>
             {tool.kind}
           </Badge>
+          {tool.promptTokens > MCP_HEAVY_PROMPT_TOKENS && (
+            <Badge
+              size="2xsmall"
+              color="orange"
+              className="animate-reveal shrink-0 whitespace-nowrap"
+            >
+              {t("tools.chatbotTab.slow")}
+            </Badge>
+          )}
         </div>
         {isPhone
           ? statusBadge

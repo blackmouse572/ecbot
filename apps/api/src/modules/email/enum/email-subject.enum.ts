@@ -1,6 +1,7 @@
 export enum EmailSubject {
     ChangePassword = 'Change Password',
     Welcome = 'Welcome',
+    Onboarded = 'Onboarded',
     CreateAccount = 'Create Account',
     ResetPassword = 'Reset Password',
     TempPassword = 'Temporary Password',

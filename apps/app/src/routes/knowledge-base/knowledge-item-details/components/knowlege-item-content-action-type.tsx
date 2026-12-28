@@ -3,6 +3,8 @@ import type { KnowledgeItemResponseDto } from "@repo/client";
 import { ArrowDownTray, Eye } from "@medusajs/icons";
 import { Button } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
+import { KB_LINK_PROVIDERS } from "../../constants";
+import { readLinkSource } from "../../utils/link-source";
 
 export function KnowledgeItemContentActionType(props: {
   item: KnowledgeItemResponseDto;
@@ -12,11 +14,16 @@ export function KnowledgeItemContentActionType(props: {
   const { type } = props.item;
 
   if (type === "URL") {
+    const link = readLinkSource(item.metadata);
     return (
       <Button variant="secondary" asChild>
         <a href={item.content} target="_blank" rel="noreferrer">
           <Eye />
-          {t("actions.view")}
+          {link
+            ? t("knowledge_item.link.openIn", {
+                app: KB_LINK_PROVIDERS[link.provider].name,
+              })
+            : t("actions.view")}
         </a>
       </Button>
     );

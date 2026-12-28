@@ -5,8 +5,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Button, Input, toast } from "@medusajs/ui";
 import { ChipGroup, Form, type FileType } from "@repo/ui/common-components";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { useMemo, useState, type FC } from "react";
-import { useForm, type Resolver } from "react-hook-form";
+import { useEffect, useMemo, useRef, useState, type FC } from "react";
+import { useForm, useWatch, type Resolver } from "react-hook-form";
+import { useDebounceValue } from "usehooks-ts";
 import { useTranslation } from "react-i18next";
 import { z } from "zod/v4";
 import {
@@ -14,6 +15,9 @@ import {
   useLinkKnowledgeItemToChatbots,
   useProcessKnowledgeItem,
 } from "../../../../hooks/api";
+import { useKnowledgeLinkCheck } from "../../../../hooks/api/knowledge-base";
+import { LinkCheckResult } from "../../components/link-check-result";
+import { providerFromUrl } from "../../utils/link-source";
 import { FileForm, TextForm, UrlForm } from "./forms";
 import { fileTitle } from "./forms/file-title";
 import { KnowledgeItemTypeSelector } from "./knowledge-item-type-selector/index";
@@ -26,7 +30,11 @@ import {
   type KnowledgeItemCreateFormValues,
 } from "./schema";
 import { runWithLimit } from "./run-with-limit";
-import { KB_IMAGE_MIMES, KB_UPLOAD_CONCURRENCY } from "../../constants";
+import {
+  KB_IMAGE_MIMES,
+  KB_LINK_CHECK_DEBOUNCE_MS,
+  KB_UPLOAD_CONCURRENCY,
+} from "../../constants";
 import { KnowledgeItemEditTag } from "../../knowledge-item-edit/components/knowledge-item-edit-tags";
 
 interface KnowledgeItemCreateFormProps {
@@ -76,6 +84,39 @@ export const KnowledgeItemCreateForm: FC<KnowledgeItemCreateFormProps> = ({
       tags: [],
     },
   });
+
+  // A pasted shared file (Google Sheets, Docs, Slides) is checked as soon as
+  // typing stops: what it holds, or why it can't be read before it is added.
+  const url = useWatch({ control: form.control, name: "content" }) ?? "";
+  const [checkedUrl] = useDebounceValue(url.trim(), KB_LINK_CHECK_DEBOUNCE_MS);
+  const linkProvider =
+    selectedType === "URL" ? providerFromUrl(url) : undefined;
+  const linkCheck = useKnowledgeLinkCheck(
+    knowledgeBaseId,
+    linkProvider && providerFromUrl(checkedUrl) ? checkedUrl : "",
+  );
+  // Tạo waits for the check and stays off while the file can't be read.
+  const linkBlocked =
+    !!linkProvider &&
+    (checkedUrl !== url.trim() ||
+      linkCheck.isFetching ||
+      linkCheck.isError ||
+      !!linkCheck.data?.error);
+  const linkTitle = linkProvider ? linkCheck.data?.title : undefined;
+  // The title this form last filled in from a file. It follows the link
+  // (a second file, or back to a web page) until the owner types their own.
+  const autoTitle = useRef("");
+  useEffect(() => {
+    const title = form.getValues("title") ?? "";
+    if (title !== "" && title !== autoTitle.current) return;
+    if (linkTitle) {
+      autoTitle.current = linkTitle;
+      form.setValue("title", linkTitle, { shouldValidate: true });
+    } else if (!linkProvider && autoTitle.current) {
+      autoTitle.current = "";
+      form.setValue("title", "");
+    }
+  }, [linkTitle, linkProvider, form]);
 
   const { mutateAsync } = useCreateKnowledgeItem(knowledgeBaseId);
   const { mutateAsync: processItem } = useProcessKnowledgeItem();
@@ -257,7 +298,7 @@ export const KnowledgeItemCreateForm: FC<KnowledgeItemCreateFormProps> = ({
             </Button>
             <Button
               type="submit"
-              disabled={!selectedType || isLoading}
+              disabled={!selectedType || isLoading || linkBlocked}
               isLoading={isLoading}
             >
               {t("knowledge_item.create_button")}
@@ -365,7 +406,19 @@ export const KnowledgeItemCreateForm: FC<KnowledgeItemCreateFormProps> = ({
                       onRetry={retryFile}
                     />
                   )}
-                  {selectedType === "URL" && <UrlForm form={form} />}
+                  {selectedType === "URL" && (
+                    <UrlForm
+                      form={form}
+                      linkResult={
+                        linkProvider && (
+                          <LinkCheckResult
+                            provider={linkProvider}
+                            check={linkCheck}
+                          />
+                        )
+                      }
+                    />
+                  )}
                   {selectedType === "TEXT" && <TextForm form={form} />}
                 </div>
               )}

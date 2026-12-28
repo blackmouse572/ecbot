@@ -8,6 +8,10 @@ import { useTranslation } from "react-i18next";
 import { KnowledgeItemRetryButton } from "../knowledge-overview/knowledge-item-retry-button";
 import { KnowledgeItemStatusCell } from "./knowledge-item-status-cell";
 import { KnowledgeItemTypeIcon } from "./knowledge-item-type-icon";
+import { LinkSourceLogo } from "@/routes/knowledge-base/components/link-source-logo";
+import { LinkUpdateButton } from "@/routes/knowledge-base/components/link-update-button";
+import { readLinkSource } from "@/routes/knowledge-base/utils/link-source";
+import { linkWarning } from "@/routes/knowledge-base/utils/link-warning";
 
 type Props = {
   item: KnowledgeItemResponseDto;
@@ -23,12 +27,23 @@ export const KnowledgeItemCard: FC<Props> = ({ item }) => {
   const { getShortDate } = useDate();
   const failed = item.status === "FAILED";
   const used = item.chatbotCount ?? 0;
+  const provider = readLinkSource(item.metadata)?.provider;
+  // A shared file whose last update failed: orange, with Thử lại.
+  const warning = linkWarning(item, t);
 
   return (
     <div className="relative isolate -m-3 flex flex-col gap-y-1 rounded-lg p-3">
       {failed && <Dither tone="red" cx="0" cy="100%" rx={44} ry={40} />}
+      {warning && <Dither tone="orange" cx="0" cy="100%" rx={44} ry={40} />}
       <div className="flex min-w-0 items-center gap-x-2">
-        <KnowledgeItemTypeIcon type={item.type} mime={item.attachment?.mime} />
+        {provider ? (
+          <LinkSourceLogo provider={provider} size="2xsmall" />
+        ) : (
+          <KnowledgeItemTypeIcon
+            type={item.type}
+            mime={item.attachment?.mime}
+          />
+        )}
         <span className="txt-compact-small-plus min-w-0 flex-1 truncate">
           {item.title}
         </span>
@@ -40,6 +55,13 @@ export const KnowledgeItemCard: FC<Props> = ({ item }) => {
             {item.errorMessage && localizeIngestError(item.errorMessage, t)}
           </span>
           <KnowledgeItemRetryButton item={item} />
+        </div>
+      ) : warning ? (
+        <div className="flex min-w-0 items-center gap-x-2 pl-7">
+          <span className="text-ui-tag-orange-text txt-compact-xsmall min-w-0 flex-1 truncate">
+            {warning}
+          </span>
+          <LinkUpdateButton item={item} label="retry" />
         </div>
       ) : (
         <div className="text-ui-fg-subtle txt-compact-xsmall flex min-w-0 items-center gap-x-1.5 pl-7">

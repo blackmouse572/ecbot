@@ -1,16 +1,16 @@
 ---
 title: Nhãn khách hàng
-description: Nhãn khách hàng đánh dấu khách là VIP, Hot lead hay Angry. Agent và Ecbot tự gắn nhãn, và một số nhãn sẽ chuyển cuộc trò chuyện cho nhân viên.
+description: Nhãn đánh dấu khách là VIP, Khách tiềm năng cao hay Khiếu nại. Agent và Ecbot tự gắn nhãn, và một nhãn có thể báo cho đội ngũ hoặc chuyển cho nhân viên.
 faq:
   - q: Không gian làm việc mới có sẵn những nhãn nào?
-    a: Khách tiềm năng cao, VIP, Hài lòng, Không hài lòng, Khiếu nại, Bực tức, Đơn hàng mới, Cần nhân viên, Lịch hẹn mới và Đã đặt đơn. Khiếu nại, Bực tức, Đơn hàng mới, Cần nhân viên và Lịch hẹn mới mặc định chuyển cho nhân viên. Khách mới hay khách quay lại xem ở giai đoạn khách trong mục Tiếp thị.
+    a: Khách tiềm năng cao, VIP, Hài lòng, Không hài lòng, Khiếu nại, Bực tức, Đơn hàng mới, Cần nhân viên, Lịch hẹn mới và Đã đặt đơn. Khiếu nại, Bực tức, Đơn hàng mới, Cần nhân viên và Lịch hẹn mới chuyển cho nhân viên, còn Đã đặt đơn báo cho đội ngũ. Khách mới hay khách quay lại xem ở giai đoạn khách trong mục Tiếp thị.
   - q: Ai gắn nhãn cho khách?
-    a: Agent trong lúc chat, Ecbot sau khi cuộc trò chuyện kết thúc, và nhân viên gắn tay trong khung thông tin khách.
+    a: Agent trong lúc chat, Ecbot sau khi cuộc trò chuyện kết thúc, và nhân viên gắn tay trong cột khách hàng của cuộc trò chuyện.
   - q: Tôi có đổi tên hoặc xóa nhãn mặc định được không?
     a: Được. Nhãn mặc định là nhãn bình thường trong không gian làm việc của bạn. Bạn sửa hoặc xóa chúng như mọi nhãn tự tạo.
 ---
 
-Nhãn khách hàng là các nhãn như VIP, Hot lead hay Angry giúp nhân viên phân loại khách. Mỗi không gian làm việc có danh sách nhãn riêng. Agent và Ecbot tự gắn nhãn, nhân viên có thể gắn tay, và một nhãn có thể được cài để chuyển cuộc trò chuyện cho nhân viên ngay khi khách được gắn nhãn đó.
+Nhãn khách hàng là các nhãn như VIP, Khách tiềm năng cao hay Khiếu nại giúp nhân viên phân loại khách. Mỗi không gian làm việc có danh sách nhãn riêng. Agent và Ecbot tự gắn nhãn, nhân viên có thể gắn tay, và mỗi nhãn quy định điều gì xảy ra khi agent gắn nó: không làm gì thêm, báo cho đội ngũ, hoặc chuyển cho nhân viên.
 
 ## Quản lý nhãn
 
@@ -18,28 +18,36 @@ Mở **Nhãn khách hàng** trong nhóm **Khách hàng** ở thanh bên.
 
 <Screenshot
   name="customer-tags"
-  alt="Danh sách nhãn khách hàng với cột Chuyển cho nhân viên"
+  alt="Danh sách nhãn khách hàng với cột Khi agent gắn nhãn và cột Khách"
 >
   <Mark id="create">**Tạo nhãn** để thêm nhãn mới.</Mark>
-  <Mark id="handoff">
-    Cột **Chuyển cho nhân viên** đánh dấu những nhãn sẽ chuyển cuộc trò chuyện
-    cho nhân viên ngay khi khách được gắn nhãn đó.
-  </Mark>
+  <Mark id="action">Điều gì xảy ra khi agent gắn nhãn.</Mark>
+  <Mark id="customers">Số khách có nhãn. Bấm vào số để xem các khách đó.</Mark>
 </Screenshot>
 
 Mỗi nhãn có:
 
 - **Tên**, không trùng trong không gian làm việc (tối đa 64 ký tự);
 - **Biểu tượng**, một emoji hiện cạnh tên;
-- **Mô tả**, để agent đọc và quyết định khi nào gắn nhãn, nên hãy viết như một quy tắc, ví dụ "Khách hỏi mua sỉ từ 50 sản phẩm trở lên";
-- **Chuyển cho nhân viên**, để chuyển cuộc trò chuyện cho nhân viên khi nhãn được gắn.
+- **Mô tả**, để agent đọc và quyết định khi nào gắn nhãn, nên hãy viết như một quy tắc, ví dụ "Khách hỏi mua từ 50 sản phẩm trở lên";
+- **Khi agent gắn nhãn này**:
+
+| Lựa chọn                 | Điều gì xảy ra                                                         |
+| ------------------------ | ---------------------------------------------------------------------- |
+| **Chỉ gắn nhãn**         | Agent vẫn trả lời, không báo ai.                                       |
+| **Báo cho đội ngũ**      | Đội ngũ nhận thông báo trong ứng dụng và qua email. Agent vẫn trả lời. |
+| **Chuyển cho nhân viên** | Agent dừng, nhân viên trả lời tiếp. Đội ngũ được báo.                  |
+
+Dùng **Chuyển cho nhân viên** cho những tín hiệu cần người xử lý ngay, như khách đang bực hoặc đang khiếu nại, và **Báo cho đội ngũ** cho tin vui bạn muốn biết, như có khách sỉ mới.
 
 ## Nhãn được gắn như thế nào
 
-| Ai            | Khi nào                                                                                                                                       |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Agent**     | Trong lúc chat, khi phần mô tả khớp với điều khách nói. Gắn nhãn có bật chuyển cho nhân viên sẽ chuyển cuộc trò chuyện ngay.                  |
-| **Ecbot**     | Sau khi cuộc trò chuyện được đóng hoặc im lặng 30 phút, Ecbot đọc các tin nhắn gần đây và cập nhật những nhãn không bật chuyển cho nhân viên. |
-| **Nhân viên** | Bất cứ lúc nào, bằng nút **Thêm nhãn** trong khung thông tin khách của cuộc trò chuyện.                                                       |
+| Ai            | Khi nào                                                                                                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Agent**     | Trong lúc chat, khi phần mô tả khớp với điều khách nói. Nhãn chuyển cho nhân viên sẽ chuyển cuộc trò chuyện ngay.                                                   |
+| **Ecbot**     | Sau khi cuộc trò chuyện được xử lý xong hoặc im lặng 30 phút, Ecbot đọc các tin nhắn gần đây và cập nhật những nhãn không chuyển cho nhân viên hay báo cho đội ngũ. |
+| **Nhân viên** | Bất cứ lúc nào, bằng nút **Thêm nhãn** trong cột khách hàng của cuộc trò chuyện hoặc trên trang khách hàng.                                                         |
 
-Hãy dùng nhãn chuyển cho nhân viên cho những tín hiệu cần người xử lý ngay, như khách đang tức giận hoặc đang khiếu nại.
+Khi nhân viên bấm Đã xử lý, các nhãn chuyển cho nhân viên của khách được gỡ, trừ khi khách còn cuộc trò chuyện khác đang chờ. Xem [Hội thoại](/docs/conversations#conversation-statuses).
+
+Biểu đồ **Khách hàng theo nhãn** trên trang [Hôm nay](/docs/today), trong phần Kết quả, cho thấy khách chia theo nhãn thế nào, và bạn lọc được danh sách hội thoại theo nhãn.

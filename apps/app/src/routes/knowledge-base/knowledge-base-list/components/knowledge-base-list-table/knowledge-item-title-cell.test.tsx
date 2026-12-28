@@ -21,3 +21,23 @@ describe("KnowledgeItemTitleCell", () => {
     );
   });
 });
+
+describe("KnowledgeItemTitleCell, shared file", () => {
+  it("shows the app logo and a failed update in orange", () => {
+    render(
+      <TooltipProvider>
+        <KnowledgeItemTitleCell
+          title="Bảng giá"
+          type="URL"
+          provider="google_sheets"
+          warning="Không cập nhật được: file chưa chia sẻ"
+        />
+      </TooltipProvider>,
+    );
+
+    expect(screen.getByText("Bảng giá")).toBeInTheDocument();
+    expect(
+      screen.getByText("Không cập nhật được: file chưa chia sẻ"),
+    ).toHaveClass("text-ui-tag-orange-text");
+  });
+});
