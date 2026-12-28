@@ -3,13 +3,13 @@ title: Customer stages and offers
 description: Ecbot labels each customer with a stage, a product group pause and an offers setting, so you only message people who want to hear from you.
 faq:
   - q: Can the bot move a customer back to an earlier stage?
-    a: No. The bot only moves a customer forward. Your staff can pick any stage, earlier ones too, in Edit labels.
+    a: No. The bot only moves a customer forward. Your staff can pick any stage, earlier ones too, in Change stage.
   - q: What happens when a customer sends "stop"?
     a: Offers change to Stopped for good and the bot confirms in one line. The customer can still message the shop any time.
   - q: Is Win-back a stage?
-    a: No. Win-back is a row on the Marketing overview for buyers who went quiet 31 to 90 days. Their stage stays Bought once or Repeat buyer.
+    a: No. Win-back is a send group for buyers who went quiet 31 to 90 days. Their stage stays Bought once or Repeat buyer.
   - q: Who can turn off Upset?
-    a: Only your staff, in Edit labels. The bot never turns it off.
+    a: Only your staff, in Change stage. The bot never turns it off.
 ---
 
 Ecbot gives every customer three marketing labels: a **stage** that shows how far they are in buying, a **pause** on product groups they asked to hear about later, and an **offers** setting that says whether the shop may send them offers. Ecbot sets them from the conversation, and your staff can change them.
@@ -42,14 +42,14 @@ The three labels answer different questions and change on their own. A customer 
 
 A customer with no message and no order for 120 days also shows **Inactive**. Their stage stays underneath, and hovering the label shows it.
 
-### Stages and To do rows
+### Stages and send groups [#stages-and-to-do-rows]
 
-A **stage** is where a customer is in buying, and every customer has exactly one. A **To do row** on the [Marketing overview](/docs/marketing) is a group of customers worth a message this week, picked by rules such as "asked the price in the last 7 days". Most rows are named after a stage, but a row only holds the customers at that stage who are worth a message now.
+A **stage** is where a customer is in buying, and every customer has exactly one. A **send group** is a group of customers worth a message now, picked by rules such as "asked the price in the last 7 days". The [Marketing overview](/docs/marketing) suggests one in its to-do list. Most groups are named after a stage, but a group only holds the customers at that stage who are worth a message now.
 
-| Term         | What it is                                                        | Where you see it                     |
-| ------------ | ----------------------------------------------------------------- | ------------------------------------ |
-| **Win-back** | A To do row: customers who bought, then went quiet 31 to 90 days. | Marketing overview                   |
-| **Inactive** | A label: no message and no order for 120 days.                    | Customer panel, customer list filter |
+| Term         | What it is                                                         | Where you see it                      |
+| ------------ | ------------------------------------------------------------------ | ------------------------------------- |
+| **Win-back** | A send group: customers who bought, then went quiet 31 to 90 days. | Marketing overview, Campaigns         |
+| **Inactive** | A label: no message and no order for 120 days.                     | Customer column, customer list filter |
 
 So a customer who went quiet 40 days ago shows up in Win-back but is not Inactive yet, and a customer quiet for 150 days is Inactive but past the Win-back window.
 
@@ -86,7 +86,7 @@ Later, the customer can tap **Stop offers** under an offer, or send "stop" or "d
 
 ### Messaging windows
 
-Each chat app only lets a shop message a customer freely for a while after the customer's last message, for example 24 hours on Messenger. Offers you [send](/docs/marketing/send) only go out inside that window. The customer panel shows how long the window has left on each channel.
+Each chat app only lets a shop message a customer freely for a while after the customer's last message, for example 24 hours on Messenger. Offers you [send](/docs/marketing/send) only go out inside that window. The customer column shows how long the window has left on each channel.
 
 ## Upset
 
@@ -98,13 +98,13 @@ Each chat app only lets a shop message a customer freely for a while after the c
 
 ## See and change labels
 
-Open a conversation and find **Marketing** in the customer panel. It shows the stage, any product group pauses, the offers setting, how long the free messaging window has left on each channel, and the latest label changes.
+Open a conversation and find **Marketing** in the customer column. It shows the stage, any product group pauses, the offers setting, how long the free messaging window has left on each channel, and the latest label changes.
 
 <Screenshot
   name="marketing-panel"
-  alt="The Marketing section in the customer panel of a conversation"
+  alt="The Marketing section in the customer column of a conversation"
 >
-  <Mark id="edit">**Edit labels** changes the stage, offers or Upset.</Mark>
+  <Mark id="edit">**Change stage** changes the stage, offers or Upset.</Mark>
   <Mark id="stage">
     The stage, with the message that set it, when, and who.
   </Mark>
@@ -113,10 +113,13 @@ Open a conversation and find **Marketing** in the customer panel. It shows the s
   </Mark>
 </Screenshot>
 
-- **Edit labels** changes the stage, offers or Upset. A reason is required, and it shows under the label and in the timeline.
+- **Change stage** changes the stage, offers or Upset. A reason is required, and it shows under the label and in the timeline.
 - **View all** opens the marketing timeline: every change, who made it (Bot, Classifier, Team member, Connected app or Automatic) and why, newest first.
 
-<Screenshot name="marketing-edit" alt="The Edit marketing labels drawer">
+<Screenshot
+  name="marketing-edit"
+  alt="The Change stage drawer, with stage, offers and Upset"
+>
   <Mark id="stage">Pick any stage, earlier ones too.</Mark>
   <Mark id="permission">
     Choose whether the shop may send offers, and until when for Paused.

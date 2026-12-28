@@ -65,7 +65,7 @@ describe("StatusPill", () => {
     })[0];
     expect(link).toHaveAttribute(
       "href",
-      expect.stringMatching(/\/vi\/docs\/customers#conversation-statuses$/),
+      expect.stringMatching(/\/vi\/docs\/conversations#conversation-statuses$/),
     );
   });
 

@@ -1,18 +1,18 @@
 ---
 title: Tổng quan tiếp thị
-description: Tổng quan tiếp thị cho biết khách đang ở giai đoạn nào, tuần này nên nhắn cho ai, và shop có đang nhắn quá nhiều không.
+description: Tổng quan tiếp thị đưa bạn tối đa 3 việc cần làm trong tuần, rồi cho biết tin nhắn và bài đăng mang lại gì, và khách đang ở đâu trên đường mua hàng.
 faq:
-  - q: Việc nên làm tuần này bỏ ra những khách nào?
-    a: Khách đã dừng nhận tin, đang tạm ngưng hoặc đang Khó chịu. Ô tổng cho biết đã bỏ bao nhiêu khách.
-  - q: Khoảng ngày có đổi Việc nên làm tuần này không?
-    a: Không. Khoảng ngày đổi biểu đồ phễu, khách chuyển giai đoạn và độ khoẻ danh sách. Mỗi dòng Việc nên làm giữ khung ngày riêng, ví dụ 7 ngày qua với Hỏi giá.
-  - q: Tôi gửi ưu đãi từ Tổng quan tiếp thị được không?
-    a: Được. Mỗi dòng Việc nên làm có một nút gửi. Ecbot chọn khách và soạn sẵn tin, bạn đọc lại trước khi gửi.
+  - q: Sao tôi chỉ thấy 3 việc?
+    a: Tổng quan cố ý giữ tuần thật gọn. Nó chọn lần gửi đáng làm nhất, các bài AI viết sẵn cho bạn, và một dịp sắp tới chưa có bài. Việc khác chờ tới khi bạn làm xong những việc này.
+  - q: Một lần gửi bỏ qua những khách nào?
+    a: Khách đã dừng nhận ưu đãi, đang tạm ngưng, đang tạm nghỉ hoặc bị đánh dấu Khó chịu. Khung gửi tin cho biết đã bỏ bao nhiêu khách và vì sao.
+  - q: Khoảng ngày có đổi danh sách việc không?
+    a: Không. Khoảng ngày đổi phần Kết quả, Khách đến từ, khách chuyển giai đoạn và bot tự nhắc. Mỗi việc đếm khách tính tới hôm nay.
   - q: Ai mở được Tổng quan tiếp thị?
-    a: Thành viên có vai trò được xem Tiếp thị, như Chủ sở hữu, Manager và Marketing.
+    a: Thành viên có vai trò được xem Tiếp thị, như Chủ sở hữu, Quản lý và vai trò Tiếp thị.
 ---
 
-Tổng quan tiếp thị cho biết bao nhiêu khách ở mỗi giai đoạn, tuần này nên nhắn cho ai, và khách có đang dừng nhận tin vì shop nhắn quá nhiều không. Đây là trang đầu tiên trong nhóm **Tiếp thị** ở thanh bên của ứng dụng.
+Tổng quan tiếp thị là trang đầu tiên của **Tiếp thị** ở thanh bên. Trang mở đầu bằng danh sách việc ngắn cho tuần này, rồi cho biết tin nhắn và bài đăng mang lại gì, khách mới đến từ đâu, và khách đang ở đâu trên đường mua hàng. Mọi thứ bên dưới danh sách việc là để xem.
 
 ## Tiếp thị trong Ecbot hoạt động thế nào
 
@@ -31,115 +31,107 @@ Tiếp thị trong Ecbot đi theo một vòng, mỗi bước có trang riêng:
   caption="Khách đến từ đâu, đang ở đâu trên đường mua hàng, và nên liên hệ ai tiếp theo."
 />
 
-1. **Thu hút**: xem quảng cáo, website hay bài đăng nào mang khách về, với [Khách đến từ](/docs/marketing/sources).
+1. **Thu hút**: đăng [bài](/docs/marketing/posts) và xem quảng cáo, website hay bài đăng nào mang khách về trong [Khách đến từ](/docs/marketing/sources).
 2. **Hiểu khách**: Ecbot gắn cho mỗi khách giai đoạn và việc khách có muốn nhận ưu đãi không, xem [Giai đoạn khách và nhận ưu đãi](/docs/marketing/stages).
-3. **Ghi lần mua**: lần mua cho Ecbot biết ai mua gì và khi nào, xem [Đơn hàng và nhóm hàng](/docs/marketing/orders). Đơn agent ghi trong chat và đơn bạn chốt đều được tính.
-4. **Tìm khách**: trang này liệt kê những khách nên nhắn tuần này, và vì sao.
-5. **Hành động**: gửi ưu đãi cho họ bằng nút của từng dòng, xem [Gửi ưu đãi](/docs/marketing/send), rồi xem giai đoạn và độ khoẻ danh sách thay đổi.
+3. **Ghi lần mua**: lần mua cho Ecbot biết ai mua gì và khi nào, xem [Đơn hàng và nhóm hàng](/docs/marketing/orders).
+4. **Tìm khách**: trang này chọn những khách nên nhắn tuần này.
+5. **Hành động**: nhắn cho họ, hoặc tạo một [chiến dịch](/docs/marketing/send) tự chạy tiếp, rồi xem kết quả ở đây.
 
 Mới dùng Tiếp thị? Làm theo [Thiết lập Tiếp thị](/docs/marketing/setup) trước, để trang này có lần mua để làm việc.
 
-<Callout title="Gửi ngay từ từng dòng">
-  Mỗi dòng Việc nên làm có một nút gửi. Ecbot chọn khách, soạn sẵn tin và kiểm
-  tra các giới hạn, bạn đọc lại trước khi gửi. Xem [Gửi ưu
-  đãi](/docs/marketing/send).
-</Callout>
+## Việc cần làm tuần này
 
-## Khi nào dùng
-
-Mở trang mỗi tuần một lần để quyết định nhắn cho ai tiếp theo. Mỗi con số trên trang đều mở danh sách khách đã lọc sẵn, nên bạn đi từ con số tới đúng những khách đó chỉ với một cú bấm.
+Thẻ trên cùng liệt kê tối đa 3 việc, mỗi việc một nút. Làm lần lượt từ trên xuống.
 
 <Screenshot
   name="marketing-todos"
-  alt="Trang Tổng quan tiếp thị với danh sách Việc nên làm tuần này"
+  alt="Tổng quan tiếp thị với 3 việc cần làm tuần này"
 >
-  <Mark id="range">
-    Chọn khoảng ngày. Khách chuyển giai đoạn và độ khoẻ danh sách được so với
-    khoảng trước đó.
+  <Mark id="summary">Tin bạn gửi trong 7 ngày qua mang lại gì.</Mark>
+  <Mark id="jobs">Các việc tuần này, việc có ích nhất ở trên.</Mark>
+  <Mark id="send">Nút gửi mở tin soạn sẵn cho nhóm khách đó.</Mark>
+  <Mark id="occasion">
+    Một dịp sắp tới chưa có bài. AI viết sẵn một bài để bạn duyệt.
   </Mark>
-  <Mark id="total">
-    Số khách nên nhắn tuần này, và số khách Ecbot đã bỏ ra.
-  </Mark>
-  <Mark id="rows">
-    Mỗi giai đoạn một dòng: nên làm gì, và áp dụng cho bao nhiêu khách.
-  </Mark>
-  <Mark id="send">Nút gửi mở một tin soạn sẵn cho dòng đó.</Mark>
-  <Mark id="settings">
-    **Cài đặt gửi tin**: giờ gửi, giới hạn và từ khoá dừng cho mọi lần gửi.
+  <Mark id="menu">
+    **Tạo chiến dịch** và **Cài đặt gửi tin** nằm trong menu này.
   </Mark>
 </Screenshot>
 
-## Việc nên làm tuần này
+Các việc hiện theo thứ tự:
 
-Mỗi nhóm khách một dòng, cho biết bao nhiêu khách nên nhắn, và nên làm gì khi mở danh sách:
+1. **Lần gửi đáng làm nhất**: một nhóm khách nên nhắn, như "18 khách hỏi giá 7 ngày qua nhưng chưa mua". Nút sẽ mở [khung gửi tin](/docs/marketing/send#send-to-a-group) với tin đã soạn sẵn.
+2. **Bài chờ duyệt**: các bài AI gợi ý cho bạn. **Xem bài** mở các bài đó, và không bài nào được đăng khi bạn chưa duyệt.
+3. **Dịp chưa có bài**: một ngày lễ hoặc dịp của shop trong 14 ngày tới mà chưa có bài. **Nhờ AI viết bài** để AI viết một bài vào mục Gợi ý.
+4. **Các lần gửi khác**, khi còn chỗ.
 
-| Dòng             | Đếm những khách nào                                                   | Nên làm gì tiếp                                                                                |
-| ---------------- | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| **Mới biết**     | Khách nhắn shop lần đầu trong tuần.                                   | Xem khách đã được trả lời nhanh và đúng chưa, để khách hỏi tiếp.                               |
-| **Quan tâm**     | Khách xem sản phẩm nhưng chưa hỏi giá.                                | Gửi giá, ảnh hoặc đánh giá của sản phẩm khách đã xem.                                          |
-| **Hỏi giá**      | Khách hỏi giá trong 7 ngày qua nhưng chưa mua.                        | Đọc lại cuộc trò chuyện, giải đáp điều khách còn băn khoăn (size, phí ship, giá), mời đặt đơn. |
-| **Đã mua 1 lần** | Khách mua lần đầu được 15 đến 30 ngày.                                | Hỏi khách dùng thấy thế nào, gợi ý món dùng kèm.                                               |
-| **Mua lại**      | Khách sắp dùng hết hàng, tính theo chu kỳ mua lại của từng nhóm hàng. | Nhắc khách đặt lại trước khi hết hàng.                                                         |
-| **Mời quay lại** | Khách đã mua nhưng 31 đến 90 ngày chưa quay lại.                      | Gửi sản phẩm mới hoặc một ưu đãi nhỏ để mời khách quay lại.                                    |
+Làm xong hết, thẻ sẽ báo tuần này xong rồi và cho biết bao nhiêu bài đã hẹn giờ đăng.
 
-Các dòng này là nhóm khách cần làm trong tuần, không phải giai đoạn. **Mời quay lại** không phải giai đoạn: khách trong dòng này vẫn ở Đã mua 1 lần hoặc Mua lại. Xem [Giai đoạn khách và nhận ưu đãi](/docs/marketing/stages).
+### Các nhóm Ecbot có thể gợi ý
 
-### Được nhắn cho ai
+| Nhóm             | Đếm những khách nào                                                   | Nút                    |
+| ---------------- | --------------------------------------------------------------------- | ---------------------- |
+| **Mới biết**     | Khách nhắn shop lần đầu trong tuần.                                   | **Chào khách mới**     |
+| **Quan tâm**     | Khách xem sản phẩm nhưng chưa hỏi giá.                                | **Gửi ưu đãi lần đầu** |
+| **Hỏi giá**      | Khách hỏi giá trong 7 ngày qua nhưng chưa mua.                        | **Nhắc kèm ưu đãi**    |
+| **Đã mua 1 lần** | Khách mua lần đầu được 15 đến 30 ngày.                                | **Gợi ý món kèm**      |
+| **Sắp hết hàng** | Khách sắp dùng hết hàng, tính theo chu kỳ mua lại của từng nhóm hàng. | **Nhắc mua lại**       |
+| **Mời quay lại** | Khách đã mua nhưng 31 đến 90 ngày chưa quay lại.                      | **Mời quay lại**       |
 
-Mỗi dòng chỉ đếm khách mà shop được gửi ưu đãi. Ecbot bỏ ra khách:
+Đây là các nhóm khách cần làm, không phải giai đoạn. Khách trong nhóm **Mời quay lại** vẫn ở Đã mua 1 lần hoặc Mua lại. Xem [Giai đoạn và nhóm gửi tin](/docs/marketing/stages#stages-and-to-do-rows).
 
-- đã dừng nhận ưu đãi vĩnh viễn, hoặc đã nhắn "dừng",
-- đang tạm ngưng nhận ưu đãi, hoặc đang tạm hoãn nhóm hàng của dòng đó,
-- đang bị đánh dấu **Khó chịu**.
-
-Ô tổng ở trên cho biết đã bỏ ra bao nhiêu khách. Khi nhắn, bạn cũng bỏ qua những khách này.
+Mỗi nhóm chỉ đếm khách mà shop được gửi ưu đãi. Ecbot bỏ ra khách đã dừng nhận ưu đãi hoặc đã nhắn "dừng", đang tạm ngưng nhận ưu đãi hoặc tạm hoãn nhóm hàng đó, hoặc đang bị đánh dấu **Khó chịu**.
 
 <OfferCheckDiagram />
 
-## Khách đang ở giai đoạn nào
+## Kết quả
 
-Biểu đồ phễu cho biết bao nhiêu khách đã đi tới từng giai đoạn, chia theo kênh khách nhắn đầu tiên. Bên dưới, mỗi giai đoạn có một thẻ với số khách và tỉ lệ trên tổng số khách. Bấm một thẻ để xem danh sách khách.
+Chọn **7 ngày qua**, **30 ngày qua** hoặc **90 ngày qua** ở góc phải. Mỗi con số được so với cùng số ngày ngay trước đó.
+
+<Screenshot
+  name="marketing-results"
+  alt="Các thẻ Kết quả và thẻ Khách đến từ trên Tổng quan tiếp thị"
+>
+  <Mark id="range">Khoảng ngày cho mọi phần bên dưới.</Mark>
+  <Mark id="cards">Tin đã gửi, lượt trả lời, đơn sau tin và bài đã đăng.</Mark>
+  <Mark id="arrivals">
+    Khách mới chia theo nơi họ đến, và quảng cáo hay bài đăng mang về nhiều
+    khách nhất.
+  </Mark>
+</Screenshot>
+
+- **Tin đã gửi**, **Lượt trả lời**, **Đơn sau tin** và **Bài đã đăng** cho biết Tiếp thị đã làm được gì. Khách trả lời trong 72 giờ, hoặc đặt đơn trong 7 ngày, được tính cho tin đó.
+- **Khách đến từ** chia khách mới theo quảng cáo, bài đăng, website, link có mã và nhắn thẳng, kèm quảng cáo và bài đăng mang về nhiều khách nhất. **Xem tất cả** mở trang [Khách đến từ](/docs/marketing/sources).
+
+## Khách của bạn
+
+<Screenshot
+  name="marketing-customers"
+  alt="Khách của bạn theo giai đoạn, khách chuyển giai đoạn và bot tự nhắc"
+>
+  <Mark id="stages">
+    Số khách ở mỗi giai đoạn, và thay đổi so với những ngày trước. Bấm vào một
+    giai đoạn để xem khách.
+  </Mark>
+  <Mark id="moves">Số khách chuyển từ giai đoạn này sang giai đoạn sau.</Mark>
+  <Mark id="nudges">Bot tự nhắc khách hỏi giá mang lại gì.</Mark>
+</Screenshot>
+
+- **Khách của bạn** cho thấy từng giai đoạn, thêm dòng **Lâu không nhắn** cho khách đã im lặng lâu. Bấm một dòng để mở danh sách khách ở giai đoạn đó.
+- **Khách chuyển giai đoạn** đếm khách đã chuyển, như từ Hỏi giá sang Đã mua 1 lần. **Xem khách** mở danh sách ở giai đoạn mới.
+- **Bot tự nhắc khách hỏi giá** cho biết agent đã nhắc bao nhiêu khách, bao nhiêu khách trả lời trong 24 giờ, đơn hoặc lịch hẹn sau khi nhắc, và bao nhiêu lần không cần nhắc nữa vì khách đã nhắn trước. Bật tính năng này trong [cài đặt nhắc hẹn](/docs/agents/followups) của agent.
+
+## Khách đã đi qua mỗi giai đoạn
+
+Thẻ cuối là tổng cộng dồn từ trước tới nay: bao nhiêu khách đã đến mỗi giai đoạn, chia theo kênh khách nhắn đầu tiên. Phần rơi dưới mỗi giai đoạn cho biết bao nhiêu khách dừng ở đó.
 
 <Screenshot
   name="marketing-funnel"
-  alt="Biểu đồ phễu theo giai đoạn chia theo kênh, mỗi giai đoạn một thẻ"
+  alt="Phễu khách đã đi qua mỗi giai đoạn, chia theo kênh"
 >
   <Mark id="funnel">
-    Mỗi màu là một kênh. Phần giảm dưới mỗi giai đoạn cho biết bao nhiêu khách
-    dừng lại ở đó.
-  </Mark>
-  <Mark id="stages">
-    Mỗi thẻ cho biết số khách, mức thay đổi so với khoảng trước, và tỉ lệ trên
-    tổng số khách.
+    Mỗi màu là một kênh. Phần trăm dưới mỗi giai đoạn là số khách dừng ở đó.
   </Mark>
 </Screenshot>
-
-## Khách chuyển giai đoạn
-
-Bao nhiêu khách chuyển từ giai đoạn này sang giai đoạn khác trong khoảng ngày đã chọn, ví dụ từ Hỏi giá sang Đã mua 1 lần. **Xem khách** mở danh sách ở giai đoạn mới.
-
-## Danh sách có khoẻ không
-
-- **Dừng nhận tin**: khách dừng nhận ưu đãi trong khoảng ngày, so với khoảng trước. Càng thấp càng tốt.
-- **Đang tạm ngưng**: khách sẽ tự nhận tin lại khi hết hạn tạm ngưng.
-
-Số khách dừng nhận tin tăng là tín hiệu shop đang nhắn quá nhiều.
-
-<Screenshot
-  name="marketing-moves"
-  alt="Khách chuyển giai đoạn trong 7 ngày qua và các thẻ độ khoẻ danh sách"
->
-  <Mark id="moves">
-    Bao nhiêu khách chuyển giữa hai giai đoạn trong khoảng ngày.
-  </Mark>
-  <Mark id="view">**Xem khách** mở danh sách khách ở giai đoạn mới.</Mark>
-  <Mark id="health">
-    Dừng nhận tin và Đang tạm ngưng cho biết shop có đang nhắn quá nhiều không.
-  </Mark>
-</Screenshot>
-
-## Khoảng ngày và các dòng Việc nên làm
-
-Khoảng ngày ở góc trên bên phải đổi biểu đồ phễu, khách chuyển giai đoạn và độ khoẻ danh sách. Khoảng ngày không đổi các dòng Việc nên làm: mỗi dòng giữ khung ngày riêng, ví dụ 7 ngày qua với Hỏi giá, hay 31 đến 90 ngày với Mời quay lại, và luôn tính đến hôm nay.
 
 Đọc [Giai đoạn khách và nhận ưu đãi](/docs/marketing/stages) để biết mỗi giai đoạn được gắn thế nào.

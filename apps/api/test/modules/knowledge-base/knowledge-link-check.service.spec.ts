@@ -1,7 +1,9 @@
+import * as Sentry from '@sentry/nestjs';
 import { of, throwError } from 'rxjs';
 import { KnowledgeLinkCheckService } from '@app/modules/knowledge-base/services/knowledge-link-check.service';
 import { ENUM_KNOWLEDGE_LINK_CHECK_ERROR } from '@app/modules/knowledge-base/enums/knowledge-link-check-error.enum';
 
+jest.mock('@sentry/nestjs', () => ({ captureException: jest.fn() }));
 jest.mock('@app/common/utils/gcp-id-token.util', () => ({
     getInternalAuthHeader: jest.fn().mockResolvedValue({}),
 }));
@@ -24,7 +26,8 @@ describe('KnowledgeLinkCheckService', () => {
         expect(post).toHaveBeenCalledWith(
             'http://ai.test/api/rag/links/check',
             { url: 'https://lumi.vn/menu' },
-            expect.objectContaining({ timeout: 30000 })
+            // Long enough for a sleeping AI service to wake up.
+            expect.objectContaining({ timeout: 90000 })
         );
     });
 
@@ -88,5 +91,14 @@ describe('KnowledgeLinkCheckService', () => {
             found: true,
             error: ENUM_KNOWLEDGE_LINK_CHECK_ERROR.UNREADABLE,
         });
+        // The owner sees one card for every failure; Sentry keeps the cause,
+        // with the host only (a shared file's path is its access key).
+        expect(Sentry.captureException).toHaveBeenCalledWith(
+            expect.any(Error),
+            expect.objectContaining({
+                tags: { feature: 'knowledge_link_check' },
+                extra: { host: 'docs.google.com' },
+            })
+        );
     });
 });

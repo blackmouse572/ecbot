@@ -1,23 +1,32 @@
 ---
 title: Self-hosting
-description: Run Ecbot on your own machine or server. Install the tools, fill the env files with one command, start the Docker services and run the apps.
+description: Run Ecbot on your computer to develop it, or on a server for your team. One command fills the env files, and you finish setup in the browser.
 faq:
   - q: Do I need to install Ecbot to use it?
     a: No. The hosted Ecbot at ecbot.dev needs no installation. Install it yourself only to develop Ecbot or to run it on your own server.
-  - q: Which keys do I need?
-    a: Only an OpenRouter API key is required to get replies. Email (Resend), Facebook, Zalo, Firecrawl and Composio keys are optional and only needed for those features.
-  - q: Which accounts can I log in with locally?
-    a: The seed creates test users such as admin@mail.com and business@mail.com. Their password is set in apps/api/src/migration/seeds/migration.user.seed.ts.
+  - q: Which AI provider do I need?
+    a: One API key from OpenRouter, Claude, OpenAI, Google AI, Cloudflare AI, AWS Bedrock or any service that follows the OpenAI standard. OpenRouter is the easiest, because it also runs knowledge search by meaning. With another provider, search works by keyword.
+  - q: Which other keys do I need?
+    a: None to start. Email (Resend) is needed to invite people and reset passwords. Facebook, Instagram and Zalo need your own approved app. Telegram, the website widget and the REST API channel work without any key.
+  - q: Which accounts can I log in with on my computer?
+    a: The demo seed creates test users such as admin@mail.com and business@mail.com. Their password is in apps/api/src/migration/seeds/migration.user.seed.ts. Never run the seed on a public server.
 ---
 
-Ecbot is open source, so you can run the whole stack yourself: the API, the web app and the AI service, backed by Postgres, Redis and a Cloud Tasks emulator in Docker. A setup script fills in the configuration, so a fresh checkout can be running in about 15 minutes. If you only want to use Ecbot, [set up your first agent](/docs/getting-started/setup) on the hosted version instead.
+Ecbot is open source, so you can run the whole stack yourself: the API, the web app and the AI service, with Postgres, Redis and file storage in Docker. There are two ways to run it:
+
+- **On your computer**, to develop Ecbot. The apps run with hot reload and the demo seed gives you test accounts.
+- **On a server**, for your team. Everything runs in Docker behind Caddy with HTTPS, and you create the first account in the browser.
+
+If you only want to use Ecbot, [set up your first agent](/docs/getting-started/setup) on the hosted version instead.
 
 ## Requirements
 
 - Node.js 22 and pnpm 9 (`corepack enable`).
 - Docker with Docker Compose.
-- Python 3.12 or newer and [uv](https://docs.astral.sh/uv/), for the AI service.
-- An [OpenRouter](https://openrouter.ai) API key.
+- An API key from one AI provider: OpenRouter, Claude, OpenAI, Google AI, Cloudflare AI, AWS Bedrock, or a service that follows the OpenAI standard such as DeepSeek, Groq or Ollama.
+- On your computer only: Python 3.12 or newer and [uv](https://docs.astral.sh/uv/), for the AI service.
+
+## Run it on your computer
 
 <Steps>
 <Step>
@@ -39,7 +48,7 @@ pnpm install
 pnpm setup:local
 ```
 
-The script creates `.env` for the API, the web app and the AI service from their `.env.example` files. It generates the JWT keys, internal secrets and matching API keys for you, and asks only for values you must supply, such as the OpenRouter key. It never overwrites a value you already set, so it is safe to run again. Use `pnpm setup:local --check` to list what is still missing. See [Configuration](/docs/dev/configuration) for every variable.
+The script creates `.env` for the API, the web app and the AI service from their `.env.example` files. It generates the JWT keys, the internal secrets, `SECRET_KEY` and matching API keys for you, and asks only for values you must supply. It asks for an OpenRouter key first: paste one, or press Enter to skip it if you will use another provider. It never overwrites a value you already set, so it is safe to run again. `pnpm setup:local --check` lists what is still missing. [Configuration](/docs/dev/configuration) explains every variable.
 
 </Step>
 <Step>
@@ -50,7 +59,7 @@ The script creates `.env` for the API, the web app and the AI service from their
 docker compose up -d
 ```
 
-This starts Postgres with pgvector (5432), Redis (6379), the JWKS server (3011), the Bull board (3010) and the Cloud Tasks emulator (8123).
+This starts Postgres with pgvector (5432), Redis (6379), the JWKS server (3011) and the Cloud Tasks emulator (8123).
 
 </Step>
 <Step>
@@ -68,19 +77,95 @@ pnpm db:seed
 ### Run the apps
 
 ```bash
-pnpm dev:app                     # API on :8080 and web app on :5173
+pnpm dev:app                        # API on :8080 and web app on :5173
 cd apps/ai && uv sync && pnpm dev   # AI service on :8000
 ```
 
-Open http://localhost:5173 and log in with a seed user.
+Open http://localhost:5173 and log in with a seed user. If you skipped the OpenRouter key, add your provider as described in [Choose your AI provider](#choose-your-ai-provider).
 
 </Step>
 </Steps>
 
-## Background jobs
+### Background jobs
 
-Knowledge processing, emails and follow-ups run as Cloud Tasks. To run them locally, uncomment `CLOUD_TASKS_EMULATOR_HOST=localhost:8123` in `apps/api/.env`. The emulator runs in Docker and calls the API back at `API_BACKEND_URL`, so that address must be reachable from inside the container (on Linux, use the Docker bridge address rather than `localhost`).
+Knowledge processing, emails and follow-ups run as Cloud Tasks. To run them on your computer, uncomment `CLOUD_TASKS_EMULATOR_HOST=localhost:8123` in `apps/api/.env`. The emulator runs in Docker and calls the API back at `API_BACKEND_URL`, so that address must be reachable from inside the container. On Linux, use the Docker bridge address rather than `localhost`.
 
-## Run everything in Docker
+### Uploads
 
-The compose file also has profiles that run the apps in containers: `docker compose --profile app up -d` adds the API and web app, and `--profile full` adds the AI service too. The web app is then on http://localhost, and the schema is created for you. To run Ecbot on your own server with HTTPS, follow the [self-hosting guide](https://github.com/blackmouse572/ecbot/blob/main/docs/self-hosting.md).
+`docker compose up -d` doesn't start file storage. To upload photos and knowledge files while you develop, point the `AWS_S3_*` variables in `apps/api/.env` and the `MINIO_*` variables in `apps/ai/.env` at an S3-compatible bucket, such as Cloudflare R2 or MinIO. The server setup below includes its own storage.
+
+## Run it on a server
+
+On a Linux server with 2 CPUs and at least 4 GB of RAM, and a domain whose DNS points at it, run:
+
+```bash
+git clone https://github.com/blackmouse572/ecbot.git
+cd ecbot
+pnpm install
+pnpm setup:local
+```
+
+Set `SITE_URL=https://chat.example.com` in the root `.env` and `APP_ENV=production` in `apps/api/.env`, then start everything:
+
+```bash
+docker compose --profile full up -d --build
+```
+
+Compose runs the API, the AI service, the web app, Postgres, Redis and file storage. Caddy serves them all on your domain and gets an HTTPS certificate on first start. The `migrate` service creates the database schema before the API starts.
+
+<Steps>
+<Step>
+
+### Create the admin account
+
+Open your `SITE_URL`. A new server shows **Set up Ecbot**: enter your name, email and password to create the admin account for this server. **Let others sign up** decides who can join. When it's off, only people you invite can create an account. Open the page right after the stack starts, because it closes as soon as the first account exists.
+
+</Step>
+<Step>
+
+### Connect AI
+
+Next, **Connect AI** asks for at least one provider. Choose **Add provider**, pick where you have an API key, and paste it. **Save** checks the key before it keeps it. **Continue** unlocks once your providers can do every job the bot needs, such as replies, tags and summaries. If one provider can't do them all, add a second one.
+
+</Step>
+<Step>
+
+### Invite your team
+
+You land in the app. Create your workspace and agent as in [Set up your first agent](/docs/getting-started/setup), and invite your team from **Workspace settings**. Email invitations need a Resend key and a verified sender in `apps/api/.env` (`RESEND_API_KEY` and `EMAIL_FROM`).
+
+</Step>
+</Steps>
+
+The [self-hosting guide](https://github.com/blackmouse572/ecbot/blob/main/docs/self-hosting.md) in the repository covers the rest: what listens where, using your own S3 or R2 bucket, upgrades, backups and known limits.
+
+## Choose your AI provider
+
+Ecbot works with any of these, and you can add more than one:
+
+| Provider      | What you enter                                                                                             |
+| ------------- | ---------------------------------------------------------------------------------------------------------- |
+| OpenRouter    | An API key. One key reaches many models.                                                                   |
+| Claude        | An Anthropic API key.                                                                                      |
+| OpenAI        | An OpenAI API key.                                                                                         |
+| Google AI     | A Gemini API key.                                                                                          |
+| Cloudflare AI | An API token and your Cloudflare account ID.                                                               |
+| AWS Bedrock   | A Bedrock API key and the AWS region.                                                                      |
+| Other service | The API address and key of any service that follows the OpenAI standard, such as DeepSeek, Groq or Ollama. |
+
+Keys are encrypted with `SECRET_KEY` and saved in the database. After you save one, only its last 4 characters show. An `OPENROUTER_API_KEY` in `apps/ai/.env` also shows up as a provider, marked **Set in the server's .env file**.
+
+The first provider you add takes every job it can do. A provider you add later takes only the jobs nobody else does yet. To change which model does what, open **Settings**, then **AI** under **This server**:
+
+- **Providers** lists every provider. Add one, change its key or delete it here.
+- **Features** has one row per job: reply to customers, tags and summaries, read customer photos, build agents and hand off to staff, and search the knowledge base. Pick a model for each from every provider that can do it.
+
+Each feature shows **On**, **Fallback** or **Off**, and hovering it tells you why. Without OpenRouter, two features run on a fallback: building agents and handoffs use the extraction model, and knowledge search finds matches by keyword instead of by meaning. A feature is **Off** when no provider you added can do it.
+
+## Server settings
+
+Super admins see a **This server** group in **Settings**:
+
+- **Sign-up and access**: the **Let others sign up** switch. People with a pending invitation can still create an account when it's off.
+- **Server status**: whether photos and files, email, and the bot check on sign-up (Cloudflare Turnstile) are set up. Turnstile is worth setting up if sign-up is open.
+- **AI**: providers and features, as above.

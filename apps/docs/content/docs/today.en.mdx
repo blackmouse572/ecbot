@@ -1,0 +1,73 @@
+---
+title: Today
+description: Today is your home page in Ecbot. It shows how the day is going, who to reply to first, what needs you and how your agents performed.
+faq:
+  - q: What counts as Handled by the bot?
+    a: Chats the agent finished on its own today, without handing them to your staff. The small percentage is their share of today's chats.
+  - q: Why don't I see some Needs you tiles?
+    a: A tile only shows when it has work and you are allowed to do that work, for example Orders to confirm needs permission to read orders. When nothing is left, the section hides.
+  - q: Where did the Dashboard go?
+    a: It is now Today, the first item in the sidebar and the first tab on a phone. The charts you knew are under Results, lower on the same page.
+  - q: Why is there a checklist at the top?
+    a: A new workspace sees Get your agent live on top of the page. It stays there until all five steps are done, then goes away by itself.
+---
+
+**Today** is the first page in the sidebar and the page Ecbot opens on. It answers three questions in order: how is the day going, what needs me now, and how are my agents doing over time. On a phone it is the first of the four tabs at the bottom.
+
+<Screenshot
+  name="today"
+  alt="The Today page with the greeting, today's numbers, the Needs you section and Results"
+>
+  <Mark id="summary">
+    A one-line summary of the day. **Reply first** beside it points at the
+    customer who has waited longest.
+  </Mark>
+  <Mark id="numbers">Today's four numbers, each compared with yesterday.</Mark>
+  <Mark id="needs">
+    **Needs you**: one tile per kind of work waiting for you, with a button that
+    takes you to it.
+  </Mark>
+  <Mark id="results">**Results**: charts over 7, 30 or 90 days.</Mark>
+</Screenshot>
+
+## How the day is going
+
+The header greets you and sums up the day, for example "Today the bot handled 34 chats on its own and logged 3 orders. 4 tasks are waiting for you." When a customer is waiting for staff, the **Reply first** card names the one who has waited longest, how long and why the chat was handed over. **Reply** opens that conversation.
+
+Below it, four numbers for today, each with yesterday's figure, the change and a small 7-day line:
+
+| Number                 | What it counts                                                       |
+| ---------------------- | -------------------------------------------------------------------- |
+| **New customers**      | People who messaged you for the first time today.                    |
+| **Handled by the bot** | Chats the agent finished without your staff, and their share of all. |
+| **Passed to you**      | Chats the agent handed to your staff today.                          |
+| **New orders**         | Orders recorded today.                                               |
+
+## Needs you
+
+**Needs you** gathers the work the agent can't finish alone. The count beside the title is the number of tasks. Each tile has its own count and one button:
+
+| Tile                              | What it means                                                                                | Button                                                                                    |
+| --------------------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| **Customers waiting for you**     | Customers waiting for a staff reply, with the longest wait.                                  | **Reply to customers** opens [Conversations](/docs/conversations) on **Waiting for you**. |
+| **Orders to confirm**             | Orders the agent logged that wait for your team.                                             | **View orders** opens [Orders](/docs/marketing/orders).                                   |
+| **Missing knowledge**             | Questions the agent could not answer, with the first one quoted.                             | **Add knowledge** opens the [answer form](/docs/needs-attention).                         |
+| **Asked for a price, not closed** | Customers who asked for a price in the last 24 hours and haven't ordered, except upset ones. | **View customers** opens the customer list filtered to them.                              |
+| **Connection problems**           | A channel the platform blocked, or a tool whose sign-in expired or was revoked.              | **Reconnect** or **Sign in again** on each row.                                           |
+
+A tile shows only when it has work and you are allowed to do it. When nothing is left, the section hides and the summary says "Nothing is waiting for you."
+
+## Results
+
+**Results** shows how your agents did over the **Last 7 days**, **Last 30 days** or **Last 90 days**, compared with the period before. **Refresh** fetches new numbers (they are kept for 10 minutes). Three rates sit on top: **Conversion rate**, **Positive conversations** and **Handoff rate**. The tabs below go deeper:
+
+- **Conversion**: new customers and orders per day, the path from first message to order, orders by channel and the median time to order.
+- **Satisfaction**: how conversations ended (positive, negative, complaint) and satisfaction by channel.
+- **Bot performance**: chats the bot resolved or handed over, why they were handed over, each agent's first reply time and tool errors.
+- **Customer groups**: customers by tag, new and returning customers, and customers by channel.
+
+Beside the charts, **Unhappy customers** lists recent conversations that ended badly so you can follow up, **Customers by tag** shows your biggest groups, and **Recent Activity** shows the latest changes in the workspace.
+
+## A new workspace
+
+Until your first agent is live, Today opens with **Get your agent live**, a five-step checklist: create your first agent, connect a channel, connect the agent to the channel, activate it, and get your first conversation. See [Sign up and create your first agent](/docs/getting-started/setup).

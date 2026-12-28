@@ -1,6 +1,6 @@
 ---
 title: Bài đăng
-description: Viết bài một lần, Ecbot đăng lên Trang Facebook, Instagram, Threads và kênh Telegram của bạn, ngay hoặc vào giờ bạn chọn. Bot còn gợi ý sẵn bài cho cả tuần.
+description: Lên lịch bài trên lịch, để AI gợi ý bài cho ngày lễ và dịp của shop, và dạy AI thông điệp, giọng thương hiệu và đối thủ của bạn.
 faq:
   - q: Ecbot đăng được lên những kênh nào?
     a: Trang Facebook, tài khoản Instagram doanh nghiệp, Threads và kênh Telegram. Zalo OA và TikTok chưa hỗ trợ.
@@ -11,14 +11,41 @@ faq:
   - q: Vì sao ảnh của tôi bị đổi sang JPEG?
     a: Instagram chỉ nhận ảnh JPEG, nên Ecbot đổi mọi ảnh sang JPEG trước khi tải lên. Ảnh PNG nền trong suốt sẽ có nền trắng.
   - q: Tôi tải được bao nhiêu ảnh?
-    a: Tối đa 10 ảnh mỗi bài, mỗi ảnh 8 MB, và 100 ảnh mỗi ngày cho mỗi workspace. Ảnh đã tải lên nhưng không dùng trong bài nào sẽ được xoá sau 7 ngày.
+    a: Tối đa 10 ảnh mỗi bài, mỗi ảnh 8 MB, và 100 ảnh mỗi ngày cho mỗi workspace. Ảnh đã tải lên nhưng không dùng trong bài nào sẽ được xóa sau 7 ngày.
+  - q: Hồ sơ nội dung thay đổi gì?
+    a: Mọi thứ AI viết cho Tiếp thị. Bài gợi ý, bài bạn nhờ AI viết, và tin gửi khách đều theo thông điệp chính, giọng thương hiệu và thông tin cố định của bạn.
 ---
 
-**Bài đăng** nằm trong nhóm **Tiếp thị** ở thanh bên của ứng dụng. Viết bài một lần, chọn Trang và tài khoản, Ecbot đăng lên từng nơi, ngay hoặc vào giờ bạn chọn. Mỗi kênh có thể có bản riêng, do bạn hoặc AI viết.
+**Bài đăng** nằm trong nhóm **Tiếp thị** ở thanh bên. Viết bài một lần, chọn Trang và tài khoản, Ecbot đăng lên từng nơi, ngay hoặc vào giờ bạn chọn. Trang có bốn tab: **Lịch** cho bài của bạn, và **Thông điệp**, **Giọng thương hiệu**, **Đối thủ** để dạy AI cách viết cho shop.
+
+## Lịch
+
+<Screenshot
+  name="marketing-calendar"
+  alt="Lịch Bài đăng với Sắp đăng, chế độ xem tuần và Dịp sắp tới"
+>
+  <Mark id="parts">Lịch, và ba phần của hồ sơ nội dung.</Mark>
+  <Mark id="views">Xem bài theo tuần, theo tháng, hoặc dạng danh sách.</Mark>
+  <Mark id="upnext">Các bài sắp đăng.</Mark>
+  <Mark id="rail">
+    Ngày lễ và dịp của shop trong 30 ngày tới, và dịp nào đã có bài.
+  </Mark>
+  <Mark id="write">**Soạn bài** mở khung viết bài.</Mark>
+</Screenshot>
+
+- **Tuần** và **Tháng** cho thấy mọi bài có giờ đăng (gợi ý, đã hẹn giờ, đã đăng hoặc lỗi) theo ngày giờ. Kéo bài sang giờ khác để dời, hoặc bấm một ô trống để viết bài cho giờ đó.
+- **Danh sách** chia bài theo tab: **Gợi ý**, **Lên lịch**, **Đã đăng**, **Bản nháp** và **Lỗi**.
+- **Sắp đăng** cho thấy các bài sắp lên, kèm kênh của từng bài.
+
+### Dịp sắp tới
+
+Khung cạnh lịch liệt kê ngày lễ và dịp riêng của shop trong 30 ngày tới. Mỗi dịp cho biết đã có bài hẹn giờ, có bài gợi ý chờ duyệt, hay chưa có bài. Với dịp chưa có bài, bấm **Nhờ AI viết bài**: AI viết một bài và đặt vào **Gợi ý** để bạn duyệt.
+
+Bấm **Thêm dịp của shop** để thêm dịp riêng, như sinh nhật shop hay ngày ra mắt, và đánh dấu **Lặp lại mỗi năm** nếu dịp đó năm nào cũng có. Tổng quan tiếp thị sẽ nhắc bạn khi một dịp còn 14 ngày mà chưa có bài.
 
 ## Soạn bài
 
-1. Mở **Tiếp thị › Bài đăng** và bấm **Soạn bài**.
+1. Mở **Tiếp thị › Bài đăng** và bấm **Soạn bài**, hoặc bấm một ô trống trên lịch.
 2. Viết nội dung và thêm ảnh nếu cần.
 3. Ở **Đăng lên**, chọn Trang và tài khoản.
 4. Xem trước từng kênh. Kênh có vấn đề sẽ được báo, ví dụ Instagram chưa có ảnh, hoặc Threads quá 500 ký tự. Bấm **Sửa bản này** để kênh đó có nội dung riêng, hoặc để AI viết bản cho từng kênh.
@@ -35,9 +62,86 @@ Mỗi bài trong danh sách có kết quả theo từng tài khoản. Mở ra đ
 
 ## Bài gợi ý
 
-Ecbot có thể viết sẵn bài cho tuần sau. Bấm **Cài đặt gợi ý** để bật, rồi chọn số bài mỗi tuần, ngày và giờ đăng, tài khoản, nơi lấy ý (sản phẩm của bạn, ưu đãi đang chạy, câu khách hỏi, ngày lễ và ngày sale) và những gì bot không được nhắc đến.
+Ecbot có thể viết sẵn bài cho tuần sau. Bấm **Cài đặt gợi ý** để bật.
 
-Gợi ý mới có vào sáng thứ 2 hằng tuần, ở tab **Gợi ý**. Mỗi thẻ cho biết vì sao bot viết bài này, đăng lên đâu và khi nào. **Duyệt và lên lịch** đặt bài vào đúng giờ gợi ý, **Sửa** để chỉnh, **Bỏ qua** để bỏ. Bài gợi ý chỉ có chữ, nên không đăng lên Instagram.
+<Screenshot name="marketing-suggest-settings" alt="Khung Cài đặt gợi ý">
+  <Mark id="switch">Bật hoặc tắt gợi ý hằng tuần.</Mark>
+  <Mark id="when">Số bài mỗi tuần, giờ đăng và ngày đăng.</Mark>
+  <Mark id="ideas">AI lấy ý từ đâu.</Mark>
+</Screenshot>
+
+Chọn số bài mỗi tuần, giờ và ngày đăng, tài khoản nhận gợi ý, nơi lấy ý (sản phẩm và ảnh trong kho kiến thức, ưu đãi đang chạy trong Tiếp thị, câu khách hỏi nhiều trong tuần, ngày lễ và ngày sale) và những gì AI không được nhắc đến.
+
+Gợi ý mới có vào sáng thứ 2 hằng tuần, ở tab **Gợi ý**, và lịch cho biết bao nhiêu bài đang chờ bạn.
+
+<Screenshot
+  name="marketing-suggestions"
+  alt="Các bài gợi ý, mỗi bài kèm lý do AI viết"
+>
+  <Mark id="card">
+    Mỗi bài gợi ý cho biết vì sao AI viết, đăng lên đâu và khi nào.
+  </Mark>
+  <Mark id="approve">**Duyệt và lên lịch** đặt bài vào đúng giờ.</Mark>
+  <Mark id="settings">
+    **Cài đặt gợi ý** cho số bài, thời gian và nơi đăng.
+  </Mark>
+</Screenshot>
+
+**Sửa** mở bài gợi ý để chỉnh, **Bỏ qua** để bỏ. Bài gợi ý chỉ có chữ, nên chưa đăng lên Instagram cho tới khi bạn thêm ảnh.
+
+## Dạy AI về shop của bạn [#teach-the-ai-about-your-shop]
+
+Các tab **Thông điệp**, **Giọng thương hiệu** và **Đối thủ** tạo thành hồ sơ nội dung. Mỗi tab ghi rõ nơi được dùng, sau dòng **Dùng khi viết:** là **Gợi ý bài**, **Soạn bài** và **Tin gửi khách**. Bấm biểu tượng bút trên một thẻ để sửa.
+
+Lần đầu mở một trong các tab này, Ecbot mời bạn **Soạn hồ sơ**: nhập trang web hoặc trang Facebook của shop và tối đa 5 trang của đối thủ. AI còn đọc kho kiến thức, agent, tin nhắn của khách trong 30 ngày qua, ưu đãi đã gửi và bài đã đăng. Việc này mất chừng một phút, và bạn nhận thông báo khi xong. Mỗi mục ghi rõ nguồn: **AI đoán**, **Bạn nhập** hoặc **Từ dữ liệu**. Hãy xem các mục AI đoán trước.
+
+### Thông điệp
+
+<Screenshot
+  name="marketing-profile"
+  alt="Tab Thông điệp với thông điệp chính và trụ cột nội dung"
+>
+  <Mark id="used">Nơi AI dùng tab này.</Mark>
+  <Mark id="messages">1 đến 3 điều khách nên nhớ về shop.</Mark>
+  <Mark id="pillars">
+    Các chủ đề bài đăng xoay vòng, với mục tiêu và số bài thực tế.
+  </Mark>
+</Screenshot>
+
+- **Thông điệp chính**: mỗi dòng một ý, ví dụ "Tư vấn miễn phí theo loại da, ngay trong tin nhắn". AI lồng các ý này vào bài thay vì chép nguyên văn.
+- **Trụ cột nội dung**: các chủ đề bài đăng xoay vòng, như Mẹo hay, Sản phẩm và ưu đãi, Đánh giá của khách, mỗi chủ đề một tỷ lệ, cộng lại 100%. Thanh ngang so mục tiêu với bài đã đăng trong 30 ngày qua.
+
+### Giọng thương hiệu
+
+<Screenshot
+  name="marketing-voice"
+  alt="Tab Giọng thương hiệu với cách nói, từ ngữ, và đúng giọng và sai giọng"
+>
+  <Mark id="how">
+    Shop xưng hô với khách thế nào, thân mật cỡ nào, tính cách, và emoji.
+  </Mark>
+  <Mark id="words">Từ nên dùng, và từ không bao giờ dùng.</Mark>
+  <Mark id="pair">
+    Một câu đúng giọng shop, và một câu bạn không bao giờ viết.
+  </Mark>
+</Screenshot>
+
+Bên dưới, **Bài mẫu** giữ các bài bạn thích để AI học giọng của bạn, và **Thông tin cố định** giữ hotline, link đặt hàng, địa chỉ và những gì không được nhắc đến. AI viết thông tin cố định đúng như bạn gõ. Khi bạn chưa đặt giọng ở đây, bài đăng dùng giọng của agent.
+
+### Đối thủ
+
+<Screenshot
+  name="marketing-competitors"
+  alt="Tab Đối thủ với khoảng trống và bảng so sánh"
+>
+  <Mark id="gaps">Chỗ shop bạn làm tốt hơn, và điều nên học từ họ.</Mark>
+  <Mark id="compare">
+    Mỗi đối thủ hứa gì, bán cho ai, giá và giao hàng ra sao.
+  </Mark>
+  <Mark id="add">**Thêm đối thủ** để thêm tối đa 5 shop.</Mark>
+</Screenshot>
+
+AI dùng các khoảng trống để bài của bạn nổi bật, ví dụ nhấn mạnh tư vấn da miễn phí nếu đối thủ không có.
 
 ## Bật đăng bài cho Facebook và Instagram
 
