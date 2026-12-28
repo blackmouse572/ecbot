@@ -9,7 +9,8 @@ import { IRequestApp } from 'src/common/request/interfaces/request.interface';
 
 /**
  * Welcomes a new owner by email once sign-up ends, that is when their first
- * workspace exists. Later workspaces and invited members get nothing. Never
+ * workspace exists. Later workspaces (even after deleting the first) and
+ * invited members get nothing. Never
  * fails the workspace create.
  */
 @Injectable()
@@ -24,9 +25,10 @@ export class OnboardedEmailService {
 
     async send(owner: UserEntity, workspace: WorkspaceEntity): Promise<void> {
         try {
+            // Soft-deleted workspaces count too: deleting the first and
+            // making another is not a new sign-up.
             const owned = await this.workspaceRepository.getTotal({
                 owner: owner.id,
-                deleted: false,
             });
             if (owned !== 1) return;
 
@@ -42,8 +44,8 @@ export class OnboardedEmailService {
                             this.cls.get<IRequestApp>(CLS_REQ)?.__language,
                     },
                 },
-                // One per person: a second first workspace (after deleting
-                // the first) reuses the name, which Cloud Tasks refuses.
+                // A fixed name also stops a double submit: Cloud Tasks
+                // refuses a reused name for about an hour.
                 { taskName: `${ENUM_SEND_EMAIL_PROCESS.ONBOARDED}-${owner.id}` }
             );
         } catch (err: unknown) {

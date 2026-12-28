@@ -180,8 +180,13 @@ export class AwsSESProvider implements IEmailService {
 
     async sendOnboarded(
         { name, email }: EmailSendDto,
-        { workspaceName, dashboardUrl }: EmailOnboardedDto
+        { workspaceName, dashboardUrl, language }: EmailOnboardedDto
     ): Promise<boolean> {
+        // The SES template has only these two branches, as the Resend copy.
+        const lang =
+            language === ENUM_MESSAGE_LANGUAGE.VI
+                ? ENUM_MESSAGE_LANGUAGE.VI
+                : ENUM_MESSAGE_LANGUAGE.EN;
         try {
             await this.awsSESService.send({
                 templateName: ENUM_SEND_EMAIL_PROCESS.ONBOARDED,
@@ -194,6 +199,7 @@ export class AwsSESProvider implements IEmailService {
                     homeUrl: this.homeUrl,
                     workspaceName,
                     dashboardUrl: `${this.homeUrl}${dashboardUrl}`,
+                    language: lang,
                 },
             });
             return true;

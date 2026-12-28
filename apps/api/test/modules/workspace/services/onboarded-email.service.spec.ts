@@ -27,10 +27,9 @@ describe('OnboardedEmailService.send', () => {
     it('welcomes the owner of a first workspace, once, in the language of the request', async () => {
         await service.send(owner, workspace);
 
-        expect(getTotal).toHaveBeenCalledWith({
-            owner: 'user-1',
-            deleted: false,
-        });
+        // Deleted workspaces count: deleting the first and making another
+        // is not a new sign-up.
+        expect(getTotal).toHaveBeenCalledWith({ owner: 'user-1' });
         expect(enqueue).toHaveBeenCalledWith(
             'email',
             ENUM_SEND_EMAIL_PROCESS.ONBOARDED,
@@ -42,12 +41,12 @@ describe('OnboardedEmailService.send', () => {
                     language: 'vi',
                 },
             },
-            // A fixed name: Cloud Tasks refuses a second task with it.
+            // A fixed name also stops a double submit within the hour.
             { taskName: 'ONBOARDED-user-1' }
         );
     });
 
-    it('does not welcome someone who already owns a workspace', async () => {
+    it('does not welcome someone who owns or owned another workspace', async () => {
         getTotal.mockResolvedValue(2);
 
         await service.send(owner, workspace);
