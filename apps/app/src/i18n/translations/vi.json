@@ -3856,7 +3856,7 @@
     "destructiveAction": "Có thể xóa dữ liệu",
     "actionCost": {
       "normal": "Thêm khoảng {{count}} token vào mỗi tin nhắn.",
-      "heavy": "Thêm khoảng {{count}} token vào mỗi tin nhắn, nên mỗi câu trả lời tốn hơn. Hãy tắt các action mà agent này không cần."
+      "heavy": "Thêm khoảng {{count}} token vào mỗi tin nhắn, nên agent trả lời chậm hơn và tốn token hơn. Hãy tắt các action mà agent này không cần."
     },
     "batch": {
       "delete": {
@@ -4249,7 +4249,9 @@
         "description": "Kết nối công cụ trong workspace để agent có thể tra cứu hoặc thực hiện thao tác cho khách hàng."
       },
       "actionsEmptyTitle": "Chưa có action nào",
-      "reauth": "Xác thực lại"
+      "reauth": "Xác thực lại",
+      "slow": "Trả lời chậm",
+      "slowAll": "Các công cụ thêm khoảng {{count}} token vào mỗi tin nhắn, nên agent trả lời chậm hơn và tốn token hơn. Mở từng công cụ để tắt các action agent này không cần."
     },
     "addDrawer": {
       "title": "Thêm công cụ",

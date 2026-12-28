@@ -52,7 +52,10 @@ export const StatusPill = ({
               </span>
             )}
             <a
-              href={docsUrl("customers#conversation-statuses", i18n.language)}
+              href={docsUrl(
+                "conversations#conversation-statuses",
+                i18n.language,
+              )}
               target="_blank"
               rel="noreferrer"
               // The tooltip is portalled, but React still bubbles the click to the list row.

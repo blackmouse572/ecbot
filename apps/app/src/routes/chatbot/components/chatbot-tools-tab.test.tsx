@@ -13,6 +13,7 @@ const tools = [
     name: "Kiểm tra tồn kho",
     status: "ACTIVE",
     enabledActions: null,
+    promptTokens: 300,
   },
   {
     id: "t-2",
@@ -21,12 +22,17 @@ const tools = [
     status: "NEEDS_REAUTH",
     enabledActions: null,
     toolkit: "googlesheets",
+    promptTokens: 2_000,
   },
 ];
 
 vi.mock("react-i18next", () => ({
   initReactI18next: { type: "3rdParty", init: () => {} },
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, opts?: { count?: string }) =>
+      opts?.count ? `${key} ${opts.count}` : key,
+    i18n: { language: "en" },
+  }),
 }));
 
 vi.mock("@/hooks/use-media-query", () => ({ useMediaQuery: () => phone.on }));
@@ -76,6 +82,8 @@ describe("ChatbotToolsTab", () => {
     phone.on = false;
     list.isError = false;
     list.empty = false;
+    tools[0].promptTokens = 300;
+    tools[1].promptTokens = 2_000;
   });
 
   it("titles the card with the tool count and opens recent runs from it", async () => {
@@ -160,5 +168,35 @@ describe("ChatbotToolsTab", () => {
     for (const dither of dithers) {
       expect(dither.parentElement?.contains(actions)).toBe(false);
     }
+  });
+
+  // Each action an agent has on rides along with every message, so many of
+  // them slow its answers: counted on what is on, not on the whole toolkit.
+  it("flags no tool as slow while the tools it has on stay light", () => {
+    renderTab();
+
+    expect(screen.queryByText("tools.chatbotTab.slow")).toBeNull();
+    expect(screen.queryByText(/tools\.chatbotTab\.slowAll/)).toBeNull();
+  });
+
+  it("flags a heavy tool on its row, without opening it, and warns for the agent", () => {
+    tools[1].promptTokens = 18_600;
+    renderTab();
+
+    expect(screen.getAllByText("tools.chatbotTab.slow")).toHaveLength(1);
+    expect(
+      screen.getByText("tools.chatbotTab.slowAll 18,900"),
+    ).toBeInTheDocument();
+  });
+
+  it("warns for the agent when light tools add up to too much", () => {
+    tools[0].promptTokens = 6_000;
+    tools[1].promptTokens = 6_000;
+    renderTab();
+
+    expect(screen.queryByText("tools.chatbotTab.slow")).toBeNull();
+    expect(
+      screen.getByText("tools.chatbotTab.slowAll 12,000"),
+    ).toBeInTheDocument();
   });
 });

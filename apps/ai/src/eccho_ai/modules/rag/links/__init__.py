@@ -23,7 +23,8 @@ from eccho_ai.modules.rag.links.content import (
 
 _READERS = (google, notion, airtable)
 _TIMEOUT_SECONDS = 60
-# The paste check answers before the API gives up on it (30 s).
+# The paste check stops reading at 25 s; the API waits up to 90 s, so a
+# sleeping service still has time to wake up first.
 CHECK_TIMEOUT_SECONDS = 25
 
 __all__ = [

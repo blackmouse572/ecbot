@@ -1,0 +1,73 @@
+---
+title: Hôm nay
+description: Hôm nay là trang chính của bạn trong Ecbot. Trang cho thấy ngày làm việc ra sao, nên trả lời ai trước, việc nào chờ bạn và agent làm tốt đến đâu.
+faq:
+  - q: Bot tự xử lý được tính thế nào?
+    a: Là số cuộc trò chuyện agent tự làm xong trong hôm nay, không chuyển cho nhân viên. Con số phần trăm nhỏ bên cạnh là tỷ lệ trên tổng số cuộc hôm nay.
+  - q: Sao tôi không thấy một vài ô trong Cần bạn xử lý?
+    a: Mỗi ô chỉ hiện khi có việc và bạn được phép làm việc đó, ví dụ Đơn chờ chốt cần quyền xem đơn hàng. Khi không còn việc nào, cả mục sẽ ẩn đi.
+  - q: Bảng điều khiển đi đâu rồi?
+    a: Giờ là trang Hôm nay, mục đầu tiên ở thanh bên và tab đầu tiên trên điện thoại. Các biểu đồ quen thuộc nằm trong phần Kết quả, ở phía dưới cùng trang.
+  - q: Sao đầu trang có một danh sách việc cần làm?
+    a: Không gian làm việc mới sẽ thấy Đưa agent vào hoạt động ở đầu trang. Danh sách ở đó đến khi xong cả năm bước rồi tự ẩn đi.
+---
+
+**Hôm nay** là mục đầu tiên ở thanh bên và là trang Ecbot mở ra mỗi lần bạn vào. Trang trả lời ba câu hỏi theo thứ tự: hôm nay thế nào, việc gì đang chờ tôi, và agent làm tốt đến đâu theo thời gian. Trên điện thoại, đây là tab đầu tiên trong bốn tab ở cuối màn hình.
+
+<Screenshot
+  name="today"
+  alt="Trang Hôm nay với lời chào, các con số hôm nay, mục Cần bạn xử lý và Kết quả"
+>
+  <Mark id="summary">
+    Một dòng tóm tắt ngày hôm nay. Thẻ **Nên trả lời trước** bên cạnh chỉ ra
+    khách đã chờ lâu nhất.
+  </Mark>
+  <Mark id="numbers">Bốn con số hôm nay, mỗi số đều so với hôm qua.</Mark>
+  <Mark id="needs">
+    **Cần bạn xử lý**: mỗi loại việc đang chờ là một ô, kèm nút đưa bạn tới ngay
+    việc đó.
+  </Mark>
+  <Mark id="results">**Kết quả**: biểu đồ theo 7, 30 hoặc 90 ngày.</Mark>
+</Screenshot>
+
+## Hôm nay thế nào
+
+Phần đầu trang chào bạn và tóm tắt ngày, ví dụ "Hôm nay bot đã tự xử lý 34 cuộc và ghi 3 đơn. Còn 4 việc chờ bạn." Khi có khách đang chờ nhân viên, thẻ **Nên trả lời trước** cho biết khách nào chờ lâu nhất, chờ bao lâu và vì sao được chuyển cho bạn. Bấm **Trả lời** để mở cuộc trò chuyện đó.
+
+Bên dưới là bốn con số của hôm nay, mỗi số có số của hôm qua, mức tăng giảm và một đường nhỏ cho 7 ngày:
+
+| Con số             | Đếm gì                                                                      |
+| ------------------ | --------------------------------------------------------------------------- |
+| **Khách mới**      | Người nhắn cho bạn lần đầu trong hôm nay.                                   |
+| **Bot tự xử lý**   | Số cuộc agent tự làm xong, không cần nhân viên, và tỷ lệ trên tổng số cuộc. |
+| **Chuyển cho bạn** | Số cuộc agent chuyển cho nhân viên trong hôm nay.                           |
+| **Đơn mới**        | Số đơn được ghi trong hôm nay.                                              |
+
+## Cần bạn xử lý
+
+**Cần bạn xử lý** gom những việc agent không tự làm xong được. Con số cạnh tiêu đề là số việc. Mỗi ô có số riêng và một nút:
+
+| Ô                            | Nghĩa là                                                                    | Nút                                                                      |
+| ---------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| **Khách chờ bạn**            | Khách đang chờ nhân viên trả lời, kèm thời gian chờ lâu nhất.               | **Trả lời khách** mở [Hội thoại](/docs/conversations) ở mục **Chờ bạn**. |
+| **Đơn chờ chốt**             | Đơn agent đã ghi, chờ nhân viên xác nhận.                                   | **Xem đơn** mở [Đơn hàng](/docs/marketing/orders).                       |
+| **Thiếu kiến thức**          | Câu hỏi agent chưa trả lời được, trích câu đầu tiên.                        | **Bổ sung kiến thức** mở [biểu mẫu trả lời](/docs/needs-attention).      |
+| **Khách hỏi giá, chưa chốt** | Khách hỏi giá trong 24 giờ qua mà chưa đặt, trừ khách đang bực.             | **Xem khách** mở danh sách khách đã lọc sẵn.                             |
+| **Kết nối bị lỗi**           | Kênh bị nền tảng chặn, hoặc công cụ hết hạn đăng nhập hay bị thu hồi quyền. | **Kết nối lại** hoặc **Đăng nhập lại** trên từng dòng.                   |
+
+Mỗi ô chỉ hiện khi có việc và bạn được phép làm việc đó. Khi không còn việc nào, cả mục ẩn đi và dòng tóm tắt ghi "Không có việc nào chờ bạn."
+
+## Kết quả
+
+**Kết quả** cho thấy agent làm việc thế nào trong **7 ngày qua**, **30 ngày qua** hoặc **90 ngày qua**, so với kỳ trước. Bấm **Làm mới** để lấy số mới (số được giữ trong 10 phút). Trên cùng là ba tỷ lệ: **Tỷ lệ chốt đơn**, **Hội thoại tích cực** và **Tỷ lệ chuyển nhân viên**. Các tab bên dưới đi sâu hơn:
+
+- **Chuyển đổi**: khách mới và đơn hàng theo ngày, chặng từ tin nhắn đầu đến đơn hàng, đơn theo kênh và thời gian chốt đơn.
+- **Mức hài lòng**: hội thoại kết thúc thế nào (tích cực, tiêu cực, khiếu nại) và mức hài lòng theo kênh.
+- **Hiệu quả bot**: số cuộc bot tự xử lý hay chuyển nhân viên, lý do chuyển, thời gian phản hồi đầu của từng agent và lỗi công cụ.
+- **Nhóm khách hàng**: khách hàng theo nhãn, khách mới và khách quay lại, khách hàng theo kênh.
+
+Bên cạnh biểu đồ, **Khách chưa hài lòng** liệt kê các hội thoại gần đây kết thúc không vui để bạn chăm sóc lại, **Khách hàng theo nhãn** cho thấy các nhóm khách lớn nhất, và **Hoạt động gần đây** cho thấy những thay đổi mới nhất trong không gian làm việc.
+
+## Không gian làm việc mới
+
+Cho đến khi agent đầu tiên hoạt động, trang Hôm nay mở với **Đưa agent vào hoạt động**, danh sách năm bước: tạo agent đầu tiên, kết nối kênh, gắn agent vào kênh, kích hoạt agent và nhận cuộc hội thoại đầu tiên. Xem [Đăng ký và tạo agent đầu tiên](/docs/getting-started/setup).

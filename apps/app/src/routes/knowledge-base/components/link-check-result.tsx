@@ -68,6 +68,8 @@ export const LinkCheckResult: FC<Props> = ({ provider, check }) => {
       <LinkSourceAlert
         provider={provider}
         variant="error"
+        // Same size as the reading card it replaces.
+        logoSize="large"
         title={title}
         description={description}
         action={

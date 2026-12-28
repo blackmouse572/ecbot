@@ -18,18 +18,19 @@ apps/
   app/      React 19 web app: Vite, Tailwind 4, TanStack Query, React Router
   ai/       Python AI service: FastAPI + LangChain, replies, tools, knowledge base
   edge/     Cloudflare Worker that receives and queues channel webhooks
+  mcp/      Ecbot MCP Server, a Cloudflare Worker over the API
   docs/     This site: Next.js + Fumadocs, English and Vietnamese
 packages/
   agent-blueprint/  Agent builder questions, presets and prompt compiler
   client/           API client generated from the API's OpenAPI spec
   ui/               Shared components and design tokens
   auth/             Shared auth and permission helpers
-  eslint-config/, typescript-config/, favicons/
+  oxlint-config/, typescript-config/, favicons/
 ```
 
 ## API (apps/api)
 
-- `src/modules/*`: one module per feature, such as `chatbot`, `knowledge-base`, `platform` (channels), `customer`, `tool`, `skill` and `conversation`.
+- `src/modules/*`: one module per feature, such as `chatbot`, `knowledge-base`, `platform` (channels), `customer`, `tool`, `skill`, `conversation`, `order` and `ai-provider` (the AI providers a self-hosted server uses).
 - `src/common/*`: database, pagination, files and the SDKs for each chat platform.
 - `src/router`: mounts the modules under route prefixes.
 - `src/worker`: the Cloud Tasks client for background jobs.
