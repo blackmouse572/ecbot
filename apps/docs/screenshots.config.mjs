@@ -323,25 +323,17 @@ export const shots = [
   },
 
   {
-    name: "tool-types",
-    path: "/:ws/tools/new",
+    name: "tools",
+    path: "/:ws/tools",
+    setup: async (page) => {
+      await page.getByRole("button", { name: /^(Add|Thêm)$/ }).click();
+      await page.getByRole("menu").waitFor();
+    },
     marks: [
+      { id: "menu", target: "role=menu", pad: 2 },
       {
-        id: "http",
-        target: "text=/^(HTTP Tool|Công cụ HTTP)$/",
-        up: 2,
-        pad: 2,
-      },
-      {
-        id: "mcp",
-        target: "text=/^(Custom MCP|MCP tự cấu hình)$/",
-        up: 2,
-        pad: 2,
-      },
-      {
-        id: "marketplace",
-        target: "text=/^(Marketplace|Kho công cụ)$/",
-        nth: 0,
+        id: "popular",
+        target: "text=/^(Popular with shops|Phổ biến với shop)$/",
         up: 2,
         pad: 2,
       },
@@ -533,8 +525,25 @@ export const shots = [
     name: "skills",
     path: "/:ws/skills",
     marks: [
-      { id: "create", target: "text=/^(Create|Tạo mới)$/", up: 1, pad: 2 },
-      { id: "skill", target: "text=/^Refund policy$/", up: 1, pad: 4 },
+      {
+        id: "create",
+        target: "text=/^(Create skill|Tạo quy trình)$/ >> nth=0",
+        up: 1,
+        pad: 2,
+      },
+      {
+        id: "skill",
+        target:
+          "role=row >> text=/^(Recommend a product|Tư vấn chọn sản phẩm)$/",
+        up: 2,
+        pad: 2,
+      },
+      {
+        id: "templates",
+        target: "text=/^(Ready-made templates|Mẫu có sẵn)$/",
+        up: 1,
+        pad: 2,
+      },
     ],
   },
   {

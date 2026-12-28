@@ -58,7 +58,7 @@ Khi đổi một đường dẫn hoặc DTO của API, hãy chạy `pnpm generat
 ## Dịch vụ AI (apps/ai)
 
 - `llm/agents`, `llm/prompts`: vòng lặp của agent và prompt của nó.
-- `llm/tools`: các công cụ agent gọi được, gồm nhắc hẹn, hồ sơ khách và kỹ năng.
+- `llm/tools`: các công cụ agent gọi được, gồm nhắc hẹn, hồ sơ khách và quy trình (skill).
 - `llm/guardrails`: sàng lọc tin nhắn.
 - `llm/retrievers`, `modules/rag`: tìm kiếm cơ sở kiến thức và nạp tài liệu.
 - `modules/chat`, `modules/customer`: lượt chat và bộ phân loại khi kết thúc cuộc trò chuyện.
@@ -67,5 +67,5 @@ Khi đổi một đường dẫn hoặc DTO của API, hãy chạy `pnpm generat
 
 1. Webhook của kênh đến API (một số kênh đi qua edge worker trước).
 2. API tìm khách hàng và cuộc trò chuyện, kiểm tra quy tắc chuyển cho nhân viên, rồi nhờ dịch vụ AI viết câu trả lời.
-3. Dịch vụ AI chạy agent: tìm trong cơ sở kiến thức, tải kỹ năng và gọi công cụ thông qua API.
+3. Dịch vụ AI chạy agent: tìm trong cơ sở kiến thức, tải quy trình và gọi công cụ thông qua API.
 4. API gửi câu trả lời qua kênh và lưu lại tin nhắn.
