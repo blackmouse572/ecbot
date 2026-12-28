@@ -468,7 +468,9 @@ describe('KnowledgeItemClientController', () => {
                 mockKnowledgeBaseService.findOne.mockResolvedValue({
                     id: 'kb-1',
                 });
-                mockUploadService.download.mockResolvedValue({});
+                mockUploadService.download.mockResolvedValue({
+                    mimetype: 'application/pdf',
+                });
                 mockUploadService.store.mockResolvedValue({
                     attachment: { mime: 'application/pdf' },
                     metadata: { fileName: 'menu.pdf' },
@@ -491,7 +493,9 @@ describe('KnowledgeItemClientController', () => {
                 mockKnowledgeBaseService.findOne.mockResolvedValue({
                     id: 'kb-1',
                 });
-                mockUploadService.download.mockResolvedValue({});
+                mockUploadService.download.mockResolvedValue({
+                    mimetype: 'text/plain',
+                });
                 mockUploadService.store.mockResolvedValue({
                     attachment: { mime: 'text/plain' },
                     metadata: {},
@@ -507,6 +511,8 @@ describe('KnowledgeItemClientController', () => {
                 ).rejects.toMatchObject({
                     response: { message: 'knowledgeItem.error.sendPdfOnly' },
                 });
+                // Refused before anything is stored, so no orphan is left.
+                expect(mockUploadService.store).not.toHaveBeenCalled();
                 expect(mockKnowledgeItemService.create).not.toHaveBeenCalled();
             });
 

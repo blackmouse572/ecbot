@@ -1,4 +1,7 @@
-import { useUpdateKnowledgeItem } from "@/hooks/api/knowledge-base";
+import {
+  KNOWLEDGE_ITEM_PENDING_STATUSES,
+  useUpdateKnowledgeItem,
+} from "@/hooks/api/knowledge-base";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { Switch, Text, toast } from "@medusajs/ui";
 import type { KnowledgeItemResponseDto } from "@repo/client";
@@ -43,7 +46,11 @@ export const KnowledgeSendSwitch: FC<KnowledgeSendSwitchProps> = ({ item }) => {
       <Switch
         id="knowledge-item-sendable"
         checked={sendable}
-        disabled={update.isPending}
+        // A running ingest would undo the change: wait until it is done.
+        disabled={
+          update.isPending ||
+          KNOWLEDGE_ITEM_PENDING_STATUSES.includes(item.status)
+        }
         onCheckedChange={onCheckedChange}
         aria-describedby="knowledge-item-sendable-hint"
         className="mt-0.5 shrink-0"

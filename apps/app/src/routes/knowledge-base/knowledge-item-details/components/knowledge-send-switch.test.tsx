@@ -9,6 +9,7 @@ const { updates, toast } = vi.hoisted(() => ({
 }));
 
 vi.mock("@/hooks/api/knowledge-base", () => ({
+  KNOWLEDGE_ITEM_PENDING_STATUSES: ["READY", "PROCESSING"],
   useUpdateKnowledgeItem: () => ({
     isPending: false,
     mutateAsync: async (dto: unknown) => {
@@ -71,6 +72,14 @@ describe("KnowledgeSendSwitch", () => {
     fireEvent.click(toggle);
 
     await waitFor(() => expect(updates).toEqual([{ sendable: false }]));
+  });
+
+  it("waits while the file is being processed", () => {
+    render(<KnowledgeSendSwitch item={item({ status: "PROCESSING" })} />);
+
+    expect(
+      screen.getByRole("switch", { name: "Send to customers" }),
+    ).toBeDisabled();
   });
 
   it("is hidden for a file that cannot be sent", () => {

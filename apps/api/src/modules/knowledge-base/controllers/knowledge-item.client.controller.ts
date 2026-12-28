@@ -298,22 +298,25 @@ export class KnowledgeItemClientController {
             });
         }
 
-        const stored = takesFile
+        const file = takesFile
+            ? fileKey
+                ? await this.knowledgeItemUploadService.readUpload(
+                      workspace.id,
+                      knowledgeBaseId,
+                      fileKey
+                  )
+                : await this.knowledgeItemUploadService.download(fileUrl)
+            : undefined;
+        // Before storing, so a refused file leaves nothing behind.
+        if (dto.sendable) assertCanSend(dto.type, file?.mimetype);
+        const stored = file
             ? await this.knowledgeItemUploadService.store(
                   workspace.id,
                   knowledgeBaseId,
                   dto.type,
-                  fileKey
-                      ? await this.knowledgeItemUploadService.readUpload(
-                            workspace.id,
-                            knowledgeBaseId,
-                            fileKey
-                        )
-                      : await this.knowledgeItemUploadService.download(fileUrl)
+                  file
               )
             : undefined;
-
-        if (dto.sendable) assertCanSend(dto.type, stored?.attachment?.mime);
 
         const item = await this.knowledgeItemService.create(
             {

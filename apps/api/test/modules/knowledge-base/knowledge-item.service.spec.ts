@@ -361,7 +361,10 @@ describe('KnowledgeItemService send switch', () => {
         type: ENUM_KNOWLEDGE_BASE_ITEM_TYPE.FILE,
         status: ENUM_KNOWLEDGE_BASE_ITEM_STATUS.COMPLETED,
         attachment: { mime: 'application/pdf' },
-        metadata: { fileName: 'menu.pdf', ...metadata },
+        metadata: { fileName: 'menu.pdf', ...metadata } as Record<
+            string,
+            unknown
+        >,
         knowledgeBase: { workspace: { id: 'ws-1' } },
     });
 
@@ -399,6 +402,51 @@ describe('KnowledgeItemService send switch', () => {
         await service.update('item-1', { sendable: true });
 
         expect(item.status).toBe(ENUM_KNOWLEDGE_BASE_ITEM_STATUS.COMPLETED);
+        expect(enqueue).not.toHaveBeenCalled();
+    });
+
+    it('refuses the switch while the file is being processed', async () => {
+        const item = {
+            ...pdfItem({ sendable: true }),
+            status: ENUM_KNOWLEDGE_BASE_ITEM_STATUS.PROCESSING,
+        };
+        tx.findOneOrFail.mockResolvedValue(item);
+
+        await expect(
+            service.update('item-1', { sendable: false })
+        ).rejects.toMatchObject({
+            response: { message: 'knowledgeItem.error.processing' },
+        });
+        expect(item.metadata.sendable).toBe(true);
+        expect(enqueue).not.toHaveBeenCalled();
+    });
+
+    it('keeps the send fields out of a plain metadata edit', async () => {
+        const item = {
+            ...pdfItem({ sendKey: 'k' }),
+            attachment: { mime: 'text/plain' },
+        };
+        tx.findOneOrFail.mockResolvedValue(item);
+
+        await expect(
+            service.update('item-1', {
+                metadata: { sendable: true, sendKey: 'x' },
+                sendable: true,
+            })
+        ).rejects.toMatchObject({
+            response: { message: 'knowledgeItem.error.sendPdfOnly' },
+        });
+    });
+
+    it('ignores send fields passed inside metadata', async () => {
+        const item = pdfItem({ sendKey: 'k' });
+        tx.findOneOrFail.mockResolvedValue(item);
+
+        await service.update('item-1', {
+            metadata: { fileName: 'menu.pdf', sendable: true, sendKey: 'x' },
+        });
+
+        expect(item.metadata).toEqual({ fileName: 'menu.pdf', sendKey: 'k' });
         expect(enqueue).not.toHaveBeenCalled();
     });
 

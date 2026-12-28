@@ -74,3 +74,26 @@ export function assertCanSend(
 ): void {
     if (!canSendFile(type, mime)) throw refuse('sendPdfOnly');
 }
+
+/** Metadata keys owned by the send switch and its public copy. */
+const SEND_METADATA_KEYS = ['sendable', 'sendKey', 'sendUrl'] as const;
+
+/** The send switch fields an item's metadata holds now. */
+export function sendFields(
+    metadata?: Record<string, any> | null
+): Record<string, any> {
+    const fields: Record<string, any> = {};
+    for (const k of SEND_METADATA_KEYS) {
+        if (metadata?.[k] !== undefined) fields[k] = metadata[k];
+    }
+    return fields;
+}
+
+/** `metadata` without the send switch fields. */
+export function withoutSendFields(
+    metadata: Record<string, any>
+): Record<string, any> {
+    const rest = { ...metadata };
+    for (const k of SEND_METADATA_KEYS) delete rest[k];
+    return rest;
+}
