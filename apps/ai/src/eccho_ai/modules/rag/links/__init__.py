@@ -1,4 +1,4 @@
-"""Shared links read directly (Google Sheets, Docs, Slides, Notion), not scraped.
+"""Shared links read directly (Google Sheets, Docs, Slides, Notion, Airtable), not scraped.
 
 Each provider has one reader module with a `detect(url)` and a
 `read(url, client=..., chunk_size=...)`. A link no reader knows returns None
@@ -12,7 +12,7 @@ import httpx
 import sentry_sdk
 
 from eccho_ai.core.variables import AppVars
-from eccho_ai.modules.rag.links import google, notion
+from eccho_ai.modules.rag.links import airtable, google, notion
 from eccho_ai.modules.rag.links.content import (
     LinkContent,
     LinkNotSharedError,
@@ -20,7 +20,7 @@ from eccho_ai.modules.rag.links.content import (
     LinkTooManyRowsError,
 )
 
-_READERS = (google, notion)
+_READERS = (google, notion, airtable)
 _TIMEOUT_SECONDS = 60
 # The paste check answers before the API gives up on it (30 s).
 CHECK_TIMEOUT_SECONDS = 25

@@ -59,7 +59,7 @@ describe("readLinkSource", () => {
 
   it("is undefined for a website or an unknown provider", () => {
     expect(readLinkSource({ pageTitle: "Menu" })).toBeUndefined();
-    expect(readLinkSource({ link: { provider: "airtable" } })).toBeUndefined();
+    expect(readLinkSource({ link: { provider: "dropbox" } })).toBeUndefined();
     expect(readLinkSource(undefined)).toBeUndefined();
   });
 });
@@ -97,6 +97,22 @@ describe("providerFromUrl", () => {
       providerFromUrl("https://docs.google.com/presentation/d/1AbCdEfGhIj"),
     ).toBe("google_slides");
     expect(providerFromUrl("https://example.com")).toBeUndefined();
+  });
+
+  it("knows Airtable shared views", () => {
+    expect(
+      providerFromUrl(
+        "https://airtable.com/appl4CwxGoKNDk2ek/shrBMFY4CSpSRGmAs/tblujOarxTX3dVl77",
+      ),
+    ).toBe("airtable");
+    expect(providerFromUrl("https://airtable.com/shrBMFY4CSpSRGmAs")).toBe(
+      "airtable",
+    );
+    expect(
+      providerFromUrl(
+        "https://airtable.com/appl4CwxGoKNDk2ek/tblujOarxTX3dVl77",
+      ),
+    ).toBeUndefined();
   });
 
   it("knows published Notion pages, not look-alike hosts", () => {

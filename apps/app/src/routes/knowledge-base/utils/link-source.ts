@@ -15,6 +15,9 @@ const SHARED_FILE_URL =
 const NOTION_URL =
   /^https?:\/\/((www\.)?notion\.so|[a-z0-9-]+\.notion\.site)\/[^?#]*([0-9a-f]{32}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})/i;
 
+const AIRTABLE_URL =
+  /^https?:\/\/(www\.)?airtable\.com\/(embed\/)?(app[A-Za-z0-9]{14}\/)?shr[A-Za-z0-9]{14}([/?#]|$)/;
+
 export function isSharedFileUrl(url: unknown): boolean {
   return typeof url === "string" && providerFromUrl(url) !== undefined;
 }
@@ -95,6 +98,7 @@ const URL_PROVIDERS: Record<string, KbLinkProvider> = {
 export function providerFromUrl(url: string): KbLinkProvider | undefined {
   const link = url.trim();
   if (NOTION_URL.test(link)) return "notion";
+  if (AIRTABLE_URL.test(link)) return "airtable";
   const match = SHARED_FILE_URL.exec(link);
   return match ? URL_PROVIDERS[match[1]] : undefined;
 }

@@ -1,7 +1,12 @@
 import { isSharedFileUrl } from '@app/modules/knowledge-base/utils/shared-file-url.util';
 
 describe('isSharedFileUrl', () => {
-    it('knows Google files and Notion pages', () => {
+    it('knows Google files, Notion pages and Airtable shared views', () => {
+        expect(
+            isSharedFileUrl(
+                'https://airtable.com/appl4CwxGoKNDk2ek/shrBMFY4CSpSRGmAs'
+            )
+        ).toBe(true);
         expect(
             isSharedFileUrl(
                 'https://docs.google.com/spreadsheets/d/1Kq8vR2mXo7d/edit'
