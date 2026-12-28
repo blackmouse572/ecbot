@@ -392,8 +392,15 @@ export class WorkspaceOwnerService implements IWorkspaceOwnerService {
         options?: IDatabaseCreateOptions,
         language?: string
     ): Promise<WorkspaceEntity> {
-        const { name, image, avatarSeed, slug, teamSize, acquisitionSource } =
-            data;
+        const {
+            name,
+            image,
+            avatarSeed,
+            slug,
+            teamSize,
+            acquisitionSource,
+            businessType,
+        } = data;
         const em = options?.em || this.em;
 
         const entity = new WorkspaceEntity();
@@ -415,6 +422,7 @@ export class WorkspaceOwnerService implements IWorkspaceOwnerService {
         entity.owner = em.getReference(UserEntity, owner.id);
         entity.teamSize = teamSize ?? null;
         entity.acquisitionSource = acquisitionSource ?? null;
+        entity.businessType = businessType ?? null;
         entity.invitationCode = this.helperStringService.random(
             WORKSPACE_INVITATION_CODE_LENGTH
         );

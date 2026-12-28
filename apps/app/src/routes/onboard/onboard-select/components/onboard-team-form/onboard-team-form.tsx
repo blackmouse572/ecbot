@@ -14,11 +14,7 @@ import {
 import { useState, type FC, type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import {
-  ACQUISITION_SOURCES,
-  SIGNUP_STEPS,
-  TEAM_SIZES,
-} from "../../constants";
+import { ACQUISITION_SOURCES, SIGNUP_STEPS, TEAM_SIZES } from "../../constants";
 import { useOpenNewWorkspace } from "../../hooks/use-open-new-workspace";
 import {
   onboardTeamSchema,
@@ -26,7 +22,7 @@ import {
   type OnboardWelcomeValues,
 } from "../../schemas";
 import { OnboardChoiceGroup } from "../onboard-choice-group/onboard-choice-group";
-import { OnboardProgress } from "../onboard-progress/onboard-progress";
+import { OnboardSteps } from "../onboard-steps/onboard-steps";
 
 type Props = {
   /** The shop name and type from screen 1. */
@@ -52,8 +48,8 @@ const SOURCE_ICONS: Record<(typeof ACQUISITION_SOURCES)[number], ReactNode> = {
 
 /**
  * Sign-up screen 2: team size and where the owner heard about Ecbot. The
- * agent builder asks neither. "Vào Ecbot" saves both on the new workspace;
- * "Bỏ qua" creates it without them. Both then open the agent builder.
+ * agent builder asks neither. "Tiếp tục" saves both on the new workspace;
+ * "Bỏ qua" creates it without them. Both then ask where orders go.
  */
 export const OnboardTeamForm: FC<Props> = ({ shop, onStart }) => {
   const { t } = useTranslation();
@@ -91,7 +87,7 @@ export const OnboardTeamForm: FC<Props> = ({ shop, onStart }) => {
             "flex flex-col items-center gap-4 text-center",
           )}
         >
-          <OnboardProgress current={2} total={SIGNUP_STEPS} />
+          <OnboardSteps step={2} total={SIGNUP_STEPS} />
           <LogoBox />
           <div>
             <Heading className="font-bold">{t("onboard.team.title")}</Heading>

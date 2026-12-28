@@ -20,6 +20,7 @@ describe('WorkSpaceCreateRequestDto sign-up answers', () => {
                 name: 'Acme',
                 teamSize: 'SIX_TO_TWENTY',
                 acquisitionSource: 'TIKTOK',
+                businessType: 'restaurant',
             })
         ).resolves.toEqual([]);
     });
@@ -30,7 +31,8 @@ describe('WorkSpaceCreateRequestDto sign-up answers', () => {
                 name: 'Acme',
                 teamSize: 'FIFTY',
                 acquisitionSource: 'RADIO',
+                businessType: 'casino',
             })
-        ).resolves.toEqual(['teamSize', 'acquisitionSource']);
+        ).resolves.toEqual(['teamSize', 'acquisitionSource', 'businessType']);
     });
 });

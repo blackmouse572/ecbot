@@ -156,8 +156,10 @@ describe('WorkspaceOwnerService', () => {
                 name: 'Acme',
                 teamSize: ENUM_WORKSPACE_TEAM_SIZE.TWO_TO_FIVE,
                 acquisitionSource: ENUM_WORKSPACE_ACQUISITION_SOURCE.FRIEND,
+                businessType: 'restaurant',
             } as any);
 
+            expect(created.businessType).toBe('restaurant');
             expect(created.teamSize).toBe(ENUM_WORKSPACE_TEAM_SIZE.TWO_TO_FIVE);
             expect(created.acquisitionSource).toBe(
                 ENUM_WORKSPACE_ACQUISITION_SOURCE.FRIEND
@@ -171,6 +173,7 @@ describe('WorkspaceOwnerService', () => {
 
             expect(created.teamSize).toBeNull();
             expect(created.acquisitionSource).toBeNull();
+            expect(created.businessType).toBeNull();
         });
     });
 

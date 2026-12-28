@@ -952,7 +952,7 @@
     },
     "team": {
       "title": "A bit about your team",
-      "description": "Last one. Ecbot uses it to suggest how to share messages across your team.",
+      "description": "Ecbot uses it to suggest how to share messages across your team.",
       "fields": {
         "teamSize": "How many people reply to messages?",
         "acquisitionSource": "Where did you hear about Ecbot?"
@@ -971,7 +971,7 @@
         "COMMUNITY": "A community group",
         "OTHER": "Other"
       },
-      "submit": "Go to Ecbot",
+      "submit": "Continue",
       "errors": {
         "teamSize": "Pick one to continue, or press Skip."
       }

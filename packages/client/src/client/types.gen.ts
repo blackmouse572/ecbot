@@ -419,6 +419,10 @@ export type WorkSpaceGetResponseDto = {
      * Workspace invitation code
      */
     invitationCode?: string;
+    /**
+     * Business type picked at sign-up (an @repo/agent-blueprint id)
+     */
+    businessType?: string | null;
 };
 
 export type WorkSpaceCreateRequestDto = {
@@ -440,6 +444,10 @@ export type WorkSpaceCreateRequestDto = {
      * Where the owner heard about Ecbot.
      */
     acquisitionSource?: 'FACEBOOK' | 'TIKTOK' | 'GOOGLE' | 'FRIEND' | 'COMMUNITY' | 'OTHER';
+    /**
+     * Business type picked at sign-up; the first agent starts on its template.
+     */
+    businessType?: 'restaurant' | 'beauty' | 'healthcare' | 'fashion' | 'cosmetics' | 'ecommerce' | 'real_estate' | 'education' | 'hotel' | 'travel' | 'fitness' | 'automotive' | 'finance' | 'home_services' | 'studio_events' | 'agency' | 'health_foods' | 'personal_scheduling' | 'personal_email' | 'personal_tasks' | 'personal_research' | 'personal_crm' | 'other';
 };
 
 export type WorkSpaceUpdateRequestDto = {
@@ -3431,6 +3439,10 @@ export type WorkSpaceListResponseDto = {
      * Workspace invitation code
      */
     invitationCode?: string;
+    /**
+     * Business type picked at sign-up (an @repo/agent-blueprint id)
+     */
+    businessType?: string | null;
 };
 
 export type RagAdminListReponseDto = {

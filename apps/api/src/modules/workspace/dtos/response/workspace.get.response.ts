@@ -73,6 +73,18 @@ export class WorkSpaceGetResponseDto extends DatabaseDto {
     })
     @IsString()
     invitationCode: string;
+
+    @ApiProperty({
+        example: 'beauty',
+        type: String,
+        description:
+            'Business type picked at sign-up (an @repo/agent-blueprint id)',
+        required: false,
+        nullable: true,
+    })
+    @IsOptional()
+    @IsString()
+    businessType?: string | null;
 }
 
 export class WorkspaceGetShortResponseDto extends PickType(

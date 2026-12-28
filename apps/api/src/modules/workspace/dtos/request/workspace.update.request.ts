@@ -4,7 +4,7 @@ import { WorkSpaceCreateRequestDto } from './workspace.create.request';
 // The sign-up answers are asked once, at sign-up, so settings can't change them.
 export class WorkSpaceUpdateRequestDto extends OmitType(
     WorkSpaceCreateRequestDto,
-    ['teamSize', 'acquisitionSource'] as const
+    ['teamSize', 'acquisitionSource', 'businessType'] as const
 ) {
     // @ApiProperty({
     //     example: '21fa5786-7216-488b-89ae-571349af05b1',

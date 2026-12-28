@@ -75,4 +75,9 @@ export class WorkspaceEntity extends DatabaseEntityBase {
     /** Sign-up answer: where the owner heard about Ecbot. */
     @Enum({ items: () => ENUM_WORKSPACE_ACQUISITION_SOURCE, nullable: true })
     acquisitionSource?: ENUM_WORKSPACE_ACQUISITION_SOURCE | null;
+
+    /** Sign-up answer: the business type (an @repo/agent-blueprint id), so
+     * the first agent can start on its template. */
+    @Property({ type: 'varchar', length: 50, nullable: true })
+    businessType?: string | null;
 }

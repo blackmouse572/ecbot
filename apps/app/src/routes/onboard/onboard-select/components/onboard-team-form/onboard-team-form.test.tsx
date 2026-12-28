@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 type Body = {
   name: string;
   slug?: string;
+  businessType?: string;
   teamSize?: string;
   acquisitionSource?: string;
 };
@@ -58,7 +59,7 @@ const renderForm = (
 };
 
 const enter = () =>
-  fireEvent.click(screen.getByRole("button", { name: "Go to Ecbot" }));
+  fireEvent.click(screen.getByRole("button", { name: "Continue" }));
 
 describe("OnboardTeamForm", () => {
   beforeEach(() => {
@@ -68,7 +69,7 @@ describe("OnboardTeamForm", () => {
     toast.error.mockReset();
   });
 
-  it("saves the answers on the new workspace and opens the builder on the shop's type", async () => {
+  it("saves the answers and the shop's type on the new workspace, then asks where orders go", async () => {
     const onStart = renderForm();
 
     fireEvent.click(screen.getByRole("radio", { name: "2 to 5 people" }));
@@ -77,12 +78,13 @@ describe("OnboardTeamForm", () => {
 
     await waitFor(() =>
       expect(state.navigated).toEqual([
-        "/tiem-banh-may/chatbot/create?template=restaurant&businessName=Ti%E1%BB%87m+b%C3%A1nh+M%C3%A2y",
+        "/onboard/orders?workspace=tiem-banh-may",
       ]),
     );
     expect(state.bodies).toEqual([
       {
         name: "Tiệm bánh Mây",
+        businessType: "restaurant",
         teamSize: "TWO_TO_FIVE",
         acquisitionSource: "FRIEND",
       },
@@ -120,11 +122,11 @@ describe("OnboardTeamForm", () => {
     fireEvent.click(screen.getByRole("button", { name: "Skip" }));
 
     await waitFor(() =>
-      expect(state.navigated).toEqual([
-        "/kunmart/chatbot/create?businessName=Kunmart",
-      ]),
+      expect(state.navigated).toEqual(["/onboard/orders?workspace=kunmart"]),
     );
-    expect(state.bodies).toEqual([{ name: "Kunmart" }]);
+    expect(state.bodies).toEqual([
+      { name: "Kunmart", businessType: undefined },
+    ]);
   });
 
   it("retries with a suffixed address when the name's address is taken", async () => {
@@ -138,10 +140,13 @@ describe("OnboardTeamForm", () => {
     enter();
 
     await waitFor(() => expect(state.navigated).toHaveLength(1));
-    expect(state.bodies[1]).toMatchObject({ name: "Kunmart", teamSize: "SOLO" });
+    expect(state.bodies[1]).toMatchObject({
+      name: "Kunmart",
+      teamSize: "SOLO",
+    });
     expect(state.bodies[1].slug).toMatch(/^kunmart-[a-z0-9]{4}$/);
     expect(state.navigated[0]).toMatch(
-      /^\/kunmart-[a-z0-9]{4}\/chatbot\/create\?/,
+      /^\/onboard\/orders\?workspace=kunmart-[a-z0-9]{4}$/,
     );
   });
 
@@ -158,9 +163,11 @@ describe("OnboardTeamForm", () => {
     expect(state.navigated).toEqual([]);
   });
 
-  it("shows it is the second of two sign-up screens", () => {
+  it("shows it is the second of three sign-up screens", () => {
     renderForm();
 
-    expect(screen.getByRole("img", { name: "Step 2 of 2" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", { name: "Step 2 of 3" }),
+    ).toBeInTheDocument();
   });
 });

@@ -47,8 +47,7 @@ const renderAt = (path: string) =>
     </MemoryRouter>,
   );
 
-const START =
-  "/onboard/orders?workspace=lumi&template=restaurant&businessName=Lumi";
+const START = "/onboard/orders?workspace=lumi";
 
 describe("OnboardOrders", () => {
   beforeEach(() => {
@@ -58,7 +57,7 @@ describe("OnboardOrders", () => {
     toast.error.mockReset();
   });
 
-  it("starts on Ecbot records orders and turns order management on", async () => {
+  it("starts on Ecbot records orders, turns order management on and lands on the dashboard", async () => {
     renderAt(START);
 
     expect(
@@ -67,9 +66,7 @@ describe("OnboardOrders", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
 
     await waitFor(() =>
-      expect(screen.getByTestId("where").textContent).toBe(
-        "/lumi/chatbot/create?template=restaurant&businessName=Lumi",
-      ),
+      expect(screen.getByTestId("where").textContent).toBe("/lumi/dashboard"),
     );
     expect(state.saved).toEqual([{ enabled: true, workspace: "lumi" }]);
   });
@@ -83,9 +80,7 @@ describe("OnboardOrders", () => {
     fireEvent.click(screen.getByRole("button", { name: "Later" }));
 
     await waitFor(() =>
-      expect(screen.getByTestId("where").textContent).toMatch(
-        /^\/lumi\/chatbot\/create\?/,
-      ),
+      expect(screen.getByTestId("where").textContent).toBe("/lumi/dashboard"),
     );
     expect(state.saved).toEqual([{ enabled: false, workspace: "lumi" }]);
   });
