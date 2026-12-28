@@ -5,12 +5,12 @@ faq:
   - q: Can I have more than one workspace?
     a: Yes. Create one for each shop or client from the workspace switcher. Each workspace has its own agents, knowledge, channels, customers, team and plan.
   - q: Who can change the workspace name or web address?
-    a: The workspace owner, and members whose role can update the workspace, such as the built-in Admin role. Only the owner can delete the workspace.
+    a: The workspace owner, and members whose role has full access to Workspace settings, such as the built-in Manager role. Only the owner can delete the workspace.
   - q: Why do I see "Workspace not found"?
     a: The link points to a workspace that does not exist or that you are not a member of. Ask its owner for an invite, or go to one of your own workspaces from the buttons on that screen.
 ---
 
-A workspace is the space for one shop or client. It holds that business's agents, knowledge base, channels, customers and team, and nothing is shared between workspaces. Workspace settings is where you rename the workspace, change its web address and logo, manage the team and API keys, or delete it.
+A workspace is the space for one shop or client. It holds that business's agents, knowledge base, channels, customers and team, and nothing is shared between workspaces. Workspace settings is where you rename the workspace, change its web address and avatar, set up orders, manage the team, roles and API keys, or delete it.
 
 ## Open Workspace settings
 
@@ -21,19 +21,29 @@ There are two ways in:
 
 <Screenshot
   name="workspace-settings"
-  alt="The General page of Workspace settings with the workspace name, web address and the Danger zone"
+  alt="The General page of Workspace settings with the workspace name, the Sales settings and Delete workspace"
 >
   <Mark id="nav">
-    The settings menu: **General**, **Team** (with **Invitations** and **Join
-    requests**), **Roles**, **Billing** and, under **Developers**, **API keys**.
+    The settings menu: **General**, **Team**, **Roles** and, under
+    **Developers**, **API keys**. The hosted Ecbot also has **Billing**.
   </Mark>
   <Mark id="edit">**Edit** changes the name, web address and avatar.</Mark>
+  <Mark id="orders">
+    **Sales**: whether Ecbot keeps your orders, and how order codes start.
+  </Mark>
   <Mark id="danger">
-    **Danger zone** deletes the workspace. Only the owner can do it.
+    **Delete workspace** removes it for good. Only the owner can do it.
   </Mark>
 </Screenshot>
 
-Choose **Back to** and the workspace name at the top of the settings menu to return to your agents and chats.
+Choose **Back** at the top of the settings menu to return to your agents and chats.
+
+## Orders
+
+Under **Sales** on **General**:
+
+- **Manage orders in Ecbot**: turn it off if you already use your own sales system. The [Orders](/docs/marketing/orders) page is hidden and the agent no longer saves orders.
+- **Order codes start with**: 1 to 8 letters or digits, with no accents or spaces, such as `MAY`. The next order gets a code like `MAY-0042`.
 
 ## Change the name, web address or avatar
 
@@ -47,7 +57,7 @@ Choose **Save** when you are done.
 
 ## Switch or create a workspace
 
-The workspace switcher at the top of the sidebar shows your role (**Owner**, **Admin** or **Member**) under the name of the workspace you are in. Open it to see every workspace you belong to, with a check mark on the current one. Pick another to switch: you land on the same section, for example **Conversations**, in the other workspace.
+The workspace switcher at the top of the sidebar shows your role, such as **Owner**, under the name of the workspace you are in. Open it to see every workspace you belong to, with a check mark on the current one. Pick another to switch: you land on the same section, for example **Conversations**, in the other workspace.
 
 To add a workspace, choose **Create Workspace** in the switcher and give it a name and web address. To join someone else's workspace instead, see [Team and invitations](/docs/workspace/team).
 
@@ -56,7 +66,7 @@ To add a workspace, choose **Create Workspace** in the switcher and give it a na
 Deleting a workspace permanently removes everything in it: members, customers, conversations, agents, knowledge and channels. It cannot be undone.
 
 1. Open **General** in Workspace settings.
-2. Under **Danger zone**, choose **Delete workspace**.
+2. At the bottom, choose **Delete workspace**.
 3. Type the workspace web address to confirm, then choose **Delete**.
 
 Only the owner can do this. If you want to keep your data, download what you need first, and cancel any paid plan under [Billing](/docs/workspace/billing).

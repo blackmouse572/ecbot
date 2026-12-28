@@ -3,9 +3,9 @@ title: Usage
 description: The Usage page shows how much of your plan's AI quota your agents used, broken down by day, agent and channel, with alerts before you run out.
 faq:
   - q: What happens when the quota is used up?
-    a: Agents stop generating replies and send their fallback message instead, until the quota renews or extra credit is added.
+    a: Agents stop generating replies and send their fallback message instead, until the quota renews or more tokens are bought.
   - q: What counts as usage?
-    a: AI tokens used for replies on channels, follow-ups, the website widget and the test chat all count toward the quota, as do the vision tokens used to read images in the knowledge base.
+    a: AI tokens used for replies on channels, follow-ups, the website widget and the test chat all count toward the quota, as do background work such as customer tagging and knowledge processing.
   - q: Is the Usage page in the self-hosted version?
     a: No. Usage metering and plans are part of the hosted Ecbot at ecbot.dev. A self-hosted install does not limit or record AI usage.
 ---
@@ -31,10 +31,18 @@ The **Usage** page shows how much AI your agents used in the current plan period
 
 Use **Export CSV** to download the numbers for the selected range.
 
+**By agent** shows what each agent used. **By platform** splits it by channel, with the test chat as **Preview (test chat)**, plus the work Ecbot does in the background: **Customer tagging**, **Conversation memory**, **Agent builder**, **Knowledge processing** and **Marketing drafts**.
+
+The usage card also shows your plan's other limits: **Knowledge storage**, **Member seats**, **Customer profiles** and **Channels**. Choose **Buy more tokens** on the card to add tokens before the period renews (see [Billing](/docs/workspace/billing#buy-more-tokens)).
+
+## Low-balance alert
+
+Choose **Alert settings** and set a **Threshold (%)**. When less than that share of the period quota is left, Ecbot warns the workspace owner.
+
 ## Knowledge processing
 
 Some knowledge items are processed with AI before your agents can use them, and that processing is charged to the same quota as replies. An image added as a File is read by vision AI: about 2,000 tokens per image. See [Knowledge base](/docs/agents/knowledge-base).
 
 ## When the quota runs out
 
-Agents keep answering, but with their fallback message instead of an AI reply, until the quota renews or extra credit is added. Set the fallback message on the agent's **How it replies** tab (see [Agents](/docs/agents#how-it-replies)) so customers know someone will get back to them.
+Agents keep answering, but with their fallback message instead of an AI reply, until the quota renews or you buy more tokens. Set the fallback message on the agent's **How it replies** tab (see [Agents](/docs/agents#how-it-replies)) so customers know someone will get back to them.

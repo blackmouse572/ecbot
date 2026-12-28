@@ -1,52 +1,52 @@
 ---
 title: Vai trò và quyền hạn
-description: Vai trò quyết định mỗi thành viên được xem và thay đổi gì trong workspace. Xem quyền của Chủ sở hữu, Admin, Thành viên và tạo vai trò riêng.
+description: Vai trò quyết định mỗi thành viên được xem và thay đổi gì trong workspace. Xem quyền của các vai trò có sẵn và tạo vai trò riêng cho nhân viên.
 faq:
   - q: Thành viên mới nhận vai trò gì?
-    a: Vai trò Thành viên, trừ khi chủ workspace chọn vai trò khác trong lời mời. Chủ workspace có thể đổi lại sau ở trang Đội ngũ.
-  - q: Admin có làm được mọi việc như chủ workspace không?
-    a: Gần như vậy. Chỉ chủ workspace mới quản lý vai trò, đổi vai trò của thành viên, xóa thành viên, duyệt yêu cầu tham gia, đổi gói và xóa workspace.
-  - q: Tôi có sửa được quyền của Admin hoặc Thành viên không?
-    a: Không sửa được trong ứng dụng. Thay vào đó, hãy tạo một vai trò với những phần bạn muốn và gán cho người cần.
+    a: Vai trò Bán hàng, trừ khi chủ workspace chọn vai trò khác trong lời mời. Chủ workspace có thể đổi lại sau ở trang Đội ngũ.
+  - q: Quản lý có làm được mọi việc như chủ workspace không?
+    a: Gần như vậy. Quản lý điều hành workspace hằng ngày, nhưng không quản lý kênh, vai trò, lời mời và thanh toán. Chỉ chủ workspace mới đổi vai trò của thành viên, xóa thành viên, duyệt yêu cầu tham gia và xóa workspace.
+  - q: Tôi có sửa được quyền của vai trò có sẵn không?
+    a: Không. Thay vào đó, hãy tạo vai trò riêng với quyền bạn muốn và gán cho người cần.
 ---
 
-Vai trò quyết định một thành viên được xem và thay đổi những gì trong workspace. Mỗi workspace có sẵn hai vai trò, **Admin** và **Thành viên**, còn người tạo workspace là chủ sở hữu. Chủ workspace có thể tạo thêm vai trò, ví dụ một vai trò cho nhân viên bán hàng.
+Vai trò quyết định một thành viên được xem và thay đổi những gì trong workspace. Người tạo workspace là chủ sở hữu. Mỗi workspace có sẵn các vai trò cho những việc thường gặp, và chủ workspace có thể tạo thêm, ví dụ một vai trò cho nhân viên bán hàng.
 
-## Các vai trò có sẵn
+## Vai trò có sẵn
 
-| Vai trò        | Ai có vai trò này                                       | Được làm gì                                                                                                                                                                       |
-| -------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Chủ sở hữu** | Người tạo workspace.                                    | Mọi việc, kể cả vai trò, thay đổi đội ngũ, thanh toán và xóa workspace.                                                                                                           |
-| **Admin**      | Thành viên được chủ workspace tin tưởng giao điều hành. | Quản lý agent, kiến thức, công cụ, kỹ năng, khách hàng và dữ liệu của khách, mức sử dụng, trang tổng quan và thông tin workspace. Mời thành viên và tạo [API key](/docs/dev/mcp). |
-| **Thành viên** | Mọi người còn lại, theo mặc định.                       | Quản lý agent, kiến thức và khách hàng. Xem công cụ và kỹ năng nhưng không sửa được.                                                                                              |
+Mở **Cài đặt workspace** và chọn **Vai trò**. Cột **Người giữ** cho biết bao nhiêu người có mỗi vai trò.
 
-Bộ chuyển workspace hiện vai trò của bạn dưới tên workspace đang mở. Trong danh sách **Đội ngũ**, Admin hiện là **Quản trị viên**.
+| Vai trò        | Được làm gì                                                                                                                 |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **Chủ sở hữu** | Mọi việc, kể cả vai trò, đội ngũ, thanh toán và xóa workspace.                                                              |
+| **Quản lý**    | Điều hành workspace hằng ngày: mọi quyền trừ kênh, vai trò, lời mời và thanh toán.                                          |
+| **Bán hàng**   | Chat với khách, cập nhật thông tin khách hàng và lên đơn. Thành viên mới nhận vai trò này nếu không chọn khác.              |
+| **Marketing**  | Chạy [tiếp thị](/docs/marketing): tổng quan, tệp khách, gửi tin và nguồn khách. Xem được hội thoại, khách hàng và đơn hàng. |
+| **Developer**  | Xây agent, kiến thức, công cụ, quy trình và [API key](/docs/dev/mcp). Xem hội thoại và khách hàng để kiểm tra câu trả lời.  |
+
+Vai trò có sẵn được đánh dấu **Mặc định** và không sửa hay xóa được. Bộ chuyển workspace hiện vai trò của bạn dưới tên workspace đang mở.
 
 ## Tạo vai trò
 
 <Screenshot
   name="role-create"
-  alt="Biểu mẫu tạo vai trò với tên, mô tả và các phần vai trò được quản lý"
+  alt="Biểu mẫu tạo vai trò với tên và mức quyền cho từng phần"
 >
-  <Mark id="name">
-    Đặt tên vai trò dễ hiểu với đội ngũ, ví dụ "Nhân viên bán hàng".
+  <Mark id="name">Đặt tên mà đội ngũ dễ hiểu, ví dụ "Nhân viên bán hàng".</Mark>
+  <Mark id="permissions">
+    Chọn **Không có quyền**, **Chỉ xem** hoặc **Toàn quyền** cho từng phần.
   </Mark>
-  <Mark id="permissions">Đánh dấu từng phần vai trò được quản lý.</Mark>
 </Screenshot>
 
-1. Mở **Cài đặt workspace**, rồi **Vai trò**, và chọn **Tạo mới**.
-2. Nhập **Tên** và, nếu muốn, **Mô tả**.
-3. Đánh dấu các phần vai trò được quản lý:
-   - **Agent**: agent và hội thoại của chúng, kể cả trả lời khách;
-   - **Cơ sở kiến thức**: thêm và sửa mục kiến thức;
-   - **RAG**: tải lên và gỡ các tệp trong cơ sở kiến thức;
-   - **Khách hàng**: hồ sơ khách hàng và nhãn.
+1. Ở trang **Vai trò**, chọn **Tạo vai trò**.
+2. Nhập **Tên** và, nếu muốn, **Mô tả**. Tên không đổi được sau khi tạo.
+3. Chọn quyền cho từng phần: **Hội thoại**, **Khách hàng**, **Đơn hàng**, **Tiếp thị**, **Agent**, **Kiến thức**, **Quy trình**, **Công cụ**, **Xuất và xóa dữ liệu khách**, **Đội ngũ**, **API key** và **Cài đặt workspace**.
 4. Chọn **Tạo mới**.
 
-Mỗi phần được đánh dấu cho quyền đầy đủ với phần đó: xem, tạo, sửa và xóa. Để gán vai trò cho ai đó, mở **Đội ngũ**, chọn **Gán vai trò cho thành viên** ở dòng của họ và chọn vai trò (xem [Đội ngũ và lời mời](/docs/workspace/team)).
+**Chỉ xem** cho phép thành viên xem một phần mà không sửa được. **Toàn quyền** cho phép xem, tạo, sửa và xóa. Để gán vai trò cho ai đó, mở **Đội ngũ**, chọn **Gán vai trò cho thành viên** trên dòng của họ và chọn vai trò (xem [Đội ngũ và lời mời](/docs/workspace/team)).
 
-Chọn một vai trò trong danh sách để xem chi tiết và bảng quyền của nó ở từng phần.
+Mở một vai trò bạn đã tạo để xem quyền, sửa quyền hoặc xóa vai trò.
 
 ## Ai quản lý vai trò
 
-Chỉ chủ workspace mới mở được **Vai trò**, tạo vai trò và gán vai trò. API key cũng theo vai trò: key làm được những gì vai trò của người tạo cho phép, nên đổi vai trò của ai đó cũng đổi luôn quyền của các key họ tạo.
+Chỉ chủ workspace mới tạo, sửa và gán vai trò. API key cũng theo vai trò: một key làm được những gì vai trò của người tạo cho phép, nên đổi vai trò của ai đó cũng đổi luôn những gì key của họ làm được.

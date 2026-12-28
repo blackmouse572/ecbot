@@ -5,7 +5,7 @@ faq:
   - q: Tôi có thể có nhiều workspace không?
     a: Có. Tạo một workspace cho mỗi shop hoặc khách hàng từ bộ chuyển workspace. Mỗi workspace có agent, kiến thức, kênh, khách hàng, đội ngũ và gói riêng.
   - q: Ai được đổi tên hoặc địa chỉ web của workspace?
-    a: Chủ workspace, và thành viên có vai trò được cập nhật workspace, ví dụ vai trò Admin có sẵn. Chỉ chủ workspace mới xóa được workspace.
+    a: Chủ workspace, và thành viên có vai trò được toàn quyền với Cài đặt workspace, ví dụ vai trò Quản lý có sẵn. Chỉ chủ workspace mới xóa được workspace.
   - q: Vì sao tôi thấy "Không tìm thấy workspace"?
     a: Đường link dẫn tới một workspace không tồn tại hoặc bạn chưa là thành viên. Hãy nhờ chủ workspace gửi lời mời, hoặc chuyển tới workspace của bạn bằng các nút trên màn hình đó.
 ---
@@ -21,20 +21,30 @@ Có hai cách:
 
 <Screenshot
   name="workspace-settings"
-  alt="Trang Chung trong Cài đặt workspace với tên, địa chỉ web và Vùng nguy hiểm"
+  alt="Trang Chung trong Cài đặt workspace với tên workspace, phần Bán hàng và Xóa workspace"
 >
   <Mark id="nav">
-    Menu cài đặt: **Chung**, **Đội ngũ** (gồm **Lời mời** và **Yêu cầu tham
-    gia**), **Vai trò**, **Thanh toán** và **API key** trong nhóm **Nhà phát
-    triển**.
+    Menu cài đặt: **Chung**, **Đội ngũ**, **Vai trò** và, trong **Nhà phát
+    triển**, **API key**. Bản Ecbot do chúng tôi vận hành có thêm mục thanh
+    toán.
   </Mark>
   <Mark id="edit">**Chỉnh sửa** để đổi tên, địa chỉ web và ảnh đại diện.</Mark>
+  <Mark id="orders">
+    **Bán hàng**: Ecbot có quản lý đơn hàng không, và mã đơn bắt đầu bằng gì.
+  </Mark>
   <Mark id="danger">
-    **Vùng nguy hiểm** để xóa workspace. Chỉ chủ workspace mới làm được.
+    **Xóa workspace** xóa vĩnh viễn. Chỉ chủ workspace mới làm được.
   </Mark>
 </Screenshot>
 
-Chọn **Quay lại** cùng tên workspace ở đầu menu cài đặt để trở về agent và hội thoại.
+Chọn **Quay lại** ở đầu menu cài đặt để trở về agent và hội thoại.
+
+## Đơn hàng
+
+Trong phần **Bán hàng** ở trang **Chung**:
+
+- **Quản lý đơn hàng trong Ecbot**: tắt nếu bạn đã dùng hệ thống bán hàng riêng. Trang [Đơn hàng](/docs/marketing/orders) sẽ ẩn và agent không ghi đơn nữa.
+- **Mã đơn bắt đầu bằng**: 1 đến 8 chữ cái hoặc chữ số, không dấu, không khoảng trắng, ví dụ `MOC`. Đơn tiếp theo sẽ có mã như `MOC-0042`.
 
 ## Đổi tên, địa chỉ web hoặc ảnh đại diện
 
@@ -48,7 +58,7 @@ Chọn **Lưu** khi xong.
 
 ## Chuyển hoặc tạo workspace
 
-Bộ chuyển workspace ở đầu thanh bên hiện vai trò của bạn (**Chủ sở hữu**, **Admin** hoặc **Thành viên**) dưới tên workspace đang mở. Mở bộ chuyển để xem mọi workspace bạn tham gia, với dấu tích ở workspace hiện tại. Chọn workspace khác để chuyển: bạn sẽ ở đúng mục đang xem, ví dụ **Hội thoại**, trong workspace kia.
+Bộ chuyển workspace ở đầu thanh bên hiện vai trò của bạn, ví dụ **Chủ sở hữu**, dưới tên workspace đang mở. Mở bộ chuyển để xem mọi workspace bạn tham gia, với dấu tích ở workspace hiện tại. Chọn workspace khác để chuyển: bạn sẽ ở đúng mục đang xem, ví dụ **Hội thoại**, trong workspace kia.
 
 Để thêm workspace, chọn **Tạo không gian làm việc** trong bộ chuyển, rồi đặt tên và địa chỉ web. Muốn tham gia workspace của người khác, xem [Đội ngũ và lời mời](/docs/workspace/team).
 
@@ -57,7 +67,7 @@ Bộ chuyển workspace ở đầu thanh bên hiện vai trò của bạn (**Ch�
 Xóa workspace sẽ xóa vĩnh viễn mọi thứ bên trong: thành viên, khách hàng, hội thoại, agent, kiến thức và kênh. Không thể hoàn tác.
 
 1. Mở **Chung** trong Cài đặt workspace.
-2. Trong **Vùng nguy hiểm**, chọn **Xóa không gian làm việc**.
+2. Ở cuối trang, chọn **Xóa workspace**.
 3. Nhập địa chỉ web của workspace để xác nhận, rồi chọn **Xóa**.
 
 Chỉ chủ workspace mới làm được việc này. Nếu muốn giữ dữ liệu, hãy tải những gì cần trước, và huỷ gói trả phí (nếu có) trong [Thanh toán](/docs/workspace/billing).

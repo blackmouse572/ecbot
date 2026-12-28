@@ -867,43 +867,69 @@ export const shots = [
       },
       { id: "edit", target: "main >> text=/^(Edit|Chỉnh sửa)$/", pad: 4 },
       {
+        id: "orders",
+        target:
+          "text=/^(Manage orders in Ecbot|Quản lý đơn hàng trong Ecbot)$/",
+        up: 3,
+        pad: 2,
+      },
+      {
         id: "danger",
-        target: "main >> text=/^(Danger zone|Vùng nguy hiểm)$/",
+        target: "main >> text=/^(Delete workspace|Xóa workspace)$/ >> nth=0",
         up: 2,
       },
     ],
   },
+
   {
     name: "team-invite",
     path: "/:ws/settings/members",
     setup: async (page) => {
       await page
         .getByRole("main")
-        .getByRole("button", { name: /^(Invite member|Mời)$/ })
+        .getByRole("button", { name: /^(Invite members|Mời thành viên)$/ })
         .click();
-      await page.locator("[role=alertdialog] input").waitFor();
-      await page.waitForTimeout(1500);
+      const dialog = page.getByRole("dialog");
+      const vi = (await dialog.getByText("Mời thành viên").count()) > 0;
+      const email = dialog.locator("input").first();
+      await email.fill(
+        vi ? "hoanglong@mocskincare.vn" : "noah@mayskincare.com",
+      );
+      await email.press("Enter");
+      await page.waitForTimeout(500);
     },
     marks: [
-      { id: "search", target: "[role=alertdialog] >> input", up: 1, pad: 2 },
+      { id: "email", target: "[role=dialog] >> input >> nth=0", up: 2, pad: 4 },
+      { id: "role", target: "[role=dialog] >> role=combobox", pad: 4 },
       {
         id: "code",
-        target:
-          "[role=alertdialog] >> text=/^(Secret Invitation Code|Mã mời):/",
+        target: "[role=dialog] >> text=/^(Join code|Mã tham gia|Mã mời)/",
         up: 1,
         pad: 4,
       },
     ],
   },
+
   {
     name: "role-create",
     path: "/:ws/settings/roles/create",
     setup: async (page) => {
-      await page.locator("input[name=name]").fill("Sales staff");
-      await page.getByRole("checkbox", { name: /^Agent$/ }).click();
+      const vi = (await page.getByText("Quyền hạn").count()) > 0;
       await page
-        .getByRole("checkbox", { name: /^(Customer|Khách hàng)$/ })
-        .click();
+        .locator("input[name=name]")
+        .fill(vi ? "Nhân viên bán hàng" : "Sales staff");
+      // Pick a level in one permission row: 0 none, 1 view, 2 full.
+      const pick = async (label, level) => {
+        await page
+          .getByText(label, { exact: true })
+          .locator("xpath=ancestor::*[.//*[@role='radio']][1]")
+          .getByRole("radio")
+          .nth(level)
+          .click();
+      };
+      await pick(vi ? "Hội thoại" : "Conversations", 2);
+      await pick(vi ? "Khách hàng" : "Customers", 2);
+      await pick(vi ? "Đơn hàng" : "Orders", 1);
     },
     marks: [
       { id: "name", target: "input[name=name]", pad: 4 },
@@ -915,6 +941,7 @@ export const shots = [
       },
     ],
   },
+
   {
     name: "billing",
     path: "/:ws/settings/billing",
