@@ -51,7 +51,13 @@ export class MarketingPostPublishService {
         }
         const post = await this.postRepository.findOne(
             { id: postId },
-            { populate: ['targets', 'targets.account'] }
+            {
+                populate: [
+                    'targets',
+                    'targets.account',
+                    'targets.account.chatbot',
+                ],
+            }
         );
         if (!post) return;
 

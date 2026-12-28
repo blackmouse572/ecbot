@@ -23,6 +23,7 @@ import { EmailMemberJoinedDto } from '../dtos/email.member-joined.dto';
 import { EmailMfaChangedDto } from '../dtos/email.mfa-changed.dto';
 import { EmailOnboardedDto } from '../dtos/email.onboarded.dto';
 import { EmailPaymentFailedDto } from '../dtos/email.payment-failed.dto';
+import { EmailMarketingPostFailedDto } from '../dtos/email.marketing-post-failed.dto';
 import { EmailPlanRenewalReminderDto } from '../dtos/email.plan-renewal-reminder.dto';
 import { ENUM_MESSAGE_LANGUAGE } from 'src/common/message/enums/message.enum';
 
@@ -928,6 +929,36 @@ export class AwsSESProvider implements IEmailService {
                     ),
                     billingUrl: `${this.homeUrl}${billingUrl}`,
                     language: lang,
+                },
+            });
+            return true;
+        } catch (err: unknown) {
+            this.logger.error(err);
+            return false;
+        }
+    }
+
+    async sendMarketingPostFailed(
+        { name, email }: EmailSendDto,
+        { accounts, postText, postsUrl, language }: EmailMarketingPostFailedDto
+    ): Promise<boolean> {
+        try {
+            await this.awsSESService.send({
+                templateName: ENUM_SEND_EMAIL_PROCESS.MARKETING_POST_FAILED,
+                recipients: [email],
+                sender: this.fromEmail,
+                templateData: {
+                    homeName: this.homeName,
+                    name: title(name),
+                    supportEmail: this.supportEmail ?? '',
+                    homeUrl: this.homeUrl,
+                    accounts,
+                    postText,
+                    postsUrl: `${this.homeUrl}${postsUrl}`,
+                    language:
+                        language === ENUM_MESSAGE_LANGUAGE.VI
+                            ? ENUM_MESSAGE_LANGUAGE.VI
+                            : ENUM_MESSAGE_LANGUAGE.EN,
                 },
             });
             return true;

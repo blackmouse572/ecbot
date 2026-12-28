@@ -17,4 +17,5 @@ export enum EmailSubject {
     MfaChanged = 'Two-step verification changed',
     PaymentFailed = 'Payment failed',
     PlanRenewalReminder = 'Plan renewal reminder',
+    MarketingPostFailed = 'Post failed',
 }

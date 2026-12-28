@@ -28,4 +28,5 @@ export const EMAIL_SENDER_BY_SUBJECT: Record<
     [EmailSubject.MfaChanged]: 'notification',
     [EmailSubject.PaymentFailed]: 'notification',
     [EmailSubject.PlanRenewalReminder]: 'notification',
+    [EmailSubject.MarketingPostFailed]: 'notification',
 };
