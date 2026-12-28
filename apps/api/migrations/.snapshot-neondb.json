@@ -30074,6 +30074,66 @@
             "SUSPENDED"
           ],
           "mappedType": "enum"
+        },
+        "team_size": {
+          "name": "team_size",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [
+            "SOLO",
+            "TWO_TO_FIVE",
+            "SIX_TO_TWENTY",
+            "OVER_TWENTY"
+          ],
+          "mappedType": "enum"
+        },
+        "acquisition_source": {
+          "name": "acquisition_source",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [
+            "FACEBOOK",
+            "TIKTOK",
+            "GOOGLE",
+            "FRIEND",
+            "COMMUNITY",
+            "OTHER"
+          ],
+          "mappedType": "enum"
+        },
+        "business_type": {
+          "name": "business_type",
+          "type": "varchar(50)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 50,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
         }
       },
       "name": "workspaces",

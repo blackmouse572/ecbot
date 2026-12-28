@@ -34,3 +34,9 @@ export const CHANGELOG = Object.entries(files)
 
 /** Per user: the date of the newest entry they have seen. */
 export const CHANGELOG_STORAGE_PREFIX = "ecbot.changelog.seen";
+
+/** What's new stepping back behind a dialog stacked on it, and back again. */
+export const PUSHED_BACK_MOTION =
+  "transition-[scale,translate,filter] duration-200 ease-out motion-reduce:transition-[filter]";
+export const PUSHED_BACK =
+  "pointer-events-none scale-[0.94] -translate-y-6 brightness-95 motion-reduce:scale-100 motion-reduce:translate-y-0";

@@ -57,6 +57,85 @@ describe('NotificationService subscription notifications', () => {
                 metadata: { actionUrl: '/acme/usage' },
             });
         });
+
+        it('puts the note, as plain text, at the end of the message', async () => {
+            await service.createTokenCredited('user-1', 'ws-1', {
+                workspaceName: 'Acme',
+                workspaceSlug: 'acme',
+                amount: 1000000,
+                note: 'Bù **2 ngày** lỗi.\n\n- Không hết hạn\n- Xem [hướng dẫn](https://ecbot.dev/docs)',
+            });
+
+            expect(messageService.setMessage).toHaveBeenCalledWith(
+                'notification.tokenCredited.note',
+                {
+                    properties: {
+                        note: 'Bù 2 ngày lỗi. Không hết hạn Xem hướng dẫn',
+                    },
+                }
+            );
+            expect(messageService.setMessage).toHaveBeenCalledWith(
+                'notification.tokenCredited.message',
+                {
+                    properties: {
+                        workspaceName: 'Acme',
+                        amount: 1000000,
+                        note: 'notification.tokenCredited.note',
+                    },
+                }
+            );
+        });
+
+        it('keeps the rich note and marks the kind for the app dialog', async () => {
+            const note = 'Bù **2 ngày** lỗi.';
+            await service.createTokenCredited('user-1', 'ws-1', {
+                workspaceName: 'Acme',
+                workspaceSlug: 'acme',
+                amount: 1000000,
+                note,
+            });
+
+            expect(create.mock.calls[0][0].metadata.data).toEqual({
+                kind: 'TOKEN_CREDITED',
+                amount: 1000000,
+                note,
+            });
+        });
+
+        it('keeps the plain message when there is no note', async () => {
+            await service.createTokenCredited('user-1', 'ws-1', {
+                workspaceName: 'Acme',
+                workspaceSlug: 'acme',
+                amount: 1000000,
+            });
+
+            expect(messageService.setMessage).toHaveBeenCalledWith(
+                'notification.tokenCredited.message',
+                {
+                    properties: {
+                        workspaceName: 'Acme',
+                        amount: 1000000,
+                        note: '',
+                    },
+                }
+            );
+        });
+
+        it('treats a blank note as no note', async () => {
+            await service.createTokenCredited('user-1', 'ws-1', {
+                workspaceName: 'Acme',
+                workspaceSlug: 'acme',
+                amount: 1000000,
+                note: '   \n ',
+            });
+
+            expect(messageService.setMessage).toHaveBeenCalledWith(
+                'notification.tokenCredited.message',
+                expect.objectContaining({
+                    properties: expect.objectContaining({ note: '' }),
+                })
+            );
+        });
     });
 
     describe('createSubscriptionPlanChanged', () => {

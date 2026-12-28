@@ -846,6 +846,11 @@
         "body": "Bấm vào đây, mình chỉ bạn ba mục hay dùng nhất."
       }
     },
+    "firstAgent": {
+      "title": "Bắt đầu từ đây",
+      "body": "Tạo agent đầu tiên của bạn. Ecbot soạn sẵn theo loại hình shop bạn vừa chọn, bạn chỉ cần trả lời vài câu.",
+      "start": "Tạo agent"
+    },
     "firstConversation": {
       "title": "Cuộc hội thoại đầu tiên đã tới!",
       "body": "Một khách vừa nhắn vào kênh của bạn. Mở ra xem agent đã trả lời thế nào.",
@@ -957,6 +962,32 @@
       "footnote": "Bạn có thể đổi cách Ecbot ghi đơn trong Cài đặt workspace.",
       "learnMore": "Xem thêm",
       "error": "Chưa lưu được lựa chọn, bạn thử lại nhé"
+    },
+    "team": {
+      "title": "Một chút về đội của bạn",
+      "description": "Ecbot dùng để gợi ý cách chia tin cho nhân viên.",
+      "fields": {
+        "teamSize": "Shop có mấy người trả lời tin nhắn?",
+        "acquisitionSource": "Bạn biết Ecbot từ đâu?"
+      },
+      "teamSizes": {
+        "SOLO": "Chỉ mình tôi",
+        "TWO_TO_FIVE": "2 đến 5 người",
+        "SIX_TO_TWENTY": "6 đến 20 người",
+        "OVER_TWENTY": "Hơn 20 người"
+      },
+      "acquisitionSources": {
+        "FACEBOOK": "Facebook",
+        "TIKTOK": "TikTok",
+        "GOOGLE": "Google",
+        "FRIEND": "Bạn bè",
+        "COMMUNITY": "Hội nhóm",
+        "OTHER": "Khác"
+      },
+      "submit": "Tiếp tục",
+      "errors": {
+        "teamSize": "Chọn một mục để tiếp tục, hoặc bấm Bỏ qua."
+      }
     }
   },
   "join": {
@@ -5799,5 +5830,12 @@
     "accept": "Bật thông báo",
     "later": "Để sau",
     "success": "Đã bật thông báo trên máy này"
+  },
+  "tokenCredit": {
+    "title": "Đã cộng token",
+    "unit": "token",
+    "noteLabel": "Ghi chú từ đội ngũ Ecbot",
+    "viewUsage": "Xem mức sử dụng",
+    "done": "Đã hiểu"
   }
 }

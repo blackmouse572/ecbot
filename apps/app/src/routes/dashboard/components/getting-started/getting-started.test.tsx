@@ -10,6 +10,9 @@ const counts = vi.hoisted(() => ({
   conversations: 0,
 }));
 const query = (count: number) => ({ count, isLoading: false, isError: false });
+const workspace = vi.hoisted(() => ({
+  current: { name: "Kunmart", businessType: null as string | null },
+}));
 
 vi.mock("@/hooks/api/chatbot", () => ({
   useChatbots: (q: { status?: string[] }) =>
@@ -27,6 +30,9 @@ vi.mock("@/hooks/api/accounts", () => ({
 }));
 vi.mock("@/hooks/api/conversations", () => ({
   useConversations: () => query(counts.conversations),
+}));
+vi.mock("@/hooks/api/workspace", () => ({
+  useWorkspace: () => ({ workspace: workspace.current }),
 }));
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "kunmart" }),
@@ -47,6 +53,7 @@ describe("GettingStarted", () => {
     counts.active = 0;
     counts.accounts = 0;
     counts.conversations = 0;
+    workspace.current = { name: "Kunmart", businessType: null };
   });
 
   it("points a brand-new workspace at creating its first agent", () => {
@@ -61,7 +68,19 @@ describe("GettingStarted", () => {
     expect(screen.getByText("Get your first conversation")).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: /Create your first agent/ }),
-    ).toHaveAttribute("href", "/kunmart/chatbot/create");
+    ).toHaveAttribute("href", "/kunmart/chatbot/create?businessName=Kunmart");
+  });
+
+  it("starts the first agent on the business type picked at sign-up", () => {
+    workspace.current = { name: "Tiệm bánh Mây", businessType: "restaurant" };
+    renderCard();
+
+    expect(
+      screen.getByRole("link", { name: /Create your first agent/ }),
+    ).toHaveAttribute(
+      "href",
+      "/kunmart/chatbot/create?template=restaurant&businessName=Ti%E1%BB%87m+b%C3%A1nh+M%C3%A2y",
+    );
   });
 
   it("marks finished steps done and links only the rest", () => {

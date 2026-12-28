@@ -1,7 +1,12 @@
 import { DatabaseDto } from '@app/common/database/dtos/database.dto';
 import { UserShortResponseDto } from '@app/modules/user/dtos/response/user.short.response.dto';
-import { ApiProperty, getSchemaPath, PickType } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import {
+    ApiHideProperty,
+    ApiProperty,
+    getSchemaPath,
+    PickType,
+} from '@nestjs/swagger';
+import { Exclude, Type } from 'class-transformer';
 import {
     IsArray,
     IsMongoId,
@@ -73,6 +78,27 @@ export class WorkSpaceGetResponseDto extends DatabaseDto {
     })
     @IsString()
     invitationCode: string;
+
+    @ApiProperty({
+        example: 'beauty',
+        type: String,
+        description:
+            'Business type picked at sign-up (an @repo/agent-blueprint id)',
+        required: false,
+        nullable: true,
+    })
+    @IsOptional()
+    @IsString()
+    businessType?: string | null;
+
+    // Sign-up answers kept for Ecbot's own analysis, not shown to members.
+    @ApiHideProperty()
+    @Exclude()
+    teamSize?: unknown;
+
+    @ApiHideProperty()
+    @Exclude()
+    acquisitionSource?: unknown;
 }
 
 export class WorkspaceGetShortResponseDto extends PickType(

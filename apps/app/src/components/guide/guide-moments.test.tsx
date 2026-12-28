@@ -35,6 +35,10 @@ vi.mock("@repo/auth", () => ({
 vi.mock("@/components/changelog", () => ({
   ChangelogMoment: () => <div data-testid="changelog" />,
 }));
+vi.mock("@/components/token-credit", () => ({
+  usePendingTokenCredit: () => ({ credit: undefined, close: vi.fn() }),
+  TokenCreditDialog: () => null,
+}));
 vi.mock("@medusajs/ui", async (original) => ({
   ...(await original<typeof import("@medusajs/ui")>()),
   toast: { info: vi.fn() },
@@ -72,6 +76,40 @@ describe("GuideMoments", () => {
     );
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(localStorage.getItem("ecbot.guide.tour.ws2")).toBeNull();
+  });
+
+  it("points a new workspace at creating its first agent, once", async () => {
+    const row = document.createElement("a");
+    row.setAttribute("data-tour-step", "chatbot");
+    row.href = "/kunmart/chatbot/create?template=restaurant";
+    row.getBoundingClientRect = () => new DOMRect(0, 0, 600, 64);
+    document.body.append(row);
+    const view = renderAt();
+
+    expect(await screen.findByRole("dialog")).toHaveTextContent("Start here");
+    expect(screen.queryByTestId("changelog")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Create agent" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(localStorage.getItem("ecbot.guide.firstAgent.ws1")).toBe("done");
+
+    view.unmount();
+    renderAt();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    row.remove();
+  });
+
+  it("does not point at creating an agent once the workspace has one", () => {
+    const row = document.createElement("a");
+    row.setAttribute("data-tour-step", "chatbot");
+    row.getBoundingClientRect = () => new DOMRect(0, 0, 600, 64);
+    document.body.append(row);
+    data.active = 1;
+    localStorage.setItem("ecbot.guide.tour.ws1", "done");
+    renderAt();
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByTestId("changelog")).toBeInTheDocument();
+    row.remove();
   });
 
   it("never tours a workspace that already had an active agent", () => {

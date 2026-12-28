@@ -2,7 +2,7 @@ import i18n from "@/i18n";
 import type { ActivityListResponseDto } from "@repo/client";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/hooks/api", () => ({ useMe: () => ({ user: { id: "me" } }) }));
 
@@ -415,5 +415,33 @@ describe("ActivityItemDefault", () => {
         }),
       ),
     ).toContain("deleted a customer");
+  });
+});
+
+describe("ActivityItemDefault avatar", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  // jsdom never loads images, so Radix would only show the initial.
+  class LoadedImage extends EventTarget {
+    complete = true;
+    naturalWidth = 1;
+    src = "";
+  }
+
+  const avatarUrl = "https://api.dicebear.com/10.x/thumbs/svg?seed=lan";
+  const withAvatar = () => {
+    const item = activity("WORKSPACE", "create", { id: "w1", name: "Kunmart" });
+    (item as { by: Record<string, unknown> }).by.avatar = avatarUrl;
+    return item;
+  };
+
+  it("shows the member's own picture", () => {
+    vi.stubGlobal("Image", LoadedImage);
+    const { container } = render(
+      <MemoryRouter>
+        <ActivityItemDefault item={withAvatar()} />
+      </MemoryRouter>,
+    );
+    expect(container.querySelector(`img[src="${avatarUrl}"]`)).not.toBeNull();
   });
 });

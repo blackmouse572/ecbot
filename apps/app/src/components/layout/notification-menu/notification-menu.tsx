@@ -12,6 +12,10 @@ import {
   type NotificationItem,
 } from "@/hooks/api/notifications";
 import { useMyInvitationActions } from "@/components/invitations/use-my-invitation-actions";
+import {
+  isTokenCreditNote,
+  TokenCreditDialog,
+} from "@/components/token-credit";
 import { useMyInvitations } from "@/hooks/api/workspace-member";
 import { useIsLeaderTab } from "@/hooks/use-leader-tab";
 import { usePushBridge } from "@/modules/pwa";
@@ -47,6 +51,9 @@ export const NotificationMenu: FC = () => {
   const { invitations, isFetched: invitationsFetched } = useMyInvitations();
   const { accept, decline, busyId } = useMyInvitationActions();
   const [newIds, setNewIds] = useState<Set<string>>(() => new Set());
+  // A top-up with a note opens its dialog again from its row.
+  const [credit, setCredit] = useState<NotificationItem>();
+  const openingCredit = useRef(false);
   const isOpen = useRef(false);
 
   usePushBridge();
@@ -110,114 +117,147 @@ export const NotificationMenu: FC = () => {
   };
 
   return (
-    <DropdownMenu onOpenChange={onOpenChange}>
-      <DropdownMenu.Trigger asChild>
-        <IconButton
-          variant="transparent"
-          size="small"
-          className="relative"
-          aria-label={
-            count > 0
-              ? t("app.menus.notifications.unreadLabel", { count })
-              : t("app.menus.notifications.title")
-          }
-        >
-          <BellAlert className="text-ui-fg-muted" />
-          <NotificationBellFlash flashKey={flashKey} />
-          {count > 0 && (
-            <span className="bg-ui-tag-red-icon text-ui-fg-on-color absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-medium leading-none tabular-nums">
-              {count > 9 ? "9+" : count}
-            </span>
-          )}
-        </IconButton>
-      </DropdownMenu.Trigger>
-      {/* overflow-visible: Chromium drops the edge blur's mask under a rounded
-          clipping ancestor, so the list rounds itself instead. */}
-      <DropdownMenu.Content className="w-[360px] overflow-visible p-0">
-        <div className="flex items-center justify-between px-3 py-2">
-          <Text size="small" weight="plus">
-            {t("app.menus.notifications.title")}
-          </Text>
-          {count > 0 && (
-            <button
-              type="button"
-              className="text-ui-fg-interactive text-xs hover:underline"
-              onClick={() => markAllAsRead.mutate()}
-            >
-              {t("app.menus.notifications.markAllAsRead")}
-            </button>
-          )}
-        </div>
-        <DropdownMenu.Separator className="mx-0 my-0" />
-        <div className="relative">
-          <div
-            ref={edges.ref}
-            data-testid="notification-list"
-            className="max-h-[420px] overflow-y-auto rounded-b-lg p-1"
-            onScroll={edges.onScroll}
+    <>
+      <DropdownMenu onOpenChange={onOpenChange}>
+        <DropdownMenu.Trigger asChild>
+          <IconButton
+            variant="transparent"
+            size="small"
+            className="relative"
+            aria-label={
+              count > 0
+                ? t("app.menus.notifications.unreadLabel", { count })
+                : t("app.menus.notifications.title")
+            }
           >
-            {isLoading ? (
-              [0, 1, 2].map((index) => <NotificationRowSkeleton key={index} />)
-            ) : notifications.length === 0 ? (
-              <NotificationEmptyState />
-            ) : (
-              notifications.map((notification) => {
-                const invitation = pendingInvitation(notification);
-                return (
-                  <NotificationRow
-                    key={notification.id}
-                    notification={notification}
-                    isNew={
-                      newIds.has(notification.id) ||
-                      notification.status === "unread"
-                    }
-                    onClick={
-                      notification.status === "unread"
-                        ? () => markAsRead.mutate(notification.id)
-                        : undefined
-                    }
-                    actions={
-                      invitation && (
-                        <>
-                          <DropdownMenu.Item
-                            className="txt-compact-xsmall-plus shadow-buttons-neutral h-6 px-2"
-                            disabled={!!busyId}
-                            onSelect={() => decline(invitation)}
-                          >
-                            {t("workspace.invitations.decline")}
-                          </DropdownMenu.Item>
-                          <DropdownMenu.Item
-                            className="txt-compact-xsmall-plus bg-ui-button-inverted text-ui-fg-on-inverted hover:bg-ui-button-inverted-hover focus:bg-ui-button-inverted-hover h-6 px-2"
-                            disabled={!!busyId}
-                            onSelect={() => accept(invitation)}
-                          >
-                            {t("workspace.invitations.accept")}
-                          </DropdownMenu.Item>
-                        </>
-                      )
-                    }
-                  />
-                );
-              })
+            <BellAlert className="text-ui-fg-muted" />
+            <NotificationBellFlash flashKey={flashKey} />
+            {count > 0 && (
+              <span className="bg-ui-tag-red-icon text-ui-fg-on-color absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-medium leading-none tabular-nums">
+                {count > 9 ? "9+" : count}
+              </span>
             )}
-            {isFetchingNextPage && <NotificationRowSkeleton />}
+          </IconButton>
+        </DropdownMenu.Trigger>
+        {/* overflow-visible: Chromium drops the edge blur's mask under a rounded
+          clipping ancestor, so the list rounds itself instead. */}
+        <DropdownMenu.Content
+          className="w-[360px] overflow-visible p-0"
+          // Opening a top-up's dialog: let the dialog keep focus, not the bell.
+          onCloseAutoFocus={(event) => {
+            if (!openingCredit.current) return;
+            openingCredit.current = false;
+            event.preventDefault();
+          }}
+        >
+          <div className="flex items-center justify-between px-3 py-2">
+            <Text size="small" weight="plus">
+              {t("app.menus.notifications.title")}
+            </Text>
+            {count > 0 && (
+              <button
+                type="button"
+                className="text-ui-fg-interactive text-xs hover:underline"
+                onClick={() => markAllAsRead.mutate()}
+              >
+                {t("app.menus.notifications.markAllAsRead")}
+              </button>
+            )}
           </div>
-          <ScrollEdgeBlur
-            side="top"
-            visible={edges.top}
-            fadeFrom="from-ui-bg-component"
-            className="top-0 h-12"
-            testId="notification-shadow-top"
-          />
-          <ScrollEdgeBlur
-            side="bottom"
-            visible={edges.bottom}
-            fadeFrom="from-ui-bg-component"
-            className="bottom-0 h-12 [&>*]:rounded-b-lg"
-            testId="notification-shadow-bottom"
-          />
-        </div>
-      </DropdownMenu.Content>
-    </DropdownMenu>
+          <DropdownMenu.Separator className="mx-0 my-0" />
+          <div className="relative">
+            <div
+              ref={edges.ref}
+              data-testid="notification-list"
+              className="max-h-[420px] overflow-y-auto rounded-b-lg p-1"
+              onScroll={edges.onScroll}
+            >
+              {isLoading ? (
+                [0, 1, 2].map((index) => (
+                  <NotificationRowSkeleton key={index} />
+                ))
+              ) : notifications.length === 0 ? (
+                <NotificationEmptyState />
+              ) : (
+                notifications.map((notification) => {
+                  const invitation = pendingInvitation(notification);
+                  const creditNote = isTokenCreditNote(notification);
+                  const markRead =
+                    notification.status === "unread"
+                      ? () => markAsRead.mutate(notification.id)
+                      : undefined;
+                  return (
+                    <NotificationRow
+                      key={notification.id}
+                      notification={notification}
+                      isNew={
+                        newIds.has(notification.id) ||
+                        notification.status === "unread"
+                      }
+                      opensInPlace={creditNote}
+                      onClick={
+                        creditNote
+                          ? () => {
+                              markRead?.();
+                              openingCredit.current = true;
+                              // After the menu has closed, so the two don't
+                              // fight over focus and the page lock.
+                              requestAnimationFrame(() =>
+                                setCredit(notification),
+                              );
+                            }
+                          : markRead
+                      }
+                      actions={
+                        invitation && (
+                          <>
+                            <DropdownMenu.Item
+                              className="txt-compact-xsmall-plus shadow-buttons-neutral h-6 px-2"
+                              disabled={!!busyId}
+                              onSelect={() => decline(invitation)}
+                            >
+                              {t("workspace.invitations.decline")}
+                            </DropdownMenu.Item>
+                            <DropdownMenu.Item
+                              className="txt-compact-xsmall-plus bg-ui-button-inverted text-ui-fg-on-inverted hover:bg-ui-button-inverted-hover focus:bg-ui-button-inverted-hover h-6 px-2"
+                              disabled={!!busyId}
+                              onSelect={() => accept(invitation)}
+                            >
+                              {t("workspace.invitations.accept")}
+                            </DropdownMenu.Item>
+                          </>
+                        )
+                      }
+                    />
+                  );
+                })
+              )}
+              {isFetchingNextPage && <NotificationRowSkeleton />}
+            </div>
+            <ScrollEdgeBlur
+              side="top"
+              visible={edges.top}
+              fadeFrom="from-ui-bg-component"
+              className="top-0 h-12"
+              testId="notification-shadow-top"
+            />
+            <ScrollEdgeBlur
+              side="bottom"
+              visible={edges.bottom}
+              fadeFrom="from-ui-bg-component"
+              className="bottom-0 h-12 [&>*]:rounded-b-lg"
+              testId="notification-shadow-bottom"
+            />
+          </div>
+        </DropdownMenu.Content>
+      </DropdownMenu>
+      {credit && (
+        <TokenCreditDialog
+          key={credit.id}
+          notification={credit}
+          onClose={() => setCredit(undefined)}
+        />
+      )}
+    </>
   );
 };

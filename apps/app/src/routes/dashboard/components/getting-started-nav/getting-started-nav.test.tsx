@@ -25,6 +25,9 @@ vi.mock("@/hooks/api/accounts", () => ({
 vi.mock("@/hooks/api/conversations", () => ({
   useConversations: () => query(data.conversations),
 }));
+vi.mock("@/hooks/api/workspace", () => ({
+  useWorkspace: () => ({ workspace: { name: "Kunmart" } }),
+}));
 vi.mock("@/hooks/use-workspace-params", () => ({
   useWorkspaceParams: () => ({ workspaceSlug: "kunmart" }),
 }));

@@ -69,5 +69,8 @@
         "update": "Promo code updated.",
         "redemptions": "Promo code uses listed.",
         "batchStatus": "Promo codes updated."
+    },
+    "tokenCredit": {
+        "list": "Token credits retrieved successfully."
     }
 }

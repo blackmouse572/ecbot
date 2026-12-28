@@ -1,6 +1,7 @@
 import { useAccounts } from "@/hooks/api/accounts";
 import { useChatbots } from "@/hooks/api/chatbot";
 import { useConversations } from "@/hooks/api/conversations";
+import { useWorkspace } from "@/hooks/api/workspace";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { isConnectableAccountType } from "@/routes/chatbot/chatbot-create/agent-builder/channel-accounts";
 import {
@@ -20,6 +21,7 @@ import type { GettingStartedStep, GettingStartedStepKey } from "../types";
  */
 export function useGettingStartedSteps(): GettingStartedStep[] {
   const { workspaceSlug } = useWorkspaceParams();
+  const { workspace } = useWorkspace();
   const chatbots = useChatbots(STATS_COUNT_QUERY);
   const active = useChatbots(ACTIVE_CHATBOT_COUNT_QUERY);
   const accounts = useAccounts(LINKED_ACCOUNT_QUERY);
@@ -51,7 +53,19 @@ export function useGettingStartedSteps(): GettingStartedStep[] {
   return GETTING_STARTED_STEPS.map(({ key, path, icon }) => ({
     key,
     icon,
-    to: `/${workspaceSlug}/${path}`,
+    to: `/${workspaceSlug}/${path}${key === "chatbot" ? builderQuery(workspace) : ""}`,
     done: done[key],
   }));
+}
+
+/** Sign-up no longer opens the builder, so its first agent picks up the shop
+ * name and business type from the workspace instead. */
+function builderQuery(
+  workspace: { name?: string; businessType?: string | null } | undefined,
+) {
+  const params = new URLSearchParams();
+  if (workspace?.businessType) params.set("template", workspace.businessType);
+  if (workspace?.name) params.set("businessName", workspace.name);
+  const query = params.toString();
+  return query ? `?${query}` : "";
 }

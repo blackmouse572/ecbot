@@ -1,40 +1,25 @@
 import { useTrackOnce } from "@/analytics/use-track-once";
 import { useLogout } from "@/hooks/api";
-import { useCreateWorkspace } from "@/hooks/api/workspace";
-import { readApiError } from "@/libs/api-error";
 import { ENTER_LIFT_180 } from "@/libs/motion";
 import { ROUTES } from "@/routes/constants";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { businessTypeIcon } from "@/routes/chatbot/chatbot-create/agent-builder/components/business-type-icon";
 import { EllipsisHorizontal } from "@medusajs/icons";
-import {
-  Button,
-  Heading,
-  Input,
-  RadioGroup,
-  Text,
-  clx,
-  toast,
-} from "@medusajs/ui";
+import { Button, Heading, Input, RadioGroup, Text, clx } from "@medusajs/ui";
 import { TEMPLATE_TYPES } from "@repo/agent-blueprint";
 import { Form, LogoBox } from "@repo/ui/common-components";
 import type { FC } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { OTHER_BUSINESS_TYPE, SIGNUP_STEPS } from "../../constants";
 import { onboardWelcomeSchema, type OnboardWelcomeValues } from "../../schemas";
-import { suffixedWorkspaceSlug } from "../../utils/suffixed-workspace-slug";
 import { OnboardSteps } from "../onboard-steps/onboard-steps";
 
 type Props = {
-  /** Called before the workspace is created, so the page stops redirecting
-   * to the dashboard the moment the new workspace appears in the list. */
-  onStart?: () => void;
+  /** Called with the shop name and type; the team screen comes next. */
+  onNext: (values: OnboardWelcomeValues) => void;
 };
-
-const slugOf = (res: unknown) =>
-  (res as { data?: { data?: { slug?: string } } })?.data?.data?.slug;
 
 // The onboarding blocks add a reduced-motion delay reset on top of the shared
 // entrance so the 60ms stagger disappears under reduced motion.
@@ -44,49 +29,20 @@ const BLOCK_ENTRANCE = clx(
 );
 
 /**
- * The first screen after signup: the business name and type. The workspace is
- * created from the name (address generated, avatar later), then the owner
- * says where orders go (screen 2) and lands in the agent builder with that
- * type's template.
+ * Sign-up screen 1: the business name and type. Nothing is created yet: the
+ * team screen creates the workspace, then the owner says where orders go and
+ * lands on the dashboard.
  */
-export const OnboardWelcomeForm: FC<Props> = ({ onStart }) => {
+export const OnboardWelcomeForm: FC<Props> = ({ onNext }) => {
   const { t } = useTranslation();
   useTrackOnce("onboarding_step_viewed", { step: "welcome" }, "welcome");
-  const navigate = useNavigate();
   const logout = useLogout();
-  const { mutateAsync: createWorkspace } = useCreateWorkspace();
   const form = useForm<OnboardWelcomeValues>({
     resolver: zodResolver(onboardWelcomeSchema),
     defaultValues: { name: "", type: "" },
   });
 
-  // The name's address may be taken by another workspace: try once more with
-  // a short random suffix rather than asking the owner to pick one.
-  const create = async (name: string) => {
-    try {
-      return slugOf(await createWorkspace({ name }));
-    } catch (e) {
-      if ((e as { status?: number })?.status !== 409) throw e;
-      return slugOf(
-        await createWorkspace({ name, slug: suffixedWorkspaceSlug(name) }),
-      );
-    }
-  };
-
-  const handleSubmit = form.handleSubmit(async ({ name, type }) => {
-    onStart?.();
-    try {
-      const slug = await create(name);
-      if (!slug) throw new Error("missing workspace slug");
-      // Screen 2 asks where orders go, then passes the rest to the builder.
-      const params = new URLSearchParams({ workspace: slug });
-      if (type && type !== OTHER_BUSINESS_TYPE) params.set("template", type);
-      params.set("businessName", name);
-      navigate(`/${ROUTES.Onboard}/${ROUTES.OnboardOrders}?${params}`);
-    } catch (e) {
-      toast.error(readApiError(e).message ?? t("onboard.create.toast.error"));
-    }
-  });
+  const handleSubmit = form.handleSubmit(onNext);
 
   const choices = [
     ...TEMPLATE_TYPES.map((type) => ({
