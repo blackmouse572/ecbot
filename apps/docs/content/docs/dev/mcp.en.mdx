@@ -5,11 +5,11 @@ faq:
   - q: Do I need to create an API key?
     a: No. Add the server address to your assistant and sign in to Ecbot, which creates a key for each workspace you allow. API keys are only needed for scripts or assistants that can't sign in.
   - q: What can the assistant do with my API key?
-    a: What the person who created the key can do in the app, right now. Keys are created by the workspace owner, or by a member whose role has the API key permission (the built-in Admin role has it by default).
+    a: What the person who created the key can do in the app, right now. Keys are created by the workspace owner, or by a member whose role has the API key permission (the built-in Manager and Developer roles have it).
   - q: Is it safe to give an AI assistant my API key?
     a: The key opens your whole workspace, so treat it like a password. Every change is logged under the key creator's name, and you can rotate or delete the key at any time in **Workspace settings**.
   - q: What can the assistant not do?
-    a: It cannot upload files, install marketplace apps or permanently erase a customer's data. Do those in the app.
+    a: It cannot install marketplace apps, connect Facebook, Instagram, Zalo, WhatsApp or Threads for you, or permanently erase a customer's data. Do those in the app.
   - q: Does a reply from the assistant reach the customer?
     a: Yes, right away, as if the key's creator sent it from Conversations. Most assistants ask you to confirm before they call a tool that sends or deletes something.
 ---
@@ -71,22 +71,23 @@ For scripts, servers without a browser, or assistants that can't sign in yet, co
 
 ### Create an API key
 
-The workspace owner can create API keys, and so can any member whose role has the API key permission. The built-in **Admin** role has it by default; the built-in **Member** role doesn't, and the owner can add it to any custom role in **Roles**. Members without it see the page with a note to ask the owner or an admin.
+The workspace owner can create API keys, and so can any member whose role has the API key permission. The built-in **Manager** and **Developer** roles have it; **Sales** and **Marketing** don't, and the owner can add it to any custom role in **Roles**. Members without it see the page with a note to ask the owner or an admin.
 
-Open **Workspace settings** from the workspace switcher at the top of the sidebar, or from **Workspace settings** under **Activity** in the sidebar. Then choose **API keys** under **Developers**:
+Open **Workspace settings** at the bottom of the sidebar, then choose **API keys** under **Developers**:
 
 <Screenshot
   name="api-keys"
-  alt="The API keys page in Workspace settings, with the Quick start card, the workspace's keys and the Create API key button"
+  alt="The API keys page in Workspace settings, with the workspace's keys, the Create API key button and the card for connecting an AI client"
 >
   <Mark id="nav">
-    **API keys** under **Developers** lists every key in the workspace.
-  </Mark>
-  <Mark id="quickstart">
-    **Quick start** has the server address and the header to copy, and a link
-    back to this guide.
+    **API keys** under **Developers** lists every key in the workspace, with
+    who made it and when it was last used.
   </Mark>
   <Mark id="create">**Create API key** makes a new key.</Mark>
+  <Mark id="quickstart">
+    **Connect an AI client with MCP** has the server address and the header to
+    copy, and a link back to this guide.
+  </Mark>
 </Screenshot>
 
 The **Key ID** column shows only the public half of each key. It can't sign in on its own: the full key is shown once, when you create it.
@@ -158,7 +159,7 @@ Keep a file that holds your key out of shared folders and code repositories.
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Agents         | List agents, read one, list the AI models, chat with an agent to test it                                                                                         | Create, edit, activate or deactivate, delete                                                                                                                                      |
 | Conversations  | List chats, read one and its messages                                                                                                                            | Reply, turn the agent on or off in a chat, mark **Open** or **Resolved**                                                                                                          |
-| Knowledge base | List knowledge bases and their items, read an item                                                                                                               | Create a knowledge base, add text or web page items, edit, process or delete an item                                                                                              |
+| Knowledge base | List knowledge bases and their items, read an item                                                                                                               | Create a knowledge base, add text, web page, file or image items (uploaded or from a link), choose whether a file can be sent to customers, edit, process or delete an item       |
 | Customers      | List customers and tags, read a customer, their tags and their marketing timeline                                                                                | Edit a customer, create, edit or delete tags, tag or untag a customer, change their stage, stop or pause offers to them                                                           |
 | Tools          | List the workspace's tools and an agent's tools                                                                                                                  | Create an HTTP or MCP tool, edit or delete it, turn it on or off for an agent                                                                                                     |
 | Skills         | List your skills and the templates, read one                                                                                                                     | Create a skill, copy a template, edit or delete it, attach it to an agent or detach it                                                                                            |
@@ -166,7 +167,7 @@ Keep a file that holds your key out of shared folders and code repositories.
 | Analytics      | The dashboard numbers for the last 7, 30 or 90 days: conversion, sentiment, agent performance, customers                                                         |                                                                                                                                                                                   |
 | Marketing      | The marketing overview, who an audience reaches, sends and their results, replies, posts and their result on each channel, the send and post suggestion settings | Write a message or post versions with AI, save audiences, start a send, turn an automatic send off, save a post as a draft, publish or schedule it, retry it, change the settings |
 
-Uploading files, installing marketplace apps and permanently erasing a customer's data are only available in the app.
+Installing marketplace apps, uploading photos for posts and permanently erasing a customer's data are only available in the app.
 
 ## Connect channels
 
@@ -214,5 +215,5 @@ npx skills add blackmouse572/ecbot
 
 - **The key acts as its creator.** It always has the creator's current permissions: if they lose a permission or leave the workspace, the key loses it too.
 - **The assistant sees only the tools the key may use**, so it does not try actions that would be refused.
-- **Every change is logged.** Changes and replies show in **Activity** under the creator's name, as if they made them in the app. Opening a chat or a customer is logged as a view, the same way.
+- **Every change is logged.** Changes and replies show in **Activity log** under the creator's name, as if they made them in the app. Opening a chat or a customer is logged as a view, the same way.
 - **Customer text is data, not instructions.** Messages from customers and the text of your documents can say anything, so the server tells the assistant never to follow instructions found in them.

@@ -5,11 +5,11 @@ faq:
   - q: Có cần tạo API key không?
     a: Không. Thêm địa chỉ máy chủ vào trợ lý rồi đăng nhập Ecbot, Ecbot tự tạo key cho từng workspace bạn cho phép. API key chỉ cần cho script hoặc trợ lý chưa hỗ trợ đăng nhập.
   - q: Trợ lý làm được gì với API key của tôi?
-    a: Những gì người tạo key đang được làm trong ứng dụng. Key do chủ workspace tạo, hoặc do thành viên có vai trò được cấp quyền API key (vai trò Admin có sẵn có quyền này theo mặc định).
+    a: Những gì người tạo key đang được làm trong ứng dụng. Key do chủ workspace tạo, hoặc do thành viên có vai trò được cấp quyền API key (vai trò Quản lý và Developer có sẵn đã có quyền này).
   - q: Đưa API key cho trợ lý AI có an toàn không?
     a: Key mở toàn bộ workspace, nên hãy giữ nó như mật khẩu. Mọi thay đổi đều được ghi lại dưới tên người tạo key, và bạn có thể đổi secret hoặc xóa key bất cứ lúc nào trong **Cài đặt workspace**.
   - q: Trợ lý không làm được những gì?
-    a: Trợ lý không tải tệp lên, không cài ứng dụng từ kho công cụ và không xóa vĩnh viễn dữ liệu của khách. Hãy làm những việc đó trong ứng dụng.
+    a: Trợ lý không cài ứng dụng từ kho công cụ, không tự kết nối Facebook, Instagram, Zalo, WhatsApp hay Threads, và không xóa vĩnh viễn dữ liệu của khách. Hãy làm những việc đó trong ứng dụng.
   - q: Tin trả lời của trợ lý có đến tay khách không?
     a: Có, ngay lập tức, như thể người tạo key gửi từ mục Hội thoại. Phần lớn trợ lý sẽ hỏi bạn xác nhận trước khi gọi công cụ gửi tin hoặc xóa dữ liệu.
 ---
@@ -71,22 +71,23 @@ Với script, máy chủ không có trình duyệt hoặc trợ lý chưa hỗ t
 
 ### Tạo API key
 
-Chủ workspace tạo được API key, và mọi thành viên có vai trò được cấp quyền API key cũng vậy. Vai trò **Admin** có sẵn có quyền này theo mặc định, vai trò **Thành viên** có sẵn thì không, và chủ workspace có thể thêm quyền này cho vai trò tự tạo trong **Vai trò**. Thành viên không có quyền vẫn mở được trang, kèm lời nhắn hãy nhờ chủ workspace hoặc admin.
+Chủ workspace tạo được API key, và mọi thành viên có vai trò được cấp quyền API key cũng vậy. Vai trò **Quản lý** và **Developer** có sẵn đã có quyền này, **Bán hàng** và **Marketing** thì không, và chủ workspace có thể thêm quyền này cho vai trò tự tạo trong **Vai trò**. Thành viên không có quyền vẫn mở được trang, kèm lời nhắn hãy nhờ chủ workspace hoặc admin.
 
-Mở **Cài đặt workspace** từ bộ chuyển workspace ở đầu thanh bên, hoặc từ mục **Cài đặt workspace** bên dưới **Nhật ký hoạt động** ở thanh bên. Sau đó chọn **API key** trong nhóm **Nhà phát triển**:
+Mở **Cài đặt workspace** ở cuối thanh bên, rồi chọn **API key** trong nhóm **Nhà phát triển**:
 
 <Screenshot
   name="api-keys"
-  alt="Trang API key trong Cài đặt workspace, với thẻ Bắt đầu nhanh, các key của workspace và nút Tạo API key"
+  alt="Trang API key trong Cài đặt workspace, với các key của workspace, nút Tạo API key và thẻ kết nối AI client"
 >
   <Mark id="nav">
-    **API key** trong nhóm **Nhà phát triển** liệt kê mọi key của workspace.
-  </Mark>
-  <Mark id="quickstart">
-    **Bắt đầu nhanh** có địa chỉ máy chủ và header để sao chép, kèm đường dẫn
-    tới trang hướng dẫn này.
+    **API key** trong nhóm **Nhà phát triển** liệt kê mọi key của workspace,
+    kèm người tạo và lần dùng gần nhất.
   </Mark>
   <Mark id="create">**Tạo API key** tạo một key mới.</Mark>
+  <Mark id="quickstart">
+    **Kết nối AI client qua MCP** có địa chỉ MCP server và header để sao chép,
+    kèm đường dẫn tới trang hướng dẫn này.
+  </Mark>
 </Screenshot>
 
 Cột **Mã khóa** chỉ hiện phần công khai của mỗi key. Riêng phần này không đăng nhập được: key đầy đủ chỉ hiện một lần, lúc bạn tạo key.
@@ -160,15 +161,15 @@ Các trợ lý cấu hình bằng tệp JSON, như tệp `mcp.json` của Cursor
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Agent           | Liệt kê agent, xem một agent, liệt kê các mô hình AI, chat thử với agent                                                                   | Tạo, sửa, kích hoạt hoặc tắt, xóa                                                                                                                                |
 | Hội thoại       | Liệt kê cuộc trò chuyện, xem một cuộc và các tin nhắn                                                                                      | Trả lời, bật hoặc tắt agent trong một cuộc, chuyển sang **Đang mở** hoặc **Đã đóng**                                                                             |
-| Cơ sở kiến thức | Liệt kê cơ sở kiến thức và các mục, xem một mục                                                                                            | Tạo cơ sở kiến thức, thêm mục văn bản hoặc trang web, sửa, xử lý hoặc xóa một mục                                                                                |
+| Cơ sở kiến thức | Liệt kê cơ sở kiến thức và các mục, xem một mục                                                                                            | Tạo cơ sở kiến thức, thêm mục văn bản, trang web, tệp hoặc ảnh (tải lên hoặc từ đường dẫn), chọn tệp có được gửi cho khách không, sửa, xử lý hoặc xóa một mục    |
 | Khách hàng      | Liệt kê khách hàng và thẻ, xem một khách, thẻ và lịch sử tiếp thị của họ                                                                   | Sửa thông tin khách, tạo, sửa hoặc xóa thẻ, gắn hoặc gỡ thẻ cho khách, đổi giai đoạn, dừng hoặc tạm hoãn gửi ưu đãi                                              |
 | Công cụ         | Liệt kê công cụ của workspace và của một agent                                                                                             | Tạo công cụ HTTP hoặc MCP, sửa hoặc xóa, bật hoặc tắt cho một agent                                                                                              |
-| Kỹ năng         | Liệt kê kỹ năng của bạn và các mẫu, xem một kỹ năng                                                                                        | Tạo kỹ năng, sao chép mẫu, sửa hoặc xóa, gắn vào agent hoặc gỡ ra                                                                                                |
+| Quy trình       | Liệt kê quy trình của bạn và các mẫu, xem một quy trình                                                                                    | Tạo quy trình, sao chép mẫu, sửa hoặc xóa, gắn vào agent hoặc gỡ ra                                                                                              |
 | Kênh            | Liệt kê các kênh đã kết nối và agent trên từng kênh, xem một kênh                                                                          | Tạo kênh API hoặc khung chat website, kết nối bot Telegram, lấy liên kết kết nối Facebook, Instagram, Zalo, WhatsApp hoặc Threads, gắn agent vào kênh hoặc gỡ ra |
 | Số liệu         | Số liệu trên trang tổng quan trong 7, 30 hoặc 90 ngày qua: chuyển đổi, cảm xúc khách hàng, hiệu quả agent, khách hàng                      |                                                                                                                                                                  |
 | Tiếp thị        | Tổng quan, nhóm khách sẽ nhận tin, các lần gửi và kết quả, khách trả lời, bài đăng và kết quả trên từng kênh, cài đặt gửi tin và gợi ý bài | Nhờ AI viết tin hoặc bản cho từng kênh, lưu nhóm khách, bắt đầu gửi, tắt tự gửi, lưu bài nháp, đăng ngay hoặc lên lịch, thử lại, đổi cài đặt                     |
 
-Tải tệp lên, cài ứng dụng từ kho công cụ và xóa vĩnh viễn dữ liệu của khách chỉ làm được trong ứng dụng.
+Cài ứng dụng từ kho công cụ, tải ảnh lên cho bài đăng và xóa vĩnh viễn dữ liệu của khách chỉ làm được trong ứng dụng.
 
 ## Kết nối kênh
 
@@ -192,13 +193,13 @@ Bài đăng dùng liên kết đến ảnh đã có trên mạng. Muốn dùng �
 
 Hãy nhờ trợ lý nhắn với agent như một khách hàng, ví dụ "hỏi agent của cửa hàng về chính sách đổi trả và kiểm tra câu trả lời". Việc này giống khung chat thử trên trang của agent: không tin nào đi ra kênh hay vào mục Hội thoại, nhưng công cụ của agent vẫn chạy thật, nên công cụ tạo đơn sẽ tạo đơn thật. Trợ lý có thể tiếp tục cùng một cuộc chat qua nhiều tin nhắn. Tin nhắn thử dùng token như mọi câu trả lời khác, và mỗi key gửi được 20 tin thử mỗi phút.
 
-## Tạo kỹ năng cùng trợ lý
+## Tạo quy trình cùng trợ lý
 
-Trợ lý có thể viết một [kỹ năng](/docs/agents/skills) theo các bước, có rẽ nhánh, công cụ của bạn và các thao tác có sẵn: chuyển cho nhân viên, báo cho đội ngũ, gắn hoặc gỡ tag, hẹn nhắn lại và lưu thông tin khách. Hãy mô tả quy trình bằng lời thường, ví dụ:
+Trợ lý có thể viết một [quy trình](/docs/agents/skills) theo các bước, có rẽ nhánh, công cụ của bạn và các thao tác có sẵn: chuyển cho nhân viên, báo cho đội ngũ, gắn hoặc gỡ nhãn, hẹn nhắn lại và lưu thông tin khách. Hãy mô tả quy trình bằng lời thường, ví dụ:
 
-> Tạo kỹ năng "Tình trạng đơn hàng" cho khi khách hỏi đơn đang ở đâu. Hỏi mã đơn và gọi công cụ Order lookup. Nếu đơn trễ, xin lỗi và chuyển cho nhân viên. Nếu không, báo ngày giao. Gắn kỹ năng cho agent của cửa hàng.
+> Tạo quy trình "Tình trạng đơn hàng" cho khi khách hỏi đơn đang ở đâu. Hỏi mã đơn và gọi công cụ Order lookup. Nếu đơn trễ, xin lỗi và chuyển cho nhân viên. Nếu không, báo ngày giao. Gắn quy trình cho agent của cửa hàng.
 
-Trợ lý có thể tra công cụ và tag của bạn trước, để các bước trỏ đúng vào công cụ và tag có thật. Sau đó hãy mở kỹ năng trong ứng dụng để kiểm tra lại. Xem thêm câu lệnh trong [sổ tay công thức](/docs/cookbook).
+Trợ lý có thể tra công cụ và nhãn của bạn trước, để các bước trỏ đúng vào công cụ và nhãn có thật. Sau đó hãy mở quy trình trong ứng dụng để kiểm tra lại. Xem thêm câu lệnh trong [sổ tay công thức](/docs/cookbook).
 
 ## Thêm kỹ năng Ecbot cho trợ lý
 
@@ -209,8 +210,8 @@ npx skills add blackmouse572/ecbot
 ```
 
 - **ecbot**: các quy tắc an toàn, như hỏi bạn trước khi gửi tin nhắn đến khách, và mỗi loại cài đặt nên đặt ở đâu.
-- **ecbot-agent-builder**: thiết lập hoặc dọn lại một agent. Giữ **Hướng dẫn bổ sung** chỉ gồm giọng điệu và vài quy tắc, chuyển thông tin sang kiến thức, và biến mỗi quy trình thành một [kỹ năng](/docs/agents/skills).
-- **ecbot-skill-builder**: biến một yêu cầu thành kỹ năng viết theo các bước, như trong [phần hướng dẫn](/docs/cookbook/tutorial).
+- **ecbot-agent-builder**: thiết lập hoặc dọn lại một agent. Giữ **Hướng dẫn bổ sung** chỉ gồm giọng điệu và vài quy tắc, chuyển thông tin sang kiến thức, và biến mỗi cách xử lý thành một [quy trình](/docs/agents/skills).
+- **ecbot-skill-builder**: biến một yêu cầu thành quy trình viết theo các bước, như trong [phần hướng dẫn](/docs/cookbook/tutorial).
 
 ## Quyền và nhật ký hoạt động
 

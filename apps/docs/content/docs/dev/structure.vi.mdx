@@ -18,18 +18,19 @@ apps/
   app/      Ứng dụng web React 19: Vite, Tailwind 4, TanStack Query, React Router
   ai/       Dịch vụ AI Python: FastAPI + LangChain, trả lời, công cụ, cơ sở kiến thức
   edge/     Cloudflare Worker nhận và xếp hàng webhook của các kênh
+  mcp/      Ecbot MCP Server, một Cloudflare Worker gọi tới API
   docs/     Trang này: Next.js + Fumadocs, tiếng Anh và tiếng Việt
 packages/
   agent-blueprint/  Câu hỏi, mẫu có sẵn và bộ dựng prompt của trình tạo agent
   client/           Client API sinh từ đặc tả OpenAPI của API
   ui/               Component và design token dùng chung
   auth/             Hàm hỗ trợ xác thực và phân quyền dùng chung
-  eslint-config/, typescript-config/, favicons/
+  oxlint-config/, typescript-config/, favicons/
 ```
 
 ## API (apps/api)
 
-- `src/modules/*`: mỗi tính năng một module, như `chatbot`, `knowledge-base`, `platform` (các kênh), `customer`, `tool`, `skill` và `conversation`.
+- `src/modules/*`: mỗi tính năng một module, như `chatbot`, `knowledge-base`, `platform` (các kênh), `customer`, `tool`, `skill`, `conversation`, `order` và `ai-provider` (các nhà cung cấp AI máy chủ tự cài dùng).
 - `src/common/*`: cơ sở dữ liệu, phân trang, tệp và SDK của từng nền tảng chat.
 - `src/router`: gắn các module vào tiền tố đường dẫn.
 - `src/worker`: client Cloud Tasks cho tác vụ nền.
