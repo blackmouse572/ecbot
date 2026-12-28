@@ -295,8 +295,7 @@ export const shots = [
       },
       {
         id: "card",
-        target: "text=/^May Skincare$|^Mộc Skincare$/ >> nth=1",
-        up: 4,
+        target: "main article >> nth=0",
         pad: 2,
       },
       {
