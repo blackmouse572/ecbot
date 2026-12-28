@@ -3,6 +3,7 @@ import { EmailMobileNumberVerifiedDto } from 'src/modules/email/dtos/email.mobil
 import { EmailResetPasswordDto } from 'src/modules/email/dtos/email.reset-password.dto';
 import { EmailSendDto } from 'src/modules/email/dtos/email.send.dto';
 import { EmailWelcomeDto } from 'src/modules/email/dtos/email.welcome.dto';
+import { EmailOnboardedDto } from 'src/modules/email/dtos/email.onboarded.dto';
 import { EmailTempPasswordDto } from 'src/modules/email/dtos/email.temp-password.dto';
 import { EmailVerificationDto } from 'src/modules/email/dtos/email.verification.dto';
 import { EmailChangePasswordDto } from 'src/modules/email/dtos/email.change-password.dto';
@@ -32,6 +33,7 @@ export interface IEmailService {
         { name, email }: EmailSendDto,
         welcomeDto?: EmailWelcomeDto
     ): Promise<boolean>;
+    sendOnboarded(dto: EmailSendDto, data: EmailOnboardedDto): Promise<boolean>;
     importCreate(): Promise<boolean>;
     getCreate(): Promise<GetTemplateCommandOutput>;
     deleteCreate(): Promise<boolean>;

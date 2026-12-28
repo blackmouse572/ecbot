@@ -9,6 +9,7 @@ import { ENUM_SEND_EMAIL_PROCESS } from 'src/modules/email/enums/email.enum';
 import { EmailService } from 'src/modules/email/services/email.service';
 import { AccountService } from 'src/modules/account/services/account.service';
 import { EmailWelcomeDto } from 'src/modules/email/dtos/email.welcome.dto';
+import { EmailOnboardedDto } from 'src/modules/email/dtos/email.onboarded.dto';
 
 @ApiTags('modules.tasks.email')
 @Controller({ version: '1', path: '/tasks' })
@@ -26,6 +27,12 @@ export class EmailTaskController {
         switch (dto.jobName) {
             case ENUM_SEND_EMAIL_PROCESS.WELCOME:
                 await this.sendWelcomeUnlessConnected(dto);
+                break;
+            case ENUM_SEND_EMAIL_PROCESS.ONBOARDED:
+                await this.emailService.sendOnboarded(
+                    dto.send,
+                    dto.data as EmailOnboardedDto
+                );
                 break;
             case ENUM_SEND_EMAIL_PROCESS.CHANGE_PASSWORD:
                 await this.emailService.sendChangePassword(

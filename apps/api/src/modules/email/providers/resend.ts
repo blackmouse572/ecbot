@@ -6,6 +6,7 @@ import { EmailMobileNumberVerifiedDto } from 'src/modules/email/dtos/email.mobil
 import { EmailResetPasswordDto } from 'src/modules/email/dtos/email.reset-password.dto';
 import { EmailSendDto } from 'src/modules/email/dtos/email.send.dto';
 import { EmailWelcomeDto } from 'src/modules/email/dtos/email.welcome.dto';
+import { EmailOnboardedDto } from 'src/modules/email/dtos/email.onboarded.dto';
 import { EmailTempPasswordDto } from 'src/modules/email/dtos/email.temp-password.dto';
 import { EmailVerificationDto } from 'src/modules/email/dtos/email.verification.dto';
 import { EmailVerifiedDto } from 'src/modules/email/dtos/email.verified.dto';
@@ -25,6 +26,7 @@ import { mobileNumberVerifiedEmailCopy } from '../email-template-components/mobi
 import { emailVerifiedCopy } from '../email-template-components/email-verified.copy';
 import { verificationEmailCopy } from '../email-template-components/verification-email.copy';
 import { welcomeEmailCopy } from '../email-template-components/welcome-email.copy';
+import { onboardedEmailCopy } from '../email-template-components/onboarded-email.copy';
 import { accountBlockedEmailCopy } from '../email-template-components/account-blocked-email.copy';
 import { handoffEmailCopy } from '../email-template-components/handoff-email.copy';
 import { memberJoinedEmailCopy } from '../email-template-components/member-joined-email.copy';
@@ -168,6 +170,27 @@ export class ResendProvider implements IEmailService {
                 language,
             },
             copy.subject(name)
+        );
+    }
+
+    async sendOnboarded(
+        { name, email }: EmailSendDto,
+        { workspaceName, dashboardUrl, language }: EmailOnboardedDto
+    ): Promise<boolean> {
+        const copy = onboardedEmailCopy(language, this.homeName);
+        return this.sendEmailTemplate(
+            email,
+            EmailSubject.Onboarded,
+            {
+                name,
+                workspaceName,
+                dashboardUrl: `${this.homeUrl}${dashboardUrl}`,
+                supportEmail: this.supportEmail,
+                homeUrl: this.homeUrl,
+                homeName: this.homeName,
+                language,
+            },
+            copy.subject(workspaceName)
         );
     }
 

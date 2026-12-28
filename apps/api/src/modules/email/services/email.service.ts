@@ -4,6 +4,7 @@ import { EmailMobileNumberVerifiedDto } from 'src/modules/email/dtos/email.mobil
 import { EmailResetPasswordDto } from 'src/modules/email/dtos/email.reset-password.dto';
 import { EmailSendDto } from 'src/modules/email/dtos/email.send.dto';
 import { EmailWelcomeDto } from 'src/modules/email/dtos/email.welcome.dto';
+import { EmailOnboardedDto } from 'src/modules/email/dtos/email.onboarded.dto';
 import { EmailTempPasswordDto } from 'src/modules/email/dtos/email.temp-password.dto';
 import { EmailVerificationDto } from 'src/modules/email/dtos/email.verification.dto';
 import { EmailVerifiedDto } from 'src/modules/email/dtos/email.verified.dto';
@@ -52,6 +53,9 @@ export class EmailService implements IEmailService {
 
     sendWelcome = (dto: EmailSendDto, welcomeDto?: EmailWelcomeDto) =>
         this.delegate('sendWelcome', dto, welcomeDto);
+
+    sendOnboarded = (dto: EmailSendDto, data: EmailOnboardedDto) =>
+        this.delegate('sendOnboarded', dto, data);
 
     importCreate = () => this.delegate('importCreate');
 
