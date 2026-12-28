@@ -130,10 +130,7 @@ export const shots = [
         .getByText(/^(Create|Tạo mới)$/)
         .first()
         .click();
-      await page
-        .getByRole("dialog")
-        .getByText(/^Media$/)
-        .click();
+      // Tệp is picked by default: documents and images in one card.
       await page.waitForTimeout(1000);
     },
     marks: [

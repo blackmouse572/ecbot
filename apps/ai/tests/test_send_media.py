@@ -155,6 +155,17 @@ async def test_send_media_returns_the_file_with_a_readable_name(monkeypatch):
     }
 
 
+async def test_send_media_names_a_document_by_its_type(monkeypatch):
+    row = {**MENU_ROW, "url": "https://cdn/menu.docx", "title": "Menu",
+           "mime_type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
+    monkeypatch.setattr(st, "_get_chatbot", lambda: BOT)
+    monkeypatch.setattr(st, "_lookup_media", AsyncMock(return_value=row))
+
+    out = await st.send_media.ainvoke({"id": "item-menu"})
+
+    assert out["filename"] == "Menu.docx"
+
+
 async def test_send_media_rejects_an_id_that_is_not_the_bots(monkeypatch):
     monkeypatch.setattr(st, "_get_chatbot", lambda: BOT)
     monkeypatch.setattr(st, "_lookup_media", AsyncMock(return_value=None))

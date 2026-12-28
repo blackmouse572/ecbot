@@ -205,9 +205,41 @@ async def test_an_unsupported_type_is_refused():
     service, _, _ = _service()
     with pytest.raises(ValueError):
         await service.ingest(
-            content=b"abc", mime_type="text/plain", knowledge_item_id="i",
-            chatbot_ids=[], title="t", url="https://cdn/t.txt", description=None,
+            content=b"abc", mime_type="application/zip", knowledge_item_id="i",
+            chatbot_ids=[], title="t", url="https://cdn/t.zip", description=None,
         )
+
+
+async def test_a_text_document_is_read_chunked_and_listed(monkeypatch):
+    # A price list as .txt the agent may send: read like a File item.
+    service, store, _ = _service()
+    service._ingest_text = AsyncMock(return_value=SimpleNamespace(usage=None, chunk_count=1))
+
+    result = await service.ingest(
+        content=b"Bang gia\nCat toc 100.000", mime_type="text/plain", knowledge_item_id="item-3",
+        chatbot_ids=["c1"], title="Bang gia", url="https://cdn/b.txt", description=None,
+    )
+
+    assert result.description == "Bang gia\nCat toc 100.000"
+    assert service._ingest_text.await_args.kwargs["text"] == "Bang gia\nCat toc 100.000"
+    assert store.upsert_media.await_args.kwargs["mime_type"] == "text/plain"
+
+
+async def test_an_image_not_sent_is_only_read(monkeypatch):
+    # Switch off: the agent learns what the photo shows but can't send it.
+    service, store, embed = _service()
+    service._ingest_text = AsyncMock(return_value=SimpleNamespace(usage=None, chunk_count=1))
+    monkeypatch.setattr(media, "describe_media_image", AsyncMock(return_value=("Bang gia 2026.", None)))
+
+    await service.ingest(
+        content=PNG, mime_type="image/png", knowledge_item_id="item-4",
+        chatbot_ids=["c1"], title="Bang gia", url="https://cdn/b.png", description=None, sendable=False,
+    )
+
+    assert service._ingest_text.await_args.kwargs["text"] == "Bang gia\nBang gia 2026."
+    embed.assert_not_awaited()
+    store.upsert_media.assert_not_awaited()
+    store.delete_media_by_knowledge_item.assert_awaited_once_with("item-4")
 
 
 async def test_ingest_media_endpoint_returns_the_description(monkeypatch):
@@ -231,6 +263,7 @@ async def test_ingest_media_endpoint_returns_the_description(monkeypatch):
     assert resp.json()["data"]["description"] == "A banner."
     assert fake.await_args.kwargs["chatbot_ids"] == ["c1", "c2"]
     assert fake.await_args.kwargs["description"] is None
+    assert fake.await_args.kwargs["sendable"] is True
 
 
 def test_pdf_pages_keep_text_and_render_pages_without_it():
