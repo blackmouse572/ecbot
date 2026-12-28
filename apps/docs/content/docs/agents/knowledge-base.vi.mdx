@@ -3,7 +3,7 @@ title: Cơ sở kiến thức
 description: Thêm tệp, trang web và ghi chú vào cơ sở kiến thức để agent trả lời đúng theo giá, chính sách và thông tin sản phẩm của shop.
 faq:
   - q: Tôi tải lên được những loại tệp nào?
-    a: Mục Tệp nhận PDF, Word (DOCX), văn bản thường (TXT), HTML và Markdown, tối đa 5 MB. Mục Media nhận ảnh JPG, PNG, WEBP tối đa 5 MB, tối đa 50 tệp mỗi lần. Với trang web, bạn thêm đường dẫn công khai của trang. Với thông tin ngắn, bạn thêm một mục dạng văn bản.
+    a: Mục Tệp nhận PDF, Word (DOCX), văn bản thường (TXT), HTML, Markdown và ảnh JPG, PNG, WEBP, tối đa 5 MB mỗi tệp và 50 tệp mỗi lần. Với trang web, bạn thêm đường dẫn công khai của trang. Với thông tin ngắn, bạn thêm một mục dạng văn bản.
   - q: Vì sao mục của tôi vẫn ở trạng thái Bản nháp?
     a: Một mục chỉ được dùng sau khi đã xử lý. Mở menu của mục đó, chọn Xử lý, rồi chờ đến khi trạng thái chuyển sang Hoàn thành.
   - q: Khách có thấy tên tệp của tôi không?
@@ -35,25 +35,25 @@ Chọn loại mục cần thêm:
 
 <Screenshot
   name="knowledge-base-create"
-  alt="Biểu mẫu tạo mục với loại Media đang được chọn"
+  alt="Biểu mẫu tạo mục với loại Tệp đang được chọn"
 >
   <Mark id="type">
-    Chọn loại mục: **Tệp**, **URL**, **Văn bản** hoặc **Media**. Ở đây **Media**
-    đang được chọn.
+    Chọn loại mục: **Tệp**, **URL** hoặc **Văn bản**. Ở đây **Tệp** đang được
+    chọn.
   </Mark>
   <Mark id="formats">
-    **Media** nhận ảnh JPG, PNG, WEBP tối đa 5 MB, tối đa 50 tệp mỗi lần.
+    **Tệp** nhận tài liệu và ảnh JPG, PNG, WEBP, tối đa 5 MB mỗi tệp và 50 tệp
+    mỗi lần.
   </Mark>
 </Screenshot>
 
-| Loại        | Dùng để                                                                                         | Giới hạn                                                            |
-| ----------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| **Tệp**     | Tài liệu agent đọc để trả lời và không gửi cho khách: bảng giá, chính sách, thông tin sản phẩm. | PDF, DOCX, TXT, HTML hoặc MD, tối đa 5 MB.                          |
-| **URL**     | Một trang web công khai agent đọc, cùng các trang liên kết trên cùng website.                   | Tối đa 50 trang mỗi mục. Trang phải mở được mà không cần đăng nhập. |
-| **Văn bản** | Ghi chú ngắn bạn tự gõ.                                                                         | Chỉ văn bản.                                                        |
-| **Media**   | Ảnh agent gửi cho khách: ảnh sản phẩm, banner, ảnh menu.                                        | Ảnh JPG, PNG hoặc WEBP tối đa 5 MB, tối đa 50 tệp mỗi lần.          |
+| Loại        | Dùng để                                                                                      | Giới hạn                                                                               |
+| ----------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| **Tệp**     | Tài liệu và ảnh: bảng giá, chính sách, menu, ảnh sản phẩm. Agent đọc, và gửi được cho khách. | PDF, DOCX, TXT, HTML, MD hoặc ảnh JPG, PNG, WEBP; tối đa 5 MB mỗi tệp, 50 tệp mỗi lần. |
+| **URL**     | Một trang web công khai agent đọc, cùng các trang liên kết trên cùng website.                | Tối đa 50 trang mỗi mục. Trang phải mở được mà không cần đăng nhập.                    |
+| **Văn bản** | Ghi chú ngắn bạn tự gõ.                                                                      | Chỉ văn bản.                                                                           |
 
-Mục Media dùng để gửi: mỗi tệp tải lên thành một mục riêng, lấy tên theo tên tệp, và agent gửi nó thành một tin nhắn riêng khi khách muốn xem, dưới dạng ảnh. Tệp PDF có thể thêm dưới dạng Tệp để agent đọc, nhưng không được gửi cho khách: hãy gửi ảnh chụp menu hoặc brochure thay thế. Xử lý mục Media dùng AI vision: khoảng 2.000 token mỗi ảnh. Phần này tính vào quota AI của gói, xem trang [Usage](/docs/agents/usage).
+Mỗi tệp tải lên thành một mục riêng, lấy tên theo tên tệp. Bật **Gửi cho khách** để agent gửi tệp thành một tin nhắn riêng khi khách hỏi: menu, bảng giá, ảnh sản phẩm. Công tắc tự bật khi bạn chỉ chọn ảnh và tự tắt khi có tài liệu, bạn đổi được ngay lúc thêm hoặc sau này trên trang của mục. Dù bật hay tắt, agent vẫn đọc tệp. Kênh nào không nhận được loại tệp đó thì khách nhận đường link. Ảnh được đọc bằng AI vision: khoảng 2.000 token mỗi ảnh. Phần này tính vào quota AI của gói, xem trang [Usage](/docs/agents/usage).
 
 Đường dẫn URL phải truy cập công khai được; agent không đọc được trang cần đăng nhập hoặc trang nằm trên máy tính của bạn. Dùng **Thư mục** và **Thẻ** để sắp xếp khi cơ sở kiến thức lớn dần.
 

@@ -99,6 +99,8 @@ async def ingest_media(
     url: str = Form(...),
     chatbot_ids: str = Form(default=""),
     description: str | None = Form(default=None),
+    # False: the agent reads the item but never sends it.
+    sendable: bool = Form(default=True),
 ):
     try:
         result = await media_ingest_service.ingest(
@@ -109,6 +111,7 @@ async def ingest_media(
             title=title,
             url=url,
             description=description,
+            sendable=sendable,
         )
         return AppResponse(data=result)
     except ValueError as exc:

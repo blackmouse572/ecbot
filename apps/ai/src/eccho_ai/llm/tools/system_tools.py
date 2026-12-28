@@ -43,6 +43,7 @@ from eccho_ai.llm.tools.constants import (
 )
 from eccho_ai.core.variables import AppVars
 from eccho_ai.llm.retrievers.vector_store import PgVectorStore
+from eccho_ai.modules.rag.constants import MEDIA_DOC_TYPES
 from eccho_ai.llm.tools.image_urls import (
     from_operator_tool,
     in_tool_results,
@@ -701,9 +702,6 @@ async def send_image(url: str, runtime: ToolRuntime) -> dict[str, Any]:
     return {"ok": True, "url": url}
 
 
-_PDF_MIME = "application/pdf"
-
-
 async def _lookup_media(chatbot_id: str, media_id: str) -> dict[str, Any] | None:
     store = PgVectorStore(embedding_dimension=AppVars.RAG_EMBEDDING_DIMENSION)
     return await store.get_media(chatbot_id=chatbot_id, knowledge_item_id=media_id)
@@ -711,7 +709,7 @@ async def _lookup_media(chatbot_id: str, media_id: str) -> dict[str, Any] | None
 
 @tool
 async def send_media(id: str) -> dict[str, Any]:
-    """Send an image or PDF from your media library to the user as its own
+    """Send an image or file from your media library to the user as its own
     message, after any text you wrote before this call. `id` is an id listed
     in <media_library>; other ids are rejected."""
     chatbot = _get_chatbot()
@@ -727,11 +725,12 @@ async def send_media(id: str) -> dict[str, Any]:
     _log_call("send_media", _truncate(id), "ok", 0)
     mime = media["mime_type"]
     result: dict[str, Any] = {"ok": True, "url": media["url"], "media_type": mime}
-    if mime == _PDF_MIME:
+    extension = MEDIA_DOC_TYPES.get(mime)
+    if extension:
         # The owner's title, not the stored file name (storage names mangle
         # Vietnamese): what the customer sees on the file.
         title = media["title"]
-        result["filename"] = title if title.lower().endswith(".pdf") else f"{title}.pdf"
+        result["filename"] = title if title.lower().endswith(extension) else f"{title}{extension}"
     if media.get("size"):
         result["size"] = int(media["size"])
     return result

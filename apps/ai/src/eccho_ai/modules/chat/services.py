@@ -98,7 +98,8 @@ async def get_rag_retrieval(chat_request: ChatRequest) -> RAGRetrievalResult | N
 
 
 def _media_line(media: RetrievedMedia) -> str:
-    kind = "PDF" if media.mime_type == "application/pdf" else "image"
+    mime = media.mime_type or ""
+    kind = "image" if mime.startswith("image/") else "PDF" if mime == "application/pdf" else "file"
     about = " ".join(media.description.split())
     if len(about) > MEDIA_LIBRARY_DESCRIPTION_CHARS:
         about = about[:MEDIA_LIBRARY_DESCRIPTION_CHARS].rstrip() + "..."
