@@ -5386,7 +5386,7 @@
         "add": "Thêm ảnh",
         "remove": "Bỏ ảnh {{index}}",
         "drop": "Thả ảnh vào đây",
-        "hint": "Kéo thả ảnh vào đây hoặc dán bằng Ctrl+V.",
+        "hint": "Kéo thả ảnh vào đây hoặc dán bằng Ctrl+V (⌘V trên Mac).",
         "skipped": "Mỗi bài có tối đa {{max}} ảnh, Ecbot bỏ qua phần còn lại.",
         "failed": "Chưa tải được {{name}}, bạn thử ảnh khác nhé."
       },

@@ -102,4 +102,52 @@ describe("PostImages", () => {
     );
     expect(screen.queryByText("Drop photos here")).not.toBeInTheDocument();
   });
+
+  it("ignores dragging text, and hides the drop hint once the drag leaves", () => {
+    render(<PostImages value={[]} onChange={vi.fn()} />);
+
+    const text = { types: ["text/plain"], files: [] };
+    expect(fireEvent.dragEnter(document, { dataTransfer: text })).toBe(true);
+    expect(fireEvent.dragOver(document, { dataTransfer: text })).toBe(true);
+    expect(screen.queryByText("Drop photos here")).not.toBeInTheDocument();
+
+    const files = { types: ["Files"], files: [] };
+    fireEvent.dragEnter(document, { dataTransfer: files });
+    fireEvent.dragEnter(document.body, { dataTransfer: files });
+    fireEvent.dragLeave(document.body, { dataTransfer: files });
+    expect(screen.getByText("Drop photos here")).toBeInTheDocument();
+    fireEvent.dragLeave(document, { dataTransfer: files });
+    expect(screen.queryByText("Drop photos here")).not.toBeInTheDocument();
+  });
+
+  it("keeps every photo when a second paste lands while the first still uploads", async () => {
+    upload.mockReset();
+    let finishFirst: (url: string) => void = () => {};
+    upload
+      .mockImplementationOnce(
+        () => new Promise<string>((resolve) => (finishFirst = resolve)),
+      )
+      .mockResolvedValueOnce("https://cdn.test/second.jpg");
+    const onChange = vi.fn();
+    const { rerender } = render(<PostImages value={[]} onChange={onChange} />);
+    onChange.mockImplementation((next: string[]) =>
+      rerender(<PostImages value={next} onChange={onChange} />),
+    );
+
+    fireEvent.paste(document, {
+      clipboardData: { files: [photo("first.png")], getData: () => "" },
+    });
+    fireEvent.paste(document, {
+      clipboardData: { files: [photo("second.png")], getData: () => "" },
+    });
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
+    finishFirst("https://cdn.test/first.jpg");
+
+    await waitFor(() =>
+      expect(onChange).toHaveBeenLastCalledWith([
+        "https://cdn.test/first.jpg",
+        "https://cdn.test/second.jpg",
+      ]),
+    );
+  });
 });

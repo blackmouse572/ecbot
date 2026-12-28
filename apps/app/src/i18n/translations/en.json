@@ -5413,7 +5413,7 @@
         "add": "Add photos",
         "remove": "Remove photo {{index}}",
         "drop": "Drop photos here",
-        "hint": "Drag photos here or paste them with Ctrl+V.",
+        "hint": "Drag photos here or paste them with Ctrl+V (⌘V on Mac).",
         "skipped": "A post takes up to {{max}} photos, so Ecbot left out the rest.",
         "failed": "Couldn't upload {{name}}. Try another photo."
       },

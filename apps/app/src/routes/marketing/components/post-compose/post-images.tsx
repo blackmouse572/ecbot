@@ -22,7 +22,7 @@ const hasFiles = (event: DragEvent) =>
 
 /**
  * Ảnh: thumbnails in post order, and a tile to add more. Photos also come in
- * by Ctrl+V anywhere in Soạn bài, or dropped anywhere on the page.
+ * by Ctrl+V (⌘V) anywhere in Soạn bài, or dropped anywhere on the page.
  */
 export const PostImages: FC<PostImagesProps> = ({ value, onChange }) => {
   const { t } = useTranslation();
@@ -32,8 +32,14 @@ export const PostImages: FC<PostImagesProps> = ({ value, onChange }) => {
   const [pending, setPending] = useState(0);
   const [dragging, setDragging] = useState(false);
 
-  const add = async (files: File[]) => {
-    const room = MARKETING_POST_MAX_IMAGES - value.length;
+  // Batches (picker, paste, drop) upload one after another, each adding to
+  // the photos the last one left, so a second paste never drops the first.
+  const photos = useRef(value);
+  photos.current = value;
+  const queue = useRef(Promise.resolve());
+
+  const uploadBatch = async (files: File[]) => {
+    const room = MARKETING_POST_MAX_IMAGES - photos.current.length;
     const picked = files
       .filter((file) => file.type.startsWith("image/"))
       .slice(0, room);
@@ -44,8 +50,9 @@ export const PostImages: FC<PostImagesProps> = ({ value, onChange }) => {
         }),
       );
     }
-    setPending(picked.length);
+    setPending((count) => count + picked.length);
     const urls: string[] = [];
+    let left = picked.length;
     for (const file of picked) {
       try {
         const jpeg = await toJpeg(file);
@@ -61,10 +68,19 @@ export const PostImages: FC<PostImagesProps> = ({ value, onChange }) => {
         }
         toast.error(t("marketing.compose.images.failed", { name: file.name }));
       }
+      left -= 1;
       setPending((count) => count - 1);
     }
-    setPending(0);
-    if (urls.length) onChange([...value, ...urls]);
+    setPending((count) => count - left);
+    if (urls.length) {
+      photos.current = [...photos.current, ...urls];
+      onChange(photos.current);
+    }
+  };
+
+  const add = (files: File[]) => {
+    queue.current = queue.current.then(() => uploadBatch(files));
+    return queue.current;
   };
 
   // The listeners live on the document, so they always call the latest add.
