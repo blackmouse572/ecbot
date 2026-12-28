@@ -27,6 +27,9 @@ import {
   type KnowledgeItemCreateRequestDto,
   knowledgeItemWorkspaceControllerUpdateV1,
   type KnowledgeItemUpdateRequestDto,
+  knowledgeItemWorkspaceControllerLinkCheckV1,
+  knowledgeItemWorkspaceControllerUpdateLinkV1,
+  type KnowledgeItemLinkCheckResponseDto,
 } from "@repo/client";
 import {
   queryOptions,
@@ -591,6 +594,59 @@ export function useProcessKnowledgeItem() {
       const res = await knowledgeItemWorkspaceControllerUpdateV1({
         path: { workspace: workspace!.slug, knowledgeBaseId, id },
         body: { status: "READY" },
+      });
+      return res.data;
+    },
+    onSuccess: (_data, { id }) => {
+      queryClient.invalidateQueries({
+        queryKey: knowledgeBaseQueryKeys.items(),
+      });
+      queryClient.invalidateQueries({
+        queryKey: knowledgeBaseQueryKeys.itemDetail(id),
+      });
+    },
+  });
+}
+
+export type { KnowledgeItemLinkCheckResponseDto };
+
+/**
+ * What a pasted shared-file link holds (provider, tabs, rows) or why it
+ * can't be read, before the item is created. Off while `url` is empty.
+ */
+export function useKnowledgeLinkCheck(knowledgeBaseId: string, url: string) {
+  const { workspace } = useWorkspace();
+  return useQuery({
+    queryKey: [...knowledgeBaseQueryKeys.items(), "link-check", url],
+    queryFn: async () => {
+      const res = await knowledgeItemWorkspaceControllerLinkCheckV1({
+        path: { workspace: workspace!.slug, knowledgeBaseId },
+        body: { url },
+        throwOnError: true,
+      });
+      return res.data?.data as KnowledgeItemLinkCheckResponseDto;
+    },
+    enabled: !!workspace?.slug && !!url,
+    staleTime: 30_000,
+    retry: false,
+  });
+}
+
+/** Reads a shared file's item again now (Cập nhật ngay, Thử lại). */
+export function useUpdateKnowledgeLink() {
+  const { workspace } = useWorkspace();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      knowledgeBaseId,
+      id,
+    }: {
+      knowledgeBaseId: string;
+      id: string;
+    }) => {
+      const res = await knowledgeItemWorkspaceControllerUpdateLinkV1({
+        path: { workspace: workspace!.slug, knowledgeBaseId, id },
+        throwOnError: true,
       });
       return res.data;
     },

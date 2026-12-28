@@ -119,6 +119,20 @@ export const KB_QUERY_PARAMS = [
   "order",
 ];
 
+/**
+ * Errors a shared file (Google Sheets, Docs, Slides) stores, as apps/ai
+ * (LINK_NOT_SHARED, LINK_TOO_MANY_ROWS) and apps/api
+ * (KNOWLEDGE_LINK_STORAGE_FULL_ERROR) write them.
+ */
+export const KB_LINK_ERRORS = {
+  notShared:
+    "This file is not shared publicly. Share it so anyone with the link can view, then process it again.",
+  tooManyRows:
+    "This file has more than 5,000 rows. Split it into smaller files, then add each link.",
+  storageFull:
+    "This file has more text than your plan's knowledge storage has room for. Delete some knowledge or upgrade your plan, then update it again.",
+} as const;
+
 // Errors stored on a failed item (apps/ai modules/rag/constants.py, apps/api
 // knowledge-ingest.constant.ts), mapped to translation keys. Anything else is
 // shown as stored.
@@ -131,6 +145,9 @@ export const KB_INGEST_ERROR_KEYS: Record<string, string> = {
     "knowledge_item.ingestErrors.noTokens",
   "This website has more text than your plan's knowledge storage has room for. Delete some knowledge or upgrade your plan, then process it again.":
     "knowledge_item.ingestErrors.storageFull",
+  [KB_LINK_ERRORS.notShared]: "knowledge_item.ingestErrors.linkNotShared",
+  [KB_LINK_ERRORS.tooManyRows]: "knowledge_item.ingestErrors.linkTooManyRows",
+  [KB_LINK_ERRORS.storageFull]: "knowledge_item.ingestErrors.linkStorageFull",
 };
 
 /** Images: each is saved as a MEDIA item, read by the vision model. */
@@ -149,6 +166,28 @@ export const KB_MAX_FILES = 50;
 
 /** Most pages one website item may read; matches the API's limit. */
 export const KB_URL_MAX_PAGES = 50;
+/** Shared file links (Google Sheets, Docs, Slides) the API reads by export. */
+export const KB_LINK_PROVIDERS = {
+  google_sheets: {
+    name: "Google Sheets",
+    logo: "/images/knowledge/google-sheets.svg",
+  },
+  google_docs: {
+    name: "Google Docs",
+    logo: "/images/knowledge/google-docs.svg",
+  },
+  google_slides: {
+    name: "Google Slides",
+    logo: "/images/knowledge/google-slides.svg",
+  },
+} as const;
+export type KbLinkProvider = keyof typeof KB_LINK_PROVIDERS;
+/** Days between a shared file's automatic updates (the API's weekly run). */
+export const KB_LINK_UPDATE_DAYS = 7;
+/** Rows one shared file may have; the API refuses more. */
+export const KB_LINK_MAX_ROWS = 5000;
+/** Wait after typing before a pasted link is checked. */
+export const KB_LINK_CHECK_DEBOUNCE_MS = 400;
 /** Uploads running at once, so a big batch does not flood the API. */
 export const KB_UPLOAD_CONCURRENCY = 3;
 

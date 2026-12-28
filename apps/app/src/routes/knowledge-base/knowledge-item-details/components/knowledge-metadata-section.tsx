@@ -1,4 +1,4 @@
-import { clx, Container, Divider, Heading } from "@medusajs/ui";
+import { clx, Container, Divider, Heading, StatusBadge } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
 import { Section, SectionRow } from "@repo/ui/common-components";
 
@@ -9,6 +9,8 @@ import { KnowledgeItemStatusCell } from "../../knowledge-base-list/components/kn
 import { UserLink } from "../../../../components/common";
 import { localizeIngestError } from "../../utils/localize-ingest-error";
 import { KnowledgeSendSwitch } from "./knowledge-send-switch";
+import { linkSourceMeta } from "../../components/link-source-meta";
+import { nextLinkUpdate, readLinkSource } from "../../utils/link-source";
 import { KnowledgeItemTagListCell } from "../../knowledge-base-list/components/knowledge-base-list-table/knowledge-item-tag-list-cell";
 
 type KnowledgeMetadataSectionProps = {
@@ -20,8 +22,9 @@ export const KnowledgeMetadataSection = ({
   className,
   ...rest
 }: KnowledgeMetadataSectionProps) => {
-  const { t } = useTranslation();
-  const { getFullDate } = useDate();
+  const { t, i18n } = useTranslation();
+  const { getFullDate, getDay } = useDate();
+  const link = readLinkSource(item.metadata);
 
   return (
     <Container className={clx("p-0", className)} {...rest}>
@@ -41,6 +44,28 @@ export const KnowledgeMetadataSection = ({
           title={t("fields.status")}
           value={<KnowledgeItemStatusCell status={item.status} />}
         />
+        {link && (
+          <SectionRow
+            title={t("knowledge_item.link.source")}
+            value={linkSourceMeta(link, t, i18n.language)}
+          />
+        )}
+        {link && item.status === "COMPLETED" && (
+          <SectionRow
+            title={t("knowledge_item.link.autoUpdate")}
+            value={
+              link.paused ? (
+                <StatusBadge color="orange">
+                  {t("knowledge_item.link.paused")}
+                </StatusBadge>
+              ) : (
+                t("knowledge_item.link.nextUpdate", {
+                  day: getDay(nextLinkUpdate(link.checkedAt)),
+                })
+              )
+            }
+          />
+        )}
         {item.tags && (
           <SectionRow
             title={t("knowledge_item.currentTags")}

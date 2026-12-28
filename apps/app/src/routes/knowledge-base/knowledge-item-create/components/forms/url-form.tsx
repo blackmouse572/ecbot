@@ -1,5 +1,5 @@
 import { NoteTextarea } from "@/components/common/note-textarea";
-import type { FC } from "react";
+import type { FC, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Form } from "@repo/ui/common-components";
 import type { UseFormReturn } from "react-hook-form";
@@ -9,9 +9,14 @@ import { Input } from "@medusajs/ui";
 
 interface UrlFormProps {
   form: UseFormReturn<KnowledgeItemCreateFormValues>;
+  /**
+   * The pasted link is a shared file (Google Sheets, Docs, Slides): what it
+   * holds shows under the field, and there are no pages to pick.
+   */
+  linkResult?: ReactNode;
 }
 
-export const UrlForm: FC<UrlFormProps> = ({ form }) => {
+export const UrlForm: FC<UrlFormProps> = ({ form, linkResult }) => {
   const { t } = useTranslation();
 
   return (
@@ -32,40 +37,43 @@ export const UrlForm: FC<UrlFormProps> = ({ form }) => {
           </Form.Item>
         )}
       />
+      {linkResult}
 
-      {/* How many pages of the site to read */}
-      <Form.Field
-        control={form.control}
-        name="metadata.maxPages"
-        shouldUnregister
-        defaultValue={1}
-        render={({ field }) => (
-          <Form.Item>
-            <Form.Label>{t("knowledge_item.max_pages")}</Form.Label>
-            <Form.Control>
-              <Input
-                {...field}
-                value={field.value ?? ""}
-                onChange={(event) =>
-                  field.onChange(
-                    event.target.value === ""
-                      ? undefined
-                      : event.target.valueAsNumber,
-                  )
-                }
-                type="number"
-                min={1}
-                max={KB_URL_MAX_PAGES}
-                step={1}
-              />
-            </Form.Control>
-            <Form.Hint>
-              {t("knowledge_item.max_pages_hint", { max: KB_URL_MAX_PAGES })}
-            </Form.Hint>
-            <Form.ErrorMessage />
-          </Form.Item>
-        )}
-      />
+      {/* How many pages of the site to read; a shared file has none. */}
+      {!linkResult && (
+        <Form.Field
+          control={form.control}
+          name="metadata.maxPages"
+          shouldUnregister
+          defaultValue={1}
+          render={({ field }) => (
+            <Form.Item>
+              <Form.Label>{t("knowledge_item.max_pages")}</Form.Label>
+              <Form.Control>
+                <Input
+                  {...field}
+                  value={field.value ?? ""}
+                  onChange={(event) =>
+                    field.onChange(
+                      event.target.value === ""
+                        ? undefined
+                        : event.target.valueAsNumber,
+                    )
+                  }
+                  type="number"
+                  min={1}
+                  max={KB_URL_MAX_PAGES}
+                  step={1}
+                />
+              </Form.Control>
+              <Form.Hint>
+                {t("knowledge_item.max_pages_hint", { max: KB_URL_MAX_PAGES })}
+              </Form.Hint>
+              <Form.ErrorMessage />
+            </Form.Item>
+          )}
+        />
+      )}
 
       {/* Description/Notes */}
       <Form.Field
