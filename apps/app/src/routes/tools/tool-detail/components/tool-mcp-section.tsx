@@ -1,24 +1,29 @@
-import { Container, Heading, Text, Button, Badge, toast } from "@medusajs/ui";
-import { NoRecords, Section, SectionRow } from "@repo/ui/common-components";
+import { SquareTwoStack } from "@medusajs/icons";
+import {
+  Badge,
+  Button,
+  Container,
+  Heading,
+  IconButton,
+  Text,
+  toast,
+} from "@medusajs/ui";
+import { Section, SectionRow } from "@repo/ui/common-components";
 import type { ToolResponseDto } from "@repo/client";
 import { useTranslation } from "react-i18next";
-import { IconFunctionFilled, IconRefresh } from "@tabler/icons-react";
+import { IconRefresh } from "@tabler/icons-react";
 import {
   useRediscoverTool,
   type ComposioToolkitDetail,
 } from "@/hooks/api/tools";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { readApiError } from "@/libs/api-error";
+import { readMcpActions } from "../../mcp-actions";
+import { ToolMcpActions } from "./tool-mcp-actions";
 
 type ToolMcpSectionProps = {
   item: ToolResponseDto;
   toolkit?: ComposioToolkitDetail;
-};
-
-type DiscoveredAction = {
-  name: string;
-  description?: string;
-  destructive?: boolean;
 };
 
 export const ToolMcpSection = ({ item, toolkit }: ToolMcpSectionProps) => {
@@ -26,12 +31,19 @@ export const ToolMcpSection = ({ item, toolkit }: ToolMcpSectionProps) => {
   const { workspaceSlug } = useWorkspaceParams();
   const { rediscover, isPending } = useRediscoverTool(workspaceSlug, item.id);
 
-  const actions = (
-    (item.discoveredActions ?? []) as Array<Partial<DiscoveredAction>>
-  ).filter(
-    (a): a is DiscoveredAction =>
-      typeof a?.name === "string" && a.name.length > 0,
-  );
+  const actions = readMcpActions(item.discoveredActions);
+  // A toolkit installed as it is repeats its own text in the page's title card.
+  const toolkitDescription = toolkit?.meta.description;
+
+  const copyUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(item.mcpServerUrl ?? "");
+      toast.success(t("tools.details.fields.mcpServerUrlCopied"));
+    } catch {
+      // Denied, or a page not served over HTTPS.
+      toast.error(t("tools.details.fields.mcpServerUrlCopyFailed"));
+    }
+  };
 
   const handleRediscover = async () => {
     try {
@@ -73,9 +85,24 @@ export const ToolMcpSection = ({ item, toolkit }: ToolMcpSectionProps) => {
           <SectionRow
             title={t("tools.details.fields.mcpServerUrl")}
             value={
-              <Text size="small" className="break-all">
-                {item.mcpServerUrl}
-              </Text>
+              <div className="flex min-w-0 items-start justify-end gap-x-2">
+                <Text
+                  size="small"
+                  className="line-clamp-6 min-w-0 break-all"
+                  title={item.mcpServerUrl}
+                >
+                  {item.mcpServerUrl}
+                </Text>
+                <IconButton
+                  size="2xsmall"
+                  variant="transparent"
+                  className="shrink-0"
+                  aria-label={t("actions.copy")}
+                  onClick={copyUrl}
+                >
+                  <SquareTwoStack />
+                </IconButton>
+              </div>
             }
           />
         )}
@@ -87,10 +114,12 @@ export const ToolMcpSection = ({ item, toolkit }: ToolMcpSectionProps) => {
         )}
         {toolkit && (
           <>
-            <SectionRow
-              title={t("tools.details.fields.toolkitDescription")}
-              value={toolkit.meta.description}
-            />
+            {toolkitDescription !== item.description && (
+              <SectionRow
+                title={t("tools.details.fields.toolkitDescription")}
+                value={toolkitDescription}
+              />
+            )}
             {toolkit.meta.tools_count > 0 && (
               <SectionRow
                 title={t("tools.details.fields.toolkitToolsCount")}
@@ -101,10 +130,16 @@ export const ToolMcpSection = ({ item, toolkit }: ToolMcpSectionProps) => {
               <SectionRow
                 title={t("tools.details.fields.toolkitCategories")}
                 value={
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex min-w-0 flex-wrap justify-end gap-1">
                     {toolkit.meta.categories.map((c) => (
-                      <Badge key={c.id} size="2xsmall">
-                        {c.name}
+                      <Badge
+                        key={c.id}
+                        size="2xsmall"
+                        className="min-w-0 max-w-full"
+                      >
+                        <span className="min-w-0 truncate" title={c.name}>
+                          {c.name}
+                        </span>
                       </Badge>
                     ))}
                   </div>
@@ -114,46 +149,7 @@ export const ToolMcpSection = ({ item, toolkit }: ToolMcpSectionProps) => {
           </>
         )}
       </Section>
-      <div className="px-6 py-4 flex flex-col gap-3">
-        <Text weight="plus" size="small">
-          <IconFunctionFilled className="text-ui-fg-muted inline-block size-4 mr-1" />
-
-          {t("tools.details.fields.discoveredActions")}
-        </Text>
-        {actions.length === 0 ? (
-          <NoRecords
-            size="small"
-            title={t("tools.details.fields.discoveredActionsEmpty")}
-            message={t("tools.details.fields.discoveredActionsEmptyHint")}
-            icon={<IconFunctionFilled />}
-          />
-        ) : (
-          <ul className="flex flex-col gap-3">
-            {actions.map((action) => (
-              <li
-                key={action.name}
-                className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-4"
-              >
-                <Text
-                  size="small"
-                  className="text-ui-fg-base font-medium truncate"
-                  title={action.name}
-                >
-                  {action.name}
-                  {action.destructive && (
-                    <Badge size="2xsmall" color="red" className="ml-1.5">
-                      {t("tools.destructiveAction")}
-                    </Badge>
-                  )}
-                </Text>
-                <Text size="small" className="text-ui-fg-subtle">
-                  {action.description ?? ""}
-                </Text>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+      <ToolMcpActions actions={actions} />
     </Container>
   );
 };
