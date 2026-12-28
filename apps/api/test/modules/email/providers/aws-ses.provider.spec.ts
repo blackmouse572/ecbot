@@ -82,3 +82,57 @@ describe('AwsSESProvider.sendResetPassword', () => {
         expect(templateData.supportEmail).toBe('');
     });
 });
+
+describe('AwsSESProvider.sendOnboarded', () => {
+    const send = jest.fn();
+    const configValues: Record<string, any> = {
+        'email.fromEmail': 'noreply@app.example.com',
+        'email.supportEmail': 'support@app.example.com',
+        'home.name': 'ecbot',
+        'home.url': 'https://app.example.com',
+    };
+    const provider = new AwsSESProvider(
+        { send } as any,
+        {} as any,
+        { get: (key: string) => configValues[key] } as any
+    );
+    const templateData = () => send.mock.calls[0][0].templateData;
+
+    beforeEach(() => {
+        send.mockReset();
+        send.mockResolvedValue(undefined);
+    });
+
+    it('passes the language and the absolute dashboard link to the template', async () => {
+        await provider.sendOnboarded(
+            { name: 'lan', email: 'lan@b.com' },
+            {
+                workspaceName: 'Spa Hoa Xinh',
+                dashboardUrl: '/spa-hoa-xinh/dashboard',
+                language: 'vi',
+            }
+        );
+
+        expect(templateData()).toEqual(
+            expect.objectContaining({
+                workspaceName: 'Spa Hoa Xinh',
+                dashboardUrl: 'https://app.example.com/spa-hoa-xinh/dashboard',
+                language: 'vi',
+            })
+        );
+    });
+
+    // The SES template has only the vi and en branches.
+    it('falls back to English for any other language', async () => {
+        await provider.sendOnboarded(
+            { name: 'emma', email: 'emma@b.com' },
+            {
+                workspaceName: 'Willow Spa',
+                dashboardUrl: '/willow-spa/dashboard',
+                language: 'fr',
+            }
+        );
+
+        expect(templateData().language).toBe('en');
+    });
+});

@@ -11,6 +11,7 @@ export const EMAIL_SENDER_BY_SUBJECT: Record<
     'onboarding' | 'notification'
 > = {
     [EmailSubject.Welcome]: 'onboarding',
+    [EmailSubject.Onboarded]: 'onboarding',
     [EmailSubject.CreateAccount]: 'onboarding',
     [EmailSubject.TempPassword]: 'onboarding',
     [EmailSubject.ResetPassword]: 'onboarding',

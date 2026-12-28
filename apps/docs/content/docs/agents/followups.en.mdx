@@ -5,59 +5,84 @@ faq:
   - q: How far ahead can a follow-up be scheduled?
     a: From 1 minute up to 30 days. Each conversation can have at most 5 follow-ups waiting at the same time.
   - q: Can I edit a scheduled follow-up?
-    a: No. You can cancel a scheduled follow-up from the Follow-ups page or from the customer panel in the conversation. The agent can schedule a new one.
-  - q: Why was a follow-up skipped?
-    a: A follow-up is skipped when, at send time, the conversation no longer exists, it was resolved, the agent was turned off or the agent was disconnected, or the customer stopped messages or is upset.
+    a: No. You can cancel a scheduled follow-up from the Follow-ups page or from the customer column in the conversation. The agent can schedule a new one.
+  - q: Why wasn't a follow-up sent?
+    a: Look in the Not sent tab. Each row says why, for example the conversation was resolved, the agent was turned off, or the customer stopped messages. A follow-up that Couldn't send stays in the Upcoming tab, waiting for a retry, with the chat app's own error in red.
 ---
 
 A follow-up is a message your agent schedules to send a customer later, on the same channel as the conversation. A customer can ask for one ("remind me tomorrow to transfer the money"), or you can tell the agent when to schedule them. When the time comes, the agent rereads the conversation and writes a fresh message instead of sending a fixed text.
 
 ## Tell the agent when to follow up
 
-Open the agent's page, choose **Edit** on the **Settings** section, and fill in **Follow-up rules**, up to 2,000 characters:
+Open the agent from **Agents**, go to the **How it replies** tab and choose **Edit** on **Handoff and follow-ups**. Write your **Follow-up rules**, up to 2,000 characters:
 
 <Screenshot
   name="agent-followup-rules"
-  alt="The agent's Edit settings drawer with the Follow-up rules field"
+  alt="The Edit handoff and follow-ups drawer with the Follow-up rules field and the price nudge switch"
 >
   <Mark id="rules">
-    **Follow-up rules** tells the agent when to schedule a follow-up. Choose
-    **Save** when you are done.
+    **Follow-up rules** tells the agent when to schedule a follow-up.
+  </Mark>
+  <Mark id="nudge">
+    **Nudge customers who asked the price**, on by default.
   </Mark>
 </Screenshot>
 
 For example:
 
-```md
 - If a customer asks for a reminder, schedule it at the time they asked for.
 - If a customer took an order but has not paid, follow up after 24 hours.
 - Do not follow up more than once on the same topic.
-```
 
-The agent can also list and cancel its own pending follow-ups, for example when the customer says they already paid.
+Choose **Save** when you are done. The agent can also list and cancel its own pending follow-ups, for example when the customer says they already paid.
 
 ## Nudge customers who asked the price
 
-Besides the follow-ups you ask for, the agent messages a customer once when they asked the price and went quiet. The agent picks the time, always during opening hours. It never does this after the customer booked, bought, is with staff or asked to stop messages, and it waits if we started another message to them in the last 20 hours.
+Besides the follow-ups you ask for, the agent messages a customer once when they asked the price and went quiet. The agent picks the time, always during opening hours. It never does this after the customer booked, bought, is with staff or asked to stop messages, and it waits if we sent them another message in the last 20 hours.
 
-This is on by default. To turn it off, open the agent's page, choose **Edit** in **Settings** and turn off **Nudge customers who asked the price**.
+This is on by default. To turn it off, use the **Nudge customers who asked the price** switch in the same drawer. How many nudges went out and how many led to an order shows on the [Marketing overview](/docs/marketing).
 
 ## See and cancel follow-ups
 
-Open **Follow-ups** under **Agents** in the sidebar. Three tabs split them: **Upcoming** (scheduled, or failed and waiting for a retry), **Sent**, and **Cancelled** (cancelled or skipped), each with a count. Upcoming follow-ups are grouped into **Today** and **Later**. Each row shows when it goes out, the customer and their channel, and what the agent will say. Choose **Open chat** to see the conversation, or **Cancel** in the ⋯ menu of a follow-up that is still scheduled.
+Open **Follow-ups** under **Conversations** in the sidebar, or at the bottom of the filter column in [Conversations](/docs/conversations).
 
-Customers waiting for a person are not here: find them with the **Waiting for you** filter in Conversations.
+<Screenshot
+  name="followups"
+  alt="The Follow-ups page with the Upcoming tab, one follow-up that couldn't send"
+>
+  <Mark id="tabs">Three tabs, each with a count.</Mark>
+  <Mark id="failed">
+    **Couldn't send**, with the chat app's own error in red.
+  </Mark>
+  <Mark id="open">**Open chat** opens the conversation.</Mark>
+</Screenshot>
 
-| Status        | Meaning                                                                                                                                             |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Scheduled** | Waiting to be sent.                                                                                                                                 |
-| **Completed** | The message was sent.                                                                                                                               |
-| **Skipped**   | Not sent, because the conversation was resolved or removed, the agent was turned off or disconnected, or the customer stopped messages or is upset. |
-| **Failed**    | Sending failed. It is retried automatically.                                                                                                        |
-| **Cancelled** | Cancelled by you or by the agent.                                                                                                                   |
+- **Upcoming**: scheduled, or failed and waiting for a retry, grouped into **Today** and **Later**.
+- **Sent**: follow-ups that went out.
+- **Not sent**: cancelled or skipped, each with the reason.
 
-A skipped follow-up shows why, for example **The customer stopped messages** (offers are Stopped for good, see [Customer stages and offers](/docs/marketing/stages)) or **Customer is upset**. A customer whose offers are only Paused still gets the follow-ups they asked for.
+Each row shows when it goes out, the customer and their channel, what the agent will say, and which agent sends it. Choose **Open chat** to see the conversation, or **Cancel** in the ⋯ menu of a follow-up that is still scheduled.
 
-A customer's follow-ups also show in the customer panel of the conversation, where you can read the planned message or cancel it.
+Customers waiting for a person are not here: find them under **Waiting for you** in Conversations.
+
+| Status            | Meaning                                                                                      |
+| ----------------- | -------------------------------------------------------------------------------------------- |
+| **Scheduled**     | Waiting to be sent.                                                                          |
+| **Completed**     | The message was sent.                                                                        |
+| **Couldn't send** | The chat app refused it. The row shows the app's own error, and Ecbot retries automatically. |
+| **Skipped**       | Not sent, for the reason shown under it (see below).                                         |
+| **Cancelled**     | Cancelled by you or by the agent.                                                            |
+
+A follow-up is skipped when, at send time:
+
+- **The customer wrote first** after a price nudge was planned, so the agent answers them in the chat instead;
+- the conversation was resolved or no longer exists, the agent was turned off or disconnected, or replies are paused on the channel;
+- **The customer stopped messages** (offers are Stopped for good, see [Customer stages and offers](/docs/marketing/stages)), or **Customer is upset**, and for price nudges only, the customer paused offers;
+- **We messaged the customer in the last 20 hours** (price nudges only);
+- the workspace ran out of tokens.
+
+A customer whose offers are only Paused still gets the follow-ups they asked for.
+
+A customer's follow-ups also show in the customer column of the conversation, where you can read the planned message or cancel it.
 
 Two common uses: a spa uses follow-ups to [send booking reminders and check in with clients](/en/solutions/spa-wellness) after a treatment, and an online shop uses them to [remind customers who have not paid yet](/en/solutions/sales-agent).

@@ -12,6 +12,9 @@ const api = vi.hoisted(() => ({
   calls: [] as string[],
   createError: null as unknown,
   linkFailed: 0,
+  // What the link check returns for a pasted Google link.
+  linkCheck: undefined as unknown,
+  checkedUrls: [] as string[],
 }));
 const toast = vi.hoisted(() => ({
   success: vi.fn(),
@@ -65,6 +68,18 @@ vi.mock("../../../../hooks/api", () => ({
   }),
 }));
 
+vi.mock("../../../../hooks/api/knowledge-base", () => ({
+  useKnowledgeLinkCheck: (_kb: string, url: string) => {
+    if (url) api.checkedUrls.push(url);
+    return {
+      data: url ? api.linkCheck : undefined,
+      isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
+    };
+  },
+}));
+
 vi.mock("@/components/modals", () => {
   const Pass = ({ children }: { children?: ReactNode }) => <>{children}</>;
   return {
@@ -89,6 +104,8 @@ describe("KnowledgeItemCreateForm", () => {
     api.calls = [];
     api.createError = null;
     api.linkFailed = 0;
+    api.linkCheck = undefined;
+    api.checkedUrls = [];
     toast.error.mockReset();
     toast.info.mockReset();
   });
@@ -431,6 +448,154 @@ describe("KnowledgeItemCreateForm", () => {
       expect(await screen.findByText("3 of 3 uploaded")).toBeInTheDocument();
       expect(api.created).toHaveLength(3);
       expect(api.processed).toHaveLength(3);
+    });
+  });
+
+  describe("Google links", () => {
+    const SHEET = "https://docs.google.com/spreadsheets/d/1AbCdEfGhIjK/edit";
+    const renderUrlForm = () =>
+      render(
+        <NuqsTestingAdapter searchParams="?t=URL">
+          <KnowledgeItemCreateForm workspaceSlug="ws" knowledgeBaseId="kb-1" />
+        </NuqsTestingAdapter>,
+      );
+    const paste = (container: HTMLElement, url: string) =>
+      fireEvent.change(container.querySelector('input[name="content"]')!, {
+        target: { value: url },
+      });
+
+    it("shows what a pasted sheet holds, names the item after it and skips pages", async () => {
+      api.linkCheck = {
+        found: true,
+        provider: "google_sheets",
+        title: "Bảng giá tháng 12",
+        parts: [
+          { name: "Áo", rows: 120 },
+          { name: "Quần", rows: 94 },
+        ],
+        rows: 214,
+      };
+      const { container } = renderUrlForm();
+      expect(
+        container.querySelector('input[name="metadata.maxPages"]'),
+      ).toBeInTheDocument();
+
+      paste(container, SHEET);
+
+      // Read first, then the file once the check answers.
+      expect(screen.getByTestId("link-source-card")).toHaveTextContent(
+        "Reading the file",
+      );
+      await waitFor(
+        () =>
+          expect(screen.getByTestId("link-source-card")).toHaveTextContent(
+            "Bảng giá tháng 12",
+          ),
+        { timeout: 2000 },
+      );
+      expect(screen.getByText("Áo · 120")).toBeInTheDocument();
+      expect(api.checkedUrls).toContain(SHEET);
+      await waitFor(() =>
+        expect(
+          (container.querySelector('input[name="title"]') as HTMLInputElement)
+            .value,
+        ).toBe("Bảng giá tháng 12"),
+      );
+      expect(
+        container.querySelector('input[name="metadata.maxPages"]'),
+      ).not.toBeInTheDocument();
+
+      fireEvent.submit(container.querySelector("form")!);
+      await waitFor(() => expect(api.created).toHaveLength(1));
+      expect(api.created[0]).toMatchObject({
+        type: "URL",
+        title: "Bảng giá tháng 12",
+        content: SHEET,
+      });
+    });
+
+    it("says a private file must be shared and keeps Tạo off", async () => {
+      api.linkCheck = {
+        found: true,
+        provider: "google_sheets",
+        error: "not_shared",
+      };
+      const { container } = renderUrlForm();
+      fireEvent.change(container.querySelector('input[name="title"]')!, {
+        target: { value: "Bảng giá" },
+      });
+
+      paste(container, SHEET);
+
+      expect(
+        await screen.findByTestId(
+          "link-source-alert-error",
+          {},
+          { timeout: 2000 },
+        ),
+      ).toHaveTextContent("This file isn't shared");
+      expect(screen.getByRole("button", { name: "Create" })).toBeDisabled();
+    });
+
+    it("asks for Publish on an unpublished Notion page", async () => {
+      api.linkCheck = { found: true, provider: "notion", error: "not_shared" };
+      const { container } = renderUrlForm();
+
+      paste(
+        container,
+        "https://lumi.notion.site/Menu-11111111111141118111111111111111",
+      );
+
+      expect(
+        await screen.findByTestId(
+          "link-source-alert-error",
+          {},
+          { timeout: 2000 },
+        ),
+      ).toHaveTextContent("Turn on Publish for this page.");
+    });
+
+    it("names the item after the latest file until the owner types a title", async () => {
+      api.linkCheck = {
+        found: true,
+        provider: "google_sheets",
+        title: "Bảng A",
+      };
+      const { container } = renderUrlForm();
+      const title = () =>
+        (container.querySelector('input[name="title"]') as HTMLInputElement)
+          .value;
+
+      paste(container, SHEET);
+      await waitFor(() => expect(title()).toBe("Bảng A"), { timeout: 2000 });
+
+      api.linkCheck = {
+        found: true,
+        provider: "google_sheets",
+        title: "Bảng B",
+      };
+      paste(container, SHEET.replace("1AbCdEfGhIjK", "1ZyXwVuTsRqP"));
+      await waitFor(() => expect(title()).toBe("Bảng B"), { timeout: 2000 });
+
+      // Back to a web page: the file's name goes with it.
+      paste(container, "https://shop.example.com/menu");
+      await waitFor(() => expect(title()).toBe(""), { timeout: 2000 });
+
+      // A title the owner typed stays.
+      fireEvent.change(container.querySelector('input[name="title"]')!, {
+        target: { value: "Giá sỉ" },
+      });
+      paste(container, SHEET);
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      expect(title()).toBe("Giá sỉ");
+    });
+
+    it("leaves an ordinary web page to the website reader", () => {
+      const { container } = renderUrlForm();
+      paste(container, "https://shop.example.com/menu");
+
+      expect(screen.queryByTestId("link-source-card")).not.toBeInTheDocument();
+      expect(api.checkedUrls).toEqual([]);
     });
   });
 });

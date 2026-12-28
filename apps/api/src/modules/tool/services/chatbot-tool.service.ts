@@ -1,3 +1,4 @@
+import { chatbotToolPromptTokens } from 'src/modules/tool/utils/prompt-tokens.util';
 import {
     BadRequestException,
     Injectable,
@@ -117,6 +118,10 @@ export class ChatbotToolService {
         dto.description = row.tool.description;
         dto.status = row.tool.status;
         dto.enabledActions = row.enabledActions ?? null;
+        dto.promptTokens = chatbotToolPromptTokens(
+            row.tool,
+            row.enabledActions
+        );
         // Only the slug, for the logo: the account ids stay server-side.
         if (row.tool.source?.kind === 'COMPOSIO') {
             dto.toolkit = row.tool.source.toolkit;

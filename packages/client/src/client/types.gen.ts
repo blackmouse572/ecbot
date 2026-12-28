@@ -1647,7 +1647,7 @@ export type EmailTaskDto = {
     data?: {
         [key: string]: unknown;
     };
-    jobName: 'CHANGE_PASSWORD' | 'TEMPORARY_PASSWORD' | 'WELCOME' | 'CREATE' | 'RESET_PASSWORD' | 'VERIFICATION' | 'EMAIL_VERIFIED' | 'MOBILE_NUMBER_VERIFIED' | 'INVITE_TO_WORKSPACE' | 'ACCOUNT_BLOCKED' | 'ACCOUNT_BANNED' | 'LOW_TOKEN_BALANCE' | 'HANDOFF' | 'MEMBER_JOINED' | 'MFA_CHANGED' | 'PAYMENT_FAILED' | 'PLAN_RENEWAL_REMINDER';
+    jobName: 'CHANGE_PASSWORD' | 'TEMPORARY_PASSWORD' | 'WELCOME' | 'ONBOARDED' | 'CREATE' | 'RESET_PASSWORD' | 'VERIFICATION' | 'EMAIL_VERIFIED' | 'MOBILE_NUMBER_VERIFIED' | 'INVITE_TO_WORKSPACE' | 'ACCOUNT_BLOCKED' | 'ACCOUNT_BANNED' | 'LOW_TOKEN_BALANCE' | 'HANDOFF' | 'MEMBER_JOINED' | 'MFA_CHANGED' | 'PAYMENT_FAILED' | 'PLAN_RENEWAL_REMINDER';
 };
 
 export type SmsSendRequestDto = {
@@ -3884,6 +3884,10 @@ export type ChatbotToolListResponseDto = {
      * Marketplace toolkit slug, for the logo. Only on marketplace tools.
      */
     toolkit?: string;
+    /**
+     * Rough tokens the actions this agent has on add to every message. Many tokens slow replies.
+     */
+    promptTokens: number;
 };
 
 export type ToolkitAdminCategoryResponseDto = {
@@ -6347,7 +6351,7 @@ export type KnowledgeItemLinkCheckResponseDto = {
      */
     found: boolean;
     /**
-     * google_sheets, google_docs or google_slides
+     * google_sheets, google_docs, google_slides or notion
      */
     provider?: string;
     /**

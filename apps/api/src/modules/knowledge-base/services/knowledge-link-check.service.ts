@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/nestjs';
 import { HttpService } from '@nestjs/axios';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -53,7 +54,12 @@ export class KnowledgeLinkCheckService {
         } catch (err: unknown) {
             // Google down, or the file too big to download: the owner can try
             // again; the item would fail the same way if saved now.
+            // Every failure shows the owner the same card, so keep the cause.
             this.logger.warn(`link check failed: ${String(err)}`);
+            Sentry.captureException(err, {
+                tags: { feature: 'knowledge_link_check' },
+                extra: { host: safeHost(url) },
+            });
             return plainToInstance(
                 KnowledgeItemLinkCheckResponseDto,
                 {
@@ -63,5 +69,14 @@ export class KnowledgeLinkCheckService {
                 { excludeExtraneousValues: true }
             );
         }
+    }
+}
+
+/** The link's host only: a shared file's path is its access key. */
+function safeHost(url: string): string | undefined {
+    try {
+        return new URL(url).host;
+    } catch {
+        return undefined;
     }
 }

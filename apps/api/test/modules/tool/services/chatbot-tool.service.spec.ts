@@ -79,8 +79,100 @@ describe('ChatbotToolService', () => {
                     description: 'Look up an order',
                     status: ENUM_TOOL_STATUS.ACTIVE,
                     enabledActions: null,
+                    promptTokens: expect.any(Number),
                 },
             ]);
+        });
+
+        // Each action the agent has on is sent with every message, so the
+        // agent page warns when a tool's share gets big enough to slow replies.
+        it('estimates the prompt tokens of the actions this agent has on, not of the whole toolkit', async () => {
+            const action = (name: string, destructive = false) => ({
+                name,
+                description: 'x'.repeat(400),
+                inputSchema: { type: 'object' },
+                destructive,
+            });
+            const discoveredActions = [
+                action('GMAIL_SEND_EMAIL'),
+                action('GMAIL_FETCH_EMAILS'),
+                action('GMAIL_LIST_THREADS'),
+                action('GMAIL_DELETE_MESSAGE', true),
+            ];
+            const mcpRow = (enabledActions: string[] | null) => ({
+                enabledActions,
+                tool: {
+                    id: 't-3',
+                    kind: 'MCP',
+                    displayName: 'Gmail',
+                    status: ENUM_TOOL_STATUS.ACTIVE,
+                    discoveredActions,
+                },
+            });
+            mockChatbotToolRepo.findEnabledByChatbotIdAnyWorkspace.mockResolvedValue(
+                [mcpRow(null), mcpRow(['GMAIL_SEND_EMAIL'])]
+            );
+
+            const [allSafe, one] = await svc.listByChatbotAnyWorkspace('cb-1');
+
+            // null = every action but the destructive one.
+            expect(allSafe.promptTokens).toBeGreaterThan(300);
+            expect(one.promptTokens).toBeGreaterThan(100);
+            expect(allSafe.promptTokens).toBeGreaterThan(
+                one.promptTokens * 2.5
+            );
+            expect(allSafe.promptTokens).toBeLessThan(one.promptTokens * 3.5);
+        });
+
+        it('counts nothing for a tool an admin revoked, which the agent no longer gets', async () => {
+            mockChatbotToolRepo.findEnabledByChatbotIdAnyWorkspace.mockResolvedValue(
+                [
+                    {
+                        enabledActions: null,
+                        tool: {
+                            id: 't-5',
+                            kind: 'MCP',
+                            displayName: 'Gmail',
+                            status: ENUM_TOOL_STATUS.REVOKED,
+                            discoveredActions: [
+                                {
+                                    name: 'GMAIL_SEND_EMAIL',
+                                    description: 'x'.repeat(400),
+                                    inputSchema: {},
+                                },
+                            ],
+                        },
+                    },
+                ]
+            );
+
+            const [row] = await svc.listByChatbotAnyWorkspace('cb-1');
+
+            expect(row.promptTokens).toBe(0);
+        });
+
+        it('counts an HTTP tool by its own description and input schema', async () => {
+            mockChatbotToolRepo.findEnabledByChatbotIdAnyWorkspace.mockResolvedValue(
+                [
+                    {
+                        enabledActions: null,
+                        tool: {
+                            id: 't-4',
+                            kind: 'HTTP',
+                            slug: 'check-order',
+                            displayName: 'Kiểm tra đơn',
+                            description: 'y'.repeat(800),
+                            status: ENUM_TOOL_STATUS.ACTIVE,
+                            httpInputSchema: { type: 'object' },
+                        },
+                    },
+                ]
+            );
+
+            const [row] = await svc.listByChatbotAnyWorkspace('cb-1');
+
+            expect(row.promptTokens).toBeGreaterThanOrEqual(200);
+            expect(row.promptTokens).toBeLessThan(260);
         });
 
         // The agent page shows a marketplace tool's logo, so the list names
