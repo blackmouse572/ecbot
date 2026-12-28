@@ -1,7 +1,6 @@
 import i18n from "@/i18n";
 import type { ActivityListResponseDto } from "@repo/client";
-import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -444,19 +443,5 @@ describe("ActivityItemDefault avatar", () => {
       </MemoryRouter>,
     );
     expect(container.querySelector(`img[src="${avatarUrl}"]`)).not.toBeNull();
-  });
-
-  it("opens the member's details when the avatar is hovered", async () => {
-    const user = userEvent.setup();
-    render(
-      <MemoryRouter>
-        <ActivityItemDefault item={withAvatar()} />
-      </MemoryRouter>,
-    );
-    expect(screen.queryByText("lan@example.com")).toBeNull();
-
-    await user.hover(screen.getByText("L"));
-
-    expect(await screen.findByText("lan@example.com")).toBeInTheDocument();
   });
 });

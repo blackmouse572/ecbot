@@ -1,4 +1,3 @@
-import { UserHoverCard } from "@/components/common";
 import { getAvatarFallback } from "@/components/utils/avatar-fallback";
 import { useGetSkill } from "@/hooks/api/skills";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
@@ -191,28 +190,24 @@ function ActivityRow({ item, timeOnly }: Props) {
 
   return (
     <ActivityItem>
-      {item.by && memberPath ? (
-        <UserHoverCard user={item.by}>
-          <Link
-            to={memberPath}
-            tabIndex={-1}
-            aria-hidden
-            className="h-fit shrink-0 rounded-full"
-          >
-            {avatar}
-          </Link>
-        </UserHoverCard>
+      {memberPath ? (
+        <Link
+          to={memberPath}
+          tabIndex={-1}
+          aria-hidden
+          className="h-fit shrink-0 rounded-full"
+        >
+          {avatar}
+        </Link>
       ) : (
         avatar
       )}
       <ActivityItem.Body>
         <ActivityItem.Title>
           {item.by && memberPath ? (
-            <UserHoverCard user={item.by}>
-              <Link to={memberPath} className="hover:underline">
-                <ActivityItem.Name user={item.by} />
-              </Link>
-            </UserHoverCard>
+            <Link to={memberPath} className="hover:underline">
+              <ActivityItem.Name user={item.by} />
+            </Link>
           ) : (
             // No member did it: the bot raised a handoff.
             <span className="txt-compact-small-plus text-ui-fg-base">
