@@ -57,3 +57,35 @@ describe("KnowledgeUrlPreview", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("KnowledgeUrlPreview, shared file", () => {
+  it("shows each tab with its rows and what the agent learned", () => {
+    render(
+      <KnowledgeUrlPreview
+        item={urlItem({
+          content: "https://docs.google.com/spreadsheets/d/1AbCdEfGhIjK",
+          metadata: {
+            chunkCount: 18,
+            preview: "Tên: Áo thun basic | Giá: 150.000đ",
+            link: {
+              provider: "google_sheets",
+              title: "Bảng giá",
+              parts: [
+                { name: "Áo", rows: 120 },
+                { name: "Quần", rows: 94 },
+              ],
+              rows: 214,
+            },
+          },
+        })}
+      />,
+    );
+
+    expect(screen.getByText("Áo · 120")).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "The agent learned 214 rows in 2 sheets as 18 sections.",
+      ),
+    ).toBeInTheDocument();
+  });
+});

@@ -2968,7 +2968,10 @@
       "urlNotPublic": "This page is not public. Use a link anyone can open on the internet, not localhost or a private network address.",
       "urlFetchFailed": "Could not read this page. Check that the link opens in a browser without signing in, then process it again.",
       "noTokens": "Your workspace has no AI tokens left. Top up or renew your plan, then process this item again.",
-      "storageFull": "This website has more text than your plan's knowledge storage has room for. Delete some knowledge or upgrade your plan, then process it again."
+      "storageFull": "This website has more text than your plan's knowledge storage has room for. Delete some knowledge or upgrade your plan, then process it again.",
+      "linkNotShared": "This file is not shared publicly. Share it so anyone with the link can view, then process it again.",
+      "linkTooManyRows": "This file has more than 5,000 rows. Split it into smaller files, then add each link.",
+      "linkStorageFull": "This file has more text than your plan's knowledge storage has room for. Delete some knowledge or upgrade your plan, then update it again."
     },
     "create_title": "Create Knowledge Item",
     "create_description": "Add a new knowledge item to your knowledge base. Choose from text, URL, or file sources.",
@@ -3056,6 +3059,50 @@
       "on": "Your agent can send this file once processing is done.",
       "off": "Your agent will no longer send this file to customers.",
       "error": "Couldn't change Send to customers. Please try again."
+    },
+    "link": {
+      "reading": "Reading the file",
+      "statusReading": "Reading",
+      "statusReadable": "Readable",
+      "weekly": "updates every week",
+      "sheetSize": "{{tabs}}, {{rows}}",
+      "tabs_one": "{{value}} sheet",
+      "tabs_other": "{{value}} sheets",
+      "rows_one": "{{value}} row",
+      "rows_other": "{{value}} rows",
+      "words_one": "{{value}} word",
+      "words_other": "{{value}} words",
+      "check": {
+        "notSharedTitle": "This file isn't shared",
+        "notSharedFix": "Share it with Anyone with the link.",
+        "tooManyRowsTitle": "This file has more than {{max}} rows",
+        "tooManyRowsFix": "Split it into smaller files.",
+        "unreadableTitle": "Couldn't read this file",
+        "unreadableFix": "Open the link in a browser to check it, then try again.",
+        "again": "Check again"
+      },
+      "reason": {
+        "notShared": "The file is no longer shared publicly",
+        "tooManyRows": "The file has more than 5,000 rows",
+        "storageFull": "Your plan's knowledge storage is full",
+        "unreadable": "Couldn't read the file"
+      },
+      "updateNow": "Update now",
+      "retry": "Try again",
+      "updated": "File updated",
+      "updateError": "Couldn't update the file. Try again in a few minutes.",
+      "updateFailed": "Couldn't update: {{reason}}",
+      "checkedAt": "Updated at {{when}}",
+      "keepsCopy": "The agent still uses the copy from {{day}}.",
+      "openIn": "Open in {{app}}",
+      "learnedRows_one": "The agent learned {{rows}} row in {{tabs}} as {{sections}} sections.",
+      "learnedRows_other": "The agent learned {{rows}} rows in {{tabs}} as {{sections}} sections.",
+      "learnedWords_one": "The agent learned {{words}} word as {{sections}} sections.",
+      "learnedWords_other": "The agent learned {{words}} words as {{sections}} sections.",
+      "source": "Source",
+      "autoUpdate": "Auto update",
+      "paused": "Paused",
+      "nextUpdate": "Every week, next on {{day}}"
     }
   },
   "conversations": {

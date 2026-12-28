@@ -2978,7 +2978,10 @@
       "urlNotPublic": "Trang này không công khai. Hãy dùng đường link ai cũng mở được trên internet, không phải localhost hay địa chỉ mạng nội bộ.",
       "urlFetchFailed": "Không đọc được trang này. Hãy kiểm tra link mở được trên trình duyệt mà không cần đăng nhập, rồi xử lý lại.",
       "noTokens": "Workspace đã hết token AI. Hãy nạp thêm hoặc gia hạn gói, rồi xử lý lại mục này.",
-      "storageFull": "Trang web này có nhiều nội dung hơn dung lượng kiến thức còn trống của gói. Hãy xóa bớt kiến thức hoặc nâng cấp gói, rồi xử lý lại."
+      "storageFull": "Trang web này có nhiều nội dung hơn dung lượng kiến thức còn trống của gói. Hãy xóa bớt kiến thức hoặc nâng cấp gói, rồi xử lý lại.",
+      "linkNotShared": "File này chưa được chia sẻ công khai. Hãy chia sẻ cho Bất kỳ ai có đường liên kết, rồi xử lý lại.",
+      "linkTooManyRows": "File này có hơn 5.000 dòng. Hãy tách thành nhiều file nhỏ hơn, rồi thêm từng link.",
+      "linkStorageFull": "File này có nhiều nội dung hơn dung lượng kiến thức còn trống của gói. Hãy xóa bớt kiến thức hoặc nâng cấp gói, rồi cập nhật lại."
     },
     "create_title": "Tạo mục kiến thức",
     "create_description": "Thêm một mục kiến thức mới vào cơ sở kiến thức của bạn. Chọn từ các nguồn văn bản, URL hoặc tệp.",
@@ -3064,6 +3067,45 @@
       "on": "Agent sẽ gửi được tệp này sau khi xử lý xong.",
       "off": "Agent sẽ không gửi tệp này cho khách nữa.",
       "error": "Không đổi được cài đặt gửi cho khách. Vui lòng thử lại."
+    },
+    "link": {
+      "reading": "Đang đọc file",
+      "statusReading": "Đang đọc",
+      "statusReadable": "Đọc được",
+      "weekly": "tự cập nhật mỗi tuần",
+      "sheetSize": "{{tabs}}, {{rows}}",
+      "tabs_other": "{{value}} trang tính",
+      "rows_other": "{{value}} dòng",
+      "words_other": "{{value}} chữ",
+      "check": {
+        "notSharedTitle": "File chưa được chia sẻ",
+        "notSharedFix": "Chia sẻ cho Bất kỳ ai có đường liên kết.",
+        "tooManyRowsTitle": "File có hơn {{max}} dòng",
+        "tooManyRowsFix": "Tách thành nhiều file nhỏ hơn.",
+        "unreadableTitle": "Không đọc được file",
+        "unreadableFix": "Mở link trên trình duyệt để kiểm tra, rồi thử lại.",
+        "again": "Kiểm tra lại"
+      },
+      "reason": {
+        "notShared": "File không còn chia sẻ công khai",
+        "tooManyRows": "File có hơn 5.000 dòng",
+        "storageFull": "Hết dung lượng kiến thức của gói",
+        "unreadable": "Không đọc được file"
+      },
+      "updateNow": "Cập nhật ngay",
+      "retry": "Thử lại",
+      "updated": "Đã cập nhật file",
+      "updateError": "Không cập nhật được file. Hãy thử lại sau ít phút.",
+      "updateFailed": "Không cập nhật được: {{reason}}",
+      "checkedAt": "Cập nhật lúc {{when}}",
+      "keepsCopy": "Agent vẫn dùng bản cập nhật {{day}}.",
+      "openIn": "Mở trong {{app}}",
+      "learnedRows_other": "Agent đã học {{rows}} dòng ở {{tabs}} thành {{sections}} phần.",
+      "learnedWords_other": "Agent đã học {{words}} chữ thành {{sections}} phần.",
+      "source": "Nguồn",
+      "autoUpdate": "Tự cập nhật",
+      "paused": "Tạm dừng",
+      "nextUpdate": "Mỗi tuần, lần tới {{day}}"
     }
   },
   "conversations": {

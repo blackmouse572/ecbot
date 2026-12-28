@@ -28,6 +28,9 @@ import {
 import { KnowledgeItemRetryButton } from "../knowledge-overview/knowledge-item-retry-button";
 import { KnowledgeItemCard } from "./knowledge-item-card";
 import { KnowledgeItemTitleCell } from "./knowledge-item-title-cell";
+import { LinkUpdateButton } from "@/routes/knowledge-base/components/link-update-button";
+import { linkWarning } from "@/routes/knowledge-base/utils/link-warning";
+import { readLinkSource } from "@/routes/knowledge-base/utils/link-source";
 import { KnowledgeItemStatusCell } from "./knowledge-item-status-cell";
 import { KnowledgeItemTagListCell } from "./knowledge-item-tag-list-cell";
 import { KnowledgeBaseActions } from "./knowledge-base-actions";
@@ -260,6 +263,8 @@ const useColumns = (kb?: KnowledgeBaseResponseDto) => {
             title={info.getValue()}
             type={info.row.original.type}
             mime={info.row.original.attachment?.mime}
+            provider={readLinkSource(info.row.original.metadata)?.provider}
+            warning={linkWarning(info.row.original, t)}
             reason={
               info.row.original.status === "FAILED" &&
               info.row.original.errorMessage
@@ -311,6 +316,9 @@ const useColumns = (kb?: KnowledgeBaseResponseDto) => {
           <div className="flex w-full items-center justify-end gap-x-1.5">
             {info.row.original.status === "FAILED" && (
               <KnowledgeItemRetryButton item={info.row.original} />
+            )}
+            {readLinkSource(info.row.original.metadata)?.error && (
+              <LinkUpdateButton item={info.row.original} label="retry" />
             )}
             <KnowledgeBaseActions
               item={info.row.original}
