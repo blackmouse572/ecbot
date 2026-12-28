@@ -18,3 +18,14 @@ MEDIA_DOC_TYPES = {
     "text/markdown": ".md",
     "text/html": ".html",
 }
+
+# A shared link (Google Sheets, Docs, Slides) read without signing in.
+LINK_MAX_ROWS = 5000
+LINK_NOT_SHARED = (
+    "This file is not shared publicly. Share it so anyone with the link can "
+    "view, then process it again."
+)
+LINK_TOO_MANY_ROWS = (
+    "This file has more than 5,000 rows. Split it into smaller files, then "
+    "add each link."
+)

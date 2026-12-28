@@ -1,6 +1,7 @@
 {
     "list": "Danh sách các mục kiến thức được lấy thành công.",
     "get": "Mục kiến thức được lấy thành công.",
+    "linkCheck": "Đã kiểm tra liên kết.",
     "create": "Mục kiến thức được tạo thành công.",
     "update": "Mục kiến thức được cập nhật thành công.",
     "delete": "Mục kiến thức được xóa thành công.",

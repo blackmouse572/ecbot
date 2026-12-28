@@ -386,6 +386,57 @@ describe('KnowledgeIngestTaskService', () => {
         );
     });
 
+    it('keeps what a shared Google link held, and its hash, on the item', async () => {
+        const link = {
+            provider: 'google_sheets',
+            title: 'Bảng giá',
+            parts: [{ name: 'Bánh kem', rows: 120 }],
+            rows: 120,
+            words: 2400,
+        };
+        findOneById.mockResolvedValue({
+            id: 'item-1',
+            type: ENUM_KNOWLEDGE_BASE_ITEM_TYPE.URL,
+            content: 'https://docs.google.com/spreadsheets/d/abc/edit',
+            title: 'Bảng giá',
+            metadata: {},
+        });
+        httpPost.mockReturnValue(
+            of({
+                data: {
+                    data: {
+                        chunk_count: 4,
+                        pages_crawled: 0,
+                        page_title: 'Bảng giá',
+                        preview: 'Trang tính: Bánh kem',
+                        link,
+                        content_hash: 'h1',
+                    },
+                },
+            })
+        );
+
+        await service.handle(
+            {
+                jobName: ENUM_RAG_INGEST_PROCESS.INGEST,
+                knowledgeItemId: 'item-1',
+            } as any,
+            0
+        );
+
+        expect(updateStatus).toHaveBeenLastCalledWith(
+            'item-1',
+            expect.objectContaining({
+                status: ENUM_KNOWLEDGE_BASE_ITEM_STATUS.COMPLETED,
+                metadata: expect.objectContaining({
+                    pagesCrawled: 0,
+                    link,
+                    contentHash: 'h1',
+                }),
+            })
+        );
+    });
+
     it('ingests files from private S3 storage with multipart request options', async () => {
         findOneById.mockResolvedValue({
             id: 'item-1',

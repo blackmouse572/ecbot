@@ -5,7 +5,8 @@ from eccho_ai.core.security import require_internal_token
 from eccho_ai.models.app_models import AppResponse
 from eccho_ai.models.chat import Chatbots
 from eccho_ai.modules.rag.constants import URL_FETCH_FAILED
-from eccho_ai.modules.rag.models import RAGChatbotLinksRequest, RAGRetrieveRequest, RAGTextIngestRequest, RAGUrlIngestRequest
+from eccho_ai.modules.rag.links import LinkNotSharedError, LinkTooManyRowsError, detect_link, read_link
+from eccho_ai.modules.rag.models import RAGChatbotLinksRequest, RAGLinkCheckRequest, RAGRetrieveRequest, RAGTextIngestRequest, RAGUrlIngestRequest
 from eccho_ai.llm.retrievers.retrieval import RAGRetrievalService
 from eccho_ai.modules.rag.services import RAGIngestService
 from eccho_ai.modules.rag.media import MediaIngestService
@@ -74,6 +75,30 @@ async def ingest_url(request: RAGUrlIngestRequest):
         # owner who reads it on the item; keep it in the log instead.
         logger.warning("url_ingest_failed", url=request.url, error=str(exc))
         raise HTTPException(status_code=502, detail=URL_FETCH_FAILED) from exc
+
+
+@router.post("/links/check")
+async def check_link(request: RAGLinkCheckRequest):
+    """What a pasted shared link holds, before the item is saved.
+
+    None: no reader knows the link (a website). A known link that can't be
+    read says why in `error`; one that can't be reached at all is a 502.
+    """
+    url = request.url.strip()
+    found = detect_link(url)
+    if not found:
+        return AppResponse(data=None)
+    provider = found[0]
+    try:
+        content = await read_link(url)
+    except LinkNotSharedError:
+        return AppResponse(data={"provider": provider, "error": "not_shared"})
+    except LinkTooManyRowsError as exc:
+        return AppResponse(data={"provider": provider, "error": "too_many_rows", "rows": exc.rows})
+    except Exception as exc:
+        logger.warning("link_check_failed", url=url, error=str(exc))
+        raise HTTPException(status_code=502, detail=URL_FETCH_FAILED) from exc
+    return AppResponse(data={**content.summary(), "error": None})
 
 
 @router.post("/ingest/text")

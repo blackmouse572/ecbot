@@ -60,3 +60,6 @@ export const KNOWLEDGE_CRAWL_TOKENS_PER_PAGE = 7000;
 
 /** Crawling up to `KNOWLEDGE_URL_MAX_PAGES` pages takes minutes, not seconds. */
 export const RAG_INGEST_URL_HTTP_TIMEOUT_MS = 300 * 1000;
+
+/** The paste card waits on this: one export download, well under a minute. */
+export const KNOWLEDGE_LINK_CHECK_HTTP_TIMEOUT_MS = 30 * 1000;

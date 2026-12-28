@@ -66,12 +66,16 @@ import {
     KnowledgeItemWorkspaceBatchTagDoc,
     KnowledgeItemWorkspaceBatchProcessDoc,
     KnowledgeItemWorkspaceCreateDoc,
+    KnowledgeItemWorkspaceLinkCheckDoc,
     KnowledgeItemWorkspaceDeleteDoc,
     KnowledgeItemWorkspaceGetDoc,
     KnowledgeItemWorkspaceListDoc,
     KnowledgeItemWorkspaceUpdateDoc,
 } from '../docs/knowledge-item.workspace.doc';
 import { KnowledgeItemCreateRequestDto } from '../dtos/request/knowledge-item.create.request.dto';
+import { KnowledgeItemLinkCheckRequestDto } from '../dtos/request/knowledge-item.link-check.request.dto';
+import { KnowledgeItemLinkCheckResponseDto } from '../dtos/response/knowledge-item.link-check.response.dto';
+import { KnowledgeLinkCheckService } from '../services/knowledge-link-check.service';
 import { KnowledgeItemUpdateRequestDto } from '../dtos/request/knowledge-item.update.request.dto';
 import { KnowledgeItemResponseDto } from '../dtos/response/knowledge-item.response.dto';
 import {
@@ -119,7 +123,8 @@ export class KnowledgeItemWorkspaceController {
         private readonly awsS3Service: AwsS3Service,
         private readonly knowledgeIngestService: KnowledgeIngestService,
         private readonly knowledgeItemUploadService: KnowledgeItemUploadService,
-        private readonly chatbotKnowledgeItemService: ChatbotKnowledgeItemService
+        private readonly chatbotKnowledgeItemService: ChatbotKnowledgeItemService,
+        private readonly knowledgeLinkCheckService: KnowledgeLinkCheckService
     ) {}
 
     private readonly logger = new Logger(KnowledgeItemWorkspaceController.name);
@@ -288,6 +293,25 @@ export class KnowledgeItemWorkspaceController {
         return {
             data: this.knowledgeItemService.mapGet(item),
         };
+    }
+
+    @KnowledgeItemWorkspaceLinkCheckDoc()
+    @Response('knowledgeItem.linkCheck')
+    @WorkspacePolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.KNOWLEDGE_BASE,
+        action: [ENUM_POLICY_ACTION.CREATE],
+    })
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Post('/link-check')
+    async linkCheck(
+        @Param('knowledgeBaseId') knowledgeBaseId: string,
+        @WorkspacePayload() workspace: WorkspaceEntity,
+        @Body() dto: KnowledgeItemLinkCheckRequestDto
+    ): Promise<IResponse<KnowledgeItemLinkCheckResponseDto>> {
+        await this.findKnowledgeBaseOrFail(workspace, knowledgeBaseId);
+        return { data: await this.knowledgeLinkCheckService.check(dto.url) };
     }
 
     @KnowledgeItemWorkspaceCreateDoc()

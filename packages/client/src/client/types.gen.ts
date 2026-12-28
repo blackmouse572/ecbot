@@ -6309,6 +6309,51 @@ export type KnowledgeItemResponseDto = {
     };
 };
 
+export type KnowledgeItemLinkPartResponseDto = {
+    /**
+     * Tab name
+     */
+    name: string;
+    /**
+     * Rows read from the tab
+     */
+    rows: number;
+};
+
+export type KnowledgeItemLinkCheckResponseDto = {
+    /**
+     * False for an ordinary web page: it is read by the website reader instead.
+     */
+    found: boolean;
+    /**
+     * google_sheets, google_docs or google_slides
+     */
+    provider?: string;
+    /**
+     * File name
+     */
+    title?: {
+        [key: string]: unknown;
+    };
+    parts?: Array<KnowledgeItemLinkPartResponseDto>;
+    /**
+     * Rows across all tabs, also set when there are too many
+     */
+    rows?: number;
+    /**
+     * Words in the text
+     */
+    words?: number;
+    error?: 'not_shared' | 'too_many_rows' | 'unreadable';
+};
+
+export type KnowledgeItemLinkCheckRequestDto = {
+    /**
+     * The link pasted into a URL item
+     */
+    url: string;
+};
+
 export type KnowledgeItemCreateRequestDto = {
     /**
      * Item type
@@ -33369,6 +33414,93 @@ export type KnowledgeItemWorkspaceControllerGetV1Responses = {
 };
 
 export type KnowledgeItemWorkspaceControllerGetV1Response = KnowledgeItemWorkspaceControllerGetV1Responses[keyof KnowledgeItemWorkspaceControllerGetV1Responses];
+
+export type KnowledgeItemWorkspaceControllerLinkCheckV1Data = {
+    body: KnowledgeItemLinkCheckRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        knowledgeBaseId: string;
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/knowledge-bases/{knowledgeBaseId}/items/link-check';
+};
+
+export type KnowledgeItemWorkspaceControllerLinkCheckV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type KnowledgeItemWorkspaceControllerLinkCheckV1Error = KnowledgeItemWorkspaceControllerLinkCheckV1Errors[keyof KnowledgeItemWorkspaceControllerLinkCheckV1Errors];
+
+export type KnowledgeItemWorkspaceControllerLinkCheckV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: KnowledgeItemLinkCheckResponseDto;
+    };
+};
+
+export type KnowledgeItemWorkspaceControllerLinkCheckV1Response = KnowledgeItemWorkspaceControllerLinkCheckV1Responses[keyof KnowledgeItemWorkspaceControllerLinkCheckV1Responses];
 
 export type KnowledgeItemWorkspaceControllerCreateV1Data = {
     body: KnowledgeItemCreateRequestDto;

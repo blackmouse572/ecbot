@@ -42,7 +42,8 @@ describe('KnowledgeItemWorkspaceController.create', () => {
                 knowledgeStorageQuotaService as any,
                 {} as any
             ),
-            {} as any
+            {} as any,
+            { check: jest.fn() } as any
         );
     });
 
@@ -157,7 +158,8 @@ describe('KnowledgeItemWorkspaceController.create (MEDIA)', () => {
                 { assertCanStore: jest.fn() } as any,
                 {} as any
             ),
-            {} as any
+            {} as any,
+            { check: jest.fn() } as any
         );
     });
 
@@ -342,7 +344,8 @@ describe('KnowledgeItemWorkspaceController.batchTag', () => {
             {} as any,
             {} as any,
             {} as any,
-            {} as any
+            {} as any,
+            { check: jest.fn() } as any
         );
 
         const { data } = await controller.batchTag(
@@ -376,7 +379,8 @@ describe('KnowledgeItemWorkspaceController.list', () => {
             {} as any,
             {} as any,
             {} as any,
-            {} as any
+            {} as any,
+            { check: jest.fn() } as any
         );
 
         await expect(
@@ -417,7 +421,8 @@ describe('KnowledgeItemWorkspaceController.list', () => {
             {} as any,
             {} as any,
             {} as any,
-            chatbotKnowledgeItemService as any
+            chatbotKnowledgeItemService as any,
+            { check: jest.fn() } as any
         );
 
         await controller.list(

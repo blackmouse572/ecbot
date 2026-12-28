@@ -350,6 +350,12 @@ export class KnowledgeIngestTaskService {
                     pageTitle: data?.page_title,
                     preview: data?.preview,
                 }),
+                // A shared Google file: provider, tabs and size for the owner,
+                // and a hash so an update can skip a file that didn't change.
+                ...(data?.link && {
+                    link: data.link,
+                    contentHash: data.content_hash,
+                }),
             },
         });
         this.logger.log(

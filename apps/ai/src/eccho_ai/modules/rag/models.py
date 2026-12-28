@@ -26,6 +26,10 @@ class RAGIngestResponse(BaseModel):
     pages_crawled: int = 0
     page_title: str | None = None
     preview: str | None = None
+    # Shared links (Google Sheets, Docs, Slides): provider, tabs and size,
+    # and a hash of the text, so an update can skip an unchanged file.
+    link: dict | None = None
+    content_hash: str | None = None
 
 
 class RAGDocumentResponse(BaseModel):
@@ -82,3 +86,7 @@ class RAGTextIngestRequest(BaseModel):
 
 class RAGChatbotLinksRequest(BaseModel):
     chatbot_ids: list[str] = Field(default_factory=list)
+
+
+class RAGLinkCheckRequest(BaseModel):
+    url: str
