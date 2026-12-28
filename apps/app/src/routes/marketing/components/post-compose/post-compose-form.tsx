@@ -324,14 +324,16 @@ export const PostComposeForm: FC<PostComposeFormProps> = ({ post }) => {
                         ))}
                       </div>
                       {values.when === "later" && (
-                        <PostTimePicker
-                          className="w-64"
-                          value={field.value}
-                          onChange={(next) => {
-                            form.clearErrors("publishAt");
-                            field.onChange(next);
-                          }}
-                        />
+                        <Form.Control>
+                          <PostTimePicker
+                            className="w-64"
+                            value={field.value}
+                            onChange={(next) => {
+                              form.clearErrors("publishAt");
+                              field.onChange(next);
+                            }}
+                          />
+                        </Form.Control>
                       )}
                     </div>
                     <Form.ErrorMessage />

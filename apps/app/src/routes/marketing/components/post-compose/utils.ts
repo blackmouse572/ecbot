@@ -84,6 +84,8 @@ export const toLocalInput = (date: Date) =>
 export const withPostDay = (value: string, day: Date) =>
   `${toLocalInput(day).slice(0, 10)}T${value.slice(11, 16) || "09:00"}`;
 
+export const SLOT_MS = 30 * 60 * 1000;
+
 /** Every half hour still ahead on the picked day, plus an off-grid value. */
 export const timeSlots = (value: string, now = new Date()) => {
   const day = value.slice(0, 10);
@@ -101,7 +103,7 @@ export const withPostDaySlot = (value: string, day: Date) => {
   const next = withPostDay(value, day);
   if (new Date(next) > new Date()) return next;
   const [first] = timeSlots(`${next.slice(0, 10)}T00:00`);
-  return first ? withPostTime(next, first) : next;
+  return first ? withPostTime(next, first) : "";
 };
 
 /** "HH:mm" picked from the time slots, keeping the day. */

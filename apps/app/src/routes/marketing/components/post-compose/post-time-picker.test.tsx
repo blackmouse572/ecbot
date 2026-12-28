@@ -56,4 +56,31 @@ describe("PostTimePicker", () => {
 
     expect(onChange).toHaveBeenCalledWith("2026-12-09T10:30");
   });
+
+  it("starts from tomorrow once today has no slot left", async () => {
+    vi.setSystemTime(new Date("2026-12-09T23:40"));
+    const { user, onChange } = await open("");
+
+    await user.click(screen.getByRole("button", { name: /December 9, 2026/ }));
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("is named by the form label and its own value", () => {
+    render(
+      <>
+        <span id="label">Time</span>
+        <PostTimePicker
+          id="trigger"
+          aria-labelledby="label"
+          value=""
+          onChange={vi.fn()}
+        />
+      </>,
+    );
+
+    expect(
+      screen.getByRole("button", { name: /Time .*compose.when.pick/ }),
+    ).toBeInTheDocument();
+  });
 });

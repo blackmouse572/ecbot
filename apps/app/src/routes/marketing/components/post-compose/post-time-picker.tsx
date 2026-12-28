@@ -5,7 +5,7 @@ import { ScrollArea } from "@repo/ui/components";
 import { IconCalendarEvent } from "@tabler/icons-react";
 import { forwardRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { timeSlots, withPostDaySlot, withPostTime } from "./utils";
+import { SLOT_MS, timeSlots, withPostDaySlot, withPostTime } from "./utils";
 
 type Props = Omit<React.ComponentProps<typeof Button>, "value" | "onChange"> & {
   /** A datetime-local value, "" when nothing is picked. */
@@ -31,6 +31,11 @@ export const PostTimePicker = forwardRef<HTMLButtonElement, Props>(
             type="button"
             size="small"
             variant="secondary"
+            // In a form, the name is the field label and then this value.
+            aria-labelledby={
+              props["aria-labelledby"] &&
+              `${props["aria-labelledby"]} ${props.id}`
+            }
             aria-label={`${t("marketing.compose.when.at")}: ${
               at
                 ? formatDate(at, "EEEE d/M, HH:mm")
@@ -53,7 +58,8 @@ export const PostTimePicker = forwardRef<HTMLButtonElement, Props>(
             <I18nProvider>
               <Calendar
                 aria-label={t("marketing.compose.when.at")}
-                minValue={new Date()}
+                // Late at night today has no slot left, so it starts tomorrow.
+                minValue={new Date(Date.now() + SLOT_MS)}
                 value={at}
                 onChange={(day) => {
                   if (day) onChange(withPostDaySlot(value, day));
