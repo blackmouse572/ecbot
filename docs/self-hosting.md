@@ -19,7 +19,7 @@ pnpm install
 pnpm setup:local
 ```
 
-`pnpm setup:local` writes the `.env` files, generates the JWT keys, and creates a random `POSTGRES_PASSWORD` and storage keys in the root `.env`. It prompts for `OPENROUTER_API_KEY` (press Enter to skip it and add a provider on the setup page instead) and, if you say yes to the optional integrations, for email and channel credentials. [Installation](../apps/api/docs/installation.md) lists everything it sets.
+`pnpm setup:local` writes the `.env` files, generates the JWT keys, and creates a random `POSTGRES_PASSWORD` and storage keys in the root `.env`. If you say yes to the optional integrations, it prompts for `OPENROUTER_API_KEY` (skip it and add a provider on the setup page instead) and for email and channel credentials. [Installation](../apps/api/docs/installation.md) lists everything it sets.
 
 Then set your public URL in the root `.env`:
 

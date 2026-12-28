@@ -83,7 +83,7 @@ pnpm install
 pnpm setup:local
 ```
 
-Creates `apps/api`, `apps/app` and `apps/ai` `.env` files and fills everything that only has to be consistent: JWT keys, CORS origins, internal secrets, and the API key pairs the apps share. It prompts only for values it cannot generate. `OPENROUTER_API_KEY` is the one you must supply, because Ecbot cannot call an LLM without it. It never overwrites a value you set, so you can re-run it. [Installation](apps/api/docs/installation.md) lists what it sets, its options and troubleshooting. Run it before Compose, because the JWKS server serves the keys it writes.
+Creates `apps/api`, `apps/app` and `apps/ai` `.env` files and fills everything that only has to be consistent: JWT keys, CORS origins, internal secrets, and the API key pairs the apps share. It prompts only for values it cannot generate. Ecbot needs an AI provider to reply: set `OPENROUTER_API_KEY` here, or skip it and add a provider in the app. It never overwrites a value you set, so you can re-run it. [Installation](apps/api/docs/installation.md) lists what it sets, its options and troubleshooting. Run it before Compose, because the JWKS server serves the keys it writes.
 
 **2. Bring up the infrastructure.** This starts Postgres with pgvector, Redis, a JWKS server and a Cloud Tasks emulator.
 
