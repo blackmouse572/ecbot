@@ -101,11 +101,16 @@ export const ToolGeneralSection = ({
           )}
           <div className="flex min-w-0 flex-col gap-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <Heading level="h1">{item.displayName}</Heading>
+              <Heading level="h1" className="wrap-anywhere min-w-0">
+                {item.displayName}
+              </Heading>
               <StatusBadge color={statusColor}>{statusLabel}</StatusBadge>
             </div>
             {item.description && (
-              <Text size="small" className="text-ui-fg-subtle line-clamp-2">
+              <Text
+                size="small"
+                className="text-ui-fg-subtle wrap-anywhere line-clamp-2"
+              >
                 {item.description}
               </Text>
             )}

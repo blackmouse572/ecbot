@@ -3909,6 +3909,12 @@
         "toolkitDescription": "Description",
         "toolkitCategories": "Categories",
         "toolkitToolsCount": "Actions",
+        "actionSearch": "Search actions",
+        "actionNoMatch": "No action matches",
+        "actionsShowAll": "Show all {{count}} actions",
+        "actionMore": "Show more",
+        "actionLess": "Show less",
+        "mcpServerUrlCopied": "Server URL copied",
         "discoveredActionsEmptyHint": "Actions show up here once the MCP server connects."
       },
       "runs": {

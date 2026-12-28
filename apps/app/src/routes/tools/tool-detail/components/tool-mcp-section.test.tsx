@@ -58,3 +58,35 @@ describe("ToolMcpSection", () => {
     );
   });
 });
+
+describe("ToolMcpSection with a long action list", () => {
+  const many = {
+    ...(tool as object),
+    discoveredActions: Array.from({ length: 25 }, (_, i) => ({
+      name: `ACTION_${i}`,
+      description: i === 0 ? "x".repeat(400) : { not: "text" },
+    })),
+  } as never;
+
+  it("opens on ten actions, then shows the rest or searches them", () => {
+    render(<ToolMcpSection item={many} />);
+    expect(screen.queryByText("ACTION_20")).toBeNull();
+
+    fireEvent.change(screen.getByRole("searchbox"), {
+      target: { value: "action_20" },
+    });
+    expect(screen.getByText("ACTION_20")).toBeTruthy();
+
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "" } });
+    fireEvent.click(screen.getByRole("button", { name: /show all 25/i }));
+    expect(screen.getByText("ACTION_24")).toBeTruthy();
+  });
+
+  it("cuts a long description until asked", () => {
+    render(<ToolMcpSection item={many} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /show more/i }));
+
+    expect(screen.getByRole("button", { name: /show less/i })).toBeTruthy();
+  });
+});

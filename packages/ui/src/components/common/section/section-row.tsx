@@ -19,7 +19,12 @@ export const SectionRow = ({ title, value, actions }: SectionRowProps) => {
         },
       )}
     >
-      <Text size="small" weight="plus" leading="compact">
+      <Text
+        size="small"
+        weight="plus"
+        leading="compact"
+        className="wrap-anywhere min-w-0"
+      >
         {title}
       </Text>
 
@@ -27,12 +32,14 @@ export const SectionRow = ({ title, value, actions }: SectionRowProps) => {
         <Text
           size="small"
           leading="compact"
-          className="whitespace-pre-line text-pretty truncate"
+          className="wrap-anywhere min-w-0 whitespace-pre-line text-pretty"
         >
           {value ?? "-"}
         </Text>
       ) : (
-        <div className="flex flex-wrap gap-1 truncate">{value}</div>
+        <div className="wrap-anywhere flex min-w-0 max-w-full flex-wrap gap-1">
+          {value}
+        </div>
       )}
 
       {actions && <div>{actions}</div>}

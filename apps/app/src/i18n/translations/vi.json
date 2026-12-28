@@ -3901,6 +3901,12 @@
         "toolkitDescription": "Mô tả",
         "toolkitCategories": "Danh mục",
         "toolkitToolsCount": "Action",
+        "actionSearch": "Tìm action",
+        "actionNoMatch": "Không có action nào khớp",
+        "actionsShowAll": "Xem cả {{count}} action",
+        "actionMore": "Xem thêm",
+        "actionLess": "Thu gọn",
+        "mcpServerUrlCopied": "Đã sao chép URL máy chủ",
         "discoveredActionsEmptyHint": "Các action sẽ hiện ở đây khi máy chủ MCP kết nối thành công."
       },
       "runs": {

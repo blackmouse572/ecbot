@@ -13,7 +13,7 @@ export function Section({
     <div
       className={clx(
         {
-          "[&>div>*:nth-child(2)]:justify-self-end [&>div>*:nth-child(2)]:text-right":
+          "[&>div>*:nth-child(2)]:justify-self-end [&>div>*:nth-child(2)]:text-right [&>div>div:nth-child(2)]:justify-end":
             variant === "spaced",
         },
         className,

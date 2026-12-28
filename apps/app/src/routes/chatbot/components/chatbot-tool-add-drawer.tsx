@@ -1,3 +1,4 @@
+import { readMcpActions } from "@/routes/tools/mcp-actions";
 import {
   useEnableToolOnChatbot,
   useGetTool,
@@ -105,15 +106,7 @@ export function ChatbotToolAddDrawer({
   );
 
   const discoveredActions = useMemo(() => {
-    if (!isMcp || !toolDetail?.discoveredActions) return [];
-    return (
-      toolDetail.discoveredActions as Array<{
-        name: string;
-        description?: string;
-        inputSchema?: unknown;
-        destructive?: boolean;
-      }>
-    ).filter((a) => typeof a?.name === "string" && a.name.length > 0);
+    return isMcp ? readMcpActions(toolDetail?.discoveredActions) : [];
   }, [isMcp, toolDetail?.discoveredActions]);
 
   const handleSelectTool = (id: string) => {
@@ -301,7 +294,10 @@ function ToolDetailPanel({
                           )}
                         </Text>
                         {action.description && (
-                          <Text size="small" className="text-ui-fg-subtle">
+                          <Text
+                            size="small"
+                            className="text-ui-fg-subtle wrap-anywhere"
+                          >
                             {action.description}
                           </Text>
                         )}
