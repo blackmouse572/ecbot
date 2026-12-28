@@ -3103,6 +3103,7 @@
       "keepsCopy": "Agent vẫn dùng bản cập nhật {{day}}.",
       "openIn": "Mở trong {{app}}",
       "learnedRows_other": "Agent đã học {{rows}} dòng ở {{tabs}} thành {{sections}} phần.",
+      "learnedViewRows_other": "Agent đã học {{rows}} dòng thành {{sections}} phần.",
       "learnedWords_other": "Agent đã học {{words}} chữ thành {{sections}} phần.",
       "source": "Nguồn",
       "autoUpdate": "Tự cập nhật",

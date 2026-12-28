@@ -139,3 +139,14 @@ async def test_live_public_airtable_view():
     content = await read_link("https://airtable.com/shrBMFY4CSpSRGmAs")
     assert content.provider == "airtable"
     assert content.parts
+
+
+def test_a_filtered_view_keeps_only_its_own_rows():
+    table = _table(rows=3)
+    view = table["views"][0]
+    view["rowOrder"] = [{"rowId": "rec0", "visibility": True}, {"rowId": "rec1", "visibility": False}]
+    _name, lines = airtable.table_lines(table, view_id=VIEW)
+    assert [line.split(" | ")[0] for line in lines] == ["Tên: Áo 0"]
+
+    view["rowOrder"] = []
+    assert airtable.table_lines(table, view_id=VIEW)[1] == []

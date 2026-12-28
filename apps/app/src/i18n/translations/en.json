@@ -3099,6 +3099,8 @@
       "openIn": "Open in {{app}}",
       "learnedRows_one": "The agent learned {{rows}} row in {{tabs}} as {{sections}} sections.",
       "learnedRows_other": "The agent learned {{rows}} rows in {{tabs}} as {{sections}} sections.",
+      "learnedViewRows_one": "The agent learned {{rows}} row as {{sections}} sections.",
+      "learnedViewRows_other": "The agent learned {{rows}} rows as {{sections}} sections.",
       "learnedWords_one": "The agent learned {{words}} word as {{sections}} sections.",
       "learnedWords_other": "The agent learned {{words}} words as {{sections}} sections.",
       "source": "Source",

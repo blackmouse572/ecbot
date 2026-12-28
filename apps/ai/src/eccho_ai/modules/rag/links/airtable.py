@@ -102,9 +102,13 @@ def table_lines(table: dict, *, view_id: str) -> tuple[str, list[str]]:
         if entry.get("visibility", True) and entry.get("columnId") in columns
     ]
     rows = {row["id"]: row for row in table.get("rows", [])}
-    row_ids = [
-        entry["rowId"] for entry in view.get("rowOrder") or [] if entry.get("visibility", True)
-    ] or list(rows)
+    # The view's own rows, even when its filter leaves none; every row only
+    # when Airtable sends no order for the view at all.
+    row_ids = (
+        [entry["rowId"] for entry in view["rowOrder"] if entry.get("visibility", True)]
+        if isinstance(view.get("rowOrder"), list)
+        else list(rows)
+    )
     if len(row_ids) > LINK_MAX_ROWS:
         raise LinkTooManyRowsError(len(row_ids))
     lines = []
