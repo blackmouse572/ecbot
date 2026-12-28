@@ -12,6 +12,7 @@ import {
     RAG_INGEST_URL_HTTP_TIMEOUT_MS,
     KNOWLEDGE_URL_MAX_PAGES,
     ENUM_KNOWLEDGE_FAILURE_KIND,
+    KNOWLEDGE_LINK_STORAGE_FULL_ERROR,
 } from '@app/modules/knowledge-base/constants/knowledge-ingest.constant';
 import { ENUM_KNOWLEDGE_BASE_ITEM_TYPE } from '@app/modules/knowledge-base/enums/knowledge-base-item-type.enum';
 import { ENUM_KNOWLEDGE_BASE_ITEM_STATUS } from '@app/modules/knowledge-base/enums/knowledge-base-item-status.enum';
@@ -432,9 +433,213 @@ describe('KnowledgeIngestTaskService', () => {
                     pagesCrawled: 0,
                     link,
                     contentHash: 'h1',
+                    linkCheckedAt: expect.any(String),
                 }),
             })
         );
+    });
+
+    describe('shared link updates', () => {
+        const link = {
+            provider: 'google_sheets',
+            title: 'Bảng giá',
+            parts: [{ name: 'Bánh kem', rows: 120 }],
+            rows: 120,
+            words: 2400,
+        };
+        const linkItem = (metadata: Record<string, any> = {}) => ({
+            id: 'item-1',
+            type: ENUM_KNOWLEDGE_BASE_ITEM_TYPE.URL,
+            status: ENUM_KNOWLEDGE_BASE_ITEM_STATUS.COMPLETED,
+            content: 'https://docs.google.com/spreadsheets/d/abc/edit',
+            title: 'Bảng giá',
+            metadata: { link, contentHash: 'h1', chunkCount: 4, ...metadata },
+            knowledgeBase: { id: 'kb-1', workspace: { id: 'ws-1' } },
+        });
+        const update = (retryCount = 0) =>
+            service.handle(
+                {
+                    jobName: ENUM_RAG_INGEST_PROCESS.UPDATE_LINK,
+                    knowledgeItemId: 'item-1',
+                } as any,
+                retryCount
+            );
+        const notShared = {
+            response: {
+                status: 400,
+                data: { detail: 'This file is not shared publicly.' },
+            },
+        };
+
+        it('sends the last hash and only stamps the check when the file is unchanged', async () => {
+            findOneById.mockResolvedValue(linkItem({ linkFailures: 1 }));
+            httpPost.mockReturnValue(
+                of({
+                    data: {
+                        data: { unchanged: true, link, content_hash: 'h1' },
+                    },
+                })
+            );
+
+            await update();
+
+            expect(httpPost.mock.calls[0][1]).toEqual(
+                expect.objectContaining({ previous_hash: 'h1' })
+            );
+            expect(updateStatus).toHaveBeenCalledTimes(1);
+            const [, payload] = updateStatus.mock.calls[0];
+            expect(payload.status).toBe(
+                ENUM_KNOWLEDGE_BASE_ITEM_STATUS.COMPLETED
+            );
+            expect(payload.metadata).toEqual(
+                expect.objectContaining({
+                    chunkCount: 4,
+                    contentHash: 'h1',
+                    linkCheckedAt: expect.any(String),
+                })
+            );
+            expect(payload.metadata.linkFailures).toBeUndefined();
+        });
+
+        it('replaces the copy when the file changed, and never shows it as processing', async () => {
+            findOneById.mockResolvedValue(linkItem());
+            httpPost.mockReturnValue(
+                of({
+                    data: {
+                        data: {
+                            chunk_count: 6,
+                            pages_crawled: 0,
+                            link: { ...link, rows: 130 },
+                            content_hash: 'h2',
+                        },
+                    },
+                })
+            );
+
+            await update();
+
+            expect(updateStatus).toHaveBeenCalledTimes(1);
+            expect(updateStatus).toHaveBeenCalledWith(
+                'item-1',
+                expect.objectContaining({
+                    status: ENUM_KNOWLEDGE_BASE_ITEM_STATUS.COMPLETED,
+                    metadata: expect.objectContaining({
+                        chunkCount: 6,
+                        contentHash: 'h2',
+                        link: expect.objectContaining({ rows: 130 }),
+                    }),
+                })
+            );
+        });
+
+        it('keeps the last good copy, records why and tells the owner once', async () => {
+            findOneById.mockResolvedValue(linkItem());
+            httpPost.mockReturnValue(throwError(() => notShared));
+
+            await update();
+
+            const [, payload] = updateStatus.mock.calls[0];
+            expect(payload.status).toBe(
+                ENUM_KNOWLEDGE_BASE_ITEM_STATUS.COMPLETED
+            );
+            expect(payload.metadata).toEqual(
+                expect.objectContaining({
+                    contentHash: 'h1',
+                    linkFailures: 1,
+                    linkError: 'This file is not shared publicly.',
+                })
+            );
+            expect(payload.metadata.linkPaused).toBeUndefined();
+            expect(notifyFailed).toHaveBeenCalledWith(
+                'item-1',
+                ENUM_KNOWLEDGE_FAILURE_KIND.LINK_UPDATE
+            );
+        });
+
+        it('pauses weekly updates after the third failure in a row, without a second notification', async () => {
+            findOneById.mockResolvedValue(
+                linkItem({ linkFailures: 2, linkError: 'old' })
+            );
+            httpPost.mockReturnValue(throwError(() => notShared));
+
+            await update();
+
+            expect(updateStatus.mock.calls[0][1].metadata).toEqual(
+                expect.objectContaining({ linkFailures: 3, linkPaused: true })
+            );
+            expect(notifyFailed).not.toHaveBeenCalled();
+        });
+
+        it('keeps the copy the agent has when storage is already full', async () => {
+            findOneById.mockResolvedValue(linkItem());
+            isOverLimit.mockResolvedValue(true);
+
+            await update();
+
+            expect(httpPost).not.toHaveBeenCalled();
+            expect(httpDelete).not.toHaveBeenCalled();
+            const [, payload] = updateStatus.mock.calls[0];
+            expect(payload.status).toBe(
+                ENUM_KNOWLEDGE_BASE_ITEM_STATUS.COMPLETED
+            );
+            expect(payload.metadata).toEqual(
+                expect.objectContaining({
+                    contentHash: 'h1',
+                    linkFailures: 1,
+                    linkError: KNOWLEDGE_LINK_STORAGE_FULL_ERROR,
+                })
+            );
+        });
+
+        it('keeps a new copy that went over storage, and says so', async () => {
+            findOneById.mockResolvedValue(linkItem());
+            isOverLimit
+                .mockResolvedValueOnce(false)
+                .mockResolvedValueOnce(true);
+            httpPost.mockReturnValue(
+                of({
+                    data: {
+                        data: { chunk_count: 9, link, content_hash: 'h2' },
+                    },
+                })
+            );
+
+            await update();
+
+            expect(httpDelete).not.toHaveBeenCalled();
+            const last = updateStatus.mock.calls.at(-1)[1];
+            expect(last.status).toBe(ENUM_KNOWLEDGE_BASE_ITEM_STATUS.COMPLETED);
+            expect(last.metadata).toEqual(
+                expect.objectContaining({
+                    contentHash: 'h2',
+                    linkError: KNOWLEDGE_LINK_STORAGE_FULL_ERROR,
+                })
+            );
+        });
+
+        it('retries a passing outage before counting it', async () => {
+            findOneById.mockResolvedValue(linkItem());
+            httpPost.mockReturnValue(
+                throwError(() => ({ response: { status: 503 } }))
+            );
+
+            await expect(update(0)).rejects.toEqual({
+                response: { status: 503 },
+            });
+            expect(updateStatus).not.toHaveBeenCalled();
+        });
+
+        it('leaves an item alone that is not a ready shared link', async () => {
+            findOneById.mockResolvedValue({
+                ...linkItem(),
+                status: ENUM_KNOWLEDGE_BASE_ITEM_STATUS.PROCESSING,
+            });
+
+            await update();
+
+            expect(httpPost).not.toHaveBeenCalled();
+            expect(updateStatus).not.toHaveBeenCalled();
+        });
     });
 
     it('ingests files from private S3 storage with multipart request options', async () => {

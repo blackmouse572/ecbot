@@ -51,6 +51,18 @@ describe('KnowledgeIngestService', () => {
         );
     });
 
+    it('queues a shared file update without touching its pending ingest', async () => {
+        await service.enqueueLinkUpdate('item-1', 'kb-link-update-item-1-day');
+
+        expect(listTasks).not.toHaveBeenCalled();
+        expect(enqueue).toHaveBeenCalledWith(
+            RAG_INGEST_QUEUE,
+            ENUM_RAG_INGEST_PROCESS.UPDATE_LINK,
+            { knowledgeItemId: 'item-1' },
+            { taskName: 'kb-link-update-item-1-day' }
+        );
+    });
+
     it('uses a new UUID task name across producer calls', async () => {
         await service.enqueue('item-1');
         await service.enqueue('item-1');

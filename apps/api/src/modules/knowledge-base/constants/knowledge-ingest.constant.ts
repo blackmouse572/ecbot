@@ -7,6 +7,8 @@ export enum ENUM_RAG_INGEST_PROCESS {
     INGEST = 'ingest',
     REINDEX_LINKS = 'reindex-links',
     DELETE = 'delete',
+    /** Read a shared file (Google Sheets, Docs...) again, keeping the last good copy. */
+    UPDATE_LINK = 'update-link',
 }
 
 /** Cloud Tasks delivery attempts before the item is marked FAILED. */
@@ -26,7 +28,17 @@ export const RAG_INGEST_MEDIA_HTTP_TIMEOUT_MS = 300 * 1000;
 export enum ENUM_KNOWLEDGE_FAILURE_KIND {
     INGEST = 'ingest',
     LINK_SYNC = 'link_sync',
+    LINK_UPDATE = 'link_update',
 }
+
+/** A shared file is read again once this many days have passed. */
+export const KNOWLEDGE_LINK_UPDATE_DAYS = 7;
+
+/** Failed updates in a row after which a shared file's weekly update stops. */
+export const KNOWLEDGE_LINK_MAX_FAILURES = 3;
+
+/** Shared files queued for their weekly update by one scheduler run. */
+export const KNOWLEDGE_LINK_UPDATE_BATCH = 500;
 
 /**
  * Stored on an item whose ingest the usage meter refused (#250). apps/app
@@ -41,6 +53,13 @@ export const RAG_INGEST_NO_TOKENS_ERROR =
  */
 export const RAG_INGEST_STORAGE_FULL_ERROR =
     "This website has more text than your plan's knowledge storage has room for. Delete some knowledge or upgrade your plan, then process it again.";
+
+/**
+ * Stored on a shared file whose update the plan's knowledge storage has no
+ * room for; the agent keeps the copy it has. apps/app matches this string.
+ */
+export const KNOWLEDGE_LINK_STORAGE_FULL_ERROR =
+    "This file has more text than your plan's knowledge storage has room for. Delete some knowledge or upgrade your plan, then update it again.";
 
 /**
  * Pages one website item may read: the owner picks up to this many, and

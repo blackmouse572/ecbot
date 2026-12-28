@@ -8,7 +8,8 @@ from eccho_ai.llm.usage import TokenUsage
 
 
 class RAGIngestResponse(BaseModel):
-    document_id: UUID
+    # None when an update found the shared file unchanged and kept the copy.
+    document_id: UUID | None = None
     filename: str
     stored_path: str
     mime_type: str | None = None
@@ -30,6 +31,9 @@ class RAGIngestResponse(BaseModel):
     # and a hash of the text, so an update can skip an unchanged file.
     link: dict | None = None
     content_hash: str | None = None
+    # An update of a shared link whose text matched `previous_hash`: nothing
+    # was replaced or embedded.
+    unchanged: bool = False
 
 
 class RAGDocumentResponse(BaseModel):
@@ -68,6 +72,8 @@ class RAGUrlIngestRequest(BaseModel):
     parsers: list[str] = Field(default_factory=lambda: ["pdf"])
     # 1 reads only this page; more follows same-site links up to that many.
     max_pages: int = Field(default=1, ge=1, le=50)
+    # A shared link's last content hash: an unchanged file is left as it is.
+    previous_hash: str | None = None
 
 
 class RAGTextIngestRequest(BaseModel):

@@ -2,6 +2,7 @@
     "list": "List of knowledge items retrieved successfully.",
     "get": "Knowledge item retrieved successfully.",
     "linkCheck": "Link checked.",
+    "updateLink": "Shared file queued for an update.",
     "create": "Knowledge item created successfully.",
     "update": "Knowledge item updated successfully.",
     "delete": "Knowledge item deleted successfully.",
@@ -27,7 +28,8 @@
         "uploadNotFound": "No uploaded file was found for this fileKey. Upload the file to the upload URL first, or ask for a new one.",
         "fileDownloadFailed": "The file at this URL could not be downloaded. Use a public http or https link to the file itself.",
         "uploadFailed": "The file could not be saved. Please try again.",
-        "contentRequired": "A text or web page item needs its content: the text itself, or the page URL."
+        "contentRequired": "A text or web page item needs its content: the text itself, or the page URL.",
+        "notSharedFile": "Only a shared file that was read can be updated. Process it first."
     },
     "notification": {
         "ingestFailed": {
@@ -37,6 +39,10 @@
         "linkSyncFailed": {
             "title": "Knowledge item not available to chatbots",
             "message": "\"{title}\" could not be connected to your chatbots, so they will not find it. Remove it from the chatbot and add it again."
+        },
+        "linkUpdateFailed": {
+            "title": "Shared file not updated",
+            "message": "\"{title}\" could not be read again, so your agents keep using the last copy. Open it to see why, then try again."
         },
         "actionText": "Open item"
     }

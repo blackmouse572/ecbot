@@ -252,6 +252,28 @@ class PgVectorStore:
             # asyncpg returns e.g. "DELETE 1"
             return int(result.split()[-1]) if result else 0
 
+    async def document_ids_for_item(self, knowledge_item_id: str) -> list[UUID]:
+        """Ids of the documents an item has now, so an update can drop exactly these."""
+        pool = await get_pool()
+        async with pool.acquire() as conn:
+            rows = await conn.fetch(
+                "SELECT id FROM rag.rag_documents WHERE metadata->>'knowledge_item_id' = $1",
+                knowledge_item_id,
+            )
+        return [row["id"] for row in rows]
+
+    async def delete_documents(self, document_ids: list[UUID]) -> int:
+        """Delete these documents (chunks cascade). Returns the rows deleted."""
+        if not document_ids:
+            return 0
+        pool = await get_pool()
+        async with pool.acquire() as conn:
+            result = await conn.execute(
+                "DELETE FROM rag.rag_documents WHERE id = ANY($1::uuid[])",
+                document_ids,
+            )
+            return int(result.split()[-1]) if result else 0
+
     async def update_chatbot_links(self, knowledge_item_id: str, chatbot_ids: list[str]) -> int:
         pool = await get_pool()
         async with pool.acquire() as conn:

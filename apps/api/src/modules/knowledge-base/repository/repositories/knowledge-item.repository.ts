@@ -30,6 +30,35 @@ export class KnowledgeItemRepository extends DatabaseRepository<KnowledgeItemEnt
         });
     }
 
+    /**
+     * Ready shared-file items last read before `checkedBefore`, oldest first,
+     * leaving out those whose weekly update stopped after failing.
+     */
+    async findLinkIdsDueForUpdate(
+        checkedBefore: Date,
+        limit: number
+    ): Promise<string[]> {
+        const items = await this.em.find(
+            KnowledgeItemEntity,
+            {
+                type: ENUM_KNOWLEDGE_BASE_ITEM_TYPE.URL,
+                status: ENUM_KNOWLEDGE_BASE_ITEM_STATUS.COMPLETED,
+                deletedAt: null,
+                metadata: {
+                    link: { $ne: null },
+                    linkPaused: null,
+                    linkCheckedAt: { $lt: checkedBefore.toISOString() },
+                },
+            },
+            {
+                fields: ['id'],
+                orderBy: { processedAt: 'ASC' },
+                limit,
+            }
+        );
+        return items.map(item => item.id);
+    }
+
     async findByKnowledgeBase(kbId: string) {
         return this.find(
             { knowledgeBase: kbId, deletedAt: null },

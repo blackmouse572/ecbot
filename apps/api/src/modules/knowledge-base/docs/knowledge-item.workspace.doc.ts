@@ -255,3 +255,25 @@ export function KnowledgeItemWorkspaceLinkCheckDoc(): MethodDecorator {
         )
     );
 }
+
+export function KnowledgeItemWorkspaceUpdateLinkDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary:
+                'read a shared file (Google Sheets, Docs, Slides) again now; also restarts its weekly update',
+        }),
+        DocRequest({
+            params: [
+                ...WorkspaceDocParamsId,
+                ...KnowledgeBaseDocParamsKnowledgeBaseId,
+                ...KnowledgeBaseDocParamsItemId,
+            ],
+        }),
+        DocAuth({
+            xApiKey: true,
+            jwtAccessToken: true,
+        }),
+        DocGuard({ policy: true }),
+        DocResponse<void>('knowledgeItem.updateLink')
+    );
+}
