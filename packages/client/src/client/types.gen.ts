@@ -6347,7 +6347,7 @@ export type KnowledgeItemLinkCheckResponseDto = {
      */
     found: boolean;
     /**
-     * google_sheets, google_docs, google_slides or notion
+     * google_sheets, google_docs, google_slides, notion or airtable
      */
     provider?: string;
     /**
