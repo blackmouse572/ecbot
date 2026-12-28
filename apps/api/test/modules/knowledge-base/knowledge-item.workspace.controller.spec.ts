@@ -1,4 +1,10 @@
 import { UnprocessableEntityException } from '@nestjs/common';
+import ms from 'ms';
+import {
+    REQUEST_CUSTOM_TIMEOUT_META_KEY,
+    REQUEST_CUSTOM_TIMEOUT_VALUE_META_KEY,
+} from '@app/common/request/constants/request.constant';
+import { KNOWLEDGE_LINK_CHECK_HTTP_TIMEOUT_MS } from '@app/modules/knowledge-base/constants/knowledge-ingest.constant';
 import { POLICY_ROLE_META_KEY } from '@app/modules/policy/constants/policy.constant';
 import { KnowledgeItemWorkspaceController } from '@app/modules/knowledge-base/controllers/knowledge-item.workspace.controller';
 import { ENUM_KNOWLEDGE_BASE_ITEM_TYPE } from '@app/modules/knowledge-base/enums/knowledge-base-item-type.enum';
@@ -488,5 +494,20 @@ describe('KnowledgeItemWorkspaceController.updateLink', () => {
             response: { message: 'knowledgeItem.error.notSharedFile' },
         });
         expect(request).not.toHaveBeenCalled();
+    });
+});
+
+describe('KnowledgeItemWorkspaceController.linkCheck timeout', () => {
+    it('outlives the call to the AI service', () => {
+        const handler = KnowledgeItemWorkspaceController.prototype.linkCheck;
+
+        expect(
+            Reflect.getMetadata(REQUEST_CUSTOM_TIMEOUT_META_KEY, handler)
+        ).toBe(true);
+        const route = Reflect.getMetadata(
+            REQUEST_CUSTOM_TIMEOUT_VALUE_META_KEY,
+            handler
+        ) as ms.StringValue;
+        expect(ms(route)).toBeGreaterThan(KNOWLEDGE_LINK_CHECK_HTTP_TIMEOUT_MS);
     });
 });
