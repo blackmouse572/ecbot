@@ -88,4 +88,28 @@ describe("KnowledgeUrlPreview, shared file", () => {
       ),
     ).toBeInTheDocument();
   });
+
+  it("counts an Airtable view in rows", () => {
+    render(
+      <KnowledgeUrlPreview
+        item={urlItem({
+          content: "https://airtable.com/appLumiShop000001/shrLumiMenu000001",
+          metadata: {
+            chunkCount: 3,
+            link: {
+              provider: "airtable",
+              title: "Sản phẩm",
+              parts: [{ name: "Sản phẩm", rows: 40 }],
+              rows: 40,
+              words: 900,
+            },
+          },
+        })}
+      />,
+    );
+
+    expect(
+      screen.getByText("The agent learned 40 rows as 3 sections."),
+    ).toBeInTheDocument();
+  });
 });

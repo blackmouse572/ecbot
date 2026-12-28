@@ -21,7 +21,8 @@ export class KnowledgeItemLinkCheckResponseDto {
     found: boolean;
 
     @ApiPropertyOptional({
-        description: 'google_sheets, google_docs, google_slides or notion',
+        description:
+            'google_sheets, google_docs, google_slides, notion or airtable',
         example: 'google_sheets',
     })
     @Expose()

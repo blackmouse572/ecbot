@@ -53,21 +53,27 @@ export const KnowledgeUrlPreview: FC<KnowledgeUrlPreviewProps> = ({ item }) => {
       )}
       <Text size="small" className="text-ui-fg-subtle">
         {item.status === "COMPLETED" && link
-          ? link.provider === "google_sheets"
-            ? t("knowledge_item.link.learnedRows", {
+          ? link.provider === "airtable"
+            ? t("knowledge_item.link.learnedViewRows", {
                 count: link.rows,
                 rows: number(link.rows),
-                tabs: t("knowledge_item.link.tabs", {
-                  count: link.parts.length,
-                  value: number(link.parts.length),
-                }),
                 sections,
               })
-            : t("knowledge_item.link.learnedWords", {
-                count: link.words,
-                words: number(link.words),
-                sections,
-              })
+            : link.provider === "google_sheets"
+              ? t("knowledge_item.link.learnedRows", {
+                  count: link.rows,
+                  rows: number(link.rows),
+                  tabs: t("knowledge_item.link.tabs", {
+                    count: link.parts.length,
+                    value: number(link.parts.length),
+                  }),
+                  sections,
+                })
+              : t("knowledge_item.link.learnedWords", {
+                  count: link.words,
+                  words: number(link.words),
+                  sections,
+                })
           : item.status === "COMPLETED"
             ? t("knowledge_item.url_learned", {
                 count: Number(metadata?.pagesCrawled ?? 1),

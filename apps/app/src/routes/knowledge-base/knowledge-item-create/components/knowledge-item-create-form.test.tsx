@@ -555,6 +555,28 @@ describe("KnowledgeItemCreateForm", () => {
       ).toHaveTextContent("Turn on Publish for this page.");
     });
 
+    it("asks for link sharing on an Airtable view that isn't shared", async () => {
+      api.linkCheck = {
+        found: true,
+        provider: "airtable",
+        error: "not_shared",
+      };
+      const { container } = renderUrlForm();
+
+      paste(
+        container,
+        "https://airtable.com/appLumiShop000001/shrLumiMenu000001",
+      );
+
+      expect(
+        await screen.findByTestId(
+          "link-source-alert-error",
+          {},
+          { timeout: 2000 },
+        ),
+      ).toHaveTextContent("Turn on link sharing for this view.");
+    });
+
     it("names the item after the latest file until the owner types a title", async () => {
       api.linkCheck = {
         found: true,

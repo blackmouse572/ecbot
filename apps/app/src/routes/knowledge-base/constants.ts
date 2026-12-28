@@ -166,7 +166,7 @@ export const KB_MAX_FILES = 50;
 
 /** Most pages one website item may read; matches the API's limit. */
 export const KB_URL_MAX_PAGES = 50;
-/** Shared links the API reads directly (Google files by export, Notion pages). */
+/** Shared links the API reads directly (Google files by export, Notion pages, Airtable views). */
 export const KB_LINK_PROVIDERS = {
   google_sheets: {
     name: "Google Sheets",
@@ -183,6 +183,10 @@ export const KB_LINK_PROVIDERS = {
   notion: {
     name: "Notion",
     logo: "/images/knowledge/notion.svg",
+  },
+  airtable: {
+    name: "Airtable",
+    logo: "/images/knowledge/airtable.svg",
   },
 } as const;
 export type KbLinkProvider = keyof typeof KB_LINK_PROVIDERS;
