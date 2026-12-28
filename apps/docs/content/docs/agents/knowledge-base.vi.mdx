@@ -4,42 +4,57 @@ description: Thêm tệp, trang web và ghi chú vào cơ sở kiến thức đ�
 faq:
   - q: Tôi tải lên được những loại tệp nào?
     a: Mục Tệp nhận PDF, Word (DOCX), văn bản thường (TXT), HTML, Markdown và ảnh JPG, PNG, WEBP, tối đa 5 MB mỗi tệp và 50 tệp mỗi lần. Với trang web, bạn thêm đường dẫn công khai của trang. Với thông tin ngắn, bạn thêm một mục dạng văn bản.
-  - q: Vì sao mục của tôi vẫn ở trạng thái Bản nháp?
-    a: Một mục chỉ được dùng sau khi đã xử lý. Mở menu của mục đó, chọn Xử lý, rồi chờ đến khi trạng thái chuyển sang Hoàn thành.
+  - q: Vì sao mục của tôi vẫn ở trạng thái Chưa học?
+    a: Agent chỉ dùng những mục đã học. Mở menu (...) của mục đó, chọn Xử lý, rồi chờ đến khi trạng thái chuyển sang Đã học.
   - q: Khách có thấy tên tệp của tôi không?
-    a: Không. Khách chỉ nhận được câu trả lời. Nguồn tham chiếu chỉ hiện trong khung chat thử của bạn để bạn kiểm tra câu trả lời lấy từ đâu.
+    a: Chỉ với những tệp bạn cho agent gửi. Còn lại khách chỉ nhận câu trả lời, nguồn tham chiếu chỉ hiện trong khung chat thử để bạn kiểm tra câu trả lời lấy từ đâu.
 ---
 
-Cơ sở kiến thức là nơi bạn đặt các tài liệu mà agent dùng để trả lời: bảng giá, thông tin sản phẩm, chính sách đổi trả và câu hỏi thường gặp. Mỗi mục được xử lý một lần rồi liên kết với agent. Agent tìm đúng phần liên quan trong tài liệu, nên trả lời theo thông tin của shop thay vì đoán.
+Cơ sở kiến thức là nơi bạn để những gì agent dùng để trả lời: bảng giá, thông tin sản phẩm, chính sách đổi trả, câu hỏi thường gặp. Agent học mỗi mục một lần, và bạn gắn mục cho một hoặc nhiều agent. Với mỗi câu hỏi, agent tìm đúng phần liên quan trong tài liệu của bạn, nên trả lời theo thông tin của shop thay vì đoán.
 
-## Thêm một mục
+## Trang Cơ sở kiến thức
 
-Mở **Cơ sở kiến thức** trong nhóm **Trợ lý AI** ở thanh bên.
+Mở **Cơ sở kiến thức** dưới **Agent** ở thanh bên.
 
 <Screenshot
   name="knowledge-base"
-  alt="Danh sách cơ sở kiến thức với các mục đã xử lý và bản nháp"
+  alt="Trang cơ sở kiến thức: số mục agent đã học, các ô Thêm kiến thức và danh sách mục"
 >
-  <Mark id="create">**Tạo mới** để thêm một mục.</Mark>
-  <Mark id="status">
-    **Trạng thái** cho biết mục đã sẵn sàng chưa. Chỉ những mục **Hoàn thành**
-    mới được dùng.
+  <Mark id="learned">
+    Số mục agent đã học. Mục nào không học được sẽ hiện ở phần **Cần bạn xử
+    lý**.
   </Mark>
-  <Mark id="draft">
-    Mục ở trạng thái **Bản nháp** chưa được dùng. Mở menu (**...**) của mục và
-    chọn **Xử lý**.
+  <Mark id="add">
+    **Thêm kiến thức**: chọn **Tệp**, **Trang web** hoặc **Văn bản** để thêm
+    mục.
+  </Mark>
+  <Mark id="status">**Trạng thái** cho biết agent đã học mục đó chưa.</Mark>
+  <Mark id="inuse">
+    **Đang dùng** cho biết bao nhiêu agent dùng mục này. **Chưa dùng** nghĩa là
+    chưa gắn cho agent nào.
   </Mark>
 </Screenshot>
 
-Chọn loại mục cần thêm:
+| Trạng thái         | Ý nghĩa                                                              |
+| ------------------ | -------------------------------------------------------------------- |
+| **Chưa học**       | Đã lưu nhưng agent chưa học. Chọn **Xử lý** trong menu của mục.      |
+| **Chờ học**        | Đang xếp hàng, sẽ tự bắt đầu.                                        |
+| **Đang học**       | Đang được đọc và lập chỉ mục.                                        |
+| **Đã học**         | Sẵn sàng cho mọi agent được gắn mục này.                             |
+| **Không học được** | Không đọc được tệp hoặc trang. Kiểm tra lại, rồi chọn **Xử lý lại**. |
+
+Tick nhiều mục để **Xử lý**, **Thêm nhãn** hoặc **Xóa** cùng lúc. Dùng **Thêm bộ lọc** và nhãn để sắp xếp khi cơ sở kiến thức nhiều mục.
+
+## Thêm mục
+
+Chọn một ô dưới **Thêm kiến thức**. Biểu mẫu mở sẵn loại bạn chọn, và bạn có thể đổi loại ở trên cùng.
 
 <Screenshot
   name="knowledge-base-create"
-  alt="Biểu mẫu tạo mục với loại Tệp đang được chọn"
+  alt="Biểu mẫu thêm mục với loại Tệp đang được chọn"
 >
   <Mark id="type">
-    Chọn loại mục: **Tệp**, **URL** hoặc **Văn bản**. Ở đây **Tệp** đang được
-    chọn.
+    Chọn loại: **Tệp**, **URL** hoặc **Văn bản**. Ở đây đang chọn **Tệp**.
   </Mark>
   <Mark id="formats">
     **Tệp** nhận tài liệu và ảnh JPG, PNG, WEBP, tối đa 5 MB mỗi tệp và 50 tệp
@@ -47,38 +62,35 @@ Chọn loại mục cần thêm:
   </Mark>
 </Screenshot>
 
-| Loại        | Dùng để                                                                                      | Giới hạn                                                                               |
-| ----------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| **Tệp**     | Tài liệu và ảnh: bảng giá, chính sách, menu, ảnh sản phẩm. Agent đọc, và gửi được cho khách. | PDF, DOCX, TXT, HTML, MD hoặc ảnh JPG, PNG, WEBP; tối đa 5 MB mỗi tệp, 50 tệp mỗi lần. |
-| **URL**     | Một trang web công khai agent đọc, cùng các trang liên kết trên cùng website.                | Tối đa 50 trang mỗi mục. Trang phải mở được mà không cần đăng nhập.                    |
-| **Văn bản** | Ghi chú ngắn bạn tự gõ.                                                                      | Chỉ văn bản.                                                                           |
+| Loại        | Dùng cho                                                                           | Giới hạn                                                                                              |
+| ----------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Tệp**     | Bảng giá, chính sách, menu, ảnh sản phẩm. Agent đọc, và gửi cho khách nếu bạn bật. | PDF, DOCX, TXT, MD, HTML hoặc ảnh JPG, PNG, WEBP; tối đa 5 MB mỗi tệp, 50 tệp mỗi lần.                |
+| **URL**     | Một trang web công khai, và nếu muốn, các trang được liên kết trên cùng website.   | **Số trang cần đọc**: 1 chỉ đọc trang đó, tối đa 50 trang. Trang phải mở được mà không cần đăng nhập. |
+| **Văn bản** | Ghi chú bạn tự viết, như phí ship hay giờ mở cửa.                                  | Văn bản, định dạng bằng markdown.                                                                     |
 
-Mỗi tệp tải lên thành một mục riêng, lấy tên theo tên tệp. Bật **Gửi cho khách** để agent gửi tệp thành một tin nhắn riêng khi khách hỏi: menu, bảng giá, ảnh sản phẩm. Công tắc tự bật khi bạn chỉ chọn ảnh và tự tắt khi có tài liệu, bạn đổi được ngay lúc thêm hoặc sau này trên trang của mục. Dù bật hay tắt, agent vẫn đọc tệp. Kênh nào không nhận được loại tệp đó thì khách nhận đường link. Ảnh được đọc bằng AI vision: khoảng 2.000 token mỗi ảnh. Phần này tính vào quota AI của gói, xem trang [Usage](/docs/agents/usage).
+**Tệp.** Mỗi tệp thành một mục riêng, lấy tên theo tên tệp, nên hãy đặt tên tệp rõ ràng. Bật **Gửi cho khách** để agent gửi tệp khi khách hỏi: menu, bảng giá, ảnh sản phẩm. Công tắc tự bật khi bạn chỉ chọn ảnh và tự tắt khi chọn tài liệu, sau này bạn đổi được ở trang của mục. Dù bật hay tắt, agent vẫn đọc tệp. Kênh nào không nhận được tệp thì khách nhận đường link. Ảnh được AI đọc, khoảng 2.000 token mỗi ảnh, tính vào gói của bạn, xem [Mức sử dụng](/docs/agents/usage).
 
-Đường dẫn URL phải truy cập công khai được; agent không đọc được trang cần đăng nhập hoặc trang nằm trên máy tính của bạn. Dùng **Thư mục** và **Thẻ** để sắp xếp khi cơ sở kiến thức lớn dần.
+**Trang web.** Mỗi trang đọc được tính vào gói của bạn. Trang cần đăng nhập hoặc nằm trên máy tính của bạn thì không đọc được.
 
-| Trạng thái                    | Ý nghĩa                                                  |
-| ----------------------------- | -------------------------------------------------------- |
-| **Bản nháp**                  | Đã lưu nhưng chưa xử lý. Agent chưa dùng.                |
-| **Sẵn sàng** / **Đang xử lý** | Đang chờ hoặc đang được chia nhỏ và lập chỉ mục.         |
-| **Hoàn thành**                | Đã xử lý xong, agent đã liên kết có thể dùng.            |
-| **Thất bại**                  | Không đọc được. Kiểm tra lại tệp hoặc URL rồi xử lý lại. |
+Mục mới được học ngay sau khi thêm. Nếu không tự bắt đầu được, mục sẽ ở trạng thái **Chưa học**: chọn **Xử lý** trong menu của mục.
 
-## Liên kết mục với agent
+## Gắn mục cho agent
 
-Mở trang của agent. Ở phần **Năng lực**, thẻ **Cơ sở kiến thức** đang mở sẵn: chọn **Thêm**, đánh dấu các mục agent này được dùng, rồi xác nhận. Agent chỉ trả lời dựa trên những mục đã liên kết với nó.
+Agent chỉ trả lời từ những mục được gắn cho nó. Mở trang của agent, vào tab **Kiến thức** và chọn **Thêm** cạnh **Cơ sở kiến thức**. Tick những mục agent này cần dùng, rồi xác nhận.
 
 <Screenshot
   name="agent-knowledge-add"
-  alt="Khung Thêm mục kiến thức trên trang agent, với một mục đã được đánh dấu"
+  alt="Ngăn Thêm mục kiến thức ở tab Kiến thức của agent, với một mục đã được tick"
 >
   <Mark id="items">
-    Đánh dấu các mục cần liên kết. Tìm theo tiêu đề, hoặc lọc theo loại, trạng
-    thái hay thẻ.
+    Tick các mục muốn gắn. Tìm theo tiêu đề, hoặc lọc theo loại, trạng thái hay
+    nhãn. Mục agent đã dùng sẽ không hiện ở đây.
   </Mark>
-  <Mark id="save">**Thêm** liên kết các mục đã đánh dấu với agent này.</Mark>
+  <Mark id="save">**Thêm** gắn các mục đã tick cho agent này.</Mark>
 </Screenshot>
 
-## Cập nhật thường xuyên
+**Tạo mới** ở cuối ngăn giúp bạn thêm mục mà không rời trang agent.
 
-Khi giá hoặc chính sách thay đổi, hãy sửa mục đó và xử lý lại. Những thông tin ngắn hay thay đổi (giờ mở cửa, phí giao hàng) có thể đặt trong phần thông tin shop của agent, xem trang [Trình tạo agent](/docs/agents).
+## Cập nhật thông tin
+
+Khi giá hoặc chính sách thay đổi, sửa mục đó và chọn **Xử lý lại** để agent học bản mới. Những thông tin ngắn hay thay đổi (giờ mở cửa, phí giao hàng) có thể để trong thông tin doanh nghiệp của agent, xem [Cách trả lời](/docs/agents#how-it-replies).

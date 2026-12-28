@@ -33,24 +33,54 @@ This table is the reference for channel status. Other pages link here instead of
 | REST API                    | Your own app sends messages and gets replies                   | For developers             |
 | Shopee, TikTok Shop, WeChat | Customer messages on these apps                                | Roadmap, not available yet |
 
+## Your channels
+
+Open **Channels** in the sidebar. Each card is one connected account: its platform, its status and the agent that answers there.
+
+<Screenshot
+  name="channel-list"
+  alt="The Channels page with a card for each connected account and the agent that answers on it"
+>
+  <Mark id="connect">**Connect a channel** adds a new account.</Mark>
+  <Mark id="card">
+    A channel card: the account name, the platform, its status and the agent
+    answering there. Open the card for the channel's page.
+  </Mark>
+  <Mark id="agent">
+    No agent answers this channel yet. **Choose an agent** to pick one.
+  </Mark>
+</Screenshot>
+
+| Status       | Meaning                                                                                                                                 |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **Active**   | Connected and receiving messages.                                                                                                       |
+| **Inactive** | Not connected. Reconnect it to start receiving messages.                                                                                |
+| **Failing**  | Customers aren't getting replies. Reconnect if the page password or permissions changed. It clears by itself once a reply goes through. |
+| **Blocked**  | The platform blocked the channel. Delete it, or mark it resolved if you think it's a mistake.                                           |
+
+Use **Select** to act on several channels at once, and the ⋯ menu on a card to unlink or delete one.
+
 ## Connect a channel
 
-Open **Channels** in the sidebar and choose **Connect account**. Pick a platform:
+Choose **Connect a channel**. The steps across the top take you from picking a platform to choosing the agent that answers.
 
 <Screenshot
   name="channel-platforms"
   alt="The platform picker with Facebook, Instagram, Zalo, KakaoTalk, Telegram, WhatsApp, Threads, Website and API"
 >
-  <Mark id="facebook">Available platforms open a short connect step.</Mark>
-  <Mark id="roadmap">
-    Platforms marked **Roadmap** are coming later and cannot be connected yet.
+  <Mark id="steps">
+    **Select Platform**, **Connect**, **Connected**, then **Agent**.
   </Mark>
+  <Mark id="facebook">Each platform opens its own connect step.</Mark>
   <Mark id="website">
     **Website** gives you a chat widget to paste into your site.
   </Mark>
+  <Mark id="roadmap">
+    Platforms under **Roadmap** are coming later and can't be connected yet.
+  </Mark>
 </Screenshot>
 
-After connecting, open the agent's page and link the account so the agent answers its messages.
+In the last step, **Agent**, choose the agent that answers on this channel. You can change it later from the channel card or from the agent's page. Your plan sets how many channels you can connect; at the limit, remove a channel or upgrade your plan to add another.
 
 ## Website widget
 
@@ -87,7 +117,9 @@ KakaoTalk only allows **one reply, within 5 minutes** of each customer message, 
 
 ## Facebook Messenger, Zalo and WhatsApp
 
-Choose **Facebook**, **Zalo** or **WhatsApp** and sign in with the account that manages your Facebook Page, Zalo OA or WhatsApp Business number. Pick what to connect, then link it to your agent.
+Choose **Facebook**, **Zalo** or **WhatsApp** and sign in with the account that manages your Facebook Page, Zalo OA or WhatsApp Business number. Pick what to connect, then choose the agent that answers there.
+
+**Old messages (Facebook).** After you connect a Page, Ecbot asks whether to bring in its past conversations. Choose **Import old messages** and how many days back, or **Start fresh** for an empty inbox. The import runs in the background once the channel has an agent. The agent doesn't reply to old messages, but when a customer writes again it already knows the earlier conversation. Customers in old messages count toward your plan; if it runs out of room, the import stops and keeps the newest customers. You can also start an import later from the channel's page.
 
 A shop that sells on several channels can [connect Messenger, Zalo, Telegram and WhatsApp](/en/solutions/ecommerce-retail) to one agent and answer every message from one place.
 

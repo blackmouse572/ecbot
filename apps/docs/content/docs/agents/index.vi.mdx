@@ -1,79 +1,103 @@
 ---
-title: Trợ lý AI
-description: Trình tạo agent biến vài câu mô tả shop thành một agent chạy được, bằng cách hỏi từng câu về giọng điệu, thông tin shop và quy tắc.
+title: Agent
+description: Tạo agent bằng cách mô tả việc kinh doanh, rồi đổi cách trả lời, kiến thức và cài đặt ngay trên trang của agent, với khung chat thử luôn ở bên cạnh.
 faq:
-  - q: Sau khi tạo xong tôi có sửa câu trả lời được không?
-    a: Được. Mỗi câu trả lời trong trình tạo agent đều có nút sửa, và trang của agent cho phép bạn thay đổi hướng dẫn, kiến thức và công cụ sau này. Thay đổi áp dụng cho các tin nhắn mới.
+  - q: Sau khi tạo agent, tôi có sửa câu trả lời được không?
+    a: Được. Mở agent, vào tab Cách trả lời và chọn Chỉnh sửa bằng trình tạo. Mọi câu trả lời đều sửa được, và thay đổi áp dụng cho các tin nhắn mới.
   - q: Mức độ trang trọng dùng để làm gì?
-    a: Mục này quy định agent nói chuyện thân mật hay lịch sự, và cũng quyết định cách agent xưng hô với khách. Hãy chọn phong cách mà nhân viên shop vẫn dùng khi chat.
-  - q: Nếu agent không biết câu trả lời thì sao?
-    a: Agent làm theo câu trả lời của bạn cho câu hỏi về trường hợp không chắc chắn, ví dụ báo sẽ kiểm tra lại rồi chuyển cho bạn. Hãy bổ sung thông tin còn thiếu vào cơ sở kiến thức để lần sau agent trả lời được.
+    a: Nó quyết định agent nói chuyện thân mật hay lịch sự. Với tiếng Việt, nó còn quyết định cách agent xưng hô với khách. Hãy chọn kiểu mà nhân viên của bạn vẫn dùng khi chat.
+  - q: Khi không biết câu trả lời, agent làm gì?
+    a: Agent làm theo câu trả lời của bạn cho câu hỏi về trường hợp chưa chắc, ví dụ nói sẽ kiểm tra rồi chuyển cuộc trò chuyện cho bạn. Câu hỏi đó cũng hiện trong Bổ sung kiến thức để bạn thêm thông tin còn thiếu.
 ---
 
-Trình tạo agent dựng một agent từ vài câu mô tả về shop của bạn. Nó hỏi từng câu về shop, cách agent nói chuyện và khi nào cần chuyển cuộc trò chuyện cho bạn, đồng thời tự điền những câu trả lời nó hiểu được từ phần mô tả. Bên cạnh các câu hỏi có khung chat thử để bạn thử agent trước khi bật.
+Agent là trợ lý trả lời khách thay bạn. Bạn tạo agent bằng cách mô tả việc kinh doanh, rồi Ecbot hỏi phần còn lại, mỗi lần một câu. Mỗi agent có trang riêng để bạn xem agent làm việc thế nào, đổi cách trả lời và thử agent trong khung chat thử.
+
+## Tạo agent
+
+Mở **Agent** ở thanh bên và chọn **Tạo**. Mô tả việc kinh doanh trong một hai câu, hoặc chọn một mẫu như **Cửa hàng online** hay **Salon làm đẹp & spa**. Trình tạo tự điền những gì đọc được từ mô tả (loại hình, tên, giờ mở cửa, địa chỉ, giá) và hỏi phần còn lại ngay trong khung chat.
 
 <Screenshot
   name="builder-question"
-  alt="Một câu hỏi của trình tạo agent với câu trả lời được tự động điền và bộ đếm câu hỏi"
+  alt="Trình tạo đang hỏi tên doanh nghiệp, kèm bộ đếm câu hỏi"
 >
   <Mark id="answer">
-    Những câu trả lời được điền sẵn có nhãn **Tự động điền**. Hãy kiểm tra và
-    sửa nếu chưa đúng.
+    Câu trả lời của bạn. Bấm vào câu trả lời trước đó trong khung chat để sửa.
   </Mark>
-  <Mark id="progress">Bộ đếm cho biết còn bao nhiêu câu hỏi.</Mark>
-  <Mark id="next">
-    Nút **Sau** lưu câu trả lời và chuyển sang câu tiếp theo.
-  </Mark>
+  <Mark id="progress">Còn bao nhiêu câu hỏi.</Mark>
+  <Mark id="next">**Tiếp theo** lưu câu trả lời và sang câu kế.</Mark>
 </Screenshot>
 
-## Trình tạo agent hỏi gì
+Các câu hỏi chia thành nhóm:
 
-Trình tạo agent hỏi phần cơ bản trước:
+- **Về doanh nghiệp**: loại hình, tên doanh nghiệp, tên agent và những việc agent cần làm.
+- **Thông tin kinh doanh**: giờ mở cửa và những điều khách hay hỏi nhất với loại hình của bạn, như phí ship, đổi trả hay cách thanh toán. Thông tin ngắn đặt ở đây; tài liệu dài đặt trong [cơ sở kiến thức](/docs/agents/knowledge-base).
+- **Tính cách**: lời chào, điều làm shop bạn khác biệt, những từ mô tả thương hiệu và mức độ trang trọng.
+- **Quy trình**: thông tin agent cần lấy từ khách sắp mua, khi nào agent chuyển cuộc trò chuyện cho bạn, và điều gì xảy ra sau khi có đơn.
+- **Quy tắc**: những việc agent tuyệt đối không làm, và cách xử lý khi chưa chắc.
+- **Cách trò chuyện**: độ dài câu trả lời, emoji, cách xưng hô với khách, có hỏi thêm không, và làm gì ngoài giờ mở cửa.
+- **Kích hoạt**: các kênh agent sẽ trả lời. Kết nối kênh mới hoặc dùng kênh đã có.
 
-- **Về doanh nghiệp**: loại hình kinh doanh, tên shop, tên agent, kênh và những việc agent cần làm.
-- **Thông tin shop**: hai thông tin khách hay hỏi nhất với loại hình của bạn, ví dụ giờ mở cửa và địa chỉ.
+Khi agent đã có tên, khung chat thử mở ra bên cạnh để bạn thử ngay trước khi trả lời hết. Cuối cùng, trình tạo hỏi bạn đang quản lý đơn, kho hoặc lịch hẹn bằng gì (ví dụ Google Sheets hay KiotViet) và gợi ý các quy trình và công cụ phù hợp. Sau đó chọn **Kích hoạt ngay** để agent bắt đầu trả lời khách, hoặc **Để sau**.
 
-Trả lời xong phần cơ bản, trình tạo agent hỏi bạn có muốn **Kích hoạt** agent ngay không. Các câu còn lại đều không bắt buộc và đã có sẵn mặc định theo ngành, bạn có thể trả lời tiếp hoặc quay lại sau:
+## Trang của agent
 
-- **Giọng điệu**: lời chào, điểm khác biệt của shop, những từ mô tả thương hiệu và mức độ trang trọng khi nói chuyện.
-- **Thêm thông tin**: giờ mở cửa theo tuần và các thông tin khác như phí giao hàng, cách thanh toán, đổi trả và bảo hành. Thông tin ngắn để ở đây, còn tài liệu dài thì đưa vào [cơ sở kiến thức](/docs/agents/knowledge-base).
-- **Cách làm việc**: những thông tin agent cần hỏi khi khách muốn mua, và khi nào agent chuyển cuộc trò chuyện cho bạn. Xem trang [Hội thoại](/docs/conversations#handoff).
-- **Quy tắc**: những việc agent không bao giờ được làm, và cách xử lý khi không chắc chắn.
-- **Phong cách trò chuyện**: độ dài câu trả lời, emoji, câu hỏi gợi mở và cách xử lý ngoài giờ mở cửa.
-
-Khi bạn mô tả shop bằng vài câu, trình tạo agent tự điền những gì đọc được (loại hình, tên shop, giờ mở cửa, địa chỉ, giá) và bỏ qua các câu đó. Bấm vào câu trả lời nào để sửa.
-
-## Sau khi tạo agent
-
-Trang của agent chứa mọi thứ agent dùng. Bạn liên kết tài liệu, thêm công cụ và chat thử ngay tại một chỗ:
+Chọn một agent trong **Agent** để mở trang của agent.
 
 <Screenshot
   name="agent-page"
-  alt="Trang của agent với phần cơ sở kiến thức, công cụ và khung chat thử"
+  alt="Trang agent ở tab Tổng quan với số liệu 7 ngày qua và khung chat thử"
 >
-  <Mark id="knowledge">
-    **Cơ sở kiến thức**: các tài liệu agent dùng để trả lời. Bấm **Thêm** để
-    liên kết thêm.
-  </Mark>
-  <Mark id="tools">
-    **Công cụ**: những hệ thống agent được dùng, ví dụ API đơn hàng của shop.
+  <Mark id="head">Tên, loại hình và số kênh. Công tắc bật hoặc tắt agent.</Mark>
+  <Mark id="tabs">Tổng quan, Cách trả lời, Kiến thức và Nâng cao.</Mark>
+  <Mark id="stats">Agent làm việc thế nào trong 7 ngày qua.</Mark>
+  <Mark id="channels">
+    Các kênh agent đang trả lời. **Kết nối kênh có sẵn** để thêm kênh.
   </Mark>
   <Mark id="test-chat">
-    **Chat Thử**: nói chuyện riêng với agent. Tin nhắn ở đây không đến khách.
+    **Chat thử**: nói chuyện riêng với agent. Không gì ở đây tới tay khách.
   </Mark>
 </Screenshot>
 
-Hãy viết thông tin shop như khi bạn dặn một nhân viên mới. Nếu shop không có giờ mở cửa (ví dụ chỉ bán online), hãy ghi rõ để agent không tự bịa ra giờ.
+Ở trên cùng, **Chỉnh sửa** đổi tên và loại hình, còn menu ⋯ có **Sao chép** (tạo bản sao của agent, kèm công cụ và kiến thức nếu muốn) và **Xóa**.
 
-## Cài đặt agent
+**Tổng quan** cho thấy số hội thoại 7 ngày qua, bao nhiêu cuộc bot tự xử lý, bao nhiêu cuộc chuyển cho bạn và agent trả lời đầu tiên nhanh thế nào, mỗi số đều so với tuần trước. Bên dưới là các kênh agent đang trả lời và, khi còn thiếu gì, mục **Việc nên làm tiếp**: kết nối kênh, thêm kiến thức, thêm quy trình gợi ý hoặc đặt lời chào.
 
-Khung **Tóm tắt** trên trang của agent gom các cài đặt bạn có thể đổi sau khi tạo:
+## Cách trả lời [#how-it-replies]
 
-| Mục                                 | Nội dung                                                                                                                                                                             |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Hành vi**                         | Hiển thị trạng thái đang nhập, tự động đánh dấu đã đọc, ngôn ngữ chính và ngôn ngữ dự phòng, tin nhắn chào mừng, và tin nhắn dự phòng gửi khi agent không trả lời được.              |
-| **Mô hình AI**                      | Nhà cung cấp và mô hình AI, mức sáng tạo (mặc định 1.0) và độ dài tối đa của câu trả lời.                                                                                            |
-| **Cài đặt chuyển tiếp cho nhân sự** | Từ khóa chuyển tiếp bổ sung (cách nhau bằng dấu phẩy), số lần trả lời thất bại liên tiếp trước khi chuyển cho nhân viên (mặc định 3), và ghi chú hiện trong thông báo gửi nhân viên. |
-| **Cài đặt Guardrail**               | Bật guardrail để sàng lọc mọi tin nhắn đến, thêm quy tắc sàng lọc riêng, và chọn có chuyển cho nhân viên khi tin nhắn bị chặn hay không (mặc định bật).                              |
+<Screenshot
+  name="agent-replies"
+  alt="Tab Cách trả lời với hồ sơ agent và thẻ tin nhắn"
+>
+  <Mark id="profile">
+    Các câu trả lời trong trình tạo, chia nhóm như trong trình tạo.
+  </Mark>
+  <Mark id="builder">Sửa bất kỳ câu trả lời nào bằng trình tạo.</Mark>
+  <Mark id="messages">Những câu agent gửi đúng như bạn viết.</Mark>
+</Screenshot>
 
-Công tắc ở đầu trang dùng để bật hoặc tắt agent. Biểu mẫu của agent còn có mục **Quy tắc nhắc hẹn**, cho agent biết khi nào nên hẹn nhắc khách. Xem trang [Nhắc hẹn](/docs/agents/followups).
+- **Hồ sơ agent**: các câu trả lời của bạn trong trình tạo. Agent dựa vào đây để trả lời khách. **Chỉnh sửa bằng trình tạo** mở lại trình tạo với câu trả lời đã điền sẵn.
+- **Tin nhắn**: **Tin nhắn chào mừng** khi khách bắt đầu trò chuyện, **Tin nhắn dự phòng** khi agent không tìm được câu trả lời, và **Tin nhắn chuyển tiếp** khi cuộc trò chuyện được chuyển cho nhân viên. Các câu này gửi đúng như bạn viết, không do AI soạn.
+- **Chuyển cho bạn và nhắc khách**: **Từ khóa chuyển tiếp** thêm để chuyển cuộc trò chuyện cho nhân viên, **Quy tắc nhắc hẹn** cho biết khi nào agent đặt lời nhắc (xem [Nhắc hẹn](/docs/agents/followups)), và **Nhắc khách hỏi giá chưa mua**, nhắn lại khách im lặng một lần trong giờ mở cửa. Xem [Hội thoại](/docs/conversations#handoff) để biết khi nào cuộc trò chuyện được chuyển cho bạn.
+- **Hướng dẫn bổ sung**: thêm vào cuối phần hướng dẫn cho agent. Để trống nếu các câu trả lời đã đủ.
+
+Hãy viết thông tin như khi bạn dặn một nhân viên mới. Nếu shop không có giờ mở cửa (ví dụ chỉ bán online), hãy ghi rõ để agent không tự bịa ra.
+
+## Kiến thức
+
+Tab **Kiến thức** liệt kê những gì agent này dùng:
+
+- **Cơ sở kiến thức**: các tài liệu agent dựa vào để trả lời. **Thêm** để gắn thêm. Xem [Cơ sở kiến thức](/docs/agents/knowledge-base).
+- **Công cụ**: các hệ thống agent dùng được, như API đơn hàng hay Google Sheets. **Lượt gọi gần đây** cho thấy các lần gọi mới nhất. Xem [Công cụ](/docs/agents/tools).
+- **Quy trình**: hướng dẫn từng bước cho các việc như chốt đơn. Mỗi quy trình có công tắc riêng. Xem [Quy trình](/docs/agents/skills).
+
+## Nâng cao
+
+- **Ngôn ngữ và múi giờ**: ngôn ngữ chính, ngôn ngữ dự phòng và múi giờ dùng cho giờ mở cửa và nhắc hẹn.
+- **Trên kênh chat**: **Hiển thị trạng thái đang nhập** và **Tự động đánh dấu đã đọc**.
+- **Mô hình AI và bộ lọc**: mô hình AI, **Bộ lọc an toàn** chặn tin lừa agent, lộ thông tin và nội dung vi phạm, và trong ngăn chỉnh sửa có mức sáng tạo, độ dài tối đa của câu trả lời và số lần trả lời không được liên tiếp trước khi chuyển cho nhân viên.
+
+## Chat thử
+
+**Chat thử** luôn ở bên cạnh mọi tab. Gõ câu hỏi như một khách hàng, gửi ảnh hoặc tệp, hoặc bấm một câu hỏi gợi ý. Dưới mỗi câu trả lời, bạn mở được các bước agent đã làm: kiến thức đã tìm, quy trình đã tải và công cụ đã gọi. Nhắc hẹn và chuyển cho nhân viên chỉ chạy trên kênh thật, nên trong chat thử chúng chỉ được hiện ra, không gửi gì.
+
+**Chia sẻ** tạo link preview để bất kỳ ai cũng chat được với agent mà không cần đăng nhập, trong 1 giờ, 24 giờ hoặc 7 ngày. Link tự hết hạn và không thu hồi sớm được. Nút thu gọn ẩn khung chat thử; nút **Chat thử** ở trên cùng mở lại.
