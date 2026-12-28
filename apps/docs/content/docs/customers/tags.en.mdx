@@ -1,16 +1,16 @@
 ---
 title: Customer tags
-description: Customer tags label customers as VIP, Hot lead or Angry. The agent and Ecbot apply them for you, and some tags pass the chat to your staff.
+description: Customer tags label customers as VIP, Hot lead or Complaint. The agent and Ecbot apply them for you, and a tag can notify your team or hand the chat over.
 faq:
   - q: Which tags come with a new workspace?
-    a: Hot lead, VIP, Positive, Negative, Complaint, Angry, New order, Needs staff, New booking and Order placed. Complaint, Angry, New order, Needs staff and New booking trigger a handoff by default. Whether a customer is new or returning shows in their stage, under Marketing.
+    a: Hot lead, VIP, Positive, Negative, Complaint, Angry, New order, Needs staff, New booking and Order placed. Complaint, Angry, New order, Needs staff and New booking hand off to staff, and Order placed notifies the team. Whether a customer is new or returning shows in their stage, under Marketing.
   - q: Who adds tags to a customer?
-    a: The agent during a chat, Ecbot after a conversation ends, and your staff by hand in the customer panel.
+    a: The agent during a chat, Ecbot after a conversation ends, and your staff by hand in the customer column of a conversation.
   - q: Can I rename or delete the default tags?
     a: Yes. The defaults are ordinary tags in your workspace. Edit or remove them like any tag you create.
 ---
 
-Customer tags are labels such as VIP, Hot lead or Angry that help your team sort customers. Each workspace has its own list. The agent and Ecbot add tags automatically, your staff can add them by hand, and a tag can be set to pass the conversation to your staff as soon as a customer gets it.
+Customer tags are labels such as VIP, Hot lead or Complaint that help your team sort customers. Each workspace has its own list. The agent and Ecbot add tags automatically, your staff can add them by hand, and each tag says what happens when the agent applies it: nothing more, a note to your team, or a handoff to staff.
 
 ## Manage tags
 
@@ -18,12 +18,12 @@ Open **Customer tags** under **Customers** in the sidebar.
 
 <Screenshot
   name="customer-tags"
-  alt="The customer tags list with the Triggers handoff column"
+  alt="The customer tags list with the When the agent tags and Customers columns"
 >
   <Mark id="create">**Create tag** adds a tag.</Mark>
-  <Mark id="handoff">
-    **Triggers handoff** marks tags that pass the chat to your staff as soon as
-    a customer gets them.
+  <Mark id="action">What happens when the agent applies the tag.</Mark>
+  <Mark id="customers">
+    How many customers have the tag. Choose the number to see them.
   </Mark>
 </Screenshot>
 
@@ -31,15 +31,25 @@ Each tag has:
 
 - a **Name**, unique in your workspace (up to 64 characters);
 - an **Emoji** shown next to the name;
-- a **Description**, which the agent reads to decide when the tag applies, so write it as a rule, for example "Customer mentions a wholesale order of 50 units or more";
-- **Triggers handoff**, to pass the chat to your staff when the tag is added.
+- a **Description**, which the agent reads to decide when the tag applies, so write it as a rule, for example "Customer asks to buy 50 units or more";
+- **When the agent applies this tag**:
+
+| Choice                | What happens                                                                     |
+| --------------------- | -------------------------------------------------------------------------------- |
+| **Just tag**          | The agent keeps replying and tells no one.                                       |
+| **Notify the team**   | Your team gets a notification in the app and by email. The agent keeps replying. |
+| **Hand off to staff** | The agent stops and your staff reply. The team is notified.                      |
+
+Use **Hand off to staff** for signals that need a person quickly, such as an angry customer or a complaint, and **Notify the team** for good news you want to see, such as a new wholesale buyer.
 
 ## How tags get added
 
 | Who            | When                                                                                                                                                   |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **The agent**  | During a chat, when the description matches what the customer says. Adding a handoff tag passes the chat to your staff right away.                     |
-| **Ecbot**      | After a conversation is resolved or has been quiet for 30 minutes, Ecbot reads the recent messages and updates the tags that do not trigger a handoff. |
-| **Your staff** | Any time, with **Add tag** in the customer panel of a conversation.                                                                                    |
+| **The agent**  | During a chat, when the description matches what the customer says. A handoff tag passes the chat to your staff right away.                            |
+| **Ecbot**      | After a conversation is resolved or has been quiet for 30 minutes, Ecbot reads the recent messages and updates the tags that do not hand off to staff. |
+| **Your staff** | Any time, with **Add tag** in the customer column of a conversation or on the customer page.                                                           |
 
-Use handoff tags for signals that need a person quickly, such as an angry customer or a complaint.
+When a staff member resolves a conversation, the customer's handoff tags come off, unless another of their conversations is still waiting. See [Conversations](/docs/conversations#conversation-statuses).
+
+The **Customers by tag** chart on [Today](/docs/today), under Results, shows how your customers split across tags, and you can filter the conversation list by tag.

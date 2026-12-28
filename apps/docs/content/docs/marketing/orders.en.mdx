@@ -46,23 +46,31 @@ Ecbot works out the total from quantities and unit prices, not from a sum the ag
 
 Each new order sends a notification (bell and push) to members who can see orders.
 
+## Where orders waiting for you show up
+
+An order the agent saves waits in three places, so you see it wherever you are:
+
+- the **Orders to confirm** tile on [Today](/docs/today);
+- the **Orders to confirm** quick filter in [Conversations](/docs/conversations), and a card at the top of the customer column in that conversation, with **Close order**, **Edit**, and **Cancel order** under **⋯**;
+- the **To close** tab of the Orders page.
+
 ## The Orders page
 
-Open **Orders** in the sidebar. The number next to it is how many orders wait to be closed.
+Open **Orders** in the sidebar. The number next to it is how many orders wait to be closed. **Product groups** sits under it.
 
 ### To close
 
-Orders the agent took, waiting for you. Each row shows the customer, products, amount, delivery address and source. Click **Close order** once you've confirmed with the customer, or **Cancel** if they no longer want it.
+Orders waiting for you. Each row shows the customer, products, amount, delivery address and where it came from: **Bot took order**, **Added by staff** or **Imported**. Click **Close order** once you've confirmed with the customer, or **Cancel** if they no longer want it.
 
-Below them is the **Maybe bought** group: Ecbot guessed from a conversation that the customer bought, but there's no order. Click **Close order** if it's right, or **Not a purchase** to dismiss it.
+Below them is the **Maybe bought** group: Ecbot guessed from a conversation that the customer bought, but there's no order. Click **Close order** if it's right, or **Not a purchase** to dismiss it. The same guess shows as a card in the conversation, with **Confirm** and **Not a purchase**.
 
 <Screenshot
   name="orders-pending"
   alt="The To close tab of the Orders page, with orders the agent took and the Maybe bought group"
 >
   <Mark id="review">
-    **Needs a check**: the agent closed it, but the order has no price or the
-    agent isn't sure.
+    **Needs a check**: the order has no price, or the agent isn't sure the
+    customer closed.
   </Mark>
   <Mark id="confirm">
     **Close order** once you've confirmed with the customer.
@@ -102,15 +110,12 @@ For customers who buy by phone, on Shopee or in store: click **Add order**, pick
 
 ## Each customer's purchases
 
-Open a conversation or a customer page, then open **Purchases** in the customer panel. Every closed order is a purchase. It shows the number of purchases, the last purchase, the total spent, and each purchase with where Ecbot learned about it: **Ecbot read the chat**, **Added by staff** or **Imported file**.
+Open a conversation and expand **Purchases** in the customer column, or open the **Purchases** tab on a customer page. Every closed order is a purchase. It shows the number of purchases, the last purchase, the total spent, and each purchase with where Ecbot learned about it: **Ecbot read the chat**, **Added by staff** or **Imported file**.
 
 <Screenshot
   name="purchases-panel"
-  alt="The Purchases section in the customer panel, with a Maybe bought waiting"
+  alt="The Purchases section in the customer column, with the totals and each purchase"
 >
-  <Mark id="maybe">
-    A **Maybe bought** waits for you to click **Confirm** or **Not a purchase**.
-  </Mark>
   <Mark id="list">
     Recorded purchases, with where Ecbot learned about each one.
   </Mark>
@@ -121,7 +126,7 @@ Open a conversation or a customer page, then open **Purchases** in the customer 
 
 After each conversation, Ecbot reads back whether the customer closed. When the customer sends full delivery details, pays by transfer, says the goods arrived, or your staff confirm the sale in chat, Ecbot records a purchase.
 
-When it is unclear, such as a customer who says "I'll take 2" and then moves to Zalo or a call, the Purchases section opens by itself and shows a **Maybe bought** card with what the customer said. Click **Confirm** if they bought, or **Not a purchase** to dismiss it. A Maybe bought doesn't count until you confirm it.
+When it is unclear, such as a customer who says "I'll take 2" and then moves to Zalo or a call, a **Maybe bought** card shows at the top of the customer column, under **Orders to confirm**, with what the customer said. Click **Confirm** if they bought, or **Not a purchase** to dismiss it. A Maybe bought doesn't count until you confirm it.
 
 ### Add a purchase
 
@@ -173,7 +178,7 @@ Click **Import**. Open two or three customers you know and check their **Purchas
 
 ## Product groups
 
-Open **Product groups** in the sidebar. Each group has a name, such as "Sunscreen", and a **Repurchase cycle**: how many days customers usually take to run out. Product groups are optional: a purchase without a group is still recorded, and Ecbot uses the shop's overall cycle for it.
+Open **Product groups** under **Orders** in the sidebar (when order management is off, it stands on its own in the sidebar). Each group has a name, such as "Sunscreen", and a **Repurchase cycle**: how many days customers usually take to run out. Product groups are optional: a purchase without a group is still recorded, and Ecbot uses the shop's overall cycle for it.
 
 Group products that run out at about the same pace. For example (sample numbers, not Ecbot defaults):
 

@@ -46,22 +46,30 @@ Tổng tiền do Ecbot tính từ số lượng và đơn giá, không lấy con
 
 Mỗi đơn mới gửi thông báo (chuông và thông báo đẩy) tới thành viên có quyền xem đơn hàng.
 
+## Đơn chờ bạn hiện ở đâu
+
+Đơn agent ghi sẽ chờ bạn ở ba nơi, để bạn thấy dù đang ở đâu:
+
+- ô **Đơn chờ chốt** trên trang [Hôm nay](/docs/today);
+- bộ lọc nhanh **Đơn chờ chốt** trong [Hội thoại](/docs/conversations), và một thẻ ở đầu cột khách hàng của cuộc trò chuyện đó, với **Chốt đơn**, **Sửa**, và **Hủy đơn** trong nút **⋯**;
+- tab **Chờ chốt** của trang Đơn hàng.
+
 ## Trang Đơn hàng
 
-Mở **Đơn hàng** ở thanh bên. Số bên cạnh là số đơn đang chờ chốt.
+Mở **Đơn hàng** ở thanh bên. Số bên cạnh là số đơn đang chờ chốt. **Nhóm hàng** nằm ngay dưới.
 
 ### Chờ chốt
 
-Đơn agent ghi, đang chờ bạn. Mỗi dòng có khách, sản phẩm, số tiền, địa chỉ giao và nguồn. Bấm **Chốt đơn** khi đã xác nhận với khách, hoặc **Hủy** nếu khách không lấy nữa.
+Đơn đang chờ bạn. Mỗi dòng có khách, sản phẩm, số tiền, địa chỉ giao và nguồn: **Bot ghi đơn**, **Nhân viên ghi** hoặc **Nhập file**. Bấm **Chốt đơn** khi đã xác nhận với khách, hoặc **Hủy** nếu khách không lấy nữa.
 
-Bên dưới là nhóm **Có thể đã mua**: Ecbot đoán khách đã mua từ cuộc trò chuyện, nhưng chưa có đơn. Bấm **Chốt đơn** nếu đúng, hoặc **Không phải** để bỏ qua.
+Bên dưới là nhóm **Có thể đã mua**: Ecbot đoán khách đã mua từ cuộc trò chuyện, nhưng chưa có đơn. Bấm **Chốt đơn** nếu đúng, hoặc **Không phải** để bỏ qua. Lần đoán này cũng hiện thành thẻ trong cuộc trò chuyện, với **Xác nhận** và **Không phải**.
 
 <Screenshot
   name="orders-pending"
   alt="Tab Chờ chốt của trang Đơn hàng, với đơn agent ghi và nhóm Có thể đã mua"
 >
   <Mark id="review">
-    **Cần kiểm tra**: agent tự chốt nhưng đơn chưa có giá hoặc agent chưa chắc.
+    **Cần kiểm tra**: đơn chưa có giá, hoặc agent chưa chắc khách đã chốt.
   </Mark>
   <Mark id="confirm">**Chốt đơn** khi đã xác nhận với khách.</Mark>
   <Mark id="maybe">
@@ -99,15 +107,12 @@ Khách mua qua điện thoại, Shopee hay tại cửa hàng: bấm **Thêm đơ
 
 ## Lần mua của từng khách
 
-Mở một cuộc trò chuyện hoặc trang khách, rồi mở mục **Lần mua** trong khung thông tin khách. Mỗi đơn đã chốt là một lần mua. Mục này cho biết số lần mua, lần mua gần nhất, tổng chi, và từng lần mua kèm nơi Ecbot biết được: **Ecbot đọc chat**, **Nhân viên ghi** hoặc **Nhập file**.
+Mở một cuộc trò chuyện rồi mở mục **Lần mua** trong cột khách hàng, hoặc mở tab **Lần mua** trên trang khách. Mỗi đơn đã chốt là một lần mua. Mục này cho biết số lần mua, lần mua gần nhất, tổng chi, và từng lần mua kèm nơi Ecbot biết được: **Ecbot đọc chat**, **Nhân viên ghi** hoặc **Nhập file**.
 
 <Screenshot
   name="purchases-panel"
-  alt="Mục Lần mua trong khung thông tin khách, với một lần Có thể đã mua đang chờ"
+  alt="Mục Lần mua trong cột khách hàng, với các số tổng và từng lần mua"
 >
-  <Mark id="maybe">
-    Lần **Có thể đã mua** chờ bạn bấm **Xác nhận** hoặc **Không phải**.
-  </Mark>
   <Mark id="list">Các lần mua đã ghi, kèm nơi Ecbot biết được.</Mark>
   <Mark id="add">**Thêm lần mua** để ghi lần mua ở nơi khác.</Mark>
 </Screenshot>
@@ -116,7 +121,7 @@ Mở một cuộc trò chuyện hoặc trang khách, rồi mở mục **Lần mu
 
 Sau mỗi cuộc trò chuyện, Ecbot đọc lại xem khách đã chốt chưa. Khách gửi đủ thông tin giao hàng, chuyển khoản, báo đã nhận hàng, hoặc nhân viên xác nhận trong chat: Ecbot ghi là đã mua.
 
-Khi chưa rõ, như khách nói "lấy 2 hộp" rồi chuyển qua Zalo hay gọi điện, mục Lần mua tự mở và hiện thẻ **Có thể đã mua** với câu khách đã nói. Bấm **Xác nhận** nếu khách đã mua, hoặc **Không phải** để bỏ qua. Lần Có thể đã mua chưa được tính cho tới khi bạn xác nhận.
+Khi chưa rõ, như khách nói "lấy 2 hộp" rồi chuyển qua Zalo hay gọi điện, thẻ **Có thể đã mua** hiện ở đầu cột khách hàng, dưới **Đơn chờ chốt**, với câu khách đã nói. Bấm **Xác nhận** nếu khách đã mua, hoặc **Không phải** để bỏ qua. Lần Có thể đã mua chưa được tính cho tới khi bạn xác nhận.
 
 ### Thêm lần mua
 
@@ -168,7 +173,7 @@ Bấm **Nhập**. Mở hai, ba khách bạn biết, xem mục **Lần mua** và 
 
 ## Nhóm hàng
 
-Mở **Nhóm hàng** ở thanh bên. Mỗi nhóm có tên, ví dụ "Kem chống nắng", và **Chu kỳ mua lại**: số ngày khách thường dùng hết. Nhóm hàng không bắt buộc: lần mua không có nhóm vẫn được ghi, và Ecbot dùng chu kỳ chung của shop cho những lần mua đó.
+Mở **Nhóm hàng** dưới **Đơn hàng** ở thanh bên (khi tắt quản lý đơn hàng, Nhóm hàng đứng riêng ở thanh bên). Mỗi nhóm có tên, ví dụ "Kem chống nắng", và **Chu kỳ mua lại**: số ngày khách thường dùng hết. Nhóm hàng không bắt buộc: lần mua không có nhóm vẫn được ghi, và Ecbot dùng chu kỳ chung của shop cho những lần mua đó.
 
 Gom những sản phẩm dùng hết với tốc độ gần nhau. Ví dụ (số minh hoạ, không phải mặc định của Ecbot):
 

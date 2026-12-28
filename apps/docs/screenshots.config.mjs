@@ -196,20 +196,22 @@ export const shots = [
           body: JSON.stringify({ statusCode: 200, data: models }),
         }),
       );
-      await navigate(page, "/edit/settings");
-      const rules = page.locator("textarea[name=followupRules]");
+      await navigate(page, "/edit/handoff");
+      const rules = page
+        .getByRole("dialog")
+        .locator("[contenteditable=true]")
+        .first();
       await rules.waitFor();
-      const cookies = await page.context().cookies();
-
-      if (
-        !cookies.some(
-          (c) => c.name === "medusa_admin_language" && c.value === "vi",
-        )
-      ) {
-        await rules.fill(
-          "- If the customer asks for a reminder, set it for that time.\n" +
-            "- If a booking has no deposit yet, remind after 24 hours.\n" +
-            "- Never remind twice about the same thing.",
+      if (!(await rules.innerText()).trim()) {
+        const vi = await page
+          .getByText(/^Quy tắc nhắc hẹn/)
+          .count()
+          .then((n) => n > 0);
+        await rules.click();
+        await page.keyboard.type(
+          vi
+            ? "- Khách nhờ nhắc thì hẹn đúng giờ khách muốn.\nĐặt lịch mà chưa cọc thì nhắc sau 24 giờ.\nKhông nhắc hai lần cho cùng một việc."
+            : "- If the customer asks for a reminder, set it for that time.\nIf a booking has no deposit yet, remind after 24 hours.\nNever remind twice about the same thing.",
         );
       }
     },
@@ -217,9 +219,33 @@ export const shots = [
       {
         id: "rules",
         target: "[role=dialog] >> text=/^(Follow-up rules|Quy tắc nhắc hẹn)/",
-        up: 1,
-        to: "textarea[name=followupRules]",
+        to: "[role=dialog] [contenteditable=true] >> nth=0",
         pad: 6,
+      },
+      {
+        id: "nudge",
+        target:
+          "[role=dialog] >> text=/^(Nudge customers who asked the price|Nhắc khách hỏi giá chưa mua)$/",
+        up: 3,
+        pad: 4,
+      },
+    ],
+  },
+  {
+    name: "followups",
+    path: "/:ws/followups",
+    marks: [
+      { id: "tabs", target: "role=tablist", pad: 4 },
+      {
+        id: "failed",
+        target: "text=/^(Couldn't send|Gửi lỗi)$/",
+        up: 2,
+        pad: 4,
+      },
+      {
+        id: "open",
+        target: "role=link[name=/^(Open chat|Mở chat)$/] >> nth=0",
+        pad: 4,
       },
     ],
   },
@@ -418,10 +444,16 @@ export const shots = [
         pad: 4,
       },
       {
-        id: "handoff",
-        target: "th >> text=/^(Triggers handoff|Chuyển cho nhân viên)$/",
-        up: 1,
-        pad: 2,
+        id: "action",
+        target: "th >> text=/^(When the agent tags|Khi agent gắn nhãn)$/",
+        to: "text=/^(Hand off to staff|Chuyển cho nhân viên)$/ >> nth=-1",
+        pad: 4,
+      },
+      {
+        id: "customers",
+        target: "th >> text=/^(Customers|Khách)$/",
+        to: "role=link[name=/^\\d+ (customers?|khách)$/] >> nth=-1",
+        pad: 4,
       },
     ],
   },
@@ -1391,19 +1423,15 @@ export const shots = [
     name: "purchases-panel",
     path: "/:ws/conversations/conv1",
     setup: async (page) => {
-      await page
+      const head = page
         .getByRole("button", { name: /^(Purchases|Lần mua)/ })
-        .first()
-        .evaluate((el) => el.scrollIntoView({ block: "start" }));
+        .first();
+      await head.click();
+      await page.waitForTimeout(500);
+      await head.evaluate((el) => el.scrollIntoView({ block: "start" }));
       await page.waitForTimeout(500);
     },
     marks: [
-      {
-        id: "maybe",
-        target: "text=/^(Maybe bought|Có thể đã mua)$/ >> nth=0",
-        up: 2,
-        pad: 2,
-      },
       {
         id: "list",
         target: "aside ul >> nth=-1",
@@ -1467,7 +1495,7 @@ export const shots = [
     marks: [
       {
         id: "day",
-        target: "text=/^(Today|Hôm nay)/ >> nth=0",
+        target: "main >> text=/^(Today|Hôm nay) · / >> nth=0",
         up: 1,
         pad: 2,
       },

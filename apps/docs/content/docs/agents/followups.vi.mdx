@@ -2,62 +2,83 @@
 title: Nhắc hẹn
 description: Nhắc hẹn giúp agent nhắn lại cho khách vào lúc khác, như nhắc chuyển khoản hay hỏi thăm sau khi giao hàng, ngay trên kênh đang trò chuyện.
 faq:
-  - q: Có thể hẹn nhắc xa nhất bao lâu?
+  - q: Có thể hẹn trước bao lâu?
     a: Từ 1 phút đến 30 ngày. Mỗi cuộc trò chuyện có tối đa 5 nhắc hẹn đang chờ cùng lúc.
   - q: Tôi có sửa được nhắc hẹn đã lên lịch không?
-    a: Không. Bạn có thể hủy nhắc hẹn đã lên lịch ở trang Nhắc hẹn hoặc trong khung thông tin khách của cuộc trò chuyện. Agent có thể hẹn một nhắc hẹn mới.
-  - q: Vì sao một nhắc hẹn bị bỏ qua?
-    a: Nhắc hẹn bị bỏ qua khi đến giờ gửi mà cuộc trò chuyện không còn, đã được xử lý xong, agent đã bị tắt hoặc đã bị ngắt kết nối, hoặc khi khách đã dừng nhận tin hay đang khó chịu.
+    a: Không. Bạn hủy được nhắc hẹn đang chờ trong trang Nhắc hẹn hoặc trong cột khách hàng của cuộc trò chuyện. Agent có thể hẹn lại một nhắc hẹn mới.
+  - q: Vì sao một nhắc hẹn không được gửi?
+    a: Xem tab Không gửi. Mỗi dòng ghi rõ lý do, ví dụ hội thoại đã được xử lý xong, bot đã bị tắt hoặc khách đã dừng nhận tin. Nhắc hẹn Gửi lỗi hiện lỗi của chính ứng dụng chat bằng chữ đỏ.
 ---
 
-Nhắc hẹn là tin nhắn agent hẹn gửi lại cho khách vào lúc khác, trên cùng kênh của cuộc trò chuyện. Khách có thể tự nhờ ("mai nhắc chị chuyển khoản nhé"), hoặc bạn dặn agent khi nào cần hẹn nhắc. Đến giờ, agent đọc lại cuộc trò chuyện và viết một tin nhắn mới thay vì gửi một câu soạn sẵn.
+Nhắc hẹn là tin nhắn agent hẹn gửi cho khách vào lúc khác, trên đúng kênh của cuộc trò chuyện. Khách có thể tự nhờ ("mai nhắc chị chuyển khoản nhé"), hoặc bạn dặn agent khi nào nên hẹn. Đến giờ, agent đọc lại cuộc trò chuyện và viết một tin mới, không gửi một câu soạn sẵn.
 
-## Dặn agent khi nào cần nhắc
+## Dặn agent khi nào nên nhắc
 
-Mở trang của agent, chọn **Chỉnh sửa** ở phần **Cài đặt**, rồi điền **Quy tắc nhắc hẹn**, tối đa 2.000 ký tự:
+Mở agent trong mục **Agent**, vào tab **Cách trả lời** và bấm **Sửa** ở phần **Chuyển cho bạn và nhắc khách**. Viết **Quy tắc nhắc hẹn**, tối đa 2.000 ký tự:
 
 <Screenshot
   name="agent-followup-rules"
-  alt="Khung Sửa cài đặt của agent với ô Quy tắc nhắc hẹn"
+  alt="Ngăn Sửa quy tắc chuyển và nhắc khách với ô Quy tắc nhắc hẹn và công tắc nhắc khách hỏi giá"
 >
-  <Mark id="rules">
-    **Quy tắc nhắc hẹn** cho agent biết khi nào cần hẹn nhắn lại. Xong thì chọn
-    **Lưu**.
-  </Mark>
+  <Mark id="rules">**Quy tắc nhắc hẹn** dặn agent khi nào nên hẹn nhắc.</Mark>
+  <Mark id="nudge">**Nhắc khách hỏi giá chưa mua**, bật sẵn.</Mark>
 </Screenshot>
 
 Ví dụ:
 
-```md
-- Nếu khách nhờ nhắc, hẹn đúng thời điểm khách yêu cầu.
-- Nếu khách đã đặt đơn nhưng chưa thanh toán, nhắc lại sau 24 giờ.
+- Khách nhờ nhắc thì hẹn đúng giờ khách muốn.
+- Khách đã đặt đơn mà chưa thanh toán thì nhắc sau 24 giờ.
 - Không nhắc quá một lần cho cùng một việc.
-```
 
-Agent cũng có thể xem và hủy các nhắc hẹn đang chờ của chính nó, ví dụ khi khách báo đã chuyển khoản rồi.
+Xong thì bấm **Lưu**. Agent cũng xem và hủy được nhắc hẹn của chính nó, ví dụ khi khách báo đã chuyển khoản.
 
 ## Nhắc khách hỏi giá chưa mua
 
-Ngoài nhắc hẹn bạn dặn, agent còn tự nhắn lại một lần cho khách đã hỏi giá rồi im lặng. Agent chọn giờ nhắn, luôn trong giờ mở cửa. Agent không nhắn khi khách đã đặt, đã mua, đang được nhân viên hỗ trợ hoặc đã xin dừng nhận tin, và chờ nếu khách đã nhận một tin shop chủ động gửi trong 20 giờ qua.
+Ngoài những nhắc hẹn bạn dặn, agent nhắn lại một lần cho khách đã hỏi giá rồi im lặng. Agent tự chọn giờ, luôn trong giờ mở cửa. Agent không nhắn khi khách đã đặt lịch, đã mua, đang được nhân viên hỗ trợ hoặc đã xin dừng nhận tin, và sẽ chờ nếu khách đã nhận tin khác trong 20 giờ qua.
 
-Tính năng này bật sẵn. Để tắt, mở trang của agent, chọn **Chỉnh sửa** ở phần **Cài đặt** và tắt **Nhắc khách hỏi giá chưa mua**.
+Tính năng này bật sẵn. Muốn tắt, dùng công tắc **Nhắc khách hỏi giá chưa mua** trong cùng ngăn đó. Số lần đã nhắc và số đơn có được sau khi nhắc hiện ở [Tổng quan tiếp thị](/docs/marketing).
 
 ## Xem và hủy nhắc hẹn
 
-Mở **Nhắc hẹn** trong nhóm **Trợ lý AI** ở thanh bên. Nhắc hẹn chia thành ba thẻ, mỗi thẻ có số đếm: **Sắp gửi** (đang chờ, hoặc gửi lỗi và đang chờ thử lại), **Đã gửi** và **Đã hủy** (đã hủy hoặc bị bỏ qua). Nhắc hẹn sắp gửi được xếp theo **Hôm nay** và **Sắp tới**. Mỗi dòng cho biết giờ gửi, khách hàng và kênh của khách, cùng nội dung agent sẽ nhắn. Chọn **Mở chat** để xem cuộc trò chuyện, hoặc chọn **Hủy** trong menu ⋯ của một nhắc hẹn chưa gửi.
+Mở **Nhắc hẹn** dưới mục **Hội thoại** ở thanh bên, hoặc ở cuối cột bộ lọc trong [Hội thoại](/docs/conversations).
 
-Khách đang chờ nhân viên trả lời không nằm ở đây: bạn tìm họ bằng bộ lọc **Chờ bạn** trong Hội thoại.
+<Screenshot
+  name="followups"
+  alt="Trang Nhắc hẹn ở tab Sắp gửi, có một nhắc hẹn gửi lỗi"
+>
+  <Mark id="tabs">Ba tab, mỗi tab có số lượng.</Mark>
+  <Mark id="failed">
+    **Gửi lỗi**, kèm lỗi của chính ứng dụng chat bằng chữ đỏ.
+  </Mark>
+  <Mark id="open">**Mở chat** mở cuộc trò chuyện.</Mark>
+</Screenshot>
 
-| Trạng thái      | Ý nghĩa                                                                                                                                           |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Đã lên lịch** | Đang chờ gửi.                                                                                                                                     |
-| **Đã gửi**      | Tin nhắn đã được gửi.                                                                                                                             |
-| **Đã bỏ qua**   | Không gửi, vì cuộc trò chuyện đã được xử lý xong hoặc không còn, agent đã bị tắt hay ngắt kết nối, hoặc khách đã dừng nhận tin hay đang khó chịu. |
-| **Thất bại**    | Gửi không thành công. Hệ thống tự thử lại.                                                                                                        |
-| **Đã hủy**      | Bạn hoặc agent đã hủy.                                                                                                                            |
+- **Sắp gửi**: đã lên lịch, hoặc gửi lỗi và đang chờ gửi lại, chia thành **Hôm nay** và **Sắp tới**.
+- **Đã gửi**: nhắc hẹn đã gửi đi.
+- **Không gửi**: đã hủy hoặc bị bỏ qua, mỗi dòng có lý do.
 
-Nhắc hẹn bị bỏ qua có ghi lý do, ví dụ **Khách đã dừng nhận tin** (nhận ưu đãi là Đã dừng vĩnh viễn, xem [Giai đoạn khách và nhận ưu đãi](/docs/marketing/stages)) hoặc **Khách khó chịu**. Khách chỉ Tạm ngưng nhận ưu đãi thì vẫn nhận nhắc hẹn họ đã nhờ.
+Mỗi dòng cho biết giờ gửi, khách và kênh của khách, agent sẽ nói gì, và agent nào gửi. Bấm **Mở chat** để xem cuộc trò chuyện, hoặc **Hủy** trong menu ⋯ của nhắc hẹn chưa gửi.
 
-Nhắc hẹn của mỗi khách cũng hiện trong khung thông tin khách của cuộc trò chuyện, nơi bạn có thể đọc tin nhắn dự kiến hoặc hủy nó.
+Khách đang chờ nhân viên không nằm ở đây: hãy xem mục **Chờ bạn** trong Hội thoại.
 
-Hai cách dùng thường gặp: spa dùng nhắc hẹn để [nhắc lịch và hỏi thăm khách](/vi/solutions/spa-wellness) sau liệu trình, còn shop online dùng nó để [nhắc khách chưa chuyển khoản](/vi/solutions/sales-agent).
+| Trạng thái      | Ý nghĩa                                                                        |
+| --------------- | ------------------------------------------------------------------------------ |
+| **Đã lên lịch** | Đang chờ gửi.                                                                  |
+| **Đã gửi**      | Tin đã được gửi.                                                               |
+| **Gửi lỗi**     | Ứng dụng chat từ chối tin. Dòng đó hiện lỗi của ứng dụng, và Ecbot tự gửi lại. |
+| **Đã bỏ qua**   | Không gửi, vì lý do ghi bên dưới (xem phần sau).                               |
+| **Đã hủy**      | Bạn hoặc agent đã hủy.                                                         |
+
+Nhắc hẹn bị bỏ qua khi, đến giờ gửi:
+
+- **Khách đã nhắn trước** sau khi agent định nhắc khách hỏi giá, nên agent trả lời ngay trong cuộc trò chuyện;
+- hội thoại đã được xử lý xong hoặc không còn, bot đã bị tắt hoặc agent bị ngắt kết nối, hoặc kênh đang tạm dừng trả lời;
+- **Khách đã dừng nhận tin** (nhận ưu đãi là Đã dừng vĩnh viễn, xem [Giai đoạn khách và nhận ưu đãi](/docs/marketing/stages)), **Khách khó chịu**, hoặc khách đang tạm ngưng nhận tin;
+- **Khách đã nhận tin khác trong 20 giờ qua** (chỉ với tin nhắc khách hỏi giá);
+- workspace đã hết token.
+
+Khách chỉ Tạm ngưng nhận ưu đãi vẫn nhận các nhắc hẹn mà chính họ đã nhờ.
+
+Nhắc hẹn của khách cũng hiện trong cột khách hàng của cuộc trò chuyện, nơi bạn đọc được tin sắp gửi hoặc hủy nó.
+
+Hai cách dùng phổ biến: spa dùng nhắc hẹn để [nhắc lịch và hỏi thăm khách](/vi/solutions/spa-wellness) sau buổi chăm sóc, còn shop online dùng để [nhắc khách chưa thanh toán](/vi/solutions/sales-agent).
