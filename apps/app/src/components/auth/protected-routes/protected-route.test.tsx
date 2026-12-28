@@ -4,6 +4,10 @@ import type { PropsWithChildren } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const authToken = { current: null as string | null };
+const aiSetup = { isLoading: false, required: false, applies: false };
+vi.mock("@/hooks/use-ai-setup-required", () => ({
+  useAiSetupRequired: () => aiSetup,
+}));
 vi.mock("@/analytics/analytics-identity", () => ({
   AnalyticsIdentity: () => null,
 }));
@@ -46,6 +50,11 @@ const LoginProbe = () => {
 describe("ProtectedRoute", () => {
   beforeEach(() => {
     authToken.current = null;
+    Object.assign(aiSetup, {
+      isLoading: false,
+      required: false,
+      applies: false,
+    });
   });
 
   it("sends a logged-out invite link to login with its token kept", () => {
@@ -114,5 +123,40 @@ describe("ProtectedRoute", () => {
     );
 
     expect(screen.getByText("onboard")).toBeInTheDocument();
+  });
+
+  it("sends a new server owner to the AI step before onboarding", () => {
+    authToken.current = "token";
+    Object.assign(aiSetup, { required: true, applies: true });
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <Routes>
+          <Route path="/onboard" element={<p>onboard</p>} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/" element={<p>home</p>} />
+            <Route path="/setup/ai" element={<p>ai step</p>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText("ai step")).toBeInTheDocument();
+  });
+
+  it("lets a user with no workspace stay on the AI step", () => {
+    authToken.current = "token";
+    Object.assign(aiSetup, { required: true, applies: true });
+    render(
+      <MemoryRouter initialEntries={["/setup/ai"]}>
+        <Routes>
+          <Route path="/onboard" element={<p>onboard</p>} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/setup/ai" element={<p>ai step</p>} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText("ai step")).toBeInTheDocument();
   });
 });

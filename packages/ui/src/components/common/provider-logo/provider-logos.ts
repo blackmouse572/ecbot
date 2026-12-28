@@ -6,7 +6,9 @@
 export const PROVIDER_LOGOS: Record<string, boolean> = {
   amazon: false,
   anthropic: true,
+  bedrock: false,
   "bytedance-seed": false,
+  cloudflare: false,
   cohere: false,
   deepseek: false,
   google: false,
@@ -15,6 +17,7 @@ export const PROVIDER_LOGOS: Record<string, boolean> = {
   mistralai: false,
   moonshotai: true,
   nvidia: false,
+  openrouter: true,
   openai: true,
   qwen: false,
   stepfun: false,

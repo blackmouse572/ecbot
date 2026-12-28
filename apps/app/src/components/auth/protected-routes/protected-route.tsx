@@ -3,6 +3,7 @@ import { ErrorTrackingIdentity } from "@/modules/error-tracking";
 import { TermsAcceptancePrompt } from "@/components/auth/terms-acceptance-prompt/terms-acceptance-prompt";
 import { ImpersonationBanner } from "@/components/layout/impersonation-banner";
 import { useWorkspaceList } from "@/hooks/api/workspace";
+import { useAiSetupRequired } from "@/hooks/use-ai-setup-required";
 import {
   loginRedirectPath,
   useAuthToken,
@@ -23,6 +24,7 @@ import { LogoBoxSpinner } from "@repo/ui/common-components";
 // Paths a signed-in user with no workspace may still open: onboarding, and the
 // account settings (so they can change their password or delete the account).
 const ignorePaths = [
+  ROUTES.SetupAi,
   ROUTES.Onboard,
   ROUTES.OnboardJoin,
   ...[
@@ -37,6 +39,7 @@ export const ProtectedRoute = () => {
   const { workspaces, isLoading } = useWorkspaceList();
   const location = useLocation();
   const ability = useUserAbility();
+  const aiSetup = useAiSetupRequired();
   const can = useCallback(
     // NavAbility is plain strings (@repo/ui can't import @repo/auth's enums).
     ({ action, subject }: NavAbility) =>
@@ -53,8 +56,14 @@ export const ProtectedRoute = () => {
     return <Navigate to={loginRedirectPath(location)} replace />;
   }
 
-  if (isLoading) {
+  if (isLoading || aiSetup.isLoading) {
     return <LogoBoxSpinner />;
+  }
+
+  // A self-hosted server's owner adds an AI provider first: nothing else
+  // works until the AI can reply.
+  if (aiSetup.required && !location.pathname.startsWith(`/${ROUTES.SetupAi}`)) {
+    return <Navigate to={`/${ROUTES.SetupAi}`} replace />;
   }
 
   // if (

@@ -1,13 +1,14 @@
 import { useSignInWithEmailPass } from "@/hooks/api/auth";
 import { useInstance, useInstanceSetup } from "@/hooks/api/instance";
 import { readApiError } from "@/libs/api-error";
-import { loginRedirectTarget, useAuth } from "@/modules/auth";
+import { useAuth } from "@/modules/auth";
 import { ROUTES } from "@/routes/constants";
 import { toast } from "@medusajs/ui";
 import { CircularLoading } from "@repo/ui/common-components";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate } from "react-router-dom";
 import { SetupForm } from "./components/setup-form";
+import { SetupLayout } from "./components/setup-layout";
 import { SetupServerPanel } from "./components/setup-server-panel";
 import type { TSetupSchema } from "./schemas";
 
@@ -48,7 +49,7 @@ function SetupPage() {
       });
       if (!("accessToken" in login)) throw new Error("no access token");
       setAuth(login.accessToken);
-      navigate(loginRedirectTarget(null), { replace: true });
+      navigate(`/${ROUTES.SetupAi}`, { replace: true });
     } catch {
       // The account exists: signing in by hand still works.
       navigate(`/${ROUTES.Login}`, { replace: true });
@@ -56,39 +57,24 @@ function SetupPage() {
   };
 
   return (
-    <div className="bg-ui-bg-subtle flex h-screen w-screen items-center gap-x-4 p-4">
-      <div className="flex h-full flex-1 flex-col items-center justify-center overflow-y-auto">
-        <div className="flex w-[280px] flex-col items-center gap-y-6">
-          <div className="flex flex-col items-center gap-y-4 text-center">
-            <div className="bg-ui-button-neutral shadow-buttons-neutral after:button-neutral-gradient relative flex size-8 shrink-0 items-center justify-center rounded-lg after:inset-0 after:content-['']">
-              <img
-                src="/favicon/favicon.svg"
-                alt="Ecbot"
-                width={32}
-                height={32}
-                className="size-5"
-              />
-            </div>
-            <div className="flex flex-col gap-y-1">
-              <h1 className="text-ui-fg-base animate-text-rise text-base font-medium leading-normal">
-                {t("title")}
-              </h1>
-              <p className="txt-compact-xsmall-plus text-ui-fg-muted animate-text-rise-late">
-                {t("description")}
-              </p>
-            </div>
-          </div>
-          <SetupForm
-            isBusy={setup.isPending || signIn.isPending}
-            onSubmit={onSubmit}
-          />
-        </div>
+    <SetupLayout
+      step={1}
+      title={t("title")}
+      description={t("description")}
+      panel={
+        <SetupServerPanel
+          emailEnabled={instance.emailEnabled}
+          className="hidden lg:flex"
+        />
+      }
+    >
+      <div className="w-[280px] max-w-full">
+        <SetupForm
+          isBusy={setup.isPending || signIn.isPending}
+          onSubmit={onSubmit}
+        />
       </div>
-      <SetupServerPanel
-        emailEnabled={instance.emailEnabled}
-        className="hidden lg:flex"
-      />
-    </div>
+    </SetupLayout>
   );
 }
 

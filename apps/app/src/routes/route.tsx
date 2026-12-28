@@ -80,6 +80,14 @@ function getRouteMaps(): RouteObject[] {
       Component: ProtectedRoute,
       ErrorBoundary: ErrorBoundary,
       children: [
+        // Step 2 of a self-hosted server's first run: no workspace yet.
+        {
+          path: ROUTES.SetupAi,
+          lazy: () =>
+            import("./setup/setup-ai").then(({ SetupAiPage }) => ({
+              Component: SetupAiPage,
+            })),
+        },
         {
           path: ":workspaceSlug",
           Component: MainLayout,
