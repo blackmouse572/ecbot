@@ -44,7 +44,10 @@ export class KnowledgeLinkCheckService {
                 ?.data;
             return plainToInstance(
                 KnowledgeItemLinkCheckResponseDto,
-                data ? { found: true, ...data } : { found: false },
+                // A readable file has no error: leave it out, not null.
+                data
+                    ? { found: true, ...data, error: data.error ?? undefined }
+                    : { found: false },
                 { excludeExtraneousValues: true }
             );
         } catch (err: unknown) {

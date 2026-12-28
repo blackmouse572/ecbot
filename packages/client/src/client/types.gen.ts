@@ -6332,9 +6332,7 @@ export type KnowledgeItemLinkCheckResponseDto = {
     /**
      * File name
      */
-    title?: {
-        [key: string]: unknown;
-    };
+    title?: string | null;
     parts?: Array<KnowledgeItemLinkPartResponseDto>;
     /**
      * Rows across all tabs, also set when there are too many
@@ -6344,6 +6342,9 @@ export type KnowledgeItemLinkCheckResponseDto = {
      * Words in the text
      */
     words?: number;
+    /**
+     * Left out when the file can be read
+     */
     error?: 'not_shared' | 'too_many_rows' | 'unreadable';
 };
 

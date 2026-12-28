@@ -5,7 +5,13 @@ from eccho_ai.core.security import require_internal_token
 from eccho_ai.models.app_models import AppResponse
 from eccho_ai.models.chat import Chatbots
 from eccho_ai.modules.rag.constants import URL_FETCH_FAILED
-from eccho_ai.modules.rag.links import LinkNotSharedError, LinkTooManyRowsError, detect_link, read_link
+from eccho_ai.modules.rag.links import (
+    CHECK_TIMEOUT_SECONDS,
+    LinkNotSharedError,
+    LinkTooManyRowsError,
+    detect_link,
+    read_link,
+)
 from eccho_ai.modules.rag.models import RAGChatbotLinksRequest, RAGLinkCheckRequest, RAGRetrieveRequest, RAGTextIngestRequest, RAGUrlIngestRequest
 from eccho_ai.llm.retrievers.retrieval import RAGRetrievalService
 from eccho_ai.modules.rag.services import RAGIngestService
@@ -91,7 +97,7 @@ async def check_link(request: RAGLinkCheckRequest):
         return AppResponse(data=None)
     provider = found[0]
     try:
-        content = await read_link(url)
+        content = await read_link(url, timeout=CHECK_TIMEOUT_SECONDS)
     except LinkNotSharedError:
         return AppResponse(data={"provider": provider, "error": "not_shared"})
     except LinkTooManyRowsError as exc:

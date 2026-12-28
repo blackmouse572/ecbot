@@ -27,7 +27,12 @@ export class KnowledgeItemLinkCheckResponseDto {
     @Expose()
     provider?: string;
 
-    @ApiPropertyOptional({ description: 'File name', example: 'Bảng giá' })
+    @ApiPropertyOptional({
+        type: String,
+        nullable: true,
+        description: 'File name',
+        example: 'Bảng giá',
+    })
     @Expose()
     title?: string | null;
 
@@ -47,7 +52,10 @@ export class KnowledgeItemLinkCheckResponseDto {
     @Expose()
     words?: number;
 
-    @ApiPropertyOptional({ enum: ENUM_KNOWLEDGE_LINK_CHECK_ERROR })
+    @ApiPropertyOptional({
+        enum: ENUM_KNOWLEDGE_LINK_CHECK_ERROR,
+        description: 'Left out when the file can be read',
+    })
     @Expose()
-    error?: ENUM_KNOWLEDGE_LINK_CHECK_ERROR | null;
+    error?: ENUM_KNOWLEDGE_LINK_CHECK_ERROR;
 }

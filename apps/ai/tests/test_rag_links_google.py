@@ -170,10 +170,12 @@ async def test_link_check_says_why_a_known_link_cannot_be_read(monkeypatch):
     from eccho_ai.modules.rag.links import LinkNotSharedError, LinkTooManyRowsError
     from eccho_ai.modules.rag.models import RAGLinkCheckRequest
 
-    async def not_shared(_url):
+    async def not_shared(_url, *, timeout):
+        # Answers before the API's own 30 s limit on the paste check.
+        assert timeout < 30
         raise LinkNotSharedError("x")
 
-    async def too_big(_url):
+    async def too_big(_url, **_kwargs):
         raise LinkTooManyRowsError(7420)
 
     plain = await routers.check_link(RAGLinkCheckRequest(url="https://lumi.vn/menu"))
@@ -186,3 +188,19 @@ async def test_link_check_says_why_a_known_link_cannot_be_read(monkeypatch):
     monkeypatch.setattr(routers, "read_link", too_big)
     res = await routers.check_link(RAGLinkCheckRequest(url=SHEET_URL))
     assert res.data == {"provider": "google_sheets", "error": "too_many_rows", "rows": 7420}
+
+
+def test_stops_reading_rows_once_past_the_cap():
+    read = 0
+
+    def rows():
+        nonlocal read
+        yield ["Tên"]
+        for i in range(100_000):
+            read += 1
+            yield [f"Món {i}"]
+
+    lines = rows_to_lines(rows(), limit=10)
+
+    assert len(lines) == 11
+    assert read == 11

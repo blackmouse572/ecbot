@@ -77,8 +77,12 @@ async def read(
     )
 
 
-def rows_to_lines(rows: Iterable[Iterable]) -> list[str]:
-    """Each row as "Header: value | Header: value", from the first non-empty row's headers."""
+def rows_to_lines(rows: Iterable[Iterable], *, limit: int | None = None) -> list[str]:
+    """Each row as "Header: value | Header: value", from the first non-empty row's headers.
+
+    Stops once it holds more than `limit` lines, so a sheet that will be
+    refused is not read to its end.
+    """
     header: list[str] | None = None
     lines: list[str] = []
     for row in rows:
@@ -94,6 +98,8 @@ def rows_to_lines(rows: Iterable[Iterable]) -> list[str]:
             if value
         ]
         lines.append(" | ".join(pairs))
+        if limit is not None and len(lines) > limit:
+            break
     return lines
 
 
@@ -107,10 +113,13 @@ def _sheet_content(data: bytes, *, title: str | None, source: dict, chunk_size: 
     total = 0
     try:
         for sheet in book.worksheets:
-            lines = rows_to_lines(sheet.iter_rows(values_only=True))
+            lines = rows_to_lines(sheet.iter_rows(values_only=True), limit=LINK_MAX_ROWS - total)
             if not lines:
                 continue
             total += len(lines)
+            if total > LINK_MAX_ROWS:
+                # Refused before any text or page is built for it.
+                raise LinkTooManyRowsError(total)
             parts.append(LinkPart(name=sheet.title, rows=len(lines)))
             heading = f"Trang tính: {sheet.title}"
             texts.append("\n".join([heading, *lines]))
@@ -121,8 +130,6 @@ def _sheet_content(data: bytes, *, title: str | None, source: dict, chunk_size: 
             )
     finally:
         book.close()
-    if total > LINK_MAX_ROWS:
-        raise LinkTooManyRowsError(total)
     return LinkContent(
         provider="google_sheets",
         title=title,

@@ -33,6 +33,7 @@ import {
     KNOWLEDGE_LINK_MAX_FAILURES,
 } from '../constants/knowledge-ingest.constant';
 import { KnowledgeIngestTaskDto } from '../dtos/knowledge-ingest.task.dto';
+import { isSharedFileUrl } from '../utils/shared-file-url.util';
 import { PermanentIngestError } from '../errors/permanent-ingest.error';
 import { isSendable } from '../utils/knowledge-upload.util';
 import { KnowledgeItemService } from './knowledge-item.service';
@@ -266,9 +267,11 @@ export class KnowledgeIngestTaskService {
             ? await this.meter?.check(workspaceId)
             : undefined;
         // A crawl is charged per page after it runs, so read only the pages
-        // the tokens left can pay for.
+        // the tokens left can pay for. A shared file is not crawled: only its
+        // embedding is charged, like an uploaded file.
         const affordablePages =
             item.type === ENUM_KNOWLEDGE_BASE_ITEM_TYPE.URL &&
+            !isSharedFileUrl(item.content) &&
             budget?.remaining !== undefined
                 ? Math.floor(budget.remaining / KNOWLEDGE_CRAWL_TOKENS_PER_PAGE)
                 : undefined;
