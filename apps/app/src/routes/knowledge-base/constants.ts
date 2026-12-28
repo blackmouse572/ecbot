@@ -166,7 +166,7 @@ export const KB_MAX_FILES = 50;
 
 /** Most pages one website item may read; matches the API's limit. */
 export const KB_URL_MAX_PAGES = 50;
-/** Shared file links (Google Sheets, Docs, Slides) the API reads by export. */
+/** Shared links the API reads directly (Google files by export, Notion pages). */
 export const KB_LINK_PROVIDERS = {
   google_sheets: {
     name: "Google Sheets",
@@ -179,6 +179,10 @@ export const KB_LINK_PROVIDERS = {
   google_slides: {
     name: "Google Slides",
     logo: "/images/knowledge/google-slides.svg",
+  },
+  notion: {
+    name: "Notion",
+    logo: "/images/knowledge/notion.svg",
   },
 } as const;
 export type KbLinkProvider = keyof typeof KB_LINK_PROVIDERS;

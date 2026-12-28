@@ -44,7 +44,9 @@ export const LinkCheckResult: FC<Props> = ({ provider, check }) => {
     error === "not_shared"
       ? [
           t("knowledge_item.link.check.notSharedTitle"),
-          t("knowledge_item.link.check.notSharedFix"),
+          provider === "notion"
+            ? t("knowledge_item.link.check.notSharedFixNotion")
+            : t("knowledge_item.link.check.notSharedFix"),
         ]
       : error === "too_many_rows"
         ? [

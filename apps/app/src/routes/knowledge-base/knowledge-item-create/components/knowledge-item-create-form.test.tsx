@@ -537,6 +537,24 @@ describe("KnowledgeItemCreateForm", () => {
       expect(screen.getByRole("button", { name: "Create" })).toBeDisabled();
     });
 
+    it("asks for Publish on an unpublished Notion page", async () => {
+      api.linkCheck = { found: true, provider: "notion", error: "not_shared" };
+      const { container } = renderUrlForm();
+
+      paste(
+        container,
+        "https://lumi.notion.site/Menu-11111111111141118111111111111111",
+      );
+
+      expect(
+        await screen.findByTestId(
+          "link-source-alert-error",
+          {},
+          { timeout: 2000 },
+        ),
+      ).toHaveTextContent("Turn on Publish for this page.");
+    });
+
     it("names the item after the latest file until the owner types a title", async () => {
       api.linkCheck = {
         found: true,

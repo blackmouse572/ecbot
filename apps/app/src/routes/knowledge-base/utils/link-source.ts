@@ -8,13 +8,15 @@ import {
 
 /**
  * A link the API reads as a shared file, not by crawling. Keep in step with
- * apps/api `utils/shared-file-url.util.ts` and apps/ai `links/google.py`.
+ * apps/api `utils/shared-file-url.util.ts` and apps/ai `links/`.
  */
 const SHARED_FILE_URL =
   /^https?:\/\/docs\.google\.com\/(spreadsheets|document|presentation)\/d\/[A-Za-z0-9_-]{6,}/;
+const NOTION_URL =
+  /^https?:\/\/((www\.)?notion\.so|[a-z0-9-]+\.notion\.site)\/[^?#]*([0-9a-f]{32}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})/i;
 
 export function isSharedFileUrl(url: unknown): boolean {
-  return typeof url === "string" && SHARED_FILE_URL.test(url.trim());
+  return typeof url === "string" && providerFromUrl(url) !== undefined;
 }
 
 export type LinkPart = { name: string; rows: number };
@@ -91,6 +93,8 @@ const URL_PROVIDERS: Record<string, KbLinkProvider> = {
 
 /** The app a shared-file link opens in, read from the link alone. */
 export function providerFromUrl(url: string): KbLinkProvider | undefined {
-  const match = SHARED_FILE_URL.exec(url.trim());
+  const link = url.trim();
+  if (NOTION_URL.test(link)) return "notion";
+  const match = SHARED_FILE_URL.exec(link);
   return match ? URL_PROVIDERS[match[1]] : undefined;
 }

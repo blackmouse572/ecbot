@@ -59,7 +59,7 @@ describe("readLinkSource", () => {
 
   it("is undefined for a website or an unknown provider", () => {
     expect(readLinkSource({ pageTitle: "Menu" })).toBeUndefined();
-    expect(readLinkSource({ link: { provider: "notion" } })).toBeUndefined();
+    expect(readLinkSource({ link: { provider: "airtable" } })).toBeUndefined();
     expect(readLinkSource(undefined)).toBeUndefined();
   });
 });
@@ -97,5 +97,24 @@ describe("providerFromUrl", () => {
       providerFromUrl("https://docs.google.com/presentation/d/1AbCdEfGhIj"),
     ).toBe("google_slides");
     expect(providerFromUrl("https://example.com")).toBeUndefined();
+  });
+
+  it("knows published Notion pages, not look-alike hosts", () => {
+    expect(
+      providerFromUrl(
+        "https://lumi.notion.site/Menu-Lumi-11111111111141118111111111111111",
+      ),
+    ).toBe("notion");
+    expect(
+      isSharedFileUrl(
+        "https://www.notion.so/lumi/11111111-1111-4111-8111-111111111111?v=1",
+      ),
+    ).toBe(true);
+    expect(isSharedFileUrl("https://www.notion.so/lumi")).toBe(false);
+    expect(
+      providerFromUrl(
+        "https://notion.site.evil.com/11111111111141118111111111111111",
+      ),
+    ).toBeUndefined();
   });
 });

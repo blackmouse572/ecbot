@@ -126,7 +126,7 @@ def _sheet_content(data: bytes, *, title: str | None, source: dict, chunk_size: 
             metadata = {**source, "mime_type": "text/plain", "sheet": sheet.title}
             documents.extend(
                 Document(page_content=page, metadata=metadata)
-                for page in _pack(heading, lines, chunk_size)
+                for page in pack_lines(heading, lines, chunk_size)
             )
     finally:
         book.close()
@@ -139,7 +139,7 @@ def _sheet_content(data: bytes, *, title: str | None, source: dict, chunk_size: 
     )
 
 
-def _pack(heading: str, lines: list[str], limit: int) -> list[str]:
+def pack_lines(heading: str, lines: list[str], limit: int) -> list[str]:
     """Rows packed into pages under the chunk size, each led by its tab name.
 
     A page under the limit is never split, so a row stays whole. A single row

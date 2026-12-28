@@ -3080,6 +3080,7 @@
       "check": {
         "notSharedTitle": "File chưa được chia sẻ",
         "notSharedFix": "Chia sẻ cho Bất kỳ ai có đường liên kết.",
+        "notSharedFixNotion": "Bật Publish (chia sẻ lên web) cho trang này.",
         "tooManyRowsTitle": "File có hơn {{max}} dòng",
         "tooManyRowsFix": "Tách thành nhiều file nhỏ hơn.",
         "unreadableTitle": "Không đọc được file",
