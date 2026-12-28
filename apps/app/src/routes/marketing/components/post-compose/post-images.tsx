@@ -1,9 +1,17 @@
 import { useUploadMarketingPostImage } from "@/hooks/api/marketing-posts";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
-import { Plus, Spinner, XMarkMini } from "@medusajs/icons";
-import { clx, IconButton, Text, toast } from "@medusajs/ui";
+import { Spinner, XMarkMini } from "@medusajs/icons";
+import { IconPhotoPlus } from "@tabler/icons-react";
+import { clx, IconButton, toast } from "@medusajs/ui";
 import { readApiError } from "@/libs/api-error";
-import { useEffect, useRef, useState, type FC } from "react";
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type FC,
+  type Ref,
+} from "react";
 import { useTranslation } from "react-i18next";
 import {
   MARKETING_POST_IMAGE_MAX_BYTES,
@@ -14,6 +22,8 @@ import { toJpeg } from "./utils";
 type PostImagesProps = {
   value: string[];
   onChange: (value: string[]) => void;
+  /** open() picks photos, for the toolbar's photo button. */
+  ref?: Ref<{ open: () => void }>;
 };
 
 /** Only file drags count: dragging text or a link around the page does nothing. */
@@ -24,13 +34,14 @@ const hasFiles = (event: DragEvent) =>
  * Ảnh: thumbnails in post order, and a tile to add more. Photos also come in
  * by Ctrl+V (⌘V) anywhere in Soạn bài, or dropped anywhere on the page.
  */
-export const PostImages: FC<PostImagesProps> = ({ value, onChange }) => {
+export const PostImages: FC<PostImagesProps> = ({ value, onChange, ref }) => {
   const { t } = useTranslation();
   const { workspaceSlug } = useWorkspaceParams();
   const upload = useUploadMarketingPostImage(workspaceSlug);
   const input = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState(0);
   const [dragging, setDragging] = useState(false);
+  useImperativeHandle(ref, () => ({ open: () => input.current?.click() }));
 
   // Batches (picker, paste, drop) upload one after another, each adding to
   // the photos the last one left, so a second paste never drops the first.
@@ -137,66 +148,73 @@ export const PostImages: FC<PostImagesProps> = ({ value, onChange }) => {
   }, []);
 
   return (
-    <div className="flex flex-col gap-y-2">
-      <div className="flex flex-wrap gap-2">
-        {value.map((url, index) => (
-          <div
-            key={url}
-            className="shadow-borders-base group relative size-20 overflow-hidden rounded-md"
-          >
-            <img src={url} alt="" className="size-full object-cover" />
-            <IconButton
-              size="2xsmall"
-              type="button"
-              aria-label={t("marketing.compose.images.remove", {
-                index: index + 1,
-              })}
-              className="absolute top-1 right-1"
-              onClick={() => onChange(value.filter((other) => other !== url))}
-            >
-              <XMarkMini />
-            </IconButton>
-          </div>
-        ))}
-        {Array.from({ length: pending }, (_, index) => (
-          <div
-            key={`pending-${index}`}
-            className="bg-ui-bg-component flex size-20 items-center justify-center rounded-md"
-          >
-            <Spinner className="text-ui-fg-muted animate-spin" />
-          </div>
-        ))}
-        {value.length + pending < MARKETING_POST_MAX_IMAGES && (
-          <button
+    <div className="flex flex-wrap gap-2">
+      {value.map((url, index) => (
+        <div
+          key={url}
+          className="shadow-borders-base animate-reveal group relative size-20 overflow-hidden rounded-md"
+        >
+          <img src={url} alt="" className="size-full object-cover" />
+          {index === 0 && value.length > 1 && (
+            <span className="txt-compact-xsmall-plus absolute bottom-1 left-1 rounded bg-black/70 px-1.5 text-white">
+              {t("marketing.compose.images.cover")}
+            </span>
+          )}
+          <IconButton
+            size="2xsmall"
             type="button"
-            aria-label={t("marketing.compose.images.add")}
-            onClick={() => input.current?.click()}
-            className={clx(
-              "focus-visible:shadow-borders-focus flex items-center justify-center rounded-md border border-dashed outline-none transition-[width,background-color,border-color,color] duration-200 ease-out",
-              dragging
-                ? "bg-ui-bg-highlight border-ui-fg-interactive text-ui-fg-interactive txt-compact-small-plus h-20 w-40 px-3"
-                : "bg-ui-bg-subtle border-ui-border-strong text-ui-fg-subtle hover:bg-ui-bg-subtle-hover size-20",
-            )}
+            aria-label={t("marketing.compose.images.remove", {
+              index: index + 1,
+            })}
+            className="absolute top-1 right-1"
+            onClick={() => onChange(value.filter((other) => other !== url))}
           >
-            {dragging ? t("marketing.compose.images.drop") : <Plus />}
-          </button>
-        )}
-        <input
-          ref={input}
-          type="file"
-          accept="image/*"
-          multiple
-          hidden
-          data-testid="post-image-input"
-          onChange={(event) => {
-            void add([...(event.target.files ?? [])]);
-            event.target.value = "";
-          }}
-        />
-      </div>
-      <Text size="small" className="text-ui-fg-subtle">
-        {t("marketing.compose.images.hint")}
-      </Text>
+            <XMarkMini />
+          </IconButton>
+        </div>
+      ))}
+      {Array.from({ length: pending }, (_, index) => (
+        <div
+          key={`pending-${index}`}
+          className="bg-ui-bg-component flex size-20 items-center justify-center rounded-md"
+        >
+          <Spinner className="text-ui-fg-muted animate-spin" />
+        </div>
+      ))}
+      {value.length + pending < MARKETING_POST_MAX_IMAGES && (
+        <button
+          type="button"
+          aria-label={t("marketing.compose.images.add")}
+          onClick={() => input.current?.click()}
+          className={clx(
+            "focus-visible:shadow-borders-focus txt-compact-xsmall flex h-20 flex-col items-center justify-center gap-y-1 rounded-md border border-dashed px-2 text-center outline-none transition-[width,background-color,border-color,color] duration-200 ease-out",
+            dragging
+              ? "bg-ui-bg-highlight border-ui-fg-interactive text-ui-fg-interactive txt-compact-small-plus w-40"
+              : "border-ui-border-strong text-ui-fg-muted hover:bg-ui-bg-subtle-hover w-20",
+          )}
+        >
+          {dragging ? (
+            t("marketing.compose.images.drop")
+          ) : (
+            <>
+              <IconPhotoPlus size={18} stroke={1.75} />
+              {t("marketing.compose.images.hint")}
+            </>
+          )}
+        </button>
+      )}
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        multiple
+        hidden
+        data-testid="post-image-input"
+        onChange={(event) => {
+          void add([...(event.target.files ?? [])]);
+          event.target.value = "";
+        }}
+      />
     </div>
   );
 };

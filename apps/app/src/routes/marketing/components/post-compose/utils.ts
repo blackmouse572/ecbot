@@ -50,6 +50,30 @@ export const postProblems = (
     ];
   });
 
+/** The chosen channel with the least room left, for "Threads còn 311 ký tự". */
+export const roomLeft = (
+  platforms: MarketingPostPlatform[],
+  text: string,
+  variants: Record<string, string>,
+) =>
+  platforms
+    .map((platform) => {
+      const max = MARKETING_POST_LIMIT[platform].maxText;
+      return {
+        platform,
+        left: max - (variants[platform] || text).length,
+        max,
+      };
+    })
+    .reduce<{
+      platform: MarketingPostPlatform;
+      left: number;
+      max: number;
+    } | null>(
+      (least, next) => (!least || next.left < least.left ? next : least),
+      null,
+    );
+
 export type PostProblem = ReturnType<typeof postProblems>[number];
 
 export const toPostBody = (

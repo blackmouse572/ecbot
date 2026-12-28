@@ -3,6 +3,7 @@ import {
   fromPost,
   postPlatforms,
   postProblems,
+  roomLeft,
   toLocalInput,
   toPostBody,
   withPostDay,
@@ -138,5 +139,25 @@ describe("post time picker", () => {
 
   it("sets the time and keeps the day", () => {
     expect(withPostTime("2030-12-09T20:30", "07:15")).toBe("2030-12-09T07:15");
+  });
+});
+
+describe("roomLeft", () => {
+  it("names the channel closest to its limit, counting its own version", () => {
+    expect(roomLeft(["FACEBOOK", "THREADS"], "x".repeat(189), {})).toEqual({
+      platform: "THREADS",
+      left: 311,
+      max: 500,
+    });
+    expect(
+      roomLeft(["FACEBOOK", "THREADS"], "x".repeat(189), {
+        THREADS: "short",
+      }),
+    ).toEqual({ platform: "THREADS", left: 495, max: 500 });
+  });
+
+  it("goes below zero when a version is too long, and is null with no channel", () => {
+    expect(roomLeft(["THREADS"], "x".repeat(520), {})?.left).toBe(-20);
+    expect(roomLeft([], "Tết", {})).toBeNull();
   });
 });

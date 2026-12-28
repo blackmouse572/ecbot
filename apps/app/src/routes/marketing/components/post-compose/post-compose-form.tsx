@@ -1,6 +1,5 @@
 import { useSearchParams } from "react-router-dom";
 import { RouteFocusModal, useRouteModal } from "@/components/modals";
-import { PlainTextEditor } from "@/components/common/plain-text-editor";
 import { KeyboundForm } from "@/components/utils/keybound-form";
 import { useAccounts } from "@/hooks/api/accounts";
 import {
@@ -10,13 +9,14 @@ import {
   type MarketingPostGetResponseDto,
   type MarketingPostPlatform,
 } from "@/hooks/api/marketing-posts";
+import { useDate } from "@/hooks/use-date";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { readApiError } from "@/libs/api-error";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Sparkles } from "@medusajs/icons";
+import { Sparkles, Spinner } from "@medusajs/icons";
 import { Button, clx, Heading, Text, toast } from "@medusajs/ui";
 import { Form } from "@repo/ui/common-components";
-import { useMemo, type FC } from "react";
+import { useMemo, useRef, type FC } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
@@ -28,6 +28,7 @@ import {
   type MarketingPostFormData,
 } from "../../schemas";
 import { PostAccountPicker } from "./post-account-picker";
+import { PostEditor } from "./post-editor";
 import { PostImages } from "./post-images";
 import { PostPreview } from "./post-preview";
 import { PostTimePicker } from "./post-time-picker";
@@ -36,6 +37,7 @@ import {
   isPostAccount,
   postPlatforms,
   postProblems,
+  roomLeft,
   toLocalInput,
   toPostBody,
 } from "./utils";
@@ -62,8 +64,10 @@ const EMPTY: MarketingPostFormData = {
 
 /** Soạn bài: write once, pick the accounts, see each channel's version. */
 export const PostComposeForm: FC<PostComposeFormProps> = ({ post }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const { getShortDate } = useDate();
   const { workspaceSlug } = useWorkspaceParams();
+  const photos = useRef<{ open: () => void }>(null);
   const { handleSuccess } = useRouteModal();
   const create = useCreateMarketingPost(workspaceSlug);
   const update = useUpdateMarketingPost(workspaceSlug);
@@ -186,17 +190,23 @@ export const PostComposeForm: FC<PostComposeFormProps> = ({ post }) => {
 
   const pending = create.isPending || update.isPending;
   const total = values.accountIds.length;
+  const room = roomLeft(platforms, values.text, values.variants);
+  const number = (value: number) => value.toLocaleString(i18n.language);
+  const time =
+    values.when === "later" && values.publishAt
+      ? getShortDate(new Date(values.publishAt))
+      : t("marketing.compose.preview.justNow");
 
   return (
     <RouteFocusModal.Form form={form}>
       <KeyboundForm onSubmit={handleSubmit} className="flex h-full flex-col">
         <RouteFocusModal.Header />
-        <RouteFocusModal.Body className="flex flex-1 flex-col items-center overflow-y-auto">
-          <div className="grid w-full max-w-[1120px] gap-x-10 gap-y-8 px-6 py-10 lg:grid-cols-[minmax(0,1fr)_400px]">
-            <div className="flex flex-col gap-y-6">
+        <RouteFocusModal.Body className="flex flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
+          <div className="flex flex-1 justify-center lg:overflow-y-auto">
+            <div className="flex w-full max-w-[660px] flex-col gap-y-7 px-6 py-10">
               <div className="flex flex-col gap-y-1">
                 <RouteFocusModal.Title asChild>
-                  <Heading level="h1">
+                  <Heading level="h1" className="animate-text-rise">
                     {t(
                       post
                         ? "marketing.compose.editTitle"
@@ -204,74 +214,30 @@ export const PostComposeForm: FC<PostComposeFormProps> = ({ post }) => {
                     )}
                   </Heading>
                 </RouteFocusModal.Title>
-                <Text size="small" className="text-ui-fg-subtle">
+                <Text
+                  size="small"
+                  className="text-ui-fg-subtle animate-text-rise-late"
+                >
                   {t("marketing.compose.description")}
                 </Text>
               </div>
 
               <Form.Field
                 control={form.control}
-                name="text"
-                render={({ field }) => (
-                  <Form.Item>
-                    <Form.Label>{t("marketing.compose.text")}</Form.Label>
-                    <PlainTextEditor
-                      value={field.value}
-                      onChange={field.onChange}
-                      onBlur={field.onBlur}
-                      label={t("marketing.compose.text")}
-                      className="[&_.ProseMirror]:min-h-48"
-                      placeholder={t("marketing.compose.textPlaceholder")}
-                      actions={
-                        <Button
-                          size="small"
-                          variant="transparent"
-                          type="button"
-                          isLoading={write.isPending}
-                          disabled={!values.text.trim() || !platforms.length}
-                          onClick={() => void writeAll()}
-                        >
-                          <Sparkles />
-                          {t("marketing.compose.ai.writeAll")}
-                        </Button>
-                      }
-                    />
-                    <Form.Hint>{t("marketing.compose.textHint")}</Form.Hint>
-                    <Form.ErrorMessage />
-                  </Form.Item>
-                )}
-              />
-
-              <Form.Field
-                control={form.control}
-                name="imageUrls"
-                render={({ field: { value, onChange } }) => (
-                  <Form.Item>
-                    <Form.Label optional={!needsPhoto.length}>
-                      {t("marketing.compose.images.label")}
-                    </Form.Label>
-                    <PostImages value={value} onChange={onChange} />
-                    {needsPhoto.map((platform) => (
-                      <Text
-                        key={platform}
-                        size="small"
-                        className="text-ui-fg-error"
-                      >
-                        {t("marketing.compose.problems.image", {
-                          channel: MARKETING_POST_PLATFORM_LABEL[platform],
-                        })}
-                      </Text>
-                    ))}
-                  </Form.Item>
-                )}
-              />
-
-              <Form.Field
-                control={form.control}
                 name="accountIds"
                 render={({ field: { value, onChange } }) => (
                   <Form.Item>
-                    <Form.Label>{t("marketing.compose.accounts")}</Form.Label>
+                    <div className="flex items-center justify-between">
+                      <Form.Label>{t("marketing.compose.accounts")}</Form.Label>
+                      {accounts.length > 0 && (
+                        <Text size="xsmall" className="text-ui-fg-subtle">
+                          {t("marketing.compose.picked", {
+                            count: value.length,
+                            total: accounts.length,
+                          })}
+                        </Text>
+                      )}
+                    </div>
                     {accounts.length ? (
                       <PostAccountPicker
                         accounts={accounts}
@@ -288,6 +254,103 @@ export const PostComposeForm: FC<PostComposeFormProps> = ({ post }) => {
                         {t("marketing.compose.noAccounts")}
                       </Text>
                     )}
+                    <Form.ErrorMessage />
+                  </Form.Item>
+                )}
+              />
+
+              <Form.Field
+                control={form.control}
+                name="text"
+                render={({ field }) => (
+                  <Form.Item>
+                    <Form.Label>{t("marketing.compose.text")}</Form.Label>
+                    <PostEditor
+                      value={field.value}
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                      label={t("marketing.compose.text")}
+                      placeholder={t("marketing.compose.textPlaceholder")}
+                      onAddPhoto={() => photos.current?.open()}
+                      status={
+                        room && (
+                          <Text
+                            size="xsmall"
+                            className={clx(
+                              "whitespace-nowrap px-1 tabular-nums transition-colors",
+                              room.left < 0
+                                ? "text-ui-fg-error"
+                                : room.left < room.max * 0.1
+                                  ? "text-ui-tag-orange-text"
+                                  : "text-ui-fg-muted",
+                            )}
+                          >
+                            {t(
+                              room.left < 0
+                                ? "marketing.compose.over"
+                                : "marketing.compose.left",
+                              {
+                                channel:
+                                  MARKETING_POST_PLATFORM_LABEL[room.platform],
+                                count: number(Math.abs(room.left)),
+                              },
+                            )}
+                          </Text>
+                        )
+                      }
+                      actions={
+                        <Button
+                          size="small"
+                          variant="secondary"
+                          type="button"
+                          disabled={
+                            write.isPending ||
+                            !values.text.trim() ||
+                            !platforms.length
+                          }
+                          onClick={() => void writeAll()}
+                        >
+                          {write.isPending ? (
+                            <>
+                              <Spinner className="text-ui-tag-purple-icon animate-spin" />
+                              <span className="shimmer">
+                                {t("marketing.compose.ai.writing", {
+                                  count: platforms.length,
+                                })}
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              <Sparkles className="text-ui-tag-purple-icon" />
+                              {t("marketing.compose.ai.writeAll")}
+                            </>
+                          )}
+                        </Button>
+                      }
+                    >
+                      <Form.Field
+                        control={form.control}
+                        name="imageUrls"
+                        render={({ field: { value, onChange } }) => (
+                          <PostImages
+                            ref={photos}
+                            value={value}
+                            onChange={onChange}
+                          />
+                        )}
+                      />
+                    </PostEditor>
+                    {needsPhoto.map((platform) => (
+                      <Text
+                        key={platform}
+                        size="small"
+                        className="text-ui-fg-error"
+                      >
+                        {t("marketing.compose.problems.image", {
+                          channel: MARKETING_POST_PLATFORM_LABEL[platform],
+                        })}
+                      </Text>
+                    ))}
                     <Form.ErrorMessage />
                   </Form.Item>
                 )}
@@ -341,35 +404,31 @@ export const PostComposeForm: FC<PostComposeFormProps> = ({ post }) => {
                 )}
               />
             </div>
+          </div>
 
-            <div className="flex flex-col gap-y-3 lg:sticky lg:top-10 lg:self-start">
-              <Text
-                size="small"
-                weight="plus"
-                className="flex h-7 items-center"
-              >
-                {t("marketing.compose.preview.title")}
-              </Text>
-              <PostPreview
-                platforms={platforms}
-                accountNames={accountNames}
-                counts={counts}
-                text={values.text}
-                imageUrls={values.imageUrls}
-                variants={values.variants}
-                problems={problems}
-                onVariant={setVariant}
-              />
-            </div>
+          <div className="bg-ui-bg-subtle border-ui-border-base shrink-0 border-t px-6 py-8 lg:w-[480px] lg:overflow-y-auto lg:border-t-0 lg:border-l lg:px-9 xl:w-[520px]">
+            <PostPreview
+              platforms={platforms}
+              accountNames={accountNames}
+              counts={counts}
+              text={values.text}
+              imageUrls={values.imageUrls}
+              variants={values.variants}
+              problems={problems}
+              time={time}
+              writing={write.isPending}
+              onVariant={setVariant}
+            />
           </div>
         </RouteFocusModal.Body>
         <RouteFocusModal.Footer>
-          <div className="flex items-center justify-end gap-x-2">
+          <div className="flex w-full items-center gap-x-2">
             <RouteFocusModal.Close asChild>
               <Button size="small" variant="secondary" type="button">
                 {t("actions.cancel")}
               </Button>
             </RouteFocusModal.Close>
+            <div className="flex-1" />
             <Button
               size="small"
               variant="secondary"
