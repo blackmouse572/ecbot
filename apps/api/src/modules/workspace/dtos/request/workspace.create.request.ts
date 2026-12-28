@@ -1,12 +1,19 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
+    IsEnum,
+    IsIn,
     IsNotEmpty,
     IsOptional,
     IsString,
     MaxLength,
     MinLength,
 } from 'class-validator';
+import { BUSINESS_TYPE_IDS } from '@repo/agent-blueprint';
 import { WORKSPACE_SLUG_MAX_LENGTH } from '../../constants/workspace.constant';
+import {
+    ENUM_WORKSPACE_ACQUISITION_SOURCE,
+    ENUM_WORKSPACE_TEAM_SIZE,
+} from '../../enums/workspace.enum';
 
 export class WorkSpaceCreateRequestDto {
     @ApiProperty({
@@ -56,4 +63,32 @@ export class WorkSpaceCreateRequestDto {
     @IsString()
     @MaxLength(64)
     avatarSeed?: string;
+
+    @ApiProperty({
+        enum: ENUM_WORKSPACE_TEAM_SIZE,
+        required: false,
+        description: 'How many people reply to customer messages.',
+    })
+    @IsOptional()
+    @IsEnum(ENUM_WORKSPACE_TEAM_SIZE)
+    teamSize?: ENUM_WORKSPACE_TEAM_SIZE;
+
+    @ApiProperty({
+        enum: ENUM_WORKSPACE_ACQUISITION_SOURCE,
+        required: false,
+        description: 'Where the owner heard about Ecbot.',
+    })
+    @IsOptional()
+    @IsEnum(ENUM_WORKSPACE_ACQUISITION_SOURCE)
+    acquisitionSource?: ENUM_WORKSPACE_ACQUISITION_SOURCE;
+
+    @ApiProperty({
+        enum: BUSINESS_TYPE_IDS,
+        required: false,
+        description:
+            'Business type picked at sign-up; the first agent starts on its template.',
+    })
+    @IsOptional()
+    @IsIn(BUSINESS_TYPE_IDS)
+    businessType?: string;
 }

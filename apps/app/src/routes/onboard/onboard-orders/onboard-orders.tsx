@@ -43,9 +43,9 @@ const CONNECT_ROWS = [
 ] as const;
 
 /**
- * Sign-up, screen 2: does Ecbot record orders, or send them to the shop's own
- * system? The answer sets "Quản lý đơn hàng trong Ecbot", then the owner goes
- * on to the agent builder with the welcome screen's answers.
+ * Sign-up, last screen: does Ecbot record orders, or send them to the shop's
+ * own system? The answer sets "Quản lý đơn hàng trong Ecbot", then the owner
+ * lands on the dashboard, whose checklist starts the agent builder.
  */
 export const OnboardOrders = () => {
   const { t, i18n } = useTranslation();
@@ -75,18 +75,11 @@ export const OnboardOrders = () => {
     setSearchParams(next, { replace: true });
   };
 
-  const builderPath = () => {
-    const params = new URLSearchParams(searchParams);
-    params.delete(ONBOARD_ORDERS_PARAMS.workspace);
-    params.delete(ONBOARD_ORDERS_PARAMS.mode);
-    return `/${workspace}/${ROUTES.Chatbot}/create?${params}`;
-  };
-
   // Skipping counts as "Ecbot tự ghi đơn": both buttons save the current pick.
   const finish = async () => {
     try {
       await mutateAsync({ enabled: mode === "self" });
-      navigate(builderPath());
+      navigate(`/${workspace}/${ROUTES.Dashboard}`, { replace: true });
     } catch (e) {
       toast.error(readApiError(e).message ?? t("onboard.orders.error"));
     }
@@ -109,7 +102,7 @@ export const OnboardOrders = () => {
             "flex flex-col items-center gap-4 text-center",
           )}
         >
-          <OnboardSteps step={2} total={SIGNUP_STEPS} />
+          <OnboardSteps step={3} total={SIGNUP_STEPS} />
           <LogoBox />
           <div>
             <Heading className="font-bold">{t("onboard.orders.title")}</Heading>

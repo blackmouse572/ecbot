@@ -838,6 +838,11 @@
         "body": "Tap here and we will show you the three pages you will use most."
       }
     },
+    "firstAgent": {
+      "title": "Start here",
+      "body": "Create your first agent. Ecbot drafts it for the business type you just picked, so you only answer a few questions.",
+      "start": "Create agent"
+    },
     "firstConversation": {
       "title": "Your first conversation is here!",
       "body": "A customer just messaged one of your channels. Open it to see how your agent answered.",
@@ -949,6 +954,32 @@
       "footnote": "You can change how Ecbot records orders in Workspace settings.",
       "learnMore": "Learn more",
       "error": "Couldn't save your choice. Please try again."
+    },
+    "team": {
+      "title": "A bit about your team",
+      "description": "Ecbot uses it to suggest how to share messages across your team.",
+      "fields": {
+        "teamSize": "How many people reply to messages?",
+        "acquisitionSource": "Where did you hear about Ecbot?"
+      },
+      "teamSizes": {
+        "SOLO": "Just me",
+        "TWO_TO_FIVE": "2 to 5 people",
+        "SIX_TO_TWENTY": "6 to 20 people",
+        "OVER_TWENTY": "More than 20"
+      },
+      "acquisitionSources": {
+        "FACEBOOK": "Facebook",
+        "TIKTOK": "TikTok",
+        "GOOGLE": "Google",
+        "FRIEND": "A friend",
+        "COMMUNITY": "A community group",
+        "OTHER": "Other"
+      },
+      "submit": "Continue",
+      "errors": {
+        "teamSize": "Pick one to continue, or press Skip."
+      }
     }
   },
   "join": {
