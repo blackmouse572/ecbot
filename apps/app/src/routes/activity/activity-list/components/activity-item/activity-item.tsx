@@ -49,7 +49,7 @@ const Name = ({
   user,
   ...props
 }: React.ComponentProps<"span"> & {
-  user: Pick<UserProfileResponseDto, "id" | "name" | "email" | "photo">;
+  user: Pick<UserProfileResponseDto, "id" | "name" | "email">;
 }) => {
   const { user: me } = useMe();
   const { t } = useTranslation();

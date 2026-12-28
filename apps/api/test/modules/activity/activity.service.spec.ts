@@ -210,6 +210,7 @@ describe('ActivityService.mapAdminList', () => {
         name,
         username: name.toLowerCase(),
         email: `${name.toLowerCase()}@example.com`,
+        avatar: `https://api.dicebear.com/10.x/thumbs/svg?seed=${id}`,
         password: `${id}-hash`,
         salt: `${id}-salt`,
         role: { id: 'r1', permissions: [] },
@@ -257,6 +258,17 @@ describe('ActivityService.mapAdminList', () => {
         expect(json).not.toContain('salt');
         expect(json).not.toContain('ABC123');
         expect(json).not.toContain('permissions');
+    });
+
+    it("shows each person's avatar", () => {
+        const [dto] = service.mapAdminList([entity() as any]);
+
+        expect(dto.by?.avatar).toBe(
+            'https://api.dicebear.com/10.x/thumbs/svg?seed=b1'
+        );
+        expect(dto.user?.avatar).toBe(
+            'https://api.dicebear.com/10.x/thumbs/svg?seed=u1'
+        );
     });
 
     it('leaves the workspace empty for activities outside one', () => {

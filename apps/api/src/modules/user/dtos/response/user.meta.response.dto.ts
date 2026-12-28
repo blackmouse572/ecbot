@@ -35,6 +35,13 @@ export class UserMetaResponseDto {
     @Expose()
     email: string;
 
+    @ApiProperty({
+        required: false,
+        example: 'https://api.dicebear.com/10.x/thumbs/svg?seed=lan',
+    })
+    @Expose()
+    avatar?: string;
+
     @ApiHideProperty()
     @Expose()
     photo?: AwsS3ResponseDto;

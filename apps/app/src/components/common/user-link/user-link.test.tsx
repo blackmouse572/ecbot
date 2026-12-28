@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { UserLink } from "./user-link";
 
@@ -14,6 +14,8 @@ const renderLink = (props: Parameters<typeof UserLink>[0]) =>
   );
 
 describe("UserLink", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
   it("shows the user's name rather than their email", () => {
     renderLink({ id: "u1", name: "Lan Nguyen", email: "lan@shop.vn" });
 
@@ -34,5 +36,25 @@ describe("UserLink", () => {
       "href",
       "/kunmart/settings/members/u1",
     );
+  });
+
+  it("shows the user's own picture", () => {
+    // jsdom never loads images, so Radix would only show the initial.
+    class LoadedImage extends EventTarget {
+      complete = true;
+      naturalWidth = 1;
+      src = "";
+    }
+    vi.stubGlobal("Image", LoadedImage);
+    const avatar = "https://api.dicebear.com/10.x/thumbs/svg?seed=lan";
+
+    const { container } = renderLink({
+      id: "u1",
+      name: "Lan Nguyen",
+      email: "lan@shop.vn",
+      avatar,
+    });
+
+    expect(container.querySelector(`img[src="${avatar}"]`)).not.toBeNull();
   });
 });

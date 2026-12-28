@@ -28,6 +28,7 @@ export type UserMetaResponseDto = {
     name: string;
     username: string;
     email: string;
+    avatar?: string;
 };
 
 export type AwsS3ResponseDto = {
