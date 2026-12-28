@@ -1666,6 +1666,160 @@ export const shots = [
     ],
   },
   {
+    name: "marketing-calendar",
+    path: "/:ws/marketing/posts",
+    marks: [
+      { id: "parts", target: "main >> role=tablist >> nth=0", pad: 4 },
+      {
+        id: "views",
+        target: "main >> text=/^(Week|Tuần)$/ >> nth=0",
+        to: "main >> text=/^(List|Danh sách)$/ >> nth=0",
+        pad: 6,
+      },
+      {
+        id: "upnext",
+        target: "main >> text=/^(Up next|Sắp đăng)$/",
+        up: 1,
+        pad: 2,
+      },
+      {
+        id: "rail",
+        target: "main >> text=/^(Upcoming dates|Dịp sắp tới)$/",
+        to: "main >> text=/^(Add a shop date|Thêm dịp của shop)$/",
+        pad: 8,
+      },
+      {
+        id: "write",
+        target: "main >> text=/^(Write a post|Soạn bài)$/ >> nth=0",
+        pad: 4,
+      },
+    ],
+  },
+  {
+    name: "marketing-suggestions",
+    path: "/:ws/marketing/posts?view=list&tab=SUGGESTED",
+    marks: [
+      {
+        id: "card",
+        target:
+          "main >> text=/^(Approve and schedule|Duyệt và lên lịch)$/ >> nth=0",
+        up: 4,
+        pad: 2,
+      },
+      {
+        id: "approve",
+        target:
+          "main >> role=button[name=/^(Approve and schedule|Duyệt và lên lịch)$/] >> nth=0",
+        pad: 4,
+      },
+      {
+        id: "settings",
+        target: "main >> text=/^(Suggestion settings|Cài đặt gợi ý)$/ >> nth=0",
+        pad: 4,
+      },
+    ],
+  },
+  {
+    name: "marketing-profile",
+    path: "/:ws/marketing/posts?part=messages",
+    marks: [
+      {
+        id: "used",
+        target: "main >> text=/^(Used when writing:|Dùng khi viết:)$/",
+        up: 1,
+        pad: 4,
+      },
+      {
+        id: "messages",
+        target: "main >> text=/^(Key messages|Thông điệp chính)$/",
+        up: 2,
+        pad: 2,
+      },
+      {
+        id: "pillars",
+        target: "main >> text=/^(Content pillars|Trụ cột nội dung)$/",
+        up: 2,
+        pad: 2,
+      },
+    ],
+  },
+  {
+    name: "marketing-voice",
+    path: "/:ws/marketing/posts?part=voice",
+    marks: [
+      {
+        id: "how",
+        target: "main >> text=/^(How it sounds|Cách nói)$/",
+        up: 2,
+        pad: 2,
+      },
+      {
+        id: "words",
+        target: "main >> text=/^(Words|Từ ngữ)$/",
+        up: 2,
+        pad: 2,
+      },
+      {
+        id: "pair",
+        target:
+          "main >> text=/^(Right and wrong voice|Đúng giọng và sai giọng)$/",
+        up: 2,
+        pad: 2,
+      },
+    ],
+  },
+  {
+    name: "marketing-competitors",
+    path: "/:ws/marketing/posts?part=competitors",
+    marks: [
+      {
+        id: "gaps",
+        target: "main >> text=/^(Gaps|Khoảng trống)$/",
+        up: 2,
+        pad: 2,
+      },
+      {
+        id: "compare",
+        target: "main >> text=/^(Compare|So sánh)$/",
+        up: 2,
+        pad: 2,
+      },
+      {
+        id: "add",
+        target: "main >> text=/^(Add competitor|Thêm đối thủ)$/ >> nth=0",
+        pad: 4,
+      },
+    ],
+  },
+  {
+    name: "marketing-suggest-settings",
+    path: "/:ws/marketing/posts/suggest-settings",
+    setup: async (page) => {
+      await page.getByRole("dialog").getByRole("switch").first().waitFor();
+      await page.waitForTimeout(600);
+    },
+    marks: [
+      {
+        id: "switch",
+        target: "[role=dialog] >> role=switch >> nth=0",
+        up: 1,
+        pad: 4,
+      },
+      {
+        id: "when",
+        target: "[role=dialog] >> text=/^(Posts a week|Số bài mỗi tuần)$/",
+        to: "[role=dialog] >> text=/^(Sun|CN)$/",
+        pad: 6,
+      },
+      {
+        id: "ideas",
+        target: "[role=dialog] >> text=/^(Ideas from|Lấy ý từ)$/",
+        to: "[role=dialog] >> text=/^(Holidays and sale days|Ngày lễ và ngày sale)/",
+        pad: 6,
+      },
+    ],
+  },
+  {
     name: "marketing-post-channel",
     path: "/:ws/accounts/a4",
     setup: async (page) => {
