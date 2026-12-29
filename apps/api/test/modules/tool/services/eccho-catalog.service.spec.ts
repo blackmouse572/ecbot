@@ -1,14 +1,15 @@
-import { commerceUrl } from 'src/modules/tool/constants/eccho-toolkits.constant';
 import { EcchoCatalogService } from 'src/modules/tool/services/eccho-catalog.service';
 
 describe('EcchoCatalogService', () => {
     const overrides = { findBySlug: jest.fn(), findAllBySlug: jest.fn() };
-    const service = new EcchoCatalogService(overrides as any);
+    const settings = { findByKey: jest.fn() };
+    const service = new EcchoCatalogService(overrides as any, settings as any);
 
     beforeEach(() => {
         jest.clearAllMocks();
         overrides.findAllBySlug.mockResolvedValue(new Map());
         overrides.findBySlug.mockResolvedValue(null);
+        settings.findByKey.mockResolvedValue(null);
     });
 
     const withUrl = (fields: object = {}) =>
@@ -144,15 +145,66 @@ describe('EcchoCatalogService', () => {
     });
 });
 
-describe('commerceUrl', () => {
+describe('EcchoCatalogService: commerce toolkits', () => {
+    const overrides = { findBySlug: jest.fn(), findAllBySlug: jest.fn() };
+    const settings = { findByKey: jest.fn() };
+    const service = new EcchoCatalogService(overrides as any, settings as any);
+    const sapo = async () =>
+        (await service.listMerged()).find(t => t.slug === 'sapo');
+
+    beforeEach(() => {
+        jest.clearAllMocks();
+        overrides.findAllBySlug.mockResolvedValue(new Map());
+        overrides.findBySlug.mockResolvedValue(null);
+        settings.findByKey.mockResolvedValue(null);
+    });
     afterEach(() => delete process.env['ECCHO_COMMERCE_MCP_URL']);
 
-    it("points at the platform's path on the commerce worker", () => {
-        process.env['ECCHO_COMMERCE_MCP_URL'] = 'https://commerce.example.com/';
-        expect(commerceUrl('sapo')).toBe('https://commerce.example.com/sapo');
+    it("points at the platform's path on the env commerce server", async () => {
+        process.env['ECCHO_COMMERCE_MCP_URL'] = 'https://env.example.com/';
+
+        expect(await sapo()).toMatchObject({
+            baseUrl: 'https://env.example.com/sapo',
+        });
     });
 
-    it('is empty while the worker is not configured', () => {
-        expect(commerceUrl('sapo')).toBe('');
+    it('uses the address saved in system settings over env', async () => {
+        process.env['ECCHO_COMMERCE_MCP_URL'] = 'https://env.example.com';
+        settings.findByKey.mockResolvedValue({
+            value: 'https://saved.example.com/',
+        });
+
+        expect(await sapo()).toMatchObject({
+            baseUrl: 'https://saved.example.com/sapo',
+        });
+        expect(settings.findByKey).toHaveBeenCalledWith(
+            'ECCHO_COMMERCE_MCP_URL'
+        );
+        expect(await service.findDefaultBySlug('pancake')).toMatchObject({
+            baseUrl: 'https://saved.example.com/pancake',
+        });
+    });
+
+    it("keeps a toolkit's own server URL over the shared address", async () => {
+        settings.findByKey.mockResolvedValue({
+            value: 'https://saved.example.com',
+        });
+        overrides.findBySlug.mockResolvedValue({
+            serverUrl: 'https://own.example.com/sapo',
+        });
+
+        expect(await service.findMergedBySlug('sapo')).toMatchObject({
+            baseUrl: 'https://own.example.com/sapo',
+        });
+    });
+
+    it('leaves the other toolkits alone', async () => {
+        settings.findByKey.mockResolvedValue({
+            value: 'https://saved.example.com',
+        });
+
+        expect(
+            (await service.listMerged()).find(t => t.slug === 'kiotviet')
+        ).toMatchObject({ baseUrl: '' });
     });
 });

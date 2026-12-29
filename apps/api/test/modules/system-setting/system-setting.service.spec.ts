@@ -169,6 +169,47 @@ describe('SystemSettingService', () => {
             });
         });
 
+        it('saves the commerce MCP server address without a trailing slash', async () => {
+            const result = await build().update(
+                ENUM_SYSTEM_SETTING_KEY.ECCHO_COMMERCE_MCP_URL,
+                ' https://commerce.example.com/ ',
+                admin
+            );
+
+            expect(result.value).toBe('https://commerce.example.com');
+        });
+
+        it('keeps a path on the commerce MCP server address', async () => {
+            const result = await build().update(
+                ENUM_SYSTEM_SETTING_KEY.ECCHO_COMMERCE_MCP_URL,
+                'https://example.com/commerce/',
+                admin
+            );
+
+            expect(result.value).toBe('https://example.com/commerce');
+        });
+
+        it.each([
+            'commerce.example.com',
+            'http://commerce.example.com',
+            'https://',
+            '',
+            42,
+            // Each would swallow the /<platform> path or carry a secret.
+            'https://commerce.example.com?x=1',
+            'https://commerce.example.com#top',
+            'https://user:pass@commerce.example.com',
+        ])('refuses %p as the commerce MCP server address', async value => {
+            await expect(
+                build().update(
+                    ENUM_SYSTEM_SETTING_KEY.ECCHO_COMMERCE_MCP_URL,
+                    value,
+                    admin
+                )
+            ).rejects.toThrow(BadRequestException);
+            expect(repository.create).not.toHaveBeenCalled();
+        });
+
         it('saves a model on an added provider as <slug>:<model>', async () => {
             const result = await build().update(
                 ENUM_SYSTEM_SETTING_KEY.CLASSIFIER_MODEL,

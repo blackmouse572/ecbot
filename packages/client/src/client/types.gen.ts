@@ -4510,15 +4510,15 @@ export type SystemSettingUpdatedByResponseDto = {
 };
 
 export type SystemSettingResponseDto = {
-    key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
-    group: 'AI_MODEL' | 'AI_TIMEOUT';
-    type: 'MODEL' | 'SECONDS';
+    key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS' | 'ECCHO_COMMERCE_MCP_URL';
+    group: 'AI_MODEL' | 'AI_TIMEOUT' | 'TOOLS';
+    type: 'MODEL' | 'SECONDS' | 'URL';
     /**
      * MODEL only: which models fit; GET /:key/models lists them.
      */
     modelKind?: 'TEXT' | 'VISION' | 'DECISIONS';
     /**
-     * The saved value, or null when nothing is saved and the AI service uses its own env or default.
+     * The saved value, or null when nothing is saved and the service that reads it uses its own env or default.
      */
     value: string | number | null;
     source: 'DATABASE' | 'DEFAULT';
@@ -4552,7 +4552,7 @@ export type ChatbotModelResponseDto = {
 
 export type SystemSettingUpdateRequestDto = {
     /**
-     * A model id for MODEL settings, a number of seconds for SECONDS settings. Checked against the setting by the service.
+     * A model id for MODEL settings, a number of seconds for SECONDS settings, an https address for URL settings. Checked against the setting by the service.
      */
     value: string | number;
 };
@@ -4639,7 +4639,7 @@ export type AiProviderTestResponseDto = {
     /**
      * The jobs it would take on if saved now.
      */
-    jobs: Array<'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS'>;
+    jobs: Array<'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS' | 'ECCHO_COMMERCE_MCP_URL'>;
 };
 
 export type AiProviderCreateRequestDto = {
@@ -4671,7 +4671,7 @@ export type AiProviderSavedResponseDto = {
     /**
      * The jobs (model settings) this provider took on.
      */
-    jobs: Array<'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS'>;
+    jobs: Array<'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS' | 'ECCHO_COMMERCE_MCP_URL'>;
 };
 
 export type AiProviderUpdateRequestDto = {
@@ -25568,7 +25568,7 @@ export type SystemSettingAdminControllerModelsV1Data = {
         'x-custom-lang'?: string;
     };
     path: {
-        key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
+        key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS' | 'ECCHO_COMMERCE_MCP_URL';
     };
     query?: never;
     url: '/api/v1/admin/system-settings/{key}/models';
@@ -25647,7 +25647,7 @@ export type SystemSettingAdminControllerResetV1Data = {
         'x-custom-lang'?: string;
     };
     path: {
-        key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
+        key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS' | 'ECCHO_COMMERCE_MCP_URL';
     };
     query?: never;
     url: '/api/v1/admin/system-settings/{key}';
@@ -25726,7 +25726,7 @@ export type SystemSettingAdminControllerUpdateV1Data = {
         'x-custom-lang'?: string;
     };
     path: {
-        key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
+        key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS' | 'ECCHO_COMMERCE_MCP_URL';
     };
     query?: never;
     url: '/api/v1/admin/system-settings/{key}';
@@ -26050,7 +26050,7 @@ export type AiProviderAdminControllerModelsV1Data = {
         'x-custom-lang'?: string;
     };
     path: {
-        key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
+        key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS' | 'ECCHO_COMMERCE_MCP_URL';
     };
     query?: never;
     url: '/api/v1/admin/ai-providers/models/{key}';

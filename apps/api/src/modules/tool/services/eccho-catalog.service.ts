@@ -9,6 +9,8 @@ import {
 } from 'src/modules/tool/interfaces/composio.interface';
 import { ToolkitOverrideEntity } from 'src/modules/tool/repository/entities/toolkit-override.entity';
 import { ToolkitOverrideRepository } from 'src/modules/tool/repository/repositories/toolkit-override.repository';
+import { ENUM_SYSTEM_SETTING_KEY } from 'src/modules/system-setting/enums/system-setting.enum';
+import { SystemSettingRepository } from 'src/modules/system-setting/repository/repositories/system-setting.repository';
 
 export type MergedEcchoToolkit = EcchoToolkitDef & {
     disabled: boolean;
@@ -18,7 +20,10 @@ export type MergedEcchoToolkit = EcchoToolkitDef & {
 
 @Injectable()
 export class EcchoCatalogService {
-    constructor(private readonly overrides: ToolkitOverrideRepository) {}
+    constructor(
+        private readonly overrides: ToolkitOverrideRepository,
+        private readonly settings: SystemSettingRepository
+    ) {}
 
     /**
      * What workspaces see: admin edits applied, disabled toolkits and ones
@@ -60,25 +65,72 @@ export class EcchoCatalogService {
         return ECCHO_TOOLKITS.find(t => t.slug === slug);
     }
 
+    /** The code definition with its commerce server address filled in. */
+    async findDefaultBySlug(
+        slug: string
+    ): Promise<EcchoToolkitDef | undefined> {
+        const def = this.findBySlug(slug);
+        if (!def) return undefined;
+        return EcchoCatalogService.resolve(def, await this.commerceServer());
+    }
+
     /** Merged definition for admins, disabled or not. */
     async findMergedBySlug(
         slug: string
     ): Promise<MergedEcchoToolkit | undefined> {
-        const override = await this.overrides.findBySlug(slug);
+        const [override, server] = await Promise.all([
+            this.overrides.findBySlug(slug),
+            this.commerceServer(),
+        ]);
         const def =
             this.findBySlug(slug) ?? EcchoCatalogService.custom(override);
         if (!def) return undefined;
-        return EcchoCatalogService.merge(def, override);
+        return EcchoCatalogService.merge(
+            EcchoCatalogService.resolve(def, server),
+            override
+        );
     }
 
     async listMerged(): Promise<MergedEcchoToolkit[]> {
-        const overrides = await this.overrides.findAllBySlug();
+        const [overrides, server] = await Promise.all([
+            this.overrides.findAllBySlug(),
+            this.commerceServer(),
+        ]);
         const customs = [...overrides.values()].flatMap(row =>
             this.findBySlug(row.slug) ? [] : [EcchoCatalogService.custom(row)]
         );
         return [...ECCHO_TOOLKITS, ...customs.filter(def => !!def)].map(def =>
-            EcchoCatalogService.merge(def, overrides.get(def.slug))
+            EcchoCatalogService.merge(
+                EcchoCatalogService.resolve(def, server),
+                overrides.get(def.slug)
+            )
         );
+    }
+
+    /** The saved system setting, then env; empty when neither is set. */
+    private async commerceServer(): Promise<string> {
+        const row = await this.settings.findByKey(
+            ENUM_SYSTEM_SETTING_KEY.ECCHO_COMMERCE_MCP_URL
+        );
+        // Saved only after SystemSettingService checked it is an https address.
+        const saved = row ? String(row.value) : '';
+
+        return (
+            saved ||
+            process.env[ENUM_SYSTEM_SETTING_KEY.ECCHO_COMMERCE_MCP_URL] ||
+            ''
+        ).replace(/\/+$/, '');
+    }
+
+    private static resolve(
+        def: EcchoToolkitDef,
+        server: string
+    ): EcchoToolkitDef {
+        if (!def.commercePath) return def;
+        return {
+            ...def,
+            baseUrl: server ? `${server}/${def.commercePath}` : '',
+        };
     }
 
     async getCategories(): Promise<{ id: string; name: string }[]> {

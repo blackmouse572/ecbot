@@ -5,7 +5,7 @@ import { SystemSettingValue } from '../../interfaces/system-setting.interface';
 export class SystemSettingUpdateRequestDto {
     @ApiProperty({
         description:
-            'A model id for MODEL settings, a number of seconds for SECONDS settings. Checked against the setting by the service.',
+            'A model id for MODEL settings, a number of seconds for SECONDS settings, an https address for URL settings. Checked against the setting by the service.',
         oneOf: [{ type: 'string' }, { type: 'number' }],
         example: 'z-ai/glm-5.3-flash',
     })

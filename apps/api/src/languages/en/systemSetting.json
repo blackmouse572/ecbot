@@ -8,6 +8,7 @@
     "error": {
         "invalidModel": "Enter a model id, such as z-ai/glm-5.3-flash or claude:claude-haiku-5-5.",
         "invalidSeconds": "Enter a number of seconds from {min} to {max}.",
+        "invalidUrl": "Enter an address that starts with https://, such as https://commerce.ecbot.dev.",
         "notModel": "Only AI model settings have a model list.",
         "unknownProvider": "This model's provider is not added. Add it on the AI settings page first.",
         "providerCannot": "This provider can't do this job. Pick a model from another provider."

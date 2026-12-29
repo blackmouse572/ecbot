@@ -33,7 +33,7 @@ export class SystemSettingResponseDto {
 
     @ApiProperty({
         description:
-            'The saved value, or null when nothing is saved and the AI service uses its own env or default.',
+            'The saved value, or null when nothing is saved and the service that reads it uses its own env or default.',
         oneOf: [{ type: 'string' }, { type: 'number' }],
         nullable: true,
         required: true,
