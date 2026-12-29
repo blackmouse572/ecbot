@@ -8,19 +8,7 @@ import { IconCircleCheckFilled, IconLoader2 } from "@tabler/icons-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
-
-type Step = NonNullable<AgentLearnRunResponseDto["step"]>;
-
-/** The rows the owner sees; the careful second pass shows as checking. */
-const ROWS = ["read", "choose", "extract", "check", "write"] as const;
-const ROW_OF: Record<Step, (typeof ROWS)[number]> = {
-  read: "read",
-  choose: "choose",
-  extract: "extract",
-  check: "check",
-  escalate: "check",
-  write: "write",
-};
+import { LEARN_ROWS, learnRowIndex } from "../learn-steps";
 
 type Props = {
   run: AgentLearnRunResponseDto | null;
@@ -45,7 +33,7 @@ export const LearnProgress: FC<Props> = ({
 }) => {
   const { t } = useTranslation();
   const reduceMotion = useReducedMotion();
-  const current = run?.step ? ROWS.indexOf(ROW_OF[run.step]) : 0;
+  const current = learnRowIndex(run?.step);
   const failed = run?.status === "FAILED";
   const name =
     channels.length === 1
@@ -67,7 +55,7 @@ export const LearnProgress: FC<Props> = ({
           </Heading>
 
           <ol className="bg-ui-bg-base shadow-elevation-card-rest flex w-full flex-col gap-4 rounded-lg p-5">
-            {ROWS.map((row, i) => {
+            {LEARN_ROWS.map((row, i) => {
               const done = !failed && i < current;
               const active = !failed && i === current;
               return (
