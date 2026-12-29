@@ -14,6 +14,7 @@ import {
     SYSTEM_SETTING_MODEL_MAX_LENGTH,
     SYSTEM_SETTING_MODEL_PATTERN,
     SYSTEM_SETTING_PROVIDER_MODEL_PATTERN,
+    SYSTEM_SETTING_URL_MAX_LENGTH,
 } from '../constants/system-setting.constant';
 import { SystemSettingResponseDto } from '../dtos/response/system-setting.response.dto';
 import {
@@ -174,6 +175,10 @@ export class SystemSettingService {
             throw this.invalid('systemSetting.error.invalidModel');
         }
 
+        if (definition.type === ENUM_SYSTEM_SETTING_TYPE.URL) {
+            return this.validateUrl(value);
+        }
+
         if (
             typeof value === 'number' &&
             Number.isFinite(value) &&
@@ -187,6 +192,29 @@ export class SystemSettingService {
             min: definition.min,
             max: definition.max,
         });
+    }
+
+    /** An https address with a host, kept without a trailing slash. */
+    private validateUrl(value: SystemSettingValue): string {
+        const raw = typeof value === 'string' ? value.trim() : '';
+        let url: URL | undefined;
+
+        try {
+            url = new URL(raw);
+        } catch {
+            url = undefined;
+        }
+
+        if (
+            !url ||
+            url.protocol !== 'https:' ||
+            !url.hostname ||
+            raw.length > SYSTEM_SETTING_URL_MAX_LENGTH
+        ) {
+            throw this.invalid('systemSetting.error.invalidUrl');
+        }
+
+        return raw.replace(/\/+$/, '');
     }
 
     private invalid(

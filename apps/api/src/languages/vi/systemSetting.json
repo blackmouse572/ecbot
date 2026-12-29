@@ -8,6 +8,7 @@
     "error": {
         "invalidModel": "Nhập mã mô hình, ví dụ z-ai/glm-5.3-flash hoặc claude:claude-haiku-5-5.",
         "invalidSeconds": "Nhập số giây từ {min} đến {max}.",
+        "invalidUrl": "Nhập địa chỉ bắt đầu bằng https://, ví dụ https://commerce.ecbot.dev.",
         "notModel": "Chỉ cài đặt model AI mới có danh sách model.",
         "unknownProvider": "Nhà cung cấp của mô hình này chưa được thêm. Thêm ở trang cài đặt AI trước.",
         "providerCannot": "Nhà cung cấp này không làm được việc này. Chọn mô hình của nhà cung cấp khác."

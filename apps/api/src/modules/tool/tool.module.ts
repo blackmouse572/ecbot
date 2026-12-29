@@ -1,5 +1,6 @@
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { AiCacheModule } from 'src/modules/ai-cache/ai-cache.module';
+import { SystemSettingRepositoryModule } from 'src/modules/system-setting/repository/system-setting.repository.module';
 import { Module } from '@nestjs/common';
 import { ToolEntity } from 'src/modules/tool/repository/entities/tool.entity';
 import { ChatbotToolEntity } from 'src/modules/tool/repository/entities/chatbot-tool.entity';
@@ -39,6 +40,7 @@ import { ToolInstallSessionPruneScheduler } from 'src/modules/tool/schedulers/to
             ToolkitOverrideEntity,
         ]),
         AiCacheModule,
+        SystemSettingRepositoryModule,
     ],
     providers: [
         ToolRepository,

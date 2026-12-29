@@ -15,6 +15,10 @@ describe('ToolkitAdminService', () => {
         listMerged: jest.fn(),
         findMergedBySlug: jest.fn(),
         findBySlug: jest.fn(),
+        // The code definition, with the commerce address the catalog resolves.
+        findDefaultBySlug: jest.fn(async (slug: string) =>
+            ecchoCatalog.findBySlug(slug)
+        ),
     };
     const composioCatalog = { getToolkits: jest.fn() };
     const config = { get: jest.fn() };

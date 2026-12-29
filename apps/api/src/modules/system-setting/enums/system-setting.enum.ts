@@ -1,8 +1,9 @@
 /**
  * Settings a super admin can change from the admin app without a deploy.
  * Only keys listed here can be saved: anything else (secrets, connection
- * strings, URLs, data-shape settings) stays env-only. The names match the
- * env vars of the service that reads them, which keeps env as the fallback.
+ * strings, callback URLs, data-shape settings) stays env-only. The names
+ * match the env vars of the service that reads them, which keeps env as the
+ * fallback.
  */
 export enum ENUM_SYSTEM_SETTING_KEY {
     /** Default reply model for new agents, and for an agent whose own model's provider is gone. */
@@ -16,11 +17,14 @@ export enum ENUM_SYSTEM_SETTING_KEY {
     VISION_MODEL = 'VISION_MODEL',
     CHAT_MODEL_TIMEOUT_SECONDS = 'CHAT_MODEL_TIMEOUT_SECONDS',
     CLASSIFIER_TIMEOUT_SECONDS = 'CLASSIFIER_TIMEOUT_SECONDS',
+    /** The commerce-mcp Worker that Sapo, Pancake POS and Haravan install from. */
+    ECCHO_COMMERCE_MCP_URL = 'ECCHO_COMMERCE_MCP_URL',
 }
 
 export enum ENUM_SYSTEM_SETTING_GROUP {
     AI_MODEL = 'AI_MODEL',
     AI_TIMEOUT = 'AI_TIMEOUT',
+    TOOLS = 'TOOLS',
 }
 
 export enum ENUM_SYSTEM_SETTING_TYPE {
@@ -31,6 +35,8 @@ export enum ENUM_SYSTEM_SETTING_TYPE {
      */
     MODEL = 'MODEL',
     SECONDS = 'SECONDS',
+    /** A public https address with no secret in it. */
+    URL = 'URL',
 }
 
 export enum ENUM_SYSTEM_SETTING_SOURCE {

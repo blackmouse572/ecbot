@@ -5,22 +5,16 @@ export interface EcchoToolkitDef {
     logo?: string;
     categories: Array<{ id: string; name: string }>;
     baseUrl: string;
+    /**
+     * Served by the commerce-mcp Worker (github.com/blackmouse572/commerce-mcp)
+     * at <commerce server>/<this path>. The server address is the
+     * ECCHO_COMMERCE_MCP_URL system setting, then env; the catalog resolves
+     * it, and with neither set the toolkit stays off the marketplace.
+     */
+    commercePath?: string;
     mcpPath: string;
     authorizePath: string;
 }
-
-/**
- * The commerce-mcp Worker (github.com/blackmouse572/commerce-mcp) serves
- * one platform per path. Empty when the Worker isn't configured, which
- * keeps its toolkits off the marketplace.
- */
-export const commerceUrl = (path: string): string => {
-    const base = (process.env['ECCHO_COMMERCE_MCP_URL'] ?? '').replace(
-        /\/+$/,
-        ''
-    );
-    return base ? `${base}/${path}` : '';
-};
 
 const COMMERCE_CATEGORIES = [
     { id: 'ecommerce', name: 'E-commerce' },
@@ -48,7 +42,8 @@ export const ECCHO_TOOLKITS: EcchoToolkitDef[] = [
         description:
             'Let your chatbot look up products, stock, customers and orders in Sapo, and create draft orders for you to confirm.',
         categories: COMMERCE_CATEGORIES,
-        baseUrl: commerceUrl('sapo'),
+        baseUrl: '',
+        commercePath: 'sapo',
         mcpPath: '/mcp',
         authorizePath: '/authorize',
     },
@@ -58,7 +53,8 @@ export const ECCHO_TOOLKITS: EcchoToolkitDef[] = [
         description:
             'Let your chatbot look up products, stock, customers and orders in Pancake POS, and create new orders for you to confirm.',
         categories: COMMERCE_CATEGORIES,
-        baseUrl: commerceUrl('pancake'),
+        baseUrl: '',
+        commercePath: 'pancake',
         mcpPath: '/mcp',
         authorizePath: '/authorize',
     },
@@ -68,7 +64,8 @@ export const ECCHO_TOOLKITS: EcchoToolkitDef[] = [
         description:
             'Let your chatbot look up products, stock, customers and orders in Haravan, and create orders for you to confirm.',
         categories: COMMERCE_CATEGORIES,
-        baseUrl: commerceUrl('haravan'),
+        baseUrl: '',
+        commercePath: 'haravan',
         mcpPath: '/mcp',
         authorizePath: '/authorize',
     },

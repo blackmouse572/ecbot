@@ -6,6 +6,9 @@ import { ENUM_SYSTEM_SETTING_KEY } from 'src/modules/system-setting/enums/system
 const NEVER_EDITABLE =
     /KEY|SECRET|TOKEN|PASSWORD|CREDENTIAL|URL|DSN|DATABASE|REDIS|EMBEDDING/;
 
+// Public addresses Ecbot calls out to, which hold no secret.
+const PUBLIC_URLS = [ENUM_SYSTEM_SETTING_KEY.ECCHO_COMMERCE_MCP_URL];
+
 describe('SYSTEM_SETTINGS', () => {
     it('defines every key once', () => {
         expect(SYSTEM_SETTINGS.map(setting => setting.key)).toEqual(
@@ -13,10 +16,11 @@ describe('SYSTEM_SETTINGS', () => {
         );
     });
 
-    it.each(Object.values(ENUM_SYSTEM_SETTING_KEY))(
-        '%s is not a secret, a connection or a data-shape setting',
-        key => {
-            expect(key).not.toMatch(NEVER_EDITABLE);
-        }
-    );
+    it.each(
+        Object.values(ENUM_SYSTEM_SETTING_KEY).filter(
+            key => !PUBLIC_URLS.includes(key)
+        )
+    )('%s is not a secret, a connection or a data-shape setting', key => {
+        expect(key).not.toMatch(NEVER_EDITABLE);
+    });
 });

@@ -16,5 +16,5 @@ export interface ISystemSettingDefinition {
     max?: number;
 }
 
-/** A saved value: a model id or a number of seconds. */
+/** A saved value: a model id, a number of seconds or an address. */
 export type SystemSettingValue = string | number;
