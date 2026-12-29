@@ -30,3 +30,12 @@ export enum ENUM_ACCOUNT_TYPE {
 export enum ENUM_ACCOUNT_SKIP_REASON {
     PLAN_LIMIT = 'PLAN_LIMIT',
 }
+
+/** Whether a channel offered in the Chọn kênh step can be picked. */
+export enum ENUM_ACCOUNT_LINK_CANDIDATE_STATE {
+    AVAILABLE = 'AVAILABLE',
+    /** Already in this workspace: its token is refreshed on confirm. */
+    LINKED_HERE = 'LINKED_HERE',
+    /** Another workspace has it: it cannot be picked. */
+    LINKED_ELSEWHERE = 'LINKED_ELSEWHERE',
+}

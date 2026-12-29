@@ -24,6 +24,8 @@ vi.mock("@/hooks/use-workspace-params", () => ({
 
 vi.mock("@/hooks/api/accounts", () => ({
   useLinkAccount: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  usePreviewAccountLink: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useConfirmAccountLink: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
 vi.mock("@/hooks/use-oauth-login", () => ({

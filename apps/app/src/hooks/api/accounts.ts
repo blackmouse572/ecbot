@@ -11,6 +11,8 @@ import {
   accountControllerFindUnlinkedAccountsV1,
   accountControllerGetChannelQuotaV1,
   accountControllerGetDetailV1,
+  accountControllerLinkConfirmV1,
+  accountControllerLinkPreviewV1,
   accountControllerLinkV1,
   accountControllerListV1,
   accountControllerProvisionApiChannelV1,
@@ -30,7 +32,11 @@ import {
   type AccountControllerListV1Response,
   type AccountGetDetailResponseDto,
   type HistoryImportStartRequestDto,
+  type AccountLinkConfirmRequestDto,
+  type AccountLinkPreviewRequestDto,
+  type AccountLinkPreviewResponseDto,
   type AccountLinkRequestDto,
+  type AccountLinkResponseDto,
   type AccountKakaoSkillResponseDto,
   type AccountProvisionApiChannelRequestDto,
   type AccountProvisionKakaoRequestDto,
@@ -221,6 +227,49 @@ export function useUnlinkAccounts(
     count: data?._metadata?.pagination?.total ?? 0,
   };
 }
+
+export type {
+  AccountLinkCandidateResponseDto,
+  AccountLinkPreviewResponseDto,
+  AccountLinkResponseDto,
+} from "@repo/client";
+
+/**
+ * Exchanges a Facebook or WhatsApp sign-in for the channels it offers,
+ * without connecting any; confirm the picked ones with
+ * `useConfirmAccountLink`.
+ */
+export const usePreviewAccountLink = () => {
+  const { workspace } = useWorkspace();
+  return useMutation({
+    mutationFn: (data: AccountLinkPreviewRequestDto) =>
+      accountControllerLinkPreviewV1({
+        body: data,
+        path: { workspace: workspace?.id || "" },
+        throwOnError: true,
+      }).then((res) => (res.data as A).data as AccountLinkPreviewResponseDto),
+  });
+};
+
+/** Connects the channels picked from a previewed sign-in. */
+export const useConfirmAccountLink = () => {
+  const { workspace } = useWorkspace();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: AccountLinkConfirmRequestDto) =>
+      accountControllerLinkConfirmV1({
+        body: data,
+        path: { workspace: workspace?.id || "" },
+        throwOnError: true,
+      }).then((res) => (res.data as A).data as AccountLinkResponseDto),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: accountQueryKeys.lists() });
+      queryClient.invalidateQueries({
+        queryKey: accountQueryKeys.channelQuota(workspace?.id ?? ""),
+      });
+    },
+  });
+};
 
 export const useLinkAccount = () => {
   const { workspace } = useWorkspace();

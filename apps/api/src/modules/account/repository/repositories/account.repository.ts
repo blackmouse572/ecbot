@@ -12,7 +12,9 @@ import { WorkspaceEntity } from '@app/modules/workspace/repository/entities/work
 import { WorkspaceMemberEntity } from '@app/modules/workspace/repository/entities/workspace-member.entity';
 import { IDatabaseCreateOptions } from '../../../../common/database/interfaces/database.interface';
 
-const WORKSPACE_LIST_POPULATE = ['workspace', 'addedBy'];
+// Only real relations: populating a property the entity lacks throws at
+// query time (an old 'addedBy' here broke every learn run, #1007).
+const WORKSPACE_LIST_POPULATE = ['workspace'];
 
 @Injectable()
 export class AccountRepository extends DatabaseRepository<AccountEntity> {
@@ -118,6 +120,56 @@ export class AccountRepository extends DatabaseRepository<AccountEntity> {
         const total = await this.getTotal({
             externalId,
             workspace: workspaceId,
+            deletedAt: null,
+        });
+        return total > 0;
+    }
+
+    /** The live accounts with these platform ids, with their workspace. */
+    findLiveByExternalIds(externalIds: string[]): Promise<AccountEntity[]> {
+        return this.find(
+            { externalId: { $in: externalIds }, deletedAt: null },
+            { populate: ['workspace'] }
+        );
+    }
+
+    /**
+     * Of these workspaces, the ids of the ones the user owns or is an active
+     * member of, in one query.
+     */
+    async workspaceIdsOfUser(
+        workspaces: WorkspaceEntity[],
+        userId: string
+    ): Promise<Set<string>> {
+        const ids = new Set(
+            workspaces.flatMap(w => (w.owner?.id === userId ? [w.id] : []))
+        );
+        const rest = workspaces.flatMap(w => (ids.has(w.id) ? [] : [w.id]));
+        if (!rest.length) return ids;
+        const members = await this.em.find(
+            WorkspaceMemberEntity,
+            {
+                workspace: { $in: rest },
+                user: userId,
+                isActive: true,
+                deletedAt: null,
+            },
+            { fields: ['workspace'] }
+        );
+        for (const member of members) ids.add(member.workspace.id);
+        return ids;
+    }
+
+    /** Whether the user owns the workspace or is an active member of it. */
+    async isWorkspaceUser(
+        workspace: WorkspaceEntity,
+        userId: string
+    ): Promise<boolean> {
+        if (workspace.owner?.id === userId) return true;
+        const total = await this.em.count(WorkspaceMemberEntity, {
+            workspace: workspace.id,
+            user: userId,
+            isActive: true,
             deletedAt: null,
         });
         return total > 0;

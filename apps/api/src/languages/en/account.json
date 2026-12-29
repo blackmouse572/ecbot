@@ -25,7 +25,9 @@
         "historyImportInProgress": "Old messages are already being imported for this channel.",
         "telegramChannelNotAvailable": "The bot cannot post in this channel. Make it an admin of the channel with the right to post messages.",
         "restoreExpired": "This channel can no longer be restored: the undo window has passed or it was connected again.",
-        "channelLimitExceeded": "Your plan allows up to {limit} channels. Remove a channel or upgrade your plan to connect more."
+        "channelLimitExceeded": "Your plan allows up to {limit} channels. Remove a channel or upgrade your plan to connect more.",
+        "linkSelectionExpired": "This channel picker has expired. Sign in again to pick your channels.",
+        "linkNothingPicked": "Pick at least one channel to connect."
     },
     "provisionApiChannel": "API channel created. Copy the signing secret now — it won't be shown again.",
     "rotateApiChannelSecret": "A new signing secret has been issued. The previous one no longer works.",
@@ -43,5 +45,7 @@
     "provisionWechat": "WeChat Official Account connected. Save the server settings in WeChat to start receiving messages.",
     "wechatServerConfig": "WeChat server settings.",
     "provisionKakao": "KakaoTalk channel created. Paste the skill URL into Kakao i Open Builder to go live.",
-    "kakaoSkill": "KakaoTalk skill URL."
+    "kakaoSkill": "KakaoTalk skill URL.",
+    "linkPreview": "Channels to pick are ready.",
+    "linkConfirm": "The picked channels are connected."
 }

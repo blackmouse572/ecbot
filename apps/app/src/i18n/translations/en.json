@@ -172,6 +172,11 @@
     "menus": {
       "user": {
         "profileSettings": "Account settings",
+        "language": {
+          "label": "Language",
+          "search": "Search languages",
+          "empty": "No language found"
+        },
         "theme": {
           "label": "Theme",
           "dark": "Dark",
@@ -1051,6 +1056,7 @@
       "steps": {
         "platform": "Select Platform",
         "connect": "Connect",
+        "pick": "Pick channels",
         "success": "Connected",
         "agent": "Agent",
         "import": "Import"
@@ -1178,6 +1184,19 @@
         "connect": "Connect",
         "linked": "Connected to {{name}}. It now answers on this channel.",
         "complete": "Complete"
+      },
+      "pick": {
+        "title": "Pick the {{noun}} to connect",
+        "description": "Only the {{noun}} you pick connect to Ecbot.",
+        "noun": {
+          "page": "Pages",
+          "number": "numbers"
+        },
+        "available": "{{count}} can be picked",
+        "selected": "Selected",
+        "connect": "Connect ({{count}})",
+        "linkedHere": "Connected",
+        "empty": "There is nothing to connect."
       }
     },
     "edit": {

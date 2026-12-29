@@ -10,14 +10,19 @@ import {
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
 import {
   useChannelQuota,
+  useConfirmAccountLink,
   useLinkAccount,
+  usePreviewAccountLink,
   useLinkChatbotAccount,
   useProvisionWebsiteWidget,
   useUnlinkAccounts,
   useUnlinkChatbotAccount,
 } from "@/hooks/api";
+import type { AccountLinkPreviewResponseDto } from "@/hooks/api";
 import { useOAuthLogin } from "@/hooks/use-oauth-login";
+import { PickChannelsStep } from "@/routes/accounts/account-create/components/account-create-form/pick-channels-step";
 import { useUISound } from "@/modules/sound";
+import { LINK_SELECTION_EXPIRED_STATUS_CODE } from "@/routes/accounts/account-create/components/account-create-form/constants";
 import type { Issued } from "@/components/account-connect/issued";
 import { IssuedPanel } from "@/components/account-connect/issued-panel";
 import { XMarkMini } from "@medusajs/icons";
@@ -87,6 +92,11 @@ export function ChannelConnect({
   const { accounts: unlinkedAccounts } = useUnlinkAccounts();
 
   const linkAccount = useLinkAccount();
+  const previewLink = usePreviewAccountLink();
+  const confirmLink = useConfirmAccountLink();
+  // A Facebook sign-in waiting for the user to tick its Pages.
+  const [pagePick, setPagePick] =
+    useState<AccountLinkPreviewResponseDto | null>(null);
   const channelQuota = useChannelQuota();
   const linkChatbotAccount = useLinkChatbotAccount(chatbotId);
   const unlinkChatbotAccount = useUnlinkChatbotAccount(chatbotId);
@@ -96,7 +106,8 @@ export function ChannelConnect({
   // Fix round 2, item 5: a single busy value already means only one change
   // is in flight; every other account action is disabled while it's set, so
   // changes can never overlap.
-  const accountsLocked = busy !== null;
+  // An open Page picker holds the rest too, so Next can't skip past it.
+  const accountsLocked = busy !== null || pagePick !== null;
   const [error, setError] = useState(false);
   // Accounts the server refused to link because they already belong to
   // another chatbot (fix round 2, item 1: enforced server-side now, not
@@ -186,26 +197,70 @@ export function ChannelConnect({
     );
   };
 
+  // Links a connect result's channels to this agent. Facebook: the Pages
+  // only, never the user-level account row.
+  const linkConnected = async (linked: LinkedAccount | null | undefined) => {
+    // A Facebook login with no Page left (another workspace took the ticked
+    // one meanwhile) links nothing: the login row is not a channel.
+    if (
+      !linked ||
+      (linked.type === "FACEBOOK_ACCOUNT" && !linked.pages?.length)
+    ) {
+      setError(true);
+      return;
+    }
+    const candidates: LinkedAccountRef[] = linked.pages?.length
+      ? linked.pages.map((p) => ({ id: p.id, type: p.type, name: p.name }))
+      : [{ id: linked.id, type: linked.type, name: linked.name }];
+    await linkCandidates(candidates);
+  };
+
+  const handlePagePickConfirm = (externalIds: string[]) => {
+    if (!pagePick) return;
+    const { selectionId } = pagePick;
+    void runAccountChange("messenger", async () => {
+      let linked: LinkedAccount;
+      try {
+        linked = (await confirmLink.mutateAsync({
+          selectionId,
+          externalIds,
+        })) as LinkedAccount;
+      } catch (error) {
+        // The sign-in is gone after 15 minutes: close the picker so the
+        // Messenger card can start a new one.
+        const statusCode =
+          (error as A)?.statusCode ?? (error as A)?.body?.statusCode;
+        if (statusCode === LINK_SELECTION_EXPIRED_STATUS_CODE) {
+          setPagePick(null);
+        }
+        throw error;
+      }
+      setPagePick(null);
+      await linkConnected(linked);
+    });
+  };
+
   const linkOAuthAccount = (
     channel: ChannelId,
     platform: string,
     code: string,
   ) =>
     runAccountChange(channel, async () => {
+      // Facebook brings every Page the user manages: they tick the ones to
+      // connect first.
+      if (platform === "FACEBOOK_ACCOUNT") {
+        setPagePick(
+          await previewLink.mutateAsync({ code, platform: platform as A }),
+        );
+        return;
+      }
       const res = await linkAccount.mutateAsync({
         code,
         platform: platform as A,
       });
-      const linked = (res.data as A)?.data as LinkedAccount | null | undefined;
-      if (!linked) {
-        setError(true);
-        return;
-      }
-      // Facebook: link the pages only, never the user-level account row.
-      const candidates: LinkedAccountRef[] = linked.pages?.length
-        ? linked.pages.map((p) => ({ id: p.id, type: p.type, name: p.name }))
-        : [{ id: linked.id, type: linked.type, name: linked.name }];
-      await linkCandidates(candidates);
+      await linkConnected(
+        (res.data as A)?.data as LinkedAccount | null | undefined,
+      );
     });
 
   // Each popup's callbacks act only when that channel's popup is the one in flight.
@@ -433,6 +488,18 @@ export function ChannelConnect({
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {pagePick && (
+        <div className="flex flex-col gap-2 rounded-md border border-ui-border-base bg-ui-bg-subtle p-3">
+          <PickChannelsStep
+            preview={pagePick}
+            noun="page"
+            isPending={busy === "messenger" || confirmLink.isPending}
+            onConfirm={handlePagePickConfirm}
+            onBack={() => setPagePick(null)}
+          />
         </div>
       )}
 

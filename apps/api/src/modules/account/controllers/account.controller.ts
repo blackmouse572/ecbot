@@ -1,6 +1,8 @@
 import { AccountChooseTelegramPostChatRequestDto } from '../dtos/request/account.choose-telegram-post-chat.request.dto';
 import { AccountTelegramChannelService } from '../services/account-telegram-channel.service';
 import { AccountChannelQuotaService } from '../services/account-channel-quota.service';
+import { AccountLinkPickService } from '../services/account-link-pick.service';
+import { IAccountEntityWithPages } from '../interfaces/account.interface';
 import { AccountChannelQuotaResponseDto } from '../dtos/response/account.channel-quota.response.dto';
 import { DATABASE_AUDIT_POPULATE } from 'src/common/database/constants/database.constant';
 import { BatchIdsRequestDto } from '@app/common/batch/dtos/batch.request.dto';
@@ -54,7 +56,9 @@ import {
     AccountBatchDeleteSyncDoc,
     AccountChannelQuotaDoc,
     AccountGetDoc,
+    AccountLinkConfirmDoc,
     AccountLinkDoc,
+    AccountLinkPreviewDoc,
     AccountListDoc,
     AccountListUnlinkedDoc,
     AccountProvisionApiChannelDoc,
@@ -67,6 +71,8 @@ import {
     DeleteSyncAccountDoc,
 } from '../docs/account.doc';
 import { AccountLinkRequestDto } from '../dtos/request/account.link.request.dto';
+import { AccountLinkPreviewRequestDto } from '../dtos/request/account.link-preview.request.dto';
+import { AccountLinkConfirmRequestDto } from '../dtos/request/account.link-confirm.request.dto';
 import { AccountProvisionApiChannelRequestDto } from '../dtos/request/account.provision-api-channel.request.dto';
 import { AccountProvisionApiChannelResponseDto } from '../dtos/response/account.provision-api-channel.response.dto';
 import { AccountProvisionWebsiteWidgetRequestDto } from '../dtos/request/account.provision-website-widget.request.dto';
@@ -82,6 +88,7 @@ import {
 } from '../dtos/request/account.list.request.dto';
 import { AccountGetDetailResponseDto } from '../dtos/response/account.detail.response.dto';
 import { AccountLinkResponseDto } from '../dtos/response/account.link.response.dto';
+import { AccountLinkPreviewResponseDto } from '../dtos/response/account.link-preview.response.dto';
 import { AccountListResponseDto } from '../dtos/response/account.list.response.dto';
 import { ENUM_ACCOUNT_STATUS_CODE_ERROR } from '../enums/account.status-code.enum';
 import { AccountEntity } from '../repository/entities/account.entity';
@@ -103,7 +110,8 @@ export class AccountController {
         private readonly activityService: ActivityService,
         private readonly paginationService: PaginationService,
         private readonly telegramChannelService: AccountTelegramChannelService,
-        private readonly channelQuotaService: AccountChannelQuotaService
+        private readonly channelQuotaService: AccountChannelQuotaService,
+        private readonly linkPickService: AccountLinkPickService
     ) {}
 
     @AccountListDoc()
@@ -597,7 +605,61 @@ export class AccountController {
             linkedBy
         );
 
-        const responseDto: AccountLinkResponseDto = {
+        return { data: this.toLinkResponse(account) };
+    }
+
+    @AccountLinkPreviewDoc()
+    @Response('account.linkPreview')
+    @WorkspaceScopedProtected({
+        action: [ENUM_POLICY_ACTION.CREATE],
+        subject: ENUM_POLICY_SUBJECT.ACCOUNT,
+    })
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Post('/link/preview')
+    async linkPreview(
+        @Param('workspace') workspaceId: string,
+        @Body() body: AccountLinkPreviewRequestDto,
+        @AuthJwtPayload('user', UserParsePipe) user: UserEntity
+    ): Promise<IResponse<AccountLinkPreviewResponseDto>> {
+        const data = await this.linkPickService.preview(
+            body.code,
+            body.platform,
+            workspaceId,
+            user.id
+        );
+        return { data };
+    }
+
+    @AccountLinkConfirmDoc()
+    @Response('account.linkConfirm')
+    @WorkspaceScopedProtected({
+        action: [ENUM_POLICY_ACTION.CREATE],
+        subject: ENUM_POLICY_SUBJECT.ACCOUNT,
+    })
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @Post('/link/confirm')
+    async linkConfirm(
+        @Param('workspace') workspaceId: string,
+        @Body() body: AccountLinkConfirmRequestDto,
+        @AuthJwtPayload('user', UserParsePipe) user: UserEntity
+    ): Promise<IResponse<AccountLinkResponseDto>> {
+        const account = await this.linkPickService.confirm(
+            body.selectionId,
+            body.externalIds,
+            workspaceId,
+            user.id
+        );
+        return { data: this.toLinkResponse(account) };
+    }
+
+    private toLinkResponse(
+        account: IAccountEntityWithPages
+    ): AccountLinkResponseDto {
+        return {
             id: account.id,
             deleted: account.deleted,
             createdAt: account.createdAt,
@@ -614,10 +676,6 @@ export class AccountController {
             skippedPages: account.skippedPages ?? [],
             totalCookies: account.cookies?.length || 0,
             totalProxies: account.proxies?.length || 0,
-        };
-
-        return {
-            data: responseDto,
         };
     }
 
