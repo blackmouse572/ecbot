@@ -204,6 +204,7 @@ class ChatbotConfigMiddleware(AgentMiddleware[AgentState[Any], AgentRequestConte
             effort = AppVars.CHAT_REASONING_EFFORT or None
             if model_name in _MUST_THINK:
                 effort = None
+            calls = context.model_calls
             try:
                 return await self._call(request, handler, context, chatbot, model_name, effort)
             except openai.BadRequestError as exc:
@@ -211,6 +212,8 @@ class ChatbotConfigMiddleware(AgentMiddleware[AgentState[Any], AgentRequestConte
                     raise
                 logger.info("reasoning_mandatory", model=model_name)
                 _MUST_THINK.add(model_name)
+                # The refused try was no round: count the retry as the same call.
+                context.model_calls = calls
                 return await self._call(request, handler, context, chatbot, model_name, None)
         return await handler(request)
 

@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from typing import Any
 import asyncio
 import sys
+import time
 import hashlib
 import math
 import re
@@ -452,6 +453,7 @@ class RAGRetrievalService:
         chunks = self._hybrid_rank(chunks)[: AppVars.RAG_RERANK_MAX_CANDIDATES]
 
         try:
+            started = time.monotonic()
             with sentry_sdk.start_span(op="rag.rerank", name=f"rerank {len(chunks)} chunks"):
                 raw_scores = await asyncio.to_thread(
                     _score_with_cross_encoder,
@@ -460,6 +462,9 @@ class RAGRetrievalService:
                     chunks=chunks,
                     batch_size=AppVars.RAG_RERANK_BATCH_SIZE,
                 )
+            logger.info(
+                "rag_rerank", chunks=len(chunks), ms=round((time.monotonic() - started) * 1000)
+            )
         except Exception as exc:  # noqa: BLE001 (un-reranked results beat none)
             # e.g. the model download returns 403: answer from the hybrid
             # ranking rather than dropping every result.

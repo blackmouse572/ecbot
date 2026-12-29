@@ -593,8 +593,11 @@ async def test_a_model_that_must_think_replies_with_its_default(monkeypatch):
         return "reply"
 
     for _ in range(2):
-        request = _CapturingRequest(AgentRequestContext(chatbot=chatbot, chatbot_id="x"))
+        ctx = AgentRequestContext(chatbot=chatbot, chatbot_id="x", max_tool_rounds=3)
+        request = _CapturingRequest(ctx)
         assert await ChatbotConfigMiddleware().awrap_model_call(request, _handler) == "reply"
+        # The refused try uses no tool round.
+        assert ctx.model_calls == 1
     assert sent == ["none", None, None]
 
 
