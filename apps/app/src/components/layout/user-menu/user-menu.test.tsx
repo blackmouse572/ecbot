@@ -1,5 +1,5 @@
 import "@/i18n";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
@@ -161,7 +161,7 @@ describe("UserMenu items", () => {
     ).toHaveAttribute("href", "/settings/profile");
     expect(screen.getByRole("menuitem", { name: "Theme" })).toBeInTheDocument();
     expect(
-      screen.getByRole("menuitem", { name: "Language" }),
+      screen.getByRole("combobox", { name: "Language" }),
     ).toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: "What's New" })).toBeNull();
     expect(
@@ -171,7 +171,7 @@ describe("UserMenu items", () => {
 });
 
 describe("UserMenu language", () => {
-  it("switches the language from the menu", async () => {
+  it("switches the language from a combobox in the menu", async () => {
     const user = userEvent.setup();
     render(
       <QueryClientProvider client={new QueryClient()}>
@@ -181,14 +181,15 @@ describe("UserMenu language", () => {
       </QueryClientProvider>,
     );
     await user.click(screen.getByRole("button", { name: /Ada/ }));
-    await user.click(screen.getByRole("menuitem", { name: "Language" }));
 
-    expect(
-      await screen.findByRole("menuitemradio", { name: "English" }),
-    ).toBeChecked();
-    // userEvent's pointer moves close the Radix submenu in jsdom.
-    fireEvent.click(screen.getByRole("menuitemradio", { name: "Tiếng Việt" }));
+    const field = screen.getByRole("combobox", { name: "Language" });
+    expect(field).toHaveValue("English");
+
+    await user.click(screen.getByRole("button", { name: "Language" }));
+    await user.click(await screen.findByRole("option", { name: "Tiếng Việt" }));
 
     expect(language.changeLanguage).toHaveBeenCalledWith("vi");
+    // Picking from the portaled list must not close the menu.
+    expect(screen.getByRole("menu")).toBeInTheDocument();
   });
 });

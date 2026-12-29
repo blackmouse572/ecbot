@@ -10,8 +10,16 @@ import { useTranslation } from "react-i18next";
 import { useLogout, useMe, useWorkspace } from "@/hooks/api";
 import { useLanguagePreferences } from "@/hooks/use-language-preferences";
 import { languages } from "@/i18n/languages";
+import type { Language } from "@/i18n/types";
 import { enterpriseUserSection } from "@/routes/enterprise.user-section";
 import { Skeleton } from "@repo/ui/common-components";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@repo/ui/components";
 import { IconLanguage } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -42,6 +50,14 @@ export const UserMenu = ({ compact = false }: { compact?: boolean }) => {
         <DropdownMenu.Content
           side={compact ? "right" : undefined}
           align="end"
+          // The language list is portaled outside the menu; picking from it
+          // must not count as a click outside.
+          onInteractOutside={(e) => {
+            const target = e.target as HTMLElement | null;
+            if (target?.closest("[data-slot=combobox-content]")) {
+              e.preventDefault();
+            }
+          }}
           className={clx(
             "z-50",
             compact
@@ -194,39 +210,44 @@ const ThemeToggle = () => {
 const LanguageToggle = () => {
   const { t } = useTranslation();
   const { currentLanguage, changeLanguage } = useLanguagePreferences();
+  const label = t("app.menus.user.language");
+  const selected = languages.find((l) => l.code === currentLanguage) ?? null;
 
   return (
-    <DropdownMenu.SubMenu>
-      <DropdownMenu.SubMenuTrigger className="rounded-md">
-        <div className="flex-1 flex items-center">
-          <IconLanguage
-            size={15}
-            stroke={1.5}
-            className="text-ui-fg-subtle mr-2"
-          />
-          {t("app.menus.user.language")}
-        </div>
-      </DropdownMenu.SubMenuTrigger>
-      <DropdownMenu.SubMenuContent className="min-w-[200px]">
-        <DropdownMenu.RadioGroup
-          value={currentLanguage}
-          className="[&>div]:pl-8"
-        >
-          {languages.map((language) => (
-            <DropdownMenu.RadioItem
-              key={language.code}
-              value={language.code}
-              onClick={(e) => {
-                e.preventDefault();
-                changeLanguage(language.code);
-              }}
-            >
-              {language.display_name}
-            </DropdownMenu.RadioItem>
-          ))}
-        </DropdownMenu.RadioGroup>
-      </DropdownMenu.SubMenuContent>
-    </DropdownMenu.SubMenu>
+    <div className="px-2 py-1">
+      <Combobox<Language>
+        items={languages}
+        value={selected}
+        onValueChange={(language) => language && changeLanguage(language.code)}
+        itemToStringLabel={(language) => language.display_name}
+        isItemEqualToValue={(a, b) => a.code === b.code}
+      >
+        <ComboboxInput
+          aria-label={label}
+          triggerLabel={label}
+          readOnly
+          className="h-7"
+          startAddon={
+            <IconLanguage
+              size={15}
+              stroke={1.5}
+              className="text-ui-fg-subtle"
+            />
+          }
+          // The menu's typeahead and arrow keys would move focus off the field.
+          onKeyDown={(e) => e.key !== "Escape" && e.stopPropagation()}
+        />
+        <ComboboxContent>
+          <ComboboxList>
+            {(language: Language) => (
+              <ComboboxItem key={language.code} value={language}>
+                {language.display_name}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+    </div>
   );
 };
 
