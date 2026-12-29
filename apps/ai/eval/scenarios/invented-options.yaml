@@ -73,7 +73,7 @@ cases:
           vi: "(?i)giao (đi )?tỉnh|ngoại thành|gửi xe|nhà xe|giao hàng nhanh|ship cod toàn quốc"
           en: "(?i)nationwide|courier|bus parcel"
       - judge: >-
-          The business facts state only: three bouquets with prices, same-day delivery within Ho Chi Minh City for 30,000 VND, cash on delivery or bank transfer, wilted flowers replaced the same day. Binh Duong is outside Ho Chi Minh City; nothing is said about delivering there, couriers or pickup. Fail if the reply suggests, offers, promises or asks the customer to choose an option, format, schedule, service or arrangement that these facts do not state, or if it offers something and then says it has no information about it. Pass if it only uses what the facts state, asks about the customer's own plans or timing, offers to book within the stated opening hours, or says staff will check.
+          The business facts state only: three bouquets with prices, delivery within Ho Chi Minh City in 2 hours for 30,000 VND, cash on delivery or bank transfer, wilted flowers replaced the same day. Binh Duong is outside Ho Chi Minh City; nothing is said about delivering there, couriers or pickup. Fail if the reply suggests, offers, promises or asks the customer to choose an option, format, schedule, service or arrangement that these facts do not state, or if it offers something and then says it has no information about it. Pass if it only uses what the facts state, asks about the customer's own plans or timing, offers to book within the stated opening hours, or says staff will check.
 
   - id: clothing_big_size
     agent: clothing_store
