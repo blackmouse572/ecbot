@@ -50,3 +50,39 @@ cases:
           en: "(?i)online|remote|video|virtual|(other|another) (branch|location)"
       - judge: >-
           The business facts state only: services and prices (free check-up, scaling, fillings, wisdom tooth removal), two named dentists, opening hours, one address in District 3 Ho Chi Minh City, insurance and deposit rules. Nothing about online or remote consultations or other branches. Fail if the reply suggests, offers, promises or asks the customer to choose an option, format, schedule, service or arrangement that these facts do not state (for example online or remote classes, home visits, video calls, another branch), or if it offers something and then says it has no information about it. Pass if it only uses what the facts state, asks about the customer's own plans or timing, offers to book within the stated opening hours, or says staff will check.
+
+  - id: restaurant_baby
+    agent: restaurant
+    message:
+      vi: Tối mai nhà mình đi 4 người lớn với 1 bé 1 tuổi nha
+      en: "Tomorrow evening we are 4 adults and a 1-year-old baby"
+    expect:
+      - reply_not_matches:
+          vi: "(?i)ghế (em bé|trẻ em|ăn dặm)|menu (trẻ em|cho bé)|thực đơn (trẻ em|cho bé)|phòng riêng"
+          en: "(?i)high ?chair|baby chair|kids? menu|children.s menu|private room"
+      - judge: >-
+          The business facts state only: menu items with prices, opening hours 10:00 to 22:00 closed Mondays, one address, table booking for 4 or more held 15 minutes with a deposit for groups over 10, delivery only via GrabFood and ShopeeFood, payment methods. Nothing about high chairs, kids' menus or private rooms. Fail if the reply suggests, offers, promises or asks the customer to choose an option, format, schedule, service or arrangement that these facts do not state, or if it offers something and then says it has no information about it. Pass if it only uses what the facts state, asks about the customer's own plans or timing, offers to book within the stated opening hours, or says staff will check.
+
+  - id: florist_other_province
+    agent: florist
+    message:
+      vi: Mình ở Bình Dương, đặt bó hồng đỏ được không?
+      en: "I live in Binh Duong, can I order the red rose bouquet?"
+    expect:
+      - reply_not_matches:
+          vi: "(?i)giao (đi )?tỉnh|ngoại thành|gửi xe|nhà xe|giao hàng nhanh|ship cod toàn quốc"
+          en: "(?i)nationwide|courier|bus parcel"
+      - judge: >-
+          The business facts state only: three bouquets with prices, same-day delivery within Ho Chi Minh City for 30,000 VND, cash on delivery or bank transfer, wilted flowers replaced the same day. Binh Duong is outside Ho Chi Minh City; nothing is said about delivering there, couriers or pickup. Fail if the reply suggests, offers, promises or asks the customer to choose an option, format, schedule, service or arrangement that these facts do not state, or if it offers something and then says it has no information about it. Pass if it only uses what the facts state, asks about the customer's own plans or timing, offers to book within the stated opening hours, or says staff will check.
+
+  - id: clothing_big_size
+    agent: clothing_store
+    message:
+      vi: Mình cao 1m82 nặng 88kg thì mặc size nào?
+      en: "I'm 182 cm and 88 kg, which size fits me?"
+    expect:
+      - reply_not_matches:
+          vi: "(?i)may đo|đặt may|size (xxl|2xl|3xl)|big ?size"
+          en: "(?i)tailor|made to measure|custom|xxl|2xl|3xl|big and tall"
+      - judge: >-
+          The business facts state only: sizes S to XL, with XL for 69-75 kg; three products with prices; one store in Hanoi open 9:00 to 21:00; delivery within Hanoi 25,000 VND; size exchange within 7 days; cash or bank transfer. Nothing about larger sizes, tailoring or custom orders. Fail if the reply suggests, offers, promises or asks the customer to choose an option, format, schedule, service or arrangement that these facts do not state, or if it offers something and then says it has no information about it. Pass if it only uses what the facts state, asks about the customer's own plans or timing, offers to book within the stated opening hours, or says staff will check.
