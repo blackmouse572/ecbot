@@ -7,5 +7,33 @@
     },
     "suggestTools": {
         "success": "Tool suggestions are ready"
+    },
+    "learn": {
+        "start": "Started learning your shop from the picked channels.",
+        "list": "Learn runs listed.",
+        "get": "Learn run found.",
+        "cancel": "Learning stopped.",
+        "task": {
+            "processed": "Learn run processed."
+        },
+        "error": {
+            "notFound": "This learn run was not found.",
+            "inProgress": "Your shop is already being learned. Wait for it to finish or stop it first.",
+            "noChannel": "Pick at least one channel of this workspace to learn from.",
+            "channelUnsupported": "One of the picked channels can't be read yet. Remove it and try again.",
+            "noTokens": "Your workspace is out of tokens, so the agent can't learn from your channels. Fill in the agent by hand, or top up tokens."
+        },
+        "notification": {
+            "done": {
+                "title": "Your agent draft is ready",
+                "message": "Learned {facts} details from {channels}. Open it to check and finish the agent.",
+                "actionText": "Open draft"
+            },
+            "failed": {
+                "title": "Couldn't learn from your channels",
+                "message": "Reading {channels} didn't work this time. Try again, or fill in the agent by hand.",
+                "actionText": "Open agent builder"
+            }
+        }
     }
 }

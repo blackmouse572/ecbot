@@ -1,0 +1,92 @@
+import { DatabaseRepository } from '@app/common/database/bases/database.repository';
+import { EntityManager } from '@mikro-orm/postgresql';
+import { Injectable } from '@nestjs/common';
+import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from '@app/common/pagination/enums/pagination.enum';
+import { ENUM_AGENT_LEARN_RUN_STATUS } from '../../enums/agent-learn.enum';
+import { WorkspaceEntity } from '@app/modules/workspace/repository/entities/workspace.entity';
+import { AgentLearnRunEntity } from '../entities/agent-learn-run.entity';
+
+const ACTIVE = [
+    ENUM_AGENT_LEARN_RUN_STATUS.QUEUED,
+    ENUM_AGENT_LEARN_RUN_STATUS.RUNNING,
+];
+
+@Injectable()
+export class AgentLearnRunRepository extends DatabaseRepository<AgentLearnRunEntity> {
+    constructor(em: EntityManager) {
+        super(em, AgentLearnRunEntity, []);
+    }
+
+    async findInWorkspace(
+        workspaceId: string,
+        id: string,
+        withDraft = false
+    ): Promise<AgentLearnRunEntity | null> {
+        return this.findOne(
+            { id, workspace: workspaceId, deletedAt: null },
+            withDraft ? { populate: ['draft'] } : undefined
+        );
+    }
+
+    /** The workspace's run still working, if any: one at a time. */
+    async findActive(workspaceId: string): Promise<AgentLearnRunEntity | null> {
+        return this.findOne({
+            workspace: workspaceId,
+            status: { $in: ACTIVE },
+            deletedAt: null,
+        });
+    }
+
+    /** Runs the agent list shows: working, or done and not yet used. */
+    async findOpen(workspaceId: string): Promise<AgentLearnRunEntity[]> {
+        return this.find(
+            {
+                workspace: workspaceId,
+                status: {
+                    $in: [...ACTIVE, ENUM_AGENT_LEARN_RUN_STATUS.DONE],
+                },
+                deletedAt: null,
+            },
+            {
+                order: {
+                    createdAt: ENUM_PAGINATION_ORDER_DIRECTION_TYPE.DESC,
+                },
+            }
+        );
+    }
+
+    async createQueued(data: {
+        workspaceId: string;
+        userId: string;
+        accountIds: string[];
+        chatsPerChannel: number;
+    }): Promise<AgentLearnRunEntity> {
+        const run = this.em.create(AgentLearnRunEntity, {
+            workspace: this.em.getReference(WorkspaceEntity, data.workspaceId),
+            createdBy: data.userId,
+            status: ENUM_AGENT_LEARN_RUN_STATUS.QUEUED,
+            accountIds: data.accountIds,
+            chatsPerChannel: data.chatsPerChannel,
+        });
+        await this.em.persistAndFlush(run);
+        return run;
+    }
+
+    async findForJob(id: string): Promise<AgentLearnRunEntity | null> {
+        return this.findOne(
+            { id, deletedAt: null },
+            { populate: ['workspace', 'createdBy'] }
+        );
+    }
+
+    async flush(): Promise<void> {
+        await this.em.flush();
+    }
+
+    /** Hard-deletes runs created before `before`: their drafts hold the shop's quotes. */
+    async deleteCreatedBefore(before: Date): Promise<number> {
+        return this.em.nativeDelete(AgentLearnRunEntity, {
+            createdAt: { $lt: before },
+        });
+    }
+}

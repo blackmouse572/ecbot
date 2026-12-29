@@ -1,6 +1,8 @@
 import { CommonModule } from '@app/common/common.module';
 import { AccountModule } from '@app/modules/account/account.module';
 import { ActivityWorkspaceController } from '@app/modules/activity/controllers/activity.workspace.controller';
+import { AgentLearnModule } from '@app/modules/agent-learn/agent-learn.module';
+import { AgentLearnWorkspaceController } from '@app/modules/agent-learn/controllers/agent-learn.workspace.controller';
 import { AgentBuilderModule } from '@app/modules/agent-builder/agent-builder.module';
 import { AgentBuilderWorkspaceController } from '@app/modules/agent-builder/controllers/agent-builder.workspace.controller';
 import { AnalyticsModule } from '@app/modules/analytics/analytics.module';
@@ -82,6 +84,7 @@ import { CustomerProductReactionWorkspaceController } from '@app/modules/custome
         RoleWorkspaceController,
         ActivityWorkspaceController,
         AgentBuilderWorkspaceController,
+        AgentLearnWorkspaceController,
         InvitationWorkspaceController,
         RAGWorkspaceController,
         KnowledgeBaseWorkspaceController,
@@ -158,6 +161,7 @@ import { CustomerProductReactionWorkspaceController } from '@app/modules/custome
         PlatformModule,
         ChatbotRepositoryModule,
         AgentBuilderModule,
+        AgentLearnModule,
     ],
 })
 export class RoutesWorkspaceModule {}

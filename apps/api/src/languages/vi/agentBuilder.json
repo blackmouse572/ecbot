@@ -7,5 +7,33 @@
     },
     "suggestTools": {
         "success": "Đã có gợi ý công cụ"
+    },
+    "learn": {
+        "start": "Đã bắt đầu học về cửa hàng từ các kênh bạn chọn.",
+        "list": "Đã lấy danh sách lần học.",
+        "get": "Đã tìm thấy lần học.",
+        "cancel": "Đã dừng học.",
+        "task": {
+            "processed": "Đã xử lý lần học."
+        },
+        "error": {
+            "notFound": "Không tìm thấy lần học này.",
+            "inProgress": "Agent đang học về cửa hàng của bạn. Chờ xong hoặc dừng lần học đó trước.",
+            "noChannel": "Chọn ít nhất một kênh của workspace này để agent học.",
+            "channelUnsupported": "Agent chưa đọc được một trong các kênh đã chọn. Bỏ kênh đó ra rồi thử lại.",
+            "noTokens": "Workspace đã hết token nên agent không học từ kênh được. Bạn có thể tự điền cho agent, hoặc mua thêm token."
+        },
+        "notification": {
+            "done": {
+                "title": "Bản nháp agent đã xong",
+                "message": "Đã học được {facts} thông tin từ {channels}. Mở ra để xem lại và hoàn tất agent.",
+                "actionText": "Mở bản nháp"
+            },
+            "failed": {
+                "title": "Chưa học được từ kênh của bạn",
+                "message": "Lần này chưa đọc được {channels}. Thử lại, hoặc tự điền cho agent.",
+                "actionText": "Mở trình tạo agent"
+            }
+        }
     }
 }
