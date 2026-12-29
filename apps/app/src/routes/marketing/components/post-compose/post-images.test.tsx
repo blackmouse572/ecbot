@@ -64,4 +64,90 @@ describe("PostImages", () => {
     expect(error).toHaveBeenCalledTimes(1);
     expect(error.mock.calls[0][0]).toContain("a.jpg");
   });
+
+  it("adds photos pasted with Ctrl+V and ignores a text paste", async () => {
+    upload.mockReset();
+    upload.mockResolvedValue("https://cdn.test/pasted.jpg");
+    const onChange = vi.fn();
+    render(<PostImages value={[]} onChange={onChange} />);
+
+    fireEvent.paste(document, {
+      clipboardData: { files: [], getData: () => "Hộp quà Tết" },
+    });
+    expect(upload).not.toHaveBeenCalled();
+
+    fireEvent.paste(document, {
+      clipboardData: { files: [photo("screenshot.png")], getData: () => "" },
+    });
+
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith(["https://cdn.test/pasted.jpg"]),
+    );
+  });
+
+  it("adds photos dropped anywhere on the page and shows where they go while dragging", async () => {
+    upload.mockReset();
+    upload.mockResolvedValue("https://cdn.test/dropped.jpg");
+    const onChange = vi.fn();
+    render(<PostImages value={[]} onChange={onChange} />);
+    const dataTransfer = { types: ["Files"], files: [photo("a.jpg")] };
+
+    fireEvent.dragEnter(document, { dataTransfer });
+    expect(screen.getByText("Drop photos here")).toBeInTheDocument();
+
+    fireEvent.drop(document, { dataTransfer });
+
+    await waitFor(() =>
+      expect(onChange).toHaveBeenCalledWith(["https://cdn.test/dropped.jpg"]),
+    );
+    expect(screen.queryByText("Drop photos here")).not.toBeInTheDocument();
+  });
+
+  it("ignores dragging text, and hides the drop hint once the drag leaves", () => {
+    render(<PostImages value={[]} onChange={vi.fn()} />);
+
+    const text = { types: ["text/plain"], files: [] };
+    expect(fireEvent.dragEnter(document, { dataTransfer: text })).toBe(true);
+    expect(fireEvent.dragOver(document, { dataTransfer: text })).toBe(true);
+    expect(screen.queryByText("Drop photos here")).not.toBeInTheDocument();
+
+    const files = { types: ["Files"], files: [] };
+    fireEvent.dragEnter(document, { dataTransfer: files });
+    fireEvent.dragEnter(document.body, { dataTransfer: files });
+    fireEvent.dragLeave(document.body, { dataTransfer: files });
+    expect(screen.getByText("Drop photos here")).toBeInTheDocument();
+    fireEvent.dragLeave(document, { dataTransfer: files });
+    expect(screen.queryByText("Drop photos here")).not.toBeInTheDocument();
+  });
+
+  it("keeps every photo when a second paste lands while the first still uploads", async () => {
+    upload.mockReset();
+    let finishFirst: (url: string) => void = () => {};
+    upload
+      .mockImplementationOnce(
+        () => new Promise<string>((resolve) => (finishFirst = resolve)),
+      )
+      .mockResolvedValueOnce("https://cdn.test/second.jpg");
+    const onChange = vi.fn();
+    const { rerender } = render(<PostImages value={[]} onChange={onChange} />);
+    onChange.mockImplementation((next: string[]) =>
+      rerender(<PostImages value={next} onChange={onChange} />),
+    );
+
+    fireEvent.paste(document, {
+      clipboardData: { files: [photo("first.png")], getData: () => "" },
+    });
+    fireEvent.paste(document, {
+      clipboardData: { files: [photo("second.png")], getData: () => "" },
+    });
+    await waitFor(() => expect(upload).toHaveBeenCalledTimes(1));
+    finishFirst("https://cdn.test/first.jpg");
+
+    await waitFor(() =>
+      expect(onChange).toHaveBeenLastCalledWith([
+        "https://cdn.test/first.jpg",
+        "https://cdn.test/second.jpg",
+      ]),
+    );
+  });
 });
