@@ -170,6 +170,11 @@
     "menus": {
       "user": {
         "profileSettings": "Cài đặt tài khoản",
+        "language": {
+          "label": "Ngôn ngữ",
+          "search": "Tìm ngôn ngữ",
+          "empty": "Không tìm thấy ngôn ngữ"
+        },
         "theme": {
           "label": "Giao diện",
           "dark": "Tối",
