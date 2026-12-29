@@ -1,23 +1,26 @@
 import { useUpdateRepliesPaused } from "@/hooks/api/accounts";
 import { useUISound } from "@/modules/sound";
-import { Label, Switch } from "@medusajs/ui";
+import { Label, Switch, clx } from "@medusajs/ui";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
 type Props = {
   accountId: string;
   repliesPaused: boolean;
+  /** Keeps "Agent trả lời" for screen readers only, e.g. on the Kênh cards. */
+  hideLabel?: boolean;
 };
 
 /**
  * Turns the agent's replies on this channel on or off, labelled "Agent trả
- * lời" (DESIGN.md: a toggle that can be changed has a label). Shared by the
- * channel page header and the Kênh list cards; the change shows at once and
- * rolls back with a toast if it fails.
+ * lời". Shared by the channel page header and the Kênh list cards (which
+ * show the switch alone and keep the label for screen readers); the change
+ * shows at once and rolls back with a toast if it fails.
  */
 export const AccountRepliesSwitch: FC<Props> = ({
   accountId,
   repliesPaused,
+  hideLabel,
 }) => {
   const { t } = useTranslation();
   const setPaused = useUpdateRepliesPaused(accountId);
@@ -37,7 +40,11 @@ export const AccountRepliesSwitch: FC<Props> = ({
           })
         }
       />
-      <Label htmlFor={switchId} size="small" className="whitespace-nowrap">
+      <Label
+        htmlFor={switchId}
+        size="small"
+        className={clx("whitespace-nowrap", hideLabel && "sr-only")}
+      >
         {t("accounts.details.repliesToggle")}
       </Label>
     </div>

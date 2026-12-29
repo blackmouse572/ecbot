@@ -187,12 +187,13 @@ describe("AccountCard", () => {
     expect(onSelectedChange).toHaveBeenCalledWith(true);
   });
 
-  it("turns the agent off on the channel from the labelled switch in the footer", () => {
+  it("turns the agent off on the channel from the switch in the footer", () => {
     setPaused.mutate.mockClear();
     renderCard();
 
     const toggle = screen.getByRole("switch", { name: "Agent replies" });
     expect(toggle).toBeChecked();
+    expect(screen.getByText("Agent replies")).toHaveClass("sr-only");
     expect(toggle.closest("footer")).not.toBeNull();
     expect(toggle.closest(".z-10")).not.toBeNull();
 

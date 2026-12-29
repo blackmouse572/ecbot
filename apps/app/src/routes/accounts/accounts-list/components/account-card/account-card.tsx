@@ -165,8 +165,9 @@ export const AccountCard: FC<Props> = ({
           </Button>
         )}
       </div>
-      {/* Like the agent cards, the labelled on/off switch sits in the
-          footer, here beside the agent it turns on or off. */}
+      {/* Like the agent cards, the on/off switch sits in the footer, here
+          beside the agent it turns on or off; its label is for screen
+          readers only. */}
       <footer className="border-ui-border-base flex min-h-12 items-center justify-between gap-x-3 border-t px-4 py-2">
         <AccountCardAgent accountId={item.id} chatbot={item.chatbot} />
         {item.status === "ACTIVE" && item.chatbot && (
@@ -174,6 +175,7 @@ export const AccountCard: FC<Props> = ({
             <AccountRepliesSwitch
               accountId={item.id}
               repliesPaused={item.repliesPaused}
+              hideLabel
             />
           </div>
         )}
