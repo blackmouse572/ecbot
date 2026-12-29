@@ -17,6 +17,7 @@ import { EmailMemberJoinedDto } from '../dtos/email.member-joined.dto';
 import { EmailMfaChangedDto } from '../dtos/email.mfa-changed.dto';
 import { EmailPaymentFailedDto } from '../dtos/email.payment-failed.dto';
 import { EmailPlanRenewalReminderDto } from '../dtos/email.plan-renewal-reminder.dto';
+import { EmailMarketingPostFailedDto } from '../dtos/email.marketing-post-failed.dto';
 
 export interface IEmailService {
     importChangePassword(): Promise<boolean>;
@@ -108,5 +109,10 @@ export interface IEmailService {
     sendPlanRenewalReminder(
         dto: EmailSendDto,
         data: EmailPlanRenewalReminderDto
+    ): Promise<boolean>;
+
+    sendMarketingPostFailed(
+        dto: EmailSendDto,
+        data: EmailMarketingPostFailedDto
     ): Promise<boolean>;
 }

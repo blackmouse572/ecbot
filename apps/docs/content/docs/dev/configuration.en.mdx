@@ -22,7 +22,7 @@ Each app in the repository reads its settings from its own `.env` file: `apps/ap
 | `--origin <url>`      | Adds another origin the API accepts, for example a second frontend. Repeatable.                 |
 | `--client-env <path>` | Writes the default API key pair into another frontend's `.env` too.                             |
 
-Filled for you: the JWT signing keys (written to `apps/api/keys`) and key ids, CORS origins, the API key pair shared by the API and the web app, the key pair between the API and the AI service, internal secrets, `SECRET_KEY`, and the Postgres password and storage keys in the root `.env`. The only key it asks for every time is `OPENROUTER_API_KEY`: press Enter to skip it if you will add another AI provider in the app. If you skip it, `--check` still reports it as missing and exits with an error.
+Filled for you: the JWT signing keys (written to `apps/api/keys`) and key ids, CORS origins, the API key pair shared by the API and the web app, the key pair between the API and the AI service, internal secrets, `SECRET_KEY`, and the Postgres password and storage keys in the root `.env`. It offers `OPENROUTER_API_KEY` with the other optional keys: skip it if you will add an AI provider in the app.
 
 ## Root (.env)
 

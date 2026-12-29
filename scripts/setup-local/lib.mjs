@@ -192,8 +192,7 @@ export function resolvePair({ owner, consumers, generate }) {
 export const MANUAL_VALUES = [
   {
     group: "LLM access",
-    required: true,
-    why: "Every chat, guardrail and embedding call goes through OpenRouter. Chatbots cannot reply without it.",
+    why: "A server-wide OpenRouter key. Skip it if you will add an AI provider in the app (Settings, This server, AI). Knowledge search by meaning still uses OpenRouter.",
     where: "https://openrouter.ai/keys",
     values: [{ file: "ai", key: "OPENROUTER_API_KEY", secret: true }],
   },

@@ -14,7 +14,7 @@ import { AiProviderFeatureListResponseDto } from '../dtos/response/ai-provider.f
 import { AiProviderListResponseDto } from '../dtos/response/ai-provider.list.response.dto';
 import { AiProviderResponseDto } from '../dtos/response/ai-provider.response.dto';
 import { AiProviderSavedResponseDto } from '../dtos/response/ai-provider.saved.response.dto';
-import { AiProviderTestResponseDto } from '../dtos/response/ai-provider.test.response.dto';
+import { AiProviderTestResponseDto } from '../dtos/response/ai-provider-test.response.dto';
 import { SystemSettingDocParamsKey } from 'src/modules/system-setting/constants/system-setting.doc.constant';
 import { AiProviderModelGroupListResponseDto } from '../dtos/response/ai-provider.model-group-list.response.dto';
 

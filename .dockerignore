@@ -42,11 +42,19 @@ nodemon.json
 # Turbo cache
 .turbo/
 
-# Test files
+# Test files, by exact suffix. A looser `**/*.test.*` also matches source
+# files that only have ".test." in the middle of the name, and the image then
+# boots without them (ai-provider.test.response.dto.ts, 2026-12).
 test/
 tests/
-**/*.test.*
-**/*.spec.*
+**/*.test.ts
+**/*.test.tsx
+**/*.test.js
+**/*.test.mjs
+**/*.spec.ts
+**/*.spec.tsx
+**/*.spec.js
+**/*.snap
 
 # Documentation
 docs/

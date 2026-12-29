@@ -1,16 +1,44 @@
 ---
 title: Khách hàng
-description: Mỗi khách có một hồ sơ dùng chung trên mọi kênh. Agent ghi nhớ điều đáng nhớ, và Ecbot gợi ý gộp các hồ sơ bị trùng cho bạn.
+description: Mỗi khách một hồ sơ trên mọi kênh. Tìm khách theo giai đoạn hay nhãn, xem mọi thứ về một khách trên trang của họ, và gộp các hồ sơ bị trùng.
 faq:
-  - q: Xem thông tin của khách ở đâu?
-    a: Mở cuộc trò chuyện trong mục Hội thoại. Khung thông tin khách bên cạnh hiện tên, số điện thoại, email, ngôn ngữ, ghi chú, Ghi nhớ, kênh liên hệ, nhãn và nhắc hẹn của khách.
+  - q: Xem mọi thứ về một khách ở đâu?
+    a: Mở Khách hàng và chọn khách. Trang của khách hiện mua hàng, lần nhắn gần nhất, nhận ưu đãi, việc sắp tới và mọi hoạt động, kèm thông tin, Ghi nhớ, nhãn và kênh liên hệ ở cột phải. Các thông tin này cũng nằm cạnh mỗi cuộc trò chuyện trong Hội thoại.
   - q: Agent nhớ gì về khách giữa các lần chat?
-    a: Những điều lâu dài khách kể, như dị ứng, sở thích, hay đi cùng ai. Chúng nằm ở mục Ghi nhớ trong khung thông tin khách, tối đa 10 điều mỗi khách, và bạn thêm, sửa hoặc xóa được.
+    a: Những điều lâu dài khách kể, như dị ứng, sở thích, hay đi cùng ai. Chúng nằm ở mục Ghi nhớ, tối đa 10 điều mỗi khách, và bạn thêm, sửa hoặc xóa được.
   - q: Nếu hai hồ sơ có cùng số điện thoại thì sao?
-    a: Ecbot tạo một gợi ý trong mục Gợi ý. Bạn chọn giữ hồ sơ nào và dùng thông tin nào, hoặc bỏ qua. Việc gộp có thể hoàn tác bằng Tách gộp.
+    a: Cặp hồ sơ hiện trong Khách hàng, mục Hồ sơ trùng. Bạn xem lại, chọn thông tin giữ lại rồi gộp, hoặc bỏ qua. Việc gộp có thể hoàn tác bằng Tách gộp.
 ---
 
-Mỗi người nhắn tin cho agent trở thành một khách hàng trong Ecbot. Hồ sơ lưu tên, thông tin liên hệ, ghi chú và nhãn, và được dùng chung trên các kênh, nên khách nhắn qua Messenger rồi sau đó qua Zalo vẫn có thể được xem là một người. Bạn xem và sửa hồ sơ ngay bên cạnh mỗi cuộc trò chuyện.
+Mỗi người nhắn tin cho agent trở thành một khách hàng trong Ecbot. Hồ sơ lưu tên, thông tin liên hệ, ghi chú, nhãn và những điều agent ghi nhớ, và được dùng chung trên các kênh, nên khách nhắn qua Messenger rồi sau đó qua Zalo vẫn có thể được xem là một người.
+
+## Danh sách khách hàng [#customer-list]
+
+**Khách hàng** ở thanh bên liệt kê mọi người đã nhắn tới một kênh của bạn, người mới nhắn nhất ở trên cùng.
+
+<Screenshot
+  name="customer-list"
+  alt="Danh sách Khách hàng với nhãn, giai đoạn và lần nhắn cuối của từng khách"
+>
+  <Mark id="filter">
+    Lọc theo nhãn, giai đoạn, nhận ưu đãi, khách lâu không nhắn, hoặc nơi khách
+    đến từ.
+  </Mark>
+  <Mark id="stage">
+    Khách đang ở đâu trên hành trình mua, từ Mới biết tới Mua lại.
+  </Mark>
+  <Mark id="row">Chọn một khách để mở trang của họ.</Mark>
+</Screenshot>
+
+Mỗi dòng hiện tên và số điện thoại của khách, kênh khách nhắn từ đó, **Nhãn**, **Giai đoạn** và lần nhắn cuối. Tìm theo tên hoặc số điện thoại ở góc trên bên phải, và dùng nút sắp xếp để xếp theo lần nhắn cuối hoặc tên.
+
+**Thêm bộ lọc** thu hẹp danh sách:
+
+- **Nhãn**: khách có một nhãn nhất định.
+- **Giai đoạn**: Mới biết, Quan tâm, Hỏi giá, Đã mua 1 lần hoặc Mua lại. Xem [Giai đoạn khách hàng](/docs/marketing/stages).
+- **Nhận ưu đãi**: khách đã đồng ý nhận ưu đãi hay chưa.
+- **Lâu không nhắn**: chỉ hiện khách đã lâu không nhắn, hoặc ẩn họ đi.
+- **Đến từ** và **Đến qua**: quảng cáo, bài đăng, website hay link đã đưa khách tới. Xem [Đến từ](/docs/marketing/sources).
 
 ## Hồ sơ khách hàng
 
@@ -18,14 +46,54 @@ Hồ sơ được tạo ở lần đầu tiên một người nhắn vào kênh 
 
 - tên lấy từ ứng dụng chat nếu có;
 - agent lưu tên, số điện thoại, email và ngôn ngữ khách cung cấp, cùng các thông tin khác bạn dặn agent thu thập (ví dụ địa chỉ giao hàng);
-- khoảng 30 phút sau tin nhắn cuối của khách, Ecbot đọc lại cuộc trò chuyện, gắn các nhãn như Hot lead hay VIP, viết một đoạn tóm tắt ngắn cho agent và cập nhật mục [Ghi nhớ](#remembered-facts);
+- khoảng 30 phút sau tin nhắn cuối của khách, Ecbot đọc lại cuộc trò chuyện, gắn các nhãn như Hot lead hay VIP, viết một đoạn **Tóm tắt từ AI** và cập nhật mục [Ghi nhớ](#remembered-facts);
 - số điện thoại khách tự gõ trong chat được lưu vào hồ sơ, kể cả khi chỉ nhân viên trả lời khách. Ecbot chỉ lưu số của chính khách (không lấy hotline của shop hay số của người thân), và chỉ điền khi hồ sơ chưa có số, nên không bao giờ ghi đè số bạn đã lưu.
 
-Agent không bao giờ lưu thông tin thanh toán. Để xem hoặc sửa hồ sơ, mở **Hội thoại**, chọn một cuộc trò chuyện và dùng khung thông tin khách ở bên cạnh. Khung này hiện tên, số điện thoại, email, ngôn ngữ và ghi chú, cùng **Ghi nhớ**, **Kênh liên hệ** (các ứng dụng chat khách đã nhắn từ đó), **Nhãn** và nhắc hẹn của khách.
+Agent không bao giờ lưu thông tin thanh toán.
+
+## Trang khách hàng [#customer-page]
+
+Chọn một khách trong danh sách, hoặc nút mở ở đầu khung thông tin khách trong **Hội thoại**, để xem mọi thứ về khách ở một chỗ.
+
+<Screenshot
+  name="customer-page"
+  alt="Trang một khách hàng với mua hàng, việc sắp tới, hoạt động và thông tin của khách"
+>
+  <Mark id="head">
+    Tên, giai đoạn, các kênh khách nhắn từ đó, khách từ ngày nào và đến từ đâu.
+  </Mark>
+  <Mark id="tabs">
+    Tổng quan, rồi hội thoại, lần mua và lịch sử tiếp thị của khách.
+  </Mark>
+  <Mark id="stats">
+    Khách đã mua gì, nhắn lần cuối khi nào, và có đồng ý nhận ưu đãi không.
+  </Mark>
+  <Mark id="upcoming">Nhắc hẹn và ưu đãi đang tạm dừng sắp tới.</Mark>
+  <Mark id="profile">Khách là ai: thông tin, Ghi nhớ và nhãn.</Mark>
+</Screenshot>
+
+**Trò chuyện** mở cuộc trò chuyện gần nhất. Menu ⋯ bên cạnh có **Xuất dữ liệu** và **Xóa khách hàng và mọi cuộc trò chuyện**, và **Tách gộp** với hồ sơ đã gộp.
+
+Tab **Tổng quan** có ba phần:
+
+- **Mua hàng**, **Nhắn gần nhất** và **Nhận ưu đãi**. Dưới lần nhắn gần nhất là thời gian bạn còn nhắn miễn phí cho khách trên kênh đó. Mua hàng cần quyền xem đơn hàng.
+- **Sắp tới**: các nhắc hẹn agent đã đặt, bạn bấm **Hủy** được, và các nhóm hàng khách đã tạm dừng nhận ưu đãi, bạn bấm **Bỏ tạm dừng** được. Xem [Nhắc hẹn](/docs/agents/followups).
+- **Hoạt động**: tin nhắn đầu tiên và gần nhất, đơn hàng và sự kiện tiếp thị, mới nhất trước. **Xem thêm** tải các mục cũ hơn.
+
+Các tab còn lại liệt kê **Hội thoại**, **Lần mua** (xem [Đơn hàng](/docs/marketing/orders)) và riêng hoạt động **Tiếp thị** của khách.
+
+Cột phải giống khung thông tin khách bên cạnh cuộc trò chuyện:
+
+- **Tóm tắt từ AI**, khi Ecbot đã viết;
+- **Thông tin**: tên, số điện thoại, email, ngôn ngữ, các thông tin đã lưu khác và ghi chú. Bấm biểu tượng bút để sửa;
+- **Ghi nhớ**, xem [bên dưới](#remembered-facts);
+- **Nhãn**: thêm hoặc gỡ nhãn, xem [Nhãn khách hàng](/docs/customers/tags);
+- **Kênh liên hệ**: mỗi ứng dụng chat khách đã nhắn từ đó, kèm thời gian nhắn miễn phí còn lại;
+- **Tiếp thị**: giai đoạn và nhận ưu đãi, cùng nút **Đổi giai đoạn**, xem [Giai đoạn khách hàng](/docs/marketing/stages).
 
 ## Ghi nhớ [#remembered-facts]
 
-**Ghi nhớ** là những điều lâu dài về khách mà agent nên biết khi trả lời lần sau, để khách không phải kể lại. Ecbot tự ghi khi khách chia sẻ, và bạn thêm được bằng tay. Mục này nằm ngay dưới **Thông tin** trong khung thông tin khách, và trên trang chi tiết khách hàng.
+**Ghi nhớ** là những điều lâu dài về khách mà agent nên biết khi trả lời lần sau, để khách không phải kể lại. Ecbot tự ghi khi khách chia sẻ, và bạn thêm được bằng tay. Mục này nằm dưới **Thông tin** trên trang khách hàng và trong khung thông tin khách cạnh mỗi cuộc trò chuyện.
 
 <Screenshot
   name="customer-facts"
@@ -37,7 +105,7 @@ Agent không bao giờ lưu thông tin thanh toán. Để xem hoặc sửa hồ 
   <Mark id="add">Thêm một điều. Nút ẩn khi khách đã có đủ 10 điều.</Mark>
 </Screenshot>
 
-Mỗi điều thuộc một loại: **Dị ứng, ăn kiêng** (luôn đứng đầu), **Sở thích**, **Đi cùng, mua cho**, **Liên hệ, xưng hô** hoặc **Khác**. Dưới mỗi dòng ghi **Bot ghi**, **Nhân viên thêm** hay **Nhân viên sửa** cùng ngày. Chọn **Xem tin nhắn** để nhảy tới tin khách đã kể điều đó.
+Mỗi điều thuộc một loại: **Dị ứng, ăn kiêng** (luôn đứng đầu), **Sở thích**, **Đi cùng, mua cho**, **Liên hệ, xưng hô** hoặc **Khác**. Dưới mỗi dòng ghi **Bot ghi**, **Nhân viên thêm** hay **Nhân viên sửa** cùng ngày. Ở khung bên của hội thoại, chọn **Xem tin nhắn** để nhảy tới tin khách đã kể điều đó, khi tin ấy nằm trong hội thoại đang mở.
 
 - Ecbot chỉ ghi điều còn đúng lâu dài. Yêu cầu cho riêng lần này, như "hôm nay làm ít cay", giờ hẹn hay đơn đang đặt, không được ghi.
 - Agent dùng các điều này một cách tự nhiên khi trả lời, không đọc lại cho khách nghe. Điều đã hơn 6 tháng được ghi chú **Đã hơn 6 tháng**, và agent hỏi lại khách trước khi dùng.
@@ -47,25 +115,44 @@ Mỗi điều thuộc một loại: **Dị ứng, ăn kiêng** (luôn đứng đ
 
 Chỉ người có quyền sửa khách hàng mới thêm, sửa hoặc xóa được. Người khác chỉ xem.
 
-## Gộp khách hàng trùng
+## Gộp khách hàng trùng [#merge-duplicate-customers]
 
-Khi hai hồ sơ trong không gian làm việc có cùng số điện thoại hoặc email, Ecbot gợi ý gộp chúng và báo cho nhân viên.
+Khi hai hồ sơ trong không gian làm việc có cùng số điện thoại hoặc email, Ecbot đưa cặp hồ sơ vào **Hồ sơ trùng** và báo cho nhân viên. Khung thông tin của mỗi hồ sơ cũng báo hồ sơ có thể bị trùng.
 
 <Screenshot
   name="customer-suggestions"
-  alt="Trang gợi ý khách hàng với các gợi ý chờ xử lý"
+  alt="Trang Hồ sơ trùng với hai cặp hồ sơ đang chờ xem lại"
 >
-  <Mark id="nav">
-    **Gợi ý** trong nhóm **Khách hàng** ở thanh bên. Số trên nhãn cho biết có
-    bao nhiêu gợi ý đang chờ.
-  </Mark>
-  <Mark id="status">
-    Các gợi ý đang chờ bạn. Mỗi dòng hiện hai khách hàng và số điện thoại hoặc
-    email bị trùng.
-  </Mark>
+  <Mark id="nav">**Hồ sơ trùng** trong nhóm **Khách hàng** ở thanh bên.</Mark>
+  <Mark id="status">Các cặp đang chờ, và các cặp bạn đã gộp hoặc bỏ qua.</Mark>
+  <Mark id="review">Mở cặp hồ sơ để so sánh và gộp.</Mark>
 </Screenshot>
 
-Chọn **Xem xét** ở một gợi ý, chọn khách hàng giữ lại và giữ tên, số điện thoại, email, ngôn ngữ, ghi chú của hồ sơ nào, rồi bấm **Xác nhận gộp**. Các cuộc trò chuyện và kênh liên hệ sẽ chuyển sang hồ sơ được giữ. Chọn **Bỏ qua** nếu đó là hai người khác nhau. Nếu lỡ gộp nhầm, mở khung thông tin khách và chọn **Tách gộp**.
+Mỗi dòng hiện hai hồ sơ, điểm trùng và lúc Ecbot phát hiện. Chọn **Bỏ qua** nếu đó là hai người khác nhau, hoặc **Xem và gộp** để so sánh.
+
+<Screenshot
+  name="customer-merge"
+  alt="Màn hình gộp so sánh hai hồ sơ, đã chọn tên giữ lại"
+>
+  <Mark id="choose">
+    Chỉ thông tin khác nhau mới cần chọn. Phần còn lại được giữ nguyên.
+  </Mark>
+  <Mark id="after">Hồ sơ giữ lại sẽ có những gì sau khi gộp.</Mark>
+  <Mark id="merge">Gộp vào hồ sơ giữ lại.</Mark>
+</Screenshot>
+
+Ecbot giữ hồ sơ có nhiều hội thoại hơn (rồi tới nhiều đơn hơn, rồi tới hồ sơ cũ hơn) và chỉ hỏi về tên, số điện thoại, email, ngôn ngữ hoặc tóm tắt từ AI khi hai bên khác nhau. Nếu cả hai hồ sơ đều có ghi chú, cả hai ghi chú được giữ. Bấm **Gộp vào** để xong: hội thoại, kênh liên hệ, đơn hàng, nhãn và Ghi nhớ của hồ sơ kia chuyển sang hồ sơ giữ lại, và khách đã từ chối nhận ưu đãi ở một trong hai hồ sơ vẫn giữ nguyên là từ chối.
+
+Lỡ gộp nhầm? Bấm **Hoàn tác** trong thông báo hiện ra, hoặc sau đó mở khách và chọn ⋯, **Tách gộp**. Chỉ người có quyền quản lý khách hàng mới thấy **Hồ sơ trùng**.
+
+## Xuất hoặc xóa một khách
+
+Từ menu ⋯ trên trang khách hàng hoặc khung thông tin khách:
+
+- **Xuất dữ liệu** tải về mọi dữ liệu Ecbot lưu về khách, ví dụ khi khách xin một bản.
+- **Xóa khách hàng và mọi cuộc trò chuyện** xóa vĩnh viễn khách, các hồ sơ đã gộp vào họ, thông tin liên hệ, mọi cuộc trò chuyện, tin nhắn và hình ảnh khách đã gửi. Gõ **XÓA** để xác nhận. Không hoàn tác được.
+
+Mỗi thao tác cần quyền riêng, nên không phải ai trong đội ngũ cũng thấy.
 
 ## Hội thoại [#conversation-statuses]
 

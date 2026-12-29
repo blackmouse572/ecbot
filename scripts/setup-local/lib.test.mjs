@@ -176,13 +176,14 @@ describe("manual values", () => {
         ["LLM access", ["OPENROUTER_API_KEY"]],
         [
           "Email (invitations, password reset)",
-          ["EMAIL_FROM", "EMAIL_SUPPORT"],
+          ["EMAIL_FROM", "EMAIL_FROM_NOTIFICATION", "EMAIL_SUPPORT"],
         ],
       ],
     );
+    // AI providers can be added in the app, so no manual value blocks --check.
     assert.deepEqual(
       missingManual(files, { requiredOnly: true }).map((g) => g.group),
-      ["LLM access"],
+      [],
     );
   });
 });

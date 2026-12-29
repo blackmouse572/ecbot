@@ -36,5 +36,12 @@
         "update": "Đã lưu cài đặt gợi ý."
     },
     "image": "Đã tải ảnh lên.",
-    "occasion": "AI đã viết xong bài cho dịp này. Bài nằm trong Gợi ý, chờ bạn duyệt."
+    "occasion": "AI đã viết xong bài cho dịp này. Bài nằm trong Gợi ý, chờ bạn duyệt.",
+    "notification": {
+        "failed": {
+            "title": "Một bài đăng chưa lên được",
+            "message": "Bài chưa đăng được lên {accounts}. Mở Bài đăng để xem lý do và thử lại.",
+            "actionText": "Xem bài lỗi"
+        }
+    }
 }
