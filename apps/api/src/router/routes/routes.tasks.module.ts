@@ -5,6 +5,8 @@ import { EmailModule } from 'src/modules/email/email.module';
 import { SmsTaskController } from 'src/modules/sms/controllers/sms.task.controller';
 import { SmsModule } from 'src/modules/sms/sms.module';
 import { FollowupTaskController } from 'src/modules/platform/controllers/followup.task.controller';
+import { AgentLearnModule } from 'src/modules/agent-learn/agent-learn.module';
+import { AgentLearnTaskController } from 'src/modules/agent-learn/controllers/agent-learn.task.controller';
 import { HistoryImportTaskController } from 'src/modules/platform/controllers/history-import.task.controller';
 import { InboundEventTaskController } from 'src/modules/platform/controllers/inbound-event.task.controller';
 import { ConversationMemoryTaskController } from 'src/modules/platform/controllers/conversation-memory.task.controller';
@@ -38,6 +40,7 @@ import { AccountModule } from 'src/modules/account/account.module';
         FollowupTaskController,
         InboundEventTaskController,
         HistoryImportTaskController,
+        AgentLearnTaskController,
         ConversationMemoryTaskController,
         ReplyMissedTaskController,
         KnowledgeIngestTaskController,
@@ -54,6 +57,7 @@ import { AccountModule } from 'src/modules/account/account.module';
         EmailModule.register(),
         SmsModule,
         PlatformModule,
+        AgentLearnModule,
         KnowledgeBaseServicesModule,
         CustomerModule,
         MarketingModule,
