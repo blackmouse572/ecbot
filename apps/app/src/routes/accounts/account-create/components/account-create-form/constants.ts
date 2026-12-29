@@ -15,3 +15,10 @@ export const LINKED_ELSEWHERE_TOOLTIP = {
   login: "accounts.link.success.linkedElsewhereLogin",
   page: "accounts.link.success.linkedElsewhere",
 } as const;
+
+/** Logins that bring several channels, picked in the Chọn kênh step, and
+ * what those channels are called. */
+export const PICK_CHANNEL_NOUN: Partial<Record<string, "page" | "number">> = {
+  FACEBOOK_ACCOUNT: "page",
+  WHATSAPP_BUSINESS: "number",
+};

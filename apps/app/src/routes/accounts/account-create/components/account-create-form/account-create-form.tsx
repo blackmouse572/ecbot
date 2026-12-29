@@ -13,7 +13,13 @@ import {
 import { RouteFocusModal, useRouteModal } from "@/components/modals";
 import { getAvatarFallback } from "@/components/utils/avatar-fallback";
 import { KeyboundForm } from "@/components/utils/keybound-form";
-import { useChannelQuota, useLinkAccount } from "@/hooks/api";
+import {
+  useChannelQuota,
+  useConfirmAccountLink,
+  useLinkAccount,
+  usePreviewAccountLink,
+  type AccountLinkPreviewResponseDto,
+} from "@/hooks/api";
 import { useOAuthLogin } from "@/hooks/use-oauth-login";
 import { useUISound } from "@/modules/sound";
 import { ChannelLimitAlert } from "@/components/channel-connect/channel-limit-alert";
@@ -45,6 +51,8 @@ import { ProvisionStep } from "./provision-step";
 import { isProvisionedPlatform } from "./provisioned-platforms";
 import { AccountTypeCell } from "@/routes/accounts/accounts-list/components/account-list-table/account-type-cell";
 import { ImportStep } from "./import-step";
+import { PickChannelsStep } from "./pick-channels-step";
+import { PICK_CHANNEL_NOUN } from "./constants";
 import { LinkAgentStep } from "./link-agent-step";
 import { SkippedPageCard } from "./skipped-page-card";
 import { StepTrigger } from "./step-trigger";
@@ -56,6 +64,7 @@ import { WhatsAppCredentialFields } from "./whatsapp-credential-fields";
 const TAB = {
   PLATFORM: "PLATFORM",
   CONNECT: "CONNECT",
+  PICK: "PICK",
   SUCCESS: "SUCCESS",
   IMPORT: "IMPORT",
   AGENT: "AGENT",
@@ -67,6 +76,7 @@ type TabState = Record<TabKey, ProgressStatus>;
 const initialTabState: TabState = {
   PLATFORM: "in-progress",
   CONNECT: "not-started",
+  PICK: "not-started",
   SUCCESS: "not-started",
   IMPORT: "not-started",
   AGENT: "not-started",
@@ -137,6 +147,12 @@ export const AccountCreateForm = ({
   const [agentAccounts, setAgentAccounts] = useState<LinkableAccount[]>([]);
 
   const { mutateAsync, isPending } = useLinkAccount();
+  const previewLink = usePreviewAccountLink();
+  const confirmLink = useConfirmAccountLink();
+  // The channels a Facebook or WhatsApp sign-in offers, waiting to be picked.
+  const [preview, setPreview] = useState<AccountLinkPreviewResponseDto | null>(
+    null,
+  );
   const channelQuota = useChannelQuota();
 
   const playSound = useUISound();
@@ -179,24 +195,61 @@ export const AccountCreateForm = ({
     goToTab("SUCCESS", "CONNECT");
   };
 
+  const showLinked = (data: A, from: TabKey) => {
+    setLinkedData(data);
+    if (data) {
+      setAgentAccounts(
+        linkableAccounts(data.pages?.length ? data.pages : [data]),
+      );
+    }
+    playSound("connect");
+    goToTab("SUCCESS", from);
+  };
+
+  const showLinkError = (error: unknown) => {
+    console.error("Failed to link account:", error);
+    const message = (error as A)?.body?.message ?? (error as A)?.message ?? "";
+    toast.error(t("accounts.link.error", { error: message }));
+  };
+
+  // Facebook and WhatsApp sign-ins bring several channels: the user picks
+  // which connect. A pasted WhatsApp number ("id:token") is just that one.
+  const pickNoun = selectedPlatform
+    ? PICK_CHANNEL_NOUN[selectedPlatform]
+    : undefined;
+
   const handleOAuthSuccess = async ({ code }: { code: string }) => {
     if (!selectedPlatform) return;
     try {
-      const res = await mutateAsync({ code, platform: selectedPlatform as A });
-      const data = (res.data as A)?.data ?? null;
-      setLinkedData(data);
-      if (data) {
-        setAgentAccounts(
-          linkableAccounts(data.pages?.length ? data.pages : [data]),
+      if (pickNoun && !code.includes(":")) {
+        setPreview(
+          await previewLink.mutateAsync({
+            code,
+            platform: selectedPlatform as A,
+          }),
         );
+        goToTab("PICK", "CONNECT");
+        return;
       }
-      playSound("connect");
-      goToTab("SUCCESS", "CONNECT");
+      const res = await mutateAsync({ code, platform: selectedPlatform as A });
+      showLinked((res.data as A)?.data ?? null, "CONNECT");
     } catch (error) {
-      console.error("Failed to link account:", error);
-      const message =
-        (error as A)?.body?.message ?? (error as A)?.message ?? "";
-      toast.error(t("accounts.link.error", { error: message }));
+      showLinkError(error);
+    }
+  };
+
+  const handlePickConfirm = async (externalIds: string[]) => {
+    if (!preview) return;
+    try {
+      showLinked(
+        await confirmLink.mutateAsync({
+          selectionId: preview.selectionId,
+          externalIds,
+        }),
+        "PICK",
+      );
+    } catch (error) {
+      showLinkError(error);
     }
   };
 
@@ -231,6 +284,11 @@ export const AccountCreateForm = ({
                 <StepTrigger value={TAB.CONNECT} status={tabState.CONNECT}>
                   {t("accounts.create.steps.connect")}
                 </StepTrigger>
+                {pickNoun && (
+                  <StepTrigger value={TAB.PICK} status={tabState.PICK}>
+                    {t("accounts.create.steps.pick")}
+                  </StepTrigger>
+                )}
                 <StepTrigger value={TAB.SUCCESS} status={tabState.SUCCESS}>
                   {t("accounts.create.steps.success")}
                 </StepTrigger>
@@ -274,12 +332,26 @@ export const AccountCreateForm = ({
                 ) : (
                   <ConnectStep
                     platform={selectedPlatform}
-                    isPending={isPending}
+                    isPending={isPending || previewLink.isPending}
                     onBack={handleBack}
                     onOAuthSuccess={handleOAuthSuccess}
                     fullAt={channelQuota.full ? channelQuota.limit : null}
                   />
                 ))}
+            </ProgressTabs.Content>
+
+            <ProgressTabs.Content
+              value={TAB.PICK}
+              className="w-full flex justify-center"
+            >
+              {preview && pickNoun && (
+                <PickChannelsStep
+                  preview={preview}
+                  noun={pickNoun}
+                  isPending={confirmLink.isPending}
+                  onConfirm={handlePickConfirm}
+                />
+              )}
             </ProgressTabs.Content>
 
             <ProgressTabs.Content

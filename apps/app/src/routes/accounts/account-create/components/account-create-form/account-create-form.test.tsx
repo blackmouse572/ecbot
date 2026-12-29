@@ -20,6 +20,8 @@ vi.hoisted(() => {
 });
 
 const linkMutateAsync = vi.fn();
+const previewMutateAsync = vi.fn();
+const confirmMutateAsync = vi.fn();
 const channelQuota = vi.hoisted(() => ({
   value: { full: false, limit: null as number | null },
 }));
@@ -37,6 +39,14 @@ vi.mock("@/components/channel-connect/channel-limit-alert", () => ({
 
 vi.mock("@/hooks/api", () => ({
   useLinkAccount: () => ({ mutateAsync: linkMutateAsync, isPending: false }),
+  usePreviewAccountLink: () => ({
+    mutateAsync: previewMutateAsync,
+    isPending: false,
+  }),
+  useConfirmAccountLink: () => ({
+    mutateAsync: confirmMutateAsync,
+    isPending: false,
+  }),
   useChannelQuota: () => channelQuota.value,
 }));
 
@@ -86,6 +96,21 @@ vi.mock("./link-agent-step", () => ({
 }));
 
 // The import step starts imports; these tests only check the dialog reaches it.
+// The picking itself is covered by pick-channels-step.test.tsx.
+vi.mock("./pick-channels-step", () => ({
+  PickChannelsStep: ({
+    preview,
+    onConfirm,
+  }: {
+    preview: { selectionId: string };
+    onConfirm: (ids: string[]) => void;
+  }) => (
+    <button type="button" onClick={() => onConfirm(["p-1"])}>
+      pick-done {preview.selectionId}
+    </button>
+  ),
+}));
+
 vi.mock("./import-step", () => ({
   ImportStep: ({ accounts, onDone }: A) => (
     <div data-testid="import-step">
@@ -331,8 +356,8 @@ describe("AccountCreateForm — WhatsApp Embedded Signup", () => {
     expect(oauthLogin.handleLinkClick).toHaveBeenCalled();
   });
 
-  it("links with the code the popup returns", async () => {
-    linkMutateAsync.mockResolvedValue({ data: { data: null } });
+  it("lists the numbers to pick with the code the popup returns", async () => {
+    previewMutateAsync.mockResolvedValue(PREVIEW);
 
     const user = userEvent.setup();
     render(<AccountCreateForm />);
@@ -340,7 +365,7 @@ describe("AccountCreateForm — WhatsApp Embedded Signup", () => {
 
     await oauthLogin.props.onSuccess({ code: "AQBcode" });
 
-    expect(linkMutateAsync).toHaveBeenCalledWith({
+    expect(previewMutateAsync).toHaveBeenCalledWith({
       code: "AQBcode",
       platform: "WHATSAPP_BUSINESS",
     });
@@ -398,13 +423,63 @@ describe("AccountCreateForm — import step", () => {
   });
 });
 
-describe("AccountCreateForm — connect to an agent", () => {
-  const connectFacebook = async (data: A) => {
-    linkMutateAsync.mockResolvedValue({ data: { data } });
+const PREVIEW = { selectionId: "sel-1", candidates: [], slotsLeft: null };
+
+describe("AccountCreateForm: pick the Pages to connect", () => {
+  it("connects nothing until the picked Pages are confirmed", async () => {
+    previewMutateAsync.mockResolvedValue(PREVIEW);
+    confirmMutateAsync.mockResolvedValue({
+      id: "u-1",
+      type: "FACEBOOK_ACCOUNT",
+      name: "Lan",
+      pages: [{ id: "p-1", type: "FACEBOOK_PAGE", name: "Mây" }],
+    });
+    linkMutateAsync.mockReset();
     const user = userEvent.setup();
     render(<AccountCreateForm />);
     await user.click(screen.getByText("Facebook"));
     await oauthLogin.props.onSuccess({ code: "FBcode" });
+
+    expect(previewMutateAsync).toHaveBeenCalledWith({
+      code: "FBcode",
+      platform: "FACEBOOK_ACCOUNT",
+    });
+    expect(linkMutateAsync).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole("tab", { name: /accounts.create.steps.pick/ }),
+    ).toBeInTheDocument();
+
+    await user.click(await screen.findByRole("button", { name: /pick-done/ }));
+    expect(confirmMutateAsync).toHaveBeenCalledWith({
+      selectionId: "sel-1",
+      externalIds: ["p-1"],
+    });
+    expect(await screen.findByText("Mây")).toBeInTheDocument();
+  });
+
+  it("links a pasted WhatsApp number straight away", async () => {
+    linkMutateAsync.mockResolvedValue({
+      data: { data: { id: "w-1", type: "WHATSAPP_BUSINESS", name: "0901" } },
+    });
+    previewMutateAsync.mockReset();
+    render(<AccountCreateForm />);
+    await userEvent.click(screen.getByText("WhatsApp"));
+    await oauthLogin.props.onSuccess({ code: "123:token" });
+
+    expect(previewMutateAsync).not.toHaveBeenCalled();
+    expect(linkMutateAsync).toHaveBeenCalled();
+  });
+});
+
+describe("AccountCreateForm — connect to an agent", () => {
+  const connectFacebook = async (data: A) => {
+    previewMutateAsync.mockResolvedValue(PREVIEW);
+    confirmMutateAsync.mockResolvedValue(data);
+    const user = userEvent.setup();
+    render(<AccountCreateForm />);
+    await user.click(screen.getByText("Facebook"));
+    await oauthLogin.props.onSuccess({ code: "FBcode" });
+    await user.click(await screen.findByRole("button", { name: /pick-done/ }));
     await user.click(
       await screen.findByRole("button", { name: "actions.continued" }),
     );
@@ -454,7 +529,8 @@ describe("AccountCreateForm — connect to an agent", () => {
 // result card still lists it, marked failed, so the user knows why.
 describe("AccountCreateForm: Pages another workspace has", () => {
   const showResult = async (data: A) => {
-    linkMutateAsync.mockResolvedValue({ data: { data } });
+    previewMutateAsync.mockResolvedValue(PREVIEW);
+    confirmMutateAsync.mockResolvedValue(data);
     const user = userEvent.setup();
     render(
       <TooltipProvider>
@@ -463,6 +539,7 @@ describe("AccountCreateForm: Pages another workspace has", () => {
     );
     await user.click(screen.getByText("Facebook"));
     await oauthLogin.props.onSuccess({ code: "FBcode" });
+    await user.click(await screen.findByRole("button", { name: /pick-done/ }));
     return user;
   };
 

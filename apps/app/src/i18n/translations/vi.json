@@ -1058,6 +1058,7 @@
       "steps": {
         "platform": "Chọn nền tảng",
         "connect": "Kết nối",
+        "pick": "Chọn kênh",
         "success": "Đã kết nối",
         "agent": "Agent",
         "import": "Nhập tin nhắn"
@@ -1183,6 +1184,19 @@
         "connect": "Kết nối",
         "linked": "Đã kết nối với {{name}}. Agent sẽ trả lời khách trên kênh này.",
         "complete": "Hoàn tất"
+      },
+      "pick": {
+        "title": "Chọn {{noun}} để kết nối",
+        "description": "Chỉ những {{noun}} bạn chọn mới được kết nối vào Ecbot.",
+        "noun": {
+          "page": "Trang",
+          "number": "số"
+        },
+        "available": "{{count}} {{noun}} chọn được",
+        "selected": "Đã chọn",
+        "connect": "Kết nối {{count}} {{noun}}",
+        "linkedHere": "Đã kết nối",
+        "empty": "Không có kênh nào để kết nối."
       }
     },
     "edit": {
