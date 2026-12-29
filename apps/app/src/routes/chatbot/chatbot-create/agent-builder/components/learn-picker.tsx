@@ -15,7 +15,7 @@ import { Link } from "react-router-dom";
 type Props = {
   /** The channels a learn run can read (Facebook Pages and Instagram for now). */
   accounts: AccountListResponseDto[];
-  /** The channel the builder was opened from: ticked, tagged, used when none is. */
+  /** The channel the builder was opened from, when a run can read it: ticked and tagged. */
   currentId?: string;
   starting: boolean;
   onStart: (accountIds: string[]) => void;
@@ -162,7 +162,7 @@ export const LearnPicker: FC<Props> = ({
             </Text>
             <Button
               isLoading={starting}
-              disabled={!picked.length && !currentId}
+              disabled={!picked.length}
               onClick={() => onStart(picked)}
             >
               {t("agentBuilder.learn.next")}

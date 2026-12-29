@@ -169,7 +169,18 @@ export function useAgentBuilder({
     });
   }, [hydrateFrom, extraInstructions, base]);
 
+  // What to link once the draft exists, set per start: the quick-create
+  // channel (once per session) or the channels a learn run read. A restart
+  // replaces it, so an abandoned start never links to the next one's draft.
+  const prefillLinked = useRef(false);
+  const pendingLink = useRef<LinkedAccountRef[] | "prefill" | null>(null);
+  const queuePrefillLink = () => {
+    pendingLink.current =
+      ensurePrefillChannel && !prefillLinked.current ? "prefill" : null;
+  };
+
   const startFromDescription = async (description: string) => {
+    queuePrefillLink();
     setStarting(true);
     const [suggestion, channel] = await Promise.all([
       suggest.mutateAsync(description).catch(() => null),
@@ -196,6 +207,7 @@ export function useAgentBuilder({
 
   // A quick-create channel's name wins over the welcome screen's.
   const startFromTemplate = async (type: BusinessTypeId) => {
+    queuePrefillLink();
     const channel = await ensurePrefillChannel?.();
     dispatch({
       type: "start",
@@ -208,19 +220,19 @@ export function useAgentBuilder({
 
   // The channels a finished learn run read get this agent once its draft
   // exists, like a quick create's channel (Q4: no channels question).
-  const learnedChannels = useRef<LinkedAccountRef[]>([]);
   const startFromLearnRun = (run: AgentLearnRunResponseDto) => {
     const { profile, answered, understood, sources } = learnStart(
       run.draft as LearnDraft | null | undefined,
       language,
     );
-    learnedChannels.current = ((run.sources ?? []) as LearnRunSource[])
+    const channels = ((run.sources ?? []) as LearnRunSource[])
       .filter((s) => !s.failed)
       .map((s) => ({
         id: s.accountId,
         name: s.name,
         type: s.platform as LinkedAccountRef["type"],
       }));
+    pendingLink.current = channels.length ? channels : null;
     dispatch({
       type: "start",
       profile,
@@ -229,8 +241,8 @@ export function useAgentBuilder({
       answered,
       source: "learn",
       learnSources: sources,
-      description: learnedChannels.current.map((c) => c.name).join(", "),
-      prefillBusinessName: learnedChannels.current[0]?.name ?? businessName,
+      description: channels.map((c) => c.name).join(", "),
+      prefillBusinessName: channels[0]?.name ?? businessName,
     });
   };
 
@@ -270,20 +282,22 @@ export function useAgentBuilder({
 
   // The channel a quick create arrived with is connected to the draft as
   // soon as it exists, so the channels question shows it already connected.
-  // One shot per builder session: a restart keeps the same draft.
+  // A restart keeps the same draft, so a later learn run links here too.
   const linkPrefill = useLinkChatbotAccount(state.chatbotId ?? "");
-  const prefillLinkStarted = useRef(false);
 
   useEffect(() => {
-    if (!state.chatbotId || prefillLinkStarted.current) return;
-    const learned = learnedChannels.current;
-    if (!learned.length && !ensurePrefillChannel) return;
-    prefillLinkStarted.current = true;
+    const pending = pendingLink.current;
+    if (!state.chatbotId || !pending) return;
+    pendingLink.current = null;
     void (async () => {
-      const prefill = learned.length ? [] : [await ensurePrefillChannel?.()];
-      const channels = [...learned, ...prefill].filter(
-        (c): c is LinkedAccountRef => !!c,
-      );
+      let channels: LinkedAccountRef[];
+      if (pending === "prefill") {
+        prefillLinked.current = true;
+        const channel = await ensurePrefillChannel?.();
+        channels = channel ? [channel] : [];
+      } else {
+        channels = pending;
+      }
       if (!channels.length) return;
       try {
         const res = await linkPrefill.mutateAsync({
@@ -301,7 +315,9 @@ export function useAgentBuilder({
         toast.error(t("agentBuilder.ui.connectFailed"));
       }
     })();
-  }, [state.chatbotId, ensurePrefillChannel, linkPrefill, t]);
+    // The profile changes on every start: a restart's new pending link runs
+    // against the draft that already exists.
+  }, [state.chatbotId, state.profile, ensurePrefillChannel, linkPrefill, t]);
 
   // After the draft exists, every answer saves the full payload (debounced).
   // No longer serialized against account link/unlink (fix round 3): since

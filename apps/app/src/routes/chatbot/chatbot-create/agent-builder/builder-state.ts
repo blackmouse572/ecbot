@@ -230,6 +230,12 @@ const RESET_ON_TYPE_CHANGE = [
 const addOnce = (list: string[], id: string) =>
   list.includes(id) ? list : [...list, id];
 
+const withoutKey = <T>(record: Record<string, T>, key: string) => {
+  if (!(key in record)) return record;
+  const { [key]: _dropped, ...rest } = record;
+  return rest;
+};
+
 export function builderReducer(
   state: BuilderState,
   action: BuilderAction,
@@ -321,7 +327,17 @@ export function builderReducer(
           "businessType",
         );
       }
-      return { ...state, profile, answered, editing: null };
+      // A changed answer is the owner's own now: its source tag goes. A new
+      // type re-asks the facts, so every learned tag goes.
+      const changed =
+        JSON.stringify(readAnswer(state.profile, action.question.path)) !==
+        JSON.stringify(action.value);
+      const learnSources = typeChanged
+        ? {}
+        : changed
+          ? withoutKey(state.learnSources, action.question.id)
+          : state.learnSources;
+      return { ...state, profile, answered, learnSources, editing: null };
     }
     case "skip": {
       if (!state.profile) return state;
@@ -348,6 +364,7 @@ export function builderReducer(
         ...state,
         profile,
         answered: addOnce(state.answered, action.question.id),
+        learnSources: withoutKey(state.learnSources, action.question.id),
         editing: null,
       };
     }

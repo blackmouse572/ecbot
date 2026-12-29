@@ -552,3 +552,66 @@ describe("orders switched off", () => {
     expect(restarted.ordersEnabled).toBe(false);
   });
 });
+
+// #1009 review: a learned answer the owner changes is no longer "from" the channel.
+describe("learned source tags", () => {
+  const learned = (): BuilderState => {
+    const profile = { ...createProfile("beauty", "vi"), businessName: "Mộc" };
+    return builderReducer(initialBuilderState, {
+      type: "start",
+      profile,
+      suggestion: null,
+      source: "learn",
+      answered: ["businessType", "businessName"],
+      learnSources: {
+        businessName: { source: "page", quote: "Mộc Skincare" },
+        "facts.opening_hours": { source: "chat", quote: "8h đến 21h" },
+      },
+    });
+  };
+  const question = (s: BuilderState, id: string) =>
+    steps(s.profile!, false, s).find((x) => x.question.id === id)!.question;
+
+  it("keeps the tag when the answer is confirmed unchanged", () => {
+    const s = learned();
+    const next = builderReducer(s, {
+      type: "answer",
+      question: question(s, "businessName"),
+      value: "Mộc",
+    });
+    expect(next.learnSources.businessName).toBeDefined();
+  });
+
+  it("drops the tag of an answer the owner changes or skips", () => {
+    const s = learned();
+    const edited = builderReducer(s, {
+      type: "answer",
+      question: question(s, "businessName"),
+      value: "Mộc Spa",
+    });
+    expect(edited.learnSources.businessName).toBeUndefined();
+    expect(edited.learnSources["facts.opening_hours"]).toBeDefined();
+    const fact = steps(s.profile!, false, s).find((x) =>
+      x.question.id.startsWith("facts."),
+    )!.question;
+    const tagged = {
+      ...s,
+      learnSources: {
+        ...s.learnSources,
+        [fact.id]: { source: "chat" as const, quote: "Dạ" },
+      },
+    };
+    const skipped = builderReducer(tagged, { type: "skip", question: fact });
+    expect(skipped.learnSources[fact.id]).toBeUndefined();
+  });
+
+  it("drops every tag when the business type changes", () => {
+    const s = learned();
+    const next = builderReducer(s, {
+      type: "answer",
+      question: question(s, "businessType"),
+      value: "restaurant",
+    });
+    expect(next.learnSources).toEqual({});
+  });
+});

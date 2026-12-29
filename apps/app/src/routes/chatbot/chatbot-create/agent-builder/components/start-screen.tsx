@@ -11,7 +11,13 @@ import {
 import { EASE_OUT } from "@/libs/motion";
 import { toast } from "@medusajs/ui";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useState, type FC, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type FC,
+  type ReactNode,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import type { AgentBuilderController } from "../use-agent-builder";
@@ -34,35 +40,63 @@ export const StartScreen: FC<{ builder: AgentBuilderController }> = ({
   const { t } = useTranslation();
   const { handleSuccess } = useRouteModal();
   const [params, setParams] = useSearchParams();
-  const currentId = params.get("accountId") || undefined;
   const { accounts, isLoading } = useAccounts({ perPage: 100 } as never);
   const learnable = (accounts ?? []).filter((a) => LEARNABLE.includes(a.type));
-  const { runs } = useAgentLearnRuns();
-  const openRun = runs.find(isLearnRunOpen);
+  // Only a channel a run can read is ticked or tagged as the open one.
+  const fromId = params.get("accountId");
+  const currentId = learnable.some((a) => a.id === fromId)
+    ? (fromId ?? undefined)
+    : undefined;
+  const { runs, isLoading: runsLoading } = useAgentLearnRuns();
   const [describe, setDescribe] = useState(false);
   const [runId, setRunId] = useState<string | null>(params.get("learnRun"));
+  // A run the owner left (failed, stopped or unreadable) is not reopened.
+  const [left, setLeft] = useState<string | null>(null);
+  const openRun = runs.find((r) => isLearnRunOpen(r) && r.id !== left);
   const activeId = runId ?? openRun?.id ?? null;
-  const { run } = useAgentLearnRun(activeId);
+  const { run, isError: runError } = useAgentLearnRun(activeId);
   const start = useStartAgentLearn();
   const cancel = useCancelAgentLearn();
 
+  const hasParam = params.has("learnRun");
+  const clearParam = useCallback(() => {
+    if (!hasParam) return;
+    setParams(
+      (p) => {
+        p.delete("learnRun");
+        return p;
+      },
+      { replace: true },
+    );
+  }, [hasParam, setParams]);
+  const leaveRun = useCallback(() => {
+    if (activeId) setLeft(activeId);
+    setRunId(null);
+    clearParam();
+  }, [activeId, clearParam]);
+
+  // Pin a reopened open run, so its failure stays on screen once the list
+  // stops listing it.
+  useEffect(() => {
+    if (!runId && openRun) setRunId(openRun.id);
+  }, [runId, openRun]);
+
   const { startFromLearnRun } = builder;
   useEffect(() => {
-    if (run?.status === "DONE") {
+    if (runError) {
+      toast.error(t("agentBuilder.learn.runLoadFailed"));
+      leaveRun();
+    } else if (run?.status === "DONE") {
       // Opened once: a restart from the thread comes back to the picker.
-      setParams(
-        (p) => {
-          p.delete("learnRun");
-          return p;
-        },
-        { replace: true },
-      );
-      setRunId(null);
+      leaveRun();
       startFromLearnRun(run);
     } else if (run?.status === "CANCELLED") {
-      setRunId(null);
+      leaveRun();
+    } else if (run?.status === "FAILED") {
+      // The failure stays on screen; a restart does not reopen it.
+      clearParam();
     }
-  }, [run, startFromLearnRun, setParams]);
+  }, [run, runError, startFromLearnRun, leaveRun, clearParam, t]);
 
   const picked = (ids: string[]) =>
     learnable
@@ -73,7 +107,7 @@ export const StartScreen: FC<{ builder: AgentBuilderController }> = ({
   const learn = (ids: string[]) => {
     setPickedIds(ids);
     start.mutate(
-      ids.length ? { accountIds: ids } : { fromAccountId: currentId },
+      { accountIds: ids },
       {
         onSuccess: (created) => created && setRunId(created.id),
         onError: () => toast.error(t("agentBuilder.learn.startFailed")),
@@ -84,7 +118,12 @@ export const StartScreen: FC<{ builder: AgentBuilderController }> = ({
   const reduceMotion = useReducedMotion();
   let key: string;
   let view: ReactNode;
-  if (activeId && run?.status !== "CANCELLED" && run?.status !== "DONE") {
+  if (
+    activeId &&
+    !runError &&
+    run?.status !== "CANCELLED" &&
+    run?.status !== "DONE"
+  ) {
     const read = ((run?.sources ?? []) as RunSource[]).map((s) => ({
       name: s.name,
       type: s.platform as AccountType,
@@ -99,19 +138,25 @@ export const StartScreen: FC<{ builder: AgentBuilderController }> = ({
             : picked(pickedIds.length ? pickedIds : (run?.accountIds ?? []))
         }
         stopping={cancel.isPending}
-        onStop={() => run && cancel.mutate(run.id)}
+        onStop={() =>
+          run &&
+          cancel.mutate(run.id, {
+            onSuccess: leaveRun,
+            onError: () => toast.error(t("agentBuilder.learn.stopFailed")),
+          })
+        }
         onClose={() => handleSuccess()}
         onRetry={() => {
-          setRunId(null);
+          leaveRun();
           learn(run?.accountIds ?? pickedIds);
         }}
         onDescribe={() => {
-          setRunId(null);
+          leaveRun();
           setDescribe(true);
         }}
       />
     );
-  } else if (isLoading) {
+  } else if (isLoading || runsLoading) {
     return null;
   } else if (describe || !learnable.length) {
     key = "hero";

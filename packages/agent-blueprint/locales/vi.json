@@ -656,6 +656,8 @@
     "sourceChat": "Từ tin nhắn",
     "quoteFromPage": "Trên trang của bạn",
     "quoteFromChat": "Bạn đã trả lời khách",
-    "answer": "Học từ {{names}}"
+    "answer": "Học từ {{names}}",
+    "runLoadFailed": "Không mở được lần học này. Bạn chọn kênh để học lại nhé.",
+    "stopFailed": "Chưa dừng học được. Bạn thử lại nhé."
   }
 }
