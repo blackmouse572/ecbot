@@ -9,6 +9,7 @@ import math
 import re
 from functools import lru_cache
 
+import sentry_sdk
 from async_lru import alru_cache
 from tenacity import retry
 
@@ -43,8 +44,10 @@ async def _embed_query_cached(embedder, query: str) -> list[float]:
 
 @lru_cache(maxsize=2)
 def _load_cross_encoder(model_name: str):
+    import torch
     from sentence_transformers import CrossEncoder
 
+    torch.set_num_threads(AppVars.RAG_RERANK_THREADS)
     return CrossEncoder(model_name)
 
 
@@ -446,15 +449,17 @@ class RAGRetrievalService:
         # service stays light enough for small instances. See RAG_RERANK_ENABLED.
         if not AppVars.RAG_RERANK_ENABLED:
             return self._hybrid_rank(chunks)
+        chunks = self._hybrid_rank(chunks)[: AppVars.RAG_RERANK_MAX_CANDIDATES]
 
         try:
-            raw_scores = await asyncio.to_thread(
-                _score_with_cross_encoder,
-                model_name=AppVars.RAG_RERANK_CROSS_ENCODER_MODEL,
-                query=query,
-                chunks=chunks,
-                batch_size=AppVars.RAG_RERANK_BATCH_SIZE,
-            )
+            with sentry_sdk.start_span(op="rag.rerank", name=f"rerank {len(chunks)} chunks"):
+                raw_scores = await asyncio.to_thread(
+                    _score_with_cross_encoder,
+                    model_name=AppVars.RAG_RERANK_CROSS_ENCODER_MODEL,
+                    query=query,
+                    chunks=chunks,
+                    batch_size=AppVars.RAG_RERANK_BATCH_SIZE,
+                )
         except Exception as exc:  # noqa: BLE001 (un-reranked results beat none)
             # e.g. the model download returns 403: answer from the hybrid
             # ranking rather than dropping every result.

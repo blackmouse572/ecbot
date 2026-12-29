@@ -113,6 +113,13 @@ class _AppVars(BaseSettings):
     RAG_RERANK_ENABLED: bool = True
     RAG_RERANK_CROSS_ENCODER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     RAG_RERANK_BATCH_SIZE: int = 16
+    # The cross-encoder scores only this many of the merged candidates, the
+    # best by similarity/keyword score: on one vCPU 48 of ~850 characters took
+    # 5 s, 16 take 1.8 s (2026-12-29).
+    RAG_RERANK_MAX_CANDIDATES: int = 16
+    # Torch threads for the cross-encoder. Torch sizes its pool to the cores
+    # it sees, not to Cloud Run's 1 vCPU; raise it on a bigger machine.
+    RAG_RERANK_THREADS: int = 1
 
     @property
     def API_TOOL_EXECUTION_COMMAND_URL(self) -> str:
