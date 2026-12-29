@@ -8,6 +8,7 @@ import {
   writeAnswer,
   type AgentProfile,
   type AgentSuggestion,
+  type LearnSource,
   type BusinessTypeId,
   type Question,
   type QuestionGroup,
@@ -27,7 +28,9 @@ export type BuilderState = {
   suggestion: AgentSuggestion | null;
   /** The description named the business type (by suggestion or keywords). */
   understood: boolean;
-  source: "describe" | "template" | "hydrate" | null;
+  source: "describe" | "template" | "learn" | "hydrate" | null;
+  /** Learned answers by question id: the line each was read from. */
+  learnSources: Record<string, LearnSource>;
   // The raw text typed into the step-0 describe box, kept only to redisplay
   // it as the step-0 answer bubble (it isn't part of AgentProfile).
   describeText: string | null;
@@ -57,7 +60,9 @@ export type BuilderAction =
       type: "start";
       profile: AgentProfile;
       suggestion: AgentSuggestion | null;
-      source: "describe" | "template";
+      source: "describe" | "template" | "learn";
+      /** Where each learned answer came from (source "learn"). */
+      learnSources?: Record<string, LearnSource>;
       /** Question ids the description already answered (#256). */
       answered?: string[];
       understood?: boolean;
@@ -91,6 +96,7 @@ export const initialBuilderState: BuilderState = {
   suggestion: null,
   understood: false,
   source: null,
+  learnSources: {},
   describeText: null,
   answered: [],
   editing: null,
@@ -224,6 +230,12 @@ const RESET_ON_TYPE_CHANGE = [
 const addOnce = (list: string[], id: string) =>
   list.includes(id) ? list : [...list, id];
 
+const withoutKey = <T>(record: Record<string, T>, key: string) => {
+  if (!(key in record)) return record;
+  const { [key]: _dropped, ...rest } = record;
+  return rest;
+};
+
 export function builderReducer(
   state: BuilderState,
   action: BuilderAction,
@@ -255,8 +267,9 @@ export function builderReducer(
         suggestion: action.suggestion,
         understood: action.understood ?? false,
         source: action.source,
+        learnSources: action.learnSources ?? {},
         describeText:
-          action.source === "describe" ? (action.description ?? null) : null,
+          action.source === "template" ? null : (action.description ?? null),
         // The template already chose the business type.
         answered:
           action.source === "template"
@@ -314,7 +327,17 @@ export function builderReducer(
           "businessType",
         );
       }
-      return { ...state, profile, answered, editing: null };
+      // A changed answer is the owner's own now: its source tag goes. A new
+      // type re-asks the facts, so every learned tag goes.
+      const changed =
+        JSON.stringify(readAnswer(state.profile, action.question.path)) !==
+        JSON.stringify(action.value);
+      const learnSources = typeChanged
+        ? {}
+        : changed
+          ? withoutKey(state.learnSources, action.question.id)
+          : state.learnSources;
+      return { ...state, profile, answered, learnSources, editing: null };
     }
     case "skip": {
       if (!state.profile) return state;
@@ -341,6 +364,7 @@ export function builderReducer(
         ...state,
         profile,
         answered: addOnce(state.answered, action.question.id),
+        learnSources: withoutKey(state.learnSources, action.question.id),
         editing: null,
       };
     }

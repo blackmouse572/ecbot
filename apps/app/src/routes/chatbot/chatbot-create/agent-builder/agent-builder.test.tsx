@@ -64,6 +64,12 @@ const oAuthLoginClick = vi.fn();
 const setCloseOnEscape = vi.fn();
 const prompt = vi.fn();
 const prefillAccount = vi.fn();
+const learnAccounts = vi.fn();
+const learnRun = vi.fn();
+const learnRuns = vi.fn();
+const startLearn = vi.fn();
+const cancelLearn = vi.fn();
+const closeModal = vi.fn();
 
 // `to-chatbot-payload.ts` pulls in `../../constants`, which imports `@/i18n`
 // and initializes it with the real translation resources. Mocking
@@ -104,6 +110,14 @@ vi.mock("@/hooks/api", () => ({
     mutateAsync: provisionWebsiteWidget,
     isPending: false,
   }),
+  // The first step lists the channels a learn run can read.
+  useAccounts: () => ({ accounts: learnAccounts(), isLoading: false }),
+  useAgentLearnRuns: () => ({ runs: learnRuns(), isLoading: false }),
+  useAgentLearnRun: (id: string | null) => ({ run: id ? learnRun(id) : null }),
+  useStartAgentLearn: () => ({ mutate: startLearn, isPending: false }),
+  useCancelAgentLearn: () => ({ mutate: cancelLearn, isPending: false }),
+  isLearnRunOpen: (run?: { status: string } | null) =>
+    run?.status === "QUEUED" || run?.status === "RUNNING",
 }));
 vi.mock("@/hooks/api/orders", () => ({
   useOrderSettings: () => ({ enabled: true }),
@@ -170,7 +184,7 @@ vi.mock("@/components/modals", () => ({
       <div data-testid="modal-title">{children}</div>
     ),
   },
-  useRouteModal: () => ({ setCloseOnEscape }),
+  useRouteModal: () => ({ setCloseOnEscape, handleSuccess: closeModal }),
 }));
 
 const renderBuilder = (path = "/ws/chatbot/create") =>
@@ -252,6 +266,12 @@ describe("AgentBuilder", () => {
     provisionWebsiteWidget.mockReset();
     oAuthLoginClick.mockReset();
     setCloseOnEscape.mockReset();
+    learnAccounts.mockReset().mockReturnValue([]);
+    learnRun.mockReset().mockReturnValue(null);
+    learnRuns.mockReset().mockReturnValue([]);
+    startLearn.mockReset();
+    cancelLearn.mockReset();
+    closeModal.mockReset();
   });
 
   afterEach(() => vi.unstubAllGlobals());
@@ -296,6 +316,218 @@ describe("AgentBuilder", () => {
       ).toBeInTheDocument();
       expect(
         screen.getByText("agentBuilder.groups.identity"),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe("learning from channels (step 1)", () => {
+    const page = { id: "acc-1", name: "Mộc Skincare", type: "FACEBOOK_PAGE" };
+
+    it("lists the readable channels instead of the hero, and hides others", () => {
+      learnAccounts.mockReturnValue([
+        page,
+        { id: "acc-2", name: "Mộc Zalo", type: "ZALO_PAGE" },
+      ]);
+      renderBuilder();
+      expect(
+        screen.getByRole("heading", { name: "agentBuilder.learn.pickTitle" }),
+      ).toBeInTheDocument();
+      expect(screen.getByText("Mộc Skincare")).toBeInTheDocument();
+      expect(screen.queryByText("Mộc Zalo")).not.toBeInTheDocument();
+    });
+
+    it("starts a run with the ticked channels and shows its steps", async () => {
+      learnAccounts.mockReturnValue([page]);
+      startLearn.mockImplementation((_body, opts) =>
+        opts.onSuccess({ id: "run-1" }),
+      );
+      learnRun.mockReturnValue({
+        id: "run-1",
+        status: "RUNNING",
+        step: "extract",
+        accountIds: ["acc-1"],
+        sources: [],
+      });
+      renderBuilder();
+      await userEvent.click(
+        screen.getByRole("button", { name: "agentBuilder.learn.next" }),
+      );
+      expect(startLearn).toHaveBeenCalledWith(
+        { accountIds: ["acc-1"] },
+        expect.anything(),
+      );
+      expect(
+        await screen.findByText("agentBuilder.learn.steps.extract"),
+      ).toBeInTheDocument();
+      await userEvent.click(
+        screen.getByRole("button", { name: "agentBuilder.learn.closeNotify" }),
+      );
+      expect(closeModal).toHaveBeenCalled();
+    });
+
+    it("opens a finished run's draft with a source tag on each learned answer", async () => {
+      learnAccounts.mockReturnValue([page]);
+      learnRun.mockReturnValue({
+        id: "run-1",
+        status: "DONE",
+        accountIds: ["acc-1"],
+        sources: [
+          {
+            accountId: "acc-1",
+            name: "Mộc Skincare",
+            platform: "FACEBOOK_PAGE",
+          },
+        ],
+        draft: {
+          answers: {
+            business_type: {
+              type: "choice",
+              choice: "beauty",
+              confidence: 0.97,
+            },
+          },
+          facts: {
+            business_name: {
+              value: "Mộc Skincare",
+              quote: "Mộc Skincare, mỹ phẩm thiên nhiên",
+              source: "page",
+              accountId: "acc-1",
+              escalated: false,
+            },
+          },
+          greeting: "",
+          escalated: [],
+        },
+      });
+      renderBuilder("/ws/chatbot/create?learnRun=run-1");
+      expect(
+        await screen.findByText("agentBuilder.learn.learned"),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "agentBuilder.learn.sourcePage" }),
+      ).toBeInTheDocument();
+    });
+
+    const running = {
+      id: "run-1",
+      status: "RUNNING",
+      step: "read",
+      accountIds: ["acc-1"],
+      sources: [],
+    };
+
+    it("does not offer to learn from a channel a run can't read", () => {
+      learnAccounts.mockReturnValue([
+        page,
+        { id: "acc-3", name: "@moc", type: "INSTAGRAM_PAGE" },
+      ]);
+      renderBuilder("/ws/chatbot/create?accountId=zalo-1");
+      expect(
+        screen.getByRole("button", { name: "agentBuilder.learn.next" }),
+      ).toBeDisabled();
+      expect(
+        screen.queryByText("agentBuilder.learn.current"),
+      ).not.toBeInTheDocument();
+    });
+
+    it("reopens the workspace's open run", async () => {
+      learnAccounts.mockReturnValue([page]);
+      learnRuns.mockReturnValue([running]);
+      learnRun.mockReturnValue(running);
+      renderBuilder();
+      expect(
+        await screen.findByText("agentBuilder.learn.steps.read"),
+      ).toBeInTheDocument();
+      await userEvent.click(
+        screen.getByRole("button", { name: "agentBuilder.learn.stop" }),
+      );
+      expect(cancelLearn).toHaveBeenCalledWith("run-1", expect.anything());
+    });
+
+    it("says why a run failed, and offers no retry when tokens ran out", async () => {
+      learnAccounts.mockReturnValue([page]);
+      learnRun.mockReturnValue({
+        ...running,
+        status: "FAILED",
+        error: "NO_TOKENS",
+      });
+      renderBuilder("/ws/chatbot/create?learnRun=run-1");
+      expect(
+        await screen.findByText("agentBuilder.learn.failed.NO_TOKENS"),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "agentBuilder.learn.retry" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("retries a failed run with the same channels", async () => {
+      learnAccounts.mockReturnValue([page]);
+      learnRun.mockReturnValue({
+        ...running,
+        status: "FAILED",
+        error: "AI_FAILED",
+      });
+      renderBuilder("/ws/chatbot/create?learnRun=run-1");
+      await userEvent.click(
+        await screen.findByRole("button", { name: "agentBuilder.learn.retry" }),
+      );
+      expect(startLearn).toHaveBeenCalledWith(
+        { accountIds: ["acc-1"] },
+        expect.anything(),
+      );
+    });
+
+    it("links the channels a run read to the draft once it exists", async () => {
+      learnAccounts.mockReturnValue([page]);
+      linkChatbotAccount.mockResolvedValue({
+        data: { data: { linked: ["acc-1"] } },
+      });
+      learnRun.mockReturnValue({
+        ...running,
+        status: "DONE",
+        sources: [
+          {
+            accountId: "acc-1",
+            name: "Mộc Skincare",
+            platform: "FACEBOOK_PAGE",
+          },
+        ],
+        draft: {
+          answers: {
+            business_type: {
+              type: "choice",
+              choice: "beauty",
+              confidence: 0.97,
+            },
+          },
+          facts: {},
+          greeting: "",
+          escalated: [],
+        },
+      });
+      renderBuilder("/ws/chatbot/create?learnRun=run-1");
+      await screen.findByText("agentBuilder.learn.learned");
+      for (let i = 0; i < 5 && !create.mock.calls.length; i++)
+        await answerCurrent();
+      await waitFor(() =>
+        expect(linkChatbotAccount).toHaveBeenCalledWith({
+          accounts: ["acc-1"],
+        }),
+      );
+    });
+
+    it("falls back to the hero when the owner would rather describe the shop", async () => {
+      learnAccounts.mockReturnValue([page]);
+      renderBuilder();
+      await userEvent.click(
+        screen.getByRole("button", {
+          name: "agentBuilder.learn.describeInstead",
+        }),
+      );
+      expect(
+        await screen.findByRole("heading", {
+          name: "agentBuilder.ui.heroTitle",
+        }),
       ).toBeInTheDocument();
     });
   });

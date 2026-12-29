@@ -616,5 +616,48 @@
     "fri": "T6",
     "sat": "T7",
     "sun": "CN"
+  },
+  "learn": {
+    "pickTitle": "Agent học từ kênh nào?",
+    "pickSubtitle": "Agent đọc các kênh bạn chọn rồi tự điền thông tin cửa hàng.",
+    "connected_one": "{{count}} kênh đã kết nối",
+    "connected_other": "{{count}} kênh đã kết nối",
+    "picked": "Đã chọn {{count}}",
+    "current": "Kênh đang mở",
+    "readPage": "Đọc Trang và tin nhắn gần đây",
+    "readProfile": "Đọc hồ sơ và tin nhắn gần đây",
+    "connectNew": "Kết nối kênh mới",
+    "noChannel": "Chưa có kênh?",
+    "describeInstead": "Mô tả cửa hàng bằng lời",
+    "fromChannels": "Học từ kênh đã kết nối",
+    "next": "Tiếp theo",
+    "startFailed": "Chưa bắt đầu học được. Bạn thử lại nhé.",
+    "learningTitle": "Đang tìm hiểu {{name}}",
+    "learningShop": "cửa hàng của bạn",
+    "steps": {
+      "read": "Đọc kênh và tin nhắn cũ",
+      "readHint": "Giới thiệu, số điện thoại, địa chỉ, giờ mở cửa",
+      "choose": "Hiểu cửa hàng và cách bạn trả lời",
+      "extract": "Ghi lại từng thông tin kèm câu gốc",
+      "check": "Kiểm tra lại từng thông tin",
+      "write": "Viết lời chào"
+    },
+    "waitHint": "Mất khoảng 1 đến 2 phút. Bạn có thể đóng cửa sổ này, Ecbot sẽ báo khi bản nháp xong.",
+    "stop": "Dừng học",
+    "closeNotify": "Đóng, báo tôi khi xong",
+    "failed": {
+      "NOTHING_READ": "Chưa đọc được gì từ các kênh đã chọn. Bạn chọn kênh khác hoặc mô tả cửa hàng bằng lời nhé.",
+      "NO_TOKENS": "Đã hết token nên agent chưa học được. Bạn mua thêm token hoặc mô tả cửa hàng bằng lời nhé.",
+      "AI_FAILED": "Agent chưa học xong được. Bạn thử lại hoặc mô tả cửa hàng bằng lời nhé."
+    },
+    "retry": "Thử lại",
+    "learned": "Mình đã điền những gì học được từ kênh. Bấm nhãn nguồn để xem câu gốc, bấm câu trả lời để sửa.",
+    "sourcePage": "Từ trang",
+    "sourceChat": "Từ tin nhắn",
+    "quoteFromPage": "Trên trang của bạn",
+    "quoteFromChat": "Bạn đã trả lời khách",
+    "answer": "Học từ {{names}}",
+    "runLoadFailed": "Không mở được lần học này. Bạn chọn kênh để học lại nhé.",
+    "stopFailed": "Chưa dừng học được. Bạn thử lại nhé."
   }
 }
