@@ -6,6 +6,10 @@ import { MEDIA_FETCH_TIMEOUT_MS } from '../constants/media.constant';
 import { MESSAGE_MEDIA_MAX_BYTES } from '@app/modules/conversation/constants/message-media.constant';
 import { readCappedBody } from '@app/common/utils/read-capped-body.util';
 import { isAxiosError } from 'axios';
+import type {
+    ILearnRead,
+    ILearnReadOptions,
+} from '../interfaces/learn-read.interface';
 import {
     AdapterCapabilities,
     Card,
@@ -83,6 +87,16 @@ export abstract class PlatformAdapter {
         conversationId: string,
         since: Date
     ): Promise<PlatformWebhookEvent[]>;
+
+    /**
+     * What the agent builder learns the shop from: the channel's profile
+     * details and a sample of recent chats. Read once, never stored. Optional:
+     * a channel without it cannot be picked as a source.
+     */
+    readForLearning?(
+        account: AccountEntity,
+        options: ILearnReadOptions
+    ): Promise<ILearnRead>;
 
     /**
      * Download an inbound attachment's bytes. Default: GET its public URL

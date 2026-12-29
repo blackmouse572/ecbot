@@ -39,6 +39,15 @@ import {
 } from '../meta/meta-message.util';
 import { HISTORY_IMPORT_MAX_CONVERSATION_PAGES } from '../../constants/history-import.constant';
 import { PlatformAdapter } from '../platform-adapter.base';
+import type {
+    ILearnRead,
+    ILearnReadOptions,
+} from '../../interfaces/learn-read.interface';
+import {
+    chatLinesFromEvents,
+    metaHoursText,
+    profileLine,
+} from '../../utils/learn-read.util';
 import {
     MessengerMessagingEvent,
     MessengerSendApiResponse,
@@ -51,6 +60,8 @@ const DEFAULT_API_VERSION = 'v21.0';
 const MESSAGE_LIMIT = 2000;
 /** Conversation-list pages (25 each) one reconcile sweep reads per Page. */
 const RECONCILE_MAX_CONVERSATION_PAGES = 40;
+/** `me/conversations` returns this many a page. */
+const LEARN_CONVERSATION_PAGE_SIZE = 25;
 const BUTTON_TEMPLATE_TEXT_LIMIT = 640;
 
 // Webhook `object` per Meta product, for the ones that reach this adapter by
@@ -396,6 +407,72 @@ export class MessengerPlatformAdapter extends PlatformAdapter {
             HISTORY_IMPORT_MAX_CONVERSATION_PAGES,
             'history import'
         );
+    }
+
+    /** The Page's details and its latest chats, for the agent builder to learn from. */
+    async readForLearning(
+        account: AccountEntity,
+        { since, maxChats }: ILearnReadOptions
+    ): Promise<ILearnRead> {
+        const profile = await this.readPageProfile(account).catch(
+            (err: unknown) => {
+                this.logger.warn(
+                    `learn: Page details unreadable for account ${account.id}: ${(err as Error).message}`
+                );
+                return [] as string[];
+            }
+        );
+        const ids = (
+            await this.listConversationIds(
+                account,
+                since,
+                Math.max(1, Math.ceil(maxChats / LEARN_CONVERSATION_PAGE_SIZE)),
+                'learn'
+            )
+        ).slice(0, maxChats);
+        const chats: ILearnRead['chats'] = [];
+        // One at a time: a Page's Graph rate limit is shared with live replies.
+        for (const id of ids) {
+            try {
+                const lines = chatLinesFromEvents(
+                    await this.fetchHistoryEvents(account, id, since)
+                );
+                if (lines.length) chats.push(lines);
+            } catch (err) {
+                this.logger.warn(
+                    `learn: skip conversation ${id}: ${(err as Error).message}`
+                );
+            }
+        }
+        return { profile, chats };
+    }
+
+    private async readPageProfile(account: AccountEntity): Promise<string[]> {
+        const page = await this.httpGet<{
+            name?: string;
+            category?: string;
+            about?: string;
+            description?: string;
+            phone?: string;
+            website?: string;
+            emails?: string[];
+            single_line_address?: string;
+            hours?: Record<string, string>;
+        }>(this.graphUrl('me'), {
+            access_token: this.token(account),
+            fields: 'name,category,about,description,phone,website,emails,single_line_address,hours',
+        });
+        return [
+            ...profileLine('Tên Trang', page.name),
+            ...profileLine('Lĩnh vực', page.category),
+            ...profileLine('Giới thiệu', page.about),
+            ...profileLine('Mô tả', page.description),
+            ...profileLine('Số điện thoại', page.phone),
+            ...profileLine('Website', page.website),
+            ...profileLine('Email', page.emails),
+            ...profileLine('Địa chỉ', page.single_line_address),
+            ...profileLine('Giờ mở cửa', metaHoursText(page.hours)),
+        ];
     }
 
     /**
