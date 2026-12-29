@@ -1,5 +1,4 @@
 import { useFailingChannelFix } from "@/components/account-connect/use-failing-channel-fix";
-import { Dither } from "@/components/common/dither/dither";
 import { PHONE_QUERY } from "@/components/table/data-table/constants";
 import { useUnlinkChatbotAccount } from "@/hooks/api/chatbot";
 import { useDate } from "@/hooks/use-date";
@@ -19,7 +18,7 @@ import {
   usePrompt,
 } from "@medusajs/ui";
 import type { ChatbotGetDetailResponseDto } from "@repo/client";
-import { NoRecords } from "@repo/ui/common-components";
+import { Dither, NoRecords } from "@repo/ui/common-components";
 import { IconPlugConnected } from "@tabler/icons-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";

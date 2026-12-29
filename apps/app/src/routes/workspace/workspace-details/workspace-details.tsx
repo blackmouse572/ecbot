@@ -4,7 +4,6 @@ import {
   workspaceQueryKeys,
 } from "@/hooks/api/workspace";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
-import { Dither } from "@/components/common/dither/dither";
 import { PHONE_QUERY } from "@/components/table/data-table/constants";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useDate } from "@/hooks/use-date";
@@ -21,7 +20,7 @@ import {
   toast,
   usePrompt,
 } from "@medusajs/ui";
-import { SingleColumnPageSkeleton } from "@repo/ui/common-components";
+import { Dither, SingleColumnPageSkeleton } from "@repo/ui/common-components";
 import { SingleColumnPage } from "@repo/ui/layout";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";

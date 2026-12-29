@@ -1,6 +1,6 @@
 import { Container, Heading, Text } from "@medusajs/ui";
 import type { ReactNode } from "react";
-import { Dither, type DitherTone } from "../dither/dither";
+import { Dither, type DitherTone } from "@repo/ui/common-components";
 
 type StatusAlertCardProps = {
   icon?: ReactNode;

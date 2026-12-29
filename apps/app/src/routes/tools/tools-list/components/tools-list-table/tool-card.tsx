@@ -1,4 +1,4 @@
-import { Dither } from "@/components/common/dither/dither";
+import { Dither } from "@repo/ui/common-components";
 import { useToolLogo, type ToolListResponseDto } from "@/hooks/api/tools";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { StatusBadge, Text } from "@medusajs/ui";

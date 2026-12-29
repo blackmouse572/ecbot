@@ -5,7 +5,7 @@ import { Dialog } from "radix-ui";
 import { useContext, useRef, type FC } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { Dither } from "@/components/common/dither/dither";
+import { Dither } from "@repo/ui/common-components";
 import { ChangelogOpenContext } from "@/components/changelog/changelog-open-context";
 import { Confetti } from "@/components/guide/confetti";
 import type { NotificationItem } from "@/hooks/api/notifications";

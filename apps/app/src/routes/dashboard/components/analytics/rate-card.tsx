@@ -1,5 +1,4 @@
-import { Dither } from "@/components/common/dither/dither";
-import { SubtleNumber } from "@/components/common/subtle-number/subtle-number";
+import { Dither, SubtleNumber } from "@repo/ui/common-components";
 import { Skeleton, Text } from "@medusajs/ui";
 import type { FC } from "react";
 import { RateRing } from "./rate-ring";

@@ -1,4 +1,4 @@
-import { Dither } from "@/components/common/dither/dither";
+import { Dither } from "@repo/ui/common-components";
 import { Text } from "@medusajs/ui";
 import { IconMessage2 } from "@tabler/icons-react";
 import type { FC, ReactNode } from "react";

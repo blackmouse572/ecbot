@@ -1,4 +1,4 @@
-import { Dither } from "@/components/common/dither/dither";
+import { Dither } from "@repo/ui/common-components";
 import { KB_STATUS_CONFIG } from "@/routes/knowledge-base/constants";
 import { Heading, Skeleton, Text, clx } from "@medusajs/ui";
 import { IconFileText, IconLink, IconTextPlus } from "@tabler/icons-react";
