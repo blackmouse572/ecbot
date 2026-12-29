@@ -1,16 +1,43 @@
 ---
 title: Customers
-description: Every customer gets one profile across channels. The agent remembers what matters, and Ecbot suggests merging duplicate profiles for you.
+description: One profile per customer across channels. Find customers by stage or tag, see everything about one on their page, and merge duplicate profiles.
 faq:
-  - q: Where do I see a customer's details?
-    a: Open the conversation from Conversations. The customer panel beside the chat shows their name, phone, email, language, notes, Remembered facts, contact points, tags and follow-ups.
+  - q: Where do I see everything about one customer?
+    a: Open Customers and choose the customer. Their page shows purchases, the last message, offers, what is coming up and every activity, with their details, Remembered facts, tags and contact points on the right. The same details sit beside each chat in Conversations.
   - q: What does the agent remember about a customer between chats?
-    a: Lasting things the customer shares, such as an allergy, a preference or who they come with. They are in the Remembered section of the customer panel, up to 10 per customer, and you can add, edit or delete them.
+    a: Lasting things the customer shares, such as an allergy, a preference or who they come with. They are in the Remembered section, up to 10 per customer, and you can add, edit or delete them.
   - q: What happens when two profiles have the same phone number?
-    a: Ecbot creates a suggestion under Suggestion. You choose which profile to keep and which details to use, or dismiss it. A merge can be undone with Unmerge.
+    a: The pair shows up under Customers, Duplicates. You review it, pick which details to keep and merge, or dismiss it. A merge can be undone with Unmerge.
 ---
 
-Every person who messages your agent becomes a customer in Ecbot. The profile keeps their name, contact details, notes and tags, and it follows them across channels, so a customer who writes on Messenger and later on Zalo can be treated as one person. You see and edit it next to each conversation.
+Every person who messages your agent becomes a customer in Ecbot. The profile keeps their name, contact details, notes, tags and what the agent remembers, and it follows them across channels, so a customer who writes on Messenger and later on Zalo can be treated as one person.
+
+## The customer list [#customer-list]
+
+**Customers** in the sidebar lists everyone who has messaged one of your channels, the most recent first.
+
+<Screenshot
+  name="customer-list"
+  alt="The Customers list with each customer's tags, stage and last message"
+>
+  <Mark id="filter">
+    Filter by tag, stage, offers, inactive customers, or where they came from.
+  </Mark>
+  <Mark id="stage">
+    Where each customer is in their journey, from New to Repeat buyer.
+  </Mark>
+  <Mark id="row">Choose a customer to open their page.</Mark>
+</Screenshot>
+
+Each row shows the customer's name and phone, the channel they write from, their **Tags**, their **Stage** and when they last wrote. Search by name or phone at the top right, and use the sort button to order by last message or name.
+
+**Add Filter** narrows the list:
+
+- **Tags**: customers with a given tag.
+- **Stage**: New, Interested, Asked price, Bought once or Repeat buyer. See [Customer stages](/docs/marketing/stages).
+- **Offers**: whether the customer agreed to receive offers.
+- **Inactive**: only customers who have gone quiet, or hide them.
+- **Came from** and **Came through**: the ad, post, website or link that brought them in. See [Came from](/docs/marketing/sources).
 
 ## Customer profiles
 
@@ -18,14 +45,55 @@ A profile is created the first time someone messages one of your channels. After
 
 - the name comes from the chat app when it is available;
 - the agent saves the name, phone, email and language the customer shares, and other details you ask it to collect (for example a delivery address);
-- about 30 minutes after the customer's last message, Ecbot reads the conversation again, adds tags such as Hot lead or VIP, writes a short summary for the agent and updates [Remembered](#remembered-facts);
+- about 30 minutes after the customer's last message, Ecbot reads the conversation again, adds tags such as Hot lead or VIP, writes a short **AI summary** and updates [Remembered](#remembered-facts);
 - a phone number the customer types in the chat is saved to the profile, even when only your staff replied. Ecbot saves only the customer's own number (not your shop's hotline or a relative's), and only when the profile has no phone yet, so it never replaces a number you saved.
 
-The agent never stores payment details. To see or edit a profile, open **Conversations**, pick a chat, and use the customer panel on the side. It shows the name, phone, email, language and notes, **Remembered**, the **Contact points** (each chat app the customer wrote from), **Tags** and the customer's follow-ups.
+The agent never stores payment details.
+
+## The customer page [#customer-page]
+
+Choose a customer in the list, or the open button at the top of the customer panel in **Conversations**, to see everything about them in one place.
+
+<Screenshot
+  name="customer-page"
+  alt="A customer page with purchases, coming up, activity and the customer's details"
+>
+  <Mark id="head">
+    Name, stage, the channels they write from, when they became a customer and
+    where they came from.
+  </Mark>
+  <Mark id="tabs">
+    Overview, then their conversations, purchases and marketing history.
+  </Mark>
+  <Mark id="stats">
+    What they bought, when they last wrote, and whether they agreed to offers.
+  </Mark>
+  <Mark id="upcoming">Reminders and paused offers that are still to come.</Mark>
+  <Mark id="profile">Who they are: details, Remembered facts and tags.</Mark>
+</Screenshot>
+
+**Chat** opens their latest conversation. The ⋯ menu next to it has **Export data** and **Delete customer and all conversations**, and **Unmerge** for a merged profile.
+
+The **Overview** tab has three parts:
+
+- **Purchases**, **Last message** and **Offers**. Under the last message you see how long you can still message them for free on that channel. Purchases needs permission to see orders.
+- **Coming up**: reminders the agent set, which you can **Cancel**, and product groups whose offers the customer paused, which you can **Resume**. See [Follow-ups](/docs/agents/followups).
+- **Activity**: their first and latest messages, orders and marketing events, newest first. **Show more** loads older ones.
+
+The other tabs list their **Conversations**, their **Purchases** (see [Orders](/docs/marketing/orders)) and only their **Marketing** activity.
+
+The right column is the same as the customer panel beside a chat:
+
+- **AI summary**, when Ecbot has written one;
+- **Details**: name, phone, email, language, other saved details and notes. The pencil edits them;
+- **Remembered**, see [below](#remembered-facts);
+- **Tags**: add or remove a tag, see [Customer tags](/docs/customers/tags);
+- **Contact points**: each chat app the customer wrote from, with how long the free messaging window has left;
+- **Marketing**: stage and offers, and **Change stage**, see [Customer stages](/docs/marketing/stages).
 
 ## Remembered facts [#remembered-facts]
 
-**Remembered** holds lasting things about the customer that the agent should know next time, so the customer never has to repeat themselves. Ecbot notes them when the customer shares them, and you can add your own. The section sits right under **Details** in the customer panel, and on the customer page.
+**Remembered** holds lasting things about the customer that the agent should know next time, so the customer never has to repeat themselves. Ecbot notes them when the customer shares them, and you can add your own. The section sits under **Details** on the customer page and in the customer panel beside each chat.
 
 <Screenshot
   name="customer-facts"
@@ -37,7 +105,7 @@ The agent never stores payment details. To see or edit a profile, open **Convers
   <Mark id="add">Add a fact. The button hides once the customer has 10.</Mark>
 </Screenshot>
 
-Each fact has a kind: **Allergy, diet** (always first), **Preference**, **Comes with, buys for**, **Contact, how to address** or **Other**. Under each row you see **Bot noted**, **Staff added** or **Staff edited** with the date. Choose **View message** to jump to the message where the customer said it.
+Each fact has a kind: **Allergy, diet** (always first), **Preference**, **Comes with, buys for**, **Contact, how to address** or **Other**. Under each row you see **Bot noted**, **Staff added** or **Staff edited** with the date. In the conversation panel, choose **View message** to jump to the message where the customer said it, when that message is in the open conversation.
 
 - Ecbot only notes what stays true. A request for this visit only, such as "less spicy today", a booking time or the current order, is not kept.
 - The agent uses these facts naturally when it replies, without reciting them back. A fact older than 6 months is marked **Over 6 months old**, and the agent checks with the customer before using it.
@@ -47,25 +115,46 @@ Each fact has a kind: **Allergy, diet** (always first), **Preference**, **Comes 
 
 Only people who can edit customers can add, edit or delete facts. Everyone else sees the list only.
 
-## Merge duplicate customers
+## Merge duplicate customers [#merge-duplicate-customers]
 
-When two profiles in your workspace end up with the same phone number or email, Ecbot suggests merging them and notifies your team.
+When two profiles in your workspace end up with the same phone number or email, Ecbot lists them as a pair under **Duplicates** and notifies your team. The customer panel of each profile also says it may be a duplicate.
 
 <Screenshot
   name="customer-suggestions"
-  alt="The customer suggestions page with pending suggestions"
+  alt="The Duplicates page with two pairs waiting for review"
 >
-  <Mark id="nav">
-    **Suggestion** under **Customers** in the sidebar. A badge shows how many
-    are waiting.
-  </Mark>
+  <Mark id="nav">**Duplicates** under **Customers** in the sidebar.</Mark>
   <Mark id="status">
-    Suggestions waiting for you. Each row shows the two customers and the
-    matching phone or email.
+    Pending pairs, and the ones you already merged or dismissed.
   </Mark>
+  <Mark id="review">Open the pair to compare and merge.</Mark>
 </Screenshot>
 
-Choose **Review** on a suggestion, pick the customer to keep and which name, phone, email, language and notes to keep, then **Confirm merge**. Their chats and contact points move to the kept profile. Choose **Dismiss** if they are different people. If you merged by mistake, open the customer panel and choose **Unmerge**.
+Each row shows the two profiles, what they share and when Ecbot found it. Choose **Dismiss** if they are different people, or **Review and merge** to compare them.
+
+<Screenshot
+  name="customer-merge"
+  alt="The merge screen comparing two profiles, with the name to keep picked"
+>
+  <Mark id="choose">
+    Only details that differ ask for a choice. The rest are kept as they are.
+  </Mark>
+  <Mark id="after">What the kept profile will have after the merge.</Mark>
+  <Mark id="merge">Merge into the kept profile.</Mark>
+</Screenshot>
+
+Ecbot keeps the profile with more conversations (then more orders, then the older one) and asks only about the name, phone, email, language or AI summary where the two differ. When both profiles have notes, both are kept. Choose **Merge into** to finish: the other profile's conversations, contact points, orders, tags and Remembered facts move to the kept one, and a customer who declined offers on either profile stays declined.
+
+Made a mistake? Choose **Undo** in the message that appears, or later open the customer and choose ⋯, **Unmerge**. Only people who can manage customers see **Duplicates**.
+
+## Export or delete a customer
+
+From the ⋯ menu on the customer page or the customer panel:
+
+- **Export data** downloads everything Ecbot holds about the customer, for example when they ask for a copy.
+- **Delete customer and all conversations** permanently deletes the customer, any profiles merged into them, their contact details, every conversation and message, and the images they sent. Type **DELETE** to confirm. This cannot be undone.
+
+Both need their own permission, so not everyone on your team sees them.
 
 ## Conversations [#conversation-statuses]
 
