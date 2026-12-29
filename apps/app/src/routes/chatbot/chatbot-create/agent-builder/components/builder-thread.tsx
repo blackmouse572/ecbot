@@ -33,7 +33,7 @@ import type { AgentBuilderController } from "../use-agent-builder";
 import { ActivationAsk } from "./activation-ask";
 import { AnswerMessage } from "./answer-message";
 import { ChannelsAnswer } from "./channels-answer";
-import { Hero } from "./hero";
+import { StartScreen } from "./start-screen";
 import { QuestionTurn } from "./question-turn";
 import { RecommendationsTurn } from "./recommendations-turn";
 import { UsesTurn } from "./uses-turn";
@@ -114,7 +114,9 @@ export function BuilderThread(builder: AgentBuilderController) {
           })
         : state.source === "describe"
           ? (state.describeText ?? "")
-          : null; // hydrate: no original step-0 choice to redisplay.
+          : state.source === "learn"
+            ? t("agentBuilder.learn.answer", { names: state.describeText })
+            : null; // hydrate: no original step-0 choice to redisplay.
 
     // Section F.4: plays once when the agent becomes active.
     const finishedMessage = (
@@ -150,7 +152,11 @@ export function BuilderThread(builder: AgentBuilderController) {
               <div className="flex flex-col gap-4">
                 <Message from="assistant">
                   <MessageContent>
-                    {t("agentBuilder.ui.heroSubtitle")}
+                    {t(
+                      state.source === "learn"
+                        ? "agentBuilder.learn.pickTitle"
+                        : "agentBuilder.ui.heroSubtitle",
+                    )}
                   </MessageContent>
                 </Message>
                 <Message from="user">
@@ -174,6 +180,14 @@ export function BuilderThread(builder: AgentBuilderController) {
                   )}
                 </Message>
               </div>
+            )}
+
+            {state.source === "learn" && (
+              <Message from="assistant">
+                <MessageContent>
+                  {t("agentBuilder.learn.learned")}
+                </MessageContent>
+              </Message>
             )}
 
             {state.source === "describe" && (
@@ -273,6 +287,7 @@ export function BuilderThread(builder: AgentBuilderController) {
                               <AnswerMessage
                                 question={question}
                                 profile={profile}
+                                source={state.learnSources[question.id]}
                                 className={
                                   animateAnswer
                                     ? clx(
@@ -392,11 +407,7 @@ export function BuilderThread(builder: AgentBuilderController) {
           }
           transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
         >
-          <Hero
-            loading={builder.starting}
-            onDescribe={builder.startFromDescription}
-            onTemplate={builder.startFromTemplate}
-          />
+          <StartScreen builder={builder} />
         </motion.div>
       ) : (
         <motion.div

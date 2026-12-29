@@ -1,4 +1,5 @@
 import {
+  type LearnSource,
   readAnswer,
   summarizeAnswer,
   type AgentProfile,
@@ -7,17 +8,21 @@ import {
 import { Message, MessageContent } from "@repo/ui/common-components";
 import { IconPencil } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
+import { LearnSourceTag } from "./learn-source-tag";
 
 export function AnswerMessage({
   question,
   profile,
   onEdit,
   className,
+  source,
 }: {
   question: Question;
   profile: AgentProfile;
   onEdit: () => void;
   className?: string;
+  /** Where a learned answer came from: tagged under the answer. */
+  source?: LearnSource;
 }) {
   const { t } = useTranslation();
   const summary =
@@ -45,6 +50,11 @@ export function AnswerMessage({
           />
         </span>
       </MessageContent>
+      {source && (
+        <div className="flex justify-end">
+          <LearnSourceTag source={source} />
+        </div>
+      )}
     </Message>
   );
 }

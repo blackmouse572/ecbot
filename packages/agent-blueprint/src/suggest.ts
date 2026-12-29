@@ -232,15 +232,26 @@ export function readSuggestAnswers(
 
 /** Fills the name and the facts the business type asks for from texts read
  * out of a description, leaving answers the profile already has. */
+/** The fact a copied detail fills for this business type, if it asks for one. */
+export function textFact(
+  businessType: BusinessTypeId,
+  id: TextId,
+): FactId | undefined {
+  const asked = PRESETS[businessType].facts as readonly FactId[];
+  const t = TEXTS.find((x) => x.id === id);
+  return (t?.facts as readonly FactId[] | undefined)?.find((f) =>
+    asked.includes(f),
+  );
+}
+
 export function applyTexts(
   profile: AgentProfile,
   texts: AgentSuggestion["texts"],
 ): AgentProfile {
-  const asked = PRESETS[profile.businessType].facts as readonly FactId[];
   const facts = { ...profile.facts };
   for (const t of TEXTS) {
     const text = texts[t.id];
-    const fact = (t.facts as readonly FactId[]).find((f) => asked.includes(f));
+    const fact = textFact(profile.businessType, t.id);
     if (text && fact && !facts[fact]?.trim()) facts[fact] = text;
   }
   const businessName = profile.businessName.trim() || texts.business_name || "";

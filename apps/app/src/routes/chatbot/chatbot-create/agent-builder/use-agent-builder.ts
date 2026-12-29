@@ -1,11 +1,14 @@
 import {
   createProfile,
   describeStart,
+  learnStart,
   migrateProfile,
+  type LearnDraft,
   type AgentProfile,
   type BusinessTypeId,
 } from "@repo/agent-blueprint";
 import type {
+  AgentLearnRunResponseDto,
   ChatbotCreateRequestDto,
   ChatbotGetDetailResponseDto,
   ChatbotLinkAccountResponseDto,
@@ -39,6 +42,14 @@ import {
 import { toChatbotPayload } from "./to-chatbot-payload";
 
 const SAVE_DEBOUNCE_MS = 600;
+
+/** One channel a learn run read (`sources` in the run response). */
+type LearnRunSource = {
+  accountId: string;
+  name: string;
+  platform: string;
+  failed?: boolean;
+};
 
 /**
  * The chatbot's editable fields only. Read-only ones (timestamps, ids, the
@@ -195,6 +206,34 @@ export function useAgentBuilder({
     });
   };
 
+  // The channels a finished learn run read get this agent once its draft
+  // exists, like a quick create's channel (Q4: no channels question).
+  const learnedChannels = useRef<LinkedAccountRef[]>([]);
+  const startFromLearnRun = (run: AgentLearnRunResponseDto) => {
+    const { profile, answered, understood, sources } = learnStart(
+      run.draft as LearnDraft | null | undefined,
+      language,
+    );
+    learnedChannels.current = ((run.sources ?? []) as LearnRunSource[])
+      .filter((s) => !s.failed)
+      .map((s) => ({
+        id: s.accountId,
+        name: s.name,
+        type: s.platform as LinkedAccountRef["type"],
+      }));
+    dispatch({
+      type: "start",
+      profile,
+      suggestion: null,
+      understood,
+      answered,
+      source: "learn",
+      learnSources: sources,
+      description: learnedChannels.current.map((c) => c.name).join(", "),
+      prefillBusinessName: learnedChannels.current[0]?.name ?? businessName,
+    });
+  };
+
   // Create the inactive draft as soon as the business type is answered
   // (wireframe delta section 4). A failure is retried once an answer
   // changes the profile.
@@ -236,23 +275,28 @@ export function useAgentBuilder({
   const prefillLinkStarted = useRef(false);
 
   useEffect(() => {
-    if (!state.chatbotId || !ensurePrefillChannel || prefillLinkStarted.current)
-      return;
+    if (!state.chatbotId || prefillLinkStarted.current) return;
+    const learned = learnedChannels.current;
+    if (!learned.length && !ensurePrefillChannel) return;
     prefillLinkStarted.current = true;
     void (async () => {
-      const channel = await ensurePrefillChannel();
-      if (!channel) return;
+      const prefill = learned.length ? [] : [await ensurePrefillChannel?.()];
+      const channels = [...learned, ...prefill].filter(
+        (c): c is LinkedAccountRef => !!c,
+      );
+      if (!channels.length) return;
       try {
-        const res = await linkPrefill.mutateAsync({ accounts: [channel.id] });
+        const res = await linkPrefill.mutateAsync({
+          accounts: channels.map((c) => c.id),
+        });
         const result = (res.data as A)?.data as
           ChatbotLinkAccountResponseDto | undefined;
-        if (result?.linked?.includes(channel.id)) {
-          dispatch({ type: "accountsLinked", accounts: [channel] });
-        } else {
-          toast.error(
-            t("agentBuilder.ui.channelInUse", { name: channel.name }),
-          );
-        }
+        const linked = channels.filter((c) => result?.linked?.includes(c.id));
+        if (linked.length)
+          dispatch({ type: "accountsLinked", accounts: linked });
+        for (const c of channels)
+          if (!linked.includes(c))
+            toast.error(t("agentBuilder.ui.channelInUse", { name: c.name }));
       } catch {
         toast.error(t("agentBuilder.ui.connectFailed"));
       }
@@ -329,6 +373,7 @@ export function useAgentBuilder({
     dispatch,
     startFromDescription,
     startFromTemplate,
+    startFromLearnRun,
     starting,
     saveError,
     finish,

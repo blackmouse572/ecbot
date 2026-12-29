@@ -616,5 +616,46 @@
     "fri": "Fri",
     "sat": "Sat",
     "sun": "Sun"
+  },
+  "learn": {
+    "pickTitle": "Which channels should the agent learn from?",
+    "pickSubtitle": "The agent reads the channels you pick and fills in your shop's details.",
+    "connected_one": "{{count}} channel connected",
+    "connected_other": "{{count}} channels connected",
+    "picked": "{{count}} picked",
+    "current": "Open channel",
+    "readPage": "Reads the Page and recent chats",
+    "readProfile": "Reads the profile and recent chats",
+    "connectNew": "Connect a new channel",
+    "noChannel": "No channel yet?",
+    "describeInstead": "Describe your shop in words",
+    "fromChannels": "Learn from connected channels",
+    "next": "Next",
+    "startFailed": "Learning couldn't start. Please try again.",
+    "learningTitle": "Getting to know {{name}}",
+    "learningShop": "your shop",
+    "steps": {
+      "read": "Read the channels and past chats",
+      "readHint": "About, phone, address, opening hours",
+      "choose": "Understand the shop and how you reply",
+      "extract": "Note each detail with its original line",
+      "check": "Check every detail again",
+      "write": "Write the greeting"
+    },
+    "waitHint": "This takes 1 to 2 minutes. You can close this window, Ecbot will tell you when the draft is ready.",
+    "stop": "Stop learning",
+    "closeNotify": "Close, tell me when done",
+    "failed": {
+      "NOTHING_READ": "Nothing could be read from the picked channels. Pick other channels or describe your shop in words.",
+      "NO_TOKENS": "You're out of tokens, so the agent couldn't learn. Buy more tokens or describe your shop in words.",
+      "AI_FAILED": "The agent couldn't finish learning. Try again or describe your shop in words."
+    },
+    "retry": "Try again",
+    "learned": "I filled in what I learned from your channels. Tap a source tag to see the original line, or an answer to edit it.",
+    "sourcePage": "From page",
+    "sourceChat": "From chats",
+    "quoteFromPage": "On your page",
+    "quoteFromChat": "You replied to a customer",
+    "answer": "Learn from {{names}}"
   }
 }

@@ -16,6 +16,8 @@ type Props = {
   loading: boolean;
   onDescribe: (text: string) => void;
   onTemplate: (type: BusinessTypeId) => void;
+  /** Back to picking channels to learn from, when there are any. */
+  onLearn?: () => void;
 };
 
 // F.5's card transitions (colour/shadow only, no scale pop) applied to the
@@ -30,7 +32,7 @@ const CARD_CLASSES = clx(
  * Step 0: a centered hero with a large describe input and template cards
  * (wireframe delta section 1, replaces the in-thread step-0 card).
  */
-export function Hero({ loading, onDescribe, onTemplate }: Props) {
+export function Hero({ loading, onDescribe, onTemplate, onLearn }: Props) {
   const { t } = useTranslation();
   return (
     // The viewport's inner wrapper fills the height so the hero centers
@@ -95,6 +97,15 @@ export function Hero({ loading, onDescribe, onTemplate }: Props) {
               </button>
             ))}
           </div>
+          {onLearn && (
+            <button
+              type="button"
+              className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover txt-compact-small"
+              onClick={onLearn}
+            >
+              {t("agentBuilder.learn.fromChannels")}
+            </button>
+          )}
         </div>
       </div>
     </ScrollArea>
