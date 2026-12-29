@@ -10,6 +10,7 @@ import { IconPlugConnected } from "@tabler/icons-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { AccountRepliesSwitch } from "@/routes/accounts/components/account-replies-switch";
 import { AccountActions } from "../account-list-table/account-actions";
 import { AccountImportCell } from "../account-list-table/account-import-cell";
 import { AccountStatusCell } from "../account-list-table/account-status-cell";
@@ -39,7 +40,8 @@ type Props = {
  * One channel on the Kênh list (Doop 05a): its platform, state and the agent
  * answering on it. A failing channel says since when and offers its fix with
  * an orange dither; a channel nobody answers on offers Chọn agent with a blue
- * one. The name opens the channel page; the buttons and menu work in place.
+ * one. The name opens the channel page; the switch (agent replies on or
+ * off), the buttons and the menu work in place.
  */
 export const AccountCard: FC<Props> = ({
   item,
@@ -111,7 +113,16 @@ export const AccountCard: FC<Props> = ({
             {channelOf(item.type).label}
           </Text>
         </Link>
-        <div className="relative z-10 -mt-0.5">
+        {/* The switch sits before ⋯, which stays last. */}
+        <div className="relative z-10 -mt-0.5 flex items-center gap-x-2">
+          {item.status === "ACTIVE" && (
+            <AccountRepliesSwitch
+              size="small"
+              accountId={item.id}
+              repliesPaused={item.repliesPaused}
+              aria-label={t("accounts.list.card.replies", { name: item.name })}
+            />
+          )}
           <AccountActions item={item} />
         </div>
       </div>

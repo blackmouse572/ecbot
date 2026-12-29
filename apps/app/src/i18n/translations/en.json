@@ -1008,7 +1008,8 @@
         "since": "since {{time}}",
         "failingWhy": "Customers aren't getting replies.",
         "noAgent": "No agent is answering customers yet.",
-        "select": "Select {{name}}"
+        "select": "Select {{name}}",
+        "replies": "Agent replies on {{name}}"
       }
     },
     "unlink": {
