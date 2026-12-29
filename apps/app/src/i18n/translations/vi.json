@@ -1009,6 +1009,8 @@
       "noRecordsMessage": "Liên kết Fanpage Facebook, Zalo OA hoặc kênh khác để agent trả lời khách hàng trên đó.",
       "action": {
         "viewProfile": "Xem hồ sơ",
+        "activate": "Kích hoạt",
+        "deactivate": "Ngừng kích hoạt",
         "viewAddedUser": "Xem người dùng đã thêm",
         "unlink": "Hủy liên kết tài khoản"
       },
