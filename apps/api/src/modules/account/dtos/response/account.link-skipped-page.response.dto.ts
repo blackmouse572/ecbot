@@ -28,7 +28,7 @@ export class AccountLinkSkippedPageResponseDto {
 
     @ApiProperty({
         description:
-            'The workspace that already connected this account, so the dialog can name it',
+            'The workspace that already connected this account, only when the user belongs to it',
         type: AccountLinkSkippedWorkspaceResponseDto,
         required: false,
     })

@@ -48,7 +48,8 @@ const controller = new AccountController(
     activityService as any,
     paginationService as any,
     telegramChannelService as any,
-    channelQuotaService as any
+    channelQuotaService as any,
+    {} as any
 );
 
 const WORKSPACE_ID = 'workspace-id-1';

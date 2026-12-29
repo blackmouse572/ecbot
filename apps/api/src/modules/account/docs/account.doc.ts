@@ -20,6 +20,9 @@ import {
     AccountDocParamsId,
     BasedAccountDocParams,
 } from '../constants/account.doc.constant';
+import { AccountLinkPreviewRequestDto } from '../dtos/request/account.link-preview.request.dto';
+import { AccountLinkConfirmRequestDto } from '../dtos/request/account.link-confirm.request.dto';
+import { AccountLinkPreviewResponseDto } from '../dtos/response/account.link-preview.response.dto';
 import { AccountLinkRequestDto } from '../dtos/request/account.link.request.dto';
 import { AccountProvisionApiChannelRequestDto } from '../dtos/request/account.provision-api-channel.request.dto';
 import { AccountProvisionApiChannelResponseDto } from '../dtos/response/account.provision-api-channel.response.dto';
@@ -117,7 +120,7 @@ export function AccountLinkDoc(): MethodDecorator {
         Doc({
             summary: 'link an account',
             description:
-                'Links the login and the Pages it manages. Anything another workspace already owns stays there: the request still succeeds, the free Pages connect, and the skipped accounts come back under `skippedPages` with the owning workspace name (its id is not exposed). When the login itself already belongs to another workspace, `id` is empty because no row was created here.',
+                'Links the login and the Pages it manages. Anything another workspace already owns stays there: the request still succeeds, the free Pages connect, and the skipped accounts come back under `skippedPages` with the owning workspace name when the user belongs to it (its id is never exposed). When the login itself already belongs to another workspace, `id` is empty because no row was created here.',
         }),
         DocRequest({
             bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
@@ -127,6 +130,44 @@ export function AccountLinkDoc(): MethodDecorator {
         DocAuth(AccountDocAuth),
         DocGuard({ policy: true }),
         DocResponse('account.link', { dto: AccountLinkResponseDto })
+    );
+}
+
+export function AccountLinkPreviewDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'list the channels a login offers, without connecting',
+            description:
+                'For logins that bring several channels (Facebook Pages, WhatsApp numbers). Exchanges the code and returns every channel with its state, plus the channels the plan still allows. Nothing is connected: pass `selectionId` and the picked ids to the confirm call within 15 minutes.',
+        }),
+        DocRequest({
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+            dto: AccountLinkPreviewRequestDto,
+            params: BasedAccountDocParams,
+        }),
+        DocAuth(AccountDocAuth),
+        DocGuard({ policy: true }),
+        DocResponse('account.linkPreview', {
+            dto: AccountLinkPreviewResponseDto,
+        })
+    );
+}
+
+export function AccountLinkConfirmDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary: 'connect the picked channels of a previewed login',
+            description:
+                'Connects only the picked channels (Facebook webhooks are subscribed only for them), plus channels already in this workspace so their tokens refresh. Picks another workspace has are dropped; picks past the plan limit come back under `skippedPages` with reason PLAN_LIMIT.',
+        }),
+        DocRequest({
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+            dto: AccountLinkConfirmRequestDto,
+            params: BasedAccountDocParams,
+        }),
+        DocAuth(AccountDocAuth),
+        DocGuard({ policy: true }),
+        DocResponse('account.linkConfirm', { dto: AccountLinkResponseDto })
     );
 }
 

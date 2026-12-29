@@ -25,7 +25,9 @@
         "historyImportInProgress": "Kênh này đang nhập tin nhắn cũ.",
         "telegramChannelNotAvailable": "Bot không đăng được vào kênh này. Hãy thêm bot làm quản trị viên của kênh, có quyền đăng tin.",
         "restoreExpired": "Không thể khôi phục kênh này nữa: đã quá thời gian hoàn tác hoặc kênh đã được kết nối lại.",
-        "channelLimitExceeded": "Gói hiện tại cho phép tối đa {limit} kênh. Hãy xóa bớt kênh hoặc nâng cấp gói để kết nối thêm."
+        "channelLimitExceeded": "Gói hiện tại cho phép tối đa {limit} kênh. Hãy xóa bớt kênh hoặc nâng cấp gói để kết nối thêm.",
+        "linkSelectionExpired": "Phiên chọn kênh đã hết hạn. Hãy đăng nhập lại để chọn kênh.",
+        "linkNothingPicked": "Hãy chọn ít nhất một kênh để kết nối."
     },
     "provisionApiChannel": "Đã tạo API channel. Hãy sao chép signing secret ngay — nó sẽ không hiển thị lại.",
     "rotateApiChannelSecret": "Đã cấp signing secret mới. Secret cũ không còn dùng được.",
@@ -43,5 +45,7 @@
     "provisionWechat": "Đã kết nối WeChat Official Account. Lưu cấu hình máy chủ trong WeChat để bắt đầu nhận tin nhắn.",
     "wechatServerConfig": "Cấu hình máy chủ WeChat.",
     "provisionKakao": "Đã tạo kênh KakaoTalk. Dán skill URL vào Kakao i Open Builder để bắt đầu.",
-    "kakaoSkill": "Skill URL của KakaoTalk."
+    "kakaoSkill": "Skill URL của KakaoTalk.",
+    "linkPreview": "Đã lấy danh sách kênh.",
+    "linkConfirm": "Đã kết nối các kênh đã chọn."
 }

@@ -4,6 +4,7 @@ import { ConversationRepositoryModule } from '@app/modules/conversation/reposito
 import { OAuthModule } from '@app/common/oauth/oauth.module';
 import { AccountRepositoryModule } from '@app/modules/account/repository/account.repository.module';
 import { AccountChannelQuotaService } from './services/account-channel-quota.service';
+import { AccountLinkPickService } from './services/account-link-pick.service';
 import { AccountService } from '@app/modules/account/services/account.service';
 import { ChatbotModule } from '@app/modules/chatbot/chatbot.module';
 import { NotificationModule } from '@app/modules/notification/notification.module';
@@ -30,6 +31,7 @@ import { AccountRestoreService } from './services/account-restore.service';
     exports: [
         AccountService,
         AccountChannelQuotaService,
+        AccountLinkPickService,
         AccountRestoreService,
         AccountProvisionService,
         AccountTelegramChannelService,
@@ -37,6 +39,7 @@ import { AccountRestoreService } from './services/account-restore.service';
     providers: [
         AccountService,
         AccountChannelQuotaService,
+        AccountLinkPickService,
         AccountRestoreService,
         AccountProvisionService,
         AccountTelegramChannelService,

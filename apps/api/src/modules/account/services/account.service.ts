@@ -452,7 +452,7 @@ export class AccountService implements IAccountService {
 
     /**
      * Exchanges an OAuth code for a channel and stores it. Facebook also
-     * brings in the pages the user manages, as child accounts.
+     * brings in every Page the user manages, as child accounts.
      */
     async syncAccount(
         code: string,
@@ -461,6 +461,25 @@ export class AccountService implements IAccountService {
         userId: string,
         actionBy?: string
     ): Promise<IAccountEntityWithPages> {
+        const profile = await this.exchangeCode(code, platform);
+        const pages =
+            platform === ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT
+                ? await this.listFacebookPages(profile)
+                : [];
+        return this.linkExchanged(
+            profile,
+            platform,
+            pages,
+            workspaceId,
+            actionBy || userId
+        );
+    }
+
+    /** The OAuth profile (tokens included) behind a sign-in code. */
+    async exchangeCode(
+        code: string,
+        platform: ENUM_ACCOUNT_TYPE
+    ): Promise<IOAuthTokenResult> {
         const platformService = this.oauthPlatformFactory.getService(platform);
         const profile = await platformService.getTokenAndProfile(code);
 
@@ -470,14 +489,36 @@ export class AccountService implements IAccountService {
                 message: 'account.error.accessTokenNotFound',
             });
         }
+        return profile;
+    }
 
-        const actor = actionBy || userId;
+    /** The Pages a Facebook login manages, with their Page tokens. */
+    listFacebookPages(
+        profile: IOAuthTokenResult
+    ): Promise<FacebookPageResponseDto[]> {
+        return this.facebookPageService.getPages({
+            userId: profile.externalId,
+            accessToken: profile.accessToken,
+        });
+    }
+
+    /**
+     * Stores an exchanged profile's channels in the workspace: for Facebook
+     * only `pages` connect (and get the webhook), for other platforms the
+     * login and its `additionalAccounts`.
+     */
+    async linkExchanged(
+        profile: IOAuthTokenResult,
+        platform: ENUM_ACCOUNT_TYPE,
+        pages: FacebookPageResponseDto[],
+        workspaceId: string,
+        actor: string
+    ): Promise<IAccountEntityWithPages> {
         // Subscribing before the write keeps a half-linked account out of the
         // database when Facebook rejects the webhook.
-        const pages =
-            platform === ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT
-                ? await this.subscribeFacebookPages(profile)
-                : [];
+        if (platform === ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT) {
+            await this.subscribeFacebookPages(pages);
+        }
 
         // The Meta calls above stay outside: the lock covers only the count
         // and the writes, so two connects of one workspace cannot both take
@@ -540,7 +581,10 @@ export class AccountService implements IAccountService {
                 name: profile.name,
                 avatar: profile.avatar,
                 type: channelType,
-                workspace: this.skippedWorkspace(loginElsewhere.workspace),
+                workspace: await this.skippedWorkspace(
+                    loginElsewhere.workspace,
+                    actor
+                ),
             });
         }
         const freePages: FacebookPageResponseDto[] = [];
@@ -555,7 +599,10 @@ export class AccountService implements IAccountService {
                     name: page.name,
                     avatar: page.picture?.data?.url,
                     type: ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE,
-                    workspace: this.skippedWorkspace(pageElsewhere.workspace),
+                    workspace: await this.skippedWorkspace(
+                        pageElsewhere.workspace,
+                        actor
+                    ),
                 });
             } else if (
                 await slots.takeOrSkip({
@@ -681,7 +728,7 @@ export class AccountService implements IAccountService {
      * The live row for `externalId` when another workspace owns it. Populates
      * the workspace so a skipped entry can name it in the connect dialog.
      */
-    private async findLinkedElsewhere(
+    async findLinkedElsewhere(
         externalId: string,
         workspaceId: string
     ): Promise<AccountEntity | null> {
@@ -694,10 +741,18 @@ export class AccountService implements IAccountService {
             : null;
     }
 
-    private skippedWorkspace(
-        workspace?: WorkspaceEntity
-    ): IAccountSkippedPage['workspace'] {
-        return workspace ? { name: workspace.name } : undefined;
+    /**
+     * The owning workspace's name, only for someone who belongs to it: a
+     * Page admin who is not a member there must not learn its name.
+     */
+    async skippedWorkspace(
+        workspace: WorkspaceEntity | undefined,
+        userId: string
+    ): Promise<IAccountSkippedPage['workspace']> {
+        if (!workspace) return undefined;
+        return (await this.accountRepository.isWorkspaceUser(workspace, userId))
+            ? { name: workspace.name }
+            : undefined;
     }
 
     /**
@@ -807,8 +862,8 @@ export class AccountService implements IAccountService {
      * linked user manages. Returns those pages so they can be stored.
      */
     private async subscribeFacebookPages(
-        profile: IOAuthTokenResult
-    ): Promise<FacebookPageResponseDto[]> {
+        pages: FacebookPageResponseDto[]
+    ): Promise<void> {
         const registered = await this.facebookWebhookService.registerWebhook({
             object: ENUM_FACEBOOK_OBJECT_TO_SUBCRIBE.PAGE,
             fields: PAGE_SUBSCRIPTION_FIELDS,
@@ -820,11 +875,6 @@ export class AccountService implements IAccountService {
                 message: 'facebook.error.webhookRegistrationFailed',
             });
         }
-
-        const pages = await this.facebookPageService.getPages({
-            userId: profile.externalId,
-            accessToken: profile.accessToken,
-        });
 
         if (pages.length) {
             const subscribed =
@@ -840,8 +890,6 @@ export class AccountService implements IAccountService {
                 });
             }
         }
-
-        return pages;
     }
 
     async deleteSyncAccount(

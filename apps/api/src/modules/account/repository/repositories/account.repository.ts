@@ -123,6 +123,21 @@ export class AccountRepository extends DatabaseRepository<AccountEntity> {
         return total > 0;
     }
 
+    /** Whether the user owns the workspace or is an active member of it. */
+    async isWorkspaceUser(
+        workspace: WorkspaceEntity,
+        userId: string
+    ): Promise<boolean> {
+        if (workspace.owner?.id === userId) return true;
+        const total = await this.em.count(WorkspaceMemberEntity, {
+            workspace: workspace.id,
+            user: userId,
+            isActive: true,
+            deletedAt: null,
+        });
+        return total > 0;
+    }
+
     /**
      * Record a failing channel: the start time is kept if it is already
      * failing, while `lastSendErrorAt` always moves to the error just seen.

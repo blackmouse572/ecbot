@@ -5026,7 +5026,7 @@ export type AccountLinkSkippedPageResponseDto = {
     avatar?: string;
     type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
     /**
-     * The workspace that already connected this account, so the dialog can name it
+     * The workspace that already connected this account, only when the user belongs to it
      */
     workspace?: AccountLinkSkippedWorkspaceResponseDto;
     /**
@@ -5161,6 +5161,55 @@ export type AccountLinkResponseDto = {
 export type AccountLinkRequestDto = {
     code: string;
     platform: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'ZALO_ACCOUNT' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT';
+};
+
+export type AccountLinkCandidateResponseDto = {
+    /**
+     * Platform id of the channel
+     */
+    externalId: string;
+    name: string;
+    avatar?: string;
+    type: 'FACEBOOK_ACCOUNT' | 'INSTAGRAM_ACCOUNT' | 'FACEBOOK_PAGE' | 'INSTAGRAM_PAGE' | 'ZALO_ACCOUNT' | 'ZALO_PAGE' | 'TIKTOK_SHOP' | 'SHOPEE_SHOP' | 'TELEGRAM_BOT' | 'API_CHANNEL' | 'WEBSITE_WIDGET' | 'WHATSAPP_BUSINESS' | 'THREADS_ACCOUNT' | 'WECHAT_OA' | 'KAKAO_CHANNEL';
+    /**
+     * AVAILABLE can be picked. LINKED_HERE is already in this workspace (refreshed on confirm). LINKED_ELSEWHERE belongs to another workspace and cannot be picked.
+     */
+    state: 'AVAILABLE' | 'LINKED_HERE' | 'LINKED_ELSEWHERE';
+    /**
+     * The workspace that has it, only when the user belongs to that workspace
+     */
+    workspace?: AccountLinkSkippedWorkspaceResponseDto;
+};
+
+export type AccountLinkPreviewResponseDto = {
+    /**
+     * Pass to the confirm call within 15 minutes
+     */
+    selectionId: string;
+    candidates: Array<AccountLinkCandidateResponseDto>;
+    /**
+     * Channels the plan still allows; null when unlimited
+     */
+    slotsLeft: number | null;
+};
+
+export type AccountLinkPreviewRequestDto = {
+    /**
+     * OAuth code from the platform sign-in
+     */
+    code: string;
+    platform: 'FACEBOOK_ACCOUNT' | 'WHATSAPP_BUSINESS';
+};
+
+export type AccountLinkConfirmRequestDto = {
+    /**
+     * selectionId from the link preview
+     */
+    selectionId: string;
+    /**
+     * Platform ids of the channels to connect
+     */
+    externalIds: Array<string>;
 };
 
 export type AccountKakaoSkillResponseDto = {
@@ -29088,6 +29137,172 @@ export type AccountControllerLinkV1Responses = {
 };
 
 export type AccountControllerLinkV1Response = AccountControllerLinkV1Responses[keyof AccountControllerLinkV1Responses];
+
+export type AccountControllerLinkPreviewV1Data = {
+    body: AccountLinkPreviewRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/shared/{workspace}/account/link/preview';
+};
+
+export type AccountControllerLinkPreviewV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AccountControllerLinkPreviewV1Error = AccountControllerLinkPreviewV1Errors[keyof AccountControllerLinkPreviewV1Errors];
+
+export type AccountControllerLinkPreviewV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AccountLinkPreviewResponseDto;
+    };
+};
+
+export type AccountControllerLinkPreviewV1Response = AccountControllerLinkPreviewV1Responses[keyof AccountControllerLinkPreviewV1Responses];
+
+export type AccountControllerLinkConfirmV1Data = {
+    body: AccountLinkConfirmRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/shared/{workspace}/account/link/confirm';
+};
+
+export type AccountControllerLinkConfirmV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AccountControllerLinkConfirmV1Error = AccountControllerLinkConfirmV1Errors[keyof AccountControllerLinkConfirmV1Errors];
+
+export type AccountControllerLinkConfirmV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AccountLinkResponseDto;
+    };
+};
+
+export type AccountControllerLinkConfirmV1Response = AccountControllerLinkConfirmV1Responses[keyof AccountControllerLinkConfirmV1Responses];
 
 export type AccountControllerBatchDeleteSyncV1Data = {
     body: BatchIdsRequestDto;
