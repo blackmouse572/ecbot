@@ -172,7 +172,11 @@
     "menus": {
       "user": {
         "profileSettings": "Account settings",
-        "language": "Language",
+        "language": {
+          "label": "Language",
+          "search": "Search languages",
+          "empty": "No language found"
+        },
         "theme": {
           "label": "Theme",
           "dark": "Dark",

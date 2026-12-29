@@ -4,25 +4,17 @@ import {
   OpenRectArrowOut,
   User as UserIcon,
 } from "@medusajs/icons";
-import { Avatar, DropdownMenu, Text, clx } from "@medusajs/ui";
+import { Avatar, DropdownMenu, Input, Text, clx } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
 
 import { useLogout, useMe, useWorkspace } from "@/hooks/api";
 import { useLanguagePreferences } from "@/hooks/use-language-preferences";
 import { languages } from "@/i18n/languages";
-import type { Language } from "@/i18n/types";
 import { enterpriseUserSection } from "@/routes/enterprise.user-section";
 import { Skeleton } from "@repo/ui/common-components";
-import {
-  Combobox,
-  ComboboxContent,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-} from "@repo/ui/components";
 import { IconLanguage } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "../../../providers/theme-provider";
 
@@ -50,14 +42,6 @@ export const UserMenu = ({ compact = false }: { compact?: boolean }) => {
         <DropdownMenu.Content
           side={compact ? "right" : undefined}
           align="end"
-          // The language list is portaled outside the menu; picking from it
-          // must not count as a click outside.
-          onInteractOutside={(e) => {
-            const target = e.target as HTMLElement | null;
-            if (target?.closest("[data-slot=combobox-content]")) {
-              e.preventDefault();
-            }
-          }}
           className={clx(
             "z-50",
             compact
@@ -172,7 +156,7 @@ const ThemeToggle = () => {
           {t("app.menus.user.theme.label")}
         </div>
       </DropdownMenu.SubMenuTrigger>
-      <DropdownMenu.SubMenuContent className="min-w-[200px]">
+      <DropdownMenu.SubMenuContent className="z-50 min-w-[200px]">
         <DropdownMenu.RadioGroup value={theme} className="[&>div]:pl-8">
           <DropdownMenu.RadioItem
             value="system"
@@ -207,47 +191,89 @@ const ThemeToggle = () => {
   );
 };
 
+// "viet" should find "Tiếng Việt".
+const fold = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(/đ/gi, "d")
+    .toLowerCase();
+
 const LanguageToggle = () => {
   const { t } = useTranslation();
   const { currentLanguage, changeLanguage } = useLanguagePreferences();
-  const label = t("app.menus.user.language");
-  const selected = languages.find((l) => l.code === currentLanguage) ?? null;
+  const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // Match from the start of a word: "eng" finds English, not "Tiếng".
+  const typed = fold(query.trim());
+  const matches = languages.filter((language) =>
+    fold(`${language.display_name} ${language.code}`)
+      .split(/\s+/)
+      .some((word) => word.startsWith(typed)),
+  );
 
   return (
-    <div className="px-2 py-1">
-      <Combobox<Language>
-        items={languages}
-        value={selected}
-        onValueChange={(language) => language && changeLanguage(language.code)}
-        itemToStringLabel={(language) => language.display_name}
-        isItemEqualToValue={(a, b) => a.code === b.code}
-      >
-        <ComboboxInput
-          aria-label={label}
-          triggerLabel={label}
-          readOnly
-          className="h-7"
-          startAddon={
-            <IconLanguage
-              size={15}
-              stroke={1.5}
-              className="text-ui-fg-subtle"
-            />
-          }
-          // The menu's typeahead and arrow keys would move focus off the field.
-          onKeyDown={(e) => e.key !== "Escape" && e.stopPropagation()}
-        />
-        <ComboboxContent>
-          <ComboboxList>
-            {(language: Language) => (
-              <ComboboxItem key={language.code} value={language}>
+    <DropdownMenu.SubMenu
+      onOpenChange={(open) => {
+        if (!open) return setQuery("");
+        // Radix only focuses a submenu opened by keyboard; put the cursor in
+        // the search box either way so typing filters right away.
+        requestAnimationFrame(() => searchRef.current?.focus());
+      }}
+    >
+      <DropdownMenu.SubMenuTrigger className="rounded-md">
+        <div className="flex-1 flex items-center">
+          <IconLanguage
+            size={15}
+            stroke={1.5}
+            className="text-ui-fg-subtle mr-2"
+          />
+          {t("app.menus.user.language.label")}
+        </div>
+      </DropdownMenu.SubMenuTrigger>
+      <DropdownMenu.SubMenuContent className="z-50 min-w-[200px]">
+        <div className="p-1">
+          <Input
+            type="search"
+            size="small"
+            ref={searchRef}
+            value={query}
+            placeholder={t("app.menus.user.language.search")}
+            onChange={(e) => setQuery(e.target.value)}
+            // The menu's typeahead would move focus off the box while typing.
+            onKeyDown={(e) =>
+              !["Escape", "ArrowDown", "ArrowUp"].includes(e.key) &&
+              e.stopPropagation()
+            }
+          />
+        </div>
+        <DropdownMenu.Separator />
+        {matches.length ? (
+          <DropdownMenu.RadioGroup
+            value={currentLanguage}
+            className="[&>div]:pl-8"
+          >
+            {matches.map((language) => (
+              <DropdownMenu.RadioItem
+                key={language.code}
+                value={language.code}
+                onClick={(e) => {
+                  e.preventDefault();
+                  changeLanguage(language.code);
+                }}
+              >
                 {language.display_name}
-              </ComboboxItem>
-            )}
-          </ComboboxList>
-        </ComboboxContent>
-      </Combobox>
-    </div>
+              </DropdownMenu.RadioItem>
+            ))}
+          </DropdownMenu.RadioGroup>
+        ) : (
+          <Text size="small" className="text-ui-fg-muted px-2 py-1.5">
+            {t("app.menus.user.language.empty")}
+          </Text>
+        )}
+      </DropdownMenu.SubMenuContent>
+    </DropdownMenu.SubMenu>
   );
 };
 
