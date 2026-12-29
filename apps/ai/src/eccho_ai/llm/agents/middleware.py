@@ -23,6 +23,7 @@ from langchain.agents.middleware import AgentMiddleware, AgentState
 from langchain_core.messages import HumanMessage, ToolMessage
 
 from eccho_ai.core.app_logger import get_logger
+from eccho_ai.core.variables import AppVars
 from eccho_ai.llm.prompts.channel import render_channel
 from eccho_ai.llm.prompts.current_time import (
     render_current_time,
@@ -185,46 +186,70 @@ def _saves_orders(context: AgentRequestContext, chatbot: Any) -> bool:
     return "take_orders" in (profile.get("goals") or [])
 
 
+# Models that refused CHAT_REASONING_EFFORT ("Reasoning is mandatory"): their
+# replies go out with the model's own default, without a refused try first.
+_MUST_THINK: set[str] = set()
+
+
+def _must_think(exc: openai.BadRequestError) -> bool:
+    return "reasoning is mandatory" in str(exc).lower()
+
+
 class ChatbotConfigMiddleware(AgentMiddleware[AgentState[Any], AgentRequestContext]):
     async def awrap_model_call(self, request, handler):
         context = _context_from(request)
         chatbot = getattr(context, "chatbot", None)
         if chatbot is not None:
-            injected = getattr(context, "tools", None) or []
-            model = build_chat_model(
-                model_text_name=usable_chat_model(chatbot.model_text_name),
-                temperature=chatbot.model_temperature,
-                max_tokens=chatbot.max_tokens,
-            )
-            sticky = _with_sticky_session(model, getattr(context, "conversation_id", None))
-            orders = _saves_orders(context, chatbot)
-            builtin = [t for t in request.tools if orders or getattr(t, "name", None) != "save_order"]
-            request = request.override(
-                model=_with_provider_routing(sticky, getattr(context, "provider_sort", None)),
-                tools=[*builtin, *injected],
-                system_prompt=render_system_prompt(chatbot, orders=orders),
-                messages=with_current_time(request.messages, _turn_context(context)),
-            )
-            final = _past_round_cap(context)
-            if final:
-                # Tools stay declared (providers reject tool results in the
-                # history without them) but cannot be called. The note goes
-                # last, where the model heeds it (a system-prompt note left
-                # Claude Haiku answering empty in 4 of 5 stress runs), and
-                # keeps the cached prefix intact. It is not saved to the turn.
-                logger.info("tool_round_cap_reached", rounds=context.max_tool_rounds)
-                request = request.override(
-                    tool_choice="none",
-                    messages=[*request.messages, HumanMessage(content=TOOL_ROUNDS_USED_UP)],
-                )
+            model_name = usable_chat_model(chatbot.model_text_name)
+            effort = AppVars.CHAT_REASONING_EFFORT or None
+            if model_name in _MUST_THINK:
+                effort = None
             try:
-                response = await handler(request)
-            except openai.NotFoundError:
-                # No provider of this model passes the filters: reply anyway.
-                logger.warning("provider_filters_unmet", model=chatbot.model_text_name)
-                response = await handler(request.override(model=_without_provider_routing(sticky)))
-            return _without_tool_calls(response) if final else response
+                return await self._call(request, handler, context, chatbot, model_name, effort)
+            except openai.BadRequestError as exc:
+                if effort is None or not _must_think(exc):
+                    raise
+                logger.info("reasoning_mandatory", model=model_name)
+                _MUST_THINK.add(model_name)
+                return await self._call(request, handler, context, chatbot, model_name, None)
         return await handler(request)
+
+    async def _call(self, request, handler, context, chatbot, model_name, effort):
+        injected = getattr(context, "tools", None) or []
+        model = build_chat_model(
+            model_text_name=model_name,
+            temperature=chatbot.model_temperature,
+            max_tokens=chatbot.max_tokens,
+            reasoning_effort=effort,
+        )
+        sticky = _with_sticky_session(model, getattr(context, "conversation_id", None))
+        orders = _saves_orders(context, chatbot)
+        builtin = [t for t in request.tools if orders or getattr(t, "name", None) != "save_order"]
+        request = request.override(
+            model=_with_provider_routing(sticky, getattr(context, "provider_sort", None)),
+            tools=[*builtin, *injected],
+            system_prompt=render_system_prompt(chatbot, orders=orders),
+            messages=with_current_time(request.messages, _turn_context(context)),
+        )
+        final = _past_round_cap(context)
+        if final:
+            # Tools stay declared (providers reject tool results in the
+            # history without them) but cannot be called. The note goes
+            # last, where the model heeds it (a system-prompt note left
+            # Claude Haiku answering empty in 4 of 5 stress runs), and
+            # keeps the cached prefix intact. It is not saved to the turn.
+            logger.info("tool_round_cap_reached", rounds=context.max_tool_rounds)
+            request = request.override(
+                tool_choice="none",
+                messages=[*request.messages, HumanMessage(content=TOOL_ROUNDS_USED_UP)],
+            )
+        try:
+            response = await handler(request)
+        except openai.NotFoundError:
+            # No provider of this model passes the filters: reply anyway.
+            logger.warning("provider_filters_unmet", model=chatbot.model_text_name)
+            response = await handler(request.override(model=_without_provider_routing(sticky)))
+        return _without_tool_calls(response) if final else response
 
     async def awrap_tool_call(self, request, handler):
         context = _context_from(request)

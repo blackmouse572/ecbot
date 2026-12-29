@@ -122,6 +122,11 @@ class _AppVars(BaseSettings):
     # Reply model for an agent whose model names an AI provider that was
     # removed (admin "Trả lời khách (Mặc định)"). Empty: no stand-in.
     CHAT_MODEL: str = ""
+    # Replies think first by default: DeepSeek V4.1 Flash at "high" spent 368
+    # of its 491 output tokens per call thinking (prod, 2026-12-29), in a
+    # reply of 2 to 5 calls. A model that cannot stop thinking (GLM, MiniMax,
+    # Claude 5.5) refuses "none" and replies with its own default.
+    CHAT_REASONING_EFFORT: str = "none"
     # Auxiliary OpenRouter chat models (guardrail model-tier + customer classifier/summary).
     GUARDRAIL_MODEL: str = "~deepseek/deepseek-flash-latest"
     CLASSIFIER_MODEL: str = "~deepseek/deepseek-flash-latest"
