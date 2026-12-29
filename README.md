@@ -63,7 +63,7 @@ Adapters are self-contained (`apps/api/src/modules/platform/adapters/`). Two slo
 
 Also included: input and output guardrails, rule-based follow-up messages, workspaces with roles and invitations, API keys, an activity log, and token streaming to the channel.
 
-Self-hosted Ecbot has every feature Ecbot Cloud has. You supply two things: an LLM key (Ecbot routes through [OpenRouter](https://openrouter.ai), so set `OPENROUTER_API_KEY` and pay the provider directly) and, for Facebook, Instagram or Zalo, your own platform app with messaging permissions approved. Telegram, the website widget and the REST API channel need no approval, so start with one of those.
+Self-hosted Ecbot has every feature Ecbot Cloud has. You supply two things: an AI provider key (add a provider in the app, or set `OPENROUTER_API_KEY` for [OpenRouter](https://openrouter.ai), and pay the provider directly) and, for Facebook, Instagram or Zalo, your own platform app with messaging permissions approved. Telegram, the website widget and the REST API channel need no approval, so start with one of those.
 
 ## Quick start
 
@@ -83,7 +83,7 @@ pnpm install
 pnpm setup:local
 ```
 
-Creates `apps/api`, `apps/app` and `apps/ai` `.env` files and fills everything that only has to be consistent: JWT keys, CORS origins, internal secrets, and the API key pairs the apps share. It prompts only for values it cannot generate. `OPENROUTER_API_KEY` is the one you must supply, because Ecbot cannot call an LLM without it. It never overwrites a value you set, so you can re-run it. [Installation](apps/api/docs/installation.md) lists what it sets, its options and troubleshooting. Run it before Compose, because the JWKS server serves the keys it writes.
+Creates `apps/api`, `apps/app` and `apps/ai` `.env` files and fills everything that only has to be consistent: JWT keys, CORS origins, internal secrets, and the API key pairs the apps share. It prompts only for values it cannot generate. Ecbot needs an AI provider to reply: set `OPENROUTER_API_KEY` here, or skip it and add a provider in the app. It never overwrites a value you set, so you can re-run it. [Installation](apps/api/docs/installation.md) lists what it sets, its options and troubleshooting. Run it before Compose, because the JWKS server serves the keys it writes.
 
 **2. Bring up the infrastructure.** This starts Postgres with pgvector, Redis, a JWKS server and a Cloud Tasks emulator.
 

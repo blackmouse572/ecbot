@@ -59,13 +59,13 @@ and leaves it alone. It may point at a remote API on purpose.
 for them, with secret input hidden. With `--yes`, `--check`, or no terminal, it
 lists them and never invents them.
 
-| Group                     | Values                                                    | Needed for                                                              |
-| ------------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------- |
-| LLM access (**required**) | `OPENROUTER_API_KEY` (`apps/ai/.env`)                     | Any chatbot reply. Get it at <https://openrouter.ai/keys>.              |
-| Email                     | `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NOTIFICATION` | Sending invitations and password resets. Without it, emails are logged. |
-| Facebook / Instagram      | `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`                  | Connecting pages and accounts.                                          |
-| Web crawling              | `FIRECRAWL_API_KEY`                                       | Importing websites into a knowledge base.                               |
-| Composio                  | `COMPOSIO_API_KEY`                                        | The Composio built-in tools.                                            |
+| Group                | Values                                                    | Needed for                                                                                                                                                         |
+| -------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| LLM access           | `OPENROUTER_API_KEY` (`apps/ai/.env`)                     | A server-wide OpenRouter key. Optional if you add an AI provider in the app. Knowledge search by meaning needs OpenRouter. Get it at <https://openrouter.ai/keys>. |
+| Email                | `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_FROM_NOTIFICATION` | Sending invitations and password resets. Without it, emails are logged.                                                                                            |
+| Facebook / Instagram | `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`                  | Connecting pages and accounts.                                                                                                                                     |
+| Web crawling         | `FIRECRAWL_API_KEY`                                       | Importing websites into a knowledge base.                                                                                                                          |
+| Composio             | `COMPOSIO_API_KEY`                                        | The Composio built-in tools.                                                                                                                                       |
 
 Options: `--check` (write nothing; exits 1 while a required value or the keys
 are missing), `--yes` (no prompts), `--origin <url>` and `--client-env <path>`
@@ -130,5 +130,5 @@ You need the same three services yourself:
 | Every request 401 with an API key error                                                           | The frontend's `VITE_API_KEY` isn't in the database, usually because the DB was seeded before `setup:local` pinned it | On a **disposable dev database only**: `pnpm --filter api exec nestjs-command remove:apikey && pnpm --filter api exec nestjs-command seed:apikey`. |
 | Sign-up 403, status code `5400`                                                                   | Turnstile: the widget didn't load (offline, headless, blocked `challenges.cloudflare.com`), so no token was sent      | For purely local work, empty `TURNSTILE_SECRET_KEY` (api) and `VITE_TURNSTILE_SITE_KEY` (app). That turns CAPTCHA off.                             |
 | Migration fails: `extension "vector" is not available`                                            | Postgres without pgvector                                                                                             | Use the compose `database` service, or install pgvector ([Without Docker](#without-docker)).                                                       |
-| Chatbot replies with its fallback message                                                         | `OPENROUTER_API_KEY` empty, or the AI service isn't running                                                           | `pnpm setup:local` prompts for it; start `pnpm --filter ai dev`.                                                                                   |
+| Chatbot replies with its fallback message                                                         | No AI provider (none added in the app and `OPENROUTER_API_KEY` empty), or the AI service isn't running                | Add a provider under Settings, This server, AI, or set `OPENROUTER_API_KEY`; start `pnpm --filter ai dev`.                                         |
 | `pnpm install`: 403 fetching `cdn.sheetjs.com`                                                    | A network policy blocks SheetJS's CDN (the API's `xlsx` dependency)                                                   | Allow that host. It can't be skipped with a frozen lockfile.                                                                                       |
