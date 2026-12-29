@@ -10,6 +10,7 @@ from datetime import UTC
 from unittest.mock import MagicMock
 
 import pytest
+from pydantic import BaseModel
 
 from langchain.agents import create_agent
 from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
@@ -17,6 +18,7 @@ from langchain_core.messages import AIMessage
 from langchain_core.tools import StructuredTool
 
 import eccho_ai.llm.agents.middleware as mw
+from eccho_ai.core.variables import AppVars
 from eccho_ai.llm.agents.middleware import ChatbotConfigMiddleware
 from eccho_ai.modules.chat.models.agent_models import AgentRequestContext
 
@@ -233,7 +235,11 @@ async def test_a_model_no_provider_passes_still_replies_unfiltered(monkeypatch):
         return "reply"
 
     assert await ChatbotConfigMiddleware().awrap_model_call(request, _handler) == "reply"
-    assert seen == [{"session_id": "conv-1", "provider": _FILTERS}, {"session_id": "conv-1"}]
+    off = {"effort": "none"}
+    assert seen == [
+        {"session_id": "conv-1", "provider": _FILTERS, "reasoning": off},
+        {"session_id": "conv-1", "reasoning": off},
+    ]
 
 
 # ── Per-turn clock (#285) ────────────────────────────────────────────────────
@@ -528,3 +534,87 @@ async def test_an_agent_that_takes_no_orders_gets_no_save_order(monkeypatch):
     overrides = await _model_overrides(monkeypatch, orders_enabled=True, goals=("answer_questions",))
     assert [t.name for t in overrides["tools"]] == ["apply_customer_tag"]
     assert overrides["system_prompt"] == "orders=False"
+
+
+# ── Reply thinking (bot response time, 2026-12-29) ──────────────────────────
+
+
+class _Built(BaseModel):
+    """A stand-in client that records the effort it was built with."""
+
+    effort: str | None
+
+
+async def test_replies_ask_the_model_not_to_think(monkeypatch):
+    """DeepSeek V4.1 Flash thinks at "high" by default: 368 of 491 output
+    tokens per reply call on prod. Replies send CHAT_REASONING_EFFORT."""
+    seen: list[dict] = []
+
+    def _build(**kw):
+        seen.append(kw)
+        return _Built(effort=kw["reasoning_effort"])
+
+    monkeypatch.setattr(mw, "build_chat_model", _build)
+    monkeypatch.setattr(mw, "render_system_prompt", lambda chatbot, **kw: "sys")
+    request = _CapturingRequest(AgentRequestContext(chatbot=MagicMock(), chatbot_id="x"))
+
+    async def _handler(req):
+        return "reply"
+
+    await ChatbotConfigMiddleware().awrap_model_call(request, _handler)
+    assert AppVars.CHAT_REASONING_EFFORT == "none"
+    assert seen[0]["reasoning_effort"] == "none"
+
+
+async def test_a_model_that_must_think_replies_with_its_default(monkeypatch):
+    """GLM 5.3, MiniMax and Claude 5.5 refuse effort "none" with a 400: reply
+    with the model's own default, and skip the refused try from then on."""
+    import httpx
+    import openai
+
+    def _build(**kw):
+        return _Built(effort=kw["reasoning_effort"])
+
+    monkeypatch.setattr(mw, "build_chat_model", _build)
+    monkeypatch.setattr(mw, "render_system_prompt", lambda chatbot, **kw: "sys")
+    monkeypatch.setattr(mw, "_MUST_THINK", set())
+    chatbot = MagicMock(model_text_name="z-ai/glm-5.3-flash", model_temperature=0.5, max_tokens=None)
+    sent: list[str] = []
+
+    async def _handler(req):
+        effort = req.overrides["model"].effort
+        sent.append(effort)
+        if effort == "none":
+            raise openai.BadRequestError(
+                "Reasoning is mandatory for this endpoint and cannot be disabled.",
+                response=httpx.Response(400, request=httpx.Request("POST", "https://x")),
+                body=None,
+            )
+        return "reply"
+
+    for _ in range(2):
+        ctx = AgentRequestContext(chatbot=chatbot, chatbot_id="x", max_tool_rounds=3)
+        request = _CapturingRequest(ctx)
+        assert await ChatbotConfigMiddleware().awrap_model_call(request, _handler) == "reply"
+        # The refused try uses no tool round.
+        assert ctx.model_calls == 1
+    assert sent == ["none", None, None]
+
+
+async def test_other_bad_requests_are_not_retried(monkeypatch):
+    import httpx
+    import openai
+
+    monkeypatch.setattr(mw, "build_chat_model", lambda **kw: _Built(effort=kw["reasoning_effort"]))
+    monkeypatch.setattr(mw, "render_system_prompt", lambda chatbot, **kw: "sys")
+    request = _CapturingRequest(AgentRequestContext(chatbot=MagicMock(), chatbot_id="x"))
+
+    async def _handler(req):
+        raise openai.BadRequestError(
+            "context length exceeded",
+            response=httpx.Response(400, request=httpx.Request("POST", "https://x")),
+            body=None,
+        )
+
+    with pytest.raises(openai.BadRequestError):
+        await ChatbotConfigMiddleware().awrap_model_call(request, _handler)

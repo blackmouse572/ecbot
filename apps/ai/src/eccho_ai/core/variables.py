@@ -113,6 +113,13 @@ class _AppVars(BaseSettings):
     RAG_RERANK_ENABLED: bool = True
     RAG_RERANK_CROSS_ENCODER_MODEL: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
     RAG_RERANK_BATCH_SIZE: int = 16
+    # The cross-encoder scores only this many of the merged candidates, the
+    # best by similarity/keyword score: on one vCPU 48 of ~850 characters took
+    # 5 s, 16 take 1.8 s (2026-12-29).
+    RAG_RERANK_MAX_CANDIDATES: int = 16
+    # Torch threads for the cross-encoder. Torch sizes its pool to the cores
+    # it sees, not to Cloud Run's 1 vCPU; raise it on a bigger machine.
+    RAG_RERANK_THREADS: int = 1
 
     @property
     def API_TOOL_EXECUTION_COMMAND_URL(self) -> str:
@@ -122,6 +129,11 @@ class _AppVars(BaseSettings):
     # Reply model for an agent whose model names an AI provider that was
     # removed (admin "Trả lời khách (Mặc định)"). Empty: no stand-in.
     CHAT_MODEL: str = ""
+    # Replies think first by default: DeepSeek V4.1 Flash at "high" spent 368
+    # of its 491 output tokens per call thinking (prod, 2026-12-29), in a
+    # reply of 2 to 5 calls. A model that cannot stop thinking (GLM, MiniMax,
+    # Claude 5.5) refuses "none" and replies with its own default.
+    CHAT_REASONING_EFFORT: str = "none"
     # Auxiliary OpenRouter chat models (guardrail model-tier + customer classifier/summary).
     GUARDRAIL_MODEL: str = "~deepseek/deepseek-flash-latest"
     CLASSIFIER_MODEL: str = "~deepseek/deepseek-flash-latest"
