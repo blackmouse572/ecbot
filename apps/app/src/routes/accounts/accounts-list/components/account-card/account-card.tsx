@@ -10,6 +10,7 @@ import { IconPlugConnected } from "@tabler/icons-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { AccountRepliesSwitch } from "@/routes/accounts/components/account-replies-switch";
 import { AccountActions } from "../account-list-table/account-actions";
 import { AccountImportCell } from "../account-list-table/account-import-cell";
 import { AccountStatusCell } from "../account-list-table/account-status-cell";
@@ -39,7 +40,8 @@ type Props = {
  * One channel on the Kênh list (Doop 05a): its platform, state and the agent
  * answering on it. A failing channel says since when and offers its fix with
  * an orange dither; a channel nobody answers on offers Chọn agent with a blue
- * one. The name opens the channel page; the buttons and menu work in place.
+ * one. The name opens the channel page; the buttons, the Agent trả lời
+ * switch and the menu work in place.
  */
 export const AccountCard: FC<Props> = ({
   item,
@@ -163,8 +165,20 @@ export const AccountCard: FC<Props> = ({
           </Button>
         )}
       </div>
-      <footer className="border-ui-border-base flex min-h-12 items-center border-t px-4 py-2">
+      {/* Like the agent cards, the on/off switch sits in the footer, here
+          beside the agent it turns on or off; its label is for screen
+          readers only. */}
+      <footer className="border-ui-border-base flex min-h-12 items-center justify-between gap-x-3 border-t px-4 py-2">
         <AccountCardAgent accountId={item.id} chatbot={item.chatbot} />
+        {item.status === "ACTIVE" && item.chatbot && (
+          <div className="relative z-10 shrink-0">
+            <AccountRepliesSwitch
+              accountId={item.id}
+              repliesPaused={item.repliesPaused}
+              hideLabel
+            />
+          </div>
+        )}
       </footer>
     </article>
   );
