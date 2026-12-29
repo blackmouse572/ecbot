@@ -123,6 +123,56 @@ export class AccountRepository extends DatabaseRepository<AccountEntity> {
         return total > 0;
     }
 
+    /** The live accounts with these platform ids, with their workspace. */
+    findLiveByExternalIds(externalIds: string[]): Promise<AccountEntity[]> {
+        return this.find(
+            { externalId: { $in: externalIds }, deletedAt: null },
+            { populate: ['workspace'] }
+        );
+    }
+
+    /**
+     * Of these workspaces, the ids of the ones the user owns or is an active
+     * member of, in one query.
+     */
+    async workspaceIdsOfUser(
+        workspaces: WorkspaceEntity[],
+        userId: string
+    ): Promise<Set<string>> {
+        const ids = new Set(
+            workspaces.flatMap(w => (w.owner?.id === userId ? [w.id] : []))
+        );
+        const rest = workspaces.flatMap(w => (ids.has(w.id) ? [] : [w.id]));
+        if (!rest.length) return ids;
+        const members = await this.em.find(
+            WorkspaceMemberEntity,
+            {
+                workspace: { $in: rest },
+                user: userId,
+                isActive: true,
+                deletedAt: null,
+            },
+            { fields: ['workspace'] }
+        );
+        for (const member of members) ids.add(member.workspace.id);
+        return ids;
+    }
+
+    /** Whether the user owns the workspace or is an active member of it. */
+    async isWorkspaceUser(
+        workspace: WorkspaceEntity,
+        userId: string
+    ): Promise<boolean> {
+        if (workspace.owner?.id === userId) return true;
+        const total = await this.em.count(WorkspaceMemberEntity, {
+            workspace: workspace.id,
+            user: userId,
+            isActive: true,
+            deletedAt: null,
+        });
+        return total > 0;
+    }
+
     /**
      * Record a failing channel: the start time is kept if it is already
      * failing, while `lastSendErrorAt` always moves to the error just seen.

@@ -15,3 +15,15 @@ export const ACCOUNT_PERSONAL_TYPES: readonly ENUM_ACCOUNT_TYPE[] = [
     ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT,
     ENUM_ACCOUNT_TYPE.INSTAGRAM_ACCOUNT,
 ];
+
+/**
+ * Logins that bring several channels (Facebook Pages, a WhatsApp Business
+ * account's numbers): the user picks which ones connect.
+ */
+export const ACCOUNT_PICKABLE_PLATFORMS = [
+    ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT,
+    ENUM_ACCOUNT_TYPE.WHATSAPP_BUSINESS,
+] as const;
+
+/** How long a login waits for its channels to be picked. */
+export const ACCOUNT_LINK_PICK_TTL_SECONDS = 15 * 60;

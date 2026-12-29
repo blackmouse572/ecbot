@@ -60,6 +60,7 @@ const mockAccountRepository = {
     updateManyRaw: jest.fn().mockResolvedValue(0),
     updateRaw: jest.fn().mockResolvedValue(1),
     existsInWorkspace: jest.fn().mockResolvedValue(false),
+    isWorkspaceUser: jest.fn().mockResolvedValue(true),
 };
 
 const mockFacebookWebhookService = {
@@ -144,6 +145,7 @@ describe('AccountService - syncAccount', () => {
         mockAccountRepository.upsert.mockResolvedValue(mockUpsertedAccount);
         mockAccountRepository.findOne.mockResolvedValue(null);
         mockAccountRepository.existsInWorkspace.mockResolvedValue(false);
+        mockAccountRepository.isWorkspaceUser.mockResolvedValue(true);
         channelLimit = null;
         mockOAuthFactory.getService.mockReturnValue(mockPlatformService);
         service = buildService();
@@ -529,6 +531,49 @@ describe('AccountService - syncAccount', () => {
                 workspace: { name: 'Other Shop' },
             },
         ]);
+    });
+
+    it('does not name the workspace that has a Page to someone outside it', async () => {
+        mockFacebookPageService.getPages.mockResolvedValueOnce([
+            { id: 'page-taken', name: 'Taken Page', access_token: 'pt-2' },
+        ]);
+        mockAccountRepository.findOne.mockImplementation(async where =>
+            where.externalId === 'page-taken' && where.deletedAt === null
+                ? {
+                      externalId: 'page-taken',
+                      workspace: { id: 'ws-other', name: 'Other Shop' },
+                  }
+                : null
+        );
+        mockAccountRepository.isWorkspaceUser.mockResolvedValue(false);
+
+        const result = await service.syncAccount(
+            'auth-code',
+            ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT,
+            'ws-1',
+            'user-1'
+        );
+
+        expect(result.skippedPages?.[0].workspace).toBeUndefined();
+    });
+
+    it('subscribes the webhook only for the Pages it is given', async () => {
+        const picked = [
+            { id: 'page-1', name: 'One', access_token: 'pt-1' },
+        ] as any[];
+
+        await service.linkExchanged(
+            mockOAuthResult,
+            ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT,
+            picked,
+            'ws-1',
+            'user-1'
+        );
+
+        expect(
+            mockFacebookWebhookService.subscribePageWebhook
+        ).toHaveBeenCalledWith(picked, expect.anything());
+        expect(mockFacebookPageService.getPages).not.toHaveBeenCalled();
     });
 
     // The login itself belongs to another workspace, but the free Pages it
