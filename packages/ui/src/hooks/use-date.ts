@@ -49,8 +49,8 @@ export function useDate() {
 
       if (!locale) {
         return includeTime
-          ? actualDate.toLocaleString()
-          : actualDate.toLocaleDateString();
+          ? actualDate.toLocaleString(i18n.language)
+          : actualDate.toLocaleDateString(i18n.language);
       }
 
       return format(actualDate, includeTime ? "PPp" : "PP", { locale });

@@ -55,14 +55,18 @@ describe("useDate", () => {
     expect(withTime).not.toContain(":15");
   });
 
-  it("falls back to the platform format for an unmapped language", () => {
+  it("falls back to the app language's platform format for an unmapped language", () => {
     // A consumer app may ship a language @repo/ui has no date-fns locale for.
-    // That must degrade, not throw.
+    // That must degrade, not throw, and still read in that language rather
+    // than the runtime's.
     const { result } = renderUseDate("fr");
 
     expect(result.current.getFullDate(JULY_7)).toBe(
-      JULY_7.toLocaleDateString(),
+      JULY_7.toLocaleDateString("fr"),
     );
+    expect(
+      result.current.getFullDate({ date: JULY_7, includeTime: true }),
+    ).toBe(JULY_7.toLocaleString("fr"));
   });
 
   // Detail pages passed an unset `updatedAt` straight in and showed
