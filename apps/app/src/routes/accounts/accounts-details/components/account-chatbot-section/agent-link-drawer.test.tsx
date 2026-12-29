@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mutateAsync = vi.hoisted(() => vi.fn());
@@ -11,12 +12,20 @@ const state = vi.hoisted(() => ({
   hasNextPage: true,
   isLoading: false,
   isFetchingNextPage: false,
+  chatbots: [{ id: "a", name: "Moc", type: "restaurant" }] as {
+    id: string;
+    name: string;
+    type: string;
+  }[],
   observed: [] as Element[],
   trigger: undefined as undefined | (() => void),
 }));
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
+}));
+vi.mock("@/hooks/use-workspace-params", () => ({
+  useWorkspaceParams: () => ({ workspaceSlug: "shop" }),
 }));
 vi.mock("@/routes/chatbot/constants", () => ({
   CHATBOT_TYPE_CONFIG: { restaurant: {} },
@@ -29,7 +38,7 @@ vi.mock("@/hooks/api/chatbot", () => ({
   useInfiniteChatbotList: (search: string) => {
     state.search = search;
     return {
-      chatbots: [{ id: "a", name: "Moc", type: "restaurant" }],
+      chatbots: state.chatbots,
       fetchNextPage: state.fetchNextPage,
       hasNextPage: state.hasNextPage,
       isFetchingNextPage: state.isFetchingNextPage,
@@ -53,9 +62,16 @@ vi.mock(
   }),
 );
 
-import { AgentLinkDrawer } from "./agent-link-drawer";
+import { AgentLinkDrawer as Drawer } from "./agent-link-drawer";
+
+const AgentLinkDrawer = (props: Parameters<typeof Drawer>[0]) => (
+  <MemoryRouter>
+    <Drawer {...props} />
+  </MemoryRouter>
+);
 
 beforeEach(() => {
+  state.chatbots = [{ id: "a", name: "Moc", type: "restaurant" }];
   state.search = undefined;
   state.fetchNextPage.mockReset();
   state.hasNextPage = true;
@@ -182,5 +198,33 @@ describe("AgentLinkDrawer", () => {
           .value,
       ).toBe(""),
     );
+  });
+
+  it("offers to create an agent when the workspace has none", () => {
+    state.chatbots = [];
+    state.hasNextPage = false;
+    render(<AgentLinkDrawer isOpen onClose={vi.fn()} accountId="acc-1" />);
+
+    expect(
+      screen.getByText("accounts.details.noChatbot.noneAvailable"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "accounts.details.noChatbot.action" }),
+    ).toHaveAttribute("href", "/shop/chatbot/create?accountId=acc-1");
+  });
+
+  it("says nothing matched instead of offering create while searching", async () => {
+    state.chatbots = [];
+    state.hasNextPage = false;
+    render(<AgentLinkDrawer isOpen onClose={vi.fn()} accountId="acc-1" />);
+
+    fireEvent.change(screen.getByPlaceholderText("app.search.label"), {
+      target: { value: "zz" },
+    });
+
+    await waitFor(() =>
+      expect(screen.getByText("general.noResultsTitle")).toBeInTheDocument(),
+    );
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 });
