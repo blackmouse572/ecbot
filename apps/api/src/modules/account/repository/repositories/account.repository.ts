@@ -12,7 +12,9 @@ import { WorkspaceEntity } from '@app/modules/workspace/repository/entities/work
 import { WorkspaceMemberEntity } from '@app/modules/workspace/repository/entities/workspace-member.entity';
 import { IDatabaseCreateOptions } from '../../../../common/database/interfaces/database.interface';
 
-const WORKSPACE_LIST_POPULATE = ['workspace', 'addedBy'];
+// Only real relations: populating a property the entity lacks throws at
+// query time (an old 'addedBy' here broke every learn run, #1007).
+const WORKSPACE_LIST_POPULATE = ['workspace'];
 
 @Injectable()
 export class AccountRepository extends DatabaseRepository<AccountEntity> {
