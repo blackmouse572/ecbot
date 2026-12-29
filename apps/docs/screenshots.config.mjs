@@ -59,11 +59,14 @@ export const shots = [
     name: "builder-question",
     path: "/:ws/chatbot/create",
     setup: async (page) => {
+      const vi = (await page.getByText("Tạo agent").count()) > 0;
       await page
         .locator("textarea:visible")
         .first()
         .fill(
-          "Kunmart is an online baby store in Ho Chi Minh City. We sell formula milk, diapers and bottles.",
+          vi
+            ? "Mộc Skincare bán mỹ phẩm lành tính online. Khách hay hỏi giá, loại da và phí ship."
+            : "May Skincare sells gentle skincare online. Customers ask about prices, skin types and delivery.",
         );
       await page.keyboard.press("Enter");
       await page.waitForTimeout(6000);
@@ -71,40 +74,64 @@ export const shots = [
     marks: [
       { id: "answer", target: "text=/^(Question|Câu) \\d+/", up: 1, pad: 2 },
       { id: "progress", target: "text=/^(Question|Câu) \\d+/", pad: 4 },
-      { id: "next", target: "role=button[name=/^(Next|Tiếp|Sau)$/]", pad: 4 },
+      {
+        id: "next",
+        target: "role=button[name=/^(Next|Tiếp theo|Tiếp|Sau)$/]",
+        pad: 4,
+      },
     ],
   },
   {
     name: "agent-page",
     path: "/:ws/chatbot/:agent",
-    setup: async (page) => {
-      // Center the knowledge section so the test chat header stays in view.
-      await page
-        .getByRole("heading", {
-          name: /^(Knowledge Base|Nền tảng kiến thức|Cơ sở kiến thức)$/,
-        })
-        .evaluate((el) => el.scrollIntoView({ block: "center" }));
-      await page.waitForTimeout(500);
-    },
     marks: [
       {
-        id: "knowledge",
-        target:
-          "role=heading[name=/^(Knowledge Base|Nền tảng kiến thức|Cơ sở kiến thức)$/]",
+        id: "head",
+        target: "text=/^(Answers on|Trả lời trên)/ >> nth=0",
+        up: 2,
+        pad: 4,
+      },
+      { id: "tabs", target: "role=tablist >> nth=0", pad: 4 },
+      {
+        id: "stats",
+        target: "text=/^(Conversations \\(7 days\\)|Hội thoại 7 ngày)$/",
         up: 3,
-        pad: 2,
+        pad: 4,
       },
       {
-        id: "tools",
-        target: "role=heading[name=/^(Tools|Công cụ)$/]",
+        id: "channels",
+        target: "text=/^(Channels it answers on|Kênh đang trả lời)$/",
         up: 2,
-        pad: 2,
+        pad: 4,
       },
       {
         id: "test-chat",
-        target: "role=heading[name=/^(Test Chat|Chat Thử)/]",
+        target: "text=/^(Test Chat|Chat thử)$/ >> nth=0",
         up: 3,
         pad: 2,
+      },
+    ],
+  },
+  {
+    name: "agent-replies",
+    path: "/:ws/chatbot/:agent?tab=behaviour",
+    marks: [
+      {
+        id: "profile",
+        target: "text=/^(Agent profile|Hồ sơ agent)$/",
+        up: 3,
+        pad: 4,
+      },
+      {
+        id: "builder",
+        target: "text=/^(Edit with builder|Chỉnh sửa bằng trình tạo)$/",
+        pad: 4,
+      },
+      {
+        id: "messages",
+        target: "text=/^(Messages|Tin nhắn)$/ >> nth=0",
+        up: 3,
+        pad: 4,
       },
     ],
   },
@@ -112,14 +139,28 @@ export const shots = [
     name: "knowledge-base",
     path: "/:ws/knowledge-base",
     marks: [
-      { id: "create", target: "text=/^(Create|Tạo mới)$/", pad: 6 },
+      {
+        id: "learned",
+        target: "text=/^(Your agent has learned|Agent đã học)/",
+        pad: 4,
+      },
+      {
+        id: "add",
+        target: "main >> text=/^(File|Tệp)$/",
+        up: 1,
+        pad: 4,
+      },
       {
         id: "status",
         target: "role=columnheader[name=/^(Status|Trạng thái)$/]",
-        to: "text=/^(Completed|Hoàn thành)$/",
+        to: "text=/^(Learning|Đang học)$/",
         pad: 2,
       },
-      { id: "draft", target: "text=/^(Draft|Bản nháp)$/", pad: 6 },
+      {
+        id: "inuse",
+        target: "role=columnheader[name=/^(In use|Đang dùng)$/]",
+        pad: 2,
+      },
     ],
   },
   {
@@ -127,42 +168,36 @@ export const shots = [
     path: "/:ws/knowledge-base",
     setup: async (page) => {
       await page
-        .getByText(/^(Create|Tạo mới)$/)
+        .getByText(/^(File|Tệp)$/)
         .first()
         .click();
-      // Tệp is picked by default: documents and images in one card.
+      await page.getByRole("dialog").waitFor();
       await page.waitForTimeout(1000);
     },
     marks: [
       {
         id: "type",
-        target: "[role=dialog] >> text=/^(File|Tệp)$/",
+        target: "[role=dialog] >> text=/^(File|Tệp)$/ >> nth=0",
         up: 3,
         pad: 4,
       },
-      { id: "formats", target: "text=/JPG, PNG, WEBP/", pad: 4 },
+      { id: "formats", target: "text=/JPG, PNG, WEBP/ >> nth=0", pad: 4 },
     ],
   },
   {
     name: "agent-knowledge-add",
-    path: "/:ws/chatbot/:agent",
+    path: "/:ws/chatbot/:agent?tab=knowledge",
     setup: async (page) => {
-      // The Knowledge tab of the Capabilities section is open by default.
-      const intro = page.getByText(
-        /^(Documents and pages the agent reads to answer\.|Tài liệu và trang agent đọc để trả lời\.)$/,
-      );
-
-      await intro.evaluate((el) => el.scrollIntoView({ block: "start" }));
-      await intro
-        .locator("xpath=..")
+      await page
         .getByRole("button", { name: /^(Add|Thêm)$/ })
+        .first()
         .click();
       await page.getByRole("dialog").getByRole("row").nth(1).waitFor();
-      // Tick a processed item so the selection and the save button show.
+      // Tick an item that is not linked yet so the save button shows.
       await page
         .getByRole("dialog")
         .getByRole("row")
-        .filter({ hasText: /menu-dich-vu/ })
+        .filter({ hasText: /Vitamin C|vitamin C/ })
         .getByRole("checkbox")
         .click();
     },
@@ -250,14 +285,42 @@ export const shots = [
     ],
   },
   {
+    name: "channel-list",
+    path: "/:ws/accounts",
+    marks: [
+      {
+        id: "connect",
+        target: "text=/^(Connect a channel|Kết nối kênh)$/",
+        pad: 4,
+      },
+      {
+        id: "card",
+        target: "main article >> nth=0",
+        pad: 2,
+      },
+      {
+        id: "agent",
+        target: "text=/^(Choose an agent|Chọn agent)$/",
+        pad: 4,
+      },
+    ],
+  },
+  {
     name: "channel-platforms",
     path: "/:ws/accounts/create",
     marks: [
+      {
+        id: "steps",
+        target: "text=/^(Select Platform|Chọn nền tảng)$/ >> nth=0",
+        up: 2,
+        pad: 2,
+      },
       { id: "facebook", target: "text=/^Facebook$/", up: 2, pad: 2 },
-      { id: "roadmap", target: "text=/^TikTok Shop$/", up: 2, pad: 2 },
       { id: "website", target: "text=/^Website$/", up: 2, pad: 2 },
+      { id: "roadmap", target: "text=/^TikTok Shop$/", up: 2, pad: 2 },
     ],
   },
+
   {
     name: "tool-types",
     path: "/:ws/tools/new",

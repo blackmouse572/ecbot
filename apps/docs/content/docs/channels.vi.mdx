@@ -33,24 +33,53 @@ Bảng này là nơi tra cứu trạng thái các kênh. Các trang khác dẫn 
 | REST API                    | Ứng dụng của bạn gửi tin nhắn và nhận câu trả lời                            | Cho lập trình viên     |
 | Shopee, TikTok Shop, WeChat | Tin nhắn của khách trên các ứng dụng này                                     | Sắp có, chưa dùng được |
 
-## Kết nối một kênh
+## Các kênh của bạn
 
-Mở **Kênh** ở thanh bên và chọn **Liên kết tài khoản**. Chọn nền tảng:
+Mở **Kênh** ở thanh bên. Mỗi thẻ là một tài khoản đã kết nối: nền tảng, trạng thái và agent đang trả lời ở đó.
 
 <Screenshot
-  name="channel-platforms"
-  alt="Màn hình chọn nền tảng với Facebook, Instagram, Zalo, KakaoTalk, Telegram, WhatsApp, Threads, Website và API"
+  name="channel-list"
+  alt="Trang Kênh với một thẻ cho mỗi tài khoản đã kết nối và agent đang trả lời"
 >
-  <Mark id="facebook">Các nền tảng dùng được sẽ mở một bước kết nối ngắn.</Mark>
-  <Mark id="roadmap">
-    Những nền tảng có nhãn **Sắp có** sẽ ra mắt sau và chưa kết nối được.
+  <Mark id="connect">**Kết nối kênh** thêm một tài khoản mới.</Mark>
+  <Mark id="card">
+    Thẻ kênh: tên tài khoản, nền tảng, trạng thái và agent đang trả lời. Mở thẻ
+    để vào trang của kênh.
   </Mark>
-  <Mark id="website">
-    **Website** cho bạn một khung chat để dán vào trang web.
+  <Mark id="agent">
+    Kênh này chưa có agent trả lời. Chọn **Chọn agent** để gắn một agent.
   </Mark>
 </Screenshot>
 
-Sau khi kết nối, mở trang của agent và liên kết tài khoản đó để agent trả lời tin nhắn.
+| Trạng thái          | Ý nghĩa                                                                                                                                        |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Hoạt động**       | Đã kết nối và đang nhận tin nhắn.                                                                                                              |
+| **Không hoạt động** | Chưa kết nối. Kết nối lại để bắt đầu nhận tin nhắn.                                                                                            |
+| **Gửi lỗi**         | Khách không nhận được câu trả lời. Nếu kênh vừa đổi mật khẩu hoặc bị gỡ quyền, hãy kết nối lại. Cảnh báo tự tắt khi có một tin gửi thành công. |
+| **Tạm dừng**        | Kênh đang tạm dừng trả lời. Tin nhắn vẫn đến, nhưng không agent nào trả lời.                                                                   |
+| **Bị chặn**         | Nền tảng đã chặn kênh. Bạn có thể xóa kênh, hoặc liên hệ chúng tôi nếu nghĩ đây là nhầm lẫn.                                                   |
+
+Dùng **Chọn** để thao tác nhiều kênh cùng lúc, và menu ⋯ trên thẻ để xem hồ sơ, xem hội thoại hoặc **Xóa kênh**. Để gỡ kênh khỏi một agent mà không xóa kênh, hãy mở agent đó.
+
+## Kết nối một kênh
+
+Chọn **Kết nối kênh**. Các bước ở trên cùng đưa bạn từ chọn nền tảng đến chọn agent trả lời.
+
+<Screenshot
+  name="channel-platforms"
+  alt="Màn chọn nền tảng với Facebook, Instagram, Zalo, KakaoTalk, Telegram, WhatsApp, Threads, Website và API"
+>
+  <Mark id="steps">
+    **Chọn nền tảng**, **Kết nối**, **Đã kết nối**, rồi **Agent**.
+  </Mark>
+  <Mark id="facebook">Mỗi nền tảng có bước kết nối riêng.</Mark>
+  <Mark id="website">**Website** cho bạn khung chat để dán vào website.</Mark>
+  <Mark id="roadmap">
+    Các nền tảng ở mục **Sắp có** sẽ ra mắt sau, chưa kết nối được.
+  </Mark>
+</Screenshot>
+
+Ở bước cuối, **Agent**, chọn agent trả lời trên kênh này. Sau này bạn đổi được từ thẻ kênh hoặc từ trang của agent. Gói của bạn quy định số kênh được kết nối; khi đã đủ, hãy xóa bớt một kênh hoặc nâng cấp gói để thêm kênh.
 
 ## Khung chat website
 
@@ -87,7 +116,9 @@ KakaoTalk chỉ cho trả lời **một tin, trong 5 phút** sau mỗi tin của
 
 ## Facebook Messenger, Zalo và WhatsApp
 
-Chọn **Facebook**, **Zalo** hoặc **WhatsApp** và đăng nhập bằng tài khoản quản lý Facebook Page, Zalo OA hoặc số WhatsApp Business của bạn. Chọn mục cần kết nối, rồi liên kết với agent.
+Chọn **Facebook**, **Zalo** hoặc **WhatsApp** và đăng nhập bằng tài khoản quản lý Facebook Page, Zalo OA hoặc số WhatsApp Business của bạn. Chọn mục cần kết nối, rồi chọn agent trả lời ở đó.
+
+**Tin nhắn cũ (Facebook).** Sau khi kết nối trang, Ecbot hỏi bạn có muốn đưa các cuộc trò chuyện cũ vào không. Chọn **Nhập tin nhắn cũ** và số ngày muốn lấy, hoặc **Bắt đầu mới** để hộp thư trống. Việc nhập chạy nền khi kênh đã có agent. Agent không trả lời tin cũ, nhưng khi khách nhắn lại thì agent đã biết cuộc trò chuyện trước. Khách trong tin cũ tính vào giới hạn của gói; nếu gói hết chỗ, Ecbot dừng nhập và giữ những khách mới nhất. Bạn cũng có thể nhập sau ở trang chi tiết kênh.
 
 Shop bán trên nhiều kênh có thể [kết nối Messenger, Zalo, Telegram, WhatsApp](/vi/solutions/ecommerce-retail) vào cùng một agent, để mọi tin nhắn được trả lời từ một chỗ.
 

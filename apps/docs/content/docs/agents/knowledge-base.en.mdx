@@ -3,43 +3,59 @@ title: Knowledge base
 description: Add files, web pages and notes to the knowledge base so your agent answers from your own prices, policies and product details.
 faq:
   - q: Which file types can I upload?
-    a: File items take PDF, Word (DOCX), plain text, HTML, Markdown and JPG, PNG or WEBP images, up to 5 MB each and 50 files at a time. For a web page, add its public URL. For short facts, add a text note.
-  - q: Why does my item still say Draft?
-    a: An item is only used after it is processed. Open the item's menu and choose Process, then wait until the status shows Completed.
+    a: File takes PDF, Word (DOCX), plain text, HTML, Markdown and JPG, PNG or WEBP images, up to 5 MB each and 50 files at a time. For a web page, add its public URL. For short facts, add a text note.
+  - q: Why does my item still say Not learned?
+    a: Your agent only uses items it has learned. Open the item's menu (...) and choose Process, then wait until the status shows Learned.
   - q: Do customers see my file names?
-    a: No. Customers get the answer only. Source references show in your own test chat so you can check where an answer came from.
+    a: Only for files you let your agent send. Otherwise customers get the answer only, and the sources show in your own test chat so you can check where an answer came from.
 ---
 
-The knowledge base is where you put the documents your agent answers from: price lists, product sheets, return policies and FAQs. Each item is processed once, then linked to one or more agents. For every question, the agent looks up the relevant part of your documents, so it quotes your facts instead of guessing.
+The knowledge base is where you put what your agent answers from: price lists, product sheets, return policies and FAQs. Your agent learns each item once, and you link items to one or more agents. For every question, the agent looks up the right part of your documents, so it quotes your facts instead of guessing.
 
-## Add an item
+## The knowledge base page
 
 Open **Knowledge Base** under **Agents** in the sidebar.
 
 <Screenshot
   name="knowledge-base"
-  alt="The knowledge base list with processed and draft items"
+  alt="The knowledge base page: how many items the agent has learned, the Add knowledge tiles and the item list"
 >
-  <Mark id="create">**Create** adds a new item.</Mark>
-  <Mark id="status">
-    **Status** shows whether an item is ready. Only **Completed** items are
-    used.
+  <Mark id="learned">
+    How many items your agent has learned. Items that couldn't be learned are
+    listed under **Needs you**.
   </Mark>
-  <Mark id="draft">
-    A **Draft** item is not used yet. Open its menu (**...**) and choose
-    **Process**.
+  <Mark id="add">
+    **Add knowledge**: pick **File**, **Web page** or **Text** to add an item.
+  </Mark>
+  <Mark id="status">
+    **Status** shows whether the agent has learned the item yet.
+  </Mark>
+  <Mark id="inuse">
+    **In use** shows how many agents use the item. **Not used yet** means no
+    agent is linked to it.
   </Mark>
 </Screenshot>
 
-Choose what kind of item to add:
+| Status               | Meaning                                                                  |
+| -------------------- | ------------------------------------------------------------------------ |
+| **Not learned**      | Saved, but the agent hasn't learned it. Choose **Process** in its menu.  |
+| **Waiting to learn** | Queued. It starts on its own.                                            |
+| **Learning**         | Being read and indexed.                                                  |
+| **Learned**          | Ready for every agent linked to it.                                      |
+| **Couldn't learn**   | The file or page couldn't be read. Check it, then choose **Re-process**. |
+
+Tick several items to **Process** them, **Add tags** or **Delete** them at once. Use **Add Filter** and tags to keep a large knowledge base in order.
+
+## Add an item
+
+Choose a tile under **Add knowledge**. The form opens with that type picked, and you can switch type at the top.
 
 <Screenshot
   name="knowledge-base-create"
-  alt="The create item form with the File type selected"
+  alt="The add item form with the File type selected"
 >
   <Mark id="type">
-    Pick the item type: **File**, **URL** or **Text**. **File** is selected
-    here.
+    Pick the type: **File**, **URL** or **Text**. **File** is picked here.
   </Mark>
   <Mark id="formats">
     **File** takes documents and JPG, PNG or WEBP images, up to 5 MB each and 50
@@ -47,37 +63,35 @@ Choose what kind of item to add:
   </Mark>
 </Screenshot>
 
-| Type     | Use it for                                                                                                   | Limits                                                                                   |
-| -------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
-| **File** | Documents and photos: price lists, policies, menus, product photos. Your agent reads them and can send them. | PDF, DOCX, TXT, HTML, MD, or JPG, PNG, WEBP images; up to 5 MB each, 50 files at a time. |
-| **URL**  | A public web page your agent reads, and the pages it links to on the same site.                              | Up to 50 pages per item. The page must open without signing in.                          |
-| **Text** | A short note you type.                                                                                       | Text only.                                                                               |
+| Type     | Use it for                                                                             | Limits                                                                                             |
+| -------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **File** | Price lists, policies, menus, product photos. Your agent reads them and can send them. | PDF, DOCX, TXT, MD, HTML, or JPG, PNG, WEBP images; up to 5 MB each, 50 files at a time.           |
+| **URL**  | A public web page, and if you like, the pages it links to on the same site.            | **Pages to read**: 1 reads only that page, up to 50 in all. The page must open without signing in. |
+| **Text** | A note you write yourself, such as shipping fees or opening hours.                     | Text, with markdown formatting.                                                                    |
 
-Each uploaded file becomes its own item, named after the file. Turn on **Send to customers** to let your agent send the files when a customer asks for them, as their own message: a menu, a price list, a product photo. It starts on when you pick only photos and off when you pick documents, and you can change it later on the item's page. Your agent reads the files either way. A channel that can't receive the file type gets a link to it instead. Photos are read with vision AI: about 2,000 tokens per image. That counts toward your plan's AI quota, see [Usage](/docs/agents/usage).
+**Files.** Each file becomes its own item, named after the file, so give files clear names. Turn on **Send to customers** to let your agent send a file when a customer asks for it: a menu, a price list, a product photo. It starts on when you pick only photos and off when you pick documents, and you can change it later on the item's page. Your agent reads the file either way. A channel that can't take the file gets a link to it instead. Photos are read with vision AI, about 2,000 tokens each, which counts toward your plan, see [Usage](/docs/agents/usage).
 
-A URL must be publicly reachable; pages behind a login or on your own computer cannot be read. Use **Folders** and **Tags** to keep a large knowledge base in order.
+**Web pages.** Each page read counts toward your plan. Pages behind a login, or on your own computer, can't be read.
 
-| Status                     | Meaning                                                          |
-| -------------------------- | ---------------------------------------------------------------- |
-| **Draft**                  | Saved but not processed. The agent does not use it yet.          |
-| **Ready** / **Processing** | Queued or being split and indexed.                               |
-| **Completed**              | Processed and ready for linked agents.                           |
-| **Failed**                 | Could not be read. Check the file or URL, then process it again. |
+New items are learned right after you add them. If that couldn't start, the item stays **Not learned**: choose **Process** in its menu.
 
 ## Link items to an agent
 
-Open the agent's page. In the **Capabilities** section, the **Knowledge Base** tab is open: choose **Add**, tick the items this agent should use, and confirm. An agent only answers from the items linked to it.
+An agent only answers from the items linked to it. Open the agent's page, go to the **Knowledge** tab and choose **Add** next to **Knowledge Base**. Tick the items this agent should use, then confirm.
 
 <Screenshot
   name="agent-knowledge-add"
-  alt="The Add Knowledge Item drawer on the agent's page, with one item ticked"
+  alt="The Add Knowledge Item drawer on the agent's Knowledge tab, with one item ticked"
 >
   <Mark id="items">
     Tick the items to link. Search by title, or filter by type, status or tag.
+    Items this agent already uses aren't listed.
   </Mark>
   <Mark id="save">**Add** links the ticked items to this agent.</Mark>
 </Screenshot>
 
+**Create new** at the bottom of the drawer adds an item without leaving the agent's page.
+
 ## Keep it current
 
-When a price or policy changes, edit the item and process it again. Short facts that change often (opening hours, delivery fee) can live in the agent's business facts instead, see [Agent builder](/docs/agents).
+When a price or policy changes, edit the item and choose **Re-process** so the agent learns the new version. Short facts that change often (opening hours, delivery fee) can live in the agent's business facts instead, see [How it replies](/docs/agents#how-it-replies).
