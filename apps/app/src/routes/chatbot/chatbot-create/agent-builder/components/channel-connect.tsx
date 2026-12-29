@@ -10,7 +10,9 @@ import {
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
 import {
   useChannelQuota,
+  useConfirmAccountLink,
   useLinkAccount,
+  usePreviewAccountLink,
   useLinkChatbotAccount,
   useProvisionWebsiteWidget,
   useUnlinkAccounts,
@@ -39,6 +41,8 @@ import {
   type OAuthPlatform,
 } from "../channel-accounts";
 import { channelIcon } from "./channel-icon";
+import type { AccountLinkPreviewResponseDto } from "@/hooks/api";
+import { PickChannelsStep } from "@/routes/accounts/account-create/components/account-create-form/pick-channels-step";
 
 const GRID_CHANNELS: ChannelId[] = [
   "messenger",
@@ -87,6 +91,11 @@ export function ChannelConnect({
   const { accounts: unlinkedAccounts } = useUnlinkAccounts();
 
   const linkAccount = useLinkAccount();
+  const previewLink = usePreviewAccountLink();
+  const confirmLink = useConfirmAccountLink();
+  // A Facebook sign-in waiting for the user to tick its Pages.
+  const [pagePick, setPagePick] =
+    useState<AccountLinkPreviewResponseDto | null>(null);
   const channelQuota = useChannelQuota();
   const linkChatbotAccount = useLinkChatbotAccount(chatbotId);
   const unlinkChatbotAccount = useUnlinkChatbotAccount(chatbotId);
@@ -186,26 +195,53 @@ export function ChannelConnect({
     );
   };
 
+  // Links a connect result's channels to this agent. Facebook: the Pages
+  // only, never the user-level account row.
+  const linkConnected = async (linked: LinkedAccount | null | undefined) => {
+    if (!linked) {
+      setError(true);
+      return;
+    }
+    const candidates: LinkedAccountRef[] = linked.pages?.length
+      ? linked.pages.map((p) => ({ id: p.id, type: p.type, name: p.name }))
+      : [{ id: linked.id, type: linked.type, name: linked.name }];
+    await linkCandidates(candidates);
+  };
+
+  const handlePagePickConfirm = (externalIds: string[]) => {
+    if (!pagePick) return;
+    const { selectionId } = pagePick;
+    void runAccountChange("messenger", async () => {
+      const linked = await confirmLink.mutateAsync({
+        selectionId,
+        externalIds,
+      });
+      setPagePick(null);
+      await linkConnected(linked as LinkedAccount);
+    });
+  };
+
   const linkOAuthAccount = (
     channel: ChannelId,
     platform: string,
     code: string,
   ) =>
     runAccountChange(channel, async () => {
+      // Facebook brings every Page the user manages: they tick the ones to
+      // connect first.
+      if (platform === "FACEBOOK_ACCOUNT") {
+        setPagePick(
+          await previewLink.mutateAsync({ code, platform: platform as A }),
+        );
+        return;
+      }
       const res = await linkAccount.mutateAsync({
         code,
         platform: platform as A,
       });
-      const linked = (res.data as A)?.data as LinkedAccount | null | undefined;
-      if (!linked) {
-        setError(true);
-        return;
-      }
-      // Facebook: link the pages only, never the user-level account row.
-      const candidates: LinkedAccountRef[] = linked.pages?.length
-        ? linked.pages.map((p) => ({ id: p.id, type: p.type, name: p.name }))
-        : [{ id: linked.id, type: linked.type, name: linked.name }];
-      await linkCandidates(candidates);
+      await linkConnected(
+        (res.data as A)?.data as LinkedAccount | null | undefined,
+      );
     });
 
   // Each popup's callbacks act only when that channel's popup is the one in flight.
@@ -433,6 +469,18 @@ export function ChannelConnect({
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {pagePick && (
+        <div className="flex flex-col gap-2 rounded-md border border-ui-border-base bg-ui-bg-subtle p-3">
+          <PickChannelsStep
+            preview={pagePick}
+            noun="page"
+            isPending={busy === "messenger"}
+            onConfirm={handlePagePickConfirm}
+            onBack={() => setPagePick(null)}
+          />
         </div>
       )}
 
