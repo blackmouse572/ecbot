@@ -1,40 +1,39 @@
 ---
 title: Tools
-description: Tools let your agent check stock, look up or create orders and read a sheet in your own systems, through your API, an MCP server or a marketplace app.
+description: Tools let your agent check stock, look up or create orders and read a sheet in your own systems, through your API, an MCP server or an app from the app store.
 faq:
   - q: What is the difference between a tool and a skill?
     a: A tool does something, such as looking up stock in your system. A skill is text that explains how to handle a kind of request. A skill can tell the agent which tools to use.
-  - q: Which marketplace apps can I connect?
-    a: The marketplace lists hosted apps such as Gmail, Google Sheets, KiotViet that connect with one sign-in, and sales software such as Sapo, Pancake POS and Haravan that connect with an API key. Each app shows the actions it offers, and you choose which ones the agent may use.
+  - q: Which apps can I connect from the app store?
+    a: The app store lists hosted apps such as Gmail, Google Sheets, KiotViet that connect with one sign-in, and sales software such as Sapo, Pancake POS and Haravan that connect with an API key. Each app shows the actions it offers, and you choose which ones the agent may use.
   - q: Is it safe to give the agent access to my accounts?
     a: Turn on only the actions the agent needs to serve customers. A customer can ask the agent anything, so avoid enabling actions that read private files or change data unrelated to the agent's job.
 ---
 
 Tools connect your agent to other systems so it can do more than answer questions. With a tool, the agent can check stock, look up an order, create an order or read a Google Sheet. Each agent only uses the tools you add to it, and each call is logged so you can see what the agent did.
 
-## Create a tool
+## Your tools
 
-Open **Tools** under **Agents** in the sidebar and choose **Create**:
+Open **Tools** under **Agents** in the sidebar. Every agent in the workspace can use the tools listed here, once you add them to it.
 
 <Screenshot
-  name="tool-types"
-  alt="The tool type picker with HTTP Tool, Custom MCP and Marketplace"
+  name="tools"
+  alt="The tools list with the Add menu open and the Popular with shops apps below"
 >
-  <Mark id="http">
-    **HTTP Tool** calls an endpoint on your own server. Set the URL, method and
-    authentication, then use the test to check the response.
+  <Mark id="menu">
+    **Add**: **Choose from the app store** for a ready-made app, or, under **Set
+    up yourself (for developers)**, **Call an HTTP API** or **Connect an MCP
+    server**.
   </Mark>
-  <Mark id="mcp">
-    **Custom MCP** connects to a Model Context Protocol server. Ecbot discovers
-    its actions, and you turn on the ones you want.
-  </Mark>
-  <Mark id="marketplace">
-    **Marketplace** installs a ready-made app, such as Google Sheets, with one
-    sign-in.
+  <Mark id="popular">
+    **Popular with shops**: apps many shops connect. Open one to install it, or
+    **See all** for the whole app store.
   </Mark>
 </Screenshot>
 
-### HTTP Tool
+Each row shows whether the tool is ready-made or set up yourself, and **In use** shows how many agents use it. A tool whose sign-in expired shows **Needs Reauth**: open it and sign in again.
+
+### Call an HTTP API
 
 <Screenshot
   name="tool-http-form"
@@ -70,7 +69,7 @@ Open **Tools** under **Agents** in the sidebar and choose **Create**:
 
 Below the form, **Test Endpoint** runs one call with sample inputs so you can check the response before you create the tool.
 
-### Custom MCP
+### Connect an MCP server
 
 <Screenshot
   name="tool-mcp-form"
@@ -80,13 +79,13 @@ Below the form, **Test Endpoint** runs one call with sample inputs so you can ch
     **MCP server URL**: the Streamable HTTP or SSE endpoint of your MCP server.
   </Mark>
   <Mark id="auth">
-    **Auth type** and **Credential**, the same choices as the HTTP Tool.
+    **Auth type** and **Credential**, the same choices as for an HTTP API.
   </Mark>
 </Screenshot>
 
 Add a **Name** and **Description** too. After you create it, Ecbot lists the actions the server offers, and you turn on the ones the agent may use.
 
-### Marketplace
+### Choose from the app store
 
 Pick an app, check what it asks for, then choose **Install**:
 
@@ -133,7 +132,9 @@ Some actions are always there and need no setup: **Hand off to staff**, **Notify
 
 ## Add a tool to an agent
 
-Open the agent's page, open the **Tools** tab of the **Capabilities** section and choose **Add**. For MCP and marketplace tools you can switch each action on or off for this agent. The **Recent invocations** list on the same page shows each call the agent made, with its input and result.
+Open the agent's page, go to the **Knowledge** tab and choose **Add** next to **Tools**. Pick the tool, and for MCP and app store tools, the actions this agent may use. Each tool shows how many tokens its actions add to every message: turn off the actions this agent doesn't need, so it answers faster and each reply costs less.
+
+You can change which actions this agent may use later, on the same tab. To switch the whole tool on or off for an agent, open the tool and use **Agents using this tool**. **Recent invocations** in the Tools card opens a list of each call the agent made, newest first. Press a row to see what the agent sent and what came back.
 
 ## Write good tool descriptions
 
