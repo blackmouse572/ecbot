@@ -1,60 +1,66 @@
 ---
 title: Đội ngũ và lời mời
-description: Mời nhân viên vào workspace qua email hoặc bằng mã mời, duyệt yêu cầu tham gia, gán vai trò cho từng người và xóa người đã nghỉ.
+description: Mời nhân viên vào workspace qua email hoặc bằng mã tham gia, duyệt yêu cầu tham gia, gán vai trò cho từng người và xóa người đã nghỉ.
 faq:
   - q: Nhân viên của tôi có cần tài khoản Ecbot trước không?
     a: Không. Bạn mời bằng địa chỉ email của họ. Họ tạo tài khoản với đúng email đó, rồi mở đường link trong email mời để tham gia.
   - q: Đường link mời dùng được bao lâu?
-    a: Bảy ngày. Nếu hết hạn, hãy hủy lời mời trong mục Lời mời, rồi mời lại cùng email để gửi link mới.
+    a: Bảy ngày. Danh sách Đang chờ cho biết khi nào mỗi lời mời hết hạn. Hủy lời mời rồi mời lại cùng email để gửi link mới.
   - q: Ai được mời người khác?
-    a: Chủ workspace, và thành viên có vai trò được thêm thành viên, ví dụ vai trò Admin có sẵn. Chỉ chủ workspace mới duyệt yêu cầu tham gia, đổi vai trò và xóa thành viên.
+    a: Chủ workspace và thành viên có vai trò Quản lý. Chỉ chủ workspace mới duyệt yêu cầu tham gia, đổi vai trò và xóa thành viên.
 ---
 
-Đội ngũ là tất cả những người đăng nhập được vào một workspace. Mỗi người dùng tài khoản Ecbot riêng, nên nhật ký hoạt động ghi rõ ai đã làm gì. Bạn mời nhân viên qua email, hoặc chia sẻ mã mời của workspace rồi duyệt những người xin tham gia. Mỗi thành viên có một vai trò quyết định họ được xem và thay đổi những gì.
+Đội ngũ là tất cả những người đăng nhập được vào một workspace. Mỗi người dùng tài khoản Ecbot riêng, nên nhật ký hoạt động ghi rõ ai đã làm gì. Bạn mời nhân viên qua email, hoặc chia sẻ mã tham gia của workspace rồi duyệt những người xin tham gia. Mỗi thành viên có một vai trò quyết định họ được xem và thay đổi những gì.
 
 ## Xem đội ngũ
 
-Mở **Cài đặt workspace** và chọn **Đội ngũ**. Danh sách hiện mọi thành viên cùng vai trò (**Chủ sở hữu**, **Quản trị viên**, **Thành viên** hoặc vai trò bạn tạo) và ngày tham gia. Chọn một thành viên để xem chi tiết.
+Mở **Cài đặt workspace** và chọn **Đội ngũ**. Danh sách hiện mọi thành viên cùng vai trò và lần hoạt động gần nhất. Chọn một thành viên để xem chi tiết và đổi vai trò.
+
+Lời mời chưa ai nhận và yêu cầu tham gia nằm ở mục **Đang chờ** phía trên danh sách. Con số cạnh **Đội ngũ** trong menu cài đặt đếm những mục này.
 
 ## Mời qua email
 
 <Screenshot
   name="team-invite"
-  alt="Hộp thoại mời trên trang Đội ngũ, với ô tìm kiếm và mã mời của workspace"
+  alt="Hộp thoại Mời thành viên ở trang Đội ngũ, với email, vai trò và mã tham gia"
 >
-  <Mark id="search">Nhập tên hoặc địa chỉ email đầy đủ.</Mark>
-  <Mark id="code">Mã mời của workspace. Sao chép để gửi cho nhân viên.</Mark>
+  <Mark id="email">
+    Gõ email rồi nhấn Enter. Thêm bao nhiêu email cũng được.
+  </Mark>
+  <Mark id="role">Vai trò mà mọi người được mời sẽ nhận.</Mark>
+  <Mark id="code">
+    Mã tham gia của workspace. Sao chép để gửi cho nhân viên.
+  </Mark>
 </Screenshot>
 
-1. Ở trang **Đội ngũ**, chọn **Mời**.
-2. Nhập địa chỉ email đầy đủ của người cần mời. Bạn cũng có thể nhập tên để tìm những người đã làm việc với bạn ở workspace khác.
-3. Chọn nút mời bên cạnh người đó hoặc email đó.
+1. Ở trang **Đội ngũ**, chọn **Mời thành viên**.
+2. Gõ email của từng người rồi nhấn Enter.
+3. Chọn **Vai trò** họ sẽ nhận. Mặc định là **Bán hàng**.
+4. Chọn **Gửi lời mời**.
 
-Ecbot gửi cho họ email có đường link mời, dùng được trong bảy ngày. Nếu họ đã có tài khoản, họ cũng nhận thông báo trong ứng dụng. Họ đăng nhập bằng đúng email được mời và mở link để tham gia. Nếu họ đang đăng nhập bằng tài khoản khác, trang sẽ có nút **Đăng nhập bằng tài khoản khác**.
+Ecbot gửi cho mỗi người một email có đường link mời, dùng được trong bảy ngày. Nếu họ đã có tài khoản, họ cũng nhận thông báo trong ứng dụng. Họ đăng nhập bằng đúng email được mời và mở link để tham gia. Nếu đang đăng nhập bằng tài khoản khác, trang sẽ gợi ý **Đăng nhập bằng tài khoản khác**.
 
-Thành viên mới nhận vai trò **Thành viên**, trừ khi bạn chọn vai trò khác.
+Trên Ecbot do chúng tôi vận hành, gói của bạn quy định số thành viên tối đa của một workspace, tính cả chủ workspace. Một lời mời đang chờ giữ một chỗ cho tới khi được nhận hoặc bị hủy. Khi hết chỗ, hãy xóa bớt thành viên, hủy lời mời hoặc [đổi gói](/docs/workspace/billing).
 
-Trên Ecbot bản dịch vụ, gói của bạn quy định số thành viên tối đa của workspace, tính cả chủ workspace. Mỗi lời mời đang chờ giữ một chỗ cho tới khi được chấp nhận hoặc bị hủy. Khi hết chỗ, hãy xóa bớt thành viên, hủy lời mời hoặc [đổi gói](/docs/workspace/billing).
+### Lời mời đang chờ
 
-### Quản lý lời mời đang chờ
+Mỗi lời mời trong **Đang chờ** cho biết ngày gửi và ngày hết hạn. Bạn đổi vai trò ngay trên dòng đó trước khi người kia tham gia, hoặc mở menu ⋯ để **Sao chép link mời** hay **Hủy lời mời**, khi đó link sẽ ngừng hoạt động.
 
-Mở **Lời mời** trong nhóm **Đội ngũ** để xem các lời mời chưa được chấp nhận. Tại đây bạn đổi vai trò người đó sẽ nhận, hoặc hủy lời mời để link không dùng được nữa.
+## Tham gia bằng mã
 
-## Tham gia bằng mã mời
-
-Mỗi workspace có một mã mời ngắn, hiện ở cuối hộp thoại mời. Cách này tiện khi bạn không muốn gom email của từng người.
+Mỗi workspace có một mã tham gia ngắn, hiện ở cuối hộp thoại mời. Cách này tiện khi bạn không muốn thu email của từng người.
 
 1. Sao chép mã và gửi cho nhân viên.
-2. Họ đăng ký hoặc đăng nhập, chọn **Tham gia bằng mã** (ở màn hình chào mừng, dưới dòng "Được mời vào một không gian làm việc?") và nhập mã.
-3. Chủ workspace nhận được yêu cầu tham gia. Mở **Yêu cầu tham gia** trong nhóm **Đội ngũ** và chọn **Phê duyệt**.
+2. Họ đăng ký hoặc đăng nhập, chọn **Tham gia không gian làm việc** (ở màn hình chào mừng, dưới dòng "Bạn có mã tham gia?"), rồi nhập mã.
+3. Yêu cầu của họ hiện trong **Đang chờ**. Chọn **Phê duyệt**, hoặc **Từ chối**: họ vẫn có thể xin lại sau.
 
-Ai có mã cũng gửi được yêu cầu, nhưng chỉ vào được workspace khi chủ workspace phê duyệt.
+Ai có mã cũng gửi được yêu cầu, nhưng chỉ vào được khi chủ workspace duyệt.
 
 ## Đổi vai trò hoặc xóa thành viên
 
-Mở menu ở cuối dòng của thành viên:
+Mở menu ⋯ ở cuối dòng của thành viên:
 
 - **Gán vai trò cho thành viên** mở danh sách vai trò. Chọn một vai trò rồi chọn **Gán vai trò**. Xem [Vai trò và quyền hạn](/docs/workspace/roles) để biết mỗi vai trò được làm gì.
-- **Xóa thành viên** đưa họ ra khỏi workspace ngay lập tức. Tin nhắn và hoạt động trước đó của họ vẫn được giữ.
+- **Xóa thành viên** đưa họ ra khỏi workspace ngay. Tin nhắn và hoạt động cũ của họ vẫn được giữ.
 
-Chỉ chủ workspace mới đổi vai trò và xóa thành viên, và không ai tự xóa mình theo cách này. API key do thành viên đã bị xóa tạo ra sẽ ngừng hoạt động, vì key hoạt động thay cho người tạo ra nó (xem [Ecbot MCP Server](/docs/dev/mcp)).
+Chỉ chủ workspace mới đổi vai trò và xóa thành viên, và không ai tự xóa mình theo cách này được. API key do thành viên đã bị xóa tạo ra sẽ ngừng hoạt động, vì mỗi key hoạt động thay cho người tạo ra nó (xem [Ecbot MCP Server](/docs/dev/mcp)).

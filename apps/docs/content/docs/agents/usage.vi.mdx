@@ -1,20 +1,20 @@
 ---
-title: Usage
-description: Trang Usage cho biết agent đã dùng bao nhiêu quota AI của gói, chia theo ngày, theo agent và theo kênh, kèm cảnh báo trước khi hết.
+title: Mức sử dụng
+description: Trang Mức sử dụng cho biết agent đã dùng bao nhiêu quota AI của gói, chia theo ngày, theo agent và theo kênh, kèm cảnh báo trước khi hết.
 faq:
   - q: Chuyện gì xảy ra khi hết quota?
-    a: Agent ngừng tạo câu trả lời bằng AI và gửi tin nhắn dự phòng, cho đến khi quota được làm mới hoặc bạn nạp thêm credit.
-  - q: Những gì được tính vào usage?
+    a: Agent ngừng tạo câu trả lời bằng AI và gửi tin nhắn dự phòng, cho đến khi quota được làm mới hoặc bạn mua thêm token.
+  - q: Những gì được tính vào quota?
     a: Token AI dùng để trả lời trên các kênh, gửi nhắc hẹn, trả lời trên khung chat website và trong khung chat thử đều được tính vào quota, cùng token AI vision dùng để đọc ảnh trong cơ sở kiến thức.
-  - q: Bản tự cài đặt có trang Usage không?
+  - q: Bản tự cài đặt có trang Mức sử dụng không?
     a: Không. Đo lượt dùng và gói cước chỉ có ở bản Ecbot chạy sẵn tại ecbot.dev. Bản tự cài đặt không giới hạn và không ghi lại lượt dùng AI.
 ---
 
-Trang **Usage** cho biết agent đã dùng bao nhiêu AI trong kỳ hiện tại của gói và dùng vào đâu. Mỗi câu trả lời agent viết đều tốn token AI, và gói của bạn có một mức quota được làm mới mỗi kỳ. Hãy xem trang này để biết agent hoặc kênh nào dùng nhiều nhất, và đặt cảnh báo để được báo trước khi hết quota.
+Trang **Mức sử dụng** cho biết agent đã dùng bao nhiêu AI trong kỳ hiện tại của gói và dùng vào đâu. Mỗi câu trả lời agent viết đều tốn token AI, và gói của bạn có một mức quota được làm mới mỗi kỳ. Hãy xem trang này để biết agent hoặc kênh nào dùng nhiều nhất, và đặt cảnh báo để được báo trước khi hết quota.
 
 <Screenshot
   name="usage"
-  alt="Trang token usage với gói, quota đã dùng, usage theo ngày và các bảng phân tích"
+  alt="Trang Mức sử dụng với gói, quota đã dùng, token theo ngày và các bảng phân tích"
 >
   <Mark id="range">
     Chọn khoảng thời gian: 7, 30, 90 ngày qua hoặc toàn bộ.
@@ -22,14 +22,22 @@ Trang **Usage** cho biết agent đã dùng bao nhiêu AI trong kỳ hiện tạ
   <Mark id="plan">
     Gói của bạn, trạng thái, ngày làm mới và phần quota đã dùng.
   </Mark>
-  <Mark id="breakdown">Usage theo ngày, theo agent và theo kênh.</Mark>
+  <Mark id="breakdown">Token theo ngày, theo agent và theo kênh.</Mark>
   <Mark id="alerts">
-    **Cấu hình cảnh báo** gửi cho bạn thông báo khi quota còn lại xuống dưới mức
-    bạn chọn.
+    **Cấu hình cảnh báo** cảnh báo chủ workspace khi quota còn lại xuống dưới
+    mức bạn chọn.
   </Mark>
 </Screenshot>
 
 Bấm **Xuất CSV** để tải số liệu của khoảng thời gian đang chọn.
+
+**Theo agent** cho biết mỗi agent đã dùng bao nhiêu. **Theo kênh** chia theo từng kênh, với chat thử là **Chat thử**, cùng các việc Ecbot làm ngầm: **Gắn nhãn khách hàng**, **Ghi nhớ hội thoại**, **Tạo agent**, **Xử lý kiến thức** và **Soạn tin tiếp thị**.
+
+Thẻ mức sử dụng cũng hiện các giới hạn khác của gói: **Dung lượng kiến thức**, **Số thành viên**, **Hồ sơ khách hàng** và **Kênh**. Chọn **Mua thêm token** trên thẻ để thêm token trước khi kỳ mới bắt đầu (xem [Thanh toán](/docs/workspace/billing#buy-more-tokens)).
+
+## Cảnh báo sắp hết hạn mức
+
+Chọn **Cấu hình cảnh báo** và đặt **Ngưỡng (%)**. Khi phần quota còn lại của kỳ thấp hơn tỷ lệ đó, Ecbot cảnh báo chủ workspace.
 
 ## Xử lý cơ sở kiến thức
 
@@ -37,4 +45,4 @@ Một số mục trong cơ sở kiến thức được xử lý bằng AI trư�
 
 ## Khi hết quota
 
-Agent vẫn trả lời khách, nhưng bằng tin nhắn dự phòng thay vì câu trả lời của AI, cho đến khi quota được làm mới hoặc bạn nạp thêm credit. Hãy đặt tin nhắn dự phòng ở tab **Cách trả lời** của agent (xem trang [Agent](/docs/agents#how-it-replies)) để khách biết sẽ có người liên hệ lại.
+Agent vẫn trả lời khách, nhưng bằng tin nhắn dự phòng thay vì câu trả lời của AI, cho đến khi quota được làm mới hoặc bạn mua thêm token. Hãy đặt tin nhắn dự phòng ở tab **Cách trả lời** của agent (xem trang [Agent](/docs/agents#how-it-replies)) để khách biết sẽ có người liên hệ lại.
