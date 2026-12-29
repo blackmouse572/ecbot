@@ -13,10 +13,9 @@ import {
   openedLearnRuns,
 } from "@/routes/chatbot/chatbot-create/agent-builder/learn-steps";
 import { Button, StatusBadge, Text } from "@medusajs/ui";
-import { Meter } from "@repo/ui/components";
 import { IconSparkles } from "@tabler/icons-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useMemo, type FC } from "react";
+import { useEffect, useMemo, useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -25,10 +24,12 @@ const DONE_SHOWN_MS = 60 * 60 * 1000;
 
 type RunSource = { name: string; platform: string };
 
-const finishedAt = (run: AgentLearnRunResponseDto) =>
-  new Date(
-    (run.finishedAt as unknown as string | null) ?? run.createdAt,
-  ).getTime();
+// The API sends ISO strings; the generated type is looser, so check it.
+const finishedAt = (run: AgentLearnRunResponseDto) => {
+  const raw: unknown = run.finishedAt ?? run.createdAt;
+  const time = typeof raw === "string" ? new Date(raw).getTime() : NaN;
+  return Number.isNaN(time) ? Date.now() : time;
+};
 
 /**
  * L2b: an agent still learning in the background (or a draft that just
@@ -37,9 +38,11 @@ const finishedAt = (run: AgentLearnRunResponseDto) =>
 export const LearnRunCards: FC = () => {
   const { runs } = useAgentLearnRuns();
   const reduceMotion = useReducedMotion();
+  // Polling stops once no run is open, so a tick hides a draft card when
+  // its hour is up.
+  const [now, setNow] = useState(() => Date.now());
   const shown = useMemo(() => {
     const opened = openedLearnRuns();
-    const now = Date.now();
     return runs.filter(
       (r) =>
         isLearnRunOpen(r) ||
@@ -47,7 +50,20 @@ export const LearnRunCards: FC = () => {
           !opened.includes(r.id) &&
           now - finishedAt(r) < DONE_SHOWN_MS),
     );
-  }, [runs]);
+  }, [runs, now]);
+  const nextExpiry = Math.min(
+    ...shown
+      .filter((r) => r.status === "DONE")
+      .map((r) => finishedAt(r) + DONE_SHOWN_MS),
+  );
+  useEffect(() => {
+    if (!Number.isFinite(nextExpiry)) return;
+    const id = setTimeout(
+      () => setNow(Date.now()),
+      Math.max(0, nextExpiry - Date.now()) + 50,
+    );
+    return () => clearTimeout(id);
+  }, [nextExpiry]);
 
   if (!shown.length) return null;
   return (
@@ -113,15 +129,19 @@ const LearnRunCard: FC<{ run: AgentLearnRunResponseDto }> = ({ run }) => {
                 step: t(`agentBuilder.learn.steps.${LEARN_ROWS[row]}`),
               })}
             </Text>
-            <Meter
-              value={row + 1}
-              max={LEARN_ROWS.length}
+            <div
+              role="progressbar"
               aria-label={t("agentBuilder.learn.cardLearning")}
+              aria-valuemin={0}
+              aria-valuemax={LEARN_ROWS.length}
+              aria-valuenow={row + 1}
+              className="bg-ui-border-base h-1.5 overflow-hidden rounded-full"
             >
-              <Meter.Track className="h-1.5">
-                <Meter.Indicator className="transition-[width] duration-500 ease-out" />
-              </Meter.Track>
-            </Meter>
+              <span
+                className="bg-ui-fg-interactive block h-full rounded-full transition-[width] duration-500 ease-out"
+                style={{ width: `${((row + 1) / LEARN_ROWS.length) * 100}%` }}
+              />
+            </div>
           </div>
         )}
         {sources.length > 0 && (

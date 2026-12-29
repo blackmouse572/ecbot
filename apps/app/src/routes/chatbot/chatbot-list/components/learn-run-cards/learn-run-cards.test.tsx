@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import "@/i18n";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -76,6 +76,36 @@ describe("LearnRunCards", () => {
     markLearnRunOpened("r1");
     const { container } = renderCards();
     expect(container).toBeEmptyDOMElement();
+  });
+
+  it("hides a finished draft when its hour is up, without a refetch", () => {
+    vi.useFakeTimers();
+    try {
+      const finished = new Date(Date.now() - 59 * 60 * 1000).toISOString();
+      data.runs = [
+        run({ status: "DONE", step: "write", finishedAt: finished }),
+      ];
+      renderCards();
+      expect(
+        screen.getByRole("link", { name: "View draft" }),
+      ).toBeInTheDocument();
+
+      act(() => {
+        vi.advanceTimersByTime(61 * 1000);
+      });
+      expect(screen.queryByRole("link", { name: "View draft" })).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("shows step progress as a progress bar", () => {
+    data.runs = [run()];
+    renderCards();
+    expect(screen.getByRole("progressbar")).toHaveAttribute(
+      "aria-valuenow",
+      "3",
+    );
   });
 
   it("hides failed and cancelled runs", () => {
