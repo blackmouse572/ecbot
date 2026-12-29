@@ -40,8 +40,8 @@ type Props = {
  * One channel on the Kênh list (Doop 05a): its platform, state and the agent
  * answering on it. A failing channel says since when and offers its fix with
  * an orange dither; a channel nobody answers on offers Chọn agent with a blue
- * one. The name opens the channel page; the switch (agent replies on or
- * off), the buttons and the menu work in place.
+ * one. The name opens the channel page; the buttons, the Agent trả lời
+ * switch and the menu work in place.
  */
 export const AccountCard: FC<Props> = ({
   item,
@@ -113,16 +113,7 @@ export const AccountCard: FC<Props> = ({
             {channelOf(item.type).label}
           </Text>
         </Link>
-        {/* The switch sits before ⋯, which stays last. */}
-        <div className="relative z-10 -mt-0.5 flex items-center gap-x-2">
-          {item.status === "ACTIVE" && (
-            <AccountRepliesSwitch
-              size="small"
-              accountId={item.id}
-              repliesPaused={item.repliesPaused}
-              aria-label={t("accounts.list.card.replies", { name: item.name })}
-            />
-          )}
+        <div className="relative z-10 -mt-0.5">
           <AccountActions item={item} />
         </div>
       </div>
@@ -174,8 +165,18 @@ export const AccountCard: FC<Props> = ({
           </Button>
         )}
       </div>
-      <footer className="border-ui-border-base flex min-h-12 items-center border-t px-4 py-2">
+      {/* Like the agent cards, the labelled on/off switch sits in the
+          footer, here beside the agent it turns on or off. */}
+      <footer className="border-ui-border-base flex min-h-12 items-center justify-between gap-x-3 border-t px-4 py-2">
         <AccountCardAgent accountId={item.id} chatbot={item.chatbot} />
+        {item.status === "ACTIVE" && item.chatbot && (
+          <div className="relative z-10 shrink-0">
+            <AccountRepliesSwitch
+              accountId={item.id}
+              repliesPaused={item.repliesPaused}
+            />
+          </div>
+        )}
       </footer>
     </article>
   );

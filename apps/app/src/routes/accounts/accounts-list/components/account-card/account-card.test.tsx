@@ -187,28 +187,31 @@ describe("AccountCard", () => {
     expect(onSelectedChange).toHaveBeenCalledWith(true);
   });
 
-  it("turns the agent off on the channel from the card's switch", () => {
+  it("turns the agent off on the channel from the labelled switch in the footer", () => {
     setPaused.mutate.mockClear();
     renderCard();
 
-    const toggle = screen.getByRole("switch", {
-      name: "Agent replies on Lumi Coffee OA",
-    });
+    const toggle = screen.getByRole("switch", { name: "Agent replies" });
     expect(toggle).toBeChecked();
+    expect(toggle.closest("footer")).not.toBeNull();
     expect(toggle.closest(".z-10")).not.toBeNull();
 
     fireEvent.click(toggle);
     expect(setPaused.mutate).toHaveBeenCalledWith(true, expect.anything());
   });
 
-  it("shows the switch off on a paused channel, and none on a disconnected one", () => {
+  it("shows the switch off on a paused channel, and none on a disconnected or agentless one", () => {
     const { unmount } = renderCard({ item: item({ repliesPaused: true }) });
     expect(
-      screen.getByRole("switch", { name: "Agent replies on Lumi Coffee OA" }),
+      screen.getByRole("switch", { name: "Agent replies" }),
     ).not.toBeChecked();
     unmount();
 
-    renderCard({ item: item({ status: "INACTIVE" }) });
+    const second = renderCard({ item: item({ status: "INACTIVE" }) });
+    expect(screen.queryByRole("switch")).toBeNull();
+    second.unmount();
+
+    renderCard({ item: item({ chatbot: null }) });
     expect(screen.queryByRole("switch")).toBeNull();
   });
 });

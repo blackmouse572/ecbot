@@ -1017,8 +1017,7 @@
         "since": "từ {{time}}",
         "failingWhy": "Khách chưa nhận được câu trả lời.",
         "noAgent": "Chưa có agent trả lời khách.",
-        "select": "Chọn {{name}}",
-        "replies": "Agent trả lời trên {{name}}"
+        "select": "Chọn {{name}}"
       }
     },
     "unlink": {

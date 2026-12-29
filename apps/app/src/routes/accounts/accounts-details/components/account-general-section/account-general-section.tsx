@@ -8,7 +8,7 @@ import { AccountRepliesSwitch } from "@/routes/accounts/components/account-repli
 import { AccountActions } from "@/routes/accounts/accounts-list/components/account-list-table";
 import { AccountStatusCell } from "@/routes/accounts/accounts-list/components/account-list-table/account-status-cell";
 import { ROUTES } from "@/routes/constants";
-import { Button, Container, Heading, Label, Text } from "@medusajs/ui";
+import { Button, Container, Heading, Text } from "@medusajs/ui";
 import type { AccountGetDetailResponseDto } from "@repo/client";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
@@ -29,7 +29,6 @@ export const AccountGeneralSection = ({ item }: AccountGeneralSectionProps) => {
   const { t } = useTranslation();
   const { formatDate } = useDate();
   const isPhone = useMediaQuery(PHONE_QUERY);
-  const switchId = `account-replies-${item.id}`;
   const conversationsTo = `/${workspaceSlug}/${ROUTES.Conversations}?conv_account=${item.id}`;
 
   const connectedAt = item.createdAt ? new Date(item.createdAt) : null;
@@ -55,16 +54,10 @@ export const AccountGeneralSection = ({ item }: AccountGeneralSectionProps) => {
   );
 
   const toggle = item.status === "ACTIVE" && (
-    <div className="flex items-center gap-x-2">
-      <AccountRepliesSwitch
-        id={switchId}
-        accountId={item.id}
-        repliesPaused={item.repliesPaused}
-      />
-      <Label htmlFor={switchId} size="small">
-        {t("accounts.details.repliesToggle")}
-      </Label>
-    </div>
+    <AccountRepliesSwitch
+      accountId={item.id}
+      repliesPaused={item.repliesPaused}
+    />
   );
 
   return (
