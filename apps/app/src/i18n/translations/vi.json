@@ -5380,13 +5380,15 @@
       "description": "Viết một lần, Ecbot đăng lên các Trang và tài khoản bạn chọn. Mỗi kênh có thể có bản riêng.",
       "text": "Nội dung",
       "textPlaceholder": "Hộp quà Tết 3 món, đặt trước giảm 15%...",
-      "textHint": "Các kênh đăng chữ thường, không có chữ đậm hay nghiêng.",
       "images": {
         "label": "Ảnh",
         "add": "Thêm ảnh",
         "remove": "Bỏ ảnh {{index}}",
+        "drop": "Thả ảnh vào đây",
+        "hint": "Kéo, dán hoặc chọn",
         "skipped": "Mỗi bài có tối đa {{max}} ảnh, Ecbot bỏ qua phần còn lại.",
-        "failed": "Chưa tải được {{name}}, bạn thử ảnh khác nhé."
+        "failed": "Chưa tải được {{name}}, bạn thử ảnh khác nhé.",
+        "cover": "Ảnh bìa"
       },
       "accounts": "Đăng lên",
       "noAccounts": "Chưa có Trang Facebook, Instagram, Threads hay Telegram nào. Kết nối trong Kênh trước nhé.",
@@ -5403,12 +5405,19 @@
         "title": "Xem trước",
         "empty": "Chọn tài khoản để xem bài hiện ra trên từng kênh.",
         "own": "Bản riêng cho {{channel}}",
-        "shared": "Dùng nội dung chung",
         "edit": "Sửa bản này",
         "editLabel": "Bản cho {{channel}}",
         "useShared": "Dùng nội dung chung",
         "done": "Xong",
-        "noText": "Nội dung bài hiện ở đây."
+        "noText": "Nội dung bài hiện ở đây.",
+        "justNow": "Vừa xong",
+        "like": "Thích",
+        "comment": "Bình luận",
+        "share": "Chia sẻ",
+        "facebookMore": "Xem thêm",
+        "instagramMore": "thêm",
+        "ownCount": "Bản riêng cho {{channel}} · {{count}}/{{max}} ký tự",
+        "sharedCount": "Dùng nội dung chung · {{count}}/{{max}} ký tự"
       },
       "problems": {
         "image": "{{channel}} cần ít nhất một ảnh.",
@@ -5417,7 +5426,9 @@
       "ai": {
         "writeAll": "AI viết bản cho từng kênh",
         "done": "Đã viết bản cho từng kênh, bạn xem ở phần Xem trước.",
-        "failed": "Chưa viết được lúc này, bạn thử lại nhé."
+        "failed": "Chưa viết được lúc này, bạn thử lại nhé.",
+        "writing_other": "AI đang viết {{count}} bản...",
+        "writingFor": "Đang viết bản cho {{channel}}"
       },
       "errors": {
         "text": "Bạn viết nội dung bài nhé.",
@@ -5435,6 +5446,16 @@
         "scheduled": "Đã lên lịch bài.",
         "now": "Đang đăng bài.",
         "failed": "Chưa lưu được bài, bạn thử lại nhé."
+      },
+      "picked": "Đã chọn {{count}} / {{total}}",
+      "left": "{{channel}} còn {{count}} ký tự",
+      "over": "{{channel}} quá {{count}} ký tự",
+      "format": {
+        "bold": "Đậm",
+        "italic": "Nghiêng",
+        "strike": "Gạch ngang",
+        "bullet": "Danh sách",
+        "number": "Danh sách số"
       }
     },
     "suggestions": {

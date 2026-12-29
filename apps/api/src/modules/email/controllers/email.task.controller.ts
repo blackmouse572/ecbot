@@ -118,6 +118,12 @@ export class EmailTaskController {
                     dto.data as any
                 );
                 break;
+            case ENUM_SEND_EMAIL_PROCESS.MARKETING_POST_FAILED:
+                await this.emailService.sendMarketingPostFailed(
+                    dto.send,
+                    dto.data as any
+                );
+                break;
         }
 
         return {};

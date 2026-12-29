@@ -222,6 +222,37 @@ describe('MarketingPostInstagramPublisher, one picture', () => {
     });
 });
 
+describe('MarketingPostInstagramPublisher, error on publish', () => {
+    it('counts the post as sent when the container already shows PUBLISHED', async () => {
+        const h = {
+            axiosRef: {
+                post: jest.fn(async (url: string) => {
+                    if (url.endsWith('/media_publish')) {
+                        throw graphError(
+                            500,
+                            2,
+                            'Service temporarily unavailable'
+                        );
+                    }
+                    return { data: { id: 'c1' } };
+                }),
+                get: jest.fn(),
+            },
+        };
+        h.axiosRef.get
+            .mockResolvedValueOnce({ data: { status_code: 'FINISHED' } })
+            .mockResolvedValue({ data: { status_code: 'PUBLISHED' } });
+        const pub = new MarketingPostInstagramPublisher(
+            h as any,
+            accountService as any
+        );
+        noSleep(pub);
+        await expect(
+            pub.publish(ig, { text: 'Sale', imageUrls: ['https://x/1.jpg'] })
+        ).resolves.toEqual({ remoteId: 'c1', permalink: undefined });
+    });
+});
+
 const threads = {
     ...page,
     externalId: 'TH1',
@@ -229,11 +260,15 @@ const threads = {
 };
 
 describe('MarketingPostThreadsPublisher', () => {
-    it('posts text without waiting, then publishes the container', async () => {
+    it('posts text once Threads says the container is ready', async () => {
+        let polls = 0;
         const h = http(
             url =>
                 url.endsWith('/threads_publish') ? { id: 'T9' } : { id: 'c1' },
-            () => ({ permalink: 'https://threads.net/@lumi/post/x' })
+            (url, opts) =>
+                opts.params.fields === 'status'
+                    ? { status: ++polls < 2 ? 'IN_PROGRESS' : 'FINISHED' }
+                    : { permalink: 'https://threads.net/@lumi/post/x' }
         );
         const pub = new MarketingPostThreadsPublisher(
             h as any,
@@ -249,8 +284,49 @@ describe('MarketingPostThreadsPublisher', () => {
         expect(h.axiosRef.post.mock.calls[1][0]).toMatch(
             /\/TH1\/threads_publish$/
         );
-        expect(sleep).not.toHaveBeenCalled();
-        expect(out.remoteId).toBe('T9');
+        expect(sleep).toHaveBeenCalledTimes(1);
+        expect(out).toEqual({
+            remoteId: 'T9',
+            permalink: 'https://threads.net/@lumi/post/x',
+        });
+    });
+
+    function failingPublish(afterError: string) {
+        const h = {
+            axiosRef: {
+                post: jest.fn(async (url: string) => {
+                    if (url.endsWith('/threads_publish')) {
+                        throw graphError(400, 24, 'Media Not Found');
+                    }
+                    return { data: { id: 'c1' } };
+                }),
+                get: jest.fn(async () => ({ data: { status: 'FINISHED' } })),
+            },
+        };
+        // Ready before publishing; after the error, what Threads says now.
+        h.axiosRef.get
+            .mockResolvedValueOnce({ data: { status: 'FINISHED' } })
+            .mockResolvedValue({ data: { status: afterError } });
+        const pub = new MarketingPostThreadsPublisher(
+            h as any,
+            accountService as any
+        );
+        noSleep(pub);
+        return pub;
+    }
+
+    it('counts the post as sent when Threads errors but the post went live', async () => {
+        const pub = failingPublish('PUBLISHED');
+        await expect(
+            pub.publish(threads, { text: 'Hi', imageUrls: [] })
+        ).resolves.toEqual({ remoteId: 'c1', permalink: undefined });
+    });
+
+    it('still fails when the post did not go live', async () => {
+        const pub = failingPublish('FINISHED');
+        await expect(
+            pub.publish(threads, { text: 'Hi', imageUrls: [] })
+        ).rejects.toThrow('Threads: Media Not Found');
     });
 });
 

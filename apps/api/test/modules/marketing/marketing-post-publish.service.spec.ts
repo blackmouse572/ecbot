@@ -59,15 +59,18 @@ function makeService(post: any, claimed = true) {
             throw new Error('Threads: token expired');
         }),
     };
+    const notice = { failed: jest.fn(async () => undefined) };
     jest.useFakeTimers().setSystemTime(NOW);
     return {
-        service: new MarketingPostPublishService(posts as any, [
-            facebook,
-            threads,
-        ]),
+        service: new MarketingPostPublishService(
+            posts as any,
+            [facebook, threads],
+            notice as any
+        ),
         posts,
         facebook,
         threads,
+        notice,
     };
 }
 
@@ -94,6 +97,19 @@ describe('MarketingPostPublishService.publish', () => {
         });
         expect(post).toMatchObject({ status: S.PUBLISHED, publishedAt: NOW });
         expect(posts.save).toHaveBeenCalledWith(post);
+    });
+
+    it('tells the team when a post fails, and stays quiet when it goes out', async () => {
+        const fb = target(account('a-fb', ENUM_ACCOUNT_TYPE.FACEBOOK_PAGE));
+        const ok = makeService(makePost([fb]));
+        await ok.service.publish('p1');
+        expect(ok.notice.failed).not.toHaveBeenCalled();
+
+        const th = target(account('a-th', ENUM_ACCOUNT_TYPE.THREADS_ACCOUNT));
+        const post = makePost([th]);
+        const bad = makeService(post);
+        await bad.service.publish('p1');
+        expect(bad.notice.failed).toHaveBeenCalledWith(post);
     });
 
     it('one account failing marks the post failed and keeps the reason', async () => {

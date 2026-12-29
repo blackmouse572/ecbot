@@ -9,13 +9,18 @@ import {
     IMarketingPostPublisher,
 } from '../interfaces/marketing-post.interface';
 import { metaPublishError } from '../utils/marketing-post-publish-error.util';
-import { sleepMs, waitForMediaReady } from './marketing-post-meta-media.util';
+import {
+    publishOrConfirm,
+    sleepMs,
+    waitForMediaReady,
+} from './marketing-post-meta-media.util';
 
 const GRAPH_URL = 'https://graph.threads.net/v1.0';
 
 /**
  * Posts on Threads (threads_content_publish is already asked at Connect).
  * Text, one picture, or a carousel: container, wait until ready, publish.
+ * A publish error is checked against the container before it counts.
  */
 @Injectable()
 export class MarketingPostThreadsPublisher implements IMarketingPostPublisher {
@@ -59,24 +64,29 @@ export class MarketingPostThreadsPublisher implements IMarketingPostPublisher {
                     text,
                 });
             }
-            if (imageUrls.length) {
-                await waitForMediaReady(
-                    async () =>
-                        (
-                            await this.get<{ status?: string }>(
-                                account,
-                                containerId,
-                                'status'
-                            )
-                        ).status,
-                    ms => this.sleep(ms)
-                );
-            }
-            const published = await this.post<{ id: string }>(
-                account,
-                `${account.externalId}/threads_publish`,
-                { creation_id: containerId }
+            // Text too: publishing a container Threads has not finished can
+            // fail even though the post goes live a moment later.
+            const status = async () =>
+                (
+                    await this.get<{ status?: string }>(
+                        account,
+                        containerId,
+                        'status'
+                    )
+                ).status;
+            await waitForMediaReady(status, ms => this.sleep(ms));
+            const published = await publishOrConfirm(
+                () =>
+                    this.post<{ id: string }>(
+                        account,
+                        `${account.externalId}/threads_publish`,
+                        { creation_id: containerId }
+                    ),
+                containerId,
+                status,
+                ms => this.sleep(ms)
             );
+            if (published.confirmed) return { remoteId: published.id };
             const media = await this.get<{ permalink?: string }>(
                 account,
                 published.id,

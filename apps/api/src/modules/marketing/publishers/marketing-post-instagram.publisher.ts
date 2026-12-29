@@ -9,7 +9,11 @@ import {
     IMarketingPostPublisher,
 } from '../interfaces/marketing-post.interface';
 import { metaPublishError } from '../utils/marketing-post-publish-error.util';
-import { sleepMs, waitForMediaReady } from './marketing-post-meta-media.util';
+import {
+    publishOrConfirm,
+    sleepMs,
+    waitForMediaReady,
+} from './marketing-post-meta-media.util';
 
 const GRAPH_URL = 'https://graph.instagram.com/v23.0';
 
@@ -54,22 +58,29 @@ export class MarketingPostInstagramPublisher implements IMarketingPostPublisher 
                     caption: text,
                 });
             }
-            await waitForMediaReady(
-                async () =>
-                    (
-                        await this.get<{ status_code?: string }>(
-                            account,
-                            containerId,
-                            'status_code'
-                        )
-                    ).status_code,
+            const status = async () =>
+                (
+                    await this.get<{ status_code?: string }>(
+                        account,
+                        containerId,
+                        'status_code'
+                    )
+                ).status_code;
+            await waitForMediaReady(status, ms => this.sleep(ms));
+            const published = await publishOrConfirm(
+                () =>
+                    this.post<{ id: string }>(
+                        account,
+                        `${user}/media_publish`,
+                        {
+                            creation_id: containerId,
+                        }
+                    ),
+                containerId,
+                status,
                 ms => this.sleep(ms)
             );
-            const published = await this.post<{ id: string }>(
-                account,
-                `${user}/media_publish`,
-                { creation_id: containerId }
-            );
+            if (published.confirmed) return { remoteId: published.id };
             const media = await this.get<{ permalink?: string }>(
                 account,
                 published.id,

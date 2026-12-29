@@ -94,6 +94,35 @@ vi.mock("@/components/common/plain-text-editor", () => ({
   ),
 }));
 
+vi.mock("../components/post-compose/post-editor", () => ({
+  PostEditor: ({
+    value,
+    onChange,
+    label,
+    status,
+    actions,
+    children,
+  }: {
+    value: string;
+    onChange: (value: string) => void;
+    label: string;
+    status?: ReactNode;
+    actions?: ReactNode;
+    children?: ReactNode;
+  }) => (
+    <>
+      <textarea
+        aria-label={label}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+      />
+      {children}
+      {status}
+      {actions}
+    </>
+  ),
+}));
+
 vi.mock("@medusajs/ui", async (original) => ({
   ...(await original<typeof import("@medusajs/ui")>()),
   DatePicker: ({

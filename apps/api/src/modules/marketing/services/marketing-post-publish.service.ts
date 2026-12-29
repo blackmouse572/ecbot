@@ -19,6 +19,7 @@ import { MarketingPostEntity } from '../repository/entities/marketing-post.entit
 import { MarketingPostTargetEntity } from '../repository/entities/marketing-post-target.entity';
 import { MarketingPostRepository } from '../repository/repositories/marketing-post.repository';
 import { MarketingPostPublishError } from '../utils/marketing-post-publish-error.util';
+import { MarketingPostNoticeService } from './marketing-post-notice.service';
 
 const ERROR_MAX_LENGTH = 500;
 
@@ -30,7 +31,8 @@ export class MarketingPostPublishService {
     constructor(
         private readonly postRepository: MarketingPostRepository,
         @Inject(MARKETING_POST_PUBLISHERS)
-        private readonly publishers: IMarketingPostPublisher[]
+        private readonly publishers: IMarketingPostPublisher[],
+        private readonly noticeService: MarketingPostNoticeService
     ) {}
 
     async publish(postId: string): Promise<void> {
@@ -49,7 +51,13 @@ export class MarketingPostPublishService {
         }
         const post = await this.postRepository.findOne(
             { id: postId },
-            { populate: ['targets', 'targets.account'] }
+            {
+                populate: [
+                    'targets',
+                    'targets.account',
+                    'targets.account.chatbot',
+                ],
+            }
         );
         if (!post) return;
 
@@ -79,6 +87,7 @@ export class MarketingPostPublishService {
             publishedAt: now,
         });
         await this.postRepository.save(post);
+        if (failed) await this.noticeService.failed(post);
     }
 
     private async publishTarget(

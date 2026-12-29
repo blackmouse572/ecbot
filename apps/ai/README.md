@@ -6,7 +6,7 @@
 
 Run from the repo root unless a step says otherwise.
 
-1. **Env.** `pnpm setup:local` creates `apps/ai/.env` from `.env.example` and fills the generated values. You only add `OPENROUTER_API_KEY` yourself. `POSTGRES_URL` already points at the Postgres from step 2. The `RAG_*` variables have working defaults, and `RAG_POSTGRES_URL` falls back to `POSTGRES_URL` when empty. `FIRECRAWL_API_KEY` is only needed to ingest a URL.
+1. **Env.** `pnpm setup:local` creates `apps/ai/.env` from `.env.example` and fills the generated values. Add `OPENROUTER_API_KEY` yourself, or skip it and add an AI provider in the app. `POSTGRES_URL` already points at the Postgres from step 2. The `RAG_*` variables have working defaults, and `RAG_POSTGRES_URL` falls back to `POSTGRES_URL` when empty. `FIRECRAWL_API_KEY` is only needed to ingest a URL.
 2. **Database.** `docker compose up -d` starts Postgres with pgvector. A hosted database needs `CREATE EXTENSION vector` first. Then apply the schema with `pnpm --filter api migration:up`.
 3. **Run.** `pnpm --filter ai dev`, then `curl localhost:8000/health`. For step 5 also start the API and the app in a second terminal with `pnpm dev:app` (API on :8080, app on :5173). The root README quick start covers the shared setup.
 4. **Test.** From `apps/ai/`, `uv run pytest -m "not integration"`. Integration tests need a live Postgres with the `vector` extension.

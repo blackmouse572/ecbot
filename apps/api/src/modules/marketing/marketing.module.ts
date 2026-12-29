@@ -46,6 +46,8 @@ import { MarketingAudienceService } from './services/marketing-audience.service'
 import { MarketingOverviewService } from './services/marketing-overview.service';
 import { MarketingProfileDraftService } from './services/marketing-profile-draft.service';
 import { NotificationModule } from '@app/modules/notification/notification.module';
+import { WorkspaceRepositoryModule } from '@app/modules/workspace/repository/workspace.repository.module';
+import { MarketingPostNoticeService } from './services/marketing-post-notice.service';
 import { MarketingSavedAudienceService } from './services/marketing-saved-audience.service';
 import { MarketingDraftService } from './services/marketing-draft.service';
 import { MarketingSendService } from './services/marketing-send.service';
@@ -81,6 +83,7 @@ import { MarketingJourneyService } from './services/marketing-journey.service';
         AwsModule,
         HttpModule.register({ timeout: 1000 * 30 }),
         NotificationModule,
+        WorkspaceRepositoryModule,
     ],
     providers: [
         MarketingOverviewRepository,
@@ -110,6 +113,7 @@ import { MarketingJourneyService } from './services/marketing-journey.service';
         MarketingPostTargetRepository,
         MarketingPostService,
         MarketingPostPublishService,
+        MarketingPostNoticeService,
         MarketingPostVariantService,
         MarketingPostImageService,
         MarketingPostFacebookPublisher,

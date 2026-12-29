@@ -22,7 +22,7 @@ Mỗi ứng dụng trong repo đọc cấu hình từ tệp `.env` riêng: `apps
 | `--origin <url>`      | Thêm một origin khác mà API chấp nhận, ví dụ một frontend thứ hai. Dùng được nhiều lần. |
 | `--client-env <path>` | Ghi cặp khóa API mặc định vào tệp `.env` của một frontend khác.                         |
 
-Được điền sẵn: khóa ký JWT (ghi vào `apps/api/keys`) và mã khóa, các CORS origin, cặp khóa API dùng chung giữa API và ứng dụng web, cặp khóa giữa API và dịch vụ AI, các bí mật nội bộ, `SECRET_KEY`, cùng mật khẩu Postgres và khóa kho lưu tệp trong `.env` ở thư mục gốc. Khóa duy nhất lệnh hỏi mỗi lần chạy là `OPENROUTER_API_KEY`: bấm Enter để bỏ qua nếu bạn sẽ thêm nhà cung cấp AI khác trong ứng dụng. Nếu bỏ qua, `--check` vẫn báo thiếu khóa này và thoát với lỗi.
+Được điền sẵn: khóa ký JWT (ghi vào `apps/api/keys`) và mã khóa, các CORS origin, cặp khóa API dùng chung giữa API và ứng dụng web, cặp khóa giữa API và dịch vụ AI, các bí mật nội bộ, `SECRET_KEY`, cùng mật khẩu Postgres và khóa kho lưu tệp trong `.env` ở thư mục gốc. Lệnh hỏi `OPENROUTER_API_KEY` cùng các khóa không bắt buộc khác: bỏ qua nếu bạn sẽ thêm nhà cung cấp AI trong ứng dụng.
 
 ## Thư mục gốc (.env)
 
