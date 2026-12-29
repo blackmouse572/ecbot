@@ -4,6 +4,12 @@ import { IconMessageCircle, IconWorld } from "@tabler/icons-react";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 
+// Semantic tag colours: purple for the page profile, blue for messages.
+const TONE: Record<LearnSource["source"], string> = {
+  page: "bg-ui-tag-purple-bg border-ui-tag-purple-border text-ui-tag-purple-text",
+  chat: "bg-ui-tag-blue-bg border-ui-tag-blue-border text-ui-tag-blue-text",
+};
+
 /** "Từ trang" / "Từ tin nhắn" under a learned answer; tap shows the shop's own line. */
 export const LearnSourceTag: FC<{ source: LearnSource }> = ({ source }) => {
   const { t } = useTranslation();
@@ -14,9 +20,10 @@ export const LearnSourceTag: FC<{ source: LearnSource }> = ({ source }) => {
         <button
           type="button"
           className={clx(
-            "bg-ui-bg-subtle text-ui-fg-subtle shadow-borders-base txt-compact-xsmall-plus",
-            "inline-flex items-center gap-1 rounded-full px-2 py-0.5",
-            "hover:bg-ui-bg-subtle-hover hover:text-ui-fg-base transition-colors duration-150 ease-out",
+            "txt-compact-xsmall-plus inline-flex items-center gap-1 rounded-full border px-2 py-0.5",
+            "transition-[filter,transform] duration-150 ease-out hover:brightness-95 active:scale-[0.97]",
+            "motion-reduce:transition-[filter] motion-reduce:active:scale-100",
+            TONE[source.source],
           )}
         >
           <Icon size={12} />
@@ -40,7 +47,12 @@ export const LearnSourceTag: FC<{ source: LearnSource }> = ({ source }) => {
         </Text>
         <Text
           size="small"
-          className="border-ui-border-strong border-l-2 pl-2.5 italic"
+          className={clx(
+            "border-l-2 pl-2.5 italic",
+            source.source === "page"
+              ? "border-ui-tag-purple-icon"
+              : "border-ui-tag-blue-icon",
+          )}
         >
           “{source.quote}”
         </Text>

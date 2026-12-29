@@ -62,7 +62,7 @@ export const LearnProgress: FC<Props> = ({
           {channels.length > 0 && (
             <PlatformIconStack types={channels.map((c) => c.type)} />
           )}
-          <Heading level="h1" className="text-center">
+          <Heading level="h1" className="animate-text-rise text-center">
             {t("agentBuilder.learn.learningTitle", { name })}
           </Heading>
 
@@ -129,7 +129,7 @@ export const LearnProgress: FC<Props> = ({
           </ol>
 
           {failed ? (
-            <div className="flex w-full flex-col gap-3">
+            <div className="animate-reveal flex w-full flex-col gap-3">
               <Alert variant="error">
                 {t(`agentBuilder.learn.failed.${run?.error ?? "AI_FAILED"}`)}
               </Alert>

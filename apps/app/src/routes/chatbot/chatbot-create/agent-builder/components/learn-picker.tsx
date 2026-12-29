@@ -53,8 +53,10 @@ export const LearnPicker: FC<Props> = ({
       <div className="flex min-h-full flex-col items-center justify-center p-4 md:p-8">
         <div className="flex w-full max-w-[600px] flex-col gap-6">
           <div className="flex flex-col items-center gap-2 text-center">
-            <Heading level="h1">{t("agentBuilder.learn.pickTitle")}</Heading>
-            <Text className="text-ui-fg-subtle">
+            <Heading level="h1" className="animate-text-rise">
+              {t("agentBuilder.learn.pickTitle")}
+            </Heading>
+            <Text className="text-ui-fg-subtle animate-text-rise-late">
               {t("agentBuilder.learn.pickSubtitle")}
             </Text>
           </div>

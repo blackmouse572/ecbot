@@ -8,8 +8,10 @@ import {
   useCancelAgentLearn,
   useStartAgentLearn,
 } from "@/hooks/api";
+import { EASE_OUT } from "@/libs/motion";
 import { toast } from "@medusajs/ui";
-import { useEffect, useState, type FC } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useEffect, useState, type FC, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import type { AgentBuilderController } from "../use-agent-builder";
@@ -79,12 +81,16 @@ export const StartScreen: FC<{ builder: AgentBuilderController }> = ({
     );
   };
 
+  const reduceMotion = useReducedMotion();
+  let key: string;
+  let view: ReactNode;
   if (activeId && run?.status !== "CANCELLED" && run?.status !== "DONE") {
     const read = ((run?.sources ?? []) as RunSource[]).map((s) => ({
       name: s.name,
       type: s.platform as AccountType,
     }));
-    return (
+    key = "progress";
+    view = (
       <LearnProgress
         run={run}
         channels={
@@ -105,12 +111,11 @@ export const StartScreen: FC<{ builder: AgentBuilderController }> = ({
         }}
       />
     );
-  }
-
-  if (isLoading) return null;
-
-  if (describe || !learnable.length) {
-    return (
+  } else if (isLoading) {
+    return null;
+  } else if (describe || !learnable.length) {
+    key = "hero";
+    view = (
       <Hero
         loading={builder.starting}
         onDescribe={builder.startFromDescription}
@@ -118,15 +123,40 @@ export const StartScreen: FC<{ builder: AgentBuilderController }> = ({
         onLearn={learnable.length ? () => setDescribe(false) : undefined}
       />
     );
+  } else {
+    key = "pick";
+    view = (
+      <LearnPicker
+        accounts={learnable}
+        currentId={currentId}
+        starting={start.isPending}
+        onStart={learn}
+        onDescribe={() => setDescribe(true)}
+      />
+    );
   }
 
+  // Each step slides in from the right and the last one leaves to the left.
   return (
-    <LearnPicker
-      accounts={learnable}
-      currentId={currentId}
-      starting={start.isPending}
-      onStart={learn}
-      onDescribe={() => setDescribe(true)}
-    />
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={key}
+        className="h-full"
+        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 16 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={
+          reduceMotion
+            ? { opacity: 0, transition: { duration: 0.12, ease: EASE_OUT } }
+            : {
+                opacity: 0,
+                x: -16,
+                transition: { duration: 0.12, ease: EASE_OUT },
+              }
+        }
+        transition={{ duration: 0.22, ease: EASE_OUT }}
+      >
+        {view}
+      </motion.div>
+    </AnimatePresence>
   );
 };
