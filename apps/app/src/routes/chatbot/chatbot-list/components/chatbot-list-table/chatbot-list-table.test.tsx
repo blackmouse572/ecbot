@@ -37,6 +37,8 @@ vi.mock("@/hooks/api", () => ({
   useDeleteChatbot: () => ({ mutateAsync: vi.fn() }),
   useToggleChatbotActivate: () => ({ mutate: vi.fn(), isPending: false }),
   useAccounts: () => ({ accounts: [], count: 0, isLoading: false }),
+  useAgentLearnRuns: () => ({ runs: [], isLoading: false }),
+  isLearnRunOpen: () => false,
 }));
 
 vi.mock("@/modules/sound", () => ({ useUISound: () => vi.fn() }));

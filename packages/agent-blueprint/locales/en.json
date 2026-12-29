@@ -658,6 +658,16 @@
     "quoteFromChat": "You replied to a customer",
     "answer": "Learn from {{names}}",
     "runLoadFailed": "This learning run couldn't be opened. Pick channels to learn again.",
-    "stopFailed": "Learning couldn't be stopped. Please try again."
+    "stopFailed": "Learning couldn't be stopped. Please try again.",
+    "newAgent": "New agent",
+    "cardLearning": "Learning",
+    "cardDraft": "Draft",
+    "cardDone": "Done. Open the draft to check it and pick what's left.",
+    "cardStep": "Step {{n}} / {{total}}: {{step}}",
+    "cardElsewhere": "You can do other things",
+    "cardFinishedAt": "Done at {{time}}",
+    "viewProgress": "View progress",
+    "viewDraft": "View draft",
+    "needsYou": "Needs your pick"
   }
 }

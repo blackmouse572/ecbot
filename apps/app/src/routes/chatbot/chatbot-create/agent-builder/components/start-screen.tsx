@@ -21,6 +21,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { useSearchParams } from "react-router-dom";
 import type { AgentBuilderController } from "../use-agent-builder";
+import { markLearnRunOpened } from "../learn-steps";
 import { Hero } from "./hero";
 import { LearnPicker } from "./learn-picker";
 import { LearnProgress } from "./learn-progress";
@@ -88,6 +89,7 @@ export const StartScreen: FC<{ builder: AgentBuilderController }> = ({
       leaveRun();
     } else if (run?.status === "DONE") {
       // Opened once: a restart from the thread comes back to the picker.
+      markLearnRunOpened(run.id);
       leaveRun();
       startFromLearnRun(run);
     } else if (run?.status === "CANCELLED") {

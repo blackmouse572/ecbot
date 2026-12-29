@@ -1,7 +1,7 @@
 import { useTrackOnce } from "@/analytics/use-track-once";
 import { ENTER_LIFT_180 } from "@/libs/motion";
 import type { AgentProfile, Question } from "@repo/agent-blueprint";
-import { Button, clx, usePrompt } from "@medusajs/ui";
+import { Button, StatusBadge, clx, usePrompt } from "@medusajs/ui";
 import {
   Marker,
   MarkerContent,
@@ -223,8 +223,22 @@ export function BuilderThread(builder: AgentBuilderController) {
                           <MessageScrollerItem
                             messageId={question.id}
                             scrollAnchor
-                            className="flex flex-col gap-4"
+                            className={clx(
+                              "flex flex-col gap-4",
+                              // L4: what learning didn't find waits on the owner.
+                              state.source === "learn" &&
+                                !state.editing &&
+                                "border-ui-tag-orange-border bg-ui-tag-orange-bg/40 animate-reveal rounded-lg border-l-2 py-3 pr-3 pl-4",
+                            )}
                           >
+                            {state.source === "learn" && !state.editing && (
+                              <StatusBadge
+                                color="orange"
+                                className="self-start"
+                              >
+                                {t("agentBuilder.learn.needsYou")}
+                              </StatusBadge>
+                            )}
                             <QuestionTurn
                               key={`${question.id}:${state.editing ?? ""}`}
                               question={question}

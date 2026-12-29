@@ -658,6 +658,16 @@
     "quoteFromChat": "Bạn đã trả lời khách",
     "answer": "Học từ {{names}}",
     "runLoadFailed": "Không mở được lần học này. Bạn chọn kênh để học lại nhé.",
-    "stopFailed": "Chưa dừng học được. Bạn thử lại nhé."
+    "stopFailed": "Chưa dừng học được. Bạn thử lại nhé.",
+    "newAgent": "Agent mới",
+    "cardLearning": "Đang học",
+    "cardDraft": "Bản nháp",
+    "cardDone": "Học xong. Mở bản nháp để xem và chọn nốt các mục còn lại.",
+    "cardStep": "Bước {{n}} / {{total}}: {{step}}",
+    "cardElsewhere": "Bạn có thể làm việc khác",
+    "cardFinishedAt": "Xong lúc {{time}}",
+    "viewProgress": "Xem tiến độ",
+    "viewDraft": "Xem bản nháp",
+    "needsYou": "Cần bạn chọn"
   }
 }

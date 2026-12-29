@@ -404,6 +404,10 @@ describe("AgentBuilder", () => {
       expect(
         screen.getByRole("button", { name: "agentBuilder.learn.sourcePage" }),
       ).toBeInTheDocument();
+      // What it couldn't learn waits on the owner, marked orange.
+      expect(
+        screen.getByText("agentBuilder.learn.needsYou"),
+      ).toBeInTheDocument();
     });
 
     const running = {

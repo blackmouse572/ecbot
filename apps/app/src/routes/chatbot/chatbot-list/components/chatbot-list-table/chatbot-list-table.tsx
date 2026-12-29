@@ -28,6 +28,7 @@ import { Link, useLoaderData } from "react-router-dom";
 import { CHATBOT_CONSTANTS } from "../../../constants";
 import { chatbotLoader } from "../../loader";
 import { ChatbotCard } from "../chatbot-card";
+import { LearnRunCards } from "../learn-run-cards";
 import {
   useChatbotConversationCounts,
   useChatbotTableFilters,
@@ -132,6 +133,7 @@ export const ChatbotListTable = () => {
           />
         )}
       </Container>
+      <LearnRunCards />
       {isLoading ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 3 }, (_, i) => (
