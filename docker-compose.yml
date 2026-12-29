@@ -372,6 +372,7 @@ services:
       - -initial-queue=projects/eccho-dev/locations/asia-southeast1/queues/session
       - -initial-queue=projects/eccho-dev/locations/asia-southeast1/queues/inbound-event
       - -initial-queue=projects/eccho-dev/locations/asia-southeast1/queues/history-import
+      - -initial-queue=projects/eccho-dev/locations/asia-southeast1/queues/agent-learn
       - -initial-queue=projects/eccho-dev/locations/asia-southeast1/queues/conversation-memory
       - -initial-queue=projects/eccho-dev/locations/asia-southeast1/queues/reply-missed
       - -initial-queue=projects/eccho-dev/locations/asia-southeast1/queues/integration-event

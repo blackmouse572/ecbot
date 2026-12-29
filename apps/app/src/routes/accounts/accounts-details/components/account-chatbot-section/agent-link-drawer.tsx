@@ -1,8 +1,12 @@
 import { AgentLinkRow } from "@/components/account-connect/agent-link-row";
 import { AgentLinkRowSkeletons } from "@/components/account-connect/agent-link-row-skeletons";
 import { useInfiniteChatbotList } from "@/hooks/api/chatbot";
+import { useWorkspaceParams } from "@/hooks/use-workspace-params";
+import { ROUTES } from "@/routes/constants";
 import { MagnifyingGlass } from "@medusajs/icons";
 import { Button, Drawer, Input, Text } from "@medusajs/ui";
+import { NoRecords, NoResults } from "@repo/ui/common-components";
+import { IconRobot } from "@tabler/icons-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -17,6 +21,7 @@ const SEARCH_DEBOUNCE_MS = 250;
 /** Pick one of the workspace's agents to answer on this channel. */
 export const AgentLinkDrawer = ({ isOpen, onClose, accountId }: Props) => {
   const { t } = useTranslation();
+  const { workspaceSlug } = useWorkspaceParams();
   const [input, setInput] = useState("");
   const [search, setSearch] = useState("");
   const {
@@ -94,9 +99,21 @@ export const AgentLinkDrawer = ({ isOpen, onClose, accountId }: Props) => {
               </Button>
             </div>
           ) : available.length === 0 && !hasNextPage ? (
-            <Text size="small" className="text-ui-fg-muted text-center py-6">
-              {t("accounts.details.noChatbot.noneAvailable")}
-            </Text>
+            search ? (
+              <NoResults className="animate-reveal py-6" />
+            ) : (
+              <NoRecords
+                size="small"
+                className="animate-reveal"
+                icon={<IconRobot />}
+                title={t("accounts.details.noChatbot.noneAvailable")}
+                message={t("accounts.details.noChatbot.message")}
+                action={{
+                  to: `/${workspaceSlug}/${ROUTES.Chatbot}/create?accountId=${accountId}`,
+                  label: t("accounts.details.noChatbot.action"),
+                }}
+              />
+            )
           ) : (
             <div className="flex flex-col gap-2">
               {available.map((chatbot) => (

@@ -1,15 +1,14 @@
 import { channelOf } from "@/components/platform-icon/channel-catalog";
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
 import { PHONE_QUERY } from "@/components/table/data-table/constants";
-import { useUpdateRepliesPaused } from "@/hooks/api/accounts";
 import { useDate } from "@/hooks/use-date";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
-import { useUISound } from "@/modules/sound";
+import { AccountRepliesSwitch } from "@/routes/accounts/components/account-replies-switch";
 import { AccountActions } from "@/routes/accounts/accounts-list/components/account-list-table";
 import { AccountStatusCell } from "@/routes/accounts/accounts-list/components/account-list-table/account-status-cell";
 import { ROUTES } from "@/routes/constants";
-import { Button, Container, Heading, Label, Switch, Text } from "@medusajs/ui";
+import { Button, Container, Heading, Text } from "@medusajs/ui";
 import type { AccountGetDetailResponseDto } from "@repo/client";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
@@ -30,10 +29,6 @@ export const AccountGeneralSection = ({ item }: AccountGeneralSectionProps) => {
   const { t } = useTranslation();
   const { formatDate } = useDate();
   const isPhone = useMediaQuery(PHONE_QUERY);
-  const setPaused = useUpdateRepliesPaused(item.id);
-  const playSound = useUISound();
-  const isOn = !item.repliesPaused;
-  const switchId = `account-replies-${item.id}`;
   const conversationsTo = `/${workspaceSlug}/${ROUTES.Conversations}?conv_account=${item.id}`;
 
   const connectedAt = item.createdAt ? new Date(item.createdAt) : null;
@@ -59,21 +54,10 @@ export const AccountGeneralSection = ({ item }: AccountGeneralSectionProps) => {
   );
 
   const toggle = item.status === "ACTIVE" && (
-    <div className="flex items-center gap-x-2">
-      <Switch
-        id={switchId}
-        checked={isOn}
-        disabled={setPaused.isPending}
-        onCheckedChange={() =>
-          setPaused.mutate(isOn, {
-            onSuccess: () => !isOn && playSound("toggle-on"),
-          })
-        }
-      />
-      <Label htmlFor={switchId} size="small">
-        {t("accounts.details.repliesToggle")}
-      </Label>
-    </div>
+    <AccountRepliesSwitch
+      accountId={item.id}
+      repliesPaused={item.repliesPaused}
+    />
   );
 
   return (

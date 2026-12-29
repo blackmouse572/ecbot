@@ -172,6 +172,11 @@
     "menus": {
       "user": {
         "profileSettings": "Account settings",
+        "language": {
+          "label": "Language",
+          "search": "Search languages",
+          "empty": "No language found"
+        },
         "theme": {
           "label": "Theme",
           "dark": "Dark",
@@ -1001,6 +1006,8 @@
       "noRecordsMessage": "Connect a Facebook page, Zalo OA, or another channel so your agents can reply to customers there.",
       "action": {
         "viewProfile": "View Profile",
+        "activate": "Activate",
+        "deactivate": "Deactivate",
         "unlink": "Unlink Account"
       },
       "noRecordsTitle": "No channels connected yet",

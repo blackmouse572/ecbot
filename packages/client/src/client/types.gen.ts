@@ -1696,6 +1696,11 @@ export type HistoryImportTaskDto = {
     historyImportId: string;
 };
 
+export type AgentLearnTaskRequestDto = {
+    jobName: 'run';
+    learnRunId: string;
+};
+
 export type ConversationMemoryTaskDto = {
     jobName: 'summarize' | 'handoff_brief';
     conversationId: string;
@@ -4510,15 +4515,15 @@ export type SystemSettingUpdatedByResponseDto = {
 };
 
 export type SystemSettingResponseDto = {
-    key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
-    group: 'AI_MODEL' | 'AI_TIMEOUT';
-    type: 'MODEL' | 'SECONDS';
+    key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS' | 'ECCHO_COMMERCE_MCP_URL';
+    group: 'AI_MODEL' | 'AI_TIMEOUT' | 'TOOLS';
+    type: 'MODEL' | 'SECONDS' | 'URL';
     /**
      * MODEL only: which models fit; GET /:key/models lists them.
      */
     modelKind?: 'TEXT' | 'VISION' | 'DECISIONS';
     /**
-     * The saved value, or null when nothing is saved and the AI service uses its own env or default.
+     * The saved value, or null when nothing is saved and the service that reads it uses its own env or default.
      */
     value: string | number | null;
     source: 'DATABASE' | 'DEFAULT';
@@ -4552,7 +4557,7 @@ export type ChatbotModelResponseDto = {
 
 export type SystemSettingUpdateRequestDto = {
     /**
-     * A model id for MODEL settings, a number of seconds for SECONDS settings. Checked against the setting by the service.
+     * A model id for MODEL settings, a number of seconds for SECONDS settings, an https address for URL settings. Checked against the setting by the service.
      */
     value: string | number;
 };
@@ -4639,7 +4644,7 @@ export type AiProviderTestResponseDto = {
     /**
      * The jobs it would take on if saved now.
      */
-    jobs: Array<'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS'>;
+    jobs: Array<'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS' | 'ECCHO_COMMERCE_MCP_URL'>;
 };
 
 export type AiProviderCreateRequestDto = {
@@ -4671,7 +4676,7 @@ export type AiProviderSavedResponseDto = {
     /**
      * The jobs (model settings) this provider took on.
      */
-    jobs: Array<'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS'>;
+    jobs: Array<'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS' | 'ECCHO_COMMERCE_MCP_URL'>;
 };
 
 export type AiProviderUpdateRequestDto = {
@@ -6044,6 +6049,48 @@ export type AgentBuilderSuggestToolsRequestDto = {
      * The owner's description of the business, when they wrote one
      */
     description?: string;
+};
+
+export type AgentLearnRunResponseDto = {
+    id: string;
+    status: 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED' | 'CANCELLED';
+    /**
+     * The step working now, or the last one reached
+     */
+    step?: 'read' | 'choose' | 'extract' | 'check' | 'escalate' | 'write';
+    accountIds: Array<string>;
+    chatsPerChannel: number;
+    /**
+     * Each picked channel as read: name, platform, profile lines and chats kept, failed
+     */
+    sources?: Array<{
+        [key: string]: unknown;
+    }> | null;
+    /**
+     * Only when DONE: answers, facts (value, quote, source, accountId, escalated), greeting
+     */
+    draft?: {
+        [key: string]: unknown;
+    } | null;
+    error?: 'NOTHING_READ' | 'NO_TOKENS' | 'AI_FAILED';
+    startedAt?: {
+        [key: string]: unknown;
+    } | null;
+    finishedAt?: {
+        [key: string]: unknown;
+    } | null;
+    createdAt: string;
+};
+
+export type AgentLearnStartRequestDto = {
+    /**
+     * Channels (account ids) to learn the shop from. Empty means the channel the builder was opened from.
+     */
+    accountIds?: Array<string>;
+    /**
+     * The channel the builder was opened from (quick create), used when no channel is picked
+     */
+    fromAccountId?: string;
 };
 
 export type InvitationListResponseDto = {
@@ -15038,6 +15085,76 @@ export type HistoryImportTaskControllerHandleV1Responses = {
 };
 
 export type HistoryImportTaskControllerHandleV1Response = HistoryImportTaskControllerHandleV1Responses[keyof HistoryImportTaskControllerHandleV1Responses];
+
+export type AgentLearnTaskControllerHandleV1Data = {
+    body: AgentLearnTaskRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path?: never;
+    query?: never;
+    url: '/api/v1/system/tasks/agent-learn';
+};
+
+export type AgentLearnTaskControllerHandleV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AgentLearnTaskControllerHandleV1Error = AgentLearnTaskControllerHandleV1Errors[keyof AgentLearnTaskControllerHandleV1Errors];
+
+export type AgentLearnTaskControllerHandleV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AgentLearnTaskControllerHandleV1Response = AgentLearnTaskControllerHandleV1Responses[keyof AgentLearnTaskControllerHandleV1Responses];
 
 export type ConversationMemoryTaskControllerHandleV1Data = {
     body: ConversationMemoryTaskDto;
@@ -25617,7 +25734,7 @@ export type SystemSettingAdminControllerModelsV1Data = {
         'x-custom-lang'?: string;
     };
     path: {
-        key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
+        key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS' | 'ECCHO_COMMERCE_MCP_URL';
     };
     query?: never;
     url: '/api/v1/admin/system-settings/{key}/models';
@@ -25696,7 +25813,7 @@ export type SystemSettingAdminControllerResetV1Data = {
         'x-custom-lang'?: string;
     };
     path: {
-        key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
+        key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS' | 'ECCHO_COMMERCE_MCP_URL';
     };
     query?: never;
     url: '/api/v1/admin/system-settings/{key}';
@@ -25775,7 +25892,7 @@ export type SystemSettingAdminControllerUpdateV1Data = {
         'x-custom-lang'?: string;
     };
     path: {
-        key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
+        key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS' | 'ECCHO_COMMERCE_MCP_URL';
     };
     query?: never;
     url: '/api/v1/admin/system-settings/{key}';
@@ -26099,7 +26216,7 @@ export type AiProviderAdminControllerModelsV1Data = {
         'x-custom-lang'?: string;
     };
     path: {
-        key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS';
+        key: 'CHAT_MODEL' | 'CLASSIFIER_MODEL' | 'CLASSIFIER_FALLBACK_MODEL' | 'GUARDRAIL_MODEL' | 'DECISION_MODEL' | 'EXTRACT_MODEL' | 'WRITE_MODEL' | 'VISION_MODEL' | 'CHAT_MODEL_TIMEOUT_SECONDS' | 'CLASSIFIER_TIMEOUT_SECONDS' | 'ECCHO_COMMERCE_MCP_URL';
     };
     query?: never;
     url: '/api/v1/admin/ai-providers/models/{key}';
@@ -32300,6 +32417,337 @@ export type AgentBuilderWorkspaceControllerWarmV1Responses = {
 };
 
 export type AgentBuilderWorkspaceControllerWarmV1Response = AgentBuilderWorkspaceControllerWarmV1Responses[keyof AgentBuilderWorkspaceControllerWarmV1Responses];
+
+export type AgentLearnWorkspaceControllerListV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/agent-builder/learn';
+};
+
+export type AgentLearnWorkspaceControllerListV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AgentLearnWorkspaceControllerListV1Error = AgentLearnWorkspaceControllerListV1Errors[keyof AgentLearnWorkspaceControllerListV1Errors];
+
+export type AgentLearnWorkspaceControllerListV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AgentLearnRunResponseDto;
+    };
+};
+
+export type AgentLearnWorkspaceControllerListV1Response = AgentLearnWorkspaceControllerListV1Responses[keyof AgentLearnWorkspaceControllerListV1Responses];
+
+export type AgentLearnWorkspaceControllerStartV1Data = {
+    body: AgentLearnStartRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/agent-builder/learn';
+};
+
+export type AgentLearnWorkspaceControllerStartV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AgentLearnWorkspaceControllerStartV1Error = AgentLearnWorkspaceControllerStartV1Errors[keyof AgentLearnWorkspaceControllerStartV1Errors];
+
+export type AgentLearnWorkspaceControllerStartV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AgentLearnRunResponseDto;
+    };
+};
+
+export type AgentLearnWorkspaceControllerStartV1Response = AgentLearnWorkspaceControllerStartV1Responses[keyof AgentLearnWorkspaceControllerStartV1Responses];
+
+export type AgentLearnWorkspaceControllerGetV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The id of the learn run
+         */
+        learnRunId: string;
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/agent-builder/learn/{learnRunId}';
+};
+
+export type AgentLearnWorkspaceControllerGetV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AgentLearnWorkspaceControllerGetV1Error = AgentLearnWorkspaceControllerGetV1Errors[keyof AgentLearnWorkspaceControllerGetV1Errors];
+
+export type AgentLearnWorkspaceControllerGetV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AgentLearnRunResponseDto;
+    };
+};
+
+export type AgentLearnWorkspaceControllerGetV1Response = AgentLearnWorkspaceControllerGetV1Responses[keyof AgentLearnWorkspaceControllerGetV1Responses];
+
+export type AgentLearnWorkspaceControllerCancelV1Data = {
+    body?: never;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The id of the learn run
+         */
+        learnRunId: string;
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/agent-builder/learn/{learnRunId}/cancel';
+};
+
+export type AgentLearnWorkspaceControllerCancelV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AgentLearnWorkspaceControllerCancelV1Error = AgentLearnWorkspaceControllerCancelV1Errors[keyof AgentLearnWorkspaceControllerCancelV1Errors];
+
+export type AgentLearnWorkspaceControllerCancelV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AgentLearnRunResponseDto;
+    };
+};
+
+export type AgentLearnWorkspaceControllerCancelV1Response = AgentLearnWorkspaceControllerCancelV1Responses[keyof AgentLearnWorkspaceControllerCancelV1Responses];
 
 export type InvitationWorkspaceControllerGetInvitationsV1Data = {
     body?: never;

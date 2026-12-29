@@ -1,5 +1,5 @@
 import "@/i18n";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
@@ -35,6 +35,18 @@ vi.mock("@/hooks/api", () => ({
   }),
   useLogout: () => vi.fn(),
   useWorkspace: () => ({ workspace: current.workspace }),
+}));
+
+const language = vi.hoisted(() => ({
+  current: "en",
+  changeLanguage: vi.fn(),
+}));
+
+vi.mock("@/hooks/use-language-preferences", () => ({
+  useLanguagePreferences: () => ({
+    currentLanguage: language.current,
+    changeLanguage: language.changeLanguage,
+  }),
 }));
 
 vi.mock("../../../providers/theme-provider", () => ({
@@ -148,9 +160,61 @@ describe("UserMenu items", () => {
       screen.getByRole("menuitem", { name: "Account settings" }),
     ).toHaveAttribute("href", "/settings/profile");
     expect(screen.getByRole("menuitem", { name: "Theme" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitem", { name: "Language" }),
+    ).toBeInTheDocument();
     expect(screen.queryByRole("menuitem", { name: "What's New" })).toBeNull();
     expect(
       screen.queryByRole("menuitem", { name: "Workspace settings" }),
     ).toBeNull();
+  });
+});
+
+describe("UserMenu language", () => {
+  const openLanguage = async () => {
+    const user = userEvent.setup();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <UserMenu />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: /Ada/ }));
+    await user.click(screen.getByRole("menuitem", { name: "Language" }));
+    return user;
+  };
+
+  it("filters languages with the search box and switches", async () => {
+    const user = await openLanguage();
+
+    expect(
+      await screen.findByRole("menuitemradio", { name: "English" }),
+    ).toBeChecked();
+
+    const search = screen.getByRole("searchbox");
+    await waitFor(() => expect(search).toHaveFocus());
+    // "eng" sits inside "Tiếng" too; only word starts count.
+    await user.type(search, "eng", { skipClick: true });
+    expect(
+      screen.getAllByRole("menuitemradio").map((i) => i.textContent),
+    ).toEqual(["English"]);
+
+    await user.clear(search);
+    await user.type(search, "viet", { skipClick: true });
+    expect(screen.queryByRole("menuitemradio", { name: "English" })).toBeNull();
+    // userEvent's pointer moves close the Radix submenu in jsdom.
+    fireEvent.click(screen.getByRole("menuitemradio", { name: "Tiếng Việt" }));
+
+    expect(language.changeLanguage).toHaveBeenCalledWith("vi");
+  });
+
+  it("stacks the submenu above the page like the menu itself", async () => {
+    await openLanguage();
+
+    const submenu = (
+      await screen.findByRole("menuitemradio", { name: "English" })
+    ).closest("[role=menu]");
+    expect(submenu).toHaveClass("z-50");
   });
 });

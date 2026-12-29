@@ -71,7 +71,7 @@ export class ToolkitAdminService {
             );
         }
 
-        const def = this.ecchoCatalog.findBySlug(slug);
+        const def = await this.ecchoCatalog.findDefaultBySlug(slug);
         return plainToInstance(
             ToolkitAdminEcchoDetailResponseDto,
             {

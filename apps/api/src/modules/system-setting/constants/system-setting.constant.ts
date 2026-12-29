@@ -47,6 +47,11 @@ export const SYSTEM_SETTINGS: ISystemSettingDefinition[] = [
         min: 5,
         max: 85, // apps/api waits 90 s for the classifier.
     },
+    {
+        key: ENUM_SYSTEM_SETTING_KEY.ECCHO_COMMERCE_MCP_URL,
+        group: ENUM_SYSTEM_SETTING_GROUP.TOOLS,
+        type: ENUM_SYSTEM_SETTING_TYPE.URL,
+    },
 ];
 
 /** OpenRouter model id: `provider/model`, an optional `~` for "latest" aliases. */
@@ -63,6 +68,8 @@ export const SYSTEM_SETTING_PROVIDER_MODEL_PATTERN =
     /^([a-z0-9][a-z0-9-]*):(\S+)$/;
 
 export const SYSTEM_SETTING_MODEL_MAX_LENGTH = 160;
+
+export const SYSTEM_SETTING_URL_MAX_LENGTH = 500;
 
 /** The OpenRouter models each kind of model setting may pick from. */
 export const SYSTEM_SETTING_MODEL_FILTERS: Record<

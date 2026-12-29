@@ -1,0 +1,65 @@
+import {
+    Entity,
+    Enum,
+    Index,
+    ManyToOne,
+    Property,
+    Rel,
+} from '@mikro-orm/postgresql';
+import { DatabaseEntityBase } from 'src/common/database/bases/database.entity';
+import { WorkspaceEntity } from 'src/modules/workspace/repository/entities/workspace.entity';
+import {
+    ENUM_AGENT_LEARN_ERROR,
+    ENUM_AGENT_LEARN_RUN_STATUS,
+    ENUM_AGENT_LEARN_STEP,
+} from '../../enums/agent-learn.enum';
+import type {
+    IAgentLearnDraft,
+    IAgentLearnSource,
+} from '../../interfaces/agent-learn.interface';
+
+export const AgentLearnRunTableName = 'agent_learn_runs';
+
+/**
+ * The agent builder learning a shop from the channels its owner picked. It
+ * runs in a queue job, so the owner can close the builder: the row is the
+ * job's progress (status, step) and, once done, the draft the builder opens.
+ * Chats are read and sent to apps/ai, never stored; the draft keeps only what
+ * was learned, with the shop's own words as quotes. Kept AGENT_LEARN_KEEP_DAYS.
+ */
+@Entity({ tableName: AgentLearnRunTableName })
+@Index({ properties: ['workspace', 'status'] })
+export class AgentLearnRunEntity extends DatabaseEntityBase {
+    @ManyToOne(() => WorkspaceEntity, { deleteRule: 'cascade' })
+    workspace: Rel<WorkspaceEntity>;
+
+    @Enum(() => ENUM_AGENT_LEARN_RUN_STATUS)
+    status: ENUM_AGENT_LEARN_RUN_STATUS;
+
+    @Enum({ items: () => ENUM_AGENT_LEARN_STEP, nullable: true })
+    step?: ENUM_AGENT_LEARN_STEP | null;
+
+    /** The picked channels (account ids), in the owner's order. */
+    @Property({ type: 'jsonb' })
+    accountIds: string[];
+
+    /** Chats read per channel, from the plan when the run started. */
+    @Property({ type: 'int' })
+    chatsPerChannel: number;
+
+    @Property({ type: 'jsonb', nullable: true })
+    sources?: IAgentLearnSource[] | null;
+
+    /** Lazy: the list of runs never needs the draft. */
+    @Property({ type: 'jsonb', nullable: true, lazy: true })
+    draft?: IAgentLearnDraft | null;
+
+    @Enum({ items: () => ENUM_AGENT_LEARN_ERROR, nullable: true })
+    error?: ENUM_AGENT_LEARN_ERROR | null;
+
+    @Property({ type: 'timestamptz', nullable: true })
+    startedAt?: Date | null;
+
+    @Property({ type: 'timestamptz', nullable: true })
+    finishedAt?: Date | null;
+}
