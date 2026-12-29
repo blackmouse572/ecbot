@@ -28,7 +28,7 @@ import { Link, useLoaderData } from "react-router-dom";
 import { CHATBOT_CONSTANTS } from "../../../constants";
 import { chatbotLoader } from "../../loader";
 import { ChatbotCard } from "../chatbot-card";
-import { LearnRunCards } from "../learn-run-cards";
+import { LearnRunCards, useShownLearnRuns } from "../learn-run-cards";
 import {
   useChatbotConversationCounts,
   useChatbotTableFilters,
@@ -79,7 +79,10 @@ export const ChatbotListTable = () => {
   }
 
   const filtered = hasListQuery(raw);
+  const learnRuns = useShownLearnRuns();
+  // A learning card says what's coming, so the empty state steps aside.
   const noRecords = !isLoading && count === 0 && !filtered;
+  const showEmpty = noRecords && !learnRuns.length;
 
   const toggleSelecting = (on: boolean) => {
     setSelecting(on);
@@ -105,7 +108,7 @@ export const ChatbotListTable = () => {
             </Link>
           </Button>
         </div>
-        {noRecords ? (
+        {showEmpty ? (
           <NoRecords
             title={t("chatbot.list.noRecordsTitle")}
             message={t("chatbot.list.noRecordsMessage")}
@@ -133,7 +136,7 @@ export const ChatbotListTable = () => {
           />
         )}
       </Container>
-      <LearnRunCards />
+      <LearnRunCards shown={learnRuns} />
       {isLoading ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 3 }, (_, i) => (

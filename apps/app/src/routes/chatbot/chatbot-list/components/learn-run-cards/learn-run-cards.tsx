@@ -1,70 +1,30 @@
 import { PlatformIconStack } from "@/components/platform-icon/platform-icon-stack";
 import type { AccountType } from "@/components/platform-icon/platform-icon";
-import {
-  isLearnRunOpen,
-  useAgentLearnRuns,
-  type AgentLearnRunResponseDto,
-} from "@/hooks/api";
+import type { AgentLearnRunResponseDto } from "@/hooks/api";
 import { useDate } from "@/hooks/use-date";
 import { EASE_OUT } from "@/libs/motion";
 import {
   LEARN_ROWS,
   learnRowIndex,
-  openedLearnRuns,
 } from "@/routes/chatbot/chatbot-create/agent-builder/learn-steps";
 import { Button, StatusBadge, Text } from "@medusajs/ui";
 import { IconSparkles } from "@tabler/icons-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { useEffect, useMemo, useState, type FC } from "react";
+import type { FC } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-
-/** A finished draft shows on the list for this long, or until it is opened. */
-const DONE_SHOWN_MS = 60 * 60 * 1000;
+import { finishedAt } from "./use-shown-learn-runs";
 
 type RunSource = { name: string; platform: string };
-
-// The API sends ISO strings; the generated type is looser, so check it.
-const finishedAt = (run: AgentLearnRunResponseDto) => {
-  const raw: unknown = run.finishedAt ?? run.createdAt;
-  const time = typeof raw === "string" ? new Date(raw).getTime() : NaN;
-  return Number.isNaN(time) ? Date.now() : time;
-};
 
 /**
  * L2b: an agent still learning in the background (or a draft that just
  * finished) on the agent list, linking back to its live progress.
  */
-export const LearnRunCards: FC = () => {
-  const { runs } = useAgentLearnRuns();
+export const LearnRunCards: FC<{ shown: AgentLearnRunResponseDto[] }> = ({
+  shown,
+}) => {
   const reduceMotion = useReducedMotion();
-  // Polling stops once no run is open, so a tick hides a draft card when
-  // its hour is up.
-  const [now, setNow] = useState(() => Date.now());
-  const shown = useMemo(() => {
-    const opened = openedLearnRuns();
-    return runs.filter(
-      (r) =>
-        isLearnRunOpen(r) ||
-        (r.status === "DONE" &&
-          !opened.includes(r.id) &&
-          now - finishedAt(r) < DONE_SHOWN_MS),
-    );
-  }, [runs, now]);
-  const nextExpiry = Math.min(
-    ...shown
-      .filter((r) => r.status === "DONE")
-      .map((r) => finishedAt(r) + DONE_SHOWN_MS),
-  );
-  useEffect(() => {
-    if (!Number.isFinite(nextExpiry)) return;
-    const id = setTimeout(
-      () => setNow(Date.now()),
-      Math.max(0, nextExpiry - Date.now()) + 50,
-    );
-    return () => clearTimeout(id);
-  }, [nextExpiry]);
-
   if (!shown.length) return null;
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">

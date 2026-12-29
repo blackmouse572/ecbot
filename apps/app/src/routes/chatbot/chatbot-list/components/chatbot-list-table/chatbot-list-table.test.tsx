@@ -15,7 +15,10 @@ if (!HTMLElement.prototype.scroll) {
   HTMLElement.prototype.scroll = () => {};
 }
 
-const data = vi.hoisted(() => ({ empty: false }));
+const data = vi.hoisted(() => ({
+  empty: false,
+  runs: [] as Record<string, unknown>[],
+}));
 
 const chatbots = [
   { id: "a", name: "Alpha", status: "active", type: "beauty" },
@@ -37,8 +40,8 @@ vi.mock("@/hooks/api", () => ({
   useDeleteChatbot: () => ({ mutateAsync: vi.fn() }),
   useToggleChatbotActivate: () => ({ mutate: vi.fn(), isPending: false }),
   useAccounts: () => ({ accounts: [], count: 0, isLoading: false }),
-  useAgentLearnRuns: () => ({ runs: [], isLoading: false }),
-  isLearnRunOpen: () => false,
+  useAgentLearnRuns: () => ({ runs: data.runs, isLoading: false }),
+  isLearnRunOpen: (r?: { status: string }) => r?.status === "RUNNING",
 }));
 
 vi.mock("@/modules/sound", () => ({ useUISound: () => vi.fn() }));
@@ -69,6 +72,26 @@ const renderTable = () =>
 describe("ChatbotListTable", () => {
   afterEach(() => {
     data.empty = false;
+    data.runs = [];
+  });
+
+  it("hides the empty state while an agent is learning", () => {
+    data.empty = true;
+    data.runs = [
+      {
+        id: "r1",
+        status: "RUNNING",
+        step: "read",
+        sources: [],
+        createdAt: new Date().toISOString(),
+      },
+    ];
+    renderTable();
+
+    expect(screen.queryByText("No agents yet")).toBeNull();
+    expect(
+      screen.getByRole("link", { name: "View progress" }),
+    ).toBeInTheDocument();
   });
 
   it("offers a create button in the empty state", () => {

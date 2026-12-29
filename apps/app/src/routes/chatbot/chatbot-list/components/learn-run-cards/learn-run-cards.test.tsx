@@ -13,6 +13,9 @@ vi.mock("@/hooks/api", () => ({
 
 import { markLearnRunOpened } from "@/routes/chatbot/chatbot-create/agent-builder/learn-steps";
 import { LearnRunCards } from "./learn-run-cards";
+import { useShownLearnRuns } from "./use-shown-learn-runs";
+
+const Cards = () => <LearnRunCards shown={useShownLearnRuns()} />;
 
 const run = (patch: Record<string, unknown> = {}) => ({
   id: "r1",
@@ -31,7 +34,7 @@ const renderCards = () =>
   render(
     <MemoryRouter initialEntries={["/acme/chatbot"]}>
       <Routes>
-        <Route path="/:workspaceSlug/chatbot" element={<LearnRunCards />} />
+        <Route path="/:workspaceSlug/chatbot" element={<Cards />} />
       </Routes>
     </MemoryRouter>,
   );
