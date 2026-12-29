@@ -172,6 +172,7 @@
     "menus": {
       "user": {
         "profileSettings": "Account settings",
+        "language": "Language",
         "theme": {
           "label": "Theme",
           "dark": "Dark",

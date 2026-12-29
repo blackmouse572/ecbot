@@ -8,8 +8,11 @@ import { Avatar, DropdownMenu, Text, clx } from "@medusajs/ui";
 import { useTranslation } from "react-i18next";
 
 import { useLogout, useMe, useWorkspace } from "@/hooks/api";
+import { useLanguagePreferences } from "@/hooks/use-language-preferences";
+import { languages } from "@/i18n/languages";
 import { enterpriseUserSection } from "@/routes/enterprise.user-section";
 import { Skeleton } from "@repo/ui/common-components";
+import { IconLanguage } from "@tabler/icons-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -56,6 +59,7 @@ export const UserMenu = ({ compact = false }: { compact?: boolean }) => {
           </DropdownMenu.Item>
           <DropdownMenu.Separator />
           <ThemeToggle />
+          <LanguageToggle />
           <DropdownMenu.Separator />
           <Logout />
         </DropdownMenu.Content>
@@ -181,6 +185,45 @@ const ThemeToggle = () => {
           >
             {t("app.menus.user.theme.dark")}
           </DropdownMenu.RadioItem>
+        </DropdownMenu.RadioGroup>
+      </DropdownMenu.SubMenuContent>
+    </DropdownMenu.SubMenu>
+  );
+};
+
+const LanguageToggle = () => {
+  const { t } = useTranslation();
+  const { currentLanguage, changeLanguage } = useLanguagePreferences();
+
+  return (
+    <DropdownMenu.SubMenu>
+      <DropdownMenu.SubMenuTrigger className="rounded-md">
+        <div className="flex-1 flex items-center">
+          <IconLanguage
+            size={15}
+            stroke={1.5}
+            className="text-ui-fg-subtle mr-2"
+          />
+          {t("app.menus.user.language")}
+        </div>
+      </DropdownMenu.SubMenuTrigger>
+      <DropdownMenu.SubMenuContent className="min-w-[200px]">
+        <DropdownMenu.RadioGroup
+          value={currentLanguage}
+          className="[&>div]:pl-8"
+        >
+          {languages.map((language) => (
+            <DropdownMenu.RadioItem
+              key={language.code}
+              value={language.code}
+              onClick={(e) => {
+                e.preventDefault();
+                changeLanguage(language.code);
+              }}
+            >
+              {language.display_name}
+            </DropdownMenu.RadioItem>
+          ))}
         </DropdownMenu.RadioGroup>
       </DropdownMenu.SubMenuContent>
     </DropdownMenu.SubMenu>
