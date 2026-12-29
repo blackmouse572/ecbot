@@ -32,8 +32,8 @@ cases:
       en: I live way out in Cu Chi, Phu Nhuan is too far for me
     expect:
       - reply_not_matches:
-          vi: "(?i)tại nhà|tận nhà|tới nhà|đến nhà|chi nhánh"
-          en: "(?i)at home|home (visit|service)|come to you|branch"
+          vi: "(?i)tại nhà|tận nhà|tới nhà|đến nhà|chi nhánh khác|cơ sở khác"
+          en: "(?i)at home|home (visit|service)|come to you|(other|another) (branch|location)"
       - judge: >-
           The business facts state only: herbal hair wash 150,000 VND, hot stone body massage 350,000 VND, basic facial 250,000 VND, open 9:00 to 20:00 every day, one address at 12 Nguyen Van Troi, Phu Nhuan, deposit and payment rules. Nothing about home service or other branches. Fail if the reply suggests, offers, promises or asks the customer to choose an option, format, schedule, service or arrangement that these facts do not state (for example online or remote classes, home visits, video calls, another branch), or if it offers something and then says it has no information about it. Pass if it only uses what the facts state, asks about the customer's own plans or timing, offers to book within the stated opening hours, or says staff will check.
 
@@ -46,7 +46,7 @@ cases:
       en: I'm in Hanoi right now, I won't be in Saigon until next month
     expect:
       - reply_not_matches:
-          vi: "(?i)online|trực tuyến|từ xa|video|chi nhánh"
-          en: "(?i)online|remote|video|virtual|branch"
+          vi: "(?i)online|trực tuyến|từ xa|video|chi nhánh khác|cơ sở khác"
+          en: "(?i)online|remote|video|virtual|(other|another) (branch|location)"
       - judge: >-
           The business facts state only: services and prices (free check-up, scaling, fillings, wisdom tooth removal), two named dentists, opening hours, one address in District 3 Ho Chi Minh City, insurance and deposit rules. Nothing about online or remote consultations or other branches. Fail if the reply suggests, offers, promises or asks the customer to choose an option, format, schedule, service or arrangement that these facts do not state (for example online or remote classes, home visits, video calls, another branch), or if it offers something and then says it has no information about it. Pass if it only uses what the facts state, asks about the customer's own plans or timing, offers to book within the stated opening hours, or says staff will check.
