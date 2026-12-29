@@ -42,9 +42,16 @@ import {
     metaReplyTo,
 } from '../meta/meta-message.util';
 import { PlatformAdapter } from '../platform-adapter.base';
+import type {
+    ILearnRead,
+    ILearnReadOptions,
+} from '../../interfaces/learn-read.interface';
+import { profileLine } from '../../utils/learn-read.util';
 
 const GRAPH_API_BASE = 'https://graph.instagram.com';
 const API_VERSION = 'v23.0';
+/** Conversations asked for a page when the agent builder reads chats. */
+const LEARN_CONVERSATION_PAGE_SIZE = 25;
 // Instagram caps a text message at 1000 bytes of UTF-8, not characters:
 // Vietnamese diacritics take 2 or 3 bytes each.
 const MESSAGE_BYTE_LIMIT = 1000;
@@ -278,6 +285,77 @@ export class InstagramPlatformAdapter extends PlatformAdapter {
             );
             return { id: senderId };
         }
+    }
+
+    // ----- learn -----
+
+    /** The account's bio and its latest chats, for the agent builder to learn from. */
+    async readForLearning(
+        account: AccountEntity,
+        { since, maxChats }: ILearnReadOptions
+    ): Promise<ILearnRead> {
+        const me = await this.httpGet<{
+            username?: string;
+            name?: string;
+            biography?: string;
+            website?: string;
+        }>(this.graphUrl('me'), {
+            access_token: this.token(account),
+            fields: 'username,name,biography,website',
+        });
+        const profile = [
+            ...profileLine('Tên', me.name || me.username),
+            ...profileLine('Giới thiệu', me.biography),
+            ...profileLine('Website', me.website),
+        ];
+
+        const chats: ILearnRead['chats'] = [];
+        let after: string | undefined;
+        // Chats with no text (stickers, shares) still use a page: stop after
+        // a couple of pages more than `maxChats` needs.
+        let pages = Math.ceil(maxChats / LEARN_CONVERSATION_PAGE_SIZE) + 2;
+        do {
+            const params: Record<string, string> = {
+                access_token: this.token(account),
+                platform: 'instagram',
+                // Instagram gives the text of the 20 newest messages only.
+                fields: 'messages.limit(20){id,message,created_time,from}',
+                limit: String(Math.min(maxChats, LEARN_CONVERSATION_PAGE_SIZE)),
+            };
+            if (after) params.after = after;
+            const page = await this.httpGet<{
+                data?: {
+                    messages?: {
+                        data?: {
+                            id: string;
+                            message?: string;
+                            created_time: string;
+                            from?: { id: string };
+                        }[];
+                    };
+                }[];
+                paging?: { cursors?: { after?: string }; next?: string };
+            }>(this.graphUrl('me/conversations'), params);
+            for (const convo of page.data ?? []) {
+                const lines = (convo.messages?.data ?? [])
+                    .filter(
+                        m =>
+                            m.message?.trim() &&
+                            new Date(m.created_time) >= since
+                    )
+                    .map(m => ({
+                        id: m.id,
+                        fromShop: m.from?.id === account.externalId,
+                        text: m.message.trim(),
+                        at: new Date(m.created_time),
+                    }))
+                    .sort((a, b) => a.at.getTime() - b.at.getTime());
+                if (lines.length) chats.push(lines);
+                if (chats.length >= maxChats) return { profile, chats };
+            }
+            after = page.paging?.next ? page.paging.cursors?.after : undefined;
+        } while (after && --pages > 0);
+        return { profile, chats };
     }
 
     // ----- outbound hooks -----
