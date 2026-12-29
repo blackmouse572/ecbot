@@ -194,7 +194,11 @@ export class SystemSettingService {
         });
     }
 
-    /** An https address with a host, kept without a trailing slash. */
+    /**
+     * An https address with a host, kept as origin + path without a trailing
+     * slash. No query, hash or user:pass: each would swallow the /<platform>
+     * path the catalog adds, and the setting must not hold a secret.
+     */
     private validateUrl(value: SystemSettingValue): string {
         const raw = typeof value === 'string' ? value.trim() : '';
         let url: URL | undefined;
@@ -209,12 +213,16 @@ export class SystemSettingService {
             !url ||
             url.protocol !== 'https:' ||
             !url.hostname ||
+            url.search ||
+            url.hash ||
+            url.username ||
+            url.password ||
             raw.length > SYSTEM_SETTING_URL_MAX_LENGTH
         ) {
             throw this.invalid('systemSetting.error.invalidUrl');
         }
 
-        return raw.replace(/\/+$/, '');
+        return `${url.origin}${url.pathname}`.replace(/\/+$/, '');
     }
 
     private invalid(
