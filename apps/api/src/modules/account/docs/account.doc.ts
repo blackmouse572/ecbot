@@ -158,7 +158,7 @@ export function AccountLinkConfirmDoc(): MethodDecorator {
         Doc({
             summary: 'connect the picked channels of a previewed login',
             description:
-                'Connects only the picked channels (Facebook webhooks are subscribed only for them), plus channels already in this workspace so their tokens refresh. Picks another workspace has are dropped; picks past the plan limit come back under `skippedPages` with reason PLAN_LIMIT.',
+                'Connects only the picked channels (Facebook webhooks are subscribed only for them), plus channels already in this workspace so their tokens refresh. Picks another workspace has are dropped; picks past the plan limit come back under `skippedPages` with reason PLAN_LIMIT, except the first WhatsApp number, which stands in for the login: when no channel is left for it the confirm fails 422. Fails 400 when nothing can be connected.',
         }),
         DocRequest({
             bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,

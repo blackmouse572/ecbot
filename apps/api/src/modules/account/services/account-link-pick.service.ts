@@ -59,12 +59,11 @@ export class AccountLinkPickService {
             pages,
         };
 
-        const candidates: IAccountLinkCandidate[] = [];
-        for (const option of this.optionsOf(session)) {
-            candidates.push(
-                await this.candidateOf(option, workspaceId, userId)
-            );
-        }
+        const candidates = await this.candidatesOf(
+            this.optionsOf(session),
+            workspaceId,
+            userId
+        );
 
         const selectionId = randomUUID();
         await this.values.set(
@@ -93,23 +92,22 @@ export class AccountLinkPickService {
         userId: string
     ): Promise<IAccountEntityWithPages> {
         const session = await this.read(selectionId, workspaceId, userId);
-        const picked = new Set<string>();
-        for (const option of this.optionsOf(session)) {
-            const candidate = await this.candidateOf(
-                option,
-                workspaceId,
-                userId
-            );
-            if (
-                candidate.state ===
-                    ENUM_ACCOUNT_LINK_CANDIDATE_STATE.LINKED_HERE ||
-                (candidate.state ===
-                    ENUM_ACCOUNT_LINK_CANDIDATE_STATE.AVAILABLE &&
-                    externalIds.includes(option.externalId))
-            ) {
-                picked.add(option.externalId);
-            }
-        }
+        // States are read again: another connect may have taken a channel
+        // since the preview.
+        const candidates = await this.candidatesOf(
+            this.optionsOf(session),
+            workspaceId,
+            userId
+        );
+        const picked = new Set(
+            candidates.flatMap(({ state, externalId }) =>
+                state === ENUM_ACCOUNT_LINK_CANDIDATE_STATE.LINKED_HERE ||
+                (state === ENUM_ACCOUNT_LINK_CANDIDATE_STATE.AVAILABLE &&
+                    externalIds.includes(externalId))
+                    ? [externalId]
+                    : []
+            )
+        );
 
         const result = await this.linkPicked(session, picked, workspaceId);
         await this.values.delete(this.key(selectionId));
@@ -171,40 +169,51 @@ export class AccountLinkPickService {
         return [login, ...(additionalAccounts ?? [])];
     }
 
-    private async candidateOf(
-        option: IAccountLinkOption,
+    /** Each option's state, in two queries whatever the number of options. */
+    private async candidatesOf(
+        options: IAccountLinkOption[],
         workspaceId: string,
         userId: string
-    ): Promise<IAccountLinkCandidate> {
-        if (
-            await this.accountRepository.existsInWorkspace(
-                option.externalId,
-                workspaceId
-            )
-        ) {
-            return {
-                ...option,
-                state: ENUM_ACCOUNT_LINK_CANDIDATE_STATE.LINKED_HERE,
-            };
-        }
-        const elsewhere = await this.accountService.findLinkedElsewhere(
-            option.externalId,
-            workspaceId
+    ): Promise<IAccountLinkCandidate[]> {
+        if (!options.length) return [];
+        const accounts = await this.accountRepository.findLiveByExternalIds(
+            options.map(option => option.externalId)
         );
-        if (elsewhere) {
+        const byExternalId = new Map(
+            accounts.map(account => [account.externalId, account])
+        );
+        const elsewhere = accounts.flatMap(({ workspace }) =>
+            workspace && workspace.id !== workspaceId ? [workspace] : []
+        );
+        // A Page admin who is not a member there must not learn its name.
+        const memberOf = elsewhere.length
+            ? await this.accountRepository.workspaceIdsOfUser(elsewhere, userId)
+            : new Set<string>();
+
+        return options.map(option => {
+            const account = byExternalId.get(option.externalId);
+            if (!account) {
+                return {
+                    ...option,
+                    state: ENUM_ACCOUNT_LINK_CANDIDATE_STATE.AVAILABLE,
+                };
+            }
+            if (account.workspace?.id === workspaceId) {
+                return {
+                    ...option,
+                    state: ENUM_ACCOUNT_LINK_CANDIDATE_STATE.LINKED_HERE,
+                };
+            }
+            const workspace = account.workspace;
             return {
                 ...option,
                 state: ENUM_ACCOUNT_LINK_CANDIDATE_STATE.LINKED_ELSEWHERE,
-                workspace: await this.accountService.skippedWorkspace(
-                    elsewhere.workspace,
-                    userId
-                ),
+                workspace:
+                    workspace && memberOf.has(workspace.id)
+                        ? { name: workspace.name }
+                        : undefined,
             };
-        }
-        return {
-            ...option,
-            state: ENUM_ACCOUNT_LINK_CANDIDATE_STATE.AVAILABLE,
-        };
+        });
     }
 
     /** The session, only for the workspace and user that started it. */

@@ -101,13 +101,20 @@ vi.mock("./pick-channels-step", () => ({
   PickChannelsStep: ({
     preview,
     onConfirm,
+    onBack,
   }: {
     preview: { selectionId: string };
     onConfirm: (ids: string[]) => void;
+    onBack: () => void;
   }) => (
-    <button type="button" onClick={() => onConfirm(["p-1"])}>
-      pick-done {preview.selectionId}
-    </button>
+    <>
+      <button type="button" onClick={() => onConfirm(["p-1"])}>
+        pick-done {preview.selectionId}
+      </button>
+      <button type="button" onClick={onBack}>
+        pick-back
+      </button>
+    </>
   ),
 }));
 
@@ -455,6 +462,27 @@ describe("AccountCreateForm: pick the Pages to connect", () => {
       externalIds: ["p-1"],
     });
     expect(await screen.findByText("Mây")).toBeInTheDocument();
+  });
+
+  it("sends the user back to sign in again when the pick has expired", async () => {
+    previewMutateAsync.mockResolvedValue(PREVIEW);
+    confirmMutateAsync.mockRejectedValue({
+      statusCode: 7016,
+      message: "expired",
+    });
+    const user = userEvent.setup();
+    render(<AccountCreateForm />);
+    await user.click(screen.getByText("Facebook"));
+    await oauthLogin.props.onSuccess({ code: "FBcode" });
+
+    await user.click(await screen.findByRole("button", { name: /pick-done/ }));
+
+    expect(
+      screen.queryByRole("button", { name: /pick-done/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "accounts.create.connect.cta" }),
+    ).toBeInTheDocument();
   });
 
   it("links a pasted WhatsApp number straight away", async () => {

@@ -5212,7 +5212,7 @@ export type AccountLinkConfirmRequestDto = {
      */
     selectionId: string;
     /**
-     * Platform ids of the channels to connect
+     * Platform ids of the new channels to connect. May be empty for a reconnect: channels already in this workspace always reconnect.
      */
     externalIds: Array<string>;
 };

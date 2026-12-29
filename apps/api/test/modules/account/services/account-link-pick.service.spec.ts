@@ -27,22 +27,26 @@ function build({
         exchangeCode: jest.fn(async () => login),
         listFacebookPages: jest.fn(async () => pages),
         linkExchanged: jest.fn(async () => ({ id: 'linked' })),
-        findLinkedElsewhere: jest.fn(async (id: string) =>
-            elsewhere[id]
-                ? { workspace: { id: 'ws-other', name: 'Spa Hoa Xinh' } }
-                : null
-        ),
-        skippedWorkspace: jest.fn(
-            async (_ws: unknown, _user: string) => undefined
-        ),
     };
-    accountService.skippedWorkspace.mockImplementation(async (ws: any) =>
-        Object.values(elsewhere).some(e => e.member)
-            ? { name: ws.name }
-            : undefined
-    );
+    const other = { id: 'ws-other', name: 'Spa Hoa Xinh' };
     const accountRepository = {
-        existsInWorkspace: jest.fn(async (id: string) => here.includes(id)),
+        findLiveByExternalIds: jest.fn(async (ids: string[]) =>
+            ids.flatMap(externalId =>
+                here.includes(externalId)
+                    ? [{ externalId, workspace: { id: 'ws-1' } }]
+                    : elsewhere[externalId]
+                      ? [{ externalId, workspace: other }]
+                      : []
+            )
+        ),
+        workspaceIdsOfUser: jest.fn(
+            async () =>
+                new Set(
+                    Object.values(elsewhere).some(e => e.member)
+                        ? [other.id]
+                        : []
+                )
+        ),
     };
     const values = {
         set: jest.fn(async (k: string, v: string) => void store.set(k, v)),
@@ -59,12 +63,12 @@ function build({
         } as any,
         values as any
     );
-    return { service, accountService, values, store };
+    return { service, accountService, accountRepository, values, store };
 }
 
 describe('AccountLinkPickService', () => {
     it('lists every Page with its state and connects nothing', async () => {
-        const { service, accountService, store } = build({
+        const { service, accountService, accountRepository, store } = build({
             here: ['p1'],
             elsewhere: { p3: { member: false } },
         });
@@ -83,6 +87,10 @@ describe('AccountLinkPickService', () => {
         ]);
         // A non-member is not told which workspace has the Page.
         expect(preview.candidates[2].workspace).toBeUndefined();
+        // One lookup for every Page, not one per Page.
+        expect(accountRepository.findLiveByExternalIds).toHaveBeenCalledTimes(
+            1
+        );
         expect(preview.candidates[1].avatar).toBe('https://img/p2');
         expect(preview.slotsLeft).toBeNull();
         expect(accountService.linkExchanged).not.toHaveBeenCalled();
@@ -127,6 +135,41 @@ describe('AccountLinkPickService', () => {
         ]);
         expect([ws, actor]).toEqual(['ws-1', 'user-1']);
         expect(store.size).toBe(0);
+    });
+
+    it('names the other workspace to one of its members', async () => {
+        const { service } = build({ elsewhere: { p3: { member: true } } });
+
+        const { candidates } = await service.preview(
+            'code',
+            ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT,
+            'ws-1',
+            'user-1'
+        );
+
+        expect(candidates[2].workspace).toEqual({ name: 'Spa Hoa Xinh' });
+    });
+
+    it('reconnects the Pages already here with no new pick', async () => {
+        const { service, accountService } = build({
+            here: ['p1', 'p2'],
+            quota: { used: 2, limit: 2 },
+        });
+        const { selectionId } = await service.preview(
+            'code',
+            ENUM_ACCOUNT_TYPE.FACEBOOK_ACCOUNT,
+            'ws-1',
+            'user-1'
+        );
+
+        await service.confirm(selectionId, [], 'ws-1', 'user-1');
+
+        const [, , linkedPages] = accountService.linkExchanged.mock
+            .calls[0] as any[];
+        expect(linkedPages.map((p: { id: string }) => p.id)).toEqual([
+            'p1',
+            'p2',
+        ]);
     });
 
     it('refuses a confirm with nothing it can connect', async () => {

@@ -13,6 +13,8 @@ type Props = {
   noun: "page" | "number";
   isPending: boolean;
   onConfirm: (externalIds: string[]) => void;
+  /** Back to the sign-in, to start over with a fresh one. */
+  onBack: () => void;
 };
 
 /**
@@ -25,12 +27,17 @@ export const PickChannelsStep: FC<Props> = ({
   noun,
   isPending,
   onConfirm,
+  onBack,
 }) => {
   const { t } = useTranslation();
   const reduce = useReducedMotion();
   const [picked, setPicked] = useState<string[]>([]);
   const { candidates, slotsLeft } = preview;
   const available = candidates.filter((c) => c.state === "AVAILABLE");
+  // Channels already here reconnect with the rest, so a reconnect needs no
+  // new pick.
+  const linkedHere = candidates.filter((c) => c.state === "LINKED_HERE");
+  const connecting = picked.length + linkedHere.length;
   const full = slotsLeft !== null && picked.length >= slotsLeft;
   const nounLabel = t(`accounts.create.pick.noun.${noun}`);
 
@@ -50,18 +57,27 @@ export const PickChannelsStep: FC<Props> = ({
             {t("accounts.create.pick.description", { noun: nounLabel })}
           </Text>
         </div>
-        <Button
-          type="button"
-          className="shrink-0"
-          disabled={picked.length === 0}
-          isLoading={isPending}
-          onClick={() => onConfirm(picked)}
-        >
-          {t("accounts.create.pick.connect", {
-            count: picked.length,
-            noun: nounLabel,
-          })}
-        </Button>
+        <div className="flex shrink-0 items-center gap-x-2">
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={isPending}
+            onClick={onBack}
+          >
+            {t("actions.back")}
+          </Button>
+          <Button
+            type="button"
+            disabled={connecting === 0}
+            isLoading={isPending}
+            onClick={() => onConfirm(picked)}
+          >
+            {t("accounts.create.pick.connect", {
+              count: connecting,
+              noun: nounLabel,
+            })}
+          </Button>
+        </div>
       </div>
 
       {candidates.length === 0 ? (

@@ -728,7 +728,7 @@ export class AccountService implements IAccountService {
      * The live row for `externalId` when another workspace owns it. Populates
      * the workspace so a skipped entry can name it in the connect dialog.
      */
-    async findLinkedElsewhere(
+    private async findLinkedElsewhere(
         externalId: string,
         workspaceId: string
     ): Promise<AccountEntity | null> {
@@ -745,7 +745,7 @@ export class AccountService implements IAccountService {
      * The owning workspace's name, only for someone who belongs to it: a
      * Page admin who is not a member there must not learn its name.
      */
-    async skippedWorkspace(
+    private async skippedWorkspace(
         workspace: WorkspaceEntity | undefined,
         userId: string
     ): Promise<IAccountSkippedPage['workspace']> {

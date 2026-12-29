@@ -52,7 +52,10 @@ import { isProvisionedPlatform } from "./provisioned-platforms";
 import { AccountTypeCell } from "@/routes/accounts/accounts-list/components/account-list-table/account-type-cell";
 import { ImportStep } from "./import-step";
 import { PickChannelsStep } from "./pick-channels-step";
-import { PICK_CHANNEL_NOUN } from "./constants";
+import {
+  LINK_SELECTION_EXPIRED_STATUS_CODE,
+  PICK_CHANNEL_NOUN,
+} from "./constants";
 import { LinkAgentStep } from "./link-agent-step";
 import { SkippedPageCard } from "./skipped-page-card";
 import { StepTrigger } from "./step-trigger";
@@ -238,6 +241,16 @@ export const AccountCreateForm = ({
     }
   };
 
+  const backToSignIn = () => {
+    setPreview(null);
+    setTabState((prev) => ({
+      ...prev,
+      CONNECT: "in-progress",
+      PICK: "not-started",
+    }));
+    setTab("CONNECT");
+  };
+
   const handlePickConfirm = async (externalIds: string[]) => {
     if (!preview) return;
     try {
@@ -250,6 +263,12 @@ export const AccountCreateForm = ({
       );
     } catch (error) {
       showLinkError(error);
+      // The sign-in is gone after 15 minutes: only a new one can connect.
+      const statusCode =
+        (error as A)?.statusCode ?? (error as A)?.body?.statusCode;
+      if (statusCode === LINK_SELECTION_EXPIRED_STATUS_CODE) {
+        backToSignIn();
+      }
     }
   };
 
@@ -350,6 +369,7 @@ export const AccountCreateForm = ({
                   noun={pickNoun}
                   isPending={confirmLink.isPending}
                   onConfirm={handlePickConfirm}
+                  onBack={backToSignIn}
                 />
               )}
             </ProgressTabs.Content>

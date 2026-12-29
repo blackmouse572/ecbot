@@ -3748,7 +3748,7 @@ export const accountControllerLinkPreviewV1 = <ThrowOnError extends boolean = fa
 /**
  * connect the picked channels of a previewed login
  *
- * Connects only the picked channels (Facebook webhooks are subscribed only for them), plus channels already in this workspace so their tokens refresh. Picks another workspace has are dropped; picks past the plan limit come back under `skippedPages` with reason PLAN_LIMIT.
+ * Connects only the picked channels (Facebook webhooks are subscribed only for them), plus channels already in this workspace so their tokens refresh. Picks another workspace has are dropped; picks past the plan limit come back under `skippedPages` with reason PLAN_LIMIT, except the first WhatsApp number, which stands in for the login: when no channel is left for it the confirm fails 422. Fails 400 when nothing can be connected.
  */
 export const accountControllerLinkConfirmV1 = <ThrowOnError extends boolean = false>(options: Options<AccountControllerLinkConfirmV1Data, ThrowOnError>): RequestResult<AccountControllerLinkConfirmV1Responses, AccountControllerLinkConfirmV1Errors, ThrowOnError> => (options.client ?? client).post<AccountControllerLinkConfirmV1Responses, AccountControllerLinkConfirmV1Errors, ThrowOnError>({
     responseType: 'json',

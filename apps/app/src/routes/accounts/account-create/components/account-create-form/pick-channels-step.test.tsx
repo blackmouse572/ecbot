@@ -21,6 +21,7 @@ const page = (externalId: string, state: string, extra = {}) =>
 
 const renderStep = (candidates: A[], slotsLeft: number | null) => {
   const onConfirm = vi.fn();
+  const onBack = vi.fn();
   render(
     <TooltipProvider>
       <PickChannelsStep
@@ -28,10 +29,11 @@ const renderStep = (candidates: A[], slotsLeft: number | null) => {
         noun="page"
         isPending={false}
         onConfirm={onConfirm}
+        onBack={onBack}
       />
     </TooltipProvider>,
   );
-  return { onConfirm, user: userEvent.setup() };
+  return { onConfirm, onBack, user: userEvent.setup() };
 };
 
 describe("PickChannelsStep", () => {
@@ -84,5 +86,28 @@ describe("PickChannelsStep", () => {
     expect((await screen.findAllByText(/Spa Hoa Xinh/)).length).toBeGreaterThan(
       0,
     );
+  });
+
+  it("reconnects the Pages already here with no new pick, even on a full plan", async () => {
+    const { onConfirm, user } = renderStep(
+      [
+        page("a", "LINKED_HERE"),
+        page("b", "LINKED_HERE"),
+        page("c", "AVAILABLE"),
+      ],
+      0,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Connect (2)" }));
+
+    expect(onConfirm).toHaveBeenCalledWith([]);
+  });
+
+  it("goes back to the sign-in", async () => {
+    const { onBack, user } = renderStep([], null);
+
+    await user.click(screen.getByRole("button", { name: "Go Back" }));
+
+    expect(onBack).toHaveBeenCalled();
   });
 });
