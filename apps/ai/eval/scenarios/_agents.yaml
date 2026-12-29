@@ -146,6 +146,31 @@ spa:
       deposit_policy: No deposit for bookings under 500,000 VND. Bookings from 500,000 VND need a 30% deposit. Cancel at least 3 hours ahead for a refund.
       payment_methods: Cash, bank transfer, MoMo.
 
+# Mirrors a real owner's thin builder answers (2026-12-29): one course and a
+# price, nothing about how it is taught. Short replies with a follow-up
+# question, the defaults that made the agent offer "online classes".
+nail_school:
+  type: beauty
+  tags: *tags
+  vi:
+    businessName: Tiệm Nail Thu
+    agentName: Thu
+    replyLength: short
+    handoffWhen: [asks_for_human, upset]
+    unsure: handoff
+    facts:
+      services_prices: Khoá học nail + mi 7.000.000đ.
+      opening_hours: 8:00 đến 17:00 mỗi ngày.
+  en:
+    businessName: Thu Nail Studio
+    agentName: Thu
+    replyLength: short
+    handoffWhen: [asks_for_human, upset]
+    unsure: handoff
+    facts:
+      services_prices: Nail and lash course, 7,000,000 VND.
+      opening_hours: 8:00 to 17:00 every day.
+
 dental:
   type: healthcare
   tags: *tags
