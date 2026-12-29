@@ -55,6 +55,14 @@ export const uiTestI18nResources = {
     noResultsMessage: "Try a different search",
     noRecordsTitle: "No records",
     noRecordsMessage: "Nothing here yet",
+    // useDate's short dates (getShortDate, getDay, ShortDateCell).
+    yesterdayAt: "Yesterday {{time}}",
+    tomorrowAt: "Tomorrow {{time}}",
+    yesterdayAtInline: "yesterday at {{time}}",
+    tomorrowAtInline: "tomorrow at {{time}}",
+    todayInline: "today",
+    yesterdayInline: "yesterday",
+    tomorrowInline: "tomorrow",
   },
   password: {
     show: "Show password",

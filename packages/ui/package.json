@@ -13,6 +13,7 @@
     "./styles/ai.css": "./src/styles/ai.css",
     "./styles/questionnaire.css": "./src/styles/questionnaire.css",
     "./styles/evilcharts.css": "./src/styles/evilcharts.css",
+    "./styles/motion.css": "./src/styles/motion.css",
     "./skill-steps": "./src/components/skill-steps/index.ts",
     "./*": "./src/*.tsx"
   },

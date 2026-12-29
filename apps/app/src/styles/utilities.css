@@ -8,6 +8,10 @@
 /* Maps the dashboard charts' shadcn colour names (tooltip background, grid,
    axis text) onto Medusa tokens. Without it they render unstyled. */
 @import "@repo/ui/styles/evilcharts.css";
+/* Motion recipes (animate-subtle-in for SubtleNumber, animate-reveal,
+   animate-text-rise, animate-draw, animate-wipe) live in @repo/ui so every
+   app animates the same way. */
+@import "@repo/ui/styles/motion.css";
 
 @layer component {
   .focus-modal-header-reverse {
