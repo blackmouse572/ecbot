@@ -256,6 +256,50 @@ describe("ChannelConnect", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("links nothing when every ticked Page was taken meanwhile", async () => {
+    confirmLink.mockResolvedValue({
+      id: "acc-user",
+      name: "Owner",
+      type: "FACEBOOK_ACCOUNT",
+      pages: [],
+    });
+    const user = userEvent.setup();
+    renderConnect();
+    await user.click(screen.getByText("agentBuilder.channels.messenger"));
+    await oAuthHandlers.FACEBOOK_ACCOUNT.onSuccess?.({ code: "auth-code" });
+
+    await user.click(await screen.findByRole("button", { name: "pick-done" }));
+
+    await waitFor(() => expect(confirmLink).toHaveBeenCalled());
+    expect(linkChatbotAccount).not.toHaveBeenCalled();
+  });
+
+  it("closes the picker when the sign-in expired", async () => {
+    confirmLink.mockRejectedValue({ statusCode: 7016 });
+    const user = userEvent.setup();
+    renderConnect();
+    await user.click(screen.getByText("agentBuilder.channels.messenger"));
+    await oAuthHandlers.FACEBOOK_ACCOUNT.onSuccess?.({ code: "auth-code" });
+
+    await user.click(await screen.findByRole("button", { name: "pick-done" }));
+
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "pick-done" }),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it("keeps Next locked while the Page picker is open", async () => {
+    const user = userEvent.setup();
+    renderConnect();
+    await user.click(screen.getByText("agentBuilder.channels.messenger"));
+    await oAuthHandlers.FACEBOOK_ACCOUNT.onSuccess?.({ code: "auth-code" });
+
+    await screen.findByRole("button", { name: "pick-done" });
+    expect(screen.getByRole("button", { name: "actions.next" })).toBeDisabled();
+  });
+
   it("closes the Page picker on Quay lại without connecting", async () => {
     const user = userEvent.setup();
     renderConnect();

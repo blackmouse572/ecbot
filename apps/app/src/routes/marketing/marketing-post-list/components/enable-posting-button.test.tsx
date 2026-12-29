@@ -25,16 +25,22 @@ vi.mock("@/hooks/use-oauth-login", () => ({
   },
 }));
 
+const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock("@medusajs/ui", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  toast,
+}));
+
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-const target = { accountName: "Mộc Skincare" } as A;
+const target = { accountId: "page-1", accountName: "Mộc Skincare" } as A;
 
 beforeEach(() => {
   link.mockReset();
   preview.mockReset().mockResolvedValue({ selectionId: "sel-1" });
-  confirm.mockReset().mockResolvedValue({});
+  confirm.mockReset().mockResolvedValue({ pages: [{ id: "page-1" }] });
 });
 
 describe("EnablePostingButton", () => {
@@ -55,6 +61,18 @@ describe("EnablePostingButton", () => {
       externalIds: [],
     });
     expect(link).not.toHaveBeenCalled();
+    expect(toast.success).toHaveBeenCalled();
+  });
+
+  it("fails when the sign-in did not refresh this Page", async () => {
+    confirm.mockResolvedValue({ pages: [{ id: "other-page" }] });
+    toast.success.mockReset();
+    render(<EnablePostingButton target={target} platform="FACEBOOK_ACCOUNT" />);
+
+    await oauth.onSuccess?.({ code: "FBcode" });
+
+    expect(toast.error).toHaveBeenCalledWith("marketing.posts.enable.failed");
+    expect(toast.success).not.toHaveBeenCalled();
   });
 
   it("links an Instagram sign-in as before", async () => {

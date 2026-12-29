@@ -38,7 +38,16 @@ export const EnablePostingButton: FC<Props> = ({ target, platform }) => {
             code,
             platform,
           });
-          await confirmLink.mutateAsync({ selectionId, externalIds: [] });
+          const linked = await confirmLink.mutateAsync({
+            selectionId,
+            externalIds: [],
+          });
+          // Signing in as someone who doesn't manage this Page refreshes
+          // their other Pages, not this one.
+          if (!linked?.pages?.some((page) => page.id === target.accountId)) {
+            toast.error(t("marketing.posts.enable.failed"));
+            return;
+          }
         } else {
           await link.mutateAsync({ code, platform });
         }
