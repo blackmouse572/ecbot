@@ -7,6 +7,13 @@ vi.mock("@/hooks/api", () => ({
   useUnLinkAccount: () => ({ mutateAsync: vi.fn() }),
 }));
 
+const setPaused = vi.hoisted(() => ({ mutate: vi.fn(), isPending: false }));
+
+vi.mock("@/hooks/api/accounts", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useUpdateRepliesPaused: () => setPaused,
+}));
+
 const drawer = vi.hoisted(() => ({ mounted: 0 }));
 
 vi.mock(
@@ -178,5 +185,34 @@ describe("AccountCard", () => {
       screen.getByRole("checkbox", { name: "Select Lumi Coffee OA" }),
     );
     expect(onSelectedChange).toHaveBeenCalledWith(true);
+  });
+
+  it("turns the agent off on the channel from the switch in the footer", () => {
+    setPaused.mutate.mockClear();
+    renderCard();
+
+    const toggle = screen.getByRole("switch", { name: "Agent replies" });
+    expect(toggle).toBeChecked();
+    expect(screen.getByText("Agent replies")).toHaveClass("sr-only");
+    expect(toggle.closest("footer")).not.toBeNull();
+    expect(toggle.closest(".z-10")).not.toBeNull();
+
+    fireEvent.click(toggle);
+    expect(setPaused.mutate).toHaveBeenCalledWith(true, expect.anything());
+  });
+
+  it("shows the switch off on a paused channel, and none on a disconnected or agentless one", () => {
+    const { unmount } = renderCard({ item: item({ repliesPaused: true }) });
+    expect(
+      screen.getByRole("switch", { name: "Agent replies" }),
+    ).not.toBeChecked();
+    unmount();
+
+    const second = renderCard({ item: item({ status: "INACTIVE" }) });
+    expect(screen.queryByRole("switch")).toBeNull();
+    second.unmount();
+
+    renderCard({ item: item({ chatbot: null }) });
+    expect(screen.queryByRole("switch")).toBeNull();
   });
 });
