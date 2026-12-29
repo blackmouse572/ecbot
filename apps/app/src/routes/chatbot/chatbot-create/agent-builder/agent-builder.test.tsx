@@ -89,6 +89,8 @@ vi.mock("@/hooks/api", () => ({
   // actual connect behavior with its own, more specific mocks.
   useUnlinkAccounts: (...args: unknown[]) => unlinkAccounts(...args),
   useLinkAccount: () => ({ mutateAsync: linkAccount, isPending: false }),
+  usePreviewAccountLink: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useConfirmAccountLink: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useChannelQuota: () => ({ full: false, limit: null }),
   useLinkChatbotAccount: () => ({
     mutateAsync: linkChatbotAccount,

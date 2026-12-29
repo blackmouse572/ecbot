@@ -8,6 +8,8 @@ vi.hoisted(() => vi.stubEnv("VITE_INSTAGRAM_APP_ID", "IG_APP"));
 
 const unlinkAccountsMock = vi.fn();
 const linkAccount = vi.fn();
+const previewLink = vi.fn();
+const confirmLink = vi.fn();
 const linkChatbotAccount = vi.fn();
 const unlinkChatbotAccount = vi.fn();
 const provisionWebsiteWidget = vi.fn();
@@ -44,6 +46,8 @@ vi.mock("@/hooks/api", () => ({
   useChannelQuota: () => channelQuota.value,
   useUnlinkAccounts: (...args: unknown[]) => unlinkAccountsMock(...args),
   useLinkAccount: () => ({ mutateAsync: linkAccount, isPending: false }),
+  usePreviewAccountLink: () => ({ mutateAsync: previewLink, isPending: false }),
+  useConfirmAccountLink: () => ({ mutateAsync: confirmLink, isPending: false }),
   useLinkChatbotAccount: () => ({
     mutateAsync: linkChatbotAccount,
     isPending: false,
@@ -57,6 +61,29 @@ vi.mock("@/hooks/api", () => ({
     isPending: false,
   }),
 }));
+
+// The picking itself is covered by pick-channels-step.test.tsx.
+vi.mock(
+  "@/routes/accounts/account-create/components/account-create-form/pick-channels-step",
+  () => ({
+    PickChannelsStep: ({
+      onConfirm,
+      onBack,
+    }: {
+      onConfirm: (ids: string[]) => void;
+      onBack: () => void;
+    }) => (
+      <>
+        <button type="button" onClick={() => onConfirm(["page-1"])}>
+          pick-done
+        </button>
+        <button type="button" onClick={onBack}>
+          pick-back
+        </button>
+      </>
+    ),
+  }),
+);
 
 vi.mock("@/hooks/use-oauth-login", () => ({
   useOAuthLogin: (platform: string, handlers: OAuthHandlers) => {
@@ -116,6 +143,12 @@ function StatefulHarness({ channels = [] as string[] }) {
 beforeEach(() => {
   unlinkAccountsMock.mockReset().mockReturnValue({ accounts: [] });
   linkAccount.mockReset();
+  previewLink.mockReset().mockResolvedValue({
+    selectionId: "sel-1",
+    candidates: [],
+    slotsLeft: null,
+  });
+  confirmLink.mockReset();
   // By default every requested id links cleanly (server reports it back
   // under `linked`, nothing `skipped`); tests that need an id refused, or
   // an unexpected response shape, override this per-call.
@@ -175,11 +208,12 @@ describe("ChannelConnect — plan channel limit", () => {
 });
 
 describe("ChannelConnect", () => {
-  it("links the account and shows a chip after an OAuth success", async () => {
-    linkAccount.mockResolvedValue({
-      data: {
-        data: { id: "acc-1", name: "Lotus Spa", type: "FACEBOOK_ACCOUNT" },
-      },
+  it("links the Pages the user ticks after a Facebook sign-in, and shows a chip", async () => {
+    confirmLink.mockResolvedValue({
+      id: "acc-user",
+      name: "Owner",
+      type: "FACEBOOK_ACCOUNT",
+      pages: [{ id: "page-1", name: "Lotus Page", type: "FACEBOOK_PAGE" }],
     });
 
     const user = userEvent.setup();
@@ -190,48 +224,94 @@ describe("ChannelConnect", () => {
 
     await oAuthHandlers.FACEBOOK_ACCOUNT.onSuccess?.({ code: "auth-code" });
 
+    // Nothing connects before the user picks.
     await waitFor(() =>
-      expect(linkAccount).toHaveBeenCalledWith({
+      expect(previewLink).toHaveBeenCalledWith({
         code: "auth-code",
         platform: "FACEBOOK_ACCOUNT",
       }),
     );
-    await waitFor(() =>
-      expect(linkChatbotAccount).toHaveBeenCalledWith({ accounts: ["acc-1"] }),
-    );
-    expect(onAccountsLinked).toHaveBeenCalledWith([
-      { id: "acc-1", name: "Lotus Spa", type: "FACEBOOK_ACCOUNT" },
-    ]);
-    // The chip actually renders once the account flows back into state,
-    // the same way BuilderThread's reducer feeds it back in practice.
-    expect(await screen.findByText("Lotus Spa")).toBeInTheDocument();
-  });
+    expect(linkAccount).not.toHaveBeenCalled();
+    expect(linkChatbotAccount).not.toHaveBeenCalled();
 
-  it("links only the Facebook pages a response returns, never the user-level account", async () => {
-    linkAccount.mockResolvedValue({
-      data: {
-        data: {
-          id: "acc-user",
-          name: "Owner",
-          type: "FACEBOOK_ACCOUNT",
-          pages: [{ id: "page-1", name: "Lotus Page", type: "FACEBOOK_PAGE" }],
-        },
-      },
+    await user.click(await screen.findByRole("button", { name: "pick-done" }));
+
+    expect(confirmLink).toHaveBeenCalledWith({
+      selectionId: "sel-1",
+      externalIds: ["page-1"],
     });
-
-    const user = userEvent.setup();
-    renderConnect();
-    await user.click(screen.getByText("agentBuilder.channels.messenger"));
-    await oAuthHandlers.FACEBOOK_ACCOUNT.onSuccess?.({ code: "auth-code" });
-
     await waitFor(() =>
-      expect(linkChatbotAccount).toHaveBeenCalledWith({ accounts: ["page-1"] }),
+      expect(linkChatbotAccount).toHaveBeenCalledWith({
+        accounts: ["page-1"],
+      }),
     );
     expect(linkChatbotAccount).not.toHaveBeenCalledWith(
       expect.objectContaining({
         accounts: expect.arrayContaining(["acc-user"]),
       }),
     );
+    expect(await screen.findByText("Lotus Page")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "pick-done" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("links nothing when every ticked Page was taken meanwhile", async () => {
+    confirmLink.mockResolvedValue({
+      id: "acc-user",
+      name: "Owner",
+      type: "FACEBOOK_ACCOUNT",
+      pages: [],
+    });
+    const user = userEvent.setup();
+    renderConnect();
+    await user.click(screen.getByText("agentBuilder.channels.messenger"));
+    await oAuthHandlers.FACEBOOK_ACCOUNT.onSuccess?.({ code: "auth-code" });
+
+    await user.click(await screen.findByRole("button", { name: "pick-done" }));
+
+    await waitFor(() => expect(confirmLink).toHaveBeenCalled());
+    expect(linkChatbotAccount).not.toHaveBeenCalled();
+  });
+
+  it("closes the picker when the sign-in expired", async () => {
+    confirmLink.mockRejectedValue({ statusCode: 7016 });
+    const user = userEvent.setup();
+    renderConnect();
+    await user.click(screen.getByText("agentBuilder.channels.messenger"));
+    await oAuthHandlers.FACEBOOK_ACCOUNT.onSuccess?.({ code: "auth-code" });
+
+    await user.click(await screen.findByRole("button", { name: "pick-done" }));
+
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "pick-done" }),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it("keeps Next locked while the Page picker is open", async () => {
+    const user = userEvent.setup();
+    renderConnect();
+    await user.click(screen.getByText("agentBuilder.channels.messenger"));
+    await oAuthHandlers.FACEBOOK_ACCOUNT.onSuccess?.({ code: "auth-code" });
+
+    await screen.findByRole("button", { name: "pick-done" });
+    expect(screen.getByRole("button", { name: "actions.next" })).toBeDisabled();
+  });
+
+  it("closes the Page picker on Quay lại without connecting", async () => {
+    const user = userEvent.setup();
+    renderConnect();
+    await user.click(screen.getByText("agentBuilder.channels.messenger"));
+    await oAuthHandlers.FACEBOOK_ACCOUNT.onSuccess?.({ code: "auth-code" });
+
+    await user.click(await screen.findByRole("button", { name: "pick-back" }));
+
+    expect(
+      screen.queryByRole("button", { name: "pick-done" }),
+    ).not.toBeInTheDocument();
+    expect(confirmLink).not.toHaveBeenCalled();
   });
 
   it("no stealing: shows a notice and does not add a server-skipped id to local state", async () => {
