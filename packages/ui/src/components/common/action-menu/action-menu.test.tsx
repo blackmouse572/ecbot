@@ -98,7 +98,7 @@ describe("ActionMenu", () => {
   });
   // A risky action (Suspend, Delete) reads red, so it stands apart from the
   // safe ones above it.
-  it("shows a risky action in red", async () => {
+  it("shows a risky action in red, as a button or a link", async () => {
     const router = createMemoryRouter(
       [
         {
@@ -119,6 +119,13 @@ describe("ActionMenu", () => {
                       icon: <PencilSquare />,
                       variant: "danger",
                     },
+                    // A link item renders through its own branch.
+                    {
+                      label: "Suspend",
+                      to: "suspend",
+                      icon: <PencilSquare />,
+                      variant: "danger",
+                    },
                   ],
                 },
               ]}
@@ -133,6 +140,9 @@ describe("ActionMenu", () => {
     await userEvent.setup().click(screen.getByRole("button"));
 
     expect(await screen.findByRole("menuitem", { name: "Delete" })).toHaveClass(
+      "text-ui-fg-error",
+    );
+    expect(screen.getByRole("menuitem", { name: "Suspend" })).toHaveClass(
       "text-ui-fg-error",
     );
     expect(screen.getByRole("menuitem", { name: "Edit" })).not.toHaveClass(
