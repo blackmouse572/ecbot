@@ -1,5 +1,5 @@
 import { PlainTextEditor } from "@/components/common/plain-text-editor";
-import { DitherWave } from "@/components/common/dither/dither-wave";
+import { DitherWave } from "@repo/ui/common-components";
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
 import {
   useMarketingPostVariants,

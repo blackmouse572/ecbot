@@ -1,4 +1,4 @@
-import { Dither } from "@/components/common/dither/dither";
+import { Dither } from "@repo/ui/common-components";
 import type {
   AnalyticsTab,
   WorkspaceAnalytics,

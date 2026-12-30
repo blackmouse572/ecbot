@@ -1,7 +1,6 @@
-import { Dither } from "@/components/common/dither/dither";
 import { useDate } from "@/hooks/use-date";
 import { localizeIngestError } from "@/routes/knowledge-base/utils/localize-ingest-error";
-import { BadgeListSummary } from "@repo/ui/common-components";
+import { BadgeListSummary, Dither } from "@repo/ui/common-components";
 import type { KnowledgeItemResponseDto } from "@repo/client";
 import type { FC } from "react";
 import { useTranslation } from "react-i18next";

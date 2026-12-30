@@ -1,5 +1,5 @@
 import { CustomerAvatar } from "@/components/common/customer-avatar";
-import { Dither } from "@/components/common/dither/dither";
+import { Dither } from "@repo/ui/common-components";
 import type { FollowupListResponseDto } from "@/hooks/api/followups";
 import { channelOf } from "@/components/platform-icon/channel-catalog";
 import {

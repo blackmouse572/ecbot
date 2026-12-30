@@ -1,6 +1,6 @@
 import { canImportHistory } from "@/components/account-history-import";
 import { useFailingChannelFix } from "@/components/account-connect/use-failing-channel-fix";
-import { Dither } from "@/components/common/dither/dither";
+import { Dither } from "@repo/ui/common-components";
 import { channelOf } from "@/components/platform-icon/channel-catalog";
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
 import { useDate } from "@/hooks/use-date";

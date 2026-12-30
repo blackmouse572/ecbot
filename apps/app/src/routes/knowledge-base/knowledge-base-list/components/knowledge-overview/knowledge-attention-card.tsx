@@ -1,4 +1,4 @@
-import { Dither } from "@/components/common/dither/dither";
+import { Dither } from "@repo/ui/common-components";
 import { localizeIngestError } from "@/routes/knowledge-base/utils/localize-ingest-error";
 import { ExclamationCircle } from "@medusajs/icons";
 import { Badge, Text } from "@medusajs/ui";

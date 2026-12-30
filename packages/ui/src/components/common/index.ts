@@ -4,6 +4,7 @@ export * from "./chip-group";
 export * from "./conditional-tooltip";
 export * from "./date-range-display";
 export * from "./display-id";
+export * from "./dither";
 export * from "./empty-table-content";
 export * from "./file-preview";
 export * from "./file-upload";
@@ -22,6 +23,7 @@ export * from "./section";
 export * from "./sidebar-collapsible-section";
 export * from "./single-accordion";
 export * from "./skeleton";
+export * from "./subtle-number";
 // TODO: remove this
 export * from "./sortable-list";
 export * from "./sortable-tree";

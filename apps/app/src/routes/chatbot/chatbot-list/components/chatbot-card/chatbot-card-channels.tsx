@@ -1,4 +1,4 @@
-import { Dither } from "@/components/common/dither/dither";
+import { Dither } from "@repo/ui/common-components";
 import { PlatformIcon } from "@/components/platform-icon/platform-icon";
 import { useDate } from "@/hooks/use-date";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";

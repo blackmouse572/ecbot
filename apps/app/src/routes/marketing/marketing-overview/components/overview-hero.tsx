@@ -1,11 +1,10 @@
-import { Dither } from "@/components/common/dither/dither";
 import type { MarketingOverviewResponseDto } from "@/hooks/api/marketing-overview";
 import { useDate } from "@/hooks/use-date";
 import { useAnalyticsFormat } from "@/routes/dashboard/components/analytics/use-analytics-format";
 import { CogSixTooth, Plus } from "@medusajs/icons";
 import { Container, Heading, Skeleton, Text } from "@medusajs/ui";
 import { useAbility } from "@repo/auth";
-import { ActionMenu } from "@repo/ui/common-components";
+import { ActionMenu, Dither } from "@repo/ui/common-components";
 import { IconCircleCheckFilled } from "@tabler/icons-react";
 import type { FC } from "react";
 import { Trans, useTranslation } from "react-i18next";

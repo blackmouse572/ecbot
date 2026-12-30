@@ -1,4 +1,4 @@
-import { Dither } from "@/components/common/dither/dither";
+import { Dither } from "@repo/ui/common-components";
 import { PHONE_QUERY } from "@/components/table/data-table/constants";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { Badge, Container, Heading } from "@medusajs/ui";

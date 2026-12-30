@@ -56,7 +56,7 @@ export const DitherWave: FC<Props> = ({ className }) => {
           const core = Math.exp(-(((band - 0.4) / 0.24) ** 2));
           const ripple = 0.5 + 0.5 * Math.sin(px / 36 + py / 50 - t * 2.4);
           const level = core * (0.8 + 0.25 * ripple) + 0.07 * ripple;
-          if (level * 64 > BAYER[(y % 8) * 8 + (x % 8)]) {
+          if (level * 64 > (BAYER[(y % 8) * 8 + (x % 8)] ?? 64)) {
             context.fillStyle = core > 0.6 ? CORE : EDGE;
             context.fillRect(px, py, CELL - 1, CELL - 1);
           }

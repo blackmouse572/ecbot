@@ -1,4 +1,3 @@
-import { Dither } from "@/components/common/dither/dither";
 import {
   useDisableToolOnChatbot,
   useGetTool,
@@ -25,7 +24,7 @@ import {
   Text,
   toast,
 } from "@medusajs/ui";
-import { ActionMenu, NoRecords } from "@repo/ui/common-components";
+import { ActionMenu, Dither, NoRecords } from "@repo/ui/common-components";
 import { Accordion } from "@repo/ui/components";
 import { IconTool, IconTrash } from "@tabler/icons-react";
 import { useEffect, useMemo, useState } from "react";

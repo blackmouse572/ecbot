@@ -1,4 +1,4 @@
-import type { DitherTone } from "@/components/common/dither/dither";
+import type { DitherTone } from "@repo/ui/common-components";
 import type { CustomerArrivalGetResponseDto } from "@repo/client";
 import {
   IconCircleDashed,

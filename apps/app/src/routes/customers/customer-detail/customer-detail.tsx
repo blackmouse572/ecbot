@@ -3,7 +3,6 @@ import { useConversations } from "@/hooks/api/conversations";
 import { useCustomer } from "@/hooks/api/customers";
 import { useOrders } from "@/hooks/api/orders";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
-import { SubtleNumber } from "@/components/common/subtle-number/subtle-number";
 import { AnimatedTabsContent } from "@/components/animated-tabs-content";
 import { languageName } from "@/libs/language-name";
 import { ROUTES } from "@/routes/constants";
@@ -19,7 +18,10 @@ import { TagsSection } from "@/routes/conversations/customer-side-panel/componen
 import { PencilSquare, Sparkles } from "@medusajs/icons";
 import { Container, Heading, IconButton, Tabs, Text } from "@medusajs/ui";
 import { Can, useAbility } from "@repo/auth";
-import { TwoColumnPageSkeleton } from "@repo/ui/common-components";
+import {
+  SubtleNumber,
+  TwoColumnPageSkeleton,
+} from "@repo/ui/common-components";
 import { SingleColumnPage, TwoColumnPage } from "@repo/ui/layout";
 import { useState, type FC, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";

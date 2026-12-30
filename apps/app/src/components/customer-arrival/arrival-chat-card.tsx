@@ -1,4 +1,4 @@
-import { Dither } from "@/components/common/dither/dither";
+import { Dither } from "@repo/ui/common-components";
 import type { CustomerArrivalGetResponseDto } from "@repo/client";
 import { clx, Text } from "@medusajs/ui";
 import type { FC } from "react";

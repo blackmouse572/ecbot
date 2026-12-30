@@ -67,11 +67,12 @@ describe("Dither", () => {
         <Dither tone="green" rx={200} ry={80} />
       </>,
     );
-    const [a, b] = [...container.querySelectorAll("svg")];
+    const svgs = [...container.querySelectorAll("svg")];
+    expect(svgs).toHaveLength(2);
     const firstId = (svg: Element) => svg.querySelector("pattern")!.id;
-    expect(firstId(a)).not.toBe(firstId(b));
+    expect(firstId(svgs[0]!)).not.toBe(firstId(svgs[1]!));
     // Every fill points at a pattern inside its own svg.
-    for (const svg of [a, b]) {
+    for (const svg of svgs) {
       for (const rect of svg.querySelectorAll("g rect")) {
         const id = rect.getAttribute("fill")!.slice(5, -1);
         expect(svg.querySelector(`[id="${id}"]`)).not.toBeNull();
