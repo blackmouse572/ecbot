@@ -188,7 +188,7 @@ Any z-indexed region inside the app shell gets `isolate` (its own stacking conte
 - `motion/react` for springs, layout and exit animation; CSS transitions for hover and fade.
 - Easing tokens only (`apps/app/src/index.css`): `ease-out` `cubic-bezier(0.23, 1, 0.32, 1)` to enter and exit, `ease-in-out` `cubic-bezier(0.77, 0, 0.175, 1)` for movement on screen, `ease-drawer` `cubic-bezier(0.32, 0.72, 0, 1)` for drawers. Never `ease-in` on UI.
 - UI motion stays under 300ms. Under `prefers-reduced-motion`, keep fades and drop movement.
-- Recipes from transitions.dev are ported as `index.css` utilities on our easing tokens: `animate-subtle-in` / `-out` (a changed digit, through `SubtleNumber`), `animate-reveal` (content replacing its skeleton), `animate-text-rise` then `animate-text-rise-late` (a heading, then its line), `animate-draw` (a ring with `pathLength="1"`) and `animate-wipe` (a sparkline). They run once and keep the recipe's length (up to 500ms). Never paste transitions.dev's `:root` block: its `--ease-*` names clash with ours.
+- Recipes from transitions.dev are ported as utilities in `@repo/ui/styles/motion.css` on our easing tokens: `animate-subtle-in` / `-out` (a changed digit, through `SubtleNumber`), `animate-reveal` (content replacing its skeleton), `animate-text-rise` then `animate-text-rise-late` (a heading, then its line), `animate-draw` (a ring with `pathLength="1"`) and `animate-wipe` (a sparkline). They run once and keep the recipe's length (up to 500ms). Never paste transitions.dev's `:root` block: its `--ease-*` names clash with ours.
 
 ## 8. Components
 
@@ -236,7 +236,7 @@ Every list page has the same shell:
 
 ### Dates and times
 
-Format every date through `useDate` (`@/hooks/use-date`) or, in tables, `DateCell` / `CreatedAtCell` from `@repo/ui/table`. Never call `toLocaleDateString`, `toLocaleTimeString` or `Intl.DateTimeFormat` in a component: the `ecbot-ui/no-hand-formatted-dates` lint rule flags them.
+Format every date through `useDate` (`@/hooks/use-date` in the app, `@repo/ui/hooks` in other apps) or, in tables, `ShortDateCell` / `DateCell` / `CreatedAtCell` from `@repo/ui/table`. Never call `toLocaleDateString`, `toLocaleTimeString` or `Intl.DateTimeFormat` in a component: the `ecbot-ui/no-hand-formatted-dates` lint rule flags them.
 
 - Today shows the time ("13:55"); this week "Hôm qua 13:55" or "Thứ 3 13:55"; this year "2 thg 12"; older "2 thg 12, 2025". The full date and time is in a tooltip.
 - 24-hour clock everywhere, time pickers included. Times are in the workspace timezone, never UTC.

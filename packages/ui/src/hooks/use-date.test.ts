@@ -2,7 +2,7 @@ import { renderHook } from "@testing-library/react";
 import type { i18n as I18n } from "i18next";
 import { createElement, type ReactNode } from "react";
 import { I18nextProvider } from "react-i18next";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTestI18n } from "../../test/i18n";
 import { useDate } from "./use-date";
 
@@ -55,15 +55,30 @@ describe("useDate", () => {
     expect(withTime).not.toContain(":15");
   });
 
-  it("falls back to the platform format for an unmapped language", () => {
+  it("falls back to the app language's platform format for an unmapped language", () => {
     // A consumer app may ship a language @repo/ui has no date-fns locale for.
-    // That must degrade, not throw.
+    // That must degrade, not throw, and still read in that language rather
+    // than the runtime's.
     const { result } = renderUseDate("fr");
 
     expect(result.current.getFullDate(JULY_7)).toBe(
-      JULY_7.toLocaleDateString(),
+      JULY_7.toLocaleDateString("fr"),
     );
+    expect(
+      result.current.getFullDate({ date: JULY_7, includeTime: true }),
+    ).toBe(JULY_7.toLocaleString("fr"));
   });
+
+  // Detail pages passed an unset `updatedAt` straight in and showed
+  // "Jan 1, 1970". No date reads as a dash, like the table cells.
+  it.each([null, undefined, 0, new Date(0), "nonsense"])(
+    "shows a dash for %s",
+    (value) => {
+      const { result } = renderUseDate("en");
+
+      expect(result.current.getFullDate(value)).toBe("-");
+    },
+  );
 
   it("switches from a relative to an absolute date past maxTime", () => {
     const { result } = renderUseDate("en");
@@ -77,5 +92,74 @@ describe("useDate", () => {
     expect(result.current.getRelativeDateOrFullDate(old)).toBe(
       result.current.getFullDate(old),
     );
+  });
+
+  // A list's "when": short, and the same in every app (Monday 7 Dec 2026).
+  describe("getShortDate", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date(2026, 11, 7, 15, 0));
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it.each([
+      [new Date(2026, 11, 7, 13, 42), "13:42"],
+      [new Date(2026, 11, 6, 21, 18), "Yesterday 21:18"],
+      [new Date(2026, 11, 1, 9, 30), "Tue 09:30"],
+      [new Date(2026, 10, 28, 8, 0), "28 Nov"],
+      [new Date(2025, 9, 2, 8, 0), "2 Oct 2025"],
+      // Ahead, for reminders: tomorrow, then the weekday, then the day.
+      [new Date(2026, 11, 8, 9, 0), "Tomorrow 09:00"],
+      [new Date(2026, 11, 10, 14, 0), "Thu 14:00"],
+      [new Date(2026, 11, 20, 8, 0), "20 Dec"],
+    ])("shows %s as %s", (date, expected) => {
+      const { result } = renderUseDate("en");
+
+      expect(result.current.getShortDate(date)).toBe(expected);
+    });
+
+    it("shows a dash for no date", () => {
+      const { result } = renderUseDate("en");
+
+      expect(result.current.getShortDate(null)).toBe("-");
+    });
+
+    // Inside a sentence the day word follows the time; Vietnamese writes the
+    // weekday lower case there ("từ 09:30 thứ 3").
+    it("puts the day after the time inside a sentence", () => {
+      const en = renderUseDate("en").result.current;
+      const vi = renderUseDate("vi").result.current;
+
+      expect(
+        en.getShortDate(new Date(2026, 11, 6, 20, 30), { inSentence: true }),
+      ).toBe("yesterday at 20:30");
+      expect(
+        vi.getShortDate(new Date(2026, 11, 1, 9, 30), { inSentence: true }),
+      ).toBe("09:30 thứ 3");
+    });
+  });
+
+  describe("getDay", () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date(2026, 11, 7, 15, 0));
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it.each([
+      [new Date(2026, 11, 7, 8, 0), "today"],
+      [new Date(2026, 11, 6, 21, 18), "yesterday"],
+      [new Date(2026, 11, 8, 9, 0), "tomorrow"],
+      [new Date(2026, 11, 14, 9, 0), "14 Dec"],
+      [new Date(2025, 9, 2, 8, 0), "2 Oct 2025"],
+    ])("shows %s as %s", (date, expected) => {
+      const { result } = renderUseDate("en");
+
+      expect(result.current.getDay(date)).toBe(expected);
+    });
   });
 });

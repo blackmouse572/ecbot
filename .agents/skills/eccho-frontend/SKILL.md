@@ -53,7 +53,7 @@ Use `useDataTable` + `_DataTable` with `use-*-table-columns` / `-filters` / `-qu
 </important>
 
 <important if="you are showing a date or time">
-Use `useDate` (`@/hooks/use-date`) or `DateCell` / `CreatedAtCell` from `@repo/ui/table`, never `toLocaleDateString`, `toLocaleTimeString` or `Intl.DateTimeFormat` (lint: `ecbot-ui/no-hand-formatted-dates`). 24-hour clock, workspace timezone, "-" for no date. DESIGN.md, "Dates and times".
+Use `useDate` (`@/hooks/use-date`) or `ShortDateCell` / `DateCell` / `CreatedAtCell` from `@repo/ui/table`, never `toLocaleDateString`, `toLocaleTimeString` or `Intl.DateTimeFormat` (lint: `ecbot-ui/no-hand-formatted-dates`). 24-hour clock, workspace timezone, "-" for no date. DESIGN.md, "Dates and times".
 </important>
 
 <important if="you are showing a state, a status or a category">
