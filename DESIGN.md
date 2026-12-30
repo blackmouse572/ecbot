@@ -230,7 +230,7 @@ Every list page has the same shell:
 - One **primary** button, top right, for the main create action. Secondary actions (Nhập file, Cài đặt) sit to its left. Never a dropdown as the only create button.
 - Filter row: "Thêm bộ lọc" left, search and the sort button right. Sort only with that button (`orderBy` on `_DataTable`); column titles never sort (lint: `ecbot-ui/no-column-header-sort`).
 - At most six columns at 1440px. Hide a column that is empty or the same on every row. Long text truncates with a tooltip.
-- Row actions sit in a ⋯ `ActionMenu` in the last column, on every row.
+- Row actions sit in a ⋯ `ActionMenu` in the last column, on every row. A risky action (Suspend, Delete) goes in the last group with `variant: "danger"`, keeping its confirm.
 - No pagination bar when there is one page.
 - A short list of things with a face and a state (Agent, Kênh) may be a card grid (`DataTableGrid`) instead of rows. The header card keeps the title, filters, search and sort; the cards sit on the page ground, each with its own link, ⋯ menu and switch. Checkboxes show only after "Chọn nhiều" (`DataTableSelectToggle`).
 
