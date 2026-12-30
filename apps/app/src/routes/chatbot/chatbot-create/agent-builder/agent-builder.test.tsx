@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { useEffect } from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { analytics } from "@/analytics";
 import { AgentBuilder } from "./agent-builder";
 
 // Same pattern as `hooks/use-media-query.test.ts`: stub `window.matchMedia`
@@ -278,7 +279,10 @@ describe("AgentBuilder", () => {
     closeModal.mockReset();
   });
 
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
 
   describe("the hero (step 0)", () => {
     it("shows the title, subtitle, a large input and template cards", () => {
@@ -410,6 +414,7 @@ describe("AgentBuilder", () => {
           escalated: [],
         },
       });
+      const capture = vi.spyOn(analytics, "captureOnce");
       renderBuilder("/ws/chatbot/create?learnRun=run-1");
       // L4: one sheet, known answers on top as table rows with their source.
       expect(
@@ -426,6 +431,11 @@ describe("AgentBuilder", () => {
           name: "agentBuilder.learn.sourcePage",
         }),
       ).toBeInTheDocument();
+      expect(capture).toHaveBeenCalledWith(
+        "agent_learn_draft_opened:run-1",
+        "agent_learn_draft_opened",
+        { facts: 1, channel_count: 1 },
+      );
       expect(
         within(identity).getAllByRole("button", {
           name: /^agentBuilder\.learn\.editRow: /,
