@@ -9,7 +9,7 @@
     "cf-typegen": "wrangler types"
   },
   "dependencies": {
-    "hono": "^4.13.23",
+    "hono": "^4.13.26",
     "valibot": "^1.5.0"
   },
   "devDependencies": {
