@@ -1,8 +1,9 @@
 import { createProfile } from "@repo/agent-blueprint";
+import { TooltipProvider } from "@medusajs/ui";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useEffect } from "react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AgentBuilder } from "./agent-builder";
 
@@ -69,6 +70,7 @@ const learnRun = vi.fn();
 const learnRuns = vi.fn();
 const startLearn = vi.fn();
 const cancelLearn = vi.fn();
+const linkLearnRun = vi.fn();
 const closeModal = vi.fn();
 
 // `to-chatbot-payload.ts` pulls in `../../constants`, which imports `@/i18n`
@@ -116,6 +118,7 @@ vi.mock("@/hooks/api", () => ({
   useAgentLearnRun: (id: string | null) => ({ run: id ? learnRun(id) : null }),
   useStartAgentLearn: () => ({ mutate: startLearn, isPending: false }),
   useCancelAgentLearn: () => ({ mutate: cancelLearn, isPending: false }),
+  useLinkLearnRunChatbot: () => ({ mutate: linkLearnRun, isPending: false }),
   isLearnRunOpen: (run?: { status: string } | null) =>
     run?.status === "QUEUED" || run?.status === "RUNNING",
 }));
@@ -271,6 +274,7 @@ describe("AgentBuilder", () => {
     learnRuns.mockReset().mockReturnValue([]);
     startLearn.mockReset();
     cancelLearn.mockReset();
+    linkLearnRun.mockReset();
     closeModal.mockReset();
   });
 
@@ -410,6 +414,87 @@ describe("AgentBuilder", () => {
       expect(
         screen.getByText("agentBuilder.learn.needsYou"),
       ).toBeInTheDocument();
+    });
+
+    const doneRun = (extra: Record<string, unknown> = {}) => ({
+      id: "run-1",
+      status: "DONE",
+      accountIds: ["acc-1"],
+      sources: [
+        { accountId: "acc-1", name: "Mộc Skincare", platform: "FACEBOOK_PAGE" },
+      ],
+      draft: {
+        answers: {
+          business_type: { type: "choice", choice: "beauty", confidence: 0.97 },
+        },
+        facts: {},
+        greeting: "",
+        escalated: [],
+      },
+      ...extra,
+    });
+
+    it("saves the draft agent on the run, and keeps a Page another agent uses quiet", async () => {
+      learnAccounts.mockReturnValue([page]);
+      learnRun.mockReturnValue(doneRun());
+      linkChatbotAccount.mockResolvedValue({
+        data: {
+          data: {
+            linked: [],
+            skipped: [{ id: "acc-1", name: "Mộc Skincare" }],
+          },
+        },
+      });
+      renderBuilder("/ws/chatbot/create?learnRun=run-1");
+      await screen.findByText("agentBuilder.learn.learned");
+      await answerCurrent(); // businessName
+      await answerCurrent(); // agentName, creates the draft
+      await waitFor(() =>
+        expect(linkLearnRun).toHaveBeenCalledWith({
+          id: "run-1",
+          chatbotId: "bot-1",
+        }),
+      );
+      await waitFor(() =>
+        expect(linkChatbotAccount).toHaveBeenCalledWith({
+          accounts: ["acc-1"],
+        }),
+      );
+      expect(toastError).not.toHaveBeenCalled();
+    });
+
+    it("opens the agent already made from a run instead of a new draft", async () => {
+      learnAccounts.mockReturnValue([page]);
+      learnRun.mockReturnValue(doneRun({ chatbotId: "bot-9" }));
+      render(
+        <MemoryRouter initialEntries={["/ws/chatbot/create?learnRun=run-1"]}>
+          <Routes>
+            <Route path="/ws/chatbot/create" element={<AgentBuilder />} />
+            <Route path="/ws/chatbot/:id" element={<p>agent page</p>} />
+          </Routes>
+        </MemoryRouter>,
+      );
+      expect(await screen.findByText("agent page")).toBeInTheDocument();
+      expect(create).not.toHaveBeenCalled();
+    });
+
+    it("marks a channel another agent answers on, but still lets it be picked", async () => {
+      learnAccounts.mockReturnValue([
+        { ...page, chatbot: { id: "bot-x", name: "Ecbot Assistant" } },
+      ]);
+      render(
+        <TooltipProvider>
+          <MemoryRouter>
+            <AgentBuilder />
+          </MemoryRouter>
+        </TooltipProvider>,
+      );
+      expect(
+        screen.getByRole("img", { name: "agentBuilder.learn.inUse" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "agentBuilder.learn.next" }),
+      ).toBeEnabled();
     });
 
     const running = {

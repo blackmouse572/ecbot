@@ -1,6 +1,7 @@
 import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { AccountRepositoryModule } from '@app/modules/account/repository/account.repository.module';
+import { ChatbotRepositoryModule } from '@app/modules/chatbot/repository/chatbot.repository.module';
 import { NotificationModule } from '@app/modules/notification/notification.module';
 import { PlatformModule } from '@app/modules/platform/platform.module';
 import { CloudTasksQueueModule } from '@app/worker/cloud-tasks-queue.module';
@@ -15,6 +16,7 @@ import { AgentLearnService } from './services/agent-learn.service';
         CloudTasksQueueModule,
         AccountRepositoryModule,
         AgentLearnRepositoryModule,
+        ChatbotRepositoryModule,
         NotificationModule,
         PlatformModule,
     ],

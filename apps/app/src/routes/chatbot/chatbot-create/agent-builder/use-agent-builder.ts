@@ -16,6 +16,7 @@ import type {
 import {
   useCreateChatbot,
   useLinkChatbotAccount,
+  useLinkLearnRunChatbot,
   useToggleChatbotActivate,
   useUpdateChatbot,
 } from "@/hooks/api";
@@ -174,7 +175,11 @@ export function useAgentBuilder({
   // replaces it, so an abandoned start never links to the next one's draft.
   const prefillLinked = useRef(false);
   const pendingLink = useRef<LinkedAccountRef[] | "prefill" | null>(null);
+  // The learn run a start came from: its draft agent is saved on the run,
+  // so opening the run again (bell, agent list) opens this agent.
+  const learnRunId = useRef<string | null>(null);
   const queuePrefillLink = () => {
+    learnRunId.current = null;
     pendingLink.current =
       ensurePrefillChannel && !prefillLinked.current ? "prefill" : null;
   };
@@ -233,6 +238,7 @@ export function useAgentBuilder({
         type: s.platform as LinkedAccountRef["type"],
       }));
     pendingLink.current = channels.length ? channels : null;
+    learnRunId.current = run.id;
     dispatch({
       type: "start",
       profile,
@@ -308,9 +314,12 @@ export function useAgentBuilder({
         const linked = channels.filter((c) => result?.linked?.includes(c.id));
         if (linked.length)
           dispatch({ type: "accountsLinked", accounts: linked });
-        for (const c of channels)
-          if (!linked.includes(c))
-            toast.error(t("agentBuilder.ui.channelInUse", { name: c.name }));
+        // A channel a learn run read keeps the agent it already has: the
+        // picker said so, so only the quick-create channel warns here.
+        if (pending === "prefill")
+          for (const c of channels)
+            if (!linked.includes(c))
+              toast.error(t("agentBuilder.ui.channelInUse", { name: c.name }));
       } catch {
         toast.error(t("agentBuilder.ui.connectFailed"));
       }
@@ -318,6 +327,15 @@ export function useAgentBuilder({
     // The profile changes on every start: a restart's new pending link runs
     // against the draft that already exists.
   }, [state.chatbotId, state.profile, ensurePrefillChannel, linkPrefill, t]);
+
+  const linkLearnRun = useLinkLearnRunChatbot();
+  const linkRun = linkLearnRun.mutate;
+  useEffect(() => {
+    const runId = learnRunId.current;
+    if (!state.chatbotId || !runId) return;
+    learnRunId.current = null;
+    linkRun({ id: runId, chatbotId: state.chatbotId });
+  }, [state.chatbotId, state.profile, linkRun]);
 
   // After the draft exists, every answer saves the full payload (debounced).
   // No longer serialized against account link/unlink (fix round 3): since

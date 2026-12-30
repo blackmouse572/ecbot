@@ -27,7 +27,7 @@ export class AgentLearnRunRepository extends DatabaseRepository<AgentLearnRunEnt
     ): Promise<AgentLearnRunEntity | null> {
         return this.findOne(
             { id, workspace: workspaceId, deletedAt: null },
-            withDraft ? { populate: ['draft'] } : undefined
+            { populate: withDraft ? ['draft', 'chatbot'] : ['chatbot'] }
         );
     }
 
@@ -48,6 +48,12 @@ export class AgentLearnRunRepository extends DatabaseRepository<AgentLearnRunEnt
                 status: {
                     $in: [...ACTIVE, ENUM_AGENT_LEARN_RUN_STATUS.DONE],
                 },
+                // A draft the builder already made an agent from shows as that
+                // agent. Agents are soft-deleted, so a deleted one frees the draft.
+                $or: [
+                    { chatbot: null },
+                    { chatbot: { deletedAt: { $ne: null } } },
+                ],
                 deletedAt: null,
             },
             {

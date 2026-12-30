@@ -5,7 +5,16 @@ import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { EASE_OUT } from "@/libs/motion";
 import { ROUTES } from "@/routes/constants";
 import { PlusMini } from "@medusajs/icons";
-import { Badge, Button, Checkbox, Heading, Text, clx } from "@medusajs/ui";
+import {
+  Badge,
+  Button,
+  Checkbox,
+  Heading,
+  Text,
+  Tooltip,
+  clx,
+} from "@medusajs/ui";
+import { IconAlertTriangle } from "@tabler/icons-react";
 import { ScrollArea } from "@repo/ui/components";
 import { motion, useReducedMotion } from "motion/react";
 import { useState, type FC } from "react";
@@ -17,6 +26,8 @@ type Props = {
   accounts: AccountListResponseDto[];
   /** The channel the builder was opened from, when a run can read it: ticked and tagged. */
   currentId?: string;
+  /** The builder's own draft agent (a restart), which never counts as another agent. */
+  ownChatbotId?: string | null;
   starting: boolean;
   onStart: (accountIds: string[]) => void;
   onDescribe: () => void;
@@ -26,6 +37,7 @@ type Props = {
 export const LearnPicker: FC<Props> = ({
   accounts,
   currentId,
+  ownChatbotId,
   starting,
   onStart,
   onDescribe,
@@ -74,6 +86,10 @@ export const LearnPicker: FC<Props> = ({
               {accounts.map((account, i) => {
                 const checked = picked.includes(account.id);
                 const channel = channelOf(account.type);
+                const otherAgent =
+                  account.chatbot && account.chatbot.id !== ownChatbotId
+                    ? account.chatbot.name
+                    : null;
                 return (
                   <motion.li
                     key={account.id}
@@ -124,6 +140,24 @@ export const LearnPicker: FC<Props> = ({
                           )}
                         </Text>
                       </span>
+                      {otherAgent && (
+                        <Tooltip
+                          content={t("agentBuilder.learn.inUse", {
+                            agent: otherAgent,
+                          })}
+                          maxWidth={260}
+                        >
+                          <span
+                            role="img"
+                            aria-label={t("agentBuilder.learn.inUse", {
+                              agent: otherAgent,
+                            })}
+                            className="text-ui-tag-orange-icon flex shrink-0"
+                          >
+                            <IconAlertTriangle size={16} stroke={1.75} />
+                          </span>
+                        </Tooltip>
+                      )}
                       {account.id === currentId && (
                         <Badge size="2xsmall" color="blue">
                           {t("agentBuilder.learn.current")}

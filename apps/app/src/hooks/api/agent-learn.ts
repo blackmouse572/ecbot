@@ -1,6 +1,7 @@
 import {
   agentLearnWorkspaceControllerCancelV1,
   agentLearnWorkspaceControllerGetV1,
+  agentLearnWorkspaceControllerLinkChatbotV1,
   agentLearnWorkspaceControllerListV1,
   agentLearnWorkspaceControllerStartV1,
   type AgentLearnRunResponseDto,
@@ -85,6 +86,28 @@ export const useCancelAgentLearn = () => {
     mutationFn: (id: string) =>
       agentLearnWorkspaceControllerCancelV1({
         path: { workspace: workspace!.slug, learnRunId: id },
+        throwOnError: true,
+      }).then(unwrap),
+    onSuccess: (run) => {
+      if (run)
+        queryClient.setQueryData(agentLearnQueryKeys.detail(run.id), run);
+      queryClient.invalidateQueries({ queryKey: agentLearnQueryKeys.lists() });
+    },
+  });
+};
+
+/**
+ * Saves the agent the builder made from a run's draft, so opening the run
+ * again opens that agent. A failure only means the bell opens a new draft.
+ */
+export const useLinkLearnRunChatbot = () => {
+  const { workspace } = useWorkspace();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, chatbotId }: { id: string; chatbotId: string }) =>
+      agentLearnWorkspaceControllerLinkChatbotV1({
+        path: { workspace: workspace!.slug, learnRunId: id },
+        body: { chatbotId },
         throwOnError: true,
       }).then(unwrap),
     onSuccess: (run) => {

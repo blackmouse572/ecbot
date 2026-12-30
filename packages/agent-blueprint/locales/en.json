@@ -624,6 +624,7 @@
     "connected_other": "{{count}} channels connected",
     "picked": "{{count}} picked",
     "current": "Open channel",
+    "inUse": "{{agent}} already answers on this channel. The new agent still learns from it, and {{agent}} keeps replying here.",
     "readPage": "Reads the Page and recent chats",
     "readProfile": "Reads the profile and recent chats",
     "connectNew": "Connect a new channel",
