@@ -112,7 +112,8 @@ export class AgentLearnService {
         workspaceId: string,
         userId: string,
         accountIds: string[] | undefined,
-        fromAccountId?: string
+        fromAccountId?: string,
+        agentName?: string
     ): Promise<AgentLearnRunResponseDto> {
         const picked = [
             ...new Set(
@@ -170,6 +171,7 @@ export class AgentLearnService {
                 chatsPerChannel:
                     (await this.chatLimit?.getChatsPerChannel(workspaceId)) ??
                     AGENT_LEARN_DEFAULT_CHATS,
+                agentName: agentName?.trim() || null,
             })
             .catch((err: unknown) => {
                 // Two starts at once: the one-active-run index lets one in.

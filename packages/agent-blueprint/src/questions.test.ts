@@ -440,3 +440,13 @@ describe("newAgentQuestionGroups", () => {
     }
   });
 });
+
+describe("required questions", () => {
+  it("asks only for the agent name, every other question can be skipped", () => {
+    const required = buildQuestionGroups(createProfile("ecommerce", "vi"))
+      .flatMap((g) => g.questions)
+      .filter((q) => q.required)
+      .map((q) => q.id);
+    expect(required).toEqual(["agentName"]);
+  });
+});

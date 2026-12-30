@@ -10,6 +10,7 @@ import {
   initialBuilderState,
   isComplete,
   isDraftReady,
+  savedProfile,
   steps,
   type BuilderState,
 } from "./builder-state";
@@ -613,5 +614,49 @@ describe("learned source tags", () => {
       value: "restaurant",
     });
     expect(next.learnSources).toEqual({});
+  });
+});
+
+describe("answer later", () => {
+  it("keeps the preset goals when the goals question is skipped", () => {
+    const s = startedFromTemplate();
+    const goals = steps(s.profile!).find((x) => x.question.id === "goals")!;
+    const skipped = builderReducer(s, {
+      type: "skip",
+      question: goals.question,
+    });
+    expect(skipped.profile!.goals).toEqual(s.profile!.goals);
+    expect(skipped.profile!.goals.length).toBeGreaterThan(0);
+  });
+
+  it("reopens an agent on the first question the owner hasn't answered", () => {
+    const s = builderReducer(initialBuilderState, {
+      type: "hydrate",
+      profile: {
+        ...createProfile("beauty", "vi"),
+        answered: ["businessType", "businessName", "agentName"],
+      },
+      chatbotId: "c1",
+      finished: false,
+    });
+    expect(s.answered).toEqual(
+      expect.arrayContaining(["businessType", "businessName", "agentName"]),
+    );
+    // The free-text hours are asked through the hours picker instead.
+    expect(s.answered).toContain("facts.opening_hours");
+    expect(s.answered).not.toContain("openingHours");
+    expect(currentStep(s)?.question.id).not.toBe("agentName");
+    expect(isComplete(s)).toBe(false);
+  });
+
+  it("saves what the owner answered with the profile", () => {
+    const s = builderReducer(startedFromTemplate(), {
+      type: "answer",
+      question: steps(startedFromTemplate().profile!).find(
+        (x) => x.question.id === "businessName",
+      )!.question,
+      value: "Mộc",
+    });
+    expect(savedProfile(s)?.answered).toEqual(["businessType", "businessName"]);
   });
 });

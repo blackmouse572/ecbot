@@ -144,11 +144,9 @@ export function buildQuestionGroups(
 
   const identity: Question[] = [
     q("businessType", "single", {
-      required: true,
       choices: choicesOf("types"),
     }),
     q("businessName", "text", {
-      required: true,
       titleKey: personal
         ? "agentBuilder.questions.ownerName.title"
         : "agentBuilder.questions.businessName.title",
@@ -163,6 +161,8 @@ export function buildQuestionGroups(
         : `agentBuilder.examples.${type.id}.businessName`,
     }),
     q("agentName", "text", {
+      // The only answer an agent needs before it is created; everything else
+      // the owner can skip and answer later from the agent page.
       required: true,
       placeholderKey: "agentBuilder.questions.agentName.placeholder",
     }),
@@ -170,7 +170,6 @@ export function buildQuestionGroups(
       ? []
       : [q("channels", "multi", { choices: choicesOf("channels") })]),
     q("goals", "multi", {
-      required: true,
       descriptionKey: "agentBuilder.questions.goals.description",
       choices: choicesOf("goals", goalIds),
     }),
@@ -194,7 +193,6 @@ export function buildQuestionGroups(
       choices: choicesOf("personality"),
     }),
     q("formality", "single", {
-      required: true,
       choices: choicesOf("formality"),
     }),
   ];
@@ -251,19 +249,17 @@ export function buildQuestionGroups(
 
   const rules: Question[] = [
     q("rules", "multi", { choices: choicesOf("rules") }),
-    q("unsure", "single", { required: true, choices: choicesOf("unsure") }),
+    q("unsure", "single", { choices: choicesOf("unsure") }),
   ];
 
   const interaction: Question[] = [
     q("replyLength", "single", {
-      required: true,
       choices: choicesOf("replyLength"),
     }),
     q("emoji", "boolean"),
     ...(profile.primaryLanguage === "vi"
       ? [
           q("addressStyle", "single", {
-            required: true,
             choices: choicesOf("addressStyle"),
           }),
         ]
@@ -273,7 +269,6 @@ export function buildQuestionGroups(
       ? []
       : [
           q("afterHours", "single", {
-            required: true,
             choices: choicesOf("afterHours"),
           }),
         ]),

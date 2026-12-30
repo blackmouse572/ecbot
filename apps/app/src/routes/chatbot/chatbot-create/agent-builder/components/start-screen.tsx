@@ -126,10 +126,12 @@ export const StartScreen: FC<{ builder: AgentBuilderController }> = ({
       .map((a) => ({ name: a.name, type: a.type }));
 
   const [pickedIds, setPickedIds] = useState<string[]>([]);
-  const learn = (ids: string[]) => {
+  const [pickedName, setPickedName] = useState("");
+  const learn = (ids: string[], agentName: string) => {
     setPickedIds(ids);
+    setPickedName(agentName);
     start.mutate(
-      { accountIds: ids },
+      { accountIds: ids, agentName: agentName || undefined },
       {
         onSuccess: (created) => created && setRunId(created.id),
         onError: () => toast.error(t("agentBuilder.learn.startFailed")),
@@ -170,7 +172,7 @@ export const StartScreen: FC<{ builder: AgentBuilderController }> = ({
         onClose={() => handleSuccess()}
         onRetry={() => {
           leaveRun();
-          learn(run?.accountIds ?? pickedIds);
+          learn(run?.accountIds ?? pickedIds, run?.agentName ?? pickedName);
         }}
         onDescribe={() => {
           leaveRun();

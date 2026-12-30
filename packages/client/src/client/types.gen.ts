@@ -6083,6 +6083,10 @@ export type AgentLearnRunResponseDto = {
      * The agent made from this run's draft, null until the builder makes one or after it is deleted
      */
     chatbotId?: string | null;
+    /**
+     * The agent name typed on the picker, if any
+     */
+    agentName?: string | null;
     createdAt: string;
 };
 
@@ -6095,6 +6099,10 @@ export type AgentLearnStartRequestDto = {
      * The channel the builder was opened from (quick create), used when no channel is picked
      */
     fromAccountId?: string;
+    /**
+     * The agent name typed before learning; the draft agent is created with it
+     */
+    agentName?: string;
 };
 
 export type AgentLearnChatbotRequestDto = {

@@ -49,6 +49,9 @@ vi.mock("./components", () => {
 vi.mock("./components/chatbot-share-dialog", () => ({
   ChatbotShareDialog: () => null,
 }));
+vi.mock("./components/chatbot-unanswered-alert", () => ({
+  ChatbotUnansweredAlert: () => null,
+}));
 vi.mock("../../../components/ai-chat/ai-chat-card", () => ({
   AIChatCard: ({ renderHeaderEnd }: { renderHeaderEnd?: ReactNode }) => (
     <section aria-label="test chat">{renderHeaderEnd}</section>

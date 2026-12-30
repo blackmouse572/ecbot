@@ -11,7 +11,6 @@
     "skipped": "Đã bỏ qua",
     "yes": "Có",
     "no": "Không",
-    "draftCreated": "Agent đã được lưu nháp. Hãy thử trò chuyện ở bên phải.",
     "saveFailed": "Chưa lưu được agent. Câu trả lời vẫn được giữ và sẽ thử lại ở câu tiếp theo.",
     "done": "Đã xong. Hãy kích hoạt agent khi bạn thấy hài lòng.",
     "finish": "Kích hoạt agent",
@@ -69,7 +68,14 @@
     "customAddressMissing": "Bạn điền đủ cả hai cách xưng hô nhé.",
     "activateNow": "Kích hoạt ngay",
     "activateLater": "Để sau",
-    "activateAsk": "Thử hỏi agent ở bên phải. Khi thấy ổn, kích hoạt để agent bắt đầu trả lời khách nhé?"
+    "activateAsk": "Thử hỏi agent ở bên phải. Khi thấy ổn, kích hoạt để agent bắt đầu trả lời khách nhé?",
+    "createdTitle": "Đã tạo agent {{name}}",
+    "createdBody": "Chỉ tên agent là bắt buộc. Các câu còn lại bạn trả lời lúc nào cũng được.",
+    "later": "Để sau",
+    "unanswered_one": "Còn {{count}} câu chưa trả lời",
+    "unanswered_other": "Còn {{count}} câu chưa trả lời",
+    "unansweredHint": "Cải thiện agent bằng cách trả lời các câu hỏi.",
+    "answerMore": "Trả lời tiếp"
   },
   "groups": {
     "identity": "Về doanh nghiệp",
@@ -669,6 +675,21 @@
     "cardFinishedAt": "Xong lúc {{time}}",
     "viewProgress": "Xem tiến độ",
     "viewDraft": "Xem bản nháp",
-    "needsYou": "Cần bạn chọn"
+    "needsYou": "Cần bạn chọn",
+    "nameLabel": "Tên agent",
+    "nameHint": "Khách thấy tên này khi agent trả lời. Bắt buộc.",
+    "search": "Tìm kênh theo tên",
+    "noMatch": "Không có kênh nào tên như vậy.",
+    "range": "{{from}} đến {{to}} trên {{total}} kênh",
+    "page": "Trang {{page}} / {{pages}}",
+    "prevPage": "Trước",
+    "nextPage": "Sau",
+    "trailTitle": "Học từ kênh",
+    "readSource_one": "{{name}}: {{count}} cuộc trò chuyện",
+    "readSource_other": "{{name}}: {{count}} cuộc trò chuyện",
+    "readSourceFailed": "{{name}}: chưa đọc được",
+    "working": "Đang làm",
+    "seconds_one": "{{count}} giây",
+    "seconds_other": "{{count}} giây"
   }
 }

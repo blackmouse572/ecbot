@@ -174,6 +174,7 @@ describe('AgentLearnService', () => {
                 userId: 'u1',
                 accountIds: ['a1', 'a2'],
                 chatsPerChannel: 50,
+                agentName: null,
             });
             expect(cloudTasks.enqueue).toHaveBeenCalledWith(
                 AGENT_LEARN_QUEUE,
@@ -182,6 +183,20 @@ describe('AgentLearnService', () => {
                 { taskName: 'agent-learn-run-new' }
             );
             expect(res.status).toBe(STATUS.QUEUED);
+        });
+
+        it('keeps the agent name typed on the picker for the draft', async () => {
+            const res = await service.start(
+                WS,
+                'u1',
+                ['a1'],
+                undefined,
+                '  Linh '
+            );
+            expect(repository.createQueued).toHaveBeenCalledWith(
+                expect.objectContaining({ agentName: 'Linh' })
+            );
+            expect(res.agentName).toBe('Linh');
         });
 
         it('uses the channel the builder was opened from when none is picked', async () => {

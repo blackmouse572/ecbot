@@ -57,14 +57,16 @@ export class AgentLearnWorkspaceController {
     async start(
         @WorkspacePayload() workspace: WorkspaceEntity,
         @AuthJwtPayload('user') userId: string,
-        @Body() { accountIds, fromAccountId }: AgentLearnStartRequestDto
+        @Body()
+        { accountIds, fromAccountId, agentName }: AgentLearnStartRequestDto
     ): Promise<IResponse<AgentLearnRunResponseDto>> {
         return {
             data: await this.agentLearnService.start(
                 workspace.id,
                 userId,
                 accountIds,
-                fromAccountId
+                fromAccountId,
+                agentName
             ),
         };
     }
