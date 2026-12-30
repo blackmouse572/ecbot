@@ -359,7 +359,14 @@ describe('AgentLearnService', () => {
     describe('linkChatbot', () => {
         it('links a done run to the agent made from its draft', async () => {
             run.status = STATUS.DONE;
+            run.draft = { facts: { phone: {} } };
             const res = await service.linkChatbot(WS, 'run-1', 'bot-1');
+            expect(repository.findInWorkspace).toHaveBeenCalledWith(
+                WS,
+                'run-1',
+                true
+            );
+            expect(res.draft).toEqual({ facts: { phone: {} } });
             expect(chatbots.findOne).toHaveBeenCalledWith({
                 id: 'bot-1',
                 workspace: WS,
@@ -370,7 +377,16 @@ describe('AgentLearnService', () => {
             expect(res.chatbotId).toBe('bot-1');
         });
 
+        it('refuses a run that is not done', async () => {
+            run.status = STATUS.RUNNING;
+            await expect(
+                service.linkChatbot(WS, 'run-1', 'bot-1')
+            ).rejects.toBeInstanceOf(NotFoundException);
+            expect(run.chatbot).toBeUndefined();
+        });
+
         it('refuses an agent outside the workspace', async () => {
+            run.status = STATUS.DONE;
             chatbots.findOne.mockResolvedValueOnce(null);
             await expect(
                 service.linkChatbot(WS, 'run-1', 'bot-x')

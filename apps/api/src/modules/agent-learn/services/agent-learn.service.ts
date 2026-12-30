@@ -230,7 +230,14 @@ export class AgentLearnService {
         id: string,
         chatbotId: string
     ): Promise<AgentLearnRunResponseDto> {
-        const run = await this.findOrFail(workspaceId, id);
+        const run = await this.findOrFail(workspaceId, id, true);
+        // Only a finished draft becomes an agent; a working run keeps its card.
+        if (run.status !== ENUM_AGENT_LEARN_RUN_STATUS.DONE) {
+            throw new NotFoundException({
+                statusCode: ENUM_AGENT_LEARN_STATUS_CODE_ERROR.NOT_FOUND,
+                message: 'agentBuilder.learn.error.notFound',
+            });
+        }
         const chatbot = await this.chatbotRepository.findOne({
             id: chatbotId,
             workspace: workspaceId,

@@ -74,6 +74,7 @@ export class AgentLearnRunResponseDto {
     finishedAt?: Date | null;
 
     @ApiProperty({
+        type: String,
         required: false,
         nullable: true,
         description:

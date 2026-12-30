@@ -89,3 +89,17 @@ describe('AgentLearnRunRepository.claimForJob', () => {
         expect((nativeUpdate.mock.calls[0] as any[])[1].id).toBe('r1');
     });
 });
+
+describe('AgentLearnRunRepository.findOpen', () => {
+    it('hides a draft that has a live agent, but not one whose agent was deleted', async () => {
+        const find = jest.fn(async () => []);
+        const repo = new AgentLearnRunRepository({} as any);
+        (repo as any).find = find;
+        await repo.findOpen('ws-1');
+        expect((find.mock.calls[0] as any[])[0]).toMatchObject({
+            workspace: 'ws-1',
+            deletedAt: null,
+            $or: [{ chatbot: null }, { chatbot: { deletedAt: { $ne: null } } }],
+        });
+    });
+});

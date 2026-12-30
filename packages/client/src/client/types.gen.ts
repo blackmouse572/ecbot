@@ -6082,9 +6082,7 @@ export type AgentLearnRunResponseDto = {
     /**
      * The agent made from this run's draft, null until the builder makes one or after it is deleted
      */
-    chatbotId?: {
-        [key: string]: unknown;
-    } | null;
+    chatbotId?: string | null;
     createdAt: string;
 };
 

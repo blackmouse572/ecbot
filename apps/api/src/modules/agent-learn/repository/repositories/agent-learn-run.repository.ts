@@ -48,8 +48,12 @@ export class AgentLearnRunRepository extends DatabaseRepository<AgentLearnRunEnt
                 status: {
                     $in: [...ACTIVE, ENUM_AGENT_LEARN_RUN_STATUS.DONE],
                 },
-                // A draft the builder already made an agent from shows as that agent.
-                chatbot: null,
+                // A draft the builder already made an agent from shows as that
+                // agent. Agents are soft-deleted, so a deleted one frees the draft.
+                $or: [
+                    { chatbot: null },
+                    { chatbot: { deletedAt: { $ne: null } } },
+                ],
                 deletedAt: null,
             },
             {
