@@ -323,7 +323,9 @@ export const DataTableRoot = <TData,>({
           </div>
         )}
       </div>
-      {pagination && (
+      {/* DESIGN.md: no pagination bar when there is one page. Past the first
+          page it stays, so a page emptied by a delete still has a way back. */}
+      {pagination && (table.getPageCount() > 1 || pageIndex > 0) && (
         <div className={clx({ "border-t": layout === "fill" })}>
           <Pagination
             canNextPage={table.getCanNextPage()}

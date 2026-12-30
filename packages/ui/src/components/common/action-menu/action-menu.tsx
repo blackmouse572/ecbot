@@ -13,6 +13,8 @@ export type Action = {
    * Optional tooltip to display when a disabled action is hovered.
    */
   disabledTooltip?: string | ReactNode;
+  /** A risky action (Suspend, Delete): red, and placed in the last group. */
+  variant?: "danger";
 } & (
   | {
       to: string;
@@ -84,6 +86,8 @@ export const ActionMenu: FC<ActionMenuProps> = ({
                         className={clx(
                           "[&_svg]:text-ui-fg-subtle flex items-center gap-x-2",
                           {
+                            "text-ui-fg-error [&_svg]:text-ui-fg-error":
+                              action.variant === "danger",
                             "[&_svg]:text-ui-fg-disabled": action.disabled,
                           },
                         )}
@@ -100,6 +104,8 @@ export const ActionMenu: FC<ActionMenuProps> = ({
                       className={clx(
                         "[&_svg]:text-ui-fg-subtle flex items-center gap-x-2",
                         {
+                          "text-ui-fg-error [&_svg]:text-ui-fg-error":
+                            action.variant === "danger",
                           "[&_svg]:text-ui-fg-disabled": action.disabled,
                         },
                       )}

@@ -96,4 +96,47 @@ describe("ActionMenu", () => {
     // Radix copies this onto the portaled wrapper; popovers are z-50.
     expect(await screen.findByRole("menu")).toHaveClass("z-50");
   });
+  // A risky action (Suspend, Delete) reads red, so it stands apart from the
+  // safe ones above it.
+  it("shows a risky action in red", async () => {
+    const router = createMemoryRouter(
+      [
+        {
+          path: "/",
+          element: (
+            <ActionMenu
+              groups={[
+                {
+                  actions: [
+                    { label: "Edit", to: "edit", icon: <PencilSquare /> },
+                  ],
+                },
+                {
+                  actions: [
+                    {
+                      label: "Delete",
+                      onClick: () => {},
+                      icon: <PencilSquare />,
+                      variant: "danger",
+                    },
+                  ],
+                },
+              ]}
+            />
+          ),
+        },
+      ],
+      { initialEntries: ["/"] },
+    );
+    render(<RouterProvider router={router} />);
+
+    await userEvent.setup().click(screen.getByRole("button"));
+
+    expect(await screen.findByRole("menuitem", { name: "Delete" })).toHaveClass(
+      "text-ui-fg-error",
+    );
+    expect(screen.getByRole("menuitem", { name: "Edit" })).not.toHaveClass(
+      "text-ui-fg-error",
+    );
+  });
 });
