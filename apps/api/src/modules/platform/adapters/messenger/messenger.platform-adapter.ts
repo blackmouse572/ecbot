@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/nestjs';
 import { uploadLimits } from '../../constants/upload-limits.constant';
 import { ENUM_ACCOUNT_TYPE } from '@app/modules/account/enums/account.enum';
 import { AccountEntity } from '@app/modules/account/repository/entities/account.entity';
@@ -419,6 +420,10 @@ export class MessengerPlatformAdapter extends PlatformAdapter {
                 this.logger.warn(
                     `learn: Page details unreadable for account ${account.id}: ${(err as Error).message}`
                 );
+                Sentry.captureException(err, {
+                    tags: { feature: 'agent_learn', step: 'page_profile' },
+                    extra: { accountId: account.id },
+                });
                 return [] as string[];
             }
         );
