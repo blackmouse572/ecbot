@@ -31,6 +31,12 @@ def _line(event: LearnEvent) -> str:
     return event.model_dump_json(exclude_none=True) + "\n"
 
 
+def _status(step: str, update: dict) -> str:
+    if update.get("failed"):
+        return "failed"
+    return "skipped" if _skipped(step, update) else "done"
+
+
 def _skipped(step: str, update: dict) -> bool:
     if step == "escalate":
         return not update.get("escalated")
@@ -54,8 +60,9 @@ async def learn_events(req: LearnRequest) -> AsyncIterator[str]:
                 update = update or {}
                 for usage in update.get("usage") or []:
                     yield _line(LearnEvent(type="usage", step=step, usage=usage))
-                status = "skipped" if _skipped(step, update) else "done"
-                yield _line(LearnEvent(type="step", step=step, status=status))
+                yield _line(
+                    LearnEvent(type="step", step=step, status=_status(step, update))
+                )
                 index = STEPS.index(step)
                 if index + 1 < len(STEPS):
                     yield _line(

@@ -54,13 +54,20 @@ export class AgentLearnAiService {
             input: resp.data,
             crlfDelay: Infinity,
         });
-        for await (const line of lines) {
-            if (!line.trim()) continue;
-            try {
-                yield JSON.parse(line) as IAgentLearnAiEvent;
-            } catch {
-                // A cut-off last line: the run ends without a result.
+        try {
+            for await (const line of lines) {
+                if (!line.trim()) continue;
+                try {
+                    yield JSON.parse(line) as IAgentLearnAiEvent;
+                } catch {
+                    // A cut-off last line: the run ends without a result.
+                }
             }
+        } finally {
+            // A cancelled run stops reading early: close the response so
+            // apps/ai stops its workflow (and its model calls) too.
+            lines.close();
+            resp.data.destroy();
         }
     }
 }

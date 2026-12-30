@@ -294,6 +294,7 @@ export class InstagramPlatformAdapter extends PlatformAdapter {
         account: AccountEntity,
         { since, maxChats }: ILearnReadOptions
     ): Promise<ILearnRead> {
+        // Like Messenger: an unreadable bio or chat page keeps what was read.
         const me = await this.httpGet<{
             username?: string;
             name?: string;
@@ -302,12 +303,19 @@ export class InstagramPlatformAdapter extends PlatformAdapter {
         }>(this.graphUrl('me'), {
             access_token: this.token(account),
             fields: 'username,name,biography,website',
+        }).catch((err: unknown) => {
+            this.logger.warn(
+                `learn: Instagram bio unreadable for account ${account.id}: ${(err as Error).message}`
+            );
+            return null;
         });
-        const profile = [
-            ...profileLine('Tên', me.name || me.username),
-            ...profileLine('Giới thiệu', me.biography),
-            ...profileLine('Website', me.website),
-        ];
+        const profile = me
+            ? [
+                  ...profileLine('Tên', me.name || me.username),
+                  ...profileLine('Giới thiệu', me.biography),
+                  ...profileLine('Website', me.website),
+              ]
+            : [];
 
         const chats: ILearnRead['chats'] = [];
         let after: string | undefined;
@@ -323,7 +331,7 @@ export class InstagramPlatformAdapter extends PlatformAdapter {
                 limit: String(Math.min(maxChats, LEARN_CONVERSATION_PAGE_SIZE)),
             };
             if (after) params.after = after;
-            const page = await this.httpGet<{
+            let page: {
                 data?: {
                     messages?: {
                         data?: {
@@ -335,7 +343,20 @@ export class InstagramPlatformAdapter extends PlatformAdapter {
                     };
                 }[];
                 paging?: { cursors?: { after?: string }; next?: string };
-            }>(this.graphUrl('me/conversations'), params);
+            };
+            try {
+                page = await this.httpGet<typeof page>(
+                    this.graphUrl('me/conversations'),
+                    params
+                );
+            } catch (err: unknown) {
+                // Nothing read at all: the channel is unreadable, say so.
+                if (!me && !chats.length) throw err;
+                this.logger.warn(
+                    `learn: Instagram chats stopped for account ${account.id}: ${(err as Error).message}`
+                );
+                break;
+            }
             for (const convo of page.data ?? []) {
                 const lines = (convo.messages?.data ?? [])
                     .filter(

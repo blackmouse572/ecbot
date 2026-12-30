@@ -2,7 +2,10 @@ import { DatabaseRepository } from '@app/common/database/bases/database.reposito
 import { EntityManager } from '@mikro-orm/postgresql';
 import { Injectable } from '@nestjs/common';
 import { ENUM_PAGINATION_ORDER_DIRECTION_TYPE } from '@app/common/pagination/enums/pagination.enum';
-import { ENUM_AGENT_LEARN_RUN_STATUS } from '../../enums/agent-learn.enum';
+import {
+    ENUM_AGENT_LEARN_RUN_STATUS,
+    ENUM_AGENT_LEARN_STEP,
+} from '../../enums/agent-learn.enum';
 import { WorkspaceEntity } from '@app/modules/workspace/repository/entities/workspace.entity';
 import { AgentLearnRunEntity } from '../entities/agent-learn-run.entity';
 
@@ -70,6 +73,34 @@ export class AgentLearnRunRepository extends DatabaseRepository<AgentLearnRunEnt
         });
         await this.em.persistAndFlush(run);
         return run;
+    }
+
+    /**
+     * Takes the run for one job delivery in a single update: a queued run, or
+     * a running one whose worker died before `staleBefore`. Cloud Tasks can
+     * deliver twice; only one delivery gets `true`.
+     */
+    async claimForJob(id: string, staleBefore: Date): Promise<boolean> {
+        const claimed = await this.em.nativeUpdate(
+            AgentLearnRunEntity,
+            {
+                id,
+                deletedAt: null,
+                $or: [
+                    { status: ENUM_AGENT_LEARN_RUN_STATUS.QUEUED },
+                    {
+                        status: ENUM_AGENT_LEARN_RUN_STATUS.RUNNING,
+                        startedAt: { $lt: staleBefore },
+                    },
+                ],
+            },
+            {
+                status: ENUM_AGENT_LEARN_RUN_STATUS.RUNNING,
+                step: ENUM_AGENT_LEARN_STEP.READ,
+                startedAt: new Date(),
+            }
+        );
+        return claimed > 0;
     }
 
     async findForJob(id: string): Promise<AgentLearnRunEntity | null> {

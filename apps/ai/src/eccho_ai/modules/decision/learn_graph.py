@@ -78,6 +78,8 @@ class LearnState(TypedDict, total=False):
     failed_facts: list[str]
     greeting: str
     escalated: list[str]
+    # Set by the step whose model call threw, so the stream says "failed".
+    failed: bool
     # Each step adds only what it spent; the reducer keeps the whole list.
     usage: Annotated[list[LearnUsage], operator.add]
 
@@ -204,7 +206,13 @@ async def choose(state: LearnState) -> LearnState:
             except Exception as exc:  # noqa: BLE001 - later steps still run
                 logger.warning("decision.learn choose fallback failed err=%s", exc)
                 report_model_failure(exc, AppVars.EXTRACT_MODEL)
-                answers = {}
+                return {
+                    "answers": {},
+                    "failed": True,
+                    "usage": _usage_entry(
+                        "choose", AppVars.EXTRACT_MODEL, cb.usage_metadata
+                    ),
+                }
         return {
             "answers": answers,
             "usage": _usage_entry("choose", AppVars.EXTRACT_MODEL, cb.usage_metadata),
@@ -215,7 +223,8 @@ async def choose(state: LearnState) -> LearnState:
         )
     except Exception as exc:  # noqa: BLE001 - later steps still run
         logger.warning("decision.learn choose failed err=%s", exc)
-        return {"answers": {}}
+        report_model_failure(exc, AppVars.DECISION_MODEL)
+        return {"answers": {}, "failed": True}
     usage = usage_from_decisions(response)
     return {
         "answers": answers_from_decisions(response, typed),
@@ -248,7 +257,13 @@ async def extract(state: LearnState) -> LearnState:
         except Exception as exc:  # noqa: BLE001 - the owner fills the fields
             logger.warning("decision.learn extract failed err=%s", exc)
             report_model_failure(exc, AppVars.WRITE_MODEL)
-            facts = {}
+            return {
+                "facts": {},
+                "failed": True,
+                "usage": _usage_entry(
+                    "extract", AppVars.WRITE_MODEL, cb.usage_metadata
+                ),
+            }
     return {
         "facts": facts,
         "usage": _usage_entry("extract", AppVars.WRITE_MODEL, cb.usage_metadata),
@@ -345,6 +360,14 @@ async def escalate(state: LearnState) -> LearnState:
         except Exception as exc:  # noqa: BLE001 - the first pass's answers stay
             logger.warning("decision.learn escalate failed err=%s", exc)
             report_model_failure(exc, AppVars.WRITE_MODEL)
+            # Nothing was looked at again: keep the first pass as it was.
+            return {
+                "escalated": [],
+                "failed": True,
+                "usage": _usage_entry(
+                    "escalate", AppVars.WRITE_MODEL, cb.usage_metadata
+                ),
+            }
     return {
         "answers": answers,
         "facts": facts,
@@ -378,7 +401,12 @@ async def write(state: LearnState) -> LearnState:
             greeting = str(reply.content).strip().strip('"').strip()[:GREETING_TEXT_MAX]
         except Exception as exc:  # noqa: BLE001 - the owner writes it
             logger.warning("decision.learn write failed err=%s", exc)
-            greeting = ""
+            report_model_failure(exc, AppVars.WRITE_MODEL)
+            return {
+                "greeting": "",
+                "failed": True,
+                "usage": _usage_entry("write", AppVars.WRITE_MODEL, cb.usage_metadata),
+            }
     return {
         "greeting": greeting,
         "usage": _usage_entry("write", AppVars.WRITE_MODEL, cb.usage_metadata),

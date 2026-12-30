@@ -8,7 +8,11 @@ import {
     Optional,
     UnprocessableEntityException,
 } from '@nestjs/common';
-import { MikroORM, RequestContext } from '@mikro-orm/core';
+import {
+    MikroORM,
+    RequestContext,
+    UniqueConstraintViolationException,
+} from '@mikro-orm/core';
 import { buildExtractFields } from '@repo/agent-blueprint';
 import { plainToInstance } from 'class-transformer';
 import { MessageService } from '@app/common/message/services/message.service';
@@ -156,14 +160,26 @@ export class AgentLearnService {
             });
         }
 
-        const run = await this.repository.createQueued({
-            workspaceId,
-            userId,
-            accountIds: picked,
-            chatsPerChannel:
-                (await this.chatLimit?.getChatsPerChannel(workspaceId)) ??
-                AGENT_LEARN_DEFAULT_CHATS,
-        });
+        const run = await this.repository
+            .createQueued({
+                workspaceId,
+                userId,
+                accountIds: picked,
+                chatsPerChannel:
+                    (await this.chatLimit?.getChatsPerChannel(workspaceId)) ??
+                    AGENT_LEARN_DEFAULT_CHATS,
+            })
+            .catch((err: unknown) => {
+                // Two starts at once: the one-active-run index lets one in.
+                if (err instanceof UniqueConstraintViolationException) {
+                    throw new ConflictException({
+                        statusCode:
+                            ENUM_AGENT_LEARN_STATUS_CODE_ERROR.IN_PROGRESS,
+                        message: 'agentBuilder.learn.error.inProgress',
+                    });
+                }
+                throw err;
+            });
         try {
             await this.schedule(run.id);
         } catch (err: unknown) {
@@ -205,17 +221,10 @@ export class AgentLearnService {
 
     /** The queue job. Safe to run twice: only a queued, or a dead running, run starts. */
     async run(id: string): Promise<void> {
+        const staleBefore = new Date(Date.now() - AGENT_LEARN_STALE_MS);
+        if (!(await this.repository.claimForJob(id, staleBefore))) return;
         const run = await this.repository.findForJob(id);
         if (!run) return;
-        const stale =
-            run.status === ENUM_AGENT_LEARN_RUN_STATUS.RUNNING &&
-            this.isStale(run);
-        if (run.status !== ENUM_AGENT_LEARN_RUN_STATUS.QUEUED && !stale) return;
-
-        run.status = ENUM_AGENT_LEARN_RUN_STATUS.RUNNING;
-        run.step = ENUM_AGENT_LEARN_STEP.READ;
-        run.startedAt = new Date();
-        await this.repository.flush();
 
         try {
             const { reads, sources } = await this.readSources(run);
@@ -261,6 +270,8 @@ export class AgentLearnService {
             this.logger.warn(
                 `learn run ${run.id} failed: ${(err as Error).message}`
             );
+            // A cancel that landed while apps/ai was working stays a cancel.
+            if (await this.isCancelled(run.id)) return;
             await this.finish(run, ENUM_AGENT_LEARN_ERROR.AI_FAILED);
         }
     }

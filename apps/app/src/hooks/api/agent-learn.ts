@@ -69,12 +69,7 @@ export const useAgentLearnRuns = (options?: { enabled?: boolean }) => {
       agentLearnWorkspaceControllerListV1({
         path: { workspace: workspace!.slug },
         throwOnError: true,
-      }).then(
-        // SAFETY: the list route returns an array; its docs type one run.
-        (res) =>
-          ((res as unknown as { data?: { data?: AgentLearnRunResponseDto[] } })
-            .data?.data ?? []) as AgentLearnRunResponseDto[],
-      ),
+      }).then((res) => res.data?.data ?? []),
     refetchInterval: (query) =>
       query.state.data?.some(isLearnRunOpen) ? POLL_MS : false,
     ...options,

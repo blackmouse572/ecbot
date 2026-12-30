@@ -1656,7 +1656,7 @@
           "autoincrement": false,
           "primary": false,
           "nullable": false,
-          "unique": false,
+          "unique": true,
           "length": null,
           "precision": null,
           "scale": null,
@@ -1849,6 +1849,17 @@
           "keyName": "agent_learn_runs_deleted_at_index",
           "unique": false,
           "primary": false
+        },
+        {
+          "columnNames": [
+            "workspace_id"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "agent_learn_runs_one_active",
+          "unique": true,
+          "primary": false,
+          "expression": "CREATE UNIQUE INDEX agent_learn_runs_one_active ON public.agent_learn_runs USING btree (workspace_id) WHERE ((deleted = false) AND (status = ANY (ARRAY['QUEUED'::text, 'RUNNING'::text])))"
         },
         {
           "columnNames": [
