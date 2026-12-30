@@ -35,6 +35,7 @@ import { ActivationAsk } from "./activation-ask";
 import { AnswerMessage } from "./answer-message";
 import { ChannelsAnswer } from "./channels-answer";
 import { DraftCreatedAlert } from "./draft-created-alert";
+import { LearnedSheet } from "./learned-sheet";
 import { StartScreen } from "./start-screen";
 import { QuestionTurn } from "./question-turn";
 import { RecommendationsTurn } from "./recommendations-turn";
@@ -124,6 +125,34 @@ export function BuilderThread(builder: AgentBuilderController) {
         />
       );
 
+    const renderTurn = (question: Question) => (
+      <QuestionTurn
+        key={`${question.id}:${state.editing ?? ""}`}
+        question={question}
+        profile={profile}
+        suggestion={state.suggestion}
+        position={{
+          // Answers the description gave count as done (#256).
+          current: state.editing
+            ? all.findIndex((s) => s.question.id === question.id) + 1
+            : all.filter((s) => state.answered.includes(s.question.id)).length +
+              1,
+          total: all.length,
+        }}
+        onAnswer={(value) => answer(question, value)}
+        onSkip={() => dispatch({ type: "skip", question })}
+        chatbotId={state.chatbotId}
+        linkedAccounts={state.linkedAccounts}
+        onAccountsLinked={(accounts) =>
+          dispatch({ type: "accountsLinked", accounts })
+        }
+        onAccountsUnlinked={(ids) =>
+          dispatch({ type: "accountsUnlinked", ids })
+        }
+      />
+    );
+    const learnSheet = state.source === "learn";
+
     // Section E (kept by the wireframe delta): step 0's answer, once a
     // description or template was chosen.
     const step0Answer =
@@ -163,11 +192,65 @@ export function BuilderThread(builder: AgentBuilderController) {
       </motion.div>
     );
 
+    const activationItem = (
+      <MessageScrollerItem
+        messageId="activation"
+        scrollAnchor={waiting}
+        className={clx(
+          "flex flex-col gap-4",
+          ENTER_LIFT_180,
+          "[transition-delay:40ms]",
+        )}
+      >
+        <UsesTurn {...builder} />
+        {!awaitsUses(state) && <RecommendationsTurn {...builder} />}
+        {!awaitsRecommendations(state) && <ActivationAsk {...builder} />}
+        {state.finished && !state.activateLater && finishedMessage}
+      </MessageScrollerItem>
+    );
+
+    // L4: a learned draft is one sheet of what the agent knows; the open
+    // question waits inline in its section.
+    const sheet = learnSheet && (
+      <LearnedSheet
+        profile={profile}
+        groups={questionGroups(profile, catalogOrder, state)}
+        known={(q) =>
+          state.answered.includes(q.id) && q.id !== current?.question.id
+        }
+        current={waiting ? null : (current?.question ?? null)}
+        renderCurrent={(question) => (
+          <MessageScrollerItem
+            messageId={question.id}
+            scrollAnchor
+            className="flex flex-col gap-3"
+          >
+            {!state.editing && (
+              <StatusBadge color="orange" className="self-start">
+                {t("agentBuilder.learn.needsYou")}
+              </StatusBadge>
+            )}
+            {renderTurn(question)}
+          </MessageScrollerItem>
+        )}
+        learnSources={state.learnSources}
+        subtitle={step0Answer ?? ""}
+        left={all.filter((s) => !state.answered.includes(s.question.id)).length}
+        alert={draftAlert}
+        summaryFor={(q) =>
+          q.id === "channels" && state.linkedAccounts.length
+            ? state.linkedAccounts.map((a) => a.name).join(", ")
+            : null
+        }
+        onEdit={(questionId) => dispatch({ type: "edit", questionId })}
+      />
+    );
+
     return (
       <MessageScroller className="h-full">
         <MessageScrollerViewport>
           <MessageScrollerContent className="mx-auto flex w-full max-w-[680px] flex-col gap-4 p-4 pb-24 md:p-8">
-            {step0Answer !== null && (
+            {!learnSheet && step0Answer !== null && (
               <div className="flex flex-col gap-4">
                 <Message from="assistant">
                   <MessageContent>
@@ -201,14 +284,9 @@ export function BuilderThread(builder: AgentBuilderController) {
               </div>
             )}
 
-            {state.source === "learn" && (
-              <Message from="assistant">
-                <MessageContent>
-                  {t("agentBuilder.learn.learned")}
-                </MessageContent>
-              </Message>
-            )}
-            {nameAhead && draftAlert}
+            {sheet}
+            {learnSheet && asking && activationItem}
+            {!learnSheet && nameAhead && draftAlert}
 
             {state.source === "describe" && (
               <Message from="assistant">
@@ -222,157 +300,95 @@ export function BuilderThread(builder: AgentBuilderController) {
               </Message>
             )}
 
-            {questionGroups(profile, catalogOrder, state).map((group) => {
-              const visible = group.questions.filter(
-                (q) =>
-                  (state.answered.includes(q.id) && !answeredAhead(q.id)) ||
-                  (!waiting && q.id === current?.question.id),
-              );
-              if (!visible.length) return null;
-              return (
-                <div key={group.id} className="flex flex-col gap-4">
-                  <Marker variant="separator">
-                    <MarkerContent>{t(group.titleKey)}</MarkerContent>
-                  </Marker>
-                  {visible.map((question) => {
-                    const animateAnswer =
-                      hydrated.current && question.id === latestAnswered;
-                    return (
-                      <Fragment key={question.id}>
-                        {question.id === current?.question.id ? (
-                          <MessageScrollerItem
-                            messageId={question.id}
-                            scrollAnchor
-                            className={clx(
-                              "flex flex-col gap-4",
-                              // L4: what learning didn't find waits on the owner.
-                              state.source === "learn" &&
-                                !state.editing &&
-                                "border-ui-tag-orange-border bg-ui-tag-orange-bg/40 animate-reveal rounded-lg border-l-2 py-3 pr-3 pl-4",
-                            )}
-                          >
-                            {state.source === "learn" && !state.editing && (
-                              <StatusBadge
-                                color="orange"
-                                className="self-start"
-                              >
-                                {t("agentBuilder.learn.needsYou")}
-                              </StatusBadge>
-                            )}
-                            <QuestionTurn
-                              key={`${question.id}:${state.editing ?? ""}`}
-                              question={question}
-                              profile={profile}
-                              suggestion={state.suggestion}
-                              position={{
-                                // Answers the description gave count as done (#256).
-                                current: state.editing
-                                  ? all.findIndex(
-                                      (s) => s.question.id === question.id,
-                                    ) + 1
-                                  : all.filter((s) =>
-                                      state.answered.includes(s.question.id),
-                                    ).length + 1,
-                                total: all.length,
-                              }}
-                              onAnswer={(value) => answer(question, value)}
-                              onSkip={() =>
-                                dispatch({ type: "skip", question })
-                              }
-                              chatbotId={state.chatbotId}
-                              linkedAccounts={state.linkedAccounts}
-                              onAccountsLinked={(accounts) =>
-                                dispatch({ type: "accountsLinked", accounts })
-                              }
-                              onAccountsUnlinked={(ids) =>
-                                dispatch({ type: "accountsUnlinked", ids })
-                              }
-                            />
-                          </MessageScrollerItem>
-                        ) : (
-                          // Section D: the question asked, then the answer given.
-                          <div className="flex flex-col gap-4">
-                            <Message from="assistant">
-                              <MessageContent>
-                                {t(question.askKey)}
-                              </MessageContent>
-                            </Message>
-                            {question.id === "channels" && state.chatbotId ? (
-                              <ChannelsAnswer
-                                question={question}
-                                linkedAccounts={state.linkedAccounts}
-                                channels={profile.channels}
-                                className={
-                                  animateAnswer
-                                    ? clx(
-                                        ENTER_LIFT_180,
-                                        "[transition-delay:0ms]",
-                                      )
-                                    : undefined
-                                }
-                                onEdit={() =>
-                                  dispatch({
-                                    type: "edit",
-                                    questionId: question.id,
-                                  })
-                                }
-                              />
-                            ) : (
-                              <AnswerMessage
-                                question={question}
-                                profile={profile}
-                                source={state.learnSources[question.id]}
-                                className={
-                                  animateAnswer
-                                    ? clx(
-                                        ENTER_LIFT_180,
-                                        "[transition-delay:0ms]",
-                                      )
-                                    : undefined
-                                }
-                                onEdit={() =>
-                                  dispatch({
-                                    type: "edit",
-                                    questionId: question.id,
-                                  })
-                                }
-                              />
-                            )}
-                          </div>
-                        )}
-                        {/* L4: the draft is made once it has a name, right
+            {!learnSheet &&
+              questionGroups(profile, catalogOrder, state).map((group) => {
+                const visible = group.questions.filter(
+                  (q) =>
+                    (state.answered.includes(q.id) && !answeredAhead(q.id)) ||
+                    (!waiting && q.id === current?.question.id),
+                );
+                if (!visible.length) return null;
+                return (
+                  <div key={group.id} className="flex flex-col gap-4">
+                    <Marker variant="separator">
+                      <MarkerContent>{t(group.titleKey)}</MarkerContent>
+                    </Marker>
+                    {visible.map((question) => {
+                      const animateAnswer =
+                        hydrated.current && question.id === latestAnswered;
+                      return (
+                        <Fragment key={question.id}>
+                          {question.id === current?.question.id ? (
+                            <MessageScrollerItem
+                              messageId={question.id}
+                              scrollAnchor
+                              className="flex flex-col gap-4"
+                            >
+                              {renderTurn(question)}
+                            </MessageScrollerItem>
+                          ) : (
+                            // Section D: the question asked, then the answer given.
+                            <div className="flex flex-col gap-4">
+                              <Message from="assistant">
+                                <MessageContent>
+                                  {t(question.askKey)}
+                                </MessageContent>
+                              </Message>
+                              {question.id === "channels" && state.chatbotId ? (
+                                <ChannelsAnswer
+                                  question={question}
+                                  linkedAccounts={state.linkedAccounts}
+                                  channels={profile.channels}
+                                  className={
+                                    animateAnswer
+                                      ? clx(
+                                          ENTER_LIFT_180,
+                                          "[transition-delay:0ms]",
+                                        )
+                                      : undefined
+                                  }
+                                  onEdit={() =>
+                                    dispatch({
+                                      type: "edit",
+                                      questionId: question.id,
+                                    })
+                                  }
+                                />
+                              ) : (
+                                <AnswerMessage
+                                  question={question}
+                                  profile={profile}
+                                  source={state.learnSources[question.id]}
+                                  className={
+                                    animateAnswer
+                                      ? clx(
+                                          ENTER_LIFT_180,
+                                          "[transition-delay:0ms]",
+                                        )
+                                      : undefined
+                                  }
+                                  onEdit={() =>
+                                    dispatch({
+                                      type: "edit",
+                                      questionId: question.id,
+                                    })
+                                  }
+                                />
+                              )}
+                            </div>
+                          )}
+                          {/* L4: the draft is made once it has a name, right
                         after that answer; the rest can wait (Để sau). */}
-                        {question.id === "agentName" &&
-                          !nameAhead &&
-                          draftAlert}
-                        {question.id === anchor && asking && (
-                          <MessageScrollerItem
-                            messageId="activation"
-                            scrollAnchor={waiting}
-                            className={clx(
-                              "flex flex-col gap-4",
-                              ENTER_LIFT_180,
-                              "[transition-delay:40ms]",
-                            )}
-                          >
-                            <UsesTurn {...builder} />
-                            {!awaitsUses(state) && (
-                              <RecommendationsTurn {...builder} />
-                            )}
-                            {!awaitsRecommendations(state) && (
-                              <ActivationAsk {...builder} />
-                            )}
-                            {state.finished &&
-                              !state.activateLater &&
-                              finishedMessage}
-                          </MessageScrollerItem>
-                        )}
-                      </Fragment>
-                    );
-                  })}
-                </div>
-              );
-            })}
+                          {question.id === "agentName" &&
+                            !nameAhead &&
+                            draftAlert}
+                          {question.id === anchor && asking && activationItem}
+                        </Fragment>
+                      );
+                    })}
+                  </div>
+                );
+              })}
 
             {builder.saveError && (
               <Marker className="text-ui-fg-error">

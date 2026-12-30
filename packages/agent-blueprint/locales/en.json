@@ -690,6 +690,10 @@
     "readSourceFailed": "{{name}}: couldn't read",
     "working": "Working",
     "seconds_one": "{{count}} second",
-    "seconds_other": "{{count}} seconds"
+    "seconds_other": "{{count}} seconds",
+    "sheetTitle": "{{name}} agent draft",
+    "sheetTitleNoName": "Agent draft",
+    "youPicked": "You chose",
+    "editRow": "Edit {{label}}"
   }
 }
