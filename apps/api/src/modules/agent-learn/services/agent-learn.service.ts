@@ -24,6 +24,7 @@ import {
 } from 'src/app/ai-usage-meter.interface';
 import { AccountEntity } from '@app/modules/account/repository/entities/account.entity';
 import { AccountRepository } from '@app/modules/account/repository/repositories/account.repository';
+import { ChatbotRepository } from '@app/modules/chatbot/repository/repositories/chatbot.repository';
 import { parseWireTokenUsage } from '@app/modules/chatbot/interfaces/token-usage-wire.interface';
 import {
     NotificationPriority,
@@ -93,6 +94,7 @@ export class AgentLearnService {
         private readonly orm: MikroORM,
         private readonly repository: AgentLearnRunRepository,
         private readonly accountRepository: AccountRepository,
+        private readonly chatbotRepository: ChatbotRepository,
         private readonly registry: PlatformAdapterRegistry,
         private readonly ai: AgentLearnAiService,
         private readonly cloudTasks: CloudTasksQueueClient,
@@ -111,7 +113,8 @@ export class AgentLearnService {
         workspaceId: string,
         userId: string,
         accountIds: string[] | undefined,
-        fromAccountId?: string
+        fromAccountId?: string,
+        agentName?: string
     ): Promise<AgentLearnRunResponseDto> {
         const picked = [
             ...new Set(
@@ -169,6 +172,7 @@ export class AgentLearnService {
                 chatsPerChannel:
                     (await this.chatLimit?.getChatsPerChannel(workspaceId)) ??
                     AGENT_LEARN_DEFAULT_CHATS,
+                agentName: agentName?.trim() || null,
             })
             .catch((err: unknown) => {
                 // Two starts at once: the one-active-run index lets one in.
@@ -217,6 +221,40 @@ export class AgentLearnService {
             run.finishedAt ??= new Date();
             await this.repository.flush();
         }
+        return this.mapGet(run);
+    }
+
+    /**
+     * The builder made an agent from this run's draft: opening the run again
+     * (bell, agent list) opens that agent, not a second draft.
+     */
+    async linkChatbot(
+        workspaceId: string,
+        id: string,
+        chatbotId: string
+    ): Promise<AgentLearnRunResponseDto> {
+        const run = await this.findOrFail(workspaceId, id, true);
+        // Only a finished draft becomes an agent; a working run keeps its card.
+        if (run.status !== ENUM_AGENT_LEARN_RUN_STATUS.DONE) {
+            throw new NotFoundException({
+                statusCode: ENUM_AGENT_LEARN_STATUS_CODE_ERROR.NOT_FOUND,
+                message: 'agentBuilder.learn.error.notFound',
+            });
+        }
+        const chatbot = await this.chatbotRepository.findOne({
+            id: chatbotId,
+            workspace: workspaceId,
+            deletedAt: null,
+        });
+        if (!chatbot) {
+            throw new NotFoundException({
+                statusCode:
+                    ENUM_AGENT_LEARN_STATUS_CODE_ERROR.CHATBOT_NOT_FOUND,
+                message: 'agentBuilder.learn.error.chatbotNotFound',
+            });
+        }
+        run.chatbot = chatbot;
+        await this.repository.flush();
         return this.mapGet(run);
     }
 
@@ -293,6 +331,11 @@ export class AgentLearnService {
                     run.status === ENUM_AGENT_LEARN_RUN_STATUS.DONE
                         ? run.draft
                         : undefined,
+                // A deleted agent no longer stands for the draft.
+                chatbotId:
+                    run.chatbot && !run.chatbot.deletedAt
+                        ? run.chatbot.id
+                        : null,
             },
             { excludeExtraneousValues: true }
         );

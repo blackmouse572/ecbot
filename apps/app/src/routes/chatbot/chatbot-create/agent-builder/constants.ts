@@ -9,3 +9,6 @@ export const USES_CHOICES = [
   "Google Calendar",
   USES_NONE,
 ] as const;
+
+/** Channels per page on the learn picker (L1). */
+export const LEARN_PICKER_PAGE_SIZE = 5;

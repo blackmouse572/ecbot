@@ -16,6 +16,7 @@ import type {
 import {
   useCreateChatbot,
   useLinkChatbotAccount,
+  useLinkLearnRunChatbot,
   useToggleChatbotActivate,
   useUpdateChatbot,
 } from "@/hooks/api";
@@ -37,6 +38,8 @@ import {
   builderReducer,
   initialBuilderState,
   isDraftReady,
+  hydratedAnswers,
+  savedProfile,
   type LinkedAccountRef,
 } from "./builder-state";
 import { toChatbotPayload } from "./to-chatbot-payload";
@@ -157,8 +160,10 @@ export function useAgentBuilder({
       type: a.type,
       name: a.name,
     }));
+    // Same shape autosave sends, so opening an agent saves nothing.
+    const answered = hydratedAnswers(profile, { ordersEnabled });
     lastSaved.current = JSON.stringify(
-      toChatbotPayload(profile, extraInstructions, base),
+      toChatbotPayload({ ...profile, answered }, extraInstructions, base),
     );
     dispatch({
       type: "hydrate",
@@ -167,6 +172,8 @@ export function useAgentBuilder({
       finished: hydrateFrom.status === "active",
       accounts,
     });
+    // ordersEnabled only shapes the first snapshot, never re-hydrates.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrateFrom, extraInstructions, base]);
 
   // What to link once the draft exists, set per start: the quick-create
@@ -174,7 +181,11 @@ export function useAgentBuilder({
   // replaces it, so an abandoned start never links to the next one's draft.
   const prefillLinked = useRef(false);
   const pendingLink = useRef<LinkedAccountRef[] | "prefill" | null>(null);
+  // The learn run a start came from: its draft agent is saved on the run,
+  // so opening the run again (bell, agent list) opens this agent.
+  const learnRunId = useRef<string | null>(null);
   const queuePrefillLink = () => {
+    learnRunId.current = null;
     pendingLink.current =
       ensurePrefillChannel && !prefillLinked.current ? "prefill" : null;
   };
@@ -221,10 +232,19 @@ export function useAgentBuilder({
   // The channels a finished learn run read get this agent once its draft
   // exists, like a quick create's channel (Q4: no channels question).
   const startFromLearnRun = (run: AgentLearnRunResponseDto) => {
-    const { profile, answered, understood, sources } = learnStart(
+    const learned = learnStart(
       run.draft as LearnDraft | null | undefined,
       language,
     );
+    const { understood, sources } = learned;
+    // The name typed on the picker (L1) creates the draft right away.
+    const agentName = run.agentName?.trim();
+    const profile = agentName
+      ? { ...learned.profile, agentName }
+      : learned.profile;
+    const answered = agentName
+      ? [...learned.answered, "agentName"]
+      : learned.answered;
     const channels = ((run.sources ?? []) as LearnRunSource[])
       .filter((s) => !s.failed)
       .map((s) => ({
@@ -233,6 +253,7 @@ export function useAgentBuilder({
         type: s.platform as LinkedAccountRef["type"],
       }));
     pendingLink.current = channels.length ? channels : null;
+    learnRunId.current = run.id;
     dispatch({
       type: "start",
       profile,
@@ -246,19 +267,20 @@ export function useAgentBuilder({
     });
   };
 
+  const saved = useMemo(
+    () => savedProfile(state),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [state.profile, state.answered],
+  );
+
   // Create the inactive draft as soon as the business type is answered
   // (wireframe delta section 4). A failure is retried once an answer
   // changes the profile.
   const createDraft = create.mutateAsync;
   useEffect(() => {
-    if (
-      !state.profile ||
-      state.chatbotId ||
-      creating.current ||
-      !isDraftReady(state)
-    )
+    if (!saved || state.chatbotId || creating.current || !isDraftReady(state))
       return;
-    const body = toChatbotPayload(state.profile, extraInstructions, base);
+    const body = toChatbotPayload(saved, extraInstructions, base);
     const snapshot = JSON.stringify(body);
     if (snapshot === failed.current) return;
     creating.current = true;
@@ -278,7 +300,7 @@ export function useAgentBuilder({
       .finally(() => {
         creating.current = false;
       });
-  }, [state, extraInstructions, base, createDraft]);
+  }, [state, saved, extraInstructions, base, createDraft]);
 
   // The channel a quick create arrived with is connected to the draft as
   // soon as it exists, so the channels question shows it already connected.
@@ -308,9 +330,12 @@ export function useAgentBuilder({
         const linked = channels.filter((c) => result?.linked?.includes(c.id));
         if (linked.length)
           dispatch({ type: "accountsLinked", accounts: linked });
-        for (const c of channels)
-          if (!linked.includes(c))
-            toast.error(t("agentBuilder.ui.channelInUse", { name: c.name }));
+        // A channel a learn run read keeps the agent it already has: the
+        // picker said so, so only the quick-create channel warns here.
+        if (pending === "prefill")
+          for (const c of channels)
+            if (!linked.includes(c))
+              toast.error(t("agentBuilder.ui.channelInUse", { name: c.name }));
       } catch {
         toast.error(t("agentBuilder.ui.connectFailed"));
       }
@@ -318,6 +343,15 @@ export function useAgentBuilder({
     // The profile changes on every start: a restart's new pending link runs
     // against the draft that already exists.
   }, [state.chatbotId, state.profile, ensurePrefillChannel, linkPrefill, t]);
+
+  const linkLearnRun = useLinkLearnRunChatbot();
+  const linkRun = linkLearnRun.mutate;
+  useEffect(() => {
+    const runId = learnRunId.current;
+    if (!state.chatbotId || !runId) return;
+    learnRunId.current = null;
+    linkRun({ id: runId, chatbotId: state.chatbotId });
+  }, [state.chatbotId, state.profile, linkRun]);
 
   // After the draft exists, every answer saves the full payload (debounced).
   // No longer serialized against account link/unlink (fix round 3): since
@@ -350,8 +384,8 @@ export function useAgentBuilder({
   );
   useEffect(() => {
     pending.current = null;
-    if (!state.chatbotId || !state.profile) return;
-    const body = toChatbotPayload(state.profile, extraInstructions, base);
+    if (!state.chatbotId || !saved) return;
+    const body = toChatbotPayload(saved, extraInstructions, base);
     const snapshot = JSON.stringify(body);
     if (snapshot === lastSaved.current || snapshot === failed.current) return;
     const id = state.chatbotId;
@@ -361,7 +395,7 @@ export function useAgentBuilder({
       enqueueSave(id, body, snapshot);
     }, SAVE_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [state.chatbotId, state.profile, extraInstructions, base, enqueueSave]);
+  }, [state.chatbotId, saved, extraInstructions, base, enqueueSave]);
 
   // Leaving the builder sends the answer still waiting on the debounce.
   useEffect(

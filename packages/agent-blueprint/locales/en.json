@@ -11,7 +11,6 @@
     "skipped": "Skipped",
     "yes": "Yes",
     "no": "No",
-    "draftCreated": "Your agent is saved as a draft. Try it on the right.",
     "saveFailed": "Could not save your agent. Your answers are kept, and we will retry on the next answer.",
     "done": "All set. Activate your agent when you are happy with it.",
     "finish": "Activate agent",
@@ -69,7 +68,14 @@
     "customAddressMissing": "Fill in both words.",
     "activateNow": "Activate now",
     "activateLater": "Later",
-    "activateAsk": "Try your agent on the right. Activate it now so it starts replying to customers?"
+    "activateAsk": "Try your agent on the right. Activate it now so it starts replying to customers?",
+    "createdTitle": "{{name}} is created",
+    "createdBody": "Only the agent name is required. Answer the rest whenever you like.",
+    "later": "Later",
+    "unanswered_one": "{{count}} question left",
+    "unanswered_other": "{{count}} questions left",
+    "unansweredHint": "Answer them to make your agent better.",
+    "answerMore": "Keep answering"
   },
   "groups": {
     "identity": "About your business",
@@ -624,6 +630,7 @@
     "connected_other": "{{count}} channels connected",
     "picked": "{{count}} picked",
     "current": "Open channel",
+    "inUse": "{{agent}} already answers on this channel. The new agent still learns from it, and {{agent}} keeps replying here.",
     "readPage": "Reads the Page and recent chats",
     "readProfile": "Reads the profile and recent chats",
     "connectNew": "Connect a new channel",
@@ -668,6 +675,21 @@
     "cardFinishedAt": "Done at {{time}}",
     "viewProgress": "View progress",
     "viewDraft": "View draft",
-    "needsYou": "Needs your pick"
+    "needsYou": "Needs your pick",
+    "nameLabel": "Agent name",
+    "nameHint": "Customers see this name when the agent replies. Required.",
+    "search": "Search channels by name",
+    "noMatch": "No channel has that name.",
+    "range": "{{from}} to {{to}} of {{total}} channels",
+    "page": "Page {{page}} of {{pages}}",
+    "prevPage": "Previous",
+    "nextPage": "Next",
+    "trailTitle": "Learning from channels",
+    "readSource_one": "{{name}}: {{count}} conversation",
+    "readSource_other": "{{name}}: {{count}} conversations",
+    "readSourceFailed": "{{name}}: couldn't read",
+    "working": "Working",
+    "seconds_one": "{{count}} second",
+    "seconds_other": "{{count}} seconds"
   }
 }

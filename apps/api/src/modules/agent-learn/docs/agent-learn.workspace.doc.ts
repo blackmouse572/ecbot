@@ -9,6 +9,7 @@ import { ENUM_DOC_REQUEST_BODY_TYPE } from '@app/common/doc/enums/doc.enum';
 import { WorkspaceDocParamsId } from '@app/modules/workspace/constants/workspace.doc.constant';
 import { applyDecorators, HttpStatus } from '@nestjs/common';
 import { AgentLearnDocParamsId } from '../constants/agent-learn.doc.constant';
+import { AgentLearnChatbotRequestDto } from '../dtos/request/agent-learn.chatbot.request.dto';
 import { AgentLearnStartRequestDto } from '../dtos/request/agent-learn.start.request.dto';
 import { AgentLearnRunResponseDto } from '../dtos/response/agent-learn.run.response.dto';
 
@@ -72,6 +73,27 @@ export function AgentLearnWorkspaceCancelDoc(): MethodDecorator {
         DocAuth({ xApiKey: true, jwtAccessToken: true }),
         DocGuard({ policy: true }),
         DocResponse<AgentLearnRunResponseDto>('agentBuilder.learn.cancel', {
+            dto: AgentLearnRunResponseDto,
+        })
+    );
+}
+
+export function AgentLearnWorkspaceChatbotDoc(): MethodDecorator {
+    return applyDecorators(
+        Doc({
+            summary:
+                'link a done run to the agent the builder made from its draft',
+            description:
+                'Opening the run again (bell, agent list) then opens that agent instead of a new draft.',
+        }),
+        DocRequest({
+            params: AgentLearnDocParamsId,
+            dto: AgentLearnChatbotRequestDto,
+            bodyType: ENUM_DOC_REQUEST_BODY_TYPE.JSON,
+        }),
+        DocAuth({ xApiKey: true, jwtAccessToken: true }),
+        DocGuard({ policy: true }),
+        DocResponse<AgentLearnRunResponseDto>('agentBuilder.learn.chatbot', {
             dto: AgentLearnRunResponseDto,
         })
     );

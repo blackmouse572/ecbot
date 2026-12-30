@@ -1,6 +1,10 @@
 jest.mock('@sentry/nestjs', () => ({ captureException: jest.fn() }));
 
-import { ConflictException, BadRequestException } from '@nestjs/common';
+import {
+    BadRequestException,
+    ConflictException,
+    NotFoundException,
+} from '@nestjs/common';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
 import {
     ENUM_AGENT_LEARN_ERROR,
@@ -65,6 +69,7 @@ describe('AgentLearnService', () => {
     let run: Record<string, any>;
     let repository: Record<string, jest.Mock>;
     let accounts: { findByWorkspace: jest.Mock };
+    let chatbots: { findOne: jest.Mock };
     let adapter: { readForLearning: jest.Mock };
     let registry: { has: jest.Mock; get: jest.Mock };
     let ai: { learn: jest.Mock };
@@ -107,6 +112,9 @@ describe('AgentLearnService', () => {
                 account('a2'),
                 account('w1', 'WEBSITE'),
             ]),
+        };
+        chatbots = {
+            findOne: jest.fn(async () => ({ id: 'bot-1' })),
         };
         adapter = {
             readForLearning: jest.fn(async () => ({
@@ -151,6 +159,7 @@ describe('AgentLearnService', () => {
             {} as never,
             repository as never,
             accounts as never,
+            chatbots as never,
             registry as never,
             ai as never,
             cloudTasks as never,
@@ -169,6 +178,7 @@ describe('AgentLearnService', () => {
                 userId: 'u1',
                 accountIds: ['a1', 'a2'],
                 chatsPerChannel: 50,
+                agentName: null,
             });
             expect(cloudTasks.enqueue).toHaveBeenCalledWith(
                 AGENT_LEARN_QUEUE,
@@ -177,6 +187,20 @@ describe('AgentLearnService', () => {
                 { taskName: 'agent-learn-run-new' }
             );
             expect(res.status).toBe(STATUS.QUEUED);
+        });
+
+        it('keeps the agent name typed on the picker for the draft', async () => {
+            const res = await service.start(
+                WS,
+                'u1',
+                ['a1'],
+                undefined,
+                '  Linh '
+            );
+            expect(repository.createQueued).toHaveBeenCalledWith(
+                expect.objectContaining({ agentName: 'Linh' })
+            );
+            expect(res.agentName).toBe('Linh');
         });
 
         it('uses the channel the builder was opened from when none is picked', async () => {
@@ -357,5 +381,52 @@ describe('AgentLearnService', () => {
         run.status = STATUS.RUNNING;
         run.draft = { facts: {} };
         expect((await service.get(WS, 'run-1')).draft).toBeUndefined();
+    });
+
+    describe('linkChatbot', () => {
+        it('links a done run to the agent made from its draft', async () => {
+            run.status = STATUS.DONE;
+            run.draft = { facts: { phone: {} } };
+            const res = await service.linkChatbot(WS, 'run-1', 'bot-1');
+            expect(repository.findInWorkspace).toHaveBeenCalledWith(
+                WS,
+                'run-1',
+                true
+            );
+            expect(res.draft).toEqual({ facts: { phone: {} } });
+            expect(chatbots.findOne).toHaveBeenCalledWith({
+                id: 'bot-1',
+                workspace: WS,
+                deletedAt: null,
+            });
+            expect(run.chatbot).toEqual({ id: 'bot-1' });
+            expect(repository.flush).toHaveBeenCalled();
+            expect(res.chatbotId).toBe('bot-1');
+        });
+
+        it('refuses a run that is not done', async () => {
+            run.status = STATUS.RUNNING;
+            await expect(
+                service.linkChatbot(WS, 'run-1', 'bot-1')
+            ).rejects.toBeInstanceOf(NotFoundException);
+            expect(run.chatbot).toBeUndefined();
+        });
+
+        it('refuses an agent outside the workspace', async () => {
+            run.status = STATUS.DONE;
+            chatbots.findOne.mockResolvedValueOnce(null);
+            await expect(
+                service.linkChatbot(WS, 'run-1', 'bot-x')
+            ).rejects.toBeInstanceOf(NotFoundException);
+            expect(run.chatbot).toBeUndefined();
+        });
+    });
+
+    it('get hides an agent that was deleted', async () => {
+        run.status = STATUS.DONE;
+        run.chatbot = { id: 'bot-1', deletedAt: new Date() };
+        expect((await service.get(WS, 'run-1')).chatbotId).toBeNull();
+        run.chatbot = { id: 'bot-1' };
+        expect((await service.get(WS, 'run-1')).chatbotId).toBe('bot-1');
     });
 });
