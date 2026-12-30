@@ -500,6 +500,25 @@ describe("AgentBuilder", () => {
       ).toBeInTheDocument();
     });
 
+    it("lets a learned draft go live from the bar, with only a name", async () => {
+      learnAccounts.mockReturnValue([page]);
+      learnRun.mockReturnValue(doneRun({ agentName: "Linh" }));
+      renderBuilder("/ws/chatbot/create?learnRun=run-1");
+      const turnOn = await screen.findByRole("button", {
+        name: "agentBuilder.learn.activate",
+      });
+      // Rows use short labels, the open question no chat bubble.
+      expect(
+        screen.getByText("agentBuilder.questions.agentName.label"),
+      ).toBeInTheDocument();
+      await userEvent.click(turnOn);
+      await waitFor(() =>
+        expect(activate).toHaveBeenCalledWith(
+          expect.objectContaining({ active: true }),
+        ),
+      );
+    });
+
     it("opens the agent already made from a run instead of a new draft", async () => {
       learnAccounts.mockReturnValue([page]);
       learnRun.mockReturnValue(doneRun({ chatbotId: "bot-9" }));

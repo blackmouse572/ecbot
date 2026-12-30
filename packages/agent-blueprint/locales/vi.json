@@ -91,118 +91,140 @@
     "businessType": {
       "title": "Agent này dành cho loại hình kinh doanh nào?",
       "ask": "Trước tiên, mình nói về việc kinh doanh của bạn nhé. Bạn kinh doanh lĩnh vực gì?",
-      "lead": "Loại hình kinh doanh của tôi là:"
+      "lead": "Loại hình kinh doanh của tôi là:",
+      "label": "Loại hình"
     },
     "businessName": {
       "title": "Tên doanh nghiệp của bạn là gì?",
       "ask": "Tuyệt! Doanh nghiệp của bạn tên là gì?",
-      "lead": "Tên doanh nghiệp của tôi là:"
+      "lead": "Tên doanh nghiệp của tôi là:",
+      "label": "Tên cửa hàng"
     },
     "ownerName": {
       "title": "Trợ lý nên gọi bạn là gì?",
       "ask": "Tuyệt! Trợ lý nên gọi bạn là gì?",
-      "lead": "Hãy gọi tôi là:"
+      "lead": "Hãy gọi tôi là:",
+      "label": "Gọi bạn là"
     },
     "agentName": {
       "title": "Bạn muốn đặt tên agent là gì?",
       "placeholder": "Linh",
       "ask": "Hay quá. Giờ hãy đặt tên cho agent để khách hàng nhìn thấy nhé.",
-      "lead": "Agent của tôi tên là:"
+      "lead": "Agent của tôi tên là:",
+      "label": "Tên agent"
     },
     "channels": {
       "title": "Khách hàng nhắn tin cho bạn ở đâu?",
       "ask": "Khách hàng thường nhắn tin cho bạn ở đâu?",
-      "lead": "Khách hàng nhắn tin cho tôi qua:"
+      "lead": "Khách hàng nhắn tin cho tôi qua:",
+      "label": "Kênh"
     },
     "goals": {
       "title": "Agent của bạn cần làm những việc gì?",
       "description": "Chọn tất cả các mục phù hợp.",
       "ask": "Bạn muốn agent hỗ trợ những việc gì?",
-      "lead": "Tôi muốn agent:"
+      "lead": "Tôi muốn agent:",
+      "label": "Agent làm gì"
     },
     "greeting": {
       "title": "Agent nên chào như thế nào? (không bắt buộc)",
       "placeholder": "Chào bạn! Mình là {{agentName}} từ {{businessName}}. Mình có thể giúp gì cho bạn?",
       "placeholderPersonal": "Chào bạn! Mình là {{agentName}}, trợ lý của {{businessName}}. Mình có thể giúp gì cho bạn?",
       "ask": "Agent nên chào khách như thế nào? Bạn có thể bỏ qua.",
-      "lead": "Agent sẽ chào khách:"
+      "lead": "Agent sẽ chào khách:",
+      "label": "Lời chào"
     },
     "difference": {
       "title": "Điều gì làm bạn khác biệt? (không bắt buộc)",
       "ask": "Điều gì làm doanh nghiệp của bạn đặc biệt? Bạn có thể bỏ qua.",
-      "lead": "Điểm đặc biệt của chúng tôi:"
+      "lead": "Điểm đặc biệt của chúng tôi:",
+      "label": "Điểm khác biệt"
     },
     "personality": {
       "title": "Những từ nào mô tả thương hiệu của bạn?",
       "description": "Chọn tối đa hai.",
       "ask": "Những từ nào mô tả đúng nhất thương hiệu của bạn?",
-      "lead": "Thương hiệu của tôi:"
+      "lead": "Thương hiệu của tôi:",
+      "label": "Thương hiệu"
     },
     "formality": {
       "title": "Agent nên trang trọng đến mức nào?",
       "ask": "Agent nên nói chuyện trang trọng đến mức nào?",
-      "lead": "Agent nên nói chuyện:"
+      "lead": "Agent nên nói chuyện:",
+      "label": "Mức trang trọng"
     },
     "collect": {
       "title": "Agent cần thu thập thông tin gì từ khách?",
       "ask": "Khi khách sẵn sàng, agent cần hỏi những thông tin gì?",
       "lead": "Hãy thu thập:",
-      "askOrder": "Một đơn hàng hoặc lịch hẹn đầy đủ cần những thông tin gì? Agent sẽ hỏi đủ các mục này trước khi xác nhận."
+      "askOrder": "Một đơn hàng hoặc lịch hẹn đầy đủ cần những thông tin gì? Agent sẽ hỏi đủ các mục này trước khi xác nhận.",
+      "label": "Thông tin cần hỏi"
     },
     "handoffWhen": {
       "title": "Khi nào agent nên chuyển cuộc trò chuyện cho bạn?",
       "ask": "Khi nào agent nên chuyển cuộc trò chuyện cho bạn? Khi đó, bạn và đội ngũ sẽ nhận thông báo trong ứng dụng (biểu tượng chuông ở trên cùng) kèm đường dẫn tới cuộc trò chuyện.",
-      "lead": "Chuyển cho tôi khi:"
+      "lead": "Chuyển cho tôi khi:",
+      "label": "Khi nào chuyển cho bạn"
     },
     "placedOrders": {
       "title": "Sau khi công cụ đặt hàng tạo đơn thì sao?",
       "ask": "Sau khi agent đặt đơn qua công cụ đặt hàng đã kết nối, bạn muốn điều gì xảy ra? Nếu chọn nhận thông báo, bạn và đội ngũ sẽ được báo trong ứng dụng (biểu tượng chuông ở trên cùng) và qua email.",
-      "lead": "Sau khi đơn được đặt:"
+      "lead": "Sau khi đơn được đặt:",
+      "label": "Sau khi đặt đơn"
     },
     "closeOrders": {
       "title": "Khi khách chốt đơn thì sao?",
       "ask": "Khi khách đồng ý mua mà không có công cụ đặt hàng, bạn muốn agent làm gì? Đơn luôn được lưu trong trang Đơn hàng.",
-      "lead": "Khi khách chốt đơn:"
+      "lead": "Khi khách chốt đơn:",
+      "label": "Khi khách chốt đơn"
     },
     "rules": {
       "title": "Agent tuyệt đối không được làm gì?",
       "ask": "Có điều gì agent tuyệt đối không được làm không?",
-      "lead": "Agent tuyệt đối không:"
+      "lead": "Agent tuyệt đối không:",
+      "label": "Không được làm"
     },
     "unsure": {
       "title": "Khi không biết câu trả lời, agent nên làm gì?",
       "ask": "Nếu agent không biết câu trả lời thì sao?",
-      "lead": "Khi không chắc, agent nên:"
+      "lead": "Khi không chắc, agent nên:",
+      "label": "Khi không biết"
     },
     "replyLength": {
       "title": "Câu trả lời nên dài bao nhiêu?",
       "ask": "Câu trả lời nên dài bao nhiêu?",
-      "lead": "Câu trả lời nên:"
+      "lead": "Câu trả lời nên:",
+      "label": "Độ dài câu trả lời"
     },
     "emoji": {
       "title": "Agent có dùng emoji không?",
       "ask": "Agent có nên dùng emoji không?",
-      "lead": "Emoji:"
+      "lead": "Emoji:",
+      "label": "Emoji"
     },
     "addressStyle": {
       "title": "Agent nên xưng hô với khách như thế nào?",
       "ask": "Agent nên xưng hô với khách như thế nào?",
-      "lead": "Agent nên xưng hô:"
+      "lead": "Agent nên xưng hô:",
+      "label": "Xưng hô"
     },
     "followUpQuestions": {
       "title": "Agent có nên hỏi thêm để tiếp tục cuộc trò chuyện không?",
       "ask": "Agent có nên hỏi thêm để giữ cuộc trò chuyện không?",
-      "lead": "Hỏi thêm:"
+      "lead": "Hỏi thêm:",
+      "label": "Hỏi thêm"
     },
     "afterHours": {
       "title": "Ngoài giờ làm việc, agent nên làm gì?",
       "ask": "Ngoài giờ làm việc thì agent nên làm gì?",
-      "lead": "Ngoài giờ làm việc:"
+      "lead": "Ngoài giờ làm việc:",
+      "label": "Khách nhắn ngoài giờ"
     },
     "openingHours": {
       "title": "Bạn mở cửa vào giờ nào?",
       "ask": "Mỗi tuần bạn mở cửa vào những giờ nào?",
-      "lead": "Giờ mở cửa:"
+      "lead": "Giờ mở cửa:",
+      "label": "Giờ mở cửa"
     }
   },
   "examples": {
@@ -422,187 +444,233 @@
   "facts": {
     "opening_hours": {
       "title": "Bạn có ghi chú gì thêm về giờ mở cửa không?",
-      "placeholder": "Bếp nhận món cuối lúc 21:30, nghỉ Tết từ 28 đến mùng 4"
+      "placeholder": "Bếp nhận món cuối lúc 21:30, nghỉ Tết từ 28 đến mùng 4",
+      "label": "Ghi chú giờ mở cửa"
     },
     "address": {
       "title": "Địa chỉ và chi nhánh của bạn ở đâu?",
-      "placeholder": "12 Bạch Đằng, Hải Châu, Đà Nẵng"
+      "placeholder": "12 Bạch Đằng, Hải Châu, Đà Nẵng",
+      "label": "Địa chỉ"
     },
     "service_area": {
       "title": "Bạn phục vụ khu vực nào?",
-      "placeholder": "Trong nội thành Đà Nẵng"
+      "placeholder": "Trong nội thành Đà Nẵng",
+      "label": "Khu vực phục vụ"
     },
     "delivery": {
       "title": "Bạn có giao hàng không? Giao như thế nào?",
-      "placeholder": "Qua Grab và ShopeeFood trong bán kính 5 km"
+      "placeholder": "Qua Grab và ShopeeFood trong bán kính 5 km",
+      "label": "Giao hàng"
     },
     "shipping_fee": {
       "title": "Phí và thời gian giao hàng thế nào?",
-      "placeholder": "30k toàn quốc, miễn phí đơn từ 500k, 2 đến 4 ngày"
+      "placeholder": "30k toàn quốc, miễn phí đơn từ 500k, 2 đến 4 ngày",
+      "label": "Phí và thời gian giao"
     },
     "payment_methods": {
       "title": "Khách có thể thanh toán bằng cách nào?",
-      "placeholder": "Tiền mặt, chuyển khoản, MoMo"
+      "placeholder": "Tiền mặt, chuyển khoản, MoMo",
+      "label": "Thanh toán"
     },
     "return_policy": {
       "title": "Chính sách đổi trả của bạn là gì?",
-      "placeholder": "Đổi trong 7 ngày kèm hóa đơn"
+      "placeholder": "Đổi trong 7 ngày kèm hóa đơn",
+      "label": "Đổi trả"
     },
     "warranty": {
       "title": "Chính sách bảo hành thế nào?",
-      "placeholder": "Bảo hành 12 tháng linh kiện và công"
+      "placeholder": "Bảo hành 12 tháng linh kiện và công",
+      "label": "Bảo hành"
     },
     "menu_highlights": {
       "title": "Món nổi bật và giá của bạn là gì?",
-      "placeholder": "Phở bò 55k, chả giò 35k"
+      "placeholder": "Phở bò 55k, chả giò 35k",
+      "label": "Món nổi bật và giá"
     },
     "reservation_policy": {
       "title": "Việc đặt bàn diễn ra như thế nào?",
-      "placeholder": "Đặt trước 2 tiếng, giữ bàn 15 phút"
+      "placeholder": "Đặt trước 2 tiếng, giữ bàn 15 phút",
+      "label": "Đặt bàn"
     },
     "services_prices": {
       "title": "Bạn có những dịch vụ nào và giá bao nhiêu?",
-      "placeholder": "Sơn gel 150k, chăm sóc chân 120k"
+      "placeholder": "Sơn gel 150k, chăm sóc chân 120k",
+      "label": "Dịch vụ và giá"
     },
     "deposit_policy": {
       "title": "Bạn có yêu cầu đặt cọc không? Nếu khách hủy thì sao?",
-      "placeholder": "Cọc 30%, hủy miễn phí trước 24 giờ"
+      "placeholder": "Cọc 30%, hủy miễn phí trước 24 giờ",
+      "label": "Đặt cọc"
     },
     "doctors_specialties": {
       "title": "Bạn có những bác sĩ và chuyên khoa nào?",
-      "placeholder": "BS. An chỉnh nha; BS. Bình cấy ghép implant"
+      "placeholder": "BS. An chỉnh nha; BS. Bình cấy ghép implant",
+      "label": "Bác sĩ và chuyên khoa"
     },
     "insurance_accepted": {
       "title": "Bạn chấp nhận những loại bảo hiểm nào?",
-      "placeholder": "Bảo Việt, PVI"
+      "placeholder": "Bảo Việt, PVI",
+      "label": "Bảo hiểm"
     },
     "size_guide": {
       "title": "Khách nên chọn size như thế nào?",
-      "placeholder": "S dưới 50 kg, M 50 đến 60 kg, L trên 60 kg"
+      "placeholder": "S dưới 50 kg, M 50 đến 60 kg, L trên 60 kg",
+      "label": "Chọn size"
     },
     "stock_updates": {
       "title": "Làm sao agent biết hàng nào còn?",
-      "placeholder": "Hỏi nhân viên; nhập hàng mỗi thứ 2"
+      "placeholder": "Hỏi nhân viên; nhập hàng mỗi thứ 2",
+      "label": "Hàng còn"
     },
     "skin_types": {
       "title": "Sản phẩm nào hợp với loại da nào?",
-      "placeholder": "Da dầu: sữa rửa mặt dạng gel; da khô: dạng kem"
+      "placeholder": "Da dầu: sữa rửa mặt dạng gel; da khô: dạng kem",
+      "label": "Loại da"
     },
     "authenticity": {
       "title": "Bạn chứng minh hàng chính hãng như thế nào?",
-      "placeholder": "Nhập khẩu Hàn Quốc, có hóa đơn"
+      "placeholder": "Nhập khẩu Hàn Quốc, có hóa đơn",
+      "label": "Hàng chính hãng"
     },
     "projects": {
       "title": "Bạn đang có dự án hoặc sản phẩm nào?",
-      "placeholder": "Căn hộ Sun Riverside, 2 phòng ngủ từ 2,5 tỷ"
+      "placeholder": "Căn hộ Sun Riverside, 2 phòng ngủ từ 2,5 tỷ",
+      "label": "Dự án"
     },
     "price_range": {
       "title": "Khoảng giá của bạn là bao nhiêu?",
-      "placeholder": "Từ 1,8 đến 6 tỷ đồng"
+      "placeholder": "Từ 1,8 đến 6 tỷ đồng",
+      "label": "Khoảng giá"
     },
     "courses": {
       "title": "Bạn có những khóa học nào và học phí bao nhiêu?",
-      "placeholder": "IELTS 6.5 trong 3 tháng, 8 triệu"
+      "placeholder": "IELTS 6.5 trong 3 tháng, 8 triệu",
+      "label": "Khóa học và học phí"
     },
     "schedule": {
       "title": "Lịch học như thế nào?",
-      "placeholder": "Tối thứ 2, 4, 6 từ 18:00 đến 20:00"
+      "placeholder": "Tối thứ 2, 4, 6 từ 18:00 đến 20:00",
+      "label": "Lịch học"
     },
     "level_test": {
       "title": "Bạn có kiểm tra trình độ đầu vào không?",
-      "placeholder": "Kiểm tra miễn phí 30 phút online"
+      "placeholder": "Kiểm tra miễn phí 30 phút online",
+      "label": "Kiểm tra trình độ"
     },
     "room_types": {
       "title": "Bạn có những loại phòng nào và giá bao nhiêu?",
-      "placeholder": "Phòng đôi 600k/đêm, phòng gia đình 1,1 triệu"
+      "placeholder": "Phòng đôi 600k/đêm, phòng gia đình 1,1 triệu",
+      "label": "Loại phòng và giá"
     },
     "checkin_policy": {
       "title": "Giờ nhận và trả phòng là khi nào?",
-      "placeholder": "Nhận phòng 14:00, trả phòng 12:00"
+      "placeholder": "Nhận phòng 14:00, trả phòng 12:00",
+      "label": "Nhận và trả phòng"
     },
     "tour_packages": {
       "title": "Bạn có những tour nào và giá bao nhiêu?",
-      "placeholder": "Tour Hội An 1 ngày 650k/người"
+      "placeholder": "Tour Hội An 1 ngày 650k/người",
+      "label": "Tour và giá"
     },
     "visa_support": {
       "title": "Bạn có hỗ trợ visa hoặc giấy tờ không?",
-      "placeholder": "Hỗ trợ visa du lịch Hàn Quốc, 2 tuần"
+      "placeholder": "Hỗ trợ visa du lịch Hàn Quốc, 2 tuần",
+      "label": "Hỗ trợ visa"
     },
     "membership_plans": {
       "title": "Bạn có những gói thành viên nào và giá bao nhiêu?",
-      "placeholder": "Gói tháng 500k, gói năm 4,5 triệu"
+      "placeholder": "Gói tháng 500k, gói năm 4,5 triệu",
+      "label": "Gói thành viên"
     },
     "trial_class": {
       "title": "Bạn có buổi tập thử miễn phí không?",
-      "placeholder": "Một buổi miễn phí, đặt trước 1 ngày"
+      "placeholder": "Một buổi miễn phí, đặt trước 1 ngày",
+      "label": "Tập thử"
     },
     "car_models": {
       "title": "Bạn bán những mẫu xe nào và giá bao nhiêu?",
-      "placeholder": "VF 5 từ 468 triệu"
+      "placeholder": "VF 5 từ 468 triệu",
+      "label": "Mẫu xe và giá"
     },
     "test_drive": {
       "title": "Lái thử diễn ra như thế nào?",
-      "placeholder": "Đặt trước 1 ngày, mang theo bằng lái"
+      "placeholder": "Đặt trước 1 ngày, mang theo bằng lái",
+      "label": "Lái thử"
     },
     "service_booking": {
       "title": "Khách đặt lịch bảo dưỡng như thế nào?",
-      "placeholder": "Ngày thường 8:00 đến 17:00, khoảng 2 tiếng"
+      "placeholder": "Ngày thường 8:00 đến 17:00, khoảng 2 tiếng",
+      "label": "Đặt lịch bảo dưỡng"
     },
     "products_plans": {
       "title": "Bạn có những sản phẩm hoặc gói nào?",
-      "placeholder": "Bảo hiểm sức khỏe từ 2 triệu/năm"
+      "placeholder": "Bảo hiểm sức khỏe từ 2 triệu/năm",
+      "label": "Sản phẩm và gói"
     },
     "eligibility": {
       "title": "Ai có thể đăng ký?",
-      "placeholder": "Từ 18 đến 60 tuổi, sống tại Việt Nam"
+      "placeholder": "Từ 18 đến 60 tuổi, sống tại Việt Nam",
+      "label": "Ai đăng ký được"
     },
     "services_offered": {
       "title": "Bạn cung cấp những dịch vụ nào?",
-      "placeholder": "Vệ sinh máy lạnh, sửa ống nước, thiết kế nội thất"
+      "placeholder": "Vệ sinh máy lạnh, sửa ống nước, thiết kế nội thất",
+      "label": "Dịch vụ"
     },
     "quote_process": {
       "title": "Báo giá được thực hiện thế nào?",
-      "placeholder": "Khảo sát miễn phí, báo giá trong 24 giờ"
+      "placeholder": "Khảo sát miễn phí, báo giá trong 24 giờ",
+      "label": "Báo giá"
     },
     "packages": {
       "title": "Bạn có những gói nào và giá bao nhiêu?",
-      "placeholder": "Gói chụp cưới 12 triệu"
+      "placeholder": "Gói chụp cưới 12 triệu",
+      "label": "Gói và giá"
     },
     "booking_lead_time": {
       "title": "Khách nên đặt trước bao lâu?",
-      "placeholder": "Ít nhất 2 tuần"
+      "placeholder": "Ít nhất 2 tuần",
+      "label": "Đặt trước bao lâu"
     },
     "key_ingredients": {
       "title": "Thành phần chính là gì?",
-      "placeholder": "Collagen, vitamin C"
+      "placeholder": "Collagen, vitamin C",
+      "label": "Thành phần chính"
     },
     "certifications": {
       "title": "Sản phẩm của bạn có những chứng nhận nào?",
-      "placeholder": "Giấy công bố Bộ Y tế, ISO 22000"
+      "placeholder": "Giấy công bố Bộ Y tế, ISO 22000",
+      "label": "Chứng nhận"
     },
     "working_hours": {
       "title": "Bạn thường làm việc vào khung giờ nào?",
-      "placeholder": "Ngày thường 9:00 đến 18:00, không họp chiều thứ 6"
+      "placeholder": "Ngày thường 9:00 đến 18:00, không họp chiều thứ 6",
+      "label": "Khung giờ làm việc"
     },
     "priorities": {
       "title": "Điều gì quan trọng nhất với bạn?",
-      "placeholder": "Ưu tiên gặp khách hàng, sau đó đến việc nhóm"
+      "placeholder": "Ưu tiên gặp khách hàng, sau đó đến việc nhóm",
+      "label": "Điều quan trọng nhất"
     },
     "email_rules": {
       "title": "Email của bạn nên được xử lý thế nào?",
-      "placeholder": "Đánh dấu email từ khách hàng, lưu trữ bản tin"
+      "placeholder": "Đánh dấu email từ khách hàng, lưu trữ bản tin",
+      "label": "Xử lý email"
     },
     "reminder_style": {
       "title": "Bạn muốn được nhắc như thế nào và khi nào?",
-      "placeholder": "Tóm tắt lúc 8:00 và nhắc trước hạn 30 phút"
+      "placeholder": "Tóm tắt lúc 8:00 và nhắc trước hạn 30 phút",
+      "label": "Cách nhắc"
     },
     "sources": {
       "title": "Bạn tin tưởng những nguồn nào?",
-      "placeholder": "Trang chính thức, VnExpress, báo cáo ngành"
+      "placeholder": "Trang chính thức, VnExpress, báo cáo ngành",
+      "label": "Nguồn tin cậy"
     },
     "followup_cadence": {
       "title": "Bạn nên liên hệ lại với khách bao lâu một lần?",
-      "placeholder": "Mỗi 2 tuần với khách tiềm năng"
+      "placeholder": "Mỗi 2 tuần với khách tiềm năng",
+      "label": "Liên hệ lại"
     }
   },
   "weekdays": {
@@ -694,6 +762,9 @@
     "sheetTitle": "Bản nháp agent của {{name}}",
     "sheetTitleNoName": "Bản nháp agent",
     "youPicked": "Bạn chọn",
-    "editRow": "Sửa {{label}}"
+    "editRow": "Sửa {{label}}",
+    "activate": "Bật agent",
+    "activateFor_one": "Bật cho {{count}} kênh đã chọn",
+    "activateFor_other": "Bật cho {{count}} kênh đã chọn"
   }
 }

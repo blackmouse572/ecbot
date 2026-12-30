@@ -20,6 +20,8 @@ type Props = {
   known: (question: Question) => boolean;
   /** The question waiting on the owner, shown inline in its section. */
   current: Question | null;
+  /** The open row is one the owner chose to change, not a gap. */
+  editing: boolean;
   renderCurrent: (question: Question) => ReactNode;
   learnSources: Record<string, LearnSource>;
   /** "Học từ Trang Mộc Skincare" */
@@ -41,6 +43,7 @@ export const LearnedSheet: FC<Props> = ({
   groups,
   known,
   current,
+  editing,
   renderCurrent,
   learnSources,
   subtitle,
@@ -94,8 +97,27 @@ export const LearnedSheet: FC<Props> = ({
                 question.id === current?.id ? (
                   <div
                     key={question.id}
-                    className="border-ui-tag-orange-border bg-ui-tag-orange-bg/40 border-l-2 py-3 pr-3 pl-4"
+                    className={clx(
+                      "flex flex-col gap-2 border-l-2 py-3 pr-4 pl-[14px]",
+                      editing
+                        ? "border-ui-border-interactive bg-ui-bg-subtle"
+                        : "border-ui-tag-orange-border bg-ui-tag-orange-bg/40",
+                    )}
                   >
+                    <div className="flex items-start justify-between gap-x-3">
+                      <Text size="xsmall" className="text-ui-fg-subtle">
+                        {t(question.labelKey)}
+                      </Text>
+                      {!editing && (
+                        <Text
+                          size="xsmall"
+                          weight="plus"
+                          className="text-ui-tag-orange-text shrink-0"
+                        >
+                          {t("agentBuilder.learn.needsYou")}
+                        </Text>
+                      )}
+                    </div>
                     {renderCurrent(question)}
                   </div>
                 ) : (
@@ -130,7 +152,7 @@ const KnownRow: FC<{
   onEdit: () => void;
 }> = ({ question, summary, source, onEdit }) => {
   const { t } = useTranslation();
-  const label = t(question.titleKey);
+  const label = t(question.labelKey);
   return (
     <div className="flex items-start justify-between gap-x-3 px-4 py-3">
       <button
