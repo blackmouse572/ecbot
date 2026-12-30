@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { useEffect } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { analytics } from "@/analytics";
 import { AgentBuilder } from "./agent-builder";
 
 // Same pattern as `hooks/use-media-query.test.ts`: stub `window.matchMedia`
@@ -399,10 +400,16 @@ describe("AgentBuilder", () => {
           escalated: [],
         },
       });
+      const capture = vi.spyOn(analytics, "capture");
       renderBuilder("/ws/chatbot/create?learnRun=run-1");
       expect(
         await screen.findByText("agentBuilder.learn.learned"),
       ).toBeInTheDocument();
+      expect(capture).toHaveBeenCalledWith("agent_learn_draft_opened", {
+        facts: 1,
+        channel_count: 1,
+      });
+      capture.mockRestore();
       expect(
         screen.getByRole("button", { name: "agentBuilder.learn.sourcePage" }),
       ).toBeInTheDocument();

@@ -82,6 +82,8 @@ export interface AnalyticsEvents {
     reason: ClientConnectFailureReason;
   };
   knowledge_failed_seen: { kind?: string };
+  /** A learn run's draft opened in the builder: counts only, never the facts. */
+  agent_learn_draft_opened: { facts: number; channel_count: number };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEvents;

@@ -19,6 +19,7 @@ import {
   useToggleChatbotActivate,
   useUpdateChatbot,
 } from "@/hooks/api";
+import { analytics } from "@/analytics";
 import { useAgentBuilderSuggest } from "@/hooks/api/agent-builder";
 import { useOrderSettings } from "@/hooks/api/orders";
 import { useWorkspaceParams } from "@/hooks/use-workspace-params";
@@ -233,6 +234,10 @@ export function useAgentBuilder({
         type: s.platform as LinkedAccountRef["type"],
       }));
     pendingLink.current = channels.length ? channels : null;
+    analytics.capture("agent_learn_draft_opened", {
+      facts: Object.keys((run.draft as LearnDraft | null)?.facts ?? {}).length,
+      channel_count: channels.length,
+    });
     dispatch({
       type: "start",
       profile,
