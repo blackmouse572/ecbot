@@ -1,3 +1,5 @@
+jest.mock('@sentry/nestjs', () => ({ captureException: jest.fn() }));
+
 import {
     BadRequestException,
     ConflictException,
@@ -13,6 +15,7 @@ import {
     AGENT_LEARN_QUEUE,
     ENUM_AGENT_LEARN_PROCESS,
 } from '../../../src/modules/agent-learn/constants/agent-learn.constant';
+import * as Sentry from '@sentry/nestjs';
 import { AgentLearnService } from '../../../src/modules/agent-learn/services/agent-learn.service';
 import type { IAgentLearnAiEvent } from '../../../src/modules/agent-learn/interfaces/agent-learn.interface';
 
@@ -77,6 +80,7 @@ describe('AgentLearnService', () => {
     let events: IAgentLearnAiEvent[];
 
     beforeEach(() => {
+        (Sentry.captureException as jest.Mock).mockClear();
         run = {
             id: 'run-1',
             status: STATUS.QUEUED,
@@ -309,6 +313,14 @@ describe('AgentLearnService', () => {
             expect(run.status).toBe(STATUS.FAILED);
             expect(run.error).toBe(ENUM_AGENT_LEARN_ERROR.NOTHING_READ);
             expect(run.sources[0].failed).toBe(true);
+            // Owners only see "nothing read": the platform's reason goes to Sentry.
+            expect(Sentry.captureException).toHaveBeenCalledWith(
+                expect.objectContaining({ message: 'token' }),
+                expect.objectContaining({
+                    tags: { feature: 'agent_learn', platform: 'FACEBOOK_PAGE' },
+                    extra: { learnRunId: 'run-1', accountId: 'a1' },
+                })
+            );
         });
 
         it('fails with AI_FAILED when the workflow sends no result', async () => {
