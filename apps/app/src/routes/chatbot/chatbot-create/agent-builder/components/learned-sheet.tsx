@@ -153,12 +153,14 @@ const KnownRow: FC<{
 }> = ({ question, summary, source, onEdit }) => {
   const { t } = useTranslation();
   const label = t(question.labelKey);
+  const value = summary || t("agentBuilder.ui.skipped");
   return (
     <div className="flex items-start justify-between gap-x-3 px-4 py-3">
       <button
         type="button"
         onClick={onEdit}
-        aria-label={t("agentBuilder.learn.editRow", { label })}
+        // Keeps the answer in the name screen readers announce.
+        aria-label={`${t("agentBuilder.learn.editRow", { label })}: ${value}`}
         className="group hover:bg-ui-bg-base-hover focus-visible:shadow-borders-focus -m-1 flex min-w-0 flex-1 flex-col gap-1 rounded-md p-1 text-left outline-none transition-colors duration-150 ease-out"
       >
         <Text size="xsmall" className="text-ui-fg-subtle">
@@ -166,7 +168,7 @@ const KnownRow: FC<{
         </Text>
         <span className="flex items-start gap-2">
           <Text size="small" className="min-w-0 break-words">
-            {summary || t("agentBuilder.ui.skipped")}
+            {value}
           </Text>
           <IconPencil
             size={14}

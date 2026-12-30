@@ -9,8 +9,6 @@ import {
 import { Badge, Text, clx } from "@medusajs/ui";
 import { ENTER_LIFT_180 } from "@/libs/motion";
 import {
-  Message,
-  MessageContent,
   Questionnaire,
   QuestionnaireActions,
   QuestionnaireChoice,

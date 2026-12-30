@@ -428,7 +428,7 @@ describe("AgentBuilder", () => {
       ).toBeInTheDocument();
       expect(
         within(identity).getAllByRole("button", {
-          name: "agentBuilder.learn.editRow",
+          name: /^agentBuilder\.learn\.editRow: /,
         }).length,
       ).toBeGreaterThan(0);
       // What it couldn't learn waits on the owner, marked orange.
@@ -498,6 +498,34 @@ describe("AgentBuilder", () => {
       expect(
         await screen.findByText("agentBuilder.ui.createdTitle"),
       ).toBeInTheDocument();
+    });
+
+    it("opens a known row to edit while the ask to activate waits", async () => {
+      learnAccounts.mockReturnValue([page]);
+      learnRun.mockReturnValue(doneRun({ agentName: "Linh" }));
+      renderBuilder("/ws/chatbot/create?learnRun=run-1");
+      await screen.findByRole("heading", { level: 2 });
+      // Skip every open question (and the uses turn) until the ask shows.
+      for (let i = 0; i < 40; i++) {
+        const skip =
+          screen.queryByRole("button", { name: "actions.skip" }) ??
+          screen.queryByRole("button", {
+            name: "agentBuilder.ui.connectLater",
+          });
+        if (!skip) break;
+        await userEvent.click(skip);
+      }
+      expect(
+        await screen.findByText("agentBuilder.ui.activateAsk"),
+      ).toBeInTheDocument();
+      await userEvent.click(
+        screen.getByRole("button", { name: /editRow: Linh$/ }),
+      );
+      expect(
+        await screen.findByRole("textbox", {
+          name: "agentBuilder.questions.agentName.title",
+        }),
+      ).toHaveValue("Linh");
     });
 
     it("lets a learned draft go live from the bar, with only a name", async () => {

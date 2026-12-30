@@ -220,7 +220,8 @@ export function BuilderThread(builder: AgentBuilderController) {
         known={(q) =>
           state.answered.includes(q.id) && q.id !== current?.question.id
         }
-        current={waiting ? null : (current?.question ?? null)}
+        // The waiting ask hides no row the owner opened to change.
+        current={waiting && !state.editing ? null : (current?.question ?? null)}
         editing={!!state.editing}
         renderCurrent={(question) => (
           <MessageScrollerItem messageId={question.id} scrollAnchor>
