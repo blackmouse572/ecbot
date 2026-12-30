@@ -1021,6 +1021,10 @@ describe("AgentBuilder", () => {
 
     expect(create).toHaveBeenCalledOnce();
     expect(update.mock.calls[0][0]).toMatchObject({ id: "bot-1" });
+    // The new start has no name yet, so it doesn't claim the agent is made.
+    expect(
+      screen.queryByText("agentBuilder.ui.createdTitle"),
+    ).not.toBeInTheDocument();
   });
 
   it("creates an inactive draft once agentName (step 3) is answered, and unlocks the test panel", async () => {

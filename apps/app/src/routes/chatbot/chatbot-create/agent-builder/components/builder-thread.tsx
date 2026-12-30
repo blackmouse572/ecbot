@@ -25,6 +25,7 @@ import {
   awaitsUses,
   currentStep,
   isComplete,
+  isDraftReady,
   questionGroups,
   usesCatalogOrder,
   steps,
@@ -108,14 +109,20 @@ export function BuilderThread(builder: AgentBuilderController) {
 
     // L4: shown right after the name answer, or at the top when the name
     // came first (typed on the learn picker) and its answer shows later.
+    // A restart keeps the draft's id but not its name: only a name answered
+    // in this start makes the agent.
     const nameAhead = answeredAhead("agentName");
-    const draftAlert = state.chatbotId && state.source !== "hydrate" && (
-      <DraftCreatedAlert
-        chatbotId={state.chatbotId}
-        agentName={profile.agentName}
-        left={all.filter((s) => !state.answered.includes(s.question.id)).length}
-      />
-    );
+    const draftAlert = state.chatbotId &&
+      state.source !== "hydrate" &&
+      isDraftReady(state) && (
+        <DraftCreatedAlert
+          chatbotId={state.chatbotId}
+          agentName={profile.agentName}
+          left={
+            all.filter((s) => !state.answered.includes(s.question.id)).length
+          }
+        />
+      );
 
     // Section E (kept by the wireframe delta): step 0's answer, once a
     // description or template was chosen.
