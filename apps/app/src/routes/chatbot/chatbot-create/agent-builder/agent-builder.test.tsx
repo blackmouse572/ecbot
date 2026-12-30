@@ -275,7 +275,10 @@ describe("AgentBuilder", () => {
     closeModal.mockReset();
   });
 
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
 
   describe("the hero (step 0)", () => {
     it("shows the title, subtitle, a large input and template cards", () => {
@@ -400,16 +403,16 @@ describe("AgentBuilder", () => {
           escalated: [],
         },
       });
-      const capture = vi.spyOn(analytics, "capture");
+      const capture = vi.spyOn(analytics, "captureOnce");
       renderBuilder("/ws/chatbot/create?learnRun=run-1");
       expect(
         await screen.findByText("agentBuilder.learn.learned"),
       ).toBeInTheDocument();
-      expect(capture).toHaveBeenCalledWith("agent_learn_draft_opened", {
-        facts: 1,
-        channel_count: 1,
-      });
-      capture.mockRestore();
+      expect(capture).toHaveBeenCalledWith(
+        "agent_learn_draft_opened:run-1",
+        "agent_learn_draft_opened",
+        { facts: 1, channel_count: 1 },
+      );
       expect(
         screen.getByRole("button", { name: "agentBuilder.learn.sourcePage" }),
       ).toBeInTheDocument();

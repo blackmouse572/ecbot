@@ -234,10 +234,15 @@ export function useAgentBuilder({
         type: s.platform as LinkedAccountRef["type"],
       }));
     pendingLink.current = channels.length ? channels : null;
-    analytics.capture("agent_learn_draft_opened", {
-      facts: Object.keys((run.draft as LearnDraft | null)?.facts ?? {}).length,
-      channel_count: channels.length,
-    });
+    analytics.captureOnce(
+      `agent_learn_draft_opened:${run.id}`,
+      "agent_learn_draft_opened",
+      {
+        facts: Object.keys((run.draft as LearnDraft | null)?.facts ?? {})
+          .length,
+        channel_count: channels.length,
+      },
+    );
     dispatch({
       type: "start",
       profile,
