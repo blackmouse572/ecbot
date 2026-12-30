@@ -9,8 +9,6 @@ import {
 import { Badge, Text, clx } from "@medusajs/ui";
 import { ENTER_LIFT_180 } from "@/libs/motion";
 import {
-  Message,
-  MessageContent,
   Questionnaire,
   QuestionnaireActions,
   QuestionnaireChoice,
@@ -34,6 +32,7 @@ import { CustomAddressEditor } from "./custom-address-editor";
 import { CustomCollectEditor } from "./custom-collect-editor";
 import { channelIcon } from "./channel-icon";
 import { OpeningHoursTurn } from "./opening-hours-turn";
+import { TurnFrame } from "./turn-frame";
 
 type Props = {
   question: Question;
@@ -48,6 +47,8 @@ type Props = {
   linkedAccounts: LinkedAccountRef[];
   onAccountsLinked: (accounts: LinkedAccountRef[]) => void;
   onAccountsUnlinked: (ids: string[]) => void;
+  /** L4: shown inside a learned draft's table row, which carries the label. */
+  inline?: boolean;
 };
 
 // The "Other" choice of the collect and address style steps: picking it shows
@@ -137,6 +138,7 @@ export function QuestionTurn({
   linkedAccounts,
   onAccountsLinked,
   onAccountsUnlinked,
+  inline,
 }: Props) {
   const { t } = useTranslation();
   const [value, setValue] = useState(() =>
@@ -197,6 +199,7 @@ export function QuestionTurn({
           position={position}
           onAnswer={onAnswer}
           onSkip={onSkip}
+          inline={inline}
         />
       </div>
     );
@@ -204,207 +207,187 @@ export function QuestionTurn({
 
   if (question.id === "channels" && chatbotId) {
     return (
-      <>
-        <Message from="assistant" className={ASK_ENTER}>
-          <MessageContent>{t(question.askKey)}</MessageContent>
-        </Message>
-        <Message
-          from="user"
-          variant="outline"
-          className={clx("w-full", CARD_ENTER)}
-        >
-          <MessageContent className="w-full max-w-full">
-            <Text size="small" weight="plus" className="mb-2 block">
-              {t(question.leadKey)}
-            </Text>
-            <ChannelConnect
-              chatbotId={chatbotId}
-              agentName={profile.agentName}
-              channels={
-                (readAnswer(profile, question.path) as string[] | undefined) ??
-                []
-              }
-              linkedAccounts={linkedAccounts}
-              onAccountsLinked={onAccountsLinked}
-              onAccountsUnlinked={onAccountsUnlinked}
-              onAnswer={(channels) => onAnswer(channels)}
-            />
-          </MessageContent>
-        </Message>
-      </>
+      <TurnFrame
+        ask={t(question.askKey)}
+        inline={inline}
+        askClassName={ASK_ENTER}
+        cardClassName={CARD_ENTER}
+      >
+        {!inline && (
+          <Text size="small" weight="plus" className="mb-2 block">
+            {t(question.leadKey)}
+          </Text>
+        )}
+        <ChannelConnect
+          chatbotId={chatbotId}
+          agentName={profile.agentName}
+          channels={
+            (readAnswer(profile, question.path) as string[] | undefined) ?? []
+          }
+          linkedAccounts={linkedAccounts}
+          onAccountsLinked={onAccountsLinked}
+          onAccountsUnlinked={onAccountsUnlinked}
+          onAnswer={(channels) => onAnswer(channels)}
+        />
+      </TurnFrame>
     );
   }
 
   return (
-    <>
-      <Message from="assistant" className={ASK_ENTER}>
-        <MessageContent>{t(question.askKey)}</MessageContent>
-      </Message>
-      <Message
-        from="user"
-        variant="outline"
-        className={clx("w-full", CARD_ENTER)}
-      >
-        <MessageContent className="w-full max-w-full">
-          <Questionnaire onSubmit={submit}>
-            <div className="flex items-center gap-2">
-              <Text size="small" weight="plus">
-                {t(question.leadKey)}
-              </Text>
-              {badge && (
-                <Badge
-                  size="2xsmall"
-                  color={badge === "auto" ? "green" : "orange"}
-                >
-                  {t(`agentBuilder.ui.${badge}`)}
-                </Badge>
-              )}
-            </div>
-            <QuestionnaireItem
-              name={question.id}
-              value={value}
-              onValueChange={setValue}
-              multiple={question.kind === "multi"}
-              required={question.required}
-              max={question.max}
-            >
-              <QuestionnaireTitle className="sr-only">
-                {t(question.titleKey)}
-              </QuestionnaireTitle>
-              {question.descriptionKey && (
-                <QuestionnaireDescription>
-                  {t(question.descriptionKey)}
-                </QuestionnaireDescription>
-              )}
-              {question.kind === "text" ? (
-                <QuestionnaireInput
-                  aria-label={t(question.titleKey)}
-                  placeholder={
-                    question.placeholderKey
-                      ? t(question.placeholderKey, placeholderNames)
-                      : undefined
-                  }
-                  multiline={question.multiline}
-                  maxLength={question.multiline ? 1000 : 120}
-                />
-              ) : (
-                <QuestionnaireChoices shortcuts="numbers">
-                  {choices.map((c) => (
-                    <QuestionnaireChoice
-                      key={c.value}
-                      value={c.value}
-                      label={t(c.labelKey)}
-                      icon={choiceIcon(question, c.value)}
-                    />
-                  ))}
-                  {HAS_OTHER.has(question.id) && (
-                    <QuestionnaireChoice
-                      value={OTHER}
-                      label={t("agentBuilder.ui.customCollectOther")}
-                    />
-                  )}
-                </QuestionnaireChoices>
-              )}
-              <AnimatePresence initial={false}>
-                {otherTicked && (
-                  <motion.div
-                    key="collect-other"
-                    initial={
-                      reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }
-                    }
-                    animate={
-                      reduceMotion
-                        ? { opacity: 1 }
-                        : { height: "auto", opacity: 1 }
-                    }
-                    exit={
-                      reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }
-                    }
-                    transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
-                    className="overflow-hidden"
-                  >
-                    <div className="pt-1">
-                      <CustomCollectEditor
-                        labels={customLabels}
-                        onChange={(labels) => {
-                          // A label that names a fixed field ticks that field instead.
-                          const ticked = labels
-                            .map(choiceFor)
-                            .filter((c): c is string => !!c);
-                          const ids = [
-                            ...(value as string[]).filter(isChoice),
-                            ...ticked.filter(
-                              (c) => !(value as string[]).includes(c),
-                            ),
-                          ];
-                          setValue([
-                            ...ids,
-                            OTHER,
-                            ...labels.filter((l) => !choiceFor(l)),
-                          ]);
-                        }}
-                      />
-                    </div>
-                  </motion.div>
-                )}
-                {customAddress && (
-                  <motion.div
-                    key="custom-address"
-                    initial={
-                      reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }
-                    }
-                    animate={
-                      reduceMotion
-                        ? { opacity: 1 }
-                        : { height: "auto", opacity: 1 }
-                    }
-                    exit={
-                      reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }
-                    }
-                    transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
-                    className="overflow-hidden"
-                  >
-                    <div className="pt-1">
-                      <CustomAddressEditor
-                        words={addressWords}
-                        onChange={(words) => {
-                          setAddressWords(words);
-                          setAddressMissing(false);
-                        }}
-                        showMissing={addressMissing}
-                      />
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-              <QuestionnaireError>
-                {t("agentBuilder.ui.required")}
-              </QuestionnaireError>
-            </QuestionnaireItem>
-            <QuestionnaireProgress
-              current={position.current}
-              total={position.total}
-              render={(p) =>
-                t("agentBuilder.ui.progress", { ...p, minutes: minutesLeft(p) })
+    <TurnFrame
+      ask={t(question.askKey)}
+      inline={inline}
+      askClassName={ASK_ENTER}
+      cardClassName={CARD_ENTER}
+    >
+      <Questionnaire onSubmit={submit}>
+        <div className={clx("flex items-center gap-2", inline && "hidden")}>
+          <Text size="small" weight="plus">
+            {t(question.leadKey)}
+          </Text>
+          {badge && (
+            <Badge size="2xsmall" color={badge === "auto" ? "green" : "orange"}>
+              {t(`agentBuilder.ui.${badge}`)}
+            </Badge>
+          )}
+        </div>
+        <QuestionnaireItem
+          name={question.id}
+          value={value}
+          onValueChange={setValue}
+          multiple={question.kind === "multi"}
+          required={question.required}
+          max={question.max}
+        >
+          <QuestionnaireTitle className="sr-only">
+            {t(question.titleKey)}
+          </QuestionnaireTitle>
+          {question.descriptionKey && (
+            <QuestionnaireDescription>
+              {t(question.descriptionKey)}
+            </QuestionnaireDescription>
+          )}
+          {question.kind === "text" ? (
+            <QuestionnaireInput
+              aria-label={t(question.titleKey)}
+              placeholder={
+                question.placeholderKey
+                  ? t(question.placeholderKey, placeholderNames)
+                  : undefined
               }
+              multiline={question.multiline}
+              maxLength={question.multiline ? 1000 : 120}
             />
-            {/* #151: the draft (and the test panel) comes after agentName. */}
-            {!chatbotId && (
-              <Text size="xsmall" className="text-ui-fg-muted">
-                {t("agentBuilder.ui.testEarlyHint")}
-              </Text>
-            )}
-            <QuestionnaireActions>
-              {!question.required && (
-                <QuestionnaireSkip onClick={onSkip}>
-                  {t("actions.skip")}
-                </QuestionnaireSkip>
+          ) : (
+            <QuestionnaireChoices shortcuts="numbers">
+              {choices.map((c) => (
+                <QuestionnaireChoice
+                  key={c.value}
+                  value={c.value}
+                  label={t(c.labelKey)}
+                  icon={choiceIcon(question, c.value)}
+                />
+              ))}
+              {HAS_OTHER.has(question.id) && (
+                <QuestionnaireChoice
+                  value={OTHER}
+                  label={t("agentBuilder.ui.customCollectOther")}
+                />
               )}
-              <QuestionnaireNext>{t("actions.next")}</QuestionnaireNext>
-            </QuestionnaireActions>
-          </Questionnaire>
-        </MessageContent>
-      </Message>
-    </>
+            </QuestionnaireChoices>
+          )}
+          <AnimatePresence initial={false}>
+            {otherTicked && (
+              <motion.div
+                key="collect-other"
+                initial={
+                  reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }
+                }
+                animate={
+                  reduceMotion ? { opacity: 1 } : { height: "auto", opacity: 1 }
+                }
+                exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                className="overflow-hidden"
+              >
+                <div className="pt-1">
+                  <CustomCollectEditor
+                    labels={customLabels}
+                    onChange={(labels) => {
+                      // A label that names a fixed field ticks that field instead.
+                      const ticked = labels
+                        .map(choiceFor)
+                        .filter((c): c is string => !!c);
+                      const ids = [
+                        ...(value as string[]).filter(isChoice),
+                        ...ticked.filter(
+                          (c) => !(value as string[]).includes(c),
+                        ),
+                      ];
+                      setValue([
+                        ...ids,
+                        OTHER,
+                        ...labels.filter((l) => !choiceFor(l)),
+                      ]);
+                    }}
+                  />
+                </div>
+              </motion.div>
+            )}
+            {customAddress && (
+              <motion.div
+                key="custom-address"
+                initial={
+                  reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }
+                }
+                animate={
+                  reduceMotion ? { opacity: 1 } : { height: "auto", opacity: 1 }
+                }
+                exit={reduceMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                transition={{ duration: 0.18, ease: [0.23, 1, 0.32, 1] }}
+                className="overflow-hidden"
+              >
+                <div className="pt-1">
+                  <CustomAddressEditor
+                    words={addressWords}
+                    onChange={(words) => {
+                      setAddressWords(words);
+                      setAddressMissing(false);
+                    }}
+                    showMissing={addressMissing}
+                  />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+          <QuestionnaireError>
+            {t("agentBuilder.ui.required")}
+          </QuestionnaireError>
+        </QuestionnaireItem>
+        {!inline && (
+          <QuestionnaireProgress
+            current={position.current}
+            total={position.total}
+            render={(p) =>
+              t("agentBuilder.ui.progress", { ...p, minutes: minutesLeft(p) })
+            }
+          />
+        )}
+        {/* #151: the draft (and the test panel) comes after agentName. */}
+        {!chatbotId && (
+          <Text size="xsmall" className="text-ui-fg-muted">
+            {t("agentBuilder.ui.testEarlyHint")}
+          </Text>
+        )}
+        <QuestionnaireActions>
+          {!question.required && (
+            <QuestionnaireSkip onClick={onSkip}>
+              {t("actions.skip")}
+            </QuestionnaireSkip>
+          )}
+          <QuestionnaireNext>{t("actions.next")}</QuestionnaireNext>
+        </QuestionnaireActions>
+      </Questionnaire>
+    </TurnFrame>
   );
 }
