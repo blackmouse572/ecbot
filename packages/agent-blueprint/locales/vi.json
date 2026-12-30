@@ -690,6 +690,10 @@
     "readSourceFailed": "{{name}}: chưa đọc được",
     "working": "Đang làm",
     "seconds_one": "{{count}} giây",
-    "seconds_other": "{{count}} giây"
+    "seconds_other": "{{count}} giây",
+    "sheetTitle": "Bản nháp agent của {{name}}",
+    "sheetTitleNoName": "Bản nháp agent",
+    "youPicked": "Bạn chọn",
+    "editRow": "Sửa {{label}}"
   }
 }

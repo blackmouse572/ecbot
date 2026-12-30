@@ -1,6 +1,6 @@
 import { createProfile } from "@repo/agent-blueprint";
 import { TooltipProvider } from "@medusajs/ui";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useEffect } from "react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -411,12 +411,26 @@ describe("AgentBuilder", () => {
         },
       });
       renderBuilder("/ws/chatbot/create?learnRun=run-1");
+      // L4: one sheet, known answers on top as table rows with their source.
       expect(
-        await screen.findByText("agentBuilder.learn.learned"),
+        await screen.findByRole("heading", {
+          name: "agentBuilder.learn.sheetTitle",
+        }),
+      ).toBeInTheDocument();
+      expect(screen.queryByText("agentBuilder.learn.learned")).toBeNull();
+      const identity = screen.getByRole("region", {
+        name: "agentBuilder.groups.identity",
+      });
+      expect(
+        within(identity).getByRole("button", {
+          name: "agentBuilder.learn.sourcePage",
+        }),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: "agentBuilder.learn.sourcePage" }),
-      ).toBeInTheDocument();
+        within(identity).getAllByRole("button", {
+          name: "agentBuilder.learn.editRow",
+        }).length,
+      ).toBeGreaterThan(0);
       // What it couldn't learn waits on the owner, marked orange.
       expect(
         screen.getByText("agentBuilder.learn.needsYou"),
@@ -453,7 +467,7 @@ describe("AgentBuilder", () => {
         },
       });
       renderBuilder("/ws/chatbot/create?learnRun=run-1");
-      await screen.findByText("agentBuilder.learn.learned");
+      await screen.findByRole("heading", { level: 2 });
       await answerCurrent(); // businessName
       await answerCurrent(); // agentName, creates the draft
       await waitFor(() =>
@@ -646,7 +660,7 @@ describe("AgentBuilder", () => {
         },
       });
       renderBuilder("/ws/chatbot/create?learnRun=run-1");
-      await screen.findByText("agentBuilder.learn.learned");
+      await screen.findByRole("heading", { level: 2 });
       for (let i = 0; i < 5 && !create.mock.calls.length; i++)
         await answerCurrent();
       await waitFor(() =>
