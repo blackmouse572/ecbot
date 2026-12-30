@@ -40,6 +40,8 @@ export type Question = {
   path: QuestionPath;
   kind: QuestionKind;
   titleKey: string;
+  /** A short row label, e.g. "Loại hình" on a learned draft's table (L4). */
+  labelKey: string;
   /** The friendly assistant "ask" shown on the left (wireframe delta section 2). */
   askKey: string;
   /** The lead-in shown before the answer on the right, e.g. "My business type is:". */
@@ -118,6 +120,7 @@ const q = (
   path: { field: id },
   kind,
   titleKey: `agentBuilder.questions.${id}.title`,
+  labelKey: `agentBuilder.questions.${id}.label`,
   askKey: `agentBuilder.questions.${id}.ask`,
   leadKey: `agentBuilder.questions.${id}.lead`,
   required: false,
@@ -150,6 +153,9 @@ export function buildQuestionGroups(
       titleKey: personal
         ? "agentBuilder.questions.ownerName.title"
         : "agentBuilder.questions.businessName.title",
+      labelKey: personal
+        ? "agentBuilder.questions.ownerName.label"
+        : "agentBuilder.questions.businessName.label",
       askKey: personal
         ? "agentBuilder.questions.ownerName.ask"
         : "agentBuilder.questions.businessName.ask",
@@ -203,6 +209,7 @@ export function buildQuestionGroups(
       path: { field: "facts", fact },
       kind: "text",
       titleKey: `agentBuilder.facts.${fact}.title`,
+      labelKey: `agentBuilder.facts.${fact}.label`,
       // Fact titles are already phrased as questions, so they double as the
       // ask; the lead-in is the one shared "Here's the answer:" key.
       askKey: `agentBuilder.facts.${fact}.title`,
@@ -437,6 +444,7 @@ export function allTranslationKeys(): string[] {
     `agentBuilder.questions.${id}.title`,
     `agentBuilder.questions.${id}.ask`,
     `agentBuilder.questions.${id}.lead`,
+    `agentBuilder.questions.${id}.label`,
     ...(withExtras[id] ?? []).map((s) => `agentBuilder.questions.${id}.${s}`),
   ]);
   for (const [lib, entries] of Object.entries(LIBRARIES)) {
@@ -453,6 +461,7 @@ export function allTranslationKeys(): string[] {
     keys.push(
       `agentBuilder.facts.${f.id}.title`,
       `agentBuilder.facts.${f.id}.placeholder`,
+      `agentBuilder.facts.${f.id}.label`,
     );
   for (const g of [
     "identity",
