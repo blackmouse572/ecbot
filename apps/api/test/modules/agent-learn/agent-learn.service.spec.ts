@@ -75,6 +75,7 @@ describe('AgentLearnService', () => {
     let events: IAgentLearnAiEvent[];
 
     beforeEach(() => {
+        (Sentry.captureException as jest.Mock).mockClear();
         run = {
             id: 'run-1',
             status: STATUS.QUEUED,
@@ -292,7 +293,8 @@ describe('AgentLearnService', () => {
             expect(Sentry.captureException).toHaveBeenCalledWith(
                 expect.objectContaining({ message: 'token' }),
                 expect.objectContaining({
-                    tags: expect.objectContaining({ feature: 'agent_learn' }),
+                    tags: { feature: 'agent_learn', platform: 'FACEBOOK_PAGE' },
+                    extra: { learnRunId: 'run-1', accountId: 'a1' },
                 })
             );
         });

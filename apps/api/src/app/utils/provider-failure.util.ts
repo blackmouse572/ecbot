@@ -158,3 +158,32 @@ export function requestWorkspaceId(request: {
         (typeof param === 'string' ? param : undefined)
     );
 }
+
+/**
+ * Reports an error a service caught (so no exception filter sees it), with
+ * the provider's answer attached when the error came from an outside API.
+ */
+export function captureCaughtError(
+    error: unknown,
+    {
+        tags,
+        extra,
+        route,
+        workspaceId,
+    }: IProviderFailureContext & {
+        tags: Record<string, string>;
+        extra?: Record<string, unknown>;
+    }
+): void {
+    const failure = describeProviderFailure(error);
+    Sentry.captureException(error, {
+        tags: failure
+            ? {
+                  ...tags,
+                  ...providerFailureTags(failure, { route, workspaceId }),
+              }
+            : tags,
+        extra,
+        ...(failure && { contexts: { provider_response: { ...failure } } }),
+    });
+}

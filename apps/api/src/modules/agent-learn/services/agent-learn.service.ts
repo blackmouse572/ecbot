@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/nestjs';
+import { captureCaughtError } from '@app/app/utils/provider-failure.util';
 import {
     BadRequestException,
     ConflictException,
@@ -352,9 +352,11 @@ export class AgentLearnService {
                     `learn run ${run.id}: channel ${id} unreadable: ${(err as Error).message}`
                 );
                 // The owner only sees "nothing read"; keep the platform's reason.
-                Sentry.captureException(err, {
+                captureCaughtError(err, {
                     tags: { feature: 'agent_learn', platform: account.type },
                     extra: { learnRunId: run.id, accountId: id },
+                    route: `learn ${account.type}`,
+                    workspaceId: run.workspace.id,
                 });
                 source.failed = true;
             }
