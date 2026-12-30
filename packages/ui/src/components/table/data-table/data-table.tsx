@@ -1,5 +1,5 @@
 import { clx } from "@medusajs/ui";
-import { NoRecords, TableSkeleton, type NoResultsProps } from "../../common";
+import { NoRecords, TableSkeleton, type NoRecordsProps } from "../../common";
 import { memo } from "react";
 import { DataTableQuery, type DataTableQueryProps } from "./data-table-query";
 import { DataTableRoot, type DataTableRootProps } from "./data-table-root";
@@ -11,7 +11,8 @@ interface DataTableProps<TData>
   isLoading?: boolean;
   pageSize: number;
   queryObject?: Record<string, unknown>;
-  noRecords?: Pick<NoResultsProps, "title" | "message">;
+  /** The empty state: the page's own icon, title and message. */
+  noRecords?: Pick<NoRecordsProps, "title" | "message" | "icon">;
 }
 
 const MemoizedDataTableQuery = memo(DataTableQuery) as typeof DataTableQuery;
