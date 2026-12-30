@@ -6079,6 +6079,12 @@ export type AgentLearnRunResponseDto = {
     finishedAt?: {
         [key: string]: unknown;
     } | null;
+    /**
+     * The agent made from this run's draft, null until the builder makes one or after it is deleted
+     */
+    chatbotId?: {
+        [key: string]: unknown;
+    } | null;
     createdAt: string;
 };
 
@@ -6091,6 +6097,13 @@ export type AgentLearnStartRequestDto = {
      * The channel the builder was opened from (quick create), used when no channel is picked
      */
     fromAccountId?: string;
+};
+
+export type AgentLearnChatbotRequestDto = {
+    /**
+     * The agent the builder made from this run's draft, in the same workspace
+     */
+    chatbotId: string;
 };
 
 export type InvitationListResponseDto = {
@@ -32748,6 +32761,96 @@ export type AgentLearnWorkspaceControllerCancelV1Responses = {
 };
 
 export type AgentLearnWorkspaceControllerCancelV1Response = AgentLearnWorkspaceControllerCancelV1Responses[keyof AgentLearnWorkspaceControllerCancelV1Responses];
+
+export type AgentLearnWorkspaceControllerLinkChatbotV1Data = {
+    body: AgentLearnChatbotRequestDto;
+    headers?: {
+        /**
+         * Custom language header
+         */
+        'x-custom-lang'?: string;
+    };
+    path: {
+        /**
+         * The id of the learn run
+         */
+        learnRunId: string;
+        /**
+         * The ID or slug of the workspace
+         */
+        workspace: string;
+    };
+    query?: never;
+    url: '/api/v1/workspace/{workspace}/agent-builder/learn/{learnRunId}/chatbot';
+};
+
+export type AgentLearnWorkspaceControllerLinkChatbotV1Errors = {
+    /**
+     * 401
+     */
+    401: (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    }) | (ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    });
+    /**
+     * 403
+     */
+    403: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 408
+     */
+    408: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 422
+     */
+    422: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+    /**
+     * 500
+     */
+    500: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+    };
+};
+
+export type AgentLearnWorkspaceControllerLinkChatbotV1Error = AgentLearnWorkspaceControllerLinkChatbotV1Errors[keyof AgentLearnWorkspaceControllerLinkChatbotV1Errors];
+
+export type AgentLearnWorkspaceControllerLinkChatbotV1Responses = {
+    /**
+     * 200
+     */
+    200: ResponseDto & {
+        message?: unknown;
+        statusCode?: number;
+        data?: AgentLearnRunResponseDto;
+    };
+};
+
+export type AgentLearnWorkspaceControllerLinkChatbotV1Response = AgentLearnWorkspaceControllerLinkChatbotV1Responses[keyof AgentLearnWorkspaceControllerLinkChatbotV1Responses];
 
 export type InvitationWorkspaceControllerGetInvitationsV1Data = {
     body?: never;

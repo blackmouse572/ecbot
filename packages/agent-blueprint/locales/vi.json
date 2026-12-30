@@ -624,6 +624,7 @@
     "connected_other": "{{count}} kênh đã kết nối",
     "picked": "Đã chọn {{count}}",
     "current": "Kênh đang mở",
+    "inUse": "Kênh này đang dùng cho agent {{agent}}. Agent mới vẫn học từ đây, còn {{agent}} tiếp tục trả lời khách trên kênh này.",
     "readPage": "Đọc Trang và tin nhắn gần đây",
     "readProfile": "Đọc hồ sơ và tin nhắn gần đây",
     "connectNew": "Kết nối kênh mới",

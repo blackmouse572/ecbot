@@ -7,6 +7,7 @@ import {
     Rel,
 } from '@mikro-orm/postgresql';
 import { DatabaseEntityBase } from 'src/common/database/bases/database.entity';
+import { ChatbotEntity } from 'src/modules/chatbot/repository/entities/chatbot.entity';
 import { WorkspaceEntity } from 'src/modules/workspace/repository/entities/workspace.entity';
 import {
     ENUM_AGENT_LEARN_ERROR,
@@ -68,4 +69,8 @@ export class AgentLearnRunEntity extends DatabaseEntityBase {
 
     @Property({ type: 'timestamptz', nullable: true })
     finishedAt?: Date | null;
+
+    /** The agent the builder made from this run's draft: opening the run again opens it. */
+    @ManyToOne(() => ChatbotEntity, { nullable: true, deleteRule: 'set null' })
+    chatbot?: Rel<ChatbotEntity> | null;
 }

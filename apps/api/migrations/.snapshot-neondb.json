@@ -1825,6 +1825,22 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "datetime"
+        },
+        "chatbot_id": {
+          "name": "chatbot_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "uuid"
         }
       },
       "name": "agent_learn_runs",
@@ -1885,6 +1901,19 @@
       ],
       "checks": [],
       "foreignKeys": {
+        "agent_learn_runs_chatbot_id_foreign": {
+          "columnNames": [
+            "chatbot_id"
+          ],
+          "constraintName": "agent_learn_runs_chatbot_id_foreign",
+          "localTableName": "public.agent_learn_runs",
+          "referencedTableName": "public.chatbots",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "updateRule": "cascade",
+          "deleteRule": "set null"
+        },
         "agent_learn_runs_created_by_id_foreign": {
           "columnNames": [
             "created_by_id"

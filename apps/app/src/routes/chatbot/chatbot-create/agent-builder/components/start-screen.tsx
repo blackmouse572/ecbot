@@ -8,7 +8,9 @@ import {
   useCancelAgentLearn,
   useStartAgentLearn,
 } from "@/hooks/api";
+import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { EASE_OUT } from "@/libs/motion";
+import { ROUTES } from "@/routes/constants";
 import { toast } from "@medusajs/ui";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
@@ -19,7 +21,7 @@ import {
   type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import type { AgentBuilderController } from "../use-agent-builder";
 import { markLearnRunOpened } from "../learn-steps";
 import { Hero } from "./hero";
@@ -40,6 +42,8 @@ export const StartScreen: FC<{ builder: AgentBuilderController }> = ({
 }) => {
   const { t } = useTranslation();
   const { handleSuccess } = useRouteModal();
+  const navigate = useNavigate();
+  const { workspaceSlug } = useWorkspaceParams();
   const [params, setParams] = useSearchParams();
   const { accounts, isLoading } = useAccounts({ perPage: 100 } as never);
   const learnable = (accounts ?? []).filter((a) => LEARNABLE.includes(a.type));
@@ -87,6 +91,13 @@ export const StartScreen: FC<{ builder: AgentBuilderController }> = ({
     if (runError) {
       toast.error(t("agentBuilder.learn.runLoadFailed"));
       leaveRun();
+    } else if (run?.status === "DONE" && run.chatbotId) {
+      // The builder already made an agent from this draft: open that agent,
+      // not a second draft.
+      markLearnRunOpened(run.id);
+      navigate(`/${workspaceSlug}/${ROUTES.Chatbot}/${run.chatbotId}`, {
+        replace: true,
+      });
     } else if (run?.status === "DONE") {
       // Opened once: a restart from the thread comes back to the picker.
       markLearnRunOpened(run.id);
@@ -98,7 +109,16 @@ export const StartScreen: FC<{ builder: AgentBuilderController }> = ({
       // The failure stays on screen; a restart does not reopen it.
       clearParam();
     }
-  }, [run, runError, startFromLearnRun, leaveRun, clearParam, t]);
+  }, [
+    run,
+    runError,
+    startFromLearnRun,
+    leaveRun,
+    clearParam,
+    navigate,
+    workspaceSlug,
+    t,
+  ]);
 
   const picked = (ids: string[]) =>
     learnable
@@ -176,6 +196,7 @@ export const StartScreen: FC<{ builder: AgentBuilderController }> = ({
       <LearnPicker
         accounts={learnable}
         currentId={currentId}
+        ownChatbotId={builder.state.chatbotId}
         starting={start.isPending}
         onStart={learn}
         onDescribe={() => setDescribe(true)}

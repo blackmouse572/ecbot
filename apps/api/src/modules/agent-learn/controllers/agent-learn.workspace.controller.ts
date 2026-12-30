@@ -28,10 +28,12 @@ import {
 import { WorkspaceEntity } from 'src/modules/workspace/repository/entities/workspace.entity';
 import {
     AgentLearnWorkspaceCancelDoc,
+    AgentLearnWorkspaceChatbotDoc,
     AgentLearnWorkspaceGetDoc,
     AgentLearnWorkspaceListDoc,
     AgentLearnWorkspaceStartDoc,
 } from '../docs/agent-learn.workspace.doc';
+import { AgentLearnChatbotRequestDto } from '../dtos/request/agent-learn.chatbot.request.dto';
 import { AgentLearnStartRequestDto } from '../dtos/request/agent-learn.start.request.dto';
 import { AgentLearnRunResponseDto } from '../dtos/response/agent-learn.run.response.dto';
 import { AgentLearnService } from '../services/agent-learn.service';
@@ -117,6 +119,31 @@ export class AgentLearnWorkspaceController {
     ): Promise<IResponse<AgentLearnRunResponseDto>> {
         return {
             data: await this.agentLearnService.cancel(workspace.id, id),
+        };
+    }
+
+    @AgentLearnWorkspaceChatbotDoc()
+    @Response('agentBuilder.learn.chatbot')
+    @WorkspacePolicyAbilityProtected({
+        subject: ENUM_POLICY_SUBJECT.CHATBOT,
+        action: [ENUM_POLICY_ACTION.CREATE],
+    })
+    @UserProtected()
+    @AuthJwtAccessProtected()
+    @ApiKeyProtected()
+    @HttpCode(HttpStatus.OK)
+    @Post('/:learnRunId/chatbot')
+    async linkChatbot(
+        @WorkspacePayload() workspace: WorkspaceEntity,
+        @Param('learnRunId', ParseUUIDPipe) id: string,
+        @Body() { chatbotId }: AgentLearnChatbotRequestDto
+    ): Promise<IResponse<AgentLearnRunResponseDto>> {
+        return {
+            data: await this.agentLearnService.linkChatbot(
+                workspace.id,
+                id,
+                chatbotId
+            ),
         };
     }
 }
