@@ -73,6 +73,25 @@ export class AgentLearnRunResponseDto {
     @Expose()
     finishedAt?: Date | null;
 
+    @ApiProperty({
+        type: String,
+        required: false,
+        nullable: true,
+        description:
+            "The agent made from this run's draft, null until the builder makes one or after it is deleted",
+    })
+    @Expose()
+    chatbotId?: string | null;
+
+    @ApiProperty({
+        type: String,
+        required: false,
+        nullable: true,
+        description: 'The agent name typed on the picker, if any',
+    })
+    @Expose()
+    agentName?: string | null;
+
     @ApiProperty()
     @Expose()
     createdAt: Date;

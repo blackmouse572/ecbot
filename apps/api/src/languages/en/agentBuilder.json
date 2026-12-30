@@ -13,6 +13,7 @@
         "list": "Learn runs listed.",
         "get": "Learn run found.",
         "cancel": "Learning stopped.",
+        "chatbot": "Learn run linked to its agent.",
         "task": {
             "processed": "Learn run processed."
         },
@@ -21,7 +22,8 @@
             "inProgress": "Your shop is already being learned. Wait for it to finish or stop it first.",
             "noChannel": "Pick at least one channel of this workspace to learn from.",
             "channelUnsupported": "One of the picked channels can't be read yet. Remove it and try again.",
-            "noTokens": "Your workspace is out of tokens, so the agent can't learn from your channels. Fill in the agent by hand, or top up tokens."
+            "noTokens": "Your workspace is out of tokens, so the agent can't learn from your channels. Fill in the agent by hand, or top up tokens.",
+            "chatbotNotFound": "This agent was not found in your workspace."
         },
         "notification": {
             "done": {

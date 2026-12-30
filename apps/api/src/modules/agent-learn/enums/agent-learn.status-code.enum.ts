@@ -8,4 +8,6 @@ export enum ENUM_AGENT_LEARN_STATUS_CODE_ERROR {
     CHANNEL_UNSUPPORTED = 5933,
     /** The workspace has no tokens left. */
     NO_TOKENS = 5934,
+    /** The agent to link is not in the run's workspace. */
+    CHATBOT_NOT_FOUND = 5935,
 }

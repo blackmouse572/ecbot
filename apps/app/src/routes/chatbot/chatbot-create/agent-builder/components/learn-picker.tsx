@@ -5,10 +5,22 @@ import { useWorkspaceParams } from "@/hooks/use-workspace-params";
 import { EASE_OUT } from "@/libs/motion";
 import { ROUTES } from "@/routes/constants";
 import { PlusMini } from "@medusajs/icons";
-import { Badge, Button, Checkbox, Heading, Text, clx } from "@medusajs/ui";
+import {
+  Badge,
+  Button,
+  Checkbox,
+  Heading,
+  Input,
+  Label,
+  Text,
+  Tooltip,
+  clx,
+} from "@medusajs/ui";
+import { IconAlertTriangle } from "@tabler/icons-react";
+import { LEARN_PICKER_PAGE_SIZE } from "../constants";
 import { ScrollArea } from "@repo/ui/components";
 import { motion, useReducedMotion } from "motion/react";
-import { useState, type FC } from "react";
+import { useId, useState, type FC } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
@@ -17,8 +29,11 @@ type Props = {
   accounts: AccountListResponseDto[];
   /** The channel the builder was opened from, when a run can read it: ticked and tagged. */
   currentId?: string;
+  /** The builder's own draft agent (a restart), which never counts as another agent. */
+  ownChatbotId?: string | null;
   starting: boolean;
-  onStart: (accountIds: string[]) => void;
+  /** The agent name is the one answer needed before the draft is made. */
+  onStart: (accountIds: string[], agentName: string) => void;
   onDescribe: () => void;
 };
 
@@ -26,6 +41,7 @@ type Props = {
 export const LearnPicker: FC<Props> = ({
   accounts,
   currentId,
+  ownChatbotId,
   starting,
   onStart,
   onDescribe,
@@ -40,6 +56,22 @@ export const LearnPicker: FC<Props> = ({
         ? [accounts[0].id]
         : [],
   );
+  const [agentName, setAgentName] = useState("");
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(0);
+  const nameId = useId();
+  const search = query.trim().toLocaleLowerCase();
+  const matching = search
+    ? accounts.filter((a) => a.name.toLocaleLowerCase().includes(search))
+    : accounts;
+  const pages = Math.max(
+    1,
+    Math.ceil(matching.length / LEARN_PICKER_PAGE_SIZE),
+  );
+  const shown = Math.min(page, pages - 1);
+  const from = shown * LEARN_PICKER_PAGE_SIZE;
+  const visible = matching.slice(from, from + LEARN_PICKER_PAGE_SIZE);
+  const paged = accounts.length > LEARN_PICKER_PAGE_SIZE;
   const toggle = (id: string) =>
     setPicked((list) =>
       list.includes(id) ? list.filter((x) => x !== id) : [...list, id],
@@ -61,6 +93,24 @@ export const LearnPicker: FC<Props> = ({
             </Text>
           </div>
 
+          <div className="animate-reveal flex flex-col gap-1.5">
+            <Label htmlFor={nameId} weight="plus">
+              {t("agentBuilder.learn.nameLabel")}
+            </Label>
+            <Input
+              id={nameId}
+              value={agentName}
+              maxLength={120}
+              placeholder={t("agentBuilder.questions.agentName.placeholder")}
+              onChange={(e) => setAgentName(e.target.value)}
+              disabled={starting}
+              aria-required
+            />
+            <Text size="small" className="text-ui-fg-subtle">
+              {t("agentBuilder.learn.nameHint")}
+            </Text>
+          </div>
+
           <div className="bg-ui-bg-base shadow-elevation-card-rest overflow-hidden rounded-lg">
             <div className="bg-ui-bg-subtle border-ui-border-base flex items-center justify-between border-b px-4 py-2.5">
               <Text size="small" className="text-ui-fg-subtle">
@@ -70,13 +120,37 @@ export const LearnPicker: FC<Props> = ({
                 {t("agentBuilder.learn.picked", { count: picked.length })}
               </Text>
             </div>
+            {paged && (
+              <div className="border-ui-border-base border-b p-3">
+                <Input
+                  type="search"
+                  size="small"
+                  value={query}
+                  placeholder={t("agentBuilder.learn.search")}
+                  aria-label={t("agentBuilder.learn.search")}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setPage(0);
+                  }}
+                />
+              </div>
+            )}
             <ul className="divide-ui-border-base divide-y">
-              {accounts.map((account, i) => {
+              {!visible.length && (
+                <li className="text-ui-fg-subtle px-4 py-3">
+                  <Text size="small">{t("agentBuilder.learn.noMatch")}</Text>
+                </li>
+              )}
+              {visible.map((account, i) => {
                 const checked = picked.includes(account.id);
                 const channel = channelOf(account.type);
+                const otherAgent =
+                  account.chatbot && account.chatbot.id !== ownChatbotId
+                    ? account.chatbot.name
+                    : null;
                 return (
                   <motion.li
-                    key={account.id}
+                    key={`${shown}:${account.id}`}
                     initial={
                       reduceMotion ? { opacity: 0 } : { opacity: 0, y: 4 }
                     }
@@ -124,6 +198,24 @@ export const LearnPicker: FC<Props> = ({
                           )}
                         </Text>
                       </span>
+                      {otherAgent && (
+                        <Tooltip
+                          content={t("agentBuilder.learn.inUse", {
+                            agent: otherAgent,
+                          })}
+                          maxWidth={260}
+                        >
+                          <span
+                            role="img"
+                            aria-label={t("agentBuilder.learn.inUse", {
+                              agent: otherAgent,
+                            })}
+                            className="text-ui-tag-orange-icon flex shrink-0"
+                          >
+                            <IconAlertTriangle size={16} stroke={1.75} />
+                          </span>
+                        </Tooltip>
+                      )}
                       {account.id === currentId && (
                         <Badge size="2xsmall" color="blue">
                           {t("agentBuilder.learn.current")}
@@ -147,6 +239,41 @@ export const LearnPicker: FC<Props> = ({
                 </Link>
               </li>
             </ul>
+            {paged && matching.length > 0 && (
+              <div className="bg-ui-bg-subtle border-ui-border-base flex items-center justify-between gap-3 border-t px-4 py-2">
+                <Text size="small" className="text-ui-fg-subtle tabular-nums">
+                  {t("agentBuilder.learn.range", {
+                    from: from + 1,
+                    to: from + visible.length,
+                    total: matching.length,
+                  })}
+                </Text>
+                <div className="flex items-center gap-2">
+                  <Text size="small" className="text-ui-fg-subtle tabular-nums">
+                    {t("agentBuilder.learn.page", {
+                      page: shown + 1,
+                      pages,
+                    })}
+                  </Text>
+                  <Button
+                    size="small"
+                    variant="transparent"
+                    disabled={shown === 0}
+                    onClick={() => setPage(shown - 1)}
+                  >
+                    {t("agentBuilder.learn.prevPage")}
+                  </Button>
+                  <Button
+                    size="small"
+                    variant="transparent"
+                    disabled={shown >= pages - 1}
+                    onClick={() => setPage(shown + 1)}
+                  >
+                    {t("agentBuilder.learn.nextPage")}
+                  </Button>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -162,8 +289,8 @@ export const LearnPicker: FC<Props> = ({
             </Text>
             <Button
               isLoading={starting}
-              disabled={!picked.length}
-              onClick={() => onStart(picked)}
+              disabled={!picked.length || !agentName.trim()}
+              onClick={() => onStart(picked, agentName.trim())}
             >
               {t("agentBuilder.learn.next")}
             </Button>

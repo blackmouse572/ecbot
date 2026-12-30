@@ -1,4 +1,5 @@
 import {
+  askedQuestions,
   buildQuestionGroups,
   createProfile,
   getBusinessType,
@@ -204,11 +205,35 @@ export function awaitsActivation(state: BuilderState): boolean {
   return asksActivation(state) && !state.finished && !state.activateLater;
 }
 
+/** A reopened agent's answered questions. Agents made before answers were
+ * saved count as fully answered; questions a new agent isn't asked (the
+ * free-text hours) count as answered, so resuming asks what's left. */
+export function hydratedAnswers(
+  profile: AgentProfile,
+  options: QuestionOptions,
+): string[] {
+  const all = steps(profile, true, options).map((s) => s.question.id);
+  if (!profile.answered) return all;
+  const asked = askedQuestions(profile, options);
+  return [
+    ...profile.answered,
+    ...all.filter((id) => !asked.has(id) && !profile.answered!.includes(id)),
+  ];
+}
+
+/** The profile autosave sends: what the owner answered rides along, so the
+ * agent page can say how many questions are left. */
+export function savedProfile(state: BuilderState): AgentProfile | null {
+  return state.profile && { ...state.profile, answered: state.answered };
+}
+
 export function isComplete(state: BuilderState): boolean {
   return !!state.profile && currentStep({ ...state, editing: null }) === null;
 }
 
 const KEEP_PRESET_ON_SKIP = new Set<string>([
+  // An agent with no goal has nothing to do, so a skip keeps the type's.
+  "goals",
   "rules",
   "collect",
   "handoffWhen",
@@ -285,7 +310,7 @@ export function builderReducer(
         source: "hydrate",
         chatbotId: action.chatbotId,
         finished: action.finished,
-        answered: steps(action.profile, true).map((s) => s.question.id),
+        answered: hydratedAnswers(action.profile, state),
         linkedAccounts: action.accounts ?? [],
       };
     case "answer": {

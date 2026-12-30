@@ -13,6 +13,7 @@
         "list": "Đã lấy danh sách lần học.",
         "get": "Đã tìm thấy lần học.",
         "cancel": "Đã dừng học.",
+        "chatbot": "Đã gắn bản nháp với agent.",
         "task": {
             "processed": "Đã xử lý lần học."
         },
@@ -21,7 +22,8 @@
             "inProgress": "Agent đang học về cửa hàng của bạn. Chờ xong hoặc dừng lần học đó trước.",
             "noChannel": "Chọn ít nhất một kênh của workspace này để agent học.",
             "channelUnsupported": "Agent chưa đọc được một trong các kênh đã chọn. Bỏ kênh đó ra rồi thử lại.",
-            "noTokens": "Workspace đã hết token nên agent không học từ kênh được. Bạn có thể tự điền cho agent, hoặc mua thêm token."
+            "noTokens": "Workspace đã hết token nên agent không học từ kênh được. Bạn có thể tự điền cho agent, hoặc mua thêm token.",
+            "chatbotNotFound": "Không tìm thấy agent này trong workspace của bạn."
         },
         "notification": {
             "done": {

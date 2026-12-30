@@ -29,6 +29,7 @@ type HarnessProps = {
   search?: boolean;
   orderBy?: { key: keyof Row; label: string }[];
   actions?: React.ReactNode;
+  noRecords?: React.ComponentProps<typeof _DataTable<Row>>["noRecords"];
 };
 
 function Harness({
@@ -39,6 +40,7 @@ function Harness({
   search = false,
   orderBy,
   actions,
+  noRecords,
 }: HarnessProps) {
   const { table } = useDataTable({ data, columns, count, pageSize: 20 });
 
@@ -54,19 +56,43 @@ function Harness({
       search={search}
       orderBy={orderBy}
       actions={actions}
+      noRecords={noRecords}
     />
   );
 }
 
 describe("_DataTable", () => {
   it("renders the rows and the pagination footer", () => {
-    renderWithProviders(<Harness />);
+    renderWithProviders(<Harness count={45} />);
 
     expect(screen.getByText("Alpha")).toBeInTheDocument();
     expect(screen.getByText("Beta")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: uiTestI18nResources.general.next }),
     ).toBeInTheDocument();
+  });
+
+  // DESIGN.md, "Lists and tables": no pagination bar when there is one page.
+  it("hides the pagination footer when every row fits on one page", () => {
+    renderWithProviders(<Harness />);
+
+    expect(screen.getByText("Alpha")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: uiTestI18nResources.general.next }),
+    ).not.toBeInTheDocument();
+  });
+
+  // Empty states use the page's own icon (DESIGN.md §3), not a warning sign.
+  it("shows the page's own icon on an empty list", () => {
+    renderWithProviders(
+      <Harness
+        data={[]}
+        count={0}
+        noRecords={{ icon: <svg data-testid="page-icon" /> }}
+      />,
+    );
+
+    expect(screen.getByTestId("page-icon")).toBeInTheDocument();
   });
 
   it("renders the search input only when search is enabled", () => {

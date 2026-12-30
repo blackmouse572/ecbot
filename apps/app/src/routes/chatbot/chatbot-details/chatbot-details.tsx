@@ -39,6 +39,7 @@ import { AIChatInput } from "../../../components/ai-chat/ai-chat-input";
 import { workspaceChatTransport } from "../../../components/ai-chat/use-ai-chat-stream";
 import { useAuthToken } from "@/modules/auth";
 import { ChatbotShareDialog } from "./components/chatbot-share-dialog";
+import { ChatbotUnansweredAlert } from "./components/chatbot-unanswered-alert";
 import { TestChatSheet } from "./components/test-chat-sheet";
 import { testChatOpenAtom } from "./state";
 
@@ -179,6 +180,7 @@ export function ChatbotDetails() {
           onValueChange={openTab}
           className="flex flex-col gap-y-3"
         >
+          <ChatbotUnansweredAlert item={chatbot} />
           <ChatbotGeneralSection
             item={chatbot}
             chatButton={
