@@ -7,7 +7,7 @@ import {
 } from '@app/common/doc/decorators/doc.decorator';
 import { ENUM_DOC_REQUEST_BODY_TYPE } from '@app/common/doc/enums/doc.enum';
 import { WorkspaceDocParamsId } from '@app/modules/workspace/constants/workspace.doc.constant';
-import { applyDecorators } from '@nestjs/common';
+import { applyDecorators, HttpStatus } from '@nestjs/common';
 import { AgentLearnDocParamsId } from '../constants/agent-learn.doc.constant';
 import { AgentLearnStartRequestDto } from '../dtos/request/agent-learn.start.request.dto';
 import { AgentLearnRunResponseDto } from '../dtos/response/agent-learn.run.response.dto';
@@ -28,6 +28,7 @@ export function AgentLearnWorkspaceStartDoc(): MethodDecorator {
         DocAuth({ xApiKey: true, jwtAccessToken: true }),
         DocGuard({ policy: true }),
         DocResponse<AgentLearnRunResponseDto>('agentBuilder.learn.start', {
+            httpStatus: HttpStatus.ACCEPTED,
             dto: AgentLearnRunResponseDto,
         })
     );
@@ -44,6 +45,7 @@ export function AgentLearnWorkspaceListDoc(): MethodDecorator {
         DocGuard({ policy: true }),
         DocResponse<AgentLearnRunResponseDto>('agentBuilder.learn.list', {
             dto: AgentLearnRunResponseDto,
+            isArray: true,
         })
     );
 }

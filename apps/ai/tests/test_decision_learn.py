@@ -241,10 +241,61 @@ async def test_a_failed_model_keeps_the_rest(async_client, models, monkeypatch):
     monkeypatch.setattr(learn_graph, "build_chat_model", _broken)
     resp = await async_client.post("/api/decision/learn", json=BODY)
 
-    result = _events(resp)[-1]["result"]
+    events = _events(resp)
+    result = events[-1]["result"]
     assert result["answers"]["business_type"]["choice"] == "beauty"
     assert result["facts"] == {}
     assert result["greeting"] == ""
+    statuses = {e["step"]: e["status"] for e in events if e["type"] == "step"}
+    # A model that threw reads as failed, not as a step with nothing to do.
+    assert statuses["extract"] == "failed"
+    assert statuses["write"] == "failed"
+    assert statuses["choose"] == "done"
+
+
+async def test_a_failed_strong_pass_reports_nothing_escalated(
+    async_client, models, monkeypatch
+):
+    models({"answers": {"business_type": {"choice": "beauty", "confidence": 0.3}}}, [])
+    calls = {"n": 0}
+    real = learn_graph.build_chat_model
+
+    def _second_breaks(**kwargs):
+        calls["n"] += 1
+        if kwargs.get("reasoning_effort") == "medium":
+            raise RuntimeError("provider down")
+        return real(**kwargs)
+
+    monkeypatch.setattr(learn_graph, "build_chat_model", _second_breaks)
+    resp = await async_client.post(
+        "/api/decision/learn", json={**BODY, "fields": {}, "greeting": None}
+    )
+
+    events = _events(resp)
+    assert events[-1]["result"]["escalated"] == []
+    assert ("escalate", "failed") in [
+        (e["step"], e["status"]) for e in events if e["type"] == "step"
+    ]
+
+
+async def test_a_rejected_decisions_call_is_reported(async_client, models, monkeypatch):
+    models({}, [])
+    reported: list[str] = []
+
+    async def _rejected(_payload):
+        raise RuntimeError("400 bad model")
+
+    monkeypatch.setattr(learn_graph, "request_decisions", _rejected)
+    monkeypatch.setattr(
+        learn_graph, "report_model_failure", lambda _exc, model: reported.append(model)
+    )
+    resp = await async_client.post(
+        "/api/decision/learn", json={**BODY, "fields": {}, "greeting": None}
+    )
+
+    statuses = {e["step"]: e["status"] for e in _events(resp) if e["type"] == "step"}
+    assert statuses["choose"] == "failed"
+    assert reported[0] == "~typesafe/jev-latest"
 
 
 def test_quote_must_come_from_a_shop_or_profile_line():

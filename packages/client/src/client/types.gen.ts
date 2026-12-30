@@ -32491,7 +32491,7 @@ export type AgentLearnWorkspaceControllerListV1Responses = {
     200: ResponseDto & {
         message?: unknown;
         statusCode?: number;
-        data?: AgentLearnRunResponseDto;
+        data?: Array<AgentLearnRunResponseDto>;
     };
 };
 
@@ -32572,9 +32572,9 @@ export type AgentLearnWorkspaceControllerStartV1Error = AgentLearnWorkspaceContr
 
 export type AgentLearnWorkspaceControllerStartV1Responses = {
     /**
-     * 200
+     * 202
      */
-    200: ResponseDto & {
+    202: ResponseDto & {
         message?: unknown;
         statusCode?: number;
         data?: AgentLearnRunResponseDto;

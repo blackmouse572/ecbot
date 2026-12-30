@@ -147,6 +147,81 @@ describe('InstagramPlatformAdapter.readForLearning', () => {
         ]);
         expect(get.mock.calls[1][1].params.platform).toBe('instagram');
     });
+
+    const chatPage = (id: string, after?: string) => ({
+        data: {
+            data: [
+                {
+                    messages: {
+                        data: [
+                            {
+                                id,
+                                message: 'Dạ shop mở cửa 8h ạ',
+                                created_time: '2026-12-11T09:01:00Z',
+                                from: { id: 'ig-1' },
+                            },
+                        ],
+                    },
+                },
+            ],
+            paging: after
+                ? { cursors: { after }, next: 'https://next' }
+                : undefined,
+        },
+    });
+
+    it('still reads chats when the bio is refused', async () => {
+        const get = jest
+            .fn()
+            .mockRejectedValueOnce(new Error('(#10) permission'))
+            .mockResolvedValueOnce(chatPage('i1'));
+        const adapter = new InstagramPlatformAdapter(
+            config as any,
+            { axiosRef: { get } } as any,
+            tokens as any
+        );
+
+        const read = await adapter.readForLearning(account, {
+            since,
+            maxChats: 20,
+        });
+
+        expect(read.profile).toEqual([]);
+        expect(read.chats).toHaveLength(1);
+    });
+
+    it('keeps the chats already read when a later page fails', async () => {
+        const get = jest
+            .fn()
+            .mockResolvedValueOnce({ data: { username: 'moc' } })
+            .mockResolvedValueOnce(chatPage('i1', 'c1'))
+            .mockRejectedValueOnce(new Error('rate limited'));
+        const adapter = new InstagramPlatformAdapter(
+            config as any,
+            { axiosRef: { get } } as any,
+            tokens as any
+        );
+
+        const read = await adapter.readForLearning(account, {
+            since,
+            maxChats: 20,
+        });
+
+        expect(read.chats).toEqual([[expect.objectContaining({ id: 'i1' })]]);
+    });
+
+    it('fails when nothing at all could be read', async () => {
+        const get = jest.fn().mockRejectedValue(new Error('token expired'));
+        const adapter = new InstagramPlatformAdapter(
+            config as any,
+            { axiosRef: { get } } as any,
+            tokens as any
+        );
+
+        await expect(
+            adapter.readForLearning(account, { since, maxChats: 20 })
+        ).rejects.toThrow('token expired');
+    });
 });
 
 describe('metaHoursText', () => {

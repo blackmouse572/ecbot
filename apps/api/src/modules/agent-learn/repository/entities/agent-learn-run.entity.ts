@@ -29,6 +29,12 @@ export const AgentLearnRunTableName = 'agent_learn_runs';
  */
 @Entity({ tableName: AgentLearnRunTableName })
 @Index({ properties: ['workspace', 'status'] })
+// One run at a time per workspace, held by the database so two starts at
+// once cannot both get in.
+@Index({
+    name: 'agent_learn_runs_one_active',
+    expression: `create unique index "agent_learn_runs_one_active" on "agent_learn_runs" ("workspace_id") where "deleted" = false and "status" in ('QUEUED', 'RUNNING')`,
+})
 export class AgentLearnRunEntity extends DatabaseEntityBase {
     @ManyToOne(() => WorkspaceEntity, { deleteRule: 'cascade' })
     workspace: Rel<WorkspaceEntity>;

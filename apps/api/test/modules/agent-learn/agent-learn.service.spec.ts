@@ -1,4 +1,5 @@
 import { ConflictException, BadRequestException } from '@nestjs/common';
+import { UniqueConstraintViolationException } from '@mikro-orm/core';
 import {
     ENUM_AGENT_LEARN_ERROR,
     ENUM_AGENT_LEARN_RUN_STATUS as STATUS,
@@ -83,6 +84,7 @@ describe('AgentLearnService', () => {
         events = aiEvents();
         repository = {
             findForJob: jest.fn(async () => run),
+            claimForJob: jest.fn(async () => true),
             findActive: jest.fn(async () => null),
             findInWorkspace: jest.fn(async () => run),
             createQueued: jest.fn(async d => ({
@@ -210,6 +212,16 @@ describe('AgentLearnService', () => {
             expect(repository.createQueued).toHaveBeenCalled();
         });
 
+        it('refuses a second run that slipped past the check', async () => {
+            repository.createQueued.mockRejectedValueOnce(
+                new UniqueConstraintViolationException(new Error('dup'))
+            );
+            await expect(service.start(WS, 'u1', ['a1'])).rejects.toThrow(
+                ConflictException
+            );
+            expect(cloudTasks.enqueue).not.toHaveBeenCalled();
+        });
+
         it('refuses when the workspace has no tokens left', async () => {
             meter.check.mockResolvedValueOnce({ allowed: false });
             await expect(service.start(WS, 'u1', ['a1'])).rejects.toMatchObject(
@@ -290,10 +302,33 @@ describe('AgentLearnService', () => {
         });
 
         it('does not start a run twice', async () => {
-            run.status = STATUS.RUNNING;
-            run.startedAt = new Date();
+            repository.claimForJob.mockResolvedValueOnce(false);
             await service.run('run-1');
+            expect(repository.findForJob).not.toHaveBeenCalled();
             expect(adapter.readForLearning).not.toHaveBeenCalled();
+        });
+
+        it('claims the run in one update, taking back only a dead one', async () => {
+            await service.run('run-1');
+            const [id, staleBefore] = repository.claimForJob.mock.calls[0];
+            expect(id).toBe('run-1');
+            expect(Date.now() - staleBefore.getTime()).toBeGreaterThanOrEqual(
+                15 * 60 * 1000 - 1000
+            );
+        });
+
+        it('keeps a cancel that lands while the workflow fails', async () => {
+            ai.learn.mockImplementationOnce(async function* () {
+                yield { type: 'step', step: 'choose', status: 'running' };
+                throw new Error('socket hang up');
+            });
+            // The owner cancelled while apps/ai was still working.
+            repository.exists
+                .mockResolvedValueOnce(false)
+                .mockResolvedValue(true);
+            await service.run('run-1');
+            expect(run.status).not.toBe(STATUS.FAILED);
+            expect(notifications.create).not.toHaveBeenCalled();
         });
     });
 
