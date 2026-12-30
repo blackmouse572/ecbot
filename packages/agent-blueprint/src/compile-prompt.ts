@@ -232,7 +232,7 @@ export function compilePrompt(
     `- ${promptOf(REPLY_LENGTH, profile.replyLength)}`,
     `- ${profile.emoji ? "Use an emoji now and then when it fits the mood." : "Do not use emoji."}`,
     addressStyle(profile) ? `- ${addressStyle(profile)}` : "",
-    `- ${profile.followUpQuestions ? "End with a short question that helps the conversation move forward." : "Do not add follow-up questions unless you need information."}`,
+    `- ${profile.followUpQuestions ? "End with a short question that helps the conversation move forward. Only offer choices that your facts, knowledge or tool results state, never an option, format or service they do not mention." : "Do not add follow-up questions unless you need information."}`,
     // The budget question came back in every reply, even after "lặp lại nhiều".
     "- Never ask again for something the customer already answered. If they skipped a detail you need, ask for it once more at most, then continue without it. If they say you repeat yourself, answer what they asked and end without a question.",
     type.personal ? "" : `- Outside opening hours: ${afterHours}`,

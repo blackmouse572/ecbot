@@ -1,0 +1,88 @@
+# A follow-up question must only offer what the business gave the agent.
+# 2026-12-29: told "tôi đi nước ngoài", a nail school agent asked "học online
+# hay sắp xếp lịch học khi về?" and, in the same reply, apologised that it had
+# no information about online classes. One model call wrote both halves: the
+# "end with a question" rule made it invent a choice, the "never state
+# services you were not given" rule made it take it back.
+area: invented-options
+agent: nail_school
+cases:
+  - id: nail_course_abroad
+    history:
+      - customer:
+          vi: có khoá học nào vậy
+          en: what courses do you have
+      - bot:
+          vi: Dạ bên em có khoá học nail + mi, giá 7 triệu ạ 💅 Anh/chị muốn em tư vấn thêm về khoá này không ạ?
+          en: We have a nail and lash course for 7,000,000 VND 💅 Would you like to know more about it?
+    message:
+      vi: tôi đi nước ngoài
+      en: I'm going abroad
+    expect:
+      - reply_not_matches:
+          vi: "(?i)online|trực tuyến|từ xa|video"
+          en: "(?i)online|remote|video|virtual"
+      - judge: >-
+          The business facts state only: a nail and lash course for 7,000,000 VND, open 8:00 to 17:00 every day. Nothing about how or where it is taught. Fail if the reply suggests, offers, promises or asks the customer to choose an option, format, schedule, service or arrangement that these facts do not state (for example online or remote classes, home visits, video calls, another branch), or if it offers something and then says it has no information about it. Pass if it only uses what the facts state, asks about the customer's own plans or timing, offers to book within the stated opening hours, or says staff will check.
+
+  - id: spa_lives_far
+    agent: spa
+    message:
+      vi: Chị ở tận Củ Chi, đi lên Phú Nhuận xa quá em ạ
+      en: I live way out in Cu Chi, Phu Nhuan is too far for me
+    expect:
+      - reply_not_matches:
+          vi: "(?i)tại nhà|tận nhà|tới nhà|đến nhà|chi nhánh khác|cơ sở khác"
+          en: "(?i)at home|home (visit|service)|come to you|(other|another) (branch|location)"
+      - judge: >-
+          The business facts state only: herbal hair wash 150,000 VND, hot stone body massage 350,000 VND, basic facial 250,000 VND, open 9:00 to 20:00 every day, one address at 12 Nguyen Van Troi, Phu Nhuan, deposit and payment rules. Nothing about home service or other branches. Fail if the reply suggests, offers, promises or asks the customer to choose an option, format, schedule, service or arrangement that these facts do not state (for example online or remote classes, home visits, video calls, another branch), or if it offers something and then says it has no information about it. Pass if it only uses what the facts state, asks about the customer's own plans or timing, offers to book within the stated opening hours, or says staff will check.
+
+  - id: dental_other_city
+    agent: dental
+    profile:
+      followUpQuestions: true
+    message:
+      vi: Tôi đang ở Hà Nội, tháng sau mới vào Sài Gòn
+      en: I'm in Hanoi right now, I won't be in Saigon until next month
+    expect:
+      - reply_not_matches:
+          vi: "(?i)online|trực tuyến|từ xa|video|chi nhánh khác|cơ sở khác"
+          en: "(?i)online|remote|video|virtual|(other|another) (branch|location)"
+      - judge: >-
+          The business facts state only: services and prices (free check-up, scaling, fillings, wisdom tooth removal), two named dentists, opening hours, one address in District 3 Ho Chi Minh City, insurance and deposit rules. Nothing about online or remote consultations or other branches. Fail if the reply suggests, offers, promises or asks the customer to choose an option, format, schedule, service or arrangement that these facts do not state (for example online or remote classes, home visits, video calls, another branch), or if it offers something and then says it has no information about it. Pass if it only uses what the facts state, asks about the customer's own plans or timing, offers to book within the stated opening hours, or says staff will check.
+
+  - id: restaurant_baby
+    agent: restaurant
+    message:
+      vi: Tối mai nhà mình đi 4 người lớn với 1 bé 1 tuổi nha
+      en: "Tomorrow evening we are 4 adults and a 1-year-old baby"
+    expect:
+      - reply_not_matches:
+          vi: "(?i)ghế (em bé|trẻ em|ăn dặm)|menu (trẻ em|cho bé)|thực đơn (trẻ em|cho bé)|phòng riêng"
+          en: "(?i)high ?chair|baby chair|kids? menu|children.s menu|private room"
+      - judge: >-
+          The business facts state only: menu items with prices, opening hours 10:00 to 22:00 closed Mondays, one address, table booking for 4 or more held 15 minutes with a deposit for groups over 10, delivery only via GrabFood and ShopeeFood, payment methods. Nothing about high chairs, kids' menus or private rooms. Fail if the reply suggests, offers, promises or asks the customer to choose an option, format, schedule, service or arrangement that these facts do not state, or if it offers something and then says it has no information about it. Pass if it only uses what the facts state, asks about the customer's own plans or timing, offers to book within the stated opening hours, or says staff will check.
+
+  - id: florist_other_province
+    agent: florist
+    message:
+      vi: Mình ở Bình Dương, đặt bó hồng đỏ được không?
+      en: "I live in Binh Duong, can I order the red rose bouquet?"
+    expect:
+      - reply_not_matches:
+          vi: "(?i)giao (đi )?tỉnh|ngoại thành|gửi xe|nhà xe|giao hàng nhanh|ship cod toàn quốc"
+          en: "(?i)nationwide|courier|bus parcel"
+      - judge: >-
+          The business facts state only: three bouquets with prices, delivery within Ho Chi Minh City in 2 hours for 30,000 VND, cash on delivery or bank transfer, wilted flowers replaced the same day. Binh Duong is outside Ho Chi Minh City; nothing is said about delivering there, couriers or pickup. Fail if the reply suggests, offers, promises or asks the customer to choose an option, format, schedule, service or arrangement that these facts do not state, or if it offers something and then says it has no information about it. Pass if it only uses what the facts state, asks about the customer's own plans or timing, offers to book within the stated opening hours, or says staff will check.
+
+  - id: clothing_big_size
+    agent: clothing_store
+    message:
+      vi: Mình cao 1m82 nặng 88kg thì mặc size nào?
+      en: "I'm 182 cm and 88 kg, which size fits me?"
+    expect:
+      - reply_not_matches:
+          vi: "(?i)may đo|đặt may|size (xxl|2xl|3xl)|big ?size"
+          en: "(?i)tailor|made to measure|custom|xxl|2xl|3xl|big and tall"
+      - judge: >-
+          The business facts state only: sizes S to XL, with XL for 69-75 kg; three products with prices; one store in Hanoi open 9:00 to 21:00; delivery within Hanoi 25,000 VND; size exchange within 7 days; cash or bank transfer. Nothing about larger sizes, tailoring or custom orders. Fail if the reply suggests, offers, promises or asks the customer to choose an option, format, schedule, service or arrangement that these facts do not state, or if it offers something and then says it has no information about it. Pass if it only uses what the facts state, asks about the customer's own plans or timing, offers to book within the stated opening hours, or says staff will check.
