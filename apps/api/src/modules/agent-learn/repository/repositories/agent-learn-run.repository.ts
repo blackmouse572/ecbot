@@ -69,6 +69,7 @@ export class AgentLearnRunRepository extends DatabaseRepository<AgentLearnRunEnt
         userId: string;
         accountIds: string[];
         chatsPerChannel: number;
+        agentName: string | null;
     }): Promise<AgentLearnRunEntity> {
         const run = this.em.create(AgentLearnRunEntity, {
             workspace: this.em.getReference(WorkspaceEntity, data.workspaceId),
@@ -76,6 +77,7 @@ export class AgentLearnRunRepository extends DatabaseRepository<AgentLearnRunEnt
             status: ENUM_AGENT_LEARN_RUN_STATUS.QUEUED,
             accountIds: data.accountIds,
             chatsPerChannel: data.chatsPerChannel,
+            agentName: data.agentName,
         });
         await this.em.persistAndFlush(run);
         return run;

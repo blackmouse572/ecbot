@@ -1841,6 +1841,22 @@
           "comment": null,
           "enumItems": [],
           "mappedType": "uuid"
+        },
+        "agent_name": {
+          "name": "agent_name",
+          "type": "varchar(120)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 120,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "enumItems": [],
+          "mappedType": "string"
         }
       },
       "name": "agent_learn_runs",

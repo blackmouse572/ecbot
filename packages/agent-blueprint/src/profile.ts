@@ -89,6 +89,9 @@ export const agentProfileSchema = z
     // Absent until the owner fills in the week (#289).
     openingHours: openingHoursSchema.optional(),
     primaryLanguage: z.string().min(2).max(8),
+    // Question ids the owner answered or skipped in the builder; the rest
+    // show as "Còn n câu chưa trả lời". Absent on agents made before it.
+    answered: z.array(z.string().max(64)).max(100).optional(),
   })
   .strict()
   .refine((p) => p.addressStyle !== "custom" || !!p.customAddressStyle, {

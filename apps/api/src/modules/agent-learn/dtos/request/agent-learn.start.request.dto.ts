@@ -1,5 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { ArrayMaxSize, IsArray, IsOptional, IsUUID } from 'class-validator';
+import {
+    ArrayMaxSize,
+    IsArray,
+    IsOptional,
+    IsString,
+    IsUUID,
+    MaxLength,
+} from 'class-validator';
 import { AGENT_LEARN_MAX_SOURCES } from '../../constants/agent-learn.constant';
 
 export class AgentLearnStartRequestDto {
@@ -24,4 +31,16 @@ export class AgentLearnStartRequestDto {
     @IsOptional()
     @IsUUID()
     fromAccountId?: string;
+
+    @ApiProperty({
+        description:
+            'The agent name typed before learning; the draft agent is created with it',
+        required: false,
+        maxLength: 120,
+        example: 'Linh',
+    })
+    @IsOptional()
+    @IsString()
+    @MaxLength(120)
+    agentName?: string;
 }

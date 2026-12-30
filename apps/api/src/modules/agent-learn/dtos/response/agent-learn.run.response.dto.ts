@@ -83,6 +83,15 @@ export class AgentLearnRunResponseDto {
     @Expose()
     chatbotId?: string | null;
 
+    @ApiProperty({
+        type: String,
+        required: false,
+        nullable: true,
+        description: 'The agent name typed on the picker, if any',
+    })
+    @Expose()
+    agentName?: string | null;
+
     @ApiProperty()
     @Expose()
     createdAt: Date;

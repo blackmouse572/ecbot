@@ -33,6 +33,7 @@ import type { AgentBuilderController } from "../use-agent-builder";
 import { ActivationAsk } from "./activation-ask";
 import { AnswerMessage } from "./answer-message";
 import { ChannelsAnswer } from "./channels-answer";
+import { DraftCreatedAlert } from "./draft-created-alert";
 import { StartScreen } from "./start-screen";
 import { QuestionTurn } from "./question-turn";
 import { RecommendationsTurn } from "./recommendations-turn";
@@ -104,6 +105,17 @@ export function BuilderThread(builder: AgentBuilderController) {
       currentIndex >= 0 &&
       all.findIndex((s) => s.question.id === id) > currentIndex;
     const anchor = activationAnchor(profile, state);
+
+    // L4: shown right after the name answer, or at the top when the name
+    // came first (typed on the learn picker) and its answer shows later.
+    const nameAhead = answeredAhead("agentName");
+    const draftAlert = state.chatbotId && state.source !== "hydrate" && (
+      <DraftCreatedAlert
+        chatbotId={state.chatbotId}
+        agentName={profile.agentName}
+        left={all.filter((s) => !state.answered.includes(s.question.id)).length}
+      />
+    );
 
     // Section E (kept by the wireframe delta): step 0's answer, once a
     // description or template was chosen.
@@ -189,6 +201,7 @@ export function BuilderThread(builder: AgentBuilderController) {
                 </MessageContent>
               </Message>
             )}
+            {nameAhead && draftAlert}
 
             {state.source === "describe" && (
               <Message from="assistant">
@@ -320,24 +333,11 @@ export function BuilderThread(builder: AgentBuilderController) {
                             )}
                           </div>
                         )}
-                        {/* Batch 3: the draft-created message moves to right
-                        after the agent-name answer (step 3, when the draft
-                        is actually created). */}
+                        {/* L4: the draft is made once it has a name, right
+                        after that answer; the rest can wait (Để sau). */}
                         {question.id === "agentName" &&
-                          state.chatbotId &&
-                          state.source !== "hydrate" && (
-                            <Message
-                              from="assistant"
-                              className={clx(
-                                ENTER_LIFT_180,
-                                "[transition-delay:20ms]",
-                              )}
-                            >
-                              <MessageContent>
-                                {t("agentBuilder.ui.draftCreated")}
-                              </MessageContent>
-                            </Message>
-                          )}
+                          !nameAhead &&
+                          draftAlert}
                         {question.id === anchor && asking && (
                           <MessageScrollerItem
                             messageId="activation"

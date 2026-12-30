@@ -353,11 +353,18 @@ describe("AgentBuilder", () => {
         sources: [],
       });
       renderBuilder();
-      await userEvent.click(
-        screen.getByRole("button", { name: "agentBuilder.learn.next" }),
+      const next = screen.getByRole("button", {
+        name: "agentBuilder.learn.next",
+      });
+      // The agent name is the one answer needed before it is made.
+      expect(next).toBeDisabled();
+      await userEvent.type(
+        screen.getByLabelText("agentBuilder.learn.nameLabel"),
+        " Linh ",
       );
+      await userEvent.click(next);
       expect(startLearn).toHaveBeenCalledWith(
-        { accountIds: ["acc-1"] },
+        { accountIds: ["acc-1"], agentName: "Linh" },
         expect.anything(),
       );
       expect(
@@ -463,6 +470,22 @@ describe("AgentBuilder", () => {
       expect(toastError).not.toHaveBeenCalled();
     });
 
+    it("creates the draft at once with the name typed before learning", async () => {
+      learnAccounts.mockReturnValue([page]);
+      learnRun.mockReturnValue(doneRun({ agentName: "Linh" }));
+      renderBuilder("/ws/chatbot/create?learnRun=run-1");
+      await waitFor(() => expect(create).toHaveBeenCalledOnce());
+      expect(create.mock.calls[0][0]).toMatchObject({
+        agentProfile: expect.objectContaining({
+          agentName: "Linh",
+          answered: expect.arrayContaining(["agentName"]),
+        }),
+      });
+      expect(
+        await screen.findByText("agentBuilder.ui.createdTitle"),
+      ).toBeInTheDocument();
+    });
+
     it("opens the agent already made from a run instead of a new draft", async () => {
       learnAccounts.mockReturnValue([page]);
       learnRun.mockReturnValue(doneRun({ chatbotId: "bot-9" }));
@@ -492,9 +515,37 @@ describe("AgentBuilder", () => {
       expect(
         screen.getByRole("img", { name: "agentBuilder.learn.inUse" }),
       ).toBeInTheDocument();
+      await userEvent.type(
+        screen.getByLabelText("agentBuilder.learn.nameLabel"),
+        "Linh",
+      );
       expect(
         screen.getByRole("button", { name: "agentBuilder.learn.next" }),
       ).toBeEnabled();
+    });
+
+    it("pages the channels five at a time and finds one by name", async () => {
+      learnAccounts.mockReturnValue(
+        Array.from({ length: 7 }, (_, i) => ({
+          ...page,
+          id: `acc-${i}`,
+          name: `Trang ${i}`,
+        })),
+      );
+      renderBuilder();
+      expect(screen.getByText("Trang 4")).toBeInTheDocument();
+      expect(screen.queryByText("Trang 5")).not.toBeInTheDocument();
+      await userEvent.click(
+        screen.getByRole("button", { name: "agentBuilder.learn.nextPage" }),
+      );
+      expect(screen.getByText("Trang 6")).toBeInTheDocument();
+      expect(screen.queryByText("Trang 0")).not.toBeInTheDocument();
+      await userEvent.type(
+        screen.getByRole("searchbox", { name: "agentBuilder.learn.search" }),
+        "trang 2",
+      );
+      expect(screen.getByText("Trang 2")).toBeInTheDocument();
+      expect(screen.queryByText("Trang 6")).not.toBeInTheDocument();
     });
 
     const running = {
@@ -986,14 +1037,14 @@ describe("AgentBuilder", () => {
     await waitFor(() =>
       expect(screen.getByTestId("test-panel")).toHaveTextContent("bot-1"),
     );
-    // Moved to right after the agent-name answer (batch 3, step 3).
+    // L4: right after the agent-name answer, with Để sau to the agent.
+    const draftCreated = screen.getByText("agentBuilder.ui.createdTitle");
     expect(
-      screen.getByText("agentBuilder.ui.draftCreated"),
-    ).toBeInTheDocument();
+      screen.getByRole("link", { name: "agentBuilder.ui.later" }),
+    ).toHaveAttribute("href", expect.stringContaining("/bot-1"));
     const agentNameAnswer = screen.getByText(
       /agentBuilder.questions.agentName.lead/,
     );
-    const draftCreated = screen.getByText("agentBuilder.ui.draftCreated");
     expect(
       agentNameAnswer.compareDocumentPosition(draftCreated) &
         Node.DOCUMENT_POSITION_FOLLOWING,

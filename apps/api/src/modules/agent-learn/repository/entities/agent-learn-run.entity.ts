@@ -70,6 +70,10 @@ export class AgentLearnRunEntity extends DatabaseEntityBase {
     @Property({ type: 'timestamptz', nullable: true })
     finishedAt?: Date | null;
 
+    /** The agent name typed on the picker; the draft is created with it. */
+    @Property({ type: 'varchar', length: 120, nullable: true })
+    agentName?: string | null;
+
     /** The agent the builder made from this run's draft: opening the run again opens it. */
     @ManyToOne(() => ChatbotEntity, { nullable: true, deleteRule: 'set null' })
     chatbot?: Rel<ChatbotEntity> | null;
