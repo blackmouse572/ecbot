@@ -91,140 +91,118 @@
     "businessType": {
       "title": "What kind of business is this agent for?",
       "ask": "First, let's talk about your business. What kind of business is it?",
-      "lead": "My business type is:",
-      "label": "Business type"
+      "lead": "My business type is:"
     },
     "businessName": {
       "title": "What is your business called?",
       "ask": "Great! What should we call your business?",
-      "lead": "My business name is:",
-      "label": "Business name"
+      "lead": "My business name is:"
     },
     "ownerName": {
       "title": "What should the assistant call you?",
       "ask": "Great! What should your assistant call you?",
-      "lead": "Call me:",
-      "label": "Call you"
+      "lead": "Call me:"
     },
     "agentName": {
       "title": "What should we name your agent?",
       "placeholder": "Linh",
       "ask": "Nice. Now give your agent a name your customers will see.",
-      "lead": "My agent's name is:",
-      "label": "Agent name"
+      "lead": "My agent's name is:"
     },
     "channels": {
       "title": "Where do customers message you?",
       "ask": "Where do your customers usually message you?",
-      "lead": "My customers message me on:",
-      "label": "Channels"
+      "lead": "My customers message me on:"
     },
     "goals": {
       "title": "What should your agent do?",
       "description": "Pick everything that applies.",
       "ask": "What would you like your agent to help with?",
-      "lead": "I want my agent to:",
-      "label": "What the agent does"
+      "lead": "I want my agent to:"
     },
     "greeting": {
       "title": "How should it greet people? (optional)",
       "placeholder": "Hi! This is {{agentName}} from {{businessName}}. How can I help?",
       "placeholderPersonal": "Hi! This is {{agentName}}, {{businessName}}'s assistant. How can I help?",
       "ask": "How should your agent say hello? You can skip this.",
-      "lead": "My agent greets people with:",
-      "label": "Greeting"
+      "lead": "My agent greets people with:"
     },
     "difference": {
       "title": "What makes you different? (optional)",
       "ask": "What makes your business special? You can skip this.",
-      "lead": "What makes us special:",
-      "label": "What makes you different"
+      "lead": "What makes us special:"
     },
     "personality": {
       "title": "Which words describe your brand?",
       "description": "Pick up to two.",
       "ask": "Which words best describe your brand?",
-      "lead": "My brand is:",
-      "label": "Brand"
+      "lead": "My brand is:"
     },
     "formality": {
       "title": "How formal should it be?",
       "ask": "How formal should your agent be?",
-      "lead": "My agent should sound:",
-      "label": "Formality"
+      "lead": "My agent should sound:"
     },
     "collect": {
       "title": "What details should it collect from customers?",
       "ask": "When a customer is ready, what details should your agent collect?",
       "lead": "Please collect:",
-      "askOrder": "What does a complete order or booking need? Your agent collects these before confirming.",
-      "label": "Details to collect"
+      "askOrder": "What does a complete order or booking need? Your agent collects these before confirming."
     },
     "handoffWhen": {
       "title": "When should it pass the chat to you?",
       "ask": "When should your agent hand the chat over to you? When it does, you and your team get a notification in the app (the bell at the top) with a link to the chat.",
-      "lead": "Hand over to me when:",
-      "label": "When to hand over"
+      "lead": "Hand over to me when:"
     },
     "placedOrders": {
       "title": "What happens after the order tool places an order?",
       "ask": "What should happen after your agent places an order with the connected order tool? If you pick a notification, you and your team get one in the app (the bell at the top) and by email.",
-      "lead": "After an order is placed:",
-      "label": "After an order is placed"
+      "lead": "After an order is placed:"
     },
     "closeOrders": {
       "title": "What happens when a customer orders?",
       "ask": "When a customer agrees to buy and no order tool is connected, what should the agent do? The order is always saved on the Orders page.",
-      "lead": "When a customer orders:",
-      "label": "When a customer buys"
+      "lead": "When a customer orders:"
     },
     "rules": {
       "title": "What must it never do?",
       "ask": "Is there anything your agent must never do?",
-      "lead": "My agent must never:",
-      "label": "Never do"
+      "lead": "My agent must never:"
     },
     "unsure": {
       "title": "What should it do when it does not know the answer?",
       "ask": "And if your agent doesn't know the answer?",
-      "lead": "When unsure, my agent should:",
-      "label": "When unsure"
+      "lead": "When unsure, my agent should:"
     },
     "replyLength": {
       "title": "How long should replies be?",
       "ask": "How long should replies be?",
-      "lead": "Replies should be:",
-      "label": "Reply length"
+      "lead": "Replies should be:"
     },
     "emoji": {
       "title": "Should it use emoji?",
       "ask": "Should your agent use emoji?",
-      "lead": "Emoji:",
-      "label": "Emoji"
+      "lead": "Emoji:"
     },
     "addressStyle": {
       "title": "How should it address customers?",
       "ask": "How should your agent address customers?",
-      "lead": "My agent should say:",
-      "label": "Form of address"
+      "lead": "My agent should say:"
     },
     "followUpQuestions": {
       "title": "Should it ask a follow-up question to keep the chat going?",
       "ask": "Should your agent ask a follow-up question to keep the chat going?",
-      "lead": "Follow-up questions:",
-      "label": "Follow-up questions"
+      "lead": "Follow-up questions:"
     },
     "afterHours": {
       "title": "What should it do outside opening hours?",
       "ask": "What should happen outside opening hours?",
-      "lead": "Outside opening hours:",
-      "label": "After hours"
+      "lead": "Outside opening hours:"
     },
     "openingHours": {
       "title": "When are you open?",
       "ask": "When are you open each week?",
-      "lead": "Opening hours:",
-      "label": "Opening hours"
+      "lead": "Opening hours:"
     }
   },
   "examples": {
@@ -444,233 +422,187 @@
   "facts": {
     "opening_hours": {
       "title": "Anything else about your opening hours?",
-      "placeholder": "Kitchen takes last orders at 21:30, closed for Lunar New Year",
-      "label": "Opening hours notes"
+      "placeholder": "Kitchen takes last orders at 21:30, closed for Lunar New Year"
     },
     "address": {
       "title": "Where are you located?",
-      "placeholder": "12 Bach Dang, Hai Chau, Da Nang",
-      "label": "Address"
+      "placeholder": "12 Bach Dang, Hai Chau, Da Nang"
     },
     "service_area": {
       "title": "Which areas do you serve?",
-      "placeholder": "Inside Da Nang city",
-      "label": "Service area"
+      "placeholder": "Inside Da Nang city"
     },
     "delivery": {
       "title": "Do you deliver? How?",
-      "placeholder": "Grab and ShopeeFood within 5 km",
-      "label": "Delivery"
+      "placeholder": "Grab and ShopeeFood within 5 km"
     },
     "shipping_fee": {
       "title": "What are your shipping fees and times?",
-      "placeholder": "30k nationwide, free over 500k, 2 to 4 days",
-      "label": "Shipping fee and time"
+      "placeholder": "30k nationwide, free over 500k, 2 to 4 days"
     },
     "payment_methods": {
       "title": "How can customers pay?",
-      "placeholder": "Cash, bank transfer, MoMo",
-      "label": "Payment"
+      "placeholder": "Cash, bank transfer, MoMo"
     },
     "return_policy": {
       "title": "What is your return or exchange policy?",
-      "placeholder": "Exchange within 7 days with the receipt",
-      "label": "Returns"
+      "placeholder": "Exchange within 7 days with the receipt"
     },
     "warranty": {
       "title": "What warranty do you offer?",
-      "placeholder": "12 months for parts and labour",
-      "label": "Warranty"
+      "placeholder": "12 months for parts and labour"
     },
     "menu_highlights": {
       "title": "What are your best dishes and their prices?",
-      "placeholder": "Beef pho 55k, spring rolls 35k",
-      "label": "Menu highlights"
+      "placeholder": "Beef pho 55k, spring rolls 35k"
     },
     "reservation_policy": {
       "title": "How do reservations work?",
-      "placeholder": "Book 2 hours ahead, tables held for 15 minutes",
-      "label": "Reservations"
+      "placeholder": "Book 2 hours ahead, tables held for 15 minutes"
     },
     "services_prices": {
       "title": "Which services do you offer and at what price?",
-      "placeholder": "Gel nails 150k, pedicure 120k",
-      "label": "Services and prices"
+      "placeholder": "Gel nails 150k, pedicure 120k"
     },
     "deposit_policy": {
       "title": "Do you ask for a deposit? What if someone cancels?",
-      "placeholder": "30% deposit, free cancellation 24 hours ahead",
-      "label": "Deposit"
+      "placeholder": "30% deposit, free cancellation 24 hours ahead"
     },
     "doctors_specialties": {
       "title": "Which doctors and specialties do you have?",
-      "placeholder": "Dr. An, orthodontics; Dr. Binh, implants",
-      "label": "Doctors and specialties"
+      "placeholder": "Dr. An, orthodontics; Dr. Binh, implants"
     },
     "insurance_accepted": {
       "title": "Which insurance do you accept?",
-      "placeholder": "Bao Viet, PVI",
-      "label": "Insurance"
+      "placeholder": "Bao Viet, PVI"
     },
     "size_guide": {
       "title": "How should customers choose a size?",
-      "placeholder": "S under 50 kg, M 50 to 60 kg, L over 60 kg",
-      "label": "Size guide"
+      "placeholder": "S under 50 kg, M 50 to 60 kg, L over 60 kg"
     },
     "stock_updates": {
       "title": "How can the agent know what is in stock?",
-      "placeholder": "Ask staff; restock every Monday",
-      "label": "Stock"
+      "placeholder": "Ask staff; restock every Monday"
     },
     "skin_types": {
       "title": "Which products suit which skin types?",
-      "placeholder": "Oily skin: gel cleanser; dry skin: cream cleanser",
-      "label": "Skin types"
+      "placeholder": "Oily skin: gel cleanser; dry skin: cream cleanser"
     },
     "authenticity": {
       "title": "How do you prove products are authentic?",
-      "placeholder": "Imported from Korea, with invoices",
-      "label": "Authenticity"
+      "placeholder": "Imported from Korea, with invoices"
     },
     "projects": {
       "title": "Which projects or listings do you have?",
-      "placeholder": "Sun Riverside apartments, 2 bedrooms from 2.5 billion",
-      "label": "Projects"
+      "placeholder": "Sun Riverside apartments, 2 bedrooms from 2.5 billion"
     },
     "price_range": {
       "title": "What is your price range?",
-      "placeholder": "From 1.8 to 6 billion VND",
-      "label": "Price range"
+      "placeholder": "From 1.8 to 6 billion VND"
     },
     "courses": {
       "title": "Which courses do you offer and at what fee?",
-      "placeholder": "IELTS 6.5 in 3 months, 8 million",
-      "label": "Courses and fees"
+      "placeholder": "IELTS 6.5 in 3 months, 8 million"
     },
     "schedule": {
       "title": "What is the class schedule?",
-      "placeholder": "Mon, Wed, Fri evenings 18:00 to 20:00",
-      "label": "Schedule"
+      "placeholder": "Mon, Wed, Fri evenings 18:00 to 20:00"
     },
     "level_test": {
       "title": "Do you offer a level test?",
-      "placeholder": "Free 30 minute test online",
-      "label": "Level test"
+      "placeholder": "Free 30 minute test online"
     },
     "room_types": {
       "title": "Which rooms do you have and at what price?",
-      "placeholder": "Double room 600k per night, family room 1.1 million",
-      "label": "Room types and prices"
+      "placeholder": "Double room 600k per night, family room 1.1 million"
     },
     "checkin_policy": {
       "title": "What are check-in and check-out times?",
-      "placeholder": "Check-in 14:00, check-out 12:00",
-      "label": "Check-in and check-out"
+      "placeholder": "Check-in 14:00, check-out 12:00"
     },
     "tour_packages": {
       "title": "Which tours do you offer and at what price?",
-      "placeholder": "Hoi An day tour 650k per person",
-      "label": "Tours and prices"
+      "placeholder": "Hoi An day tour 650k per person"
     },
     "visa_support": {
       "title": "Do you help with visas or documents?",
-      "placeholder": "Korea tourist visa support, 2 weeks",
-      "label": "Visa support"
+      "placeholder": "Korea tourist visa support, 2 weeks"
     },
     "membership_plans": {
       "title": "Which memberships do you offer and at what price?",
-      "placeholder": "Monthly 500k, yearly 4.5 million",
-      "label": "Membership plans"
+      "placeholder": "Monthly 500k, yearly 4.5 million"
     },
     "trial_class": {
       "title": "Do you offer a free trial?",
-      "placeholder": "One free session, book a day ahead",
-      "label": "Trial class"
+      "placeholder": "One free session, book a day ahead"
     },
     "car_models": {
       "title": "Which models do you sell and at what price?",
-      "placeholder": "VF 5 from 468 million",
-      "label": "Models and prices"
+      "placeholder": "VF 5 from 468 million"
     },
     "test_drive": {
       "title": "How do test drives work?",
-      "placeholder": "Book a day ahead, bring a driving licence",
-      "label": "Test drive"
+      "placeholder": "Book a day ahead, bring a driving licence"
     },
     "service_booking": {
       "title": "How can customers book maintenance?",
-      "placeholder": "Weekdays 8:00 to 17:00, about 2 hours",
-      "label": "Service booking"
+      "placeholder": "Weekdays 8:00 to 17:00, about 2 hours"
     },
     "products_plans": {
       "title": "Which products or plans do you offer?",
-      "placeholder": "Health insurance from 2 million per year",
-      "label": "Products and plans"
+      "placeholder": "Health insurance from 2 million per year"
     },
     "eligibility": {
       "title": "Who can sign up?",
-      "placeholder": "Ages 18 to 60, living in Vietnam",
-      "label": "Eligibility"
+      "placeholder": "Ages 18 to 60, living in Vietnam"
     },
     "services_offered": {
       "title": "Which services do you offer?",
-      "placeholder": "Aircon cleaning, plumbing, interior design",
-      "label": "Services"
+      "placeholder": "Aircon cleaning, plumbing, interior design"
     },
     "quote_process": {
       "title": "How do quotes work?",
-      "placeholder": "Free site survey, quote within 24 hours",
-      "label": "Quotes"
+      "placeholder": "Free site survey, quote within 24 hours"
     },
     "packages": {
       "title": "Which packages do you offer and at what price?",
-      "placeholder": "Wedding photo package 12 million",
-      "label": "Packages and prices"
+      "placeholder": "Wedding photo package 12 million"
     },
     "booking_lead_time": {
       "title": "How far ahead should customers book?",
-      "placeholder": "At least 2 weeks",
-      "label": "Booking lead time"
+      "placeholder": "At least 2 weeks"
     },
     "key_ingredients": {
       "title": "What are the key ingredients?",
-      "placeholder": "Collagen, vitamin C",
-      "label": "Key ingredients"
+      "placeholder": "Collagen, vitamin C"
     },
     "certifications": {
       "title": "Which certifications do your products have?",
-      "placeholder": "Ministry of Health registration, ISO 22000",
-      "label": "Certifications"
+      "placeholder": "Ministry of Health registration, ISO 22000"
     },
     "working_hours": {
       "title": "When do you usually work?",
-      "placeholder": "Weekdays 9:00 to 18:00, no meetings on Friday afternoon",
-      "label": "Working hours"
+      "placeholder": "Weekdays 9:00 to 18:00, no meetings on Friday afternoon"
     },
     "priorities": {
       "title": "What matters most to you?",
-      "placeholder": "Client meetings first, then team work",
-      "label": "Priorities"
+      "placeholder": "Client meetings first, then team work"
     },
     "email_rules": {
       "title": "How should your email be handled?",
-      "placeholder": "Flag anything from clients, archive newsletters",
-      "label": "Email rules"
+      "placeholder": "Flag anything from clients, archive newsletters"
     },
     "reminder_style": {
       "title": "How and when should you be reminded?",
-      "placeholder": "A summary at 8:00 and a nudge 30 minutes before deadlines",
-      "label": "Reminders"
+      "placeholder": "A summary at 8:00 and a nudge 30 minutes before deadlines"
     },
     "sources": {
       "title": "Which sources do you trust?",
-      "placeholder": "Official sites, VnExpress, industry reports",
-      "label": "Trusted sources"
+      "placeholder": "Official sites, VnExpress, industry reports"
     },
     "followup_cadence": {
       "title": "How often should you follow up with contacts?",
-      "placeholder": "Every 2 weeks for warm leads",
-      "label": "Follow-up cadence"
+      "placeholder": "Every 2 weeks for warm leads"
     }
   },
   "weekdays": {
@@ -762,9 +694,6 @@
     "sheetTitle": "{{name}} agent draft",
     "sheetTitleNoName": "Agent draft",
     "youPicked": "You chose",
-    "editRow": "Edit {{label}}",
-    "activate": "Turn on agent",
-    "activateFor_one": "Turns on for {{count}} chosen channel",
-    "activateFor_other": "Turns on for {{count}} chosen channels"
+    "editRow": "Edit {{label}}"
   }
 }

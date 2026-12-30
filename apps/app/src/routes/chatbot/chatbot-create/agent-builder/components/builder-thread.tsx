@@ -1,7 +1,7 @@
 import { useTrackOnce } from "@/analytics/use-track-once";
 import { ENTER_LIFT_180 } from "@/libs/motion";
 import type { AgentProfile, Question } from "@repo/agent-blueprint";
-import { Button, clx, usePrompt } from "@medusajs/ui";
+import { Button, StatusBadge, clx, usePrompt } from "@medusajs/ui";
 import {
   Marker,
   MarkerContent,
@@ -35,7 +35,6 @@ import { ActivationAsk } from "./activation-ask";
 import { AnswerMessage } from "./answer-message";
 import { ChannelsAnswer } from "./channels-answer";
 import { DraftCreatedAlert } from "./draft-created-alert";
-import { LearnedActivateBar } from "./learned-activate-bar";
 import { LearnedSheet } from "./learned-sheet";
 import { StartScreen } from "./start-screen";
 import { QuestionTurn } from "./question-turn";
@@ -126,7 +125,7 @@ export function BuilderThread(builder: AgentBuilderController) {
         />
       );
 
-    const renderTurn = (question: Question, inline = false) => (
+    const renderTurn = (question: Question) => (
       <QuestionTurn
         key={`${question.id}:${state.editing ?? ""}`}
         question={question}
@@ -150,7 +149,6 @@ export function BuilderThread(builder: AgentBuilderController) {
         onAccountsUnlinked={(ids) =>
           dispatch({ type: "accountsUnlinked", ids })
         }
-        inline={inline}
       />
     );
     const learnSheet = state.source === "learn";
@@ -221,10 +219,18 @@ export function BuilderThread(builder: AgentBuilderController) {
           state.answered.includes(q.id) && q.id !== current?.question.id
         }
         current={waiting ? null : (current?.question ?? null)}
-        editing={!!state.editing}
         renderCurrent={(question) => (
-          <MessageScrollerItem messageId={question.id} scrollAnchor>
-            {renderTurn(question, true)}
+          <MessageScrollerItem
+            messageId={question.id}
+            scrollAnchor
+            className="flex flex-col gap-3"
+          >
+            {!state.editing && (
+              <StatusBadge color="orange" className="self-start">
+                {t("agentBuilder.learn.needsYou")}
+              </StatusBadge>
+            )}
+            {renderTurn(question)}
           </MessageScrollerItem>
         )}
         learnSources={state.learnSources}
@@ -240,197 +246,179 @@ export function BuilderThread(builder: AgentBuilderController) {
       />
     );
 
-    // The end-of-thread ask takes over once every question is answered.
-    const activateBar = learnSheet &&
-      state.chatbotId &&
-      !state.finished &&
-      !asking && (
-        <LearnedActivateBar
-          linkedAccounts={state.linkedAccounts}
-          onActivate={builder.finish}
-          activating={builder.finishing}
-        />
-      );
-
     return (
-      <div className="flex h-full flex-col">
-        <MessageScroller className="min-h-0 flex-1">
-          <MessageScrollerViewport>
-            <MessageScrollerContent className="mx-auto flex w-full max-w-[680px] flex-col gap-4 p-4 pb-24 md:p-8">
-              {!learnSheet && step0Answer !== null && (
-                <div className="flex flex-col gap-4">
-                  <Message from="assistant">
-                    <MessageContent>
-                      {t(
-                        state.source === "learn"
-                          ? "agentBuilder.learn.pickTitle"
-                          : "agentBuilder.ui.heroSubtitle",
-                      )}
-                    </MessageContent>
-                  </Message>
-                  <Message from="user">
-                    {/* Once activated, restarting would overwrite the live bot,
-                    so the step-0 answer is read-only. */}
-                    {state.finished ? (
-                      <MessageContent>{step0Answer}</MessageContent>
-                    ) : (
-                      <MessageContent
-                        render={
-                          <button
-                            type="button"
-                            onClick={() => dispatch({ type: "restart" })}
-                            title={t("actions.edit")}
-                            className="text-left"
-                          />
-                        }
-                      >
-                        {step0Answer}
-                      </MessageContent>
-                    )}
-                  </Message>
-                </div>
-              )}
-
-              {sheet}
-              {learnSheet && asking && activationItem}
-              {!learnSheet && nameAhead && draftAlert}
-
-              {state.source === "describe" && (
+      <MessageScroller className="h-full">
+        <MessageScrollerViewport>
+          <MessageScrollerContent className="mx-auto flex w-full max-w-[680px] flex-col gap-4 p-4 pb-24 md:p-8">
+            {!learnSheet && step0Answer !== null && (
+              <div className="flex flex-col gap-4">
                 <Message from="assistant">
                   <MessageContent>
                     {t(
-                      state.understood
-                        ? "agentBuilder.ui.suggested"
-                        : "agentBuilder.ui.suggestFailed",
+                      state.source === "learn"
+                        ? "agentBuilder.learn.pickTitle"
+                        : "agentBuilder.ui.heroSubtitle",
                     )}
                   </MessageContent>
                 </Message>
-              )}
-
-              {!learnSheet &&
-                questionGroups(profile, catalogOrder, state).map((group) => {
-                  const visible = group.questions.filter(
-                    (q) =>
-                      (state.answered.includes(q.id) && !answeredAhead(q.id)) ||
-                      (!waiting && q.id === current?.question.id),
-                  );
-                  if (!visible.length) return null;
-                  return (
-                    <div key={group.id} className="flex flex-col gap-4">
-                      <Marker variant="separator">
-                        <MarkerContent>{t(group.titleKey)}</MarkerContent>
-                      </Marker>
-                      {visible.map((question) => {
-                        const animateAnswer =
-                          hydrated.current && question.id === latestAnswered;
-                        return (
-                          <Fragment key={question.id}>
-                            {question.id === current?.question.id ? (
-                              <MessageScrollerItem
-                                messageId={question.id}
-                                scrollAnchor
-                                className="flex flex-col gap-4"
-                              >
-                                {renderTurn(question)}
-                              </MessageScrollerItem>
-                            ) : (
-                              // Section D: the question asked, then the answer given.
-                              <div className="flex flex-col gap-4">
-                                <Message from="assistant">
-                                  <MessageContent>
-                                    {t(question.askKey)}
-                                  </MessageContent>
-                                </Message>
-                                {question.id === "channels" &&
-                                state.chatbotId ? (
-                                  <ChannelsAnswer
-                                    question={question}
-                                    linkedAccounts={state.linkedAccounts}
-                                    channels={profile.channels}
-                                    className={
-                                      animateAnswer
-                                        ? clx(
-                                            ENTER_LIFT_180,
-                                            "[transition-delay:0ms]",
-                                          )
-                                        : undefined
-                                    }
-                                    onEdit={() =>
-                                      dispatch({
-                                        type: "edit",
-                                        questionId: question.id,
-                                      })
-                                    }
-                                  />
-                                ) : (
-                                  <AnswerMessage
-                                    question={question}
-                                    profile={profile}
-                                    source={state.learnSources[question.id]}
-                                    className={
-                                      animateAnswer
-                                        ? clx(
-                                            ENTER_LIFT_180,
-                                            "[transition-delay:0ms]",
-                                          )
-                                        : undefined
-                                    }
-                                    onEdit={() =>
-                                      dispatch({
-                                        type: "edit",
-                                        questionId: question.id,
-                                      })
-                                    }
-                                  />
-                                )}
-                              </div>
-                            )}
-                            {/* L4: the draft is made once it has a name, right
-                        after that answer; the rest can wait (Để sau). */}
-                            {question.id === "agentName" &&
-                              !nameAhead &&
-                              draftAlert}
-                            {question.id === anchor && asking && activationItem}
-                          </Fragment>
-                        );
-                      })}
-                    </div>
-                  );
-                })}
-
-              {builder.saveError && (
-                <Marker className="text-ui-fg-error">
-                  <MarkerContent>
-                    {t("agentBuilder.ui.saveFailed")}
-                  </MarkerContent>
-                </Marker>
-              )}
-
-              {complete && !state.finished && !waiting && (
-                <Message from="assistant">
-                  <MessageContent className="flex flex-col items-start gap-3">
-                    {t("agentBuilder.ui.done")}
-                    <Button
-                      size="small"
-                      onClick={builder.finish}
-                      isLoading={builder.finishing}
-                      disabled={!state.chatbotId}
+                <Message from="user">
+                  {/* Once activated, restarting would overwrite the live bot,
+                    so the step-0 answer is read-only. */}
+                  {state.finished ? (
+                    <MessageContent>{step0Answer}</MessageContent>
+                  ) : (
+                    <MessageContent
+                      render={
+                        <button
+                          type="button"
+                          onClick={() => dispatch({ type: "restart" })}
+                          title={t("actions.edit")}
+                          className="text-left"
+                        />
+                      }
                     >
-                      {t("agentBuilder.ui.finish")}
-                    </Button>
-                  </MessageContent>
+                      {step0Answer}
+                    </MessageContent>
+                  )}
                 </Message>
-              )}
-              {/* Activated from the ask above shows its message there. */}
-              {state.finished &&
-                (!asking || state.activateLater) &&
-                finishedMessage}
-            </MessageScrollerContent>
-          </MessageScrollerViewport>
-          <MessageScrollerButton />
-        </MessageScroller>
-        {activateBar}
-      </div>
+              </div>
+            )}
+
+            {sheet}
+            {learnSheet && asking && activationItem}
+            {!learnSheet && nameAhead && draftAlert}
+
+            {state.source === "describe" && (
+              <Message from="assistant">
+                <MessageContent>
+                  {t(
+                    state.understood
+                      ? "agentBuilder.ui.suggested"
+                      : "agentBuilder.ui.suggestFailed",
+                  )}
+                </MessageContent>
+              </Message>
+            )}
+
+            {!learnSheet &&
+              questionGroups(profile, catalogOrder, state).map((group) => {
+                const visible = group.questions.filter(
+                  (q) =>
+                    (state.answered.includes(q.id) && !answeredAhead(q.id)) ||
+                    (!waiting && q.id === current?.question.id),
+                );
+                if (!visible.length) return null;
+                return (
+                  <div key={group.id} className="flex flex-col gap-4">
+                    <Marker variant="separator">
+                      <MarkerContent>{t(group.titleKey)}</MarkerContent>
+                    </Marker>
+                    {visible.map((question) => {
+                      const animateAnswer =
+                        hydrated.current && question.id === latestAnswered;
+                      return (
+                        <Fragment key={question.id}>
+                          {question.id === current?.question.id ? (
+                            <MessageScrollerItem
+                              messageId={question.id}
+                              scrollAnchor
+                              className="flex flex-col gap-4"
+                            >
+                              {renderTurn(question)}
+                            </MessageScrollerItem>
+                          ) : (
+                            // Section D: the question asked, then the answer given.
+                            <div className="flex flex-col gap-4">
+                              <Message from="assistant">
+                                <MessageContent>
+                                  {t(question.askKey)}
+                                </MessageContent>
+                              </Message>
+                              {question.id === "channels" && state.chatbotId ? (
+                                <ChannelsAnswer
+                                  question={question}
+                                  linkedAccounts={state.linkedAccounts}
+                                  channels={profile.channels}
+                                  className={
+                                    animateAnswer
+                                      ? clx(
+                                          ENTER_LIFT_180,
+                                          "[transition-delay:0ms]",
+                                        )
+                                      : undefined
+                                  }
+                                  onEdit={() =>
+                                    dispatch({
+                                      type: "edit",
+                                      questionId: question.id,
+                                    })
+                                  }
+                                />
+                              ) : (
+                                <AnswerMessage
+                                  question={question}
+                                  profile={profile}
+                                  source={state.learnSources[question.id]}
+                                  className={
+                                    animateAnswer
+                                      ? clx(
+                                          ENTER_LIFT_180,
+                                          "[transition-delay:0ms]",
+                                        )
+                                      : undefined
+                                  }
+                                  onEdit={() =>
+                                    dispatch({
+                                      type: "edit",
+                                      questionId: question.id,
+                                    })
+                                  }
+                                />
+                              )}
+                            </div>
+                          )}
+                          {/* L4: the draft is made once it has a name, right
+                        after that answer; the rest can wait (Để sau). */}
+                          {question.id === "agentName" &&
+                            !nameAhead &&
+                            draftAlert}
+                          {question.id === anchor && asking && activationItem}
+                        </Fragment>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+
+            {builder.saveError && (
+              <Marker className="text-ui-fg-error">
+                <MarkerContent>{t("agentBuilder.ui.saveFailed")}</MarkerContent>
+              </Marker>
+            )}
+
+            {complete && !state.finished && !waiting && (
+              <Message from="assistant">
+                <MessageContent className="flex flex-col items-start gap-3">
+                  {t("agentBuilder.ui.done")}
+                  <Button
+                    size="small"
+                    onClick={builder.finish}
+                    isLoading={builder.finishing}
+                    disabled={!state.chatbotId}
+                  >
+                    {t("agentBuilder.ui.finish")}
+                  </Button>
+                </MessageContent>
+              </Message>
+            )}
+            {/* Activated from the ask above shows its message there. */}
+            {state.finished &&
+              (!asking || state.activateLater) &&
+              finishedMessage}
+          </MessageScrollerContent>
+        </MessageScrollerViewport>
+        <MessageScrollerButton />
+      </MessageScroller>
     );
   };
 
