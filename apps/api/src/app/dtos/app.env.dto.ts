@@ -21,6 +21,7 @@ import {
     ENUM_APP_TIMEZONE,
 } from 'src/app/enums/app.enum';
 import { ENUM_MESSAGE_LANGUAGE } from 'src/common/message/enums/message.enum';
+import { ENUM_QUEUE_DRIVER } from 'src/common/queue/constants/queue.constant';
 import { ENUM_EMAIL_PROVIDERS } from '../enums/email-providers.enum';
 
 export class AppEnvDto {
@@ -604,6 +605,12 @@ export class AppEnvDto {
     @IsOptional()
     @IsString()
     E2E_TEST_KEY?: string;
+
+    // Queue driver for background jobs. Default: cloud-tasks when a GCP
+    // project or the emulator is set, else inline
+    @IsOptional()
+    @IsEnum(ENUM_QUEUE_DRIVER)
+    QUEUE_DRIVER?: ENUM_QUEUE_DRIVER;
 
     // Google Cloud Tasks (background jobs and the Inbound Inbox)
     @IsOptional()

@@ -1,13 +1,13 @@
 import { CloudTasksClient } from '@google-cloud/tasks';
 import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
-import { CloudTasksQueueClient } from '../../src/worker/cloud-tasks-queue.client';
+import { CloudTasksQueueDriver } from '../../../src/common/queue/drivers/cloud-tasks.queue-driver';
 
-// The rest of the CloudTasksQueueClient suite injects a mock through the
+// The rest of the CloudTasksQueueDriver suite injects a mock through the
 // CLOUD_TASKS_CLIENT token, which short-circuits getClient() and never touches
 // the dynamic `import('@google-cloud/tasks')`. These tests cover the path
 // production actually takes: no bound token, client built on first use.
-describe('CloudTasksQueueClient — lazy client construction', () => {
+describe('CloudTasksQueueDriver — lazy client construction', () => {
     const config = {
         get: jest.fn((key: string) => {
             const values: Record<string, string> = {
@@ -32,15 +32,15 @@ describe('CloudTasksQueueClient — lazy client construction', () => {
 
     // Deliberately no CLOUD_TASKS_CLIENT provider — that's the production
     // wiring after the token became an @Optional() test-only override.
-    async function buildClient(): Promise<CloudTasksQueueClient> {
+    async function buildClient(): Promise<CloudTasksQueueDriver> {
         const module: TestingModule = await Test.createTestingModule({
             providers: [
-                CloudTasksQueueClient,
+                CloudTasksQueueDriver,
                 { provide: ConfigService, useValue: config },
             ],
         }).compile();
 
-        return module.get(CloudTasksQueueClient);
+        return module.get(CloudTasksQueueDriver);
     }
 
     it('resolves without a CLOUD_TASKS_CLIENT provider bound', async () => {

@@ -2,6 +2,7 @@ import { HelperEgressService } from '@app/common/helper/services/helper.egress.s
 import { HelperEncryptionService } from '@app/common/helper/services/helper.encryption.service';
 import { MessageService } from '@app/common/message/services/message.service';
 import { PaginationService } from '@app/common/pagination/services/pagination.service';
+import { QueueClient } from '@app/common/queue/queue.client';
 import { IntegrationTaskController } from '@app/modules/integration/controllers/integration.task.controller';
 import { IntegrationModule } from '@app/modules/integration/integration.module';
 import { IntegrationDeliveryService } from '@app/modules/integration/services/integration-delivery.service';
@@ -24,6 +25,7 @@ const shared = [
     { provide: HelperEncryptionService, useValue: {} },
     { provide: MessageService, useValue: {} },
     { provide: PaginationService, useValue: {} },
+    { provide: QueueClient, useValue: {} },
 ];
 
 /** What CommonModule makes global in the app. */

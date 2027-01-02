@@ -16,6 +16,7 @@ import { LoggerOptionModule } from 'src/common/logger/logger.option.module';
 import { LoggerOptionService } from 'src/common/logger/services/logger.option.service';
 import { MessageModule } from 'src/common/message/message.module';
 import { PaginationModule } from 'src/common/pagination/pagination.module';
+import { QueueModule } from 'src/common/queue/queue.module';
 import { RequestModule } from 'src/common/request/request.module';
 import configs from 'src/configs';
 import { AuthModule } from 'src/modules/auth/auth.module';
@@ -87,6 +88,7 @@ import { RedisModule } from './redis/redis.module';
         FileModule.forRoot(),
         DatabaseModule.forRoot(),
         PaginationModule.forRoot(),
+        QueueModule,
         FacebookModule.forRoot(),
         ComposioModule.forRoot(),
     ],
