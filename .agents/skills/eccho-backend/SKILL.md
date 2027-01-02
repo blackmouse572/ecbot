@@ -137,7 +137,7 @@ Naming: classes PascalCase with a suffix (`UserService`, `UserEntity`), enums `E
 </important>
 
 <important if="you are adding a background job or queue">
-Use Cloud Tasks (`CloudTasksQueueClient.enqueue`) with a `.task` controller; there is no BullMQ. Add the queue to the emulator list in `docker-compose.yml`. See `docs/background-processing.md`.
+Inject `QueueClient` (`src/common/queue/`) and call `enqueue`, with a `.task` controller; the driver (`QUEUE_DRIVER`) decides where the job runs. Add the queue to the emulator list in `docker-compose.yml`. See `docs/background-processing.md`.
 </important>
 
 ## References

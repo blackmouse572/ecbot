@@ -6,6 +6,7 @@ import AwsConfig from 'src/configs/aws.config';
 import BillingConfig from 'src/configs/billing.config';
 import ChatbotConfig from 'src/configs/chatbot.config';
 import CloudTasksConfig from 'src/configs/cloud-tasks.config';
+import QueueConfig from 'src/configs/queue.config';
 import ComposioConfig from 'src/configs/composio.config';
 import DatabaseConfig from 'src/configs/database.config';
 import DebugConfig from 'src/configs/debug.config';
@@ -55,6 +56,7 @@ export default [
     WechatConfig,
     ComposioConfig,
     CloudTasksConfig,
+    QueueConfig,
     TurnstileConfig,
     ChatbotConfig,
     BillingConfig,

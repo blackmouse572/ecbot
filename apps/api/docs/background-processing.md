@@ -1,8 +1,15 @@
 # Overview
 
-Background work in `apps/api` runs on **Google Cloud Tasks**. There is no in-process queue worker: a job is a Cloud Task that POSTs back to the API, so it runs inside an HTTP request and gets full CPU even on a scale-to-zero Cloud Run instance.
+Background work in `apps/api` goes through one port, `QueueClient` (`src/common/queue/`), bound by the global `QueueModule` to the driver `QUEUE_DRIVER` names. Whatever the driver, a job is a POST back to the API, so it runs inside an HTTP request and gets full CPU even on a scale-to-zero Cloud Run instance.
 
-- **Client**: `src/worker/cloud-tasks-queue.client.ts` (`CloudTasksQueueClient`, exported by `CloudTasksQueueModule`)
+| `QUEUE_DRIVER` | Runs jobs on                                  | Use for                    |
+| -------------- | --------------------------------------------- | -------------------------- |
+| `cloud-tasks`  | Google Cloud Tasks (or its emulator)          | hosted production          |
+| `inline`       | this process, once, no retry, lost on restart | development without Docker |
+
+Unset, it is `cloud-tasks` when `CLOUD_TASKS_PROJECT_ID` or `CLOUD_TASKS_EMULATOR_HOST` is set, else `inline`.
+
+- **Client**: inject `QueueClient`. `CloudTasksQueueClient` (`src/worker/`) is the old name, forwarding to it until every caller moves; don't use it in new code
 - **Consumers**: one `<feature>.task.controller.ts` per queue, registered in `src/router/routes/routes.tasks.module.ts`
 - **Recurring work**: `@ContextualCron` schedulers (see `src/common/database/decorators/contextual-cron.decorator.ts`)
 
@@ -28,6 +35,7 @@ await this.cloudTasksClient.enqueue(
 ```
 
 - The task POSTs `{ jobName, ...payload }` to `${API_BACKEND_URL}/api/v1/system/tasks/<queue>` with the `CLOUD_TASKS_SYSTEM_API_KEY` as `x-api-key`. Each environment's tasks call that environment's own API.
+- The examples here use the old client's option names; on `QueueClient` they are `dedupeId` and `runAt`.
 - `taskName` dedupes: Cloud Tasks rejects a name that was used in roughly the last hour, and the client treats `ALREADY_EXISTS` as success. Names allow only `[A-Za-z0-9_-]`, so hash external ids (see `InboundInboxService.taskName`).
 - `enqueue` retries `createTask` 3 times with a short backoff, then throws. Decide per caller whether a failure should fail the request or fall back.
 
