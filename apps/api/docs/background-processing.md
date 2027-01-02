@@ -7,7 +7,7 @@ Background work in `apps/api` goes through one port, `QueueClient` (`src/common/
 | `cloud-tasks`  | Google Cloud Tasks (or its emulator)          | hosted production          |
 | `inline`       | this process, once, no retry, lost on restart | development without Docker |
 
-Unset, it is `cloud-tasks` when `CLOUD_TASKS_PROJECT_ID` or `CLOUD_TASKS_EMULATOR_HOST` is set, else `inline`.
+Unset, it is `cloud-tasks` when `CLOUD_TASKS_PROJECT_ID` or `CLOUD_TASKS_EMULATOR_HOST` is set, else `inline`. Inline posts each job to `http://127.0.0.1:<HTTP_PORT>` at least 1 s after it was enqueued, and the task routes still check the key, so it needs `CLOUD_TASKS_SYSTEM_API_KEY` set to a seeded SYSTEM key; without it, `enqueue` throws.
 
 - **Client**: inject `QueueClient`. `CloudTasksQueueClient` (`src/worker/`) is the old name, forwarding to it until every caller moves; don't use it in new code
 - **Consumers**: one `<feature>.task.controller.ts` per queue, registered in `src/router/routes/routes.tasks.module.ts`

@@ -24,13 +24,12 @@ const DRIVERS = {
             inject: [ConfigService, ModuleRef],
             useFactory: (config: ConfigService, moduleRef: ModuleRef) => {
                 const name = config.get<string>('queue.driver');
-                const driver = DRIVERS[name as ENUM_QUEUE_DRIVER];
-                if (!driver) {
+                if (!Object.hasOwn(DRIVERS, name ?? '')) {
                     throw new Error(
                         `Unknown QUEUE_DRIVER "${name}"; use one of: ${Object.keys(DRIVERS).join(', ')}`
                     );
                 }
-                return moduleRef.get(driver);
+                return moduleRef.get(DRIVERS[name as ENUM_QUEUE_DRIVER]);
             },
         },
     ],

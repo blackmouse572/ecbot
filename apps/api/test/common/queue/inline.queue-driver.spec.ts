@@ -2,19 +2,19 @@ import { ConfigService } from '@nestjs/config';
 import { InlineQueueDriver } from '../../../src/common/queue/drivers/inline.queue-driver';
 
 describe('InlineQueueDriver', () => {
+    const values: Record<string, unknown> = {};
     const config = {
-        get: jest.fn((key: string) => {
-            const values: Record<string, string> = {
-                'cloudTasks.systemApiKey': 'sys-key:sys-secret',
-                'app.backendUrl': 'https://api.example.com',
-            };
-            return values[key];
-        }),
+        get: jest.fn((key: string) => values[key]),
     } as unknown as ConfigService;
     const fetchMock = jest.fn();
     let driver: InlineQueueDriver;
 
     beforeEach(() => {
+        Object.assign(values, {
+            'cloudTasks.systemApiKey': 'sys-key:sys-secret',
+            'app.backendUrl': 'https://api.example.com',
+            'app.http.port': 8080,
+        });
         jest.useFakeTimers();
         jest.setSystemTime(new Date('2026-01-01T00:00:00.000Z'));
         fetchMock.mockReset().mockResolvedValue({ ok: true, status: 200 });
@@ -30,14 +30,15 @@ describe('InlineQueueDriver', () => {
         expect(driver.isConfigured()).toBe(false);
     });
 
-    it('posts the job to the task route once the request is done', async () => {
+    it('posts the job to its own task route on loopback after a short wait', async () => {
         await driver.enqueue('email', 'WELCOME', { to: 'a@b.com' });
+
+        await jest.advanceTimersByTimeAsync(999);
         expect(fetchMock).not.toHaveBeenCalled();
 
-        await jest.runOnlyPendingTimersAsync();
-
+        await jest.advanceTimersByTimeAsync(1);
         expect(fetchMock).toHaveBeenCalledWith(
-            'https://api.example.com/api/v1/system/tasks/email',
+            'http://127.0.0.1:8080/api/v1/system/tasks/email',
             {
                 method: 'POST',
                 headers: {
@@ -111,6 +112,15 @@ describe('InlineQueueDriver', () => {
 
         expect(fetchMock).not.toHaveBeenCalled();
         await expect(driver.listPending('followup')).resolves.toEqual([]);
+    });
+
+    it('refuses to enqueue without the system key the task routes need', async () => {
+        values['cloudTasks.systemApiKey'] = '';
+
+        await expect(driver.enqueue('email', 'WELCOME', {})).rejects.toThrow(
+            /CLOUD_TASKS_SYSTEM_API_KEY/
+        );
+        await expect(driver.listPending('email')).resolves.toEqual([]);
     });
 
     it('logs a failed job instead of throwing', async () => {

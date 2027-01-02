@@ -63,9 +63,12 @@ describe('QueueModule', () => {
         ).resolves.toBeInstanceOf(InlineQueueDriver);
     });
 
-    it('refuses an unknown QUEUE_DRIVER at boot', async () => {
-        await expect(resolve({ QUEUE_DRIVER: 'sqs' })).rejects.toThrow(
-            /QUEUE_DRIVER/
-        );
-    });
+    it.each(['sqs', 'constructor', 'toString'])(
+        'refuses an unknown QUEUE_DRIVER "%s" at boot',
+        async name => {
+            await expect(resolve({ QUEUE_DRIVER: name })).rejects.toThrow(
+                /Unknown QUEUE_DRIVER/
+            );
+        }
+    );
 });
